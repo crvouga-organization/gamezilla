@@ -10,6 +10,7 @@ import {
   decodeHearts,
   type HeartsPosition,
   passDirection,
+  positionRules,
   seatAfter,
   seatOfSide,
   sideOfSeat,
@@ -21,7 +22,9 @@ import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { heartsSeatName, suitName } from './hearts-copy';
 
 function passing(game: HeartsPosition): string {
-  switch (passDirection(game.deal)) {
+  const dir =
+    positionRules(game).passing === 'none' ? 'hold' : passDirection(game.deal);
+  switch (dir) {
     case 'right':
       return t`Passing right. Which high cards would leave you stuck taking tricks?`;
     case 'across':
@@ -67,7 +70,7 @@ function leading(game: HeartsPosition): GameCompanionTip {
     mood: 'thinking',
     quiet: true,
     message:
-      game.plays.length === 0
+      game.plays.length === 0 && !positionRules(game).rotateLead
         ? t`Lead the two of clubs and watch who runs short.`
         : t`A low lead gives someone else a chance to take the trick.`,
   };
@@ -80,7 +83,7 @@ function following(
 ): GameCompanionTip {
   const suit = suitName(suitOf(lead));
   const points = cards.reduce(
-    (sum, card) => sum + cardPoints(card, game.format),
+    (sum, card) => sum + cardPoints(card, positionRules(game)),
     0
   );
   const high = cardLabel(
@@ -121,7 +124,7 @@ export function heartsCompanionTip(
   viewer: GameSide
 ): GameCompanionTip | null {
   const game = decodeHearts(position);
-  if (!game || game.phase === 'done') return null;
+  if (!game || game.phase === 'done' || game.phase === 'moon') return null;
   if (game.phase === 'pass')
     return {
       topic: 'heartsPass',

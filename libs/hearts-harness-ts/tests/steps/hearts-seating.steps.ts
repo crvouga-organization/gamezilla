@@ -181,10 +181,8 @@ Then('the second deal is dealt, passing to the right', async (w) => {
 Then('{actor} is offered game sessions of Hearts', async (w, actor: string) => {
   expect(await w.s.read(offeredGameChoices, actor)).toContain('vs-human');
 });
-Then('pairing people up is not offered for Hearts', async (w) => {
-  expect(await w.s.read(offeredGameChoices, 'alice')).not.toContain(
-    'multiplayer'
-  );
+Then('pairing people up is offered for Hearts', async (w) => {
+  expect(await w.s.read(offeredGameChoices, 'alice')).toContain('multiplayer');
 });
 Then(
   'the rematch has {actor} as {heartsSeat}, {actor} as {heartsSeat}, {actor} as {heartsSeat} and {actor} as {heartsSeat}',
