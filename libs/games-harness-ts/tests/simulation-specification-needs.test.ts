@@ -53,6 +53,18 @@ test.each(['multi-seat-games', 'multi-seat-recovery', 'four-seat-matchmaking'])(
   }
 );
 
+// regression: clockless-hearts-in-timed-four-seat-search
+test('Hearts shares four-seat matching, with clock choices reserved for timed games', () => {
+  const participants = (stem: string) =>
+    specificationGames(`specs/games/${stem}.feature`, HARNESS_GAMES).map(
+      (game) => game.shared.id
+    );
+  expect(participants('four-seat-matchmaking')).toContain('hearts');
+  const timed = participants('four-seat-clock-choices');
+  expect(timed).toContain('quoridor-hill');
+  expect(timed).not.toContain('hearts');
+});
+
 // regression: clockless-games-enrolled-in-matched-game-ready-objective
 test('the matched-game-ready objective holds only games with turns and clock choices', () => {
   const ids = specificationGames(

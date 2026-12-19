@@ -24,16 +24,22 @@ import { isMultiplayerGame } from './memo-guards';
 
 const PEOPLE = ['alice', 'bob', 'carol', 'dave'] as const;
 
+async function newMatch(w: HarnessWorld, clock?: string) {
+  await groupMatchedGame(w, {
+    people: readyPeople,
+    participants: PEOPLE,
+    timeControl: timeControlFor(w, clock),
+  });
+  expect((await matchedGameOf(w)).revision).toBe(0);
+}
+
+Given('Alice, Bob, Carol and Dave have a new four-player matched game', (w) =>
+  newMatch(w)
+);
+
 Given(
   'Alice, Bob, Carol and Dave have a new four-player matched game at 5+0',
-  async (w) => {
-    await groupMatchedGame(w, {
-      people: readyPeople,
-      participants: PEOPLE,
-      timeControl: timeControlFor(w, '5+0'),
-    });
-    expect((await matchedGameOf(w)).revision).toBe(0);
-  }
+  (w) => newMatch(w, '5+0')
 );
 
 Then(
@@ -64,25 +70,37 @@ Then(
   }
 );
 
-Given(
-  'Alice, Bob and Carol are seeking the same four-player game at 5+0',
-  async (w) => {
-    await readyPeople(w, PEOPLE);
-    for (const person of PEOPLE.slice(0, 3)) {
-      await searchFor(w, person, timeControlFor(w));
-      await w.s.advanceTime(1);
-    }
+async function seekTogether(w: HarnessWorld, clock?: string) {
+  await readyPeople(w, PEOPLE);
+  for (const person of PEOPLE.slice(0, 3)) {
+    await searchFor(w, person, timeControlFor(w, clock));
+    await w.s.advanceTime(1);
   }
+}
+
+Given('Alice, Bob and Carol are seeking the same four-player game', (w) =>
+  seekTogether(w)
 );
 
-When('Dave seeks that four-player game at {word}', async (w, clock: string) => {
-  await w.s.apply(
+Given(
+  'Alice, Bob and Carol are seeking the same four-player game at 5+0',
+  (w) => seekTogether(w, '5+0')
+);
+
+function seekFourth(w: HarnessWorld, clock?: string) {
+  return w.s.apply(
     findGameOpponent,
     'dave',
     turnGameOf(w).shared.id,
     timeControlFor(w, clock)
   );
-});
+}
+
+When('Dave seeks that four-player game', (w) => seekFourth(w));
+
+When('Dave seeks that four-player game at {word}', (w, clock: string) =>
+  seekFourth(w, clock)
+);
 
 Then(
   'all four people have one matched game with four distinct sides',
