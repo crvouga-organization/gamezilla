@@ -12,7 +12,9 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { usePlayNavigation } from '@libs/spaces-client-ts/game-stage-back';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
 import { useSpacePresence } from '@libs/spaces-client-ts/public-use-space-presence';
+import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
+import { useSpaceRoomStatusField } from '@libs/spaces-client-ts/use-space-room-selector';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import {
@@ -446,6 +448,9 @@ function useMatchContent(props: ScreenProps) {
 function MultiplayerContent(props: ScreenProps): JSX.Element {
   const { data, controls } = props;
   const { sync, screen, commands, navigation, review } = useMatchContent(props);
+  const hasRoom = useHasSpaceRoomSession();
+  const synced = useSpaceRoomStatusField('isSynced');
+  const searchReady = () => !hasRoom || screen.stage() !== 'idle' || synced();
   return (
     <>
       <Show when={data.game()}>
@@ -461,7 +466,7 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         commandDenial={screen.commandDenial()}
         watchAd={screen.watchAd()}
         error={controls.error()}
-        online={sync.status().online}
+        online={sync.status().online && searchReady()}
         find={screen.finding.find()}
         onChooseTimeControl={(timeControl) => {
           controls.clearError();
