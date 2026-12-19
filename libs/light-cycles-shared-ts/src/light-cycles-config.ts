@@ -126,6 +126,16 @@ export type LightCyclesRiderIdentity = {
   readonly mark: string;
 };
 
+export type LightCyclesSpeed = 'chill' | 'hyper';
+export function movementTicksFor(
+  speed: LightCyclesSpeed | undefined,
+  fallback: number = LIGHT_CYCLES_CONFIG.movementTicks
+): number {
+  if (speed === 'chill') return 4;
+  if (speed === 'hyper') return 2;
+  return fallback;
+}
+
 export const LIGHT_CYCLES_RIDERS: Readonly<
   Record<LightCyclesSeat, LightCyclesRiderIdentity>
 > = Object.freeze({
