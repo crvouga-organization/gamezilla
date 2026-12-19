@@ -111,3 +111,12 @@ test('an old room cannot reopen an aborted game at the same move revision', () =
     matchingMultiplayerRoomGame(current, liveRoom(current.id, 0))
   ).toBeNull();
 });
+
+test('a live checkpoint cannot reopen a completed game at the same move revision', () => {
+  const room = liveRoom('resignation', 2);
+  const result = { id: room.id, revision: 2, outcome: 'black' as const };
+  expect(matchingMultiplayerRoomGame(result, room)).toBeNull();
+  const finished = { ...room, outcome: result.outcome, reason: 'resignation' };
+  expect(matchingMultiplayerRoomGame(result, finished)).toBe(finished);
+  expect(matchingMultiplayerRoomGame(room, finished)).toBe(finished);
+});

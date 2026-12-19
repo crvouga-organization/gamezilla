@@ -63,7 +63,10 @@ export default {
       if (
         !policy ||
         !response.headers.get('content-type')?.startsWith('text/html') ||
-        path === '/sso-callback'
+        path === '/sso-callback' ||
+        /^\/(?:play|local-chess|privacy|terms|delete-account)(?:\.html)?\/?$/i.test(
+          path
+        )
       )
         return response;
       const headers = new Headers(response.headers);
