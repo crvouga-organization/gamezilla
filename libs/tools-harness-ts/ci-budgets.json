@@ -218,6 +218,12 @@
         }
       ]
     },
+    "walkthroughs": {
+      "targetSeconds": { "min": 90, "max": 1800 },
+      "ceilingSeconds": 3600,
+      "cancelOnBreach": true,
+      "workflows": [{ "file": "walkthroughs.yml" }]
+    },
     "infra": {
       "targetSeconds": {
         "min": 60,

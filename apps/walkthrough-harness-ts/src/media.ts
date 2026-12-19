@@ -1,0 +1,263 @@
+// @io-wall-ok process filesystem
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import type {
+  Manifest,
+  Recording,
+} from '@pkgs/experience-harness-ts/contracts';
+
+export type Mark = { first: number; last: number; fallback: number };
+const fps = 25;
+const tolerance = 0.24;
+function ff(dir: string, args: string[]) {
+  return execFileSync('ffmpeg', ['-v', 'error', '-nostdin', '-y', ...args], {
+    cwd: dir,
+    timeout: 480000,
+  });
+}
+function probe(dir: string, file: string) {
+  const data = JSON.parse(
+    execFileSync(
+      'ffprobe',
+      [
+        '-v',
+        'error',
+        '-select_streams',
+        'v:0',
+        '-show_entries',
+        'stream=width,height:format=duration',
+        '-of',
+        'json',
+        file,
+      ],
+      { cwd: dir, encoding: 'utf8' }
+    )
+  );
+  const duration = Number(data.format.duration);
+  if (!(duration > 0) || !data.streams[0])
+    throw Error('No decodable video: ' + file);
+  return {
+    width: Number(data.streams[0].width),
+    height: Number(data.streams[0].height),
+    duration,
+  };
+}
+
+function pulse(
+  dir: string,
+  file: string,
+  start: number,
+  { end, span = 4 }: { end: boolean; span?: number }
+) {
+  const pixels = ff(dir, [
+    '-ss',
+    String(start),
+    '-i',
+    file,
+    '-t',
+    String(span),
+    '-vf',
+    'fps=25,scale=1:1:flags=area,format=rgb24',
+    '-f',
+    'rawvideo',
+    '-',
+  ]);
+  for (let i = 0; i < pixels.length; i += 3) {
+    const r = pixels[i] ?? 0,
+      g = pixels[i + 1] ?? 0,
+      b = pixels[i + 2] ?? 0;
+    if (b > 195 && (end ? r < 60 && g > 190 : g < 60 && r > 190))
+      return start + i / (fps * 3);
+  }
+  return null;
+}
+export function alignment(
+  mark: Mark,
+  start: number | null,
+  end: number | null,
+  epoch: number
+) {
+  const offset =
+    start === null
+      ? (epoch - mark.fallback) / 1000
+      : start + (epoch - mark.first) / 1000;
+  const drift =
+    start === null || end === null
+      ? -1
+      : end - start - (mark.last - mark.first) / 1000;
+  return {
+    offset,
+    drift,
+    sync:
+      start !== null &&
+      end !== null &&
+      Math.abs(drift) <= tolerance &&
+      offset >= 0,
+  };
+}
+export function measure(
+  dir: string,
+  actor: string,
+  mark: Mark,
+  epoch: number
+): Recording {
+  const file = actor + '.webm';
+  const data = probe(dir, file);
+  const start = pulse(dir, file, 0, {
+      end: false,
+      span: Math.max(4, (mark.first - mark.fallback) / 1000 + 1),
+    }),
+    end = pulse(dir, file, Math.max(0, Math.floor(data.duration) - 3), {
+      end: true,
+    });
+  return { actor, file, ...data, ...alignment(mark, start, end, epoch) };
+}
+export function grid(count: number) {
+  const columns = Math.ceil(Math.sqrt(count));
+  return { columns, rows: Math.ceil(count / columns) };
+}
+const safe = (label: string) => label.replace(/[^a-zA-Z0-9 .,+·–-]/g, ' ');
+export function compose(dir: string, m: Manifest, crf: number) {
+  const { columns, rows } = grid(m.media.length);
+  const first = m.media[0];
+  if (!first) return;
+  const { width: w, height: h } = first;
+  const header = 44;
+  const width = columns * w,
+    height = rows * (h + header) + header;
+  const { inputs, cells, filters } = gridInputs(m);
+  const labels = m.media.map((_, i) => '[c' + i + ']').join('');
+  const stack =
+    m.media.length === 1
+      ? 'null'
+      : 'xstack=inputs=' +
+        m.media.length +
+        ':layout=' +
+        cells.join('|') +
+        ':fill=0x0c1019';
+  const title = m.timeline.map(
+    (s, i) =>
+      `drawtext=fontsize=${Math.min(24, Math.floor(((width - 120) * 1.7) / (s.action.length + s.chapter.length + 8)))}:fontcolor=white:x=14:y=12:text='${safe(i + 1 + '   ' + s.chapter + '   /   ' + s.action)}':enable='gte(t,${s.start})*lt(t,${s.end})'`
+  );
+  filters.push(
+    labels +
+      stack +
+      ',pad=iw:ih+44:0:0:color=0x0c1019,' +
+      [
+        ...title,
+        "drawtext=text='%{pts\\:hms}':fontcolor=white:fontsize=16:x=w-tw-14:y=h-28",
+      ]
+        .map((v, i) => (i < title.length ? v.replace('y=12', 'y=h-34') : v))
+        .join(',') +
+      '[out]'
+  );
+  writeFileSync(dir + '/filters.txt', filters.join(';\n'));
+  encode(dir, inputs, crf);
+  validateComposite(m, dir, width, height);
+}
+function validateComposite(
+  m: Manifest,
+  dir: string,
+  width: number,
+  height: number
+) {
+  const data = probe(dir, 'composite.mp4');
+  const drift = data.duration - m.duration;
+  const sync =
+    Math.abs(drift) < 0.09 &&
+    data.width === width &&
+    data.height === height &&
+    m.media.length === m.scenario.actors.length &&
+    m.media.every((v) => v.sync);
+  m.media.push({
+    ...data,
+    actor: 'all',
+    file: 'composite.mp4',
+    offset: 0,
+    drift,
+    sync,
+  });
+  if (!sync)
+    throw Error(
+      'Synchronization check failed. Inspect media offsets and drift.'
+    );
+}
+export async function thumbnails(dir: string, m: Manifest) {
+  const shots = m.timeline.flatMap((s) => s.shots);
+  if (!shots.length) return;
+  for (const s of shots)
+    await new Bun.Image(Bun.file(dir + '/' + s.image))
+      .resize(384)
+      .jpeg()
+      .write(dir + '/' + s.thumb);
+  const sample = shots.filter((_, i) => i % Math.ceil(shots.length / 24) === 0);
+  writeFileSync(
+    dir + '/thumbs.txt',
+    sample.map((s) => 'file ' + s.thumb).join('\n') + '\n'
+  );
+  ff(dir, [
+    '-f',
+    'concat',
+    '-i',
+    'thumbs.txt',
+    '-vf',
+    'scale=300:172:force_original_aspect_ratio=decrease,pad=300:172:(ow-iw)/2:(oh-ih)/2,tile=4x' +
+      Math.ceil(sample.length / 4),
+    '-frames:v',
+    '1',
+    'contact.jpg',
+  ]);
+  m.contact = 'contact.jpg';
+}
+function gridInputs(m: Manifest) {
+  const { columns } = grid(m.media.length);
+  const w = m.media[0]?.width ?? 0,
+    h = m.media[0]?.height ?? 0,
+    header = 44;
+  const inputs: string[] = [],
+    cells: string[] = [],
+    filters: string[] = [];
+  for (const [i, rec] of m.media.entries()) {
+    const meta = m.scenario.actors.find((a) => a.id === rec.actor);
+    const active =
+      m.timeline
+        .filter((s) => s.active.includes(rec.actor))
+        .map((s) => 'between(t,' + s.start + ',' + s.end + ')')
+        .join('+') || '0';
+    const label = safe(
+      rec.actor + '    ' + meta?.name + '    /    ' + meta?.role
+    );
+    inputs.push('-threads', '2', '-i', rec.file);
+    filters.push(
+      `[${i}:v]trim=start=${Math.max(0, rec.offset)},setpts=PTS-STARTPTS,fps=25,tpad=start_mode=clone:start_duration=${Math.max(0, -rec.offset)}:stop_mode=clone:stop_duration=${m.duration},trim=duration=${m.duration},pad=iw:ih+44:0:44:color=0x151a25,drawbox=x=0:y=0:w=iw:h=44:c=0x076a60:t=fill:enable='${active}',drawtext=text='${label}':x=14:y=10:fontsize=${w < 640 ? 16 : 22}:fontcolor=white[c${i}]`
+    );
+    cells.push(
+      (i % columns) * w + '_' + Math.floor(i / columns) * (h + header)
+    );
+  }
+  return { inputs, cells, filters };
+}
+function encode(dir: string, inputs: string[], crf: number) {
+  ff(dir, [
+    ...inputs,
+    '-filter_complex_threads',
+    '3',
+    '-filter_complex_script',
+    'filters.txt',
+    '-map',
+    '[out]',
+    '-c:v',
+    'libx264',
+    '-threads',
+    '5',
+    '-preset',
+    'veryfast',
+    '-crf',
+    String(crf),
+    '-pix_fmt',
+    'yuv420p',
+    '-movflags',
+    '+faststart',
+    'composite.mp4',
+  ]);
+}

@@ -1,0 +1,99 @@
+import { posix } from 'node:path';
+import type { Manifest, ModuleFile } from './package-manifest';
+import { sourceImports } from './source-imports';
+
+const contracts = '@pkgs/experience-harness-ts';
+const review = '@apps/review-harness-ts';
+const recording = '@apps/walkthrough-harness-ts';
+const tooling = new Set([contracts, review, recording]);
+
+function dependencies(file: ModuleFile) {
+  if (!file.path.endsWith('.css'))
+    return sourceImports(file.text, file.path).map((r) => r.specifier);
+  return [
+    ...file.text.matchAll(
+      /(?:@(?:import|source|reference|plugin)\s+|url\(\s*)["']?([^"'\s)]+)/g
+    ),
+  ].map((m) => m[1] ?? '');
+}
+
+export function reviewBoundaryViolations(
+  manifest: Manifest,
+  modules: readonly ModuleFile[]
+) {
+  const owner = manifest.name ?? '';
+  const violations: string[] = [];
+  function check(source: string, specifier: string) {
+    const path = specifier.startsWith('.')
+      ? '@' +
+        posix.normalize(
+          posix.join(owner.slice(1), posix.dirname(source), specifier)
+        )
+      : specifier;
+    if (
+      forbidden(
+        manifest,
+        path,
+        specifier.startsWith('.') && !path.startsWith(owner + '/')
+      )
+    ) {
+      violations.push(
+        source + ' violates review isolation in ' + owner + ' → ' + specifier
+      );
+    }
+  }
+  for (const dep of Object.keys({
+    ...manifest.dependencies,
+    ...manifest.devDependencies,
+  }))
+    check('package.json', dep);
+  for (const file of modules) {
+    if (
+      !tooling.has(owner) &&
+      !file.text.includes('.cache/walkthroughs') &&
+      !file.text.includes('review-harness-ts') &&
+      !file.text.includes('walkthrough-harness-ts') &&
+      !file.text.includes('experience-harness-ts')
+    )
+      continue;
+    for (const specifier of dependencies(file)) check(file.path, specifier);
+  }
+  return violations;
+}
+
+function isPresentation(path: string) {
+  return (
+    /^(?:@heroui(?:-pro)?\/|react(?:-dom)?(?:\/|$)|solid-js(?:\/|$)|@solidjs\/)/.test(
+      path
+    ) || /\.css$/.test(path)
+  );
+}
+function forbidden(manifest: Manifest, path: string, escaped: boolean) {
+  const owner = manifest.name ?? '';
+  const workspace = path.match(/^@(?:apps|pkgs|libs)\/[^/]+/)?.[0];
+  if (owner === review) return escaped || blockedReviewImport(path, workspace);
+  if (owner === contracts)
+    return (
+      isPresentation(path) || escaped || !!(workspace && workspace !== owner)
+    );
+  if (owner === recording) return isPresentation(path) || workspace === review;
+  return otherPackage(manifest, workspace, path);
+}
+function otherPackage(
+  manifest: Manifest,
+  workspace: string | undefined,
+  path: string
+) {
+  if (workspace === review) return true;
+  if (manifest.category === 'harness') return false;
+  return (
+    /(?:^|[/@])\.cache\/walkthroughs(?:\/|$)/.test(path) ||
+    !!(workspace && tooling.has(workspace))
+  );
+}
+function blockedReviewImport(path: string, workspace: string | undefined) {
+  return (
+    !!(workspace && workspace !== review && workspace !== contracts) ||
+    /^(@solidjs\/|solid-js|\/)/.test(path)
+  );
+}
