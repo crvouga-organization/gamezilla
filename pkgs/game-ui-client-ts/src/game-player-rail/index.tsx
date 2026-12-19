@@ -138,19 +138,13 @@ type ChipSlots = {
   readonly tags: ReturnType<typeof createScreenSlot>;
   readonly nameTag: ReturnType<typeof createScreenSlot>;
   readonly trailing: ReturnType<typeof createScreenSlot>;
-  readonly hasSubline: () => boolean;
 };
 
 function createChipSlots(props: GamePlayerChipProps): ChipSlots {
   const tags = createScreenSlot(() => props.tags);
   const nameTag = createScreenSlot(() => props.nameTag);
   const trailing = createScreenSlot(() => props.trailing);
-  const hasSubline = (): boolean =>
-    props.stat != null ||
-    props.state != null ||
-    tags.present() ||
-    trailing.present();
-  return { tags, nameTag, trailing, hasSubline };
+  return { tags, nameTag, trailing };
 }
 
 function ChipFace(props: {
@@ -227,10 +221,7 @@ function ChipFaceSlot(props: {
     <Show
       when={props.chip.onPress}
       fallback={
-        <div
-          class={[`box ${CHIP_FRAME} ${styles['chipFrame']}`, props.look]}
-          data-has-subline={props.slots.hasSubline() ? 'true' : 'false'}
-        >
+        <div class={[`box ${CHIP_FRAME} ${styles['chipFrame']}`, props.look]}>
           <ChipFace chip={props.chip} slots={props.slots} />
         </div>
       }
@@ -242,7 +233,6 @@ function ChipFaceSlot(props: {
             `clickable clickableTint ${CHIP_FRAME} ${styles['chipFrame']}`,
             props.look,
           ]}
-          data-has-subline={props.slots.hasSubline() ? 'true' : 'false'}
           onClick={() => {
             cue('press');
             press()();

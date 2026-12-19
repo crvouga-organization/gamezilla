@@ -110,19 +110,16 @@ export function SokobanDeadlockAlert(props: {
         <Narrative purpose="body" update="event">
           <DeadlockMessage kind={props.report.kind} squares={squares()} />
         </Narrative>
-        <Show when={props.disabled ? undefined : props.onUndo}>
-          {(undo) => (
-            <Action
-              purpose="alternative"
-              scope="item"
-              label={t`Step back`}
-              task="undo-move"
-              run={() => {
-                undo()();
-              }}
-              dataSet={{ testid: 'sokoban-deadlock-undo' }}
-            />
-          )}
+        <Show when={!props.disabled}>
+          <Action
+            purpose="alternative"
+            scope="item"
+            label={t`Step back`}
+            task="undo-move"
+            disabled={!props.onUndo}
+            run={() => props.onUndo?.()}
+            dataSet={{ testid: 'sokoban-deadlock-undo' }}
+          />
         </Show>
       </Alert>
     </Show>
