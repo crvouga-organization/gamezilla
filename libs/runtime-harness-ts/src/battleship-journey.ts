@@ -20,10 +20,17 @@ type ScreenShown = {
   readonly boards: BattleshipBoardsShown;
 };
 
-async function screenShown(ui: Driver): Promise<ScreenShown> {
+async function screenShown(ui: Driver, playing = true): Promise<ScreenShown> {
   await ui
     .get(Handles.multiplayerBoard)
     .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+  if (playing)
+    await ui
+      .get(`${Handles.multiplayerBoard}-view-own`)
+      .expect.text('Your fleet', {
+        exact: false,
+        timeoutMs: JOURNEY_WAIT_MS,
+      });
   const html = await ui.snapshotHtml();
   const boards = boardsShownIn(html ?? '', Handles.multiplayerBoard);
   if (!wholeFleetShown(boards.own)) {
@@ -56,7 +63,7 @@ export async function expectRevealedFleets(
   host: Pick<JourneyHost, 'act' | 'actAsGuest'>
 ): Promise<void> {
   const check = async (ui: Driver) => {
-    const { boards } = await screenShown(ui);
+    const { boards } = await screenShown(ui, false);
     if (!wholeFleetShown(boards.target))
       throw new Error(
         'The final review does not show the whole opposing fleet'

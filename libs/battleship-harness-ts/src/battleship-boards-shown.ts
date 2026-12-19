@@ -41,11 +41,7 @@ function unescape(text: string): string {
 }
 
 function withoutTags(markup: string): string {
-  let text = markup;
-  for (let pass = 0; pass < markup.length; pass++) {
-    text = text.replace(/<[^>]*>/g, '');
-  }
-  return text;
+  return markup.replace(/<[^>]*>/g, '');
 }
 
 function attributes(tag: string): ReadonlyMap<string, string> {
