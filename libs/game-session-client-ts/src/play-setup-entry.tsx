@@ -1,7 +1,9 @@
 import { t } from '@lingui/core/macro';
-import { GameChoiceGrid } from '@pkgs/game-ui-client-ts/game-choice-grid';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
+import {
+  PreparationStep,
+  TimeControlChoice,
+} from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Collection,
@@ -142,22 +144,7 @@ export function FriendOptions(props: {
         )}
       </Show>
       <Show when={props.session.canCreate && props.session.entry?.clock}>
-        <GameChoiceGrid
-          label={<Trans>Time control</Trans>}
-          value={time()}
-          onChange={setTime}
-          choices={clocks.map(({ key, minutes, increment }) => ({
-            value: key,
-            title: minutes === 0 ? t`Untimed` : key,
-            detail:
-              minutes === 0
-                ? t`No clock`
-                : increment
-                  ? t`${minutes} min + ${increment} sec`
-                  : t`${minutes} min`,
-            dataSet: { testid: 'game-clock-' + key },
-          }))}
-        />
+        <TimeControlChoice value={time()} onChange={setTime} presets={clocks} />
       </Show>
     </>
   );

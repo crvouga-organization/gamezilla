@@ -22,7 +22,7 @@ import {
   useFriendSettings,
 } from './play-setup-entry';
 
-export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
+function useSessionSetup(props: { session: FramePlaceProps }) {
   const gameName = useSetupGameName();
   const bots = () => props.session.mode === 'vs-bot';
   const bot = useBotSettings(props);
@@ -33,7 +33,16 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
       ? merge(props.session, { setup })
       : null;
   });
-  const dock = () => (
+  return { gameName, bots, bot, friend, table };
+}
+
+type SetupState = ReturnType<typeof useSessionSetup>;
+
+function setupDock(
+  props: { session: FramePlaceProps },
+  { table, bots, bot, friend }: SetupState
+) {
+  return (
     <Show
       when={table()}
       fallback={
@@ -56,6 +65,53 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
       )}
     </Show>
   );
+}
+
+function setupOptions(
+  props: { session: FramePlaceProps },
+  { table, bots, bot, friend }: SetupState
+) {
+  return (
+    <Show
+      when={table()}
+      fallback={
+        <Show
+          when={props.session.canCreate}
+          fallback={
+            <Alert severity="neutral">
+              <Trans>Waiting for the host to start a game.</Trans>
+            </Alert>
+          }
+        >
+          <Show
+            when={bots()}
+            fallback={
+              <FriendOptions session={props.session} choices={friend} />
+            }
+          >
+            <Show when={!props.session.quickStart}>
+              {props.session.setupBoard}
+            </Show>
+            {bot.difficulty()}
+          </Show>
+        </Show>
+      }
+    >
+      {(live) => (
+        <Show
+          when={bots()}
+          fallback={<PlayFriendSetupPlace session={live()} />}
+        >
+          <PlayBotsSetupPlace session={live()} />
+        </Show>
+      )}
+    </Show>
+  );
+}
+
+export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
+  const state = useSessionSetup(props);
+  const { gameName, bots, table } = state;
   return (
     <FrameLobbyPage
       status={props.session.status}
@@ -67,7 +123,7 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
           : props.session.connection
       }
       screenId={props.session.mode}
-      dock={dock()}
+      dock={setupDock(props, state)}
     >
       <PlayConditions
         play={bots() ? 'bots' : 'friends'}
@@ -79,40 +135,7 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
       <Show when={!table()}>
         <GameSetupMode activity={props.session.mode} />
       </Show>
-      <Show
-        when={table()}
-        fallback={
-          <Show
-            when={props.session.canCreate}
-            fallback={
-              <Alert severity="neutral">
-                <Trans>Waiting for the host to start a game.</Trans>
-              </Alert>
-            }
-          >
-            <Show
-              when={bots()}
-              fallback={
-                <FriendOptions session={props.session} choices={friend} />
-              }
-            >
-              <Show when={!props.session.quickStart}>
-                {props.session.setupBoard}
-              </Show>
-              {bot.difficulty()}
-            </Show>
-          </Show>
-        }
-      >
-        {(live) => (
-          <Show
-            when={bots()}
-            fallback={<PlayFriendSetupPlace session={live()} />}
-          >
-            <PlayBotsSetupPlace session={live()} />
-          </Show>
-        )}
-      </Show>
+      {setupOptions(props, state)}
       {props.session.otherGame}
     </FrameLobbyPage>
   );

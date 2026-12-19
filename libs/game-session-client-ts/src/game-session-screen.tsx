@@ -285,25 +285,31 @@ function shuffleSetup(model: GameSessionScreenModel): Promise<void> {
   return Promise.resolve();
 }
 
+function frameTitle(frame: FrameState, title: JSX.Element) {
+  return frame.model.otherGame() ||
+    framePlays(frame.model.current()?.status ?? 'none')
+    ? (frame.shown.name() ?? title)
+    : title;
+}
+
+function framePhase(model: GameSessionScreenModel) {
+  const status = model.current()?.status ?? 'none';
+  return model.startingFromEntry() && status === 'configuring'
+    ? 'none'
+    : status;
+}
+
 function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
   const chrome = useSpaceScreenChrome();
   const frame = props.frame;
   const model = frame.model;
   return (
     <frame.Screen
-      title={
-        model.otherGame() || framePlays(model.current()?.status ?? 'none')
-          ? (frame.shown.name() ?? props.title)
-          : props.title
-      }
+      title={frameTitle(frame, props.title)}
       goal={frame.shown.goal()}
       ruleReminder={frame.shown.ruleReminder()}
       otherGame={frame.other.notice()}
-      phase={
-        model.startingFromEntry() && model.current()?.status === 'configuring'
-          ? 'none'
-          : (model.current()?.status ?? 'none')
-      }
+      phase={framePhase(model)}
       confirm={frame.confirm}
       viewerSide={model.mySide()}
       watchers={frame.heard.watchers()}

@@ -87,9 +87,8 @@ function botLevels(
   return inputs;
 }
 
-function useBotStart(
+function useBotTable(
   options: ChoiceOptions,
-  send: Send,
   create: (mode: PlayMode) => Promise<string | null>
 ) {
   const configuring = useConfiguring(options.latest);
@@ -101,6 +100,35 @@ function useBotStart(
     const opened = options.latest();
     return id !== null && opened?.id === id ? opened : null;
   };
+  return { configuring, setUp };
+}
+
+function botStartInputs(
+  options: ChoiceOptions,
+  game: GameSession,
+  level: BotDifficulty | undefined,
+  draft: string | undefined
+) {
+  const inputs = botLevels(game, level);
+  const side = gameSessionPersonSide(game, options.myId());
+  if (side !== null && (!game.ready.includes(side) || inputs.length > 0)) {
+    const ready =
+      draft === undefined
+        ? readiness(options.privateSetup)
+        : { operation: 'ready' as const, setup: draft };
+    if (ready === null) return null;
+    inputs.push(ready);
+  }
+  inputs.push({ operation: 'start' });
+  return inputs;
+}
+
+function useBotStart(
+  options: ChoiceOptions,
+  send: Send,
+  create: (mode: PlayMode) => Promise<string | null>
+) {
+  const { configuring, setUp } = useBotTable(options, create);
   const entryPreview = () => {
     const shown = options.current();
     return !shown || gameSessionTerminal(shown)
@@ -119,18 +147,8 @@ function useBotStart(
       await applySetup(opened, changes, send, configuring);
     const game = configuring(opened?.id);
     if (!game) return;
-    const inputs = botLevels(game, level);
-    const side = gameSessionPersonSide(game, options.myId());
-    if (side !== null && (!game.ready.includes(side) || inputs.length > 0)) {
-      const ready =
-        draft === undefined
-          ? readiness(options.privateSetup)
-          : { operation: 'ready' as const, setup: draft };
-      if (ready === null) return;
-      inputs.push(ready);
-    }
-    inputs.push({ operation: 'start' });
-    await applySetup(game, inputs, send, configuring);
+    const inputs = botStartInputs(options, game, level, draft);
+    if (inputs) await applySetup(game, inputs, send, configuring);
   };
   let left = false;
   onCleanup(() => {
