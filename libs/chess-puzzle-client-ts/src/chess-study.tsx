@@ -32,6 +32,7 @@ import {
   useStudySession,
 } from './study-session';
 import {
+  BotStyle,
   StudyTools,
   VariantControls,
   VariantStatus,
@@ -92,9 +93,7 @@ function StudyStatus(props: { state: StudyState }): JSX.Element {
   return (
     <Section purpose="announcement">
       <Narrative purpose="instruction">{message()}</Narrative>
-      <Show when={s.bot}>
-        <Narrative purpose="label">{t`Local bot · Take back turn undoes both moves.`}</Narrative>
-      </Show>
+      <BotStyle state={s} />
       <VariantStatus state={s} />
       <Narrative purpose="metadata">
         {s.practice

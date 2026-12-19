@@ -335,3 +335,29 @@ export function VariantControls(props: {
     </>
   );
 }
+
+export function BotStyle(props: { state: StudyState }) {
+  const bot = props.state.bot;
+  if (!bot) return null;
+  return (
+    <>
+      <Narrative purpose="label">{t`Local bot · Take back turn undoes both moves.`}</Narrative>
+      <Show when={bot.repertoire()}>
+        <Narrative purpose="metadata">
+          {bot.counter()
+            ? t`Counterplay · Sicilian against e4, Nf6 against d4`
+            : t`Classical · e5 against e4, d5 against d4`}
+        </Narrative>
+        <Action
+          scope="item"
+          purpose="alternative"
+          disabled={bot.waiting()}
+          label={
+            bot.counter() ? t`Switch to Classical` : t`Switch to Counterplay`
+          }
+          run={bot.switchStyle}
+        />
+      </Show>
+    </>
+  );
+}

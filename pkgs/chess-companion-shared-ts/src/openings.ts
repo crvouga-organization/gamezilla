@@ -146,3 +146,16 @@ const byPosition = new Map(
 export function ecoAt(fen: string) {
   return byPosition.get(fen.split(' ', 4).join(' ')) ?? null;
 }
+
+export function repertoireMove(
+  labels: readonly string[],
+  style: 'classical' | 'counterplay'
+) {
+  const prefix = labels.join(' ') + ' ';
+  const candidates = OPENINGS.filter(({ line }) => line.startsWith(prefix));
+  const preferred =
+    style === 'counterplay' ? /^(e4 c5|d4 Nf6) / : /^(e4 e5|d4 d5) /;
+  const opening =
+    candidates.find(({ line }) => preferred.test(line + ' ')) ?? candidates[0];
+  return opening?.line.split(' ')[labels.length];
+}

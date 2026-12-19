@@ -317,3 +317,22 @@ test('a bot invited mid-line keeps the entry position on rewind and respects rep
   expect(s.interactive()).toBe(true);
   close();
 });
+
+test('standard opening repertoires follow the chosen line across takeback', async () => {
+  const { s, clock, move, close } = await spar(START);
+  for (const [opening, response] of [
+    ['e2e4', 'e7e5'],
+    ['d2d4', 'd7d5'],
+    ['e2e4', 'c7c5'],
+    ['d2d4', 'g8f6'],
+  ] as const) {
+    if (response === 'c7c5') s.bot?.switchStyle();
+    move(opening);
+    clock.advance(500);
+    flush();
+    expect(s.path().actions).toEqual([opening, response]);
+    s.browse('back');
+    flush();
+  }
+  close();
+});

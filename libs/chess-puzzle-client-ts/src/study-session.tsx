@@ -1,6 +1,7 @@
 import type { Run } from '@libs/chess-puzzle-shared-ts/study-run';
 import { t } from '@lingui/core/macro';
 import { studyVariations } from '@pkgs/chess-companion-shared-ts/chess-reader';
+import { repertoireMove } from '@pkgs/chess-companion-shared-ts/openings';
 import { board960, line960 } from '@pkgs/chess-rules-shared-ts/chess960';
 import {
   isDrawnPosition,
@@ -13,7 +14,7 @@ import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { createMemo, createSignal, onCleanup, untrack } from 'solid-js';
 import { continuations, MAX_PLIES, type StudyBook } from './study-book';
-import { play, type StudyMove, squares, trace } from './study-lines';
+import { play, START, type StudyMove, squares, trace } from './study-lines';
 
 export type Session = {
   readonly run?: Run;
@@ -235,10 +236,11 @@ function useDrill(state: LineState, book: StudyBook, practice: boolean) {
   };
 }
 type Outcome = ReturnType<typeof variantLine>;
-function chooseReply(fen: string, outcome: Outcome) {
+function chooseReply(fen: string, outcome: Outcome, bookMove?: string) {
   const moves = legalMoves(fen);
   const mate = moves.find((move) => move.san.endsWith('#'));
-  if (mate) return mate.uci;
+  const known = mate ?? moves.find((move) => move.san === bookMove);
+  if (known) return known.uci;
   if (outcome?.variant === 'Three-check') {
     const check = moves.find((move) => move.san.endsWith('+'));
     if (check) return check.uci;
@@ -252,6 +254,10 @@ function chooseReply(fen: string, outcome: Outcome) {
   }
   if (outcome?.variant === 'Chess960' && outcome.castles[0])
     return outcome.castles[0].uci;
+  return engineReply(fen, moves);
+}
+
+function engineReply(fen: string, moves: ReturnType<typeof legalMoves>) {
   const first = studyVariations(fen)[0]?.actions[0];
   return moves.find((move) => move.uci === first)?.uci ?? moves[0]?.uci;
 }
@@ -273,6 +279,24 @@ function repeated(state: LineState) {
   );
 }
 
+function useRepertoire(state: LineState, outcome: () => Outcome) {
+  const [counter, setCounter] = createSignal(false);
+  const repertoire = () => state.line.position === START && !outcome();
+  const next = () =>
+    repertoire()
+      ? repertoireMove(
+          state.moves().map((move) => move.san),
+          counter() ? 'counterplay' : 'classical'
+        )
+      : undefined;
+  return {
+    repertoire,
+    counter,
+    next,
+    switchStyle: () => setCounter((old) => !old),
+  };
+}
+
 function useSparring(
   state: LineState,
   outcome: () => Outcome,
@@ -281,6 +305,7 @@ function useSparring(
   const timers = useTimers();
   const [waiting, setWaiting] = createSignal(false);
   const initial = untrack(state.moves);
+  const style = useRepertoire(state, outcome);
   const [turns, setTurns] = createSignal<readonly number[]>([]);
   let handle: unknown;
   function cancel() {
@@ -292,7 +317,7 @@ function useSparring(
   function reply() {
     cancel();
     if (finished()) return;
-    const move = chooseReply(state.fen(), outcome());
+    const move = chooseReply(state.fen(), outcome(), style.next());
     if (move) playMove(move);
   }
   function play(action: string) {
@@ -325,6 +350,7 @@ function useSparring(
     play,
     undo,
     canUndo: () => turns().length > 0,
+    ...style,
   };
 }
 

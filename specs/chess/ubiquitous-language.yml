@@ -117,6 +117,11 @@ terms:
     definition: >-
       A local board where one person can play both sides, try a variation,
       practise a line, or exchange a position or game. Study never changes a rating.
+  - term: opening repertoire
+    definition: >-
+      A set of replies the local bot prefers from the ordinary starting board.
+      Classical meets e4 with e5 and d4 with d5. Counterplay meets e4 with c5
+      and d4 with Nf6. Outside the known lines the bot searches for a move.
   - term: evaluation bar
     definition: >-
       A guide next to the suggested moves in standard Study. The light part

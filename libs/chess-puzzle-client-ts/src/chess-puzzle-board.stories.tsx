@@ -275,7 +275,14 @@ export const StudyBot: Story = {
       new CustomEvent('advance-story-time', { detail: 500 })
     );
     await expect(await canvas.findByText('White to move')).toBeVisible();
+    await expect(
+      await canvas.findByRole('button', { name: /^e5, Black pawn/ })
+    ).toBeVisible();
     await press('Take back turn');
+    await press('Switch to Counterplay');
+    await expect(
+      await canvas.findByRole('button', { name: 'Switch to Classical' })
+    ).toBeVisible();
     await expect(
       await canvas.findByRole('button', { name: /^e2, White pawn/ })
     ).toBeVisible();
