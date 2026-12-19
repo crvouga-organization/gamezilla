@@ -170,6 +170,10 @@ type Contact = Swipe & {
 
 type BoardPointer = PointerEvent & { currentTarget: HTMLDivElement };
 
+function withinRiderTarget(direct: boolean, dx: number, dy: number) {
+  return direct || Math.max(Math.abs(dx), Math.abs(dy)) <= 22;
+}
+
 function targetAt(
   event: BoardPointer,
   props: TrailArenaProps,
@@ -186,14 +190,14 @@ function targetAt(
     const direct =
       event.target instanceof Element && head.contains(event.target);
     const box = head.getBoundingClientRect();
-    if (!box.width) continue;
+    if (!box.width) {
+      if (direct) return { rider: item.index, direction: undefined };
+      continue;
+    }
     const dx = event.clientX - box.left - box.width / 2;
     const dy = event.clientY - box.top - box.height / 2;
     const distance = Math.hypot(dx, dy);
-    if (
-      distance < best &&
-      (direct || Math.max(Math.abs(dx), Math.abs(dy)) <= 22)
-    ) {
+    if (distance < best && withinRiderTarget(direct, dx, dy)) {
       best = distance;
       rider = item.index;
     }
