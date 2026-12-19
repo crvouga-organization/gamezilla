@@ -7,7 +7,10 @@ import {
   type LightCyclesProposal,
   resolveMovement,
 } from './light-cycles-collision';
-import type { LightCyclesConfig } from './light-cycles-config';
+import {
+  type LightCyclesConfig,
+  movementTicksFor,
+} from './light-cycles-config';
 import { speedPadHeading, stormSnapshot } from './light-cycles-course';
 import { isReversal, stepCell } from './light-cycles-heading';
 import type { LightCyclesInput } from './light-cycles-input';
@@ -16,10 +19,12 @@ import {
   startNextLightCyclesRound,
 } from './light-cycles-round';
 import {
+  EMPTY_CELL,
   type LightCyclesCrash,
   type LightCyclesRider,
   type LightCyclesState,
   plannedHeading,
+  trailMark,
 } from './light-cycles-state';
 
 function queueTurn(
@@ -62,6 +67,35 @@ function turned(rider: LightCyclesRider): LightCyclesRider {
   };
 }
 
+function decayTrails(
+  state: LightCyclesState,
+  trails: string,
+  outcomes: readonly {
+    readonly seat: LightCyclesRider['seat'];
+    readonly x: number;
+    readonly y: number;
+    readonly crash: string | null;
+  }[]
+): Pick<LightCyclesState, 'trails' | 'tails'> {
+  const limit = state.trailLimit;
+  const previous = state.tails;
+  if (limit === undefined || previous === undefined) return { trails };
+  const cells = trails.split('');
+  const tails = previous.map((history, index) => {
+    const seat = present(state.seats[index], 'state.seats[index]');
+    const outcome = outcomes.find((item) => item.seat === seat);
+    if (outcome === undefined || outcome.crash !== null) return history;
+    const next = [...history, outcome.y * state.width + outcome.x];
+    if (next.length > limit) {
+      const oldest = next.shift();
+      if (oldest !== undefined && cells[oldest] === trailMark(seat))
+        cells[oldest] = EMPTY_CELL;
+    }
+    return next;
+  });
+  return { trails: cells.join(''), tails };
+}
+
 function applyMovementStep(
   state: LightCyclesState,
   steered: readonly LightCyclesRider[],
@@ -86,9 +120,10 @@ function applyMovementStep(
       turns: [],
     };
   });
+  const decayed = decayTrails(state, movement.trails, movement.outcomes);
   return {
     ...state,
-    trails: movement.trails,
+    ...decayed,
     riders,
     crashes:
       crashes.length === 0 ? state.crashes : [...state.crashes, ...crashes],
@@ -150,7 +185,8 @@ function advanceRunning(
     phaseTick,
     ...(inset > 0 ? { storm: inset } : {}),
   };
-  if (phaseTick % config.movementTicks !== 0) return ticked;
+  const cadence = movementTicksFor(state.speed, config.movementTicks);
+  if (phaseTick % cadence !== 0) return ticked;
   return finishLightCyclesRound(moveRiders(ticked));
 }
 
@@ -221,12 +257,12 @@ function gliding(
 export function createLightCyclesInterpolation(
   config: Pick<LightCyclesConfig, 'movementTicks'>
 ) {
-  const movementTicks = config.movementTicks;
   return (
     previous: LightCyclesState,
     current: LightCyclesState,
     fraction: number
   ): LightCyclesState => {
+    const movementTicks = movementTicksFor(current.speed, config.movementTicks);
     const t = Math.max(0, Math.min(1, fraction));
     if (previous.round !== current.round) return t < 1 ? previous : current;
     const span =

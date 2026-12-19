@@ -374,6 +374,29 @@ function ArenaField(props: FieldProps) {
   );
 }
 
+function FadingTailMask(props: {
+  cells: TrailArenaProps['fadingCells'];
+}): JSX.Element {
+  return (
+    <Show when={props.cells && props.cells.length > 0}>
+      <g class={styles['tailFade']} data-tail-fade="">
+        <For each={props.cells}>
+          {(cell) => (
+            <rect
+              data-fade-stage={cell.stage}
+              class={styles['tailFadeCell']}
+              x={cell.x}
+              y={cell.y}
+              width="1"
+              height="1"
+            />
+          )}
+        </For>
+      </g>
+    </Show>
+  );
+}
+
 function RiderTrails(props: {
   arenaId: string;
   board: TrailArenaProps;
@@ -397,6 +420,7 @@ function RiderTrails(props: {
           />
         )}
       </For>
+      <FadingTailMask cells={props.board.fadingCells} />
       <For keyed={false} each={props.board.riders}>
         {(rider) => <TrailTip arenaId={props.arenaId} rider={rider()} />}
       </For>

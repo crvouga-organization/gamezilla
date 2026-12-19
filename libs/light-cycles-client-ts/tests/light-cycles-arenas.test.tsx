@@ -51,7 +51,7 @@ function renderArena(initial: LightCyclesState) {
   };
 }
 
-test('Warp Portals, Speedway, Storm Zone, Labyrinth and Torus render markers and describe their rules', () => {
+test('Warp Portals and Torus render markers and describe their rules', () => {
   const portalsState: LightCyclesState = {
     ...lightCyclesStart(3, 3),
     arena: 'portals',
@@ -73,15 +73,24 @@ test('Warp Portals, Speedway, Storm Zone, Labyrinth and Torus render markers and
   const frame = lightCyclesFrame(3);
   expect(
     frame.options.map((option) => option.read(trio.encode(portalsState)))
-  ).toEqual([3, 'standard', 'portals', 'torus']);
-
+  ).toEqual([
+    3,
+    'standard',
+    'portals',
+    'torus',
+    'classic',
+    'infinite',
+    'standard-size',
+  ]);
+});
+test('Speedway, Storm Zone and Labyrinth show hazards and describe rules', () => {
   const speedwayState: LightCyclesState = {
     ...lightCyclesStart(3, 3),
     arena: 'speedway',
     phase: 'running',
     phaseTick: 1,
   };
-  view.set(speedwayState);
+  const view = renderArena(speedwayState);
   expect(view.container.querySelectorAll('[data-speed-pad]')).toHaveLength(6);
   expect(
     lightCyclesCompanionTip(trio.encode(speedwayState), 'white')?.message
