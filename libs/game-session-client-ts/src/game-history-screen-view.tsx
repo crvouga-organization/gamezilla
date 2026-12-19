@@ -388,7 +388,8 @@ function HistorySearchTips(props: { records: readonly GameHistoryRow[] }) {
         <Show when={props.records.some((row) => row.numbered)}>
           <Trans>
             Include move numbers to match a specific turn, as in 1. e4 e5 2.Nf3
-            or 1... e5.
+            or 1... e5. Paste an annotated line to search the main moves only.
+            Comments, symbols and side lines are ignored.
           </Trans>
         </Show>
       </Show>

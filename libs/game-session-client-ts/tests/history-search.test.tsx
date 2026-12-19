@@ -302,7 +302,7 @@ test('retrying a failed bookmark read leaves the search intact until the player 
 
 test('show chess-specific search help and open the last ply of a dated PGN fragment', () => {
   const { opened, search } = mountHistory(320, undefined, true);
-  search('2026-02 1... e5 2.Nf3');
+  search('2026-02 1... e5! {best} (1... c5) 2.Nf3 $1');
   fireEvent.click(screen.getByTestId('history-search-tips'));
   flush();
   expect(screen.getByText(/Include move numbers/).textContent).toContain(

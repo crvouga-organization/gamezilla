@@ -39,6 +39,7 @@ test('Chess history opens the numbered PGN move, including a later occurrence of
     ['1. e4 e5 2.Nf3', 3],
     ['1... e5', 2],
     ['5...Nf6', 10],
+    ['1.e4! {Center} (1.d4 d5 (1...Nf6)) e5 $1 2.Nf3!? Nf6 *', 4],
   ] as const) {
     await search.clear();
     await search.input(query);
@@ -52,7 +53,12 @@ test('Chess history opens the numbered PGN move, including a later occurrence of
       await ui.key('escape');
     await ui.get(Handles.navBack).tap();
   }
-  for (const query of ['2... e5', '1. e4 e5 3.Nf3']) {
+  for (const query of [
+    '2... e5',
+    '1. e4 e5 3.Nf3',
+    '1.d4 (1.e4 e5)',
+    '1.e4 {oops',
+  ]) {
     await search.clear();
     await record.expect.visible();
     await search.input(query);

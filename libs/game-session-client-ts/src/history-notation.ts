@@ -15,11 +15,37 @@ function numberedPrefix(token: string) {
   };
 }
 
+function mainLine(term: string) {
+  let depth = 0;
+  let line = '';
+  for (const [token] of term.matchAll(/\{[^{}]*\}|[{}()]|[^{}()]+/g)) {
+    if (/^[{}]$/.test(token)) return undefined;
+    if (token === '(') depth++;
+    else if (token === ')') {
+      if (!depth) return undefined;
+      depth--;
+      if (!depth) line += ' ';
+    } else if (!depth) line += token.startsWith('{') ? ' ' : token;
+  }
+  if (depth) return undefined;
+  return line
+    .replace(/\$\d+/g, ' ')
+    .trim()
+    .replace(/\s+(?:\*|1-0|0-1|1\/2-1\/2)$/, '')
+    .replace(/([a-zA-Z0-9+#])\s*[!?]{1,2}(?=\s|$)/g, '$1');
+}
+
 function numberedLine(term: string) {
+  const line = mainLine(term);
+  if (!line) return undefined;
+  return readMoves(line.split(/\s+/));
+}
+
+function readMoves(tokens: readonly string[]) {
   const moves: string[] = [];
   let start: number | undefined;
   let pending = false;
-  for (const token of term.trim().split(/\s+/)) {
+  for (const token of tokens) {
     const prefix = numberedPrefix(token);
     if (prefix) {
       if (pending) return undefined;
@@ -34,8 +60,10 @@ function numberedLine(term: string) {
   return { start, moves };
 }
 
-function numberedPly(labels: readonly string[], term: string) {
-  const line = numberedLine(term);
+function numberedPly(
+  labels: readonly string[],
+  line: ReturnType<typeof numberedLine>
+) {
   if (!line) return undefined;
   const { start, moves } = line;
   for (const [i, move] of moves.entries()) {
@@ -45,7 +73,11 @@ function numberedPly(labels: readonly string[], term: string) {
   return start + moves.length;
 }
 
-export function historyNotation(labels: readonly string[], numbered = false) {
+export function historyNotation(
+  labels: readonly string[],
+  numbered = false,
+  parse = numberedLine
+) {
   const ends = new Map<number, number>();
   const starts: number[] = [];
   let text = '';
@@ -57,7 +89,7 @@ export function historyNotation(labels: readonly string[], numbered = false) {
   }
   return (term: string): number | undefined => {
     if (!term) return undefined;
-    if (numbered && term.includes('.')) return numberedPly(labels, term);
+    if (numbered && term.includes('.')) return numberedPly(labels, parse(term));
     for (const start of starts) {
       const ply = ends.get(start + term.length);
       if (ply !== undefined && text.startsWith(term, start)) return ply;
@@ -67,6 +99,15 @@ export function historyNotation(labels: readonly string[], numbered = false) {
 }
 
 export function historyMoveIndex() {
+  let previous: string | undefined;
+  let line: ReturnType<typeof numberedLine>;
+  function parse(term: string) {
+    if (term !== previous) {
+      line = numberedLine(term);
+      previous = term;
+    }
+    return line;
+  }
   type Find = ReturnType<typeof historyNotation>;
   const plain = new WeakMap<readonly string[], Find>();
   const withNumbers = new WeakMap<readonly string[], Find>();
@@ -75,7 +116,7 @@ export function historyMoveIndex() {
     const indexes = numbered ? withNumbers : plain;
     const known = indexes.get(moves);
     if (known) return known;
-    const find = historyNotation(moves, numbered);
+    const find = historyNotation(moves, numbered, parse);
     indexes.set(moves, find);
     return find;
   };

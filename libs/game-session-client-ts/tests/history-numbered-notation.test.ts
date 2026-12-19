@@ -78,3 +78,41 @@ test('cached move lists keep chess numbering separate from literal searches', ()
   expect(index(labels, false)?.('1.e4')).toBeUndefined();
   expect(index(labels, true)).toBe(index(labels, true));
 });
+
+test('annotated fragments search the main line and ignore the result', () => {
+  const find = historyNotation(['e4', 'e5', 'Nf3', 'Nc6', 'Bb5+'], true);
+  expect(find('1.e4!?{(why?} (1.d4 d5 (1...Nf6)) e5 $1 2.Nf3!!')).toBe(3);
+  expect(find('1...e5 ! 2. Nf3$2 Nc6 3.Bb5+?! {check} 1-0')).toBe(5);
+  expect(find('2.Nf3 (2.Bc4 {)} Nf6) Nc6 1/2-1/2')).toBe(4);
+  expect(find('2...Nc6 (2...Nf6) *')).toBe(4);
+  expect(find('1.d4 (1.e4 e5)')).toBeUndefined();
+  expect(find('2...Nc6 3.Bb5!!')).toBeUndefined();
+});
+
+test('unclosed PGN and malformed fragments cannot return a shorter match', () => {
+  const find = historyNotation(['e4', 'e5'], true);
+  for (const suffix of [
+    '{',
+    '(',
+    ')',
+    '}',
+    '(1.d4 (1.c4)',
+    '1... {note}',
+    '0-1 1.e4',
+    '1...! e5',
+    '!!!',
+    '$x',
+  ])
+    expect(find('1.e4 ' + suffix)).toBeUndefined();
+});
+
+test('changing a pasted line never reuses an earlier match or its moves', () => {
+  const index = historyMoveIndex();
+  const a = index(['e4', 'e5'], true);
+  const b = index(['e4', 'c5'], true);
+  expect(a?.('1.e4 e5!')).toBe(2);
+  expect(b?.('1.e4 e5!')).toBeUndefined();
+  expect(a?.('1.e4 {')).toBeUndefined();
+  expect(b?.('1.e4 c5!')).toBe(2);
+  expect(a?.('1.e4 c5!')).toBeUndefined();
+});
