@@ -13,14 +13,12 @@ import {
   type GameTableStory,
   renderGameTable,
 } from '@libs/game-session-client-ts/game-frame-table.example';
-import { GameHowToPlayView } from '@libs/how-to-play-client-ts/tour';
 import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import { createSignal, merge } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PARITY_SETUP } from './connect-four-challenges';
 import { OnDevice } from './connect-four-device.example';
-import { connectFourLesson } from './connect-four-lesson';
 import {
   ConnectFourGameBoard,
   connectFourPresentation,
@@ -184,21 +182,6 @@ export const ParityPractice: Story = {
       <ConnectFourRematch
         position={'c4:1:' + PARITY_SETUP}
         onExit={() => undefined}
-      />
-    </OnDevice>
-  ),
-};
-
-export const ParityLesson: Story = {
-  render: () => (
-    <OnDevice saved={{}}>
-      <GameHowToPlayView
-        title="Connect Four"
-        gameId="connect-four"
-        lesson={connectFourLesson}
-        activeId="odd-row"
-        onOpen={() => undefined}
-        onSyllabus={() => undefined}
       />
     </OnDevice>
   ),
