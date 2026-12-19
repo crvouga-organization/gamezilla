@@ -1,6 +1,21 @@
 import { t } from '@lingui/core/macro';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 
+function agreementMessages() {
+  return {
+    'takeback pending': t`Finish the takeback request or play on before offering a draw.`,
+    'takeback unavailable': t`This takeback is no longer available. Check the latest move.`,
+    'tournament seats are fixed': t`This pairing has assigned seats. Each player must keep their place.`,
+    'invite the assigned player': t`Invite the player assigned to this tournament seat.`,
+    'seat reserved for a tournament player': t`Only the assigned player can take this tournament seat.`,
+    'tournament rules are fixed': t`The tournament sets the rules for this game.`,
+    'tournament time control is fixed': t`The tournament sets the clock for this game.`,
+    'pairing unavailable': t`This pairing is no longer available. Check the current tournament round.`,
+    'tournament options unavailable': t`This tournament’s settings are unavailable for the selected game.`,
+    'check the tournament pairing and competitive settings': t`Check the assigned players and competitive game mode before starting this pairing.`,
+  };
+}
+
 function errorText(reason: string): string {
   if (reason.startsWith('already chosen: ')) {
     const cell = reason.slice('already chosen: '.length);
@@ -13,6 +28,7 @@ function errorText(reason: string): string {
     'only the creator': t`Only the creator can make this choice.`,
     'not in the space': t`This game is available to people in its space.`,
     'choices changed': t`The game choices changed. Review them and try again.`,
+    ...agreementMessages(),
     'board changed': t`The board changed. Review the current turn.`,
     'no such move': t`Choose a position from the moves actually played.`,
     'one side per person': t`A person can have only one side.`,

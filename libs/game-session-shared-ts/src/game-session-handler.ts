@@ -52,6 +52,7 @@ import {
   gameSessionTerminal,
   newGameSession,
 } from './game-session-state';
+import { isTakebackVote } from './game-session-takeback';
 import {
   type Tournament,
   type TournamentRequest,
@@ -290,7 +291,9 @@ function playChoiceResult(
     rules
   );
   return next === null
-    ? refuseGameSession('move is illegal')
+    ? refuseGameSession(
+        isTakebackVote(choice) ? 'takeback unavailable' : 'move is illegal'
+      )
     : changedGameSessions({ ...games, current: next }, ctx, rules);
 }
 

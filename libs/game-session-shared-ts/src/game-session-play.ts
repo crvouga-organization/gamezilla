@@ -19,7 +19,11 @@ import {
   otherGameSessionSide,
 } from './game-session-state';
 
-import { takeBack } from './game-session-takeback';
+import {
+  isTakebackVote,
+  takeBack,
+  voteTakeback,
+} from './game-session-takeback';
 
 export function finishGameSession(
   game: GameSession,
@@ -32,6 +36,7 @@ export function finishGameSession(
     status: outcome === 'cancelled' ? 'cancelled' : 'completed',
     outcome,
     outcomeReason: reason,
+    undoApprovals: undefined,
     drawAcceptedBy: [],
     endedAt: Math.floor(now),
     drawOfferedBy: '',
@@ -150,6 +155,7 @@ export function playGameSessionMove(
       turn: move.turn,
       moves: [...game.moves, { uci, san: move.label }],
       drawOfferedBy: '',
+      undoApprovals: undefined,
       drawAcceptedBy: [],
       declinedOffers: resolution
         ? game.declinedOffers
@@ -281,6 +287,8 @@ export function playGameSessionChoice(
   decision: { actor: string; now: number },
   rules: TurnGames
 ): GameSession | null {
+  if (isTakebackVote(choice))
+    return voteTakeback(game, choice, decision, rules);
   const { actor, now } = decision;
   switch (choice.operation) {
     case 'start':

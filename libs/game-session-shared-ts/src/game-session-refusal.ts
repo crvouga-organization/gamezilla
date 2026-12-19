@@ -55,6 +55,10 @@ const PARTICIPANT_OPERATIONS: readonly GameSessionOperation[] = [
   'ready',
   'unready',
   'takeback',
+  'requestUndo',
+  'approveUndo',
+  'declineUndo',
+  'withdrawUndo',
   'resign',
   'offer',
   'claimWin',
@@ -63,6 +67,10 @@ const PARTICIPANT_OPERATIONS: readonly GameSessionOperation[] = [
 ];
 const ACTIVE_GAME_OPERATIONS: readonly GameSessionOperation[] = [
   'takeback',
+  'requestUndo',
+  'approveUndo',
+  'declineUndo',
+  'withdrawUndo',
   'resign',
   'offer',
   'agree',
@@ -318,6 +326,8 @@ function declinedOfferRefusal(
   choice: GameSessionChoice,
   actor: string
 ): string {
+  if (choice.operation === 'offer' && game.undoApprovals?.length)
+    return 'takeback pending';
   return choice.operation === 'offer' && game.declinedOffers.includes(actor)
     ? 'offer again after moving'
     : '';
@@ -437,6 +447,7 @@ function revisionRefusal(game: GameSession, choice: GameSessionChoice): string {
   return (GAME_SESSION_SETTING_OPERATIONS.includes(choice.operation) ||
     choice.operation === 'start' ||
     choice.operation === 'takeback' ||
+    game.rewound ||
     (choice.operation === 'move' && gameSessionSharesBoard(game)) ||
     choice.operation === 'cancel') &&
     choice.revision !== game.revision

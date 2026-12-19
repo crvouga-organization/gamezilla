@@ -11,7 +11,7 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { Match, Show, Switch } from 'solid-js';
 import { FrameGameMenu, useBarFacts } from './game-frame-commands-view';
 import {
   FrameDrawOfferLine,
@@ -19,6 +19,7 @@ import {
   FrameStatusView,
   frameStageHeldUp,
 } from './game-frame-status-view';
+import { FrameUndoActions, FrameUndoRequestLine } from './game-frame-undo-view';
 import type { FramePlaySeat } from './game-frame-view-types';
 import {
   FrameFacts,
@@ -53,6 +54,7 @@ function PlayLine(props: { readonly session: Props }): JSX.Element {
 
 export function commandsOffered(props: Props): boolean {
   return (
+    props.play.undo?.action === 'request' ||
     props.play.canOfferDraw ||
     props.play.offerAgainLater ||
     props.play.canResign ||
@@ -153,8 +155,14 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
       scope="session"
       name={t`Game actions`}
       operations={props.session.play.sessionActions}
-      dataSet={{ answering: String(props.session.play.canAnswerDraw) }}
+      dataSet={{
+        answering: String(
+          props.session.play.canAnswerDraw ||
+            props.session.play.undo?.action === 'answer'
+        ),
+      }}
     >
+      <FrameUndoActions session={props.session} />
       <LivePrimaryAction session={props.session} />
       <Show when={props.session.play.canAnswerDraw}>
         <GameCommand
@@ -211,34 +219,15 @@ function WatchingBoardLine(props: {
 }
 
 function StageStatusLine(props: { readonly session: Props }): JSX.Element {
+  const pendingUndo = () => {
+    const undo = props.session.play.undo;
+    return undo?.action === 'request' ? null : undo;
+  };
   return (
-    <>
-      <Show
+    <Switch fallback={<PlayLine session={props.session} />}>
+      <Match
         when={
           props.session.phase === 'active' && props.session.viewerSide === null
-        }
-        fallback={
-          <Show
-            when={!frameStageHeldUp(props.session)}
-            fallback={
-              <FrameStageConditionLine
-                stopped={props.session.stopped}
-                connection={props.session.connection}
-                play={props.session.play}
-                people={props.session.people}
-              />
-            }
-          >
-            <Show
-              when={props.session.play.drawOffered}
-              fallback={<PlayLine session={props.session} />}
-            >
-              <FrameDrawOfferLine
-                play={props.session.play}
-                people={props.session.people}
-              />
-            </Show>
-          </Show>
         }
       >
         <Narrative
@@ -260,8 +249,25 @@ function StageStatusLine(props: { readonly session: Props }): JSX.Element {
             )}
           </Show>
         </Narrative>
-      </Show>
-    </>
+      </Match>
+      <Match when={frameStageHeldUp(props.session)}>
+        <FrameStageConditionLine
+          stopped={props.session.stopped}
+          connection={props.session.connection}
+          play={props.session.play}
+          people={props.session.people}
+        />
+      </Match>
+      <Match when={pendingUndo()}>
+        {(undo) => <FrameUndoRequestLine undo={undo()} />}
+      </Match>
+      <Match when={props.session.play.drawOffered}>
+        <FrameDrawOfferLine
+          play={props.session.play}
+          people={props.session.people}
+        />
+      </Match>
+    </Switch>
   );
 }
 

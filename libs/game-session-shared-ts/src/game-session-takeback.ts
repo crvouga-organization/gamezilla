@@ -4,6 +4,7 @@ import {
   rulesChooseTurn,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameSessionChoice } from './game-session-choice';
 import {
   type GameSession,
   gameSessionPersonSide,
@@ -98,6 +99,10 @@ function verifiedPosition(game: GameSession, turns: GameRules) {
 
 function previousPosition(game: GameSession, actor: string, rules: TurnGames) {
   if (!casualGame(game) || !localTable(game, actor)) return null;
+  return restore(game, rules);
+}
+
+function restore(game: GameSession, rules: TurnGames) {
   try {
     const turns = publicTurns(game, rules);
     return turns && verifiedPosition(game, turns);
@@ -122,14 +127,131 @@ export function takeBack(
 ): GameSession | null {
   const previous = previousPosition(game, actor, rules);
   if (!previous) return null;
+  return { ...rewind(game, previous, now), declinedOffers: [] };
+}
+
+function rewind(
+  game: GameSession,
+  previous: Pick<GameSession, 'fen' | 'turn'>,
+  now: number
+): GameSession {
   return {
     ...game,
     ...previous,
+    undoApprovals: undefined,
     moves: game.moves.slice(0, -1),
     revision: game.revision + 1,
     turnStartedAt: Math.floor(now),
     drawOfferedBy: '',
     drawAcceptedBy: [],
-    declinedOffers: [],
   };
+}
+
+function humanTable(game: GameSession, actor: string) {
+  return (
+    casualGame(game) &&
+    game.moves.length > 0 &&
+    game.drawOfferedBy === '' &&
+    game.awaiting.length === 0 &&
+    game.committed.length === 0 &&
+    gameSessionPersonSide(game, actor) !== null &&
+    game.sides.every((side) => game[side].kind === 'person') &&
+    new Set(game.sides.map((side) => game[side].person)).size ===
+      game.sides.length
+  );
+}
+
+function voteState(game: GameSession, actor: string, rules: TurnGames) {
+  const votes = game.undoApprovals;
+  if (votes?.length === 0 || !humanTable(game, actor)) return undefined;
+  const previous = restore(game, rules);
+  if (!previous) return undefined;
+  const mover = game[previous.turn].person;
+  if (!votes)
+    return actor === mover
+      ? { previous, action: 'request' as const }
+      : undefined;
+  if (votes[0] !== mover) return undefined;
+  if (actor === mover) return { previous, action: 'withdraw' as const };
+  return {
+    previous,
+    action: votes.includes(actor) ? ('waiting' as const) : ('answer' as const),
+  };
+}
+
+export function takebackVote(
+  game: GameSession,
+  actor: string,
+  rules: TurnGames
+) {
+  const state = voteState(game, actor, rules);
+  if (!state) return undefined;
+  return {
+    action: state.action,
+    ply: game.moves.length,
+    accepted: game.undoApprovals?.length ?? 0,
+    total: game.sides.length,
+  };
+}
+
+type UndoChoice = Extract<
+  GameSessionChoice,
+  { operation: 'requestUndo' | 'approveUndo' | 'declineUndo' | 'withdrawUndo' }
+>;
+
+export function isTakebackVote(
+  choice: GameSessionChoice
+): choice is UndoChoice {
+  return (
+    choice.operation === 'requestUndo' ||
+    choice.operation === 'approveUndo' ||
+    choice.operation === 'declineUndo' ||
+    choice.operation === 'withdrawUndo'
+  );
+}
+
+function approveTakeback(
+  game: GameSession,
+  actor: string,
+  now: number,
+  state: NonNullable<ReturnType<typeof voteState>>
+) {
+  if (state.action !== 'answer' || !game.undoApprovals) return null;
+  const undoApprovals = [...game.undoApprovals, actor];
+  if (!game.sides.every((side) => undoApprovals.includes(game[side].person)))
+    return { ...game, undoApprovals };
+  return { ...rewind(game, state.previous, now), rewound: true as const };
+}
+
+function currentVote(game: GameSession, choice: UndoChoice) {
+  return (
+    choice.gameId === game.id &&
+    choice.ply === game.moves.length &&
+    choice.revision === game.revision
+  );
+}
+
+export function voteTakeback(
+  game: GameSession,
+  choice: UndoChoice,
+  { actor, now }: { actor: string; now: number },
+  rules: TurnGames
+): GameSession | null {
+  if (!currentVote(game, choice)) return null;
+  const state = voteState(game, actor, rules);
+  if (!state) return null;
+  switch (choice.operation) {
+    case 'requestUndo':
+      return state.action === 'request'
+        ? { ...game, undoApprovals: [actor] }
+        : null;
+    case 'withdrawUndo':
+      return state.action === 'withdraw'
+        ? { ...game, undoApprovals: [] }
+        : null;
+    case 'declineUndo':
+      return state.action === 'answer' ? { ...game, undoApprovals: [] } : null;
+    case 'approveUndo':
+      return approveTakeback(game, actor, now, state);
+  }
 }

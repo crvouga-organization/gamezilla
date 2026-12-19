@@ -108,6 +108,8 @@ export const gameSessionSchema = z
     ),
     outcome: z.string(),
     outcomeReason: z.string().default(''),
+    undoApprovals: z.array(z.string().min(1)).max(4).optional(),
+    rewound: z.literal(true).optional(),
     drawAcceptedBy: z.array(z.string()).default([]),
     drawOfferedBy: z.string(),
     declinedOffers: z.array(z.string()).default([]),

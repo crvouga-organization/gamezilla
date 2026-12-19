@@ -3,7 +3,10 @@ import {
   gameSessionCancelRefusal,
 } from '@libs/game-session-shared-ts/game-session-refusal';
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
-import { canTakeBack } from '@libs/game-session-shared-ts/game-session-takeback';
+import {
+  canTakeBack,
+  takebackVote,
+} from '@libs/game-session-shared-ts/game-session-takeback';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
@@ -54,6 +57,7 @@ export function awayOpponent(model: GameSessionFrameModel): string | null {
 const takesDrawOffer = (game: GameSession): boolean =>
   game.status === 'active' &&
   game.drawOfferedBy === '' &&
+  !game.undoApprovals?.length &&
   game.sides.every((side) => game[side].kind === 'person');
 
 function drawFacts(
@@ -106,6 +110,12 @@ export function useFramePlay(
     const game = model.current();
     return game !== null && canTakeBack(game, model.myId(), rules);
   });
+  const vote = createMemo(() => {
+    const game = model.current();
+    if (!game || !live() || !model.canPlay() || frameViewerHeld(model))
+      return undefined;
+    return takebackVote(game, model.myId(), rules);
+  });
   const away = createMemo(() =>
     model.sharedAvailable() ? awayOpponent(model) : null
   );
@@ -136,6 +146,7 @@ export function useFramePlay(
         person === null ? null : { person, plainName: awayName(), twoSided },
       canClaimWin: canClaimWin(),
       ...frameResignFacts(model, game),
+      undo: vote(),
       canTakeBack:
         live() && model.canPlay() && undo() && !frameViewerHeld(model),
       canCancel: frameCancelable(model, game),

@@ -172,6 +172,14 @@ export type FramePlay = {
   readonly canAnswerDraw: boolean;
   readonly canClaimWin: boolean;
   readonly canTakeBack?: boolean;
+  readonly undo?:
+    | {
+        readonly action: 'request' | 'answer' | 'withdraw' | 'waiting';
+        readonly ply: number;
+        readonly accepted: number;
+        readonly total: number;
+      }
+    | undefined;
   readonly canResign: boolean;
   readonly heldOfferDraw: boolean;
   readonly heldResign: boolean;

@@ -116,6 +116,7 @@ export function handleGameSessionStandIn(
   const next: GameSession = {
     ...game,
     hadStandIn: true,
+    undoApprovals: undefined,
     standIns: game.sides.filter(
       (side) => due.includes(side) || game.standIns.includes(side)
     ),

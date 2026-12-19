@@ -10,6 +10,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { createFrameChoices, FrameChoiceRow } from './game-frame-choice';
 import { recordPlayed } from './game-frame-moves-view';
+import { FrameUndoRequest } from './game-frame-undo-view';
 import type { FramePlayProps } from './game-session-screen-view';
 
 type Props = FramePlayProps;
@@ -134,6 +135,7 @@ function MenuCommands(
   return (
     <>
       {props.session.otherGame}
+      <FrameUndoRequest choices={choices} session={props.session} />
       <Show
         when={
           props.session.play.canOfferDraw || props.session.play.offerAgainLater
@@ -165,9 +167,28 @@ function MenuCommands(
   );
 }
 
+function commandBarPlay(play: Props['play']) {
+  switch (play.undo?.action) {
+    case 'request':
+      return { ...play, canTakeBack: true };
+    case 'answer':
+      return {
+        ...play,
+        sessionActions: [...play.sessionActions, 'approveUndo', 'declineUndo'],
+      };
+    case 'withdraw':
+      return {
+        ...play,
+        sessionActions: [...play.sessionActions, 'withdrawUndo'],
+      };
+    default:
+      return play;
+  }
+}
+
 export function sessionFacts(props: Props) {
   return {
-    play: props.play,
+    play: commandBarPlay(props.play),
     canFlip: !!props.canFlip,
     observing: props.viewerSide === null,
     accompanied: !!props.companion,

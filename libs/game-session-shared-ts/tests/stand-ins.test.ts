@@ -153,6 +153,28 @@ test('away participants get stand-ins in side order while the host is here', () 
   expect(room.current().standIns).toEqual(['black', 'red', 'blue']);
 });
 
+test('a stand-in ends a pending takeback so the returning player can offer a draw', () => {
+  const room = bobToMove();
+  const moves = room.current().moves;
+  const request = { operation: 'requestUndo', ply: 1 } as const;
+  const approve = { operation: 'approveUndo', ply: 1 } as const;
+  expect(room.send('alice', request, AWAY_AT).ok).toBe(true);
+  expect(room.send('dave', approve, AWAY_AT).ok).toBe(true);
+  room.away({ carol: AWAY_AT });
+  expect(standIn(room, DUE - 1).ok).toBe(true);
+  expect(room.current().undoApprovals).toEqual(['alice', 'dave']);
+  expect(standIn(room, DUE).ok).toBe(true);
+  expect(room.current().standIns).toEqual(['red']);
+  expect(room.current().undoApprovals).toBeUndefined();
+  room.away({});
+  expect(room.send('carol', { operation: 'reclaim' }, DUE + 1).ok).toBe(true);
+  expect(room.send('bob', approve, DUE + 2).ok).toBe(false);
+  expect(room.send('carol', { operation: 'offer' }, DUE + 3).ok).toBe(true);
+  expect(room.current().drawOfferedBy).toBe('carol');
+  expect(room.current().moves).toEqual(moves);
+  expect(room.current().turn).toBe('black');
+});
+
 test('the stand-in timer resumes when the host returns', () => {
   const room = bobToMove();
   observePresence(room, ['alice', 'carol', 'dave'], AWAY_AT);
