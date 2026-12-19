@@ -37,7 +37,7 @@ export function PuzzleBoardFrame(props: PuzzleBoardFrameProps): JSX.Element {
       }
       testId={Handles.chessPuzzleBoardFrame}
       board={(available) => (
-        <PuzzleFinish value={flashing}>
+        <PuzzleFinish flashing={flashing()}>
           {props.view.board?.(available)}
         </PuzzleFinish>
       )}

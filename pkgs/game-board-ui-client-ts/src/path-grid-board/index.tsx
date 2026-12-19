@@ -1,4 +1,3 @@
-import { PuzzleCheckmark } from '@pkgs/game-ui-client-ts/board-fit';
 import { createBoardArrival } from '@pkgs/game-ui-client-ts/game-board-stage/board-presentation';
 import {
   PATH_ART,
@@ -511,7 +510,6 @@ export function PathGridBoard(props: PathGridBoardProps): JSX.Element {
         setFocus={surface.setFocus}
         onKey={surface.key}
       />
-      <PuzzleCheckmark />
     </TraceSurface>
   );
 }

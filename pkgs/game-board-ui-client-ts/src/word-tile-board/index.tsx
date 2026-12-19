@@ -1,5 +1,4 @@
 import { t } from '@lingui/core/macro';
-import { PuzzleCheckmark } from '@pkgs/game-ui-client-ts/board-fit';
 import paint from '@pkgs/game-ui-client-ts/game-tile/game-tile.module.css';
 import { createMediaQuery } from '@pkgs/ui-root-client-ts/media-query';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
@@ -300,7 +299,6 @@ function BoardViewport(props: {
           onFocusIndex={props.state.setFocusIndex}
           onKey={props.state.onKey}
         />
-        <PuzzleCheckmark />
       </div>
     </div>
   );

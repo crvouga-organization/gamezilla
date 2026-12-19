@@ -1,6 +1,4 @@
 import { afterEach, expect, test } from 'bun:test';
-import { PuzzleCheckmark } from '@pkgs/game-ui-client-ts/game-result/completion';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import {
@@ -20,22 +18,17 @@ test('the chess board flashes only for a newly solved line', () => {
     get status() {
       return status();
     },
-    board: () => (
-      <Observation testId="board">
-        <PuzzleCheckmark />
-      </Observation>
-    ),
   });
   const board = screen.getByTestId('board');
-  expect(board.querySelector('svg')).toBeNull();
+  expect(board.closest('[data-puzzle-flash]')).toBeNull();
   setStatus('revealed');
   flush();
-  expect(board.querySelector('svg')).toBeNull();
+  expect(board.closest('[data-puzzle-flash]')).toBeNull();
   setStatus('solving');
   flush();
   setStatus('solved');
   flush();
-  expect(board.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  expect(board.closest('[data-puzzle-flash]')).not.toBeNull();
 });
 
 // regression: chess-puzzle-reveal-headline-failed

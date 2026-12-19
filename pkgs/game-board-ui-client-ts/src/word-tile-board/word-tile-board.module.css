@@ -6,7 +6,6 @@
   max-width: var(--ui-max-width-prose);
 }
 .board {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(var(--word-tile-columns), minmax(0, 1fr));
   width: 100%;

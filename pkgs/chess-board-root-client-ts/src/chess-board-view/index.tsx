@@ -15,7 +15,6 @@ import type {
 } from '@pkgs/chess-board-core-shared-ts/types';
 import { boardThemeToCssVars } from '@pkgs/chess-board-root-shared-ts/board-theme';
 import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
-import { PuzzleCheckmark } from '@pkgs/game-ui-client-ts/board-fit';
 import { useOptionalColorScheme } from '@pkgs/ui-root-client-ts/theme-context';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -370,7 +369,6 @@ export function ChessBoardView(args: {
         ctrl={args.ctrl}
         boardTestId={boardTestId}
       />
-      <PuzzleCheckmark />
     </div>
   );
 }

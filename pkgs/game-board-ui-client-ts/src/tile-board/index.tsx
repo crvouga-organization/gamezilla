@@ -1,4 +1,3 @@
-import { PuzzleCheckmark } from '@pkgs/game-ui-client-ts/board-fit';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import {
@@ -334,7 +333,6 @@ export function TileBoard(props: TileBoardProps): JSX.Element {
       <InputHelp id={instructionsId} text={props.inputDescription} />
       <TerrainLayer tiles={props.tiles} testId={props.testId} />
       <PieceLayer pieces={props.pieces} />
-      <PuzzleCheckmark />
       {props.boardTool}
       <Show when={props.feedback}>
         <div ref={feedbackRef} class={styles['feedback']} data-board-feedback>

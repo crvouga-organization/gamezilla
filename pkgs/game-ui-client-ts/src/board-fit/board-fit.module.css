@@ -1,33 +1,3 @@
 .bounded {
   height: min(70vh, 480px);
 }
-
-.checkmark {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 8;
-  pointer-events: none;
-  color: var(--ui-color-move-on-mark);
-  opacity: 0.42;
-  filter: var(--ui-drop-piece);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .checkmark {
-    animation: solved calc(var(--ui-duration-celebrate) * 2 / 3)
-      var(--ui-easing-standard) both;
-  }
-}
-
-@keyframes solved {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  15%,
-  55% {
-    opacity: 0.48;
-  }
-}

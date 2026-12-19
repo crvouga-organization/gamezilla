@@ -4,13 +4,7 @@ import { createMeasure } from '@pkgs/ui-root-client-ts/measure';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createContext,
-  createMemo,
-  Show,
-  useContext,
-} from 'solid-js';
+import { type Accessor, createMemo, Show } from 'solid-js';
 import styles from './board-fit.module.css';
 
 export type PointerHandlers = {
@@ -124,25 +118,4 @@ export function BoardWait(): JSX.Element {
       <LoadingState size="lg" />
     </div>
   );
-}
-
-const CheckmarkSlot = createContext<() => JSX.Element>(() => null);
-
-export function PuzzleFinish(props: {
-  value: Accessor<boolean>;
-  children: JSX.Element;
-}): JSX.Element {
-  const checkmark = () => (
-    <Show when={props.value()}>
-      <svg aria-hidden="true" class={styles['checkmark']} viewBox="0 0 100 100">
-        <path fill="currentColor" d="M8 49 18 39 42 64 80 14 92 24 42 86Z" />
-      </svg>
-    </Show>
-  );
-  return <CheckmarkSlot value={checkmark}>{props.children}</CheckmarkSlot>;
-}
-
-export function PuzzleCheckmark(): JSX.Element {
-  const render = useContext(CheckmarkSlot);
-  return render();
 }

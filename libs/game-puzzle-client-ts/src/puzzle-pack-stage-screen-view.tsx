@@ -486,7 +486,7 @@ function AttemptStageSession(props: StageSessionProps): JSX.Element {
           when={!props.attempt.unopenable}
           fallback={<Unopenable attempt={props.attempt} />}
         >
-          <PuzzleFinish value={() => solved() && !reveal()}>
+          <PuzzleFinish flashing={solved() && !reveal()}>
             {props.attempt.player}
           </PuzzleFinish>
         </Show>
