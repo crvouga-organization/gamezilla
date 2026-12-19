@@ -51,7 +51,7 @@ export type BoardViewProps = Pick<
 function refusalReason(props: BoardViewProps, wall: string | null): string {
   const game = props.state.game();
   const reason = wall === null ? null : wallRefusal(game, wall);
-  if (reason !== null) return quoridorWallMessage(reason, game.mode);
+  if (reason !== null) return quoridorWallMessage(reason, game.mode, game.size);
   return props.interactive ? props.state.refusal() : '';
 }
 
@@ -67,7 +67,7 @@ function previewMessage(
   const note =
     reason === null && !confirmWalls
       ? t`Tap to place this wall.`
-      : quoridorWallMessage(reason, game.mode);
+      : quoridorWallMessage(reason, game.mode, game.size);
   return `${quoridorBoundary(action)}. ${note}`;
 }
 
@@ -90,7 +90,7 @@ function boardMessage(
   const refused = props.state.refusal();
   if (refused !== '') return refused;
   return (game.remaining[game.turn] ?? 0) === 0
-    ? quoridorWallMessage('no-walls', game.mode)
+    ? quoridorWallMessage('no-walls', game.mode, game.size)
     : '';
 }
 
@@ -218,7 +218,9 @@ function createSelectionCommands(
       cancel();
       cue('selection-cancelled');
       gameCues.play('refused');
-      props.state.setRefusal(quoridorWallMessage(reason, game().mode));
+      props.state.setRefusal(
+        quoridorWallMessage(reason, game().mode, game().size)
+      );
     }
   };
   return { activate, commit, chooseWall };
@@ -244,7 +246,8 @@ export function createBoardSelection(props: BoardViewProps) {
     return withWallPreview(
       targets(),
       action,
-      action !== null && wallRefusal(game(), action) !== null
+      action !== null && wallRefusal(game(), action) !== null,
+      game().size
     );
   });
   const message = () => boardMessage(props, previewAction, confirmWalls());

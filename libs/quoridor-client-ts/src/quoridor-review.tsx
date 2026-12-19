@@ -4,6 +4,7 @@ import {
   type Quoridor,
   quoridorCell,
   quoridorCellName,
+  quoridorCenter,
   quoridorDistance,
   quoridorGoal,
   quoridorWall,
@@ -71,7 +72,8 @@ function describeWall(game: Quoridor, choice: QuoridorEvaluation): string {
   if (delay === 0)
     return t`This wall leaves every rival’s shortest path unchanged.`;
   const pawn = quoridorCellName(
-    present(game.pawns[delays.indexOf(delay)], 'slowed pawn')
+    present(game.pawns[delays.indexOf(delay)], 'slowed pawn'),
+    game.size
   );
   const own =
     present(choice.routes[game.turn], 'own route') -
@@ -84,10 +86,14 @@ function describeWall(game: Quoridor, choice: QuoridorEvaluation): string {
 function explain(game: Quoridor, choice: QuoridorEvaluation): string {
   if (choice.action === 'pass')
     return t`No pawn move or wall is legal. Passing is the only option.`;
-  if (choice.win)
+  if (choice.win) {
+    const hillCell = quoridorCellName(quoridorCenter(game.size), game.size);
     return game.mode === 'hill'
-      ? t`That takes the hill on e5.`
-      : t`That reaches the far row and wins the race.`;
+      ? t`That takes the hill on ${hillCell}.`
+      : game.mode === 'four'
+        ? t`That reaches the opposite edge and wins the race.`
+        : t`That reaches the far row and wins the race.`;
+  }
   const reply = choice.winningReply;
   if (reply) return t`The next player can win immediately on ${reply}.`;
   const next = (game.turn + 1) % game.pawns.length;
@@ -95,14 +101,14 @@ function explain(game: Quoridor, choice: QuoridorEvaluation): string {
     quoridorGoal(game, next, cell)
   );
   if (danger !== undefined) {
-    const cell = quoridorCellName(danger);
+    const cell = quoridorCellName(danger, game.size);
     return t`That closes the winning route to ${cell}.`;
   }
-  const cell = quoridorCell(choice.action);
+  const cell = quoridorCell(choice.action, game.size);
   if (cell === null) return describeWall(game, choice);
   const start = present(game.pawns[game.turn], 'starting pawn');
   const remaining = present(choice.routes[game.turn], 'own route');
-  if (!quoridorConnected(game.walls, start, cell))
+  if (!quoridorConnected(game.walls, start, cell, game.size))
     return t`The jump gets past the neighboring pawn. Count the steps left before spending a wall.`;
   if (remaining === 1)
     return t`Only one step remains if the route stays clear.`;

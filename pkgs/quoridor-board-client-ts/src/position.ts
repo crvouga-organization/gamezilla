@@ -1,6 +1,7 @@
 export type { BoardMove } from './board-move';
 export {
   type Boundary,
+  type GoalDirection,
   participantMark,
   quoridorPlayerName,
   type Square,

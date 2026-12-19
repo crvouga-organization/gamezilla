@@ -1,14 +1,16 @@
 import { t } from '@lingui/core/macro';
 import type { CellGridCell } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
 
-type Mode = 'classic' | 'hill';
+type Mode = 'classic' | 'four' | 'hill';
 export type Boundary = 'top' | 'right' | 'bottom' | 'left';
+export type GoalDirection = 'north' | 'south' | 'east' | 'west' | 'center';
 
 export type Square = {
   readonly id: string;
   readonly mode: Mode;
   readonly player: number | null;
   readonly goal: boolean;
+  readonly goalDirection?: GoalDirection | undefined;
   readonly enabled: boolean;
   readonly move: 'none' | 'legal' | 'assisted';
   readonly edges: readonly Boundary[];
@@ -103,6 +105,10 @@ export function renderSquare(square: Square): CellGridCell {
     ...token(square),
     id: square.id,
     goal: square.goal,
+    goalDirection: square.goal
+      ? (square.goalDirection ??
+        (square.mode === 'hill' ? 'center' : undefined))
+      : undefined,
     enabled: square.enabled,
     outlined: false,
     label: squareDescription(square),

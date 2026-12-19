@@ -1,23 +1,29 @@
 import {
   pawnMoves,
   type Quoridor,
+  type QuoridorBoardSize,
   type QuoridorWallRefusal,
   quoridorCellName,
+  quoridorGoal,
+  quoridorGoalDirection,
   quoridorWall,
 } from '@libs/quoridor-shared-ts/quoridor';
 import { t } from '@lingui/core/macro';
 import type { Boundary, Square } from '@pkgs/quoridor-board-client-ts/position';
 
 export type QuoridorTool = 'move' | 'h' | 'v';
+
 export function quoridorWallMessage(
   reason: QuoridorWallRefusal | null,
-  mode: Quoridor['mode'] = 'hill'
+  mode: Quoridor['mode'] = 'hill',
+  size: QuoridorBoardSize = 9
 ): string {
   if (reason === 'no-walls' && mode === 'classic')
     return t`You have no walls left. Move your pawn.`;
   if (reason === null) return t`Preview only. Place wall to confirm.`;
+  const maxAnchor = `${String.fromCharCode(96 + size - 1)}${size - 1}`;
   const messages: Readonly<Record<QuoridorWallRefusal, string>> = {
-    outside: t`Walls must fit between four squares. Choose a starting square from a1 to h8.`,
+    outside: t`Walls must fit between four squares. Choose a starting square from a1 to ${maxAnchor}.`,
     overlap: t`This wall overlaps another wall. Choose a different starting square.`,
     crossing: t`This wall crosses another wall. Choose a different starting square or orientation.`,
     'no-walls': t`You have no walls left. Move your pawn, or choose Pass turn when no move is available.`,
@@ -29,10 +35,11 @@ export function quoridorWallMessage(
 
 function gridAxes(
   cell: number,
+  size: QuoridorBoardSize,
   horizontal: boolean
 ): { readonly cross: number; readonly along: number } {
-  const column = cell % 9;
-  const row = Math.floor(cell / 9);
+  const column = cell % size;
+  const row = Math.floor(cell / size);
   return horizontal
     ? { cross: column, along: row }
     : { cross: row, along: column };
@@ -48,19 +55,27 @@ function wallSideEdge(
   return null;
 }
 
-function wallEdge(wall: string, cell: number): Boundary | null {
+function wallEdge(
+  wall: string,
+  cell: number,
+  size: QuoridorBoardSize
+): Boundary | null {
   const horizontal = wall[2] === 'h';
   const wx = wall.charCodeAt(0) - 97;
   const wy = Number(wall[1]) - 1;
-  const { cross, along } = gridAxes(cell, horizontal);
+  const { cross, along } = gridAxes(cell, size, horizontal);
   const anchor = horizontal ? wx : wy;
   if (cross !== anchor && cross !== anchor + 1) return null;
   return wallSideEdge(along, horizontal ? wy : wx, horizontal);
 }
 
-function edgesAt(walls: readonly string[], cell: number): readonly Boundary[] {
+function edgesAt(
+  walls: readonly string[],
+  cell: number,
+  size: QuoridorBoardSize
+): readonly Boundary[] {
   return walls.flatMap((wall) => {
-    const edge = wallEdge(wall, cell);
+    const edge = wallEdge(wall, cell, size);
     return edge === null ? [] : [edge];
   });
 }
@@ -72,17 +87,19 @@ function wallFrom(walls: readonly string[], id: string): 'h' | 'v' | undefined {
 
 function anchorEnabled(
   cell: number,
+  size: QuoridorBoardSize,
   tool: QuoridorTool,
   legalMove: boolean
 ): boolean {
-  return tool === 'move' ? legalMove : cell % 9 < 8 && Math.floor(cell / 9) < 8;
+  const limit = size - 1;
+  return tool === 'move'
+    ? legalMove
+    : cell % size < limit && Math.floor(cell / size) < limit;
 }
 
 function isGoal(game: Quoridor, cell: number): boolean {
   const player = game.winner ?? game.turn;
-  return game.mode === 'hill'
-    ? cell === 40
-    : Math.floor(cell / 9) === (player === 0 ? 8 : 0);
+  return quoridorGoal(game, player, cell);
 }
 
 export type QuoridorCellMarks = {
@@ -90,6 +107,16 @@ export type QuoridorCellMarks = {
 };
 
 const ALL_MARKS: QuoridorCellMarks = { legalMoves: true };
+
+function moveState(
+  legalMove: boolean,
+  tool: QuoridorTool,
+  active: boolean,
+  assisted: boolean
+): Square['move'] {
+  if (!legalMove || !active || tool !== 'move') return 'none';
+  return assisted ? 'assisted' : 'legal';
+}
 
 function boardCell(
   game: Quoridor,
@@ -102,22 +129,23 @@ function boardCell(
   }
 ): Square {
   const { legal, tool, interactive, marks } = context;
-  const id = quoridorCellName(cell);
-  const move = legal.includes(cell);
-  const moving = move && tool === 'move' && interactive && game.winner === null;
-  const marked = moving && marks.legalMoves;
+  const id = quoridorCellName(cell, game.size);
+  const legalMove = legal.includes(cell);
+  const active = interactive && game.winner === null;
   const player = game.pawns.indexOf(cell);
   const goal = isGoal(game, cell);
-  const edges = edgesAt(game.walls, cell);
+  const activeSeat = game.winner ?? game.turn;
   return {
     mode: game.mode,
     player: player >= 0 ? player : null,
     id,
     goal,
-    move: marked ? 'assisted' : moving ? 'legal' : 'none',
-    enabled:
-      interactive && game.winner === null && anchorEnabled(cell, tool, move),
-    edges,
+    goalDirection: goal
+      ? quoridorGoalDirection(game.mode, activeSeat)
+      : undefined,
+    move: moveState(legalMove, tool, active, marks.legalMoves),
+    enabled: active && anchorEnabled(cell, game.size, tool, legalMove),
+    edges: edgesAt(game.walls, cell, game.size),
     previewEdges: [],
     wall: wallFrom(game.walls, id),
   };
@@ -130,30 +158,41 @@ export function quoridorBoardCells(
   marks: QuoridorCellMarks = ALL_MARKS
 ): readonly Square[] {
   const context = { legal: pawnMoves(game), tool, interactive, marks };
-  return Array.from({ length: 81 }, (_, index) =>
-    boardCell(game, (8 - Math.floor(index / 9)) * 9 + (index % 9), context)
+  const size = game.size;
+  return Array.from({ length: size * size }, (_, index) =>
+    boardCell(
+      game,
+      (size - 1 - Math.floor(index / size)) * size + (index % size),
+      context
+    )
   );
 }
 
-function previewEdge(offset: number, horizontal: boolean): Boundary {
+function previewEdge(
+  offset: number,
+  horizontal: boolean,
+  upRight: number
+): Boundary {
   if (horizontal) return offset < 0 ? 'bottom' : 'top';
-  return offset === 1 || offset === -8 ? 'left' : 'right';
+  return offset === 1 || offset === upRight ? 'left' : 'right';
 }
 
 export function withWallPreview(
   cells: readonly Square[],
   action: string | null,
-  refused: boolean
+  refused: boolean,
+  size: QuoridorBoardSize = 9
 ): readonly Square[] {
-  const wall = action === null ? null : quoridorWall(action);
+  const wall = action === null ? null : quoridorWall(action, size);
   if (!wall) return cells;
   const next = [...cells];
-  const anchor = (8 - wall.y) * 9 + wall.x;
+  const anchor = (size - 1 - wall.y) * size + wall.x;
   const horizontal = wall.direction === 'h';
-  for (const offset of [0, 1, -9, -8]) {
+  const upRight = -(size - 1);
+  for (const offset of [0, 1, -size, upRight]) {
     const index = anchor + offset;
     const cell = cells[index];
-    const edge = previewEdge(offset, horizontal);
+    const edge = previewEdge(offset, horizontal, upRight);
     if (!cell) continue;
     const walled = cell.edges.includes(edge);
     if (!walled || offset === 0)

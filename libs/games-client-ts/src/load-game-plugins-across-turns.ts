@@ -72,7 +72,8 @@ async function loadQuoridor(): Promise<readonly GamePiece[]> {
   ]);
   return [
     { definition: definitions[0], clients: [client.quoridorGameClient] },
-    { definition: definitions[1], clients: [client.quoridorHillGameClient] },
+    { definition: definitions[1], clients: [client.quoridorFourGameClient] },
+    { definition: definitions[2], clients: [client.quoridorHillGameClient] },
   ];
 }
 

@@ -19,14 +19,18 @@ const Board = deferredComponent(
   'QuoridorBoard'
 );
 
-function detourCopy(hill: boolean) {
+function detourCopy(mode: QuoridorMode) {
+  const hill = mode === 'hill';
+  const fourPlayer = mode !== 'classic';
   return {
     title: () => t`Design a detour`,
     objective: () => t`Delay North without changing another route length.`,
     challenge: () =>
       hill
         ? t`Add four steps to North’s route with one wall. Keep the other three distances unchanged.`
-        : t`Add two steps to North’s route with one wall. Keep your distance unchanged.`,
+        : fourPlayer
+          ? t`Add two steps to North’s route with one wall. Keep the other three distances unchanged.`
+          : t`Add two steps to North’s route with one wall. Keep your distance unchanged.`,
     prompt: () =>
       hill
         ? t`Use the upright wall beside d6 as one side of a corner. Block North’s straight path.`
@@ -74,7 +78,7 @@ export function routeTrial(mode: QuoridorMode, trial: RouteTrial): LessonStep {
   const detour = trial === 'detour';
   return {
     id: 'route-' + trial,
-    ...(detour ? detourCopy(mode === 'hill') : raceCopy(mode, trial)),
+    ...(detour ? detourCopy(mode) : raceCopy(mode, trial)),
     initial: () => encodeQuoridor(start),
     play: (position, action) => trialAction(start, trial, position, action),
     reachedGoal: (position) => detour || decodeQuoridor(position).winner === 0,

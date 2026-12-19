@@ -24,6 +24,12 @@ const STARTS = {
     defense: 'd1 e8 d2 e7 d3 e6 d4 e5 d5 e4 d6 e3 d7 e2 d1v a1h',
     race: '',
   },
+  four: {
+    detour: 'e2 b5 e8 h5 d2 c5 e7 g5 c2 d5 d6v f5',
+    defense:
+      'd1 a4 e8 i4 d2 a3 e7 i3 d3 a2 e6 i2 d4 a1 e5 i1 d5 a2 e4 i2 d6 a1 e3 i1 d7 a2 e2 i2 d1v a1 a1h i1',
+    race: '',
+  },
   hill: {
     detour: 'e2 b5 e8 h5 e3 c5 e7 g5 d5v c6 e6 g4 a1h d6 e7 g3',
     defense: 'e2 b5 e8 h5 e3 c5 e7 g5 d1h d5 e8 h5',
@@ -46,11 +52,11 @@ export function routeSquares(
     const remaining = quoridorDistance(game, player, cell);
     if (remaining === 0) continue;
     for (const [dx, dy] of QUORIDOR_DIRECTIONS) {
-      const next = quoridorNeighbor(cell, dx, dy);
+      const next = quoridorNeighbor(cell, dx, dy, game.size);
       if (
         next !== null &&
         !path.has(next) &&
-        quoridorConnected(game.walls, cell, next) &&
+        quoridorConnected(game.walls, cell, next, game.size) &&
         quoridorDistance(game, player, next) === remaining - 1
       )
         path.add(next);
@@ -66,7 +72,7 @@ export function routePreview(game: Quoridor, wall: string | null): Quoridor {
 }
 
 export function detourSolved(before: Quoridor, after: Quoridor): boolean {
-  const north = before.mode === 'hill' ? 2 : 1;
+  const north = before.mode === 'classic' ? 1 : 2;
   return (
     after.walls.length === before.walls.length + 1 &&
     before.pawns.every((_, i) => {
@@ -126,7 +132,8 @@ export function trialAction(
       replayQuoridor(
         game.mode,
         game.actions,
-        game.actions.length - game.pawns.length
+        game.actions.length - game.pawns.length,
+        { size: game.size, walls: game.startingWalls }
       )
     );
   const next = playQuoridor(game, action);

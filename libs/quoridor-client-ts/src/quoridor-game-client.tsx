@@ -2,8 +2,10 @@ import {
   defineGameClient,
   type GameClientPresentation,
 } from '@libs/game-menu-client-ts/game-client';
+import type { QuoridorMode } from '@libs/quoridor-shared-ts/quoridor';
 import { quoridorCues } from '@libs/quoridor-shared-ts/quoridor-cues';
 import {
+  quoridorFourGameShared,
   quoridorGameShared,
   quoridorHillGameShared,
 } from '@libs/quoridor-shared-ts/quoridor-game';
@@ -21,44 +23,59 @@ const QuoridorBoard = deferredComponent(
   'QuoridorBoard'
 );
 
-function sideLabel(side: GameSide, hill: boolean): string {
+function sideLabel(side: GameSide, fourPlayer: boolean): string {
   if (side === 'white') return t`South red circle`;
   if (side === 'black')
-    return hill ? t`West gold diamond` : t`North gold diamond`;
+    return fourPlayer ? t`West gold diamond` : t`North gold diamond`;
   return side === 'red' ? t`North green triangle` : t`East black square`;
 }
 
-function presentation(hill: boolean): GameClientPresentation {
+function modeName(mode: QuoridorMode): string {
+  if (mode === 'hill') return t`Quoridor: King of the Hill`;
+  if (mode === 'four') return t`Four-Player Quoridor`;
+  return t`Classic Quoridor`;
+}
+
+function presentation(mode: QuoridorMode): GameClientPresentation {
+  const fourPlayer = mode !== 'classic';
   return {
     canFlip: false,
     companionTip: quoridorCompanionTip,
     companion: async () =>
       (await import('./quoridor-review')).quoridorCompanion,
     cues: quoridorCues,
-    name: () => (hill ? t`Quoridor: King of the Hill` : t`Classic Quoridor`),
+    name: () => modeName(mode),
     ruleReminder: () =>
-      hill
+      mode === 'hill'
         ? t`Every player needs a path to the hill, even after a wall goes up.`
         : t`Walls can lengthen a route, but every player needs a path across.`,
     goal: () =>
-      hill
+      mode === 'hill'
         ? t`Reach the central hill first. Walls slow the others down.`
-        : t`Reach the opposite home row first. Walls slow the others down.`,
+        : mode === 'four'
+          ? t`Reach the edge opposite your start first. Walls slow the others down.`
+          : t`Reach the opposite home row first. Walls slow the others down.`,
     Board: QuoridorBoard,
-    sideLabel: (side) => sideLabel(side, hill),
-    frame: quoridorFrame(hill),
+    sideLabel: (side) => sideLabel(side, fourPlayer),
+    frame: quoridorFrame(mode),
     endingDescription: (reason) =>
       reason === 'hill reached'
         ? t`The central hill was reached.`
-        : reason === 'opposite row reached'
-          ? t`The opposite home row was reached.`
-          : undefined,
+        : reason === 'opposite edge reached'
+          ? t`The opposite home edge was reached.`
+          : reason === 'opposite row reached'
+            ? t`The opposite home row was reached.`
+            : undefined,
     timeoutDrawDescription: (side) => {
-      const name = sideLabel(side, hill);
+      const name = sideLabel(side, fourPlayer);
       return t`${name} ran out of time. Game drawn.`;
     },
     endingLabel: (reason) =>
-      reason === 'hill reached' ? t`hill reached` : t`opposite row reached`,
+      reason === 'hill reached'
+        ? t`hill reached`
+        : reason === 'opposite edge reached'
+          ? t`opposite edge reached`
+          : t`opposite row reached`,
   };
 }
 
@@ -70,8 +87,21 @@ export const quoridorGameClient = defineGameClient({
   subtitle: () => (
     <Trans>Race your pawn across the board. Shape the path with walls.</Trans>
   ),
-  lesson: quoridorLesson(false),
-  presentation: presentation(false),
+  lesson: quoridorLesson('classic'),
+  presentation: presentation('classic'),
+  settings: quoridorSettings,
+});
+
+export const quoridorFourGameClient = defineGameClient({
+  shared: quoridorFourGameShared,
+  title: 'Four-Player Quoridor',
+  mode: { game: 'Quoridor', name: 'Four-Player' },
+  caption: 'Four players. Reach the opposite home edge.',
+  subtitle: () => (
+    <Trans>Four pawns race to their opposite edges with five walls each.</Trans>
+  ),
+  lesson: quoridorLesson('four'),
+  presentation: presentation('four'),
   settings: quoridorSettings,
 });
 
@@ -83,7 +113,7 @@ export const quoridorHillGameClient = defineGameClient({
   subtitle: () => (
     <Trans>Move your pawn to the center hill (e5) first to win.</Trans>
   ),
-  lesson: quoridorLesson(true),
-  presentation: presentation(true),
+  lesson: quoridorLesson('hill'),
+  presentation: presentation('hill'),
   settings: quoridorSettings,
 });

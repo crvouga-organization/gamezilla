@@ -17,6 +17,14 @@ terms:
       opposite its home row wins immediately.
     forms: [Classic]
     published: true
+  - term: Four-Player Quoridor
+    definition: >-
+      Official four-player Quoridor for South, West, North and East,
+      beginning at e1, a5, e9 and i5 with five walls each. They take turns
+      in clockwise order. The first pawn to reach any square on the edge
+      opposite its start wins immediately.
+    forms: [Four-Player]
+    published: true
   - term: Four-Player King of the Hill
     definition: >-
       The app's Quoridor variant for four players, South, West, North and
@@ -27,7 +35,7 @@ terms:
     forms: [King of the Hill, hill mode]
     published: true
   - term: mode
-    definition: Either Classic Quoridor or Four-Player King of the Hill.
+    definition: Classic Quoridor, Four-Player Quoridor or Four-Player King of the Hill.
     forms: [modes]
   - term: board
     definition: >-

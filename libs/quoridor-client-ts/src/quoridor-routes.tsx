@@ -26,7 +26,10 @@ import type {
 function routeSteps(game: Quoridor, player: number) {
   const steps = new Map<string, number>();
   for (const cell of routeSquares(game, player))
-    steps.set(quoridorCellName(cell), quoridorDistance(game, player, cell));
+    steps.set(
+      quoridorCellName(cell, game.size),
+      quoridorDistance(game, player, cell)
+    );
   return steps;
 }
 

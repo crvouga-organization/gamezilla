@@ -2,6 +2,7 @@ import { type Point, wallAtPoint } from './wall-at-point';
 
 export type BoardInput = {
   readonly interactive: boolean;
+  readonly dimension?: number | undefined;
   readonly tool: 'h' | 'v' | 'move';
   readonly pawn: string;
   readonly direct: boolean;
@@ -45,7 +46,7 @@ export class BoardContacts {
       this.suppressClick = false;
       const wall =
         this.input.interactive && this.input.direct
-          ? wallAtPoint(this.board, point(e))
+          ? wallAtPoint(this.board, point(e), this.input.dimension ?? 9)
           : null;
       this.grip = {
         origin: point(e),
@@ -83,7 +84,7 @@ export class BoardContacts {
     grip.dragged = true;
     if (!this.input.interactive) return;
     if (grip.wall) {
-      const preview = wallAtPoint(this.board, p);
+      const preview = wallAtPoint(this.board, p, this.input.dimension ?? 9);
       if (grip.wall.preview === preview) return;
       grip.wall.preview = preview;
       this.input.onWallPreview(preview);

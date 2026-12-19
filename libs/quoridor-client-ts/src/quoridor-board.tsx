@@ -62,6 +62,12 @@ type SurfaceProps = BoardControls & {
   routes: ReturnType<typeof createRoutes>;
   precise: boolean;
 };
+function boardLabel(size: Quoridor['size']): string {
+  if (size === 5) return t`Quoridor board, five columns and five rows`;
+  if (size === 7) return t`Quoridor board, seven columns and seven rows`;
+  return t`Quoridor board, nine columns and nine rows`;
+}
+
 function PlayingSurface(props: SurfaceProps): JSX.Element {
   const gameCues = useGameCuePort();
   const game = () => props.board.state.game();
@@ -77,6 +83,7 @@ function PlayingSurface(props: SurfaceProps): JSX.Element {
     <QuoridorPosition
       revision={props.board.position}
       syncKey={props.board.syncKey}
+      dimension={game().size}
       tool={tool()}
       direct={!props.precise}
       lastMove={transition().move}
@@ -86,7 +93,7 @@ function PlayingSurface(props: SurfaceProps): JSX.Element {
         gameCues.play('refused');
         props.board.state.setRefusal(moveGuidance(legalMoves()));
       }}
-      pawn={quoridorCellName(game().pawns[game().turn] ?? 0)}
+      pawn={quoridorCellName(game().pawns[game().turn] ?? 0, game().size)}
       interactive={
         props.board.interactive &&
         game().winner === null &&
@@ -94,7 +101,7 @@ function PlayingSurface(props: SurfaceProps): JSX.Element {
       }
       onPreview={props.selection.setPreview}
       onDrop={props.selection.activate}
-      label={t`Quoridor board, nine columns and nine rows`}
+      label={boardLabel(game().size)}
       testId={props.board.testId}
       preferences={{ coordinates, replayMoves: animate }}
       squares={props.routes.cells()}
@@ -224,7 +231,10 @@ function BoardWallConfirmation(
   const refocus = (): void => {
     if (props.precise) props.game.continuation.resume();
   };
-  const edge = () => (Number(selected()[1]) > 4 ? 'bottom' : 'top');
+  const edge = () =>
+    Number(selected()[1]) > Math.floor(props.game.board.state.game().size / 2)
+      ? 'bottom'
+      : 'top';
   return (
     <WallConfirmation
       edge={edge()}
