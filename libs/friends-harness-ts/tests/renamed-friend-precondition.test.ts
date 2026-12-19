@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { ageUsername } from '@libs/profile-harness-ts/age-username';
 import '@libs/friends-harness-ts/friends.steps';
 import { friendRowVisible } from '@libs/friends-harness-ts/friends-ui-reads';
 import { setupFriendsPair } from '@libs/friends-harness-ts/setup-friends-pair';
@@ -13,6 +14,7 @@ import { openHarness } from './open-friends-harness';
 test('a friends-list precondition recognizes Bob after his rename', async () => {
   await using s = await openHarness();
   await setupFriendsPair(s);
+  await s.apply(ageUsername, 'bob');
   await s.apply(openProfileEdit, 'bob');
   await s.apply(setUsername, 'bob', 'chess_cheater');
   const step = matchStep('Alice is viewing their friends list with Bob in it');

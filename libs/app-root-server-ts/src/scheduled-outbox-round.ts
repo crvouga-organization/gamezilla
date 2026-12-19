@@ -27,7 +27,7 @@ const SCHEDULED_ROUND_BUDGET_MS = 40_000;
 const SCHEDULED_LATER_SWEEPS_AT_MS = [15_000, 30_000] as const;
 const LIVE_ONLINE_CUTOFF_MS = 40_000;
 
-function isMissingLiveSessionsTable(error: unknown): boolean {
+function isMissingTable(error: unknown): boolean {
   if (
     typeof error === 'object' &&
     error !== null &&
@@ -51,7 +51,19 @@ async function sweepQuietLiveSessions(
       sql`UPDATE population_live_sessions SET deleted_at = ${nowIso}, updated_at = ${nowIso}, frame = NULL WHERE deleted_at IS NULL AND heartbeat_at <= ${cutoffIso}`
     );
   } catch (error: unknown) {
-    if (!isMissingLiveSessionsTable(error)) throw error;
+    if (!isMissingTable(error)) throw error;
+  }
+}
+
+export async function retirePlayerReports(db: SqlClient, nowMs: number) {
+  const cutoff = new Date(nowMs - 7 * 86400000).toISOString();
+  const expired = sql`friends_reports.created_at <= ${cutoff} AND (friends_reports.reviewed_at IS NULL OR friends_reports.reviewed_at <= ${cutoff})`;
+  try {
+    await db.run(sql`DELETE FROM friends_reports WHERE friends_reports.id IN
+ (SELECT friends_reports.id FROM friends_reports WHERE ${expired} ORDER BY friends_reports.created_at,friends_reports.id LIMIT 200)
+ AND ${expired}`);
+  } catch (error: unknown) {
+    if (!isMissingTable(error)) throw error;
   }
 }
 
@@ -77,6 +89,7 @@ export async function runScheduledOutboxRound(
         registry,
       });
       await sweepQuietLiveSessions(args.db, args.clock.now());
+      await retirePlayerReports(args.db, args.clock.now());
       const deliver = () =>
         drainAndNotifyOutbox({
           ...args,

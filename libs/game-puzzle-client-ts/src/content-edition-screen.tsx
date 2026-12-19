@@ -9,6 +9,7 @@ import { ContentPreview } from '@libs/puzzle-draft-client-ts/content-preview';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
+import { ReportContent } from '@libs/spaces-client-ts/report-content';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { contentEditionAvailable } from './content-availability';
@@ -44,12 +45,10 @@ function editionOf(current: ContentRevision | undefined, text: ContentText) {
       };
 }
 
-/** `ContentEditionScreenView` wired to the library and permissions. */
-export function ContentEditionScreen(props: {
+function useEditionState(props: {
   revisionId: string;
   packRevisionId: string | null;
-}): JSX.Element {
-  const game = useContentGame();
+}) {
   const data = useContentLibraryState();
   const revision = createMemo(() =>
     data.content().revisions.find((entry) => entry.id === props.revisionId)
@@ -76,6 +75,16 @@ export function ContentEditionScreen(props: {
   });
   const text = useContentText();
   const edition = createMemo(() => editionOf(revision(), text));
+  return { edition, available, edit, playDenial, revision };
+}
+/** `ContentEditionScreenView` wired to the library and permissions. */
+export function ContentEditionScreen(props: {
+  revisionId: string;
+  packRevisionId: string | null;
+}): JSX.Element {
+  const game = useContentGame();
+  const { edition, available, edit, playDenial, revision } =
+    useEditionState(props);
   return (
     <ContentEditionScreenView
       edition={edition()}
@@ -90,11 +99,21 @@ export function ContentEditionScreen(props: {
         />
       }
       body={
-        <EditionBody
-          revisionId={props.revisionId}
-          isPack={revision()?.kind === 'pack'}
-          definition={revision()?.definition ?? ''}
-        />
+        <>
+          <EditionBody
+            revisionId={props.revisionId}
+            isPack={revision()?.kind === 'pack'}
+            definition={revision()?.definition ?? ''}
+          />
+          <Show when={available() && !edit().allowed && revision()?.owner_id}>
+            {(owner) => (
+              <ReportContent
+                ownerId={owner()}
+                target={{ kind: 'puzzle', contentId: props.revisionId }}
+              />
+            )}
+          </Show>
+        </>
       }
       onEditWorkingDraft={() => {
         const documentId = revision()?.document_id;

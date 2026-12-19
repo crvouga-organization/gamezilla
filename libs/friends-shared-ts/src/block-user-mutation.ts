@@ -1,3 +1,9 @@
+import { contentRulesIn } from '@libs/moderation-shared-ts/mutation-content';
+import { removeItem, violatesPolicy } from './report-removal';
+import { reportEvidence, reportReason, reportTarget } from './report-target';
+
+export type { ReportReason } from './report-target';
+
 import { lockOwners } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -54,15 +60,57 @@ async function cancelPendingRequests(args: {
 
 export const blockUserMutation = defineMutation({
   name: 'blockUser',
-  args: z.object({ userId: z.string().min(1), blockId: z.string().min(1) }),
-  async run({ tx, env }, { userId, blockId }) {
+  args: z.object({
+    userId: z.string().min(1),
+    blockId: z.string().min(1),
+    report: reportReason.optional(),
+    target: reportTarget.optional(),
+  }),
+  async run({ tx, env }, { userId, blockId, report, target }) {
     const actor = await friendsActor(tx, env);
     if (env.serverNow !== undefined)
       await lockOwners(tx, [actor, userId], env.serverNow().toISOString());
     if (actor === userId) {
       throw new MutationError(FRIENDS_SELF, 'Cannot block yourself.');
     }
-    const now = env.now().toISOString();
+    const now = (env.serverNow ?? env.now)().toISOString();
+    if (report !== undefined && env.serverNow !== undefined) {
+      const item = await reportEvidence(tx, userId, target);
+      const cutoff = new Date(Date.parse(now) - 86400000).toISOString();
+      const weekAgo = new Date(Date.parse(now) - 7 * 86400000).toISOString();
+      const recent = await tx.query(
+        sql<{
+          id: string;
+        }>`SELECT id FROM friends_reports WHERE reporter_id=${actor} AND created_at >= ${cutoff} ORDER BY id LIMIT 30`
+      );
+      if (recent.length >= 30)
+        throw new MutationError(
+          'REPORT_LIMIT',
+          'Daily report limit reached. You can still block this player.'
+        );
+      await tx.run(sql`
+        INSERT INTO friends_reports (id, reporter_id, subject_id, reason,target_kind,target_id,evidence,detail,review_key,created_at, updated_at)
+        VALUES (${env.createId()}, ${actor}, ${userId}, ${report},${item.kind},${item.id},${item.label},${item.detail},${env.createId()}, ${now}, ${now})
+        ON CONFLICT (reporter_id, subject_id,target_kind,target_id) DO UPDATE SET created_at=CASE WHEN friends_reports.decision IS NULL THEN friends_reports.created_at ELSE excluded.created_at END, reason = excluded.reason, updated_at = excluded.updated_at, evidence=excluded.evidence, detail=excluded.detail, review_key=excluded.review_key,decision=NULL,reviewed_at=NULL
+        WHERE friends_reports.decision IS NULL OR (friends_reports.decision <> 'restrict' AND friends_reports.reviewed_at < ${cutoff}) OR friends_reports.reviewed_at < ${weekAgo}
+      `);
+      const rules = contentRulesIn(env);
+      if (violatesPolicy(item, rules)) {
+        await removeItem(
+          tx,
+          {
+            subject_id: userId,
+            target_kind: item.kind,
+            target_id: item.id,
+            evidence: item.label,
+          },
+          now,
+          rules
+        );
+        await tx.run(sql`UPDATE friends_reports SET decision='remove', reviewed_at=${now}, evidence=NULL, detail=NULL, review_key=NULL
+        WHERE subject_id=${userId} AND target_kind=${item.kind} AND target_id=${item.id} AND decision IS NULL`);
+      }
+    }
     await new FriendshipRepository(tx).softDelete(actor, userId, now);
     await cancelPendingRequests({ tx, env, actor, other: userId, now });
     await tx.run(sql`

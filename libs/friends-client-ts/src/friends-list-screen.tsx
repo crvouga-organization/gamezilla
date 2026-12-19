@@ -22,6 +22,7 @@ import {
   usePlayingRooms,
 } from './friends-playing-now';
 import { FriendsRefusedChangeNotice } from './friends-refused-change-notice';
+import { RecommendedFriendsSection } from './recommended-friends-section';
 import { useFriendsListPresenceCues } from './use-friend-presence-cues';
 import { useFriendRequests } from './use-friend-requests';
 import { useFriends } from './use-friends';
@@ -101,6 +102,7 @@ function FriendsListContainer(): JSX.Element {
       friends={ordered()}
       notice={<FriendsRefusedChangeNotice />}
       aside={waiting() ? <FriendRequestsAside /> : undefined}
+      suggestions={<RecommendedFriendsSection />}
       requests={<FriendRequestsEntry />}
       friendStatus={(friend) => (
         <FriendLiveStatusCell live={roomOf().get(friend.userId)} />
