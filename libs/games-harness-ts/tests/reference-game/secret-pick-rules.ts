@@ -98,7 +98,7 @@ export const SECRET_PICK_RULES: GameRules = {
     }));
   },
   setup: {
-    accept: (setup) => SECRET_PICK_SETUPS.includes(setup) ? setup : null,
+    accept: (setup) => (SECRET_PICK_SETUPS.includes(setup) ? setup : null),
     random: (random) =>
       present(
         SECRET_PICK_SETUPS[Math.floor(random() * SECRET_PICK_SETUPS.length)],
