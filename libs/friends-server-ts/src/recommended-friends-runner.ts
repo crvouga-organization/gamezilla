@@ -220,7 +220,7 @@ function queryCandidates(
     LEFT JOIN shared_space_counts AS sc ON sc.candidate_id = cp.id
     LEFT JOIN shared_match_counts AS sm ON sm.candidate_id = cp.id
     LEFT JOIN profile_details AS vd ON vd.owner_id = ${viewerId} AND vd.deleted_at IS NULL
-    WHERE NOT (${contactRestricted(sql`cp.id`, since)})
+    WHERE ${contactRestricted(sql`cp.id`, since)} IS FALSE
   `);
 }
 
@@ -266,7 +266,7 @@ function scoreRecommendations(
       (a, b) =>
         b.score - a.score ||
         b.mutualFriendsCount - a.mutualFriendsCount ||
-        a.userId.localeCompare(b.userId)
+        (a.userId < b.userId ? -1 : a.userId > b.userId ? 1 : 0)
     )
     .slice(0, limit);
   return { recommendations: scored };

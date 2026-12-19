@@ -188,7 +188,7 @@ export function RecommendedFriendsSection(): JSX.Element {
       people={items()}
       sentIds={sentIds()}
       onOpen={(userId) => router.push(`/profile/user/${userId}`)}
-      onAdd={onAdd}
+      onAdd={(userId) => void onAdd(userId)}
     />
   );
 }

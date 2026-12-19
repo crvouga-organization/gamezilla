@@ -9,17 +9,23 @@ import { queryCtxOver } from './query-context.fixture';
 
 const STAMP = '2026-10-01T00:00:00.000Z';
 
+async function seedBlockedPair(
+  db: Awaited<ReturnType<typeof openConformanceDb>>
+) {
+  await db.run(sql`
+      INSERT INTO profile (id, username, username_norm, created_at, updated_at)
+      VALUES (${'alice'}, ${'alice'}, ${'alice'}, ${STAMP}, ${STAMP}),
+        (${'bob'}, ${'bob'}, ${'bob'}, ${STAMP}, ${STAMP})`);
+  await db.run(sql`
+      INSERT INTO friends_blocks (id, blocker_id, blocked_id, created_at, updated_at)
+      VALUES (${'alice-blocks-bob'}, ${'alice'}, ${'bob'}, ${STAMP}, ${STAMP})`);
+}
+
 test('the server withholds a blocker from search while preserving the unblock route', async () => {
   // regression: friend-block-server-search-disclosure
   const db = await openConformanceDb([...FRIENDS_TABLES, ...PROFILE_TABLES]);
   try {
-    await db.run(sql`
-      INSERT INTO profile (id, username, username_norm, created_at, updated_at)
-      VALUES (${'alice'}, ${'alice'}, ${'alice'}, ${STAMP}, ${STAMP}),
-        (${'bob'}, ${'bob'}, ${'bob'}, ${STAMP}, ${STAMP})`);
-    await db.run(sql`
-      INSERT INTO friends_blocks (id, blocker_id, blocked_id, created_at, updated_at)
-      VALUES (${'alice-blocks-bob'}, ${'alice'}, ${'bob'}, ${STAMP}, ${STAMP})`);
+    await seedBlockedPair(db);
     const context = (person: string) =>
       queryCtxOver(db, {
         actorId: person,

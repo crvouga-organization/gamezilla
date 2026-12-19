@@ -9,14 +9,10 @@ import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import { createSignal, Show } from 'solid-js';
 
-export function ReportContent(props: {
-  ownerId: string;
-  target: ReportTarget;
-}) {
-  const allowed = useCan(PERMISSION.friendsUse);
+function useReportSubmission() {
   const client = useMutationClient();
   const id = useCreateId();
-  const { t } = useLingui();
+
   const [selected, setSelected] = createSignal<{
     userId: string;
     target: ReportTarget;
@@ -31,6 +27,16 @@ export function ReportContent(props: {
     });
     if (!result.ok) throw new Error(result.failures[0]?.message);
   };
+  return { selected, setSelected, submit };
+}
+
+export function ReportContent(props: {
+  ownerId: string;
+  target: ReportTarget;
+}) {
+  const allowed = useCan(PERMISSION.friendsUse);
+  const { t } = useLingui();
+  const { selected, setSelected, submit } = useReportSubmission();
   return (
     <Show when={allowed() && props.ownerId.length > 0}>
       <Action

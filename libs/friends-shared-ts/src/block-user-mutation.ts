@@ -81,7 +81,7 @@ export const blockUserMutation = defineMutation({
       const recent = await tx.query(
         sql<{
           id: string;
-        }>`SELECT id FROM friends_reports WHERE reporter_id=${actor} AND created_at >= ${cutoff} LIMIT 30`
+        }>`SELECT id FROM friends_reports WHERE reporter_id=${actor} AND created_at >= ${cutoff} ORDER BY id LIMIT 30`
       );
       if (recent.length >= 30)
         throw new MutationError(

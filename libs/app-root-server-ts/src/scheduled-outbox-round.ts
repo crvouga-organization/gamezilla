@@ -57,10 +57,10 @@ async function sweepQuietLiveSessions(
 
 export async function retirePlayerReports(db: SqlClient, nowMs: number) {
   const cutoff = new Date(nowMs - 7 * 86400000).toISOString();
-  const expired = sql`created_at <= ${cutoff} AND (reviewed_at IS NULL OR reviewed_at <= ${cutoff})`;
+  const expired = sql`friends_reports.created_at <= ${cutoff} AND (friends_reports.reviewed_at IS NULL OR friends_reports.reviewed_at <= ${cutoff})`;
   try {
-    await db.run(sql`DELETE FROM friends_reports WHERE id IN
- (SELECT id FROM friends_reports WHERE ${expired} ORDER BY created_at,id LIMIT 200)
+    await db.run(sql`DELETE FROM friends_reports WHERE friends_reports.id IN
+ (SELECT friends_reports.id FROM friends_reports WHERE ${expired} ORDER BY friends_reports.created_at,friends_reports.id LIMIT 200)
  AND ${expired}`);
   } catch (error: unknown) {
     if (!isMissingTable(error)) throw error;

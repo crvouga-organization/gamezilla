@@ -143,6 +143,33 @@ async function validateSendFriendRequest(
   return true;
 }
 
+async function checkRequestLimits(
+  tx: MutationDb,
+  fromUserId: string,
+  nowDate: Date
+) {
+  const since = new Date(
+    nowDate.getTime() - FRIEND_REQUEST_RESEND_COOLDOWN_MS
+  ).toISOString();
+  const weekAgo = new Date(nowDate.getTime() - 7 * 86400000).toISOString();
+  const restriction = await tx.query(
+    sql<{
+      restricted: number;
+    }>`SELECT 1 AS restricted WHERE ${contactRestricted(sql`${fromUserId}`, weekAgo)}`
+  );
+  if (restriction.length)
+    throw new MutationError(
+      FRIENDS_REQUESTS_DISABLED,
+      'Friend requests temporarily disabled.'
+    );
+  const recent = await tx.query(sql<{ id: string }>`
+        SELECT id FROM friends_requests WHERE from_user_id = ${fromUserId}
+        AND created_at >= ${since} ORDER BY id LIMIT 20
+      `);
+  if (recent.length >= 20)
+    throw new MutationError(FRIENDS_COOLDOWN, 'Daily request limit reached.');
+}
+
 export const sendFriendRequestMutation = defineMutation({
   name: 'sendFriendRequest',
   pendingUx: 'local',
@@ -171,29 +198,7 @@ export const sendFriendRequestMutation = defineMutation({
       return;
     }
     if (env.serverNow) {
-      const since = new Date(
-        nowDate.getTime() - FRIEND_REQUEST_RESEND_COOLDOWN_MS
-      ).toISOString();
-      const weekAgo = new Date(nowDate.getTime() - 7 * 86400000).toISOString();
-      const restriction = await tx.query(
-        sql<{
-          restricted: number;
-        }>`SELECT 1 AS restricted WHERE ${contactRestricted(sql`${fromUserId}`, weekAgo)}`
-      );
-      if (restriction.length)
-        throw new MutationError(
-          FRIENDS_REQUESTS_DISABLED,
-          'Friend requests temporarily disabled.'
-        );
-      const recent = await tx.query(sql<{ id: string }>`
-        SELECT id FROM friends_requests WHERE from_user_id = ${fromUserId}
-        AND created_at >= ${since} LIMIT 20
-      `);
-      if (recent.length >= 20)
-        throw new MutationError(
-          FRIENDS_COOLDOWN,
-          'Daily request limit reached.'
-        );
+      await checkRequestLimits(tx, fromUserId, nowDate);
     }
     const now = nowDate.toISOString();
     await tx.run(sql`

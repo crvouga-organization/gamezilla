@@ -362,13 +362,15 @@ function createClientBrowserAndAuth(args: {
   return { browser, createAuthClient: authFactory.createAuthClient };
 }
 
+type HarnessClientArgs = {
+  readonly id: string;
+  readonly clientSql: Map<string, HarnessSql>;
+  readonly namespace: string;
+};
+
 export function makeHarnessClientEnv(
   deps: HarnessClientEnvDeps,
-  args: {
-    readonly id: string;
-    readonly clientSql: Map<string, HarnessSql>;
-    readonly namespace: string;
-  }
+  args: HarnessClientArgs
 ): {
   readonly env: ClientEnv;
   readonly browser: HarnessBrowser;

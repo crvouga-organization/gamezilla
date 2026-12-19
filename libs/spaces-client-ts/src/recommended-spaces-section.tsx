@@ -38,11 +38,7 @@ function useRecommendationReason(space: () => RecommendedSpace): () => string {
   };
 }
 
-function RecommendedSpaceRow(props: {
-  readonly space: RecommendedSpace;
-  readonly onJoin: () => void;
-  readonly onHost?: (() => void) | undefined;
-}): JSX.Element {
+function useSpaceCaption(props: { readonly space: RecommendedSpace }) {
   const { t } = useLingui();
   const reason = useRecommendationReason(() => props.space);
   const moderation = useModeration();
@@ -60,37 +56,64 @@ function RecommendedSpaceRow(props: {
       ? t`Hosted by your friend ${host}`
       : t`${reason()} · ${host} hosts`;
   };
+  return { title, caption };
+}
+
+function RecommendedSpaceRow(props: {
+  readonly space: RecommendedSpace;
+  readonly onJoin: () => void;
+  readonly onHost?: (() => void) | undefined;
+}): JSX.Element {
+  const { t } = useLingui();
+  const { title, caption } = useSpaceCaption(props);
+  const identity = () => (
+    <Emblem subject="space" spaceId={props.space.spaceId} title={title()} />
+  );
+  const actions = () => (
+    <>
+      <Show when={props.onHost}>
+        <ReportContent
+          ownerId={props.space.hostId}
+          target={{ kind: 'space', contentId: props.space.spaceId }}
+        />
+      </Show>
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={t`Join`}
+        name={t`Join space ${title()}`}
+        run={props.onJoin}
+        dataSet={{
+          testid: `recommended-space-join-${props.space.spaceId}`,
+        }}
+      />
+    </>
+  );
+  const description = () => <Phrase purpose="participant">{caption()}</Phrase>;
   return (
-    <Entry
-      {...(props.onHost
-        ? { behavior: 'perform' as const, run: props.onHost }
-        : { behavior: 'read' as const })}
-      identity={
-        <Emblem subject="space" spaceId={props.space.spaceId} title={title()} />
+    <Show
+      when={props.onHost}
+      fallback={
+        <Entry
+          behavior="read"
+          identity={identity()}
+          title={title()}
+          description={description()}
+          secondaryAction={actions()}
+        />
       }
-      title={title()}
-      description={<Phrase purpose="participant">{caption()}</Phrase>}
-      secondaryAction={
-        <>
-          <Show when={props.onHost}>
-            <ReportContent
-              ownerId={props.space.hostId}
-              target={{ kind: 'space', contentId: props.space.spaceId }}
-            />
-          </Show>
-          <Action
-            scope="item"
-            purpose="alternative"
-            label={t`Join`}
-            name={t`Join space ${title()}`}
-            run={props.onJoin}
-            dataSet={{
-              testid: `recommended-space-join-${props.space.spaceId}`,
-            }}
-          />
-        </>
-      }
-    />
+    >
+      {(host) => (
+        <Entry
+          behavior="perform"
+          run={host()}
+          identity={identity()}
+          title={title()}
+          description={description()}
+          secondaryAction={actions()}
+        />
+      )}
+    </Show>
   );
 }
 

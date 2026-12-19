@@ -61,7 +61,7 @@ export const FRIENDS_PRIVACY: AccountPrivacyContribution = {
       sql`UPDATE friends_friendships SET user_low = ${null}, user_high = ${null}, source_request_id = ${null} WHERE user_low = ${env.actorId} OR user_high = ${env.actorId}`
     );
     await tx.run(
-      sql`DELETE FROM friends_reports WHERE reporter_id = ${env.actorId} OR subject_id = ${env.actorId}`
+      sql`DELETE FROM friends_reports WHERE friends_reports.reporter_id = ${env.actorId} OR friends_reports.subject_id = ${env.actorId}`
     );
     await tx.run(
       sql`UPDATE friends_blocks SET blocker_id = ${null}, blocked_id = ${null} WHERE blocker_id = ${env.actorId} OR blocked_id = ${env.actorId}`

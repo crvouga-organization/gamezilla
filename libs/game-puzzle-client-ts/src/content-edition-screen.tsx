@@ -45,12 +45,10 @@ function editionOf(current: ContentRevision | undefined, text: ContentText) {
       };
 }
 
-/** `ContentEditionScreenView` wired to the library and permissions. */
-export function ContentEditionScreen(props: {
+function useEditionState(props: {
   revisionId: string;
   packRevisionId: string | null;
-}): JSX.Element {
-  const game = useContentGame();
+}) {
   const data = useContentLibraryState();
   const revision = createMemo(() =>
     data.content().revisions.find((entry) => entry.id === props.revisionId)
@@ -77,6 +75,16 @@ export function ContentEditionScreen(props: {
   });
   const text = useContentText();
   const edition = createMemo(() => editionOf(revision(), text));
+  return { edition, available, edit, playDenial, revision };
+}
+/** `ContentEditionScreenView` wired to the library and permissions. */
+export function ContentEditionScreen(props: {
+  revisionId: string;
+  packRevisionId: string | null;
+}): JSX.Element {
+  const game = useContentGame();
+  const { edition, available, edit, playDenial, revision } =
+    useEditionState(props);
   return (
     <ContentEditionScreenView
       edition={edition()}

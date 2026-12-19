@@ -5,19 +5,21 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { Option } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { type Accessor, createMemo } from 'solid-js';
 
+type FriendOptions = {
+  readonly status: Accessor<FriendshipStatus>;
+  readonly onRemove: () => void;
+  readonly onBlock: (reason?: ReportReason) => void;
+  readonly username: Accessor<string>;
+  readonly onShare: Accessor<(() => void) | undefined>;
+};
+
 export function useFriendOptions({
   status,
   onRemove,
   onBlock,
   username,
   onShare,
-}: {
-  readonly status: Accessor<FriendshipStatus>;
-  readonly onRemove: () => void;
-  readonly onBlock: (reason?: ReportReason) => void;
-  readonly username: Accessor<string>;
-  readonly onShare: Accessor<(() => void) | undefined>;
-}) {
+}: FriendOptions) {
   const { t } = useLingui();
 
   return createMemo((): Option[] => {
@@ -31,25 +33,16 @@ export function useFriendOptions({
     if (status() === 'blocked_by_me' || status() === 'blocked_by_them') {
       return [];
     }
-    const reports: Option[] = [
-      {
-        task: 'block',
-        label: t`Report offensive content and block`,
-        run: () => onBlock('content'),
-        dataSet: { testid: Handles.friendReport(user, 'content') },
-      },
-      {
-        task: 'block',
-        label: t`Report harassment and block`,
-        run: () => onBlock('harassment'),
-        dataSet: { testid: Handles.friendReport(user, 'harassment') },
-      },
-      {
-        task: 'block',
-        label: t`Report spam and block`,
-        run: () => onBlock('spam'),
-        dataSet: { testid: Handles.friendReport(user, 'spam') },
-      },
+    const report = (reason: ReportReason, label: string): Option => ({
+      task: 'block',
+      label,
+      run: () => onBlock(reason),
+      dataSet: { testid: Handles.friendReport(user, reason) },
+    });
+    const reports = [
+      report('content', t`Report offensive content and block`),
+      report('harassment', t`Report harassment and block`),
+      report('spam', t`Report spam and block`),
     ];
     const share = onShare();
     const sharing: Option[] =

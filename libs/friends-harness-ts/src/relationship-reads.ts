@@ -120,7 +120,7 @@ export async function noLocalReports(s: ProductHarness, actor: string) {
   return (
     (
       await db.query(
-        sql<{ id: string }>`SELECT id FROM friends_reports LIMIT 1`
+        sql<{ id: string }>`SELECT id FROM friends_reports ORDER BY id LIMIT 1`
       )
     ).length === 0
   );

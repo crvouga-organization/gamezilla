@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
-import { ReportQueue } from '../src/report-queue';
+import { ReportQueue } from '../src/admin-dashboard-screen';
 import { availableAnswer, scriptedEngine } from './observatory-engine-double';
 
 afterEach(cleanup);

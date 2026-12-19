@@ -182,11 +182,29 @@ function useFriendUserBreadcrumbs(props: {
   ]);
 }
 
+function useProfileShare(props: {
+  readonly relationship: FriendUserScreenViewProps;
+}) {
+  const { t } = useLingui();
+  return createMemo(() =>
+    isBlocked(props.relationship.status) ||
+    props.relationship.onShareProfile === undefined
+      ? undefined
+      : {
+          label: t`Share`,
+          name: t`Share profile`,
+          run: props.relationship.onShareProfile,
+          testId: 'friend-profile-share',
+        }
+  );
+}
+
 function FriendUserShownView(props: {
   readonly relationship: FriendUserScreenViewProps;
 }): JSX.Element {
   const { t } = useLingui();
   const options = useMenuActions(props);
+  const share = useProfileShare(props);
   const blockOpen = createMemo(() => {
     const choice = props.relationship.confirming;
     return choice !== null && choice !== 'remove';
@@ -203,17 +221,7 @@ function FriendUserShownView(props: {
       options={options()}
       optionsName={t`More`}
       requestPending={props.relationship.status === 'pending_incoming'}
-      share={
-        isBlocked(props.relationship.status) ||
-        props.relationship.onShareProfile === undefined
-          ? undefined
-          : {
-              label: t`Share`,
-              name: t`Share profile`,
-              run: props.relationship.onShareProfile,
-              testId: 'friend-profile-share',
-            }
-      }
+      share={share()}
       portrait={
         <FriendProfileAvatar
           profile={props.relationship.profile}

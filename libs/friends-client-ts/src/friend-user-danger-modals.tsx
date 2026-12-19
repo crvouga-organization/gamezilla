@@ -4,8 +4,7 @@ import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 
-/** Confirm, progress, retry and dismissible success stay on the person's profile. */
-export function FriendUserDangerModals(props: {
+type DangerProps = {
   username: string;
   removeOpen: boolean;
   blockOpen: boolean;
@@ -14,24 +13,40 @@ export function FriendUserDangerModals(props: {
   onCloseBlock: () => void;
   onRemove: () => Promise<void>;
   onBlock: () => Promise<void>;
-}): JSX.Element {
+};
+function RemoveFriendDialog(
+  props: Pick<
+    DangerProps,
+    'username' | 'removeOpen' | 'onCloseRemove' | 'onRemove'
+  >
+) {
+  return (
+    <Change
+      consequence="delete"
+      visible={props.removeOpen}
+      title={<Trans>Remove friend?</Trans>}
+      message={<Trans>They will be removed from your friends list.</Trans>}
+      submitLabel={<Trans>Remove</Trans>}
+      loadingLabel={<Trans>Removing friend…</Trans>}
+      successTitle={<Trans>Friend removed</Trans>}
+      errorTitle={<Trans>This friend could not be removed. Try again.</Trans>}
+      submitDataSet={{ testid: Handles.friendRemoveConfirm(props.username) }}
+      cancelDataSet={{ testid: Handles.friendRemoveCancel(props.username) }}
+      successDataSet={{ testid: Handles.friendRemoveSuccess(props.username) }}
+      dismissDataSet={{ testid: Handles.friendRemoveDone(props.username) }}
+      operation={() => props.onRemove()}
+      onClose={() => props.onCloseRemove()}
+    />
+  );
+}
+export function FriendUserDangerModals(props: DangerProps): JSX.Element {
   return (
     <>
-      <Change
-        consequence="delete"
-        visible={props.removeOpen}
-        title={<Trans>Remove friend?</Trans>}
-        message={<Trans>They will be removed from your friends list.</Trans>}
-        submitLabel={<Trans>Remove</Trans>}
-        loadingLabel={<Trans>Removing friend…</Trans>}
-        successTitle={<Trans>Friend removed</Trans>}
-        errorTitle={<Trans>This friend could not be removed. Try again.</Trans>}
-        submitDataSet={{ testid: Handles.friendRemoveConfirm(props.username) }}
-        cancelDataSet={{ testid: Handles.friendRemoveCancel(props.username) }}
-        successDataSet={{ testid: Handles.friendRemoveSuccess(props.username) }}
-        dismissDataSet={{ testid: Handles.friendRemoveDone(props.username) }}
-        operation={() => props.onRemove()}
-        onClose={() => props.onCloseRemove()}
+      <RemoveFriendDialog
+        username={props.username}
+        removeOpen={props.removeOpen}
+        onCloseRemove={props.onCloseRemove}
+        onRemove={props.onRemove}
       />
       <Change
         consequence="destructive"

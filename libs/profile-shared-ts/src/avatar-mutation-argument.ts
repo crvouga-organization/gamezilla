@@ -12,6 +12,14 @@ export const avatarConfigArg = z.union([
   z.record(z.string(), z.unknown()),
 ]);
 
+function validSeed(seed: string, ownerId: string, rules: ContentRules) {
+  return (
+    seed.length <= 128 &&
+    (seed === ownerId || rules.checkWrite('username', seed).allowed) &&
+    !/[\p{Cc}\p{Cf}]/u.test(seed)
+  );
+}
+
 export async function avatarConfigJson(
   value: z.infer<typeof avatarConfigArg>,
   rules: ContentRules,
@@ -21,10 +29,7 @@ export async function avatarConfigJson(
   if (
     avatarConfig === null ||
     !isStyleKey(avatarConfig.style) ||
-    avatarConfig.seed.length > 128 ||
-    (avatarConfig.seed !== ownerId &&
-      !rules.checkWrite('username', avatarConfig.seed).allowed) ||
-    /[\p{Cc}\p{Cf}]/u.test(avatarConfig.seed) ||
+    !validSeed(avatarConfig.seed, ownerId, rules) ||
     JSON.stringify(avatarConfig.options).length > 8192
   ) {
     throw new MutationError(

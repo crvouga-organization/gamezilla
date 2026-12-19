@@ -7,9 +7,7 @@ import sql, { retypeSql } from '@pkgs/sql-root-shared-ts/sql';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import { applyMutation, openFriendsDb } from './friendship-harness';
 
-async function setup() {
-  const db = await openFriendsDb();
-  const nowMs = 1800000000000;
+async function seedReports(db: Awaited<ReturnType<typeof openFriendsDb>>) {
   await db.run(
     sql`INSERT INTO client_config (id,value) VALUES ('permission_policy',${JSON.stringify(permissionPolicyForAdmins(['admin']))})`
   );
@@ -48,6 +46,12 @@ async function setup() {
   await db.run(
     sql`INSERT INTO puzzle_content_publications VALUES ('doc','bob','rev','published',NULL,NULL)`
   );
+}
+
+async function setup() {
+  const db = await openFriendsDb();
+  const nowMs = 1800000000000;
+  await seedReports(db);
   const context = (actorId: string): QueryCtx => ({
     db: { query: (q) => db.query(retypeSql<Record<string, unknown>>(q)) },
     env: {
