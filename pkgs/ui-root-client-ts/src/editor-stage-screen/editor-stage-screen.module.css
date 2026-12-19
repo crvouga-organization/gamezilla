@@ -54,9 +54,15 @@
   color: var(--ui-color-text-secondary);
 }
 
-@container editor-heading (max-width: 13rem) {
+@container editor-heading (max-width: 18rem) {
   .status {
+    flex-wrap: wrap;
+    align-content: start;
+    row-gap: 0;
     min-block-size: 3lh;
+  }
+  .status > :last-child:not(:only-child) {
+    flex: 0 0 100%;
   }
 }
 
