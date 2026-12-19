@@ -3,6 +3,7 @@ import {
   initialDrive,
   pickups,
 } from '@libs/light-cycles-shared-ts/light-cycles-arcade';
+import { lightCyclesBotInput } from '@libs/light-cycles-shared-ts/light-cycles-bot';
 import { lightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
 import {
   lightCyclesPositionCodec,
@@ -87,4 +88,17 @@ test('non-canonical energy and timed effects are refused', () => {
   expect(
     codec.decode(encoded.replace('"duration":0', '"duration":9'))
   ).toBeNull();
+});
+
+test('hard riders spend energy for a clear pickup approach with room to exit', () => {
+  const bot = lightCyclesBotInput(lightCyclesConfig());
+  let state = start;
+  for (let tick = 0; tick < 9; tick++) state = step(state, [], ctx);
+  expect(bot(state, 'white', 'hard', ctx).drive).toBe('boost');
+  const blocked = {
+    ...state,
+    trails: state.trails.slice(0, 255) + '1' + state.trails.slice(256),
+  };
+  expect(bot(blocked, 'white', 'hard', ctx).drive).toBeUndefined();
+  expect(bot(state, 'white', 'easy', ctx).drive).toBeUndefined();
 });

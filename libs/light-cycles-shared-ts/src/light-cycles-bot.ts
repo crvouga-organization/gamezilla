@@ -109,6 +109,45 @@ function bestHeading(
   );
 }
 
+function boostToPickup(state: LightCyclesState, rider: LightCyclesRider) {
+  const drive = rider.drive;
+  if (
+    !state.powers ||
+    !drive ||
+    drive.energy < 4 ||
+    drive.slow ||
+    drive.power === 'overdrive'
+  )
+    return false;
+  const first = stepDestination(state, rider, rider.heading);
+  if (
+    openCellIndex(state, first) === null ||
+    speedPadHeading(state, first) === rider.heading
+  )
+    return false;
+  const goal = stepDestination(state, first, rider.heading);
+  if (!pickups(state).some((pad) => pad.x === goal.x && pad.y === goal.y))
+    return false;
+  const escape = stepDestination(state, goal, rider.heading);
+  return (
+    openCellIndex(state, escape) !== null &&
+    !state.riders.some(
+      (other) =>
+        other.alive &&
+        other.seat !== rider.seat &&
+        legalHeadings(other.heading).some((heading) => {
+          const next = moveDestination(state, other, heading);
+          return next.x === goal.x && next.y === goal.y;
+        })
+    )
+  );
+}
+
+function decisionTick(state: LightCyclesState, config: LightCyclesConfig) {
+  const cadence = movementTicksFor(state.speed, config.movementTicks);
+  return state.phase === 'running' && (state.phaseTick + 1) % cadence === 0;
+}
+
 export function lightCyclesBotInput(config: LightCyclesConfig) {
   const search = createSpaceSearch();
   return (
@@ -120,19 +159,21 @@ export function lightCyclesBotInput(config: LightCyclesConfig) {
     const rider = state.riders.find((item) => item.seat === seat);
     if (rider === undefined) throw new Error(`no Light Cycles rider ${seat}`);
     const keep = { round: state.round, heading: plannedHeading(rider) };
-    const cadence = movementTicksFor(state.speed, config.movementTicks);
-    const deciding =
-      state.phase === 'running' && (state.phaseTick + 1) % cadence === 0;
-    if (!rider.alive || !deciding || rider.turns.length > 0) return keep;
+    if (!rider.alive || !decisionTick(state, config) || rider.turns.length > 0)
+      return keep;
     const level = LEVELS[difficulty];
     if (level.inattention > 0 && context.random() < level.inattention)
       return keep;
-    return {
-      round: state.round,
-      heading: bestHeading(state, rider, level, {
-        search,
-        random: context.random,
-      }),
-    };
+    const heading = bestHeading(state, rider, level, {
+      search,
+      random: context.random,
+    });
+    if (
+      difficulty === 'hard' &&
+      heading === rider.heading &&
+      boostToPickup(state, rider)
+    )
+      return { ...keep, drive: 'boost' };
+    return { round: state.round, heading };
   };
 }
