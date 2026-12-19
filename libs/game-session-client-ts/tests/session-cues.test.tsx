@@ -31,7 +31,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, flush } from 'solid-js';
+import { createEffect, createMemo, createSignal, flush } from 'solid-js';
 
 const started: GameSession = {
   ...newGameSession({ id: 'g1', creator: 'alice', position: 'fixture:0' }),
@@ -111,7 +111,8 @@ const fixtureRules: GameRules = {
   recognizes: (position) => position.startsWith('fixture:'),
   initial: () => 'fixture:0',
   play: () => null,
-  replay: () => 'fixture:0',
+  replay: (actions, ply) =>
+    'fixture:' + (actions.slice(0, ply).join('') || '0'),
   legal: () => [],
   canWin: () => true,
   moves: () => [],
@@ -145,16 +146,20 @@ function presentationWith(cues: GameCues): GamePresentation<JSX.Element> {
   };
 }
 
-test('the last move stays in review until returning to live play', () => {
-  const game = { ...started, moves: [{ uci: 'a', san: 'A' }] };
+function mountReview(actions: string) {
+  const played = (moves: string): GameSession => ({
+    ...started,
+    fen: 'fixture:' + (moves || '0'),
+    moves: [...moves].map((uci) => ({ uci, san: uci.toUpperCase() })),
+  });
+  const [current, setCurrent] = createSignal(played(actions));
   const mounted: ReturnType<typeof useGameSessionReview>[] = [];
   function Review(): JSX.Element {
-    const [current] = createSignal(game);
-    const [games] = createSignal({
-      current: game,
+    const games = createMemo(() => ({
+      current: current(),
       history: [],
       elsewhere: null,
-    });
+    }));
     mounted.push(useGameSessionReview({ current, games }));
     return null;
   }
@@ -168,6 +173,17 @@ test('the last move stays in review until returning to live play', () => {
   ));
   const review = mounted[0];
   if (!review) throw new Error('Review did not mount');
+  return {
+    review,
+    update: (moves: string) => {
+      setCurrent(played(moves));
+      flush();
+    },
+  };
+}
+
+test('the last move stays in review until returning to live play', () => {
+  const { review } = mountReview('a');
   expect(review.live()).toBe(true);
   review.setReviewing(true);
   flush();
@@ -187,6 +203,40 @@ test('the last move stays in review until returning to live play', () => {
   review.setReviewing(false);
   flush();
   expect(review.live()).toBe(true);
+});
+
+test('a removed move leaves manual review at the last surviving move until the viewer seeks', () => {
+  const { review, update } = mountReview('abc');
+  review.setReviewing(true);
+  review.seek(3);
+  flush();
+  update('ab');
+  expect(review.displayedPly()).toBe(2);
+  expect(review.lastAction()).toBe('b');
+  expect(review.fen()).toBe('fixture:ab');
+  expect(review.live()).toBe(false);
+  update('abd');
+  expect(review.displayedPly()).toBe(2);
+  expect(review.lastAction()).toBe('b');
+  review.seek(3);
+  flush();
+  expect(review.lastAction()).toBe('d');
+  expect(review.live()).toBe(false);
+});
+
+test('review keeps an earlier choice and handles takeback and replay arriving together', () => {
+  const { review, update } = mountReview('abc');
+  review.setReviewing(true);
+  review.seek(1);
+  flush();
+  update('ab');
+  expect(review.displayedPly()).toBe(1);
+  expect(review.lastAction()).toBe('a');
+  update('db');
+  expect(review.displayedPly()).toBe(0);
+  expect(review.lastAction()).toBeNull();
+  expect(review.fen()).toBe('fixture:0');
+  expect(review.live()).toBe(false);
 });
 
 function listening(cues: GameCues) {
