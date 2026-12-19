@@ -35,6 +35,7 @@ type Props = {
     direction: TileBoardDirection,
     repeated?: boolean
   ) => void;
+  readonly onDrag?: (from: number, to: number) => boolean;
   readonly onTile: (index: number) => void;
 };
 
@@ -236,8 +237,8 @@ export function WarehouseRun(props: Props): JSX.Element {
         feedback={props.feedback}
         inputDescription={
           canClose()
-            ? t`Tap a square to walk or an adjacent crate to push. Swipe or use arrow keys to step. Tap the worker to switch between close and whole views.`
-            : t`Tap a square to walk or an adjacent crate to push. Swipe or use arrow keys to step.`
+            ? t`Tap a square to walk or an adjacent crate to push. Drag a crate to plan a push. Swipe or use arrow keys to step. Tap the worker to switch between close and whole views.`
+            : t`Tap a square to walk or an adjacent crate to push. Drag a crate to plan a push. Swipe or use arrow keys to step.`
         }
         label={
           closeView()
@@ -280,6 +281,8 @@ function useBoardCamera(props: Props) {
   };
   const gestures = useWarehouseGestures({
     puzzle: () => props.board,
+    drag: (from, to) =>
+      props.onDrag?.(view.indexInBoard(from), view.indexInBoard(to)) ?? false,
     columns: () => view.frame().columns,
     rows: () => view.frame().rows,
     step: (direction) => props.onDirection(direction),

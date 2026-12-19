@@ -110,9 +110,8 @@ function Steering(props: {
           />
         }
         tapEnabled={stepOnTap() && !device?.readOnly}
-        onTile={(index) => {
-          if (stepOnTap()) steering.tap(index);
-        }}
+        onDrag={steering.drag}
+        onTile={(index) => stepOnTap() && steering.tap(index)}
       />
       <SokobanDeadlockAlert
         report={deadlock.report()}
