@@ -181,6 +181,7 @@ function HistoryPlayer(props: {
         state={props.stack.state()}
         disabled={props.disabled}
         onAction={props.onAction}
+        onUndo={props.stack.canUndo() ? props.stack.undo : undefined}
       />
     </>
   );

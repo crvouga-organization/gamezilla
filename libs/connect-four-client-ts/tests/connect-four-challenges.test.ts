@@ -24,3 +24,15 @@ test('either forcing continuation wins and invalid moves are rejected', () => {
     expect(step.play(win, '0', 3)).toBeNull();
   }
 });
+
+test('the parity exercise rejects the support blunder and forces the last column open', () => {
+  const step = tacticalChallenges.find((s) => s.id === 'odd-row');
+  if (!step) throw new Error('missing exercise');
+  const start = step.initial();
+  expect(step.play(start, '2', 0)).toBeNull();
+  const first = step.play(start, '3', 0);
+  const second = first && step.play(first, '3', 1);
+  const end = second && step.play(second, '2', 2);
+  if (!end) throw new Error('missing finish');
+  expect(step.reachedGoal?.(end, 3)).toBe(true);
+});

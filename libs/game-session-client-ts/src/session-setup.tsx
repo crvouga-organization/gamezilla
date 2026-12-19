@@ -22,7 +22,6 @@ import {
   useFriendSettings,
 } from './play-setup-entry';
 
-/** Keep one page mounted as a local setup becomes a shared table. */
 export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
   const gameName = useSetupGameName();
   const bots = () => props.session.mode === 'vs-bot';

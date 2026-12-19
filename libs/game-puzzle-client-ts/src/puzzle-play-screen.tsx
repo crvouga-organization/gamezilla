@@ -267,7 +267,6 @@ function PuzzleSetup(props: {
   );
 }
 
-/** Start or resume a puzzle from setup. Back returns to that same setup. */
 export function PuzzlePlayScreen(): JSX.Element {
   const state = usePuzzlePlayScreenState();
   const timing = usePuzzleReadinessTiming();

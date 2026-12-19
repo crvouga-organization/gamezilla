@@ -49,6 +49,7 @@ const FIND_AN_OPPONENT: GameMenuChoiceView = {
 
 function menu(options: {
   width: number;
+  Study?: () => null;
   lesson: typeof LESSON | undefined;
   place: GameMenuPlace;
   onOpen?: (place: GameMenuPlace) => void;
@@ -63,6 +64,7 @@ function menu(options: {
         viewport={{ width: options.width, height: 900 }}
       >
         <GameHomeScreenView
+          Study={options.Study}
           gameId="test-game"
           title="Connect Four"
           subtitle={TAGLINE}
@@ -191,18 +193,33 @@ test('the other ways to play are full-width rows with their captions', () => {
   view.unmount();
 });
 
-test('every offered choice is directly available in catalog order, followed by the lesson', () => {
-  const view = menu({
-    width: 390,
-    lesson: LESSON,
-    place: { screen: 'home' },
-    choices: [FIND_AN_OPPONENT, ...PLAY_CHOICES],
-  });
-  expect(view.getAllByRole('listitem').map((item) => item.textContent)).toEqual(
-    ['Find opponents', 'Play with friends', 'History and stats', 'How to play']
-  );
-  view.unmount();
-});
+test.each([390, 1440])(
+  'at %ipx practice and lessons precede settings',
+  (width) => {
+    const view = menu({
+      width,
+      Study: () => null,
+      lesson: LESSON,
+      place: { screen: 'home' },
+      choices: [
+        FIND_AN_OPPONENT,
+        ...PLAY_CHOICES,
+        { screen: 'settings', title: 'Settings', caption: 'Board and pieces' },
+      ],
+    });
+    expect(
+      view.getAllByRole('listitem').map((item) => item.textContent)
+    ).toEqual([
+      'Find opponents',
+      'Play with friends',
+      'History and stats',
+      'Practice and analysis',
+      'How to play',
+      'Settings',
+    ]);
+    view.unmount();
+  }
+);
 
 test('a supporting choice opens through the same onChoose', () => {
   const onChoose = mock((_screen: string) => undefined);

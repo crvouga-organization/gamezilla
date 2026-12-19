@@ -31,8 +31,7 @@ export function pongStatus(
   controls: GameSimulationControls | undefined,
   viewer: PongStatusViewer = {}
 ): string {
-  if (state.phase === 'completed')
-    return t`Final score ${state.score.left}–${state.score.right}`;
+  if (state.phase === 'completed') return recap(state);
   if (controls?.stale) return t`Reconnecting…`;
   if (controls?.paused) return t`Paused while a player returns`;
   if (state.phase === 'countdown')
@@ -48,6 +47,8 @@ function serveStatus(state: PongState, viewer: PongServeViewer): string {
   const { name, own, banner } = viewer;
   if (banner === 'count')
     return t`Serve in ${Math.ceil(state.countdown / config.tickRate)}`;
+  if (state.variant?.scoring === 'survival')
+    return t`${state.targetScore - state.feedback.points} shared lives · Serve in ${Math.ceil(state.countdown / config.tickRate)}`;
   const points = state.score.left + state.score.right;
   const scorer = points > 0 ? otherPongSide(state.servingToward) : null;
   const value = pointValue(state);
@@ -81,4 +82,33 @@ function matchPointLabel(
   const holder = near('left') ? 'left' : 'right';
   if (holder === scorer) return t`Match point`;
   return holder === own ? t`Your match point` : t`Match point: ${name(holder)}`;
+}
+
+function recap(state: PongState) {
+  if (state.stats) {
+    const s = state.stats;
+    const saves = Math.round(
+      (100 * state.feedback.paddles) /
+        Math.max(1, state.feedback.paddles + state.feedback.points)
+    );
+    const serves = Math.round(
+      (100 * s.serveWins) / Math.max(1, state.feedback.points)
+    );
+    const tip =
+      saves < 65
+        ? t`Recover toward center after each return.`
+        : t`Aim with the paddle edge to open sharper angles.`;
+    const title =
+      state.variant?.scoring === 'survival'
+        ? t`Out of lives`
+        : t`Final score ${state.score.left}–${state.score.right}`;
+    return [
+      title,
+      t`Best rally ${s.best} · Peak ${s.peak} units/s`,
+      t`Pickups ${s.collected} · ${saves}% saves · ${serves}% serve wins`,
+      tip,
+    ].join('\n');
+  }
+
+  return t`Final score ${state.score.left}–${state.score.right}`;
 }

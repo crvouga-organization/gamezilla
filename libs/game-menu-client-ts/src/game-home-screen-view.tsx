@@ -82,35 +82,37 @@ function menuChoice(
 function GameMenuHub(props: {
   readonly game: GameHomeScreenViewProps;
 }): JSX.Element {
-  const choices = createMemo((): GameMenuChoice[] => [
-    ...props.game.choices.map((choice) =>
+  const choices = createMemo((): GameMenuChoice[] => {
+    const rows = props.game.choices.map((choice) =>
       menuChoice(choice, () => props.game.onChoose(choice.screen))
-    ),
-    ...(props.game.Study
-      ? [
-          menuChoice(
-            {
-              screen: 'study',
-              title: <Trans>Practice and analysis</Trans>,
-              caption: undefined,
-            },
-            () => props.game.onOpen({ screen: 'study' })
-          ),
-        ]
-      : []),
-    ...(props.game.lesson === undefined
-      ? []
-      : [
-          menuChoice(
-            {
-              screen: HOW_TO_PLAY_CHOICE,
-              title: <Trans>How to play</Trans>,
-              caption: undefined,
-            },
-            () => props.game.onOpen({ screen: 'how-to-play' })
-          ),
-        ]),
-  ]);
+    );
+    const settings =
+      rows.at(-1)?.key === SHARED_GAME_SCREEN.settings ? rows.pop() : undefined;
+    if (props.game.Study)
+      rows.push(
+        menuChoice(
+          {
+            screen: 'study',
+            title: <Trans>Practice and analysis</Trans>,
+            caption: undefined,
+          },
+          () => props.game.onOpen({ screen: 'study' })
+        )
+      );
+    if (props.game.lesson !== undefined)
+      rows.push(
+        menuChoice(
+          {
+            screen: HOW_TO_PLAY_CHOICE,
+            title: <Trans>How to play</Trans>,
+            caption: undefined,
+          },
+          () => props.game.onOpen({ screen: 'how-to-play' })
+        )
+      );
+    if (settings) rows.push(settings);
+    return rows;
+  });
   return (
     <GameMenuScreen
       screenId="game-home"

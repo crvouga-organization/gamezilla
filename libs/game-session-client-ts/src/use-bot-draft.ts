@@ -9,7 +9,6 @@ import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { createMemo, createSignal } from 'solid-js';
 import type { GameSessionScreenModel } from './use-game-session-screen';
 
-// A side swap changes which seat subsequent strength edits refer to.
 function updateDraft(
   previous: readonly GameSessionInput[],
   input: GameSessionInput
@@ -37,7 +36,6 @@ function updateDraft(
   return [...previous, input];
 }
 
-/** Project edits into the same seats and settings as a live table. Only Start publishes them. */
 export function useBotDraft(model: GameSessionScreenModel, mode: PlayMode) {
   const rules = useTurnGames();
   const [changes, setChanges] = createSignal<readonly GameSessionInput[]>([]);

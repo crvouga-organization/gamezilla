@@ -16,6 +16,11 @@ export function DiscCell(props: {
   const disc = createMemo(() => props.board.cells[index()] ?? 0);
   const arrived = createBoardArrival(() => disc() !== 0);
   const distance = () => props.board.rows - props.row;
+  const poppable = () =>
+    props.board.interactive &&
+    props.board.popMode === true &&
+    props.row === 0 &&
+    props.board.poppableColumns?.includes(props.column) === true;
   return (
     <span
       class={styles['cell']}
@@ -24,7 +29,12 @@ export function DiscCell(props: {
       data-disc={disc()}
       data-arrived={(props.board.animated !== false && arrived()) || undefined}
       data-preview={String(props.target === index())}
-      data-preview-disc={props.target === index() ? props.board.active : 0}
+      data-preview-disc={
+        props.target === index() && !props.board.popMode
+          ? props.board.active
+          : 0
+      }
+      data-poppable={poppable() ? 'true' : undefined}
       data-winning={String(props.board.winning.includes(index()))}
       data-last={String(props.board.lastCell === index() && disc() !== 0)}
       style={{
