@@ -1,0 +1,4 @@
+{
+  "summary": "A Plus member who hosted spaces on two devices saw the Plus invitation (and had the extra space ended) when the app opened. The hosting limit was decided before the device had read the member's subscription, so it was decided as if they were free. The app now waits until the membership has loaded before deciding the hosting limit.",
+  "regressionTest": "libs/spaces-client-ts/tests/hosting-collapse-waits-for-membership.test.tsx"
+}
