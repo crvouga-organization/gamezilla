@@ -206,3 +206,14 @@ export const DoubleHull: StoryObj<typeof meta> = {
     />
   ),
 };
+
+export const ClosingTime: StoryObj<typeof meta> = {
+  render: () => (
+    <RelayEditor
+      initial={[...shifts[9]]}
+      disabled={false}
+      cancel={fn()}
+      save={fn()}
+    />
+  ),
+};
