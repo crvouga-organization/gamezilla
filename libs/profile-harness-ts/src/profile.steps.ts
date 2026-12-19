@@ -9,7 +9,7 @@ import { otherDevice } from '@libs/harness-ts/platform';
 import { runTag } from '@libs/harness-ts/run-scope';
 import { focusActor } from '@libs/harness-ts/shell-actions';
 import { type HarnessWorld, remember } from '@libs/harness-ts/spec-world';
-import { USERNAME_CHANGE_COOLDOWN_MS } from '@libs/profile-shared-ts/username';
+import { ageUsername } from './age-username';
 import {
   cancelAvatarEdits,
   leaveAvatarEditor,
@@ -112,10 +112,11 @@ Given(
   "{actor}'s username is {username}",
   async (w, actor: Actor, username: string) => {
     const name = claimFixtureUsername(w, username, await w.s.read(runTag));
+    await w.s.apply(ageUsername, actor);
     if ((await w.s.read(readProfileUsernameShown, actor)) !== name)
       await takeUsername(w, actor, name);
     remember(w, usernameKey(actor), name);
-    await w.s.advanceTime(USERNAME_CHANGE_COOLDOWN_MS * 2);
+    await w.s.apply(ageUsername, actor);
   }
 );
 

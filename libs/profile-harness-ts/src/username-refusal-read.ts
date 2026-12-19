@@ -10,7 +10,8 @@ const REFUSAL_FACES: Readonly<Record<string, string>> = {
   'it contains characters other than letters, numbers and _':
     'Username can only use letters, numbers, and _',
   'the name is not allowed': 'That username is not allowed',
-  'their username was changed recently': 'Username was changed recently',
+  'their username was changed recently':
+    'You can change your username once every 24 hours.',
   'another person already has that name': 'Username is taken',
 };
 

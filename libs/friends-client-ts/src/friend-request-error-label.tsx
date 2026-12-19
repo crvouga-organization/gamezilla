@@ -7,7 +7,7 @@ export function useFriendRequestErrorText(): (code: string) => string {
       case 'FRIENDS_BLOCKED':
         return t`Your friend request could not be shared because the person is unavailable.`;
       case 'FRIENDS_COOLDOWN':
-        return t`Try again later. This person recently declined your request.`;
+        return t`Please wait before sending another friend request.`;
       case 'FRIENDS_REQUEST_EXISTS':
         return t`This person already sent you a friend request.`;
       case 'FRIENDS_ALREADY_FRIENDS':

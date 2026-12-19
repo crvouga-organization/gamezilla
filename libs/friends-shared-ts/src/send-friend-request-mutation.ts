@@ -1,5 +1,6 @@
 import { decideInMutation } from '@libs/permissions-shared-ts/mutation-permission';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { lockOwners } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
@@ -9,6 +10,7 @@ import type {
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import * as z from 'zod';
+import { contactRestricted } from './contact-restriction';
 import { friendsActor } from './friends-actor';
 import {
   FRIEND_REQUEST_RESEND_COOLDOWN_MS,
@@ -141,6 +143,33 @@ async function validateSendFriendRequest(
   return true;
 }
 
+async function checkRequestLimits(
+  tx: MutationDb,
+  fromUserId: string,
+  nowDate: Date
+) {
+  const since = new Date(
+    nowDate.getTime() - FRIEND_REQUEST_RESEND_COOLDOWN_MS
+  ).toISOString();
+  const weekAgo = new Date(nowDate.getTime() - 7 * 86400000).toISOString();
+  const restriction = await tx.query(
+    sql<{
+      restricted: number;
+    }>`SELECT 1 AS restricted WHERE ${contactRestricted(sql`${fromUserId}`, weekAgo)}`
+  );
+  if (restriction.length)
+    throw new MutationError(
+      FRIENDS_REQUESTS_DISABLED,
+      'Friend requests temporarily disabled.'
+    );
+  const recent = await tx.query(sql<{ id: string }>`
+        SELECT id FROM friends_requests WHERE from_user_id = ${fromUserId}
+        AND created_at >= ${since} ORDER BY id LIMIT 20
+      `);
+  if (recent.length >= 20)
+    throw new MutationError(FRIENDS_COOLDOWN, 'Daily request limit reached.');
+}
+
 export const sendFriendRequestMutation = defineMutation({
   name: 'sendFriendRequest',
   pendingUx: 'local',
@@ -156,6 +185,8 @@ export const sendFriendRequestMutation = defineMutation({
       'send a friend request to'
     );
     const nowDate = (env.serverNow ?? env.now)();
+    if (env.serverNow)
+      await lockOwners(tx, [fromUserId, toUserId], nowDate.toISOString());
     if (
       !(await validateSendFriendRequest(
         { tx, env },
@@ -165,6 +196,9 @@ export const sendFriendRequestMutation = defineMutation({
       ))
     ) {
       return;
+    }
+    if (env.serverNow) {
+      await checkRequestLimits(tx, fromUserId, nowDate);
     }
     const now = nowDate.toISOString();
     await tx.run(sql`

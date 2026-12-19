@@ -9,6 +9,7 @@ export const PROFILE_SUB = defineSub({
   name: 'profile',
   accountPrivacy: PROFILE_PRIVACY,
   tables: PROFILE_TABLES,
+  readsForeign: ['friends_blocks'],
   topicMap: PROFILE_TOPIC_MAP,
   sessionQueries: ['ownProfile', 'ownProfileDetails', 'ownPrivacySettings'],
   queries: PROFILE_QUERIES,

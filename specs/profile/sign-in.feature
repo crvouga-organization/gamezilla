@@ -35,6 +35,7 @@ Feature: Sign in and out
 
   Scenario: A username change on one device reaches the other
     Given Alice is signed in
+    And Alice's username is @alice_first
     And Alice is also signed in on another device
     When Alice renames themselves to @alice_second on their other device
     Then Alice's profile shows @alice_second within 15 seconds

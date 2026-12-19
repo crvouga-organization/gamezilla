@@ -1,4 +1,5 @@
 import type { ContentRules } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import {
   adjectives,
   animals,
@@ -32,5 +33,8 @@ export function generateRandomUsername(
     );
     if (rules.checkWrite('username', candidate).allowed) return candidate;
   }
-  return generateOnce(seed);
+  throw new MutationError(
+    'USERNAME_BLOCKED',
+    'Could not generate an allowed username.'
+  );
 }

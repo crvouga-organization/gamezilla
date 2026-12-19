@@ -1,5 +1,9 @@
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
 import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
+import {
+  createAppModeration,
+  SHIPPED_TEAM_RULES,
+} from '@libs/moderation-shared-ts/policy';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
@@ -63,6 +67,7 @@ function signedInEnv(
   nowMs: number
 ): MutationEnv {
   return {
+    contentRules: createAppModeration(SHIPPED_TEAM_RULES),
     actorId,
     deviceId: `${actorId}-device`,
     accountId: actorId,
@@ -78,9 +83,13 @@ export async function applyMutation(args: {
   readonly actorId: string;
   readonly nowMs: number;
   readonly input: unknown;
+  readonly server?: boolean;
 }): Promise<string> {
   const mutation = args.mutation;
-  const env = signedInEnv(args.db, args.actorId, args.nowMs);
+  const env = {
+    ...signedInEnv(args.db, args.actorId, args.nowMs),
+    ...(args.server ? { serverNow: () => new Date(args.nowMs) } : {}),
+  };
   const parsed = await mutation.args['~standard'].validate(args.input);
   if (parsed.issues !== undefined) {
     throw new Error(`invalid args: ${JSON.stringify(parsed.issues)}`);
