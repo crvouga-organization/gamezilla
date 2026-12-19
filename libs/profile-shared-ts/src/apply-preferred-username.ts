@@ -10,7 +10,10 @@ export async function applyPreferredUsernameIfAvailable(
   tx: MutationDb,
   profileId: string,
   rawUsername: string | undefined,
-  rules: ContentRules
+  {
+    changedAt,
+    rules,
+  }: { readonly changedAt: string; readonly rules: ContentRules }
 ): Promise<void> {
   if (rawUsername === undefined) return;
   const username = normalizeUsername(rawUsername).toLowerCase();
@@ -29,7 +32,7 @@ export async function applyPreferredUsernameIfAvailable(
   await tx.run(sql`
     UPDATE profile
     SET username = ${username},
-        username_norm = ${username}
+        username_norm = ${username}, username_changed_at = ${changedAt}
     WHERE id = ${profileId}
       AND username_changed_at IS NULL
   `);

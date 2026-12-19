@@ -85,6 +85,7 @@ export const MUTATION_ACTIONS: Readonly<
   declineFriendRequest: PERMISSION.friendsUse,
   cancelFriendRequest: PERMISSION.friendsUse,
   removeFriend: PERMISSION.friendsUse,
+  reviewReport: PERMISSION.adminAccess,
   blockUser: PERMISSION.friendsUse,
   unblockUser: PERMISSION.friendsUse,
   consumeQuota: 'quota',

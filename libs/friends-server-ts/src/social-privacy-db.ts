@@ -2,7 +2,6 @@ import {
   DEFAULT_SOCIAL_PRIVACY,
   type FriendRequestPolicy,
   type LocationVisibilityLevel,
-  microsToCoords,
   type SocialPrivacySettings,
   type SpaceInvitePolicy,
   type VisibilityLevel,
@@ -171,25 +170,4 @@ export function parseStringList(raw: unknown): readonly string[] {
     }
   }
   return [];
-}
-
-export function haversineKm(
-  latA: number | null,
-  lngA: number | null,
-  latB: number | null,
-  lngB: number | null
-): number | null {
-  if (latA === null || lngA === null || latB === null || lngB === null) {
-    return null;
-  }
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const dLat = toRad(microsToCoords(latB) - microsToCoords(latA));
-  const dLng = toRad(microsToCoords(lngB) - microsToCoords(lngA));
-  const rLatA = toRad(microsToCoords(latA));
-  const rLatB = toRad(microsToCoords(latB));
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(rLatA) * Math.cos(rLatB) * Math.sin(dLng / 2) ** 2;
-  const earthRadiusKm = 6371;
-  return Math.round(2 * earthRadiusKm * Math.asin(Math.sqrt(a)));
 }
