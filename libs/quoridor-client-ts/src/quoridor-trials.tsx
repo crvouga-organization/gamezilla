@@ -44,7 +44,26 @@ function detourCopy(mode: QuoridorMode) {
   };
 }
 
+function finishCopy(mode: QuoridorMode) {
+  return {
+    title: () => t`Jump to victory`,
+    objective: () => t`Win in one move as South.`,
+    challenge: () =>
+      t`Find a landing that ends the race before another pawn can move.`,
+    prompt: () =>
+      mode === 'hill'
+        ? t`Look behind the pawn on d5. The wall opens a diagonal landing.`
+        : t`Look beyond North on e8. Can you reach the far row now?`,
+    explanation: () =>
+      t`A double circle marks a straight jump. A diamond marks a diagonal jump. The hill keeps its star.`,
+    mistakePrompt: () =>
+      t`That leaves the race unfinished. Try jumping over the adjacent pawn.`,
+    success: () => t`You reached the goal in one jump.`,
+  };
+}
+
 function raceCopy(mode: QuoridorMode, trial: RouteTrial) {
+  if (trial === 'finish') return finishCopy(mode);
   const defense = trial === 'defense';
   const limit = raceLimit(mode, trial);
   return {
@@ -61,7 +80,9 @@ function raceCopy(mode: QuoridorMode, trial: RouteTrial) {
           : t`Turn the short wall near e2 into a corner. Then sprint up the d file.`
         : mode === 'hill'
           ? t`Get to d4 as West approaches. The wall behind e4 lets you jump diagonally onto the hill.`
-          : t`Stop one square short of a face-off. Spend a turn on a wall and let North approach so you can jump.`,
+          : mode === 'four'
+            ? t`Reach e5 as the runners converge. Look for a jump over North.`
+            : t`Stop one square short of a face-off. Spend a turn on a wall and let North approach so you can jump.`,
     explanation: () =>
       t`Runners move after you, choosing the landing closest to their goal. They can jump. Route lengths count walking steps around walls, ignoring pawns. Undo takes back a full round.`,
     mistakePrompt: () =>

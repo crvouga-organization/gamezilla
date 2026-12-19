@@ -12,6 +12,7 @@ export type Square = {
   readonly goal: boolean;
   readonly goalDirection?: GoalDirection | undefined;
   readonly enabled: boolean;
+  readonly jump?: 'straight' | 'diagonal' | undefined;
   readonly move: 'none' | 'legal' | 'assisted';
   readonly edges: readonly Boundary[];
   readonly previewEdges: readonly Boundary[];
@@ -66,16 +67,30 @@ export function squareDescription(square: Square) {
         ? t`Central hill`
         : t`Empty`
       : quoridorPlayerName(square, square.player);
-  const label = cellLabel(square, {
+  const base = cellLabel(square, {
     id: square.id,
     name,
     goal: square.goal,
     moving: square.move !== 'none',
     edges: square.edges,
   });
+  const label = jumpLabel(square, base);
   if (!square.route) return label;
   const { name: player, distance } = square.route;
   return t`${label}, shortest route for ${player}, ${distance} steps remaining`;
+}
+
+function jumpLabel(square: Square, label: string) {
+  if (square.move === 'none' || !square.jump) return label;
+  return square.jump === 'straight'
+    ? t`${label}, straight jump`
+    : t`${label}, diagonal jump`;
+}
+
+function moveGlyph(square: Square) {
+  if (square.move !== 'assisted') return '';
+  if (square.jump === 'diagonal') return '◇';
+  return square.jump === 'straight' ? '◎' : '○';
 }
 
 function token(square: Square) {
@@ -89,7 +104,7 @@ function token(square: Square) {
   if (square.route)
     return { glyph: String(square.route.distance), tone: 'quiet' } as const;
   return {
-    glyph: square.move === 'assisted' ? '○' : '',
+    glyph: moveGlyph(square),
     tone: 'open',
   } as const;
 }

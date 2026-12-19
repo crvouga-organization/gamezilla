@@ -9,6 +9,7 @@ import {
   encodeQuoridor,
   replayQuoridor,
 } from '@libs/quoridor-shared-ts/quoridor';
+import { trialStart } from '@libs/quoridor-shared-ts/quoridor-training';
 import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -317,7 +318,7 @@ export const KeepAPathOpen: Story = {
     await userEvent.click(canvas.getByTestId('game-session-board-action-e1v'));
     await expect(
       canvas.getByTestId('game-session-board-wall-status')
-    ).toHaveTextContent('last path to the goal');
+    ).toHaveTextContent('last path to the goal for South red circle');
     await expect(
       canvas.getByTestId('game-session-board-action-e1v')
     ).toHaveAttribute('data-edge-right', 'false');
@@ -426,3 +427,18 @@ export const RotateWallPreview: Story = {
 
 /** A live opening position for native pawn, wall and navigation gestures. */
 export const DirectManipulation: Story = { render: renderClassicJourney };
+
+export const WinningJump: Story = {
+  args: { position: encodeQuoridor(trialStart('classic', 'finish')) },
+  render: renderClassicJourney,
+};
+
+export const DiagonalLanding: Story = {
+  args: { position: classic('e2 e8 e3 e7 e4 e6 e5 d6h') },
+  render: renderClassicJourney,
+};
+
+export const EnclosurePreview: Story = {
+  args: { position: classic('d1h c1v') },
+  render: renderClassicJourney,
+};

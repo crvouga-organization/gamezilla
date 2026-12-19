@@ -16,21 +16,25 @@ import {
   quoridorNeighbor,
 } from './quoridor-geometry';
 
-export type RouteTrial = 'detour' | 'defense' | 'race';
+export type RouteTrial = 'detour' | 'defense' | 'race' | 'finish';
 
 const STARTS = {
   classic: {
+    finish: 'e2 a1h e3 e8 e4 d8 e5 c8 e6 d8 e7 e8',
     detour: 'e2 e8 d2 e7 c2 d6v',
     defense: 'd1 e8 d2 e7 d3 e6 d4 e5 d5 e4 d6 e3 d7 e2 d1v a1h',
     race: '',
   },
   four: {
+    finish:
+      'e2 a4 h7h i4 e3 a3 e8 i3 e4 a2 d8 i2 e5 b2 c8 i1 e6 b1 d8 h1 e7 c1 e8 g1',
     detour: 'e2 b5 e8 h5 d2 c5 e7 g5 c2 d5 d6v f5',
     defense:
       'd1 a4 e8 i4 d2 a3 e7 i3 d3 a2 e6 i2 d4 a1 e5 i1 d5 a2 e4 i2 d6 a1 e3 i1 d7 a2 e2 i2 d1v a1 a1h i1',
     race: '',
   },
   hill: {
+    finish: 'e2 b5 e8 h5 e3 c5 e7 g5 d3 d5 d5h f5 d4 a1h e6 g5',
     detour: 'e2 b5 e8 h5 e3 c5 e7 g5 d5v c6 e6 g4 a1h d6 e7 g3',
     defense: 'e2 b5 e8 h5 e3 c5 e7 g5 d1h d5 e8 h5',
     race: 'e5h d5v e4v e3h',
@@ -85,6 +89,7 @@ export function detourSolved(before: Quoridor, after: Quoridor): boolean {
 }
 
 export function raceLimit(mode: QuoridorMode, trial: RouteTrial): number {
+  if (trial === 'finish') return 1;
   if (trial === 'defense') return 3;
   return mode === 'hill' ? 5 : 9;
 }

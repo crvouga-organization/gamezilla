@@ -118,6 +118,14 @@ function moveState(
   return assisted ? 'assisted' : 'legal';
 }
 
+function jumpKind(game: Quoridor, cell: number): Square['jump'] {
+  const start = game.pawns[game.turn];
+  if (start === undefined) return undefined;
+  const distance = Math.abs(cell - start);
+  if (distance === 1 || distance === game.size) return undefined;
+  return distance === 2 || distance === 2 * game.size ? 'straight' : 'diagonal';
+}
+
 function boardCell(
   game: Quoridor,
   cell: number,
@@ -143,6 +151,7 @@ function boardCell(
     goalDirection: goal
       ? quoridorGoalDirection(game.mode, activeSeat)
       : undefined,
+    jump: legalMove ? jumpKind(game, cell) : undefined,
     move: moveState(legalMove, tool, active, marks.legalMoves),
     enabled: active && anchorEnabled(cell, game.size, tool, legalMove),
     edges: edgesAt(game.walls, cell, game.size),

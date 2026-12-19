@@ -28,7 +28,15 @@ test('route overlays include equal alternatives, reject crossings and leave save
   expect(quoridorDistance(tied, 0)).toBe(9);
 });
 
-for (const mode of ['classic', 'hill'] as const) {
+for (const mode of ['classic', 'four', 'hill'] as const) {
+  test(mode + ' requires a winning jump in one turn', () => {
+    const start = trialStart(mode, 'finish');
+    const play = (move: string) =>
+      trialAction(start, 'finish', encodeQuoridor(start), move);
+    expect(play(mode === 'hill' ? 'd3' : 'e6')).toBeNull();
+    const final = present(play(mode === 'hill' ? 'e5' : 'e9'), 'winning jump');
+    expect(decodeQuoridor(final).winner).toBe(0);
+  });
   test(
     mode +
       ' detour accepts multiple solutions only if other distances stay fixed',
@@ -56,7 +64,11 @@ for (const mode of ['classic', 'hill'] as const) {
         expect(play(initial, 'undo')).toBeNull();
         const defense = mode === 'hill' ? 'd5v e4 e5' : 'e1h d8 d9';
         const race =
-          mode === 'hill' ? 'e2 e3 d3 d4 e5' : 'e2 e3 e4 d1h e6 e7 e8 e9';
+          mode === 'hill'
+            ? 'e2 e3 d3 d4 e5'
+            : mode === 'four'
+              ? 'e2 e3 e4 e5 e7 e8 e9'
+              : 'e2 e3 e4 d1h e6 e7 e8 e9';
         if (trial === 'defense')
           expect(play(initial, mode === 'hill' ? 'e4' : 'd8')).toBeNull();
         let pos = initial;

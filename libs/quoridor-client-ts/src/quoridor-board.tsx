@@ -310,13 +310,11 @@ function QuoridorBoardView(props: BoardViewProps): JSX.Element {
     <QuoridorTurn
       mode={game().mode}
       training={
-        <Show when={props.training}>
-          <RouteControls
-            board={props}
-            routes={routes}
-            selected={selection.selected() !== null}
-          />
-        </Show>
+        <RouteControls
+          board={props}
+          routes={routes}
+          selected={selection.selected() !== null}
+        />
       }
       board={
         <PlayingSurface
