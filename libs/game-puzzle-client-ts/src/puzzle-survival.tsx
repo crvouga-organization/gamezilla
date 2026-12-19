@@ -12,6 +12,7 @@ import type { SprintPuzzle, SprintResult } from './puzzle-sprint';
 import { SprintBest, SprintPlay, SprintStart } from './puzzle-sprint-view';
 import { useSprintBest } from './use-puzzle-sprint';
 import { useSprintBank } from './use-sprint-bank';
+import { useSprintHistory } from './use-sprint-history';
 
 type Attempt = {
   mode: 'survival' | 'retry';
@@ -68,18 +69,19 @@ function SurvivalResults(props: {
   );
 }
 
-export function PuzzleSurvival(props: {
-  owner: string;
-  onExit: () => void;
-}): JSX.Element {
+type SurvivalProps = { owner: string; onExit: () => void };
+
+export function PuzzleSurvival(props: SurvivalProps): JSX.Element {
   const { puzzles, isLoading } = useSprintBank(props.owner);
   const scores = useSprintBest(props.owner, 'survival');
+  const history = useSprintHistory(props.owner, 'survival');
   const [playing, start] = createSignal<Attempt | null>(null);
   const [result, setResult] = createSignal<SprintResult | null>(null);
   const [practice, setPractice] = createSignal<SprintResult | null>(null);
   const finish = (summary: SprintResult) => {
     if (playing()?.mode === 'retry') setPractice(summary);
     else {
+      history.record(summary);
       setResult(summary);
       setPractice(null);
     }
@@ -107,6 +109,7 @@ export function PuzzleSurvival(props: {
             <SprintBest mode="survival" scores={scores} />
             <SprintStart
               mode="survival"
+              runs={history.runs()}
               ready={!isLoading()}
               again={!!result()}
               total={puzzles().length}

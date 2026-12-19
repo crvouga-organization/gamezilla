@@ -22,10 +22,12 @@ import type {
   SprintPuzzle,
   SprintResult,
 } from './puzzle-sprint';
+import { SprintHistory } from './puzzle-sprint-history';
 import { PuzzleStatusHeader } from './puzzle-status-header';
 import { usePuzzleOpponentMoveStage } from './use-puzzle-opponent-move-stage';
 import { usePuzzleSprint, useSprintBest } from './use-puzzle-sprint';
 import { useSprintBank } from './use-sprint-bank';
+import { type SprintRun, useSprintHistory } from './use-sprint-history';
 
 function SprintBoard(props: {
   puzzle: SprintPuzzle;
@@ -202,7 +204,11 @@ function Results(props: {
   return (
     <Section purpose="report">
       <Narrative purpose="result">
-        {result.expired ? t`Time’s up` : t`Sprint complete`}
+        {result.expired
+          ? t`Time’s up`
+          : result.completed
+            ? t`Sprint complete`
+            : t`Sprint ended early`}
       </Narrative>
       <Narrative purpose="guidance" update="event">
         <Trans>
@@ -233,6 +239,7 @@ function Results(props: {
 export function SprintStart(props: {
   mode: SprintMode;
   ready: boolean;
+  runs: readonly SprintRun[] | null | undefined;
   again: boolean;
   total: number;
   play: () => void;
@@ -268,6 +275,9 @@ export function SprintStart(props: {
         label={t`Back to puzzles`}
         run={props.onExit}
       />
+      <Show when={props.runs !== undefined}>
+        <SprintHistory mode={props.mode} runs={props.runs ?? null} />
+      </Show>
     </Show>
   );
 }
@@ -316,10 +326,15 @@ export function PuzzleSprint(props: {
 }): JSX.Element {
   const { puzzles, isLoading } = useSprintBank(props.owner);
   const scores = useSprintBest(props.owner, 'timed');
-  const [playing, start] = createSignal<readonly SprintPuzzle[] | null>(null);
+  const history = useSprintHistory(props.owner, 'timed');
+  const [playing, start] = createSignal<{
+    puzzles: readonly SprintPuzzle[];
+    retry: boolean;
+  } | null>(null);
   const [result, setResult] = createSignal<SprintResult | null>(null);
   const finish = (summary: SprintResult) => {
     scores.record(summary.solved);
+    if (!playing()?.retry) history.record(summary);
     setResult(summary);
     start(null);
   };
@@ -335,23 +350,29 @@ export function PuzzleSprint(props: {
             </Heading>
             <Show when={result()} keyed fallback={<SprintRules />}>
               {(summary) => (
-                <Results result={summary} retry={() => start(summary.retry)} />
+                <Results
+                  result={summary}
+                  retry={() => start({ puzzles: summary.retry, retry: true })}
+                />
               )}
             </Show>
             <SprintBest mode="timed" scores={scores} />
             <SprintStart
               mode="timed"
+              runs={history.runs()}
               ready={!isLoading()}
               again={!!result()}
               total={puzzles().length}
-              play={() => start(puzzles())}
+              play={() => start({ puzzles: puzzles(), retry: false })}
               onExit={props.onExit}
             />
           </Section>
         </Preparation>
       }
     >
-      {(bank) => <SprintPlay mode="timed" puzzles={bank} finish={finish} />}
+      {(run) => (
+        <SprintPlay mode="timed" puzzles={run.puzzles} finish={finish} />
+      )}
     </Show>
   );
 }
