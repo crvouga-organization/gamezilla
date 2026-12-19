@@ -172,6 +172,7 @@ export type FramePlay = {
   readonly canAnswerDraw: boolean;
   readonly canClaimWin: boolean;
   readonly canTakeBack?: boolean;
+  readonly botTakeback?: boolean;
   readonly undo?:
     | {
         readonly action: 'request' | 'answer' | 'withdraw' | 'waiting';

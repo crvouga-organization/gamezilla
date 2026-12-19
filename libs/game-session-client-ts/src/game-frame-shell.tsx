@@ -144,6 +144,7 @@ function ConfirmModal(props: {
 }
 
 function TakebackDialog(props: {
+  readonly bot?: boolean | undefined;
   readonly confirm: FrameConfirm;
   readonly onChoose: Choose;
 }): JSX.Element {
@@ -157,16 +158,41 @@ function TakebackDialog(props: {
       consequence="change"
       visible
       onClose={props.confirm.close}
-      title={<Trans>Undo last move?</Trans>}
+      title={
+        props.bot ? (
+          <Trans>Undo my last move?</Trans>
+        ) : (
+          <Trans>Undo last move?</Trans>
+        )
+      }
       message={
-        <Trans>
-          Check that everyone agrees before changing the shared board.
-        </Trans>
+        props.bot ? (
+          <Trans>
+            Return to your previous turn. Your move and all computer replies
+            since then will be removed.
+          </Trans>
+        ) : (
+          <Trans>
+            Check that everyone agrees before changing the shared board.
+          </Trans>
+        )
       }
       cancelLabel={<Trans>Keep move</Trans>}
       operation={undo}
-      submitLabel={<Trans>Undo last move</Trans>}
-      successTitle={<Trans>Last move undone</Trans>}
+      submitLabel={
+        props.bot ? (
+          <Trans>Undo my last move</Trans>
+        ) : (
+          <Trans>Undo last move</Trans>
+        )
+      }
+      successTitle={
+        props.bot ? (
+          <Trans>Your previous turn is restored</Trans>
+        ) : (
+          <Trans>Last move undone</Trans>
+        )
+      }
       errorTitle={<Trans>Could not undo the last move</Trans>}
       submitDataSet={{ testid: 'game-session-takeback-confirm' }}
     />
@@ -175,6 +201,7 @@ function TakebackDialog(props: {
 
 /** Confirm changes over whichever place is shown. */
 export function FrameConfirmDialog(props: {
+  readonly botTakeback?: boolean;
   readonly confirm: FrameConfirm;
   readonly onChoose: Choose;
   /** Still set up, nobody has played: cancelling says so, not "no result". */
@@ -187,7 +214,11 @@ export function FrameConfirmDialog(props: {
     <Show when={props.confirm.asked()} keyed>
       {(asked) =>
         asked.operation === 'takeback' ? (
-          <TakebackDialog confirm={props.confirm} onChoose={props.onChoose} />
+          <TakebackDialog
+            bot={props.botTakeback}
+            confirm={props.confirm}
+            onChoose={props.onChoose}
+          />
         ) : (
           <ConfirmModal
             confirm={props.confirm}

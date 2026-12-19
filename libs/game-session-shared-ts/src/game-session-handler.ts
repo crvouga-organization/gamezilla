@@ -350,6 +350,7 @@ function currentWake(
     game.status === 'active' &&
     game.id === wake.gameId &&
     game.moves.length === wake.ply &&
+    (!game.rewound || wake.revision === game.revision) &&
     (game.awaiting.length > 0
       ? game.awaiting.includes(wake.side)
       : game.turn === wake.side)

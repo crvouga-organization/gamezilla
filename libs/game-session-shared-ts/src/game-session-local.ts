@@ -93,6 +93,7 @@ export function prepareLocalGameSessionCommand(
   if (
     game?.status !== 'active' ||
     game.moves.length !== payload.payload.ply ||
+    (game.rewound && game.revision !== payload.payload.revision) ||
     game.id !== payload.payload.gameId
   )
     return payload;

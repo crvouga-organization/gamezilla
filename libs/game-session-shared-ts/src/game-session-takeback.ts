@@ -15,7 +15,7 @@ import {
 function casualGame(game: GameSession): boolean {
   return (
     game.status === 'active' &&
-    game.mode === 'vs-human' &&
+    game.tournamentRules === undefined &&
     game.minutes === 0 &&
     game.increment === 0 &&
     game.tournamentId === undefined &&
@@ -29,6 +29,7 @@ function casualGame(game: GameSession): boolean {
 function localTable(game: GameSession, actor: string): boolean {
   const own = gameSessionPersonSide(game, actor);
   return (
+    game.mode === 'vs-human' &&
     game.creator === actor &&
     own !== null &&
     gameSessionSharesBoard(game) &&
@@ -97,9 +98,32 @@ function verifiedPosition(game: GameSession, turns: GameRules) {
   return prior;
 }
 
-function previousPosition(game: GameSession, actor: string, rules: TurnGames) {
-  if (!casualGame(game) || !localTable(game, actor)) return null;
-  return restore(game, rules);
+function soloBotTable(game: GameSession, actor: string) {
+  return (
+    game.mode === 'vs-bot' &&
+    game.creator === actor &&
+    gameSessionPersonSide(game, actor) === game.turn &&
+    game.sides.every(
+      (side) => side === game.turn || game[side].kind === 'bot'
+    ) &&
+    game.awaiting.length === 0 &&
+    game.committed.length === 0
+  );
+}
+
+function lastDecision(game: GameSession, actor: string, rules: TurnGames) {
+  if (!casualGame(game)) return null;
+  const local = localTable(game, actor);
+  if (!local && !soloBotTable(game, actor)) return null;
+  let cursor = game;
+  for (let remaining = game.moves.length; remaining > 0; remaining--) {
+    const previous = restore(cursor, rules);
+    if (!previous) return null;
+    const moves = cursor.moves.slice(0, -1);
+    if (local || previous.turn === game.turn) return { ...previous, moves };
+    cursor = { ...cursor, ...previous, moves };
+  }
+  return null;
 }
 
 function restore(game: GameSession, rules: TurnGames) {
@@ -116,7 +140,7 @@ export function canTakeBack(
   actor: string,
   rules: TurnGames
 ): boolean {
-  return previousPosition(game, actor, rules) !== null;
+  return lastDecision(game, actor, rules) !== null;
 }
 
 export function takeBack(
@@ -125,21 +149,21 @@ export function takeBack(
   now: number,
   rules: TurnGames
 ): GameSession | null {
-  const previous = previousPosition(game, actor, rules);
+  const previous = lastDecision(game, actor, rules);
   if (!previous) return null;
   return { ...rewind(game, previous, now), declinedOffers: [] };
 }
 
 function rewind(
   game: GameSession,
-  previous: Pick<GameSession, 'fen' | 'turn'>,
+  previous: Pick<GameSession, 'fen' | 'turn' | 'moves'>,
   now: number
 ): GameSession {
   return {
     ...game,
     ...previous,
     undoApprovals: undefined,
-    moves: game.moves.slice(0, -1),
+    rewound: true,
     revision: game.revision + 1,
     turnStartedAt: Math.floor(now),
     drawOfferedBy: '',
@@ -149,6 +173,7 @@ function rewind(
 
 function humanTable(game: GameSession, actor: string) {
   return (
+    game.mode === 'vs-human' &&
     casualGame(game) &&
     game.moves.length > 0 &&
     game.drawOfferedBy === '' &&
@@ -220,7 +245,11 @@ function approveTakeback(
   const undoApprovals = [...game.undoApprovals, actor];
   if (!game.sides.every((side) => undoApprovals.includes(game[side].person)))
     return { ...game, undoApprovals };
-  return { ...rewind(game, state.previous, now), rewound: true as const };
+  return rewind(
+    game,
+    { ...state.previous, moves: game.moves.slice(0, -1) },
+    now
+  );
 }
 
 function currentVote(game: GameSession, choice: UndoChoice) {

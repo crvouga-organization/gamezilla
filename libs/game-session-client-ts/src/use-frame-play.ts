@@ -147,6 +147,7 @@ export function useFramePlay(
       canClaimWin: canClaimWin(),
       ...frameResignFacts(model, game),
       undo: vote(),
+      botTakeback: game.mode === 'vs-bot',
       canTakeBack:
         live() && model.canPlay() && undo() && !frameViewerHeld(model),
       canCancel: frameCancelable(model, game),

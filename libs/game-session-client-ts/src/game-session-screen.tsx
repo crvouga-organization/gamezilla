@@ -397,6 +397,7 @@ function GameSessionFrame(props: FrameProps): JSX.Element {
         play={screen}
       />
       <FrameConfirmDialog
+        botTakeback={frame.model.current()?.mode === 'vs-bot'}
         confirm={frame.confirm}
         onChoose={frame.model.choose}
         beforeGame={frame.model.current()?.status === 'configuring'}

@@ -81,7 +81,13 @@ function ConfirmedCommands(props: {
         <Entry
           behavior="perform"
           topic="decisionReplay"
-          title={<Trans>Undo last move</Trans>}
+          title={
+            props.play.botTakeback ? (
+              <Trans>Undo my last move</Trans>
+            ) : (
+              <Trans>Undo last move</Trans>
+            )
+          }
           run={() => props.onConfirm('takeback')}
           dataSet={{ testid: 'game-session-takeback' }}
         />

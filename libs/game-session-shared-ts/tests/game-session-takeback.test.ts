@@ -73,12 +73,22 @@ test('a local player can rewind either side, clear pending draws and continue fr
   };
   expect(canTakeBack(second, creator, games)).toBe(true);
   const prior = present(takeBack(second, creator, 50.9, games), 'first move');
-  expect(prior).toEqual({ ...first, revision: 8, turnStartedAt: 50 });
+  expect(prior).toEqual({
+    ...first,
+    rewound: true,
+    revision: 8,
+    turnStartedAt: 50,
+  });
   expect(second.moves).toHaveLength(2);
   expect(second.drawOfferedBy).toBe(creator);
   expect(move(prior).fen).toBe(second.fen);
   const initial = present(takeBack(prior, creator, 60, games), 'initial');
-  expect(initial).toEqual({ ...start(), revision: 9, turnStartedAt: 60 });
+  expect(initial).toEqual({
+    ...start(),
+    rewound: true,
+    revision: 9,
+    turnStartedAt: 60,
+  });
   refused(initial);
 });
 
