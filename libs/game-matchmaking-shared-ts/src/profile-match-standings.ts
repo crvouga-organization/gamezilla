@@ -3,11 +3,16 @@ import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { offeredMatchChoices } from './match-choice';
 import type { MultiplayerRoster } from './multiplayer-roster';
 import { multiplayerOwner, multiplayerSides } from './multiplayer-roster';
-import type { MatchActivityEntry, MatchBoard } from './profile-match-queries';
+import type {
+  MatchActivityEntry,
+  MatchBoard,
+  MatchGameBoard,
+} from './profile-match-queries';
 import {
   PROFILE_BOARD_GAMES_LIMIT,
   PROFILE_BOARD_LIMIT,
 } from './profile-match-queries';
+import { type ClockSpeed, MULTIPLAYER_SPEEDS } from './time-control';
 
 export type FinishedMatch = MultiplayerRoster & {
   readonly outcome: string;
@@ -43,6 +48,16 @@ export function matchGameIdOf(
     byChoice.get(match.time_control ?? '') ??
     rules.games.find((game) => game.rules.recognizes(match.fen))?.rules.id ??
     null;
+}
+
+export function matchSpeedOf(rules: TurnGames) {
+  const speeds = new Map<string, ClockSpeed>();
+  for (const choice of offeredMatchChoices(rules)) {
+    const suffix = choice.ratingPool.split(':').at(-1);
+    const speed = MULTIPLAYER_SPEEDS.find((value) => value === suffix);
+    if (speed) speeds.set(choice.id, speed);
+  }
+  return (match: FinishedMatch) => speeds.get(match.time_control ?? '');
 }
 
 export function matchResultFor(
@@ -99,8 +114,9 @@ export function boardOf(
 export function gameBoardsOf(
   matches: readonly FinishedMatch[],
   gameOf: (match: FinishedMatch) => string | null,
-  owner?: string
-): readonly (MatchBoard & { readonly id: string })[] {
+  owner?: string,
+  speedOf?: (match: FinishedMatch) => ClockSpeed | undefined
+): MatchGameBoard[] {
   const groups = new Map<string, FinishedMatch[]>();
   for (const match of matches) {
     const id = gameOf(match);
@@ -109,9 +125,19 @@ export function gameBoardsOf(
     group.push(match);
     groups.set(id, group);
   }
-  if (groups.size < 2) return [];
   return [...groups]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .slice(0, PROFILE_BOARD_GAMES_LIMIT)
-    .map(([id, group]) => ({ id, ...boardOf(group, owner) }));
+    .flatMap(([id, group]) => {
+      const played = new Set(speedOf ? group.map(speedOf) : []);
+      const speeds = MULTIPLAYER_SPEEDS.filter((speed) => played.has(speed));
+      if (groups.size < 2 && speeds.length < 2) return [];
+      return [
+        {
+          id,
+          ...boardOf(group, owner),
+          ...(speeds.length > 1 ? { speeds } : {}),
+        },
+      ];
+    });
 }

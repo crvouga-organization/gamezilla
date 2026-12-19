@@ -3,6 +3,7 @@ import {
   runOptimisticBegin,
   runOptimisticStop,
 } from '@libs/game-matchmaking-client-ts/optimistic-commands';
+import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
 import { flush } from 'solid-js';
 import { createRaceHarness, searchRow } from './optimistic-search-fixture';
 
@@ -39,7 +40,7 @@ describe('optimistic Stop-then-Find reconciliation', () => {
         'findChessOpponent',
       ]);
       expect(observed).toEqual([null, 'waiting', 'waiting', 'waiting']);
-      expect(h.search()?.search_id).toBe('srv-1');
+      expect(h.search()?.search_id).toBe(opponentSearchId('alice', 'req-2'));
       expect(h.optimistic.search()).toBeNull();
     } finally {
       h.dispose();
@@ -299,7 +300,7 @@ describe('successful Stop with a failed follow-up refresh', () => {
       await h.begin('new-find', 'fixture/3+0');
       h.syncLocal();
       expect(h.search()?.time_control).toBe('fixture/3+0');
-      expect(h.search()?.search_id).toBe('srv-1');
+      expect(h.search()?.search_id).toBe(opponentSearchId('alice', 'new-find'));
       expect(h.optimistic.search()).toBeNull();
       expect(h.calls).toEqual([
         'stopFindingChessOpponent',

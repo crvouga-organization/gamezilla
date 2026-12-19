@@ -1,5 +1,6 @@
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import * as z from 'zod';
+import { MULTIPLAYER_SPEEDS } from './time-control';
 
 const count = z.number().int().min(0);
 const ownParams = z.object({ userId: z.string().min(1) });
@@ -56,19 +57,35 @@ export const matchActivity = defineQuery({
   }),
 });
 
-export const matchLeaderboard = defineQuery({
+const speed = z.enum(MULTIPLAYER_SPEEDS);
+const speedFilter = z.object({ gameId: z.string().min(1).max(128), speed });
+const gameBoard = board.extend({
+  id: z.string().min(1),
+  speeds: z.array(speed).max(MULTIPLAYER_SPEEDS.length).optional(),
+});
+
+const leaderboardParams = ownParams.extend({ filter: speedFilter.optional() });
+const leaderboardResult = z.object({
+  overall: board,
+  games: z.array(gameBoard).max(PROFILE_BOARD_GAMES_LIMIT),
+  filter: speedFilter.optional(),
+});
+
+export const matchLeaderboard = defineQuery<
+  'matchLeaderboard',
+  z.infer<typeof leaderboardParams>,
+  z.infer<typeof leaderboardResult>
+>({
   name: 'matchLeaderboard',
   ...own,
-  result: z.object({
-    overall: board,
-    games: z
-      .array(board.extend({ id: z.string().min(1) }))
-      .max(PROFILE_BOARD_GAMES_LIMIT),
-  }),
+  params: leaderboardParams,
+  result: leaderboardResult,
 });
 
 export type MatchStanding = z.infer<typeof standing>;
 export type MatchBoard = z.infer<typeof board>;
+export type MatchSpeedFilter = z.infer<typeof speedFilter>;
+export type MatchGameBoard = z.infer<typeof gameBoard>;
 export type MatchActivityEntry = z.infer<typeof activityEntry>;
 
 export const PROFILE_MATCH_QUERIES = [

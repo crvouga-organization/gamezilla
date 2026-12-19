@@ -1,4 +1,7 @@
-import type { MatchStanding } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
+import type {
+  MatchSpeedFilter,
+  MatchStanding,
+} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
 import { WinRanking } from '@pkgs/game-ui-client-ts/game-result/completion';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
@@ -12,10 +15,11 @@ import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { createSignal, Match, Show, Switch } from 'solid-js';
+import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 import { MatchResultsNotDownloaded } from './match-results-not-downloaded';
 import { MatchLeaderboardPlaceholder } from './profile-match-placeholders';
 import { SavedResultsCaption } from './saved-results-caption';
+import { SpeedName } from './speed-name';
 
 type Places = {
   readonly total?: number;
@@ -25,6 +29,7 @@ type Places = {
 export type GameMatchLeaderboard = Places & {
   readonly id: string;
   readonly name: string;
+  readonly speeds?: readonly MatchSpeedFilter['speed'][] | undefined;
 };
 
 export type MatchLeaderboardValues = Places & {
@@ -109,68 +114,50 @@ function EmptyStandings(props: {
   );
 }
 
-function Standings(props: {
-  readonly values: MatchLeaderboardValues;
-  readonly myId: string;
-  readonly ownerId?: string | undefined;
-  readonly name: (person: string) => JSX.Element;
-  readonly onFindMatch: (() => void) | undefined;
-}): JSX.Element {
-  const { t } = useLingui();
-  const [choice, choose] = createSignal('');
-  const current = () => props.values.games.find((game) => game.id === choice());
-  const options = () => [
-    { label: t`All games`, value: '' },
-    ...props.values.games.map((game) => ({ label: game.name, value: game.id })),
-  ];
-  const entries = () => current()?.entries ?? props.values.entries;
-  return (
-    <Switch
-      fallback={
-        <EmptyStandings
-          own={!props.ownerId || props.ownerId === props.myId}
-          onFindMatch={props.onFindMatch}
-        />
-      }
-    >
-      <Match when={entries().length > 0}>
-        <Section purpose="sequence">
-          <Show when={props.values.games.length > 1}>
-            <Selection
-              purpose="resource"
-              accessibleName={t`Choose leaderboard game`}
-              question={t`Choose a game`}
-              value={current()?.id ?? ''}
-              options={options()}
-              change={choose}
-              inputDataSet={{ testid: 'profile-leaderboard-game' }}
-            />
-          </Show>
-          <BoardCaption
-            board={current() ?? props.values}
-            owner={props.ownerId ?? props.myId}
-            viewer={props.myId}
-            name={props.name}
-          />
-          <WinRanking entries={entries()} myId={props.myId} name={props.name} />
-        </Section>
-      </Match>
-    </Switch>
-  );
-}
-
-/** The wins earned by the person and each opponent in the matches they played together. */
-export function ProfileMatchLeaderboardView(props: {
-  readonly state: MatchLeaderboardState;
+type RankingProps = {
   readonly myId: string;
   readonly ownerId?: string | undefined;
   readonly name: (person: string) => JSX.Element;
   readonly onRetry: () => void;
-  /** Where an empty board sends a person to play their first match. */
   readonly onFindMatch?: (() => void) | undefined;
-}): JSX.Element {
+};
+
+function Ranking(props: { profile: RankingProps; board: Places }) {
+  const own = () =>
+    !props.profile.ownerId || props.profile.ownerId === props.profile.myId;
   return (
-    <GameInformation topic="standings">
+    <Show
+      when={props.board.entries.length}
+      fallback={
+        <EmptyStandings
+          own={own()}
+          onFindMatch={own() ? props.profile.onFindMatch : undefined}
+        />
+      }
+    >
+      <BoardCaption
+        board={props.board}
+        owner={props.profile.ownerId ?? props.profile.myId}
+        viewer={props.profile.myId}
+        name={props.profile.name}
+      />
+      <WinRanking
+        entries={props.board.entries}
+        myId={props.profile.myId}
+        name={props.profile.name}
+      />
+    </Show>
+  );
+}
+
+function BoardRegion<T extends Places>(props: {
+  state: QueryRegion<T>;
+  filtered?: boolean;
+  onRetry: () => void;
+  children: (values: T) => JSX.Element;
+}) {
+  return (
+    <>
       {drawRegion(props.state, {
         reading: () => <MatchLeaderboardPlaceholder />,
         notDownloaded: (sync) =>
@@ -195,21 +182,141 @@ export function ProfileMatchLeaderboardView(props: {
         ),
         ready: (state) => (
           <Section purpose="sequence">
-            <SavedResultsCaption notice={state.notice} />
-            <Standings
-              values={state.values}
-              myId={props.myId}
-              ownerId={props.ownerId}
-              name={props.name}
-              onFindMatch={
-                props.ownerId && props.ownerId !== props.myId
-                  ? undefined
-                  : props.onFindMatch
-              }
+            <SavedResultsCaption
+              notice={props.filtered ? null : state.notice}
             />
+            {props.children(state.values)}
           </Section>
         ),
       })}
+    </>
+  );
+}
+
+type ReadSpeed = (filter: MatchSpeedFilter) => Accessor<QueryRegion<Places>>;
+
+function GameSelection(props: {
+  readonly games: readonly GameMatchLeaderboard[];
+  readonly current: string;
+  readonly change: (id: string) => void;
+}) {
+  const { t } = useLingui();
+  return (
+    <Selection
+      purpose="resource"
+      accessibleName={t`Choose leaderboard game`}
+      question={t`Choose a game`}
+      value={props.current}
+      options={[
+        { label: t`All games`, value: '' },
+        ...props.games.map((game) => ({ label: game.name, value: game.id })),
+      ]}
+      change={props.change}
+      inputDataSet={{ testid: 'profile-leaderboard-game' }}
+    />
+  );
+}
+
+function SpeedSelection(props: {
+  readonly speeds: readonly MatchSpeedFilter['speed'][];
+  readonly selected: string;
+  readonly change: (speed: string) => void;
+}) {
+  const { t } = useLingui();
+  const options = createMemo(() => [
+    { label: t`All speeds`, value: '' },
+    ...props.speeds.map((speed) => ({
+      value: speed,
+      label: <SpeedName speed={speed} />,
+    })),
+  ]);
+  return (
+    <Selection
+      purpose="resource"
+      accessibleName={t`Choose leaderboard speed`}
+      question={t`Choose a speed`}
+      value={props.selected}
+      options={options()}
+      change={props.change}
+      inputDataSet={{ testid: 'profile-leaderboard-speed' }}
+    />
+  );
+}
+
+function SpeedRanking(props: {
+  profile: RankingProps;
+  read: ReadSpeed;
+  filter: MatchSpeedFilter;
+}) {
+  const board = props.read(props.filter);
+  return (
+    <BoardRegion state={board()} onRetry={props.profile.onRetry}>
+      {(values) => <Ranking profile={props.profile} board={values} />}
+    </BoardRegion>
+  );
+}
+
+type LeaderboardProps = RankingProps & {
+  readonly state: MatchLeaderboardState;
+  readonly readSpeed?: ReadSpeed;
+};
+
+/** The wins earned by the person and each opponent in the matches they played together. */
+export function ProfileMatchLeaderboardView(
+  props: LeaderboardProps
+): JSX.Element {
+  const [choice, choose] = createSignal('');
+  const [speed, selectSpeed] = createSignal('');
+  const games = () =>
+    props.state.kind === 'ready' ? props.state.values.games : [];
+  const current = () => games().find((game) => game.id === choice());
+  const active = () => (games().length === 1 ? games()[0] : current());
+  const speeds = () => active()?.speeds ?? [];
+  const filter = createMemo(() => {
+    const game = active();
+    const selected = speeds().find((item) => item === speed());
+    return game && selected && props.readSpeed
+      ? { scope: { gameId: game.id, speed: selected }, read: props.readSpeed }
+      : null;
+  });
+  return (
+    <GameInformation topic="standings">
+      <BoardRegion
+        state={props.state}
+        onRetry={props.onRetry}
+        filtered={filter() !== null}
+      >
+        {(values) => (
+          <>
+            <Show when={games().length > 1}>
+              <GameSelection
+                games={games()}
+                current={current()?.id ?? ''}
+                change={(id) => {
+                  selectSpeed('');
+                  choose(id);
+                }}
+              />
+            </Show>
+            <Show when={props.readSpeed && speeds().length > 1}>
+              <SpeedSelection
+                speeds={speeds()}
+                selected={filter()?.scope.speed ?? ''}
+                change={selectSpeed}
+              />
+            </Show>
+            <Show
+              when={filter()}
+              keyed
+              fallback={<Ranking profile={props} board={current() ?? values} />}
+            >
+              {({ read, scope }) => (
+                <SpeedRanking profile={props} read={read} filter={scope} />
+              )}
+            </Show>
+          </>
+        )}
+      </BoardRegion>
     </GameInformation>
   );
 }

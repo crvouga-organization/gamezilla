@@ -37,7 +37,7 @@ test('shared places show ties, your own row as You, and more players on request'
   view.unmount();
 });
 
-test('choosing a game ranks its own results, then All games restores the shared place', () => {
+function mountTwoGames() {
   const standing = (person: string, rank: number, wins: number) => ({
     person,
     rank,
@@ -50,6 +50,7 @@ test('choosing a game ranks its own results, then All games restores the shared 
       {
         id: 'game-a',
         name: 'Chess',
+        speeds: ['blitz', 'rapid'] as const,
         entries: [standing('alex', 1, 1), standing('sam', 2, 0)],
       },
       {
@@ -60,18 +61,29 @@ test('choosing a game ranks its own results, then All games restores the shared 
     ],
   };
   const time = createHarnessClock();
-  const view = renderWithI18n(() => (
+  return renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext viewport={{ width: 390, height: 844 }}>
         <ProfileMatchLeaderboardView
           state={{ kind: 'ready', notice: null, values: boards }}
           myId="alex"
+          readSpeed={() => () => ({
+            kind: 'ready',
+            notice: null,
+            values: {
+              entries: [standing('sam', 1, 0), standing('alex', 1, 0)],
+            },
+          })}
           name={(person) => person}
           onRetry={() => undefined}
         />
       </TaskContext>
     </ClockProvider>
   ));
+}
+
+test('choosing a game clears the speed, then All games restores the shared place', () => {
+  const view = mountTwoGames();
   const choose = (game: string) => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Choose leaderboard game' })
@@ -82,10 +94,22 @@ test('choosing a game ranks its own results, then All games restores the shared 
     within(view.getByTestId(`profile-standing-${person}`)).getByText(/^#\d+$/)
       .textContent;
   expect([rank('alex'), rank('sam')]).toEqual(['#1', '#1']);
+  const speed = () => view.queryByTestId('profile-leaderboard-speed');
+  expect(speed()).toBeNull();
   choose('Chess');
   expect([rank('alex'), rank('sam')]).toEqual(['#1', '#2']);
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Choose leaderboard speed' })
+  );
+  fireEvent.click(screen.getByRole('option', { name: 'Rapid' }));
+  expect([rank('alex'), rank('sam')]).toEqual(['#1', '#1']);
+  expect(speed()?.textContent).toContain('Rapid');
   choose('Connect Four');
+  expect(speed()).toBeNull();
   expect([rank('alex'), rank('sam')]).toEqual(['#2', '#1']);
+  choose('Chess');
+  expect(speed()?.textContent).toContain('All speeds');
+  expect([rank('alex'), rank('sam')]).toEqual(['#1', '#2']);
   choose('All games');
   expect([rank('alex'), rank('sam')]).toEqual(['#1', '#1']);
   view.unmount();

@@ -3,10 +3,13 @@ import {
   boardOf,
   finishedMatchOf,
   gameBoardsOf,
+  matchGameIdOf,
   matchResultFor,
+  matchSpeedOf,
 } from '@libs/game-matchmaking-shared-ts/profile-match-standings';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
+import { MULTISEAT_GAMES } from './multiseat-fixture';
 
 const game = (
   white: string,
@@ -54,6 +57,31 @@ test('a per-game board appears only once two games have been played', () => {
   let turn = 0;
   const split = gameBoardsOf(matches, () => ids[turn++] ?? null);
   expect(split.map((g) => g.id)).toEqual(['game-a', 'game-b']);
+});
+
+test('only offered clocks contribute speed choices, grouped by rating speed in display order', () => {
+  const gameOf = matchGameIdOf(MULTISEAT_GAMES);
+  const speedOf = matchSpeedOf(MULTISEAT_GAMES);
+  const row = (control: string) =>
+    game('me', 'friend', 'red', {
+      red_id: 'rival',
+      blue_id: 'peer',
+      fen: 'four-seat-reference:2',
+      time_control: control,
+    });
+  const matches = ['3+0', '5+3', 'play', 'not-a-clock'].map((control) =>
+    row('four-seat-reference/' + control)
+  );
+  matches.push(row('other/10+5'));
+  expect(gameBoardsOf(matches, gameOf, 'me', speedOf)).toEqual([]);
+  matches.push(row('four-seat-reference/3d'), row('four-seat-reference/1+0'));
+  expect(gameBoardsOf(matches, gameOf, 'me', speedOf)).toMatchObject([
+    {
+      id: 'four-seat-reference',
+      total: 4,
+      speeds: ['bullet', 'blitz', 'daily'],
+    },
+  ]);
 });
 
 test('a viewer sees won, lost or draw from the seat their id holds', () => {

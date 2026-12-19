@@ -9,6 +9,7 @@ import {
   isOptimisticSearchSettled,
   type OptimisticSearchRow,
 } from '@libs/game-matchmaking-client-ts/optimistic-matchmaking';
+import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { createEffect, createRoot, createSignal, flush } from 'solid-js';
 
@@ -87,7 +88,6 @@ type RaceOptions = {
 
 type RaceServerState = {
   search: OptimisticSearchRow | null;
-  seq: number;
   readonly calls: string[];
 };
 
@@ -105,16 +105,20 @@ async function handleFindCall(ctx: RaceContext, args: unknown): Promise<void> {
   const gate = ctx.options.gates?.shift();
   if (gate !== undefined) await gate.promise;
   if (ctx.options.failFind === true) throw new Error('Pool paused');
+  if (
+    typeof args !== 'object' ||
+    args === null ||
+    !('requestId' in args) ||
+    typeof args.requestId !== 'string'
+  )
+    throw new Error('Missing Find request ID');
+  const id = opponentSearchId('alice', args.requestId);
   if (ctx.options.matchOnFind === true) {
-    ctx.state.search = searchRow('srv-matched', 'matched');
+    ctx.state.search = searchRow(id, 'matched');
     ctx.setRawGame(makeGame({ id: 'matched-1', outcome: 'ongoing' }));
     return;
   }
-  ctx.state.search = searchRow(
-    `srv-${++ctx.state.seq}`,
-    'waiting',
-    readTimeControl(args)
-  );
+  ctx.state.search = searchRow(id, 'waiting', readTimeControl(args));
   if (ctx.options.syncOnFind === true) ctx.syncLocal();
 }
 
@@ -146,11 +150,16 @@ function attachReconcile(
   );
 }
 
+function receive(ctx: RaceContext, row: OptimisticSearchRow) {
+  ctx.state.search = row;
+  if (row.match_id) ctx.setRawGame(makeGame({ id: row.match_id }));
+  ctx.syncLocal();
+}
+
 export function createRaceHarness(options: RaceOptions) {
   return createRoot((dispose) => {
     const state: RaceServerState = {
       search: options.initialSearch ?? null,
-      seq: 0,
       calls: [],
     };
     const [rawGame, setRawGame] = createSignal<MultiplayerGame | null>(null);
@@ -198,6 +207,7 @@ export function createRaceHarness(options: RaceOptions) {
       begin: (requestId: string, timeControl: string) =>
         runOptimisticBegin(reads, commands, { requestId, timeControl }),
       syncLocal,
+      receive: (row: OptimisticSearchRow) => receive(ctx, row),
       search: () =>
         applyOptimisticSearch(rawSearch(), rawGame(), optimistic.search()),
       game: () => rawGame(),
