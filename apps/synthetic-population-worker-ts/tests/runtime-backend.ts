@@ -78,7 +78,7 @@ function backendWebSocket(
       if (isPubSubSocket(ws)) return messaging.host.open(ws.data.pubsub, ws);
     },
     message(ws, message) {
-      if (isRoomSocket(ws)) return rooms.message(ws, message);
+      if (isRoomSocket(ws)) return rooms.message?.(ws, message);
       if (isPubSubSocket(ws))
         return messaging.host.message(ws.data.pubsub, String(message), ws);
     },

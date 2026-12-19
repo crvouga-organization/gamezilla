@@ -90,7 +90,8 @@ function included(sha: string): boolean {
     ['git', 'merge-base', '--is-ancestor', sha, 'origin/main'],
     { stdout: 'pipe', stderr: 'pipe' }
   );
-  if (result.exitCode > 1) throw new Error(result.stderr.toString());
+  if (result.exitCode === null || result.exitCode > 1)
+    throw new Error(result.stderr.toString());
   return result.exitCode === 0;
 }
 
@@ -111,7 +112,8 @@ function ancestorOf(sha: string, ref: string): boolean {
     ['git', 'merge-base', '--is-ancestor', sha, ref],
     { stdout: 'pipe', stderr: 'pipe' }
   );
-  if (result.exitCode > 1) throw new Error(result.stderr.toString());
+  if (result.exitCode === null || result.exitCode > 1)
+    throw new Error(result.stderr.toString());
   return result.exitCode === 0;
 }
 

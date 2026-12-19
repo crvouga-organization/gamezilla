@@ -188,7 +188,7 @@
     "turbo": "catalog:",
     "typescript": "catalog:"
   },
-  "packageManager": "bun@1.4.3",
+  "packageManager": "bun@1.5.0",
   "engines": {
     "node": ">=22.18.0"
   },
@@ -246,10 +246,10 @@
     "@total-typescript/ts-reset": "^0.6.1",
     "@types/babel__core": "^7.20.5",
     "@types/better-sqlite3": "^9.6.0",
-    "@types/bun": "^1.4.3",
+    "@types/bun": "^1.5.0",
     "@types/node": "^20.19.43",
     "@types/pg": "^8.23.1",
-    "@typescript/native": "npm:typescript@~7.0.2",
+    "@typescript/native": "npm:typescript@~7.1.2",
     "@ui-sdk/core": "0.1.0-beta.17",
     "@ui-sdk/solid": "0.1.0-beta.17",
     "@xmldom/xmldom": "0.8.15",
