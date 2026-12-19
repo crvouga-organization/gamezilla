@@ -16,9 +16,11 @@ import {
 import { localGameSessionEffects } from '@libs/game-session-shared-ts/game-session-effects';
 import {
   GameSessionHandShown,
+  GameSessionHandsAttr,
   gameSessionHand,
   gameSessionHidden,
   ownGameSessionHand,
+  ownPrivateChoices,
 } from '@libs/game-session-shared-ts/game-session-hands';
 import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
 import {
@@ -202,6 +204,13 @@ test('a commitment is read by its person alone; everyone sees only that the side
     committed: ['black'],
   });
   const bobDevice = seenBy('bob', before, events);
+  const choices = ownPrivateChoices(
+    GameSessionHandsAttr.from(bobDevice),
+    current(after),
+    'bob'
+  );
+  expect(choices[0]?.hand).toBe(handOf(before, 'bob'));
+  expect(choices[0]?.commitment).toBe(handOf(before, 'bob')[0]);
   expect(ownGameSessionCommitment(bobDevice, current(bobDevice), 'bob')).toBe(
     present(handOf(before, 'bob')[0], "handOf(before, 'bob')[0]")
   );
@@ -212,6 +221,13 @@ test('a commitment is read by its person alone; everyone sees only that the side
     ).not.toContain(
       present(handOf(before, 'bob')[0], "handOf(before, 'bob')[0]")
     );
+    expect(
+      ownPrivateChoices(
+        GameSessionHandsAttr.from(device),
+        current(after),
+        other
+      )
+    ).toEqual([]);
     expect(current(device).committed).toEqual(['black']);
   }
 });

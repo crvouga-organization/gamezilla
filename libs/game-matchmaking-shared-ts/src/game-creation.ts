@@ -75,7 +75,7 @@ function startingPosition(
   simulation: RegisteredSimulation | undefined
 ): string {
   return simulation === undefined
-    ? gameRules.initial()
+    ? (gameRules.matchedInitial?.() ?? gameRules.initial())
     : simulation.codec.encode(simulation.initialize(input.id));
 }
 

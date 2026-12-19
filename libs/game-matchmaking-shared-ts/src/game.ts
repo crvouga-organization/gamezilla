@@ -110,12 +110,27 @@ function requireTurns(game: MultiplayerGame, rules: TurnGames): GameRules {
   return turns;
 }
 
+function assertMatchedMove(
+  turns: GameRules,
+  revision: number,
+  played: PlayedPosition
+) {
+  const next = gameSides(turns)[revision + 1];
+  if (played.winner !== null) return;
+  if (next !== undefined && played.turn !== next)
+    throw new Error('Matched opening must give every seat a first move');
+  if (turns.hands?.commit?.sides(played.position).length)
+    throw new Error('Matched play cannot enter a private commitment phase');
+}
+
 function movedGame(
   game: MultiplayerGame,
   input: Pick<MoveInput, 'actorId' | 'nowMs'>,
   played: PlayedPosition,
   rules: TurnGames
 ): MultiplayerGame {
+  const turns = requireTurns(game, rules);
+  if (turns.matchedInitial) assertMatchedMove(turns, game.revision, played);
   const offerWasMine = game.draw_offer_by === input.actorId;
   const moved: MultiplayerGame = {
     ...spendMultiplayerClock(game, input.nowMs),
