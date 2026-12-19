@@ -289,3 +289,118 @@ test('upgraded hard bot tracks curved shots and arena rallies within paddle boun
   }
   expect(state.feedback.serves).toBeGreaterThanOrEqual(1);
 });
+
+test('the warning precedes a split and a replay from the warning reproduces both trajectories', () => {
+  const base = configured('powers=mayhem');
+  const start = {
+    ...base,
+    phase: 'playing' as const,
+    countdown: 0,
+    ball: { x: 600, y: 400, vx: 480, vy: 0 },
+  };
+  const warning = step(start, [], context(1));
+  expect(warning.variant?.arcade?.pickup?.kind).toBe('split');
+  expect(warning.variant?.arcade?.extra).toBeNull();
+  let a = warning;
+  let b = present(codec.decode(codec.encode(warning)), 'warning');
+  for (let i = 2; i <= 45; i++) {
+    a = step(a, [], context(i));
+    b = step(b, [], context(i));
+    expect(codec.encode(a)).toEqual(codec.encode(b));
+  }
+  expect(a.stats?.collected).toBe(1);
+  expect(a.variant?.arcade?.extra?.y).toBeLessThan(400);
+  const v = present(a.variant, 'variant');
+  const arcade = present(v.arcade, 'arcade');
+  const extra = present(arcade.extra, 'extra');
+  const goal = step(
+    {
+      ...a,
+      variant: { ...v, arcade: { ...arcade, extra: { ...extra, x: 1208 } } },
+    },
+    [],
+    context(46)
+  );
+  expect(goal.score.left).toBe(1);
+  expect(goal.variant?.arcade?.extra).toBeNull();
+  expect(codec.decode(codec.encode(goal))).toEqual(goal);
+});
+
+test('shield absorbs only one goal and survival spends shared lives on opposite misses', () => {
+  const base = configured('powers=standard', 'scoring=survival', '2');
+  const v = present(base.variant, 'variant');
+  const a = present(v.arcade, 'arcade');
+  const shot = { x: 1208, y: 80, vx: 480, vy: 0 };
+  const saved = step(
+    {
+      ...base,
+      phase: 'playing',
+      countdown: 0,
+      ball: shot,
+      variant: {
+        ...v,
+        arcade: { ...a, active: 'shield', beneficiary: 'right', remaining: 60 },
+      },
+    },
+    [],
+    context(1)
+  );
+  expect(saved.ball.vx).toBeLessThan(0);
+  expect(saved.feedback.points).toBe(0);
+  expect(saved.variant?.arcade?.active).toBeNull();
+  const lost = step({ ...saved, ball: shot }, [], context(2));
+  expect(lost.phase).toBe('countdown');
+  const end = step(
+    {
+      ...lost,
+      phase: 'playing',
+      countdown: 0,
+      ball: { ...shot, x: -8, vx: -480 },
+    },
+    [],
+    context(3)
+  );
+  expect(end.phase).toBe('completed');
+  expect(end.score).toEqual({ left: 1, right: 1 });
+  expect(end.winner).toBeNull();
+  expect(codec.decode(codec.encode(end))).toEqual(end);
+});
+
+test('a magnet holds for half a second and launches toward the paddle aim', () => {
+  const base = configured('powers=standard');
+  const v = present(base.variant, 'variant');
+  const a = present(v.arcade, 'arcade');
+  let state = step(
+    {
+      ...base,
+      phase: 'playing',
+      countdown: 0,
+      ball: { x: 85, y: 400, vx: -480, vy: 0 },
+      variant: {
+        ...v,
+        arcade: { ...a, active: 'magnet', beneficiary: 'left', remaining: 90 },
+      },
+    },
+    [],
+    context(1)
+  );
+  expect(state.variant?.arcade?.held).toBe(30);
+  for (let tick = 2; tick <= 31; tick++) {
+    state = step(
+      state,
+      [
+        {
+          playerId: 'left',
+          sequence: tick,
+          tick,
+          value: { kind: 'direction', direction: -1 },
+        },
+      ],
+      context(tick)
+    );
+    expect(state.ball.y).toBe(state.paddles.left.y);
+  }
+  expect(state.ball.vy).toBeLessThan(0);
+  expect(state.variant?.arcade?.held).toBe(0);
+  expect(codec.decode(codec.encode(state))).toEqual(state);
+});

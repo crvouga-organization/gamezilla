@@ -1,4 +1,5 @@
 import type { SimulationCodec } from '@pkgs/turn-game-shared-ts/simulation';
+import { arcadeSchema, statsSchema } from './pong-arcade';
 import type { PongConfig } from './pong-config';
 import type { PongPaddle, PongState } from './pong-state';
 import { otherPongSide } from './pong-state';
@@ -12,6 +13,8 @@ import {
 } from './pong-variant';
 
 function scoresUnderTarget(state: PongState): boolean {
+  if (state.variant?.scoring === 'survival')
+    return state.feedback.points < state.targetScore;
   return (
     !winsPointTarget(state, 'left', state.score.left) &&
     !winsPointTarget(state, 'right', state.score.right)
@@ -69,6 +72,15 @@ function countdownPhaseValid(state: PongState): boolean {
 }
 
 function completedPhaseValid(state: PongState): boolean {
+  if (state.variant?.scoring === 'survival')
+    return (
+      state.winner === null &&
+      state.feedback.points === state.targetScore &&
+      state.countdown === 0
+    );
+  return competitiveFinish(state);
+}
+function competitiveFinish(state: PongState) {
   const winner = state.winner;
   if (!winner || state.countdown !== 0) return false;
   const points = state.score[winner];
@@ -100,6 +112,9 @@ function isPongState(value: unknown, config: PongConfig): value is PongState {
   if (!isPongStateShape(value, config)) return false;
   const effective = effectivePongConfig(config, value.variant);
   const speed = Math.hypot(value.ball.vx, value.ball.vy);
+  const extra = value.variant?.arcade?.extra;
+  if (extra && Math.hypot(extra.vx, extra.vy) > effective.maxBallSpeed + 1e-8)
+    return false;
   return validPhase(value, effective) && speed <= effective.maxBallSpeed + 1e-8;
 }
 
@@ -107,8 +122,16 @@ function paddleFields(paddle: PongPaddle): PongPaddle {
   return { y: paddle.y, input: paddle.input, inputTick: paddle.inputTick };
 }
 
+function arcadeSettings(variant: PongVariant) {
+  return {
+    ...(variant.arcade && { arcade: arcadeSchema.parse(variant.arcade) }),
+    ...(variant.training && { training: variant.training }),
+    ...(variant.acceleration && { acceleration: variant.acceleration }),
+  };
+}
 function canonicalVariant(variant: PongVariant): PongVariant {
   return {
+    ...arcadeSettings(variant),
     spin: variant.spin,
     scoring: variant.scoring,
     curve: variant.curve,
@@ -147,6 +170,7 @@ function canonical(state: PongState): PongState {
       points: feedback.points,
       serves: feedback.serves,
     },
+    ...(state.stats && { stats: statsSchema.parse(state.stats) }),
   };
 }
 

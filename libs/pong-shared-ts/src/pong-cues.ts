@@ -18,6 +18,9 @@ function grew(before: Feedback, after: Feedback, key: keyof Feedback): boolean {
   return after[key] > before[key];
 }
 
+function pickups(state: PongState) {
+  return state.stats?.collected ?? 0;
+}
 export function pongCues(transition: GameCueTransition): readonly TableCue[] {
   if (transition.before === null) return [];
   const before = pongPositionCodec.decode(transition.before);
@@ -29,5 +32,6 @@ export function pongCues(transition: GameCueTransition): readonly TableCue[] {
   if ((after.variant?.obstacles ?? 0) > (before.variant?.obstacles ?? 0)) {
     cues.push(after.variant?.arena === 'portals' ? 'pair-connected' : 'hit');
   }
+  if (pickups(after) > pickups(before)) cues.push('pair-connected');
   return cues;
 }

@@ -1,3 +1,4 @@
+import { type Arcade, freshArcade } from './pong-arcade';
 import {
   PONG_ARENAS,
   type PongArena,
@@ -22,6 +23,9 @@ const PONG_PADDLE_SIZES = ['classic', 'large', 'small'] as const;
 export type PongPaddleSize = (typeof PONG_PADDLE_SIZES)[number];
 
 export type PongVariant = {
+  readonly arcade?: Arcade | undefined;
+  readonly training?: 'casual' | 'unbeatable' | undefined;
+  readonly acceleration?: 'flat' | 'fast' | undefined;
   readonly spin: boolean;
   readonly scoring: PongScoring;
   readonly curve: number;
@@ -38,7 +42,15 @@ export type PongVariant = {
 
 type VariantChoice = Pick<
   PongVariant,
-  'spin' | 'scoring' | 'arena' | 'pace' | 'paddle' | 'superSpin'
+  | 'arcade'
+  | 'training'
+  | 'acceleration'
+  | 'spin'
+  | 'scoring'
+  | 'arena'
+  | 'pace'
+  | 'paddle'
+  | 'superSpin'
 >;
 
 function isNonClassicArena(
@@ -61,6 +73,9 @@ function isNonClassicPaddle(
 
 function hasCustomVariant(choice: VariantChoice): boolean {
   return (
+    choice.arcade !== undefined ||
+    choice.training !== undefined ||
+    choice.acceleration !== undefined ||
     choice.spin ||
     choice.scoring !== 'classic' ||
     isNonClassicArena(choice.arena) ||
@@ -74,6 +89,9 @@ export function freshVariant(choice: VariantChoice): PongVariant | undefined {
   if (!hasCustomVariant(choice)) return undefined;
   const spin = choice.spin || choice.superSpin === true;
   return {
+    ...(choice.arcade && { arcade: freshArcade(choice.arcade.frequency) }),
+    ...(choice.training && { training: choice.training }),
+    ...(choice.acceleration && { acceleration: choice.acceleration }),
     spin,
     scoring: choice.scoring,
     curve: 0,
@@ -108,6 +126,9 @@ export function configurePong(
 
 function currentChoice(variant: PongVariant | undefined): VariantChoice {
   return {
+    arcade: variant?.arcade,
+    training: variant?.training,
+    acceleration: variant?.acceleration,
     spin: variant?.spin ?? false,
     scoring: variant?.scoring ?? 'classic',
     arena: variant?.arena,
@@ -145,6 +166,39 @@ function applyReturnChoice(
 function applyMode(state: PongState, choice: string): PongState | null {
   const { variant, ...base } = state;
   const current = currentChoice(variant);
+  const training = matchChoice(choice, 'training=', [
+    'auto',
+    'casual',
+    'unbeatable',
+  ] as const);
+  if (training)
+    return withVariant(base, {
+      ...current,
+      training: training === 'auto' ? undefined : training,
+    });
+  const frequency = matchChoice(choice, 'powers=', [
+    'off',
+    'standard',
+    'mayhem',
+  ] as const);
+  if (frequency)
+    return withVariant(base, {
+      ...current,
+      arcade: frequency === 'off' ? undefined : freshArcade(frequency),
+    });
+  const acceleration = matchChoice(choice, 'acceleration=', [
+    'normal',
+    'flat',
+    'fast',
+  ] as const);
+  if (acceleration)
+    return withVariant(base, {
+      ...current,
+      acceleration: acceleration === 'normal' ? undefined : acceleration,
+    });
+  return applyCourt(base, current, choice);
+}
+function applyCourt(base: PongState, current: VariantChoice, choice: string) {
   const returns = applyReturnChoice(base, current, choice);
   if (returns !== null) return returns;
   const scoring = matchChoice(choice, 'scoring=', PONG_SCORINGS);
@@ -173,11 +227,15 @@ function applyMode(state: PongState, choice: string): PongState | null {
 export function effectiveSpinEnabled(
   variant: PongVariant | undefined
 ): boolean {
-  return Boolean(variant?.spin || variant?.arena === 'vortex');
+  return Boolean(
+    variant?.arcade?.active === 'curve' ||
+      variant?.spin ||
+      variant?.arena === 'vortex'
+  );
 }
 
 function effectiveCurveMultiplier(variant: PongVariant | undefined): number {
-  if (variant?.superSpin) return 2;
+  if (variant?.arcade?.active === 'curve' || variant?.superSpin) return 2;
   if (variant?.arena === 'vortex') return 1.5;
   return 1;
 }
@@ -212,20 +270,20 @@ export function effectivePongConfig(
   const paddleScale = PADDLE_HEIGHT_SCALE[variant.paddle ?? 'classic'];
   const survivalAccel = variant.scoring === 'survival' ? 1.4 : 1;
   const survivalMax = variant.scoring === 'survival' ? 1.25 : 1;
-  if (
-    pace.ball === 1 &&
-    paddleScale === 1 &&
-    survivalAccel === 1 &&
-    survivalMax === 1
-  )
-    return config;
   return {
     ...config,
     paddleHeight: Math.round(config.paddleHeight * paddleScale),
     ballSpeed: Math.round(config.ballSpeed * pace.ball),
     maxBallSpeed: Math.round(config.maxBallSpeed * pace.max * survivalMax),
     hitAcceleration: Math.round(
-      config.hitAcceleration * pace.accel * survivalAccel
+      (variant.acceleration === 'flat'
+        ? 0
+        : variant.acceleration === 'fast'
+          ? 2
+          : 1) *
+        config.hitAcceleration *
+        pace.accel *
+        survivalAccel
     ),
   };
 }

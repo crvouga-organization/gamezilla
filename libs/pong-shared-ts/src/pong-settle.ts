@@ -1,3 +1,4 @@
+import { paddleSize } from './pong-arcade';
 import type { PongConfig } from './pong-config';
 import type { PongState } from './pong-state';
 import { effectivePongConfig } from './pong-variant';
@@ -28,7 +29,9 @@ export function createPongSettle(config: PongConfig) {
     corrected: PongState,
     weight: number
   ): PongState => {
-    const half = effectivePongConfig(config, state.variant).paddleHeight / 2;
+    const height = effectivePongConfig(config, state.variant).paddleHeight;
+    const half = (side: 'left' | 'right') =>
+      paddleSize(height, state.variant?.arcade, side) / 2;
     const shift = (now: number, before: number, after: number) =>
       eased(now, before, after, weight);
     const paddle = (side: 'left' | 'right') => ({
@@ -39,8 +42,8 @@ export function createPongSettle(config: PongConfig) {
           shown.paddles[side].y,
           corrected.paddles[side].y
         ),
-        half,
-        config.height - half
+        half(side),
+        config.height - half(side)
       ),
     });
     const paddles = { left: paddle('left'), right: paddle('right') };

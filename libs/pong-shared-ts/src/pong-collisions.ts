@@ -35,6 +35,7 @@ export type PongMotion = {
 };
 
 type PaddleMotion = {
+  readonly heights?: Record<PongSide, number>;
   readonly curve?: number | undefined;
   readonly before: Readonly<Record<PongSide, PongPaddle>>;
   readonly after: Readonly<Record<PongSide, PongPaddle>>;
@@ -67,7 +68,8 @@ function paddleContact(
     paddle.y + (motion.after[timing.side].y - paddle.y) * progress;
   return (
     Math.abs(ball.y + ball.vy * timing.after - paddleY) <=
-    config.paddleHeight / 2 + config.ballRadius
+    (motion.heights?.[timing.side] ?? config.paddleHeight) / 2 +
+      config.ballRadius
   );
 }
 
@@ -185,7 +187,12 @@ function applyPaddleHit(
   const paddleY =
     motion.before[side].y +
     (motion.after[side].y - motion.before[side].y) * progress;
-  state.ball = bounceFromPaddle(state.ball, { side }, config, paddleY);
+  state.ball = bounceFromPaddle(
+    state.ball,
+    { side },
+    { ...config, paddleHeight: motion.heights?.[side] ?? config.paddleHeight },
+    paddleY
+  );
   state.curve = contactSpin(motion, side, seconds, config);
   state.paddles++;
 }

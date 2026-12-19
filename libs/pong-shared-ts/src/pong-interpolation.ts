@@ -145,7 +145,10 @@ function interpolatedVariant(
     const prevTick = previous.variant?.arenaTick ?? 0;
     return {
       ...current.variant,
-      arenaTick: prevTick + (current.variant.arenaTick - prevTick) * t,
+      arenaTick: Math.max(
+        1,
+        Math.round(prevTick + (current.variant.arenaTick - prevTick) * t)
+      ),
     };
   }
   return current.variant;
@@ -185,6 +188,8 @@ export function createPongInterpolation(config: PongConfig) {
           (current.paddles.right.y - previous.paddles.right.y) * t,
       },
     };
+    if (previous.variant?.arcade?.active !== current.variant?.arcade?.active)
+      return t < 0.5 ? previous : current;
     if (phaseChanged(previous, current))
       return t < 1
         ? {
@@ -195,7 +200,11 @@ export function createPongInterpolation(config: PongConfig) {
             },
           }
         : current;
-    if (jumpedAcrossPortal(previous, current, config))
+    if (
+      current.variant?.arcade?.extra ||
+      previous.variant?.arcade?.extra ||
+      jumpedAcrossPortal(previous, current, config)
+    )
       return t < 0.5 ? { ...previous, paddles } : { ...current, paddles };
     const between = ballBetween({ previous, current }, t, surfaces);
     const variant = interpolatedVariant(previous, current, between, t);

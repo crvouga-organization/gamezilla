@@ -134,7 +134,7 @@ function aimDestination(
   state: PongState,
   side: PongSide,
   effective: PongConfig,
-  level: (typeof LEVELS)[PongDifficulty]
+  level: { anticipation: number; lookaheadTicks: number; edgeBias: number }
 ): number {
   const toward = side === 'left' ? state.ball.vx < 0 : state.ball.vx > 0;
   if (!toward) return effective.height / 2;
@@ -170,18 +170,53 @@ export function pongReactionTicks(
   );
 }
 
+function urgentBall(state: PongState, side: PongSide) {
+  const extra = state.variant?.arcade?.extra;
+  if (!extra) return state;
+  const arrival = (ball: PongBall) => {
+    const distance = side === 'left' ? -ball.x : 1200 - ball.x;
+    const time = distance / ball.vx;
+    return time > 0 ? time : Infinity;
+  };
+  return arrival(extra) < arrival(state.ball)
+    ? { ...state, ball: extra }
+    : state;
+}
 export function pongBot(
   config: PongConfig,
   side: PongSide,
   difficulty: PongDifficulty
 ) {
-  const level = LEVELS[difficulty];
+  const perfect = {
+    reactionMs: 0,
+    error: 0,
+    anticipation: 1,
+    lookaheadTicks: 160,
+    edgeBias: 0,
+  } as const;
   const reactionTicks = pongReactionTicks(config, difficulty);
   return (state: PongState, context: SimulationContext): PongInput => {
-    if ((context.tick - 1) % reactionTicks !== 0)
-      return state.paddles[side].input;
+    const training = state.variant?.training;
+    const level =
+      training === 'unbeatable'
+        ? perfect
+        : training === 'casual'
+          ? LEVELS.easy
+          : LEVELS[difficulty];
+    const interval =
+      training === 'unbeatable'
+        ? 1
+        : training === 'casual'
+          ? pongReactionTicks(config, 'easy')
+          : reactionTicks;
+    if ((context.tick - 1) % interval !== 0) return state.paddles[side].input;
     const effective = effectivePongConfig(config, state.variant);
-    const destination = aimDestination(state, side, effective, level);
+    const destination = aimDestination(
+      urgentBall(state, side),
+      side,
+      effective,
+      level
+    );
     const target = Math.max(
       0,
       Math.min(
