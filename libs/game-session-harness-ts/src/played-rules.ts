@@ -23,13 +23,14 @@ export function playedRules(rules: GameRules, setups?: GameSetups): GameRules {
 function resolving(
   rules: GameRules,
   setup: PrivateSetupRules,
-  setups: GameSetups
+  setups: GameSetups,
+  review?: 'reveal-on-victory'
 ): GameRules {
   const resolved = (proposals: readonly string[], ply: number): string[] => {
     let position = rules.initial();
     const actions: string[] = [];
     for (const proposal of proposals.slice(0, ply)) {
-      const action = setup.resolve(position, proposal, setups);
+      const action = setup.resolve(position, proposal, setups, review);
       const played =
         action === null ? null : rules.play(position, action, '', actions);
       if (action === null || played === null) break;
@@ -45,7 +46,7 @@ function resolving(
     legal: rules.legal,
     canWin: rules.canWin,
     play: (position, proposal, history, actions) => {
-      const action = setup.resolve(position, proposal, setups);
+      const action = setup.resolve(position, proposal, setups, review);
       return action === null
         ? null
         : rules.play(
@@ -104,7 +105,12 @@ export function playedRulesOf(
     throw new Error(
       `${game.label}: a game with private setups names two known setups (fixtures.setups)`
     );
-  return playedRules(rules, setups);
+  return resolving(
+    rules,
+    rules.setup,
+    setups,
+    mode === 'matched' ? 'reveal-on-victory' : undefined
+  );
 }
 
 function recordedSetupMove(

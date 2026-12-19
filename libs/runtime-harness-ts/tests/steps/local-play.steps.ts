@@ -117,6 +117,7 @@ When('Alice starts Chess from the bot shortcut and plays e4', playChess);
 async function playChess(w: World) {
   await w.journey.act('playChessShortcut', async (ui) => {
     await tap(ui, bot);
+    await tap(ui, 'game-session-start');
     await expectGameSessionReady(ui);
     await playGameSessionE4(ui);
   });
@@ -169,6 +170,8 @@ async function stepRight(w: World) {
   await w.journey.act('openStarter', async (ui) => {
     const device = { ui, timeoutMs };
     await tap(ui, puzzles);
+    await tap(ui, 'content-bundled-bundled:sokoban:sokoban-starter');
+    await tap(ui, 'content-pack-next');
     await expectVisible(ui, 'content-attempt');
     w.memo.set('attempt', await startJourneyAttempt(device));
     await pushSokobanJourneyRight(device);

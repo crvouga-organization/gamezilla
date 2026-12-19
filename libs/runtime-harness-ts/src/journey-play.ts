@@ -1,4 +1,5 @@
 import { expect } from 'bun:test';
+import { requestPuzzleStart } from '@libs/game-session-harness-ts/puzzle-places';
 import {
   readPuzzleOnBoard,
   readPuzzleState,
@@ -23,7 +24,7 @@ export function openPuzzles(d: Device): Transition {
     ['App: Puzzles'],
     async () => {
       await d.hit(H.gameChoice('puzzle'));
-      await d.hit(H.chessPuzzleStart);
+      await requestPuzzleStart(d.s, d.id);
       await d.see(H.chessPuzzlePlayScreen);
     },
   ];

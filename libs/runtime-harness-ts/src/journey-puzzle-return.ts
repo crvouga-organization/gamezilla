@@ -3,6 +3,7 @@ import {
   playNextSolutionMove,
   playWrongPuzzleMove,
 } from '@libs/chess-puzzle-harness-ts/chess-actions';
+import { preparePuzzleModelPool } from '@libs/chess-puzzle-harness-ts/puzzle-model-pool';
 import {
   readLocalPuzzleStartLedger,
   useUpPuzzleStartsToday,
@@ -157,6 +158,8 @@ function revealBothHints(d: Device): Transition[] {
 }
 
 export async function help(w: AppWorld): Promise<Path> {
+  // Reviewing a reply requires a puzzle that cannot end on the first move.
+  await w.s.apply(preparePuzzleModelPool);
   const d = await device(w);
   let initial = '',
     fen: string | null = null;

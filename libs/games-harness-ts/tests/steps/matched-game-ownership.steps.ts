@@ -20,6 +20,7 @@ import { signOut } from '@libs/harness-ts/auth-actions';
 import { Given, Then } from '@libs/harness-ts/define';
 import { openAccount } from '@libs/harness-ts/shell-actions';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { ageUsername } from '@libs/profile-harness-ts/age-username';
 import {
   openProfileEdit,
   setUsername,
@@ -71,6 +72,7 @@ Given(
   async (w, actor: string, name: string, opponent: string) => {
     await pairedAt(w, actor, opponent);
     await open(w, actor);
+    await w.s.apply(ageUsername, actor);
     await w.s.apply(openProfileEdit, actor);
     await w.s.apply(setUsername, actor, name);
   }
