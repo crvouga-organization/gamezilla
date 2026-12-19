@@ -83,6 +83,19 @@ export function startMultiplayerSearch(
   };
 }
 
+export function joinMultiplayerSearch(
+  timeControl: string
+): (ui: Driver) => Promise<void> {
+  return async (ui) => {
+    await startMultiplayerSearch(timeControl)(ui);
+    await ui.get('multiplayer-game').wait('visible', {
+      visibleOr: ['multiplayer-find'],
+      timeoutMs: JOURNEY_WAIT_MS,
+    });
+    if (await ui.get('multiplayer-find').isVisible()) await tapFindOpponent(ui);
+  };
+}
+
 export function establishMultiplayerSearch(
   timeControl: string
 ): (ui: Driver) => Promise<void> {

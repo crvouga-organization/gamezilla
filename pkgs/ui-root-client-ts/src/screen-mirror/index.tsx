@@ -43,7 +43,7 @@ function mirroredDocument(styles: string, html: string): string {
 function showWhenSet(frame: HTMLIFrameElement): void {
   const picture = frame.contentDocument;
   if (picture === null) return;
-  void picture.fonts.ready.then(() => {
+  void Promise.resolve(picture.fonts?.ready).then(() => {
     picture.documentElement.style.visibility = 'visible';
   });
 }

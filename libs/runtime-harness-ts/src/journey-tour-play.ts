@@ -18,9 +18,9 @@ import {
   expectMultiplayerLoss,
   expectMultiplayerWin,
   expectSharedMultiplayerGame,
+  joinMultiplayerSearch,
   openWithE4AndE5,
   resignMultiplayerJourney,
-  startMultiplayerSearch,
 } from '@libs/runtime-harness-ts/multiplayer-journey';
 import { takeSpaceControlIfNeeded } from '@libs/runtime-harness-ts/space-gestures';
 import { returnToOwnSpace } from '@libs/spaces-harness-ts/space-actions';
@@ -185,7 +185,7 @@ async function games(d: Device): Promise<Transition[]> {
       await w.journey.openPeer('signed-in');
       await w.journey.actAsGuest(
         'find a five-minute game',
-        startMultiplayerSearch('5+0')
+        joinMultiplayerSearch('5+0')
       );
       await expectSharedMultiplayerGame(w.journey, JOURNEY_WAIT_MS);
     }),
