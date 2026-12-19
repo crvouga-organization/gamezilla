@@ -3,8 +3,9 @@ import { t } from '@lingui/core/macro';
 
 export const numberlinkContentFrame: PuzzleContentFrame = {
   stats: {
-    connectedPairs: () => t`Connected pairs`,
-    coveredCells: () => t`Covered cells`,
+    connectedPairs: () => t`Pairs`,
+    coveredCells: () => t`Cells`,
+    fillPercent: () => t`Fill (%)`,
   },
   statTotals: {
     connectedPairs: 'totalPairs',

@@ -109,3 +109,25 @@ test('editor taps place once while dragging from a blank and Escape leave the dr
     f.view.unmount();
   }
 });
+
+test('the editor rotates a gate and binds a waypoint to the chosen pair', () => {
+  const f = editorFixture();
+  const tool = (name: string) => {
+    fireEvent.click(f.view.getByRole('button', { name: 'Board tool' }));
+    fireEvent.click(f.view.getAllByText(name).at(-1) ?? f.view.getByText(name));
+  };
+  const tap = (i: number) =>
+    fireEvent.click(f.view.getByTestId(`numberlink-board-cell-${i}`));
+  try {
+    tool('One-way gate');
+    tap(1);
+    expect(f.board().gates?.[0]?.direction).toBe('e');
+    tap(1);
+    expect(f.board().gates?.[0]?.direction).toBe('w');
+    tool('Color waypoint');
+    tap(4);
+    expect(f.board().locks?.[0]?.pairId).toBe(f.board().pairs[0]?.id);
+  } finally {
+    f.view.unmount();
+  }
+});

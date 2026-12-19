@@ -1,3 +1,4 @@
+import { GATE_DIRECTIONS } from '@libs/numberlink-shared-ts/numberlink-special-tiles';
 import {
   reserved,
   terrainIssues,
@@ -5,8 +6,11 @@ import {
 } from '@libs/numberlink-shared-ts/numberlink-terrain';
 import {
   type Cell,
+  type EndpointPair,
+  type GateDirection,
   type NumberlinkDefinition,
   sameCell,
+  type WrapMode,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -17,7 +21,16 @@ import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 
-type Tool = 'new' | 'pair' | 'hole' | 'wall' | 'bridge' | 'portal' | 'erase';
+type Tool =
+  | 'new'
+  | 'pair'
+  | 'hole'
+  | 'wall'
+  | 'bridge'
+  | 'portal'
+  | 'lock'
+  | 'gate'
+  | 'erase';
 type Change = (next: NumberlinkDefinition | null, refusal: string) => boolean;
 function erase(board: NumberlinkDefinition, cell: Cell): NumberlinkDefinition {
   const other = (c: Cell) => !sameCell(c, cell);
@@ -27,21 +40,87 @@ function erase(board: NumberlinkDefinition, cell: Cell): NumberlinkDefinition {
     bridges: board.bridges?.filter(other),
     walls: board.walls?.filter((link) => link.every(other)),
     portals: board.portals?.filter((link) => link.every(other)),
+    locks: board.locks?.filter((lock) => other(lock.cell)),
+    gates: board.gates?.filter((gate) => other(gate.cell)),
   };
 }
 
-function feature(
+function toggleLock(
   board: NumberlinkDefinition,
-  tool: Tool,
   cell: Cell,
-  start: Cell | undefined
+  pair: EndpointPair | undefined
 ): NumberlinkDefinition | null {
+  const existing = board.locks?.find((lock) => sameCell(lock.cell, cell));
+  if (existing) {
+    return {
+      ...board,
+      locks: board.locks?.filter((lock) => !sameCell(lock.cell, cell)),
+    };
+  }
+  if (!pair) return null;
+  return {
+    ...board,
+    locks: [...(board.locks ?? []), { cell, pairId: pair.id }],
+  };
+}
+
+function nextGateDirection(
+  board: NumberlinkDefinition,
+  current: GateDirection | undefined
+): GateDirection {
+  const allowed: readonly GateDirection[] = board.hex
+    ? ['e', 'w']
+    : GATE_DIRECTIONS;
+  const idx = current ? allowed.indexOf(current) : -1;
+  return allowed[(idx + 1) % allowed.length] ?? 'e';
+}
+
+function placeOrRotateGate(
+  board: NumberlinkDefinition,
+  cell: Cell
+): NumberlinkDefinition | null {
+  const gates = board.gates ?? [];
+  const existing = gates.find((gate) => sameCell(gate.cell, cell));
+  const candidates: readonly GateDirection[] = board.hex
+    ? ['e', 'w']
+    : GATE_DIRECTIONS;
+  let dir = nextGateDirection(board, existing?.direction);
+  for (const _direction of candidates) {
+    const rest = gates.filter((gate) => !sameCell(gate.cell, cell));
+    const next: NumberlinkDefinition = {
+      ...board,
+      gates: [...rest, { cell, direction: dir }],
+    };
+    if (terrainIssues(next).length === 0) return next;
+    dir = nextGateDirection(board, dir);
+  }
+  return null;
+}
+
+function feature(args: {
+  board: NumberlinkDefinition;
+  tool: Tool;
+  cell: Cell;
+  start: Cell | undefined;
+  selectedPair: EndpointPair | undefined;
+}): NumberlinkDefinition | null {
+  const { board, tool, cell, start, selectedPair } = args;
   if (tool === 'erase') return erase(board, cell);
   if (tool === 'hole')
     return { ...board, holes: [...(board.holes ?? []), cell] };
   if (tool === 'bridge')
     return { ...board, bridges: [...(board.bridges ?? []), cell] };
+  if (tool === 'lock') return toggleLock(board, cell, selectedPair);
+  if (tool === 'gate') return placeOrRotateGate(board, cell);
   if (!start) return null;
+  return linkFeature(board, tool, start, cell);
+}
+function linkFeature(
+  board: NumberlinkDefinition,
+  tool: Tool,
+  start: Cell,
+  cell: Cell
+): NumberlinkDefinition | null {
   if (tool === 'portal')
     return { ...board, portals: [...(board.portals ?? []), [start, cell]] };
   return toggleWall(board, start, cell);
@@ -63,6 +142,30 @@ function toggleWall(
     ...board,
     walls:
       remaining.length === walls.length ? [...walls, [start, cell]] : remaining,
+  };
+}
+
+type WrapOption = 'none' | WrapMode;
+
+function wrapControl(
+  board: () => NumberlinkDefinition | null,
+  change: Change,
+  reset: () => void
+) {
+  const { t } = useLingui();
+  return (value: WrapOption) => {
+    const current = board();
+    if (!current) return;
+    const { wrap: _removed, ...rest } = current;
+    const next: NumberlinkDefinition =
+      value === 'none' ? rest : { ...rest, wrap: value };
+    reset();
+    const issues = terrainIssues(next);
+    change(
+      issues.length ? null : next,
+      issues[0]?.message ??
+        t`Adjust board size before enabling wrap-around edges.`
+    );
   };
 }
 
@@ -118,15 +221,26 @@ function createToolSelection(board: () => NumberlinkDefinition | null) {
   };
   return { tool, pending, select, setAnchor };
 }
-export function createTerrainTools(
-  board: () => NumberlinkDefinition | null,
-  change: Change,
-  placePair: (index: number) => void,
-  add: (first: Cell, second: Cell) => void
-) {
+type TerrainToolDeps = {
+  readonly board: () => NumberlinkDefinition | null;
+  readonly selectedPair: () => EndpointPair | undefined;
+  readonly change: Change;
+  readonly placePair: (index: number) => void;
+  readonly add: (first: Cell, second: Cell) => void;
+};
+
+export function createTerrainTools(deps: TerrainToolDeps) {
+  const { board, selectedPair, change, placePair, add } = deps;
   const { t } = useLingui();
   const { tool, pending, select, setAnchor } = createToolSelection(board);
   const shape = shapeControl(board, change, () => setAnchor(null));
+  const wrap = wrapControl(board, change, () => setAnchor(null));
+  const refusal = () =>
+    tool() === 'wall'
+      ? t`Choose two neighboring playable cells.`
+      : tool() === 'gate'
+        ? t`Choose a tile between two open neighboring cells.`
+        : t`Choose an empty cell away from endpoints and other features.`;
   const place = (index: number) => {
     const current = board();
     if (!current) return;
@@ -154,25 +268,22 @@ export function createTerrainTools(
       select('pair');
       return;
     }
-    const next = feature(
-      current,
-      tool(),
-      cell(index),
-      first === undefined ? undefined : cell(first)
-    );
-    change(
-      checked(next),
-      tool() === 'wall'
-        ? t`Choose two neighboring playable cells.`
-        : t`Choose an empty cell away from endpoints and other features.`
-    );
+    const next = feature({
+      board: current,
+      tool: tool(),
+      cell: cell(index),
+      start: first === undefined ? undefined : cell(first),
+      selectedPair: selectedPair(),
+    });
+    change(checked(next), refusal());
   };
-  return { tool, pending, select, shape, place };
+  return { tool, pending, select, shape, wrap, place };
 }
 
 function toolHint(props: {
   controls: ReturnType<typeof createTerrainTools>;
   board: NumberlinkDefinition;
+  selectedLabel?: string | undefined;
 }) {
   const { t } = useLingui();
   const pairedHint = (tool: Tool) => {
@@ -189,25 +300,34 @@ function toolHint(props: {
       ? t`Tap two neighbors to add or remove their wall.`
       : t`Choose a neighbor or tap the same cell to cancel.`;
   };
-  const hint = () => {
-    const tool = props.controls.tool();
-    if (tool === 'new' || tool === 'portal' || tool === 'wall')
-      return pairedHint(tool);
+  const singleHint = (tool: Tool) => {
     if (tool === 'hole')
       return t`Tap empty cells to cut them out of the board.`;
     if (tool === 'bridge')
       return props.board.hex
         ? t`Cross each bridge with three straight paths.`
         : t`Cross each bridge with two straight paths.`;
+    if (tool === 'lock') {
+      const label = props.selectedLabel ?? '1';
+      return t`Tap tiles in route order for pair ${label}. Tap a waypoint again to remove it.`;
+    }
+    if (tool === 'gate')
+      return t`Tap an open tile to place a one-way gate, or tap an existing gate to rotate its arrow.`;
     if (tool === 'erase')
       return t`Tap a number to remove its pair, or a tile to erase its features and adjoining walls.`;
     return t`Drag a number or tap it, then tap a free tile to move it.`;
   };
-  return hint;
+  return () => {
+    const tool = props.controls.tool();
+    return tool === 'new' || tool === 'portal' || tool === 'wall'
+      ? pairedHint(tool)
+      : singleHint(tool);
+  };
 }
 export function TerrainTools(props: {
   controls: ReturnType<typeof createTerrainTools>;
   board: NumberlinkDefinition;
+  selectedLabel?: string | undefined;
   disabled: boolean;
 }): JSX.Element {
   const { t } = useLingui();
@@ -227,6 +347,19 @@ export function TerrainTools(props: {
       />
       <Selection
         purpose="answer"
+        label={t`Wrap edges`}
+        options={[
+          { value: 'none' as const, label: t`None` },
+          { value: 'x' as const, label: t`Left and right` },
+          { value: 'y' as const, label: t`Top and bottom` },
+          { value: 'xy' as const, label: t`All edges (torus)` },
+        ]}
+        value={props.board.wrap ?? 'none'}
+        disabled={props.disabled}
+        change={props.controls.wrap}
+      />
+      <Selection
+        purpose="answer"
         label={t`Board tool`}
         options={[
           { value: 'pair', label: t`Endpoints` },
@@ -235,6 +368,8 @@ export function TerrainTools(props: {
           { value: 'bridge', label: t`Bridge` },
           { value: 'portal', label: t`Portal pair` },
           { value: 'wall', label: t`Wall` },
+          { value: 'lock', label: t`Color waypoint` },
+          { value: 'gate', label: t`One-way gate` },
           { value: 'erase', label: t`Erase features` },
         ]}
         value={props.controls.tool()}
