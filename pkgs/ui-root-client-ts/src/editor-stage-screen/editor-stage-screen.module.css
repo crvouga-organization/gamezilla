@@ -25,6 +25,7 @@
   border-bottom: 1px solid var(--ui-color-border);
 }
 .heading {
+  container: editor-heading / inline-size;
   display: grid;
   flex: 1 1 auto;
   gap: var(--ui-space-1);
@@ -51,6 +52,12 @@
   min-width: 0;
   min-block-size: 2lh;
   color: var(--ui-color-text-secondary);
+}
+
+@container editor-heading (max-width: 13rem) {
+  .status {
+    min-block-size: 3lh;
+  }
 }
 
 .status > :first-child {
