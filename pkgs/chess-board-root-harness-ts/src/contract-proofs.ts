@@ -2,6 +2,7 @@ import type { ChessBoardProps } from '@pkgs/chess-board-root-client-ts/testing/e
 
 export const CHESSBOARD_CONTRACT_PROOFS = {
   fen: ['board-authority.feature'],
+  variantStudy: ['move-no-effect.contract.test.tsx'],
   fenSyncKey: [
     'board-authority.feature',
     'move-emission-supplied.contract.test.tsx',
