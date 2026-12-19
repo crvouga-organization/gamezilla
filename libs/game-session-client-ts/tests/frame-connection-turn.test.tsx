@@ -1,12 +1,18 @@
 import { expect, test } from 'bun:test';
 import type { FrameBoard } from '@libs/game-session-client-ts/game-frame-play';
+import { gameSessionDrawReason } from '@libs/game-session-client-ts/game-frame-result';
 import type {
   FramePlay,
   FrameStatus,
 } from '@libs/game-session-client-ts/game-frame-view-types';
+import {
+  useGameRecordEnding,
+  useGameRecordLabel,
+} from '@libs/game-session-client-ts/game-record-label';
 import { useFrameStatus } from '@libs/game-session-client-ts/game-session-status';
 import { useFramePlay } from '@libs/game-session-client-ts/use-frame-play';
 import { frameSeatDeciding } from '@libs/game-session-client-ts/use-frame-seats';
+import type { GameHistoryRecord } from '@libs/game-session-client-ts/use-game-records';
 import type { Accessor } from 'solid-js';
 import {
   pendingFrameModel,
@@ -81,4 +87,46 @@ test('a finished game withdraws the draw offer together with resigning', () => {
   expect(frame.play().canResign).toBe(false);
   expect(frame.play().canOfferDraw).toBe(false);
   expect(frame.play().heldOfferDraw).toBe(false);
+});
+
+test('a departure draw covers both leaving and removal in the result, status and history', () => {
+  const fixture = pendingFrameModel();
+  const reason = 'participant withdrew';
+  const game = {
+    ...fixture.initial,
+    status: 'completed',
+    outcome: 'draw',
+    outcomeReason: reason,
+  } as const;
+  fixture.setCurrent(game);
+  const record: GameHistoryRecord = {
+    id: game.id,
+    position: game.fen,
+    result: 'draw',
+    participants: [],
+    winners: [],
+    reason,
+    moves: [],
+    setup: null,
+    hand: null,
+    endedAt: null,
+    matched: false,
+  };
+  const description = 'Game drawn because a player left or was removed.';
+  renderPendingFrame(() => {
+    const label = useGameRecordLabel();
+    const ending = useGameRecordEnding();
+    const status = useFrameStatus(fixture.model);
+    expect(status()?.description).toBe(description);
+    expect(gameSessionDrawReason(game)).toBe(
+      'Drawn because a player left or was removed.'
+    );
+    expect(label(record)).toBe(description);
+    expect(ending(record)).toBe('Drawn when a player left or was removed');
+    expect(label({ ...record, reason: 'agreement' })).toBe(
+      'Game drawn by agreement.'
+    );
+    expect(ending({ ...record, reason: 'timeout' })).toBe('Drawn on time');
+    return null;
+  });
 });

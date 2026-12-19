@@ -27,7 +27,7 @@ export function useGameRecordLabel(): (record: GameHistoryRecord) => string {
     if (record.result === 'draw')
       return (
         rulesDrawDetail(record.position, record.reason, game) ??
-        drawn(record.reason)
+        drawnDescription(record.reason)
       );
     const reason = ending(record.reason, game.endingLabel);
     if (record.winners.length > 1) {
@@ -49,7 +49,7 @@ export function useGameRecordEnding(): (record: GameHistoryRecord) => string {
     if (record.result === 'draw') {
       if (record.reason === 'timeout') return t`Drawn on time`;
       if (record.reason === 'participant withdrew')
-        return t`Drawn when a participant withdrew`;
+        return t`Drawn when a player left or was removed`;
       if (record.reason === 'agreement') return t`Drawn by agreement`;
       return (
         rulesDrawDetail(
@@ -67,12 +67,12 @@ export function useGameRecordEnding(): (record: GameHistoryRecord) => string {
   };
 }
 
-function drawn(reason: string): string {
+export function drawnDescription(reason: string): string {
   if (reason === 'agreement') return t`Game drawn by agreement.`;
   if (reason === 'timeout')
     return t`Game drawn because a participant ran out of time.`;
   if (reason === 'participant withdrew')
-    return t`Game drawn because a participant withdrew.`;
+    return t`Game drawn because a player left or was removed.`;
   return t`Game drawn.`;
 }
 

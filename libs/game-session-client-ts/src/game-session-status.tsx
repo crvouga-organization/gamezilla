@@ -31,6 +31,7 @@ import type {
   FrameConnection,
   FrameStatus,
 } from './game-frame-view-types';
+import { drawnDescription } from './game-record-label';
 import { botName } from './game-session-bot-name';
 import { useBotLevel } from './game-session-person';
 import { sideRecord } from './game-session-side-record';
@@ -69,15 +70,6 @@ function participantName(
     case 'closed':
       return t`Closed place`;
   }
-}
-
-function drawnDescription(reason: string): string {
-  if (reason === 'timeout')
-    return t`Game drawn because a participant ran out of time.`;
-  if (reason === 'participant withdrew')
-    return t`Game drawn because a participant withdrew.`;
-  if (reason === 'agreement') return t`Game drawn by agreement.`;
-  return t`Game drawn.`;
 }
 
 function realTimeDescription(

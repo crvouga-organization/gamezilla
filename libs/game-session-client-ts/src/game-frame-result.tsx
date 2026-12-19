@@ -41,7 +41,7 @@ export function gameSessionDrawReason(
   if (game.outcomeReason === 'timeout')
     return t`Drawn because a participant ran out of time.`;
   if (game.outcomeReason === 'participant withdrew')
-    return t`Drawn because a participant withdrew.`;
+    return t`Drawn because a player left or was removed.`;
   if (game.outcomeReason === 'agreement') return t`Drawn by agreement.`;
   return (
     rulesDrawDetail(game.fen, game.outcomeReason, presentation) ??
