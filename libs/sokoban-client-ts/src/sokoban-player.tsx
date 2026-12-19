@@ -3,7 +3,7 @@ import {
   type PuzzlePreviewProps,
   usePuzzleLibraryNavigation,
 } from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { analyzeSokobanDeadlock } from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
+import { createDeadlockAnalyzer } from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
 import { decodeSokobanBoard } from '@libs/sokoban-shared-ts/sokoban-definition';
 import {
   decodeSokobanPosition,
@@ -51,10 +51,12 @@ function useDeadlock(props: {
   board: SokobanBoard;
   position: SokobanPosition;
 }) {
+  const board = createMemo(() => props.board);
+  const analyze = createMemo(() => createDeadlockAnalyzer(board()));
   const report = createMemo(() =>
     props.tour
       ? { deadlocked: false, crates: [], kind: null }
-      : analyzeSokobanDeadlock(props.board, props.position)
+      : analyze()(props.position)
   );
   const crates = createMemo(
     () => new Set(report().crates.map((crate) => crate.crateIndex))
