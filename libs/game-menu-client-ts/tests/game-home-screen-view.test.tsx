@@ -217,11 +217,8 @@ test('a supporting choice opens through the same onChoose', () => {
   expect(onChoose).toHaveBeenCalledWith('history');
   view.getByTestId('game-choice-vs-human').click();
   expect(onChoose).toHaveBeenCalledWith('vs-human');
-  view
-    .getByRole('button', { name: 'Invite a friend or change game settings' })
-    .click();
-  expect(onChoose).toHaveBeenLastCalledWith('vs-human', true);
-  expect(onChoose).toHaveBeenCalledTimes(3);
+  expect(view.queryByTestId('game-choice-vs-human-settings')).toBeNull();
+  expect(onChoose).toHaveBeenCalledTimes(2);
   view.unmount();
 });
 

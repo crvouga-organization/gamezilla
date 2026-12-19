@@ -52,6 +52,8 @@ function withRoom(
   candidate: MatchRoomGame | null
 ): MultiplayerGame {
   const room = matchingMultiplayerRoomGame(row, candidate);
+  // A restored room can still report live play after the match has ended.
+  if (row.outcome !== 'ongoing' && room?.outcome === 'ongoing') return row;
   if (room === null) return row;
   const defined = Object.fromEntries(
     Object.entries(room).filter(([, value]) => value !== undefined)

@@ -26,7 +26,7 @@ export async function showPuzzleSetup(
       await s.session.waitForIdle();
     }
   }
-  const settings = ui.get(Handles.gameChoiceSettings('puzzle'));
+  const settings = ui.get(Handles.gameChoice('puzzle'));
   if (await settings.isVisible()) await settings.tap({ timeoutMs: WAIT_MS });
   await ui.get(Handles.chessPuzzleSetup).expect.visible({ timeoutMs: WAIT_MS });
 }

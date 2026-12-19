@@ -60,7 +60,7 @@ function open(d: Device, mode = 'vs-human'): Transition {
     'Opens a Game Session',
     ['App: Game session'],
     async () => {
-      await d.hit(H.gameChoiceSettings(mode));
+      await d.hit(H.gameChoice(mode));
       await d.see('game-session-content');
     },
   ];
@@ -135,7 +135,16 @@ export async function bot(w: AppWorld): Promise<Path> {
       ...newSpace(d),
       chess(d),
       open(d, 'vs-bot'),
-      setup(d),
+      via(
+        'The host creates a Game Session',
+        'Game Session: Configuring',
+        async () => {
+          await w.s.apply(configureGameSessionChoice, d.id, {
+            operation: 'create',
+            mode: 'vs-bot',
+          });
+        }
+      ),
       ...prepareBotGame(d),
       startBoard(d),
       via(

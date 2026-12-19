@@ -7,7 +7,7 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { automationDriver, stubDriver, stubNode } from './automation-driver';
 
 const MENU = Handles.gameMenu('counting');
-const FIND_AN_OPPONENT = Handles.gameChoiceSettings('multiplayer');
+const FIND_AN_OPPONENT = Handles.gameChoice('multiplayer');
 const HUB = 'multiplayer-find';
 const TIMED = ['1+0', '5+0', '5+3'];
 

@@ -2,7 +2,6 @@ import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
 import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
 import { GameHowToPlayView } from '@libs/how-to-play-client-ts/tour';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { t } from '@lingui/core/macro';
 import type { CompanionSpeaker } from '@pkgs/game-companion-client-ts/guidance';
 import {
   type GameMenuChoice,
@@ -37,7 +36,6 @@ const destination: Readonly<Record<string, GameMenuChoice['destination']>> = {
   [SHARED_GAME_SCREEN.matchmakingHome]: 'matchmaking',
   [SHARED_GAME_SCREEN.historyHome]: 'history',
   [SHARED_GAME_SCREEN.settings]: 'settings',
-  'room-puzzles': 'sharedPlay',
   study: 'study',
   [HOW_TO_PLAY_CHOICE]: 'instructions',
 };
@@ -59,7 +57,7 @@ export type GameHomeScreenViewProps = {
   readonly progress?: ClassroomProgress | undefined;
   /** The template screens the game offers, in the one order every game shares. */
   readonly choices: readonly GameMenuChoiceView[];
-  readonly onChoose: (screen: string, settings?: boolean) => void;
+  readonly onChoose: (screen: string) => void;
   /** The choice tapped and on its way open, marked busy until it shows. */
   readonly opening?: string | undefined;
   /** The small screen this device shows: the choices, or how to play. */
@@ -81,47 +79,13 @@ function menuChoice(
   };
 }
 
-function choiceOptions(
-  screen: string
-): { label: string; icon: 'settings' | 'browse' } | undefined {
-  switch (screen) {
-    case SHARED_GAME_SCREEN.vsBot:
-      return { label: t`Bot settings`, icon: 'settings' };
-    case SHARED_GAME_SCREEN.vsHuman:
-      return {
-        label: t`Invite a friend or change game settings`,
-        icon: 'settings',
-      };
-    case SHARED_GAME_SCREEN.matchmakingHome:
-      return { label: t`Matchmaking settings`, icon: 'settings' };
-    case SHARED_GAME_SCREEN.puzzlesHome:
-      return { label: t`Puzzle settings`, icon: 'settings' };
-    case SHARED_GAME_SCREEN.puzzlePacksHome:
-      return { label: t`Browse puzzle packs`, icon: 'browse' };
-    default:
-      return undefined;
-  }
-}
-
 function GameMenuHub(props: {
   readonly game: GameHomeScreenViewProps;
 }): JSX.Element {
   const choices = createMemo((): GameMenuChoice[] => [
-    ...props.game.choices.map((choice) => {
-      const options = choiceOptions(choice.screen);
-      return {
-        ...menuChoice(choice, () => props.game.onChoose(choice.screen)),
-        settings:
-          options === undefined
-            ? undefined
-            : {
-                label: options.label,
-                icon: options.icon,
-                testid: Handles.gameChoiceSettings(choice.screen),
-                open: () => props.game.onChoose(choice.screen, true),
-              },
-      };
-    }),
+    ...props.game.choices.map((choice) =>
+      menuChoice(choice, () => props.game.onChoose(choice.screen))
+    ),
     ...(props.game.Study
       ? [
           menuChoice(
