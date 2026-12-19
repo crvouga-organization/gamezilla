@@ -74,7 +74,4 @@ export function createMobilePlatform<Policy, Platform>(
 ): Promise<Platform> {
   return connect(policy, syncSystemBarsWithTheme);
 }
-
-export function createBrowserScript() {
-  return document.createElement('script');
-}
+export { ApplicationRewards } from './application-rewards';

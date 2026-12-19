@@ -3,8 +3,7 @@ import { AdMob, AdmobConsentStatus } from '@capacitor-community/admob';
 type Privacy = { open: () => Promise<void> } | null;
 export function createNativeRewards(
   setAdPrivacy: (v: Privacy) => void,
-  platformName: string,
-  available: boolean
+  platformName: string
 ):
   | {
       platform: 'ios' | 'android';
@@ -24,7 +23,6 @@ export function createNativeRewards(
       info.privacyOptionsRequirementStatus === 'REQUIRED' ? { open } : null
     );
   }
-  if (!available) return undefined;
   void AdMob.requestConsentInfo()
     .then(updatePrivacy)
     .catch(() => setAdPrivacy(null));
