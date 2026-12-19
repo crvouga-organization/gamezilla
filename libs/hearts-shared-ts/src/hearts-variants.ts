@@ -8,6 +8,7 @@ export type HeartsRulesConfig = {
   readonly jackOfDiamonds: boolean;
   readonly moon: HeartsMoonRule;
   readonly shootTheSun: boolean;
+  readonly rotateLead?: boolean;
   readonly passing: HeartsPassingRule;
   readonly breaking: HeartsBreakingRule;
 };
@@ -32,7 +33,7 @@ const TARGETS: Readonly<Record<HeartsFormat, number>> = {
 };
 
 export function isHeartsFormat(value: string): value is HeartsFormat {
-  return value in TARGETS;
+  return Object.hasOwn(TARGETS, value);
 }
 
 export function targetScore(format: HeartsFormat = 'classic'): number {
@@ -48,6 +49,7 @@ export function rulesEqual(
     a.jackOfDiamonds === b.jackOfDiamonds &&
     a.moon === b.moon &&
     a.shootTheSun === b.shootTheSun &&
+    !!a.rotateLead === !!b.rotateLead &&
     a.passing === b.passing &&
     a.breaking === b.breaking
   );
@@ -78,6 +80,7 @@ export function encodeHeartsRules(rules: HeartsRulesConfig): string {
   if (moon !== '') tokens.push(moon);
   if (rules.shootTheSun) tokens.push('sun');
   if (rules.passing === 'none') tokens.push('np');
+  if (rules.rotateLead) tokens.push('rot');
   const breaking = BREAKING_TOKENS[rules.breaking];
   if (breaking !== '') tokens.push(breaking);
   return tokens.join('.');
@@ -93,6 +96,7 @@ const RULE_TOKENS: Readonly<
   msub: (r) => ({ ...r, moon: 'sub' }),
   mchoice: (r) => ({ ...r, moon: 'choice' }),
   sun: (r) => ({ ...r, shootTheSun: true }),
+  rot: (r) => ({ ...r, rotateLead: true }),
   np: (r) => ({ ...r, passing: 'none' }),
   qb: (r) => ({ ...r, breaking: 'qbreaks' }),
   t1: (r) => ({ ...r, breaking: 't1points' }),
@@ -103,6 +107,7 @@ export function parseHeartsRules(tag: string): HeartsRulesConfig | null {
   if (tag === '') return null;
   let parsed = DEFAULT_HEARTS_RULES;
   for (const token of tag.split('.')) {
+    if (!Object.hasOwn(RULE_TOKENS, token)) return null;
     const apply = RULE_TOKENS[token];
     if (apply === undefined) return null;
     parsed = apply(parsed);
@@ -125,6 +130,8 @@ const RULE_CHOICES: Readonly<
   'sun:off': (r) => ({ ...r, shootTheSun: false }),
   'sun:on': (r) => ({ ...r, shootTheSun: true }),
   'pass:cycle': (r) => ({ ...r, passing: 'cycle' }),
+  'lead:rotate': (r) => ({ ...r, rotateLead: true }),
+  'lead:clubs': (r) => ({ ...r, rotateLead: false }),
   'pass:none': (r) => ({ ...r, passing: 'none' }),
   'rules:standard': (r) => ({ ...r, breaking: 'standard' }),
   'rules:qbreaks': (r) => ({ ...r, breaking: 'qbreaks' }),
@@ -136,6 +143,7 @@ export function applyHeartsChoice(
   current: HeartsRulesConfig,
   choice: string
 ): HeartsRulesConfig | null {
+  if (!Object.hasOwn(RULE_CHOICES, choice)) return null;
   const apply = RULE_CHOICES[choice];
   return apply === undefined ? null : apply(current);
 }

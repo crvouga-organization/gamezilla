@@ -1,5 +1,11 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { type Card, cardLabel, dealPoints, isCard } from './hearts-cards';
+import {
+  type Card,
+  cardLabel,
+  dealPoints,
+  isCard,
+  parseCards,
+} from './hearts-cards';
 import {
   decodeHearts,
   encodeHearts,
@@ -15,6 +21,7 @@ import {
   sideOfSeat,
 } from './hearts-position';
 import {
+  canClaimRemainingTricks,
   computeDealScores,
   lowestSeats,
   type MoonChoice,
@@ -143,6 +150,7 @@ function passed(
   if (position.phase !== 'pass') return null;
   const rules = positionRules(position);
   const actionRules = action.rules ?? DEFAULT_HEARTS_RULES;
+  if (rules.rotateLead && action.lead !== (position.deal - 1) % 4) return null;
   if (!rulesEqual(rules, actionRules)) return null;
   return {
     position: { ...position, phase: 'play', lead: action.lead },
@@ -174,7 +182,9 @@ function settleDeal(
       : null;
   const deal = position.deal + 1;
   const hold = rules.passing === 'none' || passDirection(deal) === 'hold';
+
   if (next === undefined || (next.lead !== null) !== hold) return null;
+  if (!validRotation(rules, deal, next.lead)) return null;
   return {
     ...position,
     deal,
@@ -230,7 +240,12 @@ function played(
     !cardRulesMatch(position, action.rules)
   )
     return null;
-  if (position.plays.length === 0 && action.card !== '2C') return null;
+  if (
+    position.plays.length === 0 &&
+    !positionRules(position).rotateLead &&
+    action.card !== '2C'
+  )
+    return null;
   const plays = [...position.plays, action.card];
   const label = cardLabel(action.card);
   if (plays.length < 52)
@@ -240,6 +255,27 @@ function played(
   return finishPlayedDeal({ ...position, plays }, label, action.next);
 }
 
+function claimed(position: HeartsPosition, text: string): HeartsStep | null {
+  const parts =
+    /^claim:([2-9TJQKACDSH]+)(\+deal(?::(?:white|black|red|blue))?)?$/.exec(
+      text
+    );
+  const cards = parseCards(parts?.[1] ?? '');
+  const seat = seatToPlay(position);
+  if (!cards || seat === null || cards.length + position.plays.length !== 52)
+    return null;
+  const mine = cards.filter((_, i) => i % 4 === 0);
+  if (!canClaimRemainingTricks(position, seat, mine)) return null;
+  const plays = [...position.plays, ...cards];
+  if (new Set(plays).size !== 52) return null;
+  const final = parseHeartsAction(String(cards.at(-1)) + (parts?.[2] ?? ''));
+  if (final?.kind !== 'card') return null;
+  return finishPlayedDeal(
+    { ...position, plays },
+    'Claimed remaining tricks',
+    final.next
+  );
+}
 function choseMoon(
   position: HeartsPosition,
   action: Extract<HeartsAction, { kind: 'moon' }>
@@ -265,6 +301,7 @@ export function stepHearts(
   position: HeartsPosition,
   text: string
 ): HeartsStep | null {
+  if (text.startsWith('claim:')) return claimed(position, text);
   const action = parseHeartsAction(text);
   if (action === null) return null;
   if (action.kind === 'pass') return passed(position, action);
@@ -298,3 +335,11 @@ export function replayHearts(actions: readonly string[]): HeartsStep[] {
 }
 
 export { decodeHearts, encodeHearts, HEARTS_SIDES };
+
+function validRotation(
+  rules: HeartsRulesConfig,
+  deal: number,
+  lead: Seat | null
+) {
+  return !rules.rotateLead || lead === null || lead === (deal - 1) % 4;
+}

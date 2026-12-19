@@ -97,7 +97,9 @@ function inPlay(position: HeartsPosition): boolean {
   return (
     position.lead !== null &&
     position.plays.length < 52 &&
-    (position.plays.length === 0 || position.plays[0] === '2C')
+    (position.plays.length === 0 ||
+      positionRules(position).rotateLead === true ||
+      position.plays[0] === '2C')
   );
 }
 
@@ -107,7 +109,7 @@ function inMoonChoice(position: HeartsPosition): boolean {
     rules.moon === 'choice' &&
     position.lead !== null &&
     position.plays.length === 52 &&
-    position.plays[0] === '2C'
+    (positionRules(position).rotateLead === true || position.plays[0] === '2C')
   );
 }
 
@@ -132,7 +134,8 @@ function completeSingle(position: HeartsPosition): boolean {
     validSingleScores(position.scores, rules) &&
     position.lead !== null &&
     position.plays.length === 52 &&
-    position.plays[0] === '2C' &&
+    (positionRules(position).rotateLead === true ||
+      position.plays[0] === '2C') &&
     position.last !== null &&
     position.scores.every((score, i) => score === position.last?.[i])
   );

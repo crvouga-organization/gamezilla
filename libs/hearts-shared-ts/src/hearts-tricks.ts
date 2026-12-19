@@ -243,7 +243,19 @@ function legalLeadCards(
   position: HeartsPosition,
   hand: readonly Card[]
 ): Card[] {
-  if (position.plays.length < 4) return hand.filter((card) => card === '2C');
+  if (position.plays.length < 4) {
+    const rules = positionRules(position);
+    if (!rules.rotateLead) return hand.filter((card) => card === '2C');
+    const clean = hand.filter(
+      (card) => suitOf(card) !== 'H' && card !== QUEEN_OF_SPADES
+    );
+    if (
+      clean.length &&
+      rules.breaking !== 'open' &&
+      rules.breaking !== 't1points'
+    )
+      return clean;
+  }
   const leads = heartsBroken(position)
     ? [...hand]
     : hand.filter((card) => suitOf(card) !== 'H');
@@ -294,7 +306,10 @@ export function cardRefusal(
   if (!hand.includes(card)) return 'not your card';
   if (legalCards(position, seat, hand).includes(card)) return null;
   const inTrick = position.plays.length % 4;
-  if (position.plays.length === 0) return 'lead the two of clubs';
+  if (position.plays.length === 0) {
+    if (!positionRules(position).rotateLead) return 'lead the two of clubs';
+    if (card === QUEEN_OF_SPADES) return 'no points on the first trick';
+  }
   if (inTrick === 0) return 'hearts not broken';
   const led = suitOf(
     present(

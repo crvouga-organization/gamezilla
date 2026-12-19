@@ -349,3 +349,39 @@ test('canClaimRemainingTricks detects guaranteed sweeps and rejects non-guarante
     false
   );
 });
+
+test('rotating opening seats survive passing, hold deals and replay', () => {
+  for (const pass of ['pass:none', 'pass:cycle']) {
+    const table = newTable(
+      SUITS_DEAL,
+      configure(['quick', 'lead:rotate', pass])
+    );
+    playBots(table, createSeededRng(42).random, { difficulty: 'hard' });
+    expect(finished(table)).toBe(true);
+    for (const step of table.steps) {
+      const state = present(decodeHearts(step.position), 'state');
+      if (state.phase === 'play')
+        expect(Number(state.lead)).toBe((state.deal - 1) % 4);
+    }
+    expect(heartsRules.replay(table.actions, table.actions.length)).toBe(
+      table.position
+    );
+  }
+});
+
+test('only a guaranteed leader may claim and the public action scores all cards', () => {
+  const hands = present(heartsRules.hands, 'hands');
+  const start =
+    'hearts:1:play:0,0,0,0:0:2C2D2S2H3C3D3S3H4C4D4S4H5C5D5S5H6C6D6S6H7C7D7S7H8C8D8S8H9C9D9S9HTCTDTSTHJCJDJSJHQCQDQSQH:-:single.mchoice.sun.np.open';
+  const result = hands.resolve(start, 'claim', '1.2.3.4|KCAC|KDAD|KSAS|KHAH');
+  if (!('action' in result)) throw new Error(result.refusal);
+  const next = present(
+    heartsRules.play(start, result.action, '', []),
+    'claimed'
+  );
+  expect(decodeHearts(next.position)?.phase).toBe('moon');
+  expect(result.hidden).toBe('1.2.3.4||||');
+  expect(
+    hands.resolve(start, 'claim', '1.2.3.4|KCKD|ACAD|KSAS|KHAH')
+  ).toHaveProperty('refusal');
+});
