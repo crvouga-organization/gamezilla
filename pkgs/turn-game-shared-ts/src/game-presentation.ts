@@ -1,7 +1,7 @@
 import type { CompanionMood, GameCompanion } from './game-companion';
 import type { GameCues } from './game-cue';
 import type { GameFrame } from './game-frame';
-import type { GameSide } from './game-rules';
+import type { GameSide, RecordedMove } from './game-rules';
 export type GameSimulationControls = {
   readonly paused: boolean;
   readonly stale: boolean;
@@ -16,6 +16,15 @@ export type GameArrival = {
   readonly after: string;
 };
 export type GameBoardProps = {
+  readonly privateChoices?:
+    | readonly {
+        readonly side: GameSide;
+        readonly hand: string;
+        readonly commitment: string;
+        readonly ply: number;
+      }[]
+    | undefined;
+  readonly replayMoves?: readonly RecordedMove[] | undefined;
   readonly onBrowse?:
     | ((direction: 'back' | 'forward' | 'start' | 'end') => void)
     | undefined;
