@@ -1,5 +1,6 @@
 import type { ContentAttemptPlace } from '@libs/puzzle-draft-client-ts/content-places';
 import type { PuzzleContentFrame } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
+import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
@@ -146,6 +147,7 @@ export function StoryPackAttempt(props: {
   readonly wayOn?: JSX.Element;
   readonly figures?: readonly AttemptFigure[] | undefined;
   readonly figuresPlacement?: PuzzleContentFrame['figuresPlacement'];
+  readonly moveTarget?: PuzzleMoveTarget | null | undefined;
   readonly solvedBefore?: boolean | undefined;
   readonly place?: ContentAttemptPlace['screen'] | undefined;
 }): JSX.Element {
@@ -153,41 +155,40 @@ export function StoryPackAttempt(props: {
     screen: untrack(() => props.place) ?? 'attempt',
   });
   return (
-    <>
-      <PuzzlePackStageScreenView
-        status="ready"
-        place={place()}
-        onOpen={setPlace}
-        figures={props.figures}
-        figuresPlacement={props.figuresPlacement}
-        attempt={storyAttempt(props.puzzle)}
-        pack={props.puzzle.pack}
-        playtest={false}
-        saving={props.saving === true}
-        changeError={null}
-        complete={props.complete === true}
-        solvedBefore={props.solvedBefore}
-        rulesChanged={false}
-        unopenable={false}
-        player={props.player}
-        support={props.support}
-        replay={props.replay}
-        wayOn={
-          props.wayOn ?? (
-            <StoryPackActions next={props.complete ? props.next : undefined} />
-          )
-        }
-        controls={
-          props.controls ?? (
-            <StoryPackAttemptControls
-              disabled={props.disabled === true}
-              played={props.played !== false}
-            />
-          )
-        }
-        onRetryChange={fn()}
-        onReturnToLibrary={fn()}
-      />
-    </>
+    <PuzzlePackStageScreenView
+      status="ready"
+      place={place()}
+      onOpen={setPlace}
+      figures={props.figures}
+      figuresPlacement={props.figuresPlacement}
+      moveTarget={props.moveTarget}
+      attempt={storyAttempt(props.puzzle)}
+      pack={props.puzzle.pack}
+      playtest={false}
+      saving={props.saving === true}
+      changeError={null}
+      complete={props.complete === true}
+      solvedBefore={props.solvedBefore}
+      rulesChanged={false}
+      unopenable={false}
+      player={props.player}
+      support={props.support}
+      replay={props.replay}
+      wayOn={
+        props.wayOn ?? (
+          <StoryPackActions next={props.complete ? props.next : undefined} />
+        )
+      }
+      controls={
+        props.controls ?? (
+          <StoryPackAttemptControls
+            disabled={props.disabled === true}
+            played={props.played !== false}
+          />
+        )
+      }
+      onRetryChange={fn()}
+      onReturnToLibrary={fn()}
+    />
   );
 }

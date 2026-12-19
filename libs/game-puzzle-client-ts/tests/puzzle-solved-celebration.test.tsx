@@ -194,3 +194,60 @@ test('a private playtest earns no stars', () => {
   expect(screen.getByTestId('puzzle-solved')).toBeVisible();
   expect(screen.queryByRole('img', { name: /of 3 stars/ })).toBeNull();
 });
+
+test('solving with excessive moves without hints awards 1 star and names the optimal move target', () => {
+  mount({
+    complete: true,
+    hintsUsed: 0,
+    moveTarget: { moves: 36, optimalMoves: 16 },
+  });
+  const stars = screen.getByRole('img', { name: '1 of 3 stars' });
+  expect(stars.querySelectorAll('[data-earned="true"]')).toHaveLength(1);
+  expect(screen.getByTestId('puzzle-solved').textContent).toContain(
+    'Solved in 36 moves. Solve in 16 moves or fewer for three stars.'
+  );
+});
+
+test('solving slightly over optimal moves awards 2 stars and solving optimally awards 3 stars', () => {
+  mount({
+    complete: true,
+    hintsUsed: 0,
+    moveTarget: { moves: 18, optimalMoves: 16 },
+  });
+  expect(screen.getByRole('img', { name: '2 of 3 stars' })).toBeVisible();
+  cleanup();
+
+  mount({
+    complete: true,
+    hintsUsed: 0,
+    moveTarget: { moves: 16, optimalMoves: 16 },
+  });
+  expect(screen.getByRole('img', { name: '3 of 3 stars' })).toBeVisible();
+  expect(screen.getByTestId('puzzle-solved').textContent).toContain(
+    'Three stars! You solved it in optimal moves.'
+  );
+});
+
+test('progress view explains optimal move targets before and after solving', () => {
+  mount({
+    place: { screen: 'progress' },
+    complete: false,
+    hintsUsed: 0,
+    moveTarget: { moves: 0, optimalMoves: 16 },
+  });
+  expect(screen.getByTestId('content-attempt-progress').textContent).toContain(
+    'Solve in 16 moves or fewer without hints for three stars, or within 20 moves for two.'
+  );
+  cleanup();
+
+  mount({
+    place: { screen: 'progress' },
+    complete: true,
+    hintsUsed: 0,
+    moveTarget: { moves: 36, optimalMoves: 16 },
+  });
+  expect(screen.getByRole('img', { name: '1 of 3 stars' })).toBeVisible();
+  expect(screen.getByTestId('content-attempt-progress').textContent).toContain(
+    'Replay in 16 moves or fewer to earn three stars.'
+  );
+});

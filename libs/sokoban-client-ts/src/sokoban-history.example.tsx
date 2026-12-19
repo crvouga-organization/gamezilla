@@ -231,12 +231,18 @@ function figures(definition: string, state: string) {
 
 export function SokobanHistory(props: HistoryProps) {
   const run = createHistoryRun(props);
+  const moveTarget = createMemo(
+    () =>
+      sokobanPuzzleContent.moveTarget?.(props.definition, run.stack.state()) ??
+      null
+  );
   return (
     <StoryPackAttempt
       puzzle={props.puzzle ?? TWO_CRATES_PUZZLE}
       complete={run.complete()}
       solvedBefore={run.completionSaved()}
       figures={figures(props.definition, run.stack.state())}
+      moveTarget={moveTarget()}
       wayOn={
         <HistoryWayOn
           opened={run.opened()}

@@ -14,6 +14,7 @@ import {
 } from '@pkgs/game-ui-client-ts/game-activity';
 import { Achievement } from '@pkgs/game-ui-client-ts/game-result/completion';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
@@ -35,6 +36,7 @@ import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
 import {
   ContentAttemptProgressView,
   ContentAttemptSaveStatus,
+  useSolvedMessage,
 } from './content-attempt-progress-view';
 
 export type ContentAttemptStatus = 'loading' | 'gone' | 'missing' | 'ready';
@@ -79,6 +81,7 @@ export type PuzzlePackStageScreenViewProps = {
   readonly changeError: string | null;
   readonly complete: boolean;
   readonly hintsUsed?: number | undefined;
+  readonly moveTarget?: PuzzleMoveTarget | null | undefined;
   /** True when completing this attempt finishes every puzzle in the pack. */
   readonly packComplete?: boolean | undefined;
   /**
@@ -220,12 +223,13 @@ function SolvedCard(props: {
   readonly prompt: CompanionPrompt | undefined;
   readonly attempt: Pick<
     PuzzlePackStageScreenViewProps,
-    'packComplete' | 'pack' | 'playtest' | 'hintsUsed'
+    'packComplete' | 'pack' | 'playtest' | 'hintsUsed' | 'moveTarget'
   >;
 }): JSX.Element {
   const { t } = useLingui();
   const title = () =>
     props.attempt.packComplete === true ? t`Pack complete!` : t`Puzzle solved!`;
+  const message = useSolvedMessage(props);
   return (
     <Achievement
       activity="puzzle"
@@ -235,20 +239,18 @@ function SolvedCard(props: {
       feedback={
         <>
           <Show when={!props.attempt.playtest}>
-            <PuzzleScore stars={solveStars(props.attempt.hintsUsed ?? 0)} />
+            <PuzzleScore
+              stars={solveStars(
+                props.attempt.hintsUsed ?? 0,
+                false,
+                props.attempt.moveTarget
+              )}
+            />
           </Show>
           <Guidance
             purpose="completion"
             prompt={props.prompt}
-            message={
-              props.attempt.packComplete && props.attempt.pack
-                ? t`You finished every puzzle in ${props.attempt.pack.title}.`
-                : props.attempt.playtest
-                  ? t`You found it.`
-                  : props.attempt.hintsUsed
-                    ? t`Solve without hints to earn all three stars.`
-                    : t`Three stars! You solved it without hints.`
-            }
+            message={message()}
           />
         </>
       }
