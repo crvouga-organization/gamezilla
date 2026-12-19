@@ -24,6 +24,8 @@ const GOOD_OUTCOME: readonly Matcher[] = [
 
 const BAD_OUTCOME_COUNTS: FailureCount = { window: '15m', push: 3, page: 6 };
 
+const CRASH_FAILURE_COUNTS: FailureCount = { window: '15m', push: 1, page: 3 };
+
 function judgedTarget(input: {
   readonly sli: string;
   readonly owner: string;
@@ -31,6 +33,7 @@ function judgedTarget(input: {
   readonly scope: readonly Matcher[];
   readonly sliceBy: string | null;
   readonly minimumEventsPerHour: number;
+  readonly investigate?: 'errors' | 'slow';
   readonly failureCounts?: FailureCount;
 }): CounterRatioIndicator {
   const counts = input.failureCounts;
@@ -40,7 +43,7 @@ function judgedTarget(input: {
     owner: input.owner,
     evidence: 'people',
     minimumEventsPerHour: input.minimumEventsPerHour,
-    investigate: 'slow',
+    investigate: input.investigate ?? 'slow',
     sliceBy: input.sliceBy,
     cadence: 'standard',
     ...(counts === undefined ? {} : { failureCounts: counts }),
@@ -54,6 +57,8 @@ function deviceTarget(input: {
   readonly sli: string;
   readonly target: ExperienceTargetId;
   readonly owner: string;
+  readonly investigate?: 'errors' | 'slow';
+  readonly failureCounts?: FailureCount;
 }): CounterRatioIndicator {
   return judgedTarget({
     sli: input.sli,
@@ -68,7 +73,10 @@ function deviceTarget(input: {
     ],
     sliceBy: EXPERIENCE_OS_DIMENSION,
     minimumEventsPerHour: 30,
-    failureCounts: BAD_OUTCOME_COUNTS,
+    ...(input.investigate === undefined
+      ? {}
+      : { investigate: input.investigate }),
+    failureCounts: input.failureCounts ?? BAD_OUTCOME_COUNTS,
   });
 }
 
@@ -206,16 +214,28 @@ export const JUDGED_TARGET_INDICATORS: readonly CounterRatioIndicator[] = [
     sli: 'visits-without-a-crash',
     target: 'session-without-crash',
     owner: 'runtime',
+    investigate: 'errors',
+    failureCounts: CRASH_FAILURE_COUNTS,
+  }),
+  deviceTarget({
+    sli: 'screens-download-without-error',
+    target: 'screen-download-succeeds',
+    owner: 'runtime',
+    investigate: 'errors',
+    failureCounts: CRASH_FAILURE_COUNTS,
   }),
   deviceTarget({
     sli: 'requests-that-reach-the-app',
     target: 'device-request-success',
     owner: 'runtime',
+    investigate: 'errors',
   }),
   deviceTarget({
     sli: 'device-storage-opens',
     target: 'local-database-opens',
     owner: 'runtime',
+    investigate: 'errors',
+    failureCounts: CRASH_FAILURE_COUNTS,
   }),
   deviceTarget({
     sli: 'idle-memory-within-budget',

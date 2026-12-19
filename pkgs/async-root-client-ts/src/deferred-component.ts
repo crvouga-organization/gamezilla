@@ -19,6 +19,17 @@ import {
 
 export const DeferredFallback = createContext<(() => JSX.Element) | null>(null);
 
+type DeferredDownloadObserver = (succeeded: boolean) => void;
+const downloadObserver: { current: DeferredDownloadObserver | undefined } = {
+  current: undefined,
+};
+
+export function setDeferredDownloadObserver(
+  observer: DeferredDownloadObserver | undefined
+): void {
+  downloadObserver.current = observer;
+}
+
 type AnyComponent = Component<Record<string, unknown>>;
 type Preload = {
   readonly preload: () => Promise<unknown>;
@@ -57,13 +68,16 @@ function createModuleCache(
       (mod) => {
         const loaded = mod[key];
         if (!isComponent(loaded)) {
+          downloadObserver.current?.(false);
           throw new Error(`Deferred module missing export "${key}"`);
         }
         resolved = loaded;
+        downloadObserver.current?.(true);
         return { [key]: loaded };
       },
       (error: unknown) => {
         pending = undefined;
+        downloadObserver.current?.(false);
         throw error;
       }
     );

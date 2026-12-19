@@ -19,6 +19,15 @@ function pickBackend(sqlite3: Sqlite3Static): SqliteWorkerBackend {
 
 const workerScope: SqliteWorkerPort = globalThis;
 
+if (typeof globalThis.addEventListener === 'function') {
+  globalThis.addEventListener('unhandledrejection', (event) => {
+    const reason =
+      event instanceof PromiseRejectionEvent ? event.reason : event;
+    const message = reason instanceof Error ? reason.message : String(reason);
+    throw new Error(`sqlite-worker unhandled rejection: ${message}`);
+  });
+}
+
 attachInitializingSqliteWorkerHost(workerScope, async () => {
   const sqlite3 = await sqlite3InitModule();
   return createSqliteWorkerHost(pickBackend(sqlite3));
