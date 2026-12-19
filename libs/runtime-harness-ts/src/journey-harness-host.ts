@@ -157,7 +157,7 @@ async function openHostSettings(
   const timers = await w.s.read((s) => s.session.ports.timers);
   const observeLoading = () => {
     const reveal = document.querySelector(
-      '[data-testid="' + Handles.bootLoading + '"] .loadingReveal'
+      '[data-testid="' + Handles.bootLoading + '"] .loadingContent'
     );
     if (reveal && getComputedStyle(reveal).opacity !== '0') spinnerShown = true;
   };
