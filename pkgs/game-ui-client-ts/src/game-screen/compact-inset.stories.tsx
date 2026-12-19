@@ -1,4 +1,5 @@
 import { Workspace } from '@pkgs/game-ui-client-ts/fixtures/compact-inset-workspace';
+import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { GameScreen } from './index';
 
@@ -7,6 +8,14 @@ const meta = {
   title: 'Templates/Games/GameScreen compact inset',
   component: GameScreen,
   parameters: { layout: 'fullscreen' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const name of ['Position 1', 'Position 9']) {
+      const corner = await canvas.findByRole('button', { name });
+      await userEvent.click(corner);
+      await expect(corner).toHaveAttribute('aria-pressed', 'true');
+    }
+  },
 } satisfies Meta;
 export default meta;
 

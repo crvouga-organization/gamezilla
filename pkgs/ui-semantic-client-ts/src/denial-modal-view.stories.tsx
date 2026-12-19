@@ -1,19 +1,20 @@
 import { EmptyState } from '@pkgs/ui-root-client-ts/empty-state';
 import { GamesArt } from '@pkgs/ui-root-client-ts/illustration';
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
+import { Page } from './semantic-page';
 
 const withScreenBehind = createJSXDecorator((Story) => (
-  <StackVertical gap="md" padding="lg" minHeight="screen">
+  <Page purpose="editor" route="spaces" trail={[{ name: 'Spaces' }]}>
     <EmptyState
       icon={GamesArt}
       title="No spaces yet"
       body="Start one and invite your friends to play."
+      action={{ label: 'Start a space', onClick: fn() }}
     />
     <Story />
-  </StackVertical>
+  </Page>
 ));
 
 import { Refusal } from './semantic-surface';
@@ -26,7 +27,7 @@ const meta = {
   component: Refusal,
   tags: ['autodocs'],
   decorators: [withScreenBehind],
-  parameters: { controls: { exclude: ['denial'] } },
+  parameters: { appRouter: true, controls: { exclude: ['denial'] } },
   args: {
     visible: true,
     onDismiss: fn(),

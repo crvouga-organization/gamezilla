@@ -75,7 +75,7 @@ test('keyboard focus on a Battleship cell is its own inset ink ring', () => {
     /inset 0 0 0 var\(--ui-ring-band\) var\(--ui-color-game-battleship-canvas\)/
   );
   expect(focus).not.toContain('outline');
-  expect(focus).not.toContain('--color-tint');
+  expect(focus).not.toMatch(/--(ui-)?color-tint/);
   expect(
     rule(
       own,

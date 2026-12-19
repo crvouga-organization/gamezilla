@@ -6,7 +6,8 @@
 }
 
 .topBar[data-component="ScreenBaseHeader"][data-scrolled="false"] {
-  background-color: transparent;
+  background-color: var(--ui-color-surface);
+  border-bottom-color: var(--ui-color-border);
 }
 
 .topBar[data-scrolled="true"] {
@@ -178,8 +179,10 @@
   width: 100%;
   max-width: var(--ui-max-width-wide);
   margin-inline: auto;
-  border-bottom: var(--ui-space-hairline) solid var(--ui-color-border);
-  padding-bottom: var(--ui-space-xs);
+  padding: var(--ui-space-xs) var(--ui-space-md);
+  border-radius: var(--ui-radius-bar);
+  background-color: var(--ui-color-surface);
+  box-shadow: var(--ui-elev-inset), var(--ui-elev-card);
 }
 
 .livePill {

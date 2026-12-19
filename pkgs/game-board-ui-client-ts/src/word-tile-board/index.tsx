@@ -225,7 +225,7 @@ function createFocusState(props: WordTileBoardProps) {
 function createBoardView(props: WordTileBoardProps) {
   const { focusIndex, setFocusIndex } = createFocusState(props);
   const compact = createMediaQuery('(max-width: 639px)');
-  const enlarged = () => compact() && !props.readOnly;
+  const enlarged = createMemo(() => compact() && !props.readOnly);
   const cells = createStableCells(() => props.cells);
   let element: HTMLDivElement | undefined;
   const root = (): HTMLDivElement | undefined => element;

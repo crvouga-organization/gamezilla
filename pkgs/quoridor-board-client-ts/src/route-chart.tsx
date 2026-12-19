@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { createMemo } from 'solid-js';
 
+/** Plots South’s signed lead in steps, in move order, against a tied-race baseline. */
 export function RouteChart(props: { leads: readonly number[] }) {
   const points = createMemo(() => {
     const scale = Math.max(1, ...props.leads.map(Math.abs));

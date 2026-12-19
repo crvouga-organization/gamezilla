@@ -7,18 +7,18 @@
       "$description": "The table canvas (`--bg`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.1059, 0.102, 0.1216],
+        "components": [0.0627, 0.0667, 0.098],
         "alpha": 1,
-        "hex": "#1b1a1f"
+        "hex": "#101119"
       }
     },
     "surface1": {
       "$description": "Lowest raised plastic: panels, cards (`--surface-1`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.149, 0.1451, 0.1725],
+        "components": [0.1333, 0.1373, 0.1804],
         "alpha": 1,
-        "hex": "#26252c"
+        "hex": "#22232e"
       }
     },
     "surface2": {
@@ -43,9 +43,9 @@
       "$description": "Inset wells: counters, toggle tracks, inputs (`--well`).",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.0784, 0.0745, 0.0941],
+        "components": [0.0471, 0.051, 0.0784],
         "alpha": 1,
-        "hex": "#141318"
+        "hex": "#0c0d14"
       }
     },
     "primary": {

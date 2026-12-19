@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web';
+import { For } from 'solid-js';
 import { CellGridBoard, type CellGridCell } from './cell-grid-board';
-import { TileBoard } from './tile-board';
+import styles from './counting-track.module.css';
 
 type PuzzleBoardMarks = {
   readonly wrong: string | null;
@@ -116,27 +117,31 @@ export function ChessDiagram(props: ChessDiagramProps): JSX.Element {
   );
 }
 
-const TRACK_COLUMNS = 4;
 /** Represent the count required to reach a positive target. */
 export function CountingTrack(props: {
   target: number;
+  current?: number;
   testId: string;
 }): JSX.Element {
-  const target = () => props.target;
-  const rows = () => Math.ceil((target() + 1) / TRACK_COLUMNS);
+  const steps = () =>
+    Array.from({ length: props.target + 1 }, (_, step) => step);
   return (
-    <TileBoard
-      label={`Count from 0 to ${target()}`}
-      testId={props.testId}
-      columns={TRACK_COLUMNS}
-      rows={rows()}
-      tiles={Array.from({ length: rows() * TRACK_COLUMNS }, (_, index) => ({
-        terrain: index <= target() ? ('open' as const) : ('none' as const),
-        marked: index === target(),
-        label: String(index),
-      }))}
-      pieces={[{ id: 'counter', column: 0, row: 0, glyph: '0', tone: 'actor' }]}
-      disabled
-    />
+    <div
+      class={styles['track']}
+      role="img"
+      aria-label={`Count from 0 to ${props.target}`}
+      data-testid={props.testId}
+    >
+      <For each={steps()}>
+        {(step) => (
+          <span
+            class={styles['step']}
+            data-current={String(step === (props.current ?? 0))}
+          >
+            {step}
+          </span>
+        )}
+      </For>
+    </div>
   );
 }

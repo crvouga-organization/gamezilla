@@ -91,16 +91,22 @@ function collectScenarios(options: {
   readonly changedFiles?: readonly string[];
   readonly limit?: number;
 }): ScreenScenarioSpec[] {
+  const eligible = options.stories.filter((story) =>
+    matchesScopeAndPattern(story, options.scope, options.pattern)
+  );
   const changedStoryIds =
-    options.changedFiles && options.changedFiles.length > 0
-      ? matchChangedStoryIds(options.changedFiles, options.stories)
+    options.changedFiles &&
+    options.changedFiles.length > 0 &&
+    options.changedFiles.every(
+      (file) =>
+        file.endsWith('.stories.tsx') ||
+        /^libs\/[^/]+-client-ts\/src\//.test(file)
+    )
+      ? matchChangedStoryIds(options.changedFiles, eligible)
       : null;
   const scenarios: ScreenScenarioSpec[] = [];
-  for (const story of options.stories) {
-    if (!matchesScopeAndPattern(story, options.scope, options.pattern)) {
-      continue;
-    }
-    if (changedStoryIds && !changedStoryIds.has(story.id)) continue;
+  for (const story of eligible) {
+    if (changedStoryIds?.size && !changedStoryIds.has(story.id)) continue;
     for (const scenario of expandVisualScenarios(story)) {
       scenarios.push({
         key: `${story.id}${scenario.suffix}`,
@@ -237,7 +243,6 @@ export async function prepareManifest(options: {
   readonly changedFiles?: readonly string[];
   readonly limit?: number;
 }): Promise<UiQualityManifest> {
-  const models = await ensureUiClipModels(options.modelDir);
   const stories = readStoryCatalog(resolve(options.storybookDir, 'index.json'));
   const specs = collectScenarios({
     stories,
@@ -246,6 +251,12 @@ export async function prepareManifest(options: {
     ...(options.changedFiles ? { changedFiles: options.changedFiles } : {}),
     ...(options.limit !== undefined ? { limit: options.limit } : {}),
   });
+  if (specs.length === 0) {
+    throw new Error(
+      'No Storybook scenarios matched the requested UI quality scope and filters.'
+    );
+  }
+  const models = await ensureUiClipModels(options.modelDir);
   const uniquePrompts = new Set<string>([
     ...buildScoringPrompts(),
     ...buildDefectPrompts(),
@@ -295,12 +306,17 @@ if (import.meta.main) {
       },
       scope: { type: 'string', default: 'screens' },
       pattern: { type: 'string' },
+      'changed-list': { type: 'string' },
       limit: { type: 'string' },
     },
   });
   const scope: UiClipScope = values.scope === 'all' ? 'all' : 'screens';
   const limit = values.limit ? Number(values.limit) : undefined;
+  const changedFiles = values['changed-list']
+    ? readFileSync(values['changed-list'], 'utf8').split('\0').filter(Boolean)
+    : [];
   const manifest = await prepareManifest({
+    changedFiles,
     storybookDir: resolve(values['storybook-dir']),
     modelDir: resolve(values['model-dir']),
     outPath: resolve(values.out),

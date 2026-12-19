@@ -333,5 +333,83 @@ function wordTilesSearch(players: 3 | 4): Story {
     },
   };
 }
-export const WordTilesThree: Story = wordTilesSearch(3);
-export const WordTilesFour: Story = wordTilesSearch(4);
+export const WordTilesThree: Story = { ...wordTilesSearch(3) };
+export const WordTilesFour: Story = { ...wordTilesSearch(4) };
+
+const DAILY_LIMIT = {
+  subject: 'quota',
+  title: "You've used today's free games",
+  body: 'Your daily games reset at midnight UTC. Plus includes unlimited matched games.',
+  dataSet: { testid: 'multiplayer-command-denial', reason: 'quota_exhausted' },
+} as const;
+
+const WATCH_LABEL = 'Watch an ad for 3 more games today';
+
+/** The player can choose a reward without opening the subscription plans. */
+export const RewardOrPlus: Story = {
+  args: {
+    ...TIMED,
+    commandDenial: {
+      ...DAILY_LIMIT,
+      action: { label: 'See Plus plans', onPress: fn() },
+    },
+    watchAd: { label: WATCH_LABEL, onPress: fn() },
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('multiplayer-find-forward')
+    ).toBeVisible();
+    await userEvent.click(await canvas.findByTestId('multiplayer-watch-ad'));
+    await expect(args.watchAd?.onPress).toHaveBeenCalledTimes(1);
+    await expect(args.commandDenial?.action?.onPress).not.toHaveBeenCalled();
+  },
+};
+
+/** No subscription is available on this device. */
+export const RewardOnly: Story = {
+  args: {
+    ...TIMED,
+    commandDenial: DAILY_LIMIT,
+    watchAd: { label: WATCH_LABEL, onPress: fn() },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('multiplayer-watch-ad')
+    ).toBeVisible();
+    await expect(canvas.queryByTestId('multiplayer-find')).toBeNull();
+    await expect(canvas.queryByTestId('multiplayer-find-forward')).toBeNull();
+  },
+};
+
+/** The reward failed and the player can try again. */
+export const RewardFailed: Story = {
+  args: {
+    ...TIMED,
+    commandDenial: {
+      ...DAILY_LIMIT,
+      body: 'The ad or reward could not be completed. Try again or come back at midnight UTC.',
+    },
+    watchAd: { label: WATCH_LABEL, onPress: fn() },
+  },
+};
+
+/** An offer has not loaded. The player can still review plans. */
+export const PlansOnly: Story = {
+  args: {
+    ...TIMED,
+    commandDenial: {
+      ...DAILY_LIMIT,
+      action: { label: 'See Plus plans', onPress: fn() },
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId('multiplayer-find-forward')
+    );
+    await expect(args.commandDenial?.action?.onPress).toHaveBeenCalledTimes(1);
+    await expect(canvas.queryByTestId('multiplayer-watch-ad')).toBeNull();
+  },
+};

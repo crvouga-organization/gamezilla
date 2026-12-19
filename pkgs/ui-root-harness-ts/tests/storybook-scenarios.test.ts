@@ -24,6 +24,25 @@ test('storybook app bar viewport matrix captures where the app bar exists', () =
   ]);
 });
 
+test('custom story ids and untagged space views match the UI quality viewport matrix', () => {
+  for (const story of [
+    {
+      id: 'tools-session-workspace--linked-document',
+      title: 'Templates/Inspector/Application',
+    },
+    { id: 'space-people-row--states', title: 'Organisms/Space/SpacePeopleRow' },
+  ]) {
+    expect(
+      visualScenarios({ ...APP_BAR, ...story, tags: [] }).map((s) => s.width)
+    ).toEqual([390, 1440]);
+  }
+  expect(
+    visualScenarios({ ...APP_BAR, id: 'tools-custom--desktop' }).map(
+      (s) => s.width
+    )
+  ).toEqual([1440]);
+});
+
 test('storybook untagged chrome retains its existing responsive coverage', () => {
   for (const id of ['screens-shell-tab-bar--spaces-current']) {
     expect([

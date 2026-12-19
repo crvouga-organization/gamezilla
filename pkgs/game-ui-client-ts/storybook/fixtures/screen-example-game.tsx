@@ -9,11 +9,16 @@ import { Button } from '@pkgs/ui-root-client-ts/button';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For } from 'solid-js';
 
-export function ScreenExampleBoard(): JSX.Element {
+export function ScreenExampleBoard(
+  props: { square?: boolean } = {}
+): JSX.Element {
   const [selected, setSelected] = createSignal<number[]>([]);
   return (
     <div
-      class="grid grid-cols-3 gap-2 p-4 bg-surface-muted"
+      class={[
+        'grid grid-cols-3 gap-2 p-4 bg-surface-muted',
+        props.square && 'aspect-square grid-rows-3 [&>button]:h-full',
+      ]}
       role="group"
       aria-label="Example board"
     >
@@ -39,7 +44,9 @@ export function ScreenExampleBoard(): JSX.Element {
   );
 }
 
-export function ScreenExampleStage(): JSX.Element {
+export function ScreenExampleStage(
+  props: { square?: boolean } = {}
+): JSX.Element {
   return (
     <GameBoardStage
       players={
@@ -49,7 +56,7 @@ export function ScreenExampleStage(): JSX.Element {
         </GamePlayerRail>
       }
     >
-      <ScreenExampleBoard />
+      <ScreenExampleBoard {...props} />
     </GameBoardStage>
   );
 }

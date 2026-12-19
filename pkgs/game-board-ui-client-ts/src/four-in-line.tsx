@@ -269,6 +269,7 @@ export function FourInLine(props: TurnProps): JSX.Element {
   );
 }
 
+/** Shows the board with a rating for each supplied column, hiding the chart when no choices remain. */
 export function ColumnRatings(props: {
   children: JSX.Element;
   choices: readonly {
