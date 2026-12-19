@@ -33,7 +33,6 @@
     "@capacitor/share": "9.0.2",
     "@capgo/capacitor-updater": "9.1.2",
     "@libs/app-root-client-ts": "workspace:*",
-    "@libs/game-matchmaking-client-ts": "workspace:*",
     "@libs/product-brand-shared-ts": "workspace:*",
     "@libs/product-identity-shared-ts": "workspace:*",
     "@libs/runtime-client-ts": "workspace:*",

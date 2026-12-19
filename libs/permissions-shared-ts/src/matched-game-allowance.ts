@@ -40,6 +40,15 @@ export async function eligibleRewardOwner(
   return subject.roles.includes(ROLE.planFree) ? actor.myId : null;
 }
 
+export function begunGamesSql(ownerId: string) {
+  return sql<{
+    created_at: unknown;
+    outcome: string;
+  }>`SELECT created_at, outcome FROM chess_multiplayer_games
+    WHERE (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId})
+      AND outcome <> ${'aborted'} AND deleted_at IS NULL`;
+}
+
 export function rewardRows(ownerId: string) {
   return sql<{ amount: number; consumed_at: string }>`
     SELECT amount, consumed_at FROM permissions_quota_ledger

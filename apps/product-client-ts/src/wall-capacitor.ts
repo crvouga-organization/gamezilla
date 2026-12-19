@@ -3,9 +3,9 @@ import { AdMob, AdmobConsentStatus } from '@capacitor-community/admob';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import { setAdPrivacy } from '@libs/app-root-client-ts/ad-privacy';
 import type { PlatformPorts } from '@libs/app-root-client-ts/wall-client-env';
-import { registerRewardProvider } from '@libs/game-matchmaking-client-ts/reward-provider';
 import { webOrigin } from '@libs/product-identity-shared-ts/brand-hosts';
 import { createCapacitorPlatform } from '@pkgs/device-capacitor-client-ts/wall-capacitor';
+import { registerRewardProvider } from '@pkgs/device-client-ts/reward-provider';
 import { createMobilePlatform } from '@pkgs/ui-shell-client-ts/browser-entry';
 import { localLink } from './mobile-links';
 

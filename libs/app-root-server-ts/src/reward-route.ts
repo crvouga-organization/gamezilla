@@ -6,12 +6,12 @@ import {
 } from '@libs/app-root-shared-ts/reward-sellers';
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
 import { appAuth } from '@libs/auth-shared-ts/auth-context';
-import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
 import {
   ledgerTimeMs,
   unitsSince,
 } from '@libs/permissions-shared-ts/ledger-time';
 import {
+  begunGamesSql,
   eligibleRewardOwner,
   MATCH_REWARD,
   rewardRows,
@@ -126,10 +126,12 @@ export async function issueRewardTicket(
     typeof request === 'string' ? { id: request, web: false } : request;
   const day = Math.floor(now / DAY) * DAY;
   const [starts, rewards] = await Promise.all([
-    new MultiplayerGameRepository(db).begunAt(owner),
+    db.query(begunGamesSql(owner)),
     db.query(rewardRows(owner)),
   ]);
-  const used = starts.filter((at) => ledgerTimeMs(at) >= day).length;
+  const used = starts.filter(
+    (row) => ledgerTimeMs(row.created_at) >= day
+  ).length;
   const earned = unitsSince(rewards, day);
   if ((web && earned > 0) || used < FREE_MATCHED_GAMES_PER_DAY + earned)
     return null;

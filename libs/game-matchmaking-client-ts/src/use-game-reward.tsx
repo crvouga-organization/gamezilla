@@ -9,12 +9,11 @@ import {
 } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { t } from '@lingui/core/macro';
+import { rewardProvider } from '@pkgs/device-client-ts/reward-provider';
 import { useHttpClient } from '@pkgs/http-client-client-ts/solid';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { createEffect, createSignal } from 'solid-js';
-
-import { rewardProvider } from './reward-provider';
 import { playH5Reward } from './wall-h5-reward';
 export function useGameReward(
   denial: () => Decision | null,

@@ -176,7 +176,6 @@
         "@capacitor/share": "9.0.2",
         "@capgo/capacitor-updater": "9.1.2",
         "@libs/app-root-client-ts": "workspace:*",
-        "@libs/game-matchmaking-client-ts": "workspace:*",
         "@libs/product-brand-shared-ts": "workspace:*",
         "@libs/product-identity-shared-ts": "workspace:*",
         "@libs/runtime-client-ts": "workspace:*",
@@ -730,7 +729,6 @@
         "@libs/auth-server-ts": "workspace:*",
         "@libs/auth-shared-ts": "workspace:*",
         "@libs/db-shared-ts": "workspace:*",
-        "@libs/game-matchmaking-shared-ts": "workspace:*",
         "@libs/moderation-shared-ts": "workspace:*",
         "@libs/observability-shared-ts": "workspace:*",
         "@libs/permissions-server-ts": "workspace:*",
@@ -767,6 +765,7 @@
       },
       "devDependencies": {
         "@libs/billing-shared-ts": "workspace:*",
+        "@libs/game-matchmaking-shared-ts": "workspace:*",
         "@opentelemetry/sdk-metrics": "catalog:",
         "@opentelemetry/sdk-trace-base": "catalog:",
         "@pkgs/db-schema-root-shared-ts": "workspace:*",

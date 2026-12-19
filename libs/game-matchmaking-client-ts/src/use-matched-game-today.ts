@@ -1,6 +1,6 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { begunGamesSql } from '@libs/game-matchmaking-shared-ts/game-repository';
 import { useMatchedGameAllowance } from '@libs/permissions-client-ts/use-can';
+import { begunGamesSql } from '@libs/permissions-shared-ts/matched-game-allowance';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 
 export function useMatchedGameToday() {
