@@ -45,6 +45,9 @@
   .host:has([data-bottom-chrome="commands"]) {
     --toast-chrome-lift: calc(var(--ui-bar-height) + var(--ui-space-4));
   }
+  .host:has([data-bottom-chrome="commands-tools"]) {
+    --toast-chrome-lift: calc(7rem + var(--ui-space-2));
+  }
   .host:has([data-bottom-chrome="bar"]) {
     --toast-chrome-lift: calc(var(--ui-bar-height) + var(--ui-space-5));
   }
@@ -65,11 +68,6 @@
       var(--toast-chrome-lift) +
       var(--toast-dock-lift)
     );
-  }
-  .host[data-placement="bottom"]:has(
-    > [data-placement="above-commands"]:first-child
-  ) {
-    --toast-lift: calc(var(--toast-safe-bottom) + 136px);
   }
   .host[data-placement="bottom"]:has([data-placement="above-actions"]) {
     --toast-lift: calc(
@@ -106,7 +104,16 @@
     top: 100%;
     transform: translateY(calc(-100% - var(--toast-lift)));
     flex-direction: column-reverse;
-    --toast-lift: calc(var(--toast-safe-bottom) + 136px);
+    --toast-lift: calc(
+      var(--toast-safe-bottom) +
+      var(--ui-bar-height) +
+      var(--ui-space-4)
+    );
+  }
+  .host[data-placement="bottom"]:has(
+    [data-placement="above-commands"][data-bottom-actions][data-bottom-chrome="commands-tools"]
+  ) {
+    --toast-lift: calc(var(--toast-safe-bottom) + 7rem + var(--ui-space-2));
   }
 }
 .item {
