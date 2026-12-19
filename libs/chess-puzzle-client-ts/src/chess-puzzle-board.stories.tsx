@@ -4,6 +4,7 @@ import {
   type PuzzlePlayStoryArgs,
   renderPuzzlePlayScene,
   STORY_LINE,
+  StoryFeedThemes,
   withScreenFrame,
 } from '@libs/game-puzzle-client-ts/puzzle-screen-story.example';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -24,7 +25,10 @@ import {
   withChessPreferences,
   withChessPuzzleBoardContext,
 } from './chess-puzzle-story.example';
+import { chessFeedThemes } from './chess-puzzles-client';
+import { ChessStudy } from './chess-study';
 import { puzzleRectangle } from './puzzle-rectangle.example';
+import { START } from './study-lines';
 
 function viewOverride(value: unknown): Partial<PuzzlePlayStoryArgs> {
   if (typeof value !== 'object' || value === null || Array.isArray(value))
@@ -170,5 +174,135 @@ export const KeyboardHelp: Story = {
     await expect(
       canvas.getByText('Arrows to move, Enter to choose, Escape to cancel.')
     ).toBeVisible();
+  },
+};
+
+export const StudyAnalysis: Story = {
+  decorators: [withChessPreferences({})],
+  render: () => <ChessStudy position={START} onExit={() => undefined} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await canvas.findByTestId('study-lines'));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Show engine' })
+    );
+    await waitFor(async () => {
+      await expect(canvas.getByText(/White’s perspective/)).toBeVisible();
+      await expect(
+        canvas.getByRole('img', { name: /Evaluation from White’s perspective/ })
+      ).toBeVisible();
+      await expect(
+        canvas.getAllByRole('button', { name: /^[+−-]?\d+\.\d+ ·/ })
+      ).toHaveLength(2);
+    });
+  },
+};
+
+export const TimedPractice: Story = {
+  decorators: [withChessPreferences({})],
+  render: () => <ChessStudy position={START} onExit={() => undefined} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await canvas.findByTestId('study-lines'));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Three-minute rush' })
+    );
+    const knight = await canvas.findByRole('button', {
+      name: /^d5, White knight/,
+    });
+    knight.focus();
+    await userEvent.keyboard('{Enter}{ArrowUp}{ArrowUp}{ArrowRight}{Enter}');
+    await expect(await canvas.findByText(/Opponent replying/)).toBeVisible();
+    canvasElement.dispatchEvent(
+      new CustomEvent('advance-story-time', { detail: 180000 })
+    );
+    await expect(await canvas.findByText('Time’s up')).toBeVisible();
+    await expect(canvas.getByText(/Solved 0 · Streak 0/)).toBeVisible();
+  },
+};
+
+export const Chess960: Story = {
+  decorators: [withChessPreferences({})],
+  render: () => <ChessStudy position={START} onExit={() => undefined} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    const press = async (name: string) =>
+      userEvent.click(await canvas.findByRole('button', { name }));
+    await userEvent.click(await canvas.findByTestId('study-lines'));
+    await press('Set up Chess960');
+    await press('Start Chess960');
+    await press('Castle kingside');
+    await expect(
+      await canvas.findByRole('button', { name: /^g1, White king/ })
+    ).toBeVisible();
+    await press('Undo move');
+    await expect(
+      await canvas.findByRole('button', { name: /^f1, White king/ })
+    ).toBeVisible();
+  },
+};
+
+export const TacticResults: Story = {
+  decorators: [withChessPreferences({})],
+  render: () => <ChessStudy onExit={() => undefined} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Hint' }));
+    await userEvent.click(await canvas.findByTestId('study-lines'));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Tactic results' })
+    );
+    await expect(
+      await canvas.findByRole('button', { name: /Royal fork · 0\/1/ })
+    ).toBeVisible();
+  },
+};
+
+export const StudyBot: Story = {
+  decorators: [withChessPreferences({})],
+  render: () => <ChessStudy position={START} onExit={() => undefined} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    const press = async (name: string) =>
+      userEvent.click(await canvas.findByRole('button', { name }));
+    await userEvent.click(await canvas.findByTestId('study-lines'));
+    await press('Play bot from here');
+    const pawn = await canvas.findByRole('button', { name: /^e2, White pawn/ });
+    pawn.focus();
+    await userEvent.keyboard('{Enter}{ArrowUp}{ArrowUp}{Enter}');
+    await expect(await canvas.findByText(/Opponent replying/)).toBeVisible();
+    canvasElement.dispatchEvent(
+      new CustomEvent('advance-story-time', { detail: 500 })
+    );
+    await expect(await canvas.findByText('White to move')).toBeVisible();
+    await expect(
+      await canvas.findByRole('button', { name: /^e5, Black pawn/ })
+    ).toBeVisible();
+    await press('Take back turn');
+    await press('Switch to Counterplay');
+    await expect(
+      await canvas.findByRole('button', { name: 'Switch to Classical' })
+    ).toBeVisible();
+    await expect(
+      await canvas.findByRole('button', { name: /^e2, White pawn/ })
+    ).toBeVisible();
+  },
+};
+
+export const OpeningDrills: Story = {
+  render: () => <StoryFeedThemes themes={chessFeedThemes} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByText('Any theme'));
+    const field = await canvas.findByPlaceholderText('Search themes…');
+    await userEvent.type(field, 'Sicilian');
+    await userEvent.click(
+      await canvas.findByText('Opening · Sicilian Defense')
+    );
+    await userEvent.clear(field);
+    await userEvent.type(field, 'fork');
+    await userEvent.click(await canvas.findByText('Fork'));
+    await expect(await canvas.findByText('2 chosen')).toBeInTheDocument();
+    await userEvent.clear(field);
   },
 };

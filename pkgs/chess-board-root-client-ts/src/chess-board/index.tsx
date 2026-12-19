@@ -102,6 +102,7 @@ type Position = Pick<
 } & (
     | {
         activity: 'match' | 'lesson';
+        player?: 'white' | 'black' | undefined;
         guide?: { from: Square; to: Square } | null | undefined;
         interactive: boolean;
         onMove: NonNullable<ChessBoardProps['onMove']>;
@@ -109,6 +110,7 @@ type Position = Pick<
       }
     | {
         activity: 'study' | 'practice';
+        variantStudy?: boolean | undefined;
         candidates: readonly { from: Square; to: Square }[];
         interactive: boolean;
         onMove: NonNullable<ChessBoardProps['onMove']>;
@@ -152,22 +154,48 @@ function annotations(position: Position) {
 
 function annotationPermission(activity: ChessActivity) {
   if (activity === 'practice') return false;
-  if (activity === 'study') return true;
+  if (activity === 'study' || activity === 'match' || activity === 'review')
+    return true;
   return undefined;
+}
+
+function positionGuidance(
+  activity: ChessActivity,
+  screen:
+    | ReturnType<NonNullable<ReturnType<typeof useOptionalBreakpoint>>>
+    | undefined
+) {
+  return guidancePolicy(
+    activity,
+    screen === undefined || screen === 'mobile'
+      ? 'mobile'
+      : getLayoutMode(screen)
+  );
+}
+
+function premoveSeat(props: Position, enabled: boolean) {
+  return props.activity === 'match' && !props.onBrowse && enabled
+    ? props.player
+    : undefined;
+}
+
+function acceptsInput(props: Position, player: ReturnType<typeof premoveSeat>) {
+  if (props.interactive) return true;
+  return (
+    player !== undefined &&
+    props.fen.split(' ')[1] === (player === 'white' ? 'b' : 'w')
+  );
 }
 
 /** A synchronized chess position with explicit ownership of input, study annotations and replay. */
 export function ChessPosition(props: Position): JSX.Element {
   const breakpoint = useOptionalBreakpoint();
-  const guidance = createMemo(() => {
-    const screen = props.activity === 'solve' ? breakpoint?.() : undefined;
-    return guidancePolicy(
+  const guidance = createMemo(() =>
+    positionGuidance(
       props.activity,
-      screen === undefined || screen === 'mobile'
-        ? 'mobile'
-        : getLayoutMode(screen)
-    );
-  });
+      props.activity === 'solve' ? breakpoint?.() : undefined
+    )
+  );
   const settings = createMemo(() =>
     chessBoardLookProps(props.preferences, {
       animated: !('progression' in props) || props.progression !== 'jump',
@@ -177,6 +205,7 @@ export function ChessPosition(props: Position): JSX.Element {
           : null,
     })
   );
+  const seat = () => premoveSeat(props, settings().premoves);
   const match = () => props.activity === 'match' || props.activity === 'lesson';
   const puzzle = () =>
     props.activity === 'solve' || props.activity === 'review';
@@ -184,8 +213,9 @@ export function ChessPosition(props: Position): JSX.Element {
     <ChessBoard
       fen={props.fen}
       fenSyncKey={props.fenSyncKey}
+      variantStudy={props.activity === 'study' && props.variantStudy}
       orientation={props.orientation}
-      interactive={props.interactive ?? false}
+      interactive={acceptsInput(props, seat())}
       onBrowse={props.onBrowse}
       onMove={props.onMove}
       onSelectionChange={props.onSelectionChange}
@@ -200,11 +230,14 @@ export function ChessPosition(props: Position): JSX.Element {
       arrival={props.arrival}
       sound={'silent' in props && props.silent ? false : undefined}
       endSound={puzzle() ? undefined : false}
-      premoves={puzzle() ? undefined : false}
+      premoves={seat()}
       autoPromoteQueen={match() && settings().autoPromoteQueen}
       showCoordinates={settings().showCoordinates}
+      coordinatePlacement={settings().coordinatePlacement}
       highlightLastMove={settings().highlightLastMove}
       highlightLegalMoves={settings().highlightLegalMoves}
+      theme={settings().theme}
+      pieceSet={settings().pieceSet}
       animations={settings().animations}
       animationDurationMs={settings().animationDurationMs}
       showGuidance={guidance().enabled}

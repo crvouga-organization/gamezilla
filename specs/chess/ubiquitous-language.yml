@@ -102,6 +102,46 @@ terms:
       Where a space's host picks the game the space plays, and where everyone
       in the space starts.
 
+  - term: first-try solve
+    definition: >-
+      Completing a Study tactic without a hint or a wrong move. Each attempt
+      counts once. Starting over begins a new attempt. The tactic results list
+      orders attempted exercises by the fraction solved on the first try.
+  - term: take back turn
+    definition: >-
+      In Study against a local bot, restore the position just before the
+      person's last move, including the castling rights and check counts.
+      Cancel a pending reply or undo the completed reply along with that move.
+      The line played before the bot joined stays intact.
+  - term: Study
+    definition: >-
+      A local board where one person can play both sides, try a variation,
+      practise a line, or exchange a position or game. Study never changes a rating.
+  - term: opening repertoire
+    definition: >-
+      A set of replies the local bot prefers from the ordinary starting board.
+      Classical meets e4 with e5 and d4 with d5. Counterplay meets e4 with c5
+      and d4 with Nf6. Outside the known lines the bot searches for a move.
+  - term: evaluation bar
+    definition: >-
+      A guide next to the suggested moves in standard Study. The light part
+      grows when the top line favours White. The score is in pawns from
+      White’s perspective, or names the side with a forced mate and its distance.
+  - term: Chess960
+    definition: >-
+      A Study game starting from one of 960 numbered layouts. The bishops
+      start on opposite colours and the king starts between the two rooks.
+      Castling ends with the king on c and rook on d, or king on g and rook
+      on f. Neither piece may have moved and the king must have a safe path.
+      A saved game identifies castling rights by the original rook files.
+  - term: King of the Hill
+    definition: >-
+      A Study game where a legal king move to d4, e4, d5 or e5 also wins.
+      Bare kings can still race to the centre.
+  - term: Three-Check
+    definition: >-
+      A Study game where delivering a third check also wins. Rewinding a
+      move restores the check count and each count matters for repetition.
   - term: chess choices
     definition: >-
       Chess's own starting point in a space, between the game choice and the

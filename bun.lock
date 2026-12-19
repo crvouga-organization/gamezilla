@@ -1215,6 +1215,7 @@
         "@lingui/core": "catalog:",
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/chess-board-root-client-ts": "workspace:*",
+        "@pkgs/chess-companion-shared-ts": "workspace:*",
         "@pkgs/chess-rules-shared-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/game-ui-client-ts": "workspace:*",

@@ -3,6 +3,8 @@ Feature: Flip the multiplayer board
   When a person wants to see their multiplayer game from the other side,
   they want to flip the board on their own device, so they can look at the
   game as their multiplayer opponent does without changing it.
+  Flipping changes only the view. A waiting player can still queue only their own pieces.
+  A watcher cannot queue a reply.
 
   Rule: A person or a watcher can flip the board to see it from the other side and flip it back, and the two people's names, multiplayer ratings and multiplayer clocks change places with it
     No counter-example: flipping the board is open to everyone who has the multiplayer board in front of them.
