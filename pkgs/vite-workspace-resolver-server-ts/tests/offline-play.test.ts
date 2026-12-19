@@ -67,7 +67,7 @@ function createWorkerHarness(mockFetch: () => Promise<Response>) {
   };
   const sandbox = {
     self: {
-      location: { origin: 'https://gamezilla.app' },
+      location: { origin: 'https://example.test' },
       addEventListener: (type: string, fn: (event: unknown) => void) => {
         listeners.set(type, fn);
       },
@@ -118,7 +118,7 @@ test('offline worker retries transient 503 asset fetches and caches the recovere
   let responsePromise: Promise<Response> | undefined;
   listeners.get('fetch')?.({
     request: new Request(
-      'https://gamezilla.app/assets/retained-chunk-abcdef12.js'
+      'https://example.test/assets/retained-chunk-abcdef12.js'
     ),
     respondWith: (p: Promise<Response>) => {
       responsePromise = p;
