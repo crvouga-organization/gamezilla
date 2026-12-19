@@ -1,0 +1,4 @@
+{
+  "summary": "The factory manager only learned that a provider had no usage after a worker failed, and it was forbidden to relaunch that item on another candidate in the same sweep. A worker launched on Grok died with 'Internal error' before doing any work, was left in place, and was later resumed on a provider that was not a candidate. Every launch now runs a launch check: a start that fails moves the item to the next unblocked candidate in the same sweep with a fresh thread, and a failed worker is never resumed or reconfigured onto another provider.",
+  "regressionTest": "libs/tools-harness-ts/scripts/factory-manager.test.ts"
+}
