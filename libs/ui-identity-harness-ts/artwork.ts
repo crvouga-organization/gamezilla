@@ -113,3 +113,27 @@ export async function renderBrandImage(
     ? iconContainer(png, artifact.width)
     : png;
 }
+export const videoPalette = {
+  board: '#090a1c',
+  ink: '#111227',
+  marker: '#15142a',
+  court: '#202943',
+  darkSquare: '#222845',
+  tile: '#242741',
+  lightSquare: '#303757',
+  track: '#353551',
+  divider: '#424d74',
+  wall: '#515878',
+  blue: '#54eaff',
+  green: '#83f68b',
+  purple: '#a886ff',
+  muted: '#b6b8da',
+  red: '#c72d55',
+  hint: '#eeeefa',
+  pink: '#ff5983',
+  headline: '#ff719b',
+  orange: '#ff944c',
+  gold: '#ffda54',
+  white: '#ffffff',
+  font: 'DejaVu Sans',
+};
