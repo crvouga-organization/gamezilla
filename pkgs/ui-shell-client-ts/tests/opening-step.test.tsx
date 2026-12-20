@@ -36,3 +36,17 @@ test('after the landing page opens, session setup still waits for the toolbar to
     dispose();
   }
 });
+
+test('a host without a browser opening mounts the session immediately', () => {
+  const host = document.createElement('div');
+  const dispose = render(
+    () => <OpeningStep afterReveal>Session</OpeningStep>,
+    host
+  );
+  try {
+    flush();
+    expect(host.textContent).toBe('Session');
+  } finally {
+    dispose();
+  }
+});

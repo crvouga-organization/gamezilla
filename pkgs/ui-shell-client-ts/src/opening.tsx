@@ -61,7 +61,6 @@ const PASS_THROUGH_OPENING: Opening = {
   quietActivity: () => false,
   afterReveal: (callback) => callback(),
   stage: (run) => run(),
-  step: (run) => run(),
 };
 
 type Startup = Pick<Opening, 'afterReveal' | 'quietActivity' | 'queryTimers'>;
