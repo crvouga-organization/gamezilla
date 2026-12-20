@@ -73,6 +73,8 @@ jobs:
           bunx cap sync android
       - uses: ./.github/actions/android-low-end
         id: emulator
+        env:
+          LP_NUM_THREADS: "2"
       - name: Build both APKs before measuring input
         working-directory: apps/product-client-ts/android
         run: |
