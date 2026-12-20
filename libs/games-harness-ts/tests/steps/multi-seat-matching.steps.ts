@@ -24,16 +24,22 @@ import { isMultiplayerGame } from './memo-guards';
 
 const PEOPLE = ['alice', 'bob', 'carol', 'dave'] as const;
 
+async function newMatch(w: HarnessWorld, clock?: string) {
+  await groupMatchedGame(w, {
+    people: readyPeople,
+    participants: PEOPLE,
+    timeControl: timeControlFor(w, clock),
+  });
+  expect((await matchedGameOf(w)).revision).toBe(0);
+}
+
+Given('Alice, Bob, Carol and Dave have a new four-player matched game', (w) =>
+  newMatch(w)
+);
+
 Given(
   'Alice, Bob, Carol and Dave have a new four-player matched game at 5+0',
-  async (w) => {
-    await groupMatchedGame(w, {
-      people: readyPeople,
-      participants: PEOPLE,
-      timeControl: timeControlFor(w, '5+0'),
-    });
-    expect((await matchedGameOf(w)).revision).toBe(0);
-  }
+  (w) => newMatch(w, '5+0')
 );
 
 Then(
@@ -64,25 +70,34 @@ Then(
   }
 );
 
-Given(
-  'Alice, Bob and Carol are seeking the same four-player game at 5+0',
-  async (w) => {
-    await readyPeople(w, PEOPLE);
-    for (const person of PEOPLE.slice(0, 3)) {
-      await searchFor(w, person, timeControlFor(w));
-      await w.s.advanceTime(1);
-    }
+async function firstThree(w: HarnessWorld, clock?: string) {
+  await readyPeople(w, PEOPLE);
+  for (const person of PEOPLE.slice(0, 3)) {
+    await searchFor(w, person, timeControlFor(w, clock));
+    await w.s.advanceTime(1);
   }
+}
+
+Given('Alice, Bob and Carol are seeking the same four-player game', (w) =>
+  firstThree(w)
 );
 
-When('Dave seeks that four-player game at {word}', async (w, clock: string) => {
+Given(
+  'Alice, Bob and Carol are seeking the same four-player game at 5+0',
+  (w) => firstThree(w, '5+0')
+);
+
+async function fourth(w: HarnessWorld, clock?: string) {
   await w.s.apply(
     findGameOpponent,
     'dave',
     turnGameOf(w).shared.id,
     timeControlFor(w, clock)
   );
-});
+}
+
+When('Dave seeks that same four-player game', (w) => fourth(w));
+When('Dave seeks that four-player game at {word}', fourth);
 
 Then(
   'all four people have one matched game with four distinct sides',
@@ -146,7 +161,7 @@ function finishedMatch(w: HarnessWorld): MultiplayerGame {
 }
 
 Then(
-  'all four people have a new matched game at the same clock choice',
+  'all four people have a new matched game with the same clock settings',
   async (w) => {
     const before = finishedMatch(w);
     const game = await groupBoards(
