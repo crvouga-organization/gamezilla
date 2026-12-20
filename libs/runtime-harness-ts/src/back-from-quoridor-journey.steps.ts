@@ -46,6 +46,13 @@ When('Alice confirms she wants to resign and go back', (w) =>
   w.journey.act('resignAndReturn', (ui) => tap(ui, 'game-back-confirm'))
 );
 
+When('Alice returns from the Classic Quoridor setup', (w) =>
+  w.journey.act('leaveQuoridorSetup', async (ui) => {
+    await expectVisible(ui, 'game-session-start');
+    await tap(ui, Handles.navBack);
+  })
+);
+
 Then("Alice sees the game's choices in the same space", async (w) => {
   await w.journey.act('observeGameChoices', async (ui) => {
     await expectVisible(ui, Handles.gameChoices);

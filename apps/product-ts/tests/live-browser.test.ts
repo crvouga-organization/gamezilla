@@ -6,7 +6,10 @@ import {
   readSyncResponseEvidence,
 } from '@apps/product-ts/browser-network-evidence';
 import { EVIDENCE_DIR, emulateOffline } from '@apps/product-ts/live-browser';
-import { openBrowserTab } from '@apps/product-ts/live-browser-tab';
+import {
+  adultJourneyEntry,
+  openBrowserTab,
+} from '@apps/product-ts/live-browser-tab';
 import { LIVE_CRASH_EVIDENCE_SCRIPT } from '@apps/product-ts/live-crash-evidence';
 import {
   createJourneyBoardCapture,
@@ -175,6 +178,10 @@ const FRESH_DESKTOP_TAB_COMMANDS = [
   {
     method: 'Page.addScriptToEvaluateOnNewDocument',
     params: { source: LIVE_CRASH_EVIDENCE_SCRIPT },
+  },
+  {
+    method: 'Page.addScriptToEvaluateOnNewDocument',
+    params: { source: adultJourneyEntry('https://web.example') },
   },
   { method: 'Network.enable', params: undefined },
   { method: 'Page.enable', params: undefined },
@@ -442,4 +449,38 @@ test('a handled product crash records its message, stack and cause in browser ev
     stack: error.stack,
     cause: 'Error: saved row unavailable',
   });
+});
+
+test('adult online scenarios use the visible entry controls on the app origin only', () => {
+  const chosen: string[] = [];
+  const script = adultJourneyEntry('https://web.example');
+  const window = {};
+  const entry = {
+    querySelector: (selector: string) => ({
+      click: () => chosen.push(selector),
+    }),
+  };
+  const document = {
+    addEventListener: (_type: string, listener: () => void) => listener(),
+    querySelector: (selector: string) =>
+      selector === '[data-play-choice]' ? entry : null,
+  };
+  const top = Object.assign(window, { top: window });
+  runInNewContext(script, {
+    document,
+    window: top,
+    location: { origin: 'https://accounts.example' },
+  });
+  runInNewContext(script, {
+    document,
+    window: { top },
+    location: { origin: 'https://web.example' },
+  });
+  expect(chosen).toEqual([]);
+  runInNewContext(script, {
+    document,
+    window: top,
+    location: { origin: 'https://web.example' },
+  });
+  expect(chosen).toEqual(['summary', '[data-online-choice]']);
 });

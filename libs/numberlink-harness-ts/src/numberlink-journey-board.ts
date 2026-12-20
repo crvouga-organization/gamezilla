@@ -102,7 +102,15 @@ export async function drawNumberlinkJourneyRow(
   await board.get(`numberlink-board-cell-${first}`).key('arrowRight');
   await board.get(`numberlink-board-cell-${first + 1}`).key('arrowRight');
   await board.get(`numberlink-board-cell-${first + 2}`).key('enter');
-  await observeNumberlinkJourneyRow(device, row, true);
+  const connection = await labelBecomes(
+    device,
+    `numberlink-board-cell-${first + 1}`,
+    'connected'
+  );
+  if (!connection.ok)
+    throw new Error(
+      `Numberlink row ${row + 1} did not connect: ${connection.label}`
+    );
   await attempt
     .get('content-position-save-status')
     .expect.text('Progress saved on this device.', { ...device, exact: false });

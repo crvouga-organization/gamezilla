@@ -8121,6 +8121,7 @@
                       "specs/games/unfinished-game-return.feature",
                       "specs/ubiquitous-language.yml",
                       "specs/games/four-seat-matchmaking.feature",
+                      "specs/games/four-seat-clock-choices.feature",
                       "specs/games/finding-an-opponent-without-a-clock.feature",
                       "specs/games/matched-game-without-turns.feature"
                     ],

@@ -47,6 +47,7 @@ function ChessBoardProbe(args: {
   return (
     <div
       class={`box ${styles['probe']}`}
+      data-sensitive="true"
       data-testid={chessBoardProbeTestId(args.boardTestId())}
       aria-hidden="true"
     >

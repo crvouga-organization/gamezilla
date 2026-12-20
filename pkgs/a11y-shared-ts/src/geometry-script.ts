@@ -185,6 +185,7 @@ export const GEOMETRY_COLLECT_SCRIPT = `(function () {
       inline: c.inline,
       pressable: c.s.pointerEvents !== 'none',
       pannable: el.hasAttribute('data-pannable'),
+      pointUpHexagon: c.s.clipPath === 'polygon(50% 0px, 100% 25%, 100% 75%, 50% 100%, 0px 75%, 0px 25%)',
       viewControl: el.closest('[data-view-control]') !== null,
       layers: layersOf(el).map(function (layer) {
         if (!layerIds.has(layer)) layerIds.set(layer, layerIds.size);

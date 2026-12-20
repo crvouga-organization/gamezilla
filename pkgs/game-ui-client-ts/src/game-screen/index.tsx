@@ -1,6 +1,7 @@
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
 import { ScreenIntro } from '@pkgs/ui-root-client-ts/screen-intro';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
+import { createScrollStop } from '@pkgs/ui-root-client-ts/scroll-frame';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -51,6 +52,7 @@ export type GameScreenProps = {
 
 /** Shows a game session with its title, match details, and play area. */
 export function GameScreen(props: GameScreenProps): JSX.Element {
+  const scroll = createScrollStop();
   const facts = createScreenSlot(() => props.facts);
   return (
     <EmbeddedScreen
@@ -73,6 +75,8 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
         >
           <div
             class={componentStyles['heading']}
+            ref={scroll.ref}
+            tabindex={scroll.tabIndex()}
             data-game-heading
             data-component={props.headingComponent ?? 'GameHeading'}
             data-keep-title={String(props.keepTitle === true)}

@@ -144,7 +144,7 @@ function packs(id: string, name: string): Plan {
     },
   };
 }
-export async function find(d: Director, id: string) {
+export async function find(d: Director, id: string, family = id) {
   await hosting(d);
   await d.step(
     ['pool', 'Matchmaking', d.all],
@@ -152,7 +152,7 @@ export async function find(d: Director, id: string) {
     'Each player can search in the same pool',
     () =>
       d.together(d.all, async (p) => {
-        await openGameSetupInSpace(p.ui, id, 'multiplayer');
+        await openGameSetupInSpace(p.ui, id, 'multiplayer', family);
         if (id === 'pong' || id === 'hearts') await openMultiplayerFind(p.ui);
         else await chooseMultiplayerTimeControl(p.ui, '5+0');
         await p.see('multiplayer-find');
@@ -177,11 +177,11 @@ export async function find(d: Director, id: string) {
     async () => {
       await tapFindOpponent(d.actor(last).ui);
       await d.together(d.all, (p) => p.see('multiplayer-game'));
-      await checkSeats(d, id);
+      await checkSeats(d);
     }
   );
 }
-async function checkSeats(d: Director, id: string) {
+async function checkSeats(d: Director) {
   const key = await d
     .actor('A')
     .loc('multiplayer-game')
@@ -195,7 +195,7 @@ async function checkSeats(d: Director, id: string) {
         key
       );
       const seat =
-        id === 'hearts'
+        d.all.length > 2
           ? await p.loc('multiplayer-colour').innerText()
           : await p.loc('multiplayer-seat-near').getAttribute('data-side');
       if (!seat || seats.has(seat))

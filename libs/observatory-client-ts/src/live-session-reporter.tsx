@@ -8,6 +8,8 @@ import {
   LIVE_FRAME_INTERVAL_MS,
   LIVE_HEARTBEAT_MS,
 } from '@libs/observatory-shared-ts/live-session';
+import { useMyProfileId } from '@libs/profile-client-ts/public-use-my-profile-id';
+import { useProfileRow } from '@libs/profile-client-ts/public-use-profile-row';
 import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
 import { useHttpClient } from '@pkgs/http-client-client-ts/solid';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -40,9 +42,23 @@ function useLiveReportClient() {
   const config = useConfigService();
   const auth = useClientRequestAuth();
   const http = useHttpClient();
+  const profileId = useMyProfileId();
+  const profile = useProfileRow(profileId);
+  const account = useAccountIdRead();
   const screen = useScreenReport(() => [auth.sessionToken ?? '']);
   return createLiveReport({
-    screen,
+    screen: () => {
+      const row = profile.row();
+      if (
+        !account.isHydrated() ||
+        profile.isLoading() ||
+        row?.account_kind !== 'synthetic' ||
+        row.id !== profileId() ||
+        row.id !== account.value()
+      )
+        return null;
+      return screen();
+    },
     baseUrl: config.getApiUrl(),
     fetch: http.fetch,
     headers: () => untrack(() => clientAuthHeaders(auth)),
@@ -83,10 +99,10 @@ function useLiveSessionReport(): void {
     if (!on) return;
     const id = timers.setInterval(() => {
       void report.frame(clock.now()).then((kept) => {
-        if (kept === false && watchedHere() === false) setWatched(false);
+        if (kept !== true && watchedHere() !== true) setWatched(false);
       });
     }, LIVE_FRAME_INTERVAL_MS);
-    void report.frame(clock.now());
+    untrack(() => void report.frame(clock.now()));
     return () => timers.clearInterval(id);
   });
   const leave = () => {

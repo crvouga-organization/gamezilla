@@ -26,6 +26,11 @@ export function watchLiveSessionExecutor(
       const watched = await ctx.sql.transaction(async (tx) => {
         const session = await readLiveSession(tx, sessionId, now());
         if (session === null) return null;
+        const users = await population(ports).syntheticUsersOf(tx, [
+          session.account_id,
+        ]);
+        if (!users.has(session.account_id))
+          return { accountId: session.account_id, started: false };
         const started = await new LiveSessions(tx, ports).watch({
           accountId: session.account_id,
           deviceId: session.device_id,

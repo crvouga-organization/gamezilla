@@ -4,24 +4,23 @@ import {
   readinessWithdrawn,
 } from '@libs/game-matchmaking-shared-ts/match-room';
 
-type SavedGame = Pick<MultiplayerGame, 'id' | 'revision'> &
-  Partial<
-    Pick<
-      MultiplayerGame,
-      | 'outcome'
-      | 'setup_ready'
-      | 'paused_at_ms'
-      | 'clock_at_ms'
-      | 'white_ms'
-      | 'black_ms'
-      | 'red_ms'
-      | 'blue_ms'
-      | 'draw_offer_by'
-      | 'rematch_offer_by'
-      | 'draw_votes'
-      | 'rematch_votes'
-    >
-  >;
+type SavedKey =
+  | 'outcome'
+  | 'setup_ready'
+  | 'paused_at_ms'
+  | 'clock_at_ms'
+  | 'white_ms'
+  | 'black_ms'
+  | 'red_ms'
+  | 'blue_ms'
+  | 'draw_offer_by'
+  | 'rematch_offer_by'
+  | 'draw_votes'
+  | 'rematch_votes';
+
+type SavedGame = Pick<MultiplayerGame, 'id' | 'revision'> & {
+  readonly [K in SavedKey]?: MultiplayerGame[K] | undefined;
+};
 
 function staleTiming(current: SavedGame, room: MatchRoomGame): boolean {
   if (room.revision !== current.revision || room.outcome !== 'ongoing')
@@ -70,7 +69,7 @@ export function matchingMultiplayerRoomGame(
   return (current.outcome === undefined ||
     current.outcome === 'ongoing' ||
     current.outcome === room.outcome) &&
-    !readinessWithdrawn(current, room) &&
+    (room.setup_ready === undefined || !readinessWithdrawn(current, room)) &&
     room.revision >= current.revision
     ? withSavedOffers(current, room)
     : null;
@@ -90,4 +89,25 @@ export function awaitsMatchRoom(
     row.outcome === 'ongoing' &&
     rules.simulation(rules.forPosition(row.fen).id) !== undefined
   );
+}
+
+export function withRoom(
+  row: MultiplayerGame,
+  candidate: MatchRoomGame | null
+): MultiplayerGame {
+  const room = matchingMultiplayerRoomGame(row, candidate);
+  if (row.outcome !== 'ongoing' && room?.outcome === 'ongoing') return row;
+  if (room === null) return row;
+  const defined = Object.fromEntries(
+    Object.entries(room).filter(([, value]) => value !== undefined)
+  );
+  if (room.revision === row.revision && room.outcome === row.outcome) {
+    delete defined['paused_at_ms'];
+    if (row.clock_at_ms !== null) delete defined['clock_at_ms'];
+    delete defined['draw_offer_by'];
+    delete defined['draw_votes'];
+    delete defined['rematch_offer_by'];
+    delete defined['rematch_votes'];
+  }
+  return { ...row, ...defined };
 }

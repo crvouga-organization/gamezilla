@@ -255,6 +255,18 @@
     }
   }
 }
+@container game-column (width < 550px) and (height < 720px) {
+  [data-game-board-stage]:has([data-component="TrailArena"])
+    .playerRail[data-seats-3plus="true"]
+    .chipFrame {
+    & .chipNameLine {
+      min-height: var(--ui-leading-sm);
+    }
+    & .chipFacts {
+      min-height: var(--ui-space-xl);
+    }
+  }
+}
 @container game-column (width >= 550px) and (width < 880px) and (
   aspect-ratio > 0.58
 ) {

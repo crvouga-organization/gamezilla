@@ -103,6 +103,7 @@ export const PuzzleInteractionAttr = {
 } as const;
 
 export type PuzzleInteractionRow = {
+  readonly activityOrder?: number | undefined;
   readonly puzzleId: string;
   readonly kind: PuzzleInteractionKind;
   readonly solveIdx: number;

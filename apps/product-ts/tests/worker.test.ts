@@ -497,6 +497,16 @@ test('only approved H5 documents allow the Google script and keep isolation', as
       },
       context
     );
+  for (const path of [
+    '/play?utm_source=instagram',
+    '/local-chess',
+    '/privacy',
+    '/terms/',
+    '/delete-account.html',
+  ]) {
+    const response = await page('true', path);
+    expect(response.headers.get('content-security-policy')).toBe(policy);
+  }
   const live = await page('true', '/');
   expect(live.headers.get('content-security-policy')).toContain(
     'https://*.googlesyndication.com'

@@ -12,7 +12,7 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { Match, Show, Switch } from 'solid-js';
 
 function RefusalNotice(props: {
   readonly error: string;
@@ -124,19 +124,14 @@ export function MultiplayerOfflineLine(props: {
       update="event"
       testId="multiplayer-offline"
     >
-      <Show
-        when={props.finished}
-        fallback={
-          <Show
-            when={props.answering}
-            fallback={<Trans>Offline. Reconnect to continue playing.</Trans>}
-          >
-            <Trans>Offline. Reconnect to answer the draw offer.</Trans>
-          </Show>
-        }
-      >
-        <Trans>Connect to find an opponent.</Trans>
-      </Show>
+      <Switch fallback={<Trans>Offline. Reconnect to continue playing.</Trans>}>
+        <Match when={props.finished}>
+          <Trans>Connect to find an opponent.</Trans>
+        </Match>
+        <Match when={props.answering}>
+          <Trans>Offline. Reconnect to answer the draw offer.</Trans>
+        </Match>
+      </Switch>
     </Narrative>
   );
 }

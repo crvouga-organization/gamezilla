@@ -360,21 +360,14 @@ function PrivateSetupPlace(
   );
 }
 
-function PlayStatus(props: {
-  readonly match: Props;
-  readonly answering: boolean;
-}): JSX.Element {
+function MoveFeedback(props: { readonly error: string | null }): JSX.Element {
   return (
-    <Show
-      when={props.match.online}
-      fallback={
-        <MultiplayerOfflineLine
-          finished={props.match.stage === 'finished'}
-          answering={props.answering}
-        />
-      }
-    >
-      {props.match.status}
+    <Show when={props.error}>
+      {(reason) => (
+        <Narrative purpose="metadata" update="event" testId="multiplayer-error">
+          <Trans>That didn't go through.</Trans> {reason()}
+        </Narrative>
+      )}
     </Show>
   );
 }
@@ -402,24 +395,19 @@ function PlayPlace(
         notices={<MatchNotices match={props.match} />}
         title={props.match.title}
         board={props.match.board}
-        actionFeedback={
-          <Show when={props.match.error}>
-            {(reason) => (
-              <Narrative
-                purpose="metadata"
-                update="event"
-                testId="multiplayer-error"
-              >
-                <Trans>That didn't go through.</Trans> {reason()}
-              </Narrative>
-            )}
-          </Show>
-        }
+        actionFeedback={<MoveFeedback error={props.match.error} />}
         status={
-          <PlayStatus
-            match={props.match}
-            answering={props.game.draw === 'answer'}
-          />
+          <Show
+            when={props.match.online}
+            fallback={
+              <MultiplayerOfflineLine
+                finished={finalPosition()}
+                answering={props.game.draw === 'answer'}
+              />
+            }
+          >
+            {props.match.status}
+          </Show>
         }
         game={held()}
         commands={props.match.commands}

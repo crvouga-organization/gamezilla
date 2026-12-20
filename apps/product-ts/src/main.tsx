@@ -151,12 +151,16 @@ function createColdRuntimeBridge(args: {
           window.history.pushState(null, '', intent.href);
         }
         const selector = coldIntentSelector(intent);
-        const replay = selector === null ? null : replayColdAction(selector);
+        const coldAction =
+          selector === null ? null : replayColdAction(selector);
+        const replay = (): void => {
+          if (!disposed) coldAction?.();
+        };
         await mod.prepareFullBrowserRuntime(http);
         if (disposed) return;
         args.onLoaded({ component: mod.FullBrowserApp });
+        if (coldAction !== null) wallTimers.setTimeout(replay, 0);
         if (prefetchRequested || intent !== null) dispatchPrefetchNow();
-        replay?.();
       })
       .catch((error: unknown) => {
         loading = false;

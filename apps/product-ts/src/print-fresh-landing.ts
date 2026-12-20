@@ -1,4 +1,5 @@
 // @io-wall-ok process
+import { publicDocuments } from '@libs/app-root-client-ts/public-documents';
 import { FreshLandingHome } from '@libs/runtime-client-ts/fresh-landing-home';
 import { renderMarkup } from '@pkgs/bun-test-solid-client-ts/render';
 import { createComponent } from 'solid-js';
@@ -7,6 +8,7 @@ const ready = (container: HTMLElement): boolean =>
   container.querySelector('[data-testid="spaces-list-ready"]') !== null;
 
 const output = {
+  documents: publicDocuments(),
   compact: await renderMarkup(
     () =>
       createComponent(FreshLandingHome, {

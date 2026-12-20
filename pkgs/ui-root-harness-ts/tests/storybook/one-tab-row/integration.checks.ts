@@ -27,10 +27,20 @@ async function open(page: Page, story: string): Promise<void> {
   );
 }
 
-async function tabRow(page: Page): Promise<TabRow> {
+async function tabRow(page: Page, story: string): Promise<TabRow> {
   const list = page.getByRole('tablist');
   await expect(list).toHaveCount(1);
-  await expect(page.getByRole('radiogroup')).toHaveCount(0);
+  const filters = page.getByRole('radiogroup');
+  if (story === 'screens-history-games--many') {
+    await expect(list).toHaveAccessibleName('Show games by result');
+    await expect(filters).toHaveCount(1);
+    await expect(filters).toHaveAccessibleName('Filter by game type');
+    await expect(
+      filters.getByRole('radio', { name: 'All games' })
+    ).toBeChecked();
+  } else {
+    await expect(filters).toHaveCount(0);
+  }
   await expect(page.locator('[data-component="SegmentedControl"]')).toHaveCount(
     0
   );
@@ -80,7 +90,7 @@ for (const size of SIZES) {
     const rows: TabRow[] = [];
     for (const screen of SCREENS) {
       await open(page, screen.story);
-      rows.push(await tabRow(page));
+      rows.push(await tabRow(page, screen.story));
     }
     const [first, ...rest] = rows;
     if (!first) throw new Error('No tab row');

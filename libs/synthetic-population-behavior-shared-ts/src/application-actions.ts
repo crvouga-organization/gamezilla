@@ -59,6 +59,7 @@ export async function configureUsername(
     await driver.get(Handles.navBack).tap();
   await driver.get(Handles.tabProfile).tap();
   const displayed = driver.get(Handles.profileDisplayUsername);
+  await displayed.wait('visible', SIGN_IN_WAIT);
   if (
     (await displayed.isVisible()) &&
     (await displayed.text()) === `@${username}`
@@ -73,6 +74,7 @@ export async function configureUsername(
   await driver.get(Handles.profileUsernameSave).tap();
   await driver.get(Handles.profileUsernameSaved).expect.text('Saved');
   await driver.get(Handles.profileUsernameCancel).tap();
+  await driver.get(Handles.profileEditAvatar).wait('visible', SIGN_IN_WAIT);
 }
 function avatarChoice(avatar: string): {
   readonly style: string;
@@ -122,7 +124,10 @@ export async function configureProfile(
   if (!(await driver.get(Handles.profileEditAvatar).isVisible()))
     await driver.get(Handles.profileEdit).tap();
   await configureAvatar(driver, profile.avatar);
-  await driver.get(Handles.profileEditAvatar).wait('visible');
+  await driver.get(Handles.profileEditAvatar).wait('visible', SIGN_IN_WAIT);
+  await driver.get(Handles.navBack).tap();
+  await driver.get(Handles.tabSpaces).wait('visible', SIGN_IN_WAIT);
+  await driver.get(Handles.tabSpaces).tap();
 }
 export async function awaitApplicationRoute(driver: Driver): Promise<void> {
   await driver.get(Handles.tabSpaces).wait('visible', {

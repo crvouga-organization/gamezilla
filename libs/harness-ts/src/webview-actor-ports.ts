@@ -1,6 +1,7 @@
 import { wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
 import type { ActorBrowserStorage } from './actor-browser-storage';
+import { adultJourneyEntry } from './adult-journey-entry';
 import type { ActorNetworkPort } from './harness';
 import type { webviewAppBuild } from './webview-app-build';
 
@@ -87,6 +88,7 @@ export function webviewPageActions(
     }
     await view.navigate(`${webOrigin}${path}`);
     await appBuild.apply();
+    await view.evaluate(adultJourneyEntry(webOrigin));
   };
   const setViewport = (size: { width: number; height: number }) =>
     view.resize(size.width, size.height);

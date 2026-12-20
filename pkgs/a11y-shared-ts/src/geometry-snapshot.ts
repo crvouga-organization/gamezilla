@@ -35,6 +35,7 @@ export type GeometryNode = {
   readonly pressable: boolean;
   readonly pannable: boolean;
   readonly viewControl: boolean;
+  readonly pointUpHexagon?: boolean;
   readonly layers: readonly number[];
   readonly modal: boolean;
   readonly waiting: boolean;

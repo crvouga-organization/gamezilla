@@ -6,6 +6,7 @@ import {
 import { scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { signedInAccountOf } from '@libs/harness-ts/identity';
+import { ageUsername } from '@libs/profile-harness-ts/age-username';
 import {
   openProfileEdit,
   setUsername,
@@ -34,6 +35,7 @@ export const prepareRecoveryCopy = scenarioAction({
   name: 'prepareRecoveryCopy',
   act: async (s, actor: string, deleted: boolean) => {
     await Promise.resolve(proveAccount.act(s, actor));
+    await Promise.resolve(ageUsername.act(s, actor));
     await Promise.resolve(openProfileEdit.act(s, actor));
     await Promise.resolve(setUsername.act(s, actor, `saved_${actor}`));
     s.probes.recoveryAccountId = await signedInAccountOf(s, actor);

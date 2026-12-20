@@ -154,6 +154,10 @@ function needsFrame(ports: DrawingPorts, stroke: LiveStroke) {
 function createGesture(ports: DrawingPorts) {
   const liveStroke: LiveStroke = {};
   const snapshot = createSnapshot(ports);
+  const position = createMemo(
+    () => [ports.definition(), ports.state(), ports.disabled()] as const
+  );
+  let startedOn: ReturnType<typeof position> | null = null;
   let current: ReturnType<typeof snapshot> | null = null;
   const [frame, setFrame] = createSignal<ReturnType<typeof snapshot> | null>(
     null
@@ -166,7 +170,7 @@ function createGesture(ports: DrawingPorts) {
     setScene(current);
     setFrame(current);
   };
-  const set = (action: NumberlinkAction | null, move = false): void => {
+  const paint = (action: NumberlinkAction | null, move: boolean): void => {
     const before = current?.severed.length;
     current = action === null ? null : snapshot(action);
     if (
@@ -183,15 +187,16 @@ function createGesture(ports: DrawingPorts) {
     }
     setFrame(current);
   };
+  const set = (action: NumberlinkAction | null, move = false): void => {
+    if (!move) startedOn = action === null ? null : position();
+    paint(action, move);
+  };
   const shown = createMemo(() => frame()?.action ?? null);
   const preview = createMemo(() => scene()?.preview ?? ports.state());
   const severed = createMemo(() => scene()?.severed ?? []);
-  createEffect(
-    () => [ports.definition(), ports.state(), ports.disabled()] as const,
-    () => {
-      set(null);
-    }
-  );
+  createEffect(position, (next) => {
+    if (startedOn !== next) set(null);
+  });
   return {
     current: () => current?.action ?? null,
     liveStroke,

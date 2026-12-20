@@ -360,7 +360,9 @@ function boundedSpecParts(
     load.pr += cost.pr;
     load.nightly += cost.nightly;
   }
-  rebalanceFeatures(parts);
+  for (let pass = 0; pass < count; pass++) {
+    if (!rebalanceFeatures(parts)) break;
+  }
   return Object.freeze(
     parts.map((part) =>
       Object.freeze(part.sort((a, b) => comparePaths(unitKey(a), unitKey(b))))
@@ -368,16 +370,21 @@ function boundedSpecParts(
   );
 }
 
-function rebalanceFeatures(parts: SpecUnit[][]): void {
+function rebalanceFeatures(parts: SpecUnit[][]): boolean {
+  let improved = false;
   for (const full of parts) {
     const excess = partLoad(full).load - PART_LOAD;
     if (excess <= 0) continue;
     for (const other of parts) {
       const spare = PART_LOAD - partLoad(other).load;
       if (spare < excess) continue;
-      if (swapFeatures(full, other, excess, spare)) break;
+      if (swapFeatures(full, other, excess, spare)) {
+        improved = true;
+        break;
+      }
     }
   }
+  return improved;
 }
 
 function swapFeatures(

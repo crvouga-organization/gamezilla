@@ -9,6 +9,8 @@ import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
+import { PRIVACY_DATE } from './privacy-policy';
+import { TERMS_DATE } from './terms-of-service';
 
 export type LegalScreenViewProps = {
   readonly document: 'privacy' | 'terms';
@@ -41,7 +43,7 @@ export function LegalScreenView(props: LegalScreenViewProps): JSX.Element {
     >
       <Section purpose="directory">
         <Narrative purpose="explanation">
-          <Trans>Effective November 30, 2026</Trans>
+          {i18n()._(props.document === 'privacy' ? PRIVACY_DATE : TERMS_DATE)}
         </Narrative>
         <For each={props.sections}>
           {(section) => (

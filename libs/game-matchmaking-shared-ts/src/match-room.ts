@@ -13,7 +13,7 @@ export const MATCH_GAME_KEY = asKeyword('chess-match/game');
 export const MATCH_ROOM_MODULE = 'chess-match';
 export const matchRoomTopic = (gameId: string): string =>
   `${MATCH_ROOM_MODULE}:${gameId}`;
-const gameSchema = z.object({
+export const matchRoomGameSchema = z.object({
   id: z.string().min(1),
   white_id: z.string(),
   black_id: z.string(),
@@ -56,14 +56,15 @@ const gameSchema = z.object({
   setup_ready: z.string().nullable().optional(),
   execution: simulationExecutionSchema.optional(),
 });
-export type MatchRoomGame = z.infer<typeof gameSchema>;
+export type MatchRoomGame = z.infer<typeof matchRoomGameSchema>;
 export const MultiplayerGameChanged = createMessageNamespace('chess-match')(
   'game-changed',
-  (value): value is MatchRoomGame => gameSchema.safeParse(value).success
+  (value): value is MatchRoomGame =>
+    matchRoomGameSchema.safeParse(value).success
 );
 
 export function matchRoomGame(state: RoomState): MatchRoomGame | null {
-  const parsed = gameSchema.safeParse(state[MATCH_GAME_KEY]);
+  const parsed = matchRoomGameSchema.safeParse(state[MATCH_GAME_KEY]);
   return parsed.success ? parsed.data : null;
 }
 

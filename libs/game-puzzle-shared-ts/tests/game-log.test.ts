@@ -87,3 +87,27 @@ describe('derivePuzzleGameLog', () => {
     ).toHaveLength(1);
   });
 });
+
+test('replays at the same instant keep one entry per finished attempt, newest first', () => {
+  const log = derivePuzzleGameLog(
+    [event('p1', at(1))],
+    [
+      row('p1', 'started', at(1)),
+      row('p1', 'solved', at(1)),
+      row('p1', 'started', at(1)),
+      row('p1', 'failed', at(1)),
+      row('p1', 'started', at(1)),
+      row('p1', 'abandoned', at(1)),
+      row('p1', 'started', at(1)),
+    ]
+      .map((entry, index) => ({ ...entry, activityOrder: index + 1 }))
+      .reverse()
+  );
+  expect(
+    log.map((entry) => [entry.outcome, entry.rated, entry.activityOrder])
+  ).toEqual([
+    ['abandoned', false, 6],
+    ['failed', false, 4],
+    ['solved', true, undefined],
+  ]);
+});

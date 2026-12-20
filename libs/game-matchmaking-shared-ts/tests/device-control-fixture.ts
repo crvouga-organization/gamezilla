@@ -1,3 +1,4 @@
+import { authUsers } from '@libs/auth-shared-ts/tables';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
 import {
@@ -58,6 +59,7 @@ export async function deviceControlFixture() {
     ...SPACES_TABLES,
     ...PROFILE_TABLES,
     billing,
+    authUsers,
     matchmakingActivePartitions,
     matchmakingMatched,
     matchmakingOwners,
