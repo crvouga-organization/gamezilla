@@ -6,13 +6,19 @@ import { Switch } from '@pkgs/ui-root-client-ts/switch';
 import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import type { Tracking } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { useSoundsControlState } from './private-sounds';
 
 const PERCENT = 100;
 const VOLUME_STEP = 5;
 
 export type SoundPreferenceRowsProps = {
+  /**
+   * How the four kinds of sound are offered. `listed` (the default) shows
+   * every switch; `disclosed` keeps them behind one row that says how many
+   * are on, for a long page where they are the rarer choice.
+   */
+  readonly channels?: 'listed' | 'disclosed' | undefined;
   /** Optional `data-*` attributes on the mute toggle row. */
   readonly soundDataSet?: Tracking | undefined;
   /** Optional `data-*` attributes on the mute Switch control. */
@@ -156,6 +162,43 @@ function BusToggleRows(props: {
   );
 }
 
+const CHANNEL_COUNT = 4;
+
+function DisclosedBusToggleRows(props: {
+  readonly prefs: ReturnType<typeof useSoundsControlState>;
+  readonly rowProps: SoundPreferenceRowsProps;
+}): JSX.Element {
+  const { t } = useLingui();
+  const [open, setOpen] = createSignal(false);
+  const playing = (): number =>
+    [
+      props.prefs.interfaceMuted(),
+      props.prefs.effectsMuted(),
+      props.prefs.speechMuted(),
+      props.prefs.musicMuted(),
+    ].filter((muted) => !muted).length;
+  const summary = (): string =>
+    playing() === CHANNEL_COUNT
+      ? t`All on`
+      : t`${playing()} of ${CHANNEL_COUNT} on`;
+  return (
+    <>
+      <MenuRow
+        title={t`Kinds of sound`}
+        iconTone="success"
+        leading={<Volume2Icon />}
+        value={<SwapText>{summary()}</SwapText>}
+        expanded={open()}
+        onClick={() => setOpen((shown) => !shown)}
+        dataSet={{ testid: 'settings-sound-kinds' }}
+      />
+      <Show when={open()}>
+        <BusToggleRows prefs={props.prefs} rowProps={props.rowProps} />
+      </Show>
+    </>
+  );
+}
+
 /**
  * Encapsulated settings rows for master mute, independent interface/gameplay/
  * companion/music toggles, and master volume directly against
@@ -188,7 +231,12 @@ export function SoundPreferenceRows(
       />
       <Show when={!prefs.muted()}>
         <VolumeRow prefs={prefs} rowProps={props} />
-        <BusToggleRows prefs={prefs} rowProps={props} />
+        <Show
+          when={props.channels === 'disclosed'}
+          fallback={<BusToggleRows prefs={prefs} rowProps={props} />}
+        >
+          <DisclosedBusToggleRows prefs={prefs} rowProps={props} />
+        </Show>
       </Show>
     </>
   );

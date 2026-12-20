@@ -52,6 +52,29 @@ test('with sounds off, no volume is offered', () => {
   expect(screen.queryByText('Volume')).toBeNull();
 });
 
+test('the kinds of sound wait behind one row that says how many are on', () => {
+  mountSettings();
+  expect(screen.queryByRole('switch', { name: 'Game music' })).toBeNull();
+  const kinds = screen.getByRole('button', { name: /Kinds of sound/ });
+  expect(kinds.getAttribute('aria-expanded')).toBe('false');
+  expect(screen.getByText('All on')).toBeTruthy();
+
+  fireEvent.click(kinds);
+  flush();
+
+  expect(kinds.getAttribute('aria-expanded')).toBe('true');
+  for (const name of [
+    'Interface sounds',
+    'Gameplay effects',
+    'Companion voice',
+    'Game music',
+  ])
+    expect(screen.getByRole('switch', { name })).toBeTruthy();
+  fireEvent.click(screen.getByRole('switch', { name: 'Game music' }));
+  flush();
+  expect(screen.getByText('3 of 4 on')).toBeTruthy();
+});
+
 test('moving the volume updates the displayed percent and commits with a cue', async () => {
   const settings = mountSettings();
   const slider = await screen.findByRole('slider', { name: 'Volume' });

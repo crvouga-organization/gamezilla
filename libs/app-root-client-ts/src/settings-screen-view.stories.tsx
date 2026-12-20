@@ -134,6 +134,25 @@ export const SetVolume: Story = {
   },
 };
 
+/** The four kinds of sound wait behind one row that says how many are on. */
+export const SoundKinds: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.queryByRole('switch', { name: 'Game music' })
+    ).toBeNull();
+    const kinds = await canvas.findByRole('button', { name: /Kinds of sound/ });
+    await expect(kinds).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(kinds);
+    await expect(kinds).toHaveAttribute('aria-expanded', 'true');
+    const music = await canvas.findByRole('switch', { name: 'Game music' });
+    await userEvent.click(music);
+    await expect(music).toHaveAttribute('aria-checked', 'false');
+    const summary = await canvas.findByText('3 of 4 on');
+    await expect(summary).toBeVisible();
+  },
+};
+
 /** With sounds off there is no volume to set. */
 export const NoVolumeWhileMuted: Story = {
   play: async ({ canvasElement }) => {

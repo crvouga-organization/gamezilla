@@ -48,7 +48,7 @@
     "SRP-PKG-DEPS": 1
   },
   "libs/app-root-client-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-IO-CAPS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,

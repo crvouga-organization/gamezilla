@@ -30,7 +30,7 @@ function useTroubleshootingRows(
   return () => [
     {
       title: t`Sync`,
-      caption: t`Changes waiting to send`,
+      caption: t`Whether your changes are saved`,
       topic: 'synchronize',
       href: '/more/sync',
       testid: 'settings-sync',
@@ -58,7 +58,7 @@ export function DiagnosticsSection(
 ): JSX.Element {
   const rows = useTroubleshootingRows(props);
   return (
-    <Collection scope="topic" title={<Trans>Diagnostics</Trans>}>
+    <Collection scope="topic" title={<Trans>Troubleshooting</Trans>}>
       <For each={rows()}>
         {(row) => (
           <Entry
