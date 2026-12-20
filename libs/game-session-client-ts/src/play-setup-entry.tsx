@@ -57,7 +57,14 @@ function Opponents(
   return (
     <Collection
       scope="topic"
-      title={<Trans>People in this space</Trans>}
+      title={
+        <Show
+          when={props.listed.length > 0}
+          fallback={<Trans>People in this space</Trans>}
+        >
+          <Trans>Invite someone here to play</Trans>
+        </Show>
+      }
       dataSet={{ testid: 'play-friend-opponents' }}
     >
       <Show
@@ -67,6 +74,7 @@ function Opponents(
             behavior="open"
             whenAvailable={props.session.onShare}
             title={<Trans>Invite a friend</Trans>}
+            description={<Trans>Nobody else is here yet.</Trans>}
             dataSet={{ testid: 'play-friend-nobody' }}
           />
         }
@@ -80,7 +88,7 @@ function Opponents(
                 props.settings ? invitee() : { ...invitee(), disabled: true }
               }
               people={props.session.people}
-              caption={<Trans>Invite to play</Trans>}
+              name={t`Invite ${invitee().plainName} to play`}
               operation={() =>
                 props.settings
                   ? props.session.onChallenge(invitee().person, props.settings)
@@ -114,11 +122,14 @@ export function useFriendSettings(props: {
   };
   return { where, setWhere, settings, local, clock };
 }
-export function FriendOptions(props: {
+type FriendChoices = {
   session: FramePlaceProps;
   choices: ReturnType<typeof useFriendSettings>;
-}): JSX.Element {
-  const { where, setWhere, settings } = props.choices;
+};
+
+/** How the game with a friend is played: on which devices and on what clock. */
+export function FriendTerms(props: FriendChoices): JSX.Element {
+  const { where, setWhere } = props.choices;
   return (
     <>
       <Show when={props.session.canCreate && props.session.entry?.local}>
@@ -140,21 +151,27 @@ export function FriendOptions(props: {
       <Show when={props.session.canCreate && props.session.entry?.clock}>
         <ClockChoice choices={props.choices.clock} />
       </Show>
-      <Show
-        when={
-          props.session.canCreate && !props.choices.local()
-            ? props.session.opponents
-            : null
-        }
-      >
-        {(people) => (
-          <Opponents
-            settings={settings()}
-            session={props.session}
-            listed={people()}
-          />
-        )}
-      </Show>
     </>
+  );
+}
+
+/** Who is here to play: each one press from a game with them. */
+export function FriendOpponents(props: FriendChoices): JSX.Element {
+  return (
+    <Show
+      when={
+        props.session.canCreate && !props.choices.local()
+          ? props.session.opponents
+          : null
+      }
+    >
+      {(people) => (
+        <Opponents
+          settings={props.choices.settings()}
+          session={props.session}
+          listed={people()}
+        />
+      )}
+    </Show>
   );
 }

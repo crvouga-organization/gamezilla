@@ -227,6 +227,8 @@ const setupScreen: NonNullable<Story['render']> = (args) => {
   return (
     <GameSetupPlace
       title="Battleship"
+      gameId="battleship"
+      goal="Hide your fleet, then sink every ship of theirs first."
       complete={parseFleet(fleet()) !== null}
       onRandomSetup={() => {
         setFleet(randomFleet(() => 0.5));

@@ -19,7 +19,7 @@ import {
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
-import { FrameAgreedSections, FramePlacement } from './game-frame-agreed-view';
+import { FramePlacement } from './game-frame-agreed-view';
 import {
   FrameHolderAvatar,
   FrameHolderName,
@@ -46,11 +46,11 @@ function SeatTags(props: { readonly seat: FrameSetupSeat }): JSX.Element {
           dataSet={{ testid: `game-session-${props.seat.side}-host` }}
         />
       </Show>
-      <Show when={props.seat.visiting}>
+      <Show when={props.seat.own}>
         <Status
           subject="participant"
           meaning="info"
-          label={<Trans>You · guest</Trans>}
+          label={<Trans>You</Trans>}
           dataSet={{ testid: `game-session-${props.seat.side}-you` }}
         />
       </Show>
@@ -58,28 +58,20 @@ function SeatTags(props: { readonly seat: FrameSetupSeat }): JSX.Element {
   );
 }
 
-function SeatFacts(props: {
-  readonly seat: FrameSetupSeat;
-  readonly versus: boolean;
-}): JSX.Element {
+function SeatFacts(props: { readonly seat: FrameSetupSeat }): JSX.Element {
   return (
     <Section purpose="identity">
       <Section purpose="heading">
-        <Show when={props.versus}>
-          <Phrase purpose="metadata">
-            <Trans>vs</Trans>
-          </Phrase>
-        </Show>
         <Side player={props.seat.participant} />
         <Phrase purpose="byline">{props.seat.sideLabel}</Phrase>
       </Section>
       <Show when={props.seat.clock}>
         {(clock) => (
           <Phrase
-            purpose="annotation"
+            purpose="measurement"
             testId={`game-session-${props.seat.side}-clock`}
           >
-            · {clock().value}
+            {clock().value}
           </Phrase>
         )}
       </Show>
@@ -137,7 +129,7 @@ function SeatIdentity(props: {
 }): JSX.Element {
   const side = () => props.seat.side;
   return (
-    <Section purpose="seat">
+    <Section purpose="identity">
       <Phrase purpose="name" testId={`game-session-${side()}-person`}>
         <Show
           when={props.seat.reserved && props.seat.holder.kind === 'open'}
@@ -157,17 +149,12 @@ function SeatIdentity(props: {
           </Show>
         </Show>
       </Phrase>
-      <Section purpose="heading">
-        <SeatTags seat={props.seat} />
-      </Section>
+      <SeatTags seat={props.seat} />
     </Section>
   );
 }
 function SeatRow(
-  props: { readonly session: Props } & {
-    readonly seat: FrameSetupSeat;
-    readonly versus: boolean;
-  }
+  props: { readonly session: Props } & { readonly seat: FrameSetupSeat }
 ): JSX.Element {
   const [open, setOpen] = createSignal(false);
   const side = () => props.seat.side;
@@ -186,9 +173,8 @@ function SeatRow(
           />
         }
         title={<SeatIdentity seat={props.seat} session={props.session} />}
-        description={<SeatFacts seat={props.seat} versus={props.versus} />}
+        description={<SeatFacts seat={props.seat} />}
         value={<SeatState seat={props.seat} />}
-        valueKind="pending"
         dataSet={{
           testid: seatOpens(props.seat)
             ? `game-session-${side()}-choices`
@@ -270,10 +256,6 @@ function InvitationAnswer(
 
 type FriendSetupProps = Props & { readonly setup: FrameSetup };
 
-function seated(seats: readonly FrameSetupSeat[]): boolean {
-  return seats.some((seat) => seat.own);
-}
-
 function seatedCount(seats: readonly FrameSetupSeat[]): number {
   return seats.filter((seat) => {
     const kind = seat.holder.kind;
@@ -346,13 +328,7 @@ function FriendSeatsSection(props: {
       dataSet={{ testid: 'game-session-setup-seats' }}
     >
       <For keyed={false} each={props.session.setup.seats}>
-        {(seat) => (
-          <SeatRow
-            session={props.session}
-            seat={seat()}
-            versus={seated(props.session.setup.seats) && !seat().own}
-          />
-        )}
+        {(seat) => <SeatRow session={props.session} seat={seat()} />}
       </For>
       <Show
         when={
@@ -377,30 +353,13 @@ function FriendSeatsSection(props: {
 export function PlayFriendSetupPlace(props: {
   readonly session: FriendSetupProps;
 }): JSX.Element {
-  const expired = () =>
-    props.session.setup.start.reason?.kind === 'arena-expired';
   return (
     <>
       <FramePlacement session={props.session} />
-      <FriendSeatsSection session={props.session} />
-      <FrameAgreedSections
-        options={props.session.setup.options}
-        onChoose={props.session.onChoose}
-      />
-      <Show
-        when={
-          props.session.play.canCancel || (expired() && props.session.canCreate)
-        }
-      >
-        <SetupDecision
-          task="cancel"
-          against="friends"
-          request={() => props.session.onConfirm('cancel')}
-        />
-      </Show>
       <For each={props.session.setup.seats}>
         {(seat) => <OwnInvitation session={props.session} seat={seat} />}
       </For>
+      <FriendSeatsSection session={props.session} />
       <ViewerNotice setup={props.session.setup} />
     </>
   );

@@ -18,9 +18,11 @@ import {
 } from './play-friend-setup-view';
 import {
   EntryDock,
-  FriendOptions,
+  FriendOpponents,
+  FriendTerms,
   useFriendSettings,
 } from './play-setup-entry';
+import { SetupExit, SetupTerms } from './session-setup-terms';
 
 function useSessionSetup(props: { session: FramePlaceProps }) {
   const gameName = useSetupGameName();
@@ -67,7 +69,7 @@ function setupDock(
   );
 }
 
-function setupOptions(
+function setupBody(
   props: { session: FramePlaceProps },
   { table, bots, bot, friend }: SetupState
 ) {
@@ -85,9 +87,7 @@ function setupOptions(
         >
           <Show
             when={bots()}
-            fallback={
-              <FriendOptions session={props.session} choices={friend} />
-            }
+            fallback={<FriendTerms session={props.session} choices={friend} />}
           >
             <Show when={!props.session.quickStart}>
               {props.session.setupBoard}
@@ -109,9 +109,25 @@ function setupOptions(
   );
 }
 
+function setupAside(
+  props: { session: FramePlaceProps },
+  { table, friend }: SetupState
+) {
+  return (
+    <Show
+      when={table()}
+      fallback={<FriendOpponents session={props.session} choices={friend} />}
+    >
+      {(live) => <SetupTerms session={live()} />}
+    </Show>
+  );
+}
+
 export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
   const state = useSessionSetup(props);
   const { gameName, bots, table } = state;
+  const beside = (): boolean =>
+    table() !== null || (props.session.canCreate && !bots());
   const lobbyStatus = () => {
     const current = props.session.status;
     return current && table()?.setup.start.reason?.kind === 'arena-expired'
@@ -130,6 +146,10 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
       }
       screenId={props.session.mode}
       dock={setupDock(props, state)}
+      aside={beside() ? setupAside(props, state) : undefined}
+      exit={
+        <Show when={table()}>{(live) => <SetupExit session={live()} />}</Show>
+      }
     >
       <PlayConditions
         play={bots() ? 'bots' : 'friends'}
@@ -141,7 +161,7 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
       <Show when={!table()}>
         <GameSetupMode activity={props.session.mode} />
       </Show>
-      {setupOptions(props, state)}
+      {setupBody(props, state)}
       {props.session.otherGame}
     </FrameLobbyPage>
   );

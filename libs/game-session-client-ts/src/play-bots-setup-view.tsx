@@ -1,8 +1,5 @@
 import { t } from '@lingui/core/macro';
-import {
-  PracticeOpponent,
-  SetupDecision,
-} from '@pkgs/game-ui-client-ts/game-subject';
+import { PracticeOpponent } from '@pkgs/game-ui-client-ts/game-subject';
 import { Side } from '@pkgs/game-ui-client-ts/participants';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -18,7 +15,7 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
-import { FrameAgreedSections, FramePlacement } from './game-frame-agreed-view';
+import { FramePlacement } from './game-frame-agreed-view';
 import { FrameHolderAvatar, FrameHolderName } from './game-frame-people';
 import { FrameStartView } from './game-frame-start-line-view';
 import type { FrameSetup, FrameSetupSeat } from './game-frame-view-types';
@@ -194,6 +191,10 @@ export function BotStartDock(props: {
           : undefined
       }
       offline={props.session.connection === 'needed'}
+      alone={
+        aloneWithBots(props.session.setup) &&
+        props.session.setup.privateSetup === null
+      }
     />
   );
 }
@@ -205,17 +206,6 @@ export function PlayBotsSetupPlace(props: {
     <>
       <FramePlacement session={props.session} />
       <BotTable session={props.session} />
-      <FrameAgreedSections
-        options={props.session.setup.options}
-        onChoose={props.session.onChoose}
-      />
-      <Show when={props.session.play.canCancel}>
-        <SetupDecision
-          task="cancel"
-          against="bots"
-          request={() => props.session.onConfirm('cancel')}
-        />
-      </Show>
       <Show when={props.session.setup.viewerNotice}>
         {(text) => (
           <Narrative purpose="explanation" testId="play-bots-viewer">

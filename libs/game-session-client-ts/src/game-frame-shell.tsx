@@ -289,11 +289,26 @@ export function FrameLobbyPage(
     readonly screenId: string;
     /** Omit for a lobby with no one command (before any game). */
     readonly dock?: JSX.Element | undefined;
+    /**
+     * What the dock's command acts on (the game's settings, who to invite):
+     * a second column beside the lobby on a wide host, with the dock under
+     * it. A phone reads it after the lobby's body, over the pinned dock.
+     */
+    readonly aside?: JSX.Element | undefined;
+    /** Cancelling the game: after the dock and apart from it. */
+    readonly exit?: JSX.Element | undefined;
     readonly children: JSX.Element;
   }
 ): JSX.Element {
   return (
-    <Preparation activity="table" id={props.screenId} next={props.dock}>
+    <Preparation
+      activity="table"
+      id={props.screenId}
+      next={props.dock}
+      arrangement={props.aside === undefined ? 'column' : 'beside'}
+      aside={props.aside}
+      exit={props.exit}
+    >
       <Section
         purpose="chapter"
         dataSet={{ component: 'GameSessionContent', phase: props.phase }}

@@ -4,6 +4,7 @@ import {
   BOT,
   JORDAN,
   PEOPLE,
+  person,
   RULE_OPTIONS,
   record,
   seat,
@@ -139,6 +140,38 @@ export const FRAME_GUEST: Partial<GameSessionScreenViewProps> = {
         hostStarts: true,
         readiness: { ready: false, blocked: false },
         canStart: false,
+      },
+    }
+  ),
+};
+
+export const FRAME_FOUR_SEATS: Partial<GameSessionScreenViewProps> = {
+  ...FRAME_CONFIGURING,
+  sides: ['white', 'black', 'red', 'blue'],
+  status: status({
+    lineup:
+      'Red circle: avery. Yellow diamond: jordan_plays. Third seat: morgan. Fourth seat: Open place.',
+    description: 'Waiting for participants and readiness.',
+    actor: 'none',
+  }),
+  setup: setup(
+    [
+      HOST_SEAT,
+      FRIEND_SEAT,
+      setupSeat(seat('red', person('morgan'), 'morgan'), {
+        choices: HOST_CHOICES,
+      }),
+      setupSeat(seat('blue', { kind: 'open' }, 'Open place'), {
+        choices: HOST_CHOICES,
+      }),
+    ],
+    {
+      options: HOST_CLOCK_ONLY,
+      start: {
+        reason: { kind: 'open-seats', count: 1 },
+        hostStarts: false,
+        readiness: { ready: true, blocked: false },
+        canStart: true,
       },
     }
   ),

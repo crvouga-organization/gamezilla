@@ -230,7 +230,7 @@ function soloBotSetupPart3(): void {
     expect(shown('play-bots-white-difficulty-easy')).toBe(false);
   });
 
-  test('once ready, Start only starts and readiness can still be taken back', () => {
+  test('once ready with only bots to play, Start is the one command', () => {
     let starts = 0;
     mountBots(() =>
       setupProps({
@@ -240,11 +240,20 @@ function soloBotSetupPart3(): void {
       })
     );
     expect(filled()).toEqual(['game-session-start']);
+    expect(shown('game-session-ready')).toBe(false);
+    fireEvent.click(screen.getByTestId('game-session-start'));
+    expect(starts).toBe(1);
+  });
+
+  test('a ready player with a private setup can still take readiness back to rearrange it', () => {
+    mountBots(() =>
+      setupProps({
+        setup: hostSetup({ privateSetup: { complete: true, locked: true } }),
+      })
+    );
     expect(screen.getByTestId('game-session-ready').textContent).toBe(
       "I'm not ready"
     );
-    fireEvent.click(screen.getByTestId('game-session-start'));
-    expect(starts).toBe(1);
   });
 
   test('an incomplete private setup is still arranged first', () => {

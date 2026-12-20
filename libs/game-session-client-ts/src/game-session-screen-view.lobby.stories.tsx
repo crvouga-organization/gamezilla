@@ -7,6 +7,7 @@ import {
   FRAME_BOT_CONFIGURING as BOT_CONFIGURING,
   BOT_SEAT,
   FRAME_CONFIGURING as CONFIGURING,
+  FRAME_FOUR_SEATS,
   FRAME_GUEST,
   FRAME_WITH_OPTIONS,
   HOST_CHOICES,
@@ -295,6 +296,9 @@ export const LocalAndClosedSeats: Story = {
     ),
   },
 };
+
+/** Four seats part-way there: who is ready, who is not and which seat is open, with Start in view beside them. */
+export const FourSeats: Story = { args: FRAME_FOUR_SEATS };
 
 /** Offline while setting up: the notice says changes need the connection. */
 export const ConnectionNeeded: Story = { args: { connection: 'needed' } };

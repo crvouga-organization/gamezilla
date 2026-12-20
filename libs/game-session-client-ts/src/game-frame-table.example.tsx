@@ -451,6 +451,8 @@ export function renderGameTable(
 
 export function GameSetupPlace(props: {
   readonly title: string;
+  readonly gameId: string;
+  readonly goal: string;
   readonly setupBoard: JSX.Element;
   readonly complete?: boolean | undefined;
   readonly onRandomSetup: () => Promise<void>;
@@ -458,10 +460,14 @@ export function GameSetupPlace(props: {
   return (
     <FrameStory
       mode="vs-bot"
+      gameId={props.gameId}
       session={frameArgs()}
       changes={{
         get title() {
           return props.title;
+        },
+        get goal() {
+          return props.goal;
         },
         quickStart: false,
         get previewComplete() {
