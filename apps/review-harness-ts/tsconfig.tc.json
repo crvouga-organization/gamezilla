@@ -1,3 +1,11 @@
 {
-  "extends": "./tsconfig.json"
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@heroui-pro/react/*": [
+        "./node_modules/@heroui-pro/react/dist/components/*/index.d.ts",
+        "./types/*.d.ts"
+      ]
+    }
+  }
 }
