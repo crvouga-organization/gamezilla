@@ -403,12 +403,10 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
         }
         second={<RivalWaters battle={props} view={view} />}
       />
-      <Show when={props.finished}>
-        <GameActions sizing="content">{props.review}</GameActions>
-      </Show>
-      <Show when={!props.finished && view() === 'target'}>
-        <GameActions sizing="content">{props.guide}</GameActions>
-      </Show>
+      <GameActions sizing="content" reserve={props.seated}>
+        <Show when={!props.finished && view() === 'target'}>{props.guide}</Show>
+        {props.review}
+      </GameActions>
       <Show when={props.interactive && !props.finished && props.salvo}>
         {(salvo) => <SalvoControls salvo={salvo()} testId={props.testId} />}
       </Show>
