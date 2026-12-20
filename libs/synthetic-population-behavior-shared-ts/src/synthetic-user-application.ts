@@ -267,7 +267,8 @@ export class SyntheticUserApplication {
     const opened = await openSpaces(this.driver, decision);
     this.transition({ type: 'BROWSE' });
     this.event(opened.name, opened.action, opened.context);
-    this.idleUntil = this.ports.clock.now() + 15_000;
+    if (opened.name === 'OpenedSpaces')
+      this.idleUntil = this.ports.clock.now() + 15_000;
   }
   private async joinListedSpace(
     preferred: readonly string[]

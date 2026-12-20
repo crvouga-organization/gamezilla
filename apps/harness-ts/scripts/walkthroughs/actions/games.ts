@@ -26,6 +26,7 @@ import type {
 } from '@libs/walkthrough-harness-ts/director';
 import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
 import { expect } from '@playwright/test';
+import { checkSeats } from './matched-seats';
 import { queue } from './play';
 import { hosting } from './variants';
 
@@ -152,7 +153,12 @@ export async function find(d: Director, id: string) {
     'Each player can search in the same pool',
     () =>
       d.together(d.all, async (p) => {
-        await openGameSetupInSpace(p.ui, id, 'multiplayer');
+        await openGameSetupInSpace(
+          p.ui,
+          id,
+          'multiplayer',
+          id === 'quoridor-hill' ? 'quoridor' : id
+        );
         if (id === 'pong' || id === 'hearts') await openMultiplayerFind(p.ui);
         else await chooseMultiplayerTimeControl(p.ui, '5+0');
         await p.see('multiplayer-find');
@@ -179,30 +185,6 @@ export async function find(d: Director, id: string) {
       await d.together(d.all, (p) => p.see('multiplayer-game'));
       await checkSeats(d, id);
     }
-  );
-}
-async function checkSeats(d: Director, id: string) {
-  const key = await d
-    .actor('A')
-    .loc('multiplayer-game')
-    .getAttribute('data-game-id');
-  const seats = new Set<string>();
-  await d.together(d.all, (p) =>
-    p.verify('Same match and a unique seat', async () => {
-      if (!key) throw Error('No game id');
-      await expect(p.loc('multiplayer-game')).toHaveAttribute(
-        'data-game-id',
-        key
-      );
-      const seat =
-        id === 'hearts'
-          ? await p.loc('multiplayer-colour').innerText()
-          : await p.loc('multiplayer-seat-near').getAttribute('data-side');
-      if (!seat || seats.has(seat))
-        throw Error('Missing or duplicate seat ' + seat);
-      seats.add(seat);
-      return seat;
-    })
   );
 }
 export const games: Plan[] = [
@@ -254,6 +236,20 @@ export const games: Plan[] = [
         }
       );
     },
+  },
+  {
+    spec: journey({
+      id: 'four-timed',
+      title: 'Four seats with the same clock',
+      description:
+        'Three hosts wait for a fourth to join King of the Hill at 5+0.',
+      features: ['matchmaking', 'games', 'quoridor'],
+      roles: ['Host', 'Second host', 'Third host', 'Fourth host'],
+      states: ['eligible', 'waiting', 'matched'],
+      routes: spaceRoutes,
+      sources: ['games/four-seat-clock-choices'],
+    }),
+    perform: (d) => find(d, 'quoridor-hill'),
   },
   {
     spec: journey({
