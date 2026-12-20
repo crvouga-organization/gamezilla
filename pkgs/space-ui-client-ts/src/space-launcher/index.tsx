@@ -236,7 +236,11 @@ function InviteLine(props: {
         intent="primary"
         variant="ghost"
         onClick={() => props.invite.onPress()}
-        dataSet={{ testid: props.invite.testId, action: 'invite' }}
+        dataSet={
+          props.invite.testId === undefined
+            ? { action: 'invite' }
+            : { testid: props.invite.testId, action: 'invite' }
+        }
       />
     </div>
   );

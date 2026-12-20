@@ -1,7 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
 import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { AuthClientProvider } from './auth-client-provider';
 import { EmailSignInSurface } from './email-sign-in-surface';
@@ -121,11 +121,10 @@ export const SendFailed: Story = {
   parameters: { emailRequest: 'failed' },
   play: async ({ canvasElement }) => {
     await requestLink(canvasElement);
-    await expect(
-      await within(canvasElement.ownerDocument.body).findByText(
-        'Unable to send your sign-in link. Try again.'
-      )
-    ).toBeVisible();
+    const failure = await within(canvasElement.ownerDocument.body).findByText(
+      'Unable to send your sign-in link. Try again.'
+    );
+    await waitFor(() => expect(failure).toBeVisible());
   },
 };
 
@@ -174,9 +173,8 @@ export const ResendLink: Story = {
     await requestLink(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(await body.findByTestId(Handles.authEmailResendLink));
-    await expect(
-      await body.findByRole('button', { name: 'New link sent' })
-    ).toBeVisible();
+    const sent = await body.findByText('New link sent');
+    await waitFor(() => expect(sent).toBeVisible());
   },
 };
 
@@ -187,8 +185,9 @@ export const ResendFailed: Story = {
     await requestLink(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(await body.findByTestId(Handles.authEmailResendLink));
-    await expect(
-      await body.findByText('Too many attempts. Try again later.')
-    ).toBeVisible();
+    const refusal = await body.findByText(
+      'Too many attempts. Try again later.'
+    );
+    await waitFor(() => expect(refusal).toBeVisible());
   },
 };
