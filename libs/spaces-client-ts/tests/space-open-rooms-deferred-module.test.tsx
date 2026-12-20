@@ -240,6 +240,10 @@ async function flushAsync(turns = 12): Promise<void> {
   }
 }
 
+async function flushUntil(settled: () => boolean, turns = 200): Promise<void> {
+  for (let i = 0; i < turns && !settled(); i++) await flushAsync(1);
+}
+
 test('hosted open space waits for deferred SpaceModule instead of crashing on boot', async () => {
   const deferred = Promise.withResolvers<GameRegistry>();
   let loadCalls = 0;
@@ -255,7 +259,7 @@ test('hosted open space waits for deferred SpaceModule instead of crashing on bo
   expect(mounted.openedRoom()).toBe(false);
 
   deferred.resolve({ games: [stubGame], clients: [] });
-  await flushAsync();
+  await flushUntil(() => mounted.openedRoom());
 
   expect(mounted.errors).toEqual([]);
   expect(mounted.transportCreations()).toBeGreaterThanOrEqual(1);
