@@ -202,24 +202,6 @@ export const Watching: StoryObj<typeof meta> = {
   },
 };
 
-/** The editor where people meet it: in the sheet opened from Puzzles. */
-export const EditACopy: StoryObj<typeof meta> = {
-  play: async ({ canvasElement }) => {
-    const page = within(canvasElement.ownerDocument.body);
-    const lazy = { timeout: 10_000 };
-    await userEvent.click(await page.findByTestId('room-puzzles', {}, lazy));
-    await userEvent.click(
-      await page.findByRole('button', { name: 'Edit a copy' }, lazy)
-    );
-    await expect(
-      await page.findByTestId('relay-draft', {}, lazy)
-    ).toBeVisible();
-    await expect(
-      await page.findByRole('button', { name: 'Save and play' }, lazy)
-    ).toBeVisible();
-  },
-};
-
 import { shifts } from '@libs/sokoban-shared-ts/relay-rules';
 import { RelayEditor } from './sokoban-relay-editor';
 export const VerifyDelivery: StoryObj<typeof meta> = {

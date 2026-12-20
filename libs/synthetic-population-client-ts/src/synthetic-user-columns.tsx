@@ -166,7 +166,7 @@ export function SyntheticUserBrief(props: {
       <SyntheticUserAvatar user={props.user} purpose="candidate" />
       <Section purpose="details">
         <Section purpose="attributes">
-          <Narrative purpose="item">
+          <Narrative purpose="listing">
             <Phrase purpose="name">{props.user.username}</Phrase>
           </Narrative>
           <Show when={props.user.paused}>
