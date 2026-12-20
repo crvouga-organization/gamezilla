@@ -147,7 +147,7 @@ for (const kind of ['remove', 'block'] as const) {
         : Handles.friendBlockConfirm(USERNAME);
     fireEvent.click(screen.getByTestId(id));
     reachPendingState(harness.clock);
-    await textShown(kind === 'remove' ? 'Removing friend…' : 'Blocking user…');
+    await textShown(kind === 'remove' ? 'Removing friend…' : 'Blocking…');
     expect(screen.queryByTestId(id)).toBeNull();
     expect(calls).toBe(1);
     expect(closes).toBe(0);
