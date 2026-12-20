@@ -3,6 +3,7 @@ import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messa
 import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import * as z from 'zod';
+import type { GameSession } from './game-session-state';
 
 const absencePauseSchema = z
   .object({
@@ -60,6 +61,11 @@ export function gameSessionStandInAwaySince(
   return shiftedAwaySince(state, person, absence.standInPause ?? absence);
 }
 
+export function gameSessionStandInHost(state: RoomState, game: GameSession) {
+  if (!game.tournamentId && !game.tournamentPairing) return game.creator;
+  return SpaceMembersRoomAttr.hostMemberId.from(state) ?? game.creator;
+}
+
 function resumeAbsencePause(
   previous: AbsencePause,
   away: Readonly<Record<string, number>>,
@@ -108,17 +114,18 @@ export function updateGameSessionStandInPause(
   {
     previous,
     absence,
-    host,
+    game,
     now,
   }: {
     readonly previous: GameSessionAbsence;
     readonly absence: GameSessionAbsence;
-    readonly host: string | undefined;
+    readonly game: GameSession | null;
     readonly now: number;
   }
 ): GameSessionAbsence {
   const away = SpaceMembersRoomAttr.away.from(state);
-  const hostAway = host !== undefined && away[host] !== undefined;
+  const hostAway =
+    game !== null && away[gameSessionStandInHost(state, game)] !== undefined;
   if (!hostAway && previous.standInPause === undefined) return absence;
 
   const standInBefore = previous.standInPause ?? {

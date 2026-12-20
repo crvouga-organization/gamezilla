@@ -5,12 +5,23 @@ import {
 } from '@libs/game-session-shared-ts/game-session-commands';
 import { GAME_SESSION_STAND_IN_MS } from '@libs/game-session-shared-ts/game-session-stand-in';
 import { gameSessionSchema } from '@libs/game-session-shared-ts/game-session-state';
-import { ObserveSpacePresence } from '@libs/spaces-shared-ts/space-service-command';
+import {
+  ChangeTournament,
+  type TournamentRequest,
+  TournamentsAttr,
+  tournamentRevision,
+} from '@libs/game-session-shared-ts/space-tournament';
+import {
+  ApplySpaceMembership,
+  ObserveSpacePresence,
+} from '@libs/spaces-shared-ts/space-service-command';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   ROOM_PRESENCE_IDENTITY,
   ROOM_SCHEDULER_IDENTITY,
 } from '@pkgs/room-root-shared-ts/builtin';
-import { fourSeatRoom } from './four-seat-room';
+import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+import { fourSeatRoom, PEOPLE } from './four-seat-room';
 
 const AWAY_AT = 2_000;
 const DUE = AWAY_AT + GAME_SESSION_STAND_IN_MS;
@@ -37,16 +48,107 @@ const standIn = (room: ReturnType<typeof fourSeatRoom>, at: number) =>
 function observePresence(
   room: ReturnType<typeof fourSeatRoom>,
   present: readonly string[],
-  at: number
+  at: number,
+  hostMemberId?: string
 ) {
   const result = room.deliver(
     ROOM_PRESENCE_IDENTITY,
-    ObserveSpacePresence({ present }),
+    ObserveSpacePresence({ present, ...(hostMemberId && { hostMemberId }) }),
     at
   );
   expect(result.ok).toBe(true);
   return result.ok ? result.effects : [];
 }
+
+const players = [...PEOPLE.slice(1), 'eve'];
+
+function arenaTable() {
+  const room = fourSeatRoom();
+  const join = ApplySpaceMembership({ memberId: 'eve', change: 'joined' });
+  expect(room.deliver(ROOM_SERVICE_IDENTITY, join).ok).toBe(true);
+  observePresence(room, ['alice', ...players], 0, 'alice');
+  const change = (request: TournamentRequest, person = 'alice') => {
+    expect(room.deliver(person, ChangeTournament(request)).ok).toBe(true);
+  };
+  change({
+    operation: 'create',
+    game: 'four-seat-race',
+    format: 'arena',
+    durationMinutes: 5,
+  });
+  const entry = () => present(TournamentsAttr.from(room.state())[0], 'Arena');
+  const { id } = entry();
+  for (const person of players) change({ operation: 'join', id }, person);
+  change({ operation: 'start', id, expected: tournamentRevision(entry()) });
+  change({ operation: 'pause', id, revision: 0 });
+  change({ operation: 'pair', id, previous: null, players });
+  for (const side of room.current().sides) {
+    const { person } = room.current()[side];
+    expect(room.send(person, { operation: 'accept', side }).ok).toBe(true);
+  }
+  for (const person of players)
+    expect(room.send(person, { operation: 'ready' }).ok).toBe(true);
+  expect(room.send('alice', { operation: 'start' }).ok).toBe(true);
+  expect(
+    room.send('bob', { operation: 'move', uci: 'advance', ply: 0 }).ok
+  ).toBe(true);
+  expect(room.current().black.person).toBe('carol');
+  return room;
+}
+
+function expectCarolAt(room: ReturnType<typeof fourSeatRoom>, due: number) {
+  expect(standIn(room, due - 1).ok).toBe(true);
+  expect(room.current().standIns).toEqual([]);
+  expect(standIn(room, due).ok).toBe(true);
+  expect(room.current().standIns).toEqual(['black']);
+}
+
+test('the departed Arena creator cannot stall a table hosted by a present player', () => {
+  const room = arenaTable();
+  observePresence(room, ['alice', 'bob', 'dave', 'eve'], AWAY_AT, 'bob');
+  observePresence(room, ['bob', 'dave', 'eve'], AWAY_AT + 10_000);
+  const left = ApplySpaceMembership({ memberId: 'alice', change: 'left' });
+  const result = room.deliver(ROOM_SERVICE_IDENTITY, left, AWAY_AT + 20_000);
+  expect(result.ok && result.effects).toContainEqual(
+    expect.objectContaining({ payload: expect.objectContaining({ at: DUE }) })
+  );
+  expect(room.current().creator).toBe('alice');
+  expectCarolAt(room, DUE);
+});
+
+test('an Arena host transfer without a presence change restarts the remaining grace period', () => {
+  const room = arenaTable();
+  const here = ['bob', 'dave', 'eve'];
+  observePresence(room, ['alice', ...here], AWAY_AT);
+  observePresence(room, here, AWAY_AT + 10_000);
+  const effects = observePresence(room, here, AWAY_AT + 30_000, 'bob');
+  expect(effects).toContainEqual(
+    expect.objectContaining({
+      payload: expect.objectContaining({ at: DUE + 20_000 }),
+    })
+  );
+  expectCarolAt(room, DUE + 20_000);
+});
+
+test('only the new Arena host pauses grace even across an availability outage', () => {
+  const room = arenaTable();
+  const here = ['alice', 'dave', 'eve'];
+  observePresence(room, [...here, 'bob'], AWAY_AT, 'bob');
+  observePresence(room, here, AWAY_AT + 10_000);
+  room.available(false, AWAY_AT + 20_000);
+  room.available(true, AWAY_AT + 30_000);
+  standIn(room, DUE + 10_000);
+  expect(room.current().standIns).toEqual([]);
+  observePresence(room, [...here, 'bob'], DUE + 20_000);
+  expectCarolAt(room, DUE + 70_000);
+});
+
+test('a casual table still waits for its creator when the space host changes', () => {
+  const room = bobToMove();
+  observePresence(room, ['carol', 'dave'], AWAY_AT, 'carol');
+  standIn(room, DUE);
+  expect(room.current().standIns).toEqual([]);
+});
 
 // regression: stand-in-move-chosen-by-creator
 test("the creator cannot choose the move a stand-in makes for an away person's side", () => {

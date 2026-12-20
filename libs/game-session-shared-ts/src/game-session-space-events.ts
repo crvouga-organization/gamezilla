@@ -2,6 +2,7 @@ import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
 import { SpaceEnded } from '@libs/spaces-shared-ts/space-log-messages';
 import {
   SpaceAwayChanged,
+  SpaceHostObserved,
   SpaceMembersRoomAttr,
   SpaceSeatLeft,
   spaceSeatMemberIds,
@@ -150,7 +151,7 @@ function absenceAvailabilityChange(state: RoomState, pausedAt: number | null) {
 
 function hostAbsenceChange(
   state: RoomState,
-  host: string | undefined,
+  game: GameSession | null,
   now: number
 ) {
   const previous = GameSessionAbsenceAttr.from(state);
@@ -162,7 +163,7 @@ function hostAbsenceChange(
   const absence = updateGameSessionStandInPause(state, {
     previous,
     absence: sharedAbsence,
-    host,
+    game,
     now,
   });
   return absence === previous ? null : absence;
@@ -171,10 +172,13 @@ function hostAbsenceChange(
 function awayChangeResult(
   state: RoomState,
   ctx: GameCommandContext,
-  rules: TurnGames
-): HandleResult {
+  rules: TurnGames,
+  scope: 'all' | 'tournament'
+): HandleResult | null {
   const game = GameSessionsAttr.from(state).current;
-  const absence = hostAbsenceChange(state, game?.creator, ctx.ts);
+  if (scope === 'tournament' && !game?.tournamentId && !game?.tournamentPairing)
+    return null;
+  const absence = hostAbsenceChange(state, game, ctx.ts);
   const next =
     absence === null ? state : { ...state, ...GameSessionAbsenceAttr(absence) };
   return {
@@ -200,7 +204,7 @@ function endedOrLeftGameSession(
     departure === null
       ? finishGameSession(expired, 'cancelled', ctx.ts)
       : departingGameSession(expired, departure, ctx.ts, rules);
-  if (next === game) return null;
+  if (next === game) return awayChangeResult(state, ctx, rules, 'tournament');
   return changedGameSessions({ ...games, current: next }, ctx, rules);
 }
 
@@ -216,7 +220,10 @@ export function reactGameSessionToSpaceEvent(
   event: Message,
   rules: TurnGames
 ): HandleResult | null {
-  if (SpaceAwayChanged.is(event)) return awayChangeResult(state, ctx, rules);
+  if (SpaceAwayChanged.is(event))
+    return awayChangeResult(state, ctx, rules, 'all');
+  if (SpaceHostObserved.is(event))
+    return awayChangeResult(state, ctx, rules, 'tournament');
   if (SpaceEnded.is(event))
     return endedOrLeftGameSession(state, null, ctx, rules);
   if (!SpaceSeatLeft.is(event)) return null;
