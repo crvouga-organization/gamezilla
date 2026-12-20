@@ -6,15 +6,24 @@ import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import type { SprintPuzzle, SprintResult } from './puzzle-sprint';
 import { SprintSetup } from './puzzle-sprint-review';
-import { SprintBest, SprintPlay, SprintStart } from './puzzle-sprint-view';
+import {
+  PracticeResults,
+  SprintBest,
+  SprintPlay,
+  SprintStart,
+} from './puzzle-sprint-view';
 import { useSprintBest } from './use-puzzle-sprint';
 import { useSprintBank } from './use-sprint-bank';
 import { useSprintHistory } from './use-sprint-history';
 
 type Attempt = {
-  mode: 'survival' | 'retry';
+  mode: 'survival' | 'retry' | 'practice';
   puzzles: readonly SprintPuzzle[];
 };
+
+type Report =
+  | { mode: 'survival'; summary: SprintResult; retry?: SprintResult }
+  | { mode: 'practice'; summary: SprintResult };
 
 function SurvivalRules(): JSX.Element {
   return (
@@ -30,13 +39,13 @@ function SurvivalRules(): JSX.Element {
 function SurvivalResults(props: {
   result: SprintResult;
   retry: () => void;
-  practice: SprintResult | null;
+  retryResult: SprintResult | undefined;
 }): JSX.Element {
   const { t } = useLingui();
   const result = props.result;
   const outcome = () => {
-    if (props.practice?.solved) return t`Missed puzzle solved`;
-    if (props.practice?.wrong) return t`Wrong move on retry`;
+    if (props.retryResult?.solved) return t`Missed puzzle solved`;
+    if (props.retryResult?.wrong) return t`Wrong move on retry`;
     if (result.wrong)
       return t`Wrong move on puzzle ${result.solved + result.invalid + 1}`;
     return result.completed ? t`All puzzles played` : t`Streak ended`;
@@ -54,7 +63,7 @@ function SurvivalResults(props: {
           <Trans>Unavailable puzzles excluded: {result.invalid}</Trans>
         </Narrative>
       </Show>
-      <Show when={result.retry.length > 0 && !props.practice?.solved}>
+      <Show when={result.retry.length > 0 && !props.retryResult?.solved}>
         <Action
           scope="item"
           purpose="alternative"
@@ -66,6 +75,28 @@ function SurvivalResults(props: {
   );
 }
 
+function SurvivalReport(props: {
+  report: Report;
+  start: (attempt: Attempt) => void;
+}): JSX.Element {
+  const { report } = props;
+  const { summary } = report;
+  if (report.mode === 'practice')
+    return (
+      <PracticeResults
+        result={summary}
+        retry={() => props.start({ mode: 'practice', puzzles: summary.retry })}
+      />
+    );
+  return (
+    <SurvivalResults
+      result={summary}
+      retryResult={report.retry}
+      retry={() => props.start({ mode: 'retry', puzzles: summary.retry })}
+    />
+  );
+}
+
 type SurvivalProps = { owner: string; onExit: () => void };
 
 export function PuzzleSurvival(props: SurvivalProps): JSX.Element {
@@ -73,14 +104,17 @@ export function PuzzleSurvival(props: SurvivalProps): JSX.Element {
   const scores = useSprintBest(props.owner, 'survival');
   const history = useSprintHistory(props.owner, 'survival');
   const [playing, start] = createSignal<Attempt | null>(null);
-  const [result, setResult] = createSignal<SprintResult | null>(null);
-  const [practice, setPractice] = createSignal<SprintResult | null>(null);
+  const [result, setResult] = createSignal<Report | null>(null);
   const finish = (summary: SprintResult) => {
-    if (playing()?.mode === 'retry') setPractice(summary);
-    else {
-      history.record(summary);
-      setResult(summary);
-      setPractice(null);
+    const mode = playing()?.mode;
+    if (!mode) return;
+    if (mode === 'retry') {
+      setResult((last) =>
+        last?.mode === 'survival' ? { ...last, retry: summary } : last
+      );
+    } else {
+      if (mode === 'survival') history.record(summary);
+      setResult({ mode, summary });
     }
     start(null);
   };
@@ -91,16 +125,10 @@ export function PuzzleSurvival(props: SurvivalProps): JSX.Element {
       fallback={
         <SprintSetup
           mode="survival"
-          result={result()}
+          result={result()?.summary ?? null}
           report={
             <Show when={result()} keyed fallback={<SurvivalRules />}>
-              {(summary) => (
-                <SurvivalResults
-                  result={summary}
-                  practice={practice()}
-                  retry={() => start({ mode: 'retry', puzzles: summary.retry })}
-                />
-              )}
+              {(report) => <SurvivalReport report={report} start={start} />}
             </Show>
           }
         >
@@ -110,7 +138,8 @@ export function PuzzleSurvival(props: SurvivalProps): JSX.Element {
             runs={history.runs()}
             ready={!isLoading()}
             again={!!result()}
-            total={puzzles().length}
+            puzzles={puzzles()}
+            practice={(misses) => start({ mode: 'practice', puzzles: misses })}
             play={() => start({ mode: 'survival', puzzles: puzzles() })}
             onExit={props.onExit}
           />

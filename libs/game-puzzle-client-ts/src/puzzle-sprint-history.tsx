@@ -8,8 +8,9 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
-import type { SprintMode } from './puzzle-sprint';
+import { createMemo, createSignal, For, Show } from 'solid-js';
+import type { SprintMode, SprintPuzzle } from './puzzle-sprint';
+import { indexSprintPuzzles, retryPuzzles } from './sprint-misses';
 import type { SprintRun } from './use-sprint-history';
 
 function recentBests(runs: readonly SprintRun[], now: number) {
@@ -85,13 +86,71 @@ function RunEntry(props: { run: SprintRun }): JSX.Element {
   );
 }
 
-export function SprintHistory(props: {
+type Practice = {
+  puzzles: readonly SprintPuzzle[];
+  practice: (puzzles: readonly SprintPuzzle[]) => void;
+};
+
+function PracticeMisses(props: {
+  run: SprintRun;
+  puzzles: ReadonlyMap<string, SprintPuzzle>;
+  practice: Practice['practice'];
+}) {
+  const { t } = useLingui();
+  const puzzles = createMemo(() => retryPuzzles(props.run, props.puzzles));
+  const count = () => props.run.wrong + props.run.skipped;
+  return (
+    <Show when={count() > 0}>
+      <Show
+        when={puzzles().length}
+        fallback={
+          <Entry
+            behavior="read"
+            title={<Trans>Missed puzzles unavailable on this device</Trans>}
+          />
+        }
+      >
+        <Entry
+          behavior="open"
+          title={t`Practice misses`}
+          description={
+            <Trans>
+              {puzzles().length} of {count()} available · Untimed and unscored
+            </Trans>
+          }
+          run={() => props.practice(puzzles())}
+        />
+      </Show>
+    </Show>
+  );
+}
+
+function RunList(props: Practice & { runs: readonly SprintRun[] }) {
+  const available = createMemo(() => indexSprintPuzzles(props.puzzles));
+  return (
+    <For each={props.runs}>
+      {(run) => (
+        <>
+          <RunEntry run={run} />
+          <PracticeMisses
+            run={run}
+            puzzles={available()}
+            practice={props.practice}
+          />
+        </>
+      )}
+    </For>
+  );
+}
+
+type HistoryProps = Practice & {
   mode: SprintMode;
   runs: readonly SprintRun[] | null;
-}): JSX.Element {
+};
+
+function useRunSummary(props: HistoryProps) {
   const { t, i18n } = useLingui();
-  const [open, setOpen] = createSignal(false);
-  const summary = () => {
+  return () => {
     const runs = props.runs;
     if (!runs?.length) return t`No completed runs on this device yet`;
     const [latest, previous] = runs;
@@ -107,6 +166,11 @@ export function SprintHistory(props: {
       ? t`Last ${runs.length} sprints · Average solved ${average} · Latest vs previous ${change}`
       : t`Last ${runs.length} runs · Average streak ${average} · Latest vs previous ${change}`;
   };
+}
+
+export function SprintHistory(props: HistoryProps): JSX.Element {
+  const [open, setOpen] = createSignal(false);
+  const summary = useRunSummary(props);
   return (
     <Show
       when={props.runs}
@@ -137,7 +201,11 @@ export function SprintHistory(props: {
             <Show when={runs().length}>
               <RecentBests mode={props.mode} runs={runs()} />
             </Show>
-            <For each={runs()}>{(run) => <RunEntry run={run} />}</For>
+            <RunList
+              runs={runs()}
+              puzzles={props.puzzles}
+              practice={props.practice}
+            />
           </Show>
         </Collection>
       )}

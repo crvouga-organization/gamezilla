@@ -7,7 +7,7 @@ import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 
 export type SprintMode = 'timed' | 'survival';
-export type RunMode = SprintMode | 'retry';
+export type RunMode = SprintMode | 'retry' | 'practice';
 
 export type SprintPuzzle = {
   readonly id: string;

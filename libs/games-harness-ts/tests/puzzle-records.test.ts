@@ -146,6 +146,14 @@ test('Chess sprint and survival keep separate records across an app restart', as
   await s.apply(press, 'Run history');
   await shown(s, '0 wrong · 2 skipped');
   await shown(s, '0 wrong · 1 skipped');
+  await s.apply(press, 'Practice misses');
+  await s.advanceTime(65_000);
+  await play(s, latest);
+  await play(s, first);
+  await shown(s, 'Practice complete');
+  await shown(s, '2 solved · 0 wrong · 0 skipped');
+  await shown(s, 'Best on this device: 1 solved');
+  await shown(s, sprints);
   expect(await s.read(puzzleStarts, actor)).toEqual([first, latest]);
   for (const id of [first, latest])
     expect(await s.read(readRecordedPuzzleResult, actor, id)).toBe(

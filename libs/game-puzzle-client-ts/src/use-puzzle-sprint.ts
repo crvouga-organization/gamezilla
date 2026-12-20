@@ -152,19 +152,18 @@ export function usePuzzleSprint(
   const attempts: SprintAttempt[] = [];
   let shown = bank[0];
   const [current, setCurrent] = createSignal(shown);
-  const [progress, setProgress] = createSignal<Progress>({
-    solved: 0,
-    number: 1,
-  });
+  const initial: Progress = { solved: 0, number: 1 };
+  const [progress, setProgress] = createSignal<Progress>(initial);
   const summarize = (elapsedMs: number | null) =>
     finish(sprintSummary(bank, attempts, elapsedMs));
   const { active, remaining, end } =
     mode === 'timed' ? useCountdown(summarize) : useUntimed(summarize);
+  const canSkip = mode === 'timed' || mode === 'practice';
   const advance = (outcome: Outcome) => {
     if (!shown || current() !== shown) return;
     attempts.push({ outcome, puzzle: shown });
     if (!active()) return;
-    if (mode !== 'timed' && outcome === 'wrong') return end();
+    if (!canSkip && outcome === 'wrong') return end();
     const solved = progress().solved + (outcome === 'solved' ? 1 : 0);
     if (mode === 'survival' && outcome === 'solved') recordStreak?.(solved);
     setProgress({ solved, number: attempts.length + 1, previous: outcome });
@@ -193,7 +192,7 @@ export function usePuzzleSprint(
     end,
     mode,
     skip: () => {
-      if (mode === 'timed' && active()) advance('skipped');
+      if (canSkip && active()) advance('skipped');
     },
     solved: () => progress().solved,
     previous: () => progress().previous,

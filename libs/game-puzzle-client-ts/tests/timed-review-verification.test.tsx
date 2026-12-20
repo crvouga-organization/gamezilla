@@ -113,6 +113,10 @@ test('a timed retry can expire with a solve without creating a device best or sa
         wrong: 1,
         skipped: 1,
         elapsedMs: 60_000,
+        misses: [
+          expect.stringMatching(/^[0-9a-f]{16}$/),
+          expect.stringMatching(/^[0-9a-f]{16}$/),
+        ],
       },
     ],
   });
