@@ -1,27 +1,21 @@
 import { expect, test } from 'bun:test';
 import { CONNECT_FOUR_PLAYABLE } from '@libs/connect-four-harness-ts/connect-four-playable';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import { openGameHistoryRecord } from '@libs/game-session-harness-ts/game-history-review';
 import {
   establishGameSession,
   type GameSessionLineup,
 } from '@libs/game-session-harness-ts/game-session-lineup';
-import { actorUi } from '@libs/harness-ts/actor-ui';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { openConformanceHarness } from './conformance-world';
+import { openReplay } from './open-replay';
 
 const board = 'companion-analysis-board';
 const line = 'Pop 4 · 4';
-type Ui = Awaited<ReturnType<typeof actorUi>>;
+type Ui = Awaited<ReturnType<typeof openReplay>>;
 
 async function analyzeAfterTwoDrops(s: OpenHarness, lineup: GameSessionLineup) {
   await s.apply(establishGameSession, 'connect-four', lineup);
-  await s.apply(openGameHistory, 'alice');
-  await s.apply(openGameHistoryRecord, 'alice');
-  const ui = await s.read(actorUi, 'alice');
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
+  const ui = await openReplay(s, 'alice');
   await ui.get('game-history-review-first').tap();
   await ui.get('game-history-review-forward').tap();
   await ui.get('game-history-review-forward').tap();

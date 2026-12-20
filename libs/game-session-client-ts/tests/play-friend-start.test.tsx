@@ -1,16 +1,20 @@
 import { afterEach, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import { cleanup, screen } from '@solidjs/testing-library';
+import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { hostSetup, mountFrame, setupProps, setupSeat } from './frame-fixture';
 
 afterEach(cleanup);
 
-function mountUnseated(canStart: boolean) {
+function mountUnseated(canStart: boolean, sent: GameSessionInput[] = []) {
   const [ready, setReady] = createSignal(false);
   mountFrame(() =>
     setupProps({
       viewerSide: null,
+      onChoose: async (input) => {
+        sent.push(input);
+      },
       play: { ...FRAME_NO_PLAY, canCancel: canStart },
       setup: hostSetup({
         seats: [
@@ -37,7 +41,8 @@ function mountUnseated(canStart: boolean) {
 }
 
 test('an unseated host sees the remaining blocker and can start once both players are ready', () => {
-  const readyLastPlayer = mountUnseated(true);
+  const sent: GameSessionInput[] = [];
+  const readyLastPlayer = mountUnseated(true, sent);
   expect(screen.queryByTestId('game-session-host-starts')).toBeNull();
   expect(screen.getByTestId('game-session-startable').textContent).toBe(
     'Waiting for 1 person to be ready.'
@@ -48,7 +53,10 @@ test('an unseated host sees the remaining blocker and can start once both player
   expect(screen.getByTestId('game-session-startable').textContent).toBe(
     'Ready to start.'
   );
-  expect(screen.getByTestId('game-session-start')).toBeEnabled();
+  const start = screen.getByTestId('game-session-start');
+  expect(start).toBeEnabled();
+  fireEvent.click(start);
+  expect(sent).toEqual([{ operation: 'start' }]);
 });
 
 test('a spectator still waits for the host after both players are ready', () => {

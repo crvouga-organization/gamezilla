@@ -1,12 +1,13 @@
 import { cellLabel } from '@libs/battleship-shared-ts/battleship-board';
-import {
-  type BattleshipPosition,
-  type BattleshipSide,
-  otherSide,
-  parseRound,
-  type Shot,
+import type {
+  BattleshipPosition,
+  BattleshipSide,
+  Shot,
 } from '@libs/battleship-shared-ts/battleship-position';
-import { shotBreakdown } from '@libs/battleship-shared-ts/battleship-review';
+import {
+  lastRound,
+  shotBreakdown,
+} from '@libs/battleship-shared-ts/battleship-review';
 import { plural, t } from '@lingui/core/macro';
 import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -55,9 +56,9 @@ function outcome(shot: Shot) {
 }
 
 function latestRound(battle: BattleshipPosition) {
-  const round = parseRound(battle.actions.at(-1) ?? '');
+  const round = lastRound(battle);
   if (!round) return null;
-  const shooter = sideName(battle.lastMover ?? otherSide(battle.turn));
+  const shooter = sideName(round.shooter);
   const name = roundName(round.round);
   const results = round.shots.map(outcome).join(' · ');
   return t`Round ${battle.actions.length} · ${shooter} · ${name} · ${results}`;

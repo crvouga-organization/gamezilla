@@ -100,6 +100,23 @@ test('my games preserves all ranks and uses the played seat for a swapped round 
   expect(rankings()).toEqual(ranks);
 });
 
+test('personal results follow fixture order and include zero-point losses after a refresh', () => {
+  const loss = play('loss', ['alice', 'cat'], 'black wins on time');
+  const win = play('win', ['bob', 'alice'], 'black wins on time');
+  const { update } = mount(cup, 'alice', [loss]);
+  click('my-games');
+  expect(rows('fixture')[0]?.textContent).toContain('Seat 1 · 0 points');
+  update(scores(cup, [loss, win]));
+  flush();
+  const games = rows('fixture');
+  expect(games).toHaveLength(2);
+  expect(games[0]?.textContent).toContain('Seat 2 · 3 points');
+  expect(games[1]?.textContent).toContain('Seat 1 · 0 points');
+  click('all-games');
+  for (const row of rows('fixture'))
+    expect(row.textContent).not.toContain('Seat');
+});
+
 test('a Swiss bye scores without a fixture and the next pairing only appears once drawn', () => {
   const event: Tournament = { ...cup, format: 'swiss' };
   const first = scores(event);

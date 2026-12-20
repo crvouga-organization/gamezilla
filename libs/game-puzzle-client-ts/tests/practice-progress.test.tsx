@@ -172,3 +172,24 @@ test('clean solves advance at the 1, 3 and 7 day boundaries, then retire', async
   expect(queue().next).toBeNull();
   expect(clock.pendingOneShotCount()).toBe(0);
 });
+
+test('a distant review wakes weekly without moving its due date', async () => {
+  const { clock, progress, queue, miss, setLog } = scheduleFixture();
+  const day = 86_400_000;
+  const due = clock.now() + day;
+  await waitFor(() => expect(progress.canSave()).toBe(true));
+  progress.forAttempt(miss)();
+  await waitFor(() => expect(queue().next).toBe(due));
+  clock.reset(due - 8 * day);
+  setLog([miss]);
+  flush();
+  expect(clock.nextDueAt()).toBe(due - day);
+  clock.advance(7 * day);
+  flush();
+  expect(queue()).toEqual({ due: [], next: due });
+  expect(clock.nextDueAt()).toBe(due);
+  clock.advance(day);
+  flush();
+  expect(queue()).toEqual({ due: [miss], next: null });
+  expect(clock.pendingOneShotCount()).toBe(0);
+});

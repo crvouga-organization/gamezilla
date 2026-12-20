@@ -1,11 +1,6 @@
 import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { createTimedValue } from '@pkgs/clock-client-ts/solid';
+import { type Accessor, createMemo } from 'solid-js';
 
 const INTERVAL_DAYS = [1, 3, 7] as const;
 const DAY_MS = 86_400_000;
@@ -40,9 +35,6 @@ export function usePracticeQueue(
   log: Accessor<readonly PuzzleGameLogEntry[]>,
   retries: Accessor<ReadonlyMap<string, PracticeRetry>>
 ) {
-  const clock = useClock();
-  const timers = useTimers();
-  const [tick, setTick] = createSignal(0);
   const upcoming = createMemo(() => {
     const pending = new Map(retries());
     for (const entry of log()) {
@@ -51,23 +43,15 @@ export function usePracticeQueue(
     }
     return [...pending.values()].sort((a, b) => a.due - b.due);
   });
-  const queue = createMemo((): PracticeQueue => {
-    tick();
-    const now = clock.now();
-    const due: PuzzleGameLogEntry[] = [];
-    for (const retry of upcoming()) {
-      if (retry.due > now) return { due, next: retry.due };
-      due.push(retry.entry);
-    }
-    return { due, next: null };
-  });
-  createEffect(queue, ({ next }) => {
-    if (next === null) return;
-    const handle = timers.setTimeout(
-      () => setTick((n) => n + 1),
-      Math.min(7 * DAY_MS, Math.max(0, next - clock.now()))
-    );
-    return () => timers.clearTimeout(handle);
-  });
-  return queue;
+  return createTimedValue<PracticeQueue>(
+    (now) => {
+      const due: PuzzleGameLogEntry[] = [];
+      for (const retry of upcoming()) {
+        if (retry.due > now) return { due, next: retry.due };
+        due.push(retry.entry);
+      }
+      return { due, next: null };
+    },
+    ({ next }, now) => (next === null ? null : Math.min(next, now + 7 * DAY_MS))
+  );
 }

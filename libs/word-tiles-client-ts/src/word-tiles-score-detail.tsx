@@ -4,18 +4,27 @@ import {
   letterMultiplier,
 } from '@libs/word-tiles-shared-ts/word-tiles-board';
 import type { ScoredWord } from '@libs/word-tiles-shared-ts/word-tiles-placement';
+import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
 import { letterPoints } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { squareName } from './word-tiles-cells';
 
-export function wordDetail(before: string, after: string, word: ScoredWord) {
+export function wordDetail(
+  before: WordTilesPosition,
+  after: string,
+  word: ScoredWord
+) {
+  const size = Math.sqrt(before.board.length);
   const notes: string[] = [];
   const values = word.cells.map((cell) => {
     const tile = present(after[cell], 'played letter');
     const blank = tile !== tile.toUpperCase();
-    const square = before[cell] === '.' ? bonusSquareAt(cell) : null;
-    const name = cellName(cell);
+    const square =
+      before.board[cell] === '.'
+        ? bonusSquareAt(cell, size, before.ruleset)
+        : null;
+    const name = cellName(cell, size);
     if (blank) notes.push(t`${name} blank scores 0`);
     if (square) notes.push(`${name} ${squareName(square)}`);
     const factor = letterMultiplier(square);

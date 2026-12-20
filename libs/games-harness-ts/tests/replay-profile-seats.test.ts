@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import { openGameHistoryRecord } from '@libs/game-session-harness-ts/game-history-review';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
 import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
-import { actorUi } from '@libs/harness-ts/actor-ui';
 import {
   claimActorUsername,
   signInWithGoogle,
@@ -13,17 +10,14 @@ import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { actorUsername } from '@libs/harness-ts/run-scope';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { openConformanceHarness } from './conformance-world';
+import { openReplay, openReplayRecord } from './open-replay';
 
 async function review(s: OpenHarness, minutes = 0) {
   await s.apply(configureGameSessionChoice, 'alice', { operation: 'resign' });
   const game = (await s.read(gameSessionView, 'alice')).current;
   expect(game?.status).toBe('completed');
   expect(game?.minutes).toBe(minutes);
-  const ui = await s.read(actorUi, 'alice');
-  await s.apply(openGameHistory, 'alice');
-  await s.apply(openGameHistoryRecord, 'alice');
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
+  const ui = await openReplay(s, 'alice');
   await ui.get('game-history-board').expect.visible();
   await ui.get('game-session-commands').tap();
   await ui.get('game-history-review-back-to-list').expect.visible();
@@ -82,7 +76,7 @@ test('only the replay menu shows the guest’s public profile to the signed-in h
   const label = await guest.text();
   await ui.get('game-history-review-back-to-list').tap();
   await guest.expect.hidden();
-  await s.apply(openGameHistoryRecord, 'alice');
+  await openReplayRecord(s, 'alice');
   await ui.get('game-session-commands').tap();
   await guest.expect.text(label ?? '');
   await guest.tap();

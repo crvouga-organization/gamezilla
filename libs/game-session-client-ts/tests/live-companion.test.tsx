@@ -168,7 +168,11 @@ function botGame(moves: readonly string[]): GameSession {
 }
 
 function rewound(revision: number, ...moves: string[]): GameSession {
-  return { ...botGame(moves), rewound: true, revision };
+  return {
+    ...botGame(moves),
+    rewound: true,
+    revision: revision + moves.length,
+  };
 }
 
 type CompanionLoad = 'loaded' | 'still loading' | 'failed to load' | 'none';

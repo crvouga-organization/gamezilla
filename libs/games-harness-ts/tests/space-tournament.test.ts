@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
 import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
 import {
   establishGameSession,
@@ -10,7 +9,6 @@ import {
   playedRulesOf,
   publicPosition,
 } from '@libs/game-session-harness-ts/played-rules';
-import { actorUi } from '@libs/harness-ts/actor-ui';
 import { bringToFront } from '@libs/harness-ts/observations';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
@@ -19,28 +17,15 @@ import {
   turnConformanceGameOf,
 } from './conformance-world';
 import { present } from './present-value';
-
-async function openTournament(s: OpenHarness, actor: string) {
-  await s.read(bringToFront, actor);
-  await s.apply(openGameHistory, actor);
-  const ui = await s.read(actorUi, actor);
-  await ui.get('game-history-tournaments').tap();
-  return ui;
-}
+import { FOOLS_MATE } from './tournament-chess';
+import { openTournament, readyAndStart } from './tournament-ui';
 
 async function playAliceWin(
   s: OpenHarness,
   side: 'white' | 'black',
   moves: readonly string[]
 ) {
-  await s.read(bringToFront, 'bob');
-  const bob = await s.read(actorUi, 'bob');
-  await bob.get('game-session-ready').tap();
-  await s.read(bringToFront, 'alice');
-  const alice = await s.read(actorUi, 'alice');
-  await alice.get('game-session-ready').tap();
-  await alice.get('game-session-start').tap();
-  await alice.get('game-session-board').expect.visible();
+  await readyAndStart(s);
   const white = side === 'white' ? 'alice' : 'bob';
   const black = side === 'black' ? 'alice' : 'bob';
   await s.apply(playRemainingGameSessionMoves, white, black, moves);
@@ -56,12 +41,11 @@ test('a private Chess tournament scores only the first game after Start and reop
   await using s = await openConformanceHarness();
   const chess = turnConformanceGameOf({ id: 'chess' }, 'space tournament');
   const scored = chess.fixtures.firstSideVictory;
-  const foolsMate = ['f2f3', 'e7e5', 'g2g4', 'd8h4'];
   const final = publicPosition(
     playedRulesOf(chess).replay(scored, scored.length)
   );
 
-  await s.apply(establishGameSession, 'chess', { moves: foolsMate });
+  await s.apply(establishGameSession, 'chess', { moves: FOOLS_MATE });
   const winner = present(
     await s.read(nameEveryoneSeesOf, 'alice'),
     'Alice’s name'
@@ -93,7 +77,7 @@ test('a private Chess tournament scores only the first game after Start and reop
   await playAliceWin(s, 'white', scored);
 
   await alice.get('game-session-rematch').tap();
-  await playAliceWin(s, 'black', foolsMate);
+  await playAliceWin(s, 'black', FOOLS_MATE);
   await openTournament(s, 'alice');
   const leader = alice.get('tournament-standing');
   await leader.expect.text(winner, { exact: false });

@@ -1,8 +1,11 @@
+import { boardFor, CLASSIC } from '@libs/battleship-shared-ts/battleship-board';
 import { battleshipCues } from '@libs/battleship-shared-ts/battleship-cues';
 import {
   BATTLESHIP_REASON,
   readBattleshipPosition,
 } from '@libs/battleship-shared-ts/battleship-position';
+import { modeBase } from '@libs/battleship-shared-ts/battleship-salvo';
+import { isNoTouch } from '@libs/battleship-shared-ts/battleship-spacing';
 import type { GameClientPresentation } from '@libs/game-menu-client-ts/game-client';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
@@ -19,9 +22,28 @@ const BattleshipSetupBoard = deferredComponent(
   'BattleshipSetupBoard'
 );
 
+function turnLabel(mode?: string) {
+  switch (modeBase(mode)) {
+    case 'combo':
+      return t`Arcade · play again on a hit`;
+    case 'streak':
+      return t`Play again on a hit`;
+    case 'arcade':
+      return t`Arcade · one round per turn`;
+    case 'salvo':
+      return t`Salvo`;
+    case 'salvo-arcade':
+      return t`Arcade · Salvo`;
+    default:
+      return t`Classic`;
+  }
+}
+
 export const battleshipPresentation: GameClientPresentation = {
   canFlip: false,
   companionTip: battleshipCompanionTip,
+  companion: async () =>
+    (await import('./battleship-companion')).battleshipCompanion,
   cues: battleshipCues,
   name: () => t`Battleship`,
   ruleReminder: () =>
@@ -33,16 +55,15 @@ export const battleshipPresentation: GameClientPresentation = {
   historyVariant(position) {
     const battle = readBattleshipPosition(position);
     if (!battle) return '';
-    switch (battle.mode) {
-      case 'combo':
-        return t`Arcade · play again on a hit`;
-      case 'streak':
-        return t`Play again on a hit`;
-      case 'arcade':
-        return t`Arcade · one round per turn`;
-      default:
-        return t`Classic`;
+    const parts = [turnLabel(battle.mode)];
+    if (isNoTouch(battle.mode)) parts.push(t`No touching`);
+    const board = boardFor(battle.mode);
+    if (board !== CLASSIC) {
+      const { size } = board;
+      const lengths = board.ships.map((ship) => ship.length).join('–');
+      parts.push(t`${size}×${size} · ${lengths}`);
     }
+    return parts.join(' · ');
   },
   frame: battleshipFrame,
   endingDescription: (reason) => {

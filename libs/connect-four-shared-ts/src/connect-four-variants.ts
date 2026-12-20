@@ -34,6 +34,16 @@ export function legalSteps(game: ConnectFour): readonly ConnectFourStep[] {
   return [...drops, ...pops];
 }
 
+export function stepOutcome(
+  before: ConnectFour,
+  after: ConnectFour
+): ConnectFour['result'] {
+  if (after.result !== 0 || after.round === before.round) return after.result;
+  if (after.scores[0] > before.scores[0]) return 1;
+  if (after.scores[1] > before.scores[1]) return 2;
+  return 3;
+}
+
 export function winningSteps(game: ConnectFour): readonly ConnectFourStep[] {
   const wins: ConnectFourStep[] = winningDrops(game).map((column) => ({
     kind: 'drop',
@@ -41,12 +51,7 @@ export function winningSteps(game: ConnectFour): readonly ConnectFourStep[] {
   }));
   for (const column of poppableColumns(game)) {
     const after = popDisc(game, column);
-    if (!after) continue;
-    const side = game.turn === 1 ? 0 : 1;
-    if (
-      after.result === game.turn ||
-      (after.result === 0 && after.scores[side] > game.scores[side])
-    )
+    if (after && stepOutcome(game, after) === game.turn)
       wins.push({ kind: 'pop', column });
   }
   return wins;
@@ -68,17 +73,16 @@ export function replaySteps(
 export function forcesFinish(attack: ConnectFour): boolean {
   if (attack.result !== 0 || attack.roundMoves === 0) return false;
   const attacker = attack.turn === 1 ? 2 : 1;
-  const side = attacker === 1 ? 0 : 1;
   const replies = legalSteps(attack);
   return (
     replies.length > 0 &&
     replies.every((reply) => {
       const next = playStep(attack, reply);
       if (!next) return false;
-      if (next.result !== 0) return next.result === attacker;
-      if (next.round !== attack.round)
-        return next.scores[side] > attack.scores[side];
-      return winningSteps(next).length > 0;
+      const outcome = stepOutcome(attack, next);
+      return outcome === 0
+        ? winningSteps(next).length > 0
+        : outcome === attacker;
     })
   );
 }

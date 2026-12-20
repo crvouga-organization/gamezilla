@@ -384,7 +384,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/quoridor-client-ts": {
-    "SRP-FN-BOOL-FLAG": 3,
+    "SRP-FN-BOOL-FLAG": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1
   },

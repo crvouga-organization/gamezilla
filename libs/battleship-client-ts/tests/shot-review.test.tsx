@@ -108,3 +108,13 @@ test('combo review keeps the correct shooter after a mixed salvo', () => {
   );
   expect(text()).toContain('No shots fired');
 });
+
+test('review names salvo and radar rounds from the same public record', () => {
+  const { text, goTo } = replay([
+    'salvo-arcade/salvo/a1:hit+b1:miss+c1:miss+d1:miss+e1:miss',
+    'salvo-arcade/radar/g2:hit@3',
+  ]);
+  expect(text()).toContain('Round 2 · Red fleet · Radar 3×3 · G2 hit');
+  goTo(1);
+  expect(text()).toContain('Round 1 · Blue fleet · Salvo · A1 hit · B1 miss');
+});

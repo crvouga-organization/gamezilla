@@ -1,7 +1,4 @@
-import {
-  parseHeartsAction,
-  replayHearts,
-} from '@libs/hearts-shared-ts/hearts-actions';
+import { stepHearts } from '@libs/hearts-shared-ts/hearts-actions';
 import {
   type Card,
   cardLabel,
@@ -11,8 +8,9 @@ import {
 import {
   decodeHearts,
   encodeHearts,
-  type HeartsFormat,
   type HeartsPosition,
+  type HeartsRulesConfig,
+  positionRules,
   seatAfter,
   sideOfSeat,
 } from '@libs/hearts-shared-ts/hearts-position';
@@ -28,41 +26,33 @@ import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation
 import { createMemo, createSignal } from 'solid-js';
 import { cardName, heartsSeatName, suitName } from './hearts-copy';
 import { useEndingPractice } from './hearts-ending';
+import { settledDeal } from './hearts-scorebook';
 import { tableCard } from './hearts-table-view';
 
+type ReviewBoard = Pick<GameBoardProps, 'position' | 'playedMoves'>;
+
 function verifiedPreviousDeal(
-  board: Pick<GameBoardProps, 'position' | 'publicActions'>,
+  board: ReviewBoard,
   live: HeartsPosition | null
 ): HeartsPosition | null {
   if (!live?.last || live.plays.length >= 4) return null;
-  const actions = board.publicActions?.();
-  if (!actions?.length) return null;
-  const steps = replayHearts(actions);
-  const end = steps.at(-1);
-  if (
-    !end ||
-    steps.length !== actions.length ||
-    encodeHearts(end.position) !== board.position
-  )
-    return null;
-  const index = steps.findLastIndex(
-    (step) => step.position.plays.length === 51
-  );
-  const before = steps[index]?.position;
-  const action = parseHeartsAction(actions[index + 1] ?? '');
-  if (!before || action?.kind !== 'card') return null;
-  return {
-    ...before,
-    phase: 'done',
-    plays: [...before.plays, action.card],
-    scores: live.scores,
-    last: live.last,
-  };
+  const moves = board.playedMoves;
+  if (!moves?.length) return null;
+  let expected = board.position;
+  for (let i = moves.length - 1; i >= 0; i--) {
+    const move = moves[i];
+    if (!move?.action || move.after !== expected) return null;
+    const before = decodeHearts(move.before);
+    const step = before && stepHearts(before, move.action);
+    if (!step || encodeHearts(step.position) !== expected) return null;
+    const complete = settledDeal(move);
+    if (complete) return complete;
+    expected = move.before;
+  }
+  return null;
 }
 
-function useReviewDeal(
-  board: Pick<GameBoardProps, 'position' | 'publicActions'>
-) {
+function useReviewDeal(board: ReviewBoard) {
   const live = createMemo(() => decodeHearts(board.position));
   const previous = createMemo(() => verifiedPreviousDeal(board, live()));
   const deal = () => previous() ?? live();
@@ -96,10 +86,7 @@ function reviewPosition(
   };
 }
 
-export function useTrickReview(
-  board: Pick<GameBoardProps, 'position' | 'publicActions'>,
-  nameOf: GamePlayerName
-) {
+export function useTrickReview(board: ReviewBoard, nameOf: GamePlayerName) {
   const { live, deal, label, count, cursor, setCursor, reviewing } =
     useReviewDeal(board);
   const practice = useEndingPractice(
@@ -157,13 +144,13 @@ export function useTrickReview(
   return { reviewing, shown, winners, inspect, pile, trickVisible, practice };
 }
 
-function pointsSummary(cards: readonly Card[], format?: HeartsFormat) {
-  const total = trickPoints(cards, format);
+function pointsSummary(cards: readonly Card[], rules: HeartsRulesConfig) {
+  const total = trickPoints(cards, rules);
   const points = plural(total, { one: '# point', other: '# points' });
   if (!total) return points;
   const penalties = cards.flatMap((card) => {
-    const value = cardPoints(card, format);
-    return value ? [`${cardLabel(card)} +${value}`] : [];
+    const value = cardPoints(card, rules);
+    return value ? [`${cardLabel(card)} ${value > 0 ? '+' : ''}${value}`] : [];
   });
   return t`${points} (${penalties.join(', ')})`;
 }
@@ -185,7 +172,7 @@ function summary(deal: HeartsPosition | null, nameOf: GamePlayerName) {
   const high = cardLabel(winning);
   const suit = suitName(suitOf(lead));
   const played = cardName(card);
-  const points = pointsSummary(trick.cards, deal.format);
+  const points = pointsSummary(trick.cards, positionRules(deal));
   return trick.cards.length === 4
     ? t`${player} played ${played}. ${winner} won with ${high}. Only ${suit} can win. ${points}.`
     : t`${player} played ${played}. ${winner} is ahead with ${high}. ${points} so far.`;

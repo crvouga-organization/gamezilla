@@ -1,5 +1,6 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { endpointOwners } from './numberlink-path-validation';
+import { lockOwner, waypointAllows } from './numberlink-special-tiles';
 import {
   allowsStep,
   forcedExit,
@@ -18,6 +19,8 @@ import {
   type NumberlinkState,
   neighbors,
   sameCell,
+  wrapsX,
+  wrapsY,
 } from './numberlink-types';
 
 export type Search = {
@@ -42,36 +45,59 @@ export function createSearch(
     definition,
     maxNodes,
     maxSolutions,
-    pairs: [...definition.pairs].sort((a, b) => distance(a) - distance(b)),
+    pairs: [...definition.pairs].sort(
+      (a, b) => distance(definition, a) - distance(definition, b)
+    ),
     endpoints: endpointOwners(definition),
     occupied: new Set(),
     pruneDeadEnds:
       definition.coverage === 'all' &&
       !definition.bridges?.length &&
-      !definition.portals?.length,
+      !definition.portals?.length &&
+      !definition.gates?.length,
     solutions: [],
     nodes: 0,
     exhausted: false,
   };
 }
 
-function distance(pair: EndpointPair): number {
+function distance(
+  definition: NumberlinkDefinition,
+  pair: EndpointPair
+): number {
   const [a, b] = pair.endpoints;
-  return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+  const rawDx = Math.abs(a.x - b.x);
+  const rawDy = Math.abs(a.y - b.y);
+  const dx = wrapsX(definition)
+    ? Math.min(rawDx, definition.width - rawDx)
+    : rawDx;
+  const dy = wrapsY(definition)
+    ? Math.min(rawDy, definition.height - rawDy)
+    : rawDy;
+  return dx + dy;
 }
 
 type SearchTask =
   | { readonly kind: 'pairs'; readonly paths: readonly NumberlinkPath[] }
   | {
+      readonly kind: 'start';
+      readonly paths: readonly NumberlinkPath[];
+      readonly pair: EndpointPair;
+      readonly start: Cell;
+      readonly goal: Cell;
+    }
+  | {
       readonly kind: 'walk';
       readonly paths: readonly NumberlinkPath[];
       readonly pair: EndpointPair;
+      readonly goal: Cell;
       readonly cells: readonly Cell[];
     }
   | {
       readonly kind: 'step';
       readonly paths: readonly NumberlinkPath[];
       readonly pair: EndpointPair;
+      readonly goal: Cell;
       readonly cells: readonly Cell[];
       readonly next: Cell;
     }
@@ -102,6 +128,8 @@ function expandTask(search: Search, task: SearchTask): SearchTask[] {
   switch (task.kind) {
     case 'pairs':
       return expandPairs(search, task.paths);
+    case 'start':
+      return expandStart(search, task);
     case 'walk':
       return expandWalk(search, task);
     case 'step':
@@ -116,10 +144,30 @@ function recordSolution(
   search: Search,
   paths: readonly NumberlinkPath[]
 ): void {
-  if (search.occupied.size === slots(search.definition))
-    search.solutions.push({
-      paths: paths.map((path) => ({ ...path, cells: [...path.cells] })),
-    });
+  if (search.occupied.size !== slots(search.definition)) return;
+  search.solutions.push({
+    paths: paths.map((path) => ({ ...path, cells: [...path.cells] })),
+  });
+}
+
+function expandStart(
+  search: Search,
+  task: Extract<SearchTask, { kind: 'start' }>
+): SearchTask[] {
+  if (search.exhausted || search.solutions.length >= search.maxSolutions)
+    return [];
+  const key = cellKey(task.start);
+  search.occupied.add(key);
+  return [
+    {
+      kind: 'walk',
+      paths: task.paths,
+      pair: task.pair,
+      goal: task.goal,
+      cells: [task.start],
+    },
+    { kind: 'release', key },
+  ];
 }
 
 function expandPairs(
@@ -134,13 +182,25 @@ function expandPairs(
     return [];
   }
   if (!remainingReachable(search, paths.length)) return [];
-  const first = pair.endpoints[0];
-  const key = cellKey(first);
-  search.occupied.add(key);
-  return [
-    { kind: 'walk', paths, pair, cells: [first] },
-    { kind: 'release', key },
+  const starts: SearchTask[] = [
+    {
+      kind: 'start',
+      paths,
+      pair,
+      start: pair.endpoints[0],
+      goal: pair.endpoints[1],
+    },
   ];
+  if (search.definition.gates?.length) {
+    starts.push({
+      kind: 'start',
+      paths,
+      pair,
+      start: pair.endpoints[1],
+      goal: pair.endpoints[0],
+    });
+  }
+  return starts;
 }
 
 function expandWalk(
@@ -158,7 +218,12 @@ function expandWalk(
     task.cells[task.cells.length - 1],
     'cells[cells.length - 1]'
   );
-  if (sameCell(current, task.pair.endpoints[1])) {
+  if (sameCell(current, task.goal)) {
+    if (
+      sameCell(task.goal, task.pair.endpoints[0]) &&
+      !search.definition.gates?.some((g) => hasCell(task.cells, g.cell))
+    )
+      return [];
     const path = { pairId: task.pair.id, cells: task.cells };
     return [{ kind: 'pairs', paths: [...task.paths, path] }];
   }
@@ -172,6 +237,7 @@ function expandWalk(
         kind: 'step',
         paths: task.paths,
         pair: task.pair,
+        goal: task.goal,
         cells: task.cells,
         next,
       })
@@ -194,8 +260,11 @@ function stepIsClaimed(
   key: string
 ): boolean {
   const owner = search.endpoints.get(key);
+
   return (
-    search.occupied.has(key) || (owner !== undefined && owner !== task.pair.id)
+    search.occupied.has(key) ||
+    (owner !== undefined && owner !== task.pair.id) ||
+    !waypointAllows(search.definition, task.pair.id, task.cells, task.next)
   );
 }
 
@@ -206,7 +275,7 @@ function deadEndBlocksStep(
   key: string
 ): boolean {
   if (!search.pruneDeadEnds) return false;
-  const finished = sameCell(task.next, task.pair.endpoints[1]);
+  const finished = sameCell(task.next, task.goal);
   const tip = finished ? undefined : key;
   return (
     hasDeadEndNeighbor(search, current, tip) ||
@@ -232,6 +301,7 @@ function expandStep(
       kind: 'walk',
       paths: task.paths,
       pair: task.pair,
+      goal: task.goal,
       cells: [...task.cells, task.next],
     },
     { kind: 'release', key },
@@ -290,11 +360,12 @@ function remainingReachable(search: Search, start: number): boolean {
       if (exit) adjacent.push(exit);
       for (const next of adjacent) {
         const key = cellKey(next);
-        const endpoint = search.endpoints.get(key);
+        const owner =
+          search.endpoints.get(key) ?? lockOwner(search.definition, next);
         if (
           seen.has(key) ||
           search.occupied.has(key) ||
-          (endpoint !== undefined && endpoint !== pair.id)
+          (owner !== undefined && owner !== pair.id)
         )
           continue;
         seen.add(key);

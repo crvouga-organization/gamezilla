@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
+import { startRun } from '@libs/chess-puzzle-shared-ts/study-run';
+import { importPgn } from '@libs/chess-study-client-ts/study-pgn';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { fireEvent, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
-import { importPgn } from '../src/study-pgn';
 import { branch, note } from './study-fixture';
 import { session, studyView } from './study-view';
 
@@ -78,21 +79,21 @@ test('a closed study cannot undo a removal over a new study on the same device',
 
 test('a conflicting or identical import preserves undo until a new line replaces the removal', async () => {
   const { book, close } = await session();
-  const load = (pgn: string) => book.importLines(importPgn(pgn) ?? []);
+  const load = (pgn: string) => book.importStudy(importPgn(pgn) ?? []);
   try {
-    expect(load('1.e4 {Centre} e5 (1...c5)')).toBe(true);
+    expect(load('1.e4 {Centre} e5 (1...c5)')).toBeUndefined();
     flush();
     const first = book.entries()[0];
     if (!first) throw new Error('Missing line');
     book.remove(first);
     flush();
-    expect(load('1.e4 {Conflict} e5')).toBe(false);
+    expect(load('1.e4 {Conflict} e5')).toBe('conflict');
     flush();
     expect(book.lastRemoved()).toBe(first);
-    expect(load('1.e4 {Centre} c5')).toBe(true);
+    expect(load('1.e4 {Centre} c5')).toBeUndefined();
     flush();
     expect(book.lastRemoved()).toBe(first);
-    expect(load('1.e4 e5 {New idea}')).toBe(true);
+    expect(load('1.e4 e5 {New idea}')).toBeUndefined();
     flush();
     expect(book.lastRemoved()).toBeUndefined();
     book.undoRemoval();
@@ -221,8 +222,8 @@ test('an import immediately after undo checks the restored notes and keeps the r
     flush();
     book.undoRemoval();
     const conflict = { ...main, notes: { 1: note('Different idea') } };
-    expect(book.importLines([conflict])).toBe(false);
-    expect(book.importLines([branch('d2d4')])).toBe(true);
+    expect(book.importStudy([conflict])).toBe('conflict');
+    expect(book.importStudy([branch('d2d4')])).toBeUndefined();
     flush();
     expect(book.entries()).toEqual([branch('d2d4'), main]);
   } finally {
@@ -250,5 +251,55 @@ test('rehearsal updates in the same render batch preserve both sides and annotat
     ]);
   } finally {
     close();
+  }
+});
+
+test('challenge records persist independently of practice mastery and lower scores', async () => {
+  const kv = chessSavedKv({});
+  const first = await session(kv);
+  const record = first.book.runs.record;
+  record({ ...startRun('timed', 0), correct: 3, streak: 2 });
+  record({ ...startRun('timed', 0), correct: 1, streak: 1 });
+  record({ ...startRun('survival', 0), correct: 4, streak: 4 });
+  record({ ...startRun('daily', 86400000), correct: 1, streak: 1 });
+  flush();
+  first.close();
+  const again = await session(kv);
+  await waitFor(() =>
+    expect(again.book.runs.best()).toEqual({
+      timed: 3,
+      survival: 4,
+      daily: 1,
+      streak: 4,
+    })
+  );
+  expect(again.book.entries()).toHaveLength(0);
+  again.close();
+});
+
+test('a short line stays editable alongside a 257-ply line from the v1 study book', async () => {
+  const kv = chessSavedKv({});
+  const long = branch(
+    ...Array<string[]>(64).fill(['g1f3', 'g8f6', 'f3g1', 'f6g8']).flat(),
+    'e2e4'
+  );
+  const short = branch('d2d4');
+  await kv.put(key, { [asKeyword('chess.study/entries')]: [long, short] });
+  const first = await session(kv);
+  try {
+    expect(first.book.entries()).toEqual([long, short]);
+    first.book.annotate(short, note('Queen pawn'));
+    flush();
+  } finally {
+    first.close();
+  }
+  const reopened = await session(kv);
+  try {
+    expect(reopened.book.entries()).toEqual([
+      long,
+      { ...short, notes: { 1: note('Queen pawn') } },
+    ]);
+  } finally {
+    reopened.close();
   }
 });

@@ -43,7 +43,7 @@ for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
     await s.apply(startSpace, actor);
     await s.apply(pickGame, actor, gameId);
     const ui = await s.read(actorUi, actor);
-    await ui.get(Handles.gameChoiceSettings('puzzle-library')).tap();
+    await ui.get(Handles.gameChoice('puzzle-library')).tap();
     const daily = ui.get('content-daily-play');
     await daily.expect.text('Play daily challenge');
     const card = await ui.get('content-daily-challenge').text();

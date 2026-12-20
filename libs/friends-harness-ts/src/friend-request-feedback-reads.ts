@@ -2,6 +2,7 @@ import { actorUi } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { bringToFront } from '@libs/harness-ts/observations';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { isRequestCooldown } from './friends-ui-reads';
 import { showKnownPerson } from './known-person-view';
 
 export async function requestWaitingToShare(
@@ -33,8 +34,7 @@ export async function requestRefusalShown(
   const toast = ui.get('toast');
   return (
     (await ui.get(Handles.friendRequestRefusal).isVisible()) ||
-    ((await toast.isVisible()) &&
-      ((await toast.text()) ?? '').includes('Try again later'))
+    ((await toast.isVisible()) && isRequestCooldown(await toast.text()))
   );
 }
 

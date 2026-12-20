@@ -1,0 +1,226 @@
+import { MAX_PLIES } from '@libs/chess-study-client-ts/study-book';
+import { trace } from '@libs/chess-study-client-ts/study-lines';
+import type { StudyState } from '@libs/chess-study-client-ts/study-session';
+import { t } from '@lingui/core/macro';
+import { ChessEvaluation } from '@pkgs/chess-board-root-client-ts/position';
+import { studyVariations } from '@pkgs/chess-companion-shared-ts/chess-reader';
+import { ecoAt } from '@pkgs/chess-companion-shared-ts/openings';
+import { start960 } from '@pkgs/chess-rules-shared-ts/chess960';
+import type { ChessLine } from '@pkgs/chess-rules-shared-ts/notation';
+import type { Variant } from '@pkgs/chess-rules-shared-ts/variant';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { createMemo, createSignal, For, Show } from 'solid-js';
+
+type Tools = {
+  state: StudyState;
+  load: (line: ChessLine) => void;
+};
+
+function scoreLabel(score: number, mate: number | null) {
+  if (mate !== null)
+    return mate > 0
+      ? t`White mates in ${mate}`
+      : t`Black mates in ${Math.abs(mate)}`;
+  return (score > 0 ? '+' : '') + (score / 100).toFixed(2);
+}
+
+function Variations(props: { state: StudyState }) {
+  const s = props.state;
+  const lines = createMemo(() => studyVariations(s.fen()));
+  return (
+    <Section purpose="actions">
+      <Narrative purpose="label">{t`Engine lines · White’s perspective`}</Narrative>
+      <Show
+        when={lines()[0]}
+        fallback={
+          <Narrative purpose="metadata">
+            {s.status() || t`No continuation`}
+          </Narrative>
+        }
+      >
+        {(best) => (
+          <ChessEvaluation
+            score={best().score}
+            mate={best().mate}
+            label={t`Evaluation from White’s perspective: ${scoreLabel(best().score, best().mate)}`}
+          >
+            <For each={lines()}>
+              {(line) => {
+                const moves = () =>
+                  trace(s.fen(), line.actions)
+                    .map((move) => move.san)
+                    .join(' ');
+                const score = scoreLabel(line.score, line.mate);
+                return (
+                  <Action
+                    scope="item"
+                    purpose="alternative"
+                    label={t`${score} · ${moves()}`}
+                    disabled={s.moves().length >= MAX_PLIES}
+                    run={() => s.attempt(line.actions[0] ?? '')}
+                  />
+                );
+              }}
+            </For>
+          </ChessEvaluation>
+        )}
+      </Show>
+      <Narrative purpose="metadata">{t`Select a line to play its first move. Scores are local estimates in pawns.`}</Narrative>
+      <Action
+        scope="item"
+        purpose="support"
+        label={t`Undo move`}
+        disabled={!s.moves().length}
+        run={() => s.browse('back')}
+      />
+    </Section>
+  );
+}
+
+export function StudyTools(props: Tools) {
+  const opening = createMemo(() => ecoAt(props.state.fen()));
+  const [engine, toggleEngine] = createSignal(false);
+  return (
+    <Section purpose="actions">
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={engine() ? t`Hide engine` : t`Show engine`}
+        run={() => toggleEngine((v) => !v)}
+      />
+      <Show when={opening()}>
+        {(entry) => (
+          <Narrative purpose="label">
+            {entry().code} · {entry().name}
+          </Narrative>
+        )}
+      </Show>
+      <VariantPicker state={props.state} load={props.load} />
+      <FischerRandom state={props.state} load={props.load} />
+      <Show when={engine()}>
+        <Variations state={props.state} />
+      </Show>
+    </Section>
+  );
+}
+
+export function variantName(variant: Variant) {
+  if (variant === 'Chess960') return t`Chess960`;
+  return variant === 'Three-check' ? t`Three-Check` : t`King of the Hill`;
+}
+function VariantPicker(props: Tools) {
+  const begin = (variant: Variant) =>
+    props.load({ position: props.state.fen(), actions: [], variant });
+  return (
+    <Section purpose="actions">
+      <Narrative purpose="label">{t`Play both sides from this position`}</Narrative>
+      <Section purpose="tools">
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={variantName('King of the Hill')}
+          run={() => begin('King of the Hill')}
+        />
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={variantName('Three-check')}
+          run={() => begin('Three-check')}
+        />
+      </Section>
+    </Section>
+  );
+}
+function FischerRandom(props: Tools) {
+  const [show, toggle] = createSignal(false);
+  const [seed, edit] = createSignal('3');
+  const valid = () => /^\d{1,3}$/.test(seed()) && Number(seed()) < 960;
+  return (
+    <Section purpose="actions">
+      <Action
+        purpose="alternative"
+        label={show() ? t`Hide Chess960 setup` : t`Set up Chess960`}
+        run={() => toggle((v) => !v)}
+      />
+      <Show when={show()}>
+        <ResponseField
+          meaning="description"
+          label={t`Chess960 position`}
+          help={t`Choose 0–959. Position 518 has the standard layout.`}
+          value={seed()}
+          onEdit={edit}
+          limit={3}
+          invalid={!valid()}
+          error={!valid() ? t`Enter a number from 0 to 959.` : undefined}
+        />
+        <Action
+          purpose="alternative"
+          label={t`Start Chess960`}
+          disabled={!valid()}
+          run={() =>
+            props.load({
+              position: start960(Number(seed())),
+              actions: [],
+              variant: 'Chess960',
+            })
+          }
+        />
+      </Show>
+    </Section>
+  );
+}
+
+type VariantBoard = Pick<StudyState, 'outcome' | 'attempt' | 'interactive'>;
+function variantGoal(outcome: ReturnType<StudyState['outcome']>) {
+  if (!outcome) return '';
+  if (outcome.variant === 'Chess960')
+    return t`Use the castle buttons when the king and rook have a safe path.`;
+  if (outcome.variant === 'King of the Hill')
+    return t`Reach d4, e4, d5 or e5 with your king, or checkmate.`;
+  return t`Checks · White ${outcome.checks.w}/3 · Black ${outcome.checks.b}/3`;
+}
+
+export function VariantStatus(props: {
+  outcome: StudyState['outcome'];
+  practice?: boolean;
+}) {
+  return (
+    <Show when={props.outcome()}>
+      {(outcome) => (
+        <Section purpose="actions">
+          <Narrative purpose="label">{variantGoal(outcome())}</Narrative>
+          <Show when={!props.practice}>
+            <Narrative purpose="metadata">{t`Local play. Export PGN in My lines to keep this game.`}</Narrative>
+          </Show>
+        </Section>
+      )}
+    </Show>
+  );
+}
+export function CastleControls(props: { state: VariantBoard }) {
+  const castles = () => {
+    const line = props.state.outcome();
+    return line?.variant === 'Chess960' ? line.castles : [];
+  };
+  return (
+    <>
+      <For each={castles()}>
+        {(castle) => (
+          <Action
+            purpose="alternative"
+            label={
+              castle.san.startsWith('O-O-O')
+                ? t`Castle queenside`
+                : t`Castle kingside`
+            }
+            disabled={!props.state.interactive()}
+            run={() => props.state.attempt(castle.uci)}
+          />
+        )}
+      </For>
+    </>
+  );
+}

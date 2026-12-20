@@ -6,10 +6,12 @@ import {
   decodeQuoridor,
   encodeQuoridor,
   pawnMoves,
+  playQuoridor,
   type Quoridor,
   type QuoridorMode,
   quoridorGoal,
 } from '@libs/quoridor-shared-ts/quoridor';
+import { QUORIDOR_SIDES } from '@libs/quoridor-shared-ts/quoridor-rules';
 import {
   evaluateTrial,
   type RouteTrial,
@@ -21,24 +23,31 @@ import {
 } from '@libs/quoridor-shared-ts/quoridor-training';
 import { plural, t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-
 import { quoridorPlayerName } from '@pkgs/quoridor-board-client-ts/position';
-
-import { createSignal } from 'solid-js';
+import type { GameStudyProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { createMemo, createSignal, Show } from 'solid-js';
+import { quoridorCompanion, quoridorVerdict } from './quoridor-review';
 
 const Board = deferredComponent(
   () => import('./quoridor-board'),
   'QuoridorBoard'
 );
 
-function detourCopy(hill: boolean) {
+function detourCopy(mode: QuoridorMode) {
+  const hill = mode === 'hill';
+  const fourPlayer = mode !== 'classic';
   return {
     title: () => t`Design a detour`,
     objective: () => t`Delay North without changing another route length.`,
     challenge: () =>
       hill
         ? t`Add four steps to North’s route with one wall. Keep the other three distances unchanged.`
-        : t`Add two steps to North’s route with one wall. Keep your distance unchanged.`,
+        : fourPlayer
+          ? t`Add two steps to North’s route with one wall. Keep the other three distances unchanged.`
+          : t`Add two steps to North’s route with one wall. Keep your distance unchanged.`,
     prompt: () =>
       hill
         ? t`Use the upright wall beside d6 as one side of a corner. Block North’s straight path.`
@@ -75,8 +84,36 @@ function jumpCopy(hill: boolean) {
   };
 }
 
+function finishCopy(mode: QuoridorMode) {
+  return {
+    title: () => t`Jump to victory`,
+    objective: () => t`Win in one move as South.`,
+    challenge: () =>
+      t`Find a landing that ends the race before another pawn can move.`,
+    prompt: () =>
+      mode === 'hill'
+        ? t`Look behind the pawn on d5. The wall opens a diagonal landing.`
+        : t`Look beyond North on e8. Can you reach the far row now?`,
+    explanation: () =>
+      t`A double circle marks a straight jump. A diamond marks a diagonal jump. The hill keeps its star.`,
+    success: () => t`You reached the goal in one jump.`,
+  };
+}
+
 function raceCopy(mode: QuoridorMode, trial: RouteTrial) {
   if (trial === 'jump') return jumpCopy(mode === 'hill');
+  if (trial === 'finish') return finishCopy(mode);
+  if (trial === 'parity')
+    return {
+      title: () => t`Win the tie`,
+      objective: () => t`Reach the goal in two turns.`,
+      challenge: () =>
+        t`Your nearest rival is also two steps away. Make the first move count.`,
+      prompt: () => t`Compare routes before spending a wall.`,
+      explanation: () =>
+        t`With equal distances, moving first wins the race if neither runner gets a jump.`,
+      success: () => t`You won by a single turn.`,
+    };
   const defense = trial === 'defense';
   const limit = raceLimit(mode, trial);
   return {
@@ -93,7 +130,9 @@ function raceCopy(mode: QuoridorMode, trial: RouteTrial) {
           : t`Turn the short wall near e2 into a corner. Then sprint up the d file.`
         : mode === 'hill'
           ? t`Get to d4 as West approaches. The wall behind e4 lets you jump diagonally onto the hill.`
-          : t`Stop one square short of a face-off. Spend a turn on a wall and let North approach so you can jump.`,
+          : mode === 'four'
+            ? t`Reach e5 as the runners converge. Look for a jump over North.`
+            : t`Stop one square short of a face-off. Spend a turn on a wall and let North approach so you can jump.`,
     explanation: () =>
       t`Runners move after you, choosing the landing closest to their goal. They can jump. Route lengths count walking steps around walls, ignoring pawns. Undo takes back a full round.`,
     success: () =>
@@ -103,10 +142,40 @@ function raceCopy(mode: QuoridorMode, trial: RouteTrial) {
   };
 }
 
+function trialCopy(mode: QuoridorMode, trial: RouteTrial) {
+  return trial === 'trap'
+    ? {
+        ...detourCopy(mode),
+        title: () => t`Close the corridor`,
+        objective: () =>
+          t`Add three steps to North’s path without slowing anyone else.`,
+        challenge: () =>
+          t`Force North to backtrack while leaving every pawn a way out.`,
+        prompt: () => t`Find the gap between the two parallel walls.`,
+        explanation: () =>
+          t`Closing the near end forces North to walk back through the far end and around a side wall.`,
+      }
+    : trial === 'detour'
+      ? detourCopy(mode)
+      : raceCopy(mode, trial);
+}
+
+function timeoutPrompt(trial: RouteTrial, game: Quoridor) {
+  if (trial === 'finish')
+    return t`That leaves the race unfinished. Try jumping over the adjacent pawn.`;
+  if (trial === 'parity')
+    return t`Keep moving toward your goal. Undo the round if you lost a turn.`;
+  if (trial === 'jump' && canFinish(game))
+    return t`You can still win from here. Look for a jump that lands on the goal.`;
+  return game.mode === 'hill'
+    ? t`South must reach e5 this turn. Undo a round to try a faster route.`
+    : t`South must reach row 9 this turn. Undo a round to try a faster route.`;
+}
+
 export function routeTrial(mode: QuoridorMode, trial: RouteTrial): LessonStep {
   const start = trialStart(mode, trial);
-  const detour = trial === 'detour';
-  const copy = detour ? detourCopy(mode === 'hill') : raceCopy(mode, trial);
+  const detour = trial === 'detour' || trial === 'trap';
+  const copy = trialCopy(mode, trial);
   return {
     id: 'route-' + trial,
     ...copy,
@@ -126,11 +195,7 @@ export function routeTrial(mode: QuoridorMode, trial: RouteTrial): LessonStep {
           return t`${name} would win on ${result.landing} before South moves again. Block that approach.`;
         }
         case 'timeout':
-          if (trial === 'jump' && canFinish(decodeQuoridor(position)))
-            return t`You can still win from here. Look for a jump that lands on the goal.`;
-          return mode === 'hill'
-            ? t`South must reach e5 this turn. Undo a round to try a faster route.`
-            : t`South must reach row 9 this turn. Undo a round to try a faster route.`;
+          return timeoutPrompt(trial, result.game);
         default:
           return null;
       }
@@ -208,4 +273,120 @@ function createTrialExample(
   const line = () => (frames ??= trialExample(start, trial));
   const frame = () => (step() === null ? null : line()[step() ?? 0]);
   return { trial, available, step, seek, line, frame };
+}
+
+type StudyProps = GameStudyProps & { readonly mode?: QuoridorMode };
+
+function practicePosition(
+  position: string | undefined,
+  mode: QuoridorMode = 'classic'
+) {
+  const game = position ? decodeQuoridor(position) : trialStart(mode, 'finish');
+  return encodeQuoridor(
+    game.winner === null ? game : trialStart(game.mode, 'finish')
+  );
+}
+
+function createPractice(props: StudyProps) {
+  const [index, setIndex] = createSignal(0);
+  const [attempt, setAttempt] = createSignal('');
+  const [hint, setHint] = createSignal(false);
+  const line = () => props.exercises?.[index()];
+  const start = createMemo(
+    () => line()?.position ?? practicePosition(props.position, props.mode)
+  );
+  const game = createMemo(() => decodeQuoridor(start()));
+  const suggestion = createMemo(() => quoridorCompanion.suggest(start()));
+  const answer = () => line()?.actions[0] ?? suggestion()?.action;
+  const solved = () => attempt() !== '' && attempt() === answer();
+  const position = createMemo(() => {
+    const next = solved() ? playQuoridor(game(), attempt()) : null;
+    return next ? encodeQuoridor(next) : start();
+  });
+  const reset = (next: number) => {
+    setAttempt('');
+    setHint(false);
+    setIndex(next);
+  };
+  const feedback = createMemo(() =>
+    attempt()
+      ? quoridorVerdict(game(), attempt(), game().actions.length + 1)
+      : null
+  );
+  const status = () => {
+    if (solved())
+      return line()?.explanation ?? t`You found the suggested move.`;
+    if (hint()) return t`Try ${answer()}.`;
+    const result = feedback();
+    if (result) return t`${result.score}. ${result.message} Try again.`;
+    return t`Find the recommended move from this position.`;
+  };
+  return {
+    index,
+    line,
+    game,
+    position,
+    solved,
+    setAttempt,
+    status,
+    setHint,
+    reset,
+  };
+}
+
+export function QuoridorStudy(props: StudyProps) {
+  const model = createPractice(props);
+  return (
+    <Section purpose="exercise">
+      <Narrative purpose="distance">
+        {model.line()?.title ?? t`Practice a position`}
+      </Narrative>
+      <Narrative purpose="distance">{model.status()}</Narrative>
+      <Board
+        syncKey={model.index()}
+        position={model.position()}
+        interactive={!model.solved()}
+        orientation={QUORIDOR_SIDES[model.game().turn] ?? 'white'}
+        setup={null}
+        hand={null}
+        committed={[]}
+        commitment={null}
+        sound
+        testId="study-board"
+        onAction={model.setAttempt}
+      />
+      <Section purpose="pair">
+        <Show when={!model.solved()}>
+          <Action
+            scope="item"
+            purpose="support"
+            label={t`Show hint`}
+            run={() => model.setHint(true)}
+          />
+        </Show>
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Try again`}
+          run={() => model.reset(model.index())}
+        />
+        <Show when={(props.exercises?.length ?? 0) > 1}>
+          <Action
+            scope="item"
+            purpose="support"
+            label={t`Next position`}
+            run={() =>
+              model.reset((model.index() + 1) % (props.exercises?.length ?? 1))
+            }
+          />
+        </Show>
+        <Action
+          scope="item"
+          purpose="support"
+          label={t`Exit practice`}
+          run={props.onExit}
+        />
+      </Section>
+    </Section>
+  );
 }

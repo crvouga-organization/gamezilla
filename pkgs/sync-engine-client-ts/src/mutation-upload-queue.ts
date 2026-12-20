@@ -17,7 +17,6 @@ import { recordPushApplied } from '@pkgs/sync-engine-shared-ts/push-applied';
 import type {
   MutationBatchResponse,
   MutationRequestItem,
-  MutationVerdict,
 } from '@pkgs/sync-engine-shared-ts/v2';
 import { raceUntilAborted } from '@pkgs/sync-engine-snapshots-client-ts/race-until-aborted';
 import {
@@ -25,9 +24,10 @@ import {
   type StoredMutation,
   toWireRow,
 } from '@pkgs/sync-engine-snapshots-client-ts/stored-mutation-rows';
-import { storeRejection, withdrawRetry } from './mutation-rejection';
+import { MutationRetries } from './cancel-unaccepted-mutation';
+import { storeRejection } from './mutation-status';
 
-export { storeRejection } from './mutation-rejection';
+export { storeRejection } from './mutation-status';
 
 import { clearOptimisticRowsForMutation } from './optimistic-own-rows';
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
@@ -49,8 +49,6 @@ const MAX_ERROR_DELAY_MS = 60_000;
 const QUEUE_LOOP_TURNS = Number.MAX_SAFE_INTEGER;
 
 export type MutationUploadRow = MutationRequestItem;
-
-export type MutationUploadVerdict = MutationVerdict;
 
 export type MutationUploadResult = MutationBatchResponse;
 
@@ -95,6 +93,10 @@ async function markMutationsDeleted(
   nowIso: string
 ): Promise<void> {
   await runSqlChunks(ids, Math.max(2, MAX_SQLITE_VARS), async (chunk) => {
+    await tx.run(sql`
+      DELETE FROM sync_engine_stopped_retries
+      WHERE sync_engine_stopped_retries.id IN (${join(chunk)})
+    `);
     await tx.run(sql`
       UPDATE sync_engine_mutations
       SET deleted_at = ${nowIso}, updated_at = ${nowIso}
@@ -225,7 +227,7 @@ export class MutationUploadQueue {
   private disposeLifecycle: (() => void) | null = null;
   private batchLimit = BATCH_LIMIT;
   private readonly sending = new Set<string>();
-  private readonly retries = new Map<string, AbortSignal>();
+  private readonly retries: MutationRetries;
   private readonly heldBack = new Set<string>();
   private readonly timers: Timers;
   private readonly now: () => number;
@@ -233,6 +235,7 @@ export class MutationUploadQueue {
   private readonly waited: ReturnType<typeof createPendingChangeTiming>;
 
   constructor(private readonly options: MutationUploadQueueOptions) {
+    this.retries = new MutationRetries(options);
     this.timers = options.timers;
     this.now = options.now;
     this.random = options.random ?? (() => 0);
@@ -262,7 +265,7 @@ export class MutationUploadQueue {
     this.availabilityAbort?.abort();
     this.wakeWaiter?.();
     await this.loopPromise;
-    await this.withdrawStopped();
+    await this.retries.withdrawStopped();
     this.loopPromise = null;
   }
 
@@ -375,10 +378,7 @@ export class MutationUploadQueue {
   }
 
   trackRetry(id: string, signal: AbortSignal): () => void {
-    this.retries.set(id, signal);
-    return () => {
-      if (this.retries.get(id) === signal) this.retries.delete(id);
-    };
+    return this.retries.track(id, signal);
   }
 
   holdBack(mutationId: string): (() => void) | null {
@@ -419,14 +419,6 @@ export class MutationUploadQueue {
     return this.running && this.online && signal?.aborted !== true;
   }
 
-  private async withdrawStopped(): Promise<void> {
-    for (const [id, signal] of this.retries) {
-      if (!signal.aborted) continue;
-      await withdrawRetry(this.options, id, new Date(this.now()).toISOString());
-      this.retries.delete(id);
-    }
-  }
-
   private async drainOnce(): Promise<boolean> {
     const signal = this.availabilityAbort?.signal ?? null;
     const queued = await this.readQueued();
@@ -435,9 +427,10 @@ export class MutationUploadQueue {
     if (wire.length === 0) return this.refuseTooLarge(queued.slice(0, 1));
     const pending = queued.slice(0, wire.length);
     await this.options.waitUntilAvailable?.(signal);
+    if (await this.retries.refreshPending(pending)) return true;
     if (!this.mayStartSending(signal)) return false;
-    if (pending.some((row) => this.retries.get(row.id)?.aborted)) {
-      await this.withdrawStopped();
+    if (pending.some((row) => this.retries.stopped(row.id))) {
+      await this.retries.withdrawStopped();
       return true;
     }
     if (!this.beginSending(pending)) return false;
@@ -508,7 +501,7 @@ export class MutationUploadQueue {
     if (!this.running) return false;
     assert.ok(this.running, 'upload queue event loop');
     if (!this.online) {
-      await this.withdrawStopped().catch(this.options.onError);
+      await this.retries.withdrawStopped().catch(this.options.onError);
       await this.waitForOnline();
       return this.running;
     }

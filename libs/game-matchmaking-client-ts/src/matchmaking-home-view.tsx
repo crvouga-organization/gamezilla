@@ -31,6 +31,8 @@ export type MultiplayerFindChoice = {
   readonly modeName?: string | undefined;
   readonly players: number;
   readonly timed: boolean;
+  readonly customIncrement?: boolean | undefined;
+  readonly presets?: readonly { id: string; name: string }[] | undefined;
   readonly timeControl: string;
   readonly fresh?: boolean | undefined;
 };
@@ -62,6 +64,7 @@ type FindProps = MultiplayerPlaceFrame & {
    * Why searching is refused (a guest's daily games are used), said right
    * over the dock's command that answers it, never a screen away.
    */
+  readonly watchAd?: DenialView['action'];
   readonly denial?: DenialView | undefined;
   readonly retry?: boolean;
   readonly ratings: readonly MultiplayerRatingView[];
@@ -103,7 +106,7 @@ function GamesLeftNotice(props: {
           other="# free games left today"
         />
       }
-      body={<Trans>Accounts play unlimited games.</Trans>}
+      body={<Trans>Plus members play unlimited matched games.</Trans>}
       action={
         props.gamesLeft.action === undefined
           ? undefined
@@ -246,6 +249,16 @@ function FindDock(props: { readonly match: FindProps }): JSX.Element {
         </>
       }
     >
+      <Show when={props.match.watchAd} keyed>
+        {(watch) => (
+          <Action
+            scope="step"
+            label={watch.label}
+            run={watch.onPress}
+            dataSet={{ testid: 'multiplayer-watch-ad' }}
+          />
+        )}
+      </Show>
       <Show when={props.match.forward} keyed>
         {(forward) => (
           <Action
@@ -256,7 +269,11 @@ function FindDock(props: { readonly match: FindProps }): JSX.Element {
           />
         )}
       </Show>
-      <Show when={props.match.forward === undefined}>
+      <Show
+        when={
+          props.match.forward === undefined && props.match.watchAd === undefined
+        }
+      >
         <DockFindButton match={props.match} />
       </Show>
     </PreparationStep>
@@ -331,11 +348,13 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
         goal={gameName ? undefined : props.goal}
       />
       <Show when={props.returnTo === undefined}>
-        <GameSetupMode />
+        <GameSetupMode activity="matchmaking" />
       </Show>
       <Show when={props.find.timed}>
         <MultiplayerTimeControlView
           players={props.find.players}
+          customIncrement={props.find.customIncrement}
+          presets={props.find.presets}
           timeControl={props.find.timeControl}
           onChoose={props.onChooseTimeControl}
         />

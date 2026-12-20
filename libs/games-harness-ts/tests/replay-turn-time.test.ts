@@ -1,9 +1,5 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import {
-  gameHistoryReviewPosition,
-  openGameHistoryRecord,
-} from '@libs/game-session-harness-ts/game-history-review';
+import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
 import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
 import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
@@ -17,6 +13,7 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { openReplay } from './open-replay';
 import { present } from './present-value';
 
 async function startFriendly(s: OpenHarness, id: string, timed: boolean) {
@@ -42,10 +39,7 @@ async function resignAndReplay(s: OpenHarness) {
     'result'
   );
   expect(game.status).toBe('completed');
-  await s.apply(openGameHistory, 'alice');
-  await s.apply(openGameHistoryRecord, 'alice');
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
+  await openReplay(s, 'alice');
   await ui.get('game-history-board').expect.visible();
   return game;
 }

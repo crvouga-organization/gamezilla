@@ -37,6 +37,10 @@ if (
 const build = process.env['MOBILE_BUILD_NUMBER'] ?? '1';
 if (!/^[1-9]\d*$/.test(build) || Number(build) > 2100000000)
   throw new Error('Invalid mobile build number');
+const admob =
+  process.env['ADMOB_IOS_APP_ID'] || 'ca-app-pub-3940256099942544~1458002511';
+if (!/^ca-app-pub-\d{16}~\d{10}$/.test(admob))
+  throw new Error('Invalid AdMob app ID');
 const settings = {
   MOBILE_DISPLAY_NAME: PRODUCT.brand.name,
   MOBILE_API_HOST: 'api.' + PRODUCT.brand.domain,
@@ -52,7 +56,7 @@ for (const value of Object.values(settings)) {
 }
 await writeFile(
   resolve(client, 'ios/App/Mobile.xcconfig'),
-  Object.entries(settings)
+  Object.entries({ ...settings, ADMOB_IOS_APP_ID: admob })
     .map(([key, value]) => key + ' = ' + value + '\n')
     .join('')
 );

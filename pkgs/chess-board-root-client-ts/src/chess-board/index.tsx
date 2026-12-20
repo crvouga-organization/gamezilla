@@ -18,7 +18,7 @@ import {
   untrack,
 } from 'solid-js';
 import { createBoardController } from '../chess-board-controller';
-import { ChessBoardFrame } from '../chess-board-frame/index';
+import { OptionalChessBoardFrame } from '../chess-board-frame/index';
 import { ChessBoardView } from '../chess-board-view/index';
 import { ChessBoardGuidance } from './guidance';
 import { ChessBoardLayout } from './layout';
@@ -65,7 +65,6 @@ export function ChessBoard(input: ChessBoardProps): JSX.Element {
     () => (props.onSelectionChange ? ctrl.model.interaction().selected : null),
     (square) => untrack(() => props.onSelectionChange)?.(square)
   );
-  const board = () => <ChessBoardView props={props} ctrl={ctrl} />;
   return (
     <ChessBoardLayout
       fitSquare={props.fitSquare}
@@ -76,20 +75,14 @@ export function ChessBoard(input: ChessBoardProps): JSX.Element {
         </Show>
       }
     >
-      <Show
-        when={
-          props.showCoordinates &&
-          props.coordinatePlacement?.startsWith('outside-')
+      <OptionalChessBoardFrame
+        orientation={props.orientation}
+        placement={
+          props.showCoordinates ? props.coordinatePlacement : undefined
         }
-        fallback={board()}
       >
-        <ChessBoardFrame
-          orientation={props.orientation}
-          ranks={props.coordinatePlacement === 'outside-end' ? 'end' : 'start'}
-        >
-          {board()}
-        </ChessBoardFrame>
-      </Show>
+        <ChessBoardView props={props} ctrl={ctrl} />
+      </OptionalChessBoardFrame>
     </ChessBoardLayout>
   );
 }
@@ -126,6 +119,7 @@ type Position = Pick<
 } & (
     | {
         activity: 'match' | 'lesson';
+        player?: 'white' | 'black' | undefined;
         guide?: { from: Square; to: Square } | null | undefined;
         interactive: boolean;
         onMove: NonNullable<ChessBoardProps['onMove']>;
@@ -133,6 +127,7 @@ type Position = Pick<
       }
     | {
         activity: 'study' | 'practice';
+        variantStudy?: boolean | undefined;
         candidates: readonly { from: Square; to: Square }[];
         markings?: readonly StudyMark[] | undefined;
         onMark?: ((mark: StudyMark) => void) | undefined;
@@ -186,8 +181,23 @@ function annotations(position: Position) {
 
 function annotationPermission(activity: ChessActivity) {
   if (activity === 'practice') return false;
-  if (activity === 'study') return true;
+  if (activity === 'study' || activity === 'match' || activity === 'review')
+    return true;
   return undefined;
+}
+
+function premoveSeat(props: Position, enabled: boolean) {
+  return props.activity === 'match' && !props.onBrowse && enabled
+    ? props.player
+    : undefined;
+}
+
+function acceptsInput(props: Position, player: ReturnType<typeof premoveSeat>) {
+  if (props.interactive) return true;
+  return (
+    player !== undefined &&
+    props.fen.split(' ')[1] === (player === 'white' ? 'b' : 'w')
+  );
 }
 
 function studyHighlights(position: Position) {
@@ -233,6 +243,7 @@ export function ChessPosition(props: Position): JSX.Element {
           : null,
     })
   );
+  const seat = () => premoveSeat(props, settings().premoves);
   const match = () => props.activity === 'match' || props.activity === 'lesson';
   const puzzle = () =>
     props.activity === 'solve' || props.activity === 'review';
@@ -240,8 +251,9 @@ export function ChessPosition(props: Position): JSX.Element {
     <ChessBoard
       fen={props.fen}
       fenSyncKey={props.fenSyncKey}
+      variantStudy={'variantStudy' in props && props.variantStudy}
       orientation={props.orientation}
-      interactive={props.interactive ?? false}
+      interactive={acceptsInput(props, seat())}
       onBrowse={props.onBrowse}
       onMove={props.onMove}
       onSelectionChange={props.onSelectionChange}
@@ -258,11 +270,14 @@ export function ChessPosition(props: Position): JSX.Element {
       arrival={props.arrival}
       sound={'silent' in props && props.silent ? false : undefined}
       endSound={puzzle() ? undefined : false}
-      premoves={puzzle() ? undefined : false}
+      premoves={seat()}
       autoPromoteQueen={match() && settings().autoPromoteQueen}
       showCoordinates={settings().showCoordinates}
+      coordinatePlacement={settings().coordinatePlacement}
       highlightLastMove={settings().highlightLastMove}
       highlightLegalMoves={settings().highlightLegalMoves}
+      theme={settings().theme}
+      pieceSet={settings().pieceSet}
       animations={settings().animations}
       animationDurationMs={settings().animationDurationMs}
       showGuidance={guidance().enabled}

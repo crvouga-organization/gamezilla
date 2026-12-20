@@ -13,7 +13,11 @@ import type {
   ContentKind,
   ContentRevision,
 } from '@libs/game-puzzle-shared-ts/content-types';
-import { packProgress } from '@libs/game-puzzle-shared-ts/pack-progress';
+import {
+  indexedPackProgress,
+  indexPacks,
+  type PackIndex,
+} from '@libs/game-puzzle-shared-ts/pack-progress';
 import {
   type ContentText,
   useContentText,
@@ -33,16 +37,9 @@ import {
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  dynamicComponent,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, dynamicComponent, untrack } from 'solid-js';
 import { useAttemptBookmarks } from './attempt-bookmarks';
 import { LibraryPlayerProvider } from './content-daily-challenge';
-import { packToContinue } from './content-library-hub-view';
 import { packSegments, recentPackPuzzle, shippedPacks } from './content-packs';
 import type { RoomPuzzlePack } from './puzzle-content-client';
 import {
@@ -73,13 +70,12 @@ function previewOf(
 }
 
 function progressOf(
-  content: ContentLibrary,
-  play: AttemptLibrary,
+  index: PackIndex,
   edition: Pick<ContentRevision, 'id' | 'kind'>,
   sequence?: { resume: ContentRevision | undefined }
 ) {
   if (edition.kind !== 'pack') return undefined;
-  const progress = packProgress({ content, play, packRevisionId: edition.id });
+  const progress = indexedPackProgress(index, edition.id);
   return progress === null
     ? undefined
     : {
@@ -97,18 +93,18 @@ function progressOf(
 }
 
 function withPreview(
-  source: { content: ContentLibrary; play: AttemptLibrary },
+  source: { content: ContentLibrary; index: PackIndex },
   edition: ContentRevision,
   text: ContentText,
   resume?: ContentRevision
 ) {
-  const { content, play } = source;
+  const { content, index } = source;
   return {
     ...edition,
     title: text.title(edition),
     description: text.description(edition),
     preview: previewOf(content, edition.kind, edition.definition),
-    progress: progressOf(content, play, edition, { resume }),
+    progress: progressOf(index, edition, { resume }),
     resume: resume && {
       revisionId: resume.id,
       title: text.title(resume),
@@ -118,46 +114,33 @@ function withPreview(
 }
 
 function packOf(
-  args: {
-    readonly content: ContentLibrary;
-    readonly play: AttemptLibrary;
-    readonly text: ContentText;
-  },
+  args: { index: PackIndex; text: ContentText },
   packRevisionId: string | null
 ) {
-  const { content, play } = args;
-  const pack =
-    packRevisionId === null
-      ? undefined
-      : content.revisions.find((entry) => entry.id === packRevisionId);
-  const progress =
-    pack === undefined ? undefined : progressOf(content, play, pack);
-  return pack === undefined || progress === undefined
-    ? undefined
-    : { title: args.text.title(pack), ...progress };
+  if (packRevisionId === null) return undefined;
+  const pack = args.index.revisions.get(packRevisionId);
+  if (!pack) return undefined;
+  const progress = progressOf(args.index, pack);
+  return progress && { title: args.text.title(pack), ...progress };
 }
 
 function savedAttempts(args: {
   game: PuzzleContent;
   content: ContentLibrary;
   play: AttemptLibrary;
+  index: PackIndex;
   limit: number;
   mode: 'ordinary' | 'playtest';
   text: ContentText;
 }): readonly ContentLibraryAttempt[] {
-  const positions = new Map(args.play.positions.map((row) => [row.id, row]));
-  const completions = new Set(
-    args.play.completions.map((row) => row.attempt_id)
-  );
+  const { positions, revisions, completed } = args.index;
   return args.play.attempts
     .slice(0, args.limit)
     .filter((attempt) => attempt.mode === args.mode)
     .map((attempt) => {
       const source =
         args.mode === 'ordinary'
-          ? args.content.revisions.find(
-              (entry) => entry.id === attempt.source_id
-            )
+          ? revisions.get(attempt.source_id)
           : args.content.drafts.find((entry) => entry.id === attempt.source_id);
       const position = positions.get(attempt.current_position_id);
       const current =
@@ -179,7 +162,8 @@ function savedAttempts(args: {
         pack: packOf(args, attempt.pack_revision_id),
         completed:
           args.mode === 'ordinary' &&
-          (current?.complete ?? completions.has(attempt.id)),
+          (current?.complete ??
+            completed.get(attempt.source_id)?.attempt_id === attempt.id),
       };
     });
 }
@@ -209,7 +193,7 @@ function ownedDrafts(
 
 function publishedEditions(
   content: ContentLibrary,
-  play: AttemptLibrary,
+  index: PackIndex,
   page: {
     readonly gameId: string;
     readonly documents: ContentLibrary['documents'];
@@ -223,7 +207,7 @@ function publishedEditions(
   );
   return editions
     .toSorted((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0))
-    .map((edition) => withPreview({ content, play }, edition, page.text));
+    .map((edition) => withPreview({ content, index }, edition, page.text));
 }
 
 function useLibraryDenials() {
@@ -263,40 +247,40 @@ export function useLibraryLists(
   }
 ) {
   const { gameId, myId, text } = input;
-  const attemptList = (mode: 'ordinary' | 'playtest') => {
-    const list = createMemo(() =>
+  const packIndex = createMemo(() =>
+    indexPacks(data.content(), data.play(), {
+      gameId,
+      owner: myId(),
+      rulesVersion: input.game.rulesVersion,
+    })
+  );
+  const attemptList = (mode: 'ordinary' | 'playtest') =>
+    createMemo(() =>
       savedAttempts({
         game: input.game,
         content: data.content(),
         play: data.play(),
+        index: packIndex(),
         limit: data.pages.attempts.limit(),
         mode,
         text,
       })
     );
-    return list;
-  };
   const bundled = createMemo(() => {
     const content = data.content();
-    const play = data.play();
+    const index = packIndex();
     const packs = shippedPacks(content, gameId);
-    const recent = recentPackPuzzle({
-      packs,
-      content,
-      play,
-      game: input.game,
-      owner: myId(),
-    });
+    const recent = recentPackPuzzle(packs, index, input.game);
     return packs.map((pack) => {
       const puzzle = recent?.packId === pack.id ? recent.puzzle : undefined;
-      return withPreview({ content, play }, pack, text, puzzle);
+      return withPreview({ content, index }, pack, text, puzzle);
     });
   });
   const drafts = createMemo(() =>
     ownedDrafts(data.content(), myId(), data.pages.owned.limit(), text)
   );
   const published = createMemo(() =>
-    publishedEditions(data.content(), data.play(), {
+    publishedEditions(data.content(), packIndex(), {
       gameId,
       documents: data.pages.published.documents(),
       text,
@@ -304,7 +288,7 @@ export function useLibraryLists(
   );
   const attempts = attemptList('ordinary');
   const playtests = attemptList('playtest');
-  return { bundled, drafts, attempts, playtests, published };
+  return { bundled, drafts, attempts, playtests, published, packIndex };
 }
 
 const ROOM_PACK = 'room-puzzles';
@@ -320,43 +304,22 @@ function roomEdition(room: RoomPuzzlePack): ContentLibraryEdition {
   };
 }
 
-function usePackShortcut(
-  model: ReturnType<typeof useLibraryHome>,
-  takeStart?: () => boolean
-) {
-  const first = untrack(() =>
-    takeStart?.() && model.game.section === 'play'
-      ? packToContinue(model.lists.bundled())
-      : undefined
-  );
-  if (first)
-    createEffect(
-      () => first.id,
-      (id) => untrack(() => model.resume(id))
-    );
-  return first;
-}
-
 type ContentLibraryScreenProps = {
   room?: RoomPuzzlePack | undefined;
   onRoom?: () => void;
-  takeStart?: () => boolean;
 };
 
 export function ContentLibraryScreen(
   props: ContentLibraryScreenProps = {}
 ): JSX.Element {
   const model = useLibraryHome(props);
-  const first = usePackShortcut(model, props.takeStart);
   return (
-    <LibraryPlayerProvider value={{ ...model.player, owner: model.myId }}>
+    <LibraryPlayerProvider
+      value={{ ...model.player, packIndex: model.lists.packIndex }}
+    >
       <PuzzlePacksHomeScreenView
         gameId={model.game.id}
-        status={
-          model.data.isLoading() || (first && model.player.starting() !== null)
-            ? 'loading'
-            : 'ready'
-        }
+        status={model.data.isLoading() ? 'loading' : 'ready'}
         place={contentPlaceOf(model.game.section, model.nav.place())}
         onOpen={model.nav.open}
         title={model.game.title}
@@ -425,10 +388,9 @@ function useLibraryHome(props: ContentLibraryScreenProps) {
     const shared = roomEdition(props.room);
     return openedWithRoom ? [shared, ...starters] : [...starters, shared];
   });
-  const { openEdition, player, resume } = usePackActions(props, lists.bundled);
+  const { openEdition, player, resume } = usePackActions(props, lists);
   return {
     game,
-    myId,
     nav,
     data,
     personalDenial,
@@ -448,10 +410,9 @@ function useLibraryHome(props: ContentLibraryScreenProps) {
 
 function usePackActions(
   props: ContentLibraryScreenProps,
-  bundled: Accessor<readonly ContentLibraryEdition[]>
+  lists: ReturnType<typeof useLibraryLists>
 ) {
   const game = useContentGame();
-  const data = useContentLibraryState();
   const openEdition = (revisionId: string): void => {
     if (revisionId === ROOM_PACK && props.room) {
       props.onRoom?.();
@@ -465,14 +426,11 @@ function usePackActions(
       openEdition(packRevisionId);
       return;
     }
-    const saved = bundled().find((pack) => pack.id === packRevisionId)?.resume;
+    const saved = lists
+      .bundled()
+      .find((pack) => pack.id === packRevisionId)?.resume;
     const next =
-      saved ??
-      packProgress({
-        content: data.content(),
-        play: data.play(),
-        packRevisionId,
-      })?.next;
+      saved ?? indexedPackProgress(lists.packIndex(), packRevisionId)?.next;
     if (!next) {
       openEdition(packRevisionId);
       return;

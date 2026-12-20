@@ -1,7 +1,6 @@
 import {
-  CELLS,
+  CLASSIC,
   cellLabel,
-  SHIPS,
   type ShipId,
   shipLength,
 } from '@libs/battleship-shared-ts/battleship-board';
@@ -9,6 +8,7 @@ import type {
   Orientation,
   Placement,
 } from '@libs/battleship-shared-ts/battleship-fleet';
+import { shipHalo } from '@libs/battleship-shared-ts/battleship-spacing';
 import { t } from '@lingui/core/macro';
 import type { PlacementFeedback } from '@pkgs/battleship-board-client-ts/deployment';
 import type {
@@ -27,16 +27,17 @@ import {
   type Draft,
   draftShipAt,
   encodeDraft,
+  type FleetDrag,
   type PlacementOutcome,
   type PlacementPreview,
   parseDraft,
+  pickUpShip,
   placeInDraft,
   previewPlacement,
   removeFromDraft,
   unplacedShips,
 } from './battleship-draft';
 
-import { type FleetDrag, pickUpShip } from './battleship-drag';
 import {
   draftShipOverlays,
   hullEdges,
@@ -66,6 +67,7 @@ export type SetupController = {
 };
 type SetupView = {
   readonly draft: Draft;
+  readonly buffer: ReadonlySet<string>;
   readonly selected: ShipId | null;
   readonly enabled: boolean;
 };
@@ -100,9 +102,19 @@ function previewCells(
       : cell
   );
 }
+function bufferCell(cell: string, label: string, view: SetupView): Water {
+  return {
+    id: cell,
+    report: 'water',
+    cleared: true,
+    enabled: view.enabled && view.selected !== null,
+    label: t`${label}: leave this water clear between ships`,
+  };
+}
 function setupCell(cell: string, view: SetupView): Water {
   const label = cellLabel(cell);
   const occupant = draftShipAt(view.draft, cell);
+  if (!occupant && view.buffer.has(cell)) return bufferCell(cell, label, view);
   const name = occupant === null ? '' : shipName(occupant.ship);
   return {
     id: cell,
@@ -119,9 +131,11 @@ function statusText(
   _orientation: Orientation
 ): string {
   if (unplacedShips(draft).length === 0)
-    return t`All five ships placed. Your fleet is ready.`;
+    return draft.board && draft.board !== CLASSIC
+      ? t`All ships placed. Your fleet is ready.`
+      : t`All five ships placed. Your fleet is ready.`;
   const placed = draft.size;
-  const total = SHIPS.length;
+  const total = (draft.board ?? CLASSIC).ships.length;
   const count = t`${placed} of ${total} ships placed.`;
   if (selected === null) return count;
   return count;
@@ -363,9 +377,19 @@ function createSetupCells(
   selected: Accessor<ShipId | null>,
   preview: Accessor<PlacementPreview | null>
 ): Accessor<readonly Water[]> {
+  const buffer = createMemo(() => {
+    const fleet = draft();
+    if (!fleet.noTouch) return new Set<string>();
+    return shipHalo(
+      [...fleet.values()].flatMap((ship) =>
+        ship.ship === selected() ? [] : ship.cells
+      )
+    );
+  });
   const chart = createMemo(() =>
-    CELLS.map((cell) =>
+    (draft().board ?? CLASSIC).cells.map((cell) =>
       setupCell(cell, {
+        buffer: buffer(),
         draft: draft(),
         selected: selected(),
         enabled: !props.locked,
@@ -415,7 +439,7 @@ export function createSetupController(
   cue: PlacementFeedback
 ): SetupController {
   const gameCues = useGameCuePort();
-  const draft = createMemo(() => parseDraft(props.setup));
+  const draft = createMemo(() => parseDraft(props.setup, props.position));
   const [chosen, setChosen] = createSignal<ShipId | null>(null);
   const [orientation, setOrientation] = createSignal<Orientation>('h');
   const [hovered, setHovered] = createSignal<string | null>(null);

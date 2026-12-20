@@ -1,4 +1,4 @@
-import { expiredArenaPairingAt } from '@libs/game-session-shared-ts/arena-cancellation';
+import { expiredArenaPairingAt } from '@libs/game-session-shared-ts/arena-fixture';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import {
   useGamePresentation,
@@ -146,7 +146,9 @@ export function useFrameSetup(
       start: begin,
     };
   }
-  return createMemo(() =>
-    model.startingFromEntry() ? null : (expiredSetup() ?? activeSetup())
-  );
+  let previous: FrameSetup | null = null;
+  return createMemo(() => {
+    if (!model.startingFromEntry()) previous = expiredSetup() ?? activeSetup();
+    return previous;
+  });
 }

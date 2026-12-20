@@ -32,6 +32,12 @@ test.each([
   { id: 'connect-four', opening: ['0'], move: '1', alternative: '2' },
   { id: 'quoridor', opening: ['e2'], move: 'd4h', alternative: 'd4v' },
   {
+    id: 'quoridor-four',
+    opening: ['e2', 'a4', 'd9'],
+    move: 'd4h',
+    alternative: 'd4v',
+  },
+  {
     id: 'quoridor-hill',
     opening: ['e2', 'a4', 'e8'],
     move: 'i4',

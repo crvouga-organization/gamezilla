@@ -40,12 +40,12 @@ function readGame(position: string): ConnectFour {
 }
 
 function suggestedStep(
-  position: string,
+  currentGame: () => ConnectFour,
   suggested: string | null | undefined,
   interactive: boolean
 ) {
   if (!suggested) return null;
-  const game = readGame(position);
+  const game = currentGame();
   const step = parseRulesAction(suggested, game.config);
   if (step) return playStep(game, step) ? step : null;
   return interactive && /^[0-8]$/.test(suggested)
@@ -53,40 +53,59 @@ function suggestedStep(
     : null;
 }
 
+type BoardProps = Pick<
+  GameBoardProps,
+  | 'position'
+  | 'suggested'
+  | 'interactive'
+  | 'drawToAnswer'
+  | 'testId'
+  | 'onAction'
+> & {
+  readonly syncKey?: number | undefined;
+  readonly popMode?: boolean | undefined;
+};
+
 /** Connect Four board adapter supporting classic drops and variant actions. */
-export function ConnectFourGameBoard(
-  props: Pick<
-    GameBoardProps,
-    | 'position'
-    | 'suggested'
-    | 'interactive'
-    | 'drawToAnswer'
-    | 'testId'
-    | 'onAction'
-  > & {
-    readonly syncKey?: number | undefined;
-    readonly popMode?: boolean | undefined;
+export function ConnectFourGameBoard(props: BoardProps): JSX.Element {
+  const { Board } = createBoardView(props, false);
+  return <Board popMode={props.popMode} />;
+}
+
+function createBoardView(props: BoardProps, analysis: boolean) {
+  const game = createMemo(() => readGame(props.position));
+  const hint = createMemo(() =>
+    suggestedStep(game, props.suggested, !analysis && props.interactive)
+  );
+  function Board(mode: { readonly popMode: boolean | undefined }) {
+    const suggested = () => {
+      const step = hint();
+      if (
+        analysis &&
+        props.interactive &&
+        (step?.kind === 'pop') !== mode.popMode
+      )
+        return undefined;
+      return step?.column.toString();
+    };
+    return (
+      <ConnectFourBoard
+        position={props.position}
+        suggested={suggested()}
+        interactive={props.interactive}
+        syncKey={props.syncKey}
+        popMode={props.interactive ? mode.popMode : hint()?.kind === 'pop'}
+        drawToAnswer={props.drawToAnswer === true}
+        testId={props.testId}
+        onDrop={(column, pop) => {
+          const { config } = game();
+          const kind = pop && config.mode === 'pop-out' ? 'pop' : 'drop';
+          props.onAction(formatRulesAction(config, { kind, column }));
+        }}
+      />
+    );
   }
-): JSX.Element {
-  const suggestion = createMemo(() =>
-    suggestedStep(props.position, props.suggested, props.interactive)
-  );
-  return (
-    <ConnectFourBoard
-      position={props.position}
-      suggested={suggestion()?.column.toString()}
-      interactive={props.interactive}
-      syncKey={props.syncKey}
-      popMode={props.interactive ? props.popMode : suggestion()?.kind === 'pop'}
-      drawToAnswer={props.drawToAnswer === true}
-      testId={props.testId}
-      onDrop={(column, pop) => {
-        const game = readGame(props.position);
-        const kind = pop && game.config.mode === 'pop-out' ? 'pop' : 'drop';
-        props.onAction(formatRulesAction(game.config, { kind, column }));
-      }}
-    />
-  );
+  return { game, hint, Board };
 }
 
 const modeLabels = {
@@ -166,10 +185,7 @@ function targetSummary(position: string): string {
 }
 
 function createMoveChoice(props: GameBoardProps, analysis: boolean) {
-  const game = createMemo(() => readGame(props.position));
-  const hint = createMemo(() =>
-    analysis ? suggestedStep(props.position, props.suggested, false) : null
-  );
+  const { game, hint, Board } = createBoardView(props, analysis);
   const canPop = createMemo(
     () => props.interactive && poppableColumns(game()).length > 0
   );
@@ -180,24 +196,17 @@ function createMoveChoice(props: GameBoardProps, analysis: boolean) {
   const [popChoice, setPopChoice] = createSignal(() => {
     game();
     if (analysis) syncKey();
-    return canPop() && (!canDrop() || hint()?.kind === 'pop');
+    return canPop() && (!canDrop() || (analysis && hint()?.kind === 'pop'));
   });
   const popMode = () => canPop() && popChoice();
-  const suggested = () => {
-    if (!analysis) return props.suggested;
-    const step = hint();
-    if (!step || (props.interactive && (step.kind === 'pop') !== popMode()))
-      return null;
-    return props.suggested;
-  };
-  return { game, canPop, canDrop, popMode, setPopChoice, suggested };
+  return { game, canPop, canDrop, popMode, setPopChoice, Board };
 }
 
 function createConnectFourBoardSession(
   props: GameBoardProps,
   analysis = false
 ) {
-  const { game, canPop, canDrop, popMode, setPopChoice, suggested } =
+  const { game, canPop, canDrop, popMode, setPopChoice, Board } =
     createMoveChoice(props, analysis);
   const actions = createMemo((): readonly GameFrameAction[] => {
     if (game().config.mode !== 'pop-out') return [];
@@ -221,18 +230,7 @@ function createConnectFourBoardSession(
     ];
   });
   return {
-    Board: () => (
-      <ConnectFourGameBoard
-        position={props.position}
-        suggested={suggested()}
-        interactive={props.interactive}
-        syncKey={props.syncKey}
-        popMode={popMode()}
-        drawToAnswer={props.drawToAnswer}
-        testId={props.testId}
-        onAction={props.onAction}
-      />
-    ),
+    Board: () => <Board popMode={popMode()} />,
     actions,
     canPop,
   };

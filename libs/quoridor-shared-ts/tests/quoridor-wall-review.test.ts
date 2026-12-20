@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
 import { replayQuoridor } from '../src/quoridor';
-import { wallChanges } from '../src/quoridor-wall-review';
+import { collectReview } from '../src/quoridor-review';
+
+function recorded(action: string) {
+  return { action };
+}
 
 const classic =
   'd4h e6h f1 d9 g1 c9 g2 b9 g3 a9 g4 b9 g5 a9 g6 b9 g7 a9 g8 b9 g9'.split(' ');
@@ -8,7 +12,7 @@ const hill = 'd5v e5h e8 h5 e2 b5 e7 g5 e3 c5 e6 f5 e4 c6 e7 g5 e5'.split(' ');
 
 test('Classic measures both opposite rows and includes the wall builder’s detour', () => {
   const game = replayQuoridor('classic', classic);
-  const changes = wallChanges(game, classic);
+  const changes = collectReview(game, classic.map(recorded)).changes;
   expect(changes.map(({ action, routes }) => [action, routes])).toEqual([
     [
       'd4h',
@@ -30,7 +34,10 @@ test('Classic measures both opposite rows and includes the wall builder’s deto
 });
 
 test('Hill detours use e5 for all four pawns and retain the earlier wall', () => {
-  const changes = wallChanges(replayQuoridor('hill', hill), hill);
+  const changes = collectReview(
+    replayQuoridor('hill', hill),
+    hill.map(recorded)
+  ).changes;
   expect(
     changes.map(({ routes }) => routes.map(({ from, to }) => [from, to]))
   ).toEqual([
@@ -59,15 +66,17 @@ test('missing, mismatched and unfinished records cannot reveal detours', () => {
     ['a1h', ...hill.slice(1)],
     [...hill, 'e6'],
   ])
-    expect(wallChanges(game, actions)).toEqual([]);
-  expect(wallChanges(replayQuoridor('hill', prefix), prefix)).toEqual([]);
+    expect(collectReview(game, actions?.map(recorded)).changes).toEqual([]);
+  expect(
+    collectReview(replayQuoridor('hill', prefix), prefix.map(recorded)).changes
+  ).toEqual([]);
 });
 
 test('walls that leave all route lengths unchanged do not create a review', () => {
   const line = 'a1h b5 e8 h5 e2 c5 e7 g5 e3 d5 e6 f5 e4 e5'.split(' ');
   const game = replayQuoridor('hill', line);
   expect(game.winner).toBe(1);
-  expect(wallChanges(game, line)).toEqual([]);
+  expect(collectReview(game, line.map(recorded)).changes).toEqual([]);
 });
 
 for (const [mode, line] of [
@@ -81,9 +90,15 @@ for (const [mode, line] of [
       const actions = line.slice(0, 4);
       const position = replayQuoridor(mode, actions);
       expect(position.winner).toBeNull();
-      expect(wallChanges(position, actions)).toEqual([]);
-      expect(wallChanges(position, actions, true)).toEqual(
-        wallChanges(replayQuoridor(mode, line), line)
+      expect(collectReview(position, actions.map(recorded)).changes).toEqual(
+        []
+      );
+      expect(
+        collectReview(position, actions.map(recorded), {
+          completedReplay: true,
+        }).changes
+      ).toEqual(
+        collectReview(replayQuoridor(mode, line), line.map(recorded)).changes
       );
       for (const log of [
         undefined,
@@ -92,11 +107,20 @@ for (const [mode, line] of [
         actions.slice(1),
         [...actions].reverse(),
       ]) {
-        expect(wallChanges(position, log, true)).toEqual([]);
+        expect(
+          collectReview(position, log?.map(recorded), { completedReplay: true })
+            .changes
+        ).toEqual([]);
       }
       const illegal = [actions[0] ?? '', 'z9'];
       expect(
-        wallChanges({ ...position, actions: illegal }, illegal, true)
+        collectReview(
+          { ...position, actions: illegal },
+          illegal.map(recorded),
+          {
+            completedReplay: true,
+          }
+        ).changes
       ).toEqual([]);
     }
   );

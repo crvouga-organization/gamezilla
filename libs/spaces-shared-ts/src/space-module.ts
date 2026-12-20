@@ -4,6 +4,7 @@ import {
   spaceDeviceEvtNs,
 } from '@libs/spaces-device-shared-ts/space-device-state';
 import { isPresentSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
+import { SPACE_ROOM_SCHEMA_VERSION } from '@libs/sub-shared-ts/room-schema';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
 import { createComposedMessageRouter } from '@pkgs/message-shared-ts/router';
@@ -350,6 +351,7 @@ export function createSpaceModule(
         return reduce(state, ev);
       },
       connections: {
+        schemaVersion: SPACE_ROOM_SCHEMA_VERSION,
         view: spaceConnectionView,
         availabilityChange: availabilityChangeOf(games, reduce),
         presenceCommand: spacePresenceCommand,

@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import type { Entry } from '@libs/chess-study-client-ts/study-book';
+import { START } from '@libs/chess-study-client-ts/study-lines';
+import { exportStudy } from '@libs/chess-study-client-ts/study-pgn';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
-import type { Entry } from '../src/study-book';
-import { START } from '../src/study-lines';
-import { exportStudy } from '../src/study-pgn';
 import { branch, note } from './study-fixture';
 import { controls, session } from './study-view';
 
@@ -14,7 +14,7 @@ const other = { ...branch('e2e4', 'e7e5', 'f1c4'), lineName: 'Bishop attack' };
 async function library(entries: Entry[], result?: Entry) {
   const kv = chessSavedKv({});
   const seed = await session(kv);
-  expect(seed.book.importLines(entries)).toBe(true);
+  expect(seed.book.importStudy(entries)).toBeUndefined();
   flush();
   if (result) seed.book.save(result);
   flush();

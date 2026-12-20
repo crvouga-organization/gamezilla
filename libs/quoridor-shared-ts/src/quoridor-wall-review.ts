@@ -1,5 +1,4 @@
 import { type Quoridor, quoridorDistance, quoridorWall } from './quoridor';
-import { collectReview } from './quoridor-review';
 
 export type WallChange = {
   readonly action: string;
@@ -12,25 +11,18 @@ export type WallChange = {
   }[];
 };
 
-export function wallChanges(
-  final: Quoridor,
-  actions: readonly string[] | undefined,
-  completedReplay?: boolean
-): readonly WallChange[] {
-  return collectReview(
-    final,
-    actions,
-    completedReplay,
-    (before, action, after) => {
-      if (!quoridorWall(action)) return null;
-      const routes = before.pawns.map((_, seat) => ({
-        seat,
-        from: quoridorDistance(before, seat),
-        to: quoridorDistance(after, seat),
-      }));
-      return routes.some(({ from, to }) => to > from)
-        ? { action, before, after, routes }
-        : null;
-    }
-  );
+export function wallChange(
+  before: Quoridor,
+  action: string,
+  after: Quoridor
+): WallChange | null {
+  if (!quoridorWall(action, before.size)) return null;
+  const routes = before.pawns.map((_, seat) => ({
+    seat,
+    from: quoridorDistance(before, seat),
+    to: quoridorDistance(after, seat),
+  }));
+  return routes.some(({ from, to }) => to > from)
+    ? { action, before, after, routes }
+    : null;
 }

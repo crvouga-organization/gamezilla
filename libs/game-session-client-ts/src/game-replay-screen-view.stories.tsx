@@ -5,7 +5,10 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
 import { PEOPLE, WON_LINE, WON_MOVES } from './game-frame-story.example';
-import { GameHistoryScreenView } from './game-history-screen-view';
+import {
+  createHistoryControls,
+  GameHistoryScreenView,
+} from './game-history-screen-view';
 import {
   type GameReplayMove,
   type GameReplayPlayer,
@@ -172,6 +175,7 @@ export const BackToAllGames: Story = {
  */
 export const Journey: Story = {
   render: (args) => {
+    const controls = createHistoryControls();
     const [open, setOpen] = createSignal(false);
     const [ply, setPly] = createSignal(WON_MOVES.length);
     return (
@@ -185,6 +189,7 @@ export const Journey: Story = {
           })
         ) : (
           <GameHistoryScreenView
+            controls={controls}
             loading={false}
             statistics={{ wins: 1, losses: 0, draws: 0 }}
             records={[

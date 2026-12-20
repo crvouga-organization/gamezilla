@@ -1,10 +1,12 @@
 import { expect } from 'bun:test';
 import { parseClientConfigRows } from '@libs/app-config-shared-ts/parse-client-config';
 import { isProductionEnv } from '@libs/infra-shared-ts/env-file';
+import { envFile } from '@libs/infra-shared-ts/envs';
 import { SECRETS } from '@libs/secrets-server-ts/registry';
 import { validateSecretOrError } from '@libs/secrets-shared-ts/secret';
 import { PaddleSecretKeys } from '@pkgs/billing-paddle-shared-ts/secret-keys';
 import { StripeSecretKeys } from '@pkgs/billing-stripe-shared-ts/secret-keys';
+import { checkRewardPlayer } from './check-reward-player';
 import { awaitApiAnswered, liveRows } from './client-config.steps';
 import { Then } from './define';
 import { liveSecretOrEmpty, liveSecrets } from './live-secrets';
@@ -18,27 +20,27 @@ const LIVE_PREFIX: ReadonlyArray<readonly [string, string]> = [
 const PAYMENT_KEYS = [StripeSecretKeys.secretKey, PaddleSecretKeys.apiKey];
 
 Then(
-  'at least one Plus payment provider accepts the production account settings',
+  'the chosen Plus payment provider accepts the production account settings',
   async (w) => {
     const secrets = await liveSecrets(w);
-    const verdicts: string[] = [];
-    for (const secret of SECRETS.filter((s) => PAYMENT_KEYS.includes(s.name))) {
-      const value = secrets.get(secret.name)?.trim() ?? '';
-      if (value.length === 0) {
-        verdicts.push(`${secret.name}: not set`);
-        continue;
-      }
+    const provider = envFile(w.env.env).billing.provider;
+    const names =
+      provider === 'stripe'
+        ? [StripeSecretKeys.secretKey, StripeSecretKeys.publishableKey]
+        : [PaddleSecretKeys.apiKey, PaddleSecretKeys.webhookSecret];
+    for (const name of names) {
+      const secret = SECRETS.find((entry) => entry.name === name);
+      if (!secret) throw new Error('Unknown billing setting ' + name);
+      const value = secrets.get(name)?.trim();
+      if (!value) throw new Error('Missing production billing setting ' + name);
       const error = await validateSecretOrError(secret, {
         env: w.env,
         secretValue: value,
         secrets,
       });
-      verdicts.push(`${secret.name}: ${error === null ? 'ok' : String(error)}`);
+      if (error !== null)
+        throw new Error('Production billing validation failed for ' + name);
     }
-    expect(
-      verdicts.some((verdict) => verdict.endsWith(': ok')),
-      `no payment vendor accepts this environment: ${verdicts.join('; ')}`
-    ).toBe(true);
   }
 );
 
@@ -75,8 +77,8 @@ Then('the app is ready to take payment notices', async (w) => {
       body: '{}',
     }
   );
-  await response.body?.cancel();
   expect(response.status).toBe(404);
+  expect(await response.json()).toEqual({ error: 'Unknown billing provider' });
   if (isProductionEnv(w.env)) {
     await awaitApiAnswered(w);
     const config = parseClientConfigRows(await liveRows());
@@ -86,3 +88,37 @@ Then('the app is ready to take payment notices', async (w) => {
     ).toBe(true);
   }
 });
+
+Then(
+  'the app is ready for ad rewards and refuses unsigned mobile rewards and requests without an account',
+  async (w) => {
+    const base = w.origins.api + '/api/rewards';
+    const ready = await w.http.fetch(base + '/ready');
+    expect(ready.status).toBe(200);
+    const config: unknown = await ready.json();
+    expect(config).toEqual({ ready: true });
+    const unsigned = await w.http.fetch(base + '/callback');
+    expect(unsigned.status).toBe(403);
+    const guest = await w.http.fetch(base + '/start', {
+      method: 'POST',
+      body: '{}',
+    });
+    expect(guest.status).toBe(403);
+    const claim = await w.http.fetch(base + '/web', {
+      method: 'POST',
+      body: 'health-probe',
+    });
+    expect(claim.status).toBe(403);
+  }
+);
+
+Then(
+  'the public site lists the approved web and mobile ad sellers',
+  async (w) => {
+    await checkRewardPlayer(w.http, w.origins, [
+      await liveSecretOrEmpty(w, 'ADSENSE_CLIENT_ID'),
+      await liveSecretOrEmpty(w, 'ADMOB_ANDROID_UNIT'),
+      await liveSecretOrEmpty(w, 'ADMOB_IOS_UNIT'),
+    ]);
+  }
+);

@@ -10,7 +10,11 @@ import {
   SpaceScreenChromeValueProvider,
 } from '@libs/spaces-client-ts/space-screen-chrome';
 import { SpaceScreenFrame } from '@libs/spaces-client-ts/space-screen-frame';
-import { GAMES } from '@libs/spaces-client-ts/spaces-story.example';
+import {
+  GAMES,
+  LAUNCHER_GAMES,
+  launcherKey,
+} from '@libs/spaces-client-ts/spaces-story.example';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
@@ -289,6 +293,17 @@ test('a waiting guest reads every game\u2019s count as the host\u2019s tile says
     return marks;
   };
   expect(room('guest')).toEqual(room('host'));
+});
+
+test('the space stories show one tile per game with all supported seat counts', () => {
+  const games = spaceLauncherGames(LAUNCHER_GAMES);
+  expect(games).toHaveLength(10);
+  const tiles = new Map(games.map((game) => [game.key, game]));
+  expect(tiles.size).toBe(games.length);
+  expect(tiles.get(launcherKey('Light Cycles'))?.players.counts).toEqual([
+    2, 3, 4,
+  ]);
+  expect(tiles.get(launcherKey('Hearts'))?.name).toBe('Hearts');
 });
 
 test('each registered game becomes one launcher tile with its harness handle', () => {

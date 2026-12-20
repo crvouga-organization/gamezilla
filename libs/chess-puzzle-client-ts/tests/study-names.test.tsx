@@ -1,10 +1,13 @@
 import { expect, test } from 'bun:test';
+import {
+  isBook,
+  LINE_NAME_LIMIT,
+} from '@libs/chess-study-client-ts/study-book';
+import { EMPTY_NOTE } from '@libs/chess-study-client-ts/study-notes';
+import { importPgn } from '@libs/chess-study-client-ts/study-pgn';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
-import { isBook, LINE_NAME_LIMIT } from '../src/study-book';
-import { EMPTY_NOTE } from '../src/study-notes';
-import { importPgn } from '../src/study-pgn';
 import { branch, note } from './study-fixture';
 import { session, studyView } from './study-view';
 
@@ -36,7 +39,7 @@ async function openLibrary(
 test('name and rename a saved variation, reopen it and export only its chess content', async () => {
   const kv = chessSavedKv({});
   const seed = await session(kv);
-  seed.book.importLines(importPgn('1.e4 {Centre} e5 (1...c5)') ?? []);
+  seed.book.importStudy(importPgn('1.e4 {Centre} e5 (1...c5)') ?? []);
   flush();
   seed.close();
   const first = await openLibrary(kv);
@@ -87,7 +90,7 @@ test('name and rename a saved variation, reopen it and export only its chess con
 test('cancel and confirm removal of an active variation without touching its sibling or practice entry', async () => {
   const kv = chessSavedKv({});
   const seed = await session(kv);
-  seed.book.importLines(importPgn('1.e4 {Centre} e5 (1...c5)') ?? []);
+  seed.book.importStudy(importPgn('1.e4 {Centre} e5 (1...c5)') ?? []);
   flush();
   const result = { ...branch('e2e4', 'e7e5'), result: 'solved' as const };
   seed.book.save(result);
@@ -124,7 +127,7 @@ test('the main extension inherits a name on import, moves, and clearing notes', 
   if (!saved) throw new Error('missing saved variation');
   book.rename(saved, 'Main');
   flush();
-  expect(book.importLines(importPgn('1.e4 e5 (1...c5)') ?? [])).toBe(true);
+  expect(book.importStudy(importPgn('1.e4 e5 (1...c5)') ?? [])).toBeUndefined();
   flush();
   const main = branch('e2e4', 'e7e5');
   book.annotate(main, note('Open'));
@@ -195,7 +198,7 @@ test('undo restores the final line, its notes, name and rehearsal progress', asy
 test('consecutive removals restore the exact order and never overwrite a later edit', async () => {
   const { book, close } = await session();
   try {
-    book.importLines(importPgn('1.e4 {Centre} e5 (1...c5) *\n1.d4 d5 *') ?? []);
+    book.importStudy(importPgn('1.e4 {Centre} e5 (1...c5) *\n1.d4 d5 *') ?? []);
     flush();
     book.save({ ...branch('e2e4', 'e7e5'), result: 'solved' });
     flush();

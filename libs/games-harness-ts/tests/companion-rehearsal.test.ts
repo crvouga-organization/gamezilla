@@ -1,17 +1,13 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import {
-  gameHistoryReviewPosition,
-  openGameHistoryRecord,
-} from '@libs/game-session-harness-ts/game-history-review';
+import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { actorUi } from '@libs/harness-ts/actor-ui';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { openReplay } from './open-replay';
 import { present } from './present-value';
 
 const board = 'companion-analysis-board';
@@ -20,11 +16,7 @@ async function openAfterOpening(s: OpenHarness, id: string) {
   const game = turnConformanceGameOf({ id }, 'rehearsing a variation');
   const history = game.fixtures.firstSideVictory;
   await s.apply(establishGameSession, id, { history });
-  await s.apply(openGameHistory, 'alice');
-  await s.apply(openGameHistoryRecord, 'alice');
-  const ui = await s.read(actorUi, 'alice');
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
+  const ui = await openReplay(s, 'alice');
   const position = () => s.read(gameHistoryReviewPosition, 'alice');
   const final = present(await position(), 'finished replay');
   await ui.get('game-history-review-first').tap();

@@ -1,6 +1,7 @@
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { MutationVerdict as UploadVerdict } from '@pkgs/sync-engine-shared-ts/v2';
 
 export type MutationStatus = 'pending' | 'confirmed' | 'rejected';
 
@@ -118,6 +119,41 @@ export async function mutationVerdict(
   mutationId: string
 ): Promise<MutationVerdict> {
   return (await readMutationSettlement(db, mutationId)).verdict;
+}
+
+export async function storeRejection(
+  tx: SqlClient,
+  clientId: string,
+  verdict: Extract<UploadVerdict, { status: 'rejected' }> & {
+    acknowledged?: boolean;
+  },
+  createdAt: string
+): Promise<void> {
+  const rejectionId = `local:${verdict.mutationId}`;
+  await tx.run(sql`
+    INSERT INTO sync_engine_write_rejections (
+      id, mutation_id, client_id, code, message, meta,
+      created_at, updated_at, deleted_at, acknowledged
+    )
+    VALUES (
+      ${rejectionId},
+      ${verdict.mutationId},
+      ${clientId},
+      ${verdict.code},
+      ${verdict.message},
+      ${verdict.meta === undefined ? null : JSON.stringify(verdict.meta)},
+      ${createdAt},
+      ${createdAt},
+      ${null},
+      ${verdict.acknowledged ? 1 : 0}
+    )
+    ON CONFLICT (id) DO UPDATE SET
+      code = excluded.code,
+      message = excluded.message,
+      meta = excluded.meta,
+      updated_at = excluded.updated_at,
+      deleted_at = NULL
+  `);
 }
 
 export type UnackedWriteRejection = {

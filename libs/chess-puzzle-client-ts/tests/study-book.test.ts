@@ -5,8 +5,13 @@ import {
   isBook,
   MAX_PLIES,
   remember,
-} from '../src/study-book';
-import { play, START, tactics, trace } from '../src/study-lines';
+} from '@libs/chess-study-client-ts/study-book';
+import {
+  play,
+  START,
+  tactics,
+  trace,
+} from '@libs/chess-study-client-ts/study-lines';
 import { branch, notation } from './study-fixture';
 
 describe('study paths', () => {
@@ -71,3 +76,14 @@ test('revisiting a branch or its prefix does not consume a saved slot', () => {
   expect(remember(book, line)).toBe(book);
   expect(remember(book, branch('e2e4', 'e7e5'))).toHaveLength(3);
 });
+
+test.each([257, 512])(
+  'a %i-ply saved line can share a book with a short line',
+  (plies) => {
+    const cycle = ['g1f3', 'g8f6', 'f3g1', 'f6g8'];
+    const long = branch(
+      ...Array.from({ length: plies }, (_, i) => cycle[i % 4] ?? '')
+    );
+    expect(isBook([long, branch('d2d4')])).toBe(true);
+  }
+);

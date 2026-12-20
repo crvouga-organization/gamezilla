@@ -1,12 +1,6 @@
 import { expect, test } from 'bun:test';
-import {
-  openGameHistory,
-  reviewGameSessionMove,
-} from '@libs/game-session-harness-ts/game-history-actions';
-import {
-  gameHistoryReviewPosition,
-  openGameHistoryRecord,
-} from '@libs/game-session-harness-ts/game-history-review';
+import { reviewGameSessionMove } from '@libs/game-session-harness-ts/game-history-actions';
+import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
 import {
@@ -18,6 +12,7 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { openReplay } from './open-replay';
 import { present } from './present-value';
 
 type Ui = Awaited<ReturnType<typeof actorUi>>;
@@ -161,11 +156,7 @@ for (const id of [
     const game = turnConformanceGameOf({ id }, 'line analysis');
     const history = game.fixtures.firstSideVictory;
     await s.apply(establishGameSession, game.shared.id, { history });
-    await s.apply(openGameHistory, 'alice');
-    await s.apply(openGameHistoryRecord, 'alice');
-    const ui = await s.read(actorUi, 'alice');
-    if (await ui.get('companion-review-report').isVisible())
-      await ui.key('escape');
+    const ui = await openReplay(s, 'alice');
     const open = ui.get('companion-analysis-open');
     await open.tap();
     await ui.get('companion-analysis-recorded').tap();
@@ -218,11 +209,7 @@ test('analysis counts earlier occurrences and ends computer practice on repetiti
   await s.apply(establishGameSession, 'chess', {
     history: [...cycle, ...cycle],
   });
-  await s.apply(openGameHistory, 'alice');
-  await s.apply(openGameHistoryRecord, 'alice');
-  const ui = await s.read(actorUi, 'alice');
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
+  const ui = await openReplay(s, 'alice');
   await ui.get('companion-analysis-open').tap();
   await ui.get('companion-opponent-start').tap();
   await ui.get('companion-analysis-recorded').tap();

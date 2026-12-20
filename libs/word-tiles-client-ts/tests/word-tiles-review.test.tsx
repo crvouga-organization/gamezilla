@@ -5,6 +5,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { fireEvent } from '@solidjs/testing-library';
@@ -35,21 +36,29 @@ function historyRecord(
 ) {
   const rules = WORD_TILES_RULES[seats];
   const position = rules.replay(actions, actions.length);
-  if (source === 'matched') {
-    const pgn = actions.join(' ');
-    return {
-      matched: true,
-      position,
-      pgn,
-      moves: rules.moves(position, pgn, []),
-    } as const;
+  const moves =
+    source === 'matched'
+      ? rules.moves(position, actions.join(' '), [])
+      : rules.moves(position, '', actions);
+  return { moves, position, ...displayedHistory(moves, source) };
+}
+
+function displayedHistory(moves: readonly RecordedMove[], source: Source) {
+  const [ply, seek] = createSignal(moves.length);
+  const [history, setMoves] = createSignal(
+    source === 'missing' ? undefined : moves
+  );
+  const playedMoves = () => history()?.slice(0, ply());
+  const log = () => playedMoves()?.map((move) => move.action);
+  function setHistory(actions: string[] | undefined) {
+    setMoves(
+      actions?.map((action, index) => ({
+        ...present(moves[index], 'recorded move'),
+        action,
+      }))
+    );
   }
-  return {
-    matched: false,
-    moves: rules.moves(position, '', actions),
-    position,
-    actions: source === 'local' ? actions : undefined,
-  } as const;
+  return { ply, seek, playedMoves, log, setHistory };
 }
 
 async function board(
@@ -64,19 +73,10 @@ async function board(
     settled ? settledActions(seats, plays) : plays,
     source
   );
-  const { moves, position } = record;
-  const [ply, seek] = createSignal(moves.length);
-  const [completed, setCompleted] = createSignal<boolean>();
+  const { moves, position, ply, seek, playedMoves, log, setHistory } = record;
+  const [completed, setCompleted] = createSignal<boolean | undefined>(false);
   const [interactive, setInteractive] = createSignal(false);
-  const presentation = clients[seats].presentation;
-  const Board = presentation.Board;
-  const actions = record.matched
-    ? moves.map((move) => present(move.action, 'resolved public action'))
-    : record.actions;
-  const [history, setHistory] = createSignal(actions);
-  const log = presentation.reviewPublicActions
-    ? () => history()?.slice(0, ply()) ?? []
-    : undefined;
+  const Board = clients[seats].presentation.Board;
   const current = () => moves[ply() - 1];
   const sent: string[] = [];
   const { clock, timers } = createHarnessClock();
@@ -87,7 +87,7 @@ async function board(
           <Loading fallback={null}>
             <Board
               position={current()?.after ?? moves[0]?.before ?? position}
-              publicActions={log}
+              playedMoves={playedMoves()}
               completedReplay={completed() && ply() === moves.length}
               lastAction={current()?.action ?? null}
               orientation="white"
@@ -141,7 +141,7 @@ for (const seats of [2, 3, 4] as const)
     expect(view.queryByTestId('wt-review-rack')).toBeNull();
     seek(1);
     flush();
-    expect(replay.log?.()).toEqual(plays.slice(0, 1));
+    expect(replay.log()).toEqual(plays.slice(0, 1));
     expect(view.queryByRole('dialog')).toBeNull();
     expect(review()).toBeNull();
     expect(view.queryByTestId('wt-rack')).toBeNull();
@@ -200,7 +200,7 @@ test('matched PGN alone supplies public scoring plays through the displayed turn
   expect(view.queryByTestId('wt-review-rack')).toBeNull();
   seek(1);
   flush();
-  expect(log?.()).toEqual(['play:g8C.h8A.i8T']);
+  expect(log()).toEqual(['play:g8C.h8A.i8T']);
   expect(view.queryByRole('dialog')).toBeNull();
   expect(view.queryByTestId('wt-review-scoring')).toBeNull();
   expect(view.queryByTestId('wt-rack')).toBeNull();
@@ -209,7 +209,7 @@ test('matched PGN alone supplies public scoring plays through the displayed turn
   );
   seek(0);
   flush();
-  expect(log?.()).toEqual([]);
+  expect(log()).toEqual([]);
 });
 
 for (const seats of [2, 3, 4] as const)
@@ -309,7 +309,7 @@ async function practice(view: ReviewView) {
 
 test('try the public TAX tiles on a triple letter and leave the matched game unchanged', async () => {
   const { view, sent, log } = await board(2, ['play:g8T.h8A.i8X'], 'matched');
-  const original = log?.();
+  const original = log();
   const place = await practice(view);
   const dialog = view.getByRole('dialog');
   expect(dialog.textContent).toContain(
@@ -339,7 +339,7 @@ test('try the public TAX tiles on a triple letter and leave the matched game unc
   expect(view.getByTestId('wt-cell-j8').getAttribute('data-state')).toBe(
     'empty'
   );
-  expect(log?.()).toEqual(original);
+  expect(log()).toEqual(original);
   expect(sent).toEqual([]);
 });
 
@@ -417,4 +417,42 @@ test('a broken history entry disables review without losing final scoring', asyn
   expect(view.queryByRole('dialog')).toBeNull();
   expect(view.queryByTestId('wt-review-scoring')).toBeNull();
   expect(view.getByText('Final scoring')).toBeDefined();
+});
+
+test('the displayed moves alone support a mini-board challenge review and strict practice', async () => {
+  const { view, setCompleted, sent } = await board(
+    2,
+    ['mini.short.five~play:e6C.f6A.g6T', 'mini.short.five~overruled'],
+    'local',
+    'external'
+  );
+  setCompleted(true);
+  flush();
+  expect(view.queryByTestId('wt-rack')).toBeNull();
+  const place = await practice(view);
+  place(11, 'e6');
+  place(0, 'f6');
+  place(80, 'g6');
+  const dialog = view.getByRole('dialog');
+  expect(dialog.textContent).toContain('You found the original play.');
+  expect(dialog.textContent).toContain('f6 double word');
+  expect(dialog.textContent).toContain(
+    'Turn 1 · Original play · CAT 5 × 2 = 10 points'
+  );
+  expect(sent).toEqual([]);
+});
+
+test('a waiting player retains their live rack until opening replay', async () => {
+  const { view, setCompleted } = await board(
+    2,
+    ['play:g8C.h8A.i8T'],
+    'matched',
+    'external'
+  );
+  setCompleted(undefined);
+  flush();
+  expect(view.getByTestId('wt-rack')).toBeVisible();
+  setCompleted(false);
+  flush();
+  expect(view.queryByTestId('wt-rack')).toBeNull();
 });

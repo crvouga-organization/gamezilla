@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test';
 import { BATTLESHIP_HARNESS_GAME } from '@libs/battleship-harness-ts/battleship-harness-game';
 import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import { openGameHistoryRecord } from '@libs/game-session-harness-ts/game-history-review';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
 import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
 import { actorUi } from '@libs/harness-ts/actor-ui';
@@ -11,6 +10,7 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { openReplayRecord } from './open-replay';
 import { present } from './present-value';
 
 type Ui = Awaited<ReturnType<typeof actorUi>>;
@@ -34,9 +34,7 @@ async function takeHint(ui: Ui, side: 'white' | 'black') {
 }
 
 async function scheduleBothSeats(s: OpenHarness, ui: Ui) {
-  await s.apply(openGameHistoryRecord, 'alice');
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
+  await openReplayRecord(s, 'alice');
   await ui.get('game-history-review-first').tap();
   await ui.get('companion-analysis-open').tap();
   const recorded = ui.get('companion-analysis-recorded');

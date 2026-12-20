@@ -1,4 +1,5 @@
 import { StoryPuzzleBuilder } from '@libs/game-puzzle-client-ts/content-builder-story.example';
+import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -32,6 +33,13 @@ const meta = {
   id: 'screens-games-numberlink-editor',
   title: 'Screens/Space/Boards/Numberlink/Editor',
   component: NumberlinkEditorView,
+  decorators: [
+    (Story) => (
+      <IdProvider createId={() => 'story-pair'} random={() => 0.37}>
+        <Story />
+      </IdProvider>
+    ),
+  ],
   tags: ['autodocs'],
   render: (args) => renderInBuilder(args),
   parameters: {
@@ -99,6 +107,7 @@ export const SelectedSecondEndpoint: Story = {
 
 /** An empty draft accepts new pairs on the board. */
 export const NoPairs: Story = {
+  ...EditEndpoints,
   args: { definition: JSON.stringify({ ...FIVE_BY_FIVE, pairs: [] }) },
 };
 

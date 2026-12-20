@@ -1,3 +1,4 @@
+import { begunGamesSql } from '@libs/permissions-shared-ts/matched-game-allowance';
 import {
   changeAvailabilities,
   lockOwners,
@@ -48,15 +49,6 @@ function pairColourBalance(
   ownerId: string
 ): number {
   return row.white_id === ownerId ? 1 : row.black_id === ownerId ? -1 : 0;
-}
-
-export function begunGamesSql(ownerId: string) {
-  return sql<{
-    created_at: unknown;
-    outcome: string;
-  }>`SELECT created_at, outcome FROM chess_multiplayer_games
-    WHERE (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId})
-      AND outcome <> ${'aborted'} AND deleted_at IS NULL`;
 }
 
 export class MultiplayerGameRepository {

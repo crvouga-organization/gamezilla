@@ -150,7 +150,9 @@ export function playGameSessionMove(
   const moved = openedCommitments(
     {
       ...game,
-      revision: game.revision + Number(gameSessionSharesBoard(game)),
+      revision:
+        game.revision +
+        Number(game.mode === 'vs-bot' || gameSessionSharesBoard(game)),
       fen: move.position,
       turn: move.turn,
       moves: [...game.moves, { uci, san: move.label }],

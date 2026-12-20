@@ -15,10 +15,7 @@ import {
   multiplayerSideOf,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import {
-  gameHistoryReviewPosition,
-  openGameHistoryRecord,
-} from '@libs/game-session-harness-ts/game-history-review';
+import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
 import {
   openGameChoice,
   pickGame,
@@ -35,6 +32,7 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { openReplayRecord } from './open-replay';
 import { present } from './present-value';
 import { readyPeople, timeControlFor } from './steps/matched-game';
 
@@ -101,6 +99,7 @@ async function playRound(
 ) {
   const actors = seats.map((seat) => seat.actor);
   let game = start;
+  let hands = seats;
   for (let ply = 0; ply < plies; ply++) {
     const seat = present(
       seats.find((entry) => entry.owner === game.turn),
@@ -116,13 +115,13 @@ async function playRound(
     expect(reply.result).toMatchObject({ ok: true });
     game = await groupBoards(w, actors, (row) => row.revision === ply + 1);
     if (ply + 1 === seats.length) {
-      const changed = await racks(w, actors, game);
-      for (const [index, current] of changed.entries()) {
+      hands = await racks(w, actors, game);
+      for (const [index, current] of hands.entries()) {
         expect(current.rack).not.toEqual(seats[index]?.rack);
       }
     }
   }
-  return game;
+  return { game, hands };
 }
 
 async function checkRatings(
@@ -174,10 +173,8 @@ async function replayFromHistory(
   const account = await s.read(signedInAccountOf, actor);
   const result = await ui.get('game-history-outcome').attribute('data-outcome');
   expect(result).toBe(account === end.white_id ? 'won' : 'lost');
-  await s.apply(openGameHistoryRecord, actor);
+  await openReplayRecord(s, actor);
   expect(await s.read(gameHistoryReviewPosition, actor)).toBe(end.fen);
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
   await ui.get('game-history-review-first').tap();
   expect(await s.read(gameHistoryReviewPosition, actor)).toBe(start.fen);
 }
@@ -246,7 +243,10 @@ for (const count of [3, 4]) {
     ' deals one private rack per signed-in player and shares only public moves, scores and rating changes', async () => {
     await using s = await openConformanceHarness();
     const { w, seats, start, firstWord, rules } = await startMatch(s, count);
-    const end = await playRound(w, start, seats, { firstWord, plies: 7 });
+    const { game: end } = await playRound(w, start, seats, {
+      firstWord,
+      plies: 7,
+    });
     expect(end).toMatchObject({
       outcome: 'white',
       reason: 'six scoreless turns',
@@ -265,11 +265,10 @@ for (const count of [3, 4]) {
 test('word-tiles-3 reviews only public scoring plays after a resignation', async () => {
   await using s = await openConformanceHarness();
   const { w, actors, seats, start, firstWord, id } = await startMatch(s, 3);
-  const played = await playRound(w, start, seats, {
+  const { game: played, hands } = await playRound(w, start, seats, {
     firstWord,
     plies: seats.length,
   });
-  const hands = await racks(w, actors, played);
   expect((await resignation(w, 'alice')).result.ok).toBe(true);
   const end = await groupBoards(w, actors, (row) => row.outcome !== 'ongoing');
   expect(end).toMatchObject({
@@ -279,10 +278,8 @@ test('word-tiles-3 reviews only public scoring plays after a resignation', async
     fen: played.fen,
   });
   const ui = await openBobArchive(s, id);
-  await s.apply(openGameHistoryRecord, 'bob');
+  await openReplayRecord(s, 'bob');
   expect(await s.read(gameHistoryReviewPosition, 'bob')).toBe(end.fen);
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
   const review = ui.get('game-history-board-review-scoring');
   await review.expect.text('Review scoring plays');
   await ui.get('game-history-board-rack').expect.hidden();

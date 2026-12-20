@@ -8,7 +8,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
 import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
-import { isArenaResignation } from '../src/arena-resignation';
+import { isArenaResignation } from '../src/arena-fixture';
 import { tournamentResults } from '../src/competition-results';
 import { defineGame } from '../src/game-definition';
 import type { GameSessionInput } from '../src/game-session-choice';

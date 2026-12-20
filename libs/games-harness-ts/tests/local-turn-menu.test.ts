@@ -4,7 +4,10 @@ import {
   connectFourColumn,
   connectFourView,
 } from '@libs/connect-four-harness-ts/connect-four-actions';
-import { pickGame } from '@libs/game-session-harness-ts/game-navigation';
+import {
+  openGameChoice,
+  pickGame,
+} from '@libs/game-session-harness-ts/game-navigation';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
@@ -13,15 +16,16 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 
-test('the one-device menu shortcut lets the second player win Connect Four on the shared board', async () => {
+test('one-device setup lets the second player win Connect Four on the shared board', async () => {
   await using s = await openConformanceHarness();
   await s.apply(signInWithGoogle, 'alice');
   await s.apply(startSpace, 'alice');
   await s.apply(pickGame, 'alice', 'connect-four');
   const ui = await s.read(actorUi, 'alice');
-  const local = ui.get(Handles.gameChoice('one-device'));
-  await local.expect.text('Play on one device');
-  await local.tap();
+  await ui.get(Handles.gameChoice('one-device')).expect.hidden();
+  await s.apply(openGameChoice, 'alice', 'vs-human');
+  await ui.get('friend-device-local').tap();
+  await ui.get('game-session-create').tap();
   await ui.get('game-session-board').expect.visible();
   await ui.get('game-session-create').expect.hidden();
   const view = await s.read(gameSessionView, 'alice');

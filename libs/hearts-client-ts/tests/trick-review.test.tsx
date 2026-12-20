@@ -184,11 +184,16 @@ const recordedBotPlays =
 test('review the last trick during the next pass and return to the live choices', () => {
   const actions = ['pass:white', ...recordedBotPlays, '3H+deal'];
   const [moves, setMoves] = createSignal(actions);
+  let reads = 0;
+  const history = () => {
+    reads++;
+    return heartsRules.moves('', '', moves());
+  };
   const sent: string[] = [];
   const view = renderBoard(() => (
     <HeartsBoard
       position={heartsRules.replay(moves(), moves().length)}
-      publicActions={moves}
+      playedMoves={history()}
       orientation="white"
       interactive
       sound={false}
@@ -219,9 +224,11 @@ test('review the last trick during the next pass and return to the live choices'
   flush();
   expect(view.queryByText(/Trick 13 of 13/)).toBeNull();
   press('Review deal 1');
+  const before = reads;
   setMoves([...moves(), '4C', '6C', '7C']);
   flush();
   press('Review tricks');
+  expect(reads).toBe(before);
   expect(view.container.textContent).toContain('Trick 1 of 1');
   expect(sent).toEqual([]);
 });
@@ -241,7 +248,7 @@ test('completed Spot matches expose the last deal only for verified public recor
   const view = renderBoard(() => (
     <HeartsBoard
       position={position}
-      publicActions={moves}
+      playedMoves={heartsRules.moves('', '', moves())}
       orientation="blue"
       interactive={false}
       sound={false}
@@ -264,4 +271,52 @@ test('completed Spot matches expose the last deal only for verified public recor
   expect(view.container.textContent).toContain('3 points (3♥ +3)');
   fireEvent.click(view.getByRole('button', { name: 'Back to table' }));
   expect(view.queryByRole('toolbar')).toBeNull();
+});
+
+test('review uses the displayed moves to recover claimed tricks and rejects a stale record', () => {
+  const actions = [
+    'pass:white',
+    ...recordedBotPlays.slice(0, 44),
+    'claim:TC4D4S4HJC3D3S3H+deal',
+  ];
+  const position = heartsRules.replay(actions, actions.length);
+  const moves = heartsRules.moves(position, '', actions);
+  const last = moves.at(-1);
+  if (!last) throw new Error('Missing claim');
+  const [record, update] = createSignal<typeof moves | undefined>(undefined);
+  const view = renderBoard(() => (
+    <HeartsBoard
+      position={position}
+      playedMoves={record()}
+      orientation="blue"
+      interactive={false}
+      syncKey={0}
+      setup={null}
+      hand={null}
+      committed={[]}
+      commitment={null}
+      testId="claim"
+      onAction={() => {
+        throw new Error('unexpected play');
+      }}
+    />
+  ));
+  const unavailable = () =>
+    expect(view.queryByRole('button', { name: 'Review deal 1' })).toBeNull();
+  unavailable();
+  const earlier = moves.slice(0, -1);
+  for (const invalid of [
+    earlier,
+    [...earlier, { label: last.label, before: last.before, after: last.after }],
+    [...earlier, { ...last, action: 'claim:2C+deal' }],
+  ]) {
+    update(invalid);
+    flush();
+    unavailable();
+  }
+  update(moves);
+  flush();
+  fireEvent.click(view.getByRole('button', { name: 'Review deal 1' }));
+  expect(view.container.textContent).toContain('Trick 13 of 13');
+  expect(view.container.textContent).toContain('1 point (3♥ +1)');
 });

@@ -11,10 +11,11 @@ import { flush } from 'solid-js';
 import { notebookKey, type SavedVariation } from '../src/analysis-notebook';
 import { AnalysisNotebook } from '../src/analysis-notebook-view';
 import { createAnalysisLine } from '../src/companion-analysis';
+import { usePracticeBook } from '../src/notebook-progress';
 
 afterEach(cleanup);
 
-function mount(kv: KvImplInMemory) {
+function mount(kv?: KvImplInMemory) {
   const { clock, timers } = createHarnessClock();
   const line = createAnalysisLine(
     {
@@ -22,6 +23,7 @@ function mount(kv: KvImplInMemory) {
       viewer: 'white',
       suggest: () => null,
       game: {
+        id: 'trail',
         Board: () => null,
         canFlip: false,
         sideLabel: (side) => side,
@@ -46,16 +48,20 @@ function mount(kv: KvImplInMemory) {
   );
   if (!line || !line.play('b')) throw new Error('Missing variation');
   flush();
+  const Notebook = () => {
+    const book = usePracticeBook(line);
+    return <AnalysisNotebook book={book} line={line} restore={line.restore} />;
+  };
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
       <TaskContext scope="content">
-        <KvProvider value={kv}>
-          <AnalysisNotebook
-            line={line}
-            index={0}
-            restore={(entry) => line.restore(entry.actions)}
-          />
-        </KvProvider>
+        {kv ? (
+          <KvProvider value={kv}>
+            <Notebook />
+          </KvProvider>
+        ) : (
+          <Notebook />
+        )}
       </TaskContext>
     </ClockProvider>
   ));
@@ -113,6 +119,14 @@ function previews() {
     .getAllByTestId('companion-line-restore')
     .map((row) => row.textContent);
 }
+
+test('without device storage sharing stays available and saved line controls stay hidden', () => {
+  mount();
+  expect(button('share')).toBeEnabled();
+  expect(screen.queryByTestId('companion-line-save')).toBeNull();
+  expect(screen.queryByTestId('companion-line-saved')).toBeNull();
+  expect(document.body.textContent).not.toContain('Couldn’t read saved lines');
+});
 
 test('Due now counts lines once across seats and keeps saved order at the next deadline', async () => {
   const { clock, close } = await mountSaved([

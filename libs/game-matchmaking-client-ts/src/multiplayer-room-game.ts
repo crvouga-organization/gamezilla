@@ -5,16 +5,18 @@ import {
 } from '@libs/game-matchmaking-shared-ts/match-room';
 
 export function matchingMultiplayerRoomGame(
-  current: Pick<
-    MatchRoomGame,
-    'id' | 'revision' | 'outcome' | 'setup_ready'
-  > | null,
+  current:
+    | (Pick<MatchRoomGame, 'id' | 'revision' | 'setup_ready'> &
+        Partial<Pick<MatchRoomGame, 'outcome'>>)
+    | null,
   room: MatchRoomGame | null
 ): MatchRoomGame | null {
   return current !== null &&
     room !== null &&
     room.id === current.id &&
-    (current.outcome === 'ongoing' || room.outcome === current.outcome) &&
+    (current.outcome === undefined ||
+      current.outcome === 'ongoing' ||
+      current.outcome === room.outcome) &&
     (room.setup_ready === undefined || !readinessWithdrawn(current, room)) &&
     room.revision >= current.revision
     ? room

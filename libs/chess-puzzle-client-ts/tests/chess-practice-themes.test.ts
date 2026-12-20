@@ -4,7 +4,13 @@ import { chessPuzzlesClient } from '../src/chess-puzzles-client';
 
 test('practice prioritizes specific motifs and keeps the full chess feed filters', () => {
   const themes = chessPuzzlesClient.themes;
-  expect(themes?.choices).toEqual(CHESS_PUZZLE_THEMES);
+  expect(themes?.choices.filter((key) => !key.startsWith('tag:'))).toEqual([
+    ...CHESS_PUZZLE_THEMES,
+  ]);
+  expect(themes?.choices).toContain('tag:Sicilian_Defense');
+  expect(themes?.label('tag:Sicilian_Defense')).toBe(
+    'Opening · Sicilian Defense'
+  );
   const practice = themes?.practice ?? [];
   expect(new Set(practice).size).toBe(practice.length);
   for (const theme of practice) expect(themes?.choices).toContain(theme);

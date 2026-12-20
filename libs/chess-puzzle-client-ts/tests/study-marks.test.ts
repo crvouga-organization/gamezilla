@@ -1,15 +1,23 @@
 import { expect, test } from 'bun:test';
-import { flush } from 'solid-js';
-import { chessSavedKv } from '../src/chess-saved-preferences.example';
-import { isBook, LINE_NAME_LIMIT, MAX_PLIES } from '../src/study-book';
-import { START } from '../src/study-lines';
+import {
+  isBook,
+  LINE_NAME_LIMIT,
+} from '@libs/chess-study-client-ts/study-book';
+import { START } from '@libs/chess-study-client-ts/study-lines';
 import {
   branchNotes,
   COMMENT_LIMIT,
   MARK_LIMIT,
   validMark,
-} from '../src/study-notes';
-import { exportStudy, importPgn, PGN_LIMIT } from '../src/study-pgn';
+} from '@libs/chess-study-client-ts/study-notes';
+import {
+  exportStudy,
+  importPgn,
+  MAX_MOVES,
+  PGN_LIMIT,
+} from '@libs/chess-study-client-ts/study-pgn';
+import { flush } from 'solid-js';
+import { chessSavedKv } from '../src/chess-saved-preferences.example';
 import { branch, note } from './study-fixture';
 import { session } from './study-view';
 
@@ -226,7 +234,7 @@ test('every move can carry full text, glyphs and alternating marks with an escap
     ...note('x'.repeat(COMMENT_LIMIT), 250, 251, 252, 253, 254, 255),
     marks: mixed,
   };
-  const actions = Array<string[]>(MAX_PLIES / 4)
+  const actions = Array<string[]>(MAX_MOVES / 4)
     .fill(['g1f3', 'g8f6', 'f3g1', 'f6g8'])
     .flat();
   const line = {

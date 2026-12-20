@@ -106,6 +106,22 @@ function decidingRally(state: PongState): string | undefined {
   return t`Last rally · ${returns} for ${points}`;
 }
 
+function competitiveStats(state: PongState): string | undefined {
+  const { stats, feedback } = state;
+  const rallies = feedback.points;
+  if (!stats || !rallies) return undefined;
+  const attempts = feedback.paddles + rallies;
+  const saves = Math.round((100 * feedback.paddles) / attempts);
+  const serves = Math.round((100 * stats.serveWins) / rallies);
+  return [
+    t`Both players · ${saves}% saves (${feedback.paddles}/${attempts})`,
+    t`${serves}% serve wins (${stats.serveWins}/${rallies})`,
+    saves < 65
+      ? t`Recover toward center after each return.`
+      : t`Aim with the paddle edge to open sharper angles.`,
+  ].join('\n');
+}
+
 function recap(state: PongState): string {
   const best = state.variant?.best ?? state.stats?.best;
   const total = state.feedback.paddles;
@@ -121,5 +137,7 @@ function recap(state: PongState): string {
     best === undefined
       ? undefined
       : t`Total returns ${total} · Best rally ${best}`;
-  return [title, decidingRally(state), rallies].filter(Boolean).join('\n');
+  return [title, decidingRally(state), rallies, competitiveStats(state)]
+    .filter(Boolean)
+    .join('\n');
 }

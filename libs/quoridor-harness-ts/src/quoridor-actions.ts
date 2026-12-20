@@ -13,6 +13,7 @@ import {
   type QuoridorMode,
   quoridorCellName,
 } from '@libs/quoridor-shared-ts/quoridor';
+import { QUORIDOR_IDS } from '@libs/quoridor-shared-ts/quoridor-rules';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { QUORIDOR_POSITIONS } from './quoridor-fixtures';
 
@@ -44,18 +45,12 @@ function quoridorMoves(options: QuoridorSetup): readonly string[] {
 export const establishQuoridor = scenarioAction({
   name: 'establishQuoridor',
   act: (s, options: QuoridorSetup = {}) =>
-    establishGameSession.act(
-      s,
-      options.mode === 'hill' ? 'quoridor-hill' : 'quoridor',
-      {
-        ...(options.active === undefined ? {} : { active: options.active }),
-        ...(options.watchers === undefined
-          ? {}
-          : { watchers: options.watchers }),
-        ...quoridorSeats(options),
-        moves: quoridorMoves(options),
-      }
-    ),
+    establishGameSession.act(s, QUORIDOR_IDS[options.mode ?? 'classic'], {
+      ...(options.active === undefined ? {} : { active: options.active }),
+      ...(options.watchers === undefined ? {} : { watchers: options.watchers }),
+      ...quoridorSeats(options),
+      moves: quoridorMoves(options),
+    }),
 });
 
 export const moveQuoridorPawn = scenarioAction({
@@ -157,7 +152,9 @@ export async function quoridorView(s: ProductHarness, actor = 'alice') {
   for (const cell of game.pawns) {
     pawnLabels.push(
       (await ui
-        .get(`${GAME_SESSION_BOARD}-action-${quoridorCellName(cell)}${suffix}`)
+        .get(
+          `${GAME_SESSION_BOARD}-action-${quoridorCellName(cell, game.size)}${suffix}`
+        )
         .attribute('aria-label')) ?? ''
     );
   }

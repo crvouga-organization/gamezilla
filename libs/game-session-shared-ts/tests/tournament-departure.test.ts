@@ -7,38 +7,18 @@ import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
 import { defineGame } from '../src/game-definition';
 import { gameSessionWinners } from '../src/game-session-outcome';
 import { GameSessionsAttr, newGameSession } from '../src/game-session-state';
-import {
-  ChangeTournament,
-  TournamentChanged,
-  type TournamentRequest,
-  tournamentRevision,
-} from '../src/space-tournament';
-import { fourSeatRoom, PEOPLE } from './four-seat-room';
+import { ChangeTournament, tournamentRevision } from '../src/space-tournament';
 import { rules } from './reference-game';
+import { tournamentRoom } from './tournament-room';
 
 function registeredRoom() {
-  const room = fourSeatRoom();
-  function change(actor: string, request: TournamentRequest) {
-    const result = room.deliver(actor, ChangeTournament(request));
-    if (!result.ok) throw new Error(JSON.stringify(result.error));
-    return present(result.events.find(TournamentChanged.is), 'change').payload;
-  }
-  let entry = change('alice', {
-    operation: 'create',
-    game: 'four-seat-race',
-  });
-  for (const person of PEOPLE.slice(1))
-    entry = change(person, { operation: 'join', id: entry.id });
-
-  function depart(memberId: string) {
-    const result = room.deliver(
-      'alice',
-      ApplySpaceMembership({ memberId, change: 'left' })
-    );
-    if (!result.ok) throw new Error(JSON.stringify(result.error));
-    return result.events.filter(TournamentChanged.is).map((e) => e.payload);
-  }
-  return { room, entry, change, depart };
+  const { room, register, change, depart } = tournamentRoom();
+  return {
+    room,
+    entry: register(),
+    change,
+    depart: (memberId: string) => depart('alice', memberId),
+  };
 }
 
 test('leaving the space removes only the departing entrant before a game exists', () => {

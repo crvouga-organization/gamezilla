@@ -1,6 +1,5 @@
 import { useModeration } from '@libs/moderation-client-ts/moderation-context';
 import {
-  placeText,
   spaceTitleText,
   usernameText,
 } from '@libs/moderation-shared-ts/display';
@@ -28,19 +27,13 @@ import { ReportContent } from './report-content';
 
 function useRecommendationReason(space: () => RecommendedSpace): () => string {
   const { t } = useLingui();
-  const moderation = useModeration();
   return () => {
-    const { reason, friendsInsideCount, hostLocationLabel, hostId } = space();
-    const joined = String(space().participantCount);
+    const { friendsInsideCount, participantCount } = space();
+    const joined = String(participantCount);
     if (friendsInsideCount > 0) {
       return friendsInsideCount === 1
         ? t`${joined} joined, including 1 friend`
         : t`${joined} joined, including ${String(friendsInsideCount)} friends`;
-    }
-    if (reason === 'nearby_host') {
-      const place =
-        placeText(moderation(), hostLocationLabel, hostId) ?? t`Nearby`;
-      return t`${joined} joined · ${place}`;
     }
     return t`${joined} joined`;
   };

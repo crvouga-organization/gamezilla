@@ -224,7 +224,7 @@ export function Edit(props: EditProps): JSX.Element {
     <FormScreen
       screenId={props.route}
       breadcrumbs={props.trail}
-      width={props.subject === 'username' ? 'prose' : 'menu'}
+      width={props.subject === 'portrait' ? 'menu' : 'prose'}
       cancel={{
         label: cancel().label,
         onClick: cancel().run,

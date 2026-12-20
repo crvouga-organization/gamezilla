@@ -197,3 +197,36 @@ for (const [status, position] of [
     }
   });
 }
+
+test('a Chess960 game carries castling rights and the variant through analysis and PGN import', async () => {
+  const { view, details, click, advance, field, writes } = await workspace();
+  try {
+    await details();
+    click('Set up Chess960');
+    click('Start Chess960');
+    await details();
+    click('Share or import FEN');
+    expect(field()).toHaveValue(
+      'bqnnrkrb/pppppppp/8/8/8/8/PPPPPPPP/BQNNRKRB w GEge - 0 1'
+    );
+    click('Analyze FEN');
+    click('Play from here');
+    click('Play as White');
+    click('Castle kingside');
+    advance(340);
+    click('Analyze game');
+    await details();
+    click('Import or export PGN');
+    click('Export current line to PGN field');
+    expect(view.getByRole('textbox', { name: 'Study PGN' })).toHaveValue(
+      '[Variant "Chess960"]\n[SetUp "1"]\n[FEN "bqnnrkrb/pppppppp/8/8/8/8/PPPPPPPP/BQNNRKRB w GEge - 0 1"]\n[Result "*"]\n\n1. O-O O-O *'
+    );
+    click('Import and analyze');
+    expect(view.getByText('Standard study')).toBeVisible();
+    click('Undo move');
+    expect(view.getByText('Castle kingside')).toBeVisible();
+    expect(writes).toEqual([]);
+  } finally {
+    view.unmount();
+  }
+});

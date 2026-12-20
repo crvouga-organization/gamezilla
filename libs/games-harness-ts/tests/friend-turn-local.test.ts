@@ -14,23 +14,26 @@ import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 
 test.each([
-  { id: 'chess', moves: ['e2e4', 'e7e5', 'g1f3'] },
-  { id: 'connect-four', moves: ['0', '1', '0'] },
-  { id: 'quoridor', moves: ['e2', 'd9', 'e3'] },
-  { id: 'quoridor-hill', moves: ['e2', 'a4', 'e8', 'i4', 'e3'] },
+  { id: 'chess', seats: 2, moves: ['e2e4', 'e7e5', 'g1f3'] },
+  { id: 'connect-four', seats: 2, moves: ['0', '1', '0'] },
+  { id: 'quoridor', seats: 2, moves: ['e2', 'd9', 'e3'] },
+  { id: 'quoridor-four', seats: 4, moves: ['e2', 'a4', 'd9', 'i4', 'e3'] },
+  { id: 'quoridor-hill', seats: 4, moves: ['e2', 'a4', 'e8', 'i4', 'e3'] },
 ])(
   '$id starts on one device and passes the board through every seat and back to the host',
-  async ({ id, moves }) => {
+  async ({ id, seats, moves }) => {
     await using s = await openConformanceHarness();
     await s.apply(signInWithGoogle, 'alice');
     await s.apply(startSpace, 'alice');
     await s.apply(pickGame, 'alice', id);
     const ui = await s.read(actorUi, 'alice');
-    await ui.get(Handles.gameChoice('one-device')).expect.visible();
+    await ui.get(Handles.gameChoice('vs-human')).expect.visible();
     await s.apply(openGameSessions, 'alice', id);
     const local = ui.get('friend-device-local');
     await local.expect.text('One device');
     await local.tap();
+    if (id.startsWith('quoridor'))
+      expect(await selectedSetupMode(ui, id)).toBe(true);
     await ui.get('play-friend-opponents').expect.hidden();
     await ui.get('friend-time-3+2').tap();
     const start = ui.get('game-session-create');
@@ -45,10 +48,7 @@ test.each([
       status: 'active',
       mode: 'vs-human',
       white: { kind: 'person', person: view.myId },
-      sides:
-        id === 'quoridor-hill'
-          ? ['white', 'black', 'red', 'blue']
-          : ['white', 'black'],
+      sides: ['white', 'black', 'red', 'blue'].slice(0, seats),
       minutes: 3,
       increment: 2,
       turn: 'white',

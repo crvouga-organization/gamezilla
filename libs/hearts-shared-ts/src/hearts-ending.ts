@@ -1,18 +1,18 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { DECK, dealPoints, distinctCards, sortCards } from './hearts-cards';
+import { DECK, distinctCards, sortCards } from './hearts-cards';
 import {
   type HeartsPosition,
+  positionRules,
   SEATS,
   type Seat,
   seatAfter,
-  seatAt,
 } from './hearts-position';
 import { trickResponses } from './hearts-responses';
 import {
-  dealScores,
+  computeDealScores,
   legalCards,
+  moonShot,
   seatsOfPlays,
-  takenPoints,
   trickPoints,
   trickWinner,
 } from './hearts-tricks';
@@ -66,11 +66,8 @@ export function practiceEnding(deal: HeartsPosition) {
   const decision = verifiedDecision(deal);
   if (!decision) return null;
   const { position, seat, remaining, hand, responses } = decision;
-  const choices = responses.map(({ card, points }) => {
-    const winner = trickWinner({
-      leader: seatAfter(seat, 1),
-      cards: [...position.plays.slice(-3), card],
-    });
+  const rules = positionRules(deal);
+  const choices = responses.map(({ card, points, winner }) => {
     const lastCards = SEATS.map((offset) => {
       const player = seatAfter(winner, offset);
       return present(
@@ -78,30 +75,36 @@ export function practiceEnding(deal: HeartsPosition) {
         'the last card for each seat'
       );
     });
-    const taken = takenPoints({
+    const result = {
       ...deal,
       plays: [...position.plays, card, ...lastCards],
-    });
-    const scores = dealScores(taken, deal.format);
+    };
+    const shot = moonShot(result);
+    // A hypothetical shooter has no recorded scoring decision.
+    const needsChoice = shot && rules.moon === 'choice';
+    if (needsChoice && card !== deal.plays[decisionIndex]) return null;
+    const subtract = needsChoice && deal.last?.every((score) => score <= 0);
+    const scores = computeDealScores(result, subtract ? 'sub' : undefined);
     return {
       card,
       points,
       winner,
       lastCards,
-      lastPoints: trickPoints(lastCards, deal.format),
+      lastPoints: trickPoints(lastCards, rules),
       lastWinner: trickWinner({ leader: winner, cards: lastCards }),
-      shooter: seatAt(taken.indexOf(dealPoints(deal.format))),
+      shooter: shot?.shooter,
+      sweep: shot?.kind,
       scores,
       score: present(scores[seat], 'the deciding seat’s deal score'),
     };
   });
-  const actual = choices.find(
+  const [first, second] = choices;
+  if (!first || !second || first.score === second.score) return null;
+  const actual = [first, second].find(
     (choice) => choice.card === deal.plays[decisionIndex]
   );
   if (!actual || actual.scores.some((score, i) => score !== deal.last?.[i]))
     return null;
-  const [first, second] = choices;
-  if (!first || !second || first.score === second.score) return null;
   const others = SEATS.filter((player) => player !== seat).map((player) => ({
     seat: player,
     card: present(remaining(player)[0], 'a revealed final card'),
@@ -112,7 +115,7 @@ export function practiceEnding(deal: HeartsPosition) {
     hand,
     others,
     actual,
-    choices,
+    choices: [first, second],
     best: first.score < second.score ? first : second,
   };
 }

@@ -5,6 +5,7 @@ import {
   quoridorMustPass,
   wallRefusal,
 } from '@libs/quoridor-shared-ts/quoridor';
+import { collectReview } from '@libs/quoridor-shared-ts/quoridor-review';
 import { t } from '@lingui/core/macro';
 import {
   QuoridorInteraction,
@@ -63,6 +64,12 @@ type SurfaceProps = BoardControls & {
   routes: ReturnType<typeof createRoutes>;
   precise: boolean;
 };
+function boardLabel(size: Quoridor['size']): string {
+  if (size === 5) return t`Quoridor board, five columns and five rows`;
+  if (size === 7) return t`Quoridor board, seven columns and seven rows`;
+  return t`Quoridor board, nine columns and nine rows`;
+}
+
 function PlayingSurface(props: SurfaceProps): JSX.Element {
   const gameCues = useGameCuePort();
   const game = () => props.board.state.game();
@@ -78,6 +85,7 @@ function PlayingSurface(props: SurfaceProps): JSX.Element {
     <QuoridorPosition
       revision={props.board.position}
       syncKey={props.board.syncKey}
+      dimension={game().size}
       tool={tool()}
       direct={!props.precise}
       lastMove={transition().move}
@@ -87,7 +95,7 @@ function PlayingSurface(props: SurfaceProps): JSX.Element {
         gameCues.play('refused');
         props.board.state.setRefusal(moveGuidance(legalMoves()));
       }}
-      pawn={quoridorCellName(game().pawns[game().turn] ?? 0)}
+      pawn={quoridorCellName(game().pawns[game().turn] ?? 0, game().size)}
       interactive={
         props.board.interactive &&
         game().winner === null &&
@@ -95,7 +103,7 @@ function PlayingSurface(props: SurfaceProps): JSX.Element {
       }
       onPreview={props.selection.setPreview}
       onDrop={props.selection.activate}
-      label={t`Quoridor board, nine columns and nine rows`}
+      label={boardLabel(game().size)}
       testId={props.board.testId}
       preferences={{ coordinates, replayMoves: animate }}
       squares={props.routes.cells()}
@@ -192,6 +200,27 @@ function playable(board: BoardViewProps): boolean {
   return board.interactive && game.winner === null && !quoridorMustPass(game);
 }
 
+function BoardReview(props: {
+  board: QuoridorProps;
+  game: Quoridor;
+}): JSX.Element {
+  const review = createMemo(() =>
+    collectReview(props.game, props.board.playedMoves, {
+      completedReplay: props.board.completedReplay,
+    })
+  );
+  return (
+    <>
+      <TacticReview
+        tactics={review().tactics}
+        Board={PracticeBoard}
+        testId={props.board.testId}
+      />
+      <WallReview changes={review().changes} testId={props.board.testId} />
+    </>
+  );
+}
+
 function BoardFooter(
   props: BoardControls & { precise: boolean; review?: JSX.Element }
 ): JSX.Element {
@@ -206,18 +235,12 @@ function BoardFooter(
     >
       <Match
         when={
-          (game().winner !== null || props.board.completedReplay) &&
+          (props.board.completedReplay ?? game().winner !== null) &&
           !props.board.interactive &&
           !props.board.training
         }
       >
         {props.review}
-        <WallReview
-          game={game()}
-          publicActions={props.board.publicActions}
-          completedReplay={props.board.completedReplay}
-          testId={props.board.testId}
-        />
       </Match>
       <Match when={game().winner === null && quoridorMustPass(game())}>
         <QuoridorBoardTools
@@ -242,7 +265,10 @@ function BoardWallConfirmation(
   const refocus = (): void => {
     if (props.precise) props.game.continuation.resume();
   };
-  const edge = () => (Number(selected()[1]) > 4 ? 'bottom' : 'top');
+  const edge = () =>
+    Number(selected()[1]) > Math.floor(props.game.board.state.game().size / 2)
+      ? 'bottom'
+      : 'top';
   return (
     <WallConfirmation
       edge={edge()}
@@ -334,13 +360,11 @@ function QuoridorBoardView(
     <QuoridorTurn
       mode={game().mode}
       training={
-        <Show when={props.training}>
-          <RouteControls
-            board={props}
-            routes={routes}
-            selected={selection.selected() !== null}
-          />
-        </Show>
+        <RouteControls
+          board={props}
+          routes={routes}
+          selected={selection.selected() !== null}
+        />
       }
       board={
         <PlayingSurface
@@ -441,16 +465,7 @@ export function createQuoridorBoard(
         onAction={props.onAction}
         testId={props.testId}
         training={props.training}
-        review={
-          <TacticReview
-            game={state.game()}
-            Board={PracticeBoard}
-            publicActions={props.publicActions}
-            completedReplay={props.completedReplay}
-            testId={props.testId}
-          />
-        }
-        publicActions={props.publicActions}
+        review={<BoardReview board={props} game={state.game()} />}
         completedReplay={props.completedReplay}
         state={state}
       />

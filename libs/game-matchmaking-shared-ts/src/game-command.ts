@@ -13,7 +13,7 @@ import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { runLiveMatchCommand } from './live-match-command';
 import { isMatchIntentKind, type MatchDecision } from './match-intent';
-import { settleMultiplayerClock } from './multiplayer-clock';
+import { encodeTurnTime, settleMultiplayerClock } from './multiplayer-clock';
 import {
   multiplayerSpaceControl,
   requireMultiplayerDeviceControl,
@@ -23,7 +23,6 @@ import {
   requireMultiplayerParticipant,
   requireMultiplayerParticipantGame,
 } from './multiplayer-space-access';
-import { encodeTurnTime } from './turn-times';
 
 export const gameCommandArgs = z.object({
   spaceId: z.string().min(1),

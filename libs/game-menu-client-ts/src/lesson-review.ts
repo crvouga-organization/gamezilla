@@ -1,6 +1,6 @@
 import type { SkillResult } from '@libs/how-to-play-client-ts/classroom';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createKvState, useKvOptional } from '@pkgs/kv-root-client-ts/solid';
+import { useKvOptional } from '@pkgs/kv-root-client-ts/solid';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
 import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
@@ -48,9 +48,22 @@ function replaceReview(rows: readonly Review[], next: Review): Review[] {
   ];
 }
 
-function reviewWriter(kv: Kv | undefined) {
+async function readReviews(kv: Kv): Promise<Review[]> {
+  const saved = await kv.get(key);
+  return saved ? (codec.decode(saved)?.filter(isReview) ?? []) : [];
+}
+
+function createReviews(kv?: Kv) {
+  const [rows, setRows] = createSignal<Review[]>([]);
+  if (kv) {
+    void readReviews(kv)
+      .then((saved) => setRows((local) => local.reduce(replaceReview, saved)))
+      .catch(() => undefined);
+  }
+
   let pending: Review[] = [];
-  return async (review: Review) => {
+  async function record(review: Review) {
+    setRows((previous) => replaceReview(previous, review));
     if (!kv) return;
     pending = replaceReview(pending, review);
     const batch = pending.filter(
@@ -58,10 +71,7 @@ function reviewWriter(kv: Kv | undefined) {
     );
     try {
       await kv.tx(async (tx) => {
-        const saved = await tx.get(key);
-        const valid = saved
-          ? (codec.decode(saved)?.filter(isReview) ?? [])
-          : [];
+        const valid = await readReviews(tx);
         const outstanding = batch.filter((row) => pending.includes(row));
         if (outstanding.length)
           await tx.put(
@@ -73,21 +83,24 @@ function reviewWriter(kv: Kv | undefined) {
       return;
     }
     pending = pending.filter((row) => !batch.includes(row));
-  };
+  }
+  return { rows, record };
 }
+
+const devices = new WeakMap<Kv, ReturnType<typeof createReviews>>();
 
 export function useLessonReview(
   owner: Accessor<string>,
   game: Accessor<string>
 ) {
-  const [saved] = createKvState({ key, codec, default: [] });
-  const [local, setLocal] = createSignal<Review[]>([]);
-  const persist = reviewWriter(useKvOptional());
+  const kv = useKvOptional();
+  const reviews = kv ? (devices.get(kv) ?? createReviews(kv)) : createReviews();
+  if (kv) devices.set(kv, reviews);
   const results = createMemo(() => {
     const actor = owner();
     const current = game();
     const statuses = new Map<string, SkillResult>();
-    for (const row of [...saved().filter(isReview), ...local()]) {
+    for (const row of reviews.rows()) {
       if (row.owner === actor && row.game === current)
         statuses.set(row.id, row.status);
     }
@@ -98,8 +111,7 @@ export function useLessonReview(
     recordReview: (id: string, status: SkillResult) => {
       const review = { owner: owner(), game: game(), id, status };
       if (!isReview(review)) return;
-      setLocal((rows) => replaceReview(rows, review));
-      void persist(review);
+      void reviews.record(review);
     },
   };
 }

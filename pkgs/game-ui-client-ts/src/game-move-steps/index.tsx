@@ -1,3 +1,7 @@
+import {
+  useOptionalTimers,
+  useOptionalVisibilityPort,
+} from '@pkgs/clock-client-ts/solid';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
@@ -9,10 +13,27 @@ import {
   PlayIcon,
 } from '@pkgs/ui-root-client-ts/icons';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
+import { useSurfaceStackOptional } from '@pkgs/ui-root-client-ts/surface-stack';
 import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
+import { useKeyMapShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
+import type { Accessor } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  Show,
+  untrack,
+} from 'solid-js';
 import { GameActionBar } from '../game-action-bar/index';
+import { GameBoardStage } from '../game-board-stage/index';
+import { MoveRecord, type RecordedMove } from '../game-command/index';
+import styles from '../game-screen/game-screen.module.css';
+import { GameScreen, useReplayHost } from '../game-screen/index';
+import { FixedGameSession } from '../game-session-layout/fixed-game-session';
 
 export type GameMoveStep = 'first' | 'back' | 'forward' | 'last';
 
@@ -123,27 +144,6 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
   );
 }
 
-import {
-  useOptionalTimers,
-  useOptionalVisibilityPort,
-} from '@pkgs/clock-client-ts/solid';
-import { useSurfaceStackOptional } from '@pkgs/ui-root-client-ts/surface-stack';
-import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  Show,
-  untrack,
-} from 'solid-js';
-import { GameBoardStage } from '../game-board-stage/index';
-import { MoveRecord, type RecordedMove } from '../game-command/index';
-import styles from '../game-screen/game-screen.module.css';
-import { GameScreen, useReplayHost } from '../game-screen/index';
-import { FixedGameSession } from '../game-session-layout/fixed-game-session';
-import { usePlaybackKey, useReplayNavigationKeys } from './replay-keys';
-
 type Position = {
   readonly ply: number;
   readonly onSeek: (ply: number) => void;
@@ -152,6 +152,79 @@ type ReviewNavigation = Position & { readonly total: number } & (
     | { source: 'live'; following: boolean; returnLive: () => void }
     | { source: 'replay' }
   );
+
+const replayKeys = {
+  first: 'Home',
+  back: 'ArrowLeft',
+  forward: 'ArrowRight',
+  last: 'End',
+} as const;
+
+const navigationWidgets = [
+  '[role="region"][tabindex="0"]',
+  'ol[tabindex="0"]',
+  '[role="menu"]',
+  '[role="listbox"]',
+  '[role="radiogroup"]',
+  '[role="tablist"]',
+  '[role="slider"]',
+  '[role="spinbutton"]',
+  '[role="grid"]',
+  '[role="textbox"]',
+  '[role="combobox"]',
+  '[role="tree"]',
+  '[contenteditable="plaintext-only"]',
+].join(',');
+
+function plainKey(event: KeyboardEvent) {
+  return (
+    !event.altKey &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.shiftKey &&
+    !event.isComposing
+  );
+}
+
+function navigationKey(event: KeyboardEvent) {
+  if (!plainKey(event)) return null;
+  return Object.values(replayKeys).find((key) => key === event.key) ?? null;
+}
+
+function navigationWidget(target: EventTarget | null) {
+  return (
+    target instanceof Element && target.closest(navigationWidgets) !== null
+  );
+}
+
+function useReplayNavigationKeys(
+  enabled: Accessor<boolean>,
+  navigate: (key: NonNullable<ReturnType<typeof navigationKey>>) => void
+) {
+  useKeyMapShortcuts({
+    enabled,
+    resolve: navigationKey,
+    isTargetBlocked: navigationWidget,
+    onTrigger: navigate,
+  });
+}
+
+function usePlaybackKey(enabled: Accessor<boolean>, toggle: () => void) {
+  useKeyMapShortcuts({
+    enabled,
+    resolve: (event) =>
+      event.key === ' ' && plainKey(event) ? 'toggle' : null,
+    isTargetBlocked: (target) =>
+      navigationWidget(target) ||
+      (target instanceof Element &&
+        target.closest(
+          'button,a[href],summary,[role="button"],[role="switch"],[role="checkbox"],[role="radio"],[role="option"]'
+        ) !== null),
+    onTrigger: (_, repeat) => {
+      if (!repeat) toggle();
+    },
+  });
+}
 
 function useSeek(props: ReviewNavigation, playback: Playback) {
   const status = useSpaceSessionStatus();
@@ -176,10 +249,10 @@ function useSeek(props: ReviewNavigation, playback: Playback) {
       !status?.readOnly &&
       !playback.covered(),
     (key) => {
-      if (key === 'ArrowLeft') seekKey(props.ply - 1, 'page-back');
-      if (key === 'ArrowRight') seekKey(props.ply + 1, 'page-forward');
-      if (key === 'Home') seekKey(0, 'page-back');
-      if (key === 'End') seekKey(props.total, 'page-forward');
+      if (key === replayKeys.back) seekKey(props.ply - 1, 'page-back');
+      if (key === replayKeys.forward) seekKey(props.ply + 1, 'page-forward');
+      if (key === replayKeys.first) seekKey(0, 'page-back');
+      if (key === replayKeys.last) seekKey(props.total, 'page-forward');
     }
   );
   return seek;
@@ -332,13 +405,6 @@ function stepIds(live: boolean): GameMoveStepsProps['testIds'] {
         last: 'game-history-review-last',
       };
 }
-
-const replayKeys = {
-  first: 'Home',
-  back: 'ArrowLeft',
-  forward: 'ArrowRight',
-  last: 'End',
-};
 
 export function ReviewMoves(
   props: ReviewNavigation & WithPace & { readonly playback?: Playback }

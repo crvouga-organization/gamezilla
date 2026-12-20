@@ -11,7 +11,7 @@ import {
   gameSides,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { withArenaResignation } from './arena-resignation';
+import { withArenaResignation } from './arena-fixture';
 import { gameSessionAwaySince } from './game-session-absence';
 import { GameSessionAvailableAttr } from './game-session-availability';
 import type { GameSessionChoice } from './game-session-choice';

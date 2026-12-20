@@ -28,8 +28,8 @@ import {
 import { browsePly } from './browse-ply';
 import type { FramePeople } from './game-frame-view-types';
 import {
+  createHistoryControls,
   GameHistoryScreenView,
-  type HistoryFilter,
 } from './game-history-screen-view';
 import { recordOutcome } from './game-record-label';
 import {
@@ -38,17 +38,14 @@ import {
   type GameReplayScreenViewProps,
 } from './game-replay-screen-view';
 import { finalBalance } from './history-clock';
-import { explorePosition, type HistoryLine } from './history-explorer';
-import type { GameType } from './history-game-type';
+import { explorePosition } from './history-explorer';
 import { useHistoryMode } from './history-mode';
-import type { PerformanceView } from './history-performance';
 import { HistoryPractice } from './history-practice';
-import { historyPublicLog } from './history-public-log';
+import { historyPublicLog, playedThrough } from './history-public-log';
 import { replayNotation } from './replay-notation';
 import { useReplayPace } from './replay-pace';
 import { ReplayProfiles } from './replay-profiles';
 import { retryLines } from './retry-lines';
-import { reviewPublicActions } from './review-public-actions';
 import { TournamentHome } from './tournament-home';
 import {
   type ReviewedGame,
@@ -105,6 +102,7 @@ function RecordBoard(props: {
 }): JSX.Element {
   const presentation = useGamePresentation();
   const position = () => reviewPosition(props.record, props.ply);
+  const moves = createMemo(() => historyPublicLog(props.record));
   const Board = dynamicComponent(() => presentation(position()).Board);
   return (
     <Board
@@ -120,11 +118,9 @@ function RecordBoard(props: {
         props.ply === props.record.moves.length &&
         position() === props.record.position
       }
-      publicActions={reviewPublicActions(
-        () => presentation(position()).reviewPublicActions,
-        () => historyPublicLog(props.record),
-        () => props.ply
-      )}
+      playedMoves={playedThrough(moves(), props.ply)}
+      replayMoves={moves()}
+      privateChoices={props.record.privateChoices}
       lastAction={props.record.moves[props.ply - 1]?.action ?? null}
       orientation={props.side}
       interactive={false}
@@ -160,6 +156,7 @@ function useRecordCompanion(
     owner: shown.myId(),
     position: record().position,
     moves: record().moves,
+    privateHand: record().hand,
     viewer:
       record().participants.find(({ person }) => person === shown.myId())
         ?.side ?? null,
@@ -333,22 +330,21 @@ type HistoryProps = {
 };
 
 function useArchiveSelection(model: ReturnType<typeof useGameRecords>) {
-  const [performance, setPerformance] = createSignal<PerformanceView>(null);
-  const [line, setLine] = createSignal<HistoryLine>(null);
+  const controls = createHistoryControls();
   const rows = useHistoryRows(model);
   function explore(id: string, ply: number, close: () => void) {
     return explorePosition(rows(), id, ply, (next) => {
-      setPerformance(null);
-      setLine(next);
+      controls.onPerformance(null);
+      controls.onLine(next);
       close();
     });
   }
   function back() {
-    if (performance()) return () => setPerformance(null);
-    if (line()) return () => setLine(null);
+    if (controls.performance) return () => controls.onPerformance(null);
+    if (controls.line) return () => controls.onLine(null);
     return undefined;
   }
-  return { performance, setPerformance, line, setLine, rows, explore, back };
+  return { controls, rows, explore, back };
 }
 
 function useHistoryList(
@@ -358,13 +354,11 @@ function useHistoryList(
   weekly: (view: WeeklyView) => void
 ) {
   const choices = useGameChoicesName();
-  const [filter, setFilter] = createSignal<HistoryFilter>('all');
-  const [gameType, setGameType] = createSignal<GameType>('all');
-  const [query, setQuery] = createSignal('');
-  const { performance, setPerformance, line, setLine, rows, explore, back } =
-    useArchiveSelection(model);
+  const { controls, rows, explore, back } = useArchiveSelection(model);
   const names = useHistoryNames(
-    () => Boolean(query().trim()) || performance()?.dimension === 'player',
+    () =>
+      Boolean(controls.query.trim()) ||
+      controls.performance?.dimension === 'player',
     rows
   );
   const show = () => (
@@ -384,21 +378,12 @@ function useHistoryList(
         statistics={countOutcomes(rows())}
         records={rows()}
         onLoadMore={
-          gameType() !== 'takeback' && model.hasMore()
+          controls.gameType !== 'takeback' && model.hasMore()
             ? model.loadMore
             : undefined
         }
-        performance={performance()}
-        onPerformance={setPerformance}
-        line={line()}
-        onLine={setLine}
-        filter={filter()}
-        onFilter={setFilter}
+        controls={controls}
         names={names()}
-        gameType={gameType()}
-        onGameType={setGameType}
-        query={query()}
-        onQuery={setQuery}
         people={PEOPLE}
         onSelect={(id, ply) => {
           const record = model.records().find((row) => row.id === id);

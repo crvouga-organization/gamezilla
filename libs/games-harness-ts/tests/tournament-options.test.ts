@@ -1,83 +1,29 @@
 import { expect, test } from 'bun:test';
-import {
-  competitiveGame,
-  tournamentResults,
-} from '@libs/game-session-client-ts/weekly-standings';
+import { tournamentResults } from '@libs/game-session-client-ts/weekly-standings';
 import {
   type HarnessGame,
   isTurnHarnessGame,
 } from '@libs/game-session-harness-ts/harness-game';
 import { initialHarnessPosition } from '@libs/game-session-harness-ts/simulation-fixtures';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
 import {
   ChangeTournament,
-  TournamentsAttr,
   tournamentRevision,
 } from '@libs/game-session-shared-ts/space-tournament';
 import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import {
-  createTurnGames,
-  gameFamily,
-  gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+import { gameFamily, gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 import { present } from './present-value';
+import {
+  tournamentRules as games,
+  identify,
+  tournamentRoom,
+} from './tournament-room';
 
-const games = createTurnGames(HARNESS_GAMES.map((g) => g.shared.registration));
-const identify = (fen: string) => competitiveGame(games, fen);
 const people = ['alice', 'bob', 'carol', 'dan'];
-const room = createSpaceModule(
-  assertRoomModuleName('tournament-options'),
-  HARNESS_GAMES.map((g) => g.shared),
-  { now: () => 0, random: () => 0, authority: true }
-);
-
-function space() {
-  let state = {
-    ...room.initial(),
-    ...SpaceMembersRoomAttr.seats(
-      Object.fromEntries(people.map((p) => [p, { joinedAt: '2026-01-01' }]))
-    ),
-  };
-  let sequence = 0;
-  const sessions = () => GameSessionsAttr.from(state);
-  const current = () => present(sessions().current, 'game');
-  const entry = () => present(TournamentsAttr.from(state)[0], 'tournament');
-  function send(actor: string, payload: Message, accepted = true) {
-    const ts = ++sequence;
-    const result = room.decide(
-      state,
-      { id: 'command-' + ts, ts, payload },
-      actor
-    );
-    if (!result.ok && accepted) throw new Error(JSON.stringify(result.error));
-    expect(result.ok).toBe(accepted);
-    if (result.ok) state = result.events.reduce(room.reduce, state);
-  }
-  function play(actor: string, input: GameSessionInput, accepted = true) {
-    const game = sessions().current;
-    send(
-      actor,
-      ChangeGameSession({
-        ...input,
-        gameId: game?.id ?? null,
-        revision: game?.revision ?? 0,
-      }),
-      accepted
-    );
-  }
-  return { send, play, sessions, current, entry };
-}
 
 function register(variant: HarnessGame, options?: string[]) {
   const game = variant.shared.id;
-  const table = space();
-  const { send, entry, play, current, sessions } = table;
+  const table = tournamentRoom(people);
+  const { send, entry, play, current } = table;
   send(
     'alice',
     ChangeTournament({
@@ -100,15 +46,7 @@ function register(variant: HarnessGame, options?: string[]) {
   );
   expect(entry().options).toEqual(options);
   function pair() {
-    send(
-      'alice',
-      ChangeTournament({
-        operation: 'pair',
-        id,
-        players: entry().players,
-        previous: sessions().current?.id ?? null,
-      })
-    );
+    table.pair(entry().players);
     const paired = current();
     expect(paired.status).toBe('configuring');
     for (const side of paired.sides.slice(1))
@@ -130,7 +68,7 @@ function register(variant: HarnessGame, options?: string[]) {
 }
 
 function rejected(game: string, options: string[]) {
-  const table = space();
+  const table = tournamentRoom(people);
   table.send(
     'alice',
     ChangeTournament({ operation: 'create', game, options }),
@@ -184,7 +122,8 @@ for (const variant of HARNESS_GAMES) {
     continue;
   }
 
-  const custom = present(variants[family], game + ' variant');
+  const [option, change] = present(variant.configurationChoices, game);
+  const custom = variants[family] ?? { options: [option], change };
   test(game + ' refuses invalid options even after valid commands', () => {
     rejected(game, [...custom.options, 'invalid-option']);
   });
@@ -202,9 +141,7 @@ for (const variant of HARNESS_GAMES) {
         );
         expect(paired.fen).toBe(expected);
         expect(paired.tournamentRules).toBe(table.id);
-        const choice = options.length
-          ? custom.change
-          : present(variant.configurationChoices, game)[0];
+        const choice = options.length ? custom.change : option;
         expect(present(config.apply(expected, choice), choice)).not.toBe(
           expected
         );

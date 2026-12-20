@@ -7,10 +7,6 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
 import { isRestrictedInScope } from '@libs/permissions-shared-ts/resource-roles';
 import {
-  formatVisibleLocation,
-  type LocationVisibilityLevel,
-} from '@libs/profile-shared-ts/social-types';
-import {
   type RecommendedSpace,
   recommendedSpaces,
   type SpaceRecommendationReason,
@@ -26,11 +22,6 @@ type RunnerDb = {
     q: Sql<Record<string, unknown>>
   ) => Promise<readonly Record<string, unknown>[]>;
 };
-
-function asLocVis(raw: string | null): LocationVisibilityLevel {
-  if (raw === 'region' || raw === 'country' || raw === 'nobody') return raw;
-  return 'city';
-}
 
 function toBool(v: unknown): boolean {
   return v === true || (typeof v === 'number' && v !== 0);
@@ -60,11 +51,10 @@ function hostPresenceAllowed(
   return !restricted || hostIsFriend;
 }
 
-function computeSpaceScore(
-  row: Record<string, unknown>,
-  viewerCity: string | null,
-  locVis: LocationVisibilityLevel
-): { readonly score: number; readonly reason: SpaceRecommendationReason } {
+function computeSpaceScore(row: Record<string, unknown>): {
+  readonly score: number;
+  readonly reason: SpaceRecommendationReason;
+} {
   const hostIsFriend = numOrZero(row['host_is_friend']) > 0;
   const friendsInside = numOrZero(row['friends_inside']);
   let score = Math.min(numOrZero(row['participant_count']), 8) * 5;
@@ -77,34 +67,13 @@ function computeSpaceScore(
     score += 32;
     reason = 'hosted_by_friend';
   }
-  const hostCity = locVis === 'city' ? strOrNull(row['host_city']) : null;
-  if (
-    viewerCity !== null &&
-    hostCity !== null &&
-    viewerCity.toLowerCase() === hostCity.toLowerCase()
-  ) {
-    score += 20;
-    if (reason === 'active_now') reason = 'nearby_host';
-  }
   return { score: Math.max(score, 1), reason };
 }
 
-function scoreSpace(
-  row: Record<string, unknown>,
-  viewerCity: string | null
-): RecommendedSpace | null {
+function scoreSpace(row: Record<string, unknown>): RecommendedSpace | null {
   const hostIsFriend = numOrZero(row['host_is_friend']) > 0;
   if (!hostPresenceAllowed(row, hostIsFriend)) return null;
-  const locVis = asLocVis(strOrNull(row['host_loc_vis']));
-  const { score, reason } = computeSpaceScore(row, viewerCity, locVis);
-  const hostLocationLabel = formatVisibleLocation(
-    {
-      city: strOrNull(row['host_city']),
-      region: strOrNull(row['host_region']),
-      country: strOrNull(row['host_country']),
-    },
-    locVis
-  );
+  const { score, reason } = computeSpaceScore(row);
   return {
     spaceId: String(row['id'] ?? ''),
     title: writtenText('spaceTitle', row['title']),
@@ -113,7 +82,7 @@ function scoreSpace(
     hostAvatarConfig: row['host_avatar_config'] ?? null,
     participantCount: numOrZero(row['participant_count']),
     friendsInsideCount: numOrZero(row['friends_inside']),
-    hostLocationLabel: writtenText('placeName', hostLocationLabel),
+    hostLocationLabel: null,
     reason,
     score,
   };
@@ -215,8 +184,6 @@ function queryCandidateSpaces(db: RunnerDb, viewerId: string) {
     WITH ${spaceCandidatesCtes(viewerId)}, ${visibleOccupancyCte()}, ${viewerAdmissionCtes(viewerId)}
     SELECT
       cs.id, cs.title, cs.host_id, cs.host_username, cs.host_avatar_config,
-      d.city AS host_city, d.region AS host_region, d.country AS host_country,
-      ps.location_visibility AS host_loc_vis,
       ps.presence_visibility AS host_presence_vis,
       ps.account_private AS host_account_private,
       CASE WHEN hvf.friend_id IS NOT NULL THEN 1 ELSE 0 END AS host_is_friend,
@@ -224,16 +191,13 @@ function queryCandidateSpaces(db: RunnerDb, viewerId: string) {
       CASE WHEN vs.space_id IS NOT NULL THEN 1 ELSE 0 END AS viewer_listed,
       cs.visibility,
       COALESCE(ss.participant_count, 0) AS participant_count,
-      COALESCE(ss.friends_inside, 0) AS friends_inside,
-      vd.city AS viewer_city
+      COALESCE(ss.friends_inside, 0) AS friends_inside
     FROM candidate_spaces AS cs
-    LEFT JOIN profile_details AS d ON d.owner_id = cs.host_id AND d.deleted_at IS NULL
     LEFT JOIN profile_privacy_settings AS ps ON ps.owner_id = cs.host_id AND ps.deleted_at IS NULL
     LEFT JOIN viewer_friends AS hvf ON hvf.friend_id = cs.host_id
     LEFT JOIN space_stats AS ss ON ss.space_id = cs.id
     LEFT JOIN host_account_friends AS haf ON haf.space_id = cs.id
     LEFT JOIN viewer_seats AS vs ON vs.space_id = cs.id
-    LEFT JOIN profile_details AS vd ON vd.owner_id = ${viewerId} AND vd.deleted_at IS NULL
   `);
 }
 
@@ -260,12 +224,10 @@ export const recommendedSpacesRunner = implementQuery(recommendedSpaces, {
   authorize: async (ctx) => ctx.env.actorId.length > 0,
   async run({ db, env }, { limit }) {
     const candidates = await queryCandidateSpaces(db, env.actorId);
-    const first = candidates[0];
-    const viewerCity = strOrNull(first?.['viewer_city']);
     const policy = policyAt(DEFAULT_PERMISSION_POLICY, env.now().getTime());
     const spaces = candidates
       .filter((row) => viewerMayJoin(policy, row))
-      .map((row) => scoreSpace(row, viewerCity))
+      .map(scoreSpace)
       .filter((item): item is RecommendedSpace => item !== null)
       .sort((a, b) => b.score - a.score)
       .slice(0, limit);

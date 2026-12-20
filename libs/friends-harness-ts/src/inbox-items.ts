@@ -16,11 +16,17 @@ const LIST_HANDLE = {
 
 export type InboxList = keyof typeof LIST_HANDLE;
 
-async function onInbox(s: ProductHarness, actorId: string): Promise<void> {
+export async function onInbox(
+  s: ProductHarness,
+  actorId: string
+): Promise<void> {
   await Promise.resolve(focusActor.act(s, actorId));
   const ui = await actorUi(s, actorId);
   if (await ui.get(Handles.notificationsFilterAll).isVisible()) return;
   await Promise.resolve(openInbox.act(s, actorId));
+  await ui.get(Handles.notificationsFilterAll).expect.visible({
+    timeoutMs: WAIT_MS,
+  });
 }
 
 export const openInboxItem = scenarioAction({

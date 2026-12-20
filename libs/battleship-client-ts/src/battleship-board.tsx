@@ -1,3 +1,4 @@
+import { boardFor } from '@libs/battleship-shared-ts/battleship-board';
 import { parseFleet } from '@libs/battleship-shared-ts/battleship-fleet';
 import type { Shot } from '@libs/battleship-shared-ts/battleship-position';
 import {
@@ -8,9 +9,9 @@ import {
 } from '@libs/battleship-shared-ts/battleship-position';
 import {
   hasPowers,
-  type Round,
-  roundProposal,
+  isSalvo,
 } from '@libs/battleship-shared-ts/battleship-rounds';
+import { clearedHaloForShots } from '@libs/battleship-shared-ts/position-helpers';
 import { t } from '@lingui/core/macro';
 import {
   FleetEncounter,
@@ -26,7 +27,6 @@ import {
   useClock,
   useTimers,
 } from '@pkgs/clock-client-ts/solid';
-
 import {
   useGameAmbience,
   useGameCuePort,
@@ -43,6 +43,7 @@ import {
   Show,
   untrack,
 } from 'solid-js';
+import { useDensityGuide } from './battleship-companion';
 import { panelLabels, sideName } from './battleship-copy';
 import {
   enemyFleetRoster,
@@ -50,32 +51,23 @@ import {
   ownShipOverlays,
   sunkTargetShipOverlays,
 } from './battleship-fleet-art';
-import { fleetGridCells, shotGridCells } from './battleship-grid-cells';
+import {
+  fleetGridCells,
+  reviewFleetCells,
+  shotGridCells,
+} from './battleship-grid-cells';
 import { shotAnimation, useBoardAids } from './battleship-preferences';
 import { ShotReview } from './battleship-review';
-import { createRoundAim, markAim } from './battleship-target-grid';
-
-function createAim(props: GameBoardProps, round: () => Round) {
-  const [pending, setPending] = createSignal<{
-    readonly cell: string;
-    readonly position: string;
-    readonly syncKey: number;
-  } | null>(null);
-  return {
-    aiming: (): string | null => {
-      const current = pending();
-      return current !== null &&
-        current.position === props.position &&
-        current.syncKey === props.syncKey
-        ? current.cell
-        : null;
-    },
-    fire: (cell: string): void => {
-      setPending({ cell, position: props.position, syncKey: props.syncKey });
-      props.onAction(roundProposal(round(), cell));
-    },
-  };
-}
+import { useBattleReview } from './battleship-status';
+import {
+  createAim,
+  createRoundAim,
+  createRoundSelection,
+  createSalvoStaging,
+  createTactics,
+  markAim,
+  markSalvo,
+} from './battleship-target-grid';
 
 export type BattleshipBoardProps = GameBoardProps & {
   readonly seats?: readonly GameFrameSeat[] | undefined;
@@ -94,6 +86,7 @@ function BattleshipPreviewWaters(props: {
   const cells = createMemo(() =>
     shotGridCells({
       shots: shots(),
+      mode: playBattle(props.battle.position).mode,
       interactive: false,
       aiming: null,
     })
@@ -241,6 +234,7 @@ function createShotQueue(
   const queueable = createMemo(
     () =>
       props.setup !== null &&
+      !isSalvo(battle().mode) &&
       !interactive() &&
       battle().winner === null &&
       battle().turn !== requireTwoPlayerSide(props.orientation)
@@ -276,60 +270,64 @@ function createShotQueue(
   };
 }
 
-function createRoundSelection(props: GameBoardProps, battle: () => PlayBattle) {
-  const [selected, setSelected] = createSignal<Round>('single');
-  const spent = createMemo(
-    () => battle().spent?.[requireTwoPlayerSide(props.orientation)] ?? []
-  );
-  const round = (): Round => {
-    const picked = selected();
-    return picked !== 'single' &&
-      hasPowers(battle().mode) &&
-      !spent().includes(picked)
-      ? picked
-      : 'single';
-  };
-  return { round, spent, setSelected };
+function targetingKey(props: GameBoardProps, interactive: boolean) {
+  return [props.position, props.syncKey, props.orientation, interactive];
 }
+
 function createPlayTargeting(
   props: GameBoardProps,
   battle: () => PlayBattle,
   interactive: () => boolean
 ) {
   const { round, spent, setSelected } = createRoundSelection(props, battle);
+  const tactics = createTactics(props, battle, interactive, spent);
+  const salvo = createSalvoStaging(
+    props,
+    battle,
+    () => interactive() && !tactics.armed()
+  );
   const aim = createAim(props, round);
   const lock = createLockOn(
     props,
-    () => interactive() && aim.aiming() === null,
+    () => interactive() && !salvo.active() && aim.aiming() === null,
     aim.fire
   );
   const queue = createShotQueue(props, battle, interactive, lock);
   const patterns = createRoundAim({
-    enabled: () => hasPowers(battle().mode),
+    enabled: () =>
+      hasPowers(battle().mode) && !salvo.active() && !tactics.armed(),
     spent,
-    sync: () => {
-      return [props.position, props.syncKey, props.orientation, interactive()];
-    },
+    sync: () => targetingKey(props, interactive()),
     reset: () => {
       lock.release();
       queue.clear();
     },
     start: (cell, next) => {
-      setSelected(next);
+      setSelected(tactics.armed() ?? next);
       if (queue.queueable()) queue.toggle(cell);
       else lock.toggle(cell);
     },
   });
   return {
     aim,
+    controls: () =>
+      tactics.controls(
+        patterns.cancel,
+        salvo.clear,
+        aim.aiming() !== null || salvo.firing()
+      ),
     round,
-    spent,
+    salvo,
     patterns,
     locked: lock.locked,
     remaining: lock.remaining,
     queueable: queue.queueable,
     queued: queue.queued,
     aimAt: (cell: string): void => {
+      if (salvo.active()) {
+        salvo.toggle(cell);
+        return;
+      }
       if (lock.locked() === cell || queue.queued() === cell) patterns.cancel();
       else patterns.aim(cell);
     },
@@ -341,13 +339,19 @@ type PlayTargeting = ReturnType<typeof createPlayTargeting>;
 function createOwnGrids(
   fleet: () => ReturnType<typeof parseFleet> | null,
   incoming: () => readonly Shot[],
-  animate: () => boolean
+  animate: () => boolean,
+  battle: () => PlayBattle
 ) {
   const own = useShotHistory(() => {
     const mine = fleet();
     return mine === null
-      ? shotGridCells({ shots: incoming(), interactive: false, aiming: null })
-      : fleetGridCells(mine, incoming());
+      ? shotGridCells({
+          mode: battle().mode,
+          shots: incoming(),
+          interactive: false,
+          aiming: null,
+        })
+      : fleetGridCells(mine, incoming(), battle().mode);
   }, animate);
   const ownShips = createMemo(() => {
     const mine = fleet();
@@ -358,20 +362,46 @@ function createOwnGrids(
   const ownRoster = createMemo<readonly FleetRosterShip[]>(() => {
     const mine = fleet();
     return mine === null
-      ? enemyFleetRoster(incoming())
+      ? enemyFleetRoster(incoming(), battle().mode)
       : ownFleetRoster(mine, incoming());
   });
   return { own, ownShips, ownRoster };
 }
 
+function decorateAim(
+  targeting: PlayTargeting,
+  guide: ReturnType<typeof useDensityGuide>,
+  cells: ReturnType<typeof shotGridCells>,
+  mode?: string
+) {
+  const base = targeting.patterns.decorate(
+    markAim(
+      cells,
+      targeting.aim.aiming() === null
+        ? (targeting.locked() ?? targeting.queued())
+        : null,
+      targeting.round(),
+      mode
+    ),
+    mode
+  );
+  return guide.decorate(
+    targeting.salvo.active()
+      ? markSalvo(base, targeting.salvo.staged(), targeting.salvo.needed())
+      : base
+  );
+}
 function createPlayGrids(
   props: BattleshipBoardProps,
-  battle: () => PlayBattle,
   interactive: () => boolean,
-  targeting: PlayTargeting
+  targeting: PlayTargeting,
+  review: ReturnType<typeof useBattleReview>
 ) {
+  const battle = review.position;
   const fleet = createMemo(() =>
-    props.setup === null ? null : parseFleet(props.setup)
+    props.setup === null
+      ? (review.fleets()?.[requireTwoPlayerSide(props.orientation)] ?? null)
+      : parseFleet(props.setup, boardFor(battle().mode))
   );
   const viewer = () => (props.setup === null ? null : props.orientation);
   const rival = () => otherSide(requireTwoPlayerSide(props.orientation));
@@ -382,37 +412,41 @@ function createPlayGrids(
     panelLabels(viewer(), props.orientation, props.seats)
   );
   const animate = shotAnimation.use();
-  const targetShips = createMemo(() => sunkTargetShipOverlays(outgoing()));
-  const targetRoster = createMemo(() => enemyFleetRoster(outgoing()));
-  const targetCells = useShotHistory(
-    () =>
-      shotGridCells({
-        shots: outgoing(),
-        interactive:
-          (interactive() || targeting.queueable()) &&
-          targeting.aim.aiming() === null,
-        aiming: targeting.aim.aiming(),
-        queueing: targeting.queueable(),
-      }),
-    animate
+  const enemy = createMemo(() => review.fleets()?.[rival()]);
+  const targetShips = createMemo(() => {
+    const ships = enemy();
+    return ships
+      ? ownShipOverlays(ships, outgoing())
+      : sunkTargetShipOverlays(outgoing());
+  });
+  const targetRoster = createMemo(() =>
+    enemyFleetRoster(outgoing(), battle().mode)
   );
-  const aimCells = createMemo(() =>
-    targeting.patterns.decorate(
-      markAim(
-        targetCells(),
-        targeting.aim.aiming() === null
-          ? (targeting.locked() ?? targeting.queued())
-          : null,
-        targeting.round()
-      )
-    )
+  const guide = useDensityGuide(battle, interactive);
+  const targetCells = createMemo(() =>
+    shotGridCells({
+      shots: outgoing(),
+      mode: battle().mode,
+      cleared: clearedHaloForShots(outgoing(), battle().mode),
+      interactive:
+        (interactive() || targeting.queueable()) &&
+        targeting.aim.aiming() === null,
+      aiming: targeting.aim.aiming(),
+      queueing: targeting.queueable(),
+    })
   );
+  const aimCells = useShotHistory(() => {
+    const ships = enemy();
+    if (ships) return reviewFleetCells(ships, outgoing(), battle().mode);
+    return decorateAim(targeting, guide, targetCells(), battle().mode);
+  }, animate);
   return {
-    ...createOwnGrids(fleet, incoming, animate),
+    ...createOwnGrids(fleet, incoming, animate, battle),
     labels,
     targetShips,
     targetRoster,
     aimCells,
+    guide,
   };
 }
 
@@ -420,7 +454,8 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
   const battle = createMemo(() => playBattle(props.position));
   const interactive = () => props.interactive && battle().winner === null;
   const targeting = createPlayTargeting(props, battle, interactive);
-  const grids = createPlayGrids(props, battle, interactive, targeting);
+  const review = useBattleReview(battle);
+  const grids = createPlayGrids(props, interactive, targeting, review);
   const seated = createMemo<boolean>(
     (was) => was === true || props.setup !== null || props.interactive
   );
@@ -433,15 +468,19 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
   return (
     <>
       <FleetEncounter
+        review={review.controls()}
+        guide={
+          <>
+            {targeting.controls()}
+            {grids.guide.controls()}
+          </>
+        }
         preferences={preferences()}
         interactive={interactive()}
         won={battle().winner === props.orientation}
         anchor={targeting.patterns.anchor()}
-        patterns={
-          targeting.patterns.available()
-            ? targeting.patterns.choices()
-            : undefined
-        }
+        patterns={targeting.patterns.choices()}
+        salvo={targeting.salvo.state()}
         locked={targeting.locked()}
         remaining={targeting.remaining()}
         firing={targeting.aim.aiming()}

@@ -1,7 +1,7 @@
 import type { CompanionMood, GameCompanion } from './game-companion';
 import type { GameCues } from './game-cue';
 import type { GameFrame } from './game-frame';
-import type { GameSide } from './game-rules';
+import type { GameSide, RecordedMove } from './game-rules';
 export type GameSimulationControls = {
   readonly paused: boolean;
   readonly stale: boolean;
@@ -16,13 +16,22 @@ export type GameArrival = {
   readonly after: string;
 };
 export type GameBoardProps = {
+  readonly privateChoices?:
+    | readonly {
+        readonly side: GameSide;
+        readonly hand: string;
+        readonly commitment: string;
+        readonly ply: number;
+      }[]
+    | undefined;
+  readonly replayMoves?: readonly RecordedMove[] | undefined;
   readonly onBrowse?:
     | ((direction: 'back' | 'forward' | 'start' | 'end') => void)
     | undefined;
   readonly simulation?: GameSimulationControls | undefined;
   readonly position: string;
-  /** Recorded public actions through the displayed ply, only for boards that opt in. */
-  readonly publicActions?: (() => readonly string[]) | undefined;
+  /** Public moves through the displayed position. */
+  readonly playedMoves?: readonly RecordedMove[] | undefined;
   readonly completedReplay?: boolean | undefined;
   /**
    * The action that reached `position`, as the game writes it, so a board
@@ -31,6 +40,8 @@ export type GameBoardProps = {
    */
   readonly lastAction?: string | null | undefined;
   readonly orientation: GameSide;
+  /** Seat eligible to plan a reply. Only interactive grants permission to submit. */
+  readonly livePlayer?: GameSide | null | undefined;
   readonly interactive: boolean;
   readonly sound?: boolean | undefined;
   readonly syncKey: number;
@@ -71,6 +82,8 @@ export type GameBoardProps = {
 export type GameSetupBoardProps = {
   /** The arrangement so far, as the game writes it; `''` before anything is placed. */
   readonly setup: string;
+  /** The configuring position carrying agreed game options, when known. */
+  readonly position?: string | undefined;
   readonly side: GameSide;
   /** A ready or chosen setup cannot change. */
   readonly locked: boolean;
@@ -114,7 +127,6 @@ export type GamePresentation<View = unknown> = {
   readonly companion?: () => Promise<GameCompanion>;
   readonly canFlip: boolean;
   readonly id: string;
-  readonly reviewPublicActions?: boolean;
   readonly Board: (props: GameBoardProps) => View;
   readonly AnalysisBoard?: (props: GameBoardProps) => View;
   readonly SetupBoard?: (props: GameSetupBoardProps) => View;

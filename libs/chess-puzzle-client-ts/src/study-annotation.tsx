@@ -1,3 +1,23 @@
+import {
+  type Entry,
+  LINE_NAME_LIMIT,
+  type StudyBook,
+  type TrainingSide,
+  validLineName,
+} from '@libs/chess-study-client-ts/study-book';
+import {
+  COMMENT_LIMIT,
+  EMPTY_NOTE,
+  GLYPHS,
+  type MoveNote,
+  NAG_LIMIT,
+  validComment,
+} from '@libs/chess-study-client-ts/study-notes';
+import {
+  lineNotation,
+  type Session,
+  type StudyState,
+} from '@libs/chess-study-client-ts/study-session';
 import { t } from '@lingui/core/macro';
 import { useClipboard } from '@pkgs/device-client-ts/solid';
 import { GameActivity } from '@pkgs/game-ui-client-ts/game-activity';
@@ -12,30 +32,9 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
-import {
-  type Entry,
-  LINE_NAME_LIMIT,
-  type StudyBook,
-  type TrainingSide,
-  validLineName,
-} from './study-book';
+import type { LibraryState } from './study-library';
 import { LineResults, type Progress } from './study-lines';
 import { StudyMarkEditor } from './study-mark-editor';
-import {
-  COMMENT_LIMIT,
-  EMPTY_NOTE,
-  GLYPHS,
-  type MoveNote,
-  NAG_LIMIT,
-  validComment,
-} from './study-notes';
-import { importPgn, type PgnGame, parseGames } from './study-pgn';
-import {
-  type LibraryState,
-  lineNotation,
-  type Session,
-  type StudyState,
-} from './study-session';
 
 export function moveLabel(
   position: string,
@@ -499,116 +498,5 @@ export function SavedFilters(props: { library: LibraryState }): JSX.Element {
         </Show>
       </Show>
     </Section>
-  );
-}
-
-function gameLabel(game: PgnGame, number: number) {
-  const title = game.event?.slice(0, LINE_NAME_LIMIT);
-  const moves = game.opening;
-  return title && title !== '?'
-    ? t`Game ${number} · ${title} · ${moves}`
-    : t`Game ${number} · ${moves}`;
-}
-
-function GamePicker(props: {
-  games: readonly PgnGame[];
-  selected: readonly PgnGame[];
-  select: (games: readonly PgnGame[]) => void;
-}): JSX.Element {
-  const toggle = (game: PgnGame) => {
-    const next = new Set(props.selected);
-    if (!next.delete(game)) next.add(game);
-    props.select(props.games.filter((item) => next.has(item)));
-  };
-  return (
-    <Section purpose="actions">
-      <Narrative purpose="instruction">
-        <Trans>
-          Choose games to import with all their variations. The first selected
-          game opens for analysis.
-        </Trans>
-      </Narrative>
-      <Action
-        purpose="support"
-        label={props.selected.length ? t`Clear selection` : t`Select all`}
-        run={() => props.select(props.selected.length ? [] : props.games)}
-      />
-      <For each={props.games}>
-        {(game, index) => (
-          <Action
-            purpose="alternative"
-            label={gameLabel(game, index() + 1)}
-            selected={props.selected.includes(game)}
-            run={() => toggle(game)}
-          />
-        )}
-      </For>
-      <Narrative purpose="metadata" update="event">
-        {t`Selected games · ${props.selected.length} of ${props.games.length}`}
-      </Narrative>
-    </Section>
-  );
-}
-
-export function useGamePicker(report: (problem?: 'invalid') => void) {
-  const [games, setGames] = createSignal<readonly PgnGame[]>();
-  const [selected, setSelected] = createSignal<readonly PgnGame[]>([]);
-  const select = (items: readonly PgnGame[]) => {
-    setSelected(items);
-    report();
-  };
-  const reset = () => {
-    setGames(undefined);
-    select([]);
-  };
-  const preview = (text: string) => {
-    const items = parseGames(text);
-    if (!items) return report('invalid');
-    setGames(items);
-    select(items);
-  };
-  const lines = (source: string) =>
-    games() ? selected().flatMap((game) => game.entries) : importPgn(source);
-  return { games, selected, select, preview, reset, lines };
-}
-
-export function StudyImport(props: {
-  picker: ReturnType<typeof useGamePicker>;
-  source: string;
-  load: (entries: Entry[] | null) => void;
-}): JSX.Element {
-  const picker = props.picker;
-  return (
-    <>
-      <Show
-        when={picker.games()}
-        keyed
-        fallback={
-          <Action
-            purpose="alternative"
-            label={t`Preview games`}
-            disabled={!props.source.trim()}
-            run={() => picker.preview(props.source)}
-          />
-        }
-      >
-        {(games) => (
-          <GamePicker
-            games={games}
-            selected={picker.selected()}
-            select={picker.select}
-          />
-        )}
-      </Show>
-      <Action
-        label={
-          picker.games() ? t`Import selected games` : t`Import and analyze`
-        }
-        disabled={
-          picker.games() ? !picker.selected().length : !props.source.trim()
-        }
-        run={() => props.load(picker.lines(props.source))}
-      />
-    </>
   );
 }

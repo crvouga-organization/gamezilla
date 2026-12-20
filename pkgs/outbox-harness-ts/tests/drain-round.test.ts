@@ -4,6 +4,7 @@ import {
   runOutboxDrainRound,
 } from '@pkgs/outbox-shared-ts/drain-round';
 import { openDueWork } from './due-work-fixture';
+import { interceptClient } from './intercept-client';
 
 function deferred() {
   let release = (): void => undefined;
@@ -90,6 +91,32 @@ test('a crashed round holds the schedule only until its lease expires', async ()
       ran: true,
       value: 4,
     });
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('a failed reconciliation check releases the round without advancing its watermark', async () => {
+  const h = await openDueWork();
+  try {
+    h.register(['ping-worker']);
+    let checking = false;
+    const db = interceptClient(h.db, () => () => {
+      if (checking) {
+        checking = false;
+        throw new Error('reconciliation check failed');
+      }
+    });
+    let since = 0;
+    await expect(
+      runOutboxDrainRound({ ...h.deps, db }, async (round) => {
+        since = round.reconcileSinceMs;
+        checking = true;
+      })
+    ).rejects.toThrow('reconciliation check failed');
+    expect(
+      await runOutboxDrainRound(h.deps, async (round) => round.reconcileSinceMs)
+    ).toEqual({ ran: true, value: since });
   } finally {
     await h.db.disconnect();
   }

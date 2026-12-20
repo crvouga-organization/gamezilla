@@ -90,6 +90,16 @@ export function swissPairings(
     rounds.length >= 3
   )
     throw new RangeError('Invalid Swiss roster or round');
+  const count = Math.floor(players.length / seats);
+  if (
+    !rounds.length &&
+    new Set(players.map((p) => points.get(p) ?? 0)).size === 1
+  ) {
+    const groups = Array.from({ length: count }, (_, i) =>
+      players.slice(i * seats, (i + 1) * seats)
+    );
+    return { groups, byes: players.slice(count * seats) };
+  }
   const previous = rounds.flatMap((round) => round.groups);
   const tables = possibleTables(players, seats, previous, points);
   let candidates: Candidate[] = [
@@ -102,7 +112,6 @@ export function swissPairings(
       repeatedSeats: 0,
     },
   ];
-  const count = Math.floor(players.length / seats);
   for (let i = 0; i < count; i++)
     candidates = candidates.flatMap((candidate) => addTable(candidate, tables));
   const pastByes = rounds.flatMap((round) => round.byes);

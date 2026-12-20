@@ -1,37 +1,22 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
-import { joinGameSessions } from '@libs/game-session-harness-ts/game-session-lineup';
 import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
 import { actorPage } from '@libs/harness-ts/actor-page';
 import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import { bringToFront } from '@libs/harness-ts/observations';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
-import { startSpace } from '@libs/spaces-harness-ts/space-actions';
 import { controlIsEnabled } from '@pkgs/ui-testing-root-shared-ts/control-is-enabled';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
+import { FOOLS_MATE, openChessSpace } from './tournament-chess';
+import { openTournament } from './tournament-ui';
 
 const host = 'alice';
 const guests = ['bob', 'carol', 'dave'];
 
-async function openTournament(s: OpenHarness, actor: string) {
-  await s.read(bringToFront, actor);
-  await s.apply(openGameHistory, actor);
-  const ui = await s.read(actorUi, actor);
-  await ui.get('game-history-tournaments').tap();
-  return ui;
-}
-
 async function register(s: OpenHarness) {
-  await s.apply(signInWithGoogle, host);
-  await s.apply(startSpace, host);
-  await s.apply(openGameSessions, host, 'chess');
-  for (const actor of guests)
-    await s.apply(joinGameSessions, 'chess', host, actor);
+  await openChessSpace(s, guests);
   const actors = new Map<string, string>();
   for (const actor of [host, ...guests])
     actors.set((await s.read(gameSessionView, actor)).myId, actor);
@@ -102,8 +87,7 @@ async function playPair(s: OpenHarness, actors: ReadonlyMap<string, string>) {
   else await alice.get('game-session-host-starts').expect.hidden();
   await alice.get('game-session-start').tap();
   await alice.get('game-session-board').expect.visible();
-  const mate = ['f2f3', 'e7e5', 'g2g4', 'd8h4'];
-  for (const [ply, action] of mate.entries()) {
+  for (const [ply, action] of FOOLS_MATE.entries()) {
     const actor = ply % 2 === 0 ? white : black;
     expect((await s.read(gameSessionView, actor)).gates['move']).toBe(true);
     await s.apply(makeGameSessionMove, actor, 'chess', action);

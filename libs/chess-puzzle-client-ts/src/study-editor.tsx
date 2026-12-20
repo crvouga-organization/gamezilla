@@ -1,3 +1,5 @@
+import { START } from '@libs/chess-study-client-ts/study-lines';
+import { canonicalPosition } from '@libs/chess-study-client-ts/study-pgn';
 import { t } from '@lingui/core/macro';
 import { ChessSetupBoard } from '@pkgs/chess-board-root-client-ts/position';
 import {
@@ -8,15 +10,11 @@ import {
 import { isSquare } from '@pkgs/chess-rules-shared-ts/squares';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { useChessBoardLook } from './chess-board-preferences';
-import { StudyCopy } from './study-annotation';
-import { START } from './study-lines';
-import { canonicalPosition, FEN_LIMIT } from './study-pgn';
 
 export type Setup = {
   readonly placement: string;
@@ -448,90 +446,5 @@ export function StudyEditor(props: {
         )}
       </Show>
     </>
-  );
-}
-
-function FenCopy(props: {
-  readonly fen: string;
-  readonly edited: boolean;
-  readonly restore: () => void;
-}) {
-  return (
-    <Show
-      when={!props.edited}
-      fallback={
-        <Action
-          purpose="alternative"
-          label={t`Restore current FEN`}
-          run={props.restore}
-        />
-      }
-    >
-      <StudyCopy format="FEN" text={props.fen} />
-    </Show>
-  );
-}
-
-type FenProps = {
-  readonly fen: string;
-  readonly analyze: (fen: string) => void;
-};
-
-export function StudyFen(props: FenProps): JSX.Element {
-  const [expanded, setExpanded] = createSignal(false);
-  const [draft, setDraft] = createSignal<string>();
-  const [invalid, setInvalid] = createSignal(false);
-  const current = createMemo(() =>
-    expanded() ? canonicalPosition(props.fen) : null
-  );
-  const value = () => draft() ?? current() ?? '';
-  const edit = (text: string) => {
-    setDraft(text === current() ? undefined : text);
-    setInvalid(false);
-  };
-  const analyze = () => {
-    const position = canonicalPosition(value());
-    if (position) props.analyze(position);
-    else setInvalid(true);
-  };
-  return (
-    <Section purpose="form">
-      <Action
-        purpose="support"
-        label={expanded() ? t`Hide FEN` : t`Share or import FEN`}
-        run={() => setExpanded((v) => !v)}
-      />
-      <Show when={expanded()}>
-        <ResponseField
-          meaning="description"
-          accessibleName={t`Position FEN`}
-          placeholder={t`Paste FEN`}
-          value={value()}
-          limit={FEN_LIMIT + 1}
-          onEdit={edit}
-          help={t`Copy the current position or paste a FEN to start a new analysis. Your saved lines stay in the library.`}
-          invalid={invalid()}
-          error={
-            invalid()
-              ? t`Invalid FEN. Check the pieces, side to move, castling rights, en passant square and move counters.`
-              : undefined
-          }
-        />
-        <Show when={current()} keyed>
-          {(fen) => (
-            <FenCopy
-              fen={fen}
-              edited={value() !== fen}
-              restore={() => edit(fen)}
-            />
-          )}
-        </Show>
-        <Action
-          label={t`Analyze FEN`}
-          disabled={!value().trim()}
-          run={analyze}
-        />
-      </Show>
-    </Section>
   );
 }

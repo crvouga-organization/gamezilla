@@ -3,12 +3,9 @@ import type { sokobanReplay } from '@libs/sokoban-shared-ts/sokoban-puzzle-conte
 import {
   type Cell,
   isStandable,
-  SOKOBAN_DIRECTIONS,
   type SokobanBoard,
-  type SokobanDirection,
   sameCell,
   squareName,
-  stepCell,
 } from '@libs/sokoban-shared-ts/sokoban-types';
 
 export function cellOf(board: SokobanBoard, index: number): Cell {
@@ -20,21 +17,6 @@ type Frame = ReturnType<Replay['frame']>;
 
 const MAX_PUSHES = 256;
 const ORIGINAL_PREVIEW = 32;
-
-function recordedWalk(replay: Replay, start: Frame, length: number) {
-  const steps: SokobanDirection[] = [];
-  let from = start.board.worker;
-  for (let i = 1; i <= Math.min(length, ORIGINAL_PREVIEW); i++) {
-    const to = replay.frame(start.moves + i).board.worker;
-    const direction = SOKOBAN_DIRECTIONS.find((d) =>
-      sameCell(stepCell(from, d), to)
-    );
-    if (!direction) return null;
-    steps.push(direction);
-    from = to;
-  }
-  return steps;
-}
 
 function shortcut(replay: Replay, start: Frame, pushMove: number) {
   const length = pushMove - start.moves - 1;
@@ -53,9 +35,8 @@ function shortcut(replay: Replay, start: Frame, pushMove: number) {
   );
   if (!shorter.length && !sameCell(a, b)) return null;
   if (shorter.length >= length) return null;
-  const saved = recordedWalk(replay, start, length);
   const push = replay.frame(pushMove).push;
-  if (!saved || !push) return null;
+  if (!push) return null;
   return {
     start: start.moves,
     pushMove,
@@ -64,7 +45,10 @@ function shortcut(replay: Replay, start: Frame, pushMove: number) {
     from: squareName(a),
     to: squareName(b),
     length,
-    saved,
+    saved: replay.directions.slice(
+      start.moves,
+      start.moves + Math.min(length, ORIGINAL_PREVIEW)
+    ),
     shorter,
     difference: length - shorter.length,
   };

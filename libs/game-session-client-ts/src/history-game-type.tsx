@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import type {
   GameHistoryRow,
   GameHistoryScreenViewProps,
@@ -22,8 +22,6 @@ const byType = {
 export type GameType = keyof typeof byType | 'all';
 
 export function useGameType(history: GameHistoryScreenViewProps) {
-  const [selection, setSelection] = createSignal<GameType>('all');
-  const current = () => history.gameType ?? selection();
   const options = createMemo(() => {
     const records = history.records;
     const types: { key: keyof typeof byType; label: string }[] = [
@@ -35,13 +33,13 @@ export function useGameType(history: GameHistoryScreenViewProps) {
     ];
     const choices = types.filter(
       ({ key }) =>
-        key === current() ||
+        key === history.controls.gameType ||
         (records.some(byType[key]) && !records.every(byType[key]))
     );
     return [{ key: 'all' as const, label: t`All games` }, ...choices];
   });
   function accepts(row: GameHistoryRow) {
-    const key = current();
+    const key = history.controls.gameType;
     return key === 'all' || byType[key](row);
   }
   const control = () => (
@@ -50,11 +48,15 @@ export function useGameType(history: GameHistoryScreenViewProps) {
         purpose="classification"
         accessibleName={t`Filter by game type`}
         options={options()}
-        value={current()}
-        change={history.onGameType ?? setSelection}
+        value={history.controls.gameType}
+        change={history.controls.onGameType}
         dataSet={{ testid: 'history-game-type' }}
       />
     </Show>
   );
-  return { control, accepts, active: () => current() !== 'all' };
+  return {
+    control,
+    accepts,
+    active: () => history.controls.gameType !== 'all',
+  };
 }

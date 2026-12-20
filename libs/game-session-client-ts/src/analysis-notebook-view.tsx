@@ -1,6 +1,5 @@
 import { plural } from '@lingui/core/macro';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
-import { useKvOptional } from '@pkgs/kv-root-client-ts/solid';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
@@ -12,30 +11,29 @@ import {
   createSignal,
   createUniqueId,
   Show,
-  untrack,
 } from 'solid-js';
-import {
-  type SavedVariation,
-  sameVariation,
-  useAnalysisNotebook,
-} from './analysis-notebook';
+import type { SavedVariation } from './analysis-notebook';
 import {
   type AnalysisLine,
   PREVIEW_MOVES,
+  type VariationEntry,
   variationPreview,
 } from './companion-analysis';
 
 import { NotebookNotes } from './notebook-notes';
-import { type Notebook, NotebookProgress } from './notebook-progress';
+import {
+  type Notebook,
+  NotebookProgress,
+  type PracticeBook,
+} from './notebook-progress';
 import { NotebookSearch } from './notebook-search';
 
 import { VariationTransfer } from './variation-transfer-view';
 
 type Props = {
-  book?: Notebook | undefined;
+  book: PracticeBook;
   line: AnalysisLine;
-  index: number;
-  restore: (entry: SavedVariation) => boolean;
+  restore: (entry: VariationEntry) => boolean;
 };
 
 function SavedMoves(props: { line: AnalysisLine; entry: SavedVariation }) {
@@ -198,31 +196,17 @@ export function NotebookError(props: { book: Notebook }) {
   );
 }
 
-function SaveLine(props: {
-  book: Notebook;
-  line: AnalysisLine;
-  index: number;
-}) {
-  const current = createMemo(
-    (): SavedVariation => ({
-      before: props.line.recorded.before,
-      index: props.index,
-      actions: props.line.variation().map((move) => move.action),
-    })
-  );
-  const saved = createMemo(() =>
-    props.book.entries().find((entry) => sameVariation(entry, current()))
-  );
+function SaveLine(props: Pick<Props, 'book' | 'line'>) {
   return (
-    <Show when={current().actions.length > 0 && props.book.ready()}>
+    <Show when={props.book.ready() && props.book.current().actions.length > 0}>
       <Show
-        when={saved()}
+        when={props.book.saved()}
         fallback={
           <Action
             purpose="alternative"
             disabled={props.book.pending()}
             label={<Trans>Save line on this device</Trans>}
-            run={() => props.book.save(current())}
+            run={() => props.book.save(props.book.current())}
             dataSet={{ testid: 'companion-line-save' }}
           />
         }
@@ -321,29 +305,24 @@ export function AnalysisNotebook(props: Props): JSX.Element {
       <DeviceLines
         book={props.book}
         line={props.line}
-        index={props.index}
         restore={props.restore}
       />
-      <VariationTransfer
-        line={props.line}
-        index={props.index}
-        restore={props.restore}
-      />
+      <VariationTransfer line={props.line} restore={props.restore} />
     </>
   );
 }
 
 function DeviceLines(props: Props): JSX.Element {
-  const scope = untrack(() => props.line.source.notebook);
-  if (!useKvOptional() || !scope?.owner) return null;
-  const book =
-    untrack(() => props.book) ?? useAnalysisNotebook(scope.owner, scope.record);
   return (
     <>
-      <SaveLine book={book} line={props.line} index={props.index} />
-      <NotebookError book={book} />
-      <Show when={book.entries().length}>
-        <SavedLines book={book} line={props.line} restore={props.restore} />
+      <SaveLine book={props.book} line={props.line} />
+      <NotebookError book={props.book} />
+      <Show when={props.book.entries().length}>
+        <SavedLines
+          book={props.book}
+          line={props.line}
+          restore={props.restore}
+        />
       </Show>
     </>
   );

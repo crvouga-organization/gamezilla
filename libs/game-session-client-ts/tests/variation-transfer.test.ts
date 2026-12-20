@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { AnalysisSource } from '../src/companion-analysis';
+import { flush } from 'solid-js';
+import {
+  type AnalysisSource,
+  createAnalysisLine,
+} from '../src/companion-analysis';
 import { decodeVariation, encodeVariation } from '../src/variation-transfer';
 
 const longest = 'x'.repeat(64);
@@ -63,11 +67,36 @@ test('shares only the game, position, ply and moves across notebooks', () => {
   const raw = packet('trail', 1, 'root', actions);
   expect(encodeVariation(source, 1, actions)).toBe(raw);
   const other = { ...source, notebook: { owner: 'bob', record: 'other' } };
-  expect(decodeVariation(other, raw)).toStrictEqual({
-    index: 1,
-    before: 'root',
-    actions,
-  });
+  const entry = decodeVariation(other, raw);
+  if (!entry) throw new Error('Expected a shared line');
+  expect(entry.index).toBe(1);
+  expect(entry.before).toBe('root');
+  expect(entry.path.map((move) => move.action)).toEqual(actions);
+  const line = createAnalysisLine(other, 1, () => null);
+  expect(line?.restore(entry)).toBe(true);
+  flush();
+  expect(line?.position()).toBe('root.step.reply.finish');
+  expect(line?.canPlay()).toBe(false);
+});
+
+test('a checked line cannot be applied to another source, index or changed position', () => {
+  const source = fixture();
+  const entry = decodeVariation(source, packet('trail', 1, 'root', ['step']));
+  if (!entry) throw new Error('Expected a shared line');
+  const other = createAnalysisLine(fixture(), 1, () => null);
+  const earlier = createAnalysisLine(source, 0, () => null);
+  expect(other?.restore(entry)).toBe(false);
+  expect(earlier?.restore(entry)).toBe(false);
+  const moves = source.moves.map((move) => ({ ...move }));
+  const changed = { ...source, moves };
+  const line = createAnalysisLine(changed, 1, () => null);
+  const stale = decodeVariation(changed, packet('trail', 1, 'root', ['step']));
+  const recorded = moves[1];
+  if (!recorded || !line || !stale) throw new Error('Expected a shared line');
+  recorded.before = 'another position';
+  expect(line.restore(stale)).toBe(false);
+  flush();
+  expect(line.replies()).toHaveLength(0);
 });
 
 test('private hands and private setups prevent both export and import', () => {
@@ -163,7 +192,9 @@ test('accepts 128 moves of 64 characters and rejects either excess', () => {
   const limit = Array.from({ length: 128 }, () => longest);
   const raw = packet('trail', 0, 'start', limit);
   expect(encodeVariation(source, 0, limit)).toBe(raw);
-  expect(decodeVariation(source, raw)?.actions).toEqual(limit);
+  expect(decodeVariation(source, raw)?.path.map((move) => move.action)).toEqual(
+    limit
+  );
   for (const actions of [[...limit, 'step'], [oversized]]) {
     expect(encodeVariation(source, 0, actions)).toBeNull();
     expect(

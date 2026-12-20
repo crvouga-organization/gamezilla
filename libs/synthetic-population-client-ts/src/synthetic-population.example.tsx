@@ -205,7 +205,9 @@ function event(
   context: SyntheticPopulationEventView['context']
 ): SyntheticPopulationEventView {
   return {
-    id: EVENT_IDS[index] ?? '',
+    id:
+      EVENT_IDS[index] ??
+      `a581fdcb-e046-4581-b967-${String(index + 10).padStart(12, '0')}`,
     user_id: USERS[0]?.id ?? null,
     worker_id: WORKER_BERLIN,
     generation: 3,
@@ -213,15 +215,28 @@ function event(
     correlation_id: '36873bc0-5bf2-44fd-ae3f-7d9eadd927e1',
     event: name,
     context,
-    created_at: `2026-03-14T11:5${index}:00.000Z`,
+    created_at: `2026-03-14T11:${50 + index}:00.000Z`,
   };
 }
 
-export const EVENTS: readonly SyntheticPopulationEventView[] = [
+const EVENTS: readonly SyntheticPopulationEventView[] = [
   event(1, 'JoinedSpace', { spaceId: SPACE_ID }),
   event(2, 'GameStarted', { game: 'Connect Four', opponent: 'MayaK' }),
   event(3, 'DecisionSelected', { activity: 'playing', decisions: 42 }),
   event(4, 'MoveSubmitted', { column: 4, thinkingMs: 6_400 }),
+];
+
+export const SESSION_EVENTS: readonly SyntheticPopulationEventView[] = [
+  event(9, 'GameCompleted', { game: 'Connect Four', result: 'win' }),
+  event(8, 'SessionRestored', { spaceId: SPACE_ID }),
+  event(7, 'RecoveryStarted', { reason: 'disconnected' }),
+  event(6, 'SessionInterrupted', { reason: 'connection_lost' }),
+  ...EVENTS.toReversed(),
+  event(0, 'OpenedSpaces', {}),
+  event(-1, 'StoppedMatchmaking', { game: 'Chess' }),
+  event(-2, 'EnteredMatchmaking', { game: 'Chess' }),
+  event(-3, 'Authenticated', {}),
+  event(-4, 'WorkerLeaseAcquired', { worker: WORKER_BERLIN }),
 ];
 
 type Worker = SyntheticWorkerView;

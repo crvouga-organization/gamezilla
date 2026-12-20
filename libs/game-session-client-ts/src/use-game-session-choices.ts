@@ -8,6 +8,7 @@ import type {
 } from '@libs/game-session-shared-ts/game-session-state';
 import {
   gameSessionPersonSide,
+  gameSessionStartable,
   gameSessionTerminal,
 } from '@libs/game-session-shared-ts/game-session-state';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -87,9 +88,8 @@ function botLevels(
   return inputs;
 }
 
-function useBotStart(
+function useBotTable(
   options: ChoiceOptions,
-  send: Send,
   create: (mode: PlayMode) => Promise<string | null>
 ) {
   const configuring = useConfiguring(options.latest);
@@ -101,31 +101,55 @@ function useBotStart(
     const opened = options.latest();
     return id !== null && opened?.id === id ? opened : null;
   };
+  return { configuring, setUp };
+}
+
+function botStartInputs(
+  options: ChoiceOptions,
+  game: GameSession,
+  level: BotDifficulty | undefined,
+  draft: string | undefined
+) {
+  const inputs = botLevels(game, level);
+  const side = gameSessionPersonSide(game, options.myId());
+  if (side !== null && (!game.ready.includes(side) || inputs.length > 0)) {
+    const ready =
+      draft === undefined
+        ? readiness(options.privateSetup)
+        : { operation: 'ready' as const, setup: draft };
+    if (ready === null) return null;
+    inputs.push(ready);
+  }
+  inputs.push({ operation: 'start' });
+  return inputs;
+}
+
+function useBotStart(
+  options: ChoiceOptions,
+  send: Send,
+  create: (mode: PlayMode) => Promise<string | null>
+) {
+  const { configuring, setUp } = useBotTable(options, create);
   const entryPreview = () => {
     const shown = options.current();
     return !shown || gameSessionTerminal(shown)
       ? options.privateSetup.preview?.()
       : null;
   };
-  const run = async (level?: BotDifficulty): Promise<void> => {
+  const run = async (
+    level?: BotDifficulty,
+    changes: readonly GameSessionInput[] = []
+  ): Promise<void> => {
     const preview = entryPreview();
     if (preview && !preview.complete()) return;
     const draft = preview?.draft();
     const opened = await setUp();
+    if (opened && changes.length)
+      await applySetup(opened, changes, send, configuring);
     const game = configuring(opened?.id);
     if (!game) return;
-    const inputs = botLevels(game, level);
-    const side = gameSessionPersonSide(game, options.myId());
-    if (side !== null && (!game.ready.includes(side) || inputs.length > 0)) {
-      const ready =
-        draft === undefined
-          ? readiness(options.privateSetup)
-          : { operation: 'ready' as const, setup: draft };
-      if (ready === null) return;
-      inputs.push(ready);
-    }
-    inputs.push({ operation: 'start' });
-    await applySetup(game, inputs, send, configuring);
+    const inputs = botStartInputs(options, game, level, draft);
+    if (inputs) await applySetup(game, inputs, send, configuring);
   };
   let left = false;
   onCleanup(() => {
@@ -133,11 +157,14 @@ function useBotStart(
   });
   const [startingFromEntry, setStartingFromEntry] = createSignal(false);
   let starting: Promise<void> | null = null;
-  const startBots = (level?: BotDifficulty): Promise<void> => {
+  const startBots = (
+    level?: BotDifficulty,
+    changes?: readonly GameSessionInput[]
+  ): Promise<void> => {
     if (starting !== null) return starting;
     const shown = options.current();
     setStartingFromEntry(shown === null || gameSessionTerminal(shown));
-    starting = run(level).finally(() => {
+    starting = run(level, changes).finally(() => {
       starting = null;
       if (!left) setStartingFromEntry(false);
     });
@@ -188,15 +215,14 @@ async function startOnOneDevice(
 function useFriendChallenge(
   options: ChoiceOptions,
   send: Send,
-  create: (mode: PlayMode) => Promise<string | null>
+  create: (mode: PlayMode) => Promise<string | null>,
+  rememberTable: (id: string) => void
 ) {
   const configuring = useConfiguring(options.latest);
   const run = async (
     person?: string,
     settings?: FriendSettings
   ): Promise<void> => {
-    const shown = options.current();
-    if (shown !== null && !gameSessionTerminal(shown)) return;
     const id = await create('vs-human');
     const opened = configuring(id);
     if (!opened) return;
@@ -213,12 +239,15 @@ function useFriendChallenge(
     const configured = () => withFriendClock(configuring(id), settings);
     const game = configured();
     if (!game) return;
+    if (person === undefined && !settings?.local) {
+      rememberTable(game.id);
+      return;
+    }
     const side = game.sides.find((each) => game[each].kind === 'open');
     if (side === undefined) return;
     if (person !== undefined)
       await send({ operation: 'invite', side, person }, game);
-    else if (settings?.local)
-      await startOnOneDevice(game, options.myId(), send, configured);
+    else await startOnOneDevice(game, options.myId(), send, configured);
   };
   let challenging: Promise<void> | null = null;
   return (person?: string, settings?: FriendSettings): Promise<void> => {
@@ -236,17 +265,19 @@ function useOpenTable(
 ) {
   const [openTableId, setOpenTableId] = createSignal<string | null>(null);
   const configuring = useConfiguring(options.latest);
-  const openTable = async () => {
-    const id = await create('vs-human');
-    if (id && configuring(id)) setOpenTableId(id);
-  };
-  const startTable = async () => {
-    const game = configuring(openTableId());
+  const challenge = useFriendChallenge(
+    options,
+    sendFor,
+    create,
+    setOpenTableId
+  );
+  const startTable = async (id: string) => {
+    const game = configuring(id);
     if (!game || options.current()?.id !== game.id) return;
     const side = gameSessionPersonSide(game, options.myId());
-    if (!side) return;
+    if (side === null && !gameSessionStartable(game)) return;
     const inputs: GameSessionInput[] = [];
-    if (!game.ready.includes(side)) {
+    if (side !== null && !game.ready.includes(side)) {
       const input = readiness(options.privateSetup);
       if (!input) return;
       inputs.push(input);
@@ -255,9 +286,14 @@ function useOpenTable(
     await applySetup(game, inputs, sendFor, configuring);
   };
   return {
-    openTable,
-    startTable: () =>
-      openTableId() === options.current()?.id ? startTable : undefined,
+    challenge,
+    openTable: () => challenge(),
+    startTable: () => {
+      const id = openTableId();
+      return id !== null && id === options.current()?.id
+        ? () => startTable(id)
+        : undefined;
+    },
   };
 }
 
@@ -314,6 +350,5 @@ export function useGameSessionChoices(options: ChoiceOptions) {
     resignCurrent,
     ready,
     ...useBotStart(options, sendFor, create),
-    challenge: useFriendChallenge(options, sendFor, create),
   };
 }

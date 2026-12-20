@@ -13,6 +13,7 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
+import type { SavedVariation } from './analysis-notebook';
 
 export type AnalysisSource = {
   readonly notebook?:
@@ -37,9 +38,12 @@ export type AnalysisSource = {
   readonly suggest: GameCompanion['suggest'];
 };
 
-type Branch = {
+type VariationMove = {
   readonly action: string;
   readonly played: PlayedPosition;
+};
+
+type Branch = VariationMove & {
   readonly children: Map<string, Branch>;
   selected?: Branch;
 };
@@ -92,6 +96,10 @@ function previousTurn(
   return played?.position === previous.after ? played.turn : undefined;
 }
 
+function newBranch(move: VariationMove): Branch {
+  return { ...move, children: new Map() };
+}
+
 function tryBranch(
   replies: Map<string, Branch>,
   action: string,
@@ -101,7 +109,7 @@ function tryBranch(
   if (found) return found;
   const played = tryMove(action);
   if (!played) return null;
-  const branch: Branch = { action, played, children: new Map() };
+  const branch = newBranch({ action, played });
   replies.set(action, branch);
   return branch;
 }
@@ -151,18 +159,26 @@ function createTraversal() {
   return { path, variation, seek, suggestion, setSuggestion, advance, restore };
 }
 
-function replayVariation(
+export type PreparedVariation = {
+  readonly source: AnalysisSource;
+  readonly index: number;
+  readonly before: string;
+  readonly path: readonly VariationMove[];
+};
+export type VariationEntry = SavedVariation | PreparedVariation;
+
+export function prepareVariation(
   source: AnalysisSource,
   index: number,
   actions: readonly string[]
-): readonly Branch[] | null {
+): PreparedVariation | null {
   const recorded = source.moves[index];
   if (!recorded || !actions.length || actions.length > 128) return null;
   const prefix = [...replayPrefix(source, index)];
-  const line: Branch[] = [];
+  const path: VariationMove[] = [];
   try {
     for (const action of actions) {
-      const last = line.at(-1)?.played;
+      const last = path.at(-1)?.played;
       if (last?.winner) return null;
       const played = source.rules.play(
         last?.position ?? recorded.before,
@@ -171,13 +187,13 @@ function replayVariation(
         prefix
       );
       if (!played) return null;
-      line.push({ action, played, children: new Map() });
+      path.push({ action, played });
       prefix.push(action);
     }
   } catch {
     return null;
   }
-  return line;
+  return { source, index, before: recorded.before, path };
 }
 
 export function rehearsalLine(
@@ -186,11 +202,25 @@ export function rehearsalLine(
   actions: readonly string[]
 ) {
   const recorded = source.moves[index];
-  const variation = replayVariation(source, index, actions);
-  if (!recorded || !variation) return null;
+  const checked = prepareVariation(source, index, actions);
+  if (!recorded || !checked) return null;
   const root = previousTurn(source, index, replayPrefix(source, index));
   if (!root) return null;
+  const variation = checked.path.map(newBranch);
   return { recorded, variation: () => variation, root };
+}
+
+function checkedPath(
+  source: AnalysisSource,
+  index: number,
+  entry: readonly string[] | VariationEntry
+) {
+  if (!('before' in entry)) return prepareVariation(source, index, entry)?.path;
+  if (entry.index !== index || source.moves[index]?.before !== entry.before)
+    return null;
+  if ('actions' in entry)
+    return prepareVariation(source, index, entry.actions)?.path;
+  return entry.source === source ? entry.path : null;
 }
 
 function restoreBranches(
@@ -199,13 +229,15 @@ function restoreBranches(
   roots: Map<string, Branch>,
   restore: (path: readonly Branch[]) => void
 ) {
-  return (actions: readonly string[]) => {
-    const checked = replayVariation(source, index, actions);
+  const before = source.moves[index]?.before;
+  return (entry: readonly string[] | VariationEntry) => {
+    if (source.moves[index]?.before !== before) return false;
+    const checked = checkedPath(source, index, entry);
     if (!checked) return false;
     const path: Branch[] = [];
     let replies = roots;
     for (const move of checked) {
-      const branch = replies.get(move.action) ?? move;
+      const branch = replies.get(move.action) ?? newBranch(move);
       const parent = path.at(-1);
       if (parent) parent.selected = branch;
       replies.set(move.action, branch);
@@ -227,14 +259,14 @@ export function variationPreview(
   actions: readonly string[],
   full = false
 ) {
-  const preview = replayVariation(
+  const preview = prepareVariation(
     source,
     index,
     full ? actions : actions.slice(0, PREVIEW_MOVES)
   );
   if (!preview) return null;
-  const labels = preview.map((move) => move.played.label).join(' · ');
-  return preview.length < actions.length ? labels + ' …' : labels;
+  const labels = preview.path.map((move) => move.played.label).join(' · ');
+  return preview.path.length < actions.length ? labels + ' …' : labels;
 }
 
 export function createAnalysisLine(
@@ -276,6 +308,7 @@ export function createAnalysisLine(
   }
   return {
     source,
+    index,
     restore: restoreBranches(source, index, roots, restore),
     recorded,
     continuation,

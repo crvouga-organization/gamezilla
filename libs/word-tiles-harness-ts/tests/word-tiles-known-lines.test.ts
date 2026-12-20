@@ -38,38 +38,40 @@ function playVictory(game: TurnHarnessGame) {
   return { position, history, hidden };
 }
 
+function checkRackExchanges(game: TurnHarnessGame) {
+  const rules = game.shared.turnGame.rules;
+  const sides = gameSides(rules);
+  const match = present(game.shared.capabilities.matchmaking, 'matchmaking');
+  const { hidden } = present(game.fixtures.knownDeal, 'known deal');
+  let position = rules.initial();
+  for (const active of sides) {
+    const name = match.notice.side(active);
+    expect(match.notice.timeoutDraw?.(active)).toContain(name);
+    for (const owner of sides) {
+      const tile = wordTilesHands.hand(hidden, owner).split(',')[0];
+      const swap = wordTilesHands.resolve(position, `swap:${tile}`, hidden);
+      expect('refusal' in swap).toBe(owner !== active);
+    }
+    position = present(rules.play(position, 'pass', '', []), 'pass').position;
+  }
+}
+
 for (const [game, scores] of FINAL_SCORES)
   describe(game.label, () => {
+    test('the clock queue is isolated by player count', () => {
+      const capability = game.shared.capabilities.matchmaking;
+      expect(capability?.namespace).toBe(game.shared.id + '/');
+      expect(capability?.clockChoices).toBe(true);
+      expect(game.shared.turnGame.rules.sides?.length).toBe(scores.length);
+    });
     test('the known victory ends with the hand-worked scores', () => {
       const { position } = playVictory(game);
       expect(decodePosition(position)?.scores).toEqual(scores);
       expect(decodePosition(position)?.ended).toBe('scoreless');
     });
 
-    test('the matched table has a separate clock pool and only the current rack can exchange', () => {
-      const rules = game.shared.turnGame.rules;
-      const sides = gameSides(rules);
-      const match = present(
-        game.shared.capabilities.matchmaking,
-        'matchmaking'
-      );
-      expect(match.namespace).toBe(`${game.shared.id}/`);
-      expect(match.clockChoices).toBe(true);
-      const { hidden } = present(game.fixtures.knownDeal, 'known deal');
-      let position = rules.initial();
-      for (const active of sides) {
-        const name = match.notice.side(active);
-        expect(match.notice.timeoutDraw?.(active)).toContain(name);
-        for (const owner of sides) {
-          const tile = wordTilesHands.hand(hidden, owner).split(',')[0];
-          const swap = wordTilesHands.resolve(position, `swap:${tile}`, hidden);
-          expect('refusal' in swap).toBe(owner !== active);
-        }
-        position = present(
-          rules.play(position, 'pass', '', []),
-          'pass'
-        ).position;
-      }
+    test('each seat gets a timeout notice and only the current rack can exchange', () => {
+      checkRackExchanges(game);
     });
 
     test('a timed record keeps every player and move without any private rack', () => {

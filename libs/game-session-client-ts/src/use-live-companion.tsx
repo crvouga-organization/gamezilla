@@ -62,7 +62,9 @@ function ownTurns(accompanied: Accompanied): number {
 }
 
 function lineKey(game: GameSession): string {
-  return game.rewound ? `${game.id}:undo:${game.revision}` : game.id;
+  return game.rewound
+    ? `${game.id}:undo:${game.revision - game.moves.length}`
+    : game.id;
 }
 
 function positionKey({ game }: Accompanied, ply = game.moves.length): string {

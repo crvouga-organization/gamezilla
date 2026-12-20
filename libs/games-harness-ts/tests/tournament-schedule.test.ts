@@ -1,24 +1,14 @@
 import { expect, test } from 'bun:test';
-import { pickGame } from '@libs/game-session-harness-ts/game-navigation';
 import { readGameSessionTime } from '@libs/game-session-harness-ts/game-session-clocks';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import { bringToFront } from '@libs/harness-ts/observations';
-import { joinViaLink, startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { controlIsEnabled } from '@pkgs/ui-testing-root-shared-ts/control-is-enabled';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
+import { hostTournament, joinTournamentSpace } from './tournament-ui';
 
 test('a Chess tournament accepts entrants but waits five minutes before the host can start and pair them', async () => {
   await using s = await openConformanceHarness({ mode: 'fast' });
-  await s.apply(signInWithGoogle, 'alice');
-  await s.apply(startSpace, 'alice');
-  const link = present(await s.read(readSpaceLink, 'alice'), 'space link');
-  await s.apply(pickGame, 'alice', 'chess');
-  const alice = await s.read(actorUi, 'alice');
-  await alice.get(Handles.gameChoice('tournaments')).tap();
+  const { alice, link } = await hostTournament(s, 'chess');
   await alice.get('tournament-delay-5').tap();
   const earliestStart = (await s.read(readGameSessionTime)) + 5 * 60_000;
   await alice.get('tournament-create').tap();
@@ -28,9 +18,7 @@ test('a Chess tournament accepts entrants but waits five minutes before the host
   const time = present(await schedule.text(), 'scheduled start');
   expect(time).toMatch(/\d{1,2}:\d{2}/);
 
-  await s.apply(signInWithGoogle, 'bob');
-  await s.apply(joinViaLink, 'bob', link);
-  const bob = await s.read(actorUi, 'bob');
+  const bob = await joinTournamentSpace(s, 'bob', link);
   await bob.get('tournament-schedule').expect.text(time);
   await bob.get('tournament-join').tap();
   await bob.get('tournament-leave').expect.visible();

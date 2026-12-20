@@ -16,6 +16,7 @@ import {
   tournamentStart,
 } from '../src/space-tournament';
 import { rules } from './reference-game';
+import { tournamentChange } from './tournament-room';
 
 const race: GameRules = {
   ...rules,
@@ -51,8 +52,7 @@ const host = {
 
 function registered(options?: string[]) {
   const result = handleTournament(room, host, { ...create, options }, table);
-  if (!result.ok) throw new Error(JSON.stringify(result.error));
-  const event = present(result.events.find(TournamentChanged.is), 'tournament');
+  const event = tournamentChange(result);
   return present(
     TournamentsAttr.from(reduceTournament(room, event.payload))[0],
     'saved event'

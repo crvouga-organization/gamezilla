@@ -30,7 +30,7 @@ import {
 } from './archive-controls';
 import { HistoryPlayers, OutcomeBadge, PlayerNames } from './history-players';
 
-export { HistoryPlayers, OutcomeBadge } from './history-players';
+export { HistoryPlayers } from './history-players';
 
 import type { FramePeople } from './game-frame-view-types';
 import {
@@ -79,24 +79,14 @@ export type GameHistoryRow = {
   readonly endedAt: string | null;
 };
 
-export type GameHistoryScreenViewProps = {
+export type HistoryData = {
   modeControl?: (() => JSX.Element) | undefined;
-  readonly gameType?: GameType;
-  readonly onGameType?: (value: GameType) => void;
   readonly onTournaments?: () => void;
   readonly onWeekly?: () => void;
   readonly practice?: JSX.Element;
   readonly bookmarks?: SavedGames | undefined;
   readonly onLoadMore?: (() => void) | undefined;
-  readonly performance?: PerformanceView;
-  readonly onPerformance?: (next: PerformanceView) => void;
-  readonly line?: HistoryLine;
-  readonly onLine?: (line: HistoryLine) => void;
-  readonly filter?: HistoryFilter;
-  readonly onFilter?: (filter: HistoryFilter) => void;
   readonly names?: ReadonlyMap<string, string>;
-  readonly query?: string;
-  readonly onQuery?: (query: string) => void;
   /** Set when the person may not see this space's games. */
   readonly denial?: DenialView | undefined;
   /** Still reading the finished games. */
@@ -114,7 +104,60 @@ export type GameHistoryScreenViewProps = {
   readonly onPlay?: (() => void) | undefined;
 };
 
-export type HistoryFilter = 'all' | 'won' | 'lost' | 'draw' | 'team';
+type HistoryControls = {
+  readonly gameType: GameType;
+  readonly onGameType: (value: GameType) => void;
+  readonly performance: PerformanceView;
+  readonly onPerformance: (next: PerformanceView) => void;
+  readonly line: HistoryLine;
+  readonly onLine: (line: HistoryLine) => void;
+  readonly filter: HistoryFilter;
+  readonly onFilter: (filter: HistoryFilter) => void;
+  readonly query: string;
+  readonly onQuery: (query: string) => void;
+};
+
+export type GameHistoryScreenViewProps = HistoryData & {
+  readonly controls: HistoryControls;
+};
+
+type DeniedHistory = HistoryData & { readonly denial: DenialView };
+
+function denied(history: HistoryData): history is DeniedHistory {
+  return history.denial !== undefined;
+}
+
+export function createHistoryControls(): HistoryControls {
+  const [gameType, onGameType] = createSignal<GameType>('all');
+  const [performance, onPerformance] = createSignal<PerformanceView>(null);
+  const [line, onLine] = createSignal<HistoryLine>(null);
+  const [filter, onFilter] = createSignal<HistoryFilter>('all');
+  const [query, onQuery] = createSignal('');
+  return {
+    get gameType() {
+      return gameType();
+    },
+    onGameType,
+    get performance() {
+      return performance();
+    },
+    onPerformance,
+    get line() {
+      return line();
+    },
+    onLine,
+    get filter() {
+      return filter();
+    },
+    onFilter,
+    get query() {
+      return query();
+    },
+    onQuery,
+  };
+}
+
+type HistoryFilter = 'all' | 'won' | 'lost' | 'draw' | 'team';
 
 const SEPARATOR = ' ·\u00a0';
 
@@ -337,12 +380,12 @@ function HistoryRecords(props: {
 
 function HistorySearch(props: {
   history: GameHistoryScreenViewProps;
-  query: string;
-  edit: (value: string) => void;
 }): JSX.Element {
   const [help, setHelp] = createSignal(false);
   return (
-    <Show when={props.history.records.length > 0 || props.query}>
+    <Show
+      when={props.history.records.length > 0 || props.history.controls.query}
+    >
       <Field
         meaning="search"
         name="game-history-search"
@@ -352,8 +395,8 @@ function HistorySearch(props: {
             ? t`Player, moves, clock or ending`
             : t`Player, move sequence or ending`
         }
-        value={props.query}
-        onEdit={props.edit}
+        value={props.history.controls.query}
+        onEdit={props.history.controls.onQuery}
         dataSet={{ testid: 'game-history-search', sensitive: 'true' }}
       />
       <Action
@@ -435,12 +478,13 @@ function OlderGames(
  * `GameHistory` reads them.
  */
 export function GameHistoryScreenView(
-  props: GameHistoryScreenViewProps
+  props: GameHistoryScreenViewProps | DeniedHistory
 ): JSX.Element {
   return (
-    <Show
-      when={props.denial}
-      fallback={
+    <>
+      {denied(props) ? (
+        <Restriction denial={props.denial} />
+      ) : (
         <Activity
           purpose="records"
           route="game-history"
@@ -464,90 +508,77 @@ export function GameHistoryScreenView(
           {props.practice}
           <HistoryBrowser history={props} />
         </Activity>
-      }
-    >
-      {(denial) => <Restriction denial={denial()} />}
+      )}
+    </>
+  );
+}
+
+function ExplorerAction(props: {
+  controls: HistoryControls;
+  matches: readonly GameHistoryRow[];
+}): JSX.Element {
+  return (
+    <Show when={props.controls.line || props.matches.some(personalGame)}>
+      <Action
+        scope="item"
+        purpose="support"
+        dataSet={{ testid: 'history-explore' }}
+        label={props.controls.line ? t`Close explorer` : t`Explore moves`}
+        run={() => props.controls.onLine(props.controls.line ? null : [])}
+      />
     </Show>
   );
 }
 
-function useHistoryBrowser(history: GameHistoryScreenViewProps) {
-  const [localLine, setLine] = createSignal<HistoryLine>(null);
-  const line = () => (history.line === undefined ? localLine() : history.line);
-  const change = (next: HistoryLine) => (history.onLine ?? setLine)(next);
-  const [localQuery, setLocalQuery] = createSignal('');
-  const query = () => history.query ?? localQuery();
-  const type = useGameType(history);
-  const { term, matches, totals } = useHistorySearch(history, query, type);
-  const [localFilter, setFilter] = createSignal<HistoryFilter>('all');
-  return {
-    line,
-    change,
-    query,
-    setLocalQuery,
-    typeControl: type.control,
-    searching: () =>
-      type.active() || Boolean(term()) || !!history.bookmarks?.active(),
-    matches,
-    totals,
-    localFilter,
-    setFilter,
-  };
-}
-
-type HistoryBrowserProps = { history: GameHistoryScreenViewProps };
-
-function HistoryBrowser(props: HistoryBrowserProps): JSX.Element {
-  const browser = useHistoryBrowser(props.history);
+function HistoryBrowser(props: {
+  history: GameHistoryScreenViewProps;
+}): JSX.Element {
+  const type = useGameType(props.history);
+  const { term, matches, totals } = useHistorySearch(
+    props.history,
+    () => props.history.controls.query,
+    type
+  );
+  const searching = () =>
+    type.active() || Boolean(term()) || !!props.history.bookmarks?.active();
   const records = (rows: readonly GameHistoryRow[]) => (
     <HistoryRecords history={props.history} shown={rows} searching />
   );
   return (
     <>
-      <HistorySearch
-        history={props.history}
-        query={browser.query()}
-        edit={props.history.onQuery ?? browser.setLocalQuery}
-      />
-      {browser.typeControl()}
+      <HistorySearch history={props.history} />
+      {type.control()}
       <OlderGames
         loading={props.history.loading}
         onLoadMore={props.history.onLoadMore}
       />
       <Performance
         history={props.history}
-        rows={browser.matches()}
+        rows={matches()}
         records={records}
         explore={
-          <Show when={browser.line() || browser.matches().some(personalGame)}>
-            <Action
-              scope="item"
-              purpose="support"
-              dataSet={{ testid: 'history-explore' }}
-              label={browser.line() ? t`Close explorer` : t`Explore moves`}
-              run={() => browser.change(browser.line() ? null : [])}
-            />
-          </Show>
+          <ExplorerAction
+            controls={props.history.controls}
+            matches={matches()}
+          />
         }
       >
         <Show
-          when={browser.line()}
+          when={props.history.controls.line}
           fallback={
             <HistoryResults
               history={props.history}
-              matches={browser.matches()}
-              totals={browser.totals()}
-              filter={props.history.filter ?? browser.localFilter()}
-              onFilter={props.history.onFilter ?? browser.setFilter}
-              searching={browser.searching()}
+              matches={matches()}
+              totals={totals()}
+              searching={searching()}
             />
           }
         >
           {(current) => (
             <HistoryExplorer
               line={current()}
-              change={browser.change}
-              records={browser.matches()}
+              change={props.history.controls.onLine}
+              records={matches()}
             >
               {records}
             </HistoryExplorer>
@@ -559,8 +590,6 @@ function HistoryBrowser(props: HistoryBrowserProps): JSX.Element {
 }
 
 function HistoryResults(props: {
-  filter: HistoryFilter;
-  onFilter: (filter: HistoryFilter) => void;
   history: GameHistoryScreenViewProps;
   matches: readonly GameHistoryRow[];
   totals: GameHistoryScreenViewProps['statistics'];
@@ -575,7 +604,8 @@ function HistoryResults(props: {
       />
       <Show
         when={
-          props.history.records.length >= FILTER_FROM || props.filter !== 'all'
+          props.history.records.length >= FILTER_FROM ||
+          props.history.controls.filter !== 'all'
         }
         fallback={
           <HistoryRecords
@@ -587,8 +617,8 @@ function HistoryResults(props: {
       >
         <ResultFilter
           teams={props.history.records.some((row) => row.outcome === 'team')}
-          filter={props.filter}
-          onFilter={props.onFilter}
+          filter={props.history.controls.filter}
+          onFilter={props.history.controls.onFilter}
         >
           {(shown) => (
             <FilteredResults

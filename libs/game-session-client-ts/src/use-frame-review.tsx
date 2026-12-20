@@ -51,6 +51,7 @@ export function useFrameReview(
       position: game.fen,
       moves: turns.moves(game.fen, '', played),
       viewer: model.mySide(),
+      privateHand: model.ownHand(),
       outcome: outcomeFor(game, model.mySide()),
     };
   };

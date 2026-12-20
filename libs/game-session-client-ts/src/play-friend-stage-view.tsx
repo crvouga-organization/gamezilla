@@ -29,6 +29,15 @@ import type { FramePlayProps } from './game-session-screen-view';
 
 type Props = FramePlayProps;
 
+function sharesBoard(props: Props): boolean {
+  return (
+    props.record?.turns !== false &&
+    [props.table.near, ...props.table.others].some(
+      (seat) => seat?.holder.kind === 'local'
+    )
+  );
+}
+
 function moverName(props: Props): string | null {
   const seats = [props.table.near, ...props.table.others].filter(
     (seat): seat is FramePlaySeat => seat !== null && seat.deciding
@@ -39,7 +48,7 @@ function moverName(props: Props): string | null {
 function PlayLine(props: { readonly session: Props }): JSX.Element {
   const status = (): Props['status'] => {
     const line = props.session.status;
-    if (line === null || !line.plainTurn) return line;
+    if (!line?.plainTurn || sharesBoard(props.session)) return line;
     if (line.actor === 'viewer') return { ...line, description: t`Your turn.` };
     const name = moverName(props.session);
     return name === null ? line : { ...line, description: t`${name} to move.` };
@@ -241,7 +250,9 @@ function StageStatusLine(props: { readonly session: Props }): JSX.Element {
           >
             {(line) => (
               <Show
-                when={moverName(props.session)}
+                when={
+                  sharesBoard(props.session) ? null : moverName(props.session)
+                }
                 fallback={<Trans>You're watching. {line().description}</Trans>}
               >
                 {(name) => <Trans>You're watching. {name()} to move.</Trans>}

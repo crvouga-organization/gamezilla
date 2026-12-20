@@ -57,6 +57,7 @@ const artByGame = new Map<string, GameTileMotif>([
   ['light-cycles', 'trails'],
   ['sokoban', 'crates'],
   ['quoridor', 'walls'],
+  ['quoridor-four', 'walls'],
   ['quoridor-hill', 'walls'],
   ['word-tiles-3', 'letters'],
   ['word-tiles-4', 'letters'],

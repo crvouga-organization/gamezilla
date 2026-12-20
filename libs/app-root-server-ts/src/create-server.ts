@@ -49,6 +49,7 @@ import {
   createRequestTelemetryMiddleware,
   takeRequestTraceId,
 } from './request-telemetry';
+import { createRewardApp } from './reward-route';
 import { createRoomApp } from './room-route';
 import type { ServerHosts } from './server-hosts';
 import { createServerHosts } from './server-hosts';
@@ -256,6 +257,7 @@ function mountFeatureRouters(
     .route('/', sync)
     .route('/', createPubSubApp(servers, env.events ?? undefined))
     .route('/', createRoomApp(servers.roomGrants))
+    .route('/', createRewardApp())
     .route('/', createBugReporterTrustApp());
 }
 

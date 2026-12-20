@@ -5,6 +5,7 @@ import {
 } from '@libs/hearts-shared-ts/hearts-ending';
 import {
   type HeartsPosition,
+  positionRules,
   type Seat,
   sideOfSeat,
 } from '@libs/hearts-shared-ts/hearts-position';
@@ -41,10 +42,18 @@ function outcome(ending: PracticeEnding, choice: Choice, name: Name) {
     if (other?.shooter === undefined) return result;
     const player = name(other.shooter);
     const alternative = cardLabel(other.card);
-    return t`${result} With ${alternative}, ${player} would shoot the moon.`;
+    return other.sweep === 'sun'
+      ? t`${result} With ${alternative}, ${player} would shoot the sun.`
+      : t`${result} With ${alternative}, ${player} would shoot the moon.`;
   }
   const shooter = name(choice.shooter);
-  const total = dealPoints(ending.position.format);
+  const rules = positionRules(ending.position);
+  const score = choice.scores[choice.shooter];
+  if (choice.sweep === 'sun')
+    return t`${result} ${shooter} shoots the sun and scores ${score}.`;
+  if (rules.jackOfDiamonds || rules.moon !== 'add')
+    return t`${result} ${shooter} shoots the moon and scores ${score}.`;
+  const total = dealPoints(rules);
   return t`${result} ${shooter} shoots the moon and scores 0. Everyone else adds ${total}.`;
 }
 
@@ -52,7 +61,10 @@ function comparison(ending: PracticeEnding, choice: Choice, name: Name) {
   const player = name(ending.seat);
   const actual = cardLabel(ending.actual.card);
   const scores = ending.choices
-    .map((option) => `${cardLabel(option.card)} +${option.score}`)
+    .map(
+      (option) =>
+        `${cardLabel(option.card)} ${option.score < 0 ? '' : '+'}${option.score}`
+    )
     .join(' · ');
   const verdict =
     choice === ending.best ? t`Lower deal score.` : t`Try the other card.`;

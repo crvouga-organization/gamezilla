@@ -7,6 +7,7 @@ import {
 type StoryEntry = {
   readonly id: string;
   readonly importPath: string;
+  readonly title?: string;
   readonly tags?: readonly string[];
 };
 
@@ -69,8 +70,11 @@ export function visualScenarios(story: StoryEntry) {
   const desktop = Number.parseInt(viewports.desktop.styles.width, 10);
   const tablet = Number.parseInt(viewports.tablet.styles.width, 10);
   const responsive =
-    /^(templates|layouts|screens)-/.test(story.id) ||
-    story.tags?.includes('viewport-responsive');
+    /^(templates|layouts|screens|space)-/.test(story.id) ||
+    story.title?.startsWith('Screens/') ||
+    story.title?.startsWith('Templates/') ||
+    story.tags?.includes('viewport-responsive') ||
+    story.tags?.includes('viewport-desktop');
   const widths = responsive ? [phone, desktop] : [phone];
   const heights: Record<number, number> = {
     [phone]: Number.parseInt(viewports.phone.styles.height, 10),

@@ -12,6 +12,7 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { dismissReviewReport } from './open-replay';
 
 test('Chess history opens the numbered PGN move, including a later occurrence of the same reply', async () => {
   await using s = await openConformanceHarness();
@@ -49,8 +50,7 @@ test('Chess history opens the numbered PGN move, including a later occurrence of
     expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(
       publicPosition(playedRulesOf(game).replay(history, ply))
     );
-    if (await ui.get('companion-review-report').isVisible())
-      await ui.key('escape');
+    await dismissReviewReport(ui);
     await ui.get(Handles.navBack).tap();
   }
   for (const query of [

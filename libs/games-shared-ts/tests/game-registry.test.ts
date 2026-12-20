@@ -22,6 +22,7 @@ test('the product registers Numberlink and Sokoban with puzzle capabilities and 
     'connect-four',
     'battleship',
     'quoridor',
+    'quoridor-four',
     'quoridor-hill',
     'word-tiles',
     'word-tiles-3',

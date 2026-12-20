@@ -93,9 +93,11 @@ export function expandVisualScenarios(story: {
     story.title?.startsWith('Screens/') === true ||
     story.title?.startsWith('Templates/') === true ||
     story.tags?.includes('viewport-responsive') === true;
-  const widths: number[] = responsive
-    ? [VIEWPORT_PHONE.width, VIEWPORT_DESKTOP.width]
-    : [VIEWPORT_PHONE.width];
+  const desktopOnly = story.tags?.includes('viewport-desktop') === true;
+  const widths: number[] =
+    responsive || desktopOnly
+      ? [VIEWPORT_PHONE.width, VIEWPORT_DESKTOP.width]
+      : [VIEWPORT_PHONE.width];
   if (story.id.startsWith('layouts-appframe')) {
     widths.push(VIEWPORT_TABLET.width);
   }
@@ -104,7 +106,6 @@ export function expandVisualScenarios(story: {
     [VIEWPORT_TABLET.width]: VIEWPORT_TABLET.height,
     [VIEWPORT_DESKTOP.width]: VIEWPORT_DESKTOP.height,
   };
-  const desktopOnly = story.tags?.includes('viewport-desktop') === true;
   const native = story.tags?.includes('viewport-native-height') === true;
   return widths
     .filter((width) => !desktopOnly || width >= MIN_DESKTOP_WIDTH)
@@ -141,7 +142,7 @@ export function resolvePresetConfig(preset: PresetMode): PresetConfig {
     case 'full':
       return {
         preset: 'full',
-        scope: 'screens',
+        scope: 'all',
         thumbnails: 24,
         vlmTopK: 10,
         regressionThreshold: 0.05,
@@ -150,7 +151,7 @@ export function resolvePresetConfig(preset: PresetMode): PresetConfig {
     case 'pr':
       return {
         preset: 'pr',
-        scope: 'screens',
+        scope: 'all',
         thumbnails: 12,
         vlmTopK: 8,
         regressionThreshold: 0.04,
@@ -159,7 +160,7 @@ export function resolvePresetConfig(preset: PresetMode): PresetConfig {
     case 'targeted':
       return {
         preset: 'targeted',
-        scope: 'screens',
+        scope: 'all',
         thumbnails: 10,
         vlmTopK: 5,
         regressionThreshold: 0.05,
@@ -188,6 +189,9 @@ export function matchChangedStoryIds(
 ): Set<string> {
   const normalizedChanged = changedFiles.map(normalizePath);
   const directFiles = new Set(normalizedChanged);
+  const onlyStories = normalizedChanged.every((path) =>
+    path.endsWith('.stories.tsx')
+  );
   const changedDirs = new Set(
     normalizedChanged.map(dirOf).filter((dir) => dir.length > 0)
   );
@@ -198,7 +202,10 @@ export function matchChangedStoryIds(
   );
   const matched = new Set<string>();
   for (const story of stories) {
-    const storyPath = normalizePath(story.importPath);
+    const storyPath = normalizePath(story.importPath)
+      .replace(/^\.\.\/\.\.\//, '')
+      .replace(/^\.\.\//, 'pkgs/');
+    if (onlyStories && !directFiles.has(storyPath)) continue;
     const storyDir = dirOf(storyPath);
     const storyPkg = packageRootOf(storyPath);
     if (

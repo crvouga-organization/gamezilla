@@ -9,6 +9,7 @@ import type {
   Square,
 } from '@pkgs/chess-board-core-shared-ts/types';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
+import type { PieceSetId } from './board-theme';
 
 export type ChessBoardArrival = {
   readonly before: string;
@@ -16,6 +17,7 @@ export type ChessBoardArrival = {
 };
 
 export type ChessBoardProps = {
+  variantStudy?: boolean | undefined;
   /**
    * Position FEN. When provided with optional `fenSyncKey`, re-syncs the local
    * rules instance on change. Moves still apply locally (optimistically) so
@@ -69,6 +71,7 @@ export type ChessBoardProps = {
   lastMove?: { readonly from: Square; readonly to: Square } | null | undefined;
   highlightLegalMoves?: boolean | undefined;
   theme?: Partial<BoardTheme> | undefined;
+  pieceSet?: PieceSetId | undefined;
   dataSet?: ComponentDataSet | undefined;
   cellFeedback?: Partial<Record<Square, CellFeedback>> | undefined;
   cellHighlights?: Partial<Record<Square, CellHighlight>> | undefined;
@@ -86,6 +89,6 @@ export type ChessBoardProps = {
   animations?: boolean | undefined;
   /** Slide duration in ms (default 150, chess.com's speed); 0 = snap. */
   animationDurationMs?: number | undefined;
-  premoves?: boolean | undefined;
+  premoves?: boolean | 'white' | 'black' | undefined;
   autoPromoteQueen?: boolean | undefined;
 };

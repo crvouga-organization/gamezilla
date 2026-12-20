@@ -8,7 +8,7 @@ import {
   Topics,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import type {
   GameHistoryRow,
   GameHistoryScreenViewProps,
@@ -283,13 +283,7 @@ export function Performance(props: {
   explore: JSX.Element;
   children: JSX.Element;
 }): JSX.Element {
-  const [local, setLocal] = createSignal<PerformanceView>(null);
-  const view = () =>
-    props.history.performance === undefined
-      ? local()
-      : props.history.performance;
-  const change = (next: PerformanceView) =>
-    (props.history.onPerformance ?? setLocal)(next);
+  const view = () => props.history.controls.performance;
   return (
     <>
       <Section purpose="quickActions">
@@ -307,7 +301,11 @@ export function Performance(props: {
             scope="item"
             dataSet={{ testid: 'history-compare' }}
             label={view() ? t`Close breakdown` : t`Compare results`}
-            run={() => change(view() ? null : { dimension: 'side' })}
+            run={() =>
+              props.history.controls.onPerformance(
+                view() ? null : { dimension: 'side' }
+              )
+            }
           />
         </Show>
         <Show when={!view()}>{props.explore}</Show>
@@ -327,7 +325,7 @@ export function Performance(props: {
             onSelect={props.history.onSelect}
             historyHasFormats={props.history.records.some((r) => r.variant)}
             view={current()}
-            change={change}
+            change={props.history.controls.onPerformance}
             rows={props.rows}
             records={props.records}
           />

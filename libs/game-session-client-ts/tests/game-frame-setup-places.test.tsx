@@ -122,7 +122,7 @@ function theLobbyPart4(): void {
 }
 
 function theLobbyPart5(): void {
-  test('the settings open separately and the private board stays inline', () => {
+  test('settings expand in place alongside the private board', () => {
     mountFrame(() =>
       setupProps({
         setup: hostSetup({
@@ -151,6 +151,11 @@ function theLobbyPart5(): void {
     expect(shown('game-session-setup-options')).toBe(false);
     fireEvent.click(screen.getByTestId('game-session-options'));
     expect(shown('game-session-setup-options')).toBe(true);
+    expect(
+      screen
+        .getByTestId('game-session-minutes')
+        .closest('[data-testid="game-session-content"]')
+    ).not.toBeNull();
     expect(shown('game-session-minutes')).toBe(true);
     fireEvent.click(screen.getByTestId('game-session-options-close'));
     expect(screen.getByTestId('game-session-setup-status').textContent).toBe(

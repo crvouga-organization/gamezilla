@@ -57,6 +57,7 @@ export const recommendedFriends = defineQuery({
     'friends_requests',
     'friends_reports',
     'spaces_users',
+    'chess_multiplayer_games',
     'client_config',
   ],
   result: recommendedFriendsResultSchema,

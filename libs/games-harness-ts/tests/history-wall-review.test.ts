@@ -1,9 +1,5 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import {
-  gameHistoryReviewPosition,
-  openGameHistoryRecord,
-} from '@libs/game-session-harness-ts/game-history-review';
+import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
 import {
   establishGameSession,
   playRemainingGameSessionMoves,
@@ -16,6 +12,7 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { openReplay } from './open-replay';
 
 async function resignAfterWalls(s: OpenHarness) {
   const game = turnConformanceGameOf({ id: 'quoridor' }, 'wall review').shared;
@@ -52,11 +49,7 @@ async function resignAfterWalls(s: OpenHarness) {
 test('Quoridor shows wall detours at the end of a resigned game in History', async () => {
   await using s = await openConformanceHarness();
   const position = await resignAfterWalls(s);
-  await s.apply(openGameHistory, 'alice');
-  await s.apply(openGameHistoryRecord, 'alice');
-  const ui = await s.read(actorUi, 'alice');
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
+  const ui = await openReplay(s, 'alice');
   const review = ui.get('game-history-board-review-walls');
   const summary = ui.get('game-history-review-move');
   expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(position);

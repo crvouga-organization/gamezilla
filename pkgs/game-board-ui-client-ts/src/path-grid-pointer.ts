@@ -1,6 +1,4 @@
 import type { PathTone } from '@pkgs/game-ui-client-ts/game-tile/board-art';
-import { definePrimitive } from '@ui-sdk/core';
-import { createParts } from '@ui-sdk/solid/primitive';
 import {
   hexAt,
   hexSegment,
@@ -9,6 +7,7 @@ import {
   watchTraceBounds,
 } from './path-grid-board/geometry';
 import type { LiveStroke } from './path-grid-board/live-stroke';
+import { wrapOvershootTarget } from './path-grid-board/wrap';
 
 export { pathGridSegment };
 export type PathGridTone = PathTone;
@@ -262,6 +261,7 @@ type PathGridSession = {
   origin: Point | null;
   raw: boolean;
   traced: boolean;
+  wrappedOut: boolean;
   lastCell: number;
   stopListening: () => void;
 };
@@ -307,6 +307,49 @@ function updateTap(ctx: PointerContext, sample: PointerEvent, raw: Point) {
     session.origin = null;
 }
 
+function handleWrapBoundary(
+  ctx: PointerContext,
+  raw: Point,
+  outside: boolean
+): boolean {
+  const { props, session } = ctx;
+  if (outside) {
+    if (session.wrappedOut) return true;
+    const wrapped = wrapOvershootTarget(props, raw, session.lastCell);
+    if (wrapped === null) return false;
+    session.lastCell = wrapped;
+    session.previous = {
+      x: (wrapped % props.columns) + 0.5,
+      y: Math.floor(wrapped / props.columns) + 0.5,
+    };
+    session.traced = true;
+    session.wrappedOut = true;
+    props.onTraceMove?.(wrapped, false);
+    return true;
+  }
+  if (!session.wrappedOut) return false;
+  session.wrappedOut = false;
+  session.previous = pathGridClamp(raw, props);
+  const reentry = cellAt(props, session.previous);
+  if (reentry !== null && reentry !== session.lastCell) {
+    session.lastCell = reentry;
+    props.onTraceMove?.(reentry, false);
+  }
+  return true;
+}
+
+function emitTraceCells(
+  ctx: PointerContext,
+  cells: readonly number[],
+  outside: boolean
+): void {
+  for (const cell of cells) {
+    ctx.session.lastCell = cell;
+    ctx.session.traced = true;
+    ctx.props.onTraceMove?.(cell, outside);
+  }
+}
+
 function traceSample(
   ctx: PointerContext,
   sample: PointerEvent,
@@ -319,14 +362,15 @@ function traceSample(
   if (raw.x === previous.x && raw.y === previous.y) return;
   updateTap(ctx, sample, raw);
   const outside = !insideGrid(raw, props);
+  if (handleWrapBoundary(ctx, raw, outside)) return;
   if (props.terrain?.hex) {
     const next = pathGridClamp(raw, props);
     session.previous = next;
-    for (const cell of hexSegment(props, previous, next, session.lastCell)) {
-      session.lastCell = cell;
-      session.traced = true;
-      props.onTraceMove?.(cell, outside);
-    }
+    emitTraceCells(
+      ctx,
+      hexSegment(props, previous, next, session.lastCell),
+      outside
+    );
     return;
   }
   const next = pathGridSettle(
@@ -337,14 +381,10 @@ function traceSample(
   );
   session.previous = next;
   if (
-    Math.floor(previous.x) === Math.floor(next.x) &&
-    Math.floor(previous.y) === Math.floor(next.y)
+    Math.floor(previous.x) !== Math.floor(next.x) ||
+    Math.floor(previous.y) !== Math.floor(next.y)
   )
-    return;
-  for (const cell of pathGridSegment(previous, next, props)) {
-    session.traced = true;
-    props.onTraceMove?.(cell, outside);
-  }
+    emitTraceCells(ctx, pathGridSegment(previous, next, props), outside);
 }
 
 function stampStroke(stroke: LiveStroke | undefined, time: number) {
@@ -410,6 +450,7 @@ function beginTrace(ctx: PointerContext, event: PointerEvent): void {
   session.lastCell = cell;
   session.raw = false;
   session.traced = false;
+  session.wrappedOut = false;
   session.stopListening = listenDuringTrace(ctx, event);
   captureTrace(ctx, event);
   if (event.pointerType === 'touch')
@@ -450,6 +491,7 @@ export function createPathGridPointer(
       previous: null,
       raw: false,
       traced: false,
+      wrappedOut: false,
       lastCell: -1,
       stopListening: () => undefined,
     },
@@ -465,76 +507,3 @@ export function createPathGridPointer(
     },
   };
 }
-
-function traceState(options: { board: PathGridBoardProps }) {
-  return {
-    disabled: options.board.disabled === true,
-    available: !!options.board.onTraceStart,
-  };
-}
-
-function pathCells(board: PathGridBoardProps) {
-  return Array.from({ length: board.rows * board.columns }, (_, index) => ({
-    value: String(index),
-    label: board.cellLabel(index),
-    index,
-  }));
-}
-
-const trace = definePrimitive({
-  name: 'path-grid',
-  options: { board: 'value' },
-  state: traceState,
-  sync: traceState,
-  api: (context) => {
-    function writable() {
-      const board = context.options().board;
-      if (board.disabled || !board.onTraceStart)
-        throw new Error('This path is read-only.');
-      return board;
-    }
-    function index(board: PathGridBoardProps, value: unknown) {
-      const cell = pathCells(board).find(
-        (cell) =>
-          cell.value === value || cell.index === value || cell.label === value
-      );
-      if (!cell) throw new Error('Choose a cell on the current board.');
-      return cell.index;
-    }
-    return {
-      cells: () => pathCells(context.options().board),
-      beginPath(value: unknown) {
-        const board = writable();
-        board.onTraceStart?.(index(board, value));
-      },
-      extendPath(value: unknown) {
-        const board = writable();
-        board.onTraceMove?.(index(board, value));
-      },
-      finishPath() {
-        writable().onTraceEnd?.();
-      },
-      cancelPath() {
-        writable().onTraceCancel?.('interrupted');
-      },
-      clearPathAt(value: unknown) {
-        const board = writable();
-        if (!board.onCellKey?.('Delete', index(board, value)))
-          throw new Error('This board does not clear paths.');
-      },
-    };
-  },
-  agent: {
-    actions: [
-      'beginPath',
-      'extendPath',
-      'finishPath',
-      'cancelPath',
-      'clearPathAt',
-    ],
-    items: (api) => api.cells(),
-    shown: (state) => state.available,
-  },
-  slots: (slot) => ({ root: slot({}) }),
-});
-export const { Root: TraceSurface } = createParts(trace, { root: 'div' });

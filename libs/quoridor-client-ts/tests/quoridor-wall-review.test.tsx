@@ -3,25 +3,21 @@ import {
   quoridorHillRules,
   quoridorRules,
 } from '@libs/quoridor-shared-ts/quoridor-rules';
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { QuoridorBoard } from '../src/quoridor-board';
-import {
-  quoridorGameClient,
-  quoridorHillGameClient,
-} from '../src/quoridor-game-client';
 
 type ReviewOptions = {
   completedPly?: number;
   line?: string;
   aborted?: boolean;
   interactive?: boolean;
-  log?: readonly string[];
+  log?: readonly (string | undefined)[];
 };
 
 function reviewActions(hill: boolean, options: ReviewOptions) {
@@ -31,26 +27,38 @@ function reviewActions(hill: boolean, options: ReviewOptions) {
   return (options.line ?? line).split(' ').slice(0, options.completedPly);
 }
 
+function recordedLog(
+  shown: readonly RecordedMove[],
+  log: readonly (string | undefined)[]
+) {
+  return log.map((action, index) => {
+    const { before = '', after = '', label = '' } = shown[index] ?? {};
+    return action === undefined
+      ? { before, after, label }
+      : { before, after, label, action };
+  });
+}
+
 function mount(
   mode: 'classic' | 'hill',
   source: 'local' | 'matched' | 'missing',
   options: ReviewOptions = {}
 ) {
-  const hill = mode === 'hill';
-  const client = hill ? quoridorHillGameClient : quoridorGameClient;
-  const rules = hill ? quoridorHillRules : quoridorRules;
-  const actions = reviewActions(hill, options);
+  const rules = mode === 'hill' ? quoridorHillRules : quoridorRules;
+  const actions = reviewActions(mode === 'hill', options);
   const position = rules.replay(actions, actions.length);
   const moves = rules.moves(position, '', []);
   const [ply, seek] = createSignal(moves.length);
-  const history =
-    source === 'matched'
-      ? moves.map((move) => present(move.action, 'public action'))
-      : actions;
-  const log =
-    client.presentation.reviewPublicActions && source !== 'missing'
-      ? () => options.log ?? history.slice(0, ply())
-      : undefined;
+  let reads = 0;
+  const history = () => {
+    reads++;
+    if (source === 'missing') return undefined;
+    const shown = moves.slice(0, ply());
+    if (options.log) return recordedLog(shown, options.log);
+    return source === 'local'
+      ? shown
+      : shown.map((move) => ({ ...move, label: 'Recorded move' }));
+  };
   const { clock, timers } = createHarnessClock();
   const sent: string[] = [];
   const view = renderWithI18n(() => (
@@ -58,7 +66,7 @@ function mount(
       <TaskContext>
         <QuoridorBoard
           position={moves[ply() - 1]?.after ?? rules.initial()}
-          publicActions={log}
+          playedMoves={history()}
           completedReplay={
             options.aborted
               ? false
@@ -83,7 +91,7 @@ function mount(
     fireEvent.click(view.getByRole('button', { name }));
     flush();
   };
-  return { view, click, seek, sent };
+  return { view, click, seek, sent, reads: () => reads };
 }
 
 test('Classic switches the selected route and board before and after a wall', () => {
@@ -180,7 +188,13 @@ test('live and waiting boards hide detours even with a valid wall history', () =
 });
 
 test('an early ending requires a complete public log matching the position', () => {
-  for (const log of [[], ['d4h'], ['d4h', 'bad'], ['d4h', 'd9']]) {
+  for (const log of [
+    [],
+    ['d4h'],
+    ['d4h', 'bad'],
+    ['d4h', undefined],
+    ['d4h', 'd9'],
+  ]) {
     const { view } = mount('classic', 'local', { completedPly: 2, log });
     expect(view.queryByTestId('race-review-walls')).toBeNull();
     view.unmount();
@@ -262,4 +276,51 @@ test('live, aborted and unverified records never offer retries', () => {
   const { view } = mount('classic', 'missing', { line: classicRetry });
   expect(view.queryByTestId('race-tactics')).toBeNull();
   view.unmount();
+});
+
+test('a Mini replay shares its public log between retry and wall review', () => {
+  const actions = 'b2h d5 d1 d4 d2 e4 d3 e5 d4 e4 c4'.split(' ');
+  const position = `quoridor:2:classic:5:2:${actions.join(',')}`;
+  const moves = quoridorRules.moves(position, '', []);
+  const { clock, timers } = createHarnessClock();
+  let reads = 0;
+  const history = () => {
+    reads++;
+    return moves;
+  };
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <TaskContext>
+        <QuoridorBoard
+          position={position}
+          playedMoves={history()}
+          completedReplay
+          orientation="white"
+          interactive={false}
+          syncKey={0}
+          testId="mini"
+          setup={null}
+          hand={null}
+          committed={[]}
+          commitment={null}
+          onAction={() => undefined}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  expect(view.getByTestId('mini-tactics')).toBeTruthy();
+  fireEvent.click(view.getByTestId('mini-review-walls'));
+  flush();
+  const dialog = view.getByRole('dialog');
+  expect(dialog.querySelectorAll('[data-cell]')).toHaveLength(25);
+  expect(reads).toBe(1);
+  view.unmount();
+});
+
+test('active and aborted boards leave the move log unread', () => {
+  for (const options of [{ interactive: true }, { aborted: true }]) {
+    const { view, reads } = mount('classic', 'matched', options);
+    expect(reads()).toBe(0);
+    view.unmount();
+  }
 });

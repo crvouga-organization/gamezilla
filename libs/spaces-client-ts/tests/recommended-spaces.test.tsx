@@ -83,7 +83,8 @@ test('Discover filters the ranked list by friend hosts and joined friends and ke
   expect(container.textContent).toContain(
     '1 joined · Hosted by your friend morgan'
   );
-  expect(container.textContent).toContain('4 joined · Austin');
+  expect(container.textContent).toContain('4 joined · morgan hosts');
+  expect(container.textContent).not.toMatch(/Austin|nearby/i);
   expect(container.textContent).toContain('3 joined, including 2 friends');
   expect(container.textContent).not.toMatch(
     /active now|online|playing now|friends inside/i

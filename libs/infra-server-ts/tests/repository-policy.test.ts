@@ -73,7 +73,15 @@ test('main requires verified PRs without approvals a solo maintainer cannot give
     { context: 'factory-scope', integration_id: 15368 },
     { context: 'verify:end', integration_id: 15368 },
   ]);
-  expect(repository).not.toContain('required_code_scanning {');
+  const main = repository
+    .split('resource "github_repository_ruleset" "main"')[1]
+    ?.split('resource "')[0];
+  const scanning = main?.match(
+    /required_code_scanning\s*\{\s*required_code_scanning_tool\s*\{([^}]*)\}/
+  )?.[1];
+  expect(scanning).toMatch(/\btool\s*=\s*"CodeQL"/);
+  expect(scanning).toMatch(/\balerts_threshold\s*=\s*"none"/);
+  expect(scanning).toMatch(/\bsecurity_alerts_threshold\s*=\s*"none"/);
   const bypasses = [...repository.matchAll(/bypass_actors\s*\{([^}]*)\}/g)].map(
     (match) => match[1]?.replace(/\s+/g, ' ').trim()
   );

@@ -215,6 +215,20 @@ test('a human starting the next round can undo just the winning move', () => {
   expectRestored(before, table);
 });
 
+test('a delayed takeback cannot undo a later bot cycle or a replay at the same ply', () => {
+  const table = start('chess');
+  table.move('e2e4');
+  const first = table.bot('e7e5');
+  table.move('g1f3');
+  const second = table.bot('b8c6');
+  table.refuse('alice', first.revision);
+  expectRestored(first, table);
+  table.move('g1f3');
+  table.bot('b8c6');
+  table.refuse('alice', second.revision);
+  expectRestored(first, table);
+});
+
 test('a delayed bot wake cannot play at a reused ply after one or more rewinds', () => {
   const table = start('chess');
   for (const action of ['e2e4', 'd2d4']) {

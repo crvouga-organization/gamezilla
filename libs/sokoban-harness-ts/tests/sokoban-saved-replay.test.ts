@@ -28,6 +28,8 @@ function reviewSavedMoves() {
   click('sokoban-review');
   const summary = () => screen.getByTestId('sokoban-review-move').textContent;
   expect(summary()).toContain('Move 0 of 9 · Pushes 0 of 4');
+  expect(screen.getByText('Your walk · right, left, right')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Previous move' })).toBeDisabled();
   expect(
     screen.getByTestId('sokoban-previous-push').hasAttribute('disabled')
   ).toBe(true);
@@ -51,6 +53,13 @@ function reviewSavedMoves() {
   expect(screen.getByTestId('sokoban-next-push').hasAttribute('disabled')).toBe(
     true
   );
+  expect(screen.getByRole('button', { name: 'Next move' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Previous move' }));
+  flush();
+  expect(summary()).toContain('Move 8 of 9');
+  fireEvent.click(screen.getByRole('button', { name: 'Show starting board' }));
+  flush();
+  expect(summary()).toContain('Move 0 of 9');
   click('sokoban-review-close');
 }
 

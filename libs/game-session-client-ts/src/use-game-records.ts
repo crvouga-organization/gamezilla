@@ -4,15 +4,16 @@ import {
   type MultiplayerGame,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
+import { decodeTurnTimes } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import {
   multiplayerOwner,
   multiplayerSides,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { timeControlOf } from '@libs/game-matchmaking-shared-ts/time-control';
-import { decodeTurnTimes } from '@libs/game-matchmaking-shared-ts/turn-times';
 import {
   GameSessionHandsAttr,
   ownGameSessionHand,
+  ownPrivateChoices,
 } from '@libs/game-session-shared-ts/game-session-hands';
 import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
 import {
@@ -61,6 +62,7 @@ export type GameHistoryRecord = {
   readonly winners: readonly GameSide[];
   readonly reason: string;
   readonly moves: readonly RecordedMove[];
+  readonly privateChoices?: ReturnType<typeof ownPrivateChoices>;
   readonly setup: string | null;
   readonly hand: string | null;
   readonly endedAt: string | null;
@@ -103,12 +105,7 @@ function matchPool(namespace: string | undefined) {
 
 function savedFilter(ids: readonly string[] | null) {
   if (ids === null) return sql``;
-  if (!ids.length) return sql`AND 1 = 0`;
-  const escaped = ids.map((id) =>
-    id.replaceAll('%', '%25').replaceAll('|', '%7C')
-  );
-  const keys = '|' + escaped.join('|') + '|';
-  return sql`AND instr(${keys}, '|' || replace(replace(id, '%', '%25'), '|', '%7C') || '|') > 0`;
+  return sql`AND id IN (SELECT saved.atom FROM json_each(${JSON.stringify(ids)}) AS saved)`;
 }
 
 export function createFinishedMatches(
@@ -382,6 +379,7 @@ function customRecords(
         g,
         context.myId
       ),
+      privateChoices: ownPrivateChoices(context.hands, g, context.myId),
       hand: ownGameSessionHand(
         GameSessionHandsAttr(context.hands),
         g,

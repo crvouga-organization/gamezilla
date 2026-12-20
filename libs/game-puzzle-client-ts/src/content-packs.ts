@@ -1,8 +1,13 @@
 import {
   type AttemptLibrary,
-  chooseAttemptOpening,
+  newestFirst,
+  projectAttemptPosition,
 } from '@libs/game-puzzle-shared-ts/attempt-library';
-import { isBundledContent } from '@libs/game-puzzle-shared-ts/bundled-content';
+import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
+import {
+  BUNDLED_OWNER_ID,
+  isBundledContent,
+} from '@libs/game-puzzle-shared-ts/bundled-content';
 import {
   type ContentLibrary,
   discoverContent,
@@ -10,8 +15,10 @@ import {
 import { decodePackDefinition } from '@libs/game-puzzle-shared-ts/content-pack';
 import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
 import {
+  indexedPackProgress,
+  indexPacks,
+  type PackIndex,
   type PackPuzzleProgress,
-  packProgress,
 } from '@libs/game-puzzle-shared-ts/pack-progress';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 
@@ -29,7 +36,11 @@ export function shippedPacks(
   );
   return discoverContent(content, gameId)
     .filter(
-      (edition) => edition.kind === 'pack' && isBundledContent(edition.id)
+      (edition) =>
+        edition.kind === 'pack' &&
+        edition.owner_id === BUNDLED_OWNER_ID &&
+        edition.game_id === gameId &&
+        isBundledContent(edition.id)
     )
     .sort(
       (a, b) =>
@@ -40,6 +51,30 @@ export function shippedPacks(
     );
 }
 
+export function shippedPackItems(packs: readonly ContentRevision[]) {
+  return packs.flatMap((pack) => {
+    const items = decodePackDefinition(pack.definition)?.items ?? [];
+    return items.map((item) => ({ pack, item }));
+  });
+}
+
+export function matchesPackItem(
+  choice: ReturnType<typeof shippedPackItems>[number],
+  puzzle: ContentRevision | undefined,
+  game: PuzzleContent
+): puzzle is ContentRevision {
+  const { pack, item } = choice;
+  return (
+    puzzle !== undefined &&
+    puzzle.kind === 'puzzle' &&
+    puzzle.document_id === item.puzzleId &&
+    puzzle.game_id === pack.game_id &&
+    puzzle.owner_id === BUNDLED_OWNER_ID &&
+    puzzle.deleted_at === null &&
+    puzzle.rules_version === game.rulesVersion
+  );
+}
+
 export function nextPackAfter(args: {
   readonly content: ContentLibrary;
   readonly play: AttemptLibrary;
@@ -47,85 +82,59 @@ export function nextPackAfter(args: {
   readonly packRevisionId: string;
 }): ContentRevision | null {
   const packs = shippedPacks(args.content, args.gameId);
+  const index = indexPacks(args.content, args.play);
   const at = packs.findIndex((pack) => pack.id === args.packRevisionId);
   const after = [...packs.slice(at + 1), ...packs.slice(0, Math.max(at, 0))];
   return (
     after.find((pack) => {
-      const progress = packProgress({
-        content: args.content,
-        play: args.play,
-        packRevisionId: pack.id,
-      });
+      const progress = indexedPackProgress(index, pack.id);
       return progress !== null && progress.total > 0 && !progress.complete;
     }) ?? null
   );
 }
 
-function belongsToPack(
-  pack: ContentRevision,
-  puzzle: ContentRevision,
-  attempt: AttemptLibrary['attempts'][number]
+function solvedBoard(
+  index: PackIndex,
+  attempt: ContentAttempt,
+  game: PuzzleContent,
+  definition: string
 ) {
+  const position = index.positions.get(attempt.current_position_id);
   return (
-    puzzle.kind === 'puzzle' &&
-    puzzle.deleted_at === null &&
-    puzzle.game_id === pack.game_id &&
-    attempt.game_id === pack.game_id &&
-    attempt.puzzle_id === puzzle.document_id &&
-    puzzle.rules_version === attempt.rules_version &&
-    decodePackDefinition(pack.definition)?.items.some(
-      (item) =>
-        item.revisionId === puzzle.id && item.puzzleId === puzzle.document_id
-    )
+    position && projectAttemptPosition({ position, game, definition })?.complete
   );
 }
 
-export function currentAttempt(
-  attempt: AttemptLibrary['attempts'][number],
-  owner: string,
+export function recentPackPuzzle(
+  packs: readonly ContentRevision[],
+  index: PackIndex,
   game: PuzzleContent
 ) {
-  return (
-    attempt.owner_id === owner &&
-    attempt.deleted_at === null &&
-    attempt.mode === 'ordinary' &&
-    attempt.rules_version === game.rulesVersion
-  );
-}
-
-export function recentPackPuzzle(args: {
-  packs: readonly ContentRevision[];
-  play: AttemptLibrary;
-  content: ContentLibrary;
-  game: PuzzleContent;
-  owner: string;
-}) {
-  const { packs, play, content, game, owner } = args;
-  if (!play.attempts.length) return undefined;
-  const credited = new Set(
-    play.completions.map((row) => row.puzzle_revision_id)
-  );
-  const editions = new Map(content.revisions.map((row) => [row.id, row]));
-  for (const attempt of play.attempts) {
+  let recent:
+    | {
+        packId: string;
+        puzzle: ContentRevision;
+        attempt: ContentAttempt;
+      }
+    | undefined;
+  const played = packs.filter((pack) => index.byPack.has(pack.id));
+  for (const choice of shippedPackItems(played)) {
+    const id = choice.item.revisionId;
+    if (!id || index.completed.has(id)) continue;
+    const packId = choice.pack.id;
+    const attempt = index.byPack.get(packId)?.get(id);
+    if (!attempt || (recent && newestFirst(attempt, recent.attempt) >= 0))
+      continue;
+    const puzzle = index.revisions.get(id);
     if (
-      !currentAttempt(attempt, owner, game) ||
-      credited.has(attempt.source_id)
+      attempt.puzzle_id !== choice.item.puzzleId ||
+      !matchesPackItem(choice, puzzle, game)
     )
       continue;
-    const pack = packs.find((entry) => entry.id === attempt.pack_revision_id);
-    const puzzle = editions.get(attempt.source_id);
-    if (!pack || !puzzle || !belongsToPack(pack, puzzle, attempt)) continue;
-    const opening = chooseAttemptOpening({
-      content,
-      play,
-      game,
-      revisionId: puzzle.id,
-      packRevisionId: pack.id,
-    });
-    if (opening.kind === 'resume' && opening.attemptId === attempt.id)
-      return { packId: pack.id, puzzle };
+    if (solvedBoard(index, attempt, game, puzzle.definition)) continue;
+    recent = { packId, puzzle, attempt };
   }
-  return undefined;
+  return recent;
 }
 
 export function packSegments(pack: {

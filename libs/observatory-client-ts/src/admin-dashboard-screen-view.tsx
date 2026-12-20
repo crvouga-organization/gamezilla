@@ -16,6 +16,7 @@ import { Show } from 'solid-js';
 export type AdminDashboardScreenViewProps = {
   readonly reports?: JSX.Element;
   /** Set when the person may not administer; replaces the dashboard. */
+  readonly reports?: JSX.Element;
   readonly denial?: DenialView | undefined;
   /** Absent when the person may not open the observatory; hides its row. */
   readonly onObservatory?: (() => void) | undefined;

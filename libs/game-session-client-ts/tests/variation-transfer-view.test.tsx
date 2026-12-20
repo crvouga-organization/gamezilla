@@ -6,7 +6,6 @@ import { ClipboardProvider } from '@pkgs/device-client-ts/solid';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
-import type { SavedVariation } from '../src/analysis-notebook';
 import { createAnalysisLine } from '../src/companion-analysis';
 import { VariationTransfer } from '../src/variation-transfer-view';
 
@@ -34,7 +33,8 @@ function mount(
   writeText: (text: string) => Promise<void> = () => Promise.resolve()
 ) {
   const { clock, timers } = createHarnessClock();
-  const restored: SavedVariation[] = [];
+  const restored: number[] = [];
+  const played: string[] = [];
   const line = createAnalysisLine(
     {
       viewer: 'white',
@@ -51,6 +51,7 @@ function mount(
         initial: () => 'start',
         legal: () => ['a', 'b'],
         play: (_, action) => {
+          played.push(action);
           if (action !== 'a' && action !== 'b') return null;
           return {
             position: action,
@@ -74,10 +75,9 @@ function mount(
         <ClipboardProvider value={{ writeText }}>
           <VariationTransfer
             line={line}
-            index={0}
             restore={(entry) => {
-              restored.push(entry);
-              return line.restore(entry.actions);
+              restored.push(entry.index);
+              return line.restore(entry);
             }}
           />
         </ClipboardProvider>
@@ -86,7 +86,8 @@ function mount(
   ));
   expect(screen.queryByTestId('companion-line-code')).toBeNull();
   press('share');
-  return { line, restored };
+  played.length = 0;
+  return { line, restored, played };
 }
 
 function copyStatus(status: string) {
@@ -151,8 +152,17 @@ test('an invalid continuation leaves the selection alone until a corrected code 
   edit(code('b', 'a'));
   expect(screen.queryByTestId('companion-line-invalid')).toBeNull();
   press('open');
-  expect(restored).toEqual([
-    { index: 0, before: 'start', actions: ['b', 'a'] },
-  ]);
+  expect(restored).toEqual([0]);
   expect(field('code').textContent).toBe(code('b', 'a'));
+});
+
+test('opening a shared line plays each action once through the updated share preview', () => {
+  const { line, played } = mount();
+  const actions = Array.from({ length: 128 }, (_, i) => (i % 2 ? 'a' : 'b'));
+  edit(code(...actions));
+  press('open');
+  expect(played).toHaveLength(actions.length);
+  expect(played).toEqual(actions);
+  expect(line.path().map((move) => move.action)).toEqual(actions);
+  expect(field('code').textContent).toBe(code(...actions));
 });

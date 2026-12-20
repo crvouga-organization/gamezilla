@@ -9,6 +9,7 @@ import {
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { openConformanceHarness } from '../../conformance-world';
+import { dismissReviewReport } from '../../open-replay';
 import { forEveryTurnGame } from '../game-suite';
 
 forEveryTurnGame(
@@ -40,8 +41,7 @@ forEveryTurnGame(
       expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(
         publicPosition(expected)
       );
-      if (await ui.get('companion-review-report').isVisible())
-        await ui.key('escape');
+      await dismissReviewReport(ui);
       await ui.get(Handles.navBack).tap();
       await result.expect.visible();
     }, 120_000);

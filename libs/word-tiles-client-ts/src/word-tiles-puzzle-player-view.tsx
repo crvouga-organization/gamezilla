@@ -15,6 +15,7 @@ import {
   withinInventory,
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
 import { replayRelay } from '@libs/word-tiles-shared-ts/word-tiles-relay';
+import type { ScoringPlay } from '@libs/word-tiles-shared-ts/word-tiles-review';
 import { t } from '@lingui/core/macro';
 import {
   BlankChoice,
@@ -47,6 +48,7 @@ import {
   notifyDraftPlacementChange,
   useWordRejectedCue,
 } from './word-tiles-draft';
+import { PracticeFeedback, PracticeProgress } from './word-tiles-practice';
 import { bonusLabels, lastMove, tilePoints } from './word-tiles-preferences';
 import { previewCandidate } from './word-tiles-preview';
 import { PuzzleBonusContext } from './word-tiles-puzzle-bonus-context';
@@ -54,12 +56,18 @@ import {
   PuzzlePlacementFeedback,
   UnreadablePuzzle,
 } from './word-tiles-puzzle-feedback';
-import { WordTilesPuzzleStatus } from './word-tiles-puzzle-status';
+import {
+  PuzzleLexiconNotice,
+  WordTilesPuzzleStatus,
+} from './word-tiles-puzzle-status';
 import { RelayStatus } from './word-tiles-relay-status';
 import { letterRules } from './word-tiles-turn';
 
 export function framePosition(puzzle: WordTilesPuzzle): WordTilesPosition {
-  return { ...newPosition(2, puzzle.lexicon), board: puzzle.board };
+  return {
+    ...newPosition(2, puzzle.lexicon, puzzle.ruleset),
+    board: puzzle.board,
+  };
 }
 
 export function puzzleAction(
@@ -71,7 +79,7 @@ export function puzzleAction(
     .slice(5)
     .split('.')
     .map((entry) => {
-      const match = /^([a-o]\d{1,2})=(\d+)([A-Z]?)$/.exec(entry);
+      const match = /^([a-u]\d{1,2})=(\d+)([A-Z]?)$/.exec(entry);
       const index = match === null ? -1 : ids.indexOf(Number(match[2]));
       return match === null || index < 0
         ? null
@@ -86,10 +94,12 @@ type PuzzleBoardProps = {
   state: string;
   lexicon: LexiconState;
   shellOffersWayOn?: boolean | undefined;
-  onAction: (action: string) => void;
   onRetryLexicon: () => void;
   onReturnToLibrary: () => void;
-};
+} & (
+  | { practice?: never; onAction: (action: string) => void }
+  | { practice: { play: ScoringPlay; testId: string }; onAction?: never }
+);
 
 function createPuzzleFrame(props: PuzzleBoardProps) {
   const relay = createMemo(() => {
@@ -143,21 +153,15 @@ function submitPuzzleCandidate(
 ): void {
   const proposal = candidateProposal(candidate);
   const action = proposal === null ? null : puzzleAction(proposal, ids);
-  if (action === null) return;
+  if (action === null || !onAction) return;
   if (candidate.placed.length === 7) cues.play('combo');
   onAction(action);
 }
 
 function createPuzzleBoard(props: PuzzleBoardProps) {
   const recent = lastMove.use();
-  const { relay, current } = createPuzzleFrame(props);
-  const ids = createMemo(() => rackTileIds(current().rack));
-  const hand = () => ids().join(',');
-  const base = () => encodePosition(framePosition(current()));
-  const [candidate, setCandidate] = createSignal<Candidate>(() => {
-    void props.state;
-    return newCandidate(base(), hand());
-  });
+  const { relay, current, ids, candidate, setCandidate } =
+    createPuzzleDraft(props);
   const preview = createMemo(() =>
     previewCandidate(framePosition(current()), candidate(), props.lexicon)
   );
@@ -165,9 +169,10 @@ function createPuzzleBoard(props: PuzzleBoardProps) {
   const progress = () => puzzleProgress(props.state);
   const target = () => props.puzzle.target;
   const complete = () =>
-    props.puzzle.nextRacks
+    !props.practice &&
+    (props.puzzle.nextRacks
       ? Boolean(relay()?.finished && (relay()?.total ?? 0) >= target())
-      : (progress().score ?? 0) >= target();
+      : (progress().score ?? 0) >= target());
   const finished = () => relay()?.finished ?? complete();
   const editable = () =>
     !props.disabled &&
@@ -181,9 +186,12 @@ function createPuzzleBoard(props: PuzzleBoardProps) {
   });
   const cells = createDraftCells(shownPosition, candidate, editable, () => {
     const last = relay()?.moves.at(-1);
-    return last && recent()
-      ? formatAction({ kind: 'place', placed: last.placed, end: null })
-      : null;
+    if (!last || !recent()) return null;
+    const { placed } = last;
+    return formatAction(
+      { kind: 'place', placed, end: null },
+      props.puzzle.ruleset
+    );
   });
   const tiles = createMemo(() => rackTiles(candidate(), editable()));
   const submit = () =>
@@ -209,6 +217,7 @@ function createPuzzleBoard(props: PuzzleBoardProps) {
 }
 
 function PuzzleBlank(props: {
+  testId: string;
   state: Pick<
     ReturnType<typeof createPuzzleBoard>,
     'candidate' | 'setCandidate' | 'cells' | 'target' | 'editable'
@@ -221,7 +230,7 @@ function PuzzleBlank(props: {
     >
       <BlankChoice
         bonuses={bonuses()}
-        testId="word-tiles-puzzle"
+        testId={props.testId}
         cells={props.state.cells()}
         index={props.state.candidate().blankAt ?? 0}
         summary={t`Target: ${props.state.target()} points`}
@@ -307,7 +316,8 @@ function PuzzleFeedback(props: {
           .cells()
           .find(
             (cell) =>
-              parseCell(cell.id) === props.state.candidate().placed.at(-1)?.cell
+              parseCell(cell.id, Math.sqrt(props.state.cells().length)) ===
+              props.state.candidate().placed.at(-1)?.cell
           )}
       />
     </Section>
@@ -342,12 +352,58 @@ function TurnProgress(data: {
         shellOffersWayOn={data.puzzle.shellOffersWayOn}
         onRetryLexicon={data.puzzle.onRetryLexicon}
         onReturnToLibrary={data.puzzle.onReturnToLibrary}
-        onUndo={() => data.puzzle.onAction('rewind')}
+        onUndo={() => data.puzzle.onAction?.('rewind')}
       />
     </Show>
   );
 }
-function PuzzleBoard(props: PuzzleBoardProps): JSX.Element {
+function puzzleControls(props: PuzzleBoardProps, state: PuzzleBoardState) {
+  return {
+    get commands() {
+      return (
+        <Show
+          when={props.practice}
+          fallback={<PuzzleActions state={state} lexicon={props.lexicon} />}
+        >
+          <Action
+            label={t`Recall tiles`}
+            disabled={!state.candidate().placed.length}
+            run={state.clear}
+          />
+        </Show>
+      );
+    },
+    get response() {
+      return (
+        <Show
+          when={props.practice}
+          fallback={<PuzzleFeedback state={state} lexicon={props.lexicon} />}
+        >
+          {(practice) => (
+            <Show
+              when={props.lexicon.status === 'ready'}
+              fallback={
+                <PuzzleLexiconNotice
+                  hidden={false}
+                  lexicon={props.lexicon}
+                  onRetryLexicon={props.onRetryLexicon}
+                />
+              }
+            >
+              <PracticeFeedback
+                play={practice().play}
+                preview={state.preview()}
+              />
+            </Show>
+          )}
+        </Show>
+      );
+    },
+  };
+}
+
+export function PuzzleBoard(props: PuzzleBoardProps): JSX.Element {
+  const testId = () => props.practice?.testId ?? 'word-tiles-puzzle';
   const state = createPuzzleBoard(props);
   const points = tilePoints.use();
   const bonuses = bonusLabels.use();
@@ -365,7 +421,7 @@ function PuzzleBoard(props: PuzzleBoardProps): JSX.Element {
       points={points()}
       bonuses={bonuses()}
       finished={state.finished()}
-      testId="word-tiles-puzzle"
+      testId={testId()}
       turn={{
         get letters() {
           return state.tiles();
@@ -373,19 +429,22 @@ function PuzzleBoard(props: PuzzleBoardProps): JSX.Element {
         get rules() {
           return rules();
         },
-        controls: {
-          get commands() {
-            return <PuzzleActions state={state} lexicon={props.lexicon} />;
-          },
-          get response() {
-            return <PuzzleFeedback state={state} lexicon={props.lexicon} />;
-          },
-        },
+        controls: puzzleControls(props, state),
       }}
-      progress={<TurnProgress puzzle={props} state={state} />}
+      progress={
+        props.practice ? (
+          <PracticeProgress
+            play={props.practice.play}
+            back={props.onReturnToLibrary}
+          />
+        ) : (
+          <TurnProgress puzzle={props} state={state} />
+        )
+      }
       blank={
         <Show when={!complete()}>
           <PuzzleBlank
+            testId={testId()}
             state={{ candidate, setCandidate, cells, target, editable }}
           />
         </Show>
@@ -436,4 +495,16 @@ export function WordTilesPuzzlePlayerView(
       )}
     </Show>
   );
+}
+
+function createPuzzleDraft(props: PuzzleBoardProps) {
+  const { relay, current } = createPuzzleFrame(props);
+  const ids = createMemo(() => rackTileIds(current().rack));
+  const hand = () => ids().join(',');
+  const base = () => encodePosition(framePosition(current()));
+  const [candidate, setCandidate] = createSignal<Candidate>(() => {
+    void props.state;
+    return newCandidate(base(), hand());
+  });
+  return { relay, current, ids, candidate, setCandidate };
 }

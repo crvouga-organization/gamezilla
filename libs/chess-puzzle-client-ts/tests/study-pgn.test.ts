@@ -1,14 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { moveLabel } from '../src/study-annotation';
-import { isBook, MAX_PLIES } from '../src/study-book';
-import { START, tactics, trace } from '../src/study-lines';
-import { COMMENT_LIMIT } from '../src/study-notes';
+import { isBook } from '@libs/chess-study-client-ts/study-book';
+import { START, tactics, trace } from '@libs/chess-study-client-ts/study-lines';
+import { COMMENT_LIMIT } from '@libs/chess-study-client-ts/study-notes';
 import {
   exportLine,
   exportVariations,
   importPgn,
+  MAX_MOVES,
   PGN_LIMIT,
-} from '../src/study-pgn';
+} from '@libs/chess-study-client-ts/study-pgn';
+import { moveLabel } from '../src/study-annotation';
 import { branch, compactGame, note } from './study-fixture';
 
 describe('study PGN notation', () => {
@@ -110,6 +111,8 @@ describe('PGN validation', () => {
     for (const source of [
       '',
       '1. e4 e4',
+      '1. --',
+      '1. e2e4',
       '1.e4 e5 (1...c6 2.e5 Qh4)',
       '1.e4 ()',
       '1.e4 (1.d4',
@@ -136,7 +139,7 @@ describe('PGN validation', () => {
       '[FEN "bad"] 1.e4',
       '1.e4#',
       '1.e4 ' + ' '.repeat(PGN_LIMIT),
-      'Nf3 Nf6 Ng1 Ng8 '.repeat(MAX_PLIES / 4) + 'Nf3',
+      'Nf3 Nf6 Ng1 Ng8 '.repeat(MAX_MOVES / 4) + 'Nf3',
     ]) {
       expect(importPgn(source)).toBeNull();
     }
@@ -235,12 +238,12 @@ test('repeated positions keep distinct comments and multiple glyphs on the right
 });
 
 test('one annotated line can use the whole move budget without truncating its tail', () => {
-  const line = 'Nf3 Nf6 Ng1 Ng8 '.repeat(MAX_PLIES / 4).trimEnd();
+  const line = 'Nf3 Nf6 Ng1 Ng8 '.repeat(MAX_MOVES / 4).trimEnd();
   const input = importPgn(line + ' $14 {Last ply} *');
   const entry = input?.[0];
   if (!entry) throw new Error('Missing full-length line');
-  expect(entry.actions).toHaveLength(MAX_PLIES);
-  expect(entry.notes?.[MAX_PLIES]).toEqual(note('Last ply', 14));
+  expect(entry.actions).toHaveLength(MAX_MOVES);
+  expect(entry.notes?.[MAX_MOVES]).toEqual(note('Last ply', 14));
   const pgn = exportVariations([entry], entry);
   expect(importPgn(pgn ?? '')).toEqual(input);
   expect(importPgn(line + ' Nf3 *')).toBeNull();

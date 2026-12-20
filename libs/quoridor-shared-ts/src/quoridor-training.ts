@@ -16,16 +16,41 @@ import {
   quoridorNeighbor,
 } from './quoridor-geometry';
 
-export type RouteTrial = 'detour' | 'defense' | 'race' | 'jump';
+export type RouteTrial =
+  | 'detour'
+  | 'defense'
+  | 'race'
+  | 'jump'
+  | 'finish'
+  | 'parity'
+  | 'trap';
 
 const STARTS = {
   classic: {
+    parity: 'd1 e8 d2 e7 d3 e6 d4 e5 d5 e4 d6 f4 d7 f3',
+    trap: 'e2 e8 d2 e7 c2 d6v b2 f6v',
+    finish: 'e2 a1h e3 e8 e4 d8 e5 c8 e6 d8 e7 e8',
     detour: 'e2 e8 d2 e7 c2 d6v',
     defense: 'd1 e8 d2 e7 d3 e6 d4 e5 d5 e4 d6 e3 d7 e2 d1v a1h',
     race: '',
     jump: 'd1 e7v d2 c8h d3 e8 d4 e9 d5 e8 d6 e9 d7 a1h',
   },
+  four: {
+    jump: 'd1 a4 e7v i4 d2 a3 c8h i3 d3 a2 e8 i2 d4 a1 e9 i1 d5 a2 e8 i2 d6 a1 e9 i1 d7 a2 a1h i2',
+    parity:
+      'd1 a4 e8 i4 d2 a3 e7 i3 d3 a2 e6 i2 d4 a1 e5 i1 d5 a2 e4 i2 d6 a1 f4 i1 d7 a2 f3 i2',
+    trap: 'e2 b5 e8 h5 d2 c5 e7 g5 c2 d5 d6v f5 b2 d4 f6v f4',
+    finish:
+      'e2 a4 h7h i4 e3 a3 e8 i3 e4 a2 d8 i2 e5 b2 c8 i1 e6 b1 d8 h1 e7 c1 e8 g1',
+    detour: 'e2 b5 e8 h5 d2 c5 e7 g5 c2 d5 d6v f5',
+    defense:
+      'd1 a4 e8 i4 d2 a3 e7 i3 d3 a2 e6 i2 d4 a1 e5 i1 d5 a2 e4 i2 d6 a1 e3 i1 d7 a2 e2 i2 d1v a1 a1h i1',
+    race: '',
+  },
   hill: {
+    parity: 'e2 b5 e8 h5 e3 c5 e7 g5',
+    trap: 'e2 b5 e8 h5 e3 c5 e7 g5 d5v c6 e6 g4 a1h d6 e7 g3',
+    finish: 'e2 b5 e8 h5 e3 c5 e7 g5 d3 d5 d5h f5 d4 a1h e6 g5',
     detour: 'e2 b5 e8 h5 e3 c5 e7 g5 d5v c6 e6 g4 a1h d6 e7 g3',
     defense: 'e2 b5 e8 h5 e3 c5 e7 g5 d1h d5 e8 h5',
     race: 'e5h d5v e4v e3h',
@@ -48,11 +73,11 @@ export function routeSquares(
     const remaining = quoridorDistance(game, player, cell);
     if (remaining === 0) continue;
     for (const [dx, dy] of QUORIDOR_DIRECTIONS) {
-      const next = quoridorNeighbor(cell, dx, dy);
+      const next = quoridorNeighbor(cell, dx, dy, game.size);
       if (
         next !== null &&
         !path.has(next) &&
-        quoridorConnected(game.walls, cell, next) &&
+        quoridorConnected(game.walls, cell, next, game.size) &&
         quoridorDistance(game, player, next) === remaining - 1
       )
         path.add(next);
@@ -69,16 +94,21 @@ export function routePreview(game: Quoridor, wall: string | null): Quoridor {
 
 type TrialResult =
   | { kind: 'accepted'; game: Quoridor }
-  | { kind: 'illegal' | 'need-wall' | 'timeout' }
+  | { kind: 'illegal' | 'need-wall' }
+  | { kind: 'timeout'; game: Quoridor }
   | { kind: 'runner'; seat: number; landing: string }
   | { kind: 'collateral'; seat: number; before: number; after: number }
   | { kind: 'short'; delay: number; target: number };
 
-function checkDetour(before: Quoridor, after: Quoridor): TrialResult {
+function checkDetour(
+  before: Quoridor,
+  after: Quoridor,
+  trial: 'detour' | 'trap'
+): TrialResult {
   if (after.walls.length !== before.walls.length + 1)
     return { kind: 'need-wall' };
-  const north = before.mode === 'hill' ? 2 : 1;
-  const target = before.mode === 'hill' ? 4 : 2;
+  const north = before.mode === 'classic' ? 1 : 2;
+  const target = trial === 'trap' ? 3 : before.mode === 'hill' ? 4 : 2;
   for (const seat of before.pawns.keys()) {
     if (seat === north) continue;
     const from = quoridorDistance(before, seat);
@@ -93,12 +123,10 @@ function checkDetour(before: Quoridor, after: Quoridor): TrialResult {
     : { kind: 'accepted', game: after };
 }
 
-export function detourSolved(before: Quoridor, after: Quoridor): boolean {
-  return checkDetour(before, after).kind === 'accepted';
-}
-
 export function raceLimit(mode: QuoridorMode, trial: RouteTrial): number {
-  if (trial === 'jump') return 2;
+  if (trial === 'detour' || trial === 'trap') return 1;
+  if (trial === 'jump' || trial === 'parity') return 2;
+  if (trial === 'finish') return 1;
   if (trial === 'defense') return 3;
   return mode === 'hill' ? 5 : 9;
 }
@@ -109,13 +137,14 @@ export function trialRounds(game: Quoridor, start: Quoridor): number {
   );
 }
 
-function replyRound(game: Quoridor): Quoridor | null {
+function replyRound(game: Quoridor, frames?: Quoridor[]): Quoridor | null {
   let next = game;
   for (let seat = 1; seat < game.pawns.length && next.winner === null; seat++) {
     const action = chooseQuoridorAction(next, 'easy', () => 0);
     if (action === null) return null;
     const reply = playQuoridor(next, action);
     if (!reply) return null;
+    frames?.push(reply);
     next = reply;
   }
   return next;
@@ -124,11 +153,12 @@ function replyRound(game: Quoridor): Quoridor | null {
 function validTurn(start: Quoridor, game: Quoridor, trial: RouteTrial) {
   return (
     game.mode === start.mode &&
+    game.size === start.size &&
+    game.startingWalls === start.startingWalls &&
     game.turn === 0 &&
     game.winner === null &&
     start.actions.every((move, i) => game.actions[i] === move) &&
-    trialRounds(game, start) <
-      (trial === 'detour' ? 1 : raceLimit(game.mode, trial))
+    trialRounds(game, start) < raceLimit(game.mode, trial)
   );
 }
 
@@ -148,28 +178,40 @@ export function evaluateTrial(
   position: string,
   action: string
 ): TrialResult {
-  const game = decodeQuoridor(position);
+  return playTrialRound({ start, trial }, decodeQuoridor(position), action);
+}
+
+function playTrialRound(
+  { start, trial }: { start: Quoridor; trial: RouteTrial },
+  game: Quoridor,
+  action: string,
+  frames?: Quoridor[]
+): TrialResult {
   if (!validTurn(start, game, trial)) return { kind: 'illegal' };
   const rounds = trialRounds(game, start);
-  if (action === 'undo' && rounds > 0 && trial !== 'detour')
+  if (action === 'undo' && rounds > 0)
     return {
       kind: 'accepted',
       game: replayQuoridor(
         game.mode,
         game.actions,
-        game.actions.length - game.pawns.length
+        game.actions.length - game.pawns.length,
+        { size: game.size, walls: game.startingWalls }
       ),
     };
   const next = playQuoridor(game, action);
   if (!next) return { kind: 'illegal' };
-  if (trial === 'detour') return checkDetour(game, next);
+  frames?.push(next);
+  if (trial === 'detour' || trial === 'trap')
+    return checkDetour(game, next, trial);
   if (next.winner === 0) return { kind: 'accepted', game: next };
-  if (rounds + 1 >= raceLimit(game.mode, trial)) return { kind: 'timeout' };
-  return resolveReplies(next);
+  if (rounds + 1 >= raceLimit(game.mode, trial))
+    return { kind: 'timeout', game };
+  return resolveReplies(next, frames);
 }
 
-function resolveReplies(next: Quoridor): TrialResult {
-  const replied = replyRound(next);
+function resolveReplies(next: Quoridor, frames?: Quoridor[]): TrialResult {
+  const replied = replyRound(next, frames);
   if (!replied) return { kind: 'illegal' };
   if (replied.winner !== null)
     return {
@@ -180,14 +222,23 @@ function resolveReplies(next: Quoridor): TrialResult {
   return { kind: 'accepted', game: replied };
 }
 
+const EDGE_EXAMPLES = {
+  finish: 'e9',
+  parity: 'd8 d9',
+  trap: 'e5h',
+  detour: 'e5h',
+  defense: 'e1h d8 d9',
+  race: 'e2 e3 e4 d1h e6 e7 e8 e9',
+  jump: 'd8 e9',
+} as const;
+
 const EXAMPLES = {
-  classic: {
-    detour: 'e5h',
-    defense: 'e1h d8 d9',
-    race: 'e2 e3 e4 d1h e6 e7 e8 e9',
-    jump: 'd8 e9',
-  },
+  classic: EDGE_EXAMPLES,
+  four: { ...EDGE_EXAMPLES, race: 'e2 e3 e4 e5 e7 e8 e9' },
   hill: {
+    finish: 'e5',
+    parity: 'e4 e5',
+    trap: 'e5h',
     detour: 'e5h',
     defense: 'd5v e4 e5',
     race: 'e2 e3 d3 d4 e5',
@@ -202,14 +253,27 @@ export function trialExample(
   const frames = [start];
   let current = start;
   for (const action of EXAMPLES[start.mode][trial].split(' ')) {
-    const round = evaluateTrial(start, trial, encodeQuoridor(current), action);
+    const round = playTrialRound({ start, trial }, current, action, frames);
     if (round.kind !== 'accepted') throw new Error('Invalid trial example');
-    for (const move of round.game.actions.slice(current.actions.length)) {
-      current = present(playQuoridor(current, move), 'trial example move');
-      frames.push(current);
-    }
+    current = round.game;
   }
-  if (trial !== 'detour' && current.winner !== 0)
+  if (trial !== 'detour' && trial !== 'trap' && current.winner !== 0)
     throw new Error('Unfinished trial example');
   return frames;
+}
+
+export function routeMargins(game: Quoridor): number[] {
+  let current = replayQuoridor(game.mode, [], 0, {
+    size: game.size,
+    walls: game.startingWalls,
+  });
+  const margins = [0];
+  for (const action of game.actions) {
+    current = present(playQuoridor(current, action), 'recorded move');
+    const rivals = current.pawns
+      .slice(1)
+      .map((_, i) => quoridorDistance(current, i + 1));
+    margins.push(Math.min(...rivals) - quoridorDistance(current, 0));
+  }
+  return margins;
 }

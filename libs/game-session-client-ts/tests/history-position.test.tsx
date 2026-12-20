@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
+  createHistoryControls,
   type GameHistoryRow,
   GameHistoryScreenView,
 } from '@libs/game-session-client-ts/game-history-screen-view';
 import {
   explorePosition,
-  type HistoryLine,
   historyPositionIndex,
 } from '@libs/game-session-client-ts/history-explorer';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
@@ -61,14 +61,13 @@ function mountRows(
 ) {
   const opened: string[] = [];
   const [records, replace] = createSignal(initial);
-  const [line, change] = createSignal<HistoryLine>(null);
+  const controls = createHistoryControls();
   renderWithI18n(() => (
     <ClockProvider clock={clock.clock} timers={clock.timers}>
       <TaskContext scope="content" viewport={{ width, height: 700 }}>
         <GameHistoryScreenView
+          controls={controls}
           records={records()}
-          line={line()}
-          onLine={change}
           statistics={{ wins: 2, losses: 1, draws: 2 }}
           loading={false}
           onSelect={(id, ply) => opened.push(id + '@' + ply)}
@@ -79,7 +78,7 @@ function mountRows(
   return {
     opened,
     explore: (id: string, ply: number) =>
-      explorePosition(records(), id, ply, change),
+      explorePosition(records(), id, ply, controls.onLine),
     refresh(next: readonly GameHistoryRow[]) {
       replace(next);
       flush();

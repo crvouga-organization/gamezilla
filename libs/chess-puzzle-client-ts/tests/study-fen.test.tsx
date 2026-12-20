@@ -1,9 +1,12 @@
 import { expect, test } from 'bun:test';
+import { play, START } from '@libs/chess-study-client-ts/study-lines';
+import {
+  canonicalPosition,
+  importPgn,
+} from '@libs/chess-study-client-ts/study-pgn';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
-import { play, START } from '../src/study-lines';
-import { canonicalPosition, importPgn } from '../src/study-pgn';
 import { branch } from './study-fixture';
 import { session, studyView } from './study-view';
 

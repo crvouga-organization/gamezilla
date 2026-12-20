@@ -5,6 +5,8 @@ purpose: >-
   an opponent and the matched games it starts, puzzles, history and review. Each game adds only its own rules and
   board; a scenario here holds for every game that offers what it shows.
 terms:
+  - term: ad reward
+    from: billing
   - term: Word Tiles
     from: word-tiles
   - term: Sokoban
@@ -1433,8 +1435,8 @@ terms:
 
   - term: daily matched game limit
     definition: >-
-      The 10 matched games a guest may begin in a day; free accounts and Plus
-      members have none. It is one allowance for every game offering
+      Guests may begin 10 matched games per UTC day, free accounts 15 plus
+      3 for each verified ad completed that day, and Plus members unlimited games. It is one allowance for every game offering
       matched games: matched games a guest begins in any of them count
       toward the same 10. Only a matched game that got under way counts:
       seeking, stopping a search and a matched game aborted before it was

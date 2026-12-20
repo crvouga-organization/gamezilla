@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { SavedGames } from '@libs/game-session-client-ts/archive-controls';
 import {
+  createHistoryControls,
   type GameHistoryRow,
   GameHistoryScreenView,
 } from '@libs/game-session-client-ts/game-history-screen-view';
@@ -17,6 +18,28 @@ import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
+
+test('denied history needs no browser controls and shows no games', () => {
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={{ width: 375, height: 760 }}>
+      <GameHistoryScreenView
+        denial={{
+          subject: 'permission',
+          title: 'Join this space to see its games',
+          dataSet: { testid: 'game-history-denial' },
+        }}
+        loading={false}
+        records={[]}
+        statistics={{ wins: 0, losses: 0, draws: 0 }}
+        onSelect={() => undefined}
+      />
+    </TaskContext>
+  ));
+  expect(screen.getByTestId('game-history-denial')).toHaveTextContent(
+    'Join this space to see its games'
+  );
+  expect(screen.queryByTestId('game-history-empty')).toBeNull();
+});
 
 test('multiword actions match only across complete move boundaries', () => {
   const find = historyNotation(['WONTS f8 36', 'Pass', 'Pass', 'Pass']);
@@ -89,10 +112,12 @@ function mountHistory(
   const clock = createHarnessClock();
   const opened: string[] = [];
   const records = historyRows(numbered, extraOpponent);
+  const controls = createHistoryControls();
   renderWithI18n(() => (
     <ClockProvider clock={clock.clock} timers={clock.timers}>
       <TaskContext scope="content" viewport={{ width, height: 760 }}>
         <GameHistoryScreenView
+          controls={controls}
           bookmarks={bookmarks}
           loading={false}
           records={records}

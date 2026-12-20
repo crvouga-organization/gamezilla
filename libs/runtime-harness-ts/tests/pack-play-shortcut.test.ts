@@ -1,6 +1,7 @@
 import '@libs/harness-ts/preload';
 
 import { expect, test } from 'bun:test';
+import { starterEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
 import {
   goBackInGame,
   pickGame,
@@ -29,11 +30,11 @@ async function leaveTwoUnfinished(s: OpenHarness, gameId: string) {
   const ui = await s.read(actorUi, actor);
   const board = ui.get('content-attempt');
   await openContentLibrary(ui, gameId, 'play');
-  const game = GAME_DEFINITIONS.find((entry) => entry.id === gameId);
-  const pack = requirePresent(
-    game?.puzzleContent?.starterPacks?.[0],
-    'starter pack'
+  const game = requirePresent(
+    GAME_DEFINITIONS.find((entry) => entry.id === gameId)?.puzzleContent,
+    'puzzle content'
   );
+  const pack = requirePresent(game.starterPacks?.[0], 'starter pack');
   const puzzle = requirePresent(pack.puzzles.at(-1), 'last puzzle');
   await ui.get('content-bundled-bundled:' + gameId + ':' + pack.id).tap();
   await ui.get('content-pack-next').tap();
@@ -44,13 +45,15 @@ async function leaveTwoUnfinished(s: OpenHarness, gameId: string) {
   );
   await leaveBoard(s);
   await ui.get('content-pack-puzzles').expect.visible();
-  const tiles =
-    (await ui.snapshotHtml())?.match(/content-pack-puzzle-bundled:[^" ]+/g) ??
-    [];
-  const tile = tiles.find((id) =>
-    id.startsWith(`content-pack-puzzle-bundled:${gameId}:${puzzle.id}:`)
+  const { documents } = starterEditions(gameId, game);
+  const last = documents.find(
+    (doc) => doc.id === `bundled:${gameId}:${puzzle.id}`
   );
-  await ui.get(requirePresent(tile, 'last puzzle tile')).tap();
+  const revision = requirePresent(
+    last?.published_revision_id,
+    'last puzzle revision'
+  );
+  await ui.get(`content-pack-puzzle-${revision}`).tap();
   await board.expect.visible();
   const saved = requirePresent(
     await board.attribute('data-attemptid'),
@@ -65,7 +68,7 @@ async function leaveTwoUnfinished(s: OpenHarness, gameId: string) {
 }
 
 for (const { gameId } of GAME_PUZZLE_PACKS) {
-  test(`${gameId} Continue and quick Play both resume the newest of two unfinished puzzles before any solve`, async () => {
+  test(`${gameId} Continue resumes the newest of two unfinished puzzles before any solve, including after reopening Play`, async () => {
     await using s = await openHarness();
     await s.apply(signInWithGoogle, actor);
     await s.apply(startSpace, actor);
@@ -88,6 +91,8 @@ for (const { gameId } of GAME_PUZZLE_PACKS) {
     await ui.get('content-play-packs').expect.visible();
     await s.apply(goBackInGame, actor);
     await play.tap();
+    await ui.get('content-play-packs').expect.visible();
+    await resume.tap();
     await board.expect.visible();
     expect(await board.attribute('data-attemptid')).toBe(saved);
   }, 120_000);

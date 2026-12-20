@@ -376,6 +376,42 @@ test('a clock removed during local setup stops the automatic start', async () =>
   }
 });
 
+test('an unseated host starts only the ready table they opened without sending readiness', async () => {
+  const rig = friendChoices({});
+  try {
+    await rig.choices.challenge(undefined, {
+      local: false,
+      minutes: 0,
+      increment: 0,
+    });
+    const ready = table({
+      id: 'table-1',
+      revision: 7,
+      white: { kind: 'person', person: 'carol' },
+      black: { kind: 'person', person: 'bob' },
+      ready: ['white', 'black'],
+    });
+    rig.room.replace(ready);
+    const start = present(rig.choices.startTable(), 'start table');
+    await start();
+    expect(rig.sent.slice(1)).toEqual([
+      { operation: 'start', gameId: ready.id, revision: ready.revision },
+    ]);
+    rig.room.replace({ ...ready, ready: ['white'] });
+    await start();
+    rig.room.replace({ ...ready, id: 'replacement' });
+    await start();
+    expect(rig.choices.startTable()).toBeUndefined();
+    expect(operations(rig.sent)).toEqual(['create', 'start']);
+    rig.room.replace(null);
+    await rig.choices.openTable();
+    await start();
+    expect(operations(rig.sent)).toEqual(['create', 'start', 'create']);
+  } finally {
+    rig.dispose();
+  }
+});
+
 test('the host can confirm readiness and start their open table in one press', async () => {
   const rig = friendChoices({});
   try {

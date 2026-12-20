@@ -16,7 +16,7 @@ function mount(actions: string[]) {
   const view = renderBoard(() => (
     <HeartsBoard
       position={heartsRules.replay(moves(), moves().length)}
-      publicActions={moves}
+      playedMoves={heartsRules.moves('', '', moves())}
       orientation="red"
       interactive
       sound={false}
@@ -109,4 +109,21 @@ test('a partial deal and a public replay with an illegal discard offer no ending
   advance(['JH+deal']);
   press('Review deal 1');
   expect(view.queryByTestId('review-ending')).toBeNull();
+});
+
+test('a moon choice settles a complete deal for review from the displayed moves', () => {
+  const { press, caption, sent, card } = mount([
+    'pass:white:jd.mchoice',
+    ...plays,
+    'JH',
+    'moon:sub+deal',
+  ]);
+  press('Review deal 1');
+  expect(caption()).toContain('Trick 13 of 13');
+  press('Practice ending');
+  card('8H');
+  expect(caption()).toContain('West shoots the moon and scores -36');
+  expect(caption()).toContain('8♥ +0 · J♥ +4');
+  press('Back to table');
+  expect(sent).toEqual([]);
 });

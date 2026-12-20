@@ -1,50 +1,20 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
 import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
-import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
-import {
-  joinGameSessions,
-  playRemainingGameSessionMoves,
-} from '@libs/game-session-harness-ts/game-session-lineup';
-import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
 import { tournamentSize } from '@libs/game-session-shared-ts/space-tournament';
-import { restartApp, restoreNetwork } from '@libs/harness-ts/actions';
+import { restoreNetwork } from '@libs/harness-ts/actions';
 import { actorPage } from '@libs/harness-ts/actor-page';
 import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import { bringToFront } from '@libs/harness-ts/observations';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { cutConnection } from '@libs/harness-ts/platform';
 import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
-import {
-  reopenSpaceLink,
-  startSpace,
-} from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
-
-async function openTournament(s: OpenHarness, actor: string) {
-  await s.read(bringToFront, actor);
-  await s.apply(openGameHistory, actor);
-  const ui = await s.read(actorUi, actor);
-  await ui.get('game-history-tournaments').tap();
-  return ui;
-}
-
-async function restartEntrant(s: OpenHarness, link: string) {
-  await s.apply(restartApp, 'bob');
-  await s.apply(reopenSpaceLink, 'bob', link);
-  return openTournament(s, 'bob');
-}
+import { openChessSpace, playFirstFixture } from './tournament-chess';
+import { openTournament, restartEntrant } from './tournament-ui';
 
 async function registerPlayers(s: OpenHarness) {
-  await s.apply(signInWithGoogle, 'alice');
-  await s.apply(startSpace, 'alice');
-  const link = present(await s.read(readSpaceLink, 'alice'), 'space link');
-  await s.apply(openGameSessions, 'alice', 'chess');
-  await s.apply(joinGameSessions, 'chess', 'alice', 'bob');
-  await s.apply(joinGameSessions, 'chess', 'alice', 'carol');
+  const link = await openChessSpace(s, ['bob', 'carol']);
   const alice = await openTournament(s, 'alice');
   await alice.get('tournament-create').tap();
   for (const actor of ['bob', 'carol']) {
@@ -53,34 +23,6 @@ async function registerPlayers(s: OpenHarness) {
     await ui.get('tournament-leave').expect.visible();
   }
   return link;
-}
-
-async function playFirstFixture(s: OpenHarness) {
-  await s.read(bringToFront, 'alice');
-  const alice = await s.read(actorUi, 'alice');
-  await alice.get('tournament-start').tap();
-  await alice.get('tournament-pairing').tap();
-  await s.read(bringToFront, 'bob');
-  const bob = await s.read(actorUi, 'bob');
-  await bob.get('game-session-black-accept').tap();
-  await bob.get('game-session-ready').tap();
-  await s.read(bringToFront, 'alice');
-  await alice.get('game-session-ready').tap();
-  await alice.get('game-session-start').tap();
-  await alice.get('game-session-board').expect.visible();
-  await s.apply(playRemainingGameSessionMoves, 'alice', 'bob', [
-    'f2f3',
-    'e7e5',
-    'g2g4',
-    'd8h4',
-  ]);
-  const game = present(
-    (await s.read(gameSessionView, 'bob')).current,
-    'fixture'
-  );
-  expect(game.tournamentId).toBeDefined();
-  expect(game.outcome).toBe('black wins by checkmate');
-  return game;
 }
 
 async function expectResult(
@@ -130,7 +72,10 @@ test('a Chess entrant recovers registration and a single archived result across 
   await registered.get('tournament-leave').expect.visible();
   await registered.get('tournament-join').expect.hidden();
 
-  const game = await playFirstFixture(s);
+  await s.read(bringToFront, 'alice');
+  const host = await s.read(actorUi, 'alice');
+  await host.get('tournament-start').tap();
+  const game = await playFirstFixture(s, host);
   const alice = await openTournament(s, 'alice');
   const bob = await restartEntrant(s, link);
   await bob.get('tournament-status').expect.text('In progress · 1/3');

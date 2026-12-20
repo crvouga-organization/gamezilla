@@ -6,19 +6,17 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
-import type { SavedVariation } from './analysis-notebook';
-import type { AnalysisLine } from './companion-analysis';
+import type { AnalysisLine, PreparedVariation } from './companion-analysis';
 import {
   decodeVariation,
-  encodeVariation,
+  encodeSelectedVariation,
   LINE_LIMIT,
   supportsTransfer,
 } from './variation-transfer';
 
 type TransferProps = {
   line: AnalysisLine;
-  index: number;
-  restore: (entry: SavedVariation) => boolean;
+  restore: (entry: PreparedVariation) => boolean;
 };
 
 function CopyLine(props: { code: string }) {
@@ -60,17 +58,14 @@ function CopyLine(props: { code: string }) {
   );
 }
 
-function ShareSelected(props: Pick<TransferProps, 'line' | 'index'>) {
-  const actions = () => props.line.variation().map((move) => move.action);
-  const code = createMemo(() =>
-    encodeVariation(props.line.source, props.index, actions())
-  );
+function ShareSelected(props: Pick<TransferProps, 'line'>) {
+  const code = createMemo(() => encodeSelectedVariation(props.line));
   return (
-    <Show when={actions().length}>
+    <Show when={props.line.variation().length}>
       <Narrative purpose="metadata">
         <Trans>
-          Share the position before move {props.index + 1} and your selected
-          continuation. Names, notes and practice results stay private.
+          Share the position before move {props.line.index + 1} and your
+          selected continuation. Names, notes and practice results stay private.
         </Trans>
       </Narrative>
       <Show
@@ -155,7 +150,7 @@ export function VariationTransfer(props: TransferProps) {
       />
       <Show when={expanded()}>
         <Section purpose="sequence">
-          <ShareSelected line={props.line} index={props.index} />
+          <ShareSelected line={props.line} />
           <OpenShared line={props.line} restore={props.restore} />
         </Section>
       </Show>

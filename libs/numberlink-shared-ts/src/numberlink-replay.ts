@@ -1,7 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { decodeNumberlinkDefinition } from './numberlink-definition';
 import { formatNotationCell } from './numberlink-notation-records';
-import { decodeNumberlinkState, numberlinkComplete } from './numberlink-state';
+import { readNumberlinkInput } from './numberlink-puzzle-content';
+import { numberlinkComplete } from './numberlink-state';
 import type {
   NumberlinkDefinition,
   NumberlinkPath,
@@ -17,13 +17,21 @@ function describe(path: NumberlinkPath, labels: ReadonlyMap<string, string>) {
 }
 
 export function numberlinkReview(definition: string, state: string) {
-  const board = decodeNumberlinkDefinition(definition);
-  if (!board.valid) return null;
-  const saved = decodeNumberlinkState(board.value, state);
-  if (!saved.valid || !saved.value.paths.length) return null;
-  return numberlinkComplete(board.value, saved.value)
-    ? { kind: 'solution' as const, replay: replayOf(board.value, saved.value) }
-    : { kind: 'check' as const, definition: board.value, state: saved.value };
+  const input = readNumberlinkInput(definition, state);
+  if (!input?.state.paths.length) return null;
+  const { definition: board, state: saved } = input;
+  if (
+    saved.paths.length !== board.pairs.length ||
+    !numberlinkComplete(board, saved)
+  )
+    return { kind: 'check' as const, ...input };
+  let replay: ReturnType<typeof replayOf> | undefined;
+  return {
+    kind: 'solution' as const,
+    get replay() {
+      return (replay ??= replayOf(board, saved));
+    },
+  };
 }
 
 export function numberlinkReplay(definition: string, state: string) {

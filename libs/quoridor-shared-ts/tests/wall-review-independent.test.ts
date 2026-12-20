@@ -4,7 +4,11 @@ import {
   type QuoridorMode,
   replayQuoridor,
 } from '@libs/quoridor-shared-ts/quoridor';
-import { wallChanges } from '@libs/quoridor-shared-ts/quoridor-wall-review';
+import { collectReview } from '@libs/quoridor-shared-ts/quoridor-review';
+
+function recorded(action: string) {
+  return { action };
+}
 
 const games = [
   {
@@ -65,13 +69,15 @@ for (const { mode, winner, moves } of games) {
     const actions = moves.split(' ');
     const final = replayQuoridor(mode, actions);
     expect(final.winner).toBe(winner);
-    const changes = wallChanges(final, actions);
+    const changes = collectReview(final, actions.map(recorded)).changes;
     const affected = new Set<number>();
     let index = 0;
     for (const [ply, action] of actions.entries()) {
       const before = replayQuoridor(mode, actions, ply);
-      expect(wallChanges(before, actions)).toEqual([]);
-      expect(wallChanges(before, before.actions)).toEqual([]);
+      expect(collectReview(before, actions.map(recorded)).changes).toEqual([]);
+      expect(
+        collectReview(before, before.actions.map(recorded)).changes
+      ).toEqual([]);
       if (action.length !== 3) continue;
       const after = replayQuoridor(mode, actions, ply + 1);
       const routes = before.pawns.map((pawn, seat) => ({

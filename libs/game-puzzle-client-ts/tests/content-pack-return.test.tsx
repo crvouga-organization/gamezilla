@@ -9,6 +9,7 @@ import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library
 import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
 import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
 import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
+import { indexPacks } from '@libs/game-puzzle-shared-ts/pack-progress';
 import { storedText } from '@libs/moderation-shared-ts/user-written';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
@@ -125,7 +126,7 @@ function packs(play: AttemptLibrary) {
 
 test('Continue names the last unfinished board even with no solves or just one pack', () => {
   const items = packs({
-    attempts: [attempt(b, 'B3', 3), attempt(a, 'A1', 2)],
+    attempts: [attempt(a, 'A1', 2), attempt(b, 'B3', 3)],
     completions: [completion(row('A2'))],
     positions: [],
   });
@@ -223,15 +224,18 @@ function review(
   attempts: readonly ReturnType<typeof reviewed>[]
 ) {
   return packPractice({
-    owner: 'me',
     gameId,
     game,
     content,
-    play: {
-      attempts: attempts.map((entry) => entry.current),
-      positions: attempts.map((entry) => entry.position),
-      completions,
-    },
+    index: indexPacks(
+      content,
+      {
+        attempts: attempts.map((entry) => entry.current),
+        positions: attempts.map((entry) => entry.position),
+        completions,
+      },
+      { owner: 'me', gameId, rulesVersion: game.rulesVersion }
+    ),
     day: 100,
     dailyId: row('B3').id,
   });
@@ -303,7 +307,7 @@ test('practice waits for the latest replay position even when the original solve
   expect(
     review([credit], [{ ...replay, position: original.position }, original])
   ).toBeNull();
-  expect(review([credit], [replay, original])?.next.resume).toBe(true);
+  expect(review([credit], [original, replay])?.next.resume).toBe(true);
 });
 
 test('the weekly review follows the most recent replay across UTC midnight', () => {

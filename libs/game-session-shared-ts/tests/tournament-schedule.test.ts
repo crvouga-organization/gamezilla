@@ -1,33 +1,7 @@
 import { expect, test } from 'bun:test';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { gameSessionInitialAttrs } from '../src/game-session-router';
-import {
-  ChangeTournament,
-  reduceTournament,
-  TournamentChanged,
-  type TournamentRequest,
-  TournamentsAttr,
-  tournamentRevision,
-} from '../src/space-tournament';
-import { fourSeatRoom, PEOPLE } from './four-seat-room';
-
-const create = { operation: 'create', game: 'four-seat-race' } as const;
-
-function tournamentRoom() {
-  const room = fourSeatRoom();
-  let replay = gameSessionInitialAttrs();
-  function change(actor: string, request: TournamentRequest, at: number) {
-    const result = room.deliver(actor, ChangeTournament(request), at);
-    if (!result.ok) throw new Error(JSON.stringify(result.error));
-    const entry = present(
-      result.events.find(TournamentChanged.is),
-      'change'
-    ).payload;
-    replay = reduceTournament(replay, entry);
-    return entry;
-  }
-  return { room, change, tournaments: () => TournamentsAttr.from(replay) };
-}
+import { ChangeTournament, tournamentRevision } from '../src/space-tournament';
+import { PEOPLE } from './four-seat-room';
+import { create, tournamentRoom } from './tournament-room';
 
 test('creation accepts only whole minutes from one minute to one week and no client timestamp', () => {
   for (const delayMinutes of [1, 10_080])
@@ -44,7 +18,7 @@ test('creation accepts only whole minutes from one minute to one week and no cli
 });
 
 test('a scheduled tournament opens for manual start at the exact server deadline', () => {
-  const { room, change, tournaments } = tournamentRoom();
+  const { refused, change, tournaments } = tournamentRoom();
   const lobby = change('alice', { ...create, delayMinutes: 5 }, 1234);
   const { id } = lobby;
   const startsAt = 301_234;
@@ -53,9 +27,7 @@ test('a scheduled tournament opens for manual start at the exact server deadline
     change(actor, { operation: 'join', id }, 2000);
   const expected = tournamentRevision({ players: [...PEOPLE], first: null });
   const start = { operation: 'start', id, expected } as const;
-  expect(room.deliver('alice', ChangeTournament(start), startsAt - 1).ok).toBe(
-    false
-  );
+  refused('alice', start, startsAt - 1);
   const started = change('alice', start, startsAt);
   expect(started).toEqual({ ...lobby, players: [...PEOPLE], first: 0 });
   change(

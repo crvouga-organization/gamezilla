@@ -1,3 +1,4 @@
+import { boardThemePreset } from '@pkgs/chess-board-root-shared-ts/board-theme';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
 import type { ComponentProps } from '@solidjs/web';
@@ -42,4 +43,30 @@ export const Promotion: StoryObj<typeof meta> = {
 
 export const GesturePlay: StoryObj<typeof meta> = {
   args: { animations: true },
+};
+
+export const EmeraldNeoPremoves: StoryObj<typeof meta> = {
+  args: {
+    fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 4 4',
+    theme: boardThemePreset('emerald'),
+    pieceSet: 'neo',
+    coordinatePlacement: 'outside-start',
+    premoves: true,
+    enableUserArrows: true,
+    animations: true,
+  },
+};
+
+export const WalnutClassicArrows: StoryObj<typeof meta> = {
+  args: {
+    fen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 5',
+    theme: boardThemePreset('walnut'),
+    pieceSet: 'classic',
+    coordinatePlacement: 'inside',
+    enableUserArrows: true,
+    arrows: [
+      { from: 'c4', to: 'f7', color: 'primary' },
+      { from: 'f3', to: 'g5', color: 'secondary' },
+    ],
+  },
 };

@@ -395,3 +395,87 @@ test('a delayed old queue cannot silently abandon the current clock on a failed 
     h.dispose();
   }
 });
+
+test('a withdrawn Find with a lost response cannot replace an immediate new Find', async () => {
+  const committed = Promise.withResolvers<void>();
+  const h = createRaceHarness({
+    lostResponse: { committed: committed.resolve },
+  });
+  try {
+    const first = h.begin('lost', 'fixture/5+0');
+    await committed.promise;
+    const stop = runOptimisticStop(h.reads, h.commands);
+    const next = h.begin('next', 'fixture/5+0');
+    await Promise.all([first, stop, next]);
+    h.syncLocal();
+    expect(h.calls).toEqual([
+      'findChessOpponent',
+      'stopFindingChessOpponent',
+      'findChessOpponent',
+    ]);
+    expect(h.search()?.search_id).toBe(opponentSearchId('alice', 'next'));
+    expect(h.optimistic.search()).toBeNull();
+  } finally {
+    h.dispose();
+  }
+});
+
+test('a failed Find and withdrawal cannot satisfy a new Find on the same clock', async () => {
+  const sent = Promise.withResolvers<void>();
+  const firstResponse = Promise.withResolvers<void>();
+  const h = createRaceHarness({
+    gates: [firstResponse],
+    onSend: () => sent.resolve(),
+  });
+  const withdrawPending = mock(async () => {}).mockRejectedValueOnce(
+    new Error('Offline')
+  );
+  const commands = { ...h.commands, withdrawPending };
+  try {
+    const first = h.begin('first', 'fixture/5+0');
+    await sent.promise;
+    const stop = runOptimisticStop(h.reads, commands);
+    const next = runOptimisticBegin(h.reads, commands, {
+      requestId: 'next',
+      timeControl: 'fixture/5+0',
+    });
+    firstResponse.reject(new Error('Find never reached the server'));
+    await Promise.all([first, stop, next]);
+    h.syncLocal();
+    expect(h.calls).toEqual(['findChessOpponent', 'findChessOpponent']);
+    expect(withdrawPending).toHaveBeenCalledTimes(2);
+    expect(withdrawPending).toHaveBeenLastCalledWith(
+      'first',
+      opponentSearchId('alice', 'first')
+    );
+    expect(h.search()?.search_id).toBe(opponentSearchId('alice', 'next'));
+    expect(h.optimistic.search()).toBeNull();
+  } finally {
+    h.dispose();
+  }
+});
+
+test('refresh can confirm a waiting Find when both responses were lost', async () => {
+  const committed = Promise.withResolvers<void>();
+  const h = createRaceHarness({
+    lostResponse: {
+      committed: committed.resolve,
+      beforeWithdrawal() {
+        throw new Error('Offline');
+      },
+    },
+  });
+  try {
+    const first = h.begin('first', 'fixture/5+0');
+    await committed.promise;
+    const stop = runOptimisticStop(h.reads, h.commands);
+    const next = h.begin('next', 'fixture/5+0');
+    await Promise.all([first, stop, next]);
+    flush();
+    expect(h.calls).toEqual(['findChessOpponent', 'stopFindingChessOpponent']);
+    expect(h.search()?.search_id).toBe(opponentSearchId('alice', 'first'));
+    expect(h.optimistic.search()).toBeNull();
+  } finally {
+    h.dispose();
+  }
+});

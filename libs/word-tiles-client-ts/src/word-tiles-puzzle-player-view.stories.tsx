@@ -21,6 +21,7 @@ import {
   STORY_LEXICON,
   STORY_LEXICON_KEY,
 } from './word-tiles-board-view.example';
+import { DailyPractice } from './word-tiles-daily';
 import { assertClear } from './word-tiles-geometry.example';
 import {
   expectPrecisionDefault,
@@ -318,30 +319,67 @@ export const EnlargedBlank: Story = {
   },
 };
 
-export const ThreeRackRelay: Story = {
-  render: (args) => {
-    const [state, setState] = createSignal(INITIAL_RELAY);
-    const lexicon = useWordTilesLexicon(() => DEFAULT_LEXICON_KEY);
-    const definition = wordTilesSeedPacks[0]?.puzzles[0]?.definition ?? '';
-    return (
+function playablePuzzle(packId: string, initial: string): Story {
+  return {
+    render: (args) => {
+      const [state, setState] = createSignal(initial);
+      const lexicon = useWordTilesLexicon(() => DEFAULT_LEXICON_KEY);
+      const definition =
+        wordTilesSeedPacks.find((pack) => pack.id === packId)?.puzzles[0]
+          ?.definition ?? '';
+      return (
+        <WordTilesPuzzlePlayerView
+          disabled={args.disabled}
+          pathPreview={args.pathPreview}
+          context={args.context}
+          onReturnToLibrary={args.onReturnToLibrary}
+          definition={definition}
+          state={state()}
+          lexicon={lexicon.state()}
+          onRetryLexicon={lexicon.retry}
+          onAction={(action) => {
+            const next = wordTilesPuzzleContent.rules.apply(
+              definition,
+              state(),
+              action
+            );
+            if (next.accepted) setState(next.state);
+          }}
+        />
+      );
+    },
+  };
+}
+export const ThreeRackRelay = {
+  ...playablePuzzle(wordTilesSeedPacks[0]?.id ?? '', INITIAL_RELAY),
+};
+export const ThroughTheMiddle = {
+  ...playablePuzzle(
+    'through-the-middle',
+    JSON.stringify({ v: 1, played: null, score: null })
+  ),
+};
+export const TwoLetterPowerPlays = {
+  ...playablePuzzle(
+    'two-letter-power-plays',
+    JSON.stringify({ v: 1, played: null, score: null })
+  ),
+};
+
+export const DailyPuzzle: Story = {
+  render: (args) => (
+    <DailyPractice disabled={false} library={args.onReturnToLibrary}>
       <WordTilesPuzzlePlayerView
         disabled={args.disabled}
         pathPreview={args.pathPreview}
         context={args.context}
         onReturnToLibrary={args.onReturnToLibrary}
-        definition={definition}
-        state={state()}
-        lexicon={lexicon.state()}
-        onRetryLexicon={lexicon.retry}
-        onAction={(action) => {
-          const next = wordTilesPuzzleContent.rules.apply(
-            definition,
-            state(),
-            action
-          );
-          if (next.accepted) setState(next.state);
-        }}
+        definition={args.definition}
+        state={args.state}
+        lexicon={args.lexicon}
+        onRetryLexicon={args.onRetryLexicon}
+        onAction={args.onAction}
       />
-    );
-  },
+    </DailyPractice>
+  ),
 };

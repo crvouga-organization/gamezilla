@@ -1,3 +1,4 @@
+import { MARK_LIMIT, validMark } from '@libs/chess-study-client-ts/study-notes';
 import { t } from '@lingui/core/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
@@ -8,7 +9,6 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
-import { MARK_LIMIT, validMark } from './study-notes';
 
 type Marks = {
   marks: readonly string[];

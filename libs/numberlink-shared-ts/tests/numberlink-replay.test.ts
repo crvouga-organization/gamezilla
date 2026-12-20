@@ -1,11 +1,35 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { crossroads } from '@libs/numberlink-shared-ts/numberlink-crossroads';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
-import { numberlinkReplay } from '@libs/numberlink-shared-ts/numberlink-replay';
+import {
+  numberlinkReplay,
+  numberlinkReview,
+} from '@libs/numberlink-shared-ts/numberlink-replay';
+import { routePacks } from '@libs/numberlink-shared-ts/numberlink-routes';
 import { TWO_ROWS, TWO_ROWS_SOLUTION } from './numberlink-fixtures';
 
 const definition = JSON.stringify(TWO_ROWS);
 const { rules } = numberlinkPuzzleContent;
+
+test('review reuses the validated drawing and rejects changed input', () => {
+  const saved = JSON.stringify(TWO_ROWS_SOLUTION);
+  expect(rules.complete(definition, saved)).toBe(true);
+  const parse = spyOn(JSON, 'parse');
+  try {
+    const review = numberlinkReview(definition, saved);
+    if (review?.kind !== 'solution') throw Error('Missing solution');
+    expect(review.replay.frame(2).state.paths).toEqual([
+      ...TWO_ROWS_SOLUTION.paths,
+    ]);
+    expect(
+      parse.mock.calls.filter(([text]) => text === saved || text === definition)
+    ).toHaveLength(0);
+  } finally {
+    parse.mockRestore();
+  }
+  expect(numberlinkReview(definition, 'invalid')).toBeNull();
+  expect(numberlinkReview('invalid', saved)).toBeNull();
+});
 
 test('review requires readable, complete progress including coverage', () => {
   const saved = JSON.stringify(TWO_ROWS_SOLUTION);
@@ -37,7 +61,9 @@ test('step, isolate and rewind preserve saved order and drawing direction', () =
 });
 
 test('shipped terrain replays reproduce every saved board and preserve crossings', () => {
-  for (const puzzle of crossroads.puzzles) {
+  for (const puzzle of [crossroads, ...routePacks].flatMap(
+    (pack) => pack.puzzles
+  )) {
     const states = ['{"paths":[]}'];
     for (const action of puzzle.witness) {
       const result = rules.apply(

@@ -12,14 +12,14 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { dismissReviewReport } from './open-replay';
 import { present } from './present-value';
 
 async function findOpening(
   ui: Awaited<ReturnType<typeof actorUi>>,
   move: string
 ) {
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
+  await dismissReviewReport(ui);
   await ui.get('game-history-review-first').tap();
   await ui.get('game-history-review-move').expect.text('No moves yet', {
     exact: false,

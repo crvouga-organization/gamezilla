@@ -1,11 +1,9 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
 import {
   establishGameSession,
   playRemainingGameSessionMoves,
 } from '@libs/game-session-harness-ts/game-session-lineup';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { actorUi } from '@libs/harness-ts/actor-ui';
 import { bringToFront } from '@libs/harness-ts/observations';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
@@ -14,16 +12,10 @@ import {
   turnConformanceGameOf,
 } from './conformance-world';
 import { present } from './present-value';
+import { FOOLS_MATE } from './tournament-chess';
+import { acceptAndStart, openTournament } from './tournament-ui';
 
 const clock = { minutes: 3, increment: 2 };
-
-async function openTournament(s: OpenHarness, actor: string) {
-  await s.read(bringToFront, actor);
-  await s.apply(openGameHistory, actor);
-  const ui = await s.read(actorUi, actor);
-  await ui.get('game-history-tournaments').tap();
-  return ui;
-}
 
 async function registerAndPair(s: OpenHarness) {
   const alice = await openTournament(s, 'alice');
@@ -51,12 +43,7 @@ async function registerAndPair(s: OpenHarness) {
     status: 'configuring',
     ...clock,
   });
-  await bob.get('game-session-black-accept').tap();
-  await bob.get('game-session-ready').tap();
-  await s.read(bringToFront, 'alice');
-  await alice.get('game-session-ready').tap();
-  await alice.get('game-session-start').tap();
-  await alice.get('game-session-board').expect.visible();
+  await acceptAndStart(s);
 }
 
 test('a Chess tournament carries 3+2 from registration through the paired game and its scored result', async () => {
@@ -64,7 +51,7 @@ test('a Chess tournament carries 3+2 from registration through the paired game a
   const chess = turnConformanceGameOf({ id: 'chess' }, 'timed tournament');
   const moves = chess.fixtures.firstSideVictory;
   await s.apply(establishGameSession, 'chess', {
-    moves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'],
+    moves: FOOLS_MATE,
   });
   const winner = present(await s.read(nameEveryoneSeesOf, 'alice'), 'Alice');
   await registerAndPair(s);

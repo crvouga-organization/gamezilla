@@ -3,6 +3,10 @@ import { crossroads } from '@libs/numberlink-shared-ts/numberlink-crossroads';
 import { checkNumberlinkPaths } from '@libs/numberlink-shared-ts/numberlink-path-check';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
 import { numberlinkReview } from '@libs/numberlink-shared-ts/numberlink-replay';
+import {
+  routePacks,
+  signals,
+} from '@libs/numberlink-shared-ts/numberlink-routes';
 import { validateNumberlinkState } from '@libs/numberlink-shared-ts/numberlink-state';
 import type {
   NumberlinkDefinition,
@@ -32,6 +36,32 @@ function check(
 ) {
   return checkPaths(definition, path(pairId, width, ...indices));
 }
+
+test('Westbound leaves pair 1 open from the right when only path 3 is drawn', () => {
+  const puzzle = signals.puzzles[0];
+  if (!puzzle) throw Error('Missing Westbound');
+  expect(check(puzzle.definition, 'C', 4, 8, 4, 5, 9, 13, 12)).toEqual({
+    kind: 'clear',
+  });
+});
+
+test('a started path must continue in its drawn direction through gates', () => {
+  expect(check('NL1:A1A/B1B;gate=B1:w', 'A', 3, 0)).toEqual({
+    kind: 'blocked',
+    pair: '1',
+    redraw: '1',
+  });
+});
+
+test('routes respect waypoint ownership, order and required visits', () => {
+  for (const locks of ['B@C1', 'A@C1,A@B1,A@D1', 'A@C2']) {
+    const board = 'NL1:A3A/B3B;walls=B1-B2,C1-C2,D1-D2;lock=' + locks;
+    expect(check(board, 'B', 5, 5, 6)).toMatchObject({
+      kind: 'blocked',
+      pair: '1',
+    });
+  }
+});
 
 test('Under the city cannot route pair 3 across both lanes of the same bridge', () => {
   const board = crossroads.puzzles[6]?.definition ?? '';
@@ -152,8 +182,10 @@ function checkPrefixes(
   }
 }
 
-test('every legal prefix of the terrain solutions stays reachable in both directions', () => {
-  for (const puzzle of crossroads.puzzles) {
+test('legal terrain solution prefixes stay reachable in either path order', () => {
+  for (const puzzle of [crossroads, ...routePacks].flatMap(
+    (pack) => pack.puzzles
+  )) {
     let state = '{"paths":[]}';
     for (const action of puzzle.witness) {
       const result = numberlinkPuzzleContent.rules.apply(
@@ -171,9 +203,11 @@ test('every legal prefix of the terrain solutions stays reachable in both direct
     checkPrefixes(definition, paths);
     checkPrefixes(
       definition,
-      paths
-        .toReversed()
-        .map((path) => ({ ...path, cells: path.cells.toReversed() }))
+      definition.gates?.length
+        ? paths.toReversed()
+        : paths
+            .toReversed()
+            .map((path) => ({ ...path, cells: path.cells.toReversed() }))
     );
   }
 });

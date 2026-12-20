@@ -1,9 +1,6 @@
 import { expect, test } from 'bun:test';
 import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import {
-  gameHistoryReviewPosition,
-  openGameHistoryRecord,
-} from '@libs/game-session-harness-ts/game-history-review';
+import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
 import {
   playedRulesOf,
   publicPosition,
@@ -22,6 +19,7 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { openReplayRecord } from './open-replay';
 import { present } from './present-value';
 import { finishedAt } from './steps/matched-game';
 
@@ -33,10 +31,8 @@ async function replayAndReturn(
   const alice = await s.read(actorUi, 'alice');
   const record = alice.get('game-history-record');
   await record.expect.visible();
-  await s.apply(openGameHistoryRecord, 'alice');
+  await openReplayRecord(s, 'alice');
   expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(final);
-  if (await alice.get('companion-review-report').isVisible())
-    await alice.key('escape');
   const speed = alice.get('game-history-review-speed');
   await speed.expect.visible();
   if (source === 'ratings') {
@@ -132,10 +128,8 @@ test('signed-in Chess history combines opponent rating at the start with numbere
     await search.input(query);
     await record.expect.text('Move ' + ply, { exact: false });
     await record.expect.text(name, { exact: false });
-    await s.apply(openGameHistoryRecord, 'alice');
+    await openReplayRecord(s, 'alice');
     expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(position);
-    if (await alice.get('companion-review-report').isVisible())
-      await alice.key('escape');
     await alice.get(Handles.navBack).tap();
     await record.expect.text('Move ' + ply, { exact: false });
     await search.clear();
@@ -240,10 +234,8 @@ test('Form filters the signed-in player’s latest games by local date and oppon
   expect(
     await alice.get('game-history-outcome').attribute('data-outcome')
   ).toBe('won');
-  await s.apply(openGameHistoryRecord, 'alice');
+  await openReplayRecord(s, 'alice');
   expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(final);
-  if (await alice.get('companion-review-report').isVisible())
-    await alice.key('escape');
   await alice.get(Handles.navBack).tap();
   expect(await form.attribute('aria-selected')).toBe('true');
   await latest.expect.hidden();

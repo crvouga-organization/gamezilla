@@ -39,10 +39,12 @@ export function GameFacts(props: {
 /** One fact in a `GameFacts` line. */
 export function GameFact(props: {
   label: JSX.Element;
+  wrap?: boolean;
   testId?: string | undefined;
 }): JSX.Element {
   return (
     <span
+      data-wrap={props.wrap ? 'true' : undefined}
       class={`text textCaption ${styles['fact']}`}
       data-testid={props.testId}
       {...dataAttrs({ component: 'GameFact' })}
@@ -74,7 +76,9 @@ function TimeControlFact(props: { readonly status: Terms }): JSX.Element {
         />
       }
     >
-      {(target) => <GameFact label={target()} testId="game-session-target" />}
+      {(target) => (
+        <GameFact wrap label={target()} testId="game-session-target" />
+      )}
     </Show>
   );
 }

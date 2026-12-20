@@ -6,6 +6,7 @@ import {
 import type { ContentPlay } from '@libs/game-puzzle-client-ts/use-content-play';
 import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
 import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
+import { indexPacks } from '@libs/game-puzzle-shared-ts/pack-progress';
 import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { ContentGameProvider } from '@libs/puzzle-draft-client-ts/game-context';
@@ -85,7 +86,17 @@ function mountDaily(
         <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
           <ContentGameProvider value={context}>
             <ContentLibraryProvider value={data}>
-              <LibraryPlayerProvider value={{ ...player, owner: () => 'me' }}>
+              <LibraryPlayerProvider
+                value={{
+                  ...player,
+                  packIndex: () =>
+                    indexPacks(data.content(), play(), {
+                      owner: 'me',
+                      gameId,
+                      rulesVersion: game.rulesVersion,
+                    }),
+                }}
+              >
                 <ContentPackChallenges
                   renderPreview={(definition) => (
                     <Observation testId="preview">{definition}</Observation>

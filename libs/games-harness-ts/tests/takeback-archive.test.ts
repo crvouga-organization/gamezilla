@@ -1,9 +1,6 @@
 import { expect, test } from 'bun:test';
 import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import {
-  gameHistoryReviewPosition,
-  openGameHistoryRecord,
-} from '@libs/game-session-harness-ts/game-history-review';
+import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
 import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
@@ -11,6 +8,7 @@ import { actorUi } from '@libs/harness-ts/actor-ui';
 import { bringToFront } from '@libs/harness-ts/observations';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { openConformanceHarness } from './conformance-world';
+import { openReplayRecord } from './open-replay';
 import { present } from './present-value';
 
 async function play(s: OpenHarness, actor: string, move: string) {
@@ -76,11 +74,9 @@ test('both players see the takeback in Chess history and replay only the moves l
     await search.input('1. f3 e5');
     await record.expect.text('Move 2', { exact: false });
     await search.clear();
-    await s.apply(openGameHistoryRecord, actor);
+    await openReplayRecord(s, actor);
     const summary = ui.get('game-history-review-move');
     await summary.expect.text('Move 4 of 4', { exact: false });
-    if (await ui.get('companion-review-report').isVisible())
-      await ui.key('escape');
     await ui.get('game-history-review-first').tap();
     for (const [index, position] of positions.entries()) {
       await ui.get('game-history-review-forward').tap();

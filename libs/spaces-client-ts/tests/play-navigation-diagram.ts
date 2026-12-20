@@ -9,8 +9,7 @@ import {
 
 const labels: Record<keyof typeof playSpec, string> = {
   menu: 'Game menu',
-  returning: 'Launch origin',
-  launching: 'Quick launch',
+  returning: 'Return to setup',
   setup: 'Setup',
   searching: 'Searching',
   stopping: 'Stopping search',
@@ -77,25 +76,17 @@ function addBoardEdges(edge: Edge) {
     edge(String(state.value), event, String(next.value));
     return next;
   };
-  for (const launch of ['quickPlay', 'configure'] as const) {
-    const start = launchPlay(launch);
-    const searching = sync(
-      start,
-      { phase: 'searching', stop: async () => {} },
-      'find opponent'
-    );
-    const live = sync(start, board, 'start');
-    if (launch === 'configure') {
-      sync(start, { phase: 'watching', leave: () => {} }, 'watch');
-      sync(live, { phase: 'finished', id: 'round' }, 'game ends');
-      const waiting = sync(live, { phase: 'locked' }, 'controls unavailable');
-      sync(waiting, board, 'ready');
-      sync(searching, board, 'matched');
-      sync(
-        transition(searching, { type: 'back' }).state,
-        board,
-        'match wins race'
-      );
-    }
-  }
+  const start = launchPlay();
+  const searching = sync(
+    start,
+    { phase: 'searching', stop: async () => {} },
+    'find opponent'
+  );
+  const live = sync(start, board, 'start');
+  sync(start, { phase: 'watching', leave: () => {} }, 'watch');
+  sync(live, { phase: 'finished', id: 'round' }, 'game ends');
+  const waiting = sync(live, { phase: 'locked' }, 'controls unavailable');
+  sync(waiting, board, 'ready');
+  sync(searching, board, 'matched');
+  sync(transition(searching, { type: 'back' }).state, board, 'match wins race');
 }

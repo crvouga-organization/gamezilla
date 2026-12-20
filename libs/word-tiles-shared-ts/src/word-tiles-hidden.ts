@@ -1,6 +1,6 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { RULESET } from './word-tiles-ruleset';
-import { TILE_COUNT, TILES } from './word-tiles-tiles';
+import { TILE_COUNT, TILES, tileSymbol } from './word-tiles-tiles';
 
 export type RandomState = readonly [number, number, number, number];
 
@@ -9,6 +9,7 @@ export type HiddenState = {
   readonly racks: readonly (readonly number[])[];
   readonly board: readonly number[];
   readonly rng: RandomState;
+  readonly archive?: readonly string[];
 };
 
 function rotl(x: number, k: number): number {
@@ -77,10 +78,51 @@ export function dealHidden(seats: number, seed: RandomState): HiddenState {
 }
 
 export function handOf(hidden: HiddenState, seat: number): string {
-  return (hidden.racks[seat] ?? []).join(',');
+  const current = (hidden.racks[seat] ?? []).join(',');
+  const past = hidden.archive?.[seat];
+  return past ? `${current}|${seat}|${past}` : current;
 }
 
-export function parseHand(hand: string): readonly number[] | null {
+const HISTORY_LIMIT = 60;
+
+function validHistory(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    (value === '' || /^[A-Z?]{1,7}(?:\.[A-Z?]{1,7}){0,59}$/.test(value))
+  );
+}
+
+export function recordRack(hidden: HiddenState, seat: number): HiddenState {
+  const archive = hidden.racks.map((rack, index) => {
+    const past = hidden.archive?.[index] ?? '';
+    if (index !== seat) return past;
+    const turns = past ? past.split('.') : [];
+    return [...turns, rack.map(tileSymbol).join('')]
+      .slice(-HISTORY_LIMIT)
+      .join('.');
+  });
+  return { ...hidden, archive };
+}
+
+export function privateRacks(
+  hand: string | null | undefined,
+  seat: number
+): readonly string[] {
+  const [, owner, past] = (hand ?? '').split('|');
+  return owner === String(seat) && past && validHistory(past)
+    ? past.split('.')
+    : [];
+}
+
+export function parseHand(text: string): readonly number[] | null {
+  const [hand, seat, past, ...rest] = text.split('|');
+  if (hand === undefined || rest.length > 0) return null;
+  if (seat !== undefined && (!/^[0-3]$/.test(seat) || !validHistory(past)))
+    return null;
+  return currentRack(hand);
+}
+
+function currentRack(hand: string): readonly number[] | null {
   if (hand === '') return [];
   const ids = hand.split(',');
   if (ids.length > RULESET.rackSize || !ids.every((id) => /^\d{1,2}$/.test(id)))
@@ -99,6 +141,7 @@ export function encodeHidden(hidden: HiddenState): string {
     racks: hidden.racks,
     board: hidden.board,
     rng: hidden.rng,
+    archive: hidden.archive,
   });
 }
 
@@ -162,6 +205,18 @@ function racksOf(
   return racks.every(isRack) ? racks : null;
 }
 
+function validArchive(
+  value: unknown,
+  seats: number
+): value is readonly string[] | undefined {
+  return (
+    value === undefined ||
+    (Array.isArray(value) &&
+      value.length === seats &&
+      value.every(validHistory))
+  );
+}
+
 export function decodeHidden(text: string, seats: number): HiddenState | null {
   const raw = parseRecord(text);
   if (raw === null) return null;
@@ -169,7 +224,15 @@ export function decodeHidden(text: string, seats: number): HiddenState | null {
   if (v !== 1 || !ids(bag) || !ids(board)) return null;
   const rackList = racksOf(racks, seats);
   if (rackList === null || !validState(rng)) return null;
-  const hidden: HiddenState = { bag, racks: rackList, board, rng };
+  const archive = raw['archive'];
+  if (!validArchive(archive, seats)) return null;
+  const hidden: HiddenState = {
+    bag,
+    racks: rackList,
+    board,
+    rng,
+    ...(archive ? { archive } : {}),
+  };
   return conserves(hidden) ? hidden : null;
 }
 

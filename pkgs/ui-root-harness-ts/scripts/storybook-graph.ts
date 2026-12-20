@@ -73,6 +73,24 @@ export function storyReachability(
   return reached;
 }
 
+export function affectedStories(
+  changes: readonly string[],
+  reached: ReadonlyMap<string, readonly string[]>
+): string[] {
+  const affected = new Set<string>();
+  for (const file of changes) {
+    if (
+      !file.endsWith('.stories.tsx') &&
+      !/^libs\/[^/]+-client-ts\/src\/.+\.tsx?$/.test(file)
+    )
+      return [];
+    const consumers = reached.get(moduleId(file));
+    if (!consumers?.length) return [];
+    for (const story of consumers) affected.add(story);
+  }
+  return [...affected];
+}
+
 type Binding = { name: string; module: string };
 
 export function lazyImports(ast: ts.SourceFile): Binding[] {

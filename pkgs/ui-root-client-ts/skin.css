@@ -318,6 +318,12 @@
     transition: transform var(--ui-duration-normal) var(--ui-easing-spring);
   }
 
+  .segment > .controlLabel {
+    font-size: var(--ui-font-size-sm);
+    line-height: var(--ui-leading-sm);
+    letter-spacing: -0.02em;
+  }
+
   .segment,
   .segment > .text {
     transition: color var(--ui-duration-fast) var(--ui-easing-standard);

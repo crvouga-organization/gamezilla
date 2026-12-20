@@ -1,4 +1,21 @@
-import { chooseChessBotMove } from '@libs/chess-rules-shared-ts/chess-bots';
+import {
+  MAX_PLIES,
+  type StudyBook,
+  type TrainingSide,
+} from '@libs/chess-study-client-ts/study-book';
+import {
+  type ComputerGame,
+  useStudyComputer,
+} from '@libs/chess-study-client-ts/study-computer';
+import {
+  branchNotes,
+  EMPTY_NOTE,
+  MARK_LIMIT,
+} from '@libs/chess-study-client-ts/study-notes';
+import {
+  type StudyState,
+  squares,
+} from '@libs/chess-study-client-ts/study-session';
 import { t } from '@lingui/core/macro';
 import {
   ChessPosition,
@@ -6,12 +23,10 @@ import {
 } from '@pkgs/chess-board-root-client-ts/position';
 import {
   isDrawnPosition,
-  legalMoves,
   positionStatus,
 } from '@pkgs/chess-rules-shared-ts/moves';
 import { isSquare } from '@pkgs/chess-rules-shared-ts/squares';
 import { formatUci } from '@pkgs/chess-rules-shared-ts/uci';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
 import {
   GameActivity,
   GuidedPlay,
@@ -24,18 +39,11 @@ import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { useRandom } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import { useChessBoardLook } from './chess-board-preferences';
 import { moveLabel, StudySaveWarning } from './study-annotation';
-import { MAX_PLIES, type StudyBook, type TrainingSide } from './study-book';
-import {
-  firstSide,
-  play,
-  RehearsalProgress,
-  type StudyMove,
-} from './study-lines';
-import { branchNotes, EMPTY_NOTE, MARK_LIMIT } from './study-notes';
-import { type StudyState, squares } from './study-session';
+import { RehearsalProgress } from './study-lines';
+import { CastleControls, VariantStatus } from './study-tools';
 
 const markColors = new Map<string, StudyMark['color']>([
   ['G', 'green'],
@@ -86,7 +94,10 @@ function studyMarkings(state: StudyState) {
   return shapes;
 }
 
-export function StudyBoard(props: { state: StudyState }): JSX.Element {
+export function StudyBoard(props: {
+  state: StudyState;
+  locked?: () => boolean;
+}): JSX.Element {
   const s = props.state;
   const look = useChessBoardLook();
   const mark = (shape: StudyMark) => markGesture(s, shape);
@@ -101,16 +112,23 @@ export function StudyBoard(props: { state: StudyState }): JSX.Element {
     <ChessPosition
       activity={s.practice ? 'practice' : 'study'}
       preferences={look}
+      variantStudy={!!s.variant}
       fen={s.fen()}
       fenSyncKey={s.revision()}
       orientation={s.flipped() ? 'black' : 'white'}
-      interactive={s.interactive()}
-      onBrowse={s.waiting() || (s.rehearsal && s.done()) ? undefined : s.browse}
+      interactive={!props.locked?.() && s.interactive()}
+      onBrowse={
+        props.locked || s.waiting() || (s.rehearsal && s.done())
+          ? undefined
+          : s.browse
+      }
       candidates={candidates()}
       markings={markings()}
       onMark={savedNote(s) ? mark : undefined}
       lastMove={squares(s.moves().at(-1)?.uci ?? '')}
-      onMove={(move) => s.attempt(formatUci(move))}
+      onMove={(move) => {
+        if (!props.locked?.()) s.attempt(formatUci(move));
+      }}
       testId={'chess-study-board'}
     />
   );
@@ -136,6 +154,7 @@ export function StudyStatus(props: {
     <Section purpose="announcement">
       <StudySaveWarning book={props.book} leave={props.leave} />
       <Narrative purpose="instruction">{message()}</Narrative>
+      <VariantStatus outcome={s.outcome} />
       <Show
         when={s.rehearsal}
         keyed
@@ -160,107 +179,6 @@ export function StudyStatus(props: {
   );
 }
 
-export type ComputerGame = {
-  position: string;
-  side: TrainingSide;
-  level: BotDifficulty;
-};
-
-type Outcome = TrainingSide | 'stalemate' | 'repetition' | 'draw' | 'limit';
-
-function repetitionKey(fen: string) {
-  return fen.split(' ', 4).join(' ');
-}
-
-function startingKey(fen: string) {
-  const key = repetitionKey(fen);
-  if (key.endsWith(' -') || legalMoves(fen).some((m) => m.isEnPassant))
-    return key;
-  return key.replace(/ [a-h][36]$/, ' -');
-}
-
-function result(
-  root: string,
-  moves: readonly StudyMove[],
-  fen: string
-): Outcome | null {
-  const status = positionStatus(fen);
-  if (status?.isCheckmate)
-    return firstSide(fen) === 'white' ? 'black' : 'white';
-  if (status?.isStalemate) return 'stalemate';
-  if (isDrawnPosition(fen)) return 'draw';
-  const key = repetitionKey(fen);
-  let count = Number(root === key);
-  for (const move of moves)
-    if (repetitionKey(move.fen) === key && ++count === 3) return 'repetition';
-  return moves.length >= MAX_PLIES ? 'limit' : null;
-}
-
-function reply(fen: string, level: BotDifficulty, random: () => number) {
-  try {
-    const action = chooseChessBotMove(fen, level, random);
-    return action ? play(fen, action) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function useStudyComputer(config: ComputerGame, random: () => number) {
-  const timers = useTimers();
-  const { position, side, level } = config;
-  const root = startingKey(position);
-  const [moves, setMoves] = createSignal<readonly StudyMove[]>([]);
-  const [revision, bump] = createSignal(0);
-  const [failed, setFailed] = createSignal(false);
-  const fen = () => moves().at(-1)?.fen ?? position;
-  const outcome = createMemo(() => result(root, moves(), fen()));
-  const playerTurn = () => firstSide(fen()) === side;
-  const waiting = () => !outcome() && !playerTurn() && !failed();
-  const interactive = () => !outcome() && playerTurn();
-  const attempt = (uci: string) => {
-    if (!interactive()) return;
-    const move = play(fen(), uci);
-    if (move) setMoves([...moves(), move]);
-  };
-  createEffect(
-    () => (waiting() ? moves() : null),
-    (line) => {
-      if (!line) return;
-      const timer = timers.setTimeout(() => {
-        if (moves() !== line || !waiting()) return;
-        const move = reply(fen(), level, random);
-        if (move) setMoves([...line, move]);
-        else setFailed(true);
-      }, 340);
-      return () => timers.clearTimeout(timer);
-    }
-  );
-  const rewind = (length: number) => {
-    setFailed(false);
-    setMoves(moves().slice(0, length));
-    bump((n) => n + 1);
-  };
-  const decision = () => moves().length - (playerTurn() ? 2 : 1);
-  const canUndo = () => decision() >= 0;
-  const undo = () => {
-    if (canUndo()) rewind(decision());
-  };
-  return {
-    fen,
-    moves,
-    revision,
-    outcome,
-    waiting,
-    failed,
-    interactive,
-    attempt,
-    canUndo,
-    undo,
-    reset: () => rewind(0),
-    retry: () => setFailed(false),
-  };
-}
-
 type Game = ReturnType<typeof useStudyComputer>;
 
 function label(level: BotDifficulty) {
@@ -268,19 +186,37 @@ function label(level: BotDifficulty) {
   return level === 'medium' ? t`Medium` : t`Easy`;
 }
 
+function canPlay(state: StudyState) {
+  if (!state.interactive()) return false;
+  if (state.variant) return true;
+  const status = positionStatus(state.fen());
+  return status && !status.isCheckmate && !isDrawnPosition(state.fen());
+}
+
+function computerGame(
+  state: StudyState,
+  side: TrainingSide,
+  level: BotDifficulty
+): ComputerGame {
+  return {
+    position: state.line.position,
+    history: state.moves(),
+    variant: state.variant,
+    side,
+    level,
+  };
+}
+
 export function ComputerStart(props: {
-  position: string;
+  state: StudyState;
   start: (config: ComputerGame) => void;
 }) {
   const [open, toggle] = createSignal(false);
   const [level, choose] = createSignal<BotDifficulty>('medium');
-  const available = createMemo(() => {
-    const status = positionStatus(props.position);
-    return status && !status.isCheckmate && !isDrawnPosition(props.position);
-  });
+  const available = createMemo(() => canPlay(props.state));
   const start = (side: TrainingSide) => {
     toggle(false);
-    props.start({ position: props.position, side, level: level() });
+    props.start(computerGame(props.state, side, level()));
   };
   return (
     <Show when={available()}>
@@ -331,6 +267,10 @@ export function ComputerStart(props: {
 
 function message(game: Game) {
   switch (game.outcome()) {
+    case 'w':
+      return t`White wins`;
+    case 'b':
+      return t`Black wins`;
     case 'white':
       return t`White wins by checkmate`;
     case 'black':
@@ -344,6 +284,10 @@ function message(game: Game) {
     case 'limit':
       return t`Practice limit of ${MAX_PLIES} half-moves reached. Analyze the moves or restart the game.`;
   }
+  return turnMessage(game);
+}
+
+function turnMessage(game: Game) {
   if (game.failed())
     return t`The computer couldn’t reply. Try again or go back to your study.`;
   if (game.waiting()) return t`Opponent replying…`;
@@ -358,11 +302,18 @@ function Commands(props: Controls & { game: Game }) {
   const g = props.game;
   return (
     <>
+      <CastleControls
+        state={{
+          outcome: g.variantState,
+          attempt: g.attempt,
+          interactive: g.interactive,
+        }}
+      />
       <Show when={g.failed()}>
         <Action label={t`Retry reply`} run={g.retry} />
       </Show>
       <Action label={t`Take back`} disabled={!g.canUndo()} run={g.undo} />
-      <Show when={g.moves().length}>
+      <Show when={g.moves().length > g.historyLength}>
         <Action
           scope="item"
           label={t`Analyze game`}
@@ -392,6 +343,25 @@ function ComputerStatus(props: {
 }) {
   return (
     <Section purpose="announcement">
+      <VariantStatus outcome={props.game.variantState} practice />
+      <Show when={props.game.repertoire}>
+        <Action
+          scope="item"
+          purpose="alternative"
+          disabled={props.game.waiting()}
+          label={
+            props.game.counter()
+              ? t`Switch to Classical`
+              : t`Switch to Counterplay`
+          }
+          run={props.game.switchStyle}
+        />
+        <Narrative purpose="metadata">
+          {props.game.counter()
+            ? t`Counterplay · Sicilian against e4, Nf6 against d4`
+            : t`Classical · e5 against e4, d5 against d4`}
+        </Narrative>
+      </Show>
       <Narrative purpose="metadata">
         {props.side === 'white' ? t`You play White` : t`You play Black`}
       </Narrative>
@@ -447,7 +417,8 @@ export function ComputerPractice(props: Controls & { config: ComputerGame }) {
         }
       >
         <ChessPosition
-          activity="practice"
+          activity={config.variant ? 'study' : 'practice'}
+          variantStudy={!!config.variant}
           candidates={[]}
           preferences={look}
           fen={game.fen()}

@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
+  createHistoryControls,
   type GameHistoryRow,
   GameHistoryScreenView,
 } from '@libs/game-session-client-ts/game-history-screen-view';
@@ -79,10 +80,12 @@ function mount(width: number) {
     record('no clock', null, 'won'),
     record('out', 0, 'draw'),
   ];
+  const controls = createHistoryControls();
   renderWithI18n(() => (
     <ClockProvider clock={clock.clock} timers={clock.timers}>
       <TaskContext scope="content" viewport={{ width, height: 720 }}>
         <GameHistoryScreenView
+          controls={controls}
           records={records}
           statistics={{ wins: 2, losses: 1, draws: 1 }}
           loading={false}

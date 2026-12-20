@@ -1,5 +1,9 @@
 import { type Card, cardPoints } from './hearts-cards';
-import type { HeartsPosition, Seat } from './hearts-position';
+import {
+  type HeartsPosition,
+  positionRules,
+  type Seat,
+} from './hearts-position';
 import {
   currentTrick,
   legalCards,
@@ -14,13 +18,16 @@ export function trickResponses(
 ) {
   const trick = currentTrick(position);
   if (!trick || trick.cards.length === 4) return [];
+  const rules = positionRules(position);
   return legalCards(position, seat, hand).map((card) => {
     const cards = [...trick.cards, card];
+    const winner = trickWinner({ leader: trick.leader, cards });
     return {
       card,
-      penalty: cardPoints(card, position.format),
-      ahead: trickWinner({ leader: trick.leader, cards }) === seat,
-      points: trickPoints(cards, position.format),
+      winner,
+      penalty: cardPoints(card, rules),
+      ahead: winner === seat,
+      points: trickPoints(cards, rules),
       complete: cards.length === 4,
     };
   });

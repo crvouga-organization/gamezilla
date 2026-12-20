@@ -21,6 +21,7 @@ import type {
 import { SprintHistory } from './puzzle-sprint-history';
 import { SprintSetup } from './puzzle-sprint-review';
 import { PuzzleStatusHeader } from './puzzle-status-header';
+import { SurvivalResults, SurvivalRules } from './puzzle-survival';
 import { usePuzzleOpponentMoveStage } from './use-puzzle-opponent-move-stage';
 import { usePuzzleSprint, useSprintBest } from './use-puzzle-sprint';
 import { useSprintBank } from './use-sprint-bank';
@@ -142,8 +143,8 @@ function RunTitle(props: { mode: RunMode }) {
   );
 }
 
-export function SprintPlay(props: {
-  fromSprint?: boolean;
+function SprintPlay(props: {
+  route: 'puzzle-sprint' | 'puzzle-survival';
   mode: RunMode;
   recordStreak?: (solved: number) => void;
   puzzles: readonly SprintPuzzle[];
@@ -159,11 +160,7 @@ export function SprintPlay(props: {
     <Show when={run.current()}>
       {(puzzle) => (
         <Attempt
-          route={
-            props.mode === 'timed' || props.fromSprint
-              ? 'puzzle-sprint'
-              : 'puzzle-survival'
-          }
+          route={props.route}
           supportsMoveBrowsing={client.supportsMoveBrowsing === true}
           task="attempt"
           title={<RunTitle mode={run.mode} />}
@@ -198,7 +195,7 @@ export function SprintPlay(props: {
   );
 }
 
-export function PracticeResults(props: {
+function PracticeResults(props: {
   result: SprintResult;
   retry: () => void;
 }): JSX.Element {
@@ -247,7 +244,7 @@ export function PracticeResults(props: {
   );
 }
 
-export function SprintStart(props: {
+function SprintStart(props: {
   mode: SprintMode;
   ready: boolean;
   runs: readonly SprintRun[] | null | undefined;
@@ -299,7 +296,7 @@ export function SprintStart(props: {
   );
 }
 
-export function SprintBest(props: {
+function SprintBest(props: {
   mode: SprintMode;
   scores: ReturnType<typeof useSprintBest>;
 }): JSX.Element {
@@ -337,66 +334,108 @@ function SprintRules(): JSX.Element {
   );
 }
 
-function useTimedRuns(owner: string) {
-  const scores = useSprintBest(owner, 'timed');
-  const history = useSprintHistory(owner, 'timed');
-  const [playing, start] = createSignal<{
-    puzzles: readonly SprintPuzzle[];
-    retry: false | 'timed' | 'practice';
-  } | null>(null);
-  const [result, setResult] = createSignal<SprintResult | null>(null);
+type Run = {
+  mode: RunMode;
+  puzzles: readonly SprintPuzzle[];
+  scored: boolean;
+};
+
+type Report = {
+  mode: SprintMode | 'practice';
+  summary: SprintResult;
+  retry?: SprintResult;
+};
+
+function useRuns(owner: string, mode: SprintMode) {
+  const { puzzles, isLoading } = useSprintBank(owner);
+  const scores = useSprintBest(owner, mode);
+  const history = useSprintHistory(owner, mode);
+  const [playing, start] = createSignal<Run | null>(null);
+  const [result, setResult] = createSignal<Report | null>(null);
   const finish = (summary: SprintResult) => {
-    if (playing()?.retry === false) {
-      scores.record(summary.solved);
+    const run = playing();
+    if (!run) return;
+    if (run.scored) {
+      if (run.mode === 'timed') scores.record(summary.solved);
       history.record(summary);
     }
-    setResult(summary);
+    if (run.mode === 'retry') {
+      setResult((last) => last && { ...last, retry: summary });
+    } else {
+      setResult({ mode: run.mode, summary });
+    }
     start(null);
   };
-  return { scores, history, playing, start, result, finish };
+  return {
+    scores,
+    runs: history.runs,
+    puzzles,
+    isLoading,
+    playing,
+    result,
+    finish,
+    play: () => start({ mode, puzzles: puzzles(), scored: true }),
+    practice: (misses: readonly SprintPuzzle[]) =>
+      start({ mode: 'practice', puzzles: misses, scored: false }),
+    retry: (report: Report) =>
+      start({
+        mode: report.mode === 'survival' ? 'retry' : report.mode,
+        puzzles: report.summary.retry,
+        scored: false,
+      }),
+  };
+}
+
+function RunResults(props: { report: Report; retry: () => void }) {
+  const { mode, summary, retry } = props.report;
+  return mode === 'survival' ? (
+    <SurvivalResults result={summary} retryResult={retry} retry={props.retry} />
+  ) : (
+    <PracticeResults result={summary} retry={props.retry} />
+  );
 }
 
 export function PuzzleSprint(props: {
   owner: string;
+  mode: SprintMode;
   onExit: () => void;
 }): JSX.Element {
-  const { puzzles, isLoading } = useSprintBank(props.owner);
-  const { scores, history, playing, start, result, finish } = useTimedRuns(
-    props.owner
-  );
+  const mode = props.mode;
+  const state = useRuns(props.owner, mode);
+  const { scores, result } = state;
   return (
     <Show
-      when={playing()}
+      when={state.playing()}
       keyed
       fallback={
         <SprintSetup
-          mode="timed"
-          result={result()}
+          mode={mode}
+          result={result()?.summary ?? null}
           report={
-            <Show when={result()} keyed fallback={<SprintRules />}>
-              {(summary) => (
-                <PracticeResults
-                  result={summary}
-                  retry={() =>
-                    start({
-                      puzzles: summary.retry,
-                      retry: summary.elapsedMs === null ? 'practice' : 'timed',
-                    })
-                  }
-                />
+            <Show
+              when={result()}
+              keyed
+              fallback={
+                mode === 'survival' ? <SurvivalRules /> : <SprintRules />
+              }
+            >
+              {(report) => (
+                <RunResults report={report} retry={() => state.retry(report)} />
               )}
             </Show>
           }
         >
-          <SprintBest mode="timed" scores={scores} />
+          <SprintBest mode={mode} scores={scores} />
           <SprintStart
-            mode="timed"
-            runs={history.runs()}
-            ready={!isLoading()}
-            again={result()?.elapsedMs != null}
-            puzzles={puzzles()}
-            practice={(misses) => start({ puzzles: misses, retry: 'practice' })}
-            play={() => start({ puzzles: puzzles(), retry: false })}
+            mode={mode}
+            runs={state.runs()}
+            ready={!state.isLoading()}
+            again={
+              mode === 'survival' ? !!result() : result()?.mode === 'timed'
+            }
+            puzzles={state.puzzles()}
+            practice={state.practice}
+            play={state.play}
             onExit={props.onExit}
           />
         </SprintSetup>
@@ -404,10 +443,11 @@ export function PuzzleSprint(props: {
     >
       {(run) => (
         <SprintPlay
-          mode={run.retry || 'timed'}
-          fromSprint
+          route={mode === 'timed' ? 'puzzle-sprint' : 'puzzle-survival'}
+          mode={run.mode}
           puzzles={run.puzzles}
-          finish={finish}
+          finish={state.finish}
+          recordStreak={scores.record}
         />
       )}
     </Show>

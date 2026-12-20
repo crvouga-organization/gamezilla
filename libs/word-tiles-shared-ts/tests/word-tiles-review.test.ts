@@ -82,3 +82,26 @@ test('a completed replay without rack settlement requires every public action to
     expect(scoringPlays(final, log, true)).toEqual([]);
   }
 });
+
+test('review honors layout, dictionary and decision, crediting the placement only', () => {
+  for (const [settings, placement] of [
+    ['mini.short.five', 'play:e6C.f6A.g6T'],
+    ['super.five', 'play:j11C.k11A.l11T'],
+  ] as const) {
+    const offer = settings + '~' + placement;
+    const actions = [offer, settings + '~overruled'];
+    const final = position(actions);
+    expect(final.scores).toEqual([15, 0]);
+    expect(scoringPlays(final, actions, true)).toMatchObject([
+      {
+        ply: 1,
+        action: offer,
+        before: { turn: 0, ruleset: settings },
+        score: { total: 10 },
+      },
+    ]);
+    for (const rejected of [[offer], [offer, settings + '~upheld']])
+      expect(scoringPlays(position(rejected), rejected, true)).toEqual([]);
+    expect(scoringPlays(final, [offer, 'overruled'], true)).toEqual([]);
+  }
+});

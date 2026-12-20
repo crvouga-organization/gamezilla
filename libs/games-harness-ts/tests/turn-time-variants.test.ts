@@ -27,6 +27,8 @@ import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import {
   createTurnGames,
+  type GameRules,
+  gameFamily,
   gameSides,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { present } from './present-value';
@@ -60,10 +62,7 @@ const jsonGames = new Set([
   'connect-four',
   'battleship',
   'quoridor',
-  'quoridor-hill',
   'word-tiles',
-  'word-tiles-3',
-  'word-tiles-4',
 ]);
 
 function checkExport(
@@ -144,7 +143,7 @@ function checkReplay(
   expect(record.moves.map((_, i) => replayTime(record, i) ?? null)).toEqual(
     expected
   );
-  if (jsonGames.has(rules.id)) {
+  if (jsonGames.has(gameFamily(rules))) {
     const variant = HARNESS_GAMES.find((g) => g.shared.id === rules.id);
     if (!variant || !isTurnHarnessGame(variant)) throw new Error(rules.id);
     checkExport(variant, record, expected);
@@ -191,6 +190,18 @@ function checkLine(
   return expected.map((time) => time?.side);
 }
 
+function checkPawnRotation(rules: GameRules, position: string) {
+  let current = position;
+  const sides = gameSides(rules);
+  const line: string[] = [];
+  for (const side of sides) {
+    const action = present(rules.legal(current)[0], side);
+    current = present(rules.play(current, action, '', line), action).position;
+    line.push(action);
+  }
+  expect(checkLine(position, line)).toEqual([...sides]);
+}
+
 function configured(variant: TurnHarnessGame, choices: string[]) {
   const { rules } = variant.shared.turnGame;
   const position = choices.reduce(
@@ -202,7 +213,18 @@ function configured(variant: TurnHarnessGame, choices: string[]) {
     ...variant,
     shared: { turnGame: { rules: { ...rules, initial: () => position } } },
   };
-  if (rules.setup) {
+  const family = gameFamily(rules);
+  if (family === 'word-tiles') {
+    const sides = gameSides(rules);
+    const hidden = present(rules.hands, 'tile racks').deal(position, () => 0.5);
+    const line = recordedLine(
+      { ...fixture, fixtures: { knownDeal: { draws: [0.5], hidden } } },
+      sides.map(() => 'pass')
+    );
+    expect(checkLine(position, line)).toEqual([...sides]);
+  } else if (family === 'quoridor') {
+    checkPawnRotation(rules, position);
+  } else if (rules.setup) {
     const shots = ['f2', 'g2', 'a1', 'a2'];
     const sides = checkLine(position, recordedLine(fixture, shots));
     expect(sides).toEqual(

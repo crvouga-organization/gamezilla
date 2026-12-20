@@ -9,6 +9,7 @@ import type { ConnectFourStep } from './connect-four-steps';
 import {
   legalSteps,
   replaySteps,
+  stepOutcome,
   winningSetups,
   winningSteps,
 } from './connect-four-variants';
@@ -69,13 +70,9 @@ function defend(attack: ConnectFour, moves: 1 | 2) {
 export function defenseTrial(game: ConnectFour, step: ConnectFourStep) {
   const next = playStep(game, step);
   if (!next) return null;
-  const opponent = game.turn === 1 ? 2 : 1;
-  const seat = opponent === 1 ? 0 : 1;
-  const lost =
-    next.result === opponent ||
-    (next.result === 0 && next.scores[seat] > game.scores[seat]);
-  const replies =
-    next.result === 0 && next.round === game.round ? winningSteps(next) : [];
+  const outcome = stepOutcome(game, next);
+  const replies = outcome === 0 ? winningSteps(next) : [];
+  const lost = outcome === (game.turn === 1 ? 2 : 1);
   return { next, replies, safe: !lost && replies.length === 0 };
 }
 

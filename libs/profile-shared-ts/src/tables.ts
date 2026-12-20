@@ -43,7 +43,7 @@ export const profilePrivacySettings = defineTable({
     owner_id: 'text',
     account_private: { type: 'boolean', backfill: { sql: 'FALSE' } },
     profile_visibility: { type: 'text', backfill: { sql: "'everyone'" } },
-    location_visibility: { type: 'text', backfill: { sql: "'city'" } },
+    location_visibility: { type: 'text', backfill: { sql: "'nobody'" } },
     activity_visibility: { type: 'text', backfill: { sql: "'everyone'" } },
     friends_visibility: { type: 'text', backfill: { sql: "'everyone'" } },
     matches_visibility: { type: 'text', backfill: { sql: "'everyone'" } },

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
+import { START } from '@libs/chess-study-client-ts/study-lines';
+import { exportStudy, importPgn } from '@libs/chess-study-client-ts/study-pgn';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
-import { START } from '../src/study-lines';
-import { exportStudy, importPgn } from '../src/study-pgn';
 import { controls, session } from './study-view';
 
 const source = '1. e4! {Centre} e5 (1... c5 2. d4) 2. Nf3 (2. Bc4) *';
@@ -305,9 +305,9 @@ test('extending a mastered line retains its name and notes but requires practici
     expect(line.training?.white).toBe('mastered');
     saved.book.rename(line, 'My opening');
     flush();
-    expect(saved.book.importLines(importPgn('1. e4 e5 2. Nf3 *') ?? [])).toBe(
-      true
-    );
+    expect(
+      saved.book.importStudy(importPgn('1. e4 e5 2. Nf3 *') ?? [])
+    ).toBeUndefined();
     flush();
     expect(saved.book.entries()[0]?.training).toBeUndefined();
     expect(saved.book.entries()).toEqual([

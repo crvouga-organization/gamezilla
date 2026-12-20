@@ -1,5 +1,9 @@
 import type { SavedVariation } from './analysis-notebook';
-import { type AnalysisSource, variationPreview } from './companion-analysis';
+import {
+  type AnalysisLine,
+  type AnalysisSource,
+  prepareVariation,
+} from './companion-analysis';
 
 const label = 'Gamezilla/1 ';
 export const LINE_LIMIT = 16_384;
@@ -34,7 +38,10 @@ function actionsValid(value: unknown): value is string[] {
   );
 }
 
-function checked(source: AnalysisSource, data: unknown): SavedVariation | null {
+function fieldsForTransfer(
+  source: AnalysisSource,
+  data: unknown
+): SavedVariation | null {
   if (!supportsTransfer(source) || !Array.isArray(data) || data.length !== 4)
     return null;
   const [game, index, before, actions] = data;
@@ -44,12 +51,23 @@ function checked(source: AnalysisSource, data: unknown): SavedVariation | null {
     !matchesPosition(source, index, before)
   )
     return null;
-  if (
-    !actionsValid(actions) ||
-    variationPreview(source, index, actions, true) === null
-  )
-    return null;
+  if (!actionsValid(actions)) return null;
   return { index, before, actions };
+}
+
+function encode(source: AnalysisSource, entry: SavedVariation): string | null {
+  const fields = [source.game.id, entry.index, entry.before, entry.actions];
+  if (!fieldsForTransfer(source, fields)) return null;
+  const code = label + JSON.stringify(fields);
+  return code.length <= LINE_LIMIT ? code : null;
+}
+
+export function encodeSelectedVariation(line: AnalysisLine): string | null {
+  return encode(line.source, {
+    index: line.index,
+    before: line.recorded.before,
+    actions: line.variation().map((move) => move.action),
+  });
 }
 
 export function encodeVariation(
@@ -57,21 +75,22 @@ export function encodeVariation(
   index: number,
   actions: readonly string[]
 ): string | null {
-  const fields = [source.game.id, index, source.moves[index]?.before, actions];
-  if (!checked(source, fields)) return null;
-  const code = label + JSON.stringify(fields);
-  return code.length <= LINE_LIMIT ? code : null;
+  const before = source.moves[index]?.before;
+  if (!before) return null;
+  const code = encode(source, { index, before, actions });
+  return code && prepareVariation(source, index, actions) ? code : null;
 }
 
-export function decodeVariation(
-  source: AnalysisSource,
-  raw: string
-): SavedVariation | null {
+export function decodeVariation(source: AnalysisSource, raw: string) {
   if (raw.length > LINE_LIMIT) return null;
   const value = raw.trim();
   if (!value.startsWith(label)) return null;
   try {
-    return checked(source, JSON.parse(value.slice(label.length)));
+    const entry = fieldsForTransfer(
+      source,
+      JSON.parse(value.slice(label.length))
+    );
+    return entry && prepareVariation(source, entry.index, entry.actions);
   } catch {
     return null;
   }

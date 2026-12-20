@@ -84,6 +84,10 @@ type RaceOptions = {
   readonly failFind?: boolean;
   readonly matchOnFind?: boolean;
   readonly syncOnFind?: boolean;
+  readonly lostResponse?: {
+    readonly committed: () => void;
+    readonly beforeWithdrawal?: () => void;
+  };
 };
 
 type RaceServerState = {
@@ -156,6 +160,45 @@ function receive(ctx: RaceContext, row: OptimisticSearchRow) {
   ctx.syncLocal();
 }
 
+function raceTransport(
+  ctx: RaceContext
+): Pick<OptimisticCommandPort, 'send' | 'withdrawPending'> {
+  const { state, options } = ctx;
+  const { lostResponse } = options;
+  return {
+    send: async (mutation, args, retryWhile) => {
+      state.calls.push(mutation.name);
+      options.onSend?.(state.calls.length);
+      if (mutation.name !== 'findChessOpponent') return handleStopCall(ctx);
+      await handleFindCall(ctx, args);
+      if (lostResponse && state.calls.length === 1) {
+        if (!retryWhile) throw new Error('Missing Find retry signal');
+        lostResponse.committed();
+        if (!retryWhile.aborted)
+          await new Promise<void>((resolve) =>
+            retryWhile.addEventListener('abort', () => resolve(), {
+              once: true,
+            })
+          );
+        throw new Error('Retry cancelled.');
+      }
+    },
+    ...(lostResponse && {
+      withdrawPending: async (pendingFind: string, searchId: string) => {
+        state.calls.push('stopFindingChessOpponent');
+        if (opponentSearchId('alice', pendingFind) !== searchId)
+          throw new Error('Invalid withdrawal target');
+        lostResponse.beforeWithdrawal?.();
+        if (
+          state.search?.search_id === searchId &&
+          state.search.standing === 'waiting'
+        )
+          state.search = { ...state.search, standing: 'ended' };
+      },
+    }),
+  };
+}
+
 export function createRaceHarness(options: RaceOptions) {
   return createRoot((dispose) => {
     const state: RaceServerState = {
@@ -184,13 +227,7 @@ export function createRaceHarness(options: RaceOptions) {
       rawSearch,
     };
     const commands: OptimisticCommandPort = {
-      send: (mutation, args) => {
-        state.calls.push(mutation.name);
-        options.onSend?.(state.calls.length);
-        return mutation.name === 'findChessOpponent'
-          ? handleFindCall(ctx, args)
-          : handleStopCall(ctx);
-      },
+      ...raceTransport(ctx),
       spaceId: () => 'space-1',
       requestId: () => `req-${++reqSeq}`,
       online: () => true,

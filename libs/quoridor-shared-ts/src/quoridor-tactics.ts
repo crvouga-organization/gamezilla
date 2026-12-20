@@ -6,7 +6,6 @@ import {
   quoridorCellName,
   quoridorGoal,
 } from './quoridor';
-import { collectReview } from './quoridor-review';
 
 export type QuoridorTactic = {
   readonly before: Quoridor;
@@ -23,10 +22,10 @@ export type QuoridorTactic = {
 
 function winningMove(game: Quoridor): string | null {
   const cell = pawnMoves(game).find((to) => quoridorGoal(game, game.turn, to));
-  return cell === undefined ? null : quoridorCellName(cell);
+  return cell === undefined ? null : quoridorCellName(cell, game.size);
 }
 
-function missedTactic(
+export function missedTactic(
   before: Quoridor,
   played: string,
   after: Quoridor
@@ -44,14 +43,6 @@ function missedTactic(
   return example
     ? { before, played, example, kind: 'defend', opponent: after.turn, reply }
     : null;
-}
-
-export function quoridorTactics(
-  final: Quoridor,
-  actions: readonly string[] | undefined,
-  completedReplay?: boolean
-): readonly QuoridorTactic[] {
-  return collectReview(final, actions, completedReplay, missedTactic);
 }
 
 export function tryTactic(tactic: QuoridorTactic, action: string) {

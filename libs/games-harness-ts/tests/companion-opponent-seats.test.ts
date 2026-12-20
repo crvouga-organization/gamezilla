@@ -1,16 +1,12 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import {
-  gameHistoryReviewPosition,
-  openGameHistoryRecord,
-} from '@libs/game-session-harness-ts/game-history-review';
+import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { actorUi } from '@libs/harness-ts/actor-ui';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { openReplay } from './open-replay';
 import { present } from './present-value';
 
 const cases = [
@@ -32,11 +28,7 @@ async function openPractice(s: OpenHarness, id: string) {
   const game = turnConformanceGameOf({ id }, 'choosing a practice seat');
   const history = game.fixtures.firstSideVictory;
   await s.apply(establishGameSession, id, { history });
-  await s.apply(openGameHistory, 'alice');
-  await s.apply(openGameHistoryRecord, 'alice');
-  const ui = await s.read(actorUi, 'alice');
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
+  const ui = await openReplay(s, 'alice');
   await ui.get('game-history-review-first').tap();
   const position = () => s.read(gameHistoryReviewPosition, 'alice');
   const original = present(await position(), 'original replay position');

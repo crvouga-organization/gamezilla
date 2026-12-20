@@ -91,51 +91,28 @@ const codec = jsonKvCodec(
   (rows): rows is Progress[] => Array.isArray(rows) && rows.every(isProgress)
 );
 
-function useProgressByPuzzle(local: Accessor<readonly Progress[]>) {
-  const practiced = createMemo(
-    () =>
-      new Map(
-        local().flatMap((row) =>
-          row.practiced === null ? [] : [[row.puzzle, row.practiced] as const]
-        )
-      )
-  );
-  const retries = createMemo(
-    () =>
-      new Map(
-        local().flatMap((row) =>
-          row.retry ? [[row.puzzle, row.retry] as const] : []
-        )
-      )
-  );
-  const saved = createMemo(
-    () =>
-      new Map(
-        local().flatMap((row) =>
-          row.saved ? [[row.puzzle, row.saved] as const] : []
-        )
-      )
-  );
+function indexProgress(rows: readonly Progress[], owner: string, game: string) {
+  const practiced = new Map<string, string>();
+  const retries = new Map<string, PracticeRetry>();
+  const saved = new Map<string, PuzzleGameLogEntry>();
+  for (const row of rows) {
+    if (row.owner !== owner || row.game !== game) continue;
+    if (row.practiced !== null) practiced.set(row.puzzle, row.practiced);
+    if (row.retry) retries.set(row.puzzle, row.retry);
+    if (row.saved) saved.set(row.puzzle, row.saved);
+  }
   return { practiced, retries, saved };
 }
 
-function usePuzzleRecords(owner: Accessor<string>, gameId: string) {
-  const kv = useKv();
+function useProgressSnapshot(
+  kv: ReturnType<typeof useKv>,
+  owner: Accessor<string>,
+  setFailedOwner: (owner: string) => void
+) {
   const [snapshot, setSnapshot] = createSignal<{
     owner: string;
     rows: Progress[];
   }>();
-  const [writing, setWriting] = createSignal(false);
-  const [failedOwner, setFailedOwner] = createSignal('');
-  const local = createMemo(() => {
-    const current = snapshot();
-    return current?.owner === owner()
-      ? current.rows.filter(
-          (row) => row.owner === current.owner && row.game === gameId
-        )
-      : [];
-  });
-  const { practiced, retries, saved } = useProgressByPuzzle(local);
   createEffect(owner, (current) => {
     if (!current) return;
     let pending = true;
@@ -155,35 +132,24 @@ function usePuzzleRecords(owner: Accessor<string>, gameId: string) {
       pending = false;
     };
   });
-
-  return {
-    kv,
-    snapshot,
-    setSnapshot,
-    writing,
-    setWriting,
-    failedOwner,
-    setFailedOwner,
-    retries,
-    saved,
-    practiced,
-  };
+  return [snapshot, setSnapshot] as const;
 }
 
 export function usePracticeProgress(owner: Accessor<string>, gameId: string) {
-  const {
-    kv,
-    snapshot,
-    setSnapshot,
-    writing,
-    setWriting,
-    failedOwner,
-    setFailedOwner,
-    retries,
-    saved,
-    practiced,
-  } = usePuzzleRecords(owner, gameId);
   const clock = useClock();
+  const kv = useKv();
+  const [writing, setWriting] = createSignal(false);
+  const [failedOwner, setFailedOwner] = createSignal('');
+  const [snapshot, setSnapshot] = useProgressSnapshot(
+    kv,
+    owner,
+    setFailedOwner
+  );
+  const index = createMemo(() => {
+    const current = snapshot();
+    const id = owner();
+    return indexProgress(current?.owner === id ? current.rows : [], id, gameId);
+  });
   async function update(
     current: string,
     entry: PuzzleGameLogEntry,
@@ -209,12 +175,11 @@ export function usePracticeProgress(owner: Accessor<string>, gameId: string) {
       setWriting(false);
     }
   };
-  const practice = usePracticeWrites(owner, update, clock.now);
   return {
-    practiced,
-    ...practice,
-    retries,
-    saved,
+    ...usePracticeWrites(owner, update, clock.now),
+    practiced: () => index().practiced,
+    retries: () => index().retries,
+    saved: () => index().saved,
     toggleSaved,
     canSave,
     saveFailed: () => !!failedOwner() && failedOwner() === owner(),

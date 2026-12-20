@@ -221,7 +221,7 @@ function createModel(args: {
     onMove: (m) => props.onMove?.(m),
   });
   return createChessBoardModel({
-    game: untrack(() => new ChessGame(props.fen)),
+    game: untrack(() => new ChessGame(props.fen, props.variantStudy)),
     fen: () => props.fen,
     fenSyncKey: () => props.fenSyncKey,
     interactive: () =>
@@ -238,11 +238,19 @@ function createModel(args: {
     arrival: () => props.arrival,
     orientation: () => props.orientation ?? 'white',
     timers,
-    premoves: () => props.premoves === true,
+    premoves: () => !!props.premoves,
+    seat: () =>
+      props.premoves === 'white'
+        ? 'w'
+        : props.premoves === 'black'
+          ? 'b'
+          : null,
     autoPromoteQueen: () => props.autoPromoteQueen === true,
     playerColor: () =>
-      props.premoves === true
-        ? (props.orientation ?? 'white') === 'white'
+      props.premoves
+        ? (props.premoves === true
+            ? (props.orientation ?? 'white')
+            : props.premoves) === 'white'
           ? 'w'
           : 'b'
         : null,

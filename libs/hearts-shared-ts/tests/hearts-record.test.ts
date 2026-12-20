@@ -28,9 +28,9 @@ const time = (side: GameSide) => ({
 });
 const annotation = '{[%clk 1:02:03.004] [%emt 0:00:00.050]}';
 
-test('legacy records preserve the headers and card labels exactly', () => {
+test('records include the time control and preserve card labels without turn times', () => {
   expect(heartsRecord(position, history, metadata)).toBe(
-    '[Game "Hearts"]\n[South "A"]\n[West "B"]\n[North "C"]\n[East "D"]\n' +
+    '[Game "Hearts"]\n[Clock "70+2"]\n[South "A"]\n[West "B"]\n[North "C"]\n[East "D"]\n' +
       '[Result "South"]\n[Scores "0, 0, 0, 0"]\n\nCards passed left 2♣ A♣ K♣ 10♣ 5♦'
   );
 });
@@ -88,3 +88,12 @@ for (const format of ['classic', 'single', 'spot'] as const) {
     expect(record.split('\n').at(-1)).toBe(expected.join(' '));
   });
 }
+
+test('a no-pass opening lead is timed from the initial position', () => {
+  const action = '2C:np';
+  const record = heartsRecord(heartsRules.replay([action], 1), action, {
+    ...metadata,
+    turnTimes: [time('white')],
+  });
+  expect(record.split('\n').at(-1)).toBe(`2♣ ${annotation}`);
+});

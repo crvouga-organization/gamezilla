@@ -14,7 +14,7 @@ import { Action, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import { trappedSpace } from './numberlink-space-check';
 
 type Replay = NonNullable<ReturnType<typeof numberlinkReplay>>;
@@ -25,40 +25,32 @@ function PathControls(props: {
   seek: (step: number) => void;
 }) {
   const { t } = useLingui();
+  const labels = createMemo(() => ({
+    start: t`Show starting board`,
+    back: t`Previous path`,
+    forward: t`Next path`,
+    end: t`Show last path`,
+  }));
+  const targets = createMemo(() => ({
+    start: 0,
+    back: Math.max(0, props.step - 1),
+    forward: Math.min(props.end, props.step + 1),
+    end: props.end,
+  }));
   return (
     <Section purpose="navigation">
-      <Command
-        intent="history"
-        reviewing
-        movement="start"
-        label={t`Show starting board`}
-        disabled={props.step === 0}
-        run={() => props.seek(0)}
-      />
-      <Command
-        intent="history"
-        reviewing
-        movement="back"
-        label={t`Previous path`}
-        disabled={props.step === 0}
-        run={() => props.seek(props.step - 1)}
-      />
-      <Command
-        intent="history"
-        reviewing
-        movement="forward"
-        label={t`Next path`}
-        disabled={props.step === props.end}
-        run={() => props.seek(props.step + 1)}
-      />
-      <Command
-        intent="history"
-        reviewing
-        movement="end"
-        label={t`Show last path`}
-        disabled={props.step === props.end}
-        run={() => props.seek(props.end)}
-      />
+      <For each={['start', 'back', 'forward', 'end'] as const}>
+        {(movement) => (
+          <Command
+            intent="history"
+            reviewing
+            movement={movement}
+            label={labels()[movement]}
+            disabled={targets()[movement] === props.step}
+            run={() => props.seek(targets()[movement])}
+          />
+        )}
+      </For>
     </Section>
   );
 }

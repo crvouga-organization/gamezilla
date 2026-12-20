@@ -4,6 +4,7 @@ import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { ReviewMoves } from '@pkgs/game-ui-client-ts/game-subject';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { deviceTransaction } from '@pkgs/kv-root-client-ts/device-transaction';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
@@ -66,7 +67,7 @@ test('replay remembers explicit speeds independently per game and player without
   ui.user('bob');
   expect(ui.speed()).toContain('1×');
   ui.close();
-  const saved = await first.get(key);
+  const saved = await deviceTransaction(first, key, (tx) => tx.get(key));
   if (!saved) throw new Error('Speed was not saved');
   const relaunch = new KvImplInMemory();
   await relaunch.put(key, saved);
@@ -94,7 +95,9 @@ test('immediate changes survive a late read and retain other players’ settings
   await storage.put(key, { [attr]: { [alice]: 0.5, [bob]: 2 } });
   const ui = open(storage);
   ui.press('speed');
-  expect((await storage.get(key))?.[attr]).toEqual({ [alice]: 2, [bob]: 2 });
+  expect(
+    (await deviceTransaction(storage, key, (tx) => tx.get(key)))?.[attr]
+  ).toEqual({ [alice]: 2, [bob]: 2 });
   expect(ui.speed()).toContain('2×');
   ui.user('bob');
   expect(ui.speed()).toContain('2×');

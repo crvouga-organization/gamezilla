@@ -1,6 +1,6 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
-import { canCancelExpiredArena } from './arena-cancellation';
+import { canCancelExpiredArena } from './arena-fixture';
 import type {
   GameSessionChoice,
   GameSessionOperation,

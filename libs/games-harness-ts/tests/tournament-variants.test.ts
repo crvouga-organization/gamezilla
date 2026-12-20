@@ -143,7 +143,12 @@ function checkScore(cup: Tournament, current: GameSession) {
   expect(result.players.map((row) => [row.person, row.points])).toEqual(
     cup.players.map((person, i) => [person, i === 0 ? 3 : 0])
   );
-  const again = rematchGameSession(current, 'rematch', cup.players, games);
+  const again = rematchGameSession(
+    current,
+    { id: 'rematch', creator: current.creator },
+    cup.players,
+    games
+  );
   expect(again.white.person).not.toBe(current.white.person);
   expect(stamp(cup, again, [current]).tournamentId).toBeUndefined();
 }

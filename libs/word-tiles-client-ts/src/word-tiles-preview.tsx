@@ -1,10 +1,13 @@
+import type { RackBenchmark } from '@libs/word-tiles-shared-ts/word-tiles-equity';
 import {
   evaluatePlacement,
   type PlacementRefusal,
+  type PlacementScore,
   type ScoredWord,
   unknownWords,
 } from '@libs/word-tiles-shared-ts/word-tiles-placement';
 import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { challengeMode } from '@libs/word-tiles-shared-ts/word-tiles-settings';
 import { tileSymbol } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
 import { t } from '@lingui/core/macro';
 import type { LexiconState } from './use-word-tiles-lexicon';
@@ -63,10 +66,32 @@ function exchangePreview(
       };
 }
 
+function strengthSuffix(
+  total: number,
+  placedCount: number,
+  benchmark: RackBenchmark | null | undefined
+): string {
+  if (!benchmark || benchmark.bestScore <= 0) return '';
+  if (total >= benchmark.bestScore) return ` · ${t`★ Best found`}`;
+  const pct = Math.min(99, Math.round((total / benchmark.bestScore) * 100));
+  return benchmark.hasSevenTilePlay && placedCount < 7
+    ? ` · ${t`${pct}% of best found · 7-tile bonus available`}`
+    : ` · ${t`${pct}% of best found`}`;
+}
+
+function placedLetters(candidate: Candidate) {
+  return candidate.placed.map((p) => ({
+    cell: p.cell,
+    letter: p.assigned ?? tileSymbol(p.tile),
+    blank: p.assigned !== null,
+  }));
+}
+
 export function previewCandidate(
   position: WordTilesPosition,
   candidate: Candidate,
-  lexicon: LexiconState
+  lexicon: LexiconState,
+  benchmark?: RackBenchmark | null
 ): WordTilesPreview {
   if (candidate.exchange !== null)
     return exchangePreview(position, candidate.exchange.length);
@@ -83,24 +108,38 @@ export function previewCandidate(
       playable: false,
       message: t`Choose the letter your blank plays.`,
     };
-  const placed = candidate.placed.map((p) => ({
-    cell: p.cell,
-    letter: p.assigned ?? tileSymbol(p.tile),
-    blank: p.assigned !== null,
-  }));
-  const evaluation = evaluatePlacement(position.board, placed);
+  const placed = placedLetters(candidate);
+  const { board, ruleset } = position;
+  const evaluation = evaluatePlacement(board, placed, ruleset);
   if (!evaluation.ok)
     return {
       kind: 'none',
       playable: false,
       message: refusalText(evaluation.refusal),
     };
-  const base = {
-    kind: 'score',
-    board: evaluation.board,
-    ...evaluation.score,
-  } as const;
-  const points = scoreLine(evaluation.score);
+  return scoredPreview(
+    evaluation,
+    lexicon,
+    challengeMode(ruleset) !== 'strict',
+    strengthSuffix(evaluation.score.total, placed.length, benchmark)
+  );
+}
+
+function scoredPreview(
+  { score, board }: { score: PlacementScore; board: string },
+  lexicon: LexiconState,
+  canChallenge: boolean,
+  strength: string
+): WordTilesPreview {
+  const base = { kind: 'score', board, ...score } as const;
+  const points = scoreLine(score);
+  if (canChallenge)
+    return {
+      ...base,
+      checked: false,
+      playable: true,
+      message: t`${points} · subject to challenge`,
+    };
   if (lexicon.status !== 'ready')
     return {
       ...base,
@@ -111,7 +150,7 @@ export function previewCandidate(
           ? t`${points} · checking words…`
           : t`${points} · checked when you play`,
     };
-  const unknown = unknownWords(evaluation.score, lexicon.lexicon.has);
+  const unknown = unknownWords(score, lexicon.lexicon.has);
   const missing = unknown.join(', ');
   return unknown.length > 0
     ? {
@@ -120,7 +159,12 @@ export function previewCandidate(
         playable: false,
         message: t`Not in the word list: ${missing}`,
       }
-    : { ...base, checked: true, playable: true, message: points };
+    : {
+        ...base,
+        checked: true,
+        playable: true,
+        message: `${points}${strength}`,
+      };
 }
 
 export function scoreLine(score: {

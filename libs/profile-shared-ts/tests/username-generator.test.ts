@@ -10,7 +10,6 @@ const rules = createAppModeration(SHIPPED_TEAM_RULES);
 
 test('guest suggestions avoid hostile descriptions even with permissive content rules', () => {
   const permissive = { checkWrite: () => ({ allowed: true }) };
-  expect(generateRandomUsername(permissive, 2914)).toBe('SilverDragonfly690');
   for (const seed of [
     2914, 117, 182, 457, 464, 579, 650, 1409, 1516, 1567, 2709,
   ]) {

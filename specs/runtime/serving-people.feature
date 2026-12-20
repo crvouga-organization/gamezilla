@@ -17,6 +17,11 @@ Feature: Serving people
       Then the saved records need no further table changes for this edition
 
     Scenario: The app has every setting it needs
+      The current rules give guests 20 rated puzzle starts and 10 matched
+      game starts per UTC day. Free accounts get 15 matched games before ad rewards and unlimited
+      puzzles. Plus members have no daily cap. Only Plus may host more than one space. Everyone may have just
+      one unfinished matched game. Only a free account may subscribe when
+      payments are offered. A live membership cannot be bought twice.
       Then the app receives every required setting and the current version of the permission rules
 
   Rule: The app brings up what people saved without keeping them waiting

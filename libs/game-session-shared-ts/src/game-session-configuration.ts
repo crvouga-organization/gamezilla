@@ -11,6 +11,7 @@ import type {
 import {
   CLOSED_GAME_SESSION_SIDE,
   gameSessionPersonSide,
+  gameSessionSharesBoard,
   LOCAL_GAME_SESSION_SIDE,
   newGameSession,
   OPEN_GAME_SESSION_SIDE,
@@ -150,28 +151,23 @@ export function configureGameSession(
 function inheritSide(
   participant: GameSessionParticipant,
   members: readonly string[],
-  next: GameSession
+  localPlayer: string | null
 ): GameSessionParticipant {
   if (participant.kind === 'bot' || participant.kind === 'local')
     return participant;
-  if (participant.kind === 'person') {
-    if (members.includes(participant.person)) return participant;
-    if (next.mode === 'vs-bot' && members.includes(next.creator))
-      return { kind: 'person', person: next.creator };
-  }
-  return OPEN_GAME_SESSION_SIDE;
+  if (participant.kind !== 'person') return OPEN_GAME_SESSION_SIDE;
+  const person = localPlayer ?? participant.person;
+  return members.includes(person)
+    ? { kind: 'person', person }
+    : OPEN_GAME_SESSION_SIDE;
 }
 
 export function rematchGameSession(
   game: GameSession,
-  rematch: string | Pick<GameSession, 'id' | 'creator'>,
+  { id, creator }: Pick<GameSession, 'id' | 'creator'>,
   members: readonly string[],
   rules: TurnGames
 ): GameSession {
-  const { id, creator } =
-    typeof rematch === 'string'
-      ? { id: rematch, creator: game.creator }
-      : rematch;
   const position = rules.forPosition(game.fen);
   const next = newGameSession({
     id,
@@ -180,9 +176,11 @@ export function rematchGameSession(
     sides: game.sides,
     mode: game.mode,
   });
+  const localPlayer =
+    game.mode === 'vs-bot' || gameSessionSharesBoard(game) ? creator : null;
   for (const side of game.sides) {
     const previous = rotatedGameSessionSide(game, side);
-    next[side] = inheritSide(game[previous], members, next);
+    next[side] = inheritSide(game[previous], members, localPlayer);
     next.difficulty[side] = game.difficulty[previous];
   }
   return { ...next, minutes: game.minutes, increment: game.increment };

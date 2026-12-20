@@ -1,5 +1,5 @@
 import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
-import { type Accessor, createEffect } from 'solid-js';
+import { type Accessor, createEffect, untrack } from 'solid-js';
 import type { BoardController } from './chess-board-controller';
 import type { BoardPointer } from './chess-board-pointer';
 export function watchBoardInput(
@@ -35,8 +35,10 @@ export function watchBoardInput(
     }
   );
   createEffect(
-    () => (props.enableUserArrows ? props.onUserMark : false),
-    () => parts.userShapes.clear(),
+    () => props.onUserMark,
+    (owner, previous) => {
+      if (owner !== previous) untrack(parts.userShapes.clear);
+    },
     { defer: true }
   );
 }

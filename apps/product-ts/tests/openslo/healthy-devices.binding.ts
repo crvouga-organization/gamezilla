@@ -7,6 +7,7 @@ bindObjectives(
     slis: [
       'visits-without-a-crash',
       'requests-that-reach-the-app',
+      'screens-download-without-error',
       'device-storage-opens',
       'idle-memory-within-budget',
       'idle-spells-that-stay-quiet',

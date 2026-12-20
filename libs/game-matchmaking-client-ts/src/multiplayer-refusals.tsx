@@ -1,5 +1,8 @@
 import { t } from '@lingui/core/macro';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+import {
+  type Decision,
+  isDecision,
+} from '@pkgs/permissions-shared-ts/decision';
 import type {
   MutateResult,
   MutationFailure,
@@ -12,17 +15,6 @@ type Context = Pick<
   MultiplayerData,
   'gameId' | 'game' | 'rawSearch' | 'search'
 >;
-
-function isDecision(value: unknown): value is Decision {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'allowed' in value &&
-    typeof value.allowed === 'boolean' &&
-    'policyVersion' in value &&
-    typeof value.policyVersion === 'string'
-  );
-}
 
 function decisionOf(
   failure: MutationFailure | undefined

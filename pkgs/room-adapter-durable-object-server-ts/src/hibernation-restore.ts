@@ -53,6 +53,12 @@ export async function restoreOneSocket<
     ws.close(WS_CLOSE_SESSION_LOST, 'missing socket attachment');
     return;
   }
+  const version = deps.config.modulesByName.get(attachment.moduleName)
+    ?.connections.schemaVersion;
+  if (version !== undefined && version !== attachment.schemaVersion) {
+    ws.close(4002, 'upgrade_required');
+    return;
+  }
   const identity = deps.config.parseIdentity(attachment.identityRaw);
   if (identity === null) {
     ws.close(WS_CLOSE_SESSION_LOST, 'unparseable identity after hibernation');

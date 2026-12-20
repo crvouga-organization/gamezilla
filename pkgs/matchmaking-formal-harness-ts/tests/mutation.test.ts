@@ -41,8 +41,8 @@ const MUTANTS: readonly Mutant[] = [
     id: 'keep-matched-searches-waiting',
     package: 'matchmaking-sql-shared-ts',
     file: 'match-pass.ts',
-    search: 'ids: group.map((p) => p.id),',
-    replace: 'ids: [],',
+    search: 'ids: group.map(',
+    replace: 'ids: group.slice(0, 0).map(',
     killedBy: [simulation, faults],
   },
   {

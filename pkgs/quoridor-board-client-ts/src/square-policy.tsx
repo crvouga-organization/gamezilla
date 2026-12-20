@@ -1,15 +1,19 @@
 import { t } from '@lingui/core/macro';
 import type { CellGridCell } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
 
-type Mode = 'classic' | 'hill';
+type Mode = 'classic' | 'four' | 'hill';
 export type Boundary = 'top' | 'right' | 'bottom' | 'left';
+export type GoalDirection = 'north' | 'south' | 'east' | 'west' | 'center';
 
 export type Square = {
   readonly id: string;
   readonly mode: Mode;
   readonly player: number | null;
+  readonly recent?: string | undefined;
   readonly goal: boolean;
+  readonly goalDirection?: GoalDirection | undefined;
   readonly enabled: boolean;
+  readonly jump?: 'straight' | 'diagonal' | undefined;
   readonly move: 'none' | 'legal' | 'assisted';
   readonly edges: readonly Boundary[];
   readonly previewEdges: readonly Boundary[];
@@ -64,16 +68,31 @@ export function squareDescription(square: Square) {
         ? t`Central hill`
         : t`Empty`
       : quoridorPlayerName(square, square.player);
-  const label = cellLabel(square, {
+  const base = cellLabel(square, {
     id: square.id,
     name,
     goal: square.goal,
     moving: square.move !== 'none',
     edges: square.edges,
   });
+  const move = square.recent;
+  const label = jumpLabel(square, move ? t`${base}, last move ${move}` : base);
   if (!square.route) return label;
   const { name: player, distance } = square.route;
   return t`${label}, shortest route for ${player}, ${distance} steps remaining`;
+}
+
+function jumpLabel(square: Square, label: string) {
+  if (square.move === 'none' || !square.jump) return label;
+  return square.jump === 'straight'
+    ? t`${label}, straight jump`
+    : t`${label}, diagonal jump`;
+}
+
+function moveGlyph(square: Square) {
+  if (square.move !== 'assisted') return '';
+  if (square.jump === 'diagonal') return '◇';
+  return square.jump === 'straight' ? '◎' : '○';
 }
 
 function token(square: Square) {
@@ -87,7 +106,7 @@ function token(square: Square) {
   if (square.route)
     return { glyph: String(square.route.distance), tone: 'quiet' } as const;
   return {
-    glyph: square.move === 'assisted' ? '○' : '',
+    glyph: moveGlyph(square),
     tone: 'open',
   } as const;
 }
@@ -95,6 +114,7 @@ function token(square: Square) {
 function emphasis(square: Square) {
   if (square.proposal)
     return square.proposal === 'refused' ? 'refused' : 'none';
+  if (square.recent) return 'recent';
   return square.move === 'assisted' ? 'preview' : 'none';
 }
 
@@ -103,6 +123,10 @@ export function renderSquare(square: Square): CellGridCell {
     ...token(square),
     id: square.id,
     goal: square.goal,
+    goalDirection: square.goal
+      ? (square.goalDirection ??
+        (square.mode === 'hill' ? 'center' : undefined))
+      : undefined,
     enabled: square.enabled,
     outlined: false,
     label: squareDescription(square),

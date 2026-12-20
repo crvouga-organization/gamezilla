@@ -5,6 +5,7 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { deviceTransaction } from '@pkgs/kv-root-client-ts/device-transaction';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
@@ -20,10 +21,19 @@ function mount(kv: KvImplInMemory) {
   const [myId, account] = createSignal('alice');
   const [gameId, game] = createSignal('fixture');
   const [timed, clocks] = createSignal(true);
+  const [options, configure] = createSignal<{
+    namespace: string;
+    customIncrement?: boolean;
+    presets?: readonly { id: string }[];
+  }>({ namespace: 'fixture/' });
   const [match, current] = createSignal<typeof MATCH | null>(null);
   let preference: ReturnType<typeof usePreferredClock> | undefined;
   function Setup() {
-    preference = usePreferredClock({ myId, gameId, current: match }, timed);
+    preference = usePreferredClock(
+      { myId, gameId, current: match },
+      timed,
+      options
+    );
     return null;
   }
   const { unmount } = render(() => (
@@ -32,11 +42,11 @@ function mount(kv: KvImplInMemory) {
     </KvProvider>
   ));
   if (!preference) throw new Error('Setup failed to mount');
-  return { ...preference, account, game, clocks, current, unmount };
+  return { ...preference, account, game, clocks, configure, current, unmount };
 }
 
 async function reopen(kv: KvImplInMemory) {
-  const saved = await kv.get(KEY);
+  const saved = await deviceTransaction(kv, KEY, (tx) => tx.get(KEY));
   if (!saved) throw new Error('Missing saved clocks');
   const next = new KvImplInMemory();
   await next.put(KEY, saved);
@@ -167,4 +177,44 @@ test('manual setup submits the selected daily clock and switches players through
     '["alice","fixture"]': '3d',
     '["bob","fixture"]': '5+3',
   });
+});
+
+test('only offered presets and custom increments survive selection, saved choices and match fallback', async () => {
+  const kv = new KvImplInMemory();
+  const fleet = {
+    namespace: 'fixture/',
+    presets: [{ id: 'quick/3+2' }],
+    customIncrement: false,
+  };
+  const adjustable = { namespace: '', presets: [], customIncrement: true };
+  const view = mount(kv);
+  view.configure(fleet);
+  view.current({ ...MATCH, time_control: 'fixture/quick/3+2' });
+  flush();
+  expect(view.timeControl()).toBe('quick/3+2');
+  view.current(null);
+  view.choose('quick/3+2');
+  view.choose('unknown/3+2');
+  view.choose('3+7');
+  flush();
+  expect(view.timeControl()).toBe('quick/3+2');
+  view.game('second');
+  view.configure(adjustable);
+  flush();
+  view.choose('3+7');
+  view.choose('3+31');
+  view.choose('quick/3+2');
+  flush();
+  expect(view.timeControl()).toBe('3+7');
+  view.unmount();
+
+  const restored = await reopen(kv);
+  expect(restored.timeControl()).toBe('5+0');
+  restored.configure(fleet);
+  flush();
+  expect(restored.timeControl()).toBe('quick/3+2');
+  restored.game('second');
+  restored.configure(adjustable);
+  flush();
+  expect(restored.timeControl()).toBe('3+7');
 });

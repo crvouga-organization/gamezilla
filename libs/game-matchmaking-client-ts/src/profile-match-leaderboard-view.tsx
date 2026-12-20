@@ -30,13 +30,13 @@ type Places = {
   readonly outsideLeaders?: MatchStanding | undefined;
   readonly entries: readonly MatchStanding[];
 };
-export type GameMatchLeaderboard = Places & {
+type GameMatchLeaderboard = Places & {
   readonly id: string;
   readonly name: string;
   readonly speeds?: readonly MatchSpeedFilter['speed'][] | undefined;
 };
 
-export type MatchLeaderboardValues = Places & {
+type MatchLeaderboardValues = Places & {
   readonly games: readonly GameMatchLeaderboard[];
 };
 
@@ -126,7 +126,7 @@ type RankingProps = {
   readonly onFindMatch?: (() => void) | undefined;
 };
 
-const INITIAL_LEADERS = 3;
+const INITIAL_PLACES = 3;
 
 function playerComparison(board: Places, viewer: string) {
   const leader = board.entries[0];
@@ -137,12 +137,12 @@ function playerComparison(board: Places, viewer: string) {
   }
   const index = board.entries.findIndex((row) => row.person === viewer);
   const player = board.entries[index];
-  if (!player || index < INITIAL_LEADERS) return null;
-  const start = Math.min(index - 1, board.entries.length - INITIAL_LEADERS);
+  if (!player || index < INITIAL_PLACES) return null;
+  const start = Math.min(index - 1, board.entries.length - INITIAL_PLACES);
   return {
     player,
     gap: leader.wins - player.wins,
-    rows: board.entries.slice(start, start + INITIAL_LEADERS),
+    rows: board.entries.slice(start, start + INITIAL_PLACES),
   };
 }
 
@@ -193,6 +193,7 @@ function RankedPlayers(props: { profile: RankingProps; board: Places }) {
         )}
       </Show>
       <WinRanking
+        pageSize={INITIAL_PLACES}
         entries={(focused() && comparison()?.rows) || props.board.entries}
         myId={props.profile.myId}
         name={props.profile.name}

@@ -2,28 +2,27 @@ import {
   encodeQuoridor,
   type Quoridor,
   quoridorCellName,
+  quoridorCenter,
   quoridorDistance,
 } from '@libs/quoridor-shared-ts/quoridor';
 import {
   type RouteTrial,
+  routeMargins,
   routePreview,
   routeSquares,
   trialRounds,
 } from '@libs/quoridor-shared-ts/quoridor-training';
-import {
-  type WallChange,
-  wallChanges,
-} from '@libs/quoridor-shared-ts/quoridor-wall-review';
+import type { WallChange } from '@libs/quoridor-shared-ts/quoridor-wall-review';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   participantMark,
   QuoridorPosition,
   quoridorPlayerName,
+  RouteChart,
   type Square,
 } from '@pkgs/quoridor-board-client-ts/position';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import { Action, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
@@ -39,7 +38,10 @@ import type {
 function routeSteps(game: Quoridor, player: number) {
   const steps = new Map<string, number>();
   for (const cell of routeSquares(game, player))
-    steps.set(quoridorCellName(cell), quoridorDistance(game, player, cell));
+    steps.set(
+      quoridorCellName(cell, game.size),
+      quoridorDistance(game, player, cell)
+    );
   return steps;
 }
 
@@ -106,8 +108,9 @@ export function RouteControls(props: {
           </For>
         </Show>
         <Show when={canUndo()}>
-          <Command
-            intent="undo-round"
+          <Action
+            scope="item"
+            purpose="support"
             label={t`Undo round`}
             dataSet={{ testid: 'undo-round' }}
             run={() => props.board.onAction('undo')}
@@ -115,9 +118,21 @@ export function RouteControls(props: {
         </Show>
       </Section>
       <Show when={props.routes.player() !== null}>
+        <RouteHistory game={game()} />
         <Narrative purpose="distance">{t`Steps left, ignoring pawns. Tap the selected route to hide.`}</Narrative>
       </Show>
     </>
+  );
+}
+
+function RouteHistory(props: { game: Quoridor }) {
+  const history = createMemo(() => routeMargins(props.game));
+  const lead = () => history().at(-1) ?? 0;
+  return (
+    <Show when={history().length > 1}>
+      <Narrative purpose="distance">{t`South’s lead over the nearest rival (steps): ${lead()}`}</Narrative>
+      <RouteChart leads={history()} />
+    </Show>
   );
 }
 
@@ -169,8 +184,8 @@ function explain(before: Quoridor, after: Quoridor, trial: RouteTrial) {
   if (move === 'pass') return t`${name} passes.`;
   if (move.length === 3) {
     const wall = quoridorBoundary(move);
-    if (trial !== 'detour') return t`${name} · ${wall}`;
-    const north = before.mode === 'hill' ? 2 : 1;
+    if (trial !== 'detour' && trial !== 'trap') return t`${name} · ${wall}`;
+    const north = before.mode === 'classic' ? 1 : 2;
     const from = quoridorDistance(before, north);
     const to = quoridorDistance(after, north);
     return t`${wall}. North’s route grows from ${from} to ${to} steps.`;
@@ -277,11 +292,15 @@ function RouteBoard(props: { game: Quoridor; seat: number; testId: string }) {
     <QuoridorPosition
       revision={encodeQuoridor(props.game)}
       syncKey={0}
+      dimension={props.game.size}
       tool="move"
       direct={false}
       interactive={false}
       lastMove={null}
-      pawn={quoridorCellName(present(props.game.pawns[props.seat], 'pawn'))}
+      pawn={quoridorCellName(
+        present(props.game.pawns[props.seat], 'pawn'),
+        props.game.size
+      )}
       label={t`Shortest routes for ${name()}`}
       testId={props.testId}
       preferences={{ coordinates: () => true, replayMoves: () => false }}
@@ -309,8 +328,10 @@ function RouteComparison(props: { wall: WallChange; testId: string }) {
   const name = () => quoridorPlayerName(game(), seat());
   const goal = () =>
     game().mode === 'hill'
-      ? t`Fewest steps to the hill at e5, ignoring other pawns.`
-      : t`Fewest steps to the opposite row, ignoring other pawns.`;
+      ? t`Fewest steps to the hill at ${quoridorCellName(quoridorCenter(game().size), game().size)}, ignoring other pawns.`
+      : game().mode === 'four'
+        ? t`Fewest steps to the opposite edge, ignoring other pawns.`
+        : t`Fewest steps to the opposite row, ignoring other pawns.`;
   return (
     <>
       <Narrative purpose="metadata">{goal()}</Narrative>
@@ -388,19 +409,12 @@ function WallExplorer(props: {
   );
 }
 
-export function WallReview(
-  props: Pick<
-    GameBoardProps,
-    'publicActions' | 'testId' | 'completedReplay'
-  > & {
-    game: Quoridor;
-  }
-) {
-  const changes = createMemo(() =>
-    wallChanges(props.game, props.publicActions?.(), props.completedReplay)
-  );
+export function WallReview(props: {
+  changes: readonly WallChange[];
+  testId: string;
+}) {
   return (
-    <Show when={changes().length ? changes() : null} keyed>
+    <Show when={props.changes.length ? props.changes : null} keyed>
       {(walls) => <ReviewButton changes={walls} testId={props.testId} />}
     </Show>
   );

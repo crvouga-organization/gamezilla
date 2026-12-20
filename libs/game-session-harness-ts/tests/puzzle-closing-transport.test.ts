@@ -84,6 +84,7 @@ test('a hosted closing connection uses the actual device admission and stack roo
       expect(Object.fromEntries(url.searchParams)).toEqual({
         topic: 'space:space-id',
         module: 'space',
+        roomSchema: '2',
         ticket: 'room-ticket',
         anonId: 'actual-install',
         clientId: 'alice-device',

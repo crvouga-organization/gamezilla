@@ -7,14 +7,22 @@ import {
   quoridorCellName,
   replayQuoridor,
 } from '../src/quoridor';
-import { quoridorTactics, tryTactic } from '../src/quoridor-tactics';
+import { collectReview } from '../src/quoridor-review';
+import { tryTactic } from '../src/quoridor-tactics';
+
+function recorded(action: string) {
+  return { action };
+}
 
 const classic =
   'e2 e8 e3 e9 e4 d9 e5 e9 e6 d9 e7 e9 e8 a1h e7 c1h e8 e1h d9'.split(' ');
 const hill = 'e2 b5 e8 h5 e3 c5 e7 g5 d3 b5 e6 f5 d4 c5 e7 g5 d5 e5'.split(' ');
 
 test('both diagonal goals and either wall across the jump are valid retries', () => {
-  const tactics = quoridorTactics(replayQuoridor('classic', classic), classic);
+  const tactics = collectReview(
+    replayQuoridor('classic', classic),
+    classic.map(recorded)
+  ).tactics;
   expect(tactics.map((t) => [t.before.actions.length + 1, t.kind])).toEqual([
     [14, 'defend'],
     [15, 'win'],
@@ -34,7 +42,10 @@ test('both diagonal goals and either wall across the jump are valid retries', ()
 });
 
 test('Hill detects a newly offered jump and never projects a later seat’s turn', () => {
-  const tactics = quoridorTactics(replayQuoridor('hill', hill), hill);
+  const tactics = collectReview(
+    replayQuoridor('hill', hill),
+    hill.map(recorded)
+  ).tactics;
   expect(tactics.map((t) => [t.before.actions.length + 1, t.kind])).toEqual([
     [14, 'defend'],
     [15, 'win'],
@@ -56,7 +67,8 @@ for (const [mode, actions] of [
     mode + ' grades every legal alternative against actual winning replies',
     () => {
       const final = replayQuoridor(mode, actions);
-      for (const tactic of quoridorTactics(final, actions)) {
+      for (const tactic of collectReview(final, actions.map(recorded))
+        .tactics) {
         expect(tryTactic(tactic, tactic.example)?.solved).toBe(true);
         expect(tryTactic(tactic, tactic.played)?.solved).toBe(false);
         for (const action of legalQuoridorActions(tactic.before)) {
@@ -84,21 +96,63 @@ test('no defense puzzle when the last wall is spent and every move loses', () =>
     );
   const game = replayQuoridor('classic', moves);
   expect(game.winner).toBe(1);
-  expect(quoridorTactics(game, moves)).toEqual([]);
+  expect(collectReview(game, moves.map(recorded)).tactics).toEqual([]);
 });
 
 test('requires a verified public finish and discards all tactics on a corrupt suffix', () => {
   const final = replayQuoridor('hill', hill);
   const moves = hill.slice(0, -1);
   const before = replayQuoridor('hill', moves);
-  expect(quoridorTactics(before, moves)).toEqual([]);
-  expect(quoridorTactics(before, moves, true)).toHaveLength(4);
-  expect(quoridorTactics(final, hill, false)).toEqual([]);
+  expect(collectReview(before, moves.map(recorded)).tactics).toEqual([]);
+  expect(
+    collectReview(before, moves.map(recorded), { completedReplay: true })
+      .tactics
+  ).toHaveLength(4);
+  expect(
+    collectReview(final, hill.map(recorded), { completedReplay: false }).tactics
+  ).toEqual([]);
   for (const log of [undefined, [], moves, [...moves, 'd4'], [...hill, 'e5']])
-    expect(quoridorTactics(final, log, true)).toEqual([]);
+    expect(
+      collectReview(final, log?.map(recorded), { completedReplay: true })
+        .tactics
+    ).toEqual([]);
   const illegal = [...moves, 'a9'];
   expect(
-    quoridorTactics({ ...final, actions: illegal }, illegal, true)
+    collectReview({ ...final, actions: illegal }, illegal.map(recorded), {
+      completedReplay: true,
+    }).tactics
   ).toEqual([]);
-  expect(quoridorTactics({ ...final, turn: 0 }, hill)).toEqual([]);
+  expect(
+    collectReview({ ...final, turn: 0 }, hill.map(recorded)).tactics
+  ).toEqual([]);
+});
+
+test('custom board reviews publish both results only after the entire replay matches', () => {
+  const actions = 'b2h d5 d1 d4 d2 e4 d3 e5 d4 e4 c4'.split(' ');
+  const final = replayQuoridor('classic', actions, undefined, {
+    size: 5,
+    walls: 2,
+  });
+  const review = collectReview(final, actions.map(recorded), {
+    completedReplay: true,
+  });
+  expect(review.changes.map((change) => change.action)).toEqual(['b2h']);
+  expect(review.tactics.at(-1)).toMatchObject({ kind: 'win', example: 'd5' });
+  const empty = { tactics: [], changes: [] };
+  const illegal = [...actions, 'z9'];
+  expect(
+    collectReview({ ...final, actions: illegal }, illegal.map(recorded), {
+      completedReplay: true,
+    })
+  ).toEqual(empty);
+  expect(
+    collectReview({ ...final, remaining: [2, 2] }, actions.map(recorded), {
+      completedReplay: true,
+    })
+  ).toEqual(empty);
+  expect(
+    collectReview(final, actions.slice(1).map(recorded), {
+      completedReplay: true,
+    })
+  ).toEqual(empty);
 });

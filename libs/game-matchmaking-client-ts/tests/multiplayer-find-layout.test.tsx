@@ -220,9 +220,8 @@ test('the search is one lobby column in reading order, with no column beside it'
       .closest('[data-component="MenuSection"]');
     const guide = screen.getByTestId('multiplayer-guide');
     expect(ratings?.parentElement).toBe(card.parentElement);
-    expect(guide.closest('[data-component="MenuSection"]')?.parentElement).toBe(
-      card.parentElement
-    );
+    expect(guide.parentElement).toBe(card.parentElement);
+    expect(guide.getAttribute('aria-expanded')).toBe('false');
     cleanup();
   }
 });

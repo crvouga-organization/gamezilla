@@ -20,6 +20,7 @@
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/clock-client-ts#src",
         "@pkgs/clock-shared-ts#src",
+        "@pkgs/device-client-ts#src",
         "@pkgs/game-companion-client-ts#src",
         "@pkgs/game-companion-shared-ts#src",
         "@pkgs/game-sensory-client-ts#src",

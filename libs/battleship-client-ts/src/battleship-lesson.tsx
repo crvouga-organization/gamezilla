@@ -44,7 +44,7 @@ function forcedBeforeFirstSinking(
     shots.filter((s) => s.outcome === 'miss').map((s) => s.cell)
   );
   const placements = [...new Set(SHIPS.map((s) => s.length))]
-    .flatMap(allPlacements)
+    .flatMap((length) => allPlacements(length))
     .filter(
       ({ cells }) =>
         !cells.some((c) => misses.has(c)) && cells.some((c) => !fired.has(c))
@@ -64,7 +64,8 @@ function forcedBeforeFirstSinking(
 function uncovered(position: string, proposal: string) {
   const battle = decodeBattleshipPosition(position);
   const aim = parseProposal(proposal);
-  if (!aim || !availableRound(battle, aim.round)) return null;
+  if (!aim || aim.round === 'salvo' || !availableRound(battle, aim.round))
+    return null;
   const shots = battle.shots.white;
   const fired = new Set(shots.map((s) => s.cell));
   const targets = roundCells(aim.round, aim.cell, fired);

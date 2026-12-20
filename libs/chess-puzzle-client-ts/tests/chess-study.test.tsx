@@ -1,17 +1,19 @@
 import { describe, expect, test } from 'bun:test';
+import { START } from '@libs/chess-study-client-ts/study-lines';
+import { EMPTY_NOTE } from '@libs/chess-study-client-ts/study-notes';
+import { importPgn } from '@libs/chess-study-client-ts/study-pgn';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
-import { START } from '../src/study-lines';
-import { EMPTY_NOTE } from '../src/study-notes';
-import { importPgn } from '../src/study-pgn';
 import { branch, compactGame, notation, note } from './study-fixture';
 import { session, studyView } from './study-view';
 
 test('a missed tactic resets the board and a clean retry upgrades mastery across sessions', async () => {
   const kv = chessSavedKv({});
   const { s, book, clock, move, close, solvedCount } = await session(kv);
+  book.save({ ...s.line, result: 'retry' });
+  expect(book.progress(s.line)).toBeUndefined();
   move('d5b4');
   expect(s.fen()).toBe(s.line.position);
   expect(s.revision()).toBe(1);
@@ -28,6 +30,7 @@ test('a missed tactic resets the board and a clean retry upgrades mastery across
   move('e7c8');
   expect(s.done()).toBe(true);
   expect(book.result(s.line)).toBe('retry');
+  expect(book.progress(s.line)).toMatchObject({ clean: 0, attempts: 1 });
   expect(solvedCount()).toBe(0);
   s.reset();
   flush();
@@ -40,6 +43,10 @@ test('a missed tactic resets the board and a clean retry upgrades mastery across
   close();
   const again = await session(kv);
   expect(again.book.result(again.s.line)).toBe('solved');
+  expect(again.book.progress(again.s.line)).toMatchObject({
+    clean: 1,
+    attempts: 2,
+  });
   again.close();
 });
 test('reset and exit cancel an automatic reply', async () => {
@@ -152,10 +159,10 @@ describe('study PGN', () => {
       { ...branch('e2e4', 'c7c5', 'd2d4'), notes: variation },
     ]);
     const { book, close } = await session();
-    expect(book.importLines(lines ?? [])).toBe(true);
+    expect(book.importStudy(lines ?? [])).toBeUndefined();
     flush();
     expect(book.entries()).toEqual(lines ?? []);
-    expect(book.importLines(lines ?? [])).toBe(true);
+    expect(book.importStudy(lines ?? [])).toBeUndefined();
     expect(book.entries()).toHaveLength(3);
     close();
   });
@@ -171,7 +178,7 @@ describe('study PGN', () => {
     }
     const before = book.entries();
     expect(before).toHaveLength(48);
-    expect(book.importLines([branch('d2d4')])).toBe(false);
+    expect(book.importStudy([branch('d2d4')])).toBe('full');
     flush();
     expect(book.entries()).toEqual(before);
     close();
@@ -196,7 +203,7 @@ test('analysis offers both exports and protects text already in the PGN field', 
   const kv = chessSavedKv({});
   const { book, close } = await session(kv);
   const lines = [branch('e2e4', 'e7e5'), branch('e2e4', 'c7c5')];
-  expect(book.importLines(lines)).toBe(true);
+  expect(book.importStudy(lines)).toBeUndefined();
   flush();
   close();
   const writes: string[] = [];
@@ -295,12 +302,12 @@ test('editing a shared move survives forks, navigation, removal and a fresh sess
 
 test('imports add notes to existing prefixes without replacing personal work', async () => {
   const { book, close } = await session();
-  const load = (text: string) => book.importLines(importPgn(text) ?? []);
-  expect(load('1.e4 e5 {Open game}')).toBe(true);
+  const load = (text: string) => book.importStudy(importPgn(text) ?? []);
+  expect(load('1.e4 e5 {Open game}')).toBeUndefined();
   flush();
-  expect(load('1.e4! {Centre} c5')).toBe(true);
+  expect(load('1.e4! {Centre} c5')).toBeUndefined();
   flush();
-  expect(load('1.e4')).toBe(true);
+  expect(load('1.e4')).toBeUndefined();
   flush();
   const before = book.entries();
   expect(before).toEqual([
@@ -310,8 +317,8 @@ test('imports add notes to existing prefixes without replacing personal work', a
       notes: { 1: note('Centre', 1), 2: note('Open game') },
     },
   ]);
-  expect(load('1.e4 {Other} e6 (1...d5)')).toBe(false);
-  expect(load('1.e4? e6')).toBe(false);
+  expect(load('1.e4 {Other} e6 (1...d5)')).toBe('conflict');
+  expect(load('1.e4? e6')).toBe('conflict');
   flush();
   expect(book.entries()).toBe(before);
   close();
@@ -320,7 +327,7 @@ test('imports add notes to existing prefixes without replacing personal work', a
 test('move editor persists legal input and exports the selected prefix with its symbols', async () => {
   const kv = chessSavedKv({});
   const { book, close } = await session(kv);
-  expect(book.importLines([branch('e2e4', 'e7e5')])).toBe(true);
+  expect(book.importStudy([branch('e2e4', 'e7e5')])).toBeUndefined();
   flush();
   close();
   const view = studyView(kv);
@@ -376,7 +383,7 @@ test('an older unannotated study and its practice result survive a PGN import an
   const before = await session(kv);
   expect(before.book.entries()).toEqual([original, solved]);
   const lines = importPgn('1.e4! {Centre} c5 {Defend}');
-  expect(before.book.importLines(lines ?? [])).toBe(true);
+  expect(before.book.importStudy(lines ?? [])).toBeUndefined();
   flush();
   before.close();
   const after = await session(kv);
@@ -395,9 +402,9 @@ test('different replay clocks on the same moves do not conflict with a saved not
   const { book, close } = await session();
   const first = importPgn('1.e4 {Centre [%clk 0:05:00]} e5 *');
   const next = importPgn('1.e4 {[%clk 0:02:00] [%emt 0:00:01.005]} c5 *');
-  expect(book.importLines(first ?? [])).toBe(true);
-  expect(book.importLines(next ?? [])).toBe(true);
-  expect(book.importLines(next ?? [])).toBe(true);
+  expect(book.importStudy(first ?? [])).toBeUndefined();
+  expect(book.importStudy(next ?? [])).toBeUndefined();
+  expect(book.importStudy(next ?? [])).toBeUndefined();
   flush();
   const notes = { 1: note('Centre') };
   expect(book.entries()).toEqual([
@@ -411,10 +418,10 @@ test('deselecting an imported symbol keeps the other glyphs and multiline note',
   const kv = chessSavedKv({});
   const { book, close } = await session(kv);
   expect(
-    book.importLines(
+    book.importStudy(
       importPgn('1.e4! $5 $14 {Centre} {Develop [%clk 0:01:00]}') ?? []
     )
-  ).toBe(true);
+  ).toBeUndefined();
   flush();
   close();
   const view = studyView(kv);

@@ -1,18 +1,16 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import { openGameHistoryRecord } from '@libs/game-session-harness-ts/game-history-review';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
 import { readCopiedText } from '@libs/game-session-harness-ts/puzzle-link';
 import { actorPage } from '@libs/harness-ts/actor-page';
-import { actorUi } from '@libs/harness-ts/actor-ui';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { openReplay } from './open-replay';
 import { present } from './present-value';
 
-type Ui = Awaited<ReturnType<typeof actorUi>>;
+type Ui = Awaited<ReturnType<typeof openReplay>>;
 
 const first = 'Check the center before committing.';
 const second = 'Private reply idea: look for a different route.';
@@ -23,11 +21,7 @@ async function saveLine(s: OpenHarness, id: string) {
   await s.apply(establishGameSession, id, {
     history: fixtures.firstSideVictory,
   });
-  await s.apply(openGameHistory, 'alice');
-  await s.apply(openGameHistoryRecord, 'alice');
-  const ui = await s.read(actorUi, 'alice');
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
+  const ui = await openReplay(s, 'alice');
   await ui.get('game-history-review-first').tap();
   await ui.get('companion-analysis-open').tap();
   const recorded = ui.get('companion-analysis-recorded');

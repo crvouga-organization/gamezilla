@@ -1,172 +1,27 @@
 import { expect, test } from 'bun:test';
-import {
-  type HarnessGame,
-  isTurnHarnessGame,
-} from '@libs/game-session-harness-ts/harness-game';
-import {
-  scriptedRandom,
-  splitCommittedProposal,
-} from '@libs/game-session-harness-ts/played-rules';
-import { finishingSimulationExample } from '@libs/game-session-harness-ts/simulation-fixtures';
-import {
-  competitiveGame,
-  tournamentResults,
-} from '@libs/game-session-shared-ts/competition-results';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
+import type { HarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { tournamentResults } from '@libs/game-session-shared-ts/competition-results';
 import { gameSessionCommandPermission } from '@libs/game-session-shared-ts/game-session-permissions';
 import { finishGameSession } from '@libs/game-session-shared-ts/game-session-play';
-import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { selectRoomSimulation } from '@libs/game-session-shared-ts/simulation-room-selection';
-import { beginningSimulationExecution } from '@libs/game-session-shared-ts/simulation-session-launch';
-import { CheckpointSimulation } from '@libs/game-session-shared-ts/simulation-session-state';
 import {
   ChangeTournament,
   type Tournament,
-  TournamentsAttr,
   tournamentRevision,
 } from '@libs/game-session-shared-ts/space-tournament';
 import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
 import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
-import type { Message } from '@pkgs/message-shared-ts/message';
 import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import {
-  createTurnGames,
-  gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+import { arenaRoom } from './arena-room';
 import { present } from './present-value';
+import { identify, tournamentRules as rules } from './tournament-room';
 
 const START_TIME = 120_000;
-const games = HARNESS_GAMES.map((g) => g.shared);
-const rules = createTurnGames(games.map((g) => g.registration));
-const identify = (fen: string) => competitiveGame(rules, fen);
 const members = 'alice bob carol dan eve frank gia hank ivy'.split(' ');
 const chess = present(
   HARNESS_GAMES.find((g) => g.shared.id === 'chess'),
   'chess'
 );
-
-function arenaRoom() {
-  let ts = 0;
-  let random = () => 0;
-  const room = createSpaceModule(assertRoomModuleName('arena'), games, {
-    now: () => ts,
-    random: () => random(),
-    authority: true,
-  });
-  let state = {
-    ...room.initial(),
-    ...SpaceMembersRoomAttr.seats(
-      Object.fromEntries(members.map((p) => [p, { joinedAt: '2026-01-01' }]))
-    ),
-  };
-  const sessions = () => GameSessionsAttr.from(state);
-  const current = () => present(sessions().current, 'game');
-  const entry = () => present(TournamentsAttr.from(state)[0], 'Arena');
-  const scores = () => tournamentResults(entry(), sessions(), identify);
-  function send(actor: string, payload: Message, accepted = true) {
-    const id = 'command-' + ++ts;
-    const result = room.decide(state, { id, ts, payload }, actor);
-    if (!result.ok && accepted) throw new Error(JSON.stringify(result.error));
-    expect(result.ok).toBe(accepted);
-    if (result.ok) state = result.events.reduce(room.reduce, state);
-    return ts;
-  }
-  function nextCommandAt(time: number) {
-    ts = time - 1;
-  }
-  const simulation = () =>
-    present(selectRoomSimulation(state, rules, null), 'simulation');
-  function deal(draws: readonly number[]) {
-    random = scriptedRandom(draws);
-  }
-  return {
-    send,
-    nextCommandAt,
-    simulation,
-    deal,
-    sessions,
-    current,
-    entry,
-    scores,
-  };
-}
-
-function space(variant: HarnessGame) {
-  const room = arenaRoom();
-  const { send, sessions, current, entry } = room;
-  function play(actor: string, input: GameSessionInput, accepted = true) {
-    const game = sessions().current;
-    send(
-      actor,
-      ChangeGameSession({
-        ...input,
-        gameId: game?.id ?? null,
-        revision: game?.revision ?? 0,
-      }),
-      accepted
-    );
-  }
-  function pair(players: string[], accepted = true) {
-    send(
-      'alice',
-      ChangeTournament({
-        operation: 'pair',
-        id: entry().id,
-        players,
-        previous: sessions().current?.id ?? null,
-      }),
-      accepted
-    );
-  }
-  function ready() {
-    const game = current();
-    const fixtures = isTurnHarnessGame(variant) ? variant.fixtures : undefined;
-    room.deal(fixtures?.knownDeal?.draws ?? []);
-    for (const side of game.sides)
-      if (game[side].kind === 'invitation')
-        play(game[side].person, { operation: 'accept', side });
-    for (const side of game.sides)
-      play(game[side].person, {
-        operation: 'ready',
-        setup: fixtures?.setups?.[side],
-      });
-  }
-  return { ...room, play, pair, ready };
-}
-
-function victory(variant: HarnessGame, table: ReturnType<typeof space>) {
-  const { current, play, send } = table;
-  if (!isTurnHarnessGame(variant)) {
-    const view = table.simulation();
-    send(
-      ROOM_SERVICE_IDENTITY,
-      CheckpointSimulation({
-        gameId: view.id,
-        previousEpoch: null,
-        execution: beginningSimulationExecution(view, [], null),
-        position: finishingSimulationExample(variant).expectedPosition,
-      })
-    );
-    return;
-  }
-  for (const [ply, uci] of variant.fixtures.firstSideVictory.entries()) {
-    const game = current();
-    const commitments = splitCommittedProposal(uci);
-    if (commitments === null)
-      play(game[game.turn].person, { operation: 'move', uci, ply });
-    else
-      for (const [i, side] of game.awaiting.entries())
-        play(game[side].person, {
-          operation: 'commit',
-          commitment: present(commitments[i], side),
-          ply,
-        });
-  }
-}
 
 function manage(entry: Tournament, operation: 'start' | 'close') {
   return ChangeTournament({
@@ -177,7 +32,7 @@ function manage(entry: Tournament, operation: 'start' | 'close') {
 }
 
 function arena(variant: HarnessGame, entrants?: number, durationMinutes = 15) {
-  const table = space(variant);
+  const table = arenaRoom(variant, members);
   const { send, entry } = table;
   const game = variant.shared.id;
   send(
@@ -235,10 +90,7 @@ for (const variant of HARNESS_GAMES) {
       });
       expect(scores()).toEqual(before);
       pair(people, false);
-      victory(variant, table);
-      const game = current();
-      expect(game.status).toBe('completed');
-      expect(game.outcome).toStartWith('white wins');
+      const game = table.finishTable();
       played.push(game.id);
       winners.add(game.white.person);
       const after = scores();

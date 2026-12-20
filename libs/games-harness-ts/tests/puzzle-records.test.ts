@@ -23,7 +23,7 @@ import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { openChessPuzzleSetup } from './chess-puzzles/open-chess-puzzle-setup';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 
@@ -59,14 +59,6 @@ async function rate(s: OpenHarness) {
     pred: (result) => result === 'CleanSolve',
   });
   return id;
-}
-
-async function openSetup(s: OpenHarness) {
-  const ui = await s.read(actorUi, actor);
-  if (!(await ui.get(Handles.gameChoiceSettings('puzzle')).isVisible()))
-    await ui.get(Handles.gameMenu('chess')).tap();
-  await ui.get(Handles.gameChoiceSettings('puzzle')).tap();
-  await ui.get(Handles.chessPuzzleSetup).expect.visible();
 }
 
 async function play(s: OpenHarness, id: string) {
@@ -139,7 +131,7 @@ test('Chess sprint and survival keep separate records across an app restart', as
   expect(latest).not.toBe(first);
   await s.apply(leavePuzzleForGameChoices, actor);
 
-  await openSetup(s);
+  await openChessPuzzleSetup(s, actor);
   await runSprints(s, first, latest);
   await s.apply(press, 'Puzzle survival');
   await shown(s, 'Puzzles ready: 2');
@@ -154,7 +146,7 @@ test('Chess sprint and survival keep separate records across an app restart', as
   await s.apply(leavePuzzleForGameChoices, actor);
   await s.apply(closePuzzleApp, actor);
   await s.apply(reopenPuzzleApp, actor, true);
-  await openSetup(s);
+  await openChessPuzzleSetup(s, actor);
   await s.apply(press, 'Puzzle survival');
   await shown(s, 'Best streak on this device: 2');
   await shown(s, single);

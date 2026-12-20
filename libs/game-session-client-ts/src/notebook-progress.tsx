@@ -19,22 +19,29 @@ import type { RehearsalResult } from './companion-rehearsal';
 
 export type Notebook = ReturnType<typeof useAnalysisNotebook>;
 
-export function usePracticeBook(line: AnalysisLine, index: number) {
+export type PracticeBook = ReturnType<typeof usePracticeBook>;
+
+export function usePracticeBook(line: AnalysisLine) {
   const scope = line.source.notebook;
   const book = useAnalysisNotebook(scope?.owner ?? '', scope?.record ?? '');
   const clock = useClock();
-  const record = createMemo(() => {
-    const actions = line.variation().map((move) => move.action);
-    const saved = book
-      .entries()
-      .find((entry) =>
-        sameVariation(entry, { index, before: line.recorded.before, actions })
-      );
-    if (!saved) return undefined;
+  const current = createMemo(
+    (): SavedVariation => ({
+      index: line.index,
+      before: line.recorded.before,
+      actions: line.variation().map((move) => move.action),
+    })
+  );
+  const saved = createMemo(() =>
+    book.entries().find((entry) => sameVariation(entry, current()))
+  );
+  const recordResult = createMemo(() => {
+    const entry = saved();
+    if (!entry) return undefined;
     return (player: GameSide, kind: RehearsalResult) =>
-      book.record(saved, player, kind, clock.now());
+      book.record(entry, player, kind, clock.now());
   });
-  return { book, record };
+  return { ...book, current, saved, recordResult };
 }
 
 const day = 86_400_000;

@@ -25,6 +25,7 @@ import type { AnalysisSource } from './companion-analysis';
 
 export type ReviewedGame = {
   readonly owner?: string;
+  readonly privateHand?: string | null;
   readonly id: string;
   readonly position: string;
   readonly moves: readonly RecordedMove[];
@@ -95,17 +96,23 @@ function sameMove(a: RecordedMove, b: RecordedMove | undefined) {
   );
 }
 
+function sameMoves(a: readonly RecordedMove[], b: readonly RecordedMove[]) {
+  return (
+    a === b ||
+    (a.length === b.length && a.every((move, i) => sameMove(move, b[i])))
+  );
+}
+
 function sameGame(a: ReviewedGame | null, b: ReviewedGame | null): boolean {
   if (!a || !b) return a === b;
   return (
     a.id === b.id &&
     a.owner === b.owner &&
+    a.privateHand === b.privateHand &&
     a.viewer === b.viewer &&
     a.outcome === b.outcome &&
     a.position === b.position &&
-    a.moves.length === b.moves.length &&
-    (a.moves === b.moves ||
-      a.moves.every((move, i) => sameMove(move, b.moves[i])))
+    sameMoves(a.moves, b.moves)
   );
 }
 

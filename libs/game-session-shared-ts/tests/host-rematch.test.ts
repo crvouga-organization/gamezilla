@@ -105,6 +105,40 @@ test('a new host can start a rematch of a scored fixture without scoring the sam
   expect(room.current().tournamentId).toBeUndefined();
 });
 
+test.each(['local', 'bot'] as const)(
+  'a transferred host can start or cancel a %s rematch while the former host stays',
+  (kind) => {
+    const room = fourSeatRoom();
+    const mode = kind === 'bot' ? 'vs-bot' : 'vs-human';
+    expect(room.send('alice', { operation: 'create', mode }).ok).toBe(true);
+    if (kind === 'local') {
+      for (const side of ['black', 'red', 'blue'] as const)
+        expect(room.send('alice', { operation: 'local', side }).ok).toBe(true);
+    }
+    room.send('alice', { operation: 'clock', minutes: 3, increment: 2 });
+    room.send('alice', { operation: 'ready' });
+    expect(room.send('alice', { operation: 'start' }).ok).toBe(true);
+    expect(room.send('alice', { operation: 'resign' }).ok).toBe(true);
+    transferHost(room, [...PEOPLE]);
+
+    expect(room.send('bob', { operation: 'rematch' }).ok).toBe(true);
+    expect(room.current()).toMatchObject({
+      creator: 'bob',
+      white: { kind },
+      black: { kind: 'person', person: 'bob' },
+      red: { kind },
+      blue: { kind },
+      minutes: 3,
+      increment: 2,
+    });
+    expect(room.send('bob', { operation: 'cancel' }).ok).toBe(true);
+    expect(room.send('bob', { operation: 'rematch' }).ok).toBe(true);
+    expect(room.send('bob', { operation: 'ready' }).ok).toBe(true);
+    expect(room.send('bob', { operation: 'start' }).ok).toBe(true);
+    expect(room.current().status).toBe('active');
+  }
+);
+
 test('a bot rematch keeps the bots and seats the new host when the only player has left', () => {
   const room = fourSeatRoom();
   expect(room.send('alice', { operation: 'create', mode: 'vs-bot' }).ok).toBe(

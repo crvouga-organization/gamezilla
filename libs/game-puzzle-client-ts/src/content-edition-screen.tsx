@@ -105,7 +105,7 @@ export function ContentEditionScreen(props: {
             isPack={revision()?.kind === 'pack'}
             definition={revision()?.definition ?? ''}
           />
-          <Show when={available()}>
+          <Show when={available() && !edit().allowed}>
             <ReportEdition revisionId={props.revisionId} />
           </Show>
         </>

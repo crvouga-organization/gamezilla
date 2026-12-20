@@ -44,12 +44,13 @@ function pointer(host: HTMLElement) {
   };
 }
 
-function mount() {
+function mount(practiceVariant?: boolean) {
   const { clock, timers } = createHarnessClock();
   const edits: StudyMark[] = [];
+  const moves: string[] = [];
   const save = (mark: StudyMark) => edits.push(mark);
   const [owned, own] = createSignal(true);
-  const [practice, train] = createSignal(false);
+  const [practice, train] = createSignal(practiceVariant !== undefined);
   const [fen, replace] = createSignal(START);
   const [revision, reset] = createSignal(0);
   const [marks, paint] = createSignal<readonly StudyMark[]>([]);
@@ -64,12 +65,14 @@ function mount() {
             fenSyncKey={revision()}
             orientation="white"
             preferences={look}
-            interactive={false}
+            interactive={practiceVariant !== undefined}
+            variantStudy={practiceVariant}
             candidates={[]}
             markings={marks()}
             onMark={owned() ? save : undefined}
-            onMove={() => {
-              throw new Error('unexpected move');
+            onMove={(move) => {
+              if (!practice()) throw new Error('unexpected move');
+              moves.push(move.from + move.to);
             }}
           />
         </AudioPlaybackProvider>
@@ -88,6 +91,7 @@ function mount() {
     host,
     send: pointer(host),
     edits,
+    moves,
     own,
     train,
     replace,
@@ -97,6 +101,23 @@ function mount() {
     close: view.unmount,
   };
 }
+
+test('only variant practice lets bare kings move to the hill', () => {
+  for (const variant of [false, true]) {
+    const { send, replace, moves, close } = mount(variant);
+    try {
+      replace('7k/8/8/8/8/3K4/8/8 w - - 0 1');
+      flush();
+      for (const square of ['d3', 'd4'] as const) {
+        send('pointerdown', square, { button: 0, buttons: 1 });
+        send('pointerup', square, { button: 0 });
+      }
+      expect(moves).toEqual(variant ? ['d3d4'] : []);
+    } finally {
+      close();
+    }
+  }
+});
 
 test('only released gestures reach the study, in the chosen color, without duplicate temporary shapes', () => {
   const { host, send, edits, layer, close } = mount();

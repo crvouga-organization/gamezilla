@@ -1,32 +1,48 @@
-import { decodeConnectFour } from '@libs/connect-four-shared-ts/connect-four';
-import { encodeConfigTag } from '@libs/connect-four-shared-ts/connect-four-config';
+import {
+  type ConnectFour,
+  decodeConnectFour,
+} from '@libs/connect-four-shared-ts/connect-four';
 import { t } from '@lingui/core/macro';
 
 const verticalFour = '0101010';
 const verticalFive = '010101010';
 
 function position(tag: string, moves: string) {
-  return 'c4:2:' + tag + ':' + moves.split('').join(',');
+  const start =
+    tag === 'c71'
+      ? 'c4:1:' + moves
+      : 'c4:2:' + tag + ':' + moves.split('').join(',');
+  return { tag, start };
 }
 
-function exercise(start: string, prompt: () => string, success: () => string) {
-  const { config, columns, rows, round, scores } = decodeConnectFour(start);
-  const [red, yellow] = scores;
+function exercise(
+  { tag, start }: ReturnType<typeof position>,
+  prompt: () => string,
+  success: () => string
+) {
+  let cached: ConnectFour | undefined;
+  const game = () => (cached ??= decodeConnectFour(start));
   return {
     start,
-    id: 'defense-' + encodeConfigTag(config),
+    id: 'defense-' + tag,
     title: () => {
+      const { config, columns, rows } = game();
       const mode = config.mode === 'classic' ? t`Classic` : t`Pop Out`;
       return t`${mode} · ${columns}×${rows}`;
     },
     objective: () => {
+      const {
+        config,
+        round,
+        scores: [red, yellow],
+      } = game();
       if (config.targetWins === 1) return t`Single game`;
       const format =
         config.targetWins === 2 ? t`Best of three` : t`Best of five`;
       return t`${format} · Round ${round} · Red ${red}–${yellow} Yellow`;
     },
     challenge: () =>
-      config.board === '9x7-5'
+      game().config.board === '9x7-5'
         ? t`Red to play. Stop Yellow from connecting five on the next turn.`
         : t`Red to play. Stop Yellow from connecting four on the next turn.`,
     prompt,
@@ -89,7 +105,7 @@ export const extraDefenses = [
       t`The diagonal from column 7 to column 4 is broken. Either a drop in 5 or a pop in 4 works.`
   ),
   exercise(
-    'c4:1:53652563624633',
+    position('c71', '53652563624633'),
     () =>
       t`Look for the square shared by a diagonal and a horizontal line. Drop in column 5.`,
     () => t`Your disc on row two blocked both lines at their crossing.`

@@ -10,6 +10,8 @@ import type {
 import {
   boardThemeToCssVars,
   defaultBoardTheme,
+  mergeBoardTheme,
+  type PieceSetId,
 } from '@pkgs/chess-board-root-shared-ts/board-theme';
 import { defaultCursorSquare } from '@pkgs/chess-board-root-shared-ts/keyboard-nav';
 import { useOptionalColorScheme } from '@pkgs/ui-root-client-ts/theme-context';
@@ -17,12 +19,17 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import { ChessBoardBackground } from '../chess-board-background/index';
 import { useBoardPx } from '../chess-board-controller';
+import { OptionalChessBoardFrame } from '../chess-board-frame/index';
 import { ChessBoardHitGrid } from '../chess-board-hit-grid/index';
 import { StaticPiece } from '../chess-board-pieces/index';
 import { Coordinates } from '../chess-board-squares/index';
 import styles from './chess-board.module.css';
 import { ChessBoardLayout } from './layout';
-import type { ChessBoardLook } from './position-policy';
+import {
+  type ChessBoardLook,
+  type ChessBoardLookProps,
+  chessBoardLookProps,
+} from './position-policy';
 
 type SetupProps = {
   readonly pieces: string;
@@ -48,6 +55,7 @@ function SetupPieces(props: {
   testId: string;
   orientation: BoardOrientation;
   position: Position;
+  pieceSet: PieceSetId;
 }): JSX.Element {
   return (
     <div
@@ -62,6 +70,7 @@ function SetupPieces(props: {
               <StaticPiece
                 class=""
                 token="piece"
+                pieceSet={props.pieceSet}
                 code={`${p.color}${p.type}`}
                 square={squareFromIndex(index())}
                 orientation={props.orientation}
@@ -74,64 +83,97 @@ function SetupPieces(props: {
   );
 }
 
-/** Place pieces without starting a game or restricting edits to legal moves. */
-export function ChessSetupBoard(props: SetupProps): JSX.Element {
+function SetupSurface(props: {
+  testId: string;
+  orientation: BoardOrientation;
+  settings: ChessBoardLookProps;
+  children: JSX.Element;
+}): JSX.Element {
   const [host, setHost] = createSignal<HTMLElement>();
   const boardPx = useBoardPx(host, () => undefined);
+  const colorScheme = useOptionalColorScheme();
+  const theme = createMemo(() => {
+    const scheme = colorScheme?.() ?? 'dark';
+    return boardThemeToCssVars(
+      mergeBoardTheme(defaultBoardTheme(scheme), props.settings.theme, scheme),
+      scheme
+    );
+  });
+  return (
+    <div
+      ref={setHost}
+      class={`box border-2 border-solid ${styles['root']} ${styles['setup']}`}
+      style={{
+        ...theme(),
+        width: '100%',
+        'aspect-ratio': 1,
+        'border-color': 'var(--chess-border)',
+      }}
+      data-testid={props.testId}
+    >
+      <ChessBoardBackground />
+      <Show when={props.settings.showCoordinates}>
+        <div
+          class={`${styles['layer']} ${styles['squares']}`}
+          aria-hidden="true"
+        >
+          <Coordinates orientation={props.orientation} boardPx={boardPx()} />
+        </div>
+      </Show>
+      {props.children}
+    </div>
+  );
+}
+
+/** Place pieces without starting a game or restricting edits to legal moves. */
+export function ChessSetupBoard(props: SetupProps): JSX.Element {
   const orientation = () => props.orientation;
   const [cursor, setCursor] = createSignal<Square>(
     defaultCursorSquare(untrack(orientation))
   );
   const position = createMemo(() => draftPosition(props.pieces));
-  const colorScheme = useOptionalColorScheme();
-  const theme = createMemo(() => {
-    const scheme = colorScheme?.() ?? 'dark';
-    return boardThemeToCssVars(defaultBoardTheme(scheme), scheme);
-  });
+  const settings = createMemo(() =>
+    chessBoardLookProps(props.preferences, { animated: false, moveMs: null })
+  );
   return (
     <ChessBoardLayout guidance={undefined}>
-      <div
-        ref={setHost}
-        class={`box border-2 border-solid ${styles['root']} ${styles['setup']}`}
-        style={{
-          ...theme(),
-          width: '100%',
-          'aspect-ratio': 1,
-          'border-color': 'var(--chess-border)',
-        }}
-        data-testid={props.testId}
+      <OptionalChessBoardFrame
+        orientation={props.orientation}
+        placement={
+          settings().showCoordinates
+            ? settings().coordinatePlacement
+            : undefined
+        }
       >
-        <ChessBoardBackground />
-        <Show when={props.preferences.coordinates()}>
-          <div
-            class={`${styles['layer']} ${styles['squares']}`}
-            aria-hidden="true"
-          >
-            <Coordinates orientation={props.orientation} boardPx={boardPx()} />
-          </div>
-        </Show>
-        <SetupPieces
+        <SetupSurface
           testId={props.testId}
-          position={position()}
           orientation={props.orientation}
-        />
-        <ChessBoardHitGrid
-          boardTestId={props.testId}
-          orientation={props.orientation}
-          direct
-          interactive
-          onSquareFocus={setCursor}
-          onSquareActivate={(square) => {
-            setCursor(square);
-            props.onSquare(square);
-          }}
-          cursor={cursor()}
-          position={position}
-          selected={() => null}
-          legalTargets={() => []}
-          cellFeedback={() => undefined}
-        />
-      </div>
+          settings={settings()}
+        >
+          <SetupPieces
+            testId={props.testId}
+            position={position()}
+            pieceSet={settings().pieceSet}
+            orientation={props.orientation}
+          />
+          <ChessBoardHitGrid
+            boardTestId={props.testId}
+            orientation={props.orientation}
+            direct
+            interactive
+            onSquareFocus={setCursor}
+            onSquareActivate={(square) => {
+              setCursor(square);
+              props.onSquare(square);
+            }}
+            cursor={cursor()}
+            position={position}
+            selected={() => null}
+            legalTargets={() => []}
+            cellFeedback={() => undefined}
+          />
+        </SetupSurface>
+      </OptionalChessBoardFrame>
     </ChessBoardLayout>
   );
 }

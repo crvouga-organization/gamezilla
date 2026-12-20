@@ -4,7 +4,7 @@ import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { P } from '@pkgs/ui-root-client-ts/text';
 import type { JSX } from '@solidjs/web';
-import { createSignal } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import {
   type ExampleRound,
   paintCells,
@@ -168,42 +168,59 @@ function WatchQuadResult(): JSX.Element {
   );
 }
 
-function WatchedArenas(): JSX.Element {
+function WatchedArenas(props: { scene?: Scene | undefined }): JSX.Element {
   return (
     <>
-      <WatchTrio />
-      <WatchQuadCountdown />
-      <WatchQuadResult />
+      <Show when={!props.scene || props.scene === 'spectator'}>
+        <WatchTrio />
+      </Show>
+      <Show when={!props.scene || props.scene === 'countdown'}>
+        <WatchQuadCountdown />
+      </Show>
+      <Show when={!props.scene || props.scene === 'result'}>
+        <WatchQuadResult />
+      </Show>
     </>
   );
 }
 
-export default function TrailArenaExample(): JSX.Element {
+type Scene = 'shared' | 'spectator' | 'countdown' | 'result';
+
+export default function TrailArenaExample(props: {
+  scene?: Scene;
+}): JSX.Element {
   return (
     <ExampleRoot>
-      <StackVertical gap="xl">
-        <ExampleSection title="Duel, steered here">
-          <SteeredArena
-            initialRound={freshDuel(1)}
-            label="Duel arena"
-            help="Focus the arena. Steer Comet with the arrow keys, WASD, a swipe or a tap; each press rides one cell."
-            helpId="trail-arena-example-one"
-            testId="trail-arena-duel"
-          />
-        </ExampleSection>
-        <ExampleSection title="Duel, two riders on one keyboard">
-          <SteeredArena
-            initialRound={freshDuel(2)}
-            label="Shared keyboard arena"
-            help="Comet steers with the arrow keys, Ember with WASD."
-            helpId="trail-arena-example-two"
-            testId="trail-arena-shared"
-          />
-        </ExampleSection>
-        <P id="trail-arena-example-watch" tone="secondary">
-          These arenas are read-only: nothing here is steered from this device.
-        </P>
-        <WatchedArenas />
+      <StackVertical gap="xl" width="full" maxWidth="space" self="center">
+        <Show when={!props.scene}>
+          <ExampleSection title="Duel, steered here">
+            <SteeredArena
+              initialRound={freshDuel(1)}
+              label="Duel arena"
+              help="Focus the arena. Steer Comet with the arrow keys, WASD, a swipe or a tap; each press rides one cell."
+              helpId="trail-arena-example-one"
+              testId="trail-arena-duel"
+            />
+          </ExampleSection>
+        </Show>
+        <Show when={!props.scene || props.scene === 'shared'}>
+          <ExampleSection title="Duel, two riders on one keyboard">
+            <SteeredArena
+              initialRound={freshDuel(2)}
+              label="Shared keyboard arena"
+              help="Comet steers with the arrow keys, Ember with WASD."
+              helpId="trail-arena-example-two"
+              testId="trail-arena-shared"
+            />
+          </ExampleSection>
+        </Show>
+        <Show when={props.scene !== 'shared'}>
+          <P id="trail-arena-example-watch" tone="secondary">
+            These arenas are read-only: nothing here is steered from this
+            device.
+          </P>
+        </Show>
+        <WatchedArenas scene={props.scene} />
       </StackVertical>
     </ExampleRoot>
   );

@@ -6,6 +6,7 @@ import {
   type CompanionPrompt,
   Guidance,
 } from '@pkgs/game-companion-client-ts/guidance';
+import { PuzzleFinish } from '@pkgs/game-companion-client-ts/puzzle-tasks';
 import {
   GameActivity,
   Playfield,
@@ -486,7 +487,9 @@ function AttemptStageSession(props: StageSessionProps): JSX.Element {
           when={!props.attempt.unopenable}
           fallback={<Unopenable attempt={props.attempt} />}
         >
-          {props.attempt.player}
+          <PuzzleFinish flashing={solved() && !reveal()}>
+            {props.attempt.player}
+          </PuzzleFinish>
         </Show>
       </Playfield>
     </PlaySession>

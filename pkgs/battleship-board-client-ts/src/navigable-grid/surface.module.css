@@ -83,6 +83,66 @@
     opacity: 0;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .shell
+    [data-shot-arrived]:is([data-tone="alert"], [data-tone="critical"])::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 2%;
+    background: var(--ui-color-game-battleship-one);
+    clip-path: polygon(
+      50% 0,
+      59% 33%,
+      88% 12%,
+      67% 41%,
+      100% 50%,
+      67% 59%,
+      88% 88%,
+      59% 67%,
+      50% 100%,
+      41% 67%,
+      12% 88%,
+      33% 59%,
+      0 50%,
+      33% 41%,
+      12% 12%,
+      41% 33%
+    );
+    animation: impact var(--ui-duration-slow) var(--ui-easing-exit) both;
+  }
+  .shell [data-shot-arrived][data-tone="critical"]::after {
+    border: var(--ui-ring-focus) double var(--ui-color-game-battleship-one);
+    background: transparent;
+    border-radius: 50%;
+    clip-path: none;
+    animation-name: foundering;
+  }
+}
+@keyframes impact {
+  0% {
+    scale: 0.2;
+  }
+  35% {
+    scale: 1;
+    opacity: 1;
+  }
+  100% {
+    scale: 1.4;
+    opacity: 0;
+  }
+}
+@keyframes foundering {
+  from {
+    scale: 1.3;
+    opacity: 1;
+  }
+  to {
+    scale: 0.15;
+    opacity: 0;
+  }
+}
+
 :global([data-reduced-motion="true"]) .shell [data-shot-arrived] > span,
 :global([data-reduced-motion="true"]) .shell [data-emphasis] > span {
   animation: none;

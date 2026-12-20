@@ -56,7 +56,7 @@ test('a synced rated Chess solve can be played in a sprint without spending anot
   });
   await s.apply(leavePuzzleForGameChoices, actor);
   const ui = await s.read(actorUi, actor);
-  await ui.get(Handles.gameChoiceSettings('puzzle')).tap();
+  await ui.get(Handles.gameChoice('puzzle')).tap();
   await ui.get(Handles.chessPuzzleSetup).expect.visible();
   await s.apply(press, 'Puzzle sprint');
   await s.apply(press, 'Start 60-second sprint');

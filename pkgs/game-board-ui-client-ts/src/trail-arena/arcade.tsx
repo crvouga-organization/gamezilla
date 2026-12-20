@@ -6,6 +6,7 @@ import styles from './trail-arena.module.css';
 import type { TrailArenaProps } from './types';
 
 type Props = { board: TrailArenaProps };
+/** Shows player positions relative to the full arena while the camera follows a rider. */
 export function Radar(props: Props) {
   const shapes = createMemo(() =>
     trailShapes(props.board.cells, props.board.width, props.board.height)
@@ -40,6 +41,7 @@ export function Radar(props: Props) {
     </g>
   );
 }
+/** Projects arcade pickups and hazards onto the arena grid. */
 export function ArcadeMarkers(props: Props) {
   return (
     <>
@@ -70,6 +72,7 @@ export function ArcadeMarkers(props: Props) {
     </>
   );
 }
+/** Exposes the active rider’s arcade controls on touch devices. */
 export function DriveControls(props: Props) {
   return (
     <Show when={props.board.arcade}>

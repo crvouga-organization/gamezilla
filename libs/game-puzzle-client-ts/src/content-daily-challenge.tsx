@@ -1,3 +1,4 @@
+import type { PackIndex } from '@libs/game-puzzle-shared-ts/pack-progress';
 import { useContentText } from '@libs/moderation-client-ts/use-content-text';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
@@ -24,9 +25,9 @@ import type { PuzzlePacksHomeScreenViewProps } from './puzzle-packs-home-screen-
 import type { ContentPlay } from './use-content-play';
 import { useDailyCountdown } from './use-visible-utc-day';
 
-const LibraryPlayer = defineContext<ContentPlay & { owner: () => string }>(
-  'LibraryPlayer'
-);
+const LibraryPlayer = defineContext<
+  ContentPlay & { packIndex: () => PackIndex }
+>('LibraryPlayer');
 export const LibraryPlayerProvider = LibraryPlayer.Provider;
 
 type Preview = Pick<PuzzlePacksHomeScreenViewProps, 'renderPreview'>;

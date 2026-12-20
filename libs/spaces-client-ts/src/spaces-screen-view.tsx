@@ -30,6 +30,7 @@ export type SpacesScreenViewProps = {
   /** Spaces the viewer hosted that have stopped, shown under Stopped. */
   readonly stopped?: JSX.Element | undefined;
   /** A refused start / stop / leave, floated over the lobby. */
+  readonly accountAction?: JSX.Element;
   readonly notice?: JSX.Element;
   readonly recommended?: JSX.Element | undefined;
   readonly onStartSpace: Creation['operation'];
@@ -87,6 +88,7 @@ export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
       <Alerts scope="session" lifetime="event">
         {props.notice}
       </Alerts>
+      {props.accountAction}
       {props.wrapLobby ? props.wrapLobby(renderLobby) : renderLobby()}
     </Directory>
   );

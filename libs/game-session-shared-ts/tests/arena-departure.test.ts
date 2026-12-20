@@ -7,44 +7,20 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
 import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
 import { ChangeGameSession } from '../src/game-session-commands';
-import {
-  ChangeTournament,
-  TournamentChanged,
-  type TournamentRequest,
-  tournamentRevision,
-} from '../src/space-tournament';
+import { ChangeTournament, tournamentRevision } from '../src/space-tournament';
 import { fourSeatRoom, PEOPLE } from './four-seat-room';
+import { create, tournamentRoom } from './tournament-room';
 
 function arena(room = fourSeatRoom()) {
-  function change(actor: string, request: TournamentRequest) {
-    const result = room.deliver(actor, ChangeTournament(request));
-    if (!result.ok) throw new Error(JSON.stringify(result.error));
-    return present(result.events.find(TournamentChanged.is), 'change').payload;
-  }
-  let entry = change('alice', {
-    operation: 'create',
-    game: 'four-seat-race',
-    format: 'arena',
-    durationMinutes: 5,
-  });
+  const { change, register, depart } = tournamentRoom(room);
+  const entry = register({ ...create, format: 'arena', durationMinutes: 5 });
   const { id } = entry;
-  for (const person of PEOPLE.slice(1))
-    entry = change(person, { operation: 'join', id });
   const started = change('alice', {
     operation: 'start',
     id,
     expected: tournamentRevision(entry),
   });
 
-  function depart(memberId: string, at = 1) {
-    const result = room.deliver(
-      ROOM_SERVICE_IDENTITY,
-      ApplySpaceMembership({ memberId, change: 'left' }),
-      at
-    );
-    if (!result.ok) throw new Error(JSON.stringify(result.error));
-    return result.events.filter(TournamentChanged.is).map((e) => e.payload);
-  }
   function pair(previous: string | null = null) {
     const request = ChangeTournament({
       operation: 'pair',
@@ -54,7 +30,13 @@ function arena(room = fourSeatRoom()) {
     });
     expect(room.deliver('alice', request).ok).toBe(true);
   }
-  return { room, started, depart, pair };
+  return {
+    room,
+    started,
+    depart: (memberId: string, at = 1) =>
+      depart(ROOM_SERVICE_IDENTITY, memberId, at),
+    pair,
+  };
 }
 
 function transferToSpectator(room: ReturnType<typeof fourSeatRoom>) {

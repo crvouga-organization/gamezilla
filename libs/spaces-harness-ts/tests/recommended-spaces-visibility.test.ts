@@ -189,6 +189,25 @@ test.each([VIEWER, FRIEND])(
   }
 );
 
+test('matching cities never affect a space recommendation or reveal the host location', async () => {
+  const db = await openWorld();
+  await seedSpace(db, { id: 'open', host: STRANGER, visibility: 'public' });
+  const before = await recommended(db);
+  expect(before).toMatchObject([{ spaceId: 'open', hostLocationLabel: null }]);
+  for (const id of [VIEWER, STRANGER]) {
+    await db.run(sql`
+      INSERT INTO profile_details (id, owner_id, city, created_at, updated_at)
+      VALUES (${id}, ${id}, ${'Austin'}, ${NOW}, ${NOW})
+    `);
+  }
+  await db.run(sql`
+    INSERT INTO profile_privacy_settings (
+      id, owner_id, location_visibility, created_at, updated_at
+    ) VALUES (${STRANGER}, ${STRANGER}, ${'city'}, ${NOW}, ${NOW})
+  `);
+  expect(await recommended(db)).toEqual(before);
+});
+
 describe('recommended spaces name the host by account, not by device', () => {
   test('a space is offered with its host account and username', async () => {
     const db = await openWorld();

@@ -26,6 +26,9 @@ for (const mode of ['classic', 'hill'] as const) {
         'route-detour',
         'route-defense',
         'route-race',
+        'route-finish',
+        'route-parity',
+        ...(hill ? [] : ['route-trap']),
         'route-jump',
       ]);
       const step = present(course.at(-1), 'jump practice');

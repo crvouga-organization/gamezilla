@@ -16,6 +16,7 @@ import type {
   GamePuzzlesClient,
   PuzzleAttempt,
 } from '@libs/game-puzzle-client-ts/puzzle-client';
+import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -104,6 +105,38 @@ function ChessPuzzleCompanion(props: {
   );
 }
 
+const openingFamilies = [
+  'Caro-Kann_Defense',
+  'English_Opening',
+  'Four_Knights_Game',
+  'French_Defense',
+  'Indian_Defense',
+  'Italian_Game',
+  'Kings_Gambit_Accepted',
+  'Queens_Pawn_Game',
+  'Ruy_Lopez',
+  'Scandinavian_Defense',
+  'Scotch_Game',
+  'Sicilian_Defense',
+  'Slav_Defense',
+];
+
+export const chessFeedThemes = {
+  choices: [
+    ...CHESS_PUZZLE_THEMES,
+    ...openingFamilies.map((name) => 'tag:' + name),
+  ],
+  label: (key: string) => {
+    if (!key.startsWith('tag:')) return formatChessPuzzleThemeLabel(key);
+    const name = key
+      .slice(4)
+      .replaceAll('_', ' ')
+      .replace(/^Kings /, 'King’s ')
+      .replace(/^Queens /, 'Queen’s ');
+    return t`Opening · ${name}`;
+  },
+};
+
 export const chessPuzzlesClient: GamePuzzlesClient = {
   supportsMoveBrowsing: true,
   Study: ChessStudy,
@@ -122,11 +155,7 @@ export const chessPuzzlesClient: GamePuzzlesClient = {
       viewingHistory: attempt.viewingHistory(),
     }),
   Companion: ChessPuzzleCompanion,
-  themes: {
-    choices: CHESS_PUZZLE_THEMES,
-    practice: practiceThemes,
-    label: formatChessPuzzleThemeLabel,
-  },
+  themes: { ...chessFeedThemes, practice: practiceThemes },
   notation: {
     choices: CHESS_MOVE_NOTATIONS,
     format: (label, notation) =>

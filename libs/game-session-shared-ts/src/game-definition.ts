@@ -29,7 +29,6 @@ import {
   type PuzzleContent,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
-import { assertGameId } from './assert-game-id';
 import { withGameSessions } from './game-session-definition';
 import {
   DefinedPuzzleGame,
@@ -300,4 +299,9 @@ export function assertGameDefinitions(
       `${registry}[${String(index)}] (${id}) was not made by defineGame — register the game's defineGame(...) value itself, never a copy or a hand-built definition`
     );
   }
+}
+
+function assertGameId(id: string): void {
+  if (!/^[a-z][a-z0-9-]{0,31}$/.test(id))
+    throw new Error(`game id "${id}" is not a lowercase slug`);
 }

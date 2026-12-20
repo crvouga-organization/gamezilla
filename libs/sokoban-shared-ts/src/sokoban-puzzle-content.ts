@@ -317,8 +317,7 @@ function moveTargetOf(
     : { moves: read.value.position.moves, optimalMoves };
 }
 
-function createSokobanPuzzleContent(): PuzzleContent {
-  const reader = readersFor();
+function createSokobanPuzzleContent(reader: Reader): PuzzleContent {
   let cachedWitnesses:
     | ReadonlyMap<string, ReadonlyMap<string, string>>
     | undefined;
@@ -341,7 +340,8 @@ function createSokobanPuzzleContent(): PuzzleContent {
   };
 }
 
-export const sokobanPuzzleContent: PuzzleContent = createSokobanPuzzleContent();
+const replayReader = readersFor();
+export const sokobanPuzzleContent = createSokobanPuzzleContent(replayReader);
 
 export type SokobanBoardSolvability =
   | {
@@ -436,17 +436,12 @@ export function sokobanReplay(
   actions: readonly string[] | undefined
 ) {
   if (!actions?.length) return null;
-  const decoded = validateSokobanDefinition(definition);
-  if (!decoded.valid) return null;
-  const board = decoded.value;
-  const saved = decodeSokobanPosition(board, state);
-  if (
-    !saved.valid ||
-    saved.value.moves !== actions.length ||
-    !sokobanComplete(board, saved.value)
-  )
+  const saved = replayReader.position(definition, state);
+  if (!saved.valid) return null;
+  const { board, position } = saved.value;
+  if (position.moves !== actions.length || !sokobanComplete(board, position))
     return null;
-  return replayMoves(board, saved.value, actions);
+  return replayMoves(board, position, actions);
 }
 
 function replayMoves(
@@ -458,12 +453,14 @@ function replayMoves(
   if (!start.valid) return null;
   let position = start.value;
   const positions = [position];
+  const directions: SokobanDirection[] = [];
   const pushes: { move: number; detail: ReturnType<typeof pushDetail> }[] = [];
   for (const action of actions) {
     const direction = decodeSokobanAction(action);
     if (!direction.valid) return null;
     const next = applySokobanMove(board, position, direction.value);
     if (!next.valid) return null;
+    directions.push(direction.value);
     if (next.value.pushes > position.pushes) {
       pushes.push({
         move: next.value.moves,
@@ -478,6 +475,7 @@ function replayMoves(
   return {
     moves: position.moves,
     pushes: position.pushes,
+    directions: Object.freeze(directions),
     frame(step: number) {
       const current = present(positions[step], 'saved Sokoban move');
       const latest = pushes[current.pushes - 1];

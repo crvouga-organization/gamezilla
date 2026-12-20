@@ -1,0 +1,213 @@
+import { chooseChessBotMove } from '@libs/chess-rules-shared-ts/chess-bots';
+import { repertoireMove } from '@pkgs/chess-companion-shared-ts/openings';
+import {
+  isDrawnPosition,
+  legalMoves,
+  positionStatus,
+} from '@pkgs/chess-rules-shared-ts/moves';
+import type { Variant, variantLine } from '@pkgs/chess-rules-shared-ts/variant';
+import { useTimers } from '@pkgs/clock-client-ts/solid';
+import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
+import { createEffect, createMemo, createSignal } from 'solid-js';
+import { MAX_PLIES, type TrainingSide } from './study-book';
+import { firstSide, START, type StudyMove } from './study-lines';
+
+import { useStudyPosition } from './study-session';
+
+export type ComputerGame = {
+  position: string;
+  history?: readonly StudyMove[];
+  variant?: Variant | undefined;
+  side: TrainingSide;
+  level: BotDifficulty;
+};
+
+type Outcome =
+  | TrainingSide
+  | 'stalemate'
+  | 'repetition'
+  | 'draw'
+  | 'limit'
+  | 'w'
+  | 'b';
+
+function repetitionKey(fen: string) {
+  return fen.split(' ', 4).join(' ');
+}
+
+function startingKey(fen: string) {
+  const key = repetitionKey(fen);
+  if (key.endsWith(' -') || legalMoves(fen).some((m) => m.isEnPassant))
+    return key;
+  return key.replace(/ [a-h][36]$/, ' -');
+}
+
+function result(
+  root: string,
+  moves: readonly StudyMove[],
+  fen: string,
+  variant: ReturnType<typeof variantLine>
+): Outcome | null {
+  if (variant)
+    return variant.result ?? (moves.length >= MAX_PLIES ? 'limit' : null);
+  const status = positionStatus(fen);
+  if (status?.isCheckmate)
+    return firstSide(fen) === 'white' ? 'black' : 'white';
+  if (status?.isStalemate) return 'stalemate';
+  if (isDrawnPosition(fen)) return 'draw';
+  if (repeated(root, moves, repetitionKey(fen))) return 'repetition';
+  return moves.length >= MAX_PLIES ? 'limit' : null;
+}
+
+function repeated(root: string, moves: readonly StudyMove[], key: string) {
+  let count = Number(root === key);
+  return moves.some((move) => repetitionKey(move.fen) === key && ++count === 3);
+}
+
+function chooseReply(
+  fen: string,
+  outcome: ReturnType<typeof variantLine>,
+  bookMove?: string
+) {
+  const moves = legalMoves(fen);
+  const mate = moves.find((move) => move.san.endsWith('#'));
+  const known = mate ?? moves.find((move) => move.san === bookMove);
+  if (known) return known.uci;
+  if (!outcome) return undefined;
+  return (
+    variantReply(moves, outcome) ??
+    (isDrawnPosition(fen) ? moves[0]?.uci : undefined)
+  );
+}
+
+function variantReply(
+  moves: ReturnType<typeof legalMoves>,
+  outcome: NonNullable<ReturnType<typeof variantLine>>
+) {
+  if (outcome.variant === 'Three-check') {
+    const check = moves.find((move) => move.san.endsWith('+'));
+    if (check) return check.uci;
+  }
+  if (outcome.variant === 'King of the Hill') {
+    const kings = moves
+      .filter((move) => move.san.startsWith('K'))
+      .sort((a, b) => distance(a.to) - distance(b.to));
+    if (kings[0] && distance(kings[0].to) < distance(kings[0].from))
+      return kings[0].uci;
+  }
+  if (outcome.variant === 'Chess960' && outcome.castles[0])
+    return outcome.castles[0].uci;
+  return undefined;
+}
+
+function distance(square: string) {
+  return (
+    Math.abs(square.charCodeAt(0) - 100.5) + Math.abs(Number(square[1]) - 4.5)
+  );
+}
+
+function useOpening(repertoire: boolean) {
+  const [counter, setCounter] = createSignal(false);
+  const next = (moves: readonly StudyMove[]) =>
+    repertoire
+      ? repertoireMove(
+          moves.map((move) => move.san),
+          counter() ? 'counterplay' : 'classical'
+        )
+      : undefined;
+  return {
+    repertoire,
+    counter,
+    switchStyle: () => setCounter((old) => !old),
+    next,
+  };
+}
+
+function useReplyTimer(
+  board: ReturnType<typeof useStudyPosition>,
+  waiting: () => boolean,
+  reply: () => StudyMove | null | undefined,
+  failed: () => void
+) {
+  const timers = useTimers();
+  const { moves, setMoves } = board;
+  let timer: unknown;
+  const cancel = () => {
+    if (timer !== undefined) timers.clearTimeout(timer);
+    timer = undefined;
+  };
+  createEffect(
+    () => (waiting() ? moves() : null),
+    (line) => {
+      if (!line) return;
+      timer = timers.setTimeout(() => {
+        timer = undefined;
+        if (moves() !== line || !waiting()) return;
+        const move = reply();
+        if (move) setMoves([...line, move]);
+        else failed();
+      }, 340);
+      return cancel;
+    }
+  );
+  return cancel;
+}
+
+export function useStudyComputer(config: ComputerGame, random: () => number) {
+  const { position, side, level, history = [], variant } = config;
+  const root = startingKey(position);
+  const board = useStudyPosition(position, history, variant);
+  const { moves, fen, replace, nextMove, setMoves } = board;
+  const [failed, setFailed] = createSignal(false);
+  const { next, ...opening } = useOpening(position === START && !variant);
+  const outcome = createMemo(() =>
+    result(root, moves(), fen(), board.outcome())
+  );
+  const playerTurn = () => firstSide(fen()) === side;
+  const waiting = () => !outcome() && !playerTurn() && !failed();
+  const interactive = () => !outcome() && playerTurn();
+  function reply() {
+    try {
+      const book = next(moves());
+      const preferred =
+        variant || book ? chooseReply(fen(), board.outcome(), book) : undefined;
+      const uci = preferred ?? chooseChessBotMove(fen(), level, random);
+      return uci ? nextMove(uci) : null;
+    } catch {
+      return null;
+    }
+  }
+  const attempt = (uci: string) => {
+    if (!interactive()) return;
+    const move = nextMove(uci);
+    if (move) setMoves([...moves(), move]);
+  };
+  const cancel = useReplyTimer(board, waiting, reply, () => setFailed(true));
+  const rewind = (length: number) => {
+    cancel();
+    setFailed(false);
+    replace(moves().slice(0, length));
+  };
+  const decision = () => moves().length - (playerTurn() ? 2 : 1);
+  const canUndo = () => decision() >= history.length;
+  const undo = () => {
+    if (canUndo()) rewind(decision());
+  };
+  return {
+    fen,
+    moves,
+    revision: board.revision,
+    variantState: board.outcome,
+    historyLength: history.length,
+    ...opening,
+    outcome,
+    waiting,
+    failed,
+    interactive,
+    attempt,
+    canUndo,
+    undo,
+    reset: () => rewind(history.length),
+    retry: () => setFailed(false),
+  };
+}

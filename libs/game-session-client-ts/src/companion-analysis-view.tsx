@@ -11,19 +11,19 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
-import type { SavedVariation } from './analysis-notebook';
 import { AnalysisNotebook, NotebookError } from './analysis-notebook-view';
 import {
   type AnalysisLine,
   type AnalysisSource,
   createAnalysisLine,
+  type VariationEntry,
 } from './companion-analysis';
 import { LineMoves } from './companion-line-moves';
 import { ComputerReplies, usePracticeLine } from './companion-opponent';
 import { type Rehearsal, variationSide } from './companion-rehearsal';
 import { RehearsalBoard, RehearsalChoices } from './companion-rehearsal-view';
 import type { CompanionReview } from './companion-review-view';
-import { usePracticeBook } from './notebook-progress';
+import { type PracticeBook, usePracticeBook } from './notebook-progress';
 import { DuePractice } from './notebook-recall';
 
 type LineProps = { readonly line: AnalysisLine };
@@ -285,7 +285,7 @@ function useAnalysisLines(props: AnalysisProps) {
     index: number;
     line: AnalysisLine;
   } | null>(null);
-  const show = (index: number, saved?: SavedVariation) => {
+  const show = (index: number, saved?: VariationEntry) => {
     const line =
       lines.get(index) ??
       createAnalysisLine(
@@ -294,11 +294,7 @@ function useAnalysisLines(props: AnalysisProps) {
         () => props.review.verdicts[index]?.better ?? null
       );
     if (!line) return false;
-    if (
-      saved &&
-      (saved.before !== line.recorded.before || !line.restore(saved.actions))
-    )
-      return false;
+    if (saved && !line.restore(saved)) return false;
     lines.set(index, line);
     setOpened({ index, line });
     return true;
@@ -306,13 +302,12 @@ function useAnalysisLines(props: AnalysisProps) {
   const open = () => {
     show(Math.min(props.ply, props.source.moves.length - 1));
   };
-  const restore = (entry: SavedVariation) => show(entry.index, entry);
+  const restore = (entry: VariationEntry) => show(entry.index, entry);
   return { open, restore, opened, setOpened, flipped, setFlipped };
 }
 
 type PracticeProps = {
-  restore: (entry: SavedVariation) => boolean;
-  index: number;
+  restore: (entry: VariationEntry) => boolean;
   original: AnalysisLine;
   rootSide: GameSide | undefined;
   flipped: boolean;
@@ -320,10 +315,7 @@ type PracticeProps = {
 };
 
 function PracticeBoard(props: PracticeProps) {
-  const notebook = usePracticeBook(
-    untrack(() => props.original),
-    untrack(() => props.index)
-  );
+  const notebook = usePracticeBook(untrack(() => props.original));
   const [rehearsing, start] = createSignal<Rehearsal>();
   return (
     <Show
@@ -333,7 +325,6 @@ function PracticeBoard(props: PracticeProps) {
         <ExploreBoard
           notebook={notebook}
           restore={props.restore}
-          index={props.index}
           original={props.original}
           rootSide={props.rootSide}
           flipped={props.flipped}
@@ -349,12 +340,12 @@ function PracticeBoard(props: PracticeProps) {
             round={round}
             exit={() => start(undefined)}
           />
-          <Show when={notebook.book.error() === 'practice'}>
-            <NotebookError book={notebook.book} />
+          <Show when={notebook.error() === 'practice'}>
+            <NotebookError book={notebook} />
           </Show>
           <Show when={round.complete() && !round.assisted()}>
             <DuePractice
-              book={notebook.book}
+              book={notebook}
               source={props.original.source}
               start={start}
               continuing
@@ -367,7 +358,7 @@ function PracticeBoard(props: PracticeProps) {
 }
 
 type ExploreProps = PracticeProps & {
-  notebook: ReturnType<typeof usePracticeBook>;
+  notebook: PracticeBook;
   rehearse: (round: Rehearsal) => void;
 };
 
@@ -383,7 +374,7 @@ function ExploreBoard(props: ExploreProps) {
     <>
       <Narrative purpose="metadata">
         <Trans>
-          Before move {props.index + 1} · Recorded {line.recorded.label}
+          Before move {line.index + 1} · Recorded {line.recorded.label}
         </Trans>
       </Narrative>
       <LineBoard line={line} flipped={props.flipped} seat={practice.side()} />
@@ -398,20 +389,19 @@ function ExploreBoard(props: ExploreProps) {
           <RehearsalChoices
             line={line}
             root={root}
-            record={props.notebook.record()}
-            pending={props.notebook.book.pending()}
+            record={props.notebook.recordResult()}
+            pending={props.notebook.pending()}
             start={rehearse}
           />
         )}
       </Show>
       <DuePractice
-        book={props.notebook.book}
+        book={props.notebook}
         source={line.source}
         start={rehearse}
       />
       <AnalysisNotebook
-        book={props.notebook.book}
-        index={props.index}
+        book={props.notebook}
         line={line}
         restore={props.restore}
       />
@@ -454,7 +444,6 @@ export function CompanionAnalysis(props: AnalysisProps): JSX.Element {
             >
               <Section purpose="workflow">
                 <PracticeBoard
-                  index={index}
                   restore={restore}
                   original={line}
                   rootSide={

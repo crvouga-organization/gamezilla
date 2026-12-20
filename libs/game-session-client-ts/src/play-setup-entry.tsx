@@ -1,30 +1,23 @@
-import {
-  GameSetupMode,
-  useSetupGameName,
-} from '@libs/spaces-client-ts/game-setup-mode';
 import { t } from '@lingui/core/macro';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
-import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Collection,
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { ClockChoice, createClockChoice } from './clock-choice';
 import { FriendInvitees } from './friend-invitees';
 import { createFrameChoices } from './game-frame-choice';
-import { FrameLobbyPage } from './game-frame-shell';
 import type { FrameInvitee } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 import { PlayFriendPersonRow } from './play-friend-person-row';
 import type { FriendSettings } from './use-game-session-choices';
 
-function EntryDock(props: {
+export function EntryDock(props: {
   readonly session: Pick<FramePlaceProps, 'onChallenge'>;
   readonly settings: FriendSettings | null;
 }): JSX.Element {
@@ -101,7 +94,9 @@ function Opponents(
   );
 }
 
-function useFriendSettings(props: { readonly session: FramePlaceProps }) {
+export function useFriendSettings(props: {
+  readonly session: FramePlaceProps;
+}) {
   const [where, setWhere] = createSignal('space');
   const clock = createClockChoice();
   const local = () =>
@@ -119,7 +114,7 @@ function useFriendSettings(props: { readonly session: FramePlaceProps }) {
   };
   return { where, setWhere, settings, local, clock };
 }
-function FriendOptions(props: {
+export function FriendOptions(props: {
   session: FramePlaceProps;
   choices: ReturnType<typeof useFriendSettings>;
 }): JSX.Element {
@@ -161,46 +156,5 @@ function FriendOptions(props: {
         )}
       </Show>
     </>
-  );
-}
-
-/**
- * Play a Friend before any game: what the game is, then the people in the
- * space, each one press from a game with them, and Open table for a table
- * anyone here may sit at. Opening this screen creates nothing. Someone who
- * may not open a table is told the host does.
- */
-export function PlaySetupEntry(props: {
-  readonly session: FramePlaceProps;
-}): JSX.Element {
-  const gameName = useSetupGameName();
-  const choices = useFriendSettings(props);
-  return (
-    <FrameLobbyPage
-      status={props.session.status}
-      error={props.session.error}
-      phase={props.session.phase}
-      connection={props.session.connection}
-      screenId={props.session.mode}
-      dock={
-        <Show when={props.session.canCreate}>
-          <EntryDock session={props.session} settings={choices.settings()} />
-        </Show>
-      }
-    >
-      <PlayConditions
-        play="friends"
-        phase="entry"
-        name={gameName ?? props.session.title}
-      />
-      <GameSetupMode />
-      <FriendOptions session={props.session} choices={choices} />
-      <Show when={!props.session.canCreate}>
-        <Alert severity="neutral">
-          <Trans>Waiting for the host to start a game.</Trans>
-        </Alert>
-      </Show>
-      {props.session.otherGame}
-    </FrameLobbyPage>
   );
 }

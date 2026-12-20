@@ -228,3 +228,31 @@ test('TestFlight-only dispatch skips Android and Play promotion', () => {
     'mobile-ios'
   );
 });
+
+test('iOS preserves phase diagnostics when simulator work times out', () => {
+  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  const job = valueAt(workflow, 'jobs', 'mobile-ios');
+  const steps = valueAt(job, 'steps');
+  if (!Array.isArray(steps)) throw new Error('Missing iOS steps');
+  const simulator = steps.find(
+    (step: unknown) => valueAt(step, 'id') === 'simulator'
+  );
+  expect(valueAt(simulator, 'timeout-minutes')).toBe(
+    '${{ fromJSON(steps.ios_budget.outputs.minutes) }}'
+  );
+  const preparation = steps.filter((step: unknown) =>
+    ['ios_prepare', 'ios_cache'].includes(String(valueAt(step, 'id')))
+  );
+  expect(preparation).toHaveLength(2);
+  for (const step of preparation) {
+    expect(valueAt(step, 'timeout-minutes')).toBeGreaterThan(0);
+  }
+  const [phases, upload] = steps.filter(
+    (step: unknown) => valueAt(step, 'if') === 'always()'
+  );
+  expect(valueAt(phases, 'with', 'path')).toBe(
+    '${{ runner.temp }}/ios-phases.log'
+  );
+  expect(valueAt(upload, 'with', 'path')).toContain('mobile.xcresult');
+  expect(valueAt(upload, 'with', 'path')).toContain('oauth.xcresult');
+});

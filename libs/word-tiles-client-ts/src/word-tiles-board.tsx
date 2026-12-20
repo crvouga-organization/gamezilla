@@ -3,7 +3,6 @@ import type { GameFrameBoardSession } from '@pkgs/turn-game-shared-ts/game-frame
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { useRandom } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
-import { merge } from 'solid-js';
 import { useWordTilesLexicon } from './use-word-tiles-lexicon';
 import {
   createWordTilesSession,
@@ -25,16 +24,10 @@ export function createWordTilesBoard(
   });
 }
 
-export function WordTilesStandaloneBoard(props: GameBoardProps): JSX.Element {
-  return WordTilesBoard(
-    merge(props, {
-      get hand() {
-        return props.publicActions && !props.interactive ? null : props.hand;
-      },
-    })
-  );
-}
-
+/**
+ * The whole session as one board, for screens that show a game without
+ * the frame around it (matched games, a game's history).
+ */
 export function WordTilesBoard(props: GameBoardProps): JSX.Element {
   const lexicon = usePinnedLexicon(props);
   const random = useRandom();
@@ -43,7 +36,7 @@ export function WordTilesBoard(props: GameBoardProps): JSX.Element {
       onBrowse={props.onBrowse}
       simulation={props.simulation}
       position={props.position}
-      publicActions={props.publicActions}
+      playedMoves={props.playedMoves}
       completedReplay={props.completedReplay}
       lastAction={props.lastAction}
       orientation={props.orientation}
@@ -53,7 +46,12 @@ export function WordTilesBoard(props: GameBoardProps): JSX.Element {
       onAction={props.onAction}
       testId={props.testId}
       setup={props.setup}
-      hand={props.hand}
+      hand={
+        !props.interactive &&
+        (props.completedReplay !== undefined || props.replayMoves !== undefined)
+          ? null
+          : props.hand
+      }
       committed={props.committed}
       commitment={props.commitment}
       drawToAnswer={props.drawToAnswer}

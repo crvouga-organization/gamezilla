@@ -5,7 +5,10 @@ import { createMessageRouter } from '@pkgs/message-shared-ts/router';
 import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import * as z from 'zod';
-import { GameSessionAbsenceAttr } from './game-session-absence';
+import {
+  GameSessionAbsenceAttr,
+  resetClaimPausesAtKickoff,
+} from './game-session-absence';
 import { GameSessionAvailableAttr } from './game-session-availability';
 import {
   ChangeGameSession,
@@ -222,6 +225,7 @@ function withGameSessions(
       {
         ...state,
         ...GameSessionsAttr(games),
+        ...resetClaimPausesAtKickoff(state, games.current),
         ...trackTurn(state, games.current),
         ...GameSessionNoticeAttr({
           commandId: answer.commandId,

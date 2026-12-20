@@ -17,6 +17,8 @@ function setup() {
     'white'
   );
   const [coordinates, setCoordinates] = createSignal(true);
+  const [pieceSet, setPieceSet] = createSignal('carved');
+  const [placementStyle, setPlacementStyle] = createSignal('inside');
   const squares: string[] = [];
   const view = renderWithI18n(() => (
     <ThemeProvider>
@@ -26,6 +28,9 @@ function setup() {
         orientation={orientation()}
         preferences={{
           coordinates,
+          pieceSet,
+          boardTheme: () => 'emerald',
+          coordinatePlacement: placementStyle,
           legalMoves: () => true,
           lastMove: () => true,
           autoQueen: () => true,
@@ -41,6 +46,8 @@ function setup() {
     setPlacement,
     setOrientation,
     setCoordinates,
+    setPieceSet,
+    setPlacementStyle,
     square: (name: string) => view.getByRole('button', { name }),
     pieces: () =>
       parseChessBoardPaint(
@@ -48,6 +55,34 @@ function setup() {
       ),
   };
 }
+
+test('setup follows board styles with one set of square controls', () => {
+  const view = setup();
+  try {
+    view.setPlacement('8/8/8/8/4N3/8/8/8');
+    flush();
+    const board = () => view.getByTestId('setup');
+    const image = () =>
+      board().querySelector<HTMLElement>('[data-piece-square="e4"]')?.style
+        .backgroundImage;
+    const carved = image();
+    expect(carved).toBeTruthy();
+    view.setPieceSet('neo');
+    flush();
+    expect(image()).not.toBe(carved);
+    view.setPieceSet('unknown');
+    view.setPlacementStyle('outside-end');
+    flush();
+    expect(image()).toBe(carved);
+    expect(board().style.getPropertyValue('--chess-sq-dark')).toBe('#769656');
+    expect(board().closest('[data-board-gutter="end"]')).not.toBeNull();
+    expect(view.getAllByRole('button')).toHaveLength(64);
+    fireEvent.click(view.square('e4, White knight'), { detail: 1 });
+    expect(view.squares).toEqual(['e4']);
+  } finally {
+    view.unmount();
+  }
+});
 
 test('an empty draft supports pointer and assistive activation, including occupied squares', () => {
   const view = setup();

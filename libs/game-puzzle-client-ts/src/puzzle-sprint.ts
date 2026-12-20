@@ -1,9 +1,8 @@
-import { judgePuzzleAction } from '@libs/game-puzzle-shared-ts/puzzle-judge';
 import {
-  type PuzzleGame,
-  playPuzzleAction,
-} from '@libs/game-puzzle-shared-ts/puzzle-setup';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
+  advancePuzzleMove,
+  judgePuzzleAction,
+} from '@libs/game-puzzle-shared-ts/puzzle-judge';
+import type { PuzzleGame } from '@libs/game-puzzle-shared-ts/puzzle-setup';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 
 export type SprintMode = 'timed' | 'survival';
@@ -27,17 +26,15 @@ export function sprintMove(
   const judged = judgePuzzleAction({ game, ...puzzle, action });
   if (judged.kind === 'illegal') return puzzle;
   if (judged.kind === 'wrong') return 'wrong';
-  if (judged.ends) return 'solved';
-  const { line } = judged;
-  const step = puzzleLineLayout(game.puzzles).solverStep;
-  const idx = puzzle.idx + step;
-  if (step === 1) return { ...puzzle, line, idx, position: judged.position };
-  const reply = line[puzzle.idx + 1];
-  if (reply === undefined) return 'invalid';
-  const response = playPuzzleAction(game, judged.position, reply);
-  if (!response) return 'invalid';
-  if (idx >= line.length) return 'solved';
-  return { ...puzzle, line, idx, position: response.played.position };
+  const next = advancePuzzleMove(game, puzzle.idx, judged);
+  if (!next) return 'invalid';
+  if (next.solved) return 'solved';
+  return {
+    ...puzzle,
+    line: judged.line,
+    idx: next.idx,
+    position: next.position,
+  };
 }
 
 export const SPRINT_MS = 60_000;

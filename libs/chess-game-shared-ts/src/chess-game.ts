@@ -9,7 +9,13 @@ import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { chessAutomation } from './chess-automation';
 
-export { chessPositionDraw } from '@libs/chess-rules-shared-ts/chess-rules';
+export {
+  capturedPiecesText,
+  chessPositionDraw,
+  type MaterialBalance,
+  materialAdvantageLabel,
+  materialBalance,
+} from '@libs/chess-rules-shared-ts/chess-rules';
 
 export const chessGameShared = defineGame({
   rules: chessRules,
@@ -19,6 +25,7 @@ export const chessGameShared = defineGame({
     'vs-bot': { bots: chessBots },
     matchmaking: {
       clockChoices: true as const,
+      customIncrement: true as const,
       namespace: '',
       notice: chessNoticeText,
     },

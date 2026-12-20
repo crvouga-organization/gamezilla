@@ -13,15 +13,16 @@ export const profilesByIds = defineQuery({
   async run(ctx, { ids }) {
     const profileIds: readonly string[] = ids;
     const rows = await ctx.db.query(sql`
-      SELECT id, created_at, updated_at,
-        CASE WHEN deleted_at IS NULL THEN username ELSE '' END AS username,
-        CASE WHEN deleted_at IS NULL THEN username_norm ELSE NULL END AS username_norm,
-        CASE WHEN deleted_at IS NULL THEN avatar_config ELSE NULL END AS avatar_config,
-        CASE WHEN deleted_at IS NULL THEN account_kind ELSE NULL END AS account_kind,
-        username_changed_at, deleted_at
-      FROM profile
-      WHERE id IN (${join(profileIds)})
-      ORDER BY id
+      SELECT p.id, p.created_at, p.updated_at,
+        CASE WHEN p.deleted_at IS NULL AND (b.blocker_id IS NULL OR b.deleted_at IS NOT NULL) THEN p.username ELSE '' END AS username,
+        CASE WHEN p.deleted_at IS NULL AND (b.blocker_id IS NULL OR b.deleted_at IS NOT NULL) THEN p.username_norm ELSE NULL END AS username_norm,
+        CASE WHEN p.deleted_at IS NULL AND (b.blocker_id IS NULL OR b.deleted_at IS NOT NULL) THEN p.avatar_config ELSE NULL END AS avatar_config,
+        CASE WHEN p.deleted_at IS NULL AND (b.blocker_id IS NULL OR b.deleted_at IS NOT NULL) THEN p.account_kind ELSE NULL END AS account_kind,
+        p.username_changed_at, p.deleted_at
+      FROM profile AS p
+      LEFT JOIN friends_blocks AS b ON b.blocker_id = p.id AND b.blocked_id = ${ctx.env.actorId}
+      WHERE p.id IN (${join(profileIds)})
+      ORDER BY p.id
 `);
     return { profile: rows };
   },

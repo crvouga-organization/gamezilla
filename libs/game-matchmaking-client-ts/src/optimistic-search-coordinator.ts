@@ -25,6 +25,7 @@ export type {
 } from './optimistic-search-requests';
 
 const queues = new WeakMap<OptimisticMatchmaking, CoordinatorQueue>();
+const unconfirmedTickets = new WeakSet<ActiveSearchSession>();
 
 function queueFor(optimistic: OptimisticMatchmaking): CoordinatorQueue {
   const existing = queues.get(optimistic);
@@ -161,10 +162,19 @@ async function stopServerSearch(
   searchId: string
 ): Promise<void> {
   if (!goal.commands.online()) throw new Error('Offline');
-  await goal.commands.send(stopFindingOpponentMutation, {
-    searchId,
-    requestId: goal.commands.requestId(),
-  });
+  const active = session.active;
+  if (
+    active?.expectedSearchId === searchId &&
+    goal.reads.rawSearch()?.search_id !== searchId &&
+    goal.commands.withdrawPending
+  ) {
+    await goal.commands.withdrawPending(active.requestId, searchId);
+  } else {
+    await goal.commands.send(stopFindingOpponentMutation, {
+      searchId,
+      requestId: goal.commands.requestId(),
+    });
+  }
   session.hadActivity = true;
   session.active = null;
   session.lastStoppedId = searchId;
@@ -196,11 +206,14 @@ async function stopMismatchedSearch(
   optimistic: OptimisticMatchmaking,
   queue: CoordinatorQueue,
   goal: SearchingGoal
-): Promise<'proceed' | 'superseded'> {
+): Promise<'proceed' | 'reuse' | 'superseded'> {
   const session = optimistic.searchSession;
   const resolved = await resolveStopTarget(session, queue, goal);
   if (resolved === 'superseded') return 'superseded';
   if (resolved.searchId === null) return 'proceed';
+  const refreshed = liveWaitingRaw(session, goal.reads);
+  if (goal.mode === 'find' && refreshed?.time_control === goal.timeControl)
+    return 'reuse';
   await stopServerSearch(session, goal, resolved.searchId);
   return isSuperseded(queue, goal) ? 'superseded' : 'proceed';
 }
@@ -225,7 +238,9 @@ async function clearPriorSearchForBegin(
   if (waiting === null && tracked === null) {
     return refreshStaleWaiting(queue, goal);
   }
-  const existingControl = waiting?.time_control ?? tracked?.timeControl ?? null;
+  const existingControl =
+    waiting?.time_control ??
+    (tracked && !unconfirmedTickets.has(tracked) ? tracked.timeControl : null);
   if (goal.mode === 'find' && existingControl === goal.timeControl) {
     return 'reuse';
   }
@@ -288,14 +303,23 @@ async function runSearchingStep(
   }
   if (preparation === 'proceed') {
     if (!goal.commands.online()) throw new Error('Offline');
-    await sendStartMutation(goal);
-    session.active = {
+    const ticket = {
       requestId: goal.requestId,
       joinedAtMs: goal.joinedAtMs,
       expectedSearchId: opponentSearchId(goal.reads.myId(), goal.requestId),
       timeControl: goal.timeControl,
       previousGameId: goal.previousGameId,
     };
+    try {
+      await sendStartMutation(goal);
+    } catch (error) {
+      if (goal.withdrawal !== undefined) {
+        unconfirmedTickets.add(ticket);
+        session.active = ticket;
+      }
+      throw error;
+    }
+    session.active = ticket;
   }
   if (isSuperseded(queue, goal)) return finishSuperseded(goal, false);
   optimistic.finishSearchReconcile(goal.token, {

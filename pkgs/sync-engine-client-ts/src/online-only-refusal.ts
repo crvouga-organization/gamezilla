@@ -5,7 +5,7 @@ import {
   type MutationRegistrySource,
   resolveMutationRegistry,
 } from './framework-options';
-import { storeRejection } from './mutation-upload-queue';
+import { storeRejection } from './mutation-status';
 import type { TableChangeBus } from './table-change-bus';
 
 export const OFFLINE_REFUSAL = {

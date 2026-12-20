@@ -1,31 +1,24 @@
 import { expect, test } from 'bun:test';
-import { pickGame } from '@libs/game-session-harness-ts/game-navigation';
 import { actorPage } from '@libs/harness-ts/actor-page';
 import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import { bringToFront } from '@libs/harness-ts/observations';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
-import { joinViaLink, startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
+import {
+  acceptAndStart,
+  hostTournament,
+  joinTournamentSpace,
+} from './tournament-ui';
 
 async function register(s: OpenHarness) {
-  await s.apply(signInWithGoogle, 'alice');
-  await s.apply(startSpace, 'alice');
-  const link = present(await s.read(readSpaceLink, 'alice'), 'space link');
-  await s.apply(pickGame, 'alice', 'chess');
-  const alice = await s.read(actorUi, 'alice');
-  await alice.get(Handles.gameChoice('tournaments')).tap();
+  const { alice, link } = await hostTournament(s, 'chess');
   await alice.get('tournament-format-arena').tap();
   await alice.get('tournament-create').tap();
   await alice.get('tournament-registration').expect.visible();
   for (const guest of ['bob', 'carol']) {
-    await s.apply(signInWithGoogle, guest);
-    await s.apply(joinViaLink, guest, link);
-    const ui = await s.read(actorUi, guest);
+    const ui = await joinTournamentSpace(s, guest, link);
     await ui.get('tournament-join').tap();
     await ui.get('tournament-leave').expect.visible();
     await ui.get('tournament-arena-withdraw').expect.hidden();
@@ -81,12 +74,5 @@ test('an Arena entrant can stay or withdraw while the other two play and all thr
   const pairing = alice.get('tournament-pairing');
   await pairing.expect.text(next, { exact: false });
   await pairing.tap();
-  await s.read(bringToFront, 'carol');
-  const carol = await s.read(actorUi, 'carol');
-  await carol.get('game-session-black-accept').tap();
-  await carol.get('game-session-ready').tap();
-  await s.read(bringToFront, 'alice');
-  await alice.get('game-session-ready').tap();
-  await alice.get('game-session-start').tap();
-  await alice.get('game-session-board').expect.visible();
+  await acceptAndStart(s, 'carol');
 }, 120_000);

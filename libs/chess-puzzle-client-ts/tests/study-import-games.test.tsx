@@ -1,16 +1,17 @@
 import { expect, test } from 'bun:test';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { fireEvent } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
-import { chessSavedKv } from '../src/chess-saved-preferences.example';
-import { LIMIT, MAX_PLIES } from '../src/study-book';
-import { START } from '../src/study-lines';
+import { LIMIT } from '@libs/chess-study-client-ts/study-book';
+import { START } from '@libs/chess-study-client-ts/study-lines';
 import {
   exportStudy,
   exportVariations,
   importPgn,
+  MAX_MOVES,
   PGN_LIMIT,
-} from '../src/study-pgn';
+} from '@libs/chess-study-client-ts/study-pgn';
+import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { fireEvent } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
+import { chessSavedKv } from '../src/chess-saved-preferences.example';
 import { branch, note } from './study-fixture';
 import { session, studyView } from './study-view';
 
@@ -118,7 +119,7 @@ test('a long game reopens with late variations and annotations after a failed im
     load(longGame);
     await open();
     expect(view.getByText('54... a1=B?! $14 · Note')).toBeVisible();
-    const overflow = 'Nf3 Nf6 Ng1 Ng8 '.repeat(MAX_PLIES / 4) + 'Nf3 *';
+    const overflow = 'Nf3 Nf6 Ng1 Ng8 '.repeat(MAX_MOVES / 4) + 'Nf3 *';
     load(overflow);
     expect(field()).toHaveValue(overflow);
     expect(view.getByText(/Nothing was saved/)).toBeVisible();
@@ -153,7 +154,7 @@ test('a long game reopens with late variations and annotations after a failed im
 test('shared long-line notes are stored once and survive branch removal but not note deletion', async () => {
   const kv = chessSavedKv({});
   const seed = await session(kv);
-  expect(seed.book.importLines(importPgn(longGame) ?? [])).toBe(true);
+  expect(seed.book.importStudy(importPgn(longGame) ?? [])).toBeUndefined();
   flush();
   seed.close();
   const raw = await kv.get(asKeyword('chess.study/lines-v1'));
@@ -195,7 +196,7 @@ test('copying an entire study restores every variation on another device without
     '1.e4! {Centre} e5 (1...c5 $14 {Reply}) *\n' + custom
   );
   if (!lines) throw new Error('Missing study');
-  expect(seed.book.importLines(lines)).toBe(true);
+  expect(seed.book.importStudy(lines)).toBeUndefined();
   flush();
   const first = seed.book.entries()[0];
   if (!first) throw new Error('Missing saved variation');
@@ -242,7 +243,7 @@ test('one illegal move in a different starting position blocks copying partial P
   const kv = chessSavedKv({});
   const seed = await session(kv);
   const lines = [branch('e2e4'), { ...branch('g8g6'), position: black }];
-  expect(seed.book.importLines(lines)).toBe(true);
+  expect(seed.book.importStudy(lines)).toBeUndefined();
   flush();
   seed.close();
   const { click, view, field } = await importer(kv);
@@ -264,7 +265,7 @@ test('one illegal move in a different starting position blocks copying partial P
 test('a collection opens its first game and extends a named line without exporting local metadata', async () => {
   const kv = chessSavedKv({});
   const seed = await session(kv);
-  seed.book.importLines(importPgn('1.e4 {Centre} *') ?? []);
+  seed.book.importStudy(importPgn('1.e4 {Centre} *') ?? []);
   flush();
   const first = seed.book.entries()[0];
   if (!first) throw new Error('Missing original line');
@@ -340,7 +341,7 @@ test('bad, conflicting or over-capacity collections preserve the paste and all p
 test('preview skips a conflicting chapter and imports selected games with all variations in paste order', async () => {
   const kv = chessSavedKv({});
   const seed = await session(kv);
-  seed.book.importLines(importPgn('1.e4 {My note} *') ?? []);
+  seed.book.importStudy(importPgn('1.e4 {My note} *') ?? []);
   flush();
   seed.book.save({ ...branch('a2a3'), result: 'solved' });
   flush();
@@ -414,7 +415,7 @@ test('named study transfer preserves notes and local practice progress without s
   );
   if (!lines?.[1]) throw new Error('Missing variation');
   const named = lines.map((line, i) => ({ ...line, lineName: 'Plan ' + i }));
-  expect(seed.book.importLines(named)).toBe(true);
+  expect(seed.book.importStudy(named)).toBeUndefined();
   seed.book.train(lines[1], 'black', 'mastered');
   seed.book.save({ ...branch('d2d4'), result: 'solved' });
   flush();
@@ -464,7 +465,7 @@ test('a name conflict leaves every game and the paste intact, even for a single 
   const kv = chessSavedKv({});
   const seed = await session(kv);
   const original = { ...branch('e2e4'), lineName: 'Local' };
-  expect(seed.book.importLines([original])).toBe(true);
+  expect(seed.book.importStudy([original])).toBeUndefined();
   flush();
   seed.close();
   const { click, view, field, load } = await importer(kv);

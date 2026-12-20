@@ -1,8 +1,6 @@
 import { expect, test } from 'bun:test';
 import { useLessonReview } from '@libs/game-menu-client-ts/lesson-review';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
@@ -19,7 +17,6 @@ const saved = {
 };
 
 function mount(storage?: Kv) {
-  const { clock, timers } = createHarnessClock();
   const [owner, setOwner] = createSignal('alice');
   const [game, setGame] = createSignal('race');
   let review: ReturnType<typeof useLessonReview> | undefined;
@@ -27,17 +24,15 @@ function mount(storage?: Kv) {
     review = useLessonReview(owner, game);
     return null;
   }
-  const view = renderWithI18n(() => (
-    <ClockProvider clock={clock} timers={timers}>
-      {storage ? (
-        <KvProvider value={storage}>
-          <Probe />
-        </KvProvider>
-      ) : (
+  const view = renderWithI18n(() =>
+    storage ? (
+      <KvProvider value={storage}>
         <Probe />
-      )}
-    </ClockProvider>
-  ));
+      </KvProvider>
+    ) : (
+      <Probe />
+    )
+  );
   if (!review) throw new Error('Missing lesson review');
   return { ...review, close: view.unmount, setOwner, setGame };
 }
@@ -157,9 +152,28 @@ test('overlapping classroom writes cannot restore a superseded result while savi
   first.recordReview('finish', 'clean');
   first.close();
   second.close();
-  const restored = mount(storage);
+  expect(await settle(storage)).toEqual([
+    { ...saved, status: 'clean' },
+    { ...saved, id: 'finish', status: 'clean' },
+  ]);
+});
+
+test('mounted menu and classroom share the latest result only on the same device', async () => {
+  const storage = new KvImplInMemory();
+  await storage.put(key, { [attr]: [saved] });
+  const menu = mount(storage);
+  const classroom = mount(storage);
+  const elsewhere = mount(new KvImplInMemory());
   await settle(storage);
-  expect(restored.reviewStatus('opening')).toBe('clean');
-  expect(restored.reviewStatus('finish')).toBe('clean');
-  restored.close();
+  expect(menu.reviewStatus('opening')).toBe('assisted');
+  classroom.recordReview('opening', 'clean');
+  flush();
+  expect(menu.reviewStatus('opening')).toBe('clean');
+  expect(elsewhere.reviewStatus('opening')).toBeUndefined();
+  menu.recordReview('opening', 'assisted');
+  await settle(storage);
+  expect(classroom.reviewStatus('opening')).toBe('assisted');
+  menu.close();
+  classroom.close();
+  elsewhere.close();
 });

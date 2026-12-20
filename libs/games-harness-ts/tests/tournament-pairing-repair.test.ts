@@ -1,71 +1,7 @@
 import { expect, test } from 'bun:test';
-import {
-  competitiveGame,
-  tournamentResults,
-} from '@libs/game-session-shared-ts/competition-results';
-import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
-import { ChangeGameSession } from '@libs/game-session-shared-ts/game-session-commands';
-import {
-  GameSessionsAttr,
-  gameSessionStartable,
-} from '@libs/game-session-shared-ts/game-session-state';
-import {
-  ChangeTournament,
-  type Tournament,
-  TournamentsAttr,
-} from '@libs/game-session-shared-ts/space-tournament';
-import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
-import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
-import type { Message } from '@pkgs/message-shared-ts/message';
-import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { present } from './present-value';
-
-const games = HARNESS_GAMES.map((item) => item.shared);
-const rules = createTurnGames(games.map((item) => item.registration));
-const room = createSpaceModule(assertRoomModuleName('pairing-repair'), games, {
-  now: () => 0,
-  random: () => 0,
-  authority: true,
-});
-
-function tournamentRoom(entry: Tournament) {
-  let state = {
-    ...room.initial(),
-    ...TournamentsAttr([entry]),
-    ...SpaceMembersRoomAttr.seats(
-      Object.fromEntries(
-        [...entry.players, 'eve'].map((p) => [p, { joinedAt: '2026-01-01' }])
-      )
-    ),
-  };
-  let sequence = 0;
-  const sessions = () => GameSessionsAttr.from(state);
-  const current = () => present(sessions().current, 'table');
-  function send(actor: string, payload: Message, accepted: boolean) {
-    const ts = ++sequence;
-    const result = room.decide(state, { id: 'step-' + ts, ts, payload }, actor);
-    expect(result.ok).toBe(accepted);
-    if (result.ok) state = result.events.reduce(room.reduce, state);
-  }
-  function play(actor: string, input: GameSessionInput, accepted = true) {
-    const table = sessions().current;
-    send(
-      actor,
-      ChangeGameSession({
-        ...input,
-        gameId: table?.id ?? null,
-        revision: table?.revision ?? 0,
-      }),
-      accepted
-    );
-  }
-  function replaceCup() {
-    state = { ...state, ...TournamentsAttr([{ ...entry, id: 'other-cup' }]) };
-  }
-  return { send, play, current, sessions, replaceCup };
-}
+import { gameSessionStartable } from '@libs/game-session-shared-ts/game-session-state';
+import type { Tournament } from '@libs/game-session-shared-ts/space-tournament';
+import { tournamentRoom } from './tournament-room';
 
 function swiss(game: string, options?: string[]) {
   const entry: Tournament = {
@@ -79,18 +15,14 @@ function swiss(game: string, options?: string[]) {
     first: 0,
     limit: null,
   };
-  const { send, play, current, sessions, replaceCup } = tournamentRoom(entry);
+  const room = tournamentRoom([...entry.players, 'eve']);
+  const { play, current } = room;
+  room.setTournament(entry);
+  function replaceCup() {
+    room.setTournament({ ...entry, id: 'other-cup' });
+  }
   function pair() {
-    send(
-      'alice',
-      ChangeTournament({
-        operation: 'pair',
-        id: entry.id,
-        players: ['alice', 'bob'],
-        previous: null,
-      }),
-      true
-    );
+    room.pair(['alice', 'bob']);
     play('bob', { operation: 'accept', side: 'black' });
     expect(current().tournamentPairing).toBe(entry.id);
     expect(current().tournamentSeats).toEqual(['alice', 'bob']);
@@ -108,9 +40,7 @@ function swiss(game: string, options?: string[]) {
     start(true);
     expect(current().tournamentId).toBe(entry.id);
     play('bob', { operation: 'resign' });
-    const results = tournamentResults(entry, sessions(), (fen) =>
-      competitiveGame(rules, fen)
-    );
+    const results = room.scores();
     expect(results.fixtures[0]?.game?.id).toBe(current().id);
     expect(results.players.find((p) => p.person === 'alice')?.points).toBe(3);
   }

@@ -77,7 +77,7 @@ export type AttemptOpening =
   | { readonly kind: 'resume'; readonly attemptId: string }
   | { readonly kind: 'start' };
 
-function newestFirst(a: ContentAttempt, b: ContentAttempt): number {
+export function newestFirst(a: ContentAttempt, b: ContentAttempt): number {
   if (a.activity_order !== b.activity_order)
     return b.activity_order - a.activity_order;
   if (a.updated_at !== b.updated_at)

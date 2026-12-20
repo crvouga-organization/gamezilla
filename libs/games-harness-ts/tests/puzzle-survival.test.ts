@@ -22,7 +22,7 @@ import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { openChessPuzzleSetup } from './chess-puzzles/open-chess-puzzle-setup';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 
@@ -53,9 +53,7 @@ async function shown(s: OpenHarness, label: string) {
 }
 
 async function openSurvival(s: OpenHarness) {
-  const ui = await s.read(actorUi, actor);
-  await ui.get(Handles.gameChoiceSettings('puzzle')).tap();
-  await ui.get(Handles.chessPuzzleSetup).expect.visible();
+  await openChessPuzzleSetup(s, actor);
   await s.apply(press, 'Puzzle survival');
   await shown(s, 'Start survival');
 }
@@ -108,9 +106,6 @@ test('Chess survival keeps its best streak across a restart and leaves the rated
   await s.apply(leavePuzzleForGameChoices, actor);
   await s.apply(closePuzzleApp, actor);
   await s.apply(reopenPuzzleApp, actor, true);
-  const ui = await s.read(actorUi, actor);
-  if (!(await ui.get(Handles.gameChoiceSettings('puzzle')).isVisible()))
-    await ui.get(Handles.gameMenu('chess')).tap();
   await openSurvival(s);
   await shown(s, best);
   await unchanged(s);

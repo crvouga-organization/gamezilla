@@ -41,6 +41,48 @@ function shown(
   );
 }
 
+function AnalysisRows(props: { sides: readonly ReviewReportSide[] }) {
+  const { t } = useLingui();
+  const metrics = () =>
+    [
+      { label: t`Opening`, key: 'opening' },
+      { label: t`Middlegame`, key: 'middlegame' },
+      { label: t`Endgame`, key: 'endgame' },
+      { label: t`Avg. centipawn loss`, key: 'loss' },
+    ] as const;
+  return (
+    <For each={metrics()}>
+      {(row) => {
+        const value = (side: ReviewReportSide) =>
+          row.key === 'loss' ? side.averageLoss : side.phaseAccuracy?.[row.key];
+        const display = (side: ReviewReportSide) => {
+          const score = value(side);
+          if (score === undefined) return '—';
+          return row.key === 'loss' ? String(score) : score.toFixed(1) + '%';
+        };
+        return (
+          <Show when={props.sides.some((side) => value(side) !== undefined)}>
+            <tr>
+              <th scope="row">
+                <P variant="caption" tone="secondary">
+                  {row.label}
+                </P>
+              </th>
+              <For each={props.sides}>
+                {(side) => (
+                  <td>
+                    <P variant="label">{display(side)}</P>
+                  </td>
+                )}
+              </For>
+            </tr>
+          </Show>
+        );
+      }}
+    </For>
+  );
+}
+
 function ReportHead(props: {
   readonly sides: readonly ReviewReportSide[];
 }): JSX.Element {
@@ -138,6 +180,9 @@ export function ReviewReport(props: {
     >
       <ReportHead sides={props.sides} />
       <tbody>
+        <Show when={props.grades === 'all'}>
+          <AnalysisRows sides={props.sides} />
+        </Show>
         <For each={rows()}>
           {(grade) => (
             <tr>

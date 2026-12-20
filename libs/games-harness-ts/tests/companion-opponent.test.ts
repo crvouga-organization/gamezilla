@@ -1,29 +1,21 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import {
-  gameHistoryReviewPosition,
-  openGameHistoryRecord,
-} from '@libs/game-session-harness-ts/game-history-review';
+import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
-import { actorUi } from '@libs/harness-ts/actor-ui';
 import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { openReplay } from './open-replay';
 import { present } from './present-value';
 
 type Harness = Awaited<ReturnType<typeof openConformanceHarness>>;
-type Ui = Awaited<ReturnType<typeof actorUi>>;
+type Ui = Awaited<ReturnType<typeof openReplay>>;
 
-async function openReplay(s: Harness, id: string) {
+async function openPracticeReplay(s: Harness, id: string) {
   const game = turnConformanceGameOf({ id }, 'practice against the computer');
   const history = game.fixtures.firstSideVictory;
   await s.apply(establishGameSession, game.shared.id, { history });
-  await s.apply(openGameHistory, 'alice');
-  await s.apply(openGameHistoryRecord, 'alice');
-  const ui = await s.read(actorUi, 'alice');
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
+  const ui = await openReplay(s, 'alice');
   const ending = present(
     await s.read(gameHistoryReviewPosition, 'alice'),
     'recorded final position'
@@ -145,7 +137,7 @@ for (const id of ['chess', 'connect-four', 'quoridor', 'quoridor-hill']) {
   test(id +
     ' practices one full round, cancels pending replies and keeps replay intact', async () => {
     await using s = await openConformanceHarness();
-    const { ui, original, first, ending } = await openReplay(s, id);
+    const { ui, original, first, ending } = await openPracticeReplay(s, id);
     await undoWhileThinking(s, ui, first);
     const line = await playRound(s, ui, first, id === 'quoridor-hill' ? 4 : 2);
     await ui.get('companion-analysis-close').tap();

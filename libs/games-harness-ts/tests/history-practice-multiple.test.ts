@@ -13,6 +13,7 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { dismissReviewReport } from './open-replay';
 import { present } from './present-value';
 
 type Ui = Awaited<ReturnType<typeof actorUi>>;
@@ -41,8 +42,7 @@ async function scheduleReply(ui: Ui, opening: string, reply: string) {
   const record = ui.get('game-history-record');
   await record.expect.text('Move 1', { exact: false });
   await record.tap();
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
+  await dismissReviewReport(ui);
   await ui.get('companion-analysis-open').tap();
   await ui.get('companion-analysis-recorded').tap();
   await ui.get('companion-analysis-path').expect.text(reply);

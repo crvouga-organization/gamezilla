@@ -1,32 +1,28 @@
-import {
-  type AttemptLibrary,
-  projectAttemptPosition,
-} from '@libs/game-puzzle-shared-ts/attempt-library';
+import { projectAttemptPosition } from '@libs/game-puzzle-shared-ts/attempt-library';
 import type {
   AttemptPosition,
   ContentAttempt,
   ContentCompletion,
 } from '@libs/game-puzzle-shared-ts/attempt-types';
 import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
+import type { PackIndex } from '@libs/game-puzzle-shared-ts/pack-progress';
 import {
   type PuzzleStars,
   savedStars,
 } from '@libs/game-puzzle-shared-ts/puzzle-stars';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import { DAY_MS, type DailyPuzzle } from './content-daily-puzzle';
 import {
-  DAY_MS,
-  type DailyPuzzle,
   matchesPackItem,
   shippedPackItems,
-} from './content-daily-puzzle';
-import { currentAttempt } from './content-packs';
+  shippedPacks,
+} from './content-packs';
 
 type PracticeSource = {
-  readonly owner: string;
   readonly gameId: string;
   readonly game: PuzzleContent;
   readonly content: ContentLibrary;
-  readonly play: AttemptLibrary;
+  readonly index: PackIndex;
   readonly day: number;
   readonly dailyId: string | undefined;
 };
@@ -36,25 +32,6 @@ type Candidate = DailyPuzzle & {
   readonly resume: boolean;
   readonly daysSince: number | null;
 };
-
-function practiceHistory({ owner, gameId, game, play }: PracticeSource) {
-  const scores = new Map<string, ContentCompletion>();
-  for (const row of play.completions) {
-    if (row.owner_id === owner && row.deleted_at === null)
-      scores.set(row.puzzle_revision_id, row);
-  }
-  const latest = new Map<string, ContentAttempt>();
-  for (const row of play.attempts) {
-    if (
-      row.game_id === gameId &&
-      currentAttempt(row, owner, game) &&
-      !latest.has(row.source_id)
-    )
-      latest.set(row.source_id, row);
-  }
-  const positions = new Map(play.positions.map((row) => [row.id, row]));
-  return { scores, latest, positions };
-}
 
 function daysSincePlay(day: number, updatedAt: string) {
   const playedDay = Math.floor(Date.parse(updatedAt) / DAY_MS);
@@ -69,8 +46,7 @@ function replayStatus(
 ) {
   if (
     attempt.puzzle_id !== pick.puzzle.document_id ||
-    attempt.pack_revision_id !== pick.pack.id ||
-    position?.owner_id !== source.owner ||
+    position?.owner_id !== attempt.owner_id ||
     position.attempt_id !== attempt.id ||
     position.deleted_at !== null
   )
@@ -108,17 +84,14 @@ function byPriority(a: Candidate, b: Candidate) {
   );
 }
 
-function scoredPuzzles(
-  { content, gameId, game }: PracticeSource,
-  scores: Map<string, ContentCompletion>
-) {
-  const editions = new Map(content.revisions.map((row) => [row.id, row]));
+function scoredPuzzles({ content, gameId, game, index }: PracticeSource) {
+  const seen = new Set<string>();
   const puzzles = [];
-  for (const choice of shippedPackItems(content, gameId)) {
+  for (const choice of shippedPackItems(shippedPacks(content, gameId))) {
     const id = choice.item.revisionId;
-    if (!id) continue;
-    const credit = scores.get(id);
-    const puzzle = editions.get(id);
+    if (!id || seen.has(id)) continue;
+    const credit = index.completed.get(id);
+    const puzzle = index.revisions.get(id);
     if (
       !credit ||
       credit.puzzle_id !== choice.item.puzzleId ||
@@ -127,20 +100,20 @@ function scoredPuzzles(
       continue;
     const stars = savedStars(credit.statistics);
     if (!stars) continue;
-    scores.delete(id);
+    seen.add(id);
     puzzles.push({ pack: choice.pack, puzzle, stars, credit });
   }
   return puzzles;
 }
 
 export function packPractice(source: PracticeSource) {
-  const { scores, latest, positions } = practiceHistory(source);
-  if (!scores.size) return null;
-  const puzzles = scoredPuzzles(source, scores);
+  const { completed, byPack, positions } = source.index;
+  if (!completed.size) return null;
+  const puzzles = scoredPuzzles(source);
   const choices: Candidate[] = [];
   for (const pick of puzzles) {
     if (pick.puzzle.id === source.dailyId) continue;
-    const attempt = latest.get(pick.puzzle.id);
+    const attempt = byPack.get(pick.pack.id)?.get(pick.puzzle.id);
     if (!attempt) continue;
     const status = replayStatus(
       source,

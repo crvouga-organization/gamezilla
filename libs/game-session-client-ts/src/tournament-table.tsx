@@ -188,6 +188,18 @@ function Completed(props: {
   player: Player | undefined;
   open: TableProps['open'];
 }) {
+  const personal = createMemo(() => {
+    const player = props.player;
+    if (!player) return;
+    return new Map(
+      player.results.map(({ game, points }) => {
+        const seat =
+          game.sides.findIndex((side) => game[side].person === player.person) +
+          1;
+        return [game, { seat, points }];
+      })
+    );
+  });
   return (
     <Show when={props.games.length}>
       <Collection scope="topic" title={t`Review results`}>
@@ -200,7 +212,7 @@ function Completed(props: {
               }
               description={<Result game={game} />}
               valueKind="details"
-              value={<GamePoints player={props.player} game={game} />}
+              value={<GamePoints result={personal()?.get(game)} />}
               dataSet={{ testid: 'tournament-fixture' }}
               run={() => props.open(game)}
             />
@@ -211,16 +223,14 @@ function Completed(props: {
   );
 }
 
-function GamePoints(props: { player: Player | undefined; game: GameSession }) {
-  const seat = () =>
-    props.game.sides.findIndex(
-      (side) => props.game[side].person === props.player?.person
-    ) + 1;
+function GamePoints(props: {
+  result: { seat: number; points: number } | undefined;
+}) {
   return (
-    <Show when={props.player?.results.find((r) => r.game === props.game)}>
+    <Show when={props.result}>
       {(result) => (
         <>
-          <Trans>Seat {seat()}</Trans>
+          <Trans>Seat {result().seat}</Trans>
           {' · '}
           <Plural value={result().points} one="# point" other="# points" />
         </>

@@ -53,14 +53,16 @@ function ready(
   if (game.ready.includes(side)) {
     const confirmed = ownGameSessionSetup(state, game, ctx.identity);
     const offered =
-      choice.setup === undefined ? confirmed : setup.accept(choice.setup);
+      choice.setup === undefined
+        ? confirmed
+        : setup.accept(choice.setup, game.fen);
     return offered !== null && offered === confirmed
       ? changed(decision, configureGameSession(game, choice, ctx.identity), [])
       : refuseGameSession('withdraw readiness to change the setup');
   }
   if (choice.setup === undefined)
     return refuseGameSession('choose a setup first');
-  const accepted = setup.accept(choice.setup);
+  const accepted = setup.accept(choice.setup, game.fen);
   if (accepted === null) return refuseGameSession('the setup is not complete');
   return changed(decision, configureGameSession(game, choice, ctx.identity), [
     gameSessionSetupChosen(game, side, accepted),
@@ -94,7 +96,7 @@ function start(
     game.sides
       .filter((side) => game[side].kind === 'bot')
       .map((side) =>
-        gameSessionSetupChosen(game, side, setup.random(ctx.random))
+        gameSessionSetupChosen(game, side, setup.random(ctx.random, game.fen))
       )
   );
 }
@@ -108,7 +110,9 @@ export function publicGameSessionMove(
   const setup = gameSessionSetupRules(game, rules);
   if (setup === undefined) return proposal;
   const setups = gameSessionSetups(state, game);
-  return setups === null ? null : setup.resolve(game.fen, proposal, setups);
+  return setups === null
+    ? null
+    : setup.resolve(game.fen, proposal, setups, 'reveal-on-victory');
 }
 
 function move(
@@ -116,13 +120,16 @@ function move(
   choice: Extract<GameSessionChoice, { operation: 'move' }>
 ): HandleResult {
   const { game, ctx, rules, state } = decision;
-  const legal = rules.turnsForPosition(game.fen)?.legal(game.fen) ?? [];
+  const setup = gameSessionSetupRules(game, rules);
   if (game.status !== 'active') return refuseGameSession('move is illegal');
-  if (!legal.includes(choice.uci)) {
-    const reason = gameSessionSetupRules(game, rules)?.rejection?.(
-      game.fen,
-      choice.uci
-    );
+  const allowed =
+    setup?.canPropose !== undefined
+      ? setup.canPropose(game.fen, choice.uci)
+      : (rules.turnsForPosition(game.fen)?.legal(game.fen) ?? []).includes(
+          choice.uci
+        );
+  if (!allowed) {
+    const reason = setup?.rejection?.(game.fen, choice.uci);
     return refuseGameSession(reason ?? 'move is illegal');
   }
   if (!ctx.authority) return { ok: true, events: [] };

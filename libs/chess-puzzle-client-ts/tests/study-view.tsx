@@ -1,4 +1,13 @@
 import { expect } from 'bun:test';
+import {
+  type StudyBook,
+  useStudyBook,
+} from '@libs/chess-study-client-ts/study-book';
+import { START, tactics } from '@libs/chess-study-client-ts/study-lines';
+import {
+  type StudyState,
+  useStudySession,
+} from '@libs/chess-study-client-ts/study-session';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -12,9 +21,6 @@ import { fireEvent, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
 import { ChessStudy } from '../src/chess-study';
-import { type StudyBook, useStudyBook } from '../src/study-book';
-import { START, tactics } from '../src/study-lines';
-import { type StudyState, useStudySession } from '../src/study-session';
 
 export async function session(kv = chessSavedKv({}), practice = true) {
   const { clock, timers } = createHarnessClock();

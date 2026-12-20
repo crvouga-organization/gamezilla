@@ -1,3 +1,4 @@
+import type { PackIndex } from '@libs/game-puzzle-shared-ts/pack-progress';
 import { useContentText } from '@libs/moderation-client-ts/use-content-text';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
@@ -13,7 +14,7 @@ import type { PuzzlePacksHomeScreenViewProps } from './puzzle-packs-home-screen-
 import type { ContentPlay } from './use-content-play';
 
 type PracticeProps = Pick<PuzzlePacksHomeScreenViewProps, 'renderPreview'> & {
-  readonly player: ContentPlay & { owner: () => string };
+  readonly player: ContentPlay & { packIndex: () => PackIndex };
   readonly day: number | null;
   readonly dailyId: string | undefined;
 };
@@ -40,12 +41,11 @@ function usePackPractice(props: PracticeProps) {
       ? null
       : packPractice({
           day: props.day,
-          owner: props.player.owner(),
+          index: props.player.packIndex(),
           dailyId: props.dailyId,
           gameId: game.id,
           game: game.content,
           content: data.content(),
-          play: data.play(),
         })
   );
 }

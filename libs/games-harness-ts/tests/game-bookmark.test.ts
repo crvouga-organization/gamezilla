@@ -1,9 +1,6 @@
 import { expect, test } from 'bun:test';
 import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import {
-  gameHistoryReviewPosition,
-  openGameHistoryRecord,
-} from '@libs/game-session-harness-ts/game-history-review';
+import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
 import {
   playedRulesOf,
@@ -16,6 +13,7 @@ import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { openReplayRecord } from './open-replay';
 import { finishedAt } from './steps/matched-game';
 
 test('saving and removing a finished game affects only the player who saved it', async () => {
@@ -72,10 +70,8 @@ async function checkBookmarks(s: OpenHarness, final: string) {
   const bookmark = alice.get('game-history-bookmark');
   const back = alice.get('game-history-review-back-to-list');
   const openReplayMenu = async () => {
-    await s.apply(openGameHistoryRecord, 'alice');
+    await openReplayRecord(s, 'alice');
     expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(final);
-    if (await alice.get('companion-review-report').isVisible())
-      await alice.key('escape');
     await alice.get('game-session-commands').tap();
   };
 

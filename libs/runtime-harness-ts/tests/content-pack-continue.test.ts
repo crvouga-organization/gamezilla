@@ -2,6 +2,8 @@ import '@libs/harness-ts/preload';
 
 import { expect, test } from 'bun:test';
 import { startJourneyAttempt } from '@libs/game-puzzle-harness-ts/content-journey-playing';
+import { starterEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
+import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
 import { restartApp } from '@libs/harness-ts/actions';
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
@@ -20,7 +22,17 @@ import {
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { openHarness } from './open-app-harness';
 
-const starter = 'content-bundled-bundled:sokoban:sokoban-starter';
+const packId = 'bundled:sokoban:sokoban-starter';
+const starter = `content-bundled-${packId}`;
+const game = requirePresent(
+  GAME_DEFINITIONS.find((entry) => entry.id === 'sokoban')?.puzzleContent,
+  'Sokoban puzzle content'
+);
+const { documents } = starterEditions('sokoban', game);
+function puzzleTile(number: number) {
+  const puzzle = documents.find((doc) => doc.id === `${packId}-${number}`);
+  return `content-pack-puzzle-${requirePresent(puzzle?.published_revision_id, 'published starter puzzle')}`;
+}
 const timeoutMs = JOURNEY_WAIT_MS;
 
 async function continueSecond(ui: Driver, id: string, solved: number) {
@@ -44,10 +56,7 @@ test('Continue restores the second Warehouse basics puzzle after restart and aft
   await openContentLibrary(ui, 'sokoban', 'play');
   await ui.get(starter).tap();
   await ui.get('content-pack-puzzles').expect.visible();
-  const tiles = (await ui.snapshotHtml())?.match(
-    /content-pack-puzzle-bundled:sokoban:sokoban-starter-\d+:[a-f0-9]+/g
-  );
-  await ui.get(requirePresent(tiles?.[1], 'second puzzle')).tap();
+  await ui.get(puzzleTile(2)).tap();
   const id = await startJourneyAttempt({ ui, timeoutMs });
   await pushSokobanJourneyRight({ ui, timeoutMs });
 
@@ -58,7 +67,7 @@ test('Continue restores the second Warehouse basics puzzle after restart and aft
 
   await openContentLibrary(reopened, 'sokoban', 'play');
   await reopened.get(starter).tap();
-  await reopened.get(requirePresent(tiles?.[0], 'first puzzle')).tap();
+  await reopened.get(puzzleTile(1)).tap();
   await SOKOBAN_JOURNEY_BOARD.solve({ ui: reopened, timeoutMs });
   await reopened.get('puzzle-solved').expect.visible();
   await continueSecond(reopened, id, 1);

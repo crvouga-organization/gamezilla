@@ -4,7 +4,6 @@ import { lineActions } from '@libs/game-puzzle-shared-ts/step';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
 import { DefineBackButton } from '@libs/spaces-client-ts/spaces-nav-context';
-import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { AttemptPosition } from '@pkgs/game-companion-client-ts/review';
@@ -18,7 +17,6 @@ import {
   createSignal,
   dynamicComponent,
   Show,
-  untrack,
 } from 'solid-js';
 import { DailyPuzzle } from './puzzle-daily-view';
 import { PuzzleFeedRefusedChangeNotice } from './puzzle-feed-refused-change-notice';
@@ -37,7 +35,6 @@ import { PuzzleSetupView } from './puzzle-setup-view';
 import type { SprintMode } from './puzzle-sprint';
 import { PuzzleSprint } from './puzzle-sprint-view';
 import { PuzzleStageScreenView } from './puzzle-stage-screen-view';
-import { PuzzleSurvival } from './puzzle-survival';
 import { PuzzleTestLoadingStatus } from './puzzle-test-loading-status';
 import { PuzzleTestProbes } from './puzzle-test-probes';
 import { usePuzzleAllowance } from './use-puzzle-allowance';
@@ -295,11 +292,7 @@ function PuzzleSetup(props: {
       {({ owner, mode }) => (
         <>
           <DefineBackButton onPress={exit} label={t`Puzzles`} />
-          {mode === 'survival' ? (
-            <PuzzleSurvival owner={owner} onExit={exit} />
-          ) : (
-            <PuzzleSprint owner={owner} onExit={exit} />
-          )}
+          <PuzzleSprint mode={mode} owner={owner} onExit={exit} />
         </>
       )}
     </Show>
@@ -312,7 +305,6 @@ function PuzzleFeedSetup(props: {
   probe: JSX.Element;
 }): JSX.Element {
   const allowance = usePuzzleAllowance();
-  const visit = useModeVisit();
   const feed = usePuzzleFeedSettings();
   const { game } = usePuzzleGame();
   const denial = useDeniedView({
@@ -330,19 +322,13 @@ function PuzzleFeedSetup(props: {
         game.puzzles.source !== undefined && (
           <DailyPuzzle
             pendingPuzzle={props.state.pendingPuzzle()}
-            onStart={(id) => {
-              visit.showSetup();
-              props.state.startDaily(id);
-            }}
+            onStart={props.state.startDaily}
           />
         )
       }
       allowanceLabel={allowance.label()}
       denial={denial()}
-      onStart={() => {
-        visit.showSetup();
-        props.state.start();
-      }}
+      onStart={props.state.start}
       onIncludeAllPuzzles={props.state.includeAllPuzzles}
       notices={<PuzzleFeedRefusedChangeNotice />}
       probe={props.probe}
@@ -350,33 +336,8 @@ function PuzzleFeedSetup(props: {
   );
 }
 
-/**
- * The puzzle feed's mode in a space: Setup (what the feed serves, and
- * Start) until a puzzle is placed, then Play (the board, the line and the
- * result). Quick play returns directly to the menu. Configured play
- * returns to setup with an unfinished puzzle available to resume.
- */
-export function PuzzlePlayScreen(
-  props: { takeStart?: () => boolean } = {}
-): JSX.Element {
+export function PuzzlePlayScreen(): JSX.Element {
   const state = usePuzzlePlayScreenState();
-  let requested = props.takeStart?.() === true;
-  createEffect(
-    () =>
-      [state.activePuzzleId(), state.attemptSeed(), state.pickState()] as const,
-    ([active, seed, stage]) => {
-      if (!requested) return;
-      if (active !== null || seed > 0) {
-        requested = false;
-        return;
-      }
-
-      if (stage === 'loading' || stage === 'offline' || stage === 'waiting')
-        return;
-      requested = false;
-      if (stage === 'ready') untrack(state.start);
-    }
-  );
   const timing = usePuzzleReadinessTiming();
   const moveOn = (): void => {
     const from = state.activePuzzleId();
@@ -393,9 +354,7 @@ export function PuzzlePlayScreen(
     <>
       <ModeScreens
         navigation={state.navigation}
-        playBackLabel={
-          state.navigation.origin() === 'menu' ? undefined : t`Puzzles`
-        }
+        playBackLabel={t`Puzzles`}
         setup={() => <PuzzleSetup state={state} probe={probe} />}
         play={() => (
           <PuzzlePlayer

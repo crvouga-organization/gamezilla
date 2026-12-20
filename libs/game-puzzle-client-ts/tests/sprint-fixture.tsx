@@ -3,7 +3,6 @@ import { PuzzleFeedContext } from '@libs/game-puzzle-client-ts/puzzle-feed-conte
 import { PuzzleGameProvider } from '@libs/game-puzzle-client-ts/puzzle-game-context';
 import type { SprintMode } from '@libs/game-puzzle-client-ts/puzzle-sprint';
 import { PuzzleSprint } from '@libs/game-puzzle-client-ts/puzzle-sprint-view';
-import { PuzzleSurvival } from '@libs/game-puzzle-client-ts/puzzle-survival';
 import { DEFAULT_PUZZLE_FEED_CONFIG } from '@libs/game-puzzle-shared-ts/feed-config';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -133,7 +132,6 @@ export function mountSprint(
   mode: SprintMode = 'timed',
   themes?: PuzzleThemes
 ) {
-  const Exercise = mode === 'timed' ? PuzzleSprint : PuzzleSurvival;
   const local = localData(themes);
   const time = createHarnessClock();
   let exited = false;
@@ -161,7 +159,8 @@ export function mountSprint(
                   configReady: () => true,
                 }}
               >
-                <Exercise
+                <PuzzleSprint
+                  mode={mode}
                   owner={owner}
                   onExit={() => {
                     exited = true;

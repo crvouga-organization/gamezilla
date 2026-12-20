@@ -280,7 +280,14 @@ test('a last return and miss update the live court with the recorded match total
   view.setPosition(pongPositionCodec.encode(end));
   flush();
   expect(view.getByRole('status').textContent).toBe(
-    'Final score 1–0\nLast rally · 1 return\nTotal returns 1 · Best rally 1'
+    [
+      'Final score 1–0',
+      'Last rally · 1 return',
+      'Total returns 1 · Best rally 1',
+      'Both players · 50% saves (1/2)',
+      '0% serve wins (0/1)',
+      'Recover toward center after each return.',
+    ].join('\n')
   );
   expect(view.getByTestId('pong-activity').textContent).toBe(
     'Peak 516 units/s'
@@ -301,6 +308,32 @@ const finished: PongState = {
   variant: { scoring: 'rally', spin: false, curve: 0, rally: 4, best: 6 },
   winner: 'right',
 };
+
+const stats = {
+  peak: 720,
+  rally: 4,
+  best: 6,
+  collected: 0,
+  serveWins: 3,
+  freeze: 0,
+  impact: 0,
+  x: 0,
+  y: 0,
+};
+
+test('both players’ rates count rallies once even when a serve earns bonus points', () => {
+  const view = mount({ state: { ...finished, stats } });
+  const status = view.getByRole('status');
+  expect(status.textContent).toContain('4 returns for 3 points');
+  expect(status.textContent).toContain('Both players · 67% saves (14/21)');
+  expect(status.textContent).toContain('43% serve wins (3/7)');
+  expect(status.textContent).toContain('Aim with the paddle edge');
+  view.setPosition(pongPositionCodec.encode(finished));
+  flush();
+  expect(status.textContent).not.toContain('serve wins');
+  expect(status.textContent).not.toContain('saves');
+  expect(view.queryByText(/Peak/)).toBeNull();
+});
 
 test('rally bonus explains an overshoot and refreshes for another game with the same score', () => {
   const view = mount({ state: finished, sides: [] });
@@ -345,6 +378,7 @@ test('win by two distinguishes a two-point lead at the cap from sudden death', (
 test('shared lives end with one team recap even when one side missed every ball', () => {
   const state: PongState = {
     ...finished,
+    stats,
     score: { left: 5, right: 0 },
     feedback: { ...finished.feedback, points: 5, serves: 5 },
     variant: { scoring: 'survival', spin: false, curve: 0, rally: 2, best: 6 },

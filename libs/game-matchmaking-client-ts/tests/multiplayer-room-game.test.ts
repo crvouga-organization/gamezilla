@@ -129,3 +129,10 @@ test('a delayed room cannot send players back to private setup before the first 
   expect(matchingMultiplayerRoomGame(waiting, ready)).toBe(ready);
   expect(matchingMultiplayerRoomGame(ready, room)).toBe(room);
 });
+
+test('an old room cannot reopen an aborted game at the same move revision', () => {
+  const current = { id: 'aborted', revision: 0, outcome: 'aborted' } as const;
+  expect(
+    matchingMultiplayerRoomGame(current, liveRoom(current.id, 0))
+  ).toBeNull();
+});

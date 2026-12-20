@@ -256,6 +256,20 @@ test('a full Pop Out board stays live while the next player owns a bottom disc',
   expect(playStep(game, action)?.board.includes(0)).toBe(true);
 });
 
+test('variant bots prefer the central winning drop when either end wins a round', () => {
+  const game = decodeConnectFour('c4:2:p72:1,6,2,6,3,5');
+  for (const level of ['easy', 'medium', 'hard'] as const) {
+    expect(chooseConnectFourStep(game, level, () => 0)).toEqual({
+      kind: 'drop',
+      column: 4,
+    });
+  }
+  expect(chooseConnectFourStep(game, 'easy', () => 0.9)).toEqual({
+    kind: 'drop',
+    column: 0,
+  });
+});
+
 test('even the easy bot avoids a pop that gives away a round before the series is decided', () => {
   const game = decodeConnectFour('c4:2:p72:0,3,1,6,2,6,3');
   const blunder = popDisc(game, 3);

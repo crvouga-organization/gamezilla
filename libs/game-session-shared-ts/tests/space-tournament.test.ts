@@ -3,49 +3,11 @@ import { decideResourceGrant } from '@libs/permissions-shared-ts/decide-resource
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { gameSessionCommandPermission } from '../src/game-session-permissions';
-import {
-  gameSessionEventReducer,
-  gameSessionInitialAttrs,
-} from '../src/game-session-router';
-import {
-  ChangeTournament,
-  TournamentChanged,
-  type TournamentRequest,
-  TournamentsAttr,
-  tournamentRevision,
-} from '../src/space-tournament';
-import { fourSeatRoom, PEOPLE } from './four-seat-room';
+import { ChangeTournament, tournamentRevision } from '../src/space-tournament';
+import { PEOPLE } from './four-seat-room';
+import { create, tournamentRoom } from './tournament-room';
 
 const expected = tournamentRevision({ players: [...PEOPLE], first: null });
-const create = { operation: 'create', game: 'four-seat-race' } as const;
-
-function tournamentRoom() {
-  const room = fourSeatRoom();
-  let replay = gameSessionInitialAttrs();
-  function change(actor: string, request: TournamentRequest, at = 0) {
-    const result = room.deliver(actor, ChangeTournament(request), at);
-    if (!result.ok) throw new Error(JSON.stringify(result.error));
-    const changes = result.events.filter(TournamentChanged.is);
-    expect(changes).toHaveLength(1);
-    const event = present(changes[0], 'tournament change');
-    replay = gameSessionEventReducer.dispatch(
-      replay,
-      undefined,
-      event,
-      (s) => s
-    );
-    return event.payload;
-  }
-  function refused(actor: string, request: TournamentRequest) {
-    expect(room.deliver(actor, ChangeTournament(request)).ok).toBe(false);
-  }
-  return {
-    room,
-    change,
-    refused,
-    tournaments: () => TournamentsAttr.from(replay),
-  };
-}
 
 test('the creator joins once and starting requires and locks a full roster', () => {
   const { change, refused, tournaments } = tournamentRoom();
@@ -118,10 +80,8 @@ test('cancelling a lobby removes it and stale commands cannot change its replace
 });
 
 test('start excludes earlier games and close preserves the exclusive limit across later games', () => {
-  const { room, change, refused, tournaments } = tournamentRoom();
-  const { id } = change('alice', create);
-  for (const person of PEOPLE.slice(1))
-    change(person, { operation: 'join', id });
+  const { room, change, refused, register, tournaments } = tournamentRoom();
+  const { id } = register();
   function playRound(blocked?: 'start' | 'close') {
     room.fill();
     expect(room.send('alice', { operation: 'start' }).ok).toBe(true);
@@ -194,11 +154,10 @@ test('only the host controls tournaments while guests can join and leave', () =>
 });
 
 test('host sets up a full table with invitations, without taking another playerâ€™s seat', () => {
-  const { change, room, refused } = tournamentRoom();
-  const { id } = change('alice', create);
+  const { change, room, refused, register } = tournamentRoom();
+  const { id } = register();
   const players = ['bob', 'carol', 'dave', 'alice'];
   const pair = { operation: 'pair', id, previous: null, players } as const;
-  for (const actor of PEOPLE.slice(1)) change(actor, { operation: 'join', id });
   refused('alice', pair);
   change('alice', { operation: 'start', expected, id });
   refused('alice', { ...pair, players: ['bob', 'bob', 'carol', 'alice'] });
@@ -221,10 +180,9 @@ test('host sets up a full table with invitations, without taking another playerâ
 });
 
 test('tournament fixtures keep their advertised clock and ignore clock changes', () => {
-  const { change, room } = tournamentRoom();
+  const { change, room, register } = tournamentRoom();
   const clock = { minutes: 3, increment: 2 };
-  const { id } = change('alice', { ...create, clock });
-  for (const actor of PEOPLE.slice(1)) change(actor, { operation: 'join', id });
+  const { id } = register({ ...create, clock });
   change('alice', { operation: 'start', expected, id });
   expect(
     room.deliver(
@@ -247,11 +205,9 @@ test('tournament fixtures keep their advertised clock and ignore clock changes',
 
 test('ordinary games need the agreed clock to score for a tournament', () => {
   for (const minutes of [0, 3]) {
-    const { change, room } = tournamentRoom();
+    const { change, room, register } = tournamentRoom();
     const clock = { minutes, increment: 0 };
-    const { id } = change('alice', { ...create, clock });
-    for (const actor of PEOPLE.slice(1))
-      change(actor, { operation: 'join', id });
+    const { id } = register({ ...create, clock });
     change('alice', { operation: 'start', expected, id });
     room.fill();
     expect(room.send('alice', { operation: 'start' }).ok).toBe(true);

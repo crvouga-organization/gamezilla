@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
+import { type Entry, isBook } from '@libs/chess-study-client-ts/study-book';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
-import { type Entry, isBook } from '../src/study-book';
 import { branch, note } from './study-fixture';
 import { session, studyView } from './study-view';
 
@@ -47,9 +47,9 @@ test('an assisted attempt resets only its side and note imports keep the schedul
     expect(missed?.schedule).toEqual({ white: { days: 1, due: day } });
     clock.advance(day);
     book.train(line, 'black', 'mastered');
-    expect(book.importLines([{ ...line, notes: { 1: note('Centre') } }])).toBe(
-      true
-    );
+    expect(
+      book.importStudy([{ ...line, notes: { 1: note('Centre') } }])
+    ).toBeUndefined();
     flush();
     expect(book.entries()[0]?.schedule).toEqual({
       white: { days: 1, due: day },

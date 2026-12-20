@@ -31,6 +31,16 @@ test('keeps detours and jumps strictly between pushes, including adjacent pushes
   const replay = replayOf(lane, moves);
   expect(replay.moves).toBe(8);
   expect(replay.pushes).toBe(3);
+  expect(replay.directions).toEqual([
+    'right',
+    'left',
+    'right',
+    'right',
+    'left',
+    'right',
+    'right',
+    'right',
+  ]);
   expect(replay.frame(0)).toMatchObject({
     moves: 0,
     pushes: 0,
@@ -103,6 +113,16 @@ test('walking after a solve retains the final push and the saved move count', ()
     nextPush: undefined,
     push: undefined,
   });
+});
+
+test('a long detour validates every action even after a successful replay', () => {
+  const actions = [...('rl'.repeat(20) + 'rrrr')];
+  const saved = savedState(lane, actions.join(''));
+  const replay = present(sokobanReplay(lane, saved, actions), 'long replay');
+  expect(replay.directions).toHaveLength(actions.length);
+  actions[38] = 'u';
+  expect(replay.directions[38]).toBe('right');
+  expect(sokobanReplay(lane, saved, actions)).toBeNull();
 });
 
 test('rejects missing, malformed, blocked, unsolved and mismatched records', () => {

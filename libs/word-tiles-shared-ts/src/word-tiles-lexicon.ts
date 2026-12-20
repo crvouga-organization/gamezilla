@@ -1,5 +1,7 @@
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import {
+  decodeFrontCoded,
+  encodeFrontCoded,
   MAX_WORD_LENGTH,
   MIN_WORD_LENGTH,
   sha256Hex,
@@ -44,7 +46,27 @@ export const ENABLE_LEXICON: LexiconIdentity = {
   notice: ENABLE_SOURCE.notice,
 };
 
+export const SHORT_LEXICON: LexiconIdentity = {
+  key: 'enable7.4de5a918e5a2',
+  id: 'enable7',
+  version: 'ENABLE2K · 2–7',
+  words: 51948,
+  listSha256:
+    '4de5a918e5a2c6e0ef1ec8495298b60893c391a87ac7300ed0c4d7392863ba33',
+  artifactSha256:
+    '3e05fddf14c59756b7483a5893d834ac78bedcddbb4602e3b31e73c2b1b4fe20',
+  notice: ENABLE_SOURCE.notice,
+};
 const CATALOG: readonly LexiconEntry[] = [
+  {
+    identity: SHORT_LEXICON,
+    artifact: async () => {
+      const data = await ENABLE_WORDS.load();
+      return encodeFrontCoded(
+        decodeFrontCoded(data.ENABLE_WORDS).filter((word) => word.length <= 7)
+      );
+    },
+  },
   {
     identity: ENABLE_LEXICON,
     artifact: () => ENABLE_WORDS.load().then((data) => data.ENABLE_WORDS),

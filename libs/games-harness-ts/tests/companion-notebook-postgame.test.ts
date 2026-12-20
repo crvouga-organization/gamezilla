@@ -1,18 +1,13 @@
 import { expect, test } from 'bun:test';
-import {
-  openGameHistory,
-  reviewGameSessionMove,
-} from '@libs/game-session-harness-ts/game-history-actions';
-import {
-  gameHistoryReviewPosition,
-  openGameHistoryRecord,
-} from '@libs/game-session-harness-ts/game-history-review';
+import { reviewGameSessionMove } from '@libs/game-session-harness-ts/game-history-actions';
+import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { openReplay } from './open-replay';
 import { present } from './present-value';
 
 for (const id of ['chess', 'connect-four', 'quoridor', 'quoridor-hill']) {
@@ -37,14 +32,11 @@ for (const id of ['chess', 'connect-four', 'quoridor', 'quoridor-hill']) {
     await ui.get('companion-analysis-close').tap();
     await ui.get('game-session-back-to-live').tap();
 
-    await s.apply(openGameHistory, 'alice');
-    await s.apply(openGameHistoryRecord, 'alice');
+    await openReplay(s, 'alice');
     const final = present(
       await s.read(gameHistoryReviewPosition, 'alice'),
       'completed replay'
     );
-    if (await ui.get('companion-review-report').isVisible())
-      await ui.key('escape');
     await ui.get('companion-analysis-open').tap();
     await ui.get('companion-line-saved').tap();
     await ui.get('companion-line-restore').expect.text(line);

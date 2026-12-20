@@ -2,6 +2,7 @@ import { gameSessionPositionAt } from '@libs/game-session-shared-ts/game-session
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { createMemo, createSignal } from 'solid-js';
+import { historyPublicLog, playedThrough } from './history-public-log';
 import type { GameSessionScreenModel } from './use-game-session-screen';
 
 export type GameSessionReview = ReturnType<typeof useGameSessionReview>;
@@ -45,9 +46,6 @@ export function useGameSessionReview(model: ReviewModel) {
       ? ''
       : (gameSessionPositionAt(chosen, displayedPly(), rules) ?? chosen.fen);
   });
-  const lastAction = createMemo(
-    () => game()?.moves[displayedPly() - 1]?.uci ?? null
-  );
   const [reviewing, setReviewing] = createSignal(false);
   const live = createMemo(
     () =>
@@ -72,11 +70,15 @@ export function useGameSessionReview(model: ReviewModel) {
     setPoint(null);
     setError('');
   };
+  const moves = createMemo(() => recordedMoves(game(), rules));
   return {
     game,
+    playedMoves: () => playedThrough(moves() ?? [], displayedPly()),
     reviewing,
     fen,
-    lastAction,
+    lastAction: createMemo(
+      () => game()?.moves[displayedPly() - 1]?.uci ?? null
+    ),
     live,
     setReviewing,
     displayedPly,
@@ -86,4 +88,19 @@ export function useGameSessionReview(model: ReviewModel) {
     select,
     returnLive: () => select('live'),
   };
+}
+
+function recordedMoves(
+  chosen: ReturnType<ReviewModel['current']>,
+  rules: ReturnType<typeof useTurnGames>
+) {
+  if (!chosen) return [];
+  const actions = chosen.moves.map((move) => move.uci);
+  const moves = rules
+    .turnsForPosition(chosen.fen)
+    ?.moves(chosen.fen, '', actions);
+  return (
+    moves &&
+    historyPublicLog({ moves, actions, matched: false, position: chosen.fen })
+  );
 }

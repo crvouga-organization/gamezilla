@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import {
   decodeTurnTimes,
   encodeTurnTime,
-} from '@libs/game-matchmaking-shared-ts/turn-times';
+} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import {
   isTurnHarnessGame,
   type TurnHarnessGame,

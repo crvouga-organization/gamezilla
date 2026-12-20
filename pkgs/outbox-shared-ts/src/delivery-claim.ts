@@ -1,4 +1,3 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type {
   SqlClient,
@@ -74,7 +73,13 @@ export async function leaseDueDeliveries(
   const consumerIds: readonly string[] = scope.consumerIds;
   const eventIds: readonly string[] = scope.eventIds ?? [];
   const causationIds: readonly string[] = scope.causationIds ?? [];
-  if (consumerIds.length === 0 || scope.eventIds?.length === 0) return [];
+  if (
+    consumerIds.length === 0 ||
+    scope.eventIds?.length === 0 ||
+    scope.causationIds?.length === 0 ||
+    limit <= 0
+  )
+    return [];
   const now = clock.now();
   const nowIso = new Date(now).toISOString();
   const claimedUntil = new Date(now + OUTBOX_DELIVERY_LEASE_MS).toISOString();
@@ -117,12 +122,18 @@ export async function releaseLeases(
   claims: readonly ClaimRow[]
 ): Promise<void> {
   if (claims.length === 0) return;
-  const claimIds: readonly string[] = claims.map((claim) => claim.id);
+  const groups = Array.from(
+    Map.groupBy(claims, (claim) => claim.claimed_until),
+    ([token, rows]) => ({ token, rows })
+  );
+  const held = groups.map(
+    (group) =>
+      sql`(id IN (${join(group.rows.map((claim) => claim.id))}) AND claimed_until = ${group.token})`
+  );
   await db.run(sql`
     UPDATE outbox_deliveries
        SET claimed_until = ${null}
-     WHERE id IN (${join(claimIds)})
-       AND claimed_until = ${present(claims[0], 'claims[0]').claimed_until}
+     WHERE (${join(held, ' OR ')})
        AND processed_at IS NULL
   `);
 }

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
+import { type Entry, LIMIT } from '@libs/chess-study-client-ts/study-book';
+import { START } from '@libs/chess-study-client-ts/study-lines';
+import { exportStudy, importPgn } from '@libs/chess-study-client-ts/study-pgn';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
-import { type Entry, LIMIT } from '../src/study-book';
-import { START } from '../src/study-lines';
-import { exportStudy, importPgn } from '../src/study-pgn';
 import { branch, note } from './study-fixture';
 import { session } from './study-view';
 

@@ -27,9 +27,8 @@ import {
 import { browsePly } from './browse-ply';
 import { frameTable } from './game-frame-table';
 import type { FrameStatus } from './game-frame-view-types';
-import { gameSessionCanMove } from './game-session-can-move';
+import { gameSessionCanMove, livePlayerSide } from './game-session-can-move';
 import { useSeatNames } from './game-session-status';
-import { reviewPublicActions } from './review-public-actions';
 import type { GameSessionReview } from './use-game-session-review';
 import type {
   GameSessionFrameModel,
@@ -90,6 +89,11 @@ function frameBoardSimulationProps(
         ? simulation.controls()
         : undefined;
     },
+    get playedMoves() {
+      return review.live() && simulation.active()
+        ? undefined
+        : review.playedMoves();
+    },
     get lastAction() {
       return review.live() && simulation.active() ? null : review.lastAction();
     },
@@ -116,6 +120,9 @@ function frameBoardOwnProps(
     },
     get drawToAnswer() {
       return live() && gameSessionDrawToAnswer(model);
+    },
+    get livePlayer() {
+      return model.simulation.active() ? null : livePlayerSide(model, review);
     },
     get viewer() {
       const game = model.current();
@@ -202,6 +209,9 @@ export function useDeviceBoardProps(
     get orientation() {
       return orientation();
     },
+    get livePlayer() {
+      return session.readOnly ? null : board.livePlayer;
+    },
     get interactive() {
       return !session.readOnly && board.interactive;
     },
@@ -219,20 +229,12 @@ function useFrameBoardProps(
   review: GameSessionReview,
   state: BoardState
 ): GameFrameBoardProps {
-  const presentation = useGamePresentation();
   const names = useSeatNames(model);
   return mergeProps(
     frameBoardSimulationProps(model, review),
     frameBoardStateProps(state),
     frameBoardOwnProps(model, review),
     {
-      get publicActions() {
-        return reviewPublicActions(
-          () => presentation(state.position()).reviewPublicActions,
-          review.game,
-          review.displayedPly
-        );
-      },
       get seats() {
         return frameBoardSeats(model, names);
       },

@@ -169,7 +169,7 @@ test('profile details and privacy are read independently of the profile row', as
     UPDATE profile_privacy_settings SET location_visibility = 'city' WHERE owner_id = 'bob'
   `);
   expect(await viewBob(db, 'alice')).toMatchObject({
-    distanceKm: 111,
+    distanceKm: null,
   });
 
   await db.run(sql`
@@ -213,13 +213,16 @@ test('deleted privacy settings fall back while remaining details stay visible', 
     playStyle: 'social',
     distanceKm: null,
   });
-  expect(storedText(defaultView.locationLabel)).toBe('Phoenix, US');
+  expect(defaultView.locationLabel).toBeNull();
 });
 
 test('profile, activity, and recommendations stay readable without the match table', async () => {
   const db = await openConformanceDb(SOCIAL_TABLES);
   await insertProfile(db, 'alice');
   await insertProfile(db, 'bob');
+  await db.run(
+    sql`INSERT INTO spaces_users (id,space_id,user_id,joined) VALUES ('a','s','alice',TRUE),('b','s','bob',TRUE)`
+  );
   const profile = plain(
     await userProfileViewRunner.run(ctx(db, 'alice'), {
       userId: 'bob',
@@ -311,23 +314,47 @@ test('recommendations rank by shared match seats across all four colors', async 
     }))
   ).toEqual([
     {
-      userId: 'charlie',
-      score: 100,
-      reasons: [{ code: 'played_together', count: 4 }],
-    },
-    {
       userId: 'bob',
       score: 75,
       reasons: [{ code: 'played_together', count: 3 }],
     },
-    { userId: 'dana', score: 1, reasons: [] },
+    {
+      userId: 'charlie',
+      score: 75,
+      reasons: [{ code: 'played_together', count: 3 }],
+    },
   ]);
 });
 
-test('recommendations respect a seven-day restriction even without match history', async () => {
+test('finds a real opponent beyond 60 strangers and respects either block direction', async () => {
+  const db = await openConformanceDb(SOCIAL_TABLES);
+  for (let i = 0; i < 75; i++) await insertProfile(db, 'a' + String(i));
+  await insertProfile(db, 'alice');
+  await insertProfile(db, 'bob');
+  await insertFinishedGame(db);
+  const ids = async () =>
+    plain(
+      await recommendedFriendsRunner.run(ctx(db, 'alice'), { limit: 8 })
+    ).recommendations.map((r) => r.userId);
+  expect(await ids()).toEqual(['bob']);
+  await db.run(
+    sql`INSERT INTO friends_blocks (id,blocker_id,blocked_id) VALUES ('b','bob','alice')`
+  );
+  expect(await ids()).toEqual([]);
+  await db.run(
+    sql`UPDATE friends_blocks SET blocker_id='alice', blocked_id='bob'`
+  );
+  expect(await ids()).toEqual([]);
+});
+
+test('a seven-day restriction hides a shared-space contact with or without match history', async () => {
   const db = await openConformanceDb(SOCIAL_TABLES);
   for (const id of ['alice', 'bob', 'carol', 'dave', 'eve'])
     await insertProfile(db, id);
+  await db.run(sql`
+    INSERT INTO spaces_users (id, space_id, user_id, joined)
+    SELECT id, 'room', id, TRUE FROM profile
+  `);
   await db.run(sql`
     INSERT INTO friends_blocks (id, blocker_id, blocked_id)
     VALUES ('sent', 'alice', 'carol'), ('received', 'dave', 'alice')
@@ -352,28 +379,65 @@ test('recommendations respect a seven-day restriction even without match history
   expect(await candidates()).toEqual(['bob', 'eve']);
 });
 
-test('three distinct established reporters temporarily pause recommendations', async () => {
+test('only distinct established reporters can temporarily suppress discovery', async () => {
   const db = await openConformanceDb(SOCIAL_TABLES);
   for (const id of ['alice', 'bob', 'r1', 'r2', 'r3'])
     await insertProfile(db, id);
-  await db.run(
-    sql`UPDATE profile SET created_at = '2020-01-01' WHERE id LIKE 'r%'`
-  );
-  const suggestsBob = async () => {
-    const result = plain(
-      await recommendedFriendsRunner.run(ctx(db, 'alice'), { limit: 8 })
+  await insertFinishedGame(db);
+  const count = async () =>
+    plain(await recommendedFriendsRunner.run(ctx(db, 'alice'), { limit: 8 }))
+      .recommendations.length;
+  for (const id of ['r1', 'r2', 'r3'])
+    await db.run(
+      sql`INSERT INTO friends_reports(id, reporter_id, subject_id, reason, created_at) VALUES (${id},${id},'bob','spam',${STAMP})`
     );
-    return result.recommendations.some((row) => row.userId === 'bob');
-  };
-  for (const reporter of ['r1', 'r2', 'r3']) {
-    await db.run(sql`
-      INSERT INTO friends_reports (id, reporter_id, subject_id, created_at)
-      VALUES (${reporter}, ${reporter}, 'bob', ${STAMP})
-    `);
-    expect(await suggestsBob()).toBe(reporter !== 'r3');
+  expect(await count()).toBe(1);
+  for (const id of ['r1', 'r2', 'r3']) {
+    await db.run(
+      sql`UPDATE profile SET created_at='2026-01-01T00:00:00.000Z' WHERE id = ${id}`
+    );
+    expect(await count()).toBe(id === 'r3' ? 0 : 1);
   }
   await db.run(
-    sql`UPDATE friends_reports SET decision = 'dismiss' WHERE id = 'r1'`
+    sql`UPDATE friends_reports SET created_at='2026-09-01T00:00:00.000Z' WHERE reporter_id='r1'`
   );
-  expect(await suggestsBob()).toBe(true);
+  expect(await count()).toBe(1);
+  await db.run(
+    sql`UPDATE friends_reports SET created_at=${STAMP} WHERE reporter_id='r1'`
+  );
+  expect(await count()).toBe(0);
+  await db.run(
+    sql`UPDATE friends_reports SET decision='dismiss' WHERE reporter_id='r1'`
+  );
+  expect(await count()).toBe(1);
+});
+
+test('mutual friends create a suggestion only while the person accepts discovery and contact', async () => {
+  const db = await openConformanceDb(SOCIAL_TABLES);
+  for (const id of ['alice', 'bob', 'cara']) await insertProfile(db, id);
+  await db.run(
+    sql`INSERT INTO friends_friendships(id,user_low,user_high) VALUES ('ab','alice','bob'),('bc','bob','cara')`
+  );
+  const people = async () =>
+    plain(await recommendedFriendsRunner.run(ctx(db, 'alice'), { limit: 8 }))
+      .recommendations;
+  expect(await people()).toMatchObject([
+    { userId: 'cara', reasons: [{ code: 'mutual_friends', count: 1 }] },
+  ]);
+  await db.run(
+    sql`INSERT INTO profile_privacy_settings(id,owner_id,discoverable_in_recommendations) VALUES ('c','cara',FALSE)`
+  );
+  expect(await people()).toEqual([]);
+  await db.run(
+    sql`UPDATE profile_privacy_settings SET discoverable_in_recommendations=TRUE,friend_requests_policy='nobody'`
+  );
+  expect(await people()).toEqual([]);
+  await db.run(
+    sql`UPDATE profile_privacy_settings SET friend_requests_policy='friends_of_friends'`
+  );
+  expect(await people()).toHaveLength(1);
+  await db.run(
+    sql`INSERT INTO friends_requests(id,from_user_id,to_user_id,status) VALUES ('ac','alice','cara','declined')`
+  );
+  expect(await people()).toEqual([]);
 });

@@ -3,7 +3,6 @@ import {
   MutationError,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
-import { uniqueNamesGenerator } from 'unique-names-generator';
 import { validateUsername } from './username';
 
 const adjectives = `agile amber arctic artistic autumn azure bold brave breezy
@@ -27,32 +26,17 @@ quokka rabbit raven reindeer robin seahorse seal snowbird sparrow squirrel
 starfish swan tiger tortoise toucan turtle unicorn wallaby wolf wombat wren
 zebra`.split(/\s+/);
 
-const numbers = Array.from({ length: 900 }, (_, i) => String(100 + i));
-
-const MAX_GENERATOR_ATTEMPTS = 8;
-
-function generateOnce(seed: number | string | undefined): string {
-  return uniqueNamesGenerator({
-    dictionaries: [adjectives, animals, numbers],
-    length: 3,
-    separator: '',
-    style: 'capital',
-    ...(seed === undefined
-      ? {}
-      : { seed: 1 + createSeededRng(String(seed)).int(0xffffffff) }),
-  });
+function capitalized(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
 export function generateRandomUsername(
   rules: ContentRules,
-  seed?: number | string
+  seed: number | string
 ): string {
-  for (let attempt = 0; attempt < MAX_GENERATOR_ATTEMPTS; attempt += 1) {
-    const candidate = generateOnce(
-      attempt === 0 || seed === undefined
-        ? seed
-        : `${String(seed)}:${String(attempt)}`
-    );
+  const rng = createSeededRng(String(seed));
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const candidate = `${capitalized(rng.pick(adjectives))}${capitalized(rng.pick(animals))}${100 + rng.int(900)}`;
     if (validateUsername(candidate, rules) === null) return candidate;
   }
   throw new MutationError('USERNAME_BLOCKED', 'No allowed username was found.');

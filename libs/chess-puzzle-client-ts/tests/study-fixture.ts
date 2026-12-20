@@ -1,6 +1,6 @@
-import type { Entry } from '../src/study-book';
-import { START } from '../src/study-lines';
-import { COMMENT_LIMIT } from '../src/study-notes';
+import type { Entry } from '@libs/chess-study-client-ts/study-book';
+import { START } from '@libs/chess-study-client-ts/study-lines';
+import { COMMENT_LIMIT } from '@libs/chess-study-client-ts/study-notes';
 
 export const branch = (...actions: string[]): Entry => ({
   position: START,

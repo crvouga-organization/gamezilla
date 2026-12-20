@@ -21,7 +21,7 @@ async function findPong(host: JourneyHost): Promise<PongJourneyStart> {
   const find = async (ui: Driver) => {
     await hostSpace(ui);
     await tap(ui, 'game-menu-pong');
-    await tap(ui, 'game-choice-multiplayer-settings');
+    await tap(ui, 'game-choice-multiplayer');
     await retirePreviousMultiplayer(ui);
     await openMultiplayerFind(ui);
     await tapFindOpponent(ui);

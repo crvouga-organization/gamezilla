@@ -48,11 +48,14 @@ function historyHub(game: GameClient, offers: Offers): boolean {
   return offers('history') && game.puzzles !== undefined;
 }
 
+function offersTournaments(offers: Offers): boolean {
+  return offers('history') && offers('vs-human');
+}
+
 export function sharedScreens(
   game: GameClient,
   offers: Offers,
-  navigation: VisitedGameScreen,
-  takePuzzleStart: () => boolean = () => false
+  navigation: VisitedGameScreen
 ): readonly SharedScreen[] {
   const back = navigation.showChoices;
   const toHub = () => navigation.show(SHARED_GAME_SCREEN.historyHome);
@@ -61,8 +64,8 @@ export function sharedScreens(
     ...contentSharedScreens(game, navigation),
     ...(game.puzzles === undefined
       ? []
-      : puzzleScreens(historyHub(game, offers), toHub, takePuzzleStart)),
-    ...(offers('history') && offers('vs-human')
+      : puzzleScreens(historyHub(game, offers), toHub)),
+    ...(offersTournaments(offers)
       ? [
           {
             screen: SHARED_GAME_SCREEN.tournaments,
@@ -286,15 +289,11 @@ function settingsScreen(
   ];
 }
 
-function puzzleScreens(
-  hub: boolean,
-  toHub: () => void,
-  takeStart: () => boolean
-): SharedScreen[] {
+function puzzleScreens(hub: boolean, toHub: () => void): SharedScreen[] {
   return [
     {
       screen: SHARED_GAME_SCREEN.puzzlesHome,
-      Screen: () => <PuzzlePlayScreen takeStart={takeStart} />,
+      Screen: PuzzlePlayScreen,
     },
     {
       screen: SHARED_GAME_SCREEN.puzzleStats,
@@ -380,15 +379,7 @@ function matchmakingChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
 
 function playChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
   return [
-    ...(offers('vs-bot')
-      ? [
-          {
-            screen: SHARED_GAME_SCREEN.vsBot,
-            title: () => <Trans>Play against bots</Trans>,
-            caption: () => <Trans>Play on your own, against a bot</Trans>,
-          },
-        ]
-      : []),
+    ...matchmakingChoice(game, offers),
     ...(offers('vs-human')
       ? [
           {
@@ -398,24 +389,16 @@ function playChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
           },
         ]
       : []),
-    ...(offers('vs-human') &&
-    game.shared.registration?.capabilities['vs-human']?.localPlayers &&
-    game.shared.registration.rules.setup === undefined
+    ...(offers('vs-bot')
       ? [
           {
-            screen: 'one-device',
-            title: () => <Trans>Play on one device</Trans>,
-            caption: () =>
-              game.shared.registration?.simulation ? (
-                <Trans>Two players on this device</Trans>
-              ) : (
-                <Trans>Take turns on the same board</Trans>
-              ),
+            screen: SHARED_GAME_SCREEN.vsBot,
+            title: () => <Trans>Play against bots</Trans>,
+            caption: () => <Trans>Play on your own, against a bot</Trans>,
           },
         ]
       : []),
-    ...matchmakingChoice(game, offers),
-    ...(offers('history') && offers('vs-human')
+    ...(offersTournaments(offers)
       ? [
           {
             screen: SHARED_GAME_SCREEN.tournaments,
@@ -437,17 +420,8 @@ function puzzleChoices(game: GameClient): GameChoiceItem[] {
           {
             screen: SHARED_GAME_SCREEN.puzzlePacksHome,
             title: () => <Trans>Solve puzzles</Trans>,
-            caption: () => <Trans>Continue or start the next puzzle</Trans>,
+            caption: () => <Trans>Choose a puzzle pack</Trans>,
           },
-          ...(game.puzzleContent.useRoomPack
-            ? [
-                {
-                  screen: 'room-puzzles',
-                  title: () => <Trans>Solve with friends</Trans>,
-                  caption: () => <Trans>Play together in this space</Trans>,
-                },
-              ]
-            : []),
           {
             screen: SHARED_GAME_SCREEN.puzzleBuildHome,
             title: () => <Trans>Create puzzles</Trans>,

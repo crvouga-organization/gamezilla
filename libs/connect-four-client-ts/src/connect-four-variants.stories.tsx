@@ -19,10 +19,8 @@ import { createSignal, merge } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PARITY_SETUP } from './connect-four-challenges';
-import {
-  ConnectFourGameBoard,
-  connectFourPresentation,
-} from './connect-four-presentation';
+import { ConnectFourGameBoard } from './connect-four-frame';
+import { connectFourPresentation } from './connect-four-presentation';
 import { ConnectFourRematch } from './connect-four-rematch';
 
 const variantRender: NonNullable<

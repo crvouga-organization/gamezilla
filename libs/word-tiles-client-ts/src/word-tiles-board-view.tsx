@@ -1,9 +1,15 @@
 import { finalScoring } from '@libs/word-tiles-shared-ts/word-tiles-play';
 import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { challengeMode } from '@libs/word-tiles-shared-ts/word-tiles-settings';
+import {
+  extractBoardWords,
+  unseenTiles,
+} from '@libs/word-tiles-shared-ts/word-tiles-tracker';
 import { t } from '@lingui/core/macro';
 import {
   BlankChoice,
   type LetterCell,
+  TileBagDrawer,
   WordPlay,
 } from '@pkgs/game-board-ui-client-ts/letters';
 import type { GameFrameBoardSession } from '@pkgs/turn-game-shared-ts/game-frame';
@@ -18,18 +24,29 @@ import { MoveChoices } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, For, Show } from 'solid-js';
+import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import { wordTilesActions } from './word-tiles-actions';
-import { assignBlank, pressCell } from './word-tiles-candidate';
+import {
+  assignBlank,
+  candidateProposal,
+  pressCell,
+} from './word-tiles-candidate';
 import { createDraftCells, rackTiles } from './word-tiles-cells';
 import { useMoveConfirmation } from './word-tiles-confirmation';
 import { createWordTilesDraft, type WordTilesDraft } from './word-tiles-draft';
+import { suggestedPlacement, WordTilesDrill } from './word-tiles-drill';
 import { seatName, WordTilesPreviewPanel } from './word-tiles-panels';
-import { bonusLabels, lastMove, tilePoints } from './word-tiles-preferences';
+import {
+  bonusLabels,
+  confirmMoves,
+  lastMove,
+  tilePoints,
+} from './word-tiles-preferences';
 import type { WordTilesPreview } from './word-tiles-preview';
-import { ScoringReview } from './word-tiles-review';
+import { ScoringReview } from './word-tiles-scoring-review';
 import { letterRules } from './word-tiles-turn';
+import { playedWords } from './word-tiles-word-history';
 
 function seatCommands(props: {
   draft: WordTilesDraft;
@@ -52,6 +69,22 @@ function seatCommands(props: {
     },
   };
 }
+function submitTypedCandidate(
+  draft: WordTilesDraft,
+  confirmMode: string
+): void {
+  const candidate = draft.candidate();
+  if (
+    confirmMode === 'all' ||
+    !draft.props.interactive ||
+    candidate.exchange !== null ||
+    !(draft.preview()?.playable ?? false)
+  )
+    return;
+  const proposal = candidateProposal(candidate);
+  if (proposal !== null) draft.props.onAction(proposal);
+}
+
 function seatTurn(
   props: {
     draft: WordTilesDraft;
@@ -61,6 +94,7 @@ function seatTurn(
   cells: () => readonly LetterCell[]
 ) {
   const device = useSpaceSessionStatus();
+  const confirmMode = confirmMoves.use();
   const tiles = createMemo(() =>
     rackTiles(props.draft.candidate(), props.draft.editable())
   );
@@ -68,7 +102,12 @@ function seatTurn(
     letterRules(
       () => props.draft.candidate(),
       () => props.draft.editable(),
-      (change) => props.draft.update(change)
+      (change) => props.draft.update(change),
+      {
+        cursor: props.draft.cursor,
+        setCursor: props.draft.setCursor,
+        submit: () => submitTypedCandidate(props.draft, confirmMode()),
+      }
     )
   );
   const controls = () =>
@@ -102,19 +141,88 @@ function SeatBoard(props: {
   position: WordTilesPosition;
   random: () => number;
 }): JSX.Element {
+  const suggestion = createMemo(() =>
+    props.draft.props.suggested && !props.draft.props.interactive
+      ? suggestedPlacement(props.position, props.draft.props.suggested)
+      : null
+  );
+  const [drill, setDrill] =
+    createSignal<ReturnType<typeof suggestedPlacement>>(null);
+  return (
+    <Show
+      when={drill() && drill() === suggestion() ? drill() : null}
+      fallback={
+        <>
+          <Show when={suggestion()?.bingo}>
+            <Section purpose="navigation">
+              <Action
+                purpose="alternative"
+                label={t`Replay seven-tile bonus`}
+                run={() => setDrill(suggestion())}
+              />
+            </Section>
+          </Show>
+          <ShownBoard
+            position={props.position}
+            draft={props.draft}
+            random={props.random}
+            suggestion={suggestion()}
+          />
+        </>
+      }
+    >
+      {(active) => (
+        <WordTilesDrill
+          definition={active().definition}
+          lexicon={props.draft.lexicon}
+          close={() => setDrill(null)}
+        />
+      )}
+    </Show>
+  );
+}
+
+function ShownBoard(props: {
+  draft: WordTilesDraft;
+  position: WordTilesPosition;
+  random: () => number;
+  suggestion: ReturnType<typeof suggestedPlacement>;
+}): JSX.Element {
   const recent = lastMove.use();
   const points = tilePoints.use();
   const bonuses = bonusLabels.use();
+  const pending = createMemo(() =>
+    props.position.pending
+      ? suggestedPlacement(props.position, props.position.pending)
+      : null
+  );
+  const overlay = () => pending() ?? props.suggestion;
   const cells = createDraftCells(
-    () => props.position,
+    () =>
+      overlay()
+        ? { ...props.position, board: overlay()?.board ?? props.position.board }
+        : props.position,
     () => props.draft.candidate(),
     () => props.draft.editable(),
-    () => (recent() ? props.draft.props.lastAction : null)
+    () =>
+      props.position.pending ??
+      props.draft.props.suggested ??
+      (recent() ? props.draft.props.lastAction : null)
   );
   const turn = seatTurn(props, cells);
   return (
     <>
       <LexiconRecovery draft={props.draft} />
+      <Show when={pending()}>
+        {(offer) => (
+          <ChallengePrompt
+            draft={props.draft}
+            words={offer().words}
+            points={offer().points}
+            ruleset={props.position.ruleset}
+          />
+        )}
+      </Show>
       <WordPlay
         task="match"
         testId={props.draft.props.testId}
@@ -123,7 +231,7 @@ function SeatBoard(props: {
         bonuses={bonuses()}
         scoring={<FinalScoring game={props} />}
         finished={props.position.ended !== null || completedReplay(props.draft)}
-        turn={turn()}
+        turn={props.position.pending ? null : turn()}
       />
     </>
   );
@@ -318,15 +426,24 @@ function LocalActions(props: {
   draft: WordTilesDraft;
   random: () => number;
 }): JSX.Element {
+  const [bagOpen, setBagOpen] = createSignal(false);
   const confirmation = useMoveConfirmation({
     testId: () => props.draft.props.testId,
     playSummary: () => props.draft.preview()?.message ?? '',
+  });
+  const bag = createMemo(() => {
+    const position = props.draft.position();
+    return position === null
+      ? null
+      : unseenTiles(position, props.draft.props.hand);
   });
   return (
     <>
       <MoveChoices
         testId={props.draft.props.testId}
-        actions={wordTilesActions(props.draft, props.random)
+        actions={wordTilesActions(props.draft, props.random, {
+          onOpenTileBag: () => setBagOpen(true),
+        })
           .filter(
             (action) =>
               action.id !== 'submit' ||
@@ -340,6 +457,24 @@ function LocalActions(props: {
             disabled: !action.enabled,
           }))}
       />
+      <Show when={bagOpen() ? bag() : null}>
+        {(summary) => (
+          <TileBagDrawer
+            visible
+            onClose={() => setBagOpen(false)}
+            testId={props.draft.props.testId}
+            bagCount={summary().bagCount}
+            opponentRackCount={summary().opponentRackCount}
+            vowels={summary().vowels}
+            consonants={summary().consonants}
+            blanks={summary().blanks}
+            letters={summary().letters}
+            history={playedWords(props.draft.props.playedMoves ?? [])}
+            words={extractBoardWords(props.draft.position()?.board ?? '')}
+            viewerSeated={props.draft.props.hand !== null}
+          />
+        )}
+      </Show>
       <confirmation.Dialog />
     </>
   );
@@ -383,11 +518,56 @@ function FinalScoring(props: {
           <ScoringReview
             final={props.game.position}
             completedReplay={completedReplay(props.game.draft)}
-            publicActions={props.game.draft.props.publicActions}
+            playedMoves={props.game.draft.props.playedMoves}
+            lexicon={props.game.draft.lexicon}
             testId={props.game.draft.props.testId}
           />
         </Section>
       </Section>
     </Show>
+  );
+}
+
+function challengeRisk(ruleset: string): string {
+  switch (challengeMode(ruleset)) {
+    case 'double':
+      return t`If every word is valid, you lose your turn.`;
+    case 'five':
+      return t`If every word is valid, the player earns five extra points.`;
+    default:
+      return t`There is no penalty for challenging a valid word.`;
+  }
+}
+function ChallengePrompt(props: {
+  draft: WordTilesDraft;
+  words: string;
+  points: number;
+  ruleset: string;
+}) {
+  return (
+    <Section purpose="description">
+      <Narrative purpose="body" update="urgent">
+        {t`${props.words} for ${props.points} points. A successful challenge removes the play.`}{' '}
+        {challengeRisk(props.ruleset)}
+      </Narrative>
+      <Show
+        when={props.draft.props.interactive && props.draft.props.hand !== null}
+      >
+        <Section purpose="navigation">
+          <Action
+            purpose="alternative"
+            label={t`Accept play`}
+            dataSet={{ testid: props.draft.props.testId + '-accept' }}
+            run={() => props.draft.props.onAction('accept')}
+          />
+          <Action
+            purpose="alternative"
+            label={t`Challenge words`}
+            dataSet={{ testid: props.draft.props.testId + '-challenge' }}
+            run={() => props.draft.props.onAction('challenge')}
+          />
+        </Section>
+      </Show>
+    </Section>
   );
 }

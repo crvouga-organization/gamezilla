@@ -28,9 +28,9 @@ import {
 } from './word-tiles-puzzle-turn-status';
 import { wordTilesSettings } from './word-tiles-settings';
 
-const WordTilesStandaloneBoard = deferredComponent(
+const WordTilesBoard = deferredComponent(
   () => import('./word-tiles-board'),
-  'WordTilesStandaloneBoard'
+  'WordTilesBoard'
 );
 const WordTilesPuzzleEditor = deferredComponent(
   () => import('./word-tiles-puzzle-editor'),
@@ -59,14 +59,15 @@ function sharedLead(position: string): string | undefined {
 
 const presentation = (seats: WordTilesSeatCount): GameClientPresentation => ({
   canFlip: false,
-  reviewPublicActions: true,
   companionTip: wordTilesCompanionTip,
+  companion: async () =>
+    (await import('./word-tiles-review')).loadWordTilesCompanion(),
   cues: wordTilesCues,
   name: () => t`Word Tiles`,
   ruleReminder: () =>
     t`Every new word counts, including the ones that cross your play.`,
   goal: () => t`Build words on the board. The highest score wins.`,
-  Board: WordTilesStandaloneBoard,
+  Board: WordTilesBoard,
   sideLabel,
   frame: wordTilesFrame(seats),
   endingDescription: (reason) =>

@@ -25,6 +25,13 @@ export function weekStart(time: number) {
   return monday + Math.floor((time - monday) / WEEK) * WEEK;
 }
 
+export const RESULT_POINTS = {
+  win: 3,
+  sharedWin: 2,
+  draw: 1,
+  loss: 0,
+} as const;
+
 type Score = {
   game: GameSession;
   points: number;
@@ -100,17 +107,16 @@ function award(
   game: GameSession,
   winners: readonly GameSession['sides'][number][]
 ) {
+  const winnerPoints =
+    game.outcome === 'draw'
+      ? RESULT_POINTS.draw
+      : winners.length > 1
+        ? RESULT_POINTS.sharedWin
+        : RESULT_POINTS.win;
   for (const side of game.sides) {
     const person = game[side].person;
     const player = table.get(person) ?? { person, points: 0, results: [] };
-    const points =
-      game.outcome === 'draw'
-        ? 1
-        : winners.includes(side)
-          ? winners.length > 1
-            ? 2
-            : 3
-          : 0;
+    const points = winners.includes(side) ? winnerPoints : RESULT_POINTS.loss;
     player.points += points;
     player.results.push({ game, points });
     table.set(person, player);
@@ -205,12 +211,18 @@ function eligibleGames(tournament: Tournament, sessions: GameSessions) {
   return games.slice(tournament.first, tournament.limit ?? undefined);
 }
 
-function drawRound(
+function drawNextRound(
   tournament: Tournament,
   players: Map<string, Player>,
   rounds: SwissRound[],
   fixtures: Fixture[]
 ) {
+  if (
+    tournament.first === null ||
+    rounds.length >= 3 ||
+    fixtures.some((f) => !f.game)
+  )
+    return;
   const points = new Map([...players].map(([id, row]) => [id, row.points]));
   const round = swissPairings(
     tournament.players,
@@ -234,61 +246,26 @@ export function matchesClock(entry: Tournament, game: GameSession) {
   );
 }
 
-function matchesEvent(game: GameSession, tournament: Tournament) {
-  return (
-    (!tournament.options || game.tournamentRules === tournament.id) &&
-    game.tournamentId === tournament.id &&
-    matchesClock(tournament, game)
-  );
-}
-
-function scoreGame(
+function tournamentEntrants(
   game: GameSession,
   tournament: Tournament,
-  scores: { fixtures: Fixture[]; table: Map<string, Player> },
   identify: (fen: string) => string | undefined
 ) {
-  if (!matchesEvent(game, tournament)) return false;
-  const { fixtures, table } = scores;
-  const group = entrants(game);
   if (
-    !group ||
-    group.people.length !== tournament.seats ||
-    identify(game.fen) !== tournament.game
-  )
-    return false;
-  const fixture =
-    tournament.format === 'arena'
-      ? arenaMatch(tournament, game, group.people, fixtures)
-      : fixtures.find((match) =>
-          match.people.every((p, i) =>
-            tournament.format === 'swiss'
-              ? group.people[i] === p
-              : group.people.includes(p)
-          )
-        );
-  if (!fixture || fixture.game) return false;
-  fixture.game = game;
-  award(table, game, group.winners);
-  return true;
-}
-
-function arenaMatch(
-  entry: Tournament,
-  game: GameSession,
-  people: string[],
-  fixtures: Fixture[]
-) {
-  const pending = fixtures.at(-1);
-  if (
-    !pending ||
-    game.tournamentPairing !== entry.id ||
-    !withinArena(entry, game.startedAt)
+    game.tournamentId !== tournament.id ||
+    (tournament.options && game.tournamentRules !== tournament.id) ||
+    !matchesClock(tournament, game) ||
+    game.sides.length !== tournament.seats
   )
     return null;
-  return pending.people.every((player, i) => people[i] === player)
-    ? pending
-    : null;
+  if (tournament.format === 'arena' && !withinArena(tournament, game.startedAt))
+    return null;
+  const group = entrants(game);
+  return group && identify(game.fen) === tournament.game ? group : null;
+}
+
+function assignedSeats(expected: string[], played: string[]) {
+  return expected.every((person, i) => person === played[i]);
 }
 
 function arenaFixtures(
@@ -305,22 +282,24 @@ function arenaFixtures(
   const first = entry.first;
   const draw = (offset: number) =>
     rotation.next(arenaExcluded(entry, first + offset));
+  function pending(offset: number) {
+    const people = draw(offset);
+    if (people.length) fixtures.push({ people, game: null });
+    return fixtures;
+  }
   for (const [offset, game] of games.entries()) {
     if (game.tournamentPairing !== entry.id || ids.has(game.id)) continue;
+    if (!gameSessionTerminal(game)) return pending(offset);
     const people = draw(offset);
     if (!people.length) return fixtures;
-    fixtures.push({ people, game: null });
-    if (!scoreGame(game, entry, { fixtures, table }, identify)) {
-      if (!gameSessionTerminal(game)) return fixtures;
-      fixtures.pop();
-      continue;
-    }
+    const group = tournamentEntrants(game, entry, identify);
+    if (!group || !assignedSeats(people, group.people)) continue;
+    fixtures.push({ people, game });
+    award(table, game, group.winners);
     ids.add(game.id);
     rotation.played(people);
   }
-  const pending = entry.limit === null ? draw(games.length) : [];
-  if (pending.length) fixtures.push({ people: pending, game: null });
-  return fixtures;
+  return entry.limit === null ? pending(games.length) : fixtures;
 }
 
 function eventTable(tournament: Tournament) {
@@ -341,16 +320,22 @@ export function tournamentResults(
     return standingsSummary(tournament, fixtures, table, []);
   }
   const swiss = tournament.format === 'swiss';
-  const fixtures: Fixture[] = swiss
-    ? []
-    : pairings(tournament.players, tournament.seats);
+  const fixtures: Fixture[] = [];
   const rounds: SwissRound[] = [];
-  if (swiss && tournament.first !== null)
-    drawRound(tournament, table, rounds, fixtures);
+  if (swiss) drawNextRound(tournament, table, rounds, fixtures);
+  else fixtures.push(...pairings(tournament.players, tournament.seats));
   for (const game of eligibleGames(tournament, sessions)) {
-    if (!scoreGame(game, tournament, { fixtures, table }, identify)) continue;
-    if (swiss && rounds.length < 3 && fixtures.every((f) => f.game))
-      drawRound(tournament, table, rounds, fixtures);
+    const group = tournamentEntrants(game, tournament, identify);
+    if (!group) continue;
+    const fixture = fixtures.find(({ people }) =>
+      swiss
+        ? assignedSeats(people, group.people)
+        : people.every((person) => group.people.includes(person))
+    );
+    if (!fixture || fixture.game) continue;
+    fixture.game = game;
+    award(table, game, group.winners);
+    if (swiss) drawNextRound(tournament, table, rounds, fixtures);
   }
   return standingsSummary(tournament, fixtures, table, rounds);
 }

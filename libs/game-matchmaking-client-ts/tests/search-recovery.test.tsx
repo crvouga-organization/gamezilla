@@ -228,3 +228,64 @@ test('a failed clock switch keeps the previous queue visible with a recovery pro
     h.dispose();
   }
 });
+
+test.each([false, true])(
+  'a refused withdrawal keeps Stop and its warning after losing Find acknowledgement (synced=%s)',
+  async (syncOnFind) => {
+    const committed = Promise.withResolvers<void>();
+    let control = false;
+    const h = createRaceHarness({
+      syncOnFind,
+      lostResponse: {
+        committed: committed.resolve,
+        beforeWithdrawal() {
+          if (!control) throw new Error('Use this device');
+        },
+      },
+    });
+    const f = createRoot((dispose) => {
+      const state = createMultiplayerRefusals(
+        {
+          gameId: () => 'fixture',
+          game: h.game,
+          rawSearch: h.reads.rawSearch,
+          search: h.search,
+        },
+        h.commands.refresh,
+        () => true
+      );
+      return { state, dispose };
+    });
+    const stop = () =>
+      f.state.search('stop', () =>
+        runOptimisticStop(h.reads, { ...h.commands, refresh: async () => {} })
+      );
+    try {
+      const find = h.begin('lost', 'fixture/3+0');
+      await committed.promise;
+      expect(h.reads.rawSearch() !== null).toBe(syncOnFind);
+      await expect(stop()).rejects.toThrow('Use this device');
+      await find;
+      flush();
+      expect(h.search()?.time_control).toBe('fixture/3+0');
+      expect(f.state.error()).toBeTruthy();
+      mountScreen({
+        stage: h.search()?.standing === 'waiting' ? 'searching' : 'idle',
+        props: { error: f.state.error(), onStop: stop },
+      });
+      expect(screen.getByTestId('multiplayer-error').textContent).toContain(
+        'Press Stop to try again'
+      );
+      expect(screen.getByTestId('multiplayer-stop')).toBeEnabled();
+      expect(screen.queryByTestId('multiplayer-find')).toBeNull();
+      control = true;
+      await stop();
+      h.syncLocal();
+      expect(h.search()?.standing).toBe('ended');
+      expect(f.state.error()).toBeNull();
+    } finally {
+      f.dispose();
+      h.dispose();
+    }
+  }
+);

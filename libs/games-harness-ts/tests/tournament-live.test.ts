@@ -1,36 +1,18 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
 import {
   establishGameSession,
   playRemainingGameSessionMoves,
 } from '@libs/game-session-harness-ts/game-session-lineup';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
 import { attemptGameSession } from '@libs/game-session-harness-ts/game-session-ui';
-import { actorUi } from '@libs/harness-ts/actor-ui';
+import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { bringToFront } from '@libs/harness-ts/observations';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
-
-async function openTournament(s: OpenHarness, actor: string) {
-  await s.read(bringToFront, actor);
-  await s.apply(openGameHistory, actor);
-  const ui = await s.read(actorUi, actor);
-  await ui.get('game-history-tournaments').tap();
-  return ui;
-}
-
-async function startGame(s: OpenHarness) {
-  await s.read(bringToFront, 'bob');
-  const bob = await s.read(actorUi, 'bob');
-  await bob.get('game-session-ready').tap();
-  await s.read(bringToFront, 'alice');
-  const alice = await s.read(actorUi, 'alice');
-  await alice.get('game-session-ready').tap();
-  await alice.get('game-session-start').tap();
-  await alice.get('game-session-board').expect.visible();
-}
+import { FOOLS_MATE } from './tournament-chess';
+import { acceptAndStart, openTournament, readyAndStart } from './tournament-ui';
 
 async function startFixture(s: OpenHarness) {
   const alice = await openTournament(s, 'alice');
@@ -42,9 +24,7 @@ async function startFixture(s: OpenHarness) {
   await alice.get('tournament-start').wait('enabled');
   await alice.get('tournament-start').tap();
   await alice.get('tournament-pairing').tap();
-  await s.read(bringToFront, 'bob');
-  await bob.get('game-session-black-accept').tap();
-  await startGame(s);
+  await acceptAndStart(s);
   return alice;
 }
 
@@ -59,10 +39,26 @@ async function cancelOrdinaryGame(s: OpenHarness, opening: string[]) {
   );
 }
 
+async function watchFixture(s: OpenHarness, live: GameSession) {
+  const carol = await openTournament(s, 'carol');
+  await carol.get('tournament-status').expect.text('0/1', { exact: false });
+  await carol
+    .get('tournament-standing')
+    .expect.text('0 points', { exact: false });
+  await carol.get('tournament-fixture').expect.hidden();
+  await carol.get('tournament-watch').tap();
+  await carol.get('game-session-board').expect.visible();
+  const watching = await s.read(gameSessionView, 'carol');
+  expect(watching.mySide).toBeNull();
+  expect(watching.live).toBe(true);
+  expect(watching.current?.id).toBe(live.id);
+  expect(watching.displayFen).toBe(live.fen);
+  return carol;
+}
+
 test('a host cannot cancel a live Chess fixture, a spectator can reopen it and only the fixture scores', async () => {
   await using s = await openConformanceHarness({ mode: 'fast' });
-  const mate = ['f2f3', 'e7e5', 'g2g4', 'd8h4'];
-  const opening = mate.slice(0, 1);
+  const opening = FOOLS_MATE.slice(0, 1);
   await cancelOrdinaryGame(s, opening);
   const winner = present(await s.read(nameEveryoneSeesOf, 'bob'), 'Bob’s name');
   const alice = await startFixture(s);
@@ -82,21 +78,14 @@ test('a host cannot cancel a live Chess fixture, a spectator can reopen it and o
   await alice.get('game-session-cancel').expect.hidden();
   await alice.get('game-session-resume').tap();
 
-  const carol = await openTournament(s, 'carol');
-  await carol.get('tournament-status').expect.text('0/1', { exact: false });
-  await carol
-    .get('tournament-standing')
-    .expect.text('0 points', { exact: false });
-  await carol.get('tournament-fixture').expect.hidden();
-  await carol.get('tournament-watch').tap();
-  await carol.get('game-session-board').expect.visible();
-  const watching = await s.read(gameSessionView, 'carol');
-  expect(watching.mySide).toBeNull();
-  expect(watching.live).toBe(true);
-  expect(watching.current?.id).toBe(live.id);
-  expect(watching.displayFen).toBe(live.fen);
+  const carol = await watchFixture(s, live);
 
-  await s.apply(playRemainingGameSessionMoves, 'alice', 'bob', mate.slice(1));
+  await s.apply(
+    playRemainingGameSessionMoves,
+    'alice',
+    'bob',
+    FOOLS_MATE.slice(1)
+  );
   const finished = await s.read(gameSessionView, 'carol');
   expect(finished.current).toMatchObject({
     id: live.id,
@@ -105,8 +94,8 @@ test('a host cannot cancel a live Chess fixture, a spectator can reopen it and o
 
   await s.read(bringToFront, 'alice');
   await alice.get('game-session-rematch').tap();
-  await startGame(s);
-  await s.apply(playRemainingGameSessionMoves, 'bob', 'alice', mate);
+  await readyAndStart(s);
+  await s.apply(playRemainingGameSessionMoves, 'bob', 'alice', FOOLS_MATE);
   const rematch = await s.read(gameSessionView, 'alice');
   expect(rematch.current?.outcome).toBe('black wins by checkmate');
   expect(rematch.current?.tournamentId).toBeUndefined();

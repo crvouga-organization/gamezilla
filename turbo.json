@@ -29,6 +29,8 @@
     "PADDLE_*",
     "STRIPE_*",
     "ADSENSE_*",
+    "ADMOB_ANDROID_UNIT",
+    "ADMOB_IOS_UNIT",
     "CLOUDFLARE_*",
     "PLANETSCALE_*",
     "S3_*",
@@ -213,6 +215,7 @@
         "$TURBO_ROOT$/pkgs/kv-root-shared-ts/src/tables.ts",
         "$TURBO_ROOT$/pkgs/matchmaking-sql-shared-ts/src/tables.ts",
         "$TURBO_ROOT$/pkgs/outbox-shared-ts/src/tables.ts",
+        "$TURBO_ROOT$/pkgs/sync-engine-client-ts/src/local-schema.ts",
         "$TURBO_ROOT$/pkgs/sync-engine-shared-ts/src/tables.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/storybook-source-comments.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/stylesheet-config-comments.ts",
@@ -1874,6 +1877,7 @@
         "libs/billing-client-ts/src/**/*.{ts,tsx}",
         "libs/chess-puzzle-client-ts/src/**/*.{ts,tsx}",
         "libs/chess-root-client-ts/src/**/*.{ts,tsx}",
+        "libs/chess-study-client-ts/src/**/*.{ts,tsx}",
         "libs/connect-four-client-ts/src/**/*.{ts,tsx}",
         "libs/friends-client-ts/src/**/*.{ts,tsx}",
         "libs/game-matchmaking-client-ts/src/**/*.{ts,tsx}",
@@ -4186,6 +4190,10 @@
     "//#task:alerts": {
       "cache": false,
       "passThroughEnv": ["*"]
+    },
+    "//#task:marketing": {
+      "cache": false,
+      "passThroughEnv": ["MARKETING_DIR", "MARKETING_NAME"]
     },
     "//#task:mobile:status": {
       "cache": false,

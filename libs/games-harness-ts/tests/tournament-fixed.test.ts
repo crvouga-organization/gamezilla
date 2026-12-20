@@ -1,53 +1,32 @@
 import { expect, test } from 'bun:test';
-import { pickGame } from '@libs/game-session-harness-ts/game-navigation';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { TournamentsAttr } from '@libs/game-session-shared-ts/space-tournament';
-import { actorUi } from '@libs/harness-ts/actor-ui';
-import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import { bringToFront } from '@libs/harness-ts/observations';
-import type { OpenHarness } from '@libs/harness-ts/open-harness';
-import { joinViaLink, startSpace } from '@libs/spaces-harness-ts/space-actions';
-import { readSpaceLink } from '@libs/spaces-harness-ts/spaces-ui-reads';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
 import { present } from './present-value';
-
-async function savedTournament(s: OpenHarness) {
-  const entries = await s.until(
-    ({ harness }) => {
-      const node = harness.roomNode;
-      return node
-        .listTopics()
-        .flatMap((topic) =>
-          TournamentsAttr.from(node.inspect(topic)?.committedState ?? {})
-        );
-    },
-    { pred: (saved) => saved.length > 0 }
-  );
-  return present(entries[0], 'Connect Four tournament');
-}
+import {
+  acceptAndStart,
+  hostTournament,
+  joinTournamentSpace,
+  savedTournaments,
+} from './tournament-ui';
 
 test('a Connect Four tournament locks Pop Out in paired setup and starts the game with those rules', async () => {
   await using s = await openConformanceHarness({ mode: 'fast' });
-  await s.apply(signInWithGoogle, 'alice');
-  await s.apply(startSpace, 'alice');
-  const link = present(await s.read(readSpaceLink, 'alice'), 'space link');
-  await s.apply(pickGame, 'alice', 'connect-four');
-  const alice = await s.read(actorUi, 'alice');
-  await alice.get(Handles.gameChoice('tournaments')).tap();
+  const { alice, link } = await hostTournament(s, 'connect-four');
   await alice.get('tournament-rules-fixed').tap();
   await alice.get('game-session-option-mode-pop-out').tap();
   await alice.get('tournament-create').tap();
   await alice.get('tournament-registration').expect.visible();
-  const entry = await savedTournament(s);
+  const entry = present(
+    (await savedTournaments(s))[0],
+    'Connect Four tournament'
+  );
   expect(entry.options).toContain('pop-out');
 
-  await s.apply(signInWithGoogle, 'bob');
-  await s.apply(joinViaLink, 'bob', link);
-  const bob = await s.read(actorUi, 'bob');
+  const bob = await joinTournamentSpace(s, 'bob', link);
   await bob.get('tournament-variant').expect.visible();
   await bob.get('tournament-join').tap();
   await bob.get('tournament-leave').expect.visible();
@@ -75,12 +54,7 @@ test('a Connect Four tournament locks Pop Out in paired setup and starts the gam
     tournamentRules: entry.id,
     fen,
   });
-  await bob.get('game-session-black-accept').tap();
-  await bob.get('game-session-ready').tap();
-  await s.read(bringToFront, 'alice');
-  await alice.get('game-session-ready').tap();
-  await alice.get('game-session-start').tap();
-  await alice.get('game-session-board').expect.visible();
+  await acceptAndStart(s);
   expect((await s.read(gameSessionView, 'alice')).current).toMatchObject({
     status: 'active',
     tournamentId: entry.id,

@@ -1,33 +1,19 @@
 import { expect, test } from 'bun:test';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import {
-  gameHistoryReviewPosition,
-  openGameHistoryRecord,
-} from '@libs/game-session-harness-ts/game-history-review';
+import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
 import { restartApp } from '@libs/harness-ts/actions';
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import { gameTile } from '@libs/harness-ts/game-tiles';
-import { bringToFront } from '@libs/harness-ts/observations';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { returnToOwnSpace } from '@libs/spaces-harness-ts/space-actions';
 import {
   openConformanceHarness,
   turnConformanceGameOf,
 } from './conformance-world';
+import { openReplay } from './open-replay';
 import { present } from './present-value';
 
 type Ui = Awaited<ReturnType<typeof actorUi>>;
-
-async function openReplay(s: OpenHarness, actor: string) {
-  await s.read(bringToFront, actor);
-  await s.apply(openGameHistory, actor);
-  await s.apply(openGameHistoryRecord, actor);
-  const ui = await s.read(actorUi, actor);
-  if (await ui.get('companion-review-report').isVisible())
-    await ui.key('escape');
-  return ui;
-}
 
 async function leaveRecord(ui: Ui) {
   await ui.get('game-session-commands').tap();

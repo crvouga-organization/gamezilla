@@ -19,7 +19,7 @@ android {
     defaultConfig {
         applicationId config.appId
         resValue 'string', 'app_name', config.appName
-        manifestPlaceholders = [webHost: 'www.' + identity.brand.domain]
+        manifestPlaceholders = [admobAppId: System.getenv('ADMOB_ANDROID_APP_ID') ?: 'ca-app-pub-3940256099942544~3347511713', webHost: 'www.' + identity.brand.domain]
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode providers.environmentVariable("MOBILE_BUILD_NUMBER").orElse("1").get().toInteger()
         versionName product.version
