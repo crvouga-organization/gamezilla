@@ -181,3 +181,22 @@ test('copy retries after clipboard rejection and copies the whole game at ply ze
   ).toContain('Notation copied');
   expect(writes).toEqual(['whole game', 'whole game']);
 });
+
+test('public timing is aligned to moves, preserving gaps and stripping unrelated data', () => {
+  const time = { side: 'black' as const, spentMs: 0, remainingMs: 301250 };
+  const saved = { ...time, privateHand: 'unrelated' };
+  const read = (changes: Partial<GameHistoryRecord>) => {
+    const text = replayNotation({ ...record, ...changes }, players, games);
+    expect(text).toBeTruthy();
+    return JSON.parse(text ?? '').metadata.turnTimes;
+  };
+  expect(read({ turnTimes: [null, saved] })).toEqual([null, time]);
+  expect(read({ turnTimes: [saved] })).toBeUndefined();
+  expect(read({ turnTimes: [null, saved], untimed: true })).toBeUndefined();
+  expect(
+    read({ turnTimes: [null, { ...saved, spentMs: -1 }] })
+  ).toBeUndefined();
+  expect(
+    read({ turnTimes: [null, { ...saved, side: 'red' }] })
+  ).toBeUndefined();
+});

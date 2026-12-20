@@ -1,5 +1,8 @@
-import type { GameRecordMetadata } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { Chess } from 'chess.js';
+import {
+  type GameRecordMetadata,
+  gameClockTime,
+} from '@pkgs/turn-game-shared-ts/game-rules';
+import { Chess, type Move } from 'chess.js';
 
 const RESULTS = { white: '1-0', black: '0-1', draw: '1/2-1/2' } as const;
 const EVENTS = {
@@ -20,6 +23,67 @@ function timeControl(control: GameRecordMetadata['timeControl']): string {
     ? `1/${control.daysPerMove * 86_400}`
     : `${control.minutes * 60}+${control.incrementSeconds}`;
 }
+
+function alignedTimes(
+  moves: readonly Move[],
+  times: NonNullable<GameRecordMetadata['turnTimes']>
+): boolean {
+  return (
+    times.length === moves.length &&
+    moves.every((move, index) => {
+      const time = times[index];
+      return (
+        time === null ||
+        (time?.side === (move.color === 'w' ? 'white' : 'black') &&
+          Number.isSafeInteger(time.remainingMs) &&
+          time.remainingMs >= 0 &&
+          Number.isSafeInteger(time.spentMs) &&
+          time.spentMs >= 0)
+      );
+    })
+  );
+}
+
+function recordBoard(board: Chess, times: GameRecordMetadata['turnTimes']) {
+  if (!times?.some((time) => time !== null)) return board;
+  const moves = board.history({ verbose: true });
+  if (!alignedTimes(moves, times)) return board;
+  const comments = new Map(
+    board.getComments().map(({ fen, comment }) => [fen, comment])
+  );
+  const start = moves[0]?.before ?? board.fen();
+  const record = new Chess(start);
+  for (const [key, value] of Object.entries(board.getHeaders()))
+    record.setHeader(key, value);
+  const initial = comments.get(start);
+  if (initial !== undefined) record.setComment(initial);
+  for (const [index, move] of moves.entries()) {
+    record.move(move.san);
+    const comment = comments.get(move.after);
+    const time = times[index];
+    if (time) {
+      const clocks = `[%clk ${gameClockTime(time.remainingMs)}] [%emt ${gameClockTime(time.spentMs)}]`;
+      record.setComment(comment ? `${comment} ${clocks}` : clocks);
+    } else if (comment !== undefined) record.setComment(comment);
+  }
+  return record;
+}
+
+function taggedPgn(board: Chess, tags: Record<string, string>): string {
+  const headers = board.getHeaders();
+  try {
+    for (const [key, value] of Object.entries(tags))
+      board.setHeader(key, value);
+    return board.pgn();
+  } finally {
+    for (const key of Object.keys(tags)) {
+      const previous = headers[key];
+      if (previous === undefined) board.removeHeader(key);
+      else board.setHeader(key, previous);
+    }
+  }
+}
+
 export function chessRecord(
   board: Chess,
   metadata: GameRecordMetadata
@@ -50,6 +114,5 @@ export function chessRecord(
       ? 'time forfeit'
       : 'normal',
   };
-  for (const [key, value] of Object.entries(tags)) board.setHeader(key, value);
-  return board.pgn();
+  return taggedPgn(recordBoard(board, metadata.turnTimes), tags);
 }

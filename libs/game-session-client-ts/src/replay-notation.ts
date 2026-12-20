@@ -7,6 +7,7 @@ import {
   plainWinner,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import { replayTime } from './replay-time';
 import type { GameHistoryRecord } from './use-game-records';
 
 function localHistory(
@@ -51,6 +52,17 @@ function notationHistory(record: GameHistoryRecord, rules: GamePositionRules) {
   return localHistory(record, rules);
 }
 
+function exportedTimes(record: GameHistoryRecord) {
+  if (!record.turnTimes) return;
+  const times = record.moves.map((_, index) => {
+    const time = replayTime(record, index);
+    if (!time) return null;
+    const { side, spentMs, remainingMs } = time;
+    return { side, spentMs, remainingMs };
+  });
+  return times.some(Boolean) ? times : undefined;
+}
+
 export function replayNotation(
   record: GameHistoryRecord,
   players: readonly { readonly plainName: string }[],
@@ -78,6 +90,7 @@ export function replayNotation(
         record.result === 'draw' ? 'draw' : plainWinner(record.winners, sides),
       reason: notationReason(record),
       timeControl: record.timeControl ?? null,
+      turnTimes: exportedTimes(record),
     });
     return notation.trim() ? notation : null;
   } catch {
