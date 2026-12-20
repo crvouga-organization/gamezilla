@@ -156,5 +156,23 @@ jobs:
         if: failure()
         run: |
           if [[ -f "$RUNNER_TEMP/numberlink-test.log" ]]; then
-            awk '/AssertionError|Exception:| FAILED|^> |^FAILURE:/ { print "Test output: " substr($0, 1, 1000) }' "$RUNNER_TEMP/numberlink-test.log" | tail -12
+            awk '/AssertionError|Exception:| FAILED|^> / && !/^> Task / { print "Test output: " substr($0, 1, 1000) }' "$RUNNER_TEMP/numberlink-test.log" | tail -16
           fi
+          if [[ -f "$RUNNER_TEMP/drag.log" ]]; then
+            tail -8 "$RUNNER_TEMP/drag.log" | cut -c1-800 | sed 's/^/Drag sample: /'
+          fi
+          bun - <<'TS'
+          const reports = new Bun.Glob("apps/product-client-ts/android/app/build/outputs/androidTest-results/**/TEST-*.xml");
+          for await (const path of reports.scan(".")) {
+            new HTMLRewriter().on("failure, error", {
+              element(el) {
+                const message = el.getAttribute("message") ?? el.getAttribute("type");
+                if (message) console.log("Instrumentation failure:", message.replace(/\s+/g, " ").slice(0, 1600));
+              },
+              text(chunk) {
+                const text = chunk.text.trim().split("\n")[0];
+                if (text) console.log("Instrumentation detail:", text.slice(0, 1000));
+              },
+            }).transform(await Bun.file(path).text());
+          }
+          TS
