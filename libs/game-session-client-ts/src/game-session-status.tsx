@@ -7,6 +7,7 @@ import type {
   GameSessionSide,
 } from '@libs/game-session-shared-ts/game-session-state';
 import {
+  gameSessionCommitting,
   gameSessionSharesBoard,
   gameSessionStartable,
   gameSessionTimeLeft,
@@ -92,7 +93,9 @@ function secretChoiceDescription(
 ): string {
   const chosen = game.committed.length;
   const total = game.awaiting.length + chosen;
-  return viewer !== null && game.awaiting.includes(viewer)
+  return viewer !== null &&
+    game.awaiting.includes(viewer) &&
+    !game.standIns.includes(viewer)
     ? t`Secret choices: ${chosen} of ${total} made. Make yours on the board.`
     : t`Secret choices: ${chosen} of ${total} made.`;
 }
@@ -227,19 +230,30 @@ function secondsLeft(
     : Math.ceil(gameSessionTimeLeft(game, side, now) / 1000);
 }
 
+export function sessionClockActive(
+  game: GameSession | null,
+  side: GameSessionSide | null
+): game is GameSession {
+  return (
+    game !== null &&
+    side !== null &&
+    game.status === 'active' &&
+    game.minutes > 0 &&
+    game.turn === side &&
+    game.turnStartedAt !== null &&
+    !gameSessionCommitting(game)
+  );
+}
+
 export function useSideClock(
-  model: GameSessionScreenModel,
+  model: Pick<GameSessionScreenModel, 'current'>,
   side: GameSessionSide
 ): Accessor<FrameClock | null> {
   const seconds = createTimedValue(
     (now) => secondsLeft(model.current(), side, now),
     (left, now) => {
       const game = model.current();
-      return game !== null &&
-        game.minutes > 0 &&
-        game.status === 'active' &&
-        game.turn === side &&
-        left > 0
+      return left > 0 && sessionClockActive(game, side)
         ? now + gameSessionTimeLeft(game, side, now) - (left - 1) * 1000
         : null;
     }
@@ -249,7 +263,7 @@ export function useSideClock(
     if (game === null || game.minutes <= 0) return null;
     return {
       value: clockLabel(seconds()),
-      active: game.status === 'active' && game.turn === side,
+      active: sessionClockActive(game, side),
     };
   };
 }
@@ -347,6 +361,7 @@ function nextActor(
     game.awaiting.length > 0
       ? game.awaiting.includes(mySide)
       : game.turn === mySide;
+  if (mine && game.standIns.includes(mySide)) return 'none';
   return mine ? 'viewer' : 'opponent';
 }
 

@@ -1,7 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { FrameBoard } from '@libs/game-session-client-ts/game-frame-play';
 import { FrameStageConditionLine } from '@libs/game-session-client-ts/game-frame-status-view';
-import { useFramePlay } from '@libs/game-session-client-ts/use-frame-play';
+import {
+  awayOpponent,
+  useFramePlay,
+} from '@libs/game-session-client-ts/use-frame-play';
+import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
@@ -44,10 +48,31 @@ function mountAway() {
       />
     );
   }, time);
-  return { clock: time.clock, setSince, setAvailable };
+  return { clock: time.clock, setSince, setAvailable, fixture, model };
 }
 
 const line = () => screen.queryByTestId('game-session-away')?.textContent;
+
+test('an absent player stops blocking the status line once a bot takes over', () => {
+  const { fixture, clock, model } = mountAway();
+  const game: GameSession = {
+    ...fixture.initial,
+    sides: ['white', 'black', 'red'],
+    black: { kind: 'person', person: 'bob' },
+    red: { kind: 'person', person: 'carol' },
+  };
+  fixture.setCurrent(game);
+  expect(line()).toContain('is away.');
+  expect(line()).not.toContain('waits until');
+  expect(clock.nextDueAt()).toBeNull();
+  fixture.setMySide(null);
+  expect(line()).toBeUndefined();
+  fixture.setMySide('white');
+  expect(line()).toContain('is away.');
+  fixture.setCurrent({ ...game, standIns: ['black'] });
+  expect(line()).toBeUndefined();
+  expect(awayOpponent(model, 'presence')).toBe('bob');
+});
 
 test('an earlier absence shows the wait until exactly one minute of play', () => {
   const { clock, setSince } = mountAway();

@@ -39,12 +39,19 @@ import type {
   GameSessionScreenModel,
 } from './use-game-session-screen';
 
-export function awayOpponent(model: GameSessionFrameModel): string | null {
+export function awayOpponent(
+  model: GameSessionFrameModel,
+  scope: 'presence' | 'play' = 'play'
+): string | null {
   const game = model.current();
   const side = model.mySide();
   if (game === null || side === null) return null;
   const other = game.sides
-    .filter((candidate) => candidate !== side)
+    .filter(
+      (candidate) =>
+        candidate !== side &&
+        (scope === 'presence' || !game.standIns.includes(candidate))
+    )
     .map((candidate) => game[candidate])
     .find(
       (participant) =>

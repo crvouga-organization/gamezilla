@@ -4,7 +4,6 @@ import {
 } from '@libs/game-session-shared-ts/game-session-outcome';
 import {
   type GameSession,
-  gameSessionCommitting,
   gameSessionPlayingSide,
   gameSessionTimeLeft,
 } from '@libs/game-session-shared-ts/game-session-state';
@@ -30,6 +29,7 @@ import {
   untrack,
 } from 'solid-js';
 import { gameSessionDrawToAnswer } from './game-frame-play';
+import { sessionClockActive } from './game-session-status';
 import { awayOpponent } from './use-frame-play';
 import type { GameSessionScreenModel } from './use-game-session-screen';
 
@@ -82,21 +82,6 @@ export function sessionLowOnTimeThresholdMs(minutes: number): number {
   if (minutes <= 5) return 20_000;
   if (minutes <= 15) return 30_000;
   return 60_000;
-}
-
-function sessionClockActive(
-  game: GameSession | null,
-  side: GameSide | null
-): game is GameSession {
-  return (
-    game !== null &&
-    side !== null &&
-    game.status === 'active' &&
-    game.minutes > 0 &&
-    !gameSessionCommitting(game) &&
-    game.turn === side &&
-    game.turnStartedAt !== null
-  );
 }
 
 type SessionClockArgs = {
@@ -185,6 +170,7 @@ function viewerToMove(
   const alone = game.sides.some((seat) => game[seat].kind === 'local');
   if (game.status !== 'active' || side === null || simulated || alone)
     return null;
+  if (game.standIns.includes(side)) return null;
   return game.awaiting.length > 0
     ? game.awaiting.includes(side)
     : game.turn === side;
@@ -231,7 +217,7 @@ export function useSessionCues(
           ? model.simulation.position()
           : null,
         drawToAnswer: gameSessionDrawToAnswer(model),
-        opponentAway: awayOpponent(model) !== null,
+        opponentAway: awayOpponent(model, 'presence') !== null,
         watchers: watchers(),
       })
     ),

@@ -88,6 +88,16 @@ test('a game played against oneself has no turns to announce', () => {
   expect(sessionMoment({ ...facts, game: local }).viewerToMove).toBeNull();
 });
 
+test('the viewer is not prompted to act while a stand-in holds their seat', () => {
+  const game: GameSession = {
+    ...started,
+    sides: ['white', 'black', 'red'],
+    standIns: ['white'],
+    awaiting: ['white'],
+  };
+  expect(sessionMoment({ ...facts, game }).viewerToMove).toBeNull();
+});
+
 test('a running simulation is the position, and it has no last action nor turns', () => {
   const moment = sessionMoment({ ...facts, simulationPosition: 'live:7' });
   expect(moment.position).toBe('live:7');
