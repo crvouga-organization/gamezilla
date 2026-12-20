@@ -21,6 +21,10 @@ const RETURNING_STAGE_PATTERN = new RegExp(
 function scriptPreloadingAppUnlessFreshLanding(
   hrefs: readonly string[]
 ): string {
+  for (const href of hrefs) {
+    if (!/^\/[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)*$/.test(href))
+      throw new Error('Invalid app preload');
+  }
   return [
     '(function(){',
     'var k="lastLocalAccountId",fresh=location.pathname==="/";',

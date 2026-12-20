@@ -139,3 +139,11 @@ test('the campaign puzzles work without opening the app or transmitting moves', 
     expect(wins).toBe(1);
   }
 });
+
+test('the local puzzle page escapes the brand once in text and attributes', () => {
+  const page = publicDocuments({ ...PRODUCT.brand, name: 'A & "B" <C>' })[
+    'play.html'
+  ];
+  expect(page).toContain('A &amp; &quot;B&quot; &lt;C&gt;</title>');
+  expect(page).toContain('A &amp; &quot;B&quot; &lt;C&gt;">');
+});

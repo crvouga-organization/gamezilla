@@ -293,8 +293,18 @@ test('the web entry waits for an online choice before reading preferences or acc
       registered.push(name);
     },
   };
-  for (const match of page.matchAll(/<script>([\s\S]*?)<\/script>/g))
-    runInNewContext(match[1] ?? '', { document });
+  let source = '';
+  new HTMLRewriter()
+    .on('script:not([src])', {
+      text(chunk) {
+        source += chunk.text;
+        if (chunk.lastInTextNode) {
+          runInNewContext(source, { document });
+          source = '';
+        }
+      },
+    })
+    .transform(page);
   for (const tag of output.tags) {
     if (tag.tag === 'script')
       runInNewContext(String(tag.children), { document });

@@ -3,14 +3,14 @@
   "decision": "Hold worldwide promotion and paid acquisition",
   "scope": "Web release candidate. No production rollout, store submission, ad spend or legal sign-off.",
   "campaign": {
-    "destinationAfterRelease": "https://www.gamezilla.app/play",
+    "destinationAfterRelease": "https://play.{domain}/play",
     "draftCopy": "Can you find the winning move? Try three quick tic-tac-toe puzzles in your browser. No account or download required.",
     "creative": "Show one of the three actual puzzle boards using the released build. Keep personal information out of the recording. Verify creative and targeting against the rules for each market.",
     "audience": "Proposed initial Instagram campaign for parents and guardians in one approved market. The product audience includes children. Do not direct paid ads to children.",
     "measurement": "No campaign pixel or conversion API added. Reassess disclosures and consent before introducing tracking.",
     "reference": "https://business-auth.facebook.com/business/learn/lessons/advertising-standards-best-practices",
     "chessOption": {
-      "destinationAfterRelease": "https://www.gamezilla.app/local-chess",
+      "destinationAfterRelease": "https://play.{domain}/local-chess",
       "draftCopy": "Your move. Play the computer or share a chessboard with a friend on one device. No account needed."
     }
   },
@@ -26,7 +26,7 @@
     },
     {
       "owner": "Operator",
-      "evidence": "Chris Vouga confirmed responsibility for monitoring privacy@gamezilla.app and handling parent requests. Cloudflare previously reported a verified forwarding destination and enabled rule. One delivery test authorized. Verify receipt and the ability to respond before launch."
+      "evidence": "The operator confirmed responsibility for monitoring privacy@{domain} and handling parent requests. Cloudflare previously reported a verified forwarding destination and enabled rule. One delivery test authorized. Verify receipt and the ability to respond before launch."
     },
     {
       "owner": "Privacy lead and counsel",
@@ -58,7 +58,7 @@
       ]
     }
   ],
-  "audience": "Gamezilla is intended for all ages, including children under 13. Anyone can choose local chess or puzzles immediately. Online play is limited to self-declared adults on the web entry screen. This is not server-side age assurance or verified parental consent. Native entry, hosting, connection logs, service workers, external sign-in and linked destinations still need review.",
+  "audience": "{brand} is intended for all ages, including children under 13. Anyone can choose local chess or puzzles immediately. Online play is limited to self-declared adults on the web entry screen. This is not server-side age assurance or verified parental consent. Native entry, hosting, connection logs, service workers, external sign-in and linked destinations still need review.",
   "entryPointReview": [
     {
       "entry": "Direct /play visit",
@@ -83,7 +83,7 @@
     "https://lichess.org/page/kid-mode"
   ],
   "standaloneCandidate": {
-    "proposedOrigin": "https://play.gamezilla.app",
+    "proposedOrigin": "https://play.{domain}",
     "status": "Local build only. The individual US operator authorized publication only after checks and approvals pass. No qualified review yet. No DNS change or publication. The main site remains a separate online product.",
     "build": "In apps/product-ts build the production web bundle with VITE_COMMIT_HASH set to the full revision. Run bun scripts/local-play-release.ts with that revision and a path to an approved contact file outside the repository. Use four lines for name, street, region including country, and international phone beginning with +. The notice publishes all four lines. The command prints the new output directory.",
     "hosting": "Use only the generated directory on a separate static host. Require clean URL resolution, the supplied response headers, no functions or app fallback, no injected tracking and no shared account cookies. Verify headers, connection log retention, domain scope and delivery before publication. Keep ads paused.",
@@ -94,7 +94,7 @@
     "scope": "Targeted package checks and 161 scenarios across nine runtime groups passed in successive local runs. They include keyboard controls, account export and erasure, private setup, multiplayer draw and rematch, and offline puzzle packs. These results cover different local revisions. The final repository release workflow has not passed.",
     "browser": "Desktop Chrome 158 with a clean profile at 320, 390 and 1280px. Checked six public paths with campaign parameters, storage, layout and chess input. Native devices and Instagram remain unverified.",
     "standalone": "Local Chrome and local Pages emulation only. Checked six public pages in the isolated build and the full application at three viewport sizes. Checked 120 method, route, query and Accept combinations on the isolated build, including unknown routes and API paths. These results do not cover production host logging, shared cookies, physical devices or the Instagram browser.",
-    "publicSite": "At the last check, gamezilla.app redirected to www.gamezilla.app. HTML requests to /play, /local-chess, /terms, /privacy and /delete-account returned identical app shells. Wildcard requests returned 404. The proposed play.gamezilla.app host did not resolve. Neither destination has passed public verification.",
+    "publicSite": "At the last check, {domain} redirected to www.{domain}. HTML requests to /play, /local-chess, /terms, /privacy and /delete-account returned identical app shells. Wildcard requests returned 404. The proposed play.{domain} host did not resolve. Neither destination has passed public verification.",
     "mail": "Inbound forwarding is configured. The operator authorized one delivery test. No test was sent because no connected sender was available. Receipt and response remain unverified.",
     "releaseFailures": "Full release runs were interrupted. The remaining checks exposed browser layout shifts, multiplayer and matchmaking failures, and Storybook failures. Several individual scenarios passed after fixes. Rerun the complete checks on the final revision before promotion.",
     "product": "All 50 product scenarios and 32 synthetic worker tests passed in targeted runs, including ranked search after the guest room synchronizes. The full release workflow remains unverified.",

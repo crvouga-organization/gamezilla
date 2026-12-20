@@ -87,7 +87,7 @@ a{text-underline-offset:.2em}footer{margin-top:2rem;border-top:1px solid;padding
 <footer><nav><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a>
 <a href="/delete-account">Delete account</a><a href="/more/account">Open Account</a></nav></footer></body></html>`;
   return {
-    'play.html': playLanding(name, escapeText(brand.domain)),
+    'play.html': playLanding(brand.name, brand.domain),
     'privacy.html': page(
       'Privacy Policy',
       `<p>${escapeText(content.privacyDate)}</p>${sections(content.privacy)}`
@@ -111,8 +111,9 @@ ${sections([content.retention])}`
   };
 }
 
-function playLanding(name: string, domain: string): string {
-  const origin = `https://www.${domain}`;
+function playLanding(brandName: string, domain: string): string {
+  const name = escapeText(brandName);
+  const origin = escapeText(`https://www.${domain}`);
   const description =
     'Can you find the winning move? Try three tic-tac-toe puzzles in your browser. No account or download required.';
   return `<!doctype html>
