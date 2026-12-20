@@ -174,6 +174,86 @@ test('malformed history stays untouched and cannot prevent a new device best', a
   expect(await storage.get(key)).toEqual(corrupt);
 });
 
+test('damaged rows outside the player and game survive a sprint save and restart', async () => {
+  const storage = new KvImplInMemory();
+  const score = {
+    owner: 'alice',
+    game: game.rules.id,
+    at: 0,
+    solved: 1,
+    wrong: 0,
+    skipped: 0,
+    elapsedMs: 60000,
+  };
+  const foreign = [
+    { ...score, owner: 'bob', solved: -2 },
+    { ...score, game: 'another-game', elapsedMs: null },
+    null,
+    'unknown',
+  ];
+  await storage.put(key, { [runs]: foreign });
+  const { move, clock } = await setup(storage);
+  await screen.findByText(empty);
+  click(start);
+  move('win');
+  const bob = { ...score, owner: 'bob', solved: 7 };
+  await storage.put(key, { [runs]: [bob, ...foreign] });
+  clock.advance(60000);
+  flush();
+  await screen.findByText(one);
+  expect(await storage.get(key)).toEqual({
+    [runs]: [{ ...score, at: clock.now() }, bob, ...foreign],
+  });
+  cleanup();
+  await setup(storage, false, 'bob');
+  await screen.findByText(one);
+  click(/Run history/);
+  expect(screen.getByText('7 solved')).toBeVisible();
+  expect(screen.queryByText('1 solved')).toBeNull();
+});
+
+test('a damaged Survival row cannot displace a valid streak or block a new one', async () => {
+  const storage = new KvImplInMemory();
+  const survival = asKeyword('puzzles.training/survival-history-v1');
+  const score = {
+    owner: 'alice',
+    game: game.rules.id,
+    at: 0,
+    solved: 2,
+    wrong: 0,
+    skipped: 0,
+    elapsedMs: null,
+  };
+  const damaged = { ...score, skipped: 1 };
+  const previous = Array(10).fill(score);
+  await storage.put(survival, { [runs]: [damaged, ...previous] });
+  const { move } = await setup(storage, true);
+  await screen.findByText(/Last 10 runs · Average streak 2/);
+  click('Start survival');
+  move('mistake');
+  await screen.findByText(/Last 10 runs · Average streak 1.8/);
+  const latest = expect.objectContaining({ ...score, solved: 0, wrong: 1 });
+  expect((await storage.get(survival))?.[runs]).toEqual([
+    latest,
+    ...previous.slice(1),
+    damaged,
+  ]);
+});
+
+test('an unreadable history container is never replaced with a new array', async () => {
+  const storage = new KvImplInMemory();
+  const corrupt = { [runs]: { unexpected: 'format' } };
+  await storage.put(key, corrupt);
+  const { move, clock } = await setup(storage);
+  await screen.findByText('Run history unavailable on this device.');
+  click(start);
+  move('win');
+  clock.advance(60000);
+  flush();
+  await screen.findByText('Best on this device: 1 solved');
+  expect(await storage.get(key)).toEqual(corrupt);
+});
+
 test('only the ten newest scores per game and player count toward the average', async () => {
   const storage = new KvImplInMemory();
   const row = {

@@ -14,6 +14,10 @@ const keys = {
   timed: asKeyword('puzzles.training/sprint-history-v1'),
   survival: asKeyword('puzzles.training/survival-history-v1'),
 };
+const history = jsonKvCodec(
+  asKeyword('puzzles.training/runs'),
+  (rows): rows is unknown[] => Array.isArray(rows)
+);
 
 type Score = Pick<
   SprintResult,
@@ -68,6 +72,29 @@ function isRun(row: unknown, mode: SprintMode): row is StoredRun {
     : elapsedMs === null && skipped === 0 && (wrong === 0 || wrong === 1);
 }
 
+function splitHistory(
+  rows: unknown[],
+  owner: string,
+  game: string,
+  mode: SprintMode
+) {
+  const recent: SprintRun[] = [];
+  const preserved: unknown[] = [];
+  let damaged = false;
+  for (const row of rows) {
+    if (!isRecord(row) || row['owner'] !== owner || row['game'] !== game) {
+      preserved.push(row);
+    } else if (!isRun(row, mode)) {
+      damaged = true;
+      preserved.push(row);
+    } else if (recent.length < HISTORY_LIMIT) {
+      recent.push(restoreRun(row));
+    }
+  }
+  if (damaged && !recent.length) throw new Error('Unreadable puzzle scores');
+  return { recent, preserved };
+}
+
 function useRecentRuns(available: boolean) {
   const [runs, setRuns] = createSignal<SprintRun[] | null | undefined>(
     available ? undefined : null
@@ -96,23 +123,14 @@ export function useSprintHistory(owner: string, mode: SprintMode) {
   const clock = useClock();
   const kv = useKvOptional();
   const key = keys[mode];
-  const codec = jsonKvCodec(
-    asKeyword('puzzles.training/runs'),
-    (rows): rows is StoredRun[] =>
-      Array.isArray(rows) && rows.every((row) => isRun(row, mode))
-  );
-  const mine = (row: StoredRun) => row.owner === owner && row.game === game;
-  const recent = (rows: StoredRun[]) =>
-    rows.filter(mine).slice(0, HISTORY_LIMIT).map(restoreRun);
   const { runs, load } = useRecentRuns(!!kv);
   async function read(store: Kv) {
     const data = await store.get(key);
-    if (!data) return [];
-    const rows = codec.decode(data);
+    const rows = data ? history.decode(data) : [];
     if (!rows) throw new Error('Unreadable puzzle run history');
-    return rows;
+    return { data, ...splitHistory(rows, owner, game, mode) };
   }
-  if (kv) load(read(kv).then(recent));
+  if (kv) load(read(kv).then(({ recent }) => recent));
 
   function record(result: SprintResult) {
     const finished =
@@ -135,10 +153,12 @@ export function useSprintHistory(owner: string, mode: SprintMode) {
     if (!isRun(run, mode)) return;
     load(
       kv.tx(async (tx) => {
-        const rows = await read(tx);
-        const next = recent([run, ...rows]);
-        const others = rows.filter((row) => !mine(row));
-        await tx.put(key, codec.encode([...next, ...others]));
+        const { data, recent, preserved } = await read(tx);
+        const next = [run, ...recent].slice(0, HISTORY_LIMIT);
+        await tx.put(key, {
+          ...data,
+          ...history.encode([...next, ...preserved]),
+        });
         return next;
       })
     );
