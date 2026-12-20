@@ -25,7 +25,7 @@ export const MUTANTS: readonly Mutant[] = [
   {
     id: 'duplicate-mutation-applied-again',
     evidence: /applied [2-9]\d* times:/,
-    file: 'pkgs/sync-engine-server-ts/src/replay-mutation.ts',
+    file: 'pkgs/sync-engine-server-ts/src/replay-mutation-engine.ts',
     find: 'return claimed.length > 0;',
     replace: 'return claimed.length >= 0;',
     test: 'tests/long-offline.property.test.ts',
