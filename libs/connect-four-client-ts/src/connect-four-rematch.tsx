@@ -130,8 +130,8 @@ function usePractice(position: () => string) {
       setHint(null);
       setPop(!pop());
     },
-    drop: (column: number) => {
-      if (canPlay()) place(game(), { kind: pop() ? 'pop' : 'drop', column });
+    drop: (column: number, remove: boolean) => {
+      if (canPlay()) place(game(), { kind: remove ? 'pop' : 'drop', column });
     },
   };
 }

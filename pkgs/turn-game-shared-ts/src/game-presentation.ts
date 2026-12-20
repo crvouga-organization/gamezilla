@@ -116,6 +116,7 @@ export type GamePresentation<View = unknown> = {
   readonly id: string;
   readonly reviewPublicActions?: boolean;
   readonly Board: (props: GameBoardProps) => View;
+  readonly AnalysisBoard?: (props: GameBoardProps) => View;
   readonly SetupBoard?: (props: GameSetupBoardProps) => View;
   readonly sideLabel: (side: GameSide) => string;
   readonly frame: GameFrame<View>;

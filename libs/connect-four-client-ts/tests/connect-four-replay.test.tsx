@@ -19,10 +19,12 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { createSignal, flush, Loading } from 'solid-js';
 import { ConnectFourGameBoard } from '../src/connect-four-frame';
+import { connectFourPresentation } from '../src/connect-four-presentation';
 import { connectFourCompanion } from '../src/connect-four-review';
 import { renderOnDevice, settled } from './render';
 
 const pop = 'c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6,p3';
+const fullRack = '611523561222603364514146102042630440033555';
 
 function replay(record: string) {
   const { clock, timers } = createHarnessClock();
@@ -184,6 +186,139 @@ function drops(config: ConnectFourConfig, columns: number[]) {
   );
 }
 
+async function analysisBoard(confirmDrop = false) {
+  const Board = connectFourPresentation.AnalysisBoard;
+  if (!Board) throw new Error('Missing analysis board');
+  const [position, setPosition] = createSignal('c4:2:p71:0,1');
+  const [suggested, suggest] = createSignal<string | null>(null);
+  const [interactive, enable] = createSignal(true);
+  const [revision, update] = createSignal(0);
+  const actions: string[] = [];
+  const view = renderOnDevice({ confirmDrop }, () => (
+    <Loading fallback={null}>
+      <TaskContext scope="task" viewport={{ width: 390, height: 844 }}>
+        <Board
+          position={position()}
+          interactive={interactive()}
+          suggested={suggested()}
+          syncKey={revision()}
+          orientation="white"
+          setup={null}
+          hand={null}
+          committed={[]}
+          commitment={null}
+          onAction={(action) => actions.push(action)}
+          testId="rack"
+        />
+      </TaskContext>
+    </Loading>
+  ));
+  const rack = await view.findByTestId('rack');
+  await settled();
+  const tap = (id: string) => {
+    view.getByTestId(id).click();
+    flush();
+  };
+  return { view, rack, tap, setPosition, actions, suggest, enable, update };
+}
+
+test('a full rack selects the only available move type', async () => {
+  const { view, rack, tap, setPosition, actions } = await analysisBoard();
+  try {
+    setPosition('c4:2:p71:' + [...fullRack].join(','));
+    flush();
+    expect(rack).toHaveAttribute('data-pop-mode', 'true');
+    tap('rack-column-3');
+    expect(actions).toEqual(['p71:p2']);
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a selected drop cannot count as the first tap to confirm a pop', async () => {
+  const { view, tap, actions } = await analysisBoard(true);
+  try {
+    tap('rack-column-1');
+    tap('companion-pop');
+    tap('rack-column-1');
+    expect(actions).toEqual([]);
+    tap('rack-column-1');
+    expect(actions).toEqual(['p71:p0']);
+  } finally {
+    view.unmount();
+  }
+});
+
+test('analysis plays drops and eligible pops in each board size and series', async () => {
+  const { view, tap, setPosition, actions } = await analysisBoard();
+  try {
+    for (const config of configurations()) {
+      setPosition(drops(config, [0]));
+      flush();
+      expect(view.queryByTestId('companion-pop')).toBeNull();
+      setPosition(drops(config, [0, 1]));
+      flush();
+      if (config.mode === 'classic') {
+        expect(view.queryByTestId('companion-pop')).toBeNull();
+        continue;
+      }
+      tap('companion-pop');
+      tap('rack-column-2');
+      expect(actions).toEqual([]);
+      tap('rack-column-1');
+      tap('companion-drop');
+      tap('rack-column-1');
+      const tag = encodeConfigTag(config);
+      expect(actions.splice(0)).toEqual([tag + ':p0', tag + ':0']);
+    }
+  } finally {
+    view.unmount();
+  }
+});
+
+test('analysis resets pop selection after a lock, a move or a retry, and labels only matching hints', async () => {
+  const { view, rack, tap, setPosition, suggest, enable, update } =
+    await analysisBoard();
+  try {
+    const column = view.getByTestId('rack-column-1');
+    tap('companion-pop');
+    enable(false);
+    flush();
+    expect(view.queryByTestId('companion-pop')).toBeNull();
+    enable(true);
+    flush();
+    expect(rack.hasAttribute('data-pop-mode')).toBe(false);
+    tap('companion-pop');
+    setPosition('c4:2:p71:0,1,0');
+    flush();
+    setPosition('c4:2:p71:0,1');
+    flush();
+    expect(rack.hasAttribute('data-pop-mode')).toBe(false);
+    tap('companion-pop');
+    update(1);
+    flush();
+    expect(rack.hasAttribute('data-pop-mode')).toBe(false);
+    suggest('p71:p1');
+    flush();
+    expect(rack.hasAttribute('data-pop-mode')).toBe(false);
+    suggest('p71:p0');
+    flush();
+    expect(column).toHaveAccessibleName(
+      /Suggested move.*Pop bottom disc from column 1/
+    );
+    tap('companion-drop');
+    expect(column.getAttribute('aria-label')).not.toContain('Suggested');
+    tap('companion-pop');
+    suggest('p71:0');
+    flush();
+    expect(column).toHaveAccessibleName(/Suggested move.*Drop in column 1/);
+    tap('companion-pop');
+    expect(column.getAttribute('aria-label')).not.toContain('Suggested');
+  } finally {
+    view.unmount();
+  }
+});
+
 for (const config of configurations()) {
   test(
     encodeConfigTag(config) +
@@ -274,9 +409,7 @@ test('each Pop Out board marks only an explicit legal recommendation and clears 
 });
 
 test('finished replay compares all outcomes and previews the proven win without playing it', async () => {
-  const { view, actions, ply } = replay(
-    'c4:1:611523561222603364514146102042630440033555'
-  );
+  const { view, actions, ply } = replay('c4:1:' + fullRack);
   try {
     await view.findByTestId('rack');
     for (let i = 0; i < 3; i++) key('ArrowLeft');

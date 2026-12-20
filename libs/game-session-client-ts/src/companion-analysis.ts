@@ -27,7 +27,12 @@ export type AnalysisSource = {
   >;
   readonly game: Pick<
     GamePresentation<JSX.Element>,
-    'Board' | 'canFlip' | 'endingDescription' | 'sideLabel' | 'moveHeading'
+    | 'Board'
+    | 'AnalysisBoard'
+    | 'canFlip'
+    | 'endingDescription'
+    | 'sideLabel'
+    | 'moveHeading'
   > & { readonly id?: string };
   readonly suggest: GameCompanion['suggest'];
 };

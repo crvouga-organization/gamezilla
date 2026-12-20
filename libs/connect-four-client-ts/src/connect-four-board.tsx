@@ -13,7 +13,7 @@ import {
 import { FourInLine } from '@pkgs/game-board-ui-client-ts/four-in-line';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, onCleanup } from 'solid-js';
+import { createMemo, createSignal, onCleanup, untrack } from 'solid-js';
 import {
   animateDrops,
   confirmDrop,
@@ -42,51 +42,42 @@ type BoardProps = {
   popMode?: boolean | undefined;
   suggested?: string | null | undefined;
   testId: string;
-  onDrop: (column: number) => void;
-};
-
-type PendingDrop = {
-  readonly base: string;
-  readonly syncKey: number | undefined;
-  readonly game: ConnectFour;
+  onDrop: (column: number, pop: boolean) => void;
 };
 
 function createOptimisticDrop(props: BoardProps, baseGame: () => ConnectFour) {
   const frame = useOptionalFramePort();
   const timers = useOptionalTimers();
-  const [pending, setPending] = createSignal<PendingDrop | null>(null);
+  const syncKey = createMemo(() => props.syncKey);
+  const interactive = createMemo(() => props.interactive);
+  const [optimistic, setPending] = createSignal<ConnectFour | null>(() => {
+    baseGame();
+    syncKey();
+    interactive();
+    return null;
+  });
   let stop = (): void => undefined;
   onCleanup(() => stop());
-  const optimistic = createMemo(() => {
-    const held = pending();
-    return held !== null &&
-      held.base === props.position &&
-      held.syncKey === props.syncKey
-      ? held.game
-      : null;
-  });
   const game = createMemo(() => optimistic() ?? baseGame());
   const drop = (column: number): void => {
+    const pop = props.popMode === true;
     if (!frame?.synchronizedWithPaint || timers === undefined) {
-      props.onDrop(column);
+      props.onDrop(column, pop);
       return;
     }
     const next = playStep(game(), {
-      kind: props.popMode === true ? 'pop' : 'drop',
+      kind: pop ? 'pop' : 'drop',
       column,
     });
     if (next === null) {
-      props.onDrop(column);
+      props.onDrop(column, pop);
       return;
     }
-    const base = props.position;
-    const syncKey = props.syncKey;
-    setPending({ base, syncKey, game: next });
+    setPending(next);
     stop();
     stop = afterPaint(frame, timers, () => {
       stop = () => undefined;
-      if (props.position !== base || props.syncKey !== syncKey) return;
-      props.onDrop(column);
+      if (untrack(optimistic) === next) props.onDrop(column, pop);
     });
   };
   return { optimistic, game, drop };
@@ -118,7 +109,7 @@ export function ConnectFourBoard(props: BoardProps): JSX.Element {
     <FourInLine
       testId={props.testId}
       game={game()}
-      revision={props.position}
+      revision={`${props.position}:${props.syncKey ?? ''}:${popActive()}`}
       latest={latest()}
       popMode={popActive()}
       poppableColumns={poppable()}

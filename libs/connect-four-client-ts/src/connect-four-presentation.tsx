@@ -8,6 +8,7 @@ import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { connectFourCompanionTip } from './connect-four-companion';
 import {
+  ConnectFourAnalysisBoard,
   ConnectFourGameBoard,
   connectFourFrame,
   connectFourHistoryVariant,
@@ -52,6 +53,7 @@ export const connectFourPresentation: GameClientPresentation = {
   ruleReminder: () => t`Four in a row counts across, down, or diagonally.`,
   goal: () => t`Line up four discs in a row before your opponent does.`,
   Board: ConnectFourGameBoard,
+  AnalysisBoard: ConnectFourAnalysisBoard,
   sideLabel: (side) => (side === 'white' ? t`Red circle` : t`Yellow diamond`),
   historyPositionKey(position) {
     const game = decodeConnectFour(position);

@@ -33,9 +33,10 @@ function LineBoard(
 ): JSX.Element {
   const { source, lastAction, position, canPlay, play, path, suggestion } =
     untrack(() => props.line);
+  const Board = source.game.AnalysisBoard ?? source.game.Board;
   const viewer = () => props.seat ?? source.viewer ?? 'white';
   return (
-    <source.game.Board
+    <Board
       position={position()}
       suggested={suggestion()?.action}
       lastAction={lastAction()}

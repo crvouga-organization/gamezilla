@@ -197,15 +197,18 @@ function CompletedLine(props: { round: Rehearsal }) {
   );
 }
 
-export function RehearsalBoard(props: {
+type RehearsalBoardProps = {
   source: AnalysisSource;
   round: Rehearsal;
   exit: () => void;
   archive?: boolean | undefined;
   saving?: boolean | undefined;
-}): JSX.Element {
+};
+
+export function RehearsalBoard(props: RehearsalBoardProps): JSX.Element {
   const { source, round } = untrack(() => props);
   const game = source.game;
+  const Board = game.AnalysisBoard ?? game.Board;
   const [attempt, setAttempt] = createSignal(0);
   const retry = () => {
     round.retry();
@@ -225,7 +228,7 @@ export function RehearsalBoard(props: {
   return (
     <>
       <RecallPrompt round={round} player={game.sideLabel(round.player)} />
-      <game.Board
+      <Board
         position={round.position()}
         suggested={round.revealed() ? round.expected()?.action : undefined}
         lastAction={round.lastAction()}
