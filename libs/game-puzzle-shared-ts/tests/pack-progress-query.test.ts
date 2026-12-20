@@ -1,13 +1,47 @@
 import { expect, test } from 'bun:test';
+import { puzzleContentPackProgress } from '@libs/game-puzzle-shared-ts/attempt-query';
+import { ATTEMPT_TABLES } from '@libs/game-puzzle-shared-ts/attempt-tables';
 import { CONTENT_PAGE_SIZE } from '@libs/game-puzzle-shared-ts/content-query-scope';
+import { createEmulatesPostgresTestClient } from '@pkgs/db-schema-postgres-server-ts/emulates-postgres-test-client';
+import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
+import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
 import type { ContentFixture } from './content-fixture';
 import {
   contentQueryRunner,
   withContentQueryFixture,
 } from './content-query-fixture';
+import { rowsOf } from './query-rows';
 
 const stamp = '2026-10-23T00:00:00.000Z';
+
+test('a player opening their first pack gets empty progress on Postgres', async () => {
+  const { sqlClient } = await createEmulatesPostgresTestClient('first_pack');
+  try {
+    await reconcilePostgresSchema(
+      sqlClient,
+      registerTables(ATTEMPT_TABLES),
+      sqlClient.dbScope
+    );
+    const result = await puzzleContentPackProgress.run(
+      {
+        db: { query: rowsOf(sqlClient) },
+        env: {
+          actorId: 'alice',
+          deviceId: 'alice-phone',
+          accountId: null,
+          isAnon: true,
+          now: () => new Date(stamp),
+        },
+      },
+      { gameId: 'pile' }
+    );
+    expect(result['puzzle_content_attempts']).toEqual([]);
+    expect(result['puzzle_content_completions']).toEqual([]);
+  } finally {
+    await sqlClient.disconnect();
+  }
+});
 
 async function seedAttempt(
   fixture: ContentFixture,

@@ -306,7 +306,7 @@ export const puzzleContentPackProgress = defineQuery({
           WHERE owner_id = ${actor} AND game_id = ${gameId}
             AND pack_revision_id LIKE ${bundled} AND mode = 'ordinary'
         ) AS ranked ON ranked.attempt_id = puzzle_content_attempts.id
-        WHERE ranked.recency = 1 OR ${unfinishedBy(actor)}
+        WHERE CAST(ranked.recency AS BIGINT) = 1 OR ${unfinishedBy(actor)}
         ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
       `),
       ctx.db.query(
