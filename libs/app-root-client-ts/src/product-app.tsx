@@ -96,6 +96,28 @@ function createTabWarmer(
   };
 }
 
+function prefetchInStages(
+  warmTabs: () => Promise<void>,
+  pool: ReturnType<typeof useSyncEnginePool>,
+  subs: ReturnType<typeof useAppSubs>,
+  disposed: () => boolean
+): Promise<void> {
+  return stageTabImports(
+    [
+      warmTabs,
+      () =>
+        ENGLISH_MESSAGES.load().then(({ messages }) =>
+          i18n.load('en', messages)
+        ),
+      () => pool.mutationRegistry(),
+      () =>
+        CREATE_MUTATION_CLIENT.load().then((m) => m.prefetchMutationCapture()),
+      () => subs.prefetch(),
+    ],
+    disposed
+  );
+}
+
 function PrefetchAfterOpening(props: {
   readonly installPerfAssertions: boolean;
   readonly onOpened: () => void;
@@ -124,14 +146,10 @@ function PrefetchAfterOpening(props: {
   );
   const runPrefetch = (): void => {
     if (disposed) return;
-    void Promise.allSettled([
-      ENGLISH_MESSAGES.load().then(({ messages }) => i18n.load('en', messages)),
-      pool.mutationRegistry(),
-      CREATE_MUTATION_CLIENT.load().then((m) => m.prefetchMutationCapture()),
-      warmTabs().then(() => (disposed ? undefined : subs.prefetch())),
-    ]).then(() => {
+    void prefetchInStages(warmTabs, pool, subs, () => disposed).then(() => {
+      if (disposed) return;
       reportAppPrefetched();
-      if (!disposed) props.onPrefetched();
+      props.onPrefetched();
     });
   };
   onSettled(() => {
