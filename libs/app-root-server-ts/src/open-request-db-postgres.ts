@@ -22,9 +22,10 @@ import sql, { type Sql, type Value } from '@pkgs/sql-root-shared-ts/sql';
 type StorageWork = SqlTx & Pick<SqlClient, 'prepare'>;
 type StorageJudge = ReturnType<typeof storageJudge>;
 
-function storageJudge() {
+function storageJudge(onStatement?: () => void) {
   const begin = () => beginSyncMeasurement('database');
   const answer = async <T>(work: () => Promise<T>): Promise<T> => {
+    onStatement?.();
     const finish = begin();
     try {
       const result = await work();
@@ -91,27 +92,38 @@ async function judgedTransaction<T>(
   }
 }
 
-function judgeStorage(client: PostgresSqlClient): PostgresSqlClient {
-  const judge = storageJudge();
+function judgeStorage(
+  client: PostgresSqlClient,
+  onStatement?: () => void
+): PostgresSqlClient {
+  const judge = storageJudge(onStatement);
   return {
     dbScope: client.dbScope,
     connect: () => client.connect(),
     disconnect: () => client.disconnect(),
     ...judgedStatements(client, judge),
-    transaction: (fn, mode) => judgedTransaction(client, judge, fn, mode),
+    transaction: async (fn, mode) => {
+      onStatement?.();
+      try {
+        return await judgedTransaction(client, judge, fn, mode);
+      } finally {
+        onStatement?.();
+      }
+    },
   };
 }
 
 async function openJudgedConnection(args: {
   readonly open: () => Promise<OpenPgClientResult>;
   readonly role: PgConnectionRole;
+  readonly onStatement?: (() => void) | undefined;
   readonly now: () => number;
 }): Promise<OpenPgClientResult> {
   const startedAt = args.now();
   const waitedMs = () => (args.role === 'primary' ? args.now() - startedAt : 0);
   try {
     const { client, sqlClient } = await args.open();
-    return { client, sqlClient: judgeStorage(sqlClient) };
+    return { client, sqlClient: judgeStorage(sqlClient, args.onStatement) };
   } catch (error) {
     if (args.role === 'primary')
       beginSyncMeasurement('database', waitedMs())(false);
@@ -125,6 +137,7 @@ export async function openRequestDb(
   options: {
     readonly now: () => number;
     readonly connections?: number;
+    readonly onStatement?: () => void;
     readonly expectedReads?: number | undefined;
   }
 ): Promise<RequestDb & { readonly ping: () => Promise<void> }> {
@@ -152,6 +165,7 @@ export async function openRequestDb(
         },
         role,
         now: options.now,
+        onStatement: options.onStatement,
       }),
   });
   const ping = async () => {

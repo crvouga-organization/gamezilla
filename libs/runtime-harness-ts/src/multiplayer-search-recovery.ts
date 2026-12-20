@@ -23,6 +23,9 @@ async function leavingCommand(ui: Driver): Promise<string> {
 async function stopSearch(ui: Driver): Promise<void> {
   if (await ui.get('multiplayer-stop').isVisible()) {
     try {
+      await ui
+        .get('multiplayer-stop')
+        .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
       await tap(ui, 'multiplayer-stop');
     } catch (error) {
       if (

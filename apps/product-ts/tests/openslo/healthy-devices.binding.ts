@@ -6,6 +6,7 @@ bindObjectives(
     spec: 'healthy-devices',
     slis: [
       'visits-without-a-crash',
+      'screens-download-without-error',
       'requests-that-reach-the-app',
       'screens-download-without-error',
       'device-storage-opens',

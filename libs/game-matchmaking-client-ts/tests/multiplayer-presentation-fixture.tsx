@@ -55,7 +55,9 @@ export const VIEWER = {
   opponentRating: '1500',
 };
 
-type Profiles = Readonly<Record<string, string | null | undefined>>;
+type Profiles = Readonly<
+  Record<string, string | { bot: string } | null | undefined>
+>;
 
 const DELETED_AT = '2026-11-26T21:44:20Z';
 
@@ -74,14 +76,20 @@ function profileTable(profiles: Profiles): Database {
   if (built) return built;
   const db = new Database(':memory:');
   db.run(
-    'CREATE TABLE profile (id TEXT PRIMARY KEY, username TEXT, deleted_at TEXT)'
+    'CREATE TABLE profile (id TEXT PRIMARY KEY, username TEXT, deleted_at TEXT, account_kind TEXT)'
   );
   for (const [id, username] of entries) {
-    db.run('INSERT INTO profile (id, username, deleted_at) VALUES (?, ?, ?)', [
-      id,
-      username ?? '',
-      username === null ? DELETED_AT : null,
-    ]);
+    db.run(
+      'INSERT INTO profile (id, username, deleted_at, account_kind) VALUES (?, ?, ?, ?)',
+      [
+        id,
+        username && typeof username === 'object'
+          ? username.bot
+          : (username ?? ''),
+        username === null ? DELETED_AT : null,
+        username && typeof username === 'object' ? 'synthetic' : null,
+      ]
+    );
   }
   profileTables.set(key, db);
   return db;
@@ -95,7 +103,7 @@ function profileRows<T extends Record<string, unknown>>(
   if (typeof id !== 'string') return [];
   return profileTable(profiles)
     .query<T, [string]>(
-      'SELECT id, username, deleted_at FROM profile WHERE id = ?'
+      'SELECT id, username, deleted_at, account_kind FROM profile WHERE id = ?'
     )
     .all(id);
 }

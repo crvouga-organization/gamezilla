@@ -113,6 +113,12 @@ async function decideCommand(
   const { nowMs, rules, decide } = deciding;
   if (!isLiveCommand(stored, rules, commandKind(args))) {
     const game = settleMultiplayerClock(stored, nowMs, rules);
+    if (
+      game !== stored &&
+      game.outcome !== 'ongoing' &&
+      (args.kind === 'abort' || args.kind === 'resign')
+    )
+      return game;
     return decide(game, ctx.env.actorId, nowMs, ctx.tx);
   }
   const rooms = ctx.env.rooms;

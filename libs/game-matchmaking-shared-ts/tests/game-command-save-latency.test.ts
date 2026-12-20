@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { abortMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/abort-multiplayer-mutation';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
 import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
@@ -154,6 +155,35 @@ test('a server ongoing multiplayer move reads the game once, skips matchmaking_o
       statements.filter((text) => text.includes('matchmaking_owners'))
     ).toEqual([]);
     expect(maxInFlightWrites).toBeGreaterThanOrEqual(2);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('Abort exactly at the opening deadline commits the missed move and frees both players', async () => {
+  const { db, env } = await openServerMoveFixture();
+  try {
+    await db.run(
+      sql`UPDATE chess_multiplayer_games SET time_control='5+0', clock_at_ms=${CASE_NOW_MS - 30000} WHERE id='game-1'`
+    );
+    const args = { spaceId: 'space-1', gameId: 'game-1', requestId: 'abort' };
+    await abortMultiplayerMutation.run({ tx: db, env }, args);
+    await abortMultiplayerMutation.run({ tx: db, env }, args);
+    expect(
+      await db.query(
+        sql<{
+          outcome: string;
+          reason: string | null;
+        }>`SELECT outcome,reason FROM chess_multiplayer_games`
+      )
+    ).toEqual([{ outcome: 'aborted', reason: 'first move missed' }]);
+    expect(
+      await db.query(
+        sql<{
+          id: string;
+        }>`SELECT id FROM matchmaking_owners WHERE available=${true}`
+      )
+    ).toHaveLength(2);
   } finally {
     await db.disconnect();
   }

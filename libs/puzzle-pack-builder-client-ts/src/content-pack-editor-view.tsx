@@ -300,11 +300,10 @@ function PackOrder(props: {
         <Show
           when={props.pack.count > 0}
           fallback={
-            <Empty
-              scope="section"
-              subject="puzzle"
+            <Entry
+              behavior="read"
               title={<Trans>No puzzles yet</Trans>}
-              body={
+              description={
                 <Trans>Add a published puzzle or create a new draft.</Trans>
               }
             />

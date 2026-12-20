@@ -32,8 +32,9 @@
       }
     },
     "stopping": {
-      "tags": ["play", "locked"],
+      "tags": ["play"],
       "on": {
+        "back": { "target": "menu", "actions": "menu" },
         "board.searching": { "guard": "sameTicket" },
         "board.setup": {},
         "success": "stopped",
@@ -71,6 +72,8 @@
     "submitting": {
       "tags": ["play", "locked", "dialog"],
       "on": {
+        "back": "playing",
+        "cancel": "playing",
         "board.playing": { "guard": "sameRound" },
         "board.finished": { "guard": "sameRound" },
         "board.locked": {},
@@ -81,8 +84,9 @@
       }
     },
     "accepted": {
-      "tags": ["play", "locked"],
+      "tags": ["play"],
       "on": {
+        "back": "returning",
         "board.playing": { "guard": "sameRound" },
         "board.locked": {},
         "board.finished": { "guard": "sameRound", "target": "returning" },

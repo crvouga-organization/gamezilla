@@ -86,6 +86,9 @@ const env: Readonly<Record<string, unknown>> = import.meta.env;
 export const COMPONENT_IDS_ENABLED: boolean =
   env['DEV'] === true || env['VITE_TEST_HOOKS'] === '1';
 
+export const TEST_PROBES_ENABLED =
+  COMPONENT_IDS_ENABLED && env['VITE_TEST_HOOKS'] !== '0';
+
 export function componentId(name: string): string | undefined {
   return COMPONENT_IDS_ENABLED ? name : undefined;
 }

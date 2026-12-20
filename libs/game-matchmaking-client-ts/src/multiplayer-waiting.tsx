@@ -13,6 +13,7 @@ import { createMemo, Match, Show, Switch } from 'solid-js';
 import { timeControlWords } from './time-control-name';
 
 export type MultiplayerSearchView = {
+  readonly watching?: boolean;
   readonly players: number;
   readonly gameName: string;
   readonly gameId: string;
@@ -28,56 +29,70 @@ function WaitingDescription(props: {
 }): JSX.Element {
   const count = () => props.search.players;
   return (
-    <Narrative purpose="citation" testId="multiplayer-waiting">
-      <Show
-        when={count() > 2}
-        fallback={
+    <Show
+      when={!props.search.watching}
+      fallback={
+        <Narrative purpose="citation" testId="multiplayer-watching-search">
+          <Trans>
+            Watching the host search for a {props.search.gameName} match.
+          </Trans>
+        </Narrative>
+      }
+    >
+      <Narrative purpose="citation" testId="multiplayer-waiting">
+        <Show
+          when={count() > 2}
+          fallback={
+            <Show
+              when={props.search.timeControl}
+              fallback={
+                <Trans>Looking for a {props.search.gameName} opponent.</Trans>
+              }
+            >
+              {(control) => (
+                <Trans>
+                  Looking for a {control()} {props.search.gameName} opponent.
+                </Trans>
+              )}
+            </Show>
+          }
+        >
           <Show
             when={props.search.timeControl}
             fallback={
-              <Trans>Looking for a {props.search.gameName} opponent.</Trans>
+              <Trans>
+                Looking for {count() - 1} other players for{' '}
+                {props.search.gameName}. A game needs {count()} players
+                including you.
+              </Trans>
             }
           >
             {(control) => (
               <Trans>
-                Looking for a {control()} {props.search.gameName} opponent.
+                Looking for {count() - 1} other players for{' '}
+                {props.search.gameName} at {control()}. A game needs {count()}{' '}
+                players including you.
               </Trans>
             )}
           </Show>
-        }
-      >
-        <Show
-          when={props.search.timeControl}
-          fallback={
-            <Trans>
-              Looking for {count() - 1} other players for{' '}
-              {props.search.gameName}. A game needs {count()} players including
-              you.
-            </Trans>
-          }
-        >
-          {(control) => (
-            <Trans>
-              Looking for {count() - 1} other players for{' '}
-              {props.search.gameName} at {control()}. A game needs {count()}{' '}
-              players including you.
-            </Trans>
-          )}
-        </Show>
-      </Show>
-    </Narrative>
+        </Show>{' '}
+        <Trans>
+          You may be matched with a bot. Automated players are marked Bot.
+        </Trans>
+      </Narrative>
+    </Show>
   );
 }
 
 /** The search's one command: stopping it, named so it is never read as stopping the space. */
 export function MultiplayerStopSearch(props: {
-  readonly offline: boolean;
+  readonly disabled: boolean;
   readonly onStop: () => Promise<void>;
 }): JSX.Element {
   return (
     <GameCommand
       intent="stop-search"
-      disabled={props.offline}
+      disabled={props.disabled}
       loadingLabel={<Trans>Stopping search…</Trans>}
       label={<Trans>Stop searching</Trans>}
       run={() => props.onStop()}
@@ -116,9 +131,17 @@ function WaitingDescriptionSlot(props: {
       when={!props.offline}
       fallback={
         <Narrative purpose="citation" testId="multiplayer-waiting-offline">
-          <Trans>
-            Your search is still open. Reconnect to see its progress or stop it.
-          </Trans>
+          <Show
+            when={props.search.watching}
+            fallback={
+              <Trans>
+                Your search can still find a match offline. Reconnect to see its
+                progress or stop it.
+              </Trans>
+            }
+          >
+            <Trans>Reconnect to see the host’s search progress.</Trans>
+          </Show>
         </Narrative>
       }
     >

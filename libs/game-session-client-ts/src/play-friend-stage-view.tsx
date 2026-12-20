@@ -204,6 +204,7 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
       >
         <Perspective viewer="spectator" />
       </Show>
+      <HeldActions session={props.session} />
       <GameResponse
         facts={bar.facts()}
         spent={bar.spent()}

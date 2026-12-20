@@ -131,3 +131,10 @@
 [data-quoridor-access] + [data-quoridor-notes] {
   min-block-size: var(--ui-control-size-md);
 }
+
+@media (max-width: 767px) {
+  [data-quoridor-coordinates] [data-component="SelectTrigger"] > p {
+    min-block-size: 2lh;
+    align-content: center;
+  }
+}

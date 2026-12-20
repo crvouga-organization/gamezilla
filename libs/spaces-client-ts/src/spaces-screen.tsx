@@ -18,7 +18,6 @@ import { useRequestStopSpace } from './stop-space-modal-provider';
 import { useSpacesListReady } from './use-spaces-list-ready';
 import { useSpacesLobby } from './use-spaces-lobby';
 import { useStartSpace } from './use-start-space';
-import { useStoppedSpaceIds } from './use-stopped-space-ids';
 
 const RecommendedSpacesSection = deferredComponent(
   () => import('./recommended-spaces-section'),
@@ -112,7 +111,6 @@ export function SpacesScreen(): JSX.Element {
   const startSpace = useOpenNewSpace();
   const listReady = useSpacesListReady();
   const lobby = useSpacesLobby();
-  const stoppedIds = useStoppedSpaceIds();
   const unheard = useUnheardRefusals();
   const { cardActions, renamingSpaceId, lastRenamingSpaceId, clearRenaming } =
     useSpacesCardActions();
@@ -133,7 +131,7 @@ export function SpacesScreen(): JSX.Element {
           filter() === 'active' ? <LobbyAccountAction /> : undefined
         }
         showDiscover
-        stoppedCount={stoppedIds.spaceIds().length}
+        showStopped
         stopped={
           filter() === 'stopped' ? (
             <StoppedTabContent openSpace={openSpace} />

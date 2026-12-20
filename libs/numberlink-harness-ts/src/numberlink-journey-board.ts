@@ -131,12 +131,14 @@ export async function observeNumberlinkJourneyRow(
   row: number,
   connected: boolean
 ): Promise<void> {
-  const label = await device.ui
-    .get(`numberlink-board-cell-${row * 3 + 1}`)
-    .attribute('aria-label');
   const expected = connected ? 'connected' : 'empty';
-  if (!label?.includes(expected))
+  const { ok, label } = await labelBecomes(
+    device,
+    `numberlink-board-cell-${row * 3 + 1}`,
+    expected
+  );
+  if (!ok)
     throw new Error(
-      `Numberlink row ${row + 1} did not keep its ${expected} drawing`
+      `Numberlink row ${row + 1} did not keep its ${expected} drawing. Received ${JSON.stringify(label)}`
     );
 }

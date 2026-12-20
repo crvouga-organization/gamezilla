@@ -178,7 +178,7 @@ test('the first move timer resumes independently of the unspent game clock', () 
   expect(clock('white')).toHaveTextContent('5:00');
   expect(view.requests).toEqual([]);
   view.advance(1);
-  expect(countdown).toHaveTextContent('Make your first move0');
+  expect(countdown).toHaveTextContent('Checking result…');
   expect(view.requests).toEqual([live.id]);
 });
 

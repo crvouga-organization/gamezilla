@@ -25,6 +25,7 @@ import {
 export function MultiplayerSearchingView(
   props: MultiplayerPlaceFrame & {
     readonly search: MultiplayerSearchView;
+    readonly devicePending?: boolean;
     readonly onStop: () => Promise<void>;
     /** Who is searching, for the seat under the waiting board. */
     readonly you?: MultiplayerSearchYou | undefined;
@@ -39,12 +40,14 @@ export function MultiplayerSearchingView(
       target={props.target}
       notices={props.notices}
       dock={
-        <PreparationStep task="stop-search">
-          <MultiplayerStopSearch
-            offline={props.offline === true}
-            onStop={props.onStop}
-          />
-        </PreparationStep>
+        <Show when={!props.search.watching}>
+          <PreparationStep task="stop-search">
+            <MultiplayerStopSearch
+              disabled={props.offline === true || props.devicePending === true}
+              onStop={props.onStop}
+            />
+          </PreparationStep>
+        </Show>
       }
     >
       <PlayConditions
@@ -55,7 +58,7 @@ export function MultiplayerSearchingView(
       />
       <MultiplayerWaiting
         search={props.search}
-        you={props.you}
+        you={props.search.watching ? undefined : props.you}
         offline={props.offline}
       />
       <Show when={props.offline !== true}>

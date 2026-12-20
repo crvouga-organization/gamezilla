@@ -9,6 +9,7 @@ import type {
 test('Find observes connection readiness after the multiplayer screen mounts', async () => {
   let mounted = false;
   let online = false;
+  let controlled = false;
   let accepted = false;
   const unused = (): never => {
     throw new Error('Unexpected gesture');
@@ -32,10 +33,14 @@ test('Find observes connection readiness after the multiplayer screen mounts', a
       key: unused,
       isVisible: async () => false,
       text: unused,
-      wait: unused,
+      wait: async (state) => {
+        expect(id).toBe('multiplayer-find');
+        expect(state).toBe('enabled');
+        controlled = online;
+      },
       tap: async () => {
         mounted = true;
-        accepted = online;
+        accepted = online && controlled;
       },
       expect: {
         visible: async () => {

@@ -48,11 +48,25 @@
 .status {
   min-width: 0;
   color: var(--ui-color-text-secondary);
+  & > span:last-child:not(:only-child) {
+    display: inline-block;
+    inline-size: min(100%, 11rem);
+    vertical-align: top;
+  }
 }
 
-@container editor-heading (max-width: 13rem) {
+@container editor-heading (max-width: 24rem) {
   .status {
     min-block-size: 2lh;
+    & > span:last-child:not(:only-child) {
+      display: block;
+    }
+  }
+}
+
+@container editor-heading (max-width: 11rem) {
+  .status {
+    min-block-size: 3lh;
   }
 }
 

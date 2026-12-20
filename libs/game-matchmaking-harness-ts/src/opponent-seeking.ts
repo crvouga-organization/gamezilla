@@ -271,6 +271,12 @@ async function towardsFindingStep(
     tapSpaceBarControl(c.ui, handle, 5_000)
   );
   c.log.saw(`tapped ${step} until ${c.log.elapsed()}`);
+  if (
+    (step === Handles.gameMenu(c.family) ||
+      step === Handles.gameChoice('multiplayer')) &&
+    (await c.ui.get(step).isVisible())
+  )
+    await c.ui.get(step).expect.hidden({ timeoutMs: 5_000 });
   if (step === 'game-back-stay') {
     await c.ui.get(step).expect.hidden({ timeoutMs: 5_000 });
     return true;

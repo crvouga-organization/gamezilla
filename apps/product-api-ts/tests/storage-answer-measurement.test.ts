@@ -140,21 +140,34 @@ test('a scheduled round is charged for no connection handshake before or after a
   };
   const readOne = sql<{ one: number }>`SELECT 1 AS one`;
 
+  let statements = 0;
   await withRoundConnection(
     {
-      open: () => openRoundDb(pg.url, clock),
+      open: () =>
+        openRoundDb(pg.url, clock, () => {
+          statements += 1;
+        }),
       dbScope,
       now: () => measured.clockMs,
       wait: async () => undefined,
     },
     async (db, pause) => {
       await db.query(readOne);
+      expect(statements).toBe(1);
       await pause(15_000);
+      expect(statements).toBe(1);
       await db.query(readOne);
+      expect(statements).toBe(2);
+      await db.transaction(async (tx) => {
+        expect(statements).toBe(3);
+        await tx.query(readOne);
+        expect(statements).toBe(4);
+      });
+      expect(statements).toBe(5);
     }
   );
 
-  expect(measured.outcomes).toEqual(['good', 'good']);
+  expect(measured.outcomes).toEqual(['good', 'good', 'good', 'good']);
 });
 
 test('reads spread over several connections are each judged once', async () => {
