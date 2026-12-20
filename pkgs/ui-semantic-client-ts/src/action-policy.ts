@@ -97,7 +97,7 @@ type Treatment = {
 const purposeTreatment = {
   primary: { intent: 'primary', variant: 'solid' },
   alternative: { intent: 'neutral', variant: 'outline' },
-  support: { intent: 'neutral', variant: 'ghost' },
+  support: { intent: 'primary', variant: 'ghost' },
   'request-removal': { intent: 'danger', variant: 'outline' },
   prerequisite: { intent: 'neutral', variant: 'ghost' },
 } as const satisfies Record<ActionPurpose, Treatment>;
@@ -177,7 +177,6 @@ const activations = {
     paddingY: 'md',
     paddingStart: 'lg',
   },
-  'open-space': { grow: true, shape: 'card' },
   'visit-space': { grow: true, width: 'full' },
   'insert-query': {
     direction: 'horizontal',

@@ -63,6 +63,11 @@ export type ErrorStateProps = ErrorStateRecovery & {
   copy?: ErrorStateCopy | undefined;
   /** Layout density. Defaults to `'fill'`. */
   variant?: ErrorStateLayout | undefined;
+  /**
+   * Start a `fill` failure at the top instead of the middle, where the same
+   * page's empty state sits, so the two do not trade places on a retry.
+   */
+  anchored?: boolean | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
 };
@@ -294,6 +299,7 @@ function ErrorDetails(props: {
 function ErrorStateFill(props: ErrorStateProps): JSX.Element {
   return (
     <StateBlock
+      anchored={props.anchored}
       variant="fill"
       role="alert"
       dataSet={{ component: 'ErrorState', ...props.dataSet }}

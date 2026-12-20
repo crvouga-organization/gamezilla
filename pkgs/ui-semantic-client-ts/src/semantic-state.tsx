@@ -209,6 +209,7 @@ type FailureProps = (ScopedState | { scope: 'application'; dataSet?: never }) &
 export function Failure(props: FailureProps): JSX.Element {
   const failure = () => (
     <ErrorState
+      anchored={props.scope === 'page'}
       variant={
         statePolicy(props.scope === 'application' ? 'page' : props.scope)
           .variant
