@@ -1,10 +1,41 @@
 import { expect, test } from 'bun:test';
 import { heartsFrame } from '@libs/hearts-client-ts/hearts-frame';
-import { handCards } from '@libs/hearts-client-ts/hearts-table-view';
+import {
+  handCards,
+  tableSeats,
+} from '@libs/hearts-client-ts/hearts-table-view';
 import {
   encodeHearts,
   INITIAL_HEARTS,
 } from '@libs/hearts-shared-ts/hearts-position';
+
+test('hand counts follow the trick winner when replaying the next lead', () => {
+  const position = {
+    ...INITIAL_HEARTS,
+    phase: 'play',
+    lead: 0,
+    plays: ['2C', '3C', '4C', '5C'],
+  } as const;
+  const board = {
+    orientation: 'red',
+    committed: [],
+    testId: 'table',
+    hand: null,
+  } as const;
+  expect(
+    tableSeats({ ...board, position }).map((seat) => seat.facts[0])
+  ).toEqual(['12 cards', '12 cards', '12 cards', '12 cards']);
+  const next = tableSeats({
+    ...board,
+    position: { ...position, plays: [...position.plays, '2S'] },
+  });
+  expect(next.map((seat) => seat.facts[0])).toEqual([
+    '12 cards',
+    '11 cards',
+    '12 cards',
+    '12 cards',
+  ]);
+});
 
 // regression: hearts-legal-spades-below-refused-diamonds
 test('following a spade puts the legal spade before a refused diamond', () => {

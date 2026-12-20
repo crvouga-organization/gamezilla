@@ -1,10 +1,13 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
+import {
+  type MatchRoomGame,
+  readinessWithdrawn,
+} from '@libs/game-matchmaking-shared-ts/match-room';
 
 export function matchingMultiplayerRoomGame(
   current:
-    | (Pick<MultiplayerGame, 'id' | 'revision'> &
-        Partial<Pick<MultiplayerGame, 'outcome'>>)
+    | (Pick<MatchRoomGame, 'id' | 'revision' | 'setup_ready'> &
+        Partial<Pick<MatchRoomGame, 'outcome'>>)
     | null,
   room: MatchRoomGame | null
 ): MatchRoomGame | null {
@@ -14,6 +17,7 @@ export function matchingMultiplayerRoomGame(
     (current.outcome === undefined ||
       current.outcome === 'ongoing' ||
       current.outcome === room.outcome) &&
+    (room.setup_ready === undefined || !readinessWithdrawn(current, room)) &&
     room.revision >= current.revision
     ? room
     : null;

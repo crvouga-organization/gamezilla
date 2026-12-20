@@ -14,6 +14,7 @@ import {
   gameBoardsOf,
   matchGameIdOf,
   matchResultFor,
+  matchSpeedOf,
 } from '@libs/game-matchmaking-shared-ts/profile-match-standings';
 import {
   type PersonScope,
@@ -259,15 +260,23 @@ function activityRunner(rules: TurnGames) {
 
 function leaderboardRunner(rules: TurnGames) {
   const gameOf = matchGameIdOf(rules);
+  const speedOf = matchSpeedOf(rules);
   return implementQuery(matchLeaderboard, {
     singleStatement: true,
     authorize: authorizeStats,
-    async run({ db }, { userId }) {
+    async run({ db }, { userId, filter }) {
       const rows = await readFinishedGames(db, userId);
       const matches = rows.map(finishedMatchOf);
+      if (filter) {
+        const selected = matches.filter(
+          (match) =>
+            speedOf(match) === filter.speed && gameOf(match) === filter.gameId
+        );
+        return { filter, overall: boardOf(selected, userId), games: [] };
+      }
       return {
-        overall: boardOf(matches),
-        games: gameBoardsOf(matches, gameOf),
+        overall: boardOf(matches, userId),
+        games: gameBoardsOf(matches, gameOf, userId, speedOf),
       };
     },
   });

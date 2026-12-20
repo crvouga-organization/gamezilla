@@ -34,6 +34,7 @@ const destination: Readonly<Record<string, GameMenuChoice['destination']>> = {
   [SHARED_GAME_SCREEN.vsHuman]: 'sharedPlay',
   [SHARED_GAME_SCREEN.vsBot]: 'practiceBot',
   [SHARED_GAME_SCREEN.matchmakingHome]: 'matchmaking',
+  [SHARED_GAME_SCREEN.tournaments]: 'tournaments',
   [SHARED_GAME_SCREEN.historyHome]: 'history',
   [SHARED_GAME_SCREEN.settings]: 'settings',
   study: 'study',

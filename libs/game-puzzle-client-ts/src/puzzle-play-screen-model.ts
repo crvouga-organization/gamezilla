@@ -14,6 +14,7 @@ import type { CompanionMood } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
+import type { SprintMode } from './puzzle-sprint';
 import type { PuzzleMoveWriting } from './use-puzzle-notation';
 
 export type PuzzlePlayCompanion = {
@@ -83,6 +84,8 @@ export type PuzzleSetupViewProps = {
   readonly onStart: () => void;
   /** Drop history and theme filters so every synced puzzle is eligible. */
   readonly onIncludeAllPuzzles: () => void;
+  readonly daily?: JSX.Element;
+  readonly onSprint?: ((mode: SprintMode) => void) | undefined;
   readonly notices?: JSX.Element;
   /** Test-only pick probe (hidden). */
   readonly probe?: JSX.Element;

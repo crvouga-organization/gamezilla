@@ -2,6 +2,7 @@ import {
   type ConnectFour,
   decodeConnectFour,
   dropDisc,
+  playStep,
   winningDrops,
 } from '@libs/connect-four-shared-ts/connect-four';
 import {
@@ -9,8 +10,16 @@ import {
   evaluateDrops,
 } from '@libs/connect-four-shared-ts/connect-four-bot';
 import { isDefaultConfig } from '@libs/connect-four-shared-ts/connect-four-config';
-import { formatRulesAction } from '@libs/connect-four-shared-ts/connect-four-steps';
+import {
+  type EndgameChoice,
+  exactEndgame,
+} from '@libs/connect-four-shared-ts/connect-four-endgame';
+import {
+  type ConnectFourStep,
+  formatRulesAction,
+} from '@libs/connect-four-shared-ts/connect-four-steps';
 import { evaluateVariantSteps } from '@libs/connect-four-shared-ts/connect-four-variant-bot';
+import { winningSteps } from '@libs/connect-four-shared-ts/connect-four-variants';
 import { t } from '@lingui/core/macro';
 import {
   type CompanionRemark,
@@ -22,7 +31,8 @@ import {
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { connectFourCompanionTip } from './connect-four-companion';
 
-type Choice = DropEvaluation & { readonly kind: 'pop' | 'drop' };
+type Choice = DropEvaluation & ConnectFourStep;
+type ReviewedChoice = Choice | EndgameChoice;
 function choicesFor(game: ConnectFour, quick: boolean): Choice[] {
   if (!isDefaultConfig(game.config)) return evaluateVariantSteps(game);
   return evaluateDrops(game, quick ? 3 : 5).map((drop) => ({
@@ -30,11 +40,18 @@ function choicesFor(game: ConnectFour, quick: boolean): Choice[] {
     kind: 'drop',
   }));
 }
-function choiceLabel(choice: Choice) {
+function choiceLabel(choice: ConnectFourStep) {
   const column = choice.column + 1;
   return choice.kind === 'pop' ? t`Pop column ${column}` : t`Column ${column}`;
 }
-function advantage(drop: DropEvaluation): number {
+function shortLabel(choice: ConnectFourStep) {
+  return choice.kind === 'pop'
+    ? t`Pop ${choice.column + 1}`
+    : String(choice.column + 1);
+}
+
+function advantage(drop: ReviewedChoice): number {
+  if (drop.forced === 'draw') return 0.5;
   if (drop.forced !== null) return drop.forced === 'win' ? 1 : 0;
   return 0.5 + 0.4 * Math.tanh(drop.score / 160);
 }
@@ -44,10 +61,7 @@ export function columnRatings(game: ConnectFour) {
     .sort((a, b) => a.column - b.column)
     .map((choice) => ({
       label: choiceLabel(choice),
-      short:
-        choice.kind === 'pop'
-          ? t`Pop ${choice.column + 1}`
-          : String(choice.column + 1),
+      short: shortLabel(choice),
       value: Math.round(100 * advantage(choice)),
       result:
         choice.forced === 'win'
@@ -59,9 +73,9 @@ export function columnRatings(game: ConnectFour) {
 }
 
 function classify(
-  choices: readonly DropEvaluation[],
-  best: DropEvaluation,
-  played: DropEvaluation,
+  choices: readonly ReviewedChoice[],
+  best: ReviewedChoice,
+  played: ReviewedChoice,
   loss: number
 ): MoveGrade {
   if (choices.length === 1) return 'forced';
@@ -80,22 +94,67 @@ function gradeByLoss(loss: number): MoveGrade {
   return loss < 0.05 ? 'excellent' : 'good';
 }
 
-function explainVariant(drop: Choice): string {
-  if (drop.forced === 'win')
-    return t`That completes the winning line for this round.`;
+export function alternateWin(game: ConnectFour, played: ConnectFourStep) {
+  const other = winningSteps(game).find(
+    (step) => step.column !== played.column || step.kind !== played.kind
+  );
+  if (!other) return '';
+  const column = other.column + 1;
+  return other.kind === 'pop'
+    ? t`Popping column ${column} also wins.`
+    : t`Dropping in column ${column} also wins.`;
+}
+
+function explainWin(game: ConnectFour, drop: Choice) {
+  if (drop.mateInPlies === 3)
+    return t`After any reply, you win the round by your next turn.`;
+  if (drop.mateInPlies !== 1) return t`Every legal reply completes your line.`;
+  const win =
+    game.connect === 5
+      ? t`That completes five in a row.`
+      : t`That completes four in a row.`;
+  return [win, alternateWin(game, drop)].filter(Boolean).join(' ');
+}
+
+function explainLoss(next: ConnectFour, drop: Choice) {
   if (drop.mateInPlies === 1)
     return t`The shift completes the opponent’s line.`;
-  if (drop.forced === 'loss') return t`The opponent can win on the next turn.`;
+  const reply = winningSteps(next)[0];
+  if (!reply) return t`The opponent can win on the next turn.`;
+  const column = reply.column + 1;
+  return reply.kind === 'pop'
+    ? t`The opponent can win by popping column ${column}.`
+    : t`The opponent can win by dropping in column ${column}.`;
+}
+
+function explainVariant(game: ConnectFour, drop: Choice): string {
+  if (drop.forced === 'win') return explainWin(game, drop);
+  const next = playStep(game, drop);
+  if (!next) return '';
+  if (drop.forced === 'loss') return explainLoss(next, drop);
+  if (next.result === 3 && game.config.targetWins > 1)
+    return t`The series ends in a draw at the round limit.`;
+  if (next.result === 3 || next.round !== game.round)
+    return t`This round ends in a draw.`;
   return drop.kind === 'pop'
     ? t`Removing the bottom disc shifts the entire column down.`
     : t`This drop leaves no immediate winning reply.`;
 }
 
-function explain(game: ConnectFour, drop: Choice): string {
-  if (!isDefaultConfig(game.config)) return explainVariant(drop);
+function explain(game: ConnectFour, drop: ReviewedChoice): string {
+  if (!('mateInPlies' in drop)) {
+    if (drop.forced === 'win') return t`This move forces a win.`;
+    if (drop.forced === 'draw')
+      return t`This move secures a draw with best play.`;
+    return t`The opponent can force a win from here.`;
+  }
+  if (!isDefaultConfig(game.config)) return explainVariant(game, drop);
   const next = dropDisc(game, drop.column);
   if (!next) return '';
-  if (next.result === game.turn) return t`That completes four in a row.`;
+  if (next.result === game.turn)
+    return [t`That completes four in a row.`, alternateWin(game, drop)]
+      .filter(Boolean)
+      .join(' ');
   if (next.result === 3) return t`The last space fills the board for a draw.`;
   const reply = winningDrops(next)[0];
   if (reply !== undefined) {
@@ -132,13 +191,45 @@ function explainThreats(
   return t`Trace the diagonals through column ${column} and check which gaps can be filled next.`;
 }
 
+function exactChoices(choices: readonly EndgameChoice[]) {
+  const labels = (result: EndgameChoice['forced']) =>
+    choices
+      .filter((choice) => choice.forced === result)
+      .map(shortLabel)
+      .join(', ');
+  const wins = labels('win');
+  const draws = labels('draw');
+  const losses = labels('loss');
+  return [
+    t`With best play`,
+    wins && t`Win ${wins}`,
+    draws && t`Draw ${draws}`,
+    losses && t`Loss ${losses}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function reviewScore(played: ReviewedChoice) {
+  if (!('mateInPlies' in played)) {
+    if (played.forced === 'win') return t`Forced win`;
+    if (played.forced === 'draw') return t`Draw`;
+    return t`Forced loss`;
+  }
+  if (played.mateInPlies === null) return '';
+  return played.forced === 'win'
+    ? t`Winning line · ${played.mateInPlies} turns`
+    : t`Losing line · ${played.mateInPlies} turns`;
+}
+
 function verdictFor(
   game: ConnectFour,
   action: string,
   ply: number,
-  quick: boolean
+  mode: 'quick' | 'standard' | 'finished'
 ): MoveVerdict | null {
-  const choices = choicesFor(game, quick);
+  const exact = mode === 'finished' ? exactEndgame(game) : null;
+  const choices = exact ?? choicesFor(game, mode === 'quick');
   const best = choices[0];
   const played = choices.find(
     (drop) => formatRulesAction(game.config, drop) === action
@@ -149,6 +240,7 @@ function verdictFor(
   const grade = classify(choices, best, played, loss);
   const regret = isRegretted(grade);
 
+  const message = exact ? exactChoices(exact) : explain(game, played);
   const alternative = best.column + 1;
   return {
     ply,
@@ -156,12 +248,7 @@ function verdictFor(
     label: choiceLabel(played),
     grade,
     firstSeatShare: game.turn === 1 ? share : 1 - share,
-    score:
-      played.mateInPlies === null
-        ? ''
-        : played.forced === 'win'
-          ? t`Winning line · ${played.mateInPlies} turns`
-          : t`Losing line · ${played.mateInPlies} turns`,
+    score: reviewScore(played),
     accuracy: Math.round(100 * (1 - loss)),
     better: regret
       ? {
@@ -171,22 +258,20 @@ function verdictFor(
           reason: explain(game, best),
         }
       : null,
-    ...feedback(game, played, grade),
+    ...feedback(message, grade, regret),
   };
 }
 
 function feedback(
-  game: ConnectFour,
-  played: Choice,
-  grade: MoveGrade
+  message: string,
+  grade: MoveGrade,
+  regret: boolean
 ): Pick<MoveVerdict, 'message' | 'mood' | 'remarks'> {
-  const regret = isRegretted(grade);
   const mood = regret
     ? 'concerned'
     : grade === 'great'
       ? 'delighted'
       : 'pleased';
-  const message = explain(game, played);
   return {
     message,
     mood,
@@ -210,6 +295,12 @@ const review: GameCompanion['review'] = ({
   from = 0,
   quick = false,
 }) => {
+  const last = moves.at(-1);
+  const mode = quick
+    ? 'quick'
+    : last && decodeConnectFour(last.after).result !== 0
+      ? 'finished'
+      : 'standard';
   let ply = from;
   return {
     total: moves.length,
@@ -219,7 +310,7 @@ const review: GameCompanion['review'] = ({
       if (!move) return null;
       ply++;
       const action = move.action ?? String(Number(move.label) - 1);
-      return verdictFor(decodeConnectFour(move.before), action, ply, quick);
+      return verdictFor(decodeConnectFour(move.before), action, ply, mode);
     },
   };
 };
@@ -276,7 +367,7 @@ export const connectFourCompanion: GameCompanion = {
   },
   reading: () => ({
     mood: 'thinking',
-    message: t`Checking each drop and the replies it allows…`,
+    message: t`Checking each move and the replies it allows…`,
   }),
   recap: ({ verdicts, viewer }) => {
     const turning = verdicts.find(
@@ -286,12 +377,12 @@ export const connectFourCompanion: GameCompanion = {
       const ply = turning.ply;
       return {
         mood: 'curious',
-        message: t`Revisit drop ${ply}. Compare the threats before and after that move.`,
+        message: t`Revisit move ${ply}. Compare the threats before and after that move.`,
       };
     }
     return {
       mood: 'pleased',
-      message: t`Step through the drops to see how each player built up threats.`,
+      message: t`Step through the moves to see how each player built up threats.`,
     };
   },
 };

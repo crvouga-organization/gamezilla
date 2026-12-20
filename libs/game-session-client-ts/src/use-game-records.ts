@@ -1,41 +1,56 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import {
+  bothHaveMoved,
+  type MultiplayerGame,
+} from '@libs/game-matchmaking-shared-ts/game-state';
+import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
+import { decodeTurnTimes } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import {
   multiplayerOwner,
   multiplayerSides,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import {
   GameSessionHandsAttr,
-  ownGameSessionHand,
   ownPrivateChoices,
 } from '@libs/game-session-shared-ts/game-session-hands';
 import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
-import {
-  GameSessionSetupsAttr,
-  ownGameSessionSetup,
-} from '@libs/game-session-shared-ts/game-session-setup';
+import { GameSessionSetupsAttr } from '@libs/game-session-shared-ts/game-session-setup';
 import {
   type GameSession,
   type GameSessions,
   GameSessionsAttr,
+  gameSessionPersonSide,
 } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  GameSessionTimesAttr,
+  type TurnTime,
+} from '@libs/game-session-shared-ts/game-session-times';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
-import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
+import {
+  createQuery,
+  type QueryResult,
+} from '@pkgs/sync-engine-client-ts/create-query';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type {
   GamePositionRules,
+  GameRecordMetadata,
   GameSide,
   RecordedMove,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { isTurnRules } from '@pkgs/turn-game-shared-ts/game-rules';
-import { createMemo } from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
+import { useArchiveBookmarks } from './archive-bookmarks';
+
 export type GameHistoryRecord = {
   readonly id: string;
   readonly position: string;
   readonly participants: readonly {
     readonly side: GameSide;
     readonly person: string;
+    readonly remainingMs?: number | null | undefined;
+    readonly rating?: string | null | undefined;
+    readonly ratingChange?: number | null | undefined;
     readonly bot: boolean;
     readonly local: boolean;
   }[];
@@ -48,29 +63,113 @@ export type GameHistoryRecord = {
   readonly hand: string | null;
   readonly endedAt: string | null;
   readonly matched: boolean;
+  readonly hadStandIn?: boolean | undefined;
+  readonly rewound?: true | undefined;
+  readonly startedAt?: string | null;
+  readonly ratingPool?: string | undefined;
+  readonly pgn?: string;
+  readonly actions?: readonly string[];
+  readonly turnTimes?: readonly (TurnTime | null | undefined)[] | undefined;
+  readonly timeControl?: GameRecordMetadata['timeControl'];
+  readonly untimed?: boolean;
+  readonly clock?: string | undefined;
 };
 
-function finishedSessionsOnly(sessions: GameSessions): GameSessions {
-  const current = sessions.current;
-  const finishedCurrent =
-    current !== null &&
-    (current.status === 'completed' || current.status === 'cancelled')
-      ? current
-      : null;
-  return { history: sessions.history, current: finishedCurrent };
+function finished(game: GameSession) {
+  return game.status === 'completed' || game.status === 'cancelled';
 }
 
-type FinishedMatch = MultiplayerGame & { readonly updated_at?: string | null };
-export function useGameRecords(gameId: () => string) {
-  const myId = useMyId();
-  const rules = useTurnGames();
-  const local = useSpaceRoomSelector(GameSessionsAttr.from);
-  const finishedLocal = createMemo(() => finishedSessionsOnly(local()), {
-    equals: (prev, next) =>
-      prev.history === next.history && prev.current === next.current,
+type FinishedMatch = MultiplayerGame & {
+  readonly turn_times?: string | null;
+  readonly created_at?: string | null;
+  readonly updated_at?: string | null;
+};
+const MATCH_PAGE_SIZE = 100;
+
+function matchPool(namespace: string | undefined) {
+  if (namespace === undefined) return sql``;
+  return namespace === ''
+    ? sql`AND (time_control IS NULL OR time_control NOT LIKE ${'%/%'})`
+    : sql`AND (time_control IS NULL OR time_control LIKE ${namespace + '%'})`;
+}
+
+function savedFilter(ids: readonly string[] | null) {
+  if (ids === null) return sql``;
+  return sql`AND id IN (SELECT saved.atom FROM json_each(${JSON.stringify(ids)}) AS saved)`;
+}
+
+export function createFinishedMatches(
+  owner: Accessor<string>,
+  gameId: Accessor<string>,
+  filters: {
+    namespace: Accessor<string | undefined>;
+    saved: Accessor<readonly string[] | null>;
+  },
+  read: (query: Accessor<Sql<FinishedMatch>>) => QueryResult<FinishedMatch>
+) {
+  const scope = createMemo(() => ({
+    owner: owner(),
+    gameId: gameId(),
+    saved: filters.saved(),
+  }));
+  const [page, setPage] = createSignal<{
+    scope: ReturnType<typeof scope>;
+    size: number;
+  } | null>(null);
+  const limit = () => {
+    const current = page();
+    return current?.scope === scope() ? current.size : MATCH_PAGE_SIZE;
+  };
+  const matches = read(() => {
+    const id = owner();
+    return sql<FinishedMatch>`SELECT * FROM chess_multiplayer_games
+      WHERE (white_id = ${id} OR black_id = ${id} OR red_id = ${id} OR blue_id = ${id})
+        AND deleted_at IS NULL AND outcome <> 'ongoing'
+        ${matchPool(filters.namespace())} ${savedFilter(filters.saved())}
+      ORDER BY updated_at DESC, id ASC LIMIT ${limit() + 1}`;
   });
-  const localSetups = useSpaceRoomSelector(GameSessionSetupsAttr.from);
-  const localHands = useSpaceRoomSelector(GameSessionHandsAttr.from);
+  const snapshot = createMemo<{
+    scope: ReturnType<typeof scope>;
+    rows: readonly FinishedMatch[];
+    hasMore: boolean;
+  }>((previous) => {
+    const current = scope();
+    if (matches.isLoading()) {
+      return previous?.scope === current
+        ? previous
+        : { scope: current, rows: [], hasMore: false };
+    }
+    const rows = matches.rows();
+    return {
+      scope: current,
+      rows: rows.slice(0, limit()),
+      hasMore: rows.length > limit(),
+    };
+  });
+  return {
+    rows: () => snapshot().rows,
+    isLoading: matches.isLoading,
+    hasMore: () => snapshot().hasMore,
+    loadMore: () => {
+      if (!matches.isLoading() && snapshot().hasMore)
+        setPage({ scope: scope(), size: limit() + MATCH_PAGE_SIZE });
+    },
+  };
+}
+
+function indexByGame<T extends { game_id: string }>(
+  rows: Accessor<readonly T[]>
+) {
+  return createMemo(() => {
+    const index = new Map<string, T>();
+    for (const row of rows()) {
+      if (!index.has(row.game_id)) index.set(row.game_id, row);
+    }
+    return index;
+  });
+}
+
+function usePrivateMatchData(myId: Accessor<string>) {
   const ownSetups = createQuery(
     () => sql<{
       game_id: string;
@@ -85,121 +184,215 @@ export function useGameRecords(gameId: () => string) {
     }>`SELECT game_id, hand FROM chess_multiplayer_hands
     WHERE owner_id = ${myId()} AND deleted_at IS NULL`
   );
-  const matches = createQuery(
-    () => sql<FinishedMatch>`SELECT * FROM chess_multiplayer_games
-    WHERE (white_id = ${myId()} OR black_id = ${myId()} OR red_id = ${myId()} OR blue_id = ${myId()}) AND deleted_at IS NULL
-    ORDER BY created_at DESC, id ASC LIMIT 100`
-  );
-  const records = createMemo(() => {
-    const gameRules = rules.byId(gameId());
-    const owned = customRecords(finishedLocal(), {
-      setups: localSetups(),
-      hands: localHands(),
-      gameRules,
-      myId: myId(),
-    });
-    const remote = matchedRecords(matches.rows(), {
-      gameRules,
-      setups: ownSetups.rows(),
-      hands: ownHands.rows(),
-    });
-    return [
-      ...owned.reverse(),
-      ...remote,
-    ] satisfies readonly GameHistoryRecord[];
-  });
-  const statistics = createMemo(() => countResults(records(), myId()));
-  const isLoading = createMemo(
-    () => matches.isLoading() || ownSetups.isLoading() || ownHands.isLoading()
-  );
-  return { records, statistics, isLoading };
+  return {
+    ownSetups: indexByGame(ownSetups.rows),
+    ownHands: indexByGame(ownHands.rows),
+    loadingPrivate: () => ownSetups.isLoading() || ownHands.isLoading(),
+  };
 }
 
-type OwnedRow = { readonly game_id: string };
-
-function matchedRecords(
-  matches: readonly FinishedMatch[],
-  context: {
-    readonly gameRules: GamePositionRules;
-    readonly setups: readonly (OwnedRow & { readonly setup: string })[];
-    readonly hands: readonly (OwnedRow & { readonly hand: string })[];
-  }
-): GameHistoryRecord[] {
-  return matches
-    .filter(
-      (g) => context.gameRules.recognizes(g.fen) && g.outcome !== 'ongoing'
-    )
-    .map((g) => ({
-      id: g.id,
-      position: g.fen,
-      participants: multiplayerSides(g).map((side) => ({
-        side,
-        person: multiplayerOwner(g, side),
-        bot: false,
-        local: false,
-      })),
-      ...matchedResult(g),
-      reason: g.reason ?? '',
-      moves: isTurnRules(context.gameRules)
-        ? context.gameRules.moves(g.fen, g.pgn, [])
-        : [],
-      setup: context.setups.find((row) => row.game_id === g.id)?.setup ?? null,
-      hand: context.hands.find((row) => row.game_id === g.id)?.hand ?? null,
-      endedAt: g.updated_at ?? null,
-      matched: true,
-    }));
+function useFinishedSessions() {
+  const local = useSpaceRoomSelector(GameSessionsAttr.from);
+  return createMemo<GameSessions>(
+    () => {
+      const { history, current } = local();
+      return {
+        history,
+        current: current && finished(current) ? current : null,
+      };
+    },
+    {
+      equals: (prev, next) =>
+        prev.history === next.history && prev.current === next.current,
+    }
+  );
 }
 
-function customRecords(
-  sessions: GameSessions,
-  context: {
-    readonly setups: ReturnType<typeof GameSessionSetupsAttr.from>;
-    readonly hands: ReturnType<typeof GameSessionHandsAttr.from>;
-    readonly gameRules: GamePositionRules;
-    readonly myId: string;
+function useSpaceRecords(gameId: () => string) {
+  const myId = useMyId();
+  const rules = useTurnGames();
+  const spaceGames = useFinishedSessions();
+  const localSetups = useSpaceRoomSelector(GameSessionSetupsAttr.from);
+  const localHands = useSpaceRoomSelector(GameSessionHandsAttr.from);
+  const times = useSpaceRoomSelector(GameSessionTimesAttr.from);
+  const bookmarks = useArchiveBookmarks(myId, gameId);
+  function privateData(g: GameSession) {
+    const owner = myId();
+    const own = gameSessionPersonSide(g, owner);
+    const hands = localHands();
+    return {
+      setup: own === null ? null : (localSetups()[g.id]?.[own] ?? null),
+      privateChoices: ownPrivateChoices(hands, g, owner),
+      hand: own === null ? null : (hands[g.id]?.hands[own] ?? null),
+    };
   }
-): GameHistoryRecord[] {
-  return [
-    ...sessions.history,
-    ...(sessions.current === null ? [] : [sessions.current]),
-  ]
-    .filter(
-      (g) =>
-        context.gameRules.recognizes(g.fen) &&
-        (g.status === 'completed' || g.status === 'cancelled')
-    )
-    .map((g) => ({
+  function localRecord(
+    g: GameSession,
+    gameRules: GamePositionRules
+  ): GameHistoryRecord | undefined {
+    if (!finished(g) || !gameRules.recognizes(g.fen)) return;
+    const actions = g.moves.map((move) => move.uci);
+    return {
       id: g.id,
       position: g.fen,
       participants: g.sides.map((side) => ({
         side,
         person: g[side].person,
+        remainingMs: g.remaining[side],
         bot: g[side].kind === 'bot',
         local: g[side].kind === 'local',
       })),
       ...customResult(g),
       reason: g.outcomeReason || g.outcome,
-      moves: isTurnRules(context.gameRules)
-        ? context.gameRules.moves(
-            g.fen,
-            '',
-            g.moves.map((move) => move.uci)
-          )
-        : [],
-      setup: ownGameSessionSetup(
-        GameSessionSetupsAttr(context.setups),
-        g,
-        context.myId
-      ),
-      privateChoices: ownPrivateChoices(context.hands, g, context.myId),
-      hand: ownGameSessionHand(
-        GameSessionHandsAttr(context.hands),
-        g,
-        context.myId
-      ),
+      moves: isTurnRules(gameRules) ? gameRules.moves(g.fen, '', actions) : [],
+      ...privateData(g),
       endedAt: g.endedAt === null ? null : new Date(g.endedAt).toISOString(),
       matched: false,
-    }));
+      rewound: g.rewound,
+      hadStandIn: g.hadStandIn,
+      actions,
+      turnTimes: g.minutes > 0 ? times()[g.id] : undefined,
+      ...sessionClock(g),
+    };
+  }
+  const spaceRecord = (game: GameSession) =>
+    localRecord(game, rules.forPosition(game.fen));
+  return {
+    myId,
+    rules,
+    localRecord,
+    space: { bookmarks, spaceGames, spaceRecord },
+  };
+}
+
+export function useTournamentRecords(gameId: () => string) {
+  return useSpaceRecords(gameId).space;
+}
+
+export function useGameRecords(gameId: () => string) {
+  const { myId, rules, localRecord, space } = useSpaceRecords(gameId);
+  const { bookmarks } = space;
+  const { ownSetups, ownHands, loadingPrivate } = usePrivateMatchData(myId);
+  const matches = createFinishedMatches(
+    myId,
+    gameId,
+    {
+      namespace: () => rules.capability(gameId(), 'matchmaking')?.namespace,
+      saved: bookmarks.matched,
+    },
+    createQuery
+  );
+  const owned = createMemo(() => {
+    const { current, history } = space.spaceGames();
+    const gameRules = rules.byId(gameId());
+    const sessions = current ? [...history, current] : history;
+    return sessions
+      .flatMap((game) => localRecord(game, gameRules) ?? [])
+      .reverse();
+  });
+  const remote = createMemo(() =>
+    matchedRecords(
+      matches.rows(),
+      rules.byId(gameId()),
+      ownSetups(),
+      ownHands()
+    )
+  );
+  const records = createMemo(() => {
+    const all = [...owned(), ...remote()];
+    return newestFirst(bookmarks.active() ? all.filter(bookmarks.has) : all);
+  });
+  const isLoading = createMemo(() => matches.isLoading() || loadingPrivate());
+  return {
+    records,
+    ...space,
+    isLoading,
+    hasMore: matches.hasMore,
+    loadMore: matches.loadMore,
+  };
+}
+
+export function newestFirst<T extends { readonly endedAt: string | null }>(
+  records: T[]
+): T[] {
+  const timestamp = (record: T) => {
+    const time = Date.parse(record.endedAt ?? '');
+    return Number.isFinite(time) ? time : Number.NEGATIVE_INFINITY;
+  };
+  return records.sort((a, b) => timestamp(b) - timestamp(a));
+}
+
+function matchedResult(
+  outcome: Exclude<MultiplayerGame['outcome'], 'ongoing'>,
+  sides: readonly GameSide[]
+): Pick<GameHistoryRecord, 'result' | 'winners'> {
+  if (outcome === 'aborted') return { result: outcome, winners: [] };
+  if (outcome === 'draw') return { result: outcome, winners: sides };
+  return { result: 'won', winners: [outcome] };
+}
+
+function matchedMoves(game: FinishedMatch, rules: GamePositionRules) {
+  const moves = isTurnRules(rules) ? rules.moves(game.fen, game.pgn, []) : [];
+  const turnTimes =
+    moves.length === game.revision
+      ? decodeTurnTimes(game.turn_times, moves.length)
+      : undefined;
+  return { moves, turnTimes };
+}
+
+function matchedRecords(
+  matches: readonly FinishedMatch[],
+  gameRules: GamePositionRules,
+  setups: ReadonlyMap<string, { setup: string }>,
+  hands: ReadonlyMap<string, { hand: string }>
+): GameHistoryRecord[] {
+  const records: GameHistoryRecord[] = [];
+  for (const g of matches) {
+    if (g.outcome === 'ongoing' || !gameRules.recognizes(g.fen)) continue;
+    const choice = matchChoiceOf(g.time_control);
+    const sides = multiplayerSides(g);
+    const started = bothHaveMoved(g);
+    records.push({
+      id: g.id,
+      position: g.fen,
+      participants: sides.map((side) => ({
+        side,
+        person: multiplayerOwner(g, side),
+        remainingMs: started ? g[`${side}_ms`] : undefined,
+        rating: g[`${side}_rating`],
+        ratingChange: g[`${side}_rating_diff`],
+        bot: false,
+        local: false,
+      })),
+      ...matchedResult(g.outcome, sides),
+      reason: g.reason ?? '',
+      ...matchedMoves(g, gameRules),
+      setup: setups.get(g.id)?.setup ?? null,
+      hand: hands.get(g.id)?.hand ?? null,
+      endedAt: g.updated_at ?? null,
+      startedAt: g.created_at ?? null,
+      ratingPool: choice?.ratingPool,
+      matched: true,
+      untimed: choice?.clock === null,
+      pgn: g.pgn,
+      timeControl: choice?.clock ?? null,
+      clock: choice?.clock?.id.split('/').at(-1),
+    });
+  }
+  return records;
+}
+
+function sessionClock(game: GameSession) {
+  if (game.minutes === 0) return { untimed: true, timeControl: null };
+  return {
+    untimed: false,
+    timeControl: {
+      minutes: game.minutes,
+      incrementSeconds: game.increment,
+      daysPerMove: 0,
+    },
+    clock: `${game.minutes}+${game.increment}`,
+  };
 }
 
 function customResult(
@@ -210,31 +403,4 @@ function customResult(
   return game.outcome === 'draw' || winners.length === 0
     ? { result: 'draw', winners: game.sides }
     : { result: 'won', winners };
-}
-
-function matchedResult(
-  game: MultiplayerGame
-): Pick<GameHistoryRecord, 'result' | 'winners'> {
-  if (game.outcome === 'aborted') return { result: 'aborted', winners: [] };
-  if (game.outcome === 'draw')
-    return { result: 'draw', winners: multiplayerSides(game) };
-  return game.outcome === 'ongoing'
-    ? { result: 'aborted', winners: [] }
-    : { result: 'won', winners: [game.outcome] };
-}
-
-function countResults(records: readonly GameHistoryRecord[], myId: string) {
-  let wins = 0;
-  let losses = 0;
-  let draws = 0;
-  for (const game of records) {
-    const side =
-      game.participants.find((participant) => participant.person === myId)
-        ?.side ?? null;
-    if (side === null || game.result === 'aborted') continue;
-    if (game.result === 'draw') draws++;
-    else if (game.winners.includes(side)) wins++;
-    else losses++;
-  }
-  return { wins, losses, draws };
 }

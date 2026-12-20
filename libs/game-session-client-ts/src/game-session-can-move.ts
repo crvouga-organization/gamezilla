@@ -1,4 +1,13 @@
+import { gameSessionPlayingSide } from '@libs/game-session-shared-ts/game-session-state';
 import type { GameSessionFrameModel } from './use-game-session-screen';
+
+function canPlayLive(model: GameSessionFrameModel): boolean {
+  return (
+    model.canPlay() &&
+    !model.submitting() &&
+    (model.canSubmit() || model.movesWait())
+  );
+}
 
 export function livePlayerSide(
   model: GameSessionFrameModel,
@@ -6,15 +15,17 @@ export function livePlayerSide(
 ) {
   const game = model.current();
   const side = model.mySide();
-  return review.live() &&
-    game?.status === 'active' &&
-    side !== null &&
-    !game.standIns.includes(side) &&
-    model.canPlay() &&
-    !model.submitting() &&
-    (model.canSubmit() || model.movesWait())
-    ? side
-    : null;
+  if (
+    !review.live() ||
+    game?.status !== 'active' ||
+    side === null ||
+    game.standIns.includes(side) ||
+    !canPlayLive(model)
+  )
+    return null;
+  return game.awaiting.length === 0 && game[game.turn].kind === 'local'
+    ? gameSessionPlayingSide(game, model.myId())
+    : side;
 }
 
 export function gameSessionCanMove(

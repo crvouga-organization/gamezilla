@@ -1,9 +1,13 @@
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import type {
+  CellHighlight,
+  Square,
+} from '@pkgs/chess-board-core-shared-ts/types';
 import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
 import { useOptionalFramePort, useTimers } from '@pkgs/clock-client-ts/solid';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { getLayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
 import { useOptionalBreakpoint } from '@pkgs/ui-root-client-ts/theme-context';
+import { CSS_VAR_COLORS } from '@pkgs/ui-root-shared-ts/css-vars';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
@@ -14,7 +18,7 @@ import {
   untrack,
 } from 'solid-js';
 import { createBoardController } from '../chess-board-controller';
-import { ChessBoardFrame } from '../chess-board-frame/index';
+import { OptionalChessBoardFrame } from '../chess-board-frame/index';
 import { ChessBoardView } from '../chess-board-view/index';
 import { ChessBoardGuidance } from './guidance';
 import { ChessBoardLayout } from './layout';
@@ -61,7 +65,6 @@ export function ChessBoard(input: ChessBoardProps): JSX.Element {
     () => (props.onSelectionChange ? ctrl.model.interaction().selected : null),
     (square) => untrack(() => props.onSelectionChange)?.(square)
   );
-  const board = () => <ChessBoardView props={props} ctrl={ctrl} />;
   return (
     <ChessBoardLayout
       fitSquare={props.fitSquare}
@@ -72,23 +75,37 @@ export function ChessBoard(input: ChessBoardProps): JSX.Element {
         </Show>
       }
     >
-      <Show
-        when={
-          props.showCoordinates &&
-          props.coordinatePlacement?.startsWith('outside-')
+      <OptionalChessBoardFrame
+        orientation={props.orientation}
+        placement={
+          props.showCoordinates ? props.coordinatePlacement : undefined
         }
-        fallback={board()}
       >
-        <ChessBoardFrame
-          orientation={props.orientation}
-          ranks={props.coordinatePlacement === 'outside-end' ? 'end' : 'start'}
-        >
-          {board()}
-        </ChessBoardFrame>
-      </Show>
+        <ChessBoardView props={props} ctrl={ctrl} />
+      </OptionalChessBoardFrame>
     </ChessBoardLayout>
   );
 }
+
+const studyBrushes = {
+  green: { arrow: 'primary', ring: CSS_VAR_COLORS.success },
+  red: { arrow: 'danger', ring: CSS_VAR_COLORS.destructive },
+  blue: { arrow: 'secondary', ring: CSS_VAR_COLORS.info },
+  yellow: { arrow: 'alt', ring: CSS_VAR_COLORS.reward },
+};
+
+export type StudyMark = {
+  readonly from: Square;
+  readonly to: Square | null;
+  readonly color: keyof typeof studyBrushes;
+};
+
+const brushColors = {
+  primary: 'green',
+  danger: 'red',
+  secondary: 'blue',
+  alt: 'yellow',
+} as const;
 
 type Position = Pick<
   ChessBoardProps,
@@ -112,6 +129,8 @@ type Position = Pick<
         activity: 'study' | 'practice';
         variantStudy?: boolean | undefined;
         candidates: readonly { from: Square; to: Square }[];
+        markings?: readonly StudyMark[] | undefined;
+        onMark?: ((mark: StudyMark) => void) | undefined;
         interactive: boolean;
         onMove: NonNullable<ChessBoardProps['onMove']>;
       }
@@ -140,8 +159,16 @@ function annotations(position: Position) {
         suggestions: position.suggestions,
       });
     case 'practice':
-    case 'study':
       return position.candidates.map(({ from, to }) => ({ from, to }));
+    case 'study': {
+      const arrows = (position.markings ?? []).flatMap(({ from, to, color }) =>
+        to ? [{ from, to, color: studyBrushes[color].arrow }] : []
+      );
+      const candidates = position.candidates.filter(
+        ({ from, to }) => !arrows.some((a) => a.from === from && a.to === to)
+      );
+      return [...candidates, ...arrows];
+    }
     case 'match':
     case 'lesson':
       return position.guide
@@ -159,20 +186,6 @@ function annotationPermission(activity: ChessActivity) {
   return undefined;
 }
 
-function positionGuidance(
-  activity: ChessActivity,
-  screen:
-    | ReturnType<NonNullable<ReturnType<typeof useOptionalBreakpoint>>>
-    | undefined
-) {
-  return guidancePolicy(
-    activity,
-    screen === undefined || screen === 'mobile'
-      ? 'mobile'
-      : getLayoutMode(screen)
-  );
-}
-
 function premoveSeat(props: Position, enabled: boolean) {
   return props.activity === 'match' && !props.onBrowse && enabled
     ? props.player
@@ -187,15 +200,40 @@ function acceptsInput(props: Position, player: ReturnType<typeof premoveSeat>) {
   );
 }
 
+function studyHighlights(position: Position) {
+  if (position.activity !== 'study' || !position.markings) return;
+  const highlights: Partial<Record<Square, CellHighlight>> = {};
+  for (const { from, to, color } of position.markings) {
+    if (to === null)
+      highlights[from] = { color: studyBrushes[color].ring, ring: true };
+  }
+  return highlights;
+}
+
+function studyGesture(position: Position): ChessBoardProps['onUserMark'] {
+  if (position.activity !== 'study' || !position.onMark) return;
+  const forward = position.onMark;
+  return (from, to, brush) =>
+    forward({ from, to: from === to ? null : to, color: brushColors[brush] });
+}
+
+function usePositionGuidance(props: Position) {
+  const breakpoint = useOptionalBreakpoint();
+  return createMemo(() => {
+    const screen = props.activity === 'solve' ? breakpoint?.() : undefined;
+    return guidancePolicy(
+      props.activity,
+      screen === undefined || screen === 'mobile'
+        ? 'mobile'
+        : getLayoutMode(screen)
+    );
+  });
+}
+
 /** A synchronized chess position with explicit ownership of input, study annotations and replay. */
 export function ChessPosition(props: Position): JSX.Element {
-  const breakpoint = useOptionalBreakpoint();
-  const guidance = createMemo(() =>
-    positionGuidance(
-      props.activity,
-      props.activity === 'solve' ? breakpoint?.() : undefined
-    )
-  );
+  const onUserMark = createMemo(() => studyGesture(props));
+  const guidance = usePositionGuidance(props);
   const settings = createMemo(() =>
     chessBoardLookProps(props.preferences, {
       animated: !('progression' in props) || props.progression !== 'jump',
@@ -213,7 +251,7 @@ export function ChessPosition(props: Position): JSX.Element {
     <ChessBoard
       fen={props.fen}
       fenSyncKey={props.fenSyncKey}
-      variantStudy={props.activity === 'study' && props.variantStudy}
+      variantStudy={'variantStudy' in props && props.variantStudy}
       orientation={props.orientation}
       interactive={acceptsInput(props, seat())}
       onBrowse={props.onBrowse}
@@ -221,12 +259,14 @@ export function ChessPosition(props: Position): JSX.Element {
       onSelectionChange={props.onSelectionChange}
       lastMove={props.lastMove}
       arrows={annotations(props)}
+      cellHighlights={studyHighlights(props)}
       cellFeedback={
         props.activity === 'solve'
           ? puzzleBoardFeedback(props.marks)
           : undefined
       }
       enableUserArrows={annotationPermission(props.activity)}
+      onUserMark={onUserMark()}
       arrival={props.arrival}
       sound={'silent' in props && props.silent ? false : undefined}
       endSound={puzzle() ? undefined : false}

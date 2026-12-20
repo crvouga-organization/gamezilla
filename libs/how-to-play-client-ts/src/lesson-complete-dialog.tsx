@@ -17,14 +17,14 @@ import { Show } from 'solid-js';
 import type { LessonStep } from './lesson';
 
 export function PracticeNext(props: {
-  readonly last: boolean;
+  readonly courseComplete: boolean;
   readonly onNext: () => void;
 }): JSX.Element {
   const { t } = useLingui();
   return (
     <Action
       scope="step"
-      label={props.last ? t`View syllabus` : t`Next lesson`}
+      label={props.courseComplete ? t`View syllabus` : t`Next lesson`}
       task="continue-lesson"
       run={props.onNext}
       dataSet={{ testid: 'practice-next' }}
@@ -34,14 +34,15 @@ export function PracticeNext(props: {
 
 export function PracticeSecondaryActions(props: {
   readonly complete: boolean;
-  readonly last: boolean;
+  readonly courseComplete: boolean;
+  readonly retryLabel?: string | undefined;
   readonly onRetry: () => void;
   readonly onLeave: () => void;
 }): JSX.Element {
   const { t } = useLingui();
   return (
     <>
-      <Show when={!props.complete || !props.last}>
+      <Show when={!props.complete || !props.courseComplete}>
         <Action
           scope="choice"
           purpose="alternative"
@@ -54,7 +55,9 @@ export function PracticeSecondaryActions(props: {
       <Action
         scope="choice"
         purpose="alternative"
-        label={props.complete ? t`Restart` : t`Restart lesson`}
+        label={
+          props.retryLabel ?? (props.complete ? t`Restart` : t`Restart lesson`)
+        }
         task="restart"
         dataSet={{ testid: 'practice-retry' }}
         run={props.onRetry}
@@ -87,7 +90,8 @@ function LessonCompleteAlerts(props: {
 function LessonCompleteActions(props: {
   readonly open: boolean;
   readonly watching: boolean;
-  readonly last: boolean;
+  readonly courseComplete: boolean;
+  readonly retryLabel?: string | undefined;
   readonly onRetry: () => void;
   readonly onLeave: () => void;
 }): JSX.Element {
@@ -104,7 +108,8 @@ function LessonCompleteActions(props: {
         <Section purpose="heading">
           <PracticeSecondaryActions
             complete
-            last={props.last}
+            courseComplete={props.courseComplete}
+            retryLabel={props.retryLabel}
             onRetry={props.onRetry}
             onLeave={props.onLeave}
           />
@@ -126,13 +131,13 @@ type LessonCompleteProps = {
   readonly saveFailed: boolean;
   readonly onRetrySave: () => void;
   readonly onNext: () => void;
+  readonly retryLabel?: string | undefined;
   readonly onRetry: () => void;
   readonly onLeave: () => void;
 };
 
 export function LessonCompleteDialog(props: LessonCompleteProps): JSX.Element {
   const { t } = useLingui();
-  const last = () => props.index + 1 === props.total;
   const heading = () =>
     props.courseComplete ? t`Course complete!` : t`Lesson complete!`;
   const progress = () =>
@@ -160,14 +165,18 @@ export function LessonCompleteDialog(props: LessonCompleteProps): JSX.Element {
       }
       next={
         <Show when={props.state.open() && !props.watching}>
-          <PracticeNext last={last()} onNext={props.onNext} />
+          <PracticeNext
+            courseComplete={props.courseComplete}
+            onNext={props.onNext}
+          />
         </Show>
       }
       alternatives={
         <LessonCompleteActions
           open={props.state.open()}
           watching={props.watching}
-          last={last()}
+          courseComplete={props.courseComplete}
+          retryLabel={props.retryLabel}
           onRetry={props.onRetry}
           onLeave={props.onLeave}
         />

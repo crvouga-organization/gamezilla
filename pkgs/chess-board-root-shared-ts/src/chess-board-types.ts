@@ -1,3 +1,4 @@
+import type { ShapeBrush } from '@pkgs/chess-board-core-shared-ts/board-shapes';
 import type {
   BoardArrow,
   BoardOrientation,
@@ -76,6 +77,10 @@ export type ChessBoardProps = {
   cellHighlights?: Partial<Record<Square, CellHighlight>> | undefined;
   arrows?: readonly BoardArrow[] | undefined;
   enableUserArrows?: boolean | undefined;
+  /** Forward committed marks to their owner instead of toggling a temporary shape. */
+  onUserMark?:
+    | ((from: Square, to: Square, brush: ShapeBrush) => void)
+    | undefined;
   onUserArrowsChange?: ((arrows: readonly BoardArrow[]) => void) | undefined;
   /**
    * Piece slides (default on). Always off under the OS / browser "reduce

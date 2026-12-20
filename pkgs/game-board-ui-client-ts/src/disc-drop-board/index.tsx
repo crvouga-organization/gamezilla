@@ -30,6 +30,8 @@ export type DiscDropBoardProps = {
   readonly poppableColumns?: readonly number[] | undefined;
   readonly lastCell?: number | undefined;
   readonly chosen?: number | null | undefined;
+  /** An explicit companion recommendation on a read-only position. */
+  readonly reviewColumn?: number | undefined;
   readonly animated?: boolean | undefined;
   readonly label: string;
   /**
@@ -89,7 +91,7 @@ export function DiscDropBoard(props: DiscDropBoardProps): JSX.Element {
   const thumbnail = useGameBoardPreview();
   const promptLine = (): boolean => props.prompt !== undefined && !thumbnail();
   let root: HTMLDivElement | undefined;
-  const input = createBoardInput(props, () => root);
+  const input = createBoardInput(props, () => root, thumbnail);
   createFinishReveal(
     () => props.finished === true && !thumbnail(),
     () => root
@@ -246,7 +248,8 @@ function createBoardPreview(props: DiscDropBoardProps) {
 
 function createBoardInput(
   props: DiscDropBoardProps,
-  root: () => HTMLDivElement | undefined
+  root: () => HTMLDivElement | undefined,
+  thumbnail: () => boolean
 ) {
   const { preview, setPreview, hoverPreview, aimPreview } =
     createBoardPreview(props);
@@ -256,8 +259,11 @@ function createBoardInput(
     Array.from({ length: props.columns }, (_, n) => n)
   );
   const target = createMemo(() => {
-    const column = preview() ?? focused() ?? props.chosen ?? null;
-    return props.interactive && column !== null && column >= 0
+    if (thumbnail() || props.finished) return null;
+    const column = props.interactive
+      ? (preview() ?? focused() ?? props.chosen)
+      : props.reviewColumn;
+    return column != null && column >= 0 && column < props.columns
       ? landing(props, column)
       : null;
   });
@@ -527,7 +533,9 @@ function ColumnFill(props: {
         <DropMarker
           board={props.board}
           column={props.column}
-          previewed={props.previewed}
+          previewed={
+            props.previewed && (props.board.interactive || !props.board.popMode)
+          }
         />
       </Show>
       <For each={props.rows()}>

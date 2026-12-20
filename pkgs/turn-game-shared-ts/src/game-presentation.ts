@@ -30,13 +30,14 @@ export type GameBoardProps = {
     | undefined;
   readonly simulation?: GameSimulationControls | undefined;
   readonly position: string;
+  /** Public moves through the displayed position. */
+  readonly playedMoves?: readonly RecordedMove[] | undefined;
+  readonly completedReplay?: boolean | undefined;
   /**
    * The action that reached `position`, as the game writes it, so a board
    * can mark the last move even when it opens part-way through a game;
    * `null` or absent before the first move or where it is not known.
    */
-  /** Public moves through the displayed position. */
-  readonly playedMoves?: readonly RecordedMove[] | undefined;
   readonly lastAction?: string | null | undefined;
   readonly orientation: GameSide;
   /** Seat eligible to plan a reply. Only interactive grants permission to submit. */
@@ -90,6 +91,7 @@ export type GameSetupBoardProps = {
   readonly testId: string;
 };
 export type PracticeLine = {
+  readonly onSolved?: () => void;
   readonly position: string;
   readonly actions: readonly string[];
   readonly title: string;
@@ -126,14 +128,19 @@ export type GamePresentation<View = unknown> = {
   readonly canFlip: boolean;
   readonly id: string;
   readonly Board: (props: GameBoardProps) => View;
+  readonly AnalysisBoard?: (props: GameBoardProps) => View;
   readonly SetupBoard?: (props: GameSetupBoardProps) => View;
   readonly sideLabel: (side: GameSide) => string;
   readonly frame: GameFrame<View>;
   readonly endingDescription: (reason: string) => string | undefined;
+  readonly teamResultLabel?: (position: string) => string | undefined;
   readonly rulesDrawDescription?: (position: string) => string | undefined;
   readonly timeoutDrawDescription?: (flagged: GameSide) => string;
   readonly endingLabel: (reason: string) => string;
   readonly refusalDescription?: (reason: string) => string | undefined;
+  readonly historyNumberedMoves?: boolean;
+  readonly historyPositionKey?: (position: string) => string | undefined;
+  readonly historyVariant?: (position: string) => string;
   readonly moveHeading?: () => string;
   readonly cues: GameCues;
 };

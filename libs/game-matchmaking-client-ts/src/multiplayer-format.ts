@@ -55,6 +55,7 @@ export function dailyClockParts(ms: number): DailyClockParts {
 
 export function dailyClockStepMs(ms: number): number {
   const parts = dailyClockParts(ms);
+  if (parts.unit === 'days' && ms <= DAY_MS) return ms - (DAY_MS - MINUTE_MS);
   const unit =
     parts.unit === 'days' ? HOUR_MS : parts.unit === 'hours' ? MINUTE_MS : 1000;
   return ((Math.max(1, ms) - 1) % unit) + 1;

@@ -1,5 +1,8 @@
 import { expect, mock, spyOn, test } from 'bun:test';
-import type { Classroom } from '@libs/how-to-play-client-ts/classroom';
+import type {
+  Classroom,
+  SkillResult,
+} from '@libs/how-to-play-client-ts/classroom';
 import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
 import { ClassroomView } from '@libs/how-to-play-client-ts/tour';
 import {
@@ -74,17 +77,20 @@ const LESSON: GameLesson = [
   },
 ];
 
-function mountSharedClassroom(options: {
+type SharedClassroomOptions = {
   readonly watching: boolean;
   readonly board: () => LessonAttempt | null;
   readonly onChoose?: (id: string | null) => void;
   readonly onChange?: (change: LessonChange) => void;
   readonly completed?: (id: string) => boolean;
+  readonly reviewStatus?: Classroom['reviewStatus'];
   readonly onFinish?: (id: string) => void;
   readonly saveFailed?: () => boolean;
   readonly cues?: GameCues;
   readonly onCue?: (cue: GameCue) => void;
-}) {
+};
+
+function mountSharedClassroom(options: SharedClassroomOptions) {
   const { clock, timers } = createHarnessClock();
   const room: Classroom = {
     board: options.board,
@@ -92,6 +98,7 @@ function mountSharedClassroom(options: {
     choose: options.onChoose ?? (() => undefined),
     change: options.onChange ?? (() => undefined),
     completed: options.completed ?? (() => false),
+    reviewStatus: options.reviewStatus,
     finish: options.onFinish ?? (() => undefined),
     saveFailed: options.saveFailed,
   };
@@ -134,6 +141,30 @@ function mountSharedClassroom(options: {
     finish: () => setSpeaking(false),
   });
 }
+
+test('completed skill checks update their badge and retry action after an unaided solve', () => {
+  const [status, update] = createSignal<SkillResult>('assisted');
+  const view = mountSharedClassroom({
+    watching: false,
+    board: () => null,
+    completed: () => true,
+    reviewStatus: status,
+  });
+  try {
+    const badge = () => view.getByTestId('practice-lesson-2').textContent;
+    expect(view.getByTestId('practice-lesson-1').textContent).toContain(
+      'Completed'
+    );
+    expect(badge()).toContain('Review again');
+    expect(view.getByTestId('practice-review')).toBeTruthy();
+    update('clean');
+    flush();
+    expect(badge()).toContain('Solved unaided');
+    expect(view.queryByTestId('practice-review')).toBeNull();
+  } finally {
+    view.unmount();
+  }
+});
 
 function expectSpectatorSyllabus(
   host: ReturnType<typeof mountSharedClassroom>,

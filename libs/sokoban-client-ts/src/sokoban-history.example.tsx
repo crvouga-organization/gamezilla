@@ -10,7 +10,7 @@ import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { sokobanPuzzleFrame } from './sokoban-game-client';
-import { SokobanPlayerView } from './sokoban-player';
+import { SokobanPlayerView, SokobanReview } from './sokoban-player';
 
 function StoryWayOn(props: {
   opened: string;
@@ -188,6 +188,7 @@ function HistoryPlayer(props: {
 }
 
 type HistoryProps = {
+  actions?: readonly string[] | undefined;
   definition: string;
   state: string;
   disabled: boolean;
@@ -261,6 +262,15 @@ export function SokobanHistory(props: HistoryProps) {
           stack={run.stack}
           onAction={run.onAction}
           onOpenLibrary={props.onOpenLibrary}
+        />
+      }
+      support={
+        <SokobanReview
+          definition={props.definition}
+          state={run.stack.state()}
+          actions={props.actions}
+          onAction={run.onAction}
+          disabled={props.disabled}
         />
       }
       controls={

@@ -7,10 +7,11 @@ import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-p
 import { numberlinkSeedPacks } from '@libs/numberlink-shared-ts/numberlink-seed-packs';
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { numberlinkContentFrame } from './numberlink-content-frame';
 import { NumberlinkPlayer } from './numberlink-player';
+import { NumberlinkReview } from './numberlink-replay';
 
 const { rules } = numberlinkPuzzleContent;
 type ShippedPuzzle = (typeof numberlinkSeedPacks)[number]['puzzles'][number];
@@ -66,6 +67,13 @@ function CatalogAttempt(
       complete={rules.complete(props.definition, state())}
       played={state() !== played(entry.puzzle, false)}
       figures={figures(props.definition, state())}
+      support={
+        <NumberlinkReview
+          definition={props.definition}
+          state={state()}
+          disabled={props.disabled}
+        />
+      }
       next={
         entry.next === undefined ? undefined : { title: entry.next, open: fn() }
       }
@@ -118,6 +126,116 @@ function catalogStory(packIndex: number, position: number, solved = false) {
 
 /** The first five-by-five board of the first pack, ready to draw. */
 export const FirstThreads: Story = { ...catalogStory(0, 9) };
+
+const blocked = catalogStory(0, 9);
+
+export const CheckPaths: Story = {
+  ...blocked,
+  args: {
+    ...blocked.args,
+    state: JSON.stringify({
+      paths: [
+        {
+          pairId: 'B',
+          cells: [
+            { x: 2, y: 2 },
+            { x: 2, y: 1 },
+            { x: 2, y: 0 },
+          ],
+        },
+      ],
+    }),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const check = await canvas.findByRole('button', { name: 'Check paths' });
+    check.focus();
+    await userEvent.keyboard('{Enter}');
+    const dialog = within(
+      await canvas.findByRole('dialog', { name: 'Path check' })
+    );
+    await expect(
+      dialog.getByText(/Pair 1 is cut off. Try shortening path 2/)
+    ).toBeVisible();
+    await userEvent.click(dialog.getByTestId('numberlink-review-close'));
+    await expect(args.onAction).not.toHaveBeenCalled();
+    await expect(check).toBeVisible();
+  },
+};
+
+export const CheckEmptySpace: Story = {
+  ...blocked,
+  args: {
+    ...blocked.args,
+    state: JSON.stringify({
+      paths: [
+        {
+          pairId: 'D',
+          cells: [
+            { x: 1, y: 3 },
+            { x: 1, y: 4 },
+            { x: 2, y: 4 },
+          ],
+        },
+      ],
+    }),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Check paths' })
+    );
+    const dialog = within(
+      await canvas.findByRole('dialog', { name: 'Path check' })
+    );
+    await expect(
+      dialog.getByText(/A5 needs a way in and a way out/)
+    ).toBeVisible();
+    await userEvent.click(dialog.getByTestId('numberlink-review-close'));
+    await expect(args.onAction).not.toHaveBeenCalled();
+    await expect(
+      canvas.getByRole('button', { name: 'C5: path 4, unfinished' })
+    ).toBeVisible();
+  },
+};
+
+export const ReviewPaths: Story = {
+  ...catalogStory(0, 9, true),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('game-result-close'));
+    const review = await canvas.findByRole('button', { name: 'Review paths' });
+    review.focus();
+    await userEvent.keyboard('{Enter}');
+    const dialog = within(
+      await canvas.findByRole('dialog', { name: 'Your solution' })
+    );
+    const button = (name: string) => dialog.getByRole('button', { name });
+    const joined = () =>
+      dialog.queryAllByRole('button', { name: /endpoint .*, connected$/ });
+    await expect(joined()).toHaveLength(0);
+    await expect(button('Previous path')).toBeDisabled();
+    button('Next path').focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(joined()).toHaveLength(2);
+    await userEvent.click(button('Show last path'));
+    await expect(joined()).toHaveLength(8);
+    await expect(button('Next path')).toBeDisabled();
+    await userEvent.click(button('Show only the current path'));
+    await expect(joined()).toHaveLength(2);
+    await userEvent.click(button('Previous path'));
+    await expect(dialog.getByText(/Path 3 of 4/)).toBeVisible();
+    await userEvent.click(button('Show paths together'));
+    await expect(joined()).toHaveLength(6);
+    await userEvent.click(button('Show starting board'));
+    await expect(joined()).toHaveLength(0);
+    await userEvent.click(dialog.getByTestId('numberlink-review-close'));
+    await expect(args.onAction).not.toHaveBeenCalled();
+    await expect(
+      canvas.getAllByRole('button', { name: /endpoint .*, connected$/ })
+    ).toHaveLength(8);
+  },
+};
 
 /** A shipped open-field board, filled by its witness. */
 export const OpenFieldsSolved: Story = {

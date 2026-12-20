@@ -1,158 +1,15 @@
 import { expect, test } from 'bun:test';
 import type { GameClientRegistration } from '@libs/game-menu-client-ts/game-client';
-import { GameHomeScreenView } from '@libs/game-menu-client-ts/game-home-screen-view';
-import type { GameMenuPlace } from '@libs/game-menu-client-ts/game-menu-places';
 import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
 import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
-import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
-import {
-  AudioPlaybackProvider,
-  SoundsPreferenceProvider,
-} from '@pkgs/sounds-client-ts/solid';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
-import { GameCuePortProvider } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { SpeakingAvatarSpeaker } from '@pkgs/ui-root-client-ts/speaking-avatar';
-import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
-import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
-import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
-import { createSignal } from 'solid-js';
 import { practiceControls, previewWallWithKeyboard } from './lesson-controls';
+import { mountMenu } from './lesson-menu';
+import { memoryProgress } from './lesson-progress-fixture';
 import { present } from './present-value';
-
-function memoryProgress(initial: readonly string[] = []): {
-  readonly progress: ClassroomProgress;
-  readonly saved: Set<string>;
-} {
-  const saved = new Set<string>(initial);
-  const [version, setVersion] = createSignal(0);
-  return {
-    saved,
-    progress: {
-      completed: (id) => {
-        version();
-        return saved.has(id);
-      },
-      finish: (id) => {
-        saved.add(id);
-        setVersion((n) => n + 1);
-      },
-    },
-  };
-}
-
-function LessonMenu(props: {
-  game: GameClientRegistration;
-  speaker: SpeakingAvatarSpeaker | undefined;
-  kv: KvImplInMemory;
-  progress: ClassroomProgress | undefined;
-  audio: ReturnType<typeof createInMemoryAudioPlaybackPort>;
-  onCue: ((cue: GameCue) => void) | undefined;
-  place: GameMenuPlace;
-  onOpen: (place: GameMenuPlace) => void;
-  i18n: ReturnType<typeof setupI18n>;
-  clock: ReturnType<typeof createHarnessClock>['clock'];
-  timers: ReturnType<typeof createHarnessClock>['timers'];
-}) {
-  return (
-    <I18nProvider i18n={props.i18n}>
-      <ClockProvider clock={props.clock} timers={props.timers}>
-        <ThemeProvider
-          fixedLayout={{
-            width: props.game.family === 'light-cycles' ? 390 : 1440,
-            height: 900,
-          }}
-        >
-          <SurfaceStackProvider>
-            <AudioPlaybackProvider value={props.audio}>
-              <KvProvider value={props.kv}>
-                <SoundsPreferenceProvider>
-                  <GameCuePortProvider
-                    port={{ play: (cue) => props.onCue?.(cue) }}
-                  >
-                    <GameHomeScreenView
-                      gameId={props.game.id}
-                      speaker={props.speaker}
-                      progress={props.progress}
-                      cues={
-                        props.game.puzzleContent?.cues ??
-                        props.game.presentation?.cues
-                      }
-                      title={props.game.title}
-                      subtitle={props.game.caption}
-                      choices={[]}
-                      onChoose={() => {
-                        throw new Error('Unexpected shared game screen');
-                      }}
-                      lesson={props.game.lesson}
-                      place={props.place}
-                      onOpen={props.onOpen}
-                    />
-                  </GameCuePortProvider>
-                </SoundsPreferenceProvider>
-              </KvProvider>
-            </AudioPlaybackProvider>
-          </SurfaceStackProvider>
-        </ThemeProvider>
-      </ClockProvider>
-    </I18nProvider>
-  );
-}
-
-type MountMenuOptions = {
-  readonly speaker?: SpeakingAvatarSpeaker | undefined;
-  readonly kv?: KvImplInMemory | undefined;
-  readonly progress?: ClassroomProgress | undefined;
-  readonly audio?:
-    | ReturnType<typeof createInMemoryAudioPlaybackPort>
-    | undefined;
-  readonly onCue?: ((cue: GameCue) => void) | undefined;
-};
-
-function mountMenu(
-  game: GameClientRegistration,
-  options: MountMenuOptions = {}
-) {
-  const kv = options.kv ?? new KvImplInMemory();
-  const audio = options.audio ?? createInMemoryAudioPlaybackPort();
-  const { clock, timers } = createHarnessClock();
-  const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
-  return createSolidDomDriver({
-    clock,
-    pump: async () => {
-      clock.advance(10);
-      await Promise.resolve();
-    },
-    harness: {
-      createRoot: () => () => {
-        const [place, setPlace] = createSignal<GameMenuPlace>({
-          screen: 'home',
-        });
-        return (
-          <LessonMenu
-            game={game}
-            speaker={options.speaker}
-            kv={kv}
-            progress={options.progress}
-            audio={audio}
-            onCue={options.onCue}
-            place={place()}
-            onOpen={setPlace}
-            i18n={i18n}
-            clock={clock}
-            timers={timers}
-          />
-        );
-      },
-    },
-  });
-}
 
 // regression: quoridor-how-to-play-only-text
 test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
@@ -212,6 +69,7 @@ test('retrying a Quoridor wall discards the preview and lets the player place it
     await ui.launch();
     await ui.get('game-choice-how-to-play').tap();
     await ui.get('practice-lesson-1').tap();
+    await ui.get('practice-board-action-e2').wait('enabled');
     await ui.get('practice-board-action-e2').key('enter');
     await ui.get('practice-next').tap();
     await previewWallWithKeyboard(ui);
@@ -361,6 +219,7 @@ test('connect-four retries a refuted drop, confirms a forced win and restores ch
     await ui.get('practice-complete-dialog').wait('visible');
     expect(cues).toContain('puzzle-solved');
     expect([...store.saved]).toEqual(['edge-finish']);
+    expect(store.progress.reviewStatus?.('edge-finish')).toBe('assisted');
   } finally {
     await ui.close();
   }
@@ -462,6 +321,164 @@ test('Quoridor Hill compares all four routes and lets South rewind a complete ro
     expect(
       await ui.get('practice-board-action-d5').attribute('data-edge-right')
     ).toBe('false');
+  } finally {
+    await ui.close();
+  }
+});
+
+test('finishing the last lesson first revisits the missing lesson before returning to the syllabus', async () => {
+  const game = present(
+    GAME_CLIENT_DEFINITIONS.find((client) => client.id === 'chess'),
+    'chess'
+  );
+  const lesson = present(game.lesson, 'chess lesson');
+  const saved = lesson.slice(0, -1).filter((_, index) => index !== 2);
+  const store = memoryProgress(saved.map((step) => step.id));
+  const ui = mountMenu(game, { progress: store.progress });
+  try {
+    await ui.launch();
+    await ui.get('game-choice-how-to-play').tap();
+    await ui.get(`practice-lesson-${lesson.length}`).tap();
+    await ui.get('practice-prompt').wait('visible');
+    await present(practiceControls['chess']?.at(-1), 'last chess lesson')(ui);
+    await ui.get('practice-next').expect.text('Next lesson');
+    await ui.get('practice-next').tap();
+    await ui.get('practice-board-square-g1').key('enter');
+    await ui.get('practice-board-square-f3').key('enter');
+    await ui.get('practice-next').expect.text('View syllabus');
+    await ui.get('practice-next').tap();
+    await ui.get('practice-course-complete').wait('visible');
+    expect(store.saved.size).toBe(lesson.length);
+  } finally {
+    await ui.close();
+  }
+});
+
+test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
+  '%s skill check with a hint enters review until solved unaided',
+  async (id, game) => {
+    await GAME_DEFINITIONS.find(
+      (entry) => entry.id === id
+    )?.turnGame?.rules.prepare?.();
+    const lesson = present(game.lesson, id);
+    const index = lesson.findIndex((step) => step.challenge);
+    const check = present(lesson[index], 'first skill check');
+    const solve = present(practiceControls[id]?.[index], 'solution');
+    const store = memoryProgress();
+    const ui = mountMenu(game, { progress: store.progress });
+    try {
+      await ui.launch();
+      await ui.get('game-choice-how-to-play').tap();
+      const row = ui.get('practice-lesson-' + (index + 1));
+      await row.tap();
+      await ui.get('practice-hint').tap();
+      await solve(ui);
+      await ui.get('practice-complete-dialog').wait('visible');
+      await ui.get('practice-retry').expect.text('Retry without hints');
+      await ui.get('practice-syllabus').tap();
+      await row.expect.text('Review again', { exact: false });
+      expect(store.progress.reviewStatus?.(check.id)).toBe('assisted');
+      await ui.get('practice-review').tap();
+      await ui.get('practice-hint').expect.visible();
+      await solve(ui);
+      await ui.get('practice-complete-dialog').wait('visible');
+      await ui.get('practice-syllabus').tap();
+      await row.expect.text('Solved unaided', { exact: false });
+      expect(store.progress.reviewStatus?.(check.id)).toBe('clean');
+      expect(store.saved.size).toBe(1);
+      expect(await ui.get('practice-review').isVisible()).toBe(false);
+    } finally {
+      await ui.close();
+    }
+  },
+  45_000
+);
+
+test('connect-four lets players solve every extra defense without finishing the course lesson', async () => {
+  const game = present(
+    GAME_CLIENT_DEFINITIONS.find((client) => client.id === 'connect-four'),
+    'connect-four'
+  );
+  const store = memoryProgress();
+  const ui = mountMenu(game, {
+    progress: store.progress,
+    viewport: { width: 390, height: 844 },
+  });
+  const moves = [
+    'p6',
+    '7',
+    'p9',
+    '3',
+    'p5',
+    '5',
+    '6',
+    '4',
+    'p4',
+    '5',
+    'p6',
+    '7',
+    'p6',
+    '3',
+    '4',
+    '3',
+    'p7',
+    '2',
+  ];
+  try {
+    await ui.launch();
+    await ui.get('game-choice-how-to-play').tap();
+    await ui.get('practice-lesson-12').tap();
+    await ui.get('practice-series').tap();
+    await ui.get('series-board-column-4').tap();
+    await ui
+      .get('series-prompt')
+      .expect.text('drop in column 8', { exact: false });
+    for (const [index, move] of moves.entries()) {
+      if (index > 0) await ui.get('series-next').tap();
+      await ui.get('series-help').expect.text('Show hint');
+      if (move.startsWith('p')) await ui.get('series-board-pop').tap();
+      await ui.get('series-board-column-' + move.slice(-1)).tap();
+      await ui.get('series-help').expect.text('Try again');
+    }
+    await ui.get('series-close').tap();
+    expect(store.saved.size).toBe(0);
+    await ui.get('practice-board-column-4').tap();
+    await ui.get('practice-complete-dialog').wait('visible');
+    expect([...store.saved]).toEqual(['connect-five-gap']);
+  } finally {
+    await ui.close();
+  }
+});
+
+test('hearts Spot practice explains a lower discard and guides the second decision', async () => {
+  const game = present(
+    GAME_CLIENT_DEFINITIONS.find((client) => client.id === 'hearts'),
+    'hearts'
+  );
+  const store = memoryProgress();
+  const ui = mountMenu(game, {
+    progress: store.progress,
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    await ui.launch();
+    await ui.get('game-choice-how-to-play').tap();
+    await ui.get('practice-lesson-7').tap();
+    const prompt = ui.get('practice-prompt');
+    await ui.get('practice-board-card-JH').tap();
+    await prompt.expect.text('11 points', { exact: false });
+    await prompt.expect.text('14 points', { exact: false });
+    await ui.get('practice-board-card-AH').tap();
+    await prompt.expect.text('39 points', { exact: false });
+    expect(store.saved.size).toBe(0);
+    expect(await prompt.text()).not.toContain('eight of hearts');
+    await ui.get('practice-hint').tap();
+    await prompt.expect.text('Play the eight of hearts', { exact: false });
+    await ui.get('practice-board-card-3H').tap();
+    await prompt.expect.text('8♥', { exact: false });
+    await ui.get('practice-board-card-8H').tap();
+    await ui.get('practice-complete-dialog').wait('visible');
+    expect(store.progress.reviewStatus?.('spot-hearts')).toBe('assisted');
   } finally {
     await ui.close();
   }

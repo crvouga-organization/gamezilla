@@ -3,9 +3,11 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PEOPLE } from './game-frame-story.example';
 import {
+  createHistoryControls,
   type GameHistoryPlayer,
   type GameHistoryRow,
   GameHistoryScreenView,
+  type HistoryData,
 } from './game-history-screen-view';
 
 const NOW = 1_700_000_000_000;
@@ -65,6 +67,20 @@ const meta = {
   id: 'screens-history-games',
   title: 'Screens/Space/History/Games',
   component: GameHistoryScreenView,
+  render: (args) => {
+    const controls = createHistoryControls();
+    return (
+      <GameHistoryScreenView
+        controls={controls}
+        loading={args.loading}
+        statistics={args.statistics}
+        records={args.records}
+        denial={args.denial}
+        onPlay={args.onPlay}
+        onSelect={args.onSelect}
+      />
+    );
+  },
   tags: ['autodocs'],
   parameters: {
     appRouter: true,
@@ -76,9 +92,9 @@ const meta = {
     records: RECORDS,
     onSelect: fn(),
   },
-} satisfies Meta<typeof GameHistoryScreenView>;
+} satisfies Meta<HistoryData>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 /** Finished games, newest first, under the person's wins, losses and draws. */
 export const Populated: Story = {};

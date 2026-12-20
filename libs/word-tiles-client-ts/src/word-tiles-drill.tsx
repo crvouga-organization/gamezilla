@@ -1,16 +1,47 @@
-import { parseAction } from '@libs/word-tiles-shared-ts/word-tiles-action';
+import {
+  type PlacedLetter,
+  parseAction,
+} from '@libs/word-tiles-shared-ts/word-tiles-action';
 import { evaluatePlacement } from '@libs/word-tiles-shared-ts/word-tiles-placement';
 import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
 import {
   encodePuzzle,
+  type WordTilesPuzzle,
+  withinInventory,
   wordTilesPuzzleContent,
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
+import type { ScoringPlay } from '@libs/word-tiles-shared-ts/word-tiles-review';
+import { changeSetting } from '@libs/word-tiles-shared-ts/word-tiles-settings';
 import { t } from '@lingui/core/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createMemo, createSignal, Show } from 'solid-js';
-import { useWordTilesLexicon } from './use-word-tiles-lexicon';
+import type { WordTilesDraft } from './word-tiles-draft';
 import { WordTilesPuzzlePlayerView } from './word-tiles-puzzle-player-view';
+
+function placementPuzzle(
+  position: WordTilesPosition,
+  placed: readonly PlacedLetter[],
+  target: number
+): WordTilesPuzzle {
+  return {
+    board: position.board,
+    lexicon: position.lexicon,
+    ruleset: changeSetting(position.ruleset, 'strict') ?? position.ruleset,
+    rack: placed
+      .map((tile) => (tile.blank ? '?' : tile.letter))
+      .sort()
+      .join(''),
+    target,
+  };
+}
+
+export function practicePuzzle(play: ScoringPlay) {
+  const action = parseAction(play.action);
+  if (action?.kind !== 'place') return null;
+  const puzzle = placementPuzzle(play.before, action.placed, play.score.total);
+  return withinInventory(puzzle) ? puzzle : null;
+}
 
 export function suggestedPlacement(position: WordTilesPosition, text: string) {
   const action = parseAction(text);
@@ -21,36 +52,25 @@ export function suggestedPlacement(position: WordTilesPosition, text: string) {
     position.ruleset
   );
   if (!score.ok) return null;
-  const rack = action.placed
-    .map((tile) => (tile.blank ? '?' : tile.letter))
-    .sort()
-    .join('');
-  const definition = encodePuzzle({
-    board: position.board,
-    lexicon: position.lexicon,
-    ruleset: position.ruleset,
-    rack,
-    target: score.score.total,
-  });
+  const puzzle = placementPuzzle(position, action.placed, score.score.total);
   return {
     words: score.score.words.map((word) => word.word).join(' + '),
     points: score.score.total,
     board: score.board,
-    definition,
-    bingo: rack.length === 7,
+    definition: encodePuzzle(puzzle),
+    bingo: puzzle.rack.length === 7,
   };
 }
 
 export function WordTilesDrill(props: {
   definition: string;
-  lexicon: string;
+  lexicon: WordTilesDraft['lexicon'];
   close: () => void;
   library?: () => void;
 }) {
-  const words = useWordTilesLexicon(() => props.lexicon);
   const rules = wordTilesPuzzleContent.rules;
   const initial = createMemo(() => {
-    if (words.state().status !== 'ready') return null;
+    if (props.lexicon.state().status !== 'ready') return null;
     const start = rules.initial(props.definition);
     return start.accepted ? start.state : null;
   });
@@ -83,8 +103,8 @@ export function WordTilesDrill(props: {
         state={state()}
         disabled={initial() === null}
         onAction={play}
-        lexicon={words.state()}
-        onRetryLexicon={words.retry}
+        lexicon={props.lexicon.state()}
+        onRetryLexicon={props.lexicon.retry}
         onReturnToLibrary={props.library ?? props.close}
       />
     </>

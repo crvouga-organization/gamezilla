@@ -1,0 +1,232 @@
+import { expect, test } from 'bun:test';
+import { fireEvent } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
+import { chessSavedKv } from '../src/chess-saved-preferences.example';
+import { branch } from './study-fixture';
+import { controls, session } from './study-view';
+
+const rook = 'k7/8/2K5/8/8/8/8/1R6 w - - 1 17';
+const check = 'k7/8/2K5/8/8/8/8/R7 b - - 2 17';
+const reply = '1k6/8/2K5/8/8/8/8/R7 w - - 3 18';
+
+async function workspace(position?: string) {
+  const storage = chessSavedKv({});
+  const writes: string[] = [];
+  const game = controls({
+    ...storage,
+    put: (key, value) => {
+      writes.push(key);
+      return storage.put(key, value);
+    },
+  });
+  const { view, details, click } = game;
+  const field = () => view.getByRole('textbox', { name: 'Position FEN' });
+  if (position) {
+    await details();
+    click('Share or import FEN');
+    fireEvent.input(field(), { target: { value: position } });
+    flush();
+    click('Analyze FEN');
+  }
+  await view.findByTestId('study-lines');
+  function advance(ms: number) {
+    view.clock.advance(ms);
+    flush();
+  }
+  const board = () => view.getByTestId('chess-study-board');
+  const square = (name: string) =>
+    view.getByRole('button', { name: new RegExp('^' + name) });
+  const button = (name: string) => view.getByRole('button', { name });
+  return { ...game, field, advance, board, square, button, writes };
+}
+
+async function navigateGame(game: Awaited<ReturnType<typeof workspace>>) {
+  const { view, details, click, field, board, square } = game;
+  await details();
+  click('Share or import FEN');
+  expect(field()).toHaveValue(reply);
+  click('17. Ra1+');
+  expect(field()).toHaveValue(check);
+  click('17... Kb8');
+  expect(field()).toHaveValue(reply);
+  click('Start');
+  expect(field()).toHaveValue(rook);
+  click('17... Kb8');
+  expect(field()).toHaveValue(reply);
+  view.getByTestId('study-lines-close').click();
+  flush();
+  fireEvent.keyDown(board(), { key: 'Home' });
+  flush();
+  expect(square('b1, White rook')).toBeVisible();
+  fireEvent.keyDown(board(), { key: 'PageDown' });
+  flush();
+  expect(square('a1, White rook')).toBeVisible();
+  expect(square('a8, Black king')).toBeVisible();
+  fireEvent.keyDown(board(), { key: 'End' });
+  flush();
+  expect(square('b8, Black king')).toBeVisible();
+}
+
+test('play a custom position, undo before and after a computer reply, then analyze the game', async () => {
+  const game = await workspace(rook);
+  const { view, click, board, square, move, advance, kv } = game;
+  try {
+    click('Play from here');
+    expect(view.getByRole('radio', { name: 'Medium' })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
+    expect(view.getByText('Hard')).toBeVisible();
+    click('Easy');
+    click('Play as White');
+    expect(board()).toHaveAccessibleName('Chess board, white facing you');
+    move('b1a1');
+    advance(339);
+    expect(square('a1, White rook')).toBeVisible();
+    expect(square('a8, Black king')).toHaveAttribute('aria-disabled', 'true');
+    click('Take back');
+    advance(340);
+    expect(square('b1, White rook')).toBeVisible();
+    expect(square('a8, Black king')).toBeVisible();
+    move('b1a1');
+    advance(340);
+    expect(square('b8, Black king')).toBeVisible();
+    click('Take back');
+    expect(square('b1, White rook')).toBeVisible();
+    expect(square('a8, Black king')).toBeVisible();
+    move('b1a1');
+    advance(340);
+    click('Analyze game');
+    await navigateGame(game);
+    expect(game.writes).toEqual([]);
+  } finally {
+    view.unmount();
+  }
+  const restored = await session(kv);
+  try {
+    expect(restored.book.entries()).toEqual([]);
+  } finally {
+    restored.close();
+  }
+});
+
+test('playing Black from a saved move and leaving during the reply preserves the study cursor and line', async () => {
+  const { kv, view, move, click, details, board, square, advance, field } =
+    await workspace();
+  try {
+    move('g1f3');
+    move('d7d5');
+    await details();
+    click('1. Nf3');
+    view.getByTestId('study-lines-close').click();
+    flush();
+    click('Play from here');
+    click('Hard');
+    click('Play as Black');
+    expect(board()).toHaveAccessibleName('Chess board, black facing you');
+    move('e7e5');
+    expect(square('e5, Black pawn')).toBeVisible();
+    click('Back to study');
+    advance(1000);
+    await details();
+    click('Share or import FEN');
+    expect(field()).toHaveValue(
+      'rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1'
+    );
+    expect(view.getByText('1... d5')).toBeVisible();
+  } finally {
+    view.unmount();
+  }
+  const restored = await session(kv);
+  try {
+    expect(restored.book.entries()).toEqual([branch('g1f3', 'd7d5')]);
+  } finally {
+    restored.close();
+  }
+});
+
+test('choosing the side that moves second lets the computer open again after restart', async () => {
+  const { view, click, square, button, advance } = await workspace(check);
+  try {
+    click('Play from here');
+    click('Play as White');
+    advance(340);
+    expect(square('b8, Black king')).toBeVisible();
+    expect(button('Take back')).toBeDisabled();
+    click('Restart game');
+    advance(339);
+    expect(square('a8, Black king')).toBeVisible();
+    advance(1);
+    expect(square('b8, Black king')).toBeVisible();
+  } finally {
+    view.unmount();
+  }
+});
+
+test('giving mate stops play until the last decision is taken back', async () => {
+  const { view, click, move, advance, square } = await workspace(
+    '7k/8/5KQ1/8/8/8/8/8 w - - 0 1'
+  );
+  try {
+    click('Play from here');
+    click('Play as White');
+    move('g6g7');
+    advance(1000);
+    expect(view.getByText(/White wins by checkmate/)).toBeVisible();
+    expect(square('g7, White queen')).toHaveAttribute('aria-disabled', 'true');
+    click('Take back');
+    expect(square('g6, White queen')).toHaveAttribute('aria-disabled', 'false');
+    expect(view.getByText('Your move')).toBeVisible();
+  } finally {
+    view.unmount();
+  }
+});
+
+for (const [status, position] of [
+  ['Draw', '4k3/8/8/8/8/8/8/4K3 w - - 0 1'],
+  ['Checkmate', '7k/6Q1/5K2/8/8/8/8/8 b - - 0 1'],
+  ['Stalemate', '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1'],
+] as const) {
+  test(`${status} leaves computer practice unavailable`, async () => {
+    const { view } = await workspace(position);
+    try {
+      expect(view.getByText(status)).toBeVisible();
+      expect(view.queryByRole('button', { name: 'Play from here' })).toBeNull();
+    } finally {
+      view.unmount();
+    }
+  });
+}
+
+test('a Chess960 game carries castling rights and the variant through analysis and PGN import', async () => {
+  const { view, details, click, advance, field, writes } = await workspace();
+  try {
+    await details();
+    click('Set up Chess960');
+    click('Start Chess960');
+    await details();
+    click('Share or import FEN');
+    expect(field()).toHaveValue(
+      'bqnnrkrb/pppppppp/8/8/8/8/PPPPPPPP/BQNNRKRB w GEge - 0 1'
+    );
+    click('Analyze FEN');
+    click('Play from here');
+    click('Play as White');
+    click('Castle kingside');
+    advance(340);
+    click('Analyze game');
+    await details();
+    click('Import or export PGN');
+    click('Export current line to PGN field');
+    expect(view.getByRole('textbox', { name: 'Study PGN' })).toHaveValue(
+      '[Variant "Chess960"]\n[SetUp "1"]\n[FEN "bqnnrkrb/pppppppp/8/8/8/8/PPPPPPPP/BQNNRKRB w GEge - 0 1"]\n[Result "*"]\n\n1. O-O O-O *'
+    );
+    click('Import and analyze');
+    expect(view.getByText('Standard study')).toBeVisible();
+    click('Undo move');
+    expect(view.getByText('Castle kingside')).toBeVisible();
+    expect(writes).toEqual([]);
+  } finally {
+    view.unmount();
+  }
+});

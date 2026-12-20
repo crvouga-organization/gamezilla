@@ -71,6 +71,9 @@
       "@libs/chess-puzzle-client-ts/*": [
         "../../libs/chess-puzzle-client-ts/src/*"
       ],
+      "@libs/chess-study-client-ts/*": [
+        "../../libs/chess-study-client-ts/src/*"
+      ],
       "@libs/game-puzzle-client-ts/*": [
         "../../libs/game-puzzle-client-ts/src/*"
       ],

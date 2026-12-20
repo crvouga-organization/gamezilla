@@ -1,3 +1,4 @@
+import { ReviewJump } from '@libs/game-session-client-ts/review-jump';
 import { t } from '@lingui/core/macro';
 import { TurnActions } from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
@@ -226,6 +227,14 @@ export function MultiplayerMovesView(props: {
           {(moves) => (
             <>
               <Reviewing moves={moves()} commands={props.commands} />
+              <Show when={moves().moves.length > 40}>
+                <ReviewJump
+                  prefix="multiplayer"
+                  current={moves().shownPly}
+                  total={moves().moves.length}
+                  onSeek={props.commands.chooseMove}
+                />
+              </Show>
               <MultiplayerMoveList
                 moves={moves()}
                 perTurn={props.game.players}

@@ -10,7 +10,11 @@ export type ExitAction = 'abort' | 'resign' | 'exit';
 
 export type PlayBoard =
   | { phase: 'setup' }
-  | { phase: 'searching'; stop: () => Promise<void> }
+  | {
+      phase: 'searching';
+      ticket?: string | undefined;
+      stop: () => Promise<void>;
+    }
   | { phase: 'watching'; leave: () => void }
   | { phase: 'locked' }
   | { phase: 'finished'; id: string }
@@ -20,6 +24,7 @@ export type PlayBoard =
       id: string;
       action: 'abort' | 'resign';
       draw?: boolean;
+      resignMessage?: string | undefined;
       submit: () => Promise<boolean | void>;
     };
 
@@ -39,20 +44,29 @@ export type Step =
 type Context = {
   id: string | null;
   action: ExitAction | null;
+  ticket: string | null;
 };
 const context: Context = chart.context;
 export const playSpec = chart.states;
 export const playMachine = createMachine({ ...chart, context }).provide({
   guards: {
     localExit: ({ context }) => context.action === 'exit',
+    sameTicket: ({ context, event }) =>
+      context.ticket === (event['ticket'] ?? null),
     sameRound: ({ context, event }) => context.id === event['id'],
     sameChoice: ({ context, event }) =>
       context.id === event['id'] && context.action === event['action'],
   },
   actions: {
     reset: assign(context),
-    clearRound: assign({ id: null, action: null }),
+    clearRound: assign({ id: null, action: null, ticket: null }),
+    rememberSearch: assign(({ event }) => ({
+      id: null,
+      action: null,
+      ticket: event['ticket'] ?? null,
+    })),
     rememberRound: assign(({ event }) => ({
+      ticket: null,
       id: event['id'],
       action: event['action'] ?? null,
     })),

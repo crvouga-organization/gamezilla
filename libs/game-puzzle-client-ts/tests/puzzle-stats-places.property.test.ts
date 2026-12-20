@@ -18,7 +18,9 @@ const stage = fc.constantFrom<PuzzleStatsStage>('loading', 'ready');
 const place = fc.constantFrom<PuzzleStatsPlace>(
   { screen: 'summary' },
   { screen: 'trend' },
-  { screen: 'log' }
+  { screen: 'log' },
+  { screen: 'revisit' },
+  { screen: 'saved' }
 );
 
 type Step =

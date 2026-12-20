@@ -47,6 +47,7 @@ export const CHESSBOARD_CONTRACT_PROOFS = {
   arrows: ['board-annotations.feature'],
   enableUserArrows: ['board-annotations.feature'],
   onUserArrowsChange: ['board-annotations.feature'],
+  onUserMark: ['study-gestures.test.tsx'],
   animations: ['board-motion.feature', 'special-frames.contract.test.ts'],
   animationDurationMs: [
     'board-motion.feature',

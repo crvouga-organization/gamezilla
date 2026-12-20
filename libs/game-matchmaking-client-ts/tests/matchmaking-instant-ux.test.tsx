@@ -16,6 +16,7 @@ import {
   type OptimisticSearchRow,
 } from '@libs/game-matchmaking-client-ts/optimistic-matchmaking';
 import type { MultiplayerPrivateSetup } from '@libs/game-matchmaking-client-ts/use-multiplayer-private-setup';
+import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -305,7 +306,7 @@ describe('optimistic Find-Stop race cancellation', () => {
         if (name === 'findChessOpponent') {
           await beginGate.promise;
           h.setRawSearch({
-            search_id: 'srv-42',
+            search_id: opponentSearchId('alice', 'req-1'),
             standing: 'waiting',
             time_control: 'fixture/5+0',
             joined_at_ms: 5_000,

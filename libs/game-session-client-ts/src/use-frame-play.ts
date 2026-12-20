@@ -1,6 +1,14 @@
-import { gameSessionCancelRefusal } from '@libs/game-session-shared-ts/game-session-refusal';
+import {
+  gameSessionAwayClaimAt,
+  gameSessionCancelRefusal,
+} from '@libs/game-session-shared-ts/game-session-refusal';
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  canTakeBack,
+  takebackVote,
+} from '@libs/game-session-shared-ts/game-session-takeback';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
 import {
   useGamePresentation,
@@ -31,12 +39,19 @@ import type {
   GameSessionScreenModel,
 } from './use-game-session-screen';
 
-export function awayOpponent(model: GameSessionFrameModel): string | null {
+export function awayOpponent(
+  model: GameSessionFrameModel,
+  scope: 'presence' | 'play' = 'play'
+): string | null {
   const game = model.current();
   const side = model.mySide();
   if (game === null || side === null) return null;
   const other = game.sides
-    .filter((candidate) => candidate !== side)
+    .filter(
+      (candidate) =>
+        candidate !== side &&
+        (scope === 'presence' || !game.standIns.includes(candidate))
+    )
     .map((candidate) => game[candidate])
     .find(
       (participant) =>
@@ -49,6 +64,7 @@ export function awayOpponent(model: GameSessionFrameModel): string | null {
 const takesDrawOffer = (game: GameSession): boolean =>
   game.status === 'active' &&
   game.drawOfferedBy === '' &&
+  !game.undoApprovals?.length &&
   game.sides.every((side) => game[side].kind === 'person');
 
 function drawFacts(
@@ -69,14 +85,49 @@ function drawFacts(
   };
 }
 
+function useCanClaimWin(model: GameSessionFrameModel): Accessor<boolean> {
+  const deadline = createMemo(() => {
+    const game = model.current();
+    const side = model.mySide();
+    if (
+      game === null ||
+      side === null ||
+      !model.sharedAvailable() ||
+      !model.canPlay()
+    )
+      return null;
+    return gameSessionAwayClaimAt(game, side, model.awaySince);
+  });
+  return createTimedValue(
+    (now) => {
+      const at = deadline();
+      return at !== null && now >= at;
+    },
+    (ready) => (ready ? null : deadline())
+  );
+}
+
 export function useFramePlay(
   model: GameSessionFrameModel,
-  board: FrameBoard
+  board: FrameBoard,
+  live: Accessor<boolean>
 ): Accessor<FramePlay> {
+  const rules = useTurnGames();
+  const undo = createMemo(() => {
+    const game = model.current();
+    return game !== null && canTakeBack(game, model.myId(), rules);
+  });
+  const vote = createMemo(() => {
+    const game = model.current();
+    if (!game || !live() || !model.canPlay() || frameViewerHeld(model))
+      return undefined;
+    return takebackVote(game, model.myId(), rules);
+  });
   const away = createMemo(() =>
     model.sharedAvailable() ? awayOpponent(model) : null
   );
   const awayName = usePersonName(() => away() ?? '');
+  const canClaimWin = useCanClaimWin(model);
   const offerer = createMemo(() => {
     const by = model.current()?.drawOfferedBy ?? '';
     return by === '' || by === model.myId() ? null : by;
@@ -100,8 +151,12 @@ export function useFramePlay(
         by === null ? null : { person: by, plainName: offererName() },
       away:
         person === null ? null : { person, plainName: awayName(), twoSided },
-      canClaimWin: person !== null && model.canPlay() && twoSided,
+      canClaimWin: canClaimWin(),
       ...frameResignFacts(model, game),
+      undo: vote(),
+      botTakeback: game.mode === 'vs-bot',
+      canTakeBack:
+        live() && model.canPlay() && undo() && !frameViewerHeld(model),
       canCancel: frameCancelable(model, game),
       ...actions,
     };

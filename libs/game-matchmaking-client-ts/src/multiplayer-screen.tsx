@@ -318,6 +318,7 @@ function useMatchNavigation(
   screen: ReturnType<typeof useMultiplayerScreen>
 ) {
   const { data, controls } = props;
+  const sync = useSyncEngine();
   return usePlayNavigation(
     () =>
       matchNavigationState({
@@ -325,7 +326,9 @@ function useMatchNavigation(
         stored: data.stored() ?? null,
         participant: data.participant(),
         searching: searchingHere(data),
+        searchId: data.search()?.search_id,
         playing: multiplayerPlaying(screen.stage()),
+        online: sync.status().online,
         leaveAction: screen.game()?.leave ?? null,
         manyPlayers: screen.confirm.manyPlayers(),
         stop: controls.stop,

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { cleanup, render, screen } from '@solidjs/testing-library';
+import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import {
   GameMoveList,
@@ -38,4 +38,36 @@ test('a record listing only the latest moves keeps each listed move on its own e
 
   expect(screen.queryByTestId('move-1')).toBeNull();
   expect(screen.getByTestId('move-3')).toBe(listed);
+});
+
+test('rewinding to the opening scrolls to the first move without marking it as played', async () => {
+  const [ply, seek] = createSignal(80);
+  const moves = plies(1, 80);
+  render(() => (
+    <GameMoveList
+      moves={moves}
+      perTurn={1}
+      current={ply()}
+      layout="table"
+      aria-label="Moves"
+      onSelect={seek}
+    />
+  ));
+  const first = screen.getByTestId('move-1').closest('li');
+  if (!first) throw new Error('Expected first move');
+  const rows = first.parentElement;
+  if (!rows) throw new Error('Expected move list');
+  const root = rows.parentElement;
+  if (!root) throw new Error('Expected move rows');
+  rows.style.overflowY = 'auto';
+  rows.getBoundingClientRect = () => new DOMRect(0, 0, 200, 160);
+  root.getBoundingClientRect = rows.getBoundingClientRect;
+  first.getBoundingClientRect = () =>
+    new DOMRect(-root.scrollLeft, -rows.scrollTop, 48, 24);
+  root.scrollLeft = 450;
+  rows.scrollTop = 600;
+  seek(0);
+  await waitFor(() => expect(rows.scrollTop).toBe(0));
+  expect(root.scrollLeft).toBe(0);
+  expect(root.querySelector('[aria-current="step"]')).toBeNull();
 });

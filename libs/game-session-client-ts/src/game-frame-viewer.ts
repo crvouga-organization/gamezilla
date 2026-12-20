@@ -20,14 +20,28 @@ export function frameViewerRole(facts: FrameViewerFacts): FrameViewerRole {
   return 'watcher';
 }
 
-export function frameOpenSides(game: GameSession | null): GameSessionSide[] {
-  return game === null
-    ? []
-    : game.sides.filter((side) => game[side].kind === 'open');
+export function frameReservedSeats(game: GameSession): boolean {
+  return (
+    game.tournamentSeats !== undefined || game.tournamentPairing !== undefined
+  );
+}
+
+export function frameOpenSides(
+  game: GameSession | null,
+  person?: string
+): GameSessionSide[] {
+  if (game === null) return [];
+  const reserved = frameReservedSeats(game);
+  return game.sides.filter(
+    (side, index) =>
+      game[side].kind === 'open' &&
+      (!reserved || (!!person && game.tournamentSeats?.[index] === person))
+  );
 }
 
 export type FrameViewerModel = {
   readonly current: Accessor<GameSession | null>;
+  readonly myId: Accessor<string>;
   readonly mySide: Accessor<GameSessionSide | null>;
   readonly canConfigure: Accessor<boolean>;
   readonly canJoin: Accessor<boolean>;
@@ -37,10 +51,17 @@ export function useFrameViewer(model: FrameViewerModel): {
   readonly role: Accessor<FrameViewerRole>;
   readonly openSides: Accessor<GameSessionSide[]>;
 } {
-  const openSides = createMemo(() => frameOpenSides(model.current()));
+  const openSides = createMemo(() =>
+    frameOpenSides(model.current(), model.myId())
+  );
+  const reclaiming = () =>
+    model.current()?.tournamentSeats !== undefined &&
+    model.canJoin() &&
+    model.mySide() === null &&
+    openSides().length > 0;
   const role = createMemo(() =>
     frameViewerRole({
-      configures: model.canConfigure(),
+      configures: model.canConfigure() && !reclaiming(),
       joins: model.canJoin(),
       seated: model.mySide() !== null,
       openSeats: openSides().length,

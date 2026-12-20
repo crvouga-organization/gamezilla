@@ -1,5 +1,6 @@
+import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import styles from './chess-board-frame.module.css';
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const;
@@ -48,5 +49,25 @@ export function ChessBoardFrame(props: {
         </div>
       </div>
     </div>
+  );
+}
+
+export function OptionalChessBoardFrame(props: {
+  readonly orientation: 'white' | 'black';
+  readonly placement: ChessBoardProps['coordinatePlacement'];
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.placement?.startsWith('outside-')}
+      fallback={props.children}
+    >
+      <ChessBoardFrame
+        orientation={props.orientation}
+        ranks={props.placement === 'outside-end' ? 'end' : 'start'}
+      >
+        {props.children}
+      </ChessBoardFrame>
+    </Show>
   );
 }

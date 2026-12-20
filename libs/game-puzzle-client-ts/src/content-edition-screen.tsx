@@ -9,12 +9,12 @@ import { ContentPreview } from '@libs/puzzle-draft-client-ts/content-preview';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
-import { ReportContent } from '@libs/spaces-client-ts/report-content';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { contentEditionAvailable } from './content-availability';
 import { ContentEditionScreenView } from './content-edition-screen-view';
 import { ContentPackOverview } from './content-pack-overview';
+import { ReportEdition } from './content-report';
 import { ContentStartAttempt } from './content-start-attempt';
 
 function EditionBody(props: {
@@ -105,13 +105,8 @@ export function ContentEditionScreen(props: {
             isPack={revision()?.kind === 'pack'}
             definition={revision()?.definition ?? ''}
           />
-          <Show when={available() && !edit().allowed && revision()?.owner_id}>
-            {(owner) => (
-              <ReportContent
-                ownerId={owner()}
-                target={{ kind: 'puzzle', contentId: props.revisionId }}
-              />
-            )}
+          <Show when={available() && !edit().allowed}>
+            <ReportEdition revisionId={props.revisionId} />
           </Show>
         </>
       }

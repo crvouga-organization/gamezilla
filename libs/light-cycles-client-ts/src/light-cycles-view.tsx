@@ -1,9 +1,5 @@
+import { lightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
 import {
-  LIGHT_CYCLES_RIDERS,
-  lightCyclesConfig,
-} from '@libs/light-cycles-shared-ts/light-cycles-config';
-import {
-  type CourseLayoutName,
   courseLayout,
   stepDestination,
   stormSnapshot,
@@ -13,14 +9,17 @@ import { openCellIndex } from '@libs/light-cycles-shared-ts/light-cycles-space';
 import { arenaGates } from '@libs/light-cycles-shared-ts/light-cycles-spawns';
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
+import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { courseModifiers, LAYOUT_LABEL } from './light-cycles-course-label';
+import { crashText, riderList, riderName } from './light-cycles-rider-copy';
+
+export { riderName } from './light-cycles-rider-copy';
 
 type RoundReport = {
   readonly title: string;
   readonly detail?: string | undefined;
 };
-
-import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 
 const config = lightCyclesConfig();
 
@@ -33,10 +32,6 @@ export type LightCyclesSteering =
   | 'crashed'
   | 'countdown'
   | 'riding';
-
-export function riderName(seat: GameSide): string {
-  return LIGHT_CYCLES_RIDERS[seat].name;
-}
 
 function directionText(heading: LightCyclesHeading): string {
   return { up: t`up`, right: t`right`, down: t`down`, left: t`left` }[heading];
@@ -55,16 +50,6 @@ const RIGHT_OF: Readonly<Record<LightCyclesHeading, LightCyclesHeading>> = {
   left: 'up',
 };
 
-const LAYOUT_LABEL: Readonly<Record<CourseLayoutName, () => string>> = {
-  islands: () => t`Islands`,
-  switchbacks: () => t`Switchbacks`,
-  vault: () => t`Vault`,
-  labyrinth: () => t`Labyrinth`,
-  portals: () => t`Warp Portals`,
-  speedway: () => t`Speedway`,
-  storm: () => t`Storm Zone`,
-};
-
 export function roundLabel(state: LightCyclesState) {
   const parts = [t`Round ${state.round}`];
   const name = courseLayout(state)?.name;
@@ -74,17 +59,13 @@ export function roundLabel(state: LightCyclesState) {
     state.scores.some((score) => score >= state.targetScore)
   )
     parts.push(t`Overtime`);
-  if (state.torus) parts.push(t`Torus`);
-  else if (state.gates) parts.push(t`Gates`);
-  if (state.speed === 'hyper') parts.push(t`Hyper`);
-  else if (state.speed === 'chill') parts.push(t`Chill`);
-  if (state.trailLimit !== undefined) parts.push(t`Decaying`);
+  parts.push(...courseModifiers(state));
   return withElimination(state, parts);
 }
+
 function withElimination(state: LightCyclesState, parts: string[]) {
   const last = state.crashes.at(-1);
-  if (last && state.phase === 'running')
-    parts.push(t`${riderName(last.seat)} out`);
+  if (last && state.phase === 'running') parts.push(crashText(last));
   return parts.join(' · ');
 }
 
@@ -175,8 +156,13 @@ export function arenaDescription(
     const name = riderName(rider.seat);
     const column = rider.x + 1;
     const row = rider.y + 1;
-    if (!rider.alive)
-      return t`${name} has crashed at column ${column}, row ${row}.`;
+    if (!rider.alive) {
+      const crash = state.crashes.find((event) => event.seat === rider.seat);
+      if (crash?.cause === 'retired')
+        return t`${name} retired at column ${column}, row ${row}.`;
+      const location = t`${name} has crashed at column ${column}, row ${row}.`;
+      return crash ? [location, crashText(crash)].join(' ') : location;
+    }
     const heading = directionText(rider.heading);
     const parts = [
       t`${name}: column ${column}, row ${row}, heading ${heading}.`,
@@ -267,7 +253,7 @@ export function steeringText(
     case 'round-over':
       return t`The round result is showing. The next round starts soon.`;
     case 'crashed':
-      return t`${name} has crashed in this round. Watch until the next round.`;
+      return t`${name} is out for this round. Watch until the next round.`;
     case 'countdown':
       return t`Get ready: a turn chosen now takes effect on ${name}'s first step.`;
     case 'riding':
@@ -294,13 +280,6 @@ function steeringBrief(steering: LightCyclesSteering, name: string): string {
     case 'riding':
       return t`You ride ${name}.`;
   }
-}
-
-function riderList(sides: readonly GameSide[]): string {
-  const [first, second, ...rest] = sides.map(riderName);
-  if (first === undefined || second === undefined) return first ?? '';
-  if (rest.length > 0) return [first, second, ...rest].join(', ');
-  return t`${first} and ${second}`;
 }
 
 function steeringPhrase(

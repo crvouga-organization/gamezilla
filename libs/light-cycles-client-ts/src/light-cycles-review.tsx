@@ -1,0 +1,83 @@
+import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
+import { plural, t } from '@lingui/core/macro';
+import {
+  Heading,
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { For } from 'solid-js';
+import { crashText, riderList, riderName } from './light-cycles-rider-copy';
+
+function matchDecision(state: LightCyclesState) {
+  const result = state.result;
+  if (!result) return null;
+  if (result.winner === 'draw') {
+    const best = Math.max(...state.scores);
+    const tied = state.seats.filter((_, i) => state.scores[i] === best);
+    return t`After all ${state.maxRounds} rounds, ${riderList(tied)} tied for the lead.`;
+  }
+  const name = riderName(result.winner);
+  if (result.reason === 'round limit')
+    return t`After ${state.maxRounds} rounds, ${name} had the most round wins.`;
+  return state.overtime
+    ? t`${name} won by meeting the target of ${state.targetScore} and leading every rival by at least two.`
+    : t`${name} won by reaching the target of ${state.targetScore}.`;
+}
+
+function scoreChange(state: LightCyclesState) {
+  const winner = state.roundWinner;
+  if (!winner || winner === 'draw') return t`No rider survived. Nobody scored.`;
+  const wins = state.scores[state.seats.indexOf(winner)];
+  if (!wins) return t`${riderName(winner)} was the last rider.`;
+  return t`${riderName(winner)} was the last rider. Round wins increased from ${wins - 1} to ${wins}.`;
+}
+
+function drawnRounds(state: LightCyclesState) {
+  const draws =
+    state.round - state.scores.reduce((sum, score) => sum + score, 0);
+  return plural(draws, { one: '# drawn round', other: '# drawn rounds' });
+}
+
+export function ScoringReview(props: {
+  state: LightCyclesState;
+  testId: string;
+}) {
+  return (
+    <Section purpose="playDetails" testId={`${props.testId}-review`}>
+      <Section purpose="scoreDetails">
+        <Heading purpose="section">{t`Final scoring`}</Heading>
+        <Narrative purpose="body">{matchDecision(props.state)}</Narrative>
+        <Section purpose="metrics">
+          <For each={props.state.seats}>
+            {(seat, index) => {
+              const wins = () =>
+                plural(props.state.scores[index()] ?? 0, {
+                  one: '# win',
+                  other: '# wins',
+                });
+              return (
+                <Phrase purpose="value">{t`${riderName(seat)} · ${wins()}`}</Phrase>
+              );
+            }}
+          </For>
+          <Phrase purpose="metadata">{drawnRounds(props.state)}</Phrase>
+        </Section>
+      </Section>
+      <Section purpose="scoreDetails">
+        <Heading purpose="section">{t`Round ${props.state.round} review`}</Heading>
+        <Narrative purpose="instruction">{scoreChange(props.state)}</Narrative>
+        <For each={props.state.crashes}>
+          {(event) => (
+            <Section purpose="unit">
+              <Narrative purpose="body">{crashText(event)}</Narrative>
+              <Narrative purpose="metadata">
+                {t`Last cell at column ${event.x + 1}, row ${event.y + 1}.`}
+              </Narrative>
+            </Section>
+          )}
+        </For>
+      </Section>
+    </Section>
+  );
+}

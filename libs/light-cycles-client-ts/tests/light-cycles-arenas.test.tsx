@@ -2,11 +2,15 @@ import { afterEach, expect, test } from 'bun:test';
 import { LightCyclesBoardView } from '@libs/light-cycles-client-ts/light-cycles-board-view';
 import { lightCyclesCompanionTip } from '@libs/light-cycles-client-ts/light-cycles-companion';
 import { lightCyclesFrame } from '@libs/light-cycles-client-ts/light-cycles-frame';
-import { lightCyclesConfig } from '@libs/light-cycles-shared-ts/light-cycles-config';
+import {
+  type LightCyclesRiderCount,
+  lightCyclesConfig,
+} from '@libs/light-cycles-shared-ts/light-cycles-config';
 import {
   lightCyclesPositionCodec,
   lightCyclesStart,
 } from '@libs/light-cycles-shared-ts/light-cycles-position';
+import { retireLightCyclesRider } from '@libs/light-cycles-shared-ts/light-cycles-round';
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
@@ -18,8 +22,13 @@ afterEach(cleanup);
 
 const trio = lightCyclesPositionCodec(3);
 
-function renderArena(initial: LightCyclesState) {
-  const [position, setPosition] = createSignal(trio.encode(initial));
+function renderArena(
+  initial: LightCyclesState,
+  count: LightCyclesRiderCount = 3
+) {
+  const codec = lightCyclesPositionCodec(count);
+  const [position, setPosition] = createSignal(codec.encode(initial));
+  const [stale, setStale] = createSignal(false);
   const view = renderInDevice(() => (
     <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
       <LightCyclesBoardView
@@ -36,7 +45,7 @@ function renderArena(initial: LightCyclesState) {
         onAction={() => {}}
         simulation={{
           paused: false,
-          stale: false,
+          stale: stale(),
           sides: ['white'],
           onInput: () => {},
           onRelease: () => {},
@@ -46,8 +55,9 @@ function renderArena(initial: LightCyclesState) {
   ));
   return {
     ...view,
+    setStale,
     set: (next: LightCyclesState) => {
-      setPosition(trio.encode(next));
+      setPosition(codec.encode(next));
       flush();
     },
   };
@@ -143,16 +153,8 @@ test('round replay seeks locally and clears when play resumes', () => {
   const view = renderArena(start);
   const position = () => view.getByTestId('arena-arena-rider-0').dataset['x'];
   const first = position();
-  const step = createLightCyclesStep(lightCyclesConfig());
-  let over: LightCyclesState = start;
-  for (let tick = 1; tick <= 150 && over.phase === 'running'; tick++)
-    over = step(over, [], {
-      tick,
-      deltaMs: 1000 / 30,
-      elapsedMs: (tick * 1000) / 30,
-      random: () => 0,
-    });
-  view.set(over);
+  view.set(finishRound(start));
+  expect(view.queryByTestId('arena-review')).toBeNull();
   const last = position();
   expect(last).not.toBe(first);
   const slider = view.getByRole('slider', { name: 'Round replay' });
@@ -167,4 +169,131 @@ test('round replay seeks locally and clears when play resumes', () => {
   expect(position()).toBe(last);
   view.set(lightCyclesStart(3, 3));
   expect(view.queryByRole('slider', { name: 'Round replay' })).toBeNull();
+});
+
+function finishRound(start: LightCyclesState) {
+  const config = lightCyclesConfig();
+  const step = createLightCyclesStep(config);
+  let state: LightCyclesState = { ...start, phase: 'running' };
+  for (let tick = 1; tick <= 150 && state.phase === 'running'; tick++)
+    state = step(state, [], {
+      tick,
+      deltaMs: 1000 / config.tickRate,
+      elapsedMs: (tick * 1000) / config.tickRate,
+      random: () => 0,
+    });
+  return state;
+}
+
+test('Duel reopens a drawn final round and explains why the leader still won', () => {
+  const start = lightCyclesStart(2, 9);
+  const final = finishRound({
+    ...start,
+    round: start.maxRounds,
+    scores: [7, 6],
+  });
+  const view = renderArena(final, 2);
+  const review = view.getByTestId('arena-review');
+  expect(view.queryByRole('slider')).toBeNull();
+  expect(view.getByRole('heading', { name: 'Round 15 review' })).toBeTruthy();
+  expect(review.textContent).toContain(
+    'After 15 rounds, Comet had the most round wins.'
+  );
+  expect(review.textContent).toContain('Comet · 7 wins');
+  expect(review.textContent).toContain('Ember · 6 wins');
+  expect(review.textContent).toContain('2 drawn rounds');
+  expect(review.textContent).toContain('No rider survived. Nobody scored.');
+  expect(review.textContent).toContain('Comet hit a wall.');
+  expect(review.textContent).toContain('Last cell at column 40, row 7.');
+  expect(
+    review.closest(
+      '[aria-live], [role="status"], [data-component="VisuallyHidden"]'
+    )
+  ).toBeNull();
+});
+
+test('Trio keeps the win-by-two decision and trail collisions visible while scrubbing', () => {
+  const start: LightCyclesState = {
+    ...lightCyclesStart(3, 2),
+    round: 4,
+    roundWinner: 'black',
+    scores: [1, 2, 0],
+    overtime: true,
+    phase: 'running',
+  };
+  const view = renderArena(start);
+  expect(view.queryByTestId('arena-review')).toBeNull();
+  view.set(finishRound(start));
+  const review = view.getByTestId('arena-review');
+  expect(review.textContent).toContain(
+    'Ember won by meeting the target of 2 and leading every rival by at least two.'
+  );
+  expect(review.textContent).toContain(
+    'Ember was the last rider. Round wins increased from 2 to 3.'
+  );
+  expect(review.textContent).toContain('Nova hit a trail.');
+  expect(review.textContent).toContain('Comet hit a trail.');
+  expect(view.getByTestId('arena-description').textContent).toContain(
+    'Nova hit a trail.'
+  );
+  const result = review.textContent;
+  fireEvent.input(view.getByRole('slider'), { target: { value: '0' } });
+  flush();
+  expect(view.getByTestId('arena-description').textContent).not.toContain(
+    'Nova hit a trail.'
+  );
+  expect(review.textContent).toBe(result);
+  view.set(lightCyclesStart(3, 2));
+  expect(view.queryByTestId('arena-review')).toBeNull();
+});
+
+test('Quad separates a contested cell and a retirement from the riders sharing the match lead', () => {
+  const start = lightCyclesStart(4, 9);
+  const riders = start.riders.map((rider) =>
+    rider.seat === 'black' ? { ...rider, x: 11, y: 6 } : rider
+  );
+  const cells = start.trails.split('');
+  cells[6 * start.width + 11] = '1';
+  const state = retireLightCyclesRider(
+    {
+      ...start,
+      riders,
+      trails: cells.join(''),
+      phase: 'running',
+      round: start.maxRounds,
+      scores: [5, 2, 4, 1],
+    },
+    'blue'
+  );
+  const view = renderArena(finishRound(state), 4);
+  const review = view.getByTestId('arena-review');
+  expect(review.textContent).toContain('Comet and Nova tied for the lead.');
+  expect(review.textContent).toContain(
+    'Nova was the last rider. Round wins increased from 4 to 5.'
+  );
+  expect(review.textContent).toContain(
+    'Comet tried to enter the same cell as another rider.'
+  );
+  expect(review.textContent).toContain(
+    'Ember tried to enter the same cell as another rider.'
+  );
+  expect(review.textContent).toContain('Volt retired.');
+  expect(review.textContent).toContain('Volt · 1 win');
+  expect(view.getByTestId('arena-description').textContent).toContain(
+    'Volt retired at column 10, row 22.'
+  );
+});
+
+test('a stale finish waits for the arena to sync before showing final scoring', () => {
+  const view = renderArena(finishRound(lightCyclesStart(3, 1)));
+  view.setStale(true);
+  flush();
+  expect(view.queryByTestId('arena-review')).toBeNull();
+  view.setStale(false);
+  flush();
+  expect(view.getByRole('heading', { name: 'Final scoring' })).toBeTruthy();
+  expect(view.queryByRole('button', { name: /Steer/ })).toBeNull();
+  expect(view.getByTestId('arena-review').textContent).toContain(
+    'Ember won by reaching the target of 1.'
+  );
 });

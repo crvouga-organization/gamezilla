@@ -1,4 +1,3 @@
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -6,15 +5,12 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { ContentAttemptHint } from './content-attempt-hint';
-import {
-  ContentAttemptNextButton,
-  useNextPuzzle,
-  usePackCompleted,
-} from './content-attempt-next';
+import { ContentAttemptNextButton } from './content-attempt-next';
 import {
   ContentAttemptRestart,
   type ContentAttemptRestartTools,
 } from './content-attempt-restart';
+import type { AttemptPack } from './content-attempt-standing';
 import type { useContentAttemptChange } from './use-content-attempt-change';
 
 function HintButton(props: { hint: ContentAttemptHint }): JSX.Element {
@@ -28,38 +24,6 @@ function HintButton(props: { hint: ContentAttemptHint }): JSX.Element {
       run={() => props.hint.run()}
       dataSet={{ testid: 'content-hint' }}
     />
-  );
-}
-
-function SolvedStep(props: {
-  attempt: ContentAttempt;
-  hint: ContentAttemptHint | undefined;
-}): JSX.Element {
-  const { t } = useLingui();
-  const game = useContentGame();
-  const solved = () => true;
-  const next = useNextPuzzle(() => props.attempt, solved);
-  const packCompleted = usePackCompleted(() => props.attempt, solved);
-  return (
-    <Switch
-      fallback={
-        <Show when={props.hint}>{(hint) => <HintButton hint={hint()} />}</Show>
-      }
-    >
-      <Match when={packCompleted()}>
-        <Action
-          label={t`Next pack`}
-          task="advance"
-          run={() =>
-            game.openPacks ? game.openPacks() : game.open({ kind: 'library' })
-          }
-          dataSet={{ testid: 'content-next-pack' }}
-        />
-      </Match>
-      <Match when={next()}>
-        <ContentAttemptNextButton attempt={props.attempt} complete />
-      </Match>
-    </Switch>
   );
 }
 
@@ -77,8 +41,7 @@ export function ContentAttemptControls(props: {
    */
   unreadable: boolean;
   hint?: ContentAttemptHint | undefined;
-  /** The attempt, once its puzzle is solved. */
-  solved?: ContentAttempt | undefined;
+  pack?: AttemptPack;
 }): JSX.Element {
   const { t } = useLingui();
   const game = useContentGame();
@@ -103,16 +66,27 @@ export function ContentAttemptControls(props: {
           dataSet={{ testid: 'content-redo' }}
         />
       </Show>
-      <Show
-        when={props.solved}
+      <Switch
         fallback={
           <Show when={props.hint}>
             {(hint) => <HintButton hint={hint()} />}
           </Show>
         }
       >
-        {(attempt) => <SolvedStep attempt={attempt()} hint={props.hint} />}
-      </Show>
+        <Match when={props.pack?.complete}>
+          <Action
+            label={t`Next pack`}
+            task="advance"
+            run={() =>
+              game.openPacks ? game.openPacks() : game.open({ kind: 'library' })
+            }
+            dataSet={{ testid: 'content-next-pack' }}
+          />
+        </Match>
+        <Match when={props.pack?.next}>
+          {(item) => <ContentAttemptNextButton item={item()} />}
+        </Match>
+      </Switch>
       <ContentAttemptRestart tools={props.restart} disabled={locked()} />
     </Section>
   );

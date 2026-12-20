@@ -16,6 +16,7 @@ export const SHARED_GAME_SCREEN = {
   vsHuman: VS_HUMAN_SCREEN,
   vsBot: VS_BOT_SCREEN,
   matchmakingHome: SHARED_MATCHMAKING_SCREEN,
+  tournaments: 'tournaments',
   historyHome: 'history',
   historyGames: 'game-history',
   settings: 'settings',

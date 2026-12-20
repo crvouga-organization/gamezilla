@@ -112,9 +112,15 @@ function setupOptions(
 export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
   const state = useSessionSetup(props);
   const { gameName, bots, table } = state;
+  const lobbyStatus = () => {
+    const current = props.session.status;
+    return current && table()?.setup.start.reason?.kind === 'arena-expired'
+      ? { ...current, ready: false, description: '' }
+      : current;
+  };
   return (
     <FrameLobbyPage
-      status={props.session.status}
+      status={lobbyStatus()}
       error={props.session.error}
       phase={props.session.phase}
       connection={

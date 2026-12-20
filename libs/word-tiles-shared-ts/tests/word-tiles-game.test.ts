@@ -18,7 +18,9 @@ import {
   recordRack,
   shuffled,
 } from '../src/word-tiles-hidden';
+import { finalScoring } from '../src/word-tiles-play';
 import { decodePosition } from '../src/word-tiles-position';
+import { scoringPlays } from '../src/word-tiles-review';
 import {
   WORD_TILES_RULES,
   wordTilesBots,
@@ -125,12 +127,24 @@ describe('whole games', () => {
         expect(hidden.racks.map((r) => r.length)).toEqual([...position.racks]);
       }
       const last = present(steps.at(-1), 'last step');
-      expect(
-        present(decodePosition(last.position), 'last position').ended
-      ).not.toBeNull();
+      const final = present(decodePosition(last.position), 'last position');
+      expect(final.ended).not.toBeNull();
       const rules = WORD_TILES_RULES[seats];
       const actions = steps.map((s) => s.action);
       expect(rules.replay(actions, actions.length)).toBe(last.position);
+      const plays = scoringPlays(final, actions);
+      expect(plays.length).toBe(
+        actions.filter((action) => action.startsWith('play:')).length
+      );
+      const settlement = finalScoring(final, last.action);
+      for (const [seat, score] of settlement.entries()) {
+        const total = plays.reduce(
+          (sum, play) =>
+            sum + (play.before.turn === seat ? play.score.total : 0),
+          0
+        );
+        expect(total).toBe(score.before);
+      }
     }, 60_000);
 
   test('the same deal and the same proposals decide alike', () => {

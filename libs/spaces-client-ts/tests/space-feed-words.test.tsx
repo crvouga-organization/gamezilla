@@ -69,6 +69,30 @@ test('a game being set up and played reads move by move', () => {
   ).toBe('A bot played e5');
 });
 
+test('a shared-device player is distinct from a bot when neither has an account', () => {
+  const move = {
+    kind: 'game-move',
+    personId: null,
+    move: 'e5',
+    moves: 1,
+  } as const;
+  expect(words({ ...move, local: true }, 'alice').text).toBe(
+    'A local player played e5'
+  );
+  expect(words(move, 'alice').text).toBe('A bot played e5');
+});
+
+test('a takeback reports the number of moves without crediting the final voter', () => {
+  expect(words({ kind: 'game-takeback', moves: 1 }, 'bob')).toEqual({
+    text: 'The last move was taken back',
+    event: 'takeback',
+  });
+  expect(words({ kind: 'game-takeback', moves: 4 }, 'me')).toEqual({
+    text: 'The last 4 moves were taken back',
+    event: 'takeback',
+  });
+});
+
 test('how a game ends decides what is said and how important it looks', () => {
   const ended = (winnerIds: readonly string[], draw = false) =>
     words({ kind: 'game-ended', winnerIds, draw, reason: '' });

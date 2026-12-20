@@ -54,11 +54,12 @@ export function cellBox(grid: Grid, index: number) {
   if (!grid.terrain?.hex) return {};
   const { width, height } = extent(grid);
   const p = center(grid, index);
+  const inscribedHeight = 50 / PITCH;
   return {
     left: `${(p.x - 50) / width}%`,
-    top: `${(p.y - 50 / PITCH) / height}%`,
+    top: `${(p.y - inscribedHeight / 2) / height}%`,
     width: `${100 / width}%`,
-    height: `${100 / PITCH / height}%`,
+    height: `${inscribedHeight / height}%`,
   };
 }
 export function hexAt(grid: Grid, p: Point): number | null {

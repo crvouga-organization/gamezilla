@@ -27,6 +27,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { useNextPack } from './content-attempt-next';
+import { packSegments } from './content-packs';
 import { PackPlayFailure } from './pack-play-failure';
 import { useContentPlay } from './use-content-play';
 
@@ -124,17 +125,6 @@ function PackNextButton(props: {
         />
       )}
     </Show>
-  );
-}
-
-function packSegments(pack: ContentPackProgress) {
-  if (pack.items.length !== pack.total) return undefined;
-  return pack.items.map((item) =>
-    item.status === 'completed'
-      ? ('done' as const)
-      : item.revisionId === pack.next?.revisionId
-        ? ('current' as const)
-        : ('open' as const)
   );
 }
 

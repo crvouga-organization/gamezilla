@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { rulesDrawDetail } from './draw-detail';
 import { sideNames } from './side-names';
 import type { GameHistoryRecord } from './use-game-records';
 
@@ -22,8 +23,12 @@ export function useGameRecordLabel(): (record: GameHistoryRecord) => string {
   const presentation = useGamePresentation();
   return (record) => {
     if (record.result === 'aborted') return t`Game cancelled.`;
-    if (record.result === 'draw') return drawn(record.reason);
     const game = presentation(record.position);
+    if (record.result === 'draw')
+      return (
+        rulesDrawDetail(record.position, record.reason, game) ??
+        drawnDescription(record.reason)
+      );
     const reason = ending(record.reason, game.endingLabel);
     if (record.winners.length > 1) {
       const winners = sideNames(record.winners.map(game.sideLabel));
@@ -44,8 +49,15 @@ export function useGameRecordEnding(): (record: GameHistoryRecord) => string {
     if (record.result === 'draw') {
       if (record.reason === 'timeout') return t`Drawn on time`;
       if (record.reason === 'participant withdrew')
-        return t`Drawn when a participant withdrew`;
-      return t`Drawn`;
+        return t`Drawn when a player left or was removed`;
+      if (record.reason === 'agreement') return t`Drawn by agreement`;
+      return (
+        rulesDrawDetail(
+          record.position,
+          record.reason,
+          presentation(record.position)
+        ) ?? t`Drawn`
+      );
     }
     const reason = ending(
       record.reason,
@@ -55,11 +67,12 @@ export function useGameRecordEnding(): (record: GameHistoryRecord) => string {
   };
 }
 
-function drawn(reason: string): string {
+export function drawnDescription(reason: string): string {
+  if (reason === 'agreement') return t`Game drawn by agreement.`;
   if (reason === 'timeout')
     return t`Game drawn because a participant ran out of time.`;
   if (reason === 'participant withdrew')
-    return t`Game drawn because a participant withdrew.`;
+    return t`Game drawn because a player left or was removed.`;
   return t`Game drawn.`;
 }
 

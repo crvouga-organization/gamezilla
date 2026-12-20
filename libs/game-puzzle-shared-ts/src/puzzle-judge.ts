@@ -104,3 +104,23 @@ export function judgePuzzleAction(args: {
   if (transposed !== null) return accept('transposition', transposed, false);
   return { kind: 'wrong', action: played.action, label: played.played.label };
 }
+
+export function advancePuzzleMove(
+  game: PuzzleGame,
+  idx: number,
+  accepted: PuzzleMoveAccepted
+): { position: string; idx: number; solved: boolean } | null {
+  const { line, position, ends } = accepted;
+  const next = idx + 1;
+  if (ends || puzzleLineLayout(game.puzzles).solverStep === 1)
+    return { position, idx: next, solved: ends };
+  const reply = line[next];
+  if (reply === undefined) return null;
+  const response = playPuzzleAction(game, position, reply);
+  if (!response) return null;
+  return {
+    position: response.played.position,
+    idx: next + 1,
+    solved: next + 1 >= line.length,
+  };
+}
