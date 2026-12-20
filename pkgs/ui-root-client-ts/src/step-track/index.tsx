@@ -91,6 +91,7 @@ export type ProgressionListItem = {
   readonly title: JSX.Element;
   readonly description?: JSX.Element | undefined;
   readonly state: StepTrackState;
+  readonly stateName?: string | undefined;
   readonly badge?: JSX.Element | undefined;
   readonly onPress?: (() => void) | undefined;
   readonly dataSet?: ComponentDataSet | undefined;
@@ -154,6 +155,9 @@ function ProgressionRowContent(props: {
         </Show>
       </span>
       <span class={styles['railTrail']}>
+        <Show when={props.item.stateName}>
+          {(name) => <span class="sr-only">{name()}</span>}
+        </Show>
         <Show when={props.item.badge}>
           {(badge) => <span class={styles['railBadge']}>{badge()}</span>}
         </Show>
@@ -227,7 +231,9 @@ function ProgressionRow(props: {
 /**
  * `ProgressionList` -- an ordered sequence of tappable steps connected by a
  * vertical progression rail, showing completed checks, the highlighted active
- * step, and upcoming items in one calm panel.
+ * step, and upcoming items in one calm panel. A step's marker is decorative:
+ * a state the marker alone shows is said in words by its `stateName`, read
+ * after the step without drawing a tag, or by a visible `badge`.
  */
 export function ProgressionList(props: ProgressionListProps): JSX.Element {
   return (

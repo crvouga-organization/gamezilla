@@ -45,6 +45,7 @@ export type GameChoiceItem = {
   readonly screen: string;
   readonly title: () => JSX.Element;
   readonly caption: () => JSX.Element;
+  readonly status?: (() => JSX.Element) | undefined;
 };
 
 function historyHub(game: GameClient, offers: Offers): boolean {
@@ -255,6 +256,7 @@ function classroomScreen(
 ): readonly SharedScreen[] {
   const lesson = game.lesson;
   if (lesson === undefined) return [];
+  const Summary = game.subtitle;
   return [
     {
       screen: SHARED_GAME_SCREEN.classroom,
@@ -262,6 +264,7 @@ function classroomScreen(
         <GameClassroomScreen
           gameId={game.shared.id}
           title={game.title}
+          summary={<Summary />}
           lesson={lesson}
           cues={game.puzzleContent?.cues ?? game.presentation?.cues}
           onBack={navigation.showChoices}
@@ -360,22 +363,21 @@ function matchmakingChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
       screen: SHARED_GAME_SCREEN.matchmakingHome,
       title: () => <Trans>Find rated match</Trans>,
       caption: () => (
-        <FindOpponentOffer>
+        <Show
+          when={game.mode === undefined}
+          fallback={<Trans>Find players for your chosen mode</Trans>}
+        >
           <Show
-            when={game.mode === undefined}
-            fallback={<Trans>Find players for your chosen mode</Trans>}
+            when={playerCount > 2}
+            fallback={<Trans>Meet another {name} player</Trans>}
           >
-            <Show
-              when={playerCount > 2}
-              fallback={<Trans>Meet another {name} player</Trans>}
-            >
-              <Trans>
-                Meet {playerCount - 1} other {name} players
-              </Trans>
-            </Show>
+            <Trans>
+              Meet {playerCount - 1} other {name} players
+            </Trans>
           </Show>
-        </FindOpponentOffer>
+        </Show>
       ),
+      status: () => <FindOpponentOffer>{undefined}</FindOpponentOffer>,
     },
   ];
 }

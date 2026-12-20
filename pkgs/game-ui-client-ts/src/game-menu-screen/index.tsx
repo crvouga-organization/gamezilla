@@ -1,5 +1,5 @@
 import styles from '@pkgs/game-ui-client-ts/game-menu-screen/game-menu-screen.module.css';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
 import type { MainMenuItem } from '@pkgs/ui-root-client-ts/main-menu-item-row';
 import { useConfirmNavigation } from '@pkgs/ui-root-client-ts/pending-navigation';
@@ -42,6 +42,7 @@ export type GameMenuChoice = Pick<
   'key' | 'title' | 'caption' | 'dataSet'
 > & {
   destination: keyof typeof destinations;
+  status?: JSX.Element | undefined;
   onClick: () => void;
 };
 
@@ -53,7 +54,14 @@ export type GameMenuScreenProps = {
   gameId: string;
   /** One line under the name: what the game is. */
   subtitle?: JSX.Element | undefined;
-  /** Destinations in display order, all with equal visual emphasis. */
+  /** How many people one game seats, said after the subtitle; left out for a game played alone. */
+  players?: number | undefined;
+  /**
+   * Destinations in display order, all with equal visual emphasis. A
+   * choice's `status` says what is happening behind it right now
+   * ("Searching for an opponent…", "2 of 13 lessons complete") under its
+   * title; it is left out while nothing is, never a standing description.
+   */
   choices: readonly GameMenuChoice[];
   /** The `key` of the choice on its way open, marked busy until it shows. */
   opening?: string | undefined;
@@ -82,8 +90,15 @@ function ChoiceTile(props: {
         subject={destinations[props.choice.destination]}
         use="destination"
       />
-      <span class={`${styles['words']} text textHeading`}>
-        {props.choice.title}
+      <span class={styles['words']}>
+        <span class="text textHeading">{props.choice.title}</span>
+        <Show when={props.choice.status}>
+          {(status) => (
+            <span class={`${styles['status']} text textCaption`}>
+              {status()}
+            </span>
+          )}
+        </Show>
       </span>
       <span class={styles['chevron']} aria-hidden="true">
         <ChevronRightIcon size="md" />
@@ -107,6 +122,13 @@ export function GameMenuScreen(props: GameMenuScreenProps): JSX.Element {
           <h1 class="text textTitle min-w-0 break-words">{props.title}</h1>
           <Show when={props.subtitle}>
             <p class="text textCaption">{props.subtitle}</p>
+          </Show>
+          <Show when={(props.players ?? 0) > 1 && props.players}>
+            {(players) => (
+              <p class="text textCaption" data-fact="players">
+                <Plural value={players()} one="# player" other="# players" />
+              </p>
+            )}
           </Show>
         </div>
       </header>
@@ -150,7 +172,16 @@ type PreparationRequest =
   | { activity: 'matchmaking'; stage: string };
 /** Group the requirements for starting play with the next available action. */
 export function Preparation(
-  props: PreparationRequest & { next?: JSX.Element; children: JSX.Element }
+  props: PreparationRequest & {
+    next?: JSX.Element;
+    /** `beside`: a wide host reads `aside`, then `next`, then `exit` in a second column. */
+    arrangement?: 'column' | 'beside' | undefined;
+    /** What `next` acts on: the game's settings, or who to invite. */
+    aside?: JSX.Element | undefined;
+    /** The way out (cancel), after and apart from `next`. */
+    exit?: JSX.Element | undefined;
+    children: JSX.Element;
+  }
 ): JSX.Element {
   return (
     <GameLobbyScreen
@@ -167,6 +198,9 @@ export function Preparation(
           : undefined
       }
       dock={props.next}
+      columns={props.arrangement === 'beside' ? 'two' : 'one'}
+      aside={props.aside}
+      exit={props.exit}
     >
       <Show when={props.activity === 'puzzle'}>
         <GameModeCard

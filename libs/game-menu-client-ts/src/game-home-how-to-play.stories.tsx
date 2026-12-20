@@ -210,12 +210,12 @@ function syllabus(
   };
 }
 
-/** The classroom before any lesson: every lesson listed and Start course. */
+/** Before any lesson: what the game is, every lesson listed, and Start course. */
 export const Syllabus: Story = {
   render: (args, context) => syllabus()(args, context),
 };
 
-/** Part of the way through: completed lessons are marked and Continue course picks up the next. */
+/** Part of the way through: the count leads, finished lessons carry a check, and Continue names the next. */
 export const SyllabusInProgress: Story = {
   render: (args, context) =>
     syllabus((game) => savedProgress(game, 2))(args, context),
@@ -228,6 +228,31 @@ export const SyllabusCourseComplete: Story = {
       args,
       context
     ),
+};
+
+/** Skill checks solved with help: each says Review again, a filter finds them, and one retry is offered. */
+export const SyllabusNeedsReview: Story = {
+  render: (args, context) =>
+    syllabus((game) =>
+      savedProgress(game, storyLesson(game).length, {
+        reviewStatus: () => 'assisted',
+      })
+    )(args, context),
+};
+
+/** A search that matches nothing: the list says so and offers every lesson again. */
+export const SyllabusNoMatches: Story = {
+  render: (args, context) =>
+    syllabus((game) => savedProgress(game, 2))(args, context),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const search = await canvas.findByRole('searchbox');
+    await userEvent.type(search, 'zzz');
+    const nothing = await canvas.findByText(
+      'No matching lessons or skill checks'
+    );
+    await expect(nothing).toBeVisible();
+  },
 };
 
 /** Saved progress has not answered yet: the syllabus waits rather than show none done. */

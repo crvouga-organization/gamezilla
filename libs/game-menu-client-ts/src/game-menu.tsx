@@ -34,6 +34,7 @@ import {
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
+import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   useLocalSearchParams,
   useNavigationState,
@@ -59,6 +60,13 @@ function menuBackLabel(
   if (screen === 'home') return games;
   if (screen === 'lesson') return syllabus;
   return gameTitle;
+}
+
+function seats(game: GameClient): number | undefined {
+  const registration = game.shared.registration;
+  return registration === undefined
+    ? undefined
+    : gameSides(registration.rules).length;
 }
 
 function openMenuPlace(
@@ -97,7 +105,13 @@ function useGameChoiceModel(props: {
     gameChoices(props.game, props.offers).map((choice) => {
       const Title = choice.title;
       const Caption = choice.caption;
-      return { screen: choice.screen, title: <Title />, caption: <Caption /> };
+      const Status = choice.status;
+      return {
+        screen: choice.screen,
+        title: <Title />,
+        caption: <Caption />,
+        status: Status === undefined ? undefined : <Status />,
+      };
     })
   );
   return {
@@ -149,6 +163,7 @@ function GameChoices(props: {
         gameId={props.game.shared.id}
         active={props.active}
         subtitle={<Subtitle />}
+        players={seats(props.game)}
         Study={props.game.presentation?.Study}
         lesson={props.game.lesson}
         cues={props.game.puzzleContent?.cues ?? props.game.presentation?.cues}
