@@ -11,6 +11,7 @@ import type {
 import {
   CLOSED_GAME_SESSION_SIDE,
   gameSessionPersonSide,
+  gameSessionSharesBoard,
   LOCAL_GAME_SESSION_SIDE,
   newGameSession,
   OPEN_GAME_SESSION_SIDE,
@@ -149,32 +150,37 @@ export function configureGameSession(
 
 function inheritSide(
   participant: GameSessionParticipant,
-  members: readonly string[]
+  members: readonly string[],
+  localPlayer: string | null
 ): GameSessionParticipant {
-  return participant.kind === 'bot' ||
-    participant.kind === 'local' ||
-    (participant.kind === 'person' && members.includes(participant.person))
-    ? participant
+  if (participant.kind === 'bot' || participant.kind === 'local')
+    return participant;
+  if (participant.kind !== 'person') return OPEN_GAME_SESSION_SIDE;
+  const person = localPlayer ?? participant.person;
+  return members.includes(person)
+    ? { kind: 'person', person }
     : OPEN_GAME_SESSION_SIDE;
 }
 
 export function rematchGameSession(
   game: GameSession,
-  id: string,
+  { id, creator }: Pick<GameSession, 'id' | 'creator'>,
   members: readonly string[],
   rules: TurnGames
 ): GameSession {
   const position = rules.forPosition(game.fen);
   const next = newGameSession({
     id,
-    creator: game.creator,
+    creator,
     position: position.configuration?.restart(game.fen) ?? position.initial(),
     sides: game.sides,
     mode: game.mode,
   });
+  const localPlayer =
+    game.mode === 'vs-bot' || gameSessionSharesBoard(game) ? creator : null;
   for (const side of game.sides) {
     const previous = rotatedGameSessionSide(game, side);
-    next[side] = inheritSide(game[previous], members);
+    next[side] = inheritSide(game[previous], members, localPlayer);
     next.difficulty[side] = game.difficulty[previous];
   }
   return { ...next, minutes: game.minutes, increment: game.increment };

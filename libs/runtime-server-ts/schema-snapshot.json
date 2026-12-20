@@ -1,5 +1,5 @@
 {
-  "release": 41,
+  "release": 42,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -129,6 +129,7 @@
         "setup_ready": "text",
         "time_control": "text",
         "turn": "text",
+        "turn_times": "text",
         "white_id": "text",
         "white_ms": "integer",
         "white_rating": "text",

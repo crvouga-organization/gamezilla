@@ -17,11 +17,11 @@ import {
   parseRound,
   readBattleshipPosition,
 } from '@libs/battleship-shared-ts/battleship-position';
+import { shotStats } from '@libs/battleship-shared-ts/battleship-review';
 import {
   salvoProposal,
   salvoShotCount,
 } from '@libs/battleship-shared-ts/battleship-salvo';
-import { shotStats } from '@libs/battleship-shared-ts/battleship-timeline';
 import { t } from '@lingui/core/macro';
 import type { Water } from '@pkgs/battleship-board-client-ts/waters';
 import type {
@@ -120,11 +120,10 @@ export function battleshipCompanionTip(
   };
 }
 
-export function densityGrid(
-  battle: BattleshipPosition,
+function densityGrid(
+  scores: ReadonlyMap<string, number>,
   cells: readonly Water[]
 ) {
-  const scores = shotDensity(shotIntel(battle));
   const peak = Math.max(1, ...scores.values());
   return cells.map((cell) => {
     if (
@@ -145,18 +144,27 @@ export function densityGrid(
   });
 }
 
+export function densityGuide(battle: BattleshipPosition) {
+  const intel = shotIntel(battle);
+  const scores = shotDensity(intel);
+  const hint = intel.unresolved.length
+    ? t`Follow the line of hits. Larger dots favor placements that cover unresolved hits.`
+    : intel.afloat.some((s) => s.length === 1)
+      ? t`One-cell boats can hide on either color. Check small gaps too.`
+      : t`Search alternating squares. Each ship spans both colors. Larger dots fit more possible placements.`;
+  return {
+    hint,
+    decorate: (cells: readonly Water[]) => densityGrid(scores, cells),
+  };
+}
+
 export function useDensityGuide(
   battle: () => BattleshipPosition,
   interactive: () => boolean
 ) {
   const [shown, setShown] = createSignal(false);
-  const active = createMemo(() => interactive() && shown());
-  const hint = createMemo(() =>
-    active() && shotIntel(battle()).unresolved.length > 0
-      ? t`Follow the line of hits. Larger dots favor placements that cover unresolved hits.`
-      : active() && shotIntel(battle()).afloat.some((s) => s.length === 1)
-        ? t`One-cell boats can hide on either color. Check small gaps too.`
-        : t`Search alternating squares. Each ship spans both colors. Larger dots fit more possible placements.`
+  const guide = createMemo(() =>
+    interactive() && shown() ? densityGuide(battle()) : null
   );
   const controls = () => (
     <Show when={interactive()}>
@@ -168,17 +176,16 @@ export function useDensityGuide(
         }}
       />
 
-      <Show when={active()}>
+      <Show when={guide()}>
         <Narrative purpose="guidance" update="event">
-          {hint()}
+          {guide()?.hint}
         </Narrative>
       </Show>
     </Show>
   );
   return {
     controls,
-    decorate: (cells: readonly Water[]) =>
-      active() ? densityGrid(battle(), cells) : cells,
+    decorate: (cells: readonly Water[]) => guide()?.decorate(cells) ?? cells,
   };
 }
 

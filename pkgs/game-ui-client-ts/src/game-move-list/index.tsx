@@ -231,9 +231,12 @@ function scrollAxisIntoView(
 function scrollMarkedIntoView(
   root: HTMLElement,
   rows: HTMLElement | null,
-  strip: MoveStripMetrics
+  strip: MoveStripMetrics,
+  opening: boolean
 ): void {
-  const marked = root.querySelector<HTMLElement>('[aria-current="step"]');
+  const marked = root.querySelector<HTMLElement>(
+    opening ? 'li button' : '[aria-current="step"]'
+  );
   if (marked === null) return;
   const box = root.getBoundingClientRect();
   const move = (marked.closest('li') ?? marked).getBoundingClientRect();
@@ -330,7 +333,7 @@ function updateStripOnScroll(root: HTMLElement): void {
   markMoreAfter(root, strip.reversed);
 }
 
-function syncMarkedMoveView(root: HTMLElement): void {
+function syncMarkedMoveView(root: HTMLElement, opening: boolean): void {
   clearCustomProperty(root, '--strip-end');
   const rows = root.querySelector<HTMLElement>(`:scope > .${styles['turns']}`);
   if (rows !== null) clearCustomProperty(rows, '--rows-end');
@@ -340,7 +343,7 @@ function syncMarkedMoveView(root: HTMLElement): void {
     return;
   }
   const strip = measureStrip(root);
-  scrollMarkedIntoView(root, rows, strip);
+  scrollMarkedIntoView(root, rows, strip, opening);
   alignAndMarkStrip(root, strip);
   markMoreAfter(root, strip.reversed);
 }
@@ -521,11 +524,15 @@ function createFrameCallback(
   return { schedule, cancel };
 }
 
-function TurnList(props: GameMoveListProps): JSX.Element {
-  const turns = createTurns(props);
-  let root: HTMLDivElement | undefined;
-  const sync = createFrameCallback(() => root, syncMarkedMoveView);
-  const scroll = createFrameCallback(() => root, updateStripOnScroll);
+function watchMoveList(
+  props: GameMoveListProps,
+  turns: () => readonly Turn[],
+  readRoot: () => HTMLDivElement | undefined
+) {
+  const sync = createFrameCallback(readRoot, (node) =>
+    syncMarkedMoveView(node, props.current === 0)
+  );
+  const scroll = createFrameCallback(readRoot, updateStripOnScroll);
   onCleanup(() => {
     sync.cancel();
     scroll.cancel();
@@ -536,6 +543,13 @@ function TurnList(props: GameMoveListProps): JSX.Element {
       if (layout === 'table') sync.schedule();
     }
   );
+  return { sync, scroll };
+}
+
+function TurnList(props: GameMoveListProps): JSX.Element {
+  const turns = createTurns(props);
+  let root: HTMLDivElement | undefined;
+  const { sync, scroll } = watchMoveList(props, turns, () => root);
   const turnsStop = createScrollStop(
     undefined,
     () => props.locked === true && props.layout === 'table'

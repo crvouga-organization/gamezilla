@@ -15,6 +15,7 @@ import {
   PlayIcon,
   PowerIcon,
   SquarePenIcon,
+  UndoIcon,
   UserPlusIcon,
   XIcon,
 } from '@pkgs/ui-root-client-ts/icons';
@@ -63,6 +64,7 @@ const events = {
   unready: { icon: XIcon, tone: 'neutral' },
   started: { icon: PlayIcon, tone: 'success' },
   moved: { icon: Gamepad2Icon, tone: 'neutral' },
+  takeback: { icon: UndoIcon, tone: 'neutral' },
   'offered-draw': { icon: CheckCheckIcon, tone: 'neutral' },
   draw: { icon: CheckCheckIcon, tone: 'neutral' },
   finished: { icon: FlagIcon, tone: 'neutral' },

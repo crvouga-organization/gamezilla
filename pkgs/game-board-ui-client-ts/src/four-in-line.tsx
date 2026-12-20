@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import ratings from './column-ratings.module.css';
 import { DiscDropBoard } from './disc-drop-board';
 
@@ -47,7 +47,10 @@ function boardPrompt(
   }
 ): string {
   if (finished || !interactive) return '';
-  if (options.popMode) return t`Pick a column to pop your bottom disc`;
+  if (options.popMode)
+    return options.confirming
+      ? t`Pick a column, then select it again to pop`
+      : t`Pick a column to pop your bottom disc`;
   if (options.confirming) return t`Pick a column, then select it again to drop`;
   return options.drawToAnswer
     ? t`Drop a disc to decline and play on`
@@ -72,8 +75,14 @@ function previewPromptText(
     : t`Choose column ${column + 1}`;
 }
 
-function keyboardHelpText(playable: boolean, popMode: boolean): string {
+function keyboardHelpText(
+  playable: boolean,
+  popMode: boolean,
+  confirming: boolean
+): string {
   if (!playable) return t`Left/Right to inspect columns`;
+  if (confirming)
+    return t`Left/Right to choose · Press Enter or Space twice to confirm`;
   return popMode
     ? t`Left/Right to choose · Enter or Space pops`
     : t`Left/Right to choose · Enter or Space drops`;
@@ -93,10 +102,19 @@ function cellLabelText(
     : t`Column ${column + 1}, row ${row + 1}: ${identity}`;
 }
 
-function popColumnLabel(column: number, canPop: boolean): string {
-  return canPop
-    ? t`Pop bottom disc from column ${column + 1}`
-    : t`Column ${column + 1}, no disc to pop`;
+type ColumnAction = 'play' | 'choose' | 'confirm' | null;
+
+function popColumnLabel(
+  column: number,
+  canPop: boolean,
+  action: ColumnAction
+): string {
+  if (!canPop) return t`Column ${column + 1}, no disc to pop`;
+  if (action === 'choose')
+    return t`Choose column ${column + 1} to pop your bottom disc`;
+  if (action === 'confirm')
+    return t`Pop bottom disc from column ${column + 1} to confirm`;
+  return t`Pop bottom disc from column ${column + 1}`;
 }
 
 function dropColumnLabel(
@@ -105,11 +123,11 @@ function dropColumnLabel(
   rows: number,
   state: {
     readonly full: boolean;
-    readonly action: 'drop' | 'choose' | 'confirm' | null;
+    readonly action: ColumnAction;
   }
 ): string {
   if (state.full) return t`Column ${column + 1}, full`;
-  if (state.action === 'drop')
+  if (state.action === 'play')
     return t`Drop in column ${column + 1}, ${occupied} of ${rows} occupied`;
   if (state.action === 'choose')
     return t`Choose column ${column + 1}, ${occupied} of ${rows} occupied`;
@@ -137,22 +155,16 @@ function createColumnChoice(args: {
   readonly onDrop: (column: number) => void;
   readonly onChoose?: ((column: number) => void) | undefined;
 }) {
-  const [pick, setPick] = createSignal<{
-    position: string;
-    column: number;
-  } | null>(null);
-  const chosen = (): number | null => {
-    const held = pick();
-    return held !== null &&
-      held.position === args.position() &&
-      args.confirming() &&
-      args.interactive()
-      ? held.column
-      : null;
-  };
+  const revision = createMemo(() =>
+    args.interactive() && args.confirming() ? args.position() : null
+  );
+  const [chosen, setPick] = createSignal<number | null>(() => {
+    revision();
+    return null;
+  });
   const drop = (column: number): void => {
     if (args.confirming() && chosen() !== column) {
-      setPick({ position: args.position(), column });
+      setPick(column);
       args.onChoose?.(column);
       return;
     }
@@ -180,21 +192,25 @@ function createTurn(props: TurnProps) {
     },
     onChoose: (column) => props.onAim?.(column),
   });
-  const action = (column: number) => {
+  const action = (column: number): ColumnAction => {
     if (choice.chosen() === column) return 'confirm';
     if (!playable()) return null;
-    return confirming() ? 'choose' : 'drop';
+    return confirming() ? 'choose' : 'play';
   };
   const columnLabel = (column: number, occupied: number, full: boolean) => {
-    const label = popMode()
-      ? popColumnLabel(column, props.poppableColumns?.includes(column) === true)
-      : dropColumnLabel(column, occupied, rows(), {
-          full,
-          action: action(column),
-        });
-    return props.suggested === String(column)
-      ? t`Suggested move. ${label}`
-      : label;
+    const suggested = props.suggested === String(column);
+    const label =
+      popMode() && (playable() || suggested)
+        ? popColumnLabel(
+            column,
+            props.poppableColumns?.includes(column) === true,
+            action(column)
+          )
+        : dropColumnLabel(column, occupied, rows(), {
+            full: popMode() ? occupied === rows() : full,
+            action: action(column),
+          });
+    return suggested ? t`Suggested move. ${label}` : label;
   };
   return {
     confirming,
@@ -206,6 +222,7 @@ function createTurn(props: TurnProps) {
     playable,
     choice,
     columnLabel,
+    keyboardHelp: () => keyboardHelpText(playable(), popMode(), confirming()),
   };
 }
 
@@ -213,6 +230,8 @@ function createTurn(props: TurnProps) {
 export function FourInLine(props: TurnProps): JSX.Element {
   const view = createTurn(props);
   const { game, choice } = view;
+  const suggestion = () =>
+    props.suggested ? Number(props.suggested) : undefined;
 
   return (
     <DiscDropBoard
@@ -227,9 +246,8 @@ export function FourInLine(props: TurnProps): JSX.Element {
       popMode={view.popMode()}
       poppableColumns={props.poppableColumns}
       lastCell={props.preferences.lastDisc ? props.latest : undefined}
-      chosen={
-        choice.chosen() ?? (props.suggested ? Number(props.suggested) : null)
-      }
+      chosen={choice.chosen() ?? suggestion()}
+      reviewColumn={props.control.kind === 'observe' ? suggestion() : undefined}
       animated={props.preferences.followDrops}
       interactive={view.playable()}
       finished={game().result !== 0}
@@ -257,7 +275,7 @@ export function FourInLine(props: TurnProps): JSX.Element {
           ? t`Column ${column + 1} has none of your discs at the bottom.`
           : t`Column ${column + 1} is full. Choose another column.`
       }
-      keyboardHelp={keyboardHelpText(view.playable(), view.popMode())}
+      keyboardHelp={view.keyboardHelp()}
       cellLabel={(column, row, disc) =>
         cellLabelText(game(), column, row, disc)
       }

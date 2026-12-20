@@ -7,6 +7,8 @@ import type {
   GameSessionSide,
 } from '@libs/game-session-shared-ts/game-session-state';
 import {
+  gameSessionCommitting,
+  gameSessionSharesBoard,
   gameSessionStartable,
   gameSessionTimeLeft,
 } from '@libs/game-session-shared-ts/game-session-state';
@@ -24,11 +26,13 @@ import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, createMemo } from 'solid-js';
+import { rulesDrawDetail } from './draw-detail';
 import type {
   FrameClock,
   FrameConnection,
   FrameStatus,
 } from './game-frame-view-types';
+import { drawnDescription } from './game-record-label';
 import { botName } from './game-session-bot-name';
 import { useBotLevel } from './game-session-person';
 import { sideRecord } from './game-session-side-record';
@@ -69,15 +73,6 @@ function participantName(
   }
 }
 
-function drawnDescription(reason: string): string {
-  if (reason === 'timeout')
-    return t`Game drawn because a participant ran out of time.`;
-  if (reason === 'participant withdrew')
-    return t`Game drawn because a participant withdrew.`;
-  if (reason === 'agreement') return t`Game drawn by agreement.`;
-  return t`Game drawn.`;
-}
-
 function realTimeDescription(
   game: GameSession,
   presentation: GamePresentation,
@@ -98,7 +93,9 @@ function secretChoiceDescription(
 ): string {
   const chosen = game.committed.length;
   const total = game.awaiting.length + chosen;
-  return viewer !== null && game.awaiting.includes(viewer)
+  return viewer !== null &&
+    game.awaiting.includes(viewer) &&
+    !game.standIns.includes(viewer)
     ? t`Secret choices: ${chosen} of ${total} made. Make yours on the board.`
     : t`Secret choices: ${chosen} of ${total} made.`;
 }
@@ -113,6 +110,15 @@ function activeGameDescription(
   if (game.execution !== undefined)
     return realTimeDescription(game, presentation, viewer, nameOf);
   const player = presentation.sideLabel(game.turn);
+  if (gameSessionSharesBoard(game)) {
+    const detail = presentation.frame.turnStatus(
+      game.fen,
+      game.turn,
+      game.committed,
+      nameOf
+    );
+    return detail ? t`${player} to move. ${detail}` : t`${player} to move.`;
+  }
   if (game.standIns.includes(game.turn))
     return t`${player} to move, played by a stand-in bot.`;
   return (
@@ -126,7 +132,11 @@ function finishedGameDescription(
   presentation: GamePresentation
 ): string {
   if (game.status === 'cancelled') return t`Game cancelled.`;
-  if (game.outcome === 'draw') return drawnDescription(game.outcomeReason);
+  if (game.outcome === 'draw')
+    return (
+      rulesDrawDetail(game.fen, game.outcomeReason, presentation) ??
+      drawnDescription(game.outcomeReason)
+    );
   return completedGameDescription(game, presentation);
 }
 
@@ -220,19 +230,30 @@ function secondsLeft(
     : Math.ceil(gameSessionTimeLeft(game, side, now) / 1000);
 }
 
+export function sessionClockActive(
+  game: GameSession | null,
+  side: GameSessionSide | null
+): game is GameSession {
+  return (
+    game !== null &&
+    side !== null &&
+    game.status === 'active' &&
+    game.minutes > 0 &&
+    game.turn === side &&
+    game.turnStartedAt !== null &&
+    !gameSessionCommitting(game)
+  );
+}
+
 export function useSideClock(
-  model: GameSessionScreenModel,
+  model: Pick<GameSessionScreenModel, 'current'>,
   side: GameSessionSide
 ): Accessor<FrameClock | null> {
   const seconds = createTimedValue(
     (now) => secondsLeft(model.current(), side, now),
     (left, now) => {
       const game = model.current();
-      return game !== null &&
-        game.minutes > 0 &&
-        game.status === 'active' &&
-        game.turn === side &&
-        left > 0
+      return left > 0 && sessionClockActive(game, side)
         ? now + gameSessionTimeLeft(game, side, now) - (left - 1) * 1000
         : null;
     }
@@ -242,7 +263,7 @@ export function useSideClock(
     if (game === null || game.minutes <= 0) return null;
     return {
       value: clockLabel(seconds()),
-      active: game.status === 'active' && game.turn === side,
+      active: sessionClockActive(game, side),
     };
   };
 }
@@ -334,10 +355,13 @@ function nextActor(
   mySide: GameSessionSide | null
 ): NextActor {
   if (game.status !== 'active' || mySide === null) return 'none';
+  if (game[game.turn].kind === 'local' && game.execution === undefined)
+    return 'viewer';
   const mine =
     game.awaiting.length > 0
       ? game.awaiting.includes(mySide)
       : game.turn === mySide;
+  if (mine && game.standIns.includes(mySide)) return 'none';
   return mine ? 'viewer' : 'opponent';
 }
 

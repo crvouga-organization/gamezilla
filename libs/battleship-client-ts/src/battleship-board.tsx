@@ -40,6 +40,7 @@ import {
   createMemo,
   createSignal,
   onCleanup,
+  Show,
   untrack,
 } from 'solid-js';
 import { useDensityGuide } from './battleship-companion';
@@ -56,6 +57,7 @@ import {
   shotGridCells,
 } from './battleship-grid-cells';
 import { shotAnimation, useBoardAids } from './battleship-preferences';
+import { ShotReview } from './battleship-review';
 import { useBattleReview } from './battleship-status';
 import {
   createAim,
@@ -380,7 +382,8 @@ function decorateAim(
         : null,
       targeting.round(),
       mode
-    )
+    ),
+    mode
   );
   return guide.decorate(
     targeting.salvo.active()
@@ -463,45 +466,46 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
   );
   const preferences = useBoardAids();
   return (
-    <FleetEncounter
-      review={review.controls()}
-      guide={
-        <>
-          {targeting.controls()}
-          {grids.guide.controls()}
-        </>
-      }
-      preferences={preferences()}
-      interactive={interactive()}
-      won={battle().winner === props.orientation}
-      anchor={targeting.patterns.anchor()}
-      patterns={
-        targeting.patterns.available()
-          ? targeting.patterns.choices()
-          : undefined
-      }
-      salvo={targeting.salvo.state()}
-      locked={targeting.locked()}
-      remaining={targeting.remaining()}
-      firing={targeting.aim.aiming()}
-      queueing={targeting.queueable()}
-      queued={targeting.queued()}
-      testId={props.testId}
-      labels={grids.labels()}
-      own={grids.own()}
-      ownShips={grids.ownShips()}
-      ownRoster={grids.ownRoster()}
-      target={grids.aimCells()}
-      targetShips={grids.targetShips()}
-      targetRoster={grids.targetRoster()}
-      activeTarget={
-        targeting.aim.aiming() ?? targeting.locked() ?? targeting.queued()
-      }
-      cancelAim={targeting.patterns.cancel}
-      onAim={targeting.aimAt}
-      ships={props.setup !== null}
-      seated={seated()}
-      finished={battle().winner !== null}
-    />
+    <>
+      <FleetEncounter
+        review={review.controls()}
+        guide={
+          <>
+            {targeting.controls()}
+            {grids.guide.controls()}
+          </>
+        }
+        preferences={preferences()}
+        interactive={interactive()}
+        won={battle().winner === props.orientation}
+        anchor={targeting.patterns.anchor()}
+        patterns={targeting.patterns.choices()}
+        salvo={targeting.salvo.state()}
+        locked={targeting.locked()}
+        remaining={targeting.remaining()}
+        firing={targeting.aim.aiming()}
+        queueing={targeting.queueable()}
+        queued={targeting.queued()}
+        testId={props.testId}
+        labels={grids.labels()}
+        own={grids.own()}
+        ownShips={grids.ownShips()}
+        ownRoster={grids.ownRoster()}
+        target={grids.aimCells()}
+        targetShips={grids.targetShips()}
+        targetRoster={grids.targetRoster()}
+        activeTarget={
+          targeting.aim.aiming() ?? targeting.locked() ?? targeting.queued()
+        }
+        cancelAim={targeting.patterns.cancel}
+        onAim={targeting.aimAt}
+        ships={props.setup !== null}
+        seated={seated()}
+        finished={battle().winner !== null}
+      />
+      <Show when={!interactive() && battle().actions.length > 0}>
+        <ShotReview battle={battle()} testId={props.testId} />
+      </Show>
+    </>
   );
 }

@@ -476,6 +476,11 @@
     > .companion {
     padding-inline-end: calc(2 * var(--ui-space-12));
   }
+  [data-game-column]:has(> [data-screen-intro][data-has-actions="true"])
+    > .fixed[data-game-replay]
+    > .companion {
+    padding-inline-end: calc(var(--ui-space-12) + var(--ui-space-2));
+  }
 }
 
 @container game-column (width >= 550px) and (height < 540px) {

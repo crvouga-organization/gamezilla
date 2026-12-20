@@ -1,7 +1,13 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { type ConnectFour, type Disc, playStep } from './connect-four';
+import { defenseTrial } from './connect-four-practice';
 import type { ConnectFourStep } from './connect-four-steps';
-import { legalSteps } from './connect-four-variants';
+import {
+  forcesFinish,
+  legalSteps,
+  stepOutcome,
+  winningSteps,
+} from './connect-four-variants';
 
 const DIRECTIONS = [
   [1, 0],
@@ -77,47 +83,21 @@ function stepOrderScore(step: ConnectFourStep, columns: number): number {
   return step.kind === 'pop' ? dist + columns : dist;
 }
 
-function orderedSteps(game: ConnectFour): readonly ConnectFourStep[] {
-  return [...legalSteps(game)].sort(
+function orderedSteps(
+  game: ConnectFour,
+  steps = legalSteps(game)
+): readonly ConnectFourStep[] {
+  return steps.toSorted(
     (a, b) => stepOrderScore(a, game.columns) - stepOrderScore(b, game.columns)
   );
 }
 
-function scoreOf(game: ConnectFour, side: Disc): number {
-  return side === 1 ? game.scores[0] : game.scores[1];
-}
-
-function winsImmediately(
-  game: ConnectFour,
-  step: ConnectFourStep,
-  mover: Disc
-): boolean {
-  const next = playStep(game, step);
-  if (next === null) return false;
-  if (next.result === mover) return true;
-  return next.round > game.round && scoreOf(next, mover) > scoreOf(game, mover);
-}
-
-function opponentCanWinNext(game: ConnectFour): boolean {
-  if (game.result !== 0) return false;
-  const mover = game.turn;
-  return legalSteps(game).some((step) => winsImmediately(game, step, mover));
-}
-
 function tacticalSteps(game: ConnectFour): readonly ConnectFourStep[] {
+  const winning = winningSteps(game);
+  if (winning.length > 0) return orderedSteps(game, winning);
   const steps = orderedSteps(game);
   if (steps.length <= 1) return steps;
-  const mover = game.turn;
-  const winning = steps.filter((step) => winsImmediately(game, step, mover));
-  if (winning.length > 0) return winning;
-  const safe = steps.filter((step) => {
-    const next = playStep(game, step);
-    if (next === null) return false;
-    if (next.result !== 0 && next.result !== 3) return next.result === mover;
-    if (next.round > game.round)
-      return scoreOf(next, mover) >= scoreOf(game, mover);
-    return !opponentCanWinNext(next);
-  });
+  const safe = steps.filter((step) => defenseTrial(game, step)?.safe);
   return safe.length > 0 ? safe : steps;
 }
 
@@ -165,17 +145,10 @@ function stepResultScore(
   after: ConnectFour,
   depth: number
 ): number | null {
-  if (after.result === before.turn) return WIN_SCORE + depth;
-  if (after.result === 3) return 0;
-  if (after.result !== 0) return -(WIN_SCORE + depth);
-  if (after.round > before.round) {
-    if (scoreOf(after, before.turn) > scoreOf(before, before.turn))
-      return WIN_SCORE + depth;
-    const opp = before.turn === 1 ? 2 : 1;
-    if (scoreOf(after, opp) > scoreOf(before, opp)) return -(WIN_SCORE + depth);
-    return 0;
-  }
-  return null;
+  const outcome = stepOutcome(before, after);
+  if (outcome === 0) return null;
+  if (outcome === 3) return 0;
+  return outcome === before.turn ? WIN_SCORE + depth : -(WIN_SCORE + depth);
 }
 
 function absorbVariantScore(frame: VariantFrame, score: number): void {
@@ -276,8 +249,13 @@ export function evaluateVariantSteps(game: ConnectFour) {
     .map((step) => {
       const next = present(playStep(game, step), 'legal variant action');
       const immediate = stepResultScore(game, next, 2);
-      const score =
+      const estimate =
         immediate ?? -searchVariant(next, 1, { nodes: 0, maxNodes: 100 });
+      const setup =
+        immediate === null &&
+        Math.abs(estimate) < WIN_SCORE &&
+        forcesFinish(next);
+      const score = setup ? WIN_SCORE : estimate;
       const forced =
         score >= WIN_SCORE
           ? ('win' as const)
@@ -288,7 +266,8 @@ export function evaluateVariantSteps(game: ConnectFour) {
         ...step,
         score,
         forced,
-        mateInPlies: forced === null ? null : immediate === null ? 2 : 1,
+        mateInPlies:
+          forced === null ? null : setup ? 3 : immediate === null ? 2 : 1,
       };
     })
     .sort((a, b) => b.score - a.score);

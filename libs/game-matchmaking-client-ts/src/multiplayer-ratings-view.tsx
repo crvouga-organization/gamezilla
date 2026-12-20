@@ -7,7 +7,7 @@ import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Pace } from '@pkgs/ui-semantic-client-ts/semantic-session';
 
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import {
   MultiplayerRatingFigure,
   MultiplayerRatingGames,
@@ -21,11 +21,16 @@ import {
  */
 export function MultiplayerRatingsView(props: {
   readonly ratings: readonly MultiplayerRatingView[];
+  readonly modeName?: string | undefined;
 }): JSX.Element {
   return (
     <Collection
       scope="topic"
-      title={<Trans>Your ratings</Trans>}
+      title={
+        <Show when={props.modeName} fallback={<Trans>Your ratings</Trans>}>
+          {(mode) => <Trans>Your ratings · {mode()}</Trans>}
+        </Show>
+      }
       note={
         <Trans>
           Every matched game is rated. A rating moves once when its game ends.

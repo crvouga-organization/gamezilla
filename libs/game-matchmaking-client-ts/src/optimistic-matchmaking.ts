@@ -27,6 +27,7 @@ export type OptimisticSearch =
       readonly kind: 'searching';
       readonly token: number;
       readonly requestId: string;
+      readonly expectedSearchId?: string | undefined;
       readonly timeControl: string;
       readonly joinedAtMs: number;
       readonly previousGameId: string | null;
@@ -41,6 +42,9 @@ export type OptimisticSearch =
     };
 
 export type ActiveSearchSession = {
+  readonly unconfirmed?: true;
+  readonly requestId: string;
+  readonly joinedAtMs: number;
   readonly expectedSearchId: string;
   readonly timeControl: string;
   readonly previousGameId: string | null;
@@ -113,6 +117,11 @@ export function isOptimisticSearchSettled(
 ): boolean {
   if (optimistic === null || optimistic.reconciling === true) return false;
   if (optimistic.kind === 'searching') {
+    if (
+      rawSearch?.standing === 'ended' &&
+      rawSearch.search_id === optimistic.expectedSearchId
+    )
+      return true;
     if (
       rawSearch?.standing === 'waiting' &&
       rawSearch.search_id !== optimistic.replacedSearchId
@@ -357,6 +366,7 @@ export type OptimisticMatchmaking = {
 function reconciledSearch(
   current: OptimisticSearch | null,
   token: number,
+  active: ActiveSearchSession | null,
   update?: SearchReconcileUpdate
 ): OptimisticSearch | null {
   if (current === null || current.token !== token) return current;
@@ -364,6 +374,7 @@ function reconciledSearch(
     return {
       ...current,
       reconciling: false,
+      expectedSearchId: active?.expectedSearchId,
       replacedSearchId:
         update?.replacedSearchId !== undefined
           ? update.replacedSearchId
@@ -411,7 +422,9 @@ export function createOptimisticMatchmaking(): OptimisticMatchmaking {
       return token;
     },
     finishSearchReconcile: (token, update) => {
-      setSearch((current) => reconciledSearch(current, token, update));
+      setSearch((current) =>
+        reconciledSearch(current, token, searchSession.active, update)
+      );
     },
     clearSearch: (token) => {
       setSearch((current) => (current?.token === token ? null : current));

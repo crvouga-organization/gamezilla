@@ -1,4 +1,6 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { canCancelExpiredArena } from './arena-fixture';
 import type {
   GameSessionChoice,
   GameSessionOperation,
@@ -15,13 +17,17 @@ import type {
 } from './game-session-state';
 import {
   gameSessionPersonSide,
+  gameSessionPlayingSide,
+  gameSessionSharesBoard,
   gameSessionStartable,
   gameSessionTerminal,
+  otherGameSessionSide,
 } from './game-session-state';
 
 export const GAME_SESSION_AWAY_CLAIM_MS = 60_000;
 
 export type GameSessionRoom = {
+  readonly state?: RoomState;
   readonly members: readonly string[];
   readonly restricted: (a: string, b: string) => boolean;
   readonly awaySince: (person: string) => number | null;
@@ -48,33 +54,29 @@ export const GAME_SESSION_SETTING_OPERATIONS: readonly GameSessionOperation[] =
     'clock',
     'untimed',
   ];
-const PARTICIPANT_OPERATIONS: readonly GameSessionOperation[] = [
-  'ready',
-  'unready',
+const ACTIVE_PARTICIPANT_OPERATIONS: readonly GameSessionOperation[] = [
+  'takeback',
+  'requestUndo',
+  'approveUndo',
+  'declineUndo',
+  'withdrawUndo',
   'resign',
   'offer',
   'claimWin',
   'commit',
   'reclaim',
 ];
+const PARTICIPANT_OPERATIONS: readonly GameSessionOperation[] = [
+  ...ACTIVE_PARTICIPANT_OPERATIONS,
+  'ready',
+  'unready',
+];
 const ACTIVE_GAME_OPERATIONS: readonly GameSessionOperation[] = [
-  'resign',
-  'offer',
+  ...ACTIVE_PARTICIPANT_OPERATIONS,
   'agree',
   'reject',
   'move',
-  'claimWin',
-  'commit',
-  'reclaim',
 ];
-
-function firstRefusal(checks: readonly (() => string)[]): string {
-  for (const check of checks) {
-    const refusal = check();
-    if (refusal !== '') return refusal;
-  }
-  return '';
-}
 
 function choiceParticipant(
   game: GameSession,
@@ -201,17 +203,34 @@ function relationshipRefusal(
   actor: string,
   room: GameSessionRoom
 ): string {
-  return firstRefusal([
-    () => takeRefusal(game, choice, actor),
-    () => invitationRefusal(game, choice, room),
-    () => invitationResponseRefusal(game, choice, actor),
-    () => claimRefusal(game, choice, actor, room),
-    () => releaseRefusal(game, choice, actor),
-    () => participationRefusal(game, choice, actor),
-  ]);
+  return (
+    takeRefusal(game, choice, actor) ||
+    invitationRefusal(game, choice, room) ||
+    invitationResponseRefusal(game, choice, actor) ||
+    claimRefusal(game, choice, actor, room) ||
+    releaseRefusal(game, choice, actor) ||
+    participationRefusal(game, choice, actor)
+  );
 }
 
-function startRefusal(game: GameSession, choice: GameSessionChoice): string {
+function restrictedPlayers(game: GameSession, room: GameSessionRoom): boolean {
+  const people = new Set([game.creator]);
+  for (const side of game.sides) {
+    const seat = game[side];
+    if (seat.kind !== 'person' || people.has(seat.person)) continue;
+    for (const other of people) {
+      if (room.restricted(other, seat.person)) return true;
+    }
+    people.add(seat.person);
+  }
+  return false;
+}
+
+function startRefusal(
+  game: GameSession,
+  choice: GameSessionChoice,
+  room: GameSessionRoom
+): string {
   if (choice.operation !== 'start' || game.status !== 'configuring') return '';
   if (
     !game.sides.every(
@@ -224,23 +243,44 @@ function startRefusal(game: GameSession, choice: GameSessionChoice): string {
     return game.sides.length === 2
       ? 'both sides need participants'
       : 'every side needs a participant';
-  return gameSessionStartable(game) ? '' : 'every person must be ready';
+  if (!gameSessionStartable(game)) return 'every person must be ready';
+  return restrictedPlayers(game, room) ? 'choices changed' : '';
+}
+
+function playingDuel(game: GameSession, actor: string) {
+  return (
+    game.status === 'active' &&
+    game.sides.length === 2 &&
+    game.sides.every((side) => game[side].kind === 'person') &&
+    gameSessionPersonSide(game, actor) !== null
+  );
 }
 
 export function gameSessionCancelRefusal(
   game: GameSession,
-  actor: string
+  actor: string,
+  room?: GameSessionRoom
 ): string {
+  if (game.status === 'active' && game.tournamentId && !game.hadStandIn)
+    return 'resign instead';
+  if (canCancelExpiredArena(game, actor, room)) return '';
   if (gameSessionCreatorCan(game, actor, PERMISSION.gameSessionCancel))
     return '';
-  if (
-    gameSessionPersonSide(game, actor) === null ||
-    game.status !== 'active' ||
-    game.sides.length !== 2 ||
-    !game.sides.every((side) => game[side].kind === 'person')
-  )
-    return 'only the creator';
+  if (!playingDuel(game, actor)) return 'only the creator';
   return game.moves.length >= game.sides.length ? 'resign instead' : '';
+}
+
+export function gameSessionAwayClaimAt(
+  game: GameSession,
+  side: GameSessionSide,
+  awaySince: GameSessionRoom['awaySince']
+): number | null {
+  if (game.status !== 'active' || game.sides.length !== 2) return null;
+  const opponent = game[otherGameSessionSide(side)];
+  if (opponent.kind !== 'person') return null;
+  const since = awaySince(opponent.person);
+  if (since === null) return null;
+  return Math.max(game.startedAt ?? since, since) + GAME_SESSION_AWAY_CLAIM_MS;
 }
 
 function claimWinRefusal(
@@ -250,19 +290,8 @@ function claimWinRefusal(
 ): string {
   const side = gameSessionPersonSide(game, actor);
   if (side === null) return 'not a participant';
-  if (game.sides.length > 2) return 'may still return';
-  return game.sides
-    .filter((other) => other !== side)
-    .some((other) => {
-      const participant = game[other];
-      const since =
-        participant.kind === 'person'
-          ? room.awaySince(participant.person)
-          : null;
-      return since !== null && room.now - since >= GAME_SESSION_AWAY_CLAIM_MS;
-    })
-    ? ''
-    : 'may still return';
+  const at = gameSessionAwayClaimAt(game, side, room.awaySince);
+  return at !== null && room.now >= at ? '' : 'may still return';
 }
 
 function drawOfferRefusal(
@@ -291,6 +320,8 @@ function declinedOfferRefusal(
   choice: GameSessionChoice,
   actor: string
 ): string {
+  if (choice.operation === 'offer' && game.undoApprovals?.length)
+    return 'takeback pending';
   return choice.operation === 'offer' && game.declinedOffers.includes(actor)
     ? 'offer again after moving'
     : '';
@@ -303,7 +334,7 @@ function cancelOrWinClaimRefusal(
   room: GameSessionRoom
 ): string {
   if (choice.operation === 'cancel')
-    return gameSessionCancelRefusal(game, actor);
+    return gameSessionCancelRefusal(game, actor, room);
   if (choice.operation === 'claimWin')
     return claimWinRefusal(game, actor, room);
   return '';
@@ -328,15 +359,15 @@ function playRefusal(
   actor: string,
   room: GameSessionRoom
 ): string {
-  return firstRefusal([
-    () => inactiveRefusal(game, choice),
-    () => drawOfferRefusal(game, choice),
-    () => declinedOfferRefusal(game, choice, actor),
-    () => cancelOrWinClaimRefusal(game, choice, actor, room),
-    () => drawAnswerRefusal(game, choice, actor),
-    () => startRefusal(game, choice),
-    () => turnRefusal(game, choice, actor),
-  ]);
+  return (
+    inactiveRefusal(game, choice) ||
+    drawOfferRefusal(game, choice) ||
+    declinedOfferRefusal(game, choice, actor) ||
+    cancelOrWinClaimRefusal(game, choice, actor, room) ||
+    drawAnswerRefusal(game, choice, actor) ||
+    startRefusal(game, choice, room) ||
+    turnRefusal(game, choice, actor)
+  );
 }
 
 function reclaimRefusal(
@@ -377,7 +408,7 @@ function commitRefusal(
 
 function moveTurnRefusal(game: GameSession, actor: string): string {
   if (game.awaiting.length > 0) return 'every side chooses first';
-  return game[game.turn].kind === 'person' && game[game.turn].person === actor
+  return gameSessionPlayingSide(game, actor) === game.turn
     ? ''
     : 'only the participant to move may play';
 }
@@ -385,13 +416,15 @@ function moveTurnRefusal(game: GameSession, actor: string): string {
 export function gameSessionCreatorRefusal(
   game: GameSession | null,
   choice: GameSessionChoice,
-  actor: string
+  actor: string,
+  room?: GameSessionRoom
 ): string {
   const key = gameSessionPermission(choice.operation);
   if (
     game === null ||
     (key === PERMISSION.gameSessionCancel &&
-      gameSessionPersonSide(game, actor) !== null) ||
+      (gameSessionPersonSide(game, actor) !== null ||
+        canCancelExpiredArena(game, actor, room))) ||
     !gameSessionCreatorScoped(key) ||
     gameSessionCreatorCan(game, actor, key)
   )
@@ -409,6 +442,9 @@ function gameIdentityRefusal(
 function revisionRefusal(game: GameSession, choice: GameSessionChoice): string {
   return (GAME_SESSION_SETTING_OPERATIONS.includes(choice.operation) ||
     choice.operation === 'start' ||
+    choice.operation === 'takeback' ||
+    game.rewound ||
+    (choice.operation === 'move' && gameSessionSharesBoard(game)) ||
     choice.operation === 'cancel') &&
     choice.revision !== game.revision
     ? 'choices changed'
@@ -421,7 +457,16 @@ function sideRefusal(game: GameSession, choice: GameSessionChoice): string {
     : '';
 }
 
-function clockRefusal(choice: GameSessionChoice): string {
+function clockRefusal(game: GameSession, choice: GameSessionChoice): string {
+  if (
+    game.tournamentClock &&
+    (choice.operation === 'clock' || choice.operation === 'untimed')
+  )
+    return 'tournament time control is fixed';
+  return validateClock(choice);
+}
+
+function validateClock(choice: GameSessionChoice) {
   if (choice.operation !== 'clock') return '';
   return !Number.isInteger(choice.minutes) ||
     choice.minutes < 1 ||
@@ -439,13 +484,13 @@ function existingGameRefusal(
   actor: string,
   room: GameSessionRoom
 ): string {
-  return firstRefusal([
-    () => revisionRefusal(game, choice),
-    () => sideRefusal(game, choice),
-    () => relationshipRefusal(game, choice, actor, room),
-    () => clockRefusal(choice),
-    () => playRefusal(game, choice, actor, room),
-  ]);
+  return (
+    revisionRefusal(game, choice) ||
+    sideRefusal(game, choice) ||
+    relationshipRefusal(game, choice, actor, room) ||
+    clockRefusal(game, choice) ||
+    playRefusal(game, choice, actor, room)
+  );
 }
 
 export function gameSessionRefusal(
@@ -455,11 +500,10 @@ export function gameSessionRefusal(
   room: GameSessionRoom
 ): string {
   if (!room.members.includes(actor)) return 'not in the space';
-  const beforeGame = firstRefusal([
-    () => gameSessionCreatorRefusal(game, choice, actor),
-    () => lifecycleRefusal(game, choice),
-    () => gameIdentityRefusal(game, choice),
-  ]);
+  const beforeGame =
+    gameSessionCreatorRefusal(game, choice, actor, room) ||
+    lifecycleRefusal(game, choice) ||
+    gameIdentityRefusal(game, choice);
   if (beforeGame !== '') return beforeGame;
   if (game === null) return '';
   return existingGameRefusal(game, choice, actor, room);

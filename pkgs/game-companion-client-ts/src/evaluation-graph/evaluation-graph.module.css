@@ -2,7 +2,7 @@
   position: relative;
   height: var(--ui-space-20, 80px);
   border-radius: var(--ui-radius-sm);
-  background: var(--ui-color-review-second-seat);
+  background: var(--ui-color-surface-muted);
   &[data-size="sm"] {
     height: var(--ui-space-9, 36px);
   }
@@ -12,6 +12,9 @@
     width: 100%;
     height: 100%;
     border-radius: inherit;
+  }
+  & rect {
+    fill: var(--ui-color-review-second-seat);
   }
   & path {
     fill: var(--ui-color-review-first-seat);

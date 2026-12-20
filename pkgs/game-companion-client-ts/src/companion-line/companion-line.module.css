@@ -21,3 +21,23 @@
   font-variant-numeric: tabular-nums;
   line-height: var(--ui-line-height-tight);
 }
+
+@container stage-companion (width < 21rem) and (height < 7.75rem) {
+  .line [data-component="SpeakingAvatar"] {
+    gap: var(--ui-space-1);
+
+    & > :first-child > p {
+      display: none;
+    }
+  }
+
+  .header {
+    gap: var(--ui-space-1);
+
+    & p {
+      min-width: 0;
+      line-height: var(--speech-leading, var(--ui-line-height-tight));
+      overflow-wrap: anywhere;
+    }
+  }
+}

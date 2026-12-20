@@ -77,7 +77,7 @@ export type AttemptOpening =
   | { readonly kind: 'resume'; readonly attemptId: string }
   | { readonly kind: 'start' };
 
-function newestFirst(a: ContentAttempt, b: ContentAttempt): number {
+export function newestFirst(a: ContentAttempt, b: ContentAttempt): number {
   if (a.activity_order !== b.activity_order)
     return b.activity_order - a.activity_order;
   if (a.updated_at !== b.updated_at)
@@ -90,18 +90,21 @@ function latestAttempt(
   revisionId: string,
   packRevisionId: string | null
 ): ContentAttempt | undefined {
-  const attempts = play.attempts
-    .filter(
-      (attempt) =>
-        attempt.mode === 'ordinary' &&
-        attempt.source_id === revisionId &&
-        attempt.deleted_at === null
+  const newer = (row: ContentAttempt, saved: ContentAttempt | undefined) =>
+    !saved || newestFirst(row, saved) < 0 ? row : saved;
+  let fallback: ContentAttempt | undefined;
+  let inPack: ContentAttempt | undefined;
+  for (const row of play.attempts) {
+    if (
+      row.mode !== 'ordinary' ||
+      row.source_id !== revisionId ||
+      row.deleted_at !== null
     )
-    .toSorted(newestFirst);
-  return (
-    attempts.find((attempt) => attempt.pack_revision_id === packRevisionId) ??
-    attempts[0]
-  );
+      continue;
+    if (row.pack_revision_id === packRevisionId) inPack = newer(row, inPack);
+    else fallback = newer(row, fallback);
+  }
+  return inPack ?? fallback;
 }
 
 function attemptSolved(

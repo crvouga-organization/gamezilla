@@ -35,22 +35,25 @@ function sameParticipant(
 }
 
 function seatChanges(
-  before: GameSession,
+  before: GameSession | null,
   after: GameSession,
   actorId: string | null
 ): readonly SpaceFeedEvent[] {
   const events: SpaceFeedEvent[] = [];
   for (const side of after.sides) {
-    const was = before[side];
     const now = after[side];
-    if (sameParticipant(was, now)) continue;
+    if (before !== null && sameParticipant(before[side], now)) continue;
     if (now.kind === 'invitation')
       events.push({
         kind: 'game-invited',
         personId: now.person,
         byId: actorId,
       });
-    else if (now.kind === 'person' && now.person !== after.creator)
+    else if (
+      before !== null &&
+      now.kind === 'person' &&
+      now.person !== after.creator
+    )
       events.push({ kind: 'game-seated', personId: now.person });
   }
   return events;
@@ -89,13 +92,21 @@ function endedEvent(after: GameSession): SpaceFeedEvent {
   };
 }
 
-function moved(before: GameSession, after: GameSession): SpaceFeedEvent | null {
+function moveChange(
+  before: GameSession,
+  after: GameSession
+): SpaceFeedEvent | null {
+  const removed = before.moves.length - after.moves.length;
+  if (removed > 0 && before.status === 'active' && after.status === 'active')
+    return { kind: 'game-takeback', moves: removed };
   const added = after.moves.slice(before.moves.length);
   const last = added.at(-1);
   if (last === undefined) return null;
+  const player = before[before.turn];
   return {
     kind: 'game-move',
-    personId: personOf(before[before.turn]),
+    personId: personOf(player),
+    ...(player.kind === 'local' ? { local: true } : {}),
     move: last.san,
     moves: added.length,
   };
@@ -121,7 +132,7 @@ function playChanges(
   const events: SpaceFeedEvent[] = [];
   if (before.status === 'configuring' && after.status === 'active')
     events.push({ kind: 'game-started' });
-  const move = moved(before, after);
+  const move = moveChange(before, after);
   if (move !== null) events.push(move);
   if (
     after.drawOfferedBy !== '' &&
@@ -133,13 +144,17 @@ function playChanges(
   return events;
 }
 
-function begun(after: GameSession): readonly SpaceFeedEvent[] {
+function begun(
+  after: GameSession,
+  actorId: string | null
+): readonly SpaceFeedEvent[] {
   const events: SpaceFeedEvent[] = [
     {
       kind: 'game-created',
       personId: after.creator,
       bot: after.mode === 'vs-bot',
     },
+    ...seatChanges(null, after, actorId),
   ];
   if (after.status === 'active') events.push({ kind: 'game-started' });
   else if (gameSessionTerminal(after)) events.push(endedEvent(after));
@@ -152,7 +167,7 @@ function story(
   actorId: string | null
 ): readonly SpaceFeedEvent[] {
   if (after === null) return [];
-  if (before === null || before.id !== after.id) return begun(after);
+  if (before === null || before.id !== after.id) return begun(after, actorId);
   return [
     ...setupChanges(before, after, actorId),
     ...playChanges(before, after),

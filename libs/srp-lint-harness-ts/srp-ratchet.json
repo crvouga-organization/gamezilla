@@ -377,7 +377,6 @@
   "libs/profile-shared-ts": {
     "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
-    "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },

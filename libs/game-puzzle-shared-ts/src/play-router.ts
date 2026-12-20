@@ -7,8 +7,6 @@ import type {
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
-import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import type { PuzzlePlayStatus } from './play-attr';
 import { PUZZLE_PLAY_STATUS, PuzzlePlayAttr } from './play-attr';
 import { handleRequestHint, handleRevealSolution } from './play-hint-handlers';
 import {
@@ -43,10 +41,13 @@ import { handleSeek, handleStepSeek } from './play-seek-handlers';
 import { handleShowSolution, handleSkip } from './play-terminal-handlers';
 import type { PuzzleGameLookup } from './puzzle-game-lookup';
 import { gameInPlay } from './puzzle-game-lookup';
-import type { PuzzleMoveAccepted } from './puzzle-judge';
-import { judgePuzzleAction } from './puzzle-judge';
+import {
+  advancePuzzleMove,
+  judgePuzzleAction,
+  type PuzzleMoveAccepted,
+} from './puzzle-judge';
 import type { PuzzleGame } from './puzzle-setup';
-import { playPuzzleAction, setupPuzzle } from './puzzle-setup';
+import { setupPuzzle } from './puzzle-setup';
 import { lineActions } from './step';
 
 function reject(error: RoomError): HandleResult {
@@ -59,61 +60,6 @@ function conflict(reason: string): HandleResult {
 
 function internal(reason: string): HandleResult {
   return reject({ type: ROOM_ERROR_TYPE.internal, reason });
-}
-
-function acceptedMovePayload(args: {
-  game: PuzzleGame;
-  accepted: PuzzleMoveAccepted;
-  idx: number;
-  ts: number;
-}):
-  | {
-      uci: string;
-      san: string;
-      displayFen: string;
-      solveIdx: number;
-      status: PuzzlePlayStatus;
-      endedAtMs: number | null;
-      moves: string;
-    }
-  | { error: HandleResult } {
-  const { game, accepted, idx, ts } = args;
-  const base = {
-    uci: accepted.action,
-    san: accepted.label,
-    moves: accepted.line.join(' '),
-  };
-  const replyIdx = idx + 1;
-  const reply = accepted.line[replyIdx];
-  if (
-    accepted.ends ||
-    reply === undefined ||
-    puzzleLineLayout(game.puzzles).solverStep === 1
-  ) {
-    const solved = accepted.ends || reply === undefined;
-    return {
-      ...base,
-      displayFen: accepted.position,
-      solveIdx: replyIdx,
-      status: solved ? PUZZLE_PLAY_STATUS.solved : PUZZLE_PLAY_STATUS.solving,
-      endedAtMs: solved ? ts : null,
-    };
-  }
-  const replied = playPuzzleAction(game, accepted.position, reply);
-  if (replied === null) {
-    return {
-      error: internal('opponent reply did not apply to current position'),
-    };
-  }
-  const solveIdx = replyIdx + 1;
-  const solved = solveIdx >= accepted.line.length;
-  return {
-    ...base,
-    displayFen: replied.played.position,
-    solveIdx,
-    status: solved ? PUZZLE_PLAY_STATUS.solved : PUZZLE_PLAY_STATUS.solving,
-    endedAtMs: solved ? ts : null,
-  };
 }
 
 function handleSubmitMove(
@@ -156,16 +102,33 @@ function handleSubmitMove(
   if (verdict.kind === 'wrong') {
     return handleWrongMove(state, game, position, verdict);
   }
-  const applied = acceptedMovePayload({
-    game,
-    accepted: verdict,
-    idx,
-    ts: ctx.ts,
-  });
-  if ('error' in applied) return applied.error;
+  return handleAcceptedMove(game, idx, verdict, ctx.ts);
+}
+
+function handleAcceptedMove(
+  game: PuzzleGame,
+  idx: number,
+  verdict: PuzzleMoveAccepted,
+  ts: number
+): HandleResult {
+  const next = advancePuzzleMove(game, idx, verdict);
+  if (!next)
+    return internal('opponent reply did not apply to current position');
   return {
     ok: true,
-    events: [PuzzlePlayMoveAccepted(applied)],
+    events: [
+      PuzzlePlayMoveAccepted({
+        uci: verdict.action,
+        san: verdict.label,
+        moves: verdict.line.join(' '),
+        displayFen: next.position,
+        solveIdx: next.idx,
+        status: next.solved
+          ? PUZZLE_PLAY_STATUS.solved
+          : PUZZLE_PLAY_STATUS.solving,
+        endedAtMs: next.solved ? ts : null,
+      }),
+    ],
   };
 }
 

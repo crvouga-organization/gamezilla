@@ -1,0 +1,136 @@
+import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
+import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
+import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import * as z from 'zod';
+import {
+  type GameSession,
+  GameSessionsAttr,
+  gameSessionCommitting,
+  gameSessionSideSchema,
+} from './game-session-state';
+
+const clockSchema = z
+  .object({
+    side: gameSessionSideSchema,
+    spentMs: z.number().nonnegative(),
+    remainingMs: z.number().nonnegative(),
+  })
+  .strict();
+export type TurnTime = z.infer<typeof clockSchema>;
+const schema = z.record(z.string(), z.array(clockSchema.nullable()));
+type Times = z.infer<typeof schema>;
+const known = new WeakMap<object, Times>();
+const empty: Times = {};
+
+function readTimes(value: unknown): Times {
+  if (!value || typeof value !== 'object') return empty;
+  const cached = known.get(value);
+  if (cached) return cached;
+  const parsed = schema.safeParse(value);
+  const times = parsed.success ? parsed.data : empty;
+  known.set(value, times);
+  return times;
+}
+const ns = createAttrNamespace(GAME_PLATFORM_NAMESPACE, 'custom');
+export const GameSessionTimesAttr = ns.json('turn-times', readTimes);
+
+function publicTurn(before: GameSession, after: GameSession) {
+  return (
+    before.status === 'active' &&
+    before.minutes > 0 &&
+    before.id === after.id &&
+    !gameSessionCommitting(before) &&
+    before.committed.length === 0 &&
+    before.turnStartedAt !== null &&
+    before.turnStartedAt >= (before.startedAt ?? 0) &&
+    after.turnStartedAt !== null &&
+    after.turnStartedAt >= before.turnStartedAt
+  );
+}
+
+export function recordedTime(
+  before: GameSession,
+  after: GameSession,
+  baseline = before.remaining[before.turn]
+): TurnTime | null {
+  if (
+    !publicTurn(before, after) ||
+    after.moves.length !== before.moves.length + 1
+  )
+    return null;
+  const side = before.turn;
+  const remainingMs = after.remaining[side];
+  const spentMs = baseline + before.increment * 1000 - remainingMs;
+  if (spentMs < 0 || spentMs > baseline) return null;
+  return { side, remainingMs, spentMs };
+}
+
+const pauseSchema = z
+  .object({
+    id: z.string(),
+    ply: z.number().int().nonnegative(),
+    side: gameSessionSideSchema,
+    baseline: z.number().nonnegative(),
+  })
+  .strict();
+
+const pausedClock = ns.json(
+  'turn-before-pause',
+  (value): z.infer<typeof pauseSchema> | { id: null } => {
+    const parsed = pauseSchema.safeParse(value);
+    return parsed.success ? parsed.data : { id: null };
+  }
+);
+
+function startingBalance(state: RoomState, game: GameSession) {
+  const paused = pausedClock.from(state);
+  if (
+    paused.id === game.id &&
+    paused.ply === game.moves.length &&
+    paused.side === game.turn
+  )
+    return paused.baseline;
+  return game.remaining[game.turn];
+}
+
+function saveBeforePause(
+  state: RoomState,
+  before: GameSession,
+  after: GameSession
+) {
+  if (
+    before.turnStartedAt === null ||
+    after.turnStartedAt !== null ||
+    after.status !== 'active' ||
+    gameSessionCommitting(before)
+  )
+    return {};
+  return pausedClock({
+    id: before.id,
+    ply: before.moves.length,
+    side: before.turn,
+    baseline: startingBalance(state, before),
+  });
+}
+
+export function trackTurn(
+  state: RoomState,
+  after: GameSession | null
+): RoomState {
+  const before = GameSessionsAttr.from(state).current;
+  if (!before || !after || before.id !== after.id || before.minutes <= 0)
+    return {};
+  const count = before.moves.length;
+  if (after.moves.length <= count) return saveBeforePause(state, before, after);
+  const time = recordedTime(before, after, startingBalance(state, before));
+  if (!time && count === 0) return {};
+  const times = GameSessionTimesAttr.from(state);
+  const existing = times[before.id];
+  const line = Array.isArray(existing) ? existing.slice(0, count) : [];
+  for (let ply = line.length; ply < after.moves.length - 1; ply++)
+    line.push(null);
+  line.push(time);
+  const updated = { ...times, [before.id]: line };
+  known.set(updated, updated);
+  return GameSessionTimesAttr(updated);
+}

@@ -2,6 +2,7 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { CompanionAnalysis } from './companion-analysis-view';
 import type { CompanionReview } from './companion-review-view';
 
 function BetterMoveButton(props: {
@@ -38,13 +39,24 @@ export function CompanionReviewCommands(props: {
   readonly onSeek: (ply: number) => void;
 }): JSX.Element {
   return (
-    <Show when={props.review}>
+    <Show when={!props.review?.retry && props.review}>
       {(review) => (
-        <BetterMoveButton
-          review={review()}
-          ply={props.ply}
-          onSeek={props.onSeek}
-        />
+        <>
+          <BetterMoveButton
+            review={review()}
+            ply={props.ply}
+            onSeek={props.onSeek}
+          />
+          <Show when={review().analysis} keyed>
+            {(source) => (
+              <CompanionAnalysis
+                review={review()}
+                source={source}
+                ply={props.ply}
+              />
+            )}
+          </Show>
+        </>
       )}
     </Show>
   );

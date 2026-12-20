@@ -9,7 +9,11 @@ import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
 import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
 import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { ROOM_SCHEDULER_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
+import type { Message } from '@pkgs/message-shared-ts/message';
+import {
+  ROOM_SCHEDULER_IDENTITY,
+  ScheduleEffect,
+} from '@pkgs/room-root-shared-ts/builtin';
 import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
 import type {
   GameRules,
@@ -64,14 +68,10 @@ function raceDriver(room: ReturnType<typeof raceRoom>) {
       GameSessionsAttr.from(state).current,
       'GameSessionsAttr.from(state).current'
     );
-  const botMove = (ply: number, game: ReturnType<typeof current>) => {
+  const botMove = (payload: Message, ts: number) => {
     const result = room.module.decide(
       state,
-      {
-        id: `bot-${ply}`,
-        ts: ply * 1000,
-        payload: PlayGameSessionBot({ gameId: game.id, side: game.turn, ply }),
-      },
+      { id: `bot-${sequence++}`, ts, payload },
       ROOM_SCHEDULER_IDENTITY
     );
     expect(result.ok).toBe(true);
@@ -86,12 +86,16 @@ function raceDriver(room: ReturnType<typeof raceRoom>) {
         change({ operation: 'move', uci: 'advance-token', ply });
         continue;
       }
-      botMove(ply, game);
+      botMove(
+        PlayGameSessionBot({ gameId: game.id, side: game.turn, ply }),
+        ply * 1000
+      );
     }
   };
   return {
     change,
     current,
+    botMove,
     playBotGameToFinish,
     snapshot: () => state,
   };
@@ -121,6 +125,47 @@ test('a game that declares no game sessions cannot create one', () => {
   );
   expect(result.ok).toBe(false);
   expect(GameSessionsAttr.from(state).current).toBeNull();
+});
+
+test('a delayed undo cannot remove a later bot turn or reuse its scheduled reply after replay', () => {
+  const room = raceRoom(
+    { 'vs-human': { localPlayers: true }, 'vs-bot': { bots } },
+    {
+      ...rules,
+      play(...args) {
+        const step = rules.play(...args);
+        return step && { ...step, winner: null, reason: null };
+      },
+    }
+  );
+  const driver = raceDriver(room);
+  const advance = (ply: number) => {
+    driver.change({ operation: 'move', uci: 'advance-token', ply });
+    const effects = room.module.recoverLocalEffects(driver.snapshot());
+    return present(effects.find(ScheduleEffect.is), 'bot reply').payload;
+  };
+  const prepare = (wake: ReturnType<typeof advance>) =>
+    room.module.prepareLocalCommand(driver.snapshot(), wake.payload, wake.at);
+  driver.change({ operation: 'create', mode: 'vs-bot' });
+  driver.change({ operation: 'ready' });
+  driver.change({ operation: 'start' });
+  const first = advance(0);
+  driver.botMove(prepare(first), first.at);
+  const undo = { operation: 'takeback', revision: driver.current().revision };
+  const second = advance(2);
+  driver.botMove(prepare(second), second.at);
+  driver.change(undo, false);
+  expect(driver.current().fen).toBe('race:4');
+  driver.change({ operation: 'takeback' });
+  expect(driver.current().fen).toBe('race:2');
+  const replay = advance(2);
+  expect(prepare(second)).toEqual(second.payload);
+  driver.botMove(second.payload, replay.at);
+  expect(driver.current().fen).toBe('race:3');
+  const fresh = prepare(replay);
+  expect(fresh.payload).toMatchObject({ move: 'advance-token' });
+  driver.botMove(fresh, replay.at);
+  expect(driver.current().fen).toBe('race:4');
 });
 
 test('a registration accepts only the opponent type it offers', () => {

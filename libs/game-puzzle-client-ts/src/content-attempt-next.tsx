@@ -1,68 +1,14 @@
 import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { packProgress } from '@libs/game-puzzle-shared-ts/pack-progress';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
+import type { AttemptPack } from './content-attempt-standing';
 import { nextPackAfter } from './content-packs';
 import { PackPlayFailure, PackPlayFailureNotice } from './pack-play-failure';
 import { useContentPlay } from './use-content-play';
-
-export function useNextPuzzle(
-  attempt: () => ContentAttempt,
-  complete: () => boolean
-) {
-  const data = useContentLibraryState();
-  return createMemo(() => {
-    const id = attempt().pack_revision_id;
-    if (id === null || !complete()) return null;
-    const items =
-      packProgress({
-        content: data.content(),
-        play: data.play(),
-        packRevisionId: id,
-      })?.items ?? [];
-    const at = items.findIndex(
-      (item) => item.revisionId === attempt().source_id
-    );
-    const after = [...items.slice(at + 1), ...items.slice(0, Math.max(at, 0))];
-    return (
-      after.find(
-        (item) =>
-          item.revisionId !== attempt().source_id && item.status !== 'completed'
-      ) ?? null
-    );
-  });
-}
-
-export function usePackCompleted(
-  attempt: () => ContentAttempt,
-  complete: () => boolean
-) {
-  const data = useContentLibraryState();
-  return createMemo(() => {
-    const current = attempt();
-    const id = current.pack_revision_id;
-    if (id === null || current.mode === 'playtest' || !complete()) return false;
-    const progress = packProgress({
-      content: data.content(),
-      play: data.play(),
-      packRevisionId: id,
-    });
-    if (
-      progress === null ||
-      progress.items.length !== progress.total ||
-      !progress.items.some((item) => item.revisionId === current.source_id)
-    )
-      return false;
-    return progress.items.every(
-      (item) =>
-        item.revisionId === current.source_id || item.status === 'completed'
-    );
-  });
-}
 
 export function useNextPack(packRevisionId: () => string | null) {
   const game = useContentGame();
@@ -85,27 +31,20 @@ export function useNextPack(packRevisionId: () => string | null) {
  * onto the pack's next unfinished puzzle's board.
  */
 export function ContentAttemptNextButton(props: {
-  attempt: ContentAttempt;
-  complete: boolean;
+  item: AttemptPack['next'];
 }): JSX.Element {
   const { t } = useLingui();
   const player = useContentPlay();
-  const next = useNextPuzzle(
-    () => props.attempt,
-    () => props.complete
-  );
   return (
     <>
-      <Show when={next()}>
+      <Show when={props.item}>
         {(item) => (
           <Action
             label={t`Next puzzle`}
             task="advance"
             name={t`Next puzzle: ${item().title}`}
             disabled={player.starting() !== null}
-            run={() =>
-              player.play(item().revisionId, props.attempt.pack_revision_id)
-            }
+            run={() => player.play(item().revisionId, item().packRevisionId)}
             dataSet={{ testid: 'content-board-next-puzzle' }}
           />
         )}
@@ -182,33 +121,23 @@ function ReturnToBuilderButton(props: { documentId: string }): JSX.Element {
  */
 export function ContentAttemptNext(props: {
   attempt: ContentAttempt;
-  complete: boolean;
+  pack: AttemptPack;
 }): JSX.Element {
   const { t } = useLingui();
   const player = useContentPlay();
-  const next = useNextPuzzle(
-    () => props.attempt,
-    () => props.complete
-  );
-  const packCompleted = usePackCompleted(
-    () => props.attempt,
-    () => props.complete
-  );
   return (
     <>
       <Show when={props.attempt.mode === 'playtest'}>
         <ReturnToBuilderButton documentId={props.attempt.puzzle_id} />
       </Show>
-      <Show when={next()}>
+      <Show when={props.pack.next}>
         {(item) => (
           <Action
             scope="step"
             label={t`Next puzzle: ${item().title}`}
             task="next-puzzle"
             disabled={player.starting() !== null}
-            run={() =>
-              player.play(item().revisionId, props.attempt.pack_revision_id)
-            }
+            run={() => player.play(item().revisionId, item().packRevisionId)}
             dataSet={{ testid: 'content-next-puzzle' }}
           />
         )}
@@ -217,7 +146,7 @@ export function ContentAttemptNext(props: {
         failure={player.failure()?.message ?? null}
         onRetry={player.retry}
       />
-      <Show when={packCompleted()}>
+      <Show when={props.pack.complete}>
         <NextPackButton />
       </Show>
       <PackOverviewButton attempt={props.attempt} />

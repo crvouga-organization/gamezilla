@@ -342,12 +342,13 @@ export const ArcadeRecap: Story = {
   ...demo(['powers=standard', '1'], []),
   play: async ({ canvasElement }) => {
     const court = within(canvasElement).getByRole('application');
-    const recap = await within(court).findByText(
-      /serve wins/,
+    const status = await within(court).findByText(
+      /Last rally/,
       {},
       { timeout: 10000 }
     );
-    await expect(recap).toHaveTextContent('Pickups 1');
+    await expect(status).toHaveTextContent('100% serve wins (1/1)');
+    const recap = within(canvasElement).getByText(/Pickups 1/);
     await expect(recap).toHaveTextContent('Peak 480');
   },
 };

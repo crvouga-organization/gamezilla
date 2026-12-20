@@ -241,3 +241,24 @@ test('the rating is a row under the search, never what the screen leads with', (
   ].map((button) => button.getAttribute('data-testid'));
   expect(filled).toEqual(['multiplayer-find']);
 });
+
+test('the combined clock budget follows the selected pace and player count', () => {
+  const view = mountScreen({
+    stage: 'idle',
+    props: { find: { players: 2, timed: true, timeControl: '5+0' } },
+  });
+  const budget = () =>
+    screen.getByTestId('multiplayer-clock-budget').textContent;
+  expect(budget()).toContain('10 min on all clocks combined');
+  screen.getByTestId('multiplayer-time-control-5-3').click();
+  expect(budget()).toBe(
+    '+3 sec per move. About 14 min total at 40 timed moves each.'
+  );
+  screen.getByTestId('multiplayer-time-control-3d').click();
+  expect(budget()).toContain('resets each turn');
+  view.set({ find: { players: 4, timed: true, timeControl: '2+1' } });
+  screen.getByTestId('multiplayer-time-control-2-1').click();
+  expect(budget()).toContain('About 11 min total');
+  view.set({ find: { players: 4, timed: false, timeControl: '2+1' } });
+  expect(screen.queryByTestId('multiplayer-clock-budget')).toBeNull();
+});

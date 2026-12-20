@@ -5,7 +5,6 @@ import {
   suitOf,
 } from '@libs/hearts-shared-ts/hearts-cards';
 import {
-  decodeHearts,
   type HeartsPosition,
   seatAfter,
   sideOfSeat,
@@ -59,12 +58,11 @@ function voidNotes(game: HeartsPosition, nameOf: GamePlayerName) {
   return [...notes];
 }
 export function guideNotes(
-  text: string,
+  game: HeartsPosition | null,
   held: readonly Card[],
   chosen: readonly Card[],
   nameOf: GamePlayerName
 ) {
-  const game = decodeHearts(text);
   if (!game || game.phase === 'moon') return [];
   if (game.phase === 'pass') return held.length ? passNotes(held, chosen) : [];
   const left = 13 - game.plays.filter((c) => suitOf(c) === 'H').length;

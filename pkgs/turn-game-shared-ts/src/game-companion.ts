@@ -133,7 +133,7 @@ export type SideReview = {
   readonly phaseAccuracy?: Partial<Record<ReviewPhase, number>>;
   readonly averageLoss?: number;
   readonly side: GameSide;
-  readonly accuracy: number;
+  readonly accuracy: number | null;
   readonly grades: Readonly<Record<MoveGrade, number>>;
 };
 
@@ -153,8 +153,8 @@ function noGrades(): Record<MoveGrade, number> {
   };
 }
 
-function gameAccuracy(values: readonly number[]): number {
-  if (values.length === 0) return 100;
+function gameAccuracy(values: readonly number[]): number | null {
+  if (values.length === 0) return null;
   const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
   const harmonic =
     values.length /
@@ -169,7 +169,8 @@ function breakdown(moves: readonly MoveVerdict[]) {
     const scores = moves
       .filter((m) => m.phase === phase)
       .map((m) => m.accuracy);
-    if (scores.length) phaseAccuracy[phase] = gameAccuracy(scores);
+    const accuracy = gameAccuracy(scores);
+    if (accuracy !== null) phaseAccuracy[phase] = accuracy;
   }
   return {
     ...(Object.keys(phaseAccuracy).length ? { phaseAccuracy } : {}),

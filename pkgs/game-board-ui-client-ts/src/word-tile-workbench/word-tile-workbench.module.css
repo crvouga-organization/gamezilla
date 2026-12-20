@@ -251,6 +251,14 @@
 .layout[data-layout="stacked"] .board [data-square-details] {
   padding-inline: var(--ui-space-4);
 }
+[data-game-replay] .layout[data-fill="true"][data-layout="stacked"] {
+  & .tray {
+    min-height: 0;
+  }
+  & .board > * {
+    --word-tile-fitted-size: min(100cqi, 100cqb - var(--ui-space-6));
+  }
+}
 .layout[data-fill="true"][data-layout="wide"] {
   grid-template-columns: 21.5rem minmax(0, 1fr) 10.5rem;
   grid-template-rows:

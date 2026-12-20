@@ -51,34 +51,45 @@ export function useCompanionReview(
   sides: Accessor<readonly CompanionReviewSide[]>,
   seek: (ply: number) => void
 ) {
-  const [pointed, setPointed] = createSignal<Pointed | null>(null);
-  const point = (verdict: MoveVerdict | null): void => {
+  const record = createMemo(() => {
+    const result = reading();
+    return result === null || result.retry ? null : id();
+  });
+  const pointer = createMemo(() =>
+    record() === null ? null : createSignal<Pointed | null>(null)
+  );
+  const point = (
+    target: ReturnType<typeof pointer>,
+    verdict: MoveVerdict | null
+  ): void => {
+    if (!target || target !== pointer()) return;
     const better = verdict?.better ?? null;
     if (verdict === null || better === null) return;
     const ply = verdict.ply - 1;
-    setPointed({ ...better, ply });
+    target[1]({ ...better, ply });
     seek(ply);
   };
   const review = createMemo((): CompanionReview | null => {
     const known = reading();
+    const target = pointer();
     return known === null
       ? null
       : {
           ...known,
           id: id(),
           sides: sides(),
-          pointed: pointed(),
-          onPoint: point,
+          pointed: target?.[0]() ?? null,
+          onPoint: (verdict) => point(target, verdict),
         };
   });
   return {
     review,
     pointed: (ply: number): string | null => {
-      const shown = pointed();
+      const shown = pointer()?.[0]();
       return shown?.ply === ply ? shown.action : null;
     },
     seek: (ply: number): void => {
-      setPointed(null);
+      pointer()?.[1](null);
       seek(ply);
     },
   };

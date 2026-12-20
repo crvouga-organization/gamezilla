@@ -19,6 +19,7 @@ export type PuzzlePlayContext = {
 export type PuzzlePlayerProps = {
   readonly definition: string;
   readonly state: string;
+  readonly actions?: readonly string[] | undefined;
   readonly disabled: boolean;
   readonly onAction: (action: string) => void;
   readonly onUndo?: (() => void) | undefined;

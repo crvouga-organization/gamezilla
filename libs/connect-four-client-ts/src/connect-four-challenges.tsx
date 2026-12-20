@@ -6,6 +6,7 @@ import {
   winningDrops,
 } from '@libs/connect-four-shared-ts/connect-four';
 import {
+  defendingColumn,
   forceWin,
   type Horizon,
 } from '@libs/connect-four-shared-ts/connect-four-practice';
@@ -18,15 +19,26 @@ import { t } from '@lingui/core/macro';
 import { createMemo } from 'solid-js';
 import { ConnectFourGameBoard } from './connect-four-presentation';
 
-function mistake(action: string, position: string) {
+function mistake(action: string, position: string, moves: Horizon) {
   const column = parseConnectFourColumn(action);
   if (column === null) return null;
-  const after = dropDisc(decodeConnectFour(position), column);
+  const game = decodeConnectFour(position);
+  const after = dropDisc(game, column);
   if (!after) return null;
   const refutation = winningDrops(after)[0];
   if (refutation !== undefined)
     return t`Yellow could win in column ${refutation + 1}. Try another drop.`;
-  return t`Yellow can defend that line. Try another column.`;
+  if (moves === 1) {
+    const finish = winningDrops(game)[0];
+    return finish === undefined
+      ? null
+      : t`You have one drop left. Column ${finish + 1} completes four red discs.`;
+  }
+  const reply = defendingColumn(after, moves === 2 ? 1 : 2);
+  if (reply === null) return null;
+  return moves === 2
+    ? t`After your drop in column ${column + 1}, Yellow can play column ${reply + 1} and leave Red without a winning drop.`
+    : t`After your drop in column ${column + 1}, Yellow can play column ${reply + 1}. Red can no longer force a win in two drops.`;
 }
 
 function challengePlay(
@@ -82,7 +94,8 @@ function challenge(
     initial: () => start,
     play: challengePlay(start, limit, remaining),
     reachedGoal: (position) => decodeConnectFour(position).result === 1,
-    mistakePrompt: mistake,
+    mistakePrompt: (action, position, count) =>
+      mistake(action, position, remaining(count)),
     nextPrompt(position, count) {
       if (!count) return copy.prompt();
       const reply = Number(position.at(-1)) + 1;
@@ -191,5 +204,19 @@ export const tacticalChallenges = [
     },
     PARITY_SETUP,
     3
+  ),
+  challenge(
+    {
+      id: 'crossing-lines',
+      title: () => t`Where two lines meet`,
+      explanation: () =>
+        t`A disc can extend a vertical stack and a diagonal at the same time. Make sure both winning squares have support.`,
+      prompt: () =>
+        t`Drop in column 6. Look for a diagonal win in column 5 and a vertical win in column 6.`,
+      success: () =>
+        t`Yellow blocked the diagonal in column 5, so you won vertically. A block in column 6 would have left the diagonal open.`,
+    },
+    '61055153244632',
+    2
   ),
 ];

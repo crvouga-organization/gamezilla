@@ -91,6 +91,7 @@ export type GamePuzzlesClient = {
     readonly attempt: PuzzleAttempt;
   }) => JSX.Element;
   readonly themes?: {
+    readonly practice?: readonly string[];
     readonly choices: readonly string[];
     readonly label: (theme: string) => string;
   };

@@ -62,8 +62,8 @@ function createDeferredMutationClient(
           connectivity: {
             isOnline: () => engine.status.getSnapshot().online,
           },
-          awaitVerdict: (mutationId) =>
-            awaitMutationVerdict(engine, mutationId),
+          awaitVerdict: (mutationId, retryWhile) =>
+            awaitMutationVerdict(engine, mutationId, retryWhile),
           onQueued: ({ mutation, args, capture }) => {
             engine.wakeUploads();
             engine.notifyLocalMutation(mutation, args, capture);
@@ -74,9 +74,9 @@ function createDeferredMutationClient(
   };
   return {
     query: (query) => engine.db.query(query),
-    mutate: async (mutation, args) => {
+    mutate: async (mutation, args, retryWhile) => {
       const resolved = await ensureClient();
-      return resolved.mutate(mutation, args);
+      return resolved.mutate(mutation, args, retryWhile);
     },
     drain: async () => {
       if (pending === undefined) {

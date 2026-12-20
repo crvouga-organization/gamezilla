@@ -7,8 +7,8 @@ import {
 } from '@pkgs/glicko2-shared-ts/glicko2';
 
 const VOLATILITY_SCALE = 1_000_000;
-const RATING_MIN = 400;
-const RATING_MAX = 3200;
+export const RATING_MIN = 400;
+export const RATING_MAX = 3200;
 const RD_MIN = 45;
 const VOLATILITY_MICROS_MIN = 1_000;
 const VOLATILITY_MICROS_MAX = 500_000;

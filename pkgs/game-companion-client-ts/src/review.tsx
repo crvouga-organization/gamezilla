@@ -346,6 +346,8 @@ export function RatingHistory(props: {
   rating: string;
   ratingTestId?: string | undefined;
   chartTestId?: string | undefined;
+  label?: JSX.Element;
+  showChange?: boolean;
 }): JSX.Element {
   const series = () => props.values;
   const drawn = createMemo(() => (series().length > 1 ? series() : undefined));
@@ -355,13 +357,13 @@ export function RatingHistory(props: {
       <Section purpose="comparison">
         <Section purpose="sequence">
           <Narrative purpose="annotation">
-            <Trans>Puzzle rating</Trans>
+            {props.label ?? <Trans>Puzzle rating</Trans>}
           </Narrative>
           <Heading purpose="rating" testId={props.ratingTestId}>
             {props.rating}
           </Heading>
         </Section>
-        <Show when={drawn()}>
+        <Show when={props.showChange !== false && drawn()}>
           <Narrative purpose="result" movement={{ delta: change() }}>
             {signed(change())}
           </Narrative>

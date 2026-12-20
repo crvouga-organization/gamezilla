@@ -1,12 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
+import { MultiplayerRatingsView } from '@libs/game-matchmaking-client-ts/multiplayer-ratings-view';
 import { SyncedMatchActivity } from '@libs/game-matchmaking-client-ts/profile-match-activity';
 import { SyncedMatchLeaderboard } from '@libs/game-matchmaking-client-ts/profile-match-leaderboard';
+import { useProfileMatchGame } from '@libs/game-matchmaking-client-ts/use-profile-match-game';
 import {
   matchActivity,
   matchLeaderboard,
   matchRecord,
   PROFILE_MATCH_QUERIES,
 } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
+import { GamesRegistryProvider } from '@libs/spaces-client-ts/games-registry-context';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -18,12 +21,19 @@ import { sessionQuery } from '@pkgs/sync-engine-results-shared-ts/session-querie
 import { hashResultSnapshot } from '@pkgs/sync-engine-shared-ts/canonical';
 import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
 import { syncEngineLocalSchema } from '@pkgs/sync-engine-shared-ts/tables';
-import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
+import type {
+  QueryRequestItem,
+  QueryResponse,
+} from '@pkgs/sync-engine-shared-ts/v2';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
-import { cleanup } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
+import {
+  frameFixture,
+  presentationFixture,
+} from './multiplayer-presentation-fixture';
 
 afterEach(cleanup);
 
@@ -79,7 +89,9 @@ function okResponse(value: unknown, checkpoint: string): QueryResponse {
 
 async function openEngine(
   db: Db,
-  postQueries: (names: readonly string[]) => Promise<readonly QueryResponse[]>
+  postQueries: (
+    requests: readonly QueryRequestItem[]
+  ) => Promise<readonly QueryResponse[]>
 ): Promise<SyncEngine> {
   const time = createHarnessClock({ startMs: Date.UTC(2026, 11, 1) });
   return createLocalSyncEngine({
@@ -100,7 +112,7 @@ async function openEngine(
       sessionQuery(matchActivity, { userId: ME }),
       sessionQuery(matchLeaderboard, { userId: ME }),
     ],
-    postQueries: (requests) => postQueries(requests.map((r) => r.name)),
+    postQueries,
     postMutations: async () => ({
       ok: true,
       serverTimeMs: 0,
@@ -119,8 +131,8 @@ async function openEngine(
 }
 
 async function downloadOnce(db: Db, values: ServerValues): Promise<void> {
-  const engine = await openEngine(db, async (names) =>
-    names.map((name, index) =>
+  const engine = await openEngine(db, async (requests) =>
+    requests.map(({ name }, index) =>
       okResponse(values[name], `${String(index + 1)}`.padStart(4, '0'))
     )
   );
@@ -128,6 +140,161 @@ async function downloadOnce(db: Db, values: ServerValues): Promise<void> {
   await engine.waitForFirstSync();
   await engine.disconnect();
 }
+
+function mountLeaderboard(
+  engine: SyncEngine,
+  games: ReturnType<typeof mode>[] = []
+) {
+  const time = createHarnessClock();
+  return renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext viewport={{ width: 320, height: 568 }}>
+        <SyncEngineProvider value={engine}>
+          <GamesRegistryProvider value={games}>
+            {games.length > 0 && <ModeRatings />}
+            <SyncedMatchLeaderboard userId={ME} />
+          </GamesRegistryProvider>
+        </SyncEngineProvider>
+      </TaskContext>
+    </ClockProvider>
+  ));
+}
+
+async function chooseSpeed(speed: string) {
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Choose leaderboard speed' })
+  );
+  fireEvent.click(screen.getByRole('option', { name: speed }));
+  await settle();
+}
+
+function mode(players: number, name = 'Fleet') {
+  const id = 'fleet-' + players;
+  return {
+    id,
+    players,
+    bots: false,
+    title: 'Fleet for ' + players,
+    mode: { game: 'Fleet', name: players + ' players' },
+    presentation: {
+      ...presentationFixture(frameFixture()),
+      id,
+      name: () => name,
+    },
+    MainMenu: () => null,
+  };
+}
+
+function ModeRatings() {
+  const describeGame = useProfileMatchGame();
+  return (
+    <MultiplayerRatingsView
+      modeName={describeGame('fleet-3').modeName}
+      ratings={[{ pool: 'blitz', rating: 1530, games: 15 }]}
+    />
+  );
+}
+
+test('same-name modes have distinct leaderboard choices, speed requests and ratings headings', async () => {
+  const games = [mode(2), mode(3), mode(4), mode(5, 'Fleet Classic')];
+  const requests: unknown[] = [];
+  const overall = {
+    entries: [{ person: ME, wins: 2, games: 3, rank: 1 }],
+    total: 2,
+  };
+  const board = {
+    overall,
+    games: games.map(({ id }) => ({
+      id,
+      ...overall,
+      speeds: ['blitz', 'daily'],
+    })),
+  };
+  const engine = await openEngine(
+    SqlClientImplBunSqlite.openMemory(),
+    async (batch) =>
+      batch.map(({ name, params }) => {
+        if (name !== 'matchLeaderboard') return okResponse(EMPTY[name], '0001');
+        const filter = params['filter'];
+        if (!filter) return okResponse(board, '0002');
+        requests.push(filter);
+        return okResponse({ overall, filter, games: [] }, '0003');
+      })
+  );
+  const view = mountLeaderboard(engine, games);
+  try {
+    await engine.connect();
+    await engine.waitForFirstSync();
+    await settle();
+    expect(view.getByText('Your ratings · Fleet · 3 players')).toBeVisible();
+    for (const { id, players } of games) {
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Choose leaderboard game' })
+      );
+      const name =
+        players === 5 ? 'Fleet Classic' : `Fleet · ${players} players`;
+      fireEvent.click(screen.getByRole('option', { name }));
+      expect(
+        view.getByTestId('profile-leaderboard-speed').textContent
+      ).toContain('All speeds');
+      await chooseSpeed('Blitz');
+      expect(requests.at(-1)).toEqual({ gameId: id, speed: 'blitz' });
+    }
+  } finally {
+    await engine.disconnect();
+  }
+});
+
+test('one game offers speeds on demand and a mismatched response cannot show another speed’s results', async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  const requests: unknown[] = [];
+  const overall = {
+    entries: [{ person: ME, wins: 7, games: 12, rank: 1 }],
+    total: 2,
+  };
+  const board = {
+    overall,
+    games: [{ ...overall, id: 'game-a', speeds: ['blitz', 'rapid'] }],
+  };
+  const blitz = {
+    filter: { gameId: 'game-a', speed: 'blitz' },
+    overall: {
+      entries: [{ person: ME, rank: 2, wins: 1, games: 4 }],
+      total: 2,
+    },
+    games: [],
+  };
+  const engine = await openEngine(db, async (batch) =>
+    batch.map(({ name, params }) => {
+      if (name !== 'matchLeaderboard') return okResponse(EMPTY[name], '0001');
+      if (!params['filter']) return okResponse(board, '0002');
+      requests.push(params);
+      return okResponse(blitz, '0003');
+    })
+  );
+  const view = mountLeaderboard(engine);
+  try {
+    await engine.connect();
+    await engine.waitForFirstSync();
+    await settle();
+    expect(requests).toEqual([]);
+    expect(view.getByText(/#1 of 2/).textContent).toContain('12 matches');
+    await chooseSpeed('Blitz');
+    expect(requests).toContainEqual({ userId: ME, filter: blitz.filter });
+    expect(view.getByText(/#2 of 2/).textContent).toContain('4 matches');
+    await chooseSpeed('Rapid');
+    expect(requests).toContainEqual({
+      userId: ME,
+      filter: { gameId: 'game-a', speed: 'rapid' },
+    });
+    expect(view.queryByText(/#2 of 2/)).toBeNull();
+    expect(view.queryByText(/#1 of 2/)).toBeNull();
+    await chooseSpeed('All speeds');
+    expect(view.getByText(/#1 of 2/).textContent).toContain('12 matches');
+  } finally {
+    await engine.disconnect();
+  }
+});
 
 async function settle(): Promise<void> {
   for (let turn = 0; turn < 300; turn += 1) {

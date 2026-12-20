@@ -9,7 +9,7 @@ export type ChessLine = {
   readonly position: string;
   readonly actions: readonly string[];
 };
-export const NOTATION_LIMIT = 32768;
+const NOTATION_LIMIT = 32768;
 
 export function readNotation(
   input: string,

@@ -1,92 +1,23 @@
+import { MAX_PLIES } from '@libs/chess-study-client-ts/study-book';
+import { trace } from '@libs/chess-study-client-ts/study-lines';
+import type { StudyState } from '@libs/chess-study-client-ts/study-session';
 import { t } from '@lingui/core/macro';
 import { ChessEvaluation } from '@pkgs/chess-board-root-client-ts/position';
 import { studyVariations } from '@pkgs/chess-companion-shared-ts/chess-reader';
 import { ecoAt } from '@pkgs/chess-companion-shared-ts/openings';
 import { start960 } from '@pkgs/chess-rules-shared-ts/chess960';
-import {
-  type ChessLine,
-  NOTATION_LIMIT,
-  readNotation,
-  writePgn,
-} from '@pkgs/chess-rules-shared-ts/notation';
+import type { ChessLine } from '@pkgs/chess-rules-shared-ts/notation';
 import type { Variant } from '@pkgs/chess-rules-shared-ts/variant';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createMemo, createSignal, For, Show } from 'solid-js';
-import { MAX_PLIES } from './study-book';
-import { trace } from './study-lines';
-import type { StudyState } from './study-session';
 
 type Tools = {
   state: StudyState;
-  load: (line: ChessLine, bot?: boolean) => void;
+  load: (line: ChessLine) => void;
 };
-
-function exportPosition(state: StudyState) {
-  const line = state.outcome();
-  return line?.variant === 'Chess960' ? line.fen : state.fen();
-}
-
-function Exchange(props: Tools) {
-  const [text, setText] = createSignal('');
-  const [invalid, setInvalid] = createSignal(false);
-  const edit = (value: string) => {
-    setInvalid(false);
-    setText(value);
-  };
-  const load = () => {
-    const line = readNotation(text(), MAX_PLIES);
-    if (!line) {
-      setInvalid(true);
-      return;
-    }
-    props.load(line);
-  };
-  return (
-    <Section purpose="actions">
-      <ResponseField
-        meaning="description"
-        label={t`PGN or FEN`}
-        value={text()}
-        onEdit={edit}
-        limit={NOTATION_LIMIT}
-        invalid={invalid()}
-        error={
-          invalid()
-            ? t`Use a valid position or a supported game of up to ${MAX_PLIES} half-moves.`
-            : undefined
-        }
-        help={t`Paste a game or position to load it. Export fills this field for copying.`}
-      />
-      <Section purpose="tools">
-        <Action
-          scope="item"
-          label={t`Load`}
-          disabled={!text().trim()}
-          run={load}
-        />
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={t`Export PGN`}
-          run={() =>
-            edit(
-              writePgn({ ...props.state.path(), variant: props.state.variant })
-            )
-          }
-        />
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={t`Export FEN`}
-          run={() => edit(exportPosition(props.state))}
-        />
-      </Section>
-    </Section>
-  );
-}
 
 function scoreLabel(score: number, mate: number | null) {
   if (mate !== null)
@@ -152,55 +83,25 @@ function Variations(props: { state: StudyState }) {
 export function StudyTools(props: Tools) {
   const opening = createMemo(() => ecoAt(props.state.fen()));
   const [engine, toggleEngine] = createSignal(false);
-  const [exchange, toggleExchange] = createSignal(false);
   return (
     <Section purpose="actions">
-      <Section purpose="tools">
-        <Show when={!props.state.variant}>
-          <Action
-            scope="item"
-            purpose="alternative"
-            label={engine() ? t`Hide engine` : t`Show engine`}
-            run={() => toggleEngine((v) => !v)}
-          />
-        </Show>
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={exchange() ? t`Close notation` : t`Import or export`}
-          run={() => toggleExchange((v) => !v)}
-        />
-      </Section>
       <Action
+        scope="item"
         purpose="alternative"
-        label={props.state.bot ? t`Play both sides` : t`Play bot from here`}
-        disabled={
-          props.state.waiting() ||
-          (!props.state.bot && !props.state.interactive())
-        }
-        run={() =>
-          props.load(
-            { ...props.state.path(), variant: props.state.variant },
-            !props.state.bot
-          )
-        }
+        label={engine() ? t`Hide engine` : t`Show engine`}
+        run={() => toggleEngine((v) => !v)}
       />
-      <Show when={!props.state.variant && opening()}>
+      <Show when={opening()}>
         {(entry) => (
           <Narrative purpose="label">
             {entry().code} · {entry().name}
           </Narrative>
         )}
       </Show>
-      <Show when={!props.state.variant}>
-        <VariantPicker state={props.state} load={props.load} />
-        <FischerRandom state={props.state} load={props.load} />
-      </Show>
+      <VariantPicker state={props.state} load={props.load} />
+      <FischerRandom state={props.state} load={props.load} />
       <Show when={engine()}>
         <Variations state={props.state} />
-      </Show>
-      <Show when={exchange()}>
-        <Exchange state={props.state} load={props.load} />
       </Show>
     </Section>
   );
@@ -272,8 +173,8 @@ function FischerRandom(props: Tools) {
   );
 }
 
-function variantGoal(state: StudyState) {
-  const outcome = state.outcome();
+type VariantBoard = Pick<StudyState, 'outcome' | 'attempt' | 'interactive'>;
+function variantGoal(outcome: ReturnType<StudyState['outcome']>) {
   if (!outcome) return '';
   if (outcome.variant === 'Chess960')
     return t`Use the castle buttons when the king and rook have a safe path.`;
@@ -282,22 +183,24 @@ function variantGoal(state: StudyState) {
   return t`Checks · White ${outcome.checks.w}/3 · Black ${outcome.checks.b}/3`;
 }
 
-export function VariantStatus(props: { state: StudyState }) {
+export function VariantStatus(props: {
+  outcome: StudyState['outcome'];
+  practice?: boolean;
+}) {
   return (
-    <Show when={props.state.outcome()}>
-      {(_outcome) => (
+    <Show when={props.outcome()}>
+      {(outcome) => (
         <Section purpose="actions">
-          <Narrative purpose="label">{variantGoal(props.state)}</Narrative>
-          <Narrative purpose="metadata">{t`Local play. Export PGN in My lines to keep this game.`}</Narrative>
+          <Narrative purpose="label">{variantGoal(outcome())}</Narrative>
+          <Show when={!props.practice}>
+            <Narrative purpose="metadata">{t`Local play. Export PGN in My lines to keep this game.`}</Narrative>
+          </Show>
         </Section>
       )}
     </Show>
   );
 }
-export function VariantControls(props: {
-  state: StudyState;
-  leave: () => void;
-}) {
+export function CastleControls(props: { state: VariantBoard }) {
   const castles = () => {
     const line = props.state.outcome();
     return line?.variant === 'Chess960' ? line.castles : [];
@@ -318,46 +221,6 @@ export function VariantControls(props: {
           />
         )}
       </For>
-      <Action
-        label={props.state.bot ? t`Take back turn` : t`Undo move`}
-        disabled={
-          props.state.bot
-            ? !props.state.bot.canUndo()
-            : !props.state.moves().length
-        }
-        run={() => props.state.browse('back')}
-      />
-      <Action
-        purpose="alternative"
-        label={props.state.variant ? t`Standard study` : t`Stop bot`}
-        run={props.leave}
-      />
-    </>
-  );
-}
-
-export function BotStyle(props: { state: StudyState }) {
-  const bot = props.state.bot;
-  if (!bot) return null;
-  return (
-    <>
-      <Narrative purpose="label">{t`Local bot · Take back turn undoes both moves.`}</Narrative>
-      <Show when={bot.repertoire()}>
-        <Narrative purpose="metadata">
-          {bot.counter()
-            ? t`Counterplay · Sicilian against e4, Nf6 against d4`
-            : t`Classical · e5 against e4, d5 against d4`}
-        </Narrative>
-        <Action
-          scope="item"
-          purpose="alternative"
-          disabled={bot.waiting()}
-          label={
-            bot.counter() ? t`Switch to Classical` : t`Switch to Counterplay`
-          }
-          run={bot.switchStyle}
-        />
-      </Show>
     </>
   );
 }

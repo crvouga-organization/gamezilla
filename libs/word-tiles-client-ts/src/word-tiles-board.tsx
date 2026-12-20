@@ -36,6 +36,8 @@ export function WordTilesBoard(props: GameBoardProps): JSX.Element {
       onBrowse={props.onBrowse}
       simulation={props.simulation}
       position={props.position}
+      playedMoves={props.playedMoves}
+      completedReplay={props.completedReplay}
       lastAction={props.lastAction}
       orientation={props.orientation}
       interactive={props.interactive}
@@ -44,7 +46,12 @@ export function WordTilesBoard(props: GameBoardProps): JSX.Element {
       onAction={props.onAction}
       testId={props.testId}
       setup={props.setup}
-      hand={props.hand}
+      hand={
+        !props.interactive &&
+        (props.completedReplay !== undefined || props.replayMoves !== undefined)
+          ? null
+          : props.hand
+      }
       committed={props.committed}
       commitment={props.commitment}
       drawToAnswer={props.drawToAnswer}

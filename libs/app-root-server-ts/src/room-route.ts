@@ -11,6 +11,10 @@ import {
   spaceRoomAdmits,
 } from '@libs/permissions-shared-ts/space-roles';
 import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
+import {
+  SPACE_ROOM_MODULE_NAME,
+  SPACE_ROOM_SCHEMA_VERSION,
+} from '@libs/sub-shared-ts/room-schema';
 import { injectRequestHeaders } from '@pkgs/observability-root-server-ts/worker-worker';
 import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 import type { Context } from 'hono';
@@ -55,6 +59,11 @@ export function createRoomApp(roomGrants: ComposedSubServers['roomGrants']) {
       if (ticket === null && /^Bearer(?:\s|$)/i.test(authorization)) {
         return c.json({ error: 'invalid room ticket' }, 401);
       }
+      if (
+        params.get('module')?.trim() === SPACE_ROOM_MODULE_NAME &&
+        params.get('roomSchema') !== SPACE_ROOM_SCHEMA_VERSION
+      )
+        return c.json({ error: 'upgrade_required' }, 403);
       if (!isWebSocketUpgrade(request))
         return await answerAdmission(c, roomGrants, topic, ticket);
       return await openRoom(c, roomGrants, topic, ticket);

@@ -57,6 +57,7 @@ import {
   lightCyclesRiderSizePreference,
   lightCyclesTurnPreviewPreference,
 } from './light-cycles-preferences';
+import { ScoringReview } from './light-cycles-review';
 import {
   arenaDescription,
   awayReport,
@@ -396,7 +397,16 @@ export function LightCyclesBoardView(props: GameBoardProps): JSX.Element {
         </Alert>
       }
     >
-      {(game) => <Arena state={game()} board={props} />}
+      {(game) => (
+        <>
+          <Arena state={game()} board={props} />
+          <Show
+            when={game().phase === 'completed' && !isAway(props.simulation)}
+          >
+            <ScoringReview state={game()} testId={props.testId} />
+          </Show>
+        </>
+      )}
     </Show>
   );
 }

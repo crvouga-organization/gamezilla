@@ -107,6 +107,9 @@ export type SyncEngine = {
   readonly cancelUnacceptedMutation: (
     mutationId: string
   ) => Promise<MutationCancellation>;
+  readonly trackUploadRetry?:
+    | ((id: string, signal: AbortSignal) => (() => void) | undefined)
+    | undefined;
   readonly wakeUploads: () => void;
   readonly notifyLocalMutation: (
     mutation: Mutation<unknown>,

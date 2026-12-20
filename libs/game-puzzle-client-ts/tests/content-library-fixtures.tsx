@@ -75,7 +75,7 @@ export function renderPlace(
   place: Screen,
   view: Partial<PuzzlePacksHomeScreenViewProps> = {}
 ): void {
-  renderLibrary({ ...VIEW, ...view, place: { screen: place } });
+  renderLibrary(mergeProps(VIEW, view, { place: { screen: place } }));
 }
 
 export function buttonNamed(testid: string): HTMLButtonElement {

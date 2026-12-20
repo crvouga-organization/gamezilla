@@ -197,17 +197,17 @@ test("the frame's turn line announces the latest shot and whose turn it is", () 
   board({ setup: FLEET });
   expect(document.querySelector('[data-testid="board-status"]')).toBeNull();
   expect(battleshipFrame.turnStatus(POSITION, 'white', [], () => null)).toBe(
-    'Hit at C3. Your turn.'
+    'Red fleet hit C3. Your turn.'
   );
 });
 
 test("the frame's turn line names the player whose turn it is, like other boards", () => {
   const names = (side: string) => (side === 'white' ? 'avery' : 'jordan');
   expect(battleshipFrame.turnStatus(POSITION, 'black', [], names)).toBe(
-    'Hit at C3. avery to fire.'
+    'You hit C3. avery to fire.'
   );
   expect(battleshipFrame.turnStatus(POSITION, null, [], names)).toBe(
-    'Hit at C3. avery to fire.'
+    'jordan hit C3. avery to fire.'
   );
 });
 
@@ -224,7 +224,7 @@ test('the other side sees its own fleet and shots from its orientation', () => {
   expect(target('c3').getAttribute('data-tone')).toBe('alert');
   expect(target('e5').getAttribute('data-tone')).toBe('quiet');
   expect(battleshipFrame.turnStatus(POSITION, 'black', [], () => null)).toBe(
-    'Hit at C3. Blue to fire.'
+    'You hit C3. Blue to fire.'
   );
 });
 
@@ -240,7 +240,7 @@ test('a watcher sees two public shot boards named by side, with no ships', () =>
   expect(own('c3').getAttribute('aria-label')).toBe('C3: hit, latest shot');
   expect(own('d3').getAttribute('data-tone')).toBe('open');
   expect(battleshipFrame.turnStatus(POSITION, null, [], () => null)).toBe(
-    'Hit at C3. Blue to fire.'
+    'Red fleet hit C3. Blue to fire.'
   );
 });
 
@@ -355,7 +355,9 @@ test('arcade previews an entire round and cancels the prior lock when switching 
     position: 'bs:2:combo:',
   });
   fireEvent.click(target('e5'));
-  expect(target('f6')).toHaveAccessibleName('Pulse at E5');
+  expect(target('f6')).toHaveAccessibleName(
+    'F6: Pulse at E5. Targets E5, F5, D5, E6, E4.'
+  );
   fireEvent.click(target('f6'));
   for (const id of ['e5', 'e4', 'e6', 'd5', 'f5'])
     expect(target(id)).toHaveAttribute('data-emphasis', 'preview');
@@ -378,7 +380,7 @@ test('arcade previews an entire round and cancels the prior lock when switching 
     )
   ).toHaveLength(0);
   fireEvent.click(target('c3'));
-  expect(target('d3')).not.toHaveAccessibleName('Row at C3');
+  expect(target('d3')).not.toHaveAccessibleName(/Row at C3/);
   fireEvent.click(target('c3'));
   view.clock.advance(LOCK_ON_MS);
   expect(view.actions).toEqual(['row/a1', 'c3']);
@@ -411,9 +413,25 @@ test('Escape cancels a corner Pulse before its countdown completes', () => {
     position: 'bs:2:combo:',
   });
   aim('j10');
-  expect(target('i9')).toHaveAccessibleName('Pulse at J10');
+  expect(target('i9')).toHaveAccessibleName(
+    'I9: Pulse at J10. Targets J10, I10, J9.'
+  );
   aim('i9');
   fireEvent.keyDown(target('j10'), { key: 'Escape' });
   view.clock.advance(LOCK_ON_MS);
   expect(view.actions).toEqual([]);
+});
+
+test('the turn line credits consecutive hits, sinks, and misses to the shooter', () => {
+  const status = (position: string) =>
+    battleshipFrame.turnStatus(position, 'white', [], () => null);
+  const sink =
+    'bs:2:streak:streak/single/f10:hit,streak/single/g10:sunk:destroyer';
+  expect(status(sink)).toBe('You sank the Destroyer at G10. Go again.');
+  expect(status(`${sink},streak/single/c1:miss`)).toBe(
+    'You missed at C1. Red to fire.'
+  );
+  expect(status('bs:2:combo:combo/row/a1:hit+b1:miss')).toBe(
+    'You hit 1/2. Go again.'
+  );
 });

@@ -36,7 +36,11 @@ function liveRoom(id: string, revision: number): MatchRoomGame {
 test('a rematch never inherits the previous room execution during handover', () => {
   // regression: matched-simulation-room-handover
   const previous = liveRoom('finished-match', 167);
-  const rematch = { id: 'accepted-rematch', revision: 0 };
+  const rematch = {
+    id: 'accepted-rematch',
+    revision: 0,
+    outcome: 'ongoing',
+  } as const;
   expect(matchingMultiplayerRoomGame(rematch, previous)).toBeNull();
   expect(matchingMultiplayerRoomGame(null, previous)).toBeNull();
   expect(matchingMultiplayerRoomGame(rematch, null)).toBeNull();
@@ -46,7 +50,7 @@ test('a checkpoint older than the displayed game cannot supply its execution', (
   // regression: matched-simulation-room-handover
   expect(
     matchingMultiplayerRoomGame(
-      { id: 'accepted-rematch', revision: 2 },
+      { id: 'accepted-rematch', revision: 2, outcome: 'ongoing' },
       liveRoom('accepted-rematch', 1)
     )
   ).toBeNull();
@@ -55,7 +59,7 @@ test('a checkpoint older than the displayed game cannot supply its execution', (
 test('the minimal checkpoint handover keeps previous execution fenced', () => {
   // regression: matched-simulation-room-handover
   const id = '00000000-0000-1000-8000-000000000000';
-  const current = { id, revision: 1 };
+  const current = { id, revision: 1, outcome: 'ongoing' } as const;
   expect(
     matchingMultiplayerRoomGame(current, liveRoom(`${id}:previous`, 1))
   ).toBeNull();
@@ -70,7 +74,11 @@ test('room handover fences old matches until the current checkpoint catches up',
       fc.integer({ min: 0, max: 10_000 }),
       fc.integer({ min: 1, max: 100 }),
       (id, revision, advance) => {
-        const current = { id, revision: revision + advance };
+        const current = {
+          id,
+          revision: revision + advance,
+          outcome: 'ongoing',
+        } as const;
         const previous = liveRoom(`${id}:previous`, revision + advance);
         expect(matchingMultiplayerRoomGame(current, previous)).toBeNull();
         expect(
@@ -103,6 +111,23 @@ test("a reopened live game's ongoing stored row waits for its match room", () =>
     awaitsMatchRoom({ outcome: 'ongoing', fen: 'turn-race:0' }, true, rules)
   ).toBe(false);
   expect(awaitsMatchRoom(null, true, rules)).toBe(false);
+});
+
+test('a delayed checkpoint cannot reopen an aborted match at the same move', () => {
+  const playing = liveRoom('match', 1);
+  const ended = { ...playing, outcome: 'aborted', reason: 'abort' } as const;
+  expect(matchingMultiplayerRoomGame(ended, playing)).toBeNull();
+  expect(matchingMultiplayerRoomGame(playing, ended)).toBe(ended);
+  expect(matchingMultiplayerRoomGame(ended, ended)).toBe(ended);
+});
+
+test('a delayed room cannot send players back to private setup before the first move', () => {
+  const room = liveRoom('setup', 0);
+  const ready = { ...room, setup_ready: 'white,black' };
+  const waiting = { ...room, setup_ready: 'white' };
+  expect(matchingMultiplayerRoomGame(ready, waiting)).toBeNull();
+  expect(matchingMultiplayerRoomGame(waiting, ready)).toBe(ready);
+  expect(matchingMultiplayerRoomGame(ready, room)).toBe(room);
 });
 
 test('an old room cannot reopen an aborted game at the same move revision', () => {

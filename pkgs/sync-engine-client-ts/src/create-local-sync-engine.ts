@@ -499,6 +499,7 @@ function toEngine(state: LocalEngineState): SyncEngine {
     }),
     blobs: state.blobs.api,
     cancelUnacceptedMutation: mutationCanceller(state),
+    trackUploadRetry: (id, signal) => state.uploadQueue.trackRetry(id, signal),
     wakeUploads: () => wakeUploads(state),
     notifyLocalMutation: notifyLocalMutationFor(state),
     registerMutationDrain: registerDrainFor(state),

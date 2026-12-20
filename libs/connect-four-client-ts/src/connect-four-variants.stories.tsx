@@ -1,4 +1,5 @@
 import {
+  connectFourEndingReason,
   decodeConnectFour,
   encodeConnectFour,
   playStep,
@@ -55,7 +56,8 @@ const variantRender: NonNullable<
     },
     get ending(): GameTableStory['ending'] {
       const current = game();
-      if (current.result === 0) return undefined;
+      const reason = connectFourEndingReason(current);
+      if (!reason) return undefined;
       return {
         winner:
           current.result === 3
@@ -63,16 +65,7 @@ const variantRender: NonNullable<
             : current.result === 1
               ? 'white'
               : 'black',
-        reason:
-          current.result === 3
-            ? current.config.mode === 'pop-out'
-              ? 'move limit'
-              : 'full board'
-            : current.config.targetWins > 1
-              ? 'match series'
-              : current.connect === 5
-                ? 'five in a row'
-                : 'four in a row',
+        reason,
       };
     },
   };

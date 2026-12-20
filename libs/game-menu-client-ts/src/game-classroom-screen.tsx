@@ -32,10 +32,13 @@ import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 
+import { useLessonReview } from './lesson-review';
+
 export function useMyLessonProgress(
   gameId: Accessor<string>
 ): ClassroomProgress {
   const myId = useMyId();
+  const review = useLessonReview(myId, gameId);
   const mutations = useMutationClient();
   const query = createQuery(
     () =>
@@ -86,6 +89,7 @@ export function useMyLessonProgress(
   return {
     completed,
     finish,
+    ...review,
     saveFailed: (id) => failed().has(id),
     ready,
   };
@@ -133,6 +137,10 @@ function useSharedClassroom(props: {
     choose,
     change,
     completed: progress.completed,
+    reviewStatus: progress.reviewStatus,
+    recordReview: (id, status) => {
+      if (!watching()) progress.recordReview?.(id, status);
+    },
     finish: (lessonId) => {
       if (!watching()) progress.finish(lessonId);
     },

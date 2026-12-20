@@ -4,11 +4,13 @@ import {
   computeDeadSquares,
 } from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
 import { sokobanWarehousePacks } from '../src/sokoban-catalog';
+import { reviewSokobanDeadlock } from '../src/sokoban-cues';
 import { validateSokobanDefinition } from '../src/sokoban-definition';
 import {
   applySokobanMove,
   decodeSokobanAction,
   initialSokobanPosition,
+  sokobanComplete,
 } from '../src/sokoban-position';
 import { checkSokobanBoardSolvability } from '../src/sokoban-puzzle-content';
 import { boardFromRows } from '../src/sokoban-rows';
@@ -35,6 +37,34 @@ test('detects corner deadlock when a crate is pushed into a non-goal corner', ()
   expect(report.crates).toEqual([
     { crateIndex: 0, cell: { x: 1, y: 1 }, kind: 'corner' },
   ]);
+});
+
+test('recovery names the observed push only for verified consecutive positions', () => {
+  const board = mustBoard(['######', '# $@.#', '#    #', '######']);
+  const start = initialSokobanPosition(board);
+  if (!start.valid) throw new Error('Invalid start');
+  const initial = reviewSokobanDeadlock(board, start.value);
+  const pushed = applySokobanMove(board, start.value, 'left');
+  if (!pushed.valid) throw new Error('Invalid push');
+  const trapped = reviewSokobanDeadlock(board, pushed.value, initial);
+  expect(trapped.push).toEqual({ move: 1, from: 'C2', to: 'B2' });
+  expect(reviewSokobanDeadlock(board, pushed.value).push).toBeNull();
+  expect(
+    reviewSokobanDeadlock({ ...board }, pushed.value, initial).push
+  ).toBeNull();
+  expect(
+    reviewSokobanDeadlock(board, { ...pushed.value, moves: 3 }, initial).push
+  ).toBeNull();
+  expect(
+    reviewSokobanDeadlock(
+      board,
+      { ...pushed.value, worker: { x: 3, y: 2 } },
+      initial
+    ).push
+  ).toBeNull();
+  const restored = reviewSokobanDeadlock(board, start.value, trapped);
+  expect(restored.push).toBeNull();
+  expect(restored.report.deadlocked).toBe(false);
 });
 
 test('detects wall-trap deadlock when a crate sits along a wall with no goals', () => {
@@ -142,6 +172,7 @@ test('zero false positives along winning solution paths of starter and first war
     const start = initialSokobanPosition(decoded.value);
     if (!start.valid) throw new Error(puzzle.id);
     let pos = start.value;
+    let review = reviewSokobanDeadlock(decoded.value, pos);
     expect(analyzeSokobanDeadlock(decoded.value, pos).deadlocked).toBe(false);
     for (const action of puzzle.witness) {
       const dir = decodeSokobanAction(action);
@@ -149,8 +180,12 @@ test('zero false positives along winning solution paths of starter and first war
       const next = applySokobanMove(decoded.value, pos, dir.value);
       if (!next.valid) throw new Error(puzzle.id);
       pos = next.value;
+      review = reviewSokobanDeadlock(decoded.value, pos, review);
+      expect(review.push).toBeNull();
+      expect(review.report.deadlocked).toBe(false);
       expect(analyzeSokobanDeadlock(decoded.value, pos).deadlocked).toBe(false);
     }
+    expect(sokobanComplete(decoded.value, pos)).toBe(true);
   }
 });
 

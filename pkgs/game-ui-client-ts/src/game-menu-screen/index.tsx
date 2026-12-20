@@ -13,7 +13,6 @@ import {
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
-import { GameChoiceGrid } from '../game-choice-grid';
 import {
   GameLobbyDock,
   GameLobbyScreen,
@@ -26,6 +25,7 @@ const destinations = {
   puzzles: 'puzzle',
   statistics: 'stats',
   study: 'theme',
+  tournaments: 'tournaments',
   history: 'history',
   sharedPlay: 'friends',
   practiceBot: 'automation',
@@ -206,34 +206,5 @@ export function SearchGuide(props: { children: JSX.Element }): JSX.Element {
     >
       {props.children}
     </GameSetupDetails>
-  );
-}
-
-export function TimeControlChoice(props: {
-  value: string;
-  onChange: (value: string) => void;
-  presets: readonly { key: string; minutes: number; increment: number }[];
-}): JSX.Element {
-  return (
-    <GameChoiceGrid
-      label={<Trans>Time control</Trans>}
-      value={props.value}
-      onChange={props.onChange}
-      choices={props.presets.map(({ key, minutes, increment }) => ({
-        value: key,
-        title: minutes === 0 ? <Trans>Untimed</Trans> : key,
-        detail:
-          minutes === 0 ? (
-            <Trans>No clock</Trans>
-          ) : increment ? (
-            <Trans>
-              {minutes} min + {increment} sec
-            </Trans>
-          ) : (
-            <Trans>{minutes} min</Trans>
-          ),
-        dataSet: { testid: 'game-clock-' + key },
-      }))}
-    />
   );
 }

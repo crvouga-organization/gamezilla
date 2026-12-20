@@ -128,6 +128,7 @@ export type RoomModule<
     start(ports: LiveRoomPorts<C>): LiveRoomRuntime<S, C, Identity>;
   };
   readonly connections: {
+    readonly schemaVersion?: string;
     view?(grants: readonly string[]): RoomConnectionView;
     presenceCommand?(
       state: S,

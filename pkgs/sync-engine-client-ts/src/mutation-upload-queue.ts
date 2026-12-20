@@ -9,7 +9,6 @@ import { events } from '@pkgs/observability-root-shared-ts/events';
 import { withSpan } from '@pkgs/observability-root-shared-ts/span';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
 import { MAX_MUTATIONS_BATCH } from '@pkgs/sync-engine-shared-ts/bounds';
 import { mutationOriginLink } from '@pkgs/sync-engine-shared-ts/mutation-observability';
@@ -17,7 +16,6 @@ import { recordPushApplied } from '@pkgs/sync-engine-shared-ts/push-applied';
 import type {
   MutationBatchResponse,
   MutationRequestItem,
-  MutationVerdict,
 } from '@pkgs/sync-engine-shared-ts/v2';
 import { raceUntilAborted } from '@pkgs/sync-engine-snapshots-client-ts/race-until-aborted';
 import {
@@ -25,6 +23,8 @@ import {
   type StoredMutation,
   toWireRow,
 } from '@pkgs/sync-engine-snapshots-client-ts/stored-mutation-rows';
+import { MutationRetries } from './cancel-unaccepted-mutation';
+import { markMutationsDeleted, storeRejection } from './mutation-status';
 import { clearOptimisticRowsForMutation } from './optimistic-own-rows';
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
 import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
@@ -36,8 +36,9 @@ import {
   validMutationResponse,
 } from './valid-mutation-response';
 
+export { storeRejection } from './mutation-status';
+
 const BATCH_LIMIT = Math.min(2, MAX_MUTATIONS_BATCH);
-const MAX_SQLITE_VARS = 999;
 const IDLE_DELAY_MS = 100;
 const BACKGROUND_IDLE_DELAY_MS = 10_000;
 const ERROR_DELAY_MS = 2_000;
@@ -45,8 +46,6 @@ const MAX_ERROR_DELAY_MS = 60_000;
 const QUEUE_LOOP_TURNS = Number.MAX_SAFE_INTEGER;
 
 export type MutationUploadRow = MutationRequestItem;
-
-export type MutationUploadVerdict = MutationVerdict;
 
 export type MutationUploadResult = MutationBatchResponse;
 
@@ -84,54 +83,6 @@ export type MutationUploadQueueOptions = {
     | ((signal?: AbortSignal | null) => Promise<void>)
     | undefined;
 };
-
-export async function storeRejection(
-  tx: SqlClient,
-  clientId: string,
-  verdict: Extract<MutationUploadVerdict, { status: 'rejected' }>,
-  createdAt: string
-): Promise<void> {
-  const rejectionId = `local:${verdict.mutationId}`;
-  await tx.run(sql`
-    INSERT INTO sync_engine_write_rejections (
-      id, mutation_id, client_id, code, message, meta,
-      created_at, updated_at, deleted_at, acknowledged
-    )
-    VALUES (
-      ${rejectionId},
-      ${verdict.mutationId},
-      ${clientId},
-      ${verdict.code},
-      ${verdict.message},
-      ${verdict.meta === undefined ? null : JSON.stringify(verdict.meta)},
-      ${createdAt},
-      ${createdAt},
-      ${null},
-      ${0}
-    )
-    ON CONFLICT (id) DO UPDATE SET
-      code = excluded.code,
-      message = excluded.message,
-      meta = excluded.meta,
-      updated_at = excluded.updated_at,
-      deleted_at = NULL
-  `);
-}
-
-async function markMutationsDeleted(
-  tx: SqlClient,
-  ids: readonly string[],
-  nowIso: string
-): Promise<void> {
-  await runSqlChunks(ids, Math.max(2, MAX_SQLITE_VARS), async (chunk) => {
-    await tx.run(sql`
-      UPDATE sync_engine_mutations
-      SET deleted_at = ${nowIso}, updated_at = ${nowIso}
-      WHERE id IN (${join(chunk.map((id) => sql`${id}`))})
-        AND deleted_at IS NULL
-    `);
-  });
-}
 
 type StoreVerdictsArgs = {
   tx: SqlClient;
@@ -254,6 +205,7 @@ export class MutationUploadQueue {
   private disposeLifecycle: (() => void) | null = null;
   private batchLimit = BATCH_LIMIT;
   private readonly sending = new Set<string>();
+  private readonly retries: MutationRetries;
   private readonly heldBack = new Set<string>();
   private readonly timers: Timers;
   private readonly now: () => number;
@@ -261,6 +213,7 @@ export class MutationUploadQueue {
   private readonly waited: ReturnType<typeof createPendingChangeTiming>;
 
   constructor(private readonly options: MutationUploadQueueOptions) {
+    this.retries = new MutationRetries(options);
     this.timers = options.timers;
     this.now = options.now;
     this.random = options.random ?? (() => 0);
@@ -290,6 +243,7 @@ export class MutationUploadQueue {
     this.availabilityAbort?.abort();
     this.wakeWaiter?.();
     await this.loopPromise;
+    await this.retries.withdrawStopped();
     this.loopPromise = null;
   }
 
@@ -401,6 +355,10 @@ export class MutationUploadQueue {
     return true;
   }
 
+  trackRetry(id: string, signal: AbortSignal): () => void {
+    return this.retries.track(id, signal);
+  }
+
   holdBack(mutationId: string): (() => void) | null {
     if (this.sending.has(mutationId)) return null;
     this.heldBack.add(mutationId);
@@ -447,7 +405,12 @@ export class MutationUploadQueue {
     if (wire.length === 0) return this.refuseTooLarge(queued.slice(0, 1));
     const pending = queued.slice(0, wire.length);
     await this.options.waitUntilAvailable?.(signal);
+    if (await this.retries.refreshPending(pending)) return true;
     if (!this.mayStartSending(signal)) return false;
+    if (pending.some((row) => this.retries.stopped(row.id))) {
+      await this.retries.withdrawStopped();
+      return true;
+    }
     if (!this.beginSending(pending)) return false;
     try {
       return await this.flush(pending, wire, signal);
@@ -516,6 +479,7 @@ export class MutationUploadQueue {
     if (!this.running) return false;
     assert.ok(this.running, 'upload queue event loop');
     if (!this.online) {
+      await this.retries.withdrawStopped().catch(this.options.onError);
       await this.waitForOnline();
       return this.running;
     }
