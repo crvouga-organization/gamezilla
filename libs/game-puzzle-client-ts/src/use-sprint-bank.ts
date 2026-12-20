@@ -32,6 +32,7 @@ function prepare(game: PuzzleGame, row: SprintRow): SprintPuzzle | null {
   )
     return null;
   const line = lineActions(row.moves);
+  const themes = readStringArray(row.themes);
   const verdict = game.puzzles.content.validate({
     id: row.id,
     position: row.fen,
@@ -40,7 +41,7 @@ function prepare(game: PuzzleGame, row: SprintRow): SprintPuzzle | null {
     ratingDeviation: row.rating_deviation,
     popularity: row.popularity,
     plays: row.nb_plays,
-    themes: readStringArray(row.themes),
+    themes,
   });
   if (!verdict.ok) return null;
   const setup = setupPuzzle(game, row.fen, line);
@@ -52,6 +53,7 @@ function prepare(game: PuzzleGame, row: SprintRow): SprintPuzzle | null {
     line,
     idx: setup.solveIdx,
     solverSide: setup.solverSide,
+    themes,
   };
 }
 

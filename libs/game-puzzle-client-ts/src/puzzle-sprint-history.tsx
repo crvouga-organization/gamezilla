@@ -9,8 +9,10 @@ import {
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
+import { usePuzzleGame } from './puzzle-game-context';
 import type { SprintMode, SprintPuzzle } from './puzzle-sprint';
 import { indexSprintPuzzles, retryPuzzles } from './sprint-misses';
+import { recurringThemes } from './sprint-themes';
 import type { SprintRun } from './use-sprint-history';
 
 function recentBests(runs: readonly SprintRun[], now: number) {
@@ -125,21 +127,74 @@ function PracticeMisses(props: {
   );
 }
 
+function PracticeThemes(props: {
+  runs: readonly SprintRun[];
+  puzzles: ReadonlyMap<string, SprintPuzzle>;
+  practice: Practice['practice'];
+}) {
+  const { themes } = usePuzzleGame().client;
+  if (!themes?.practice) return null;
+  const { t } = useLingui();
+  const topics = themes.practice.filter((choice) =>
+    themes.choices.includes(choice)
+  );
+  const suggestions = createMemo(() =>
+    recurringThemes(props.runs, props.puzzles, topics)
+  );
+  return (
+    <Show when={suggestions().length}>
+      <Entry
+        behavior="read"
+        title={<Trans>Recurring themes</Trans>}
+        description={
+          <Trans>
+            Start with misses, then try other available puzzles on that theme.
+            Practice is untimed and unscored.
+          </Trans>
+        }
+      />
+      <For each={suggestions()}>
+        {(item) => (
+          <Entry
+            behavior="open"
+            title={t`Practice ${themes.label(item.theme)}`}
+            description={
+              <Trans>
+                {item.misses} puzzles missed or skipped across {item.runs} runs
+                · {item.puzzles.length} to practice
+              </Trans>
+            }
+            dataSet={{ testid: 'puzzle-practice-theme-' + item.theme }}
+            run={() => props.practice(item.puzzles)}
+          />
+        )}
+      </For>
+    </Show>
+  );
+}
+
 function RunList(props: Practice & { runs: readonly SprintRun[] }) {
   const available = createMemo(() => indexSprintPuzzles(props.puzzles));
   return (
-    <For each={props.runs}>
-      {(run) => (
-        <>
-          <RunEntry run={run} />
-          <PracticeMisses
-            run={run}
-            puzzles={available()}
-            practice={props.practice}
-          />
-        </>
-      )}
-    </For>
+    <>
+      <PracticeThemes
+        runs={props.runs}
+        puzzles={available()}
+        practice={props.practice}
+      />
+      <For each={props.runs}>
+        {(run) => (
+          <>
+            <RunEntry run={run} />
+            <PracticeMisses
+              run={run}
+              puzzles={available()}
+              practice={props.practice}
+            />
+          </>
+        )}
+      </For>
+    </>
   );
 }
 

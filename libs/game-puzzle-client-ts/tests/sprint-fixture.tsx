@@ -73,7 +73,14 @@ const presentation: GamePresentation<JSX.Element> = {
   },
 };
 
-function localData() {
+type PuzzleThemes = Readonly<Record<string, readonly string[]>>;
+const themeLabels = {
+  choices: ['fork', 'pin', 'short'],
+  practice: ['fork', 'pin'],
+  label: (theme: string) => theme.toUpperCase(),
+};
+
+function localData(themes?: PuzzleThemes) {
   const ids = [
     'a',
     'b',
@@ -99,7 +106,7 @@ function localData() {
           : id === 'corrupt'
             ? 'corrupt line'
             : 'open right',
-    themes: '[]',
+    themes: JSON.stringify(themes?.[id] ?? []),
     popularity: 90,
     nb_plays: 20,
     rating: 1400,
@@ -123,10 +130,11 @@ function localData() {
 export function mountSprint(
   owner = 'alice',
   storage = new KvImplInMemory(),
-  mode: SprintMode = 'timed'
+  mode: SprintMode = 'timed',
+  themes?: PuzzleThemes
 ) {
   const Exercise = mode === 'timed' ? PuzzleSprint : PuzzleSurvival;
-  const local = localData();
+  const local = localData(themes);
   const time = createHarnessClock();
   let exited = false;
   let board: PuzzleBoardProps | undefined;
@@ -134,15 +142,17 @@ export function mountSprint(
     board = props;
     return <Observation testId={props.testId}>{props.position}</Observation>;
   }
+  const client = {
+    Board,
+    supportsMoveBrowsing: true,
+    ...(themes && { themes: themeLabels }),
+  };
   renderWithI18n(() => (
     <StageProviders time={time} viewport={{ width: 320, height: 667 }}>
       <TurnGamesProvider rules={games} presentations={[presentation]}>
         <local.Provider>
           <KvProvider value={storage}>
-            <PuzzleGameProvider
-              gameId={rules.id}
-              client={{ Board, supportsMoveBrowsing: true }}
-            >
+            <PuzzleGameProvider gameId={rules.id} client={client}>
               <PuzzleFeedContext.Provider
                 value={{
                   config: () => DEFAULT_PUZZLE_FEED_CONFIG,

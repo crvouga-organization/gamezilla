@@ -134,7 +134,7 @@ function SprintControls(props: {
 }
 
 function RunTitle(props: { mode: RunMode }) {
-  if (props.mode === 'practice') return <Trans>Practice misses</Trans>;
+  if (props.mode === 'practice') return <Trans>Untimed practice</Trans>;
   return props.mode === 'timed' ? (
     <Trans>Puzzle sprint</Trans>
   ) : (

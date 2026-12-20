@@ -5,7 +5,10 @@ import {
   formatSanNotation,
 } from '@libs/chess-puzzle-shared-ts/chess-puzzle-notation';
 import { formatChessPuzzleThemeLabel } from '@libs/chess-puzzle-shared-ts/chess-puzzle-theme-label';
-import { CHESS_PUZZLE_THEMES } from '@libs/chess-puzzle-shared-ts/chess-puzzle-themes';
+import {
+  CHESS_PUZZLE_THEMES,
+  type ChessPuzzleTheme,
+} from '@libs/chess-puzzle-shared-ts/chess-puzzle-themes';
 import { puzzleCommentary } from '@libs/chess-puzzle-shared-ts/puzzle-commentary';
 import { lichessPuzzleSource } from '@libs/chess-puzzle-shared-ts/puzzle-records';
 import type { CatalogueLoadCopy } from '@libs/game-puzzle-client-ts/catalogue-load-client';
@@ -17,6 +20,46 @@ import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
+
+const practiceThemes: readonly ChessPuzzleTheme[] = [
+  ...CHESS_PUZZLE_THEMES.filter(
+    (theme) => theme.endsWith('Mate') || theme.endsWith('Endgame')
+  ),
+  'fork',
+  'pin',
+  'skewer',
+  'doubleCheck',
+  'discoveredCheck',
+  'discoveredAttack',
+  'xRayAttack',
+  'attraction',
+  'deflection',
+  'capturingDefender',
+  'clearance',
+  'collinearMove',
+  'interference',
+  'intermezzo',
+  'zugzwang',
+  'trappedPiece',
+  'hangingPiece',
+  'underPromotion',
+  'promotion',
+  'enPassant',
+  'castling',
+  'attackingF2F7',
+  'advancedPawn',
+  'quietMove',
+  'sacrifice',
+  'defensiveMove',
+  'exposedKing',
+  'kingsideAttack',
+  'queensideAttack',
+  'mateIn1',
+  'mateIn2',
+  'mateIn3',
+  'mateIn4',
+  'mateIn5',
+];
 
 const chessCatalogueCopy: CatalogueLoadCopy = {
   title: () => <Trans>Load chess puzzles</Trans>,
@@ -79,7 +122,11 @@ export const chessPuzzlesClient: GamePuzzlesClient = {
       viewingHistory: attempt.viewingHistory(),
     }),
   Companion: ChessPuzzleCompanion,
-  themes: { choices: CHESS_PUZZLE_THEMES, label: formatChessPuzzleThemeLabel },
+  themes: {
+    choices: CHESS_PUZZLE_THEMES,
+    practice: practiceThemes,
+    label: formatChessPuzzleThemeLabel,
+  },
   notation: {
     choices: CHESS_MOVE_NOTATIONS,
     format: (label, notation) =>

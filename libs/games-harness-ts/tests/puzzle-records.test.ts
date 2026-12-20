@@ -101,11 +101,33 @@ async function runSprints(s: OpenHarness, first: string, latest: string) {
   await s.apply(press, 'Back to puzzles');
 }
 
+async function practiceHistory(s: OpenHarness, first: string, latest: string) {
+  await s.apply(press, 'Practice misses');
+  await s.advanceTime(65_000);
+  await play(s, latest);
+  await play(s, first);
+  await shown(s, 'Practice complete');
+  await shown(s, '2 solved · 0 wrong · 0 skipped');
+  await shown(s, 'Best on this device: 1 solved');
+  await shown(s, sprints);
+  await s.apply(press, 'Run history');
+  await shown(s, '2 puzzles missed or skipped across 2 runs');
+  const ui = await s.read(actorUi, actor);
+  await ui.get('puzzle-practice-theme-mateIn2').tap();
+  await play(s, latest);
+  await play(s, first);
+  await shown(s, 'Practice complete');
+  await shown(s, '2 solved · 0 wrong · 0 skipped');
+  await shown(s, 'Best on this device: 1 solved');
+  await shown(s, sprints);
+}
+
 test('Chess sprint and survival keep separate records across an app restart', async () => {
   await using s = await openConformanceHarness();
   const pool = knownPuzzlesOf(game)
-    .slice(0, 2)
-    .map(({ record }) => ({ id: record.id }));
+    .filter(({ record }) => record.themes.includes('mateIn2'))
+    .map(({ record }) => ({ id: record.id, themes: record.themes }));
+  expect(pool).toHaveLength(2);
   await s.apply(writeKnownPuzzlePool, 'chess', pool);
   await s.apply(signInWithGoogle, actor);
   await s.apply(startSpace, actor);
@@ -146,14 +168,7 @@ test('Chess sprint and survival keep separate records across an app restart', as
   await s.apply(press, 'Run history');
   await shown(s, '0 wrong · 2 skipped');
   await shown(s, '0 wrong · 1 skipped');
-  await s.apply(press, 'Practice misses');
-  await s.advanceTime(65_000);
-  await play(s, latest);
-  await play(s, first);
-  await shown(s, 'Practice complete');
-  await shown(s, '2 solved · 0 wrong · 0 skipped');
-  await shown(s, 'Best on this device: 1 solved');
-  await shown(s, sprints);
+  await practiceHistory(s, first, latest);
   expect(await s.read(puzzleStarts, actor)).toEqual([first, latest]);
   for (const id of [first, latest])
     expect(await s.read(readRecordedPuzzleResult, actor, id)).toBe(

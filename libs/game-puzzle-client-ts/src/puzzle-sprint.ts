@@ -16,6 +16,7 @@ export type SprintPuzzle = {
   readonly line: readonly string[];
   readonly idx: number;
   readonly solverSide: GameSide;
+  readonly themes?: readonly string[];
 };
 
 export function sprintMove(
