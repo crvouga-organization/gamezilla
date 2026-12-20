@@ -362,61 +362,57 @@ function RivalWaters(args: {
 export function FleetEncounter(props: PanelProps): JSX.Element {
   const { view, setView } = createView(props);
   return (
-    <Show keyed when={props.finished ? 'review' : 'battle'}>
-      {(phase) => (
-        <Section purpose="sequence" testId={props.testId}>
-          <Show
-            when={
-              view() === 'target' &&
-              props.seated &&
-              phase === 'battle' &&
-              props.patterns
-            }
-          >
-            {(choices) => (
-              <RoundHint
-                choices={choices()}
-                testId={props.testId}
-                anchor={props.anchor}
-              />
-            )}
-          </Show>
-          <PairedPanels
-            label={t`Boards`}
-            testId={`${props.testId}-view`}
-            keys={['own', 'target']}
-            labels={props.labels}
-            selected={view()}
-            onSelect={setView}
-            titled
-            sideBySide="wide"
-            switchPlacement="below"
-            first={
-              <OwnBoardPanel
-                preferences={props.preferences}
-                label={props.labels.own}
-                testId={props.testId}
-                cells={props.own}
-                ships={props.ownShips}
-                roster={props.ownRoster}
-                hasOwnFleet={props.ships}
-                finished={phase === 'review'}
-              />
-            }
-            second={<RivalWaters battle={props} view={view} />}
+    <Section purpose="sequence" testId={props.testId}>
+      <Show
+        when={
+          view() === 'target' &&
+          props.seated &&
+          !props.finished &&
+          props.patterns
+        }
+      >
+        {(choices) => (
+          <RoundHint
+            choices={choices()}
+            testId={props.testId}
+            anchor={props.anchor}
           />
-          <Show when={phase === 'review'}>
-            <GameActions sizing="content">{props.review}</GameActions>
-          </Show>
-          <Show when={phase === 'battle' && view() === 'target'}>
-            <GameActions sizing="content">{props.guide}</GameActions>
-          </Show>
-          <Show when={props.interactive && phase === 'battle' && props.salvo}>
-            {(salvo) => <SalvoControls salvo={salvo()} testId={props.testId} />}
-          </Show>
-        </Section>
-      )}
-    </Show>
+        )}
+      </Show>
+      <PairedPanels
+        label={t`Boards`}
+        testId={`${props.testId}-view`}
+        keys={['own', 'target']}
+        labels={props.labels}
+        selected={view()}
+        onSelect={setView}
+        titled
+        sideBySide="wide"
+        switchPlacement="below"
+        first={
+          <OwnBoardPanel
+            preferences={props.preferences}
+            label={props.labels.own}
+            testId={props.testId}
+            cells={props.own}
+            ships={props.ownShips}
+            roster={props.ownRoster}
+            hasOwnFleet={props.ships}
+            finished={props.finished}
+          />
+        }
+        second={<RivalWaters battle={props} view={view} />}
+      />
+      <Show when={props.finished}>
+        <GameActions sizing="content">{props.review}</GameActions>
+      </Show>
+      <Show when={!props.finished && view() === 'target'}>
+        <GameActions sizing="content">{props.guide}</GameActions>
+      </Show>
+      <Show when={props.interactive && !props.finished && props.salvo}>
+        {(salvo) => <SalvoControls salvo={salvo()} testId={props.testId} />}
+      </Show>
+    </Section>
   );
 }
 
