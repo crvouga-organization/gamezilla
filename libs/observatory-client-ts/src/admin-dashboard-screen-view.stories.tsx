@@ -43,15 +43,18 @@ const REPORT_QUEUE: ReportQueueViewProps = {
   onCancel: fn().mockName('onCancel'),
 };
 
-function withReports(overrides: Partial<ReportQueueViewProps>) {
+function withReports(
+  overrides: Partial<ReportQueueViewProps>,
+  tools: 'all' | 'observatory' = 'all'
+) {
   const queue = { ...REPORT_QUEUE, ...overrides };
   return (args: AdminDashboardScreenViewProps) => (
     <AdminDashboardScreenView
       denial={args.denial}
       online={args.online}
       onObservatory={args.onObservatory}
-      onPopulation={args.onPopulation}
-      onPuzzles={args.onPuzzles}
+      onPopulation={tools === 'all' ? args.onPopulation : undefined}
+      onPuzzles={tools === 'all' ? args.onPuzzles : undefined}
       onSignOut={args.onSignOut}
       reports={
         <ReportQueueView
@@ -72,6 +75,19 @@ const OPEN: ReportQueueViewProps['read'] = {
   reports: OPEN_REPORTS,
 };
 
+const renderNoReports = withReports({});
+const renderOpenReports = withReports({ read: OPEN });
+const renderConfirmingDecision = withReports({
+  read: OPEN,
+  review: {
+    row: present(OPEN_REPORTS[0], 'OPEN_REPORTS[0]'),
+    decision: 'remove',
+  },
+});
+const renderReportsLoading = withReports({ read: { state: 'loading' } });
+const renderReportsFailed = withReports({ read: { state: 'failed' } });
+const renderLimitedTools = withReports({}, 'observatory');
+
 const meta = {
   id: 'screens-admin-dashboard',
   title: 'Screens/Admin/Dashboard',
@@ -88,7 +104,7 @@ const meta = {
     onPuzzles: fn().mockName('onPuzzles'),
     onSignOut: fn().mockName('onSignOut'),
   },
-  render: withReports({}),
+  render: renderNoReports,
 } satisfies Meta<typeof AdminDashboardScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -114,7 +130,7 @@ export const Dashboard: Story = {
  * reported, why, and its decisions from mildest to strongest.
  */
 export const OpenReports: Story = {
-  render: withReports({ read: OPEN }),
+  render: renderOpenReports,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const reports = await canvas.findByText('2 open reports');
@@ -133,18 +149,12 @@ export const OpenReports: Story = {
  * names the decision and what it does, is accepted.
  */
 export const ConfirmingDecision: Story = {
-  render: withReports({
-    read: OPEN,
-    review: {
-      row: present(OPEN_REPORTS[0], 'OPEN_REPORTS[0]'),
-      decision: 'remove',
-    },
-  }),
+  render: renderConfirmingDecision,
 };
 
 /** The reports are still being read: the status row says so in place. */
 export const ReportsLoading: Story = {
-  render: withReports({ read: { state: 'loading' } }),
+  render: renderReportsLoading,
 };
 
 /**
@@ -152,7 +162,7 @@ export const ReportsLoading: Story = {
  * earlier read never lingers; the tools stay usable.
  */
 export const ReportsFailed: Story = {
-  render: withReports({ read: { state: 'failed' } }),
+  render: renderReportsFailed,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const failed = await canvas.findByText('Reports could not be loaded.');
@@ -166,11 +176,8 @@ export const ReportsFailed: Story = {
  * online is still on its way.
  */
 export const LimitedTools: Story = {
-  args: {
-    online: { state: 'loading' },
-    onPopulation: undefined,
-    onPuzzles: undefined,
-  },
+  args: { online: { state: 'loading' } },
+  render: renderLimitedTools,
 };
 
 /** A signed-in person who is not an administrator: the denial replaces it. */

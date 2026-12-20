@@ -73,14 +73,16 @@ export const Opening: Story = {
   render: renderFourJourney,
 };
 
+const renderFourWallJourney: NonNullable<Story['render']> = quoridorJourney({
+  presentation: quoridorFourGameClient.presentation,
+  sides: GAME_SIDES,
+  reason: 'opposite edge reached',
+  seat: 'turn',
+});
+
 /** Place wall is chosen under the board, a press snaps to the nearest gap, and the wall is turned before it is placed. */
 export const ChooseWallThenPlace: Story = {
-  render: quoridorJourney({
-    presentation: quoridorFourGameClient.presentation,
-    sides: GAME_SIDES,
-    reason: 'opposite edge reached',
-    seat: 'turn',
-  }),
+  render: renderFourWallJourney,
   play: ({ canvasElement }) => playQuoridorWallChoice(canvasElement),
 };
 

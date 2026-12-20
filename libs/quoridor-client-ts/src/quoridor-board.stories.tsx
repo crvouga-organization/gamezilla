@@ -436,14 +436,16 @@ export const RotateWallPreview: Story = {
 /** A live opening position for native pawn, wall and navigation gestures. */
 export const DirectManipulation: Story = { render: renderClassicJourney };
 
+const renderClassicWallJourney: NonNullable<Story['render']> = quoridorJourney({
+  presentation: quoridorGameClient.presentation,
+  sides: TWO_PLAYER_SIDES,
+  reason: 'opposite row reached',
+  seat: 'turn',
+});
+
 /** Place wall is chosen under the board; a press inside a square snaps to its nearest gap, and the wall is turned before it is placed. */
 export const ChooseWallThenPlace: Story = {
-  render: quoridorJourney({
-    presentation: quoridorGameClient.presentation,
-    sides: TWO_PLAYER_SIDES,
-    reason: 'opposite row reached',
-    seat: 'turn',
-  }),
+  render: renderClassicWallJourney,
   play: ({ canvasElement }) => playQuoridorWallChoice(canvasElement),
 };
 
