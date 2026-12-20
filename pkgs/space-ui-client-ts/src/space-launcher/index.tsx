@@ -1,6 +1,8 @@
 import { GameTile, gameMotif } from '@pkgs/game-ui-client-ts/game-tile';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
+import { Button } from '@pkgs/ui-root-client-ts/button';
+import { UserPlusIcon } from '@pkgs/ui-root-client-ts/icons';
 import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
 import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
 import { SwapText } from '@pkgs/ui-root-client-ts/text';
@@ -21,6 +23,11 @@ import {
 
 import type { SpaceGame, SpaceViewerCan } from '../space-types';
 import styles from './space-launcher.module.css';
+
+export type SpaceLauncherInvite = {
+  readonly onPress: () => void;
+  readonly testId?: string | undefined;
+};
 
 export type SpaceLauncherAction = {
   readonly key: string;
@@ -52,6 +59,8 @@ export type SpaceLauncherProps = {
   quickActions?: readonly SpaceLauncherAction[] | undefined;
   /** The host picked a quick action: jump straight to that game screen. */
   onAction?: ((action: SpaceLauncherAction) => void) | undefined;
+  /** The host is alone: the line under the title opens the space link. */
+  invite?: SpaceLauncherInvite | undefined;
   /** The tile or shortcut tapped and on its way open (its `key`), marked busy. */
   opening?: string | undefined;
   /**
@@ -86,7 +95,7 @@ function useCopy(props: SpaceLauncherProps) {
     suggests()
       ? t`You'll join as soon as it starts. Tap a game to suggest it.`
       : t`You'll join as soon as it starts.`;
-  const guestFoot = () =>
+  const guestNote = () =>
     suggests()
       ? t`Only the host starts a game. Dimmed games don't fit ${props.present} players.`
       : t`Only the host starts a game.`;
@@ -107,7 +116,7 @@ function useCopy(props: SpaceLauncherProps) {
     showActions: host,
     section: () => (host() || !suggests() ? t`Games` : t`Suggest a game`),
     quickActions: () => t`Quick actions`,
-    foot: () => (host() ? '' : guestFoot()),
+    note: () => (host() ? '' : guestNote()),
   };
 }
 
@@ -176,7 +185,10 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
       data-layout={mode()}
       {...dataAttrs({ component: 'SpaceLauncher', ...props.dataSet })}
     >
-      <section class={styles['status']}>
+      <section
+        class={styles['status']}
+        data-chooses={String(props.can.chooseGame)}
+      >
         <h2
           class={`text textTitle ${props.can.chooseGame ? '' : styles['namedTitle']}`}
           data-testid={props.testIds?.status}
@@ -193,6 +205,9 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
             </p>
           )}
         </Show>
+        <Show when={props.invite} keyed>
+          {(invite) => <InviteLine invite={invite} />}
+        </Show>
       </section>
       <Actions />
       <Show when={props.controlsPainted === true || artwork()}>
@@ -200,9 +215,29 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
           launcher={props}
           artwork={artwork()}
           label={copy.section()}
-          foot={copy.foot()}
+          note={copy.note()}
         />
       </Show>
+    </div>
+  );
+}
+
+function InviteLine(props: {
+  readonly invite: SpaceLauncherInvite;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <div class={`text textBody ${styles['muted']} ${styles['invite']}`}>
+      <span>{t`Just you so far.`}</span>
+      <Button
+        title={t`Invite people`}
+        icon={UserPlusIcon}
+        size="sm"
+        intent="primary"
+        variant="ghost"
+        onClick={() => props.invite.onPress()}
+        dataSet={{ testid: props.invite.testId, action: 'invite' }}
+      />
     </div>
   );
 }
@@ -316,11 +351,29 @@ function viewerAddsBots(
   return can.chooseGame || can.setUpGame || onSuggest === undefined;
 }
 
+function GamesHead(props: {
+  readonly label: string;
+  readonly note: string;
+}): JSX.Element {
+  return (
+    <div class={styles['gamesHead']}>
+      <h3 class={`text textHeading ${styles['actionsHeader']}`}>
+        {props.label}
+      </h3>
+      <Show when={props.note !== ''}>
+        <p class={`text textCaption ${styles['note']}`}>
+          <SwapText>{props.note}</SwapText>
+        </p>
+      </Show>
+    </div>
+  );
+}
+
 function SpaceLauncherGamesSection(props: {
   readonly launcher: SpaceLauncherProps;
   readonly artwork: boolean;
   readonly label: string;
-  readonly foot: string;
+  readonly note: string;
 }): JSX.Element {
   const press = (key: string): (() => void) | undefined => {
     const pressed = props.launcher.can.chooseGame
@@ -344,9 +397,10 @@ function SpaceLauncherGamesSection(props: {
   );
   return (
     <section class={styles['games']} aria-label={props.label}>
-      <h3 class={`text textHeading ${styles['actionsHeader']}`}>
-        {props.label}
-      </h3>
+      <GamesHead
+        label={props.label}
+        note={props.launcher.games.length > 0 ? props.note : ''}
+      />
       <div class={styles['grid']}>
         <For each={games()}>
           {(game) => (
@@ -367,11 +421,6 @@ function SpaceLauncherGamesSection(props: {
           )}
         </For>
       </div>
-      <Show when={props.launcher.games.length > 0 && props.foot !== ''}>
-        <p class={`text textCaption ${styles['foot']}`}>
-          <SwapText>{props.foot}</SwapText>
-        </p>
-      </Show>
     </section>
   );
 }

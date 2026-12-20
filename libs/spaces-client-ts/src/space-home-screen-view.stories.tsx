@@ -9,7 +9,10 @@ import type { SpacePerson as SpaceShellPerson } from '@pkgs/space-ui-client-ts/v
 import type { ComponentProps } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { encodeSpaceActionKey } from './space-home-actions';
+import {
+  encodeSpaceActionKey,
+  SPACE_HOME_INVITE_TEST_ID,
+} from './space-home-actions';
 import { SpaceHomeScreenView } from './space-home-screen-view';
 import { SpaceOfferProvider } from './space-offer-context';
 import {
@@ -154,7 +157,10 @@ export const LongName: Story = {
   },
 };
 
-/** Someone who cannot pick sees the same games and that the host is choosing. */
+/**
+ * Someone who cannot pick sees that the host is choosing and, above the
+ * games, that only the host starts one.
+ */
 export const GuestWaiting: Story = { globals: { spaceViewpoint: 'guest' } };
 
 /** Pressing a game as host selects it for the whole space. */
@@ -190,10 +196,26 @@ export const OpenSettings: Story = {
   },
 };
 
-/** The host alone in their space: "Pick a game", every game fitted to one person. */
+/**
+ * The host alone in their space: "Pick a game", every game fitted to one
+ * person, and a line under the title that says nobody else is here yet and
+ * offers to invite people.
+ */
 export const HostAlone: Story = {
   globals: HOST,
   render: (args, context) => home(args, context, { people: HOST_ONLY }),
+};
+
+/** Alone, the host reaches the space link in one press from the first screen. */
+export const InviteWhenAlone: Story = {
+  globals: HOST,
+  render: (args, context) => home(args, context, { people: HOST_ONLY }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('Just you so far.')).toBeVisible();
+    await userEvent.click(await canvas.findByTestId(SPACE_HOME_INVITE_TEST_ID));
+    await expect(STORY_SPACE_CHROME.onShare).toHaveBeenCalled();
+  },
 };
 
 /**

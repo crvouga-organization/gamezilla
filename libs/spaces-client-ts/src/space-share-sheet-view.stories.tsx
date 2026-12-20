@@ -134,17 +134,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The host: unified people list with Add person and Share in the action bar. */
+/** The host: unified people list with Add person and Copy link in the action bar. */
 export const Host: Story = {};
 
-/** A guest: the people list and Share button, nothing to manage. */
+/** A guest: the people list and the Copy link button, nothing to manage. */
 export const Guest: Story = {
   args: { canManage: false, viewerId: JORDAN.id },
   parameters: { spaceBehind: 'guest' },
   render: (args) => withSlots(args, {}),
 };
 
-/** J5 as a guest: Share copies the space's link when no native share sheet exists. */
+/** J5 as a guest: Copy link copies the space's link when no native share sheet exists. */
 export const GuestCopiesLink: Story = {
   args: { canManage: false, viewerId: JORDAN.id },
   parameters: { spaceBehind: 'guest' },
@@ -155,7 +155,9 @@ export const GuestCopiesLink: Story = {
       name: 'People in this space',
     });
     await expect(within(sheet).queryByRole('tab')).toBeNull();
-    await userEvent.click(within(sheet).getByRole('button', { name: 'Share' }));
+    await userEvent.click(
+      within(sheet).getByRole('button', { name: 'Copy link' })
+    );
     await expect(args.onShare).toHaveBeenCalledTimes(1);
     await expect(await body.findByTestId('toast')).toHaveTextContent(
       'Link copied'

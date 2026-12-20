@@ -22,6 +22,7 @@ import {
   SpaceLauncher,
   type SpaceLauncherAction,
   type SpaceLauncherGame,
+  type SpaceLauncherInvite,
 } from './space-launcher';
 import {
   BoardViewActions,
@@ -171,6 +172,8 @@ type Gathering = Room & {
   present: number;
   games: readonly SpaceLauncherGame[];
   quickActions: readonly SpaceLauncherAction[];
+  /** Offered to a host who is alone: opens the space link. */
+  invite?: SpaceLauncherInvite | undefined;
   prepare?: (key: string) => void;
   choose: (key: string) => void;
   /** The tile or shortcut tapped and on its way open (its `key`). */
@@ -203,6 +206,7 @@ function GatherBody(props: {
           present={props.gathering.present}
           games={props.gathering.games}
           quickActions={props.gathering.quickActions}
+          invite={props.gathering.invite}
           onPrepare={props.gathering.prepare}
           onChoose={props.gathering.choose}
           opening={props.gathering.opening}
