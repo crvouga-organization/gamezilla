@@ -78,6 +78,10 @@
   cursor: pointer;
   touch-action: manipulation;
   line-height: 1;
+}
+.cell[data-cursor],
+.cell:not([data-square="none"]),
+.cell:not([data-state="empty"]) {
   container-type: inline-size;
 }
 .cell[aria-disabled="true"] {
