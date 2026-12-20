@@ -81,7 +81,9 @@
           "property": "AtMostOnceEffect"
         }
       ],
-      "enforcement": ["pkgs/sync-engine-server-ts/src/replay-mutation.ts"],
+      "enforcement": [
+        "pkgs/sync-engine-server-ts/src/replay-mutation-engine.ts"
+      ],
       "conformance": ["pkgs/sync-engine-harness-ts/src/abstract-state.ts"],
       "dst": [
         "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts",
@@ -130,7 +132,7 @@
       ],
       "enforcement": [
         "pkgs/sync-engine-server-ts/src/stored-replay-verdict.ts",
-        "pkgs/sync-engine-server-ts/src/replay-mutation.ts"
+        "pkgs/sync-engine-server-ts/src/replay-mutation-engine.ts"
       ],
       "conformance": [
         "pkgs/sync-engine-harness-ts/src/abstract-state.ts",
@@ -574,7 +576,9 @@
       "floor": ["empirically-tested"],
       "lean": [],
       "tla": [],
-      "enforcement": ["pkgs/sync-engine-server-ts/src/replay-mutation.ts"],
+      "enforcement": [
+        "pkgs/sync-engine-server-ts/src/replay-mutation-engine.ts"
+      ],
       "conformance": [],
       "dst": [
         "pkgs/sync-engine-harness-ts/tests/long-offline.property.test.ts"
