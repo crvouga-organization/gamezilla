@@ -22,7 +22,6 @@ import {
 } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import type { MatchedGamesLeftView } from './matchmaking-home-view';

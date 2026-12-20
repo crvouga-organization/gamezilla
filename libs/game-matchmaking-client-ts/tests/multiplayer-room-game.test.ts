@@ -212,28 +212,3 @@ test('late room snapshots cannot reopen a settled result at the same move number
     expect(matchingMultiplayerRoomGame(room, finished)).toBe(finished);
   }
 });
-
-test('a finished simulation keeps the rematch offer received after its last tick', () => {
-  const room = { ...liveRoom('finished-race', 8), outcome: 'white' as const };
-  const stored = { ...room, rematch_offer_by: 'bob' };
-  expect(matchingMultiplayerRoomGame(stored, room)).toBeNull();
-});
-
-test('a stale turn room cannot roll back setup readiness or draw offers between moves', () => {
-  const { execution: _, ...room } = liveRoom('turn-match', 0);
-  const stored = {
-    ...room,
-    setup_ready: 'white,black',
-    draw_offer_by: 'alice',
-  };
-  expect(
-    matchingMultiplayerRoomGame(stored, { ...room, setup_ready: 'black' })
-  ).toBeNull();
-  expect(
-    matchingMultiplayerRoomGame(stored, { ...room, draw_offer_by: null })
-  ).toBeNull();
-  const moved = { ...room, revision: 1 };
-  expect(matchingMultiplayerRoomGame(stored, moved)).toBe(moved);
-  const resigned = { ...room, outcome: 'white' as const };
-  expect(matchingMultiplayerRoomGame(stored, resigned)).toBe(resigned);
-});

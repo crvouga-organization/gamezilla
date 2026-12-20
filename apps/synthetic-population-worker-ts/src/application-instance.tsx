@@ -3,7 +3,6 @@ import {
   awaitApplicationRoute,
   configureProfile,
   type SyntheticSignIn,
-  waitForSpacesTab,
 } from '@libs/synthetic-population-behavior-shared-ts/application-actions';
 import { redactDiagnostic } from '@pkgs/ui-testing-root-shared-ts/dom-sanitizer';
 import { createApplicationHost } from './application-host';
