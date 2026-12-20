@@ -135,8 +135,13 @@ function visibleOccupancyCte() {
     space_stats AS (
       SELECT
         su.space_id,
-        COUNT(*) AS participant_count,
-        SUM(CASE WHEN vf.friend_id IS NOT NULL THEN 1 ELSE 0 END) AS friends_inside
+        SUM(CASE
+          WHEN vf.friend_id IS NOT NULL THEN 1
+          WHEN COALESCE(privacy.presence_visibility, 'everyone') = 'everyone'
+            AND COALESCE(privacy.account_private, ${false}) = ${false} THEN 1
+          ELSE 0
+        END) AS participant_count,
+        COUNT(vf.friend_id) AS friends_inside
       FROM spaces_users AS su
       INNER JOIN candidate_spaces AS cs ON cs.id = su.space_id
       LEFT JOIN viewer_friends AS vf ON vf.friend_id = su.user_id
@@ -148,12 +153,6 @@ function visibleOccupancyCte() {
           SELECT 1 FROM blocked_users AS blocked WHERE blocked.user_id = su.user_id
         )
         AND COALESCE(privacy.presence_visibility, 'everyone') <> 'nobody'
-        AND (
-          vf.friend_id IS NOT NULL OR (
-            COALESCE(privacy.presence_visibility, 'everyone') = 'everyone'
-            AND COALESCE(privacy.account_private, ${false}) = ${false}
-          )
-        )
       GROUP BY su.space_id
     )
   `;
