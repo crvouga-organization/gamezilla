@@ -1,62 +1,166 @@
 import { expect, test } from 'bun:test';
 import {
-  multiplayerCommandReply,
-  sendMultiplayerCommand,
-} from '@libs/game-matchmaking-harness-ts/multiplayer-commands';
-import { opponentSearchView } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
+  joinMultiplayerSpace,
+  multiplayerBoardShown,
+} from '@libs/game-matchmaking-harness-ts/multiplayer-board';
+import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import {
+  MATCH_ROOM_MODULE,
+  matchRoomTopic,
+} from '@libs/game-matchmaking-shared-ts/match-room';
+import { readGameSessionIdentity } from '@libs/game-session-harness-ts/game-session-identity';
 import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
 import { deviceRowsOf } from '@libs/game-session-harness-ts/private-setup-observation';
+import { pollUntil } from '@libs/harness-ts/actor-ui';
+import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
+import type { ProductHarness } from '@libs/harness-ts/harness';
+import type { OpenHarness } from '@libs/harness-ts/open-harness';
+import {
+  parseServerToClientWire,
+  ROOM_WIRE_KIND,
+  WIRE_VERSION,
+} from '@pkgs/room-root-shared-ts/wire';
 import { openConformanceHarness } from '../../conformance-world';
 import { present } from '../../present-value';
 import { forEveryGame } from '../game-suite';
-import { matched } from '../match-authority-world';
+import { agreed, command, matched } from '../match-authority-world';
+
+const watcher = 'carol';
+
+async function watchedMatchHistory(world: ProductHarness, id: string) {
+  const env = await world.harness.client(watcher);
+  const actor = present(world.actors.get(watcher), 'watching device');
+  const token = await actor.sessionToken();
+  const transport = present(
+    env.room,
+    'room transport'
+  )({
+    topic: matchRoomTopic(id),
+    module: MATCH_ROOM_MODULE,
+    identity: await readGameSessionIdentity(world, watcher),
+    installId: present(await actor.deviceId(), 'watcher installation'),
+    clientId: env.createId(),
+    apiUrl: '',
+    clock: env.clock,
+    timers: env.timers,
+    random: env.random,
+    getSessionToken: () => token,
+  });
+  const frames: string[] = [];
+  let welcomed = false;
+  const unsubscribe = transport.subscribe((raw) => {
+    frames.push(JSON.stringify(raw));
+    if (parseServerToClientWire(raw)?.kind === ROOM_WIRE_KIND.welcome)
+      welcomed = true;
+  });
+  try {
+    await transport.connect();
+    transport.sendJson({
+      v: WIRE_VERSION,
+      kind: ROOM_WIRE_KIND.sync,
+      fromSeq: 0,
+    });
+    await pollUntil(
+      world,
+      async () => {
+        await world.harness.drainServerFetch();
+        return welcomed ? true : null;
+      },
+      {
+        maxMs: 3000,
+        stepMs: 10,
+        actor: watcher,
+        description: 'watcher receives the matched game history',
+      }
+    );
+    return frames.join('\n');
+  } finally {
+    unsubscribe();
+    transport.destroy();
+  }
+}
+
+async function checkWatcher(
+  s: OpenHarness,
+  match: MultiplayerGame,
+  secrets: readonly string[]
+) {
+  const board = await s.until(
+    (world) => multiplayerBoardShown(world, watcher),
+    {
+      pred: (view) =>
+        view.gameId === match.id && view.revision === match.revision,
+    }
+  );
+  expect(board.fen).toBe(match.fen);
+  expect(board.canMove).toBe(false);
+  expect(board.boardTakesMoves).toBe(false);
+  const rows = await s.until((world) => deviceRowsOf(world, watcher), {
+    pred: (text) => text.includes(match.fen),
+  });
+  const frames = await s.read(watchedMatchHistory, match.id);
+  for (const text of [rows, frames]) {
+    expect(text.includes(match.id)).toBe(true);
+    expect(text.includes(match.fen)).toBe(true);
+    for (const secret of secrets) expect(text.includes(secret)).toBe(false);
+    expect(text).not.toMatch(/"bag\\*"\s*:\s*\[/);
+  }
+}
+
+function undrawnTiles(hidden: string) {
+  const value: unknown = JSON.parse(hidden);
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('bag' in value) ||
+    !Array.isArray(value.bag)
+  )
+    throw new Error('the known deal has no tile bag');
+  return value.bag.slice(-12).join(',');
+}
 
 forEveryGame(
   import.meta.path,
   (game) => {
     if (!isTurnHarnessGame(game))
       throw new Error(`${game.label} has no turn fixtures`);
-    test("each person's device holds their own hand and never the opponent's or the hidden state", async () => {
+    test('each player receives only their own hand and a watcher receives neither hand nor the bag before or after a play', async () => {
       await using s = await openConformanceHarness();
-      const deal = game.fixtures.knownDeal;
-      const [first, second] = deal?.hands ?? [];
-      if (
-        deal === undefined ||
-        first?.black === undefined ||
-        second?.white === undefined
-      )
-        throw new Error(`${game.label} writes no hands of its known deal`);
+      const deal = present(game.fixtures.knownDeal, 'known deal');
+      const [first, second] = deal.hands ?? [];
+      const opening = present(first?.white, 'first hand');
+      const other = present(first?.black, 'opponent hand');
+      const refilled = present(second?.white, 'refilled hand');
+      const secrets = [opening, other, refilled, undrawnTiles(deal.hidden)];
       const { match, people } = await matched(s, game);
       const white = present(people[0], 'people[0]');
       const black = present(people[1], 'people[1]');
-      await s.apply(sendMultiplayerCommand, white, {
-        name: 'playMultiplayerMove',
-        args: {
+      await s.apply(signInWithGoogle, watcher);
+      await s.apply(joinMultiplayerSpace, watcher, white);
+      await checkWatcher(s, match, secrets);
+      expect((await s.read(deviceRowsOf, white)).includes(opening)).toBe(true);
+      expect(
+        await command(s, white, {
           gameId: match.id,
           revision: 0,
-          uci: present(
-            game.fixtures.firstSideVictory[0],
-            'game.fixtures.firstSideVictory[0]'
-          ),
+          uci: present(game.fixtures.firstSideVictory[0], 'first move'),
           requestId: 'first-move',
-        },
-      });
-      expect((await s.read(multiplayerCommandReply, white))?.result.ok).toBe(
-        true
+        })
+      ).toBe(true);
+      const played = await agreed(
+        s,
+        people,
+        (current) => current.revision === 1
       );
-      await s.until((world) => opponentSearchView(world, black), {
-        pred: (view) => view.game?.revision === 1,
-      });
+      await checkWatcher(s, played, secrets);
       const whiteRows = await s.read(deviceRowsOf, white);
       const blackRows = await s.read(deviceRowsOf, black);
-      expect([
-        whiteRows.includes(second.white),
-        whiteRows.includes(first.black),
-      ]).toEqual([true, false]);
-      expect([
-        blackRows.includes(second.white),
-        blackRows.includes(first.black),
-      ]).toEqual([false, true]);
+      expect([whiteRows.includes(refilled), whiteRows.includes(other)]).toEqual(
+        [true, false]
+      );
+      expect([blackRows.includes(refilled), blackRows.includes(other)]).toEqual(
+        [false, true]
+      );
       for (const rows of [whiteRows, blackRows])
         expect(rows.includes('"bag"')).toBe(false);
     }, 240_000);
