@@ -42,7 +42,11 @@ test('storybook integration: Sokoban dense maximum board input and frame evidenc
   const board = page.getByTestId('sokoban-board');
   await expect(board.getByRole('img')).toHaveCount(400);
   await capture(page, info, 'dense-maximum-board');
+  const initial = await board.boundingBox();
+  await expect(page.getByTestId('sokoban-deadlock-undo')).toHaveCount(0);
   await measureSokoban(page, info, 4, 0);
+  await expect(page.getByTestId('sokoban-deadlock-undo')).toBeVisible();
+  expect(await board.boundingBox()).toEqual(initial);
   await capture(page, info, 'dense-maximum-board-after-movement');
   await accessibility(page, info);
 });
