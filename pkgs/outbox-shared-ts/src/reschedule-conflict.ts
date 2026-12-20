@@ -197,6 +197,7 @@ async function runPrepareStep(args: {
     const prepare = present(consumer.prepareAndBind, 'consumer.prepareAndBind');
     const runBound = await prepare(
       {
+        eventId: claim.event_id,
         db,
         clock,
         createId,

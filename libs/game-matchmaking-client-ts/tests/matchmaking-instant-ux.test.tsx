@@ -25,7 +25,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createMemo, createRoot, createSignal, flush } from 'solid-js';
-import { GAME, mountScreen } from './matchmaking-screen-fixture';
+import { FINISHED, GAME, mountScreen } from './matchmaking-screen-fixture';
 import {
   frameFixture,
   renderMatchFrame,
@@ -227,6 +227,10 @@ describe('instant setup controls and confirm copy', () => {
     await Promise.resolve();
     flush();
     expect(document.body.textContent).toContain('Game resigned');
+    view.set({ game: FINISHED });
+    view.setStage('finished');
+    expect(screen.getByTestId('multiplayer-dismiss')).toBeTruthy();
+    expect(screen.queryByTestId('multiplayer-confirm')).toBeNull();
     expect(document.body.textContent).not.toContain(
       'Multiplayer command accepted'
     );

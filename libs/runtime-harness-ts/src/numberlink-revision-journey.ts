@@ -29,9 +29,10 @@ export type NumberlinkRevisionJourney = {
 };
 
 export async function reviseNumberlinkJourney(
-  host: JourneyHost
+  host: JourneyHost,
+  drawRow = drawNumberlinkJourneyRow
 ): Promise<NumberlinkRevisionJourney> {
-  const pack = await authorNumberlinkJourney(host);
+  const pack = await authorNumberlinkJourney(host, 'anonymous', [], drawRow);
   const source = pack.items[0];
   if (source === undefined)
     throw new Error('The published pack must have a first challenge');
@@ -40,7 +41,7 @@ export async function reviseNumberlinkJourney(
     const device = { ui, timeoutMs: JOURNEY_WAIT_MS };
     await contentTap(device, 'content-pack-next');
     attemptId = await startJourneyAttempt(device);
-    await drawNumberlinkJourneyRow(device, 0);
+    await drawRow(device, 0);
   });
   await host.act('publishChangedNumberlinkEdition', async (ui) => {
     const device = { ui, timeoutMs: JOURNEY_WAIT_MS };

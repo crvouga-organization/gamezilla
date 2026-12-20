@@ -341,3 +341,80 @@ test('client packages reject server-only modules and server packages reject clie
     )[0]
   ).toContain('imports @libs/sokoban-shared-ts');
 });
+
+import { reviewBoundaryViolations } from './review-boundaries';
+
+describe('walkthrough isolation', () => {
+  const review = { name: '@apps/review-harness-ts', category: 'harness' };
+  test('review consumes contracts and its own HeroUI theme', () => {
+    expect(
+      reviewBoundaryViolations(review, [
+        {
+          path: 'src/main.tsx',
+          text: "import {Segment} from '@heroui-pro/react/segment';import type {Manifest} from '@pkgs/experience-harness-ts/contracts';import './styles.css'",
+        },
+      ])
+    ).toEqual([]);
+  });
+  test('prevents production UI leaking through dependencies, CSS and direct paths', () => {
+    expect(
+      reviewBoundaryViolations(
+        {
+          ...review,
+          dependencies: { '@pkgs/design-system-client-ts': 'workspace:*' },
+        },
+        [
+          {
+            path: 'src/style.css',
+            text: '@import "../../../pkgs/ui-root-client-ts/src/global.css";',
+          },
+          {
+            path: 'src/page.tsx',
+            text: "import '@libs/app-root-client-ts/context'",
+          },
+        ]
+      )
+    ).toHaveLength(3);
+  });
+  test('review can read the guide but cannot import recording or discovery code', () => {
+    expect(
+      reviewBoundaryViolations(review, [
+        {
+          path: 'src/watch.tsx',
+          text: "import '@pkgs/experience-harness-ts/guide';import '@pkgs/experience-harness-ts/input-contracts';import '@pkgs/experience-harness-ts/media';import '@pkgs/experience-harness-ts/coverage'",
+        },
+      ])
+    ).toHaveLength(2);
+  });
+});
+
+describe('recording isolation', () => {
+  test('recorder and contracts cannot consume a presentation layer', () => {
+    for (const name of [
+      '@apps/walkthrough-harness-ts',
+      '@libs/walkthrough-harness-ts',
+      '@pkgs/experience-harness-ts',
+    ])
+      expect(
+        reviewBoundaryViolations({ name, category: 'harness' }, [
+          {
+            path: 'src/file.ts',
+            text: "import 'react';import '@apps/review-harness-ts/main'",
+          },
+        ])
+      ).toHaveLength(2);
+  });
+  test('production cannot load artifacts or the recorder', () => {
+    expect(
+      reviewBoundaryViolations(
+        { name: '@apps/product-ts', category: 'client' },
+        [
+          {
+            path: 'src/file.ts',
+            text: "import '@apps/walkthrough-harness-ts/capture';import '@pkgs/experience-harness-ts/contracts';import '../../../.cache/walkthroughs/coverage.json'",
+          },
+        ]
+      )
+    ).toHaveLength(3);
+  });
+});

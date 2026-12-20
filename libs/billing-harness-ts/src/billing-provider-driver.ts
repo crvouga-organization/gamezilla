@@ -1,3 +1,5 @@
+// @io-wall-ok clock
+
 import { billingCustomerLinkProvider } from '@libs/auth-shared-ts/external-account-providers';
 import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
 import { letTimePass } from '@libs/harness-ts/actions';
@@ -7,7 +9,13 @@ import {
   renewalChargedMs,
 } from '@libs/harness-ts/billing';
 import { type ProductHarness, productExtra } from '@libs/harness-ts/harness';
+import { providerFaults } from '@libs/harness-ts/stack-billing';
+import {
+  type LocalFixtureStack,
+  withFixtureDatabase,
+} from '@libs/harness-ts/stack-fixtures';
 import { HARNESS_FIRST_BILLING_PROVIDER } from '@libs/sub-shared-ts/harness-constants';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import type Stripe from 'stripe';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -138,7 +146,10 @@ type At = {
   readonly customer: string;
 };
 
-async function latestSubscription(at: At): Promise<Stripe.Subscription> {
+type Subscriber = Pick<At, 'customer' | 'stripe'>;
+async function latestSubscription(
+  at: Subscriber
+): Promise<Stripe.Subscription> {
   const subscription = (await providerSubscriptions(at.customer, at.stripe))[0];
   if (subscription === undefined) throw new Error('billing: no subscription');
   return subscription;
@@ -148,7 +159,7 @@ function periodEndMs(subscription: Stripe.Subscription): number {
   return (subscription.items.data[0]?.current_period_end ?? 0) * 1000;
 }
 
-async function useCard(at: At, card: string): Promise<void> {
+async function useCard(at: Subscriber, card: string): Promise<void> {
   const method = await at.stripe.paymentMethods.attach(card, {
     customer: at.customer,
   });
@@ -217,12 +228,7 @@ const STEPS: Readonly<Record<BillingObserveKind, Step>> = {
     await useCard(at, TEST_CARDS.chargeCustomerFail);
     await runOutPeriodAtProvider(at);
   },
-  payment_recovered: async (at) => {
-    await useCard(at, TEST_CARDS.visa);
-    const invoice = (await latestSubscription(at)).latest_invoice;
-    const id = typeof invoice === 'string' ? invoice : invoice?.id;
-    if (id !== undefined) await at.stripe.invoices.pay(id);
-  },
+  payment_recovered: recoverPayment,
   payment_retries_exhausted: async (at) => {
     await runProviderClockTo(at, at.provider.now() + 8 * DAY_MS);
     const subscription = await latestSubscription(at);
@@ -297,7 +303,9 @@ export async function refundLastPayment(
   s: ProductHarness,
   accountId: string
 ): Promise<void> {
-  const at = await atMembershipProvider(s, accountId);
+  return refundAndCancel(await atMembershipProvider(s, accountId));
+}
+async function refundAndCancel(at: Subscriber) {
   const intents = await at.stripe.paymentIntents.list({
     customer: at.customer,
     limit: 100,
@@ -391,4 +399,77 @@ export async function repeatEarlierNews(
   const event = events[Math.min(news.back, events.length - 1)];
   if (event === undefined) return;
   provider.resendEvent(event.id);
+}
+
+async function recoverPayment(at: Subscriber) {
+  await useCard(at, TEST_CARDS.visa);
+  const invoice = (await latestSubscription(at)).latest_invoice;
+  const id = typeof invoice === 'string' ? invoice : invoice?.id;
+  if (id !== undefined) await at.stripe.invoices.pay(id);
+}
+
+export async function localSubscriber(origin: string) {
+  const { localBillingClient, advanceLocalBillingClock } = await import(
+    '@libs/harness-ts/stack-billing'
+  );
+  const stripe = localBillingClient(origin);
+  const list = await stripe.subscriptions.list({ status: 'all', limit: 2 });
+  const subscription = list.data[0];
+  if (
+    list.data.length !== 1 ||
+    !subscription ||
+    typeof subscription.customer !== 'string' ||
+    subscription.livemode
+  )
+    throw Error('Expected exactly one simulated subscription');
+  const at = { stripe, customer: subscription.customer };
+  return {
+    async endTrial(card?: 'expired' | 'chargeCustomerFail') {
+      if (subscription.status !== 'trialing')
+        throw Error('Expected an isolated test trial');
+      if (card) await useCard(at, TEST_CARDS[card]);
+      await stripe.subscriptions.update(subscription.id, { trial_end: 'now' });
+      await advanceLocalBillingClock(origin, renewalChargedMs(0));
+      const invoices = await stripe.invoices.list({
+        customer: at.customer,
+        limit: 2,
+      });
+      const due = invoices.data.find((i) => i.amount_due > 0);
+      if (!due || due.status !== (card ? 'open' : 'paid'))
+        throw Error('Expected a finalized renewal invoice, got ' + due?.status);
+    },
+    async status() {
+      return (await latestSubscription(at)).status;
+    },
+    recover: () => recoverPayment(at),
+    refund: () => refundAndCancel(at),
+  };
+}
+
+export function providerOutage(stack: LocalFixtureStack) {
+  const control = (method: 'POST' | 'GET' | 'DELETE') =>
+    providerFaults(stack.billing, method);
+  return {
+    start: () => control('POST'),
+    stop: () => control('DELETE'),
+    hits: () => control('GET'),
+    agePeriod: (days: 6 | 8) =>
+      withFixtureDatabase(stack, (db) =>
+        db.transaction(async (tx) => {
+          const now = Date.now();
+          const end = now - days * DAY_MS;
+          const period = new Date(end).toISOString();
+          const previous = new Date(end - 30 * DAY_MS).toISOString();
+          const changed = await tx.query(sql<{
+            id: string;
+          }>`UPDATE billing_subscriptions SET
+       current_period_end=${period}, confirmed_at=${previous}, read_at=${previous},
+       updated_at=${new Date(now).toISOString()}
+       WHERE status='active' AND deleted_at IS NULL AND provider='stripe'
+       RETURNING id`);
+          if (changed.length !== 1)
+            throw Error('Expected one paid local membership');
+        })
+      ),
+  };
 }

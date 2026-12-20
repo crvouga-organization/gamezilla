@@ -110,6 +110,7 @@ function startRememberedPassOn(
     try {
       const runBound = await prepare(
         {
+          eventId: remembered.id,
           db: deps.db,
           clock: deps.clock,
           createId: deps.createId,

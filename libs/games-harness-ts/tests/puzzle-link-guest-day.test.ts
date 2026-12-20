@@ -12,12 +12,21 @@ import {
   puzzleLinkTo,
 } from '@libs/game-session-harness-ts/puzzle-link';
 import {
+  knownPuzzlesOf,
   solveKnownPuzzle,
   theKnownPuzzle,
 } from '@libs/game-session-harness-ts/puzzle-moves';
 import { readPuzzleOnBoard } from '@libs/game-session-harness-ts/puzzle-probe';
 import { hasPlayedPuzzle } from '@libs/game-session-harness-ts/puzzle-records';
-import { readPuzzleStartsLeft } from '@libs/game-session-harness-ts/puzzle-screen-observations';
+import {
+  moveOnToNextPuzzle,
+  moveOnWithoutWaiting,
+} from '@libs/game-session-harness-ts/puzzle-screen';
+import {
+  isPuzzleLimitShown,
+  isPuzzleLimitSignInOffered,
+  readPuzzleStartsLeft,
+} from '@libs/game-session-harness-ts/puzzle-screen-observations';
 import { startSpace } from '@libs/spaces-harness-ts/space-actions';
 import { SOLO_COUNT_GAME } from './probes/solo-count-game';
 
@@ -47,4 +56,25 @@ test('a guest who has played 18 Solo count puzzles today opens the link to the k
     pred: (remaining) => remaining === 1,
   });
   expect(left).toBe(1);
+}, 120_000);
+
+test('Next offers sign-in when the guest finishes the pool on the last allowed start', async () => {
+  await using s = await openGameHarness(SYSTEM);
+  await s.apply(startSpace, 'bob');
+  await s.apply(startUnnamedPuzzle, 'bob', GAME_ID);
+  const pool = knownPuzzlesOf(SOLO_COUNT_GAME).map((p) => p.record.id);
+  await s.apply(useUpPuzzleStartsToday, 'bob', 20 - pool.length + 1);
+  const played = [];
+  for (const index of pool.keys()) {
+    if (index > 0) await s.apply(moveOnToNextPuzzle, 'bob');
+    played.push(await s.read(readPuzzleOnBoard, 'bob'));
+    await s.apply(solveKnownPuzzle, 'bob', GAME_ID);
+  }
+  expect(new Set(played)).toEqual(new Set(pool));
+  expect(await s.read(isPuzzleLimitShown, 'bob')).toBe(false);
+
+  await s.apply(moveOnWithoutWaiting, 'bob');
+  await s.until((surf) => isPuzzleLimitShown(surf, 'bob'), { maxMs: 15_000 });
+  expect(await s.read(isPuzzleLimitSignInOffered, 'bob')).toBe(true);
+  expect(await s.read(readPuzzleOnBoard, 'bob')).toBeNull();
 }, 120_000);

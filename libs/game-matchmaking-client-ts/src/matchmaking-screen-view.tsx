@@ -119,10 +119,11 @@ type ConfirmationRequest = {
 export function MatchmakingConfirmView(
   props: ConfirmationRequest
 ): JSX.Element {
+  const visible = createMemo(() => props.match.confirming !== null);
   return (
     <Change
       consequence="destructive"
-      visible={props.match.confirming !== null}
+      visible={visible()}
       onClose={() => props.match.onCloseConfirm()}
       title={
         <Show
