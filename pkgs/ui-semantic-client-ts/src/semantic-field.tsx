@@ -362,8 +362,8 @@ export function SignInMethods(props: Methods): JSX.Element {
       when={props.purpose === 'authenticate'}
       fallback={
         <>
-          {providerChoices(props)}
           {email()}
+          {providerChoices(props)}
         </>
       }
     >
@@ -373,6 +373,7 @@ export function SignInMethods(props: Methods): JSX.Element {
           available={available()}
           reason={reason()}
         />
+        {email()}
         <SocialSignInRoom waiting={checking()}>
           <Show
             when={!checking()}
@@ -384,10 +385,8 @@ export function SignInMethods(props: Methods): JSX.Element {
             }
           >
             {providerChoices(props)}
-            {email()}
           </Show>
         </SocialSignInRoom>
-        <Show when={checking()}>{email()}</Show>
       </Section>
     </Show>
   );

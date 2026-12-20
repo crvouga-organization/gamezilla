@@ -42,7 +42,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** What signing in keeps, then every method the server enables: one-tap providers first. */
+/** What signing in keeps, then every method the server enables. */
 export const ChooseMethod: Story = {};
 
 /** Only Google is enabled on the server, so it is the one choice. */
@@ -51,7 +51,7 @@ export const GoogleOnly: Story = { args: { providers: ['google'] } };
 /** Only Apple is enabled on the server. */
 export const AppleOnly: Story = { args: { providers: ['apple'] } };
 
-/** This device also supports signing in with an emailed link, offered after the one-tap providers. */
+/** This device also supports signing in with an emailed link, offered above the providers so nothing moves when they load. */
 export const WithEmail: Story = {
   render: (args) => (
     <SignInCapabilitiesProvider
