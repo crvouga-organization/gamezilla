@@ -213,7 +213,7 @@ export async function setup(d: Director, prepare: typeof open = open) {
     'Open chess puzzle settings',
     'The solver can inspect how puzzles are selected',
     async () => {
-      await a.hit(H.gameMenu('chess'), H.gameChoiceSettings('puzzle'));
+      await a.hit(H.gameMenu('chess'), H.gameChoice('puzzle'));
       await a.see(H.chessPuzzleSetup);
     }
   );

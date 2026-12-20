@@ -162,7 +162,7 @@ async function pool(p: Player, clock: string) {
     await p.see(H.gameMenu('chess'));
   }
 
-  await p.hit(H.gameMenu('chess'), H.gameChoiceSettings('multiplayer'));
+  await p.hit(H.gameMenu('chess'), H.gameChoice('multiplayer'));
   await chooseMultiplayerTimeControl(p.ui, clock);
   await p.see('multiplayer-find');
 }

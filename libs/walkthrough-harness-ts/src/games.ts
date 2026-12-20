@@ -59,10 +59,8 @@ function bot(id: string, name: string, control: string, source: string): Plan {
         'The ' + name + ' board shows its ' + control + ' control',
         async () => {
           await a.hit(H.gameChoice('vs-bot'));
-          if (id === 'battleship') {
-            await a.see('game-session-setup');
-            await a.hit('game-session-start');
-          }
+          if (id === 'battleship') await a.see('game-session-setup');
+          await a.hit('game-session-start');
           await a.see(board + control);
           await a.see('game-session-content');
         }

@@ -1,0 +1,114 @@
+import { harnessIdpAccountId } from '@libs/harness-ts/idp';
+import { openTab } from '@libs/runtime-harness-ts/journey-gestures';
+import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+import type { Director, Player } from './director';
+
+export async function selectAccount(
+  p: Player,
+  method: typeof H.authMethodApple | typeof H.authMethodGoogle,
+  email: string
+) {
+  await p.hit(method);
+  await p.hit('oauth-mock-account-' + harnessIdpAccountId(email));
+  await p.see('oauth-mock-allow');
+}
+export async function grantAccess(p: Player) {
+  await p.hit('oauth-mock-allow');
+  await p.see(H.authSignedInDone);
+  await p.hit(H.authSignedInDone);
+}
+export async function saveHandle(p: Player) {
+  await p.ui.get(H.profileUsernameInput).input(p.handle);
+  await p.hit(H.profileUsernameSave);
+  await p.see(H.profileUsernameSaved, 'Saved');
+  await p.hit(H.profileUsernameCancel);
+  await openTab(p.ui, H.tabProfile);
+  await p.see(H.profileDisplayUsername, p.handle);
+}
+
+export async function fromSpaces(d: Director) {
+  await d.step(
+    ['sign-in', 'Spaces', d.all],
+    'Choose sign-in from Spaces on each device',
+    'Guests can choose a sign-in method without opening the account settings',
+    () =>
+      d.together(d.all, async (p) => {
+        await p.hit('lobby-sign-in');
+        await p.see(H.authMethodGoogle);
+        await p.see(H.authMethodApple);
+      })
+  );
+  await d.step(
+    ['consent', 'Accounts', d.all],
+    'Choose three separate Google accounts',
+    'Each person reaches their own consent screen',
+    () =>
+      d.together(d.all, (p) => selectAccount(p, H.authMethodGoogle, p.email))
+  );
+  await d.step(
+    ['complete', 'Accounts', d.all],
+    'Return to Spaces after consent',
+    'Each new account is invited to complete its profile',
+    () =>
+      d.together(d.all, async (p) => {
+        await grantAccess(p);
+        await openTab(p.ui, H.tabSpaces);
+        await p.see('lobby-complete-profile');
+      })
+  );
+  await d.step(
+    ['names', 'Profiles', d.all],
+    'Use Complete your profile to choose recognizable handles',
+    'Each editor opens and the saved username appears on the correct profile',
+    () =>
+      d.together(d.all, async (p) => {
+        await p.hit('lobby-complete-profile');
+        await p.see(H.profileUsernameInput);
+        await saveHandle(p);
+      })
+  );
+}
+
+export async function blockContact(
+  d: Director,
+  action: 'block' | 'harassment'
+) {
+  const report = action === 'harassment';
+  const a = d.actor('A'),
+    b = d.actor('B');
+  await d.step(
+    ['profile', 'Safety', 'A'],
+    'Inspect Basil’s account',
+    'The friendship is still active',
+    async () => {
+      await openTab(a.ui, H.tabProfile);
+      await a.hit(H.profileFriendsStats, H.friendsListRow(b.handle));
+      await a.see(H.friendStatusFriends(b.handle));
+    }
+  );
+  await d.step(
+    ['block', 'Safety', 'A'],
+    report ? 'Choose Report harassment and block' : 'Choose Block',
+    'A confirmation protects the friendship from an accidental tap',
+    async () => {
+      await a.page.getByRole('button', { name: 'More', exact: true }).click();
+      await a.hit(
+        report ? H.friendReport(b.handle, action) : H.friendBlock(b.handle)
+      );
+      await a.see(H.friendBlockConfirm(b.handle));
+    }
+  );
+  await d.step(
+    ['blocked', 'Safety', 'A'],
+    report ? 'Report harassment and block Basil' : 'Block Basil',
+    'The friendship disappears on both sides',
+    async () => {
+      await a.hit(H.friendBlockConfirm(b.handle));
+      await a.see(
+        H.friendBlockSuccess(b.handle),
+        report ? 'Report queued and player blocked' : undefined
+      );
+      await b.absent(H.friendStatusFriends(a.handle));
+    }
+  );
+}

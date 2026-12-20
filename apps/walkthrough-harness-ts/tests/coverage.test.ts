@@ -111,6 +111,8 @@ test('selecting specification paths resolves all linked plans once and rejects g
 
 test('the remaining product files select their exact recording and checkpoint', () => {
   for (const [file, id, step] of [
+    ['friends/first-play', 'first-play', 'introduction'],
+    ['friends/report-player', 'report-player', 'blocked'],
     ['matchmaking/changing-ranges', 'change-range', 'held'],
     ['billing/unreachable-payment-provider', 'provider-outage', 'day-8'],
     ['games/shared-victories', 'shared-hearts', 'result'],

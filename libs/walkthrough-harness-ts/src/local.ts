@@ -36,7 +36,11 @@ async function advance(d: Director, a: Player) {
     'Play against the computer and advance to e2',
     'The computer replies and returns the turn',
     async () => {
-      await a.hit(H.gameMenu('quoridor'), H.gameChoice('vs-bot'));
+      await a.hit(
+        H.gameMenu('quoridor'),
+        H.gameChoice('vs-bot'),
+        'game-session-start'
+      );
       await botTable(a, 'Classic Quoridor');
       await a.hit('game-session-board-action-e2');
       await a.see('game-session-review-move-1', 'e2');
@@ -246,13 +250,16 @@ async function setupCourt(d: Director, bot: boolean) {
     'The host can start a game without inviting another device',
     async () => {
       await openGameSetupInSpace(a.ui, 'pong', bot ? 'vs-bot' : 'vs-human');
-      await a.hit('game-session-create');
-      if (!bot)
-        await a.hit(
-          'game-session-black-choices',
-          'game-session-black-local',
-          'game-session-ready'
-        );
+      if (bot) {
+        await a.see('game-session-start');
+        return;
+      }
+      await a.hit(
+        'game-session-create',
+        'game-session-black-choices',
+        'game-session-black-local',
+        'game-session-ready'
+      );
       await a.see('game-session-startable', 'Ready to start');
     }
   );
@@ -453,7 +460,11 @@ async function connectBot(d: Director) {
     'Choose a computer opponent',
     'The board opens for the first human move',
     async () => {
-      await a.hit(H.gameMenu('connect-four'), H.gameChoice('vs-bot'));
+      await a.hit(
+        H.gameMenu('connect-four'),
+        H.gameChoice('vs-bot'),
+        'game-session-start'
+      );
       await a.see('game-session-board');
       await a.see('game-session-board-column-4');
       await a.absent('game-session-versus');

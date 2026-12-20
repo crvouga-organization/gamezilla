@@ -79,7 +79,7 @@ async function seats(d: Director) {
     'A timed table can be created in the shared space',
     async () => {
       await join(b, a);
-      await a.hit(H.gameMenu('chess'), H.gameChoiceSettings('vs-human'));
+      await a.hit(H.gameMenu('chess'), H.gameChoice('vs-human'));
       await a.page.getByText(preset, { exact: true }).first().click();
       await a.see('game-session-create');
     }

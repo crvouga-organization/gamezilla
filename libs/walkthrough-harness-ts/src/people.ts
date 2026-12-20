@@ -9,6 +9,12 @@ import { joinFromLink } from '@libs/runtime-harness-ts/space-gestures';
 import { Handles as H } from '@libs/test-ids-shared-ts/handles';
 import { identityJourneys } from '@pkgs/experience-harness-ts/catalog';
 import { expect } from '@playwright/test';
+import {
+  blockContact,
+  grantAccess,
+  saveHandle,
+  selectAccount,
+} from './account-actions';
 import type { Director, Plan, Player } from './director';
 import { host, presence } from './play';
 export async function open(d: Director) {
@@ -41,14 +47,11 @@ export async function authenticate(d: Director, apple = false, shared = false) {
     () =>
       d.together(d.all, async (p) => {
         await openSignInOptions(p.ui);
-        await p.hit(apple ? H.authMethodApple : H.authMethodGoogle);
-        await p.hit(
-          'oauth-mock-account-' +
-            harnessIdpAccountId(
-              shared && p.id === 'B' ? d.actor('A').email : p.email
-            )
+        await selectAccount(
+          p,
+          apple ? H.authMethodApple : H.authMethodGoogle,
+          shared && p.id === 'B' ? d.actor('A').email : p.email
         );
-        await p.see('oauth-mock-allow');
       })
   );
   await d.step(
@@ -59,9 +62,7 @@ export async function authenticate(d: Director, apple = false, shared = false) {
       : 'Each browser returns to its own account',
     () =>
       d.together(d.all, async (p) => {
-        await p.hit('oauth-mock-allow');
-        await p.see(H.authSignedInDone);
-        await p.hit(H.authSignedInDone);
+        await grantAccess(p);
         await p.see(H.accountSignOut);
         await p.see(
           H.accountSignInMethod(apple ? 'apple' : 'google'),
@@ -79,12 +80,7 @@ async function nameProfiles(d: Director) {
       d.together(d.all, async (p) => {
         await openTab(p.ui, H.tabProfile);
         await p.hit(H.profileEdit, H.profileEditUsername);
-        await p.ui.get(H.profileUsernameInput).input(p.handle);
-        await p.hit(H.profileUsernameSave);
-        await p.see(H.profileUsernameSaved, 'Saved');
-        await p.hit(H.profileUsernameCancel);
-        await openTab(p.ui, H.tabProfile);
-        await p.see(H.profileDisplayUsername, p.handle);
+        await saveHandle(p);
       })
   );
 }
@@ -272,38 +268,9 @@ export async function visitFriend(d: Director) {
   );
 }
 export async function privacy(d: Director, keep = false) {
+  await blockContact(d, 'block');
   const a = d.actor('A'),
     b = d.actor('B');
-  await d.step(
-    ['profile', 'Safety', 'A'],
-    'Inspect Basil’s account',
-    'The friendship is still active',
-    async () => {
-      await openTab(a.ui, H.tabProfile);
-      await a.hit(H.profileFriendsStats, H.friendsListRow(b.handle));
-      await a.see(H.friendStatusFriends(b.handle));
-    }
-  );
-  await d.step(
-    ['block', 'Safety', 'A'],
-    'Choose Block',
-    'A confirmation protects the friendship from an accidental tap',
-    async () => {
-      await a.page.getByRole('button', { name: 'More', exact: true }).click();
-      await a.hit(H.friendBlock(b.handle));
-      await a.see(H.friendBlockConfirm(b.handle));
-    }
-  );
-  await d.step(
-    ['blocked', 'Safety', 'A'],
-    'Block Basil',
-    'The friendship disappears on both sides',
-    async () => {
-      await a.hit(H.friendBlockConfirm(b.handle));
-      await a.see(H.friendBlockSuccess(b.handle));
-      await b.absent(H.friendStatusFriends(a.handle));
-    }
-  );
   if (keep) {
     await a.hit(H.friendBlockDone(b.handle));
     return;

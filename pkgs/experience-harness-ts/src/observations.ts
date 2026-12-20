@@ -156,6 +156,16 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'withdrawn',
     'Deleted friend disappears'
   ),
+  'friends/first-play': point(
+    'first-play',
+    'introduction',
+    'A suggested player receives the request after a mutual introduction'
+  ),
+  'friends/report-player': point(
+    'report-player',
+    'blocked',
+    'The report is queued and the friendship ends on the second device'
+  ),
   'friends/friends-health': point(
     'live',
     'list',
