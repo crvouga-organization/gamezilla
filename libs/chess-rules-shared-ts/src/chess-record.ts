@@ -1,3 +1,4 @@
+import { withoutClockTags } from '@pkgs/chess-rules-shared-ts/moves';
 import {
   type GameRecordMetadata,
   gameClockTime,
@@ -63,7 +64,9 @@ function recordBoard(board: Chess, times: GameRecordMetadata['turnTimes']) {
     const time = times[index];
     if (time) {
       const clocks = `[%clk ${gameClockTime(time.remainingMs)}] [%emt ${gameClockTime(time.spentMs)}]`;
-      record.setComment(comment ? `${comment} ${clocks}` : clocks);
+      record.setComment(
+        [withoutClockTags(comment ?? ''), clocks].filter(Boolean).join(' ')
+      );
     } else if (comment !== undefined) record.setComment(comment);
   }
   return record;

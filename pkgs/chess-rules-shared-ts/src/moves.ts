@@ -183,6 +183,26 @@ export function uciFromSan(fen: string, san: string): string | null {
   }
 }
 
+const clockTag = /\[%(?:clk|emt)[ \t]+\d+:[0-5]\d:[0-5]\d(?:\.\d+)?\]/u;
+
+function stripLine(line: string): string {
+  if (!clockTag.test(line)) return line;
+  return line
+    .split(clockTag)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(' ');
+}
+
+export function withoutClockTags(text: string): string {
+  if (!clockTag.test(text)) return text;
+  return text
+    .split(/\r\n?|\n/u)
+    .map(stripLine)
+    .join('\n')
+    .trim();
+}
+
 const PERFT_STEP_LIMIT = Number.MAX_SAFE_INTEGER;
 
 type PerftLevel = Iterator<LegalMove>;

@@ -32,8 +32,7 @@ describe('study PGN notation', () => {
 (1...e5 { [%clk 0:04:59] } 2. Nf3 ! (2. Bc4?! { [%cal Gc4f7] }))
 2. Nf3 ; ignore the remaining line: 2... Qh4
 2... d6 *`);
-    const first = note('[%eval 0.28] [%clk 0:05:00] (ignored)', 5);
-    const reply = note('[%clk 0:04:59]');
+    const first = note('[%eval 0.28] (ignored)', 5);
     const expected = [
       {
         ...branch('e2e4', 'c7c5', 'g1f3', 'd7d6'),
@@ -45,11 +44,11 @@ describe('study PGN notation', () => {
       },
       {
         ...branch('e2e4', 'e7e5', 'g1f3'),
-        notes: { 1: first, 2: reply, 3: note('', 1) },
+        notes: { 1: first, 3: note('', 1) },
       },
       {
         ...branch('e2e4', 'e7e5', 'f1c4'),
-        notes: { 1: first, 2: reply, 3: note('[%cal Gc4f7]', 6) },
+        notes: { 1: first, 3: note('[%cal Gc4f7]', 6) },
       },
     ];
     expect(lines).toEqual(expected);
@@ -63,6 +62,46 @@ describe('study PGN notation', () => {
     for (const variant of ['Antichess', 'Crazyhouse', 'Chess960']) {
       expect(importPgn(`[Variant "${variant}"]\n\n1.e4 e5 *`)).toBeNull();
     }
+  });
+});
+
+describe('timed PGN imports', () => {
+  test('a timed replay starting with Black accepts chess.js numbering and retains comments', () => {
+    const position = START.replace(' w ', ' b ').replace(/1$/, '24');
+    const pgn = [
+      '[SetUp "1"]',
+      '[FEN "' + position + '"]',
+      '[Result "1/2-1/2"]',
+      '',
+      '{Opening} 24. ... Nf6 {Develop [%clk 0:00:59.800] [%emt 0:00:00.200]}',
+      '25. Nf3 {Reply} 1/2-1/2',
+    ].join('\n');
+    const expected = {
+      ...branch('g8f6', 'g1f3'),
+      position,
+      notes: { 1: note('Opening\nDevelop'), 2: note('Reply') },
+    };
+    expect(importPgn(pgn)).toEqual([expected]);
+    expect(importPgn(pgn.replace('24. ...', '23. ...'))).toBeNull();
+    expect(importPgn(pgn.replace('24. ...', '24....'))).toBeNull();
+    expect(importPgn('1. ... e4 *')).toBeNull();
+  });
+  test('clocks do not use the comment budget or erase text resembling tags', () => {
+    const prose = 'x'.repeat(COMMENT_LIMIT);
+    const pgn = [
+      '1.e4! {' + prose + ' [%clk 1:59:59.000] [%emt 0:00:00.000]}',
+      'e5 ; [%emt 0:01:10.5] Keep [%clk 0:67:00] and [%emt later]',
+      '2.Nf3 {[%clk 0:05:00]} {[%emt 0:00:01]} *',
+    ].join('\n');
+    expect(importPgn(pgn)).toEqual([
+      {
+        ...branch('e2e4', 'e7e5', 'g1f3'),
+        notes: {
+          1: note(prose, 1),
+          2: note('Keep [%clk 0:67:00] and [%emt later]'),
+        },
+      },
+    ]);
   });
 });
 
@@ -183,7 +222,7 @@ test('move notes are bounded and only belong to saved analysis moves', () => {
 
 test('repeated positions keep distinct comments and multiple glyphs on the right move', () => {
   const pgn =
-    '1.Nf3! $14 {Develop} {Watch e5} Nf6 2.Ng1 Ng8 3.Nf3? {Again?} * ; end';
+    '1.Nf3! $14 {Develop} {Watch e5 [%clk 0:02:00]} Nf6 2.Ng1 Ng8 3.Nf3? {Again? [%clk 0:01:44] [%emt 0:00:01.500]} * ; end';
   const expected = {
     ...branch('g1f3', 'g8f6', 'f3g1', 'f6g8', 'g1f3'),
     notes: { 1: note('Develop\nWatch e5', 1, 14), 5: note('Again?', 2) },
@@ -238,7 +277,7 @@ test('current line shares only annotations through the selected ply of a custom 
   const moves = trace(position, actions);
   expect(moves.map((move) => move.san)).toEqual(['dxe3', 'Ke2']);
   const notes = {
-    1: note('En passant\n[%clk 0:02:00]', 1, 14),
+    1: note('En passant\nOpen the file', 1, 14),
     2: note('Blockade'),
   };
   const single = exportLine(position, moves.slice(0, 1), notes);

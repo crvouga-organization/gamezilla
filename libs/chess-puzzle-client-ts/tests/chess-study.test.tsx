@@ -391,11 +391,29 @@ test('an older unannotated study and its practice result survive a PGN import an
   after.close();
 });
 
+test('different replay clocks on the same moves do not conflict with a saved note or duplicate a line', async () => {
+  const { book, close } = await session();
+  const first = importPgn('1.e4 {Centre [%clk 0:05:00]} e5 *');
+  const next = importPgn('1.e4 {[%clk 0:02:00] [%emt 0:00:01.005]} c5 *');
+  expect(book.importLines(first ?? [])).toBe(true);
+  expect(book.importLines(next ?? [])).toBe(true);
+  expect(book.importLines(next ?? [])).toBe(true);
+  flush();
+  const notes = { 1: note('Centre') };
+  expect(book.entries()).toEqual([
+    { ...branch('e2e4', 'c7c5'), notes },
+    { ...branch('e2e4', 'e7e5'), notes },
+  ]);
+  close();
+});
+
 test('deselecting an imported symbol keeps the other glyphs and multiline note', async () => {
   const kv = chessSavedKv({});
   const { book, close } = await session(kv);
   expect(
-    book.importLines(importPgn('1.e4! $5 $14 {Centre} {[%clk 0:01:00]}') ?? [])
+    book.importLines(
+      importPgn('1.e4! $5 $14 {Centre} {Develop [%clk 0:01:00]}') ?? []
+    )
   ).toBe(true);
   flush();
   close();
@@ -406,7 +424,7 @@ test('deselecting an imported symbol keeps the other glyphs and multiline note',
     view.getByText('1. e4! !? $14 · Note').click();
     flush();
     expect(view.getByRole('textbox', { name: 'Comment on 1. e4' })).toHaveValue(
-      'Centre\n[%clk 0:01:00]'
+      'Centre\nDevelop'
     );
     view.getByText('!').click();
     flush();
@@ -415,7 +433,7 @@ test('deselecting an imported symbol keeps the other glyphs and multiline note',
     view.getByText('Export current line to PGN field').click();
     flush();
     expect(view.getByRole('textbox', { name: 'Study PGN' })).toHaveValue(
-      '[Result "*"]\n\n1. e4 $5 $14 {Centre\n[%clk 0:01:00]} *'
+      '[Result "*"]\n\n1. e4 $5 $14 {Centre\nDevelop} *'
     );
   } finally {
     view.unmount();

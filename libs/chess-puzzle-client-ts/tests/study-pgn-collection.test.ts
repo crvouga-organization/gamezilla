@@ -35,10 +35,7 @@ test('annotated blitz export and custom study chapter keep separate headers and 
     '18. d4 *',
   ].join('\n');
   const lines = importPgn(blitz + '\r\n\r\n' + chapter);
-  const shared = {
-    1: note('[%eval 0.2] [%clk 0:03:00]'),
-    2: note('[%clk 0:03:00]'),
-  };
+  const shared = { 1: note('[%eval 0.2]') };
   const opening = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5'];
   expect(lines).toEqual([
     {

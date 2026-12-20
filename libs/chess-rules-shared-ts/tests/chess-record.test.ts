@@ -158,3 +158,23 @@ test('untimed exports skip replay and preserve the original board', () => {
     history.mockRestore();
   }
 });
+
+test('re-export replaces measured clock tags exactly once without losing notes or gap metadata', () => {
+  const board = new Chess();
+  board.move('e4');
+  board.setComment('Central [%clk 0:01:30] push [%emt 0:00:01.2] [%eval 0.3]');
+  board.move('e5');
+  board.setComment('Reply [%clk 0:01:28.70]');
+  const data = {
+    ...match,
+    turnTimes: [{ side: 'white', remainingMs: 88_800, spentMs: 1_200 }, null],
+  } as const;
+  const pgn = chessRecord(board, data);
+  const restored = new Chess();
+  restored.loadPgn(pgn, { strict: true });
+  expect(restored.getComments().map(({ comment }) => comment)).toEqual([
+    'Central push [%eval 0.3] [%clk 0:01:28.800] [%emt 0:00:01.200]',
+    'Reply [%clk 0:01:28.70]',
+  ]);
+  expect(chessRecord(restored, data)).toBe(pgn);
+});

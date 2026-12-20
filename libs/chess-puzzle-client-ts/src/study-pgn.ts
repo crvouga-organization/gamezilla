@@ -4,7 +4,11 @@ import {
   parseFen,
   serializeFen,
 } from '@pkgs/chess-rules-shared-ts/fen';
-import { positionStatus, uciFromSan } from '@pkgs/chess-rules-shared-ts/moves';
+import {
+  positionStatus,
+  uciFromSan,
+  withoutClockTags,
+} from '@pkgs/chess-rules-shared-ts/moves';
 import {
   type Entry,
   isBook,
@@ -193,6 +197,10 @@ function followingGame(tail: string) {
   return tail.slice(tail[offset] === '[' ? offset : next);
 }
 
+function moveToken([token, number, black]: RegExpMatchArray) {
+  return number ? number + (black ? '...' : '.') : token;
+}
+
 function movetext(
   body: string,
   result: string | undefined,
@@ -200,7 +208,7 @@ function movetext(
 ) {
   const moves: string[] = [];
   const tokens =
-    /\s+|\{[^{}]*\}|;[^\r\n]*|\d+\s*\.(?:\s*\.\s*\.)?|[()*]|\$\d+|[^\s(){};$*]+|./g;
+    /\s+|\{[^{}]*\}|;[^\r\n]*|(\d+)\s*\.(\s+\.\.\.|\s*\.\s*\.)?|[()*]|\$\d+|[^\s(){};$*]+|./g;
   for (const match of body.matchAll(tokens)) {
     const [token] = match;
     if (/^\s/.test(token)) continue;
@@ -209,7 +217,7 @@ function movetext(
       const next = followingGame(body.slice(match.index + token.length));
       return next === null ? null : { moves, next };
     }
-    moves.push(/^\d+\s*\./.test(token) ? token.replaceAll(/\s/g, '') : token);
+    moves.push(moveToken(match));
   }
   return requireResult || result !== undefined ? null : { moves, next: '' };
 }
@@ -442,9 +450,8 @@ function addGlyph(move: NotedMove, token: string) {
 
 function commentText(token: string) {
   if (token.startsWith(';')) return token.slice(1).trim();
-  if (token.startsWith('{') && token.endsWith('}'))
-    return token.slice(1, -1).trim().replaceAll(/\r\n?/g, '\n');
-  return undefined;
+  if (!token.startsWith('{') || !token.endsWith('}')) return;
+  return token.slice(1, -1).trim().replaceAll(/\r\n?/g, '\n');
 }
 
 function toEntry(position: string, line: Line): Entry {
@@ -514,7 +521,7 @@ function parseLines(
       return !!last && addGlyph(last, token);
     const text = commentText(token);
     if (text === undefined) return readMove(token);
-    const comment = [last?.note.comment ?? pending, text]
+    const comment = [last?.note.comment ?? pending, withoutClockTags(text)]
       .filter(Boolean)
       .join('\n');
     if (!validComment(comment)) return false;
