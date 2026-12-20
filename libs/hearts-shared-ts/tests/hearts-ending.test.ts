@@ -14,6 +14,7 @@ import {
   seatToPlay,
   takenPoints,
 } from '@libs/hearts-shared-ts/hearts-tricks';
+import { DEFAULT_HEARTS_RULES } from '@libs/hearts-shared-ts/hearts-variants';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 
 const start =
@@ -72,6 +73,16 @@ for (const format of ['classic', 'spot'] as const) {
     }
   });
 }
+
+test('practice never assumes a scoring choice for an alternative moon shot', () => {
+  const deal = recorded(start + 'AH3H4H5HTH6H7HJH8HKH9HQH');
+  const rules = { ...DEFAULT_HEARTS_RULES, moon: 'choice' } as const;
+  expect(practiceEnding(deal)?.actual.card).toBe('JH');
+  expect(practiceEnding({ ...deal, rules })).toBeNull();
+  expect(
+    practiceEnding({ ...recorded(start + moon), rules })?.actual.card
+  ).toBe('8H');
+});
 
 test('a Spot saving can be a Classic tie, so only Spot offers the decision', () => {
   const cards = start + 'AH3H4H7H9H5H6H8HTHJHQHKH';

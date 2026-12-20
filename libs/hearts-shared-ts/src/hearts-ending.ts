@@ -80,7 +80,6 @@ export function practiceEnding(deal: HeartsPosition) {
       plays: [...position.plays, card, ...lastCards],
     };
     const shot = moonShot(result);
-    // A hypothetical shooter has no recorded scoring decision.
     const needsChoice = shot && rules.moon === 'choice';
     if (needsChoice && card !== deal.plays[decisionIndex]) return null;
     const subtract = needsChoice && deal.last?.every((score) => score <= 0);
