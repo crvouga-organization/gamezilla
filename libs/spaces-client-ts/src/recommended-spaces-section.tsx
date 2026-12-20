@@ -91,7 +91,7 @@ function RecommendedSpaceRow(props: {
       />
     </>
   );
-  const description = () => <Phrase purpose="participant">{caption()}</Phrase>;
+  const description = () => <Phrase purpose="description">{caption()}</Phrase>;
   return (
     <Show
       when={props.onHost}

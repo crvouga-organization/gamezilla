@@ -142,22 +142,7 @@ const workspaceSections = {
     align: 'center',
     gap: 'md',
   },
-  resourceActions: {
-    direction: 'horizontal',
-    paddingX: 'lg',
-    paddingY: 'sm',
-    align: 'center',
-    justify: 'between',
-    gap: 'sm',
-  },
   resource: { direction: 'vertical', kind: 'panel', grow: true },
-  resourceSummary: {
-    direction: 'vertical',
-    grow: true,
-    padding: 'lg',
-    gap: 'md',
-    justify: 'between',
-  },
   guests: {
     direction: 'horizontal',
     wrap: true,
@@ -165,7 +150,12 @@ const workspaceSections = {
     justify: 'between',
     gap: 'xs',
   },
-  resourceLink: { direction: 'horizontal', align: 'center', width: 'full' },
+  resourceLink: {
+    direction: 'horizontal',
+    align: 'center',
+    width: 'full',
+    grow: true,
+  },
   resourceIdentity: {
     direction: 'horizontal',
     padding: 'lg',
