@@ -174,13 +174,12 @@ const CONNECT_FOUR_OPTIONS: readonly GameOptionGroup[] = [
 ];
 
 function targetSummary(position: string): string {
-  const game = readGame(position);
+  const { mode, board, targetWins } = readGame(position).config;
   const parts: string[] = [];
-  if (game.config.mode === 'pop-out') parts.push(t`Pop Out`);
-  if (game.config.board === '8x7') parts.push(t`8×7 board`);
-  else if (game.config.board === '9x7-5') parts.push(t`9×7 · Connect 5`);
-  if (game.config.targetWins === 2) parts.push(t`Best of 3`);
-  else if (game.config.targetWins === 3) parts.push(t`Best of 5`);
+  if (mode === 'pop-out') parts.push(modeLabels[mode]());
+  if (board === '8x7') parts.push(t`8×7 board`);
+  else if (board === '9x7-5') parts.push(boardLabels[board]());
+  if (targetWins > 1) parts.push(seriesLabels[targetWins]());
   return parts.join(' · ');
 }
 

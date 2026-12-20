@@ -17,6 +17,7 @@
   "dependencies": {
     "@libs/chess-puzzle-shared-ts": "workspace:*",
     "@libs/chess-rules-shared-ts": "workspace:*",
+    "@libs/product-identity-shared-ts": "workspace:*",
     "@lingui/core": "catalog:",
     "@pkgs/chess-companion-shared-ts": "workspace:*",
     "@pkgs/chess-rules-shared-ts": "workspace:*",

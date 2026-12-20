@@ -11,6 +11,7 @@ import {
   MutationUploadQueue,
   type MutationUploadQueueOptions,
 } from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
+import { refuseQueuedOnlineOnly } from '@pkgs/sync-engine-client-ts/online-only-refusal';
 import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
 import { syncEngineLocalSchema } from '@pkgs/sync-engine-shared-ts/tables';
 import { applied, drain, queueWith } from './mutation-upload-fixture';
@@ -89,6 +90,45 @@ test('stopping retries while sending preserves the eventual acknowledgement', as
       refused: [],
     });
     expect(await mutationStatus(upload.db, 'm-2')).toBe('confirmed');
+  } finally {
+    await upload.close();
+  }
+});
+
+test('offline refusal removes the stopped retry without changing other queued writes', async () => {
+  const upload = await retryFixture('follower');
+  try {
+    upload.response.reject(new Error('Disconnected'));
+    await upload.failed;
+    upload.retry.abort();
+    expect(await upload.stopped()).toEqual([{ id: 'm-2' }]);
+    await refuseQueuedOnlineOnly({
+      db: upload.db,
+      bus: createTableChangeBus(),
+      registry: {
+        find: {
+          name: 'find',
+          requiresOnline: true,
+          args: {
+            '~standard': {
+              version: 1,
+              vendor: 'fixture',
+              validate: () => ({ value: {} }),
+            },
+          },
+          async run() {},
+        },
+      },
+      clientId: 'client-1',
+      now: () => 20_000,
+      afterSeq: 0,
+    });
+    expect(await upload.stopped()).toEqual([]);
+    expect(await readMutationSettlement(upload.db, 'm-2')).toMatchObject({
+      verdict: { status: 'rejected', code: 'OFFLINE' },
+    });
+    expect(await mutationStatus(upload.db, 'm-1')).toBe('pending');
+    expect(await mutationStatus(upload.db, 'm-3')).toBe('pending');
   } finally {
     await upload.close();
   }

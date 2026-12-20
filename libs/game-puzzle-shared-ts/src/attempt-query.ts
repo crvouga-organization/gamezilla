@@ -316,15 +316,25 @@ export const puzzleContentPackProgress = defineQuery({
     const credits = new Map(
       completions.map((row) => [row['puzzle_revision_id'], row])
     );
-    const attempts = boards.filter((row) => {
+    const attempts: QueryRow[] = [];
+    const positions: string[] = [];
+    const revisions = new Set<string>();
+    for (const row of boards) {
       const credit = credits.get(row['source_id']);
-      return !credit || savedStars(String(credit['statistics'])) !== undefined;
-    });
-    const unfinished = attempts.filter((row) => !credits.has(row['source_id']));
+      if (credit && savedStars(String(credit['statistics'])) === undefined)
+        continue;
+      attempts.push(row);
+      positions.push(String(row['current_position_id']));
+      if (!credit) {
+        revisions.add(String(row['source_id']));
+        revisions.add(String(row['pack_revision_id']));
+      }
+    }
     const read = await readAttemptDetails(ctx, actor, {
-      ...attemptDetailIds(unfinished),
-      positions: attempts.map((row) => String(row['current_position_id'])),
+      positions,
+      revisions: [...revisions],
       editions: [],
+      drafts: [],
     });
     return {
       puzzle_content_completions: completions,

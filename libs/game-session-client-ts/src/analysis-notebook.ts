@@ -123,8 +123,15 @@ export function sameVariation(a: SavedVariation, b: SavedVariation) {
   );
 }
 
-async function read(kv: Kv, scope: string) {
-  const raw = await kv.get(notebookKey(scope));
+function notebook(owner: string, record: string) {
+  const scope = JSON.stringify([owner, record]);
+  return { scope, key: notebookKey(scope) };
+}
+
+type Notebook = ReturnType<typeof notebook>;
+
+async function read(kv: Kv, { key, scope }: Notebook) {
+  const raw = await kv.get(key);
   const all = raw === null ? {} : codec.decode(raw);
   if (!all) throw new Error('Invalid analysis notebook');
   const saved = Object.hasOwn(all, scope) ? all[scope] : [];
@@ -142,7 +149,7 @@ async function read(kv: Kv, scope: string) {
 }
 
 export async function readVariations(kv: Kv, owner: string, record: string) {
-  return (await read(kv, JSON.stringify([owner, record]))).entries;
+  return (await read(kv, notebook(owner, record))).entries;
 }
 
 function appendLine(entries: SavedVariation[], line: SavedVariation) {
@@ -182,16 +189,16 @@ function applyEdit(entries: SavedVariation[], change: Edit) {
   return 'changed';
 }
 
-async function execute(kv: Kv, scope: string, change?: Edit) {
+async function execute(kv: Kv, book: Notebook, change?: Edit) {
   if (!change)
-    return { entries: (await read(kv, scope)).entries, result: 'read' };
-  return deviceTransaction(kv, notebookKey(scope), async (tx) => {
-    const { all, entries } = await read(tx, scope);
+    return { entries: (await read(kv, book)).entries, result: 'read' };
+  const { key, scope } = book;
+  return deviceTransaction(kv, key, async (tx) => {
+    const { all, entries } = await read(tx, book);
     const result = applyEdit(entries, change);
     if (result !== 'changed') return { entries, result };
     if (entries.length) all[scope] = entries;
     else delete all[scope];
-    const key = notebookKey(scope);
     if (Object.keys(all).length) await tx.put(key, codec.encode(all));
     else await tx.zap(key);
     return { entries, result };
@@ -206,7 +213,7 @@ function failure(change: Edit | undefined): Failure {
 export function useAnalysisNotebook(owner: string, record: string) {
   const storage = useKvOptional();
   const kv = owner && record ? storage : undefined;
-  const scope = JSON.stringify([owner, record]);
+  const book = notebook(owner, record);
   const [entries, setEntries] = createSignal<readonly SavedVariation[]>([]);
   const [ready, setReady] = createSignal(false);
   const [pending, setPending] = createSignal(Boolean(kv));
@@ -219,7 +226,7 @@ export function useAnalysisNotebook(owner: string, record: string) {
   });
   async function run(device: Kv, change?: Edit) {
     try {
-      const { entries, result } = await execute(device, scope, change);
+      const { entries, result } = await execute(device, book, change);
       if (!disposed) {
         setEntries(entries);
         setReady(true);

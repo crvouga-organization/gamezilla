@@ -42,6 +42,7 @@ export type OptimisticSearch =
     };
 
 export type ActiveSearchSession = {
+  readonly unconfirmed?: true;
   readonly requestId: string;
   readonly joinedAtMs: number;
   readonly expectedSearchId: string;

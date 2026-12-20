@@ -1,6 +1,5 @@
 import type { PuzzlePlayerProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
 import { formatAction } from '@libs/word-tiles-shared-ts/word-tiles-action';
-import { parseCell } from '@libs/word-tiles-shared-ts/word-tiles-board';
 import {
   encodePosition,
   newPosition,
@@ -160,13 +159,13 @@ function submitPuzzleCandidate(
 
 function createPuzzleBoard(props: PuzzleBoardProps) {
   const recent = lastMove.use();
-  const { relay, current, ids, candidate, setCandidate } =
+  const { relay, position, ids, candidate, setCandidate } =
     createPuzzleDraft(props);
   const preview = createMemo(() =>
-    previewCandidate(framePosition(current()), candidate(), props.lexicon)
+    previewCandidate(position(), candidate(), props.lexicon)
   );
   const cues = usePuzzleBoardCues(candidate, preview);
-  const progress = () => puzzleProgress(props.state);
+  const progress = createMemo(() => puzzleProgress(props.state));
   const target = () => props.puzzle.target;
   const complete = () =>
     !props.practice &&
@@ -178,12 +177,11 @@ function createPuzzleBoard(props: PuzzleBoardProps) {
     !props.disabled &&
     !finished() &&
     (!props.puzzle.nextRacks || relay() !== null);
-  const shownPosition = createMemo(() => {
-    const position = framePosition(current());
-    return props.puzzle.nextRacks || !complete()
-      ? position
-      : solvedPuzzlePosition(props.puzzle, position, progress().played ?? '');
-  });
+  const shownPosition = createMemo(() =>
+    props.puzzle.nextRacks || !complete()
+      ? position()
+      : solvedPuzzlePosition(props.puzzle, position(), progress().played ?? '')
+  );
   const cells = createDraftCells(shownPosition, candidate, editable, () => {
     const last = relay()?.moves.at(-1);
     if (!last || !recent()) return null;
@@ -312,13 +310,9 @@ function PuzzleFeedback(props: {
         />
       </Show>
       <PuzzleBonusContext
-        cell={props.state
-          .cells()
-          .find(
-            (cell) =>
-              parseCell(cell.id, Math.sqrt(props.state.cells().length)) ===
-              props.state.candidate().placed.at(-1)?.cell
-          )}
+        cell={
+          props.state.cells()[props.state.candidate().placed.at(-1)?.cell ?? -1]
+        }
       />
     </Section>
   );
@@ -500,11 +494,10 @@ export function WordTilesPuzzlePlayerView(
 function createPuzzleDraft(props: PuzzleBoardProps) {
   const { relay, current } = createPuzzleFrame(props);
   const ids = createMemo(() => rackTileIds(current().rack));
-  const hand = () => ids().join(',');
-  const base = () => encodePosition(framePosition(current()));
+  const position = createMemo(() => framePosition(current()));
   const [candidate, setCandidate] = createSignal<Candidate>(() => {
     void props.state;
-    return newCandidate(base(), hand());
+    return newCandidate(encodePosition(position()), ids().join(','));
   });
-  return { relay, current, ids, candidate, setCandidate };
+  return { relay, position, ids, candidate, setCandidate };
 }

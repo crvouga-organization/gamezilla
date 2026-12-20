@@ -6,15 +6,14 @@ import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
 import { createSignal, onCleanup } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 import {
+  createSprintScore,
   type Outcome,
   type RunMode,
   SPRINT_MS,
-  type SprintAttempt,
   type SprintMode,
   type SprintPuzzle,
   type SprintResult,
   sprintMove,
-  sprintSummary,
 } from './puzzle-sprint';
 import { usePuzzleFeedback } from './use-puzzle-feedback';
 
@@ -149,25 +148,27 @@ export function usePuzzleSprint(
 ) {
   const { game } = usePuzzleGame();
   const feedback = usePuzzleFeedback();
-  const attempts: SprintAttempt[] = [];
+  const score = createSprintScore(bank);
   let shown = bank[0];
   const [current, setCurrent] = createSignal(shown);
-  const initial: Progress = { solved: 0, number: 1 };
-  const [progress, setProgress] = createSignal<Progress>(initial);
+  const [progress, setProgress] = createSignal<Progress>({
+    solved: 0,
+    number: 1,
+  });
   const summarize = (elapsedMs: number | null) =>
-    finish(sprintSummary(bank, attempts, elapsedMs));
+    finish(score.summary(elapsedMs));
   const { active, remaining, end } =
     mode === 'timed' ? useCountdown(summarize) : useUntimed(summarize);
   const canSkip = mode === 'timed' || mode === 'practice';
   const advance = (outcome: Outcome) => {
     if (!shown || current() !== shown) return;
-    attempts.push({ outcome, puzzle: shown });
+    const next = score.record(shown, outcome);
     if (!active()) return;
     if (!canSkip && outcome === 'wrong') return end();
-    const solved = progress().solved + (outcome === 'solved' ? 1 : 0);
-    if (mode === 'survival' && outcome === 'solved') recordStreak?.(solved);
-    setProgress({ solved, number: attempts.length + 1, previous: outcome });
-    shown = bank[attempts.length];
+    if (mode === 'survival' && outcome === 'solved')
+      recordStreak?.(next.solved);
+    setProgress(next);
+    shown = bank[next.number - 1];
     if (shown) setCurrent(shown);
     else end();
   };

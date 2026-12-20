@@ -32,8 +32,6 @@ import { useContentAttemptHint } from './content-attempt-hint';
 import {
   ContentAttemptNext,
   ContentAttemptNextButton,
-  useNextPuzzle,
-  usePackCompleted,
 } from './content-attempt-next';
 import {
   ContentAttemptReplay,
@@ -46,7 +44,7 @@ import {
   readable,
   savedCompletion,
   summaryOf,
-  useAttemptHeading,
+  useAttemptPack,
 } from './content-attempt-standing';
 import { contentAttemptStatus } from './content-attempt-status';
 import {
@@ -160,8 +158,7 @@ function useAttemptStanding(props: ActiveAttempt) {
     read: () => shown().read,
     figures,
     moveTarget,
-    next: useNextPuzzle(attempt, complete),
-    packComplete: usePackCompleted(attempt, complete),
+    pack: useAttemptPack(attempt, complete),
   };
 }
 
@@ -179,7 +176,7 @@ function useAttemptPlay(
       read: standing.read(),
       state: standing.progress()?.state,
       complete: standing.progress()?.complete ?? false,
-      packComplete: standing.packComplete(),
+      packComplete: standing.pack().complete,
       easy: easyDifficulty(props.source.difficulty),
     }),
     played,
@@ -308,7 +305,7 @@ function attemptPlaySlots(input: AttemptSlotInput) {
       return (
         <ContentAttemptNext
           attempt={input.active.attempt}
-          complete={input.progress()?.complete ?? false}
+          pack={input.pack()}
         />
       );
     },
@@ -328,7 +325,7 @@ function attemptControlSlots(input: AttemptSlotInput) {
           progress={input.rulesChanged() ? null : input.progress()}
           unreadable={input.unreadable()}
           hint={input.hint}
-          solved={input.progress()?.complete ? input.active.attempt : undefined}
+          pack={input.pack()}
         />
       );
     },
@@ -365,7 +362,7 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
   const data = useContentLibraryState();
   const restart = useContentAttemptRestart(() => props.attempt);
   const position = useContentPositionChoice(() => props.attempt);
-  const heading = useAttemptHeading(props, data);
+  const text = useContentText();
   const standing = useAttemptStanding(props);
   const { prompt, play, hint } = useAttemptPlay(props, standing);
   const slots = { active: props, ...standing, restart, position, play, hint };
@@ -381,21 +378,21 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
       hintsUsed={standing.progress()?.hintsUsed}
       moveTarget={standing.moveTarget()}
       figuresPlacement={game.client.frame.figuresPlacement}
-      attempt={heading.attempt}
+      attempt={summaryOf(props.attempt, props.source, text)}
       bookmarks={bookmarks()}
-      pack={heading.pack}
+      pack={standing.pack().heading}
       playtest={props.attempt.mode === 'playtest'}
       saving={standing.writer.pending()}
       changeError={standing.writer.error()}
       complete={standing.progress()?.complete ?? false}
-      packComplete={standing.packComplete()}
+      packComplete={standing.pack().complete}
       solvedBefore={savedCompletion(data, props.attempt)}
       rulesChanged={standing.rulesChanged()}
       unopenable={standing.read() && standing.progress() === null}
       unreadable={standing.unreadable()}
       next={
-        standing.next() !== null ? (
-          <ContentAttemptNextButton attempt={props.attempt} complete />
+        standing.pack().next ? (
+          <ContentAttemptNextButton item={standing.pack().next} />
         ) : undefined
       }
       player={activity.player}

@@ -39,10 +39,6 @@ export function sprintMove(
 
 export const SPRINT_MS = 60_000;
 export type Outcome = 'solved' | 'wrong' | 'skipped' | 'invalid';
-export type SprintAttempt = {
-  readonly outcome: Outcome;
-  readonly puzzle: SprintPuzzle;
-};
 export type SprintMiss = {
   readonly number: number;
   readonly outcome: 'wrong' | 'skipped';
@@ -60,30 +56,30 @@ export type SprintResult = {
   readonly retry: readonly SprintPuzzle[];
 };
 
-export function sprintSummary(
-  bank: readonly SprintPuzzle[],
-  attempts: readonly SprintAttempt[],
-  elapsedMs: number | null
-): SprintResult {
-  const count = (what: Outcome) =>
-    attempts.filter((item) => item.outcome === what).length;
+export function createSprintScore(bank: readonly SprintPuzzle[]) {
+  const counts = { solved: 0, wrong: 0, skipped: 0, invalid: 0 };
   const misses: SprintMiss[] = [];
   const retry: SprintPuzzle[] = [];
-  for (const [index, { outcome, puzzle }] of attempts.entries()) {
-    if (outcome !== 'wrong' && outcome !== 'skipped') continue;
-    misses.push({ number: index + 1, outcome, puzzle });
-    const original = bank[index];
-    if (original) retry.push(original);
+  let played = 0;
+  function record(puzzle: SprintPuzzle, outcome: Outcome) {
+    counts[outcome]++;
+    played++;
+    if (outcome === 'wrong' || outcome === 'skipped') {
+      misses.push({ number: played, outcome, puzzle });
+      const original = bank[played - 1];
+      if (original) retry.push(original);
+    }
+    return { solved: counts.solved, number: played + 1, previous: outcome };
   }
-  return {
-    elapsedMs,
-    expired: elapsedMs === SPRINT_MS,
-    completed: attempts.length === bank.length,
-    solved: count('solved'),
-    wrong: count('wrong'),
-    skipped: count('skipped'),
-    invalid: count('invalid'),
-    misses,
-    retry,
-  };
+  function summary(elapsedMs: number | null): SprintResult {
+    return {
+      ...counts,
+      elapsedMs,
+      expired: elapsedMs === SPRINT_MS,
+      completed: played === bank.length,
+      misses,
+      retry,
+    };
+  }
+  return { record, summary };
 }

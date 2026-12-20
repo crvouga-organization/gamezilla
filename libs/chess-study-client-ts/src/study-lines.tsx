@@ -1,5 +1,9 @@
 import { t } from '@lingui/core/macro';
-import { applyUci, isDrawnPosition } from '@pkgs/chess-rules-shared-ts/moves';
+import {
+  applyUci,
+  isDrawnPosition,
+  type PositionStatus,
+} from '@pkgs/chess-rules-shared-ts/moves';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { TrainingSide } from './study-book';
 
@@ -51,20 +55,12 @@ export type StudyMove = {
   readonly fen: string;
   readonly san: string;
   readonly uci: string;
-  readonly mate: boolean;
-  readonly draw?: boolean;
-};
+  readonly isDraw?: boolean;
+} & Partial<PositionStatus>;
 
 export function play(position: string, action: string): StudyMove | null {
   const result = applyUci(position, action);
-  if (!result.ok) return null;
-  return {
-    fen: result.fen,
-    san: result.san,
-    uci: result.uci,
-    mate: result.isCheckmate,
-    draw: result.isDraw,
-  };
+  return result.ok ? result : null;
 }
 
 export function trace(
@@ -76,7 +72,7 @@ export function trace(
   if (mode === 'rehearsal' && isDrawnPosition(position)) return [];
   for (const action of actions) {
     const last = moves.at(-1);
-    if (mode === 'rehearsal' && last?.draw) return [];
+    if (mode === 'rehearsal' && last?.isDraw) return [];
     const next = play(last?.fen ?? position, action);
     if (!next) return [];
     moves.push(next);

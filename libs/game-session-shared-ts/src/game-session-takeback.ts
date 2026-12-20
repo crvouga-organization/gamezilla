@@ -26,20 +26,24 @@ function casualGame(game: GameSession): boolean {
   );
 }
 
-function localTable(game: GameSession, actor: string): boolean {
+function controlsTable(game: GameSession, actor: string) {
+  if (game.creator !== actor || !casualGame(game)) return false;
   const own = gameSessionPersonSide(game, actor);
+  if (own === null) return false;
+  if (game.mode === 'vs-human')
+    return (
+      gameSessionSharesBoard(game) &&
+      game.sides.every((side) => side === own || game[side].kind === 'local')
+    );
   return (
-    game.mode === 'vs-human' &&
-    game.creator === actor &&
-    own !== null &&
-    gameSessionSharesBoard(game) &&
-    game.sides.every((side) => side === own || game[side].kind === 'local') &&
-    game.awaiting.length === 0 &&
-    game.committed.length === 0
+    game.mode === 'vs-bot' &&
+    own === game.turn &&
+    game.sides.every((side) => side === own || game[side].kind === 'bot')
   );
 }
 
 function publicTurns(game: GameSession, rules: TurnGames) {
+  if (game.awaiting.length || game.committed.length) return null;
   const turns = rules.turnsForPosition(game.fen);
   if (
     !turns ||
@@ -98,29 +102,15 @@ function verifiedPosition(game: GameSession, turns: GameRules) {
   return prior;
 }
 
-function soloBotTable(game: GameSession, actor: string) {
-  return (
-    game.mode === 'vs-bot' &&
-    game.creator === actor &&
-    gameSessionPersonSide(game, actor) === game.turn &&
-    game.sides.every(
-      (side) => side === game.turn || game[side].kind === 'bot'
-    ) &&
-    game.awaiting.length === 0 &&
-    game.committed.length === 0
-  );
-}
-
 function lastDecision(game: GameSession, actor: string, rules: TurnGames) {
-  if (!casualGame(game)) return null;
-  const local = localTable(game, actor);
-  if (!local && !soloBotTable(game, actor)) return null;
+  if (!controlsTable(game, actor)) return null;
   let cursor = game;
   for (let remaining = game.moves.length; remaining > 0; remaining--) {
     const previous = restore(cursor, rules);
     if (!previous) return null;
     const moves = cursor.moves.slice(0, -1);
-    if (local || previous.turn === game.turn) return { ...previous, moves };
+    if (game.mode === 'vs-human' || previous.turn === game.turn)
+      return { ...previous, moves };
     cursor = { ...cursor, ...previous, moves };
   }
   return null;
@@ -177,8 +167,6 @@ function humanTable(game: GameSession, actor: string) {
     casualGame(game) &&
     game.moves.length > 0 &&
     game.drawOfferedBy === '' &&
-    game.awaiting.length === 0 &&
-    game.committed.length === 0 &&
     gameSessionPersonSide(game, actor) !== null &&
     game.sides.every((side) => game[side].kind === 'person') &&
     new Set(game.sides.map((side) => game[side].person)).size ===

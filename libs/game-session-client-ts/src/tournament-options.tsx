@@ -198,14 +198,15 @@ function RuleFields(props: {
 
 export function TournamentVariant(props: { entry: Tournament }) {
   const game = useOptions(() => props.entry.game);
+  const options = createMemo(() => props.entry.options);
   const position = createMemo(() => {
     const current = game();
-    const options = props.entry.options;
-    if (!current || !options) return;
-    return tournamentPosition(current.definition, current.initial, options);
+    const commands = options();
+    if (!current || !commands) return;
+    return tournamentPosition(current.definition, current.initial, commands);
   });
   return (
-    <Show when={game() && props.entry.options}>
+    <Show when={game() && options()}>
       <Section purpose="form">
         <Narrative purpose="label" testId="tournament-variant">
           <Trans>Fixed variant</Trans>

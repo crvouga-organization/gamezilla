@@ -142,10 +142,8 @@ export function playGameSessionMove(
     game.moves.map((m) => m.uci)
   );
   if (move === null) return null;
-  rememberGameSessionPosition(
-    { fen: move.position, moves: [...game.moves, { uci, san: move.label }] },
-    turns
-  );
+  const moves = [...game.moves, { uci, san: move.label }];
+  rememberGameSessionPosition({ fen: move.position, moves }, turns);
   const resolution = game.committed.length > 0;
   const moved = openedCommitments(
     {
@@ -155,7 +153,7 @@ export function playGameSessionMove(
         Number(game.mode === 'vs-bot' || gameSessionSharesBoard(game)),
       fen: move.position,
       turn: move.turn,
-      moves: [...game.moves, { uci, san: move.label }],
+      moves,
       drawOfferedBy: '',
       undoApprovals: undefined,
       drawAcceptedBy: [],

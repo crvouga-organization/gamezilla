@@ -17,6 +17,7 @@ import {
   type Entry,
   MAX_PLIES,
   type StudyBook,
+  type StudyPath,
   sameLine,
   startsWith,
   type TrainingSide,
@@ -59,13 +60,15 @@ export function squares(action: string) {
   return { from: move.from, to: move.to };
 }
 
-function situation(fen: string) {
-  const check = positionStatus(fen);
+function situation(state: LineState) {
+  const check = state.boardStatus();
   if (check?.isCheckmate) return t`Checkmate`;
   if (check?.isStalemate) return t`Stalemate`;
-  if (isDrawnPosition(fen)) return t`Draw`;
+  if (check?.isDraw) return t`Draw`;
   if (check?.isCheck)
-    return fen.split(' ')[1] === 'w' ? t`White in check` : t`Black in check`;
+    return firstSide(state.fen()) === 'white'
+      ? t`White in check`
+      : t`Black in check`;
   return '';
 }
 
@@ -78,7 +81,16 @@ export function useStudyPosition(
   const [revision, bump] = createSignal(0);
   const start = variant === 'Chess960' ? board960(position) : position;
   const fen = () => moves().at(-1)?.fen ?? start;
-  const path = () => ({ position, actions: moves().map((move) => move.uci) });
+  const path = createMemo(() => ({
+    position,
+    actions: moves().map((move) => move.uci),
+  }));
+  const boardStatus = createMemo(() => {
+    const last = moves().at(-1);
+    if (last?.isDraw !== undefined) return last;
+    const check = positionStatus(fen());
+    return check && { ...check, isDraw: !variant && isDrawnPosition(fen()) };
+  });
   const outcome = createMemo(() =>
     variant ? variantLine(position, path().actions, variant) : null
   );
@@ -96,6 +108,7 @@ export function useStudyPosition(
     revision,
     fen,
     path,
+    boardStatus,
     outcome,
     replace,
     nextMove,
@@ -123,7 +136,7 @@ function useLineState(session: Session, book: StudyBook) {
   const board = useStudyPosition(line.position, initial, session.variant);
   const { moves, path, fen } = board;
   const flipped = () =>
-    (opening[0]?.fen ?? line.position).split(' ')[1] === 'b';
+    (rehearsal?.side ?? firstSide(line.position)) === 'black';
   const matching = (next = path()) =>
     rehearsal?.remaining.find((entry) => startsWith(entry, next));
   const choices = createMemo(() =>
@@ -225,6 +238,7 @@ function useFeedback(state: LineState, book: StudyBook) {
     }
   };
   return {
+    cues,
     done,
     assisted,
     feedback,
@@ -238,23 +252,22 @@ function useFeedback(state: LineState, book: StudyBook) {
   };
 }
 function practiceContinuation(state: LineState, move: StudyMove) {
-  const path = state.path();
   if (!state.rehearsal)
-    return move.mate || move.uci === state.line.actions[path.actions.length]
+    return move.isCheckmate ||
+      move.uci === state.line.actions[state.moves().length]
       ? state.line
       : undefined;
+  const path = state.path();
   const next = { ...path, actions: [...path.actions, move.uci] };
   return state.matching(next);
 }
 
-function attemptPractice(args: {
-  readonly state: LineState;
-  readonly feedback: ReturnType<typeof useFeedback>;
-  readonly reply: ReturnType<typeof useReply>;
-  readonly cues: ReturnType<typeof useGameCuePort>;
-  readonly move: StudyMove;
-}) {
-  const { state, feedback, reply, cues, move } = args;
+function attemptPractice(
+  state: LineState,
+  feedback: ReturnType<typeof useFeedback>,
+  reply: ReturnType<typeof useReply>,
+  move: StudyMove
+) {
   const index = state.moves().length;
   const actions = practiceContinuation(state, move)?.actions;
   if (!actions) {
@@ -265,17 +278,17 @@ function attemptPractice(args: {
         ? t`No remaining line follows ${move.san}. Try another move.`
         : t`${move.san} is legal. Try another move.`
     );
-    cues.play('puzzle-wrong');
+    feedback.cues.play('puzzle-wrong');
     return;
   }
   state.append(move);
   feedback.setHint(false);
   feedback.setFeedback('');
-  if (move.mate || !actions[index + 1]) {
+  if (move.isCheckmate || !actions[index + 1]) {
     feedback.finish();
     return;
   }
-  cues.play('puzzle-correct');
+  feedback.cues.play('puzzle-correct');
   const next = play(move.fen, actions[index + 1] ?? '');
   if (next)
     reply.respond(next, () => {
@@ -297,20 +310,19 @@ function useTraining(
     const candidates = run.remaining.filter((entry) => startsWith(entry, path));
     const entry = candidates[0];
     if (!entry || candidates.length !== 1) return undefined;
-    return { entry, assisted, black: state.flipped() };
+    return { entry, assisted };
   };
   createEffect(identified, (result) => {
     if (result)
       book.train(
         result.entry,
-        result.black ? 'black' : 'white',
+        run.side,
         result.assisted ? 'review' : 'mastered'
       );
   });
 }
 
 function useDrill(state: LineState, book: StudyBook, practice: boolean) {
-  const cues = useGameCuePort();
   const reply = useReply(state);
   const feedback = useFeedback(state, book);
   useTraining(state, feedback, book);
@@ -324,7 +336,7 @@ function useDrill(state: LineState, book: StudyBook, practice: boolean) {
     const move = state.nextMove(action);
     if (!move) return;
     if (!practice) state.append(move);
-    else attemptPractice({ state, feedback, reply, cues, move });
+    else attemptPractice(state, feedback, reply, move);
   };
   return {
     attempt,
@@ -395,26 +407,28 @@ function useVariation(state: LineState, book: StudyBook, practice: boolean) {
   return { variation, jump, branch };
 }
 
-function lineTraining(
-  state: LineState,
-  book: StudyBook,
-  variation: () => readonly StudyMove[]
-) {
-  const drawAt = createMemo(() => {
-    const index = variation().findIndex((move) => move.draw);
-    return index < 0 ? Infinity : index + 1;
-  });
+function savedBranch(book: StudyBook, path: StudyPath) {
+  return book
+    .entries()
+    .find((entry) => entry.result === 'branch' && sameLine(entry, path));
+}
+
+function lineTraining(state: LineState, book: StudyBook) {
   const drawnRoot = !state.variant && isDrawnPosition(state.line.position);
-  const playable = () =>
-    !drawnRoot && state.moves().length > 0 && state.moves().length <= drawAt();
+  const playable = createMemo(() => {
+    const moves = state.moves();
+    return (
+      !drawnRoot &&
+      moves.length > 0 &&
+      !moves.some((move, index) => index < moves.length - 1 && move.isDraw)
+    );
+  });
   const practiceLine = (replies: boolean): Session => {
     const path = state.path();
     const position = replies
       ? (state.moves()[0]?.fen ?? path.position)
       : path.position;
-    const saved = book
-      .entries()
-      .find((entry) => entry.result === 'branch' && sameLine(entry, path));
+    const saved = savedBranch(book, path);
     if (saved)
       return {
         practice: true,
@@ -447,7 +461,7 @@ export function useStudySession(session: Session, book: StudyBook) {
   );
   return {
     ...state,
-    ...lineTraining(state, book, variation),
+    ...lineTraining(state, book),
     variation,
     jump,
     branch,
@@ -455,7 +469,7 @@ export function useStudySession(session: Session, book: StudyBook) {
       if (branch()) book.annotate(state.path(), note);
     },
     status: createMemo(() => {
-      if (!session.variant) return situation(state.fen());
+      if (!session.variant) return situation(state);
       const result = state.outcome()?.result;
       if (result === 'w') return t`White wins`;
       if (result === 'b') return t`Black wins`;
@@ -464,11 +478,8 @@ export function useStudySession(session: Session, book: StudyBook) {
     ...drill,
     nextReview: () => {
       if (!state.rehearsal || !drill.done() || drill.assisted()) return;
-      const path = state.path();
-      const line = book
-        .entries()
-        .find((entry) => entry.result === 'branch' && sameLine(entry, path));
-      return line?.schedule?.[state.flipped() ? 'black' : 'white']?.due;
+      return savedBranch(book, state.path())?.schedule?.[state.rehearsal.side]
+        ?.due;
     },
     practice: session.practice,
     browse: (direction: 'back' | 'start' | 'forward' | 'end') => {

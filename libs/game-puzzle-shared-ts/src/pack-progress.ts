@@ -3,6 +3,7 @@ import { type AttemptLibrary, newestFirst } from './attempt-library';
 import type { ContentAttempt, ContentCompletion } from './attempt-types';
 import type { ContentLibrary } from './content-library';
 import { decodePackDefinition } from './content-pack';
+import type { PackDefinition } from './content-types';
 import { type PuzzleStars, savedStars } from './puzzle-stars';
 
 export type PackPuzzleProgress = {
@@ -92,37 +93,34 @@ export function indexedPackProgress(index: PackIndex, packRevisionId: string) {
   if (definition === null) return null;
   const active = index.activeByPack.get(packRevisionId);
   const attempts = index.byPack.get(packRevisionId);
-  const items: PackPuzzleProgress[] = definition.items.flatMap((item) => {
+  function progressOf(
+    item: PackDefinition['items'][number]
+  ): PackPuzzleProgress | null {
     const revision =
       item.revisionId === null ? undefined : revisions.get(item.revisionId);
-    if (revision === undefined) return [];
+    if (!revision) return null;
     const attempt =
       attempts?.get(revision.id) ?? latestBySource.get(revision.id);
     const completion = completed.get(revision.id);
-    return [
-      {
-        puzzleId: item.puzzleId,
-        revisionId: revision.id,
-        title: revision.title,
-        stars: completion && savedStars(completion.statistics),
-        status: completion
-          ? 'completed'
-          : attempt === undefined
-            ? 'unplayed'
-            : 'in-progress',
-        attemptId: attempt?.id ?? null,
-      },
-    ];
-  });
-  const next =
-    (active === undefined || completed.has(active.source_id)
-      ? undefined
-      : items.find((item) => item.revisionId === active.source_id)) ??
-    items.find((item) => item.status !== 'completed') ??
-    null;
-  const completedCount = items.filter(
-    (item) => item.status === 'completed'
-  ).length;
+    return {
+      puzzleId: item.puzzleId,
+      revisionId: revision.id,
+      title: revision.title,
+      stars: completion && savedStars(completion.statistics),
+      status: completion ? 'completed' : attempt ? 'in-progress' : 'unplayed',
+      attemptId: attempt?.id ?? null,
+    };
+  }
+  const items: PackPuzzleProgress[] = [];
+  let next: PackPuzzleProgress | null = null;
+  let completedCount = 0;
+  for (const item of definition.items) {
+    const puzzle = progressOf(item);
+    if (!puzzle) continue;
+    items.push(puzzle);
+    if (puzzle.status === 'completed') completedCount++;
+    else if (!next || active?.source_id === puzzle.revisionId) next = puzzle;
+  }
   return {
     items,
     completedCount,

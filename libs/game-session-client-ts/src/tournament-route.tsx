@@ -69,17 +69,16 @@ function Registration(props: {
   me: string;
   actions: Actions;
 }) {
-  const joined = () => props.entry.players.includes(props.me);
-  const limit = () => tournamentSize(props.entry.seats, props.entry.format).max;
+  const joined = createMemo(() => props.entry.players.includes(props.me));
+  const size = createMemo(() =>
+    tournamentSize(props.entry.seats, props.entry.format)
+  );
   const ready = useStartReady(() => props.entry.startsAt);
-  const canStart = () =>
-    ready() &&
-    props.entry.players.length >=
-      tournamentSize(props.entry.seats, props.entry.format).min;
+  const canStart = () => ready() && props.entry.players.length >= size().min;
   return (
     <>
       <Schedule startsAt={props.entry.startsAt} ready={ready()} />
-      <RegistrationCount entry={props.entry} limit={limit()} />
+      <RegistrationCount entry={props.entry} limit={size().max} />
       <Action
         purpose="support"
         scope="item"
@@ -87,7 +86,7 @@ function Registration(props: {
         dataSet={{ testid: joined() ? 'tournament-leave' : 'tournament-join' }}
         disabled={
           props.actions.disabled() ||
-          (!joined() && props.entry.players.length >= limit())
+          (!joined() && props.entry.players.length >= size().max)
         }
         run={() =>
           void props.actions.send({
@@ -188,23 +187,24 @@ function selectedFormat(value: string) {
 
 function useTournament(props: StandingsProps) {
   const all = useSpaceRoomSelector(TournamentsAttr.from);
-  const entry = createMemo(() =>
-    all().find((e) =>
-      props.view.tournament ? e.id === props.view.tournament : e.limit === null
-    )
-  );
+  const entry = createMemo(() => {
+    const id = props.view.tournament;
+    return all().find((e) => (id ? e.id === id : e.limit === null));
+  });
   const [format, setFormat] = createSignal('round-robin');
-  const selected = () => (entry() ? entry()?.format : selectedFormat(format()));
+  const selected = createMemo(() =>
+    entry() ? entry()?.format : selectedFormat(format())
+  );
   const timeUp = useArenaExpired(() =>
     entry()?.limit === null ? entry()?.endsAt : undefined
   );
   const rules = useTurnGames();
   const presentation = useGamePresentation();
-  const game = () => entry()?.game ?? props.gameId;
+  const game = createMemo(() => entry()?.game ?? props.gameId);
   const name = (id: string) => presentation(rules.byId(id).initial()).name();
   const scores = createMemo(() => {
     const active = entry();
-    if (!active) return null;
+    if (!active || active.first === null) return null;
     return tournamentResults(active, props.model.spaceGames(), (fen) =>
       competitiveGame(rules, fen)
     );
@@ -213,7 +213,7 @@ function useTournament(props: StandingsProps) {
     const record = props.model.spaceRecord(game);
     if (record) props.select(record);
   };
-  const seats = () => gameSides(rules.byId(game())).length;
+  const seats = createMemo(() => gameSides(rules.byId(game())).length);
   return {
     entry,
     format,
@@ -221,16 +221,16 @@ function useTournament(props: StandingsProps) {
     selected,
     expired: () => timeUp() || shortRoster(entry()),
     arena: () => selected() === 'arena',
-    minimum: () => tournamentSize(seats(), selected()).min,
-    maximum: () => tournamentSize(seats(), selected()).max,
+    size: createMemo(() => tournamentSize(seats(), selected())),
     game,
     name,
     scores,
     seats,
     open,
     history: createMemo(() => all().filter((e) => e.limit !== null)),
-    timed: () =>
-      rules.turnsForPosition(rules.byId(game()).initial()) !== undefined,
+    timed: createMemo(
+      () => rules.turnsForPosition(rules.byId(game()).initial()) !== undefined
+    ),
     available: () => rules.offers(game(), 'vs-human'),
   };
 }
@@ -491,9 +491,9 @@ export function TournamentRoute(page: { route: StandingsProps }) {
           </>
         }
         description={
-          model.minimum() === model.maximum()
-            ? t`Private to this space · ${model.minimum()} players`
-            : t`Private to this space · ${model.minimum()}–${model.maximum()} players`
+          model.size().min === model.size().max
+            ? t`Private to this space · ${model.size().min} players`
+            : t`Private to this space · ${model.size().min}–${model.size().max} players`
         }
       >
         <Show when={!model.entry() && actions.host() && model.available()}>

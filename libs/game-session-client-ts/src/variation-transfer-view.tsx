@@ -101,7 +101,7 @@ function OpenShared(props: Pick<TransferProps, 'line' | 'restore'>) {
     <>
       <ResponseField
         meaning="description"
-        label={t`Paste a Gamezilla line`}
+        label={t`Paste an analysis line`}
         value={value()}
         onEdit={edit}
         help={t`Open a line from the same game and move. You can save it after reviewing it.`}

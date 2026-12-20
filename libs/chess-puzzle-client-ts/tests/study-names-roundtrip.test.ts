@@ -74,8 +74,8 @@ test('conflicting names on two imported games or a shortened line reject the who
     flush();
     const before = book.entries();
     for (const suffix of [
-      '[GamezillaLine1 "Short"]\n1.e4 *',
-      '[GamezillaLine1 "First"]\n1.e4 e5 *\n[GamezillaLine1 "Second"]\n1.e4 e5 *',
+      '[StudyLine1 "Short"]\n1.e4 *',
+      '[StudyLine1 "First"]\n1.e4 e5 *\n[StudyLine1 "Second"]\n1.e4 e5 *',
     ]) {
       const entries = importPgn('1.d4 {New game} *\n' + suffix);
       if (!entries) throw new Error('Expected valid PGN before merging');

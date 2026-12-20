@@ -302,19 +302,6 @@ function SavedLines(props: {
 export function AnalysisNotebook(props: Props): JSX.Element {
   return (
     <>
-      <DeviceLines
-        book={props.book}
-        line={props.line}
-        restore={props.restore}
-      />
-      <VariationTransfer line={props.line} restore={props.restore} />
-    </>
-  );
-}
-
-function DeviceLines(props: Props): JSX.Element {
-  return (
-    <>
       <SaveLine book={props.book} line={props.line} />
       <NotebookError book={props.book} />
       <Show when={props.book.entries().length}>
@@ -324,6 +311,7 @@ function DeviceLines(props: Props): JSX.Element {
           restore={props.restore}
         />
       </Show>
+      <VariationTransfer line={props.line} restore={props.restore} />
     </>
   );
 }

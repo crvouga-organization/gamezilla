@@ -76,6 +76,7 @@ test('my games preserves all ranks and uses the played seat for a swapped round 
   expect(rows('pairing')).toHaveLength(8);
   click('my-games');
   expect(rankings()).toEqual(ranks);
+  expect(screen.getByTestId('tournament-status').textContent).toContain('2/10');
   expect(summary()).toBe('3 points · 1 played · 3 to play');
   expect(rows('fixture')).toHaveLength(1);
   expect(rows('fixture')[0]?.textContent).toContain('Seat 2 · 3 points');

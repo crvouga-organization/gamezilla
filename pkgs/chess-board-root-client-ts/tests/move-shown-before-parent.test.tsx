@@ -95,10 +95,15 @@ function squaresLayerOf(host: HTMLElement): readonly string[] {
   return parseChessBoardPaint(node?.textContent ?? '');
 }
 
-function mountPaintedBoard(options: { readonly synchronized?: boolean } = {}) {
+type BoardOptions = { readonly synchronized?: boolean; readonly fen?: string };
+
+function mountPaintedBoard(options: BoardOptions = {}) {
   const { clock, timers } = createHarnessClock();
   const screen = paintedScreen();
-  const [fenSyncKey, setFenSyncKey] = createSignal(0);
+  const [parent, setParent] = createSignal<{
+    revision: number;
+    focus: string | null;
+  }>({ revision: 0, focus: null });
   const moves: string[] = [];
   const view = renderWithI18n(() => (
     <ClockProvider
@@ -114,7 +119,11 @@ function mountPaintedBoard(options: { readonly synchronized?: boolean } = {}) {
             >
               <ChessBoard
                 size={BOARD_PX}
-                fenSyncKey={fenSyncKey()}
+                fen={options.fen}
+                fenSyncKey={parent().revision}
+                onSelectionChange={(focus) => {
+                  setParent((state) => ({ ...state, focus }));
+                }}
                 dataSet={{ testid: TEST_ID }}
                 onMove={(move) => moves.push(`${move.from}${move.to}`)}
               />
@@ -143,7 +152,7 @@ function mountPaintedBoard(options: { readonly synchronized?: boolean } = {}) {
     },
     squaresLayer: () => squaresLayerOf(host),
     bumpSyncKey: () => {
-      setFenSyncKey((k) => k + 1);
+      setParent((state) => ({ ...state, revision: state.revision + 1 }));
       flush();
     },
   };
@@ -164,6 +173,17 @@ test('a chess move paints on the board before notifying the parent', () => {
   board.paintThenRun();
 
   expect(board.moves).toEqual(['e2e4']);
+});
+
+test('clearing selection after a castle preserves the move queued for its parent', () => {
+  const board = mountPaintedBoard({
+    fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4',
+  });
+  board.tap('e1');
+  board.tap('g1');
+  expect(board.moves).toEqual([]);
+  board.paintThenRun();
+  expect(board.moves).toEqual(['e1g1']);
 });
 
 test('two quick moves before paint are delivered to the parent in order', () => {

@@ -4,17 +4,20 @@ import type {
   ContentDraft,
   ContentRevision,
 } from '@libs/game-puzzle-shared-ts/content-types';
-import { packProgress } from '@libs/game-puzzle-shared-ts/pack-progress';
+import {
+  indexedPackProgress,
+  indexPacks,
+} from '@libs/game-puzzle-shared-ts/pack-progress';
 import {
   type ContentText,
   useContentText,
 } from '@libs/moderation-client-ts/use-content-text';
 import type { ContentGame } from '@libs/puzzle-draft-client-ts/game-context';
-import type { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
+import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import { createMemo } from 'solid-js';
 import type {
   AttemptFigure,
-  ContentAttemptPack,
   ContentAttemptSummary,
 } from './puzzle-pack-stage-screen-view';
 
@@ -33,48 +36,54 @@ export function summaryOf(
   };
 }
 
-export function packPlace(
-  attempt: Pick<ContentAttempt, 'source_id' | 'pack_revision_id'>,
-  data: ReturnType<typeof useContentLibraryState>,
-  text: ContentText
-): ContentAttemptPack | null {
-  const id = attempt.pack_revision_id;
-  if (id === null) return null;
-  const pack = data.content().revisions.find((entry) => entry.id === id);
-  const progress = packProgress({
-    content: data.content(),
-    play: data.play(),
-    packRevisionId: id,
+export function useAttemptPack(
+  attempt: () => ContentAttempt,
+  solved: () => boolean
+) {
+  const data = useContentLibraryState();
+  const text = useContentText();
+  const id = createMemo(() => attempt().pack_revision_id);
+  const pack = createMemo(() => {
+    const packId = id();
+    if (packId === null) return null;
+    const index = indexPacks(data.content(), data.play());
+    const edition = index.revisions.get(packId);
+    const progress = indexedPackProgress(index, packId);
+    return edition && progress ? { edition, ...progress } : null;
   });
-  const index =
-    progress?.items.findIndex(
-      (item) => item.revisionId === attempt.source_id
-    ) ?? -1;
-  if (pack === undefined || progress === null || index < 0) return null;
-  return {
-    title: text.title(pack),
-    position: index + 1,
-    total: progress.total,
-  };
+  return createMemo(() => {
+    const current = pack();
+    if (!current) return { heading: null, next: null, complete: false };
+    const { edition, items, total } = current;
+    const { source_id: source, mode } = attempt();
+    const at = items.findIndex((item) => item.revisionId === source);
+    const heading =
+      at < 0
+        ? null
+        : {
+            title: text.title(edition),
+            position: at + 1,
+            total,
+          };
+    if (!solved()) return { heading, next: null, complete: false };
+    const unfinished = (item: (typeof items)[number]) =>
+      item.revisionId !== source && item.status !== 'completed';
+    const item =
+      items.find((item, i) => i > at && unfinished(item)) ??
+      items.find(unfinished) ??
+      null;
+    const complete =
+      mode !== 'playtest' && at >= 0 && items.length === total && !item;
+    const next = item && {
+      packRevisionId: edition.id,
+      revisionId: item.revisionId,
+      title: item.title,
+    };
+    return { heading, next, complete };
+  });
 }
 
-export function useAttemptHeading(
-  props: {
-    attempt: ContentAttempt;
-    source: ContentDraft | ContentRevision;
-  },
-  data: ReturnType<typeof useContentLibraryState>
-) {
-  const text = useContentText();
-  return {
-    get attempt() {
-      return summaryOf(props.attempt, props.source, text);
-    },
-    get pack() {
-      return packPlace(props.attempt, data, text);
-    },
-  };
-}
+export type AttemptPack = ReturnType<ReturnType<typeof useAttemptPack>>;
 
 export function readable(
   game: ContentGame,

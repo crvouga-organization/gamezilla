@@ -95,34 +95,35 @@ function reviewPlayers(
 
 function RecordBoard(props: {
   readonly record: GameHistoryRecord;
-  readonly ply: number;
-  readonly side: GameHistoryRecord['participants'][number]['side'];
-  readonly suggested: string | null;
-  readonly seek: (ply: number) => void;
+  readonly review: ReturnType<typeof useRecordReview>;
 }): JSX.Element {
   const presentation = useGamePresentation();
-  const position = () => reviewPosition(props.record, props.ply);
+  const game = createMemo(() => presentation(props.review.position()));
   const moves = createMemo(() => historyPublicLog(props.record));
-  const Board = dynamicComponent(() => presentation(position()).Board);
+  const Board = dynamicComponent(() => game().Board);
   return (
     <Board
       onBrowse={
-        presentation(position()).directBoard
-          ? browsePly(props.ply, props.record.moves.length, props.seek)
+        game().directBoard
+          ? browsePly(
+              props.review.ply(),
+              props.record.moves.length,
+              props.review.companion.seek
+            )
           : undefined
       }
-      position={position()}
-      suggested={props.suggested}
+      position={props.review.position()}
+      suggested={props.review.companion.pointed(props.review.ply())}
       completedReplay={
         props.record.result !== 'aborted' &&
-        props.ply === props.record.moves.length &&
-        position() === props.record.position
+        props.review.ply() === props.record.moves.length &&
+        props.review.position() === props.record.position
       }
-      playedMoves={playedThrough(moves(), props.ply)}
+      playedMoves={playedThrough(moves(), props.review.ply())}
       replayMoves={moves()}
       privateChoices={props.record.privateChoices}
-      lastAction={props.record.moves[props.ply - 1]?.action ?? null}
-      orientation={props.side}
+      lastAction={props.record.moves[props.review.ply() - 1]?.action ?? null}
+      orientation={props.review.side()}
       interactive={false}
       sound={false}
       syncKey={0}
@@ -190,12 +191,12 @@ function useRecordReview(props: RecordReviewProps) {
   const presentation = useGamePresentation();
   const replayMoves = useReplayMoves();
   const myId = useMyId();
-  const game = () => presentation(props.record.position);
+  const game = createMemo(() => presentation(props.record.position));
   const side = () =>
     props.record.participants.find(
       (participant) => participant.person === myId()
     )?.side ?? 'white';
-  const position = () => reviewPosition(props.record, ply());
+  const position = createMemo(() => reviewPosition(props.record, ply()));
   const people = useSpacePeople(() =>
     props.record.participants.map((p) => p.person).filter(Boolean)
   );
@@ -278,15 +279,7 @@ function RecordReview(props: RecordReviewProps): JSX.Element {
             review={r.companion.review()}
             boardTip={r.game().companionTip?.(r.position(), r.side())}
             onBack={props.onBack}
-            board={
-              <RecordBoard
-                seek={r.companion.seek}
-                record={props.record}
-                ply={r.ply()}
-                side={r.side()}
-                suggested={r.companion.pointed(r.ply())}
-              />
-            }
+            board={<RecordBoard record={props.record} review={r} />}
           />
         </>
       }

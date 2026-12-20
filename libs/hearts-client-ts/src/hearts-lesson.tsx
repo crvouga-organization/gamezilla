@@ -1,35 +1,65 @@
-import { type Card, parseCards } from '@libs/hearts-shared-ts/hearts-cards';
+import {
+  type Card,
+  cardLabel,
+  parseCards,
+} from '@libs/hearts-shared-ts/hearts-cards';
 import { practiceEnding } from '@libs/hearts-shared-ts/hearts-ending';
 import {
   decodeHearts,
   encodeHearts,
   type HeartsSide,
+  seatOfSide,
   sideOfSeat,
 } from '@libs/hearts-shared-ts/hearts-position';
+import { trickResponses } from '@libs/hearts-shared-ts/hearts-responses';
 import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
 import {
   type GameLesson,
+  type LessonStep,
   practiceBoard,
   turnLessonStep,
 } from '@libs/how-to-play-client-ts/lesson';
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
-import { practiceTactic } from './hearts-tactics';
 
 const HeartsBoard = deferredComponent(
   () => import('./hearts-board'),
   'HeartsBoard'
 );
 
+function remaining(hand: readonly Card[], played: readonly Card[]) {
+  return hand.filter((card) => !played.includes(card));
+}
+
 function practiceHand(side: HeartsSide, hand: readonly Card[]) {
   return practiceBoard(HeartsBoard, {
     side,
     hand(position) {
       const played = decodeHearts(position)?.plays ?? [];
-      return hand.filter((card) => !played.includes(card)).join('');
+      return remaining(hand, played).join('');
     },
   });
+}
+
+function points(value: number) {
+  return plural(value, { one: '# point', other: '# points' });
+}
+
+type Response = ReturnType<typeof trickResponses>[number];
+
+function feedback(chosen: Response, alternative: Response) {
+  const card = cardLabel(chosen.card);
+  const other = cardLabel(alternative.card);
+  const total = points(chosen.points);
+  if (chosen.ahead) {
+    if (chosen.complete)
+      return t`${card} wins this trick and takes ${total}. Play ${other} to leave those points with the winner.`;
+    return t`${card} puts you ahead with ${total} on the table so far. Play ${other} to stay below the lead.`;
+  }
+  const less = points(chosen.penalty);
+  const more = points(alternative.penalty);
+  return t`${card} stays out of the lead and sheds ${less}. You can shed ${more} just as safely with ${other}.`;
 }
 
 function tactic(options: {
@@ -38,13 +68,46 @@ function tactic(options: {
   readonly cards: string;
   readonly goal: 'duck' | 'shed';
   readonly reply?: Card;
-}) {
-  const { before, side, cards } = options;
+}): Pick<
+  LessonStep,
+  'Board' | 'initial' | 'play' | 'mistakePrompt' | 'reachedGoal'
+> {
+  const { before, side, cards, goal, reply } = options;
   const hand = present(parseCards(cards), 'the practice hand');
+  const count = reply ? 2 : 1;
+  function assess(position: string, action: string) {
+    const game = decodeHearts(position);
+    if (!game) return null;
+    const held = remaining(hand, game.plays);
+    const choices = trickResponses(game, seatOfSide(side), held);
+    const chosen = choices.find((choice) => choice.card === action);
+    const safe = choices.filter((choice) => !choice.ahead);
+    const alternative = safe.sort((a, b) => b.penalty - a.penalty)[0];
+    if (!chosen || !alternative) return null;
+    const accepted =
+      !chosen.ahead &&
+      (goal === 'duck' || chosen.penalty === alternative.penalty);
+    return { chosen, alternative, accepted };
+  }
+
   return {
     Board: practiceHand(side, hand),
     initial: () => heartsRules.replay(before, before.length),
-    ...practiceTactic({ ...options, hand }),
+    play(position, action, index) {
+      if (index >= count || !assess(position, action)?.accepted) return null;
+      const after = heartsRules.play(position, action, '', [])?.position;
+      if (!after) return null;
+      return index === 0 && reply
+        ? (heartsRules.play(after, reply, '', [])?.position ?? null)
+        : after;
+    },
+    reachedGoal: (_, moves) => moves === count,
+    mistakePrompt(action, position) {
+      const result = assess(position, action);
+      return result && !result.accepted
+        ? feedback(result.chosen, result.alternative)
+        : null;
+    },
   };
 }
 

@@ -128,9 +128,9 @@ function explainLoss(next: ConnectFour, drop: Choice) {
 }
 
 function explainVariant(game: ConnectFour, drop: Choice): string {
+  if (drop.forced === 'win') return explainWin(game, drop);
   const next = playStep(game, drop);
   if (!next) return '';
-  if (drop.forced === 'win') return explainWin(game, drop);
   if (drop.forced === 'loss') return explainLoss(next, drop);
   if (next.result === 3 && game.config.targetWins > 1)
     return t`The series ends in a draw at the round limit.`;
@@ -240,6 +240,7 @@ function verdictFor(
   const grade = classify(choices, best, played, loss);
   const regret = isRegretted(grade);
 
+  const message = exact ? exactChoices(exact) : explain(game, played);
   const alternative = best.column + 1;
   return {
     ply,
@@ -257,15 +258,15 @@ function verdictFor(
           reason: explain(game, best),
         }
       : null,
-    ...feedback(exact ? exactChoices(exact) : explain(game, played), grade),
+    ...feedback(message, grade, regret),
   };
 }
 
 function feedback(
   message: string,
-  grade: MoveGrade
+  grade: MoveGrade,
+  regret: boolean
 ): Pick<MoveVerdict, 'message' | 'mood' | 'remarks'> {
-  const regret = isRegretted(grade);
   const mood = regret
     ? 'concerned'
     : grade === 'great'

@@ -31,13 +31,8 @@ import { tableCard } from './hearts-table-view';
 
 type ReviewBoard = Pick<GameBoardProps, 'position' | 'playedMoves'>;
 
-function verifiedPreviousDeal(
-  board: ReviewBoard,
-  live: HeartsPosition | null
-): HeartsPosition | null {
-  if (!live?.last || live.plays.length >= 4) return null;
-  const moves = board.playedMoves;
-  if (!moves?.length) return null;
+function verifiedPreviousDeal(board: ReviewBoard): HeartsPosition | null {
+  const moves = board.playedMoves ?? [];
   let expected = board.position;
   for (let i = moves.length - 1; i >= 0; i--) {
     const move = moves[i];
@@ -54,7 +49,12 @@ function verifiedPreviousDeal(
 
 function useReviewDeal(board: ReviewBoard) {
   const live = createMemo(() => decodeHearts(board.position));
-  const previous = createMemo(() => verifiedPreviousDeal(board, live()));
+  const previous = createMemo(() => {
+    const current = live();
+    return current?.last && current.plays.length < 4
+      ? verifiedPreviousDeal(board)
+      : null;
+  });
   const deal = () => previous() ?? live();
   const label = () => {
     const number = previous()?.deal;

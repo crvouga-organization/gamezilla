@@ -2,12 +2,14 @@ import { expect, test } from 'bun:test';
 import { assertGameSettings } from '@libs/game-menu-client-ts/game-settings';
 import { HeartsBoard } from '@libs/hearts-client-ts/hearts-board';
 import { heartsGameClient } from '@libs/hearts-client-ts/hearts-game-client';
-import { heartsPreferences } from '@libs/hearts-client-ts/hearts-preferences';
+import {
+  heartsPreferences,
+  heartsSettings,
+} from '@libs/hearts-client-ts/hearts-preferences';
 import {
   preferenceKv,
   type SavedPreferences,
 } from '@libs/hearts-client-ts/hearts-saved-preferences';
-import { heartsSettings } from '@libs/hearts-client-ts/hearts-settings';
 import { encodeHearts } from '@libs/hearts-shared-ts/hearts-position';
 import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';

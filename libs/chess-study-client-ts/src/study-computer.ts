@@ -1,10 +1,6 @@
 import { chooseChessBotMove } from '@libs/chess-rules-shared-ts/chess-bots';
 import { repertoireMove } from '@pkgs/chess-companion-shared-ts/openings';
-import {
-  isDrawnPosition,
-  legalMoves,
-  positionStatus,
-} from '@pkgs/chess-rules-shared-ts/moves';
+import { isDrawnPosition, legalMoves } from '@pkgs/chess-rules-shared-ts/moves';
 import type { Variant, variantLine } from '@pkgs/chess-rules-shared-ts/variant';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -44,17 +40,18 @@ function startingKey(fen: string) {
 
 function result(
   root: string,
-  moves: readonly StudyMove[],
-  fen: string,
-  variant: ReturnType<typeof variantLine>
+  board: ReturnType<typeof useStudyPosition>
 ): Outcome | null {
+  const moves = board.moves();
+  const variant = board.outcome();
   if (variant)
     return variant.result ?? (moves.length >= MAX_PLIES ? 'limit' : null);
-  const status = positionStatus(fen);
+  const fen = board.fen();
+  const status = board.boardStatus();
   if (status?.isCheckmate)
     return firstSide(fen) === 'white' ? 'black' : 'white';
   if (status?.isStalemate) return 'stalemate';
-  if (isDrawnPosition(fen)) return 'draw';
+  if (status?.isDraw) return 'draw';
   if (repeated(root, moves, repetitionKey(fen))) return 'repetition';
   return moves.length >= MAX_PLIES ? 'limit' : null;
 }
@@ -160,9 +157,7 @@ export function useStudyComputer(config: ComputerGame, random: () => number) {
   const { moves, fen, replace, nextMove, setMoves } = board;
   const [failed, setFailed] = createSignal(false);
   const { next, ...opening } = useOpening(position === START && !variant);
-  const outcome = createMemo(() =>
-    result(root, moves(), fen(), board.outcome())
-  );
+  const outcome = createMemo(() => result(root, board));
   const playerTurn = () => firstSide(fen()) === side;
   const waiting = () => !outcome() && !playerTurn() && !failed();
   const interactive = () => !outcome() && playerTurn();
@@ -197,6 +192,7 @@ export function useStudyComputer(config: ComputerGame, random: () => number) {
     fen,
     moves,
     revision: board.revision,
+    boardStatus: board.boardStatus,
     variantState: board.outcome,
     historyLength: history.length,
     ...opening,

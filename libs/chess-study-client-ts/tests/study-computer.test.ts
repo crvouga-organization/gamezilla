@@ -141,6 +141,21 @@ test.each(['white', 'black'] as const)(
 );
 
 test.each([
+  ['stalemate', '7k/4Q3/6K1/8/8/8/8/8 w - - 0 1', 'e7f7'],
+  ['draw', '7k/8/8/8/8/8/8/KR6 w - - 99 50', 'b1b2'],
+] as const)('undo restores play after %s', (outcome, fen, move) => {
+  const { game, clock, play } = mount(fen);
+  play(move);
+  expect(game.outcome()).toBe(outcome);
+  expect(clock.pendingOneShotCount()).toBe(0);
+  game.undo();
+  flush();
+  expect(game.fen()).toBe(fen);
+  expect(game.outcome()).toBeNull();
+  expect(game.interactive()).toBe(true);
+});
+
+test.each([
   ['stalemate', '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1'],
   ['white', '7k/6Q1/6K1/8/8/8/8/8 b - - 0 1'],
   ['draw', '7k/8/6K1/8/8/8/8/8 b - - 0 1'],

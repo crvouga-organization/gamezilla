@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import type { SavedVariation } from './analysis-notebook';
 import {
   type AnalysisLine,
@@ -5,7 +6,7 @@ import {
   prepareVariation,
 } from './companion-analysis';
 
-const label = 'Gamezilla/1 ';
+const label = PRODUCT_NAME + '/1 ';
 export const LINE_LIMIT = 16_384;
 export function supportsTransfer(source: AnalysisSource) {
   return !!source.game.id && !source.rules.hands && !source.rules.setup;

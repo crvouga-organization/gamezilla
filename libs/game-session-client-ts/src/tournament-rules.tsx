@@ -77,8 +77,8 @@ export function TournamentRules(props: {
   return (
     <>
       <ClockLabel timed={props.timed} entry={props.entry} />
-      <Show keyed when={props.entry}>
-        {(entry) => <TournamentVariant entry={entry} />}
+      <Show when={props.entry?.options && props.entry}>
+        {(entry) => <TournamentVariant entry={entry()} />}
       </Show>
       <FormatRules
         seats={props.seats}

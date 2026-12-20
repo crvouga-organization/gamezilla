@@ -21,10 +21,6 @@ import {
   ChessPosition,
   type StudyMark,
 } from '@pkgs/chess-board-root-client-ts/position';
-import {
-  isDrawnPosition,
-  positionStatus,
-} from '@pkgs/chess-rules-shared-ts/moves';
 import { isSquare } from '@pkgs/chess-rules-shared-ts/squares';
 import { formatUci } from '@pkgs/chess-rules-shared-ts/uci';
 import {
@@ -189,8 +185,8 @@ function label(level: BotDifficulty) {
 function canPlay(state: StudyState) {
   if (!state.interactive()) return false;
   if (state.variant) return true;
-  const status = positionStatus(state.fen());
-  return status && !status.isCheckmate && !isDrawnPosition(state.fen());
+  const status = state.boardStatus();
+  return status && !status.isCheckmate && !status.isDraw;
 }
 
 function computerGame(
@@ -291,7 +287,7 @@ function turnMessage(game: Game) {
   if (game.failed())
     return t`The computer couldn’t reply. Try again or go back to your study.`;
   if (game.waiting()) return t`Opponent replying…`;
-  return positionStatus(game.fen())?.isCheck
+  return game.boardStatus()?.isCheck
     ? t`You’re in check. Your move.`
     : t`Your move`;
 }

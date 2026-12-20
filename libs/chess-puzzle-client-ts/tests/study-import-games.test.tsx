@@ -472,9 +472,9 @@ test('a name conflict leaves every game and the paste intact, even for a single 
   try {
     click('Export entire study with line names');
     expect(field()).toHaveValue(
-      '[GamezillaLine1 "Local"]\n[Result "*"]\n\n1. e4 *'
+      '[StudyLine1 "Local"]\n[Result "*"]\n\n1. e4 *'
     );
-    const paste = custom + '\n[GamezillaLine1 "Other"]\n1.e4 {New note} *';
+    const paste = custom + '\n[StudyLine1 "Other"]\n1.e4 {New note} *';
     load(paste);
     expect(view.getByText(/A line name conflicts/)).toBeVisible();
     expect(field()).toHaveValue(paste);

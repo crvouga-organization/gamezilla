@@ -86,21 +86,16 @@ export function HistoryPlayers(props: {
       when={props.players.length > 0}
       fallback={<Trans>Nobody else joined</Trans>}
     >
-      <Show
-        when={props.played}
-        fallback={
-          <PlayerNames
-            players={props.players}
-            join={props.team ? 'and' : 'vs'}
-            people={props.people}
-          />
-        }
-      >
+      <Show when={props.played}>
         <Show when={props.team} fallback={<Trans>vs</Trans>}>
           <Trans>With</Trans>
         </Show>{' '}
-        <PlayerNames players={props.players} join="and" people={props.people} />
       </Show>
+      <PlayerNames
+        players={props.players}
+        join={props.played || props.team ? 'and' : 'vs'}
+        people={props.people}
+      />
     </Show>
   );
 }

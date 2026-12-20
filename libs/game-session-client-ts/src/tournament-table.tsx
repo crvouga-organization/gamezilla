@@ -48,11 +48,11 @@ type TableProps = {
   open: (g: GameSession) => void;
   me: string;
 };
-function arenaStatus(table: TableProps) {
+function arenaStatus(table: TableProps, completed: number) {
   if (table.closed) return t`Final standings`;
   if (
     !table.expired &&
-    !table.scores.fixtures.some((f) => !f.game) &&
+    completed === table.scores.fixtures.length &&
     table.scores.players.some((p) => p.paused)
   )
     return t`Waiting for players to resume pairings`;
@@ -60,14 +60,14 @@ function arenaStatus(table: TableProps) {
   return table.live ? t`Last game in progress` : t`Final standings`;
 }
 
-export function TournamentTable(props: TableProps) {
-  const completed = () => props.scores.fixtures.filter((f) => f.game).length;
+function Progress(page: { table: TableProps; completed: number }) {
+  const props = page.table;
   return (
     <>
       <RoundProgress scores={props.scores} />
       <Narrative purpose="metadata" update="event" testId="tournament-status">
         {props.arena
-          ? arenaStatus(props)
+          ? arenaStatus(props, page.completed)
           : props.scores.finished
             ? t`Final standings`
             : props.closed
@@ -78,19 +78,17 @@ export function TournamentTable(props: TableProps) {
           when={props.arena}
           fallback={
             <>
-              {completed()}/{props.scores.total}
+              {page.completed}/{props.scores.total}
             </>
           }
         >
           <Plural
-            value={completed()}
+            value={page.completed}
             one="# game played"
             other="# games played"
           />
         </Show>
       </Narrative>
-      <Rankings table={props} />
-      <Fixtures table={props} />
     </>
   );
 }
@@ -98,24 +96,23 @@ export function TournamentTable(props: TableProps) {
 function Overview(props: {
   player: Player;
   pending: number;
-  arena: boolean;
-  live: boolean;
-  closed: boolean;
-  scores: Scores;
+  table: TableProps;
 }) {
+  const table = props.table;
+  const closed = () => table.closed || table.expired;
   const arenaProgress = () => {
     if (props.player.withdrawn) return t`Withdrawn`;
-    if (props.closed) return null;
+    if (closed()) return null;
     if (props.player.paused) return t`Pairings paused`;
     if (!props.pending) return t`Waiting for a turn`;
-    return props.live ? t`Playing now` : t`Next game`;
+    return table.live ? t`Playing now` : t`Next game`;
   };
   const progress = () => {
-    if (props.arena) return arenaProgress();
-    if (props.scores.byes.includes(props.player.person))
+    if (table.arena) return arenaProgress();
+    if (table.scores.byes.includes(props.player.person))
       return t`Bye this round (+3)`;
-    if (props.closed) return t`${props.pending} unplayed`;
-    if (props.scores.round) return t`${props.pending} to play this round`;
+    if (closed()) return t`${props.pending} unplayed`;
+    if (table.scores.round) return t`${props.pending} to play this round`;
     return t`${props.pending} to play`;
   };
   return (
@@ -135,8 +132,7 @@ function Overview(props: {
   );
 }
 
-function Fixtures(page: { table: TableProps }) {
-  const props = page.table;
+export function TournamentTable(props: TableProps) {
   const [filter, setFilter] = createSignal<string>();
   const entrant = createMemo(() =>
     props.scores.players.find((p) => p.person === props.me)
@@ -144,15 +140,23 @@ function Fixtures(page: { table: TableProps }) {
   const canFilter = () => props.scores.fixtures.length > 1 && !!entrant();
   const mine = () =>
     canFilter() && filter() === props.me ? entrant() : undefined;
-  const fixtures = createMemo(() =>
-    mine()
-      ? props.scores.fixtures.filter((f) => f.people.includes(props.me))
-      : props.scores.fixtures
-  );
-  const pending = createMemo(() => fixtures().filter((f) => !f.game));
-  const games = createMemo(() => fixtures().flatMap((f) => f.game ?? []));
+  const fixtures = createMemo(() => {
+    const player = mine();
+    const pending: Scores['fixtures'] = [];
+    const games: GameSession[] = [];
+    let completed = 0;
+    for (const fixture of props.scores.fixtures) {
+      if (fixture.game) completed++;
+      if (player && !fixture.people.includes(player.person)) continue;
+      if (fixture.game) games.push(fixture.game);
+      else pending.push(fixture);
+    }
+    return { completed, pending, games };
+  });
   return (
     <>
+      <Progress table={props} completed={fixtures().completed} />
+      <Rankings table={props} />
       <Show when={canFilter()}>
         <Choice
           purpose="mode"
@@ -169,16 +173,17 @@ function Fixtures(page: { table: TableProps }) {
         {(player) => (
           <Overview
             player={player()}
-            pending={pending().length}
-            arena={!!props.arena}
-            live={!!props.live}
-            closed={props.closed || !!props.expired}
-            scores={props.scores}
+            pending={fixtures().pending.length}
+            table={props}
           />
         )}
       </Show>
-      <Upcoming table={props} remaining={pending()} personal={!!mine()} />
-      <Completed games={games()} player={mine()} open={props.open} />
+      <Upcoming
+        table={props}
+        remaining={fixtures().pending}
+        personal={!!mine()}
+      />
+      <Completed games={fixtures().games} player={mine()} open={props.open} />
     </>
   );
 }

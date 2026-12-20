@@ -134,3 +134,33 @@ test('filter completed skill checks by assistance and reopen the chosen skill, e
     await ui.close();
   }
 });
+
+test('castling after syllabus search completes the lesson when the board paints before submission', async () => {
+  const chess = present(
+    GAME_CLIENT_DEFINITIONS.find((client) => client.id === 'chess'),
+    'chess'
+  );
+  const store = memoryProgress();
+  const ui = mountMenu(chess, { progress: store.progress, afterPaint: true });
+  try {
+    await ui.launch();
+    await ui.get('game-choice-how-to-play').tap();
+    await ui.get('practice-search').input('Castle');
+    await ui.get('practice-lesson-5').tap();
+    await ui.get('practice-board-square-e1').wait('visible');
+    await ui.get('practice-board-square-e1').key('enter');
+    await ui.get('practice-board-square-g1').key('enter');
+    await ui.get('practice-complete-dialog').wait('visible');
+    expect([...store.saved]).toEqual(['castle-your-king']);
+    await ui.get('practice-next').tap();
+    await ui
+      .get('practice-prompt')
+      .expect.text('rook from f1 to e1', { exact: false });
+    await ui.get('practice-syllabus').tap();
+    await ui
+      .get('practice-lesson-5')
+      .expect.text('Completed', { exact: false });
+  } finally {
+    await ui.close();
+  }
+});

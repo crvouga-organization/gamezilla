@@ -26,6 +26,7 @@
     "@libs/moderation-shared-ts": "workspace:*",
     "@libs/permissions-client-ts": "workspace:*",
     "@libs/permissions-shared-ts": "workspace:*",
+    "@libs/product-identity-shared-ts": "workspace:*",
     "@libs/profile-client-ts": "workspace:*",
     "@libs/spaces-client-ts": "workspace:*",
     "@libs/spaces-shared-ts": "workspace:*",

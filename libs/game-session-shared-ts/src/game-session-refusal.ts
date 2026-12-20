@@ -54,9 +54,7 @@ export const GAME_SESSION_SETTING_OPERATIONS: readonly GameSessionOperation[] =
     'clock',
     'untimed',
   ];
-const PARTICIPANT_OPERATIONS: readonly GameSessionOperation[] = [
-  'ready',
-  'unready',
+const ACTIVE_PARTICIPANT_OPERATIONS: readonly GameSessionOperation[] = [
   'takeback',
   'requestUndo',
   'approveUndo',
@@ -68,29 +66,17 @@ const PARTICIPANT_OPERATIONS: readonly GameSessionOperation[] = [
   'commit',
   'reclaim',
 ];
+const PARTICIPANT_OPERATIONS: readonly GameSessionOperation[] = [
+  ...ACTIVE_PARTICIPANT_OPERATIONS,
+  'ready',
+  'unready',
+];
 const ACTIVE_GAME_OPERATIONS: readonly GameSessionOperation[] = [
-  'takeback',
-  'requestUndo',
-  'approveUndo',
-  'declineUndo',
-  'withdrawUndo',
-  'resign',
-  'offer',
+  ...ACTIVE_PARTICIPANT_OPERATIONS,
   'agree',
   'reject',
   'move',
-  'claimWin',
-  'commit',
-  'reclaim',
 ];
-
-function firstRefusal(checks: readonly (() => string)[]): string {
-  for (const check of checks) {
-    const refusal = check();
-    if (refusal !== '') return refusal;
-  }
-  return '';
-}
 
 function choiceParticipant(
   game: GameSession,
@@ -217,14 +203,14 @@ function relationshipRefusal(
   actor: string,
   room: GameSessionRoom
 ): string {
-  return firstRefusal([
-    () => takeRefusal(game, choice, actor),
-    () => invitationRefusal(game, choice, room),
-    () => invitationResponseRefusal(game, choice, actor),
-    () => claimRefusal(game, choice, actor, room),
-    () => releaseRefusal(game, choice, actor),
-    () => participationRefusal(game, choice, actor),
-  ]);
+  return (
+    takeRefusal(game, choice, actor) ||
+    invitationRefusal(game, choice, room) ||
+    invitationResponseRefusal(game, choice, actor) ||
+    claimRefusal(game, choice, actor, room) ||
+    releaseRefusal(game, choice, actor) ||
+    participationRefusal(game, choice, actor)
+  );
 }
 
 function restrictedPlayers(game: GameSession, room: GameSessionRoom): boolean {
@@ -373,15 +359,15 @@ function playRefusal(
   actor: string,
   room: GameSessionRoom
 ): string {
-  return firstRefusal([
-    () => inactiveRefusal(game, choice),
-    () => drawOfferRefusal(game, choice),
-    () => declinedOfferRefusal(game, choice, actor),
-    () => cancelOrWinClaimRefusal(game, choice, actor, room),
-    () => drawAnswerRefusal(game, choice, actor),
-    () => startRefusal(game, choice, room),
-    () => turnRefusal(game, choice, actor),
-  ]);
+  return (
+    inactiveRefusal(game, choice) ||
+    drawOfferRefusal(game, choice) ||
+    declinedOfferRefusal(game, choice, actor) ||
+    cancelOrWinClaimRefusal(game, choice, actor, room) ||
+    drawAnswerRefusal(game, choice, actor) ||
+    startRefusal(game, choice, room) ||
+    turnRefusal(game, choice, actor)
+  );
 }
 
 function reclaimRefusal(
@@ -498,13 +484,13 @@ function existingGameRefusal(
   actor: string,
   room: GameSessionRoom
 ): string {
-  return firstRefusal([
-    () => revisionRefusal(game, choice),
-    () => sideRefusal(game, choice),
-    () => relationshipRefusal(game, choice, actor, room),
-    () => clockRefusal(game, choice),
-    () => playRefusal(game, choice, actor, room),
-  ]);
+  return (
+    revisionRefusal(game, choice) ||
+    sideRefusal(game, choice) ||
+    relationshipRefusal(game, choice, actor, room) ||
+    clockRefusal(game, choice) ||
+    playRefusal(game, choice, actor, room)
+  );
 }
 
 export function gameSessionRefusal(
@@ -514,11 +500,10 @@ export function gameSessionRefusal(
   room: GameSessionRoom
 ): string {
   if (!room.members.includes(actor)) return 'not in the space';
-  const beforeGame = firstRefusal([
-    () => gameSessionCreatorRefusal(game, choice, actor, room),
-    () => lifecycleRefusal(game, choice),
-    () => gameIdentityRefusal(game, choice),
-  ]);
+  const beforeGame =
+    gameSessionCreatorRefusal(game, choice, actor, room) ||
+    lifecycleRefusal(game, choice) ||
+    gameIdentityRefusal(game, choice);
   if (beforeGame !== '') return beforeGame;
   if (game === null) return '';
   return existingGameRefusal(game, choice, actor, room);

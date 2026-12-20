@@ -14,6 +14,31 @@ const replacement = searchRow(
   'waiting'
 );
 
+test('a pending withdrawal records the original ticket when the account changes before acknowledgement', async () => {
+  const committed = Promise.withResolvers<void>();
+  let account = 'alice';
+  const h = createRaceHarness({
+    lostResponse: {
+      committed: committed.resolve,
+      beforeWithdrawal: () => {
+        account = 'bob';
+      },
+    },
+  });
+  try {
+    const reads = { ...h.reads, myId: () => account };
+    const pending = runOptimisticBegin(reads, h.commands, {
+      timeControl: 'fixture/5+0',
+      requestId: 'first',
+    });
+    await committed.promise;
+    await Promise.all([pending, runOptimisticStop(reads, h.commands)]);
+    expect(h.optimistic.searchSession.lastStoppedId).toBe(first);
+  } finally {
+    h.dispose();
+  }
+});
+
 function interruptRefresh(port: OptimisticCommandPort) {
   const disconnected = Promise.withResolvers<void>();
   const reconnected = Promise.withResolvers<void>();

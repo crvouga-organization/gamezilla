@@ -177,15 +177,14 @@ export function winningDrops(
     game.scores[side === 1 ? 0 : 1] + 1 < game.config.targetWins
   )
     return [];
-  const spec = {
-    columns: game.columns,
-    rows: game.rows,
-    connect: game.connect,
-  };
-  return legalColumns(game).filter((column) => {
+  if (game.result !== 0) return [];
+  const wins: number[] = [];
+  for (let column = 0; column < game.columns; column++) {
     const cell = landingCell(game, column);
-    return cell !== null && winsAt(spec, game.board, cell, side);
-  });
+    if (cell !== null && winsAt(game, game.board, cell, side))
+      wins.push(column);
+  }
+  return wins;
 }
 
 function updatedScores(
@@ -220,33 +219,20 @@ function advanceSeries(
     outcome.winner !== 3 &&
     (scores[0] >= game.config.targetWins ||
       scores[1] >= game.config.targetWins);
-  if (clinched) {
+  if (clinched || atRoundLimit(game)) {
     return {
       ...game,
       board,
       moves,
       steps,
       turn: nextTurn,
-      result: outcome.winner,
-      winning: outcome.winning,
+      result: clinched ? outcome.winner : 3,
+      winning: clinched ? outcome.winning : [],
       scores,
       roundMoves,
     };
   }
   const nextRound = game.round + 1;
-  if (atRoundLimit(game)) {
-    return {
-      ...game,
-      board,
-      moves,
-      steps,
-      turn: nextTurn,
-      result: 3,
-      winning: [],
-      scores,
-      roundMoves,
-    };
-  }
   return {
     ...game,
     board: Array<Cell>(game.columns * game.rows).fill(0),
@@ -296,13 +282,8 @@ export function dropDisc(
   if (cell === null) return null;
   const board = [...game.board];
   board[cell] = player;
-  const spec = {
-    columns: game.columns,
-    rows: game.rows,
-    connect: game.connect,
-  };
-  const won = winsAt(spec, board, cell, player);
-  const winning = won ? winningCells(board, player, spec) : [];
+  const won = winsAt(game, board, cell, player);
+  const winning = won ? winningCells(board, player, game) : [];
   const drawn =
     !won &&
     (noMovesLeft(game, board) || game.roundMoves + 1 >= maxMovesPerRound(game));
@@ -348,15 +329,10 @@ function popOutcome(
   board: readonly Cell[],
   player: Disc
 ): RoundOutcome {
-  const spec = {
-    columns: game.columns,
-    rows: game.rows,
-    connect: game.connect,
-  };
-  const ownWin = winningCells(board, player, spec);
+  const ownWin = winningCells(board, player, game);
   if (ownWin.length >= game.connect) return { winner: player, winning: ownWin };
   const opponent: Disc = player === 1 ? 2 : 1;
-  const oppWin = winningCells(board, opponent, spec);
+  const oppWin = winningCells(board, opponent, game);
   if (oppWin.length >= game.connect)
     return { winner: opponent, winning: oppWin };
   const drawn = game.roundMoves + 1 >= maxMovesPerRound(game);
@@ -410,21 +386,15 @@ function replayV2(position: string): ConnectFour {
   const config = decodeConfigTag(rest.slice(0, 3));
   if (config === null || isDefaultConfig(config))
     throw new Error('Invalid Connect Four ruleset or history');
+  let game = newConnectFour(config);
   const body = rest.slice(4);
-  if (body === '') return newConnectFour(config);
+  if (body === '') return game;
   const tokens = body.split(',');
-  const spec = BOARD_SPECS[config.board];
-  const maxTotal =
-    spec.columns *
-    spec.rows *
-    (config.mode === 'pop-out' ? 2 : 1) *
-    config.targetWins *
-    4;
+  const maxTotal = maxMovesPerRound(game) * config.targetWins * 4;
   if (tokens.length > maxTotal)
     throw new Error('Connect Four history exceeds board capacity');
-  let game = newConnectFour(config);
   for (const token of tokens) {
-    const step = parseStepToken(token, spec.columns);
+    const step = parseStepToken(token, game.columns);
     if (step === null)
       throw new Error('Invalid Connect Four ruleset or history');
     const next = playStep(game, step);

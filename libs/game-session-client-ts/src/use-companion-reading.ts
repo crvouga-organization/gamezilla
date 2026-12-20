@@ -116,16 +116,13 @@ function sameGame(a: ReviewedGame | null, b: ReviewedGame | null): boolean {
   );
 }
 
-function useLineSource(
-  subject: Accessor<ReviewedGame | null>,
-  companion: Accessor<GameCompanion | null>
-) {
-  const presentation = useGamePresentation();
+function useLineSource(wanted: Accessor<Reading | null>) {
   const games = useTurnGames();
   return createMemo((): AnalysisSource | undefined => {
-    const reviewed = subject();
-    const loaded = companion();
-    if (!reviewed || !loaded) return undefined;
+    const job = wanted();
+    const loaded = job?.companion();
+    if (!job || !loaded || loaded === 'failed') return undefined;
+    const { reviewed, game } = job;
     const rules = games.turnsForPosition(reviewed.position);
     if (!rules || rules.hands || rules.setup) return undefined;
     return {
@@ -136,7 +133,7 @@ function useLineSource(
             record: JSON.stringify([rules.id, reviewed.id]),
           }
         : undefined,
-      game: presentation(reviewed.position),
+      game,
       bots: games.capability(rules.id, 'vs-bot')?.bots,
       moves: reviewed.moves,
       viewer: reviewed.viewer,
@@ -147,20 +144,22 @@ function useLineSource(
 
 function createReading(
   reviewed: ReviewedGame,
+  game: AnalysisSource['game'],
   load: () => Promise<GameCompanion>
 ) {
-  const [companion, setCompanion] = createSignal<GameCompanion | null>(null);
+  const [companion, setCompanion] = createSignal<
+    GameCompanion | 'failed' | null
+  >(null);
   const [verdicts, setVerdicts] = createSignal<readonly MoveVerdict[]>([]);
-  const [failed, fail] = createSignal(false);
   return {
     reviewed,
+    game,
     load,
     companion,
     setCompanion,
     verdicts,
     setVerdicts,
-    failed,
-    fail,
+    fail: () => setCompanion('failed'),
   };
 }
 
@@ -168,7 +167,6 @@ type Reading = ReturnType<typeof createReading>;
 
 function runReview(timers: Timers, job: Reading, loaded: GameCompanion) {
   const total = job.reviewed.moves.length;
-  const fail = () => job.fail(true);
   let count = 0;
   try {
     const reviewer = loaded.review(job.reviewed);
@@ -178,19 +176,19 @@ function runReview(timers: Timers, job: Reading, loaded: GameCompanion) {
       (verdict) => {
         count++;
         if (verdict.ply !== count || count > total) {
-          fail();
+          job.fail();
           stop();
           return;
         }
         job.setVerdicts((known) => [...known, verdict]);
       },
       (complete) => {
-        if (!complete || count !== total) fail();
+        if (!complete || count !== total) job.fail();
       }
     );
     return stop;
   } catch {
-    fail();
+    job.fail();
     return () => undefined;
   }
 }
@@ -204,7 +202,7 @@ function startReading(
   let left = false;
   const timeout = timers.setTimeout(() => {
     left = true;
-    job.fail(true);
+    job.fail();
   }, 30_000);
   const begin = async () => {
     try {
@@ -215,7 +213,7 @@ function startReading(
         runReview(timers, job, loaded)
       );
     } catch {
-      if (!left) job.fail(true);
+      if (!left) job.fail();
     } finally {
       timers.clearTimeout(timeout);
     }
@@ -244,13 +242,15 @@ export function useCompanionReading(
     attempt();
     const reviewed = subject();
     if (reviewed === null || reviewed.moves.length === 0) return null;
-    const load = presentation(reviewed.position).companion;
-    return load === undefined ? null : createReading(reviewed, load);
+    const view = presentation(reviewed.position);
+    return view.companion
+      ? createReading(reviewed, view, view.companion)
+      : null;
   });
   createEffect(wanted, (job) =>
     job ? startReading(timers, job, startAfterMs) : undefined
   );
-  const analysis = useLineSource(subject, () => wanted()?.companion() ?? null);
+  const analysis = useLineSource(wanted);
   return createMemo(() => {
     const job = wanted();
     if (!job) return null;
@@ -258,9 +258,9 @@ export function useCompanionReading(
     const retry = () => {
       if (job === wanted()) restart((n) => n + 1);
     };
-    if (job.failed()) return failedReview(moves.length, retry);
     const loaded = job.companion();
     if (!loaded) return null;
+    if (loaded === 'failed') return failedReview(moves.length, retry);
     const read = job.verdicts();
     try {
       return {

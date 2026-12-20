@@ -1,23 +1,23 @@
 import { t } from '@lingui/core/macro';
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
+import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { createEffect, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 
 export function createStartDelay() {
   const [value, change] = createSignal('0');
   const [minutes, edit] = createSignal('30');
-  const delay = () => {
+  const delay = createMemo(() => {
     if (value() !== 'custom') return Number(value());
     const count = Number(minutes());
     return /^\d+$/.test(minutes()) && count >= 1 && count <= 10080
       ? count
       : null;
-  };
+  });
   return { value, change, minutes, edit, delay };
 }
 
@@ -73,20 +73,10 @@ export function StartDelay(props: {
 }
 
 export function useStartReady(startsAt: () => number | undefined) {
-  const clock = useClock();
-  const timers = useTimers();
-  const [readyAt, markReady] = createSignal<number>();
-  createEffect(startsAt, (at) => {
-    if (at === undefined) return;
-    const remaining = at - clock.now();
-    if (remaining <= 0) {
-      markReady(at);
-      return;
-    }
-    const timer = timers.setTimeout(() => markReady(at), remaining);
-    return () => timers.clearTimeout(timer);
-  });
-  return () => startsAt() === undefined || readyAt() === startsAt();
+  return createTimedValue(
+    (now) => (startsAt() ?? now) <= now,
+    (ready) => (ready ? null : (startsAt() ?? null))
+  );
 }
 
 const START_FORMAT: Intl.DateTimeFormatOptions = {

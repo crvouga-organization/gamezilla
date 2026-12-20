@@ -122,18 +122,14 @@ export function trackTurn(
     return {};
   const count = before.moves.length;
   if (after.moves.length <= count) return saveBeforePause(state, before, after);
+  const time = recordedTime(before, after, startingBalance(state, before));
+  if (!time && count === 0) return {};
   const times = GameSessionTimesAttr.from(state);
   const existing = times[before.id];
-  const previous = Array.isArray(existing) ? existing.slice(0, count) : [];
-  if (previous.length < count)
-    previous.push(...Array<null>(count - previous.length).fill(null));
-  const time = recordedTime(before, after, startingBalance(state, before));
-  if (!time && !previous.length) return {};
-  const line = [
-    ...previous,
-    ...Array<null>(after.moves.length - count - 1).fill(null),
-    time,
-  ];
+  const line = Array.isArray(existing) ? existing.slice(0, count) : [];
+  for (let ply = line.length; ply < after.moves.length - 1; ply++)
+    line.push(null);
+  line.push(time);
   const updated = { ...times, [before.id]: line };
   known.set(updated, updated);
   return GameSessionTimesAttr(updated);

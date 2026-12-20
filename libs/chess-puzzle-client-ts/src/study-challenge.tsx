@@ -48,21 +48,11 @@ export function Challenges(props: { options: Options }) {
     <Section purpose="actions">
       <Narrative purpose="label">{t`Practice challenges`}</Narrative>
       <Section purpose="tools">
-        <Action
-          scope="item"
-          label={title('daily')}
-          run={() => start('daily')}
-        />
-        <Action
-          scope="item"
-          label={title('timed')}
-          run={() => start('timed')}
-        />
-        <Action
-          scope="item"
-          label={title('survival')}
-          run={() => start('survival')}
-        />
+        <For each={['daily', 'timed', 'survival'] as const}>
+          {(mode) => (
+            <Action scope="item" label={title(mode)} run={() => start(mode)} />
+          )}
+        </For>
       </Section>
       <ProgressList options={props.options} />
       <Narrative purpose="metadata">{t`Best scores · Rush ${best().timed} · Survival ${best().survival} · Streak ${best().streak}`}</Narrative>

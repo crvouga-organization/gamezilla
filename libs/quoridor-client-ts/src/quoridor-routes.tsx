@@ -62,6 +62,7 @@ export function createRoutes(
   });
   const distance = (seat: number) => {
     const from = quoridorDistance(game(), seat);
+    if (preview() === game()) return String(from);
     const to = quoridorDistance(preview(), seat);
     return from === to ? String(from) : `${from}→${to}`;
   };
@@ -141,19 +142,17 @@ function RouteButton(props: {
   game: Quoridor;
   seat: number;
 }) {
+  const distance = createMemo(() => props.routes.distance(props.seat));
+  const selected = () => props.routes.player() === props.seat;
   return (
     <Action
       scope="item"
-      purpose={props.routes.player() === props.seat ? 'alternative' : 'support'}
-      label={`${participantMark(props.seat)} ${props.routes.distance(props.seat)}`}
-      name={t`${quoridorPlayerName(props.game, props.seat)} distance ${props.routes.distance(props.seat)}`}
-      selected={props.routes.player() === props.seat}
+      purpose={selected() ? 'alternative' : 'support'}
+      label={`${participantMark(props.seat)} ${distance()}`}
+      name={t`${quoridorPlayerName(props.game, props.seat)} distance ${distance()}`}
+      selected={selected()}
       dataSet={{ testid: `route-${props.seat}` }}
-      run={() =>
-        props.routes.setPlayer(
-          props.routes.player() === props.seat ? null : props.seat
-        )
-      }
+      run={() => props.routes.setPlayer(selected() ? null : props.seat)}
     />
   );
 }

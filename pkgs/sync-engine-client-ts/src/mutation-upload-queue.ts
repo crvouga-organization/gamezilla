@@ -9,7 +9,6 @@ import { events } from '@pkgs/observability-root-shared-ts/events';
 import { withSpan } from '@pkgs/observability-root-shared-ts/span';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
 import { MAX_MUTATIONS_BATCH } from '@pkgs/sync-engine-shared-ts/bounds';
 import { mutationOriginLink } from '@pkgs/sync-engine-shared-ts/mutation-observability';
@@ -25,10 +24,7 @@ import {
   toWireRow,
 } from '@pkgs/sync-engine-snapshots-client-ts/stored-mutation-rows';
 import { MutationRetries } from './cancel-unaccepted-mutation';
-import { storeRejection } from './mutation-status';
-
-export { storeRejection } from './mutation-status';
-
+import { markMutationsDeleted, storeRejection } from './mutation-status';
 import { clearOptimisticRowsForMutation } from './optimistic-own-rows';
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
 import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
@@ -40,8 +36,9 @@ import {
   validMutationResponse,
 } from './valid-mutation-response';
 
+export { storeRejection } from './mutation-status';
+
 const BATCH_LIMIT = Math.min(2, MAX_MUTATIONS_BATCH);
-const MAX_SQLITE_VARS = 999;
 const IDLE_DELAY_MS = 100;
 const BACKGROUND_IDLE_DELAY_MS = 10_000;
 const ERROR_DELAY_MS = 2_000;
@@ -86,25 +83,6 @@ export type MutationUploadQueueOptions = {
     | ((signal?: AbortSignal | null) => Promise<void>)
     | undefined;
 };
-
-async function markMutationsDeleted(
-  tx: SqlClient,
-  ids: readonly string[],
-  nowIso: string
-): Promise<void> {
-  await runSqlChunks(ids, Math.max(2, MAX_SQLITE_VARS), async (chunk) => {
-    await tx.run(sql`
-      DELETE FROM sync_engine_stopped_retries
-      WHERE sync_engine_stopped_retries.id IN (${join(chunk)})
-    `);
-    await tx.run(sql`
-      UPDATE sync_engine_mutations
-      SET deleted_at = ${nowIso}, updated_at = ${nowIso}
-      WHERE id IN (${join(chunk.map((id) => sql`${id}`))})
-        AND deleted_at IS NULL
-    `);
-  });
-}
 
 type StoreVerdictsArgs = {
   tx: SqlClient;

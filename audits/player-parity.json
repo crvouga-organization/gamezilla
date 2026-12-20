@@ -599,7 +599,7 @@
         "personal studies"
       ],
       "partial": "chess",
-      "gap": "Separate games with result markers and newlines. Maximum 256 total half-moves and 48 lines per import. Line names use optional Gamezilla tags. Verify external PGN readers and browser clipboard limits.",
+      "gap": "Separate games with result markers and newlines. Maximum 256 total half-moves and 48 lines per import. Line names use optional PGN tags. Verify external PGN readers and browser clipboard limits.",
       "accept": "Round-trip valid branches, reject malformed input atomically, preserve unrelated saved lines. Preview and select individual chapters, including nested notes and variations.",
       "evidence": "chess-puzzle-client-ts/tests/{study-import-games.test.tsx,study-pgn-collection.test.ts,study-names-roundtrip.test.ts} and study-pgn tests. Nested notes, multiple FEN roots, limits, fresh storage and atomic rejection. Markings and literal comments on numbered moves covered in study-marks.test.ts."
     },
@@ -1051,7 +1051,7 @@
     {
       "features": ["analysis sharing"],
       "partial": "positions",
-      "gap": "Single Gamezilla line code. Requires a matching game, ply and starting position. No hosted links, revocation or collaborative editing.",
+      "gap": "One analysis line code. Requires a matching game, ply and starting position. No hosted links, revocation or collaborative editing.",
       "accept": "Exchange the selected legal variation, exclude owner and training state, reject malformed or mismatched input without changing the board, open from another ply and keep saving optional.",
       "evidence": "game-session-client-ts/tests/{variation-transfer.test.ts,variation-transfer-view.test.tsx}, games-harness-ts/tests/companion-transfer.test.ts"
     },

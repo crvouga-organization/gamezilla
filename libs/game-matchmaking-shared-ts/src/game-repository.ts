@@ -33,7 +33,8 @@ function updateGameRow(
   turnTime?: string
 ) {
   return sql`UPDATE chess_multiplayer_games SET fen = ${game.fen}, pgn = ${game.pgn},
-      turn_times = NULLIF(COALESCE(turn_times, '') || ${turnTime ?? ''}, ''),
+      turn_times = CASE WHEN ${turnTime !== undefined}
+        THEN COALESCE(turn_times, '') || ${turnTime ?? null} ELSE turn_times END,
       revision = ${game.revision}, turn = ${game.turn}, outcome = ${game.outcome}, reason = ${game.reason},
       white_ms = ${game.white_ms}, black_ms = ${game.black_ms}, clock_at_ms = ${game.clock_at_ms}, paused_at_ms = ${game.paused_at_ms},
       draw_offer_by = ${game.draw_offer_by}, rematch_offer_by = ${game.rematch_offer_by},

@@ -1,6 +1,7 @@
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 import type { MutationVerdict as UploadVerdict } from '@pkgs/sync-engine-shared-ts/v2';
 
 export type MutationStatus = 'pending' | 'confirmed' | 'rejected';
@@ -119,6 +120,25 @@ export async function mutationVerdict(
   mutationId: string
 ): Promise<MutationVerdict> {
   return (await readMutationSettlement(db, mutationId)).verdict;
+}
+
+export async function markMutationsDeleted(
+  tx: SqlClient,
+  ids: readonly string[],
+  nowIso: string
+): Promise<void> {
+  await runSqlChunks(ids, 200, async (chunk) => {
+    await tx.run(sql`
+      DELETE FROM sync_engine_stopped_retries
+      WHERE sync_engine_stopped_retries.id IN (${join(chunk)})
+    `);
+    await tx.run(sql`
+      UPDATE sync_engine_mutations
+      SET deleted_at = ${nowIso}, updated_at = ${nowIso}
+      WHERE id IN (${join(chunk)})
+        AND deleted_at IS NULL
+    `);
+  });
 }
 
 export async function storeRejection(

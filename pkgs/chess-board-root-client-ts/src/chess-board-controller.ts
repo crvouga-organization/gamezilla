@@ -181,9 +181,12 @@ function createMoveDelivery(args: {
     queued.length = 0;
   };
   onCleanup(clear);
-  createEffect(() => [args.fen(), args.fenSyncKey()] as const, clear, {
-    defer: true,
-  });
+  createEffect(
+    () => [args.fen(), args.fenSyncKey()] as const,
+    ([fen, key], previous) => {
+      if (previous && (fen !== previous[0] || key !== previous[1])) clear();
+    }
+  );
   const deliver = (): void => {
     stop = () => undefined;
     scheduled = false;

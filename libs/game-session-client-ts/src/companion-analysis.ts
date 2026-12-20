@@ -68,14 +68,15 @@ function knownOpening({ moves, rules }: AnalysisSource) {
   }
 }
 
-function replayPrefix(
-  source: AnalysisSource,
-  index: number
-): readonly string[] {
-  const { moves } = source;
+function replayPrefix(source: AnalysisSource, index: number) {
   if (!index || !knownOpening(source)) return [];
-  const prefix = moves.slice(0, index).flatMap((move) => move.action ?? []);
-  return prefix.length === index ? prefix : [];
+  const prefix: string[] = [];
+  for (let i = 0; i < index; i++) {
+    const action = source.moves[i]?.action;
+    if (action === undefined) return [];
+    prefix.push(action);
+  }
+  return prefix;
 }
 
 function previousTurn(
@@ -114,22 +115,6 @@ function tryBranch(
   return branch;
 }
 
-function selectVariation(
-  path: readonly Branch[],
-  branch: Branch,
-  longestLine: number
-) {
-  const parent = path.at(-1);
-  if (parent) parent.selected = branch;
-  const variation = [...path, branch];
-  for (let step = path.length + 1; step < longestLine; step++) {
-    const next = variation.at(-1)?.selected;
-    if (!next) break;
-    variation.push(next);
-  }
-  return variation;
-}
-
 function createTraversal() {
   let longestLine = 0;
   const [path, setPath] = createSignal<readonly Branch[]>([]);
@@ -146,15 +131,23 @@ function createTraversal() {
       return;
     visit(variation().slice(0, step));
   };
-  function advance(branch: Branch) {
-    longestLine = Math.max(longestLine, path().length + 1);
-    setVariation(selectVariation(path(), branch, longestLine));
-    visit([...path(), branch]);
-  }
-  function restore(next: readonly Branch[]) {
+  function restore(next: readonly Branch[], step = next.length) {
     longestLine = Math.max(longestLine, next.length);
     setVariation(next);
-    visit(next);
+    visit(step === next.length ? next : next.slice(0, step));
+  }
+  function advance(branch: Branch) {
+    const current = path();
+    const parent = current.at(-1);
+    if (parent) parent.selected = branch;
+    const next = [...current, branch];
+    const step = next.length;
+    for (let i = step; i < longestLine; i++) {
+      const reply = next.at(-1)?.selected;
+      if (!reply) break;
+      next.push(reply);
+    }
+    restore(next, step);
   }
   return { path, variation, seek, suggestion, setSuggestion, advance, restore };
 }
@@ -174,7 +167,7 @@ export function prepareVariation(
 ): PreparedVariation | null {
   const recorded = source.moves[index];
   if (!recorded || !actions.length || actions.length > 128) return null;
-  const prefix = [...replayPrefix(source, index)];
+  const prefix = replayPrefix(source, index);
   const path: VariationMove[] = [];
   try {
     for (const action of actions) {

@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
+import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -26,7 +27,7 @@ function edit(value: string) {
 }
 
 function code(...actions: string[]) {
-  return 'Gamezilla/1 ' + JSON.stringify(['trail', 0, 'start', actions]);
+  return PRODUCT_NAME + '/1 ' + JSON.stringify(['trail', 0, 'start', actions]);
 }
 
 function mount(

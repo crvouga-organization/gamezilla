@@ -14,7 +14,10 @@ import {
 import { withArenaResignation } from './arena-fixture';
 import { gameSessionAwaySince } from './game-session-absence';
 import { GameSessionAvailableAttr } from './game-session-availability';
-import type { GameSessionChoice } from './game-session-choice';
+import type {
+  GameSessionChoice,
+  GameSessionInput,
+} from './game-session-choice';
 import type {
   GameSessionBotWake,
   GameSessionWake,
@@ -62,9 +65,18 @@ import {
   tournamentStart,
 } from './space-tournament';
 
-function gameForChoice(state: RoomState, choice: GameSessionChoice): string {
-  const explicit = choice.operation === 'create' ? choice.game : undefined;
-  return explicit ?? GamesRoomAttr.selected.from(state) ?? '';
+type SessionContext = {
+  readonly games: GameSessions;
+  readonly members: readonly string[];
+  readonly rules: TurnGames;
+};
+
+function sessionContext(state: RoomState, rules: TurnGames): SessionContext {
+  return {
+    games: GameSessionsAttr.from(state),
+    members: spaceSeatMemberIds(state),
+    rules,
+  };
 }
 
 function initialSessionPosition(
@@ -81,14 +93,10 @@ function initialSessionPosition(
 function createdGameSession(
   state: RoomState,
   ctx: GameCommandContext,
-  choice: GameSessionChoice,
-  context: {
-    readonly game: GameSession | null;
-    readonly members: readonly string[];
-    readonly rules: TurnGames;
-  }
+  choice: GameSessionInput,
+  { games, members, rules }: SessionContext
 ): GameSession | null {
-  const { game, members, rules } = context;
+  const game = games.current;
   if (choice.operation === 'rematch' && game !== null) {
     const rematchId = rules.forPosition(game.fen).id;
     return rules.offers(rematchId, game.mode)
@@ -100,30 +108,26 @@ function createdGameSession(
         )
       : null;
   }
-  const id = gameForChoice(state, choice);
-  const mode =
-    choice.operation === 'create' ? (choice.mode ?? 'vs-human') : game?.mode;
-  if (mode === undefined || !rules.offers(id, mode)) return null;
+  if (choice.operation !== 'create') return null;
+  const id = choice.game ?? GamesRoomAttr.selected.from(state) ?? '';
+  const mode = choice.mode ?? 'vs-human';
+  if (!rules.offers(id, mode)) return null;
   return newGameSession({
     id: ctx.commandId,
     creator: ctx.identity,
     position: initialSessionPosition(rules, id, ctx.commandId),
     sides: gameSides(rules.byId(id)),
     mode,
-    difficulty: choice.operation === 'create' ? choice.difficulty : undefined,
+    difficulty: choice.difficulty,
   });
 }
 
 function choiceAdmissionRefusal(
   state: RoomState,
   ctx: GameCommandContext,
-  admission: {
-    readonly members: readonly string[];
-    readonly game: GameSession | null;
-    readonly rules: TurnGames;
-  }
+  { members, games, rules }: SessionContext
 ): HandleResult | null {
-  const { members, game, rules } = admission;
+  const game = games.current;
   if (!members.includes(ctx.identity))
     return refuseGameSession('not in the space');
   if (
@@ -135,29 +139,14 @@ function choiceAdmissionRefusal(
 }
 
 function createChoiceResult(
-  state: RoomState,
+  { games, rules }: SessionContext,
   ctx: GameCommandContext,
-  choice: GameSessionChoice,
-  context: {
-    readonly games: GameSessions;
-    readonly game: GameSession | null;
-    readonly members: readonly string[];
-    readonly rules: TurnGames;
-  }
+  created: GameSession | null
 ): HandleResult {
-  const { games, game, members, rules } = context;
-  const created = createdGameSession(state, ctx, choice, {
-    game,
-    members,
-    rules,
-  });
-  if (created === null)
-    return refuseGameSession('the game offers no Game Sessions');
+  if (!created) return refuseGameSession('the game offers no Game Sessions');
+  const { history, current } = games;
   return changedGameSessions(
-    {
-      current: created,
-      history: game === null ? games.history : [...games.history, game],
-    },
+    { current: created, history: current ? [...history, current] : history },
     ctx,
     rules
   );
@@ -211,27 +200,17 @@ export function prepareTournamentGame(
 ): HandleResult {
   const event = tournamentForPairing(state, ctx, rules, choice);
   if (!event) return refuseGameSession('pairing unavailable');
-  const games = GameSessionsAttr.from(state);
-  const previous = games.current;
-  const why = choiceAdmissionRefusal(state, ctx, {
-    members: spaceSeatMemberIds(state),
-    game: previous,
-    rules,
-  });
+  const context = sessionContext(state, rules);
+  const previous = context.games.current;
+  const why = choiceAdmissionRefusal(state, ctx, context);
   if (why) return why;
   if (previousGameChanged(previous, choice.previous))
     return refuseGameSession('game changed');
   const created = createdGameSession(
     state,
     ctx,
-    {
-      operation: 'create',
-      game: event.game,
-      mode: 'vs-human',
-      gameId: choice.previous,
-      revision: previous?.revision ?? 0,
-    },
-    { game: previous, members: spaceSeatMemberIds(state), rules }
+    { operation: 'create', game: event.game, mode: 'vs-human' },
+    context
   );
   if (!created || created.sides.length !== choice.players.length)
     return refuseGameSession('game unavailable');
@@ -240,14 +219,7 @@ export function prepareTournamentGame(
   created.tournamentPairing = event.id;
   created.tournamentSeats = [...choice.players];
   fillTournamentSeats(created, choice.players);
-  return changedGameSessions(
-    {
-      current: created,
-      history: previous ? [...games.history, previous] : games.history,
-    },
-    ctx,
-    rules
-  );
+  return createChoiceResult(context, ctx, created);
 }
 
 function startedGame(
@@ -266,18 +238,13 @@ function playChoiceResult(
   state: RoomState,
   ctx: GameCommandContext,
   choice: GameSessionChoice,
-  context: {
-    readonly games: GameSessions;
-    readonly game: GameSession | null;
-    readonly rules: TurnGames;
-  }
+  { games, rules }: SessionContext
 ): HandleResult {
-  const { games, rules } = context;
-  if (!context.game) return refuseGameSession('no Game Session');
+  if (!games.current) return refuseGameSession('no Game Session');
   const game =
     choice.operation === 'start'
-      ? startedGame(state, context.game, rules, ctx.ts)
-      : context.game;
+      ? startedGame(state, games.current, rules, ctx.ts)
+      : games.current;
   if (!game)
     return refuseGameSession(
       'check the tournament pairing and competitive settings'
@@ -310,14 +277,10 @@ export function handleGameSessionChoice(
   choice: GameSessionChoice,
   rules: TurnGames
 ): HandleResult {
-  const games = GameSessionsAttr.from(state);
-  const members = spaceSeatMemberIds(state);
+  const context = sessionContext(state, rules);
+  const { games, members } = context;
   const game = games.current;
-  const refusal = choiceAdmissionRefusal(state, ctx, {
-    members,
-    game,
-    rules,
-  });
+  const refusal = choiceAdmissionRefusal(state, ctx, context);
   if (refusal !== null) return refusal;
   const expired = game === null ? null : expireGameSession(game, ctx.ts, rules);
   if (expired !== game)
@@ -339,14 +302,11 @@ export function handleGameSessionChoice(
       );
   }
   if (reason !== '') return refuseGameSession(reason);
-  if (choice.operation === 'create' || choice.operation === 'rematch')
-    return createChoiceResult(state, ctx, choice, {
-      games,
-      game,
-      members,
-      rules,
-    });
-  return playChoiceResult(state, ctx, choice, { games, game, rules });
+  if (choice.operation === 'create' || choice.operation === 'rematch') {
+    const created = createdGameSession(state, ctx, choice, context);
+    return createChoiceResult(context, ctx, created);
+  }
+  return playChoiceResult(state, ctx, choice, context);
 }
 
 function currentWake(

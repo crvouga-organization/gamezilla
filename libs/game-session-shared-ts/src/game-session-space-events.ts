@@ -57,13 +57,12 @@ function departingTournament(
   return withdrawArena(state, entry, person, now);
 }
 
-function tournamentRemoval(
+function resignation(
   game: GameSession,
-  by: string,
+  side: GameSession['turn'] | null,
   now: number,
   rules: TurnGames
 ): GameSession {
-  const side = gameSessionPersonSide(game, by);
   if (side === null)
     return finishGameSession(game, 'draw', now, 'participant withdrew');
   const outcome =
@@ -115,24 +114,13 @@ function departingGameSession(
   const side = gameSessionPersonSide(game, person);
   if (side !== null) {
     if (game.tournamentId && by !== undefined && by !== person)
-      return tournamentRemoval(game, by, now, rules);
+      return resignation(game, gameSessionPersonSide(game, by), now, rules);
     if (game.sides.length > 2)
       return finishGameSession(game, 'draw', now, 'participant withdrew');
   }
   if (!game.tournamentId && game.creator === person)
     return finishGameSession(game, 'cancelled', now);
-  return side === null
-    ? game
-    : finishGameSession(
-        game,
-        gameSessionWinOrDraw(
-          game,
-          otherGameSessionSide(side),
-          'resignation',
-          rules
-        ),
-        now
-      );
+  return side === null ? game : resignation(game, side, now, rules);
 }
 
 function spaceWaiting(state: RoomState): boolean {

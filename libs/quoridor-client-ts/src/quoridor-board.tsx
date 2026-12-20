@@ -3,7 +3,6 @@ import {
   type Quoridor,
   quoridorCellName,
   quoridorMustPass,
-  wallRefusal,
 } from '@libs/quoridor-shared-ts/quoridor';
 import { collectReview } from '@libs/quoridor-shared-ts/quoridor-review';
 import { t } from '@lingui/core/macro';
@@ -96,11 +95,7 @@ function PlayingSurface(props: SurfaceProps): JSX.Element {
         props.board.state.setRefusal(moveGuidance(legalMoves()));
       }}
       pawn={quoridorCellName(game().pawns[game().turn] ?? 0, game().size)}
-      interactive={
-        props.board.interactive &&
-        game().winner === null &&
-        !quoridorMustPass(game())
-      }
+      interactive={playable(props.board)}
       onPreview={props.selection.setPreview}
       onDrop={props.selection.activate}
       label={boardLabel(game().size)}
@@ -196,8 +191,11 @@ function UndoWall(props: { readonly game: BoardControls }) {
 }
 
 function playable(board: BoardViewProps): boolean {
-  const game = board.state.game();
-  return board.interactive && game.winner === null && !quoridorMustPass(game);
+  return (
+    board.interactive &&
+    board.state.game().winner === null &&
+    !board.state.mustPass()
+  );
 }
 
 function BoardReview(props: {
@@ -242,7 +240,7 @@ function BoardFooter(
       >
         {props.review}
       </Match>
-      <Match when={game().winner === null && quoridorMustPass(game())}>
+      <Match when={props.board.state.mustPass()}>
         <QuoridorBoardTools
           testId={props.board.testId}
           actions={props.board.state.actions()}
@@ -273,7 +271,7 @@ function BoardWallConfirmation(
     <WallConfirmation
       edge={edge()}
       testId={props.game.board.testId}
-      enabled={wallRefusal(props.game.board.state.game(), selected()) === null}
+      enabled={props.game.selection.selectedRefusal() === null}
       precise={props.precise}
       cancel={() => {
         props.game.selection.cancel();
@@ -415,6 +413,7 @@ function createPlayingState(
     game();
     return '';
   });
+  const mustPass = createMemo(() => quoridorMustPass(game()));
   const live = (): boolean => props.interactive && game().winner === null;
   const toolActions = (): readonly GameFrameAction[] =>
     TOOLS.map((each) => ({
@@ -427,9 +426,7 @@ function createPlayingState(
             ? 'place-horizontal'
             : 'place-vertical',
       enabled:
-        live() &&
-        !quoridorMustPass(game()) &&
-        (each === 'move' || (game().remaining[game().turn] ?? 0) > 0),
+        live() && (each === 'move' || (game().remaining[game().turn] ?? 0) > 0),
       selected: tool() === each,
       run: () => {
         setTool(each);
@@ -449,7 +446,8 @@ function createPlayingState(
     refusal,
     setRefusal,
     setTool,
-    actions: () => (quoridorMustPass(game()) ? [pass()] : toolActions()),
+    mustPass,
+    actions: () => (mustPass() ? [pass()] : toolActions()),
   };
 }
 export function createQuoridorBoard(

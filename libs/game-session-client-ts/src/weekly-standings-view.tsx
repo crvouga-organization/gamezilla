@@ -188,16 +188,17 @@ function Opponents(props: {
 }
 function useWeeklyResults(props: Props) {
   const now = createTimedValue(weekStart, (week) => week + WEEK);
-  const week = () => props.view.week ?? now();
+  const week = createMemo(() => props.view.week ?? now());
   const filter = createMemo(() =>
     props.view.gameOnly ? props.gameId : undefined
   );
-  const results = createMemo(() =>
-    weeklyResults(props.sessions, (fen) => {
+  const results = createMemo(() => {
+    const game = filter();
+    return weeklyResults(props.sessions, (fen) => {
       const id = props.identify(fen);
-      return !filter() || id === filter() ? id : undefined;
-    })
-  );
+      return !game || id === game ? id : undefined;
+    });
+  });
   const weeks = createMemo(() =>
     [...new Set([now(), week(), ...results().keys()])].sort((a, b) => b - a)
   );

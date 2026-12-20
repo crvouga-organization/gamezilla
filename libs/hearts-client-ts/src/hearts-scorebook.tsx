@@ -18,6 +18,7 @@ import {
   trickWinner,
 } from '@libs/hearts-shared-ts/hearts-tricks';
 import { t } from '@lingui/core/macro';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
 import { cardName, heartsSeatName } from './hearts-copy';
@@ -68,8 +69,8 @@ function critique(game: HeartsPosition, seat: Seat) {
       playedBy(game, seat).slice(index)
     );
   }
-  const only = missed[0];
-  if (only !== undefined && missed.length === 1) {
+  if (missed.length === 1) {
+    const only = present(missed[0], 'the sole missed trick');
     const win = responses(only, 3).find((option) => option.ahead);
     if (win) {
       const name = cardName(win.card);

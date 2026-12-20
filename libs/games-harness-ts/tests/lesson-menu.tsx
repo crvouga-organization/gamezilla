@@ -3,7 +3,10 @@ import { GameHomeScreenView } from '@libs/game-menu-client-ts/game-home-screen-v
 import type { GameMenuPlace } from '@libs/game-menu-client-ts/game-menu-places';
 import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
 import { setupI18n } from '@lingui/core';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import {
+  type ClockContextValue,
+  ClockProvider,
+} from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
@@ -23,6 +26,7 @@ import { createSignal } from 'solid-js';
 
 function LessonMenu(props: {
   game: GameClientRegistration;
+  time: ClockContextValue;
   viewport: MountMenuOptions['viewport'];
   speaker: SpeakingAvatarSpeaker | undefined;
   kv: KvImplInMemory;
@@ -32,12 +36,10 @@ function LessonMenu(props: {
   place: GameMenuPlace;
   onOpen: (place: GameMenuPlace) => void;
   i18n: ReturnType<typeof setupI18n>;
-  clock: ReturnType<typeof createHarnessClock>['clock'];
-  timers: ReturnType<typeof createHarnessClock>['timers'];
 }) {
   return (
     <I18nProvider i18n={props.i18n}>
-      <ClockProvider clock={props.clock} timers={props.timers}>
+      <ClockProvider {...props.time}>
         <ThemeProvider
           fixedLayout={
             props.viewport ?? {
@@ -83,6 +85,7 @@ function LessonMenu(props: {
 }
 
 type MountMenuOptions = {
+  readonly afterPaint?: boolean;
   readonly viewport?: { width: number; height: number };
   readonly speaker?: SpeakingAvatarSpeaker | undefined;
   readonly kv?: KvImplInMemory | undefined;
@@ -104,6 +107,18 @@ export function mountMenu(
   const kv = options.kv ?? new KvImplInMemory();
   const audio = options.audio ?? createInMemoryAudioPlaybackPort();
   const { clock, timers } = createHarnessClock();
+  const time: ClockContextValue = {
+    clock,
+    timers,
+    frame: options.afterPaint
+      ? {
+          synchronizedWithPaint: true,
+          request: (draw) =>
+            Number(timers.setTimeout(() => draw(clock.now()), 1)),
+          cancel: timers.clearTimeout,
+        }
+      : undefined,
+  };
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   return createSolidDomDriver({
     clock,
@@ -119,6 +134,7 @@ export function mountMenu(
         return (
           <LessonMenu
             game={game}
+            time={time}
             viewport={options.viewport}
             speaker={options.speaker}
             kv={kv}
@@ -128,8 +144,6 @@ export function mountMenu(
             place={place()}
             onOpen={setPlace}
             i18n={i18n}
-            clock={clock}
-            timers={timers}
           />
         );
       },

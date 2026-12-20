@@ -78,11 +78,7 @@ for (const mode of ['Web Locks', 'in-process fallback']) {
       expect(await first.get(lines)).toEqual({ [lines]: ['saved'] });
       expect(locks.requested).toEqual(
         mode === 'Web Locks'
-          ? [
-              'gamezilla-device:' + lines,
-              'gamezilla-device:' + lines,
-              'gamezilla-device:' + marks,
-            ]
+          ? ['device:' + lines, 'device:' + lines, 'device:' + marks]
           : []
       );
     }

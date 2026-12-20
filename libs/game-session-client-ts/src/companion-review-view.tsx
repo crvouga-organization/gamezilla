@@ -87,9 +87,10 @@ function ownSide(review: CompanionReview): CompanionReviewSide | undefined {
 }
 
 function momentsLine(review: CompanionReview): string {
-  const count = keyMoments(review.verdicts, ownSide(review)?.side).length;
-  if (!reviewRead(review) || count === 0)
-    return t`Step through and I'll walk you through it.`;
+  const count = reviewRead(review)
+    ? keyMoments(review.verdicts, ownSide(review)?.side).length
+    : 0;
+  if (count === 0) return t`Step through and I'll walk you through it.`;
   return plural(count, {
     one: 'Step through with me — there is # key moment.',
     other: 'Step through with me — there are # key moments.',

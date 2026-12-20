@@ -90,28 +90,20 @@ export function performanceGroups(
 }
 
 function BreakdownDescription(props: { dimension: Dimension }): JSX.Element {
-  if (props.dimension === 'form')
-    return (
-      <Narrative purpose="metadata" update="event">
+  return (
+    <Narrative purpose="metadata" update="event">
+      {props.dimension === 'form' ? (
         <Trans>
           Compare the latest 10 games with the 10 before them. Runs count only
           dated results in this selection. Ties show the most recent run.
         </Trans>
-      </Narrative>
-    );
-  if (props.dimension === 'balance')
-    return (
-      <Narrative purpose="metadata" update="event">
+      ) : props.dimension === 'balance' ? (
         <Trans>
           Your time left at the end of each game, compared with your starting
           time. Increments count toward the final balance. Choose a group to
           review those games.
         </Trans>
-      </Narrative>
-    );
-  return (
-    <Narrative purpose="metadata" update="event">
-      {props.dimension === 'player' ? (
+      ) : props.dimension === 'player' ? (
         <Trans>
           Your results in games with each player. Games with several opponents
           appear under each of them.
@@ -154,91 +146,84 @@ function PerformanceChoices(props: {
   );
 }
 
-function performanceTopics(props: {
-  historyHasFormats: boolean;
-  hasForm: boolean;
-  hasRatings: boolean;
-  hasClock: boolean;
-  hasPlayers: boolean;
-  view: NonNullable<PerformanceView>;
-}): Topic<Dimension>[] {
-  return [
-    { value: 'side', label: t`Side` },
-    ...(props.hasForm || props.view.dimension === 'form'
-      ? [{ value: 'form' as const, label: t`Form`, testId: 'history-form' }]
-      : []),
-    ...(props.historyHasFormats
-      ? [{ value: 'format' as const, label: t`Format` }]
-      : []),
-    ...(props.hasRatings || props.view.dimension === 'rating'
-      ? [
-          {
-            value: 'rating' as const,
-            label: t`Ratings`,
-            testId: 'history-ratings',
-          },
-        ]
-      : []),
-    { value: 'clock', label: t`Clock` },
-    ...(props.hasClock || props.view.dimension === 'balance'
-      ? [
-          {
-            value: 'balance' as const,
-            label: t`Time left`,
-            testId: 'history-time-left',
-          },
-        ]
-      : []),
-    ...(props.hasPlayers || props.view.dimension === 'player'
-      ? [
-          {
-            value: 'player' as const,
-            label: t`Players`,
-            testId: 'history-players',
-          },
-        ]
-      : []),
+function performanceTopics(
+  rows: readonly GameHistoryRow[],
+  current: Dimension
+) {
+  const topics: Topic<Dimension>[] = [{ value: 'side', label: t`Side` }];
+  if (current === 'form' || rows.some(hasForm))
+    topics.push({ value: 'form', label: t`Form`, testId: 'history-form' });
+  if (rows.some((row) => row.variant))
+    topics.push({ value: 'format', label: t`Format` });
+  if (
+    current === 'rating' ||
+    rows.some((row) => row.ratingSample !== undefined)
+  )
+    topics.push({
+      value: 'rating',
+      label: t`Ratings`,
+      testId: 'history-ratings',
+    });
+  topics.push({ value: 'clock', label: t`Clock` });
+  if (current === 'balance' || rows.some((row) => row.clockShare !== undefined))
+    topics.push({
+      value: 'balance',
+      label: t`Time left`,
+      testId: 'history-time-left',
+    });
+  if (current === 'player' || hasRivals(rows))
+    topics.push({
+      value: 'player',
+      label: t`Players`,
+      testId: 'history-players',
+    });
+  topics.push(
     { value: 'opponent', label: t`Opponent` },
-    { value: 'ending', label: t`Ending` },
-  ];
+    { value: 'ending', label: t`Ending` }
+  );
+  return topics;
 }
 
 type BreakdownProps = {
-  names: GameHistoryScreenViewProps['names'];
+  history: GameHistoryScreenViewProps;
   rows: readonly GameHistoryRow[];
-  historyHasFormats: boolean;
-  hasForm: boolean;
-  hasRatings: boolean;
-  hasClock: boolean;
-  hasPlayers: boolean;
-  onSelect: GameHistoryScreenViewProps['onSelect'];
   view: NonNullable<PerformanceView>;
-  change: (next: PerformanceView) => void;
   records: (rows: readonly GameHistoryRow[]) => JSX.Element;
 };
 
-function Breakdown(props: BreakdownProps): JSX.Element {
+function useBreakdown(props: BreakdownProps) {
+  const current = createMemo(() => props.view.dimension);
   const groups = createMemo(() =>
-    performanceGroups(props.rows, props.view.dimension, props.names)
+    performanceGroups(
+      props.rows,
+      current(),
+      current() === 'player' ? props.history.names : undefined
+    )
   );
+  const change = (next: PerformanceView) =>
+    props.history.controls.onPerformance(next);
   const title = (key: string) =>
     groups().choices.find((choice) => (choice.key ?? choice.label) === key)
       ?.label ?? t`No matching games`;
-  const choose = (label: string) =>
-    props.change({ dimension: props.view.dimension, label });
+  const choose = (label: string) => change({ dimension: current(), label });
+  return { current, groups, change, title, choose };
+}
+
+function Breakdown(props: BreakdownProps): JSX.Element {
+  const { current, groups, change, title, choose } = useBreakdown(props);
   return (
     <Topics<Dimension>
       purpose="sections"
       label={t`Compare your results`}
-      topics={performanceTopics(props)}
-      current={props.view.dimension}
-      choose={(dimension) => props.change({ dimension })}
+      topics={performanceTopics(props.history.records, current())}
+      current={current()}
+      choose={(dimension) => change({ dimension })}
     >
       {(dimension) => (
         <>
           <BreakdownDescription dimension={dimension} />
           <Show when={dimension === 'balance' && !props.view.label}>
-            <HistoryTurns rows={props.rows} onSelect={props.onSelect} />
+            <HistoryTurns rows={props.rows} onSelect={props.history.onSelect} />
           </Show>
           <Show
             when={props.view.label}
@@ -252,7 +237,7 @@ function Breakdown(props: BreakdownProps): JSX.Element {
                   purpose="support"
                   scope="item"
                   label={t`All groups`}
-                  run={() => props.change({ dimension })}
+                  run={() => change({ dimension })}
                 />
                 <Narrative purpose="metadata" update="event">
                   {title(label())} · {groups().games.get(label())?.length ?? 0}
@@ -263,7 +248,7 @@ function Breakdown(props: BreakdownProps): JSX.Element {
                 >
                   <RatingBreakdown
                     rows={groups().games.get(label()) ?? []}
-                    onSelect={props.onSelect}
+                    onSelect={props.history.onSelect}
                     records={props.records}
                   />
                 </Show>
@@ -313,19 +298,8 @@ export function Performance(props: {
       <Show when={view()} fallback={props.children}>
         {(current) => (
           <Breakdown
-            names={props.history.names}
-            hasForm={props.history.records.some(hasForm)}
-            hasPlayers={hasRivals(props.history.records)}
-            hasClock={props.history.records.some(
-              (row) => row.clockShare !== undefined
-            )}
-            hasRatings={props.history.records.some(
-              (r) => r.ratingSample !== undefined
-            )}
-            onSelect={props.history.onSelect}
-            historyHasFormats={props.history.records.some((r) => r.variant)}
+            history={props.history}
             view={current()}
-            change={props.history.controls.onPerformance}
             rows={props.rows}
             records={props.records}
           />

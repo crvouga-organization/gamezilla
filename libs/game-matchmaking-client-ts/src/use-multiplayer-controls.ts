@@ -161,6 +161,7 @@ function useUnfinishedGamesGate(data: MultiplayerData) {
 }
 
 type SearchGate = {
+  readonly beginDecision: ReturnType<typeof useDecision>;
   readonly unfinished: ReturnType<typeof useUnfinishedGamesGate>;
   readonly allowance: ReturnType<typeof useMatchedGameToday>;
 };
@@ -172,9 +173,8 @@ function useSearchCommands(
   gate: SearchGate
 ) {
   const rules = useTurnGames();
-  const beginDecision = useDecision(PERMISSION.matchmakingUse);
   const begin = async (timeControl?: string) => {
-    const { unfinished, allowance } = gate;
+    const { beginDecision, unfinished, allowance } = gate;
     if (unfinished.isLoading()) return;
     const decisions = allowance.isLoading()
       ? [beginDecision(), unfinished.decision()]
@@ -351,7 +351,11 @@ export function useMultiplayerControls(
   const commands = useCommands(data, refusals, optimistic);
   return {
     ...useMoves(data, commands),
-    ...useSearchCommands(data, commands, refusals, { unfinished, allowance }),
+    ...useSearchCommands(data, commands, refusals, {
+      beginDecision,
+      unfinished,
+      allowance,
+    }),
     ...gameCommandsFor(data, commands),
     returnInstead: unfinished.returnInstead,
     matchedGamesLeft: allowance.left,

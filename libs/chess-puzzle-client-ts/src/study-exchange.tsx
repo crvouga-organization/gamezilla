@@ -271,7 +271,7 @@ function problemText(problem: PgnProblem) {
   if (problem === 'export')
     return t`The saved variations exceed ${MAX_MOVES} half-moves in total or contain an invalid move. Export a starting position or individual lines. Nothing was changed.`;
   if (problem === 'name')
-    return t`A line name conflicts with another name or belongs to a shorter version of a saved line. Check the GamezillaLine tags or choose other games. Nothing was saved.`;
+    return t`A line name conflicts with another name or belongs to a shorter version of a saved line. Check the line names in the PGN or choose other games. Nothing was saved.`;
   if (problem === 'full')
     return t`Import fewer lines or remove saved lines to make room. Nothing was saved.`;
   if (problem === 'conflict')

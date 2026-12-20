@@ -14,6 +14,7 @@
         "@libs/moderation-shared-ts#src",
         "@libs/permissions-client-ts#src",
         "@libs/permissions-shared-ts#src",
+        "@libs/product-identity-shared-ts#src",
         "@libs/profile-client-ts#src",
         "@libs/spaces-client-ts#src",
         "@libs/spaces-shared-ts#src",

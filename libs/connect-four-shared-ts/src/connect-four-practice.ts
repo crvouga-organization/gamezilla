@@ -15,9 +15,7 @@ import {
 } from './connect-four-variants';
 export type Horizon = 1 | 2 | 3;
 
-function canFinish(game: ConnectFour, moves: 1 | 2): boolean {
-  if (winningDrops(game).length > 0) return true;
-  if (moves === 1) return false;
+function canSetUpWin(game: ConnectFour): boolean {
   return legalColumns(game).some((column) => {
     const attack = dropDisc(game, column);
     if (!attack || attack.result !== 0) return false;
@@ -54,17 +52,16 @@ function defend(attack: ConnectFour, moves: 1 | 2) {
       Math.abs(a - 3) - Math.abs(b - 3)
   );
   let defense: ConnectFour | null = null;
+  let delayed: ConnectFour | null = null;
   for (const reply of replies) {
     const next = dropDisc(attack, reply);
-    if (!next || next.result !== 0 || !canFinish(next, moves))
+    if (!next || next.result !== 0)
       return { position: null, refutation: reply };
-    if (
-      !defense ||
-      (winningDrops(defense).length > 0 && winningDrops(next).length === 0)
-    )
-      defense = next;
+    if (winningDrops(next).length) defense ??= next;
+    else if (moves === 2 && canSetUpWin(next)) delayed ??= next;
+    else return { position: null, refutation: reply };
   }
-  return { position: defense, refutation: null };
+  return { position: delayed ?? defense, refutation: null };
 }
 
 export function defenseTrial(game: ConnectFour, step: ConnectFourStep) {
@@ -102,16 +99,19 @@ function lastRound(game: ConnectFour) {
 
 function missedChance(game: ConnectFour, positions: readonly ConnectFour[]) {
   let after = game;
+  let winningReply = false;
   for (const position of positions) {
     const won = after.result === position.turn;
-    if (!won && winningSteps(position).length > 0) return position;
+    const canWin = winningSteps(position).length > 0;
+    if (!won && canWin) return position;
     const lost = after.result !== 0 && after.result !== 3 && !won;
     if (
-      (lost || winningSteps(after).length > 0) &&
+      (lost || winningReply) &&
       legalSteps(position).some((step) => defenseTrial(position, step)?.safe)
     )
       return position;
     after = position;
+    winningReply = canWin;
   }
   return null;
 }

@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import {
   type FenFields,
   fenConsistencyError,
@@ -41,12 +42,15 @@ const MOVE_BUDGET =
   48;
 export const PGN_LIMIT = HEADER_BUDGET + MAX_MOVES * MOVE_BUDGET;
 
+const NAME_TAG = 'StudyLine';
+const NAME_TAGS = [NAME_TAG, PRODUCT_NAME.replaceAll(/\s+/g, '') + 'Line'];
+
 function nameTags(names: readonly (string | undefined)[]) {
   return names
     .map((name, index) => {
       if (!name) return '';
       const escaped = name.replaceAll(/["\\]/g, '\\$&');
-      return '[GamezillaLine' + (index + 1) + ' "' + escaped + '"]\n';
+      return `[${NAME_TAG}${index + 1} "${escaped}"]\n`;
     })
     .join('');
 }
@@ -389,12 +393,14 @@ function gameEntries(
 ) {
   const entries = lines.map((line) => toEntry(position, line));
   for (const [key, value] of tags) {
-    if (!key.startsWith('GamezillaLine')) continue;
-    if (!/^GamezillaLine[1-9]\d*$/.test(key)) return null;
-    const index = Number(key.slice('GamezillaLine'.length)) - 1;
+    const prefix = NAME_TAGS.find((name) => key.startsWith(name));
+    if (!prefix) continue;
+    const number = key.slice(prefix.length);
+    if (!/^[1-9]\d*$/.test(number)) return null;
+    const index = Number(number) - 1;
     const entry = entries[index];
     const lineName = value.replaceAll(/\\(["\\])/g, '$1');
-    if (!entry || !validLineName(lineName)) return null;
+    if (!entry || entry.lineName || !validLineName(lineName)) return null;
     entries[index] = { ...entry, lineName };
   }
   return entries;

@@ -6,6 +6,7 @@
       "dependsOn": [
         "@libs/chess-puzzle-shared-ts#src",
         "@libs/chess-rules-shared-ts#src",
+        "@libs/product-identity-shared-ts#src",
         "@pkgs/chess-companion-shared-ts#src",
         "@pkgs/chess-rules-shared-ts#src",
         "@pkgs/clock-client-ts#src",

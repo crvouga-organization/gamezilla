@@ -287,6 +287,7 @@ test('phase accuracy is side-specific and mate scores never enter centipawn aver
   expect(first.centipawnLoss).toBeGreaterThanOrEqual(0);
   expect(verdicts.at(-1)?.centipawnLoss).toBeUndefined();
   const white = sideReview(verdicts, 'white');
+  if (white.accuracy === null) throw new Error('Missing White accuracy');
   expect(white.phaseAccuracy).toEqual({ opening: white.accuracy });
   const mixed = sideReview(
     [

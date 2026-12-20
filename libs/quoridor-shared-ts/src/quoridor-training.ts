@@ -2,6 +2,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   decodeQuoridor,
   encodeQuoridor,
+  newQuoridor,
   playQuoridor,
   replayQuoridor,
   wallRefusal,
@@ -124,9 +125,8 @@ function checkDetour(
 }
 
 export function raceLimit(mode: QuoridorMode, trial: RouteTrial): number {
-  if (trial === 'detour' || trial === 'trap') return 1;
+  if (trial === 'detour' || trial === 'trap' || trial === 'finish') return 1;
   if (trial === 'jump' || trial === 'parity') return 2;
-  if (trial === 'finish') return 1;
   if (trial === 'defense') return 3;
   return mode === 'hill' ? 5 : 9;
 }
@@ -137,28 +137,14 @@ export function trialRounds(game: Quoridor, start: Quoridor): number {
   );
 }
 
-function replyRound(game: Quoridor, frames?: Quoridor[]): Quoridor | null {
-  let next = game;
-  for (let seat = 1; seat < game.pawns.length && next.winner === null; seat++) {
-    const action = chooseQuoridorAction(next, 'easy', () => 0);
-    if (action === null) return null;
-    const reply = playQuoridor(next, action);
-    if (!reply) return null;
-    frames?.push(reply);
-    next = reply;
-  }
-  return next;
-}
-
-function validTurn(start: Quoridor, game: Quoridor, trial: RouteTrial) {
+function validTurn(start: Quoridor, game: Quoridor) {
   return (
     game.mode === start.mode &&
     game.size === start.size &&
     game.startingWalls === start.startingWalls &&
     game.turn === 0 &&
     game.winner === null &&
-    start.actions.every((move, i) => game.actions[i] === move) &&
-    trialRounds(game, start) < raceLimit(game.mode, trial)
+    start.actions.every((move, i) => game.actions[i] === move)
   );
 }
 
@@ -187,8 +173,9 @@ function playTrialRound(
   action: string,
   frames?: Quoridor[]
 ): TrialResult {
-  if (!validTurn(start, game, trial)) return { kind: 'illegal' };
   const rounds = trialRounds(game, start);
+  const limit = raceLimit(game.mode, trial);
+  if (!validTurn(start, game) || rounds >= limit) return { kind: 'illegal' };
   if (action === 'undo' && rounds > 0)
     return {
       kind: 'accepted',
@@ -205,21 +192,23 @@ function playTrialRound(
   if (trial === 'detour' || trial === 'trap')
     return checkDetour(game, next, trial);
   if (next.winner === 0) return { kind: 'accepted', game: next };
-  if (rounds + 1 >= raceLimit(game.mode, trial))
-    return { kind: 'timeout', game };
+  if (rounds + 1 >= limit) return { kind: 'timeout', game };
   return resolveReplies(next, frames);
 }
 
-function resolveReplies(next: Quoridor, frames?: Quoridor[]): TrialResult {
-  const replied = replyRound(next, frames);
-  if (!replied) return { kind: 'illegal' };
-  if (replied.winner !== null)
-    return {
-      kind: 'runner',
-      seat: replied.winner,
-      landing: present(replied.actions.at(-1), 'winning reply'),
-    };
-  return { kind: 'accepted', game: replied };
+function resolveReplies(game: Quoridor, frames?: Quoridor[]): TrialResult {
+  let next = game;
+  for (let seat = 1; seat < game.pawns.length; seat++) {
+    const action = chooseQuoridorAction(next, 'easy', () => 0);
+    if (action === null) return { kind: 'illegal' };
+    const reply = playQuoridor(next, action);
+    if (!reply) return { kind: 'illegal' };
+    frames?.push(reply);
+    if (reply.winner !== null)
+      return { kind: 'runner', seat: reply.winner, landing: action };
+    next = reply;
+  }
+  return { kind: 'accepted', game: next };
 }
 
 const EDGE_EXAMPLES = {
@@ -263,7 +252,7 @@ export function trialExample(
 }
 
 export function routeMargins(game: Quoridor): number[] {
-  let current = replayQuoridor(game.mode, [], 0, {
+  let current = newQuoridor(game.mode, {
     size: game.size,
     walls: game.startingWalls,
   });

@@ -1,7 +1,7 @@
-import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type {
+  ActiveSearchSession,
   OptimisticMatchmaking,
   OptimisticSearchRow,
 } from './optimistic-matchmaking';
@@ -30,31 +30,23 @@ export type OptimisticReadPort = {
   readonly rawSearch: () => OptimisticSearchRow | null;
 };
 
-export type SearchingGoal = {
-  readonly kind: 'searching';
-  readonly retries: AbortController;
-  withdrawal?: Promise<{ ok: true } | { ok: false; error: unknown }>;
+type Goal = {
   readonly token: number;
-  readonly joinedAtMs: number;
-  readonly mode: 'find' | 'new-opponent';
-  readonly timeControl: string;
-  readonly gameId: string | null;
-  readonly requestId: string;
-  readonly previousGameId: string | null;
   readonly previousSearchId: string | null;
   readonly reads: OptimisticReadPort;
   readonly commands: OptimisticCommandPort;
   readonly deferred: PromiseWithResolvers<void>;
 };
 
-export type StoppingGoal = {
-  readonly kind: 'stopping';
-  readonly previousSearchId: string | null;
-  readonly token: number;
-  readonly reads: OptimisticReadPort;
-  readonly commands: OptimisticCommandPort;
-  readonly deferred: PromiseWithResolvers<void>;
+export type SearchingGoal = Goal & {
+  readonly kind: 'searching';
+  readonly mode: 'find' | 'new-opponent';
+  readonly ticket: ActiveSearchSession;
+  readonly retries: AbortController;
+  withdrawal?: Promise<{ ok: true } | { ok: false; error: unknown }>;
 };
+
+export type StoppingGoal = Goal & { readonly kind: 'stopping' };
 
 export type SearchGoal = SearchingGoal | StoppingGoal;
 
@@ -72,16 +64,14 @@ export function withdrawPendingFind(queue: CoordinatorQueue, goal: SearchGoal) {
     find.retries.signal.aborted
   )
     return;
-  const target = opponentSearchId(find.reads.myId(), find.requestId);
+  const { requestId, expectedSearchId: target } = find.ticket;
   if (goal.previousSearchId !== null && goal.previousSearchId !== target)
     return;
   find.retries.abort();
   if (goal.commands.withdrawPending) {
-    find.withdrawal = goal.commands
-      .withdrawPending(find.requestId, target)
-      .then(
-        () => ({ ok: true as const }),
-        (error: unknown) => ({ ok: false as const, error })
-      );
+    find.withdrawal = goal.commands.withdrawPending(requestId, target).then(
+      () => ({ ok: true as const }),
+      (error: unknown) => ({ ok: false as const, error })
+    );
   }
 }

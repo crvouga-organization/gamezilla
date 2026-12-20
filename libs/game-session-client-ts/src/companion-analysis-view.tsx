@@ -182,11 +182,12 @@ type HistoryProps = LineProps & { readonly rootSide: GameSide | undefined };
 
 function VariationMoves(props: HistoryProps): JSX.Element {
   const { game } = untrack(() => props.line.source);
+  const heading = createMemo(() => game.moveHeading?.());
   const moves = createMemo((): readonly RecordedMove[] =>
     props.line.variation().map(({ played }, index, line) => {
       const ply = index + 1;
       const side = variationSide(line, index, props.rootSide);
-      const word = game.moveHeading?.();
+      const word = heading();
       const label = word ? `${word} ${played.label}` : played.label;
       return {
         ply,
@@ -205,7 +206,7 @@ function VariationMoves(props: HistoryProps): JSX.Element {
         source="replay"
         moves={moves()}
         current={props.line.path().length}
-        heading={game.moveHeading?.()}
+        heading={heading()}
         onSelect={props.line.seek}
       />
     </Show>
@@ -214,6 +215,7 @@ function VariationMoves(props: HistoryProps): JSX.Element {
 
 function LineHistory(props: HistoryProps): JSX.Element {
   const reason = () => props.line.played()?.reason;
+  const replies = createMemo(() => props.line.replies());
   const { game } = untrack(() => props.line.source);
   return (
     <Section purpose="sequence">
@@ -247,12 +249,12 @@ function LineHistory(props: HistoryProps): JSX.Element {
           </Narrative>
         )}
       </Show>
-      <Show when={props.line.replies().length > 0}>
+      <Show when={replies().length > 0}>
         <Section purpose="commands">
           <Narrative purpose="metadata">
             <Trans>Tried here</Trans>
           </Narrative>
-          <For each={props.line.replies()}>
+          <For each={replies()}>
             {(reply) => (
               <Action
                 scope="command"

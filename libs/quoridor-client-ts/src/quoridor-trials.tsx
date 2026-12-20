@@ -205,10 +205,10 @@ export function routeTrial(mode: QuoridorMode, trial: RouteTrial): LessonStep {
     reachedGoal: (position) => detour || decodeQuoridor(position).winner === 0,
     nextPrompt: (position) => {
       const game = decodeQuoridor(position);
-      const left = raceLimit(mode, trial) - trialRounds(game, start);
+      const rounds = trialRounds(game, start);
+      if (!rounds) return t`Back at the start. Play as South.`;
+      const left = raceLimit(mode, trial) - rounds;
       const replies = game.actions.slice(1 - game.pawns.length).join(' · ');
-      if (!trialRounds(game, start))
-        return t`Back at the start. Play as South.`;
       if (trial === 'jump' && left === 1 && !canFinish(game))
         return t`Runners played ${replies}. No jump reaches the goal from here. Undo the round and move closer to a runner’s landing square.`;
       const turns = plural(left, {

@@ -5,7 +5,7 @@ import {
   type MutationRegistrySource,
   resolveMutationRegistry,
 } from './framework-options';
-import { storeRejection } from './mutation-status';
+import { markMutationsDeleted, storeRejection } from './mutation-status';
 import type { MutationUploadQueueOptions } from './mutation-upload-queue';
 import type { TableChangeBus } from './table-change-bus';
 
@@ -52,11 +52,7 @@ async function withdrawQueuedServerMutation(
     const registry = await resolveMutationRegistry(deps.registry);
     const mutation = registry[row.name];
     if (mutation === undefined || !isServerMutation(mutation)) return false;
-    await tx.run(sql`
-      UPDATE sync_engine_mutations
-      SET deleted_at = ${at}, updated_at = ${at}
-      WHERE id = ${mutationId}
-    `);
+    await markMutationsDeleted(tx, [mutationId], at);
     return true;
   });
 }

@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import { flush } from 'solid-js';
 import {
   type AnalysisSource,
@@ -58,7 +59,7 @@ function fixture(id = 'trail', before = 'root'): AnalysisSource {
 }
 
 function packet(...fields: unknown[]) {
-  return 'Gamezilla/1 ' + JSON.stringify(fields);
+  return PRODUCT_NAME + '/1 ' + JSON.stringify(fields);
 }
 
 test('shares only the game, position, ply and moves across notebooks', () => {
@@ -154,11 +155,11 @@ test('rejects malformed data, unknown versions and injected review metadata', ()
   const fields = ['trail', 1, 'root', ['step']];
   for (const raw of [
     '',
-    'Gamezilla/1 [',
-    'Gamezilla/1 null',
-    'Gamezilla/1 {}',
+    PRODUCT_NAME + '/1 [',
+    PRODUCT_NAME + '/1 null',
+    PRODUCT_NAME + '/1 {}',
     JSON.stringify(fields),
-    'Gamezilla/2 ' + JSON.stringify(fields),
+    PRODUCT_NAME + '/2 ' + JSON.stringify(fields),
     packet(...fields, { practice: { white: { due: 0 } } }),
     packet('trail', '1', 'root', ['step']),
     packet('trail', 1, 'root'),

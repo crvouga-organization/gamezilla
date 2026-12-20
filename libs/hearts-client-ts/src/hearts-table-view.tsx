@@ -23,14 +23,14 @@ import {
 } from '@libs/hearts-shared-ts/hearts-position';
 import {
   cardRefusal,
+  currentTrick,
   heartsBroken,
   lowestSeats,
   moonShot,
-  playedBy,
   seatToPlay,
+  type Trick,
   takenPoints,
   trickPoints,
-  tricksOf,
   trickWinner,
 } from '@libs/hearts-shared-ts/hearts-tricks';
 import { plural, t } from '@lingui/core/macro';
@@ -64,11 +64,6 @@ export function tableCard(card: Card): PlayingCard {
   };
 }
 
-function shownTrick(position: HeartsPosition) {
-  const tricks = tricksOf(position);
-  return tricks.at(-1) ?? null;
-}
-
 export type TableView = {
   readonly dealPoints: boolean;
 };
@@ -80,20 +75,12 @@ export type HandView = {
   readonly confirmPlay: boolean;
 };
 
-function seatFacts(
-  position: HeartsPosition,
-  seat: Seat,
-  view: TableView
-): string[] {
-  const held =
-    position.phase === 'done' ? 0 : 13 - playedBy(position, seat).length;
-  const score = position.scores[seat] ?? 0;
-  const taken = takenPoints(position)[seat] ?? 0;
+function seatFacts(held: number, score: number, taken?: number): string[] {
   const facts = [
     plural(held, { one: '# card', other: '# cards' }),
     t`Score ${score}`,
   ];
-  if (view.dealPoints) facts.push(t`Deal points ${taken}`);
+  if (taken !== undefined) facts.push(t`Deal points ${taken}`);
   return facts;
 }
 
@@ -123,20 +110,24 @@ export function tableSeats(
   const position = board.position;
   if (position === null) return [];
   const near = seatOfSide(board.orientation);
-  const trick = shownTrick(position);
+  const trick = currentTrick(position);
+  const priorTricks = (position.plays.length - (trick?.cards.length ?? 0)) / 4;
+  const points = view.dealPoints ? takenPoints(position) : undefined;
   const deciding = seatToPlay(position);
   const taker = trick?.cards.length === 4 ? trickWinner(trick) : null;
   return ([0, 1, 2, 3] as const).map((offset) => {
     const seat = seatAfter(near, offset);
     const side = sideOfSeat(seat);
-    const index = trick === null ? -1 : (seat - trick.leader + 4) % 4;
-    const played = trick?.cards[index];
+    const played = trick?.cards[(seat - trick.leader + 4) % 4];
     const name = heartsSeatName(side);
-    const facts = seatFacts(position, seat, view);
+    const held =
+      position.phase === 'done'
+        ? 0
+        : 13 - priorTricks - Number(played !== undefined);
     return {
       turnOffset: offset,
       name: offset === 0 && board.hand !== null ? t`${name} (you)` : name,
-      facts,
+      facts: seatFacts(held, position.scores[seat] ?? 0, points?.[seat]),
       status: seatStatus(position, seat, board.committed),
       player: player?.(side),
       active:
@@ -244,8 +235,6 @@ type CenterView = {
   readonly boardDetail: boolean;
 };
 
-type ShownTrick = NonNullable<ReturnType<typeof shownTrick>>;
-
 function passCenter(
   view: CenterView,
   position: HeartsPosition,
@@ -276,7 +265,7 @@ function trickOutcome(view: CenterView, winner: Seat, winning: Card): string {
 
 function trickWonCenter(
   view: CenterView,
-  trick: ShownTrick,
+  trick: Trick,
   winner: Seat,
   winning: Card
 ): string {
@@ -320,13 +309,13 @@ function playCenter(
   position: HeartsPosition,
   summary: string
 ): string {
-  const trick = shownTrick(position);
+  const trick = currentTrick(position);
   const winner = trick?.cards.length === 4 ? trickWinner(trick) : null;
   const winning =
-    trick === null || winner === null
+    !trick || winner === null
       ? undefined
       : trick.cards[(winner - trick.leader + 4) % 4];
-  if (trick === null || winner === null || winning === undefined)
+  if (!trick || winner === null || winning === undefined)
     return leadCenter(view, position, summary);
   return trickWonCenter(view, trick, winner, winning);
 }

@@ -121,9 +121,9 @@ test('opt-in names follow nested PGN variations in render order and restart per 
     { ...branch('c2c4'), lineName: 'English' },
   ];
   const output = exportStudy(lines, 'include');
-  expect(output).toContain('[GamezillaLine1 "King’s \\"Pawn\\" \\\\ Centre"]');
-  expect(output).toContain('[GamezillaLine3 "Indian {defence}"]');
-  expect(output).toContain('[GamezillaLine1 "Black [17]"]');
+  expect(output).toContain('[StudyLine1 "King’s \\"Pawn\\" \\\\ Centre"]');
+  expect(output).toContain('[StudyLine3 "Indian {defence}"]');
+  expect(output).toContain('[StudyLine1 "Black [17]"]');
   expect(output).toContain(
     '1. e4 (1. d4 d5 (1... Nf6)) (1. c4) 1... e5 (1... c5)'
   );
@@ -131,16 +131,18 @@ test('opt-in names follow nested PGN variations in render order and restart per 
   expect(restored).toHaveLength(lines.length);
   for (const line of lines) expect(restored).toContainEqual(line);
   expect(exportStudy(restored ?? [], 'include')).toBe(output);
-  expect(exportStudy(lines)).not.toContain('GamezillaLine');
+  expect(exportStudy(lines)).not.toContain('StudyLine');
 });
 
 test('invalid or unmatched name tags reject the whole collection', () => {
   for (const tag of [
-    '[GamezillaLine0 "Invalid"]',
-    '[GamezillaLine2 "Missing variation"]',
-    '[GamezillaLine1 "   "]',
-    '[GamezillaLine1 "' + 'x'.repeat(LINE_NAME_LIMIT + 1) + '"]',
-    '[GamezillaLine1 "First"]\n[GamezillaLine1 "Second"]',
+    '[StudyLine0 "Invalid"]',
+    '[StudyLine01 "Invalid"]',
+    '[StudyLineX "Invalid"]',
+    '[StudyLine2 "Missing variation"]',
+    '[StudyLine1 "   "]',
+    '[StudyLine1 "' + 'x'.repeat(LINE_NAME_LIMIT + 1) + '"]',
+    '[StudyLine1 "First"]\n[StudyLine1 "Second"]',
   ]) {
     expect(importPgn('1.e4 *\n' + tag + '\n1.d4 *')).toBeNull();
   }

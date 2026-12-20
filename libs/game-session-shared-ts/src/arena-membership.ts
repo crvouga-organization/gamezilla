@@ -31,15 +31,8 @@ export function withdrawArena(
   person: string,
   now: number
 ): Tournament | null {
-  if (
-    entry.first === null ||
-    entry.limit !== null ||
-    !entry.players.includes(person)
-  )
-    return null;
-  if (entry.format !== 'arena' || !withinArena(entry, now)) return null;
+  if (!playingMember(entry, person, now)) return null;
   const withdrawals = entry.withdrawals ?? [];
-  if (withdrawals.some((w) => w.person === person)) return null;
   const { history, current } = GameSessionsAttr.from(state);
   const first = history.length + Number(current !== null);
   return { ...entry, withdrawals: [...withdrawals, { person, first }] };

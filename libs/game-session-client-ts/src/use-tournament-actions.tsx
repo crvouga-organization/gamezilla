@@ -14,7 +14,7 @@ import {
   useSpaceRoomStatusField,
 } from '@libs/spaces-client-ts/use-space-room-selector';
 import { t } from '@lingui/core/macro';
-import { createSignal, onCleanup } from 'solid-js';
+import { createMemo, createSignal, onCleanup } from 'solid-js';
 import { useGameSessionCan } from './use-game-session-can';
 import type { StandingsProps } from './weekly-route';
 
@@ -22,21 +22,6 @@ function refusal(operation: TournamentRequest['operation']) {
   return operation === 'pause' || operation === 'resume'
     ? t`Pairings changed. Check your seat and the Arena timer before trying again.`
     : t`Could not update this tournament. Check the roster and space permissions, then try again.`;
-}
-
-function useCurrentFixture() {
-  const playing = useSpaceRoomSelector((state) => {
-    const game = GameSessionsAttr.from(state).current;
-    return game !== null && !gameSessionTerminal(game);
-  });
-  const fixture = useSpaceRoomSelector((state) => {
-    const game = GameSessionsAttr.from(state).current;
-    return game?.status === 'active' ? game.tournamentId : undefined;
-  });
-  const previous = useSpaceRoomSelector(
-    (state) => GameSessionsAttr.from(state).current?.id ?? null
-  );
-  return { playing, fixture, previous };
 }
 
 export function useTournamentActions(props: StandingsProps) {
@@ -48,7 +33,15 @@ export function useTournamentActions(props: StandingsProps) {
     () => null,
     PERMISSION.gameSessionCreate
   );
-  const { playing, fixture, previous } = useCurrentFixture();
+  const sessions = useSpaceRoomSelector(GameSessionsAttr.from);
+  const playing = createMemo(() => {
+    const game = sessions().current;
+    return game !== null && !gameSessionTerminal(game);
+  });
+  const fixture = createMemo(() => {
+    const game = sessions().current;
+    return game?.status === 'active' ? game.tournamentId : undefined;
+  });
   let left = false;
   onCleanup(() => {
     left = true;
@@ -80,10 +73,9 @@ export function useTournamentActions(props: StandingsProps) {
   }
   return {
     host,
-    previous,
+    previous: () => sessions().current?.id ?? null,
     fixture,
-    canPair: () =>
-      !!props.onPlayFriends && host() && !playing() && !pending() && synced(),
+    canPair: () => !!props.onPlayFriends && host() && !playing() && !disabled(),
     playing,
     send,
     pending,
