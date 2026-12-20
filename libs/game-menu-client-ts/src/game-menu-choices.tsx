@@ -4,7 +4,6 @@ import type { ContentSection } from '@libs/game-puzzle-client-ts/content-places'
 import { PuzzlePlayScreen } from '@libs/game-puzzle-client-ts/puzzle-play-screen';
 import { PuzzleReviewScreen } from '@libs/game-puzzle-client-ts/puzzle-review-screen';
 import { PuzzleStatsScreen } from '@libs/game-puzzle-client-ts/puzzle-stats-screen';
-import { GameHistory } from '@libs/game-session-client-ts/game-history';
 import { PlayBotsScreen } from '@libs/game-session-client-ts/play-bots-screen';
 import { PlayFriendScreen } from '@libs/game-session-client-ts/play-friend-screen';
 import type {
@@ -29,6 +28,10 @@ import { SHARED_GAME_SCREEN } from './shared-game-screens';
 const ContentExperience = deferredComponent(
   () => import('@libs/game-puzzle-client-ts/content-experience'),
   'ContentExperience'
+);
+const GameHistory = deferredComponent(
+  () => import('@libs/game-session-client-ts/game-history'),
+  'GameHistory'
 );
 
 export type Offers = (capability: GameCapability) => boolean;
