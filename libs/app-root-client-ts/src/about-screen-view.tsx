@@ -24,7 +24,7 @@ export type AboutScreenViewProps = {
   readonly buildMode: 'development' | 'production';
   /** `null` when the build carries no commit information. */
   readonly provenance: CommitProvenance | null;
-  /** Address for reporting a security problem (a `mailto:` row). */
+  /** Published email address or HTTPS contact page. */
   readonly securityContact: string;
   /** Clipboard sink for the full commit hash. */
   readonly copy: (text: string) => Promise<void>;
@@ -84,6 +84,26 @@ function BuildSection(props: {
   );
 }
 
+function LegalLinks(): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Collection scope="topic" title={<Trans>Legal</Trans>}>
+      <Entry
+        behavior="visit"
+        title={t`Privacy Policy`}
+        href="/privacy"
+        dataSet={{ testid: 'about-privacy' }}
+      />
+      <Entry
+        behavior="visit"
+        title={t`Terms of Service`}
+        href="/terms"
+        dataSet={{ testid: 'about-terms' }}
+      />
+    </Collection>
+  );
+}
+
 /**
  * `/more/about`, presentational: what most people come for first (version,
  * legal documents, the security contact), then the build facts a bug report
@@ -91,6 +111,10 @@ function BuildSection(props: {
  */
 export function AboutScreenView(props: AboutScreenViewProps): JSX.Element {
   const { t } = useLingui();
+  const contact = () =>
+    /^(?:https:\/\/|mailto:)/.test(props.securityContact)
+      ? props.securityContact
+      : `mailto:${props.securityContact}`;
   const buildMode = (): string =>
     props.buildMode === 'development' ? t`Development` : t`Production`;
 
@@ -120,18 +144,15 @@ export function AboutScreenView(props: AboutScreenViewProps): JSX.Element {
         />
       </Collection>
 
-      <Collection scope="topic" title={<Trans>Legal</Trans>}>
+      <LegalLinks />
+
+      <Collection scope="topic" title={<Trans>Player safety</Trans>}>
         <Entry
           behavior="visit"
-          title={t`Privacy Policy`}
-          href="/privacy"
-          dataSet={{ testid: 'about-privacy' }}
-        />
-        <Entry
-          behavior="visit"
-          title={t`Terms of Service`}
-          href="/terms"
-          dataSet={{ testid: 'about-terms' }}
+          title={t`Report a player or content`}
+          description={t`Include the public username, where and when it happened, and what you saw. Never include passwords or sign-in codes.`}
+          href={contact()}
+          dataSet={{ testid: 'about-report-abuse' }}
         />
       </Collection>
 
@@ -140,7 +161,7 @@ export function AboutScreenView(props: AboutScreenViewProps): JSX.Element {
           behavior="visit"
           title={t`Report a security problem`}
           description={props.securityContact}
-          href={`mailto:${props.securityContact}`}
+          href={contact()}
           dataSet={{ testid: Handles.aboutSecurityContact }}
         />
       </Collection>

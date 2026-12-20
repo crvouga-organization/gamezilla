@@ -19,6 +19,7 @@ import {
   remember,
   signedInAccountKey,
 } from '@libs/harness-ts/spec-world';
+import { ageUsername } from '@libs/profile-harness-ts/age-username';
 import {
   openProfileEdit,
   setUsername,
@@ -29,6 +30,7 @@ async function personalAccount(w: HarnessWorld, actor: Actor) {
   await w.s.apply(proveAccount, actor);
   const accountId = await w.s.read(signedInAccountOf, actor);
   remember(w, signedInAccountKey(actor), accountId);
+  await w.s.apply(ageUsername, actor);
   await w.s.apply(openProfileEdit, actor);
   await w.s.apply(setUsername, actor, 'retained_alice');
   remember(

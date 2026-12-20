@@ -218,9 +218,9 @@ const EXTENDED_QUERIES = [
   { name: 'puzzleContentPackProgress', params: { afterId: '' } },
 ] as const;
 
-test('startup POST /api/query coalesces Postgres reads into two database waves with identical responses and hashes', async () => {
-  await migrateAndSeed();
+await migrateAndSeed();
 
+test('startup POST /api/query coalesces Postgres reads into two database waves with identical responses and hashes', async () => {
   const metrics: QueryMetrics = { statements: [], waves: 0 };
   const server = await bootServer(metrics);
   await postQuery(server, [{ name: 'ownUser', params: {} }]);

@@ -8,6 +8,7 @@ import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
 import { SpeechBubble } from '@pkgs/ui-root-client-ts/speech-bubble';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
@@ -348,6 +349,7 @@ export function GameSetupDetails(props: {
   children: JSX.Element;
 }): JSX.Element {
   const [open, setOpen] = createSignal(false);
+  const cue = useUiCue();
   return (
     <>
       <SdkButton
@@ -355,7 +357,10 @@ export function GameSetupDetails(props: {
         class={`${styles['details']} clickable clickableTint text textLabel`}
         aria-expanded={open() ? 'true' : 'false'}
         data-testid={open() ? `${props.testId}-close` : props.testId}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          cue('choose');
+          setOpen((value) => !value);
+        }}
       >
         {props.title}
         <span class={styles['detailsValue']}>{props.value}</span>

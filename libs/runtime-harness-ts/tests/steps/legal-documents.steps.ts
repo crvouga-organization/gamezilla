@@ -25,6 +25,6 @@ Then('{actor} can read the {string}', async (w, actor: Actor, name: string) => {
       ? 'Information we use'
       : 'Paid membership and cancellation'
   );
-  expect(text).toContain('Effective November 30, 2026');
+  expect(text).toContain('Effective December 19, 2026');
   expect(text).toContain('Contact');
 });

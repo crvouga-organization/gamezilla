@@ -1,4 +1,3 @@
-// @io-wall-ok timers
 import { afterEach, expect, test } from 'bun:test';
 import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
 import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
@@ -34,7 +33,7 @@ import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-cont
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
-import { cleanup, render } from '@solidjs/testing-library';
+import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { type ComponentProps, createEffect, Errored } from 'solid-js';
 import {
@@ -233,15 +232,10 @@ function mountHostedSpace(registry: GameRegistrySource) {
   };
 }
 
-async function flushAsync(turns = 12): Promise<void> {
-  for (let i = 0; i < turns; i++) {
-    await Promise.resolve();
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  }
-}
-
-async function flushUntil(settled: () => boolean, turns = 200): Promise<void> {
-  for (let i = 0; i < turns && !settled(); i++) await flushAsync(1);
+async function expectRoomOpened(mounted: ReturnType<typeof mountHostedSpace>) {
+  await waitFor(() => expect(mounted.openedRoom()).toBe(true));
+  expect(mounted.errors).toEqual([]);
+  expect(mounted.transportCreations()).toBeGreaterThanOrEqual(1);
 }
 
 test('hosted open space waits for deferred SpaceModule instead of crashing on boot', async () => {
@@ -253,25 +247,19 @@ test('hosted open space waits for deferred SpaceModule instead of crashing on bo
   });
 
   const mounted = mountHostedSpace(registry);
-  await flushAsync();
+  await waitFor(() => expect(loadCalls).toBe(1));
   expect(mounted.errors).toEqual([]);
-  expect(loadCalls).toBe(1);
+  expect(mounted.transportCreations()).toBe(0);
   expect(mounted.openedRoom()).toBe(false);
 
   deferred.resolve({ games: [stubGame], clients: [] });
-  await flushUntil(() => mounted.openedRoom());
-
-  expect(mounted.errors).toEqual([]);
-  expect(mounted.transportCreations()).toBeGreaterThanOrEqual(1);
-  expect(mounted.openedRoom()).toBe(true);
+  await expectRoomOpened(mounted);
+  expect(loadCalls).toBe(1);
   mounted.unmount();
 });
 
 test('eager empty game registry opens space without blocking', async () => {
   const mounted = mountHostedSpace({ games: [], clients: [] });
-  await flushAsync();
-  expect(mounted.errors).toEqual([]);
-  expect(mounted.transportCreations()).toBeGreaterThanOrEqual(1);
-  expect(mounted.openedRoom()).toBe(true);
+  await expectRoomOpened(mounted);
   mounted.unmount();
 });

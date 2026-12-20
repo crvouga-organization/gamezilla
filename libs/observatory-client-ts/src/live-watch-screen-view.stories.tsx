@@ -44,7 +44,7 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * Watching a person live: whose session it is, what they are doing and
- * where, Stop watching, and their screen as they see it, marked live.
+ * where, and Stop watching. A person's screen is never shown.
  */
 export const Watching: Story = {
   play: async ({ canvasElement, args }) => {
@@ -77,8 +77,11 @@ export const ScreenStoppedUpdating: Story = {
   args: {
     state: {
       kind: 'watching',
-      entry: NIGHTOWL,
-      frame: { html: FRAME_HTML, capturedAtMs: FRAME.capturedAtMs - 180_000 },
+      entry: LENA,
+      frame: {
+        html: SPACES_FRAME_HTML,
+        capturedAtMs: SPACES_FRAME.capturedAtMs - 180_000,
+      },
     },
   },
   play: async ({ canvasElement }) => {
@@ -90,7 +93,7 @@ export const ScreenStoppedUpdating: Story = {
 
 /** The watch has started; the first picture of their screen is on its way. */
 export const WaitingForScreen: Story = {
-  args: { state: { kind: 'watching', entry: NIGHTOWL, frame: null } },
+  args: { state: { kind: 'watching', entry: LENA, frame: null } },
 };
 
 /** Opening the watch: nothing is known yet. */

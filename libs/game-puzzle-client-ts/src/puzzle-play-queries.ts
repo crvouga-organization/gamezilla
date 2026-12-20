@@ -4,6 +4,10 @@ import {
   type PuzzleInteractionKind,
   type PuzzleInteractionRow,
 } from '@libs/game-puzzle-shared-ts/interaction-entities';
+import {
+  CHESS_PUZZLE_INTERACTION_LIMIT,
+  newestPuzzleInteractions,
+} from '@libs/game-puzzle-shared-ts/interactions-query';
 import { puzzleNamespaceCondition } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
@@ -42,6 +46,7 @@ function readNullableBoolean(raw: unknown): boolean | null {
 }
 
 type InteractionSqlRow = {
+  readonly activity_order: number | null;
   readonly puzzle_id: string;
   readonly kind: string;
   readonly solve_idx: number;
@@ -60,6 +65,7 @@ function interactionKindOf(raw: string): PuzzleInteractionKind {
 
 function interactionRowFromSql(row: InteractionSqlRow): PuzzleInteractionRow {
   return {
+    activityOrder: row.activity_order ?? undefined,
     puzzleId: row.puzzle_id,
     kind: interactionKindOf(row.kind),
     solveIdx: row.solve_idx,
@@ -77,8 +83,6 @@ type PuzzleEntityRow = {
   readonly rating_deviation: number | null;
   readonly themes: unknown;
 };
-
-const INTERACTION_HISTORY_LIMIT = 5000;
 
 const PUZZLE_BY_ID_QUERY_NAME = 'chessPuzzleById';
 
@@ -171,6 +175,7 @@ export function usePuzzleInteractions(puzzleId: Accessor<string>): {
   const myId = useMyId();
   const query = () => sql<InteractionSqlRow>`
       SELECT
+        activity_order,
         puzzle_id,
         kind,
         solve_idx,
@@ -181,12 +186,12 @@ export function usePuzzleInteractions(puzzleId: Accessor<string>): {
       FROM chess_puzzle_interactions
       WHERE owner_id = ${myId()}
         AND puzzle_id = ${puzzleId()}
-      ORDER BY "at" ASC, id
-      LIMIT ${INTERACTION_HISTORY_LIMIT}
+      ORDER BY ${newestPuzzleInteractions}, id DESC
+      LIMIT ${CHESS_PUZZLE_INTERACTION_LIMIT}
     `;
   const { rows, isLoading } = createQuery(query);
   return {
-    rows: createMemo(() => rows().map(interactionRowFromSql)),
+    rows: createMemo(() => rows().map(interactionRowFromSql).reverse()),
     ready: createMemo(() => myId().length > 0 && !isLoading()),
   };
 }
@@ -199,6 +204,7 @@ export function usePuzzleAllInteractions(): {
   const { namespace } = usePuzzleGame();
   const query = () => sql<InteractionSqlRow>`
       SELECT
+        activity_order,
         puzzle_id,
         kind,
         solve_idx,
@@ -209,8 +215,8 @@ export function usePuzzleAllInteractions(): {
       FROM chess_puzzle_interactions
       WHERE owner_id = ${myId()}
         AND ${puzzleNamespaceCondition(namespace, 'puzzle_id')}
-      ORDER BY "at" DESC, id
-      LIMIT ${INTERACTION_HISTORY_LIMIT}
+      ORDER BY ${newestPuzzleInteractions}, id ASC
+      LIMIT ${CHESS_PUZZLE_INTERACTION_LIMIT}
     `;
   const { rows, isLoading } = createQuery(query);
   return {

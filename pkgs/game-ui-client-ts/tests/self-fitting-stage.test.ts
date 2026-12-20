@@ -96,3 +96,51 @@ test('composite fit waits for WordTileWorkspace to set data-fill before applying
     fixed.remove();
   }
 });
+
+test('closing board controls makes the full stage available again without a window resize', async () => {
+  const fixed = document.createElement('div');
+  fixed.setAttribute('data-game-fixed', 'true');
+  const box = document.createElement('div');
+  const content = document.createElement('div');
+  const toggle = document.createElement('button');
+  toggle.setAttribute('aria-expanded', 'true');
+  content.append(toggle);
+  box.append(content);
+  fixed.append(box);
+  document.body.append(fixed);
+  const height = () =>
+    toggle.getAttribute('aria-expanded') === 'true' ? 500 : 340;
+  Object.defineProperties(box, {
+    clientWidth: { value: 320 },
+    clientHeight: { value: 360 },
+    scrollWidth: { value: 320 },
+    scrollHeight: { get: height },
+  });
+  Object.defineProperties(content, {
+    scrollWidth: { value: 320 },
+    scrollHeight: { get: height },
+  });
+  const dispose = createRoot((stop) => {
+    createCompositeFit(
+      () => box,
+      () => content
+    );
+    return stop;
+  });
+  const painted = async () => {
+    await Promise.resolve();
+    await new Promise((resolve) => window.requestAnimationFrame(resolve));
+    await new Promise((resolve) => window.requestAnimationFrame(resolve));
+  };
+  try {
+    flush();
+    await painted();
+    expect(Number(content.style.zoom)).toBeCloseTo(359 / 500);
+    toggle.setAttribute('aria-expanded', 'false');
+    await painted();
+    expect(content.style.zoom).toBe('');
+  } finally {
+    dispose();
+    fixed.remove();
+  }
+});

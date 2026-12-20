@@ -4,6 +4,7 @@ import { wordTilesAutomation } from './word-tiles-automation';
 import { wordTilesPuzzleContent } from './word-tiles-puzzle';
 import { THREE_RACK_RELAY_PACK } from './word-tiles-relay-starter';
 import {
+  prepareWordTiles,
   WORD_TILES_REASONS,
   WORD_TILES_RULES,
   wordTilesBots,
@@ -48,6 +49,7 @@ export const wordTilesGameShared = defineGame({
   ...definition(2),
   puzzleContent: {
     ...wordTilesPuzzleContent,
+    prepare: prepareWordTiles,
     starter: WORD_TILES_STARTER,
     starterPacks: [THREE_RACK_RELAY_PACK],
   },

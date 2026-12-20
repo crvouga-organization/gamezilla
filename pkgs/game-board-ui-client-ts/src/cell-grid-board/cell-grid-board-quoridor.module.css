@@ -432,12 +432,12 @@
   [data-game-fixed="true"]
     [data-board-workspace="true"]
     [data-quoridor-mode]:has(> [data-board-input]) {
-    grid-template-rows: 0 auto 0 0;
+    grid-template-rows: 0 auto auto 0;
     & > [data-quoridor-routes],
     & > [data-quoridor-confirmation] {
       grid-area: 4 / 1 / 5 / -1;
       align-self: start;
-      margin-block-start: calc(var(--ui-control-size-md) + var(--ui-space-2));
+      margin-block-start: var(--ui-space-1);
     }
     & > [data-quoridor-routes] {
       justify-self: start;
@@ -446,7 +446,7 @@
       justify-self: end;
     }
     & > [data-quoridor-surface] {
-      --quoridor-tool-room: 0px;
+      --quoridor-tool-room: calc(var(--ui-control-size-md) + var(--ui-space-1));
     }
   }
   [data-game-fixed="true"]

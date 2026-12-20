@@ -19,6 +19,7 @@ import { t } from '@lingui/core/macro';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { assessTargets } from './battleship-companion';
 import { shotSentence, sideName, turnSentence } from './battleship-copy';
@@ -157,12 +158,9 @@ export function useBattleReview(battle: () => BattleshipPosition) {
       : { ...end, shots: shotsThrough(events(), cursor()) };
   });
   const tools = createReviewTools(battle, events, cursor, setCursor);
-  const controls = () => (
-    <Show when={battle().winner}>
-      {reviewStats(position)}
-      <Narrative purpose="guidance" update="event" liveValue>
-        {launchText(events(), cursor())}
-      </Narrative>
+  const reset = () => setCursor(events().length);
+  const steps = () => (
+    <>
       <Action
         purpose="alternative"
         label={t`First shot`}
@@ -191,13 +189,41 @@ export function useBattleReview(battle: () => BattleshipPosition) {
         purpose="alternative"
         label={t`Final position`}
         disabled={cursor() === events().length}
-        run={() => {
-          setCursor(events().length);
-        }}
+        run={reset}
       />
       {tools()}
+      <Narrative purpose="guidance" update="event" liveValue>
+        {launchText(events(), cursor())}
+      </Narrative>
+      {reviewStats(position)}
+    </>
+  );
+  const controls = () => (
+    <Show when={battle().winner}>
+      <ReplayControls reset={reset} steps={steps} />
     </Show>
   );
   const fleets = createMemo(() => revealedFleets(battle()));
   return { position, controls, fleets };
+}
+
+function ReplayControls(props: {
+  reset: () => void;
+  steps: () => JSX.Element;
+}) {
+  const [open, setOpen] = createSignal(false);
+  return (
+    <>
+      <Action
+        purpose="alternative"
+        label={open() ? t`Close replay` : t`Replay moves`}
+        expanded={open()}
+        run={() => {
+          if (open()) props.reset();
+          setOpen(!open());
+        }}
+      />
+      <Show when={open()}>{props.steps()}</Show>
+    </>
+  );
 }

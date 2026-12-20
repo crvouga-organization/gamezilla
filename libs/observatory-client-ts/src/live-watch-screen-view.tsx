@@ -205,11 +205,13 @@ function Watching(props: {
   return (
     <Related relationship="observer">
       <WatchedHeader entry={props.entry} controls={props.controls} />
-      <Observation
-        username={props.entry.username}
-        frame={props.frame}
-        stalled={stalled()}
-      />
+      <Show when={props.entry.kind === 'synthetic'}>
+        <Observation
+          username={props.entry.username}
+          frame={props.frame}
+          stalled={stalled()}
+        />
+      </Show>
     </Related>
   );
 }
@@ -298,7 +300,7 @@ function LiveWatchBody(props: {
  * (face, name, person or Synthetic User, paused), what they are doing and
  * their place in the app, each labelled, and holds the two things an
  * operator does next: open a Synthetic User's control panel and stop
- * watching. Their screen follows at their device's shape, headed by whether
+ * watching. For a Synthetic User their screen follows at their device's shape, headed by whether
  * it is live or has stopped updating and by what the picture leaves out.
  * On a desktop the screen sits beside the panel, sized so all of it stays
  * in view. Its waiting, loading, failed, ended (no longer online now) and
@@ -314,6 +316,7 @@ export function LiveWatchScreenView(
         <Page
           purpose="directory"
           route="live-watch"
+          dataSet={{ testid: 'live-watch-page' }}
           trail={[
             { name: <Trans>Administration</Trans>, href: ADMINISTRATION_PATH },
             {

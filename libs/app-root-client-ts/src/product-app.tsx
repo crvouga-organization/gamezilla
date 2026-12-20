@@ -46,6 +46,7 @@ import { RootErrorBoundary } from './root-error-boundary';
 import { ScreenExperience } from './screen-experience';
 import { SyncStatusRoot } from './sync-status-context';
 import { PersistentTabDeck } from './tabs-layout';
+import { stageTabImports } from './turn-gap';
 import { WorkOfflineStatus } from './work-offline-status';
 
 export type ProductAppProps = {
@@ -78,6 +79,45 @@ function AppStatus(): JSX.Element {
   );
 }
 
+function createTabWarmer(
+  subs: ReturnType<typeof useAppSubs>,
+  enabled: () => boolean,
+  disposed: () => boolean
+): () => Promise<void> {
+  let warming: Promise<void> | undefined;
+  return () => {
+    if (!enabled()) return Promise.resolve();
+    return (warming ??= stageTabImports(
+      subs.routes.flatMap((route) =>
+        route.tab && route.component.preload ? [route.component.preload] : []
+      ),
+      disposed
+    ));
+  };
+}
+
+function prefetchInStages(
+  warmTabs: () => Promise<void>,
+  pool: ReturnType<typeof useSyncEnginePool>,
+  subs: ReturnType<typeof useAppSubs>,
+  disposed: () => boolean
+): Promise<void> {
+  return stageTabImports(
+    [
+      warmTabs,
+      () =>
+        ENGLISH_MESSAGES.load().then(({ messages }) =>
+          i18n.load('en', messages)
+        ),
+      () => pool.mutationRegistry(),
+      () =>
+        CREATE_MUTATION_CLIENT.load().then((m) => m.prefetchMutationCapture()),
+      () => subs.prefetch(),
+    ],
+    disposed
+  );
+}
+
 function PrefetchAfterOpening(props: {
   readonly installPerfAssertions: boolean;
   readonly onOpened: () => void;
@@ -99,27 +139,23 @@ function PrefetchAfterOpening(props: {
       if (!disposed) disposeGuards ??= guards.installDevPerfGuards(env.timers);
     });
   };
+  const warmTabs = createTabWarmer(
+    subs,
+    () => props.prewarmTabs,
+    () => disposed
+  );
   const runPrefetch = (): void => {
     if (disposed) return;
-    void Promise.allSettled([
-      ENGLISH_MESSAGES.load().then(({ messages }) => i18n.load('en', messages)),
-      pool.mutationRegistry(),
-      CREATE_MUTATION_CLIENT.load().then((m) => m.prefetchMutationCapture()),
-      subs.prefetch(),
-    ]).then(() => {
+    void prefetchInStages(warmTabs, pool, subs, () => disposed).then(() => {
+      if (disposed) return;
       reportAppPrefetched();
-      if (!disposed) props.onPrefetched();
+      props.onPrefetched();
     });
   };
   onSettled(() => {
     const start = (): void => {
       props.onOpened();
-      if (props.prewarmTabs) {
-        for (const route of subs.routes) {
-          if (route.tab)
-            void route.component.preload?.().catch(() => undefined);
-        }
-      }
+      void warmTabs();
       if (props.installPerfAssertions) installGuards();
       reportAppUsable();
     };
@@ -161,7 +197,7 @@ function useOriginAvailabilityLifecycle(
 }
 
 function StagedMount(props: { readonly children: JSX.Element }): JSX.Element {
-  return <OpeningStep>{props.children}</OpeningStep>;
+  return <OpeningStep afterReveal>{props.children}</OpeningStep>;
 }
 
 function ProductAppBody(props: {

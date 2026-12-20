@@ -1,3 +1,4 @@
+import { adultJourneyEntry } from '@libs/harness-ts/adult-journey-entry';
 import { wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { watchChromeFrames } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-frame-watch';
 import { watchChromeLayout } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-layout-watch';
@@ -31,10 +32,13 @@ export type LiveBrowserView = BunWebView &
   CdpSession &
   EventTarget & { readonly url: string };
 
+export { adultJourneyEntry };
+
 async function prepareLiveBrowserCdp(
   runCdp: CdpSession['cdp'],
   viewport: { readonly width: number; readonly height: number },
-  capture: 'phone' | 'desktop' | undefined
+  capture: 'phone' | 'desktop' | undefined,
+  webOrigin: string
 ): Promise<void> {
   if (capture) {
     await runCdp('Emulation.setDeviceMetricsOverride', {
@@ -45,6 +49,9 @@ async function prepareLiveBrowserCdp(
   }
   await runCdp('Page.addScriptToEvaluateOnNewDocument', {
     source: LIVE_CRASH_EVIDENCE_SCRIPT,
+  });
+  await runCdp('Page.addScriptToEvaluateOnNewDocument', {
+    source: adultJourneyEntry(webOrigin),
   });
   await runCdp('Network.enable');
 }
@@ -139,7 +146,7 @@ export async function openBrowserTab(
   const runCdp: CdpSession['cdp'] = (method, params) =>
     enqueueCdp(() => view.cdp(method, params));
   await view.navigate('about:blank');
-  await prepareLiveBrowserCdp(runCdp, viewport, capture);
+  await prepareLiveBrowserCdp(runCdp, viewport, capture, target.webOrigin);
   const layout = await watchViewLayout(view, runCdp, target.webOrigin);
   const frames = await watchViewFrames(
     view,

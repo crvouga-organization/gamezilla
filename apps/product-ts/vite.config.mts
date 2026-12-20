@@ -1,6 +1,10 @@
-// @io-wall-ok environment
+// @io-wall-ok environment filesystem
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { brandHtmlPlugin } from '@libs/product-brand-shared-ts/brand-html';
+import {
+  brandHtmlPlugin,
+  renderBrandHtml,
+} from '@libs/product-brand-shared-ts/brand-html';
 import {
   CLIENT_BOOT_ENTRIES,
   CLIENT_OPENING_GROUPS,
@@ -32,7 +36,7 @@ import { splitIllustrations } from '@pkgs/vite-workspace-resolver-server-ts/spli
 import { stageDynamicEntry } from '@pkgs/vite-workspace-resolver-server-ts/stage-dynamic-entry';
 import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
 import solid from '@solidjs/vite-plugin';
-import { defineConfig, type PluginOption } from 'vite';
+import { build, defineConfig, type Plugin, type PluginOption } from 'vite';
 
 const consoleDir = import.meta.dirname;
 const repoRoot = resolve(consoleDir, '../..');
@@ -62,12 +66,117 @@ const BOOT_LEAF_ENTRIES: readonly string[] = [
   '/ui-root-client-ts/src/icons.ts',
 ];
 
+function publicDocumentsDev(): Plugin {
+  return {
+    name: 'public-documents-dev',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use(async (request, response, next) => {
+        const path = request.url?.split('?')[0];
+        if (!path || !/^\/(play|privacy|terms|delete-account)$/.test(path))
+          return next();
+        try {
+          const mod = await server.ssrLoadModule(
+            '@libs/app-root-client-ts/public-documents'
+          );
+          const render: unknown = mod['publicDocuments'];
+          if (typeof render !== 'function')
+            throw new Error('Missing public documents');
+          const pages: unknown = render();
+          if (!pages || typeof pages !== 'object')
+            throw new Error('Missing public pages');
+          const html: unknown = Reflect.get(pages, path.slice(1) + '.html');
+          if (typeof html !== 'string') throw new Error('Missing public page');
+          response.setHeader('Content-Type', 'text/html; charset=utf-8');
+          response.end(html);
+        } catch (error) {
+          next(error);
+        }
+      });
+    },
+  };
+}
+
+async function standaloneBoard(entry: string): Promise<string> {
+  const result = await build({
+    configFile: false,
+    plugins: [solid()],
+    publicDir: false,
+    logLevel: 'error',
+    build: {
+      target: 'es2022',
+      write: false,
+      lib: { entry, name: 'LocalChess', formats: ['iife'] },
+      minify: true,
+    },
+  });
+  const output = Array.isArray(result) ? result[0] : result;
+  if (!output || !('output' in output) || output.output.length !== 1)
+    throw new Error('Local chess must build as one independent script');
+  const script = output.output[0];
+  if (
+    !script ||
+    script.type !== 'chunk' ||
+    script.imports.length ||
+    script.dynamicImports.length
+  )
+    throw new Error('Local chess must not import the account application');
+  return script.code;
+}
+
+function localChess(): Plugin {
+  const dir = resolve(repoRoot, 'pkgs/chess-board-root-client-ts');
+  const entry = resolve(dir, 'src/local-chess.ts');
+  const html = renderBrandHtml(
+    readFileSync(resolve(dir, 'src/local-chess.html'), 'utf8')
+  );
+  const license = readFileSync(
+    resolve(dir, 'node_modules/chess.js/LICENSE'),
+    'utf8'
+  );
+  return {
+    name: 'local-chess',
+    async buildStart() {
+      if (this.meta.watchMode) return;
+      const source = await standaloneBoard(entry);
+      this.emitFile({ type: 'asset', source, fileName: 'local-chess.js' });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'local-chess.html',
+        source: html,
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'chess-license.txt',
+        source: license,
+      });
+    },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = request.url?.split('?')[0];
+        if (path === '/local-chess.js') request.url = '/@fs/' + entry;
+        if (path !== '/local-chess' && path !== '/chess-license.txt')
+          return next();
+        response.setHeader(
+          'Content-Type',
+          path === '/local-chess'
+            ? 'text/html; charset=utf-8'
+            : 'text/plain; charset=utf-8'
+        );
+        response.end(path === '/local-chess' ? html : license);
+      });
+    },
+  };
+}
+
 function devPlugins(): PluginOption[] {
   return [
     compactDesignTokens(),
     splitIllustrations(),
     ...designSystem.plugins,
     brandHtmlPlugin(),
+    localChess(),
+    publicDocumentsDev(),
     artifactProtection(),
     offlinePlay(publicDir),
     feedbackDevPlugin({ repoRoot }),

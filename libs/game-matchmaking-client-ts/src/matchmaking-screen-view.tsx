@@ -408,6 +408,7 @@ function PlayPlace(
             when={props.match.online}
             fallback={
               <MultiplayerOfflineLine
+                finished={finalPosition()}
                 answering={props.game.draw === 'answer'}
               />
             }

@@ -1,6 +1,8 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { type KeyHint, KeyHints } from '@pkgs/ui-root-client-ts/key-hints';
+import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
+import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import {
   Narrative,
@@ -199,6 +201,52 @@ function gestureHint(wide: boolean, steering: boolean) {
 
 /** Connect the race state to the controls and instructions for the current participant. */
 export function TrailRace(props: TrailRaceProps): JSX.Element {
+  const scoring = createScreenSlot(() => props.scoring);
+  const cue = useUiCue();
+  let review: HTMLDivElement | undefined;
+  const reviewLabel = () => t`Review final score`;
+  function showReview() {
+    cue('choose');
+    review?.focus({ preventScroll: true });
+    review?.scrollIntoView({ block: 'start' });
+  }
+  return (
+    <div class={styles['race']}>
+      <div class={styles['stage']}>
+        <RaceTrack
+          {...props}
+          reviewLink={
+            <Show when={scoring.present()}>
+              <Phrase purpose="metadata">
+                <button
+                  type="button"
+                  class={styles['jump']}
+                  onClick={showReview}
+                >
+                  {reviewLabel()}
+                </button>
+              </Phrase>
+            </Show>
+          }
+        />
+      </div>
+      <Show when={scoring.present()}>
+        <div
+          ref={review}
+          tabindex={-1}
+          role="region"
+          aria-label={reviewLabel()}
+        >
+          {scoring.content()}
+        </div>
+      </Show>
+    </div>
+  );
+}
+
+function RaceTrack(
+  props: TrailRaceProps & { reviewLink: JSX.Element }
+): JSX.Element {
   const instructionsId = createUniqueId();
   const statusId = createUniqueId();
   const descriptionId = createUniqueId();
@@ -243,8 +291,9 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
         instructionsId={`${canSteerHere() ? instructionsId : statusId} ${descriptionId}`}
         testId={`${props.testId}-arena`}
       />
-      <ReplaySlider replay={props.replay} />
       <RaceInstructions
+        reviewLink={props.reviewLink}
+        replay={props.replay}
         controlled={controlled()}
         showKeys={plan().showKeys}
         steerable={steerable}
@@ -256,6 +305,8 @@ export function TrailRace(props: TrailRaceProps): JSX.Element {
 }
 
 function RaceInstructions(props: {
+  reviewLink: JSX.Element;
+  replay: TrailRaceProps['replay'];
   controlled: readonly Driver[];
   showKeys: boolean;
   steerable: (rider: Driver) => boolean;
@@ -265,9 +316,15 @@ function RaceInstructions(props: {
   return (
     <>
       <div class={styles['hint']}>
-        <Phrase purpose="metadata">
-          {gestureHint(props.showKeys, props.controlled.length > 0)}
-        </Phrase>
+        <Show
+          when={!props.replay}
+          fallback={<ReplaySlider replay={props.replay} />}
+        >
+          <Phrase purpose="metadata">
+            {gestureHint(props.showKeys, props.controlled.length > 0)}
+          </Phrase>
+        </Show>
+        {props.reviewLink}
       </div>
       <Show when={props.showKeys}>
         <SteeringKeys
@@ -325,6 +382,7 @@ function raceOverlay(race: TrailRaceProps) {
 }
 
 function ReplaySlider(props: Pick<TrailRaceProps, 'replay'>) {
+  const cue = useUiCue();
   return (
     <Show when={props.replay}>
       {(review) => (
@@ -340,6 +398,7 @@ function ReplaySlider(props: Pick<TrailRaceProps, 'replay'>) {
                 ? t`Final position`
                 : t`Frame ${review().value + 1} of ${review().max}`
             }
+            onChange={() => cue('tick')}
             onInput={(event) =>
               review().seek(event.currentTarget.valueAsNumber)
             }

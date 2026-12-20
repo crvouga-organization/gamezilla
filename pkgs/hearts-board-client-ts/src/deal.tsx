@@ -8,6 +8,7 @@ import {
   type CardTableProps,
   type CardTableSeat,
 } from '@pkgs/game-board-ui-client-ts/card-table';
+import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import './guide.css';
 import { createMemo, For, Show } from 'solid-js';
 import { createHeartsInput } from './input';
@@ -91,6 +92,7 @@ function MoonChoiceCard(props: {
   readonly testId: string;
   readonly prompt: MoonChoicePrompt;
 }) {
+  const cue = useUiCue();
   return (
     <section
       data-hearts-moon-choice=""
@@ -106,7 +108,10 @@ function MoonChoiceCard(props: {
           type="button"
           data-hearts-moon-btn="add"
           data-testid={props.prompt.addTestId}
-          onClick={() => props.prompt.onAdd()}
+          onClick={() => {
+            cue('choose');
+            props.prompt.onAdd();
+          }}
         >
           {props.prompt.addLabel}
         </button>
@@ -114,7 +119,10 @@ function MoonChoiceCard(props: {
           type="button"
           data-hearts-moon-btn="sub"
           data-testid={props.prompt.subTestId}
-          onClick={() => props.prompt.onSub()}
+          onClick={() => {
+            cue('choose');
+            props.prompt.onSub();
+          }}
         >
           {props.prompt.subLabel}
         </button>

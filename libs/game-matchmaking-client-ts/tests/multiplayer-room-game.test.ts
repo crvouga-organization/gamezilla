@@ -2,10 +2,12 @@ import { expect, test } from 'bun:test';
 import {
   awaitsMatchRoom,
   matchingMultiplayerRoomGame,
+  withRoom,
 } from '@libs/game-matchmaking-client-ts/multiplayer-room-game';
 import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
+import { MATCH } from './multiplayer-presentation-fixture';
 
 function liveRoom(id: string, revision: number): MatchRoomGame {
   return {
@@ -135,6 +137,69 @@ test('an old room cannot reopen an aborted game at the same move revision', () =
   expect(
     matchingMultiplayerRoomGame(current, liveRoom(current.id, 0))
   ).toBeNull();
+});
+
+test('a live checkpoint cannot reopen a completed game at the same move revision', () => {
+  const room = liveRoom('resignation', 2);
+  const result = { id: room.id, revision: 2, outcome: 'black' as const };
+  expect(matchingMultiplayerRoomGame(result, room)).toBeNull();
+  const finished = { ...room, outcome: result.outcome, reason: 'resignation' };
+  expect(matchingMultiplayerRoomGame(result, finished)).toBe(finished);
+  expect(matchingMultiplayerRoomGame(room, finished)).toBe(finished);
+});
+
+test('a room at the same move cannot undo synchronized decisions or setup progress', () => {
+  const row = {
+    ...MATCH,
+    revision: 0,
+    outcome: 'ongoing' as const,
+    setup_ready: 'white,black',
+    clock_at_ms: 123,
+    draw_offer_by: 'alice',
+    draw_votes: 'alice',
+  };
+  const room = {
+    ...liveRoom(row.id, 0),
+    setup_ready: 'white',
+    clock_at_ms: 0,
+    draw_offer_by: null,
+    draw_votes: null,
+  };
+  expect(withRoom(row, room)).toMatchObject({
+    draw_offer_by: 'alice',
+    draw_votes: 'alice',
+    setup_ready: 'white,black',
+    clock_at_ms: 123,
+  });
+  expect(
+    withRoom({ ...row, draw_offer_by: '' }, { ...room, draw_offer_by: 'alice' })
+      .draw_offer_by
+  ).toBe('');
+  expect(
+    withRoom(
+      { ...row, outcome: 'draw', rematch_offer_by: 'bob' },
+      { ...room, outcome: 'draw', rematch_offer_by: null }
+    ).rematch_offer_by
+  ).toBe('bob');
+  expect(withRoom(row, { ...room, revision: 1 }).draw_offer_by).toBeNull();
+});
+
+test('a room at the same move preserves synchronized pauses and resumed clock time', () => {
+  const row = {
+    ...MATCH,
+    outcome: 'ongoing' as const,
+    clock_at_ms: 100,
+    paused_at_ms: 200,
+  };
+  const playing = { ...liveRoom(row.id, row.revision), clock_at_ms: 100 };
+  expect(withRoom(row, playing).paused_at_ms).toBe(200);
+  const resumed = { ...row, paused_at_ms: null, clock_at_ms: 400 };
+  const paused = { ...playing, paused_at_ms: 200 };
+  expect(withRoom(resumed, paused).paused_at_ms).toBeNull();
+  expect(withRoom(resumed, playing).clock_at_ms).toBe(400);
+  const next = { ...playing, revision: row.revision + 1, clock_at_ms: 600 };
+  expect(withRoom(row, next).paused_at_ms).toBeNull();
+  expect(withRoom(row, next).clock_at_ms).toBe(600);
 });
 
 test('late room snapshots cannot reopen a settled result at the same move number', () => {

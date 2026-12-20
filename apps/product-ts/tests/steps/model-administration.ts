@@ -131,20 +131,18 @@ function followVisitor({
         pred: Boolean,
         maxMs: 10000,
       });
-      await w.s.until((s) => watchedScreen(s, id), {
-        pred: Boolean,
-        maxMs: 10000,
-      });
+      expect(await w.s.read(watchedScreen, id)).toBeNull();
     }),
     via(
       'The watched person moves around the app',
       'Observatory: Watching live',
       async () => {
         await w.s.apply(openAccount, 'bob');
-        await w.s.until((s) => watchedScreen(s, id), {
-          pred: (html) => html?.includes('Sign-in methods') === true,
+        await w.s.until((s) => watchedPlace(s, id), {
+          pred: (place) => place === 'Sign-in methods',
           maxMs: 10000,
         });
+        expect(await w.s.read(watchedScreen, id)).toBeNull();
         status.watched = true;
       }
     ),

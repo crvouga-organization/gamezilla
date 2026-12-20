@@ -38,7 +38,7 @@ export function liveSessionRunner(population: SyntheticPopulationPortFactory) {
       return {
         online: true as const,
         entry,
-        frame: shownFrame(session),
+        frame: entry.kind === 'synthetic' ? shownFrame(session) : null,
       };
     },
   });

@@ -50,9 +50,16 @@ async function seedCutoff(db: SqlClient): Promise<void> {
       ].map((row) => [row[0], row[1], row[2]])
     )}
   `);
+  await db.run(sql`
+    INSERT INTO chess_puzzle_interactions (id, owner_id, "at", activity_order)
+    VALUES
+      ('older-backfill', ${OWNER}, ${'2023-01-01T00:00:00.000Z'}, 0),
+      ('a-first', ${OWNER}, ${SEEN_AT}, 1),
+      ('z-last', ${OWNER}, ${SEEN_AT}, 2)
+  `);
 }
 
-test('the capped interaction history keeps the same prefix on Postgres and SQLite when a timestamp is missing', async () => {
+test('Postgres and SQLite cap history by sequence, then time for zero or missing sequences, with undated rows last', async () => {
   const sqlite = SqlClientImplBunSqlite.openMemory();
   const { sqlClient: postgres } = await createEmulatesPostgresTestClient(
     'interaction_at_order'
@@ -96,7 +103,8 @@ test('the capped interaction history keeps the same prefix on Postgres and SQLit
       (row) => String(row['id'])
     );
     expect(remoteIds).toEqual(localIds);
-    expect(remoteIds[0]).toBe('dated-0000');
+    expect(remoteIds.slice(0, 3)).toEqual(['z-last', 'a-first', 'dated-0000']);
+    expect(remoteIds.includes('older-backfill')).toBe(false);
     expect(remoteIds.includes('missing-at-a')).toBe(false);
   } finally {
     await sqlite.disconnect();

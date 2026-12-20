@@ -7,6 +7,20 @@ afterEach(cleanup);
 
 const answer = { ...GAME, draw: 'answer' } as const;
 
+test('an offline final board explains how to find another opponent', () => {
+  const view = mountScreen({ stage: 'playing', props: { game: GAME } });
+  const board = screen.getByTestId('slot-board');
+  view.set({ online: false });
+  view.set({ game: FINISHED });
+  expect(screen.getByTestId('multiplayer-offline')).toHaveTextContent(
+    'Connect to find an opponent.'
+  );
+  view.set({ online: true });
+  expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
+  expect(screen.getByTestId('slot-board')).toBe(board);
+  expect(view.props().commands.newOpponent).not.toHaveBeenCalled();
+});
+
 test.each(['accept', 'decline'] as const)(
   'a draw waits for an explicit %s after reconnecting',
   (response) => {

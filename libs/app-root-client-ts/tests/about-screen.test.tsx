@@ -39,3 +39,24 @@ test('AboutScreenView defaults platform to capitalized Web', () => {
   expect(screen.getByText('Web')).toBeTruthy();
   expect(screen.queryByText('web')).toBeNull();
 });
+
+test.each([
+  ['safety@example.test', 'mailto:safety@example.test'],
+  ['https://example.test/contact', 'https://example.test/contact'],
+])('safety reports preserve the published destination %s', (contact, href) => {
+  renderChrome(() => (
+    <AboutScreenView
+      version="1.0.0"
+      buildMode="production"
+      provenance={null}
+      securityContact={contact}
+      copy={() => Promise.resolve()}
+    />
+  ));
+  for (const name of [
+    /Report a player or content/,
+    /Report a security problem/,
+  ]) {
+    expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(href);
+  }
+});

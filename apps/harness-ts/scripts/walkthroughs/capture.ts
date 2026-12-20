@@ -2,6 +2,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { adultJourneyEntry } from '@libs/harness-ts/adult-journey-entry';
 import { ensureStackIdpAccounts } from '@libs/harness-ts/stack-idp-accounts';
 import type { Plan } from '@libs/walkthrough-harness-ts/director';
 import {
@@ -192,6 +193,7 @@ async function prepare(
     });
     contexts.push(ctx);
     ctx.setDefaultTimeout(25000);
+    await ctx.addInitScript({ content: adultJourneyEntry(d.stack.web) });
     await ctx.tracing.start({
       screenshots: false,
       snapshots: false,

@@ -43,3 +43,16 @@ test('rematch commands follow connectivity without losing the offered game', () 
     within(dialog).getByTestId('multiplayer-new-opponent')
   ).not.toHaveAttribute('disabled');
 });
+
+test('review stays anchored after the changing rematch choices', () => {
+  const view = mountScreen({ stage: 'finished', props: { game: FINISHED } });
+  const dialog = screen.getByRole('dialog', { name: 'Game over' });
+  const review = within(dialog).getByTestId('multiplayer-open-moves');
+  view.set({ game: { ...FINISHED, rematch: 'answer' } });
+  const opponent = within(dialog).getByTestId('multiplayer-new-opponent');
+  expect(within(dialog).getByTestId('multiplayer-open-moves')).toBe(review);
+  expect(opponent.compareDocumentPosition(review)).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING
+  );
+  expect(review).toHaveAttribute('data-kind', 'board-tool');
+});

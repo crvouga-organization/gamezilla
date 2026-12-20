@@ -32,6 +32,11 @@ test('the full runtime is prepared across turns before it is painted', async () 
   );
   expect(prepared).toBeGreaterThan(-1);
   expect(painted).toBeGreaterThan(prepared);
+  const replay = main.indexOf('wallTimers.setTimeout(replay, 0)');
+  expect(replay).toBeGreaterThan(painted);
+  expect(main.indexOf('dispatchPrefetchNow();', painted)).toBeGreaterThan(
+    replay
+  );
   expect(runtime.includes('stageFullRuntime')).toBe(true);
 });
 
@@ -90,26 +95,24 @@ function fakeNode(kind: string): FakeNode {
   };
 }
 
+function landingTemplate(kind: string) {
+  return {
+    removed: false,
+    content: { cloneNode: () => fakeNode(kind) },
+    remove() {
+      this.removed = true;
+    },
+  };
+}
+
 function runLandingBoot(args: {
   readonly script: string;
   readonly pathname: string;
   readonly width: number;
   readonly savedAccountId?: string;
 }) {
-  const compact = {
-    removed: false,
-    content: { cloneNode: () => fakeNode('compact-fragment') },
-    remove() {
-      this.removed = true;
-    },
-  };
-  const wide = {
-    removed: false,
-    content: { cloneNode: () => fakeNode('wide-fragment') },
-    remove() {
-      this.removed = true;
-    },
-  };
+  const compact = landingTemplate('compact-fragment');
+  const wide = landingTemplate('wide-fragment');
   const startupShell = fakeNode('startup-shell');
   const inserted: FakeNode[] = [];
   const root = {
@@ -120,6 +123,10 @@ function runLandingBoot(args: {
     },
   };
   const doc = {
+    addEventListener(name: string, start: () => void) {
+      expect(name).toBe('online-play');
+      start();
+    },
     getElementById(id: string) {
       if (id === 'fresh-landing-compact') return compact;
       if (id === 'fresh-landing-wide') return wide;
@@ -272,4 +279,36 @@ test('starting the app early cancels the waiting timer', () => {
   const scene = idleBootScene(true);
   scene.idle.cancel();
   expect(scene.timers[0]?.cancelled).toBe(true);
+});
+
+test('the web entry waits for an online choice before reading preferences or account identifiers', () => {
+  const page = opening.render('');
+  expect(page).toContain('data-play-choice');
+  expect(page).toContain('data-online-choice disabled');
+  expect(page).toContain('href="/local-chess"');
+  const output = transformFreshLandingDocument(page, { compact: '', wide: '' });
+  const registered: string[] = [];
+  const document = {
+    addEventListener(name: string) {
+      registered.push(name);
+    },
+  };
+  let source = '';
+  new HTMLRewriter()
+    .on('script:not([src])', {
+      text(chunk) {
+        source += chunk.text;
+        if (chunk.lastInTextNode) {
+          runInNewContext(source, { document });
+          source = '';
+        }
+      },
+    })
+    .transform(page);
+  for (const tag of output.tags) {
+    if (tag.tag === 'script')
+      runInNewContext(String(tag.children), { document });
+  }
+  expect(registered.length).toBeGreaterThanOrEqual(2);
+  expect(registered.every((name) => name === 'online-play')).toBe(true);
 });

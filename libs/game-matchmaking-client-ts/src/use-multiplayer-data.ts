@@ -4,7 +4,6 @@ import {
   isFinished,
   MULTIPLAYER_GAME_COLUMNS,
 } from '@libs/game-matchmaking-shared-ts/game-state';
-import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
@@ -18,6 +17,7 @@ import { type Accessor, createEffect, createMemo } from 'solid-js';
 import {
   awaitsMatchRoom,
   matchingMultiplayerRoomGame,
+  withRoom,
 } from './multiplayer-room-game';
 import {
   applyOptimisticGame,
@@ -46,19 +46,6 @@ export type MultiplayerRatingRow = {
 const GAME_COLUMNS = idents(
   MULTIPLAYER_GAME_COLUMNS.map((column) => `g.${column}`)
 );
-
-function withRoom(
-  row: MultiplayerGame,
-  candidate: MatchRoomGame | null
-): MultiplayerGame {
-  const room = matchingMultiplayerRoomGame(row, candidate);
-  if (row.outcome !== 'ongoing' && room?.outcome === 'ongoing') return row;
-  if (room === null) return row;
-  const defined = Object.fromEntries(
-    Object.entries(room).filter(([, value]) => value !== undefined)
-  );
-  return { ...row, ...defined };
-}
 
 export function useMultiplayerScopeQueries(
   myId: Accessor<string>,

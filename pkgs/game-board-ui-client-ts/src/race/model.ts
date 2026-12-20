@@ -1,4 +1,5 @@
 import type { LayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
+import type { JSX } from '@solidjs/web';
 import type {
   ArcadePanel,
   TrailCrash,
@@ -46,6 +47,7 @@ export type RaceSummary = {
   readonly detail?: string | undefined;
 };
 export type TrailRaceProps = {
+  readonly scoring?: JSX.Element;
   readonly replay?:
     | {
         readonly max: number;

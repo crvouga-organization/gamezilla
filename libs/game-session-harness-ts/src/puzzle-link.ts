@@ -75,6 +75,8 @@ export const openPuzzleLink = scenarioAction({
     if (actor === undefined) throw new Error(`${actorId} has no device`);
     await actor.openLink(path);
     await s.session.waitForIdle();
+    const ui = await actorUi(s, actorId);
+    await ui.get(Handles.bootLoading).expect.hidden({ timeoutMs: WAIT_MS });
   },
 });
 

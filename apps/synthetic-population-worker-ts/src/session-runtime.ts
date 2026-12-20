@@ -40,6 +40,7 @@ export class SessionRuntime {
   private checkpoint: Checkpoint;
   private recovering = false;
   private action: string | null = null;
+  private emptyInspectionAt: string | null = null;
   private inspectionAt: string | null = null;
   private restoring: Promise<void> | null = null;
   private actions: Inspection['actions'] = [];
@@ -301,28 +302,42 @@ export class SessionRuntime {
       error: null,
     });
   }
-  private async inspectAndCommands(): Promise<void> {
+  private sendRequestedInspection(): void {
     const instance = this.instance;
     const behavior = this.behavior;
     if (instance === null || behavior === null) return;
     const requestedAt = this.renewal?.inspectionRequestedAt ?? null;
     if (requestedAt !== null && requestedAt !== this.inspectionAt) {
-      this.inspectionAt = requestedAt;
-      const snapshot = behavior.actor.getSnapshot();
-      this.ports.send({
-        type: 'inspection',
-        requestedAt,
-        snapshot: {
-          ...sanitizeDomSnapshot(document, this.secrets()),
-          capturedAtMs: this.ports.clock.now(),
-          generation: this.assignment.lease.generation,
-          route: instance.route(),
-          state: JSON.stringify(snapshot.value),
-          transitions: BEHAVIOR_EVENTS.filter((type) => snapshot.can({ type })),
-          actions: this.actions,
-        },
-      });
+      const view = sanitizeDomSnapshot(document, this.secrets());
+      if (
+        view.controls.length === 0 &&
+        this.emptyInspectionAt !== requestedAt
+      ) {
+        this.emptyInspectionAt = requestedAt;
+      } else {
+        this.emptyInspectionAt = null;
+        this.inspectionAt = requestedAt;
+        const snapshot = behavior.actor.getSnapshot();
+        this.ports.send({
+          type: 'inspection',
+          requestedAt,
+          snapshot: {
+            ...view,
+            capturedAtMs: this.ports.clock.now(),
+            generation: this.assignment.lease.generation,
+            route: instance.route(),
+            state: JSON.stringify(snapshot.value),
+            transitions: BEHAVIOR_EVENTS.filter((type) =>
+              snapshot.can({ type })
+            ),
+            actions: this.actions,
+          },
+        });
+      }
     }
+  }
+  private async inspectAndCommands(): Promise<void> {
+    this.sendRequestedInspection();
     for (const command of this.renewal?.commands ?? []) {
       if (command.command === 'restart')
         await this.recover(new Error('Administrative restart'));

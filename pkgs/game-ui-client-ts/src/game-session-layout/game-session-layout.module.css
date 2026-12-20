@@ -58,7 +58,7 @@
 [data-game-column]:has(> [data-game-fixed][data-puzzle-attempt])
   > [data-game-heading][data-component][data-keep-title]:first-child {
   flex-flow: row wrap;
-  place-content: center flex-start;
+  place-content: flex-start;
   align-items: center;
   & > [data-game-facts] {
     display: contents;

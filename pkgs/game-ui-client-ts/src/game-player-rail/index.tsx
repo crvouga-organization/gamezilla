@@ -1,5 +1,6 @@
 import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
+import { createScrollStop } from '@pkgs/ui-root-client-ts/scroll-frame';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
@@ -158,6 +159,7 @@ function ChipFace(props: {
   readonly chip: GamePlayerChipProps;
   readonly slots: ChipSlots;
 }): JSX.Element {
+  const scroll = createScrollStop(undefined, () => !props.chip.onPress);
   const out = (): boolean => props.chip.state?.kind === 'out';
   return (
     <>
@@ -184,6 +186,8 @@ function ChipFace(props: {
         </span>
         <span
           class={`box flex-row flex-wrap items-center gap-1 min-w-0 ${styles['chipFacts']}`}
+          ref={scroll.ref}
+          tabindex={scroll.tabIndex()}
           data-has-state={props.chip.state != null ? 'true' : undefined}
         >
           <Show when={props.chip.stat}>
