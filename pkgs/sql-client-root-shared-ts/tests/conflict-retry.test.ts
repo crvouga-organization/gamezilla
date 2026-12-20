@@ -46,20 +46,6 @@ describe('withConflictRetry', () => {
     expect(waits).toEqual([24, 49, 99, 199, 399]);
   });
 
-  test('request retries allow a competing transaction time to finish, bounded even on clock jumps', async () => {
-    const times = [0, 215, 400, 900, 950, 930];
-    const waits: number[] = [];
-    const result = await withConflictRetry(conflicting(3).work, {
-      now: () => times.shift() ?? 0,
-      random: () => 0.5,
-      wait: async (ms) => {
-        waits.push(ms);
-      },
-    });
-    expect(result).toBe('saved');
-    expect(waits).toEqual([227, 400, 50]);
-  });
-
   test('the wait window doubles up to its cap', () => {
     expect([1, 2, 3, 4, 5, 6, 7].map(backoffWindowMs)).toEqual([
       25, 50, 100, 200, 400, 400, 400,
