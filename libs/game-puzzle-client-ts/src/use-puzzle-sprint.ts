@@ -161,8 +161,9 @@ export function usePuzzleSprint(
   const { active, remaining, end } =
     mode === 'timed' ? useCountdown(summarize) : useUntimed(summarize);
   const advance = (outcome: Outcome) => {
-    if (!active() || !shown || current() !== shown) return;
+    if (!shown || current() !== shown) return;
     attempts.push({ outcome, puzzle: shown });
+    if (!active()) return;
     if (mode !== 'timed' && outcome === 'wrong') return end();
     const solved = progress().solved + (outcome === 'solved' ? 1 : 0);
     if (mode === 'survival' && outcome === 'solved') recordStreak?.(solved);
@@ -181,9 +182,9 @@ export function usePuzzleSprint(
       feedback.onCorrectMove();
       return;
     }
+    advance(outcome);
     if (outcome === 'solved') feedback.onSolved();
     if (outcome === 'wrong') feedback.onWrongMove();
-    advance(outcome);
   };
   return {
     remaining,
@@ -192,7 +193,7 @@ export function usePuzzleSprint(
     end,
     mode,
     skip: () => {
-      if (mode === 'timed') advance('skipped');
+      if (mode === 'timed' && active()) advance('skipped');
     },
     solved: () => progress().solved,
     previous: () => progress().previous,
