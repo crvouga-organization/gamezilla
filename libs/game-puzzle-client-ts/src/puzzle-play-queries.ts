@@ -4,6 +4,10 @@ import {
   type PuzzleInteractionKind,
   type PuzzleInteractionRow,
 } from '@libs/game-puzzle-shared-ts/interaction-entities';
+import {
+  CHESS_PUZZLE_INTERACTION_LIMIT,
+  newestPuzzleInteractions,
+} from '@libs/game-puzzle-shared-ts/interactions-query';
 import { puzzleNamespaceCondition } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
@@ -79,8 +83,6 @@ type PuzzleEntityRow = {
   readonly rating_deviation: number | null;
   readonly themes: unknown;
 };
-
-const INTERACTION_HISTORY_LIMIT = 5000;
 
 const PUZZLE_BY_ID_QUERY_NAME = 'chessPuzzleById';
 
@@ -184,8 +186,8 @@ export function usePuzzleInteractions(puzzleId: Accessor<string>): {
       FROM chess_puzzle_interactions
       WHERE owner_id = ${myId()}
         AND puzzle_id = ${puzzleId()}
-      ORDER BY activity_order DESC NULLS LAST, "at" DESC NULLS LAST, id DESC
-      LIMIT ${INTERACTION_HISTORY_LIMIT}
+      ORDER BY ${newestPuzzleInteractions}, id DESC
+      LIMIT ${CHESS_PUZZLE_INTERACTION_LIMIT}
     `;
   const { rows, isLoading } = createQuery(query);
   return {
@@ -213,8 +215,8 @@ export function usePuzzleAllInteractions(): {
       FROM chess_puzzle_interactions
       WHERE owner_id = ${myId()}
         AND ${puzzleNamespaceCondition(namespace, 'puzzle_id')}
-      ORDER BY activity_order DESC NULLS LAST, "at" DESC NULLS LAST, id ASC
-      LIMIT ${INTERACTION_HISTORY_LIMIT}
+      ORDER BY ${newestPuzzleInteractions}, id ASC
+      LIMIT ${CHESS_PUZZLE_INTERACTION_LIMIT}
     `;
   const { rows, isLoading } = createQuery(query);
   return {
