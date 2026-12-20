@@ -18,6 +18,12 @@ import { createSignal, onCleanup } from 'solid-js';
 import { useGameSessionCan } from './use-game-session-can';
 import type { StandingsProps } from './weekly-route';
 
+function refusal(operation: TournamentRequest['operation']) {
+  return operation === 'pause' || operation === 'resume'
+    ? t`Pairings changed. Check your seat and the Arena timer before trying again.`
+    : t`Could not update this tournament. Check the roster and space permissions, then try again.`;
+}
+
 function useCurrentFixture() {
   const playing = useSpaceRoomSelector((state) => {
     const game = GameSessionsAttr.from(state).current;
@@ -61,10 +67,7 @@ export function useTournamentActions(props: StandingsProps) {
         .wait({ timeoutMs: 15000 });
       if (!left && result.kind === 'committed' && payload.operation === 'pair')
         props.onPlayFriends?.();
-      if (result.kind === 'refused')
-        setError(
-          t`Could not update this tournament. Check the roster and space permissions, then try again.`
-        );
+      if (result.kind === 'refused') setError(refusal(payload.operation));
       if (result.kind === 'unknown')
         setError(
           t`Update unconfirmed. Check the latest standings before retrying.`

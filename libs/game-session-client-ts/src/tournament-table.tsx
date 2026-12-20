@@ -50,6 +50,12 @@ type TableProps = {
 };
 function arenaStatus(table: TableProps) {
   if (table.closed) return t`Final standings`;
+  if (
+    !table.expired &&
+    !table.scores.fixtures.some((f) => !f.game) &&
+    table.scores.players.some((p) => p.paused)
+  )
+    return t`Waiting for players to resume pairings`;
   if (!table.expired) return t`In progress`;
   return table.live ? t`Last game in progress` : t`Final standings`;
 }
@@ -97,13 +103,15 @@ function Overview(props: {
   closed: boolean;
   scores: Scores;
 }) {
+  const arenaProgress = () => {
+    if (props.player.withdrawn) return t`Withdrawn`;
+    if (props.closed) return null;
+    if (props.player.paused) return t`Pairings paused`;
+    if (!props.pending) return t`Waiting for a turn`;
+    return props.live ? t`Playing now` : t`Next game`;
+  };
   const progress = () => {
-    if (props.arena) {
-      if (props.player.withdrawn) return t`Withdrawn`;
-      if (props.closed) return null;
-      if (!props.pending) return t`Waiting for a turn`;
-      return props.live ? t`Playing now` : t`Next game`;
-    }
+    if (props.arena) return arenaProgress();
     if (props.scores.byes.includes(props.player.person))
       return t`Bye this round (+3)`;
     if (props.closed) return t`${props.pending} unplayed`;
@@ -303,6 +311,10 @@ function Rankings(page: { table: TableProps }) {
               <>
                 #{player.rank} · <Names players={[player.person]} />
                 {player.person === props.me ? ' · ' + t`You` : ''}
+                <Show when={player.paused && !props.expired}>
+                  {' · '}
+                  <Trans>Pairings paused</Trans>
+                </Show>
                 <Show when={player.withdrawn}>
                   {' · '}
                   <Trans>Withdrawn</Trans>

@@ -1,3 +1,4 @@
+import { shortRoster } from '@libs/game-session-shared-ts/arena-membership';
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import {
   type Tournament,
@@ -178,15 +179,6 @@ function CloseTournament(props: {
         />
       </Show>
     </Show>
-  );
-}
-
-function shortRoster(entry: Tournament | undefined) {
-  return (
-    !!entry &&
-    entry.first !== null &&
-    entry.format === 'arena' &&
-    entry.players.length - (entry.withdrawals?.length ?? 0) < entry.seats
   );
 }
 

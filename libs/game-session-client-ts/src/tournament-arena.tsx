@@ -1,4 +1,7 @@
-import { assignedToArena } from '@libs/game-session-shared-ts/arena-membership';
+import {
+  arenaPaused,
+  assignedToArena,
+} from '@libs/game-session-shared-ts/arena-membership';
 import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
 import type { Tournament } from '@libs/game-session-shared-ts/space-tournament';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
@@ -83,35 +86,36 @@ export function ArenaTime(props: {
   );
 }
 
+type ArenaActions = Pick<Actions, 'send' | 'disabled'>;
+
 export function ArenaWithdrawal(props: {
   entry: Tournament;
   me: string;
-  actions: Actions;
+  actions: ArenaActions;
 }) {
   const reserved = useSpaceRoomSelector((state) =>
     assignedToArena(GameSessionsAttr.from(state).current, props.entry, props.me)
   );
   const [confirm, ask] = createSignal<string>();
-  const canLeave = () =>
+  const eligible = () =>
     props.entry.players.includes(props.me) &&
     !props.entry.withdrawals?.some((w) => w.person === props.me) &&
     !reserved();
-  const send = () => {
+  const paused = () => arenaPaused(props.entry, props.me);
+  const withdraw = () => {
     ask(undefined);
     void props.actions.send({ operation: 'withdraw', id: props.entry.id });
   };
   return (
-    <Show when={canLeave()}>
+    <Show when={eligible()}>
       <Show
         when={confirm() === props.entry.id}
         fallback={
-          <Action
-            purpose="support"
-            scope="item"
-            label={t`Withdraw from Arena`}
-            run={() => ask(props.entry.id)}
-            disabled={props.actions.disabled()}
-            dataSet={{ testid: 'tournament-arena-withdraw' }}
+          <PairingControls
+            entry={props.entry}
+            actions={props.actions}
+            paused={paused()}
+            requestWithdrawal={() => ask(props.entry.id)}
           />
         }
       >
@@ -125,18 +129,62 @@ export function ArenaWithdrawal(props: {
           purpose="support"
           scope="item"
           label={t`Confirm withdrawal`}
-          run={send}
+          run={withdraw}
           disabled={props.actions.disabled()}
           dataSet={{ testid: 'tournament-arena-confirm' }}
         />
         <Action
           purpose="support"
           scope="item"
-          label={t`Keep playing`}
+          label={paused() ? t`Stay in Arena` : t`Keep playing`}
           run={() => ask(undefined)}
           dataSet={{ testid: 'tournament-arena-stay' }}
         />
       </Show>
     </Show>
+  );
+}
+
+function PairingControls(props: {
+  entry: Tournament;
+  actions: ArenaActions;
+  paused: boolean;
+  requestWithdrawal: () => void;
+}) {
+  const changePairings = () => {
+    void props.actions.send({
+      operation: props.paused ? 'resume' : 'pause',
+      id: props.entry.id,
+      revision: props.entry.pauseRevision ?? 0,
+    });
+  };
+  return (
+    <>
+      <Narrative purpose="metadata" update="event">
+        {props.paused
+          ? t`Pairings paused. You keep your points and the Arena timer keeps running.`
+          : t`Pause pairings to take a break. You keep your points and the Arena timer keeps running.`}
+      </Narrative>
+      <Action
+        purpose="support"
+        scope="item"
+        label={props.paused ? t`Resume pairings` : t`Pause pairings`}
+        run={changePairings}
+        disabled={props.actions.disabled()}
+        dataSet={{
+          testid: props.paused
+            ? 'tournament-arena-resume'
+            : 'tournament-arena-pause',
+        }}
+      />
+      <Action
+        purpose="support"
+        scope="item"
+        label={t`Withdraw from Arena`}
+        run={props.requestWithdrawal}
+        disabled={props.actions.disabled()}
+        dataSet={{ testid: 'tournament-arena-withdraw' }}
+      />
+    </>
   );
 }

@@ -29,10 +29,32 @@ type Entrant = {
   meetings: Map<string, { count: number; lastSeat: number }>;
 };
 
-function matchesOpening(active: Entrant[], openingDuels: string[][]) {
-  return openingDuels.every((table, index) =>
-    duel(active.length, index).every((i, seat) => active[i]?.id === table[seat])
-  );
+function duelSchedules(maxSize: number) {
+  const slotsBySize = new Map<number, Map<number, string>>();
+  for (let size = 2; size <= maxSize; size++) slotsBySize.set(size, new Map());
+  let game = 0;
+  function played(table: readonly string[]) {
+    for (const [size, slots] of slotsBySize) {
+      for (const [seat, slot] of duel(size, game).entries()) {
+        const player = present(table[seat], 'duelist');
+        if (slots.has(slot) && slots.get(slot) !== player) {
+          slotsBySize.delete(size);
+          break;
+        }
+        slots.set(slot, player);
+      }
+    }
+    game++;
+  }
+  function next(active: Entrant[]) {
+    const slots = slotsBySize.get(active.length);
+    if (!slots) return;
+    for (const [slot, player] of slots) if (active[slot]?.id !== player) return;
+    return duel(active.length, game).map(
+      (i) => present(active[i], 'entrant').id
+    );
+  }
+  return { next, played };
 }
 
 function tableOrders(roster: Entrant[], seats: number) {
@@ -119,30 +141,22 @@ export function createArenaRotation(players: readonly string[], seats: number) {
     meetings: new Map(),
   }));
   const orders = tableOrders(roster, seats);
-  const openingDuels: string[][] = [];
-  const gamesUntilEveryonePlays = Math.ceil(roster.length / seats);
-  let game = 0;
-  function next(withdrawn: readonly string[] = []) {
-    if (seats === 2) {
-      const active = withdrawn.length
-        ? roster.filter((p) => !withdrawn.includes(p.id))
-        : roster;
+  const schedules = seats === 2 ? duelSchedules(roster.length) : undefined;
+  function next(excluded: readonly string[] = []) {
+    if (schedules) {
+      const active = roster.filter((p) => !excluded.includes(p.id));
       if (active.length < 2) return [];
-      if (!withdrawn.length || matchesOpening(active, openingDuels))
-        return duel(active.length, game).map(
-          (i) => present(active[i], 'entrant').id
-        );
+      const scheduled = schedules.next(active);
+      if (scheduled) return scheduled;
     }
-    if (!withdrawn.length) return nextTable(orders);
+    if (!excluded.length) return nextTable(orders);
     return nextTable(
-      orders.filter((table) => table.every((p) => !withdrawn.includes(p.id)))
+      orders.filter((table) => table.every((p) => !excluded.includes(p.id)))
     );
   }
 
   function played(ordered: readonly string[]) {
-    if (seats === 2 && game < gamesUntilEveryonePlays)
-      openingDuels.push([...ordered]);
-    game++;
+    schedules?.played(ordered);
     for (const [seat, id] of ordered.entries()) {
       const player = present(
         roster.find((p) => p.id === id),

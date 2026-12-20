@@ -171,6 +171,98 @@ test.each([3, 4, 5, 6, 7, 8])(
   }
 );
 
+function checkReturn(players: string[], withdrawn: string[], pause: number) {
+  const roster = [...players, ...withdrawn];
+  const draw = createArenaRotation(roster, 2);
+  const replay = createArenaRotation(roster, 2);
+  const previous = new Map<string, string[]>();
+  const appearances = new Map(players.map((id) => [id, 0]));
+  function play(paused: string[] = []) {
+    const excluded = [...withdrawn, ...paused];
+    const table = excluded.length ? draw.next(excluded) : draw.next();
+    expect(table).toEqual(replay.next(excluded));
+    expect(table).toHaveLength(2);
+    const pair = table.toSorted().join('');
+    const prior = previous.get(pair);
+    if (prior) expect(table).toEqual(prior.toReversed());
+    previous.set(pair, table);
+    for (const id of table) {
+      expect(excluded).not.toContain(id);
+      appearances.set(id, present(appearances.get(id), 'player') + 1);
+    }
+    draw.played(table);
+    replay.played([...table]);
+    return pair;
+  }
+  for (let game = 0; game < Math.ceil(roster.length / 2); game++) play();
+  for (let game = 0; game < pause; game++) {
+    draw.next();
+    play(players.slice(0, 1));
+  }
+  const pairs = pairCounts(players).size;
+  const after = new Set<string>();
+  for (let game = 1; game <= pairs * 3; game++) {
+    after.add(play());
+    if (game >= 2 * pause)
+      expect(spread([...appearances.values()])).toBeLessThanOrEqual(1);
+  }
+  expect(after.size).toBe(pairs);
+}
+
+test.each([3, 4, 5, 6, 7, 8])(
+  'all %i duelists meet after a pause and reverse seats on every rematch',
+  (size) => {
+    const players = roster.slice(0, size);
+    for (let pause = 1; pause <= 4; pause++) {
+      checkReturn(players, [], pause);
+      if (size < 8) checkReturn(players, ['X'], pause);
+    }
+  }
+);
+
+test.each([2, 3, 4])(
+  'too few active players pause a %i-seat draw without advancing it',
+  (seats) => {
+    const draw = createArenaRotation(roster, seats);
+    const expected = createArenaRotation(roster, seats);
+    for (let game = 0; game < 12; game++) {
+      expect(draw.next(roster.slice(seats - 1))).toEqual([]);
+      expect(draw.next(roster)).toEqual([]);
+      const table = draw.next();
+      expect(table).toEqual(expected.next());
+      draw.played(table);
+      expected.played(table);
+    }
+  }
+);
+
+test.each([2, 3, 4])(
+  'a %i-seat draw rebalances overlapping pauses from played tables alone',
+  (seats) => {
+    const draw = createArenaRotation(roster, seats);
+    const replay = createArenaRotation(roster, seats);
+    const appearances = new Map(roster.map((id) => [id, 0]));
+    function play(excluded: string[]) {
+      const table = draw.next(excluded);
+      expect(table).toHaveLength(seats);
+      for (const id of table) {
+        expect(excluded).not.toContain(id);
+        appearances.set(id, present(appearances.get(id), 'player') + 1);
+      }
+      draw.played(table);
+      replay.played([...table]);
+    }
+    for (const paused of ['ZA', 'Z', 'G', 'AB', '', 'ZFG', 'G'])
+      play([...paused]);
+    for (let game = 0; game < 24; game++) {
+      expect(draw.next()).toEqual(replay.next());
+      play([]);
+      if (game >= roster.length)
+        expect(spread([...appearances.values()])).toBeLessThanOrEqual(1);
+    }
+  }
+);
+
 test('invalid rosters and seat counts yield no draw', () => {
   for (const seats of [0, 1, 2.5, 5])
     expect(createArenaRotation(roster, seats).next()).toEqual([]);

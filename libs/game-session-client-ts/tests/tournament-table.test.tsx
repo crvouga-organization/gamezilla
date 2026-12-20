@@ -48,6 +48,7 @@ function mount(event: Tournament, me: string, history: GameSession[] = []) {
     <TournamentTable
       me={me}
       scores={table()}
+      arena={event.format === 'arena'}
       closed={event.limit !== null}
       pair={
         event.limit === null ? (players) => paired.push(players) : undefined
@@ -165,4 +166,21 @@ test('closed tournaments label unplayed games and retain replays', () => {
   expect(screen.queryByText('Invite players and set up game')).toBeNull();
   click('fixture');
   expect(opened).toEqual([draw]);
+});
+
+test('paused entrants stay ranked and a short table waits for their return', () => {
+  const arena = { ...cup, format: 'arena' as const, players: ['alice', 'bob'] };
+  const { update } = mount(
+    { ...arena, pauses: [{ person: 'bob', first: 0, limit: null }] },
+    'alice'
+  );
+  expect(rankings().join(' ')).toContain('Pairings paused');
+  const status = () => screen.getByTestId('tournament-status').textContent;
+  expect(status()).toContain('Waiting for players to resume pairings');
+  expect(rows('pairing')).toHaveLength(0);
+  update(scores(arena));
+  flush();
+  expect(rankings().join(' ')).not.toContain('Pairings paused');
+  expect(status()).toContain('In progress');
+  expect(rows('pairing')).toHaveLength(1);
 });

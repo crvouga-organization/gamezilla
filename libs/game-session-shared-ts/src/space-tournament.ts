@@ -14,6 +14,7 @@ import {
 import * as z from 'zod';
 import {
   assignedToArena,
+  changeArenaPause,
   withdrawArena,
   withinArena,
 } from './arena-membership';
@@ -85,6 +86,13 @@ const request = z.union([
     .object({ operation: z.enum(['start', 'close']), id, expected: id })
     .strict(),
   z.object({ operation: z.enum(['join', 'leave', 'withdraw']), id }).strict(),
+  z
+    .object({
+      operation: z.enum(['pause', 'resume']),
+      id,
+      revision: z.number().int().nonnegative(),
+    })
+    .strict(),
 ]);
 export type TournamentRequest = z.infer<typeof request>;
 const index = z.number().int().nonnegative().nullable();
@@ -95,6 +103,18 @@ const tournament = z
     format,
     durationMinutes,
     endsAt: z.number().finite().optional(),
+    pauseRevision: z.number().int().nonnegative().optional(),
+    pauses: z
+      .array(
+        z
+          .object({
+            person: id,
+            first: z.number().int().nonnegative(),
+            limit: index,
+          })
+          .strict()
+      )
+      .optional(),
     withdrawals: z
       .array(
         z.object({ person: id, first: z.number().int().nonnegative() }).strict()
@@ -311,10 +331,25 @@ export function handleTournament(
   }
   if (!active || active.id !== choice.id)
     return refuseGameSession('tournament changed');
+  return updateTournament(state, active, ctx, choice);
+}
+
+function updateTournament(
+  state: RoomState,
+  active: Tournament,
+  ctx: GameCommandContext,
+  choice: Exclude<TournamentRequest, { operation: 'create' | 'pair' }>
+): HandleResult {
   if ('expected' in choice)
     return choice.expected === tournamentRevision(active)
       ? fence(state, active, choice.operation === 'start', ctx.ts)
       : refuseGameSession('tournament changed');
+  if ('revision' in choice) {
+    const update = changeArenaPause(state, active, ctx, choice);
+    return update
+      ? changed(update)
+      : refuseGameSession('Arena participation changed');
+  }
   if (choice.operation === 'withdraw') return leaveArena(state, active, ctx);
   return register(state, active, ctx.identity, choice.operation === 'join');
 }
@@ -346,12 +381,13 @@ export function tournamentForPairing(
 }
 
 export function tournamentRevision(
-  entry: Pick<Tournament, 'players' | 'first' | 'withdrawals'>
+  entry: Pick<Tournament, 'players' | 'first' | 'withdrawals' | 'pauseRevision'>
 ) {
   return JSON.stringify([
     entry.first,
     entry.players,
     ...(entry.withdrawals ?? []),
+    ...(entry.pauseRevision ? [entry.pauseRevision] : []),
   ]);
 }
 

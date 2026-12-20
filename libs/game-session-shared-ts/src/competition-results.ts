@@ -1,5 +1,5 @@
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { withinArena } from './arena-membership';
+import { arenaExcluded, arenaPaused, withinArena } from './arena-membership';
 import { createArenaRotation } from './arena-rotation';
 import {
   gameSessionOutcome,
@@ -304,11 +304,7 @@ function arenaFixtures(
   const games = eligibleGames(entry, sessions);
   const first = entry.first;
   const draw = (offset: number) =>
-    rotation.next(
-      entry.withdrawals
-        ?.filter((w) => w.first <= first + offset)
-        .map((w) => w.person)
-    );
+    rotation.next(arenaExcluded(entry, first + offset));
   for (const [offset, game] of games.entries()) {
     if (game.tournamentPairing !== entry.id || ids.has(game.id)) continue;
     const people = draw(offset);
@@ -370,6 +366,9 @@ function standingsSummary(
     fixtures,
     players: standings(table).map((player) => ({
       ...player,
+      ...(tournament.limit === null && arenaPaused(tournament, player.person)
+        ? { paused: true }
+        : {}),
       withdrawn: !!tournament.withdrawals?.some(
         (w) => w.person === player.person
       ),
