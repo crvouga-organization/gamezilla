@@ -19,7 +19,7 @@ export type EarlyPassOnResult =
 
 type RememberedJournal = {
   readonly events: Map<string, RememberedOutboxEvent>;
-  readonly inflight: Map<string, Promise<EarlyPassOnResult>>;
+  readonly inflight: Map<string, Promise<EarlyPassOnResult | undefined>>;
 };
 
 const remembered = new AsyncLocalStorage<RememberedJournal>();

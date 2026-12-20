@@ -40,20 +40,19 @@ export async function runOutboxDrainRound<T>(
     acquired.reconciledUntilMs === null
       ? startedMs - OUTBOX_RECONCILIATION_WINDOW_MS
       : acquired.reconciledUntilMs - OUTBOX_COMMIT_LAG_MS;
-  let value: T;
   try {
-    value = await run({ reconcileSinceMs });
+    const value = await run({ reconcileSinceMs });
+    const reconciled = !(await hasMissingDeliveries(deps.db, {
+      clock: deps.clock,
+      registry: deps.registry,
+      reconcileSinceMs,
+    }));
+    await releaseRound(deps, holder, reconciled ? startedMs : null);
+    return { ran: true, value };
   } catch (error) {
     await releaseRound(deps, holder, null).catch(() => undefined);
     throw error;
   }
-  const reconciled = !(await hasMissingDeliveries(deps.db, {
-    clock: deps.clock,
-    registry: deps.registry,
-    reconcileSinceMs,
-  }));
-  await releaseRound(deps, holder, reconciled ? startedMs : null);
-  return { ran: true, value };
 }
 
 async function acquireRound(
