@@ -181,6 +181,7 @@ function checkRoutes(definition: string, paths: number[][]) {
     expect(statistics?.(definition, applied.state)).toEqual({
       totalCells: 9,
       coveredCells: path.length,
+      fillPercent: Math.floor((100 * path.length) / 9),
       totalPairs: 1,
       connectedPairs: 1,
     });

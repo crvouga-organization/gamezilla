@@ -317,7 +317,16 @@ test.each([2, 3, 4] as const)(
       const final = ply === 6;
       const action = final ? 'pass;end:' + penalties.join(',') : 'pass';
       expect(decision.action).toBe(action);
-      expect(decision.hidden).toBe(hidden);
+      const revealed = present(decodeHidden(decision.hidden, seats), 'hidden');
+      const { archive, ...rest } = revealed;
+      const { archive: _none, ...original } = present(
+        decodeHidden(hidden, seats),
+        'original'
+      );
+      expect(rest).toEqual(original);
+      expect(archive).toEqual(
+        racks.map((rack, i) => (i === (ply - 1) % seats ? rack : ''))
+      );
       expect(
         rules.play(
           position,

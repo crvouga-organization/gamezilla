@@ -102,14 +102,7 @@ function readQuoridor(
   }
 }
 
-function playMove(
-  mode: QuoridorMode,
-  position: string,
-  action: string,
-  history?: string,
-  actions?: readonly string[]
-) {
-  const game = readQuoridor(mode, position, history, actions);
+function playMove(game: Quoridor | null, mode: QuoridorMode, action: string) {
   if (game === null) return null;
   const next = playQuoridor(game, action);
   if (next === null) return null;
@@ -142,7 +135,7 @@ export function createQuoridorRules(mode: QuoridorMode): GameRules {
     recognizes: (position) => readQuoridor(mode, position) !== null,
     initial: () => encodeQuoridor(newQuoridor(mode)),
     play: (position, action, history, actions) =>
-      playMove(mode, position, action, history, actions),
+      playMove(readQuoridor(mode, position, history, actions), mode, action),
     replay: (actions, ply) =>
       encodeQuoridor(replayQuoridor(mode, actions, ply)),
     legal(position) {

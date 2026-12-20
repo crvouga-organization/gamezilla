@@ -3,16 +3,16 @@ import { connectFourPresentation as ui } from '../src/connect-four-presentation'
 
 const draw = '151104336246566510422062333440311400225556';
 
-test('series ending on a non-clinching win describes the limit, even on a sparse board', () => {
+test('series ending on a non-clinching win describes the round limit, even on a sparse board', () => {
   const moves = [...(draw.repeat(7) + '0101010')];
   const position = 'c4:2:c72:' + moves.join(',');
   expect(ui.rulesDrawDescription?.(position)).toBe(
-    'Series limit reached. Game drawn.'
+    'Round limit reached. Series drawn.'
   );
-  expect(ui.endingDescription('series limit')).toBe(
-    'Series limit reached. Game drawn.'
+  expect(ui.endingDescription('round limit')).toBe(
+    'Round limit reached. Series drawn.'
   );
-  expect(ui.endingLabel('series limit')).toBe('series limit');
+  expect(ui.endingLabel('round limit')).toBe('round limit');
 });
 
 test('single-round limits and full boards remain distinct from unfinished or invalid games', () => {

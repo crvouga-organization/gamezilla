@@ -12,10 +12,7 @@ import {
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { chessCompanion } from '../src/chess-companion';
 import {
-  ACCOMPANIED_MOVES,
   chessStoryMoves,
-  FOLLOWED_MOVES,
-  REVIEWED_MOVES,
 } from '../src/chess-companion-demo.example';
 import { praiseRemarks } from '../src/chess-live-praise';
 import { slipRemarks } from '../src/chess-live-slips';

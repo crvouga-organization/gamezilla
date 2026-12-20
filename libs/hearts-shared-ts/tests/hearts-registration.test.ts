@@ -103,7 +103,7 @@ test('the public table leads with two of clubs after four valid passes and ignor
   for (const side of ['white', 'black', 'red', 'blue'] as const) {
     const hand = handOf(table, side);
     const offered = heartsHands.proposals(table.position, hand);
-    expect(offered).toHaveLength(5);
+    expect(offered).toHaveLength(11);
     expect(heartsHands.proposals(table.position, hand.slice(2))).toEqual([]);
     expect(pass(table, side, present(offered[0], 'pass'))).toBe(true);
   }
@@ -148,6 +148,7 @@ test('a complete single deal exports a public score sheet and assigns all 52 mov
   );
   expect(record.split('\n')).toEqual([
     '[Game "Hearts"]',
+    '[Clock "-"]',
     '[South "Amy"]',
     '[West "Ben"]',
     '[North "Cam"]',

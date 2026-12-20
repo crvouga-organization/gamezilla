@@ -536,7 +536,7 @@ test('a loaded game menu gains and loses related modes without reopening', async
     mode: { game: 'Crate Puzzle', name: 'Solo' },
     MainMenu: () => {
       mounts++;
-      return <GameSetupMode />;
+      return <GameSetupMode activity="vs-bot" />;
     },
   };
   const mounted = await mountSpaceGames({ online: true, game });

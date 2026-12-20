@@ -21,6 +21,7 @@ const board = Array.from({ length: 100 }, (_, n) =>
 );
 const offsets: Record<string, readonly (readonly [number, number])[]> = {
   single: [],
+  radar: [],
   row: [
     [-1, 0],
     [1, 0],
@@ -42,7 +43,7 @@ function attacker(fleet: string, powered: boolean) {
     enemy: occupancy(fleet),
     open: new Set(board),
     hits: 0,
-    powers: new Set(powered ? ['row', 'column', 'pulse'] : []),
+    powers: new Set(powered ? ['row', 'column', 'pulse', 'radar'] : []),
   };
 }
 type Attacker = ReturnType<typeof attacker>;
@@ -66,6 +67,24 @@ function outcome(side: Attacker, cell: string, reveal: boolean) {
   if (hull.some((at) => side.open.has(at))) return cell + ':hit';
   return cell + ':sunk:' + ship + (reveal ? ':' + hull.join('+') : '');
 }
+function around(anchor: { c: number; r: number }): string[] {
+  return [-1, 0, 1].flatMap((dc) =>
+    [-1, 0, 1].map((dr) => token({ c: anchor.c + dc, r: anchor.r + dr }))
+  );
+}
+function radarReading(side: Attacker, anchor: { c: number; r: number }) {
+  const cells = around(anchor);
+  const contacts = cells.filter((at) => side.enemy.has(at)).length;
+  return { cells, contacts };
+}
+function volley(side: Attacker, cells: readonly string[], mode: string) {
+  const shots: string[] = [];
+  for (const at of cells) {
+    if (side.open.has(at)) shots.push(outcome(side, at, mode === 'classic'));
+    if (side.hits === 17) break;
+  }
+  return shots;
+}
 function fire(side: Attacker, proposal: string, mode: string) {
   const [first, second] = proposal.split('/');
   const round = second ? present(first, 'power') : 'single';
@@ -74,11 +93,13 @@ function fire(side: Attacker, proposal: string, mode: string) {
   const adjacent = present(offsets[round], 'offsets').map(([dc, dr]) =>
     token({ c: c + dc, r: r + dr })
   );
+  const reading = round === 'radar' ? radarReading(side, { c, r }) : null;
   side.powers.delete(round);
-  const shots: string[] = [];
-  for (const at of [anchor, ...adjacent]) {
-    if (side.open.has(at)) shots.push(outcome(side, at, mode === 'classic'));
-    if (side.hits === 17) break;
+  const shots = volley(side, [anchor, ...adjacent], mode);
+  if (reading !== null) {
+    if (reading.contacts === 0)
+      for (const at of reading.cells) side.open.delete(at);
+    return mode + '/radar/' + shots.join('+') + '@' + reading.contacts;
   }
   return mode === 'classic'
     ? shots.join('')

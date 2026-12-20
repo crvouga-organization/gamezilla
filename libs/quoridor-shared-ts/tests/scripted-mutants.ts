@@ -100,15 +100,17 @@ const mutants: readonly Mutant[] = [
     ...paths,
     file: walls,
     id: 'ignore-trapped-opponents',
-    find: 'game.pawns.every((_, player) =>',
-    replace: 'game.pawns.some((_, player) =>',
+    find: 'Number.isFinite(quoridorDistance(next, player)) ? [] : [player]',
+    replace:
+      'Number.isFinite(quoridorDistance(next, player)) || player !== game.turn ? [] : [player]',
   },
   {
     ...paths,
     file: walls,
     id: 'ignore-fourth-route',
-    find: 'game.pawns.every((_, player) =>',
-    replace: 'game.pawns.slice(0,3).every((_, player) =>',
+    find: 'Number.isFinite(quoridorDistance(next, player)) ? [] : [player]',
+    replace:
+      'Number.isFinite(quoridorDistance(next, player)) || player > 2 ? [] : [player]',
   },
   {
     ...paths,
@@ -135,8 +137,8 @@ const mutants: readonly Mutant[] = [
     ...paths,
     file: geometry,
     id: 'route-to-wrong-hill',
-    find: 'hill: [40],',
-    replace: 'hill: [41],',
+    find: 'hill: [quoridorCenter(size)],',
+    replace: 'hill: [quoridorCenter(size) + 1],',
   },
   {
     ...inventory,
@@ -216,18 +218,20 @@ const mutants: readonly Mutant[] = [
     replace: 'before: encodeQuoridor(next)',
   },
   {
-    ...replay,
+    test,
+    evidence: /\(fail\) independent complete hill match/,
     file: geometry,
     id: 'miss-hill-victory',
-    find: '? cell === 40',
-    replace: '? cell === 39',
+    find: 'hill: [quoridorCenter(size)],',
+    replace: 'hill: [quoridorCenter(size) - 1],',
   },
   {
-    ...replay,
+    test,
+    evidence: /\(fail\) independent complete classic match/,
     file: geometry,
     id: 'miss-north-victory',
-    find: 'player === 0 ? 8 : 0',
-    replace: 'player === 0 ? 8 : 8',
+    find: '(size - 1) * size + column',
+    replace: '(size - 2) * size + column',
   },
 ];
 export const campaign = { entry: import.meta, mutants };

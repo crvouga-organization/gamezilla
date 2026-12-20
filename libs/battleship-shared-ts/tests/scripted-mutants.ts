@@ -7,6 +7,7 @@ const rules = 'libs/battleship-shared-ts/src/battleship-rules.ts';
 const fleet = 'libs/battleship-shared-ts/src/battleship-fleet.ts';
 const rounds = 'libs/battleship-shared-ts/src/battleship-rounds.ts';
 const position = 'libs/battleship-shared-ts/src/battleship-position.ts';
+const helpers = 'libs/battleship-shared-ts/src/position-helpers.ts';
 const test = 'tests/private-combat.test.ts';
 const privacy = {
   test,
@@ -46,6 +47,14 @@ const mutants: readonly Mutant[] = [
   {
     ...privacy,
     file: rules,
+    id: 'expose-fleet-on-single-miss',
+    find: "return shotAction({ cell: first, outcome: 'miss' });",
+    replace:
+      "return shotAction({ cell: first, outcome: 'miss' }) + ':' + fleet[0].bow + fleet[0].orientation;",
+  },
+  {
+    ...power,
+    file: rules,
     id: 'expose-fleet-on-miss',
     find: 'results.push(shotAction(shot));',
     replace:
@@ -55,15 +64,15 @@ const mutants: readonly Mutant[] = [
     ...privacy,
     file: rules,
     id: 'target-own-fleet',
-    find: 'parseFleet(setups[otherSide(battle.turn)])',
-    replace: 'parseFleet(setups[battle.turn])',
+    find: 'parseFleet(setups[otherSide(battle.turn)], boardFor(mode))',
+    replace: 'parseFleet(setups[battle.turn], boardFor(mode))',
   },
   {
-    ...privacy,
+    ...reveal,
     file: rules,
     id: 'share-opponent-shot-history',
-    find: 'const prior = battle.shots[battle.turn];',
-    replace: 'const prior = battle.shots[otherSide(battle.turn)];',
+    find: 'planned.cells,\n    battle.shots[battle.turn],',
+    replace: 'planned.cells,\n    battle.shots[otherSide(battle.turn)],',
   },
   {
     ...privacy,
@@ -104,33 +113,33 @@ const mutants: readonly Mutant[] = [
     ...opening,
     file: rounds,
     id: 'permit-repeated-target',
-    find: 'if (!isCell(cell) || targeted.has(cell)) return [];',
-    replace: 'if (!isCell(cell)) return [];',
+    find: 'if (!boardFor(mode).contains(cell) || targeted.has(cell)) return [];',
+    replace: 'if (!boardFor(mode).contains(cell)) return [];',
   },
   {
     ...opening,
     file: rounds,
     id: 'ignore-proposal-suffix',
-    find: 'isCell(cell) && !extra.length',
-    replace: 'isCell(cell)',
+    find: 'if (!round || !body || extra.length) return null;',
+    replace: 'if (!round || !body) return null;',
   },
   {
     ...power,
     file: rules,
     id: 'recharge-spent-power',
-    find: 'if (!availableRound(battle, round)) return null;',
+    find: 'if (!availableRound(battle, request.round)) return null;',
     replace: '',
   },
   {
     ...power,
     file: rounds,
     id: 'retarget-spent-neighbour',
-    find: 'at !== null && !targeted.has(at)',
-    replace: 'at !== null',
+    find: 'at !== null && boardFor(mode).contains(at) && !targeted.has(at)',
+    replace: 'at !== null && boardFor(mode).contains(at)',
   },
   {
     ...hull,
-    file: position,
+    file: helpers,
     id: 'reuse-sunken-hull-hit',
     find: 'for (const cell of shot.cells ?? []) unclaimed.delete(cell);',
     replace: '',
@@ -174,22 +183,22 @@ const mutants: readonly Mutant[] = [
     ...volley,
     file: position,
     id: 'replay-spent-power',
-    find: '!powers || state.spentSet.has(parsed.round)',
-    replace: '!powers',
+    find: 'return args.powers && !args.spent.has(args.round);',
+    replace: 'return args.powers;',
   },
   {
     ...ending,
     file: rules,
     id: 'continue-winning-volley',
-    find: 'if (hits.size === FLEET_CELL_COUNT) break;',
+    find: 'if (hits.size === fleet.reduce((n, ship) => n + ship.length, 0)) break;',
     replace: '',
   },
   {
     ...ending,
     file: rules,
     id: 'resolve-after-victory',
-    find: 'if (!battle || !request || battle.winner !== null) return null;',
-    replace: 'if (!battle || !request) return null;',
+    find: 'if (!request || battle.winner !== null) return null;',
+    replace: 'if (!request) return null;',
   },
   {
     ...ending,

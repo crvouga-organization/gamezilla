@@ -9,7 +9,11 @@ import {
   type Seat,
 } from '@libs/hearts-shared-ts/hearts-position';
 import { heartsHands } from '@libs/hearts-shared-ts/hearts-rules';
-import { takenPoints } from '@libs/hearts-shared-ts/hearts-tricks';
+import {
+  penaltyPointsTaken,
+  takenPoints,
+} from '@libs/hearts-shared-ts/hearts-tricks';
+import { DEFAULT_HEARTS_RULES } from '@libs/hearts-shared-ts/hearts-variants';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { SUITS_HANDS, suitsDealPlays } from './hearts-deals';
 import { newTable, play } from './hearts-table';
@@ -61,6 +65,7 @@ function checkSplitDeal(format: HeartsFormat) {
     for (const card of trick) {
       const current = present(decodeHearts(table.position), 'valid deal');
       expect(takenPoints(current)).toEqual(taken);
+      expect(penaltyPointsTaken(current)).toEqual(taken);
       expect(play(table, card)).toBe(true);
     }
     const winner = index === 0 ? 1 : 0;
@@ -159,4 +164,18 @@ test('opening proposals respect suit, point restrictions and a hand with no safe
     'QS',
     '9D',
   ]);
+});
+
+test('a rotating opening lead avoids hearts and the queen of spades when a clean card exists', () => {
+  const proposals = (hand: string) =>
+    heartsHands.proposals(
+      encodeHearts({
+        ...position('classic'),
+        rules: { ...DEFAULT_HEARTS_RULES, rotateLead: true },
+        plays: [],
+      }),
+      hand
+    );
+  expect(proposals('QS3D2H')).toEqual(['3D']);
+  expect(proposals('QS2H')).toEqual(['QS']);
 });

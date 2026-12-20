@@ -10,6 +10,7 @@ import {
 import { decodePosition, encodePosition } from '../src/word-tiles-position';
 import { WORD_TILES_RULES, wordTilesHands } from '../src/word-tiles-rules';
 import type { WordTilesSeatCount } from '../src/word-tiles-ruleset';
+import { tileSymbol } from '../src/word-tiles-tiles';
 import { hiddenWith, lexicon } from './word-tiles-fixtures';
 
 const variants = [2, 3, 4] as const;
@@ -88,11 +89,20 @@ function rackPoints(rack: readonly number[]) {
 
 function checkTransfer(
   before: HiddenState,
-  after: HiddenState,
+  received: HiddenState,
   seat: number,
   turn: Turn
 ) {
   const rack = present(before.racks[seat], 'active rack');
+  const turns = (before.archive?.[seat] ?? '').split('.').filter(Boolean);
+  const archive = before.racks.map((_, i) =>
+    i === seat
+      ? [...turns, rack.map(tileSymbol).join('')].join('.')
+      : (before.archive?.[i] ?? '')
+  );
+  expect(received.archive).toEqual(archive);
+  const { archive: _past, ...after } = received;
+  const { archive: _recorded, ...unchanged } = before;
   const replacement = before.bag.slice(0, turn.tiles.length);
   const remaining = rack.filter((id) => !turn.tiles.includes(id));
   const racks = before.racks.map((held, i) =>
@@ -109,7 +119,7 @@ function checkTransfer(
     expect([...after.bag].sort((a, b) => a - b)).toEqual(
       [...rest, ...turn.tiles].sort((a, b) => a - b)
     );
-  } else expect(after).toEqual(before);
+  } else expect(after).toEqual(unchanged);
   expect(
     [...after.board, ...after.bag, ...after.racks.flat()].sort((a, b) => a - b)
   ).toEqual(inventory);

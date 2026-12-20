@@ -6,6 +6,7 @@ test('Battleship privacy and move validation detect every scripted mutation', ()
   expect(verifyMutations(campaign)).toEqual(
     new Set([
       'expose-unsunk-ship',
+      'expose-fleet-on-single-miss',
       'expose-fleet-on-miss',
       'target-own-fleet',
       'share-opponent-shot-history',

@@ -20,13 +20,13 @@ import {
 import { salvoShotCount } from './battleship-salvo';
 import {
   blockedTargetCells,
+  hiddenHullsConsistent,
   positionMode,
   positionPrefix,
   sunkCellsConsistent,
   sunkCellsConsistentFromHits,
   updateUnclaimedHits,
 } from './position-helpers';
-import { hiddenHullsConsistent } from './hidden-hulls';
 import {
   BATTLESHIP_PREFIX,
   BATTLESHIP_REASON,

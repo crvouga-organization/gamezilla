@@ -214,7 +214,7 @@ test('every replay prefix preserves the mover and exact winner in north and east
         winner: won ? winner : null,
         reason: won ? reason : null,
       });
-      records.push({ before, after, label: action });
+      records.push({ action, before, after, label: action });
     }
     const final = prefix + actions.join(',');
     expect(rules.replay(actions, actions.length)).toBe(final);
@@ -333,7 +333,7 @@ function generatedMatch(
     const previous = game;
     game = modelStep(previous, action);
     const after = prefix + game.actions.join(',');
-    records.push({ before, after, label: action });
+    records.push({ action, before, after, label: action });
     const played = rules.play(
       before,
       action,

@@ -60,29 +60,60 @@ const mutants: readonly Mutant[] = [
   {
     ...split,
     id: 'charge-incomplete-trick',
-    find: 'if (trick.cards.length === 4) {',
-    replace: 'if (trick.cards.length >= 3) {',
+    find: 'if (trick.cards.length === 4) {\n      const winner = trickWinner(trick);\n      const points = trick.cards.reduce(',
+    replace:
+      'if (trick.cards.length >= 3) {\n      const winner = trickWinner(trick);\n      const points = trick.cards.reduce(',
+  },
+  {
+    ...split,
+    id: 'charge-incomplete-trick-in-taken-points',
+    find: 'if (trick.cards.length === 4) {\n      const winner = trickWinner(trick);\n      const points = trickPoints(',
+    replace:
+      'if (trick.cards.length >= 3) {\n      const winner = trickWinner(trick);\n      const points = trickPoints(',
   },
   {
     ...split,
     id: 'charge-leader-instead-of-winner',
-    find: 'const winner = trickWinner(trick);',
-    replace: 'const winner = trick.leader;',
+    find: 'const winner = trickWinner(trick);\n      const points = trick.cards.reduce(',
+    replace:
+      'const winner = trick.leader;\n      const points = trick.cards.reduce(',
+  },
+  {
+    ...split,
+    id: 'charge-leader-instead-of-winner-in-taken-points',
+    find: 'const winner = trickWinner(trick);\n      const points = trickPoints(',
+    replace: 'const winner = trick.leader;\n      const points = trickPoints(',
   },
   {
     ...split,
     id: 'overwrite-previous-tricks',
-    find: "present(taken[winner], 'taken[winner]') + points",
-    replace: 'points',
+    find: "        0\n      );\n      taken[winner] = present(taken[winner], 'taken[winner]') + points",
+    replace: '        0\n      );\n      taken[winner] = points',
+  },
+  {
+    ...split,
+    id: 'overwrite-previous-tricks-in-taken-points',
+    find: "trickPoints(trick.cards, rules);\n      taken[winner] = present(taken[winner], 'taken[winner]') + points",
+    replace: 'trickPoints(trick.cards, rules);\n      taken[winner] = points',
   },
   {
     ...moon,
+    id: 'charge-shooter-after-add',
+    find: 'return seat === shot.shooter ? 0 : swing;',
+    replace: 'return seat === shot.shooter ? swing : 0;',
+  },
+  {
+    ...moon,
+    test: 'tests/table-rules.test.ts',
+    evidence: /\(fail\) Spot Hearts prices every pip and awards the whole pot/,
     id: 'charge-shooter',
     find: 'seat === shooter ? 0 : total',
     replace: 'seat === shooter ? total : 0',
   },
   {
     ...moon,
+    test: 'tests/table-rules.test.ts',
+    evidence: /\(fail\) Spot Hearts prices every pip and awards the whole pot/,
     id: 'ignore-first-seat-moon',
     find: 'return shooter < 0',
     replace: 'return shooter <= 0',
@@ -104,8 +135,8 @@ const mutants: readonly Mutant[] = [
     ...ending,
     file: tricks,
     id: 'miss-exact-target',
-    find: 'score >= targetScore(format)',
-    replace: 'score > targetScore(format)',
+    find: 'score >= limit',
+    replace: 'score > limit',
   },
   {
     ...ending,
@@ -116,14 +147,25 @@ const mutants: readonly Mutant[] = [
   {
     ...ending,
     id: 'lose-tied-winners',
-    find: 'lowestSeats(ended.scores)',
-    replace: 'lowestSeats(ended.scores).slice(0, 1)',
+    find: "    label,\n    winners: ended.phase === 'done' ? lowestSeats(ended.scores) : null,",
+    replace:
+      "    label,\n    winners: ended.phase === 'done' ? lowestSeats(ended.scores).slice(0, 1) : null,",
+  },
+  {
+    ...ending,
+    test: 'tests/variants.test.ts',
+    evidence:
+      /\(fail\) a Player Choice moon that leaves lowest scores level names every tied seat/,
+    id: 'lose-tied-winners-after-moon-choice',
+    find: "(${effect})`,\n    winners: ended.phase === 'done' ? lowestSeats(ended.scores) : null,",
+    replace:
+      "(${effect})`,\n    winners: ended.phase === 'done' ? lowestSeats(ended.scores).slice(0, 1) : null,",
   },
   {
     ...opening,
     id: 'permit-any-opening-lead',
-    find: "if (firstTrick) return hand.filter((card) => card === '2C');",
-    replace: 'if (firstTrick) return [...hand];',
+    find: "if (!rules.rotateLead) return hand.filter((card) => card === '2C');",
+    replace: 'if (!rules.rotateLead) return [...hand];',
   },
   {
     ...opening,
@@ -133,9 +175,16 @@ const mutants: readonly Mutant[] = [
   },
   {
     ...opening,
+    evidence: /\(fail\) a rotating opening lead avoids hearts/,
     id: 'allow-opening-queen-discard',
-    find: ' && card !== QUEEN_OF_SPADES',
-    replace: '',
+    find: ' && card !== QUEEN_OF_SPADES\n    );\n    if (',
+    replace: '\n    );\n    if (',
+  },
+  {
+    ...opening,
+    id: 'allow-first-trick-queen-discard',
+    find: ' && card !== QUEEN_OF_SPADES\n  );\n  return safe',
+    replace: '\n  );\n  return safe',
   },
   {
     ...opening,
