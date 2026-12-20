@@ -96,6 +96,44 @@ test('two entrants swap every counted game and previews cannot change the draw',
   }
 });
 
+test.each([
+  ['ABCDEFG', 'A'],
+  ['ABCDEFGH', 'FB'],
+  ['ABCDEFGH', 'AHC'],
+])(
+  'duels on %s follow the remaining roster after pregame withdrawals of %s',
+  (ids, departures) => {
+    const players = [...ids];
+    const withdrawn = [...departures];
+    const active = players.filter((id) => !withdrawn.includes(id));
+    const rotation = createArenaRotation(players, 2);
+    const direct = createArenaRotation(active, 2);
+    const pairs = pairCounts(active).size;
+    expect(rotation.next()).toEqual(players.slice(0, 2));
+    for (let cycle = 0; cycle < 2; cycle++) {
+      const meetings = new Set<string>();
+      for (let game = 0; game < pairs; game++) {
+        const table = rotation.next(withdrawn);
+        expect(table).toEqual(direct.next());
+        meetings.add(table.toSorted().join(''));
+        rotation.played(table);
+        direct.played(table);
+      }
+      expect(meetings.size).toBe(pairs);
+    }
+  }
+);
+
+test('when an unseated player leaves mid-round, the others still get their first duel', () => {
+  const rotation = createArenaRotation([...'ABCDEFGH'], 2);
+  for (const pair of ['AB', 'CD']) {
+    const table = rotation.next(['H']);
+    expect(table).toEqual([...pair]);
+    rotation.played(table);
+  }
+  expect(rotation.next(['H', 'E']).toSorted()).toEqual(['F', 'G']);
+});
+
 test.each([3, 4, 5, 6, 7, 8])(
   'duels keep reversing rematches when a roster of %i shrinks',
   (size) => {

@@ -325,6 +325,7 @@ export function handleGameSessionChoice(
       reason: 'finished',
     });
   const reason = gameSessionRefusal(game, choice, ctx.identity, {
+    state,
     members,
     restricted: (a, b) => spaceMembersRestricted(state, a, b),
     awaySince: (person) => gameSessionAwaySince(state, person),

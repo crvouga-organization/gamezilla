@@ -76,6 +76,7 @@ function renderArenaSetup() {
         session={() =>
           setupProps({
             setup: expired() ?? setup,
+            canCreate: host(),
             play: { ...FRAME_NO_PLAY, canCancel: host() },
           })
         }

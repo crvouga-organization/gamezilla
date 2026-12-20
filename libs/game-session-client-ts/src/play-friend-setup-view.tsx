@@ -399,9 +399,11 @@ function FriendSeatsSection(props: {
 export function PlayFriendSetupPlace(props: {
   readonly session: FriendSetupProps;
 }): JSX.Element {
+  const expired = () =>
+    props.session.setup.start.reason?.kind === 'arena-expired';
   const lobbyStatus = () => {
     const current = props.session.status;
-    return current && props.session.setup.start.reason?.kind === 'arena-expired'
+    return current && expired()
       ? { ...current, ready: false, description: '' }
       : current;
   };
@@ -422,7 +424,11 @@ export function PlayFriendSetupPlace(props: {
         options={props.session.setup.options}
         onChoose={props.session.onChoose}
       />
-      <Show when={props.session.play.canCancel}>
+      <Show
+        when={
+          props.session.play.canCancel || (expired() && props.session.canCreate)
+        }
+      >
         <SetupDecision
           task="cancel"
           against="friends"

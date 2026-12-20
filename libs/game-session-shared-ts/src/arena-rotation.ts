@@ -29,6 +29,12 @@ type Entrant = {
   meetings: Map<string, { count: number; lastSeat: number }>;
 };
 
+function matchesOpening(active: Entrant[], openingDuels: string[][]) {
+  return openingDuels.every((table, index) =>
+    duel(active.length, index).every((i, seat) => active[i]?.id === table[seat])
+  );
+}
+
 function tableOrders(roster: Entrant[], seats: number) {
   let orders: Entrant[][] = [[]];
   for (let seat = 0; seat < seats; seat++) {
@@ -113,20 +119,29 @@ export function createArenaRotation(players: readonly string[], seats: number) {
     meetings: new Map(),
   }));
   const orders = tableOrders(roster, seats);
+  const openingDuels: string[][] = [];
+  const gamesUntilEveryonePlays = Math.ceil(roster.length / seats);
   let game = 0;
   function next(withdrawn: readonly string[] = []) {
-    if (withdrawn.length)
-      return nextTable(
-        orders.filter((table) => table.every((p) => !withdrawn.includes(p.id)))
-      );
-    if (seats === 2)
-      return duel(roster.length, game).map(
-        (i) => present(roster[i], 'entrant').id
-      );
-    return nextTable(orders);
+    if (seats === 2) {
+      const active = withdrawn.length
+        ? roster.filter((p) => !withdrawn.includes(p.id))
+        : roster;
+      if (active.length < 2) return [];
+      if (!withdrawn.length || matchesOpening(active, openingDuels))
+        return duel(active.length, game).map(
+          (i) => present(active[i], 'entrant').id
+        );
+    }
+    if (!withdrawn.length) return nextTable(orders);
+    return nextTable(
+      orders.filter((table) => table.every((p) => !withdrawn.includes(p.id)))
+    );
   }
 
   function played(ordered: readonly string[]) {
+    if (seats === 2 && game < gamesUntilEveryonePlays)
+      openingDuels.push([...ordered]);
     game++;
     for (const [seat, id] of ordered.entries()) {
       const player = present(

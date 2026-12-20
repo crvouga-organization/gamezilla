@@ -1,7 +1,12 @@
 import { expect, test } from 'bun:test';
-import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
+import {
+  ApplySpaceMembership,
+  ObserveSpacePresence,
+} from '@libs/spaces-shared-ts/space-service-command';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
 import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+import { ChangeGameSession } from '../src/game-session-commands';
 import {
   ChangeTournament,
   TournamentChanged,
@@ -51,6 +56,51 @@ function arena(room = fourSeatRoom()) {
   }
   return { room, started, depart, pair };
 }
+
+function transferToSpectator(room: ReturnType<typeof fourSeatRoom>) {
+  const join = ApplySpaceMembership({ memberId: 'eve', change: 'joined' });
+  expect(room.deliver(ROOM_SERVICE_IDENTITY, join).ok).toBe(true);
+  const host = ObserveSpacePresence({
+    hostMemberId: 'eve',
+    present: [...PEOPLE, 'eve'],
+  });
+  expect(room.deliver(ROOM_PRESENCE_IDENTITY, host).ok).toBe(true);
+}
+
+test('a new host can clear an expired pairing and archive while the creator remains', () => {
+  const { room, started, pair } = arena();
+  pair();
+  transferToSpectator(room);
+  const end = present(started.endsAt, 'Arena deadline');
+  const cancel = { operation: 'cancel' } as const;
+  expect(room.send('eve', cancel, end - 1).ok).toBe(false);
+  expect(room.send('bob', cancel, end).ok).toBe(false);
+  expect(room.send('eve', { operation: 'untimed' }, end).ok).toBe(false);
+  const { id: gameId, revision } = room.current();
+  const stale = ChangeGameSession({ ...cancel, gameId, revision });
+  expect(room.send('bob', { operation: 'accept', side: 'black' }, end).ok).toBe(
+    true
+  );
+  expect(room.deliver('eve', stale, end).ok).toBe(false);
+  expect(room.current().creator).toBe('alice');
+  expect(room.send('eve', cancel, end).ok).toBe(true);
+  expect(room.current().status).toBe('cancelled');
+  const close = ChangeTournament({
+    operation: 'close',
+    id: started.id,
+    expected: tournamentRevision(started),
+  });
+  expect(room.deliver('eve', close, end).ok).toBe(true);
+});
+
+test('the new host cannot cancel a casual setup at the Arena cutoff', () => {
+  const { room, started } = arena();
+  room.fill();
+  transferToSpectator(room);
+  const end = present(started.endsAt, 'Arena deadline');
+  expect(room.send('eve', { operation: 'cancel' }, end).ok).toBe(false);
+  expect(room.send('alice', { operation: 'cancel' }, end).ok).toBe(true);
+});
 
 test('Arena withdrawals preserve registration and occur once per player before the cutoff', () => {
   const { room, started, depart } = arena();
@@ -108,9 +158,7 @@ test('an archived Arena ignores later departures even before its deadline', () =
   expect(depart('bob')).toEqual([]);
 });
 
-test('leaving an active Arena table keeps the multiplayer withdrawal result', () => {
-  const { room, started, depart, pair } = arena();
-  pair();
+function startTable(room: ReturnType<typeof fourSeatRoom>) {
   for (const side of room.current().sides) {
     const seat = room.current()[side];
     if (seat.kind === 'invitation')
@@ -121,6 +169,23 @@ test('leaving an active Arena table keeps the multiplayer withdrawal result', ()
   for (const person of PEOPLE)
     expect(room.send(person, { operation: 'ready' }).ok).toBe(true);
   expect(room.send('alice', { operation: 'start' }).ok).toBe(true);
+}
+
+test('the new host cannot cancel a live pairing after the cutoff', () => {
+  const { room, started, pair } = arena();
+  pair();
+  startTable(room);
+  transferToSpectator(room);
+  const end = present(started.endsAt, 'Arena deadline');
+  expect(room.send('eve', { operation: 'cancel' }, end).ok).toBe(false);
+  expect(room.send('alice', { operation: 'cancel' }, end).ok).toBe(false);
+  expect(room.current().status).toBe('active');
+});
+
+test('leaving an active Arena table keeps the multiplayer withdrawal result', () => {
+  const { room, started, depart, pair } = arena();
+  pair();
+  startTable(room);
   expect(depart('bob')).toEqual([
     { ...started, withdrawals: [{ person: 'bob', first: 1 }] },
   ]);

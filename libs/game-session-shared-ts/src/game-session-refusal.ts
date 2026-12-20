@@ -1,4 +1,6 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { canCancelExpiredArena } from './arena-cancellation';
 import type {
   GameSessionChoice,
   GameSessionOperation,
@@ -25,6 +27,7 @@ import {
 export const GAME_SESSION_AWAY_CLAIM_MS = 60_000;
 
 export type GameSessionRoom = {
+  readonly state?: RoomState;
   readonly members: readonly string[];
   readonly restricted: (a: string, b: string) => boolean;
   readonly awaySince: (person: string) => number | null;
@@ -258,21 +261,26 @@ function startRefusal(
   return restrictedPlayers(game, room) ? 'choices changed' : '';
 }
 
+function playingDuel(game: GameSession, actor: string) {
+  return (
+    game.status === 'active' &&
+    game.sides.length === 2 &&
+    game.sides.every((side) => game[side].kind === 'person') &&
+    gameSessionPersonSide(game, actor) !== null
+  );
+}
+
 export function gameSessionCancelRefusal(
   game: GameSession,
-  actor: string
+  actor: string,
+  room?: GameSessionRoom
 ): string {
   if (game.status === 'active' && game.tournamentId && !game.hadStandIn)
     return 'resign instead';
+  if (canCancelExpiredArena(game, actor, room)) return '';
   if (gameSessionCreatorCan(game, actor, PERMISSION.gameSessionCancel))
     return '';
-  if (
-    gameSessionPersonSide(game, actor) === null ||
-    game.status !== 'active' ||
-    game.sides.length !== 2 ||
-    !game.sides.every((side) => game[side].kind === 'person')
-  )
-    return 'only the creator';
+  if (!playingDuel(game, actor)) return 'only the creator';
   return game.moves.length >= game.sides.length ? 'resign instead' : '';
 }
 
@@ -340,7 +348,7 @@ function cancelOrWinClaimRefusal(
   room: GameSessionRoom
 ): string {
   if (choice.operation === 'cancel')
-    return gameSessionCancelRefusal(game, actor);
+    return gameSessionCancelRefusal(game, actor, room);
   if (choice.operation === 'claimWin')
     return claimWinRefusal(game, actor, room);
   return '';
@@ -422,13 +430,15 @@ function moveTurnRefusal(game: GameSession, actor: string): string {
 export function gameSessionCreatorRefusal(
   game: GameSession | null,
   choice: GameSessionChoice,
-  actor: string
+  actor: string,
+  room?: GameSessionRoom
 ): string {
   const key = gameSessionPermission(choice.operation);
   if (
     game === null ||
     (key === PERMISSION.gameSessionCancel &&
-      gameSessionPersonSide(game, actor) !== null) ||
+      (gameSessionPersonSide(game, actor) !== null ||
+        canCancelExpiredArena(game, actor, room))) ||
     !gameSessionCreatorScoped(key) ||
     gameSessionCreatorCan(game, actor, key)
   )
@@ -505,7 +515,7 @@ export function gameSessionRefusal(
 ): string {
   if (!room.members.includes(actor)) return 'not in the space';
   const beforeGame = firstRefusal([
-    () => gameSessionCreatorRefusal(game, choice, actor),
+    () => gameSessionCreatorRefusal(game, choice, actor, room),
     () => lifecycleRefusal(game, choice),
     () => gameIdentityRefusal(game, choice),
   ]);

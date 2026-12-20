@@ -1,4 +1,4 @@
-import { TournamentsAttr } from '@libs/game-session-shared-ts/space-tournament';
+import { expiredArenaPairingAt } from '@libs/game-session-shared-ts/arena-cancellation';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import {
   useGamePresentation,
@@ -84,13 +84,10 @@ export function useExpiredArenaSetup(
   current: GameSessionScreenModel['current'],
   seats: Accessor<FrameSetup['seats']>
 ): Accessor<FrameSetup | null> {
-  const tournaments = useSpaceRoomSelector(TournamentsAttr.from);
-  const entry = createMemo(() => {
-    const game = current();
-    if (game?.status !== 'configuring' || !game.tournamentPairing) return;
-    return tournaments().find((event) => event.id === game.tournamentPairing);
-  });
-  const expired = useArenaExpired(() => entry()?.endsAt);
+  const endsAt = useSpaceRoomSelector((state) =>
+    expiredArenaPairingAt(state, current())
+  );
+  const expired = useArenaExpired(endsAt);
   return createMemo(() => {
     if (!expired()) return null;
     return {
