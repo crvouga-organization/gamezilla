@@ -21,7 +21,10 @@ import { retryingConflicts } from '@pkgs/sql-client-root-shared-ts/conflict-retr
 import { createApiObjectStore } from './object-store';
 import { openRequestDb } from './open-request-db-postgres';
 import type { drainAndNotifyOutbox } from './outbox-drain';
-import { withRoundConnection } from './round-connection';
+import {
+  ROUND_DELIVERY_BATCH_SIZE,
+  withRoundConnection,
+} from './round-connection';
 import { runScheduledOutboxRound } from './scheduled-outbox-round';
 import type { ServerHosts } from './server-hosts';
 
@@ -86,7 +89,7 @@ export async function drainOutboxOnCron(
       wait: backoff.wait,
       now: clock.now,
     },
-    async (connected, pause) =>
+    async (connected, pause, afterBatch) =>
       runScheduledOutboxRound({
         ...ports.consumers,
         ...(hosts === undefined ? {} : { hosts }),
@@ -104,6 +107,8 @@ export async function drainOutboxOnCron(
         clock,
         createId,
         pause,
+        afterBatch,
+        limit: ROUND_DELIVERY_BATCH_SIZE,
       })
   );
 }
