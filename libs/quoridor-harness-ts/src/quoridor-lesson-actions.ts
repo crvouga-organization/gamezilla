@@ -1,4 +1,4 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
+import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 
 const LESSON_WAIT_MS = 10_000;
@@ -8,11 +8,19 @@ export const openFirstPracticeLesson = scenarioAction({
   act: async (s, actor: string) => {
     const ui = await actorUi(s, actor);
     const lesson = ui.get('practice-lesson-1');
+    const board = ui.get('practice-board-action-e1');
+    const tapUntilBoardOpens = async () => {
+      if (await board.isVisible()) return true;
+      if (await lesson.isVisible()) await lesson.tap({ timeoutMs: 1_000 });
+      return (await board.isVisible()) ? true : null;
+    };
     await lesson.expect.visible({ timeoutMs: LESSON_WAIT_MS });
-    await lesson.tap({ timeoutMs: LESSON_WAIT_MS });
-    await ui
-      .get('practice-board-action-e1')
-      .expect.visible({ timeoutMs: LESSON_WAIT_MS });
+    await pollUntil(s, tapUntilBoardOpens, {
+      maxMs: LESSON_WAIT_MS,
+      stepMs: 250,
+      description: `${actor} on the first practice board`,
+      actor,
+    });
   },
 });
 
