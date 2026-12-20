@@ -2,6 +2,41 @@ import { expect, test } from '../../../storybook/browser-test';
 import { openPong, recordPong } from '../pong-overhaul/evidence';
 import { logSummary, logVideo } from '../pong-overhaul/log-evidence';
 
+function courtFit(element: Element) {
+  const frame = element.parentElement?.parentElement;
+  const scoreboard = frame?.querySelector('[data-testid$="-scoreboard"]');
+  if (!scoreboard) throw new Error("Missing the court's scoreboard");
+  const seats = [
+    ...document.querySelectorAll('[data-component="GamePlayerChip"]'),
+  ].filter((seat) => seat.getClientRects().length > 0).length;
+  const play = element.getBoundingClientRect();
+  const scores = ['first', 'second'].map((side) => {
+    const score = scoreboard.querySelector(
+      `[data-testid$="-court-score-${side}"]`
+    );
+    if (!score) throw new Error(`Missing the ${side} score`);
+    const { x, y, width, height, bottom, right } =
+      score.getBoundingClientRect();
+    const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+    return {
+      visible:
+        x >= 0 &&
+        y >= 0 &&
+        width > 0 &&
+        height > 0 &&
+        right <= innerWidth &&
+        bottom <= play.top,
+      unobstructed: hit !== null && score.contains(hit),
+    };
+  });
+  return {
+    viewport: { width: innerWidth, height: innerHeight },
+    scores,
+    court: { top: play.top, bottom: play.bottom, height: play.height },
+    seats,
+  };
+}
+
 test.use({ video: 'retain-on-failure', trace: 'retain-on-failure' });
 
 // regression: pong-landscape-court-overflows-window
@@ -24,40 +59,7 @@ test('storybook integration: pong-overhaul landscape court and the points fit af
       break;
   }
   await expect(court).toBeFocused();
-  const fit = await court.evaluate((element) => {
-    const frame = element.parentElement?.parentElement;
-    const scoreboard = frame?.querySelector('[data-testid$="-scoreboard"]');
-    if (!scoreboard) throw new Error("Missing the court's scoreboard");
-    const seats = [
-      ...document.querySelectorAll('[data-component="GamePlayerChip"]'),
-    ].filter((seat) => seat.getClientRects().length > 0).length;
-    const play = element.getBoundingClientRect();
-    const scores = ['first', 'second'].map((side) => {
-      const score = scoreboard.querySelector(
-        `[data-testid$="-court-score-${side}"]`
-      );
-      if (!score) throw new Error(`Missing the ${side} score`);
-      const { x, y, width, height, bottom, right } =
-        score.getBoundingClientRect();
-      const hit = document.elementFromPoint(x + width / 2, y + height / 2);
-      return {
-        visible:
-          x >= 0 &&
-          y >= 0 &&
-          width > 0 &&
-          height > 0 &&
-          right <= innerWidth &&
-          bottom <= play.top,
-        unobstructed: hit !== null && score.contains(hit),
-      };
-    });
-    return {
-      viewport: { width: innerWidth, height: innerHeight },
-      scores,
-      court: { top: play.top, bottom: play.bottom, height: play.height },
-      seats,
-    };
-  });
+  const fit = await court.evaluate(courtFit);
   await info.attach(`landscape-fit-dark`, {
     body: JSON.stringify(fit, null, 2),
     contentType: 'application/json',

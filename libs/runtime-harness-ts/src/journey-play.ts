@@ -1,9 +1,9 @@
 import { expect } from 'bun:test';
-import { openGamePuzzles } from '@libs/game-session-harness-ts/puzzle-screen';
 import {
   readPuzzleOnBoard,
   readPuzzleState,
 } from '@libs/game-session-harness-ts/puzzle-probe';
+import { openGamePuzzles } from '@libs/game-session-harness-ts/puzzle-screen';
 import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
 import {
   expectMultiplayerWaiting,
