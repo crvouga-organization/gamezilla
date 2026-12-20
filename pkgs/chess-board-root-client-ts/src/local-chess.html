@@ -26,7 +26,11 @@ button:disabled{opacity:.5;cursor:default}
 nav{background:#e2e7da;padding:.25rem;border-radius:1.35rem}
 nav button,.actions button{background:transparent;border:none;min-height:44px;min-width:min(100%,7rem);flex:1;border-radius:1.2rem}
 nav [aria-pressed=true],#confirm{background:#164b39;color:white}
-#turn{font-size:1.15rem;font-weight:700}
+.stage{display:grid;grid-template-columns:minmax(0,1fr)}
+.stage>div{grid-area:1/1}
+#game[hidden]{display:block;visibility:hidden}
+#loading{align-self:start;background:#e2e7da;padding:1rem;border-radius:.8rem}
+#turn{min-height:1lh;font-size:1.15rem;font-weight:700}
 #board{display:grid;aspect-ratio:1;grid-template-rows:repeat(8,1fr);grid-template-columns:repeat(8,1fr);border-radius:.8rem;overflow:hidden;box-shadow:0 3px 9px #142e2726}
 #board button{appearance:none;display:block;width:100%;min-width:0;padding:0;position:relative;border:0;aspect-ratio:1;background-size:93%;background-position:center;background-repeat:no-repeat;touch-action:manipulation}
 .light{background-color:#f4dbad}.dark{background-color:#59917c}
@@ -46,6 +50,7 @@ footer a{display:inline-block;padding:.5rem .8rem .5rem 0}
 <body><main>
 <header><strong><img src="/pwa/favicon-196.png" width="38" height="38" alt="">%BRAND_NAME%</strong><a href="/play">Puzzles</a></header>
 <h1>Play chess</h1>
+<div class="stage">
 <div id="loading">
 <p role="status">Loading the chessboard…</p>
 <p>If the board doesn’t appear, check your connection and make sure JavaScript is on.</p>
@@ -59,6 +64,7 @@ footer a{display:inline-block;padding:.5rem .8rem .5rem 0}
 <div id="board" role="group" aria-label="Chessboard. Use arrow keys to move and Enter to select. White starts at the bottom."></div>
 <p id="moves" aria-live="polite"></p>
 <div class="row actions"><button id="undo" disabled>Undo</button><button id="new">New game</button></div>
+</div>
 </div>
 <footer><p>Play against a beginner computer or share this device. Moves stay on this page. Leaving or refreshing ends the game.</p>
 <a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/chess-license.txt">Chess rules license</a></footer>
