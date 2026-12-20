@@ -158,57 +158,70 @@ export const ArrowKeyStepsBack: Story = {
   },
 };
 
-/** "All games" goes back to the list of finished games. */
-export const BackToAllGames: Story = {
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'All games' })
-    );
-    await expect(args.onBack).toHaveBeenCalled();
-  },
-};
+function historyJourney(args: GameReplayScreenViewProps) {
+  const controls = createHistoryControls();
+  const [open, setOpen] = createSignal(false);
+  const [ply, setPly] = createSignal(WON_MOVES.length);
+  return (
+    <>
+      {open() ? (
+        atPly({
+          ...args,
+          ply: ply(),
+          onSeek: setPly,
+          onBack: () => {
+            args.onBack();
+            setOpen(false);
+          },
+        })
+      ) : (
+        <GameHistoryScreenView
+          controls={controls}
+          loading={false}
+          statistics={{ wins: 1, losses: 0, draws: 0 }}
+          records={[
+            {
+              id: 'game-1',
+              players: [present(PLAYERS[1], 'PLAYERS[1]')],
+              outcome: 'won',
+              label: 'By four in a row',
+              endedAt: args.endedAt,
+            },
+          ]}
+          onSelect={() => {
+            setPly(WON_MOVES.length);
+            setOpen(true);
+          }}
+        />
+      )}
+    </>
+  );
+}
 
 /**
  * The whole journey with the container's state: the list, a game opened
  * from it, any move shown, and back to the list. Automated walks drive it.
  */
-export const Journey: Story = {
-  render: (args) => {
-    const controls = createHistoryControls();
-    const [open, setOpen] = createSignal(false);
-    const [ply, setPly] = createSignal(WON_MOVES.length);
-    return (
-      <>
-        {open() ? (
-          atPly({
-            ...args,
-            ply: ply(),
-            onSeek: setPly,
-            onBack: () => setOpen(false),
-          })
-        ) : (
-          <GameHistoryScreenView
-            controls={controls}
-            loading={false}
-            statistics={{ wins: 1, losses: 0, draws: 0 }}
-            records={[
-              {
-                id: 'game-1',
-                players: [present(PLAYERS[1], 'PLAYERS[1]')],
-                outcome: 'won',
-                label: 'By four in a row',
-                endedAt: args.endedAt,
-              },
-            ]}
-            onSelect={() => {
-              setPly(WON_MOVES.length);
-              setOpen(true);
-            }}
-          />
-        )}
-      </>
+export const Journey: Story = { render: historyJourney };
+
+/** "All games" goes back to the list of finished games. */
+export const BackToAllGames: Story = {
+  render: historyJourney,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('game-history-record'));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Replay menu' })
     );
+    const page = within(canvasElement.ownerDocument.body);
+    const menu = await page.findByRole('dialog', { name: 'Replay menu' });
+    await userEvent.click(
+      within(menu).getByRole('button', { name: 'All games' })
+    );
+    await expect(args.onBack).toHaveBeenCalledTimes(1);
+    await expect(
+      await canvas.findByTestId('game-history-record')
+    ).toBeVisible();
   },
 };
 
@@ -258,7 +271,7 @@ export const FollowingDevice: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const focus = canvas.getByRole('button', { name: 'Focus board' });
-    const heading = canvas.getByRole('button', { name: 'All games' });
+    const heading = canvas.getByRole('heading', { name: 'vs jordan_plays' });
     await expect(heading).toBeVisible();
     focus.focus();
     await userEvent.keyboard('{Enter}');
