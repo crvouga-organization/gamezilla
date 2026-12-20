@@ -429,6 +429,7 @@ export const recipes = {
     justify: 'center',
     role: 'group',
   },
+  moreActions: { direction: 'vertical', gap: 'sm', role: 'group' },
   wordActions: {
     direction: 'vertical',
     gap: 'sm',

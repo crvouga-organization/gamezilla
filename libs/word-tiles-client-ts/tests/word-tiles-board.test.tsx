@@ -150,10 +150,12 @@ test('the board, its actions and its controls share one draft', () => {
     </ClockProvider>
   ));
   const slot = view.getByTestId('game-session-board-rack-11');
-  expect(view.queryByTestId('game-session-board-recall')).toBeNull();
+  const recall = view.getByTestId('game-session-board-recall');
+  expect(recall.hasAttribute('disabled')).toBe(true);
   fireEvent.click(slot);
   fireEvent.click(view.getByTestId('game-session-board-cell-h8'));
   expect(slot.getAttribute('data-placed')).toBe('true');
+  expect(recall.hasAttribute('disabled')).toBe(false);
   expect(view.getByTestId('game-session-board-preview')).not.toBeNull();
   fireEvent.click(slot);
   expect(

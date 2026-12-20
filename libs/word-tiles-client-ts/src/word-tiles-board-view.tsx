@@ -1,6 +1,4 @@
-import { finalScoring } from '@libs/word-tiles-shared-ts/word-tiles-play';
 import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
-import { challengeMode } from '@libs/word-tiles-shared-ts/word-tiles-settings';
 import {
   extractBoardWords,
   unseenTiles,
@@ -9,6 +7,7 @@ import { t } from '@lingui/core/macro';
 import {
   BlankChoice,
   type LetterCell,
+  MoveChoices,
   TileBagDrawer,
   WordPlay,
 } from '@pkgs/game-board-ui-client-ts/letters';
@@ -20,11 +19,10 @@ import {
   Narrative,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { MoveChoices } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Alert, Alerts } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
+import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import { wordTilesActions } from './word-tiles-actions';
 import {
@@ -33,9 +31,11 @@ import {
   pressCell,
 } from './word-tiles-candidate';
 import { createDraftCells, rackTiles } from './word-tiles-cells';
+import { challengeOffer } from './word-tiles-challenge';
 import { useMoveConfirmation } from './word-tiles-confirmation';
 import { createWordTilesDraft, type WordTilesDraft } from './word-tiles-draft';
 import { suggestedPlacement, WordTilesDrill } from './word-tiles-drill';
+import { completedReplay, FinalScoring } from './word-tiles-final-scoring';
 import { seatName, WordTilesPreviewPanel } from './word-tiles-panels';
 import {
   bonusLabels,
@@ -44,7 +44,6 @@ import {
   tilePoints,
 } from './word-tiles-preferences';
 import type { WordTilesPreview } from './word-tiles-preview';
-import { ScoringReview } from './word-tiles-scoring-review';
 import { letterRules } from './word-tiles-turn';
 import { playedWords } from './word-tiles-word-history';
 
@@ -210,19 +209,20 @@ function ShownBoard(props: {
       (recent() ? props.draft.props.lastAction : null)
   );
   const turn = seatTurn(props, cells);
+  const offer = createMemo(() => {
+    const play = pending();
+    return play
+      ? challengeOffer({
+          draft: props.draft,
+          words: play.words,
+          points: play.points,
+          ruleset: props.position.ruleset,
+        })
+      : null;
+  });
   return (
     <>
       <LexiconRecovery draft={props.draft} />
-      <Show when={pending()}>
-        {(offer) => (
-          <ChallengePrompt
-            draft={props.draft}
-            words={offer().words}
-            points={offer().points}
-            ruleset={props.position.ruleset}
-          />
-        )}
-      </Show>
       <WordPlay
         task="match"
         testId={props.draft.props.testId}
@@ -231,10 +231,23 @@ function ShownBoard(props: {
         bonuses={bonuses()}
         scoring={<FinalScoring game={props} />}
         finished={props.position.ended !== null || completedReplay(props.draft)}
-        turn={props.position.pending ? null : turn()}
+        turn={offer() ? heldRack(turn()) : turn()}
+        offer={offer()}
       />
     </>
   );
+}
+
+type SeatTurn = ReturnType<ReturnType<typeof seatTurn>>;
+
+function heldRack(turn: SeatTurn) {
+  return turn === null
+    ? null
+    : {
+        letters: turn.letters.map((letter) => ({ ...letter, enabled: false })),
+        rules: { mode: 'observe' as const },
+        controls: null,
+      };
 }
 
 function DraftBoard(props: {
@@ -477,97 +490,5 @@ function LocalActions(props: {
       </Show>
       <confirmation.Dialog />
     </>
-  );
-}
-
-function completedReplay(draft: WordTilesDraft) {
-  return draft.props.completedReplay === true && !draft.props.interactive;
-}
-
-function FinalScoring(props: {
-  readonly game: { position: WordTilesPosition; draft: WordTilesDraft };
-}) {
-  const scores = createMemo(() =>
-    finalScoring(props.game.position, props.game.draft.props.lastAction)
-  );
-  return (
-    <Show
-      when={
-        props.game.position.ended !== null || completedReplay(props.game.draft)
-      }
-    >
-      <Section purpose="playDetails">
-        <Section purpose="scoreDetails">
-          <Show when={scores().length}>
-            <Narrative purpose="instruction">{t`Final scoring`}</Narrative>
-            <Narrative purpose="metadata">
-              {props.game.position.ended === 'out'
-                ? t`Unplayed points go to the player who emptied their rack.`
-                : t`After six scoreless turns, each player loses the points left on their rack.`}
-            </Narrative>
-            <For each={scores()}>
-              {(score, index) => (
-                <Narrative purpose="body">
-                  {seatName(index())} · {score.before}{' '}
-                  {score.adjustment < 0 ? '−' : '+'}{' '}
-                  {Math.abs(score.adjustment)} = {score.total}
-                </Narrative>
-              )}
-            </For>
-          </Show>
-          <ScoringReview
-            final={props.game.position}
-            completedReplay={completedReplay(props.game.draft)}
-            playedMoves={props.game.draft.props.playedMoves}
-            lexicon={props.game.draft.lexicon}
-            testId={props.game.draft.props.testId}
-          />
-        </Section>
-      </Section>
-    </Show>
-  );
-}
-
-function challengeRisk(ruleset: string): string {
-  switch (challengeMode(ruleset)) {
-    case 'double':
-      return t`If every word is valid, you lose your turn.`;
-    case 'five':
-      return t`If every word is valid, the player earns five extra points.`;
-    default:
-      return t`There is no penalty for challenging a valid word.`;
-  }
-}
-function ChallengePrompt(props: {
-  draft: WordTilesDraft;
-  words: string;
-  points: number;
-  ruleset: string;
-}) {
-  return (
-    <Section purpose="description">
-      <Narrative purpose="body" update="urgent">
-        {t`${props.words} for ${props.points} points. A successful challenge removes the play.`}{' '}
-        {challengeRisk(props.ruleset)}
-      </Narrative>
-      <Show
-        when={props.draft.props.interactive && props.draft.props.hand !== null}
-      >
-        <Section purpose="navigation">
-          <Action
-            purpose="alternative"
-            label={t`Accept play`}
-            dataSet={{ testid: props.draft.props.testId + '-accept' }}
-            run={() => props.draft.props.onAction('accept')}
-          />
-          <Action
-            purpose="alternative"
-            label={t`Challenge words`}
-            dataSet={{ testid: props.draft.props.testId + '-challenge' }}
-            run={() => props.draft.props.onAction('challenge')}
-          />
-        </Section>
-      </Show>
-    </Section>
   );
 }

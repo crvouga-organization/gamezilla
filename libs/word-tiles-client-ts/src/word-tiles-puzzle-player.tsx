@@ -75,6 +75,13 @@ export function WordTilesPuzzlePreview(props: PuzzlePreviewProps): JSX.Element {
   );
 }
 
+function rackText(rack: string): string {
+  return rack
+    .split('')
+    .map((letter) => (letter === '?' ? t`blank` : letter))
+    .join(' ');
+}
+
 function PreviewBoard(props: { puzzle: WordTilesPuzzle }): JSX.Element {
   const empty = newCandidate('', null);
   const cells = createMemo(() =>
@@ -89,8 +96,8 @@ function PreviewBoard(props: { puzzle: WordTilesPuzzle }): JSX.Element {
       />
       <Narrative purpose="body">
         {props.puzzle.nextRacks
-          ? t`Three racks: ${[props.puzzle.rack, ...props.puzzle.nextRacks].join(' · ')}. Target: ${props.puzzle.target} points.`
-          : t`Rack: ${props.puzzle.rack.replaceAll('?', '·')}. Target: ${props.puzzle.target} points.`}
+          ? t`Three racks: ${[props.puzzle.rack, ...props.puzzle.nextRacks].map(rackText).join(' · ')}. Target: ${props.puzzle.target} points.`
+          : t`Rack: ${rackText(props.puzzle.rack)}. Target: ${props.puzzle.target} points.`}
       </Narrative>
     </Section>
   );

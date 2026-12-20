@@ -46,7 +46,11 @@ type Content = {
   readonly dataSet?: Tracking | undefined;
   readonly testId?: string | undefined;
 };
-type NamedPurpose = 'portrait' | 'wordActions' | 'alternativeActions';
+type NamedPurpose =
+  | 'portrait'
+  | 'wordActions'
+  | 'alternativeActions'
+  | 'moreActions';
 type BoardPurpose = 'playArea' | 'promotion';
 type SectionProps = Content &
   (

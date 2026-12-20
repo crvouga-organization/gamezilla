@@ -33,6 +33,18 @@ const commands = {
     background: 'surfaceElevated',
     tooltipFloating: true,
   },
+  'shuffle-rack': {
+    size: 'lg',
+    glyph: 'md',
+    background: 'surfaceElevated',
+    tooltipFloating: true,
+  },
+  'recall-tiles': {
+    size: 'lg',
+    glyph: 'md',
+    background: 'surfaceElevated',
+    tooltipFloating: true,
+  },
   'more-moves': {
     size: 'lg',
     glyph: 'md',

@@ -1,0 +1,100 @@
+import { finalScoring } from '@libs/word-tiles-shared-ts/word-tiles-play';
+import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { seatOf } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
+import { t } from '@lingui/core/macro';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import type { JSX } from '@solidjs/web';
+import { createMemo, For, Show } from 'solid-js';
+import type { WordTilesDraft } from './word-tiles-draft';
+import { seatName } from './word-tiles-panels';
+import { ScoringReview } from './word-tiles-scoring-review';
+
+export function completedReplay(draft: WordTilesDraft): boolean {
+  return draft.props.completedReplay === true && !draft.props.interactive;
+}
+
+type Game = { position: WordTilesPosition; draft: WordTilesDraft };
+type Settled = ReturnType<typeof finalScoring>[number] & { seat: number };
+
+function viewerSeat(game: Game): number | null {
+  return game.draft.props.hand === null
+    ? null
+    : seatOf(game.draft.props.orientation, game.position.seats);
+}
+
+function viewerFirst(
+  scores: ReturnType<typeof finalScoring>,
+  viewer: number | null
+): readonly Settled[] {
+  const rows = scores.map((score, seat) => ({ ...score, seat }));
+  return [
+    ...rows.filter((row) => row.seat === viewer),
+    ...rows.filter((row) => row.seat !== viewer),
+  ];
+}
+
+function settlement(score: Settled): string {
+  const { before, total } = score;
+  const points = Math.abs(score.adjustment);
+  if (score.adjustment > 0)
+    return t`${before} + ${points} from the other racks = ${total} points`;
+  if (score.adjustment < 0)
+    return t`${before} − ${points} left on the rack = ${total} points`;
+  return t`${total} points`;
+}
+
+function rule(position: WordTilesPosition): string {
+  return position.ended === 'out'
+    ? t`The player who emptied their rack takes the points left on every other rack.`
+    : t`After six scoreless turns, each player loses the points left on their rack.`;
+}
+
+/**
+ * How a finished game settled, the viewer's own line first: what each player
+ * had scored, what their unplayed tiles added or cost, and the total.
+ */
+export function FinalScoring(props: { readonly game: Game }): JSX.Element {
+  const rows = createMemo(() =>
+    viewerFirst(
+      finalScoring(props.game.position, props.game.draft.props.lastAction),
+      viewerSeat(props.game)
+    )
+  );
+  return (
+    <Show
+      when={
+        props.game.position.ended !== null || completedReplay(props.game.draft)
+      }
+    >
+      <Section purpose="playDetails">
+        <Section purpose="scoreDetails">
+          <Show when={rows().length}>
+            <Narrative purpose="instruction">{t`Final scoring`}</Narrative>
+            <Narrative purpose="metadata">
+              {rule(props.game.position)}
+            </Narrative>
+            <For each={rows()}>
+              {(row) => (
+                <Narrative purpose="body">
+                  {row.seat === viewerSeat(props.game)
+                    ? t`You`
+                    : seatName(row.seat)}
+                  {' · '}
+                  {settlement(row)}
+                </Narrative>
+              )}
+            </For>
+          </Show>
+          <ScoringReview
+            final={props.game.position}
+            completedReplay={completedReplay(props.game.draft)}
+            playedMoves={props.game.draft.props.playedMoves}
+            lexicon={props.game.draft.lexicon}
+            testId={props.game.draft.props.testId}
+          />
+        </Section>
+      </Section>
+    </Show>
+  );
+}

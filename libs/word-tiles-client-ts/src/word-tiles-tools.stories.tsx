@@ -143,7 +143,11 @@ export const QuickBoard: Story = { ...layoutStory('mini', 'e6') };
 export const ModernBoard: Story = { ...layoutStory('modern', 'g8') };
 export const SuperBoard: Story = { ...layoutStory('super', 'j11') };
 
-function challengeStory(mode: string, proposal: string): Story {
+function challengeStory(
+  mode: string,
+  proposal: string,
+  viewer: 'white' | 'black' = 'black'
+): Story {
   return {
     loaders: [
       async () => {
@@ -166,13 +170,13 @@ function challengeStory(mode: string, proposal: string): Story {
       return renderWordTilesTable(
         {
           ...args,
-          orientation: 'black',
-          hand: wordTilesHands.hand(offer.hidden, 'black'),
+          orientation: viewer,
+          hand: wordTilesHands.hand(offer.hidden, viewer),
           get position() {
             return state().position;
           },
           get interactive() {
-            return state().turn === 'black';
+            return state().turn === viewer;
           },
           onAction(action) {
             const response = wordTilesHands.resolve(
@@ -202,6 +206,19 @@ export const SingleChallenge: Story = {
 };
 export const DoubleChallenge: Story = { ...challengeStory('double', WONTS) };
 export const FivePointChallenge: Story = { ...challengeStory('five', WONTS) };
+/** The player who laid WONTS waits for the answer: the same line, no answers to give. */
+export const ChallengeAwaitingAnswer: Story = {
+  ...challengeStory('double', WONTS, 'white'),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const offer = await canvas.findByTestId('game-session-board-offer');
+    await expect(offer).toHaveTextContent(
+      'waiting to be accepted or challenged'
+    );
+    await expect(offer).toHaveTextContent('the challenger loses their turn');
+    await expect(canvas.queryByTestId('game-session-board-accept')).toBeNull();
+  },
+};
 export const ShortDictionary: Story = {
   loaders: [
     async () => {

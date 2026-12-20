@@ -13,7 +13,7 @@ import type {
   SelectValue,
 } from '@pkgs/ui-root-shared-ts/select-types';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import {
   type ChoicePurpose,
   compareTogether,
@@ -236,7 +236,7 @@ import {
 import { List } from '@pkgs/ui-root-client-ts/list';
 import { Popover } from '@pkgs/ui-root-client-ts/popover';
 import { createSignal } from 'solid-js';
-import { Region } from './semantic-section';
+import { Region, Section } from './semantic-section';
 import { Surface } from './semantic-surface';
 
 function OngoingBarPopover(props: {
@@ -330,194 +330,6 @@ export function Ongoing(props: {
 }
 
 export { type Topic, Topics } from './semantic-section';
-
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-
-import { useDocumentShortcuts } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
-
-import {
-  Action,
-  type ActionTask,
-  Command,
-  useContinuation,
-} from './semantic-action';
-import { Section } from './semantic-section';
-
-export type MoveChoice = {
-  readonly id: keyof typeof TASKS;
-  readonly label: string;
-  readonly testId: string;
-  readonly onPress: () => void;
-  readonly disabled: boolean;
-};
-
-const TASKS = {
-  submit: 'accept',
-  'exchange-confirm': 'accept',
-  shuffle: 'shuffle',
-  'sort-alpha': 'list',
-  'sort-points': 'list',
-  'tile-bag': 'coordinates',
-  recall: 'cancel',
-  'exchange-cancel': 'cancel',
-  undo: 'undo',
-  redo: 'redo',
-  pass: 'skip',
-  exchange: 'exchange',
-} satisfies Record<string, ActionTask>;
-
-function MoveTool(props: { action: MoveChoice }): JSX.Element {
-  return (
-    <Command
-      intent="edit-move"
-      label={props.action.label}
-      disabled={props.action.disabled}
-      dataSet={{ testid: props.action.testId }}
-      run={() => props.action.onPress()}
-    />
-  );
-}
-
-function CommitMove(props: { action: MoveChoice }): JSX.Element {
-  return (
-    <Action
-      scope="step"
-      label={props.action.label}
-      disabled={props.action.disabled}
-      dataSet={{ testid: props.action.testId, action: props.action.id }}
-      run={() => props.action.onPress()}
-    />
-  );
-}
-
-function AlternativeMove(props: {
-  action: MoveChoice;
-  onDone: () => void;
-}): JSX.Element {
-  return (
-    <Action
-      purpose="alternative"
-      label={props.action.label}
-      task={TASKS[props.action.id]}
-      disabled={props.action.disabled}
-      dataSet={{ testid: props.action.testId, action: props.action.id }}
-      run={() => {
-        props.action.onPress();
-        props.onDone();
-      }}
-    />
-  );
-}
-
-function isPrimary(action: MoveChoice): boolean {
-  return action.id === 'submit' || action.id === 'exchange-confirm';
-}
-
-function toolIds(actions: readonly MoveChoice[]): readonly MoveChoice['id'][] {
-  const ids = actions.map((action) => action.id);
-  return ids.includes('exchange-cancel') ? ['exchange-cancel'] : [];
-}
-
-function restIds(actions: readonly MoveChoice[]): readonly MoveChoice['id'][] {
-  return actions
-    .filter((action) => !isPrimary(action))
-    .map((action) => action.id)
-    .filter((id) => !toolIds(actions).includes(id));
-}
-
-function useActionsById(actions: () => readonly MoveChoice[]) {
-  return createMemo(
-    () => new Map(actions().map((action) => [action.id, action]))
-  );
-}
-
-function ActionList(props: {
-  readonly actions: readonly MoveChoice[];
-  readonly ids: readonly MoveChoice['id'][];
-  readonly render: (action: () => MoveChoice) => JSX.Element;
-}): JSX.Element {
-  const byId = useActionsById(() => props.actions);
-  return (
-    <For each={props.ids}>
-      {(id) => <Show when={byId().get(id)}>{props.render}</Show>}
-    </For>
-  );
-}
-
-function MoreList(props: {
-  readonly actions: readonly MoveChoice[];
-  readonly onDone: () => void;
-}): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Section purpose="alternativeActions" name={t`More actions`}>
-      <ActionList
-        actions={props.actions}
-        ids={restIds(props.actions)}
-        render={(action) => (
-          <AlternativeMove action={action()} onDone={props.onDone} />
-        )}
-      />
-    </Section>
-  );
-}
-
-/**
- * The rack's commands with the move exposed and bulk actions in More. Choosing one closes the list and returns
- * focus to its button, as does Escape.
- */
-export function MoveChoices(props: {
-  readonly actions: readonly MoveChoice[];
-  readonly testId: string;
-}): JSX.Element {
-  const [open, setOpen] = createSignal(false);
-  const { t } = useLingui();
-  const more = useContinuation();
-  const primaryIds = () => props.actions.filter(isPrimary).map(({ id }) => id);
-  const close = (): void => {
-    setOpen(false);
-    more.resume();
-  };
-  useDocumentShortcuts({
-    enabled: open,
-    onKeyDown: (event) => {
-      if (event.key !== 'Escape') return undefined;
-      close();
-      return true;
-    },
-  });
-  return (
-    <Show when={props.actions.length > 0}>
-      <Section purpose="wordActions" name={t`Word actions`}>
-        <Section purpose="heading">
-          <ActionList
-            actions={props.actions}
-            ids={toolIds(props.actions)}
-            render={(action) => <MoveTool action={action()} />}
-          />
-          <Section purpose="workspace">
-            <ActionList
-              actions={props.actions}
-              ids={primaryIds()}
-              render={(action) => <CommitMove action={action()} />}
-            />
-          </Section>
-          <Command
-            intent="more-moves"
-            continuation={more}
-            label={t`More actions`}
-            expanded={open()}
-            dataSet={{ testid: `${props.testId}-more` }}
-            run={() => setOpen((value) => !value)}
-          />
-        </Section>
-        <Show when={open()}>
-          <MoreList actions={props.actions} onDone={close} />
-        </Show>
-      </Section>
-    </Show>
-  );
-}
 
 import { Entry } from './semantic-collection';
 import { Narrative } from './semantic-content';

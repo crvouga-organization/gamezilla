@@ -264,6 +264,8 @@ const operations = {
   'undo-round': UndoIcon,
   'take-control': ArrowLeftRightIcon,
   'edit-move': XIcon,
+  'shuffle-rack': ShuffleIcon,
+  'recall-tiles': UndoIcon,
   'more-moves': EllipsisIcon,
   'remove-attachment': XIcon,
   'save-snapshot': SaveIcon,

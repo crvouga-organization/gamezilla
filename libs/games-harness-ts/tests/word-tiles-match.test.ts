@@ -302,7 +302,7 @@ test('word-tiles-3 reviews only public scoring plays after a resignation', async
     'WONTS across · (4 × 3 + 1 + 1 + 1 + 1 × 3) × 2 = 36'
   );
   expect(dialog.textContent).not.toMatch(/Turn [23]|Final scoring/);
-  expect(dialog.textContent).toContain('Racks stay private to their players.');
+  expect(dialog.textContent).not.toContain('Racks stay private');
   expect(dialog.querySelector('[data-testid$="-rack"]')).toBeNull();
   for (const hand of [...seats, ...hands])
     expect(dialog.outerHTML).not.toContain(hand.rack.join(','));
