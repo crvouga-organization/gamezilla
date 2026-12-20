@@ -57,6 +57,9 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
     'completeGameLesson game',
     'completeGameLesson lesson',
   ],
+  'request key checked against the actor’s pending search, never displayed': [
+    'stopFindingChessOpponent pendingFind',
+  ],
   'read only by the person who sent it': [
     'savePuzzleFeedSettings config',
     'updateProfileDetails timezone',
