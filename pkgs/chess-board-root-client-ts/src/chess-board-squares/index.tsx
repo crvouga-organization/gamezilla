@@ -177,6 +177,7 @@ function labelPlacement(size: number) {
   };
 }
 
+/** Draw file and rank labels for the current orientation, sized to the board width in pixels. */
 export function Coordinates(props: {
   readonly orientation: BoardOrientation;
   readonly boardPx: number;
