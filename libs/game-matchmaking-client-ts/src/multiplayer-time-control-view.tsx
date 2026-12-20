@@ -10,6 +10,7 @@ import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Quantity } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Related } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Pace } from '@pkgs/ui-semantic-client-ts/semantic-session';
@@ -54,6 +55,44 @@ function SpeedSection(props: {
   );
 }
 
+function ClockBudget(props: {
+  readonly timeControl: string;
+  readonly players: number;
+}): JSX.Element {
+  return (
+    <Show when={timeControlOf(props.timeControl)} keyed>
+      {(clock) => {
+        const base = () => clock.minutes * props.players;
+        const seconds = clock.incrementSeconds;
+        const estimate = () =>
+          Math.round(base() + (40 * seconds * props.players) / 60);
+        return (
+          <Narrative
+            purpose="metadata"
+            update="event"
+            testId="multiplayer-clock-budget"
+          >
+            {clock.daysPerMove > 0 ? (
+              <Trans>
+                Your clock resets each turn. You can leave and come back.
+              </Trans>
+            ) : seconds === 0 ? (
+              <Trans>
+                {base()} min on all clocks combined. No time added per move.
+              </Trans>
+            ) : (
+              <Trans>
+                +{seconds} sec per move. About {estimate()} min total at 40
+                timed moves each.
+              </Trans>
+            )}
+          </Narrative>
+        );
+      }}
+    </Show>
+  );
+}
+
 function PresetSection(props: {
   readonly presets: readonly { id: string; name: string }[];
   readonly timeControl: string;
@@ -94,6 +133,7 @@ function PresetSection(props: {
  * control, grouped by its speed, the chosen one marked.
  */
 export function MultiplayerTimeControlView(props: {
+  readonly players: number;
   readonly customIncrement?: boolean | undefined;
   readonly presets?: readonly { id: string; name: string }[] | undefined;
   readonly timeControl: string;
@@ -101,6 +141,7 @@ export function MultiplayerTimeControlView(props: {
 }): JSX.Element {
   return (
     <>
+      <ClockBudget players={props.players} timeControl={props.timeControl} />
       <Show when={props.presets?.length ? props.presets : undefined}>
         {(presets) => (
           <PresetSection

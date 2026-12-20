@@ -13,21 +13,22 @@ import {
 } from './word-tiles-rules';
 import { WORD_TILES_STARTER } from './word-tiles-starter';
 
-function definition(rules: (typeof WORD_TILES_RULES)[2]) {
-  return defineGame({
+function definition(seats: keyof typeof WORD_TILES_RULES) {
+  const rules = WORD_TILES_RULES[seats];
+  return {
     rules,
     capabilities: {
       'vs-human': {},
       'vs-bot': { bots: wordTilesBots },
       matchmaking: {
-        namespace: rules.id + '/',
+        namespace: `${rules.id}/`,
         clockChoices: true as const,
         notice: NOTICE,
       },
       history: { record: wordTilesRecord },
     },
     turnAutomation: wordTilesAutomation,
-  });
+  };
 }
 
 const NOTICE = {
@@ -45,24 +46,13 @@ const NOTICE = {
 };
 
 export const wordTilesGameShared = defineGame({
-  rules: WORD_TILES_RULES[2],
+  ...definition(2),
   puzzleContent: {
     ...wordTilesPuzzleContent,
     prepare: prepareWordTiles,
     starter: WORD_TILES_STARTER,
     starterPacks: [THREE_RACK_RELAY_PACK],
   },
-  capabilities: {
-    'vs-human': {},
-    'vs-bot': { bots: wordTilesBots },
-    matchmaking: {
-      namespace: 'word-tiles/',
-      clockChoices: true as const,
-      notice: NOTICE,
-    },
-    history: { record: wordTilesRecord },
-  },
-  turnAutomation: wordTilesAutomation,
 });
-export const wordTiles3GameShared = definition(WORD_TILES_RULES[3]);
-export const wordTiles4GameShared = definition(WORD_TILES_RULES[4]);
+export const wordTiles3GameShared = defineGame(definition(3));
+export const wordTiles4GameShared = defineGame(definition(4));

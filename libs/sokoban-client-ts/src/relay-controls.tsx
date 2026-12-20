@@ -92,7 +92,7 @@ function History(props: {
         purpose="body"
         update="event"
       >{t`Move ${frame().moves} · Pushes ${frame().pushes}`}</Narrative>
-      <ReplayControls index={index()} end={last()} seek={setIndex} />
+      <ReplayControls relay index={index()} end={last()} seek={setIndex} />
       <Section purpose="responses">
         <Action
           label={t`Resume here`}

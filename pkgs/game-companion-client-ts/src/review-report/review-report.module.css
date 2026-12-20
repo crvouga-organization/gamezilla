@@ -12,6 +12,13 @@
     width: 40%;
     text-align: start;
   }
+  & td:has(> button) {
+    padding-block: 0;
+  }
+  & button .count {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 .name,
@@ -24,6 +31,7 @@
 
 .name {
   justify-content: center;
+  overflow-wrap: anywhere;
 }
 
 .count,

@@ -36,6 +36,7 @@ const wakeSchema = z
   .object({
     gameId: z.string().min(1),
     ply: z.number().int().nonnegative(),
+    revision: z.number().int().nonnegative().optional(),
     side: gameSessionSideSchema,
   })
   .strict();

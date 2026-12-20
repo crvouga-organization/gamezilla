@@ -74,7 +74,17 @@ test('reading the lists card by card builds each entry once per library change',
           attempts: { limit: () => 32 },
         },
       },
-      { gameId: 'counting', myId: () => 'me', text }
+      {
+        gameId: 'counting',
+        game: {
+          rulesVersion: 1,
+          get rules(): never {
+            throw new Error('No attempts');
+          },
+        },
+        myId: () => 'me',
+        text,
+      }
     );
     const readEveryCard = (): void => {
       for (let card = 0; card < 40; card++) {

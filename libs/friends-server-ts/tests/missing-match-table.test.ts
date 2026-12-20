@@ -347,6 +347,38 @@ test('finds a real opponent beyond 60 strangers and respects either block direct
   expect(await ids()).toEqual([]);
 });
 
+test('a seven-day restriction hides a shared-space contact with or without match history', async () => {
+  const db = await openConformanceDb(SOCIAL_TABLES);
+  for (const id of ['alice', 'bob', 'carol', 'dave', 'eve'])
+    await insertProfile(db, id);
+  await db.run(sql`
+    INSERT INTO spaces_users (id, space_id, user_id, joined)
+    SELECT id, 'room', id, TRUE FROM profile
+  `);
+  await db.run(sql`
+    INSERT INTO friends_blocks (id, blocker_id, blocked_id)
+    VALUES ('sent', 'alice', 'carol'), ('received', 'dave', 'alice')
+  `);
+  await db.run(sql`
+    INSERT INTO friends_reports (id, reporter_id, subject_id, decision, reviewed_at, evidence)
+    VALUES ('restriction', 'reviewer', 'bob', 'restrict', ${STAMP}, 'private evidence')
+  `);
+  const candidates = async () => {
+    const result = plain(
+      await recommendedFriendsRunner.run(ctx(db, 'alice'), { limit: 8 })
+    );
+    expect(JSON.stringify(result)).not.toContain('private evidence');
+    return result.recommendations.map((row) => row.userId);
+  };
+  expect(await candidates()).toEqual(['eve']);
+  await insertFinishedGame(db);
+  expect(await candidates()).toEqual(['eve']);
+  await db.run(sql`
+    UPDATE friends_reports SET reviewed_at = '2026-09-24T00:00:00.000Z'
+  `);
+  expect(await candidates()).toEqual(['bob', 'eve']);
+});
+
 test('only distinct established reporters can temporarily suppress discovery', async () => {
   const db = await openConformanceDb(SOCIAL_TABLES);
   for (const id of ['alice', 'bob', 'r1', 'r2', 'r3'])
@@ -360,12 +392,22 @@ test('only distinct established reporters can temporarily suppress discovery', a
       sql`INSERT INTO friends_reports(id, reporter_id, subject_id, reason, created_at) VALUES (${id},${id},'bob','spam',${STAMP})`
     );
   expect(await count()).toBe(1);
+  for (const id of ['r1', 'r2', 'r3']) {
+    await db.run(
+      sql`UPDATE profile SET created_at='2026-01-01T00:00:00.000Z' WHERE id = ${id}`
+    );
+    expect(await count()).toBe(id === 'r3' ? 0 : 1);
+  }
   await db.run(
-    sql`UPDATE profile SET created_at='2026-01-01T00:00:00.000Z' WHERE id IN ('r1','r2','r3')`
+    sql`UPDATE friends_reports SET created_at='2026-09-01T00:00:00.000Z' WHERE reporter_id='r1'`
+  );
+  expect(await count()).toBe(1);
+  await db.run(
+    sql`UPDATE friends_reports SET created_at=${STAMP} WHERE reporter_id='r1'`
   );
   expect(await count()).toBe(0);
   await db.run(
-    sql`UPDATE friends_reports SET created_at='2026-09-01T00:00:00.000Z' WHERE reporter_id='r1'`
+    sql`UPDATE friends_reports SET decision='dismiss' WHERE reporter_id='r1'`
   );
   expect(await count()).toBe(1);
 });

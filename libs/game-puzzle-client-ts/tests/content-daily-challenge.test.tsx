@@ -1,0 +1,382 @@
+import { afterEach, expect, test } from 'bun:test';
+import {
+  ContentPackChallenges,
+  LibraryPlayerProvider,
+} from '@libs/game-puzzle-client-ts/content-daily-challenge';
+import type { ContentPlay } from '@libs/game-puzzle-client-ts/use-content-play';
+import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
+import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
+import { indexPacks } from '@libs/game-puzzle-shared-ts/pack-progress';
+import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
+import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+import { ContentGameProvider } from '@libs/puzzle-draft-client-ts/game-context';
+import { ContentLibraryProvider } from '@libs/puzzle-draft-client-ts/library-context';
+import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
+import { dailyVisibility } from './daily-visibility';
+import { packFixture } from './pack-replay-fixture';
+
+afterEach(cleanup);
+
+const game: PuzzleContent = {
+  rulesVersion: 1,
+  rules: {
+    initial: () => ({ accepted: true, state: 'start' }),
+    validateDefinition: () => ({ valid: true }),
+    validateState: () => ({ valid: true }),
+    complete: (_, state) => state === 'done',
+    apply: () => ({ accepted: true, state: 'done' }),
+  },
+};
+const gameId = 'puzzle-game';
+const editions = platformEditions(gameId, game, [
+  {
+    id: 'count',
+    title: 'Numbers',
+    description: '',
+    puzzles: ['One', 'Two'].map((title) => ({
+      id: title.toLowerCase(),
+      title,
+      description: '',
+      difficulty: 'Easy',
+      definition: title,
+      witness: [],
+    })),
+  },
+]);
+
+function earlierCredit(): AttemptLibrary['completions'] {
+  const [, one] = editions.revisions;
+  if (!one) throw new Error('missing daily challenge');
+  return [
+    {
+      id: 'completion',
+      owner_id: 'me',
+      puzzle_id: one.document_id,
+      puzzle_revision_id: one.id,
+      attempt_id: 'older',
+      position_id: 'finish',
+      statistics: '{}',
+      deleted_at: null,
+    },
+  ];
+}
+
+function mountDaily(
+  player: ContentPlay,
+  play: () => AttemptLibrary,
+  visibility?: ReturnType<typeof dailyVisibility>,
+  startMs = 86_399_999
+) {
+  const { clock, timers } = createHarnessClock({ startMs });
+  const { data, context } = packFixture(gameId, game, play, () => ({
+    ...editions,
+    drafts: [],
+  }));
+  const rules = shippedModerationRules();
+  renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers} visibility={visibility}>
+      <ModerationProvider rules={rules}>
+        <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+          <ContentGameProvider value={context}>
+            <ContentLibraryProvider value={data}>
+              <LibraryPlayerProvider
+                value={{
+                  ...player,
+                  packIndex: () =>
+                    indexPacks(data.content(), play(), {
+                      owner: 'me',
+                      gameId,
+                      rulesVersion: game.rulesVersion,
+                    }),
+                }}
+              >
+                <ContentPackChallenges
+                  renderPreview={(definition) => (
+                    <Observation testId="preview">{definition}</Observation>
+                  )}
+                />
+              </LibraryPlayerProvider>
+            </ContentLibraryProvider>
+          </ContentGameProvider>
+        </TaskContext>
+      </ModerationProvider>
+    </ClockProvider>
+  ));
+  flush();
+  return clock;
+}
+
+test('a standalone daily card rotates its preview and play target at UTC midnight without losing saved credit', () => {
+  const [pack, one, two] = editions.revisions;
+  if (!pack || !one || !two) throw new Error('missing pack editions');
+  const [play, update] = createSignal<AttemptLibrary>({
+    attempts: [],
+    positions: [],
+    completions: [],
+  });
+  const opened: unknown[] = [];
+  const clock = mountDaily(
+    {
+      allowed: () => true,
+      starting: () => null,
+      failure: () => null,
+      retry: () => undefined,
+      play: (edition, source) => opened.push([edition, source]),
+    },
+    play
+  );
+  const button = () => screen.getByTestId('content-daily-play');
+  const preview = () => screen.getByTestId('preview').textContent;
+  expect(preview()).toBe('One');
+  expect(screen.getByRole('status').textContent).toBe('One · Not started');
+  update({
+    ...play(),
+    completions: earlierCredit(),
+  });
+  flush();
+  expect(button().textContent).toContain('Play again');
+  expect(screen.getByRole('status').textContent).toBe('One · Solved');
+  fireEvent.click(button());
+  clock.advance(1);
+  flush();
+  expect(preview()).toBe('Two');
+  expect(screen.getByRole('status').textContent).toBe('Two · Not started');
+  expect(button().textContent).toContain('Play daily challenge');
+  fireEvent.click(button());
+  expect(opened).toEqual([
+    [one.id, pack.id],
+    [two.id, pack.id],
+  ]);
+  clock.advance(86_400_000);
+  flush();
+  expect(preview()).toBe('One');
+  expect(button().textContent).toContain('Play again');
+});
+
+test('after a suspended or closed app skips midnight the pack preview and action use the current UTC date', () => {
+  const [pack, one, two] = editions.revisions;
+  if (!pack || !one || !two) throw new Error('missing pack editions');
+  const visibility = dailyVisibility();
+  const opened: unknown[] = [];
+  const visit = (now: number) =>
+    mountDaily(
+      {
+        allowed: () => true,
+        starting: () => null,
+        failure: () => null,
+        retry: () => undefined,
+        play: (edition, source) => opened.push([edition, source]),
+      },
+      () => ({ attempts: [], positions: [], completions: [] }),
+      visibility,
+      now
+    );
+  const preview = () => screen.getByTestId('preview').textContent;
+  const play = () => fireEvent.click(screen.getByTestId('content-daily-play'));
+  const clock = visit(86_399_999);
+  expect(preview()).toBe('One');
+  visibility.set(false);
+  clock.reset(86_400_000 * 3 + 1);
+  visibility.set(true);
+  expect(preview()).toBe('Two');
+  play();
+  expect(clock.pendingOneShotCount()).toBe(1);
+  expect(clock.nextDueAt()).toBe(86_400_000 * 3 + 60_000);
+  visibility.set(false);
+  expect(clock.nextDueAt()).toBeNull();
+  cleanup();
+  expect(visibility.subscribers()).toBe(0);
+  const reopened = visit(86_400_000 * 4);
+  expect(reopened.nextDueAt()).toBeNull();
+  visibility.set(true);
+  expect(preview()).toBe('One');
+  play();
+  expect(opened).toEqual([
+    [two.id, pack.id],
+    [one.id, pack.id],
+  ]);
+});
+
+function savedBoard(state: string): AttemptLibrary {
+  const [pack, one] = editions.revisions;
+  if (!pack || !one) throw new Error('missing daily challenge');
+  return {
+    attempts: [
+      {
+        id: 'active',
+        owner_id: 'me',
+        game_id: gameId,
+        puzzle_id: one.document_id,
+        source_id: one.id,
+        pack_revision_id: pack.id,
+        mode: 'ordinary',
+        rules_version: game.rulesVersion,
+        activity_order: 2,
+        current_position_id: 'current',
+        updated_at: '',
+        deleted_at: null,
+      },
+    ],
+    positions: [
+      {
+        id: 'current',
+        owner_id: 'me',
+        attempt_id: 'active',
+        parent_id: null,
+        history: JSON.stringify({
+          entries: [{ action: null, state }],
+          cursor: 0,
+        }),
+        conflicted: false,
+        deleted_at: null,
+      },
+    ],
+    completions: [],
+  };
+}
+
+test('the daily announces unfinished attempts and retained credit separately from its countdown', () => {
+  const [pack, one] = editions.revisions;
+  if (!pack || !one) throw new Error('missing daily challenge');
+  const [play, update] = createSignal(savedBoard('start'));
+  const opened: unknown[] = [];
+  const clock = mountDaily(
+    {
+      allowed: () => true,
+      starting: () => null,
+      failure: () => null,
+      retry: () => undefined,
+      play: (edition, source) => opened.push([edition, source]),
+    },
+    play,
+    undefined,
+    86_400_000 - 61 * 60_000
+  );
+  const status = screen.getByRole('status');
+  const card = screen.getByTestId('content-daily-challenge');
+  const button = screen.getByTestId('content-daily-play');
+  expect(status.getAttribute('aria-live')).toBe('polite');
+  expect(status.textContent).toBe('One · In progress');
+  expect(button.textContent).toBe('Continue daily challenge');
+  expect(card.textContent).toContain('Next puzzle in 1 h 1 min · 00:00 UTC');
+  clock.advance(60_000);
+  flush();
+  expect(card.textContent).toContain('Next puzzle in 1 h · 00:00 UTC');
+  expect(status.textContent).toBe('One · In progress');
+  fireEvent.click(button);
+  update(savedBoard('done'));
+  flush();
+  expect(status.textContent).toBe('One · Solved');
+  expect(button.textContent).toBe('Play again');
+  update({
+    ...savedBoard('start'),
+    completions: earlierCredit(),
+  });
+  clock.advance(3_599_999);
+  flush();
+  expect(card.textContent).toContain('Next puzzle within 1 min · 00:00 UTC');
+  expect(status.textContent).toBe('One · Solved · Replay in progress');
+  expect(button.textContent).toBe('Continue daily challenge');
+  fireEvent.click(button);
+  expect(opened).toEqual([
+    [one.id, pack.id],
+    [one.id, pack.id],
+  ]);
+  clock.advance(1);
+  flush();
+  expect(status.textContent).toBe('Two · Not started');
+  expect(card.textContent).toContain('Next puzzle in 24 h · 00:00 UTC');
+  expect(button.textContent).toBe('Play daily challenge');
+});
+
+function practiceHistory(state: string, stars: number): AttemptLibrary {
+  const saved = savedBoard(state);
+  return {
+    ...saved,
+    attempts: saved.attempts.map((row) => ({
+      ...row,
+      updated_at: '1970-01-01T10:00:00.000Z',
+    })),
+    completions: earlierCredit().map((row) => ({
+      ...row,
+      statistics: JSON.stringify({ stars }),
+    })),
+  };
+}
+
+test('practice opens a lower scoring puzzle in its pack, resumes a replay and updates as the daily changes', () => {
+  const [pack, one] = editions.revisions;
+  if (!pack || !one) throw new Error('missing puzzle');
+  const [play, update] = createSignal(practiceHistory('done', 1));
+  const [starting, setStarting] = createSignal<string | null>(null);
+  const opened: unknown[] = [];
+  const clock = mountDaily(
+    {
+      allowed: () => true,
+      starting,
+      failure: () => null,
+      retry: () => undefined,
+      play: (puzzle, packId) => opened.push([puzzle, packId]),
+    },
+    play
+  );
+  const card = () => screen.queryByTestId('content-pack-practice');
+  expect(card()).toBeNull();
+  clock.advance(1);
+  flush();
+  expect(card()?.textContent).toContain('One · Numbers');
+  expect(card()?.textContent).toContain('Your best is 1 of 3 stars');
+  fireEvent.click(screen.getByRole('button', { name: 'Practice now' }));
+  update(practiceHistory('start', 2));
+  flush();
+  expect(card()?.textContent).toContain('Replay in progress');
+  expect(card()?.textContent).toContain('2 of 3 stars on scored puzzles');
+  const resume = screen.getByRole('button', { name: 'Continue practice' });
+  setStarting(one.id);
+  flush();
+  expect(resume.hasAttribute('disabled')).toBe(true);
+  setStarting(null);
+  flush();
+  fireEvent.click(resume);
+  expect(opened).toEqual([
+    [one.id, pack.id],
+    [one.id, pack.id],
+  ]);
+  update(practiceHistory('done', 3));
+  flush();
+  expect(card()).toBeNull();
+});
+
+test('a perfect score comes back for review after a week, only when allowed and visible', () => {
+  const [allowed, setAllowed] = createSignal(true);
+  const visibility = dailyVisibility();
+  const clock = mountDaily(
+    {
+      allowed,
+      starting: () => null,
+      failure: () => null,
+      retry: () => undefined,
+      play: () => undefined,
+    },
+    () => practiceHistory('done', 3),
+    visibility,
+    86_400_000 * 5
+  );
+  const card = () => screen.queryByTestId('content-pack-practice');
+  expect(card()).toBeNull();
+  visibility.set(false);
+  clock.reset(86_400_000 * 7);
+  expect(card()).toBeNull();
+  visibility.set(true);
+  expect(card()?.textContent).toContain('Last played 7 days ago');
+  setAllowed(false);
+  flush();
+  expect(card()).toBeNull();
+});

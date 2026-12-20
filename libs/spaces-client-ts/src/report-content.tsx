@@ -63,13 +63,15 @@ export function ReportContent(props: {
             friendship and prevents new friend requests.
           </Trans>
         }
+        submitDataSet={{ testid: 'report-content-submit' }}
+        cancelDataSet={{ testid: 'report-content-cancel' }}
         submitLabel={<Trans>Report and block</Trans>}
-        loadingLabel={<Trans>Sending report…</Trans>}
-        successTitle={<Trans>Report queued and player blocked</Trans>}
+        loadingLabel={<Trans>Queuing report and block request…</Trans>}
+        successTitle={<Trans>Report and block request queued</Trans>}
         errorTitle={
           <Trans>
-            Could not report this item. Try again or block the player from their
-            profile.
+            Could not queue your request. Try again or block the player from
+            their profile.
           </Trans>
         }
         operation={submit}

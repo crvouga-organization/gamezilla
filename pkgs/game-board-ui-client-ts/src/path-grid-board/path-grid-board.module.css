@@ -69,7 +69,7 @@
 .cell:focus-visible {
   outline: none;
 }
-.cell:focus-visible::before {
+.board:not([data-hex]) .cell:focus-visible::before {
   content: "";
   position: absolute;
   z-index: 4;
@@ -234,13 +234,24 @@
 }
 .board[data-hex] .cell {
   position: absolute;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: visible;
   border: 0;
   background: transparent;
 }
+.board[data-hex] .cell:focus-visible::before,
+.board[data-hex] .cell::before,
 .board[data-hex] .cell::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -50% 0;
+}
+.board[data-hex] .cell::before {
+  display: grid;
+  place-items: center;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.board[data-hex] .cell::after {
   clip-path: polygon(
     50% 0,
     100% 25%,
@@ -266,24 +277,20 @@
   border: 0;
   z-index: 3;
 }
-.board[data-hex] .cell:focus-visible::before {
-  content: none;
-}
 .board[data-hex] .endpoint {
   height: auto;
   aspect-ratio: 1;
 }
-.board .cell[data-hole] {
+.board:not([data-hex]) .cell[data-hole] {
   border: 0;
   background: var(--path-grid);
 }
-.board[data-hex] .cell[data-hole] {
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-}
+.board[data-hex] .cell[data-hole]::before,
 .board .cell[data-hole]::after {
   background: var(--path-grid);
 }
-.board .cell[data-hole]::before {
+.board .cell[data-hole]::before,
+.board[data-hex] .cell[data-hole]::before {
   content: "×";
   color: var(--ui-color-text-secondary);
 }
@@ -373,8 +380,4 @@
   font-size: calc(100cqw / var(--path-columns) * 0.32);
   font-weight: var(--ui-font-weight-bold);
   color: var(--portal-ink, var(--ui-color-tint));
-}
-
-.board[data-hex] .cell[aria-disabled="false"] {
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }

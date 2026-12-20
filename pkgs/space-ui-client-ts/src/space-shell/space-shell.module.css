@@ -24,6 +24,12 @@
 .shell[data-layout="compact"] > :first-child > * {
   min-height: calc(var(--ui-control-size-md) + 2 * var(--ui-space-xs));
 }
+@container (width < 21rem) {
+  .shell[data-layout="compact"] > .spaceBarFrame {
+    padding-inline: calc(var(--ui-space-xs) + env(safe-area-inset-left, 0px))
+      calc(var(--ui-space-xs) + env(safe-area-inset-right, 0px));
+  }
+}
 
 @container (max-width: 340px) {
   .shell[data-layout="compact"] > .spaceBarFrame:first-child {
@@ -179,6 +185,12 @@
   .spaceBarTools {
     gap: var(--ui-space-none);
     min-width: 0;
+  }
+}
+@container space-bar (width < 20rem) {
+  .spaceBarContext,
+  [data-component="SpaceBar"] {
+    gap: var(--ui-space-none);
   }
 }
 

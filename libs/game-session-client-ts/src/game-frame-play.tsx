@@ -1,4 +1,5 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
+import { gameSessionPlayingSide } from '@libs/game-session-shared-ts/game-session-state';
 import type { TurnOperation } from '@pkgs/game-ui-client-ts/game-command';
 import { usePerspective } from '@pkgs/space-ui-client-ts/visit';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
@@ -124,7 +125,10 @@ function frameBoardOwnProps(
       return model.simulation.active() ? null : livePlayerSide(model, review);
     },
     get viewer() {
-      return model.mySide();
+      const game = model.current();
+      return live() && game
+        ? gameSessionPlayingSide(game, model.myId())
+        : model.mySide();
     },
   };
 }

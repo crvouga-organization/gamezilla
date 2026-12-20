@@ -1,8 +1,11 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { PuzzlesCapability } from './game-puzzles';
+import type { GameRecordMetadata } from './game-record';
 import type { RegisteredSimulation } from './game-simulation';
 import type { MatchPreset } from './match-preset';
 import { assertMatchedTurns } from './matched-turns';
+
+export { type GameRecordMetadata, gameClockTime } from './game-record';
 
 export const GAME_SIDES = ['white', 'black', 'red', 'blue'] as const;
 export type GameSide = (typeof GAME_SIDES)[number];
@@ -55,19 +58,6 @@ export type RecordedMove = {
   readonly label: string;
   readonly before: string;
   readonly after: string;
-};
-export type GameRecordMetadata = {
-  readonly participants: readonly {
-    readonly name: string;
-    readonly rating: string | null;
-  }[];
-  readonly outcome: GameWinner;
-  readonly reason: string | null;
-  readonly timeControl: {
-    readonly minutes: number;
-    readonly incrementSeconds: number;
-    readonly daysPerMove: number;
-  } | null;
 };
 export type GameSetups = Readonly<
   Record<'white' | 'black', string> & Partial<Record<'red' | 'blue', string>>
@@ -137,6 +127,7 @@ export type GamePositionRules = {
   readonly id: string;
   readonly family?: string;
   readonly sides?: readonly GameSide[];
+  readonly cooperative?: (position: string) => boolean;
   readonly recognizes: (position: string) => boolean;
   readonly initial: () => string;
   readonly setup?: PrivateSetupRules;

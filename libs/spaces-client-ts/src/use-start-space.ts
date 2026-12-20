@@ -1,7 +1,10 @@
 import { useLimitDecision } from '@libs/permissions-client-ts/use-can';
 import { LIMIT } from '@libs/permissions-shared-ts/permission-catalog';
 import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
-import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+import {
+  type Decision,
+  isDecision,
+} from '@pkgs/permissions-shared-ts/decision';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import { useHostingInvite } from './hosting-invite';
@@ -15,17 +18,6 @@ const START_SPACE_MUTATION = deferredModule(
 export type StartSpaceResult =
   | { readonly kind: 'created'; readonly spaceId: string }
   | { readonly kind: 'limited'; readonly decision: Decision };
-
-function isDecision(value: unknown): value is Decision {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'allowed' in value &&
-    typeof value.allowed === 'boolean' &&
-    'policyVersion' in value &&
-    typeof value.policyVersion === 'string'
-  );
-}
 
 function denialOf(meta: unknown): Decision | null {
   if (typeof meta !== 'object' || meta === null || !('decision' in meta))

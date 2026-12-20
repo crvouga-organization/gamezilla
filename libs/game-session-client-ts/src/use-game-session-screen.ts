@@ -19,6 +19,7 @@ import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
 import { useShownInMode } from '@libs/spaces-client-ts/use-mode-visit';
 import { useSpaceDecision } from '@libs/spaces-client-ts/use-space-decision';
+import { useSpacePeople } from '@libs/spaces-client-ts/use-space-people';
 import {
   useSpaceRoomSelector,
   useSpaceRoomStatusField,
@@ -229,7 +230,8 @@ type GameSessionPermissions = ReturnType<typeof useGameSessionPermissions>;
 
 function useGameSessionPermissions(
   scope: Accessor<string>,
-  current: Accessor<GameSession | null>
+  current: Accessor<GameSession | null>,
+  myId: Accessor<string>
 ) {
   const can = (permission: AppPermission) =>
     useGameSessionCan(scope, current, permission);
@@ -237,6 +239,11 @@ function useGameSessionPermissions(
     canCreate: can(PERMISSION.gameSessionCreate),
     canConfigure: can(PERMISSION.gameSessionConfigure),
     canInvite: can(PERMISSION.gameSessionInvite),
+    canInviteAtNewTable: useGameSessionCan(
+      scope,
+      () => ({ creator: myId() }),
+      PERMISSION.gameSessionInvite
+    ),
     canBot: can(PERMISSION.gameSessionBot),
     canStart: can(PERMISSION.gameSessionStart),
     canCancel: can(PERMISSION.gameSessionCancel),
@@ -272,7 +279,16 @@ function useGameSessionPresence(current: Accessor<GameSession | null>) {
   const sharedAvailable = useSpaceRoomSelector(GameSessionAvailableAttr.from);
   const connected = useSpaceConnected();
   useGameSessionProfiles(current, members);
-  return { members, away, sharedAvailable, connected };
+  const people = useSpacePeople(() => {
+    const table = current();
+    if (table && table.status !== 'configuring' && !gameSessionTerminal(table))
+      return [];
+    return members().length >= 5 ? members() : [];
+  });
+  const inviteeNames = createMemo(
+    () => new Map(people().map((p) => [p.id, p.name]))
+  );
+  return { members, away, sharedAvailable, connected, inviteeNames };
 }
 
 function useGameSessionWorkflow(args: {
@@ -347,7 +363,7 @@ export function useGameSessionScreen(
   );
   const presence = useGameSessionPresence(current);
   const { away, connected } = presence;
-  const permissions = useGameSessionPermissions(scope, current);
+  const permissions = useGameSessionPermissions(scope, current, myId);
   const canSubmit = useCanSubmit(connected, permissions, current);
   const { simulation, command, privateSetup, choices } = useGameSessionWorkflow(
     {

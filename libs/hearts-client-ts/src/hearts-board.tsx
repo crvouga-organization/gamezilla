@@ -86,18 +86,24 @@ function passSize(text: string) {
 
 function passShown(
   props: GameBoardProps,
-  chosen: readonly Card[],
-  recipient: string | null
+  table: ReturnType<typeof useTable>
 ): Passing | undefined {
-  if (props.hand === null) return undefined;
+  if (
+    table.review.reviewing() ||
+    !isPassing(props.position) ||
+    props.hand === null
+  )
+    return undefined;
   const cards =
-    props.commitment === null ? chosen : (parseCards(props.commitment) ?? []);
+    props.commitment === null
+      ? table.chosen()
+      : (parseCards(props.commitment) ?? []);
   return {
     size: passSize(props.position),
     label: passHeadingTo(
       directionOf(props.position),
       props.commitment !== null,
-      recipient
+      recipientOf(props, table.players)
     ),
     cards: cards.map((card) => tableCard(card)),
   };
@@ -317,6 +323,11 @@ function useHeartsViews() {
   };
 }
 
+function handLabel(review: ReturnType<typeof useTrickReview>) {
+  if (review.practice.active()) return t`Practice choices`;
+  return review.reviewing() ? t`Winning cards by trick` : t`Your hand`;
+}
+
 function useForcedPlay(props: GameBoardProps, enabled: () => boolean) {
   const forced = createMemo(() => {
     if (!enabled() || !props.interactive || props.hand === null) return null;
@@ -353,13 +364,14 @@ function claimControl(board: GameBoardProps): DealAction | undefined {
     onActivate: () => board.onAction('claim'),
   };
 }
+
 function useTable(props: GameBoardProps) {
   const view = useHeartsViews();
   const { chosen, choose, sending, setSending, picked, playPicked } =
     usePassSelection(props, view.confirmPlay);
   const players = useSeatPlayers();
   const nameOf = (side: GameSide) => players?.nameOf(side) ?? null;
-  const review = useTrickReview(() => props.position, nameOf);
+  const review = useTrickReview(props, nameOf);
   const seats = createMemo(() =>
     tableSeats(
       {
@@ -420,9 +432,11 @@ function useTable(props: GameBoardProps) {
  */
 export function HeartsBoard(props: GameBoardProps): JSX.Element {
   const table = useTable(props);
-  const { review, view, nameOf, players } = table;
+  const { review, view, nameOf } = table;
   const action = () =>
-    review.reviewing() ? undefined : (table.action() ?? claimControl(props));
+    review.reviewing()
+      ? review.practice.action(props.testId)
+      : (table.action() ?? claimControl(props));
   useForcedPlay(
     props,
     () => view.forced() && !view.confirmPlay() && !review.reviewing()
@@ -449,15 +463,11 @@ export function HeartsBoard(props: GameBoardProps): JSX.Element {
           ? t`Reviewing a completed trick`
           : boardCenter(props, table.sending(), table.awaitingHand(), nameOf)
       }
-      awaitingHand={table.awaitingHand()}
+      awaitingHand={!review.reviewing() && table.awaitingHand()}
       playingTricks={review.trickVisible()}
-      pass={
-        isPassing(props.position)
-          ? passShown(props, table.chosen(), recipientOf(props, players))
-          : undefined
-      }
+      pass={passShown(props, table)}
       hand={review.reviewing() ? review.winners() : table.hand()}
-      handLabel={review.reviewing() ? t`Winning cards by trick` : t`Your hand`}
+      handLabel={handLabel(review)}
       handInstruction={
         review.reviewing()
           ? undefined

@@ -73,7 +73,7 @@ export function normalizeBoardSize(width: number): number {
   return Number.isFinite(width) && width > 0 ? width : 0;
 }
 
-function useBoardPx(
+export function useBoardPx(
   el: Accessor<HTMLElement | undefined>,
   sizeProp: Accessor<number | undefined>
 ): Accessor<number> {
@@ -117,6 +117,9 @@ function useBoardPx(
 
 function createUserShapesFor(props: ChessBoardProps): UserShapes {
   return createUserShapes({
+    get onToggle() {
+      return props.onUserMark;
+    },
     onChange: (shapes) => {
       props.onUserArrowsChange?.(
         shapes.flatMap((s) =>
@@ -178,9 +181,12 @@ function createMoveDelivery(args: {
     queued.length = 0;
   };
   onCleanup(clear);
-  createEffect(() => [args.fen(), args.fenSyncKey()] as const, clear, {
-    defer: true,
-  });
+  createEffect(
+    () => [args.fen(), args.fenSyncKey()] as const,
+    ([fen, key], previous) => {
+      if (previous && (fen !== previous[0] || key !== previous[1])) clear();
+    }
+  );
   const deliver = (): void => {
     stop = () => undefined;
     scheduled = false;

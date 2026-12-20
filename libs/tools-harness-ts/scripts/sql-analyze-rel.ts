@@ -1,6 +1,7 @@
 import {
   asArray,
   type Ctx,
+  functionName,
   isNode,
   isStar,
   type Node,
@@ -40,10 +41,44 @@ export function syncRelation(item: Node, ctx: Ctx): SyncRel {
 function tableRelation(item: Node, alias: string | null, ctx: Ctx): Rel {
   const projected = projectedSubquery(item, alias);
   if (projected !== null) return projected;
+  if (boundJsonEach(item.expr)) {
+    return {
+      alias: alias ?? 'json_each',
+      columns: JSON_EACH_COLUMNS,
+      retired: new Set(),
+      uniqueKeys: [],
+    };
+  }
   if (parameterFrom(item)) return opaqueRel(alias, 'source', true);
   const table = tableName(item);
   if (table === null) return opaqueRel(alias, 'source', false);
   return namedRelation(table, alias, ctx);
+}
+
+const JSON_EACH_COLUMNS = new Map([
+  ['key', 'unknown'],
+  ['value', 'unknown'],
+  ['type', 'text'],
+  ['atom', 'unknown'],
+  ['id', 'integer'],
+  ['parent', 'integer'],
+  ['fullkey', 'text'],
+  ['path', 'text'],
+]);
+
+function boundJsonEach(expr: unknown): boolean {
+  if (
+    !isNode(expr) ||
+    expr.type !== 'function' ||
+    functionName(expr) !== 'json_each'
+  )
+    return false;
+  if (isNode(expr.name) && expr.name['schema']) return false;
+  const args = isNode(expr.args) ? asArray(expr.args.value) : [];
+  return (
+    (args.length === 1 || args.length === 2) &&
+    args.every((arg) => isNode(arg) && arg.type === 'var')
+  );
 }
 
 function namedRelation(table: string, alias: string | null, ctx: Ctx): Rel {

@@ -78,6 +78,7 @@ function expectRoomParams(
 ): void {
   expect(params.get('topic')).toBe(args.topic);
   expect(params.get('module')).toBe(args.module);
+  expect(params.get('roomSchema')).toBe(args.module === 'space' ? '2' : null);
   expect(params.has('token')).toBe(false);
   expect(params.get('ticket')).toBe(
     present(args.roomTicket) ? args.roomTicket : null

@@ -41,6 +41,7 @@ function recordedQuoridorMoves(game: Quoridor): readonly RecordedMove[] {
       'playQuoridor(previous, action)'
     );
     const record = {
+      action,
       label: action,
       before: encodeQuoridor(previous),
       after: encodeQuoridor(next),

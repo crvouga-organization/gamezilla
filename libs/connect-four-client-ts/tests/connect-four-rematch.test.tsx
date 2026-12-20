@@ -32,6 +32,9 @@ test('a replay branch can cancel a pending bot, undo a loss and defend without a
   expect(view.container.textContent).toContain('From move 6');
   await click('hint');
   expect(view.container.textContent).toContain('Block the threat in column 4');
+  expect(view.container.textContent).toContain(
+    'Only this move stops every immediate win'
+  );
   expect(
     view.getByTestId('rematch-board-column-4').getAttribute('aria-label')
   ).toContain('Suggested move');
@@ -55,4 +58,194 @@ test('a replay branch can cancel a pending bot, undo a loss and defend without a
   expect(view.container.textContent).toContain('Block the threat in column 4');
   await click('exit');
   expect(exits).toBe(1);
+});
+
+test('a completed five-in-a-row game can be practiced from either winning end', async () => {
+  const { clock, timers } = createHarnessClock();
+  const view = renderWithI18n(() => (
+    <OnDevice saved={{}}>
+      <ClockProvider clock={clock} timers={timers}>
+        <TaskContext viewport={{ width: 390, height: 844 }}>
+          <ConnectFourRematch
+            position="c4:2:c91:2,0,3,0,4,0,5,0,6"
+            onExit={() => {}}
+          />
+        </TaskContext>
+      </ClockProvider>
+    </OnDevice>
+  ));
+  try {
+    await settled();
+    expect(view.container.textContent).toContain('From move 9');
+    view.getByTestId('rematch-hint').click();
+    await settled();
+    expect(view.container.textContent).toContain('Connect five in column 7');
+    expect(view.container.textContent).toContain('column 2 also wins');
+    view.getByTestId('rematch-board-column-2').click();
+    await settled();
+    expect(view.container.textContent).toContain('You won this line');
+  } finally {
+    view.unmount();
+  }
+});
+
+test('practice offers both forced setups and lets the player follow the alternative to a win', async () => {
+  const time = createHarnessClock();
+  const view = renderWithI18n(() => (
+    <OnDevice saved={{}}>
+      <ClockProvider clock={time.clock} timers={time.timers}>
+        <TaskContext viewport={{ width: 390, height: 844 }}>
+          <ConnectFourRematch
+            position="c4:2:c91:2,8,3,8,4,8,1,0,5"
+            onExit={() => {}}
+          />
+        </TaskContext>
+      </ClockProvider>
+    </OnDevice>
+  ));
+  try {
+    await settled();
+    expect(view.container.textContent).toContain('From move 7');
+    view.getByTestId('rematch-hint').click();
+    await settled();
+    expect(view.container.textContent).toContain(
+      'Drop in column 2. Every reply'
+    );
+    expect(view.container.textContent).toContain(
+      'Dropping in column 6 also works'
+    );
+    view.getByTestId('rematch-board-column-6').click();
+    await settled();
+    time.clock.advance(500);
+    await settled();
+    view.getByTestId('rematch-hint').click();
+    await settled();
+    const finish = view.container.textContent?.match(
+      /Connect five in column ([27])/
+    );
+    expect(finish).toBeTruthy();
+    view.getByTestId('rematch-board-column-' + finish?.[1]).click();
+    await settled();
+    expect(view.container.textContent).toContain('You won this line');
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a non-clinching line on the last round ends practice in a series draw', async () => {
+  const time = createHarnessClock();
+  const position = 'c4:2:p72:' + '0,1,p0,p1,'.repeat(147) + '2,0,3,0,6,6,4,0';
+  const view = renderWithI18n(() => (
+    <OnDevice saved={{}}>
+      <ClockProvider clock={time.clock} timers={time.timers}>
+        <TaskContext viewport={{ width: 390, height: 844 }}>
+          <ConnectFourRematch position={position} onExit={() => {}} />
+        </TaskContext>
+      </ClockProvider>
+    </OnDevice>
+  ));
+  try {
+    await settled();
+    view.getByTestId('rematch-hint').click();
+    await settled();
+    expect(view.container.textContent).not.toContain('Connect four in');
+    view.getByTestId('rematch-board-column-2').click();
+    await settled();
+    expect(view.container.textContent).toContain(
+      'Series drawn. Round limit reached.'
+    );
+  } finally {
+    view.unmount();
+  }
+});
+
+function smallPractice(position: string) {
+  const time = createHarnessClock();
+  const view = renderWithI18n(() => (
+    <OnDevice saved={{}}>
+      <ClockProvider clock={time.clock} timers={time.timers}>
+        <TaskContext viewport={{ width: 320, height: 568 }}>
+          <ConnectFourRematch position={position} onExit={() => {}} />
+        </TaskContext>
+      </ClockProvider>
+    </OnDevice>
+  ));
+  return { view, time };
+}
+
+test('a missed Pop Out defense teaches both safe pops on request and lets the player try the alternative', async () => {
+  const { view, time } = smallPractice('c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6,p3');
+  try {
+    await settled();
+    expect(view.container.textContent).toContain('From move 12');
+    expect(view.container.textContent).not.toContain('popping column 4');
+    view.getByTestId('rematch-hint').click();
+    await settled();
+    expect(view.container.textContent).toContain(
+      'They can win by popping column 4'
+    );
+    expect(view.container.textContent).toContain('Pop column 2 to defend');
+    expect(view.container.textContent).toContain(
+      'Popping column 1 also stops every immediate win'
+    );
+    expect(
+      view.getByTestId('rematch-board-column-2').getAttribute('aria-label')
+    ).toContain('Suggested move');
+    view.getByTestId('rematch-board-column-1').click();
+    await settled();
+    expect(view.container.textContent).toContain('Bot is thinking');
+    expect(view.container.textContent).not.toContain('popping column 4');
+    time.clock.advance(500);
+    await settled();
+    expect(view.container.textContent).toContain('Your turn');
+  } finally {
+    view.unmount();
+  }
+});
+
+test('practice names both ends of a lost fork without highlighting a false defense', async () => {
+  const { view } = smallPractice('c4:1:16263');
+  try {
+    await settled();
+    view.getByTestId('rematch-hint').click();
+    await settled();
+    expect(view.container.textContent).toContain(
+      'Winning drops in columns 1 and 5'
+    );
+    expect(view.container.textContent).toContain(
+      'No move stops every immediate win'
+    );
+    for (let column = 1; column <= 7; column++) {
+      expect(
+        view
+          .getByTestId('rematch-board-column-' + column)
+          .getAttribute('aria-label')
+      ).not.toContain('Suggested move');
+    }
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a drop and a pop in the same column are distinct defenses', async () => {
+  const { view } = smallPractice('c4:2:p71:5,6,1,1,1,4,6,6,4,4,3,3,4,5,1,0,5');
+  try {
+    await settled();
+    view.getByTestId('rematch-hint').click();
+    await settled();
+    expect(view.container.textContent).toContain(
+      'Block the threat in column 7 with a drop'
+    );
+    expect(view.container.textContent).toContain(
+      'Popping column 7 also stops every immediate win'
+    );
+    view.getByTestId('rematch-pop').click();
+    await settled();
+    expect(view.container.textContent).not.toContain('Block the threat');
+    expect(
+      view.getByTestId('rematch-board-column-7').getAttribute('aria-label')
+    ).not.toContain('Suggested move');
+  } finally {
+    view.unmount();
+  }
 });

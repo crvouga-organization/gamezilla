@@ -10,6 +10,8 @@ import {
   type ConfirmationModalProps,
 } from '@pkgs/ui-root-client-ts/confirmation-modal';
 import type { IconProps } from '@pkgs/ui-root-client-ts/create-icon';
+import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
+import { EllipsisIcon } from '@pkgs/ui-root-client-ts/icons';
 import { ModalBackdrop } from '@pkgs/ui-root-client-ts/modal-backdrop';
 import { ModalContent } from '@pkgs/ui-root-client-ts/modal-content';
 import {
@@ -406,6 +408,7 @@ import { Popover } from '@pkgs/ui-root-client-ts/popover';
 import { Action } from './semantic-action';
 
 export function SessionOptions(props: {
+  compact?: boolean;
   name: string;
   resumeLabel: string;
   choices: (close: () => void) => JSX.Element;
@@ -420,19 +423,32 @@ export function SessionOptions(props: {
       testId="game-session-stage-menu"
       open={open()}
       onOpenChange={setOpen}
-      trigger={(trigger) => (
-        <Action
-          purpose="alternative"
-          task="more"
-          cue="none"
-          label={props.name}
-          run={trigger.onPress}
-          opens={trigger['aria-haspopup']}
-          expanded={trigger['aria-expanded']}
-          controls={trigger['aria-controls']}
-          dataSet={{ testid: 'game-session-commands' }}
-        />
-      )}
+      trigger={(trigger) =>
+        props.compact ? (
+          <IconButton
+            label={props.name}
+            onClick={trigger.onPress}
+            aria-haspopup={trigger['aria-haspopup']}
+            aria-expanded={trigger['aria-expanded']}
+            dataSet={{ testid: 'game-session-commands' }}
+            tooltip="default"
+          >
+            <EllipsisIcon size="md" tone="default" />
+          </IconButton>
+        ) : (
+          <Action
+            purpose="alternative"
+            task="more"
+            cue="none"
+            label={props.name}
+            run={trigger.onPress}
+            opens={trigger['aria-haspopup']}
+            expanded={trigger['aria-expanded']}
+            controls={trigger['aria-controls']}
+            dataSet={{ testid: 'game-session-commands' }}
+          />
+        )
+      }
     >
       <Section purpose="workflow">
         {props.choices(close)}

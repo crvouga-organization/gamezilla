@@ -165,6 +165,7 @@ export function SessionScreenView(props: {
       </Show>
       <Show when={owner === undefined}>
         <FrameConfirmDialog
+          botTakeback={props.mode === 'vs-bot'}
           confirm={confirm}
           onChoose={props.session.onChoose}
           beforeGame={props.session.phase === 'configuring'}

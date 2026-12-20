@@ -19,10 +19,7 @@ import {
   Section,
   Task,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import {
-  Progress,
-  type ProgressSegmentState,
-} from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import {
   Empty,
   Loading,
@@ -31,6 +28,7 @@ import {
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
+import { ContentPackChallenges } from './content-daily-challenge';
 import type { ContentLibraryProgress } from './content-library-card';
 import type {
   ContentLibraryEdition,
@@ -48,19 +46,6 @@ function isComplete(progress: ContentLibraryProgress | undefined): boolean {
     progress !== undefined &&
     progress.total > 0 &&
     progress.completed >= progress.total
-  );
-}
-
-function packProgressSegments(
-  progress: ContentLibraryProgress
-): readonly ProgressSegmentState[] | undefined {
-  if (progress.total <= 0) return undefined;
-  return Array.from({ length: progress.total }, (_, index) =>
-    index < progress.completed
-      ? 'done'
-      : index === progress.completed
-        ? 'current'
-        : 'open'
   );
 }
 
@@ -86,9 +71,7 @@ function PackSolved(props: {
         name={label()}
         fraction={props.progress.completed / props.progress.total}
         segments={
-          props.scope === 'sequence'
-            ? packProgressSegments(props.progress)
-            : undefined
+          props.scope === 'sequence' ? props.progress.segments : undefined
         }
       />
     </Section>
@@ -206,8 +189,32 @@ export function packToContinue(
       !isComplete(pack.progress)
   );
   return (
+    unfinished.find((pack) => pack.resume) ??
     unfinished.find((pack) => (pack.progress?.completed ?? 0) > 0) ??
     unfinished[0]
+  );
+}
+
+function ContinueDescription(props: {
+  pack: ContentLibraryEdition;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.pack.resume}
+      fallback={
+        <Show when={props.pack.description}>
+          {(description) => (
+            <Phrase purpose="description">{description()}</Phrase>
+          )}
+        </Show>
+      }
+    >
+      {(saved) => (
+        <Phrase purpose="listing">
+          <Trans>In progress · {saved().title}</Trans>
+        </Phrase>
+      )}
+    </Show>
   );
 }
 
@@ -215,7 +222,7 @@ function ContinuePack(props: { view: View }): JSX.Element {
   return (
     <Show
       when={
-        props.view.bundledPacks.length > 1
+        props.view.bundledPacks.length > 1 || props.view.bundledPacks[0]?.resume
           ? packToContinue(props.view.bundledPacks)
           : undefined
       }
@@ -224,19 +231,15 @@ function ContinuePack(props: { view: View }): JSX.Element {
         <Task dataSet={{ testid: 'content-pack-continue-card' }}>
           <Section purpose="item">
             <Publication
-              kind="pack"
+              kind={pack().resume ? 'puzzle' : 'pack'}
               purpose="edition"
-              preview={pack().preview}
+              preview={pack().resume?.preview ?? pack().preview}
               renderPreview={props.view.renderPreview}
             />
             <Section purpose="overview">
               <Section purpose="unit">
                 <Heading purpose="topic">{pack().title}</Heading>
-                <Show when={pack().description}>
-                  {(description) => (
-                    <Phrase purpose="description">{description()}</Phrase>
-                  )}
-                </Show>
+                <ContinueDescription pack={pack()} />
               </Section>
               <Show when={pack().progress}>
                 {(progress) => (
@@ -248,13 +251,14 @@ function ContinuePack(props: { view: View }): JSX.Element {
           <Action
             scope="step"
             label={
-              (pack().progress?.completed ?? 0) > 0 ? (
+              pack().resume || (pack().progress?.completed ?? 0) > 0 ? (
                 <Trans>Continue</Trans>
               ) : (
                 <Trans>Start</Trans>
               )
             }
             task="play"
+            disabled={props.view.starting !== undefined}
             run={() =>
               (props.view.onContinuePack ?? props.view.onOpenEdition)(pack().id)
             }
@@ -373,7 +377,9 @@ export function ContentPlayPacksView(props: { view: View }): JSX.Element {
           />
         }
       >
-        <ContinuePack view={props.view} />
+        <ContentPackChallenges renderPreview={props.view.renderPreview}>
+          <ContinuePack view={props.view} />
+        </ContentPackChallenges>
         <StarterPacks view={props.view} />
         <PublishedPacks view={props.view} />
       </Show>

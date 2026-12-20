@@ -1,11 +1,26 @@
-import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
-import { isBundledContent } from '@libs/game-puzzle-shared-ts/bundled-content';
+import {
+  type AttemptLibrary,
+  newestFirst,
+  projectAttemptPosition,
+} from '@libs/game-puzzle-shared-ts/attempt-library';
+import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
+import {
+  BUNDLED_OWNER_ID,
+  isBundledContent,
+} from '@libs/game-puzzle-shared-ts/bundled-content';
 import {
   type ContentLibrary,
   discoverContent,
 } from '@libs/game-puzzle-shared-ts/content-library';
+import { decodePackDefinition } from '@libs/game-puzzle-shared-ts/content-pack';
 import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
-import { packProgress } from '@libs/game-puzzle-shared-ts/pack-progress';
+import {
+  indexedPackProgress,
+  indexPacks,
+  type PackIndex,
+  type PackPuzzleProgress,
+} from '@libs/game-puzzle-shared-ts/pack-progress';
+import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 
 function byCodeUnit(a: string, b: string): number {
   if (a === b) return 0;
@@ -21,7 +36,11 @@ export function shippedPacks(
   );
   return discoverContent(content, gameId)
     .filter(
-      (edition) => edition.kind === 'pack' && isBundledContent(edition.id)
+      (edition) =>
+        edition.kind === 'pack' &&
+        edition.owner_id === BUNDLED_OWNER_ID &&
+        edition.game_id === gameId &&
+        isBundledContent(edition.id)
     )
     .sort(
       (a, b) =>
@@ -32,6 +51,30 @@ export function shippedPacks(
     );
 }
 
+export function shippedPackItems(packs: readonly ContentRevision[]) {
+  return packs.flatMap((pack) => {
+    const items = decodePackDefinition(pack.definition)?.items ?? [];
+    return items.map((item) => ({ pack, item }));
+  });
+}
+
+export function matchesPackItem(
+  choice: ReturnType<typeof shippedPackItems>[number],
+  puzzle: ContentRevision | undefined,
+  game: PuzzleContent
+): puzzle is ContentRevision {
+  const { pack, item } = choice;
+  return (
+    puzzle !== undefined &&
+    puzzle.kind === 'puzzle' &&
+    puzzle.document_id === item.puzzleId &&
+    puzzle.game_id === pack.game_id &&
+    puzzle.owner_id === BUNDLED_OWNER_ID &&
+    puzzle.deleted_at === null &&
+    puzzle.rules_version === game.rulesVersion
+  );
+}
+
 export function nextPackAfter(args: {
   readonly content: ContentLibrary;
   readonly play: AttemptLibrary;
@@ -39,16 +82,72 @@ export function nextPackAfter(args: {
   readonly packRevisionId: string;
 }): ContentRevision | null {
   const packs = shippedPacks(args.content, args.gameId);
+  const index = indexPacks(args.content, args.play);
   const at = packs.findIndex((pack) => pack.id === args.packRevisionId);
   const after = [...packs.slice(at + 1), ...packs.slice(0, Math.max(at, 0))];
   return (
     after.find((pack) => {
-      const progress = packProgress({
-        content: args.content,
-        play: args.play,
-        packRevisionId: pack.id,
-      });
+      const progress = indexedPackProgress(index, pack.id);
       return progress !== null && progress.total > 0 && !progress.complete;
     }) ?? null
+  );
+}
+
+function solvedBoard(
+  index: PackIndex,
+  attempt: ContentAttempt,
+  game: PuzzleContent,
+  definition: string
+) {
+  const position = index.positions.get(attempt.current_position_id);
+  return (
+    position && projectAttemptPosition({ position, game, definition })?.complete
+  );
+}
+
+export function recentPackPuzzle(
+  packs: readonly ContentRevision[],
+  index: PackIndex,
+  game: PuzzleContent
+) {
+  let recent:
+    | {
+        packId: string;
+        puzzle: ContentRevision;
+        attempt: ContentAttempt;
+      }
+    | undefined;
+  const played = packs.filter((pack) => index.byPack.has(pack.id));
+  for (const choice of shippedPackItems(played)) {
+    const id = choice.item.revisionId;
+    if (!id || index.completed.has(id)) continue;
+    const packId = choice.pack.id;
+    const attempt = index.byPack.get(packId)?.get(id);
+    if (!attempt || (recent && newestFirst(attempt, recent.attempt) >= 0))
+      continue;
+    const puzzle = index.revisions.get(id);
+    if (
+      attempt.puzzle_id !== choice.item.puzzleId ||
+      !matchesPackItem(choice, puzzle, game)
+    )
+      continue;
+    if (solvedBoard(index, attempt, game, puzzle.definition)) continue;
+    recent = { packId, puzzle, attempt };
+  }
+  return recent;
+}
+
+export function packSegments(pack: {
+  items: readonly Pick<PackPuzzleProgress, 'status' | 'revisionId'>[];
+  total: number;
+  next: Pick<PackPuzzleProgress, 'revisionId'> | null;
+}) {
+  if (pack.items.length !== pack.total) return undefined;
+  return pack.items.map((item) =>
+    item.status === 'completed'
+      ? ('done' as const)
+      : item.revisionId === pack.next?.revisionId
+        ? ('current' as const)
+        : ('open' as const)
   );
 }

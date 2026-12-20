@@ -72,15 +72,23 @@ function deuceLine(state: PongState): string {
   return left > right ? t`Advantage left` : t`Advantage right`;
 }
 
+export function flightSummary(state: PongState): string {
+  const stats = state.stats;
+  if (!stats) return '';
+  return state.variant?.arcade
+    ? t`Pickups ${stats.collected} · Peak ${stats.peak} units/s`
+    : t`Peak ${stats.peak} units/s`;
+}
+
 function stakes(state: PongState): string {
   const variant = state.variant;
+  if (state.phase === 'completed') return flightSummary(state);
   if (!variant) {
     const stats = state.stats ?? { rally: 0, best: 0 };
     return t`Rally ${stats.rally} · Best ${stats.best}`;
   }
   if (variant.scoring === 'survival')
     return t`${state.targetScore - state.feedback.points} lives · Rally ${variant.rally}`;
-  if (state.phase === 'completed') return t`Best rally · ${variant.best}`;
   if (variant.scoring === 'deuce') return deuceLine(state);
   if (variant.scoring === 'rally')
     return t`Rally ${variant.rally} · ×${pointValue(state)}`;
@@ -89,6 +97,8 @@ function stakes(state: PongState): string {
 
 function sameDisplay(a: PongState, b: PongState): boolean {
   if (
+    a.phase !== b.phase ||
+    a.phase === 'completed' ||
     a.stats?.rally !== b.stats?.rally ||
     a.stats?.best !== b.stats?.best ||
     a.variant?.arcade !== b.variant?.arcade
@@ -96,7 +106,6 @@ function sameDisplay(a: PongState, b: PongState): boolean {
     return false;
   if (!a.variant || !b.variant) return a.variant === b.variant;
   return (
-    a.phase === b.phase &&
     a.score.left === b.score.left &&
     a.score.right === b.score.right &&
     a.targetScore === b.targetScore &&

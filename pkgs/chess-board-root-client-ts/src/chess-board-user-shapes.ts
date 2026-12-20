@@ -43,6 +43,7 @@ function shapesToArrows(shapes: readonly BoardShape[]): readonly BoardArrow[] {
 }
 
 export function createUserShapes(args?: {
+  readonly onToggle?: UserShapes['toggle'] | undefined;
   readonly onChange?: ((shapes: readonly BoardShape[]) => void) | undefined;
 }): UserShapes {
   const [shapes, setShapes] = createSignal<readonly BoardShape[]>([]);
@@ -58,6 +59,10 @@ export function createUserShapes(args?: {
   };
 
   const toggle = (from: Square, to: Square, brush: ShapeBrush): void => {
+    if (args?.onToggle) {
+      args.onToggle(from, to, brush);
+      return;
+    }
     const shape: BoardShape =
       from === to
         ? { kind: 'circle', square: from, color: brush, id: `c-${from}` }

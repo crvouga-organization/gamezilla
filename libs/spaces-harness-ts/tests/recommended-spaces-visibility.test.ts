@@ -57,14 +57,19 @@ async function seedSpace(
   `);
 }
 
-async function listed(db: SqlClient, spaceId: string): Promise<void> {
+async function seedMember(
+  db: SqlClient,
+  spaceId: string,
+  userId: string,
+  joined: boolean
+): Promise<void> {
   await db.run(sql`
     INSERT INTO spaces_users (
       id, space_id, user_id, created_at, updated_at, joined,
       participation_revision, deleted_at
     ) VALUES (
-      ${spaceUserEntityId(spaceId, VIEWER)}, ${spaceId}, ${VIEWER},
-      ${NOW}, ${NOW}, ${false}, ${0}, ${null}
+      ${spaceUserEntityId(spaceId, userId)}, ${spaceId}, ${userId},
+      ${NOW}, ${NOW}, ${joined}, ${0}, ${null}
     )
   `);
 }
@@ -112,9 +117,95 @@ describe('recommended spaces only offer spaces the viewer may join', () => {
       host: STRANGER,
       visibility: 'private',
     });
-    await listed(db, 'invited');
+    await seedMember(db, 'invited', VIEWER, false);
     expect(await recommendedIds(db)).toEqual(['friends', 'invited', 'open']);
   });
+});
+
+async function withJoinedFriend(
+  presence: 'friends' | 'everyone',
+  privateAccount = false
+) {
+  const db = await openWorld();
+  await seedSpace(db, { id: 'open', host: STRANGER, visibility: 'public' });
+  await seedMember(db, 'open', STRANGER, true);
+  const hostOnly = await recommended(db);
+  expect(hostOnly).toMatchObject([
+    { participantCount: 1, friendsInsideCount: 0, reason: 'active_now' },
+  ]);
+
+  await seedMember(db, 'open', FRIEND, true);
+  await db.run(sql`
+    INSERT INTO profile_privacy_settings (
+      id, owner_id, presence_visibility, account_private, created_at, updated_at
+    ) VALUES (${FRIEND}, ${FRIEND}, ${presence}, ${privateAccount}, ${NOW}, ${NOW})
+  `);
+  expect(await recommended(db)).toMatchObject([
+    {
+      participantCount: 2,
+      friendsInsideCount: 1,
+      reason: 'friends_inside',
+      score: 50,
+    },
+  ]);
+  return { db, hostOnly };
+}
+
+test('a joined friend contributes to counts and ranking only while their presence is visible', async () => {
+  const { db, hostOnly } = await withJoinedFriend('friends');
+  await db.run(sql`
+    UPDATE profile_privacy_settings SET presence_visibility = ${'nobody'}
+    WHERE owner_id = ${FRIEND}
+  `);
+  expect(await recommended(db)).toEqual(hostOnly);
+});
+
+test.each([
+  { presence: 'friends', privateAccount: false },
+  { presence: 'everyone', privateAccount: true },
+] as const)(
+  'a joined member with %o stops counting when the friendship ends',
+  async ({ presence, privateAccount }) => {
+    const { db, hostOnly } = await withJoinedFriend(presence, privateAccount);
+    await db.run(sql`
+    UPDATE friends_friendships SET deleted_at = ${NOW}
+    WHERE id = ${'friendship'}
+  `);
+    expect(await recommended(db)).toEqual(hostOnly);
+  }
+);
+
+test.each([VIEWER, FRIEND])(
+  'a joined friend stops counting when %s blocks the other account',
+  async (blocker) => {
+    const { db, hostOnly } = await withJoinedFriend('everyone');
+    const blocked = blocker === VIEWER ? FRIEND : VIEWER;
+    await db.run(sql`
+    INSERT INTO friends_blocks (
+      id, blocker_id, blocked_id, created_at, updated_at, deleted_at
+    ) VALUES (${'block'}, ${blocker}, ${blocked}, ${NOW}, ${NOW}, ${null})
+  `);
+    expect(await recommended(db)).toEqual(hostOnly);
+  }
+);
+
+test('matching cities never affect a space recommendation or reveal the host location', async () => {
+  const db = await openWorld();
+  await seedSpace(db, { id: 'open', host: STRANGER, visibility: 'public' });
+  const before = await recommended(db);
+  expect(before).toMatchObject([{ spaceId: 'open', hostLocationLabel: null }]);
+  for (const id of [VIEWER, STRANGER]) {
+    await db.run(sql`
+      INSERT INTO profile_details (id, owner_id, city, created_at, updated_at)
+      VALUES (${id}, ${id}, ${'Austin'}, ${NOW}, ${NOW})
+    `);
+  }
+  await db.run(sql`
+    INSERT INTO profile_privacy_settings (
+      id, owner_id, location_visibility, created_at, updated_at
+    ) VALUES (${STRANGER}, ${STRANGER}, ${'city'}, ${NOW}, ${NOW})
+  `);
+  expect(await recommended(db)).toEqual(before);
 });
 
 describe('recommended spaces name the host by account, not by device', () => {

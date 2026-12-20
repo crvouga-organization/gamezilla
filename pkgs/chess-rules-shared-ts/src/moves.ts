@@ -22,6 +22,7 @@ export type PositionStatus = {
 export type ApplyResult =
   | ({
       readonly ok: true;
+      readonly isDraw: boolean;
       readonly fen: string;
       readonly uci: string;
       readonly san: string;
@@ -145,12 +146,17 @@ export function applyUci(fen: string, uci: string): ApplyResult {
   if (parsed === null) return { ok: false, reason: 'malformedUci' };
   const played = playParsed(chess, parsed);
   if (played === null) return { ok: false, reason: 'illegal' };
+  const status = positionStatusOf(chess);
   return {
     ok: true,
+    isDraw:
+      status.isStalemate ||
+      chess.isDrawByFiftyMoves() ||
+      chess.isInsufficientMaterial(),
     fen: chess.fen(),
     uci: played.lan,
     san: played.san,
-    ...positionStatusOf(chess),
+    ...status,
   };
 }
 
@@ -173,14 +179,40 @@ export function sanFromUci(fen: string, uci: string): string | null {
   return result.ok ? result.san : null;
 }
 
-export function uciFromSan(fen: string, san: string): string | null {
+export function applySan(fen: string, san: string) {
   const chess = loadChess(fen);
   if (chess === null) return null;
   try {
-    return chess.move(san.trim()).lan;
+    const move = chess.move(san.trim());
+    if (move.from === move.to) return null;
+    return { uci: move.lan, san: move.san, fen: move.after };
   } catch {
     return null;
   }
+}
+
+export function uciFromSan(fen: string, san: string): string | null {
+  return applySan(fen, san)?.uci ?? null;
+}
+
+const clockTag = /\[%(?:clk|emt)[ \t]+\d+:[0-5]\d:[0-5]\d(?:\.\d+)?\]/u;
+
+function stripLine(line: string): string {
+  if (!clockTag.test(line)) return line;
+  return line
+    .split(clockTag)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(' ');
+}
+
+export function withoutClockTags(text: string): string {
+  if (!clockTag.test(text)) return text;
+  return text
+    .split(/\r\n?|\n/u)
+    .map(stripLine)
+    .join('\n')
+    .trim();
 }
 
 const PERFT_STEP_LIMIT = Number.MAX_SAFE_INTEGER;

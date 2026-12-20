@@ -4,6 +4,7 @@ import {
   positionAt,
   setupPuzzle,
 } from '@libs/game-puzzle-shared-ts/puzzle-setup';
+import { actionsSolvePuzzle } from '@libs/game-puzzle-shared-ts/solved-line';
 import { PILE_GAME as game } from './pile-game';
 
 describe('a puzzle of a game the platform knows nothing about', () => {
@@ -111,4 +112,25 @@ describe('a puzzle of an unknown game: outcomes', () => {
       })
     ).toEqual({ kind: 'illegal' });
   });
+});
+
+test('a transposed solve follows the changed line through the last reply exactly once', () => {
+  const puzzle = {
+    game,
+    position: 'pile:10:black',
+    line: ['take1', 'take1', 'take2', 'take2', 'take1'],
+  };
+  const solves = (...actions: string[]) =>
+    actionsSolvePuzzle({ ...puzzle, actions });
+  expect(solves('take2')).toBe(false);
+  expect(solves('take2', 'take2')).toBe(false);
+  expect(solves('take2', 'take1')).toBe(true);
+  expect(solves('take2', 'take1', 'take1')).toBe(false);
+  expect(
+    actionsSolvePuzzle({
+      ...puzzle,
+      line: ['take1', 'take2', 'take3'],
+      actions: ['take2'],
+    })
+  ).toBe(false);
 });

@@ -1,5 +1,8 @@
 import { gameSessionWinners } from '@libs/game-session-shared-ts/game-session-outcome';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  type GameSession,
+  gameSessionSharesBoard,
+} from '@libs/game-session-shared-ts/game-session-state';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
@@ -8,6 +11,7 @@ import type { GameResultSummary } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameWinner } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, createMemo } from 'solid-js';
+import { rulesDrawDetail } from './draw-detail';
 import {
   frameHeadline,
   frameHeadlineText,
@@ -29,16 +33,18 @@ export function gameSessionWinner(game: GameSession): GameWinner | null {
 
 export function gameSessionDrawReason(
   game: GameSession,
-  presentation?: Pick<GamePresentation, 'rulesDrawDescription'>
+  presentation?: Partial<
+    Pick<GamePresentation, 'rulesDrawDescription' | 'endingDescription'>
+  >
 ): string | null {
   if (game.status !== 'completed' || game.outcome !== 'draw') return null;
   if (game.outcomeReason === 'timeout')
     return t`Drawn because a participant ran out of time.`;
   if (game.outcomeReason === 'participant withdrew')
-    return t`Drawn because a participant withdrew.`;
+    return t`Drawn because a player left or was removed.`;
   if (game.outcomeReason === 'agreement') return t`Drawn by agreement.`;
   return (
-    presentation?.rulesDrawDescription?.(game.fen) ??
+    rulesDrawDetail(game.fen, game.outcomeReason, presentation) ??
     t`Drawn by the game's own rules.`
   );
 }
@@ -67,25 +73,32 @@ export function useFrameResult(
     const result = summary();
     const game = model.current();
     if (result === null || game === null) return null;
-    const nameOf = (side: GameSession['sides'][number]) => names[side]();
+    const view = presentation(game.fen);
+    const shared = gameSessionSharesBoard(game);
+    const viewer = shared ? null : model.mySide();
+    const nameOf = (side: GameSession['sides'][number]) =>
+      shared ? view.sideLabel(side) : names[side]();
+    const teamLabel =
+      game.outcome === 'draw' ? view.teamResultLabel?.(game.fen) : undefined;
     return {
-      headline: frameHeadlineText(
-        frameHeadline(result.standings, model.mySide()),
-        nameOf,
-        i18n().locale
-      ),
-      reason: gameSessionDrawReason(game, presentation(game.fen)),
+      team: teamLabel !== undefined,
+      headline:
+        teamLabel ??
+        frameHeadlineText(
+          frameHeadline(result.standings, viewer),
+          nameOf,
+          i18n().locale
+        ),
+      reason: gameSessionDrawReason(game, view),
       note: model.canCreate() ? null : readiness.note(),
       scoreLabel: result.scoreLabel,
-      standings: frameStandingRows(
-        result.standings,
-        model.mySide(),
-        nameOf
-      ).map((row) => ({
-        ...row,
-        holder: holderOf(game[row.id], undefined),
-        readiness: readiness.of(row.id),
-      })),
+      standings: frameStandingRows(result.standings, viewer, nameOf).map(
+        (row) => ({
+          ...row,
+          holder: holderOf(game[row.id], undefined),
+          readiness: readiness.of(row.id),
+        })
+      ),
     };
   });
 }

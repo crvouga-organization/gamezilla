@@ -1,9 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import {
-  PreparationStep,
-  TimeControlChoice,
-} from '@pkgs/game-ui-client-ts/game-menu-screen';
+import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Collection,
@@ -11,35 +8,36 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
+import { ClockChoice, createClockChoice } from './clock-choice';
+import { FriendInvitees } from './friend-invitees';
 import { createFrameChoices } from './game-frame-choice';
 import type { FrameInvitee } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 import { PlayFriendPersonRow } from './play-friend-person-row';
 import type { FriendSettings } from './use-game-session-choices';
 
-const clocks = [
-  { key: 'none', minutes: 0, increment: 0 },
-  { key: '3+2', minutes: 3, increment: 2 },
-  { key: '5+0', minutes: 5, increment: 0 },
-  { key: '10+0', minutes: 10, increment: 0 },
-];
 export function EntryDock(props: {
   readonly session: Pick<FramePlaceProps, 'onChallenge'>;
-  readonly settings: FriendSettings;
+  readonly settings: FriendSettings | null;
 }): JSX.Element {
   return (
     <PreparationStep task="opening">
       <GameCommand
         intent="open-table"
         label={
-          props.settings.local ? (
+          props.settings?.local ? (
             <Trans>Start game</Trans>
           ) : (
             <Trans>Open table for anyone here</Trans>
           )
         }
-        run={() => props.session.onChallenge(undefined, props.settings)}
+        disabled={!props.settings}
+        run={() =>
+          props.settings
+            ? props.session.onChallenge(undefined, props.settings)
+            : Promise.resolve()
+        }
         dataSet={{ testid: 'game-session-create' }}
       />
     </PreparationStep>
@@ -52,7 +50,7 @@ function Opponents(
       FramePlaceProps,
       'people' | 'onChallenge' | 'onShare'
     >;
-    readonly settings: FriendSettings;
+    readonly settings: FriendSettings | null;
   } & { readonly listed: readonly FrameInvitee[] }
 ): JSX.Element {
   const choices = createFrameChoices(() => undefined);
@@ -73,20 +71,24 @@ function Opponents(
           />
         }
       >
-        <For each={props.listed}>
+        <FriendInvitees listed={props.listed} testId="play-friend-search">
           {(invitee) => (
             <PlayFriendPersonRow
               choices={choices}
               id="play-friend-challenge"
-              invitee={invitee}
+              invitee={
+                props.settings ? invitee() : { ...invitee(), disabled: true }
+              }
               people={props.session.people}
               caption={<Trans>Invite to play</Trans>}
               operation={() =>
-                props.session.onChallenge(invitee.person, props.settings)
+                props.settings
+                  ? props.session.onChallenge(invitee().person, props.settings)
+                  : Promise.resolve()
               }
             />
           )}
-        </For>
+        </FriendInvitees>
       </Show>
     </Collection>
   );
@@ -96,24 +98,27 @@ export function useFriendSettings(props: {
   readonly session: FramePlaceProps;
 }) {
   const [where, setWhere] = createSignal('space');
-  const [time, setTime] = createSignal('none');
-  const settings = (): FriendSettings => {
+  const clock = createClockChoice();
+  const local = () =>
+    props.session.entry?.local === true && where() === 'local';
+  const settings = (): FriendSettings | null => {
     const selection = props.session.entry?.clock
-      ? clocks.find((item) => item.key === time())
+      ? clock.selection()
       : undefined;
+    if (selection === null) return null;
     return {
-      local: props.session.entry?.local === true && where() === 'local',
+      local: local(),
       minutes: selection?.minutes ?? 0,
       increment: selection?.increment ?? 0,
     };
   };
-  return { where, time, setWhere, setTime, settings };
+  return { where, setWhere, settings, local, clock };
 }
 export function FriendOptions(props: {
   session: FramePlaceProps;
   choices: ReturnType<typeof useFriendSettings>;
 }): JSX.Element {
-  const { where, time, setWhere, setTime, settings } = props.choices;
+  const { where, setWhere, settings } = props.choices;
   return (
     <>
       <Show when={props.session.canCreate && props.session.entry?.local}>
@@ -124,13 +129,20 @@ export function FriendOptions(props: {
           change={setWhere}
           options={[
             { key: 'space', label: t`Separate devices` },
-            { key: 'local', label: t`One device`, testid: 'game-local' },
+            {
+              key: 'local',
+              label: t`One device`,
+              testid: 'friend-device-local',
+            },
           ]}
         />
       </Show>
+      <Show when={props.session.canCreate && props.session.entry?.clock}>
+        <ClockChoice choices={props.choices.clock} />
+      </Show>
       <Show
         when={
-          props.session.canCreate && !settings().local
+          props.session.canCreate && !props.choices.local()
             ? props.session.opponents
             : null
         }
@@ -142,9 +154,6 @@ export function FriendOptions(props: {
             listed={people()}
           />
         )}
-      </Show>
-      <Show when={props.session.canCreate && props.session.entry?.clock}>
-        <TimeControlChoice value={time()} onChange={setTime} presets={clocks} />
       </Show>
     </>
   );

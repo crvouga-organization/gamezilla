@@ -179,8 +179,8 @@ export function roundLabel(action: string): string {
   return round === 'single' ? label : `${round} · ${label}`;
 }
 
-export function strongestShot(action: string): Shot | null {
-  const shots = parseRound(action)?.shots;
+export function strongestShot(input: string | readonly Shot[]): Shot | null {
+  const shots = typeof input === 'string' ? parseRound(input)?.shots : input;
   return (
     shots?.find((shot) => shot.outcome === 'sunk') ??
     shots?.find((shot) => shot.outcome === 'hit') ??

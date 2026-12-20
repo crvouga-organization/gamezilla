@@ -1,11 +1,13 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { setupReadySides } from '@libs/game-matchmaking-shared-ts/game-state';
-import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
+import {
+  type MatchRoomGame,
+  readinessWithdrawn,
+} from '@libs/game-matchmaking-shared-ts/match-room';
 
 export function matchingMultiplayerRoomGame(
   current:
-    | (Pick<MultiplayerGame, 'id' | 'revision'> &
-        Partial<Pick<MultiplayerGame, 'outcome'>>)
+    | (Pick<MatchRoomGame, 'id' | 'revision' | 'setup_ready'> &
+        Partial<Pick<MatchRoomGame, 'outcome'>>)
     | null,
   room: MatchRoomGame | null
 ): MatchRoomGame | null {
@@ -15,6 +17,7 @@ export function matchingMultiplayerRoomGame(
     (current.outcome === undefined ||
       current.outcome === 'ongoing' ||
       current.outcome === room.outcome) &&
+    (room.setup_ready === undefined || !readinessWithdrawn(current, room)) &&
     room.revision >= current.revision
     ? room
     : null;
@@ -47,14 +50,6 @@ export function withRoom(
     Object.entries(room).filter(([, value]) => value !== undefined)
   );
   if (room.revision === row.revision && room.outcome === row.outcome) {
-    if (
-      room.setup_ready !== undefined &&
-      setupReadySides(row).length >
-        setupReadySides({ setup_ready: room.setup_ready }).length
-    ) {
-      delete defined['setup_ready'];
-      delete defined['clock_at_ms'];
-    }
     delete defined['paused_at_ms'];
     if (row.clock_at_ms !== null) delete defined['clock_at_ms'];
     delete defined['draw_offer_by'];

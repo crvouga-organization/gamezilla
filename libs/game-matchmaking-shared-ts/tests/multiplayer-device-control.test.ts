@@ -67,6 +67,29 @@ test('clock settlement remains available without controller proof', async () => 
   }
 });
 
+test('only a new timed move appends to the saved turn history', async () => {
+  const f = await deviceControlFixture();
+  try {
+    await f.db.run(sql`UPDATE chess_multiplayer_games
+      SET revision = 4, fen = 'four-seat-reference:4', pgn = '4'
+      WHERE id = ${MOVE.gameId}`);
+    const move = { ...MOVE, spaceControl: OLD_CONTROL, revision: 4 };
+    await f.run(playMultiplayerMoveMutation, move);
+    await f.run(playMultiplayerMoveMutation, move);
+    await f.run(settleMultiplayerClockMutation, {
+      ...MOVE,
+      requestId: 'settle',
+    });
+    expect(
+      await f.db.query(sql<{ turn_times: string }>`
+        SELECT turn_times FROM chess_multiplayer_games WHERE id = ${MOVE.gameId}
+      `)
+    ).toEqual([{ turn_times: '5,white,0,182000;' }]);
+  } finally {
+    await f.db.disconnect();
+  }
+});
+
 test('old search requests are fenced and successful search receipts replay after transfer', async () => {
   const f = await deviceControlFixture();
   try {

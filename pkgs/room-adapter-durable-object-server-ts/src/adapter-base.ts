@@ -88,6 +88,7 @@ type AcceptUpgradeArgs<S extends RoomState> = {
   clientId: string;
   grants: readonly string[];
   moduleName: RoomModuleName;
+  schemaVersion: string | undefined;
   topic: string;
 };
 
@@ -199,12 +200,20 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     }
     const auth = this.parseUpgradeIdentity(request);
     if (auth instanceof Response) return auth;
+    const schemaVersion =
+      this.config.modulesByName.get(moduleName)?.connections.schemaVersion;
+    if (
+      schemaVersion !== undefined &&
+      url.searchParams.get('roomSchema') !== schemaVersion
+    )
+      return errorResponse(426, 'upgrade_required');
     bindIdentity({ userId: auth.identityRaw });
     const server = await this.getOrCreateServer(topic, moduleName);
     return this.acceptUpgrade({
       server,
       identity: auth.identity,
       identityRaw: auth.identityRaw,
+      schemaVersion,
       clientId: this.resolveClientId(request),
       grants: decodeRoomGrants(request.headers.get(this.config.grantsHeader)),
       moduleName,
@@ -442,6 +451,9 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     });
     writeRoomSocketAttachment(serverWs, {
       connId,
+      ...(args.schemaVersion === undefined
+        ? {}
+        : { schemaVersion: args.schemaVersion }),
       identityRaw,
       clientId,
       moduleName,

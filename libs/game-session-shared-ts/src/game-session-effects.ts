@@ -43,7 +43,12 @@ function botToDecide(game: GameSession): GameSession['turn'] | null {
 }
 
 function wakeOf(game: GameSession) {
-  return { gameId: game.id, ply: game.moves.length, side: game.turn };
+  return {
+    gameId: game.id,
+    ply: game.moves.length,
+    side: game.turn,
+    ...(game.rewound ? { revision: game.revision } : {}),
+  };
 }
 
 function clockEffects(

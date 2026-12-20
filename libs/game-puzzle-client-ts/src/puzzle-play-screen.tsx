@@ -3,13 +3,22 @@ import { PUZZLE_REPLY_WINDOW_MS } from '@libs/game-puzzle-shared-ts/opponent-sta
 import { lineActions } from '@libs/game-puzzle-shared-ts/step';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
+import { DefineBackButton } from '@libs/spaces-client-ts/spaces-nav-context';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { AttemptPosition } from '@pkgs/game-companion-client-ts/review';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, dynamicComponent, Show } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  dynamicComponent,
+  Show,
+} from 'solid-js';
+import { DailyPuzzle } from './puzzle-daily-view';
 import { PuzzleFeedRefusedChangeNotice } from './puzzle-feed-refused-change-notice';
 import { usePuzzleGame } from './puzzle-game-context';
 import { usePuzzlePrompt } from './puzzle-prompt';
@@ -23,6 +32,8 @@ import {
 import { PuzzleRecommendationLegend } from './puzzle-recommendation-legend';
 import { PuzzleResultAnnouncement } from './puzzle-result-announcement';
 import { PuzzleSetupView } from './puzzle-setup-view';
+import type { SprintMode } from './puzzle-sprint';
+import { PuzzleSprint } from './puzzle-sprint-view';
 import { PuzzleStageScreenView } from './puzzle-stage-screen-view';
 import { PuzzleTestLoadingStatus } from './puzzle-test-loading-status';
 import { PuzzleTestProbes } from './puzzle-test-probes';
@@ -245,8 +256,57 @@ function PuzzleSetup(props: {
   state: PuzzlePlayScreenModel;
   probe: JSX.Element;
 }): JSX.Element {
+  const owner = useMyId();
+  const { game } = usePuzzleGame();
+  const [training, setTraining] = createSignal<{
+    owner: string;
+    mode: SprintMode;
+  } | null>(null);
+  const eligible = createMemo(() =>
+    game.puzzles.source &&
+    props.state.pickState() !== 'waiting' &&
+    props.state.pendingPuzzle() === null
+      ? owner()
+      : ''
+  );
+  const exit = () => {
+    setTraining(null);
+  };
+  createEffect(eligible, exit);
+  return (
+    <Show
+      when={training()?.owner === eligible() && training()}
+      keyed
+      fallback={
+        <PuzzleFeedSetup
+          state={props.state}
+          probe={props.probe}
+          onSprint={
+            eligible()
+              ? (mode) => setTraining({ owner: eligible(), mode })
+              : undefined
+          }
+        />
+      }
+    >
+      {({ owner, mode }) => (
+        <>
+          <DefineBackButton onPress={exit} label={t`Puzzles`} />
+          <PuzzleSprint mode={mode} owner={owner} onExit={exit} />
+        </>
+      )}
+    </Show>
+  );
+}
+
+function PuzzleFeedSetup(props: {
+  onSprint: ((mode: SprintMode) => void) | undefined;
+  state: PuzzlePlayScreenModel;
+  probe: JSX.Element;
+}): JSX.Element {
   const allowance = usePuzzleAllowance();
   const feed = usePuzzleFeedSettings();
+  const { game } = usePuzzleGame();
   const denial = useDeniedView({
     get decision() {
       return props.state.startDenial();
@@ -256,7 +316,16 @@ function PuzzleSetup(props: {
   return (
     <PuzzleSetupView
       stage={props.state.pickState()}
+      onSprint={props.onSprint}
       feed={feed()}
+      daily={
+        game.puzzles.source !== undefined && (
+          <DailyPuzzle
+            pendingPuzzle={props.state.pendingPuzzle()}
+            onStart={props.state.startDaily}
+          />
+        )
+      }
       allowanceLabel={allowance.label()}
       denial={denial()}
       onStart={props.state.start}

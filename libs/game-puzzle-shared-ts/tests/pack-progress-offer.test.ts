@@ -39,22 +39,21 @@ const attempt = (source: string, order: number): ContentAttempt => ({
   updated_at: '2026-10-24T00:00:00.000Z',
 });
 
+const items = ['first', 'second', 'third'].map((id) => ({
+  puzzleId: `${id}-doc`,
+  revisionId: id,
+}));
+const content = {
+  documents: [],
+  drafts: [],
+  revisions: [
+    edition('pack', 'pack', JSON.stringify({ items })),
+    ...items.map((item) => edition(item.revisionId, 'puzzle')),
+  ],
+};
+
 // regression: pack-offer-skips-last-played-completed-puzzle
 test('after the last puzzle played is completed, the first unfinished one is offered', () => {
-  const items = ['first', 'second', 'third'].map((id) => ({
-    puzzleId: `${id}-doc`,
-    revisionId: id,
-  }));
-  const content = {
-    documents: [],
-    drafts: [],
-    revisions: [
-      edition('pack', 'pack', JSON.stringify({ items })),
-      edition('first', 'puzzle'),
-      edition('second', 'puzzle'),
-      edition('third', 'puzzle'),
-    ],
-  };
   const play: AttemptLibrary = {
     attempts: [attempt('first', 1), attempt('third', 2), attempt('second', 3)],
     positions: [],
@@ -74,4 +73,25 @@ test('after the last puzzle played is completed, the first unfinished one is off
   expect(
     packProgress({ content, play, packRevisionId: 'pack' })?.next?.revisionId
   ).toBe('first');
+});
+
+test('progress prefers the latest attempt in this pack, falling back to another pack for an unplayed item', () => {
+  const play = {
+    attempts: [
+      { ...attempt('first', 5), id: 'elsewhere', pack_revision_id: 'other' },
+      { ...attempt('second', 4), id: 'fallback', pack_revision_id: 'other' },
+      { ...attempt('first', 3), id: 'deleted', deleted_at: 'removed' },
+      { ...attempt('first', 2), id: 'a' },
+      { ...attempt('first', 2), id: 'b' },
+    ],
+    positions: [],
+    completions: [],
+  };
+  const progress = packProgress({ content, play, packRevisionId: 'pack' });
+  expect(progress?.items.map((item) => item.attemptId)).toEqual([
+    'b',
+    'fallback',
+    null,
+  ]);
+  expect(progress?.next?.attemptId).toBe('b');
 });

@@ -312,9 +312,7 @@ function FrameAwayLine(props: {
         plainName={props.away.plainName}
         people={props.people}
       />{' '}
-      <Switch
-        fallback={<Trans>is away. Their turn waits until they return.</Trans>}
-      >
+      <Switch fallback={<Trans>is away.</Trans>}>
         <Match when={props.canClaimWin}>
           <Trans>is away. You may claim the win.</Trans>
         </Match>

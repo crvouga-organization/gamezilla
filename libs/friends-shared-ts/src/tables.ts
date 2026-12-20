@@ -39,7 +39,7 @@ export const friendsBlocks = defineTable({
   indexes: [['blocked_id', 'blocker_id']],
 });
 
-export const friendsReports = defineTable({
+const friendsReports = defineTable({
   domain: 'friends',
   name: 'friends_reports',
   columns: {

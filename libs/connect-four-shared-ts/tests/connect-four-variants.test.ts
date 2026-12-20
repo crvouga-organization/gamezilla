@@ -14,6 +14,7 @@ import {
   encodeConfigTag,
 } from '../src/connect-four-config';
 import { connectFourCues } from '../src/connect-four-cues';
+import { connectFourNoticeText } from '../src/connect-four-notice-text';
 import { connectFourBots, connectFourRules } from '../src/connect-four-rules';
 import {
   legalSteps,
@@ -253,4 +254,49 @@ test('a full Pop Out board stays live while the next player owns a bottom disc',
   const action = actions[0];
   if (!action) throw new Error('missing pop');
   expect(playStep(game, action)?.board.includes(0)).toBe(true);
+});
+
+test('variant bots prefer the central winning drop when either end wins a round', () => {
+  const game = decodeConnectFour('c4:2:p72:1,6,2,6,3,5');
+  for (const level of ['easy', 'medium', 'hard'] as const) {
+    expect(chooseConnectFourStep(game, level, () => 0)).toEqual({
+      kind: 'drop',
+      column: 4,
+    });
+  }
+  expect(chooseConnectFourStep(game, 'easy', () => 0.9)).toEqual({
+    kind: 'drop',
+    column: 0,
+  });
+});
+
+test('even the easy bot avoids a pop that gives away a round before the series is decided', () => {
+  const game = decodeConnectFour('c4:2:p72:0,3,1,6,2,6,3');
+  const blunder = popDisc(game, 3);
+  expect(blunder?.result).toBe(0);
+  expect(blunder?.scores).toEqual([1, 0]);
+  for (let i = 0; i < 20; i++)
+    expect(chooseConnectFourStep(game, 'easy', () => i / 20)).not.toEqual({
+      kind: 'pop',
+      column: 3,
+    });
+});
+
+test('a capped series reports a round limit without changing its position or draw result', () => {
+  const classicDraw =
+    '611523561222603364514146102042630440033555'.split('').join(',') + ',';
+  const popDraw = '0,1,p0,p1,'.repeat(21);
+  for (const [tag, round] of [
+    ['p72', popDraw],
+    ['c72', classicDraw],
+  ] as const) {
+    const position = 'c4:2:' + tag + ':' + round.repeat(7) + '2,0,3,0,6,6,4,0';
+    const ended = connectFourRules.play(position, tag + ':1', '', []);
+    expect(ended?.winner).toBe('draw');
+    expect(ended?.reason).toBe('round limit');
+    expect(ended?.position).toBe(position + ',1');
+    expect(connectFourNoticeText.ending('round limit')).toBe(
+      'Round limit reached. Series drawn.'
+    );
+  }
 });

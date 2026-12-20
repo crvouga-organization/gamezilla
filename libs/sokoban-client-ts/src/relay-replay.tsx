@@ -6,10 +6,10 @@ import {
 } from '@libs/sokoban-shared-ts/relay-rules';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { RelayFloor } from '@pkgs/sokoban-board-client-ts/warehouse';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Action, Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 
 export function RelayReplay(props: { rows: string[]; close: () => void }) {
   const { t } = useLingui();
@@ -54,7 +54,7 @@ export function RelayReplay(props: { rows: string[]; close: () => void }) {
             <Narrative purpose="body" update="event">
               {summary(current())}
             </Narrative>
-            <ReplayControls index={index()} end={end()} seek={setIndex} />
+            <ReplayControls relay index={index()} end={end()} seek={setIndex} />
           </>
         )}
       </Show>
@@ -67,30 +67,45 @@ export function ReplayControls(props: {
   index: number;
   end: number;
   seek: (step: number) => void;
+  relay?: boolean;
 }) {
   const { t } = useLingui();
+  const labels = createMemo(() => ({
+    start: props.relay ? t`First move` : t`Show starting board`,
+    back: t`Previous move`,
+    forward: t`Next move`,
+    end: t`Show finish`,
+  }));
+  const targets = createMemo(() => ({
+    start: 0,
+    back: Math.max(0, props.index - 1),
+    forward: Math.min(props.end, props.index + 1),
+    end: props.end,
+  }));
   return (
-    <Section purpose="responses">
-      <Action
-        label={t`First move`}
-        disabled={!props.index}
-        run={() => props.seek(0)}
-      />
-      <Action
-        label={t`Previous move`}
-        disabled={!props.index}
-        run={() => props.seek(props.index - 1)}
-      />
-      <Action
-        label={t`Next move`}
-        disabled={props.index === props.end}
-        run={() => props.seek(props.index + 1)}
-      />
-      <Action
-        label={t`Show finish`}
-        disabled={props.index === props.end}
-        run={() => props.seek(props.end)}
-      />
+    <Section purpose={props.relay ? 'responses' : 'navigation'}>
+      <For each={['start', 'back', 'forward', 'end'] as const}>
+        {(movement) => {
+          const run = () => props.seek(targets()[movement]);
+          const disabled = () => targets()[movement] === props.index;
+          return props.relay ? (
+            <Action
+              label={labels()[movement]}
+              disabled={disabled()}
+              run={run}
+            />
+          ) : (
+            <Command
+              intent="history"
+              reviewing
+              movement={movement}
+              label={labels()[movement]}
+              disabled={disabled()}
+              run={run}
+            />
+          );
+        }}
+      </For>
     </Section>
   );
 }

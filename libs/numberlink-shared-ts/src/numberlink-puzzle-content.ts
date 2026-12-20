@@ -322,8 +322,7 @@ function statistics(
   };
 }
 
-function createNumberlinkPuzzleContent(): PuzzleContent {
-  const memo = createNumberlinkMemo();
+function createNumberlinkPuzzleContent(memo: NumberlinkMemo): PuzzleContent {
   const witnesses = createWitnessStore();
   return {
     rulesVersion: 1,
@@ -368,5 +367,13 @@ function createNumberlinkPuzzleContent(): PuzzleContent {
   };
 }
 
-export const numberlinkPuzzleContent: PuzzleContent =
-  createNumberlinkPuzzleContent();
+const reader = createNumberlinkMemo();
+
+export const numberlinkPuzzleContent = createNumberlinkPuzzleContent(reader);
+
+export function readNumberlinkInput(definition: string, state: string) {
+  const board = reader.board(definition);
+  if (!board.valid) return null;
+  const saved = reader.progress(board.value, state);
+  return saved.valid ? { definition: board.value, state: saved.value } : null;
+}

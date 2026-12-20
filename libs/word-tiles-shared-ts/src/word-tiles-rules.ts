@@ -6,9 +6,8 @@ import type {
   GameRules,
   GameSide,
   PlayedPosition,
-  RecordedMove,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { actionLayout, formatProposal } from './word-tiles-action';
+import { formatProposal } from './word-tiles-action';
 import { pendingInvalid, resolveProposal } from './word-tiles-authority';
 import { chooseWordTilesProposal } from './word-tiles-bot';
 import {
@@ -26,17 +25,14 @@ import {
   SHORT_LEXICON,
 } from './word-tiles-lexicon';
 import { generateMoves } from './word-tiles-moves';
-import {
-  type PlayedAction,
-  playEncoded,
-  winningSeats,
-} from './word-tiles-play';
+import { playEncoded, winningSeats } from './word-tiles-play';
 import {
   decodePosition,
   encodePosition,
   newPosition,
   type WordTilesPosition,
 } from './word-tiles-position';
+import { replayWordTiles } from './word-tiles-review';
 import {
   RULESET,
   seatOf,
@@ -85,7 +81,7 @@ function played(
   previous: string,
   action: string,
   history: string
-): (PlayedPosition & { readonly action: PlayedAction }) | null {
+): PlayedPosition | null {
   const next = playEncoded(previous, action);
   if (next === null) return null;
   const position = next.played.position;
@@ -94,7 +90,6 @@ function played(
     history: history === '' ? action : `${history} ${action}`,
     turn: sideOf(position.turn),
     label: next.played.label,
-    action: next.played,
     ...result(position),
   };
 }
@@ -157,7 +152,8 @@ export async function prepareWordTiles(): Promise<void> {
 
 export function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
   const initial = encodePosition(newPosition(seats, DEFAULT_LEXICON_KEY));
-  const replayed = makeReplay(seats);
+  const replayed = (actions: readonly string[], ply = actions.length) =>
+    replayWordTiles(seats, actions, ply);
   return {
     id: WORD_TILES_IDS[seats],
     family: WORD_TILES_FAMILY,
@@ -169,25 +165,19 @@ export function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
     configuration: settingsFor(seats),
     play: (position, action, history) => {
       if (decodePosition(position)?.seats !== seats) return null;
-      const next = played(position, action, history);
-      return next === null
-        ? null
-        : {
-            position: next.position,
-            history: next.history,
-            turn: next.turn,
-            label: next.label,
-            winner: next.winner,
-            reason: next.reason,
-          };
+      return played(position, action, history);
     },
-    replay: (actions, ply) => replayed(actions, ply).position,
+    replay: (actions, ply) =>
+      present(replayed(actions, ply), 'Word Tiles replay').position,
     legal: (position) => legalActions(position),
     canWin: (position) => decodePosition(position)?.ended === null,
-    moves: (_position, history, actions) => {
-      const recorded =
-        actions.length > 0 || history === '' ? actions : history.split(' ');
-      return replayed(recorded, recorded.length).moves;
+    moves: (position, history, actions) => {
+      if (actions.length)
+        return present(replayed(actions), 'Word Tiles replay').moves;
+      if (!history) return [];
+      const recorded = history.split(' ');
+      const replay = replayed(recorded);
+      return replay?.position === position ? replay.moves : [];
     },
   };
 }
@@ -240,31 +230,6 @@ export function wordTilesRecord(
 
 export function wordTilesSideLabel(side: GameSide): string {
   return { white: 'Amber', black: 'Teal', red: 'Violet', blue: 'Coral' }[side];
-}
-
-function makeReplay(seats: WordTilesSeatCount) {
-  return (actions: readonly string[], ply: number) => {
-    const layout = actionLayout(actions[0] ?? '');
-    let position = encodePosition(
-      newPosition(seats, dictionaryKey(layout), layout)
-    );
-    let history = '';
-    const moves: RecordedMove[] = [];
-    for (const action of actions.slice(0, ply)) {
-      const next = played(position, action, history);
-      if (next === null)
-        throw new Error(`Word Tiles cannot replay ${action} at ${position}`);
-      moves.push({
-        action,
-        label: next.label,
-        before: position,
-        after: next.position,
-      });
-      position = next.position;
-      history = next.history;
-    }
-    return { position, moves };
-  };
 }
 
 function settingsFor(

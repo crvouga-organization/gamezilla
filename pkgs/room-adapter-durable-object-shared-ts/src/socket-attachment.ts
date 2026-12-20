@@ -6,6 +6,7 @@ export type RoomSocketAttachment = {
   readonly identityRaw: string;
   readonly clientId: string;
   readonly moduleName: RoomModuleName;
+  readonly schemaVersion?: string;
   readonly topic: string;
   readonly traceparent: string | null;
   readonly grants: readonly string[];
@@ -83,11 +84,13 @@ export function readRoomSocketAttachment(
     return null;
   const moduleName = parseRoomModuleName(moduleNameRaw);
   if (moduleName === null) return null;
+  const schemaVersion = readNonEmptyString(raw, 'schemaVersion');
   return {
     connId,
     identityRaw,
     clientId: resolveAttachmentClientId(raw, connId),
     moduleName,
+    ...(schemaVersion === null ? {} : { schemaVersion }),
     topic,
     traceparent: traceparentRaw,
     grants: readGrants(raw),

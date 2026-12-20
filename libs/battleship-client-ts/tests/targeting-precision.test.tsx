@@ -299,3 +299,19 @@ test('a second touch cancels the lock without firing or swallowing keyboard inpu
   clock.advance(LOCK_ON_MS);
   expect(actions).toEqual(['j10']);
 });
+
+test('keyboard power choices announce only untried targets and Escape cancels the lock', async () => {
+  const { actions, clock } = mount('bs:2:combo:combo/single/b1:hit');
+  const user = userEvent.setup({ delay: null });
+  byTestId('precision-target-a1').focus();
+  await user.keyboard('{Enter}{ArrowRight}{ArrowDown}');
+  expect(document.activeElement).toHaveAccessibleName(
+    'B2: Pulse at A1. Targets A1, A2.'
+  );
+  await user.keyboard('{Enter}{Escape}');
+  clock.advance(LOCK_ON_MS);
+  expect(actions).toEqual([]);
+  await user.keyboard('{ArrowLeft}{ArrowUp}{Enter}{ArrowDown}{Enter}');
+  clock.advance(LOCK_ON_MS);
+  expect(actions).toEqual(['column/a1']);
+});

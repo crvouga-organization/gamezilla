@@ -36,6 +36,7 @@ import {
   needsCacheReplay,
   RETIRED_LOCAL_TABLES,
   SCHEMA_EPOCH,
+  stoppedRetrySchema,
 } from './local-schema';
 import { invalidateTableColumnsCache } from './merge-upsert';
 import { invalidateOptimisticPeerCache } from './optimistic-peer-rows';
@@ -142,6 +143,7 @@ function localSchemasCurrent(
 ): boolean {
   return (
     schemaUpToDate(catalog, syncEngineLocalSchema._declared) &&
+    schemaUpToDate(catalog, stoppedRetrySchema._declared) &&
     schemaUpToDate(catalog, outboxSchema._declared) &&
     schemaUpToDate(catalog, schema.domainSchema._declared)
   );
@@ -194,6 +196,7 @@ async function createCurrentSchema(
     tables.size === 0 &&
     (await installEmptySqliteSchemas(db, [
       syncEngineLocalSchema,
+      stoppedRetrySchema,
       outboxSchema,
       schema.domainSchema,
     ]));

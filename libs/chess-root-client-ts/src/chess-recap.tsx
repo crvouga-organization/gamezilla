@@ -29,7 +29,7 @@ type Story = {
 type Shape = {
   readonly low: number;
   readonly high: number;
-  readonly accuracy: number;
+  readonly accuracy: number | null;
 };
 
 const SETTLED_PLY = 6;
@@ -45,7 +45,7 @@ function shapeOf(request: RecapRequest): Shape {
     high: Math.max(0.5, ...own),
     accuracy:
       request.viewer === null
-        ? 0
+        ? null
         : sideReview(request.verdicts, request.viewer).accuracy,
   };
 }
@@ -87,7 +87,7 @@ function lostStory({ high, accuracy }: Shape): Story {
         t`That one got away. You had them, and that counts for something.`,
       ],
     };
-  if (accuracy >= 80)
+  if (accuracy !== null && accuracy >= 80)
     return {
       mood: 'kind',
       lines: [

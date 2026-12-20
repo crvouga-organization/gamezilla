@@ -66,7 +66,11 @@ test('two seated players retain configured rules, turns and public replay across
   expect(() =>
     assertGameSessionPosition({ ...loaded, moves: [] }, fresh)
   ).toThrow();
-  expect(rematchGameSession(game, 'next', ['alice', 'bob'], catalog).fen).toBe(
-    combo
+  const next = rematchGameSession(
+    game,
+    { id: 'next', creator: game.creator },
+    ['alice', 'bob'],
+    catalog
   );
+  expect(next.fen).toBe(combo);
 });

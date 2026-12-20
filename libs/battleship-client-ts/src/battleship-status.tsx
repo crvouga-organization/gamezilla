@@ -3,39 +3,28 @@ import {
   type BattleshipSide,
   decodeBattleshipPosition,
   encodeBattleshipPosition,
-  parseRound,
   type Shot,
   strongestShot,
 } from '@libs/battleship-shared-ts/battleship-position';
 import { revealedFleets } from '@libs/battleship-shared-ts/battleship-reveal';
 import {
   type Launch,
+  lastRound,
+  shotBreakdown,
   shotStats,
   shotsThrough,
   shotTimeline,
-} from '@libs/battleship-shared-ts/battleship-timeline';
+} from '@libs/battleship-shared-ts/battleship-review';
 import { t } from '@lingui/core/macro';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { assessTargets } from './battleship-companion';
-import {
-  shipName,
-  shotSentence,
-  sideName,
-  turnSentence,
-} from './battleship-copy';
+import { shotSentence, sideName, turnSentence } from './battleship-copy';
 
-function shotOutcome(shot: Shot): string {
-  const cell = shot.cell.toUpperCase();
-  if (shot.outcome === 'miss') return t`Missed at ${cell}.`;
-  if (shot.outcome === 'hit' || shot.ship === undefined)
-    return t`Hit at ${cell}.`;
-  return t`${shipName(shot.ship)} sunk.`;
-}
-function ownTurn(): string {
-  return t`Your turn.`;
+function ownTurn(again: boolean): string {
+  return again ? t`Go again.` : t`Your turn.`;
 }
 function otherTurn(
   turn: GameSide,
@@ -53,43 +42,28 @@ export function statusText(
 ): string {
   const { turn, winner } = battle;
   const named = (side: GameSide): string => nameOf(side) ?? sideName(side);
-  const action = battle.actions.at(-1);
-  const shot = action === undefined ? null : strongestShot(action);
-  if (shot === null)
+  const round = lastRound(battle);
+  const shot = round && strongestShot(round.shots);
+  if (!round || !shot)
     return turnSentence({ turn, winner, viewer, nameOf: named });
-  if (winner === null) {
-    return ongoingStatus(battle, viewer, shot, nameOf);
-  }
-  const shooter: GameSide =
-    battle.lastMover ?? (battle.actions.length % 2 === 1 ? 'white' : 'black');
-  const fired = shotSentence(shot, shooter === viewer ? null : named(shooter));
-  return `${fired} ${turnSentence({ turn, winner, viewer, nameOf: named })}`;
-}
 
-function ongoingStatus(
-  battle: BattleshipPosition,
-  viewer: GameSide | null,
-  shot: Shot,
-  nameOf: (side: GameSide) => string | null
-): string {
-  const { turn } = battle;
-  const action = battle.actions.at(-1);
+  const actor = round.shooter === viewer ? null : named(round.shooter);
+  const fired = shotSentence(shot, actor);
+  if (winner !== null)
+    return `${fired} ${turnSentence({ turn, winner, viewer, nameOf: named })}`;
   const next =
-    viewer === turn
-      ? battle.lastMover === turn
-        ? t`Go again.`
-        : ownTurn()
-      : otherTurn(turn, nameOf);
-  const round = action ? parseRound(action) : null;
-  if (round && round.round !== 'single') {
-    const hits = round.shots.filter((s) => s.outcome !== 'miss').length;
-    const total = round.shots.length;
-    const sunk = round.shots.filter((s) => s.outcome === 'sunk').length;
-    return sunk
-      ? t`${hits}/${total} hits · ${sunk} sunk. ${next}`
-      : t`${hits}/${total} hits. ${next}`;
+    viewer === turn ? ownTurn(round.shooter === turn) : otherTurn(turn, nameOf);
+  if (round.round !== 'single') {
+    const { hits, total, sunk } = shotBreakdown(round.shots);
+    const result =
+      actor === null
+        ? t`You hit ${hits}/${total}`
+        : t`${actor} hit ${hits}/${total}`;
+    return sunk.length
+      ? t`${result} · ${sunk.length} sunk. ${next}`
+      : t`${result}. ${next}`;
   }
-  return `${shotOutcome(shot)} ${next}`;
+  return `${fired} ${next}`;
 }
 
 function recapStats(side: BattleshipSide, shots: readonly Shot[]) {

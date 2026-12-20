@@ -44,6 +44,7 @@ import {
   tilePoints,
 } from './word-tiles-preferences';
 import type { WordTilesPreview } from './word-tiles-preview';
+import { ScoringReview } from './word-tiles-scoring-review';
 import { letterRules } from './word-tiles-turn';
 import { playedWords } from './word-tiles-word-history';
 
@@ -173,7 +174,7 @@ function SeatBoard(props: {
       {(active) => (
         <WordTilesDrill
           definition={active().definition}
-          lexicon={props.position.lexicon}
+          lexicon={props.draft.lexicon}
           close={() => setDrill(null)}
         />
       )}
@@ -229,7 +230,7 @@ function ShownBoard(props: {
         points={points()}
         bonuses={bonuses()}
         scoring={<FinalScoring game={props} />}
-        finished={props.position.ended !== null}
+        finished={props.position.ended !== null || completedReplay(props.draft)}
         turn={props.position.pending ? null : turn()}
       />
     </>
@@ -479,6 +480,10 @@ function LocalActions(props: {
   );
 }
 
+function completedReplay(draft: WordTilesDraft) {
+  return draft.props.completedReplay === true && !draft.props.interactive;
+}
+
 function FinalScoring(props: {
   readonly game: { position: WordTilesPosition; draft: WordTilesDraft };
 }) {
@@ -486,24 +491,37 @@ function FinalScoring(props: {
     finalScoring(props.game.position, props.game.draft.props.lastAction)
   );
   return (
-    <Show when={scores().length}>
+    <Show
+      when={
+        props.game.position.ended !== null || completedReplay(props.game.draft)
+      }
+    >
       <Section purpose="playDetails">
         <Section purpose="scoreDetails">
-          <Narrative purpose="instruction">{t`Final scoring`}</Narrative>
-          <Narrative purpose="metadata">
-            {props.game.position.ended === 'out'
-              ? t`Unplayed points go to the player who emptied their rack.`
-              : t`After six scoreless turns, each player loses the points left on their rack.`}
-          </Narrative>
-          <For each={scores()}>
-            {(score, index) => (
-              <Narrative purpose="body">
-                {seatName(index())} · {score.before}{' '}
-                {score.adjustment < 0 ? '−' : '+'} {Math.abs(score.adjustment)}{' '}
-                = {score.total}
-              </Narrative>
-            )}
-          </For>
+          <Show when={scores().length}>
+            <Narrative purpose="instruction">{t`Final scoring`}</Narrative>
+            <Narrative purpose="metadata">
+              {props.game.position.ended === 'out'
+                ? t`Unplayed points go to the player who emptied their rack.`
+                : t`After six scoreless turns, each player loses the points left on their rack.`}
+            </Narrative>
+            <For each={scores()}>
+              {(score, index) => (
+                <Narrative purpose="body">
+                  {seatName(index())} · {score.before}{' '}
+                  {score.adjustment < 0 ? '−' : '+'}{' '}
+                  {Math.abs(score.adjustment)} = {score.total}
+                </Narrative>
+              )}
+            </For>
+          </Show>
+          <ScoringReview
+            final={props.game.position}
+            completedReplay={completedReplay(props.game.draft)}
+            playedMoves={props.game.draft.props.playedMoves}
+            lexicon={props.game.draft.lexicon}
+            testId={props.game.draft.props.testId}
+          />
         </Section>
       </Section>
     </Show>

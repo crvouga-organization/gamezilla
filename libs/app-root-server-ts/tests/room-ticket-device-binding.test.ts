@@ -99,6 +99,36 @@ test.each([
   });
 });
 
+test('a valid ticket cannot admit an outdated space schema', async () => {
+  await withTicketFixture(async ({ store }) => {
+    await apiRequestAsyncLocalStorage.run(store, async () => {
+      const params = new URLSearchParams({
+        topic: TOPIC,
+        module: 'space',
+        ticket: await issueTicket(),
+        anonId: INSTALL_ID,
+      });
+      const host = recordingRoomHost();
+      const env = { ROOM: host.ROOM };
+      const upgrade = { headers: { upgrade: 'websocket' } };
+      for (const init of [{}, upgrade]) {
+        const refusal = await app.request(`/room?${params}`, init, env);
+        expect(refusal.status).toBe(403);
+        expect(await refusal.json()).toEqual({ error: 'upgrade_required' });
+      }
+      params.set('roomSchema', '1');
+      expect((await app.request(`/room?${params}`, upgrade, env)).status).toBe(
+        403
+      );
+      expect(host.forwarded).toEqual([]);
+      params.set('roomSchema', '2');
+      const accepted = await app.request(`/room?${params}`, upgrade, env);
+      expect(accepted.status).toBe(200);
+      expect(host.forwarded[0]?.url).toContain('roomSchema=2');
+    });
+  });
+});
+
 test('a missing issued binding rejects a valid ticket without consuming it', async () => {
   await withTicketFixture(async ({ store }) => {
     await apiRequestAsyncLocalStorage.run(store, async () => {

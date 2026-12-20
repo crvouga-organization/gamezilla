@@ -6,6 +6,7 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createSignal, type ParentProps, Show } from 'solid-js';
+import { useWordTilesLexicon } from './use-word-tiles-lexicon';
 import { WordTilesDrill } from './word-tiles-drill';
 
 export function DailyPractice(
@@ -33,17 +34,20 @@ export function DailyPractice(
         </>
       }
     >
-      {(puzzle) => (
-        <>
-          <Narrative purpose="body">{t`Daily word puzzle · ${puzzle().title} · ${puzzle().difficulty}`}</Narrative>
-          <WordTilesDrill
-            definition={puzzle().definition}
-            lexicon={DEFAULT_LEXICON_KEY}
-            close={() => setDaily(null)}
-            library={props.library}
-          />
-        </>
-      )}
+      {(puzzle) => {
+        const lexicon = useWordTilesLexicon(() => DEFAULT_LEXICON_KEY);
+        return (
+          <>
+            <Narrative purpose="body">{t`Daily word puzzle · ${puzzle().title} · ${puzzle().difficulty}`}</Narrative>
+            <WordTilesDrill
+              definition={puzzle().definition}
+              lexicon={lexicon}
+              close={() => setDaily(null)}
+              library={props.library}
+            />
+          </>
+        );
+      }}
     </Show>
   );
 }

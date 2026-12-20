@@ -9,6 +9,7 @@ import {
   PlayGameSessionBot,
 } from './game-session-commands';
 import { gameSessionCreatorScoped } from './game-session-creator-permission';
+import { ChangeTournament } from './space-tournament';
 
 export const GAME_SESSION_GRANT_KEYS = [
   PERMISSION.gameSessionCreate,
@@ -38,6 +39,11 @@ const GAME_SESSION_OPERATION_PERMISSION: Record<
   commit: PERMISSION.gameSessionPlay,
   reclaim: PERMISSION.gameSessionPlay,
   resign: PERMISSION.gameSessionPlay,
+  takeback: PERMISSION.gameSessionPlay,
+  requestUndo: PERMISSION.gameSessionPlay,
+  approveUndo: PERMISSION.gameSessionPlay,
+  declineUndo: PERMISSION.gameSessionPlay,
+  withdrawUndo: PERMISSION.gameSessionPlay,
   offer: PERMISSION.gameSessionPlay,
   agree: PERMISSION.gameSessionPlay,
   reject: PERMISSION.gameSessionPlay,
@@ -74,6 +80,14 @@ function spaceGrant(
 export function gameSessionCommandPermission(
   command: Message
 ): { readonly key: AppGrantKey; readonly reason: string } | null {
+  if (ChangeTournament.is(command)) {
+    const operation = command.payload.operation;
+    return spaceGrant(
+      ['join', 'leave', 'withdraw', 'pause', 'resume'].includes(operation)
+        ? PERMISSION.gameSessionJoin
+        : PERMISSION.gameSessionCreate
+    );
+  }
   if (PlayGameSessionBot.is(command) || EndLocalGameSessionOnTime.is(command))
     return null;
   const choice = ChangeLocalGameSession.is(command)

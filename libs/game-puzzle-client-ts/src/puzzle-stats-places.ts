@@ -6,14 +6,20 @@ import {
 export type PuzzleStatsStage = 'loading' | 'ready';
 
 export type PuzzleStatsPlace = {
-  readonly screen: 'summary' | 'trend' | 'log';
+  readonly screen: 'summary' | 'trend' | 'log' | 'revisit' | 'saved';
 };
 
 function isPuzzleStatsPlace(value: unknown): value is PuzzleStatsPlace {
   if (typeof value !== 'object' || value === null || !('screen' in value))
     return false;
   const screen: unknown = value.screen;
-  return screen === 'summary' || screen === 'trend' || screen === 'log';
+  return (
+    screen === 'summary' ||
+    screen === 'trend' ||
+    screen === 'log' ||
+    screen === 'revisit' ||
+    screen === 'saved'
+  );
 }
 
 export const PUZZLE_STATS_PLACES: ScreenPlaces<
@@ -26,7 +32,7 @@ export const PUZZLE_STATS_PLACES: ScreenPlaces<
   },
   screens: {
     loading: ['summary'],
-    ready: ['summary', 'trend', 'log'],
+    ready: ['summary', 'trend', 'log', 'revisit', 'saved'],
   },
   parent: () => null,
   isPlace: isPuzzleStatsPlace,

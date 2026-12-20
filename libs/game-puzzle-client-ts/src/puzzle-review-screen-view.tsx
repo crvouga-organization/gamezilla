@@ -20,11 +20,42 @@ export type PuzzleReviewScreenViewProps = {
   readonly puzzleRating: number;
   /** The replay board and its move list, shown when `ready`. */
   readonly board?: JSX.Element;
+  readonly unavailableAction?: JSX.Element;
   /** The host already scrolls and pads the page (the personal stats route). */
   readonly nested?: boolean | undefined;
-  /** Back to the game log, the way out of a review that cannot show. */
+  readonly revisit?: boolean | undefined;
   readonly onBackToLog: () => void;
 };
+
+function UnavailableReview(props: {
+  review: PuzzleReviewScreenViewProps;
+}): JSX.Element {
+  return (
+    <>
+      <Empty
+        scope="page"
+        subject="puzzle"
+        title={<Trans>Puzzle unavailable</Trans>}
+        body={
+          <Trans>
+            This puzzle is not on this device yet. It shows here once your
+            puzzles have synced.
+          </Trans>
+        }
+        action={{
+          label: props.review.revisit ? (
+            <Trans>Back to the review list</Trans>
+          ) : (
+            <Trans>Back to the game log</Trans>
+          ),
+          onClick: props.review.onBackToLog,
+        }}
+        dataSet={{ testid: 'chess-puzzle-review-unavailable' }}
+      />
+      {props.review.unavailableAction}
+    </>
+  );
+}
 
 /**
  * Puzzle review, presentational: a stage that replays one logged puzzle on
@@ -44,9 +75,13 @@ export function PuzzleReviewScreenView(
           scope="page"
           subject="puzzle"
           title={<Trans>No puzzle selected</Trans>}
-          body={<Trans>Pick one from the game log.</Trans>}
+          body={<Trans>Choose a puzzle from the list.</Trans>}
           action={{
-            label: <Trans>Back to the game log</Trans>,
+            label: props.revisit ? (
+              <Trans>Back to the review list</Trans>
+            ) : (
+              <Trans>Back to the game log</Trans>
+            ),
             onClick: props.onBackToLog,
           }}
           dataSet={{ testid: 'chess-puzzle-review-unselected' }}
@@ -65,24 +100,7 @@ export function PuzzleReviewScreenView(
         >
           <Show
             when={props.status === 'ready'}
-            fallback={
-              <Empty
-                scope="page"
-                subject="puzzle"
-                title={<Trans>Puzzle unavailable</Trans>}
-                body={
-                  <Trans>
-                    This puzzle is not on this device yet. It shows here once
-                    your puzzles have synced.
-                  </Trans>
-                }
-                action={{
-                  label: <Trans>Back to the game log</Trans>,
-                  onClick: props.onBackToLog,
-                }}
-                dataSet={{ testid: 'chess-puzzle-review-unavailable' }}
-              />
-            }
+            fallback={<UnavailableReview review={props} />}
           >
             {props.board}
           </Show>

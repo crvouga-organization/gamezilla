@@ -1,12 +1,14 @@
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
+import type { ProgressSegmentState } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
 export type ContentLibraryProgress = {
   readonly completed: number;
   readonly total: number;
+  readonly segments?: readonly ProgressSegmentState[] | undefined;
 };
 
 /**

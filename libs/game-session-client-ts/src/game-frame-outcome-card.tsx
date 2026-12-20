@@ -7,7 +7,7 @@ import {
 } from '@pkgs/game-ui-client-ts/game-result/completion';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
-import { reviewRead } from './companion-review-view';
+import { CompanionReviewStatus, reviewRead } from './companion-review-view';
 import { FrameHolderAvatar, FrameHolderName } from './game-frame-people';
 import { FrameResultView } from './game-frame-result-view';
 import type {
@@ -38,6 +38,7 @@ function drawn(result: Props['result']): boolean {
 function sessionVerdict(session: Props): SessionVerdict {
   if (session.phase === 'cancelled') return 'cancelled';
   if (session.result === null) return 'pending';
+  if (session.result.team) return 'observed';
   const own = session.result.standings.find((row) => row.you);
   if (drawn(session.result)) return own ? 'drawn' : 'observedDraw';
   if (!own) return 'observed';
@@ -69,9 +70,10 @@ function duelScore(standing: FrameStanding, tied: boolean): string {
 }
 
 function duelists(
-  result: FrameResult,
+  result: FrameResult | null,
   people: FramePeople | undefined
 ): readonly [Competitor, Competitor] | null {
+  if (!result) return null;
   const [one, two] = [...result.standings].sort(
     (a, b) => Number(b.you) - Number(a.you)
   );
@@ -126,6 +128,8 @@ export function FrameOutcomeCard(props: {
   readonly session: Props;
 }): JSX.Element {
   const verdict = createMemo(() => sessionVerdict(props.session));
+  const contest = () =>
+    props.session.result?.team ? null : props.session.result;
   const title = (): string =>
     props.session.result?.headline ??
     (props.session.phase === 'cancelled'
@@ -139,11 +143,7 @@ export function FrameOutcomeCard(props: {
       explanation={outcomeCaption(props.session)}
       titleId="game-session-result-headline"
       testId="game-session-outcome"
-      players={
-        props.session.result === null
-          ? undefined
-          : duelists(props.session.result, props.session.people)
-      }
+      players={duelists(contest(), props.session.people)}
       review={
         <Show when={props.session.mode === 'vs-bot'}>
           <Show
@@ -159,20 +159,22 @@ export function FrameOutcomeCard(props: {
             }
           >
             {(review) => (
-              <Guidance
-                prompt={resultPrompt(props.session, verdict(), true)}
-                message={review().summary.message}
-                mood={review().summary.mood}
-                contextKey={`${review().id}:result`}
-                purpose="summary"
-                settled={reviewRead(review())}
-              />
+              <CompanionReviewStatus review={review()}>
+                <Guidance
+                  prompt={resultPrompt(props.session, verdict(), true)}
+                  message={review().summary.message}
+                  mood={review().summary.mood}
+                  contextKey={`${review().id}:result`}
+                  purpose="summary"
+                  settled={reviewRead(review())}
+                />
+              </CompanionReviewStatus>
             )}
           </Show>
         </Show>
       }
       standings={
-        <Show when={props.session.result}>
+        <Show when={contest()}>
           {(result) => (
             <FrameResultView result={result()} people={props.session.people} />
           )}

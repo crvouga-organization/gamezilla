@@ -88,14 +88,14 @@ const heldBack = (match: Pick<PlayProps, 'offline' | 'over'>): boolean =>
   match.offline === true || match.over === true;
 
 function DrawAcceptAction(props: {
-  readonly match: Pick<PlayProps, 'game' | 'commands' | 'over'>;
+  readonly match: Pick<PlayProps, 'game' | 'commands' | 'offline' | 'over'>;
 }): JSX.Element {
   return (
     <Show when={props.match.game.draw === 'answer'}>
       <GameCommand
         intent="accept-draw"
         run={props.match.commands.acceptDraw}
-        disabled={props.match.over === true}
+        disabled={heldBack(props.match)}
         label={
           <Trans>
             Accept
@@ -109,14 +109,14 @@ function DrawAcceptAction(props: {
 }
 
 function DrawDeclineAction(props: {
-  readonly match: Pick<PlayProps, 'game' | 'commands' | 'over'>;
+  readonly match: Pick<PlayProps, 'game' | 'commands' | 'offline' | 'over'>;
 }): JSX.Element {
   return (
     <Show when={props.match.game.draw === 'answer'}>
       <GameCommand
         intent="decline-draw"
         run={props.match.commands.declineDraw}
-        disabled={props.match.over === true}
+        disabled={heldBack(props.match)}
         label={
           <Trans>
             Decline
