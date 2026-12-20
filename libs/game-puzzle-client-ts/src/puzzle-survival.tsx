@@ -1,14 +1,11 @@
-import { Preparation } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import {
-  Heading,
-  Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import type { SprintPuzzle, SprintResult } from './puzzle-sprint';
+import { SprintSetup } from './puzzle-sprint-review';
 import { SprintBest, SprintPlay, SprintStart } from './puzzle-sprint-view';
 import { useSprintBest } from './use-puzzle-sprint';
 import { useSprintBank } from './use-sprint-bank';
@@ -92,11 +89,10 @@ export function PuzzleSurvival(props: SurvivalProps): JSX.Element {
       when={playing()}
       keyed
       fallback={
-        <Preparation activity="table" id="puzzle-survival-setup">
-          <Section purpose="directory">
-            <Heading purpose="section">
-              <Trans>Puzzle survival</Trans>
-            </Heading>
+        <SprintSetup
+          mode="survival"
+          result={result()}
+          report={
             <Show when={result()} keyed fallback={<SurvivalRules />}>
               {(summary) => (
                 <SurvivalResults
@@ -106,18 +102,19 @@ export function PuzzleSurvival(props: SurvivalProps): JSX.Element {
                 />
               )}
             </Show>
-            <SprintBest mode="survival" scores={scores} />
-            <SprintStart
-              mode="survival"
-              runs={history.runs()}
-              ready={!isLoading()}
-              again={!!result()}
-              total={puzzles().length}
-              play={() => start({ mode: 'survival', puzzles: puzzles() })}
-              onExit={props.onExit}
-            />
-          </Section>
-        </Preparation>
+          }
+        >
+          <SprintBest mode="survival" scores={scores} />
+          <SprintStart
+            mode="survival"
+            runs={history.runs()}
+            ready={!isLoading()}
+            again={!!result()}
+            total={puzzles().length}
+            play={() => start({ mode: 'survival', puzzles: puzzles() })}
+            onExit={props.onExit}
+          />
+        </SprintSetup>
       }
     >
       {(run) => (

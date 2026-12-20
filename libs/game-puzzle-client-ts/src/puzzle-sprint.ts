@@ -41,6 +41,15 @@ export function sprintMove(
 
 export const SPRINT_MS = 60_000;
 export type Outcome = 'solved' | 'wrong' | 'skipped' | 'invalid';
+export type SprintAttempt = {
+  readonly outcome: Outcome;
+  readonly puzzle: SprintPuzzle;
+};
+export type SprintMiss = {
+  readonly number: number;
+  readonly outcome: 'wrong' | 'skipped';
+  readonly puzzle: SprintPuzzle;
+};
 export type SprintResult = {
   readonly elapsedMs: number | null;
   readonly completed: boolean;
@@ -49,26 +58,34 @@ export type SprintResult = {
   readonly wrong: number;
   readonly skipped: number;
   readonly invalid: number;
+  readonly misses: readonly SprintMiss[];
   readonly retry: readonly SprintPuzzle[];
 };
 
 export function sprintSummary(
   bank: readonly SprintPuzzle[],
-  outcomes: readonly Outcome[],
+  attempts: readonly SprintAttempt[],
   elapsedMs: number | null
 ): SprintResult {
   const count = (what: Outcome) =>
-    outcomes.filter((item) => item === what).length;
+    attempts.filter((item) => item.outcome === what).length;
+  const misses: SprintMiss[] = [];
+  const retry: SprintPuzzle[] = [];
+  for (const [index, { outcome, puzzle }] of attempts.entries()) {
+    if (outcome !== 'wrong' && outcome !== 'skipped') continue;
+    misses.push({ number: index + 1, outcome, puzzle });
+    const original = bank[index];
+    if (original) retry.push(original);
+  }
   return {
     elapsedMs,
     expired: elapsedMs === SPRINT_MS,
-    completed: outcomes.length === bank.length,
+    completed: attempts.length === bank.length,
     solved: count('solved'),
     wrong: count('wrong'),
     skipped: count('skipped'),
     invalid: count('invalid'),
-    retry: bank.filter(
-      (_, i) => outcomes[i] === 'wrong' || outcomes[i] === 'skipped'
-    ),
+    misses,
+    retry,
   };
 }

@@ -89,6 +89,7 @@ function ReviewFooter(props: {
     <>
       <PuzzleMoveHistory
         plies={model.plies()}
+        lineLength={model.lastSolveIdx()}
         selectedSolveIdx={model.solveIdx()}
         interactive={model.ready()}
         writing={writing}

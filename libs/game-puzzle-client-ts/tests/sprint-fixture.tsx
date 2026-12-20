@@ -1,8 +1,10 @@
 import type { PuzzleBoardProps } from '@libs/game-puzzle-client-ts/puzzle-client';
+import { PuzzleFeedContext } from '@libs/game-puzzle-client-ts/puzzle-feed-context';
 import { PuzzleGameProvider } from '@libs/game-puzzle-client-ts/puzzle-game-context';
 import type { SprintMode } from '@libs/game-puzzle-client-ts/puzzle-sprint';
 import { PuzzleSprint } from '@libs/game-puzzle-client-ts/puzzle-sprint-view';
 import { PuzzleSurvival } from '@libs/game-puzzle-client-ts/puzzle-survival';
+import { DEFAULT_PUZZLE_FEED_CONFIG } from '@libs/game-puzzle-shared-ts/feed-config';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
@@ -141,12 +143,21 @@ export function mountSprint(
               gameId={rules.id}
               client={{ Board, supportsMoveBrowsing: true }}
             >
-              <Exercise
-                owner={owner}
-                onExit={() => {
-                  exited = true;
+              <PuzzleFeedContext.Provider
+                value={{
+                  config: () => DEFAULT_PUZZLE_FEED_CONFIG,
+                  setConfig: () => undefined,
+                  poolReady: () => true,
+                  configReady: () => true,
                 }}
-              />
+              >
+                <Exercise
+                  owner={owner}
+                  onExit={() => {
+                    exited = true;
+                  }}
+                />
+              </PuzzleFeedContext.Provider>
             </PuzzleGameProvider>
           </KvProvider>
         </local.Provider>

@@ -32,6 +32,7 @@ export type PuzzleReviewBoardModel = {
 export type PuzzleReviewCursor = {
   readonly solveIdx: Accessor<number | null>;
   readonly seek: (index: number) => void;
+  readonly hideFutureMoves?: boolean;
 };
 
 type ReviewGame = ReturnType<typeof usePuzzleGame>['game'];
@@ -58,7 +59,7 @@ function useReviewPosition(args: {
     buildPuzzleMoveHistory(game, {
       position: fen,
       moves,
-      throughIdx: tokensLength(),
+      throughIdx: cursor.hideFutureMoves ? solveIdx() : tokensLength(),
     })
   );
   const displayPosition = createMemo(() => {

@@ -1,15 +1,11 @@
 import { PUZZLE_REPLY_WINDOW_MS } from '@libs/game-puzzle-shared-ts/opponent-stage';
 import { formatPuzzleClock } from '@libs/game-puzzle-shared-ts/puzzle-clock';
 import { Attempt } from '@pkgs/game-companion-client-ts/review';
-import { Preparation } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import {
-  Heading,
-  Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
@@ -23,6 +19,7 @@ import type {
   SprintResult,
 } from './puzzle-sprint';
 import { SprintHistory } from './puzzle-sprint-history';
+import { SprintSetup } from './puzzle-sprint-review';
 import { PuzzleStatusHeader } from './puzzle-status-header';
 import { usePuzzleOpponentMoveStage } from './use-puzzle-opponent-move-stage';
 import { usePuzzleSprint, useSprintBest } from './use-puzzle-sprint';
@@ -333,8 +330,10 @@ export function PuzzleSprint(props: {
   } | null>(null);
   const [result, setResult] = createSignal<SprintResult | null>(null);
   const finish = (summary: SprintResult) => {
-    scores.record(summary.solved);
-    if (!playing()?.retry) history.record(summary);
+    if (!playing()?.retry) {
+      scores.record(summary.solved);
+      history.record(summary);
+    }
     setResult(summary);
     start(null);
   };
@@ -343,11 +342,10 @@ export function PuzzleSprint(props: {
       when={playing()}
       keyed
       fallback={
-        <Preparation activity="table" id="puzzle-sprint-setup">
-          <Section purpose="directory">
-            <Heading purpose="section">
-              <Trans>Puzzle sprint</Trans>
-            </Heading>
+        <SprintSetup
+          mode="timed"
+          result={result()}
+          report={
             <Show when={result()} keyed fallback={<SprintRules />}>
               {(summary) => (
                 <Results
@@ -356,18 +354,19 @@ export function PuzzleSprint(props: {
                 />
               )}
             </Show>
-            <SprintBest mode="timed" scores={scores} />
-            <SprintStart
-              mode="timed"
-              runs={history.runs()}
-              ready={!isLoading()}
-              again={!!result()}
-              total={puzzles().length}
-              play={() => start({ puzzles: puzzles(), retry: false })}
-              onExit={props.onExit}
-            />
-          </Section>
-        </Preparation>
+          }
+        >
+          <SprintBest mode="timed" scores={scores} />
+          <SprintStart
+            mode="timed"
+            runs={history.runs()}
+            ready={!isLoading()}
+            again={!!result()}
+            total={puzzles().length}
+            play={() => start({ puzzles: puzzles(), retry: false })}
+            onExit={props.onExit}
+          />
+        </SprintSetup>
       }
     >
       {(run) => (
