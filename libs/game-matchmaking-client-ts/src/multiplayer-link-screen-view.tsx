@@ -66,7 +66,15 @@ function Opening(props: {
       trail={[{ name: <Trans>Multiplayer</Trans> }]}
       dataSet={{ testid: 'multiplayer-link-screen' }}
     >
-      <Switch fallback={<Loading scope="page" />}>
+      <Switch
+        fallback={
+          <Loading
+            scope="page"
+            caption={<Trans>Opening your space…</Trans>}
+            dataSet={{ testid: 'multiplayer-link-opening' }}
+          />
+        }
+      >
         <Match
           when={
             props.match.status === 'limited' ? props.match.denial : undefined
@@ -114,13 +122,17 @@ export function MultiplayerLinkScreenView(
       when={props.status === 'unavailable'}
       fallback={<Opening match={props} />}
     >
-      <Page purpose="document" route="multiplayer-link-unavailable" trail={[]}>
+      <Page
+        purpose="document"
+        route="multiplayer-link-unavailable"
+        trail={[{ name: <Trans>Multiplayer</Trans> }]}
+      >
         <Failure
           scope="page"
-          title={<Trans>This game is unavailable.</Trans>}
+          title={<Trans>This game can’t be played online</Trans>}
           body={
             <Trans>
-              The link may be out of date. Pick a game from your list.
+              The link may be out of date. Open Spaces and pick a game there.
             </Trans>
           }
           secondary={{

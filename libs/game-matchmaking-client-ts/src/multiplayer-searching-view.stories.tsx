@@ -46,6 +46,14 @@ export const Searching: Story = {
     await expect(
       canvas.getByTestId('multiplayer-waiting-clock')
     ).toHaveTextContent('5 min + 3 sec');
+    await expect(
+      canvas.getByTestId('multiplayer-waiting-outlook')
+    ).toHaveTextContent(
+      'The game starts here as soon as an opponent is found.'
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'Stop searching' })
+    ).toBeVisible();
   },
 };
 

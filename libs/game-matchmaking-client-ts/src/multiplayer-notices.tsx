@@ -30,7 +30,7 @@ function RefusalNotice(props: {
       <Alert severity="error" dataSet={{ testid: 'multiplayer-error' }}>
         <Trans>
           Couldn't stop the search. You're still looking for an opponent. Press
-          Stop to try again.
+          Stop searching to try again.
         </Trans>
       </Alert>
     </Show>

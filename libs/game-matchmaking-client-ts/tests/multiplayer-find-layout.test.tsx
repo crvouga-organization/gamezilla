@@ -197,7 +197,20 @@ test('Chess identifies the existing Connect Four search and offers Stop', () => 
   );
   expect(screen.getByRole('timer').textContent).toContain('37 days');
   expect(screen.queryByText('Checkmate the other king to win.')).toBeNull();
-  expect(screen.getByTestId('multiplayer-stop').textContent).toContain('Stop');
+  expect(screen.getByTestId('multiplayer-stop').textContent).toBe(
+    'Stop searching'
+  );
+  expect(screen.getByTestId('multiplayer-waiting-outlook').textContent).toBe(
+    'The game starts here as soon as an opponent is found. The search waits until you stop it.'
+  );
+});
+
+test('a paused search does not promise a game while the device is offline', () => {
+  mountScreen({ stage: 'searching', props: { online: false } });
+  expect(screen.queryByTestId('multiplayer-waiting-outlook')).toBeNull();
+  expect(screen.getByTestId('multiplayer-stop').textContent).toBe(
+    'Stop searching'
+  );
 });
 
 // regression: matchmaking-columns-lopsided
@@ -242,23 +255,56 @@ test('the rating is a row under the search, never what the screen leads with', (
   expect(filled).toEqual(['multiplayer-find']);
 });
 
-test('the combined clock budget follows the selected pace and player count', () => {
+test('the chosen clock is said per player in plain words, and follows the pace and player count', () => {
   const view = mountScreen({
     stage: 'idle',
     props: { find: { players: 2, timed: true, timeControl: '5+0' } },
   });
   const budget = () =>
     screen.getByTestId('multiplayer-clock-budget').textContent;
-  expect(budget()).toContain('10 min on all clocks combined');
+  expect(budget()).toBe('5 min each. No time added per move.');
   screen.getByTestId('multiplayer-time-control-5-3').click();
   expect(budget()).toBe(
-    '+3 sec per move. About 14 min total at 40 timed moves each.'
+    '5 min each, plus 3 sec per move. About 14 min in total.'
   );
   screen.getByTestId('multiplayer-time-control-3d').click();
-  expect(budget()).toContain('resets each turn');
+  expect(budget()).toBe(
+    'Up to 3 days for each move. You can leave and come back.'
+  );
   view.set({ find: { players: 4, timed: true, timeControl: '2+1' } });
   screen.getByTestId('multiplayer-time-control-2-1').click();
-  expect(budget()).toContain('About 11 min total');
+  expect(budget()).toContain('About 11 min in total');
   view.set({ find: { players: 4, timed: false, timeControl: '2+1' } });
   expect(screen.queryByTestId('multiplayer-clock-budget')).toBeNull();
+});
+
+test('a game with clocks says each rating beside its speed, and what a "?" means once', () => {
+  const view = mountScreen({
+    stage: 'idle',
+    props: {
+      find: { players: 2, timed: true, timeControl: '5+0' },
+      ratings: [
+        { pool: 'blitz', rating: 1623, games: 41 },
+        { pool: 'rapid', rating: 1488, games: 4 },
+      ],
+    },
+  });
+  const blitz = screen.getByTestId('multiplayer-rating-blitz');
+  expect(blitz.getAttribute('data-component')).toBe('MenuSection');
+  expect(blitz.querySelector('h3')?.textContent).toBe(
+    'Blitz·1623·41 rated games'
+  );
+  expect(
+    blitz.contains(screen.getByTestId('multiplayer-time-control-5-0'))
+  ).toBe(true);
+  expect(screen.getByTestId('multiplayer-rating-rapid-value').textContent).toBe(
+    '1488?'
+  );
+  expect(screen.getByTestId('multiplayer-rating-rapid-games').textContent).toBe(
+    '4 of 12 rated games'
+  );
+  expect(screen.getAllByTestId('multiplayer-rating-settles')).toHaveLength(1);
+  expect(screen.queryByText('Your ratings')).toBeNull();
+  view.set({ ratings: [{ pool: 'blitz', rating: 1623, games: 41 }] });
+  expect(screen.queryByTestId('multiplayer-rating-settles')).toBeNull();
 });

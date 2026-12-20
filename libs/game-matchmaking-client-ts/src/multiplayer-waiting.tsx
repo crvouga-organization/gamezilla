@@ -7,7 +7,6 @@ import {
   Narrative,
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
@@ -70,9 +69,8 @@ function WaitingDescription(props: {
   );
 }
 
-/** The search's one command: stopping it. */
+/** The search's one command: stopping it, named so it is never read as stopping the space. */
 export function MultiplayerStopSearch(props: {
-  readonly multiple: boolean;
   readonly offline: boolean;
   readonly onStop: () => Promise<void>;
 }): JSX.Element {
@@ -81,24 +79,7 @@ export function MultiplayerStopSearch(props: {
       intent="stop-search"
       disabled={props.offline}
       loadingLabel={<Trans>Stopping search…</Trans>}
-      label={
-        <Show
-          when={props.multiple}
-          fallback={
-            <Trans>
-              Stop
-              <Supplement purpose="description">
-                {' '}
-                finding an opponent
-              </Supplement>
-            </Trans>
-          }
-        >
-          <Trans>
-            Stop<Supplement purpose="description"> finding players</Supplement>
-          </Trans>
-        </Show>
-      }
+      label={<Trans>Stop searching</Trans>}
       run={() => props.onStop()}
       dataSet={{ testid: 'multiplayer-stop' }}
     />
@@ -173,7 +154,7 @@ function ElapsedWords(props: {
   return (
     <>
       <Show when={props.offline}>
-        <Trans>Searched</Trans>{' '}
+        <Trans>after</Trans>{' '}
       </Show>
       <Switch
         fallback={
@@ -230,6 +211,33 @@ function WaitingRange(props: {
         </Phrase>
       )}
     </Show>
+  );
+}
+
+/**
+ * What happens next, under the wait: the game opens on this screen by
+ * itself, and nothing ends the search but the person or a match.
+ */
+export function MultiplayerSearchOutlook(props: {
+  readonly players: number;
+}): JSX.Element {
+  return (
+    <Narrative purpose="guidance" testId="multiplayer-waiting-outlook">
+      <Show
+        when={props.players > 2}
+        fallback={
+          <Trans>
+            The game starts here as soon as an opponent is found. The search
+            waits until you stop it.
+          </Trans>
+        }
+      >
+        <Trans>
+          The game starts here as soon as the players are found. The search
+          waits until you stop it.
+        </Trans>
+      </Show>
+    </Narrative>
   );
 }
 

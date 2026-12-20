@@ -35,7 +35,11 @@ function DeniedWithWayBack(props: {
       scope="page"
       subject={props.denial.subject}
       title={props.denial.title}
-      body={props.denial.body}
+      body={
+        props.denial.body ?? (
+          <Trans>You don’t have access to this space’s matched game.</Trans>
+        )
+      }
       action={forward() ?? back()}
       secondaryAction={forward() === undefined ? undefined : back()}
       dataSet={props.denial.dataSet}
@@ -85,8 +89,8 @@ export function MultiplayerStatusView(
               title={<Trans>No game to watch here</Trans>}
               body={
                 <Trans>
-                  No multiplayer game is available to you. The host of this
-                  space has not found an opponent.
+                  The host of this space isn’t in a matched game right now. One
+                  shows here as soon as they find an opponent.
                 </Trans>
               }
               action={{

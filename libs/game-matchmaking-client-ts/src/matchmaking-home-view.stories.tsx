@@ -413,3 +413,46 @@ export const PlansOnly: Story = {
     await expect(canvas.queryByTestId('multiplayer-watch-ad')).toBeNull();
   },
 };
+
+/**
+ * Every speed's rating has settled: each number stands beside its speed with
+ * no "?" and the note that explains the "?" is gone.
+ */
+export const SettledRatings: Story = {
+  args: {
+    ...TIMED,
+    ratings: SPEED_RATINGS.map((rating, index) => ({
+      ...rating,
+      rating: 1480 + index * 37,
+      games: 14 + index * 9,
+    })),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('multiplayer-rating-rapid-games')
+    ).toHaveTextContent('32 rated games');
+    await expect(canvas.queryByTestId('multiplayer-rating-settles')).toBeNull();
+  },
+};
+
+/**
+ * Nobody has played a rated game yet: every speed starts from the same
+ * provisional number, and one line says what the "?" means.
+ */
+export const NothingRatedYet: Story = {
+  args: {
+    ...TIMED,
+    ratings: SPEED_RATINGS.map((rating) => ({
+      ...rating,
+      rating: 1500,
+      games: 0,
+    })),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('multiplayer-rating-settles')
+    ).toHaveTextContent('It goes after 12 rated games.');
+  },
+};

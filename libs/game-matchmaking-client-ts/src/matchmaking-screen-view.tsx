@@ -146,6 +146,22 @@ function useConfirmation(props: ConfirmationRequest) {
   return { ended, unavailable, confirm };
 }
 
+function ConfirmQuestion(props: { readonly abort: boolean }): JSX.Element {
+  return (
+    <Show when={props.abort} fallback={<Trans>Resign this game?</Trans>}>
+      <Trans>Abort this game?</Trans>
+    </Show>
+  );
+}
+
+function ConfirmCommand(props: { readonly abort: boolean }): JSX.Element {
+  return (
+    <Show when={props.abort} fallback={<Trans>Resign</Trans>}>
+      <Trans>Abort game</Trans>
+    </Show>
+  );
+}
+
 /** The resign and abort confirmation, which outlives the screen under it. */
 export function MatchmakingConfirmView(
   props: ConfirmationRequest
@@ -157,14 +173,7 @@ export function MatchmakingConfirmView(
       consequence="destructive"
       visible={visible()}
       onClose={() => props.match.onCloseConfirm()}
-      title={
-        <Show
-          when={props.match.confirming === 'abort'}
-          fallback={<Trans>Resign multiplayer game?</Trans>}
-        >
-          <Trans>Abort the multiplayer game?</Trans>
-        </Show>
-      }
+      title={<ConfirmQuestion abort={props.match.confirming === 'abort'} />}
       message={
         <Switch fallback={<Trans>Your opponent will win this game.</Trans>}>
           <Match when={unavailable()}>
@@ -184,7 +193,9 @@ export function MatchmakingConfirmView(
       }
       submitDisabled={unavailable() !== null}
       operation={confirm}
-      submitLabel={<Trans>Confirm</Trans>}
+      submitLabel={
+        <ConfirmCommand abort={props.match.confirming === 'abort'} />
+      }
       cancelLabel={
         <Show when={ended()} fallback={<Trans>Keep playing</Trans>}>
           <Trans>View result</Trans>

@@ -79,33 +79,45 @@ export function MultiplayerRatingPoolName(props: {
 
 /**
  * How many rated games stand behind a rating and, while it is provisional,
- * how many of the games that settle it are played (`7 of 12 rated games`)
- * and, once, what the "?" beside the number means, in plain words.
+ * how many of the games that settle it are played (`7 of 12 rated games`).
+ */
+export function MultiplayerRatingGameCount(props: {
+  readonly rating: MultiplayerRatingView;
+}): JSX.Element {
+  return (
+    <Phrase
+      purpose="citation"
+      meaning="inactive"
+      testId={`multiplayer-rating-${props.rating.pool}-games`}
+    >
+      <Show
+        when={isProvisional(props.rating)}
+        fallback={
+          <Plural
+            value={props.rating.games}
+            one="# rated game"
+            other="# rated games"
+          />
+        }
+      >
+        <Trans>
+          {props.rating.games} of {MULTIPLAYER_SETTLED_GAMES} rated games
+        </Trans>
+      </Show>
+    </Phrase>
+  );
+}
+
+/**
+ * The games behind a rating and, once, what the "?" beside a provisional
+ * number means, in plain words.
  */
 export function MultiplayerRatingGames(props: {
   readonly rating: MultiplayerRatingView;
 }): JSX.Element {
   return (
     <>
-      <Phrase
-        purpose="citation"
-        testId={`multiplayer-rating-${props.rating.pool}-games`}
-      >
-        <Show
-          when={isProvisional(props.rating)}
-          fallback={
-            <Plural
-              value={props.rating.games}
-              one="# rated game"
-              other="# rated games"
-            />
-          }
-        >
-          <Trans>
-            {props.rating.games} of {MULTIPLAYER_SETTLED_GAMES} rated games
-          </Trans>
-        </Show>
-      </Phrase>
+      <MultiplayerRatingGameCount rating={props.rating} />
       <Show when={isProvisional(props.rating)}>
         {' · '}
         <Phrase
@@ -117,4 +129,10 @@ export function MultiplayerRatingGames(props: {
       </Show>
     </>
   );
+}
+
+export function anyProvisional(
+  ratings: readonly MultiplayerRatingView[]
+): boolean {
+  return ratings.some((rating) => isProvisional(rating));
 }
