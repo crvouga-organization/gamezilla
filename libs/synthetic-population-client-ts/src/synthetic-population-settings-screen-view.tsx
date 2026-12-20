@@ -103,7 +103,10 @@ function SettingsWait(props: {
 /**
  * `/admin/observatory/synthetic-users/settings`, presentational: the
  * desired synthetic population form, the only form on its screen, with
- * Save and Cancel in the footer. Until the saved settings are read it
+ * Save and Cancel in the footer. The population's size comes first, with
+ * the workers it needs said under it; lengths of time are typed in the unit
+ * they are whole in (seconds, minutes) and each field says what it does.
+ * Until the saved settings are read it
  * shows loading or a retryable failure without the form, so nothing
  * unknown is saved over; its denied state replaces it.
  * `SyntheticPopulationSettingsScreen` wires it.

@@ -1,4 +1,5 @@
 import {
+  SYNTHETIC_USER_DIRECTORY_PATH,
   syntheticUserEventsPath,
   syntheticUserInspectorPath,
   syntheticUserReplayPath,
@@ -23,6 +24,7 @@ const DESTINATIONS: Readonly<
   events: syntheticUserEventsPath,
   replay: syntheticUserReplayPath,
   inspector: syntheticUserInspectorPath,
+  directory: () => SYNTHETIC_USER_DIRECTORY_PATH,
 };
 
 function SyntheticUserContent(): JSX.Element {
@@ -36,6 +38,7 @@ function SyntheticUserContent(): JSX.Element {
     <SyntheticUserScreenView
       loading={user.loading()}
       failed={user.failed()}
+      missing={user.missing()}
       user={user.shown()}
       snapshot={user.snapshot()}
       canControl={control()}

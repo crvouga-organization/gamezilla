@@ -29,7 +29,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** An edited, valid configuration: save is offered. */
+/**
+ * An edited, valid configuration: the size comes first and says how many
+ * ready workers it needs, each length of time is typed in a plain unit, and
+ * save is offered.
+ */
 export const Editing: Story = {
   args: { fields: { ...toConfigurationDraft(CONFIG), desired: '48' } },
 };
@@ -42,10 +46,10 @@ export const MissingValue: Story = {
   },
 };
 
-/** A lease shorter than the allowed minimum: save stays disabled. */
+/** A lease shorter than the allowed minimum: the field says the range and save stays disabled. */
 export const OutOfRange: Story = {
   args: {
-    fields: { ...toConfigurationDraft(CONFIG), leaseMs: '1000' },
+    fields: { ...toConfigurationDraft(CONFIG), leaseMs: '5' },
     canSave: false,
   },
 };

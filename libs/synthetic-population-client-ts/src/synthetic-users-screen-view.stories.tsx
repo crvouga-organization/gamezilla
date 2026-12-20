@@ -42,10 +42,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * An operator's Synthetic Users: the population's counts, then one row per
- * Synthetic User (one mid-game, one looking for an opponent, one paused,
- * one recovering and recorded before personas), each opening its control
- * panel; pausing or resuming every one is a toolbar action.
+ * An operator's Synthetic Users: the population's state in one line, then
+ * one row per Synthetic User (one mid-game, one looking for an opponent,
+ * one paused, one recovering after a failure and recorded before personas),
+ * each opening its control panel; pausing or resuming all of them is a
+ * toolbar action.
  */
 export const Populated: Story = {};
 
@@ -62,7 +63,10 @@ export const Failed: Story = {
   args: { page: undefined, overview: undefined, failed: true },
 };
 
-/** A later read failed: the last page stays in view under the retry. */
+/**
+ * A later read failed: the last page stays in view, under a notice that the
+ * list may be out of date, and the state line no longer claims to be fresh.
+ */
 export const FailedKeepsRows: Story = { args: { failed: true } };
 
 /** Nothing running yet: the table says what will fill it. */
@@ -114,7 +118,7 @@ const VIEW_ONLY = {
 /** A viewer who may neither inspect nor control: rows open nothing. */
 export const ViewOnly: Story = { args: VIEW_ONLY };
 
-/** A viewer presses "Pause every": told why they may not. */
+/** A viewer presses "Pause all": told why they may not. */
 export const ControlDenied: Story = {
   args: VIEW_ONLY,
   play: async ({ canvasElement }) => {
