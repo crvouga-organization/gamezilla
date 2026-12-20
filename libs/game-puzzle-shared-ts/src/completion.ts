@@ -1,4 +1,3 @@
-import { compareCodeUnit } from './code-unit-compare';
 import {
   deriveCurrentPlayCounts,
   deriveCurrentStreak,
@@ -32,11 +31,10 @@ function isFirstOutcome(
   puzzleId: string,
   terminal: PuzzleInteractionRow
 ): boolean {
-  const outcomes = interactions
-    .filter((r) => r.puzzleId === puzzleId && isOutcomeKind(r.kind))
-    .sort((a, b) => compareCodeUnit(a.at, b.at));
-  const first = outcomes[0];
-  return first !== undefined && first.at === terminal.at;
+  const first = interactions.find(
+    (r) => r.puzzleId === puzzleId && isOutcomeKind(r.kind)
+  );
+  return first === terminal;
 }
 
 export type PuzzleCompletionInput = {

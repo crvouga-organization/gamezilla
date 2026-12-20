@@ -22,7 +22,7 @@ export const chessPuzzleInteractions = defineQuery({
         deleted_at
       FROM chess_puzzle_interactions
       WHERE owner_id = ${ctx.env.actorId}
-      ORDER BY "at" DESC NULLS LAST, id ASC
+      ORDER BY activity_order DESC NULLS LAST, "at" DESC NULLS LAST, id ASC
 `);
     return { chess_puzzle_interactions: rows };
   },

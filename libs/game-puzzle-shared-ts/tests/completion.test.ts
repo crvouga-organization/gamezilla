@@ -183,3 +183,21 @@ test('a hint on a retry leaves one star without affecting the rating', () => {
     })
   ).toMatchObject({ rated: false, delta: 0, stars: 1 });
 });
+
+test('finishing a replay in the same millisecond does not award the first score again', () => {
+  const puzzleId = 'p1';
+  const interactions = [
+    row({ kind: 'started', puzzleId }),
+    row({ kind: 'solved', puzzleId }),
+    row({ kind: 'started', puzzleId }),
+    row({ kind: 'failed', puzzleId }),
+  ];
+  const result = derivePuzzleCompletion({
+    interactions,
+    puzzleId,
+    allInteractions: interactions,
+    ratingEvents: [event({ puzzleId, at: '2026-01-01T00:00:00.000Z' })],
+    profileRating: 1580,
+  });
+  expect(result).toMatchObject({ outcome: 'failed', rated: false, delta: 0 });
+});

@@ -42,6 +42,7 @@ function readNullableBoolean(raw: unknown): boolean | null {
 }
 
 type InteractionSqlRow = {
+  readonly activity_order: number | null;
   readonly puzzle_id: string;
   readonly kind: string;
   readonly solve_idx: number;
@@ -60,6 +61,7 @@ function interactionKindOf(raw: string): PuzzleInteractionKind {
 
 function interactionRowFromSql(row: InteractionSqlRow): PuzzleInteractionRow {
   return {
+    activityOrder: row.activity_order ?? undefined,
     puzzleId: row.puzzle_id,
     kind: interactionKindOf(row.kind),
     solveIdx: row.solve_idx,
@@ -171,6 +173,7 @@ export function usePuzzleInteractions(puzzleId: Accessor<string>): {
   const myId = useMyId();
   const query = () => sql<InteractionSqlRow>`
       SELECT
+        activity_order,
         puzzle_id,
         kind,
         solve_idx,
@@ -181,12 +184,12 @@ export function usePuzzleInteractions(puzzleId: Accessor<string>): {
       FROM chess_puzzle_interactions
       WHERE owner_id = ${myId()}
         AND puzzle_id = ${puzzleId()}
-      ORDER BY "at" ASC, id
+      ORDER BY activity_order DESC NULLS LAST, "at" DESC NULLS LAST, id DESC
       LIMIT ${INTERACTION_HISTORY_LIMIT}
     `;
   const { rows, isLoading } = createQuery(query);
   return {
-    rows: createMemo(() => rows().map(interactionRowFromSql)),
+    rows: createMemo(() => rows().map(interactionRowFromSql).reverse()),
     ready: createMemo(() => myId().length > 0 && !isLoading()),
   };
 }
@@ -199,6 +202,7 @@ export function usePuzzleAllInteractions(): {
   const { namespace } = usePuzzleGame();
   const query = () => sql<InteractionSqlRow>`
       SELECT
+        activity_order,
         puzzle_id,
         kind,
         solve_idx,
@@ -209,7 +213,7 @@ export function usePuzzleAllInteractions(): {
       FROM chess_puzzle_interactions
       WHERE owner_id = ${myId()}
         AND ${puzzleNamespaceCondition(namespace, 'puzzle_id')}
-      ORDER BY "at" DESC, id
+      ORDER BY activity_order DESC NULLS LAST, "at" DESC NULLS LAST, id ASC
       LIMIT ${INTERACTION_HISTORY_LIMIT}
     `;
   const { rows, isLoading } = createQuery(query);
