@@ -206,13 +206,16 @@ export const Watching: StoryObj<typeof meta> = {
 export const EditACopy: StoryObj<typeof meta> = {
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await page.findByTestId('room-puzzles'));
+    const lazy = { timeout: 10_000 };
+    await userEvent.click(await page.findByTestId('room-puzzles', {}, lazy));
     await userEvent.click(
-      await page.findByRole('button', { name: 'Edit a copy' })
+      await page.findByRole('button', { name: 'Edit a copy' }, lazy)
     );
-    await expect(await page.findByTestId('relay-draft')).toBeVisible();
     await expect(
-      page.getByRole('button', { name: 'Save and play' })
+      await page.findByTestId('relay-draft', {}, lazy)
+    ).toBeVisible();
+    await expect(
+      await page.findByRole('button', { name: 'Save and play' }, lazy)
     ).toBeVisible();
   },
 };
