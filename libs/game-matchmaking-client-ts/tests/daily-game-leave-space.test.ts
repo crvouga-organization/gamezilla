@@ -57,7 +57,7 @@ test('an ongoing daily matched game lets the player leave the board without resi
   expect(
     matchNavigationState(navigationInput({ game: liveGame, playing: false }))
       .phase
-  ).toBe('locked');
+  ).toBe('setup');
 });
 
 test('space restoration only restores a live matched game on its own game, never daily games or another game', () => {
@@ -96,6 +96,68 @@ test('space restoration only restores a live matched game on its own game, never
   ).toBe(null);
 });
 
+test('every synchronized board gives Back a route, including a room still opening, a paused board and a disconnected search', () => {
+  const game = { id: 'live', outcome: 'ongoing', time_control: '5+0' } as const;
+  const flags = [true, false];
+  const boards = [game, null, { ...game, outcome: 'aborted' } as const];
+  const actions = [null, 'abort', 'resign'] as const;
+  const roles = flags.flatMap((participant) =>
+    flags.map((canCommand) => ({ participant, canCommand }))
+  );
+  const modes = flags.flatMap((playing) =>
+    flags.map((searching) => ({ playing, searching }))
+  );
+  const cases = roles.flatMap((role) =>
+    modes.map((mode) => ({ ...role, ...mode }))
+  );
+  for (const { participant, canCommand, playing, searching } of cases)
+    for (const shown of boards)
+      for (const leaveAction of actions) {
+        const input = navigationInput({
+          game: shown,
+          stored: game,
+          participant,
+          canCommand,
+          playing,
+          searching,
+          leaveAction,
+        });
+        checkNavigation(input);
+      }
+});
+function checkNavigation(input: MatchNavigationInput) {
+  const {
+    playing,
+    searching,
+    canCommand,
+    game: shown,
+    participant,
+    leaveAction,
+  } = input;
+  const state = matchNavigationState(input);
+  if (!playing) expect(state.phase).toBe('setup');
+  else if (searching && canCommand && shown?.outcome !== 'ongoing')
+    expect(state.phase).toBe('searching');
+  else if (!participant || !shown) expect(state.phase).toBe('watching');
+  else if (shown.outcome !== 'ongoing') expect(state.phase).toBe('finished');
+  else
+    expect(state.phase).toBe(
+      canCommand && leaveAction ? 'playing' : 'watching'
+    );
+  checkSpectatorExit(input, state);
+}
+
+function checkSpectatorExit(
+  input: MatchNavigationInput,
+  state: ReturnType<typeof matchNavigationState>
+) {
+  if (state.phase === 'watching') {
+    state.leave();
+    expect(input.onBackFromBoard).toHaveBeenCalledTimes(1);
+    expect(input.submitLeave).not.toHaveBeenCalled();
+    expect(input.stop).not.toHaveBeenCalled();
+  }
+}
 test('offline Back cannot abandon a search or live game, but still leaves a daily board', () => {
   const daily = navigationInput({ online: false });
   const live = {

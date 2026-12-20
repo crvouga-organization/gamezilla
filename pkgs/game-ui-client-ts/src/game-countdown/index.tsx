@@ -9,6 +9,7 @@ import styles from '../game-ui.module.css';
 export function GameCountdown(props: {
   deadline: number | null;
   label: JSX.Element;
+  expiredLabel?: JSX.Element;
   /** Every wording the label may take; the seconds stand clear of the longest. */
   labelRoom?: readonly string[] | undefined;
   pausedAt?: number | null;
@@ -36,7 +37,11 @@ export function GameCountdown(props: {
         {...dataAttrs({ component: 'GameCountdown', ...props.dataSet })}
       >
         <span class={styles['countdownLabel']}>
-          <span class="text textCaption">{props.label}</span>
+          <span class="text textCaption">
+            {seconds() === 0
+              ? (props.expiredLabel ?? props.label)
+              : props.label}
+          </span>
           <For each={props.labelRoom ?? []}>
             {(words) => (
               <span
@@ -48,7 +53,7 @@ export function GameCountdown(props: {
           </For>
         </span>
         <span class="text textLabel textNumeral" role="timer" aria-live="off">
-          {seconds()}
+          {seconds() === 0 && props.expiredLabel != null ? null : seconds()}
         </span>
       </div>
     </Show>

@@ -50,3 +50,45 @@ test.each(['CrazyGalliform967', 'MarriedKrill967'])(
     view.unmount();
   }
 );
+
+test('a spectator sees the Bot label even on the orientation seat and never sees You', () => {
+  const view = renderMatchFrame(
+    frameFixture(),
+    () => (
+      <MultiplayerSeat
+        game={MATCH}
+        position={MATCH.fen}
+        side="white"
+        own
+        near
+        viewer={{
+          myId: 'carol',
+          participant: false,
+          opponentName: 'Bob',
+          opponentRating: '1500',
+        }}
+      />
+    ),
+    { alice: { bot: 'Alice' } }
+  );
+  expect(view.getByTestId('account-automation-alice').textContent).toContain(
+    'Bot'
+  );
+  expect(view.queryByTestId('multiplayer-colour')).toBeNull();
+  view.unmount();
+});
+
+test('the opponent name alone never determines whether a Bot badge appears', () => {
+  const view = renderMatchFrame(frameFixture(), () => <OpponentSeat />, {
+    bob: { bot: 'Bob' },
+  });
+  expect(view.getByTestId('account-automation-bob').textContent).toContain(
+    'Bot'
+  );
+  view.unmount();
+  const human = renderMatchFrame(frameFixture(), () => <OpponentSeat />, {
+    bob: 'Bob',
+  });
+  expect(human.queryByTestId('account-automation-bob')).toBeNull();
+  human.unmount();
+});

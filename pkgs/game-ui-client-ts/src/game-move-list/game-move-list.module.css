@@ -212,7 +212,10 @@
     [data-game-slot="history"]
     .list[data-layout="table"] {
     flex: 1 1 0;
-    flex-direction: row-reverse;
+    flex-direction: row;
+    &:has(.moveButton:disabled) {
+      flex-direction: row-reverse;
+    }
     align-items: center;
     gap: var(--ui-space-3);
     max-height: none;
@@ -222,7 +225,7 @@
   }
   [data-game-fixed="true"]
     [data-game-slot="history"]
-    .list[data-layout="table"]
+    .list[data-layout="table"]:has(.moveButton:disabled)
     > :not(.turns, .heading) {
     order: 1;
   }

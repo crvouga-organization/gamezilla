@@ -2,6 +2,21 @@
 Feature: Finding an opponent in every game
   When Alice wants another player, she wants an opponent for the game she chose, so the pair can start playing together.
 
+  Search transitions
+  An ongoing game takes precedence over an old search. An active search takes precedence over a previous result.
+
+  • Loading or denied — Once access returns, show the host’s current search, game or result. If none exists, the host sees game choices and other people see that no game is available.
+  • Idle or finished — Find and New opponent start a search when online and allowed. Show the wait immediately.
+  • Starting — Repeating a choice keeps one search. A different choice stops the previous search before the new one starts.
+  • Starting or waiting — Stop or Back hides the wait and stops only that search. If starting failed, there is nothing to stop.
+  • Waiting — With too few players the rating range grows to its limit. Going idle, going offline, closing the app or stopping the space leaves the accepted search active. Pairing may happen while away. Reopening restores the search without starting another.
+  • Starting or waiting — Once enough players accept, show private setup or the opening turn. Show the result if the game has already ended.
+  • Stopping — If pairing happened first, show the game. Stop never aborts or resigns. Otherwise, after the search ends, return to where the person started.
+  • Starting or stopping — On failure, show the latest known state and allow retry. A late reply cannot dismiss a newer search or game.
+  • Any state — Leaving a space or losing access removes shared content. Check access again on return.
+
+  The host sees the game, rating range, elapsed time and a notice about automated players. Only known automated players have a Bot badge. A name alone says nothing about who is online. People watching either host see who is searching, without a seat or Stop.
+
   Rule: Guests and accounts alike seek an opponent and play their matched game, given a connection
 
     Scenario: A free account can seek an opponent

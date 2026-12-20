@@ -108,6 +108,19 @@ test('an untimed search says untimed once and shows no clock on the seat', () =>
   ).toContain('Untimed');
 });
 
+test('Find and Stop wait for device control even when the network is online', () => {
+  for (const stage of ['idle', 'searching'] as const) {
+    mountScreen({
+      stage,
+      props: { devicePending: true, online: true, you: YOU },
+    });
+    const id = stage === 'idle' ? 'multiplayer-find' : 'multiplayer-stop';
+    expect(screen.getByTestId(id).hasAttribute('disabled')).toBe(true);
+    expect(screen.queryByTestId('multiplayer-waiting-offline')).toBeNull();
+    cleanup();
+  }
+});
+
 test('offline, the search holds still: a still mark, its words, and Stop held back', () => {
   const { container } = mountScreen({
     stage: 'searching',
@@ -116,7 +129,7 @@ test('offline, the search holds still: a still mark, its words, and Stop held ba
   expect(
     container.querySelector('[data-component="GameSearchStage"] h2')
       ?.textContent
-  ).toBe('Search paused');
+  ).toBe('Offline');
   expect(screen.getByTestId('multiplayer-waiting-offline')).toBeTruthy();
   expect(screen.getByTestId('multiplayer-stop').hasAttribute('disabled')).toBe(
     true
@@ -172,4 +185,46 @@ test('while the final position is held, every command stays put and held back', 
   expect(leave()?.hasAttribute('disabled')).toBe(true);
   view.advance(600);
   expect(leave()).toBeNull();
+});
+
+test.each([true, false])(
+  'watching a host search never lends the visitor a seat or Stop (online %s)',
+  (online) => {
+    mountScreen({
+      stage: 'searching',
+      props: {
+        online,
+        you: YOU,
+        search: {
+          watching: true,
+          players: 4,
+          gameName: 'Chess',
+          gameId: games.chess,
+          timeControl: '5+0',
+          seconds: 10,
+        },
+      },
+    });
+    expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
+    expect(screen.queryByTestId('multiplayer-search-seat')).toBeNull();
+    expect(
+      screen.getByTestId(
+        online ? 'multiplayer-watching-search' : 'multiplayer-waiting-offline'
+      ).textContent
+    ).toContain('host');
+  }
+);
+
+test('a four-player result keeps space for the seats before the board loads', () => {
+  const view = mountScreen({
+    stage: 'finished',
+    width: 390,
+    props: { game: { ...FINISHED, players: 4 } },
+  });
+  view.advance(600);
+  expect(
+    view.container
+      .querySelector('[data-game-fixed]')
+      ?.getAttribute('data-seats-3plus')
+  ).toBe('true');
 });

@@ -11,6 +11,7 @@ export type MatchNavigationInput = {
   readonly searching: boolean;
   readonly searchId?: string | undefined;
   readonly playing: boolean;
+  readonly canCommand?: boolean;
   readonly online: boolean;
   readonly leaveAction: 'abort' | 'resign' | null;
   readonly manyPlayers: boolean;
@@ -22,12 +23,6 @@ export type MatchNavigationInput = {
   ) => Promise<boolean>;
 };
 
-function isLiveOngoing(
-  game: Pick<MultiplayerGame, 'outcome' | 'time_control'> | null | undefined
-): boolean {
-  return game?.outcome === 'ongoing' && !isDailyTimeControl(game.time_control);
-}
-
 function matchPlayingState(input: MatchNavigationInput) {
   const { game } = input;
   if (!game || !input.participant)
@@ -37,7 +32,11 @@ function matchPlayingState(input: MatchNavigationInput) {
     } as const;
   if (game.outcome !== 'ongoing')
     return { phase: 'finished', id: game.id } as const;
-  if (isDailyTimeControl(game.time_control))
+  if (
+    isDailyTimeControl(game.time_control) ||
+    !input.leaveAction ||
+    input.canCommand === false
+  )
     return {
       phase: 'watching',
       leave: () => input.onBackFromBoard(false),
@@ -54,9 +53,12 @@ function matchPlayingState(input: MatchNavigationInput) {
 }
 
 export function matchNavigationState(input: MatchNavigationInput) {
-  if (!input.game && isLiveOngoing(input.stored))
-    return { phase: 'locked' } as const;
-  if (input.searching)
+  if (!input.playing) return { phase: 'setup' } as const;
+  if (
+    input.searching &&
+    input.canCommand !== false &&
+    input.game?.outcome !== 'ongoing'
+  )
     return input.online
       ? ({
           phase: 'searching',
@@ -64,9 +66,5 @@ export function matchNavigationState(input: MatchNavigationInput) {
           stop: input.stop,
         } as const)
       : ({ phase: 'locked' } as const);
-  if (!input.playing)
-    return input.participant && isLiveOngoing(input.game)
-      ? ({ phase: 'locked' } as const)
-      : ({ phase: 'setup' } as const);
   return matchPlayingState(input);
 }

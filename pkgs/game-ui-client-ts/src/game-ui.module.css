@@ -334,6 +334,10 @@
   gap: var(--ui-space-2);
   flex-shrink: 0;
 }
+.countdown > [role="timer"] {
+  min-inline-size: 3ch;
+  text-align: start;
+}
 .countdownLabel {
   display: grid;
   justify-items: start;

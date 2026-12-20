@@ -2,6 +2,14 @@
 Feature: A matched game is played and watched within spaces
   When a host finds an opponent, people in the space want to follow the matched game together, so both spaces share the same board, moves and clocks.
 
+  The account keeps its search, the players keep their game and each device keeps its own view. Stopping a space ends shared viewing there without deciding the game in the other space.
+
+  • Live player — Confirm Abort or Resign to leave. Cancel keeps playing. Back from a daily game leaves the board and keeps the game.
+  • Away — Minimizing, going idle, closing the app or stopping the space never resigns or aborts. Clocks keep running unless paused.
+  • Offline — Show the last known state. Never promise a cancellation or send it later. People offline, watching or paused can go Back. Reconnecting restores the current position and resolves overdue clocks.
+  • Watching — Show readiness, seats, clocks, moves and result. Hide private choices, hands, the You marker and controls for moves, draw offers, aborting, resigning and rematches. Flipping the board and reading history affect only that person. Back leaves only their view. Leaving the space ends access. A seated player keeps their side in either space.
+  • Signed out — The device loses access. Deleting the account ends its search and aborts or withdraws according to progress.
+
   Rule: Seeking an opponent and playing a matched game needs a space
 
     Scenario: A host seeks an opponent from the game's choices in the space

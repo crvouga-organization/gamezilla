@@ -71,6 +71,13 @@
   & :global([data-component="GameActionBar"]) {
     display: contents;
   }
+  & :global([data-phase="rematch-available"])::after {
+    content: "";
+    padding-inline: var(--ui-space-1);
+    border-inline: 1px solid transparent;
+    flex: 1 1 0;
+    min-width: 3.75rem;
+  }
   & :global([data-component="ArrowKeyGroup"]) {
     display: flex;
     flex: 1 1 auto;

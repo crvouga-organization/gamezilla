@@ -1,8 +1,8 @@
 import { gameRecord } from '@libs/game-matchmaking-shared-ts/game-record';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
-  bothHaveMoved,
   isFinished,
+  matchActions,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   type MultiplayerOfferStatus,
@@ -90,14 +90,15 @@ function commandsOf(
 > {
   const myId = data.myId();
   const playing = multiplayerSideOf(game, myId) !== null;
-  const ongoing = playing && game.outcome === 'ongoing';
+
   const over = playing && game.outcome !== 'ongoing';
-  const started = hasTurns
-    ? bothHaveMoved(game)
-    : data.execution()?.started === true;
+  const actions = matchActions(
+    game,
+    hasTurns ? undefined : data.execution()?.started === true
+  );
   const drawStatus = multiplayerOfferStatus({
     game,
-    open: ongoing,
+    open: playing && actions.draw,
     actorId: myId,
     offerBy: game.draw_offer_by,
     votes: game.draw_votes,
@@ -110,7 +111,7 @@ function commandsOf(
     votes: game.rematch_votes,
   });
   return {
-    leave: ongoing ? (started ? 'resign' : 'abort') : null,
+    leave: playing ? actions.leave : null,
     draw: drawStatus.state,
     drawVotes: offerVotes(drawStatus),
     rematch: rematchStatus.state,

@@ -167,6 +167,31 @@ test('a new search cannot dismiss the previous round when stopped', () => {
   expect(done.state.context).toEqual(initialPlayState.context);
 });
 
+test('a delayed projection after acknowledgement cannot trap Back or a replacement search', () => {
+  const entry = launchPlay();
+  const pending = confirm(back(observe(entry, playing).state)).state;
+  const acknowledged = observe(accept(pending), playing).state;
+  expect(transition(acknowledged, { type: 'back' })).toMatchObject({
+    effect: 'return',
+    id: 'first',
+  });
+  const stopped = accept(back(observe(entry, search).state));
+  const replacement = { ...search, ticket: 'second' };
+  expect(observe(stopped, replacement).state.value).toBe('searching');
+});
+
+test('a stalled Stop or exit has a local escape without repeating the pending command', () => {
+  const entry = launchPlay();
+  const stopping = back(observe(entry, search).state);
+  expect(transition(stopping, { type: 'back' }).effect).toBe('menu');
+  const pending = confirm(back(observe(entry, playing).state)).state;
+  const dismissed = back(pending);
+  expect(dismissed.value).toBe('playing');
+  expect(
+    transition(dismissed, { type: 'success', request: pending }).state
+  ).toBe(dismissed);
+});
+
 test('stopping a ticket never locks a replacement with the same clock', () => {
   const first = { ...search, ticket: 'first' };
   const second = { ...search, ticket: 'second' };

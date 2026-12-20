@@ -2,10 +2,7 @@ import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-stat
 import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { createTimedValue, useTimers } from '@pkgs/clock-client-ts/solid';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
-import {
-  multiplayerSettleDue,
-  unrecordedLiveResult,
-} from './multiplayer-settle-due';
+import { multiplayerSettleDue } from './multiplayer-settle-due';
 import { useClockResume } from './use-offline-since';
 
 const RETRY_MS = 2000;
@@ -40,8 +37,7 @@ export function useDeadlineSettle(args: {
     let wakeRetry: (() => void) | undefined;
     const reconcile = async (): Promise<void> => {
       await args.settle(gameId);
-      if (active && unrecordedLiveResult(args.game(), args.stored()) === gameId)
-        await args.refresh();
+      if (active && due() === gameId) await args.refresh();
     };
     const retryPending = (): boolean =>
       active && due() === gameId && args.online();

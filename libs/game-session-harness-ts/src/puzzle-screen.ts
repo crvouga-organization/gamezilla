@@ -8,6 +8,7 @@ import {
 } from '@libs/spaces-harness-ts/space-ui';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import {
+  leavePuzzleBoard,
   requestPuzzleStart,
   showPuzzleSetup,
   startPuzzles,
@@ -195,8 +196,9 @@ export const leavePuzzleForGameChoices = scenarioAction({
   name: 'leavePuzzleForGameChoices',
   act: async (s, actorId: string) => {
     const ui = await actorUi(s, actorId);
-    await showPuzzleSetup(s, actorId);
-    await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
+    await leavePuzzleBoard(s, actorId);
+    if (await ui.get(Handles.chessPuzzleSetup).isVisible())
+      await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
     await ui
       .get(Handles.gameChoice('puzzle'))
       .expect.visible({ timeoutMs: WAIT_MS });

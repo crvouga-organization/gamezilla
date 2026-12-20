@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
-import { mountFrame, status } from './frame-fixture';
+import { mountFrame, playSeat, status } from './frame-fixture';
 import { over, precedes, shown, stage } from './frame-place-fixture';
 
 afterEach(cleanup);
@@ -153,4 +153,22 @@ describe('the result place', () => {
   resultPlacePart2();
   resultPlacePart3();
   resultPlacePart4();
+});
+
+test('a spectator keeps the multi-seat layout while the result board loads', () => {
+  mountFrame(
+    () => ({
+      ...over(),
+      table: {
+        shape: 'strip',
+        near: playSeat('white', 'avery'),
+        others: [playSeat('black', 'jordan'), playSeat('red', 'alex')],
+      },
+    }),
+    390
+  );
+  expect(screen.getByTestId('game-session-content')).toHaveAttribute(
+    'data-seats-3plus',
+    'true'
+  );
 });
