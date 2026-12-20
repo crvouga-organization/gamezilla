@@ -18,17 +18,17 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     '.github/workflows/verify-merge-queue.yml':
       '9946ff55c353ca7cf8128171e82b488011e1ffe0b02c25c5641f322c11fc27e6',
     '.github/workflows/ui-quality.yml':
-      '259e103dcf7e830bc8ecf36bea2569c80d21ddc224c85deb0c8d104b14caae79',
+      'd364b76e457cceb517439fc2af08d451be03fb4f985f59905a3f6ea0f2f46557',
     'tsconfig.base.json':
       '86ccdd47f204350f34920f2b5afd0b11407b1127c4741144530c0f79213fa8d0',
     'oxlint.config.mts':
       '216b9376384adfbbb7b4338fd078330296ab8f173e78133410ec8a377d7d1232',
     'biome.json':
-      '1b5276405acd3f08ece90337e04a2f8fc0065e72dee03a0675a5a166dfeddd8b',
+      '408873ad7181abb3cd00fd64f3961a7bc01539d027f119211d1f328484a26e96',
     'libs/tools-harness-ts/port/solid-scope.json':
-      '9b1dc1729a8537fa4b597193331bd7f25b2dda067c81d6a1efbb05d7e5e0c935',
+      'ede103a43ce6b6a0a06f55b55ba9b5df5b627cc0e96a0f2734f1f82dda6aab0b',
     'libs/tools-harness-ts/scripts/lint-package.ts':
-      'e6c27ba26609a7cf15861079c20c1d3deb7f4f08d9533e9fa61fd9a01deb5c14',
+      '70d509dd67ed20595aef1c4d179b9e56c2664adbb66d5b220035f709437ef255',
     'libs/tools-harness-ts/scripts/p10-policy.ts':
       '3533e0cdfc24032468571efcf0be514bb0561455d47ea8d8163c2a41023f705d',
     'libs/tools-harness-ts/scripts/source-comments.ts':
