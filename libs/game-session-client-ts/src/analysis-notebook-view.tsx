@@ -11,7 +11,6 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
-  For,
   Show,
   untrack,
 } from 'solid-js';
@@ -26,7 +25,9 @@ import {
   variationPreview,
 } from './companion-analysis';
 
+import { NotebookNotes } from './notebook-notes';
 import { type Notebook, NotebookProgress } from './notebook-progress';
+import { NotebookSearch } from './notebook-search';
 
 import { VariationTransfer } from './variation-transfer-view';
 
@@ -233,6 +234,11 @@ function SaveLine(props: {
                 Line saved on this device. Rehearse a side to schedule reviews.
               </Trans>
             </Narrative>
+            <NotebookNotes
+              book={props.book}
+              entry={entry()}
+              line={props.line}
+            />
             <NotebookProgress entry={entry()} line={props.line} />
           </>
         )}
@@ -294,7 +300,7 @@ function SavedLines(props: {
         />
       </Section>
       <Show when={mode() !== 'closed'}>
-        <For each={entries()}>
+        <NotebookSearch entries={entries()} line={props.line}>
           {(entry) => (
             <SavedRow
               line={props.line}
@@ -303,7 +309,7 @@ function SavedLines(props: {
               restore={props.restore}
             />
           )}
-        </For>
+        </NotebookSearch>
       </Show>
     </>
   );

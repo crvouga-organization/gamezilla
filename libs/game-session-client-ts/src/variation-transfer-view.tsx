@@ -70,7 +70,7 @@ function ShareSelected(props: Pick<TransferProps, 'line' | 'index'>) {
       <Narrative purpose="metadata">
         <Trans>
           Share the position before move {props.index + 1} and your selected
-          continuation. Names and practice results stay private.
+          continuation. Names, notes and practice results stay private.
         </Trans>
       </Narrative>
       <Show

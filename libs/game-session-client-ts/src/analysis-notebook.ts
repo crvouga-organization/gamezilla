@@ -15,14 +15,17 @@ export type SavedVariation = {
   readonly before: string;
   readonly actions: readonly string[];
   readonly practice?: Practice;
+  readonly notes?: Readonly<Record<number, string>>;
 };
 
-type StoredVariation = Omit<SavedVariation, 'practice'> & {
+type StoredVariation = Omit<SavedVariation, 'practice' | 'notes'> & {
   practice?: unknown;
+  notes?: unknown;
 };
 type Edit =
   | { kind: 'save'; line: SavedVariation }
   | { kind: 'remove'; line: SavedVariation }
+  | { kind: 'annotate'; line: SavedVariation; ply: number; text: string }
   | {
       kind: 'clean' | 'help';
       line: SavedVariation;
@@ -32,6 +35,7 @@ type Edit =
 type Failure = 'read' | 'write' | 'full' | 'practice';
 const maxLines = 24;
 const maxMoves = 128;
+export const NOTE_LIMIT = 240;
 
 export function notebookKey(scope: string) {
   let bucket = 0xcbf29ce484222325n;
@@ -77,9 +81,37 @@ function validLine(value: unknown): value is StoredVariation {
   );
 }
 
-function normalize({ practice, ...line }: StoredVariation): SavedVariation {
+function noteText(value: unknown) {
+  if (typeof value !== 'string') return;
+  const text = value.trim();
+  return text.length <= NOTE_LIMIT ? text : undefined;
+}
+
+function readNotes(value: unknown, moves: number) {
+  if (typeof value !== 'object' || value === null || Array.isArray(value))
+    return;
+  const notes: Record<number, string> = {};
+  for (const [key, raw] of Object.entries(value)) {
+    const ply = Number(key);
+    if (!validIndex(ply) || ply > moves || String(ply) !== key) continue;
+    const text = noteText(raw);
+    if (text) notes[ply] = text;
+  }
+  return Object.keys(notes).length ? notes : undefined;
+}
+
+function normalize({
+  practice,
+  notes,
+  ...line
+}: StoredVariation): SavedVariation {
   const saved = readPractice(practice);
-  return saved ? { ...line, practice: saved } : line;
+  const comments = readNotes(notes, line.actions.length);
+  return {
+    ...line,
+    ...(saved && { practice: saved }),
+    ...(comments && { notes: comments }),
+  };
 }
 
 export function sameVariation(a: SavedVariation, b: SavedVariation) {
@@ -109,21 +141,30 @@ async function read(kv: Kv, scope: string) {
   return { all, entries };
 }
 
+function appendLine(entries: SavedVariation[], line: SavedVariation) {
+  if (entries.length >= maxLines || line.actions.length > maxMoves)
+    return 'full';
+  if (!validLine(line)) throw new Error('Invalid variation');
+  entries.push(line);
+  return 'changed';
+}
+
 function applyEdit(entries: SavedVariation[], change: Edit) {
   const { line, kind } = change;
   const found = entries.findIndex((item) => sameVariation(item, line));
   const saved = entries[found];
-  if (kind === 'save') {
-    if (saved) return 'unchanged';
-    if (entries.length >= maxLines || line.actions.length > maxMoves)
-      return 'full';
-    if (!validLine(line)) throw new Error('Invalid variation');
-    entries.push(line);
-    return 'changed';
-  }
-  if (!saved) return 'unchanged';
+  if (kind === 'save') return saved ? 'unchanged' : appendLine(entries, line);
+  if (!saved) return 'missing';
   if (kind === 'remove') {
     entries.splice(found, 1);
+    return 'changed';
+  }
+  if (kind === 'annotate') {
+    if ((saved.notes?.[change.ply] ?? '') === change.text) return 'unchanged';
+    entries[found] = normalize({
+      ...saved,
+      notes: { ...saved.notes, [change.ply]: change.text },
+    });
     return 'changed';
   }
   const { player, now } = change;
@@ -138,17 +179,18 @@ function applyEdit(entries: SavedVariation[], change: Edit) {
 }
 
 async function execute(kv: Kv, scope: string, change?: Edit) {
-  if (!change) return { entries: (await read(kv, scope)).entries, full: false };
+  if (!change)
+    return { entries: (await read(kv, scope)).entries, result: 'read' };
   return deviceTransaction(kv, notebookKey(scope), async (tx) => {
     const { all, entries } = await read(tx, scope);
     const result = applyEdit(entries, change);
-    if (result !== 'changed') return { entries, full: result === 'full' };
+    if (result !== 'changed') return { entries, result };
     if (entries.length) all[scope] = entries;
     else delete all[scope];
     const key = notebookKey(scope);
     if (Object.keys(all).length) await tx.put(key, codec.encode(all));
     else await tx.zap(key);
-    return { entries, full: false };
+    return { entries, result };
   });
 }
 
@@ -173,57 +215,80 @@ export function useAnalysisNotebook(owner: string, record: string) {
   });
   async function run(device: Kv, change?: Edit) {
     try {
-      const result = await execute(device, scope, change);
-      if (disposed) return;
-      setEntries(result.entries);
-      setReady(true);
-      setError(result.full ? 'full' : null);
-      failed = undefined;
+      const { entries, result } = await execute(device, scope, change);
+      if (!disposed) {
+        setEntries(entries);
+        setReady(true);
+        setError(result === 'full' ? 'full' : null);
+        failed = undefined;
+      }
+      return result !== 'missing' && result !== 'full';
     } catch {
-      if (disposed) return;
+      if (disposed) return false;
       setError(failure(change));
       failed = change ?? null;
+      return false;
     } finally {
       outstanding--;
       if (!disposed && !outstanding) setPending(false);
     }
   }
   function submit(change?: Edit) {
-    if (!kv || disposed) return;
+    if (!kv || disposed) return Promise.resolve(false);
     outstanding++;
     setPending(true);
     setError(null);
     failed = undefined;
     queue =
       outstanding === 1 ? run(kv, change) : queue.then(() => run(kv, change));
+    return queue;
   }
-  let queue = kv ? run(kv) : Promise.resolve();
+  let queue = kv ? run(kv) : Promise.resolve(false);
+  const { save, remove, record: practice, annotate } = notebookActions(submit);
   return {
     entries,
     ready,
     pending,
     error,
     retry: () => {
-      if (failed !== undefined) submit(failed ?? undefined);
+      if (failed !== undefined) void submit(failed ?? undefined);
     },
-    ...notebookActions(submit),
+    save,
+    remove,
+    record: practice,
+    annotate,
   };
 }
 
-function notebookActions(submit: (change: Edit) => void) {
+function notebookActions(submit: (change: Edit) => Promise<boolean>) {
   const update = (edit: Edit) =>
     submit({
       ...edit,
       line: normalize({ ...edit.line, actions: [...edit.line.actions] }),
     });
   return {
-    save: (line: SavedVariation) => update({ kind: 'save', line }),
-    remove: (line: SavedVariation) => update({ kind: 'remove', line }),
+    save: (line: SavedVariation) => void update({ kind: 'save', line }),
+    remove: (line: SavedVariation) => void update({ kind: 'remove', line }),
+    annotate(
+      line: SavedVariation,
+      ply: number,
+      text: string
+    ): Promise<boolean> {
+      const trimmed = noteText(text);
+      if (
+        !validLine(line) ||
+        !validIndex(ply) ||
+        ply > line.actions.length ||
+        trimmed === undefined
+      )
+        return Promise.resolve(false);
+      return update({ kind: 'annotate', line, ply, text: trimmed });
+    },
     record: (
       line: SavedVariation,
       player: GameSide,
       kind: 'clean' | 'help',
       now: number
-    ) => update({ kind, line, player, now }),
+    ) => void update({ kind, line, player, now }),
   };
 }

@@ -354,3 +354,112 @@ test('malformed practice and unknown seats leave valid lines and sides usable', 
     second,
   ]);
 });
+
+test('private notes merge across stale notebooks without disturbing practice or matching branches', async () => {
+  const kv = new KvImplInMemory();
+  const a = mount(kv);
+  const b = mount(kv);
+  a.save(first);
+  a.save(second);
+  await Promise.all([a.settle(), b.settle()]);
+  const writes = await Promise.all([
+    a.annotate(first, 0, '  Starting idea  '),
+    b.annotate(first, 2, 'Finish'),
+    a.annotate(second, 1, 'Alternative'),
+  ]);
+  expect(writes).toEqual([true, true, true]);
+  b.record(first, 'white', 'clean', 10);
+  await b.settle();
+  expect(await a.annotate(first, 1, 'First move')).toBe(true);
+  a.save(first);
+  await a.settle();
+  const current = mount(kv);
+  const other = mount(kv, 'bob');
+  await Promise.all([current.settle(), other.settle()]);
+  const practice = { white: { due: day + 10, last: 10, streak: 1, misses: 0 } };
+  expect(current.entries()).toEqual([
+    {
+      ...first,
+      practice,
+      notes: { 0: 'Starting idea', 1: 'First move', 2: 'Finish' },
+    },
+    { ...second, notes: { 1: 'Alternative' } },
+  ]);
+  expect(other.entries()).toEqual([]);
+  expect(await b.annotate(first, 1, ' \n ')).toBe(true);
+  expect(b.entries()[0]).toEqual({
+    ...first,
+    practice,
+    notes: { 0: 'Starting idea', 2: 'Finish' },
+  });
+  expect(await a.annotate(second, 1, '')).toBe(true);
+  expect(a.entries()[1]).toEqual(second);
+});
+
+test('note limits apply to trimmed UTF-16 text and ply indices include both ends', async () => {
+  const book = mount(new KvImplInMemory());
+  const full = '🌎'.repeat(120);
+  book.save(first);
+  expect(await book.annotate(first, 2, ` ${full} `)).toBe(true);
+  expect(await book.annotate(first, 2, full)).toBe(true);
+  expect(await book.annotate(first, 2, `${full}!`)).toBe(false);
+  for (const ply of [-1, 1.5, 3, Infinity, NaN])
+    expect(await book.annotate(first, ply, 'Invalid')).toBe(false);
+  expect(await book.annotate(second, 1, 'Missing')).toBe(false);
+  expect(book.entries()).toEqual([{ ...first, notes: { 2: full } }]);
+});
+
+test('failed comments can retry against fresh storage and cannot restore deleted lines', async () => {
+  const kv = new KvImplInMemory();
+  const a = mount(kv);
+  const b = mount(kv);
+  a.save(first);
+  await Promise.all([a.settle(), b.settle()]);
+  kv.armFault(new Error('write'));
+  const actions = [...first.actions];
+  const attempt = a.annotate({ ...first, actions }, 1, 'Try again');
+  actions.push('c');
+  expect(await attempt).toBe(false);
+  expect(a.error()).toBe('write');
+  expect(a.entries()).toEqual([first]);
+  expect(await b.annotate(first, 0, 'Start')).toBe(true);
+  a.retry();
+  await a.settle();
+  expect(a.entries()[0]?.notes).toEqual({ 0: 'Start', 1: 'Try again' });
+  b.remove(first);
+  await b.settle();
+  expect(await a.annotate(first, 2, 'Too late')).toBe(false);
+  expect(a.entries()).toEqual([]);
+  expect(
+    await kv.get(notebookKey(JSON.stringify(['alice', 'one'])))
+  ).toBeNull();
+});
+
+test('malformed note maps and invalid keys do not hide valid comments or lines', async () => {
+  const kv = new KvImplInMemory();
+  const scope = JSON.stringify(['alice', 'one']);
+  const notes = {
+    0: '  Plan  ',
+    1: false,
+    2: 'x'.repeat(241),
+    '00': 'Alias',
+    3: 'Late',
+    '-1': 'Bad',
+  };
+  await kv.put(notebookKey(scope), {
+    [attr]: {
+      [scope]: [
+        { ...first, notes },
+        { ...second, notes: ['bad'] },
+      ],
+    },
+  });
+  const book = mount(kv);
+  await book.settle();
+  expect(book.error()).toBeNull();
+  expect(book.entries()).toEqual([{ ...first, notes: { 0: 'Plan' } }, second]);
+  expect(await book.annotate(first, 0, ' ')).toBe(true);
+  const restored = mount(kv);
+  await restored.settle();
+  expect(restored.entries()).toEqual([first, second]);
+});
