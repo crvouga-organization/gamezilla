@@ -9,6 +9,24 @@ const recording = harness + '/scripts/walkthroughs/';
 const director = '@libs/walkthrough-harness-ts';
 const tooling = new Set([contracts, review, director]);
 
+function touchesReview(owner: string, text: string) {
+  return (
+    tooling.has(owner) ||
+    owner === harness ||
+    [
+      'scripts/walkthroughs',
+      '.cache/walkthroughs',
+      'review-harness-ts',
+      'walkthrough-harness-ts',
+      'experience-harness-ts',
+    ].some((path) => text.includes(path))
+  );
+}
+
+function isRecorder(owner: string, source: string) {
+  return owner === director || (owner + '/' + source).startsWith(recording);
+}
+
 function dependencies(file: ModuleFile) {
   if (!file.path.endsWith('.css'))
     return sourceImports(file.text, file.path).map((r) => r.specifier);
@@ -51,16 +69,7 @@ export function reviewBoundaryViolations(
   }))
     check('package.json', dep);
   for (const file of modules) {
-    if (
-      !tooling.has(owner) &&
-      owner !== harness &&
-      !file.text.includes('scripts/walkthroughs') &&
-      !file.text.includes('.cache/walkthroughs') &&
-      !file.text.includes('review-harness-ts') &&
-      !file.text.includes('walkthrough-harness-ts') &&
-      !file.text.includes('experience-harness-ts')
-    )
-      continue;
+    if (!touchesReview(owner, file.text)) continue;
     for (const specifier of dependencies(file)) check(file.path, specifier);
   }
   return violations;
@@ -86,10 +95,7 @@ function forbidden(
     return (
       isPresentation(path) || escaped || !!(workspace && workspace !== owner)
     );
-  if (
-    owner === director ||
-    (owner === harness && (owner + '/' + source).startsWith(recording))
-  )
+  if (isRecorder(owner, source))
     return isPresentation(path) || workspace === review;
   return otherPackage(manifest, workspace, path);
 }
