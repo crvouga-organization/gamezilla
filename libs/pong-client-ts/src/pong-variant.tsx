@@ -95,12 +95,15 @@ function stakes(state: PongState): string {
   return t`Rally ${variant.rally} · Best ${variant.best}`;
 }
 
+function sameRallyStats(a: PongState, b: PongState): boolean {
+  return a.stats?.rally === b.stats?.rally && a.stats?.best === b.stats?.best;
+}
+
 function sameDisplay(a: PongState, b: PongState): boolean {
   if (
     a.phase !== b.phase ||
     a.phase === 'completed' ||
-    a.stats?.rally !== b.stats?.rally ||
-    a.stats?.best !== b.stats?.best ||
+    !sameRallyStats(a, b) ||
     a.variant?.arcade !== b.variant?.arcade
   )
     return false;

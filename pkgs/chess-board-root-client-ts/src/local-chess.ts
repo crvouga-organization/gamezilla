@@ -150,3 +150,5 @@ element('cancel').addEventListener('click', () => {
   else element('new').focus();
 });
 paint();
+element('loading').hidden = true;
+element('game').hidden = false;

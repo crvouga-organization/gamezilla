@@ -46,14 +46,20 @@ footer a{display:inline-block;padding:.5rem .8rem .5rem 0}
 <body><main>
 <header><strong><img src="/pwa/favicon-196.png" width="38" height="38" alt="">%BRAND_NAME%</strong><a href="/play">Puzzles</a></header>
 <h1>Play chess</h1>
+<div id="loading">
+<p role="status">Loading the chessboard…</p>
+<p>If the board doesn’t appear, check your connection and make sure JavaScript is on.</p>
+<p><a href="/local-chess">Try again</a> or <a href="/play">play puzzles without JavaScript</a>.</p>
+</div>
+<div id="game" hidden>
 <nav aria-label="Opponent"><button id="computer" aria-pressed="true">Computer</button><button id="together" aria-pressed="false">Two players</button></nav>
 <div id="restart" hidden><p>Replace the current game?</p><button id="cancel">Keep playing</button><button id="confirm">Start over</button></div>
-<p id="turn" role="status">Preparing the board…</p>
-<noscript>Chess needs JavaScript. <a href="/play">Try puzzles without JavaScript</a>.</noscript>
+<p id="turn" role="status"></p>
 <div id="promote" hidden><button value="q">Queen</button><button value="r">Rook</button><button value="b">Bishop</button><button value="n">Knight</button><button>Cancel</button></div>
 <div id="board" role="group" aria-label="Chessboard. Use arrow keys to move and Enter to select. White starts at the bottom."></div>
 <p id="moves" aria-live="polite"></p>
 <div class="row actions"><button id="undo" disabled>Undo</button><button id="new">New game</button></div>
+</div>
 <footer><p>Play against a beginner computer or share this device. Moves stay on this page. Leaving or refreshing ends the game.</p>
 <a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/chess-license.txt">Chess rules license</a></footer>
 </main>
