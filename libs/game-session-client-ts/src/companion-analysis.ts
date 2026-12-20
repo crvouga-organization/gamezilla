@@ -23,7 +23,7 @@ export type AnalysisSource = {
   readonly viewer: GameSide | null;
   readonly rules: Pick<
     GameRules,
-    'initial' | 'legal' | 'play' | 'hands' | 'setup' | 'configuration'
+    'initial' | 'legal' | 'play' | 'hands' | 'setup' | 'configuration' | 'sides'
   >;
   readonly game: Pick<
     GamePresentation<JSX.Element>,

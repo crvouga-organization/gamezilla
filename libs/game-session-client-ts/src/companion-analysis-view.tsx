@@ -29,21 +29,18 @@ import { DuePractice } from './notebook-recall';
 type LineProps = { readonly line: AnalysisLine };
 
 function LineBoard(
-  props: LineProps & { readonly flipped: boolean }
+  props: LineProps & { readonly flipped: boolean; seat: GameSide | undefined }
 ): JSX.Element {
   const { source, lastAction, position, canPlay, play, path, suggestion } =
     untrack(() => props.line);
+  const viewer = () => props.seat ?? source.viewer ?? 'white';
   return (
     <source.game.Board
       position={position()}
       suggested={suggestion()?.action}
       lastAction={lastAction()}
       orientation={
-        props.flipped
-          ? source.viewer === 'black'
-            ? 'white'
-            : 'black'
-          : (source.viewer ?? 'white')
+        props.flipped ? (viewer() === 'black' ? 'white' : 'black') : viewer()
       }
       interactive={canPlay()}
       sound={false}
@@ -388,7 +385,7 @@ function ExploreBoard(props: ExploreProps) {
           Before move {props.index + 1} · Recorded {line.recorded.label}
         </Trans>
       </Narrative>
-      <LineBoard line={line} flipped={props.flipped} />
+      <LineBoard line={line} flipped={props.flipped} seat={practice.side()} />
       <LineHistory line={line} rootSide={props.rootSide} />
       <LineNavigation
         line={line}

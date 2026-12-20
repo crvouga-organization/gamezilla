@@ -1,9 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
-import type {
-  BotDifficulty,
-  GameBotChoices,
-  GameSide,
+import {
+  type BotDifficulty,
+  type GameBotChoices,
+  type GameSide,
+  gameSides,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
@@ -58,6 +59,7 @@ export function usePracticeLine(
     failed,
     reply,
     stop,
+    chooseSeat: setSide,
     start: () => {
       setFailed(false);
       setSide(turn());
@@ -108,6 +110,26 @@ function levelName(level: BotDifficulty) {
   return level === 'easy' ? t`Easy` : t`Medium`;
 }
 
+function SeatChoices(props: { practice: Practice }) {
+  const { game, rules } = props.practice.line.source;
+  return (
+    <Section purpose="commands">
+      <For each={gameSides(rules)}>
+        {(seat) => (
+          <Action
+            scope="command"
+            purpose="alternative"
+            label={t`Play as ${game.sideLabel(seat)}`}
+            selected={props.practice.side() === seat}
+            run={() => props.practice.chooseSeat(seat)}
+            dataSet={{ testid: 'companion-opponent-seat-' + seat }}
+          />
+        )}
+      </For>
+    </Section>
+  );
+}
+
 export function ComputerReplies(props: Controls): JSX.Element {
   const { practice, bots } = untrack(() => props);
   const { level, choose } = useComputerReplies(practice, bots);
@@ -139,6 +161,7 @@ export function ComputerReplies(props: Controls): JSX.Element {
                 ? t`Computer thinking…`
                 : t`Practicing as ${name(side())}. Unrated.`}
             </Narrative>
+            <SeatChoices practice={practice} />
             <Section purpose="commands">
               <For each={bots.difficulties}>
                 {(difficulty) => (
