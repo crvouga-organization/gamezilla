@@ -26,6 +26,9 @@ function boardMounts() {
     await close();
     mounted = await puzzleBoardDriver(game, props, played);
     await mounted.launch();
+    const board = game.client.puzzles?.Board;
+    if (board && 'preload' in board && typeof board.preload === 'function')
+      await board.preload();
     return mounted;
   }
 

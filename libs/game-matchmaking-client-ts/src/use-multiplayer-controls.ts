@@ -290,12 +290,21 @@ function gameCommandsFor(
   data: MultiplayerData,
   commands: ReturnType<typeof useCommands>
 ) {
-  const onGame = (mutation: Mutation<GameCommandArgs>) => () =>
-    commands.send(mutation, {
+  const onGame = (mutation: Mutation<GameCommandArgs>) => async () => {
+    const gameId = data.rawGame()?.id;
+    await commands.send(mutation, {
       spaceId: commands.spaceId(),
-      gameId: data.rawGame()?.id ?? 'no-game',
+      gameId: gameId ?? 'no-game',
       requestId: commands.requestId(),
     });
+    if (
+      (mutation === abortMultiplayerMutation ||
+        mutation === resignMultiplayerMutation) &&
+      data.rawGame()?.id === gameId &&
+      data.rawGame()?.outcome === 'ongoing'
+    )
+      await commands.refresh();
+  };
   return {
     chooseSetup: (setup: string) => chooseSetupCommand(data, commands, setup),
     newOpponent: () => runOptimisticNewOpponent(data, commands.forSearch()),

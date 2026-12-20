@@ -105,6 +105,11 @@
       grid-area: 3 / 1;
       background: transparent;
     }
+    &
+      [data-game-board-stage][data-game-id]
+      > [data-game-information][data-has-status="true"] {
+      min-height: 3rem;
+    }
     & [data-game-board-stage] > [data-game-board] {
       grid-area: 4 / 1;
       border-radius: 0;

@@ -47,9 +47,14 @@ async function resolveCronDbUrl(
   return dbUrl;
 }
 
-export async function openRoundDb(connectionString: string, clock: Clock) {
+export async function openRoundDb(
+  connectionString: string,
+  clock: Clock,
+  onStatement: () => void
+) {
   const opened = await openRequestDb(connectionString, appPostgresDbScope(), {
     now: clock.now,
+    onStatement,
   });
   return {
     sqlClient: opened.sqlClient,
@@ -82,9 +87,18 @@ export async function drainOutboxOnCron(
     clock.now
   );
   const dbUrl = await resolveCronDbUrl(env, secretStore, secretsEnv);
+  let statements = 0;
+  const countStatement = () => {
+    statements += 1;
+  };
   return withRoundConnection(
     {
-      open: () => openRoundDb(postgresConnectionString(env, dbUrl), clock),
+      open: () =>
+        openRoundDb(
+          postgresConnectionString(env, dbUrl),
+          clock,
+          countStatement
+        ),
       dbScope: appPostgresDbScope(),
       wait: backoff.wait,
       now: clock.now,
@@ -109,6 +123,7 @@ export async function drainOutboxOnCron(
         pause,
         afterBatch,
         limit: ROUND_DELIVERY_BATCH_SIZE,
+        shouldYield: () => statements >= 48,
       })
   );
 }

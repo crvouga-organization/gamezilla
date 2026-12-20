@@ -51,13 +51,25 @@
   min-width: 0;
   min-block-size: 2lh;
   color: var(--ui-color-text-secondary);
+  & > span:last-child:not(:only-child) {
+    display: inline-block;
+    inline-size: min(100%, 11rem);
+    vertical-align: top;
+  }
 }
 
-@media (max-width: 560px) {
+@container editor-heading (max-width: 24rem) {
   .status {
-    flex-wrap: wrap;
-    align-content: start;
-    row-gap: 0;
+    min-block-size: 2lh;
+    & > span:last-child:not(:only-child) {
+      display: block;
+    }
+  }
+}
+
+@container editor-heading (max-width: 11rem) {
+  .status {
+    min-block-size: 3lh;
   }
   .status > :last-child:not(:only-child) {
     flex: 0 0 100%;

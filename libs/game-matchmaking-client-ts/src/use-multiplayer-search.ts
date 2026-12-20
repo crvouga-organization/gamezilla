@@ -39,7 +39,8 @@ function ratingForSearch(
 
 export function useMultiplayerSearch(
   search: Accessor<MultiplayerSearchRow | null>,
-  ratings?: Accessor<readonly MultiplayerRatingRow[]>
+  ratings?: Accessor<readonly MultiplayerRatingRow[]>,
+  seeksForSpace?: Accessor<boolean>
 ): Accessor<MultiplayerSearchView | null> {
   const offlineSince = useOfflineSince();
   const rules = useTurnGames();
@@ -68,6 +69,7 @@ export function useMultiplayerSearch(
     const shown = presentation(game.initial());
     const waited = seconds();
     return {
+      watching: seeksForSpace?.() === false,
       players: gameSides(game).length,
       gameName: shown.name(),
       gameId: game.id,

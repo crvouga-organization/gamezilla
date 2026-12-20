@@ -82,6 +82,9 @@ export async function startBotGameJourney(
   await host.act('startChosenBotGame', async (ui) => {
     if (game.family !== undefined) {
       await openGameSetupInSpace(ui, game.id, 'vs-bot', game.family);
+      await ui
+        .get('game-session-start')
+        .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
       await tap(ui, 'game-session-start');
       return;
     }

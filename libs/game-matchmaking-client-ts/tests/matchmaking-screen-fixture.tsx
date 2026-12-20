@@ -117,6 +117,7 @@ function Screen(props: {
       commandDenial={props.screen.commandDenial}
       error={props.screen.error}
       online={props.screen.online}
+      devicePending={props.screen.devicePending === true}
       onFind={props.screen.onFind}
       returnTo={props.screen.returnTo}
       onReturn={props.screen.onReturn}

@@ -7,9 +7,10 @@ export type SetAsidePuzzle = {
 };
 
 export function useSetAside(
-  roomPuzzleId: Accessor<string | null>
+  roomPuzzleId: Accessor<string | null>,
+  initialFeed: string | null = null
 ): SetAsidePuzzle {
-  const [feed, setFeed] = createSignal<string | null>(null);
+  const [feed, setFeed] = createSignal<string | null>(initialFeed);
   return {
     feed,
     set: (next) => setFeed(next),

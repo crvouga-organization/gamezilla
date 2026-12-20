@@ -58,7 +58,13 @@
 [data-game-column]:has(> [data-game-fixed][data-puzzle-attempt])
   > [data-game-heading][data-component][data-keep-title]:first-child {
   flex-flow: row wrap;
-  place-content: flex-start;
+  place-content: center flex-start;
+  @container game-column (width < 550px) and (height >= 440px) and (
+    aspect-ratio <= 0.58
+  ) {
+    align-content: flex-start;
+    padding-block-start: var(--ui-space-1);
+  }
   align-items: center;
   & > [data-game-facts] {
     display: contents;

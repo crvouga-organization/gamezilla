@@ -168,6 +168,9 @@ async function showHub(
     await waitUntilSaved(device, stage);
     if (stage.root === ATTEMPT.root) {
       const home = ui.get(stage.home);
+      if (await ui.get(PLACES.progress.mark).isVisible()) {
+        await ui.get(Handles.navBack).tap(device);
+      }
       await home.wait('visible', {
         ...device,
         visibleOr: [PLACES.progress.mark, 'game-result-close'],

@@ -120,6 +120,7 @@ export async function runScheduledOutboxRound(
       };
       let swept = await sweep();
       for (const atMs of SCHEDULED_LATER_SWEEPS_AT_MS) {
+        if (shouldYield()) break;
         const waitMs = startedMs + atMs - args.clock.now();
         if (waitMs > 0) await pause(waitMs);
         if (shouldYield()) break;

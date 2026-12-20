@@ -3,7 +3,10 @@
 }
 .track {
   display: grid;
-  grid-template-columns: var(--ui-space-6) minmax(0, 1fr) max-content;
+  grid-template-columns: var(--ui-space-6) minmax(0, 1fr) minmax(
+      min(10rem, 54%),
+      max-content
+    );
   column-gap: var(--ui-space-3);
   margin: 0;
   padding: 0 var(--ui-space-4);

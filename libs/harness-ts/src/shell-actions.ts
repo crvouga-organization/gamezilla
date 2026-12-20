@@ -5,6 +5,7 @@ import {
   expectShellShown,
   minimizeSpace,
   openGlobalMenu,
+  pressBackOnce,
   reachAccountMenu,
   spaceBarShown,
 } from './driver-gestures';
@@ -57,7 +58,7 @@ export const backToTabs = scenarioAction({
       } else if (await ui.get(Handles.spaceStoppedBack).isVisible()) {
         await ui.get(Handles.spaceStoppedBack).tap({ timeoutMs: WAIT_MS });
       } else if (await ui.get(Handles.navBack).isVisible()) {
-        await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
+        await pressBackOnce(ui, WAIT_MS);
       } else break;
       await s.session.waitForIdle();
     }

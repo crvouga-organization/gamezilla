@@ -20,7 +20,8 @@
 }
 .tile {
   position: relative;
-  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
   min-width: 0;
 }
 
@@ -67,10 +68,12 @@
   z-index: 4;
 }
 .cell {
-  position: relative;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: grid;
   place-items: center;
-  aspect-ratio: 1;
   min-width: 0;
   padding: 0;
   border: 0;
@@ -79,9 +82,8 @@
   touch-action: manipulation;
   line-height: 1;
 }
-.cell[data-cursor],
-.cell:not([data-square="none"]),
-.cell:not([data-state="empty"]) {
+.cell:not([data-state="empty"]),
+.cell:not([data-square="none"]) {
   container-type: inline-size;
 }
 .cell[aria-disabled="true"] {

@@ -189,6 +189,7 @@ function connectedThroughCentre(board: string): boolean {
 }
 
 function boardUnknownWords(puzzle: WordTilesPuzzle): readonly string[] | null {
+  if (boardIsEmpty(puzzle.board)) return [];
   const lexicon = loadedLexicon(puzzle.lexicon);
   if (lexicon === null) return null;
   const words = new Set<string>();

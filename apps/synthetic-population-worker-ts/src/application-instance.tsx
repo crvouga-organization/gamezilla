@@ -1,5 +1,6 @@
 import {
   authenticateThroughUi,
+  awaitApplicationRoute,
   configureProfile,
   type SyntheticSignIn,
   waitForSpacesTab,
@@ -36,7 +37,7 @@ export async function createApplicationInstance(
         activation ??= (async () => {
           await configureProfile(host.driver, input);
           host.history.set({ value: input.route, replace: true });
-          if (input.route === '/') await waitForSpacesTab(host.driver);
+          await awaitApplicationRoute(host.driver);
         })();
         return activation;
       },

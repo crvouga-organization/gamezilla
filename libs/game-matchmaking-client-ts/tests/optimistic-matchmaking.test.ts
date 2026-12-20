@@ -368,3 +368,13 @@ describe('optimistic moves and token ordering', () => {
     }
   });
 });
+
+test('the first projection of an accepted search can already be ended by another device', () => {
+  const accepted = { ...pending, expectedSearchId: 'new' };
+  const ended = { ...serverSearch, standing: 'ended', search_id: 'new' };
+  expect(applyOptimisticSearch(ended, null, accepted)).toEqual(ended);
+  expect(
+    applyOptimisticSearch({ ...ended, search_id: 'old' }, null, accepted)
+      ?.standing
+  ).toBe('waiting');
+});

@@ -190,6 +190,18 @@
   }
 }
 
+@container game-column (width < 550px) and (height >= 560px) and (
+  height < 720px
+) {
+  .playerRail:not([data-seats-3plus="true"])
+    .chipFrame:not(:has(.chipTrailing)) {
+    grid-template-rows: repeat(2, minmax(var(--ui-space-6), auto));
+    &[data-has-subline="false"] .chipNameLine {
+      grid-row: 1;
+    }
+  }
+}
+
 @container game-column ((width < 880px) and (aspect-ratio > 0.58)) or (
   (width < 550px) and (height < 720px)
 ) {

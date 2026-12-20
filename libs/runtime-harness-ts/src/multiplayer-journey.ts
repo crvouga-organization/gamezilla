@@ -57,6 +57,9 @@ export async function tapFindOpponent(ui: Driver): Promise<void> {
     await ui.get('multiplayer-offline').expect.hidden({
       timeoutMs: JOURNEY_WAIT_MS,
     });
+    await ui
+      .get('multiplayer-find')
+      .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
     await tap(ui, 'multiplayer-find');
     if (attempt === FIND_ATTEMPTS || !(await findRefused(ui))) return;
   }

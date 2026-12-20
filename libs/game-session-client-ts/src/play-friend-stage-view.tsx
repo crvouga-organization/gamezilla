@@ -185,7 +185,6 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
           run={() => props.session.onChoose({ operation: 'reject' })}
         />
       </Show>
-      <HeldActions session={props.session} />
       <Show
         when={commandsOffered(props.session) || bar.spent()}
         fallback={
@@ -204,6 +203,7 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
       >
         <Perspective viewer="spectator" />
       </Show>
+      <HeldActions session={props.session} />
       <GameResponse
         facts={bar.facts()}
         spent={bar.spent()}

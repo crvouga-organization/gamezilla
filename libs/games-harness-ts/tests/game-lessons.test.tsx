@@ -44,7 +44,9 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
         await ui.get('practice-complete-dialog').wait('visible');
         await ui.get('practice-next').tap();
       }
-      expect(await ui.get('practice-lesson-1').text()).toContain('Completed');
+      expect(await ui.get('practice-lesson-1').attribute('data-state')).toBe(
+        'done'
+      );
       expect(await ui.get('practice-course-complete').isVisible()).toBe(true);
       await ui.get('practice-lesson-1').tap();
       expect(await ui.get('practice-prompt').text()).toBe(first);
@@ -148,15 +150,15 @@ async function expectRememberedLessons(
   try {
     await reopened.launch();
     await reopened.get('game-choice-how-to-play').tap();
-    await reopened
-      .get('practice-lesson-3')
-      .expect.text('Completed', { exact: false });
-    await reopened
-      .get('practice-lesson-9')
-      .expect.text('Completed', { exact: false });
-    expect(await reopened.get('practice-lesson-1').text()).not.toContain(
-      'Completed'
-    );
+    expect(
+      await reopened.get('practice-lesson-3').attribute('data-state')
+    ).toBe('done');
+    expect(
+      await reopened.get('practice-lesson-9').attribute('data-state')
+    ).toBe('done');
+    expect(
+      await reopened.get('practice-lesson-1').attribute('data-state')
+    ).not.toBe('done');
   } finally {
     await reopened.close();
   }
@@ -229,12 +231,12 @@ test('connect-four retries a refuted drop, confirms a forced win and restores ch
   try {
     await reopened.launch();
     await reopened.get('game-choice-how-to-play').tap();
-    await reopened
-      .get('practice-lesson-9')
-      .expect.text('Completed', { exact: false });
-    expect(await reopened.get('practice-lesson-8').text()).not.toContain(
-      'Completed'
-    );
+    expect(
+      await reopened.get('practice-lesson-9').attribute('data-state')
+    ).toBe('done');
+    expect(
+      await reopened.get('practice-lesson-8').attribute('data-state')
+    ).not.toBe('done');
   } finally {
     await reopened.close();
   }

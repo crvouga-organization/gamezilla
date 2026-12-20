@@ -13,12 +13,12 @@ import { SpaceJoinScreenView } from './space-join-screen-view';
 import { SpaceProbe } from './space-probe';
 import { SpaceStoppedScreen } from './space-stopped-screen';
 import { useCheckConnection } from './use-check-connection';
+import { useConfirmedHostAbsence } from './use-confirmed-host-absence';
 import { useJoinSpace } from './use-join-space';
 import { useSpaceCan } from './use-space-can';
 import { useSpaceCardData } from './use-space-card-data';
 import { useKnownSpaceTitle } from './use-space-display-title';
 import { useSpaceHostConnection } from './use-space-host-connection';
-import { useSpaceHostUsername } from './use-space-host-username';
 import { useSpaceJoinSnapshot } from './use-space-join-snapshot';
 
 export type SpaceJoinPromptProps = {
@@ -69,22 +69,21 @@ function useSpaceInvitation(
     const host = space().host;
     return host === null ? [] : [host.id];
   });
-  const syncedHost = useSpaceHostUsername(() =>
-    hostAnswered() && space().hostUsername === null ? spaceId() : ''
-  );
-  return () => {
+  const missingIdentity = () => {
     const card = space();
-    if (card.loading) return null;
-    if (
-      card.host !== null &&
-      card.hostUsername === null &&
+    return (
       connection() === 'ready' &&
       engine.status().lastError === null &&
-      (!hostAnswered() ||
-        syncedHost.isLoading() ||
-        syncedHost.username() !== null)
-    )
-      return null;
+      (card.host === null ||
+        card.hostUsername === null ||
+        card.host.name.trim() === '' ||
+        !hostAnswered())
+    );
+  };
+  const allowGuest = useConfirmedHostAbsence(missingIdentity);
+  return () => {
+    const card = space();
+    if (card.loading || (missingIdentity() && !allowGuest())) return null;
     return card;
   };
 }

@@ -8,6 +8,7 @@ import {
   awaitingSetups,
   bothHaveMoved,
   endMultiplayerGame,
+  matchActions,
 } from './game-state';
 import {
   MULTIPLAYER_SIDES,
@@ -201,8 +202,9 @@ export function settleMultiplayerClock(
   const deadline = multiplayerDeadlineMs(game);
   if (deadline === null || nowMs < deadline) return game;
   const group = multiplayerSides(game).length > 2;
-  if (awaitingSetups(game) || !bothHaveMoved(game))
-    return abandonedGame(game, group);
+  const action = matchActions(game).deadline;
+  if (action === null) return game;
+  if (action === 'missed') return abandonedGame(game, group);
   const turns = rules.turnsForPosition(game.fen);
   if (turns === undefined) return game;
   return flaggedGame(game, turns, group);

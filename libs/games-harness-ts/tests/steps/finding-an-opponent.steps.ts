@@ -223,7 +223,7 @@ Then(
   '{actor} is no longer waiting for an opponent',
   async (w, actor: string) => {
     const view = await w.s.until((s) => opponentSearchView(s, actor), {
-      pred: (value) => !value.waiting,
+      pred: (value) => !value.waiting && value.search?.standing !== 'waiting',
     });
     expect(view.search?.standing).not.toBe('waiting');
     expect(view.game).toBeNull();

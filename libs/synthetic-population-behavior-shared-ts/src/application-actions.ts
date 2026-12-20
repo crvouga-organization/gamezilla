@@ -118,6 +118,9 @@ export async function configureProfile(
   profile: { readonly username: string; readonly avatar: string }
 ): Promise<void> {
   await configureUsername(driver, profile.username);
+  await driver.get(Handles.profileEditAvatar).wait('visible', {
+    visibleOr: [Handles.profileEdit],
+  });
   if (!(await driver.get(Handles.profileEditAvatar).isVisible()))
     await driver.get(Handles.profileEdit).tap();
   await configureAvatar(driver, profile.avatar);
@@ -126,10 +129,18 @@ export async function configureProfile(
   await driver.get(Handles.tabSpaces).wait('visible', SIGN_IN_WAIT);
   await driver.get(Handles.tabSpaces).tap();
 }
-export async function waitForSpacesTab(driver: Driver): Promise<void> {
-  await driver.get(Handles.tabSpaces).wait('visible', SIGN_IN_WAIT);
+export async function awaitApplicationRoute(driver: Driver): Promise<void> {
+  await driver.get(Handles.tabSpaces).wait('visible', {
+    visibleOr: [
+      Handles.spaceJoin,
+      Handles.spaceStop,
+      Handles.spaceLeave,
+      Handles.spaceStoppedBack,
+      'space-use-this-device',
+      'multiplayer-screen',
+    ],
+  });
 }
-
 const GAME_RESULT_CLOSE = 'game-result-close';
 
 async function closeGameResult(driver: Driver): Promise<void> {

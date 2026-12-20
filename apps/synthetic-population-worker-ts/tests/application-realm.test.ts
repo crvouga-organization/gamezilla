@@ -168,6 +168,10 @@ test('native realms authenticate, mutate profiles and inspect their own complete
           .html.includes('multiplayer-game')
       )
     );
+    for (const user of playing)
+      expect(
+        inspectionSchema.parse(user.inspection).controls.length
+      ).toBeGreaterThan(0);
     const boards = boardStates(playing);
     expect(boards).toHaveLength(2);
     expect(boards.every((board) => board.visible && !board.offline)).toBe(true);

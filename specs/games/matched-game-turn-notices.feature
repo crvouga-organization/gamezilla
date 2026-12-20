@@ -69,6 +69,7 @@ Feature: Turn notices for daily games
 
     Scenario: A refused move keeps the turn notice and brings the opponent none
       Given Alice has the first side against Bob in a new daily game at 3 days per move
+      And Alice's inbox shows one unread turn notice for their daily game with Bob within 15 seconds
       When Alice makes a move the game refuses
       Then Alice is told that move is not allowed
       And Alice's inbox still shows one turn notice for their daily game with Bob after 15 seconds

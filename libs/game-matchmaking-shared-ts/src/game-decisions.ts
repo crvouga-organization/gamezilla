@@ -3,6 +3,7 @@ import type { MultiplayerGame } from './game-state';
 import {
   bothHaveMoved,
   endMultiplayerGame,
+  matchActions,
   otherPerson,
   requireUnfinished,
 } from './game-state';
@@ -18,7 +19,7 @@ export function resignGame(
   started = bothHaveMoved(game)
 ): MultiplayerGame {
   requireUnfinished(game);
-  if (!started)
+  if (matchActions(game, started).leave !== 'resign')
     throw new MutationError(
       'CHESS_ABORT_INSTEAD',
       'Abort the multiplayer game instead: resigning waits until play begins.'
@@ -37,7 +38,7 @@ export function abortGame(
   started = bothHaveMoved(game)
 ): MultiplayerGame {
   requireUnfinished(game);
-  if (started)
+  if (matchActions(game, started).leave !== 'abort')
     throw new MutationError(
       'CHESS_ABORT_TOO_LATE',
       'The multiplayer game can no longer be aborted.'

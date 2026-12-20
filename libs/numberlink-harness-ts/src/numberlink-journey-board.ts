@@ -128,14 +128,13 @@ export async function observeNumberlinkJourneyRow(
   connected: boolean
 ): Promise<void> {
   const expected = connected ? 'connected' : 'empty';
-  const cell = device.ui
-    .get('content-attempt')
-    .get('numberlink-board')
-    .get(`numberlink-board-cell-${row * 3 + 1}`);
-  await cell.wait('visible', device);
-  const { ok, label } = await labelBecomes(cell, expected);
+  const { ok, label } = await labelBecomes(
+    device,
+    `numberlink-board-cell-${row * 3 + 1}`,
+    expected
+  );
   if (!ok)
     throw new Error(
-      `Numberlink row ${row + 1} did not keep its ${expected} drawing (received ${label})`
+      `Numberlink row ${row + 1} did not keep its ${expected} drawing. Received ${JSON.stringify(label)}`
     );
 }

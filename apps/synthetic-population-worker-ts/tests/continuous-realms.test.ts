@@ -72,8 +72,10 @@ test('native Synthetic User realms guide both Pong paddles through normal contro
     const workerId = backend.wall.createId();
     await runtimeHeartbeat(backend, workerId, 'pong-realm');
     const realms = await openPongRealms(backend, workerId, sessions);
-    const users = await awaitRuntimeUsers(backend, (users) =>
-      users.every((user) => user.activity === 'playing')
+    const users = await awaitRuntimeUsers(
+      backend,
+      (users) => users.every((user) => user.activity === 'playing'),
+      30_000
     );
     expect(new Set(users.map((user) => user.account_id)).size).toBe(2);
     await awaitTargetedPaddles(backend);

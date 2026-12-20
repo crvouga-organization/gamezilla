@@ -160,6 +160,9 @@ export function FrameResultPlace(
     >
       <PlaySession
         task="result"
+        seats={
+          props.session.table.others.length + (props.session.table.near ? 1 : 0)
+        }
         phase={props.session.phase}
         notices={
           <>

@@ -132,6 +132,7 @@ export async function findOpponentFor(
       await openSearchHub(driver);
       if (!(await chooseClock(driver, clockOf(demand.timeControl))))
         return false;
+      await driver.get('multiplayer-find').wait('enabled');
       await driver.get('multiplayer-find').tap();
       return true;
     }

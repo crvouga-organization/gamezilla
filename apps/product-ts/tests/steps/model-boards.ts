@@ -1,6 +1,7 @@
 import { expect } from 'bun:test';
 import type { AppWorld, Path } from '@libs/runtime-harness-ts/journey-route';
 import { type Transition, via } from '@libs/runtime-harness-ts/journey-route';
+import { chooseMultiplayerTimeControl } from '@libs/runtime-harness-ts/multiplayer-time-control-gesture';
 
 import '@pkgs/chess-board-root-client-ts/testing/styles';
 import {
@@ -14,7 +15,8 @@ import { find, multiplayer } from '@libs/runtime-harness-ts/journey-play';
 import {
   expectNoMultiplayerGame,
   expectSharedMultiplayerGame,
-  joinMultiplayerSearch,
+  openMultiplayerJourney,
+  tapFindOpponent,
 } from '@libs/runtime-harness-ts/multiplayer-journey';
 import {
   beginPersonalArrow,
@@ -275,9 +277,14 @@ function formPair({
     via('MatchFormed', 'Matchmaking: Complete match', async () => {
       await w.journey.openPeer('signed-in');
       await w.journey.actAsGuest(
-        'join the five-minute game',
-        joinMultiplayerSearch('5+0')
+        'open the opponent choices',
+        openMultiplayerJourney
       );
+      await w.s.advanceTime(1000);
+      await w.journey.actAsGuest('join the five-minute game', async (ui) => {
+        await chooseMultiplayerTimeControl(ui, '5+0');
+        await tapFindOpponent(ui);
+      });
       await w.s.until(
         async () => (await search(d.id))?.result?.status === 'matched',
         { maxMs: JOURNEY_WAIT_MS }

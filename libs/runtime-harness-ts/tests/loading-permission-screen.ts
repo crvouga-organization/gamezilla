@@ -128,6 +128,10 @@ function loadingNode(state: LoadingState, id: string): DriverNode {
     },
     scroll: loadingUnused,
     wait: async (waitState, options) => {
+      if (waitState === 'enabled') {
+        expect(['multiplayer-find', 'multiplayer-stop']).toContain(id);
+        return;
+      }
       expect(waitState).toBe('visible');
       if (id === 'multiplayer-dismiss') return;
       expect(

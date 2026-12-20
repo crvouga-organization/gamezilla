@@ -122,6 +122,24 @@ describe('the docked pill row of a live space', () => {
     await waitFor(async () => expect((await kv.get(KEY))?.[VALUE]).toBe(false));
   });
 
+  test('a remote stop removes the action without moving the footer', async () => {
+    const { kv, controls } = await open({ remembered: false });
+    controls.report(1);
+    controls.showPill(true);
+    await waitFor(() =>
+      expect(
+        document.querySelector('[data-component="LiveSpacePill"]')
+      ).not.toBeNull()
+    );
+    controls.report(0);
+    controls.showPill(false);
+    await waitFor(() => expect(held()).not.toBeNull());
+    expect(
+      document.querySelector('[data-component="LiveSpacePill"]')
+    ).toBeNull();
+    await waitFor(async () => expect((await kv.get(KEY))?.[VALUE]).toBe(false));
+  });
+
   test('stays held until the pill itself is there, then gives way to it', async () => {
     const { kv, controls } = await open({ remembered: false });
     controls.report(2);

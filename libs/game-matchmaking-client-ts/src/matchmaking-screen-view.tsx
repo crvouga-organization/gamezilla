@@ -66,6 +66,7 @@ export type MatchmakingScreenViewProps = {
   /** A refused command, in words. */
   readonly error: string | null;
   readonly online: boolean;
+  readonly devicePending?: boolean;
   /** What a new search is for, at the time control this device chose. */
   readonly find: MultiplayerFindChoice;
   readonly onChooseTimeControl: (timeControl: string) => void;
@@ -256,7 +257,9 @@ function FindPlace(props: { readonly match: Props }): JSX.Element {
         props.match.returnTo === undefined ? props.match.watchAd : undefined
       }
       findRefused={
-        props.match.commandDenial !== undefined || !props.match.online
+        props.match.commandDenial !== undefined ||
+        props.match.devicePending === true ||
+        !props.match.online
       }
       offline={!props.match.online}
       forward={
@@ -290,6 +293,7 @@ function SearchingPlace(props: { readonly match: Props }): JSX.Element {
           search={search()}
           you={props.match.you}
           onStop={props.match.onStop}
+          devicePending={props.match.devicePending === true}
           offline={!props.match.online}
         />
       )}
