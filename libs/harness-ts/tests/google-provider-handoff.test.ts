@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test';
 import { globalActionMenuAlwaysVisible } from '@libs/harness-ts/define-product-system';
 import type { ProductHttp } from '@libs/harness-ts/ports';
 import { atConfiguredGoogleHandoff } from '@libs/harness-ts/provider-handoff';
+import { LayoutStabilityError } from '@pkgs/layout-stability-shared-ts/layout-stability';
+import { MainThreadFreezeError } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-frame-watch';
 import type { DocumentControls } from '@pkgs/ui-testing-bun-webview-server-ts/remote-browser-driver';
 import { unwired, unwiredDriver, unwiredDriverNode } from './unwired-driver';
 
@@ -63,14 +65,15 @@ type ChromeHarness = Parameters<typeof globalActionMenuAlwaysVisible.check>[0];
 
 function harnessAt(
   url: string,
-  chrome = { document: false, popup: false }
+  chrome = { document: false, popup: false },
+  failure = new Error('No app chrome')
 ): ChromeHarness {
   const controls = (visible: boolean): DocumentControls => ({
     get: () =>
       unwiredDriverNode({
         isVisible: async () => visible,
         wait: async () => {
-          if (!visible) throw new Error('No app chrome');
+          if (!visible) throw failure;
         },
       }),
     visibleRegion: unwired,
@@ -132,4 +135,16 @@ test('global menu monitor accepts the configured provider and rejects other exte
       null
     )
   ).rejects.toThrow('global action menu not visible for actor(s): alice');
+});
+
+test('menu checks preserve browser freezes and layout shifts', async () => {
+  for (const failure of [
+    new MainThreadFreezeError(['slow frame']),
+    new LayoutStabilityError(['moving board']),
+  ]) {
+    const harness = harnessAt('http://127.0.0.1:43000/', undefined, failure);
+    await expect(
+      globalActionMenuAlwaysVisible.check(harness, undefined, null)
+    ).rejects.toBe(failure);
+  }
 });
