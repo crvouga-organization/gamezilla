@@ -52,8 +52,9 @@ function operatorNotice(template: string, operator: string, email: string) {
 }
 
 function scopeNotice(html: string, domain: string, operator: string): string {
-  if (!/<h2>Contact<\/h2>/.test(html))
-    throw new Error('Missing local play notice contact section');
+  const appBody = /(?<=<\/h1>)[\s\S]+?(?=<h2>Contact<\/h2>)/;
+  const body = appBody.exec(html)?.[0];
+  if (!body) throw new Error('Missing local play notice contact section');
   const contact = 'privacy@' + domain;
   if (!html.includes('href="mailto:' + contact + '"'))
     throw new Error('Unexpected local play privacy contact');
@@ -64,15 +65,25 @@ function scopeNotice(html: string, domain: string, operator: string): string {
     ),
     'utf8'
   ).trim();
-  const intro = operatorNotice(template, operator, contact);
+  const appInformation = body
+    .replace(/<\/?h2>/g, (heading) => heading.replace('2', '3'))
+    .replace(
+      'You can request deletion here without installing the app.',
+      'You can request deletion in the main app using a web browser.'
+    );
+  const notice = operatorNotice(template, operator, contact).replace(
+    '%APP_INFORMATION%',
+    () => appInformation
+  );
   const document = html
-    .replace(/<\/h1>/, (heading) => heading + intro)
+    .replace(appBody, () => notice)
     .replace(
       / For other questions or if you cannot reach us there, contact <a href="[^"]+">[^<]+<\/a>\./g,
       ''
     );
   if (
-    !document.includes(intro) ||
+    !notice.includes(appInformation) ||
+    !document.includes(notice) ||
     [...document.matchAll(/mailto:([^"]+)/g)].some(
       (match) => match[1] !== contact
     )
