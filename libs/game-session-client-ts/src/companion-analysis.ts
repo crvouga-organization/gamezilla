@@ -23,7 +23,7 @@ export type AnalysisSource = {
   readonly viewer: GameSide | null;
   readonly rules: Pick<
     GameRules,
-    'initial' | 'legal' | 'play' | 'hands' | 'setup'
+    'initial' | 'legal' | 'play' | 'hands' | 'setup' | 'configuration'
   >;
   readonly game: Pick<
     GamePresentation<JSX.Element>,
@@ -48,12 +48,23 @@ function recommendation(
   return { ...better, steps: [better.reason] };
 }
 
+function knownOpening({ moves, rules }: AnalysisSource) {
+  const first = moves[0]?.before;
+  if (!first) return false;
+  if (first === rules.initial()) return true;
+  try {
+    return rules.configuration?.restart(first) === first;
+  } catch {
+    return false;
+  }
+}
+
 function replayPrefix(
   source: AnalysisSource,
   index: number
 ): readonly string[] {
-  const { moves, rules } = source;
-  if (moves[0]?.before !== rules.initial()) return [];
+  const { moves } = source;
+  if (!index || !knownOpening(source)) return [];
   const prefix = moves.slice(0, index).flatMap((move) => move.action ?? []);
   return prefix.length === index ? prefix : [];
 }
@@ -63,8 +74,7 @@ function previousTurn(
   index: number,
   prefix: readonly string[]
 ) {
-  if (index === 0 && source.moves[0]?.before === source.rules.initial())
-    return 'white';
+  if (index === 0) return knownOpening(source) ? 'white' : undefined;
   const previous = source.moves[index - 1];
   if (!previous?.action || previous.after !== source.moves[index]?.before)
     return undefined;

@@ -96,12 +96,43 @@ function RecallPrompt(props: {
   );
 }
 
-function RecallActions(props: {
+function RecallExit(props: {
+  exit: () => void;
+  archive?: boolean | undefined;
+  saving?: boolean | undefined;
+}) {
+  return (
+    <Action
+      purpose="alternative"
+      task="back"
+      label={
+        props.archive ? (
+          <Trans>Back to practice list</Trans>
+        ) : (
+          <Trans>Back to analysis</Trans>
+        )
+      }
+      disabled={props.saving ?? false}
+      run={props.exit}
+      dataSet={{
+        testid: props.archive
+          ? 'history-practice-return'
+          : 'companion-rehearse-exit',
+      }}
+    />
+  );
+}
+
+type ActionProps = {
   round: Rehearsal;
   retry: () => void;
   exit: () => void;
+  archive?: boolean | undefined;
+  saving?: boolean | undefined;
   play: (action: string) => void;
-}): JSX.Element {
+};
+
+function RecallActions(props: ActionProps): JSX.Element {
   const r = untrack(() => props.round);
   return (
     <Section purpose="commands">
@@ -136,12 +167,10 @@ function RecallActions(props: {
           dataSet={{ testid: 'companion-rehearse-again' }}
         />
       </Show>
-      <Action
-        purpose="alternative"
-        task="back"
-        label={<Trans>Back to analysis</Trans>}
-        run={props.exit}
-        dataSet={{ testid: 'companion-rehearse-exit' }}
+      <RecallExit
+        exit={props.exit}
+        archive={props.archive}
+        saving={props.saving}
       />
     </Section>
   );
@@ -172,6 +201,8 @@ export function RehearsalBoard(props: {
   source: AnalysisSource;
   round: Rehearsal;
   exit: () => void;
+  archive?: boolean | undefined;
+  saving?: boolean | undefined;
 }): JSX.Element {
   const { source, round } = untrack(() => props);
   const game = source.game;
@@ -215,6 +246,8 @@ export function RehearsalBoard(props: {
       <RecallActions
         round={round}
         exit={props.exit}
+        archive={props.archive}
+        saving={props.saving}
         play={play}
         retry={retry}
       />

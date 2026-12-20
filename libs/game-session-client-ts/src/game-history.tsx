@@ -42,6 +42,7 @@ import { explorePosition, type HistoryLine } from './history-explorer';
 import type { GameType } from './history-game-type';
 import { useHistoryMode } from './history-mode';
 import type { PerformanceView } from './history-performance';
+import { HistoryPractice } from './history-practice';
 import { historyPublicLog } from './history-public-log';
 import { replayNotation } from './replay-notation';
 import { useReplayPace } from './replay-pace';
@@ -375,6 +376,7 @@ function useHistoryList(
       <DefineSpaceTitle title={t`Game history`} />
       <GameHistoryScreenView
         modeControl={props.modeControl}
+        practice={<HistoryPractice records={model.records()} />}
         onWeekly={() => weekly({})}
         onTournaments={() => weekly({ tournament: '' })}
         bookmarks={model.bookmarks}

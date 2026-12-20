@@ -141,6 +141,10 @@ async function read(kv: Kv, scope: string) {
   return { all, entries };
 }
 
+export async function readVariations(kv: Kv, owner: string, record: string) {
+  return (await read(kv, JSON.stringify([owner, record]))).entries;
+}
+
 function appendLine(entries: SavedVariation[], line: SavedVariation) {
   if (entries.length >= maxLines || line.actions.length > maxMoves)
     return 'full';

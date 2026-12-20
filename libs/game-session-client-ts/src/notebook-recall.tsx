@@ -43,6 +43,26 @@ function replay(source: AnalysisSource, review: Review) {
   return { line, root };
 }
 
+export function nextRehearsal(
+  source: AnalysisSource,
+  book: Notebook,
+  now: () => number
+): Rehearsal | undefined {
+  for (const review of pendingReviews(book.entries(), now()).queue) {
+    const position = replay(source, review);
+    if (!position) continue;
+    const { entry, player } = review;
+    const round = createRehearsal(
+      position.line,
+      position.root,
+      player,
+      (kind) => book.record(entry, player, kind, now())
+    );
+    return { ...round, queued: true };
+  }
+  return undefined;
+}
+
 export function DuePractice(props: {
   source: AnalysisSource;
   book: Notebook;
@@ -57,18 +77,9 @@ export function DuePractice(props: {
       Number.isFinite(next) ? Math.min(now + 86_400_000, next) : null
   );
   function start() {
-    for (const review of due().queue) {
-      const source = replay(props.source, review);
-      if (!source) continue;
-      const { entry, player } = review;
-      const book = props.book;
-      const round = createRehearsal(source.line, source.root, player, (kind) =>
-        book.record(entry, player, kind, clock.now())
-      );
-      props.start({ ...round, queued: true });
-      return;
-    }
-    flag(true);
+    const round = nextRehearsal(props.source, props.book, () => clock.now());
+    if (round) props.start(round);
+    else flag(true);
   }
   return (
     <Show
