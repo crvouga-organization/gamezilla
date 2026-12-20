@@ -76,6 +76,7 @@ type ReplayBookmark = {
 export type GameReplayScreenViewProps = {
   readonly pace?: ReplayPace | undefined;
   readonly bookmark?: ReplayBookmark | undefined;
+  readonly profiles?: JSX.Element;
   readonly onExplore?: (() => void) | undefined;
   readonly notation?: string | null | undefined;
   readonly copyNotation?: ((text: string) => Promise<void>) | undefined;
@@ -484,6 +485,7 @@ function ReplayMenu(props: {
             />
           </Show>
           <ReplayPracticeButton replay={props.replay} />
+          {props.replay.profiles}
           <Action
             purpose="alternative"
             label={props.replay.backLabel ?? t`All games`}

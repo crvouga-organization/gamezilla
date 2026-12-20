@@ -45,6 +45,7 @@ import type { PerformanceView } from './history-performance';
 import { historyPublicLog } from './history-public-log';
 import { replayNotation } from './replay-notation';
 import { useReplayPace } from './replay-pace';
+import { ReplayProfiles } from './replay-profiles';
 import { retryLines } from './retry-lines';
 import { reviewPublicActions } from './review-public-actions';
 import { TournamentHome } from './tournament-home';
@@ -232,6 +233,7 @@ function useRecordReview(props: RecordReviewProps) {
     side,
     position,
     players,
+    profiles: () => <ReplayProfiles players={players()} people={people()} />,
     scored,
     replay,
     companion,
@@ -261,6 +263,7 @@ function RecordReview(props: RecordReviewProps): JSX.Element {
             onExplore={props.explore?.(props.record.id, r.ply())}
             onStudy={r.game().Study ? () => r.setStudying(true) : undefined}
             players={r.players()}
+            profiles={r.profiles()}
             notation={replayNotation(props.record, r.players(), r.rules)}
             copyNotation={(text) => r.clipboard.writeText(text)}
             reportOpen={props.initialPly === undefined}
