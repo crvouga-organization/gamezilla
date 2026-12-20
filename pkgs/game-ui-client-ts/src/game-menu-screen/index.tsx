@@ -198,6 +198,7 @@ export function Preparation(
           : undefined
       }
       dock={props.next}
+      columns={props.arrangement === 'beside' ? 'two' : 'one'}
       aside={props.aside}
       exit={props.exit}
     >
