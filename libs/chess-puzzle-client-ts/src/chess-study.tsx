@@ -518,7 +518,12 @@ function Workspace(
         <ComputerPractice
           config={config}
           back={() => start(undefined)}
-          analyze={(actions) => props.open(analysis(config.position, actions))}
+          analyze={(actions) =>
+            props.open({
+              ...analysis(config.position, actions),
+              temporary: true,
+            })
+          }
         />
       )}
     </Show>

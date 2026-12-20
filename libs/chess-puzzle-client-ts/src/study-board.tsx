@@ -17,6 +17,7 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { useRandom } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
@@ -221,41 +222,52 @@ export function ComputerStart(props: {
     const status = positionStatus(props.position);
     return status && !status.isCheckmate && !isDrawnPosition(props.position);
   });
-  const start = (side: TrainingSide) =>
+  const start = (side: TrainingSide) => {
+    toggle(false);
     props.start({ position: props.position, side, level: level() });
+  };
   return (
     <Show when={available()}>
       <Action
         scope="item"
-        label={open() ? t`Cancel setup` : t`Play from here`}
-        run={() => toggle(!open())}
+        label={t`Play from here`}
+        opens="dialog"
+        run={() => toggle(true)}
       />
       <Show when={open()}>
-        <Section purpose="tools">
-          <Narrative purpose="instruction">{t`Unrated game against the computer from this position. Your study stays unchanged.`}</Narrative>
-          <Choice
-            purpose="mode"
-            accessibleName={t`Computer level`}
-            value={level()}
-            change={(key) =>
-              choose(key === 'easy' || key === 'hard' ? key : 'medium')
-            }
-            options={(['easy', 'medium', 'hard'] as const).map((key) => ({
-              key,
-              label: label(key),
-            }))}
-          />
-          <Action
-            scope="item"
-            label={t`Play as White`}
-            run={() => start('white')}
-          />
-          <Action
-            scope="item"
-            label={t`Play as Black`}
-            run={() => start('black')}
-          />
-        </Section>
+        <Surface
+          purpose="setup"
+          title={t`Play against the computer`}
+          visible
+          onClose={() => toggle(false)}
+          closeDataSet={{ testid: 'study-computer-cancel' }}
+        >
+          <Section purpose="workflow">
+            <Narrative purpose="instruction">{t`Unrated game against the computer from this position. Your study stays unchanged.`}</Narrative>
+            <Choice
+              purpose="mode"
+              accessibleName={t`Computer level`}
+              value={level()}
+              change={(key) =>
+                choose(key === 'easy' || key === 'hard' ? key : 'medium')
+              }
+              options={(['easy', 'medium', 'hard'] as const).map((key) => ({
+                key,
+                label: label(key),
+              }))}
+            />
+            <Action
+              scope="item"
+              label={t`Play as White`}
+              run={() => start('white')}
+            />
+            <Action
+              scope="item"
+              label={t`Play as Black`}
+              run={() => start('black')}
+            />
+          </Section>
+        </Surface>
       </Show>
     </Show>
   );
@@ -274,7 +286,7 @@ function message(game: Game) {
     case 'draw':
       return t`Draw`;
     case 'limit':
-      return t`Practice limit of ${MAX_PLIES} half-moves reached. Analyze the game to continue from here.`;
+      return t`Practice limit of ${MAX_PLIES} half-moves reached. Analyze the moves or restart the game.`;
   }
   if (game.failed())
     return t`The computer couldn’t reply. Try again or go back to your study.`;

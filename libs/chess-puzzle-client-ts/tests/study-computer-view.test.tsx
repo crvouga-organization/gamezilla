@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
+import { chessSavedKv } from '../src/chess-saved-preferences.example';
 import { branch } from './study-fixture';
 import { controls, session } from './study-view';
 
@@ -9,7 +10,15 @@ const check = 'k7/8/2K5/8/8/8/8/R7 b - - 2 17';
 const reply = '1k6/8/2K5/8/8/8/8/R7 w - - 3 18';
 
 async function workspace(position?: string) {
-  const game = controls();
+  const storage = chessSavedKv({});
+  const writes: string[] = [];
+  const game = controls({
+    ...storage,
+    put: (key, value) => {
+      writes.push(key);
+      return storage.put(key, value);
+    },
+  });
   const { view, details, click } = game;
   const field = () => view.getByRole('textbox', { name: 'Position FEN' });
   if (position) {
@@ -28,12 +37,39 @@ async function workspace(position?: string) {
   const square = (name: string) =>
     view.getByRole('button', { name: new RegExp('^' + name) });
   const button = (name: string) => view.getByRole('button', { name });
-  return { ...game, field, advance, board, square, button };
+  return { ...game, field, advance, board, square, button, writes };
+}
+
+async function navigateGame(game: Awaited<ReturnType<typeof workspace>>) {
+  const { view, details, click, field, board, square } = game;
+  await details();
+  click('Share or import FEN');
+  expect(field()).toHaveValue(reply);
+  click('17. Ra1+');
+  expect(field()).toHaveValue(check);
+  click('17... Kb8');
+  expect(field()).toHaveValue(reply);
+  click('Start');
+  expect(field()).toHaveValue(rook);
+  click('17... Kb8');
+  expect(field()).toHaveValue(reply);
+  view.getByTestId('study-lines-close').click();
+  flush();
+  fireEvent.keyDown(board(), { key: 'Home' });
+  flush();
+  expect(square('b1, White rook')).toBeVisible();
+  fireEvent.keyDown(board(), { key: 'PageDown' });
+  flush();
+  expect(square('a1, White rook')).toBeVisible();
+  expect(square('a8, Black king')).toBeVisible();
+  fireEvent.keyDown(board(), { key: 'End' });
+  flush();
+  expect(square('b8, Black king')).toBeVisible();
 }
 
 test('play a custom position, undo before and after a computer reply, then analyze the game', async () => {
-  const { view, click, board, square, move, advance, details, field, kv } =
-    await workspace(rook);
+  const game = await workspace(rook);
+  const { view, click, board, square, move, advance, kv } = game;
   try {
     click('Play from here');
     expect(view.getByRole('radio', { name: 'Medium' })).toHaveAttribute(
@@ -61,13 +97,8 @@ test('play a custom position, undo before and after a computer reply, then analy
     move('b1a1');
     advance(340);
     click('Analyze game');
-    await details();
-    click('Share or import FEN');
-    expect(field()).toHaveValue(reply);
-    click('17. Ra1+');
-    expect(field()).toHaveValue(check);
-    click('Start');
-    expect(field()).toHaveValue(rook);
+    await navigateGame(game);
+    expect(game.writes).toEqual([]);
   } finally {
     view.unmount();
   }

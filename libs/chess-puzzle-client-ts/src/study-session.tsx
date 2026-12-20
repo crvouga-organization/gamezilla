@@ -39,6 +39,7 @@ export type Session = {
   readonly line: PracticeLine;
   readonly practice: boolean;
   readonly resume?: boolean;
+  readonly temporary?: boolean;
 };
 
 export function squares(action: string) {
@@ -63,9 +64,8 @@ function useLineState(session: Session, book: StudyBook) {
     rehearsal && rehearsal.side !== firstSide(line.position)
       ? trace(line.position, line.actions.slice(0, 1))
       : [];
-  const [moves, setMoves] = createSignal<readonly StudyMove[]>(
-    session.resume ? trace(line.position, line.actions) : opening
-  );
+  const initial = session.resume ? trace(line.position, line.actions) : opening;
+  const [moves, setMoves] = createSignal<readonly StudyMove[]>(initial);
   const [revision, setRevision] = createSignal(0);
   const flipped = () =>
     (opening[0]?.fen ?? line.position).split(' ')[1] === 'b';
@@ -97,6 +97,7 @@ function useLineState(session: Session, book: StudyBook) {
     line,
     rehearsal,
     opening,
+    temporary: session.temporary ? initial : undefined,
     moves,
     revision,
     fen,
@@ -297,14 +298,11 @@ function useVariation(state: LineState, book: StudyBook, practice: boolean) {
     const moves = state.moves();
     if (practice) return moves;
     const path = state.path();
-    const branches = book
-      .entries()
-      .filter(
-        (entry) =>
-          entry.result === 'branch' &&
-          entry.actions.length > moves.length &&
-          startsWith(entry, path)
-      );
+    const continues = (entry: Entry) =>
+      entry.result === 'branch' &&
+      entry.actions.length > moves.length &&
+      startsWith(entry, path);
+    const branches = book.entries().filter(continues);
     const active = preferred();
     if (
       branches.some(
@@ -314,6 +312,7 @@ function useVariation(state: LineState, book: StudyBook, practice: boolean) {
       )
     )
       return active;
+    if (state.temporary && startsWith(state.line, path)) return state.temporary;
     for (const branch of branches) {
       const tail = trace(state.fen(), branch.actions.slice(moves.length));
       if (tail.length) return [...moves, ...tail];
