@@ -369,8 +369,8 @@ test('storybook integration: a deleted profile has a readable heading and direct
   ).toBeVisible();
   await expect(page.getByText(/morgan|5a1e0000/i)).toHaveCount(0);
   await expect(
-    page.getByRole('link', { name: 'Return to Friends' })
-  ).toHaveAttribute('href', '/profile/friends');
+    page.getByRole('button', { name: 'Back to friends' })
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add friend' })).toHaveCount(0);
 });
 

@@ -39,6 +39,7 @@ function renderModals(input: {
           <TaskSession>
             <FriendUserDangerModals
               username={USERNAME}
+              name={`@${USERNAME}`}
               removeOpen={input.removeOpen}
               blockOpen={input.blockOpen}
               reporting={input.reporting ?? false}
@@ -107,7 +108,7 @@ test('a failed block shows a retryable error and keeps the confirmation open', a
   });
   const confirm = screen.getByTestId(Handles.friendBlockConfirm(USERNAME));
   fireEvent.click(confirm);
-  await textShown('This user could not be blocked. Try again.');
+  await textShown('@alex could not be blocked. Try again.');
   expect(
     screen.getByTestId(Handles.friendBlockConfirm(USERNAME))
   ).not.toBeDisabled();
@@ -115,7 +116,7 @@ test('a failed block shows a retryable error and keeps the confirmation open', a
 
   fireEvent.click(screen.getByTestId(Handles.friendBlockConfirm(USERNAME)));
   await waitFor(() => expect(attempts).toBe(2));
-  await textShown('This user could not be blocked. Try again.');
+  await textShown('@alex could not be blocked. Try again.');
 });
 
 for (const kind of ['remove', 'block'] as const) {
@@ -151,7 +152,7 @@ for (const kind of ['remove', 'block'] as const) {
     expect(calls).toBe(1);
     expect(closes).toBe(0);
     finish?.();
-    await textShown(kind === 'remove' ? 'Friend removed' : 'User blocked');
+    await textShown(kind === 'remove' ? 'Friend removed' : '@alex is blocked');
     expect(closes).toBe(0);
     const successId =
       kind === 'remove'
@@ -192,7 +193,7 @@ test('removing a friend is heard as a deletion and blocking is not', async () =>
     cues: blocked,
   });
   fireEvent.click(screen.getByTestId(Handles.friendBlockConfirm(USERNAME)));
-  await screen.findByText('User blocked');
+  await screen.findByText('@alex is blocked');
   expect(blocked).not.toContain('delete');
 });
 
@@ -210,7 +211,7 @@ test('report and block requires confirmation and only confirms queuing', async (
     },
     onClose: () => {},
   });
-  await textShown('Report and block this player?');
+  await textShown('Report and block @alex?');
   expect(sent).toBe(0);
   fireEvent.click(screen.getByTestId(Handles.friendBlockConfirm(USERNAME)));
   reachPendingState(harness.clock);
@@ -218,7 +219,7 @@ test('report and block requires confirmation and only confirms queuing', async (
   expect(screen.queryByTestId(Handles.friendBlockSuccess(USERNAME))).toBeNull();
   pending.resolve();
   await textShown('Report and block request queued');
-  expect(screen.queryByText(/player blocked|user blocked/i)).toBeNull();
+  expect(screen.queryByText(/is blocked/i)).toBeNull();
   expect(sent).toBe(1);
 });
 
@@ -238,7 +239,7 @@ test('a failed report offers standalone blocking and allows a retry', async () =
     fireEvent.click(screen.getByTestId(Handles.friendBlockConfirm(USERNAME)));
   retry();
   await textShown(
-    'Could not queue your request. Try again or block the player without reporting.'
+    'Could not queue your request. Try again or block them without reporting.'
   );
   expect(screen.queryByTestId(Handles.friendBlockSuccess(USERNAME))).toBeNull();
   retry();

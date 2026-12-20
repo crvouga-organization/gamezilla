@@ -183,8 +183,8 @@ export const Deleted: Story = {
       canvas.getByRole('heading', { name: 'Account deleted', level: 1 })
     ).toBeVisible();
     await expect(
-      canvas.getByRole('link', { name: 'Return to Friends' })
-    ).toHaveAttribute('href', '/profile/friends');
+      canvas.getByRole('button', { name: 'Back to friends' })
+    ).toBeVisible();
     await expect(
       canvas.queryByRole('button', { name: 'Add friend' })
     ).not.toBeInTheDocument();
@@ -221,19 +221,35 @@ export const RequestReceived: Story = { args: { status: 'pending_incoming' } };
 /** Already friends: the status pill, with Remove friend in the menu. */
 export const Friends: Story = { args: { status: 'friends' } };
 
-/** Blocked by me: Unblock is the only action left. */
+/**
+ * Blocked by me: Unblock is the only action left, and a note under the
+ * identity says what the block does and that Unblock undoes it.
+ */
 export const BlockedByMe: Story = {
   args: { status: 'blocked_by_me' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByRole('button', { name: /unblock/i });
+    await expect(
+      await canvas.findByTestId('friend-profile-blocked')
+    ).toHaveTextContent('You blocked @morgan.');
     await expect(canvas.queryByTestId('friend-profile-share')).toBeNull();
     await expect(canvas.queryByTestId('profile-tabs')).toBeNull();
   },
 };
 
-/** They blocked me: nothing can be done here. */
-export const BlockedByThem: Story = { args: { status: 'blocked_by_them' } };
+/**
+ * They blocked me: nothing can be done here, and nothing says why (a
+ * blocked person is never told).
+ */
+export const BlockedByThem: Story = {
+  args: { status: 'blocked_by_them' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('Unavailable');
+    await expect(canvas.queryByTestId('friend-profile-blocked')).toBeNull();
+  },
+};
 
 /** Removing a friend asks first. */
 export const ConfirmRemove: Story = {
@@ -355,7 +371,7 @@ export const BlockSucceeded: Story = {
     await userEvent.click(
       await body.findByTestId(Handles.friendBlockConfirm('morgan'))
     );
-    await expect(await body.findByText('User blocked')).toBeVisible();
+    await expect(await body.findByText('@morgan is blocked')).toBeVisible();
     await expect(args.onBlock).toHaveBeenCalledOnce();
     await expect(args.onCancelConfirm).not.toHaveBeenCalled();
   },
@@ -373,7 +389,7 @@ export const BlockFailed: Story = {
       await body.findByTestId(Handles.friendBlockConfirm('morgan'))
     );
     await expect(
-      await body.findByText('This user could not be blocked. Try again.')
+      await body.findByText('@morgan could not be blocked. Try again.')
     ).toBeVisible();
     await expect(
       await body.findByRole('button', { name: 'Try again' })

@@ -3,9 +3,9 @@ import { NotificationCardDefault } from '@libs/notifications-client-ts/notificat
 import type { Notification } from '@libs/notifications-shared-ts/notification';
 import type { NotificationCardActions } from '@libs/notifications-shared-ts/notification-action';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
+import { AcceptDeclinePills } from './friend-action-pill-buttons';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 import { FriendRequestDecisionModal } from './friend-request-decision-modal';
 import { useFriendRequestDecisionOptional } from './friend-request-decision-state';
@@ -16,43 +16,72 @@ type FriendRequestNotificationCardProps = {
   readonly actions: NotificationCardActions;
 };
 
-/** A friendship request in the inbox, with actions to accept or decline it. */
+function InPlaceAnswers(props: {
+  readonly interaction: Notification;
+  readonly actions: NotificationCardActions;
+  readonly cardTestID: string | undefined;
+}): JSX.Element {
+  const answer = (id: 'accept' | 'decline') => async (): Promise<void> => {
+    await props.actions.performAction(props.interaction.id, id);
+  };
+  const testID = (id: 'accept' | 'decline'): string | undefined =>
+    props.cardTestID === undefined ? undefined : `${props.cardTestID}-${id}`;
+  return (
+    <AcceptDeclinePills
+      compact
+      onAccept={answer('accept')}
+      onDecline={answer('decline')}
+      acceptTestID={testID('accept')}
+      declineTestID={testID('decline')}
+    />
+  );
+}
+
+function useRequestLook(props: FriendRequestNotificationCardProps) {
+  const decision = useFriendRequestDecisionOptional();
+  const [localOpen, setLocalOpen] = createSignal(false);
+  const setOpen = (open: boolean): void => {
+    if (decision === null) {
+      setLocalOpen(open);
+      return;
+    }
+    if (open) decision.open(props.interaction, props.actions);
+    else decision.close();
+  };
+  return {
+    shared: decision !== null,
+    isOpen: (): boolean =>
+      decision === null
+        ? localOpen()
+        : decision.openId() === props.interaction.id,
+    open: (): void => {
+      void props.actions.markRead(props.interaction.id);
+      setOpen(true);
+    },
+    close: (): void => setOpen(false),
+  };
+}
+
+/**
+ * A friendship request in the inbox, answered where it stands: Accept and
+ * Decline sit on the card. Pressing its words opens the request with the
+ * sender's picture and a way to their profile, for a look before deciding.
+ */
 export function FriendRequestNotificationCard(
   props: FriendRequestNotificationCardProps
 ): JSX.Element {
-  const { t } = useLingui();
-  const decision = useFriendRequestDecisionOptional();
-  const [localOpen, setLocalOpen] = createSignal(false);
+  const request = useRequestLook(props);
   const profile = createMemo(() =>
     profileFromFriendRequestNotification(props.interaction)
   );
-
-  const isOpen = (): boolean =>
-    decision !== null
-      ? decision.openId() === props.interaction.id
-      : localOpen();
-  const setOpen = (open: boolean): void => {
-    if (decision !== null) {
-      if (open) decision.open(props.interaction, props.actions);
-      else decision.close();
-      return;
-    }
-    setLocalOpen(open);
-  };
-
-  const onPress = () => {
-    void props.actions.markRead(props.interaction.id);
-    setOpen(true);
-  };
-
-  const onClose = () => {
-    setOpen(false);
-  };
-
   const leading = () =>
     profile().userId.length > 0 ? (
       <FriendProfileAvatar profile={profile()} purpose="notification" />
     ) : undefined;
+  const cardTestID = () =>
+    storedText(profile().username).length > 0
+      ? Handles.notificationsFriendRequestCard(storedText(profile().username))
+      : undefined;
 
   return (
     <>
@@ -60,23 +89,23 @@ export function FriendRequestNotificationCard(
         interaction={props.interaction}
         actions={props.actions}
         showInlineActions={false}
-        onPress={onPress}
-        openLabel={t`Respond`}
-        leading={leading()}
-        testID={
-          storedText(profile().username).length > 0
-            ? Handles.notificationsFriendRequestCard(
-                storedText(profile().username)
-              )
-            : undefined
+        onPress={request.open}
+        answers={
+          <InPlaceAnswers
+            interaction={props.interaction}
+            actions={props.actions}
+            cardTestID={cardTestID()}
+          />
         }
+        leading={leading()}
+        testID={cardTestID()}
       />
-      <Show when={decision === null}>
+      <Show when={!request.shared}>
         <FriendRequestDecisionModal
-          visible={isOpen()}
+          visible={request.isOpen()}
           interaction={props.interaction}
           actions={props.actions}
-          onClose={onClose}
+          onClose={request.close}
         />
       </Show>
     </>

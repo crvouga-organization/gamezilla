@@ -120,7 +120,11 @@ function SearchNeedsConnection(props: {
       body={
         <Show
           when={props.failed}
-          fallback={<Trans>Connect to search for people.</Trans>}
+          fallback={
+            <Trans>
+              You're offline. Your search will run when the connection returns.
+            </Trans>
+          }
         >
           <Trans>
             We couldn't reach the server. Search again once you're back online.

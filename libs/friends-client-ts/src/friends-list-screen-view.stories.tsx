@@ -7,10 +7,12 @@ import {
 } from '@libs/moderation-shared-ts/user-written';
 import { serializeDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import { FriendLiveSpaceJoinView } from '@libs/spaces-client-ts/friend-live-space';
+import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
+  AcceptRequestPill,
   FriendRequestRow,
   FriendRequestsAsideView,
 } from './friend-requests-aside';
@@ -113,6 +115,25 @@ function askerById(userId: string): Friend {
   return found;
 }
 
+const ACCEPT = fn();
+
+function askerRow(userId: string): JSX.Element {
+  const asker = askerById(userId);
+  const name = storedText(asker.username);
+  return (
+    <FriendRequestRow
+      profile={asker}
+      onOpen={fn()}
+      accept={
+        <AcceptRequestPill
+          username={name}
+          onAccept={() => Promise.resolve(ACCEPT(name))}
+        />
+      }
+    />
+  );
+}
+
 const meta = {
   id: 'screens-friends-list',
   title: 'Screens/Friends/Friends list',
@@ -154,9 +175,11 @@ type Story = StoryObj<typeof meta>;
  * the online dot — and ends in Join, which goes in; every other row ends
  * in the chevron, so a row never offers two targets (a profile not yet on
  * this device shows its initials). On a desktop the friend requests
- * waiting on an answer sit in a column beside the list; on a phone a
- * "Friend requests" row with their count tops the list instead, as on
- * Search. Join lives only on the rows. Find friends sits in the header as the page's next step.
+ * waiting on an answer sit in a column beside the list, each with Accept
+ * on its row (the row opens the person, where a request is declined); on
+ * a phone a "Friend requests" row with their count tops the list instead,
+ * as on Search, and opens to the same rows.
+ * Join lives only on the rows. Find friends sits in the header as the page's next step.
  */
 export const Populated: Story = {
   args: {
@@ -194,21 +217,35 @@ export const Populated: Story = {
         <FriendRequestsAsideView
           incomingIds={ASKERS.map((entry) => entry.userId)}
           outgoingCount={1}
-          request={(userId) => (
-            <FriendRequestRow profile={askerById(userId)} onOpen={fn()} />
-          )}
+          request={askerRow}
         />
       }
       requests={
         <FriendRequestsEntryView
           incomingIds={ASKERS.map((entry) => entry.userId)}
-          request={(userId) => (
-            <FriendRequestRow profile={askerById(userId)} onOpen={fn()} />
-          )}
+          request={askerRow}
         />
       }
     />
   ),
+};
+
+/**
+ * A waiting request is accepted without leaving the list: on a phone the
+ * Friend requests row opens the people who asked, each with Accept on
+ * their row; a desktop has the same rows in the column beside the list.
+ */
+export const AcceptRequest: Story = {
+  ...Populated,
+  play: async ({ canvasElement }) => {
+    ACCEPT.mockClear();
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByText('Friend requests'));
+    const page = within(canvasElement.ownerDocument.body);
+    const answers = await page.findAllByRole('button', { name: 'Accept' });
+    await userEvent.click(answers[0] ?? canvasElement);
+    await expect(ACCEPT).toHaveBeenCalledWith('quinn');
+  },
 };
 
 /** The first read has not finished; the list shows one activity indicator. */
@@ -220,8 +257,21 @@ export const Empty: Story = { args: { friends: [] } };
 /** The first sync failed with nothing cached; retry asks for the data again. */
 export const Failed: Story = { args: { status: 'failed', friends: [] } };
 
-/** Cached friends stay visible even while a later refresh is failing. */
-export const FailedWithCachedFriends: Story = { args: { status: 'failed' } };
+/**
+ * Cached friends stay visible while a later refresh is failing, under a
+ * notice that the list may be out of date; Try again asks for it again.
+ */
+export const FailedWithCachedFriends: Story = {
+  args: { status: 'failed' },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId('friends-stale')).toHaveTextContent(
+      'This list could not be refreshed'
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+  },
+};
 
 /** Long names truncate to one line instead of pushing the row apart. */
 export const LongNames: Story = {
@@ -289,17 +339,13 @@ export const EmptyWithRequests: Story = {
         <FriendRequestsAsideView
           incomingIds={ASKERS.map((entry) => entry.userId)}
           outgoingCount={0}
-          request={(userId) => (
-            <FriendRequestRow profile={askerById(userId)} onOpen={fn()} />
-          )}
+          request={askerRow}
         />
       }
       requests={
         <FriendRequestsEntryView
           incomingIds={ASKERS.map((entry) => entry.userId)}
-          request={(userId) => (
-            <FriendRequestRow profile={askerById(userId)} onOpen={fn()} />
-          )}
+          request={askerRow}
         />
       }
     />

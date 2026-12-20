@@ -231,15 +231,17 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * An active week. What needs you comes first, on every size: two friend
- * requests with Respond, and two daily games waiting on your move
- * (one low on time) with an explicit Open step. Then the Activity timeline
- * by day: a request accepted, games won, drawn, lost and aborted, each
- * result with its reason and a quiet Dismiss. Unread items lead with the
- * named accent dot, read ones have none, and every title keeps the body
- * weight. Respond and Open are outlines. Archive is the quiet icon at each
- * card's top trailing corner.
+ * requests answered where they stand with Accept and Decline, and two daily
+ * games waiting on your move (one low on time) with an explicit Open step.
+ * Then the Activity timeline by day: a request accepted, games won, drawn,
+ * lost and aborted, each result with its reason and a quiet Dismiss. Unread
+ * items lead with the named accent dot, read ones have none, and every
+ * title keeps the body weight. Accept is the one solid answer; Decline and
+ * Open are outlines. Archive is the quiet icon at each card's top trailing
+ * corner.
  * Every heading starts on the edge the title and the filter tabs start on.
- * While anything is unread, Mark all read sits beside the title.
+ * While anything is unread, Mark all read ends the first heading's row, so
+ * the page title is never cut short on a phone.
  */
 export const Populated: Story = {};
 
@@ -265,7 +267,7 @@ export const EmptyArchived: Story = {
   args: { sections: [], filter: 'archived' },
 };
 
-/** Mark all read is in flight: its button at the filter row's end shows it. */
+/** Mark all read is in flight: its button at the first heading's end shows it. */
 export const MarkingAllRead: Story = { args: { markingAllRead: true } };
 
 /** A choice failed because the device could not reach the inbox. */

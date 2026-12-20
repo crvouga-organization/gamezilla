@@ -2,12 +2,17 @@ import type { Friend } from '@libs/friends-shared-ts/friends-types';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Entries } from '@pkgs/ui-records-client-ts/listing';
-import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { PageAction } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
+  Alert,
   Empty,
   Failure,
   Loading,
@@ -200,6 +205,29 @@ function FriendsListPlaceholder(
   );
 }
 
+function StaleFriendsNotice(props: {
+  readonly onRetry: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Alert severity="warning" dataSet={{ testid: 'friends-stale' }}>
+      <Narrative purpose="body" update="event">
+        <Trans>
+          This list could not be refreshed, so who is playing may be out of
+          date.
+        </Trans>
+      </Narrative>
+      <Section purpose="navigation">
+        <Action
+          purpose="alternative"
+          label={t`Try again`}
+          run={() => props.onRetry()}
+        />
+      </Section>
+    </Alert>
+  );
+}
+
 function useFindFriendsAction(
   props: Pick<FriendsListScreenViewProps, 'friends' | 'onFindFriends'>
 ) {
@@ -259,7 +287,9 @@ function DeniedFriendsScreen(props: { denial: DenialView }): JSX.Element {
  * one room side by side, as the container orders them, over "Everyone
  * else"), a desktop column of friend requests (on a phone, an entry
  * to them at the top of the list instead), and its loading,
- * failed, empty and permission-denied states. Data and navigation arrive as props;
+ * failed, empty and permission-denied states. A list kept from an earlier
+ * visit stays up while its refresh fails, under a notice that says so and
+ * offers the retry. Data and navigation arrive as props;
  * `FriendsListScreen` wires them to the sync engine.
  */
 export function FriendsListScreenView(
@@ -280,7 +310,14 @@ export function FriendsListScreenView(
           actions={headerActions()}
           actionsMayChange
           context={props.aside}
-          tools={<>{props.notice}</>}
+          tools={
+            <>
+              {props.notice}
+              <Show when={props.status === 'failed' && items().length > 0}>
+                <StaleFriendsNotice onRetry={props.onRetry} />
+              </Show>
+            </>
+          }
           pendingRequests={props.requests}
         >
           <Show
