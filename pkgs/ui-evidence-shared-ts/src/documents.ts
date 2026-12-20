@@ -130,10 +130,10 @@ function playLanding(name: string, domain: string): string {
 <meta property="og:image" content="${origin}/pwa/manifest-icon-512.maskable.png">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f6f4e9;color:#172e25;font:1rem/1.55 system-ui,sans-serif}
-main,footer{width:min(100% - 2.75rem,40rem);margin:auto}
+body{margin:0;background:#f6f4e9;color:#172e25;overflow-wrap:anywhere;font:1rem/1.55 system-ui,sans-serif}
+main,footer{width:min(100% - min(2.75rem,12vw),40rem);margin:auto}
 main{padding:clamp(2rem,8vh,6rem) 0 2rem}
-header{display:flex;gap:.75rem;align-items:center;font-weight:750;font-size:1.375rem}
+header{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;font-weight:750;font-size:1.375rem}
 img{border-radius:25%}
 h1{font-size:clamp(2.6rem,8vw,5rem);letter-spacing:-.05em;line-height:1.02;margin:.65em 0 .4em}
 p{max-width:46ch;font-size:1.15rem}
