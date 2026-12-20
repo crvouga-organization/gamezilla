@@ -22,11 +22,16 @@ export type DiscDropBoardProps = {
   readonly cells: readonly number[];
   readonly columns: number;
   readonly rows: number;
+  readonly connect?: number | undefined;
   readonly active: number;
   readonly winning: readonly number[];
   readonly interactive: boolean;
+  readonly popMode?: boolean | undefined;
+  readonly poppableColumns?: readonly number[] | undefined;
   readonly lastCell?: number | undefined;
   readonly chosen?: number | null | undefined;
+  /** An explicit companion recommendation on a read-only position. */
+  readonly reviewColumn?: number | undefined;
   readonly animated?: boolean | undefined;
   readonly label: string;
   /**
@@ -86,7 +91,7 @@ export function DiscDropBoard(props: DiscDropBoardProps): JSX.Element {
   const thumbnail = useGameBoardPreview();
   const promptLine = (): boolean => props.prompt !== undefined && !thumbnail();
   let root: HTMLDivElement | undefined;
-  const input = createBoardInput(props, () => root);
+  const input = createBoardInput(props, () => root, thumbnail);
   createFinishReveal(
     () => props.finished === true && !thumbnail(),
     () => root
@@ -111,6 +116,7 @@ export function DiscDropBoard(props: DiscDropBoardProps): JSX.Element {
       data-playable={String(props.interactive && !thumbnail())}
       data-follow={(!thumbnail() && props.animated !== false) || undefined}
       data-won={String(props.winning.length > 0)}
+      data-pop-mode={props.popMode ? 'true' : undefined}
       data-keyboard-help={String(input.keyboard())}
       {...dataAttrs({ component: 'DiscDropBoard', testid: props.testId })}
       style={rackStyle(props.columns, props.rows)}
@@ -153,11 +159,12 @@ function DiscColumns(props: {
       preview={props.input.aimPreview}
       commit={props.input.drop}
     >
-      <Show when={props.board.winning.length >= 4}>
+      <Show when={props.board.winning.length >= (props.board.connect ?? 4)}>
         <WinningLine
           winning={props.board.winning}
           columns={props.board.columns}
           rows={props.board.rows}
+          connect={props.board.connect}
         />
       </Show>
       <For each={props.input.columns()}>
@@ -241,7 +248,8 @@ function createBoardPreview(props: DiscDropBoardProps) {
 
 function createBoardInput(
   props: DiscDropBoardProps,
-  root: () => HTMLDivElement | undefined
+  root: () => HTMLDivElement | undefined,
+  thumbnail: () => boolean
 ) {
   const { preview, setPreview, hoverPreview, aimPreview } =
     createBoardPreview(props);
@@ -251,8 +259,11 @@ function createBoardInput(
     Array.from({ length: props.columns }, (_, n) => n)
   );
   const target = createMemo(() => {
-    const column = preview() ?? focused() ?? props.chosen ?? null;
-    return props.interactive && column !== null && column >= 0
+    if (thumbnail() || props.finished) return null;
+    const column = props.interactive
+      ? (preview() ?? focused() ?? props.chosen)
+      : props.reviewColumn;
+    return column != null && column >= 0 && column < props.columns
       ? landing(props, column)
       : null;
   });
@@ -358,6 +369,9 @@ function previewText(props: DiscDropBoardProps, at: number | null): string {
 }
 
 function landing(board: DiscDropBoardProps, column: number): number | null {
+  if (board.popMode === true) {
+    return board.poppableColumns?.includes(column) === true ? column : null;
+  }
   for (let row = 0; row < board.rows; row++)
     if (board.cells[row * board.columns + column] === 0)
       return row * board.columns + column;
@@ -519,7 +533,9 @@ function ColumnFill(props: {
         <DropMarker
           board={props.board}
           column={props.column}
-          previewed={props.previewed}
+          previewed={
+            props.previewed && (props.board.interactive || !props.board.popMode)
+          }
         />
       </Show>
       <For each={props.rows()}>

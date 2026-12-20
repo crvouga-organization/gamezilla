@@ -7,6 +7,8 @@ import {
 import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
@@ -226,13 +228,18 @@ const presentation: GamePresentation<JSX.Element> = {
   },
 };
 
-export function renderPendingFrame(children: () => JSX.Element) {
+export function renderPendingFrame(
+  children: () => JSX.Element,
+  time = createHarnessClock()
+) {
   return renderWithI18n(() => (
     <TaskContext scope="content">
       <ModerationProvider rules={shippedModerationRules()}>
         <SyncEngineProvider value={engine}>
           <TurnGamesProvider rules={rules} presentations={[presentation]}>
-            {children()}
+            <ClockProvider clock={time.clock} timers={time.timers}>
+              {children()}
+            </ClockProvider>
           </TurnGamesProvider>
         </SyncEngineProvider>
       </ModerationProvider>

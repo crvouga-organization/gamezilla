@@ -17,6 +17,7 @@ export type OutboxSendCtx = {
 };
 
 export type OutboxPrepareCtx = {
+  readonly eventId?: string;
   readonly db: SqlClient;
   readonly clock: Clock;
   readonly createId: CreateId;
@@ -24,6 +25,7 @@ export type OutboxPrepareCtx = {
 };
 
 export type OutboxConsumerCtx = {
+  readonly eventId?: string;
   readonly tx: SqlTx;
   readonly clock: Clock;
   readonly createId: CreateId;

@@ -30,10 +30,12 @@ type Props = {
   readonly preference?: 'closer' | 'whole' | undefined;
   readonly feedback?: JSX.Element;
   readonly tapEnabled?: boolean;
+  readonly deadlockedCrates?: ReadonlySet<number> | undefined;
   readonly onDirection: (
     direction: TileBoardDirection,
     repeated?: boolean
   ) => void;
+  readonly onDrag?: (from: number, to: number) => boolean;
   readonly onTile: (index: number) => void;
 };
 
@@ -71,14 +73,16 @@ function framedPiece(
 ): TileBoardPiece {
   const column = piece.column - frame.left;
   const row = piece.row - frame.top;
+  const art = piece.art ?? warehouseArt[piece.tone];
   if (
     prior?.id === piece.id &&
     prior.tone === piece.tone &&
+    prior.art === art &&
     prior.column === column &&
     prior.row === row
   )
     return prior;
-  return { ...piece, art: warehouseArt[piece.tone], column, row };
+  return { ...piece, art, column, row };
 }
 
 function hiddenGoalCount(layout: SokobanBoard, shown: BoardWindow): number {
@@ -123,8 +127,8 @@ function createView(props: Props, closer: () => boolean) {
   const tiles = createMemo(() => placePieces()(props.pieces));
   const pieces = createMemo<readonly TileBoardPiece[]>((previous) => {
     const shown = frame();
-    return sokobanPieces(board(), props.pieces).map((piece, index) =>
-      framedPiece(piece, shown, previous?.[index])
+    return sokobanPieces(board(), props.pieces, props.deadlockedCrates).map(
+      (piece, index) => framedPiece(piece, shown, previous?.[index])
     );
   });
   const hiddenGoals = createMemo(() => hiddenGoalCount(board(), frame()));
@@ -233,8 +237,8 @@ export function WarehouseRun(props: Props): JSX.Element {
         feedback={props.feedback}
         inputDescription={
           canClose()
-            ? t`Tap a square to walk or an adjacent crate to push. Swipe or use arrow keys to step. Tap the worker to switch between close and whole views.`
-            : t`Tap a square to walk or an adjacent crate to push. Swipe or use arrow keys to step.`
+            ? t`Tap a square to walk or an adjacent crate to push. Drag a crate to plan a push. Swipe or use arrow keys to step. Tap the worker to switch between close and whole views.`
+            : t`Tap a square to walk or an adjacent crate to push. Drag a crate to plan a push. Swipe or use arrow keys to step.`
         }
         label={
           closeView()
@@ -277,6 +281,8 @@ function useBoardCamera(props: Props) {
   };
   const gestures = useWarehouseGestures({
     puzzle: () => props.board,
+    drag: (from, to) =>
+      props.onDrag?.(view.indexInBoard(from), view.indexInBoard(to)) ?? false,
     columns: () => view.frame().columns,
     rows: () => view.frame().rows,
     step: (direction) => props.onDirection(direction),

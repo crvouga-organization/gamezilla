@@ -80,20 +80,9 @@ function playBotsStartPart1(): void {
 }
 
 function playBotsStartPart2(): void {
-  test('keeps the options one quiet press away, before anything starts', () => {
-    const chosen: GameSessionInput[] = [];
-    mountBots(() =>
-      entryProps({
-        onChoose: async (input) => {
-          chosen.push(input);
-        },
-      })
-    );
-    const options = screen.getByTestId('game-session-create');
-    expect(options.textContent).toBe('Change options');
-    expect(options.dataset['variant']).not.toBe('solid');
-    fireEvent.click(options);
-    expect(chosen).toEqual([{ operation: 'create', mode: 'vs-bot' }]);
+  test('has no separate change options step', () => {
+    mountBots(() => entryProps());
+    expect(shown('game-session-create')).toBe(false);
   });
 }
 

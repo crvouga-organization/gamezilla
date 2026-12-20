@@ -1,7 +1,7 @@
 import type { CompanionMood, GameCompanion } from './game-companion';
 import type { GameCues } from './game-cue';
 import type { GameFrame } from './game-frame';
-import type { GameSide } from './game-rules';
+import type { GameSide, RecordedMove } from './game-rules';
 export type GameSimulationControls = {
   readonly paused: boolean;
   readonly stale: boolean;
@@ -16,11 +16,23 @@ export type GameArrival = {
   readonly after: string;
 };
 export type GameBoardProps = {
+  readonly privateChoices?:
+    | readonly {
+        readonly side: GameSide;
+        readonly hand: string;
+        readonly commitment: string;
+        readonly ply: number;
+      }[]
+    | undefined;
+  readonly replayMoves?: readonly RecordedMove[] | undefined;
   readonly onBrowse?:
     | ((direction: 'back' | 'forward' | 'start' | 'end') => void)
     | undefined;
   readonly simulation?: GameSimulationControls | undefined;
   readonly position: string;
+  /** Public moves through the displayed position. */
+  readonly playedMoves?: readonly RecordedMove[] | undefined;
+  readonly completedReplay?: boolean | undefined;
   /**
    * The action that reached `position`, as the game writes it, so a board
    * can mark the last move even when it opens part-way through a game;
@@ -28,6 +40,8 @@ export type GameBoardProps = {
    */
   readonly lastAction?: string | null | undefined;
   readonly orientation: GameSide;
+  /** Seat eligible to plan a reply. Only interactive grants permission to submit. */
+  readonly livePlayer?: GameSide | null | undefined;
   readonly interactive: boolean;
   readonly sound?: boolean | undefined;
   readonly syncKey: number;
@@ -68,6 +82,8 @@ export type GameBoardProps = {
 export type GameSetupBoardProps = {
   /** The arrangement so far, as the game writes it; `''` before anything is placed. */
   readonly setup: string;
+  /** The configuring position carrying agreed game options, when known. */
+  readonly position?: string | undefined;
   readonly side: GameSide;
   /** A ready or chosen setup cannot change. */
   readonly locked: boolean;
@@ -75,6 +91,7 @@ export type GameSetupBoardProps = {
   readonly testId: string;
 };
 export type PracticeLine = {
+  readonly onSolved?: () => void;
   readonly position: string;
   readonly actions: readonly string[];
   readonly title: string;
@@ -111,14 +128,19 @@ export type GamePresentation<View = unknown> = {
   readonly canFlip: boolean;
   readonly id: string;
   readonly Board: (props: GameBoardProps) => View;
+  readonly AnalysisBoard?: (props: GameBoardProps) => View;
   readonly SetupBoard?: (props: GameSetupBoardProps) => View;
   readonly sideLabel: (side: GameSide) => string;
   readonly frame: GameFrame<View>;
   readonly endingDescription: (reason: string) => string | undefined;
+  readonly teamResultLabel?: (position: string) => string | undefined;
   readonly rulesDrawDescription?: (position: string) => string | undefined;
   readonly timeoutDrawDescription?: (flagged: GameSide) => string;
   readonly endingLabel: (reason: string) => string;
   readonly refusalDescription?: (reason: string) => string | undefined;
+  readonly historyNumberedMoves?: boolean;
+  readonly historyPositionKey?: (position: string) => string | undefined;
+  readonly historyVariant?: (position: string) => string;
   readonly moveHeading?: () => string;
   readonly cues: GameCues;
 };

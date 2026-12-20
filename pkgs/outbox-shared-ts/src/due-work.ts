@@ -64,7 +64,6 @@ function dueWorkQuery(args: {
           FROM outbox_deliveries AS d
          WHERE d.event_id = e.id
            AND d.consumer_id = c.consumer_id
-           AND d.deleted_at IS NULL
       )
     LIMIT 1
   `;

@@ -9,7 +9,7 @@ import { type SessionArgs, SessionStory } from './session-story.example';
 import { SpaceControlSession } from './space-device-control-bar';
 import { SpaceHomeScreenView } from './space-home-screen-view';
 import { StorySpaceViewpoint } from './space-screen-chrome-story.example';
-import { GAMES, MORGAN } from './spaces-story.example';
+import { LAUNCHER_GAMES, MORGAN } from './spaces-story.example';
 
 function TransitionStory(props: {
   session: SessionArgs;
@@ -204,7 +204,7 @@ export const Viewpoint: Story = {
     return (
       <StorySpaceViewpoint viewpoint={viewpoint}>
         <SpaceHomeScreenView
-          games={GAMES}
+          games={LAUNCHER_GAMES}
           can={viewpoint.can}
           onSelectGame={() => undefined}
         />

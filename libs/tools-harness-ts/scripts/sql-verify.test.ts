@@ -390,6 +390,25 @@ test('a fixture defineTable overrides a product table inside that package', () =
   expect(kept.join('\n')).not.toContain('sql-unknown-column');
 });
 
+test('json_each exposes only its portable columns for a bound set', () => {
+  const query = (column: string, source: string) =>
+    rules(`import sql from '@pkgs/sql-root-shared-ts/sql';
+      export const q = sql\`SELECT id FROM books
+      WHERE id IN (SELECT saved.${column} FROM ${source} AS saved)\`;`);
+  const ids = "json_each(${'[]'})";
+  expect(query('atom', ids)).toEqual([]);
+  expect(query('value', "json_each(${'[]'}, ${'$'})")).toEqual([]);
+  expect(query('missing', ids)).toContain('sql-unknown-column');
+  for (const other of [
+    "other(${'[]'})",
+    "custom.json_each(${'[]'})",
+    'json_each(missing)',
+    "json_each(${'[]'}, ${'$'}, ${'$'})",
+  ]) {
+    expect(query('atom', other)).toContain('sql-unproven-column');
+  }
+});
+
 test('a value and null in one interpolation stay a parameter', () => {
   const text = `${SQL_IMPORT}const name = 'ada';
     export const q = sql\`SELECT id FROM books WHERE title = \${name} OR title = \${name === 'ada' ? name : null}\`;

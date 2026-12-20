@@ -14,6 +14,7 @@ import {
   GameSessionAbsenceAttr,
   gameSessionAwaySince,
   gameSessionStandInAwaySince,
+  gameSessionStandInHost,
 } from './game-session-absence';
 import {
   GameSessionsChanged,
@@ -48,7 +49,8 @@ function awayDeadlines(
   if (!rules.offers(rules.forPosition(game.fen).id, 'vs-bot')) return [];
   const absence = GameSessionAbsenceAttr.from(state);
   if ((absence.standInPause ?? absence).pausedAt !== null) return [];
-  if (gameSessionAwaySince(state, game.creator) !== null) return [];
+  const host = gameSessionStandInHost(state, game);
+  if (gameSessionAwaySince(state, host) !== null) return [];
   return game.sides.flatMap((side) => {
     if (game[side].kind !== 'person' || game.standIns.includes(side)) return [];
     const since = gameSessionStandInAwaySince(state, game[side].person);
@@ -115,6 +117,8 @@ export function handleGameSessionStandIn(
   if (due.length === 0) return changedGameSessions(games, ctx, rules);
   const next: GameSession = {
     ...game,
+    hadStandIn: true,
+    undoApprovals: undefined,
     standIns: game.sides.filter(
       (side) => due.includes(side) || game.standIns.includes(side)
     ),

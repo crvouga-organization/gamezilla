@@ -1,0 +1,58 @@
+import { expect, test } from 'bun:test';
+import { pickGame } from '@libs/game-session-harness-ts/game-navigation';
+import { restartApp } from '@libs/harness-ts/actions';
+import { actorUi } from '@libs/harness-ts/actor-ui';
+import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
+import {
+  returnToOwnSpace,
+  startSpace,
+} from '@libs/spaces-harness-ts/space-actions';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
+import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
+import { openConformanceHarness } from './conformance-world';
+
+async function finishLesson(ui: Driver) {
+  await ui.get('practice-board-column-4').tap();
+  await ui.get('practice-board-column-7').tap();
+  await ui.get('practice-board-column-7').tap();
+  await ui.get('practice-complete-dialog').expect.visible();
+  await ui.get('practice-syllabus').tap();
+}
+
+test('a signed-in player can finish a hinted skill check unaided from the review queue after restart', async () => {
+  await using s = await openConformanceHarness();
+  const actor = 'alice';
+  const game = 'connect-four';
+  const lesson = 'practice-lesson-9';
+  await s.apply(signInWithGoogle, actor);
+  await s.apply(startSpace, actor);
+  await s.apply(pickGame, actor, game);
+  const ui = await s.read(actorUi, actor);
+  await ui.get('game-choice-how-to-play').tap();
+  await ui.get(lesson).tap();
+  await ui.get('practice-hint').tap();
+  await finishLesson(ui);
+  await ui.get(lesson).expect.text('Review again', { exact: false });
+  await ui.get('practice-review').expect.visible();
+  await ui.get('practice-search').input('Disc');
+  await ui.get(lesson).expect.hidden();
+
+  await s.apply(restartApp, actor);
+  await s.apply(returnToOwnSpace, actor);
+  const reopened = await s.read(actorUi, actor);
+  await s.advanceTime(1000);
+  if (await reopened.get(Handles.gameMenu(game)).isVisible())
+    await reopened.get(Handles.gameMenu(game)).tap();
+  await s.advanceTime(500);
+  if (!(await reopened.get(lesson).isVisible()))
+    await reopened.get('game-choice-how-to-play').tap();
+  await reopened.get(lesson).expect.text('Review again', { exact: false });
+  await reopened.get('practice-search').input('Edge');
+  await reopened.get('practice-lesson-1').expect.hidden();
+  await reopened.get(lesson).expect.text('Review again', { exact: false });
+  await reopened.get('practice-review').tap();
+  await reopened.get('practice-hint').expect.visible();
+  await finishLesson(reopened);
+  await reopened.get(lesson).expect.text('Solved unaided', { exact: false });
+  expect(await reopened.get('practice-review').isVisible()).toBe(false);
+}, 120_000);

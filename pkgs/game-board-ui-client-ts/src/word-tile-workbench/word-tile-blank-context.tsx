@@ -17,15 +17,7 @@ export function WordTileBlankContext(props: {
   squareText: (square: WordTileSquare) => string;
   testId: string;
 }): JSX.Element {
-  const nearby = () => {
-    const left = Math.max(0, Math.min(8, (props.index % 15) - 3));
-    const top = Math.max(0, Math.min(12, Math.floor(props.index / 15) - 1));
-    const cells = props.cells;
-    return Array.from(
-      { length: 21 },
-      (_, i) => cells[(top + Math.floor(i / 7)) * 15 + left + (i % 7)]
-    ).filter((cell): cell is WordTileBoardCell => cell !== undefined);
-  };
+  const nearby = () => nearbyCells(props.cells, props.index);
   return (
     <div
       {...dataAttrs({
@@ -68,4 +60,15 @@ export function WordTileBlankContext(props: {
       </div>
     </div>
   );
+}
+
+function nearbyCells(cells: readonly WordTileBoardCell[], index: number) {
+  const size = Math.sqrt(cells.length);
+  const left = Math.max(0, Math.min(size - 7, (index % size) - 3));
+  const top = Math.max(0, Math.min(size - 3, Math.floor(index / size) - 1));
+
+  return Array.from(
+    { length: 21 },
+    (_, i) => cells[(top + Math.floor(i / 7)) * size + left + (i % 7)]
+  ).filter((cell): cell is WordTileBoardCell => cell !== undefined);
 }

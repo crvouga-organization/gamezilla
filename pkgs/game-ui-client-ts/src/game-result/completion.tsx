@@ -9,7 +9,7 @@ import {
 import { Related, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import {
   GameResultDialog,
   type GameResultDialogState,
@@ -221,6 +221,7 @@ export function ReviewAchievement(props: { result: LessonResult }) {
 }
 
 export function Career(props: {
+  filtered?: boolean;
   available: boolean;
   results: { wins: number; losses: number; draws: number };
 }): JSX.Element {
@@ -232,7 +233,9 @@ export function Career(props: {
   return (
     <Section purpose="figures">
       <Narrative purpose="metadata">
-        <Trans>All games</Trans>
+        <Show when={props.filtered} fallback={<Trans>All games</Trans>}>
+          <Trans>Matching games</Trans>
+        </Show>
       </Narrative>
       <Related
         relationship="totals"
@@ -263,9 +266,8 @@ export function Career(props: {
   );
 }
 
-const INITIAL_PLACES = 3;
-
 export function WinRanking(props: {
+  readonly pageSize: number;
   readonly entries: readonly {
     readonly person: string;
     readonly rank: number;
@@ -276,7 +278,7 @@ export function WinRanking(props: {
   readonly name: (person: string) => JSX.Element;
 }): JSX.Element {
   const { t } = useLingui();
-  const [limit, setLimit] = createSignal(INITIAL_PLACES);
+  const [limit, setLimit] = createSignal(untrack(() => props.pageSize));
   return (
     <Section purpose="sequence">
       <OrderedList aria-label={t`Players ranked by wins`}>
@@ -318,7 +320,7 @@ export function WinRanking(props: {
           scope="item"
           purpose="alternative"
           label={t`Show more players`}
-          run={() => setLimit((current) => current + INITIAL_PLACES)}
+          run={() => setLimit((current) => current + props.pageSize)}
         />
       </Show>
     </Section>

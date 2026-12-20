@@ -25,6 +25,7 @@ export const gameSessionChoiceSchema = z.discriminatedUnion('operation', [
         'start',
         'cancel',
         'resign',
+        'takeback',
         'offer',
         'agree',
         'reject',
@@ -87,6 +88,18 @@ export const gameSessionChoiceSchema = z.discriminatedUnion('operation', [
       ...reference,
       operation: z.literal('rules'),
       choice: z.string().min(1).max(256),
+    })
+    .strict(),
+  z
+    .object({
+      ...reference,
+      operation: z.enum([
+        'requestUndo',
+        'approveUndo',
+        'declineUndo',
+        'withdrawUndo',
+      ]),
+      ply: z.number().int().positive(),
     })
     .strict(),
   z

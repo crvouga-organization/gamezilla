@@ -15,6 +15,7 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@capacitor-community/admob": "9.1.0",
     "@capacitor/app": "9.0.2",
     "@capacitor/browser": "9.0.2",
     "@capacitor/core": "9.1.0",

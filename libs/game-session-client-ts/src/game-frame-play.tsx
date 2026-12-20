@@ -1,4 +1,5 @@
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
+import { gameSessionPlayingSide } from '@libs/game-session-shared-ts/game-session-state';
 import type { TurnOperation } from '@pkgs/game-ui-client-ts/game-command';
 import { usePerspective } from '@pkgs/space-ui-client-ts/visit';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
@@ -26,7 +27,7 @@ import {
 import { browsePly } from './browse-ply';
 import { frameTable } from './game-frame-table';
 import type { FrameStatus } from './game-frame-view-types';
-import { gameSessionCanMove } from './game-session-can-move';
+import { gameSessionCanMove, livePlayerSide } from './game-session-can-move';
 import { useSeatNames } from './game-session-status';
 import type { GameSessionReview } from './use-game-session-review';
 import type {
@@ -88,6 +89,11 @@ function frameBoardSimulationProps(
         ? simulation.controls()
         : undefined;
     },
+    get playedMoves() {
+      return review.live() && simulation.active()
+        ? undefined
+        : review.playedMoves();
+    },
     get lastAction() {
       return review.live() && simulation.active() ? null : review.lastAction();
     },
@@ -115,8 +121,14 @@ function frameBoardOwnProps(
     get drawToAnswer() {
       return live() && gameSessionDrawToAnswer(model);
     },
+    get livePlayer() {
+      return model.simulation.active() ? null : livePlayerSide(model, review);
+    },
     get viewer() {
-      return model.mySide();
+      const game = model.current();
+      return live() && game
+        ? gameSessionPlayingSide(game, model.myId())
+        : model.mySide();
     },
   };
 }
@@ -196,6 +208,9 @@ export function useDeviceBoardProps(
   return mergeProps(board, {
     get orientation() {
       return orientation();
+    },
+    get livePlayer() {
+      return session.readOnly ? null : board.livePlayer;
     },
     get interactive() {
       return !session.readOnly && board.interactive;

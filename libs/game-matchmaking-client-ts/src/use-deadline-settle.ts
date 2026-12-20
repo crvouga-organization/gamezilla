@@ -3,6 +3,7 @@ import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multipla
 import { createTimedValue, useTimers } from '@pkgs/clock-client-ts/solid';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
 import { multiplayerSettleDue } from './multiplayer-settle-due';
+import { useClockResume } from './use-offline-since';
 
 const RETRY_MS = 2000;
 const MAX_SETTLE_ROUNDS = 1_000_000;
@@ -15,11 +16,17 @@ export function useDeadlineSettle(args: {
   readonly refresh: () => Promise<void>;
 }): void {
   const timers = useTimers();
+  const resume = useClockResume();
   const due = createTimedValue(
-    (now) => multiplayerSettleDue(args.game(), args.stored(), now),
+    (now) => {
+      resume();
+      return args.online()
+        ? multiplayerSettleDue(args.game(), args.stored(), now)
+        : null;
+    },
     (value) => {
       const game = args.game();
-      if (value !== null || game === null) return null;
+      if (!args.online() || value !== null || game === null) return null;
       return multiplayerDeadlineMs(game);
     }
   );

@@ -114,7 +114,6 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/chess-puzzle-client-ts": {
-    "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
@@ -331,7 +330,6 @@
     "SRP-MOD-EXPORTS": 1
   },
   "libs/observatory-client-ts": {
-    "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
@@ -379,12 +377,11 @@
   "libs/profile-shared-ts": {
     "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
-    "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/quoridor-client-ts": {
-    "SRP-FN-BOOL-FLAG": 3,
+    "SRP-FN-BOOL-FLAG": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1
   },
@@ -415,7 +412,6 @@
     "SRP-PKG-DEPS": 1
   },
   "libs/search-client-ts": {
-    "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1
   },
   "libs/secrets-server-ts": {
@@ -594,8 +590,7 @@
   },
   "pkgs/dev-owner-server-ts": {
     "SRP-MOD-EXPORTS": 1,
-    "SRP-MOD-IO-CAPS": 8,
-    "SRP-PKG-COHESION": 1
+    "SRP-MOD-IO-CAPS": 8
   },
   "pkgs/device-shared-ts": {
     "SRP-PKG-COHESION": 1

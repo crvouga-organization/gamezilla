@@ -175,8 +175,83 @@ test('the leaderboard ranks everyone the viewer played and is empty for a newcom
   }
 });
 
+async function queryLeaderboard(
+  db: SqlClient,
+  filter?: { gameId: string; speed: string }
+) {
+  return runQuery(
+    {
+      db,
+      registry: queryRegistry(PROFILE_MATCH_QUERIES),
+      runners: resultRunnerRegistry(profileMatchRunners(rules)),
+      auth: ctxFor(db, 'me').env,
+      nextCheckpoint: () => 'cp-1',
+    },
+    {
+      name: 'matchLeaderboard',
+      params: { userId: 'me', ...(filter ? { filter } : {}) },
+    }
+  );
+}
+
+test('speed rankings use completed, registered matches and preserve a tied leader and an owner beyond the first 25', async () => {
+  const { db } = await open();
+  try {
+    for (let i = 0; i < 26; i++) {
+      await db.run(sql`INSERT INTO chess_multiplayer_games
+        (id, created_at, fen, time_control, white_id, black_id, outcome)
+        VALUES (${'rapid-' + i}, '2026-10-29', 'game-a-fen', ${i % 2 ? '10+5' : '15+10'},
+          'me', ${'rival-' + i}, 'black')`);
+    }
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+      (id, created_at, fen, time_control, white_id, black_id, outcome)
+      VALUES ('legacy', '2026-10-29', 'game-a-fen', 'obsolete/10+5', 'me', 'a', 'white')`);
+    expect(await queryLeaderboard(db)).toMatchObject({
+      status: 'ok',
+      result: {
+        value: { games: [{ id: 'game-a', speeds: ['blitz', 'rapid'] }] },
+      },
+    });
+    const rapid = { gameId: 'game-a', speed: 'rapid' };
+    expect(await queryLeaderboard(db, rapid)).toMatchObject({
+      status: 'ok',
+      result: {
+        value: {
+          filter: rapid,
+          games: [],
+          overall: {
+            total: 27,
+            outsideLeaders: { person: 'me', rank: 27, wins: 0, games: 26 },
+          },
+        },
+      },
+    });
+    const blitz = { gameId: 'game-a', speed: 'blitz' };
+    expect(await queryLeaderboard(db, blitz)).toMatchObject({
+      status: 'ok',
+      result: {
+        value: {
+          filter: blitz,
+          games: [],
+          overall: {
+            total: 4,
+            entries: [
+              { person: 'b', rank: 1, wins: 1, games: 2 },
+              { person: 'me', rank: 1, wins: 1, games: 2 },
+              { person: 'a', rank: 3, wins: 0, games: 1 },
+              { person: 'c', rank: 3, wins: 0, games: 1 },
+            ],
+          },
+        },
+      },
+    });
+  } finally {
+    await db.disconnect();
+  }
+});
+
 test('a stranger cannot read a record its owner keeps to themself', async () => {
-  const { db, record } = await open();
+  const { db, record, leaderboard } = await open();
   try {
     await db.run(sql`INSERT INTO profile_privacy_settings (
       id, owner_id, account_private, profile_visibility, activity_visibility,
@@ -194,6 +269,12 @@ test('a stranger cannot read a record its owner keeps to themself', async () => 
     expect(await record.authorize?.(ctxFor(db, 'me'), { userId: 'me' })).toBe(
       true
     );
+    expect(
+      await leaderboard.authorize?.(ctxFor(db, 'stranger'), {
+        userId: 'me',
+        filter: { gameId: 'game-a', speed: 'blitz' },
+      })
+    ).toBe(false);
   } finally {
     await db.disconnect();
   }

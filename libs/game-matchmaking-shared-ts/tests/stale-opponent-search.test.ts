@@ -25,18 +25,16 @@ test('Stop clears an orphaned waiting search and preserves a newer search', asyn
     matchmakingWaiting,
   ]);
   const env = mutationEnvFor('guest', CASE_NOW_MS);
-  const stop = (searchId: string, environment = env) =>
+  const stop = (searchId: string) =>
     db.transaction(async (tx) => {
-      const wrapped = wrapMutationDb(tx, environment);
+      const wrapped = wrapMutationDb(tx, env);
       await stopFindingOpponentMutation.run(
-        { tx: wrapped.tx, env: environment },
+        { tx: wrapped.tx, env },
         { searchId, requestId: searchId }
       );
       return wrapped.getCapture();
     });
   try {
-    const { serverNow: _serverNow, ...local } = env;
-    await stop('old', local);
     await db.run(sql`INSERT INTO chess_opponent_searches
       (id, owner_id, search_id, standing, time_control, joined_at_ms)
       VALUES (${env.actorId}, ${env.actorId}, 'old', 'waiting', 'connect-four/10+5', ${CASE_NOW_MS - 3244197 * 1000})`);

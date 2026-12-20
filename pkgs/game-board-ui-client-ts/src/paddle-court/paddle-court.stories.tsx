@@ -6,12 +6,21 @@ const meta = {
   id: 'components-inputs-paddlecourt',
   title: 'Organisms/Games/Pong/Court',
   component: PaddleCourt,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'viewport-responsive'],
 } satisfies Meta;
 export default meta;
 
 export const States: StoryObj = {
   tags: ['viewport-responsive'],
   parameters: { controls: { disable: true } },
-  render: () => <Example />,
+  render: () => (
+    <div class="box h-dvh overflow-y-auto">
+      <Example />
+    </div>
+  ),
+};
+
+export const PausedSpectator: StoryObj = {
+  ...States,
+  render: () => <Example spectatorOnly />,
 };

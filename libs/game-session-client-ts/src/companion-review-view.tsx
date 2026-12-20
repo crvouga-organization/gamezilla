@@ -15,6 +15,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
@@ -47,7 +48,30 @@ type ReviewProps = {
 };
 
 export function reviewRead(review: CompanionReading): boolean {
-  return review.verdicts.length >= review.total;
+  return !review.retry && review.verdicts.length >= review.total;
+}
+
+export function CompanionReviewStatus(props: {
+  readonly review: CompanionReview;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <Show when={props.review.retry} keyed fallback={props.children}>
+      {(retry) => (
+        <Section purpose="reviewFindings">
+          <Narrative purpose="annotation" meaning="failure" update="urgent">
+            <Trans>Analysis failed. You can still replay the game.</Trans>
+          </Narrative>
+          <Action
+            purpose="alternative"
+            label={<Trans>Retry analysis</Trans>}
+            run={retry}
+            dataSet={{ testid: 'companion-review-retry' }}
+          />
+        </Section>
+      )}
+    </Show>
+  );
 }
 
 export function notableGrade(
@@ -63,9 +87,10 @@ function ownSide(review: CompanionReview): CompanionReviewSide | undefined {
 }
 
 function momentsLine(review: CompanionReview): string {
-  const count = keyMoments(review.verdicts, ownSide(review)?.side).length;
-  if (!reviewRead(review) || count === 0)
-    return t`Step through and I'll walk you through it.`;
+  const count = reviewRead(review)
+    ? keyMoments(review.verdicts, ownSide(review)?.side).length
+    : 0;
+  if (count === 0) return t`Step through and I'll walk you through it.`;
   return plural(count, {
     one: 'Step through with me — there is # key moment.',
     other: 'Step through with me — there are # key moments.',
@@ -144,12 +169,14 @@ function CompanionReviewLine(props: {
 }
 
 function CompanionReviewFigures(props: {
+  readonly covered: boolean;
   readonly analysis: ReviewProps;
 }): JSX.Element {
   return (
     <Section purpose="reviewFindings">
       <MoveAnalysis
         purpose="summary"
+        jumpEnabled={!props.covered}
         review={props.analysis.review}
         ply={props.analysis.ply}
         onSeek={props.analysis.onSeek}
@@ -160,7 +187,11 @@ function CompanionReviewFigures(props: {
 
 const REPORT_TEST_ID = 'companion-review-report';
 
-function ReportWords(props: { readonly analysis: ReviewProps }): JSX.Element {
+function ReportWords(props: {
+  readonly analysis: ReviewProps;
+  readonly opened: boolean;
+  readonly close: () => void;
+}): JSX.Element {
   return (
     <>
       <Guidance
@@ -178,6 +209,8 @@ function ReportWords(props: { readonly analysis: ReviewProps }): JSX.Element {
       />
       <MoveAnalysis
         purpose="report"
+        jumpEnabled={props.opened}
+        afterJump={props.close}
         review={props.analysis.review}
         ply={props.analysis.ply}
         onSeek={props.analysis.onSeek}
@@ -198,7 +231,11 @@ function CompanionReviewReport(
       dataSet={{ component: 'CompanionReviewReport', testid: REPORT_TEST_ID }}
     >
       <Section purpose="chapter">
-        <ReportWords analysis={props} />
+        <ReportWords
+          analysis={props}
+          opened={props.opened}
+          close={props.close}
+        />
         <Show when={reviewRead(props.review)}>
           <Action
             label={<Trans>Start review</Trans>}
@@ -221,9 +258,21 @@ export function CompanionReviewPanel(
 ): JSX.Element {
   const [open, setOpen] = createSignal(untrack(() => props.opened));
   return (
-    <>
+    <CompanionReviewStatus review={props.review}>
       <CompanionReviewLine analysis={props} covered={open()} />
-      <CompanionReviewFigures analysis={props} />
+      <CompanionReviewFigures analysis={props} covered={open()} />
+      <Show when={!open()}>
+        <Action
+          label={<Trans>View report</Trans>}
+          purpose="support"
+          scope="item"
+          run={() => {
+            props.onSeek(props.ply);
+            setOpen(true);
+          }}
+          dataSet={{ testid: 'companion-review-open' }}
+        />
+      </Show>
       <CompanionReviewReport
         review={props.review}
         ply={props.ply}
@@ -231,6 +280,6 @@ export function CompanionReviewPanel(
         opened={open()}
         close={() => setOpen(false)}
       />
-    </>
+    </CompanionReviewStatus>
   );
 }

@@ -75,9 +75,10 @@ function applyPlacement(args: PlacementCommit): void {
   if (decision.kind === 'place' && decision.armStart) {
     if (args.gatedSeedRef.current === seed) return;
     args.gatedSeedRef.current = seed;
-    const start = untrack(() => args.alreadyRated(decision.puzzleId))
-      ? Promise.resolve(true)
-      : args.gate.start(decision.puzzleId);
+    const kind = untrack(() => args.alreadyRated(decision.puzzleId))
+      ? 'repeat'
+      : 'rated';
+    const start = args.gate.start(decision.puzzleId, kind);
     void start.then((allowed) => {
       if (args.attemptSeed() !== seed) return;
       const wasLinked = decision.puzzleId === untrack(args.linked);
@@ -106,7 +107,6 @@ function applyPlacement(args: PlacementCommit): void {
 }
 
 type PuzzlePlacementInput = {
-  feed: Accessor<string>;
   myId: Accessor<string>;
   roomPuzzleId: Accessor<string | null>;
   roomReady: Accessor<boolean>;
@@ -178,7 +178,9 @@ function usePlacementCycle(
 ): void {
   createEffect(
     (): PlacementFacts | null =>
-      !args.roomReady() || state.ratingsLoading()
+      !args.roomReady() ||
+      state.ratingsLoading() ||
+      (args.canPick() && args.gate.isLoading())
         ? null
         : {
             active: state.activePuzzleId(),
@@ -295,15 +297,7 @@ function usePuzzlePlacement(args: PuzzlePlacementInput): PuzzlePlacement {
     poolReady: args.poolReady,
   });
 
-  const visit = useModeVisit();
-  const aside = useSetAside(
-    args.roomPuzzleId,
-    untrack(() =>
-      visit.configuring() && args.canPick() && args.roomPuzzleId() !== null
-        ? args.feed()
-        : null
-    )
-  );
+  const aside = useSetAside(args.roomPuzzleId);
   const board = createPlacementBoard(args, {
     alreadyRated,
     attemptSeed,
@@ -420,8 +414,7 @@ function useShownRoomPuzzle(): Accessor<string | null> {
 
 export function useDriverPlacement(
   myId: Accessor<string>,
-  poolReady: Accessor<boolean>,
-  feed: Accessor<string>
+  poolReady: Accessor<boolean>
 ): {
   canPick: Accessor<boolean>;
   gate: RatedStartGate;
@@ -439,7 +432,6 @@ export function useDriverPlacement(
   };
   const placement = usePuzzlePlacement({
     myId,
-    feed,
     roomPuzzleId: useShownRoomPuzzle(),
     roomReady: () =>
       roomSynced() ||

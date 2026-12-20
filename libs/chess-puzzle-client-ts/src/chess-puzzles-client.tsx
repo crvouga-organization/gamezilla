@@ -5,16 +5,76 @@ import {
   formatSanNotation,
 } from '@libs/chess-puzzle-shared-ts/chess-puzzle-notation';
 import { formatChessPuzzleThemeLabel } from '@libs/chess-puzzle-shared-ts/chess-puzzle-theme-label';
-import { CHESS_PUZZLE_THEMES } from '@libs/chess-puzzle-shared-ts/chess-puzzle-themes';
+import {
+  CHESS_PUZZLE_THEMES,
+  type ChessPuzzleTheme,
+} from '@libs/chess-puzzle-shared-ts/chess-puzzle-themes';
 import { puzzleCommentary } from '@libs/chess-puzzle-shared-ts/puzzle-commentary';
+import { lichessPuzzleSource } from '@libs/chess-puzzle-shared-ts/puzzle-records';
+import type { CatalogueLoadCopy } from '@libs/game-puzzle-client-ts/catalogue-load-client';
 import type {
   GamePuzzlesClient,
   PuzzleAttempt,
 } from '@libs/game-puzzle-client-ts/puzzle-client';
+import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
-import { chessCatalogueCopy } from './chess-catalogue-copy';
+
+const practiceThemes: readonly ChessPuzzleTheme[] = [
+  ...CHESS_PUZZLE_THEMES.filter(
+    (theme) => theme.endsWith('Mate') || theme.endsWith('Endgame')
+  ),
+  'fork',
+  'pin',
+  'skewer',
+  'doubleCheck',
+  'discoveredCheck',
+  'discoveredAttack',
+  'xRayAttack',
+  'attraction',
+  'deflection',
+  'capturingDefender',
+  'clearance',
+  'collinearMove',
+  'interference',
+  'intermezzo',
+  'zugzwang',
+  'trappedPiece',
+  'hangingPiece',
+  'underPromotion',
+  'promotion',
+  'enPassant',
+  'castling',
+  'attackingF2F7',
+  'advancedPawn',
+  'quietMove',
+  'sacrifice',
+  'defensiveMove',
+  'exposedKing',
+  'kingsideAttack',
+  'queensideAttack',
+  'mateIn1',
+  'mateIn2',
+  'mateIn3',
+  'mateIn4',
+  'mateIn5',
+];
+
+const chessCatalogueCopy: CatalogueLoadCopy = {
+  title: () => <Trans>Load chess puzzles</Trans>,
+  subtitle: () => (
+    <Trans>
+      Upload a missing Lichess file, then load its puzzles into this
+      environment.
+    </Trans>
+  ),
+  sourceName: lichessPuzzleSource.name,
+  fileLabel: () => <Trans>Lichess puzzle database</Trans>,
+  fileAccept: '.csv,.csv.zst,.zst,text/csv',
+  fileHint: () => <Trans>Choose a .csv or .csv.zst file.</Trans>,
+};
 
 export const ChessStudy = deferredComponent(
   () => import('./chess-study'),
@@ -45,6 +105,38 @@ function ChessPuzzleCompanion(props: {
   );
 }
 
+const openingFamilies = [
+  'Caro-Kann_Defense',
+  'English_Opening',
+  'Four_Knights_Game',
+  'French_Defense',
+  'Indian_Defense',
+  'Italian_Game',
+  'Kings_Gambit_Accepted',
+  'Queens_Pawn_Game',
+  'Ruy_Lopez',
+  'Scandinavian_Defense',
+  'Scotch_Game',
+  'Sicilian_Defense',
+  'Slav_Defense',
+];
+
+export const chessFeedThemes = {
+  choices: [
+    ...CHESS_PUZZLE_THEMES,
+    ...openingFamilies.map((name) => 'tag:' + name),
+  ],
+  label: (key: string) => {
+    if (!key.startsWith('tag:')) return formatChessPuzzleThemeLabel(key);
+    const name = key
+      .slice(4)
+      .replaceAll('_', ' ')
+      .replace(/^Kings /, 'King’s ')
+      .replace(/^Queens /, 'Queen’s ');
+    return t`Opening · ${name}`;
+  },
+};
+
 export const chessPuzzlesClient: GamePuzzlesClient = {
   supportsMoveBrowsing: true,
   Study: ChessStudy,
@@ -63,7 +155,7 @@ export const chessPuzzlesClient: GamePuzzlesClient = {
       viewingHistory: attempt.viewingHistory(),
     }),
   Companion: ChessPuzzleCompanion,
-  themes: { choices: CHESS_PUZZLE_THEMES, label: formatChessPuzzleThemeLabel },
+  themes: { ...chessFeedThemes, practice: practiceThemes },
   notation: {
     choices: CHESS_MOVE_NOTATIONS,
     format: (label, notation) =>

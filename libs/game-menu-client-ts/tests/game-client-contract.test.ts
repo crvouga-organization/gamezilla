@@ -13,8 +13,10 @@ import {
   history,
   parts,
   plain,
+  puzzlesPart,
   rules,
   turnAutomation,
+  withPuzzles,
 } from './game-client-contract-fixtures';
 
 test('a puzzle-only client needs its player and no turn-game presentation', () => {
@@ -63,10 +65,23 @@ const settings = {
 } as const;
 
 test("a game's settings are rows it declares; the menu offers them last", () => {
-  const game: GameClient = { ...client, settings };
+  const game: GameClient = {
+    ...parts,
+    shared: withPuzzles,
+    puzzles: puzzlesPart,
+    settings,
+  };
   expect(() => defineGameClient(game)).not.toThrow();
   const choices = gameChoices(game, () => true);
-  expect(choices.at(-1)?.screen).toBe(SHARED_GAME_SCREEN.settings);
+  expect(choices.map((choice) => choice.screen)).toEqual([
+    SHARED_GAME_SCREEN.matchmakingHome,
+    SHARED_GAME_SCREEN.vsHuman,
+    SHARED_GAME_SCREEN.vsBot,
+    SHARED_GAME_SCREEN.tournaments,
+    SHARED_GAME_SCREEN.puzzlesHome,
+    SHARED_GAME_SCREEN.historyHome,
+    SHARED_GAME_SCREEN.settings,
+  ]);
   expect(choices.at(-1)?.caption).toBe(settings.caption);
 });
 

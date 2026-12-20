@@ -2,6 +2,8 @@
 Feature: Queue moves while waiting for the other side
   When Alice is waiting for the other side to move, Alice wants to queue a
   premove, so the intended reply can follow without changing the position early.
+  In a live match the seat determines which pieces can be queued, even on a flipped board.
+  The board checks the reply against the new position before sending it.
 
   Rule: Enabled premoves preview a waiting-side move while its real piece stays put
 

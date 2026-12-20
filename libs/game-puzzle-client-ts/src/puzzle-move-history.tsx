@@ -10,6 +10,7 @@ import type { PuzzleMoveWriting } from './use-puzzle-notation';
 
 export type PuzzleMoveHistoryProps = {
   plies: readonly PuzzleHistoryPly[];
+  lineLength?: number;
   selectedSolveIdx: number;
   interactive: boolean;
   onSeek: (solveIdx: number) => void;
@@ -41,7 +42,7 @@ export function PuzzleMoveHistory(props: PuzzleMoveHistoryProps): JSX.Element {
   return (
     <PuzzleLine
       activity="review"
-      length={props.plies.length}
+      length={props.lineLength ?? props.plies.length}
       awaiting={props.awaiting === true}
       nav={props.nav}
     >

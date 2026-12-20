@@ -42,7 +42,8 @@ function after(cells: readonly string[]): string {
     const action = resolveBattleshipShot(
       encodeBattleshipPosition(actions),
       cell,
-      FLEETS
+      FLEETS,
+      'reveal-on-victory'
     );
     if (action === null) throw new Error(`Refused shot at ${cell}`);
     actions.push(action);
@@ -248,7 +249,7 @@ async function assertShotOutcome(
   }
   await expect(
     canvas.getByTestId('game-session-board-target-e6')
-  ).toHaveAccessibleName(wins ? 'E6: not fired at' : 'Queue a shot at E6');
+  ).toHaveAccessibleName(wins ? 'E6: open water' : 'Queue a shot at E6');
 }
 
 function shotJourney(
@@ -385,6 +386,51 @@ export const PendingShot: Story = {
   },
 };
 
+export const Salvo: Story = {
+  args: { position: encodeBattleshipPosition([], 'salvo') },
+  render(args) {
+    const [position, setPosition] = createSignal(untrack(() => args.position));
+    const state = () => decodeBattleshipPosition(position());
+    const board = merge(args, {
+      get position() {
+        return position();
+      },
+      get interactive() {
+        return state().turn === 'white' && !state().winner;
+      },
+      onAction: (proposal: string) => {
+        const action = resolveBattleshipShot(position(), proposal, FLEETS);
+        if (!action) return;
+        const next = battleshipRules.play(
+          position(),
+          action,
+          '',
+          state().actions
+        );
+        if (next) setPosition(next.position);
+      },
+    });
+    return renderGameTable(
+      { gameId: 'battleship', presentation: battleshipPresentation },
+      TWO_PLAYER_SIDES,
+      board,
+      {
+        parameters: {
+          table: {
+            get moves() {
+              return recorded(position());
+            },
+            get turn() {
+              return state().turn;
+            },
+            seatedMoves: false,
+          } satisfies GameTableStory,
+        },
+      }
+    );
+  },
+};
+
 export const Arcade: Story = {
   args: { position: encodeBattleshipPosition([], 'combo') },
   render(args) {
@@ -427,5 +473,28 @@ export const Arcade: Story = {
         },
       }
     );
+  },
+};
+
+export const NoTouch: Story = {
+  ...Salvo,
+  args: { position: encodeBattleshipPosition([], 'salvo-notouch') },
+};
+
+export const Radar: Story = {
+  ...Arcade,
+  async play({ canvasElement }) {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Radar 3×3' })
+    );
+    await userEvent.click(canvas.getByTestId('game-session-board-target-g2'));
+    advanceStoryTime(canvasElement, 1050);
+    await expect(
+      await canvas.findByText(/Radar at G2 · Occupied cells 3 of 9/)
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'Radar 3×3' })
+    ).toBeNull();
   },
 };

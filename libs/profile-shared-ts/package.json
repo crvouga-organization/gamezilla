@@ -27,7 +27,6 @@
     "@pkgs/sql-root-shared-ts": "workspace:*",
     "@pkgs/sync-engine-shared-ts": "workspace:*",
     "@pkgs/uuid-shared-ts": "workspace:*",
-    "unique-names-generator": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

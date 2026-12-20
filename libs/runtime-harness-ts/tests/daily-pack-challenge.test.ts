@@ -1,0 +1,84 @@
+import '@libs/harness-ts/preload';
+
+import { expect, test } from 'bun:test';
+import {
+  goBackInGame,
+  pickGame,
+} from '@libs/game-session-harness-ts/game-navigation';
+import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
+import { actorUi } from '@libs/harness-ts/actor-ui';
+import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
+import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { openHarness } from './open-app-harness';
+
+async function solveSokoban(
+  ui: Awaited<ReturnType<typeof actorUi>>,
+  witness: readonly string[]
+) {
+  const arrows = new Map<
+    string,
+    'arrowRight' | 'arrowLeft' | 'arrowDown' | 'arrowUp'
+  >([
+    ['r', 'arrowRight'],
+    ['l', 'arrowLeft'],
+    ['d', 'arrowDown'],
+    ['u', 'arrowUp'],
+  ] as const);
+  for (const move of witness) {
+    const key = arrows.get(move);
+    if (!key) throw new Error('Unknown Sokoban move');
+    await ui.get('sokoban-board').key(key);
+    await ui
+      .get('content-position-save-status')
+      .expect.text('Progress saved on this device.', { exact: false });
+  }
+}
+
+for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
+  test(`${gameId} opens the daily puzzle in its published pack and continues the same attempt`, async () => {
+    await using s = await openHarness();
+    const actor = 'alice';
+    await s.apply(signInWithGoogle, actor);
+    await s.apply(startSpace, actor);
+    await s.apply(pickGame, actor, gameId);
+    const ui = await s.read(actorUi, actor);
+    await ui.get(Handles.gameChoice('puzzle-library')).tap();
+    const daily = ui.get('content-daily-play');
+    await daily.expect.text('Play daily challenge');
+    const card = await ui.get('content-daily-challenge').text();
+    await daily.tap();
+    const board = ui.get('content-attempt');
+    await board.expect.visible();
+    const id = await board.attribute('data-attemptid');
+    expect(id).toBeTruthy();
+    const packId = await board.attribute('data-packrevisionid');
+    const sourceId = await board.attribute('data-sourceid');
+    const pack = packs.find((entry) =>
+      packId?.startsWith(`bundled:${gameId}:${entry.id}:`)
+    );
+    const puzzle = pack?.puzzles.find((entry) =>
+      sourceId?.startsWith(`bundled:${gameId}:${entry.id}:`)
+    );
+    if (!pack || !puzzle)
+      throw new Error(`Unknown daily pack item ${packId} / ${sourceId}`);
+    expect(card).toContain(pack.title);
+    expect(card).toContain(puzzle.title);
+    await s.apply(goBackInGame, actor);
+    await ui.get('game-back-confirm').tap();
+    await daily.expect.text('Continue daily challenge');
+    await daily.tap();
+    await board.expect.visible();
+    expect(await board.attribute('data-attemptid')).toBe(id);
+    if (gameId !== 'sokoban') return;
+    await solveSokoban(ui, puzzle.witness);
+    await ui.get('game-result-close').tap();
+    await s.apply(goBackInGame, actor);
+    await daily.expect.text('Play again');
+    expect(await ui.get('content-daily-challenge').text()).toContain('Solved');
+    await daily.tap();
+    await board.expect.visible();
+    expect(await board.attribute('data-sourceid')).toBe(sourceId);
+    expect(await board.attribute('data-attemptid')).not.toBe(id);
+  }, 120_000);
+}

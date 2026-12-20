@@ -3,25 +3,20 @@ import type {
   BundledPuzzlePack,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
 
-function lesson([
-  id,
-  title,
-  description,
-  definition,
-  width,
-  paths,
-  difficulty = 'Easy',
-]: [
-  string,
-  string,
-  string,
-  string,
-  number,
-  number[][],
-  string?,
-]): BundledPuzzle {
+export function lesson(
+  [id, title, description, definition, width, paths, difficulty = 'Easy']: [
+    string,
+    string,
+    string,
+    string,
+    number,
+    number[][],
+    string?,
+  ],
+  packId = 'numberlink-crossroads'
+): BundledPuzzle {
   return {
-    id: `numberlink-crossroads-${id}`,
+    id: `${packId}-${id}`,
     title,
     description,
     definition,

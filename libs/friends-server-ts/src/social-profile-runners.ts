@@ -24,16 +24,12 @@ import {
   type QueryCtx,
 } from '@pkgs/sync-engine-shared-ts/queries-types';
 import { isMissingRelation, rowsOrEmpty } from './missing-relation';
-import { haversineKm, privacyFromRow } from './social-privacy-db';
+import { privacyFromRow } from './social-privacy-db';
 
 type QueryDb = QueryCtx['db'];
 
 function strOrNull(v: unknown): string | null {
   return typeof v === 'string' && v.length > 0 ? v : null;
-}
-
-function numOrNull(v: unknown): number | null {
-  return typeof v === 'number' && Number.isFinite(v) ? v : null;
 }
 
 function asPlayStyle(raw: unknown): PlayStyle | null {
@@ -48,12 +44,10 @@ function asPlayStyle(raw: unknown): PlayStyle | null {
   return null;
 }
 
-function profileRowCte(viewerId: string, userId: string) {
+function profileRowCte(userId: string) {
   return sql`profile_row AS (
       SELECT p.username, p.created_at,
-        d.city, d.region, d.country, d.latitude_micros, d.longitude_micros, d.play_style,
-        vd.latitude_micros AS viewer_latitude_micros,
-        vd.longitude_micros AS viewer_longitude_micros,
+        d.city, d.region, d.country, d.play_style,
         ps.account_private, ps.profile_visibility, ps.location_visibility,
         ps.activity_visibility, ps.friends_visibility, ps.matches_visibility,
         ps.stats_visibility, ps.presence_visibility, ps.friend_requests_policy,
@@ -61,8 +55,6 @@ function profileRowCte(viewerId: string, userId: string) {
       FROM (SELECT 1 AS anchor) AS anchor
       LEFT JOIN profile AS p ON p.id = ${userId} AND p.deleted_at IS NULL
       LEFT JOIN profile_details AS d ON d.owner_id = ${userId} AND d.deleted_at IS NULL
-      LEFT JOIN profile_details AS vd
-        ON vd.owner_id = ${viewerId} AND vd.owner_id <> ${userId} AND vd.deleted_at IS NULL
       LEFT JOIN profile_privacy_settings AS ps ON ps.owner_id = ${userId} AND ps.deleted_at IS NULL
     )`;
 }
@@ -176,14 +168,14 @@ function matchTotalSql(userId: string) {
 function selfProfileSql(userId: string, includeMatches: boolean) {
   if (!includeMatches) {
     return sql`
-      WITH ${profileRowCte(userId, userId)}, ${ownFriendTotalCte(userId)}
+      WITH ${profileRowCte(userId)}, ${ownFriendTotalCte(userId)}
       SELECT profile_row.*, friend_total.cnt
       FROM profile_row AS profile_row
       CROSS JOIN friend_total AS friend_total
     `;
   }
   return sql`
-    WITH ${profileRowCte(userId, userId)}, ${ownFriendTotalCte(userId)},
+    WITH ${profileRowCte(userId)}, ${ownFriendTotalCte(userId)},
       ${userGamesCte(userId)}, ${matchTotalSql(userId)}
     SELECT profile_row.*, friend_total.cnt, match_total.total, match_total.wins
     FROM profile_row AS profile_row
@@ -199,7 +191,7 @@ function otherProfileSql(
 ) {
   if (!includeMatches) {
     return sql`
-      WITH ${profileRowCte(viewerId, userId)},
+      WITH ${profileRowCte(userId)},
         ${friendAndMutualTotalsCtes(viewerId, userId)},
         ${blockedAndFriendCtes(viewerId, userId)}
       SELECT profile_row.*, friend_total.cnt, mutual_total.mutual_count,
@@ -212,7 +204,7 @@ function otherProfileSql(
     `;
   }
   return sql`
-    WITH ${profileRowCte(viewerId, userId)},
+    WITH ${profileRowCte(userId)},
       ${friendAndMutualTotalsCtes(viewerId, userId)},
       ${blockedAndFriendCtes(viewerId, userId)},
       ${userGamesCte(userId)}, ${matchTotalSql(userId)}
@@ -285,8 +277,6 @@ const SHARED_DETAILS_KEYS = [
   'city',
   'region',
   'country',
-  'latitude_micros',
-  'longitude_micros',
   'play_style',
 ] as const;
 const SHARED_PRIVACY_KEYS = [
@@ -481,19 +471,9 @@ function computeDistanceAndLocation(args: {
     },
     locVis
   );
-  const showDist =
-    args.privacy.locationVisibility === 'city' && args.relation !== 'self';
-  const distanceKm = showDist
-    ? haversineKm(
-        numOrNull(args.row?.['viewer_latitude_micros']),
-        numOrNull(args.row?.['viewer_longitude_micros']),
-        numOrNull(args.row?.['latitude_micros']),
-        numOrNull(args.row?.['longitude_micros'])
-      )
-    : null;
   return {
     locationLabel: writtenText('placeName', locationLabel),
-    distanceKm,
+    distanceKm: null,
   };
 }
 
@@ -519,10 +499,12 @@ function buildProfileView(args: {
     privacy: args.privacy,
     row: args.row,
   });
-  const createdAt = args.row?.['created_at'];
+  const createdAt = args.blocked ? null : args.row?.['created_at'];
   return {
     userId: args.userId,
-    username: writtenText('username', args.row?.['username']),
+    username: args.blocked
+      ? null
+      : writtenText('username', args.row?.['username']),
     ...pub,
     ...loc,
     joinedAt:

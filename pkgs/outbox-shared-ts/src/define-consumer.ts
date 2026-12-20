@@ -104,6 +104,7 @@ export function defineOutboxConsumer<P, Prepared>(
     handler: async (txCtx, payload) => {
       const value = await prepare(
         {
+          ...(txCtx.eventId === undefined ? {} : { eventId: txCtx.eventId }),
           db: txAsPrepareDb(txCtx.tx),
           clock: txCtx.clock,
           createId: txCtx.createId,

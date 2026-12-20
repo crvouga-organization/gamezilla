@@ -11,3 +11,6 @@ bun.lock
 .vscode/
 .mcp.json
 opencode.json
+
+.cache/walkthroughs/
+.cache/walkthrough-browser/

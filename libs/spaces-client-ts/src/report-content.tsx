@@ -1,0 +1,82 @@
+import { blockUserMutation } from '@libs/friends-shared-ts/block-user-mutation';
+import type { ReportTarget } from '@libs/friends-shared-ts/report-target';
+import { useCan } from '@libs/permissions-client-ts/use-can';
+import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import { useCreateId } from '@pkgs/uuid-client-ts/solid';
+import { createSignal, Show } from 'solid-js';
+
+function useReportSubmission() {
+  const client = useMutationClient();
+  const id = useCreateId();
+
+  const [selected, setSelected] = createSignal<{
+    userId: string;
+    target: ReportTarget;
+  } | null>(null);
+  const submit = async () => {
+    const item = selected();
+    if (!item) throw new Error('Choose an item to report');
+    const result = await client.mutate(blockUserMutation, {
+      ...item,
+      report: 'content',
+      blockId: id(),
+    });
+    if (!result.ok) throw new Error(result.failures[0]?.message);
+  };
+  return { selected, setSelected, submit };
+}
+
+export function ReportContent(props: {
+  ownerId: string;
+  target: ReportTarget;
+}) {
+  const allowed = useCan(PERMISSION.friendsUse);
+  const { t } = useLingui();
+  const { selected, setSelected, submit } = useReportSubmission();
+  return (
+    <Show when={allowed() && props.ownerId.length > 0}>
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={t`Report`}
+        name={
+          props.target.kind === 'space'
+            ? t`Report space`
+            : t`Report puzzle or pack`
+        }
+        run={() => setSelected({ userId: props.ownerId, target: props.target })}
+        dataSet={{
+          testid: `report-${props.target.kind}-${props.target.contentId}`,
+        }}
+      />
+      <Change
+        consequence="destructive"
+        visible={selected() !== null}
+        title={<Trans>Report this content and block its creator?</Trans>}
+        message={
+          <Trans>
+            We automatically check the reported item. Blocking ends any
+            friendship and prevents new friend requests.
+          </Trans>
+        }
+        submitDataSet={{ testid: 'report-content-submit' }}
+        cancelDataSet={{ testid: 'report-content-cancel' }}
+        submitLabel={<Trans>Report and block</Trans>}
+        loadingLabel={<Trans>Queuing report and block request…</Trans>}
+        successTitle={<Trans>Report and block request queued</Trans>}
+        errorTitle={
+          <Trans>
+            Could not queue your request. Try again or block the player from
+            their profile.
+          </Trans>
+        }
+        operation={submit}
+        onClose={() => setSelected(null)}
+      />
+    </Show>
+  );
+}

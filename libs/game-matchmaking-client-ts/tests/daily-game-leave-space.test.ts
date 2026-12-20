@@ -15,6 +15,7 @@ function navigationInput(
     participant: true,
     searching: false,
     playing: true,
+    online: true,
     leaveAction: 'resign',
     manyPlayers: false,
     stop: mock(async () => undefined),
@@ -157,3 +158,18 @@ function checkSpectatorExit(
     expect(input.stop).not.toHaveBeenCalled();
   }
 }
+test('offline Back cannot abandon a search or live game, but still leaves a daily board', () => {
+  const daily = navigationInput({ online: false });
+  const live = {
+    ...daily,
+    game: { id: 'live', outcome: 'ongoing', time_control: 'fixture-game/5+0' },
+  } as const;
+  const waiting = { ...daily, searching: true, game: null };
+  expect(matchNavigationState(daily).phase).toBe('watching');
+  expect(matchNavigationState(live).phase).toBe('locked');
+  expect(matchNavigationState(waiting).phase).toBe('locked');
+  expect(matchNavigationState({ ...live, online: true }).phase).toBe('playing');
+  expect(matchNavigationState({ ...waiting, online: true }).phase).toBe(
+    'searching'
+  );
+});

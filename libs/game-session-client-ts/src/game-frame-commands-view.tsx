@@ -10,6 +10,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { createFrameChoices, FrameChoiceRow } from './game-frame-choice';
 import { recordPlayed } from './game-frame-moves-view';
+import { FrameUndoRequest } from './game-frame-undo-view';
 import type { FramePlayProps } from './game-session-screen-view';
 
 type Props = FramePlayProps;
@@ -70,12 +71,27 @@ function LookingCommands(props: {
   );
 }
 
-function EndingCommands(props: {
+function ConfirmedCommands(props: {
   readonly play: Props['play'];
   readonly onConfirm: Props['onConfirm'];
 }): JSX.Element {
   return (
     <Collection scope="topic">
+      <Show when={props.play.canTakeBack}>
+        <Entry
+          behavior="perform"
+          topic="decisionReplay"
+          title={
+            props.play.botTakeback ? (
+              <Trans>Undo my last move</Trans>
+            ) : (
+              <Trans>Undo last move</Trans>
+            )
+          }
+          run={() => props.onConfirm('takeback')}
+          dataSet={{ testid: 'game-session-takeback' }}
+        />
+      </Show>
       <Show when={props.play.canResign}>
         <Entry
           behavior="perform"
@@ -115,14 +131,17 @@ function MenuCommands(
   } & { readonly onDone?: (() => void) | undefined }
 ): JSX.Element {
   const choices = createFrameChoices(props.onDone);
-  const ending = (): boolean =>
-    props.session.play.canResign || props.session.play.canCancel;
+  const needsConfirmation = (): boolean =>
+    props.session.play.canTakeBack === true ||
+    props.session.play.canResign ||
+    props.session.play.canCancel;
   const looking = (): boolean =>
     recordPlayed(props.session.record) ||
     props.session.record?.history === true;
   return (
     <>
       {props.session.otherGame}
+      <FrameUndoRequest choices={choices} session={props.session} />
       <Show
         when={
           props.session.play.canOfferDraw || props.session.play.offerAgainLater
@@ -141,19 +160,41 @@ function MenuCommands(
           onOpenHistory={props.session.onOpenHistory}
         />
       </Show>
-      <Show when={ending()}>
-        <EndingCommands
+      <Show when={needsConfirmation()}>
+        <ConfirmedCommands
           play={props.session.play}
-          onConfirm={props.session.onConfirm}
+          onConfirm={(operation) => {
+            props.onDone?.();
+            props.session.onConfirm(operation);
+          }}
         />
       </Show>
     </>
   );
 }
 
+function commandBarPlay(play: Props['play']) {
+  switch (play.undo?.action) {
+    case 'request':
+      return { ...play, canTakeBack: true };
+    case 'answer':
+      return {
+        ...play,
+        sessionActions: [...play.sessionActions, 'approveUndo', 'declineUndo'],
+      };
+    case 'withdraw':
+      return {
+        ...play,
+        sessionActions: [...play.sessionActions, 'withdrawUndo'],
+      };
+    default:
+      return play;
+  }
+}
+
 export function sessionFacts(props: Props) {
   return {
-    play: props.play,
+    play: commandBarPlay(props.play),
     canFlip: !!props.canFlip,
     observing: props.viewerSide === null,
     accompanied: !!props.companion,

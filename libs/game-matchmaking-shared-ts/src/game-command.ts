@@ -13,7 +13,7 @@ import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { runLiveMatchCommand } from './live-match-command';
 import { isMatchIntentKind, type MatchDecision } from './match-intent';
-import { settleMultiplayerClock } from './multiplayer-clock';
+import { encodeTurnTime, settleMultiplayerClock } from './multiplayer-clock';
 import {
   multiplayerSpaceControl,
   requireMultiplayerDeviceControl,
@@ -165,6 +165,10 @@ export async function runGameCommand(
     repository.save(stored, decided, nowMs, {
       server: true,
       publish: ctx.env,
+      turnTime:
+        args.kind === 'move' && rules.turnsForPosition(stored.fen)
+          ? encodeTurnTime(stored, decided)
+          : undefined,
     }),
     repository.remember(
       ctx.env.actorId,

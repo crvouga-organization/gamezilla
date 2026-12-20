@@ -1,3 +1,8 @@
+import {
+  analyzeSokobanDeadlock,
+  type SokobanDeadlockReport,
+} from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import type {
   PuzzleChange,
   PuzzleContent,
@@ -5,7 +10,10 @@ import type {
   PuzzleMoveTarget,
   PuzzleValidation,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { validateSokobanDefinition } from './sokoban-definition';
+import {
+  sokobanCorrections,
+  validateSokobanDefinition,
+} from './sokoban-definition';
 import {
   applySokobanMove,
   decodeSokobanAction,
@@ -17,13 +25,20 @@ import {
 import { solveSokobanByPushes } from './sokoban-push-solver';
 import {
   shippedSokobanParMoves,
+  solveSokoban,
   solveSokobanOptimalMoves,
 } from './sokoban-solver';
 import { sokobanStarterPack } from './sokoban-starter-pack';
-import type {
-  SokobanBoard,
-  SokobanPosition,
-  Validation,
+import {
+  type Cell,
+  type SokobanBoard,
+  type SokobanDirection,
+  type SokobanIssue,
+  type SokobanPosition,
+  squareAt,
+  squareName,
+  stepCell,
+  type Validation,
 } from './sokoban-types';
 
 type Located = {
@@ -302,8 +317,7 @@ function moveTargetOf(
     : { moves: read.value.position.moves, optimalMoves };
 }
 
-function createSokobanPuzzleContent(): PuzzleContent {
-  const reader = readersFor();
+function createSokobanPuzzleContent(reader: Reader): PuzzleContent {
   let cachedWitnesses:
     | ReadonlyMap<string, ReadonlyMap<string, string>>
     | undefined;
@@ -326,4 +340,154 @@ function createSokobanPuzzleContent(): PuzzleContent {
   };
 }
 
-export const sokobanPuzzleContent: PuzzleContent = createSokobanPuzzleContent();
+const replayReader = readersFor();
+export const sokobanPuzzleContent = createSokobanPuzzleContent(replayReader);
+
+export type SokobanBoardSolvability =
+  | {
+      readonly status: 'incomplete';
+      readonly issues: readonly SokobanIssue[];
+    }
+  | {
+      readonly status: 'solvable';
+      readonly optimalMoves: number | null;
+      readonly moves: number;
+      readonly pushes: number;
+    }
+  | {
+      readonly status: 'unsolvable';
+      readonly deadlock: SokobanDeadlockReport | null;
+    }
+  | { readonly status: 'inconclusive' };
+
+function solveEditorFallback(
+  board: SokobanBoard,
+  maxExpansions: number
+): SokobanBoardSolvability {
+  const bfsCheck = solveSokoban(board, {
+    maxStates: Math.min(maxExpansions, 1_200),
+  });
+  if (bfsCheck.status === 'solved') {
+    return {
+      status: 'solvable',
+      optimalMoves: bfsCheck.actions.length,
+      moves: bfsCheck.actions.length,
+      pushes: 0,
+    };
+  }
+  return bfsCheck.status === 'unsolvable'
+    ? { status: 'unsolvable', deadlock: null }
+    : { status: 'inconclusive' };
+}
+
+export function checkSokobanBoardSolvability(
+  board: SokobanBoard,
+  options?: { readonly maxExpansions?: number }
+): SokobanBoardSolvability {
+  const issues = sokobanCorrections(board);
+  if (issues.length > 0 || board.worker === null)
+    return { status: 'incomplete', issues };
+
+  const start = initialSokobanPosition(board);
+  if (!start.valid) return { status: 'incomplete', issues: start.issues };
+  if (sokobanComplete(board, start.value))
+    return { status: 'solvable', optimalMoves: 0, moves: 0, pushes: 0 };
+
+  const deadlock = analyzeSokobanDeadlock(board, start.value);
+  if (deadlock.deadlocked) return { status: 'unsolvable', deadlock };
+
+  const maxExpansions = options?.maxExpansions ?? 4_000;
+  const pushSolved = solveSokobanByPushes(board, {
+    maxExpansions,
+    weight: 3,
+  });
+  if (pushSolved.status !== 'solved')
+    return solveEditorFallback(board, maxExpansions);
+
+  const optimalMoves =
+    board.crates.length <= 6
+      ? solveSokobanOptimalMoves(board, { maxExpansions: 2_500 })
+      : null;
+  return {
+    status: 'solvable',
+    optimalMoves,
+    moves: optimalMoves ?? pushSolved.moves.length,
+    pushes: pushSolved.pushes,
+  };
+}
+
+function pushDetail(
+  board: SokobanBoard,
+  from: Cell,
+  direction: SokobanDirection
+) {
+  const to = stepCell(from, direction);
+  return {
+    from: squareName(from),
+    to: squareName(to),
+    leftGoal: squareAt(board, from) === 'goal',
+    reachedGoal: squareAt(board, to) === 'goal',
+  };
+}
+
+export function sokobanReplay(
+  definition: string,
+  state: string,
+  actions: readonly string[] | undefined
+) {
+  if (!actions?.length) return null;
+  const saved = replayReader.position(definition, state);
+  if (!saved.valid) return null;
+  const { board, position } = saved.value;
+  if (position.moves !== actions.length || !sokobanComplete(board, position))
+    return null;
+  return replayMoves(board, position, actions);
+}
+
+function replayMoves(
+  board: SokobanBoard,
+  saved: SokobanPosition,
+  actions: readonly string[]
+) {
+  const start = initialSokobanPosition(board);
+  if (!start.valid) return null;
+  let position = start.value;
+  const positions = [position];
+  const directions: SokobanDirection[] = [];
+  const pushes: { move: number; detail: ReturnType<typeof pushDetail> }[] = [];
+  for (const action of actions) {
+    const direction = decodeSokobanAction(action);
+    if (!direction.valid) return null;
+    const next = applySokobanMove(board, position, direction.value);
+    if (!next.valid) return null;
+    directions.push(direction.value);
+    if (next.value.pushes > position.pushes) {
+      pushes.push({
+        move: next.value.moves,
+        detail: pushDetail(board, next.value.worker, direction.value),
+      });
+    }
+    position = next.value;
+    positions.push(position);
+  }
+  if (encodeSokobanPosition(position) !== encodeSokobanPosition(saved))
+    return null;
+  return {
+    moves: position.moves,
+    pushes: position.pushes,
+    directions: Object.freeze(directions),
+    frame(step: number) {
+      const current = present(positions[step], 'saved Sokoban move');
+      const latest = pushes[current.pushes - 1];
+      const push = latest?.move === step ? latest.detail : undefined;
+      return {
+        board: { ...board, worker: current.worker, crates: current.crates },
+        moves: current.moves,
+        pushes: current.pushes,
+        push,
+        previousPush: push ? pushes[current.pushes - 2]?.move : latest?.move,
+        nextPush: pushes[current.pushes]?.move,
+      };
+    },
+  };
+}

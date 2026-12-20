@@ -107,6 +107,28 @@
   outline: var(--ui-space-hairline) solid var(--word-gold);
   outline-offset: -1px;
 }
+.cell[data-cursor] {
+  outline: var(--ui-ring-band) solid var(--ui-color-focus-ring);
+  outline-offset: -2px;
+  z-index: 2;
+}
+.cell[data-cursor="across"]::after,
+.cell[data-cursor="down"]::after {
+  position: absolute;
+  inset-inline-end: 6%;
+  inset-block-start: 4%;
+  font-size: 32cqi;
+  font-weight: var(--ui-font-weight-bold);
+  line-height: 1;
+  color: var(--ui-color-focus-ring);
+  pointer-events: none;
+}
+.cell[data-cursor="across"]::after {
+  content: "→";
+}
+.cell[data-cursor="down"]::after {
+  content: "↓";
+}
 .cell:focus-visible {
   outline: 2px solid var(--ui-color-board-card-face);
   outline-offset: 0;

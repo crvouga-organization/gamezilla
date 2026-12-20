@@ -1,12 +1,14 @@
 // @io-wall-ok filesystem process
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { posix, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import ts from 'typescript';
 import { isStorybookSource } from '../storybook/entrypoints';
 import { visualScenarios } from '../storybook/scenarios';
 import { storyContract } from './storybook-contracts';
 import {
+  affectedStories,
   componentTargets,
   lazyImports,
   moduleId,
@@ -62,6 +64,7 @@ const stories = all.filter((f) =>
   /(?:pkgs|libs)\/[^/]+-client-ts\/src\/.+\.stories\.tsx$/.test(f)
 );
 type IndexedStory = {
+  exportName?: string;
   id: string;
   type: string;
   title: string;
@@ -75,6 +78,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isIndexedStory(value: unknown): value is IndexedStory {
   return (
     isRecord(value) &&
+    (value['exportName'] === undefined ||
+      typeof value['exportName'] === 'string') &&
     typeof value['id'] === 'string' &&
     typeof value['type'] === 'string' &&
     typeof value['title'] === 'string' &&
@@ -283,7 +288,16 @@ for (const story of stories) {
     errors.push(
       `${relative}: colocate this story with ${production.implementation}, and its component styles.`
     );
-  if (!contract.exports.length || !indexedCoverage([story]).length)
+  const indexed = new Set(
+    indexedCoverage([story]).map((entry) => entry.exportName)
+  );
+  for (const name of contract.exports) {
+    if (!indexed.has(name))
+      errors.push(
+        `${relative}: ${name} is missing from the Storybook index. Check the export and rebuild Storybook.`
+      );
+  }
+  if (!contract.exports.length || !indexed.size)
     errors.push(
       `${relative}: missing usable CSF story exports. Fix the exports and rebuild Storybook.`
     );
@@ -330,6 +344,18 @@ const report = {
 };
 const out = resolve(root, harness, '.cache');
 mkdirSync(out, { recursive: true });
+const { values } = parseArgs({
+  options: { 'changed-list': { type: 'string' } },
+});
+if (values['changed-list']) {
+  const changes = readFileSync(values['changed-list'], 'utf8')
+    .split('\0')
+    .filter(Boolean);
+  writeFileSync(
+    resolve(out, 'affected-stories.nul'),
+    affectedStories(changes, reached).join('\0')
+  );
+}
 writeFileSync(
   resolve(out, 'storybook-coverage.json'),
   `${JSON.stringify(report, null, 2)}\n`
@@ -339,7 +365,7 @@ writeFileSync(
   `# Storybook coverage\n\n${entries.length} component exports; ${stories.length} story files.\n\n| Category | Component | Implementation | Stories | Tests | Source JSDoc |\n| --- | --- | --- | --- | --- | --- |\n${entries.map((entry) => `| ${entry.category} | ${entry.name} | ${entry.implementation} | ${entry.storyIds.length} | ${entry.tests.length} | ${entry.documented ? 'yes' : 'no'} |`).join('\n')}\n\n${errors.join('\n')}\n`
 );
 process.stdout.write(
-  `${entries.length} UI exports, ${stories.length} story files, ${errors.length} violations\n`
+  `${entries.length} UI exports, ${stories.length} story files, ${report.visualScenarios} scenarios, ${errors.length} violations\n`
 );
 for (const error of errors) console.error(error);
 if (errors.length) process.exitCode = 1;

@@ -26,6 +26,17 @@ export type Decision = {
   readonly policyVersion: string;
 };
 
+export function isDecision(value: unknown): value is Decision {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'allowed' in value &&
+    typeof value.allowed === 'boolean' &&
+    'policyVersion' in value &&
+    typeof value.policyVersion === 'string'
+  );
+}
+
 const UNLOCK_SEPARATOR = '#';
 
 function unlockRefFor(

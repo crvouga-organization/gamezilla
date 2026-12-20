@@ -129,6 +129,7 @@ export function libraryView(state: PuzzlePacksHomeScreenViewProps) {
       personalDenial={state.personalDenial}
       drafts={state.drafts}
       attempts={state.attempts}
+      bookmarks={state.bookmarks}
       playtests={state.playtests}
       published={state.published}
       more={state.more}

@@ -3,14 +3,19 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   decodeQuoridor,
   encodeQuoridor,
+  legalQuoridorActions,
   newQuoridor,
+  pawnMoves,
   playQuoridor,
+  quoridorCellName,
   quoridorDistance,
 } from '../src/quoridor';
 import {
+  routeMargins,
   routePreview,
   routeSquares,
   trialAction,
+  trialExample,
   trialRounds,
   trialStart,
 } from '../src/quoridor-training';
@@ -28,7 +33,15 @@ test('route overlays include equal alternatives, reject crossings and leave save
   expect(quoridorDistance(tied, 0)).toBe(9);
 });
 
-for (const mode of ['classic', 'hill'] as const) {
+for (const mode of ['classic', 'four', 'hill'] as const) {
+  test(mode + ' requires a winning jump in one turn', () => {
+    const start = trialStart(mode, 'finish');
+    const play = (move: string) =>
+      trialAction(start, 'finish', encodeQuoridor(start), move);
+    expect(play(mode === 'hill' ? 'd3' : 'e6')).toBeNull();
+    const final = present(play(mode === 'hill' ? 'e5' : 'e9'), 'winning jump');
+    expect(decodeQuoridor(final).winner).toBe(0);
+  });
   test(
     mode +
       ' detour accepts multiple solutions only if other distances stay fixed',
@@ -56,7 +69,11 @@ for (const mode of ['classic', 'hill'] as const) {
         expect(play(initial, 'undo')).toBeNull();
         const defense = mode === 'hill' ? 'd5v e4 e5' : 'e1h d8 d9';
         const race =
-          mode === 'hill' ? 'e2 e3 d3 d4 e5' : 'e2 e3 e4 d1h e6 e7 e8 e9';
+          mode === 'hill'
+            ? 'e2 e3 d3 d4 e5'
+            : mode === 'four'
+              ? 'e2 e3 e4 e5 e7 e8 e9'
+              : 'e2 e3 e4 d1h e6 e7 e8 e9';
         if (trial === 'defense')
           expect(play(initial, mode === 'hill' ? 'e4' : 'd8')).toBeNull();
         let pos = initial;
@@ -76,3 +93,119 @@ for (const mode of ['classic', 'hill'] as const) {
     );
   }
 }
+
+for (const mode of ['classic', 'four', 'hill'] as const) {
+  test(mode + ' accepts both straight and diagonal jump finishes', () => {
+    const start = trialStart(mode, 'jump');
+    const initial = encodeQuoridor(start);
+    const solutions: string[] = [];
+    for (const action of legalQuoridorActions(start)) {
+      const round = present(
+        trialAction(start, 'jump', initial, action),
+        'first turn'
+      );
+      const next = decodeQuoridor(round);
+      expect(next.winner).toBeNull();
+      expect(trialAction(start, 'jump', round, 'undo')).toBe(initial);
+      for (const landing of pawnMoves(next).map((cell) =>
+        quoridorCellName(cell, next.size)
+      )) {
+        const after = present(playQuoridor(next, landing), 'legal landing');
+        const result = trialAction(start, 'jump', round, landing);
+        if (after.winner === 0) {
+          expect(result).toBe(encodeQuoridor(after));
+          solutions.push(action + ' ' + landing);
+        } else expect(result).toBeNull();
+      }
+    }
+    expect(solutions.sort()).toEqual(
+      mode === 'hill' ? ['d4 e5', 'e3 e5'] : ['d8 e9', 'e7 e9']
+    );
+  });
+
+  for (const trial of [
+    'race',
+    'defense',
+    'detour',
+    'jump',
+    'finish',
+    'parity',
+    'trap',
+  ] as const) {
+    if (trial === 'trap' && mode === 'hill') continue;
+    test(
+      mode + ' ' + trial + ' example shows each legal ply through the goal',
+      () => {
+        const start = trialStart(mode, trial);
+        const frames = trialExample(start, trial);
+        expect(frames[0]).toEqual(start);
+        for (const [i, before] of frames.slice(0, -1).entries()) {
+          const next = present(frames[i + 1], 'next frame');
+          expect(
+            playQuoridor(before, present(next.actions.at(-1), 'action'))
+          ).toEqual(next);
+        }
+        const end = present(frames.at(-1), 'last frame');
+        if (trial === 'detour' || trial === 'trap') {
+          expect(end.walls).toHaveLength(start.walls.length + 1);
+          const delays = start.pawns.map(
+            (_, seat) =>
+              quoridorDistance(end, seat) - quoridorDistance(start, seat)
+          );
+          const target = trial === 'trap' ? 3 : 2;
+          expect(delays).toEqual(
+            mode === 'hill'
+              ? [0, 0, 4, 0]
+              : mode === 'classic'
+                ? [0, target]
+                : [0, 0, target, 0]
+          );
+        } else expect(end.winner).toBe(0);
+      }
+    );
+  }
+}
+for (const mode of ['classic', 'four', 'hill'] as const) {
+  test(mode + ' wins the tied race only by finishing within two turns', () => {
+    const start = trialStart(mode, 'parity');
+    expect(quoridorDistance(start, 0)).toBe(2);
+    expect(quoridorDistance(start, mode === 'classic' ? 1 : 2)).toBe(2);
+    const second = present(
+      trialAction(
+        start,
+        'parity',
+        encodeQuoridor(start),
+        mode === 'hill' ? 'e4' : 'd8'
+      ),
+      'advance'
+    );
+    expect(
+      trialAction(start, 'parity', second, mode === 'hill' ? 'e3' : 'd7')
+    ).toBeNull();
+    const end = present(
+      trialAction(start, 'parity', second, mode === 'hill' ? 'e5' : 'd9'),
+      'finish'
+    );
+    expect(decodeQuoridor(end).winner).toBe(0);
+  });
+  if (mode !== 'hill')
+    test(mode + ' corridor forces North back three steps', () => {
+      const start = trialStart(mode, 'trap');
+      const solve = (move: string) =>
+        trialAction(start, 'trap', encodeQuoridor(start), move);
+      expect(solve('a1h')).toBeNull();
+      expect(solve('e5h')).not.toBeNull();
+    });
+}
+
+test('route history measures South against the closest opponent', () => {
+  for (const mode of ['classic', 'four', 'hill'] as const) {
+    const start = newQuoridor(mode, { size: 5, walls: 2 });
+    const south = present(playQuoridor(start, 'c2'), 'South');
+    const rival = present(
+      playQuoridor(south, mode === 'classic' ? 'c4' : 'b3'),
+      'rival'
+    );
+    expect(routeMargins(rival)).toEqual([0, 1, 0]);
+  }
+});

@@ -61,8 +61,14 @@ function ownTurns(accompanied: Accompanied): number {
   return Math.ceil(lastOwnPly(accompanied) / accompanied.game.sides.length);
 }
 
-function positionKey({ game }: Accompanied): string {
-  return `${game.id}:${game.moves.length}`;
+function lineKey(game: GameSession): string {
+  return game.rewound
+    ? `${game.id}:undo:${game.revision - game.moves.length}`
+    : game.id;
+}
+
+function positionKey({ game }: Accompanied, ply = game.moves.length): string {
+  return `${lineKey(game)}:${ply}`;
 }
 
 function myTurn({ game, side }: Accompanied): boolean {
@@ -79,13 +85,11 @@ const ARRIVING: FrameCompanion = {
   onHint: () => undefined,
 };
 
-function useLoadedCompanion(accompanied: Accessor<Accompanied | null>): {
-  readonly guide: Accessor<GameCompanion | null>;
-  readonly expected: Accessor<boolean>;
-} {
+function useLoadedCompanion(accompanied: Accessor<Accompanied | null>) {
   const presentation = useGamePresentation();
-  const [companion, setCompanion] = createSignal<GameCompanion | null>(null);
-  const [failed, setFailed] = createSignal(false);
+  const [companion, setCompanion] = createSignal<
+    GameCompanion | 'failed' | null
+  >(null);
   const taught = createMemo(
     () => {
       const found = accompanied();
@@ -96,49 +100,46 @@ function useLoadedCompanion(accompanied: Accessor<Accompanied | null>): {
   createEffect(taught, (game) => {
     let left = false;
     setCompanion(null);
-    setFailed(false);
     game?.companion?.().then(
       (loaded) => {
         if (!left) setCompanion(loaded);
       },
       () => {
-        if (!left) setFailed(true);
+        if (!left) setCompanion('failed');
       }
     );
     return () => {
       left = true;
     };
   });
-  const expected = (): boolean =>
-    taught()?.companion !== undefined && !failed();
-  return { guide: companion, expected };
+  return { taught, companion };
 }
 
 function samePosition(a: Guided | null, b: Guided | null): boolean {
+  if (!a || !b) return a === b;
   return (
-    a?.game.id === b?.game.id &&
-    a?.game.fen === b?.game.fen &&
-    a?.side === b?.side &&
-    a?.game.moves.length === b?.game.moves.length &&
-    a?.guide === b?.guide
+    positionKey(a) === positionKey(b) &&
+    a.game.fen === b.game.fen &&
+    a.side === b.side &&
+    a.guide === b.guide
   );
 }
 
 function tookHint(found: Accompanied, hint: Hint | null): boolean {
+  const before = lastOwnPly(found) - 1;
   return (
-    hint !== null &&
+    hint?.at === positionKey(found, before) &&
     !fullyShown(hint) &&
-    found.game.moves[lastOwnPly(found) - 1]?.uci === hint.suggestion.action
+    found.game.moves[before]?.uci === hint.suggestion.action
   );
 }
 
 function reviewMove(
   timers: ReturnType<typeof useTimers>,
   rules: ReturnType<typeof useTurnGames>,
-  found: Guided,
+  { game, side, guide, retained }: Guided & { readonly retained: number },
   done: (verdicts: MoveVerdict[]) => void
 ) {
-  const { game, side, guide } = found;
   return readAfter(timers, SETTLE_MS, () => {
     const turns = rules.turnsForPosition(game.fen);
     const played = game.moves.map((move) => move.uci);
@@ -148,16 +149,40 @@ function reviewMove(
       guide.review({
         moves: turns?.moves(game.fen, '', played) ?? [],
         viewer: side,
-        from: Math.max(0, played.length - game.sides.length),
+        from: Math.max(retained, played.length - game.sides.length),
         quick: true,
       }),
       (verdict) => verdicts.push(verdict),
-      () => done(verdicts)
+      (complete) => done(complete ? verdicts : [])
     );
   });
 }
 
-type Observation = CompanionResponse & { readonly at: string };
+type Observation = CompanionResponse & {
+  readonly at: string;
+  readonly line: string;
+};
+
+type PastLines = Map<string, PastLines>;
+
+function rememberLine(lines: PastLines, game: GameSession): void {
+  let branch = lines;
+  for (const { uci } of game.moves) {
+    const next = branch.get(uci) ?? new Map<string, PastLines>();
+    branch.set(uci, next);
+    branch = next;
+  }
+}
+
+function sharedPlies(lines: PastLines, game: GameSession): number {
+  let branch = lines;
+  for (const [ply, { uci }] of game.moves.entries()) {
+    const next = branch.get(uci);
+    if (!next) return ply;
+    branch = next;
+  }
+  return game.moves.length;
+}
 
 function useCompanionSession(
   guided: Accessor<Guided | null>,
@@ -168,14 +193,26 @@ function useCompanionSession(
   const rules = useTurnGames();
   const [said, setSaid] = createSignal<Observation | null>(null);
   const session = new CompanionSession(store, encouragement);
-  let talkingOf = '';
+  let previous: GameSession | undefined;
+  const pastLines: PastLines = new Map();
+  const say = (found: Guided, words: CompanionResponse | null): void => {
+    setSaid(
+      words && { ...words, at: positionKey(found), line: lineKey(found.game) }
+    );
+  };
   const meet = (found: Guided): void => {
-    if (talkingOf === found.game.id) return;
-    talkingOf = found.game.id;
+    const { game } = found;
+    const prior = previous;
+    previous = game;
+    if (prior && lineKey(prior) === lineKey(game)) return;
+    if (prior?.id !== game.id) pastLines.clear();
+    if (game.rewound)
+      rememberLine(pastLines, prior?.id === game.id ? prior : game);
     const greeting =
-      lastOwnPly(found) === 0 ? found.guide.greet(store.read().habits) : null;
-    const opening = session.begin(found.game.id, greeting);
-    setSaid(opening ? { ...opening, at: positionKey(found) } : null);
+      !game.rewound && lastOwnPly(found) === 0
+        ? found.guide.greet(store.read().habits)
+        : null;
+    say(found, session.begin(game.id, greeting));
   };
   const judge = (found: Guided, verdicts: readonly MoveVerdict[]): void => {
     if (!samePosition(found, untrack(guided))) return;
@@ -189,15 +226,14 @@ function useCompanionSession(
       foundHint: tookHint(found, untrack(hint)),
     });
     if (heard === 'nothing new') return;
-    setSaid(
-      heard === 'nothing to say' ? null : { ...heard, at: positionKey(found) }
-    );
+    say(found, heard === 'nothing to say' ? null : heard);
   };
   createEffect(guided, (found) => {
     if (found === null) return undefined;
     meet(found);
-    if (found.game.moves.length === 0) return undefined;
-    return reviewMove(timers, rules, found, (verdicts) =>
+    const retained = sharedPlies(pastLines, found.game);
+    if (found.game.moves.length === retained) return undefined;
+    return reviewMove(timers, rules, { ...found, retained }, (verdicts) =>
       judge(found, verdicts)
     );
   });
@@ -228,33 +264,37 @@ function needsExactMatch(topic: string): boolean {
 
 function hintLine(hint: Hint, facts: CompanionFacts): Line {
   const message = hint.suggestion.steps[hint.step] ?? '';
+  const key = `${hint.at}:hint:${hint.step}`;
+  const revealed = fullyShown(hint);
   return {
     message,
     prompt: {
       scope: 'bot',
-      key: `${hint.at}:hint:${hint.step}`,
+      key,
       message,
       exactOnly: hint.step > 0,
-      query: { concept: 'hint', revealed: fullyShown(hint), ...facts },
+      query: { concept: 'hint', revealed, ...facts },
     },
-    contextKey: `${hint.at}:hint:${hint.step}`,
-    mood: fullyShown(hint) ? 'pleased' : (HINT_MOODS[hint.step] ?? 'curious'),
+    contextKey: key,
+    mood: revealed ? 'pleased' : (HINT_MOODS[hint.step] ?? 'curious'),
   };
 }
 
 function saidLine(found: Guided, said: Observation): Line {
   const { message, mood, topic, verdict } = said;
+  const at = positionKey(found);
+  const contextKey = `${said.at}:${topic}`;
   return {
     message,
     mood,
-    contextKey: `${said.at}:${topic}`,
+    contextKey,
     prompt: {
       scope: 'bot',
-      key: `${positionKey(found)}:${said.at}:${topic}`,
+      key: `${at}:${contextKey}`,
       message,
       exactOnly: needsExactMatch(topic),
       query:
-        said.at !== positionKey(found)
+        said.at !== at
           ? { concept: 'observing' }
           : (said.speech ?? { concept: 'gameStarted', ...found.facts }),
       focus: said.cells ? { cells: said.cells } : undefined,
@@ -267,7 +307,7 @@ function outlookLine({ game, side, guide }: Guided): Line {
   const outlook = guide.outlook(game.fen, side);
   return {
     ...standingWords(outlook, game.id, ownTurns({ game, side })),
-    contextKey: `${game.id}:${outlook.topic}`,
+    contextKey: `${lineKey(game)}:${outlook.topic}`,
     prompt: {
       scope: 'bot',
       key: `${positionKey({ game, side })}:${outlook.topic}`,
@@ -326,19 +366,19 @@ function useHinting(guided: Accessor<Guided | null>) {
 
 export function useLiveCompanion(model: AccompaniedModel) {
   const accompanied = createMemo(() => accompaniedGame(model));
-  const loading = useLoadedCompanion(accompanied);
+  const { taught, companion } = useLoadedCompanion(accompanied);
   const memory = useCompanionMemory();
-  const presentation = useGamePresentation();
   const guided = createMemo(
     (): Guided | null => {
       const found = accompanied();
-      const guide = loading.guide();
-      if (found === null || guide === null || !memory.ready()) return null;
-      const id = presentation(found.game.fen).id;
+      const guide = companion();
+      const game = taught();
+      if (!found || !game || !guide || guide === 'failed' || !memory.ready())
+        return null;
       return {
         ...found,
         guide,
-        facts: sessionCompanionFacts(found.game, found.side, id),
+        facts: sessionCompanionFacts(found.game, found.side, game.id),
       };
     },
     { equals: samePosition }
@@ -347,7 +387,9 @@ export function useLiveCompanion(model: AccompaniedModel) {
   const said = useCompanionSession(guided, asked, memory);
   const spoken = (found: Guided): Line => {
     const words = said();
-    return words === null ? outlookLine(found) : saidLine(found, words);
+    return words?.line === lineKey(found.game)
+      ? saidLine(found, words)
+      : outlookLine(found);
   };
   const line = (found: Guided): Line => {
     const given = hint();
@@ -366,7 +408,7 @@ export function useLiveCompanion(model: AccompaniedModel) {
           canHint: myTurn(found) && !fullyShown(hint()),
           onHint: ask,
         };
-      return loading.expected() ? ARRIVING : null;
+      return taught()?.companion && companion() !== 'failed' ? ARRIVING : null;
     }),
     pointed: (): string | null => {
       const given = hint();

@@ -16,16 +16,11 @@ import {
 
 export { placementOf, scorePlacement } from './word-tiles-relay';
 
-import {
-  CELL_COUNT,
-  CENTER_CELL,
-  cellName,
-  neighbours,
-} from './word-tiles-board';
+import { cellName, layoutValid, neighbours, sizeFor } from './word-tiles-board';
 import { lexiconIdentity, loadedLexicon } from './word-tiles-lexicon';
 import { generateMoves } from './word-tiles-moves';
 import { boardIsEmpty, isOccupied, wordCells } from './word-tiles-placement';
-import { RULESET } from './word-tiles-ruleset';
+
 import { BLANK, TILE_KINDS, TILES } from './word-tiles-tiles';
 
 export type WordTilesPuzzle = {
@@ -76,19 +71,19 @@ export function readPuzzle(text: string): Decoded<WordTilesPuzzle> {
   return shapeOf(text);
 }
 
-function isRulesetId(value: unknown): value is typeof RULESET.id {
-  return value === RULESET.id;
+function isRulesetId(value: unknown): value is string {
+  return typeof value === 'string' && layoutValid(value);
 }
 
 function isKnownLexicon(value: unknown): value is string {
   return typeof value === 'string' && lexiconIdentity(value) !== null;
 }
 
-function isBoardText(value: unknown): value is string {
+function isBoardText(value: unknown, ruleset: string): value is string {
   return (
     typeof value === 'string' &&
     /^[.A-Za-z]+$/.test(value) &&
-    value.length === CELL_COUNT
+    value.length === sizeFor(ruleset) ** 2
   );
 }
 
@@ -145,7 +140,8 @@ function checkedFields(
       'lexicon-unknown',
       'This puzzle uses a word list this app does not have. Update the app.'
     );
-  if (!isBoardText(board)) return issue('board', 'The board cannot be read.');
+  if (!isBoardText(board, ruleset))
+    return issue('board', 'The board cannot be read.');
   if (!isRackText(rack))
     return issue(
       'rack',
@@ -177,12 +173,13 @@ export function withinInventory(puzzle: WordTilesPuzzle): boolean {
 }
 
 function connectedThroughCentre(board: string): boolean {
-  if (!isOccupied(board, CENTER_CELL)) return false;
-  const seen = new Set([CENTER_CELL]);
-  const queue = [CENTER_CELL];
-  for (let step = 0; step < CELL_COUNT && queue.length > 0; step++) {
+  const center = Math.floor(board.length / 2);
+  if (!isOccupied(board, center)) return false;
+  const seen = new Set([center]);
+  const queue = [center];
+  for (let step = 0; step < board.length && queue.length > 0; step++) {
     const next = present(queue.pop(), 'queue.pop()');
-    for (const n of neighbours(next))
+    for (const n of neighbours(next, Math.sqrt(board.length)))
       if (isOccupied(board, n) && !seen.has(n)) {
         seen.add(n);
         queue.push(n);
@@ -196,7 +193,7 @@ function boardUnknownWords(puzzle: WordTilesPuzzle): readonly string[] | null {
   const lexicon = loadedLexicon(puzzle.lexicon);
   if (lexicon === null) return null;
   const words = new Set<string>();
-  for (let cell = 0; cell < CELL_COUNT; cell++) {
+  for (let cell = 0; cell < puzzle.board.length; cell++) {
     if (!isOccupied(puzzle.board, cell)) continue;
     for (const direction of ['across', 'down'] as const) {
       const run = wordCells(puzzle.board, cell, direction);
@@ -330,6 +327,7 @@ function solve(definition: string): PuzzleSolution {
   const search = generateMoves({
     board: puzzle.board,
     rack: ids,
+    ruleset: puzzle.ruleset,
     trie: lexicon.trie,
     budget: 400_000,
   });
@@ -339,7 +337,10 @@ function solve(definition: string): PuzzleSolution {
       ? { status: 'unsolvable' }
       : { status: 'inconclusive' };
   const action = `play:${best.tiles
-    .map((t) => `${cellName(t.cell)}=${ids.indexOf(t.tile)}${t.assigned ?? ''}`)
+    .map(
+      (t) =>
+        `${cellName(t.cell, Math.sqrt(puzzle.board.length))}=${ids.indexOf(t.tile)}${t.assigned ?? ''}`
+    )
     .join('.')}`;
   return {
     status: 'solved',
@@ -359,6 +360,7 @@ function relayHint(puzzle: WordTilesPuzzle, state: string): string | null {
   const search = generateMoves({
     board: relay.value.board,
     rack: ids,
+    ruleset: puzzle.ruleset,
     trie: lexicon.trie,
     budget: 200_000,
   });
@@ -370,7 +372,10 @@ function relayHint(puzzle: WordTilesPuzzle, state: string): string | null {
     : sorted[0];
   if (best === undefined) return null;
   return `play:${best.tiles
-    .map((t) => `${cellName(t.cell)}=${ids.indexOf(t.tile)}${t.assigned ?? ''}`)
+    .map(
+      (t) =>
+        `${cellName(t.cell, Math.sqrt(puzzle.board.length))}=${ids.indexOf(t.tile)}${t.assigned ?? ''}`
+    )
     .join('.')}`;
 }
 

@@ -12,6 +12,7 @@ import { readConnectFourRecord } from './connect-four-record-reading';
 export const CONNECT_FOUR_HARNESS_GAME: TurnHarnessGame = assertHarnessGame({
   ...CONNECT_FOUR_PLAYABLE,
   client: connectFourGameClient,
+  configurationChoices: ['pop-out', '9x7-5'],
   actions: [...CONNECT_FOUR_ACTIONS, establishConnectFourBotPosition],
   readRecord: readConnectFourRecord,
   cueExamples: sameCuesEveryMove(

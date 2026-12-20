@@ -2,7 +2,7 @@ import type { ContentRules } from '@pkgs/sync-engine-shared-ts/mutations-types';
 
 export const USERNAME_MIN_LENGTH = 3;
 export const USERNAME_MAX_LENGTH = 32;
-export const USERNAME_CHANGE_COOLDOWN_MS = 1000;
+export const USERNAME_CHANGE_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_]+$/;
 

@@ -1,6 +1,6 @@
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { EVENTS } from './synthetic-population.example';
+import { SESSION_EVENTS } from './synthetic-population.example';
 import { SyntheticPopulationEventsScreenView } from './synthetic-population-events-screen-view';
 
 const meta = {
@@ -12,7 +12,12 @@ const meta = {
     appRouter: true,
     controls: { exclude: ['events', 'denial'] },
   },
-  args: { events: EVENTS, loading: false, failed: false, onRefresh: fn() },
+  args: {
+    events: SESSION_EVENTS,
+    loading: false,
+    failed: false,
+    onRefresh: fn(),
+  },
 } satisfies Meta<typeof SyntheticPopulationEventsScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;

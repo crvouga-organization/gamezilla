@@ -17,9 +17,9 @@ import {
 } from 'solid-js';
 import {
   type ExitAction,
+  launchPlay,
   type PlayBoard,
   type PlayEvent,
-  type PlayOrigin,
   type PlayState,
   type Step,
   transition,
@@ -27,7 +27,7 @@ import {
 import { useHoldGameScreen } from './use-game-screen';
 import { useModeVisit } from './use-mode-visit';
 
-type Return = (origin: PlayOrigin, id: string) => void;
+type Return = (id: string) => void;
 type Destinations = { done: Return; menu: () => void };
 type Pending = Destinations & { state: PlayState };
 
@@ -57,16 +57,15 @@ function ExitDialog(props: {
     (previous) => props.state.context.action ?? previous
   );
   const visible = () => props.state.hasTag('dialog');
-  const draw = () => {
-    const current = props.board;
-    return 'draw' in current && current.draw;
-  };
   const message = () => {
     if (action() === 'exit')
       return t`Minimize the space to keep the puzzle open.`;
     if (action() === 'abort')
       return t`The game ends with no result and no rating change.`;
-    return draw()
+    const current = props.board;
+    if ('resignMessage' in current && current.resignMessage)
+      return current.resignMessage;
+    return 'draw' in current && current.draw
       ? t`The round will end in a draw for all players.`
       : t`You lose this game.`;
   };
@@ -100,11 +99,8 @@ function ExitDialog(props: {
 }
 
 function useObservedBoard(board: Accessor<PlayBoard>) {
-  const visit = useModeVisit();
-  return createMemo<PlayState>((previous) => {
-    const entry = visit.entry();
-    const start =
-      previous?.context.origin === entry.context.origin ? previous : entry;
+  const start = launchPlay();
+  return createMemo<PlayState>(() => {
     return transition(start, { type: 'sync', board: board() }).state;
   });
 }
@@ -133,8 +129,7 @@ function useNavigationState(board: Accessor<PlayBoard>) {
     setPending(null);
     returning = true;
     try {
-      if (step.id !== null) routes.done(step.destination, step.id);
-      else if (step.destination === 'menu') routes.menu();
+      if (step.id !== null) routes.done(step.id);
     } finally {
       returning = false;
     }
@@ -248,7 +243,6 @@ export function usePlayTransitions(source: Accessor<PlayBoard>) {
     />
   );
   return {
-    origin: () => nav.state().context.origin,
     playing: () => nav.state().hasTag('play'),
     back: (done: Return, menu: () => void) => {
       void send({ type: 'back' }, { done, menu })?.catch(() => undefined);
@@ -266,18 +260,16 @@ export function usePlayNavigation(
   actions: {
     menu: () => void;
     setupBack?: (() => void) | undefined;
-    close?: (origin: PlayOrigin, id: string) => void;
+    close?: (id: string) => void;
   }
 ) {
   const visit = useModeVisit();
   const flow = usePlayTransitions(board);
-  const done: Return = (origin, id) => {
-    if (actions.close) actions.close(origin, id);
+  const done: Return = (id) => {
+    if (actions.close) actions.close(id);
     else visit.dismiss(id);
-    if (origin === 'menu') actions.menu();
   };
   return {
-    origin: flow.origin,
     playing: flow.playing,
     exiting: flow.exiting,
     Dialog: flow.Dialog,

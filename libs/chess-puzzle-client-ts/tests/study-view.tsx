@@ -1,0 +1,128 @@
+import { expect } from 'bun:test';
+import {
+  type StudyBook,
+  useStudyBook,
+} from '@libs/chess-study-client-ts/study-book';
+import { START, tactics } from '@libs/chess-study-client-ts/study-lines';
+import {
+  type StudyState,
+  useStudySession,
+} from '@libs/chess-study-client-ts/study-session';
+import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { ClipboardProvider } from '@pkgs/device-client-ts/solid';
+import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
+import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
+import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+import { fireEvent, waitFor } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
+import { chessSavedKv } from '../src/chess-saved-preferences.example';
+import { ChessStudy } from '../src/chess-study';
+
+export async function session(kv = chessSavedKv({}), practice = true) {
+  const { clock, timers } = createHarnessClock();
+  let solved = 0;
+  let state: StudyState | undefined;
+  let book: StudyBook | undefined;
+  function Probe() {
+    const line = tactics()[0];
+    if (!line) throw new Error('missing fork');
+    book = useStudyBook();
+    state = useStudySession(
+      {
+        line: {
+          ...line,
+          onSolved: () => {
+            solved += 1;
+          },
+        },
+        practice,
+      },
+      book
+    );
+    return null;
+  }
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <KvProvider value={kv}>
+        <Probe />
+      </KvProvider>
+    </ClockProvider>
+  ));
+  await waitFor(() => expect(book?.ready()).toBe(true));
+  function current() {
+    if (!state || !book) throw new Error('no study');
+    return { s: state, book };
+  }
+  const { s, book: library } = current();
+  return {
+    s,
+    book: library,
+    clock,
+    solvedCount: () => solved,
+    close: view.unmount,
+    move: (uci: string) => {
+      s.attempt(uci);
+      flush();
+    },
+  };
+}
+
+export function studyView(
+  kv: ReturnType<typeof chessSavedKv>,
+  writeText: (text: string) => Promise<void> = () => Promise.resolve(),
+  viewport = { width: 390, height: 844 },
+  onExit: () => void = () => {}
+) {
+  const { clock, timers } = createHarnessClock();
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <KvProvider value={kv}>
+        <TaskContext scope="task" viewport={viewport}>
+          <AudioPlaybackProvider value={createInMemoryAudioPlaybackPort()}>
+            <ClipboardProvider value={{ writeText }}>
+              <IdProvider random={() => 0.5} createId={() => 'practice'}>
+                <ChessStudy position={START} onExit={onExit} />
+              </IdProvider>
+            </ClipboardProvider>
+          </AudioPlaybackProvider>
+        </TaskContext>
+      </KvProvider>
+    </ClockProvider>
+  ));
+  return { ...view, clock };
+}
+
+export function controls(kv = chessSavedKv({})) {
+  const view = studyView(kv);
+  const click = (text: string) => {
+    view.getByText(text).click();
+    flush();
+  };
+  const details = async () => {
+    (await view.findByTestId('study-lines')).click();
+    flush();
+  };
+  const move = (uci: string) => {
+    const board = view.getByTestId('chess-study-board');
+    board.getBoundingClientRect = () => new DOMRect(0, 0, 320, 320);
+    board.dispatchEvent(new Event('ui-testing:element-layout'));
+    flush();
+    for (const square of [uci.slice(0, 2), uci.slice(2)]) {
+      const target = view.getByRole('button', {
+        name: new RegExp('^' + square + ','),
+      });
+      fireEvent.click(target, { detail: 0 });
+      flush();
+    }
+  };
+  const reply = () => {
+    expect(view.getByText('Opponent replying…')).toBeTruthy();
+    view.clock.advance(480);
+    flush();
+  };
+  return { kv, view, click, details, move, reply };
+}

@@ -11,11 +11,16 @@ import {
   decodeHidden,
   encodeHidden,
   type HiddenState,
+  handOf,
   nextRandom,
+  privateRacks,
   type RandomState,
+  recordRack,
   shuffled,
 } from '../src/word-tiles-hidden';
+import { finalScoring } from '../src/word-tiles-play';
 import { decodePosition } from '../src/word-tiles-position';
+import { scoringPlays } from '../src/word-tiles-review';
 import {
   WORD_TILES_RULES,
   wordTilesBots,
@@ -122,12 +127,24 @@ describe('whole games', () => {
         expect(hidden.racks.map((r) => r.length)).toEqual([...position.racks]);
       }
       const last = present(steps.at(-1), 'last step');
-      expect(
-        present(decodePosition(last.position), 'last position').ended
-      ).not.toBeNull();
+      const final = present(decodePosition(last.position), 'last position');
+      expect(final.ended).not.toBeNull();
       const rules = WORD_TILES_RULES[seats];
       const actions = steps.map((s) => s.action);
       expect(rules.replay(actions, actions.length)).toBe(last.position);
+      const plays = scoringPlays(final, actions);
+      expect(plays.length).toBe(
+        actions.filter((action) => action.startsWith('play:')).length
+      );
+      const settlement = finalScoring(final, last.action);
+      for (const [seat, score] of settlement.entries()) {
+        const total = plays.reduce(
+          (sum, play) =>
+            sum + (play.before.turn === seat ? play.score.total : 0),
+          0
+        );
+        expect(total).toBe(score.before);
+      }
     }, 60_000);
 
   test('the same deal and the same proposals decide alike', () => {
@@ -210,3 +227,75 @@ describe('hidden information', () => {
     );
   }, 60_000);
 });
+
+test('accepted turns archive only the acting seat’s pre-turn letters within the private hand limit', () => {
+  const position = WORD_TILES_RULES[4].initial();
+  const hidden = wordTilesHands.deal(position, seeded(29));
+  const original = wordTilesHands.hand(hidden, 'white');
+  const result = wordTilesHands.resolve(position, 'pass', hidden);
+  if ('refusal' in result) throw new Error(result.refusal);
+  const letters = original
+    .split(',')
+    .map((id) => TILES[Number(id)]?.symbol)
+    .join('');
+  expect(wordTilesHands.hand(result.hidden, 'white')).toBe(
+    original + '|0|' + letters
+  );
+  expect(wordTilesHands.hand(result.hidden, 'red')).toBe(
+    wordTilesHands.hand(hidden, 'red')
+  );
+  expect(result.action).toBe('pass');
+});
+
+test('four full private histories stay bounded and seat-specific after reconnect', () => {
+  const initial = WORD_TILES_RULES[4].initial();
+  let state = present(
+    decodeHidden(wordTilesHands.deal(initial, seeded(5)), 4),
+    'deal'
+  );
+  for (let turn = 0; turn < 248; turn++) state = recordRack(state, turn % 4);
+  const encoded = encodeHidden(state);
+  expect(encoded.length).toBeLessThanOrEqual(4096);
+  const recovered = present(decodeHidden(encoded, 4), 'archive');
+  for (let seat = 0; seat < 4; seat++) {
+    const hand = handOf(recovered, seat);
+    expect(hand.length).toBeLessThanOrEqual(512);
+    expect(privateRacks(hand, seat)).toHaveLength(60);
+    expect(privateRacks(hand, (seat + 1) % 4)).toEqual([]);
+  }
+});
+
+for (const seats of [2, 3, 4] as const) {
+  for (const [layout, size] of [
+    ['mini', 11],
+    ['modern', 15],
+    ['super', 21],
+  ] as const) {
+    test(`${seats} seats replay ${layout} bot moves with their configured geometry`, () => {
+      const rules = WORD_TILES_RULES[seats];
+      const config = present(rules.configuration, 'settings');
+      const start = present(config.apply(rules.initial(), layout), 'layout');
+      expect(decodePosition(start)?.board).toHaveLength(size * size);
+      const random = seeded(34);
+      const hidden = wordTilesHands.deal(start, random);
+      const proposal = present(
+        wordTilesBots.choose(
+          start,
+          'medium',
+          random,
+          wordTilesHands.hand(hidden, 'white')
+        ),
+        'opening'
+      );
+      expect(proposal.startsWith('play:')).toBe(true);
+      const resolved = wordTilesHands.resolve(start, proposal, hidden);
+      if ('refusal' in resolved) throw new Error(resolved.refusal);
+      const next = present(rules.play(start, resolved.action, '', []), 'play');
+      expect(rules.replay([resolved.action], 0)).toBe(start);
+      expect(rules.replay([resolved.action], 1)).toBe(next.position);
+      expect(config.restart(next.position)).toBe(start);
+      expect(config.apply(next.position, 'r1')).toBeNull();
+      expect(rules.play(rules.initial(), resolved.action, '', [])).toBeNull();
+    });
+  }
+}

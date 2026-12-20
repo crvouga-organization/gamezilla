@@ -1,5 +1,8 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { matchLeaderboard } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
+import {
+  type MatchSpeedFilter,
+  matchLeaderboard,
+} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import { useDecisionRead } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { AccountAutomationBadge } from '@libs/profile-client-ts/account-automation-badge';
@@ -32,8 +35,24 @@ function Opponent(props: { readonly person: string }): JSX.Element {
   );
 }
 
+function speedRanking(userId: () => string, filter: MatchSpeedFilter) {
+  const board = createQuery(matchLeaderboard, () => ({
+    userId: userId(),
+    filter,
+  }));
+  return createMemo(() => {
+    const current = queryRegion(board(), (result) => result);
+    if (current.kind !== 'ready') return current;
+    const scope = current.values.filter;
+    if (scope?.gameId !== filter.gameId || scope.speed !== filter.speed)
+      return { kind: 'not_downloaded', sync: 'failed' } as const;
+    return { ...current, values: current.values.overall };
+  });
+}
+
 export function SyncedMatchLeaderboard(props: {
   readonly userId: string;
+  readonly viewerId?: string;
   readonly onFindMatch?: (() => void) | undefined;
 }): JSX.Element {
   const engine = useSyncEngine();
@@ -44,18 +63,19 @@ export function SyncedMatchLeaderboard(props: {
   const state = createMemo(
     (): MatchLeaderboardState =>
       queryRegion(board(), (result) => ({
-        entries: result.overall.entries,
+        ...result.overall,
         games: result.games.map((game) => ({
-          id: game.id,
+          ...game,
           name: describeGame(game.id).name,
-          entries: game.entries,
         })),
       }))
   );
   return (
     <ProfileMatchLeaderboardView
       state={state()}
-      myId={props.userId}
+      myId={props.viewerId ?? props.userId}
+      ownerId={props.userId}
+      readSpeed={(filter) => speedRanking(() => props.userId, filter)}
       name={(person) => <Opponent person={person} />}
       onRetry={() => void engine.refreshQueries()}
       onFindMatch={props.onFindMatch}
@@ -79,6 +99,7 @@ export function ProfileMatchLeaderboard(props: {
       <Match when={permission.decision().allowed && targetId() !== ''}>
         <SyncedMatchLeaderboard
           userId={targetId()}
+          viewerId={myId()}
           onFindMatch={() => router.push('/')}
         />
       </Match>

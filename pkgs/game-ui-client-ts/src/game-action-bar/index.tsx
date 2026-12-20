@@ -233,6 +233,7 @@ export type SessionFacts = {
   play: {
     sessionActions: readonly unknown[];
     canResign: boolean;
+    canTakeBack?: boolean;
     canOfferDraw: boolean;
     canAnswerDraw: boolean;
     canClaimWin: boolean;
@@ -268,6 +269,7 @@ export function sessionPlan(facts: SessionFacts, capacity: number) {
   ];
   const room = capacity - reserved(facts);
   const menu =
+    play.canTakeBack === true ||
     facts.otherGame ||
     play.offerAgainLater ||
     facts.stopped ||

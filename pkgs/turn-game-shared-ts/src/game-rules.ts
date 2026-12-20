@@ -1,6 +1,11 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { PuzzlesCapability } from './game-puzzles';
+import type { GameRecordMetadata } from './game-record';
 import type { RegisteredSimulation } from './game-simulation';
+import type { MatchPreset } from './match-preset';
+import { assertMatchedTurns } from './matched-turns';
+
+export { type GameRecordMetadata, gameClockTime } from './game-record';
 
 export const GAME_SIDES = ['white', 'black', 'red', 'blue'] as const;
 export type GameSide = (typeof GAME_SIDES)[number];
@@ -54,33 +59,19 @@ export type RecordedMove = {
   readonly before: string;
   readonly after: string;
 };
-export type GameRecordMetadata = {
-  readonly participants: readonly {
-    readonly name: string;
-    readonly rating: string | null;
-  }[];
-  readonly outcome: GameWinner;
-  readonly reason: string | null;
-  readonly timeControl: {
-    readonly minutes: number;
-    readonly incrementSeconds: number;
-    readonly daysPerMove: number;
-  } | null;
-};
 export type GameSetups = Readonly<
   Record<'white' | 'black', string> & Partial<Record<'red' | 'blue', string>>
 >;
 export type PrivateSetupRules = {
-  readonly rejection?: (
-    position: string,
-    proposal: string
-  ) => string | undefined;
-  readonly accept: (setup: string) => string | null;
-  readonly random: (random: () => number) => string;
+  readonly rejection?: (fen: string, proposal: string) => string | undefined;
+  readonly canPropose?: (position: string, proposal: string) => boolean;
+  readonly accept: (setup: string, position?: string) => string | null;
+  readonly random: (random: () => number, position?: string) => string;
   readonly resolve: (
     position: string,
     proposal: string,
-    setups: GameSetups
+    setups: GameSetups,
+    review?: 'reveal-on-victory'
   ) => string | null;
 };
 export type HandsResolution =
@@ -131,10 +122,12 @@ export function pendingCommitments(
   );
 }
 export type GamePositionRules = {
+  readonly matchedInitial?: () => string;
   readonly turnRejection?: (turn: GameSide, player: GameSide | null) => string;
   readonly id: string;
   readonly family?: string;
   readonly sides?: readonly GameSide[];
+  readonly cooperative?: (position: string) => boolean;
   readonly recognizes: (position: string) => boolean;
   readonly initial: () => string;
   readonly setup?: PrivateSetupRules;
@@ -145,16 +138,12 @@ export type GamePositionRules = {
 };
 
 export type GameRules = GamePositionRules & {
-  readonly setup?: PrivateSetupRules;
   readonly hands?: DealtHandsRules;
   readonly prepare?: () => Promise<void>;
   readonly turnOrder?:
     | 'rotation'
     | 'rules'
     | ((position: string) => 'rotation' | 'rules');
-  readonly id: string;
-  readonly recognizes: (position: string) => boolean;
-  readonly initial: () => string;
   readonly play: (
     position: string,
     action: string,
@@ -222,6 +211,8 @@ export type MatchmakingCapability = {
   | { readonly clockChoices?: never }
   | {
       readonly clockChoices: true;
+      readonly customIncrement?: true;
+      readonly presets?: readonly MatchPreset[];
       readonly notice: GameNoticeText & {
         readonly timeoutDraw: (flagged: GameSide) => string;
       };
@@ -306,26 +297,7 @@ export function publicAction(
   return rules.setup.resolve(position, proposal, setups);
 }
 
-export function rulesChooseTurn(rules: GameRules, position: string): boolean {
-  return (
-    (typeof rules.turnOrder === 'function'
-      ? rules.turnOrder(position)
-      : rules.turnOrder) === 'rules'
-  );
-}
-
-function assertMatchedTurns(game: RegisteredGame): void {
-  if (game.capabilities.matchmaking === undefined || !isTurnRules(game.rules))
-    return;
-  if (rulesChooseTurn(game.rules, game.rules.initial()))
-    throw new Error(
-      `${game.rules.id}: matched games rotate turns (their abort window and first-move clock count one move per side) — a game whose rules name the next side is offered in game sessions`
-    );
-  if (game.rules.hands?.commit !== undefined)
-    throw new Error(
-      `${game.rules.id}: private commitments are offered in game sessions — matched games hold no commitment phase`
-    );
-}
+export { rulesChooseTurn } from './matched-turns';
 
 function assertPrivateState(game: RegisteredGame): void {
   const turns = isTurnRules(game.rules) ? game.rules : undefined;
@@ -383,7 +355,8 @@ function assertCapabilityRequirements(game: RegisteredGame): void {
 }
 
 function assertRequirements(game: RegisteredGame): void {
-  assertMatchedTurns(game);
+  if (game.capabilities.matchmaking !== undefined && isTurnRules(game.rules))
+    assertMatchedTurns(game.rules);
   assertPrivateState(game);
   assertRules(game);
   assertSetupPuzzles(game);

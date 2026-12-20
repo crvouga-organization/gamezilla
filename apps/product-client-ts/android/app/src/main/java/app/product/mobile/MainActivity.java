@@ -132,7 +132,9 @@ public class MainActivity extends BridgeActivity {
         }
 
         private final java.util.TreeMap<Long, String> awaiting = new java.util.TreeMap<>();
-        private final java.util.HashSet<Integer> allowed = new java.util.HashSet<>();
+        // Build confirmations once on the ink worker. The UI thread only looks up
+        // the validated straight segment when a finger enters or revisits a cell.
+        private final java.util.HashMap<Integer, String> segments = new java.util.HashMap<>();
         private float touchX, touchY;
         private int cols, rows, previous, start, surfaceWidth, surfaceHeight;
         volatile int confirmed, submitted;
@@ -145,13 +147,16 @@ public class MainActivity extends BridgeActivity {
             if (columns > STRIP / 100 || height > STRIP / 100) return;
             cols = columns;
             rows = height;
-            allowed.clear();
-            for (String value : cells.split(",")) allowed.add(Integer.parseInt(value));
             previous = start = Integer.parseInt(cells.substring(0, cells.indexOf(',')));
             origin = point(start);
             segmentPoints[0] = start % cols * 100 + 50;
             segmentPoints[1] = start / cols * 100 + 50;
             style = data.substring(0, data.lastIndexOf(';') + 1);
+            segments.clear();
+            for (String value : cells.split(",")) {
+                int cell = Integer.parseInt(value);
+                if (cell >= 0 && cell < cols * rows) segments.put(cell, segment(cell));
+            }
         }
 
         private int touchedCell() {
@@ -171,7 +176,7 @@ public class MainActivity extends BridgeActivity {
             paused = true;
             if (style == null) return;
             int cell = touchedCell();
-            if (!allowed.contains(cell) || !data.equals(segment(cell))) return;
+            if (!data.equals(segments.get(cell))) return;
             previous = cell;
             paused = false;
         }
@@ -191,7 +196,8 @@ public class MainActivity extends BridgeActivity {
                 if (paused) return;
                 int cell = touchedCell();
                 if (cell == previous) return;
-                if (!allowed.contains(cell) || Math.abs(cell % cols - previous % cols)
+                String expected = segments.get(cell);
+                if (expected == null || Math.abs(cell % cols - previous % cols)
                         + Math.abs(cell / cols - previous / cols) != 1) {
                     paused = true;
                     return;
@@ -204,7 +210,7 @@ public class MainActivity extends BridgeActivity {
                 if (cell == start) hide(motion);
                 else position(motion, segmentPoints, surfaceWidth / (100f * cols), surfaceHeight / (100f * rows));
                 submit(motion, offset, received, received);
-                awaiting.put(offset, segment(cell));
+                awaiting.put(offset, expected);
             }
         }
 
@@ -423,6 +429,10 @@ public class MainActivity extends BridgeActivity {
             canvas.drawPath(path, paint);
         }
 
+        private final Rect stripCrop = new Rect();
+        private float stripScaleX, stripScaleY;
+
+        // Called under stateLock. SurfaceControl copies the crop into the transaction.
         private void position(SurfaceControl.Transaction t, int[] points, float sx, float sy) {
             int n = points.length;
             int x = points[n - 2], y = points[n - 1];
@@ -432,17 +442,21 @@ public class MainActivity extends BridgeActivity {
             if (length < 0 || length > STRIP - 32) throw new IllegalArgumentException("Invalid segment");
             int tip = delta > 0 ? STRIP - 32 : 32, lane = delta > 0 ? 0 : 64;
             int start = delta > 0 ? tip - length : 0, end = delta > 0 ? STRIP : tip + length;
-            Rect crop = upright ? new Rect(lane, start, lane + 64, end)
-                                : new Rect(start, lane, end, lane + 64);
+            if (upright) stripCrop.set(lane, start, lane + 64, end);
+            else stripCrop.set(start, lane, end, lane + 64);
             Layer strip = upright ? vertical : horizontal;
             if (t != motion || visibleStrip != strip) t.setVisibility(prefix.control, n > 4);
+            if (visibleStrip != strip || sx != stripScaleX || sy != stripScaleY) {
+                t.setScale(strip.control, sx, sy);
+                stripScaleX = sx;
+                stripScaleY = sy;
+            }
             if (visibleStrip != strip) {
                 if (visibleStrip != null) t.setVisibility(visibleStrip.control, false);
                 t.setVisibility(strip.control, true);
                 visibleStrip = strip;
             }
-            t.setCrop(strip.control, crop)
-                .setScale(strip.control, sx, sy)
+            t.setCrop(strip.control, stripCrop)
                 .setPosition(strip.control, (x - (upright ? lane + 32 : tip)) * sx,
                     (y - (upright ? tip : lane + 32)) * sy);
         }

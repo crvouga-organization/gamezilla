@@ -7,6 +7,7 @@ export type TurboTask = {
 export type TurboTasks = Readonly<Record<string, TurboTask>>;
 
 export const ROOT_TERMINAL_COMMANDS: Readonly<Record<string, string>> = {
+  agent: 'bounded repository queries and local diagnostics on stdout',
   tools: 'private browser workspace for people',
   obs: 'its stdout is the data agents parse (`--json`)',
   own: 'supervises an arbitrary command it is handed',

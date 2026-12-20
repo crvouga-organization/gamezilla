@@ -1,7 +1,10 @@
+import { paddleSize } from '@libs/pong-shared-ts/pong-arcade';
+import { pongArenaGeometry } from '@libs/pong-shared-ts/pong-arena';
 import { pongConfig } from '@libs/pong-shared-ts/pong-config';
 import type { PongSide, PongState } from '@libs/pong-shared-ts/pong-state';
+import { effectivePongConfig } from '@libs/pong-shared-ts/pong-variant';
 import { t } from '@lingui/core/macro';
-import { PaddlePlay } from '@pkgs/game-board-ui-client-ts/rally';
+import { ArcadeEffects, PaddlePlay } from '@pkgs/game-board-ui-client-ts/rally';
 import {
   countdownCue,
   useGameCuePort,
@@ -12,7 +15,12 @@ import type {
   GameSimulationControls,
 } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useOptionalRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
@@ -25,7 +33,7 @@ import {
 import { readPosition } from './pong-position';
 import { courtNames, dragSensitivity, serveBanner } from './pong-preferences';
 import { pongStatus } from './pong-status';
-import { useVariantDisplay } from './pong-variant';
+import { flightSummary, useVariantDisplay } from './pong-variant';
 
 const config = pongConfig();
 
@@ -55,7 +63,7 @@ const sameStatusInput = (
 ): boolean => {
   if (a === b) return true;
   if (a === undefined || b === undefined) return false;
-  return samePlayState(a, b) && sameScore(a, b);
+  return a.phase !== 'completed' && samePlayState(a, b) && sameScore(a, b);
 };
 export type PongBoardViewProps = GameBoardProps & {
   readonly seats?: readonly GameFrameSeat[] | undefined;
@@ -233,6 +241,7 @@ function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
         Number(paddlesText) - Number(beforePaddlesText)
       );
       if (delta === 0) return;
+      untrack(() => cues.feel?.('bounce-paddle'));
       const nextHits = rallyHits + delta;
       if (Math.floor(nextHits / 4) > Math.floor(rallyHits / 4))
         untrack(() => cues.play('combo'));
@@ -250,6 +259,25 @@ function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
   );
 }
 
+function SharedRallyReview(props: PongSceneProps): JSX.Element {
+  return (
+    <Section purpose="report" testId={props.board.testId}>
+      <Heading purpose="destination">{t`Endless rally`}</Heading>
+      <Narrative
+        purpose="conclusion"
+        update="event"
+        testId={`${props.board.testId}-status`}
+        dataSet={{ stage: 'finished' }}
+      >
+        {pongStatus(props.state, undefined)}
+      </Narrative>
+      <Show when={flightSummary(props.state)}>
+        {(summary) => <Narrative purpose="overview">{summary()}</Narrative>}
+      </Show>
+    </Section>
+  );
+}
+
 function PongScene(props: PongSceneProps): JSX.Element {
   const enabled = createMemo(() =>
     canMovePaddles(props.board.simulation, props.state.phase)
@@ -261,14 +289,40 @@ function PongScene(props: PongSceneProps): JSX.Element {
   const status = useCourtStatus(props);
   const names = courtNames.use();
   const sensitivity = dragSensitivity.use();
+  const rules = createMemo(() => {
+    const rules = effectivePongConfig(config, props.state.variant);
+    const a = props.state.variant?.arcade;
+    return {
+      ...rules,
+      heights: {
+        left: paddleSize(rules.paddleHeight, a, 'left'),
+        right: paddleSize(rules.paddleHeight, a, 'right'),
+      },
+    };
+  });
+  const obstacles = createMemo(() => {
+    const arena = props.state.variant?.arena;
+    if (arena === undefined || arena === 'classic') return undefined;
+    return pongArenaGeometry(
+      arena,
+      rules(),
+      props.state.variant?.arenaTick ?? 0
+    );
+  });
   return (
     <PaddlePlay
-      rules={config}
+      rules={rules()}
       state={props.state}
       board={session}
       enabled={enabled()}
       serve={serve()}
       stakes={stakes()}
+      effects={<ArcadeEffects state={props.state} />}
+      dimBall={
+        props.state.variant?.arcade?.active === 'ghost' &&
+        props.state.variant.arcade.remaining % 36 < 15
+      }
+      obstacles={obstacles()}
       identifyPlayers={names()}
       sensitivity={sensitivity()}
       situation={status()}
@@ -294,7 +348,17 @@ export function PongBoardView(props: PongBoardViewProps): JSX.Element {
       when={state()}
       fallback={<PongUnreadable retry={() => setReading((n) => n + 1)} />}
     >
-      {(game) => <PongScene state={game()} board={props} />}
+      {(game) => (
+        <Show
+          when={
+            game().phase === 'completed' &&
+            game().variant?.scoring === 'survival'
+          }
+          fallback={<PongScene state={game()} board={props} />}
+        >
+          <SharedRallyReview state={game()} board={props} />
+        </Show>
+      )}
     </Show>
   );
 }

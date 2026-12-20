@@ -8,8 +8,14 @@ import {
   type PathGridTone,
   type PathGridTraceCancellation,
 } from './path-grid-board';
-import type { PathTerrain } from './path-grid-board/geometry';
+import type {
+  PathGateDir,
+  PathLockMark,
+  PathTerrain,
+  PathWrap,
+} from './path-grid-board/geometry';
 import type { LiveStroke } from './path-grid-board/live-stroke';
+import { specialNotes } from './path-grid-board/special-notes';
 
 export type { LiveStroke };
 export type PathInterruption = PathGridTraceCancellation;
@@ -20,10 +26,17 @@ type PathNetwork = {
   readonly width: number;
   readonly height: number;
   readonly hex?: boolean | undefined;
+  readonly wrap?: PathWrap | undefined;
   readonly holes?: readonly Cell[] | undefined;
   readonly bridges?: readonly Cell[] | undefined;
   readonly walls?: readonly CellLink[] | undefined;
   readonly portals?: readonly CellLink[] | undefined;
+  readonly locks?:
+    | readonly { readonly cell: Cell; readonly pairId: string }[]
+    | undefined;
+  readonly gates?:
+    | readonly { readonly cell: Cell; readonly direction: PathGateDir }[]
+    | undefined;
   readonly pairs: readonly {
     readonly id: string;
     readonly label: string;
@@ -98,23 +111,64 @@ function request(props: Puzzle, key: string, index: number): boolean {
       return false;
   }
 }
+function hasTerrainFeatures(board: PathNetwork): boolean {
+  return (
+    !!board.hex ||
+    !!board.wrap ||
+    [
+      board.holes,
+      board.bridges,
+      board.walls,
+      board.portals,
+      board.locks,
+      board.gates,
+    ].some((items) => !!items?.length)
+  );
+}
+
+function lockMap(board: PathNetwork): ReadonlyMap<number, PathLockMark> {
+  const map = new Map<number, PathLockMark>();
+  if (!board.locks?.length) return map;
+  const byId = new Map(board.pairs.map((pair) => [pair.id, pair]));
+  const counts = new Map<string, number>();
+  for (const lock of board.locks) {
+    const ordinal = (counts.get(lock.pairId) ?? 0) + 1;
+    counts.set(lock.pairId, ordinal);
+    const pair = byId.get(lock.pairId);
+    if (pair)
+      map.set(lock.cell.y * board.width + lock.cell.x, {
+        label: pair.label,
+        ordinal:
+          board.locks.filter((item) => item.pairId === lock.pairId).length > 1
+            ? ordinal
+            : undefined,
+        tone: pair.color,
+        pairId: pair.id,
+      });
+  }
+  return map;
+}
+
+function gateMap(board: PathNetwork): ReadonlyMap<number, PathGateDir> {
+  const map = new Map<number, PathGateDir>();
+  for (const gate of board.gates ?? [])
+    map.set(gate.cell.y * board.width + gate.cell.x, gate.direction);
+  return map;
+}
+
 function layout(board: PathNetwork): PathTerrain | undefined {
-  if (
-    !board.hex &&
-    !board.holes?.length &&
-    !board.bridges?.length &&
-    !board.walls?.length &&
-    !board.portals?.length
-  )
-    return undefined;
+  if (!hasTerrainFeatures(board)) return undefined;
   const index = (c: Cell) => c.y * board.width + c.x;
   const pair = ([a, b]: CellLink) => [index(a), index(b)] as const;
   return {
     hex: board.hex === true,
+    wrap: board.wrap,
     holes: new Set(board.holes?.map(index)),
     bridges: new Set(board.bridges?.map(index)),
     portals: board.portals?.map(pair) ?? [],
     walls: board.walls?.map(pair) ?? [],
+    locks: lockMap(board),
+    gates: gateMap(board),
   };
 }
 
@@ -130,6 +184,25 @@ function createLayout(
     edges.flatMap(([a, b]) =>
       index === a ? [coordinate(b)] : index === b ? [coordinate(a)] : []
     );
+  const wrapNotes = (index: number, wrap: PathWrap | undefined) => {
+    if (!wrap) return [];
+    const { width, height } = board();
+    const col = index % width;
+    const row = Math.floor(index / width);
+    const notes: string[] = [];
+    if (wrap === 'x' || wrap === 'xy') {
+      if (col === 0)
+        notes.push(t`Wraps left to ${coordinate(row * width + width - 1)}`);
+      if (col === width - 1)
+        notes.push(t`Wraps right to ${coordinate(row * width)}`);
+    }
+    if (wrap === 'y' || wrap === 'xy') {
+      if (row === 0)
+        notes.push(t`Wraps up to ${coordinate((height - 1) * width + col)}`);
+      if (row === height - 1) notes.push(t`Wraps down to ${coordinate(col)}`);
+    }
+    return notes;
+  };
   const cellLabel = (index: number) => {
     const shape = terrain();
     if (!shape) return label(index);
@@ -141,6 +214,8 @@ function createLayout(
       features.push(t`Portal to ${target}`);
     for (const target of links(index, shape.walls))
       features.push(t`Wall toward ${target}`);
+    features.push(...specialNotes(index, shape));
+    features.push(...wrapNotes(index, shape.wrap));
     return features.join('. ');
   };
   return { terrain, cellLabel };
@@ -326,8 +401,11 @@ function createBoardLines(
     if (
       !native() ||
       board.hex ||
+      board.wrap ||
       board.bridges?.length ||
-      board.portals?.length
+      board.portals?.length ||
+      board.locks?.length ||
+      board.gates?.length
     )
       return [];
     return board.pairs.map((pair, index) => {

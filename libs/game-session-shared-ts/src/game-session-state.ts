@@ -49,6 +49,11 @@ export type PlayMode = (typeof PLAY_MODES)[number];
 
 export const gameSessionSchema = z
   .object({
+    tournamentPairing: z.string().min(1).optional(),
+    tournamentSeats: z.array(z.string().min(1)).min(2).max(4).optional(),
+    tournamentRules: z.string().min(1).optional(),
+    tournamentClock: z.literal(true).optional(),
+    tournamentId: z.string().min(1).optional(),
     id: z.string().min(1),
     creator: z.string().min(1),
     mode: z.enum(PLAY_MODES).optional(),
@@ -103,12 +108,15 @@ export const gameSessionSchema = z
     ),
     outcome: z.string(),
     outcomeReason: z.string().default(''),
+    undoApprovals: z.array(z.string().min(1)).max(4).optional(),
+    rewound: z.literal(true).optional(),
     drawAcceptedBy: z.array(z.string()).default([]),
     drawOfferedBy: z.string(),
     declinedOffers: z.array(z.string()).default([]),
     awaiting: z.array(gameSessionSideSchema).default([]),
     committed: z.array(gameSessionSideSchema).default([]),
     standIns: z.array(gameSessionSideSchema).default([]),
+    hadStandIn: z.boolean().optional(),
   })
   .strict()
   .refine(
@@ -219,6 +227,7 @@ export function newGameSession(options: {
     awaiting: [],
     committed: [],
     standIns: [],
+    hadStandIn: false,
   };
 }
 
@@ -235,6 +244,30 @@ export function gameSessionPersonSide(
       (side) => game[side].kind === 'person' && game[side].person === person
     ) ?? null
   );
+}
+
+export function gameSessionSharesBoard(game: GameSession): boolean {
+  return (
+    game.execution === undefined &&
+    game.sides.some((seat) => game[seat].kind === 'local')
+  );
+}
+
+export function gameSessionPlayingSide(
+  game: GameSession,
+  person: string
+): GameSessionSide | null {
+  const side = gameSessionPersonSide(game, person);
+  if (
+    side !== null &&
+    game.status === 'active' &&
+    game.execution === undefined &&
+    game[game.turn].kind === 'local' &&
+    game.creator === person &&
+    !game.standIns.includes(side)
+  )
+    return game.turn;
+  return side;
 }
 
 export function gameSessionActiveParticipant(
@@ -263,6 +296,8 @@ export function gameSessionTerminal(game: GameSession): boolean {
 export function gameSessionStartable(game: GameSession): boolean {
   return (
     game.status === 'configuring' &&
+    (!game.sides.some((side) => game[side].kind === 'local') ||
+      gameSessionPersonSide(game, game.creator) !== null) &&
     game.sides.every(
       (side) =>
         game[side].kind === 'bot' ||

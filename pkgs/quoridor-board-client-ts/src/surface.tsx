@@ -8,9 +8,32 @@ import { BoardContacts, type BoardInput } from './contacts';
 import { createSquareRenderer, type Square } from './square-policy';
 import './board.css';
 
-const COLUMN_LABELS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'] as const;
-const ROW_LABELS = ['9', '8', '7', '6', '5', '4', '3', '2', '1'] as const;
-const NO_LABELS = Array.from({ length: 9 }, () => '');
+const ALL_COLUMN_LABELS = [
+  'a',
+  'b',
+  'c',
+  'd',
+  'e',
+  'f',
+  'g',
+  'h',
+  'i',
+] as const;
+const ALL_ROW_LABELS = ['9', '8', '7', '6', '5', '4', '3', '2', '1'] as const;
+
+function axisLabels(
+  size: number,
+  show: boolean
+): { readonly columns: readonly string[]; readonly rows: readonly string[] } {
+  if (!show) {
+    const blank = Array.from({ length: size }, () => '');
+    return { columns: blank, rows: blank };
+  }
+  return {
+    columns: ALL_COLUMN_LABELS.slice(0, size),
+    rows: ALL_ROW_LABELS.slice(9 - size),
+  };
+}
 
 type SurfaceProps = BoardInput & {
   readonly label: string;
@@ -95,6 +118,22 @@ function connect(board: HTMLElement, props: SurfaceProps) {
   const scope = new AbortController();
   const options = { signal: scope.signal, capture: true };
   bindContacts(board, contacts, options);
+  board.addEventListener(
+    'pointerleave',
+    (event) => {
+      if (event.target === board) contacts.leave();
+    },
+    options
+  );
+  board.addEventListener(
+    'contextmenu',
+    (event) => {
+      if (!props.canRotate || !props.interactive) return;
+      event.preventDefault();
+      props.onRotate();
+    },
+    options
+  );
   const observer =
     typeof ResizeObserver === 'undefined'
       ? null
@@ -140,7 +179,9 @@ function usePositionHost(props: SurfaceProps) {
         props.preferences.replayMoves() ? props.lastMove : null,
       ] as const,
     ([element, move]) =>
-      element && move ? paintMove(element, move) : undefined
+      element && move
+        ? paintMove(element, move, props.dimension ?? 9)
+        : undefined
   );
   return setHost;
 }
@@ -178,6 +219,8 @@ export function QuoridorPosition(input: SurfaceProps): JSX.Element {
   };
 
   const setHost = usePositionHost(props);
+  const labels = () =>
+    axisLabels(input.dimension ?? 9, input.preferences.coordinates());
   return (
     <div
       data-component="QuoridorSurface"
@@ -190,10 +233,8 @@ export function QuoridorPosition(input: SurfaceProps): JSX.Element {
         label={input.label}
         describedBy={`${input.testId}-wall-status`}
         testId={input.testId}
-        columnLabels={
-          input.preferences.coordinates() ? COLUMN_LABELS : NO_LABELS
-        }
-        rowLabels={input.preferences.coordinates() ? ROW_LABELS : NO_LABELS}
+        columnLabels={labels().columns}
+        rowLabels={labels().rows}
         cells={cells()}
         cellTestId={(cell) =>
           `${input.testId}-action-${cell}${input.tool === 'move' ? '' : input.tool}`

@@ -1,215 +1,11 @@
 import { describe, expect, mock, test } from 'bun:test';
 import {
-  type OptimisticCommandPort,
-  type OptimisticReadPort,
   runOptimisticBegin,
   runOptimisticStop,
 } from '@libs/game-matchmaking-client-ts/optimistic-commands';
-import {
-  applyOptimisticSearch,
-  createOptimisticMatchmaking,
-  isOptimisticSearchSettled,
-  type OptimisticSearchRow,
-} from '@libs/game-matchmaking-client-ts/optimistic-matchmaking';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { createEffect, createRoot, createSignal, flush } from 'solid-js';
-
-function makeGame(overrides: Partial<MultiplayerGame> = {}): MultiplayerGame {
-  return {
-    id: 'game-1',
-    white_id: 'alice',
-    black_id: 'bob',
-    red_id: null,
-    blue_id: null,
-    fen: 'turn:white:0',
-    pgn: '',
-    revision: 0,
-    turn: 'alice',
-    outcome: 'ongoing',
-    reason: null,
-    time_control: 'fixture/5+0',
-    white_ms: 300_000,
-    black_ms: 300_000,
-    red_ms: null,
-    blue_ms: null,
-    clock_at_ms: 1_000,
-    paused_at_ms: null,
-    draw_offer_by: '',
-    rematch_offer_by: '',
-    draw_votes: null,
-    rematch_votes: null,
-    rematch_of: null,
-    white_rating: '1500?',
-    black_rating: '1500?',
-    red_rating: null,
-    blue_rating: null,
-    white_rating_diff: null,
-    black_rating_diff: null,
-    red_rating_diff: null,
-    blue_rating_diff: null,
-    setup_ready: null,
-    ...overrides,
-  };
-}
-
-function searchRow(
-  id: string,
-  standing: string,
-  timeControl = 'fixture/5+0'
-): OptimisticSearchRow {
-  return {
-    search_id: id,
-    standing,
-    time_control: timeControl,
-    joined_at_ms: 5_000,
-  };
-}
-
-function readTimeControl(args: unknown): string {
-  if (
-    typeof args === 'object' &&
-    args !== null &&
-    'timeControl' in args &&
-    typeof args.timeControl === 'string'
-  ) {
-    return args.timeControl;
-  }
-  return 'fixture/5+0';
-}
-
-type RaceOptions = {
-  readonly initialSearch?: OptimisticSearchRow | null;
-  readonly clearError?: () => void;
-  readonly gates?: PromiseWithResolvers<void>[];
-  readonly failFind?: boolean;
-  readonly matchOnFind?: boolean;
-  readonly syncOnFind?: boolean;
-};
-
-type RaceServerState = {
-  search: OptimisticSearchRow | null;
-
-  readonly calls: string[];
-};
-
-type RaceContext = {
-  readonly state: RaceServerState;
-  readonly options: RaceOptions;
-  readonly rawSearch: () => OptimisticSearchRow | null;
-  readonly setRawGame: (game: MultiplayerGame | null) => void;
-  readonly syncLocal: () => void;
-};
-
-async function handleFindCall(ctx: RaceContext, args: unknown): Promise<void> {
-  if (ctx.rawSearch()?.standing === 'waiting')
-    throw new Error('You are already looking for an opponent.');
-  const gate = ctx.options.gates?.shift();
-  if (gate !== undefined) await gate.promise;
-  if (ctx.options.failFind === true) throw new Error('Pool paused');
-  if (ctx.options.matchOnFind === true) {
-    ctx.state.search = searchRow('srv-matched', 'matched');
-    ctx.setRawGame(makeGame({ id: 'matched-1', outcome: 'ongoing' }));
-    return;
-  }
-  ctx.state.search = searchRow(
-    JSON.stringify([
-      'alice',
-      typeof args === 'object' && args !== null && 'requestId' in args
-        ? args.requestId
-        : null,
-    ]),
-    'waiting',
-    readTimeControl(args)
-  );
-  if (ctx.options.syncOnFind === true) ctx.syncLocal();
-}
-
-async function handleStopCall(ctx: RaceContext): Promise<void> {
-  if (ctx.rawSearch()?.standing !== 'waiting')
-    throw new Error('You have no opponent search to stop.');
-  const gate = ctx.options.gates?.shift();
-  if (gate !== undefined) await gate.promise;
-  ctx.state.search = ctx.state.search
-    ? { ...ctx.state.search, standing: 'ended' }
-    : null;
-}
-
-function attachReconcile(
-  rawSearch: () => OptimisticSearchRow | null,
-  rawGame: () => MultiplayerGame | null,
-  optimistic: ReturnType<typeof createOptimisticMatchmaking>
-): void {
-  createEffect(
-    () => {
-      const current = optimistic.search();
-      return isOptimisticSearchSettled(rawSearch(), rawGame(), current)
-        ? (current?.token ?? null)
-        : null;
-    },
-    (token) => {
-      if (token !== null) optimistic.settleSearch(token);
-    }
-  );
-}
-
-function createRaceHarness(options: RaceOptions) {
-  return createRoot((dispose) => {
-    const state: RaceServerState = {
-      search: options.initialSearch ?? null,
-
-      calls: [],
-    };
-    const [rawGame, setRawGame] = createSignal<MultiplayerGame | null>(null);
-    const [rawSearch, setRawSearch] = createSignal<OptimisticSearchRow | null>(
-      state.search
-    );
-    const optimistic = createOptimisticMatchmaking();
-    attachReconcile(rawSearch, rawGame, optimistic);
-    const syncLocal = (): void => {
-      setRawSearch(state.search);
-      flush();
-    };
-    const ctx: RaceContext = {
-      state,
-      options,
-      rawSearch,
-      setRawGame,
-      syncLocal,
-    };
-    let reqSeq = 0;
-    const reads: OptimisticReadPort = {
-      myId: () => 'alice',
-      rawGame,
-      rawSearch,
-    };
-    const commands: OptimisticCommandPort = {
-      send: (mutation, args) => {
-        state.calls.push(mutation.name);
-        return mutation.name === 'findChessOpponent'
-          ? handleFindCall(ctx, args)
-          : handleStopCall(ctx);
-      },
-      spaceId: () => 'space-1',
-      requestId: () => `req-${++reqSeq}`,
-      online: () => true,
-      now: () => 5_000,
-      refresh: async () => syncLocal(),
-      clearError: options.clearError,
-      optimistic,
-    };
-    return {
-      reads,
-      commands,
-      optimistic,
-      calls: state.calls,
-      syncLocal,
-      search: () =>
-        applyOptimisticSearch(rawSearch(), rawGame(), optimistic.search()),
-      game: () => rawGame(),
-      dispose,
-    };
-  });
-}
+import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
+import { flush } from 'solid-js';
+import { createRaceHarness, searchRow } from './optimistic-search-fixture';
 
 describe('optimistic Stop-then-Find reconciliation', () => {
   test('Stop then immediate Find waits for Stop and local sync without flickering or CHESS_ALREADY_LOOKING', async () => {
@@ -225,10 +21,7 @@ describe('optimistic Stop-then-Find reconciliation', () => {
       flush();
       observed.push(h.search()?.standing ?? null);
 
-      const beginTask = runOptimisticBegin(h.reads, h.commands, {
-        timeControl: 'fixture/5+0',
-        requestId: 'req-2',
-      });
+      const beginTask = h.begin('req-2', 'fixture/5+0');
       flush();
       observed.push(h.search()?.standing ?? null);
 
@@ -247,7 +40,7 @@ describe('optimistic Stop-then-Find reconciliation', () => {
         'findChessOpponent',
       ]);
       expect(observed).toEqual([null, 'waiting', 'waiting', 'waiting']);
-      expect(h.search()?.search_id).toBe(JSON.stringify(['alice', 'req-2']));
+      expect(h.search()?.search_id).toBe(opponentSearchId('alice', 'req-2'));
       expect(h.optimistic.search()).toBeNull();
     } finally {
       h.dispose();
@@ -264,10 +57,7 @@ describe('optimistic Find-Stop reconciliation', () => {
       syncOnFind: true,
     });
     try {
-      const beginTask = runOptimisticBegin(h.reads, h.commands, {
-        timeControl: 'fixture/5+0',
-        requestId: 'req-10',
-      });
+      const beginTask = h.begin('req-10', 'fixture/5+0');
       flush();
       expect(h.search()?.standing).toBe('waiting');
 
@@ -300,17 +90,11 @@ describe('optimistic Find-Stop-Find while first Find is in flight', () => {
     const beginGate = Promise.withResolvers<void>();
     const h = createRaceHarness({ gates: [beginGate] });
     try {
-      const first = runOptimisticBegin(h.reads, h.commands, {
-        timeControl: 'fixture/5+0',
-        requestId: 'req-20',
-      });
+      const first = h.begin('req-20', 'fixture/5+0');
       flush();
       const stop = runOptimisticStop(h.reads, h.commands);
       flush();
-      const second = runOptimisticBegin(h.reads, h.commands, {
-        timeControl: 'fixture/5+0',
-        requestId: 'req-21',
-      });
+      const second = h.begin('req-21', 'fixture/5+0');
       flush();
       expect(h.search()?.standing).toBe('waiting');
 
@@ -329,17 +113,11 @@ describe('optimistic Find-Stop-Find while first Find is in flight', () => {
     const firstGate = Promise.withResolvers<void>();
     const h = createRaceHarness({ gates: [firstGate] });
     try {
-      const first = runOptimisticBegin(h.reads, h.commands, {
-        timeControl: 'fixture/5+0',
-        requestId: 'req-tc-1',
-      });
+      const first = h.begin('req-tc-1', 'fixture/5+0');
       flush();
       const stop = runOptimisticStop(h.reads, h.commands);
       flush();
-      const second = runOptimisticBegin(h.reads, h.commands, {
-        timeControl: 'fixture/3+0',
-        requestId: 'req-tc-2',
-      });
+      const second = h.begin('req-tc-2', 'fixture/3+0');
       flush();
       expect(h.search()?.time_control).toBe('fixture/3+0');
 
@@ -369,10 +147,7 @@ describe('optimistic superseded failure and immediate match handling', () => {
       clearError,
     });
     try {
-      const first = runOptimisticBegin(h.reads, h.commands, {
-        timeControl: 'fixture/5+0',
-        requestId: 'req-fail-1',
-      });
+      const first = h.begin('req-fail-1', 'fixture/5+0');
       flush();
       const stop = runOptimisticStop(h.reads, h.commands);
       flush();
@@ -393,10 +168,7 @@ describe('optimistic superseded failure and immediate match handling', () => {
     const firstGate = Promise.withResolvers<void>();
     const h = createRaceHarness({ gates: [firstGate], matchOnFind: true });
     try {
-      const first = runOptimisticBegin(h.reads, h.commands, {
-        timeControl: 'fixture/5+0',
-        requestId: 'req-match-1',
-      });
+      const first = h.begin('req-match-1', 'fixture/5+0');
       flush();
       const stop = runOptimisticStop(h.reads, h.commands);
       flush();
@@ -421,17 +193,11 @@ describe('optimistic repeated start-stop storm', () => {
     ];
     const h = createRaceHarness({ gates });
     try {
-      const t1 = runOptimisticBegin(h.reads, h.commands, {
-        timeControl: 'fixture/5+0',
-        requestId: 'storm-1',
-      });
+      const t1 = h.begin('storm-1', 'fixture/5+0');
       flush();
       const t2 = runOptimisticStop(h.reads, h.commands);
       flush();
-      const t3 = runOptimisticBegin(h.reads, h.commands, {
-        timeControl: 'fixture/5+0',
-        requestId: 'storm-2',
-      });
+      const t3 = h.begin('storm-2', 'fixture/5+0');
       flush();
       const t4 = runOptimisticStop(h.reads, h.commands);
       flush();
@@ -442,10 +208,7 @@ describe('optimistic repeated start-stop storm', () => {
       flush();
       expect(h.search()?.standing).toBe('ended');
 
-      const t5 = runOptimisticBegin(h.reads, h.commands, {
-        timeControl: 'fixture/5+0',
-        requestId: 'storm-3',
-      });
+      const t5 = h.begin('storm-3', 'fixture/5+0');
       flush();
       expect(h.search()?.standing).toBe('waiting');
       await t5;
@@ -463,59 +226,256 @@ describe('optimistic repeated start-stop storm', () => {
   });
 });
 
-test('failed refresh while locating a pending search releases Stop for retry', async () => {
-  const h = createRaceHarness({});
-  try {
-    await runOptimisticBegin(h.reads, h.commands, {
-      timeControl: 'fixture/5+0',
-      requestId: 'r',
-    });
-    await expect(
-      runOptimisticStop(h.reads, {
+describe('search recovery before local sync', () => {
+  test('a failed refresh restores the original search and lets the player retry Stop', async () => {
+    const h = createRaceHarness({});
+    try {
+      await h.begin('slow-find', 'fixture/5+0');
+      const initial = h.search();
+      expect(initial?.standing).toBe('waiting');
+      const stop = runOptimisticStop(h.reads, {
         ...h.commands,
         refresh: async () => {
-          throw new Error('disconnected');
+          throw new Error('Connection lost');
         },
-      })
-    ).rejects.toThrow('disconnected');
+      });
+      await expect(stop).rejects.toThrow('Connection lost');
+      flush();
+      expect(h.search()).toEqual(initial);
+      await runOptimisticStop(h.reads, h.commands);
+      flush();
+      expect(h.search()?.standing).toBe('ended');
+      expect(h.calls).toEqual([
+        'findChessOpponent',
+        'stopFindingChessOpponent',
+      ]);
+    } finally {
+      h.dispose();
+    }
+  });
+
+  test('a newer clock choice survives a failed Stop refresh', async () => {
+    const h = createRaceHarness({});
+    const refresh = Promise.withResolvers<void>();
+    try {
+      await h.begin('slow-find', 'fixture/5+0');
+      const stop = runOptimisticStop(h.reads, {
+        ...h.commands,
+        refresh: () => refresh.promise,
+      });
+      const next = h.begin('next-find', 'fixture/3+0');
+      refresh.reject(new Error('Connection lost'));
+      await Promise.all([stop, next]);
+      h.syncLocal();
+      expect(h.search()?.time_control).toBe('fixture/3+0');
+      expect(h.calls).toEqual([
+        'findChessOpponent',
+        'stopFindingChessOpponent',
+        'findChessOpponent',
+      ]);
+    } finally {
+      h.dispose();
+    }
+  });
+});
+
+describe('successful Stop with a failed follow-up refresh', () => {
+  test('the stopped row stays hidden and a new Find can take its place', async () => {
+    const h = createRaceHarness({
+      initialSearch: searchRow('srv-initial', 'waiting'),
+    });
+    try {
+      await expect(
+        runOptimisticStop(h.reads, {
+          ...h.commands,
+          refresh: async () => {
+            throw new Error('Refresh failed');
+          },
+        })
+      ).rejects.toThrow('Refresh failed');
+      flush();
+      expect(h.reads.rawSearch()?.standing).toBe('waiting');
+      expect(h.search()).toBeNull();
+
+      await h.begin('new-find', 'fixture/3+0');
+      h.syncLocal();
+      expect(h.search()?.time_control).toBe('fixture/3+0');
+      expect(h.search()?.search_id).toBe(opponentSearchId('alice', 'new-find'));
+      expect(h.optimistic.search()).toBeNull();
+      expect(h.calls).toEqual([
+        'stopFindingChessOpponent',
+        'findChessOpponent',
+      ]);
+    } finally {
+      h.dispose();
+    }
+  });
+});
+
+test('a sustained burst of Find and Stop applies the last clock after 128 in-flight changes', async () => {
+  const pending: Promise<void>[] = [];
+  const h = createRaceHarness({
+    syncOnFind: true,
+    onSend(step) {
+      if (step > 128) return;
+      const clock = step === 128 ? 'fixture/10+5' : 'fixture/5+0';
+      pending.push(
+        step % 2
+          ? runOptimisticStop(h.reads, h.commands)
+          : h.begin(String(step), clock)
+      );
+    },
+  });
+  try {
+    pending.push(h.begin('first', 'fixture/5+0'));
+    for (let index = 0; index < 129; index++) await pending[index];
     h.syncLocal();
-    await runOptimisticStop(h.reads, h.commands);
+    expect(h.calls).toHaveLength(129);
+    expect(h.search()?.time_control).toBe('fixture/10+5');
+    expect(h.optimistic.search()).toBeNull();
+  } finally {
+    h.dispose();
+  }
+});
+
+test('an older ended row cannot confirm Stop for a newer clock before its waiting row arrives', async () => {
+  const h = createRaceHarness({
+    initialSearch: searchRow('old-queue', 'ended', 'fixture/5+0'),
+  });
+  try {
+    await h.begin('new-queue', 'fixture/3+0');
+    const active = h.optimistic.searchSession.active;
+    const sent: unknown[] = [];
+    await runOptimisticStop(h.reads, {
+      ...h.commands,
+      refresh: async () => {},
+      send: async (_mutation, args) => {
+        sent.push(args);
+      },
+    });
+    flush();
+    expect(sent).toEqual([
+      { searchId: active?.expectedSearchId, requestId: 'req-1' },
+    ]);
     expect(h.search()?.standing).not.toBe('waiting');
   } finally {
     h.dispose();
   }
 });
 
-test.each(['waiting', 'ended'])(
-  'a refresh returning a different %s row cannot redirect or swallow a pending Stop',
-  async (standing) => {
-    const h = createRaceHarness({});
-    try {
-      await runOptimisticBegin(h.reads, h.commands, {
-        timeControl: 'fixture/5+0',
-        requestId: 'first',
-      });
-      let row: OptimisticSearchRow | null = null;
-      const send = mock(async () => {});
-      await runOptimisticStop(
-        { ...h.reads, rawSearch: () => row },
+test('a delayed old queue cannot silently abandon the current clock on a failed switch', async () => {
+  const h = createRaceHarness({
+    initialSearch: searchRow('old-queue', 'ended', 'fixture/5+0'),
+  });
+  try {
+    await h.begin('new-queue', 'fixture/3+0');
+    const calls: string[] = [];
+    await expect(
+      runOptimisticBegin(
+        h.reads,
         {
           ...h.commands,
-          send,
-          refresh: async () => {
-            row = searchRow('another', standing);
+          refresh: async () => {},
+          send: async (mutation) => {
+            calls.push(mutation.name);
+            throw new Error('Disconnected');
           },
-        }
-      );
-      expect(send).toHaveBeenCalledTimes(1);
-      expect(send).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.objectContaining({
-          searchId: JSON.stringify(['alice', 'first']),
-        })
-      );
-    } finally {
-      h.dispose();
-    }
+        },
+        { requestId: 'switch', timeControl: 'fixture/10+5' }
+      )
+    ).rejects.toThrow('Disconnected');
+    flush();
+    expect(calls).toEqual(['stopFindingChessOpponent']);
+    expect(h.search()?.time_control).toBe('fixture/3+0');
+    expect(h.search()?.standing).toBe('waiting');
+    await runOptimisticStop(h.reads, h.commands);
+    h.syncLocal();
+    expect(h.search()?.standing).toBe('ended');
+  } finally {
+    h.dispose();
   }
-);
+});
+
+test('a withdrawn Find with a lost response cannot replace an immediate new Find', async () => {
+  const committed = Promise.withResolvers<void>();
+  const h = createRaceHarness({
+    lostResponse: { committed: committed.resolve },
+  });
+  try {
+    const first = h.begin('lost', 'fixture/5+0');
+    await committed.promise;
+    const stop = runOptimisticStop(h.reads, h.commands);
+    const next = h.begin('next', 'fixture/5+0');
+    await Promise.all([first, stop, next]);
+    h.syncLocal();
+    expect(h.calls).toEqual([
+      'findChessOpponent',
+      'stopFindingChessOpponent',
+      'findChessOpponent',
+    ]);
+    expect(h.search()?.search_id).toBe(opponentSearchId('alice', 'next'));
+    expect(h.optimistic.search()).toBeNull();
+  } finally {
+    h.dispose();
+  }
+});
+
+test('a failed Find and withdrawal cannot satisfy a new Find on the same clock', async () => {
+  const sent = Promise.withResolvers<void>();
+  const firstResponse = Promise.withResolvers<void>();
+  const h = createRaceHarness({
+    gates: [firstResponse],
+    onSend: () => sent.resolve(),
+  });
+  const withdrawPending = mock(async () => {}).mockRejectedValueOnce(
+    new Error('Offline')
+  );
+  const commands = { ...h.commands, withdrawPending };
+  try {
+    const first = h.begin('first', 'fixture/5+0');
+    await sent.promise;
+    const stop = runOptimisticStop(h.reads, commands);
+    const next = runOptimisticBegin(h.reads, commands, {
+      requestId: 'next',
+      timeControl: 'fixture/5+0',
+    });
+    firstResponse.reject(new Error('Find never reached the server'));
+    await Promise.all([first, stop, next]);
+    h.syncLocal();
+    expect(h.calls).toEqual(['findChessOpponent', 'findChessOpponent']);
+    expect(withdrawPending).toHaveBeenCalledTimes(2);
+    expect(withdrawPending).toHaveBeenLastCalledWith(
+      'first',
+      opponentSearchId('alice', 'first')
+    );
+    expect(h.search()?.search_id).toBe(opponentSearchId('alice', 'next'));
+    expect(h.optimistic.search()).toBeNull();
+  } finally {
+    h.dispose();
+  }
+});
+
+test('refresh can confirm a waiting Find when both responses were lost', async () => {
+  const committed = Promise.withResolvers<void>();
+  const h = createRaceHarness({
+    lostResponse: {
+      committed: committed.resolve,
+      beforeWithdrawal() {
+        throw new Error('Offline');
+      },
+    },
+  });
+  try {
+    const first = h.begin('first', 'fixture/5+0');
+    await committed.promise;
+    const stop = runOptimisticStop(h.reads, h.commands);
+    const next = h.begin('next', 'fixture/5+0');
+    await Promise.all([first, stop, next]);
+    flush();
+    expect(h.calls).toEqual(['findChessOpponent', 'stopFindingChessOpponent']);
+    expect(h.search()?.search_id).toBe(opponentSearchId('alice', 'first'));
+    expect(h.optimistic.search()).toBeNull();
+  } finally {
+    h.dispose();
+  }
+});

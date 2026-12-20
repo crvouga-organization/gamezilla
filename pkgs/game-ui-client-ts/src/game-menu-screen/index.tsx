@@ -1,10 +1,6 @@
 import styles from '@pkgs/game-ui-client-ts/game-menu-screen/game-menu-screen.module.css';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import {
-  ChevronRightIcon,
-  ListIcon,
-  SettingsIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+import { ChevronRightIcon } from '@pkgs/ui-root-client-ts/icons';
 import type { MainMenuItem } from '@pkgs/ui-root-client-ts/main-menu-item-row';
 import { useConfirmNavigation } from '@pkgs/ui-root-client-ts/pending-navigation';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
@@ -29,6 +25,7 @@ const destinations = {
   puzzles: 'puzzle',
   statistics: 'stats',
   study: 'theme',
+  tournaments: 'tournaments',
   history: 'history',
   sharedPlay: 'friends',
   practiceBot: 'automation',
@@ -46,14 +43,6 @@ export type GameMenuChoice = Pick<
 > & {
   destination: keyof typeof destinations;
   onClick: () => void;
-  settings?:
-    | {
-        label: string;
-        testid: string;
-        open: () => void;
-        icon?: 'settings' | 'browse' | undefined;
-      }
-    | undefined;
 };
 
 export type GameMenuScreenProps = {
@@ -79,53 +68,27 @@ function ChoiceTile(props: {
   const cue = useUiCue();
 
   return (
-    <>
-      <SdkButton
-        type="button"
-        class={`${styles['tile']} clickable clickableTint`}
-        aria-busy={props.opening ? 'true' : undefined}
-        onClick={() => {
-          cue('forward');
-          confirmNavigation(props.choice.onClick);
-        }}
-        {...dataAttrs({ component: 'GameMenuChoice', ...props.choice.dataSet })}
-      >
-        <Subject
-          subject={destinations[props.choice.destination]}
-          use="destination"
-        />
-        <span class={`${styles['words']} text textHeading`}>
-          {props.choice.title}
-        </span>
-        <Show when={!props.choice.settings}>
-          <span class={styles['chevron']} aria-hidden="true">
-            <ChevronRightIcon size="md" />
-          </span>
-        </Show>
-      </SdkButton>
-      <Show when={props.choice.settings}>
-        {(settings) => (
-          <SdkButton
-            type="button"
-            class={`${styles['tile']} ${styles['settings']} clickable clickableTint`}
-            aria-label={settings().label}
-            title={settings().label}
-            data-testid={settings().testid}
-            onClick={() => {
-              cue('press-secondary');
-              confirmNavigation(settings().open);
-            }}
-          >
-            <Show
-              when={settings().icon === 'browse'}
-              fallback={<SettingsIcon size="lg" />}
-            >
-              <ListIcon size="lg" />
-            </Show>
-          </SdkButton>
-        )}
-      </Show>
-    </>
+    <SdkButton
+      type="button"
+      class={`${styles['tile']} clickable clickableTint`}
+      aria-busy={props.opening ? 'true' : undefined}
+      onClick={() => {
+        cue('forward');
+        confirmNavigation(props.choice.onClick);
+      }}
+      {...dataAttrs({ component: 'GameMenuChoice', ...props.choice.dataSet })}
+    >
+      <Subject
+        subject={destinations[props.choice.destination]}
+        use="destination"
+      />
+      <span class={`${styles['words']} text textHeading`}>
+        {props.choice.title}
+      </span>
+      <span class={styles['chevron']} aria-hidden="true">
+        <ChevronRightIcon size="md" />
+      </span>
+    </SdkButton>
   );
 }
 

@@ -1,9 +1,34 @@
-import { gamePreferences } from '@libs/game-menu-client-ts/game-preferences';
+import {
+  gamePreferences,
+  preferencesGroup,
+} from '@libs/game-menu-client-ts/game-preferences';
+import type { GameSettings } from '@libs/game-menu-client-ts/game-settings';
 import { t } from '@lingui/core/macro';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 
 const hearts = gamePreferences('hearts');
 
 export const heartsPreferences = {
+  highFirst: hearts.toggle('high-first', {
+    title: () => t`High cards first`,
+    caption: () => t`Sort each suit from ace to two.`,
+    default: false,
+  }),
+  diamondDeck: hearts.toggle('diamond-deck', {
+    title: () => t`Diamond deck`,
+    caption: () => t`Use framed cards and a patterned trick pile.`,
+    default: false,
+  }),
+  guide: hearts.toggle('guide', {
+    title: () => t`Table guide`,
+    caption: () => t`Review your pass, count hearts and track missing suits.`,
+    default: false,
+  }),
+  forced: hearts.toggle('forced', {
+    title: () => t`Play forced cards automatically`,
+    caption: () => t`Play the only legal card unless confirmation is on.`,
+    default: false,
+  }),
   penaltyMarks: hearts.toggle('penalty-marks', {
     title: () => t`Penalty points on cards`,
     caption: () => t`Mark each heart and the queen of spades with its points.`,
@@ -24,4 +49,32 @@ export const heartsPreferences = {
     caption: () => t`Tap a card to pick it, then tap its place on the table.`,
     default: false,
   }),
+};
+
+export const heartsSettings: GameSettings = {
+  caption: () => <Trans>Cards, hand and confirmations</Trans>,
+  rows: [
+    {
+      key: 'table',
+      title: () => <Trans>Table</Trans>,
+      caption: () => <Trans>What the cards and seats show</Trans>,
+      opens: preferencesGroup([
+        heartsPreferences.diamondDeck,
+        heartsPreferences.guide,
+        heartsPreferences.penaltyMarks,
+        heartsPreferences.dealPoints,
+      ]),
+    },
+    {
+      key: 'hand',
+      title: () => <Trans>Your hand</Trans>,
+      caption: () => <Trans>How cards are ordered and played</Trans>,
+      opens: preferencesGroup([
+        heartsPreferences.highFirst,
+        heartsPreferences.playableFirst,
+        heartsPreferences.confirmPlay,
+        heartsPreferences.forced,
+      ]),
+    },
+  ],
 };

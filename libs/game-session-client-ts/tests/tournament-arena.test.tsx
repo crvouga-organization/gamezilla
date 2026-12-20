@@ -1,0 +1,274 @@
+import { afterEach, expect, test } from 'bun:test';
+import {
+  ArenaDuration,
+  ArenaTime,
+  ArenaWithdrawal,
+  useArenaExpired,
+} from '@libs/game-session-client-ts/tournament-arena';
+import {
+  type GameSession,
+  GameSessionsAttr,
+  newGameSession,
+} from '@libs/game-session-shared-ts/game-session-state';
+import type {
+  Tournament,
+  TournamentRequest,
+} from '@libs/game-session-shared-ts/space-tournament';
+import { SPACE_ROOM_NAME } from '@libs/spaces-client-ts/use-space-room-selector';
+import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import {
+  OFFLINE_STATUS,
+  readable,
+} from '@pkgs/room-root-client-ts/room-client';
+import {
+  type AnyRoomClient,
+  RoomClientsProvider,
+} from '@pkgs/room-root-client-ts/room-clients-context';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
+
+afterEach(cleanup);
+
+test('the host can choose each Arena duration in minutes', () => {
+  const [minutes, change] = createSignal(15);
+  renderWithI18n(() => (
+    <TaskContext scope="content">
+      <ArenaDuration minutes={minutes()} change={change} />
+    </TaskContext>
+  ));
+  expect(
+    screen.getByRole('radiogroup', { name: 'Arena duration' })
+  ).toBeDefined();
+  for (const value of [5, 15, 30, 60]) {
+    const option = screen.getByTestId(`tournament-duration-${value}`);
+    expect(option.textContent).toContain(`${value} min`);
+    fireEvent.click(option);
+    flush();
+    expect(minutes()).toBe(value);
+    expect(option.getAttribute('aria-checked')).toBe('true');
+  }
+});
+
+function arena(initial?: number) {
+  const { clock, timers } = createHarnessClock();
+  const [endsAt, setEnd] = createSignal(initial);
+  const [closed, close] = createSignal(false);
+  let expired = () => false;
+  function Arena() {
+    expired = useArenaExpired(endsAt);
+    return <ArenaTime endsAt={endsAt()} minutes={15} closed={closed()} />;
+  }
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <TaskContext scope="content">
+        <Arena />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const time = () => screen.getByTestId('tournament-arena-time').textContent;
+  return { clock, setEnd, close, expired, time, unmount: view.unmount };
+}
+
+test('only phase changes are announced as the Arena counts down to the exact deadline', () => {
+  const { clock, setEnd, expired, time } = arena();
+  const status = screen.getByRole('status');
+  expect(time()).toContain('15 min');
+  expect(expired()).toBe(false);
+  expect(clock.nextDueAt()).toBeNull();
+  setEnd(60_250);
+  flush();
+  expect(time()).toContain('1:01 remaining');
+  expect(status.textContent).toBe('Arena in progress.');
+  clock.advance(250);
+  flush();
+  expect(time()).toContain('1:00 remaining');
+  clock.advance(59_999);
+  flush();
+  expect(time()).toContain('0:01 remaining');
+  expect(status.textContent).toBe('Arena in progress.');
+  expect(expired()).toBe(false);
+  clock.advance(1);
+  flush();
+  expect(expired()).toBe(true);
+  expect(status.textContent).toContain('No new games can start');
+  expect(status.textContent).toContain('Games already underway still count');
+  expect(time()).not.toContain('remaining');
+  expect(clock.nextDueAt()).toBeNull();
+});
+
+test('replacing or removing the deadline cancels stale timers', () => {
+  const { clock, setEnd, expired, time, unmount } = arena(0);
+  expect(expired()).toBe(true);
+  expect(time()).toContain('No new games');
+  setEnd(1_000);
+  flush();
+  setEnd(61_000);
+  flush();
+  clock.advance(1_000);
+  flush();
+  expect(expired()).toBe(false);
+  expect(time()).toContain('1:00 remaining');
+  setEnd(undefined);
+  flush();
+  expect(expired()).toBe(false);
+  expect(time()).toContain('15 min');
+  expect(clock.nextDueAt()).toBeNull();
+  setEnd(30_000);
+  flush();
+  unmount();
+  expect(clock.nextDueAt()).toBeNull();
+});
+
+test('early closure stops the countdown even before the deadline', () => {
+  const { clock, time, close } = arena(300_000);
+  close(true);
+  flush();
+  expect(time()).toContain('No new games');
+  expect(time()).not.toContain('remaining');
+  expect(clock.nextDueAt()).toBe(300_000);
+});
+
+const event: Tournament = {
+  id: 'arena',
+  game: 'race',
+  format: 'arena',
+  durationMinutes: 5,
+  createdAt: 0,
+  endsAt: 300_000,
+  seats: 2,
+  players: ['alice', 'bob', 'dan'],
+  first: 0,
+  limit: null,
+};
+
+function fixed<T>(value: T) {
+  return readable(
+    () => value,
+    () => () => {}
+  );
+}
+
+function rooms(current: GameSession | null) {
+  const room: AnyRoomClient = {
+    state: fixed(GameSessionsAttr({ current, history: [] })),
+    status: fixed(OFFLINE_STATUS),
+    history: fixed([]),
+    roster: fixed([]),
+    command: () => {
+      throw new Error('Unexpected room command');
+    },
+  };
+  return new Map([[SPACE_ROOM_NAME, room]]);
+}
+
+function controls() {
+  const [entry, update] = createSignal(event);
+  const [me, viewer] = createSignal('alice');
+  const [current, game] = createSignal<GameSession | null>(null);
+  const [disabled, disable] = createSignal(false);
+  const sent: TournamentRequest[] = [];
+  const actions = {
+    disabled,
+    async send(request: TournamentRequest) {
+      sent.push(request);
+    },
+  };
+  renderWithI18n(() => (
+    <TaskContext scope="content">
+      <RoomClientsProvider rooms={rooms(current())}>
+        <ArenaWithdrawal entry={entry()} me={me()} actions={actions} />
+      </RoomClientsProvider>
+    </TaskContext>
+  ));
+  return { sent, update, viewer, game, disable };
+}
+
+function click(name: string) {
+  fireEvent.click(screen.getByRole('button', { name }));
+  flush();
+}
+
+test('pairings follow my confirmed state and send the current revision', () => {
+  const { sent, update, disable } = controls();
+  expect(screen.getByRole('status').textContent).toContain('keep your points');
+  expect(screen.getByRole('status').textContent).toContain(
+    'timer keeps running'
+  );
+  disable(true);
+  flush();
+  expect(screen.getByTestId('tournament-arena-pause')).toBeDisabled();
+  disable(false);
+  flush();
+  click('Pause pairings');
+  expect(sent).toEqual([{ operation: 'pause', id: 'arena', revision: 0 }]);
+  expect(screen.queryByTestId('tournament-arena-resume')).toBeNull();
+  update({
+    ...event,
+    pauses: [{ person: 'alice', first: 0, limit: null }],
+    pauseRevision: 3,
+  });
+  flush();
+  expect(screen.getByRole('status').textContent).toContain('Pairings paused');
+  expect(screen.queryByTestId('tournament-arena-pause')).toBeNull();
+  expect(screen.getByTestId('tournament-arena-resume')).toBeEnabled();
+  click('Resume pairings');
+  expect(sent[1]).toEqual({ operation: 'resume', id: 'arena', revision: 3 });
+  update({
+    ...event,
+    pauses: [{ person: 'bob', first: 0, limit: null }],
+    pauseRevision: 4,
+  });
+  flush();
+  click('Pause pairings');
+  expect(sent[2]).toEqual({ operation: 'pause', id: 'arena', revision: 4 });
+});
+
+test('withdrawal confirmation replaces pairing controls and can leave me paused', () => {
+  const { sent, update } = controls();
+  update({
+    ...event,
+    pauses: [{ person: 'alice', first: 0, limit: null }],
+    pauseRevision: 1,
+  });
+  flush();
+  click('Withdraw from Arena');
+  expect(screen.queryByTestId('tournament-arena-resume')).toBeNull();
+  expect(screen.queryByTestId('tournament-arena-pause')).toBeNull();
+  click('Stay in Arena');
+  expect(screen.getByTestId('tournament-arena-resume')).toBeEnabled();
+  expect(sent).toEqual([]);
+  click('Withdraw from Arena');
+  click('Confirm withdrawal');
+  expect(sent).toEqual([{ operation: 'withdraw', id: 'arena' }]);
+});
+
+test('only entrants without a setup or ongoing assignment can manage pairings', () => {
+  const { viewer, game, update } = controls();
+  const paired = {
+    ...newGameSession({ id: 'game', creator: 'bob', position: 'race' }),
+    tournamentPairing: event.id,
+    tournamentSeats: ['alice', 'bob'],
+  };
+  game(paired);
+  flush();
+  expect(screen.queryAllByRole('button')).toHaveLength(0);
+  game({ ...paired, status: 'active' });
+  flush();
+  expect(screen.queryAllByRole('button')).toHaveLength(0);
+  viewer('dan');
+  flush();
+  expect(screen.getByTestId('tournament-arena-pause')).toBeEnabled();
+  viewer('spectator');
+  flush();
+  expect(screen.queryAllByRole('button')).toHaveLength(0);
+  viewer('alice');
+  game({ ...paired, status: 'completed' });
+  flush();
+  expect(screen.getByTestId('tournament-arena-pause')).toBeEnabled();
+  update({ ...event, withdrawals: [{ person: 'alice', first: 1 }] });
+  flush();
+  expect(screen.queryAllByRole('button')).toHaveLength(0);
+});

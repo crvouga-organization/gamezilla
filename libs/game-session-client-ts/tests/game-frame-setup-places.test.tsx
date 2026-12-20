@@ -122,7 +122,7 @@ function theLobbyPart4(): void {
 }
 
 function theLobbyPart5(): void {
-  test('the settings open separately and the private board stays inline', () => {
+  test('settings expand in place alongside the private board', () => {
     mountFrame(() =>
       setupProps({
         setup: hostSetup({
@@ -151,6 +151,11 @@ function theLobbyPart5(): void {
     expect(shown('game-session-setup-options')).toBe(false);
     fireEvent.click(screen.getByTestId('game-session-options'));
     expect(shown('game-session-setup-options')).toBe(true);
+    expect(
+      screen
+        .getByTestId('game-session-minutes')
+        .closest('[data-testid="game-session-content"]')
+    ).not.toBeNull();
     expect(shown('game-session-minutes')).toBe(true);
     fireEvent.click(screen.getByTestId('game-session-options-close'));
     expect(screen.getByTestId('game-session-setup-status').textContent).toBe(
@@ -438,3 +443,53 @@ describe('the confirmation', () => {
     }
   );
 });
+
+test.each([0, 5])(
+  'an invalid clock edit leaves the existing %i minute clock unchanged and can be corrected',
+  async (base) => {
+    const chosen: unknown[] = [];
+    mountFrame(
+      () =>
+        setupProps({
+          onChoose: async (input) => {
+            chosen.push(input);
+          },
+          setup: hostSetup({
+            options: {
+              players: null,
+              groups: [],
+              position: 'fixture',
+              editable: true,
+              clock: { minutes: base, increment: 0 },
+            },
+          }),
+        }),
+      390
+    );
+    fireEvent.click(screen.getByTestId('game-session-options'));
+    const edit = (id: string, value: string) => {
+      const input = present(
+        screen.getByTestId('game-session-' + id).querySelector('input'),
+        id
+      );
+      fireEvent.input(input, { target: { value } });
+      fireEvent.change(input, { target: { value } });
+    };
+    edit('minutes', '181');
+    edit('increment', '61');
+    edit('minutes', '10');
+    await Promise.resolve();
+    expect(chosen).toEqual([]);
+    expect(screen.getByText(/The table keeps its previous clock/)).toBeTruthy();
+    edit('increment', '4');
+    if (base === 0) {
+      expect(chosen).toEqual([]);
+      expect(
+        screen.getByText('Choose Timed to apply this clock.')
+      ).toBeTruthy();
+      fireEvent.click(screen.getByTestId('game-session-timed'));
+    }
+    await Promise.resolve();
+    expect(chosen).toEqual([{ operation: 'clock', minutes: 10, increment: 4 }]);
+  }
+);

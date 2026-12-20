@@ -463,3 +463,55 @@
 [data-hearts-table][data-reviewing] > :nth-child(2) {
   min-height: 0;
 }
+[data-hearts-shell] {
+  display: contents;
+}
+[data-hearts-table] button[data-card="JD"] [data-hearts-points] {
+  color: var(--ui-color-success, var(--ui-color-tint));
+}
+[data-hearts-moon-choice] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  margin-block-start: var(--ui-space-2);
+  border-radius: var(--ui-radius-card);
+  border: 2px solid var(--deck-trim, var(--ui-color-tint));
+  background: var(--ui-color-surface-elevated, var(--ui-color-surface));
+  color: var(--ui-color-text-primary);
+  text-align: center;
+}
+[data-hearts-moon-header] strong {
+  display: block;
+  font-size: var(--ui-font-size-md);
+  font-weight: var(--ui-font-weight-bold);
+}
+[data-hearts-moon-header] p {
+  margin: var(--ui-space-1) 0 0;
+  font-size: var(--ui-font-size-sm);
+  color: var(--ui-color-text-secondary);
+}
+[data-hearts-moon-actions] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+}
+[data-hearts-moon-btn] {
+  min-height: 2.75rem;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-control);
+  border: 1px solid var(--ui-color-tint);
+  background: var(--ui-color-primary-deep);
+  color: var(--ui-color-on-primary);
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-font-weight-semibold);
+  cursor: pointer;
+}
+[data-hearts-moon-btn="sub"] {
+  background: transparent;
+  color: var(--ui-color-tint);
+}
+[data-hearts-moon-btn]:focus-visible {
+  outline: var(--ui-ring-focus) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-space-1);
+}

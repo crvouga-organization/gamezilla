@@ -3,6 +3,7 @@ import {
   chessBoardProbeTestId,
   probeForBoardPosition,
 } from '@pkgs/chess-board-core-shared-ts/probe';
+import type { PieceSetId } from '@pkgs/chess-board-root-shared-ts/board-theme';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { TEST_PROBES_ENABLED } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -64,6 +65,7 @@ export function ChessBoardOverlays(args: {
   readonly ctrl: BoardController;
   readonly boardTestId: Accessor<string>;
   readonly size: number | undefined;
+  readonly pieceSet?: PieceSetId | undefined;
 }): JSX.Element {
   const cues = useGameCuePort();
   const pending = () => args.ctrl.model.interaction().pendingPromotion;
@@ -77,6 +79,7 @@ export function ChessBoardOverlays(args: {
             to={p().to}
             orientation={args.ctrl.orientation()}
             theme={args.ctrl.theme()}
+            pieceSet={args.pieceSet}
             onPick={(promo) => {
               const square = p().to;
               args.ctrl.model.actions.pickPromotion(promo);

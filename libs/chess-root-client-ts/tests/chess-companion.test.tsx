@@ -1,8 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { chessTurnGame } from '@libs/chess-game-shared-ts/chess-game';
 import { i18n } from '@lingui/core';
-import type { ChessVerdict } from '@pkgs/chess-companion-shared-ts/game-review';
-import type { MoveVerdict } from '@pkgs/turn-game-shared-ts/game-companion';
+import {
+  type ChessVerdict,
+  reviewPhase,
+} from '@pkgs/chess-companion-shared-ts/game-review';
+import {
+  type MoveVerdict,
+  sideReview,
+} from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { chessCompanion } from '../src/chess-companion';
 import { praiseRemarks } from '../src/chess-live-praise';
@@ -263,5 +269,39 @@ describe('calibrated chess feedback', () => {
     );
     expect(comment).toContain('O-O was stronger: it gets the king to safety.');
     expect(comment.length).toBeLessThanOrEqual(REVIEW_WORDS);
+  });
+});
+
+test('review phases use the position, including low-material setups before turn ten', () => {
+  const start = chessTurnGame.rules.initial();
+  expect(reviewPhase(start)).toBe('opening');
+  expect(reviewPhase(start.replace(/ 1$/, ' 11'))).toBe('middlegame');
+  expect(reviewPhase('7k/8/8/8/8/8/1p6/4K3 b - - 0 1')).toBe('endgame');
+});
+
+test('phase accuracy is side-specific and mate scores never enter centipawn averages', () => {
+  const verdicts = reviewed(SCHOLARS_MATE, 'white');
+  const first = verdicts[0];
+  if (!first) throw new Error('Missing first move');
+  expect(first.phase).toBe('opening');
+  expect(first.centipawnLoss).toBeGreaterThanOrEqual(0);
+  expect(verdicts.at(-1)?.centipawnLoss).toBeUndefined();
+  const white = sideReview(verdicts, 'white');
+  if (white.accuracy === null) throw new Error('Missing White accuracy');
+  expect(white.phaseAccuracy).toEqual({ opening: white.accuracy });
+  const mixed = sideReview(
+    [
+      { ...first, centipawnLoss: 21, accuracy: 85 },
+      { ...first, centipawnLoss: 0, accuracy: 100, phase: 'middlegame' },
+      { ...first, centipawnLoss: undefined, accuracy: 55, phase: 'endgame' },
+      { ...first, centipawnLoss: 100, side: 'black' },
+    ],
+    'white'
+  );
+  expect(mixed.averageLoss).toBe(11);
+  expect(mixed.phaseAccuracy).toEqual({
+    opening: 85,
+    middlegame: 100,
+    endgame: 55,
   });
 });

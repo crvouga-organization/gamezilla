@@ -8,7 +8,10 @@ const meta = {
   title: 'Screens/Space/Puzzles/Setup',
   component: PuzzleSetupView,
   tags: ['autodocs'],
-  parameters: { controls: { exclude: ['feed', 'denial', 'notices', 'probe'] } },
+  parameters: {
+    appViewport: true,
+    controls: { exclude: ['feed', 'denial', 'notices', 'probe'] },
+  },
   args: {
     stage: 'ready',
     feed: STORY_FEED,

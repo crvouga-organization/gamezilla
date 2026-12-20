@@ -46,9 +46,11 @@ export type SpaceFeedEvent =
   | {
       readonly kind: 'game-move';
       readonly personId: string | null;
+      readonly local?: true;
       readonly move: string;
       readonly moves: number;
     }
+  | { readonly kind: 'game-takeback'; readonly moves: number }
   | { readonly kind: 'game-draw-offered'; readonly personId: string }
   | {
       readonly kind: 'game-ended';

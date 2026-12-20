@@ -1,23 +1,55 @@
-import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { createJSXDecorator } from 'storybook-solidjs-vite';
-
-const withScreen = createJSXDecorator((Story) => (
-  <StackVertical padding="lg" minHeight="screen">
-    <Story />
-  </StackVertical>
-));
-
+import { Page } from './semantic-page';
+import { Activity } from './semantic-session';
 import { Restriction } from './semantic-state';
+
+const friends = {
+  route: 'friends',
+  parent: 'Friends',
+  title: 'Find friends',
+  description: 'Search by name or player ID to send a friend request.',
+};
+const puzzles = {
+  route: 'puzzles',
+  parent: 'Puzzles',
+  title: 'Daily puzzles',
+  description: 'Practice tactics with a fresh set of positions every day.',
+};
+const catalogue = {
+  route: 'puzzles-import',
+  parent: 'Puzzle catalogue',
+  title: 'Load puzzles',
+  description: 'Import positions from a file into the shared puzzle catalogue.',
+};
 
 const meta = {
   id: 'screens-permissions-denial',
   title: 'Organisms/Restriction',
   component: Restriction,
   tags: ['autodocs'],
-  decorators: [withScreen],
-  parameters: { controls: { exclude: ['denial'] } },
+  render: (args) => {
+    const task =
+      args.denial.subject === 'friends'
+        ? friends
+        : args.denial.subject === 'quota'
+          ? puzzles
+          : catalogue;
+    return (
+      <Page purpose="editor" route={task.route} trail={[{ name: task.parent }]}>
+        <Activity
+          purpose="task"
+          inDocument
+          route={task.route + '-task'}
+          title={task.title}
+          description={task.description}
+        >
+          <Restriction {...args} />
+        </Activity>
+      </Page>
+    );
+  },
+  parameters: { appRouter: true, controls: { exclude: ['denial'] } },
 } satisfies Meta<typeof Restriction>;
 export default meta;
 type Story = StoryObj<typeof meta>;

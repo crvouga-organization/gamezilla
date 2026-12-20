@@ -17,7 +17,7 @@ test('the game mode is picked from chips, not a tab bar', () => {
         onSelect,
       }}
     >
-      <GameSetupMode />
+      <GameSetupMode activity="vs-bot" />
     </GameSetupModeContext>
   ));
   const group = screen.getByRole('radiogroup', { name: 'Mode' });

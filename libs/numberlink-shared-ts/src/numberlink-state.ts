@@ -20,6 +20,7 @@ const cellSchema = z
   .strict();
 export const numberlinkStateSchema = z
   .object({
+    moves: z.number().int().nonnegative().optional(),
     paths: z
       .array(
         z

@@ -52,11 +52,14 @@ const initial = () =>
   pongPositionCodec.encode(initialPongState(config, () => 0));
 const step = createPongStep(config);
 const sideLabel = (side: GameSide) => (side === 'white' ? 'Left' : 'Right');
+const sharedLives = (state: PongState | null) =>
+  state?.variant?.scoring === 'survival';
 
 const positions: GamePositionRules = {
   id: 'pong',
   initial,
   recognizes: (position) => pongPositionCodec.decode(position) !== null,
+  cooperative: (position) => sharedLives(pongPositionCodec.decode(position)),
   configuration: {
     apply: (position, choice) => {
       const state = pongPositionCodec.decode(position);
@@ -94,12 +97,14 @@ const simulation = defineSimulation(
       ),
     parseInput: parsePongInput,
     result: (state) =>
-      state.winner === null
-        ? null
-        : {
-            winner: state.winner === 'left' ? 'white' : 'black',
-            reason: 'score target',
-          },
+      state.phase === 'completed' && sharedLives(state)
+        ? { winner: 'draw', reason: 'shared lives exhausted' }
+        : state.winner === null
+          ? null
+          : {
+              winner: state.winner === 'left' ? 'white' : 'black',
+              reason: 'score target',
+            },
     phase: (state) => (state.phase === 'playing' ? 'running' : state.phase),
     checkpointKey: (state) => String(state.feedback.points),
     resetInputs: (state) => ({
@@ -164,6 +169,7 @@ export const pongGameShared = defineGame({
           score: requirePosition(position).score,
           targetScore: requirePosition(position).targetScore,
           variant: requirePosition(position).variant,
+          stats: requirePosition(position).stats,
         }),
     },
   },

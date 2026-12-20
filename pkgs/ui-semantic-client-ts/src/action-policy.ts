@@ -306,7 +306,8 @@ export type Option = {
       readonly description: string;
     }
   | { readonly task: 'open'; readonly panel: string }
-  | { readonly task: Exclude<OptionTask, 'connectivity' | 'open'> }
+  | { readonly task: 'block'; readonly reportReason?: string }
+  | { readonly task: Exclude<OptionTask, 'connectivity' | 'open' | 'block'> }
 );
 
 export function optionsPolicy(scope: OptionScope) {
@@ -338,26 +339,22 @@ function cue(task: OptionTask): OverflowMenuAction['cue'] {
   return undefined;
 }
 
+const OPTION_IDS: Partial<Record<OptionTask, string>> = {
+  dark: 'theme',
+  light: 'theme',
+  mute: 'sound',
+  unmute: 'sound',
+  'haptics-on': 'haptics',
+  'haptics-off': 'haptics',
+  restore: 'maximize',
+  unfriend: 'remove',
+};
+
 function identifier(option: Option): string {
-  switch (option.task) {
-    case 'open':
-      return option.panel;
-    case 'dark':
-    case 'light':
-      return 'theme';
-    case 'mute':
-    case 'unmute':
-      return 'sound';
-    case 'haptics-on':
-    case 'haptics-off':
-      return 'haptics';
-    case 'restore':
-      return 'maximize';
-    case 'unfriend':
-      return 'remove';
-    default:
-      return option.task;
-  }
+  if (option.task === 'open') return option.panel;
+  if (option.task === 'block' && option.reportReason)
+    return `block-report-${option.reportReason}`;
+  return OPTION_IDS[option.task] ?? option.task;
 }
 
 export function optionPolicy(

@@ -4,14 +4,9 @@ import {
 } from '@libs/word-tiles-shared-ts/word-tiles-action';
 import {
   bonusSquareAt,
-  CELL_COUNT,
-  CENTER_CELL,
   cellName,
 } from '@libs/word-tiles-shared-ts/word-tiles-board';
-import {
-  EMPTY_BOARD,
-  type WordTilesPosition,
-} from '@libs/word-tiles-shared-ts/word-tiles-position';
+import type { WordTilesPosition } from '@libs/word-tiles-shared-ts/word-tiles-position';
 import {
   letterPoints,
   tileOf,
@@ -27,7 +22,7 @@ import {
 import { createMemo } from 'solid-js';
 import type { Candidate } from './word-tiles-candidate';
 
-function squareName(square: Bonus): string {
+export function squareName(square: Bonus): string {
   switch (square) {
     case 'DL':
       return t`double letter`;
@@ -57,9 +52,9 @@ function squareTitle(square: Bonus): string {
   }
 }
 
-function squareOf(cell: number): Bonus | null {
-  if (cell === CENTER_CELL) return 'start';
-  return bonusSquareAt(cell);
+function squareOf(cell: number, size: number, ruleset: string): Bonus | null {
+  if (cell === Math.floor((size * size) / 2)) return 'start';
+  return bonusSquareAt(cell, size, ruleset);
 }
 
 type Shown = { readonly letter: string; readonly blank: boolean } | null;
@@ -69,12 +64,11 @@ function tileValue(shown: NonNullable<Shown>): number {
 }
 
 function cellLabel(
-  cell: number,
+  name: string,
+  square: Bonus | null,
   shown: Shown,
   state: LetterCell['state']
 ): string {
-  const name = cellName(cell);
-  const square = squareOf(cell);
   if (shown === null)
     return square === null
       ? t`${name}, empty`
@@ -95,12 +89,11 @@ function cellLabel(
 }
 
 function cellDetail(
-  cell: number,
+  name: string,
+  square: Bonus | null,
   shown: Shown,
   state: LetterCell['state']
 ): string {
-  const name = cellName(cell);
-  const square = squareOf(cell);
   if (shown === null)
     return square === null ? name : `${name} · ${squareTitle(square)}`;
   const tile = `${name} · ${shown.letter} ${tileValue(shown)}`;
@@ -119,7 +112,7 @@ export function boardCells(
     action?.kind === 'place' ? action.placed.map((tile) => tile.cell) : []
   );
   const view = { position, editable };
-  return Array.from({ length: CELL_COUNT }, (_, cell) =>
+  return Array.from({ length: position.board.length }, (_, cell) =>
     boardCell(
       view,
       cell,
@@ -137,8 +130,14 @@ export function createDraftCells(
 ) {
   const placed = createMemo(() => candidate().placed);
   const empty = createMemo(() => {
-    const view = { position: { board: EMPTY_BOARD }, editable: editable() };
-    return Array.from({ length: CELL_COUNT }, (_, index) =>
+    const view = {
+      position: {
+        board: '.'.repeat(position().board.length),
+        ruleset: position().ruleset,
+      },
+      editable: editable(),
+    };
+    return Array.from({ length: view.position.board.length }, (_, index) =>
       boardCell(view, index, false)
     );
   });
@@ -195,22 +194,28 @@ function stateOf(
 }
 
 function boardCell(
-  view: { position: Pick<WordTilesPosition, 'board'>; editable: boolean },
+  view: {
+    position: Pick<WordTilesPosition, 'board' | 'ruleset'>;
+    editable: boolean;
+  },
   cell: number,
   recent: boolean,
   tentative?: ProposedTile
 ): LetterCell {
+  const size = Math.sqrt(view.position.board.length);
+  const name = cellName(cell, size);
+  const square = squareOf(cell, size, view.position.ruleset);
   const committed = view.position.board[cell] ?? '.';
   const shown = shownOf(committed, tentative);
   const state = stateOf(committed, tentative, recent);
   return {
-    id: cellName(cell),
+    id: name,
     letter: shown?.letter ?? '',
     points: shown === null ? null : tileValue(shown),
-    square: squareOf(cell),
+    square,
     state,
-    label: cellLabel(cell, shown, state),
-    detail: cellDetail(cell, shown, state),
+    label: cellLabel(name, square, shown, state),
+    detail: cellDetail(name, square, shown, state),
     enabled: view.editable && committed === '.',
   };
 }

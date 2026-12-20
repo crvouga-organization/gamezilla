@@ -344,15 +344,9 @@ function gameSurfaceFinishBlock(): string {
 }
 
 function gameSurfaceBlock(name: GameSurfaceName): string {
-  const lines = Object.entries(GAME_SURFACES[name]).flatMap(
-    ([role, target]) => {
-      const cssRole = kebab(role);
-      const cssTarget = kebab(target);
-      return [
-        `  --ui-color-${cssRole}: var(--ui-color-${cssTarget});`,
-        `  --color-${cssRole}: var(--ui-color-${cssRole});`,
-      ];
-    }
+  const lines = Object.entries(GAME_SURFACES[name]).map(
+    ([role, target]) =>
+      `  --ui-color-${kebab(role)}: var(--ui-color-${kebab(target)});`
   );
   if (name === 'pong') {
     for (const player of [
@@ -361,10 +355,7 @@ function gameSurfaceBlock(name: GameSurfaceName): string {
       'player3',
       'player4',
     ] as const) {
-      lines.push(
-        `  --ui-color-${player}: ${colorValue(player, 'dark')};`,
-        `  --color-${player}: var(--ui-color-${player});`
-      );
+      lines.push(`  --ui-color-${player}: ${colorValue(player, 'dark')};`);
     }
   }
   return `[data-game-surface="${name}"] {\n${lines.join('\n')}\n}`;
@@ -473,14 +464,17 @@ function themeScaleLines(): readonly string[] {
   ];
 }
 
-export function renderThemeCss(): string {
-  const colors = COLOR_TOKEN_NAMES.map((name) => {
+function themeColorLines(): string[] {
+  return COLOR_TOKEN_NAMES.map((name) => {
     const cssName = kebab(name);
     const single = `  --color-${cssName}: var(--ui-color-${cssName});`;
     return single.length > 80
       ? `  --color-${cssName}: var(\n    --ui-color-${cssName}\n  );`
       : single;
   });
+}
+
+export function renderThemeCss(): string {
   const body = [
     ...THEME_RESETS.map((line) => `  ${line}`),
     '',
@@ -489,9 +483,8 @@ export function renderThemeCss(): string {
     ...themeScaleLines(),
     '',
     ...THEME_SYSTEM_COLORS.map((line) => `  ${line}`),
-    ...colors,
   ].join('\n');
-  return `@theme {\n${body}\n}\n`;
+  return `@theme {\n${body}\n}\n\n@theme inline {\n${themeColorLines().join('\n')}\n}\n`;
 }
 
 export function renderTokensCss(): string {

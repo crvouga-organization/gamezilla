@@ -1,0 +1,70 @@
+import { expect, test } from 'bun:test';
+import { openGameSessions } from '@libs/game-session-harness-ts/game-navigation';
+import { joinGameSessions } from '@libs/game-session-harness-ts/game-session-lineup';
+import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+import { actorUi } from '@libs/harness-ts/actor-ui';
+import {
+  claimActorUsername,
+  signInWithGoogle,
+} from '@libs/harness-ts/auth-actions';
+import { bringToFront } from '@libs/harness-ts/observations';
+import type { OpenHarness } from '@libs/harness-ts/open-harness';
+import { actorUsername } from '@libs/harness-ts/run-scope';
+import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+import { openConformanceHarness } from './conformance-world';
+
+async function fillSpace(s: OpenHarness) {
+  await s.apply(signInWithGoogle, 'alice');
+  await s.apply(startSpace, 'alice');
+  await s.apply(openGameSessions, 'alice', 'chess');
+  for (const actor of ['bob', 'carol', 'dave', 'eve']) {
+    if (actor === 'carol') {
+      await s.apply(signInWithGoogle, actor);
+      await s.apply(claimActorUsername, actor);
+    }
+    await s.apply(joinGameSessions, 'chess', 'alice', actor);
+  }
+  const host = await s.read(actorUi, 'alice');
+  expect((await s.read(gameSessionView, 'alice')).members).toHaveLength(5);
+  await host.get('play-friend-opponents').expect.visible();
+  await host.get('play-friend-search').expect.hidden();
+  await s.apply(signInWithGoogle, 'cedar');
+  await s.apply(claimActorUsername, 'cedar');
+  await s.apply(joinGameSessions, 'chess', 'alice', 'cedar');
+  const cedar = await s.read(gameSessionView, 'cedar');
+  expect((await s.read(gameSessionView, 'alice')).members).toHaveLength(6);
+  return cedar.myId;
+}
+
+test('the host can search five opponents by visible name and invite the matching player', async () => {
+  await using s = await openConformanceHarness();
+  const cedarId = await fillSpace(s);
+  const host = await s.read(actorUi, 'alice');
+  const carol = await s.read(actorUsername, 'carol');
+  const cedar = await s.read(actorUsername, 'cedar');
+  const search = host.get('play-friend-search');
+  await search.expect.visible();
+  const invite = host.get('play-friend-challenge');
+  await search.input('@' + carol);
+  await invite.expect.text(carol, { exact: false });
+  await search.clear();
+  await search.input(cedarId);
+  await invite.expect.hidden();
+  await search.clear();
+  await invite.expect.visible();
+  await search.input('@' + cedar);
+  await invite.expect.text(cedar, { exact: false });
+  expect(await invite.text()).not.toContain(cedarId);
+  expect((await s.read(gameSessionView, 'alice')).current).toBeNull();
+  await invite.tap();
+  await s.read(bringToFront, 'cedar');
+  const recipient = await s.read(actorUi, 'cedar');
+  await recipient.get('game-session-black-invitation').expect.visible();
+  expect((await s.read(gameSessionView, 'cedar')).current?.black).toEqual({
+    kind: 'invitation',
+    person: cedarId,
+  });
+  await s.read(bringToFront, 'carol');
+  const bystander = await s.read(actorUi, 'carol');
+  await bystander.get('game-session-black-accept').expect.hidden();
+}, 120_000);

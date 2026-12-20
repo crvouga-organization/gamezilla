@@ -1,3 +1,4 @@
+import type { ReportReason } from '@libs/friends-shared-ts/block-user-mutation';
 import type { FriendActionMutations } from '@libs/friends-shared-ts/friend-action-types';
 import type {
   FriendProfile,
@@ -31,7 +32,7 @@ import {
 import { useFriendOptions } from './use-friend-options';
 import { friendUserBreadcrumbName } from './use-friend-user-profile';
 
-export type FriendUserConfirming = 'remove' | 'block' | null;
+export type FriendUserConfirming = 'remove' | 'block' | ReportReason | null;
 
 export type FriendUserScreenViewProps = {
   readonly presence: FriendUserPresence;
@@ -61,7 +62,7 @@ export type FriendUserScreenViewProps = {
   /** A pill's mutation succeeded: refresh what the profile shows. */
   readonly onChanged: () => void;
   readonly onRequestRemove: () => void;
-  readonly onRequestBlock: () => void;
+  readonly onRequestBlock: (reason?: ReportReason) => void;
   readonly onCancelConfirm: () => void;
   /** Removes the friend; the dialog shows dismissible success or a retryable error. */
   readonly onRemove: () => Promise<void>;
@@ -75,10 +76,14 @@ function useMenuActions(props: {
   return useFriendOptions({
     status: () => props.relationship.status,
     onRemove: () => props.relationship.onRequestRemove(),
-    onBlock: () => props.relationship.onRequestBlock(),
+    onBlock: (reason) => props.relationship.onRequestBlock(reason),
     username: () => storedText(props.relationship.profile.username),
     onShare: () => props.relationship.onShareProfile,
   });
+}
+
+function isBlocked(status: FriendshipStatus): boolean {
+  return status === 'blocked_by_me' || status === 'blocked_by_them';
 }
 
 function isSettled(status: FriendshipStatus): boolean {
@@ -131,7 +136,11 @@ function FriendUserWords(props: {
   return (
     <FriendProfileHeader
       profile={props.relationship.profile}
-      joinedAt={props.relationship.profileView?.joinedAt}
+      joinedAt={
+        isBlocked(props.relationship.status)
+          ? undefined
+          : props.relationship.profileView?.joinedAt
+      }
       status={
         <>
           <Show when={isSettled(props.relationship.status)}>
@@ -143,7 +152,9 @@ function FriendUserWords(props: {
               onChanged={() => props.relationship.onChanged()}
             />
           </Show>
-          {props.relationship.liveStatus}
+          <Show when={!isBlocked(props.relationship.status)}>
+            {props.relationship.liveStatus}
+          </Show>
         </>
       }
     />
@@ -171,11 +182,36 @@ function useFriendUserBreadcrumbs(props: {
   ]);
 }
 
+function useProfileShare(props: {
+  readonly relationship: FriendUserScreenViewProps;
+}) {
+  const { t } = useLingui();
+  return createMemo(() =>
+    isBlocked(props.relationship.status) ||
+    props.relationship.onShareProfile === undefined
+      ? undefined
+      : {
+          label: t`Share`,
+          name: t`Share profile`,
+          run: props.relationship.onShareProfile,
+          testId: 'friend-profile-share',
+        }
+  );
+}
+
 function FriendUserShownView(props: {
   readonly relationship: FriendUserScreenViewProps;
 }): JSX.Element {
   const { t } = useLingui();
   const options = useMenuActions(props);
+  const share = useProfileShare(props);
+  const blockOpen = createMemo(() => {
+    const choice = props.relationship.confirming;
+    return choice !== null && choice !== 'remove';
+  });
+  const reporting = createMemo(
+    () => blockOpen() && props.relationship.confirming !== 'block'
+  );
   const breadcrumbs = useFriendUserBreadcrumbs(props);
   return (
     <Profile
@@ -185,16 +221,7 @@ function FriendUserShownView(props: {
       options={options()}
       optionsName={t`More`}
       requestPending={props.relationship.status === 'pending_incoming'}
-      share={
-        props.relationship.onShareProfile === undefined
-          ? undefined
-          : {
-              label: t`Share`,
-              name: t`Share profile`,
-              run: props.relationship.onShareProfile,
-              testId: 'friend-profile-share',
-            }
-      }
+      share={share()}
       portrait={
         <FriendProfileAvatar
           profile={props.relationship.profile}
@@ -204,18 +231,23 @@ function FriendUserShownView(props: {
       identity={<FriendUserWords relationship={props.relationship} />}
       actions={<FriendUserActionsRow relationship={props.relationship} />}
     >
-      <FriendRequestFeedbackView outcome={props.relationship.requestOutcome} />
+      <Show when={!isBlocked(props.relationship.status)}>
+        <FriendRequestFeedbackView
+          outcome={props.relationship.requestOutcome}
+        />
+        <ProfileBioMetaView
+          reserveStats={props.relationship.tabsContent !== undefined}
+          view={props.relationship.profileView ?? null}
+          onSelectTab={(tab) => props.relationship.onSelectTab?.(tab)}
+        />
+        {props.relationship.tabsContent}
+      </Show>
       {props.relationship.notice}
-      <ProfileBioMetaView
-        reserveStats={props.relationship.tabsContent !== undefined}
-        view={props.relationship.profileView ?? null}
-        onSelectTab={(tab) => props.relationship.onSelectTab?.(tab)}
-      />
-      {props.relationship.tabsContent}
       <FriendUserDangerModals
         username={storedText(props.relationship.profile.username)}
         removeOpen={props.relationship.confirming === 'remove'}
-        blockOpen={props.relationship.confirming === 'block'}
+        blockOpen={blockOpen()}
+        reporting={reporting()}
         onCloseRemove={() => props.relationship.onCancelConfirm()}
         onCloseBlock={() => props.relationship.onCancelConfirm()}
         onRemove={() => props.relationship.onRemove()}

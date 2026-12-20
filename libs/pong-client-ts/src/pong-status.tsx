@@ -4,8 +4,11 @@ import {
   type PongSide,
   type PongState,
 } from '@libs/pong-shared-ts/pong-state';
-import { pointValue } from '@libs/pong-shared-ts/pong-variant';
-import { t } from '@lingui/core/macro';
+import {
+  pointValue,
+  suddenDeathTarget,
+} from '@libs/pong-shared-ts/pong-variant';
+import { plural, t } from '@lingui/core/macro';
 import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { nextPointWins, variantTip } from './pong-variant';
 
@@ -31,8 +34,7 @@ export function pongStatus(
   controls: GameSimulationControls | undefined,
   viewer: PongStatusViewer = {}
 ): string {
-  if (state.phase === 'completed')
-    return t`Final score ${state.score.left}–${state.score.right}`;
+  if (state.phase === 'completed') return recap(state);
   if (controls?.stale) return t`Reconnecting…`;
   if (controls?.paused) return t`Paused while a player returns`;
   if (state.phase === 'countdown')
@@ -48,6 +50,8 @@ function serveStatus(state: PongState, viewer: PongServeViewer): string {
   const { name, own, banner } = viewer;
   if (banner === 'count')
     return t`Serve in ${Math.ceil(state.countdown / config.tickRate)}`;
+  if (state.variant?.scoring === 'survival')
+    return t`${state.targetScore - state.feedback.points} shared lives · Serve in ${Math.ceil(state.countdown / config.tickRate)}`;
   const points = state.score.left + state.score.right;
   const scorer = points > 0 ? otherPongSide(state.servingToward) : null;
   const value = pointValue(state);
@@ -81,4 +85,59 @@ function matchPointLabel(
   const holder = near('left') ? 'left' : 'right';
   if (holder === scorer) return t`Match point`;
   return holder === own ? t`Your match point` : t`Match point: ${name(holder)}`;
+}
+
+function decidingRally(state: PongState): string | undefined {
+  const { score, variant } = state;
+  if (variant?.scoring === 'deuce') {
+    const margin = Math.abs(score.left - score.right);
+    return margin === 1
+      ? t`Sudden death at ${suddenDeathTarget(state)}`
+      : t`Won by ${margin} points`;
+  }
+  const rally = variant?.rally ?? state.stats?.rally;
+  if (rally === undefined) return undefined;
+  const returns = plural(rally, { one: '# return', other: '# returns' });
+  if (variant?.scoring !== 'rally') return t`Last rally · ${returns}`;
+  const points = plural(pointValue(state), {
+    one: '# point',
+    other: '# points',
+  });
+  return t`Last rally · ${returns} for ${points}`;
+}
+
+function competitiveStats(state: PongState): string | undefined {
+  const { stats, feedback } = state;
+  const rallies = feedback.points;
+  if (!stats || !rallies) return undefined;
+  const attempts = feedback.paddles + rallies;
+  const saves = Math.round((100 * feedback.paddles) / attempts);
+  const serves = Math.round((100 * stats.serveWins) / rallies);
+  return [
+    t`Both players · ${saves}% saves (${feedback.paddles}/${attempts})`,
+    t`${serves}% serve wins (${stats.serveWins}/${rallies})`,
+    saves < 65
+      ? t`Recover toward center after each return.`
+      : t`Aim with the paddle edge to open sharper angles.`,
+  ].join('\n');
+}
+
+function recap(state: PongState): string {
+  const best = state.variant?.best ?? state.stats?.best;
+  const total = state.feedback.paddles;
+  if (state.variant?.scoring === 'survival') {
+    const together = plural(total, {
+      one: '# return together',
+      other: '# returns together',
+    });
+    return t`Out of shared lives. ${together} · Best rally ${state.variant.best}`;
+  }
+  const title = t`Final score ${state.score.left}–${state.score.right}`;
+  const rallies =
+    best === undefined
+      ? undefined
+      : t`Total returns ${total} · Best rally ${best}`;
+  return [title, decidingRally(state), rallies, competitiveStats(state)]
+    .filter(Boolean)
+    .join('\n');
 }

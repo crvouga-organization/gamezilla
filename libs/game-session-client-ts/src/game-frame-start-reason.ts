@@ -1,6 +1,13 @@
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  type GameSession,
+  gameSessionStartable,
+} from '@libs/game-session-shared-ts/game-session-state';
 
 export type FrameStartReason =
+  | { readonly kind: 'arena-expired' }
+  | { readonly kind: 'competitive-variant' }
+  | { readonly kind: 'missing-host' }
+  | { readonly kind: 'reserved-seats' }
   | { readonly kind: 'open-seats'; readonly count: number }
   | { readonly kind: 'incomplete'; readonly count: number }
   | { readonly kind: 'invitations'; readonly count: number }
@@ -13,6 +20,7 @@ function countOf(game: GameSession, kind: string): number {
 export function frameStartReason(game: GameSession): FrameStartReason | null {
   if (game.status !== 'configuring') return null;
   const open = countOf(game, 'open');
+  if (open > 0 && game.tournamentSeats) return { kind: 'reserved-seats' };
   if (open > 0) return { kind: 'open-seats', count: open };
   const closed = countOf(game, 'closed');
   if (closed > 0) return { kind: 'incomplete', count: closed };
@@ -22,5 +30,5 @@ export function frameStartReason(game: GameSession): FrameStartReason | null {
     (side) => game[side].kind === 'person' && !game.ready.includes(side)
   ).length;
   if (unready > 0) return { kind: 'unready', count: unready };
-  return null;
+  return gameSessionStartable(game) ? null : { kind: 'missing-host' };
 }

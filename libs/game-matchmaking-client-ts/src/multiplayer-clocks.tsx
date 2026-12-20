@@ -84,6 +84,7 @@ export function MultiplayerClock(props: {
       side={props.side}
       running={
         props.disconnected !== true &&
+        offlineSince() === null &&
         clockRunning(props.game) &&
         sideToMove(props.game) === props.side
       }

@@ -1,0 +1,1581 @@
+{
+  "registry": "libs/games-shared-ts/src/game-plugins.ts",
+  "games": [
+    "chess",
+    "connect-four",
+    "battleship",
+    "numberlink",
+    "sokoban",
+    "quoridor",
+    "quoridor-four",
+    "quoridor-hill",
+    "word-tiles",
+    "word-tiles-3",
+    "word-tiles-4",
+    "hearts",
+    "pong",
+    "light-cycles",
+    "light-cycles-3",
+    "light-cycles-4"
+  ],
+  "variants": {
+    "chess": {
+      "study": ["Standard", "Chess960", "King of the Hill", "Three-check"],
+      "rules": "pkgs/chess-rules-shared-ts/src/variant.ts"
+    },
+    "quoridor*": {
+      "size": [5, 7, 9],
+      "startingWalls": {
+        "quoridor": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "quoridor-four": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+        "quoridor-hill": [0, 1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      "rules": "libs/quoridor-shared-ts/src/quoridor-config.ts"
+    },
+    "word-tiles*": {
+      "layout": ["r1", "mini", "modern", "super"],
+      "dictionary": ["full", "short"],
+      "challenge": ["strict", "single", "double", "five"],
+      "rules": "libs/word-tiles-shared-ts/src/word-tiles-settings.ts"
+    },
+    "connect-four": {
+      "mode": ["classic", "pop-out"],
+      "board": ["7x6", "8x7", "9x7-5"],
+      "targetWins": [1, 2, 3]
+    },
+    "pong": {
+      "scoring": ["classic", "deuce", "rally", "survival"],
+      "arena": ["classic", "bumpers", "portals", "barriers", "vortex"],
+      "pace": ["classic", "chill", "turbo"],
+      "paddle": ["classic", "large", "small"],
+      "rules": "libs/pong-shared-ts/src/pong-variant.ts",
+      "targetScore": [
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+        21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38,
+        39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56,
+        57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74,
+        75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92,
+        93, 94, 95, 96, 97, 98, 99
+      ],
+      "returns": ["classic", "spin", "hyper"],
+      "powers": ["off", "standard", "mayhem"],
+      "acceleration": ["normal", "flat", "fast"],
+      "training": ["auto", "casual", "unbeatable"]
+    },
+    "light-cycles*": {
+      "size": ["compact", "standard-size", "grand"],
+      "arena": [
+        "open",
+        "circuit",
+        "labyrinth",
+        "portals",
+        "storm",
+        "speedway",
+        "tour"
+      ],
+      "boundary": ["walls", "gates", "torus"],
+      "powers": ["off", "standard", "overdrive"],
+      "speed": ["classic", "chill", "hyper"],
+      "trails": ["infinite", "finite"],
+      "targetScore": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "finish": ["standard", "overtime"],
+      "rules": "libs/light-cycles-shared-ts/src/light-cycles-course.ts"
+    },
+    "battleship": {
+      "mode": ["classic", "streak", "arcade", "combo"]
+    },
+    "hearts": {
+      "format": ["single", "classic", "spot"]
+    }
+  },
+  "groups": {
+    "sessions": [
+      "chess",
+      "connect-four",
+      "battleship",
+      "quoridor",
+      "quoridor-four",
+      "quoridor-hill",
+      "word-tiles",
+      "word-tiles-3",
+      "word-tiles-4",
+      "hearts",
+      "pong",
+      "light-cycles",
+      "light-cycles-3",
+      "light-cycles-4"
+    ],
+    "turns": [
+      "chess",
+      "connect-four",
+      "battleship",
+      "quoridor",
+      "quoridor-four",
+      "quoridor-hill",
+      "word-tiles",
+      "word-tiles-3",
+      "word-tiles-4",
+      "hearts"
+    ],
+    "queue": [
+      "chess",
+      "connect-four",
+      "battleship",
+      "quoridor",
+      "quoridor-four",
+      "quoridor-hill",
+      "word-tiles",
+      "word-tiles-3",
+      "word-tiles-4",
+      "hearts",
+      "pong",
+      "light-cycles",
+      "light-cycles-3",
+      "light-cycles-4"
+    ],
+    "clocks": [
+      "chess",
+      "connect-four",
+      "battleship",
+      "quoridor",
+      "quoridor-four",
+      "quoridor-hill",
+      "word-tiles",
+      "word-tiles-3",
+      "word-tiles-4"
+    ],
+    "packs": ["numberlink", "sokoban", "word-tiles"],
+    "review": ["chess", "connect-four"],
+    "trials": ["quoridor", "quoridor-four", "quoridor-hill"],
+    "daily": ["chess", "numberlink", "sokoban", "word-tiles"],
+    "tiles": ["word-tiles", "word-tiles-3", "word-tiles-4"],
+    "positions": [
+      "chess",
+      "connect-four",
+      "quoridor",
+      "quoridor-four",
+      "quoridor-hill"
+    ],
+    "examples": [
+      "connect-four",
+      "quoridor",
+      "quoridor-four",
+      "quoridor-hill",
+      "hearts",
+      "battleship"
+    ],
+    "simulations": ["pong", "light-cycles", "light-cycles-3", "light-cycles-4"],
+    "solo": ["numberlink", "sokoban"],
+    "families": [
+      "quoridor",
+      "quoridor-four",
+      "quoridor-hill",
+      "word-tiles",
+      "word-tiles-3",
+      "word-tiles-4",
+      "light-cycles",
+      "light-cycles-3",
+      "light-cycles-4"
+    ],
+    "oneDevice": [
+      "chess",
+      "connect-four",
+      "quoridor",
+      "quoridor-four",
+      "quoridor-hill",
+      "pong",
+      "light-cycles"
+    ],
+    "validatedSetup": ["chess", "numberlink", "sokoban", "word-tiles"],
+    "personalTactics": [
+      "connect-four",
+      "quoridor",
+      "quoridor-four",
+      "quoridor-hill",
+      "hearts",
+      "word-tiles",
+      "word-tiles-3",
+      "word-tiles-4"
+    ]
+  },
+  "resolution": "Expand every features entry separately over games and their legal configurations. An inapplicable group with a stated reason resolves to Genuinely inapplicable. Otherwise a row is Partial for its partial group, game or * (all), otherwise Missing. Missing means no end-to-end implementation established in this audit. Configurations inherit only open status, never verification. Evidence is scoped to the named workflows. No parity sign-off.",
+  "statuses": [
+    "Missing",
+    "Partial",
+    "Implemented",
+    "Verified",
+    "Superior",
+    "Genuinely inapplicable"
+  ],
+  "acceptance": "Each combination requires reachable desktop and phone workflows, accessible input and feedback, correct rules and privacy, persistence and recovery, automated regression coverage and comparison with Lichess.",
+  "audit": {
+    "origin": "https://lichess.org",
+    "public": [
+      "/",
+      "/analysis",
+      "/editor",
+      "/training",
+      "/training/themes",
+      "/storm",
+      "/racer",
+      "/streak",
+      "/learn",
+      "/practice",
+      "/study",
+      "/tournament",
+      "/swiss",
+      "/simul",
+      "/player",
+      "/broadcast",
+      "/tv"
+    ],
+    "blocked": [
+      "/games/search",
+      "/account/preferences/game-display",
+      "/training/dashboard"
+    ],
+    "remaining": "Authenticated flows, long sessions, live multi-device and assistive technology comparisons. Mobile tested by CSS viewport only."
+  },
+  "rows": [
+    {
+      "features": [
+        "instant play",
+        "casual play",
+        "friend play",
+        "resign",
+        "rematch",
+        "game recovery",
+        "spectating"
+      ],
+      "partial": "sessions",
+      "gap": "Exercise invite through rematch and disconnect for every seat and variant.",
+      "accept": "Finish and recover the correct game on both devices without duplicate moves.",
+      "evidence": "libs/games-harness-ts/tests/conformance/matchmaking/dealt-hands-privacy.test.ts and room visibility scenarios"
+    },
+    {
+      "features": ["bot play", "difficulty selection"],
+      "partial": "sessions",
+      "gap": "Verify meaningful strength differences per ruleset and add solo guidance.",
+      "accept": "Finish against each level with legal, timely responses.",
+      "evidence": "registration.capabilities.vs-bot plus Connect Four mobile bot game"
+    },
+    {
+      "features": ["quick pairing", "rated play"],
+      "partial": "queue",
+      "gap": "Verify Hearts passes, rule-selected leads, deadlines and shared wins. Verify mixed-version clients and device disconnects in all pools.",
+      "accept": "Find compatible seats and clocks. Stop survives stale snapshots, interrupted upload and lost replies. A fresh search matches exactly once. Preserve committed games.",
+      "evidence": "games-harness-ts/tests/matchmaking-{pending-find,stop}.test.ts and word-tiles-match.test.ts. Separate registrations, not all ruleset configurations."
+    },
+    {
+      "features": ["clock choices", "flag fall", "increment"],
+      "partial": "turns",
+      "gap": "Check Hearts room clocks separately from matchmaking. Test latency, readiness, simultaneous passes, pause and synchronized expiry across all modes.",
+      "accept": "All seats agree on the expiry and result under clock drift. Show every seat clock to players and spectators, pause on simultaneous choices, switch on the actual lead.",
+      "evidence": "games-harness-ts/tests/friend-custom-time.test.ts, game-session-shared-ts/src/game-session-play.ts, game-session-shared-ts/tests/game-session-timeout.test.ts, games-harness-ts/tests/hearts-seat-clock.test.ts, game-session-client-ts/tests/board-seat-clocks.test.tsx"
+    },
+    {
+      "features": [
+        "public lobby",
+        "private lobby",
+        "challenge links",
+        "QR invitations",
+        "conditional actions"
+      ],
+      "gap": "Inspect each control and implement missing game-appropriate actions including asynchronous queues.",
+      "accept": "Only legal actions are offered and all participants observe the accepted outcome.",
+      "evidence": []
+    },
+    {
+      "features": ["custom matchmaking", "draw offers", "abandonment"],
+      "partial": "queue",
+      "gap": "Test every pool and multi-seat vote.",
+      "accept": "All seats see legal options and final results.",
+      "evidence": "libs/game-matchmaking-client-ts"
+    },
+    {
+      "features": ["correspondence"],
+      "partial": "clocks",
+      "gap": "Verify 1, 3, 7 day clocks after reconnect and add conditional turns.",
+      "accept": "Deadlines remain correct across devices.",
+      "evidence": "libs/game-matchmaking-shared-ts/src/time-control.ts"
+    },
+    {
+      "features": ["premoves"],
+      "partial": "chess",
+      "gap": "Cover equivalent safe buffered moves for other rules.",
+      "accept": "Execute only if still legal after the opponent acts.",
+      "evidence": "pkgs/chess-board-core-shared-ts/tests/premove-queue.test.ts"
+    },
+    {
+      "features": ["local multiplayer"],
+      "partial": "oneDevice",
+      "gap": "No private handoff for concealed setups and hands. Light Cycles Trio and Quad have no one-device controls. Check device sleep, remote clock drift and move conflicts on physical devices.",
+      "accept": "Start a game, play each side, reject bystanders, preserve clocks through reconnect and identify the winner after resignation or a board win. Rematch with rotated seats.",
+      "evidence": "games-harness-ts/tests/{friend-turn-local,local-turn-menu,local-turn-recovery,local-turn-rematch,friend-simulation-time}.test.ts and game-session-shared-ts/tests/pass-and-play.test.ts"
+    },
+    {
+      "features": [
+        "game history",
+        "archive search",
+        "outcome filters",
+        "win loss draw totals",
+        "older matches"
+      ],
+      "partial": "sessions",
+      "gap": "Check remote paging under sync and per-game replay return.",
+      "accept": "Find an older game by opponent, rating, clock, notation or ending. Open the matching move and return with filters intact. Find games with takebacks from either seat.",
+      "evidence": "libs/game-session-client-ts/tests/history-{search,pagination}.test.* and Connect Four phone and desktop browser, games-harness-ts/tests/takeback-archive.test.ts"
+    },
+    {
+      "features": [
+        "move navigation",
+        "automatic replay",
+        "playback speed",
+        "replay shortcuts"
+      ],
+      "partial": "turns",
+      "gap": "Check all variants, interruptions and hidden information. Simulation histories lack intermediate frames. Solo solution review is separate.",
+      "accept": "Step, seek, pause, change speed and replay to the recorded final state without mutating play. Jump with keyboard or touch, keep the selected move visible and return to the current position. Invalid input must not change positions.",
+      "evidence": "game-session-client-ts/tests/replay-{playback,keyboard}.test.tsx and games-harness-ts/tests/rating-history.test.ts, game-session-client-ts/tests/long-review.test.tsx, game-matchmaking-client-ts/tests/matched-move-jump.test.tsx, game-ui-client-ts/tests/game-move-list-latest-only.test.tsx"
+    },
+    {
+      "features": [
+        "mistake correction",
+        "move quality",
+        "best moves",
+        "accuracy",
+        "threats",
+        "critical positions"
+      ],
+      "partial": "review",
+      "gap": "Calibrate engine quality, explain classification thresholds and distinguish immediate tactics from deeper analysis. Verify move quality outside Chess and Connect Four.",
+      "accept": "Reproduce known positions with legal alternatives and calibrated feedback using only allowed observations.",
+      "evidence": "chess-game-presentation.tsx and connect-four-presentation.tsx companion providers"
+    },
+    {
+      "features": ["candidate lines", "analysis settings"],
+      "gap": "Audit existing companion controls then add missing solver and sharing flows.",
+      "accept": "Inspect reproducible evaluated lines, annotate and reopen an equivalent position with settings intact.",
+      "evidence": []
+    },
+    {
+      "features": [
+        "rated puzzles",
+        "adaptive difficulty",
+        "puzzle rating",
+        "puzzle streak",
+        "puzzle log",
+        "weakness practice",
+        "bookmarks",
+        "hints",
+        "solution explanation"
+      ],
+      "partial": "chess",
+      "gap": "Device-local bookmarks now outlive the 5000-attempt window. Verify device migration and cross-device history. Validate exercises in remaining games.",
+      "accept": "Miss, retry, solve and see correct progress without changing rating for practice.",
+      "evidence": "libs/game-puzzle-client-ts/tests/practice-progress.test.tsx and puzzle-stats-places-layout.test.tsx"
+    },
+    {
+      "features": [
+        "pack search",
+        "unfinished attempts",
+        "solved attempts",
+        "puzzle authoring"
+      ],
+      "partial": "packs",
+      "gap": "Test older pages, resumption, invalid edits and private publishing across games.",
+      "accept": "Find by title or difficulty and reopen the correct attempt and board.",
+      "evidence": "content-library-search.test.tsx and word-tiles-pack-history.test.ts"
+    },
+    {
+      "features": ["puzzle races"],
+      "gap": "Add synchronized multiplayer races, disconnection recovery and results. Extend eligible banks to all games.",
+      "accept": "Serve distinct solvable exercises, credit all valid lines and retain progress across sessions.",
+      "evidence": []
+    },
+    {
+      "features": [
+        "interactive tutorial",
+        "learning progress",
+        "next unfinished lesson"
+      ],
+      "partial": "*",
+      "gap": "Check assistive input, every custom configuration and interrupted saves.",
+      "accept": "Complete out of order, revisit skipped steps and recover completion after restart.",
+      "evidence": "libs/games-harness-ts/tests/game-lessons.test.tsx and offline-lesson.test.ts"
+    },
+    {
+      "features": [
+        "intermediate lessons",
+        "advanced strategy",
+        "opening drills",
+        "late game drills",
+        "guided games",
+        "personal plans"
+      ],
+      "gap": "Map curricula and link skill-specific mistakes to explained practice.",
+      "accept": "Demonstrate each skill in a new position and see the next recommendation change.",
+      "evidence": []
+    },
+    {
+      "features": [
+        "private studies",
+        "public studies",
+        "collaboration",
+        "chapters",
+        "study discovery",
+        "study sharing",
+        "guided instruction"
+      ],
+      "gap": "Extend device-only chess lines to durable shared chapters with access controls.",
+      "accept": "Two players edit, teach, export and reopen a chapter without exposing private notes.",
+      "evidence": []
+    },
+    {
+      "features": [
+        "ratings",
+        "leaderboards",
+        "provisional rating",
+        "rating uncertainty",
+        "variant standings",
+        "clock standings"
+      ],
+      "partial": "queue",
+      "gap": "Verify eligibility and provisional changes after concurrent multiplayer results. Add more filtered standings.",
+      "accept": "One completed rated result changes only the right pool and standings once.",
+      "evidence": "libs/game-matchmaking-client-ts/src/profile-match-leaderboard.tsx"
+    },
+    {
+      "features": ["simuls", "public tournaments", "club competition"],
+      "gap": "Implement event entry, format-specific pairing and durable standings.",
+      "accept": "Run through byes, withdrawals, disconnects and ties to final results.",
+      "evidence": []
+    },
+    {
+      "features": [
+        "profiles",
+        "friends",
+        "notification preferences",
+        "privacy",
+        "blocking",
+        "live presence"
+      ],
+      "partial": "*",
+      "gap": "Exercise privacy, notification and moderation decisions across games.",
+      "accept": "Challenge a friend and verify a blocked player cannot contact or follow private play.",
+      "evidence": "libs/profile-client-ts, friends-client-ts, notifications-client-ts"
+    },
+    {
+      "features": [
+        "game chat",
+        "messaging",
+        "following",
+        "clubs",
+        "featured games",
+        "top games",
+        "live discovery",
+        "broadcasts"
+      ],
+      "gap": "Verify audience permissions and provide game-focused discovery and communication.",
+      "accept": "Find and follow a permitted game without exposing private positions or messages.",
+      "evidence": []
+    },
+    {
+      "features": ["achievements", "improvement advice", "strategy statistics"],
+      "gap": "Derive actionable breakdowns from actual results and show sample sizes.",
+      "accept": "Trace each statistic to matching games and a relevant practice action.",
+      "evidence": []
+    },
+    {
+      "features": [
+        "professional explorer",
+        "opening database",
+        "game sharing",
+        "history migration"
+      ],
+      "gap": "Check game-specific codecs and legal setup constraints before importing and indexing records.",
+      "accept": "Round-trip a legal position and game, reject invalid input and explore actual outcomes.",
+      "evidence": []
+    },
+    {
+      "features": [
+        "board themes",
+        "pieces",
+        "sound",
+        "animations",
+        "orientation",
+        "board sizing",
+        "fullscreen",
+        "focus mode",
+        "coordinates",
+        "last move",
+        "legal indicators",
+        "confirmation",
+        "keyboard",
+        "touch",
+        "screen reader",
+        "persistent settings"
+      ],
+      "partial": "*",
+      "gap": "Audit individual settings and defaults per board, including reduced motion and mobile reachability.",
+      "accept": "Change settings, relaunch and complete a game by touch, keyboard and accessible controls.",
+      "evidence": "libs/game-menu-client-ts/src/game-settings-screen.tsx; per-setting verification pending"
+    },
+    {
+      "features": [
+        "opening performance",
+        "personal explorer",
+        "outcome distribution"
+      ],
+      "partial": "turns",
+      "gap": "Loaded games only. Verify public notation and active filters in every pool. Position matching tracked separately.",
+      "accept": "Separate seats and variants, follow exact moves, see personal win/draw/loss samples and open matching replay.",
+      "evidence": "game-session-client-ts/tests/history-{explorer,search}.test.tsx, Connect Four browser 375x667 and 1280x800"
+    },
+    {
+      "features": ["game export"],
+      "partial": "sessions",
+      "gap": "Check matched, multiplayer and simulation records on real devices. Verify round trips against importers.",
+      "accept": "Copy a complete replay from any move, exclude private state, retry clipboard failure. Include measured clock and elapsed times only for matching public turns. Preserve gaps, custom starts and existing PGN comments. Preserve human notes on repeated time-tagged export and import Black-to-move variations into study.",
+      "evidence": "13 local and 10 matched registrations checked, replay-notation.test.tsx and Connect Four phone browser. games-harness-ts/tests/{clock-notation,turn-time-variants}.test.ts, Chess strict PGN reimport and Hearts public turn tests. Chess record and study PGN tests."
+    },
+    {
+      "features": ["personal game exercises", "alternative solutions"],
+      "partial": "personalTactics",
+      "gap": "Connect Four immediate tactics and bounded two-turn search. Quoridor immediate wins and next-player defenses. Hearts final two tricks only after public verification. No persistent mistake queue. Word Tiles alternatives use only the publicly played tiles, without guessing racks.",
+      "accept": "Replay an actual missed decision, judge legal alternatives from the original position and explain concrete outcomes without altering the result or exposing hidden play.",
+      "evidence": "118 Connect Four tests. Sampled cap and ordinary series automatic reply checks. No solver sign-off. quoridor-shared-ts/tests/quoridor-tactics.test.ts, quoridor-client-ts/tests/quoridor-wall-review.test.tsx, hearts-{shared,client}-ts/tests/hearts-ending.test.*, word-tiles-client-ts/tests/word-tiles-review.test.tsx"
+    },
+    {
+      "features": ["training feedback"],
+      "partial": "trials",
+      "gap": "Check longer sequences and adaptive progression.",
+      "accept": "Explain delays, winning replies and turn limits while keeping requested hints visible.",
+      "evidence": "quoridor-client-ts/tests/quoridor-trials.test.tsx, six step-through examples, no credit for viewing."
+    },
+    {
+      "features": ["study variation navigation"],
+      "partial": "chess",
+      "gap": "Verify sync and real touch interaction, especially selecting annotated alternatives.",
+      "accept": "Branch from any move and return to an existing playable line.",
+      "evidence": "chess-puzzle-client-ts/tests/chess-study.test.tsx"
+    },
+    {
+      "features": ["remember clock"],
+      "partial": "clocks",
+      "gap": "Device-local. Verify synchronization and offline preference changes.",
+      "accept": "Restore the last explicit selection per account and game. Never start a search during hydration.",
+      "evidence": "game-matchmaking-client-ts/tests/preferred-clock.test.tsx"
+    },
+    {
+      "features": [
+        "opponent strength",
+        "performance by side",
+        "performance by time control",
+        "performance by ending",
+        "local date search",
+        "performance by format",
+        "date range search",
+        "format search"
+      ],
+      "partial": "sessions",
+      "gap": "Loaded history only. Test paging and remote refresh in each multiplayer pool.",
+      "accept": "Compare exact personal results by seat and format separately, drill into a group, combine an inclusive local date range with moves, player, format or rating and return from replay.",
+      "evidence": "game-session-client-ts/tests/history-{performance,search}.test.tsx, Connect Four 320x640 browser searched 2026-12 4 and returned at move 1"
+    },
+    {
+      "features": ["spaced repetition"],
+      "partial": "chess",
+      "gap": "Device only. Verify wake, device transfer, account changes and concurrent writes. Extend to other training content.",
+      "accept": "Replay cleanly when due at intervals of 1, 3 and 7 days. Keep early retries from advancing the schedule. For saved Chess branches schedule each side independently at 1, 3, 7, 14 and 30 days. Update individual line practice, restart after help and recover missed sides saved by older clients.",
+      "evidence": "game-puzzle-client-ts/tests/practice-progress.test.tsx, chess-puzzle-client-ts/tests/study-{schedule.test.ts,rehearsal.test.tsx}"
+    },
+    {
+      "features": [
+        "study PGN import",
+        "study PGN export",
+        "analysis import",
+        "analysis export",
+        "personal studies"
+      ],
+      "partial": "chess",
+      "gap": "Separate games with result markers and newlines. Maximum 256 total half-moves and 48 lines per import. Line names use optional PGN tags. Verify external PGN readers and browser clipboard limits.",
+      "accept": "Round-trip valid branches, reject malformed input atomically, preserve unrelated saved lines. Preview and select individual chapters, including nested notes and variations.",
+      "evidence": "chess-puzzle-client-ts/tests/{study-import-games.test.tsx,study-pgn-collection.test.ts,study-names-roundtrip.test.ts} and study-pgn tests. Nested notes, multiple FEN roots, limits, fresh storage and atomic rejection. Markings and literal comments on numbered moves covered in study-marks.test.ts."
+    },
+    {
+      "features": ["trick review"],
+      "partial": "hearts",
+      "gap": "Verify prior deal transition and every seat in actual sessions.",
+      "accept": "Identify winner and revealed penalties through each replayed card without showing future plays.",
+      "evidence": "hearts-client-ts/tests/trick-review.test.tsx and game-session-client-ts/tests/history-public-log.test.ts cover final tricks, prefix bounds and mismatched logs."
+    },
+    {
+      "features": ["power-up target preview", "shot feedback"],
+      "partial": "battleship",
+      "gap": "Verify assistive input and mobile interactions in every mode.",
+      "accept": "Read the exact public coordinates, shooter and outcome through streaks.",
+      "evidence": "battleship-client-ts/tests and independent 11 move streak/combo/arcade check"
+    },
+    {
+      "features": ["profile match standings"],
+      "partial": "queue",
+      "gap": "Profile owner’s completed matches only. No global standings. Filter offered for games with multiple speeds. Check large profiles and cross-device recovery.",
+      "accept": "Filter by game and speed, preserve ties and ranks below top 25, respect profile privacy, discard delayed responses. Find the viewer and nearby places, label limits and preserve ranks.",
+      "evidence": "games-harness-ts/tests/profile-speed-pools.test.ts, game-matchmaking-client-ts/tests/{match-leaderboard,profile-speed-refresh}.test.tsx, game-session-server-ts/tests/profile-match-runners.test.ts, game-matchmaking-client-ts/tests/cached-profile-results.test.tsx, game-matchmaking-client-ts/tests/leaderboard-place.test.tsx"
+    },
+    {
+      "features": ["estimated accuracy disclosure"],
+      "partial": "review",
+      "gap": "Compare deeper evaluations and calibrate across variants.",
+      "accept": "Show estimates only for seats with reviewed moves. Explain recommendation comparison.",
+      "evidence": "game-companion-client-ts/tests/review-accuracy.test.tsx and 320x640 browser"
+    },
+    {
+      "features": ["draw explanations"],
+      "partial": "sessions",
+      "gap": "Check matched and local draw descriptions, older records and translation coverage per ruleset.",
+      "accept": "Show the actual cause of draws in results, history and replay. Do not infer a board ending for agreement or timeout.",
+      "evidence": "game-session-client-ts/tests/draw-detail.test.ts, connect-four-shared-ts/tests/connect-four-variants.test.ts and connect-four-client-ts/tests"
+    },
+    {
+      "features": ["move annotation symbols"],
+      "partial": "chess",
+      "gap": "Move notes limited to 200 characters without braces. No live shared edits.",
+      "accept": "Edit, reload and export independent notes on alternate branches without erasing imported annotations.",
+      "evidence": "chess-puzzle-client-ts/tests/chess-study.test.tsx and study-pgn.test.ts"
+    },
+    {
+      "features": ["daily puzzle"],
+      "partial": "daily",
+      "gap": "Check account changes, device sleep and synchronized choices. Add verified content for other games.",
+      "accept": "Offer one published puzzle per UTC date, reopen attempts and avoid duplicate credit.",
+      "evidence": "game-puzzle-client-ts/tests/puzzle-daily.test.tsx, games-harness-ts/tests/daily-pack-puzzle.test.ts, runtime-harness-ts/tests/daily-pack-challenge.test.ts, game-puzzle-client-ts/tests/content-daily-challenge.test.tsx"
+    },
+    {
+      "features": ["standings", "cross-game events"],
+      "partial": "sessions",
+      "gap": "Weekly table from human games saved in one space. Configuration variants share registration pools. No global ranking.",
+      "accept": "Rank first qualifying human lineup per game per UTC week. Exclude withdrawals and bots, respect tied ranks, filter and replay scored games.",
+      "evidence": "games-harness-ts/tests/conformance/history/weekly-{standings,simulation}.test.ts and game-session-client-ts/tests/weekly-*.test.*. Mobile browser filter and empty state."
+    },
+    {
+      "features": ["scoring play review"],
+      "partial": "tiles",
+      "gap": "Requires a matching public move log. Verify late sync and early endings on physical devices.",
+      "accept": "Select a ranked play, compare boards and reconstruct tile, premium, blank and crossing scores without revealing hands.",
+      "evidence": "word-tiles-{client,shared}-ts/tests/word-tiles-review.test.*, games-harness-ts/tests/word-tiles-match.test.ts and game-session-client-ts/tests/history-public-log.test.ts"
+    },
+    {
+      "features": ["search failure recovery"],
+      "partial": "queue",
+      "gap": "Test slower real-device connections and session changes during recovery.",
+      "accept": "Recover from rejection with explicit retry, preserving clock and avoiding duplicate searches or stale errors.",
+      "evidence": "game-matchmaking-client-ts/tests/{search-recovery-races.test.tsx,optimistic-search-reconnect.test.ts}"
+    },
+    {
+      "features": ["mastery tracking", "assisted skill review"],
+      "partial": "*",
+      "gap": "Tracks latest skill check result on device only. Verify all skills, accessible inputs, synchronizing results and transfer to unfamiliar positions.",
+      "accept": "Retain course credit after assisted success, resurface for practice, clear after an unaided solve. Preserve per-account history without recording spectator activity.",
+      "evidence": "games-harness-ts/tests/{game-lessons.test.tsx,lesson-review-restart.test.ts,lesson-review-watcher.test.ts}, game-menu-client-ts/tests/lesson-review.test.tsx"
+    },
+    {
+      "features": ["game bookmarks"],
+      "partial": "sessions",
+      "gap": "Device-local references. Verify device migration, multi-device sync, inaccessible records and large archives. Saved views in other tabs refresh on reload.",
+      "accept": "Save and remove from replay, reopen older matches, preserve original games, isolate account and space data, recover failed reads and report failed writes per record.",
+      "evidence": "games-harness-ts/tests/game-bookmark.test.ts, game-session-client-ts/tests/{game-bookmarks.test.tsx,history-pagination.test.ts,replay-playback.test.tsx}"
+    },
+    {
+      "features": ["position search"],
+      "partial": "positions",
+      "gap": "Limited to loaded personal games, same side and format. Exercise large sync refreshes and design public-state matching for private-information games.",
+      "accept": "Find a replay position, include different move orders, preserve side, rules and turn rights, compare actual results, select a continuation and reopen the exact ply.",
+      "evidence": "games-harness-ts/tests/history-position.test.ts, game-session-client-ts/tests/history-position.test.tsx, {chess-root,quoridor,connect-four}-client-ts/tests/history-position.test.*"
+    },
+    {
+      "features": ["guided tactical examples"],
+      "partial": "examples",
+      "gap": "Fixed examples including Battleship forced targets and Hearts moon defense. Add skill progression and verify transfer to unfamiliar positions. Hearts passing strategy needs broader coverage.",
+      "accept": "Explain a concrete reply, allow a retry, never award a solve for watching an example.",
+      "evidence": "connect-four-client-ts/tests/{challenge-guidance.test.tsx,defense-bank.test.ts}, quoridor-shared-ts/tests/quoridor-training.test.ts, hearts-client-ts/tests/hearts-tactics.test.tsx and games-harness-ts/tests/game-lessons.test.tsx, battleship-client-ts/tests/battleship-lesson.test.ts"
+    },
+    {
+      "features": ["rating history"],
+      "partial": "queue",
+      "gap": "Loaded personal rated games only. Test every game and pool against live sync and long overlapping daily games.",
+      "accept": "Isolate each pool, show actual provisional starts in time order and earned changes, reopen records and return to the same group.",
+      "evidence": "game-session-client-ts/tests/history-rating*.test.tsx, games-harness-ts/tests/rating-history.test.ts"
+    },
+    {
+      "features": ["time management"],
+      "partial": "turns",
+      "gap": "Measured room turns across ten registrations and matched turns across nine. No reconstructed clocks for legacy records, simultaneous commitments, grace or correspondence. Trends cover loaded games with comparable settings. Check other devices, long archives and clock drift.",
+      "accept": "Show actual time spent and remaining after the selected turn. Jump to each seat’s longest measured turn. From personal history review the longest turns in the filtered selection, excluding stand-ins. Keep final balances distinct from move balances and exclude correspondence resets. Compare the median longest turn from five recent games with the prior five under matching rules and clock. Navigate to exact measured plies.",
+      "evidence": "game-session-shared-ts/tests/{game-session-move-clock,turn-pause}.test.ts, game-session-client-ts/tests/{history-clock,replay-playback,replay-time,history-turns}.test.tsx, games-harness-ts/tests/{replay-turn-time,rating-history}.test.ts, game-session-client-ts/tests/history-time-trends.test.tsx, game-matchmaking-shared-ts/tests/turn-times.test.ts, games-harness-ts/tests/{matched-turn-time,matched-clock-variants,turn-time-variants}.test.ts"
+    },
+    {
+      "features": ["timed puzzle runs"],
+      "partial": "chess",
+      "gap": "Unrated 60 seconds. Finite distinct synced attempts in Chess. History is the last ten local completions per owner, game and mode. Add fresh validated puzzle sources across games and test reconnect. Review the decision immediately or retry whole puzzles from recent history if still in the validated 50-attempt bank. Legacy scores have no references.",
+      "accept": "Deduplicate legal problems, enforce deadline, recover missed positions and isolate personal bests without changing ratings. Separate retries and abandoned runs from history. Distinguish a real zero from a missing day. Review mistakes immediately without revealing upcoming answers. Retries cannot raise a best score. Restore misses after restart for unscored practice. Accept decisions before expiry even when judging finishes later. Keep valid history usable after an unrelated score is damaged.",
+      "evidence": "chess-root-harness-ts/tests/puzzle-sprint.test.ts, game-puzzle-client-ts/tests/{puzzle-sprint,sprint-independent}.test.tsx, game-puzzle-client-ts/tests/sprint-history.test.tsx, games-harness-ts/tests/puzzle-records.test.ts, game-puzzle-client-ts/tests/{sprint-review,timed-review-verification,puzzle-review-visibility}.test.tsx, game-puzzle-client-ts/tests/{history-misses.test.tsx,sprint-misses.test.ts}"
+    },
+    {
+      "features": ["study line naming"],
+      "partial": "chess",
+      "gap": "No cross-tab merge, cross-device sync or reliable warning on external browser closure. Reopening a book clears undo history.",
+      "accept": "Keep personal names private by default. Optionally transfer names with whole-study PGN while excluding practice data. Preserve line names and annotations across reopen and extension. Undo removals before another edit or exit.",
+      "evidence": "chess-puzzle-client-ts/tests/{study-names.test.tsx,study-recovery.test.tsx,study-names-roundtrip.test.ts}"
+    },
+    {
+      "features": ["lesson search", "unfinished lesson filter"],
+      "partial": "*",
+      "gap": "Verify content availability and screen-reader focus across all games.",
+      "accept": "Search titles, narrow to unfinished lessons, clear empty results and retain progress.",
+      "evidence": "games-harness-ts/tests/{lesson-search,lesson-review-restart,lesson-review-watcher}.test.ts"
+    },
+    {
+      "features": ["offline match controls"],
+      "partial": "queue",
+      "gap": "Exercise live connection drops, retry races and app backgrounding for every game.",
+      "accept": "Never confirm stale resign, abort or draw requests. Recover the live action or navigate to the completed result.",
+      "evidence": "game-matchmaking-client-ts/tests/{multiplayer-reconnect.test.tsx,daily-game-leave-space.test.ts}"
+    },
+    {
+      "features": ["simulation score review"],
+      "partial": "simulations",
+      "gap": "Final state only. Need recorded rally and earlier collision histories to support full time-based replay.",
+      "accept": "Reopen final board with accurate margin or shared results, round points and observable crash causes where recorded.",
+      "evidence": "games-harness-ts/tests/simulation-report.test.ts, pong-client-ts/tests/pong-court-guidance.test.tsx, light-cycles-client-ts/tests/light-cycles-*.test.tsx"
+    },
+    {
+      "features": ["saved puzzle solution review"],
+      "partial": "solo",
+      "gap": "Numberlink reconstructs completed paths in stored order. Sokoban requires valid recorded moves. Check special mechanics and longer attempts.",
+      "accept": "Reopen saved attempts, navigate recorded actions or paths, keep progress unchanged, never reveal a future solution.",
+      "evidence": "numberlink-harness-ts/tests/numberlink-catalog-pack.test.tsx, sokoban-harness-ts/tests/sokoban-saved-replay.test.ts"
+    },
+    {
+      "features": ["replay speed preference"],
+      "partial": "turns",
+      "gap": "Stored on the current device. Test real slow storage and app swaps.",
+      "accept": "Keep ½×, 1× or 2× independently per account and game. Never autoplay on open.",
+      "evidence": "game-session-client-ts/tests/replay-pace.test.tsx; games-harness-ts/tests/rating-history.test.ts"
+    },
+    {
+      "features": ["results with a player"],
+      "partial": "sessions",
+      "gap": "Loaded personal history only. Test paging, renames and larger real multi-seat profiles.",
+      "accept": "Group by opponent identity. Exclude watchers, team games, bots and cancellations. Count each player once per game and retain selection across replay.",
+      "evidence": "game-session-client-ts/tests/history-{performance,search}.test.tsx and games-harness-ts/tests/rating-history.test.ts"
+    },
+    {
+      "features": ["unfinished pack resume"],
+      "partial": "packs",
+      "gap": "Starter packs only. Verify multiple synced devices and withdrawn revisions.",
+      "accept": "Continue and Play open the same latest uncredited attempt with its original revision and preview. Preserve progress when earlier puzzles are solved later.",
+      "evidence": "runtime-harness-ts/tests/{pack-play-shortcut,content-pack-continue}.test.ts"
+    },
+    {
+      "features": ["puzzle pack bookmarks"],
+      "partial": "packs",
+      "gap": "This device only. Older attempts need paging. Check revoked access, removals across devices and long histories.",
+      "accept": "Bookmark a solved or unsolved puzzle from Progress, restore the exact attempt and remove without changing progress. Retry failures and isolate account and game.",
+      "evidence": "runtime-harness-ts/tests/pack-bookmarks.test.ts, game-puzzle-client-ts/tests/{content-library-search,content-attempt-bookmark}.test.tsx"
+    },
+    {
+      "features": ["immediate defense hint"],
+      "partial": "connect-four",
+      "gap": "Practice and read-only replay cover immediate threats. Extend personal drills and deeper explanations with exact search.",
+      "accept": "Explain drops and pops, show an actual defense if possible and identify forced replies for each configuration without live competitive help.",
+      "evidence": "connect-four-client-ts/tests/connect-four-replay.test.tsx and Connect Four practice and rematch tests"
+    },
+    {
+      "features": ["wall detour review"],
+      "partial": "trials",
+      "gap": "Requires a verifiable public record. Verify a live timeout across devices and all seats.",
+      "accept": "Compare numbered paths before and after each detour per seat. Rewinds and live games reveal no future wall.",
+      "evidence": "quoridor-shared-ts/tests/{quoridor-wall-review,wall-review-independent}.test.ts, quoridor-client-ts/tests/quoridor-wall-review.test.tsx and games-harness-ts/tests/history-wall-review.test.ts"
+    },
+    {
+      "features": ["shot review"],
+      "partial": "battleship",
+      "gap": "Only noninteractive boards and shots already revealed. Verify special powers and every seat in full signed-in product.",
+      "accept": "Compare both sides’ hit rates, misses and confirmed sinks. Latest round excludes future shots and unrevealed ships.",
+      "evidence": "battleship-client-ts/tests/shot-review.test.tsx and games-harness-ts/tests/battleship-shot-review.test.ts"
+    },
+    {
+      "features": ["cancel search", "reconnect search"],
+      "partial": "queue",
+      "gap": "Verify live device packet loss and mixed client versions. A committed game remains subject to normal play and abort rules.",
+      "accept": "Stop only the intended ticket even when Find and Stop arrive in reverse order. Restore committed games, suppress withdrawn retries after offline restart and allow a fresh search.",
+      "evidence": "games-harness-ts/tests/matchmaking-{stop,pending-find}.test.ts, game-matchmaking-shared-ts/tests/stop-pending-find.test.ts, sync-engine-client-ts/tests/mutation-upload-retry.test.ts, spaces-client-ts/tests/play-navigation.test.ts"
+    },
+    {
+      "features": ["position import", "position export"],
+      "partial": "chess",
+      "gap": "Study FEN checks board consistency, not full historical reachability. Verify physical device copying. Other games need legal public position codecs.",
+      "accept": "Open a legal FEN at ply zero, retain turn, rights, counters and en passant, copy the current position and reject malformed input without losing work.",
+      "evidence": "chess-puzzle-client-ts/tests/study-fen.test.tsx"
+    },
+    {
+      "features": ["personal records"],
+      "partial": "sessions",
+      "gap": "Runs cover dated results in the loaded, filtered selection. Confirm extended paging and distinguish cooperative records.",
+      "accept": "Compare the latest and previous ten dated results and open individual games from each run. Exclude watched, aborted and cooperative outcomes. Recompute after search.",
+      "evidence": "game-session-client-ts/tests/history-form.test.tsx, games-harness-ts/tests/rating-history.test.ts"
+    },
+    {
+      "features": ["game type filters"],
+      "partial": "sessions",
+      "gap": "Filter only loaded games. Confirm mixed local and online collections after paging and account changes.",
+      "accept": "Combine rated, people only, with bots or same-device results with date, move and player search. Keep zero-change rated games and restore types after replay.",
+      "evidence": "game-session-client-ts/tests/history-game-type.test.tsx and history-form.test.tsx. Mounted checks at 320 pixels."
+    },
+    {
+      "features": ["browse history by mode"],
+      "partial": "families",
+      "gap": "Check switching after page restore and large translated mode names across devices.",
+      "accept": "Open a different family archive, review and return without changing the room game. Keep lists and saved games separated.",
+      "evidence": "games-harness-ts/tests/history-mode.test.ts and word-tiles-match.test.ts. Quoridor Classic and Hill, Light Cycles Duel, Trio and Quad, Word Tiles 2, 3 and 4."
+    },
+    {
+      "features": ["numbered move search"],
+      "partial": "chess",
+      "gap": "Search handles numbered main-line fragments, including curly-brace comments, nested side lines, move annotations and trailing results. Check actual mobile keyboards. No tag pairs or semicolon comments.",
+      "accept": "Honor exact side and move numbers. Open the last matched main-line move, including repeated replies. Reject inconsistent numbering or unfinished branches.",
+      "evidence": "games-harness-ts/tests/history-pgn-search.test.ts and game-session-client-ts/tests/history-{search,numbered-notation}.test.*"
+    },
+    {
+      "features": ["skill check result filters"],
+      "partial": "*",
+      "gap": "Device-local results. Check translated labels and screen-reader navigation on phones.",
+      "accept": "Review checks that needed help or revisit unaided solves. Combine with title search and scope Retry to the visible checks. Hide personal filters from spectators.",
+      "evidence": "games-harness-ts/tests/lesson-{review-filter,search,review-watcher,review-restart}.test.ts across 15 registrations, including 320px filter checks."
+    },
+    {
+      "features": ["combined opponent rating search"],
+      "partial": "queue",
+      "gap": "Only loaded records with known starting ratings. Verify live paging and remote names after reconnect.",
+      "accept": "Filter by an inclusive interval or threshold combined with local dates, player, clock or moves. Match the rating to the named opponent and reopen the exact move.",
+      "evidence": "game-session-client-ts/tests/history-search.test.tsx, games-harness-ts/tests/rating-history.test.ts"
+    },
+    {
+      "features": ["custom friend clock"],
+      "partial": "turns",
+      "gap": "Whole minutes 1–180 and whole seconds 0–60. Check remote table refresh and mid-setup connection loss on real devices.",
+      "accept": "Set the clock before inviting or creating a table. Block malformed values, let presets recover and suppress automatic invites after changed clocks. Keep the existing table clock after an invalid edit.",
+      "evidence": "game-session-client-ts/tests/{friend-clock.test.tsx,friend-challenge-one-press.test.ts,game-frame-setup-places.test.tsx}, games-harness-ts/tests/friend-custom-time.test.ts, games-harness-ts/tests/friend-simulation-time.test.ts",
+      "inapplicable": {
+        "simulations": "There is no end of a discrete turn to credit a move increment. Shared match timers and pace controls are separate.",
+        "solo": "No opponent takes a turn in solo puzzle play. Timed solo challenges remain applicable."
+      }
+    },
+    {
+      "features": ["direct challenges"],
+      "partial": "sessions",
+      "gap": "Direct invitations reach members of the current space. A game-specific link to challenge someone outside the space remains open.",
+      "accept": "Offer eligible members before opening a table. Require table creation and invitation permissions. Deliver the invitation to the selected person only and honor a decline.",
+      "evidence": "game-session-client-ts/tests/{friend-clock.test.tsx,friend-challenge-one-press.test.ts}, use-frame-seats.tsx, use-game-session-screen.ts, games-harness-ts/tests/friend-{custom-time,untimed-entry}.test.ts"
+    },
+    {
+      "features": ["game import"],
+      "partial": "chess",
+      "gap": "PGN goes into a study, not the rated archive. Support larger collections and other public game formats.",
+      "accept": "Open legal moves and variations without overwriting personal notes. Explain errors without modifying older work.",
+      "evidence": "chess-puzzle-client-ts/tests/study-import-games.test.tsx"
+    },
+    {
+      "features": ["invitee name search"],
+      "partial": "sessions",
+      "gap": "Search starts with five listed players. Verify screen-reader announcements and recovery when the selected player leaves a real multi-device session.",
+      "accept": "Search by displayed name with optional @ and exclude internal IDs. Preserve focus on the same available match through renames and roster updates. Disable occupied seats. Clear stale filters when a small roster loses its last match.",
+      "evidence": "games-harness-ts/tests/friend-player-search.test.ts and game-session-client-ts/tests/friend-opponent-search.test.tsx"
+    },
+    {
+      "features": ["game review"],
+      "partial": "*",
+      "gap": "The depth and navigable detail vary by game. No complete simulation timeline. Solo solution review requires a valid completed board.",
+      "accept": "Reopen a real result or solution. Explain a meaningful decision or scoring event without revealing private information, invented evaluations or future moves.",
+      "evidence": "See the scoring play, wall detour, trick, shot, simulation score and saved puzzle solution review rows. Chess and Connect Four companion tests in game-companion-client-ts."
+    },
+    {
+      "features": ["analysis board", "variations"],
+      "partial": "positions",
+      "gap": "Unsaved branches stay in the current review. No synchronized tree or multi-line engine comparison. Hidden-information and simulation games need their own safe exploration tools.",
+      "accept": "From the start, middle and ending, explore legal alternatives, follow the recording, undo, switch branches and return without changing the record. Keep suggestions out of competitive play. Navigate any tried move, resume the selected continuation and cancel pending bot replies on seek. Choose every legal variant action on the board. Reset the pending confirmation when the action, revision or mover changes.",
+      "evidence": "games-harness-ts/tests/companion-analysis.test.ts and game-session-client-ts/tests/replay-playback.test.tsx, games-harness-ts/tests/companion-{navigation,opponent}.test.ts, games-harness-ts/tests/companion-{notebook,notebook-postgame,rehearsal}.test.ts, games-harness-ts/tests/companion-pop.test.ts, connect-four-client-ts/tests/{connect-four-replay,confirm-modes}.test.tsx"
+    },
+    {
+      "features": ["study exercises"],
+      "partial": "chess",
+      "gap": "Outcomes and next review dates are device-local for each exact line and side. Add synchronized progress, chapter exercises and teacher feedback.",
+      "accept": "Rehearse either side against saved replies. Retry mistakes, keep clean results through navigation and skip impossible continuations. Persist unambiguous failed or assisted branches after reload, filter by side and clear only on a clean retry. Search by name or notation, filter due or unfinished by side and rehearse only matching variations across pages.",
+      "evidence": "chess-puzzle-client-ts/tests/study-rehearsal.test.tsx, chess-puzzle-client-ts/tests/study-library.test.tsx"
+    },
+    {
+      "features": ["position editor"],
+      "partial": "chess",
+      "gap": "Chess permits study analysis and temporary computer games. Board consistency is checked, historical reachability remains unproven. Add remote unrated games and other game-specific editors.",
+      "accept": "Create, flip and edit an incomplete board. Validate kings, material, side, castling and en passant before starting analysis. Preserve the study on cancel. Start a game from the exact displayed position as either color and return to the original line.",
+      "evidence": "chess-puzzle-client-ts/tests/{study-setup.test.ts,study-setup-view.test.tsx} and chess-board-root-client-ts/tests/setup-board.test.tsx, chess-puzzle-client-ts/tests/study-computer-view.test.tsx"
+    },
+    {
+      "features": ["personalized pack review"],
+      "partial": "packs",
+      "gap": "Uses best stars and recent activity for shipped revisions. No rating calibration or personal mistake generation.",
+      "accept": "Resume unfinished replays first. Surface 1, 2 and 3 star reviews after 1, 3 and 7 UTC days respectively, without duplicating the daily pick. Recover attempts beyond the recent page.",
+      "evidence": "game-puzzle-client-ts/tests/{content-daily-challenge,content-pack-return}.test.tsx and game-puzzle-shared-ts/tests/pack-progress-query.test.ts"
+    },
+    {
+      "features": ["path obstruction check"],
+      "partial": "numberlink",
+      "gap": "Independent pair checks cannot prove a joint solution. Large searches can return inconclusive.",
+      "accept": "Identify a cut-off pair and name a path to reconsider when justified. Never disclose a solution or edit the board. Warn when an ordinary required empty square can no longer be entered and exited.",
+      "evidence": "numberlink-shared-ts/tests/numberlink-path-check.test.ts and numberlink-harness-ts/tests/numberlink-catalog-pack.test.tsx"
+    },
+    {
+      "features": ["deadlock explanation"],
+      "partial": "sokoban",
+      "gap": "Give a general recovery hint when the specific push was not observed. No full search of all losing positions.",
+      "accept": "Explain a proven trap and let the player undo to a solvable state without inventing a cause.",
+      "evidence": "sokoban-harness-ts/tests/sokoban-deadlock-ui.test.tsx and sokoban-shared-ts/tests/deadlock.test.ts"
+    },
+    {
+      "features": ["position validation"],
+      "partial": "validatedSetup",
+      "gap": "Chess study and solo definitions only. Enforce the same game-specific checks before any remote game can use a custom start.",
+      "accept": "Reject invalid material, turns or inconsistent setup metadata without changing the current board. Validate puzzle definitions before play.",
+      "evidence": "chess-puzzle-client-ts/tests/study-setup.test.ts, game-puzzle-client-ts/tests/content-pack-return.test.tsx"
+    },
+    {
+      "features": ["custom start", "computer practice from replay"],
+      "partial": "positions",
+      "gap": "Practice from completed games and their variations. Edited or imported Chess positions allow a temporary unrated computer game up to 512 half-moves. No remote custom starts. Hard Connect Four searches can delay the UI on slow devices.",
+      "accept": "Start on the side to move, choose a level, play until the turn returns, cancel replies on undo, stop or close, and leave history intact. Edited Chess supports either color and three levels, including computer openings, undo, retry, terminal positions, repetition, restart and analysis without automatic saves. Choose any practice seat and cancel queued computer turns on a switch.",
+      "evidence": "games-harness-ts/tests/companion-opponent.test.ts and companion-analysis.test.ts, games-harness-ts/tests/companion-navigation.test.ts, chess-study-client-ts/tests/study-computer.test.ts, chess-puzzle-client-ts/tests/study-computer-view.test.tsx, games-harness-ts/tests/companion-opponent-seats.test.ts"
+    },
+    {
+      "features": ["private tournaments", "round robin", "tournament history"],
+      "partial": "sessions",
+      "gap": "One event and one table at a time in a private space. Round robin for 2–6 entrants. Clock locks apply to turn games. Fixed variants require pairing through the event. No late entry, multiple tables, substitution scoring or verified long term retention.",
+      "accept": "Enroll, leave, lock roster, invite a group, play each group once, preserve tied ranks, view only eligible games in replay, close early or archive. Exclude cancelled games and cooperative modes. Choose the mode from game menus. Enforce clock, permissions and roster changes through reconnect. Show upcoming seats and completed games for one entrant without changing global rankings. Enforce competitive settings and reserved seats for paired games.",
+      "evidence": "game-session-shared-ts/tests/{space-tournament,tournament-departure,game-session-feed}.test.ts, game-session-client-ts/tests/weekly-standings.test.ts, games-harness-ts/tests/space-tournament.test.ts, games-harness-ts/tests/tournament-{menu,mode,clock,recovery,variants}.test.ts, games-harness-ts/tests/tournament-{fixed,options,cross-game,pairing-repair}.test.ts, game-session-client-ts/tests/tournament-{table,options}.test.tsx"
+    },
+    {
+      "features": ["tournament spectating"],
+      "partial": "sessions",
+      "gap": "Room members only, active eligible game. Check live spectator navigation for each game including hidden seats and reconnect. No public broadcasts.",
+      "accept": "Follow an ongoing fixture from standings with spectator permissions and no private information, return to results and open a replay.",
+      "evidence": "games-harness-ts/tests/tournament-live.test.ts verifies spectator access to an active Chess fixture, status and rematch exclusion. games-harness-ts/tests/tournament-cross-game.test.ts verifies switching games, viewing archived Chess and returning to the correct live Connect Four game."
+    },
+    {
+      "features": ["untimed puzzle survival"],
+      "partial": "chess",
+      "gap": "First error ends the streak. Finite distinct synced attempts in Chess. History is the last ten local completions per owner, game and mode. Add fresh validated puzzle sources across games and test reconnect. Review the decision immediately or retry whole puzzles from recent history if still in the validated 50-attempt bank. Legacy scores have no references.",
+      "accept": "The first legal error ends the streak, retries never score. Persist best per user and mode. Never change rated progress. Separate retries and abandoned runs from history. Distinguish a real zero from a missing day. Review mistakes immediately without revealing upcoming answers. Retries cannot raise a best score. Restore misses after restart for unscored practice.",
+      "evidence": "game-puzzle-client-ts/tests/puzzle-sprint.test.tsx, games-harness-ts/tests/puzzle-survival.test.ts, game-puzzle-client-ts/tests/sprint-history.test.tsx, games-harness-ts/tests/puzzle-records.test.ts, game-puzzle-client-ts/tests/{sprint-review,timed-review-verification,puzzle-review-visibility}.test.tsx, game-puzzle-client-ts/tests/{history-misses.test.tsx,sprint-misses.test.ts}"
+    },
+    {
+      "features": ["Swiss"],
+      "partial": "sessions",
+      "gap": "Three rounds in a private space. Requires 2 tables worth of entrants, up to 8. One table plays at a time, tied ranks shared. Missing late withdrawals, public play and configurable rounds.",
+      "accept": "Lock seats, pair by standings and prior opponents, rotate byes, reject out-of-order games and rematches, archive scored rounds.",
+      "evidence": "game-session-shared-ts/tests/swiss-pairings.test.ts, games-harness-ts/tests/{swiss-variants,swiss-tournament}.test.ts"
+    },
+    {
+      "features": ["scheduled events"],
+      "partial": "sessions",
+      "gap": "Earliest manual host start within seven days of creation. No automatic kickoff, reminders, late changes or public calendar.",
+      "accept": "Accept registration early. Show the opening time, enforce it across clients, allow cancellation before kickoff and enable starting without reload.",
+      "evidence": "game-session-shared-ts/tests/tournament-schedule.test.ts, games-harness-ts/tests/tournament-schedule.test.ts. Joined before start, disabled one second before, then paired after the scheduled time. Local date and UTC fallback tested with UTC, Los Angeles and Kathmandu in game-session-client-ts/tests/tournament-schedule.test.tsx."
+    },
+    {
+      "features": ["takebacks"],
+      "partial": "positions",
+      "gap": "Active untimed public boards only. Timed games, hidden information, stand-ins and tournaments disallow rewinds. Check live multi-device recovery and consent after changes in membership.",
+      "accept": "Confirm local undo or request unanimous consent from the other players. Decline, withdraw, play on, or reject superseded responses. In solo games undo to the last human decision. Retain the replacement line after restart. History must identify takebacks without replaying removed moves. Explain completed rewinds in room activity and distinguish pass-and-play seats from bots.",
+      "evidence": "game-session-shared-ts/tests/game-session-takeback.test.ts, game-session-client-ts/tests/frame-takeback.test.tsx, games-harness-ts/tests/{local-takeback,local-takeback-recovery}.test.ts, games-harness-ts/tests/{friend-undo,friend-undo-commands,bot-takeback,bot-takeback-commands,takeback-archive}.test.ts, game-session-shared-ts/tests/game-session-feed.test.ts, spaces-client-ts/tests/space-feed-words.test.tsx"
+    },
+    {
+      "features": ["endgame solver"],
+      "partial": "connect-four",
+      "gap": "Completed positions with at most six classic or two Pop Out moves remaining. No claims when a series continues or the 256-continuation budget runs out.",
+      "accept": "Grade each legal option against the game rules through terminal positions, withhold unproven results, preview a stronger play.",
+      "evidence": "connect-four-shared-ts/tests/connect-four-endgame.test.ts. Independent search matched 3759 choices across 905 positions."
+    },
+    {
+      "features": ["walking route comparison"],
+      "partial": "sokoban",
+      "gap": "First 256 pushes in completed solo solutions only. Directions preview capped at 32 steps. No Relay or push order comparison.",
+      "accept": "Preserve each crate push and show a shorter walk only when the destination is reachable on that board. Never change saved actions.",
+      "evidence": "sokoban-shared-ts/tests/sokoban-replay.test.ts, sokoban-harness-ts/tests/sokoban-saved-replay.test.ts"
+    },
+    {
+      "features": ["evaluation graph", "automatic analysis"],
+      "partial": "positions",
+      "gap": "First-seat model estimates only. Benchmark decision quality, especially in Hill. Check screen readers, touch and interruptions on real devices.",
+      "accept": "Review a completed game, follow progress, seek to evaluated moves and distinguish the unread portion. Recover without stale results or disrupting replay. Reopen from History at any ply. Selecting a nonzero grade count cycles through that player’s corresponding moves. Retry failures on the selected position with no stale suggestions.",
+      "evidence": "pkgs/game-companion-client-ts/tests/evaluation-graph.test.tsx, libs/games-harness-ts/tests/companion-{analysis,navigation,opponent}.test.ts, game-session-client-ts/tests/companion-{reading,review-retry}.test.tsx, games-harness-ts/tests/companion-report.test.ts, game-companion-client-ts/tests/{analysis-seek,review-accuracy}.test.tsx, game-session-client-ts/tests/replay-playback.test.tsx"
+    },
+    {
+      "features": ["saved analysis lines"],
+      "partial": "positions",
+      "gap": "Local to a player and record on one device. Limit 24 lines per record and 128 moves per line. Only the selected continuation is saved. No account sync or public link. Concurrent tabs without Web Locks lack cross-tab serialization.",
+      "accept": "Save from a result, reopen from a different point in History, distinguish similar long lines, validate against the recorded position, preserve alternatives and replay, isolate players, confirm removal and recover from storage errors. Search by notation or private note and cycle through annotated moves.",
+      "evidence": "games-harness-ts/tests/companion-notebook{,-postgame}.test.ts, game-session-client-ts/tests/{analysis-notebook.test.ts,analysis-notebook-view.test.tsx,notebook-concurrency.test.tsx,companion-rehearsal.test.ts}, kv-root-client-ts/tests/device-transaction.test.ts, games-harness-ts/tests/companion-notes.test.ts"
+    },
+    {
+      "features": ["rehearsal from replay"],
+      "partial": "positions",
+      "gap": "Device-local to a single game and account. A mismatch is a recall error only. Verify portable input and interrupted storage on physical devices.",
+      "accept": "Choose any side on a selected continuation with automatic replies, retry, distinguish clean recall from help, and return to the same branch without submitting a live move.",
+      "evidence": "game-session-client-ts/tests/companion-rehearsal.test.ts, games-harness-ts/tests/companion-rehearsal.test.ts"
+    },
+    {
+      "features": ["arena"],
+      "partial": "sessions",
+      "gap": "Private rooms, up to eight players, one table, no late entry, berserk or streak bonuses. Manual start and archive. A multiplayer resignation voids that game. Check all departures on live devices and verify expiry with separate client clocks.",
+      "accept": "Create a timed event, rotate eligible seats, start only before the deadline, finish ongoing games, withdraw without losing earlier points, recover and reopen standings and replay. Pause between games, watch, return without replaying earlier results, reject stale changes and archive at expiry.",
+      "evidence": "game-session-shared-ts/tests/arena-*.test.ts, game-session-client-ts/tests/{arena-setup,tournament-arena,arena-resignation}.test.tsx, games-harness-ts/tests/arena-{tournament,variants,recovery,withdraw}.test.ts, games-harness-ts/tests/arena-pause{,-variants}.test.ts and game-session-client-ts/tests/tournament-table.test.tsx"
+    },
+    {
+      "features": ["per-side spaced rehearsal", "review due variations"],
+      "partial": "positions",
+      "gap": "History shows due work from loaded completed games in the selected game on this device. Up to 24 lines per record and 128 moves per line. Needs full archive discovery, sync and device interruption checks.",
+      "accept": "Start from another ply without showing solutions. Schedule clean retries separately for every side, mark assisted lines due now and recover failed writes without reviving deletions. Choose a record, review oldest first, show the next due date, refresh while open, and isolate players. Continue to the next due side or game only after a clean result is saved.",
+      "evidence": "game-session-client-ts/tests/{analysis-notebook,companion-rehearsal}.test.ts, games-harness-ts/tests/companion-{schedule,rehearsal}.test.ts, game-session-client-ts/tests/notebook-queue.test.ts, games-harness-ts/tests/history-practice{,-multiple,-variants}.test.ts, game-session-client-ts/tests/history-practice.test.tsx"
+    },
+    {
+      "features": ["analysis sharing"],
+      "partial": "positions",
+      "gap": "One analysis line code. Requires a matching game, ply and starting position. No hosted links, revocation or collaborative editing.",
+      "accept": "Exchange the selected legal variation, exclude owner and training state, reject malformed or mismatched input without changing the board, open from another ply and keep saving optional.",
+      "evidence": "game-session-client-ts/tests/{variation-transfer.test.ts,variation-transfer-view.test.tsx}, games-harness-ts/tests/companion-transfer.test.ts"
+    },
+    {
+      "features": ["reporting"],
+      "partial": "*",
+      "gap": "Private reports for player profiles, recommended spaces and peer-published puzzles and packs. Verify delayed sync, offline refusals and block coverage. No promise of removal or global matchmaking exclusion.",
+      "accept": "Report a specific player or item, optionally block, cancel without submission, reject unavailable targets and keep report details off other devices.",
+      "evidence": "friends-harness-ts/tests/report-player.test.ts, spaces-harness-ts/tests/report-space.test.ts, runtime-harness-ts/tests/report-pack.test.ts, friends-server-ts/tests/{player-safety,report-review}.test.ts"
+    },
+    {
+      "features": ["replay profile shortcuts"],
+      "partial": "sessions",
+      "gap": "Available to permitted players when other human profiles can be resolved. Check older archives with missing profiles, renamed accounts and offline sync.",
+      "accept": "Open the correct profile from the replay menu. Hide self, local seats, bots, deleted users and inaccessible profiles.",
+      "evidence": "games-harness-ts/tests/replay-profile{,-seats}.test.ts, game-session-client-ts/tests/replay-profiles.test.tsx"
+    },
+    {
+      "features": ["comments"],
+      "partial": "positions",
+      "gap": "Private notes up to 240 characters per saved variation move on this device. Separate Chess study PGN comments allow 200 without braces. No shared edits.",
+      "accept": "Write, edit, search and clear notes by move. Reopen the right ply without leaking text into practice or transfer codes. Preserve Chess chapter comments in PGN.",
+      "evidence": "games-harness-ts/tests/companion-notes.test.ts, game-session-client-ts/tests/notebook-search.test.tsx, chess-puzzle-client-ts/tests/{chess-study.test.tsx,study-pgn.test.ts}"
+    },
+    {
+      "features": ["puzzle themes", "recurring mistakes"],
+      "partial": "chess",
+      "gap": "59 Chess themes available for repeated misses and skips in Sprint and Survival. Samples limited to the last ten runs in the mode and currently synced exercises. No rating or strength inference. Expand validated exercises to other games.",
+      "accept": "Filter by theme, identify two distinct misses across at least two runs, show sample size and play related validated exercises without changing scores.",
+      "evidence": "game-puzzle-client-ts/tests/{puzzle-setup-view.test.tsx,sprint-themes.test.ts,history-themes.test.tsx}, chess-puzzle-client-ts/tests/chess-practice-themes.test.ts, games-harness-ts/tests/puzzle-records.test.ts"
+    },
+    {
+      "features": ["board markings", "arrows"],
+      "partial": "chess",
+      "gap": "Study move notes only. Up to 16 colored shapes on a move, one color per square or directed arrow. Opening markers stay literal in PGN. Check touch and screen readers. Support saved opening diagrams. Importing another PGN from a pre-markings client can erase shared marks on a later write. Adapt diagrams to other games.",
+      "accept": "Save, recolor, clear and restore arrows and highlights, preserve variations through PGN, never expose answers during practice. Right-click and right-drag toggle saved shapes. Canceled gestures and rehearsal never edit the saved diagram.",
+      "evidence": "chess-puzzle-client-ts/tests/{study-marks.test.ts,study-mark-editor.test.tsx,study-mark-view.test.tsx}, chess-puzzle-client-ts/tests/study-mark-gestures.test.tsx, chess-board-root-client-ts/tests/study-gestures.test.tsx"
+    },
+    {
+      "features": ["find spaces with friends", "visible membership counts"],
+      "partial": "*",
+      "gap": "Only the six existing permission-filtered recommendations. Counts reflect visible joined members, not active games. Verify freshness on block, friendship and privacy changes across connected devices.",
+      "accept": "Filter joinable spaces by visible friends without losing ranking or Join destinations. Hidden and blocked members never affect counts or scores.",
+      "evidence": "spaces-client-ts/tests/recommended-spaces.test.tsx, spaces-harness-ts/tests/recommended-spaces-visibility.test.ts"
+    }
+  ],
+  "integration": {
+    "limits": "Evidence is specific to the listed workflows. No release, native-device or full parity sign-off. Older space clients must update for schema 2.",
+    "play": "40 mounted matchmaking, reconnect, Arena, Pop Out and one-device tests. 17 shared-device rotation and undo checks include Quoridor Four. Two-queue cancellation and restart regressions use simulated storage.",
+    "timing": "44 tests covering replay, exports, seat order, time deductions and gaps for room and matched records. Includes Word Tiles board layouts and Quoridor sizes.",
+    "learning": "40 lesson checks across 16 game registrations. Study saves support 512 plies. PGN transfers retain their separate 256-ply limit.",
+    "archive": "Shared history tests use SQLite paging with a bound JSON set. Repeated-position search and private replay checks use the product harness.",
+    "competition": "Round robin, Swiss, Arena and weekly results exercised with game fixtures. Reconnect and deadline checks use in-process room actions.",
+    "priorBrowserChecks": "Earlier builds exercised 320–390px and desktop widths for the Chess editor, clock selection, Arena setup, replay navigation and history search. Retest on the merged build.",
+    "release": "Integrated 6eb51aabba. Reporting uses release 41, matched turn times use release 42. No production migration or deployment."
+  },
+  "queue": [
+    {
+      "id": "playback",
+      "owner": "replay",
+      "state": "Awaiting verification",
+      "next": "Check real background resume and translated control sizes, including 3/4-seat phone layouts and long notation.",
+      "scope": "416 session client tests including replay menu, keyboard, background tabs and narrow layouts. Signed-in speed retention checked in the application harness."
+    },
+    {
+      "id": "puzzle-bank",
+      "owner": "training",
+      "state": "Awaiting verification",
+      "next": "Expand beyond fixed examples and validate solutions and alternatives for training before awarding puzzle ratings.",
+      "scope": "Interactive examples across 18 Connect Four configurations and both Hearts scoring modes. See examples."
+    },
+    {
+      "id": "bookmarks",
+      "owner": "training",
+      "state": "Awaiting verification",
+      "next": "Check save, older attempt retry and account switching on mobile devices."
+    },
+    {
+      "id": "archive",
+      "owner": "history",
+      "state": "Awaiting verification",
+      "next": "Verify combined rating range, date and name or move filters when paging older records and refreshing remote names."
+    },
+    {
+      "id": "review",
+      "owner": "match",
+      "state": "Awaiting verification",
+      "scope": "Passed 66 matched reviews, 102 records, 6 four-seat scenarios and targeted abort accessibility cases.",
+      "next": "Verify real network reordering with multiple clients."
+    },
+    {
+      "id": "lessons",
+      "owner": "learning",
+      "state": "Verified",
+      "scope": "next unfinished step and offline completion harness only"
+    },
+    {
+      "id": "packs",
+      "owner": "training",
+      "state": "Verified",
+      "scope": "Word Tiles history routes and pack list tests only",
+      "next": "Reopen a synced attempt through both routes on mobile"
+    },
+    {
+      "id": "analysis",
+      "owner": "review",
+      "state": "Awaiting verification",
+      "next": "Exercise Pop Out capped series in live play and history, validate deeper evaluations against solved positions.",
+      "scope": "Fixed false wins and incorrect reasons at round limit including earlier records."
+    },
+    {
+      "id": "personal-practice",
+      "owner": "training",
+      "state": "Awaiting verification",
+      "depends": ["analysis"],
+      "next": "Verify browser and touch play, delayed public logs, multi-hand sessions and recall scheduling.",
+      "scope": "Completed-game drills in Connect Four, Quoridor, Hill, Hearts and three Word Tiles registrations."
+    },
+    {
+      "id": "competition",
+      "owner": "play",
+      "state": "Awaiting verification",
+      "next": "Verify host transfer, withdrawals and reconnect under real multi-device delays and make concurrent tables possible without conflating matches.",
+      "depends": ["standings"],
+      "scope": "Space round robin for 14 registrations, turn clocks, direct menu with mode choice, archive and live access."
+    },
+    {
+      "id": "signed-in-audit",
+      "owner": "audit",
+      "state": "Blocked",
+      "next": "Compare account-only controls when an authenticated session is available"
+    },
+    {
+      "id": "explorer",
+      "owner": "history",
+      "state": "Awaiting verification",
+      "next": "Verify multi-seat public labels and paging with active line on all turn games."
+    },
+    {
+      "id": "export",
+      "owner": "history",
+      "state": "Awaiting verification",
+      "next": "Check actual device clipboard failures and application imports across games."
+    },
+    {
+      "id": "migration",
+      "owner": "studies",
+      "state": "Awaiting verification",
+      "next": "Verify FEN and long PGN copies on physical phones, low-storage failures, external readers, and multiple tabs with different app versions."
+    },
+    {
+      "id": "schedule",
+      "owner": "training",
+      "state": "Awaiting verification",
+      "next": "Verify practice reminders after device sleep and account switches."
+    },
+    {
+      "id": "hearts-review",
+      "owner": "replay",
+      "state": "Awaiting verification",
+      "next": "Test all seats at last trick, new deal and final match boundary on device with live participants."
+    },
+    {
+      "id": "reactivity",
+      "owner": "replay",
+      "state": "Awaiting verification",
+      "next": "Isolate remaining Solid untracked read and cleanup diagnostics in mounted full-app flows and exercise controls after backgrounding.",
+      "scope": "Move count changes, menu open and unmount regression tests"
+    },
+    {
+      "id": "daily",
+      "owner": "training",
+      "state": "Awaiting verification",
+      "next": "Test day change with device sleep and account switches, including attempts synchronized from another device."
+    },
+    {
+      "id": "search",
+      "owner": "match",
+      "state": "Awaiting verification",
+      "next": "Repeat replacement, cancellation and lost acknowledgments on physical devices, expired sessions and mixed versions. Verify simultaneous multi-seat reconnects."
+    },
+    {
+      "id": "tiles",
+      "owner": "replay",
+      "state": "Awaiting verification",
+      "next": "Check early timeout with delayed actions, crossings and bonus details on actual phones."
+    },
+    {
+      "id": "skill-review",
+      "owner": "learning",
+      "state": "Awaiting verification",
+      "depends": ["lessons"],
+      "scope": "16 registrations with assisted and clean filters, viewer separation and title search. Signed-in restart and watcher isolation in Connect Four.",
+      "next": "Test translations and multi-device recovery. Add opt-in sync and alternate exercises on the same skills."
+    },
+    {
+      "id": "standings",
+      "owner": "history",
+      "state": "Awaiting verification",
+      "next": "Exercise filtered week rollover with live synced rooms, multi-game records and timed games over midnight. Verify simulation final boards on device."
+    },
+    {
+      "id": "game-bookmarks",
+      "owner": "history",
+      "state": "Awaiting verification",
+      "depends": ["archive"],
+      "next": "Test real device persistence, multiple windows and large synced archives across all registrations. Add sync with conflict resolution."
+    },
+    {
+      "id": "positions",
+      "owner": "history",
+      "state": "Awaiting verification",
+      "depends": ["explorer"],
+      "next": "Check real pagination and server sync during opening search. Add game-specific public matches without unrevealed cards or ships."
+    },
+    {
+      "id": "ratings",
+      "owner": "history",
+      "state": "Awaiting verification",
+      "depends": ["archive"],
+      "next": "Exercise longer synced histories and concurrent daily finishes. Check provisional samples and clock pool isolation in all 12 queues."
+    },
+    {
+      "id": "timing",
+      "owner": "history",
+      "state": "Awaiting verification",
+      "depends": ["archive"],
+      "next": "Exercise cross-client snapshot restoration and delayed clock updates. Measure initial sync size for long histories and verify offline upgrades and clock drift."
+    },
+    {
+      "id": "sprint",
+      "owner": "training",
+      "state": "Awaiting verification",
+      "depends": ["puzzle-bank"],
+      "next": "Test on physical phones and after loss of sync. Provide game-specific training outside Chess and address retained exercise expiration."
+    },
+    {
+      "id": "simulation-review",
+      "owner": "review",
+      "state": "Awaiting verification",
+      "next": "Verify all saved modes, team standings exclusions, then capture bounded real simulation events for step-by-step replay."
+    },
+    {
+      "id": "solo-review",
+      "owner": "training",
+      "state": "Awaiting verification",
+      "next": "Check persistence and controls for long attempts, nested Sokoban puzzles, and Numberlink interrupted path edits."
+    },
+    {
+      "id": "pack-bookmarks",
+      "owner": "training",
+      "state": "Awaiting verification",
+      "next": "Check older saved attempts after reloading multiple pages, revoked access and real device storage failure."
+    },
+    {
+      "id": "pack-return",
+      "owner": "training",
+      "state": "Verified",
+      "scope": "Starter packs in all three games. Play opens the pack list and Continue resumes the second attempt at zero solves. Sokoban restart with newer solve."
+    },
+    {
+      "id": "profile-speeds",
+      "owner": "competition",
+      "state": "Awaiting verification",
+      "next": "Check revocation on synchronized clients and larger profiles. Implement global eligible standings per pool."
+    },
+    {
+      "id": "player-results",
+      "owner": "history",
+      "state": "Awaiting verification",
+      "depends": ["archive"],
+      "next": "Check names and loading across pages in three and four-seat games and test real profile updates."
+    },
+    {
+      "id": "wall-review",
+      "owner": "review",
+      "state": "Awaiting verification",
+      "next": "Verify timeout, missing public logs and delayed record sync in a live multi-device match."
+    },
+    {
+      "id": "shots",
+      "owner": "review",
+      "state": "Awaiting verification",
+      "next": "Verify complete signed-in Arcade, Combo and Streak records with power-ups and duplicate targets."
+    },
+    {
+      "id": "form",
+      "owner": "history",
+      "state": "Awaiting verification",
+      "depends": ["archive"],
+      "next": "Verify mixed filtered groups after paging, cross-device sync and when moving between saved games and the full archive. Distinguish cooperative records."
+    },
+    {
+      "id": "tile-queues",
+      "owner": "play",
+      "state": "Awaiting verification",
+      "depends": ["search"],
+      "next": "Check real device hand refresh and first-turn expiry after a delayed join. Verify rematch and fresh deal across reconnect."
+    },
+    {
+      "id": "hearts-queue",
+      "owner": "play",
+      "state": "Awaiting verification",
+      "next": "Check matched simultaneous pass privacy, leads, expiry and shared results across all available Hearts formats and reconnect."
+    },
+    {
+      "id": "archive-modes",
+      "owner": "history",
+      "state": "Awaiting verification",
+      "depends": ["archive"],
+      "next": "Check cross-mode session restore, saved matches and long labels in other languages. Test mode switching on a second device."
+    },
+    {
+      "id": "numbered-search",
+      "owner": "history",
+      "state": "Awaiting verification",
+      "depends": ["archive"],
+      "next": "Test system paste and long annotated lines on phones. Support PGN tag pairs and line comments without losing move boundaries."
+    },
+    {
+      "id": "friend-invites",
+      "owner": "play",
+      "state": "Ready",
+      "next": "Add single-use game and mode invitations with a visible expiry, accept, cancel and safe reconnect. Honor privacy and blocks.",
+      "depends": []
+    },
+    {
+      "id": "arena",
+      "owner": "competition",
+      "state": "Awaiting verification",
+      "next": "Check physical multi-device clock skew, host transfer and late completion in all formats. Add mid-event entry with announced rules. Public entry and parallel tables tracked separately.",
+      "depends": ["competition"],
+      "scope": "sessions"
+    },
+    {
+      "id": "swiss",
+      "owner": "competition",
+      "state": "Awaiting verification",
+      "next": "Verify private games on device and resume midway through later rounds. Add withdrawal and configurable tie breaks.",
+      "depends": ["competition"],
+      "scope": "Three private rounds with two to four seats per table, up to eight entrants."
+    },
+    {
+      "id": "study-share",
+      "owner": "studies",
+      "state": "Ready",
+      "next": "Share a read-only chapter with private defaults and revocation before enabling collaborators.",
+      "depends": ["migration"]
+    },
+    {
+      "id": "analysis-lines",
+      "owner": "review",
+      "state": "Awaiting verification",
+      "next": "Verify account changes, long histories, physical touch and multi-tab saves. Add explicit transfer from a saved line into an editable study and private sharing with revocation.",
+      "depends": [],
+      "scope": "Four public board registrations. Includes device-local selected variations and rehearsal."
+    },
+    {
+      "id": "adaptive-training",
+      "owner": "training",
+      "state": "Ready",
+      "next": "Calibrate rated, theme-specific exercises from verified solutions with repeat scheduling and real progress.",
+      "depends": ["puzzle-bank"]
+    },
+    {
+      "id": "game-editor",
+      "owner": "review",
+      "state": "Awaiting verification",
+      "next": "Verify small-screen editing and play on physical devices. Add remote unrated challenges from validated positions with explicit consent. Extend editing to other legal public setups.",
+      "depends": ["migration"],
+      "scope": "Chess editor, analysis and unrated computer practice."
+    },
+    {
+      "id": "live-discovery",
+      "owner": "play",
+      "state": "Ready",
+      "next": "Expose opt-in watchable games only after checking game-specific spectator authorization and privacy. The existing space suggestions contain membership data only. Revalidate permission on open and reconnect.",
+      "depends": []
+    },
+    {
+      "id": "pass-and-play",
+      "owner": "play",
+      "state": "Awaiting verification",
+      "next": "Test physical touch, multi-window reconnect and timeouts including Hill. Then design a concealed handoff that never renders another hand to the departing player.",
+      "scope": "Local host controls for Chess, Connect Four and Quoridor Classic and Hill. See passAndPlay."
+    },
+    {
+      "id": "friend-clock",
+      "owner": "play",
+      "state": "Awaiting verification",
+      "next": "Exercise remote change or loss of connection between opening a table, applying the clock and inviting, including private setup and four seats."
+    },
+    {
+      "id": "invite-entry",
+      "owner": "play",
+      "state": "Awaiting verification",
+      "next": "Exercise role handoff between selection and invitation, disconnect and retry, blocked accounts and simultaneous hosts.",
+      "scope": "Prospective creators require both invitation and creation permission. Existing tables retain the actual creator. Six-account test, live roster changes, disabled seats, matching renames and keyboard focus covered."
+    },
+    {
+      "id": "rehearsal",
+      "owner": "learning",
+      "state": "Awaiting verification",
+      "scope": "Saved Chess branch mastery with separate review intervals per side on this device.",
+      "next": "Verify device transfer, concurrent edits and shared-device privacy. Add synchronized practice history."
+    },
+    {
+      "id": "pack-practice",
+      "owner": "training",
+      "state": "Awaiting verification",
+      "scope": "Numberlink, Sokoban and Word Tiles published packs.",
+      "depends": ["pack-return"],
+      "next": "Test concurrent edits from two devices and revised or withdrawn packs. Calibrate spacing against actual retry history."
+    },
+    {
+      "id": "solo-hints",
+      "owner": "training",
+      "state": "Awaiting verification",
+      "scope": "On-demand Numberlink path checks and Sokoban deadlock recovery.",
+      "next": "Check custom pack sizes and mobile accessibility. Verify cross-device resume and avoid overclaiming solvability."
+    },
+    {
+      "id": "computer-practice",
+      "owner": "review",
+      "depends": ["analysis-lines"],
+      "state": "Awaiting verification",
+      "scope": "Optional registered bots from completed four-game analysis. Three strengths per game. No changes to session state.",
+      "next": "Verify long variations and slow touch devices, move expensive searches off the UI thread, extend edited-position practice beyond Chess."
+    },
+    {
+      "id": "survival",
+      "owner": "training",
+      "state": "Awaiting verification",
+      "depends": ["puzzle-bank"],
+      "next": "Verify offline, reconnect and account switching on real phones, expand beyond past rated Chess attempts."
+    },
+    {
+      "id": "takebacks",
+      "owner": "play",
+      "depends": ["pass-and-play"],
+      "state": "Awaiting verification",
+      "scope": "Chess, Connect Four and both Quoridor modes. Local, solo bot and consensual friend undo.",
+      "next": "Exercise touch and live multi-device disconnects during a vote. Check simultaneous guest changes, stale activity and late bot replies."
+    },
+    {
+      "id": "tournament-time",
+      "owner": "competition",
+      "depends": ["competition"],
+      "state": "Awaiting verification",
+      "next": "Test clock skew, backgrounding and reconnect. Add reminders and opt-in automatic start with minimum roster checks."
+    },
+    {
+      "id": "competition-fairness",
+      "owner": "play",
+      "state": "Awaiting verification",
+      "depends": ["competition"],
+      "next": "Test paired reservations, departures and reconnect across independent devices in a scheduled competition.",
+      "scope": "Paired seat protection, host transfer and grace periods."
+    },
+    {
+      "id": "review-recovery",
+      "owner": "analysis",
+      "depends": ["review"],
+      "state": "Awaiting verification",
+      "next": "Exercise delayed real-device loads, screen-reader focus when dismissing grade totals and changing records during retry.",
+      "scope": "Review opening, retry after interrupted evaluation and navigation by grade."
+    },
+    {
+      "id": "parallel-tables",
+      "owner": "competition",
+      "state": "Ready",
+      "depends": ["competition"],
+      "next": "Start two independent fixtures in one round, let players and spectators switch tables, and verify scores and recovery stay isolated."
+    },
+    {
+      "id": "public-events",
+      "owner": "competition",
+      "state": "Ready",
+      "depends": ["parallel-tables"],
+      "next": "Publish discoverable opt-in events with enrollment, withdrawal, spectator access, privacy and fair competition rules."
+    },
+    {
+      "id": "saved-practice",
+      "owner": "learning",
+      "state": "Awaiting verification",
+      "depends": ["analysis-lines", "rehearsal"],
+      "next": "Verify storage interruption and real phone input. Include unloaded history safely and synchronize schedules across devices with account isolation.",
+      "scope": "positions"
+    },
+    {
+      "id": "shared-lines",
+      "owner": "studies",
+      "state": "Ready",
+      "depends": ["study-share", "analysis-lines"],
+      "next": "Support selected postgame variations in private collaborative chapters. Validate all public continuations and keep private player information out of exports."
+    },
+    {
+      "id": "line-transfer",
+      "owner": "studies",
+      "state": "Awaiting verification",
+      "depends": ["analysis-lines"],
+      "next": "Exercise clipboard across devices and language settings. Add revocable chapter sharing separately."
+    },
+    {
+      "id": "reports",
+      "owner": "safety",
+      "state": "Awaiting verification",
+      "depends": [],
+      "next": "Test offline submission, retry, stale content, physical phone keyboard and blocked contact across synced devices."
+    },
+    {
+      "id": "markings",
+      "owner": "studies",
+      "state": "Awaiting verification",
+      "depends": ["migration"],
+      "scope": "chess",
+      "next": "Test physical touch and screen readers. Support saved opening diagrams. Protect shared marks against older client rewrites. Adapt diagrams to other games."
+    },
+    {
+      "id": "friend-spaces",
+      "owner": "play",
+      "state": "Awaiting verification",
+      "scope": "Filter the existing suggestions only",
+      "next": "Verify recommendation refresh during privacy changes, switching accounts and reconnect. Keep live-game discovery separate."
+    }
+  ]
+}

@@ -9,7 +9,7 @@ export function renderBoard(ui: () => JSX.Element, width = 390) {
   const { clock, timers } = createHarnessClock();
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
-      <TaskContext scope="content" viewport={{ width, height: 844 }}>
+      <TaskContext scope="task" viewport={{ width, height: 844 }}>
         {ui()}
       </TaskContext>
     </ClockProvider>

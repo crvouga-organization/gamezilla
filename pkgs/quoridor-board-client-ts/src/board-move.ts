@@ -20,7 +20,7 @@ function layoutPoint(cell: HTMLElement) {
   return { x, y };
 }
 
-export function paintMove(board: HTMLElement, move: BoardMove) {
+export function paintMove(board: HTMLElement, move: BoardMove, size = 9) {
   const cell = (id: string) =>
     board.querySelector<HTMLElement>(`[data-cell="${id}"]`);
   if (move.kind === 'pawn') {
@@ -39,7 +39,8 @@ export function paintMove(board: HTMLElement, move: BoardMove) {
     };
   }
   const index = Number(cell(move.anchor)?.dataset['index']);
-  const marked = [0, 1, -9, -8].map((offset) => {
+  const upRight = -(size - 1);
+  const marked = [0, 1, -size, upRight].map((offset) => {
     const square = board.querySelector<HTMLElement>(
       `[data-index="${index + offset}"]`
     );
@@ -48,7 +49,7 @@ export function paintMove(board: HTMLElement, move: BoardMove) {
         ? offset < 0
           ? 'bottom'
           : 'top'
-        : offset === 1 || offset === -8
+        : offset === 1 || offset === upRight
           ? 'left'
           : 'right';
     return square;

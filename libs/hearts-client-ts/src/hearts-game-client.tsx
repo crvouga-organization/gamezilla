@@ -2,8 +2,8 @@ import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
 import { heartsGameShared } from '@libs/hearts-shared-ts/hearts-game';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { heartsLesson } from './hearts-lesson';
+import { heartsSettings } from './hearts-preferences';
 import { heartsPresentation } from './hearts-presentation';
-import { heartsSettings } from './hearts-settings';
 
 export const heartsGameClient = defineGameClient({
   shared: heartsGameShared,

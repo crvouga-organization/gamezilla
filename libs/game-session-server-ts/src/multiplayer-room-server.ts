@@ -68,10 +68,11 @@ export function registerMatchRoomConsumers(
     defineOutboxPassOn({
       id: 'chess.match-room-state',
       on: MultiplayerGameChanged,
-      passOn: async (_ctx, game) => {
+      passOn: async ({ eventId }, game) => {
+        if (!eventId) throw new Error('Missing match publication identity');
         const receipt = await rooms.send(
           matchRoomTopic(game.id),
-          `match:${game.id}:${String(game.revision)}`,
+          `match-publication:${eventId}`,
           MultiplayerGameChanged(game)
         );
         if (!receipt.ok)

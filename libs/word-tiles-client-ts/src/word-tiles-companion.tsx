@@ -1,13 +1,11 @@
 import {
-  BOARD_SIZE,
-  BONUS_SQUARES,
+  bonusSquareAt,
   cellName,
   neighbours,
 } from '@libs/word-tiles-shared-ts/word-tiles-board';
 import {
   boardTileCount,
   decodePosition,
-  EMPTY_BOARD,
 } from '@libs/word-tiles-shared-ts/word-tiles-position';
 import { RULESET, seatOf } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
 import { t } from '@lingui/core/macro';
@@ -15,34 +13,46 @@ import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentati
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 
 function crossingSquares(board: string): number[] {
+  const size = Math.sqrt(board.length);
   const cells: number[] = [];
   const occupied = (at: number) => (board[at] ?? '.') !== '.';
   for (let cell = 0; cell < board.length; cell++) {
     if (occupied(cell)) continue;
-    if (!occupied(cell - BOARD_SIZE) && !occupied(cell + BOARD_SIZE)) continue;
-    const column = cell % BOARD_SIZE;
+    if (!occupied(cell - size) && !occupied(cell + size)) continue;
+    const column = cell % size;
     if (
       (column > 0 && occupied(cell - 1)) ||
-      (column < BOARD_SIZE - 1 && occupied(cell + 1))
+      (column < size - 1 && occupied(cell + 1))
     )
       cells.push(cell);
   }
   return cells;
 }
 
-function placementTip(board: string, scoreless: number): GameCompanionTip {
+function placementTip(
+  board: string,
+  scoreless: number,
+  ruleset: string
+): GameCompanionTip {
   const progress = boardTileCount(board) + scoreless;
   const crossings = crossingSquares(board);
-  const bonuses = [...BONUS_SQUARES].filter(
-    ([cell]) =>
-      board[cell] === '.' && neighbours(cell).some((i) => board[i] !== '.')
-  );
+  const size = Math.sqrt(board.length);
+  const bonuses = Array.from(
+    { length: board.length },
+    (_, cell) => [cell, bonusSquareAt(cell, size, ruleset)] as const
+  )
+    .filter(([, bonus]) => bonus !== null)
+    .filter(
+      ([cell]) =>
+        board[cell] === '.' &&
+        neighbours(cell, size).some((i) => board[i] !== '.')
+    );
   const index =
     crossings.length && bonuses.length ? Math.floor(progress / 2) : progress;
   const crossing = crossings[index % Math.max(1, crossings.length)];
   const bonusSquare = bonuses[index % Math.max(1, bonuses.length)];
   if (crossing !== undefined && (!bonusSquare || progress % 2 === 0)) {
-    const square = cellName(crossing);
+    const square = cellName(crossing, size);
     return {
       topic: 'wordCross',
       mood: 'curious',
@@ -53,7 +63,7 @@ function placementTip(board: string, scoreless: number): GameCompanionTip {
   }
   if (bonusSquare) {
     const [cell, bonus] = bonusSquare;
-    const square = cellName(cell);
+    const square = cellName(cell, size);
     return {
       topic: 'wordBonus',
       mood: 'curious',
@@ -90,7 +100,7 @@ export function wordTilesCompanionTip(
           ? t`One more scoreless turn ends the game. Check your leftover tiles.`
           : t`Two more scoreless turns end the game. Can you score with a short word?`,
     };
-  if (game.board === EMPTY_BOARD)
+  if (boardTileCount(game.board) === 0)
     return {
       topic: 'wordStart',
       mood: 'pleased',
@@ -109,5 +119,5 @@ export function wordTilesCompanionTip(
           quiet: true,
           message: t`Too few tiles left to exchange. Play awkward letters soon.`,
         };
-  return placementTip(game.board, game.scoreless);
+  return placementTip(game.board, game.scoreless, game.ruleset);
 }

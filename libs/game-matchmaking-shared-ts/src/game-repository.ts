@@ -1,3 +1,4 @@
+import { begunGamesSql } from '@libs/permissions-shared-ts/matched-game-allowance';
 import {
   changeAvailabilities,
   lockOwners,
@@ -26,8 +27,14 @@ function endsGame(before: MultiplayerGame, after: MultiplayerGame): boolean {
   return before.outcome === 'ongoing' && after.outcome !== 'ongoing';
 }
 
-function updateGameRow(game: MultiplayerGame, nowMs: number) {
+function updateGameRow(
+  game: MultiplayerGame,
+  nowMs: number,
+  turnTime?: string
+) {
   return sql`UPDATE chess_multiplayer_games SET fen = ${game.fen}, pgn = ${game.pgn},
+      turn_times = CASE WHEN ${turnTime !== undefined}
+        THEN COALESCE(turn_times, '') || ${turnTime ?? null} ELSE turn_times END,
       revision = ${game.revision}, turn = ${game.turn}, outcome = ${game.outcome}, reason = ${game.reason},
       white_ms = ${game.white_ms}, black_ms = ${game.black_ms}, clock_at_ms = ${game.clock_at_ms}, paused_at_ms = ${game.paused_at_ms},
       draw_offer_by = ${game.draw_offer_by}, rematch_offer_by = ${game.rematch_offer_by},
@@ -43,15 +50,6 @@ function pairColourBalance(
   ownerId: string
 ): number {
   return row.white_id === ownerId ? 1 : row.black_id === ownerId ? -1 : 0;
-}
-
-export function begunGamesSql(ownerId: string) {
-  return sql<{
-    created_at: unknown;
-    outcome: string;
-  }>`SELECT created_at, outcome FROM chess_multiplayer_games
-    WHERE (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId})
-      AND outcome <> ${'aborted'} AND deleted_at IS NULL`;
 }
 
 export class MultiplayerGameRepository {
@@ -157,6 +155,7 @@ export class MultiplayerGameRepository {
     nowMs: number,
     write: {
       readonly server: boolean;
+      readonly turnTime?: string | undefined;
       readonly publish?: {
         readonly createId: () => string;
         readonly serverNow?: () => Date;
@@ -167,7 +166,7 @@ export class MultiplayerGameRepository {
     const { server, publish } = write;
     const ended = endsGame(before, after);
     const game = await this.finalGame(before, after, nowMs, server);
-    const written = this.tx.run(updateGameRow(game, nowMs));
+    const written = this.tx.run(updateGameRow(game, nowMs, write.turnTime));
     if (!server) {
       await written;
       return game;

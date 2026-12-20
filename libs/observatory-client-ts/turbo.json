@@ -6,6 +6,7 @@
       "dependsOn": [
         "@libs/auth-client-ts#src",
         "@libs/auth-shared-ts#src",
+        "@libs/friends-shared-ts#src",
         "@libs/observatory-server-ts#src",
         "@libs/observatory-shared-ts#src",
         "@libs/permissions-client-ts#src",

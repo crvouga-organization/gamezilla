@@ -1,5 +1,4 @@
 import { expect } from 'bun:test';
-
 import { hostLimit } from '@pkgs/gherkin-shared-ts/registry';
 import type { Action, Read } from '@pkgs/harness-root-shared-ts/effect';
 import { ActionNotEnabled } from '@pkgs/harness-root-shared-ts/probe';
@@ -10,6 +9,7 @@ import {
   restartApp,
   restoreNetwork,
 } from './actions';
+import { scenarioAction } from './actor-ui';
 import {
   claimActorUsername,
   returnToTabs,
@@ -27,6 +27,7 @@ import { otherDevice } from './other-device';
 import type { Actor } from './parameter-types';
 import { createSlot } from './process-state';
 import { backToTabs, focusActor, openAccount } from './shell-actions';
+import { omitSignupName } from './signup-fixture';
 import type { HarnessWorld } from './spec-world';
 import { remember, rememberGuest, signedInAccountKey } from './spec-world';
 
@@ -206,5 +207,19 @@ Then(
     await w.s.until((s) => connectionMissing(s, actor), {
       maxMs: seconds * 1_000,
     });
+  }
+);
+
+const signUpWithoutName = scenarioAction({
+  name: 'signUpWithoutName',
+  act: async (s, actor: string) => {
+    omitSignupName(s.session, actor);
+    return signInWithGoogle.act(s, actor);
+  },
+});
+Given(
+  '{actor} signs in for the first time without choosing a username',
+  async (w, actor: Actor) => {
+    await w.s.apply(signUpWithoutName, actor);
   }
 );

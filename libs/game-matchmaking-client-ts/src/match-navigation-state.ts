@@ -9,8 +9,10 @@ export type MatchNavigationInput = {
   readonly stored: Pick<MultiplayerGame, 'outcome' | 'time_control'> | null;
   readonly participant: boolean;
   readonly searching: boolean;
+  readonly searchId?: string | undefined;
   readonly playing: boolean;
   readonly canCommand?: boolean;
+  readonly online: boolean;
   readonly leaveAction: 'abort' | 'resign' | null;
   readonly manyPlayers: boolean;
   readonly stop: () => Promise<void>;
@@ -40,7 +42,7 @@ function matchPlayingState(input: MatchNavigationInput) {
       leave: () => input.onBackFromBoard(false),
     } as const;
   const action = input.leaveAction;
-
+  if (!input.online || !action) return { phase: 'locked' } as const;
   return {
     phase: 'playing',
     id: game.id,
@@ -57,6 +59,12 @@ export function matchNavigationState(input: MatchNavigationInput) {
     input.canCommand !== false &&
     input.game?.outcome !== 'ongoing'
   )
-    return { phase: 'searching', stop: input.stop } as const;
+    return input.online
+      ? ({
+          phase: 'searching',
+          ticket: input.searchId,
+          stop: input.stop,
+        } as const)
+      : ({ phase: 'locked' } as const);
   return matchPlayingState(input);
 }

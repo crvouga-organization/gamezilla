@@ -5,7 +5,9 @@ import {
   decodeBattleshipPosition,
   encodeBattleshipPosition,
   parseRound,
+  replayBattleship,
 } from '@libs/battleship-shared-ts/battleship-position';
+import { shotBreakdown } from '@libs/battleship-shared-ts/battleship-review';
 import {
   resolveBattleshipShot,
   battleshipRules as rules,
@@ -94,6 +96,15 @@ test('a hit or sink continues a streak, a miss changes sides and a final sink st
   const won = fire(position, 'pulse/g10');
   expect(won.winner).toBe('white');
   expect(won.history.endsWith('combo/pulse/g10:sunk:destroyer')).toBe(true);
+  const { shots } = decodeBattleshipPosition(won.position);
+  expect(shotBreakdown(shots.white)).toEqual({
+    total: 17,
+    hits: 17,
+    misses: 0,
+    hitRate: 100,
+    sunk: ['carrier', 'battleship', 'cruiser', 'submarine', 'destroyer'],
+  });
+  expect(shotBreakdown(shots.black).hitRate).toBeNull();
   expect(rules.legal(won.position)).toEqual([]);
   expect(resolveBattleshipShot(won.position, 'a1', fleets)).toBeNull();
   expect(
@@ -155,4 +166,40 @@ test('bots use limited rounds from public information and complete a replayable 
   expect(state.spent?.white).toHaveLength(3);
   expect(state.spent?.black).toHaveLength(3);
   expect(rules.replay(state.actions, state.actions.length)).toBe(position);
+});
+
+test('replaying a streak keeps the shooter even after an even number of hits', () => {
+  const hits = ['streak/single/f2:hit', 'streak/single/g2:hit'];
+  expect(replayBattleship(hits, 'streak')?.lastMover).toBe('white');
+  const miss = replayBattleship([...hits, 'streak/single/a1:miss'], 'streak');
+  expect(miss?.lastMover).toBe('white');
+  expect(miss?.turn).toBe('black');
+});
+
+test('radar spends one power and reveals only an aggregate around the shot', () => {
+  expect(resolveBattleshipShot('bs:1:', 'radar/g2', fleets)).toBeNull();
+  const hit = fire(combo, 'radar/g2');
+  expect(hit.position).toBe('bs:2:combo:combo/radar/g2:hit@3');
+  expect(hit.turn).toBe('white');
+  expect(resolveBattleshipShot(hit.position, 'radar/f2', fleets)).toBeNull();
+  expect(rules.legal(hit.position)).toContain('f2');
+  expect(rules.play(combo, 'combo/radar/a1:miss@4', '', [])).toBeNull();
+  expect(rules.play(combo, 'combo/radar/g2:hit@0', '', [])).toBeNull();
+  expect(rules.play(combo, 'combo/radar/g2:hit', '', [])).toBeNull();
+});
+test('a zero scan clips at corners and keeps inferred water out of later salvos', () => {
+  const opening = encodeBattleshipPosition([], 'salvo-arcade');
+  const first = fire(opening, 'radar/a1');
+  expect(first.turn).toBe('black');
+  const next = fire(first.position, 'radar/j10');
+  const battle = decodeBattleshipPosition(next.position);
+  expect(battle.shots.white).toEqual([
+    { cell: 'a1', outcome: 'miss', contacts: 0 },
+  ]);
+  expect(rules.replay(battle.actions, 2)).toBe(next.position);
+  expect(rules.legal(next.position)).not.toContain('row/b2');
+  expect(rules.legal(next.position)).toContain('row/c2');
+  expect(
+    resolveBattleshipShot(next.position, 'salvo/b2+c2+d2+e2+f2', fleets)
+  ).toBeNull();
 });

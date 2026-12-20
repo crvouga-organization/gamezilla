@@ -32,7 +32,11 @@ type StepCopy = {
     position: string,
     moveCount: number
   ) => string;
-  readonly nextPrompt?: (position: string, moveCount: number) => string;
+  readonly nextPrompt?: (
+    position: string,
+    moveCount: number,
+    showHint?: boolean
+  ) => string;
   readonly mistakePrompt?: (
     action: string,
     position: string,
@@ -174,9 +178,9 @@ export function turnLessonSequence(
       );
     },
     reachedGoal: (_position, moveCount) => moveCount >= step.turns.length,
-    nextPrompt: (position, moveCount) =>
+    nextPrompt: (position, moveCount, showHint) =>
       step.turns[moveCount]?.prompt?.() ??
-      step.nextPrompt?.(position, moveCount) ??
+      step.nextPrompt?.(position, moveCount, showHint) ??
       step.prompt(),
     focusPrompt: (focus, position, moveCount) =>
       step.turns[moveCount]?.focusPrompt?.(focus) ??

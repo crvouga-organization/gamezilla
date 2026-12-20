@@ -43,9 +43,13 @@ export function outboxScopePredicate(
   sinceIso: string,
   kind: OutboxScopeKind
 ) {
-  const events =
-    kind === 'events' || kind === 'both' ? eventIds.length > 0 : false;
+  const events = kind === 'events' || kind === 'both';
   const causes = kind === 'causation' || kind === 'both';
+  if (
+    (events && eventIds.length === 0) ||
+    (causes && causationIds.length === 0)
+  )
+    return sql`AND 1 = 0`;
   return sql`${kind === 'window' ? sql`AND e.created_at >= ${sinceIso}` : empty}${events ? sql`AND e.id IN (${join(eventIds)})` : empty}${causes ? sql`AND e.causation_id IN (${join(causationIds)})` : empty}`;
 }
 
@@ -186,7 +190,6 @@ async function findMissingDeliveries(
            FROM outbox_deliveries AS d
           WHERE d.event_id = e.id
             AND d.consumer_id = c.consumer_id
-            AND d.deleted_at IS NULL
        )
      ORDER BY e.id, c.type, c.consumer_id
      LIMIT ${limit}
@@ -258,10 +261,19 @@ function leasePorts(
       ? {}
       : { causationIds: deps.causationIds }),
   };
-  const lease = (db: SqlTx, room: number) =>
-    observe('outbox-claim', () =>
-      leaseDueDeliveries(db, { ...claimScope, limit: room })
-    );
+  const lease = async (db: SqlTx, room: number) => {
+    let claims: readonly ClaimRow[] = [];
+    try {
+      return await observe('outbox-claim', async () => {
+        claims = await leaseDueDeliveries(db, { ...claimScope, limit: room });
+        return claims;
+      });
+    } catch (error) {
+      if (db === deps.db)
+        await releaseLeases(deps.db, claims).catch(() => undefined);
+      throw error;
+    }
+  };
   return {
     check: () =>
       observe('outbox-materialize', () => findMissingDeliveries(deps.db, deps)),

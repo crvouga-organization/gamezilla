@@ -3,6 +3,7 @@ import {
   type SpaceFeedItem,
   spaceFeedPeople,
 } from '@libs/spaces-shared-ts/space-feed';
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { SpaceEvent } from '@pkgs/ui-records-client-ts/history';
 import { type Accessor, createMemo } from 'solid-js';
@@ -116,13 +117,25 @@ function useGameSetupWords(who: Who): Words {
 
 function useGamePlayWords(who: Who): Words {
   const { t } = useLingui();
+  const mover = (person: string | null, local = false) => {
+    if (person !== null) return who(person);
+    return local ? t`A local player` : t`A bot`;
+  };
   return ({ event }) => {
     switch (event.kind) {
       case 'game-move': {
-        const name = event.personId === null ? t`A bot` : who(event.personId);
+        const name = mover(event.personId, event.local);
         const move = event.move;
         return line(t`${name} played ${move}`, 'moved');
       }
+      case 'game-takeback':
+        return line(
+          plural(event.moves, {
+            one: 'The last move was taken back',
+            other: 'The last # moves were taken back',
+          }),
+          'takeback'
+        );
       case 'game-draw-offered': {
         const name = who(event.personId);
         return line(t`${name} offered a draw`, 'offered-draw');

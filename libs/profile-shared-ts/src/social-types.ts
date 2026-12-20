@@ -94,7 +94,7 @@ export type SocialPrivacySettings = {
 export const DEFAULT_SOCIAL_PRIVACY: SocialPrivacySettings = {
   accountPrivate: false,
   profileVisibility: 'everyone',
-  locationVisibility: 'city',
+  locationVisibility: 'nobody',
   activityVisibility: 'everyone',
   friendsVisibility: 'everyone',
   matchesVisibility: 'everyone',

@@ -3,10 +3,13 @@ import {
   boardOf,
   finishedMatchOf,
   gameBoardsOf,
+  matchGameIdOf,
   matchResultFor,
+  matchSpeedOf,
 } from '@libs/game-matchmaking-shared-ts/profile-match-standings';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
+import { MULTISEAT_GAMES } from './multiseat-fixture';
 
 const game = (
   white: string,
@@ -56,6 +59,31 @@ test('a per-game board appears only once two games have been played', () => {
   expect(split.map((g) => g.id)).toEqual(['game-a', 'game-b']);
 });
 
+test('only offered clocks contribute speed choices, grouped by rating speed in display order', () => {
+  const gameOf = matchGameIdOf(MULTISEAT_GAMES);
+  const speedOf = matchSpeedOf(MULTISEAT_GAMES);
+  const row = (control: string) =>
+    game('me', 'friend', 'red', {
+      red_id: 'rival',
+      blue_id: 'peer',
+      fen: 'four-seat-reference:2',
+      time_control: control,
+    });
+  const matches = ['3+0', '5+3', 'play', 'not-a-clock'].map((control) =>
+    row('four-seat-reference/' + control)
+  );
+  matches.push(row('other/10+5'));
+  expect(gameBoardsOf(matches, gameOf, 'me', speedOf)).toEqual([]);
+  matches.push(row('four-seat-reference/3d'), row('four-seat-reference/1+0'));
+  expect(gameBoardsOf(matches, gameOf, 'me', speedOf)).toMatchObject([
+    {
+      id: 'four-seat-reference',
+      total: 4,
+      speeds: ['bullet', 'blitz', 'daily'],
+    },
+  ]);
+});
+
 test('a viewer sees won, lost or draw from the seat their id holds', () => {
   const match = game('me', 'you', 'black');
   expect(matchResultFor(match, 'me')).toBe('lost');
@@ -88,4 +116,45 @@ test('rank is 1-based, non-decreasing down the board, and the board stays bounde
       }
     )
   );
+});
+
+test('preserve the owner rank beyond the leaders without dropping any game filters', () => {
+  const matches = Array.from({ length: 30 }, (_, i) =>
+    game('me', 'opponent' + i, 'black')
+  );
+  const board = boardOf(matches, 'me');
+  expect(board.entries).toHaveLength(25);
+  expect(board.outsideLeaders).toEqual({
+    person: 'me',
+    rank: 31,
+    games: 30,
+    wins: 0,
+  });
+  const boards = gameBoardsOf(matches, (row) => row.black_id, 'me');
+  expect(boards.length).toBeGreaterThanOrEqual(13);
+  expect(boards[0]?.outsideLeaders).toBeUndefined();
+});
+
+test('a tied owner past row 25 keeps their shared place only in the relevant game', () => {
+  const matches = Array.from({ length: 26 }, (_, i) =>
+    game('z-owner', 'player-' + i, 'draw', { fen: 'A' })
+  );
+  matches.push(game('z-owner', 'player-0', 'white', { fen: 'B' }));
+  const [a, b] = gameBoardsOf(matches, (row) => row.fen, 'z-owner');
+  expect(a?.entries).toHaveLength(25);
+  expect(a?.outsideLeaders).toEqual({
+    person: 'z-owner',
+    rank: 1,
+    wins: 0,
+    games: 26,
+  });
+  expect(a?.total).toBe(27);
+  expect(b?.outsideLeaders).toBeUndefined();
+  expect(b?.entries[0]).toEqual({
+    person: 'z-owner',
+    rank: 1,
+    wins: 1,
+    games: 1,
+  });
+  expect(boardOf(matches, 'z-owner').outsideLeaders).toBeUndefined();
 });

@@ -278,7 +278,7 @@ export function RethemeExample(): JSX.Element {
         <SegmentedControl
           aria-label="Palette"
           segments={[
-            { key: 'violet', label: 'Violet (tokens)' },
+            { key: 'violet', label: 'Violet' },
             { key: 'mint', label: 'Mint' },
             { key: 'coral', label: 'Coral' },
           ]}

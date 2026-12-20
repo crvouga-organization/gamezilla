@@ -167,7 +167,11 @@ export class ChessReviewer {
     const name = verdict.opening;
     if (name === null || this.named.has(name)) return null;
     this.named.add(name);
-    return openingIdea(name);
+    const idea = openingIdea(name);
+    const code = verdict.eco;
+    if (!code) return idea;
+    const explanation = idea ?? name;
+    return t`${code} · ${explanation}`;
   }
 
   private praise(verdict: ChessVerdict, grade: PlainGrade): string {

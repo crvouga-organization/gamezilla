@@ -64,6 +64,7 @@
         "./libs/game-matchmaking-shared-ts/src/*"
       ],
       "@libs/chess-puzzle-client-ts/*": ["./libs/chess-puzzle-client-ts/src/*"],
+      "@libs/chess-study-client-ts/*": ["./libs/chess-study-client-ts/src/*"],
       "@libs/game-puzzle-client-ts/*": ["./libs/game-puzzle-client-ts/src/*"],
       "@libs/puzzle-publication-client-ts/*": [
         "./libs/puzzle-publication-client-ts/src/*"
@@ -478,6 +479,9 @@
       "@libs/connect-four-shared-ts/*": ["./libs/connect-four-shared-ts/src/*"],
       "@libs/numberlink-shared-ts/*": ["./libs/numberlink-shared-ts/src/*"],
       "@libs/numberlink-harness-ts/*": ["./libs/numberlink-harness-ts/src/*"],
+      "@libs/sokoban-mechanics-shared-ts/*": [
+        "./libs/sokoban-mechanics-shared-ts/src/*"
+      ],
       "@libs/sokoban-shared-ts/*": ["./libs/sokoban-shared-ts/src/*"],
       "@libs/sokoban-harness-ts/*": ["./libs/sokoban-harness-ts/src/*"],
       "@libs/battleship-shared-ts/*": ["./libs/battleship-shared-ts/src/*"],

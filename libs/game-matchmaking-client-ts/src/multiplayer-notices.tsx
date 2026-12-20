@@ -115,6 +115,7 @@ export function MultiplayerNotices(props: {
 /** No connection, on a matched game's status line beside its commands. */
 export function MultiplayerOfflineLine(props: {
   readonly finished: boolean;
+  readonly answering: boolean;
 }): JSX.Element {
   return (
     <Narrative
@@ -125,7 +126,14 @@ export function MultiplayerOfflineLine(props: {
     >
       <Show
         when={props.finished}
-        fallback={<Trans>Your move will be sent when connected.</Trans>}
+        fallback={
+          <Show
+            when={props.answering}
+            fallback={<Trans>Offline. Reconnect to continue playing.</Trans>}
+          >
+            <Trans>Offline. Reconnect to answer the draw offer.</Trans>
+          </Show>
+        }
       >
         <Trans>Connect to find an opponent.</Trans>
       </Show>

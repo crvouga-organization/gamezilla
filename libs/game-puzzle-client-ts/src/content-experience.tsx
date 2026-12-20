@@ -16,13 +16,11 @@ import {
 import { ContentLibraryProvider } from '@libs/puzzle-draft-client-ts/library-context';
 import type { PuzzleContentClient } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
 import { useContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
-import { useGameLaunch } from '@libs/spaces-client-ts/game-setup-mode';
 import { useHasSpaceRoomSession } from '@libs/spaces-client-ts/space-room-context';
 import {
   DefineBackButton,
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
-import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import { RoomPuzzleStage } from '@pkgs/game-ui-client-ts/game-activity';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
@@ -34,13 +32,11 @@ import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   Match,
   Show,
   Switch,
-  untrack,
 } from 'solid-js';
 import { ContentAttemptScreen } from './content-attempt-screen';
 import { ContentAuthorScreen } from './content-author-screen';
@@ -64,7 +60,6 @@ import { useContentTrailState } from './use-content-trail-state';
 
 function ContentScreen(props: {
   subject: ContentSubject;
-  takeStart: () => boolean;
   room: RoomPuzzlePack | undefined;
   onRoom: () => void;
 }): JSX.Element {
@@ -77,11 +72,7 @@ function ContentScreen(props: {
   return (
     <Switch
       fallback={
-        <ContentLibraryScreen
-          room={props.room}
-          onRoom={props.onRoom}
-          takeStart={props.takeStart}
-        />
+        <ContentLibraryScreen room={props.room} onRoom={props.onRoom} />
       }
     >
       <Match when={builder()?.documentId} keyed>
@@ -147,7 +138,6 @@ function useContentNavigation(
   play: ReturnType<typeof useContentAttempts>,
   onBack: () => void
 ) {
-  const visit = useModeVisit();
   const trailState = useContentTrailState(gameId);
   const trail = createMemo(() =>
     decodeContentTrail(section(), trailState.value())
@@ -170,10 +160,7 @@ function useContentNavigation(
       nav.home();
     });
   const open = (next: ContentSubject): void => {
-    const go = () => {
-      if (next.kind === 'library' || next.kind === 'edition') visit.showSetup();
-      show(openContentSubject(trail(), next));
-    };
+    const go = () => show(openContentSubject(trail(), next));
     if (next.kind === 'attempt') go();
     else exit.request(go);
   };
@@ -181,13 +168,7 @@ function useContentNavigation(
     if (nav.back()) return;
     const current = trail();
     if (current.length <= 1) onBack();
-    else
-      exit.request((destination) => {
-        if (destination === 'menu' && current.length === 2) {
-          setTrail([]);
-          onBack();
-        } else show(current.slice(0, -1));
-      });
+    else exit.request(() => show(current.slice(0, -1)));
   };
   return {
     subject,
@@ -319,31 +300,6 @@ function useExperienceState(props: ContentExperienceProps) {
   return { content, play, nav, pages, started, fetching };
 }
 
-function usePuzzleLaunch(
-  nav: ContentNavigation,
-  rooms: ReturnType<typeof useRoomNavigation>
-) {
-  const { room, openRoom, current } = rooms;
-  const launch = useGameLaunch('puzzle-library');
-  const atLibrary = untrack(() => nav.subject().kind === 'library');
-  if (atLibrary && launch === 'room') {
-    createEffect(
-      () => launch,
-      () =>
-        untrack(() => {
-          if (room()) openRoom();
-        })
-    );
-  }
-  let requested = launch === 'play' && atLibrary && untrack(() => !current());
-  const takeStart = () => {
-    const launch = requested;
-    requested = false;
-    return launch;
-  };
-  return takeStart;
-}
-
 /** One shared content experience for both independent and turn-based games. */
 export function ContentExperience(props: ContentExperienceProps): JSX.Element {
   const { content, play, nav, pages, started, fetching } =
@@ -351,7 +307,6 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
   const game = contentGameValue(props, nav);
   const rooms = useRoomNavigation(props, nav);
   const { room, current, openRoom, back } = rooms;
-  const takeStart = usePuzzleLaunch(nav, rooms);
   return (
     <ContentGameProvider value={game}>
       <nav.Dialog />
@@ -382,7 +337,6 @@ export function ContentExperience(props: ContentExperienceProps): JSX.Element {
                   <ContentScreen
                     room={room()}
                     onRoom={openRoom}
-                    takeStart={takeStart}
                     subject={nav.subject()}
                   />
                 }
@@ -437,10 +391,9 @@ function useRoomNavigation(
       nav.back();
       return;
     }
-    exit.request((destination) => {
+    exit.request(() => {
       setVisiting(false);
       if (active.seat >= 0 && !active.disabled) active.leave();
-      if (destination === 'menu') props.onBack();
     });
   };
   return {

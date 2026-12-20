@@ -49,6 +49,24 @@ test('editing the catalog walkthrough rebuilds the hosted Storybook', () => {
     ).toBe(true);
 });
 
+test('the Storybook build cache includes every client story, example and fixture', () => {
+  const build =
+    readTurboTasks(ROOT)['@pkgs/ui-root-harness-ts#storybook:build'];
+  const inputs = (build?.inputs ?? [])
+    .filter((input) => input.startsWith('$TURBO_ROOT$/'))
+    .map((input) => new Bun.Glob(input.replace('$TURBO_ROOT$/', '')));
+  const missing: string[] = [];
+  for (const pattern of [
+    '{libs,pkgs}/*-client-ts/src/**/*.{stories,example}.tsx',
+    '{libs,pkgs}/*-client-ts/storybook/fixtures/**',
+  ]) {
+    for (const file of new Bun.Glob(pattern).scanSync({ cwd: ROOT })) {
+      if (!inputs.some((input) => input.match(file))) missing.push(file);
+    }
+  }
+  expect(missing).toEqual([]);
+});
+
 function inputsWithoutOwner(path: string): string[] {
   return Object.entries(tasksOf(path)).flatMap(([task, definition]) =>
     inputsOf(definition).flatMap((input) => {

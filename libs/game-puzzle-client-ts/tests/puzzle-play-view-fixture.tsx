@@ -181,6 +181,8 @@ export function mountSetup(
         denial={state.denial}
         onStart={state.onStart}
         onIncludeAllPuzzles={state.onIncludeAllPuzzles}
+        daily={state.daily}
+        onSprint={state.onSprint}
         notices={state.notices}
         probe={state.probe}
       />

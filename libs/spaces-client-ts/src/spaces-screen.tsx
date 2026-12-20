@@ -8,6 +8,7 @@ import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
+import { LobbyAccountAction } from './lobby-account-action';
 import { preloadSpaceRoomComposer } from './space-room-composer';
 import { openSpaceDetail } from './space-routes';
 import { SPACE_SCREEN } from './space-screen-module';
@@ -126,6 +127,9 @@ export function SpacesScreen(): JSX.Element {
         spaces={lobby.spaces()}
         filter={filter()}
         onFilterChange={setFilter}
+        accountAction={
+          filter() === 'active' ? <LobbyAccountAction /> : undefined
+        }
         showDiscover
         showStopped
         stopped={

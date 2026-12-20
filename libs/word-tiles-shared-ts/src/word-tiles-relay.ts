@@ -34,12 +34,15 @@ type RackPlacement = {
 };
 
 function rackPlacement(
-  puzzle: Pick<WordTilesPuzzle, 'rack'>,
+  puzzle: Pick<WordTilesPuzzle, 'rack'> & { readonly board?: string },
   entry: string
 ): RackPlacement | null {
-  const match = /^([a-o](?:[1-9]|1[0-5]))=([0-6])([A-Z]?)$/.exec(entry);
+  const match = /^([a-u](?:[1-9]|1[0-9]|2[01]))=([0-6])([A-Z]?)$/.exec(entry);
   if (match === null) return null;
-  const cell = parseCell(present(match[1], 'match[1]'));
+  const cell = parseCell(
+    present(match[1], 'match[1]'),
+    Math.sqrt(puzzle.board?.length ?? 225)
+  );
   const index = Number(match[2]);
   const tile = puzzle.rack[index];
   if (cell === null || tile === undefined) return null;
@@ -56,7 +59,7 @@ function rackPlacement(
 }
 
 export function placementOf(
-  puzzle: Pick<WordTilesPuzzle, 'rack'>,
+  puzzle: Pick<WordTilesPuzzle, 'rack'> & { readonly board?: string },
   action: string
 ): readonly PlacedLetter[] | null {
   if (!action.startsWith('play:')) return null;
@@ -83,7 +86,7 @@ function evaluateMove(
   const placed = placementOf(puzzle, action);
   if (placed === null)
     return issue('action', 'Place tiles from the rack on empty squares.');
-  const evaluation = evaluatePlacement(puzzle.board, placed);
+  const evaluation = evaluatePlacement(puzzle.board, placed, puzzle.ruleset);
   if (!evaluation.ok)
     return issue(
       'placement',

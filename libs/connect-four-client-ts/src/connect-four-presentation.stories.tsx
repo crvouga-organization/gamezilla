@@ -4,6 +4,7 @@ import {
   encodeConnectFour,
   replayConnectFour,
 } from '@libs/connect-four-shared-ts/connect-four';
+import { chooseConnectFourColumn } from '@libs/connect-four-shared-ts/connect-four-bot';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
@@ -15,10 +16,8 @@ import { createSignal, merge } from 'solid-js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { OnDevice } from './connect-four-device.example';
-import {
-  ConnectFourGameBoard,
-  connectFourPresentation,
-} from './connect-four-presentation';
+import { ConnectFourGameBoard } from './connect-four-frame';
+import { connectFourPresentation } from './connect-four-presentation';
 
 function after(columns: string): string {
   return encodeConnectFour(replayConnectFour(columns.split('').map(Number)));
@@ -400,6 +399,72 @@ export const WithoutLastDiscMarker: Story = {
     await waitFor(() =>
       expect(canvasElement.querySelectorAll('[data-last="true"]')).toHaveLength(
         0
+      )
+    );
+  },
+};
+
+const botRender: NonNullable<typeof meta.render> = (args, context) => {
+  const [game, setGame] = createSignal(decodeConnectFour(args.position));
+  const board = merge(boardArgs(''), args, {
+    get position() {
+      return encodeConnectFour(game());
+    },
+    get interactive() {
+      return game().result === 0 && game().turn === 1;
+    },
+    onAction: (action: string) => {
+      const afterRed = dropDisc(game(), Number(action));
+      if (!afterRed) return;
+      if (afterRed.result !== 0) {
+        setGame(afterRed);
+        return;
+      }
+      const reply = chooseConnectFourColumn(afterRed, 'hard', () => 0);
+      const afterYellow = reply !== null ? dropDisc(afterRed, reply) : null;
+      setGame(afterYellow ?? afterRed);
+    },
+  });
+  const table = {
+    get turn() {
+      return game().turn === 1 ? 'white' : 'black';
+    },
+    get viewer() {
+      return 'white' as const;
+    },
+    get moves() {
+      return game().moves.map((column) => String(column + 1));
+    },
+    get ending(): GameTableStory['ending'] {
+      const result = game().result;
+      return result === 0
+        ? undefined
+        : {
+            winner: result === 3 ? 'draw' : result === 1 ? 'white' : 'black',
+            reason: result === 3 ? 'full board' : 'four in a row',
+          };
+    },
+  };
+  return renderGameTable(
+    { gameId: 'connect-four', presentation: connectFourPresentation },
+    TWO_PLAYER_SIDES,
+    board,
+    { parameters: { ...context.parameters, table } }
+  );
+};
+
+/** Interactive play against the Hard bitboard transposition-table solver. */
+export const PlayVsHardBot: Story = {
+  render: botRender,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId('game-session-board-column-1')
+    );
+    await waitFor(() =>
+      expect(canvas.getByTestId('game-session-board-cell-3')).toHaveAttribute(
+        'data-disc',
+        '2'
       )
     );
   },

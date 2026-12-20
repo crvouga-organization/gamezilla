@@ -246,6 +246,15 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.setup .grid {
+  z-index: 3;
+}
+
+.setup .square {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
 .square:focus-visible {
   outline: 3px solid var(--ui-color-focus-ring);
   outline-offset: -3px;

@@ -22,18 +22,15 @@ import { FrameMovesPlace } from './game-frame-moves-view';
 import { FrameResultPlace } from './game-frame-result-place-view';
 import { createFrameConfirm, FrameConfirmDialog } from './game-frame-shell';
 import { withStableTable } from './game-frame-stable-table';
-import type { FramePhase, FrameSetup } from './game-frame-view-types';
+import type { FramePhase } from './game-frame-view-types';
 import type {
   FramePlaceProps,
   FramePlayProps,
   GameSessionScreenViewProps,
 } from './game-session-screen-view';
-import { PlayBotsEntryPlace } from './play-bots-entry-view';
-import { PlayBotsSetupPlace } from './play-bots-setup-view';
 import { PlayBotsStagePlace } from './play-bots-stage-view';
-import { PlayFriendSetupPlace } from './play-friend-setup-view';
 import { PlayFriendStagePlace } from './play-friend-stage-view';
-import { PlaySetupEntry } from './play-setup-entry';
+import { SessionSetup } from './session-setup';
 
 export function SessionDenial(props: {
   mode: FramePlaceProps['mode'];
@@ -55,36 +52,12 @@ export function SessionDenial(props: {
 
 type SessionPages = {
   readonly mode: FramePlaceProps['mode'];
-  readonly Entry: (props: { session: FramePlaceProps }) => JSX.Element;
-  readonly Setup: (props: {
-    session: FramePlaceProps & { readonly setup: FrameSetup };
-  }) => JSX.Element;
   readonly Stage: (props: { session: FramePlayProps }) => JSX.Element;
 };
 export function framePlays(phase: FramePhase): boolean {
   return phase === 'active' || phase === 'completed' || phase === 'cancelled';
 }
 
-function SessionSetup(props: {
-  session: FramePlaceProps;
-  pages: SessionPages;
-}): JSX.Element {
-  return (
-    <Show
-      when={props.session.phase === 'configuring' ? props.session.setup : null}
-      fallback={<props.pages.Entry session={props.session} />}
-    >
-      {(setup) => {
-        const preparing = merge(props.session, {
-          get setup() {
-            return setup();
-          },
-        });
-        return <props.pages.Setup session={preparing} />;
-      }}
-    </Show>
-  );
-}
 function SessionPlay(props: {
   session: FramePlaceProps;
   pages: SessionPages;
@@ -138,14 +111,10 @@ function SessionPlay(props: {
 const sessions = {
   'vs-human': {
     mode: 'vs-human',
-    Entry: PlaySetupEntry,
-    Setup: PlayFriendSetupPlace,
     Stage: PlayFriendStagePlace,
   },
   'vs-bot': {
     mode: 'vs-bot',
-    Entry: PlayBotsEntryPlace,
-    Setup: PlayBotsSetupPlace,
     Stage: PlayBotsStagePlace,
   },
 } satisfies Record<FramePlaceProps['mode'], SessionPages>;
@@ -176,9 +145,7 @@ export function SessionScreenView(props: {
         fallback={
           <Show
             when={framePlays(props.session.phase)}
-            fallback={
-              <SessionSetup session={session} pages={sessions[props.mode]} />
-            }
+            fallback={<SessionSetup session={session} />}
           >
             <SessionPlay
               session={session}
@@ -198,6 +165,7 @@ export function SessionScreenView(props: {
       </Show>
       <Show when={owner === undefined}>
         <FrameConfirmDialog
+          botTakeback={props.mode === 'vs-bot'}
           confirm={confirm}
           onChoose={props.session.onChoose}
           beforeGame={props.session.phase === 'configuring'}

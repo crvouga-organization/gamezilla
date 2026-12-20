@@ -7,6 +7,7 @@ import type {
   Square,
 } from '@pkgs/chess-board-core-shared-ts/types';
 import type { MotionPolicy } from '@pkgs/chess-board-root-shared-ts/board-motion';
+import type { PieceSetId } from '@pkgs/chess-board-root-shared-ts/board-theme';
 import { cellTransform } from '@pkgs/chess-board-root-shared-ts/board-units';
 import type { PieceAnimator } from '@pkgs/chess-board-root-shared-ts/piece-animator';
 import { bumpChessBoardRender } from '@pkgs/chess-board-root-shared-ts/render-counts';
@@ -32,6 +33,7 @@ export type PremoveGhost = {
 export type ChessBoardPiecesProps = {
   readonly boardTestId: string;
   readonly orientation: Accessor<BoardOrientation>;
+  readonly pieceSet?: Accessor<PieceSetId> | undefined;
   readonly rows: Accessor<readonly ChessPieceRow[]>;
   readonly captureGhost: Accessor<CaptureGhost | null>;
   readonly premoveGhosts: Accessor<readonly PremoveGhost[]>;
@@ -49,6 +51,7 @@ function Piece(props: {
   readonly row: ChessPieceRow;
   readonly rows: Accessor<readonly ChessPieceRow[]>;
   readonly orientation: Accessor<BoardOrientation>;
+  readonly pieceSet: Accessor<PieceSetId>;
   readonly animator: PieceAnimator;
   readonly motion: Accessor<MotionPolicy>;
   readonly replacement: () => boolean;
@@ -89,7 +92,7 @@ function Piece(props: {
       ref={el}
       class={PIECE_CLASS}
       data-piece={code()}
-      style={{ 'background-image': figureBackground(code()) }}
+      style={{ 'background-image': figureBackground(code(), props.pieceSet()) }}
       data-piece-square={square()}
     >
       <HtmlPaintToken kind="piece" detail={code()} at={square()} />
@@ -97,19 +100,21 @@ function Piece(props: {
   );
 }
 
-function StaticPiece(props: {
+export function StaticPiece(props: {
   readonly class: string;
   readonly code: PieceCode;
   readonly square: Square;
   readonly orientation: BoardOrientation;
-  readonly token: 'capture-ghost' | 'premove-ghost';
+  readonly pieceSet: PieceSetId;
+  readonly token: 'piece' | 'capture-ghost' | 'premove-ghost';
 }): JSX.Element {
   return (
     <div
       class={`${PIECE_CLASS} ${props.class}`}
       data-piece={props.code}
+      data-piece-square={props.token === 'piece' ? props.square : undefined}
       style={{
-        'background-image': figureBackground(props.code),
+        'background-image': figureBackground(props.code, props.pieceSet),
         transform: cellTransform(props.square, props.orientation),
       }}
     >
@@ -122,8 +127,45 @@ function StaticPiece(props: {
   );
 }
 
+function GhostPieces(props: {
+  readonly captureGhost: Accessor<CaptureGhost | null>;
+  readonly premoveGhosts: Accessor<readonly PremoveGhost[]>;
+  readonly orientation: Accessor<BoardOrientation>;
+  readonly pieceSet: Accessor<PieceSetId>;
+}): JSX.Element {
+  return (
+    <>
+      <Show when={props.captureGhost()}>
+        {(ghost) => (
+          <StaticPiece
+            class={styles['captureGhost'] ?? ''}
+            code={ghost().code}
+            square={ghost().square}
+            orientation={props.orientation()}
+            pieceSet={props.pieceSet()}
+            token="capture-ghost"
+          />
+        )}
+      </Show>
+      <For each={props.premoveGhosts()}>
+        {(ghost) => (
+          <StaticPiece
+            class={styles['premoveGhost'] ?? ''}
+            code={ghost.code}
+            square={ghost.to}
+            orientation={props.orientation()}
+            pieceSet={props.pieceSet()}
+            token="premove-ghost"
+          />
+        )}
+      </For>
+    </>
+  );
+}
+
 export function ChessBoardPieces(props: ChessBoardPiecesProps): JSX.Element {
   bumpChessBoardRender('pieces');
+  const pieceSet = (): PieceSetId => props.pieceSet?.() ?? 'carved';
   createEffect(
     () => ({ rows: props.rows(), replacement: untrack(props.replacement) }),
     (arrival) => {
@@ -142,34 +184,19 @@ export function ChessBoardPieces(props: ChessBoardPiecesProps): JSX.Element {
       aria-hidden="true"
       data-testid={chessBoardLayerTestId(props.boardTestId, 'pieces')}
     >
-      <Show when={props.captureGhost()}>
-        {(ghost) => (
-          <StaticPiece
-            class={styles['captureGhost'] ?? ''}
-            code={ghost().code}
-            square={ghost().square}
-            orientation={props.orientation()}
-            token="capture-ghost"
-          />
-        )}
-      </Show>
-      <For each={props.premoveGhosts()}>
-        {(ghost) => (
-          <StaticPiece
-            class={styles['premoveGhost'] ?? ''}
-            code={ghost.code}
-            square={ghost.to}
-            orientation={props.orientation()}
-            token="premove-ghost"
-          />
-        )}
-      </For>
+      <GhostPieces
+        captureGhost={props.captureGhost}
+        premoveGhosts={props.premoveGhosts}
+        orientation={props.orientation}
+        pieceSet={pieceSet}
+      />
       <For each={props.rows()}>
         {(row) => (
           <Piece
             row={row}
             rows={props.rows}
             orientation={props.orientation}
+            pieceSet={pieceSet}
             animator={props.animator}
             motion={props.motion}
             replacement={props.replacement}

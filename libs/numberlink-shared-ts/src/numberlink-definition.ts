@@ -4,6 +4,7 @@ import {
   parseNumberlinkNotation,
 } from './numberlink-notation';
 import { definitionOfNotation } from './numberlink-notation-definition';
+import { GATE_DIRECTIONS } from './numberlink-special-tiles';
 import { terrainIssues } from './numberlink-terrain';
 import {
   accept,
@@ -13,6 +14,7 @@ import {
   type NumberlinkIssue,
   PAIR_COLORS,
   type Validation,
+  WRAP_MODES,
   wasAccepted,
 } from './numberlink-types';
 
@@ -31,10 +33,19 @@ const pairSchema = z
   })
   .strict();
 
+const cellLockSchema = z
+  .object({ cell: cellSchema, pairId: z.string().min(1).max(64) })
+  .strict();
+
+const directionalGateSchema = z
+  .object({ cell: cellSchema, direction: z.enum(GATE_DIRECTIONS) })
+  .strict();
+
 export const numberlinkDefinitionSchema = z
   .object({
     format: z.literal(1),
     hex: z.boolean().optional(),
+    wrap: z.enum(WRAP_MODES).optional(),
     holes: z.array(cellSchema).max(400).optional(),
     bridges: z.array(cellSchema).max(400).optional(),
     portals: z
@@ -45,6 +56,8 @@ export const numberlinkDefinitionSchema = z
       .array(z.tuple([cellSchema, cellSchema]))
       .max(1200)
       .optional(),
+    locks: z.array(cellLockSchema).max(400).optional(),
+    gates: z.array(directionalGateSchema).max(400).optional(),
     width: z.number().int().min(2).max(20),
     height: z.number().int().min(2).max(20),
     coverage: z.enum(['all', 'pairs']),

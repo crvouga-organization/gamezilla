@@ -8,7 +8,9 @@ import {
   BattleshipWholeBoard,
 } from '@pkgs/game-board-ui-client-ts/battleship-target-layout';
 import { useGameBoardPreview } from '@pkgs/game-ui-client-ts/game-board-stage/board-presentation';
+import { GameActions } from '@pkgs/game-ui-client-ts/game-section';
 import { PairedPanels } from '@pkgs/ui-root-client-ts/paired-panels';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
@@ -230,7 +232,67 @@ function TargetBoardPanel(props: {
   );
 }
 
+export type SalvoState = {
+  readonly needed: number;
+  readonly staged: readonly string[];
+  readonly firing: boolean;
+  readonly fire: () => void;
+  readonly clear: () => void;
+};
+
+function salvoStatusText(salvo: SalvoState): string {
+  const { needed, staged, firing } = salvo;
+  if (firing) return t`Firing ${needed}-shot salvo…`;
+  if (staged.length === 0)
+    return t`Salvo: select ${needed} targets (one per ship afloat).`;
+  if (staged.length < needed) {
+    const count = staged.length;
+    const left = needed - count;
+    return t`${count} of ${needed} targets armed. Select ${left} more.`;
+  }
+  return t`${needed} of ${needed} targets armed. Ready to fire.`;
+}
+
+function SalvoControls(props: {
+  readonly salvo: SalvoState;
+  readonly testId: string;
+}): JSX.Element {
+  const ready = () =>
+    props.salvo.staged.length === props.salvo.needed && !props.salvo.firing;
+  const hasTargets = () => props.salvo.staged.length > 0 && !props.salvo.firing;
+  return (
+    <Section purpose="round" testId={`${props.testId}-salvo-controls`}>
+      <Narrative
+        purpose="guidance"
+        update="event"
+        testId={`${props.testId}-salvo-status`}
+        liveValue
+      >
+        {salvoStatusText(props.salvo)}
+      </Narrative>
+      <GameActions sizing="content">
+        <Action
+          purpose="primary"
+          label={t`Fire salvo (${props.salvo.staged.length}/${props.salvo.needed})`}
+          disabled={!ready()}
+          run={props.salvo.fire}
+          dataSet={{ testid: `${props.testId}-salvo-fire` }}
+        />
+        <Action
+          purpose="alternative"
+          label={t`Clear targets`}
+          disabled={!hasTargets()}
+          run={props.salvo.clear}
+          dataSet={{ testid: `${props.testId}-salvo-clear` }}
+        />
+      </GameActions>
+    </Section>
+  );
+}
+
 type PanelProps = {
+  review?: JSX.Element;
+  guide?: JSX.Element;
   testId: string;
   labels: Record<BoardView, string>;
   preferences: Aids;
@@ -240,6 +302,7 @@ type PanelProps = {
   patterns:
     | readonly { id: 'row' | 'column' | 'pulse'; name: string }[]
     | undefined;
+  salvo?: SalvoState | undefined;
   locked: string | null;
   queued: string | null;
   remaining: number;
@@ -340,6 +403,15 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
         }
         second={<RivalWaters battle={props} view={view} />}
       />
+      <Show when={props.finished}>
+        <GameActions sizing="content">{props.review}</GameActions>
+      </Show>
+      <Show when={!props.finished && view() === 'target'}>
+        <GameActions sizing="content">{props.guide}</GameActions>
+      </Show>
+      <Show when={props.interactive && !props.finished && props.salvo}>
+        {(salvo) => <SalvoControls salvo={salvo()} testId={props.testId} />}
+      </Show>
     </Section>
   );
 }

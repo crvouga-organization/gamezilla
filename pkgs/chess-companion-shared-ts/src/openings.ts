@@ -1,3 +1,5 @@
+import lichessCc0Positions from './lichess-openings.json' with { type: 'json' };
+
 type Opening = { readonly name: string; readonly line: string };
 
 const OPENINGS: readonly Opening[] = [
@@ -131,4 +133,29 @@ function unmistakable(labels: readonly string[]): string | null {
 export function openingName(labels: readonly string[]): string | null {
   if (labels.length < NAMED_FROM) return null;
   return unmistakable(labels) ?? reached(labels);
+}
+
+const byPosition = new Map(
+  lichessCc0Positions.map((entry) => {
+    const [code, key, name] = entry.split('|');
+    if (!key || !code || !name) throw new Error('Invalid ECO position');
+    return [key, { code, name }] as const;
+  })
+);
+
+export function ecoAt(fen: string) {
+  return byPosition.get(fen.split(' ', 4).join(' ')) ?? null;
+}
+
+export function repertoireMove(
+  labels: readonly string[],
+  style: 'classical' | 'counterplay'
+) {
+  const prefix = labels.join(' ') + ' ';
+  const candidates = OPENINGS.filter(({ line }) => line.startsWith(prefix));
+  const preferred =
+    style === 'counterplay' ? /^(e4 c5|d4 Nf6) / : /^(e4 e5|d4 d5) /;
+  const opening =
+    candidates.find(({ line }) => preferred.test(line + ' ')) ?? candidates[0];
+  return opening?.line.split(' ')[labels.length];
 }

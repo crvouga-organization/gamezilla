@@ -12,10 +12,18 @@ import type { GameSession, GameSessionSide } from './game-session-state';
 import {
   gameSessionCommitting,
   gameSessionPersonSide,
+  gameSessionPlayingSide,
   gameSessionRemaining,
+  gameSessionSharesBoard,
   gameSessionTimeLeft,
   otherGameSessionSide,
 } from './game-session-state';
+
+import {
+  isTakebackVote,
+  takeBack,
+  voteTakeback,
+} from './game-session-takeback';
 
 export function finishGameSession(
   game: GameSession,
@@ -28,6 +36,7 @@ export function finishGameSession(
     status: outcome === 'cancelled' ? 'cancelled' : 'completed',
     outcome,
     outcomeReason: reason,
+    undoApprovals: undefined,
     drawAcceptedBy: [],
     endedAt: Math.floor(now),
     drawOfferedBy: '',
@@ -71,6 +80,13 @@ export function gameSessionWinOrDraw(
     : `${winner} wins by resignation`;
 }
 
+function flagFallAt(game: GameSession, now: number): number {
+  const start = game.turnStartedAt;
+  if (start === null || start < (game.startedAt ?? 0)) return Math.floor(now);
+  const deadline = start + game.remaining[game.turn];
+  return Math.floor(deadline <= now ? deadline : now);
+}
+
 export function expireGameSession(
   game: GameSession,
   now: number,
@@ -83,18 +99,20 @@ export function expireGameSession(
     gameSessionTimeLeft(game, game.turn, now) > 0
   )
     return game;
-  return game.sides.length > 2
-    ? finishGameSession(game, 'draw', now, 'timeout')
-    : finishGameSession(
-        game,
-        gameSessionWinOrDraw(
+  const finished =
+    game.sides.length > 2
+      ? finishGameSession(game, 'draw', now, 'timeout')
+      : finishGameSession(
           game,
-          otherGameSessionSide(game.turn),
-          'time',
-          rules
-        ),
-        now
-      );
+          gameSessionWinOrDraw(
+            game,
+            otherGameSessionSide(game.turn),
+            'time',
+            rules
+          ),
+          now
+        );
+  return { ...finished, endedAt: flagFallAt(game, now) };
 }
 
 function openedCommitments(game: GameSession, rules: TurnGames): GameSession {
@@ -124,18 +142,20 @@ export function playGameSessionMove(
     game.moves.map((m) => m.uci)
   );
   if (move === null) return null;
-  rememberGameSessionPosition(
-    { fen: move.position, moves: [...game.moves, { uci, san: move.label }] },
-    turns
-  );
+  const moves = [...game.moves, { uci, san: move.label }];
+  rememberGameSessionPosition({ fen: move.position, moves }, turns);
   const resolution = game.committed.length > 0;
   const moved = openedCommitments(
     {
       ...game,
+      revision:
+        game.revision +
+        Number(game.mode === 'vs-bot' || gameSessionSharesBoard(game)),
       fen: move.position,
       turn: move.turn,
-      moves: [...game.moves, { uci, san: move.label }],
+      moves,
       drawOfferedBy: '',
+      undoApprovals: undefined,
       drawAcceptedBy: [],
       declinedOffers: resolution
         ? game.declinedOffers
@@ -194,7 +214,7 @@ function resignGameSession(
   now: number,
   rules: TurnGames
 ): GameSession {
-  const side = gameSessionPersonSide(game, actor);
+  const side = gameSessionPlayingSide(game, actor);
   if (side === null) return game;
   if (game.sides.length > 2)
     return finishGameSession(game, 'draw', now, 'participant withdrew');
@@ -267,12 +287,16 @@ export function playGameSessionChoice(
   decision: { actor: string; now: number },
   rules: TurnGames
 ): GameSession | null {
+  if (isTakebackVote(choice))
+    return voteTakeback(game, choice, decision, rules);
   const { actor, now } = decision;
   switch (choice.operation) {
     case 'start':
       return startGameSession(game, now, rules);
     case 'cancel':
       return finishGameSession(game, 'cancelled', now);
+    case 'takeback':
+      return takeBack(game, actor, now, rules);
     case 'resign':
       return resignGameSession(game, actor, now, rules);
     case 'claimWin':
