@@ -49,7 +49,7 @@ import {
   tactics,
   trace,
 } from './study-lines';
-import { COMMENT_LIMIT, NAG_LIMIT } from './study-notes';
+import { COMMENT_LIMIT, MARK_LIMIT, NAG_LIMIT } from './study-notes';
 import {
   exportLine,
   exportStudy,
@@ -338,9 +338,9 @@ function problemText(problem: PgnProblem) {
   if (problem === 'full')
     return t`Import fewer lines or remove saved lines to make room. Nothing was saved.`;
   if (problem === 'conflict')
-    return t`A move has conflicting comments or symbols. Edit the PGN or the saved note and try again. Nothing was saved.`;
+    return t`A move has conflicting comments, symbols or board markings. Edit the PGN or the saved note and try again. Nothing was saved.`;
   return problem
-    ? t`Check each game’s starting position, move numbers, SAN moves, variations, line names, comments and result. Import up to ${MAX_MOVES} half-moves across all games and variations. Nothing was saved.`
+    ? t`Check each game’s starting position, move numbers, SAN moves, variations, line names, comments, markings and result. Import up to ${MAX_MOVES} half-moves across all games and variations. Nothing was saved.`
     : undefined;
 }
 
@@ -397,8 +397,9 @@ function StudyExports(props: {
         </Show>
         <Narrative purpose="metadata">
           <Trans>
-            One game per starting position, including variations, comments and
-            symbols. Practice results and review dates stay private.
+            One game per starting position, including variations, comments,
+            symbols and board markings. Practice results and review dates stay
+            private.
           </Trans>
         </Narrative>
       </Show>
@@ -436,7 +437,7 @@ function StudyPgn(props: PgnProps): JSX.Element {
             picker.reset();
             setSource(value);
           }}
-          help={t`Paste one or more games. For multiple games, end each with a result or * and start the next on a new line. Preview to choose games or import them all. Up to ${LIMIT} lines and ${MAX_MOVES} half-moves in total, including variations. Each move can have up to ${NAG_LIMIT} symbols and a ${COMMENT_LIMIT}-character comment. Clear the field before exporting another line.`}
+          help={t`Paste one or more games. For multiple games, end each with a result or * and start the next on a new line. Preview to choose games or import them all. Up to ${LIMIT} lines and ${MAX_MOVES} half-moves in total, including variations. Each move can have up to ${MARK_LIMIT} board markings, ${NAG_LIMIT} symbols and a ${COMMENT_LIMIT}-character comment. Clear the field before exporting another line.`}
           invalid={!!problem()}
           error={problemText(problem())}
         />

@@ -20,6 +20,7 @@ import {
   validLineName,
 } from './study-book';
 import { LineResults, type Progress } from './study-lines';
+import { StudyMarkEditor } from './study-mark-editor';
 import {
   COMMENT_LIMIT,
   EMPTY_NOTE,
@@ -54,6 +55,7 @@ export function moveLabel(
       })
       .join('') ?? '';
   const move = number + ' ' + san + glyphs;
+  if (note?.marks?.length) return t`${move} · Marked board`;
   return note?.comment ? t`${move} · Note` : move;
 }
 
@@ -133,6 +135,10 @@ export function StudyAnnotation(props: EditorProps): JSX.Element {
           />
         </Show>
       </Section>
+      <StudyMarkEditor
+        marks={note().marks ?? []}
+        onChange={(marks) => s.annotate({ ...note(), marks })}
+      />
     </Section>
   );
 }

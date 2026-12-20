@@ -15,15 +15,14 @@ import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { createSignal, onCleanup } from 'solid-js';
 import { play, type StudyMove } from './study-lines';
 import {
-  indexNotes,
+  branchNotes,
   isNote,
   type MoveNote,
   type NoteNode,
   type Notes,
-  notesFor,
-  validNotes,
-  withNotes,
 } from './study-notes';
+
+const { editPly, indexNotes, notesFor, withNotes, validNotes } = branchNotes;
 
 export type StudyPath = Pick<PracticeLine, 'position' | 'actions'>;
 export type TrainingSide = 'white' | 'black';
@@ -313,10 +312,7 @@ function editNote(book: readonly Entry[], path: StudyPath, note: MoveNote) {
   if (!ply || !isNote(note)) return book;
   return book.map((entry) => {
     if (entry.result !== 'branch' || !startsWith(entry, path)) return entry;
-    const notes = { ...entry.notes };
-    if (note.comment.trim() || note.nags.length) notes[ply] = note;
-    else delete notes[ply];
-    return withNotes(entry, notes);
+    return withNotes(entry, editPly(entry.notes, ply, note));
   });
 }
 

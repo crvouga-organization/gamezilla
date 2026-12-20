@@ -1,10 +1,10 @@
 import { expect, userEvent, within } from 'storybook/test';
 import {
   assertPuzzleBounds,
+  assertStablePuzzleRectangle,
   checkPuzzleFirstRank,
 } from './chess-puzzle-bounds.example';
 
-import { assertStablePuzzleRectangle } from './chess-puzzle-geometry.example';
 import { puzzleRectangle } from './puzzle-rectangle.example';
 
 export async function completeChessPuzzle(canvasElement: HTMLElement) {

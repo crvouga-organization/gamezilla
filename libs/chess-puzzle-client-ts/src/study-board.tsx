@@ -1,11 +1,15 @@
 import { chooseChessBotMove } from '@libs/chess-rules-shared-ts/chess-bots';
 import { t } from '@lingui/core/macro';
-import { ChessPosition } from '@pkgs/chess-board-root-client-ts/position';
+import {
+  ChessPosition,
+  type StudyMark,
+} from '@pkgs/chess-board-root-client-ts/position';
 import {
   isDrawnPosition,
   legalMoves,
   positionStatus,
 } from '@pkgs/chess-rules-shared-ts/moves';
+import { isSquare } from '@pkgs/chess-rules-shared-ts/squares';
 import { formatUci } from '@pkgs/chess-rules-shared-ts/uci';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import {
@@ -32,9 +36,32 @@ import {
 } from './study-lines';
 import { type StudyState, squares } from './study-session';
 
+const markColors = new Map<string, StudyMark['color']>([
+  ['G', 'green'],
+  ['R', 'red'],
+  ['Y', 'yellow'],
+  ['B', 'blue'],
+]);
+
+function studyMarkings(state: StudyState) {
+  if (state.practice) return;
+  const marks = state.branch()?.notes?.[state.moves().length]?.marks;
+  if (!marks?.length) return;
+  const shapes: StudyMark[] = [];
+  for (const mark of marks) {
+    const color = markColors.get(mark.charAt(0));
+    const from = mark.slice(1, 3);
+    const to = mark.slice(3) || null;
+    if (color && isSquare(from) && (to === null || isSquare(to)))
+      shapes.push({ from, to, color });
+  }
+  return shapes;
+}
+
 export function StudyBoard(props: { state: StudyState }): JSX.Element {
   const s = props.state;
   const look = useChessBoardLook();
+  const markings = createMemo(() => studyMarkings(s));
   const candidates = createMemo(() => {
     const arrow = s.arrow();
     return arrow
@@ -51,6 +78,7 @@ export function StudyBoard(props: { state: StudyState }): JSX.Element {
       interactive={s.interactive()}
       onBrowse={s.waiting() || (s.rehearsal && s.done()) ? undefined : s.browse}
       candidates={candidates()}
+      markings={markings()}
       lastMove={squares(s.moves().at(-1)?.uci ?? '')}
       onMove={(move) => s.attempt(formatUci(move))}
       testId={'chess-study-board'}

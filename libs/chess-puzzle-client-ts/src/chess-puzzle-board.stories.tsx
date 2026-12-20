@@ -11,9 +11,9 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ChessPuzzleBoard } from './chess-puzzle-board';
 import {
   assertPuzzleBounds,
+  assertStablePuzzleRectangle,
   checkPuzzleFirstRank,
 } from './chess-puzzle-bounds.example';
-import { assertStablePuzzleRectangle } from './chess-puzzle-geometry.example';
 import { ChessPuzzleJourney } from './chess-puzzle-journey.example';
 import {
   completeChessPuzzle,

@@ -1,9 +1,13 @@
-import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
+import type {
+  CellHighlight,
+  Square,
+} from '@pkgs/chess-board-core-shared-ts/types';
 import type { ChessBoardProps } from '@pkgs/chess-board-root-shared-ts/chess-board-types';
 import { useOptionalFramePort, useTimers } from '@pkgs/clock-client-ts/solid';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { getLayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
 import { useOptionalBreakpoint } from '@pkgs/ui-root-client-ts/theme-context';
+import { CSS_VAR_COLORS } from '@pkgs/ui-root-shared-ts/css-vars';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
@@ -90,6 +94,19 @@ export function ChessBoard(input: ChessBoardProps): JSX.Element {
   );
 }
 
+const studyBrushes = {
+  green: { arrow: 'primary', ring: CSS_VAR_COLORS.success },
+  red: { arrow: 'danger', ring: CSS_VAR_COLORS.destructive },
+  blue: { arrow: 'secondary', ring: CSS_VAR_COLORS.info },
+  yellow: { arrow: 'alt', ring: CSS_VAR_COLORS.reward },
+};
+
+export type StudyMark = {
+  readonly from: Square;
+  readonly to: Square | null;
+  readonly color: keyof typeof studyBrushes;
+};
+
 type Position = Pick<
   ChessBoardProps,
   'onBrowse' | 'onSelectionChange' | 'lastMove' | 'arrival'
@@ -110,6 +127,7 @@ type Position = Pick<
     | {
         activity: 'study' | 'practice';
         candidates: readonly { from: Square; to: Square }[];
+        markings?: readonly StudyMark[] | undefined;
         interactive: boolean;
         onMove: NonNullable<ChessBoardProps['onMove']>;
       }
@@ -138,8 +156,16 @@ function annotations(position: Position) {
         suggestions: position.suggestions,
       });
     case 'practice':
-    case 'study':
       return position.candidates.map(({ from, to }) => ({ from, to }));
+    case 'study': {
+      const arrows = (position.markings ?? []).flatMap(({ from, to, color }) =>
+        to ? [{ from, to, color: studyBrushes[color].arrow }] : []
+      );
+      const candidates = position.candidates.filter(
+        ({ from, to }) => !arrows.some((a) => a.from === from && a.to === to)
+      );
+      return [...candidates, ...arrows];
+    }
     case 'match':
     case 'lesson':
       return position.guide
@@ -154,6 +180,16 @@ function annotationPermission(activity: ChessActivity) {
   if (activity === 'practice') return false;
   if (activity === 'study') return true;
   return undefined;
+}
+
+function studyHighlights(position: Position) {
+  if (position.activity !== 'study' || !position.markings) return;
+  const highlights: Partial<Record<Square, CellHighlight>> = {};
+  for (const { from, to, color } of position.markings) {
+    if (to === null)
+      highlights[from] = { color: studyBrushes[color].ring, ring: true };
+  }
+  return highlights;
 }
 
 /** A synchronized chess position with explicit ownership of input, study annotations and replay. */
@@ -191,6 +227,7 @@ export function ChessPosition(props: Position): JSX.Element {
       onSelectionChange={props.onSelectionChange}
       lastMove={props.lastMove}
       arrows={annotations(props)}
+      cellHighlights={studyHighlights(props)}
       cellFeedback={
         props.activity === 'solve'
           ? puzzleBoardFeedback(props.marks)

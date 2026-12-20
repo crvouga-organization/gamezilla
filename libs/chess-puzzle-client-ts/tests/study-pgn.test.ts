@@ -48,7 +48,7 @@ describe('study PGN notation', () => {
       },
       {
         ...branch('e2e4', 'e7e5', 'f1c4'),
-        notes: { 1: first, 3: note('[%cal Gc4f7]', 6) },
+        notes: { 1: first, 3: { ...note('', 6), marks: ['Gc4f7'] } },
       },
     ];
     expect(lines).toEqual(expected);

@@ -4,11 +4,7 @@ import {
   parseFen,
   serializeFen,
 } from '@pkgs/chess-rules-shared-ts/fen';
-import {
-  positionStatus,
-  uciFromSan,
-  withoutClockTags,
-} from '@pkgs/chess-rules-shared-ts/moves';
+import { positionStatus, uciFromSan } from '@pkgs/chess-rules-shared-ts/moves';
 import {
   type Entry,
   isBook,
@@ -21,22 +17,27 @@ import {
 } from './study-book';
 import { play, START, type StudyMove } from './study-lines';
 import {
+  branchNotes,
   COMMENT_LIMIT,
   EMPTY_NOTE,
   GLYPHS,
-  indexNotes,
   isNote,
+  MARK_LIMIT,
   type MoveNote,
   NAG_LIMIT,
   type Notes,
-  notesFor,
-  validComment,
-  withNotes,
+  pgnNotes,
 } from './study-notes';
+
+const { indexNotes, notesFor, withNotes } = branchNotes;
 
 export const MAX_MOVES = 256;
 const HEADER_BUDGET = LIMIT * (256 + 2 * LINE_NAME_LIMIT);
-const MOVE_BUDGET = COMMENT_LIMIT + NAG_LIMIT * ' $255'.length + 48;
+const MOVE_BUDGET =
+  COMMENT_LIMIT +
+  NAG_LIMIT * ' $255'.length +
+  MARK_LIMIT * ' [%cal Ge2e4]'.length +
+  48;
 export const PGN_LIMIT = HEADER_BUDGET + MAX_MOVES * MOVE_BUDGET;
 
 function nameTags(names: readonly (string | undefined)[]) {
@@ -52,12 +53,6 @@ function nameTags(names: readonly (string | undefined)[]) {
 function gameText(position: string, text: string, tags: string) {
   const setup = position === START ? '' : `[SetUp "1"]\n[FEN "${position}"]\n`;
   return `${setup}${tags}[Result "*"]\n\n${text} *`;
-}
-
-function annotated(san: string, note?: MoveNote) {
-  if (!note) return san;
-  const glyphs = note.nags.map((n) => ' $' + n).join('');
-  return san + glyphs + (note.comment ? ' {' + note.comment + '}' : '');
 }
 
 export function exportLine(
@@ -248,6 +243,10 @@ type Branch = {
   variation?: Entry;
 };
 
+function needsNumber(node: Branch, move: string, number: string) {
+  return node.numberBlack || move.startsWith('{') || !number.endsWith('...');
+}
+
 function renderMoves(root: Branch, mainLine: Entry) {
   const names = [mainLine.lineName];
   const pending: (Branch | string)[] = [root];
@@ -264,7 +263,7 @@ function renderMoves(root: Branch, mainLine: Entry) {
     const [main, ...others] = node.children.values();
     if (!main) continue;
     const number = moveNumber(node.fen);
-    if (node.numberBlack || !number.endsWith('...')) output.push(' ', number);
+    if (needsNumber(node, main.move, number)) output.push(' ', number);
     output.push(' ', main.move);
     pending.push(main);
     for (const other of others.reverse())
@@ -293,8 +292,7 @@ function addLine(nodes: Branch[], line: Entry, notes: Notes) {
       child = {
         fen: move.fen,
         children: new Map(),
-        move: annotated(move.san, note),
-        numberBlack: !!note?.comment,
+        ...pgnNotes.annotated(move.san, note),
       };
       const first = parent.children.values().next().value;
       if (first) {
@@ -457,7 +455,8 @@ function commentText(token: string) {
 function toEntry(position: string, line: Line): Entry {
   const notes: Record<number, MoveNote> = {};
   for (const [i, { note }] of line.moves.entries())
-    if (note.comment || note.nags.length) notes[i + 1] = note;
+    if (note.comment || note.nags.length || note.marks?.length)
+      notes[i + 1] = note;
   return withNotes(
     {
       position,
@@ -521,12 +520,10 @@ function parseLines(
       return !!last && addGlyph(last, token);
     const text = commentText(token);
     if (text === undefined) return readMove(token);
-    const comment = [last?.note.comment ?? pending, withoutClockTags(text)]
-      .filter(Boolean)
-      .join('\n');
-    if (!validComment(comment)) return false;
-    if (last) last.note = { ...last.note, comment };
-    else pending = comment;
+    const note = pgnNotes.appendComment(text, last?.note, pending);
+    if (!isNote(note)) return false;
+    if (last) last.note = note;
+    else pending = note.comment;
     return true;
   }
   if (!tokens.every(readToken)) return null;
