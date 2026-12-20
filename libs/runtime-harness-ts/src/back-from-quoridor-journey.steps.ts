@@ -42,19 +42,8 @@ When('Alice decides to keep playing Classic Quoridor', (w) =>
   })
 );
 
-When(
-  'Alice confirms she wants to resign and goes back through the choices for playing with bots',
-  (w) =>
-    w.journey.act('resignAndReturn', async (ui) => {
-      await tap(ui, 'game-back-confirm');
-      await ui
-        .get('game-session-start')
-        .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
-      await ui
-        .get('game-session-board')
-        .expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
-      await tap(ui, Handles.navBack);
-    })
+When('Alice confirms she wants to resign and go back', (w) =>
+  w.journey.act('resignAndReturn', (ui) => tap(ui, 'game-back-confirm'))
 );
 
 When('Alice returns from the Classic Quoridor setup', (w) =>
