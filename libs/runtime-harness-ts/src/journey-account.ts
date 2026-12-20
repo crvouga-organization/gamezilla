@@ -8,6 +8,7 @@ import {
 import { chooseGlobalMenuItem } from '@libs/harness-ts/driver-gestures';
 import { actorEmail, signedInAccountOf } from '@libs/harness-ts/identity';
 import { completeProviderSignIn } from '@libs/harness-ts/provider-walk';
+import { ageUsername } from '@libs/profile-harness-ts/age-username';
 import {
   openProfileEdit,
   setUsername,
@@ -23,6 +24,7 @@ import { via } from './journey-route';
 export const original = 'alicia';
 async function originalProfile(w: AppWorld) {
   await w.s.apply(signInWithGoogle, original);
+  await w.s.apply(ageUsername, original);
   await w.s.apply(openProfileEdit, original);
   await w.s.apply(setUsername, original, 'alicia_harbor');
   await w.s.advanceTime(1000);

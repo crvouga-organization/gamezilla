@@ -61,7 +61,7 @@ function nextManagedId(db: SqlClient): string {
   return `managed-${sequence.next}`;
 }
 
-function signedInEnv(
+export function signedInEnv(
   db: SqlClient,
   actorId: string,
   nowMs: number

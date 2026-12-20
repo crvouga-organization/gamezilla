@@ -1,0 +1,105 @@
+{
+  "reviewed": "2026-12-20",
+  "decision": "Hold worldwide promotion and paid acquisition",
+  "scope": "Web release candidate. No production rollout, store submission, ad spend or legal sign-off.",
+  "campaign": {
+    "destinationAfterRelease": "https://play.{domain}/play",
+    "draftCopy": "Can you find the winning move? Try three quick tic-tac-toe puzzles in your browser. No account or download required.",
+    "creative": "Show one of the three actual puzzle boards using the released build. Keep personal information out of the recording. Verify creative and targeting against the rules for each market.",
+    "audience": "Proposed initial Instagram campaign for parents and guardians in one approved market. The product audience includes children. Do not direct paid ads to children.",
+    "measurement": "No campaign pixel or conversion API added. Reassess disclosures and consent before introducing tracking.",
+    "reference": "https://business-auth.facebook.com/business/learn/lessons/advertising-standards-best-practices",
+    "chessOption": {
+      "destinationAfterRelease": "https://play.{domain}/local-chess",
+      "draftCopy": "Your move. Play the computer or share a chessboard with a friend on one device. No account needed."
+    }
+  },
+  "openChecks": [
+    {
+      "owner": "Release engineering",
+      "evidence": "Passing release workflow for the final commit. Verify a backup restore, the previous deployable version, alert delivery and rollback. Check production responses for /play, /privacy, /terms and /delete-account with both HTML and wildcard Accept headers. Verify the social image and start link.",
+      "stop": "Pause ads if the destination fails, sign-in or payments break, or user data is lost."
+    },
+    {
+      "owner": "Product QA",
+      "evidence": "Record device, OS, browser and outcome in Instagram on iOS and Android, Safari and Chrome. From a fresh session play a puzzle, invite a friend, reconnect after network loss, and verify account recovery. Check keyboard, screen reader, zoom, reduced motion and low bandwidth. Verify each advertised language and territory. The current translation catalog targets English."
+    },
+    {
+      "owner": "Operator",
+      "evidence": "The operator confirmed responsibility for monitoring privacy@{domain} and handling parent requests. Cloudflare previously reported a verified forwarding destination and enabled rule. One delivery test authorized. Verify receipt and the ability to respond before launch."
+    },
+    {
+      "owner": "Privacy lead and counsel",
+      "evidence": "Confirm the operator, monitored contact, effective dates, recipients, purposes, legal bases, international transfer mechanisms, processor contracts, retention including backups, rights deadlines, and incident response for each market. Check the remaining staff presence view and access logs. Verify old live frames have expired. Exercise export, deletion and recovery-copy erasure using controlled accounts.",
+      "reference": "https://eur-lex.europa.eu/legal-content/ENG/ALL/?uri=celex%3A32016R0679"
+    },
+    {
+      "owner": "Product and child safety leads",
+      "evidence": "Obtain a child-directed or mixed-audience assessment by territory. Inspect the main app from a fresh install, deep link, new browser and existing session before any age decision. Review guest and device IDs, diagnostics, storage and live activity. Apply child protections by default where required. Do not treat a self-declared age or parent checkbox as verified parental consent. Where consent is required, implement parental notice, verifiable consent, refusal and withdrawal, parent access and deletion, and enforce restrictions server-side for all online entry points. Restrict discovery, invitations, public profiles, purchases and communication for minors. Test blocking, report delivery, escalation, appeals and removal with staffed response coverage.",
+      "references": [
+        "https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions",
+        "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/7-default-settings/"
+      ]
+    },
+    {
+      "owner": "Billing operations",
+      "evidence": "For every enabled platform and currency, verify taxes, renewal terms, cancellation, withdrawal and refunds. Prove a provider retry after deletion prevents further charges. Confirm merchant and store availability by territory."
+    },
+    {
+      "owner": "Rights counsel",
+      "evidence": "Check product and individual game names, including Battleship, Connect Four and Quoridor, in proposed territories. Verify redistribution rights, in-product attribution and license delivery for artwork, sounds, fonts, levels, code and ad creative against THIRD_PARTY_NOTICES.md."
+    },
+    {
+      "owner": "Mobile release leads",
+      "evidence": "Reconcile native and SDK data collection with store disclosures. The iOS manifest lists email, user ID, crash and performance data. Check gameplay, device IDs, purchases, reports and live activity against actual transmission and linkage. Confirm the external deletion URL works without installation and submit it to Play Console. Verify store payment rules, age ratings and moderation before native distribution.",
+      "references": [
+        "https://developer.apple.com/app-store/review/guidelines/",
+        "https://support.google.com/googleplay/android-developer/answer/13327111?hl=en"
+      ]
+    }
+  ],
+  "audience": "{brand} is intended for all ages, including children under 13. Anyone can choose local chess or puzzles immediately. Online play is limited to self-declared adults on the web entry screen. This is not server-side age assurance or verified parental consent. Native entry, hosting, connection logs, service workers, external sign-in and linked destinations still need review.",
+  "entryPointReview": [
+    {
+      "entry": "Direct /play visit",
+      "expected": "Only HTML and first-party artwork. Use a clean profile and a returning profile. Confirm no app boot, cookies, analytics, external pixels, or user-specific storage on page load or when revealing moves. Verify edge logging and retention independently."
+    },
+    {
+      "entry": "/local-chess",
+      "expected": "Check a fresh session, returning device and Instagram browser. Play a computer game and a two-player game, including undo, promotion, mate and new game. Confirm the only required files are the page, the board script and the brand image. Moves must stay in memory only, without chat, payments, storage, activity reporting or app boot."
+    },
+    {
+      "entry": "Root, deep links, account, legal-page exits and native apps",
+      "expected": "Treat these as online entry points. Verify behavior before guest provisioning, bug reporting, synchronization and live activity. Test an unknown-age visitor, a child, denied consent, expired or revoked consent, a shared device and an offline reconnection. A term in the policy does not enforce these boundaries."
+    },
+    {
+      "entry": "Instagram campaign",
+      "expected": "Keep paused until review. Verify redirects and in-app navigation with campaign parameters. Check no parameters reach contact links. Use only released features and a reviewed parent audience. Save the exact creative and landing version with the approval evidence."
+    }
+  ],
+  "competitorReferences": [
+    "https://support.chess.com/en/articles/11070988-why-do-i-need-parental-consent",
+    "https://www.chesskid.com/",
+    "https://lichess.org/page/kid-mode"
+  ],
+  "standaloneCandidate": {
+    "proposedOrigin": "https://play.{domain}",
+    "status": "Local build only. The individual US operator authorized publication only after checks and approvals pass. No qualified review yet. No DNS change or publication. The main site remains a separate online product.",
+    "build": "In apps/product-ts build the production web bundle with VITE_COMMIT_HASH set to the full revision. Run bun scripts/local-play-release.ts with that revision and a path to an approved contact file outside the repository. Use four lines for name, street, region including country, and international phone beginning with +. The notice publishes all four lines. The command prints the new output directory.",
+    "hosting": "Use only the generated directory on a separate static host. Require clean URL resolution, the supplied response headers, no functions or app fallback, no injected tracking and no shared account cookies. Verify headers, connection log retention, domain scope and delivery before publication. Keep ads paused.",
+    "checks": "Verify GET and HEAD on all public paths, including campaign query parameters. Verify unknown routes, account paths and API paths return 404. Confirm no storage, service workers, analytics or connections to other origins. Validate moves, restart, puzzles and deletion contact on devices.",
+    "verifyDeployment": "From apps/product-ts with the production identity configured, run bun scripts/check-local-play.ts <generated-directory>. This compares GET bodies, HEAD results, policy headers, cookies and error routes against the local release with and without an Instagram query string. It stops on the first mismatch."
+  },
+  "localVerification": {
+    "scope": "Targeted package checks and 161 scenarios across nine runtime groups passed in successive local runs. They include keyboard controls, account export and erasure, private setup, multiplayer draw and rematch, and offline puzzle packs. These results cover different local revisions. The final repository release workflow has not passed.",
+    "browser": "Desktop Chrome 158 with a clean profile at 320, 390 and 1280px. Checked six public paths with campaign parameters, storage, layout and chess input. Native devices and Instagram remain unverified.",
+    "standalone": "The 12 files in the isolated build at 054062e1d8 matched the archive tested with Chromium, Firefox and WebKit. Local browser tests covered keyboard and simulated touch input, chess and puzzle play, storage, offline behavior and reflow. The local Pages emulator rejected a damaged archive, detected a mismatched script, confirmed withdrawal on eight paths and passed 120 delivery checks after restoration. Production host logging, shared cookies, physical devices and the Instagram browser still need verification.",
+    "publicSite": "At the last check, {domain} redirected to www.{domain}. HTML requests to /play, /local-chess, /terms, /privacy and /delete-account returned identical app shells. Wildcard requests returned 404. The proposed play.{domain} host did not resolve. Neither destination has passed public verification.",
+    "mail": "Inbound forwarding is configured. The operator authorized one delivery test. No test was sent because no connected sender was available. Receipt and response remain unverified.",
+    "releaseFailures": "The full verifier at 054062e1d8 stopped after 349 successful tasks when a weekly standings test expected the pre-victory fleet visibility in a finished Battleship replay. After correcting the expected final position, all 49 history checks and 96 Battleship rules tests passed separately. Two GitHub verification jobs ran out of time. The full release workflow must pass on the final revision.",
+    "product": "All 50 product scenarios and 32 synthetic worker tests passed in targeted runs, including ranked search after the guest room synchronizes. The full release workflow remains unverified.",
+    "gameScreens": "All 14 Storybook browser groups passed individually on the code in 054062e1d8, covering 1,019 cases. These include Battleship replay sizing, stable Sokoban boards on the first move and 44 px Quoridor coordinate controls on tablets.",
+    "timing": "An earlier Pong rally at 844 by 390 with 4x CPU slowdown recorded a 208 ms task. All three landscape rally repeats passed in the latest single-worker group. A dense Sokoban board recorded one 52 ms task with two workers. Four isolated repeats and the complete 82-case group with one worker passed with unchanged limits. The latter measured 16.1 ms p95 input to frame at 4x slowdown on that board. Investigate variability under concurrent load before sign-off.",
+    "gameTests": "329 game package tests across 77 files, 203 puzzle conformance checks and nine solve-flow scenarios passed in separate runs. The test planner accounted for all 5,009 units of load across 168 groups with a maximum of 30 per group. The complete set of groups has not been executed on this revision."
+  }
+}

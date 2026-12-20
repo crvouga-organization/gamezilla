@@ -174,15 +174,19 @@
 }
 
 .appBarFrame {
-  container: app-bar / inline-size;
   contain: layout style;
   width: 100%;
   max-width: var(--ui-max-width-wide);
   margin-inline: auto;
-  padding: var(--ui-space-xs) var(--ui-space-md);
+  padding-block: var(--ui-space-xs);
   border-radius: var(--ui-radius-bar);
   background-color: var(--ui-color-surface);
   box-shadow: var(--ui-elev-inset), var(--ui-elev-card);
+}
+
+.appBarFrame > .bar {
+  container: app-bar / inline-size;
+  padding-inline: var(--ui-space-md);
 }
 
 .livePill {

@@ -85,6 +85,8 @@ async function playUntilPoint(layout: {
       expect(rally.portraits().every((image) => image !== null)).toBe(true);
     });
     const beforePoint = rally.portraits();
+    const activity = view.getByTestId('game-session-board-activity');
+    expect(activity.textContent).toContain('Rally 0');
     expect(rally.courtScore.textContent).toBe('0');
     const initialScores = scoreText(rally);
     fireEvent.keyDown(rally.court, { key: 'ArrowDown' });
@@ -102,6 +104,7 @@ async function playUntilPoint(layout: {
     fireEvent.keyUp(rally.court, { key: 'ArrowDown' });
     playToScore(rally, frames.frame, initialScores);
     expect(scoreText(rally)).not.toEqual(initialScores);
+    expect(view.getByTestId('game-session-board-activity')).toBe(activity);
     expect(rally.courtScore.textContent).toBe('1');
     expect(
       rally.portraits().every((image, side) => image === beforePoint[side])

@@ -1,8 +1,8 @@
 @domain:observatory
 Feature: Watch someone live
   When someone is using the app, an authorized person wants to watch them
-  live, so the team sees the app as they see it without ever seeing a
-  person's private details.
+  live to understand activity. The team can see what a Synthetic User sees.
+  For a person, only their place in the app is shared. Private details stay hidden.
 
   Rule: An authorized person can watch live anyone online now, a person or a Synthetic User
 

@@ -23,6 +23,9 @@ export function openPuzzles(d: Device): Transition {
     ['App: Puzzles'],
     async () => {
       await d.hit(H.gameChoice('puzzle'));
+      await d.ui
+        .get(H.chessPuzzleStart)
+        .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
       await d.hit(H.chessPuzzleStart);
       await d.see(H.chessPuzzlePlayScreen);
     },

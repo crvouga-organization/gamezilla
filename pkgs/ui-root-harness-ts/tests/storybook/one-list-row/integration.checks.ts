@@ -44,63 +44,78 @@ type RowLook = {
   inset: number;
 };
 
-async function personRows(page: Page): Promise<RowLook[]> {
-  return page
-    .locator('[data-component="MenuRow"]:has([data-component="Avatar"])')
-    .evaluateAll((rows) =>
-      rows
-        .map((row) => ({
-          row,
-          avatar: [...row.querySelectorAll('[data-component="Avatar"]')].find(
-            (face) => !face.closest('[data-component="AvatarGroup"]')
-          ),
-        }))
-        .filter(
-          ({ row, avatar }) =>
-            avatar !== undefined && row.getBoundingClientRect().height > 0
-        )
-        .map(({ row, avatar }) => {
-          const insetOf = (lead: Element): number => {
-            let panel = lead.parentElement;
-            for (
-              let depth = 0;
-              depth < 16 &&
-              panel &&
-              getComputedStyle(panel).backgroundColor === 'rgba(0, 0, 0, 0)';
-              depth += 1
-            ) {
-              panel = panel.parentElement;
-            }
-            return Math.round(
-              lead.getBoundingClientRect().left -
-                (panel?.getBoundingClientRect().left ?? 0)
-            );
-          };
-          const lineEnd = (box: Element): number => {
-            const holder = box.parentElement;
-            if (!holder) return 0;
-            const style = getComputedStyle(holder);
-            return (
-              holder.getBoundingClientRect().right -
-              Number.parseFloat(style.paddingRight) -
-              Number.parseFloat(style.borderRightWidth)
-            );
-          };
-          const title = row.querySelector('.textRowTitle');
-          const style = title ? getComputedStyle(title) : undefined;
-          return {
-            avatar: Math.round(avatar?.getBoundingClientRect().width ?? 0),
-            title: style
-              ? `${style.fontFamily} ${style.fontSize} ${style.fontWeight}`
-              : 'none',
-            height: Math.round(row.getBoundingClientRect().height),
-            shortOfLine: Math.round(
-              lineEnd(row) - row.getBoundingClientRect().right
-            ),
-            inset: avatar ? insetOf(avatar) : -1,
-          };
-        })
+async function personRows(page: Page, roster: boolean): Promise<RowLook[]> {
+  const people = roster
+    ? page
+        .getByRole('dialog', { name: 'People in this space' })
+        .locator('[data-component="ListItem"]')
+    : page.locator('[data-component="MenuRow"]:has([data-component="Avatar"])');
+  if (roster) {
+    const faces = people.locator(
+      '[data-component="ParticipantColorRing"] [data-component="Avatar"]'
     );
+    await expect(faces).toHaveCount(3);
+    for (const face of await faces.all()) await expect(face).toBeVisible();
+  }
+  return people.evaluateAll(measureRows, roster);
+}
+
+function measureRows(rows: Element[], withRing: boolean): RowLook[] {
+  return rows
+    .map((row) => {
+      const face = [...row.querySelectorAll('[data-component="Avatar"]')].find(
+        (node) => !node.closest('[data-component="AvatarGroup"]')
+      );
+      const avatar = withRing
+        ? face?.closest('[data-component="ParticipantColorRing"]')
+        : face;
+      return { row, avatar };
+    })
+    .filter(
+      ({ row, avatar }) =>
+        avatar != null && row.getBoundingClientRect().height > 0
+    )
+    .map(({ row, avatar }) => {
+      const insetOf = (lead: Element): number => {
+        let panel = lead.parentElement;
+        for (
+          let depth = 0;
+          depth < 16 &&
+          panel &&
+          getComputedStyle(panel).backgroundColor === 'rgba(0, 0, 0, 0)';
+          depth += 1
+        ) {
+          panel = panel.parentElement;
+        }
+        return Math.round(
+          lead.getBoundingClientRect().left -
+            (panel?.getBoundingClientRect().left ?? 0)
+        );
+      };
+      const lineEnd = (box: Element): number => {
+        const holder = box.parentElement;
+        if (!holder) return 0;
+        const style = getComputedStyle(holder);
+        return (
+          holder.getBoundingClientRect().right -
+          Number.parseFloat(style.paddingRight) -
+          Number.parseFloat(style.borderRightWidth)
+        );
+      };
+      const title = row.querySelector('.textRowTitle');
+      const style = title ? getComputedStyle(title) : undefined;
+      return {
+        avatar: Math.round(avatar?.getBoundingClientRect().width ?? 0),
+        title: style
+          ? `${style.fontFamily} ${style.fontSize} ${style.fontWeight}`
+          : 'none',
+        height: Math.round(row.getBoundingClientRect().height),
+        shortOfLine: Math.round(
+          lineEnd(row) - row.getBoundingClientRect().right
+        ),
+        inset: avatar ? insetOf(avatar) : -1,
+      };
+    });
 }
 
 async function settingsRow(
@@ -137,14 +152,16 @@ async function settingsRow(
 }
 
 for (const size of SIZES) {
-  test(`storybook integration: every list of people is the one full-width settings row with a 40px avatar on ${size.name}`, async ({
+  test(`storybook integration: lists of people use full-width settings rows with a 40px portrait on ${size.name}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
     const settings = await settingsRow(page);
     for (const story of PERSON_LISTS) {
       await open(page, story);
-      const rows = await personRows(page);
+      const roster = story === 'screens-spaces-share--host';
+      const rows = await personRows(page, roster);
+      if (roster) expect(rows).toHaveLength(3);
       expect([story, rows.length > 0]).toEqual([story, true]);
       for (const row of rows) {
         expect([story, row.avatar, row.title, row.inset]).toEqual([

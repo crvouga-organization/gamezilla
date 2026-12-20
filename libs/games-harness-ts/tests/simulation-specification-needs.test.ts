@@ -53,6 +53,24 @@ test.each(['multi-seat-games', 'multi-seat-recovery', 'four-seat-matchmaking'])(
   }
 );
 
+test('four-player matching covers Hearts and only tests clocks where offered', () => {
+  const tables = specificationGames(
+    'specs/games/four-seat-matchmaking.feature',
+    HARNESS_GAMES
+  );
+  const timed = specificationGames(
+    'specs/games/four-seat-clock-choices.feature',
+    HARNESS_GAMES
+  );
+  expect(tables.map((game) => game.shared.id)).toContain('hearts');
+  expect(timed.map((game) => game.shared.id)).toContain('quoridor-hill');
+  expect(timed.map((game) => game.shared.id)).toEqual(
+    tables
+      .filter((game) => game.shared.capabilities.matchmaking?.clockChoices)
+      .map((game) => game.shared.id)
+  );
+});
+
 // regression: clockless-games-enrolled-in-matched-game-ready-objective
 test('the matched-game-ready objective holds only games with turns and clock choices', () => {
   const ids = specificationGames(

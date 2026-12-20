@@ -200,7 +200,7 @@ function Review(props: {
         }
         task="history"
         run={() => props.match.onMoves()}
-        dataSet={{ testid: 'multiplayer-open-moves' }}
+        dataSet={{ testid: 'multiplayer-open-moves', kind: 'board-tool' }}
       />
     </Show>
   );
@@ -218,7 +218,7 @@ function Flip(props: {
           task="flip-board"
           selected={flip().flipped}
           run={props.match.commands.flip}
-          dataSet={{ testid: 'multiplayer-flip-board' }}
+          dataSet={{ testid: 'multiplayer-flip-board', kind: 'board-tool' }}
         />
       )}
     </Show>
@@ -261,11 +261,11 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
         commands={
           <TurnActions scope="result" name={t`What next`}>
             <RematchSecondary match={props} />
-            <Review match={props} />
-            <Flip match={props} />
             <Show when={props.game.rematch === 'answer'}>
               <NewOpponent match={props} />
             </Show>
+            <Review match={props} />
+            <Flip match={props} />
           </TurnActions>
         }
         history={

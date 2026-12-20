@@ -68,6 +68,7 @@ export function GameChoiceGrid(props: {
       <div
         ref={(grid) => keepNativeChoice(grid, () => props.value)}
         class={styles['choiceGrid']}
+        data-count={props.choices.length}
       >
         <For each={props.choices}>
           {(choice) => (

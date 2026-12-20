@@ -243,13 +243,23 @@ function floatsOver(first: GeometryNode, second: GeometryNode): boolean {
   return above !== below;
 }
 
+function separatedHexagons(first: GeometryNode, second: GeometryNode): boolean {
+  if (!first.pointUpHexagon || !second.pointUpHexagon) return false;
+  const a = first.rect;
+  const b = second.rect;
+  if (a.width !== b.width || a.height !== b.height) return false;
+  const slope = a.height / (2 * a.width);
+  const separation = Math.abs(a.y - b.y) + slope * Math.abs(a.x - b.x);
+  return separation >= a.height - GEOMETRY_TOLERANCE;
+}
+
 function collides(first: Placed, second: Placed, index: NodeIndex): boolean {
   const chrome = first.node.viewControl !== second.node.viewControl;
   if (chrome && viewChrome(first.node, second.node, index)) return false;
   const shared = overlapArea(first.seen, second.seen);
   const smaller = Math.min(areaOf(first.seen), areaOf(second.seen));
   const heavy = shared > Math.max(OVERLAP_FLOOR, smaller * OVERLAP_SHARE);
-  if (!heavy) return false;
+  if (!heavy || separatedHexagons(first.node, second.node)) return false;
   return (
     !related(first.node, second.node, index) &&
     !floatsOver(first.node, second.node)

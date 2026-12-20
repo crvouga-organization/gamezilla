@@ -82,14 +82,17 @@ async function continueAfterSolve(
   const award = page.getByRole('img', { name: '3 of 3 stars' });
   await expect(award).toBeInViewport({ ratio: 1 });
   await expect(award.locator('[data-earned="true"]')).toHaveCount(3);
-  const onward = page.getByTestId('content-open-progress');
+  const onward = page
+    .getByRole('dialog', { name: 'Puzzle solved' })
+    .getByTestId('content-open-progress');
   await expect(onward).toHaveAttribute('data-complete', 'true');
   await expect(onward).toBeInViewport({ ratio: 1 });
   await capture(page, info, 'solved');
   await accessibility(page, info, 'solved');
   await contrast(page, info, 'solved');
   await page.getByTestId('game-result-close').click();
-  await expect(onward).toBeInViewport({ ratio: 1 });
+  const progress = page.getByTestId('content-open-progress');
+  await expect(progress).toBeInViewport({ ratio: 1 });
   const tops: number[] = [];
   for (const name of ['Undo', 'Redo', 'Restart']) {
     const button = page.getByRole('button', { name, exact: true });
@@ -105,7 +108,7 @@ async function continueAfterSolve(
   if (viewport.width < 880) {
     expect(tops.every((value) => value === tops[0])).toBe(true);
   }
-  await onward.click();
+  await progress.click();
   const next = page.getByTestId('content-next-puzzle');
   await expect(next).toBeInViewport({ ratio: 1 });
   await capture(page, info, 'solved-progress');

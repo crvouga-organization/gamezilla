@@ -240,6 +240,8 @@ export class SyntheticUserApplication {
     return true;
   }
   private async rejoinRestoredGame(): Promise<void> {
+    const ownSpace = this.driver.get(Handles.spaceCard(this.ports.username));
+    if (await ownSpace.isVisible()) await ownSpace.tap();
     if (await this.driver.get(Handles.spaceJoin).isVisible()) {
       await this.driver.get(Handles.spaceJoin).tap();
       await this.driver.get(Handles.spaceJoin).wait('hidden');

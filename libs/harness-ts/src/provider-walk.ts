@@ -292,6 +292,7 @@ async function currentNativeScreen(
   for (let pass = 0; pass < MAX_RETURN_PASSES; pass += 1) {
     const next = await pollNativeTab(walk, tab, previous, trace);
     if (next !== 'returned') return next;
+    await walk.s.actors.get(walk.actorId)?.browser?.enterOnlineAsAdult?.();
     trace.returnedToApp = true;
   }
   throw new Error(`${walk.actorId} returned to the app more than once`);

@@ -85,3 +85,20 @@ test('the finished board compares both fleets from the public record alone', () 
     'Round 33 · Blue fleet · Single · G10 sank the Destroyer'
   );
 });
+
+test('closing the replay restores the last shot and keeps the comparison available', () => {
+  const view = finished('white', BLUE);
+  const button = (name: string) => view.getByRole('button', { name });
+  expect(button('Replay moves').getAttribute('aria-expanded')).toBe('false');
+  expect(view.queryByRole('button', { name: 'First shot' })).toBeNull();
+  fireEvent.click(button('Replay moves'));
+  expect(button('Close replay').getAttribute('aria-expanded')).toBe('true');
+  expect(button('Next shot')).toBeDisabled();
+  fireEvent.click(button('First shot'));
+  expect(button('Next shot')).toBeEnabled();
+  fireEvent.click(button('Close replay'));
+  expect(button('Review shots')).toBeEnabled();
+  fireEvent.click(button('Replay moves'));
+  expect(button('Next shot')).toBeDisabled();
+  expect(button('Previous shot')).toBeEnabled();
+});

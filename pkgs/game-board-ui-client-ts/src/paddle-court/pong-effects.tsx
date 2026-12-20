@@ -44,60 +44,61 @@ type EffectProps = {
 export function ArcadeEffects(props: EffectProps): JSX.Element {
   const arcade = () => props.state.variant?.arcade;
   return (
-    <Show when={props.state.phase === 'playing'}>
-      <g class={styles['layer']}>
-        <Show when={arcade()?.pickup}>
-          {(p) => (
-            <g
-              data-testid="pong-pickup"
-              transform={`translate(${p().x} ${p().y})`}
-            >
-              <circle r="32" class={styles['coin']} stroke-width="4" />
-              <circle
-                r={36 + Math.max(0, p().ready - (arcade()?.clock ?? 0))}
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-dasharray="7 6"
-              />
-              <text
-                y="11"
-                text-anchor="middle"
-                fill="currentColor"
-                font-size="34"
-                font-weight="700"
-              >
-                {icons[p().kind]}
-              </text>
-            </g>
-          )}
-        </Show>
-        <Show when={arcade()?.active === 'shield'}>
-          <rect
-            x={arcade()?.beneficiary === 'left' ? 2 : 1186}
-            y="10"
-            width="12"
-            height="780"
-            rx="6"
-            fill="currentColor"
-          />
-        </Show>
-        <Show when={arcade()?.extra}>
-          {(b) => (
+    <g
+      class={styles['layer']}
+      visibility={props.state.phase === 'playing' ? 'visible' : 'hidden'}
+    >
+      <Show when={arcade()?.pickup}>
+        {(p) => (
+          <g
+            data-testid="pong-pickup"
+            transform={`translate(${p().x} ${p().y})`}
+          >
+            <circle r="32" class={styles['coin']} stroke-width="4" />
             <circle
-              data-testid="pong-extra"
-              cx={b().x}
-              cy={b().y}
-              r="14"
-              fill="currentColor"
-              stroke-width="3"
-              class={styles['extra']}
+              r={36 + Math.max(0, p().ready - (arcade()?.clock ?? 0))}
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-dasharray="7 6"
             />
-          )}
-        </Show>
-        <FlightEffects state={props.state} />{' '}
-      </g>
-    </Show>
+            <text
+              y="11"
+              text-anchor="middle"
+              fill="currentColor"
+              font-size="34"
+              font-weight="700"
+            >
+              {icons[p().kind]}
+            </text>
+          </g>
+        )}
+      </Show>
+      <Show when={arcade()?.active === 'shield'}>
+        <rect
+          x={arcade()?.beneficiary === 'left' ? 2 : 1186}
+          y="10"
+          width="12"
+          height="780"
+          rx="6"
+          fill="currentColor"
+        />
+      </Show>
+      <Show when={arcade()?.extra}>
+        {(b) => (
+          <circle
+            data-testid="pong-extra"
+            cx={b().x}
+            cy={b().y}
+            r="14"
+            fill="currentColor"
+            stroke-width="3"
+            class={styles['extra']}
+          />
+        )}
+      </Show>
+      <FlightEffects state={props.state} />
+    </g>
   );
 }
 
@@ -129,21 +130,20 @@ function FlightEffects(props: EffectProps) {
           stroke-dasharray="12 8"
         />
       </Show>
-      <Show when={impact() > 0}>
-        <g
-          transform={`translate(${props.state.stats?.x} ${props.state.stats?.y})`}
-          opacity={impact() / 12}
-          stroke="currentColor"
-          fill="none"
-        >
-          <circle r={76 - impact() * 5} stroke-width="3" />
-          <circle
-            r={94 - impact() * 5}
-            stroke-width="12"
-            stroke-dasharray="4 22"
-          />
-        </g>
-      </Show>
+
+      <g
+        transform={`translate(${props.state.stats?.x ?? 0} ${props.state.stats?.y ?? 0})`}
+        opacity={impact() / 12}
+        stroke="currentColor"
+        fill="none"
+      >
+        <circle r={76 - impact() * 5} stroke-width="3" />
+        <circle
+          r={94 - impact() * 5}
+          stroke-width="12"
+          stroke-dasharray="4 22"
+        />
+      </g>
     </g>
   );
 }

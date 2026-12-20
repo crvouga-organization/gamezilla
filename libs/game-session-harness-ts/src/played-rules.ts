@@ -8,28 +8,37 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { GAME_SIDES, gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 
-export function playedRules(rules: GameRules, setups: GameSetups): GameRules;
+export function playedRules(
+  rules: GameRules,
+  setups: GameSetups,
+  review?: 'reveal-on-victory'
+): GameRules;
 export function playedRules(rules: GameRules): GameRules;
-export function playedRules(rules: GameRules, setups?: GameSetups): GameRules {
+export function playedRules(
+  rules: GameRules,
+  setups?: GameSetups,
+  review?: 'reveal-on-victory'
+): GameRules {
   const setup = rules.setup;
   if (setup === undefined) return rules;
   if (setups === undefined)
     throw new Error(
       `${rules.id}: playing a game with private setups needs both setups`
     );
-  return resolving(rules, setup, setups);
+  return resolving(rules, setup, setups, review);
 }
 
 function resolving(
   rules: GameRules,
   setup: PrivateSetupRules,
-  setups: GameSetups
+  setups: GameSetups,
+  review?: 'reveal-on-victory'
 ): GameRules {
   const resolved = (proposals: readonly string[], ply: number): string[] => {
     let position = rules.initial();
     const actions: string[] = [];
     for (const proposal of proposals.slice(0, ply)) {
-      const action = setup.resolve(position, proposal, setups);
+      const action = setup.resolve(position, proposal, setups, review);
       const played =
         action === null ? null : rules.play(position, action, '', actions);
       if (action === null || played === null) break;
@@ -45,7 +54,7 @@ function resolving(
     legal: rules.legal,
     canWin: rules.canWin,
     play: (position, proposal, history, actions) => {
-      const action = setup.resolve(position, proposal, setups);
+      const action = setup.resolve(position, proposal, setups, review);
       return action === null
         ? null
         : rules.play(

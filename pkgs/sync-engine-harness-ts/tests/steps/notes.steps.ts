@@ -17,7 +17,7 @@ import { NOTES_ALL_TOPIC } from '@pkgs/sync-engine-harness-ts/topics';
 import {
   removeNote,
   SETTLE_MS,
-  settledWrite,
+  writeAndSettleNote,
   writeAnnouncement,
   writeNote,
 } from './note-writes';
@@ -37,10 +37,8 @@ When(
 
 Given(
   '{actor} has written the note {string} saying {string}',
-  async (w, actor: string, title: string, body: string) => {
-    await writeNote(w, app(actor), { title, body });
-    await settledWrite(w, app(actor), { title, deleted: false });
-  }
+  (w, actor: string, title: string, body: string) =>
+    writeAndSettleNote(w, app(actor), { title, body })
 );
 
 When('{actor} deletes the note {string}', (w, actor: string, title: string) =>
@@ -48,8 +46,7 @@ When('{actor} deletes the note {string}', (w, actor: string, title: string) =>
 );
 
 async function hasDeleted(w: SyncWorld, actor: string, title: string) {
-  await removeNote(w, app(actor), title);
-  await settledWrite(w, app(actor), { title, deleted: true });
+  await writeAndSettleNote(w, app(actor), { title, deleted: true });
 }
 
 Given(
@@ -66,8 +63,7 @@ Given(
   '{actor} has written the notes {string} and {string}',
   async (w, actor: string, first: string, second: string) => {
     for (const title of [first, second]) {
-      await writeNote(w, app(actor), { title, body: '' });
-      await settledWrite(w, app(actor), { title, deleted: false });
+      await writeAndSettleNote(w, app(actor), { title, body: '' });
     }
   }
 );

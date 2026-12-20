@@ -124,6 +124,7 @@ export async function createContentAttempt(
     return reopenContentAttempt(ctx, args, existing, source);
   const game = contentGame(ctx.puzzleContents, source.gameId);
   requireAttemptRules(game, source.rulesVersion);
+  await game.prepare?.();
   const initial = game.rules.initial(source.definition);
   if (!initial.accepted)
     throw new MutationError(

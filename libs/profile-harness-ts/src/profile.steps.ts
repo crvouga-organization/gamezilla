@@ -124,6 +124,7 @@ Given(
   '{actor} has renamed themselves to {username}',
   async (w, actor: Actor, username: string) => {
     const name = claimFixtureUsername(w, username, null);
+    await w.s.apply(ageUsername, actor);
     await takeUsername(w, actor, name);
     remember(w, usernameKey(actor), name);
   }

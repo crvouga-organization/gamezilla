@@ -42,7 +42,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Watching a person live: who, where, what, and their screen as they see it. */
+/** Watching a person live: only identity, location in the app and activity are visible. */
 export const Watching: Story = {};
 
 /** Watching a Synthetic User: its screen as it browses Spaces, and its control panel. */
@@ -60,7 +60,7 @@ export const ViewOnly: Story = {
 
 /** The watch has started; the first picture of their screen is on its way. */
 export const WaitingForScreen: Story = {
-  args: { state: { kind: 'watching', entry: NIGHTOWL, frame: null } },
+  args: { state: { kind: 'watching', entry: LENA, frame: null } },
 };
 
 /** Opening the watch: nothing is known yet. */

@@ -162,7 +162,9 @@ function Watching(
         canControl={props.administration.canControl}
         onControlPanel={props.administration.onControlPanel}
       />
-      <Observation username={props.entry.username} frame={props.frame} />
+      <Show when={props.entry.kind === 'synthetic'}>
+        <Observation username={props.entry.username} frame={props.frame} />
+      </Show>
     </Related>
   );
 }
@@ -248,7 +250,7 @@ function LiveWatchBody(props: {
 /**
  * `/admin/observatory/live/:sessionId`, presentational: someone online now,
  * a person or a Synthetic User — who they are, what they are doing and
- * their place in the app in a compact header, then their screen as they
+ * their place in the app in a compact header, then for automated accounts their screen as they
  * see it at their device's shape, marked live with when it last changed.
  * On a desktop the screen sits beside the header. Its waiting, loading,
  * failed, ended (no longer online now) and denied states.
@@ -264,6 +266,7 @@ export function LiveWatchScreenView(
         <Page
           purpose="directory"
           route="live-watch"
+          dataSet={{ testid: 'live-watch-page' }}
           trail={[
             { name: <Trans>Administration</Trans>, href: ADMINISTRATION_PATH },
             {

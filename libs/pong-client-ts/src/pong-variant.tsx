@@ -83,10 +83,10 @@ export function flightSummary(state: PongState): string {
 function stakes(state: PongState): string {
   const variant = state.variant;
   if (state.phase === 'completed') return flightSummary(state);
-  if (!variant)
-    return state.stats
-      ? t`Rally ${state.stats.rally} · Best ${state.stats.best}`
-      : '';
+  if (!variant) {
+    const stats = state.stats ?? { rally: 0, best: 0 };
+    return t`Rally ${stats.rally} · Best ${stats.best}`;
+  }
   if (variant.scoring === 'survival')
     return t`${state.targetScore - state.feedback.points} lives · Rally ${variant.rally}`;
   if (variant.scoring === 'deuce') return deuceLine(state);
@@ -95,11 +95,15 @@ function stakes(state: PongState): string {
   return t`Rally ${variant.rally} · Best ${variant.best}`;
 }
 
+function sameRallyStats(a: PongState, b: PongState): boolean {
+  return a.stats?.rally === b.stats?.rally && a.stats?.best === b.stats?.best;
+}
+
 function sameDisplay(a: PongState, b: PongState): boolean {
   if (
     a.phase !== b.phase ||
     a.phase === 'completed' ||
-    a.stats?.rally !== b.stats?.rally ||
+    !sameRallyStats(a, b) ||
     a.variant?.arcade !== b.variant?.arcade
   )
     return false;
@@ -196,10 +200,7 @@ export function useVariantDisplay(state: () => PongState) {
     return mode ? modeLabel(mode) : '';
   });
   const detail = createMemo(() => stakes(shown()));
-  const display = { label, detail };
-  return createMemo(() =>
-    shown().variant || shown().stats ? display : undefined
-  );
+  return { label, detail };
 }
 
 export function nextPointWins(state: PongState): boolean {

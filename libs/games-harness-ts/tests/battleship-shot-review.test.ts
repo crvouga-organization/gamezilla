@@ -1,11 +1,10 @@
 import { expect, test } from 'bun:test';
 import { BATTLESHIP_HARNESS_GAME } from '@libs/battleship-harness-ts/battleship-harness-game';
-import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
-import { openGameHistoryRecord } from '@libs/game-session-harness-ts/game-history-review';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { actorUi } from '@libs/harness-ts/actor-ui';
+import type { actorUi } from '@libs/harness-ts/actor-ui';
 import { openConformanceHarness } from './conformance-world';
+import { openReplay } from './open-replay';
 
 async function comparison(ui: Awaited<ReturnType<typeof actorUi>>) {
   await ui.get('game-history-board-review-shots').tap();
@@ -41,9 +40,7 @@ test('Battleship history compares public shots only up to the displayed move', a
     throw new Error('Expected completed Battleship game');
   const shots: readonly string[] = current.moves.map((move) => move.san);
   expect(shots).toEqual(game.fixtures.firstSideVictoryLabels);
-  await s.apply(openGameHistory, 'alice');
-  await s.apply(openGameHistoryRecord, 'alice');
-  const ui = await s.read(actorUi, 'alice');
+  const ui = await openReplay(s, 'alice');
   const first = ui.get('game-history-review-first');
   const summary = ui.get('game-history-review-move');
   await first.tap();

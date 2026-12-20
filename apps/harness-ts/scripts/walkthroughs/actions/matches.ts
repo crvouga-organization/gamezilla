@@ -5,7 +5,11 @@ import type {
   Plan,
   Player,
 } from '@libs/walkthrough-harness-ts/director';
-import { blockedPool } from '@pkgs/experience-harness-ts/catalog';
+import {
+  blockedPool,
+  journey,
+  spaceRoutes,
+} from '@pkgs/experience-harness-ts/catalog';
 import {
   chessMatch,
   duels,
@@ -14,6 +18,7 @@ import {
 } from '@pkgs/experience-harness-ts/chess';
 import { expect } from '@playwright/test';
 import { playLine } from './chess-line';
+import { find } from './games';
 import { accounts, friends, privacy } from './people';
 import { formMatch, host, queue } from './play';
 import { hosting } from './variants';
@@ -279,6 +284,22 @@ async function firstMove(d: Director) {
   );
 }
 export const matches: Plan[] = [
+  {
+    spec: journey({
+      id: 'four-clock',
+      title: 'Four players choose the same clock',
+      description:
+        'Four Quoridor players choose 5+0 and join one match with distinct seats.',
+      features: ['matchmaking', 'games'],
+      roles: ['Host', 'Second host', 'Third host', 'Fourth host'],
+      states: ['eligible', 'waiting', 'matched'],
+      routes: spaceRoutes,
+      sources: ['games/four-seat-clock-choices'],
+    }),
+    async perform(d) {
+      await find(d, 'quoridor-four', 'quoridor');
+    },
+  },
   { spec: chessMatch(duels.newOpponent), perform: newOpponent },
   { spec: chessMatch(duels.rematch), perform: rematch },
   { spec: chessMatch(duels.review), perform: review },
