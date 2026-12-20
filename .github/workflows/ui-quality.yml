@@ -389,92 +389,34 @@ jobs:
   ui-quality-comment:
     name: ui-quality:comment
     needs: [ui-quality-prepare, ui-quality-report]
-    if: >-
-      always() && !cancelled() && needs.ui-quality-report.result != 'skipped' &&
-      ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'workflow_dispatch' && inputs.pr_number != ''))
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.pr_number != ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 2
     permissions:
-      actions: read # download the UI report artifact for this run
-      contents: write # publish comparison PNGs on the PR evidence branch
-      pull-requests: read # identify existing report comments on pull requests
-      issues: write # post or update the UI report comment on the PR
+      actions: read # read the workflow deadline
+      issues: write # publish only a trusted run link without checking out code
     env:
-      UICLIP_PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+      UICLIP_PR_NUMBER: ${{ inputs.pr_number }}
       SHARED_STARTED: ${{ needs.ui-quality-prepare.outputs.started }}
     steps:
       - *budget
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ui-quality-report-${{ github.run_id }}-${{ github.run_attempt }}
-          path: report
-      - name: Publish comparison PNGs to an isolated evidence branch
-        id: images
-        run: |
-          set -euo pipefail
-          [[ "$UICLIP_PR_NUMBER" =~ ^[0-9]+$ ]]
-          [[ -s report/comparisons/comparison.md ]] || exit 0
-          ref="refs/heads/ui-evidence/pr-$UICLIP_PR_NUMBER"
-          mkdir evidence
-          for file in report/comparisons/{before,after}-[1-4].png; do
-            [[ -f "$file" && ! -L "$file" ]]
-            cp "$file" evidence/
-          done
-          cd evidence
-          git init -q
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          gh auth setup-git
-          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
-          parent=()
-          if [[ -n "$(git ls-remote --heads origin "$ref")" ]]; then
-            git fetch --depth=1 origin "$ref"
-            parent=(-p FETCH_HEAD)
-          fi
-          git add -- *.png
-          sha=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "UI comparisons for PR #$UICLIP_PR_NUMBER, run $GITHUB_RUN_ID")
-          git push origin "$sha:$ref"
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - name: Post UI quality report comment on PR
-        if: "!cancelled() && (steps.images.outcome == 'success' || steps.images.outcome == 'failure')"
+        id: comment
         env:
-          IMAGE_SHA: ${{ steps.images.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           [[ "$UICLIP_PR_NUMBER" =~ ^[0-9]+$ ]]
-          comment_file="report/pr-comment.md"
-          test -s "$comment_file"
           marker="<!-- uiclip-ui-quality-report -->"
           body_file="$RUNNER_TEMP/uiclip-pr-comment.md"
           {
             printf '%s\n' "$marker"
-            if [[ -n "$IMAGE_SHA" ]]; then
-              root="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$IMAGE_SHA"
-              sed -E "s@\(\./((before|after)-[1-4]\.png)\)@($root/\1?raw=true)@g" report/comparisons/comparison.md
-              printf '\n'
-            elif [[ -s report/comparisons/comparison.md ]]; then
-              echo 'Screenshot publication failed. See the comparisons folder in the report artifact.'
-            else
-              echo 'No changed, same-size screenshot pairs with comparable main scores were available.'
-            fi
-            head -c 54000 "$comment_file"
+            printf '%s' 'The UI quality report and thumbnails are attached to the workflow run.'
             printf '\n\n_CI Run: %s/%s/actions/runs/%s_\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
           } > "$body_file"
-          cat "$body_file" >> "$GITHUB_STEP_SUMMARY"
-          comment_api() {
-            local errors="$RUNNER_TEMP/comment-errors"
-            gh api "$@" 2>"$errors" && return 0
-            cat "$errors" >&2
-            if grep -Fq 'Resource not accessible by integration (HTTP 403)' "$errors"; then
-              echo "::warning::GitHub denied PR comments. The UI report is in the job summary and report artifact." >&2
-              return 2
-            fi
-            return 1
-          }
-          existing_id=$(comment_api "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments?per_page=100" --jq "first(.[] | select(.user.login == \"github-actions[bot]\" and ((.body // \"\") | contains(\"$marker\"))) | .id) // empty") || { [[ $? == 2 ]] && exit 0; exit 1; }
+          existing_id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments?per_page=100" --jq "first(.[] | select(.user.login == \"github-actions[bot]\" and ((.body // \"\") | contains(\"$marker\"))) | .id) // empty")
           if [[ -n "$existing_id" ]]; then
-            comment_api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing_id" -F "body=@$body_file" > /dev/null || [[ $? == 2 ]]
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing_id" -F "body=@$body_file" > /dev/null
           else
-            comment_api -X POST "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments" -F "body=@$body_file" > /dev/null || [[ $? == 2 ]]
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$UICLIP_PR_NUMBER/comments" -F "body=@$body_file" > /dev/null
           fi

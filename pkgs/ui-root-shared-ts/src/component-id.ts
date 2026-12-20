@@ -90,7 +90,6 @@ export function componentIdsEnabled(
 
 export const COMPONENT_IDS_ENABLED = componentIdsEnabled(import.meta.env);
 
-// componentIdsEnabled already returns false when VITE_TEST_HOOKS is '0'.
 export const TEST_PROBES_ENABLED = COMPONENT_IDS_ENABLED;
 
 export function componentId(name: string): string | undefined {
