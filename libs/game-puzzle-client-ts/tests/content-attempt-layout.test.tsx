@@ -403,7 +403,7 @@ test('a position that cannot be opened points at Progress for another one', () =
   mount(390, 'attempt', { unopenable: true });
   expect(screen.queryByTestId('player')).toBeNull();
   expect(
-    screen.getByText(/Choose another kept continuation under Progress/)
+    screen.getByText(/Open Progress to choose another saved position/)
   ).toBeDefined();
   cleanup();
   mount(390, 'attempt', { unopenable: true, unreadable: true });

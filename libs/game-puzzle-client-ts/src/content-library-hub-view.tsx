@@ -4,6 +4,7 @@ import {
   ContentKindChip,
   ContentRowCaption,
 } from '@libs/puzzle-publication-client-ts/content-chips';
+import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Publication } from '@pkgs/ui-records-client-ts/library';
 import { Continuation } from '@pkgs/ui-records-client-ts/listing';
@@ -54,8 +55,13 @@ function PackSolved(props: {
   scope: 'item' | 'sequence';
 }): JSX.Element {
   const { t } = useLingui();
+  const started = () =>
+    props.progress.completed > 0 ||
+    props.progress.segments?.includes('current') === true;
   const label = () =>
-    t`${props.progress.completed} of ${props.progress.total} solved`;
+    started()
+      ? t`${props.progress.completed} of ${props.progress.total} solved`
+      : plural(props.progress.total, { one: '# puzzle', other: '# puzzles' });
   return (
     <Section purpose="sequence">
       <Phrase
@@ -65,15 +71,17 @@ function PackSolved(props: {
       >
         {label()}
       </Phrase>
-      <Progress
-        scope={props.scope}
-        state={isComplete(props.progress) ? 'completed' : 'active'}
-        name={label()}
-        fraction={props.progress.completed / props.progress.total}
-        segments={
-          props.scope === 'sequence' ? props.progress.segments : undefined
-        }
-      />
+      <Show when={started()}>
+        <Progress
+          scope={props.scope}
+          state={isComplete(props.progress) ? 'completed' : 'active'}
+          name={label()}
+          fraction={props.progress.completed / props.progress.total}
+          segments={
+            props.scope === 'sequence' ? props.progress.segments : undefined
+          }
+        />
+      </Show>
     </Section>
   );
 }
@@ -291,6 +299,36 @@ function StarterPacks(props: { view: View }): JSX.Element {
   );
 }
 
+function NothingPublished(props: { view: View }): JSX.Element {
+  const { t } = useLingui();
+  const title = () => t`No published puzzles yet`;
+  return (
+    <Show
+      when={props.view.createDenial === undefined}
+      fallback={
+        <Empty
+          scope="page"
+          subject="books"
+          title={title()}
+          body={t`Puzzles and packs other people publish appear here.`}
+        />
+      }
+    >
+      <Empty
+        scope="page"
+        subject="books"
+        title={title()}
+        body={t`Puzzles and packs other people publish appear here. You can make the first one.`}
+        action={{
+          label: t`Build a puzzle`,
+          onClick: () => props.view.onOpen({ screen: 'creations' }),
+          dataSet: { testid: 'content-library-build-first' },
+        }}
+      />
+    </Show>
+  );
+}
+
 function PublishedPacks(props: { view: View }): JSX.Element {
   const { t } = useLingui();
   const ids = () => props.view.published.map((entry) => entry.id);
@@ -302,14 +340,7 @@ function PublishedPacks(props: { view: View }): JSX.Element {
   return (
     <Show
       when={!nothingToShow()}
-      fallback={
-        <Empty
-          scope="page"
-          subject="books"
-          title={t`No published puzzles yet`}
-          body={t`Puzzles and packs other people publish appear here.`}
-        />
-      }
+      fallback={<NothingPublished view={props.view} />}
     >
       <Section
         purpose="workflow"

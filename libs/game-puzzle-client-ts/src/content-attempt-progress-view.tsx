@@ -104,12 +104,51 @@ function PackPlace(props: { pack: ContentAttemptPack }): JSX.Element {
 function PackTrack(props: { pack: ContentAttemptPack }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Progress
-      scope="item"
-      name={t`Puzzle ${props.pack.position} of ${props.pack.total}`}
-      fraction={props.pack.position / Math.max(1, props.pack.total)}
-      dataSet={{ testid: 'puzzle-attempt-pack-track' }}
-    />
+    <>
+      <Progress
+        scope="item"
+        name={t`Puzzle ${props.pack.position} of ${props.pack.total}`}
+        fraction={props.pack.position / Math.max(1, props.pack.total)}
+        segments={props.pack.segments}
+        dataSet={{ testid: 'puzzle-attempt-pack-track' }}
+      />
+      <Show when={props.pack.solved !== undefined}>
+        <Narrative purpose="metadata" testId="puzzle-attempt-pack-solved">
+          {t`${props.pack.solved ?? 0} of ${props.pack.total} puzzles completed`}
+        </Narrative>
+      </Show>
+    </>
+  );
+}
+
+function MorePuzzles(props: {
+  readonly attempt: Pick<
+    PuzzlePackStageScreenViewProps,
+    'complete' | 'playtest' | 'pack' | 'onReturnToLibrary'
+  >;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Show
+      when={
+        props.attempt.complete &&
+        !props.attempt.playtest &&
+        (props.attempt.pack ?? null) === null
+      }
+    >
+      <Section
+        purpose="description"
+        dataSet={{ testid: 'puzzle-attempt-way-on' }}
+      >
+        <Action
+          scope="step"
+          label={t`More puzzles`}
+          task="advance"
+          run={() => props.attempt.onReturnToLibrary()}
+          dataSet={{ testid: 'content-more-puzzles' }}
+        />
+      </Section>
+    </Show>
   );
 }
 
@@ -357,6 +396,7 @@ function AttemptPanel(props: {
           {props.attempt.wayOn}
         </Section>
       </Show>
+      <MorePuzzles attempt={props.attempt} />
       <AttemptBookmark attempt={props.attempt} />
       <AttemptFigures attempt={props.attempt} />
       <AttemptStars attempt={props.attempt} />
@@ -379,9 +419,10 @@ function AttemptPanel(props: {
 }
 
 /**
- * `progress`: where the attempt stands (its place in its pack and the way
- * on, the game's figures, the save status, the completion), then the
- * earlier positions kept for it, and the way back to the board.
+ * `progress`: where the attempt stands (its place in its pack, how much of
+ * the pack is solved and the way on, the game's figures, the save status,
+ * the completion), then the earlier positions kept for it, and the way
+ * back to the board. A solved puzzle on its own leads on to more puzzles.
  */
 export function ContentAttemptProgressView(props: {
   view: PuzzlePackStageScreenViewProps;
@@ -395,7 +436,7 @@ export function ContentAttemptProgressView(props: {
       <Action
         scope="step"
         purpose="alternative"
-        label={t`Done`}
+        label={t`Back to puzzle`}
         task="return-to-board"
         run={() => props.view.onOpen({ screen: 'attempt' })}
         dataSet={{ testid: 'content-return-board' }}

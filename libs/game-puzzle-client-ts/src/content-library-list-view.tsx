@@ -12,7 +12,11 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Empty, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  type DenialView,
+  Empty,
+  Restriction,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import {
@@ -63,7 +67,7 @@ function OwnedList(props: { view: View }): JSX.Element {
               scope="page"
               subject="books"
               title={t`Nothing built yet`}
-              body={t`Create a puzzle or a pack above. Drafts stay private until you publish them.`}
+              body={t`Create a puzzle or a pack above. Everything you make is listed here.`}
             />
           </Show>
         }
@@ -83,6 +87,16 @@ function OwnedList(props: { view: View }): JSX.Element {
   );
 }
 
+function sameWayForward(
+  create: DenialView | undefined,
+  personal: DenialView
+): boolean {
+  return (
+    create?.action !== undefined &&
+    create.action.label === personal.action?.label
+  );
+}
+
 /**
  * Build: making a new puzzle or pack, then the person's drafts and
  * publications a page at a time (or why they may not read them), and their
@@ -96,7 +110,11 @@ export function ContentCreationsView(props: { view: View }): JSX.Element {
         when={props.view.personalDenial}
         fallback={<OwnedList view={props.view} />}
       >
-        {(denial) => <Restriction denial={denial()} scope="task" />}
+        {(denial) => (
+          <Show when={!sameWayForward(props.view.createDenial, denial())}>
+            <Restriction denial={denial()} scope="task" />
+          </Show>
+        )}
       </Show>
       <ContentPlaytestsRow view={props.view} />
     </Section>
@@ -149,43 +167,46 @@ function countOf(count: number, more: boolean): string {
   return more ? `${count}+` : String(count);
 }
 
+function finishedPacks(view: View): number {
+  return view.bundledPacks.filter(
+    (pack) =>
+      pack.progress !== undefined &&
+      pack.progress.total > 0 &&
+      pack.progress.completed === pack.progress.total
+  ).length;
+}
+
 function HistoryFigures(props: { view: View }): JSX.Element {
   const { t } = useLingui();
-  const packs = () =>
-    props.view.bundledPacks.filter(
-      (pack) =>
-        pack.progress !== undefined &&
-        pack.progress.total > 0 &&
-        pack.progress.completed === pack.progress.total
-    ).length;
+  const figures = () => [
+    {
+      label: t`Solved`,
+      value: countOf(
+        attemptsDone(props.view, true).length,
+        props.view.more.attempts
+      ),
+      testId: 'content-history-solved',
+    },
+    {
+      label: t`In progress`,
+      value: countOf(
+        attemptsDone(props.view, false).length,
+        props.view.more.attempts
+      ),
+      testId: 'content-history-unfinished',
+    },
+    {
+      label: t`Packs finished`,
+      value: String(finishedPacks(props.view)),
+      testId: 'content-history-packs',
+    },
+  ];
   return (
     <Summary
       state="ready"
       label={t`Your puzzle figures`}
       testId="content-history-figures"
-      figures={[
-        {
-          label: t`Solved`,
-          value: countOf(
-            attemptsDone(props.view, true).length,
-            props.view.more.attempts
-          ),
-          testId: 'content-history-solved',
-        },
-        {
-          label: t`In progress`,
-          value: countOf(
-            attemptsDone(props.view, false).length,
-            props.view.more.attempts
-          ),
-          testId: 'content-history-unfinished',
-        },
-        {
-          label: t`Packs`,
-          value: String(packs()),
-          testId: 'content-history-packs',
-        },
-      ]}
+      figures={figures()}
     />
   );
 }
@@ -342,27 +363,38 @@ function HistorySearch(props: { view: View }): JSX.Element {
 /**
  * History and stats: the person's figures, then what they left unfinished
  * (each row opening at the move they left it) and what they solved (each
- * to play again), a page at a time.
+ * to play again), a page at a time. With nothing played the figures stay
+ * away: the empty state says what will appear and leads to the puzzles,
+ * and while the first rows arrive there is one spinner, never zeros.
  */
 export function ContentHistoryView(props: { view: View }): JSX.Element {
   const { t } = useLingui();
+  const nothingPlayed = () =>
+    props.view.attempts.length === 0 &&
+    !props.view.more.attempts &&
+    !props.view.syncing;
   return (
     <Section purpose="chapter" dataSet={{ testid: 'content-library-history' }}>
-      <HistoryFigures view={props.view} />
       <Show
-        when={props.view.attempts.length > 0}
+        when={!nothingPlayed()}
         fallback={
-          <Show when={!props.view.more.attempts && !props.view.syncing}>
-            <Empty
-              scope="page"
-              subject="history"
-              title={t`Nothing played yet`}
-              body={t`Puzzles you play wait here at the move you left them, and the ones you solve are kept.`}
-            />
-          </Show>
+          <Empty
+            scope="page"
+            subject="history"
+            title={t`Nothing played yet`}
+            body={t`Puzzles you play wait here at the move you left them, and the ones you solve are kept.`}
+            action={{
+              label: t`Play puzzles`,
+              onClick: () => props.view.onOpen({ screen: 'packs' }),
+              dataSet: { testid: 'content-history-play' },
+            }}
+          />
         }
       >
-        <HistorySearch view={props.view} />
+        <Show when={props.view.attempts.length > 0}>
+          <HistoryFigures view={props.view} />
+          <HistorySearch view={props.view} />
+        </Show>
       </Show>
       <Continuation
         page={{
@@ -394,6 +426,11 @@ export function ContentLibraryPlaytestsView(props: {
           subject="puzzle"
           title={t`No playtests yet`}
           body={t`Start a playtest from a draft's Publish screen. Practice runs don't count toward your progress.`}
+          action={{
+            label: t`Open your drafts`,
+            onClick: () => props.view.onOpen({ screen: 'creations' }),
+            dataSet: { testid: 'content-playtests-drafts' },
+          }}
         />
       }
     />

@@ -18,8 +18,11 @@ import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content'
 import { createMemo } from 'solid-js';
 import type {
   AttemptFigure,
+  ContentAttemptPack,
   ContentAttemptSummary,
 } from './puzzle-pack-stage-screen-view';
+
+type IndexedPack = NonNullable<ReturnType<typeof indexedPackProgress>>;
 
 export function summaryOf(
   attempt: Pick<ContentAttempt, 'id' | 'source_id' | 'pack_revision_id'>,
@@ -33,6 +36,19 @@ export function summaryOf(
     title: text.title(source),
     difficulty: source?.difficulty ?? '',
     description: text.description(source),
+  };
+}
+
+function packStanding(
+  pack: Pick<IndexedPack, 'items' | 'total' | 'completedCount'>,
+  at: number
+): Pick<ContentAttemptPack, 'solved' | 'segments'> {
+  if (pack.items.length !== pack.total) return {};
+  return {
+    solved: pack.completedCount,
+    segments: pack.items.map((item, index) =>
+      item.status === 'completed' ? 'done' : index === at ? 'current' : 'open'
+    ),
   };
 }
 
@@ -64,6 +80,7 @@ export function useAttemptPack(
             title: text.title(edition),
             position: at + 1,
             total,
+            ...packStanding(current, at),
           };
     if (!solved()) return { heading, next: null, complete: false };
     const unfinished = (item: (typeof items)[number]) =>

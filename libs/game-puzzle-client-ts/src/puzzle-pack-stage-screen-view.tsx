@@ -20,6 +20,7 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
   Activity,
+  type ProgressSegmentState,
   useSpaceSessionStatus,
 } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
@@ -56,6 +57,8 @@ export type ContentAttemptPack = {
   readonly title: string;
   readonly position: number;
   readonly total: number;
+  readonly solved?: number | undefined;
+  readonly segments?: readonly ProgressSegmentState[] | undefined;
 };
 
 export type AttemptFigure = {
@@ -300,15 +303,15 @@ function Unopenable(props: {
         when={props.attempt.unreadable === true}
         fallback={
           <Trans>
-            This saved position cannot be opened. Choose another kept
-            continuation under Progress, or restart. Your earlier attempt stays
-            saved.
+            This saved position cannot be opened. Open Progress to choose
+            another saved position, or restart the puzzle. What you played
+            before stays saved.
           </Trans>
         }
       >
         <Trans>
-          This puzzle cannot be opened. Your attempt stays saved. Return to the
-          library to choose another puzzle.
+          This puzzle cannot be opened. Your progress stays saved. Go back to
+          choose another puzzle.
         </Trans>
       </Show>
     </Alert>
@@ -523,7 +526,7 @@ function AttemptProgress(props: {
       purpose="report"
       route="puzzle-pack-stage-progress"
       title={props.attempt.attempt.title}
-      description={t`Where this attempt stands`}
+      description={t`Your progress`}
       dataSet={attemptDataSet(props.attempt)}
     >
       <AttemptAlerts attempt={props.attempt} />
@@ -605,8 +608,10 @@ function AttemptDenied(props: {
  * puzzle's title and difficulty, what it asks, the game's player on the
  * saved position, the save status as its one status line, undo, redo and
  * restart, and one control onward. `progress` is where the attempt stands:
- * its place in its pack and the next puzzle, the game's figures, the save
- * status, the completion, and the kept positions. A change that was not
+ * its place in its pack (each puzzle solved, this one or not yet, and how
+ * many are solved) and the next puzzle, or more puzzles once a puzzle on
+ * its own is solved, the game's figures, the save status, the completion,
+ * and the kept positions. A change that was not
  * saved and rules this app lacks are said on both — or loading, denied,
  * gone and not-on-this-device states. Player, commands and dialogs arrive as slots.
  */
