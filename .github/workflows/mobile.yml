@@ -1,12 +1,11 @@
 name: Mobile
-run-name: "Mobile · ${{ github.event_name == 'pull_request' && format('pr #{0}', github.event.pull_request.number) || github.event_name == 'push' && 'push' || 'manual' }}"
+run-name: "Mobile · ${{ github.event_name == 'pull_request' && format('pr #{0}', github.event.pull_request.number) || github.event_name == 'schedule' && 'schedule' || github.event_name == 'push' && 'push' || 'manual' }}"
 on:
+  schedule:
+    - cron: '7 10 * * *'
   pull_request:
     paths:
       - 'apps/product-client-ts/android/**'
-      - 'apps/product-client-ts/ios/**'
-      - 'pkgs/auth-inhouse-harness-ts/tests/ios-oauth-server.ts'
-      - 'pkgs/auth-inhouse-harness-ts/tests/simulated-google.ts'
       - 'apps/product-client-ts/src/wall-capacitor.ts'
       - 'apps/product-client-ts/src/load-platform-ports.ts'
       - 'pkgs/device-capacitor-client-ts/**'
@@ -57,7 +56,7 @@ env:
 jobs:
   mobile-android:
     name: mobile:android
-    if: github.event_name != 'workflow_dispatch' || !inputs.testflight_only
+    if: github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || !inputs.testflight_only)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency:
@@ -96,10 +95,11 @@ jobs:
           retention-days: 3
   mobile-ios:
     name: mobile:ios
+    if: github.event_name != 'pull_request'
     runs-on: xcode-27
     timeout-minutes: 25
     concurrency:
-      group: mobile-ios-${{ github.event.pull_request.number || github.ref }}
+      group: mobile-ios-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
       - name: Start iOS phase log
@@ -228,7 +228,7 @@ jobs:
   mobile-play:
     name: mobile:play
     needs: mobile-android
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: mobile-internal
@@ -289,7 +289,7 @@ jobs:
   mobile-testflight:
     name: mobile:testflight
     needs: mobile-ios
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: xcode-27
     timeout-minutes: 20
     environment: mobile-internal
