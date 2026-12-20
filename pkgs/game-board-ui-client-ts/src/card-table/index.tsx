@@ -265,6 +265,11 @@ function Trick(props: {
   );
 }
 
+function handCardName(card: CardTableHandCard): string {
+  if (card.points === undefined) return spokenName(card);
+  return `${card.rank} ${card.points.mark}, ${card.label}, ${card.points.label}`;
+}
+
 function HandCardFace(props: { card: CardTableHandCard }): JSX.Element {
   return (
     <>
@@ -327,9 +332,7 @@ function HandCard(props: HandCardProps): JSX.Element {
       data-suit={card().suit}
       data-testid={props.hand.cardTestId(card().id)}
       data-card={card().id}
-      aria-label={[spokenName(card()), card().points?.label]
-        .filter(Boolean)
-        .join(', ')}
+      aria-label={handCardName(card())}
       aria-pressed={ariaBoolean(card().selected ?? undefined)}
       aria-disabled={ariaBoolean(!card().enabled)}
       aria-describedby={props.hand.reasonId(

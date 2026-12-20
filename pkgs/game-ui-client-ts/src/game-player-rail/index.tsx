@@ -153,6 +153,15 @@ function createChipSlots(props: GamePlayerChipProps): ChipSlots {
   return { tags, nameTag, trailing, hasSubline };
 }
 
+function swatchName(
+  mark: string | undefined,
+  label: string | undefined
+): string | undefined {
+  if (!mark || !/[\p{L}\p{N}]/u.test(mark) || label?.includes(mark))
+    return label;
+  return [label, mark].filter(Boolean).join(' ');
+}
+
 function ChipFace(props: {
   readonly chip: GamePlayerChipProps;
   readonly slots: ChipSlots;
@@ -168,7 +177,10 @@ function ChipFace(props: {
         >
           <Show when={props.chip.swatch}>
             {(look) => (
-              <GameSeatSwatch look={look()} label={props.chip.swatchLabel} />
+              <GameSeatSwatch
+                look={look()}
+                label={swatchName(look().mark, props.chip.swatchLabel)}
+              />
             )}
           </Show>
           <span

@@ -23,7 +23,11 @@ export function lockTimeoutSql(): Sql<void> {
 
 export function isLockTimeoutError(err: unknown): boolean {
   if (typeof err === 'object' && err !== null) {
-    if (Reflect.get(err, 'code') === '55P03') return true;
+    for (const key of ['sqlState', 'sqlstate', 'code', 'errno']) {
+      const state: unknown = Reflect.get(err, key);
+      if (typeof state === 'string' && /^[A-Z0-9]{5}$/.test(state))
+        return state === '55P03';
+    }
   }
   const message = err instanceof Error ? err.message : String(err);
   return /lock timeout|could not obtain lock/i.test(message);
@@ -34,10 +38,25 @@ async function rowsUpTo(
   table: string,
   cap: number
 ): Promise<number> {
+  await tx.run(sql`LOCK TABLE ${ident(table)} IN SHARE ROW EXCLUSIVE MODE`);
   const rows = await tx.query<{ n: number | string }>(
     sql`SELECT count(*)::int AS n FROM (SELECT 1 FROM ${ident(table)} LIMIT ${cap}) capped`
   );
-  return Number(rows[0]?.n ?? 0);
+  const count = rows[0]?.n;
+  if (
+    rows.length !== 1 ||
+    !(
+      typeof count === 'number' ||
+      (typeof count === 'string' && /^(0|[1-9][0-9]*)$/.test(count))
+    ) ||
+    !Number.isSafeInteger(Number(count)) ||
+    Number(count) < 0
+  ) {
+    throw new Error(
+      `db-schema refused rewrite: invalid row count for ${table}`
+    );
+  }
+  return Number(count);
 }
 
 export async function assertLockBudget(

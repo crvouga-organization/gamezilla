@@ -11,6 +11,12 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { chessCompanion } from '../src/chess-companion';
+import {
+  ACCOMPANIED_MOVES,
+  chessStoryMoves,
+  FOLLOWED_MOVES,
+  REVIEWED_MOVES,
+} from '../src/chess-companion-demo.example';
 import { praiseRemarks } from '../src/chess-live-praise';
 import { slipRemarks } from '../src/chess-live-slips';
 import { ChessReviewer } from '../src/chess-review-lines';
@@ -24,9 +30,8 @@ function reviewed(
   viewer: GameSide | null,
   from = 0
 ): MoveVerdict[] {
-  const { rules } = chessTurnGame;
   const reviewer = chessCompanion.review({
-    moves: rules.moves(rules.initial(), '', actions),
+    moves: chessStoryMoves(actions),
     viewer,
     from,
   });
@@ -98,10 +103,7 @@ describe('what is worth saying during a game', () => {
   });
 
   test('every line fits the bubble', () => {
-    const { rules } = chessTurnGame;
-    const positions = rules
-      .moves(rules.initial(), '', SCHOLARS_MATE)
-      .map((move) => move.before);
+    const positions = chessStoryMoves(SCHOLARS_MATE).map((move) => move.before);
     const said = [
       chessCompanion.greet({}),
       ...reviewed(SCHOLARS_MATE, 'white').flatMap(({ remarks }) => remarks),

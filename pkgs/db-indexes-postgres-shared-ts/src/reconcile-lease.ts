@@ -32,7 +32,14 @@ export function createLeaseStore(
 ): LeaseStore {
   let ready: Promise<void> | null = null;
   const ensureTable = (): Promise<void> => {
-    ready ??= reconcilePostgresSchema(client, reconcileLeaseSchema, dbScope);
+    ready ??= reconcilePostgresSchema(
+      client,
+      reconcileLeaseSchema,
+      dbScope
+    ).catch((error: unknown) => {
+      ready = null;
+      throw error;
+    });
     return ready;
   };
   return {

@@ -35,13 +35,16 @@ function useSpaceListComplete(enabled: Accessor<boolean>): Accessor<boolean> {
   const [complete, setComplete] = createSignal(
     SpacesList.isLoaded?.() ?? false
   );
-  createEffect(enabled, (active) => {
-    if (!active || complete()) return;
-    const settled = (): void => {
-      setComplete(true);
-    };
-    void preloadSpacesList().then(settled, settled);
-  });
+  createEffect(
+    () => enabled() && !complete(),
+    (needed) => {
+      if (!needed) return;
+      const settled = (): void => {
+        setComplete(true);
+      };
+      void preloadSpacesList().then(settled, settled);
+    }
+  );
   return complete;
 }
 

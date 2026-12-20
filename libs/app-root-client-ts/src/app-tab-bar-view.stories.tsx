@@ -142,7 +142,7 @@ export const MultipleLiveSpaces: Story = {
         <Resume
           title="4 live spaces"
           detail="Chess and 3 others"
-          label="Show your 4 live spaces"
+          label="Show your 4 live spaces Chess and 3 others"
           open={fn()}
         />
       }

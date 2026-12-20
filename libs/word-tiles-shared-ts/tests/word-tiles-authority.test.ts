@@ -136,10 +136,14 @@ describe('blanks and short bags', () => {
     expect(result.position.board[7 * 15 + 7]).toBe('a');
   });
   test('a short bag refills only what it holds', async () => {
-    const hidden = hiddenWith({ racks: ['CATAAAA', 'EEEEEEE'], bagSize: 2 });
+    const hidden = hiddenWith({
+      racks: ['CATAAAA', 'EEEEEEE'],
+      bagSize: 2,
+      board: 'S',
+    });
     const [c, a, t] = present(hidden.racks[0], 'hidden.racks[0]');
     const result = await accepted(
-      positionFor(hidden),
+      positionFor(hidden, { board: boardWith([['j8', 'across', 'S']]) }),
       hidden,
       `play:${at('g8', present(c, 'c'))}.${at('h8', present(a, 'a'))}.${at('i8', present(t, 't'))}`
     );
@@ -229,7 +233,11 @@ describe('scoreless endings', () => {
 
 describe('going out', () => {
   test('emptying the rack with an empty bag ends the game and takes the others’ racks', async () => {
-    const hidden = hiddenWith({ racks: ['AT', 'QZ', 'EE'], bagSize: 0 });
+    const hidden = hiddenWith({
+      racks: ['AT', 'QZ', 'EE'],
+      bagSize: 0,
+      board: 'C',
+    });
     const [a, t] = present(hidden.racks[0], 'hidden.racks[0]');
     const position = positionFor(hidden, {
       board: boardWith([['h7', 'down', 'C']]),
@@ -251,4 +259,26 @@ describe('going out', () => {
       ({ position, hidden } = await accepted(position, hidden, 'pass'));
     expect(position.scores).toEqual([-7, -7]);
   });
+});
+
+test('persisted board letters, multiplicities and assigned blanks must match the hidden inventory', async () => {
+  const loaded = await words;
+  const racks = ['AAAAAAA', 'EEEEEEE'];
+  const withBoard = (letters: string) => boardWith([['g8', 'across', letters]]);
+  const hidden = hiddenWith({ racks, board: 'CAT' });
+  const attempt = (board: string, state: HiddenState) =>
+    resolveProposal(
+      encodePosition({ ...positionFor(state), board: withBoard(board) }),
+      'pass',
+      encodeHidden(state),
+      loaded
+    );
+  for (const board of ['DOG', 'CAA', 'CaT', 'CA', 'CATS'])
+    expect(() => attempt(board, hidden)).toThrow('unreadable hidden state');
+  expect(
+    attempt('CAT', { ...hidden, board: [...hidden.board].reverse() }).ok
+  ).toBe(true);
+  const assigned = hiddenWith({ racks, board: 'C?T' });
+  expect(attempt('CaT', assigned).ok).toBe(true);
+  expect(() => attempt('CAT', assigned)).toThrow('unreadable hidden state');
 });

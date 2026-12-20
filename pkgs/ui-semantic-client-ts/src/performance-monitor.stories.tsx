@@ -59,7 +59,7 @@ function body(canvasElement: HTMLElement) {
 
 async function expand(canvasElement: HTMLElement): Promise<void> {
   const toggle = await body(canvasElement).findByRole('button', {
-    name: 'Performance monitor',
+    name: /^Performance monitor FPS .+ INP .+ maxLT .+$/,
   });
   await userEvent.click(toggle);
 }

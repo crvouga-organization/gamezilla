@@ -45,29 +45,55 @@ function installMutation(id: string, mutants: readonly Mutant[]): void {
   });
 }
 
+function completeRun(log: string): boolean {
+  return (
+    /^Ran [1-9]\d* tests? across 1 file\./m.test(log) &&
+    !/^ +[1-9]\d* (skip|todo|errors?)$/m.test(log) &&
+    !/timed out|Unhandled error|SyntaxError:|Cannot find module|error: Could not resolve/i.test(
+      log
+    )
+  );
+}
+
+function injectedOnce(log: string, id: string): boolean {
+  const injected = log.match(/^Injected .*$/gm);
+  return injected?.length === 1 && injected[0] === 'Injected ' + id;
+}
+
+export function failedTestRun(status: number | null, output: string): boolean {
+  const log = Bun.stripANSI(output);
+  return (
+    status === 1 &&
+    completeRun(log) &&
+    /^\(fail\) .+/m.test(log) &&
+    /^ +[1-9]\d* fail$/m.test(log)
+  );
+}
+
 export function detected(
   status: number | null,
   log: string,
   mutant: Pick<Mutant, 'id' | 'evidence'>
 ): boolean {
   return (
-    status === 1 &&
-    log.split('\n').includes('Injected ' + mutant.id) &&
+    failedTestRun(status, log) &&
+    injectedOnce(log, mutant.id) &&
     mutant.evidence.test(log) &&
-    /^\(fail\) /m.test(log) &&
-    /^ +[1-9]\d* fail$/m.test(log) &&
-    /error: expect\(|Matcher error:|Counterexample:/.test(log) &&
-    !/timed out|Unhandled error|SyntaxError:|Cannot find module/i.test(log)
+    /error: expect\(|Matcher error:|Counterexample:/.test(log)
+  );
+}
+
+function cleanRun(status: number | null, log: string): boolean {
+  return (
+    status === 0 &&
+    completeRun(log) &&
+    /^ +[1-9]\d* pass$/m.test(log) &&
+    /^ +0 fail$/m.test(log)
   );
 }
 
 export function baselinePassed(status: number | null, log: string): boolean {
-  return (
-    status === 0 &&
-    /^ +[1-9]\d* pass$/m.test(log) &&
-    /^ +0 fail$/m.test(log) &&
-    !/^Injected |^ +[1-9]\d* (skip|todo)$/m.test(log)
-  );
+  return cleanRun(status, log) && !/^Injected /m.test(log);
 }
 
 function bunTest(campaign: Campaign, testFile: string, mutant?: Mutant): void {
@@ -97,10 +123,25 @@ function bunTest(campaign: Campaign, testFile: string, mutant?: Mutant): void {
   );
   const log = result.stderr ?? '';
   if (result.error) throw result.error;
+  if (result.signal)
+    throw new Error(
+      testFile + ' terminated with ' + result.signal + '\n' + log.slice(-3000)
+    );
+  verifyEvidence(result.status, log, testFile, mutant);
+}
+
+function verifyEvidence(
+  status: number | null,
+  log: string,
+  testFile: string,
+  mutant?: Mutant
+): void {
+  if (mutant && cleanRun(status, log) && injectedOnce(log, mutant.id))
+    throw new Error('Surviving mutation ' + mutant.id + ' in ' + testFile);
   if (
     mutant === undefined
-      ? baselinePassed(result.status, log)
-      : detected(result.status, log, mutant)
+      ? baselinePassed(status, log)
+      : detected(status, log, mutant)
   )
     return;
   throw new Error(
@@ -108,28 +149,56 @@ function bunTest(campaign: Campaign, testFile: string, mutant?: Mutant): void {
       ' failed evidence check for ' +
       testFile +
       ' (' +
-      String(result.signal ?? result.status) +
+      String(status) +
       ')\n' +
       log.slice(-3000)
   );
 }
 
-export function runMutations(campaign: Campaign): void {
-  const { mutants, entry } = campaign;
+function validateMutants(mutants: readonly Mutant[]): void {
   if (
     !mutants.length ||
+    mutants.some((m) => !m.id.trim()) ||
     new Set(mutants.map((m) => m.id)).size !== mutants.length
   )
     throw new Error('Expected a nonempty set of unique mutation IDs');
-  if (!entry.main) {
-    const selected = process.env['TEST_MUTANT'];
-    if (selected) installMutation(selected, mutants);
-    return;
+  const edits = new Set<string>();
+  for (const { file, find, replace } of mutants) {
+    const edit = JSON.stringify([file, find, replace]);
+    if (!find || find === replace || edits.has(edit))
+      throw new Error('Expected distinct source changes in ' + file);
+    edits.add(edit);
   }
+}
+
+export function verifyMutations(campaign: Campaign): ReadonlySet<string> {
+  const { mutants } = campaign;
+  validateMutants(mutants);
+  const killed = new Set<string>();
   for (const file of new Set(mutants.map((item) => item.test)))
     bunTest(campaign, file);
   for (const mutant of mutants) {
     bunTest(campaign, mutant.test, mutant);
+    killed.add(mutant.id);
     process.stdout.write('killed  ' + mutant.id + '\n');
   }
+  const root = new URL('../../../', import.meta.url).href;
+  if (!campaign.entry.url.startsWith(root))
+    throw new Error('Unexpected campaign outside repository');
+  const origin = campaign.entry.url.slice(root.length);
+  process.stdout.write(
+    'MUTATION_EVIDENCE ' +
+      JSON.stringify({ origin, total: mutants.length, killed: [...killed] }) +
+      '\n'
+  );
+  return killed;
+}
+
+export function runMutations(campaign: Campaign): void {
+  if (campaign.entry.main) {
+    verifyMutations(campaign);
+    return;
+  }
+  const selected = process.env['TEST_MUTANT'];
+  if (selected) installMutation(selected, campaign.mutants);
 }

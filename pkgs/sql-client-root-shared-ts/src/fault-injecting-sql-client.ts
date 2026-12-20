@@ -82,8 +82,8 @@ function createFaultClient(
       gate(() => inner.query(query)),
     run: (query) => gate(() => inner.run(query)),
     prepare: (query) => wrapPrepared(gate, inner.prepare(query)),
-    transaction: (body) =>
-      gate(() => inner.transaction((tx) => body(wrapTx(gate, tx)))),
+    transaction: (body, mode) =>
+      gate(() => inner.transaction((tx) => body(wrapTx(gate, tx)), mode)),
     resetDatabase: () => {
       state.resets += 1;
       return gate(() => Promise.resolve());

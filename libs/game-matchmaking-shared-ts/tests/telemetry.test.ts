@@ -31,7 +31,7 @@ const game: MultiplayerGame = {
 };
 
 test.each(['5+0', 'connect-four/5+0'])(
-  'terminal telemetry is durable and logically deduplicated, with both participants pseudonymized',
+  'terminal telemetry for %s is durable and logically deduplicated, with both participants pseudonymized',
   async (timeControl) => {
     const db = SqlClientImplBunSqlite.open(':memory:');
     await db.connect();

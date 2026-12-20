@@ -7,7 +7,7 @@ export function decidePrivacyExportOwner(
   actorId: string,
   ownerId: string
 ): Decision {
-  return actorId === ownerId
+  return actorId.trim().length > 0 && actorId === ownerId
     ? decision
     : { ...decision, allowed: false, reason: 'restricted' };
 }

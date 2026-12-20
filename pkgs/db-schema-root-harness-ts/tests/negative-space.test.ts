@@ -141,6 +141,42 @@ const DANGEROUS_PLANS: readonly [
       ),
   ],
   [
+    'a non-null id with no unique primary key',
+    () =>
+      planServer(
+        declaredNotes(),
+        catalogWith(baseColumns.map((c) => ({ ...c, isPrimaryKey: false })))
+      ),
+  ],
+  [
+    'a composite key with a non-unique id',
+    () =>
+      planServer(
+        declaredNotes(),
+        catalogWith(
+          baseColumns.map((c) =>
+            c.name === 'body'
+              ? { ...c, isPrimaryKey: true, nullable: false }
+              : c
+          )
+        )
+      ),
+  ],
+  [
+    'a unique index name with no evidence of uniqueness',
+    () =>
+      planServer(
+        declaredNotes({ uniqueIndexes: ['body'] }),
+        catalogWith(baseColumns, [
+          {
+            name: fingerprintForIndexDef(['notes', 'body'], true),
+            table: 'notes',
+            columns: ['body'],
+          },
+        ])
+      ),
+  ],
+  [
     'a primary key that is nullable',
     () =>
       planServer(

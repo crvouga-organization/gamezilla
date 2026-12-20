@@ -151,6 +151,17 @@ describe('draw and rematch offered states and offline command safety', () => {
     ).toContain('2 of 4 players agreed.');
 
     view.set({ online: false, game: GAME });
+    const offers = screen.getAllByRole('button', {
+      name: 'Offer a multiplayer draw',
+    });
+    expect(offers).toHaveLength(2);
+    for (const id of ['multiplayer-offer-draw', 'multiplayer-offer-draw-now']) {
+      const action = screen.getByTestId(id);
+      expect(offers).toContain(action);
+      expect(
+        action.querySelector('[data-component="VisuallyHidden"]')
+      ).toBeNull();
+    }
     expect(
       screen.getByTestId('multiplayer-offer-draw').hasAttribute('disabled')
     ).toBe(true);
@@ -201,6 +212,11 @@ describe('rematch offered states and main controls', () => {
         rematchVotes: { agreed: 2, total: 4 },
       },
     });
+    expect(
+      within(dialog).getByRole('button', {
+        name: 'Accept the multiplayer rematch (2/4)',
+      })
+    ).toBe(within(dialog).getByTestId('multiplayer-accept-rematch'));
     expect(
       within(dialog).getByTestId('multiplayer-accept-rematch').textContent
     ).toContain('(2/4)');

@@ -266,14 +266,12 @@ function unreadBadge(count: number): string | undefined {
   return count > 99 ? '99+' : String(count);
 }
 
-const InboxUnreadContext = createContext<(() => number) | undefined>(undefined);
+const InboxUnreadContext = createContext<() => number>(() => 0);
 
 function NotificationsBadgedArt(props: IconProps): JSX.Element {
   const unread = useContext(InboxUnreadContext);
   return (
-    <BadgedIcon
-      badge={unread === undefined ? undefined : unreadBadge(unread())}
-    >
+    <BadgedIcon badge={unreadBadge(unread())}>
       <NotificationsArt size={props.size} />
     </BadgedIcon>
   );
@@ -370,13 +368,17 @@ type NavigationProps<T extends Route> = {
   | { scope: 'workspace' }
 );
 
+function inboxName(label: string, place: Place): string {
+  const badge =
+    typeof place === 'object' ? unreadBadge(place.inbox()()) : undefined;
+  return badge === undefined ? label : `${badge} ${label}`;
+}
+
 function readInboxUnread(routes: readonly Route[]): number {
-  for (const route of routes) {
-    if (typeof route.destination === 'object') {
-      return route.destination.inbox()();
-    }
-  }
-  return 0;
+  const inbox = routes.find(
+    (route) => typeof route.destination === 'object'
+  )?.destination;
+  return typeof inbox === 'object' ? inbox.inbox()() : 0;
 }
 
 export function Navigation<T extends Route>(
@@ -391,6 +393,9 @@ export function Navigation<T extends Route>(
         id: route.name,
         label: route.label,
         icon: navigationArt(route.destination),
+        get accessibleLabel() {
+          return inboxName(route.label, route.destination);
+        },
         get current() {
           return props.current(route);
         },
@@ -444,9 +449,7 @@ import { namedCommand } from './action-policy';
 function NotificationsBellIcon(props: IconProps): JSX.Element {
   const unread = useContext(InboxUnreadContext);
   return (
-    <BadgedIcon
-      badge={unread === undefined ? undefined : unreadBadge(unread())}
-    >
+    <BadgedIcon badge={unreadBadge(unread())}>
       <BellIcon size={props.size} />
     </BadgedIcon>
   );
@@ -468,13 +471,14 @@ export function Visit(props: {
   const symbol = createMemo(() => visitSymbol(props.destination));
   const inboxUnread = (): number =>
     typeof props.destination === 'object' ? props.destination.inbox()() : 0;
+  const name = () => inboxName(props.label, props.destination);
   return (
     <InboxUnreadContext value={inboxUnread}>
       <Show
         when={namedCommand('destination', mode())}
         fallback={
           <IconButton
-            label={props.label}
+            label={name()}
             onClick={props.run}
             size="lg"
             tooltip="default"
@@ -489,6 +493,7 @@ export function Visit(props: {
           intent="neutral"
           variant="ghost"
           title={props.label}
+          aria-label={name()}
           onClick={props.run}
           icon={symbol()}
           dataSet={{ testid: props.testId }}

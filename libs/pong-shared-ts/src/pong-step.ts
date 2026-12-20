@@ -295,7 +295,10 @@ export function createPongStep(
 ): SimulationStep<PongState, PongInput> {
   return (state, inputs, context) => {
     if (state.phase === 'completed') return state;
-    if (Math.abs(context.deltaMs - 1000 / config.tickRate) > 1e-9)
+    if (
+      !Number.isFinite(context.deltaMs) ||
+      Math.abs(context.deltaMs - 1000 / config.tickRate) > 1e-9
+    )
       throw new Error('Pong requires its configured fixed timestep');
     const effective = effectivePongConfig(config, state.variant);
     const paddles = movePaddles(state, inputs, effective, context);

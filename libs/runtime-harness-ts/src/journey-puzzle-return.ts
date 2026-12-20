@@ -3,6 +3,7 @@ import {
   playNextSolutionMove,
   playWrongPuzzleMove,
 } from '@libs/chess-puzzle-harness-ts/chess-actions';
+import { HARNESS_CHESS_PUZZLE_MATE_IN_2 } from '@libs/chess-puzzle-harness-ts/chess-puzzles';
 import { preparePuzzleModelPool } from '@libs/chess-puzzle-harness-ts/puzzle-model-pool';
 import {
   readLocalPuzzleStartLedger,
@@ -43,6 +44,7 @@ import {
 import {
   dismissSignedIn,
   signedInToastShown,
+  signInWithGoogle,
 } from '@libs/harness-ts/auth-actions';
 import { actorEmail, signedInAccountOf } from '@libs/harness-ts/identity';
 import { completeProviderSignIn } from '@libs/harness-ts/provider-walk';
@@ -157,18 +159,32 @@ function revealBothHints(d: Device): Transition[] {
   ];
 }
 
+function openMateInTwo(d: Device): Transition {
+  return via('Opens chess puzzles', 'App: Puzzles', async () => {
+    await d.w.s.apply(openPuzzleFeedSettings, d.id);
+    await d.hit('puzzle-theme-settings');
+    await d.hit(H.chessPuzzleFeedThemeOption('mateIn2'));
+    await d.hit('puzzle-theme-settings-close');
+    await d.w.s.apply(savePuzzleFeedSettings, d.id);
+    await d.see(H.chessPuzzlePlayScreen);
+    expect(await isPuzzleAttemptRated(d.s, d.id)).toBe(true);
+  });
+}
+
 export async function help(w: AppWorld): Promise<Path> {
   await w.s.apply(preparePuzzleModelPool);
   const d = await device(w);
+  await w.s.apply(signInWithGoogle, d.id);
   let initial = '',
     fen: string | null = null;
   return {
     steps: [
       ...newSpace(d),
       chess(d),
-      openPuzzles(d),
+      openMateInTwo(d),
       ready(d, (x) => {
         initial = x;
+        expect(initial).toBe(HARNESS_CHESS_PUZZLE_MATE_IN_2.id);
       }),
       wrong(d),
       via('Tries the same puzzle again', 'Puzzles: Solving', async () => {

@@ -330,6 +330,7 @@ export function catalogFromInput(input: VectorInput): IntrospectedCatalog {
       name: fingerprintForIndexDef([TABLE, ...unique.map(nameOf)], true),
       table: TABLE,
       columns: unique.map(nameOf),
+      fullUniqueKey: true,
     });
   }
   const columns: IntrospectedColumn[] = input.table.cols.map((col) => ({

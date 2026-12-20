@@ -9,35 +9,34 @@ export type QueryResult<R extends QueryResultRow = QueryResultRow> = {
 // biome-ignore lint/suspicious/noExplicitAny: mirrors node-postgres query overloads
 export type PgQueryFn = (...args: any[]) => any;
 
+export type PgTextQuery = (
+  text: string,
+  values?: unknown[]
+) => Promise<QueryResult>;
+
 export type PoolConnectCallback = (
   err: Error | undefined,
   client: PoolClient | undefined,
-  done: (release?: boolean | (() => void)) => void
+  done: PoolClient['release']
 ) => void;
 
 export type PoolClient = {
-  query: PgQueryFn;
+  query: PgTextQuery;
   release: (err?: Error | boolean) => void;
 };
 
 export type Client = {
-  query: PgQueryFn;
+  query: PgTextQuery;
   connect: () => Promise<void>;
   end: () => Promise<void>;
   readonly pipeline?: boolean;
 };
 
 export type Pool = {
-  query: PgQueryFn;
+  query: PgTextQuery;
   connect: {
     (): Promise<PoolClient>;
-    (
-      callback: (
-        err: Error | undefined,
-        client: PoolClient | undefined,
-        done: (release?: boolean | (() => void)) => void
-      ) => void
-    ): void;
+    (callback: PoolConnectCallback): void;
   };
   end: () => Promise<void>;
   totalCount?: number;

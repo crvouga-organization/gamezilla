@@ -1,3 +1,6 @@
+import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import type { QueryResult, QueryResultRow } from './pg-types';
+
 const NORMALIZE_STEP_LIMIT = 10_000_000;
 
 type NormalizeTask = {
@@ -109,4 +112,34 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (Array.isArray(value)) return false;
   const proto = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
+}
+
+export function pgQueryRows<T extends QueryResultRow = QueryResultRow>(
+  res: QueryResult<T>
+): T[];
+export function pgQueryRows<T extends QueryResultRow>(
+  res: QueryResult,
+  statement: Sql<T>
+): T[];
+export function pgQueryRows(res: QueryResult): QueryResultRow[] {
+  const integerColumns =
+    res.fields?.filter((field) => field.dataTypeID === 20) ?? [];
+  const rows = (res.rows ?? []).map((row) =>
+    withInt8FieldsNormalized(row, integerColumns)
+  );
+  return normalizePgInt8Rows(rows);
+}
+
+function withInt8FieldsNormalized<T extends QueryResultRow>(
+  row: T,
+  integerColumns: readonly { readonly name: string }[]
+): T {
+  const overrides: QueryResultRow = Object.create(null);
+  for (const field of integerColumns) {
+    const value = row[field.name];
+    if (typeof value === 'string' && /^-?\d+$/.test(value)) {
+      overrides[field.name] = bigintToJsonSafe(BigInt(value));
+    }
+  }
+  return { ...row, ...overrides };
 }

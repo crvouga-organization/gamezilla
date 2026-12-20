@@ -71,6 +71,8 @@ function issueFor(
 ): SloIssue {
   return {
     number,
+    openedAt: '2026-12-08T07:00:00Z',
+    updatedAt: '2026-12-08T07:00:00Z',
     body: formatSloIssue({
       item: itemOf(document, id),
       run: RUN,
@@ -164,23 +166,57 @@ describe('opening and refreshing slo failure issues', () => {
   });
 });
 
+const repairs = [
+  {
+    issue: 11,
+    id: 'prd:checkout',
+    since: '2026-12-08T07:00:00.000Z',
+    openedAt: '2026-12-08T07:00:00Z',
+    updatedAt: '2026-12-08T07:00:00Z',
+    repairSha: 'f'.repeat(40),
+    failedSha: 'd'.repeat(40),
+    regression: 'apps/product-ts/tests/checkout.test.ts',
+    digest: 'e'.repeat(64),
+    verificationRun: '75',
+  },
+];
 describe('closing slo failure issues', () => {
-  test('a recovered objective closes its issue', () => {
+  test('a recovered objective without a verified repair keeps its slot', () => {
+    const open = issueFor(
+      documentOf([failure('checkout')]),
+      'prd:checkout',
+      11
+    );
+    const plan = planSloIssues({
+      confirmedRecovery: true,
+      document: documentOf([]),
+      open: [open],
+      closed: [],
+      nowMs: NOW,
+    });
+    expect(plan.close).toEqual([]);
+    expect(plan.held).toEqual([open]);
+  });
+  test('a recovered objective with a verified repair closes its issue', () => {
     const before = documentOf([failure('checkout')]);
     const open = issueFor(before, 'prd:checkout', 11);
     const plan = planSloIssues({
+      confirmedRecovery: true,
+      repairs,
       document: documentOf([], ['prd']),
       open: [open],
       closed: [],
       nowMs: NOW,
     });
-    expect(plan.close.map((issue) => issue.number)).toEqual([11]);
+    expect(plan.close.map(({ issue }) => issue.number)).toEqual([11]);
   });
 
   test('an environment Health did not measure never closes its issues', () => {
     const before = documentOf([failure('checkout')]);
     const open = issueFor(before, 'prd:checkout', 11);
     const plan = planSloIssues({
+      confirmedRecovery: true,
+      repairs,
       document: documentOf([], ['dev']),
       open: [open],
       closed: [],
@@ -191,6 +227,8 @@ describe('closing slo failure issues', () => {
 
   test('an issue that is not an SLO issue marker is left alone', () => {
     const plan = planSloIssues({
+      confirmedRecovery: true,
+      repairs,
       document: documentOf([], ['prd']),
       open: [{ number: 3, body: 'hand written', closedAtMs: null }],
       closed: [],
@@ -198,7 +236,9 @@ describe('closing slo failure issues', () => {
     });
     expect(plan.close).toEqual([]);
   });
+});
 
+describe('SLO cooldown after recovery', () => {
   test('a recently closed issue holds off a replacement, an old one does not', () => {
     const document = documentOf([failure('checkout')]);
     const recent = issueFor(document, 'prd:checkout', 5, NOW - 60_000);
@@ -274,6 +314,17 @@ describe('limiting slo failure issues', () => {
     const plan = planSloIssues({ document, open, closed: [], nowMs: NOW });
     expect(plan.create).toEqual([]);
     expect(plan.update).toHaveLength(MAX_OPEN_SLO_ISSUES);
+    const duplicates = open.map(({ number }) =>
+      issueFor(document, 'prd:slo-0', number)
+    );
+    const blocked = planSloIssues({
+      document,
+      open: duplicates,
+      closed: [],
+      nowMs: NOW,
+    });
+    expect(blocked.create).toEqual([]);
+    expect(blocked.overflow).toHaveLength(MAX_OPEN_SLO_ISSUES);
     expect(plan.overflow).toHaveLength(1);
   });
 });
@@ -431,4 +482,36 @@ test('an alert that measured nothing does not refile a closed issue as if it wer
       (item) => item.id
     )
   ).toEqual(['prd:reconnecting']);
+});
+
+test('only fresh, conclusive measurements release an incident slot', () => {
+  const before = documentOf([failure('checkout')]);
+  const open = [issueFor(before, 'prd:checkout', 11)];
+  const document = documentOf([]);
+  const input = { document, open, closed: [], nowMs: NOW, repairs };
+  expect(planSloIssues(input).close).toEqual([]);
+  expect(planSloIssues({ ...input, confirmedRecovery: false }).close).toEqual(
+    []
+  );
+  for (const generatedAt of [
+    'invalid',
+    new Date(NOW - 901000).toISOString(),
+    new Date(NOW + 1).toISOString(),
+  ]) {
+    expect(
+      planSloIssues({
+        ...input,
+        confirmedRecovery: true,
+        document: { ...document, generatedAt },
+      }).close
+    ).toEqual([]);
+  }
+  const unseen = documentOf([{ ...failure('other'), noEvidence: true }]);
+  const plan = planSloIssues({
+    ...input,
+    confirmedRecovery: true,
+    document: unseen,
+  });
+  expect(plan.close).toEqual([]);
+  expect(plan.create.map((item) => item.id)).toEqual(['prd:other']);
 });

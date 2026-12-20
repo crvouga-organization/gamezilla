@@ -88,7 +88,7 @@ function readOAuthEmail(
 
 function readOAuthLinkedAt(oauth: OAuthAccountJson, fallback: string): string {
   const createdAt = oauth['createdAt'];
-  if (createdAt instanceof Date) {
+  if (createdAt instanceof Date && Number.isFinite(createdAt.getTime())) {
     return createdAt.toISOString();
   }
   const asString = readString(createdAt);

@@ -5,7 +5,11 @@ import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import * as z from 'zod';
 import { GAME_PLATFORM_NAMESPACE } from './durable-names';
 import { MultiplayerGameRepository } from './game-repository';
-import { settleMultiplayerClock } from './multiplayer-clock';
+import {
+  pauseMultiplayerClock,
+  resumeMultiplayerClock,
+  settleMultiplayerClock,
+} from './multiplayer-clock';
 import { multiplayerPeople } from './multiplayer-roster';
 
 const availabilitySchema = z
@@ -70,17 +74,11 @@ export async function changeMultiplayerAvailability(
     });
     return multiplayerPeople(game);
   }
-  const resumed = input.available && game.paused_at_ms !== null;
   await repository.save(
     stored,
-    {
-      ...game,
-      paused_at_ms: input.available ? null : input.nowMs,
-      clock_at_ms:
-        resumed && game.clock_at_ms !== null
-          ? game.clock_at_ms + input.nowMs - (game.paused_at_ms ?? input.nowMs)
-          : game.clock_at_ms,
-    },
+    input.available
+      ? resumeMultiplayerClock(game, input.nowMs)
+      : pauseMultiplayerClock(game, input.nowMs),
     input.nowMs,
     { server: true, publish: input }
   );

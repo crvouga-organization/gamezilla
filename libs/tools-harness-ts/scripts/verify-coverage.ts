@@ -3,6 +3,17 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join, relative, sep } from 'node:path';
+import {
+  type criticalInputs,
+  criticalSession,
+  measures,
+  scheduleCoverage,
+} from '@libs/harness-ts/critical-measures';
+import {
+  mutationReports,
+  requireSameCases,
+} from '@libs/harness-ts/critical-test-history';
+import { parseJunit } from '@libs/harness-ts/junit-cases';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { testConcurrency } from '@pkgs/os-server-ts/test-concurrency';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
@@ -13,14 +24,20 @@ import {
 } from './bun-test-batches';
 import type { CoverageThreshold } from './coverage-thresholds';
 import {
+  branchSummary,
   coverageFailures,
   coverageThresholds,
+  criticalCoverageFailures,
+  criticalPackage,
+  executionFailures,
+  mandatoryCases,
+  mutationCounts,
   THRESHOLD_ENV,
 } from './coverage-thresholds';
 import type { FileCoverage } from './lcov';
 import { formatLcov, mergeInto, parseLcov } from './lcov';
 import type { PackagePlan } from './packages';
-import { listPackagePlans } from './packages';
+import { listPackagePlans, listSourceFiles } from './packages';
 import type { CoverageSummary, ReportMeta } from './report';
 import { formatDuration, renderReport, summarize } from './report';
 
@@ -165,6 +182,22 @@ export function scriptShellArgv(
     : ['sh', '-c', command];
 }
 
+export function mutationEvidenceFailures(reports: readonly string[]): string[] {
+  const cases = reports.flatMap(parseJunit);
+  const errors: string[] = [];
+  for (const [path, name] of mandatoryCases) {
+    const rows = cases.filter(
+      (row) =>
+        slashPath(row.file).replace(/^\.\//, '') === path && row.name === name
+    );
+    if (rows.length !== 1 || rows[0]?.status !== 'passed')
+      errors.push(
+        'Expected one successful mutation test in ' + path + ': ' + name
+      );
+  }
+  return errors;
+}
+
 function checkBatchReports(
   batch: readonly RunSpec[],
   coverageDir: string,
@@ -192,7 +225,9 @@ async function runSpec(
     '--coverage-reporter=lcov',
     '--coverage-dir=' + slashPath(coverageDir),
   ];
-  const shared = batch.length > 1;
+  const shared =
+    batch.length > 1 ||
+    (criticalPackage(spec.plan.name) && spec.command === 'bun test tests');
   const cwd = shared ? REPO_ROOT : spec.plan.dir;
   mkdirSync(coverageDir, { recursive: true });
   const argv = shared
@@ -301,7 +336,11 @@ function collectIndex(
   const index = new Map<string, FileCoverage>();
   for (const result of results) {
     const lcovPath = join(result.coverageDir, 'lcov.info');
-    if (!existsSync(lcovPath)) continue;
+    if (!existsSync(lcovPath)) {
+      if (result.exitCode === 0)
+        throw new Error('Missing coverage report for ' + result.label);
+      continue;
+    }
     for (const record of parseLcov(
       readFileSync(lcovPath, 'utf8'),
       result.cwd
@@ -335,43 +374,128 @@ function reportProgress(
 function writeArtifacts(
   index: ReadonlyMap<string, FileCoverage>,
   summary: CoverageSummary,
-  meta: ReportMeta
+  meta: ReportMeta,
+  violations: readonly string[]
 ): void {
   writeFileSync(join(ARTIFACT_DIR, 'lcov.info'), formatLcov(index, REPO_ROOT));
   writeFileSync(
     join(ARTIFACT_DIR, 'summary.json'),
-    `${JSON.stringify({ meta, ...summary }, null, 2)}\n`
+    `${JSON.stringify({ meta, ...summary, violations }, null, 2)}\n`
   );
 }
 
-async function main(): Promise<void> {
-  const options = parseOptions(process.argv.slice(2), process.env);
+function campaignSummary(
+  selected: readonly PackagePlan[],
+  results: readonly RunResult[],
+  snapshot: ReturnType<typeof criticalInputs> | undefined,
+  instrumented: Awaited<ReturnType<typeof measures>> | undefined
+) {
+  const index = collectIndex(results);
+  const measured = summarize(selected, index);
+  if (!snapshot || results.some((result) => result.exitCode !== 0))
+    return { index, summary: measured, errors: [] };
+  if (!instrumented) throw new Error('Missing instrumented results');
+  const { execution, reports } = instrumented;
+  const baseline = mutationReports(results);
+  requireSameCases(baseline, reports);
+  const errors = mutationEvidenceFailures(baseline);
+  const total = mandatoryCases.length;
+  const mutationTests = { passed: total - errors.length, total };
+  const summary = {
+    ...branchSummary(measured, execution),
+    execution,
+    mutationTests,
+    mutants: mutationCounts(results),
+    snapshot,
+  };
+  errors.push(
+    ...criticalCoverageFailures(summary.packages),
+    ...executionFailures(execution)
+  );
+  return { index, summary, errors };
+}
+
+function choosePackages(critical: boolean, options: Options) {
   const plans = listPackagePlans(REPO_ROOT);
   const skipped = plans.filter((plan) => plan.commands.length === 0);
   const selected = plans.filter(
-    (plan) => plan.commands.length > 0 && matchesFilter(plan, options.filters)
+    (plan) =>
+      plan.commands.length > 0 &&
+      (critical
+        ? criticalPackage(plan.name)
+        : matchesFilter(plan, options.filters))
   );
   if (selected.length === 0) {
     process.stderr.write('[coverage] no packages matched\n');
     process.exit(1);
   }
+  if (critical)
+    for (const plan of selected) {
+      if (
+        plan.commands.length !== 1 ||
+        plan.commands[0] !== 'bun test tests' ||
+        '@' + slashPath(relative(REPO_ROOT, plan.dir)) !== plan.name
+      )
+        throw new Error('Unexpected critical test plan ' + plan.name);
+    }
+  return { selected, skipped };
+}
+
+function instrument(
+  plans: readonly PackagePlan[],
+  snapshot: ReturnType<typeof criticalInputs>,
+  jobs: number
+) {
+  const sources = new Map(
+    plans.map(({ dir }) => [
+      slashPath(relative(REPO_ROOT, dir)),
+      listSourceFiles(dir),
+    ])
+  );
+  return measures(sources, snapshot, jobs);
+}
+
+function fulfilled<T>(result: PromiseSettledResult<T>): T {
+  if (result.status === 'rejected') throw result.reason;
+  return result.value;
+}
+
+async function main(): Promise<void> {
+  const options = parseOptions(process.argv.slice(2), process.env);
+  const critical = process.argv.includes('--critical');
+  const { selected, skipped } = choosePackages(critical, options);
   const specs = testBatches(buildSpecs(selected), true);
   removeTree(ARTIFACT_DIR);
   mkdirSync(ARTIFACT_DIR, { recursive: true });
   process.stdout.write(
     `[coverage] ${String(specs.length)} test commands across ${String(selected.length)} packages (jobs=${String(options.jobs)})\n`
   );
+  const session = critical
+    ? criticalSession(selected.map((plan) => plan.name))
+    : undefined;
+  const snapshot = session?.snapshot;
   const startedAt = Date.now();
   let done = 0;
-  const results = await runSpecs(specs, options.jobs, (result) => {
-    done += 1;
-    process.stdout.write(
-      `${reportProgress(result, done, specs.length).join('\n')}\n`
-    );
-  });
-  const durationMs = Date.now() - startedAt;
-  const index = collectIndex(results);
-  const summary = summarize(selected, index);
+  const baseline = (jobs: number) =>
+    runSpecs(specs, jobs, (result) => {
+      done += 1;
+      process.stdout.write(
+        `${reportProgress(result, done, specs.length).join('\n')}\n`
+      );
+    });
+
+  const [normal, measured] = await scheduleCoverage(
+    options.jobs,
+    baseline,
+    snapshot ? (width) => instrument(selected, snapshot, width) : undefined
+  );
+  const results = fulfilled(normal);
+  const run = { dir: ARTIFACT_DIR, started: startedAt, expected: specs.length };
+  const validate = () =>
+    campaignSummary(selected, results, snapshot, fulfilled(measured));
+  const { summary, index, errors } = session
+    ? session.record(run, results, validate)
+    : validate();
   const failed = results.filter((result) => result.exitCode !== 0);
   const meta: ReportMeta = {
     secretsEnv: process.env['SECRETS_ENV'] ?? 'dev',
@@ -380,15 +504,18 @@ async function main(): Promise<void> {
     failed: failed.map(
       (result) => `${result.label} (exit ${String(result.exitCode)})`
     ),
-    durationMs,
+    durationMs: Date.now() - startedAt,
     artifactDir: ARTIFACT_LABEL,
   };
-  writeArtifacts(index, summary, meta);
+  const belowFloor = [
+    ...coverageFailures(summary.totals, options.thresholds),
+    ...errors,
+  ];
+  writeArtifacts(index, summary, meta, belowFloor);
   process.stdout.write(`\n${renderReport(summary, meta).join('\n')}\n`);
   if (options.verbose) {
     process.stdout.write(`\n  skipped: ${meta.skipped.join(', ') || '-'}\n`);
   }
-  const belowFloor = coverageFailures(summary.totals, options.thresholds);
   for (const failure of belowFloor) process.stderr.write(`${failure}\n`);
   process.exit(failed.length > 0 || belowFloor.length > 0 ? 1 : 0);
 }

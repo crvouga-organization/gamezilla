@@ -1,3 +1,5 @@
+import { posix } from 'node:path';
+import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import ts from 'typescript';
 import { imports, source } from './storybook-source';
 
@@ -26,6 +28,119 @@ function object(
     current = current.expression;
   }
   return undefined;
+}
+
+function namedExports(node: ts.ExportDeclaration): string[] {
+  if (node.isTypeOnly) return [];
+  if (!node.exportClause || !ts.isNamedExports(node.exportClause))
+    throw new Error('CSF stories must use explicit named exports');
+  return node.exportClause.elements
+    .filter((item) => !item.isTypeOnly && item.name.text !== 'default')
+    .map((item) => item.name.text);
+}
+
+export function storyExports(ast: ts.SourceFile): string[] {
+  return ast.statements.flatMap((node) => {
+    if (ts.isExportDeclaration(node)) return namedExports(node);
+    if (!ts.isVariableStatement(node) && !ts.isFunctionDeclaration(node))
+      return [];
+    const modifiers = ts.getModifiers(node)?.map((modifier) => modifier.kind);
+    if (
+      !modifiers?.includes(ts.SyntaxKind.ExportKeyword) ||
+      modifiers.includes(ts.SyntaxKind.DefaultKeyword) ||
+      modifiers.includes(ts.SyntaxKind.DeclareKeyword)
+    )
+      return [];
+    if (ts.isFunctionDeclaration(node))
+      return node.name && node.body ? [node.name.text] : [];
+    return node.declarationList.declarations.map((declaration) => {
+      if (!ts.isIdentifier(declaration.name))
+        throw new Error('CSF stories must use named identifiers');
+      return declaration.name.text;
+    });
+  });
+}
+
+type StoryFile = { path: string; exports: readonly string[] };
+export type IndexedStory = {
+  id: string;
+  type: string;
+  title: string;
+  importPath: string;
+  name: string;
+  exportName?: unknown;
+};
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isIndexedStory(value: unknown): value is IndexedStory {
+  return (
+    isRecord(value) &&
+    typeof value['id'] === 'string' &&
+    (value['type'] === 'story' || value['type'] === 'docs') &&
+    typeof value['title'] === 'string' &&
+    typeof value['importPath'] === 'string' &&
+    typeof value['name'] === 'string'
+  );
+}
+
+export function indexedStoryEntries(
+  parsed: unknown,
+  harness: string
+): IndexedStory[] {
+  if (!isRecord(parsed) || !isRecord(parsed['entries']))
+    throw new TypeError('Storybook index has no entries object');
+  const entries: IndexedStory[] = [];
+  for (const [id, value] of Object.entries(parsed['entries'])) {
+    if (!isIndexedStory(value) || !id.trim() || value.id !== id)
+      throw new TypeError(
+        `Storybook index has a malformed story entry for ${id}`
+      );
+    if (value.type === 'docs') continue;
+    entries.push({
+      ...value,
+      importPath: posix.join(harness, slashPath(value.importPath)),
+    });
+  }
+  return entries;
+}
+
+function expectedStories(contracts: readonly StoryFile[]) {
+  const errors: string[] = [];
+  const missing = new Map<string, Set<string>>();
+  if (!contracts.length) errors.push('No CSF story files found');
+  for (const file of contracts) {
+    const expected = new Set(file.exports);
+    if (
+      !expected.size ||
+      expected.size !== file.exports.length ||
+      missing.has(file.path)
+    )
+      errors.push(`${file.path}: missing or duplicate CSF story exports`);
+    missing.set(file.path, expected);
+  }
+  return { errors, missing };
+}
+
+export function storyExportErrors(
+  contracts: readonly StoryFile[],
+  indexed: readonly Pick<IndexedStory, 'importPath' | 'exportName'>[]
+): string[] {
+  const { errors, missing } = expectedStories(contracts);
+  for (const { importPath, exportName } of indexed) {
+    if (typeof exportName !== 'string' || !exportName.trim())
+      errors.push(`${importPath}: missing Storybook exportName`);
+    else if (!missing.get(importPath)?.delete(exportName))
+      errors.push(
+        `${importPath}: unexpected or duplicate indexed story ${exportName}`
+      );
+  }
+  for (const [path, names] of missing) {
+    if (names.size)
+      errors.push(`${path}: missing indexed stories: ${[...names].join(', ')}`);
+  }
+  return errors;
 }
 
 export function storyContract(path: string): {
@@ -66,17 +181,5 @@ export function storyContract(path: string): {
         entry.name === (item.propertyName?.text ?? item.name.text)
     );
   }
-  const exports = ast.statements
-    .filter(ts.isVariableStatement)
-    .filter((node) =>
-      node.modifiers?.some(
-        (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword
-      )
-    )
-    .flatMap((node) =>
-      node.declarationList.declarations.map((declaration) =>
-        declaration.name.getText(ast)
-      )
-    );
-  return { component: production, exports };
+  return { component: production, exports: storyExports(ast) };
 }

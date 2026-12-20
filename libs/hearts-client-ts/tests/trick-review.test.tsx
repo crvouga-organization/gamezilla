@@ -62,7 +62,7 @@ test('review steps through completed tricks without submitting cards and returns
   expect(faces()).toHaveLength(4);
   press('Back to table');
   expect(view.getByRole('toolbar')).toBeDefined();
-  press('Review tricks');
+  press('2 · Review tricks');
   setPlayed(played() + '4H');
   flush();
   expect(faces()).toHaveLength(1);
@@ -109,7 +109,7 @@ test('a spectator can replay only completed tricks and return to an unfinished t
       card.getAttribute('data-card')
     ).sort();
   expect(visible()).toEqual(['5D', '6D']);
-  fireEvent.click(view.getByRole('button', { name: 'Review tricks' }));
+  fireEvent.click(view.getByRole('button', { name: '1 · Review tricks' }));
   const winners = view.getByRole('toolbar', { name: 'Winning cards by trick' });
   expect(winners.querySelectorAll('button')).toHaveLength(1);
   expect(view.queryByRole('toolbar', { name: 'Your hand' })).toBeNull();

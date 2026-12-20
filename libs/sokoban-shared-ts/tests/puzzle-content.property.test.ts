@@ -289,3 +289,58 @@ test('a 20 by 20 board plays through the rules, and 21 is refused', () => {
       issues: [{ code: 'board_too_large' }],
     });
 });
+
+function checkCorridor(distance: number, mirrored: boolean) {
+  const row = '#@-$' + '-'.repeat(distance - 1) + '.#';
+  const definition = 'SK1:' + (mirrored ? [...row].reverse().join('') : row);
+  const x = (index: number) => (mirrored ? row.length - 1 - index : index);
+  const forward = mirrored ? 'l' : 'r';
+  const backward = mirrored ? 'r' : 'l';
+  const initial = rules.initial(definition);
+  if (!initial.accepted) throw new Error(definition);
+  let state = initial.state;
+  const actions = [forward, backward, ...forward.repeat(distance + 1)];
+  for (const [index, action] of actions.entries()) {
+    expect(rules.apply(definition, state, 'u').accepted).toBe(false);
+    expect(rules.apply(definition, state, 'd').accepted).toBe(false);
+    const result = rules.apply(definition, state, action);
+    if (!result.accepted) throw new Error(definition + action);
+    state = result.state;
+    const moves = index + 1;
+    const pushes = Math.max(0, moves - 3);
+    const worker = moves === 1 ? 2 : moves - 1;
+    expect(JSON.parse(state)).toEqual({
+      worker: [x(worker), 0],
+      crates: [[x(3 + pushes), 0]],
+      moves,
+      pushes,
+    });
+    expect(sokobanPuzzleContent.statistics?.(definition, state)).toEqual({
+      moves,
+      pushes,
+    });
+    expect(sokobanPuzzleContent.moveTarget?.(definition, state)).toEqual({
+      moves,
+      optimalMoves: distance + 1,
+    });
+    expect(rules.complete(definition, state)).toBe(pushes === distance);
+    expect(
+      sokobanPuzzleContent.validatePublication?.(definition, {
+        state,
+        actions: actions.slice(0, moves),
+      }).valid
+    ).toBe(pushes === distance);
+  }
+  expect(rules.apply(definition, state, forward).accepted).toBe(false);
+  expect(replayPuzzleEvidence(rules, definition, actions)).toEqual({
+    valid: true,
+    evidence: { state, actions },
+  });
+}
+
+test('mirrored corridors preserve the push count and optimal score after a two-step detour', () => {
+  for (let distance = 1; distance <= 15; distance++) {
+    checkCorridor(distance, false);
+    checkCorridor(distance, true);
+  }
+});

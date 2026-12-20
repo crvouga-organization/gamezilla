@@ -2,6 +2,7 @@
 // @io-wall-ok filesystem process environment
 
 import { spawnSync } from 'node:child_process';
+import { createHash, createPublicKey, verify } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
@@ -11,8 +12,11 @@ import {
   FACTORY_READY_LABEL,
   formatSloIssue,
   planSloIssues,
+  readSignedRepairs,
   SLO_FAILURE_LABEL,
   type SloIssue,
+  type SloIssuePlan,
+  type SloRepair,
   type SloRun,
   sloIssueId,
   sloIssueTitle,
@@ -45,11 +49,17 @@ function dirArg(argv: readonly string[]): string {
   return resolve(REPO_ROOT, given ?? '.cache/health-alerts');
 }
 
-function readDocument(dir: string): WorkItemsDocument | null {
+function readDocument(dir: string) {
   const file = resolve(dir, 'work-items.json');
   if (!existsSync(file)) return null;
-  const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
-  return isWorkItemsDocument(parsed) ? parsed : null;
+  const bytes = readFileSync(file);
+  const parsed: unknown = JSON.parse(bytes.toString('utf8'));
+  return isWorkItemsDocument(parsed)
+    ? {
+        document: parsed,
+        workItemsDigest: createHash('sha256').update(bytes).digest('hex'),
+      }
+    : null;
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
@@ -70,18 +80,20 @@ function listIssues(repository: string, state: 'open' | 'closed'): SloIssue[] {
       '--limit',
       LIST_LIMIT,
       '--json',
-      'number,body,closedAt',
+      'number,body,closedAt,createdAt,updatedAt',
     ]) || '[]'
   );
   if (!Array.isArray(parsed)) return [];
   return parsed.flatMap((entry: unknown) => {
     if (!isRecord(entry)) return [];
-    const { number, body, closedAt } = entry;
+    const { number, body, closedAt, createdAt, updatedAt } = entry;
     if (typeof number !== 'number' || typeof body !== 'string') return [];
     return [
       {
         number,
         body,
+        ...(typeof createdAt === 'string' ? { openedAt: createdAt } : {}),
+        ...(typeof updatedAt === 'string' ? { updatedAt } : {}),
         closedAtMs: typeof closedAt === 'string' ? Date.parse(closedAt) : null,
       },
     ];
@@ -119,7 +131,11 @@ type Target = {
   readonly repository: string;
   readonly owner: string;
   readonly run: SloRun;
+  readonly receipt: string | undefined;
+  readonly publicKey: string | undefined;
+  readonly confirmedRecovery: boolean;
   readonly document: WorkItemsDocument;
+  readonly workItemsDigest: string;
 };
 
 function bodyOf(
@@ -171,7 +187,108 @@ function refreshIssue(target: Target, issue: SloIssue, item: WorkItem): void {
   );
 }
 
-function closeIssue(target: Target, issue: SloIssue): void {
+function commitObject(args: readonly string[]): Buffer | null {
+  const git = spawnSync('git', args, {
+    cwd: REPO_ROOT,
+    maxBuffer: 524288,
+    timeout: 5000,
+    env: {
+      ...process.env,
+      GIT_NO_LAZY_FETCH: '1',
+      GIT_NO_REPLACE_OBJECTS: '1',
+    },
+  });
+  return git.status === 0 && !git.error ? git.stdout : null;
+}
+
+function verifiedPayload(report: string, publicKey: string): unknown {
+  const envelope: unknown = JSON.parse(report);
+  if (!isRecord(envelope)) return null;
+  const { payload, signature } = envelope;
+  if (typeof payload !== 'string' || typeof signature !== 'string') return null;
+  const key = createPublicKey({
+    key: Buffer.from(publicKey, 'base64'),
+    format: 'der',
+    type: 'spki',
+  });
+  const bytes = Buffer.from(signature, 'base64');
+  if (
+    key.asymmetricKeyType !== 'ed25519' ||
+    bytes.toString('base64') !== signature ||
+    !verify(null, Buffer.from(payload), key, bytes)
+  )
+    return null;
+  const data: unknown = JSON.parse(payload);
+  return data;
+}
+
+function repairsFor(target: Target): readonly SloRepair[] {
+  if (!target.confirmedRecovery || !target.receipt || !target.publicKey)
+    return [];
+  const { run } = target;
+  if (
+    !/^[0-9a-f]{40}$/.test(run.sha) ||
+    !/\/runs\/[1-9]\d*\/attempts\/[1-9]\d*$/.test(run.url)
+  )
+    return [];
+  try {
+    const payload = verifiedPayload(target.receipt, target.publicKey);
+    if (!payload) return [];
+    const committedAt =
+      Number(
+        commitObject(['show', '-s', '--format=%ct', run.sha])?.toString().trim()
+      ) * 1000;
+    return readSignedRepairs(payload, {
+      run,
+      repository: target.repository,
+      measuredAt: target.document.generatedAt,
+      workItemsDigest: target.workItemsDigest,
+      committedAt,
+      testDigest(path) {
+        const file = commitObject(['cat-file', 'blob', `${run.sha}:${path}`]);
+        return file ? createHash('sha256').update(file).digest('hex') : null;
+      },
+    });
+  } catch {
+    printLine(
+      '::warning title=SLO issues::Unable to verify repair receipts. Recovered issues remain open.'
+    );
+    return [];
+  }
+}
+
+function stillOpen(target: Target, issue: SloIssue): boolean {
+  const fresh: unknown = JSON.parse(
+    gh([
+      'issue',
+      'view',
+      String(issue.number),
+      '--repo',
+      target.repository,
+      '--json',
+      'state,body,updatedAt',
+    ])
+  );
+  return (
+    isRecord(fresh) &&
+    fresh['state'] === 'OPEN' &&
+    fresh['body'] === issue.body &&
+    fresh['updatedAt'] === issue.updatedAt
+  );
+}
+
+function closeIssue(
+  target: Target,
+  { issue, repair, expiresAtMs }: SloIssuePlan['close'][number]
+): void {
+  if (!stillOpen(target, issue) || !(wallClock.now() <= expiresAtMs))
+    throw new Error(
+      'SLO issue changed or evidence expired after repair verification. Holding closure.'
+    );
+  const verifyUrl = target.run.url.replace(
+    /runs\/\d+\/attempts\/\d+$/,
+    `runs/${repair.verificationRun}`
+  );
   gh([
     'issue',
     'close',
@@ -181,22 +298,28 @@ function closeIssue(target: Target, issue: SloIssue): void {
     '--reason',
     'completed',
     '--comment',
-    `Health found \`${sloIssueId(issue.body) ?? 'this objective'}\` met again: ${target.run.url}`,
+    `Health found \`${sloIssueId(issue.body) ?? 'this objective'}\` met again in ${target.run.url}. Regression \`${repair.regression}\` (SHA-256 \`${repair.digest}\`) failed on \`${repair.failedSha}\` and passed on deployed repair \`${repair.repairSha}\`. Verification ${verifyUrl}`,
   ]);
 }
 
 function sync(target: Target): void {
   const { repository } = target;
   const plan = planSloIssues({
+    confirmedRecovery: target.confirmedRecovery,
+    repairs: repairsFor(target),
     document: target.document,
     open: listIssues(repository, 'open'),
     closed: listIssues(repository, 'closed'),
     nowMs: wallClock.now(),
   });
+  for (const closure of plan.close) closeIssue(target, closure);
   if (plan.create.length > 0) ensureIssueLabels(repository);
   for (const item of plan.create) openIssue(target, item);
   for (const { issue, item } of plan.update) refreshIssue(target, issue, item);
-  for (const issue of plan.close) closeIssue(target, issue);
+  for (const issue of plan.held)
+    printLine(
+      `::warning title=SLO issues::Issue #${String(issue.number)} recovered but lacks a unique verified repair receipt. Holding closure.`
+    );
   for (const item of plan.recentlyResolved)
     printLine(
       `slo issues: ${item.id} is failing, but its issue closed recently; not queued again yet`
@@ -206,17 +329,18 @@ function sync(target: Target): void {
       `::warning title=SLO issues::${item.id} is failing but the open SLO issue cap is reached; see the Health work items`
     );
   printLine(
-    `slo issues: ${plan.create.length} opened, ${plan.update.length} updated, ${plan.close.length} closed, ${plan.recentlyResolved.length} held, ${plan.overflow.length} over the cap`
+    `slo issues: ${plan.create.length} opened, ${plan.update.length} updated, ${plan.close.length} closed, ${plan.recentlyResolved.length + plan.held.length} held, ${plan.overflow.length} over the cap`
   );
 }
 
 function main(env: NodeJS.ProcessEnv): void {
-  const document = readDocument(dirArg(process.argv.slice(2)));
-  if (document === null) {
+  const reading = readDocument(dirArg(process.argv.slice(2)));
+  if (reading === null) {
     throw new Error(
       'No work items were written, so SLO issues could not be synced'
     );
   }
+  const { document, workItemsDigest } = reading;
   if (document.environments.length === 0) {
     throw new Error(
       'Health measured no environment, so SLO issues could not be synced'
@@ -226,9 +350,13 @@ function main(env: NodeJS.ProcessEnv): void {
   if (repository === '') throw new Error('GITHUB_REPOSITORY is not set');
   sync({
     repository,
+    workItemsDigest,
+    receipt: env['SLO_REPAIR_RECEIPT'],
+    publicKey: env['SLO_REPAIR_PUBLIC_KEY'],
+    confirmedRecovery: env['SLO_RECOVERY_CONFIRMED'] === 'true',
     owner: env['CI_TRIAGE_OWNER'] ?? '',
     run: {
-      url: `${env['GITHUB_SERVER_URL'] ?? 'https://github.com'}/${repository}/actions/runs/${env['GITHUB_RUN_ID'] ?? ''}`,
+      url: `${env['GITHUB_SERVER_URL'] ?? 'https://github.com'}/${repository}/actions/runs/${env['GITHUB_RUN_ID'] ?? ''}/attempts/${env['GITHUB_RUN_ATTEMPT'] ?? ''}`,
       sha: env['GITHUB_SHA'] ?? '',
     },
     document,

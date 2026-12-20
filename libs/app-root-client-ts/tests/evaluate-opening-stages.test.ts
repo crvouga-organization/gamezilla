@@ -116,3 +116,33 @@ test('staged styles start downloading with scripts without being imported as scr
   time.clock.advance(0);
   await done;
 });
+
+test('rejects an invalid stage before preloading any of the requested assets', () => {
+  for (const path of [
+    '//other.invalid/file.js',
+    '/../file.js',
+    '/assets/%2e%2e/file.js',
+    '/assets/not-code.txt',
+    'https://other.invalid/a.js',
+    '/assets/part.js?unplanned',
+  ]) {
+    const page = documentNaming('/assets/first.js ' + path);
+    expect(() => preloadOpening(page)).toThrow('Invalid opening asset path');
+    expect(page.querySelectorAll('link')).toHaveLength(0);
+  }
+  const page = documentNaming('/assets/board-A1.js,/assets/board-B2.css');
+  expect(
+    preloadOpening(page)
+      .flat()
+      .map(({ url }) => url)
+  ).toEqual(['/assets/board-A1.js']);
+});
+
+test('refuses cross-origin resource bases before inserting preload links', () => {
+  const page = documentNaming('/assets/first.js');
+  const base = page.createElement('base');
+  base.href = 'https://other.invalid/assets/';
+  page.head.append(base);
+  expect(() => preloadOpening(page)).toThrow();
+  expect(page.querySelector('link')).toBeNull();
+});

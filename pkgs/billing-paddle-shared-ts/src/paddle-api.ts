@@ -29,7 +29,9 @@ function paginationOf(
   meta: unknown
 ): NonNullable<PaddleEnvelope<unknown>['meta']> {
   const pagination = isRecord(meta) ? meta['pagination'] : undefined;
-  if (!isRecord(pagination)) return {};
+  if (pagination === undefined) return {};
+  if (!isRecord(pagination) || typeof pagination['has_more'] !== 'boolean')
+    throw new Error('paddle: malformed pagination');
   const next = pagination['next'];
   return {
     pagination: {
@@ -121,11 +123,11 @@ export class PaddleApi {
       );
       out.push(...envelope.data);
       const cursor = envelope.meta?.pagination;
-      next =
-        cursor?.has_more === true && typeof cursor.next === 'string'
-          ? `${new URL(cursor.next).pathname}${new URL(cursor.next).search}`
-          : null;
+      if (!cursor?.has_more) return out;
+      if (!cursor.next) throw new Error('paddle: incomplete pagination');
+      const url = new URL(cursor.next);
+      next = url.pathname + url.search;
     }
-    return out;
+    throw new Error('paddle: pagination limit exceeded');
   }
 }

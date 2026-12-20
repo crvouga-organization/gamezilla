@@ -240,6 +240,53 @@ describe('PaddleMembershipBilling checkout links', () => {
   });
 });
 
+test('customer recovery chooses the governing subscription across every page before reusing an old checkout', async () => {
+  const { paddle, billing } = open();
+  const input = {
+    accountId: 'acct-1',
+    customerId: null,
+    email: 'one@people.test',
+    returnUrl: RETURN_URL,
+  };
+  const first = await billing.startCheckout(input);
+  const base = {
+    customerId: first.customerId,
+    status: 'past_due',
+    periodEndMs: NOW + 50_000,
+    scheduledChange: null,
+    canceledAtMs: null,
+    pausedAtMs: null,
+    catalogPriceId: null,
+  };
+  for (let i = 0; i < 200; i += 1)
+    paddle.setSubscription({ ...base, id: 'sub_' + String(i) });
+  paddle.setSubscription({
+    ...base,
+    id: 'sub_active',
+    status: 'active',
+    periodEndMs: NOW + 1_000,
+  });
+  expect(await billing.startCheckout(input)).toMatchObject({
+    kind: 'live_membership',
+    customerId: first.customerId,
+    change: {
+      subscriptionId: 'sub_active',
+      membership: { status: 'active', periodEndMs: NOW + 1_000 },
+    },
+  });
+  paddle.setSubscription({
+    ...base,
+    id: 'sub_longer',
+    status: 'active',
+    periodEndMs: NOW + 2_000,
+  });
+  expect(
+    (await billing.readLiveMembership(first.customerId))?.subscriptionId
+  ).toBe('sub_longer');
+  expect(paddle.transactions).toHaveLength(1);
+  expect(paddle.customers.size).toBe(1);
+});
+
 describe('PaddleMembershipBilling prices and errors', () => {
   test('prices are found across pages', async () => {
     const paddle = new FakePaddle();

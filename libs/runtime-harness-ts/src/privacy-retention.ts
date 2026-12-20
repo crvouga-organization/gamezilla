@@ -26,6 +26,26 @@ const recovery = (s: ProductHarness) =>
     objectStore: s.harness.server.blob,
     rooms: s.harness.roomNode.services,
   });
+export function fixtureRecovery<Fixture extends object>(
+  resolve: (fixture: Fixture) => Pick<AppRecovery, 'save' | 'recover'>
+) {
+  const receipts = new WeakMap<Fixture, string>();
+  const key = 'before-trouble';
+  return {
+    async save(fixture: Fixture): Promise<void> {
+      receipts.delete(fixture);
+      receipts.set(fixture, await resolve(fixture).save(key));
+    },
+    async restore(fixture: Fixture): Promise<void> {
+      const receipt = receipts.get(fixture);
+      if (receipt === undefined)
+        throw new Error('Missing recovery receipt for fixture');
+      await resolve(fixture).recover(key, receipt);
+    },
+  };
+}
+
+const checkpoint = fixtureRecovery(recovery);
 const trails = (s: ProductHarness) =>
   new InvestigationTrails({
     clock: s.harness.clock,
@@ -39,7 +59,7 @@ export const prepareRecoveryCopy = scenarioAction({
     await Promise.resolve(openProfileEdit.act(s, actor));
     await Promise.resolve(setUsername.act(s, actor, `saved_${actor}`));
     s.probes.recoveryAccountId = await signedInAccountOf(s, actor);
-    await recovery(s).save('before-trouble');
+    await checkpoint.save(s);
     if (deleted) {
       await Promise.resolve(confirmDeletion.act(s, actor));
       await Promise.resolve(privacyTimePasses.act(s, 30 * 86_400_000));
@@ -53,7 +73,7 @@ export const prepareRecoveryCopy = scenarioAction({
 export const recoverApp = scenarioAction({
   name: 'recoverApp',
   act: async (s) => {
-    await recovery(s).recover('before-trouble');
+    await checkpoint.restore(s);
   },
 });
 export const recordTrail = scenarioAction({

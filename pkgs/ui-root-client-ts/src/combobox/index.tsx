@@ -1,6 +1,7 @@
 import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type {
+  ComboboxCustomTriggerProps,
   ComboboxProps,
   ComboboxValue,
 } from '@pkgs/ui-root-shared-ts/combobox-types';
@@ -115,6 +116,23 @@ function ComboboxField<T extends ComboboxValue>(props: {
   );
 }
 
+function customTriggerProps<T extends ComboboxValue>(
+  props: ComboboxProps<T>,
+  controller: ReturnType<typeof useComboboxController<T>>,
+  listboxId: string
+): ComboboxCustomTriggerProps {
+  return {
+    onPress: controller.openSurface,
+    get disabled() {
+      return props.disabled === true;
+    },
+    get expanded() {
+      return controller.open();
+    },
+    controls: listboxId,
+  };
+}
+
 /**
  * `Combobox` -- trigger row that opens a {@link ResponsiveSurface} with a
  * searchable, filterable option list (single or multiple select).
@@ -161,12 +179,7 @@ export function Combobox<T extends ComboboxValue = string>(
         }
       >
         {(renderTrigger) =>
-          renderTrigger({
-            onPress: c.openSurface,
-            disabled: props.disabled === true,
-            expanded: c.open(),
-            controls: listboxId,
-          })
+          renderTrigger(customTriggerProps(props, c, listboxId))
         }
       </Show>
       <Show when={everOpened()}>

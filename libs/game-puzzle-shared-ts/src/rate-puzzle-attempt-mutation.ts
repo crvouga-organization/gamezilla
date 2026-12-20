@@ -265,20 +265,9 @@ async function recordOutcome(
   args: RatePuzzleAttemptArgs,
   puzzleRating: number,
   at: string
-): Promise<void> {
+): Promise<boolean> {
   const id = `${args.ownerId}|${args.attemptKey}`;
-  const rows = await tx.query(sql<{ puzzle_id: string; kind: string }>`
-    SELECT puzzle_id, kind FROM chess_puzzle_interactions WHERE id = ${id}
-  `);
-  if (rows[0] !== undefined) {
-    if (rows[0].puzzle_id !== args.puzzleId || rows[0].kind !== args.outcome)
-      throw new MutationError(
-        'CHESS_ATTEMPT_ALREADY_FINISHED',
-        'The attempt already has its first result.'
-      );
-    return;
-  }
-  await tx.run(sql`
+  const inserted = await tx.run(sql`
     INSERT INTO chess_puzzle_interactions (
       id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, "at", activity_order
     ) VALUES (
@@ -286,6 +275,17 @@ async function recordOutcome(
       ${args.outcome}, ${args.solveIdx}, ${at}, ${await nextPuzzleInteractionActivity(tx, args.ownerId)}
     ) ON CONFLICT (id) DO NOTHING
   `);
+  if (inserted.changes === 1) return true;
+
+  const [first] = await tx.query(sql<{ puzzle_id: string; kind: string }>`
+    SELECT puzzle_id, kind FROM chess_puzzle_interactions WHERE id = ${id}
+  `);
+  if (first?.puzzle_id !== args.puzzleId || first.kind !== args.outcome)
+    throw new MutationError(
+      'CHESS_ATTEMPT_ALREADY_FINISHED',
+      'The attempt already has its first result.'
+    );
+  return false;
 }
 
 async function insertRatingEvent(
@@ -293,8 +293,8 @@ async function insertRatingEvent(
   args: RatePuzzleAttemptArgs,
   puzzleRating: number,
   change: { before: PuzzleRatingState; after: PuzzleRatingState; at: string }
-): Promise<void> {
-  await tx.run(sql`
+): Promise<boolean> {
+  const inserted = await tx.run(sql`
     INSERT INTO chess_puzzle_rating_events (
       id, owner_id, puzzle_id, puzzle_rating, outcome, score_permille,
       rating_before, rating_after, rating_deviation_before,
@@ -310,6 +310,7 @@ async function insertRatingEvent(
     )
     ON CONFLICT (id) DO NOTHING
   `);
+  return inserted.changes === 1;
 }
 
 async function writeProfile(
@@ -341,7 +342,7 @@ async function writeProfile(
     }
     return;
   }
-  await tx.run(sql`
+  const inserted = await tx.run(sql`
     INSERT INTO chess_puzzle_profiles (
       id, owner_id, rating, rating_deviation, volatility_micros,
       last_interaction_at
@@ -353,6 +354,8 @@ async function writeProfile(
     )
     ON CONFLICT (id) DO NOTHING
   `);
+  if (inserted.changes !== 1)
+    throw new Error('Puzzle rating changed while this result was recorded.');
 }
 
 function isPuzzleAttemptScoreValid(
@@ -369,7 +372,7 @@ async function applyNewRating(
   args: RatePuzzleAttemptArgs,
   catalogue: CatalogueLine,
   at: string
-): Promise<void> {
+): Promise<boolean> {
   const key: ProfileKey = {
     id: puzzleOwnerKey(puzzleNamespaceOf(args.puzzleId), args.ownerId),
     ownerId: args.ownerId,
@@ -381,17 +384,30 @@ async function applyNewRating(
     puzzleRatingDeviation: catalogue.ratingDeviation,
     scorePermille: args.scorePermille,
   });
-  await insertRatingEvent(tx, args, catalogue.rating, {
+  const inserted = await insertRatingEvent(tx, args, catalogue.rating, {
     before: profile.state,
     after,
     at,
   });
+  if (!inserted) return false;
   await writeProfile(tx, key, {
     state: after,
     before: profile.state,
     at,
     exists: profile.exists,
   });
+  return true;
+}
+
+async function orderAfterWinner(tx: MutationDb, args: RatePuzzleAttemptArgs) {
+  const id = args.ownerId + '|' + args.attemptKey;
+  const [updated] = await tx.query(sql<{ id: string }>`
+    UPDATE chess_puzzle_interactions
+    SET activity_order = ${await nextPuzzleInteractionActivity(tx, args.ownerId)}
+    WHERE id = ${id} AND owner_id = ${args.ownerId}
+    RETURNING *
+  `);
+  if (updated?.id !== id) throw new Error('Lost concurrent puzzle result.');
 }
 
 export const ratePuzzleAttemptMutation = defineMutation({
@@ -428,7 +444,9 @@ export const ratePuzzleAttemptMutation = defineMutation({
       );
     }
     const at = env.now().toISOString();
-    await recordOutcome(tx, args, catalogue.rating, at);
-    if (!rated) await applyNewRating(tx, args, catalogue, at);
+    const created = await recordOutcome(tx, args, catalogue.rating, at);
+    if (rated) return;
+    const won = await applyNewRating(tx, args, catalogue, at);
+    if (created && !won) await orderAfterWinner(tx, args);
   },
 });

@@ -34,7 +34,11 @@ import {
   WORD_TILES_SEATS,
   type WordTilesSeatCount,
 } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
-import { BLANK, TILES } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
+import {
+  BLANK,
+  TILES,
+  tileSymbol,
+} from '@libs/word-tiles-shared-ts/word-tiles-tiles';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
@@ -95,12 +99,28 @@ function seatCountOf(count: number): WordTilesSeatCount {
   throw new RangeError(`a word tiles table seats 2 to 4 players, got ${count}`);
 }
 
+function fillOuterRows(layout: string, ids: readonly number[]) {
+  const cells = [...layout];
+  for (const [index, id] of ids.entries()) {
+    const offset = Math.floor(index / 2);
+    const cell = index % 2 === 0 ? offset : cells.length - offset - 1;
+    if (cells[cell] !== '.')
+      throw new Error('The reserved tile overlaps a fixture word');
+    const symbol = tileSymbol(id);
+    cells[cell] = symbol === BLANK ? 'a' : symbol;
+  }
+  return cells.join('');
+}
+
 export function tableOf(setup: TableSetup): WordTilesTable {
   const seats = seatCountOf(setup.racks.length);
   const taken = new Set<number>();
   const racks = setup.racks.map((letters) => idsOf(letters, taken));
   const board = boardWith(setup.words, sizeFor(setup.layout ?? 'r1'));
-  const onBoard = idsOf(board.replaceAll('.', ''), taken);
+  const onBoard = idsOf(
+    board.replaceAll('.', '').replace(/[a-z]/g, BLANK),
+    taken
+  );
   const rest = TILES.map((t) => t.id).filter((id) => !taken.has(id));
   const keep = setup.bag ?? rest.length;
   const hidden: HiddenState = {
@@ -111,7 +131,7 @@ export function tableOf(setup: TableSetup): WordTilesTable {
   };
   const position: WordTilesPosition = {
     ...newPosition(seats, DEFAULT_LEXICON_KEY, setup.layout),
-    board,
+    board: fillOuterRows(board, rest.slice(keep)),
     racks: racks.map((rack) => rack.length),
     bag: hidden.bag.length,
     scores: setup.scores ?? racks.map(() => 0),
@@ -443,7 +463,7 @@ export function challengeSolved(s: WordTilesTable): boolean {
 
 export const wordTilesTableSystem = defineSystem<WordTilesTable>({
   name: 'word-tiles-table',
-  create: () => tableOf({ racks: ['', ''] }),
+  create: () => tableOf({ racks: ['CATDOGS', 'EEEEEEE'] }),
   runtimes: [
     defineRuntime({
       name: 'virtual',

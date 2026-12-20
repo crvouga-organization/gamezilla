@@ -6,6 +6,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -16,135 +17,16 @@ import { parseBaselineSnapshot, parseShardOutput } from '../src/manifest';
 import {
   buildBaselineSnapshot,
   buildShardProfile,
-  type RankedScreen,
+  requireAccessibleStories,
   type ScreenScoreRecord,
   type ShardOutput,
   summarizeShards,
   type UiQualitySummary,
 } from '../src/report';
+import { scenarioInventory } from './ci-size';
+import { stageComparisons } from './comparisons';
 import { type HighlightCandidate, writeHighlightOverlays } from './crops';
 import type { TraceEvent, VisionBatcherStats } from './vision-batcher';
-
-type Candidate = Pick<
-  RankedScreen,
-  | 'key'
-  | 'storyId'
-  | 'width'
-  | 'height'
-  | 'score'
-  | 'baselineScore'
-  | 'delta'
-  | 'rawScreenshot'
-  | 'violations'
->;
-
-function matched(before: string, after: string, item: Candidate): boolean {
-  if (!existsSync(before) || !existsSync(after)) return false;
-  const a = readFileSync(before);
-  const b = readFileSync(after);
-  return (
-    [a, b].every(
-      (png) =>
-        png.length >= 24 &&
-        png.readUInt32BE(0) === 0x89504e47 &&
-        png.readUInt32BE(16) === item.width &&
-        png.readUInt32BE(20) === item.height
-    ) && !a.equals(b)
-  );
-}
-
-function rankedCandidates(results: readonly Candidate[]) {
-  const ranked = results
-    .filter(
-      (item) =>
-        item.delta !== undefined &&
-        item.baselineScore !== undefined &&
-        item.rawScreenshot &&
-        /^[a-zA-Z0-9_-]+$/.test(item.key) &&
-        item.rawScreenshot === item.key + '.png'
-    )
-    .sort((a, b) => (b.delta ?? 0) - (a.delta ?? 0));
-  return [
-    ...ranked.filter(
-      (item) => (item.delta ?? 0) > 0 && !item.violations.length
-    ),
-    ...ranked
-      .slice()
-      .reverse()
-      .filter((item) => (item.delta ?? 0) < 0),
-  ];
-}
-
-function comparisonRows(item: Candidate, n: number): string[] {
-  const delta = item.delta ?? 0;
-  const pct = (score: number) => (score * 100).toFixed(1) + '%';
-  const change = (delta > 0 ? '+' : '') + (delta * 100).toFixed(1) + ' pp';
-  return [
-    `**\`${item.key}\`** · ${item.width} × ${item.height} · ${change}`,
-    '',
-    `| Before · ${pct(item.baselineScore ?? 0)} | After · ${pct(item.score)} |`,
-    '| --- | --- |',
-    `| ![Before ${item.key}](./before-${n}.png) | ![After ${item.key}](./after-${n}.png) |`,
-    '',
-  ];
-}
-
-function comparisonHeader(sha?: string): string[] {
-  return [
-    '### Before and after',
-    '',
-    'Before uses the saved baseline' +
-      (sha && /^[a-f0-9]{40}$/.test(sha)
-        ? ' at `' + sha.slice(0, 10) + '`'
-        : '') +
-      '. After uses this run. Scores are UIClip estimates.',
-    '',
-  ];
-}
-
-function comparisonPair(
-  item: Candidate,
-  images: ReadonlyMap<string, string>,
-  baseline: string
-) {
-  const file = item.rawScreenshot;
-  if (!file) return undefined;
-  const before = join(baseline, 'screens', file);
-  const after = images.get(file);
-  if (!after || !matched(before, after, item)) return undefined;
-  return { before, after };
-}
-
-export function stageComparisons(options: {
-  results: readonly Candidate[];
-  images: ReadonlyMap<string, string>;
-  baseline: string;
-  output: string;
-  sha?: string | undefined;
-}): void {
-  const { results, images, baseline, output, sha } = options;
-  const selected = new Set<string>();
-  const lines = comparisonHeader(sha);
-  const remaining = { gain: 3, loss: 1 };
-  for (const item of rankedCandidates(results)) {
-    if (selected.size >= 4) break;
-    const direction = (item.delta ?? 0) > 0 ? 'gain' : 'loss';
-    const screen = item.storyId.split('--')[0] ?? item.storyId;
-    if (selected.has(screen) || remaining[direction] === 0) continue;
-    const pair = comparisonPair(item, images, baseline);
-    if (!pair) continue;
-    const { before, after } = pair;
-    const n = selected.size + 1;
-    selected.add(screen);
-    remaining[direction]--;
-    mkdirSync(output, { recursive: true });
-    copyFileSync(before, join(output, 'before-' + n + '.png'));
-    copyFileSync(after, join(output, 'after-' + n + '.png'));
-    lines.push(...comparisonRows(item, n));
-  }
-  if (selected.size)
-    writeFileSync(join(output, 'comparison.md'), lines.join('\n'));
-}
 
 type CollectedArtifacts = {
   readonly shardFiles: string[];
@@ -238,16 +120,25 @@ function mergeTraceFiles(traceFiles: readonly string[], outPath: string): void {
   writeFileSync(outPath, JSON.stringify({ traceEvents: merged }));
 }
 
-function loadOptionalBaseline(path: string | undefined) {
+function loadOptionalBaseline(
+  path: string | undefined,
+  model: ShardOutput | undefined
+) {
   if (!path || !existsSync(path)) return undefined;
-  return parseBaselineSnapshot(readFileSync(path, 'utf8')) ?? undefined;
+  const baseline = parseBaselineSnapshot(readFileSync(path, 'utf8'));
+  if (
+    !baseline ||
+    !model ||
+    model.modelId !== baseline.modelId ||
+    model.revision !== baseline.revision
+  )
+    throw new Error('Invalid or mismatched UI baseline');
+  return baseline;
 }
 
 function writeReportArtifacts(options: {
   readonly outDir: string;
   readonly summary: UiQualitySummary;
-  readonly generatedAt: string;
-  readonly sha?: string;
   readonly prCommentOut?: string;
   readonly summaryFile?: string;
   readonly artifacts: CollectedArtifacts;
@@ -265,20 +156,6 @@ function writeReportArtifacts(options: {
   );
   writeFileSync(join(options.outDir, 'report.md'), markdown);
   writeFileSync(join(options.outDir, 'pr-comment.md'), prComment);
-  writeFileSync(
-    join(options.outDir, 'baseline.json'),
-    JSON.stringify(
-      buildBaselineSnapshot(options.summary.results, {
-        generatedAt: options.generatedAt,
-        ...(options.sha ? { sha: options.sha } : {}),
-        modelId: options.summary.modelId,
-        revision: options.summary.revision,
-        defectCalibration: options.summary.defectCalibration,
-      }),
-      null,
-      2
-    )
-  );
   mergeTraceFiles(
     options.artifacts.traceFiles,
     join(options.outDir, 'trace.json')
@@ -325,8 +202,40 @@ function comparableBaseline(
     : undefined;
 }
 
+function prepareBaselineOutput(outDir: string, input: string | undefined) {
+  const output = resolve(outDir, 'baseline.json');
+  if (input && resolve(input) === output)
+    throw new Error('Use separate baseline input and output paths');
+  if (existsSync(output)) unlinkSync(output);
+  return output;
+}
+
+function loadCapture(shardsDir: string, sha: string | undefined) {
+  const artifacts = collectShardArtifacts(shardsDir);
+  if (artifacts.shardFiles.length === 0) {
+    throw new Error(`No shard-*.json files found in ${shardsDir}`);
+  }
+  const shards = artifacts.shardFiles.map((file) =>
+    parseShardOutput(readFileSync(file, 'utf8'))
+  );
+  const first = shards[0];
+  if (
+    !first ||
+    (sha !== undefined && sha !== first.commit) ||
+    shards.some(
+      (s) =>
+        s.commit !== first.commit || s.manifestDigest !== first.manifestDigest
+    )
+  )
+    throw new Error('UI shards do not match the requested build');
+  return { artifacts, shards, first };
+}
+
+export { stageComparisons };
+
 export function generateUiQualityReport(options: {
   readonly shardsDir: string;
+  readonly expectedInventory: string;
   readonly outDir: string;
   readonly baselinePath?: string;
   readonly regressionThreshold?: number;
@@ -336,14 +245,12 @@ export function generateUiQualityReport(options: {
   readonly prCommentOut?: string;
   readonly critiques?: ReadonlyMap<string, VlmCritique>;
 }): UiQualitySummary {
-  const artifacts = collectShardArtifacts(options.shardsDir);
-  if (artifacts.shardFiles.length === 0) {
-    throw new Error(`No shard-*.json files found in ${options.shardsDir}`);
-  }
-  const shards = artifacts.shardFiles.map((file) =>
-    parseShardOutput(readFileSync(file, 'utf8'))
+  const output = prepareBaselineOutput(options.outDir, options.baselinePath);
+  const { artifacts, shards, first } = loadCapture(
+    options.shardsDir,
+    options.sha
   );
-  const baseline = loadOptionalBaseline(options.baselinePath);
+  const baseline = loadOptionalBaseline(options.baselinePath, first);
   const generatedAt = new Date().toISOString();
   const rawSummary = summarizeShards({
     shards,
@@ -357,15 +264,16 @@ export function generateUiQualityReport(options: {
     generatedAt,
   });
   const summary = attachCritiques(rawSummary, options.critiques);
+  if (scenarioInventory(first, summary.results) !== options.expectedInventory)
+    throw new Error('UI report does not match the prepared scenario inventory');
   writeReportArtifacts({
     outDir: options.outDir,
     summary,
-    generatedAt,
-    ...(options.sha ? { sha: options.sha } : {}),
     ...(options.prCommentOut ? { prCommentOut: options.prCommentOut } : {}),
     ...(options.summaryFile ? { summaryFile: options.summaryFile } : {}),
     artifacts,
   });
+  requireAccessibleStories(shards);
   const reference = comparableBaseline(baseline, summary);
   if (options.baselinePath && reference) {
     stageComparisons({
@@ -376,11 +284,28 @@ export function generateUiQualityReport(options: {
       sha: reference.sha,
     });
   }
+  writeFileSync(
+    output,
+    JSON.stringify(
+      buildBaselineSnapshot(summary.results, {
+        generatedAt,
+        sha: first.commit,
+        modelId: summary.modelId,
+        revision: summary.revision,
+        defectCalibration: summary.defectCalibration,
+      }),
+      null,
+      2
+    )
+  );
   return summary;
 }
 
 export type ShardArtifactInput = {
+  readonly commit: string;
+  readonly manifestDigest: string;
   readonly shard: string;
+  readonly assignedKeys: readonly string[];
   readonly modelId: string;
   readonly revision: string;
   readonly outDir: string;
@@ -411,6 +336,9 @@ export async function persistShardArtifacts(
   const { stats } = input;
   const output: ShardOutput = {
     shard: input.shard,
+    commit: input.commit,
+    manifestDigest: input.manifestDigest,
+    assignedKeys: input.assignedKeys,
     modelId: input.modelId,
     revision: input.revision,
     durationMs: Math.round(totalWallMs),
@@ -461,6 +389,7 @@ if (import.meta.main) {
         default: resolve(pkgRoot, '.cache/uiclip/report'),
       },
       baseline: { type: 'string' },
+      'expected-inventory': { type: 'string' },
       'regression-threshold': { type: 'string', default: '0.05' },
       lowest: { type: 'string', default: '25' },
       sha: { type: 'string' },
@@ -470,11 +399,12 @@ if (import.meta.main) {
   });
   const summary = generateUiQualityReport({
     shardsDir: resolve(values['shards-dir']),
+    expectedInventory: values['expected-inventory'] ?? '',
     outDir: resolve(values['out-dir']),
     ...(values.baseline ? { baselinePath: resolve(values.baseline) } : {}),
     regressionThreshold: Number(values['regression-threshold']),
     lowestLimit: Number(values.lowest),
-    ...(values.sha ? { sha: values.sha } : {}),
+    ...(values.sha !== undefined ? { sha: values.sha } : {}),
     ...(values['summary-file'] ? { summaryFile: values['summary-file'] } : {}),
     ...(values['pr-comment-out']
       ? { prCommentOut: resolve(values['pr-comment-out']) }

@@ -1,12 +1,5 @@
 #!/usr/bin/env bun
-// @io-wall-ok filesystem process environment
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs';
+// @io-wall-ok process environment
 import { join } from 'node:path';
 import { requireReleaseWorkflow } from '@libs/infra-server-ts/release-context';
 import {
@@ -23,7 +16,6 @@ import {
   retiredWorker,
   roomMigrations,
 } from '@libs/infra-shared-ts/worker-lifecycle';
-import { mobileAssociations } from '@libs/product-identity-shared-ts/mobile-identity';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import { ok } from '@libs/secrets-server-ts/fmt';
 import { REPO_ROOT } from '@libs/secrets-server-ts/paths';
@@ -37,10 +29,10 @@ import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { COMMIT_HASH_HEX_REGEX } from '@pkgs/git-shared-ts/git';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { retainedAssetStore } from '../src/retained-asset-store';
-import { assertDistBuiltFor } from './dist-commit';
-import { distHeadersFile } from './dist-headers';
+import { assertDistBuiltFor, sealReleaseDist } from './dist-commit';
 import { buildMobileUpdate } from './mobile-update';
 import { assertPublicPages } from './public-pages';
+import { writeDistHeaders } from './release-headers';
 import {
   RELEASE_STORE_ATTEMPTS,
   retainReleaseAssets,
@@ -63,47 +55,15 @@ function cleanupProductDist(): void {
   removeTree(join(productDir, 'dist'));
 }
 
-function writeDistHeaders(): void {
-  const dist = join(productDir, 'dist');
-  const associations = mobileAssociations(
-    PRODUCT,
-    process.env['APPLE_APP_ID_PREFIX'],
-    process.env['PLAY_APP_SIGNING_CERTIFICATES']
-  );
-  const directory = join(dist, '.well-known');
-  mkdirSync(directory, { recursive: true });
-  for (const [name, document] of Object.entries(associations)) {
-    writeFileSync(join(directory, name), JSON.stringify(document), 'utf8');
-  }
-  const files = readdirSync(dist, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) =>
-      join(entry.parentPath, entry.name)
-        .slice(dist.length + 1)
-        .replaceAll('\\', '/')
-    );
-  const indexPath = join(dist, 'index.html');
-  const unregisterPath = join(dist, 'unregister.html');
-  const indexHtml = existsSync(indexPath)
-    ? readFileSync(indexPath, 'utf8')
-    : undefined;
-  const unregisterHtml = existsSync(unregisterPath)
-    ? readFileSync(unregisterPath, 'utf8')
-    : undefined;
-  const apiOrigin = `https://${activeEnvFile().hosts.api}`;
-  writeFileSync(
-    join(dist, '_headers'),
-    distHeadersFile(files, { indexHtml, unregisterHtml, apiOrigin }),
-    'utf8'
-  );
-}
-
-async function checkBuiltWeb(commitHash: string): Promise<void> {
+async function checkBuiltWeb(commitHash: string) {
   const apiUrl = `https://${activeEnvFile().hosts.api}`;
-  assertDistBuiltFor(join(productDir, 'dist'), commitHash);
+  const original = assertDistBuiltFor(join(productDir, 'dist'), commitHash);
   if (activeEnvFile().protection === 'production')
     assertPublicPages(join(productDir, 'dist'), PRODUCT.brand);
-  writeDistHeaders();
+  const generated = writeDistHeaders(join(productDir, 'dist'), apiUrl, {
+    applePrefix: process.env['APPLE_APP_ID_PREFIX'],
+    playCertificates: process.env['PLAY_APP_SIGNING_CERTIFICATES'],
+  });
   await runAsync('bun', ['run', 'verify:bundle-budget', '--', '--release'], {
     cwd: productDir,
     label: 'product-worker: web bundle budget gate',
@@ -116,6 +76,7 @@ async function checkBuiltWeb(commitHash: string): Promise<void> {
       label: 'product-worker: live web dist API URL gate',
     }
   );
+  return { original, generated };
 }
 
 const phase = process.argv[2];
@@ -190,12 +151,17 @@ async function deleteRetiredWorker(): Promise<void> {
 if (phase === 'upload') {
   const upload = await (async () => {
     try {
-      await checkBuiltWeb(commitHash);
-      await buildMobileUpdate(
+      const { original, generated } = await checkBuiltWeb(commitHash);
+      const mobile = await buildMobileUpdate(
         productDir,
         commitHash,
         'https://' + env.hosts.api
       );
+      const manifest = sealReleaseDist(join(productDir, 'dist'), commitHash, {
+        original,
+        generated,
+        mobile,
+      });
       const assets = await retainedAssetStore(
         process.env,
         createGlobalHttpClient(),
@@ -204,7 +170,7 @@ if (phase === 'upload') {
       if (assets === null)
         throw new Error('Release asset storage requires S3 credentials');
       await retainReleaseAssets(join(productDir, 'dist'), assets);
-      return await uploadAppWorker(release);
+      return await uploadAppWorker({ ...release, manifest });
     } catch (error) {
       cleanupProductDist();
       throw error;

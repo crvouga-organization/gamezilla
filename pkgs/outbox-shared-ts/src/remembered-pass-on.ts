@@ -139,6 +139,7 @@ function startRememberedPassOn(
         {
           eventId: remembered.id,
           db: deps.db,
+          eventId: remembered.id,
           clock: deps.clock,
           createId: deps.createId,
           ...(deps.objectStore === undefined

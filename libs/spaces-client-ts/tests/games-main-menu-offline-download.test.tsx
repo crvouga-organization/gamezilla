@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
 import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
+import { GameSetupMode } from '@libs/spaces-client-ts/game-setup-mode';
 import { GamesMainMenu } from '@libs/spaces-client-ts/games-main-menu';
 import { GamesRegistryProvider } from '@libs/spaces-client-ts/games-registry-context';
 import {
@@ -28,10 +29,9 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { OriginAvailabilityProvider } from '@pkgs/http-client-client-ts/solid';
-import {
-  createAlwaysAvailableOrigin,
-  type OriginAvailability,
-  type OriginAvailabilityPhase,
+import type {
+  OriginAvailability,
+  OriginAvailabilityPhase,
 } from '@pkgs/http-client-shared-ts/origin-availability';
 import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
@@ -55,6 +55,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Errored, flush } from 'solid-js';
 import { openSpaceRoom, watchTestRoom } from './open-space-room';
+import { createOriginDouble } from './origin-double';
 import { stubAuthPort } from './stub-auth-port';
 import {
   answeredEmpty,
@@ -68,30 +69,6 @@ afterEach(cleanup);
 const SPACE_ID = '33333333-3333-4333-8333-333333333333';
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const noop = (): void => undefined;
-
-function createOriginDouble(initial: OriginAvailabilityPhase): {
-  readonly availability: OriginAvailability;
-  readonly setPhase: (phase: OriginAvailabilityPhase) => void;
-} {
-  let phase = initial;
-  const listeners = new Set<() => void>();
-  const base = createAlwaysAvailableOrigin();
-  return {
-    availability: {
-      ...base,
-      getSnapshot: () => ({ phase, lastLatencyMs: null, healthUrl: '' }),
-      isKnownUnreachable: () => phase !== 'available',
-      subscribe: (listener) => {
-        listeners.add(listener);
-        return () => listeners.delete(listener);
-      },
-    },
-    setPhase: (next) => {
-      phase = next;
-      for (const listener of listeners) listener();
-    },
-  };
-}
 
 function createBrowse(): {
   readonly browse: StoredBrowse;
@@ -247,14 +224,14 @@ function HeldRoom(props: {
 }
 
 function SpaceRouteProviders(props: {
-  readonly game: GameClientDefinition;
+  readonly games: readonly GameClientDefinition[];
   readonly outerErrors: unknown[];
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
     <NavigationSession history="memory">
       <SpacesNavProvider>
-        <GamesRegistryProvider value={[props.game]}>
+        <GamesRegistryProvider value={props.games}>
           <SpaceSessionUiProvider
             value={{
               spaceId: SPACE_ID,
@@ -291,7 +268,7 @@ function SpaceTestTree(props: {
   readonly origin: OriginAvailability;
   readonly engine: SyncEngine;
   readonly room: Awaited<ReturnType<typeof openHostSpaceRoom>>;
-  readonly game: GameClientDefinition;
+  readonly games: readonly GameClientDefinition[];
   readonly outerErrors: unknown[];
   readonly Router: ReturnType<typeof createRouter>;
 }): JSX.Element {
@@ -315,7 +292,7 @@ function SpaceTestTree(props: {
                           <props.Router>
                             {(route) => (
                               <SpaceRouteProviders
-                                game={props.game}
+                                games={props.games}
                                 outerErrors={props.outerErrors}
                               >
                                 {route.children}
@@ -362,6 +339,9 @@ async function mountSpaceGames(options: {
   readonly originPhase?: OriginAvailabilityPhase;
   readonly game: GameClientDefinition;
 }) {
+  const [games, setGames] = createSignal<readonly GameClientDefinition[]>([
+    options.game,
+  ]);
   const time = createHarnessClock();
   const origin = createOriginDouble(options.originPhase ?? 'available');
   const sync = createSpaceEngine(options.online);
@@ -382,7 +362,7 @@ async function mountSpaceGames(options: {
       origin={origin.availability}
       engine={sync.engine}
       room={room}
-      game={options.game}
+      games={games()}
       outerErrors={outerErrors}
       Router={Router}
     />
@@ -402,6 +382,7 @@ async function mountSpaceGames(options: {
     room,
     outerErrors,
     browse: browseState.current,
+    setGames,
     setOnline: sync.setOnline,
     setOriginPhase: origin.setPhase,
   };
@@ -546,4 +527,36 @@ test('an offline choice reaches the local room before play and is not repeated o
   mounted.setOnline(true);
   await waitFor(() => expect(mounted.browse()).toEqual({ kind: 'room' }));
   expect(mounted.room.selections).toEqual([GAME_ID]);
+});
+
+test('a loaded game menu gains and loses related modes without reopening', async () => {
+  let mounts = 0;
+  const game: GameClientDefinition = {
+    ...readyGame(),
+    mode: { game: 'Crate Puzzle', name: 'Solo' },
+    MainMenu: () => {
+      mounts++;
+      return <GameSetupMode />;
+    },
+  };
+  const mounted = await mountSpaceGames({ online: true, game });
+  fireEvent.click(screen.getByTestId(Handles.gameMenu(GAME_ID)));
+  await waitFor(() => expect(mounts).toBe(1));
+  expect(screen.queryByRole('radiogroup')).toBeNull();
+  mounted.setGames([
+    game,
+    {
+      ...game,
+      id: 'crate-duo',
+      family: GAME_ID,
+      mode: { game: 'Crate Puzzle', name: 'Duo' },
+    },
+  ]);
+  flush();
+  expect(screen.getByRole('radio', { name: 'Duo' })).toBeTruthy();
+  mounted.setGames([game]);
+  flush();
+  expect(screen.queryByRole('radiogroup')).toBeNull();
+  expect(mounts).toBe(1);
+  expect(mounted.outerErrors).toEqual([]);
 });

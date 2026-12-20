@@ -149,3 +149,41 @@ describe('translucent scrims & modal separation', () => {
     ).toEqual([]);
   });
 });
+
+test.each([
+  { size: 14, weight: 400, gray: 118, passes: true },
+  { size: 14, weight: 400, gray: 119, passes: false },
+  { size: 24, weight: 400, gray: 148, passes: true },
+  { size: 24, weight: 400, gray: 149, passes: false },
+  { size: 18.66, weight: 700, gray: 148, passes: false },
+  { size: (14 * 96) / 72, weight: 700, gray: 148, passes: true },
+  { size: 19, weight: 700, gray: 148, passes: true },
+  { size: 19, weight: 600, gray: 148, passes: false },
+])(
+  'WCAG AA uses the unrounded contrast of $gray gray at size $size and weight $weight',
+  ({ size, weight, gray, passes }) => {
+    const frame = solidFrame(160, 100, [255, 255, 255]);
+    const rect = { x: 16, y: 20, width: 96, height: 30 };
+    paintRect(frame, { x: 20, y: 24, width: 60, height: 18 }, [
+      gray,
+      gray,
+      gray,
+    ]);
+    paintRect(frame, { x: 88, y: 20, width: 10, height: 10 }, [0, 0, 0]);
+    const findings = evaluateRenderedContrast(frame, [
+      {
+        text: 'White to move',
+        target: 'board turn indicator',
+        rect,
+        fontSizePx: size,
+        fontWeight: weight,
+        color: { r: gray, g: gray, b: gray, a: 1 },
+        isDisabled: false,
+        isControl: false,
+      },
+    ]);
+    expect(findings.map((entry) => entry.rule)).toEqual(
+      passes ? [] : ['low-text-contrast']
+    );
+  }
+);

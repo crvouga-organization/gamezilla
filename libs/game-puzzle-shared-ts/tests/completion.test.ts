@@ -201,3 +201,37 @@ test('finishing a replay in the same millisecond does not award the first score 
   });
   expect(result).toMatchObject({ outcome: 'failed', rated: false, delta: 0 });
 });
+
+test('equal timestamps do not award the first rating gain or full stars on replay', () => {
+  const puzzleId = 'p1';
+  const start = row({ kind: 'started', puzzleId });
+  const solved = row({ kind: 'solved', puzzleId });
+  const ratingEvents = [event({ puzzleId, at: solved.at })];
+  const score = (interactions: PuzzleInteractionRow[]) =>
+    derivePuzzleCompletion({
+      puzzleId,
+      interactions,
+      allInteractions: interactions,
+      ratingEvents,
+      profileRating: 1580,
+    });
+  expect(score([start, solved])).toMatchObject({
+    rated: true,
+    delta: 80,
+    stars: 3,
+  });
+  expect(score([start, solved, start, solved])).toMatchObject({
+    rated: false,
+    delta: 0,
+    stars: 2,
+  });
+  expect(
+    score([
+      start,
+      solved,
+      { ...start },
+      row({ kind: 'used-hint', puzzleId }),
+      { ...solved },
+    ])
+  ).toMatchObject({ rated: false, delta: 0, stars: 1 });
+});

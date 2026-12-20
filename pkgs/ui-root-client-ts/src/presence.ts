@@ -1,4 +1,4 @@
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 import type { UiCue } from './theme-context/index';
 import { useUiCue } from './theme-context/index';
 
@@ -57,15 +57,16 @@ export function createPresence(
       });
     }
   );
-  createEffect(visible, (now, was) => {
-    if (now === was) return;
-    const named = now
-      ? cues?.open
-      : was === undefined
-        ? undefined
-        : cues?.close;
-    if (named !== undefined) cue(named);
-  });
+  createEffect(
+    () => {
+      const shown = visible();
+      return { shown, sound: shown ? cues?.open : cues?.close };
+    },
+    ({ shown, sound }, previous) => {
+      if (shown === (previous?.shown ?? false) || sound === undefined) return;
+      untrack(() => cue(sound));
+    }
+  );
   return {
     mounted,
     ending,

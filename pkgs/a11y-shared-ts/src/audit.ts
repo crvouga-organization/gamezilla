@@ -10,16 +10,22 @@ import { describeControl } from './controls';
 import { treeOrder } from './focus';
 import {
   buttonName,
+  dialogName,
   formFieldName,
+  imageButtonName,
   imageName,
   labelInName,
   linkName,
   menuitemName,
+  selectableItemName,
 } from './name-rules';
 import { withStableStyles } from './visibility';
 
 export const ACT_RULES: readonly ActRule[] = [
   buttonName,
+  dialogName,
+  imageButtonName,
+  selectableItemName,
   linkName,
   formFieldName,
   menuitemName,
