@@ -476,6 +476,24 @@ export const Arcade: Story = {
   },
 };
 
+/** Every salvo target chosen: the count is complete and Fire salvo is live. */
+export const SalvoArmed: Story = {
+  ...Salvo,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const cell of ['b2', 'd4', 'f6', 'h8', 'j10'])
+      await userEvent.click(
+        await canvas.findByTestId(`game-session-board-target-${cell}`)
+      );
+    await expect(
+      canvas.getByTestId('game-session-board-salvo-status')
+    ).toHaveTextContent('5 of 5 targets armed. Ready to fire.');
+    await expect(
+      canvas.getByTestId('game-session-board-salvo-fire')
+    ).toBeEnabled();
+  },
+};
+
 export const NoTouch: Story = {
   ...Salvo,
   args: { position: encodeBattleshipPosition([], 'salvo-notouch') },

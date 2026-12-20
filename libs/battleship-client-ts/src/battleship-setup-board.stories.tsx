@@ -170,34 +170,99 @@ export const ArrangeFullFleet: Story = {
   },
 };
 
+/** Rotate turns the chosen ship before it is placed, and the guidance says which way it lies. */
+export const RotateBeforePlacing: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId('game-session-setup-rotate')
+    );
+    await expect(
+      canvas.getByTestId('game-session-setup-guidance')
+    ).toHaveTextContent('Carrier: 5 cells down.');
+    await userEvent.click(canvas.getByTestId('game-session-setup-cell-b2'));
+    await expect(args.onChange).toHaveBeenCalledWith('fleet:carrier@b2v');
+  },
+};
+
+/** Undo takes back the last change, whatever made it: here a misplaced Battleship. */
+export const UndoAMistake: Story = {
+  args: { setup: 'fleet:carrier@a1h' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const progress = await canvas.findByTestId('game-session-setup-progress');
+    const undo = canvas.getByRole('button', { name: 'Undo' });
+    await expect(undo).toBeDisabled();
+    await userEvent.click(canvas.getByTestId('game-session-setup-cell-g9'));
+    await expect(progress).toHaveTextContent('2 of 5 ships placed');
+    await userEvent.click(undo);
+    await expect(progress).toHaveTextContent('1 of 5 ships placed');
+    await expect(
+      canvas.getByTestId('game-session-setup-cell-g9')
+    ).toHaveAccessibleName('G9: open water');
+  },
+};
+
+/** More tools opens the ready-made layouts, the two reflections and the saved fleet. */
+export const MoreTools: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const more = await canvas.findByRole('button', { name: 'More tools' });
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(more);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Perimeter fleet' })
+    );
+    await expect(
+      canvas.getByTestId('game-session-setup-progress')
+    ).toHaveTextContent('All five ships placed');
+    await expect(
+      canvas.getByRole('button', { name: 'Mirror sideways' })
+    ).toBeEnabled();
+  },
+};
+
+const setupScreen: NonNullable<Story['render']> = (args) => {
+  const [fleet, setFleet] = createSignal(() => untrack(() => args.setup));
+  return (
+    <GameSetupPlace
+      title="Battleship"
+      complete={parseFleet(fleet()) !== null}
+      onRandomSetup={() => {
+        setFleet(randomFleet(() => 0.5));
+        return Promise.resolve();
+      }}
+      setupBoard={
+        <BattleshipSetupBoard
+          side={args.side}
+          locked={args.locked}
+          testId={args.testId}
+          setup={fleet()}
+          onChange={setFleet}
+        />
+      }
+    />
+  );
+};
+
 /** The first bot screen shows the editable fleet and game commands together. */
 export const OnTheSetupScreen: Story = {
   args: { setup: FULL_FLEET },
-  render: (args) => {
-    const [fleet, setFleet] = createSignal(() => untrack(() => args.setup));
-    return (
-      <GameSetupPlace
-        title="Battleship"
-        complete={parseFleet(fleet()) !== null}
-        onRandomSetup={() => {
-          setFleet(randomFleet(() => 0.5));
-          return Promise.resolve();
-        }}
-        setupBoard={
-          <BattleshipSetupBoard
-            side={args.side}
-            locked={args.locked}
-            testId={args.testId}
-            setup={fleet()}
-            onChange={setFleet}
-          />
-        }
-      />
-    );
-  },
+  render: setupScreen,
   play: async ({ canvasElement }) => {
     if (window.innerWidth >= 640) return;
     await checkSetupScreenOnPhone(canvasElement);
+  },
+};
+
+/** Ships still to place on the setup screen: the game cannot start until the fleet is whole. */
+export const SetupScreenFleetIncomplete: Story = {
+  args: { setup: 'fleet:carrier@a1h;battleship@a3v' },
+  render: setupScreen,
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('game-session-start')
+    ).toBeDisabled();
   },
 };
 

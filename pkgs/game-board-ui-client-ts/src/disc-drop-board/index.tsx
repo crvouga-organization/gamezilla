@@ -30,6 +30,16 @@ export type DiscDropBoardProps = {
   readonly poppableColumns?: readonly number[] | undefined;
   readonly lastCell?: number | undefined;
   readonly chosen?: number | null | undefined;
+  /**
+   * The chosen column waits for a second selection before the disc drops:
+   * the prompt that says so shows over the rack, for the eye as well.
+   */
+  readonly confirming?: boolean | undefined;
+  /**
+   * While the board waits for the person's drop and no column is aimed at,
+   * every column with room shows a faint arrow in its top hole.
+   */
+  readonly dropMarkers?: boolean | undefined;
   /** An explicit companion recommendation on a read-only position. */
   readonly reviewColumn?: number | undefined;
   readonly animated?: boolean | undefined;
@@ -76,10 +86,12 @@ export function discColumnCell(column: number): string {
  * full-height button (also a practical touch target). The prompt (`Pick a
  * column to drop your disc`) and the column numbers
  * are for assistive technology only, so the rack stands alone; keyboard
- * help and the refusal of a full column show over it while they apply.
+ * help, the refusal of a full column and a drop waiting to be confirmed
+ * show over it while they apply.
  * While the board takes a drop the column pointed at or focused takes a
  * tint, and its landing cell shows a dashed, empty outline in the dropping
- * side's colour.
+ * side's colour; with `dropMarkers`, each column with room first shows a
+ * faint arrow in its top hole.
  * The last disc played falls into place (not under reduced motion), and
  * once four connect they sit in white sockets while every disc stays readable. As a
  * `GameBoardStage` preview (a game still being set up) it draws only its
@@ -90,6 +102,11 @@ export function DiscDropBoard(props: DiscDropBoardProps): JSX.Element {
   const keyboardHelpId = createUniqueId();
   const thumbnail = useGameBoardPreview();
   const promptLine = (): boolean => props.prompt !== undefined && !thumbnail();
+  const dropMarkers = (): boolean =>
+    props.dropMarkers === true &&
+    props.interactive &&
+    props.popMode !== true &&
+    !thumbnail();
   let root: HTMLDivElement | undefined;
   const input = createBoardInput(props, () => root, thumbnail);
   createFinishReveal(
@@ -117,6 +134,7 @@ export function DiscDropBoard(props: DiscDropBoardProps): JSX.Element {
       data-follow={(!thumbnail() && props.animated !== false) || undefined}
       data-won={String(props.winning.length > 0)}
       data-pop-mode={props.popMode ? 'true' : undefined}
+      data-drop-markers={dropMarkers() ? 'true' : undefined}
       data-keyboard-help={String(input.keyboard())}
       {...dataAttrs({ component: 'DiscDropBoard', testid: props.testId })}
       style={rackStyle(props.columns, props.rows)}
@@ -213,7 +231,9 @@ function BoardPrompt(props: {
     <p
       id={props.id}
       data-turn={turn() ? props.board.active : undefined}
-      data-notice={String(props.input.refusing())}
+      data-notice={String(
+        props.input.refusing() || props.board.confirming === true
+      )}
       class={`${styles['prompt']} text textCaption`}
       data-testid={`${props.board.testId}-prompt`}
     >

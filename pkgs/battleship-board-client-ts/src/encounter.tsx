@@ -197,6 +197,7 @@ function TargetBoardPanel(props: {
   inspect: boolean;
   finished: boolean;
   reserveConfirmation?: boolean | undefined;
+  quietConfirmation: boolean;
   confirmation: () => JSX.Element;
 }): JSX.Element {
   return (
@@ -228,6 +229,7 @@ function TargetBoardPanel(props: {
       }
       confirmation={props.confirmation}
       reserveConfirmation={props.reserveConfirmation}
+      quietConfirmation={props.quietConfirmation}
     />
   );
 }
@@ -344,6 +346,7 @@ function RivalWaters(args: {
       inspect={inspect()}
       finished={props.finished}
       reserveConfirmation={props.seated}
+      quietConfirmation={QUIET_STAGES.has(lockOnStage(props))}
       confirmation={() => (
         <Show when={confirming()}>
           <LockOnStatus
@@ -406,11 +409,11 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
       <Show when={props.finished}>
         <GameActions sizing="content">{props.review}</GameActions>
       </Show>
-      <Show when={!props.finished && view() === 'target'}>
-        <GameActions sizing="content">{props.guide}</GameActions>
-      </Show>
       <Show when={props.interactive && !props.finished && props.salvo}>
         {(salvo) => <SalvoControls salvo={salvo()} testId={props.testId} />}
+      </Show>
+      <Show when={!props.finished && view() === 'target'}>
+        <GameActions sizing="content">{props.guide}</GameActions>
       </Show>
     </Section>
   );

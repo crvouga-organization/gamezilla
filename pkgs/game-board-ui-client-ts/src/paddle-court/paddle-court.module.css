@@ -213,17 +213,21 @@
 }
 @media (max-width: 879px) {
   .status {
-    inset: 50% 6% auto;
+    inset: 50% 9% auto;
     padding: var(--ui-space-2) var(--ui-space-3);
     font-size: var(--ui-font-size-lg);
   }
+}
+.court:has(.status:is([data-stage="paused"], [data-stage="reconnecting"]))
+  .drawing {
+  opacity: 0.45;
 }
 .gesture {
   max-width: 38%;
   text-wrap: balance;
   line-height: var(--ui-line-height-tight);
   position: absolute;
-  bottom: var(--ui-space-3);
+  bottom: max(var(--ui-space-3), 5%);
   color: var(--ui-color-game-pong-ink);
   font-size: var(--ui-font-size-sm);
   font-weight: var(--ui-font-weight-semibold);
