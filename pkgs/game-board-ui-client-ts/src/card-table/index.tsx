@@ -511,6 +511,7 @@ function HandGuidance(
         {(reason, index) => (
           <p
             class={styles['guidance']}
+            data-reason=""
             data-emphasis={String(reason === props.refusal)}
           >
             <span id={`${props.testId}-reason-${index()}`}>{reason}</span>

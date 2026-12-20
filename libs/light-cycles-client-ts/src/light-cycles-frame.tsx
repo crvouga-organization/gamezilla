@@ -26,7 +26,7 @@ import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-sess
 import type { JSX } from '@solidjs/web';
 import { createMemo, merge } from 'solid-js';
 import { decodeLightCycles } from './light-cycles-decode';
-import { roundLabel, steeringLine } from './light-cycles-view';
+import { roundStatus, steeringLine } from './light-cycles-view';
 
 const LightCyclesBoardView = deferredComponent(
   () => import('./light-cycles-board-view'),
@@ -41,7 +41,7 @@ function roundWins(state: LightCyclesState | null, side: GameSide): number {
 }
 
 function arenaStatus(state: LightCyclesState): string {
-  return roundLabel(state);
+  return roundStatus(state);
 }
 
 function rideHere(

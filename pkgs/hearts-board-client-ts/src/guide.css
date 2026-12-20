@@ -22,7 +22,7 @@
   text-align: center;
   border-radius: var(--ui-radius-card);
   padding: var(--ui-space-2);
-  color: var(--ui-color-text-primary);
+  color: var(--ui-color-text);
   background: var(--ui-color-surface-elevated);
   border: var(--ui-ring-focus) solid var(--ui-color-tint);
 }
@@ -79,6 +79,12 @@
   min-height: 0;
   max-height: 100%;
   overflow: auto;
+}
+
+[data-hearts-shell]:has(> [data-hearts-table] ~ [data-hearts-guide])
+  [data-hearts-table]
+  > :nth-child(2) {
+  min-height: 0;
 }
 
 [data-hearts-guide]:not([open]) > div {
