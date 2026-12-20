@@ -62,6 +62,11 @@
   align-items: center;
   & > [data-game-facts] {
     display: contents;
+    @container game-column (max-width: 30rem) {
+      & > span {
+        flex-basis: 100%;
+      }
+    }
   }
 }
 

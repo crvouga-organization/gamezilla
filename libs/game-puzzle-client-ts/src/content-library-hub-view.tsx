@@ -377,11 +377,17 @@ export function ContentPlayPacksView(props: { view: View }): JSX.Element {
           />
         }
       >
-        <ContentPackChallenges renderPreview={props.view.renderPreview}>
+        <ContentPackChallenges
+          renderPreview={props.view.renderPreview}
+          packs={
+            <>
+              <StarterPacks view={props.view} />
+              <PublishedPacks view={props.view} />
+            </>
+          }
+        >
           <ContinuePack view={props.view} />
         </ContentPackChallenges>
-        <StarterPacks view={props.view} />
-        <PublishedPacks view={props.view} />
       </Show>
     </Section>
   );

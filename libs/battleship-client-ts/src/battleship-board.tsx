@@ -450,12 +450,10 @@ function createPlayGrids(
   };
 }
 
-function playBoard(props: BattleshipBoardProps): JSX.Element {
-  const battle = createMemo(() => playBattle(props.position));
-  const interactive = () => props.interactive && battle().winner === null;
-  const targeting = createPlayTargeting(props, battle, interactive);
-  const review = useBattleReview(battle);
-  const grids = createPlayGrids(props, interactive, targeting, review);
+function createBattlePresentation(
+  props: BattleshipBoardProps,
+  battle: () => PlayBattle
+) {
   const seated = createMemo<boolean>(
     (was) => was === true || props.setup !== null || props.interactive
   );
@@ -464,11 +462,30 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
       ? 'battleship-ocean'
       : null
   );
-  const preferences = useBoardAids();
+  return { seated, preferences: useBoardAids() };
+}
+
+function playBoard(props: BattleshipBoardProps): JSX.Element {
+  const battle = createMemo(() => playBattle(props.position));
+  const interactive = () => props.interactive && battle().winner === null;
+  const targeting = createPlayTargeting(props, battle, interactive);
+  const review = useBattleReview(battle);
+  const grids = createPlayGrids(props, interactive, targeting, review);
+  const { seated, preferences } = createBattlePresentation(props, battle);
+  const comparison = () => (
+    <Show when={!interactive() && battle().actions.length > 0}>
+      <ShotReview battle={battle()} testId={props.testId} />
+    </Show>
+  );
   return (
     <>
       <FleetEncounter
-        review={review.controls()}
+        review={
+          <>
+            {review.controls()}
+            {comparison()}
+          </>
+        }
         guide={
           <>
             {targeting.controls()}
@@ -503,9 +520,7 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
         seated={seated()}
         finished={battle().winner !== null}
       />
-      <Show when={!interactive() && battle().actions.length > 0}>
-        <ShotReview battle={battle()} testId={props.testId} />
-      </Show>
+      <Show when={battle().winner === null}>{comparison()}</Show>
     </>
   );
 }
