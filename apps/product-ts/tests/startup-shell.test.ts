@@ -32,6 +32,11 @@ test('the full runtime is prepared across turns before it is painted', async () 
   );
   expect(prepared).toBeGreaterThan(-1);
   expect(painted).toBeGreaterThan(prepared);
+  const replay = main.indexOf('wallTimers.setTimeout(replay, 0)');
+  expect(replay).toBeGreaterThan(painted);
+  expect(main.indexOf('dispatchPrefetchNow();', painted)).toBeGreaterThan(
+    replay
+  );
   expect(runtime.includes('stageFullRuntime')).toBe(true);
 });
 

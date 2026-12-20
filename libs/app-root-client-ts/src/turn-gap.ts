@@ -26,3 +26,17 @@ export async function stageFullRuntime<Env, Client>(args: {
   await yieldTurn();
   return { env, client };
 }
+
+export async function stageTabImports(
+  loads: readonly (() => Promise<unknown>)[],
+  disposed: () => boolean,
+  yieldTurn = yieldMacrotask
+): Promise<void> {
+  for (const load of loads) {
+    await yieldTurn();
+    if (disposed()) return;
+    await Promise.resolve()
+      .then(load)
+      .catch(() => undefined);
+  }
+}
