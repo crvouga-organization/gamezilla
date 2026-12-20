@@ -41,7 +41,14 @@ function unescape(text: string): string {
 }
 
 function withoutTags(markup: string): string {
-  return markup.replace(/<[^>]*>/g, '');
+  let text = '';
+  let insideTag = false;
+  for (const character of markup) {
+    if (character === '<') insideTag = true;
+    else if (insideTag && character === '>') insideTag = false;
+    else if (!insideTag) text += character;
+  }
+  return text;
 }
 
 function attributes(tag: string): ReadonlyMap<string, string> {
