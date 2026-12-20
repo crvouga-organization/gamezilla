@@ -9,15 +9,17 @@ import {
   ResponseField,
 } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
+import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import {
   type Entry,
   LINE_NAME_LIMIT,
   type StudyBook,
+  type TrainingSide,
   validLineName,
 } from './study-book';
-import { LineResults, trace } from './study-lines';
+import { LineResults, type Progress } from './study-lines';
 import {
   COMMENT_LIMIT,
   EMPTY_NOTE,
@@ -26,14 +28,13 @@ import {
   NAG_LIMIT,
   validComment,
 } from './study-notes';
+import { importPgn, type PgnGame, parseGames } from './study-pgn';
 import {
-  canonicalPosition,
-  FEN_LIMIT,
-  importPgn,
-  type PgnGame,
-  parseGames,
-} from './study-pgn';
-import type { Session, StudyState } from './study-session';
+  type LibraryState,
+  lineNotation,
+  type Session,
+  type StudyState,
+} from './study-session';
 
 export function moveLabel(
   position: string,
@@ -259,13 +260,6 @@ function LineActions(props: {
   );
 }
 
-function lineNotation(entry: Entry) {
-  const moves = trace(entry.position, entry.actions);
-  const notation =
-    moves.map((move) => move.san).join(' ') || t`Unavailable line`;
-  return { notation, available: moves.length > 0 };
-}
-
 export function StudyLoadFailure(props: {
   book: StudyBook;
   onExit: () => void;
@@ -445,86 +439,58 @@ export function StudyCopy(props: {
   );
 }
 
-function FenCopy(props: {
-  readonly fen: string;
-  readonly edited: boolean;
-  readonly restore: () => void;
-}) {
-  return (
-    <Show
-      when={!props.edited}
-      fallback={
-        <Action
-          purpose="alternative"
-          label={t`Restore current FEN`}
-          run={props.restore}
-        />
-      }
-    >
-      <StudyCopy format="FEN" text={props.fen} />
-    </Show>
-  );
-}
-
-type FenProps = {
-  readonly fen: string;
-  readonly analyze: (fen: string) => void;
-};
-
-export function StudyFen(props: FenProps): JSX.Element {
-  const [expanded, setExpanded] = createSignal(false);
-  const [draft, setDraft] = createSignal<string>();
-  const [invalid, setInvalid] = createSignal(false);
-  const current = createMemo(() =>
-    expanded() ? canonicalPosition(props.fen) : null
-  );
-  const value = () => draft() ?? current() ?? '';
-  const edit = (text: string) => {
-    setDraft(text === current() ? undefined : text);
-    setInvalid(false);
-  };
-  const analyze = () => {
-    const position = canonicalPosition(value());
-    if (position) props.analyze(position);
-    else setInvalid(true);
-  };
+export function SavedFilters(props: { library: LibraryState }): JSX.Element {
+  const library = props.library;
   return (
     <Section purpose="form">
-      <Action
-        purpose="support"
-        label={expanded() ? t`Hide FEN` : t`Share or import FEN`}
-        run={() => setExpanded((v) => !v)}
+      <Field
+        meaning="search"
+        accessibleName={t`Search saved lines`}
+        placeholder={t`Line name or moves`}
+        value={library.query()}
+        onEdit={library.search}
+        dataSet={{ sensitive: 'true' }}
       />
-      <Show when={expanded()}>
-        <ResponseField
-          meaning="description"
-          accessibleName={t`Position FEN`}
-          placeholder={t`Paste FEN`}
-          value={value()}
-          limit={FEN_LIMIT + 1}
-          onEdit={edit}
-          help={t`Copy the current position or paste a FEN to start a new analysis. Your saved lines stay in the library.`}
-          invalid={invalid()}
-          error={
-            invalid()
-              ? t`Invalid FEN. Check the pieces, side to move, castling rights, en passant square and move counters.`
-              : undefined
-          }
+      <Choice<Progress>
+        purpose="classification"
+        accessibleName={t`Filter saved lines by progress`}
+        options={[
+          { key: 'all', label: t`All` },
+          { key: 'unfinished', label: t`Unfinished` },
+          { key: 'due', label: t`Due for review` },
+        ]}
+        value={library.progress()}
+        change={library.select}
+      />
+      <Show when={library.progress() !== 'all'}>
+        <Choice<TrainingSide>
+          purpose="classification"
+          accessibleName={t`Practice side`}
+          options={[
+            { key: 'white', label: t`White` },
+            { key: 'black', label: t`Black` },
+          ]}
+          value={library.side()}
+          change={library.changeSide}
         />
-        <Show when={current()} keyed>
-          {(fen) => (
-            <FenCopy
-              fen={fen}
-              edited={value() !== fen}
-              restore={() => edit(fen)}
-            />
-          )}
-        </Show>
+      </Show>
+      <Show when={library.filtering()}>
+        <Narrative purpose="metadata" update="event">
+          <Trans>
+            {library.results().length} of {library.saved().length} saved lines
+          </Trans>
+        </Narrative>
         <Action
-          label={t`Analyze FEN`}
-          disabled={!value().trim()}
-          run={analyze}
+          scope="item"
+          purpose="support"
+          label={t`Reset filters`}
+          run={library.reset}
         />
+        <Show when={!library.results().length}>
+          <Narrative purpose="instruction">
+            <Trans>No saved lines match these filters.</Trans>
+          </Narrative>
+        </Show>
       </Show>
     </Section>
   );

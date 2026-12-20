@@ -3,6 +3,8 @@ import {
   isDrawnPosition,
   positionStatus,
 } from '@pkgs/chess-rules-shared-ts/moves';
+import { isSquare } from '@pkgs/chess-rules-shared-ts/squares';
+import { parseUci } from '@pkgs/chess-rules-shared-ts/uci';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -14,14 +16,22 @@ import {
   type StudyBook,
   sameLine,
   startsWith,
+  type TrainingSide,
 } from './study-book';
-import { play, type StudyMove, squares, trace } from './study-lines';
+import {
+  firstSide,
+  type Progress,
+  play,
+  type StudyMove,
+  trace,
+  useTrainingFilter,
+} from './study-lines';
 import type { MoveNote } from './study-notes';
 
 export type Rehearsal = {
   readonly remaining: readonly Entry[];
   readonly total: number;
-  readonly replies: boolean;
+  readonly side: TrainingSide;
 };
 
 export type Session = {
@@ -30,6 +40,12 @@ export type Session = {
   readonly practice: boolean;
   readonly resume?: boolean;
 };
+
+export function squares(action: string) {
+  const move = parseUci(action);
+  if (!move || !isSquare(move.from) || !isSquare(move.to)) return null;
+  return { from: move.from, to: move.to };
+}
 
 function situation(fen: string) {
   const check = positionStatus(fen);
@@ -43,9 +59,10 @@ function situation(fen: string) {
 
 function useLineState(session: Session, book: StudyBook) {
   const { line, rehearsal } = session;
-  const opening = rehearsal?.replies
-    ? trace(line.position, line.actions.slice(0, 1))
-    : [];
+  const opening =
+    rehearsal && rehearsal.side !== firstSide(line.position)
+      ? trace(line.position, line.actions.slice(0, 1))
+      : [];
   const [moves, setMoves] = createSignal<readonly StudyMove[]>(
     session.resume ? trace(line.position, line.actions) : opening
   );
@@ -342,6 +359,9 @@ function lineTraining(state: LineState, book: StudyBook) {
   });
   const practiceLine = (replies: boolean): Session => {
     const path = state.path();
+    const position = replies
+      ? (state.moves()[0]?.fen ?? path.position)
+      : path.position;
     const saved = book
       .entries()
       .find((entry) => entry.result === 'branch' && sameLine(entry, path));
@@ -349,12 +369,14 @@ function lineTraining(state: LineState, book: StudyBook) {
       return {
         practice: true,
         line: { ...path, title: saved.lineName ?? t`My line`, explanation: '' },
-        rehearsal: { replies, remaining: [saved], total: 1 },
+        rehearsal: {
+          side: firstSide(position),
+          remaining: [saved],
+          total: 1,
+        },
       };
     const line = {
-      position: replies
-        ? (state.moves()[0]?.fen ?? path.position)
-        : path.position,
+      position,
       actions: replies ? path.actions.slice(1) : path.actions,
       title: t`My line`,
       explanation: t`You reproduced your variation.`,
@@ -406,3 +428,92 @@ export function useStudySession(session: Session, book: StudyBook) {
 }
 
 export type StudyState = ReturnType<typeof useStudySession>;
+
+const notationCache = new WeakMap<Entry, string>();
+
+export function lineNotation(entry: Entry) {
+  let san = notationCache.get(entry);
+  if (san === undefined) {
+    san = trace(entry.position, entry.actions)
+      .map((move) => move.san)
+      .join(' ');
+    notationCache.set(entry, san);
+  }
+  return { notation: san || t`Unavailable line`, available: !!san };
+}
+
+function normalize(value: string) {
+  return value.trim().toLowerCase().replaceAll(/\s+/g, ' ');
+}
+
+function matches(entry: Entry, query: string) {
+  return (
+    !query ||
+    normalize(entry.lineName ?? '').includes(query) ||
+    normalize(lineNotation(entry).notation).includes(query)
+  );
+}
+
+const PAGE_SIZE = 4;
+
+export function useLibrary(puzzle: {
+  book: StudyBook;
+  deck: readonly PracticeLine[];
+}) {
+  const [expanded, setExpanded] = createSignal(false);
+  const [query, setQuery] = createSignal('');
+  const [progress, setProgress] = createSignal<Progress>('all');
+  const [side, setSide] = createSignal<TrainingSide>('white');
+  const [count, setCount] = createSignal(PAGE_SIZE);
+  const saved = createMemo(() =>
+    puzzle.book
+      .entries()
+      .filter(
+        (entry) =>
+          entry.result === 'branch' ||
+          !puzzle.deck.some((line) => sameLine(line, entry))
+      )
+  );
+  const filtering = () =>
+    expanded() &&
+    saved().length > 0 &&
+    (!!query().trim() || progress() !== 'all');
+  const found = createMemo(() => {
+    const term = normalize(query());
+    return saved().filter((entry) => matches(entry, term));
+  });
+  const results = useTrainingFilter(found, progress, side);
+  const reset = () => {
+    setQuery('');
+    setProgress('all');
+    setSide('white');
+    setCount(PAGE_SIZE);
+  };
+  return {
+    saved,
+    expanded,
+    filtering,
+    query,
+    progress,
+    side,
+    results,
+    reset,
+    count,
+    toggle: () => setExpanded((value) => !value),
+    more: () => setCount((value) => value + PAGE_SIZE),
+    search: (value: string) => {
+      setQuery(value);
+      setCount(PAGE_SIZE);
+    },
+    select: (value: Progress) => {
+      setProgress(value);
+      setCount(PAGE_SIZE);
+    },
+    changeSide: (value: TrainingSide) => {
+      setSide(value);
+      setCount(PAGE_SIZE);
+    },
+  };
+}
+
+export type LibraryState = ReturnType<typeof useLibrary>;

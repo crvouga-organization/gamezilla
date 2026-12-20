@@ -1,43 +1,11 @@
 import { expect, test } from 'bun:test';
 import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
-import { chessSavedKv } from '../src/chess-saved-preferences.example';
 import { START } from '../src/study-lines';
 import { exportStudy, importPgn } from '../src/study-pgn';
-import { session, studyView } from './study-view';
+import { controls, session } from './study-view';
 
 const source = '1. e4! {Centre} e5 (1... c5 2. d4) 2. Nf3 (2. Bc4) *';
-
-function controls(kv = chessSavedKv({})) {
-  const view = studyView(kv);
-  const click = (text: string) => {
-    view.getByText(text).click();
-    flush();
-  };
-  const details = async () => {
-    (await view.findByTestId('study-lines')).click();
-    flush();
-  };
-  const move = (uci: string) => {
-    const board = view.getByTestId('chess-study-board');
-    board.getBoundingClientRect = () => new DOMRect(0, 0, 320, 320);
-    board.dispatchEvent(new Event('ui-testing:element-layout'));
-    flush();
-    for (const square of [uci.slice(0, 2), uci.slice(2)]) {
-      const target = view.getByRole('button', {
-        name: new RegExp('^' + square + ','),
-      });
-      fireEvent.click(target, { detail: 0 });
-      flush();
-    }
-  };
-  const reply = () => {
-    expect(view.getByText('Opponent replying…')).toBeTruthy();
-    view.clock.advance(480);
-    flush();
-  };
-  return { kv, view, click, details, move, reply };
-}
 
 async function rehearsal(side: 'White' | 'Black', pgn = source) {
   const current = controls();

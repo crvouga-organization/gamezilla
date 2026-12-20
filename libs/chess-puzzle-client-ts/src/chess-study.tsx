@@ -19,10 +19,10 @@ import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import { useChessBoardLook } from './chess-board-preferences';
 import {
   moveLabel,
+  SavedFilters,
   SavedRow,
   StudyAnnotation,
   StudyCopy,
-  StudyFen,
   StudyImport,
   StudyLoadFailure,
   StudySaveWarning,
@@ -37,13 +37,12 @@ import {
   sameLine,
   useStudyBook,
 } from './study-book';
-import { StudyEditor } from './study-editor';
+import { StudyEditor, StudyFen } from './study-editor';
 import {
   RehearsalProgress,
   RehearsalResult,
   RehearsalStart,
   START,
-  squares,
   tactics,
   trace,
 } from './study-lines';
@@ -57,8 +56,11 @@ import {
   savedBranches,
 } from './study-pgn';
 import {
+  type LibraryState,
   type Session,
   type StudyState,
+  squares,
+  useLibrary,
   useStudySession,
 } from './study-session';
 
@@ -323,41 +325,47 @@ function PracticeSet(props: { readonly puzzle: StudyProps }): JSX.Element {
     </Section>
   );
 }
-function Library(props: { readonly puzzle: ActiveProps }): JSX.Element {
-  const [expanded, setExpanded] = createSignal(false);
-  const saved = () =>
-    props.puzzle.book
-      .entries()
-      .filter(
-        (entry) =>
-          entry.result === 'branch' ||
-          !props.puzzle.deck.some((line) => sameLine(line, entry))
-      );
-  const [count, setCount] = createSignal(4);
+function Library(props: {
+  puzzle: ActiveProps;
+  library: LibraryState;
+}): JSX.Element {
+  const library = props.library;
+  const variations = createMemo(() =>
+    library.results().filter((entry) => entry.result === 'branch')
+  );
   return (
     <Section purpose="actions">
       <PracticeSet puzzle={props.puzzle} />
       <UndoRemoval book={props.puzzle.book} />
-      <Show when={saved().length}>
+      <Show when={library.saved().length}>
         <Action
           purpose="support"
           label={
-            expanded()
+            library.expanded()
               ? t`Hide saved lines`
-              : t`Saved lines (${saved().length})`
+              : t`Saved lines (${library.saved().length})`
           }
-          run={() => setExpanded((v) => !v)}
+          run={library.toggle}
         />
-        <Show when={expanded()}>
-          <For each={saved().slice(0, count())}>
+        <Show when={library.expanded()}>
+          <SavedFilters library={library} />
+          <Show when={library.filtering()}>
+            <RehearsalStart
+              filtered
+              entries={variations()}
+              side={library.progress() === 'all' ? undefined : library.side()}
+              open={props.puzzle.open}
+            />
+          </Show>
+          <For each={library.results().slice(0, library.count())}>
             {(entry) => <SavedRow puzzle={props.puzzle} entry={entry} />}
           </For>
-          <Show when={count() < saved().length}>
+          <Show when={library.count() < library.results().length}>
             <Action
               scope="item"
               purpose="support"
               label={t`Show more`}
-              run={() => setCount((n) => n + 4)}
+              run={library.more}
             />
           </Show>
         </Show>
@@ -514,15 +522,17 @@ function StudyPgn(props: PgnProps): JSX.Element {
 
 function StudyAside(props: ActiveProps): JSX.Element {
   const s = props.state;
+  const library = useLibrary(props);
+  const branches = createMemo(() =>
+    savedBranches(props.book.entries(), s.line.position)
+  );
   return (
     <Section purpose="workflow">
       <StudySaveWarning book={props.book} retry />
       <Show when={!s.practice}>
-        <RehearsalStart
-          entries={savedBranches(props.book.entries(), s.line.position)}
-          position={s.line.position}
-          open={props.open}
-        />
+        <Show when={!library.filtering()}>
+          <RehearsalStart entries={branches()} open={props.open} />
+        </Show>
         <BranchHistory state={s} />
         <Show when={s.branch() && s.moves().at(-1)} keyed>
           {(move) => (
@@ -544,7 +554,7 @@ function StudyAside(props: ActiveProps): JSX.Element {
       <StudyFen fen={s.fen()} analyze={(fen) => props.open(analysis(fen))} />
       <StudyPgn book={props.book} open={props.open} state={s} />
       <Show when={!s.rehearsal}>
-        <Library puzzle={props} />
+        <Library puzzle={props} library={library} />
       </Show>
     </Section>
   );

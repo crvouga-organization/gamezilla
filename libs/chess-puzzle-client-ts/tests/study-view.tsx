@@ -7,7 +7,7 @@ import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-import { waitFor } from '@solidjs/testing-library';
+import { fireEvent, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
 import { ChessStudy } from '../src/chess-study';
@@ -85,4 +85,35 @@ export function studyView(
     </ClockProvider>
   ));
   return { ...view, clock };
+}
+
+export function controls(kv = chessSavedKv({})) {
+  const view = studyView(kv);
+  const click = (text: string) => {
+    view.getByText(text).click();
+    flush();
+  };
+  const details = async () => {
+    (await view.findByTestId('study-lines')).click();
+    flush();
+  };
+  const move = (uci: string) => {
+    const board = view.getByTestId('chess-study-board');
+    board.getBoundingClientRect = () => new DOMRect(0, 0, 320, 320);
+    board.dispatchEvent(new Event('ui-testing:element-layout'));
+    flush();
+    for (const square of [uci.slice(0, 2), uci.slice(2)]) {
+      const target = view.getByRole('button', {
+        name: new RegExp('^' + square + ','),
+      });
+      fireEvent.click(target, { detail: 0 });
+      flush();
+    }
+  };
+  const reply = () => {
+    expect(view.getByText('Opponent replying…')).toBeTruthy();
+    view.clock.advance(480);
+    flush();
+  };
+  return { kv, view, click, details, move, reply };
 }

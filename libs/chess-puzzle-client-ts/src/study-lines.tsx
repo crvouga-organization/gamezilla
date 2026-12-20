@@ -1,7 +1,5 @@
 import { t } from '@lingui/core/macro';
 import { applyUci, isDrawnPosition } from '@pkgs/chess-rules-shared-ts/moves';
-import { isSquare } from '@pkgs/chess-rules-shared-ts/squares';
-import { parseUci } from '@pkgs/chess-rules-shared-ts/uci';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { PracticeLine } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -9,7 +7,7 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { Entry, TrainingSide } from './study-book';
 import type { Rehearsal, Session, StudyState } from './study-session';
 
@@ -55,12 +53,6 @@ export function tactics(): readonly PracticeLine[] {
       explanation: t`The queen draws the rook beside its own king. The knight jumps in where no other piece can block the check.`,
     },
   ];
-}
-
-export function squares(action: string) {
-  const move = parseUci(action);
-  if (!move || !isSquare(move.from) || !isSquare(move.to)) return null;
-  return { from: move.from, to: move.to };
 }
 
 export type StudyMove = {
@@ -191,9 +183,12 @@ function queue(entries: readonly Entry[], side: TrainingSide, now: number) {
   };
 }
 
-function useReviewQueue(entries: () => readonly Entry[], side: TrainingSide) {
+function useReviewQueue(
+  entries: () => readonly Entry[],
+  side: () => TrainingSide
+) {
   return createTimedValue(
-    (now) => queue(entries(), side, now),
+    (now) => queue(entries(), side(), now),
     ({ next }, now) =>
       next === null ? null : Math.min(next, now + 7 * 86_400_000)
   );
@@ -204,7 +199,10 @@ function TrainingSummary(props: {
   side: TrainingSide;
   review: (entries: readonly Entry[]) => void;
 }): JSX.Element {
-  const queue = useReviewQueue(() => props.entries, props.side);
+  const queue = useReviewQueue(
+    () => props.entries,
+    () => props.side
+  );
   const name = () => (props.side === 'white' ? t`White` : t`Black`);
   return (
     <Show when={queue().mastered + queue().due.length}>
@@ -231,31 +229,85 @@ function TrainingSummary(props: {
   );
 }
 
-function trainingEntries(entries: readonly Entry[], replies: boolean) {
-  return entries.filter(
-    (entry) =>
-      entry.actions.length > Number(replies) &&
-      trace(entry.position, entry.actions, 'rehearsal').length > 0
-  );
+export function firstSide(position: string): TrainingSide {
+  return position.split(' ')[1] === 'b' ? 'black' : 'white';
 }
 
-export function RehearsalStart(props: {
+function hasTurn(entry: Entry, side: TrainingSide) {
+  return entry.actions.length > 1 || firstSide(entry.position) === side;
+}
+
+export type Progress = 'all' | 'unfinished' | 'due';
+
+export function useTrainingFilter(
+  found: () => readonly Entry[],
+  progress: () => Progress,
+  side: () => TrainingSide
+) {
+  const branches = createMemo(() =>
+    found().filter(
+      (entry) => entry.result === 'branch' && hasTurn(entry, side())
+    )
+  );
+  const reviews = useReviewQueue(
+    () => (progress() === 'due' ? branches() : []),
+    side
+  );
+  return createMemo(() => {
+    if (progress() === 'due') return reviews().due;
+    if (progress() === 'unfinished')
+      return branches().filter(
+        (entry) => entry.training?.[side()] !== 'mastered'
+      );
+    return found();
+  });
+}
+
+const sides = ['white', 'black'] as const;
+
+type StartProps = {
   entries: readonly Entry[];
-  position: string;
   open: Open;
-}): JSX.Element {
-  const black = () => props.position.split(' ')[1] === 'b';
-  const [unavailable, setUnavailable] = createSignal(false);
-  const start = (replies: boolean, entries = props.entries) => {
-    const remaining = trainingEntries(entries, replies);
-    setUnavailable(!remaining.length);
-    begin(props.open, { remaining, total: remaining.length, replies });
+  filtered?: boolean;
+  side?: TrainingSide | undefined;
+};
+
+function useStart(props: StartProps) {
+  const [unavailable, setUnavailable] = createSignal<readonly Entry[]>();
+  const start = (side: TrainingSide, entries = props.entries) => {
+    const remaining = entries.filter(
+      (entry) =>
+        hasTurn(entry, side) &&
+        trace(entry.position, entry.actions, 'rehearsal').length > 0
+    );
+    if (!remaining.length) {
+      setUnavailable(props.entries);
+      return;
+    }
+    begin(props.open, { remaining, total: remaining.length, side });
   };
+  const playable = () => {
+    if (props.side) return [props.side];
+    const order =
+      firstSide(props.entries[0]?.position ?? '') === 'black'
+        ? [...sides].reverse()
+        : sides;
+    return order.filter((side) =>
+      props.entries.some((entry) => hasTurn(entry, side))
+    );
+  };
+  return { unavailable, start, playable };
+}
+
+export function RehearsalStart(props: StartProps): JSX.Element {
+  const { unavailable, start, playable } = useStart(props);
   return (
     <Show when={props.entries.length}>
       <Section purpose="actions">
         <Narrative purpose="label">
-          <Trans>Practice saved variations</Trans>
+          {props.filtered
+            ? t`Practice matching variations (${props.entries.length})`
+            : t`Practice saved variations`}
         </Narrative>
         <Narrative purpose="metadata">
           <Trans>
@@ -264,30 +316,28 @@ export function RehearsalStart(props: {
           </Trans>
         </Narrative>
         <Section purpose="tools">
-          <Action
-            scope="item"
-            label={black() ? t`Play as Black` : t`Play as White`}
-            run={() => start(false)}
-          />
-          <Show when={props.entries.some((entry) => entry.actions.length > 1)}>
-            <Action
-              scope="item"
-              label={black() ? t`Play as White` : t`Play as Black`}
-              run={() => start(true)}
-            />
-          </Show>
+          <For each={playable()}>
+            {(side) => (
+              <Action
+                scope="item"
+                label={side === 'black' ? t`Play as Black` : t`Play as White`}
+                run={() => start(side)}
+              />
+            )}
+          </For>
         </Section>
-        <TrainingSummary
-          entries={props.entries}
-          side="white"
-          review={(entries) => start(black(), entries)}
-        />
-        <TrainingSummary
-          entries={props.entries}
-          side="black"
-          review={(entries) => start(!black(), entries)}
-        />
-        <Show when={unavailable()}>
+        <Show when={!props.side}>
+          <For each={sides}>
+            {(side) => (
+              <TrainingSummary
+                entries={props.entries}
+                side={side}
+                review={(entries) => start(side, entries)}
+              />
+            )}
+          </For>
+        </Show>
+        <Show when={unavailable() === props.entries}>
           <Narrative purpose="instruction" update="event">
             <Trans>No playable variations for this side.</Trans>
           </Narrative>
