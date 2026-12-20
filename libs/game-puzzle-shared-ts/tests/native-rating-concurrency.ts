@@ -50,7 +50,7 @@ async function sessionId(db: PostgresSqlClient) {
         WHERE table_schema='public' AND table_type='BASE TABLE'
       )
   `);
-  if (!session || !/^\/tmp\/gamezilla-pg-[A-Za-z0-9]+$/.test(session.socket))
+  if (!session || !/^\/tmp\/pg-drill-[A-Za-z0-9]+$/.test(session.socket))
     throw new Error('Expected an empty scratch database for puzzle ratings');
   expect(session.dir).toBe(session.socket + '/recovered');
   return session;

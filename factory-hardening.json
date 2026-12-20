@@ -1011,7 +1011,7 @@
     },
     {
       "id": 10,
-      "requirement": "Harden Gamezilla's game correctness",
+      "requirement": "Harden the product's game correctness",
       "status": "partial",
       "severity": "high",
       "implementation": "13 registered variants at two seeds. Oracles include 8,902 chess opening leaves, 775 Light Cycles cases, 640 Quoridor wall probes, all Battleship cells, 36 Numberlink endpoint pairs and 512 Sokoban layouts. Reject malformed Quoridor positions and reused Battleship hits.",

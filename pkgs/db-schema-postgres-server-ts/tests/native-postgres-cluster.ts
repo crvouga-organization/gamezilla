@@ -35,7 +35,7 @@ export async function withScratch(run: (root: string) => Promise<void>) {
     throw new Error(
       'Native PostgreSQL drills require Bun with mkdtempDisposableSync support'
     );
-  const scratch = fs.mkdtempDisposableSync('/tmp/gamezilla-pg-');
+  const scratch = fs.mkdtempDisposableSync('/tmp/pg-drill-');
   const cleanup = () => {
     for (const name of clusters) {
       const dir = join(scratch.path, name);
@@ -95,7 +95,7 @@ export async function withCluster<T>(
   name: (typeof clusters)[number],
   body: (cmd: Commands) => Promise<T>
 ) {
-  if (!/^\/tmp\/gamezilla-pg-[A-Za-z0-9]+$/.test(root))
+  if (!/^\/tmp\/pg-drill-[A-Za-z0-9]+$/.test(root))
     throw new Error('Expected a private PostgreSQL scratch directory');
   const dir = join(root, name);
   const cmd = commands(root);

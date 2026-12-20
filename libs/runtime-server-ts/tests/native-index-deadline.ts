@@ -162,7 +162,7 @@ async function verifyApplication(client: SqlClient) {
 }
 
 async function verify(root: string | undefined) {
-  if (!root || !/^\/tmp\/gamezilla-pg-[A-Za-z0-9]+$/.test(root))
+  if (!root || !/^\/tmp\/pg-drill-[A-Za-z0-9]+$/.test(root))
     throw new Error('Expected a private PostgreSQL scratch directory');
   const dir = lstatSync(root);
   expect(dir.isDirectory()).toBe(true);
