@@ -48,8 +48,8 @@ function LocationVisibilityRow(props: {
   const { t } = useLingui();
   return (
     <PreferenceSelection<LocationVisibilityLevel>
-      title={t`Location visibility`}
-      description={t`Your coordinates are always private.`}
+      title={t`Location detail`}
+      description={t`How much of your location your profile shows. Nobody sees your exact location.`}
       value={props.value}
       change={props.change}
       options={[
@@ -68,17 +68,17 @@ function AccountDiscoverability(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Collection scope="topic" title={<Trans>Account & discoverability</Trans>}>
+    <Collection scope="topic" title={<Trans>Your account</Trans>}>
       <PreferenceToggle
         title={t`Private account`}
-        description={t`Only approved friends can see your activity, friends list, matches, and stats.`}
+        description={t`Only your friends can see your profile details, activity, friends list, matches and stats.`}
         value={props.settings.accountPrivate}
         change={(accountPrivate) => props.onPatch({ accountPrivate })}
         switchDataSet={{ testid: 'privacy-private-account' }}
       />
       <PreferenceToggle
         title={t`Discoverable in search`}
-        description={t`Allow people who are not yet friends to find you by username.`}
+        description={t`People who are not your friends can find you by username.`}
         value={props.settings.discoverableInSearch}
         change={(discoverableInSearch) =>
           props.onPatch({ discoverableInSearch })
@@ -87,7 +87,7 @@ function AccountDiscoverability(props: {
       />
       <PreferenceToggle
         title={t`Appear in friend recommendations`}
-        description={t`Suggest your profile to mutual friends and nearby players.`}
+        description={t`Your profile is suggested to friends of friends and nearby players.`}
         value={props.settings.discoverableInRecommendations}
         change={(discoverableInRecommendations) =>
           props.onPatch({ discoverableInRecommendations })
@@ -98,21 +98,65 @@ function AccountDiscoverability(props: {
   );
 }
 
-function ProfileVisibility(props: {
+type VisibilityGroupProps = {
   readonly settings: SocialPrivacySettings;
   readonly onPatch: (partial: Partial<SocialPrivacySettings>) => void;
-}): JSX.Element {
-  const { t } = useLingui();
-  const s = () => props.settings;
-  const set =
-    <K extends keyof SocialPrivacySettings>(k: K) =>
+};
+
+function useVisibilitySetter(props: VisibilityGroupProps) {
+  return <K extends keyof SocialPrivacySettings>(k: K) =>
     (v: SocialPrivacySettings[K]) =>
       props.onPatch({ [k]: v });
+}
+
+function PlayRecordVisibility(props: VisibilityGroupProps): JSX.Element {
+  const { t } = useLingui();
+  const s = () => props.settings;
+  const set = useVisibilitySetter(props);
   return (
-    <Collection scope="topic" title={<Trans>Profile & info visibility</Trans>}>
+    <>
+      <VisibilityRow
+        title={t`Match history`}
+        description={t`Who sees your finished matches`}
+        value={s().matchesVisibility}
+        change={set('matchesVisibility')}
+      />
+      <VisibilityRow
+        title={t`Stats & leaderboards`}
+        description={t`Who sees your win rate, totals and standings`}
+        value={s().statsVisibility}
+        change={set('statsVisibility')}
+      />
+      <VisibilityRow
+        title={t`Live spaces & online status`}
+        description={t`Who sees when you are hosting or playing in a space`}
+        value={s().presenceVisibility}
+        change={set('presenceVisibility')}
+      />
+    </>
+  );
+}
+
+function ProfileVisibility(props: VisibilityGroupProps): JSX.Element {
+  const { t } = useLingui();
+  const s = () => props.settings;
+  const set = useVisibilitySetter(props);
+  return (
+    <Collection
+      scope="topic"
+      title={<Trans>What people see</Trans>}
+      note={
+        s().accountPrivate ? (
+          <Trans>
+            Your account is private, so anything set to Everyone is shown to
+            your friends only.
+          </Trans>
+        ) : undefined
+      }
+    >
       <VisibilityRow
         title={t`Profile details`}
-        description={t`Location and play style`}
+        description={t`Who sees your location and play style`}
         value={s().profileVisibility}
         change={set('profileVisibility')}
       />
@@ -122,34 +166,17 @@ function ProfileVisibility(props: {
       />
       <VisibilityRow
         title={t`Activity feed`}
-        description={t`Status updates, recent matches, and social milestones`}
+        description={t`Who sees your recent matches, new friends and spaces`}
         value={s().activityVisibility}
         change={set('activityVisibility')}
       />
       <VisibilityRow
         title={t`Friends list`}
-        description={t`Who can view your list of friends`}
+        description={t`Who sees the people you are friends with`}
         value={s().friendsVisibility}
         change={set('friendsVisibility')}
       />
-      <VisibilityRow
-        title={t`Match history`}
-        description={t`Recent finished matches on your profile`}
-        value={s().matchesVisibility}
-        change={set('matchesVisibility')}
-      />
-      <VisibilityRow
-        title={t`Stats & leaderboards`}
-        description={t`Win rate, totals, and opponent standings`}
-        value={s().statsVisibility}
-        change={set('statsVisibility')}
-      />
-      <VisibilityRow
-        title={t`Live spaces & online status`}
-        description={t`Show when you host or play in a space`}
-        value={s().presenceVisibility}
-        change={set('presenceVisibility')}
-      />
+      <PlayRecordVisibility settings={props.settings} onPatch={props.onPatch} />
     </Collection>
   );
 }
@@ -160,10 +187,10 @@ function Interactions(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Collection scope="topic" title={<Trans>Interactions</Trans>}>
+    <Collection scope="topic" title={<Trans>Who can reach you</Trans>}>
       <PreferenceSelection<FriendRequestPolicy>
         title={t`Friend requests`}
-        description={t`Control who can send you a friend request`}
+        description={t`Who can send you a friend request`}
         value={props.settings.friendRequestsPolicy}
         change={(friendRequestsPolicy) =>
           props.onPatch({ friendRequestsPolicy })
@@ -176,7 +203,7 @@ function Interactions(props: {
       />
       <PreferenceSelection<SpaceInvitePolicy>
         title={t`Space invites`}
-        description={t`Control who can add or invite you to a space`}
+        description={t`Who can add or invite you to a space`}
         value={props.settings.spaceInvitesPolicy}
         change={(spaceInvitesPolicy) => props.onPatch({ spaceInvitesPolicy })}
         options={[
@@ -197,24 +224,26 @@ export type SocialPrivacyScreenViewProps = {
 };
 
 /**
- * Presentational view for configuring profile discoverability, activity
- * visibility, and invite privacy controls.
+ * Who may find the person, what each kind of visitor sees, and who may reach
+ * them, each change saved at once and told in a toast (a failed one offers
+ * Try again). A private account says how it narrows every "Everyone".
  */
 export function SocialPrivacyScreenView(
   props: SocialPrivacyScreenViewProps
 ): JSX.Element {
   const { t } = useLingui();
   const report = useOutcome();
+  const saved = () =>
+    report({ result: 'completed', message: t`Privacy settings updated` });
+  const failed = (retry?: () => void) =>
+    report({
+      result: 'failed',
+      message: t`Couldn't update your privacy settings`,
+      retry,
+    });
   const patch = (partial: Partial<SocialPrivacySettings>) => {
-    void props.onPatch(partial).then(
-      () =>
-        report({ result: 'completed', message: t`Privacy settings updated` }),
-      () =>
-        report({
-          result: 'failed',
-          message: t`Couldn't update your privacy settings`,
-        })
-    );
+    const again = () => void props.onPatch(partial).then(saved, () => failed());
+    void props.onPatch(partial).then(saved, () => failed(again));
   };
   return (
     <Page
@@ -228,11 +257,11 @@ export function SocialPrivacyScreenView(
       <AccountDiscoverability settings={props.settings} onPatch={patch} />
       <ProfileVisibility settings={props.settings} onPatch={patch} />
       <Interactions settings={props.settings} onPatch={patch} />
-      <Collection scope="topic" title={<Trans>Account data</Trans>}>
+      <Collection scope="topic" title={<Trans>Your data</Trans>}>
         <Entry
           behavior="open"
-          title={t`Personal data export & account deletion`}
-          description={t`Download your personal data or permanently delete your account`}
+          title={t`Account privacy`}
+          description={t`Export your data or delete your account`}
           identity={<Subject subject="archive" />}
           run={props.onOpenAccountPrivacy}
         />

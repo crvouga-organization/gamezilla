@@ -11,7 +11,6 @@ import {
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import {
   EditPortrait,
   Profile,
@@ -74,7 +73,6 @@ export type ProfileScreenViewProps = {
   readonly tabsContent?: JSX.Element | undefined;
   readonly onSelectTab?: ((tab: ProfileTabKey) => void) | undefined;
   readonly onOpenFriends?: (() => void) | undefined;
-  readonly onOpenPrivacy?: (() => void) | undefined;
   readonly onShareProfile?: (() => void) | undefined;
   readonly onChangeAvatar: () => void;
   readonly onEditProfile: () => void;
@@ -248,7 +246,7 @@ function ProfileAvatarButton(
 function ProfileIdentityWords(
   props: Pick<
     ProfileScreenViewProps,
-    'status' | 'identity' | 'friendsCount' | 'onOpenFriends' | 'profileView'
+    'status' | 'identity' | 'friendsCount' | 'onOpenFriends'
   >
 ): JSX.Element {
   return (
@@ -266,10 +264,7 @@ function ProfileIdentityWords(
 }
 
 function ProfileIdentityActions(
-  props: Pick<
-    ProfileScreenViewProps,
-    'onEditProfile' | 'onOpenPrivacy' | 'onShareProfile'
-  >
+  props: Pick<ProfileScreenViewProps, 'onEditProfile' | 'onShareProfile'>
 ): JSX.Element {
   const { t } = useLingui();
   return (
@@ -281,20 +276,13 @@ function ProfileIdentityActions(
         run={() => props.onEditProfile()}
         dataSet={{ testid: Handles.profileEdit }}
       />
-      <Show when={props.onOpenPrivacy !== undefined}>
-        <Action
-          scope="turn"
-          purpose="alternative"
-          label={t`Privacy`}
-          run={() => props.onOpenPrivacy?.()}
-          dataSet={{ testid: 'profile-open-privacy' }}
-        />
-      </Show>
       <Show when={props.onShareProfile !== undefined}>
         <Action
           scope="turn"
-          purpose="alternative"
+          purpose="support"
           label={t`Share`}
+          name={t`Share profile`}
+          task="share"
           run={() => props.onShareProfile?.()}
           dataSet={{ testid: 'profile-share' }}
         />
@@ -345,37 +333,84 @@ function ProfileScreenRail(props: {
 }
 
 /**
- * The player's identity card (picture, name, facts and shortcuts) leads into
- * their stats, recent matches and friends' live rooms. Opponent standings and
- * social destinations share the desktop rail and follow the match record on
- * smaller screens.
+ * The player's identity card (picture, name, facts, Edit profile and Share)
+ * leads into what they shared about themselves and their numbers, then the
+ * tabs. On a desktop the about-and-numbers summary heads a second column
+ * beside the tabs. Without tabs the match record and friends' live rooms are
+ * the main column and the ways elsewhere the rail. The page keeps this shape
+ * while the profile is still being read.
  */
 export function ProfileScreenView(props: ProfileScreenViewProps): JSX.Element {
+  const tabs = createMemo(() => props.tabsContent);
+  const friendsCount = createMemo(() => props.friendsCount);
+  const tabbed = () => tabs() !== undefined;
   return (
-    <Show
-      when={props.status !== 'loading'}
-      fallback={
-        <Page
-          purpose="profile"
-          route="profile"
-          trail={[{ name: <Trans>Profile</Trans> }]}
-        >
-          <Loading scope="section" />
-        </Page>
+    <Profile
+      subject="self"
+      route="profile"
+      trail={[{ name: <Trans>Profile</Trans> }]}
+      portrait={
+        <ProfileAvatarButton
+          identity={props.identity}
+          onChangeAvatar={props.onChangeAvatar}
+        />
+      }
+      identity={
+        <ProfileIdentityWords
+          status={props.status}
+          identity={props.identity}
+          friendsCount={friendsCount()}
+          onOpenFriends={tabbed() ? props.onOpenFriends : undefined}
+        />
+      }
+      actions={
+        <ProfileIdentityActions
+          onEditProfile={props.onEditProfile}
+          onShareProfile={props.onShareProfile}
+        />
+      }
+      summary={
+        tabbed() ? (
+          <ProfileSummary
+            profile={props}
+            hasFriendsCount={friendsCount() !== undefined}
+          />
+        ) : undefined
+      }
+      related={
+        tabbed() || props.status === 'loading' ? undefined : (
+          <ProfileScreenRail profile={props} />
+        )
       }
     >
-      <LoadedProfile profile={props} />
-    </Show>
+      <ProfileBody profile={props} tabs={tabs()} />
+    </Profile>
   );
 }
 
-function ProfileDetails(props: {
+function ProfileSummary(props: {
   readonly profile: ProfileScreenViewProps;
-  readonly hasTabs: boolean;
   readonly hasFriendsCount: boolean;
 }): JSX.Element {
   return (
-    <>
+    <ProfileBioMetaView
+      reserveStats
+      view={props.profile.profileView ?? null}
+      hideFriendsCount={props.hasFriendsCount}
+      onSelectTab={(tab) => props.profile.onSelectTab?.(tab)}
+    />
+  );
+}
+
+function ProfileBody(props: {
+  readonly profile: ProfileScreenViewProps;
+  readonly tabs: JSX.Element | undefined;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.profile.status !== 'loading'}
+      fallback={<Loading scope="section" />}
+    >
       <ProfileNotices
         status={props.profile.status}
         standInName={props.profile.standInName}
@@ -384,69 +419,12 @@ function ProfileDetails(props: {
         onRetry={props.profile.onRetry}
         onChooseUsername={props.profile.onChooseUsername}
       />
-      <Show when={props.profile.status !== 'loading'}>
-        <ProfileBioMetaView
-          reserveStats={props.hasTabs}
-          view={props.profile.profileView ?? null}
-          hideFriendsCount={props.hasFriendsCount}
-          onSelectTab={(tab) => props.profile.onSelectTab?.(tab)}
-        />
-      </Show>
-    </>
-  );
-}
-
-function LoadedProfile(props: {
-  readonly profile: ProfileScreenViewProps;
-}): JSX.Element {
-  const tabs = createMemo(() => props.profile.tabsContent);
-  const friendsCount = createMemo(() => props.profile.friendsCount);
-  return (
-    <Profile
-      subject="self"
-      route="profile"
-      trail={[{ name: <Trans>Profile</Trans> }]}
-      portrait={
-        <ProfileAvatarButton
-          identity={props.profile.identity}
-          onChangeAvatar={props.profile.onChangeAvatar}
-        />
-      }
-      identity={
-        <ProfileIdentityWords
-          status={props.profile.status}
-          identity={props.profile.identity}
-          friendsCount={friendsCount()}
-          onOpenFriends={
-            tabs() === undefined ? undefined : props.profile.onOpenFriends
-          }
-          profileView={props.profile.profileView}
-        />
-      }
-      actions={
-        <ProfileIdentityActions
-          onEditProfile={props.profile.onEditProfile}
-          onOpenPrivacy={props.profile.onOpenPrivacy}
-          onShareProfile={props.profile.onShareProfile}
-        />
-      }
-      related={
-        tabs() === undefined ? (
-          <ProfileScreenRail profile={props.profile} />
-        ) : undefined
-      }
-    >
-      <ProfileDetails
-        profile={props.profile}
-        hasTabs={tabs() !== undefined}
-        hasFriendsCount={friendsCount() !== undefined}
-      />
-      {tabs() ?? (
+      {props.tabs ?? (
         <>
           {props.profile.matchActivity}
           {props.profile.friendsPlaying}
         </>
       )}
-    </Profile>
+    </Show>
   );
 }

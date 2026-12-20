@@ -55,19 +55,41 @@ function CurrentUsername(
   );
 }
 
-function IdentityChoices(props: {
+function CurrentAvatar(
+  props: Pick<ProfileEditScreenViewProps, 'status' | 'identity'>
+): JSX.Element {
+  return (
+    <Switch>
+      <Match when={props.status === 'loading'}>
+        <Loading scope="operation" />
+      </Match>
+      <Match when={props.status === 'ready' && props.identity}>
+        {(person) => (
+          <ProfileAvatarFigure>
+            <DeviceAvatar
+              avatarConfig={person().avatarConfig}
+              seedFallback={person().profileId}
+              purpose="directory"
+            />
+          </ProfileAvatarFigure>
+        )}
+      </Match>
+    </Switch>
+  );
+}
+
+function AppearanceChoices(props: {
   readonly profile: Pick<
     ProfileEditScreenViewProps,
-    'status' | 'identity' | 'onOpenUsername' | 'onOpenAvatar'
+    'status' | 'identity' | 'onOpenUsername' | 'onOpenAvatar' | 'onOpenDetails'
   >;
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Collection scope="topic" title={<Trans>Player identity</Trans>}>
+    <Collection scope="topic" title={<Trans>How you appear</Trans>}>
       <Entry
         behavior="open"
         title={t`Username`}
-        description={t`How people find you`}
         identity={<Subject subject="profile" />}
         valueKind="pending"
         value={
@@ -82,81 +104,69 @@ function IdentityChoices(props: {
       <Entry
         behavior="open"
         title={t`Avatar`}
-        description={t`Choose your look and colors`}
         identity={<Subject subject="theme" />}
         valueKind="pending"
         value={
-          <Switch>
-            <Match when={props.profile.status === 'loading'}>
-              <Loading scope="operation" />
-            </Match>
-            <Match
-              when={props.profile.status === 'ready' && props.profile.identity}
-            >
-              {(person) => (
-                <ProfileAvatarFigure>
-                  <DeviceAvatar
-                    avatarConfig={person().avatarConfig}
-                    seedFallback={person().profileId}
-                    purpose="directory"
-                  />
-                </ProfileAvatarFigure>
-              )}
-            </Match>
-          </Switch>
+          <CurrentAvatar
+            status={props.profile.status}
+            identity={props.profile.identity}
+          />
         }
         run={props.profile.onOpenAvatar}
         dataSet={{ testid: Handles.profileEditAvatar }}
+      />
+      <Show when={props.profile.onOpenDetails !== undefined}>
+        <Entry
+          behavior="open"
+          title={t`Location & play style`}
+          identity={<Subject subject="rules" />}
+          run={() => props.profile.onOpenDetails?.()}
+          dataSet={{ testid: 'profile-edit-details' }}
+        />
+      </Show>
+    </Collection>
+  );
+}
+
+function PrivacyChoices(props: {
+  readonly profile: Pick<
+    ProfileEditScreenViewProps,
+    'onOpenSocialPrivacy' | 'onOpenPrivacy'
+  >;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Collection scope="topic" title={<Trans>Privacy and data</Trans>}>
+      <Show when={props.profile.onOpenSocialPrivacy !== undefined}>
+        <Entry
+          behavior="open"
+          title={t`Social privacy`}
+          description={t`Who can see you, find you and invite you`}
+          identity={<Subject subject="friends" />}
+          run={() => props.profile.onOpenSocialPrivacy?.()}
+          dataSet={{ testid: 'profile-social-privacy' }}
+        />
+      </Show>
+      <Entry
+        behavior="open"
+        title={t`Account privacy`}
+        description={t`Export your data or delete your account`}
+        identity={<Subject subject="archive" />}
+        run={props.profile.onOpenPrivacy}
+        dataSet={{ testid: 'profile-privacy' }}
       />
     </Collection>
   );
 }
 
-function SocialChoices(props: {
-  readonly profile: Pick<
-    ProfileEditScreenViewProps,
-    'onOpenDetails' | 'onOpenSocialPrivacy'
-  >;
-}): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Show
-      when={
-        props.profile.onOpenDetails !== undefined ||
-        props.profile.onOpenSocialPrivacy !== undefined
-      }
-    >
-      <Collection scope="topic" title={<Trans>Social profile & privacy</Trans>}>
-        <Show when={props.profile.onOpenDetails !== undefined}>
-          <Entry
-            behavior="open"
-            title={t`Location & play style`}
-            description={t`Where you are and how you like to play`}
-            identity={<Subject subject="rules" />}
-            run={() => props.profile.onOpenDetails?.()}
-            dataSet={{ testid: 'profile-edit-details' }}
-          />
-        </Show>
-        <Show when={props.profile.onOpenSocialPrivacy !== undefined}>
-          <Entry
-            behavior="open"
-            title={t`Social privacy`}
-            description={t`Who can see you and add you`}
-            identity={<Subject subject="friends" />}
-            run={() => props.profile.onOpenSocialPrivacy?.()}
-            dataSet={{ testid: 'profile-social-privacy' }}
-          />
-        </Show>
-      </Collection>
-    </Show>
-  );
-}
-
-/** The edit menu groups public identity choices separately from private account data. */
+/**
+ * The edit menu: how the person appears (name, picture, place and play
+ * style) with the current name and picture on their rows, then who may see
+ * them and what happens to their data.
+ */
 export function ProfileEditScreenView(
   props: ProfileEditScreenViewProps
 ): JSX.Element {
-  const { t } = useLingui();
   return (
     <Page
       purpose="settings"
@@ -166,7 +176,7 @@ export function ProfileEditScreenView(
         { name: <Trans>Edit profile</Trans> },
       ]}
     >
-      <IdentityChoices profile={props} />
+      <AppearanceChoices profile={props} />
       <Alerts scope="page" lifetime="condition">
         <Show when={props.status === 'failed'}>
           <Failure
@@ -177,17 +187,7 @@ export function ProfileEditScreenView(
           />
         </Show>
       </Alerts>
-      <SocialChoices profile={props} />
-      <Collection scope="topic" title={<Trans>Account data</Trans>}>
-        <Entry
-          behavior="open"
-          title={t`Account privacy`}
-          description={t`Export or delete your account`}
-          identity={<Subject subject="archive" />}
-          run={props.onOpenPrivacy}
-          dataSet={{ testid: 'profile-privacy' }}
-        />
-      </Collection>
+      <PrivacyChoices profile={props} />
     </Page>
   );
 }

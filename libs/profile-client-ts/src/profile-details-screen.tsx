@@ -1,13 +1,17 @@
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import { coordsToMicros } from '@libs/profile-shared-ts/social-types';
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal } from 'solid-js';
 import {
   type ProfileDetailsDraft,
   ProfileDetailsScreenView,
 } from './profile-details-screen-view';
-import { useOwnProfileDetails } from './use-social-profile';
+import {
+  useOwnPrivacySettings,
+  useOwnProfileDetails,
+} from './use-social-profile';
 
 const EMPTY_DRAFT: ProfileDetailsDraft = {
   city: '',
@@ -104,10 +108,14 @@ function useProfileDetailsDraft() {
 /** `/profile/details`: wires `ProfileDetailsScreenView` to the saved details and geolocation. */
 export function ProfileDetailsScreen(): JSX.Element {
   const state = useProfileDetailsDraft();
+  const router = useRouter();
+  const { settings } = useOwnPrivacySettings();
   return (
     <ProfileDetailsScreenView
       draft={state.draft()}
       geolocationSupported={state.geo.supported()}
+      privacy={settings()}
+      onOpenPrivacy={() => router.push('/profile/social-privacy')}
       onPatch={state.patch}
       onCaptureLocation={state.geo.capture}
       onSave={state.save}

@@ -72,6 +72,7 @@
 }
 .profile,
 .profileSections,
+.profileSummary,
 .profileRail {
   display: flex;
   flex-direction: column;
@@ -194,6 +195,21 @@
   }
   .profile[data-rail="true"] > .profileAside {
     grid-column: 1 / -1;
+  }
+  .profile[data-summary="true"] {
+    grid-template-rows: auto auto 1fr;
+  }
+  .profile[data-summary="true"] > .profileSummary {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .profile[data-summary="true"] > .profileSections {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+  .profile[data-summary="true"] > .profileRail {
+    grid-column: 2;
+    grid-row: 3;
   }
 }
 @container (min-width: 56rem) {

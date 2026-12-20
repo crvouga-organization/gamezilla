@@ -150,7 +150,7 @@ test('rehydrates coordinates-only profile details and preserves them on save', a
 
   await waitFor(() => {
     expect(
-      screen.getByRole('button', { name: 'Clear coordinates' })
+      screen.getByRole('button', { name: 'Stop using my location' })
     ).toBeDefined();
   });
 

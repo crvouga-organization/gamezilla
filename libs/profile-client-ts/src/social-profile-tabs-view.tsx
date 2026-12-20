@@ -316,10 +316,7 @@ function StatsTabContent(props: {
         />
       }
     >
-      <Section purpose="workflow">
-        <StatsSummary view={props.view} />
-        {props.leaderboard}
-      </Section>
+      {props.leaderboard ?? <StatsSummary view={props.view} />}
     </Show>
   );
 }
@@ -427,7 +424,9 @@ export type SocialProfileTabsViewProps = {
 /**
  * A profile's Activity / Friends / Matches / Stats tabs, presentational:
  * the Activity and Friends panels arrive as elements, Matches and Stats are
- * drawn here from the profile view (or locked when it is private).
+ * drawn here from the profile view (or locked when it is private). Stats is
+ * the standings; the totals already head the profile, so they are repeated
+ * only where no standings are composed.
  * `SocialProfileTabs` wires the panels to the person's feed and friends.
  */
 export function SocialProfileTabsView(
