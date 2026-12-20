@@ -146,6 +146,7 @@ td{text-align:center;font:700 1.6rem/1 system-ui;border-radius:.6rem;background:
 td[data-mark=X]{background:#174f36;color:white}
 td[data-mark=O]{background:#fed790;color:#522b00}
 summary{padding:.85rem 1rem;cursor:pointer;font-weight:bold;background:#e2e8d9;border-radius:.6rem}
+@media (forced-colors:active){td,summary{border:1px solid CanvasText}}
 details{margin:.5rem 0}
 aside{max-width:54ch}
 footer{border-top:1px solid #a3afa3;padding:1rem 0 2rem}
