@@ -18,9 +18,12 @@ import {
   person,
   playSeat,
   record,
+  FRAME_SCORES as SCORES,
   seat,
   status,
+  FRAME_TIMED_LONG_NAMES as TIMED_LONG_NAMES,
   WATCHED_LINEUP,
+  FRAME_WORDY_MOVES as WORDY_MOVES,
   YOUR_TURN_MOVES,
   YOUR_TURN_RECORD,
 } from './game-frame-story.example';
@@ -546,3 +549,15 @@ export const BotGameStopped: Story = {
     await expect(args.onReopen).toHaveBeenCalled();
   },
 };
+
+/** A game played for points: each seat's score reads at a glance beside its name. */
+export const Scores: Story = { args: SCORES };
+
+/** Moves written as words: the latest move beside the turn line on a phone. */
+export const WordyMoves: Story = {
+  args: WORDY_MOVES,
+  render: (args) => onBoard(MID_GAME_MOVES.slice(0, 6))(args),
+};
+
+/** A timed game between two long names: both clocks keep the same place under the name. */
+export const TimedLongNames: Story = { args: TIMED_LONG_NAMES };

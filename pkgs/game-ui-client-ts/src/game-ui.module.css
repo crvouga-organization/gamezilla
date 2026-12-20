@@ -281,6 +281,11 @@
 .clock[data-low="true"] .clockValue {
   color: var(--ui-color-on-destructive);
 }
+.seatStatGlance {
+  font-size: var(--ui-font-size-lg);
+  font-weight: var(--ui-font-weight-bold);
+  line-height: var(--ui-leading-sm);
+}
 .turnPill {
   display: flex;
   align-items: stretch;

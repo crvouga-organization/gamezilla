@@ -123,6 +123,17 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
         ]}
       >
         <ClaimWinAction session={props.session} />
+        <Show
+          when={commandsOffered(props.session) || bar.spent()}
+          fallback={
+            <Perspective
+              viewer="player"
+              reversible={props.session.canFlip === true}
+            />
+          }
+        >
+          <FrameGameMenu session={props.session} facts={bar.facts()} />
+        </Show>
         <GameResponse
           facts={bar.facts()}
           spent={bar.spent()}
@@ -136,17 +147,6 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
             disabled
             dataSet={{ testid: 'play-bots-resign-held' }}
           />
-        </Show>
-        <Show
-          when={commandsOffered(props.session) || bar.spent()}
-          fallback={
-            <Perspective
-              viewer="player"
-              reversible={props.session.canFlip === true}
-            />
-          }
-        >
-          <FrameGameMenu session={props.session} facts={bar.facts()} />
         </Show>
       </TurnActions>
     </Show>

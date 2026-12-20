@@ -95,6 +95,8 @@ export type GamePlayerChipProps = {
   /** What the swatch stands for (the side's name), when no word says it. */
   swatchLabel?: string | undefined;
   stat?: GameSeatStat | null | undefined;
+  /** The figure is what the game is played for: its value a size up. */
+  statGlance?: boolean | undefined;
   state?: GamePlayerState | null | undefined;
   /** Short facts about the player, each its own `Badge` (`Passed`, `5 cards`). */
   tags?: JSX.Element;
@@ -191,6 +193,7 @@ function ChipFace(props: {
                 <GameSeatStatInline
                   stat={stat()}
                   active={props.chip.active === true}
+                  glance={props.chip.statGlance}
                 />
               </>
             )}

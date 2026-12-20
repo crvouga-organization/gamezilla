@@ -239,15 +239,18 @@
     & [data-command-part="row"] [data-move-steps]:has([data-playback-speed]) {
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      & :global(.btn) > span > div {
+        flex-direction: column;
+        gap: 0;
+      }
       & :global(.btn) > span > div > p {
         position: static;
         width: auto;
         height: auto;
         clip-path: none;
-        white-space: normal;
-        overflow-wrap: anywhere;
-        font-size: var(--ui-text-caption-size);
+        white-space: nowrap;
+        font-size: var(--ui-font-size-xs);
       }
     }
   }

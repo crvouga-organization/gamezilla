@@ -5,6 +5,7 @@ import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import { colorVar } from '@pkgs/ui-root-shared-ts/document-palette';
 import type { JSX } from '@solidjs/web';
+import styles from '../game-ui.module.css';
 
 export type GameSeatStat = { label: string; value: string };
 
@@ -69,12 +70,15 @@ export function GameSeatStatValue(props: {
 
 /**
  * A seat's figure on one line, its label before its value (`Wins 3`), for
- * a compact chip whose width belongs to the player's name.
+ * a compact chip whose width belongs to the player's name. `glance` draws
+ * the value a size up in the body ink, for a game played for its score: the
+ * number reads from across the table and the line keeps its height.
  */
 export function GameSeatStatInline(props: {
   stat: GameSeatStat;
   /** Ink of the soft tint when the seat is the active one. */
   active: boolean;
+  glance?: boolean | undefined;
 }): JSX.Element {
   return (
     <span
@@ -82,10 +86,19 @@ export function GameSeatStatInline(props: {
         'text textCaption whitespace-nowrap',
         { 'text-on-primary-soft': props.active },
       ]}
+      data-glance={props.glance === true ? 'true' : undefined}
       {...dataAttrs({ component: 'GameSeatStat', value: props.stat.value })}
     >
       {props.stat.label}{' '}
-      <span class="textNumeral font-semibold">{props.stat.value}</span>
+      <span
+        class={[
+          'textNumeral',
+          props.glance === true ? styles['seatStatGlance'] : 'font-semibold',
+          { 'text-text': props.glance === true && !props.active },
+        ]}
+      >
+        {props.stat.value}
+      </span>
     </span>
   );
 }
