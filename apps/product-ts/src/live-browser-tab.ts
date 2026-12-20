@@ -1,3 +1,4 @@
+import { adultJourneyEntry } from '@libs/harness-ts/adult-journey-entry';
 import { wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { watchChromeFrames } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-frame-watch';
 import { watchChromeLayout } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-layout-watch';
@@ -31,18 +32,7 @@ export type LiveBrowserView = BunWebView &
   CdpSession &
   EventTarget & { readonly url: string };
 
-export function adultJourneyEntry(webOrigin: string): string {
-  return `
-    if (window === window.top && location.origin === ${JSON.stringify(new URL(webOrigin).origin)}) {
-      document.addEventListener('DOMContentLoaded', () => {
-        const entry = document.querySelector('[data-play-choice]');
-        if (!entry) return;
-        entry.querySelector('summary')?.click();
-        entry.querySelector('[data-online-choice]')?.click();
-      }, { once: true });
-    }
-  `;
-}
+export { adultJourneyEntry };
 
 async function prepareLiveBrowserCdp(
   runCdp: CdpSession['cdp'],
