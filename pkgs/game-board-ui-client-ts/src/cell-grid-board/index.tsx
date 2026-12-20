@@ -21,7 +21,7 @@ import styles from './cell-grid-board.module.css';
 import battleship from './cell-grid-board-battleship.module.css';
 import quoridor from './cell-grid-board-quoridor.module.css';
 import { CellGlyph } from './glyph';
-import type { CellGridCell, CellGridEdge, CellGridTone } from './types';
+import type { CellGridCell, CellGridTone } from './types';
 
 export type {
   CellGridCell,
@@ -174,20 +174,6 @@ function cellShade(index: number, columnCount: number): 'light' | 'dark' {
   return (row + (index % columns)) % 2 === 0 ? 'light' : 'dark';
 }
 
-const EDGE_SIDES: readonly CellGridEdge[] = ['top', 'right', 'bottom', 'left'];
-
-function edgeMarks(
-  edges: readonly CellGridEdge[] | undefined,
-  name: 'edge' | 'preview-edge'
-): Record<string, string> {
-  return Object.fromEntries(
-    EDGE_SIDES.map((side) => [
-      `data-${name}-${side}`,
-      String(edges?.includes(side) === true),
-    ])
-  );
-}
-
 type ActiveAxis = {
   readonly column: string | undefined;
   readonly row: string | undefined;
@@ -240,7 +226,7 @@ function clearCellHover(target: {
   target.board.onPreview?.(null);
 }
 
-function CellButton(props: {
+type CellButtonProps = {
   board: CellGridBoardProps;
   cue: UiCuePort;
   index: number;
@@ -249,7 +235,9 @@ function CellButton(props: {
   onFocusIndex: (index: number) => void;
   onHoverCell: (id: string | null) => void;
   onKey: (event: KeyboardEvent, index: number) => void;
-}): JSX.Element {
+};
+
+function CellButton(props: CellButtonProps): JSX.Element {
   const cell = createMemo(() => props.board.cells[props.index]);
   const id = () => cell()?.id ?? '';
   return (
@@ -274,8 +262,22 @@ function CellButton(props: {
       data-identity={cell()?.identity}
       data-wall={cell()?.wall}
       data-preview-wall={cell()?.previewWall}
-      {...edgeMarks(cell()?.edges, 'edge')}
-      {...edgeMarks(cell()?.previewEdges, 'preview-edge')}
+      data-edge-top={String(cell()?.edges?.includes('top') === true)}
+      data-edge-right={String(cell()?.edges?.includes('right') === true)}
+      data-edge-bottom={String(cell()?.edges?.includes('bottom') === true)}
+      data-edge-left={String(cell()?.edges?.includes('left') === true)}
+      data-preview-edge-top={String(
+        cell()?.previewEdges?.includes('top') === true
+      )}
+      data-preview-edge-right={String(
+        cell()?.previewEdges?.includes('right') === true
+      )}
+      data-preview-edge-bottom={String(
+        cell()?.previewEdges?.includes('bottom') === true
+      )}
+      data-preview-edge-left={String(
+        cell()?.previewEdges?.includes('left') === true
+      )}
       aria-label={cell()?.label}
       aria-disabled={ariaBoolean(cell()?.enabled !== true)}
       tabindex={props.focusable ? 0 : -1}
