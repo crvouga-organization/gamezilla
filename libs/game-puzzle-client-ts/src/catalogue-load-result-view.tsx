@@ -61,9 +61,28 @@ function ResultStatus(props: { job: CatalogueLoadJob }): JSX.Element {
   );
 }
 
+function FinishedNote(props: { job: CatalogueLoadJob }): JSX.Element {
+  const format = useCatalogueFormat();
+  const added = (): string => format.count(props.job.added);
+  const updated = (): string => format.count(props.job.updated);
+  const broken = (): string => format.count(props.job.broken);
+  const duplicates = (): string => format.count(props.job.duplicates);
+  return (
+    <Phrase purpose="citation" testId="puzzle-load-summary">
+      <Trans>
+        {added()} added and {updated()} updated. {broken()} broken and{' '}
+        {duplicates()} duplicate puzzles were left out.
+      </Trans>
+    </Phrase>
+  );
+}
+
 function ProgressNote(props: { job: CatalogueLoadJob }): JSX.Element {
   return (
     <Switch>
+      <Match when={props.job.status === 'finished'}>
+        <FinishedNote job={props.job} />
+      </Match>
       <Match when={props.job.status === 'failed'}>
         <Section purpose="sequence">
           <Show when={props.job.error} keyed>

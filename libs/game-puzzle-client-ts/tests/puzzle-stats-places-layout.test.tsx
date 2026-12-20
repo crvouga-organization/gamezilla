@@ -127,6 +127,28 @@ test('summary, with nothing played: the log row says so', () => {
   expect(shown('chess-stats-latest')).toBe(false);
 });
 
+test('summary, with nothing played: says what starts the record', () => {
+  mount(
+    { screen: 'summary' },
+    { gameLog: [], stats: { ...VIEW.stats, totalPlayed: 0, totalSolved: 0 } }
+  );
+  expect(screen.getByTestId('chess-stats-first-run').textContent).toContain(
+    'Solve your first rated puzzle'
+  );
+  expect(screen.getByTestId('chess-stats-played').textContent).toBe('0');
+});
+
+test('summary, once a puzzle is played: no first-run note, and the running streak reads before the record', () => {
+  mount({ screen: 'summary' });
+  expect(shown('chess-stats-first-run')).toBe(false);
+  const current = screen.getByText('Streak');
+  const best = screen.getByText('Best streak');
+  expect(
+    current.compareDocumentPosition(best) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).not.toBe(0);
+  expect(screen.getByText('Provisional puzzle rating')).toBeVisible();
+});
+
 test('summary, while the history is unknown: one activity indicator and no figure', () => {
   mount({ screen: 'summary' }, { stage: 'loading', gameLog: [] });
   expect(shown('chess-stats-elo')).toBe(false);

@@ -128,14 +128,7 @@ function ReviewAction(props: {
       scope={props.lead ? 'step' : 'command'}
       purpose={props.lead ? 'primary' : 'alternative'}
       label={
-        <Show
-          when={props.retry}
-          fallback={
-            <Show when={props.lead} fallback={<Trans>Next</Trans>}>
-              <Trans>Next puzzle</Trans>
-            </Show>
-          }
-        >
+        <Show when={props.retry} fallback={<Trans>Next puzzle</Trans>}>
           <Trans>Retry</Trans>
         </Show>
       }

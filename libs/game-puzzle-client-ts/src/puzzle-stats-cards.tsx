@@ -36,12 +36,12 @@ export function PuzzleStatsCards(props: PuzzleStatsCardsProps): JSX.Element {
           valueTestId: 'chess-stats-accuracy',
         },
         {
-          label: <Trans>Best streak</Trans>,
-          value: String(props.stats.bestStreak),
-        },
-        {
           label: <Trans>Streak</Trans>,
           value: String(props.stats.currentStreak),
+        },
+        {
+          label: <Trans>Best streak</Trans>,
+          value: String(props.stats.bestStreak),
         },
       ]}
     />

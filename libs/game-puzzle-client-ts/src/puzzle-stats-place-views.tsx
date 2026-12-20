@@ -4,7 +4,10 @@ import {
   Collection,
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import {
@@ -214,6 +217,14 @@ export function PuzzleStatsSummaryView(
             stats={props.stats}
             ratingTestId="chess-stats-elo"
           />
+          <Show when={props.stats.totalPlayed === 0}>
+            <Narrative purpose="guidance" testId="chess-stats-first-run">
+              <Trans>
+                Solve your first rated puzzle and your rating, accuracy and
+                streak start counting here.
+              </Trans>
+            </Narrative>
+          </Show>
           <PuzzleStatsCards stats={props.stats} />
           <StatsRows stats={props} />
         </Section>
