@@ -4,13 +4,14 @@ import { booleanKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
 import { defineContext } from '@pkgs/solid-context-client-ts/define-context';
 import { ResumePlace } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import type { JSX } from '@solidjs/web';
-import { createSignal } from 'solid-js';
+import { createMemo, createSignal } from 'solid-js';
 
 const LIVE_SPACES_ROW_KEY = asKeyword('spaces.prefs/had-live-spaces');
 const LIVE_SPACES_VALUE_ATTR = asKeyword('spaces.prefs/value');
 const LIVE_SPACES_CODEC = booleanKvCodec(LIVE_SPACES_VALUE_ATTR);
 
 type DockReservation = {
+  readonly hasLiveSpace: () => boolean;
   readonly expectsPill: () => boolean;
   readonly reportLiveSpaces: (count: number) => void;
 };
@@ -31,6 +32,7 @@ export function SpaceDockReservationProvider(props: {
     undefined
   );
   const value: DockReservation = {
+    hasLiveSpace: () => (liveSpaces() ?? 0) > 0,
     expectsPill: () => hadLiveSpaces() && liveSpaces() !== 0,
     reportLiveSpaces: (count) => {
       setLiveSpaces(count);
@@ -51,5 +53,12 @@ export function useReportLiveSpaces(): (count: number) => void {
 
 export function SpaceDockPlace(): JSX.Element {
   const reservation = DockReservationContext.useOptional();
-  return <ResumePlace expected={reservation?.expectsPill() === true} />;
+  const occupiedSinceMount = createMemo<boolean>(
+    (held) => reservation?.hasLiveSpace() === true || held === true
+  );
+  return (
+    <ResumePlace
+      expected={occupiedSinceMount() || reservation?.expectsPill() === true}
+    />
+  );
 }

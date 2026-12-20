@@ -74,9 +74,10 @@ export const startSyntheticActivity = scenarioAction<
         await application.tick({
           paused: false,
           draining: false,
-          elapsedMs: 0,
+          elapsedMs: tick * 1000,
           sessionMs: 60_000,
         });
+        await s.session.advanceTime(1000);
         await s.session.waitForIdle();
       }
     } finally {

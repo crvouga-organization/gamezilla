@@ -22,6 +22,10 @@ export class GameScreenHistory {
     this.space(space).launch(game, screen, event);
   }
 
+  configuring(space: string): boolean {
+    return this.space(space).configuring();
+  }
+
   launchEvent(space: string): Launch {
     return this.space(space).launchEvent();
   }

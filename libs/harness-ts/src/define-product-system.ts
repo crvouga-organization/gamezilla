@@ -1,4 +1,5 @@
 import { STACK_BILLING_TEST_KEY } from '@libs/sub-shared-ts/harness-constants';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
@@ -71,7 +72,12 @@ async function chromeVisible(
   ui: Pick<Driver, 'get'>,
   host: ProductUi['kind']
 ): Promise<boolean> {
-  if (host === 'solid-dom') return await shellShown(ui);
+  if (host === 'solid-dom') {
+    const boot = ui.get(Handles.bootLoading);
+    if (await boot.isVisible())
+      await boot.expect.hidden({ timeoutMs: WALL_TIME_SETTLE_MS });
+    return await shellShown(ui);
+  }
   return await expectShellShown(ui, WALL_TIME_SETTLE_MS).then(
     () => true,
     () => false

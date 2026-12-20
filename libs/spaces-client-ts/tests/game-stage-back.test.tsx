@@ -83,7 +83,6 @@ test('an unanswered resignation stays on the board, a refusal retries there, and
   });
   back();
   confirm();
-  back();
   expect(submissions).toBe(1);
   expect(returns).toBe(0);
   pending.reject(new Error('Connection needed'));
@@ -98,6 +97,34 @@ test('an unanswered resignation stays on the board, a refusal retries there, and
   setFinished(true);
   flush();
   expect(returns).toBe(1);
+});
+
+test('Back dismisses a pending resignation without repeating it or navigating on a late reply', async () => {
+  const pending = Promise.withResolvers<void>();
+  let submissions = 0;
+  let returns = 0;
+  mount({
+    gameId: 'pending',
+    action: 'resign',
+    submit: () => {
+      submissions++;
+      return pending.promise;
+    },
+    returnToSpaceScreen: () => {
+      returns++;
+    },
+  });
+  back();
+  confirm();
+  back();
+  expect(screen.queryByTestId('game-back-confirm')).toBeNull();
+  pending.resolve();
+  await pending.promise;
+  flush();
+  expect(submissions).toBe(1);
+  expect(returns).toBe(0);
+  back();
+  expect(screen.getByTestId('game-back-confirm')).toBeDefined();
 });
 
 test('a confirmation from the previous game cannot resign a rematch', () => {

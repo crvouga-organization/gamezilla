@@ -46,7 +46,7 @@ type RowLook = {
 
 async function personRows(page: Page): Promise<RowLook[]> {
   return page
-    .locator('[data-component="MenuRow"]:has([data-component="Avatar"])')
+    .locator('[data-component="MenuRow"], [data-component="ListItem"]')
     .evaluateAll((rows) =>
       rows
         .map((row) => ({
@@ -60,6 +60,8 @@ async function personRows(page: Page): Promise<RowLook[]> {
             avatar !== undefined && row.getBoundingClientRect().height > 0
         )
         .map(({ row, avatar }) => {
+          const ring = '[data-component="ParticipantColorRing"]';
+          const portrait = avatar?.closest(ring) ?? avatar;
           const insetOf = (lead: Element): number => {
             let panel = lead.parentElement;
             for (
@@ -89,7 +91,7 @@ async function personRows(page: Page): Promise<RowLook[]> {
           const title = row.querySelector('.textRowTitle');
           const style = title ? getComputedStyle(title) : undefined;
           return {
-            avatar: Math.round(avatar?.getBoundingClientRect().width ?? 0),
+            avatar: Math.round(portrait?.getBoundingClientRect().width ?? 0),
             title: style
               ? `${style.fontFamily} ${style.fontSize} ${style.fontWeight}`
               : 'none',
@@ -97,7 +99,7 @@ async function personRows(page: Page): Promise<RowLook[]> {
             shortOfLine: Math.round(
               lineEnd(row) - row.getBoundingClientRect().right
             ),
-            inset: avatar ? insetOf(avatar) : -1,
+            inset: portrait ? insetOf(portrait) : -1,
           };
         })
     );

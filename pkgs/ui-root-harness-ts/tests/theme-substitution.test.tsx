@@ -204,8 +204,8 @@ async function mounted(
   root: URL,
   colorScheme: ColorScheme = 'dark'
 ): Promise<string> {
-  document.body.innerHTML = '';
   const Example = await loadExample(file, root);
+  document.body.innerHTML = '';
   const { unmount } = renderUi(
     () => (
       <SurfaceStackProvider>

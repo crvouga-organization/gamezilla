@@ -9,6 +9,7 @@ import {
   reviewMultiplayerMoves,
   shownEarlierPosition,
 } from '@libs/game-matchmaking-harness-ts/multiplayer-review';
+import { returnToGame } from '@libs/game-matchmaking-harness-ts/return-to-game';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import { signedInAccountOf } from '@libs/harness-ts/identity';
 import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
@@ -232,6 +233,7 @@ async function waiting(w: AppWorld) {
       }
     ),
     via('Opens chess choices', 'Games: Chess choices', async () => {
+      await w.s.apply(returnToGame, d.id);
       await d.see('multiplayer-game');
     }),
     via('Opens multiplayer chess', 'App: Multiplayer', async () => {

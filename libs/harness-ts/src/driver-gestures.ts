@@ -24,6 +24,15 @@ async function hiddenWithin(goal: Goal, timeoutMs: number): Promise<boolean> {
   }
 }
 
+export async function pressBackOnce(
+  ui: Driver,
+  timeoutMs: number
+): Promise<void> {
+  const back = ui.get(Handles.navBack);
+  await back.tap({ timeoutMs });
+  await hiddenWithin(back, BACK_SETTLE_MS);
+}
+
 export async function pressBackUntilVisible(
   ui: Driver,
   target: string,

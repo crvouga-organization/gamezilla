@@ -106,9 +106,8 @@ function useFeedNavigation(
         : { phase: 'finished', id };
     },
     {
-      close: (origin) => {
-        if (origin === 'setup' && isUnfinishedPuzzleStatus(roomStatus()))
-          placement.setAside(feed());
+      close: () => {
+        if (isUnfinishedPuzzleStatus(roomStatus())) placement.setAside(feed());
         else {
           clearRoomPuzzle();
           placement.stop();
@@ -126,7 +125,7 @@ export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
   const [feedConfig, setFeedConfig] = usePuzzleFeedConfig();
   const feed = () => puzzleFeedSelectionKey(feedConfig());
   const roomPuzzleId = useSpaceRoomSelector(PuzzlePlayAttr.puzzleId.from);
-  const driver = useDriverPlacement(myId, poolReady);
+  const driver = useDriverPlacement(myId, poolReady, feed);
   const { canPick, gate, placement, clearRoomPuzzle } = driver;
   useLinkedPuzzles({ canPick, placement, denial: gate.denial });
 

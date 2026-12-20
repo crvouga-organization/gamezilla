@@ -30,6 +30,7 @@ export type OptimisticSearch =
       readonly timeControl: string;
       readonly joinedAtMs: number;
       readonly previousGameId: string | null;
+      readonly expectedSearchId?: string | undefined;
       readonly replacedSearchId?: string | null | undefined;
       readonly reconciling?: boolean | undefined;
     }
@@ -113,6 +114,11 @@ export function isOptimisticSearchSettled(
 ): boolean {
   if (optimistic === null || optimistic.reconciling === true) return false;
   if (optimistic.kind === 'searching') {
+    if (
+      rawSearch?.standing === 'ended' &&
+      rawSearch.search_id === optimistic.expectedSearchId
+    )
+      return true;
     if (
       rawSearch?.standing === 'waiting' &&
       rawSearch.search_id !== optimistic.replacedSearchId
@@ -307,6 +313,7 @@ export function computeOptimisticMove(
 }
 
 export type SearchReconcileUpdate = {
+  readonly expectedSearchId?: string | undefined;
   readonly replacedSearchId?: string | null;
   readonly stoppedSearchId?: string | null;
 };
@@ -364,6 +371,7 @@ function reconciledSearch(
     return {
       ...current,
       reconciling: false,
+      expectedSearchId: update?.expectedSearchId ?? current.expectedSearchId,
       replacedSearchId:
         update?.replacedSearchId !== undefined
           ? update.replacedSearchId

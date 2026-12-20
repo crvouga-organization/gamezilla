@@ -4,6 +4,7 @@ import { GameHomeScreenView } from '@libs/game-menu-client-ts/game-home-screen-v
 import type { GameMenuPlace } from '@libs/game-menu-client-ts/game-menu-places';
 import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
 import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
+import { yieldEventLoop } from '@libs/harness-ts/wait-pump';
 import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
 import { setupI18n } from '@lingui/core';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
@@ -127,7 +128,7 @@ function mountMenu(
     clock,
     pump: async () => {
       clock.advance(10);
-      await Promise.resolve();
+      await yieldEventLoop();
     },
     harness: {
       createRoot: () => () => {
@@ -187,7 +188,9 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
         await ui.get('practice-complete-dialog').wait('visible');
         await ui.get('practice-next').tap();
       }
-      expect(await ui.get('practice-lesson-1').text()).toContain('Completed');
+      expect(await ui.get('practice-lesson-1').attribute('data-state')).toBe(
+        'done'
+      );
       expect(await ui.get('practice-course-complete').isVisible()).toBe(true);
       await ui.get('practice-lesson-1').tap();
       expect(await ui.get('practice-prompt').text()).toBe(first);
@@ -290,15 +293,15 @@ async function expectRememberedLessons(
   try {
     await reopened.launch();
     await reopened.get('game-choice-how-to-play').tap();
-    await reopened
-      .get('practice-lesson-3')
-      .expect.text('Completed', { exact: false });
-    await reopened
-      .get('practice-lesson-9')
-      .expect.text('Completed', { exact: false });
-    expect(await reopened.get('practice-lesson-1').text()).not.toContain(
-      'Completed'
-    );
+    expect(
+      await reopened.get('practice-lesson-3').attribute('data-state')
+    ).toBe('done');
+    expect(
+      await reopened.get('practice-lesson-9').attribute('data-state')
+    ).toBe('done');
+    expect(
+      await reopened.get('practice-lesson-1').attribute('data-state')
+    ).not.toBe('done');
   } finally {
     await reopened.close();
   }
@@ -370,12 +373,12 @@ test('connect-four retries a refuted drop, confirms a forced win and restores ch
   try {
     await reopened.launch();
     await reopened.get('game-choice-how-to-play').tap();
-    await reopened
-      .get('practice-lesson-9')
-      .expect.text('Completed', { exact: false });
-    expect(await reopened.get('practice-lesson-8').text()).not.toContain(
-      'Completed'
-    );
+    expect(
+      await reopened.get('practice-lesson-9').attribute('data-state')
+    ).toBe('done');
+    expect(
+      await reopened.get('practice-lesson-8').attribute('data-state')
+    ).not.toBe('done');
   } finally {
     await reopened.close();
   }

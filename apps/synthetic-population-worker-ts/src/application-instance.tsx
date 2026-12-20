@@ -1,5 +1,6 @@
 import {
   authenticateThroughUi,
+  awaitApplicationRoute,
   configureProfile,
   type SyntheticSignIn,
 } from '@libs/synthetic-population-behavior-shared-ts/application-actions';
@@ -35,6 +36,7 @@ export async function createApplicationInstance(
         activation ??= (async () => {
           await configureProfile(host.driver, input);
           host.history.set({ value: input.route, replace: true });
+          await awaitApplicationRoute(host.driver);
         })();
         return activation;
       },

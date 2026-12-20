@@ -19,6 +19,10 @@ export class SpaceVisit {
     this.route = { game, screen, event };
   }
 
+  configuring(): boolean {
+    return this.route?.event === 'configure';
+  }
+
   launchEvent(): Launch {
     return this.route?.event ?? 'configure';
   }

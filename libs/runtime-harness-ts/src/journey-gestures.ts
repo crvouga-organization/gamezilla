@@ -140,7 +140,7 @@ export async function stopActiveSpace(ui: Driver): Promise<void> {
   await dismissGameResult(ui, JOURNEY_WAIT_MS);
   await enterHostedSpace(ui);
   await tapSpaceBarControl(ui, Handles.spaceStop, JOURNEY_WAIT_MS);
-  await tap(ui, Handles.spaceStopConfirm);
+  await tapSpaceBarControl(ui, Handles.spaceStopConfirm, JOURNEY_WAIT_MS);
   await ui
     .get(Handles.spaceStopConfirm)
     .expect.hidden({ timeoutMs: MUTATION_SETTLE_MS });

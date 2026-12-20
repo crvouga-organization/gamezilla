@@ -12,6 +12,7 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { SessionState } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { createMemo, createRoot, createSignal, flush } from 'solid-js';
 import { frameProps, mountFrame } from './frame-fixture';
@@ -78,52 +79,67 @@ function MenuStartProbe(props: {
   return <Observation testId="opening">{String(opening())}</Observation>;
 }
 
-test('useMenuStart waits while connecting in vs-human mode then opens table once connected', async () => {
-  const [connected, setConnected] = createSignal(false);
-  let openedTables = 0;
-  const { promise: pendingPromise, resolve: pendingOpen } =
-    Promise.withResolvers<void>();
+test.each(['device', 'connection'])(
+  'useMenuStart waits for %s readiness before opening the table',
+  async (pending) => {
+    const [checking, setChecking] = createSignal(pending === 'device');
+    const [connected, setConnected] = createSignal(pending !== 'connection');
+    let openedTables = 0;
+    const { promise: pendingPromise, resolve: pendingOpen } =
+      Promise.withResolvers<void>();
 
-  const model: StartModel = {
-    current: () => null,
-    elsewhere: () => null,
-    canCreate: () => true,
-    quickStart: () => false,
-    connected,
-    entry: () => ({
-      clock: false,
-      levels: ['easy', 'medium', 'hard'],
-      local: false,
-    }),
-    startBots: async () => undefined,
-    challenge: async () => undefined,
-    openTable: () => {
-      openedTables += 1;
-      return pendingPromise;
-    },
-  };
+    const model: StartModel = {
+      current: () => null,
+      elsewhere: () => null,
+      canCreate: () => true,
+      quickStart: () => false,
+      connected,
+      entry: () => ({
+        clock: false,
+        levels: ['easy', 'medium', 'hard'],
+        local: false,
+      }),
+      startBots: async () => undefined,
+      challenge: async () => undefined,
+      openTable: () => {
+        openedTables += 1;
+        return pendingPromise;
+      },
+    };
 
-  renderWithI18n(() => (
-    <SyncEngineProvider value={stubSyncEngine(true)}>
-      <GameLaunchContext value={() => 'room'}>
-        <MenuStartProbe model={model} launch="room" />
-      </GameLaunchContext>
-    </SyncEngineProvider>
-  ));
+    renderWithI18n(() => (
+      <SyncEngineProvider value={stubSyncEngine(true)}>
+        <GameLaunchContext value={() => 'room'}>
+          <SessionState
+            value={{
+              readOnly: false,
+              content: null,
+              get checking() {
+                return checking();
+              },
+            }}
+          >
+            <MenuStartProbe model={model} launch="room" />
+          </SessionState>
+        </GameLaunchContext>
+      </SyncEngineProvider>
+    ));
 
-  expect(screen.getByTestId('opening').textContent).toBe('true');
-  expect(openedTables).toBe(0);
+    expect(screen.getByTestId('opening').textContent).toBe('true');
+    expect(openedTables).toBe(0);
 
-  setConnected(true);
-  flush();
-  expect(openedTables).toBe(1);
-  expect(screen.getByTestId('opening').textContent).toBe('true');
+    setChecking(false);
+    setConnected(true);
+    flush();
+    expect(openedTables).toBe(1);
+    expect(screen.getByTestId('opening').textContent).toBe('true');
 
-  pendingOpen();
-  await waitFor(() =>
-    expect(screen.getByTestId('opening').textContent).toBe('false')
-  );
-});
+    pendingOpen();
+    await waitFor(() =>
+      expect(screen.getByTestId('opening').textContent).toBe('false')
+    );
+  }
+);
 
 test('useMenuStart skips immediately when offline or a current game already exists', () => {
   let calls = 0;

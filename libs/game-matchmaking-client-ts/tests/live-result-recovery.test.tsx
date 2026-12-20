@@ -115,3 +115,48 @@ test('a refreshed copy of the same unsettled result waits for the next retry', a
   await Promise.resolve();
   expect(requests).toHaveLength(2);
 });
+
+test('returning from idle at zero refreshes the settled turn board even without room delivery', async () => {
+  const time = createHarnessClock();
+  const [online, connect] = createSignal(false);
+  const [game, write] = createSignal<MultiplayerGame>({
+    ...MATCH,
+    revision: 0,
+    clock_at_ms: 0,
+    time_control: '5+0',
+    white_ms: 300000,
+    black_ms: 300000,
+  });
+  const requests: string[] = [];
+  function Device() {
+    useDeadlineSettle({
+      stored: game,
+      game,
+      online,
+      settle: async (id) => {
+        requests.push(id);
+      },
+      refresh: async () => {
+        write({ ...game(), outcome: 'aborted', turn: '' });
+      },
+    });
+    return null;
+  }
+  render(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <Device />
+    </ClockProvider>
+  ));
+  flush();
+  time.clock.advance(30000);
+  flush();
+  expect(requests).toEqual([]);
+  connect(true);
+  flush();
+  await Promise.resolve();
+  flush();
+  expect(game().outcome).toBe('aborted');
+  time.clock.advance(5000);
+  flush();
+  expect(requests).toEqual([MATCH.id]);
+});

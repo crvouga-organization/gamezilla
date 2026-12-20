@@ -27,18 +27,7 @@ export const stopFindingOpponentMutation = defineMutation({
   async run(ctx, args) {
     await requireInMutation(ctx, PERMISSION.matchmakingStop);
     if (await replayOpponentSearchReceipt(ctx, args.requestId, 'stop')) return;
-    if (ctx.env.serverNow === undefined) {
-      const waits = await ctx.tx.query(sql<{
-        id: string;
-      }>`SELECT id FROM chess_opponent_searches
-        WHERE owner_id = ${ctx.env.actorId} AND search_id = ${args.searchId} AND standing = 'waiting' AND deleted_at IS NULL`);
-      if (waits.length === 0)
-        throw new MutationError(
-          'CHESS_NO_SEARCH',
-          'You have no opponent search to stop.'
-        );
-      return;
-    }
+    if (ctx.env.serverNow === undefined) return;
     const now = () =>
       present(ctx.env.serverNow, 'ctx.env.serverNow')().getTime();
     await requireOwnedMultiplayerDeviceControl(ctx, args);

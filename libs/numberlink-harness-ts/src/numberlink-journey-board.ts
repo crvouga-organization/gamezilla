@@ -102,6 +102,7 @@ export async function drawNumberlinkJourneyRow(
   await board.get(`numberlink-board-cell-${first}`).key('arrowRight');
   await board.get(`numberlink-board-cell-${first + 1}`).key('arrowRight');
   await board.get(`numberlink-board-cell-${first + 2}`).key('enter');
+  await observeNumberlinkJourneyRow(device, row, true);
   await attempt
     .get('content-position-save-status')
     .expect.text('Progress saved on this device.', { ...device, exact: false });
@@ -122,12 +123,14 @@ export async function observeNumberlinkJourneyRow(
   row: number,
   connected: boolean
 ): Promise<void> {
-  const label = await device.ui
-    .get(`numberlink-board-cell-${row * 3 + 1}`)
-    .attribute('aria-label');
   const expected = connected ? 'connected' : 'empty';
-  if (!label?.includes(expected))
+  const { ok, label } = await labelBecomes(
+    device,
+    `numberlink-board-cell-${row * 3 + 1}`,
+    expected
+  );
+  if (!ok)
     throw new Error(
-      `Numberlink row ${row + 1} did not keep its ${expected} drawing`
+      `Numberlink row ${row + 1} did not keep its ${expected} drawing. Received ${JSON.stringify(label)}`
     );
 }

@@ -188,6 +188,23 @@ test('checkmate leads smoothly into victory after the board move and check', asy
   ]);
 });
 
+test('a simultaneous rating change yields to checkmate and defeat', async () => {
+  const { clock, timers } = createHarnessClock();
+  const heard: string[] = [];
+  const port = createArbitratedGameCuePort({
+    clock,
+    timers,
+    play: () => undefined,
+    playCue: (cue) => heard.push(cue),
+  });
+  port.play('checkmate');
+  port.play('lose');
+  port.play('rating-loss');
+  await Promise.resolve();
+  clock.advance(3000);
+  expect(heard).toEqual(['checkmate', 'lose']);
+});
+
 test('a new move arc cancels stale pending move beats without interleaving or cancelling protected endings', async () => {
   const { clock, timers } = createHarnessClock();
   const heard: { readonly at: number; readonly cue: string }[] = [];

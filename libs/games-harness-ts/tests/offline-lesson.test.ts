@@ -31,7 +31,9 @@ test('a lesson finished without a network survives restart and reaches another d
   await ui.get('practice-board-square-g1').key('enter');
   await ui.get('practice-board-square-f3').key('enter');
   await ui.get('practice-syllabus').tap();
-  await ui.get('practice-lesson-3').expect.text('Completed', { exact: false });
+  expect(await ui.get('practice-lesson-3').attribute('data-state')).toBe(
+    'done'
+  );
   await s.apply(restartApp, actor);
   await s.apply(returnToOwnSpace, actor);
   const reopened = await s.read(actorUi, actor);
@@ -41,9 +43,9 @@ test('a lesson finished without a network survives restart and reaches another d
   await s.advanceTime(500);
   if (!(await reopened.get('practice-lesson-3').isVisible()))
     await reopened.get('game-choice-how-to-play').tap();
-  await reopened
-    .get('practice-lesson-3')
-    .expect.text('Completed', { exact: false });
+  expect(await reopened.get('practice-lesson-3').attribute('data-state')).toBe(
+    'done'
+  );
   await s.apply(restoreNetwork);
   await s.advanceTime(5000);
   await cutConnection({ s }, actor);

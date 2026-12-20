@@ -90,14 +90,16 @@ export function useMenuStart(props: {
   const [opening, setOpening] = createSignal(requested);
   createEffect(
     () =>
-      resolveMenuStartAction({
-        requested,
-        readOnly: device?.readOnly === true || device?.checking === true,
-        online: sync.status().online,
-        model,
-        mode,
-        launch,
-      }),
+      requested && device?.checking === true && sync.status().online
+        ? 'wait'
+        : resolveMenuStartAction({
+            requested,
+            readOnly: device?.readOnly === true,
+            online: sync.status().online,
+            model,
+            mode,
+            launch,
+          }),
     (action) => {
       if (action === 'wait' || !requested) return;
       requested = false;

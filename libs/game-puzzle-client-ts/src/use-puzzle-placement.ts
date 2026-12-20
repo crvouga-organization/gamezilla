@@ -106,6 +106,7 @@ function applyPlacement(args: PlacementCommit): void {
 }
 
 type PuzzlePlacementInput = {
+  feed: Accessor<string>;
   myId: Accessor<string>;
   roomPuzzleId: Accessor<string | null>;
   roomReady: Accessor<boolean>;
@@ -294,7 +295,15 @@ function usePuzzlePlacement(args: PuzzlePlacementInput): PuzzlePlacement {
     poolReady: args.poolReady,
   });
 
-  const aside = useSetAside(args.roomPuzzleId);
+  const visit = useModeVisit();
+  const aside = useSetAside(
+    args.roomPuzzleId,
+    untrack(() =>
+      visit.configuring() && args.canPick() && args.roomPuzzleId() !== null
+        ? args.feed()
+        : null
+    )
+  );
   const board = createPlacementBoard(args, {
     alreadyRated,
     attemptSeed,
@@ -411,7 +420,8 @@ function useShownRoomPuzzle(): Accessor<string | null> {
 
 export function useDriverPlacement(
   myId: Accessor<string>,
-  poolReady: Accessor<boolean>
+  poolReady: Accessor<boolean>,
+  feed: Accessor<string>
 ): {
   canPick: Accessor<boolean>;
   gate: RatedStartGate;
@@ -429,6 +439,7 @@ export function useDriverPlacement(
   };
   const placement = usePuzzlePlacement({
     myId,
+    feed,
     roomPuzzleId: useShownRoomPuzzle(),
     roomReady: () =>
       roomSynced() ||

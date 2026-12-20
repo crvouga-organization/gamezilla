@@ -11,6 +11,7 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { games } from '@pkgs/game-ui-client-ts/fixtures/game-ids';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, screen, within } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 import { FINISHED, GAME, mountScreen } from './matchmaking-screen-fixture';
 import {
   frameFixture,
@@ -209,6 +210,7 @@ describe('rematch offered states and main controls', () => {
 describe('private setup status and rating progression', () => {
   test('shows private setup guidance and countdown instead of first move', () => {
     const time = createHarnessClock();
+    const startedAt = time.clock.now();
     const view = renderMatchFrame(frameFixture(), () => (
       <ClockProvider clock={time.clock} timers={time.timers}>
         <MultiplayerStatus
@@ -219,7 +221,7 @@ describe('private setup status and rating progression', () => {
             time_control: '5+0',
             white_ms: 300_000,
             black_ms: 300_000,
-            clock_at_ms: time.clock.now(),
+            clock_at_ms: startedAt,
           }}
           viewer={VIEWER}
           winnerName="Bob"
@@ -230,15 +232,17 @@ describe('private setup status and rating progression', () => {
     const announcement = view.getByTestId('multiplayer-announcement');
     expect(announcement.textContent).toContain('Choose your private setup.');
     expect(announcement).toHaveAttribute('role', 'status');
-    expect(
-      announcement.contains(
-        view.getByTestId('multiplayer-first-move-countdown')
-      )
-    ).toBe(false);
+    const countdown = () =>
+      view.getByTestId('multiplayer-first-move-countdown');
+    expect(announcement.contains(countdown())).toBe(false);
     expect(announcement.textContent).not.toContain('Your turn.');
+    expect(countdown().textContent).toContain('Finish your setup');
+    flush();
+    time.clock.advance(120_000);
+    flush();
     expect(
       view.getByTestId('multiplayer-first-move-countdown').textContent
-    ).toContain('Finish your setup');
+    ).toBe('Checking result…');
   });
 
   test('shows setup missed reason and updated rating figure', () => {

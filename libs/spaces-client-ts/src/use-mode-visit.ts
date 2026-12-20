@@ -10,6 +10,7 @@ export type ModeVisit = {
     screen: string,
     event: Launch
   ) => { startImmediately: boolean };
+  readonly configuring: Accessor<boolean>;
   readonly entry: Accessor<PlayState>;
   readonly showSetup: () => void;
   readonly openLinked: (game: string, screen: string) => void;
@@ -31,6 +32,7 @@ export function useModeVisit(): ModeVisit {
       history.launch(key(), game, screen, event);
       return { startImmediately: entry.matches('launching') };
     },
+    configuring: () => history.configuring(key()),
     entry: () => launchPlay(history.launchEvent(key())),
     showSetup: () => history.showSetup(key()),
     openLinked: (game, screen) => history.openLinked(key(), game, screen),

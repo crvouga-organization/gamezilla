@@ -1,15 +1,78 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
+import {
+  type MatchRoomGame,
+  readinessWithdrawn,
+} from '@libs/game-matchmaking-shared-ts/match-room';
+
+type SavedGame = Pick<MultiplayerGame, 'id' | 'revision'> &
+  Partial<
+    Pick<
+      MultiplayerGame,
+      | 'outcome'
+      | 'setup_ready'
+      | 'paused_at_ms'
+      | 'clock_at_ms'
+      | 'white_ms'
+      | 'black_ms'
+      | 'red_ms'
+      | 'blue_ms'
+      | 'draw_offer_by'
+      | 'rematch_offer_by'
+      | 'draw_votes'
+      | 'rematch_votes'
+    >
+  >;
+
+function staleTiming(current: SavedGame, room: MatchRoomGame): boolean {
+  if (room.revision !== current.revision || room.outcome !== 'ongoing')
+    return false;
+  if (
+    current.paused_at_ms !== undefined &&
+    room.paused_at_ms !== current.paused_at_ms
+  )
+    return true;
+  if (current.clock_at_ms == null || room.clock_at_ms === undefined)
+    return false;
+  if (room.clock_at_ms !== current.clock_at_ms)
+    return room.clock_at_ms === null || room.clock_at_ms < current.clock_at_ms;
+  return (['white_ms', 'black_ms', 'red_ms', 'blue_ms'] as const).some(
+    (key) =>
+      current[key] !== undefined &&
+      room[key] !== undefined &&
+      current[key] !== room[key]
+  );
+}
+
+function withSavedOffers(
+  current: SavedGame,
+  room: MatchRoomGame
+): MatchRoomGame {
+  if (room.revision !== current.revision || room.outcome !== current.outcome)
+    return room;
+  const fields =
+    room.outcome === 'ongoing'
+      ? (['draw_offer_by', 'draw_votes'] as const)
+      : (['rematch_offer_by', 'rematch_votes'] as const);
+  let result = room;
+  for (const key of fields) {
+    if (current[key] !== undefined && current[key] !== room[key])
+      result = { ...result, [key]: current[key] };
+  }
+  return result;
+}
 
 export function matchingMultiplayerRoomGame(
-  current: Pick<MultiplayerGame, 'id' | 'revision'> | null,
+  current: SavedGame | null,
   room: MatchRoomGame | null
 ): MatchRoomGame | null {
-  return current !== null &&
-    room !== null &&
-    room.id === current.id &&
+  if (!current || !room || room.id !== current.id) return null;
+  if (staleTiming(current, room)) return null;
+  return (current.outcome === undefined ||
+    current.outcome === 'ongoing' ||
+    current.outcome === room.outcome) &&
+    !readinessWithdrawn(current, room) &&
     room.revision >= current.revision
-    ? room
+    ? withSavedOffers(current, room)
     : null;
 }
 

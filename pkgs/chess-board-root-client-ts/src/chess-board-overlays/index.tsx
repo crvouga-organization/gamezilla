@@ -4,7 +4,7 @@ import {
   probeForBoardPosition,
 } from '@pkgs/chess-board-core-shared-ts/probe';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import { COMPONENT_IDS_ENABLED } from '@pkgs/ui-root-shared-ts/component-id';
+import { TEST_PROBES_ENABLED } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, Show } from 'solid-js';
 
@@ -91,7 +91,7 @@ export function ChessBoardOverlays(args: {
           />
         )}
       </Show>
-      <Show when={COMPONENT_IDS_ENABLED}>
+      <Show when={TEST_PROBES_ENABLED}>
         <ChessBoardProbe
           ctrl={args.ctrl}
           boardTestId={args.boardTestId}

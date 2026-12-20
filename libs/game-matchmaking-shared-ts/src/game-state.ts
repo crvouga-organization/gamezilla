@@ -146,3 +146,33 @@ export function requireUnfinished(game: MultiplayerGame): void {
   if (game.outcome !== 'ongoing')
     throw new MutationError('CHESS_GAME_OVER', 'The multiplayer game is over.');
 }
+
+export function matchPhase(
+  game: MultiplayerGame,
+  started = bothHaveMoved(game)
+) {
+  if (game.outcome !== 'ongoing') return 'finished';
+  if (game.paused_at_ms !== null) return 'paused';
+  if (awaitingSetups(game)) return 'setup';
+  return started ? 'playing' : 'opening';
+}
+
+export type MatchPhase = ReturnType<typeof matchPhase>;
+type Exit = 'abort' | 'resign';
+type Transition = {
+  readonly leave: Exit | null;
+  readonly deadline: 'missed' | 'flag' | null;
+  readonly draw: boolean;
+};
+
+const matchTransitions = {
+  setup: { leave: 'abort', deadline: 'missed', draw: true },
+  opening: { leave: 'abort', deadline: 'missed', draw: true },
+  playing: { leave: 'resign', deadline: 'flag', draw: true },
+  paused: { leave: null, deadline: null, draw: false },
+  finished: { leave: null, deadline: null, draw: false },
+} as const satisfies Record<MatchPhase, Transition>;
+
+export function matchActions(game: MultiplayerGame, started?: boolean) {
+  return matchTransitions[matchPhase(game, started)];
+}

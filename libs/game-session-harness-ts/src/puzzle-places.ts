@@ -11,7 +11,7 @@ export async function isPuzzleSetupShown(
   return (await actorUi(s, actorId)).get(Handles.chessPuzzleSetup).isVisible();
 }
 
-export async function showPuzzleSetup(
+export async function leavePuzzleBoard(
   s: ProductHarness,
   actorId: string
 ): Promise<void> {
@@ -26,6 +26,14 @@ export async function showPuzzleSetup(
       await s.session.waitForIdle();
     }
   }
+}
+
+export async function showPuzzleSetup(
+  s: ProductHarness,
+  actorId: string
+): Promise<void> {
+  await leavePuzzleBoard(s, actorId);
+  const ui = await actorUi(s, actorId);
   const settings = ui.get(Handles.gameChoiceSettings('puzzle'));
   if (await settings.isVisible()) await settings.tap({ timeoutMs: WAIT_MS });
   await ui.get(Handles.chessPuzzleSetup).expect.visible({ timeoutMs: WAIT_MS });

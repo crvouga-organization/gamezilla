@@ -287,8 +287,8 @@ function PuzzleSetup(props: {
 export function PuzzlePlayScreen(
   props: { takeStart?: () => boolean } = {}
 ): JSX.Element {
-  const state = usePuzzlePlayScreenState();
   let requested = props.takeStart?.() === true;
+  const state = usePuzzlePlayScreenState();
   createEffect(
     () =>
       [state.activePuzzleId(), state.attemptSeed(), state.pickState()] as const,

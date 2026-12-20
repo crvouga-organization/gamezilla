@@ -14,6 +14,7 @@ import {
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { resignMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/resign-multiplayer-mutation';
 import { settleMultiplayerClockMutation } from '@libs/game-matchmaking-shared-ts/settle-multiplayer-clock-mutation';
+import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
 import {
   GameSessionsAttr,
   gameSessionActiveParticipant,
@@ -82,18 +83,46 @@ function decisionOf(
   return isDecision(decision) ? decision : undefined;
 }
 
+function alreadyEnded(code: string, command: string): boolean {
+  if (code === 'CHESS_NO_SEARCH')
+    return command === stopFindingOpponentMutation.name;
+  return (
+    code === 'CHESS_GAME_OVER' &&
+    (command === abortMultiplayerMutation.name ||
+      command === resignMultiplayerMutation.name)
+  );
+}
+
 function useRefusals() {
   const sync = useSyncEngineInstance();
   const [denial, setDenial] = createSignal<Decision | null>(null);
   const [error, setError] = createSignal<string | null>(null);
-  const accept = async (result: MutateResult): Promise<void> => {
+  const accept = async (
+    result: MutateResult,
+    command: string
+  ): Promise<void> => {
     if (result.ok) {
       setError(null);
       setDenial(null);
       return;
     }
     const failure = result.failures[0];
-    if (failure?.code === 'CHESS_NO_SEARCH') await sync.refreshQueries();
+    if (
+      failure?.code === 'CHESS_NO_SEARCH' ||
+      failure?.code === 'CHESS_GAME_OVER'
+    ) {
+      await sync.refreshQueries();
+      if (alreadyEnded(failure.code, command)) {
+        setError(null);
+        setDenial(null);
+        return;
+      }
+    }
+    if (
+      failure?.code === 'CHESS_ABORT_TOO_LATE' ||
+      failure?.code === 'CHESS_ABORT_INSTEAD'
+    )
+      await sync.refreshQueries();
     const decision = decisionOf(failure);
     if (decision !== undefined) setDenial(decision);
     else setError(failure?.message ?? REFUSED);
@@ -125,7 +154,10 @@ function useCommands(
   const send = async <A>(mutation: Mutation<A>, args: A): Promise<void> => {
     if (session?.readOnly)
       throw new Error('Use this device before changing the game.');
-    await refusals.accept(await client.mutate(mutation, captureControl(args)));
+    await refusals.accept(
+      await client.mutate(mutation, captureControl(args)),
+      mutation.name
+    );
   };
   return {
     send,
@@ -304,12 +336,21 @@ function gameCommandsFor(
   data: MultiplayerData,
   commands: OptimisticCommandPort
 ) {
-  const onGame = (mutation: Mutation<GameCommandArgs>) => () =>
-    commands.send(mutation, {
+  const onGame = (mutation: Mutation<GameCommandArgs>) => async () => {
+    const gameId = data.rawGame()?.id;
+    await commands.send(mutation, {
       spaceId: commands.spaceId(),
-      gameId: data.rawGame()?.id ?? 'no-game',
+      gameId: gameId ?? 'no-game',
       requestId: commands.requestId(),
     });
+    if (
+      (mutation === abortMultiplayerMutation ||
+        mutation === resignMultiplayerMutation) &&
+      data.rawGame()?.id === gameId &&
+      data.rawGame()?.outcome === 'ongoing'
+    )
+      await commands.refresh();
+  };
   return {
     chooseSetup: (setup: string) => chooseSetupCommand(data, commands, setup),
     newOpponent: () => runOptimisticNewOpponent(data, commands),
@@ -354,7 +395,7 @@ function useRefusalReset(
   createEffect(
     () =>
       [
-        `${data.gameId()}|${data.game()?.id ?? ''}|${data.game()?.outcome ?? ''}|${data.search()?.standing ?? ''}`,
+        `${data.gameId()}|${data.game()?.id ?? ''}|${data.game()?.outcome ?? ''}|${data.rawSearch()?.standing ?? ''}`,
         allowed(),
       ] as const,
     ([context, nowAllowed]) => {

@@ -355,7 +355,11 @@ export function Playfield(
     'preparation' in props ? props.preparation : undefined
   );
   const ready = useStageReady(
-    untrack(() => (briefing.preparing ? 'after-controls' : 'immediate'))
+    untrack(() =>
+      briefing.preparing || props.source === 'match'
+        ? 'after-controls'
+        : 'immediate'
+    )
   );
   const plan = () => playfieldPlan(boardKind(props));
   return (
@@ -428,7 +432,7 @@ type Session = Round & {
 };
 function sessionMark(session: Session) {
   const mark = taskMark(session);
-  if (mark === undefined || (session.seats ?? 0) < 3) return mark;
+  if ((session.seats ?? 0) < 3) return mark;
   return { ...mark, 'seats-3plus': 'true' };
 }
 function taskMark(round: Round) {

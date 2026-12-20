@@ -62,6 +62,7 @@ export type MatchmakingScreenViewProps = {
   /** A refused command, in words. */
   readonly error: string | null;
   readonly online: boolean;
+  readonly devicePending?: boolean;
   /** What a new search is for, at the time control this device chose. */
   readonly find: MultiplayerFindChoice;
   readonly onChooseTimeControl: (timeControl: string) => void;
@@ -204,7 +205,9 @@ function FindPlace(props: { readonly match: Props }): JSX.Element {
       goal={props.match.goal}
       find={props.match.find}
       findRefused={
-        props.match.commandDenial !== undefined || !props.match.online
+        props.match.commandDenial !== undefined ||
+        props.match.devicePending === true ||
+        !props.match.online
       }
       offline={!props.match.online}
       forward={
@@ -238,6 +241,7 @@ function SearchingPlace(props: { readonly match: Props }): JSX.Element {
           search={search()}
           you={props.match.you}
           onStop={props.match.onStop}
+          devicePending={props.match.devicePending === true}
           offline={!props.match.online}
         />
       )}
@@ -305,6 +309,19 @@ function PrivateSetupPlace(
   );
 }
 
+function PlayStatus(props: { readonly match: Props }): JSX.Element {
+  return (
+    <Show
+      when={props.match.online}
+      fallback={
+        <MultiplayerOfflineLine finished={props.match.stage === 'finished'} />
+      }
+    >
+      {props.match.status}
+    </Show>
+  );
+}
+
 function PlayPlace(
   props: { readonly match: Props } & { readonly game: MultiplayerGameView }
 ): JSX.Element {
@@ -341,11 +358,7 @@ function PlayPlace(
             )}
           </Show>
         }
-        status={
-          <Show when={props.match.online} fallback={<MultiplayerOfflineLine />}>
-            {props.match.status}
-          </Show>
-        }
+        status={<PlayStatus match={props.match} />}
         game={held()}
         commands={props.match.commands}
         onMenu={() => setSheet('commands')}

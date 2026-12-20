@@ -15,6 +15,7 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
@@ -26,15 +27,18 @@ function EntryCommands(props: {
   readonly level: BotDifficulty | undefined;
   readonly session: FramePlaceProps;
 }): JSX.Element {
+  const device = useSpaceSessionStatus();
   return (
     <>
       <GameCommand
         intent="start"
         label={<Trans>Start game</Trans>}
         disabled={
-          !props.session.quickStart &&
-          (!props.session.previewComplete ||
-            props.session.connection === 'needed')
+          device?.checking === true ||
+          device?.readOnly === true ||
+          (!props.session.quickStart &&
+            (!props.session.previewComplete ||
+              props.session.connection === 'needed'))
         }
         run={() => props.session.onStartBots(props.level)}
         dataSet={{ testid: 'game-session-start' }}

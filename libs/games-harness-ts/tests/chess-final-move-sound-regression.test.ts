@@ -68,9 +68,7 @@ test(
     expect(await heardSince(s, 'alice', aliceBefore)).toEqual(
       WINNING_PLY_SOUNDS
     );
-    expect(await heardSince(s, 'bob', bobBefore)).toEqual(
-      [...LOSING_PLY_SOUNDS, 'rating-loss'].toSorted()
-    );
+    expect(await heardSince(s, 'bob', bobBefore)).toEqual(LOSING_PLY_SOUNDS);
   },
   TEST_TIMEOUT_MS
 );
