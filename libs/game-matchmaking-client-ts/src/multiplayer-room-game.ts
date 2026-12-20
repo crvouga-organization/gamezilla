@@ -60,16 +60,26 @@ function withSavedOffers(
   return result;
 }
 
+function sameOutcome(current: SavedGame, room: MatchRoomGame): boolean {
+  return (
+    current.outcome === undefined ||
+    current.outcome === 'ongoing' ||
+    current.outcome === room.outcome
+  );
+}
+
+function keepsSetup(current: SavedGame, room: MatchRoomGame): boolean {
+  return room.setup_ready === undefined || !readinessWithdrawn(current, room);
+}
+
 export function matchingMultiplayerRoomGame(
   current: SavedGame | null,
   room: MatchRoomGame | null
 ): MatchRoomGame | null {
   if (!current || !room || room.id !== current.id) return null;
   if (staleTiming(current, room)) return null;
-  return (current.outcome === undefined ||
-    current.outcome === 'ongoing' ||
-    current.outcome === room.outcome) &&
-    (room.setup_ready === undefined || !readinessWithdrawn(current, room)) &&
+  return sameOutcome(current, room) &&
+    keepsSetup(current, room) &&
     room.revision >= current.revision
     ? withSavedOffers(current, room)
     : null;
