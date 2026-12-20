@@ -31,6 +31,20 @@ function validMarks(value: unknown): value is readonly string[] {
   return shapes.size === value.length;
 }
 
+function toggleMark(note: MoveNote, mark: string): MoveNote | null {
+  if (!validMark(mark) || !isNote(note)) return null;
+  const marks = note.marks ?? [];
+  const shape = mark.slice(1);
+  const index = marks.findIndex((saved) => saved.slice(1) === shape);
+  if (index < 0) {
+    if (marks.length >= MARK_LIMIT) return null;
+    return { ...note, marks: [...marks, mark] };
+  }
+  if (marks[index] === mark)
+    return { ...note, marks: marks.toSpliced(index, 1) };
+  return { ...note, marks: marks.with(index, mark) };
+}
+
 function compatibleMarks(a: readonly string[] = [], b: readonly string[] = []) {
   return (
     !a.length ||
@@ -221,6 +235,7 @@ export const branchNotes = {
   editPly,
   indexNotes,
   notesFor,
+  toggleMark,
   withNotes,
   validNotes,
 };

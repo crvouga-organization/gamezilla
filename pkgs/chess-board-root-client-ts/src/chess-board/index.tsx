@@ -107,6 +107,13 @@ export type StudyMark = {
   readonly color: keyof typeof studyBrushes;
 };
 
+const brushColors = {
+  primary: 'green',
+  danger: 'red',
+  secondary: 'blue',
+  alt: 'yellow',
+} as const;
+
 type Position = Pick<
   ChessBoardProps,
   'onBrowse' | 'onSelectionChange' | 'lastMove' | 'arrival'
@@ -128,6 +135,7 @@ type Position = Pick<
         activity: 'study' | 'practice';
         candidates: readonly { from: Square; to: Square }[];
         markings?: readonly StudyMark[] | undefined;
+        onMark?: ((mark: StudyMark) => void) | undefined;
         interactive: boolean;
         onMove: NonNullable<ChessBoardProps['onMove']>;
       }
@@ -192,10 +200,16 @@ function studyHighlights(position: Position) {
   return highlights;
 }
 
-/** A synchronized chess position with explicit ownership of input, study annotations and replay. */
-export function ChessPosition(props: Position): JSX.Element {
+function studyGesture(position: Position): ChessBoardProps['onUserMark'] {
+  if (position.activity !== 'study' || !position.onMark) return;
+  const forward = position.onMark;
+  return (from, to, brush) =>
+    forward({ from, to: from === to ? null : to, color: brushColors[brush] });
+}
+
+function usePositionGuidance(props: Position) {
   const breakpoint = useOptionalBreakpoint();
-  const guidance = createMemo(() => {
+  return createMemo(() => {
     const screen = props.activity === 'solve' ? breakpoint?.() : undefined;
     return guidancePolicy(
       props.activity,
@@ -204,6 +218,12 @@ export function ChessPosition(props: Position): JSX.Element {
         : getLayoutMode(screen)
     );
   });
+}
+
+/** A synchronized chess position with explicit ownership of input, study annotations and replay. */
+export function ChessPosition(props: Position): JSX.Element {
+  const onUserMark = createMemo(() => studyGesture(props));
+  const guidance = usePositionGuidance(props);
   const settings = createMemo(() =>
     chessBoardLookProps(props.preferences, {
       animated: !('progression' in props) || props.progression !== 'jump',
@@ -234,6 +254,7 @@ export function ChessPosition(props: Position): JSX.Element {
           : undefined
       }
       enableUserArrows={annotationPermission(props.activity)}
+      onUserMark={onUserMark()}
       arrival={props.arrival}
       sound={'silent' in props && props.silent ? false : undefined}
       endSound={puzzle() ? undefined : false}

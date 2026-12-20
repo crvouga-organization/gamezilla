@@ -117,6 +117,9 @@ export function useBoardPx(
 
 function createUserShapesFor(props: ChessBoardProps): UserShapes {
   return createUserShapes({
+    get onToggle() {
+      return props.onUserMark;
+    },
     onChange: (shapes) => {
       props.onUserArrowsChange?.(
         shapes.flatMap((s) =>

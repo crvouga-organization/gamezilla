@@ -3,7 +3,12 @@ import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
 import { isBook, LINE_NAME_LIMIT, MAX_PLIES } from '../src/study-book';
 import { START } from '../src/study-lines';
-import { COMMENT_LIMIT, MARK_LIMIT, validMark } from '../src/study-notes';
+import {
+  branchNotes,
+  COMMENT_LIMIT,
+  MARK_LIMIT,
+  validMark,
+} from '../src/study-notes';
 import { exportStudy, importPgn, PGN_LIMIT } from '../src/study-pgn';
 import { branch, note } from './study-fixture';
 import { session } from './study-view';
@@ -12,6 +17,51 @@ const mixed = [...'abcdefgh'].flatMap((file) => [
   'G' + file + '2' + file + '4',
   'R' + file + '4',
 ]);
+
+test('board gestures add or clear a mark without losing the comment and glyphs', () => {
+  const original = note('Attack the centre', 1, 14);
+  const marked = { ...original, marks: ['Ge4'] };
+  expect(branchNotes.toggleMark(original, 'Ge4')).toEqual(marked);
+  const cleared = branchNotes.toggleMark(marked, 'Ge4');
+  expect(cleared).toEqual({ ...original, marks: [] });
+  if (!cleared) throw new Error('Missing cleared note');
+  expect(branchNotes.editPly({ 1: marked }, 1, cleared)).toEqual({
+    1: original,
+  });
+  expect(branchNotes.toggleMark(marked, 'Ge4e4')).toBeNull();
+  expect(branchNotes.toggleMark(marked, 'Xe4')).toBeNull();
+  expect(marked.marks).toEqual(['Ge4']);
+});
+
+test('a gesture recolors the matching shape in place, keeping reversed arrows and squares distinct', () => {
+  const original = {
+    ...note('Counterattack', 3),
+    marks: ['Ge4', 'Re4d5', 'Yd5e4'],
+  };
+  expect(branchNotes.toggleMark(original, 'Be4d5')).toEqual({
+    ...original,
+    marks: ['Ge4', 'Be4d5', 'Yd5e4'],
+  });
+  expect(branchNotes.toggleMark(original, 'Ye4')).toEqual({
+    ...original,
+    marks: ['Ye4', 'Re4d5', 'Yd5e4'],
+  });
+  expect(original.marks).toEqual(['Ge4', 'Re4d5', 'Yd5e4']);
+});
+
+test('a full board still allows removal and recoloring but refuses new shapes', () => {
+  const full = { ...note('Centre', 1), marks: mixed };
+  expect(branchNotes.toggleMark(full, 'Yh1')).toBeNull();
+  expect(branchNotes.toggleMark(full, 'Ba2a4')).toEqual({
+    ...full,
+    marks: ['Ba2a4', ...mixed.slice(1)],
+  });
+  expect(branchNotes.toggleMark(full, 'Ga2a4')).toEqual({
+    ...full,
+    marks: mixed.slice(1),
+  });
+  expect(full.marks).toHaveLength(MARK_LIMIT);
+});
 
 test('stored marks use one color per square or directed arrow and only belong to saved moves', () => {
   const valid = (marks: unknown, ply = 1) =>

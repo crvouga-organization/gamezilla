@@ -34,6 +34,7 @@ import {
   RehearsalProgress,
   type StudyMove,
 } from './study-lines';
+import { branchNotes, EMPTY_NOTE, MARK_LIMIT } from './study-notes';
 import { type StudyState, squares } from './study-session';
 
 const markColors = new Map<string, StudyMark['color']>([
@@ -43,9 +44,36 @@ const markColors = new Map<string, StudyMark['color']>([
   ['B', 'blue'],
 ]);
 
+function savedNote(state: StudyState) {
+  const ply = state.moves().length;
+  if (state.practice || !ply || !state.branch()) return;
+  return state.branch()?.notes?.[ply] ?? EMPTY_NOTE;
+}
+
+function markGesture(state: StudyState, shape: StudyMark) {
+  const note = savedNote(state);
+  if (!note) return;
+  for (const [key, color] of markColors) {
+    if (color !== shape.color) continue;
+    const result = branchNotes.toggleMark(
+      note,
+      key + shape.from + (shape.to ?? '')
+    );
+    if (result) state.annotate(result);
+    return;
+  }
+}
+
+function studyHelp(state: StudyState) {
+  const note = savedNote(state);
+  if (!note) return t`Swipe vertically from an empty square to flip.`;
+  if (note.marks?.length === MARK_LIMIT)
+    return t`All ${MARK_LIMIT} markings used. Remove one in My lines to add another.`;
+  return t`Right-click or drag with the right button to save marks. On touch, use My lines.`;
+}
+
 function studyMarkings(state: StudyState) {
-  if (state.practice) return;
-  const marks = state.branch()?.notes?.[state.moves().length]?.marks;
+  const marks = savedNote(state)?.marks;
   if (!marks?.length) return;
   const shapes: StudyMark[] = [];
   for (const mark of marks) {
@@ -61,6 +89,7 @@ function studyMarkings(state: StudyState) {
 export function StudyBoard(props: { state: StudyState }): JSX.Element {
   const s = props.state;
   const look = useChessBoardLook();
+  const mark = (shape: StudyMark) => markGesture(s, shape);
   const markings = createMemo(() => studyMarkings(s));
   const candidates = createMemo(() => {
     const arrow = s.arrow();
@@ -79,6 +108,7 @@ export function StudyBoard(props: { state: StudyState }): JSX.Element {
       onBrowse={s.waiting() || (s.rehearsal && s.done()) ? undefined : s.browse}
       candidates={candidates()}
       markings={markings()}
+      onMark={savedNote(s) ? mark : undefined}
       lastMove={squares(s.moves().at(-1)?.uci ?? '')}
       onMove={(move) => s.attempt(formatUci(move))}
       testId={'chess-study-board'}
@@ -119,9 +149,7 @@ export function StudyStatus(props: {
                 : t`Tap the last move’s empty origin to undo. Swipe right to rewind or left to follow a line.`}
             </Narrative>
             <Narrative purpose="metadata">
-              {s.done()
-                ? t`Tap the left half to retry.`
-                : t`Swipe vertically from an empty square to flip.`}
+              {s.done() ? t`Tap the left half to retry.` : studyHelp(s)}
             </Narrative>
           </>
         }

@@ -181,6 +181,9 @@ export function StudyMarkEditor(props: Marks): JSX.Element {
         run={() => setOpen((value) => !value)}
       />
       <Show when={open()}>
+        <Narrative purpose="metadata">
+          {t`On the board, right-click to mark a square or drag with the right button to draw an arrow. Repeat to remove it. Hold Shift for red, Alt for blue, or Ctrl for yellow.`}
+        </Narrative>
         <MarkForm marks={props.marks} onChange={props.onChange} />
         <For each={props.marks}>
           {(mark) => (
