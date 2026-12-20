@@ -22,6 +22,7 @@ import {
   socialRoutes,
   spaceRoutes,
 } from '@pkgs/experience-harness-ts/catalog';
+import { expect } from '@playwright/test';
 import { accounts, friends, open, request } from './people';
 import { host, join, pair, presence, queue } from './play';
 
@@ -463,16 +464,11 @@ async function appearance(d: Director, p: Player) {
     'Change appearance to dark',
     'The appearance control reflects dark mode',
     async () => {
-      const button = p.page
-        .getByText('Dark', { exact: true })
-        .filter({ visible: true })
-        .last();
-      await button.click();
+      const dark = p.page.getByRole('radio', { name: 'Dark', exact: true });
+      await dark.click();
       await p.verify('Dark mode selected', async () => {
-        await p.page
-          .locator('.dark, [data-theme=dark], [data-mode=dark]')
-          .first()
-          .waitFor({ state: 'attached' });
+        await expect(dark).toBeChecked();
+        await expect(p.page.locator('html')).toHaveCSS('color-scheme', 'dark');
         return 'Dark';
       });
     }

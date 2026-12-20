@@ -608,8 +608,8 @@ function Brand() {
         fill="none"
         aria-hidden="true"
       >
-        <rect width="32" height="32" rx="9" fill="#5ce3c0" />
-        <path d="m12 8 12 8-12 8z" fill="#07251c" />
+        <rect width="32" height="32" rx="9" fill="var(--accent)" />
+        <path d="m12 8 12 8-12 8z" fill="var(--accent-foreground)" />
       </svg>
       Walkthroughs
     </div>

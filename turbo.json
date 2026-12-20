@@ -253,6 +253,7 @@
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/banned-words.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/biome-scope.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-boundaries.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/review-boundaries.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/layout-stability.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/layout-geometry.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/layout-enforcement.ts",

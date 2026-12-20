@@ -4,13 +4,9 @@
 @source "./*.tsx";
 
 :root.dark {
-  --accent: #64e3c3;
-  --accent-foreground: #08221e;
-  --background: #101216;
-  --surface: #1b1e24;
-  --surface-secondary: #23272e;
-  --foreground: #f3f5f8;
-  --muted: #adb5c2;
+  --accent: var(--color-teal-300);
+  --accent-foreground: var(--color-teal-950);
+  --muted: var(--color-zinc-400);
   --radius: 0.7rem;
   color-scheme: dark;
 }
@@ -43,8 +39,8 @@ header,
   justify-content: space-between;
 }
 header {
-  background: #17191e;
-  border-bottom: 1px solid #30343d;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-secondary);
   padding: 14px 3.2vw;
 }
 main {
@@ -117,7 +113,7 @@ aside,
 .table,
 .still,
 .tile {
-  border: 1px solid #2f343c;
+  border: 1px solid var(--border-secondary);
   background: var(--surface);
   border-radius: 14px;
   overflow: hidden;
@@ -178,8 +174,8 @@ aside {
   position: absolute;
   bottom: 12px;
   right: 12px;
-  background: #13151bee;
-  color: #fff;
+  background: color-mix(in oklab, var(--surface) 94%, transparent);
+  color: var(--foreground);
   font: 600 13px monospace;
   padding: 5px 8px;
   border-radius: 6px;
@@ -190,7 +186,7 @@ aside {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: contain;
-  background: #090b0e;
+  background: var(--color-zinc-950);
 }
 .still img {
   margin-bottom: 12px;
@@ -221,7 +217,7 @@ a {
 video,
 .wipe {
   width: 100%;
-  background: #07090b;
+  background: var(--color-black);
   border-radius: 12px;
   max-height: 72vh;
   object-fit: contain;
@@ -265,7 +261,7 @@ aside button {
   grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1.2fr) 128px;
   gap: 12px;
   align-items: start;
-  border-bottom: 1px solid #30343d;
+  border-bottom: 1px solid var(--border-secondary);
   overflow-wrap: anywhere;
 }
 .table article code {
@@ -306,7 +302,7 @@ input[type="range"] {
   accent-color: var(--accent);
 }
 [role="alert"] {
-  color: #ffa098;
+  color: var(--color-red-300);
 }
 @media (max-width: 900px) {
   .studio,
@@ -360,16 +356,16 @@ video,
   margin-bottom: 14px;
 }
 .roster span {
-  border: 1px solid #373c44;
-  color: #b5c1cf;
+  border: 1px solid var(--border-secondary);
+  color: var(--muted);
   border-radius: 8px;
   padding: 5px 10px;
   font-size: 12px;
 }
 .roster [data-active="true"] {
-  border-color: #35836e;
-  color: #83efd2;
-  background: #11312c;
+  border-color: color-mix(in oklab, var(--accent) 50%, var(--surface));
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 .poster img[hidden] {
   display: none;

@@ -1,4 +1,7 @@
 name: Experience Walkthroughs
+
+run-name: "Experience Walkthroughs · ${{ github.event_name == 'schedule' && 'schedule' || github.event_name == 'pull_request' && format('pr #{0}', github.event.pull_request.number) || github.event_name == 'release' && format('release {0}', github.event.release.tag_name) || 'manual' }}"
+
 on:
   workflow_dispatch:
     inputs:
@@ -19,8 +22,8 @@ concurrency:
   group: walkthroughs-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  record:
-    name: Record experience walkthroughs
+  walkthroughs-record:
+    name: walkthroughs:record
     if: github.event_name != 'pull_request' || (github.event.label.name == 'walkthroughs' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -63,6 +66,7 @@ jobs:
             .cache/walkthroughs/*/*/*/*.webm
             .cache/walkthroughs/*/*/*/*.zip
           include-hidden-files: true
-          retention-days: 14
+          retention-days: 3
+          overwrite: true
           compression-level: 0
-          if-no-files-found: warn
+          if-no-files-found: ignore
