@@ -1,15 +1,19 @@
 // @io-wall-ok filesystem network
+import { createHash } from 'node:crypto';
 import {
   closeSync,
   existsSync,
+  lstatSync,
   mkdirSync,
+  mkdtempSync,
   openSync,
   readSync,
+  rmdirSync,
   unlinkSync,
   writeFileSync,
   writeSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import {
   buildClipTextOnnx,
@@ -44,6 +48,35 @@ export type UiClipModelPaths = {
   readonly mergesTxt: string;
 };
 
+const MODEL_SHA256 = {
+  source: 'cf8bcb4f3605ab11a64f9ed515ef96c65618071c67e4756921db66a7aebd1820',
+  mergesTxt: 'f526393189112391ce6f9795d4695f704121ce452c3aad1f5335cc41337eba85',
+  textOnnx: '0d55e52bc033231bf199ec81d7bdf3921d287800177a39358b93b2b326bb0b8c',
+  textData: 'c5cb40a68ab3fbc68ba42d4e7785fd66b0582747aafbc22aa9cc73c2c06daa1e',
+  vocabJson: '5047b556ce86ccaf6aa22b3ffccfc52d391ea4accdab9c2f2407da5b742d4363',
+  visionOnnx:
+    'c0ce50088ba6cc2008fcee300acd5d1bf93a21b8324bca2b0fa3afcd6a361cba',
+  visionData:
+    '19bf37d267cf8789fd0106b9c76591c4e0151715ac7408416b90715721e8546e',
+} satisfies Record<keyof UiClipModelPaths | 'source', string>;
+
+function checkBytes(path: string, material: keyof typeof MODEL_SHA256): void {
+  const stat = lstatSync(path);
+  if (!stat.isFile() || stat.nlink !== 1)
+    throw new Error('Invalid UI model file: ' + material);
+  const hash = createHash('sha256');
+  const fd = openSync(path, 'r');
+  try {
+    readChunks(fd, 0, stat.size, (chunk) => {
+      hash.update(chunk);
+    });
+  } finally {
+    closeSync(fd);
+  }
+  if (hash.digest('hex') !== MODEL_SHA256[material])
+    throw new Error('UI model digest mismatch: ' + material);
+}
+
 export function modelPathsOf(modelDir: string): UiClipModelPaths {
   const visionDir = join(modelDir, 'vision');
   const textDir = join(modelDir, 'text');
@@ -57,14 +90,25 @@ export function modelPathsOf(modelDir: string): UiClipModelPaths {
   };
 }
 
-async function downloadFile(url: string, destination: string): Promise<void> {
+async function downloadFile(
+  url: string,
+  destination: string,
+  material: keyof typeof MODEL_SHA256
+): Promise<void> {
   const response = await fetch(url, { redirect: 'follow' });
   if (!response.ok || !response.body) {
     throw new Error(`Download failed (${String(response.status)}) for ${url}`);
   }
-  const tmpPath = `${destination}.download.tmp`;
-  await Bun.write(tmpPath, response);
-  renameReplacing(tmpPath, destination);
+  const dir = mkdtempSync(join(dirname(destination), '.download-'));
+  const tmpPath = join(dir, 'bytes');
+  try {
+    await Bun.write(tmpPath, response);
+    checkBytes(tmpPath, material);
+    renameReplacing(tmpPath, destination);
+  } finally {
+    if (existsSync(tmpPath)) unlinkSync(tmpPath);
+    rmdirSync(dir);
+  }
 }
 
 function readHeaderPrefix(path: string): SafetensorsHeader {
@@ -78,24 +122,20 @@ function readHeaderPrefix(path: string): SafetensorsHeader {
   }
 }
 
-function copyRange(
+function readChunks(
   srcFd: number,
-  dstFd: number,
-  srcOffset: number,
-  length: number
+  start: number,
+  length: number,
+  consume: (bytes: Uint8Array) => void
 ): void {
-  const chunkSize = Math.min(COPY_CHUNK_BYTES, Math.max(1, length));
-  const chunk = new Uint8Array(chunkSize);
-  const chunks = Math.ceil(length / chunkSize);
-  let copied = 0;
-  for (let step = 0; step < chunks; step++) {
-    const toRead = Math.min(chunkSize, length - copied);
-    const actual = readSync(srcFd, chunk, 0, toRead, srcOffset + copied);
-    if (actual <= 0) {
-      throw new Error('Unexpected EOF while extracting safetensors slice');
-    }
-    writeSync(dstFd, chunk, 0, actual);
-    copied += actual;
+  const bytes = new Uint8Array(Math.min(COPY_CHUNK_BYTES, length));
+  const chunks = Math.ceil(length / COPY_CHUNK_BYTES);
+  for (let index = 0; index < chunks; index++) {
+    const offset = index * COPY_CHUNK_BYTES;
+    const expected = Math.min(COPY_CHUNK_BYTES, length - offset);
+    if (readSync(srcFd, bytes, 0, expected, start + offset) !== expected)
+      throw new Error('Incomplete UI model read');
+    consume(bytes.subarray(0, expected));
   }
 }
 
@@ -106,19 +146,44 @@ function extractWeightFile(options: {
   readonly dataPath: string;
   readonly dataLocation: string;
 }): WeightLocationMap {
-  const tmpData = `${options.dataPath}.extract.tmp`;
+  const dir = mkdtempSync(join(dirname(options.dataPath), '.weights-'));
+  const tmpData = join(dir, 'data');
+  try {
+    const map = extractTo(options, tmpData);
+    renameReplacing(tmpData, options.dataPath);
+    return map;
+  } finally {
+    if (existsSync(tmpData)) unlinkSync(tmpData);
+    rmdirSync(dir);
+  }
+}
+
+function extractTo(
+  options: Parameters<typeof extractWeightFile>[0],
+  tmpData: string
+): WeightLocationMap {
   const srcFd = openSync(options.safetensorsPath, 'r');
-  const dstFd = openSync(tmpData, 'w');
+  let dstFd: number | undefined;
   const map = new Map<
     string,
     { readonly shape: readonly number[]; readonly external: ExternalTensorRef }
   >();
   try {
+    dstFd = openSync(tmpData, 'wx');
     let dstOffset = 0;
     for (const spec of options.specs) {
       const meta = requireFloat32Tensor(options.header, spec.name, spec.shape);
       const length = meta.end - meta.start;
-      copyRange(srcFd, dstFd, options.header.dataStart + meta.start, length);
+      const output = dstFd;
+      readChunks(
+        srcFd,
+        options.header.dataStart + meta.start,
+        length,
+        (chunk) => {
+          if (writeSync(output, chunk) !== chunk.length)
+            throw new Error('Incomplete UI model write');
+        }
+      );
       map.set(spec.name, {
         shape: spec.shape,
         external: { location: options.dataLocation, offset: dstOffset, length },
@@ -127,10 +192,21 @@ function extractWeightFile(options: {
     }
   } finally {
     closeSync(srcFd);
-    closeSync(dstFd);
+    if (dstFd !== undefined) closeSync(dstFd);
   }
-  renameReplacing(tmpData, options.dataPath);
   return map;
+}
+
+function writeGraph(path: string, bytes: Uint8Array): void {
+  const dir = mkdtempSync(join(dirname(path), '.graph-'));
+  const tmp = join(dir, 'graph');
+  try {
+    writeFileSync(tmp, bytes, { flag: 'wx' });
+    renameReplacing(tmp, path);
+  } finally {
+    if (existsSync(tmp)) unlinkSync(tmp);
+    rmdirSync(dir);
+  }
 }
 
 async function compileMissingTowers(
@@ -144,7 +220,9 @@ async function compileMissingTowers(
     `model-${UICLIP_REVISION.slice(0, 8)}.safetensors`
   );
   if (!existsSync(safetensorsPath)) {
-    await downloadFile(UICLIP_WEIGHTS_URL, safetensorsPath);
+    await downloadFile(UICLIP_WEIGHTS_URL, safetensorsPath, 'source');
+  } else {
+    checkBytes(safetensorsPath, 'source');
   }
   try {
     const header = readHeaderPrefix(safetensorsPath);
@@ -156,7 +234,7 @@ async function compileMissingTowers(
         dataPath: paths.visionData,
         dataLocation: 'uiclip-vision.onnx.data',
       });
-      writeFileSync(paths.visionOnnx, buildClipVisionOnnx(weights));
+      writeGraph(paths.visionOnnx, buildClipVisionOnnx(weights));
     }
     if (needText) {
       const weights = extractWeightFile({
@@ -166,7 +244,7 @@ async function compileMissingTowers(
         dataPath: paths.textData,
         dataLocation: 'uiclip-text.onnx.data',
       });
-      writeFileSync(paths.textOnnx, buildClipTextOnnx(weights));
+      writeGraph(paths.textOnnx, buildClipTextOnnx(weights));
     }
   } finally {
     if (existsSync(safetensorsPath)) unlinkSync(safetensorsPath);
@@ -175,10 +253,18 @@ async function compileMissingTowers(
 
 async function ensureTokenizer(paths: UiClipModelPaths): Promise<void> {
   if (!existsSync(paths.vocabJson)) {
-    await downloadFile(`${CLIP_TOKENIZER_BASE}/vocab.json`, paths.vocabJson);
+    await downloadFile(
+      `${CLIP_TOKENIZER_BASE}/vocab.json`,
+      paths.vocabJson,
+      'vocabJson'
+    );
   }
   if (!existsSync(paths.mergesTxt)) {
-    await downloadFile(`${CLIP_TOKENIZER_BASE}/merges.txt`, paths.mergesTxt);
+    await downloadFile(
+      `${CLIP_TOKENIZER_BASE}/merges.txt`,
+      paths.mergesTxt,
+      'mergesTxt'
+    );
   }
 }
 
@@ -187,8 +273,15 @@ export async function ensureUiClipModels(
   options: { readonly visionOnly?: boolean } = {}
 ): Promise<UiClipModelPaths> {
   const paths = modelPathsOf(modelDir);
-  mkdirSync(join(modelDir, 'vision'), { recursive: true });
-  mkdirSync(join(modelDir, 'text'), { recursive: true });
+  for (const dir of [
+    modelDir,
+    join(modelDir, 'vision'),
+    join(modelDir, 'text'),
+  ]) {
+    mkdirSync(dir, { recursive: true });
+    if (!lstatSync(dir).isDirectory())
+      throw new Error('Invalid UI model directory');
+  }
   const needVision =
     !existsSync(paths.visionOnnx) || !existsSync(paths.visionData);
   const needText =
@@ -197,6 +290,14 @@ export async function ensureUiClipModels(
   if (needVision || needText) {
     await compileMissingTowers(modelDir, paths, needVision, needText);
   }
-  if (!options.visionOnly) await ensureTokenizer(paths);
+  checkBytes(paths.visionOnnx, 'visionOnnx');
+  checkBytes(paths.visionData, 'visionData');
+  if (!options.visionOnly) {
+    await ensureTokenizer(paths);
+    checkBytes(paths.textOnnx, 'textOnnx');
+    checkBytes(paths.textData, 'textData');
+    checkBytes(paths.vocabJson, 'vocabJson');
+    checkBytes(paths.mergesTxt, 'mergesTxt');
+  }
   return paths;
 }

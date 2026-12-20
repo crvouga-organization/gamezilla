@@ -1,11 +1,12 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { commitPgSession, rollbackPgSession } from './transaction-outcome';
 
 export interface PgQueryable {
-  query<R extends Record<string, unknown> = Record<string, unknown>>(
+  query(
     queryText: string
-  ): Promise<{ rows: R[] }>;
+  ): Promise<{ rows?: Record<string, unknown>[] | null | undefined }>;
 }
 
 export function postgresRejectsStartupSearchPathOption(
@@ -57,19 +58,19 @@ export async function assertPgSessionSchema(
   queryable: PgQueryable,
   dbScope: PostgresDbScope
 ): Promise<void> {
-  const result = await queryable.query<{ current_schema: string | null }>(
+  const result = await queryable.query(
     'SELECT current_schema() AS current_schema'
   );
-  const current = result.rows[0]?.current_schema ?? null;
+  const current = result.rows?.[0]?.['current_schema'] ?? null;
   if (current === dbScope.schema) {
     return;
   }
   if (dbScope.schema === 'public') {
-    const paths = await queryable.query<{ includes_public: boolean }>(
+    const paths = await queryable.query(
       `SELECT 'public' = ANY (current_schemas(true)) AS includes_public`
     );
     assert.ok(
-      paths.rows[0]?.includes_public === true,
+      paths.rows?.[0]?.['includes_public'] === true,
       'Postgres session search_path must include public',
       { expected: dbScope.schema, current }
     );
@@ -83,7 +84,7 @@ export async function assertPgSessionSchema(
   );
 }
 
-async function pinAndVerifyOnPooler(
+export async function pinAndVerifyOnPooler(
   queryable: PgQueryable,
   dbScope: PostgresDbScope
 ): Promise<void> {
@@ -93,17 +94,9 @@ async function pinAndVerifyOnPooler(
       `SET LOCAL search_path TO ${quotePgIdent(dbScope.schema)}`
     );
     await assertPgSessionSchema(queryable, dbScope);
-    await queryable.query('COMMIT');
+    await commitPgSession(queryable);
   } catch (error: unknown) {
-    try {
-      await queryable.query('ROLLBACK');
-    } catch (rollbackError: unknown) {
-      throw new AggregateError(
-        [error, rollbackError],
-        'Postgres search_path pin failed and transaction rollback also failed'
-      );
-    }
-    throw error;
+    return rollbackPgSession(queryable, error);
   }
 }
 

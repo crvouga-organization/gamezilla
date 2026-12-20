@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { createPostgresPort } from '@pkgs/db-indexes-postgres-shared-ts/create-postgres-port';
+import { ownedIndexName } from '@pkgs/db-indexes-root-shared-ts/naming';
 import type { Candidate, Stmt } from '@pkgs/db-indexes-root-shared-ts/types';
 import { asOwnedIndexName } from '@pkgs/db-indexes-root-shared-ts/types';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import { createStubClient } from './pg-fixture';
 
 const FIXED_CLOCK = { now: () => 1_700_000_000_000 };
 
@@ -29,35 +29,6 @@ const SAMPLE_STMTS: readonly Stmt[] = [
     fingerprint: 'fp1',
   },
 ];
-
-function isRow<T extends Record<string, unknown>>(
-  row: Record<string, unknown>
-): row is T {
-  return typeof row === 'object';
-}
-
-function createStubClient(handlers: {
-  readonly query: (sql: string) => Record<string, unknown>[];
-  readonly run?: (sql: string) => void;
-}): { readonly client: SqlClient; readonly ran: string[] } {
-  const ran: string[] = [];
-  const client: SqlClient = {
-    connect: async () => {},
-    disconnect: async () => {},
-    query: async <T extends Record<string, unknown>>(q: Sql<T>): Promise<T[]> =>
-      handlers.query(q.sql).filter(isRow<T>),
-    run: async (q: Sql<unknown>) => {
-      ran.push(q.sql);
-      handlers.run?.(q.sql);
-      return { changes: 0, lastInsertRowid: 0 };
-    },
-    transaction: async <T>(fn: (tx: SqlClient) => Promise<T>) => fn(client),
-    prepare: () => {
-      throw new Error('prepare not implemented in stub');
-    },
-  };
-  return { client, ran };
-}
 
 async function qualifiesHypopgCallsWithExtensionSchema() {
   let explainCalls = 0;
@@ -277,4 +248,183 @@ describe('postgres port contract', () => {
     'installs hypopg when available but not yet created',
     installsHypopgWhenAvailable
   );
+});
+
+function settings(lock = '0', statement = '0') {
+  return [
+    { name: 'lock_timeout', setting: lock, unit: 'ms' },
+    { name: 'statement_timeout', setting: statement, unit: 'ms' },
+  ];
+}
+
+test('an unavailable concurrent drop fails without taking a blocking lock', async () => {
+  const { client, ran } = createStubClient({
+    query: () => settings(),
+    run: (statement) => {
+      if (statement.startsWith('DROP INDEX CONCURRENTLY')) {
+        throw new Error(
+          'DROP INDEX CONCURRENTLY cannot run inside a transaction block'
+        );
+      }
+    },
+  });
+  const db = createPostgresPort(client, { clock: FIXED_CLOCK });
+  const result = await db.execute(
+    {
+      kind: 'drop',
+      name: RETIRED_INDEX,
+      table: 'auth_account_devices',
+      priority: 1,
+      estimatedMs: 10,
+      definition: null,
+    },
+    FIXED_CLOCK.now() + 1_000
+  );
+  expect(result.status).toBe('failed');
+  expect(ran.filter((sql) => sql.startsWith('DROP INDEX'))).toEqual([
+    expect.stringContaining('DROP INDEX CONCURRENTLY'),
+  ]);
+});
+
+const CREATE = {
+  kind: 'create',
+  name: ownedIndexName(SAMPLE_CANDIDATE.definition),
+  table: SAMPLE_CANDIDATE.definition.table,
+  priority: 1,
+  estimatedMs: 10,
+  definition: SAMPLE_CANDIDATE.definition,
+} as const;
+
+test('index creation never retries as blocking DDL and restores both session timeouts on every outcome', async () => {
+  for (const failure of [
+    '',
+    'CREATE INDEX CONCURRENTLY cannot run inside a transaction block',
+    'lock_timeout',
+    'duplicate key',
+  ]) {
+    const { client, ran } = createStubClient({
+      query: () => settings(),
+      run(statement) {
+        if (failure && statement.startsWith('CREATE INDEX'))
+          throw new Error(failure);
+      },
+    });
+    const db = createPostgresPort(client, { clock: FIXED_CLOCK });
+    const result = await db.execute(CREATE, FIXED_CLOCK.now() + 300);
+    const expected =
+      failure === 'lock_timeout' ? 'deferred' : failure ? 'failed' : 'ok';
+    expect(result.status).toBe(expected);
+    expect(ran.filter((q) => q.startsWith('CREATE INDEX'))).toEqual([
+      expect.stringContaining('CREATE INDEX CONCURRENTLY'),
+    ]);
+    expect(ran.at(-3)).toContain(CREATE.name);
+    expect(ran.slice(-2)).toEqual([
+      "SET lock_timeout = '0'",
+      "SET statement_timeout = '0'",
+    ]);
+  }
+});
+
+test('expired or invalid index budgets never start DDL or alter session settings', async () => {
+  for (const deadline of [
+    FIXED_CLOCK.now() - 1,
+    FIXED_CLOCK.now(),
+    Number.NaN,
+    Infinity,
+  ]) {
+    const { client, ran } = createStubClient({ query: () => [] });
+    const db = createPostgresPort(client, { clock: FIXED_CLOCK });
+    expect((await db.execute(CREATE, deadline)).status).toBe('deferred');
+    expect(ran).toEqual([]);
+  }
+});
+
+test('index work that exhausts its budget during setup restores settings without starting DDL', async () => {
+  let now = FIXED_CLOCK.now();
+  const { client, ran } = createStubClient({
+    query: () => settings(),
+    run() {
+      now += 25;
+    },
+  });
+  const db = createPostgresPort(client, { clock: { now: () => now } });
+  expect((await db.execute(CREATE, now + 30)).status).toBe('deferred');
+  expect(ran.some((query) => query.startsWith('CREATE INDEX'))).toBe(false);
+  expect(ran.slice(-2)).toEqual([
+    "SET lock_timeout = '0'",
+    "SET statement_timeout = '0'",
+  ]);
+});
+
+test('session setup cannot spend the remaining DDL window', async () => {
+  let now = 0;
+  const { client, ran } = createStubClient({
+    query: () => settings(),
+    run: () => {
+      now += 49;
+    },
+  });
+  const db = createPostgresPort(client, { clock: { now: () => now } });
+  expect((await db.execute(CREATE, 100)).status).toBe('deferred');
+  expect(ran).toEqual([
+    "SET lock_timeout = '100'",
+    "SET statement_timeout = '39'",
+    "SET lock_timeout = '0'",
+    "SET statement_timeout = '0'",
+  ]);
+});
+
+test('restore both stricter original settings even when setup, DDL or one reset fails', async () => {
+  for (const failure of [0, 1, 2, 3, 4, 5]) {
+    let calls = 0;
+    const { client, ran } = createStubClient({
+      query: () => settings('19', '31'),
+      run: () => {
+        if (++calls === failure) throw new Error('connection failed');
+      },
+    });
+    const db = createPostgresPort(client, { clock: FIXED_CLOCK });
+    const result = await db.execute(CREATE, FIXED_CLOCK.now() + 9000);
+    const expected = failure >= 4 ? 'crashed' : failure ? 'failed' : 'ok';
+    expect(result.status).toBe(expected);
+    const limits = ["SET lock_timeout = '19'", "SET statement_timeout = '31'"];
+    expect(ran.slice(-2)).toEqual(limits);
+    if (failure !== 1) expect(ran.slice(0, 2)).toEqual(limits);
+  }
+});
+
+test('malformed or ambiguous session settings stop index work before any writes', async () => {
+  for (const rows of [
+    [],
+    settings('NaN'),
+    settings('0', '2147483648'),
+    settings('0', '-2'),
+    [...settings(), ...settings()],
+    settings().map((row) => ({ ...row, unit: 's' })),
+  ]) {
+    const { client, ran } = createStubClient({ query: () => rows });
+    const result = await createPostgresPort(client, {
+      clock: FIXED_CLOCK,
+    }).execute(CREATE, FIXED_CLOCK.now() + 5000);
+    expect(result.status).toBe('failed');
+    expect(ran).toEqual([]);
+  }
+});
+
+test('large deadlines remain representable and a late completion cannot report success', async () => {
+  let now = 0;
+  const { client, ran } = createStubClient({
+    query: () => settings(),
+    run(statement) {
+      if (statement.startsWith('CREATE INDEX')) now = 3_000_000_000;
+    },
+  });
+  const result = await createPostgresPort(client, {
+    clock: { now: () => now },
+  }).execute(CREATE, 3_000_000_000);
+  expect(result.status).toBe('deferred');
+  expect(ran.slice(0, 2)).toEqual([
+    "SET lock_timeout = '2000'",
+    "SET statement_timeout = '2147482647'",
+  ]);
 });

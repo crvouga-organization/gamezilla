@@ -41,6 +41,7 @@ async function readPrimaryKeySet(
     JOIN information_schema.key_column_usage kcu
       ON tc.constraint_name = kcu.constraint_name
      AND tc.table_schema = kcu.table_schema
+     AND tc.table_name = kcu.table_name
     WHERE tc.table_schema = ${schemaName}
       AND tc.constraint_type = 'PRIMARY KEY'
       AND tc.table_name IN (${join([...declaredSet])})
@@ -155,6 +156,9 @@ async function readPostgresIndexes(
       name: row.indexname,
       table: row.tablename,
       columns,
+      fullUniqueKey: /^CREATE UNIQUE INDEX [^()]+ USING btree \([^()]+\)$/.test(
+        row.indexdef
+      ),
       ...(invalid.has(row.indexname) ? { invalid: true } : {}),
     });
   }

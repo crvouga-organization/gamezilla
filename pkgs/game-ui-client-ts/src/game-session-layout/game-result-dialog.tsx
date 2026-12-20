@@ -7,7 +7,13 @@ import { useSurfaceStackOptional } from '@pkgs/ui-root-client-ts/surface-stack';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  untrack,
+} from 'solid-js';
 import styles from './game-result-dialog.module.css';
 
 export type GameResultDialogState = {
@@ -119,9 +125,13 @@ export function useResultReveal(
 ): Accessor<boolean> {
   const timers = useOptionalTimers();
   const [ready, setReady] = createSignal(untrack(finished));
-  createEffect(finished, (done, previous) => {
-    if (!done || previous === undefined || !timers || skip?.()) {
-      setReady(done);
+  const phase = createMemo(() => {
+    if (!finished()) return 'playing';
+    return skip?.() ? 'immediate' : 'pause';
+  });
+  createEffect(phase, (current, previous) => {
+    if (current !== 'pause' || previous !== 'playing' || !timers) {
+      setReady(current !== 'playing');
       return;
     }
     const timer = timers.setTimeout(() => setReady(true), FINAL_POSITION_MS);

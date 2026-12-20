@@ -36,6 +36,20 @@ describe('Game frame: the players', () => {
     expect(accessibleName(screen.getByRole('button'))).toBe('bob Walls 10');
   });
 
+  test('a player chip includes a visible letter marker in its name', () => {
+    renderUi(() => (
+      <GamePlayerChip
+        name="Pebble"
+        swatch={{ color: 'player1', mark: 'X' }}
+        stat={{ label: 'Score', value: '10' }}
+        onPress={() => {}}
+      />
+    ));
+    expect(screen.getByRole('button')).toHaveAccessibleName(
+      'X Pebble Score 10'
+    );
+  });
+
   test('the rail lists every chip and marks only the active one as the current step', () => {
     renderUi(
       () => (

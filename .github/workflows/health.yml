@@ -49,6 +49,7 @@ jobs:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      TF_VAR_factory_attestor_app_id: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
       GITHUB_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
       GRAFANA_CLOUD_API_TOKEN: ${{ secrets.GRAFANA_CLOUD_API_TOKEN }}
       TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
@@ -356,6 +357,7 @@ jobs:
           product-identity-mode: configured
 
       - name: Check production database hygiene
+        id: hygiene
         if: ${{ !cancelled() }}
         run: |
           set -o pipefail
@@ -374,6 +376,7 @@ jobs:
           bun run apps/product-ts/scripts/database-hygiene-result.ts --env prd --passed "$PASSED"
 
       - name: health:objectives
+        id: objectives
         if: ${{ !cancelled() }}
         run: bun run --filter @apps/product-ts health:objectives
 
@@ -384,18 +387,21 @@ jobs:
         run: bun libs/tools-harness-ts/scripts/ci-duration.ts | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Collect alert evidence
+        id: evidence
         if: ${{ !cancelled() }}
         continue-on-error: true
         timeout-minutes: 8
         run: bun run libs/observability-server-ts/scripts/health-alerts.ts
 
       - name: Evaluate production alert rules
+        id: alerts
         if: ${{ !cancelled() }}
         run: bun run libs/observability-server-ts/scripts/eval-prod-alerts.ts --alerts-only --fail-on-alerts --judging-workflow health --env prd --merge .cache/health-alerts/work-items.json --out .cache/health-alerts/work-items.json
 
       - name: Queue failing objectives as factory issues
         if: ${{ !cancelled() }}
         env:
+          SLO_RECOVERY_CONFIRMED: ${{ steps.hygiene.outcome == 'success' && steps.objectives.outcome == 'success' && steps.evidence.outcome == 'success' && steps.alerts.outcome == 'success' }}
           GH_TOKEN: ${{ github.token }}
           CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
         run: bun run libs/observability-server-ts/scripts/slo-failure-issues.ts

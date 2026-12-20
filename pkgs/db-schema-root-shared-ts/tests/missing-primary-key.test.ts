@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { uniqueIndexDriftTables } from '@pkgs/db-schema-root-shared-ts/compatibility';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
 import { planClient } from '@pkgs/db-schema-root-shared-ts/plan-client';
 import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
 import type { IntrospectedTable } from '@pkgs/db-schema-root-shared-ts/types';
@@ -48,3 +50,57 @@ describe('an existing table without its primary key column', () => {
     });
   });
 });
+
+for (const dialect of ['postgres', 'sqlite'] as const) {
+  const plan = dialect === 'postgres' ? planServer : planClient;
+  const valid = table('alpha', dialect, [{ name: 'a', type: 'text' }]);
+  test(`${dialect} requires id to be the whole primary key`, () => {
+    expect(plan(schema, catalog({ tables: [valid] })).ok).toBe(true);
+    for (const name of ['id', 'a']) {
+      const columns = valid.columns.map((column) =>
+        column.name === name
+          ? { ...column, isPrimaryKey: !column.isPrimaryKey, nullable: false }
+          : column
+      );
+      const result = plan(schema, catalog({ tables: [{ ...valid, columns }] }));
+      if (result.ok) throw new Error('expected key drift');
+      expect(result.drift).toContainEqual({
+        path: `alpha.${name}`,
+        message: expect.stringContaining(
+          'primary key must consist of id alone'
+        ),
+      });
+    }
+  });
+  test(`${dialect} distinguishes healthy unique keys from namesakes in the cache repair list`, () => {
+    const withUnique = declared([
+      defineTable({
+        domain: 'alpha',
+        name: 'alpha',
+        columns: { a: 'text' },
+        uniqueIndexes: ['a'],
+      }),
+    ]);
+    const current = catalog({ tables: [valid] });
+    const key = {
+      name: indexFingerprintName('alpha', ['a'], true),
+      table: 'alpha',
+      columns: ['a'],
+      fullUniqueKey: true,
+    };
+    expect(
+      uniqueIndexDriftTables(withUnique, { ...current, indexes: [key] })
+    ).toEqual([]);
+    for (const mismatch of [
+      { table: 'beta' },
+      { columns: ['id'] },
+      { columns: ['a', 'id'] },
+      { invalid: true },
+      { fullUniqueKey: false },
+    ]) {
+      const drifted = { ...current, indexes: [{ ...key, ...mismatch }] };
+      expect(uniqueIndexDriftTables(withUnique, drifted)).toEqual(['alpha']);
+      expect(plan(withUnique, drifted).ok).toBe(false);
+    }
+  });
+}

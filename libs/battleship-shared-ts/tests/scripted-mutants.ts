@@ -1,0 +1,217 @@
+import {
+  type Mutant,
+  runMutations,
+} from '@pkgs/property-shared-ts/mutation-runner';
+
+const rules = 'libs/battleship-shared-ts/src/battleship-rules.ts';
+const fleet = 'libs/battleship-shared-ts/src/battleship-fleet.ts';
+const rounds = 'libs/battleship-shared-ts/src/battleship-rounds.ts';
+const position = 'libs/battleship-shared-ts/src/battleship-position.ts';
+const test = 'tests/private-combat.test.ts';
+const privacy = {
+  test,
+  evidence: /\(fail\) distinct hidden fleets give identical public transcripts/,
+};
+const reveal = { test, evidence: /\(fail\) a ship reveals only its own cells/ };
+const opening = {
+  test,
+  evidence: /\(fail\) opening move validation refuses fabricated outcomes/,
+};
+const power = {
+  test,
+  evidence: /\(fail\) each side spends its own power once/,
+};
+const hull = {
+  test,
+  evidence: /\(fail\) full replay and live play reject reused or invented hits/,
+};
+const volley = {
+  test,
+  evidence: /\(fail\) both application and replay reject truncated/,
+};
+const ending = {
+  test,
+  evidence: /\(fail\) the seventeenth hit ends the volley immediately/,
+};
+export const leak = {
+  ...privacy,
+  file: rules,
+  id: 'expose-unsunk-ship',
+  find: 'results.push(shotAction(shot));',
+  replace:
+    "results.push(shotAction(shot) + (shot.outcome === 'hit' ? ':' + ship?.ship : ''));",
+};
+const mutants: readonly Mutant[] = [
+  leak,
+  {
+    ...privacy,
+    file: rules,
+    id: 'expose-fleet-on-miss',
+    find: 'results.push(shotAction(shot));',
+    replace:
+      "results.push(shotAction(shot) + (shot.outcome === 'miss' ? ':' + fleet[0].bow + fleet[0].orientation : ''));",
+  },
+  {
+    ...privacy,
+    file: rules,
+    id: 'target-own-fleet',
+    find: 'parseFleet(setups[otherSide(battle.turn)])',
+    replace: 'parseFleet(setups[battle.turn])',
+  },
+  {
+    ...privacy,
+    file: rules,
+    id: 'share-opponent-shot-history',
+    find: 'const prior = battle.shots[battle.turn];',
+    replace: 'const prior = battle.shots[otherSide(battle.turn)];',
+  },
+  {
+    ...privacy,
+    file: rules,
+    id: 'sink-on-first-hit',
+    find: 'ship.cells.every((c) => hits.has(c))',
+    replace: 'ship.cells.some((c) => hits.has(c))',
+  },
+  {
+    ...reveal,
+    file: rules,
+    id: 'expose-powered-hull',
+    find: 'revealSunkCells ? { cells: ship.cells } : {}',
+    replace: '{ cells: ship.cells }',
+  },
+  {
+    ...reveal,
+    file: rules,
+    id: 'hide-classic-sunk-hull',
+    find: 'revealSunkCells ? { cells: ship.cells } : {}',
+    replace: '{}',
+  },
+  {
+    ...reveal,
+    file: rules,
+    id: 'forget-previous-hits',
+    find: "prior.filter((s) => s.outcome !== 'miss').map((s) => s.cell)",
+    replace: '[]',
+  },
+  {
+    ...opening,
+    file: fleet,
+    id: 'accept-overlapping-fleet',
+    find: 'return new Set(cells).size === cells.length;',
+    replace: 'return true;',
+  },
+  {
+    ...opening,
+    file: rounds,
+    id: 'permit-repeated-target',
+    find: 'if (!isCell(cell) || targeted.has(cell)) return [];',
+    replace: 'if (!isCell(cell)) return [];',
+  },
+  {
+    ...opening,
+    file: rounds,
+    id: 'ignore-proposal-suffix',
+    find: 'isCell(cell) && !extra.length',
+    replace: 'isCell(cell)',
+  },
+  {
+    ...power,
+    file: rules,
+    id: 'recharge-spent-power',
+    find: 'if (!availableRound(battle, round)) return null;',
+    replace: '',
+  },
+  {
+    ...power,
+    file: rounds,
+    id: 'retarget-spent-neighbour',
+    find: 'at !== null && !targeted.has(at)',
+    replace: 'at !== null',
+  },
+  {
+    ...hull,
+    file: position,
+    id: 'reuse-sunken-hull-hit',
+    find: 'for (const cell of shot.cells ?? []) unclaimed.delete(cell);',
+    replace: '',
+  },
+  {
+    ...hull,
+    file: position,
+    id: 'skip-live-hull-validation',
+    find: 'if (!sunkCellsConsistent(shots, shot)) return { ok: false, won: false };',
+    replace: '',
+  },
+  {
+    ...hull,
+    file: position,
+    id: 'skip-replay-hull-validation',
+    find: 'if (!sunkCellsConsistentFromHits(state.unclaimedHits, shot)) return null;',
+    replace: '',
+  },
+  {
+    ...hull,
+    file: position,
+    id: 'permit-repeat-sink',
+    find: 'if (prior.ship === shot.ship) return { ok: false, won: false };',
+    replace: '',
+  },
+  {
+    ...volley,
+    file: position,
+    id: 'accept-incomplete-volley',
+    find: 'if (!won && shots.length !== expected.length) return null;\n  return { volley, hit, won, round };',
+    replace: 'return { volley, hit, won, round };',
+  },
+  {
+    ...volley,
+    file: position,
+    id: 'reorder-volley',
+    find: 'if (won || shot.cell !== expected[index]) return null;',
+    replace: 'if (won) return null;',
+  },
+  {
+    ...volley,
+    file: position,
+    id: 'replay-spent-power',
+    find: '!powers || state.spentSet.has(parsed.round)',
+    replace: '!powers',
+  },
+  {
+    ...ending,
+    file: rules,
+    id: 'continue-winning-volley',
+    find: 'if (hits.size === FLEET_CELL_COUNT) break;',
+    replace: '',
+  },
+  {
+    ...ending,
+    file: rules,
+    id: 'resolve-after-victory',
+    find: 'if (!battle || !request || battle.winner !== null) return null;',
+    replace: 'if (!battle || !request) return null;',
+  },
+  {
+    ...ending,
+    file: position,
+    id: 'retain-turn-after-miss',
+    find: 'keepsTurn(mode) && outcome.hit && !outcome.won',
+    replace: 'keepsTurn(mode) && !outcome.won',
+  },
+  {
+    ...ending,
+    file: position,
+    id: 'award-opponent-victory',
+    find: 'winner: won ? mover : null,',
+    replace: 'winner: won ? otherSide(mover) : null,',
+  },
+  {
+    ...ending,
+    file: position,
+    id: 'replay-after-victory',
+    find: 'if (winner !== null) return null;',
+    replace: '',
+  },
+];
+export const campaign = { entry: import.meta, mutants };
+runMutations(campaign);

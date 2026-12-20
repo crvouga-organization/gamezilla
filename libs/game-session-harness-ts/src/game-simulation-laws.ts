@@ -20,6 +20,53 @@ function tickBatches(total: number, batch: number): readonly number[] {
   );
 }
 
+function restoreExample(
+  simulation: RegisteredSimulation,
+  example: Example,
+  at: number
+): void {
+  const initial = simulation.codec.decode(example.initialPosition);
+  const options = { ...simulation.timing, seed: example.seed };
+  const engine = new FixedStepSimulation(initial, simulation.step, options);
+  for (const input of example.inputs) {
+    const value = simulation.parseInput(input.value);
+    must(
+      value !== null && engine.enqueue({ ...input, value }).accepted,
+      'fixture input was refused before checkpoint'
+    );
+  }
+  engine.advanceTicks(at);
+  const snapshot = engine.snapshot();
+  const state = simulation.codec.decode(
+    simulation.codec.encode(snapshot.state)
+  );
+  must(state !== null, 'checkpoint could not be decoded');
+  const restored = new FixedStepSimulation(initial, simulation.step, options);
+  restored.restore({ ...snapshot, state });
+  for (const input of example.inputs.toReversed()) {
+    const packet = { ...input, value: simulation.parseInput(input.value) };
+    const accepted = restored.enqueue(packet).accepted;
+    const settled = snapshot.acknowledged[input.playerId] ?? 0;
+    must(
+      accepted === (input.tick > at && input.sequence > settled),
+      'checkpoint lost the input sequence boundary'
+    );
+    must(
+      !restored.enqueue(packet).accepted,
+      'a redelivered input was accepted'
+    );
+  }
+  restored.advanceTicks(example.ticks - at);
+  engine.advanceTicks(example.ticks - at);
+  must(
+    simulation.codec.encode(restored.current()) ===
+      simulation.codec.encode(engine.current()) &&
+      JSON.stringify(restored.snapshot().acknowledged) ===
+        JSON.stringify(engine.snapshot().acknowledged),
+    'restarting with reordered messages changed the outcome or acknowledgments'
+  );
+}
+
 function replay(
   simulation: RegisteredSimulation,
   example: Example,
@@ -178,5 +225,14 @@ export function gameSimulationLaws(
       }
     ),
     codecLaw(game, registered),
+    law(
+      game,
+      'every checkpoint survives restart and reversed duplicate delivery',
+      () => {
+        for (const example of game.simulationFixtures.examples)
+          for (let at = 0; at <= example.ticks; at++)
+            restoreExample(registered, example, at);
+      }
+    ),
   ];
 }

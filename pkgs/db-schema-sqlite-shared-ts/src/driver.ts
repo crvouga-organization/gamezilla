@@ -8,6 +8,7 @@ import { assertSealedPlan } from '@pkgs/db-schema-root-shared-ts/sealed-plan';
 import type {
   IndexDef,
   IntrospectedCatalog,
+  IntrospectedTable,
   Schema,
 } from '@pkgs/db-schema-root-shared-ts/types';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -25,15 +26,6 @@ const EMPTY_CATALOG: IntrospectedCatalog = {
   indexes: [],
   allTableNames: new Set(),
 };
-
-function planSealedForEmpty(schema: Schema): SealedPlan {
-  const plan = planClient(schema._declared, EMPTY_CATALOG);
-  if (!plan.ok) {
-    const detail = plan.drift.map((d) => `${d.path}: ${d.message}`).join('\n');
-    throw new Error(`db-schema sqlite reconcile drift:\n${detail}`);
-  }
-  return plan.plan;
-}
 
 export async function executeSqlitePlan(
   tx: SqlClient,
@@ -63,17 +55,16 @@ function isClientOperation(
   );
 }
 
-function reconcileFromCatalog(
-  tx: SqlClient,
+function planFromCatalog(
   schema: Schema,
   catalog: IntrospectedCatalog
-): Promise<void> {
+): SealedPlan {
   const plan = planClient(schema._declared, catalog);
   if (!plan.ok) {
     const detail = plan.drift.map((d) => `${d.path}: ${d.message}`).join('\n');
     throw new Error(`db-schema sqlite reconcile drift:\n${detail}`);
   }
-  return executeSqlitePlan(tx, plan.plan);
+  return plan.plan;
 }
 
 export async function installEmptySqliteSchemas(
@@ -88,7 +79,7 @@ export async function installEmptySqliteSchemas(
   if (existing.size > 0) return false;
   const plans: SealedPlan[] = [];
   for (const schema of schemas) {
-    plans.push(planSealedForEmpty(schema));
+    plans.push(planFromCatalog(schema, EMPTY_CATALOG));
   }
   return client.transaction(async (tx) => {
     const catalog = await readSqliteCatalog(tx);
@@ -109,49 +100,58 @@ export function sqlite(schema: Schema, client: SqlClient): SqliteDriver {
           tx,
           new Set(Object.keys(declared.tables))
         );
-        await reconcileFromCatalog(tx, schema, catalog);
+        await executeSqlitePlan(tx, planFromCatalog(schema, catalog));
       });
     },
   };
 }
 
-function restoreUniqueIndex(client: SqlClient, def: IndexDef): Promise<void> {
+async function restoreUniqueIndex(
+  tx: SqlClient,
+  def: IndexDef,
+  existing: IntrospectedTable
+): Promise<void> {
   const [table, ...columns] = def;
-  const keys = join(
-    columns.map((column) => ident(column)),
+  const identicalPayload = join(
+    existing.columns
+      .filter(({ name }) => name !== 'id' || columns.includes(name))
+      .map(({ name }) => sql`${ident(name)} COLLATE BINARY`),
     ', '
   );
   const keyed = join(
     columns.map((column) => sql`${ident(column)} IS NOT NULL`),
     ' AND '
   );
-  return client.transaction(async (tx) => {
-    await tx.run(sql`DELETE FROM ${ident(table)} WHERE ${keyed} AND rowid NOT IN (
-      SELECT MAX(rowid) FROM ${ident(table)} WHERE ${keyed} GROUP BY ${keys}
-    )`);
-    await tx.run(
-      emitClientOperation({
-        kind: 'create_unique_index',
-        name: fingerprintForIndexDef(def, true),
-        table: asSchemaIdent(table),
-        columns: columns.map((column) => asSchemaIdent(column)),
-      })
-    );
-  });
+  await tx.run(sql`DELETE FROM ${ident(table)} WHERE ${keyed} AND rowid NOT IN (
+    SELECT MAX(rowid) FROM ${ident(table)} WHERE ${keyed} GROUP BY ${identicalPayload}
+  )`);
+  await tx.run(
+    emitClientOperation({
+      kind: 'create_unique_index',
+      name: fingerprintForIndexDef(def, true),
+      table: asSchemaIdent(table),
+      columns: columns.map((column) => asSchemaIdent(column)),
+    })
+  );
 }
 
 export async function restoreSqliteUniqueIndexes(
   client: SqlClient,
   schemas: readonly Schema[]
 ): Promise<void> {
-  const catalog = await readSqliteCatalog(client);
-  const indexed = new Set<string>(catalog.indexes.map((index) => index.name));
-  const missing = schemas
-    .flatMap((schema) => schema._declared.uniqueIndexes)
-    .filter(
-      (def) =>
-        catalog.tables.has(def[0]) &&
-        !indexed.has(fingerprintForIndexDef(def, true))
-    );
-  for (const def of missing) await restoreUniqueIndex(client, def);
+  await client.transaction(async (tx) => {
+    const catalog = await readSqliteCatalog(tx);
+    const indexed = new Set<string>(catalog.indexes.map((index) => index.name));
+    let restored = false;
+    for (const def of schemas.flatMap(
+      (schema) => schema._declared.uniqueIndexes
+    )) {
+      const existing = catalog.tables.get(def[0]);
+      if (!existing || indexed.has(fingerprintForIndexDef(def, true))) continue;
+      await restoreUniqueIndex(tx, def, existing);
+      restored = true;
+    }
+    const current = restored ? await readSqliteCatalog(tx) : catalog;
+    for (const schema of schemas) planFromCatalog(schema, current);
+  });
 }

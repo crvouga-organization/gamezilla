@@ -6,7 +6,6 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
@@ -55,15 +54,7 @@ function LeaveRows(
               <Entry
                 behavior="perform"
                 topic="abortMatch"
-                title={
-                  <Trans>
-                    Abort
-                    <Supplement purpose="description">
-                      {' '}
-                      the multiplayer game
-                    </Supplement>
-                  </Trans>
-                }
+                title={<Trans>Abort the multiplayer game</Trans>}
                 description={<Trans>No result and no rating change.</Trans>}
                 consequence="destructive"
                 disabled={props.busy || props.match.offline === true}
@@ -75,15 +66,7 @@ function LeaveRows(
             <Entry
               behavior="perform"
               topic="resign"
-              title={
-                <Trans>
-                  Resign
-                  <Supplement purpose="description">
-                    {' '}
-                    multiplayer game
-                  </Supplement>
-                </Trans>
-              }
+              title={<Trans>Resign multiplayer game</Trans>}
               description={<Trans>Ends the game now.</Trans>}
               consequence="destructive"
               disabled={props.busy || props.match.offline === true}
@@ -155,12 +138,7 @@ function DrawRows(
         <Entry
           behavior="perform"
           topic="draw"
-          title={
-            <Trans>
-              Offer a<Supplement purpose="description"> multiplayer</Supplement>{' '}
-              draw
-            </Trans>
-          }
+          title={<Trans>Offer a multiplayer draw</Trans>}
           control={
             props.draw.sending() ? (
               <Loading scope="operation" label={t`Sending`} />

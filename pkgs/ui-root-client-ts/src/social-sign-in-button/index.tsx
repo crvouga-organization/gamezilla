@@ -5,7 +5,7 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createUniqueId, Show } from 'solid-js';
 import { BrandIcon } from '../brand-icon/index';
 import { LabelReserve } from '../button-parts/index';
 import type {
@@ -66,6 +66,19 @@ function buttonStyle(args: {
   };
 }
 
+function labelStyle(
+  provider: SocialSignInProvider,
+  palette: SocialButtonPalette
+): JSX.CSSProperties {
+  return {
+    'font-size': `${FONT_SIZE}px`,
+    'line-height': `${LINE_HEIGHT}px`,
+    'font-weight': FONT_WEIGHT,
+    color: palette.font,
+    'font-family': provider === 'google' ? FONT_FAMILY : 'var(--ui-font-sans)',
+  };
+}
+
 function LeadingSlot(props: {
   spec: SocialProviderSpec;
   palette: SocialButtonPalette;
@@ -113,6 +126,8 @@ export function SocialSignInButton(
     spec().palette[tokens.colorScheme()];
   const loading = (): boolean => props.loading === true;
   const isDisabled = (): boolean => loading() || props.disabled === true;
+  const labelId = createUniqueId();
+  const buttonId = createUniqueId();
   const defaultLabel = (): string =>
     i18n()._(spec().defaultLabels[props.action ?? 'continue']);
   const idleLabel = () => props.label ?? defaultLabel();
@@ -136,7 +151,9 @@ export function SocialSignInButton(
         props.onClick();
       }}
       disabled={isDisabled()}
-      aria-label={defaultLabel()}
+      id={buttonId}
+      aria-label={loading() ? defaultLabel() : undefined}
+      aria-labelledby={loading() ? `${labelId} ${buttonId}` : labelId}
       aria-busy={loading() ? 'true' : undefined}
       aria-describedby={props['aria-describedby']}
       style={buttonStyle({ palette: palette() })}
@@ -144,17 +161,10 @@ export function SocialSignInButton(
       <LeadingSlot spec={spec()} palette={palette()} loading={loading()} />
       <p
         class="text controlFaces"
-        style={{
-          'font-size': `${FONT_SIZE}px`,
-          'line-height': `${LINE_HEIGHT}px`,
-          'font-weight': FONT_WEIGHT,
-          color: palette().font,
-          'font-family':
-            props.provider === 'google' ? FONT_FAMILY : 'var(--ui-font-sans)',
-        }}
+        style={labelStyle(props.provider, palette())}
       >
         <LabelReserve label={loading() ? idleLabel() : pendingLabel()} />
-        <span class="controlLabel text-center">
+        <span id={labelId} class="controlLabel text-center">
           {loading() ? pendingLabel() : idleLabel()}
         </span>
       </p>

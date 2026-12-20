@@ -1,0 +1,14 @@
+import { expect, test } from 'bun:test';
+import { verifyMutations } from '@pkgs/property-shared-ts/mutation-runner';
+import { campaign } from './scripted-mutants';
+
+test('paid access rejects every scripted mutation', () => {
+  expect(verifyMutations(campaign)).toEqual(
+    new Set([
+      'invert-priority',
+      'early-expiry',
+      'extend-grace',
+      'ignore-confirmation',
+    ])
+  );
+}, 30000);

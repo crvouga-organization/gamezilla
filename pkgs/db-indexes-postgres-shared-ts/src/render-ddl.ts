@@ -1,6 +1,7 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { isOwnedName } from '@pkgs/db-indexes-root-shared-ts/naming';
 import type { IndexDefinition } from '@pkgs/db-indexes-root-shared-ts/types';
+import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 
 export function isConcurrentlyUnsupportedError(err: unknown): boolean {
   const message = err instanceof Error ? err.message : String(err);
@@ -14,15 +15,15 @@ export function renderCreateIndexSql(
 ): string {
   assert.ok(isOwnedName(name), 'render: owned name');
   const cols = def.columns
-    .map((c) => `"${c.name}" ${c.order.toUpperCase()}`)
+    .map((c) => `${quotePgIdent(c.name)} ${c.order.toUpperCase()}`)
     .join(', ');
   const include =
     def.include.length > 0
-      ? ` INCLUDE (${def.include.map((c) => `"${c}"`).join(', ')})`
+      ? ` INCLUDE (${def.include.map(quotePgIdent).join(', ')})`
       : '';
   const pred = def.predicate != null ? ` WHERE ${def.predicate}` : '';
   const concurrentKw = concurrently ? 'CONCURRENTLY ' : '';
-  return `CREATE INDEX ${concurrentKw}IF NOT EXISTS "${name}" ON "${def.table}" (${cols})${include}${pred}`;
+  return `CREATE INDEX ${concurrentKw}IF NOT EXISTS "${name}" ON ${quotePgIdent(def.table)} (${cols})${include}${pred}`;
 }
 
 const DECLARED_FINGERPRINT_INDEX_RE = /^ix_[a-z0-9_]+_[0-9a-f]{16}$/;

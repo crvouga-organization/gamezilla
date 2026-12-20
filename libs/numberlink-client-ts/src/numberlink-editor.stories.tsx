@@ -144,7 +144,7 @@ export const ConfirmRemovePair: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Board tool' })
+      await canvas.findByRole('button', { name: 'Board tool Endpoints' })
     );
     await userEvent.click(
       await within(canvasElement.ownerDocument.body).findByText(

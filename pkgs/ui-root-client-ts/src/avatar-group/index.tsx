@@ -194,8 +194,8 @@ export function AvatarGroup(props: AvatarGroupProps): JSX.Element {
             cue('press');
             onClick()();
           }}
-          aria-label={props['aria-label']}
         >
+          <span class="sr-only">{props['aria-label']}</span>
           {strip()}
         </SdkButton>
       )}

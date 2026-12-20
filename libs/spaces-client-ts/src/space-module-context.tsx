@@ -55,3 +55,9 @@ export function useSpaceModuleReady(): Accessor<boolean> {
   const read = SpaceModuleContext.useOptional();
   return () => read?.() !== undefined;
 }
+
+export function usePrepareSpaceCommand(): SpaceRoomModule['prepareLocalCommand'] {
+  const read = SpaceModuleContext.useOptional();
+  return (state, command, now) =>
+    read?.()?.prepareLocalCommand(state, command, now) ?? command;
+}

@@ -197,6 +197,7 @@ async function runPrepareStep(args: {
       {
         eventId: claim.event_id,
         db,
+        eventId: claim.event_id,
         clock,
         createId,
         ...(objectStore === undefined ? {} : { objectStore }),

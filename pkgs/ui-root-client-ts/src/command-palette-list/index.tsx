@@ -1,3 +1,4 @@
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, For, Show } from 'solid-js';
 import type { PaletteRow } from '../command-palette-filter';
@@ -83,6 +84,7 @@ function CommandPaletteListEntry(props: {
 export function CommandPaletteList(
   props: CommandPaletteListProps
 ): JSX.Element {
+  const { t } = useLingui();
   let hostEl: HTMLElement | undefined;
   const ordinals = createMemo(() => itemOrdinals(props.rows));
   const selectedRowId = (): string | undefined => {
@@ -104,6 +106,7 @@ export function CommandPaletteList(
         }}
         id={props.listboxId}
         role="listbox"
+        aria-label={t`Available commands`}
       >
         <For each={props.rows}>
           {(row, index) => (

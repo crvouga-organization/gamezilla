@@ -250,7 +250,8 @@
         "@pkgs/ui-testing-bun-webview-server-ts#src",
         "@pkgs/ui-testing-bun-webview-shared-ts#src",
         "@pkgs/ui-testing-root-shared-ts#src",
-        "@pkgs/uuid-shared-ts#src"
+        "@pkgs/uuid-shared-ts#src",
+        "@pkgs/vite-workspace-resolver-server-ts#src"
       ]
     },
     "dev:prepare": {
@@ -328,6 +329,7 @@
     },
     "release:upload": {
       "cache": false,
+      "passThroughEnv": ["PLAY_APP_SIGNING_CERTIFICATES"],
       "dependsOn": ["build"]
     },
     "release:prepare": {

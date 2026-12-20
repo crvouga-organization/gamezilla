@@ -30,6 +30,7 @@ function turbo(phase: Phase): Promise<unknown> {
       'turbo',
       'run',
       ...PHASE_TASKS[phase],
+      ...(phase === 'build' || phase === 'full' ? ['--cache=local:'] : []),
     ],
     { cwd: REPO_ROOT, label: `Release pipeline (${phase})` }
   );

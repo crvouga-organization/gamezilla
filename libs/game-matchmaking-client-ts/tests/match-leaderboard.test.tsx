@@ -86,7 +86,9 @@ test('choosing a game clears the speed, then All games restores the shared place
   const view = mountTwoGames();
   const choose = (game: string) => {
     fireEvent.click(
-      screen.getByRole('button', { name: 'Choose leaderboard game' })
+      screen.getByRole('button', {
+        name: /^Choose leaderboard game (?:All games|Chess|Connect Four)$/,
+      })
     );
     fireEvent.click(screen.getByRole('option', { name: game }));
   };

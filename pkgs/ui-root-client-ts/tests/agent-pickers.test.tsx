@@ -11,7 +11,7 @@ import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { fireEvent, render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createAgent } from '@ui-sdk/solid/agent';
-import { createSignal, untrack } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 
 function renderPickers(content: () => JSX.Element) {
   const clock = createHarnessClock();
@@ -114,8 +114,63 @@ test('choosing the current option still finishes a picker', () => {
       }}
     />
   ));
-  fireEvent.click(ui.getByRole('button', { name: 'Mode' }));
+  fireEvent.click(ui.getByRole('button', { name: 'Mode Current' }));
   fireEvent.click(ui.getByRole('option', { name: 'Current' }));
   expect(picks).toEqual(['current']);
   expect(ui.queryByRole('dialog')).toBeNull();
+});
+
+function customPicker() {
+  const [disabled, setDisabled] = createSignal(false);
+  const picks: number[] = [];
+  const ui = renderPickers(() => (
+    <Combobox
+      label="Teams"
+      options={PICKER_OPTIONS}
+      disabled={disabled()}
+      listViewport={{ width: 360, height: 280 }}
+      onValueChange={(next) => picks.push(next)}
+      renderTrigger={(trigger) => (
+        <button
+          type="button"
+          disabled={trigger.disabled}
+          aria-expanded={trigger.expanded ? 'true' : 'false'}
+          aria-controls={trigger.controls}
+          onClick={trigger.onPress}
+        >
+          Choose team
+        </button>
+      )}
+    />
+  ));
+  const button = ui.getByRole('button', { name: 'Choose team' });
+  return { ui, button, picks, setDisabled };
+}
+
+test('a custom combobox trigger tracks the controlled list through opening and selection', () => {
+  const { ui, button, picks } = customPicker();
+  expect(button.getAttribute('aria-expanded')).toBe('false');
+  fireEvent.click(button);
+  expect(button.getAttribute('aria-expanded')).toBe('true');
+  expect(button.getAttribute('aria-controls')).toBe(ui.getByRole('listbox').id);
+  fireEvent.click(ui.getByRole('option', { name: 'Two' }));
+  expect(picks).toEqual([2]);
+  expect(ui.queryByRole('dialog')).toBeNull();
+  expect(button.getAttribute('aria-expanded')).toBe('false');
+});
+
+test('a custom combobox trigger responds to being disabled and enabled after mounting', () => {
+  const { ui, button, setDisabled } = customPicker();
+  setDisabled(true);
+  flush();
+  expect(button.hasAttribute('disabled')).toBe(true);
+  button.click();
+  flush();
+  expect(ui.queryByRole('dialog')).toBeNull();
+  setDisabled(false);
+  flush();
+  expect(button.hasAttribute('disabled')).toBe(false);
+  fireEvent.click(button);
+  expect(ui.getByRole('dialog')).toBeTruthy();
+  fireEvent.click(ui.getByRole('option', { name: 'One' }));
 });

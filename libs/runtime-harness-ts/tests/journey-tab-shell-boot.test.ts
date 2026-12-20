@@ -10,6 +10,8 @@ import type {
 test('a relaunched device is not tapped until its boot overlay is gone', async () => {
   let booting = true;
   let tappedWhileBooting = false;
+  let accountOpen = false;
+  const taps: string[] = [];
   const unused = (): never => {
     throw new Error('unexpected gesture');
   };
@@ -17,7 +19,7 @@ test('a relaunched device is not tapped until its boot overlay is gone', async (
     id === Handles.statusCurrentUser ||
     (id === Handles.bootLoading && booting) ||
     id === Handles.globalMenuAccount ||
-    id === Handles.accountSignOut ||
+    (id === Handles.accountSignOut && accountOpen) ||
     id === Handles.navBack;
   const ui: Driver = {
     kind: 'booting-device',
@@ -41,6 +43,9 @@ test('a relaunched device is not tapped until its boot overlay is gone', async (
       isVisible: async () => visible(id),
       tap: async () => {
         if (booting) tappedWhileBooting = true;
+        taps.push(id);
+        if (id === Handles.globalMenuAccount) accountOpen = true;
+        if (id === Handles.navBack) accountOpen = false;
       },
       expect: {
         hidden: async () => {
@@ -54,6 +59,8 @@ test('a relaunched device is not tapped until its boot overlay is gone', async (
       },
     }),
   };
-  await confirmSignedIn(ui).catch(() => undefined);
+  await confirmSignedIn(ui);
+  expect(taps).toEqual([Handles.globalMenuAccount, Handles.navBack]);
+  expect(accountOpen).toBe(false);
   expect(tappedWhileBooting).toBe(false);
 });

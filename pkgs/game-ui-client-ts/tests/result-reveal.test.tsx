@@ -18,6 +18,7 @@ type Scheduled = {
 function createTestTime(): {
   readonly value: ClockContextValue;
   readonly advance: (ms: number) => void;
+  readonly pending: () => number;
 } {
   let now = 0;
   let nextId = 1;
@@ -54,18 +55,18 @@ function createTestTime(): {
     now = target;
     flush();
   };
-  return { value: { clock, timers }, advance };
+  return { value: { clock, timers }, advance, pending: () => tasks.size };
 }
 
 function mountReveal(options: { initialFinished: boolean; skip?: boolean }) {
   const time = createTestTime();
   const [finished, setFinished] = createSignal(options.initialFinished);
-  const [skip, setSkip] = createSignal(options.skip === true);
+  const [sheet, setSheet] = createSignal({ open: options.skip === true });
   let revealed: (() => boolean) | undefined;
-  render(() => (
+  const view = render(() => (
     <ClockProvider clock={time.value.clock} timers={time.value.timers}>
       {(() => {
-        revealed = useResultReveal(finished, skip);
+        revealed = useResultReveal(finished, () => sheet().open);
         return <div />;
       })()}
     </ClockProvider>
@@ -78,10 +79,12 @@ function mountReveal(options: { initialFinished: boolean; skip?: boolean }) {
       flush();
     },
     setSkip: (next: boolean) => {
-      setSkip(next);
+      setSheet({ open: next });
       flush();
     },
     advance: time.advance,
+    pending: time.pending,
+    unmount: view.unmount,
   };
 }
 
@@ -105,6 +108,48 @@ test('skipping the pause reveals the result immediately', () => {
   const view = mountReveal({ initialFinished: false, skip: true });
   view.setFinished(true);
   expect(view.revealed()).toBe(true);
+});
+
+test('opening a sheet during the pause reveals once and cancels the old deadline', () => {
+  const view = mountReveal({ initialFinished: false });
+  view.setFinished(true);
+  view.advance(200);
+  expect(view.pending()).toBe(1);
+  view.setSkip(true);
+  expect(view.revealed()).toBe(true);
+  expect(view.pending()).toBe(0);
+  view.setSkip(false);
+  expect(view.revealed()).toBe(true);
+  expect(view.pending()).toBe(0);
+  view.setFinished(false);
+  view.setFinished(true);
+  view.advance(400);
+  expect(view.revealed()).toBe(false);
+  view.advance(200);
+  expect(view.revealed()).toBe(true);
+});
+
+test('a refreshed sheet state keeps the original deadline and cannot restart a shown result', () => {
+  const view = mountReveal({ initialFinished: false });
+  view.setFinished(true);
+  view.advance(250);
+  view.setSkip(false);
+  view.advance(349);
+  expect(view.revealed()).toBe(false);
+  view.advance(1);
+  expect(view.revealed()).toBe(true);
+  view.setSkip(true);
+  view.setSkip(false);
+  expect(view.revealed()).toBe(true);
+  expect(view.pending()).toBe(0);
+});
+
+test('leaving play during the reveal delay clears its timer', () => {
+  const view = mountReveal({ initialFinished: false });
+  view.setFinished(true);
+  expect(view.pending()).toBe(1);
+  view.unmount();
+  expect(view.pending()).toBe(0);
 });
 
 test('leaving a finished state cancels the pending pause and gives the next finish the full brief pause', () => {

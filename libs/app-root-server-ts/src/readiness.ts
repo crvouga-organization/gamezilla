@@ -38,8 +38,10 @@ export type ReadinessDatabaseHandle = {
   readonly release: () => void;
 };
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+class ReadinessTimeout extends Error {}
+
+function failureOutput(error: unknown, fallback: string): string {
+  return error instanceof ReadinessTimeout ? error.message : fallback;
 }
 
 async function withDeadline<T>(
@@ -52,7 +54,7 @@ async function withDeadline<T>(
     timer = timers.setTimeout(
       () =>
         reject(
-          new Error(
+          new ReadinessTimeout(
             `${label} timed out after ${String(READINESS_CHECK_TIMEOUT_MS)}ms`
           )
         ),
@@ -85,7 +87,7 @@ export async function probePostgres(
     }
   } catch (error) {
     status = 'fail';
-    output = errorMessage(error);
+    output = failureOutput(error, 'postgres query failed');
   }
   const finished = deps.clock.now();
   return {
@@ -113,7 +115,7 @@ export async function probePubSub(
     );
   } catch (error) {
     status = 'fail';
-    output = errorMessage(error);
+    output = failureOutput(error, 'pubsub publish failed');
   }
   const finished = deps.clock.now();
   return {
@@ -177,7 +179,7 @@ async function probePostgresFromOpener(
       observedUnit: 'ms',
       status: 'fail',
       time: new Date(finished).toISOString(),
-      output: errorMessage(error),
+      output: failureOutput(error, 'postgres connection failed'),
     };
   }
   try {

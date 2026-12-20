@@ -32,7 +32,7 @@ function cells(): readonly WordTileBoardCell[] {
       points: letter === '' ? null : 1,
       square: index === 112 ? 'start' : null,
       state: letter === '' ? 'empty' : index === 113 ? 'recent' : 'committed',
-      label: `${id}, ${letter || 'empty'}`,
+      label: letter === '' ? `${id}, empty` : `${letter} 1, ${id}`,
       enabled: letter === '',
     };
   });
@@ -144,6 +144,9 @@ export const Finished: Story = {
       '[data-component="WordTileWorkspace"]'
     );
     await expect(layout?.dataset['finished']).toBe('true');
+    await expect(
+      within(canvasElement).getByRole('button', { name: 'C 1, g8' })
+    ).toBeVisible();
     await assertReadingOrder(canvasElement);
   },
 };

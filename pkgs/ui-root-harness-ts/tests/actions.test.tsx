@@ -174,7 +174,9 @@ describe('SocialSignInButton', () => {
     expect(btn.querySelector('[data-brand="google"] img')).not.toBeNull();
     fireEvent.click(btn);
     expect(onClick).toHaveBeenCalledTimes(1);
-    const busy = screen.getByRole('button', { name: 'Sign in with Google' });
+    const busy = screen.getByRole('button', {
+      name: 'Signing in… Sign in with Google',
+    });
     expect(busy).toHaveAttribute('aria-busy', 'true');
     fireEvent.click(busy);
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -192,13 +194,15 @@ describe('CopyToClipboardField', () => {
         copiedLabel={asLocalized('Copied!')}
       />
     ));
-    const trigger = screen.getByRole('button', { name: 'Copy to clipboard' });
+    const trigger = screen.getByRole('button', {
+      name: 'Copy to clipboard ABC-123',
+    });
     expect(trigger).toHaveTextContent('ABC-123');
     fireEvent.click(trigger);
     await Promise.resolve();
     expect(copy).toHaveBeenCalledWith('ABC-123');
     expect(
-      await screen.findByRole('button', { name: 'Copied!' })
+      await screen.findByRole('button', { name: 'Copied! ABC-123' })
     ).toHaveAttribute('data-copied', 'true');
     clock.advance(DEFAULT_COPIED_RESET_MS);
     expect(trigger).toHaveAttribute('data-copied', 'false');

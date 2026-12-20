@@ -7,7 +7,10 @@ import type {
   MutationExecutor,
   MutationExecutorRegistry,
 } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
-import { isActionRequired } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
+import {
+  hasActionMarker,
+  isActionRequired,
+} from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import { MAX_OPERATION_RESULT_BYTES } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
 import { canonicalJson } from '@pkgs/sync-engine-shared-ts/canonical';
 import { isMutationError } from '@pkgs/sync-engine-shared-ts/failures';
@@ -155,6 +158,8 @@ async function settledOutput(
 ): Promise<OperationFinish> {
   const contract = executor.contract;
   const actionRequired = isActionRequired(output);
+  if (!actionRequired && hasActionMarker(output))
+    return { kind: 'unresolved', reason: 'invalid_result' };
   const parsed = await parseStandardSchema(
     contract.result,
     actionRequired ? output.result : output

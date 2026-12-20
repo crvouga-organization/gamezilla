@@ -6,8 +6,9 @@ import type {
   GameRules,
   GameSide,
   PlayedPosition,
+  RecordedMove,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { formatProposal } from './word-tiles-action';
+import { actionLayout, formatProposal } from './word-tiles-action';
 import { pendingInvalid, resolveProposal } from './word-tiles-authority';
 import { chooseWordTilesProposal } from './word-tiles-bot';
 import {
@@ -32,7 +33,6 @@ import {
   newPosition,
   type WordTilesPosition,
 } from './word-tiles-position';
-import { replayWordTiles } from './word-tiles-review';
 import {
   RULESET,
   seatOf,
@@ -43,6 +43,8 @@ import {
   type WordTilesSeatCount,
 } from './word-tiles-ruleset';
 import { changeSetting, dictionaryKey } from './word-tiles-settings';
+
+import { BLANK, TILE_COUNT, TILE_KINDS } from './word-tiles-tiles';
 
 export const WORD_TILES_REASONS = {
   out: 'rack emptied',
@@ -77,13 +79,29 @@ function result(
   };
 }
 
+function hasMatchInventory(position: WordTilesPosition): boolean {
+  const remaining = new Map(
+    TILE_KINDS.map((kind) => [kind.symbol, kind.count])
+  );
+  let total = position.racks.reduce((sum, size) => sum + size, position.bag);
+  for (const cell of position.board) {
+    if (cell === '.') continue;
+    const symbol = cell === cell.toUpperCase() ? cell : BLANK;
+    const available = remaining.get(symbol);
+    if (!available) return false;
+    remaining.set(symbol, available - 1);
+    total++;
+  }
+  return total === TILE_COUNT;
+}
+
 function played(
   previous: string,
   action: string,
   history: string
 ): PlayedPosition | null {
   const next = playEncoded(previous, action);
-  if (next === null) return null;
+  if (next === null || !hasMatchInventory(next.played.position)) return null;
   const position = next.played.position;
   return {
     position: next.position,
@@ -150,35 +168,93 @@ export async function prepareWordTiles(): Promise<void> {
   ]);
 }
 
+function replayLine(initial: string, actions: readonly string[]) {
+  let position = initial;
+  let history = '';
+  const moves: RecordedMove[] = [];
+  for (const action of actions) {
+    const next = played(position, action, history);
+    if (next === null) return null;
+    moves.push({
+      action,
+      label: next.label,
+      before: position,
+      after: next.position,
+    });
+    position = next.position;
+    history = next.history;
+  }
+  return { position, history, moves };
+}
+
+function startFor(seats: WordTilesSeatCount, actions: readonly string[]) {
+  const first = actions[0];
+  const layout = actionLayout(typeof first === 'string' ? first : '');
+  return encodePosition(newPosition(seats, dictionaryKey(layout), layout));
+}
+
+function checkedLine(
+  seats: WordTilesSeatCount,
+  position: string,
+  history: string,
+  actions: readonly string[]
+) {
+  const recorded =
+    actions.length > 0 || history === '' ? actions : history.split(' ');
+  const line = replayLine(startFor(seats, recorded), recorded);
+  if (line?.position !== position || (history && line.history !== history))
+    return null;
+  return line;
+}
+
 export function createWordTilesRules(seats: WordTilesSeatCount): GameRules {
   const initial = encodePosition(newPosition(seats, DEFAULT_LEXICON_KEY));
-  const replayed = (actions: readonly string[], ply = actions.length) =>
-    replayWordTiles(seats, actions, ply);
+  const match = (text: string) => {
+    const game = decodePosition(text);
+    return game?.seats === seats && hasMatchInventory(game) ? game : null;
+  };
+  const active = (text: string) => match(text)?.ended === null;
   return {
     id: WORD_TILES_IDS[seats],
     family: WORD_TILES_FAMILY,
     sides: seatSides(seats),
     hands: wordTilesHands,
     prepare: prepareWordTiles,
-    recognizes: (position) => decodePosition(position)?.seats === seats,
+    recognizes: (position) => match(position) !== null,
     initial: () => initial,
     configuration: settingsFor(seats),
-    play: (position, action, history) => {
-      if (decodePosition(position)?.seats !== seats) return null;
-      return played(position, action, history);
+    play: (position, action, history, actions) => {
+      if (!active(position)) return null;
+      const prior =
+        history || actions.length
+          ? checkedLine(seats, position, history, actions)?.history
+          : '';
+      if (prior === undefined) return null;
+      const next = played(position, action, prior);
+      return next === null
+        ? null
+        : {
+            position: next.position,
+            history: next.history,
+            turn: next.turn,
+            label: next.label,
+            winner: next.winner,
+            reason: next.reason,
+          };
     },
-    replay: (actions, ply) =>
-      present(replayed(actions, ply), 'Word Tiles replay').position,
-    legal: (position) => legalActions(position),
-    canWin: (position) => decodePosition(position)?.ended === null,
-    moves: (position, history, actions) => {
-      if (actions.length)
-        return present(replayed(actions), 'Word Tiles replay').moves;
-      if (!history) return [];
-      const recorded = history.split(' ');
-      const replay = replayed(recorded);
-      return replay?.position === position ? replay.moves : [];
+    replay: (actions, ply) => {
+      if (!Number.isInteger(ply) || ply < 0 || ply > actions.length)
+        throw new Error('Invalid Word Tiles replay position');
+      const line = replayLine(startFor(seats, actions), actions.slice(0, ply));
+      if (line === null)
+        throw new Error('Word Tiles cannot replay this action history');
+      return line.position;
     },
+    legal: (position) => (active(position) ? legalActions(position) : []),
+    canWin: (position, side) =>
+      seatOf(side, seats) !== null && active(position),
+    moves: (position, history, actions) =>
+      checkedLine(seats, position, history, actions)?.moves ?? [],
   };
 }
 

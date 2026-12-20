@@ -238,7 +238,7 @@ const GATE_MARKS = { n: '^', e: '>', s: 'v', w: '<' } as const;
 function overlay(record: NumberlinkRecord): [Cell, string][] {
   if (record.kind === 'bridge') return record.cells.map((cell) => [cell, '+']);
   if (record.kind === 'teleport')
-    return record.links.flatMap((link) => link.map((cell) => [cell, '@']));
+    return record.links.flatMap((link) => link.map((cell): [Cell, string] => [cell, '@']));
   if (record.kind === 'lock')
     return record.locks.map((lock) => [lock.cell, '!']);
   if (record.kind === 'gate')

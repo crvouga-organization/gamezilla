@@ -26,6 +26,7 @@ test.each([false, true])(
         sqlClient,
         dbScope,
         logger,
+        clock,
         skipAdvisoryLock: true,
         skipIndexReconcile,
       });

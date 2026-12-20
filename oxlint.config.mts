@@ -1,4 +1,4 @@
-import { defineConfig } from 'oxlint';
+import { type DummyRuleMap, defineConfig } from 'oxlint';
 import scope from './libs/tools-harness-ts/port/solid-scope.json' with {
   type: 'json',
 };
@@ -119,7 +119,7 @@ const TYPESCRIPT_RULES = {
   'eslint/prefer-const': 'error',
   'eslint/prefer-rest-params': 'error',
   'eslint/prefer-spread': 'error',
-} as const;
+} satisfies DummyRuleMap;
 
 const JSX_A11Y_RULES = {
   'jsx-a11y/alt-text': 'error',
@@ -178,7 +178,7 @@ const JSX_A11Y_RULES = {
   'jsx-a11y/lang': 'error',
   'jsx-a11y/no-aria-hidden-on-focusable': 'error',
   'jsx-a11y/prefer-tag-over-role': 'off',
-} as const;
+} satisfies DummyRuleMap;
 
 const SOLID_REACTIVITY_RULES = {
   'solid/reactivity': 'error',
@@ -213,7 +213,7 @@ const SOLID_RULES = {
   'solid/self-closing-comp': 'error',
   'solid/style-prop': 'error',
   'solid/validate-jsx-nesting': 'error',
-} as const;
+} satisfies DummyRuleMap;
 
 const GLOBAL_TYPESCRIPT_RULES = {
   'typescript/no-array-delete': 'error',

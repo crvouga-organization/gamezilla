@@ -8,6 +8,7 @@ import {
 } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 import {
+  CANONICAL,
   occupancy,
   other,
   playOut,
@@ -305,4 +306,36 @@ describe('P-025 symmetry', () => {
         assertSymmetry
       )
     ));
+});
+
+test('opening shot feedback distinguishes only occupancy and never the unseen fleet', () => {
+  const cells = Array.from({ length: 100 }, (_, i) =>
+    token({ c: i % 10, r: Math.floor(i / 10) })
+  );
+  const hits = new Set<string>();
+  const misses = new Set<string>();
+  const alternate = seededFleets('alternate');
+  const white = seededFleets('initial').white;
+  for (let layout = 0; layout < 20; layout++) {
+    const column = layout < 10 ? 'a' : 'f';
+    const rows = CANONICAL.map(
+      (ship, index) =>
+        ship + '@' + column + String(((layout + index) % 10) + 1) + 'h'
+    );
+    const fleets = { white, black: 'fleet:' + rows.join(';') };
+    const occupied = occupancy(fleets.black);
+    for (const cell of cells) {
+      const hit = occupied.has(cell);
+      const expected = cell + (hit ? ':hit' : ':miss');
+      const initial = rules.initial();
+      expect(setupRules.resolve(initial, cell, fleets)).toBe(expected);
+      expect(
+        setupRules.resolve(initial, cell, { ...fleets, white: alternate.white })
+      ).toBe(expected);
+      if (hit) hits.add(cell);
+      else misses.add(cell);
+    }
+  }
+  expect(hits.size).toBe(100);
+  expect(misses.size).toBe(100);
 });

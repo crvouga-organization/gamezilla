@@ -1,4 +1,8 @@
-import type { RefundAdjustment, RefundLineItem } from './refund-plan';
+import {
+  isAdjustmentAction,
+  type RefundAdjustment,
+  type RefundLineItem,
+} from './refund-plan';
 import type {
   PaddleCustomer,
   PaddleEvent,
@@ -13,6 +17,8 @@ import type {
 export type Guard<T> = (value: unknown) => value is T;
 
 export type PaddlePaidTransaction = {
+  readonly customer_id: string;
+  readonly status: string;
   readonly id: string;
   readonly currency_code: string;
   readonly details: { readonly totals: { readonly grand_total: string } };
@@ -23,13 +29,21 @@ export type PaddlePaidTransaction = {
 };
 
 export type PaddleAdjustmentRow = {
+  readonly id: string;
+  readonly transaction_id: string;
+  readonly currency_code: string;
   readonly action: string;
   readonly status: string;
   readonly totals: { readonly total: string };
 };
 
 export type PaddleRefundTransaction = {
-  readonly details: { readonly line_items: readonly RefundLineItem[] };
+  readonly currency_code: string;
+  readonly id: string;
+  readonly details: {
+    readonly totals: { readonly grand_total: string };
+    readonly line_items: readonly RefundLineItem[];
+  };
 };
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -49,12 +63,46 @@ export function isPaddleProduct(value: unknown): value is PaddleProduct {
   return isRecord(value) && isString(value['id']) && isString(value['name']);
 }
 
+function isCycle(value: unknown): boolean {
+  return (
+    value === null ||
+    (isRecord(value) &&
+      typeof value['frequency'] === 'number' &&
+      Number.isSafeInteger(value['frequency']) &&
+      value['frequency'] > 0 &&
+      typeof value['interval'] === 'string' &&
+      ['day', 'week', 'month', 'year'].includes(value['interval']))
+  );
+}
+
+function isMoney(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isString(value['amount']) &&
+    /^\d+$/.test(value['amount']) &&
+    isString(value['currency_code'])
+  );
+}
+
+function isOverride(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isMoney(value['unit_price']) &&
+    arrayOf(isString)(value['country_codes'])
+  );
+}
+
 export function isPaddlePrice(value: unknown): value is PaddlePrice {
   return (
     isRecord(value) &&
     isString(value['id']) &&
+    value['id'].length > 0 &&
+    isString(value['product_id']) &&
+    isMoney(value['unit_price']) &&
     Array.isArray(value['unit_price_overrides']) &&
-    (value['trial_period'] === null || isRecord(value['trial_period']))
+    value['unit_price_overrides'].every(isOverride) &&
+    isCycle(value['billing_cycle']) &&
+    isCycle(value['trial_period'])
   );
 }
 
@@ -65,7 +113,12 @@ export function isPaddleCustomer(value: unknown): value is PaddleCustomer {
 export function isPaddleTransaction(
   value: unknown
 ): value is PaddleTransaction {
-  return isRecord(value) && isString(value['id']);
+  return (
+    isRecord(value) &&
+    isString(value['id']) &&
+    isString(value['customer_id']) &&
+    isString(value['status'])
+  );
 }
 
 export function isPaddlePortalSession(
@@ -121,7 +174,11 @@ export function isPaddleEvent(value: unknown): value is PaddleEvent {
 function isPayment(
   value: unknown
 ): value is PaddlePaidTransaction['payments'][number] {
-  return isRecord(value) && isString(value['status']);
+  return (
+    isRecord(value) &&
+    isString(value['status']) &&
+    (value['status'] !== 'captured' || isString(value['captured_at']))
+  );
 }
 
 const isPayments = arrayOf(isPayment);
@@ -132,11 +189,19 @@ export function isPaddlePaidTransaction(
   return (
     isRecord(value) &&
     isString(value['id']) &&
+    isString(value['customer_id']) &&
+    isString(value['status']) &&
     isString(value['currency_code']) &&
+    /^[A-Z]{3}$/.test(value['currency_code']) &&
     isPayments(value['payments']) &&
     isRecord(value['details']) &&
-    isRecord(value['details']['totals'])
+    isRecord(value['details']['totals']) &&
+    isString(value['details']['totals']['grand_total'])
   );
+}
+
+function hasAdjustmentIdentity(value: Record<string, unknown>): boolean {
+  return isString(value['id']) && isString(value['transaction_id']);
 }
 
 export function isPaddleAdjustmentRow(
@@ -144,9 +209,12 @@ export function isPaddleAdjustmentRow(
 ): value is PaddleAdjustmentRow {
   return (
     isRecord(value) &&
-    isString(value['action']) &&
+    hasAdjustmentIdentity(value) &&
+    isAdjustmentAction(value['action']) &&
     isString(value['status']) &&
-    isRecord(value['totals'])
+    isString(value['currency_code']) &&
+    isRecord(value['totals']) &&
+    isString(value['totals']['total'])
   );
 }
 
@@ -154,23 +222,32 @@ function isRefundItem(
   value: unknown
 ): value is RefundAdjustment['items'][number] {
   return (
-    isRecord(value) && isString(value['item_id']) && isRecord(value['totals'])
+    isRecord(value) &&
+    isString(value['item_id']) &&
+    isRecord(value['totals']) &&
+    isString(value['totals']['total'])
   );
 }
 
 const isRefundItems = arrayOf(isRefundItem);
 
-export function isRefundAdjustment(value: unknown): value is RefundAdjustment {
+export function isRefundAdjustment(
+  value: unknown
+): value is RefundAdjustment & PaddleAdjustmentRow {
   return (
     isRecord(value) &&
-    isString(value['action']) &&
-    isString(value['status']) &&
-    isRefundItems(value['items'])
+    isRefundItems(value['items']) &&
+    isPaddleAdjustmentRow(value)
   );
 }
 
 export function isRefundLineItem(value: unknown): value is RefundLineItem {
-  return isRecord(value) && isString(value['id']) && isRecord(value['totals']);
+  return (
+    isRecord(value) &&
+    isString(value['id']) &&
+    isRecord(value['totals']) &&
+    isString(value['totals']['total'])
+  );
 }
 
 const isRefundLineItems = arrayOf(isRefundLineItem);
@@ -178,8 +255,15 @@ const isRefundLineItems = arrayOf(isRefundLineItem);
 export function isPaddleRefundTransaction(
   value: unknown
 ): value is PaddleRefundTransaction {
-  if (!isRecord(value) || !isRecord(value['details'])) return false;
-  return isRefundLineItems(value['details']['line_items']);
+  if (!isRecord(value) || !isString(value['id']) || !isRecord(value['details']))
+    return false;
+  return (
+    isString(value['currency_code']) &&
+    /^[A-Z]{3}$/.test(value['currency_code']) &&
+    isRecord(value['details']['totals']) &&
+    isString(value['details']['totals']['grand_total']) &&
+    isRefundLineItems(value['details']['line_items'])
+  );
 }
 
 export function acceptAnyValue(_value: unknown): _value is unknown {

@@ -122,6 +122,12 @@ test('each person chooses one setup, publicly ready while the setup stays hidden
   );
 });
 
+test('a delayed setup timestamp cannot move the opening deadline backwards', () => {
+  const half = ready(paired, 'alice', 'n3');
+  const both = ready(half, 'bob', 'n7', START - 10_000);
+  expect(multiplayerDeadlineMs(both)).toBe(START + FIRST_MOVE_MS);
+});
+
 test('no first move is taken until both setups are chosen', () => {
   const half = ready(paired, 'alice', 'n3');
   const move = { actorId: 'alice', revision: 0, uci: 'g7', nowMs: START };

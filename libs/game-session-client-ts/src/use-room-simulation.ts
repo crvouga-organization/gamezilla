@@ -16,8 +16,9 @@ import {
   useTimers,
 } from '@pkgs/clock-client-ts/solid';
 import { useLogger } from '@pkgs/logger-client-ts/solid';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { useTurnRules } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import {
   type Accessor,
@@ -63,7 +64,6 @@ function useSimulationLink(
   signals: SimulationSignals,
   seated: () => boolean
 ) {
-  const rules = useTurnGames();
   const clock = useClock();
   const timers = useTimers();
   const framePort = useOptionalFramePort();
@@ -71,7 +71,10 @@ function useSimulationLink(
   const createId = useCreateId();
   const logger = useLogger('local-simulation');
   let connection: ReturnType<typeof connectRoomSimulation> | null = null;
-  const connect = (entry: SpaceOpenRoomEntry): (() => void) => {
+  const connect = (
+    entry: SpaceOpenRoomEntry,
+    rules: TurnGames
+  ): (() => void) => {
     const next = connectRoomSimulation({
       room: entry.room,
       clientId: entry.clientId,
@@ -129,16 +132,22 @@ export function useRoomSimulation(
     signals,
     () => untrack(sides.here).length > 0
   );
-  const key = useSimulationKey(current, myId);
+  const rules = useTurnRules();
+  const key = useSimulationKey(current, myId, rules);
   createEffect(
-    () => ({ attempt: signals.attempt(), entry: entry(), id: key() }),
+    () => ({
+      attempt: signals.attempt(),
+      entry: entry(),
+      id: key(),
+      rules: rules(),
+    }),
     (now) => {
       signals.setPosition(null);
       signals.setError(false);
       signals.setSteering({});
       signals.setElsewhere(false);
       if (now.entry == null || now.id === '') return;
-      return link.connect(now.entry);
+      return link.connect(now.entry, now.rules);
     }
   );
   const controls = useSimulationControls(link.connection, sides, {
@@ -184,10 +193,11 @@ function useSimulationControls(
 
 function useSimulationKey(
   current: Accessor<GameSession | null>,
-  myId: Accessor<string>
+  myId: Accessor<string>,
+  registry: ReturnType<typeof useTurnRules>
 ): Accessor<string> {
-  const rules = useTurnGames();
   return createMemo(() => {
+    const rules = registry();
     const game = current();
     return game?.status === 'active' &&
       rules.simulation(rules.forPosition(game.fen).id) !== undefined

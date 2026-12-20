@@ -6,7 +6,7 @@ import { chebyshevNeighbours, isNoTouch, shipHalo } from './battleship-spacing';
 import { BATTLESHIP_PREFIX, type Shot } from './shot-codec';
 
 export function sunkCellsConsistentFromHits(
-  hitCells: ReadonlySet<string>,
+  unclaimedHits: ReadonlySet<string>,
   { cell, cells, ship }: Shot
 ): boolean {
   if (cells === undefined) return true;
@@ -20,8 +20,13 @@ export function sunkCellsConsistentFromHits(
       const placement = placementCells({ bow, orientation }, length);
       return placement?.every((at, index) => at === cells[index]);
     }) &&
-    cells.every((at) => at === cell || hitCells.has(at))
+    cells.every((at) => at === cell || unclaimedHits.has(at))
   );
+}
+
+export function updateUnclaimedHits(unclaimed: Set<string>, shot: Shot): void {
+  if (shot.outcome === 'hit') unclaimed.add(shot.cell);
+  for (const cell of shot.cells ?? []) unclaimed.delete(cell);
 }
 
 export function sunkCellsConsistent(
@@ -29,10 +34,9 @@ export function sunkCellsConsistent(
   shot: Shot
 ): boolean {
   if (shot.cells === undefined) return true;
-  const hits = new Set(
-    shots.filter((prior) => prior.outcome === 'hit').map((prior) => prior.cell)
-  );
-  return sunkCellsConsistentFromHits(hits, shot);
+  const unclaimed = new Set<string>();
+  for (const prior of shots) updateUnclaimedHits(unclaimed, prior);
+  return sunkCellsConsistentFromHits(unclaimed, shot);
 }
 
 const LEGACY_V2_MODES = new Set<string>(['streak', 'arcade', 'combo']);
