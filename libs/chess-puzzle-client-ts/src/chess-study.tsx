@@ -1,6 +1,4 @@
 import { t } from '@lingui/core/macro';
-import { ChessPosition } from '@pkgs/chess-board-root-client-ts/position';
-import { formatUci } from '@pkgs/chess-rules-shared-ts/uci';
 import {
   GameActivity,
   GuidedPlay,
@@ -16,7 +14,6 @@ import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
-import { useChessBoardLook } from './chess-board-preferences';
 import {
   moveLabel,
   SavedFilters,
@@ -30,6 +27,13 @@ import {
   useGamePicker,
 } from './study-annotation';
 import {
+  type ComputerGame,
+  ComputerPractice,
+  ComputerStart,
+  StudyBoard,
+  StudyStatus,
+} from './study-board';
+import {
   type Entry,
   LIMIT,
   MAX_PLIES,
@@ -39,7 +43,6 @@ import {
 } from './study-book';
 import { StudyEditor, StudyFen } from './study-editor';
 import {
-  RehearsalProgress,
   RehearsalResult,
   RehearsalStart,
   START,
@@ -59,7 +62,6 @@ import {
   type LibraryState,
   type Session,
   type StudyState,
-  squares,
   useLibrary,
   useStudySession,
 } from './study-session';
@@ -77,78 +79,6 @@ function analysis(position: string, actions: readonly string[] = []): Session {
     resume: true,
     line: { position, actions, title: t`Analysis board`, explanation: '' },
   };
-}
-
-function StudyBoard(props: { state: StudyState }): JSX.Element {
-  const s = props.state;
-  const look = useChessBoardLook();
-  const candidates = createMemo(() => {
-    const arrow = s.arrow();
-    return arrow
-      ? [arrow]
-      : s.choices().flatMap((move) => squares(move.uci) ?? []);
-  });
-  return (
-    <ChessPosition
-      activity={s.practice ? 'practice' : 'study'}
-      preferences={look}
-      fen={s.fen()}
-      fenSyncKey={s.revision()}
-      orientation={s.flipped() ? 'black' : 'white'}
-      interactive={s.interactive()}
-      onBrowse={s.waiting() || (s.rehearsal && s.done()) ? undefined : s.browse}
-      candidates={candidates()}
-      lastMove={squares(s.moves().at(-1)?.uci ?? '')}
-      onMove={(move) => s.attempt(formatUci(move))}
-      testId={'chess-study-board'}
-    />
-  );
-}
-
-function StudyStatus(props: {
-  state: StudyState;
-  book: StudyBook;
-  leave: (() => void) | undefined;
-}): JSX.Element {
-  const s = props.state;
-  const turn = () =>
-    s.fen().split(' ')[1] === 'w' ? t`White to move` : t`Black to move`;
-  const message = () => {
-    if (s.feedback()) return s.feedback();
-    if (s.waiting()) return t`Opponent replying…`;
-    if (s.moves().length === MAX_PLIES)
-      return t`Line limit reached. Step back to branch.`;
-    if (s.status()) return s.status();
-    return turn();
-  };
-  return (
-    <Section purpose="announcement">
-      <StudySaveWarning book={props.book} leave={props.leave} />
-      <Narrative purpose="instruction">{message()}</Narrative>
-      <Show
-        when={s.rehearsal}
-        keyed
-        fallback={
-          <>
-            <Narrative purpose="metadata">
-              {s.practice
-                ? s.done()
-                  ? s.line.explanation
-                  : t`Find the continuation. Swipe right from empty space to retry.`
-                : t`Tap the last move’s empty origin to undo. Swipe right to rewind or left to follow a line.`}
-            </Narrative>
-            <Narrative purpose="metadata">
-              {s.done()
-                ? t`Tap the left half to retry.`
-                : t`Swipe vertically from an empty square to flip.`}
-            </Narrative>
-          </>
-        }
-      >
-        {(run) => <RehearsalProgress run={run} state={s} />}
-      </Show>
-    </Section>
-  );
 }
 
 type ActiveProps = StudyProps & { readonly state: StudyState };
@@ -194,7 +124,9 @@ function DrillControls(props: ActiveProps): JSX.Element {
   );
 }
 
-function BranchControls(props: ActiveProps): JSX.Element {
+function BranchControls(
+  props: ActiveProps & { start: (config: ComputerGame) => void }
+): JSX.Element {
   const s = props.state;
   const train = (replies: boolean) => props.open(s.practiceLine(replies));
   return (
@@ -205,6 +137,7 @@ function BranchControls(props: ActiveProps): JSX.Element {
         disabled={!s.playable()}
         run={() => train(false)}
       />
+      <ComputerStart position={s.fen()} start={props.start} />
       <StudyEditor fen={s.fen()} analyze={(fen) => props.open(analysis(fen))} />
       <Show when={s.moves().length >= 2}>
         <Action
@@ -564,6 +497,40 @@ function Workspace(
   props: StudyProps & { session: Session; onExit: () => void }
 ): JSX.Element {
   const s = useStudySession(props.session, props.book);
+  const [computer, start] = createSignal<ComputerGame>();
+  return (
+    <Show
+      when={computer()}
+      keyed
+      fallback={
+        <StudyWorkspace
+          open={props.open}
+          book={props.book}
+          deck={props.deck}
+          root={props.root}
+          onExit={props.onExit}
+          state={s}
+          start={start}
+        />
+      }
+    >
+      {(config) => (
+        <ComputerPractice
+          config={config}
+          back={() => start(undefined)}
+          analyze={(actions) => props.open(analysis(config.position, actions))}
+        />
+      )}
+    </Show>
+  );
+}
+
+type WorkspaceProps = ActiveProps & {
+  onExit: () => void;
+  start: (config: ComputerGame) => void;
+};
+function StudyWorkspace(props: WorkspaceProps) {
+  const s = props.state;
   const [leaving, setLeaving] = createSignal(false);
   return (
     <GameActivity
@@ -585,6 +552,7 @@ function Workspace(
             when={s.practice}
             fallback={
               <BranchControls
+                start={props.start}
                 open={props.open}
                 book={props.book}
                 deck={props.deck}

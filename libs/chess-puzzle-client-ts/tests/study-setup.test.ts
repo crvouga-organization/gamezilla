@@ -7,7 +7,7 @@ import {
   setupFen,
   setupFromFen,
   setupProblem,
-} from '../src/study-setup';
+} from '../src/study-editor';
 
 const castles = setupFromFen('r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 19 32');
 const pushed = setupFromFen('4k3/8/8/8/4P3/8/8/4K3 b - e3 0 12');

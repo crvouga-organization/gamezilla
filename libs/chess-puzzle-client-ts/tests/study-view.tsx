@@ -7,6 +7,7 @@ import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { AudioPlaybackProvider } from '@pkgs/sounds-client-ts/solid';
 import { createInMemoryAudioPlaybackPort } from '@pkgs/sounds-shared-ts/in-memory-audio-playback-port';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { fireEvent, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { chessSavedKv } from '../src/chess-saved-preferences.example';
@@ -77,7 +78,9 @@ export function studyView(
         <TaskContext scope="task" viewport={viewport}>
           <AudioPlaybackProvider value={createInMemoryAudioPlaybackPort()}>
             <ClipboardProvider value={{ writeText }}>
-              <ChessStudy position={START} onExit={onExit} />
+              <IdProvider random={() => 0.5} createId={() => 'practice'}>
+                <ChessStudy position={START} onExit={onExit} />
+              </IdProvider>
             </ClipboardProvider>
           </AudioPlaybackProvider>
         </TaskContext>
