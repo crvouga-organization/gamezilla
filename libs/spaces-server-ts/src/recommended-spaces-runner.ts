@@ -157,7 +157,12 @@ function spaceCandidatesCtes(viewerId: string) {
         )
       ORDER BY s.updated_at DESC, s.id ASC, p.id ASC
       LIMIT 40
-    ),
+    )
+  `;
+}
+
+function visibleOccupancyCte() {
+  return sql`
     space_stats AS (
       SELECT
         su.space_id,
@@ -166,7 +171,20 @@ function spaceCandidatesCtes(viewerId: string) {
       FROM spaces_users AS su
       INNER JOIN candidate_spaces AS cs ON cs.id = su.space_id
       LEFT JOIN viewer_friends AS vf ON vf.friend_id = su.user_id
+      LEFT JOIN profile_privacy_settings AS privacy
+        ON privacy.owner_id = su.user_id AND privacy.deleted_at IS NULL
       WHERE su.deleted_at IS NULL AND su.joined = ${true}
+        AND su.user_id IS NOT NULL
+        AND NOT EXISTS (
+          SELECT 1 FROM blocked_users AS blocked WHERE blocked.user_id = su.user_id
+        )
+        AND COALESCE(privacy.presence_visibility, 'everyone') <> 'nobody'
+        AND (
+          vf.friend_id IS NOT NULL OR (
+            COALESCE(privacy.presence_visibility, 'everyone') = 'everyone'
+            AND COALESCE(privacy.account_private, ${false}) = ${false}
+          )
+        )
       GROUP BY su.space_id
     )
   `;
@@ -194,7 +212,7 @@ function viewerAdmissionCtes(viewerId: string) {
 
 function queryCandidateSpaces(db: RunnerDb, viewerId: string) {
   return db.query(sql`
-    WITH ${spaceCandidatesCtes(viewerId)}, ${viewerAdmissionCtes(viewerId)}
+    WITH ${spaceCandidatesCtes(viewerId)}, ${visibleOccupancyCte()}, ${viewerAdmissionCtes(viewerId)}
     SELECT
       cs.id, cs.title, cs.host_id, cs.host_username, cs.host_avatar_config,
       d.city AS host_city, d.region AS host_region, d.country AS host_country,

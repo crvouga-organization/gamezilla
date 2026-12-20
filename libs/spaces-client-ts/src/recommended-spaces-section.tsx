@@ -20,9 +20,10 @@ import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Emblem } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import { ReportContent } from './report-content';
 
 function useRecommendationReason(space: () => RecommendedSpace): () => string {
@@ -30,15 +31,18 @@ function useRecommendationReason(space: () => RecommendedSpace): () => string {
   const moderation = useModeration();
   return () => {
     const { reason, friendsInsideCount, hostLocationLabel, hostId } = space();
-    if (reason === 'friends_inside') {
+    const joined = String(space().participantCount);
+    if (friendsInsideCount > 0) {
       return friendsInsideCount === 1
-        ? t`1 friend inside`
-        : t`${String(friendsInsideCount)} friends inside`;
+        ? t`${joined} joined, including 1 friend`
+        : t`${joined} joined, including ${String(friendsInsideCount)} friends`;
     }
-    if (reason === 'hosted_by_friend') return t`Hosted by a friend`;
-    if (reason === 'nearby_host')
-      return placeText(moderation(), hostLocationLabel, hostId) ?? t`Nearby`;
-    return t`Active now`;
+    if (reason === 'nearby_host') {
+      const place =
+        placeText(moderation(), hostLocationLabel, hostId) ?? t`Nearby`;
+      return t`${joined} joined · ${place}`;
+    }
+    return t`${joined} joined`;
   };
 }
 
@@ -55,10 +59,11 @@ function useSpaceCaption(props: { readonly space: RecommendedSpace }) {
       props.space.hostUsername,
       props.space.hostId
     );
-    if (host === '') return reason();
-    return props.space.reason === 'hosted_by_friend'
-      ? t`Hosted by your friend ${host}`
-      : t`${reason()} · ${host} hosts`;
+    if (props.space.reason === 'hosted_by_friend')
+      return host === ''
+        ? t`${reason()} · Hosted by a friend`
+        : t`${reason()} · Hosted by your friend ${host}`;
+    return host === '' ? reason() : t`${reason()} · ${host} hosts`;
   };
   return { title, caption };
 }
@@ -121,16 +126,98 @@ function RecommendedSpaceRow(props: {
   );
 }
 
-/**
- * Recommended spaces below the viewer's own, presentational: renders
- * nothing while there are none. `RecommendedSpacesSection` reads them.
- */
-export function RecommendedSpacesView(props: {
+type Recommendations = {
   readonly spaces: readonly RecommendedSpace[];
-  readonly onHost?: (id: string) => void;
+  readonly onHost?: ((id: string) => void) | undefined;
   readonly loading?: boolean | undefined;
   readonly onJoinSpace: (spaceId: string) => void;
-}): JSX.Element {
+};
+
+function RecommendationRows(props: Recommendations): JSX.Element {
+  return (
+    <Show
+      when={props.spaces.length > 0}
+      fallback={
+        <Empty
+          scope="section"
+          subject="search"
+          title={<Trans>No spaces with friends</Trans>}
+          body={<Trans>Choose All to see the other recommended spaces.</Trans>}
+        />
+      }
+    >
+      <Collection
+        scope="topic"
+        title={<Trans>Recommended spaces</Trans>}
+        summary={
+          <Trans>
+            Counts include only visible members. Select a space to see its host
+            or join to play.
+          </Trans>
+        }
+      >
+        <For each={props.spaces}>
+          {(space) => (
+            <RecommendedSpaceRow
+              space={space}
+              onHost={
+                props.onHost ? () => props.onHost?.(space.hostId) : undefined
+              }
+              onJoin={() => props.onJoinSpace(space.spaceId)}
+            />
+          )}
+        </For>
+      </Collection>
+    </Show>
+  );
+}
+
+type RecommendationFilter = 'all' | 'friends';
+
+function SpaceSuggestions(props: Recommendations): JSX.Element {
+  const { t } = useLingui();
+  const [filter, setFilter] = createSignal<RecommendationFilter>('all');
+  const friends = createMemo(() =>
+    props.spaces.filter(
+      (space) =>
+        space.friendsInsideCount > 0 || space.reason === 'hosted_by_friend'
+    )
+  );
+  const mixed = () =>
+    friends().length > 0 && friends().length < props.spaces.length;
+  const matches = () => (filter() === 'friends' ? friends() : props.spaces);
+  return (
+    <>
+      <Show when={mixed() || filter() === 'friends'}>
+        <Choice<RecommendationFilter>
+          purpose="classification"
+          accessibleName={t`Filter recommended spaces`}
+          options={[
+            {
+              key: 'all',
+              label: t`All (${String(props.spaces.length)})`,
+              testid: 'recommended-spaces-all',
+            },
+            {
+              key: 'friends',
+              label: t`With friends (${String(friends().length)})`,
+              testid: 'recommended-spaces-friends',
+            },
+          ]}
+          value={filter()}
+          change={setFilter}
+        />
+      </Show>
+      <RecommendationRows
+        spaces={matches()}
+        onHost={props.onHost}
+        onJoinSpace={props.onJoinSpace}
+      />
+    </>
+  );
+}
+
+export function RecommendedSpacesView(props: Recommendations): JSX.Element {
   return (
     <Section purpose="directoryPanel" testId="recommended-spaces-section">
       <Show
@@ -148,27 +235,11 @@ export function RecommendedSpacesView(props: {
             />
           }
         >
-          <Collection
-            scope="topic"
-            title={<Trans>Recommended spaces</Trans>}
-            summary={
-              <Trans>Select a space to view its host or join to play.</Trans>
-            }
-          >
-            <For each={props.spaces}>
-              {(space) => (
-                <RecommendedSpaceRow
-                  space={space}
-                  onHost={
-                    props.onHost
-                      ? () => props.onHost?.(space.hostId)
-                      : undefined
-                  }
-                  onJoin={() => props.onJoinSpace(space.spaceId)}
-                />
-              )}
-            </For>
-          </Collection>
+          <SpaceSuggestions
+            spaces={props.spaces}
+            onHost={props.onHost}
+            onJoinSpace={props.onJoinSpace}
+          />
         </Show>
       </Show>
     </Section>
