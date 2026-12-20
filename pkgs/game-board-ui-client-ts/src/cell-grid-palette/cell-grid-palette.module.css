@@ -76,7 +76,7 @@
   }
 }
 @container cell-grid-palette (max-width: 399px) {
-  .label {
+  .palette:not([data-label="always"]) > .label {
     position: absolute;
     width: 1px;
     height: 1px;

@@ -168,7 +168,7 @@ test('storybook integration: co-op robot seats and shared undo live on the same 
   await expect(page.getByText('You · Mover 2')).toBeVisible();
   await expect(page.getByText(/2 moves/)).toBeVisible();
   await page.getByRole('button', { name: 'Undo', exact: true }).tap();
-  await expect(page.getByText(/1 moves/)).toBeVisible();
+  await expect(page.getByText(/1 move ·/)).toBeVisible();
 });
 
 async function dispatchTouchSwipe(

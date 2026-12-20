@@ -107,8 +107,7 @@ test('editor callbacks preserve endpoints on a refused resize and use injected p
   fireEvent.click(f.view.getByRole('button', { name: 'Decrease Columns' }));
   expect(f.definition()).toBe(initial);
   expect(f.view.getByRole('alert').textContent).toContain('Move endpoints');
-  fireEvent.click(f.view.getByRole('button', { name: 'Board tool' }));
-  fireEvent.click(f.view.getByText('New pair'));
+  fireEvent.click(f.view.getByRole('radio', { name: 'New pair' }));
   fireEvent.click(f.view.getByTestId('numberlink-board-cell-1'));
   expect(f.definition()).toBe(initial);
   fireEvent.click(f.view.getByTestId('numberlink-board-cell-4'));
@@ -142,8 +141,7 @@ test('tapping a number selects its pair and moves only that end on the next tap'
 test('endpoint removal keeps the confirmed identity when incoming content changes the selection', () => {
   // regression: numberlink-removal-follows-changed-selection
   const f = editorFixture();
-  fireEvent.click(f.view.getByRole('button', { name: 'Board tool' }));
-  fireEvent.click(f.view.getByText('Erase features'));
+  fireEvent.click(f.view.getByRole('radio', { name: 'Erase' }));
   fireEvent.click(f.view.getByTestId('numberlink-board-cell-0'));
   f.setDefinition(
     JSON.stringify({ ...f.board(), pairs: f.board().pairs.slice(1) })

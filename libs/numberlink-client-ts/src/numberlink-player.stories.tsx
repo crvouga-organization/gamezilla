@@ -106,6 +106,7 @@ const meta = {
     state: progress([]),
     disabled: false,
     onAction: fn(),
+    context: { kind: 'pack', shellOffersWayOn: true },
   },
 } satisfies Meta<typeof NumberlinkPlayer>;
 export default meta;
@@ -221,8 +222,22 @@ export const Disabled: Story = {
   },
 };
 
-/** A puzzle this app cannot open points back to its overview. */
-export const Unreadable: Story = { args: { definition: '{}' } };
+/**
+ * A pack puzzle this app cannot open names the one way out the stage
+ * already offers: Pack overview, under Progress.
+ */
+export const Unreadable: Story = {
+  args: { definition: '{}' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTestId('numberlink-unreadable')).toHaveTextContent(
+      'This puzzle cannot be opened. Choose another from Pack overview.'
+    );
+    await expect(
+      canvas.queryByRole('button', { name: 'More puzzles' })
+    ).toBeNull();
+  },
+};
 
 function movementKey(
   previous: { x: number; y: number },

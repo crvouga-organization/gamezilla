@@ -9,7 +9,7 @@
 
 [data-board-theme="warehouse"][data-size] {
   isolation: isolate;
-  opacity: 1;
+  --board-still-opacity: 1;
   background: transparent;
   box-shadow: none;
   --tile-board-grout: var(--ui-color-game-sokoban-surface);

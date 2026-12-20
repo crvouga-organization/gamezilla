@@ -22,11 +22,18 @@ import {
   createSignal,
   dynamicComponent,
   For,
+  onSettled,
   Show,
 } from 'solid-js';
 import { GameBoardStage } from './game-board-stage/index';
 import { GameScreen } from './game-screen/index';
 import { FixedGameSession } from './game-session-layout/index';
+
+function EditorStartsAtSheetTop(): JSX.Element {
+  let top: HTMLSpanElement | undefined;
+  onSettled(() => top?.scrollIntoView({ block: 'start' }));
+  return <span ref={top} aria-hidden="true" />;
+}
 
 function PuzzleList(props: { pack: RoomPuzzlePack }): JSX.Element {
   const { t } = useLingui();
@@ -64,7 +71,12 @@ function PuzzleList(props: { pack: RoomPuzzlePack }): JSX.Element {
         >
           {(Editor) => {
             const View = Editor();
-            return <View close={close} />;
+            return (
+              <>
+                <EditorStartsAtSheetTop />
+                <View close={close} />
+              </>
+            );
           }}
         </Show>
       </ResponsiveSurface>
@@ -81,6 +93,8 @@ function RoomActions(props: { pack: RoomPuzzlePack }): JSX.Element {
         <Button
           title={playing() ? t`Switch mover` : t`Join`}
           icon={ArrowLeftRightIcon}
+          variant={props.pack.complete && playing() ? 'outline' : 'solid'}
+          intent={props.pack.complete && playing() ? 'neutral' : 'primary'}
           onClick={props.pack.take}
           dataSet={{ testid: 'room-puzzle-seat' }}
         />
