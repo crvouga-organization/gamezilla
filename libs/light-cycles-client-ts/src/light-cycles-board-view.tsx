@@ -307,6 +307,18 @@ function roundReview(props: ArenaProps) {
   return { shown, replay };
 }
 
+function FinalScoring(props: ArenaProps): JSX.Element {
+  return (
+    <Show
+      when={
+        props.state.phase === 'completed' && !isAway(props.board.simulation)
+      }
+    >
+      <ScoringReview state={props.state} testId={props.board.testId} />
+    </Show>
+  );
+}
+
 function Arena(props: ArenaProps): JSX.Element {
   const cues = useGameCuePort();
   const feel: TurnFeel = { cues, asked: new Map() };
@@ -329,6 +341,7 @@ function Arena(props: ArenaProps): JSX.Element {
         phase: props.state.phase,
       }}
       replay={replay()}
+      scoring={<FinalScoring state={props.state} board={props.board} />}
       names={LIGHT_CYCLES_RIDERS}
       controls={controlled()}
       activity={activity()}
@@ -397,16 +410,7 @@ export function LightCyclesBoardView(props: GameBoardProps): JSX.Element {
         </Alert>
       }
     >
-      {(game) => (
-        <>
-          <Arena state={game()} board={props} />
-          <Show
-            when={game().phase === 'completed' && !isAway(props.simulation)}
-          >
-            <ScoringReview state={game()} testId={props.testId} />
-          </Show>
-        </>
-      )}
+      {(game) => <Arena state={game()} board={props} />}
     </Show>
   );
 }
