@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
+import { MULTIPLAYER_GAME_COLUMNS } from '@libs/game-matchmaking-shared-ts/game-state';
 import { MultiplayerGameChanged } from '@libs/game-matchmaking-shared-ts/match-room';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
@@ -133,6 +134,9 @@ test('a search needs no more than thirteen round trips', async () => {
 
 test('searching again publishes the cleared rematch offer at the same move number', async () => {
   const { publications } = await findInWaves(true);
+  expect(Object.keys(publications[0]).sort()).toEqual(
+    [...MULTIPLAYER_GAME_COLUMNS].sort()
+  );
   expect(publications).toMatchObject([
     {
       id: 'drawn',

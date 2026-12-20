@@ -18,7 +18,7 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { asKeywordRecord } from '@pkgs/keyword-shared-ts/keyword';
 import { SearchCommands } from '@pkgs/matchmaking-sql-shared-ts/search-commands';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
-import sql, { idents } from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import {
@@ -27,7 +27,7 @@ import {
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { MultiplayerGameRepository } from './game-repository';
-import { MULTIPLAYER_GAME_COLUMNS, type MultiplayerGame } from './game-state';
+import type { MultiplayerGame } from './game-state';
 import type { MatchChoice } from './match-choice';
 import { offeredMatchChoices } from './match-choice';
 import {
@@ -81,12 +81,12 @@ async function isAlreadyLooking(ctx: MutationCtx): Promise<boolean> {
 }
 
 async function endRematchOffer(ctx: MutationCtx, iso: string): Promise<void> {
-  const ended =
+  const updatedGames =
     await ctx.tx.query(sql<MultiplayerGame>`UPDATE chess_multiplayer_games SET rematch_offer_by = ${''}, rematch_votes = ${null}, updated_at = ${iso}
     WHERE id IN (SELECT game_id FROM chess_multiplayer_players WHERE owner_id = ${ctx.env.actorId} AND deleted_at IS NULL)
       AND (rematch_offer_by <> ${''} OR rematch_votes IS NOT NULL) AND deleted_at IS NULL
-    RETURNING ${idents(MULTIPLAYER_GAME_COLUMNS)}`);
-  await Promise.all(ended.map((game) => publishMatchGame(ctx, game)));
+    RETURNING *`);
+  await Promise.all(updatedGames.map((game) => publishMatchGame(ctx, game)));
 }
 
 async function searchedRatingFor(
