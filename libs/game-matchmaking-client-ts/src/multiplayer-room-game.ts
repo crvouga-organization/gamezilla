@@ -55,6 +55,8 @@ export function withRoom(
       delete defined['setup_ready'];
       delete defined['clock_at_ms'];
     }
+    delete defined['paused_at_ms'];
+    if (row.clock_at_ms !== null) delete defined['clock_at_ms'];
     delete defined['draw_offer_by'];
     delete defined['draw_votes'];
     delete defined['rematch_offer_by'];

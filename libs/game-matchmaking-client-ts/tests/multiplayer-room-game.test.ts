@@ -158,3 +158,21 @@ test('a room at the same move cannot undo synchronized decisions or setup progre
   ).toBe('bob');
   expect(withRoom(row, { ...room, revision: 1 }).draw_offer_by).toBeNull();
 });
+
+test('a room at the same move preserves synchronized pauses and resumed clock time', () => {
+  const row = {
+    ...MATCH,
+    outcome: 'ongoing' as const,
+    clock_at_ms: 100,
+    paused_at_ms: 200,
+  };
+  const playing = { ...liveRoom(row.id, row.revision), clock_at_ms: 100 };
+  expect(withRoom(row, playing).paused_at_ms).toBe(200);
+  const resumed = { ...row, paused_at_ms: null, clock_at_ms: 400 };
+  const paused = { ...playing, paused_at_ms: 200 };
+  expect(withRoom(resumed, paused).paused_at_ms).toBeNull();
+  expect(withRoom(resumed, playing).clock_at_ms).toBe(400);
+  const next = { ...playing, revision: row.revision + 1, clock_at_ms: 600 };
+  expect(withRoom(row, next).paused_at_ms).toBeNull();
+  expect(withRoom(row, next).clock_at_ms).toBe(600);
+});
