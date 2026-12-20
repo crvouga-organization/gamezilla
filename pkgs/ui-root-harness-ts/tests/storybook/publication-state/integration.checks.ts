@@ -41,9 +41,10 @@ for (const width of [390, 768, 1440]) {
       await expect(repeat).toHaveAccessibleName(sample.action);
       await expect(repeat).toBeEnabled();
       await expect(
-        page.getByText('Ready: publish to share it with everyone who plays.', {
-          exact: true,
-        })
+        page.getByText(
+          'Ready: publish to share it with everyone who plays. You can publish a new edition or withdraw it later.',
+          { exact: true }
+        )
       ).toHaveCount(0);
       if (sample.story === 'published') {
         await expect(page.getByTestId('content-view-publication')).toHaveCount(

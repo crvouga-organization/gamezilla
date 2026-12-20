@@ -58,6 +58,11 @@ export type PublicationStepsProps = {
   readonly publishNote?: JSX.Element | undefined;
   /** The server refused the last publication: correcting it comes first. */
   readonly refused?: boolean | undefined;
+  /**
+   * What the last check or the refusal found, with the ways to correct
+   * it: said right under the lead, before the steps.
+   */
+  readonly finding?: JSX.Element;
 };
 
 function correctionFirst(props: PublicationStepsProps): boolean {
@@ -109,7 +114,7 @@ function NextLine(props: {
     )
       return '';
     if (props.publication.next === 'publish')
-      return t`Ready: publish to share it with everyone who plays.`;
+      return t`Ready: publish to share it with everyone who plays. You can publish a new edition or withdraw it later.`;
     return props.publication.validation === 'invalid'
       ? t`Next: make the changes it needs, then validate again.`
       : t`Next: validate the draft, then publish it.`;
@@ -421,6 +426,7 @@ export function PublicationSteps(props: PublicationStepsProps): JSX.Element {
           <NextLine publication={props} />
         </Show>
       }
+      finding={props.finding}
       testId="content-publication-steps"
     />
   );

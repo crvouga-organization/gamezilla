@@ -288,7 +288,14 @@ function PackOrder(props: {
         scope="topic"
         title={<Trans>Puzzles in this pack</Trans>}
         dataSet={{ testid: 'content-pack-order' }}
-        note={<Trans>Use the row menu to reorder or remove a puzzle.</Trans>}
+        note={
+          <Show when={props.pack.count > 0}>
+            <Trans>
+              Solvers play them in this order. Open a puzzle to edit it; use its
+              menu to move or remove it.
+            </Trans>
+          </Show>
+        }
       >
         <Show
           when={props.pack.count > 0}

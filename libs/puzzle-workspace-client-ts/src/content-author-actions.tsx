@@ -33,6 +33,20 @@ function useStandingValue(): (standing: ContentBuilderStanding) => string {
   };
 }
 
+function useStandingLine(): (view: View) => string {
+  const { t } = useLingui();
+  const standing = useStandingValue();
+  return (view) => {
+    if (view.save.error !== null)
+      return t`Not saved yet. Your changes are still here.`;
+    if (view.conflicted)
+      return t`Two copies of this draft exist. Choose one to keep working from.`;
+    if (view.refused === true)
+      return t`Did not go ahead. Correct the draft, then publish again.`;
+    return standing(view.standing);
+  };
+}
+
 function NextButton(props: {
   title: string;
   testid: string;
@@ -48,36 +62,31 @@ function NextButton(props: {
   );
 }
 
-function PublishNext(props: {
-  view: View;
-  title: string;
-  quiet?: boolean;
-}): JSX.Element {
+function PublishNext(props: { view: View; title: string }): JSX.Element {
   return (
-    <Show
-      when={props.quiet !== true}
-      fallback={
-        <Action
-          scope="workflow"
-          purpose="alternative"
-          label={props.title}
-          task="send"
-          run={() => props.view.onOpen({ screen: 'publish' })}
-          dataSet={{ testid: 'content-open-publish' }}
-        />
-      }
-    >
-      <NextButton
-        title={props.title}
-        testid="content-open-publish"
-        onPress={() => props.view.onOpen({ screen: 'publish' })}
-      />
-    </Show>
+    <NextButton
+      title={props.title}
+      testid="content-open-publish"
+      onPress={() => props.view.onOpen({ screen: 'publish' })}
+    />
   );
 }
 
 function waitingPuzzle(standing: View['standing']): string {
   return standing.kind === 'puzzles' ? (standing.waiting[0] ?? '') : '';
+}
+
+function SaveAgain(props: { view: View }): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Action
+      scope="workflow"
+      purpose="alternative"
+      label={t`Save again`}
+      run={() => props.view.onSaveAgain()}
+      dataSet={{ testid: 'content-author-save-again' }}
+    />
+  );
 }
 
 function NextStep(props: { view: View }): JSX.Element {
@@ -93,11 +102,9 @@ function NextStep(props: { view: View }): JSX.Element {
     return current.kind === 'published' && current.current;
   };
   return (
-    <Switch
-      fallback={<PublishNext view={props.view} title={t`Publish`} quiet />}
-    >
+    <Switch>
       <Match when={props.view.save.error !== null}>
-        <PublishNext view={props.view} title={t`Publish`} quiet />
+        <SaveAgain view={props.view} />
       </Match>
       <Match when={props.view.conflicted}>
         <NextButton
@@ -139,54 +146,63 @@ function NextStep(props: { view: View }): JSX.Element {
   );
 }
 
-function leadsElsewhere(view: View): boolean {
-  if (view.save.error !== null) return false;
-  const standing = view.standing;
+function nextOpensPublishing(view: View): boolean {
+  if (view.save.error !== null || view.conflicted) return false;
+  const kind = view.standing.kind;
+  return kind === 'playtest' || kind === 'validate' || kind === 'publish';
+}
+
+/**
+ * The builder's looks at the draft, small tools beside undo and redo in
+ * the bar under the board: the draft as a solver sees it, its kept
+ * copies, and the way to checking and publishing whenever the next step
+ * leads somewhere else.
+ */
+export function ContentAuthorTools(props: { view: View }): JSX.Element {
+  const { t } = useLingui();
   return (
-    view.conflicted ||
-    standing.kind === 'puzzles' ||
-    (standing.kind === 'published' && standing.current)
+    <Section purpose="commands">
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={t`Preview`}
+        disabled={props.view.disabled || props.view.previewable === false}
+        run={() => props.view.onOpen({ screen: 'preview', puzzleId: null })}
+        dataSet={{ testid: 'content-preview' }}
+      />
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={t`Copies (${props.view.copies ?? 0})`}
+        run={() => props.view.onOpen({ screen: 'copies' })}
+        dataSet={{ testid: 'content-open-copies' }}
+      />
+      <Show when={!nextOpensPublishing(props.view)}>
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Publish`}
+          run={() => props.view.onOpen({ screen: 'publish' })}
+          dataSet={{ testid: 'content-open-publish' }}
+        />
+      </Show>
+    </Section>
   );
 }
 
 /**
- * The builder's own commands, in the bar under the board beside undo and
- * redo: a look at the draft as a solver sees it, its kept copies, and the
- * one next step toward publishing as the bar's only filled command.
+ * Where the draft stands on its way to being published, said in words,
+ * then the one next step as the bar's only filled command. A failed save
+ * or a second copy of the draft comes before any step toward publishing.
  */
-export function ContentAuthorActions(props: { view: View }): JSX.Element {
-  const { t } = useLingui();
-  const standing = useStandingValue();
+export function ContentAuthorNext(props: { view: View }): JSX.Element {
+  const line = useStandingLine();
   return (
-    <Section purpose="actions">
-      <Section purpose="commands">
-        <Action
-          scope="workflow"
-          purpose="alternative"
-          label={t`Preview`}
-          task="reveal"
-          disabled={props.view.disabled || props.view.previewable === false}
-          run={() => props.view.onOpen({ screen: 'preview', puzzleId: null })}
-          dataSet={{ testid: 'content-preview' }}
-        />
-        <Action
-          scope="workflow"
-          purpose="alternative"
-          label={t`Copies (${props.view.copies ?? 0})`}
-          task="copy"
-          run={() => props.view.onOpen({ screen: 'copies' })}
-          dataSet={{ testid: 'content-open-copies' }}
-        />
-        <Show when={leadsElsewhere(props.view)}>
-          <PublishNext view={props.view} title={t`Publish`} quiet />
-        </Show>
-        <NextStep view={props.view} />
-      </Section>
+    <>
       <Phrase purpose="metadata" testId="content-author-standing">
-        {props.view.refused === true
-          ? t`Did not go ahead. Correct the draft, then publish again.`
-          : standing(props.view.standing)}
+        {line(props.view)}
       </Phrase>
-    </Section>
+      <NextStep view={props.view} />
+    </>
   );
 }

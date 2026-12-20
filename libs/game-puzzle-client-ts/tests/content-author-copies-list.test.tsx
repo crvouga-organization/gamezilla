@@ -7,7 +7,7 @@ import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
 
-test('each copy says where it was kept, its check and its details', () => {
+test('what choosing does comes first; each copy says where it was saved, its check and its details', () => {
   const chosen: string[] = [];
   renderWithI18n(() => (
     <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
@@ -36,12 +36,22 @@ test('each copy says where it was kept, its check and its details', () => {
       />
     </TaskContext>
   ));
+  const explanation = screen.getByTestId('content-copies-explanation');
+  expect(explanation.textContent).toContain('Nothing is deleted');
+  expect(
+    explanation.compareDocumentPosition(
+      screen.getByTestId('content-use-copy-a')
+    ) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
   expect(screen.getByTestId('content-use-copy-a').textContent).toBe(
-    'Count to sevenEditing now · Kept on this device · not checked yetEasy · Reach seven.'
+    'Count to sevenEditing now · Saved on this device · not checked yetEasy · Reach seven.'
   );
   expect(screen.getByTestId('content-use-copy-b').textContent).toBe(
-    'Untitled draftKept from another device · passed its checkUse copy'
+    'Untitled draftSaved on another device · passed its checkUse copy'
   );
+  expect(
+    screen.getByRole('button', { name: 'Use copy: Untitled draft' })
+  ).toBeDefined();
   fireEvent.click(screen.getByTestId('content-use-copy-b'));
   expect(chosen).toEqual(['b']);
 });

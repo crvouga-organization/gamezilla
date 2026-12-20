@@ -29,6 +29,25 @@ type Story = StoryObj<typeof meta>;
 /** The draft's kept copies, the one being edited marked. */
 export const Copies: Story = {};
 
+/**
+ * A new draft has one copy, the one being edited: said so, with nothing
+ * to choose yet.
+ */
+export const OnlyCopy: Story = {
+  render: (args) =>
+    renderAuthorStory(args, {
+      slots: () => ({
+        keptCopies: <StoryCopies copies={STORY_COPIES.slice(0, 1)} />,
+      }),
+    }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('content-copies-explanation')
+    ).toHaveTextContent('This is the only copy so far.');
+  },
+};
+
 /** Another device kept a different copy: choosing one comes first. */
 export const Conflicted: Story = { args: { conflicted: true } };
 
