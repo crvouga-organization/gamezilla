@@ -177,6 +177,7 @@ async function openRequestSqlClient(
         timerBackoff({
           setTimeout: (fn, ms) => options.timers.setTimeout(fn, ms),
           random: options.random,
+          now: options.clock.now,
         })
       )
     )

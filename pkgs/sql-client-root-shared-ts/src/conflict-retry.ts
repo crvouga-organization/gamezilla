@@ -12,6 +12,7 @@ const MAX_BACKOFF_MS = 400;
 export type ConflictBackoff = {
   readonly wait: (ms: number) => Promise<void>;
   readonly random: () => number;
+  readonly now?: () => number;
 };
 
 export function backoffWindowMs(attempt: number): number {
@@ -29,14 +30,19 @@ export async function withConflictRetry<T>(
   backoff?: ConflictBackoff
 ): Promise<T> {
   for (let attempt = 1; attempt < CONFLICT_RETRY_ATTEMPTS; attempt += 1) {
+    const started = backoff?.now?.();
     try {
       return await work();
     } catch (error) {
       if (!isTransientConflict(error)) throw error;
-      if (backoff !== undefined)
-        await backoff.wait(
-          Math.floor(backoff.random() * backoffWindowMs(attempt))
-        );
+      if (backoff !== undefined) {
+        const elapsed =
+          started === undefined
+            ? 0
+            : Math.max(0, (backoff.now?.() ?? started) - started);
+        const jitter = Math.floor(backoff.random() * backoffWindowMs(attempt));
+        await backoff.wait(Math.min(MAX_BACKOFF_MS, elapsed + jitter));
+      }
     }
   }
   return work();
@@ -83,6 +89,7 @@ export function retryingConflicts(
 export function timerBackoff(input: {
   readonly setTimeout: (fn: () => void, ms: number) => unknown;
   readonly random: () => number;
+  readonly now?: () => number;
 }): ConflictBackoff {
   return {
     wait: (ms) =>
@@ -90,5 +97,6 @@ export function timerBackoff(input: {
         input.setTimeout(resolve, ms);
       }),
     random: input.random,
+    ...(input.now && { now: input.now }),
   };
 }
