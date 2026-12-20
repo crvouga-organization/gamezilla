@@ -136,8 +136,9 @@ for (const button of promotion.querySelectorAll('button')) {
   });
 }
 element('undo').addEventListener('click', () => {
-  game.undo();
+  const restored = game.undo();
   paint();
+  if (restored) cells[SQUARES.indexOf(restored)]?.button.focus();
 });
 element('computer').addEventListener('click', () => requestGame(true));
 element('together').addEventListener('click', () => requestGame(false));

@@ -69,10 +69,10 @@ export class LocalGame {
     if (move) this.commit(move);
   }
 
-  undo(): void {
+  undo(): Square | undefined {
     this.clear();
     if (this.computer && this.chess.turn() === 'w') this.chess.undo();
-    this.chess.undo();
+    return this.chess.undo()?.from;
   }
 
   status(): string {
