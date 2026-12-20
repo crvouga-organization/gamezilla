@@ -39,7 +39,7 @@ test('an unreviewed seat has no accuracy score, even when its opponent scored 10
       <ReviewReport sides={sides} />
     </ThemeProvider>
   ));
-  expect(view.getByTestId('review-accuracy-white').textContent).toBe('100.0');
+  expect(view.getByTestId('review-accuracy-white').textContent).toBe('100.0%');
   expect(view.getByTestId('review-accuracy-black').textContent).toBe('—');
   expect(view.queryByRole('button')).toBeNull();
   view.unmount();

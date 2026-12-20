@@ -24,6 +24,9 @@ export function chessPositionDraw(position: string): string | null {
   if (board.isInsufficientMaterial()) return 'insufficient material';
   return board.isDrawByFiftyMoves() ? 'fifty moves' : null;
 }
+export function chessPositionInCheck(position: string): boolean {
+  return validateFen(position).ok && new Chess(position).inCheck();
+}
 function legalActions(board: Chess): readonly string[] {
   return board
     .moves({ verbose: true })

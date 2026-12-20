@@ -34,6 +34,7 @@ import {
 import {
   expectQuoridorSpatialArea,
   expectQuoridorWallPreview,
+  playQuoridorWallChoice,
 } from './quoridor-wall-preview.example';
 
 function hill(actions: readonly string[]): string {
@@ -172,6 +173,12 @@ export const PreciseWallPreview: Story = {
   args: { position: hill(['e2', 'a4', 'e8', 'i6']) },
   render: renderHillJourney,
   play: ({ canvasElement }) => playHillWallPreview(canvasElement),
+};
+
+/** With four seats around it, the board still leaves room for the pawn-or-wall choice and the wall decision. */
+export const ChooseWallThenPlace: Story = {
+  render: renderHillJourney,
+  play: ({ canvasElement }) => playQuoridorWallChoice(canvasElement),
 };
 
 /** The four-player board offers the same keyboard proposal cancellation. */

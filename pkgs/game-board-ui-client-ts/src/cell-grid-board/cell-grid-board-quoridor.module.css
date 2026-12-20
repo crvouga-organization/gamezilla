@@ -256,6 +256,17 @@
   [data-game-fixed="true"] [data-quoridor-access] + [data-quoridor-notes] {
     min-block-size: calc(var(--quoridor-tool-room) - var(--ui-space-1));
   }
+  [data-game-fixed="true"]
+    [data-quoridor-turn]
+    + [data-quoridor-access]
+    + [data-quoridor-notes] {
+    min-block-size: calc(
+      var(--quoridor-tool-room) -
+      var(--quoridor-turn-room) -
+      var(--ui-space-1) *
+      2
+    );
+  }
   [data-quoridor-mode]:has(> [data-quoridor-coordinates]) {
     position: relative;
     display: grid;
@@ -350,9 +361,12 @@
     [data-game-board-stage]
     [data-quoridor-surface]:not(:has(~ [data-quoridor-tools] [aria-pressed])) {
     --quoridor-tool-room: calc(
-      var(
-        --game-guidance-room,
-        calc((var(--ui-control-size-md) + var(--ui-space-1)) * 2)
+      max(
+        var(
+          --game-guidance-room,
+          calc((var(--ui-control-size-md) + var(--ui-space-1)) * 2)
+        ),
+        var(--quoridor-turn-room, 0px)
       ) +
       var(--quoridor-route-room, 0px)
     );

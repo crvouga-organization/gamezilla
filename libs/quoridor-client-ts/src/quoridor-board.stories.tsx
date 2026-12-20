@@ -38,6 +38,9 @@ import { QuoridorStudy } from './quoridor-trials';
 import {
   expectQuoridorSpatialArea,
   expectQuoridorWallPreview,
+  playQuoridorPawnRefusal,
+  playQuoridorWallChoice,
+  playQuoridorWallRefusal,
 } from './quoridor-wall-preview.example';
 
 function classic(actions: string): string {
@@ -432,6 +435,30 @@ export const RotateWallPreview: Story = {
 
 /** A live opening position for native pawn, wall and navigation gestures. */
 export const DirectManipulation: Story = { render: renderClassicJourney };
+
+/** Place wall is chosen under the board; a press inside a square snaps to its nearest gap, and the wall is turned before it is placed. */
+export const ChooseWallThenPlace: Story = {
+  render: quoridorJourney({
+    presentation: quoridorGameClient.presentation,
+    sides: TWO_PLAYER_SIDES,
+    reason: 'opposite row reached',
+    seat: 'turn',
+  }),
+  play: ({ canvasElement }) => playQuoridorWallChoice(canvasElement),
+};
+
+/** A wall that would cross e5h stays drawn as refused: the reason sits on the board and Place wall is off. */
+export const WallRefusedOnTheBoard: Story = {
+  args: { position: classic('e5h e8') },
+  render: renderClassicJourney,
+  play: ({ canvasElement }) => playQuoridorWallRefusal(canvasElement),
+};
+
+/** A press on a square the pawn cannot reach is answered on the board. */
+export const PawnRefusedOnTheBoard: Story = {
+  render: renderClassicJourney,
+  play: ({ canvasElement }) => playQuoridorPawnRefusal(canvasElement),
+};
 
 export const WinningJump: Story = {
   args: { position: encodeQuoridor(trialStart('classic', 'finish')) },

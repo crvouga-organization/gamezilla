@@ -169,6 +169,7 @@ function usePositionHost(props: SurfaceProps) {
       props.interactive,
       props.tool,
       props.direct,
+      props.reach,
     ],
     () => controls?.cancel()
   );

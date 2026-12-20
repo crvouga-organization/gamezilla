@@ -73,6 +73,8 @@ export const Phases: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
     await expect(await canvas.findByText('Middlegame')).toBeVisible();
-    await expect(await canvas.findByText('Avg. centipawn loss')).toBeVisible();
+    await expect(
+      await canvas.findByText('Avg. pawns lost per move')
+    ).toBeVisible();
   },
 };

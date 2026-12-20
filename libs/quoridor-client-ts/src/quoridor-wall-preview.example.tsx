@@ -1,4 +1,4 @@
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import {
   expectQuoridorTargetVisible,
   expectQuoridorWorkingArea,
@@ -56,4 +56,114 @@ export async function expectQuoridorWallPreview(
   const style = view.getComputedStyle(bar, '::after');
   const long = Math.max(parseFloat(style.width), parseFloat(style.height));
   await expect(long).toBeGreaterThan(bar.getBoundingClientRect().width * 2);
+}
+
+const BOARD = 'game-session-board';
+
+type Spot = { readonly cell: string; readonly x: number; readonly y: number };
+
+async function tapQuoridorSquare(canvasElement: HTMLElement, spot: Spot) {
+  const target = within(canvasElement)
+    .getByTestId(BOARD)
+    .querySelector<HTMLElement>(`[data-cell="${spot.cell}"]`);
+  if (!target) throw new Error(`The board has no square ${spot.cell}`);
+  const bounds = target.getBoundingClientRect();
+  const coords = {
+    clientX: bounds.left + bounds.width * spot.x,
+    clientY: bounds.top + bounds.height * spot.y,
+  };
+  await userEvent.pointer([
+    { target, keys: '[TouchA>]', coords },
+    { target, keys: '[/TouchA]', coords },
+  ]);
+}
+
+async function expectTurnChoice(canvasElement: HTMLElement, wall: boolean) {
+  const canvas = within(canvasElement);
+  const move = await canvas.findByTestId(`${BOARD}-turn-move`);
+  const place = canvas.getByTestId(`${BOARD}-turn-wall`);
+  await expect(move).toHaveAttribute('aria-pressed', String(!wall));
+  await expect(place).toHaveAttribute('aria-pressed', String(wall));
+  await expect(move.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+    canvas.getByTestId(BOARD).getBoundingClientRect().bottom
+  );
+  for (const choice of [move, place]) await expectQuoridorTargetVisible(choice);
+}
+
+async function expectWallDecision(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  const board = canvas.getByTestId(BOARD).getBoundingClientRect();
+  for (const id of ['wall-rotate', 'wall-cancel', 'wall-commit']) {
+    const control = await canvas.findByTestId(`${BOARD}-${id}`);
+    await expectQuoridorTargetVisible(control);
+    await expect(control.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      board.bottom
+    );
+  }
+  await expect(canvasElement.querySelector('[data-preview-wall]')).not.toBe(
+    null
+  );
+}
+
+export async function playQuoridorWallChoice(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  await expectTurnChoice(canvasElement, false);
+  const top = canvas.getByTestId(BOARD).getBoundingClientRect().top;
+  await userEvent.click(canvas.getByTestId(`${BOARD}-turn-wall`));
+  await expectTurnChoice(canvasElement, true);
+  await tapQuoridorSquare(canvasElement, { cell: 'g6', x: 0.5, y: 0.1 });
+  await expectWallDecision(canvasElement);
+  await userEvent.click(canvas.getByTestId(`${BOARD}-wall-cancel`));
+  await expect(canvasElement.querySelector('[data-preview-wall]')).toBe(null);
+  await expectTurnChoice(canvasElement, true);
+  await tapQuoridorSquare(canvasElement, { cell: 'c3', x: 0.8, y: 0.3 });
+  await expectWallDecision(canvasElement);
+  await expect(canvas.getByTestId(`${BOARD}-action-c3v`)).toHaveAttribute(
+    'data-preview-edge-right',
+    'true'
+  );
+  await expect(canvas.getByTestId(BOARD).getBoundingClientRect().top).toBe(top);
+  await userEvent.click(canvas.getByTestId(`${BOARD}-wall-rotate`));
+  await expect(canvas.getByTestId(`${BOARD}-action-c3h`)).toHaveAttribute(
+    'data-preview-edge-top',
+    'true'
+  );
+  await expect(canvas.getByTestId(`${BOARD}-action-c3h`)).toHaveAttribute(
+    'data-edge-top',
+    'false'
+  );
+  await userEvent.click(canvas.getByTestId(`${BOARD}-wall-commit`));
+  await expect(await canvas.findByTestId(`${BOARD}-action-c3`)).toHaveAttribute(
+    'data-edge-top',
+    'true'
+  );
+}
+
+async function expectBoardNotice(canvasElement: HTMLElement, words: string) {
+  const notice = canvasElement.querySelector('[data-quoridor-notice]');
+  if (!notice) throw new Error('The board shows no refusal');
+  await expect(notice).toHaveTextContent(words);
+  const board = within(canvasElement).getByTestId(BOARD);
+  const bounds = notice.getBoundingClientRect();
+  const frame = board.getBoundingClientRect();
+  await expect(bounds.height).toBeGreaterThan(0);
+  await expect(bounds.top).toBeGreaterThanOrEqual(frame.top);
+  await expect(bounds.bottom).toBeLessThanOrEqual(frame.bottom);
+  await expect(bounds.left).toBeGreaterThanOrEqual(frame.left);
+  await expect(bounds.right).toBeLessThanOrEqual(frame.right);
+}
+
+export async function playQuoridorWallRefusal(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  await userEvent.click(await canvas.findByTestId(`${BOARD}-turn-wall`));
+  await tapQuoridorSquare(canvasElement, { cell: 'e5', x: 0.95, y: 0.2 });
+  await expectWallDecision(canvasElement);
+  await expect(canvas.getByTestId(`${BOARD}-wall-commit`)).toBeDisabled();
+  await expectBoardNotice(canvasElement, 'crosses another wall');
+}
+
+export async function playQuoridorPawnRefusal(canvasElement: HTMLElement) {
+  await expectTurnChoice(canvasElement, false);
+  await tapQuoridorSquare(canvasElement, { cell: 'e5', x: 0.5, y: 0.5 });
+  await expectBoardNotice(canvasElement, 'Move to a marked square.');
 }

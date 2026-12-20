@@ -42,40 +42,7 @@
 }
 
 .count {
-  color: var(--grade-color);
-  &[data-grade="brilliant"] {
-    --grade-color: var(--ui-color-move-brilliant);
-  }
-  &[data-grade="great"] {
-    --grade-color: var(--ui-color-move-great);
-  }
-  &[data-grade="best"] {
-    --grade-color: var(--ui-color-move-best);
-  }
-  &[data-grade="excellent"] {
-    --grade-color: var(--ui-color-move-excellent);
-  }
-  &[data-grade="good"] {
-    --grade-color: var(--ui-color-move-good);
-  }
-  &[data-grade="book"] {
-    --grade-color: var(--ui-color-move-book);
-  }
-  &[data-grade="forced"] {
-    --grade-color: var(--ui-color-move-forced);
-  }
-  &[data-grade="inaccuracy"] {
-    --grade-color: var(--ui-color-move-inaccuracy);
-  }
-  &[data-grade="mistake"] {
-    --grade-color: var(--ui-color-move-mistake);
-  }
-  &[data-grade="miss"] {
-    --grade-color: var(--ui-color-move-miss);
-  }
-  &[data-grade="blunder"] {
-    --grade-color: var(--ui-color-move-blunder);
-  }
+  color: var(--ui-color-text-primary);
 }
 
 .none {
