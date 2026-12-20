@@ -1,4 +1,6 @@
-export type Cell = { readonly x: number; readonly y: number };
+import type { DeadlockCell } from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
+
+export type Cell = DeadlockCell;
 
 export const SOKOBAN_SQUARES = ['wall', 'floor', 'goal', 'outside'] as const;
 export type SokobanSquare = (typeof SOKOBAN_SQUARES)[number];

@@ -1,8 +1,18 @@
 {
   "ignoreIssues": {
-    "**/*.stories.{ts,tsx}": ["exports"]
+    "**/*.stories.{ts,tsx}": ["exports"],
+    "apps/review-harness-ts/types/*.d.ts": ["exports"]
   },
   "workspaces": {
+    "apps/harness-ts": {
+      "entry": ["tests/walkthroughs/*-smoke.ts"]
+    },
+    "apps/product-ts": {
+      "entry": ["scripts/isolated-browser-stack.ts", "tests/steps/*.steps.ts"]
+    },
+    "apps/review-harness-ts": {
+      "entry": ["types/*.d.ts"]
+    },
     "pkgs/ui-root-harness-ts": {
       "playwright": false,
       "entry": [

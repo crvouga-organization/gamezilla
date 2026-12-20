@@ -21,7 +21,7 @@ import styles from './cell-grid-board.module.css';
 import battleship from './cell-grid-board-battleship.module.css';
 import quoridor from './cell-grid-board-quoridor.module.css';
 import { CellGlyph } from './glyph';
-import type { CellGridCell, CellGridTone } from './types';
+import type { CellGridCell, CellGridEdge, CellGridTone } from './types';
 
 export type {
   CellGridCell,
@@ -237,6 +237,13 @@ type CellButtonProps = {
   onKey: (event: KeyboardEvent, index: number) => void;
 };
 
+function hasEdge(
+  edges: readonly CellGridEdge[] | undefined,
+  edge: CellGridEdge
+) {
+  return String(edges?.includes(edge) === true);
+}
+
 function CellButton(props: CellButtonProps): JSX.Element {
   const cell = createMemo(() => props.board.cells[props.index]);
   const id = () => cell()?.id ?? '';
@@ -262,22 +269,14 @@ function CellButton(props: CellButtonProps): JSX.Element {
       data-identity={cell()?.identity}
       data-wall={cell()?.wall}
       data-preview-wall={cell()?.previewWall}
-      data-edge-top={String(cell()?.edges?.includes('top') === true)}
-      data-edge-right={String(cell()?.edges?.includes('right') === true)}
-      data-edge-bottom={String(cell()?.edges?.includes('bottom') === true)}
-      data-edge-left={String(cell()?.edges?.includes('left') === true)}
-      data-preview-edge-top={String(
-        cell()?.previewEdges?.includes('top') === true
-      )}
-      data-preview-edge-right={String(
-        cell()?.previewEdges?.includes('right') === true
-      )}
-      data-preview-edge-bottom={String(
-        cell()?.previewEdges?.includes('bottom') === true
-      )}
-      data-preview-edge-left={String(
-        cell()?.previewEdges?.includes('left') === true
-      )}
+      data-edge-top={hasEdge(cell()?.edges, 'top')}
+      data-edge-right={hasEdge(cell()?.edges, 'right')}
+      data-edge-bottom={hasEdge(cell()?.edges, 'bottom')}
+      data-edge-left={hasEdge(cell()?.edges, 'left')}
+      data-preview-edge-top={hasEdge(cell()?.previewEdges, 'top')}
+      data-preview-edge-right={hasEdge(cell()?.previewEdges, 'right')}
+      data-preview-edge-bottom={hasEdge(cell()?.previewEdges, 'bottom')}
+      data-preview-edge-left={hasEdge(cell()?.previewEdges, 'left')}
       aria-label={cell()?.label}
       aria-disabled={ariaBoolean(cell()?.enabled !== true)}
       tabindex={props.focusable ? 0 : -1}

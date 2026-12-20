@@ -21,7 +21,7 @@ function readSource(path: string) {
   return readFileSync(resolve(root, path), 'utf8');
 }
 
-export function changedSince(run: Manifest, v: Version) {
+function changedSince(run: Manifest, v: Version) {
   return changedFiles(run.version, v).filter((p) => affects(run.scenario, p));
 }
 function gap(
