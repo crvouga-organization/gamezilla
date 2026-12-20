@@ -30,6 +30,12 @@ function hasMoveClock(record: GameHistoryRecord) {
   );
 }
 
+function alignedAction(record: GameHistoryRecord, index: number) {
+  const action = record.moves[index]?.action;
+  if (!action || (record.matched && !record.actions)) return true;
+  return record.actions?.[index] === action;
+}
+
 export function replayTime(
   record: GameHistoryRecord,
   index: number
@@ -43,9 +49,7 @@ export function replayTime(
   )
     return;
   if (!valid(time.spentMs) || !valid(time.remainingMs)) return;
-  const move = record.moves[index];
-  if (move?.action && record.actions?.[index] !== move.action) return;
-  return time;
+  return alignedAction(record, index) ? time : undefined;
 }
 
 export function clockText(value: number, precise = false) {

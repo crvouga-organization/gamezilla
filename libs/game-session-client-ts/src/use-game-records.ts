@@ -9,6 +9,7 @@ import {
   multiplayerSides,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { timeControlOf } from '@libs/game-matchmaking-shared-ts/time-control';
+import { decodeTurnTimes } from '@libs/game-matchmaking-shared-ts/turn-times';
 import {
   GameSessionHandsAttr,
   ownGameSessionHand,
@@ -87,6 +88,7 @@ function finishedSessionsOnly(sessions: GameSessions): GameSessions {
 }
 
 type FinishedMatch = MultiplayerGame & {
+  readonly turn_times?: string | null;
   readonly created_at?: string | null;
   readonly updated_at?: string | null;
 };
@@ -275,6 +277,15 @@ export function newestFirst<T extends { readonly endedAt: string | null }>(
 
 type OwnedRow = { readonly game_id: string };
 
+function matchedMoves(game: FinishedMatch, rules: GamePositionRules) {
+  const moves = isTurnRules(rules) ? rules.moves(game.fen, game.pgn, []) : [];
+  const turnTimes =
+    moves.length === game.revision
+      ? decodeTurnTimes(game.turn_times, moves.length)
+      : undefined;
+  return { moves, turnTimes };
+}
+
 function matchedRecords(
   matches: readonly FinishedMatch[],
   context: {
@@ -301,9 +312,7 @@ function matchedRecords(
       })),
       ...matchedResult(g),
       reason: g.reason ?? '',
-      moves: isTurnRules(context.gameRules)
-        ? context.gameRules.moves(g.fen, g.pgn, [])
-        : [],
+      ...matchedMoves(g, context.gameRules),
       setup: context.setups.find((row) => row.game_id === g.id)?.setup ?? null,
       hand: context.hands.find((row) => row.game_id === g.id)?.hand ?? null,
       endedAt: g.updated_at ?? null,

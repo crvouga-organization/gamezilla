@@ -8,7 +8,7 @@ import type {
   GameHistoryRow,
   GameHistoryScreenViewProps,
 } from './game-history-screen-view';
-import { personalGame } from './history-explorer';
+import { HistoryTimeTrends, rankedTurns } from './history-time-trends';
 import { clockText, replayTime } from './replay-time';
 import type { GameHistoryRecord } from './use-game-records';
 
@@ -27,28 +27,12 @@ export function longestOwnTurn(
   return best;
 }
 
-function ranked(rows: readonly GameHistoryRow[]) {
-  const turns = rows.flatMap((row) => {
-    const turn = row.turnUse;
-    if (
-      !turn ||
-      !personalGame(row) ||
-      !Number.isFinite(turn.spentMs) ||
-      turn.spentMs <= 0
-    )
-      return [];
-    const move = row.notation?.[turn.ply - 1];
-    return move ? [{ ...turn, move, row }] : [];
-  });
-  return turns.sort((a, b) => b.spentMs - a.spentMs);
-}
-
 export function HistoryTurns(props: {
   rows: readonly GameHistoryRow[];
   onSelect: GameHistoryScreenViewProps['onSelect'];
 }) {
   const [open, setOpen] = createSignal(false);
-  const turns = createMemo(() => ranked(props.rows));
+  const turns = createMemo(() => rankedTurns(props.rows));
   return (
     <Show when={turns().length}>
       <Action
@@ -95,6 +79,7 @@ export function HistoryTurns(props: {
               />
             )}
           </For>
+          <HistoryTimeTrends rows={props.rows} onSelect={props.onSelect} />
         </Section>
       </Show>
     </Show>

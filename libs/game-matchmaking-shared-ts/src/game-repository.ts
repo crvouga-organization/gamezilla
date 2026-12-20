@@ -26,8 +26,13 @@ function endsGame(before: MultiplayerGame, after: MultiplayerGame): boolean {
   return before.outcome === 'ongoing' && after.outcome !== 'ongoing';
 }
 
-function updateGameRow(game: MultiplayerGame, nowMs: number) {
+function updateGameRow(
+  game: MultiplayerGame,
+  nowMs: number,
+  turnTime?: string
+) {
   return sql`UPDATE chess_multiplayer_games SET fen = ${game.fen}, pgn = ${game.pgn},
+      turn_times = NULLIF(COALESCE(turn_times, '') || ${turnTime ?? ''}, ''),
       revision = ${game.revision}, turn = ${game.turn}, outcome = ${game.outcome}, reason = ${game.reason},
       white_ms = ${game.white_ms}, black_ms = ${game.black_ms}, clock_at_ms = ${game.clock_at_ms}, paused_at_ms = ${game.paused_at_ms},
       draw_offer_by = ${game.draw_offer_by}, rematch_offer_by = ${game.rematch_offer_by},
@@ -157,6 +162,7 @@ export class MultiplayerGameRepository {
     nowMs: number,
     write: {
       readonly server: boolean;
+      readonly turnTime?: string | undefined;
       readonly publish?: {
         readonly createId: () => string;
         readonly serverNow?: () => Date;
@@ -167,7 +173,7 @@ export class MultiplayerGameRepository {
     const { server, publish } = write;
     const ended = endsGame(before, after);
     const game = await this.finalGame(before, after, nowMs, server);
-    const written = this.tx.run(updateGameRow(game, nowMs));
+    const written = this.tx.run(updateGameRow(game, nowMs, write.turnTime));
     if (!server) {
       await written;
       return game;

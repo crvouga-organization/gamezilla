@@ -23,6 +23,7 @@ import {
   requireMultiplayerParticipant,
   requireMultiplayerParticipantGame,
 } from './multiplayer-space-access';
+import { encodeTurnTime } from './turn-times';
 
 export const gameCommandArgs = z.object({
   spaceId: z.string().min(1),
@@ -159,6 +160,10 @@ export async function runGameCommand(
     repository.save(stored, decided, nowMs, {
       server: true,
       publish: ctx.env,
+      turnTime:
+        args.kind === 'move' && rules.turnsForPosition(stored.fen)
+          ? encodeTurnTime(stored, decided)
+          : undefined,
     }),
     repository.remember(
       ctx.env.actorId,

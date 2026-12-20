@@ -12,6 +12,7 @@ export const multiplayerGames = defineTable({
     blue_id: 'text',
     fen: 'text',
     pgn: 'text',
+    turn_times: 'text',
     revision: 'integer',
     turn: 'text',
     outcome: 'text',
