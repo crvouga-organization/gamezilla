@@ -16,11 +16,11 @@ Given(
     if (other === undefined) throw new Error(`${actor} shares no space`);
     const id = await ensureDevice(w, app(actor));
     await writeNote(w, app(actor), { title, body: 'mine' });
-    await settledWrite(w, app(actor), { title, deleted: false });
+    await settledWrite(w, app(actor), { title, body: 'mine' });
     await w.s.apply(disconnect, id);
     await removeNote(w, app(actor), title);
     await writeNote(w, app(other), { title, body: 'theirs' });
-    await settledWrite(w, app(other), { title, deleted: false });
+    await settledWrite(w, app(other), { title, body: 'theirs' });
     await w.s.apply(connect, id);
     await w.s.until((s) => rejections(s, actor), {
       maxMs: SETTLE_MS,

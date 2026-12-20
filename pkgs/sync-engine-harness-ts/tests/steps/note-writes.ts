@@ -51,11 +51,17 @@ export async function writeAnnouncement(
 export async function settledWrite(
   w: SyncWorld,
   device: Device,
-  note: { readonly title: string; readonly deleted: boolean }
+  note:
+    | { readonly title: string; readonly deleted: true }
+    | { readonly title: string; readonly body: string }
 ): Promise<void> {
   if (w.offline.has(device)) return;
   await w.s.until((s) => liveNote(s, 'server', note.title), {
     maxMs: SETTLE_MS,
-    pred: (row) => row !== null && (row.deletedAt !== null) === note.deleted,
+    pred: (row) =>
+      row !== null &&
+      ('deleted' in note
+        ? row.deletedAt !== null
+        : row.deletedAt === null && row.body === note.body),
   });
 }

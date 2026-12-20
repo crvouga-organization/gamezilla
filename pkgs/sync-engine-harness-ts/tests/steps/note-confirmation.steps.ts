@@ -28,7 +28,7 @@ Given(
     const person = await ensureDevice(w, device);
     await w.s.apply(httpFault, person, { kind: 'dropMutationsResponse' });
     await writeNote(w, device, { title, body });
-    await settledWrite(w, device, { title, deleted: false });
+    await settledWrite(w, device, { title, body });
     await w.s.apply(partition, person, 'sync');
   }
 );

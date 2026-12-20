@@ -252,7 +252,12 @@ export async function waitForOneOf(
       }
       return null;
     },
-    { maxMs: SPACE_WAIT_MS, description, actor: actorId }
+    {
+      maxMs: SPACE_WAIT_MS,
+      ...(s.session.scheduler.virtual ? { stepMs: 10 } : {}),
+      description,
+      actor: actorId,
+    }
   );
 }
 

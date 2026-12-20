@@ -77,7 +77,7 @@ Given(
   '{actor} has written the note {string} on their {deviceKind}',
   async (w, actor: string, title: string, kind: string) => {
     await writeNote(w, { actor, kind }, { title, body: '' });
-    await settledWrite(w, { actor, kind }, { title, deleted: false });
+    await settledWrite(w, { actor, kind }, { title, body: '' });
   }
 );
 

@@ -84,7 +84,7 @@ export function scriptedRandom(draws: readonly number[]): () => number {
 
 export function playedRulesOf(
   game: KnownGame,
-  mode: 'session' | 'matched' = 'session'
+  mode: 'session' | 'matched' | 'review' = 'session'
 ): GameRules {
   const base = game.shared.turnGame.rules;
   const rules =
@@ -109,7 +109,7 @@ export function playedRulesOf(
     rules,
     rules.setup,
     setups,
-    mode === 'matched' ? 'reveal-on-victory' : undefined
+    mode === 'session' ? undefined : 'reveal-on-victory'
   );
 }
 

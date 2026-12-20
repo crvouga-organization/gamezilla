@@ -39,7 +39,7 @@ Given(
   '{actor} has written the note {string} saying {string}',
   async (w, actor: string, title: string, body: string) => {
     await writeNote(w, app(actor), { title, body });
-    await settledWrite(w, app(actor), { title, deleted: false });
+    await settledWrite(w, app(actor), { title, body });
   }
 );
 
@@ -67,7 +67,7 @@ Given(
   async (w, actor: string, first: string, second: string) => {
     for (const title of [first, second]) {
       await writeNote(w, app(actor), { title, body: '' });
-      await settledWrite(w, app(actor), { title, deleted: false });
+      await settledWrite(w, app(actor), { title, body: '' });
     }
   }
 );

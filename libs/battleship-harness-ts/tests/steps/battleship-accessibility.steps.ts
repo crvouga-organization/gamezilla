@@ -21,7 +21,7 @@ import {
 
 const SETTLE_MS = 10_000;
 const FOUND: Readonly<Partial<Record<string, string>>> = {
-  hit: 'hit at',
+  hit: 'hit',
   miss: 'missed at',
 };
 
@@ -72,7 +72,7 @@ Then(
   '{actor} hears her shot at {word} is a {word}',
   async (w, actor: string, cell: string, result: string) => {
     const found = present(FOUND[result], 'FOUND[result]');
-    const words = `${found} ${escaped(cell)}\\. (?!Your turn)\\S+ to fire\\.`;
+    const words = `You ${found} ${escaped(cell)}\\. (?!Your turn)\\S+ to fire\\.`;
     await hears(w, actor, new RegExp(words, 'i'));
   }
 );
@@ -85,14 +85,14 @@ Then(
 Then(
   "{actor} hears Bob's shot at {word} on her own board",
   async (w, actor: string, cell: string) => {
-    const words = `(missed at|hit at) ${escaped(cell)}\\. Your turn\\.`;
+    const words = `Bob (missed at|hit) ${escaped(cell)}\\. Your turn\\.`;
     await hears(w, actor, new RegExp(words, 'i'));
   }
 );
 Then(
   "{actor} hears she sank {actor}'s {word}",
   async (w, actor: string, owner: string, ship: string) => {
-    const words = `${shipNamed(ship)} sunk\\. ${escaped(owner)} to fire\\.`;
+    const words = `You sank the ${shipNamed(ship)} at [A-L]\\d+\\. ${escaped(owner)} to fire\\.`;
     await hears(w, actor, new RegExp(words, 'i'));
   }
 );

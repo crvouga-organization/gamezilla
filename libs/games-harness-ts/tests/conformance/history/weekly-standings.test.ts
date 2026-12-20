@@ -34,7 +34,7 @@ forEveryTurnGame(
       await result.expect.text('3 points', { exact: false });
       await result.tap();
       await ui.get('game-history-review-move').expect.visible();
-      const expected = playedRulesOf(game).replay(
+      const expected = playedRulesOf(game, 'review').replay(
         firstSideVictory,
         firstSideVictory.length
       );
