@@ -122,6 +122,7 @@ async function invokeConsumerHandler(
     });
   try {
     const consumerCtx = {
+      eventId: event.id,
       tx: withOutboxCausation(tx, event.causation_id),
       clock,
       createId,

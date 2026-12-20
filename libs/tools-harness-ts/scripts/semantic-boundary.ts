@@ -427,6 +427,10 @@ export function toolScript(path: string) {
   );
 }
 export function semanticFindings(file: DesignSource): Finding[] {
+  if (file.path.startsWith('apps/review-harness-ts/'))
+    return inspectSemanticSource(file).filter(
+      (f) => f.kind === 'private-module'
+    );
   if (toolScript(file.path))
     return inspectSemanticSource(file).filter(
       (f) =>

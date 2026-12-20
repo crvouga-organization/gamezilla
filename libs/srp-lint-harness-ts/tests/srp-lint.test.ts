@@ -70,6 +70,27 @@ test('rejects packages whose internal import graph fractures into 3+ disconnecte
   expect(findings.map((entry) => entry.rule)).toContain('SRP-PKG-COHESION');
 });
 
+test('lazy entry points connect to their implementation through literal imports', () => {
+  const rules = (entry: string) =>
+    measurePackageSrpFindings(
+      makePackage({
+        modules: [
+          { path: 'src/main.ts', text: entry },
+          { path: 'src/boot.ts', text: "export { app } from './app';" },
+          { path: 'src/app.ts', text: 'export const app = 1;' },
+          { path: 'scripts/cli.ts', text: 'export const cli = 1;' },
+        ],
+      })
+    ).map((finding) => finding.rule);
+  expect(rules("const boot = () => import('./boot');")).not.toContain(
+    'SRP-PKG-COHESION'
+  );
+  expect(rules("// import('./boot')")).toContain('SRP-PKG-COHESION');
+  expect(rules("const boot = () => import('./missing');")).toContain(
+    'SRP-PKG-COHESION'
+  );
+});
+
 test('rejects packages containing multiple distinct multi-file prefix clusters', () => {
   const modules = [
     { path: 'src/alpha-one.ts', text: 'export const a1 = 1;' },

@@ -201,3 +201,14 @@ test('a room at the same move preserves synchronized pauses and resumed clock ti
   expect(withRoom(row, next).paused_at_ms).toBeNull();
   expect(withRoom(row, next).clock_at_ms).toBe(600);
 });
+
+test('late room snapshots cannot reopen a settled result at the same move number', () => {
+  const room = liveRoom('match', 2);
+  for (const outcome of ['white', 'black', 'aborted', 'draw'] as const) {
+    const saved = { id: room.id, revision: room.revision, outcome };
+    expect(matchingMultiplayerRoomGame(saved, room)).toBeNull();
+    const finished = { ...room, outcome };
+    expect(matchingMultiplayerRoomGame(saved, finished)).toBe(finished);
+    expect(matchingMultiplayerRoomGame(room, finished)).toBe(finished);
+  }
+});

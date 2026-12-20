@@ -25,6 +25,7 @@ import { CATEGORIES, type Category, categoryOfName } from './package-names';
 import { platformLoadViolation } from './package-platform-loads';
 import { privatePackageImports } from './private-package-imports';
 import { isProductionSource } from './production-source';
+import { reviewBoundaryViolations } from './review-boundaries';
 import { type SourceImport, sourceImports } from './source-imports';
 
 const ALLOWED: Readonly<Record<Category, readonly Category[]>> = {
@@ -448,7 +449,8 @@ function languageAndNativeViolations(
 
 export function packageBoundaryViolations(
   pkgDir: string,
-  modules: readonly { readonly path: string; readonly text: string }[]
+  modules: readonly { readonly path: string; readonly text: string }[],
+  stylesheets: readonly ModuleFile[] = []
 ): readonly string[] {
   const dir = slashPath(pkgDir).split('/').slice(-2).join('/');
   const tier = dir.split('/')[0] ?? '';
@@ -461,6 +463,7 @@ export function packageBoundaryViolations(
     (file) => !/\.test\.[cm]?[jt]sx?$/.test(file.path)
   );
   return [
+    ...reviewBoundaryViolations(manifest, [...modules, ...stylesheets]),
     ...privatePackageImports({ dir, files: modules, workspace }),
     ...categoryViolations(manifest, {
       tier,

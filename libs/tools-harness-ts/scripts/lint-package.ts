@@ -346,6 +346,7 @@ function policyRules({
   manifest,
   sources,
   modules,
+  stylesheets,
 }: PackageInput): boolean[] {
   return [
     clean(
@@ -368,7 +369,7 @@ function policyRules({
     clean(
       pkg,
       'package boundaries violated — turbo builds its graph from package.json, so this is a cache invalidation everywhere downstream',
-      packageBoundaryViolations(join(REPO_ROOT, pkg), modules)
+      packageBoundaryViolations(join(REPO_ROOT, pkg), modules, stylesheets)
     ),
     clean(
       pkg,

@@ -29,6 +29,27 @@ function mountGate(permission: Decision, loading = false) {
   return fixture;
 }
 
+test('a repeat picked by Next costs nothing but cannot start past the guest limit', async () => {
+  using fixture = mountGate({ ...ALLOWED, remaining: 1 });
+  const { gate, consume, setPermission } = fixture;
+  expect(await gate.start('played', 'repeat')).toBe(true);
+  expect(consume).not.toHaveBeenCalled();
+
+  consume.mockResolvedValueOnce(ALLOWED);
+  expect(await gate.start('last')).toBe(true);
+  setPermission(DENIED);
+  flush();
+  expect(gate.denial()).toBeNull();
+  expect(await gate.start('played', 'repeat')).toBe(false);
+  expect(gate.denial()).toBe(DENIED);
+
+  setPermission(ALLOWED);
+  flush();
+  expect(gate.denial()).toBeNull();
+  expect(await gate.start('played', 'repeat')).toBe(true);
+  expect(consume).toHaveBeenCalledTimes(1);
+});
+
 test('clears a guest denial after permissions finish loading and allow a fresh start', async () => {
   using fixture = mountGate(DENIED);
   const { gate, setPermission, setLoading, consume } = fixture;

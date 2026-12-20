@@ -18,8 +18,12 @@ import {
 } from 'solid-js';
 
 export type RatedStartGate = {
+  readonly isLoading: Accessor<boolean>;
   readonly denial: Accessor<Decision | null>;
-  readonly start: (puzzleId: string) => Promise<boolean>;
+  readonly start: (
+    puzzleId: string,
+    kind?: 'rated' | 'repeat'
+  ) => Promise<boolean>;
 };
 
 export function useRatedStartGate(): RatedStartGate {
@@ -57,11 +61,16 @@ export function createRatedStartGate(
     }
   );
 
-  const start = async (puzzleId: string): Promise<boolean> => {
-    const key = ratedStartKey(puzzleId, clock.now());
-    const decision = await permissions.consume(ACTION.puzzleRatedSolve, key);
+  const start: RatedStartGate['start'] = async (puzzleId, kind = 'rated') => {
+    const decision =
+      kind === 'repeat'
+        ? permissions.can(ACTION.puzzleRatedSolve)
+        : await permissions.consume(
+            ACTION.puzzleRatedSolve,
+            ratedStartKey(puzzleId, clock.now())
+          );
     if (decision.allowed) {
-      setDenial(null);
+      retry();
       return true;
     }
     clearRetry();
@@ -75,5 +84,9 @@ export function createRatedStartGate(
     return false;
   };
 
-  return { denial: () => denial()?.decision ?? null, start };
+  return {
+    isLoading: permissions.isLoading,
+    denial: () => denial()?.decision ?? null,
+    start,
+  };
 }
