@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
-import { declineMultiplayerRematchMutation } from '@libs/game-matchmaking-shared-ts/multiplayer-rematch-mutations';
+import {
+  declineMultiplayerRematchMutation,
+  offerMultiplayerRematchMutation,
+} from '@libs/game-matchmaking-shared-ts/multiplayer-rematch-mutations';
 import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
 import { settleMultiplayerClockMutation } from '@libs/game-matchmaking-shared-ts/settle-multiplayer-clock-mutation';
 import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
@@ -167,6 +170,26 @@ test('rematch answers reject stale proof and proof from another account space', 
       spaceControl: CURRENT_CONTROL,
     });
     expect((await f.game())?.rematch_offer_by).toBe('');
+    expect((await f.game())?.revision).toBe(1);
+  } finally {
+    await f.db.disconnect();
+  }
+});
+
+test('a rematch offer advances the finished game revision for room delivery', async () => {
+  const f = await deviceControlFixture();
+  try {
+    await f.db.run(
+      sql`UPDATE chess_multiplayer_games SET outcome = 'white', revision = 28`
+    );
+    await f.db.run(
+      sql`INSERT INTO chess_multiplayer_players (id, owner_id, game_id) VALUES ('p2','bob','four-people'), ('p3','carol','four-people'), ('p4','dave','four-people')`
+    );
+    await f.run(offerMultiplayerRematchMutation, {
+      ...MOVE,
+      spaceControl: OLD_CONTROL,
+    });
+    expect((await f.game())?.revision).toBe(29);
   } finally {
     await f.db.disconnect();
   }

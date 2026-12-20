@@ -222,5 +222,13 @@ export async function answerRematch(
     });
   }
   const next = await decideRematch(ctx, game, args.answer, nowMs);
-  await repository.save(game, next, nowMs, { server: true, publish: ctx.env });
+  const changed =
+    next.rematch_offer_by !== game.rematch_offer_by ||
+    next.rematch_votes !== game.rematch_votes;
+  await repository.save(
+    game,
+    changed ? { ...next, revision: game.revision + 1 } : next,
+    nowMs,
+    { server: true, publish: ctx.env }
+  );
 }
