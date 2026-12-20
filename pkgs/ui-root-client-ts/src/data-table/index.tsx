@@ -54,6 +54,8 @@ export type DataTableProps<R, K extends string = string> = {
   readonly onRowPress?: ((row: R) => void) | undefined;
   /** What a pressable row opens, for assistive tech. */
   readonly rowLabel?: ((row: R) => string) | undefined;
+  /** On a phone, a row's whole card as a short summary (see `Table`). */
+  readonly compactRow?: ((row: R) => JSX.Element) | undefined;
   /** The first order of rows a sortable column gives. */
   readonly defaultSort?: TableSort | undefined;
   readonly search?: DataTableSearch | undefined;
@@ -121,6 +123,7 @@ function Rows<R, K extends string>(props: {
       rowKey={props.table.rowKey}
       onRowPress={props.table.onRowPress}
       rowLabel={props.table.rowLabel}
+      compactRow={props.table.compactRow}
       defaultSort={props.table.defaultSort}
       testId={props.table.testId}
       empty={

@@ -61,6 +61,7 @@ export type TableBodyProps<R> = {
   readonly label?: string | undefined;
   readonly onRowPress?: ((row: R) => void) | undefined;
   readonly rowLabel?: ((row: R) => string) | undefined;
+  readonly compactRow?: ((row: R) => JSX.Element) | undefined;
   readonly testId?: string | undefined;
   readonly sort: TableSort | undefined;
   readonly onSort: (sort: TableSort) => void;

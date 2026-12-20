@@ -54,6 +54,8 @@ const BUSY_HOUR = [
   ),
 ];
 
+const SYNTHETIC_ONLY = ONLINE_NOW.filter((entry) => entry.kind === 'synthetic');
+
 const meta = {
   id: 'screens-admin-online-now',
   title: 'Screens/Admin/Online now',
@@ -80,6 +82,7 @@ const meta = {
         denial={args.denial}
         loading={args.loading}
         failed={args.failed}
+        asOfMs={args.asOfMs}
         canWatch={args.canWatch}
         onWatch={args.onWatch}
         onRetry={args.onRetry}
@@ -102,8 +105,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * An operator who may watch: people and Synthetic Users online now in one
- * table, sorted by name, each row opening a live view.
+ * An operator who may watch: the summary line counts who is online now and
+ * what they are doing, then people and Synthetic Users in one table, sorted
+ * by name, each row opening a live view.
  */
 export const Populated: Story = {};
 
@@ -118,7 +122,8 @@ export const PeopleOnly: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByText('20 online now')).toBeVisible();
+    const count = await canvas.findByText(/^20 people online now/);
+    await expect(count).toBeVisible();
   },
 };
 
@@ -130,12 +135,20 @@ export const SyntheticUsersOnly: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByText('12 online now')).toBeVisible();
+    const count = await canvas.findByText(/^12 Synthetic Users online now/);
+    await expect(count).toBeVisible();
   },
 };
 
-/** A search by name narrows the rows as it is typed. */
-export const Searched: Story = { args: { entries: BUSY_HOUR, search: 'a' } };
+/** A search by name narrows the rows as it is typed and says how many match. */
+export const Searched: Story = {
+  args: { entries: BUSY_HOUR, search: 'a' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const count = await canvas.findByText('21 of 32 online now match “a”');
+    await expect(count).toBeVisible();
+  },
+};
 
 /** A search nobody matches says so and how to get everyone back. */
 export const SearchedNobody: Story = {
@@ -144,13 +157,40 @@ export const SearchedNobody: Story = {
     const search = await canvas.findByLabelText('Find someone online now');
     await userEvent.type(search, 'zebra');
     await userEvent.tab();
-    const empty = await canvas.findByText('Nobody online now has that name');
+    const empty = await canvas.findByText('Nobody online now matches “zebra”');
     await expect(empty).toBeVisible();
+    const count = await canvas.findByText('0 of 8 online now match “zebra”');
+    await expect(count).toBeVisible();
   },
 };
 
 /** Nobody is online now: the table says so and what will appear. */
 export const Empty: Story = { args: { entries: [] } };
+
+/**
+ * Showing only people while none are online: the empty state names the
+ * filter and how to see the Synthetic Users who are.
+ */
+export const NoPeopleOnline: Story = {
+  args: { filter: 'people', entries: SYNTHETIC_ONLY },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const empty = await canvas.findByText('No people are online now');
+    await expect(empty).toBeVisible();
+  },
+};
+
+/** One person online now: the summary line counts in the singular. */
+export const OneOnline: Story = {
+  args: { entries: ONLINE_NOW.slice(0, 1) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const count = await canvas.findByText(
+      /^1 online now: 1 person, 0 Synthetic Users/
+    );
+    await expect(count).toBeVisible();
+  },
+};
 
 /** Who is online now is still being read. */
 export const Loading: Story = { args: { loading: true, entries: undefined } };
@@ -161,7 +201,10 @@ export const Refreshing: Story = { args: { loading: true } };
 /** Who is online now could not be read; its own retry asks again. */
 export const Failed: Story = { args: { failed: true, entries: undefined } };
 
-/** A later read failed: the last list stays, under a retry. */
+/**
+ * A later read failed: the last list stays under a retry that says the list
+ * is no longer updating and when it was read.
+ */
 export const FailedKeepsList: Story = { args: { failed: true } };
 
 /** Long usernames and game names wrap instead of breaking rows. */

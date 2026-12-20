@@ -29,6 +29,13 @@ export type TableProps<R> = {
   /** Accessible name of a pressable row. */
   rowLabel?: ((row: R) => string) | undefined;
   /**
+   * On a phone, the whole card of a row in place of the `primary` column
+   * and the label / value pairs: a short summary (a face, a name, one line
+   * of what matters). A pressable row then ends in a chevron, and the order
+   * is a select labelled "Sort by". It must not hold anything pressable.
+   */
+  compactRow?: ((row: R) => JSX.Element) | undefined;
+  /**
    * The order the rows first show in, by a column with a `sortValue`. A
    * person can change it from the column headers (or, on a phone, the
    * "Sort by" chips); without it the rows keep their given order until then.
@@ -119,6 +126,9 @@ export function Table<R>(props: TableProps<R>): JSX.Element {
     },
     get rowLabel() {
       return props.rowLabel;
+    },
+    get compactRow() {
+      return props.compactRow;
     },
     get testId() {
       return props.testId;

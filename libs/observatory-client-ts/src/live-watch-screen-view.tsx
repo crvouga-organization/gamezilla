@@ -1,4 +1,7 @@
-import type { LiveFrame } from '@libs/observatory-shared-ts/live-session';
+import {
+  LIVE_FRAME_INTERVAL_MS,
+  type LiveFrame,
+} from '@libs/observatory-shared-ts/live-session';
 import {
   ADMINISTRATION_PATH,
   OBSERVATORY_PATH,
@@ -7,6 +10,7 @@ import {
 import type { OnlineNowEntry } from '@libs/observatory-shared-ts/online-now-query';
 import { DeviceAvatar } from '@libs/profile-client-ts/device-avatar';
 import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
+import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Observation } from '@pkgs/ui-devtools-client-ts/observation';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -49,34 +53,9 @@ export type LiveWatchScreenViewProps = {
   readonly onControlPanel: (syntheticUserId: string) => void;
   /** Tries again after a failed read. */
   readonly onRetry: () => void;
-  /** Back to the list of those online now. */
+  /** Stops watching: back to the list of those online now. */
   readonly onBack: () => void;
 };
-
-function WatchedIdentity(props: { entry: OnlineNowEntry }): JSX.Element {
-  const { t } = useLingui();
-  const labels = useLiveLabels();
-  return (
-    <Section purpose="item">
-      <DeviceAvatar
-        avatarConfig={parseAvatarConfig(props.entry.avatarConfig)}
-        seedFallback={props.entry.accountId}
-        name={props.entry.username}
-        purpose="result"
-      />
-      <Section purpose="details">
-        <Heading purpose="topic">
-          <Phrase purpose="name" testId="live-watch-name">
-            {props.entry.username || t`Unnamed`}
-          </Phrase>
-        </Heading>
-        <Narrative purpose="annotation" testId="live-watch-activity">
-          {labels.activity(props.entry)}
-        </Narrative>
-      </Section>
-    </Section>
-  );
-}
 
 function WatchedBadges(props: { entry: OnlineNowEntry }): JSX.Element {
   const { t } = useLingui();
@@ -92,77 +71,145 @@ function WatchedBadges(props: { entry: OnlineNowEntry }): JSX.Element {
       <Show when={props.entry.paused}>
         <Status subject="participant" label={t`Paused`} meaning="warning" />
       </Show>
-      <Status
-        subject="participant"
-        label={labels.place(props.entry.place)}
-        meaning="neutral"
-        dataSet={{ testid: 'live-watch-place' }}
-      />
     </Section>
   );
 }
 
+function WatchedIdentity(props: { entry: OnlineNowEntry }): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Section purpose="item">
+      <DeviceAvatar
+        avatarConfig={parseAvatarConfig(props.entry.avatarConfig)}
+        seedFallback={props.entry.accountId}
+        name={props.entry.username}
+        purpose="result"
+      />
+      <Section purpose="details">
+        <Heading purpose="topic">
+          <Phrase purpose="name" testId="live-watch-name">
+            {props.entry.username || t`Unnamed`}
+          </Phrase>
+        </Heading>
+        <WatchedBadges entry={props.entry} />
+      </Section>
+    </Section>
+  );
+}
+
+function WatchedFact(props: {
+  label: JSX.Element;
+  testId: string;
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <Narrative purpose="annotation">
+      <Phrase purpose="metadata">{props.label}</Phrase>{' '}
+      <Phrase purpose="annotation" testId={props.testId}>
+        {props.children}
+      </Phrase>
+    </Narrative>
+  );
+}
+
+function WatchedFacts(props: { entry: OnlineNowEntry }): JSX.Element {
+  const labels = useLiveLabels();
+  return (
+    <Section purpose="summary">
+      <WatchedFact label={<Trans>Doing:</Trans>} testId="live-watch-activity">
+        {labels.activity(props.entry)}
+      </WatchedFact>
+      <WatchedFact label={<Trans>Place:</Trans>} testId="live-watch-place">
+        {labels.place(props.entry.place)}
+      </WatchedFact>
+      <Show when={props.entry.paused}>
+        <Narrative purpose="annotation">
+          <Trans>
+            Paused: it starts nothing new until it is resumed. A game under way
+            carries on.
+          </Trans>
+        </Narrative>
+      </Show>
+    </Section>
+  );
+}
+
+type WatchControls = Pick<
+  LiveWatchScreenViewProps,
+  'canControl' | 'onControlPanel' | 'onBack'
+>;
+
 function WatchedControls(props: {
   entry: OnlineNowEntry;
-  canControl: boolean;
-  onControlPanel: (syntheticUserId: string) => void;
+  controls: WatchControls;
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Show when={props.canControl ? props.entry.syntheticUserId : null}>
-      {(id) => (
-        <Section purpose="action">
+    <Section purpose="commands">
+      <Show
+        when={props.controls.canControl ? props.entry.syntheticUserId : null}
+      >
+        {(id) => (
           <Action
             scope="item"
             purpose="alternative"
             label={t`Control panel`}
             task="preferences"
-            run={() => props.onControlPanel(id())}
+            run={() => props.controls.onControlPanel(id())}
             dataSet={{ testid: 'live-watch-control-panel' }}
           />
-        </Section>
-      )}
-    </Show>
-  );
-}
-
-function WatchedHeader(props: {
-  entry: OnlineNowEntry;
-  canControl: boolean;
-  onControlPanel: (syntheticUserId: string) => void;
-}): JSX.Element {
-  return (
-    <Section purpose="report">
-      <WatchedIdentity entry={props.entry} />
-      <WatchedBadges entry={props.entry} />
-      <WatchedControls
-        entry={props.entry}
-        canControl={props.canControl}
-        onControlPanel={props.onControlPanel}
+        )}
+      </Show>
+      <Action
+        scope="item"
+        purpose="support"
+        label={t`Stop watching`}
+        run={() => props.controls.onBack()}
+        dataSet={{ testid: 'live-watch-stop' }}
       />
     </Section>
   );
 }
 
-function Watching(
-  props: {
-    readonly administration: Pick<
-      LiveWatchScreenViewProps,
-      'canControl' | 'onControlPanel'
-    >;
-  } & {
-    entry: OnlineNowEntry;
-    frame: LiveFrame | null;
-  }
-): JSX.Element {
+function WatchedHeader(props: {
+  entry: OnlineNowEntry;
+  controls: WatchControls;
+}): JSX.Element {
+  return (
+    <Section purpose="figures">
+      <Section purpose="process">
+        <WatchedIdentity entry={props.entry} />
+        <WatchedFacts entry={props.entry} />
+        <WatchedControls entry={props.entry} controls={props.controls} />
+      </Section>
+    </Section>
+  );
+}
+
+const STALLED_AFTER_MS = 10 * LIVE_FRAME_INTERVAL_MS;
+
+function Watching(props: {
+  controls: WatchControls;
+  entry: OnlineNowEntry;
+  frame: LiveFrame | null;
+}): JSX.Element {
+  const stalled = createTimedValue(
+    (nowMs) =>
+      props.frame !== null &&
+      nowMs - props.frame.capturedAtMs > STALLED_AFTER_MS,
+    (late, nowMs) =>
+      late || props.frame === null
+        ? null
+        : Math.max(nowMs, props.frame.capturedAtMs + STALLED_AFTER_MS) + 1
+  );
   return (
     <Related relationship="observer">
-      <WatchedHeader
-        entry={props.entry}
-        canControl={props.administration.canControl}
-        onControlPanel={props.administration.onControlPanel}
+      <WatchedHeader entry={props.entry} controls={props.controls} />
+      <Observation
+        username={props.entry.username}
+        frame={props.frame}
+        stalled={stalled()}
       />
-      <Observation username={props.entry.username} frame={props.frame} />
     </Related>
   );
 }
@@ -220,7 +267,7 @@ function LiveWatchBody(props: {
       >
         {(state) => (
           <Watching
-            administration={props.administration}
+            controls={props.administration}
             entry={state.entry}
             frame={state.frame}
           />
@@ -247,12 +294,15 @@ function LiveWatchBody(props: {
 
 /**
  * `/admin/observatory/live/:sessionId`, presentational: someone online now,
- * a person or a Synthetic User — who they are, what they are doing and
- * their place in the app in a compact header, then their screen as they
- * see it at their device's shape, marked live with when it last changed.
- * On a desktop the screen sits beside the header. Its waiting, loading,
- * failed, ended (no longer online now) and denied states.
- * `LiveWatchScreen` keeps the watch going.
+ * a person or a Synthetic User. A compact panel says whose session it is
+ * (face, name, person or Synthetic User, paused), what they are doing and
+ * their place in the app, each labelled, and holds the two things an
+ * operator does next: open a Synthetic User's control panel and stop
+ * watching. Their screen follows at their device's shape, headed by whether
+ * it is live or has stopped updating and by what the picture leaves out.
+ * On a desktop the screen sits beside the panel, sized so all of it stays
+ * in view. Its waiting, loading, failed, ended (no longer online now) and
+ * denied states. `LiveWatchScreen` keeps the watch going.
  */
 export function LiveWatchScreenView(
   props: LiveWatchScreenViewProps

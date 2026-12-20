@@ -18,6 +18,12 @@ export type ScreenMirrorProps = {
   html: string;
   /** The size the other screen is drawn at before it is scaled to fit. */
   device?: ScreenMirrorDevice | undefined;
+  /**
+   * The tallest the mirror may be, as a CSS length (`calc(100dvh - 14rem)`):
+   * it narrows to keep the device's shape, so the whole screen stays in
+   * view. Without it the mirror is as wide as its room allows.
+   */
+  maxHeight?: string | undefined;
   /** DOM `data-*` identifiers; `testid` names the mirrored document. */
   dataSet?: ComponentDataSet | undefined;
 };
@@ -28,6 +34,15 @@ const DEVICE_SIZE: Record<ScreenMirrorDevice, { w: number; h: number }> = {
   phone: { w: 390, h: 844 },
   desktop: { w: 1280, h: 800 },
 };
+
+function widestFor(
+  size: { w: number; h: number },
+  maxHeight: string | undefined
+): string {
+  const device = `${size.w + BORDER_PX * 2}px`;
+  if (maxHeight === undefined) return device;
+  return `min(${device}, calc((${maxHeight}) * ${size.w / size.h}))`;
+}
 
 function hostStyles(): string {
   if (typeof document === 'undefined') return '';
@@ -82,7 +97,7 @@ export function ScreenMirror(props: ScreenMirrorProps): JSX.Element {
   return (
     <div
       class="box w-full overflow-hidden cardPaint"
-      style={{ 'max-width': `${size().w + BORDER_PX * 2}px` }}
+      style={{ 'max-width': widestFor(size(), props.maxHeight) }}
       {...dataAttrs({ component: 'ScreenMirror' })}
     >
       <div

@@ -58,6 +58,8 @@ type RegisterProps<T, K extends string> = Inspection<T> & {
     readonly direction: 'ascending' | 'descending';
   };
   readonly count?: string | undefined;
+  /** On a phone, a record in brief: its whole card in place of labelled attributes. */
+  readonly brief?: ((record: T) => JSX.Element) | undefined;
   readonly search?: Query;
   readonly filter?: Scope<K>;
   readonly paging?: Pages | undefined;
@@ -106,6 +108,7 @@ export function Register<T, K extends string = string>(
       rowKey={props.identify}
       onRowPress={props.inspect}
       rowLabel={props.inspectLabel}
+      compactRow={props.brief}
       defaultSort={props.order}
       search={props.search}
       filter={props.filter}

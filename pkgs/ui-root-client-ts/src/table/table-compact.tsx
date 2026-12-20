@@ -5,7 +5,7 @@ import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createUniqueId, For, Show } from 'solid-js';
 import { ChipGroup } from '../chip-group/index';
 import { IconButton } from '../icon-button/index';
-import { ChevronDownIcon, ChevronUpIcon } from '../icons';
+import { ChevronDownIcon, ChevronRightIcon, ChevronUpIcon } from '../icons';
 import { spaced } from '../layout-classes';
 import { Select } from '../select/index';
 import { useUiCue } from '../theme-context/index';
@@ -49,6 +49,29 @@ function CompactFields<R>(props: {
   );
 }
 
+function CompactContent<R>(props: {
+  table: TableBodyProps<R>;
+  row: R;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.table.compactRow}
+      fallback={<CompactFields columns={props.table.columns} row={props.row} />}
+    >
+      {(summary) => (
+        <div class="box flex-row items-center gap-ui-sm">
+          <div class="box flex-1 min-w-0 text-start">
+            {summary()(props.row)}
+          </div>
+          <Show when={props.table.onRowPress !== undefined}>
+            <ChevronRightIcon size="md" tone="secondary" />
+          </Show>
+        </div>
+      )}
+    </Show>
+  );
+}
+
 function CompactRow<R>(props: {
   table: TableBodyProps<R>;
   row: R;
@@ -70,7 +93,7 @@ function CompactRow<R>(props: {
         when={pressable()}
         fallback={
           <div class="box px-ui-lg py-ui-md">
-            <CompactFields columns={props.table.columns} row={props.row} />
+            <CompactContent table={props.table} row={props.row} />
           </div>
         }
       >
@@ -79,7 +102,7 @@ function CompactRow<R>(props: {
           aria-label={props.table.rowLabel?.(props.row)}
           onClick={press}
         >
-          <CompactFields columns={props.table.columns} row={props.row} />
+          <CompactContent table={props.table} row={props.row} />
         </SdkButton>
       </Show>
     </li>
@@ -88,58 +111,95 @@ function CompactRow<R>(props: {
 
 const SORT_CHIPS_MAX = 4;
 
-function CompactSort<R>(props: {
+type CompactSortProps<R> = {
   columns: readonly TableColumn<R>[];
   sort: TableSort | undefined;
   onSort: (sort: TableSort) => void;
+  /**
+   * The rows are summaries, so the fields are not named on them: the order
+   * is a labelled select instead of chips that could pass for a filter.
+   */
+  labelled: boolean;
+};
+
+function sortableColumns<R>(
+  columns: readonly TableColumn<R>[]
+): readonly TableColumn<R>[] {
+  return columns.filter((column) => column.sortValue !== undefined);
+}
+
+function SortField<R>(props: CompactSortProps<R>): JSX.Element {
+  const { t } = useLingui();
+  const sortable = () => sortableColumns(props.columns);
+  return (
+    <Show
+      when={props.labelled || sortable().length > SORT_CHIPS_MAX}
+      fallback={
+        <ChipGroup
+          aria-label={t`Sort by`}
+          options={sortable().map((column) => ({
+            key: column.key,
+            label: column.header,
+          }))}
+          selected={props.sort?.key ?? ''}
+          onSelect={(key) => props.onSort(nextSort(undefined, key))}
+        />
+      }
+    >
+      <Select
+        aria-label={t`Sort by`}
+        surfaceTitle={t`Sort by`}
+        placeholder={t`Sort by`}
+        size="sm"
+        options={sortable().map((column) => ({
+          value: column.key,
+          label: column.header,
+        }))}
+        value={props.sort?.key ?? ''}
+        onValueChange={(key) => props.onSort(nextSort(undefined, key))}
+      />
+    </Show>
+  );
+}
+
+function SortDirection(props: {
+  sort: TableSort;
+  onSort: (sort: TableSort) => void;
 }): JSX.Element {
   const { t } = useLingui();
-  const sortable = () =>
-    props.columns.filter((column) => column.sortValue !== undefined);
-  const descending = () => props.sort?.direction === 'descending';
+  const descending = () => props.sort.direction === 'descending';
   return (
-    <Show when={sortable().length > 0}>
+    <IconButton
+      label={descending() ? t`Sort ascending` : t`Sort descending`}
+      onClick={() => props.onSort(nextSort(props.sort, props.sort.key))}
+    >
+      <Show when={descending()} fallback={<ChevronUpIcon size="md" />}>
+        <ChevronDownIcon size="md" />
+      </Show>
+    </IconButton>
+  );
+}
+
+function CompactSort<R>(props: CompactSortProps<R>): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Show when={sortableColumns(props.columns).length > 0}>
       <div class="box flex-row items-center gap-ui-sm">
+        <Show when={props.labelled}>
+          <span class="text textCaption text-text-secondary shrink-0">
+            {t`Sort by`}
+          </span>
+        </Show>
         <div class="box flex-1 min-w-0">
-          <Show
-            when={sortable().length > SORT_CHIPS_MAX}
-            fallback={
-              <ChipGroup
-                aria-label={t`Sort by`}
-                options={sortable().map((column) => ({
-                  key: column.key,
-                  label: column.header,
-                }))}
-                selected={props.sort?.key ?? ''}
-                onSelect={(key) => props.onSort(nextSort(undefined, key))}
-              />
-            }
-          >
-            <Select
-              aria-label={t`Sort by`}
-              surfaceTitle={t`Sort by`}
-              placeholder={t`Sort by`}
-              size="sm"
-              options={sortable().map((column) => ({
-                value: column.key,
-                label: column.header,
-              }))}
-              value={props.sort?.key ?? ''}
-              onValueChange={(key) => props.onSort(nextSort(undefined, key))}
-            />
-          </Show>
+          <SortField
+            columns={props.columns}
+            sort={props.sort}
+            onSort={props.onSort}
+            labelled={props.labelled}
+          />
         </div>
         <Show when={props.sort}>
-          {(sort) => (
-            <IconButton
-              label={descending() ? t`Sort ascending` : t`Sort descending`}
-              onClick={() => props.onSort(nextSort(sort(), sort().key))}
-            >
-              <Show when={descending()} fallback={<ChevronUpIcon size="md" />}>
-                <ChevronDownIcon size="md" />
-              </Show>
-            </IconButton>
-          )}
+          {(sort) => <SortDirection sort={sort()} onSort={props.onSort} />}
         </Show>
       </div>
     </Show>
@@ -164,6 +224,7 @@ export function CompactTable<R>(props: {
         columns={props.table.columns}
         sort={props.table.sort}
         onSort={props.table.onSort}
+        labelled={props.table.compactRow !== undefined}
       />
       <ul
         class="box cardPaint overflow-hidden"
