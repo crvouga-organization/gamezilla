@@ -375,6 +375,6 @@
   color: var(--portal-ink, var(--ui-color-tint));
 }
 
-.board[data-hex][data-tracing="false"] .cell[aria-disabled="false"] {
+.board[data-hex] .cell[aria-disabled="false"] {
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }

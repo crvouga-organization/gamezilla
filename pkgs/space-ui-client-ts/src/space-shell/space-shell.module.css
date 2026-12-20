@@ -25,6 +25,19 @@
   min-height: calc(var(--ui-control-size-md) + 2 * var(--ui-space-xs));
 }
 
+@container (max-width: 340px) {
+  .shell[data-layout="compact"] > .spaceBarFrame:first-child {
+    padding-left: calc(var(--ui-space-xs) + env(safe-area-inset-left, 0px));
+    padding-right: calc(var(--ui-space-xs) + env(safe-area-inset-right, 0px));
+  }
+}
+@container space-bar (max-width: 340px) {
+  .spaceBarFrame > [data-component="SpaceBar"],
+  .spaceBarContext {
+    gap: var(--ui-space-none);
+  }
+}
+
 .stage {
   position: relative;
   display: flex;
