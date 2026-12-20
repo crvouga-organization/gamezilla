@@ -206,11 +206,16 @@ export function OpeningStage(props: {
 }
 
 export function OpeningStep(props: {
+  readonly afterReveal?: boolean;
   readonly children: JSX.Element;
 }): JSX.Element {
   const opening = useTransition();
   const timers = opening.queryTimers();
-  if (timers === null) return props.children;
+  if (
+    timers === null &&
+    (!untrack(() => props.afterReveal) || opening.step === undefined)
+  )
+    return props.children;
   const [due, setDue] = createSignal(false);
   let alive = true;
   onCleanup(() => {
@@ -220,7 +225,7 @@ export function OpeningStep(props: {
     if (alive) setDue(true);
   };
   if (opening.step !== undefined) opening.step(advance);
-  else timers.setTimeout(advance, 0);
+  else timers?.setTimeout(advance, 0);
   return <Show when={due()}>{props.children}</Show>;
 }
 

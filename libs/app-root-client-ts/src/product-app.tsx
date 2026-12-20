@@ -179,7 +179,7 @@ function useOriginAvailabilityLifecycle(
 }
 
 function StagedMount(props: { readonly children: JSX.Element }): JSX.Element {
-  return <OpeningStep>{props.children}</OpeningStep>;
+  return <OpeningStep afterReveal>{props.children}</OpeningStep>;
 }
 
 function ProductAppBody(props: {
