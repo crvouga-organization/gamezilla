@@ -391,14 +391,14 @@ describe('walkthrough isolation', () => {
 describe('recording isolation', () => {
   test('recorder and contracts cannot consume a presentation layer', () => {
     for (const name of [
-      '@apps/walkthrough-harness-ts',
+      '@apps/harness-ts',
       '@libs/walkthrough-harness-ts',
       '@pkgs/experience-harness-ts',
     ])
       expect(
         reviewBoundaryViolations({ name, category: 'harness' }, [
           {
-            path: 'src/file.ts',
+            path: 'scripts/walkthroughs/file.ts',
             text: "import 'react';import '@apps/review-harness-ts/main'",
           },
         ])
@@ -411,7 +411,7 @@ describe('recording isolation', () => {
         [
           {
             path: 'src/file.ts',
-            text: "import '@apps/walkthrough-harness-ts/capture';import '@pkgs/experience-harness-ts/contracts';import '../../../.cache/walkthroughs/coverage.json'",
+            text: "import '@apps/harness-ts/scripts/walkthroughs/capture';import '@pkgs/experience-harness-ts/contracts';import '../../../.cache/walkthroughs/coverage.json'",
           },
         ]
       )

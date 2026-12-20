@@ -40,7 +40,7 @@ export function version(): Version {
   };
 }
 export function productPath(path: string) {
-  return !/^(?:apps\/(?:review|walkthrough)-harness-ts|(?:pkgs|libs)\/(?:[^/]+-)?harness-ts|\.github|docs|audits)\/|\.md$|^\.graphifyignore$/.test(
+  return !/^(?:apps\/(?:review-harness-ts|harness-ts\/(?:scripts|tests)\/walkthroughs)|(?:pkgs|libs)\/(?:[^/]+-)?harness-ts|\.github|docs|audits)\/|\.md$|^\.graphifyignore$/.test(
     path
   );
 }

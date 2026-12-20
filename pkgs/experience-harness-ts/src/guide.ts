@@ -148,7 +148,7 @@ export const sections = [
     title: 'Extending the library',
     paragraphs: [
       "Define a plan with journey in the registry and implement its perform method with Director.step, together and the typed actor helpers. Use stable step IDs across versions. Reuse the repository's semantic handles and journey gestures. Wait on the UI, include observable assertions in every step, record unaffected actors and leave pacing to the recorder. Add source mappings and change-impact tests. Keep product behavior and the fast test path independent of the recorder. The React reviewer consumes only the artifact contracts and serves its own HeroUI theme.",
-      'Run bun test apps/walkthrough-harness-ts/tests libs/tools-harness-ts/scripts/package-boundaries.test.ts apps/product-ts/scripts/development-web-startup.test.ts. Run bun apps/walkthrough-harness-ts/tests/review-smoke.ts separately against a populated reviewer with at least two flagship runs to exercise the browser. For agent diagnosis, start with the bounded CLI result, then the step, contact sheet, selected screenshot, trace and diagnostics. Inspect video only if needed.',
+      'Run bun test apps/harness-ts/tests/walkthroughs libs/tools-harness-ts/scripts/package-boundaries.test.ts apps/product-ts/scripts/development-web-startup.test.ts. Run bun apps/harness-ts/tests/walkthroughs/review-smoke.ts separately against a populated reviewer with at least two flagship runs to exercise the browser. For agent diagnosis, start with the bounded CLI result, then the step, contact sheet, selected screenshot, trace and diagnostics. Inspect video only if needed.',
     ],
   },
 ];

@@ -1823,6 +1823,10 @@
       "cache": false,
       "passThroughEnv": ["*"]
     },
+    "//#task:walkthrough": {
+      "cache": false,
+      "passThroughEnv": ["HEROUI_PRO_DIR", "HOME", "USERPROFILE"]
+    },
     "//#task:wipe": {
       "cache": false,
       "passThroughEnv": ["*"]

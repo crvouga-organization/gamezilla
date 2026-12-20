@@ -20,6 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   record:
+    name: Record experience walkthroughs
     if: github.event_name != 'pull_request' || (github.event.label.name == 'walkthroughs' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 60

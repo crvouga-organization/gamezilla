@@ -11,9 +11,6 @@
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@libs/harness-ts": "workspace:*",
-    "@libs/runtime-harness-ts": "workspace:*",
-    "@libs/test-ids-shared-ts": "workspace:*",
     "@pkgs/experience-harness-ts": "workspace:*",
     "@pkgs/ui-testing-root-shared-ts": "workspace:*",
     "@playwright/test": "catalog:"
@@ -24,6 +21,5 @@
     "@typescript/native": "catalog:"
   },
   "category": "harness",
-  "gameRegistry": true,
   "language": "typescript"
 }

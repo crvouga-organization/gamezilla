@@ -4,9 +4,10 @@ import { sourceImports } from './source-imports';
 
 const contracts = '@pkgs/experience-harness-ts';
 const review = '@apps/review-harness-ts';
-const recording = '@apps/walkthrough-harness-ts';
+const harness = '@apps/harness-ts';
+const recording = harness + '/scripts/walkthroughs/';
 const director = '@libs/walkthrough-harness-ts';
-const tooling = new Set([contracts, review, recording, director]);
+const tooling = new Set([contracts, review, director]);
 
 function dependencies(file: ModuleFile) {
   if (!file.path.endsWith('.css'))
@@ -34,6 +35,7 @@ export function reviewBoundaryViolations(
     if (
       forbidden(
         manifest,
+        source,
         path,
         specifier.startsWith('.') && !path.startsWith(owner + '/')
       )
@@ -51,6 +53,8 @@ export function reviewBoundaryViolations(
   for (const file of modules) {
     if (
       !tooling.has(owner) &&
+      owner !== harness &&
+      !file.text.includes('scripts/walkthroughs') &&
       !file.text.includes('.cache/walkthroughs') &&
       !file.text.includes('review-harness-ts') &&
       !file.text.includes('walkthrough-harness-ts') &&
@@ -69,7 +73,12 @@ function isPresentation(path: string) {
     ) || /\.css$/.test(path)
   );
 }
-function forbidden(manifest: Manifest, path: string, escaped: boolean) {
+function forbidden(
+  manifest: Manifest,
+  source: string,
+  path: string,
+  escaped: boolean
+) {
   const owner = manifest.name ?? '';
   const workspace = path.match(/^@(?:apps|pkgs|libs)\/[^/]+/)?.[0];
   if (owner === review) return escaped || blockedReviewImport(path, workspace);
@@ -77,7 +86,10 @@ function forbidden(manifest: Manifest, path: string, escaped: boolean) {
     return (
       isPresentation(path) || escaped || !!(workspace && workspace !== owner)
     );
-  if (owner === recording || owner === director)
+  if (
+    owner === director ||
+    (owner === harness && (owner + '/' + source).startsWith(recording))
+  )
     return isPresentation(path) || workspace === review;
   return otherPackage(manifest, workspace, path);
 }
@@ -90,6 +102,7 @@ function otherPackage(
   if (manifest.category === 'harness') return false;
   return (
     /(?:^|[/@])\.cache\/walkthroughs(?:\/|$)/.test(path) ||
+    path.startsWith(recording) ||
     !!(workspace && tooling.has(workspace))
   );
 }
