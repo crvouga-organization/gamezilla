@@ -52,8 +52,7 @@ async function scheduleBothSeats(s: OpenHarness, ui: Ui) {
   await ui.get('game-history-record').expect.visible();
 }
 
-async function practice(ui: Ui, game: Game, player: string, index: 0 | 1) {
-  await ui.get('history-practice-start').tap();
+async function practiceSeat(ui: Ui, game: Game, player: string, index: 0 | 1) {
   const board = 'companion-analysis-board';
   const prompt = ui.get('companion-rehearse-prompt');
   const question = `Play as ${player}. Move ${index + 1} of 2. Replies play automatically.`;
@@ -63,6 +62,9 @@ async function practice(ui: Ui, game: Game, player: string, index: 0 | 1) {
   await ui.get('companion-analysis-path').expect.hidden();
   await ui.get('companion-line-restore').expect.hidden();
   await ui.get('companion-rehearse-complete').expect.hidden();
+  await ui.get('companion-rehearse-solution').expect.hidden();
+  await ui.get('history-practice-next').expect.hidden();
+  await ui.get('history-practice-finished').expect.hidden();
   const play = ui.get('companion-rehearse-play');
   await play.expect.hidden();
   if (index === 0) {
@@ -82,9 +84,53 @@ async function practice(ui: Ui, game: Game, player: string, index: 0 | 1) {
   await prompt.expect.text('You recalled the whole line.');
   await ui.get('companion-rehearse-complete').expect.hidden();
   await ui.get('companion-rehearse-solution').expect.visible();
-  await ui.get('history-practice-return').tap();
-  await prompt.expect.hidden();
 }
+
+async function practice(ui: Ui, game: Game, player: string, index: 0 | 1) {
+  await ui.get('history-practice-start').tap();
+  await practiceSeat(ui, game, player, index);
+  await ui.get('history-practice-return').tap();
+  await ui.get('companion-rehearse-prompt').expect.hidden();
+}
+
+test('Chess History advances to the other side of the same line only after a clean recall', async () => {
+  await using s = await openConformanceHarness({ mode: 'fast' });
+  const game = turnConformanceGameOf({ id: 'chess' }, 'practice both sides');
+  await s.apply(establishGameSession, 'chess', {
+    history: game.fixtures.firstSideVictory,
+  });
+  const ui = await history(s);
+  await scheduleBothSeats(s, ui);
+  await ui.get('history-practice-open').tap();
+  await ui.get('history-practice-start').tap();
+  const prompt = ui.get('companion-rehearse-prompt');
+  const next = ui.get('history-practice-next');
+  const finished = ui.get('history-practice-finished');
+  await prompt.expect.text(
+    'Play as Black. Move 2 of 2. Replies play automatically.'
+  );
+  await ui.get('companion-rehearse-reveal').tap();
+  await ui.get('companion-rehearse-play').tap();
+  await prompt.expect.text('Line complete with help. Try again from memory.');
+  await next.expect.hidden();
+  await finished.expect.hidden();
+  await ui.get('companion-rehearse-again').tap();
+  await practiceSeat(ui, game, 'Black', 1);
+  await next.expect.text('Next due exercise');
+  await finished.expect.hidden();
+  await ui.get('companion-rehearse-solution').tap();
+  await ui
+    .get('companion-rehearse-complete')
+    .expect.text(game.fixtures.firstSideVictoryLabels.slice(0, 2).join(' · '));
+  await next.tap();
+  await practiceSeat(ui, game, 'White', 0);
+  await finished.expect.text('All caught up', { exact: false });
+  await next.expect.hidden();
+  await ui.get('history-practice-return').tap();
+  await ui.get('history-practice-empty').expect.visible();
+  await ui.get('history-practice-close').tap();
+  await ui.get('game-history-record').expect.visible();
+}, 120_000);
 
 for (const [id, first, second] of [
   ['chess', 'White', 'Black'],

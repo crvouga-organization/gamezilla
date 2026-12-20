@@ -36,12 +36,46 @@ type Scope = {
   records: readonly GameHistoryRecord[];
 };
 
-function PracticeGame(props: {
+type StartPractice = (record: GameHistoryRecord) => void;
+
+function PracticeRound(props: {
+  round: NonNullable<ReturnType<typeof nextRehearsal>>;
+  book: ReturnType<typeof useAnalysisNotebook>;
+  source: AnalysisSource;
+  scope: Scope;
+  start: StartPractice;
+  exit: () => void;
+}) {
+  const finished = () =>
+    props.round.complete() &&
+    !props.round.assisted() &&
+    !props.book.pending() &&
+    !props.book.error();
+  return (
+    <>
+      <RehearsalBoard
+        source={props.source}
+        round={props.round}
+        exit={props.exit}
+        archive
+        saving={props.book.pending()}
+      />
+      <Show when={finished()}>
+        <NextPractice scope={props.scope} start={props.start} />
+      </Show>
+    </>
+  );
+}
+
+type PracticeGameProps = {
+  start: StartPractice;
   scope: Scope;
   record: GameHistoryRecord;
   saving: (value: boolean) => void;
   exit: () => void;
-}) {
+};
+
+function PracticeGame(props: PracticeGameProps) {
   const { scope, record } = untrack(() => props);
   const games = useTurnGames();
   const presentation = useGamePresentation();
@@ -80,12 +114,13 @@ function PracticeGame(props: {
             nextRehearsal(source, book, () => clock.now())
           );
           return round ? (
-            <RehearsalBoard
+            <PracticeRound
               source={source}
               round={round}
               exit={props.exit}
-              archive
-              saving={book.pending()}
+              book={book}
+              scope={scope}
+              start={props.start}
             />
           ) : (
             <Unavailable exit={props.exit} />
@@ -154,12 +189,14 @@ function ReviewTime(props: { at: number }) {
   return <>{formatted()}</>;
 }
 
-function PracticeEmpty(props: { next: number }) {
+function PracticeEmpty(props: { next: number; finished?: boolean }) {
   return (
     <Narrative
       purpose="metadata"
       update="event"
-      testId="history-practice-empty"
+      testId={
+        props.finished ? 'history-practice-finished' : 'history-practice-empty'
+      }
     >
       <Show
         when={Number.isFinite(props.next)}
@@ -179,10 +216,39 @@ function PracticeEmpty(props: { next: number }) {
   );
 }
 
+function NextPractice(props: { scope: Scope; start: StartPractice }) {
+  const scope = untrack(() => props.scope);
+  const { queue } = useQueue(scope);
+  const next = createMemo(() => {
+    const first = queue()?.games[0];
+    return first && scope.records.find((record) => record.id === first.id);
+  });
+  return (
+    <>
+      <Show when={next()} keyed>
+        {(record) => (
+          <Action
+            label={<Trans>Next due exercise</Trans>}
+            run={() => props.start(record)}
+            dataSet={{ testid: 'history-practice-next' }}
+          />
+        )}
+      </Show>
+      <Show when={queue()}>
+        {(result) => (
+          <Show when={!result().failed && !result().games.length}>
+            <PracticeEmpty next={result().next} finished />
+          </Show>
+        )}
+      </Show>
+    </>
+  );
+}
+
 function QueueStart(props: {
   result: Queue;
   scope: Scope;
-  start: (record: GameHistoryRecord) => void;
+  start: StartPractice;
 }) {
   const [offset, setOffset] = createSignal(0);
   const count = () =>
@@ -238,10 +304,7 @@ function QueueStart(props: {
   );
 }
 
-function PracticeList(props: {
-  scope: Scope;
-  start: (record: GameHistoryRecord) => void;
-}) {
+function PracticeList(props: { scope: Scope; start: StartPractice }) {
   const scope = untrack(() => props.scope);
   const { queue, retry } = useQueue(scope);
   return (
@@ -273,7 +336,8 @@ function PracticeList(props: {
 }
 
 function PracticeSession(props: { scope: Scope; close: () => void }) {
-  const [selected, select] = createSignal<GameHistoryRecord>();
+  const [selected, select] = createSignal<{ record: GameHistoryRecord }>();
+  const start: StartPractice = (record) => select({ record });
   const [saving, setSaving] = createSignal(false);
   return (
     <Surface
@@ -288,10 +352,11 @@ function PracticeSession(props: { scope: Scope; close: () => void }) {
         <Show
           when={selected()}
           keyed
-          fallback={<PracticeList scope={props.scope} start={select} />}
+          fallback={<PracticeList scope={props.scope} start={start} />}
         >
-          {(record) => (
+          {({ record }) => (
             <PracticeGame
+              start={start}
               scope={props.scope}
               record={record}
               saving={setSaving}
