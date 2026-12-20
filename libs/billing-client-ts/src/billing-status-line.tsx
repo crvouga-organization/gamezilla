@@ -38,9 +38,7 @@ function NotRenewingLine(props: LineProps): JSX.Element {
   return (
     <Switch>
       <Match when={state() === 'canceling' && hasAccess()}>
-        <Trans>
-          Canceled · ends {date()} · Plus access until {access()}
-        </Trans>
+        <Trans>Canceled · Plus access until {access()}</Trans>
       </Match>
       <Match when={state() === 'canceling'}>
         <Trans>Canceled · ends {date()}</Trans>
@@ -85,6 +83,12 @@ export function BillingStatusLine(props: LineProps): JSX.Element {
         <Match when={state() === 'loading'}>
           <Trans>Checking your membership…</Trans>
         </Match>
+        <Match when={props.view.notice === 'confirming'}>
+          <Trans>Confirming your payment…</Trans>
+        </Match>
+        <Match when={props.view.notice === 'unconfirmed'}>
+          <Trans>Payment not confirmed yet</Trans>
+        </Match>
         <Match when={state() === 'trialing' && periodEndPassed()}>
           <Trans>Free trial ended {date()} · payment not confirmed yet</Trans>
         </Match>
@@ -110,7 +114,7 @@ export function BillingStatusLine(props: LineProps): JSX.Element {
           <NotRenewingLine view={props.view} formatDate={props.formatDate} />
         </Match>
         <Match when={state() === 'incomplete'}>
-          <Trans>Finishing checkout…</Trans>
+          <Trans>Checkout not finished</Trans>
         </Match>
         <Match when={state() === 'none'}>
           <Trans>No membership yet.</Trans>

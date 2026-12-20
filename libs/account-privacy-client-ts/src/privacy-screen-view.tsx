@@ -9,7 +9,6 @@ import {
 import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
-  Alert,
   Loading,
   Restriction,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
@@ -21,7 +20,10 @@ import { ExportChoice } from './export-choice';
 import { ExportDownload } from './export-download';
 import type { PrivacyActionAccess } from './privacy-action-access';
 import { formatPrivacyDay, timestampMs } from './privacy-dates';
-import { PrivacyExplanation } from './privacy-explanation';
+import {
+  type LegalObligation,
+  PrivacyExplanation,
+} from './privacy-explanation';
 import type { ExportDownloadState, ExportPhase } from './privacy-export-state';
 import { PrivacyScreenLayout } from './privacy-screen-layout';
 import type { AccountPrivacyRow } from './use-account-privacy';
@@ -80,27 +82,23 @@ function PrivacyExport(props: {
           onRequest={props.privacy.onRequestExport}
           onReviewReplace={props.privacy.onReviewReplaceExport}
           onCancelReplace={props.privacy.onCancelReplaceExport}
-        />
-        <ExportDownload state={props.privacy.download} />
+        >
+          <ExportDownload
+            state={props.privacy.download}
+            readyAt={props.privacy.row?.ready_at}
+          />
+        </ExportChoice>
       </Section>
     </Show>
   );
 }
 
-function PrivacyLegalNotice(props: {
-  readonly privacy: Pick<PrivacyScreenViewProps, 'row'>;
-}): JSX.Element {
-  return (
-    <Show when={props.privacy.row?.legal_purpose}>
-      <Alert
-        severity="neutral"
-        dataSet={{ testid: 'privacy-legal-obligation' }}
-      >
-        {props.privacy.row?.legal_purpose}:{' '}
-        {props.privacy.row?.legal_end_condition}
-      </Alert>
-    </Show>
-  );
+function legalObligationOf(
+  row: PrivacyScreenViewProps['row']
+): LegalObligation | null {
+  return row?.legal_purpose
+    ? { purpose: row.legal_purpose, endCondition: row.legal_end_condition }
+    : null;
 }
 
 function DeletionOutcome(props: {
@@ -154,13 +152,15 @@ function DeletionSection(props: {
           </Trans>
         </Narrative>
         <Show when={props.privacy.deletionAccess.kind === 'allowed'}>
-          <Action
-            scope="step"
-            purpose="request-removal"
-            label={t`Delete account`}
-            run={() => props.privacy.onReviewDelete()}
-            dataSet={{ testid: 'privacy-delete-review' }}
-          />
+          <Section purpose="request">
+            <Action
+              scope="workflow"
+              purpose="request-removal"
+              label={t`Delete account`}
+              run={() => props.privacy.onReviewDelete()}
+              dataSet={{ testid: 'privacy-delete-review' }}
+            />
+          </Section>
         </Show>
         <Show
           when={
@@ -188,7 +188,8 @@ function PrivacySections(props: {
         <Task dataSet={{ testid: 'privacy-export-task' }}>
           <Narrative purpose="explanation">
             <Trans>
-              A copy of your profile, friends, progress and preferences
+              A copy of your profile, friends, progress and preferences. It is
+              ready within 24 hours of asking and can be downloaded for 7 days.
             </Trans>
           </Narrative>
           <PrivacyExport privacy={props.privacy} />
@@ -196,9 +197,7 @@ function PrivacySections(props: {
       </Collection>
       <Show when={props.privacy.status === 'ready'}>
         <DeletionSection privacy={props.privacy} />
-        <PrivacyExplanation
-          legalNotice={<PrivacyLegalNotice privacy={props.privacy} />}
-        />
+        <PrivacyExplanation legal={legalObligationOf(props.privacy.row)} />
       </Show>
     </>
   );

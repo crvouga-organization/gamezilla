@@ -86,13 +86,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No export yet: what deletion means, the export request and Delete. */
+/** No export yet: the export request, Delete, then what deletion changes in three short groups. */
 export const NoExport: Story = {};
 
 /** The privacy row is still being read; the export area waits. */
 export const Loading: Story = { args: { status: 'loading', row: null } };
 
-/** An export was asked for: it is being prepared, with its ready-by time. */
+/** An export was asked for: it is being prepared, with its ready-by time; asking again steps back. */
 export const Preparing: Story = {
   args: { row: PREPARING, exportPhase: 'preparing' },
 };
@@ -148,7 +148,7 @@ export const ReadyAwaitingDownload: Story = {
   },
 };
 
-/** The export is ready: both downloads, and asking again is confirm-first. */
+/** The export is ready: both downloads lead, each says what the file is and the day they stop; asking again is confirm-first. */
 export const ReadyToDownload: Story = {
   args: {
     row: READY,

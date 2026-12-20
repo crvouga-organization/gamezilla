@@ -61,6 +61,8 @@ function ExportStatus(props: {
 }
 
 export type ExportChoiceProps = {
+  /** The export's download area, shown between its status and asking again. */
+  readonly children?: JSX.Element;
   readonly access: PrivacyActionAccess;
   readonly row: AccountPrivacyRow | null;
   readonly phase: ExportPhase;
@@ -74,11 +76,16 @@ export type ExportChoiceProps = {
   readonly onCancelReplace: () => void;
 };
 
+const UNDERWAY: ReadonlySet<ExportPhase> = new Set<ExportPhase>([
+  'preparing',
+  'readyToReplace',
+]);
+
 function ExportRequestControl(props: {
   readonly choice: ExportChoiceProps;
   readonly request: ReturnType<typeof useOperation>;
+  readonly label: string;
 }): JSX.Element {
-  const { t } = useLingui();
   return (
     <>
       <Show
@@ -87,22 +94,29 @@ function ExportRequestControl(props: {
           props.request.phase() !== 'idle'
         }
       >
-        <Show
-          when={props.choice.phase === 'readyToReplace'}
-          fallback={
+        <Section purpose="request">
+          <Show
+            when={props.choice.phase === 'readyToReplace'}
+            fallback={
+              <Action
+                scope="workflow"
+                purpose={
+                  UNDERWAY.has(props.choice.phase) ? 'alternative' : 'primary'
+                }
+                operation={props.request}
+                dataSet={{ testid: 'privacy-export-request' }}
+              />
+            }
+          >
             <Action
-              operation={props.request}
+              scope="workflow"
+              purpose="alternative"
+              label={props.label}
+              run={() => props.choice.onReviewReplace()}
               dataSet={{ testid: 'privacy-export-request' }}
             />
-          }
-        >
-          <Action
-            purpose="alternative"
-            label={t`Request personal-data export`}
-            run={() => props.choice.onReviewReplace()}
-            dataSet={{ testid: 'privacy-export-request' }}
-          />
-        </Show>
+          </Show>
+        </Section>
       </Show>
       <Show
         when={
@@ -119,11 +133,15 @@ function ExportRequestControl(props: {
 
 export function ExportChoice(props: ExportChoiceProps): JSX.Element {
   const { t } = useLingui();
+  const label = (): string =>
+    props.row?.export_status
+      ? t`Request a new export`
+      : t`Request personal-data export`;
   const request: ReturnType<typeof useOperation> = useOperation({
     operation: () => props.onRequest(),
     get labels() {
       return {
-        idle: t`Request personal-data export`,
+        idle: label(),
         loading: t`Requesting…`,
         success: t`Export requested`,
         error: request.error()?.message ?? t`Couldn't request the export`,
@@ -132,11 +150,12 @@ export function ExportChoice(props: ExportChoiceProps): JSX.Element {
   });
   return (
     <Section purpose="form">
-      <ExportRequestControl choice={props} request={request} />
+      <ExportStatus row={props.row} phase={props.phase} />
+      {props.children}
+      <ExportRequestControl choice={props} request={request} label={label()} />
       <Show when={props.denial}>
         {(denial) => <Restriction denial={denial()} scope="task" />}
       </Show>
-      <ExportStatus row={props.row} phase={props.phase} />
       <Change
         consequence="change"
         visible={props.replacing}

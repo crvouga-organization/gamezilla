@@ -6,7 +6,7 @@ import {
   Page,
   type ScreenRefreshHandler,
 } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Related, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
@@ -14,10 +14,22 @@ import { createMemo, Show } from 'solid-js';
 
 import { BillingBenefits, BillingPricing } from './billing-offer-sections';
 import type { BillingActions } from './billing-plan-actions';
-import { BillingManagement } from './billing-plan-actions';
+import {
+  BillingManagement,
+  BillingManagementDecision,
+} from './billing-plan-actions';
 import { BillingPlanCard } from './billing-plan-card';
-import type { BillingView } from './billing-view-model';
-import { formatMinorUnits, summarizeOffer } from './billing-view-model';
+import type {
+  BillingView,
+  MembershipState,
+  OfferedPrice,
+  PriceSummary,
+} from './billing-view-model';
+import {
+  formatMinorUnits,
+  offeredPrice,
+  summarizeOffer,
+} from './billing-view-model';
 
 export type BillingScreenViewProps = {
   /** What to show, from `buildBillingView`. */
@@ -39,17 +51,93 @@ export type BillingScreenViewProps = {
   readonly storePrices?: Readonly<Record<string, string>> | undefined;
 };
 
-/** The billing screen's body: plan card, then the offer's prices and benefits. */
-export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
+const HELD_PLAN: ReadonlySet<MembershipState> = new Set<MembershipState>([
+  'trialing',
+  'active',
+  'canceling',
+  'delinquent',
+]);
+
+type BillingOffer = {
+  readonly prices: () => readonly PriceSummary[];
+  readonly trialDays: () => number;
+  readonly creditAmount: () => string | null;
+  readonly subscribePrice: () => OfferedPrice | null;
+};
+
+function useBillingOffer(props: BillingScreenViewProps): BillingOffer {
   const prices = createMemo(() => summarizeOffer(props.offer));
-  const trialDays = (): number =>
-    props.offer.prices[props.offer.defaultPriceKey]?.trialPeriodDays ?? 0;
-  const creditAmount = (): string | null => {
-    if (props.view.creditCents <= 0) return null;
-    const currency =
-      props.offer.prices[props.offer.defaultPriceKey]?.currency ?? 'usd';
-    return formatMinorUnits(props.view.creditCents, currency, props.locale);
+  const defaultPrice = () => props.offer.prices[props.offer.defaultPriceKey];
+  return {
+    prices,
+    trialDays: () => defaultPrice()?.trialPeriodDays ?? 0,
+    creditAmount: () =>
+      props.view.creditCents <= 0
+        ? null
+        : formatMinorUnits(
+            props.view.creditCents,
+            defaultPrice()?.currency ?? 'usd',
+            props.locale
+          ),
+    subscribePrice: () =>
+      offeredPrice(
+        prices(),
+        props.offer.defaultPriceKey,
+        props.locale,
+        props.storePrices
+      ),
   };
+}
+
+function PaymentsNote(): JSX.Element {
+  return (
+    <Narrative purpose="annotation">
+      <Trans>
+        Payments are processed securely by our billing provider. We never see
+        your card details.
+      </Trans>
+    </Narrative>
+  );
+}
+
+function BillingPlan(props: {
+  readonly billing: BillingScreenViewProps;
+  readonly offer: BillingOffer;
+}): JSX.Element {
+  return (
+    <Section purpose="document">
+      <BillingPlanCard
+        view={props.billing.view}
+        trialDays={props.offer.trialDays()}
+        formatDate={props.billing.formatDate}
+        actions={props.billing.actions}
+        creditAmount={props.offer.creditAmount()}
+        price={props.offer.subscribePrice()}
+      />
+      <Show when={props.billing.view.showPricing}>
+        <BillingPricing
+          prices={props.offer.prices()}
+          locale={props.billing.locale}
+          currentPriceKey={props.billing.view.priceKey}
+          trialDays={props.offer.trialDays()}
+          member={HELD_PLAN.has(props.billing.view.state)}
+          storePrices={props.billing.storePrices}
+        />
+      </Show>
+      <BillingManagement
+        view={props.billing.view}
+        actions={props.billing.actions}
+      />
+    </Section>
+  );
+}
+
+/**
+ * The billing screen's body: the plan and its prices, then what Plus
+ * includes. On a wide screen the two sit side by side.
+ */
+export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
+  const offer = useBillingOffer(props);
   return (
     <Section purpose="document" testId={Handles.billingScreen}>
       <Show
@@ -62,33 +150,16 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
           />
         }
       >
-        <BillingPlanCard
-          view={props.view}
-          trialDays={trialDays()}
-          formatDate={props.formatDate}
-          actions={props.actions}
-          creditAmount={creditAmount()}
-        />
-        <Section purpose="document">
-          <Show when={props.view.showPricing}>
-            <BillingPricing
-              prices={prices()}
-              locale={props.locale}
-              currentPriceKey={props.view.priceKey}
-              trialDays={trialDays()}
-              storePrices={props.storePrices}
-            />
-            <BillingBenefits />
-          </Show>
-          <Narrative purpose="annotation">
-            <Trans>
-              Payments are processed securely by our billing provider. We never
-              see your card details.
-            </Trans>
-          </Narrative>
-          <BillingManagement view={props.view} actions={props.actions} />
-          {props.cancellationFeedback}
-        </Section>
+        <Related relationship="observer">
+          <BillingPlan billing={props} offer={offer} />
+          <Section purpose="document">
+            <Show when={props.view.showPricing}>
+              <BillingBenefits />
+              <PaymentsNote />
+            </Show>
+            {props.cancellationFeedback}
+          </Section>
+        </Related>
       </Show>
     </Section>
   );
@@ -96,14 +167,15 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
 
 /**
  * `/more/billing`, presentational: the Settings breadcrumb and a whole-body
- * scroll around the plan, pricing and benefits, so they never clip on a short
- * phone. Every membership state is a `BillingView`; `BillingScreen` builds it
- * from the synced membership row and the permission system's decisions.
+ * scroll around the plan, prices and benefits, so they never clip on a short
+ * phone. A live membership is managed from the page's foot. Every membership
+ * state is a `BillingView`; `BillingScreen` builds it from the synced
+ * membership row and the permission system's decisions.
  */
 export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
   return (
     <Page
-      purpose="document"
+      purpose="directory"
       route="billing"
       onRefresh={props.onRefresh}
       trail={[
@@ -111,6 +183,9 @@ export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
         { name: <Trans>Settings</Trans>, href: '/more' },
         { name: <Trans>Billing</Trans> },
       ]}
+      decision={
+        <BillingManagementDecision view={props.view} actions={props.actions} />
+      }
     >
       <BillingScreenBody
         view={props.view}
