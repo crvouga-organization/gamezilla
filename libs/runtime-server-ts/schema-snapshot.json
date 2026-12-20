@@ -1,5 +1,5 @@
 {
-  "release": 40,
+  "release": 41,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -247,6 +247,18 @@
         "source_request_id": "text",
         "user_high": "text",
         "user_low": "text"
+      },
+      "friends_reports": {
+        "decision": "text",
+        "detail": "text",
+        "evidence": "text",
+        "reason": "text",
+        "reporter_id": "text",
+        "review_key": "text",
+        "reviewed_at": "timestamp",
+        "subject_id": "text",
+        "target_id": "text",
+        "target_kind": "text"
       },
       "friends_requests": {
         "from_user_id": "text",
@@ -597,6 +609,9 @@
       ["chess_puzzles", "popularity", "nb_plays"],
       ["friends_blocks", "blocked_id", "blocker_id"],
       ["friends_friendships", "user_high", "user_low"],
+      ["friends_reports", "decision", "created_at"],
+      ["friends_reports", "reporter_id", "created_at"],
+      ["friends_reports", "subject_id", "created_at"],
       ["friends_requests", "from_user_id", "status"],
       ["friends_requests", "to_user_id", "status"],
       ["permissions_quota_ledger", "owner_id", "quota", "consumed_at"],
@@ -644,6 +659,13 @@
       ["chess_puzzles", "position_key"],
       ["friends_blocks", "blocker_id", "blocked_id"],
       ["friends_friendships", "user_low", "user_high"],
+      [
+        "friends_reports",
+        "reporter_id",
+        "subject_id",
+        "target_kind",
+        "target_id"
+      ],
       ["game_lesson_completions", "owner_id", "game_id", "lesson_id"],
       [
         "notifications",

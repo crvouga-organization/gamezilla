@@ -14,6 +14,7 @@ import { createMemo, Show } from 'solid-js';
 import { contentEditionAvailable } from './content-availability';
 import { ContentEditionScreenView } from './content-edition-screen-view';
 import { ContentPackOverview } from './content-pack-overview';
+import { ReportEdition } from './content-report';
 import { ContentStartAttempt } from './content-start-attempt';
 
 function EditionBody(props: {
@@ -44,12 +45,10 @@ function editionOf(current: ContentRevision | undefined, text: ContentText) {
       };
 }
 
-/** `ContentEditionScreenView` wired to the library and permissions. */
-export function ContentEditionScreen(props: {
+function useEditionState(props: {
   revisionId: string;
   packRevisionId: string | null;
-}): JSX.Element {
-  const game = useContentGame();
+}) {
   const data = useContentLibraryState();
   const revision = createMemo(() =>
     data.content().revisions.find((entry) => entry.id === props.revisionId)
@@ -76,6 +75,16 @@ export function ContentEditionScreen(props: {
   });
   const text = useContentText();
   const edition = createMemo(() => editionOf(revision(), text));
+  return { edition, available, edit, playDenial, revision };
+}
+/** `ContentEditionScreenView` wired to the library and permissions. */
+export function ContentEditionScreen(props: {
+  revisionId: string;
+  packRevisionId: string | null;
+}): JSX.Element {
+  const game = useContentGame();
+  const { edition, available, edit, playDenial, revision } =
+    useEditionState(props);
   return (
     <ContentEditionScreenView
       edition={edition()}
@@ -90,11 +99,16 @@ export function ContentEditionScreen(props: {
         />
       }
       body={
-        <EditionBody
-          revisionId={props.revisionId}
-          isPack={revision()?.kind === 'pack'}
-          definition={revision()?.definition ?? ''}
-        />
+        <>
+          <EditionBody
+            revisionId={props.revisionId}
+            isPack={revision()?.kind === 'pack'}
+            definition={revision()?.definition ?? ''}
+          />
+          <Show when={available()}>
+            <ReportEdition revisionId={props.revisionId} />
+          </Show>
+        </>
       }
       onEditWorkingDraft={() => {
         const documentId = revision()?.document_id;

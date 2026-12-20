@@ -55,6 +55,7 @@ export const recommendedFriends = defineQuery({
     'friends_friendships',
     'friends_blocks',
     'friends_requests',
+    'friends_reports',
     'spaces_users',
     'client_config',
   ],

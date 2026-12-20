@@ -118,6 +118,8 @@ export const Handles = {
   friendRemoveSuccess: (username: string) =>
     `friend-remove-success-${username}`,
   friendRemoveDone: (username: string) => `friend-remove-done-${username}`,
+  friendReport: (username: string, reason: string) =>
+    `friend-report-${reason}-${username}`,
   friendBlock: (username: string) => `friend-block-${username}`,
   friendBlockConfirm: (username: string) => `friend-block-confirm-${username}`,
   friendBlockSuccess: (username: string) => `friend-block-success-${username}`,

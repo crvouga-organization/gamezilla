@@ -92,3 +92,31 @@ export function friendshipStatusOf(
     return variant('RequestReceived');
   return variant('Stranger');
 }
+
+export async function harassmentReportStored(
+  s: ProductHarness,
+  actor: string,
+  other: string
+) {
+  const reporter = await accountIdOf(s, actor);
+  const subject = await accountIdOf(s, other);
+  const rows = await s.harness.serverSql.sqlClient.query(sql<{
+    readonly reason: string;
+  }>`
+    SELECT reason FROM friends_reports
+    WHERE reporter_id = ${reporter} AND subject_id = ${subject}
+      AND target_kind = 'profile' AND target_id = ${subject}`);
+  return rows.length === 1 && rows[0]?.reason === 'harassment';
+}
+
+export async function noLocalReports(s: ProductHarness, actor: string) {
+  const db = actorLocalSql(s, actor);
+  if (!db) return false;
+  const tables = await db.query(sql<{ readonly name: string }>`
+    SELECT name FROM sqlite_master
+    WHERE type = 'table' AND name = 'friends_reports'`);
+  if (tables.length === 0) return true;
+  const rows = await db.query(sql<{ readonly id: string }>`
+    SELECT id FROM friends_reports ORDER BY id LIMIT 1`);
+  return rows.length === 0;
+}

@@ -54,6 +54,7 @@ import {
   ContentPositionConfirm,
   useContentPositionChoice,
 } from './content-kept-positions';
+import { AttemptReport } from './content-report';
 import { isTransientConnectionError } from './content-sync-error';
 import {
   type ContentAttemptStatus,
@@ -367,14 +368,7 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
   const heading = useAttemptHeading(props, data);
   const standing = useAttemptStanding(props);
   const { prompt, play, hint } = useAttemptPlay(props, standing);
-  const slots: AttemptSlotInput = {
-    active: props,
-    ...standing,
-    restart,
-    position,
-    play,
-    hint,
-  };
+  const slots = { active: props, ...standing, restart, position, play, hint };
   const activity = attemptPlaySlots(slots);
   const decisions = attemptControlSlots(slots);
   return (
@@ -409,6 +403,7 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
       support={activity.support}
       wayOn={activity.wayOn}
       controls={decisions.controls}
+      report={<AttemptReport attempt={props.attempt} />}
       keptPositions={decisions.keptPositions}
       confirms={decisions.confirms}
       onRetryChange={standing.writer.retry}

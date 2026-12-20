@@ -222,7 +222,15 @@ export const RequestReceived: Story = { args: { status: 'pending_incoming' } };
 export const Friends: Story = { args: { status: 'friends' } };
 
 /** Blocked by me: Unblock is the only action left. */
-export const BlockedByMe: Story = { args: { status: 'blocked_by_me' } };
+export const BlockedByMe: Story = {
+  args: { status: 'blocked_by_me' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('button', { name: /unblock/i });
+    await expect(canvas.queryByTestId('friend-profile-share')).toBeNull();
+    await expect(canvas.queryByTestId('profile-tabs')).toBeNull();
+  },
+};
 
 /** They blocked me: nothing can be done here. */
 export const BlockedByThem: Story = { args: { status: 'blocked_by_them' } };

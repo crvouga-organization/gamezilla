@@ -1,3 +1,4 @@
+import { contactRestricted } from '@libs/friends-shared-ts/contact-restriction';
 import {
   type FriendRecommendationReason,
   type RecommendedFriend,
@@ -176,7 +177,7 @@ function scoreCandidate(
   };
 }
 
-function candidatePoolCtes(viewerId: string) {
+function candidatePoolCtes(viewerId: string, since: string) {
   return sql`
     viewer_friends AS (
       SELECT user_high AS friend_id
@@ -218,6 +219,7 @@ function candidatePoolCtes(viewerId: string) {
         AND NOT EXISTS (
           SELECT 1 FROM excluded_users AS eu WHERE eu.user_id = p.id
         )
+        AND ${contactRestricted(sql`p.id`, since)} IS FALSE
       ORDER BY p.id, ps.id
       LIMIT 60
     )
@@ -288,10 +290,11 @@ function sharedMatchCtes(viewerId: string) {
 function queryCandidates(
   db: QueryCtx['db'],
   viewerId: string,
+  since: string,
   includeSharedMatches: boolean
 ) {
   return db.query(sql`
-    WITH ${candidatePoolCtes(viewerId)},
+    WITH ${candidatePoolCtes(viewerId, since)},
     ${candidateSignalCtes(viewerId)},
     ${
       includeSharedMatches
@@ -321,15 +324,20 @@ function queryCandidates(
   `);
 }
 
-async function readCandidates(db: QueryCtx['db'], viewerId: string) {
+async function readCandidates(
+  db: QueryCtx['db'],
+  viewerId: string,
+  nowMs: number
+) {
+  const since = new Date(nowMs - 7 * 86_400_000).toISOString();
   try {
-    return await queryCandidates(db, viewerId, true);
+    return await queryCandidates(db, viewerId, since, true);
   } catch (error: unknown) {
     if (
       isMissingRelation(error) &&
       String(error).includes('chess_multiplayer_games')
     ) {
-      return queryCandidates(db, viewerId, false);
+      return queryCandidates(db, viewerId, since, false);
     }
     throw error;
   }
@@ -395,11 +403,11 @@ export const recommendedFriendsRunner = implementQuery(recommendedFriends, {
       ) {
         return { recommendations: [] };
       }
-      const candidates = await readCandidates(db, env.actorId);
+      const candidates = await readCandidates(db, env.actorId, nowMs);
       return scoreRecommendations(candidates, decide, limit);
     }
     const [candidates, decide] = await Promise.all([
-      readCandidates(db, env.actorId),
+      readCandidates(db, env.actorId, nowMs),
       scopedDeciderForActor(db, { identity: env, nowMs, clientAtMs: nowMs }),
     ]);
     return scoreRecommendations(candidates, decide, limit);

@@ -391,6 +391,7 @@ export function ContentAttemptProgressView(props: {
     <Section purpose="chapter" dataSet={{ testid: 'content-attempt-progress' }}>
       <AttemptPanel attempt={props.view} />
       {props.view.keptPositions}
+      {props.view.report}
       <Action
         scope="step"
         purpose="alternative"

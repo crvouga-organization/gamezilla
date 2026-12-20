@@ -24,6 +24,7 @@ const USERNAME = 'alex';
 function renderModals(input: {
   readonly removeOpen: boolean;
   readonly blockOpen: boolean;
+  readonly reporting?: boolean;
   readonly onRemove: () => Promise<void>;
   readonly onBlock: () => Promise<void>;
   readonly onClose: () => void;
@@ -40,6 +41,7 @@ function renderModals(input: {
               username={USERNAME}
               removeOpen={input.removeOpen}
               blockOpen={input.blockOpen}
+              reporting={input.reporting ?? false}
               onCloseRemove={input.onClose}
               onCloseBlock={input.onClose}
               onRemove={input.onRemove}
@@ -192,4 +194,54 @@ test('removing a friend is heard as a deletion and blocking is not', async () =>
   fireEvent.click(screen.getByTestId(Handles.friendBlockConfirm(USERNAME)));
   await screen.findByText('User blocked');
   expect(blocked).not.toContain('delete');
+});
+
+test('report and block requires confirmation and only confirms queuing', async () => {
+  let sent = 0;
+  const pending = Promise.withResolvers<void>();
+  const harness = renderModals({
+    removeOpen: false,
+    blockOpen: true,
+    reporting: true,
+    onRemove: async () => {},
+    onBlock: async () => {
+      sent++;
+      await pending.promise;
+    },
+    onClose: () => {},
+  });
+  await textShown('Report and block this player?');
+  expect(sent).toBe(0);
+  fireEvent.click(screen.getByTestId(Handles.friendBlockConfirm(USERNAME)));
+  reachPendingState(harness.clock);
+  await textShown('Queuing report and block request…');
+  expect(screen.queryByTestId(Handles.friendBlockSuccess(USERNAME))).toBeNull();
+  pending.resolve();
+  await textShown('Report and block request queued');
+  expect(screen.queryByText(/player blocked|user blocked/i)).toBeNull();
+  expect(sent).toBe(1);
+});
+
+test('a failed report offers standalone blocking and allows a retry', async () => {
+  let attempts = 0;
+  renderModals({
+    removeOpen: false,
+    blockOpen: true,
+    reporting: true,
+    onRemove: async () => {},
+    onBlock: async () => {
+      if (++attempts === 1) throw new Error('storage full');
+    },
+    onClose: () => {},
+  });
+  const retry = () =>
+    fireEvent.click(screen.getByTestId(Handles.friendBlockConfirm(USERNAME)));
+  retry();
+  await textShown(
+    'Could not queue your request. Try again or block the player without reporting.'
+  );
+  expect(screen.queryByTestId(Handles.friendBlockSuccess(USERNAME))).toBeNull();
+  retry();
+  await textShown('Report and block request queued');
+  expect(attempts).toBe(2);
 });

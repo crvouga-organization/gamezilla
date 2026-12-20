@@ -323,3 +323,57 @@ test('recommendations rank by shared match seats across all four colors', async 
     { userId: 'dana', score: 1, reasons: [] },
   ]);
 });
+
+test('recommendations respect a seven-day restriction even without match history', async () => {
+  const db = await openConformanceDb(SOCIAL_TABLES);
+  for (const id of ['alice', 'bob', 'carol', 'dave', 'eve'])
+    await insertProfile(db, id);
+  await db.run(sql`
+    INSERT INTO friends_blocks (id, blocker_id, blocked_id)
+    VALUES ('sent', 'alice', 'carol'), ('received', 'dave', 'alice')
+  `);
+  await db.run(sql`
+    INSERT INTO friends_reports (id, reporter_id, subject_id, decision, reviewed_at, evidence)
+    VALUES ('restriction', 'reviewer', 'bob', 'restrict', ${STAMP}, 'private evidence')
+  `);
+  const candidates = async () => {
+    const result = plain(
+      await recommendedFriendsRunner.run(ctx(db, 'alice'), { limit: 8 })
+    );
+    expect(JSON.stringify(result)).not.toContain('private evidence');
+    return result.recommendations.map((row) => row.userId);
+  };
+  expect(await candidates()).toEqual(['eve']);
+  await insertFinishedGame(db);
+  expect(await candidates()).toEqual(['eve']);
+  await db.run(sql`
+    UPDATE friends_reports SET reviewed_at = '2026-09-24T00:00:00.000Z'
+  `);
+  expect(await candidates()).toEqual(['bob', 'eve']);
+});
+
+test('three distinct established reporters temporarily pause recommendations', async () => {
+  const db = await openConformanceDb(SOCIAL_TABLES);
+  for (const id of ['alice', 'bob', 'r1', 'r2', 'r3'])
+    await insertProfile(db, id);
+  await db.run(
+    sql`UPDATE profile SET created_at = '2020-01-01' WHERE id LIKE 'r%'`
+  );
+  const suggestsBob = async () => {
+    const result = plain(
+      await recommendedFriendsRunner.run(ctx(db, 'alice'), { limit: 8 })
+    );
+    return result.recommendations.some((row) => row.userId === 'bob');
+  };
+  for (const reporter of ['r1', 'r2', 'r3']) {
+    await db.run(sql`
+      INSERT INTO friends_reports (id, reporter_id, subject_id, created_at)
+      VALUES (${reporter}, ${reporter}, 'bob', ${STAMP})
+    `);
+    expect(await suggestsBob()).toBe(reporter !== 'r3');
+  }
+  await db.run(
+    sql`UPDATE friends_reports SET decision = 'dismiss' WHERE id = 'r1'`
+  );
+  expect(await suggestsBob()).toBe(true);
+});
