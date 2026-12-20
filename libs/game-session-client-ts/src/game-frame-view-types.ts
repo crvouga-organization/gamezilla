@@ -93,6 +93,7 @@ export type FrameInvitation = {
 };
 
 export type FrameSetupSeat = FrameSeat & {
+  readonly reserved?: boolean;
   readonly host: boolean;
   readonly visiting: boolean;
   readonly own: boolean;
@@ -113,6 +114,7 @@ export type FrameOptions = {
   readonly position: string;
   readonly editable: boolean;
   readonly clock: {
+    readonly fixedSeats?: boolean;
     readonly minutes: number;
     readonly increment: number;
   } | null;
@@ -169,6 +171,16 @@ export type FramePlay = {
   readonly canOfferDraw: boolean;
   readonly canAnswerDraw: boolean;
   readonly canClaimWin: boolean;
+  readonly canTakeBack?: boolean;
+  readonly botTakeback?: boolean;
+  readonly undo?:
+    | {
+        readonly action: 'request' | 'answer' | 'withdraw' | 'waiting';
+        readonly ply: number;
+        readonly accepted: number;
+        readonly total: number;
+      }
+    | undefined;
   readonly canResign: boolean;
   readonly heldOfferDraw: boolean;
   readonly heldResign: boolean;
@@ -199,6 +211,7 @@ export type FrameStanding = {
 
 export type FrameResult = {
   readonly headline: string;
+  readonly team?: boolean;
   readonly reason?: string | null | undefined;
   readonly note: string | null;
   readonly scoreLabel: string | null;

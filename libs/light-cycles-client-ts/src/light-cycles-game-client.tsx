@@ -10,6 +10,7 @@ import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { lightCyclesCompanionTip } from './light-cycles-companion';
+import { courseLabel } from './light-cycles-course-label';
 import { decodeLightCycles } from './light-cycles-decode';
 import { lightCyclesFrame } from './light-cycles-frame';
 import { lightCyclesLesson } from './light-cycles-lesson';
@@ -40,6 +41,10 @@ const presentation = (name: () => string, riders: LightCyclesRiderCount) => ({
   cues: lightCyclesCues,
   Board: LightCyclesBoardView,
   sideLabel: riderName,
+  historyVariant: (position: string) => {
+    const state = decodeLightCycles(position);
+    return state ? courseLabel(state) : '';
+  },
   frame: lightCyclesFrame(riders),
   endingDescription: (reason: string) =>
     reason === 'target score'

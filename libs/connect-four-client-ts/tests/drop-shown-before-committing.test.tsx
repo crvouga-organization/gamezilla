@@ -48,7 +48,9 @@ async function mountPaintedBoard(
   const screen = paintedScreen();
   const [position, setPosition] = createSignal(EMPTY);
   const [syncKey, setSyncKey] = createSignal(0);
+  const [pop, setPop] = createSignal(false);
   const drops: number[] = [];
+  const pops: number[] = [];
   const view = renderOnDevice({}, () => (
     <ClockProvider
       clock={clock}
@@ -58,9 +60,10 @@ async function mountPaintedBoard(
       <ConnectFourBoard
         position={position()}
         syncKey={syncKey()}
+        popMode={pop()}
         interactive={true}
         testId="board"
-        onDrop={(column) => drops.push(column)}
+        onDrop={(column, remove) => (remove ? pops : drops).push(column)}
       />
     </ClockProvider>
   ));
@@ -76,6 +79,8 @@ async function mountPaintedBoard(
   return {
     view,
     drops,
+    pops,
+    setPop,
     paintThenRun,
     column: (n: number) => view.getByTestId(`board-column-${n}`),
     cell: (index: number) => view.getByTestId(`board-cell-${index}`),
@@ -121,6 +126,26 @@ test('a rejected Connect Four drop clears the optimistic disc when syncKey advan
 
   board.bumpSyncKey();
   expect(board.cell(4).getAttribute('data-disc')).toBe('0');
+});
+
+test('a pop stays a pop through paint and revisiting its starting position restores the disc', async () => {
+  const board = await mountPaintedBoard();
+  const before = 'c4:2:p71:0,1';
+  board.setPosition(before);
+  board.setPop(true);
+  flush();
+  board.column(1).click();
+  flush();
+  expect(board.cell(0)).toHaveAttribute('data-disc', '0');
+  expect(board.pops).toEqual([]);
+  board.setPop(false);
+  flush();
+  board.paintThenRun();
+  expect(board.pops).toEqual([0]);
+  expect(board.drops).toEqual([]);
+  board.setPosition('c4:2:p71:0,1,p0');
+  board.setPosition(before);
+  expect(board.cell(0)).toHaveAttribute('data-disc', '1');
 });
 
 test('Connect Four drops at once where no frame port is synchronized with paint', async () => {

@@ -61,7 +61,11 @@ export type MutationConnectivity = {
 
 export type MutationClient = {
   readonly query: SqlClient['query'];
-  readonly mutate: <A>(m: Mutation<A>, args: A) => Promise<MutateResult>;
+  readonly mutate: <A>(
+    m: Mutation<A>,
+    args: A,
+    retryWhile?: AbortSignal
+  ) => Promise<MutateResult>;
   readonly drain: () => Promise<void>;
 };
 
@@ -77,18 +81,25 @@ export type CreateMutationClientOptions = {
     readonly capture: WriteCaptureSnapshot;
   }) => void;
   readonly createId: CreateId;
-  readonly awaitVerdict?: (mutationId: string) => Promise<MutationVerdict>;
+  readonly awaitVerdict?: (
+    mutationId: string,
+    retryWhile?: AbortSignal
+  ) => Promise<MutationVerdict>;
 };
 
 async function withServerVerdict<A>(
   m: Mutation<A>,
   local: MutateResult,
-  awaitVerdict: CreateMutationClientOptions['awaitVerdict']
+  awaitVerdict: CreateMutationClientOptions['awaitVerdict'],
+  retryWhile?: AbortSignal
 ): Promise<MutateResult> {
   if (!local.ok || m.pendingUx !== 'pending' || awaitVerdict === undefined) {
     return local;
   }
-  const verdict = await awaitVerdict(local.mutationId);
+  const verdict = await awaitVerdict(
+    local.mutationId,
+    m.requiresOnline ? retryWhile : undefined
+  );
   if (verdict.status !== 'rejected') return local;
   return {
     ok: false,
@@ -370,7 +381,11 @@ export function createMutationClient(
     query: (query) => db.query(query),
     drain: () => mutationTail,
 
-    async mutate<A>(m: Mutation<A>, args: A): Promise<MutateResult> {
+    async mutate<A>(
+      m: Mutation<A>,
+      args: A,
+      retryWhile?: AbortSignal
+    ): Promise<MutateResult> {
       const call = captureMutateCall(env, connectivity, m, args);
       const previous = mutationTail;
       const apply = () => previous.then(() => applyMutation(options, call));
@@ -382,7 +397,7 @@ export function createMutationClient(
         () => undefined,
         () => undefined
       );
-      return withServerVerdict(m, await run, options.awaitVerdict);
+      return withServerVerdict(m, await run, options.awaitVerdict, retryWhile);
     },
   };
 }

@@ -4,6 +4,10 @@ import {
   ContentAttemptNext,
   ContentAttemptNextButton,
 } from '@libs/game-puzzle-client-ts/content-attempt-next';
+import {
+  type AttemptPack,
+  useAttemptPack,
+} from '@libs/game-puzzle-client-ts/content-attempt-standing';
 import { ContentPackOverviewView } from '@libs/game-puzzle-client-ts/content-pack-overview';
 import {
   PuzzlePackStageScreenView,
@@ -11,6 +15,8 @@ import {
 } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
 import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
 import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
+import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
+import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { markWritten } from '@libs/moderation-shared-ts/user-written';
 import {
   type ContentGame,
@@ -159,7 +165,9 @@ function mount(
             <IdProvider createId={() => `new-id-${++id}`} random={() => 0.5}>
               <ContentGameProvider value={game}>
                 <ContentLibraryProvider value={library}>
-                  {content()}
+                  <ModerationProvider rules={shippedModerationRules()}>
+                    {content()}
+                  </ModerationProvider>
                 </ContentLibraryProvider>
               </ContentGameProvider>
             </IdProvider>
@@ -176,32 +184,42 @@ function mountSolvedPuzzle(
   open: ContentGame['open']
 ): void {
   mount(
-    () => (
-      <PuzzlePackStageScreenView
-        status="ready"
-        place={place}
-        onOpen={unused}
-        attempt={{
-          id: attempt.id,
-          sourceId: first.id,
-          packRevisionId: pack.id,
-          title: 'First puzzle',
-          difficulty: '',
-          description: '',
-        }}
-        pack={{ title: 'Test pack', position: 1, total: 2 }}
-        playtest={false}
-        saving={false}
-        changeError={null}
-        complete
-        rulesChanged={false}
-        unopenable={false}
-        next={<ContentAttemptNextButton attempt={attempt} complete />}
-        wayOn={<ContentAttemptNext attempt={attempt} complete />}
-        onRetryChange={unused}
-        onReturnToLibrary={unused}
-      />
-    ),
+    () => {
+      const current = useAttemptPack(
+        () => attempt,
+        () => true
+      );
+      return (
+        <PuzzlePackStageScreenView
+          status="ready"
+          place={place}
+          onOpen={unused}
+          attempt={{
+            id: attempt.id,
+            sourceId: first.id,
+            packRevisionId: pack.id,
+            title: 'First puzzle',
+            difficulty: '',
+            description: '',
+          }}
+          pack={{ title: 'Test pack', position: 1, total: 2 }}
+          playtest={false}
+          saving={false}
+          changeError={null}
+          complete
+          rulesChanged={false}
+          unopenable={false}
+          next={
+            current().next ? (
+              <ContentAttemptNextButton item={current().next} />
+            ) : undefined
+          }
+          wayOn={<ContentAttemptNext attempt={attempt} pack={current()} />}
+          onRetryChange={unused}
+          onReturnToLibrary={unused}
+        />
+      );
+    },
     mutate,
     open
   );
@@ -217,7 +235,7 @@ function barCommands(): (string | null)[] {
 
 function SolvingControls(props: {
   complete: boolean;
-  solved: ContentAttempt;
+  pack: AttemptPack;
 }): JSX.Element {
   const [error] = createSignal<string | null>(null);
   return (
@@ -242,7 +260,7 @@ function SolvingControls(props: {
       progress={{ complete: props.complete, canUndo: true, canRedo: false }}
       unreadable={false}
       hint={{ disabled: () => props.complete, run: unused }}
-      solved={props.complete ? props.solved : undefined}
+      pack={props.pack}
     />
   );
 }
@@ -251,6 +269,10 @@ function SolvingPuzzle(props: {
   complete: boolean;
   solved: ContentAttempt;
 }): JSX.Element {
+  const current = useAttemptPack(
+    () => props.solved,
+    () => props.complete
+  );
   return (
     <PuzzlePackStageScreenView
       status="ready"
@@ -271,13 +293,11 @@ function SolvingPuzzle(props: {
       rulesChanged={false}
       unopenable={false}
       next={
-        props.complete && props.solved.pack_revision_id !== null ? (
-          <ContentAttemptNextButton attempt={props.solved} complete />
+        current().next ? (
+          <ContentAttemptNextButton item={current().next} />
         ) : undefined
       }
-      controls={
-        <SolvingControls complete={props.complete} solved={props.solved} />
-      }
+      controls={<SolvingControls complete={props.complete} pack={current()} />}
       onRetryChange={unused}
       onReturnToLibrary={unused}
     />

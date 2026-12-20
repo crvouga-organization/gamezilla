@@ -77,6 +77,7 @@ test("a game's settings are rows it declares; the menu offers them last", () => 
     SHARED_GAME_SCREEN.matchmakingHome,
     SHARED_GAME_SCREEN.vsHuman,
     SHARED_GAME_SCREEN.vsBot,
+    SHARED_GAME_SCREEN.tournaments,
     SHARED_GAME_SCREEN.puzzlesHome,
     SHARED_GAME_SCREEN.historyHome,
     SHARED_GAME_SCREEN.settings,

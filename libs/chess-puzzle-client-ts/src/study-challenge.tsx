@@ -6,6 +6,12 @@ import {
   scoreRun,
   startRun,
 } from '@libs/chess-puzzle-shared-ts/study-run';
+import type { StudyBook } from '@libs/chess-study-client-ts/study-book';
+import {
+  type Session,
+  type StudyState,
+  useStudySession,
+} from '@libs/chess-study-client-ts/study-session';
 import { t } from '@lingui/core/macro';
 import { createTimedValue, useClock } from '@pkgs/clock-client-ts/solid';
 import {
@@ -18,12 +24,6 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
-import type { StudyBook } from './study-book';
-import {
-  type Session,
-  type StudyState,
-  useStudySession,
-} from './study-session';
 
 type Options = {
   book: StudyBook;
@@ -48,21 +48,11 @@ export function Challenges(props: { options: Options }) {
     <Section purpose="actions">
       <Narrative purpose="label">{t`Practice challenges`}</Narrative>
       <Section purpose="tools">
-        <Action
-          scope="item"
-          label={title('daily')}
-          run={() => start('daily')}
-        />
-        <Action
-          scope="item"
-          label={title('timed')}
-          run={() => start('timed')}
-        />
-        <Action
-          scope="item"
-          label={title('survival')}
-          run={() => start('survival')}
-        />
+        <For each={['daily', 'timed', 'survival'] as const}>
+          {(mode) => (
+            <Action scope="item" label={title(mode)} run={() => start(mode)} />
+          )}
+        </For>
       </Section>
       <ProgressList options={props.options} />
       <Narrative purpose="metadata">{t`Best scores · Rush ${best().timed} · Survival ${best().survival} · Streak ${best().streak}`}</Narrative>

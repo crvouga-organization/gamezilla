@@ -1,5 +1,4 @@
 import {
-  type Card,
   cardPenaltyPoints,
   parseCards,
 } from '@libs/hearts-shared-ts/hearts-cards';
@@ -8,17 +7,20 @@ import {
   HEARTS_SIDES,
   type HeartsPosition,
   positionRules,
+  type Seat,
   seatOfSide,
 } from '@libs/hearts-shared-ts/hearts-position';
+import { trickResponses } from '@libs/hearts-shared-ts/hearts-responses';
 import {
-  legalCards,
   moonShot,
   playedBy,
   tricksOf,
   trickWinner,
 } from '@libs/hearts-shared-ts/hearts-tricks';
 import { t } from '@lingui/core/macro';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
 import { cardName, heartsSeatName } from './hearts-copy';
 import { passNotes } from './hearts-guide';
 
@@ -27,71 +29,67 @@ function finalCards(before: HeartsPosition, action: string) {
   const value = action.replace(/^claim:/, '').split('+')[0] ?? '';
   return [...before.plays, ...(parseCards(value) ?? [])];
 }
-function dodge(
-  game: HeartsPosition,
-  seat: ReturnType<typeof seatOfSide>,
-  hand: readonly Card[]
-) {
-  const tricks = tricksOf(game);
-  const index = tricks.findIndex((trick) => trick.cards.includes('QS'));
-  const trick = tricks[index];
-  if (!trick || trickWinner(trick) !== seat) return null;
-  const offset = (seat - trick.leader + 4) % 4;
-  if (offset === 0 || !trick.cards.slice(0, offset).includes('QS')) return null;
-  const state = {
-    ...game,
-    phase: 'play' as const,
-    plays: game.plays.slice(0, index * 4 + offset),
+
+export function settledDeal(move: RecordedMove): HeartsPosition | null {
+  const after = decodeHearts(move.after);
+  if (!after?.last || (after.phase !== 'done' && after.plays.length))
+    return null;
+  const before = decodeHearts(move.before);
+  if (!before || (after.deal === before.deal && after.phase !== 'done'))
+    return null;
+  return {
+    ...before,
+    phase: 'done',
+    plays: finalCards(before, move.action ?? ''),
+    scores: after.scores,
+    last: after.last,
   };
-  const safe = legalCards(state, seat, hand.slice(index)).find((card) => {
-    const cards = [...trick.cards.slice(0, offset), card];
-    return trickWinner({ ...trick, cards }) !== seat;
-  });
-  if (!safe) return null;
-  const name = cardName(safe);
-  const number = index + 1;
-  return t`Trick ${number} · Playing ${name} would have avoided Q♠.`;
-}
-function missedSweep(
-  game: HeartsPosition,
-  seat: ReturnType<typeof seatOfSide>
-) {
-  const rules = positionRules(game);
-  const points = tricksOf(game)
-    .map((trick, index) => ({ trick, index }))
-    .filter(({ trick }) =>
-      trick.cards.some((card) => cardPenaltyPoints(card, rules) > 0)
-    );
-  const missed = points.filter(({ trick }) => trickWinner(trick) !== seat);
-  const only = missed[0];
-  if (!only || missed.length !== 1) return null;
-  const { index, trick } = only;
-  if ((trick.leader + 3) % 4 !== seat) return null;
-  const plays = game.plays.slice(0, index * 4 + 3);
-  const hand = playedBy(game, seat).slice(index);
-  const options = legalCards({ ...game, phase: 'play', plays }, seat, hand);
-  const win = options.find(
-    (card) =>
-      trickWinner({ ...trick, cards: [...trick.cards.slice(0, 3), card] }) ===
-      seat
-  );
-  if (!win) return null;
-  const name = cardName(win);
-  const number = index + 1;
-  return t`Trick ${number} · You missed points on just this trick. ${name} could have won it.`;
 }
 
-function critique(game: HeartsPosition, seat: ReturnType<typeof seatOfSide>) {
+function critique(game: HeartsPosition, seat: Seat) {
   if (game.plays.length !== 52) return '';
   const shot = moonShot(game);
   if (shot)
     return shot.shooter === seat
       ? t`You swept the points.`
       : t`Moon defense failed. Look for an earlier heart you could win.`;
-  return (
-    missedSweep(game, seat) ?? dodge(game, seat, playedBy(game, seat)) ?? ''
+  const rules = positionRules(game);
+  const tricks = tricksOf(game);
+  const missed = tricks.flatMap((trick, index) =>
+    trick.cards.some((card) => cardPenaltyPoints(card, rules) > 0) &&
+    trickWinner(trick) !== seat
+      ? [index]
+      : []
   );
+  function responses(index: number, offset: number) {
+    const plays = game.plays.slice(0, index * 4 + offset);
+    return trickResponses(
+      { ...game, phase: 'play', plays },
+      seat,
+      playedBy(game, seat).slice(index)
+    );
+  }
+  if (missed.length === 1) {
+    const only = present(missed[0], 'the sole missed trick');
+    const win = responses(only, 3).find((option) => option.ahead);
+    if (win) {
+      const name = cardName(win.card);
+      const number = only + 1;
+      return t`Trick ${number} · You missed points on just this trick. ${name} could have won it.`;
+    }
+  }
+  const index = tricks.findIndex((trick) => trick.cards.includes('QS'));
+  const trick = tricks[index];
+  if (!trick || trickWinner(trick) !== seat) return '';
+  const offset = (seat - trick.leader + 4) % 4;
+  if (!trick.cards.slice(0, offset).includes('QS')) return '';
+  const safe = responses(index, offset).find((option) => !option.ahead);
+  if (!safe) return '';
+  const name = cardName(safe.card);
+  const number = index + 1;
+  return t`Trick ${number} · Playing ${name} would have avoided Q♠.`;
 }
+
 function passReview(
   moves: NonNullable<GameBoardProps['replayMoves']>,
   side: GameBoardProps['orientation'],
@@ -121,19 +119,13 @@ export function scorebook(
   if (!moves) return undefined;
   const passes = passReview(moves, side, choices);
   const rows = moves.flatMap((move) => {
-    const after = decodeHearts(move.after);
-    const before = decodeHearts(move.before);
-    if (!after || !before || !after.last) return [];
-    if (after.deal === before.deal && after.phase !== 'done') return [];
-    const complete = {
-      ...before,
-      plays: finalCards(before, move.action ?? ''),
-    };
-    const number = before.deal;
+    const complete = settledDeal(move);
+    if (!complete) return [];
+    const number = complete.deal;
     return [
       {
         label: t`Deal ${number}`,
-        scores: after.scores,
+        scores: complete.scores,
         note: [passes.get(number), critique(complete, seatOfSide(side))]
           .filter(Boolean)
           .join(' '),

@@ -1,0 +1,69 @@
+import { expect, test } from 'bun:test';
+import { gameChoices } from '@libs/game-menu-client-ts/game-menu-choices';
+import {
+  goBackInGame,
+  pickGame,
+} from '@libs/game-session-harness-ts/game-navigation';
+import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
+import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
+import { actorUi } from '@libs/harness-ts/actor-ui';
+import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
+import { startSpace } from '@libs/spaces-harness-ts/space-actions';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { openConformanceHarness } from './conformance-world';
+import { present } from './present-value';
+
+test.each(['chess', 'word-tiles', 'light-cycles'])(
+  '%s opens tournaments directly from the game menu and returns there on Back',
+  async (game) => {
+    await using s = await openConformanceHarness();
+    await s.apply(signInWithGoogle, 'alice');
+    await s.apply(startSpace, 'alice');
+    await s.apply(pickGame, 'alice', game);
+    const ui = await s.read(actorUi, 'alice');
+    const tournaments = ui.get(Handles.gameChoice('tournaments'));
+    await tournaments.tap();
+    const create = ui.get('tournament-create');
+    const roundRobin = ui.get('tournament-format-round-robin');
+    const swiss = ui.get('tournament-format-swiss');
+    await create.wait('enabled');
+    expect(await roundRobin.attribute('aria-checked')).toBe('true');
+    await swiss.tap();
+    expect(await swiss.attribute('aria-checked')).toBe('true');
+    expect(await roundRobin.attribute('aria-checked')).toBe('false');
+    await create.wait('enabled');
+
+    await s.apply(goBackInGame, 'alice');
+    await ui.get(Handles.gameChoices).expect.visible();
+    await tournaments.expect.visible();
+    await create.expect.hidden();
+  },
+  120_000
+);
+
+test.each(['numberlink', 'sokoban'])(
+  '%s omits tournaments from the game menu',
+  (id) => {
+    const shared = present(
+      GAME_DEFINITIONS.find((game) => game.id === id),
+      id
+    );
+    const client = present(
+      GAME_CLIENT_DEFINITIONS.find((game) => game.id === id),
+      id
+    );
+    if (shared.registration !== undefined) throw new Error(id);
+    const choices = gameChoices(
+      {
+        shared,
+        title: client.title,
+        caption: client.caption,
+        subtitle: () => client.caption,
+        puzzleContent: present(client.puzzleContent, id),
+      },
+      () => false
+    ).map((choice) => choice.screen);
+    expect(choices).toContain('puzzle-library');
+    expect(choices).not.toContain('tournaments');
+  }
+);

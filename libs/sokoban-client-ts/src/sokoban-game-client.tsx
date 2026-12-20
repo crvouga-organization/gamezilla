@@ -23,6 +23,10 @@ const SokobanPlayer = deferredComponent(
   () => import('./sokoban-player'),
   'SokobanPlayer'
 );
+const SokobanReview = deferredComponent(
+  () => import('./sokoban-player'),
+  'SokobanReview'
+);
 const SokobanPreview = deferredComponent(
   () => import('./sokoban-player'),
   'SokobanPreview'
@@ -40,6 +44,7 @@ export const sokobanGameClient = defineGameClient({
     Promise.all([
       SokobanEditor.preload(),
       SokobanPlayer.preload(),
+      SokobanReview.preload(),
       SokobanPreview.preload(),
       preloadRoomPuzzles(),
     ]),
@@ -47,6 +52,7 @@ export const sokobanGameClient = defineGameClient({
     useRoomPack,
     cues: sokobanCues,
     Player: SokobanPlayer,
+    Support: SokobanReview,
     Preview: SokobanPreview,
     frame: sokobanPuzzleFrame,
     authoring: {

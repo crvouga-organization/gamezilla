@@ -1,5 +1,8 @@
 import { useTimers } from '@pkgs/clock-client-ts/solid';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
+import {
+  useGamePresentation,
+  useTurnGames,
+} from '@pkgs/turn-game-client-ts/turn-games-context';
 import type {
   CompanionWords,
   GameCompanion,
@@ -18,8 +21,10 @@ import {
   createSignal,
   untrack,
 } from 'solid-js';
+import type { AnalysisSource } from './companion-analysis';
 
 export type ReviewedGame = {
+  readonly owner?: string;
   readonly privateHand?: string | null;
   readonly id: string;
   readonly position: string;
@@ -29,6 +34,8 @@ export type ReviewedGame = {
 };
 
 export type CompanionReading = {
+  readonly retry?: () => void;
+  readonly analysis?: AnalysisSource | undefined;
   readonly total: number;
   readonly verdicts: readonly MoveVerdict[];
   readonly summary: CompanionWords;
@@ -42,17 +49,24 @@ export function readInTurns(
   timers: Timers,
   reviewer: GameReviewer,
   onVerdict: (verdict: MoveVerdict) => void,
-  onRead: () => void = () => undefined
+  onRead: (complete: boolean) => void = () => undefined
 ): () => void {
   const handle = timers.setInterval(() => {
-    if (!reviewer.think()) return;
-    const verdict = reviewer.next();
+    let verdict: MoveVerdict | null;
+    try {
+      if (!reviewer.think()) return;
+      verdict = reviewer.next();
+    } catch {
+      timers.clearInterval(handle);
+      onRead(false);
+      return;
+    }
     if (verdict !== null) {
       onVerdict(verdict);
       return;
     }
     timers.clearInterval(handle);
-    onRead();
+    onRead(true);
   }, READ_EVERY_MS);
   return () => timers.clearInterval(handle);
 }
@@ -72,13 +86,148 @@ export function readAfter(
   };
 }
 
-function sameGame(a: ReviewedGame | null, b: ReviewedGame | null): boolean {
+function sameMove(a: RecordedMove, b: RecordedMove | undefined) {
   return (
-    a?.id === b?.id &&
-    a?.viewer === b?.viewer &&
-    a?.privateHand === b?.privateHand &&
-    a?.moves.length === b?.moves.length
+    a === b ||
+    (a.before === b?.before &&
+      a.after === b.after &&
+      a.action === b.action &&
+      a.label === b.label)
   );
+}
+
+function sameMoves(a: readonly RecordedMove[], b: readonly RecordedMove[]) {
+  return (
+    a === b ||
+    (a.length === b.length && a.every((move, i) => sameMove(move, b[i])))
+  );
+}
+
+function sameGame(a: ReviewedGame | null, b: ReviewedGame | null): boolean {
+  if (!a || !b) return a === b;
+  return (
+    a.id === b.id &&
+    a.owner === b.owner &&
+    a.privateHand === b.privateHand &&
+    a.viewer === b.viewer &&
+    a.outcome === b.outcome &&
+    a.position === b.position &&
+    sameMoves(a.moves, b.moves)
+  );
+}
+
+function useLineSource(wanted: Accessor<Reading | null>) {
+  const games = useTurnGames();
+  return createMemo((): AnalysisSource | undefined => {
+    const job = wanted();
+    const loaded = job?.companion();
+    if (!job || !loaded || loaded === 'failed') return undefined;
+    const { reviewed, game } = job;
+    const rules = games.turnsForPosition(reviewed.position);
+    if (!rules || rules.hands || rules.setup) return undefined;
+    return {
+      rules,
+      notebook: reviewed.owner
+        ? {
+            owner: reviewed.owner,
+            record: JSON.stringify([rules.id, reviewed.id]),
+          }
+        : undefined,
+      game,
+      bots: games.capability(rules.id, 'vs-bot')?.bots,
+      moves: reviewed.moves,
+      viewer: reviewed.viewer,
+      suggest: loaded.suggest,
+    };
+  });
+}
+
+function createReading(
+  reviewed: ReviewedGame,
+  game: AnalysisSource['game'],
+  load: () => Promise<GameCompanion>
+) {
+  const [companion, setCompanion] = createSignal<
+    GameCompanion | 'failed' | null
+  >(null);
+  const [verdicts, setVerdicts] = createSignal<readonly MoveVerdict[]>([]);
+  return {
+    reviewed,
+    game,
+    load,
+    companion,
+    setCompanion,
+    verdicts,
+    setVerdicts,
+    fail: () => setCompanion('failed'),
+  };
+}
+
+type Reading = ReturnType<typeof createReading>;
+
+function runReview(timers: Timers, job: Reading, loaded: GameCompanion) {
+  const total = job.reviewed.moves.length;
+  let count = 0;
+  try {
+    const reviewer = loaded.review(job.reviewed);
+    const stop = readInTurns(
+      timers,
+      reviewer,
+      (verdict) => {
+        count++;
+        if (verdict.ply !== count || count > total) {
+          job.fail();
+          stop();
+          return;
+        }
+        job.setVerdicts((known) => [...known, verdict]);
+      },
+      (complete) => {
+        if (!complete || count !== total) job.fail();
+      }
+    );
+    return stop;
+  } catch {
+    job.fail();
+    return () => undefined;
+  }
+}
+
+function startReading(
+  timers: Timers,
+  job: Reading,
+  startAfterMs: Accessor<number>
+) {
+  let stop = (): void => undefined;
+  let left = false;
+  const timeout = timers.setTimeout(() => {
+    left = true;
+    job.fail();
+  }, 30_000);
+  const begin = async () => {
+    try {
+      const loaded = await job.load();
+      if (left) return;
+      job.setCompanion(loaded);
+      stop = readAfter(timers, untrack(startAfterMs), () =>
+        runReview(timers, job, loaded)
+      );
+    } catch {
+      if (!left) job.fail();
+    } finally {
+      timers.clearTimeout(timeout);
+    }
+  };
+  void begin();
+  return () => {
+    left = true;
+    timers.clearTimeout(timeout);
+    stop();
+  };
+}
+
+function failedReview(total: number, retry: () => void): CompanionReading {
+  return { total, retry, verdicts: [], summary: { message: '', mood: 'calm' } };
 }
 
 export function useCompanionReading(
@@ -88,49 +237,43 @@ export function useCompanionReading(
   const timers = useTimers();
   const presentation = useGamePresentation();
   const subject = createMemo(game, { equals: sameGame });
-  const [verdicts, setVerdicts] = createSignal<readonly MoveVerdict[]>([]);
-  const [companion, setCompanion] = createSignal<GameCompanion | null>(null);
+  const [attempt, restart] = createSignal(0);
   const wanted = createMemo(() => {
+    attempt();
     const reviewed = subject();
     if (reviewed === null || reviewed.moves.length === 0) return null;
-    const load = presentation(reviewed.position).companion;
-    return load === undefined ? null : { reviewed, load };
+    const view = presentation(reviewed.position);
+    return view.companion
+      ? createReading(reviewed, view, view.companion)
+      : null;
   });
-  const add = (verdict: MoveVerdict): void => {
-    setVerdicts((known) => [...known, verdict]);
-  };
-  createEffect(wanted, (found) => {
-    setVerdicts([]);
-    setCompanion(null);
-    if (found === null) return undefined;
-    let stop = (): void => undefined;
-    let left = false;
-    const begin = (loaded: GameCompanion): void => {
-      if (left) return;
-      setCompanion(loaded);
-      const read = () =>
-        readInTurns(timers, loaded.review(found.reviewed), add);
-      stop = readAfter(timers, untrack(startAfterMs), read);
-    };
-    found.load().then(begin, () => undefined);
-    return () => {
-      left = true;
-      stop();
-    };
-  });
+  createEffect(wanted, (job) =>
+    job ? startReading(timers, job, startAfterMs) : undefined
+  );
+  const analysis = useLineSource(wanted);
   return createMemo(() => {
-    const found = wanted();
-    const loaded = companion();
-    if (found === null || loaded === null) return null;
-    const { id, moves, viewer, outcome } = found.reviewed;
-    const read = verdicts();
-    return {
-      total: moves.length,
-      verdicts: read,
-      summary:
-        read.length < moves.length
-          ? loaded.reading(id)
-          : loaded.recap({ id, viewer, outcome, verdicts: read }),
+    const job = wanted();
+    if (!job) return null;
+    const { id, moves, viewer, outcome } = job.reviewed;
+    const retry = () => {
+      if (job === wanted()) restart((n) => n + 1);
     };
+    const loaded = job.companion();
+    if (!loaded) return null;
+    if (loaded === 'failed') return failedReview(moves.length, retry);
+    const read = job.verdicts();
+    try {
+      return {
+        analysis: analysis(),
+        total: moves.length,
+        verdicts: read,
+        summary:
+          read.length < moves.length
+            ? loaded.reading(id)
+            : loaded.recap({ id, viewer, outcome, verdicts: read }),
+      };
+    } catch {
+      return failedReview(moves.length, retry);
+    }
   });
 }

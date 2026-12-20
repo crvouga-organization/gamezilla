@@ -16,7 +16,7 @@ import type { GameSessionScreenViewProps } from './game-session-screen-view';
 
 type Choose = (input: GameSessionInput) => Promise<void>;
 
-export type FrameConfirmOperation = 'cancel' | 'resign';
+export type FrameConfirmOperation = 'cancel' | 'resign' | 'takeback';
 
 export type FrameConfirm = {
   readonly asked: Accessor<AskedConfirm | null>;
@@ -56,15 +56,27 @@ function ConfirmTitle(props: {
 }
 
 function ResignMessage(props: {
+  readonly localTurn?: string | undefined;
   readonly drawnByResigning: boolean | undefined;
 }): JSX.Element {
   return (
     <Show
       when={props.drawnByResigning === true}
       fallback={
-        <Trans>
-          You lose this game. Its moves stay in the space's history.
-        </Trans>
+        <Show
+          when={props.localTurn}
+          fallback={
+            <Trans>
+              You lose this game. Its moves stay in the space's history.
+            </Trans>
+          }
+        >
+          {(side) => (
+            <Trans>
+              Resign as {side()}? The moves stay in the space's history.
+            </Trans>
+          )}
+        </Show>
       }
     >
       <Trans>The round will end in a draw for all players.</Trans>
@@ -90,6 +102,8 @@ function ConfirmModal(props: {
   readonly asked: AskedConfirm;
   readonly onChoose: Choose;
   readonly beforeGame: boolean | undefined;
+  readonly resignMessage: string | undefined;
+  readonly localTurn?: string | undefined;
   readonly drawnByResigning: boolean | undefined;
 }): JSX.Element {
   const cancelling = (): boolean => props.asked.operation === 'cancel';
@@ -102,7 +116,14 @@ function ConfirmModal(props: {
       message={
         <Show
           when={cancelling()}
-          fallback={<ResignMessage drawnByResigning={props.drawnByResigning} />}
+          fallback={
+            props.resignMessage ?? (
+              <ResignMessage
+                drawnByResigning={props.drawnByResigning}
+                localTurn={props.localTurn}
+              />
+            )
+          }
         >
           <CancelMessage beforeGame={props.beforeGame} />
         </Show>
@@ -125,26 +146,94 @@ function ConfirmModal(props: {
   );
 }
 
-/** Resigning or cancelling, confirmed: over whichever place is shown. */
+function TakebackDialog(props: {
+  readonly bot?: boolean | undefined;
+  readonly confirm: FrameConfirm;
+  readonly onChoose: Choose;
+}): JSX.Element {
+  const undo = async (): Promise<void> => {
+    const request = props.confirm.asked();
+    await props.onChoose({ operation: 'takeback' });
+    if (props.confirm.asked() === request) props.confirm.close();
+  };
+  return (
+    <Change
+      consequence="change"
+      visible
+      onClose={props.confirm.close}
+      title={
+        props.bot ? (
+          <Trans>Undo my last move?</Trans>
+        ) : (
+          <Trans>Undo last move?</Trans>
+        )
+      }
+      message={
+        props.bot ? (
+          <Trans>
+            Return to your previous turn. Your move and all computer replies
+            since then will be removed.
+          </Trans>
+        ) : (
+          <Trans>
+            Check that everyone agrees before changing the shared board.
+          </Trans>
+        )
+      }
+      cancelLabel={<Trans>Keep move</Trans>}
+      operation={undo}
+      submitLabel={
+        props.bot ? (
+          <Trans>Undo my last move</Trans>
+        ) : (
+          <Trans>Undo last move</Trans>
+        )
+      }
+      successTitle={
+        props.bot ? (
+          <Trans>Your previous turn is restored</Trans>
+        ) : (
+          <Trans>Last move undone</Trans>
+        )
+      }
+      errorTitle={<Trans>Could not undo the last move</Trans>}
+      submitDataSet={{ testid: 'game-session-takeback-confirm' }}
+    />
+  );
+}
+
+/** Confirm changes over whichever place is shown. */
 export function FrameConfirmDialog(props: {
+  readonly botTakeback?: boolean;
   readonly confirm: FrameConfirm;
   readonly onChoose: Choose;
   /** Still set up, nobody has played: cancelling says so, not "no result". */
   readonly beforeGame?: boolean | undefined;
-  /** More than two sides: a resignation ends the game as a draw, with no loser. */
+  readonly resignMessage?: string | undefined;
+  readonly localTurn?: string | undefined;
   readonly drawnByResigning?: boolean | undefined;
 }): JSX.Element {
   return (
     <Show when={props.confirm.asked()} keyed>
-      {(asked) => (
-        <ConfirmModal
-          confirm={props.confirm}
-          asked={asked}
-          onChoose={props.onChoose}
-          beforeGame={props.beforeGame}
-          drawnByResigning={props.drawnByResigning}
-        />
-      )}
+      {(asked) =>
+        asked.operation === 'takeback' ? (
+          <TakebackDialog
+            bot={props.botTakeback}
+            confirm={props.confirm}
+            onChoose={props.onChoose}
+          />
+        ) : (
+          <ConfirmModal
+            confirm={props.confirm}
+            asked={asked}
+            onChoose={props.onChoose}
+            beforeGame={props.beforeGame}
+            resignMessage={props.resignMessage}
+            drawnByResigning={props.drawnByResigning}
+            localTurn={props.localTurn}
+          />
+        )
+      }
     </Show>
   );
 }

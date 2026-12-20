@@ -13,13 +13,12 @@ import { ReviewMoves } from '@pkgs/game-ui-client-ts/game-subject';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
+import { createMemo, For, Show } from 'solid-js';
 import { CompanionReviewCommands } from './companion-review-commands';
 import { CompanionReviewPanel, notableGrade } from './companion-review-view';
 import { FrameNoticesView } from './game-frame-shell';
@@ -30,6 +29,7 @@ import type {
   FramePlaceProps,
   FramePlayProps,
 } from './game-session-screen-view';
+import { ReviewJump } from './review-jump';
 import { ReplayPrompt } from './session-companion';
 
 export type FrameReviewHandlers = {
@@ -46,7 +46,9 @@ type RecordProps = Props & { readonly record: FrameRecord };
 const LISTED_MOVES = 40;
 
 function firstListed(record: FrameRecord): number {
-  return Math.max(0, record.moves.length - LISTED_MOVES);
+  const latest = record.moves.length - LISTED_MOVES;
+  const nearby = record.displayedPly - LISTED_MOVES / 2;
+  return Math.max(0, Math.min(latest, nearby));
 }
 
 export function recordReviewing(record: FrameRecord | null): boolean {
@@ -97,18 +99,20 @@ function RecordMoves(
 ): JSX.Element {
   const first = createMemo(() => firstListed(props.record));
   const moves = createMemo((): readonly RecordedMove[] =>
-    props.record.moves.slice(first()).map((label, index) => {
-      const ply = first() + index + 1;
-      const mover = props.record.movers[ply - 1];
-      return {
-        ply,
-        label,
-        participant: mover?.participant,
-        grade: notableGrade(props.companionReview?.verdicts[ply - 1]),
-        accessibleName: moveName(ply, label, props.record, mover?.sideLabel),
-        testId: `game-session-review-move-${ply}`,
-      };
-    })
+    props.record.moves
+      .slice(first(), first() + LISTED_MOVES)
+      .map((label, index) => {
+        const ply = first() + index + 1;
+        const mover = props.record.movers[ply - 1];
+        return {
+          ply,
+          label,
+          participant: mover?.participant,
+          grade: notableGrade(props.companionReview?.verdicts[ply - 1]),
+          accessibleName: moveName(ply, label, props.record, mover?.sideLabel),
+          testId: `game-session-review-move-${ply}`,
+        };
+      })
   );
   return (
     <MoveRecord
@@ -214,34 +218,6 @@ function RecordSteps(props: {
   );
 }
 
-function ReviewJumpField(props: {
-  readonly session: Pick<RecordProps, 'record' | 'onSeek'>;
-}): JSX.Element {
-  const [jump, setJump] = createSignal(
-    untrack(() => String(props.session.record.displayedPly))
-  );
-  return (
-    <Section purpose="editor">
-      <Section purpose="field">
-        <Field
-          meaning="number"
-          label={<Trans>Go to move number</Trans>}
-          value={jump()}
-          onEdit={setJump}
-          dataSet={{ testid: 'game-session-review-ply' }}
-        />
-      </Section>
-      <Action
-        purpose="alternative"
-        label={<Trans>Go</Trans>}
-        task="jump"
-        run={() => props.session.onSeek(Number(jump()))}
-        dataSet={{ testid: 'game-session-review-seek' }}
-      />
-    </Section>
-  );
-}
-
 function RecordSelect(props: {
   readonly session: Pick<RecordProps, 'record' | 'onSelectRecord'>;
 }): JSX.Element {
@@ -320,7 +296,15 @@ function ReviewLookup(props: { readonly session: RecordProps }): JSX.Element {
     <>
       {' '}
       <RecordSelect session={props.session} />
-      <ReviewJumpField session={props.session} />
+      <Show keyed when={props.session.record.selection}>
+        <ReviewJump
+          prefix="game-session"
+          current={props.session.record.displayedPly}
+          total={props.session.record.moves.length}
+          onSeek={props.session.onSeek}
+          onInvalid={() => props.session.onSeek(-1)}
+        />
+      </Show>
       <FrameErrorView text={props.session.record.error} />
     </>
   );

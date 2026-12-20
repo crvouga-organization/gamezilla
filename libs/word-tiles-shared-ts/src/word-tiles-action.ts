@@ -143,7 +143,8 @@ export function actionLayout(text: string): string {
   const at = text.indexOf('~');
   return at < 0 ? 'r1' : text.slice(0, at);
 }
-export function parseAction(encoded: string): PublicAction | null {
+export function parseAction(encoded: unknown): PublicAction | null {
+  if (typeof encoded !== 'string') return null;
   const layout = actionLayout(encoded);
   if (!layoutValid(layout)) return null;
   const text = encoded.slice(encoded.indexOf('~') + 1);

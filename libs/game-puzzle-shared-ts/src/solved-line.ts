@@ -1,7 +1,7 @@
 import { puzzleLineLayout } from '@pkgs/turn-game-shared-ts/game-puzzles';
-import { judgePuzzleAction } from './puzzle-judge';
+import { advancePuzzleMove, judgePuzzleAction } from './puzzle-judge';
 import type { PuzzleGame } from './puzzle-setup';
-import { playPuzzleAction, setupPuzzle } from './puzzle-setup';
+import { setupPuzzle } from './puzzle-setup';
 
 export function solverActions(
   game: PuzzleGame,
@@ -22,7 +22,6 @@ export function actionsSolvePuzzle(args: {
   const { game, actions } = args;
   const setup = setupPuzzle(game, args.position, args.line);
   if (setup.kind === 'invalid') return false;
-  const { solverStep } = puzzleLineLayout(game.puzzles);
   let position = setup.displayPosition;
   let line = args.line;
   let index: number = setup.solveIdx;
@@ -38,20 +37,12 @@ export function actionsSolvePuzzle(args: {
       action,
     });
     if (verdict.kind !== 'correct') return false;
+    const next = advancePuzzleMove(game, index, verdict);
+    if (!next) return false;
     line = verdict.line;
-    position = verdict.position;
-    const reply = line[index + 1];
-    if (verdict.ends || reply === undefined) {
-      solved = true;
-      continue;
-    }
-    if (solverStep === 2) {
-      const replied = playPuzzleAction(game, position, reply);
-      if (replied === null) return false;
-      position = replied.played.position;
-    }
-    index += solverStep;
-    solved = index >= line.length;
+    position = next.position;
+    index = next.idx;
+    solved = next.solved;
   }
   return solved;
 }

@@ -5,10 +5,10 @@ import type {
 import { parseNumberlinkAction } from '@libs/numberlink-shared-ts/numberlink-action';
 import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
 import { severedTails } from '@libs/numberlink-shared-ts/numberlink-drawing';
+import { readNumberlinkInput } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
 import {
   applyNumberlinkAction,
   connectedPairs,
-  decodeNumberlinkState,
 } from '@libs/numberlink-shared-ts/numberlink-state';
 import type {
   NumberlinkDefinition,
@@ -109,25 +109,13 @@ function Drawing(props: {
   );
 }
 
-function createNumberlinkInput(props: PuzzlePlayerProps) {
-  const serializedDefinition = createMemo(() => props.definition);
-  const definition = createMemo(() =>
-    decodeNumberlinkDefinition(serializedDefinition())
-  );
-  const serializedState = createMemo(() => props.state);
-  return createMemo(() => {
-    const board = definition();
-    if (!board.valid) return null;
-    const state = decodeNumberlinkState(board.value, serializedState());
-    return state.valid ? { definition: board.value, state: state.value } : null;
-  });
-}
-
 /** Join matching numbered endpoints while filling the board with paths. */
 export function NumberlinkPlayer(props: PuzzlePlayerProps): JSX.Element {
   const device = useSpaceSessionStatus();
   const disabled = createMemo(() => props.disabled || !!device?.readOnly);
-  const input = createNumberlinkInput(props);
+  const definition = createMemo(() => props.definition);
+  const state = createMemo(() => props.state);
+  const input = createMemo(() => readNumberlinkInput(definition(), state()));
   return (
     <Show
       when={input()}

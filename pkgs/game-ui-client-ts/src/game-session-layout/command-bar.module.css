@@ -136,6 +136,14 @@
     flex-wrap: nowrap;
     overflow: auto hidden;
     scrollbar-width: none;
+    &:has([data-playback-speed]) {
+      gap: 0;
+      & :global(.btn) {
+        flex: 1 1 0;
+        min-width: 44px;
+        padding-inline: calc(var(--ui-space-1) / 4);
+      }
+    }
     & :global(.btn) {
       flex: 1 0 auto;
       min-width: 3.75rem;
@@ -237,4 +245,23 @@
 
 .row [data-component="GameActionBar"] > [data-component="StackVertical"] {
   grid-column: 1 / -1;
+}
+
+@container game-column (width >= 880px) {
+  [data-game-fixed] [data-game-slot="controls"] .commandBar {
+    & [data-command-part="row"] [data-move-steps]:has([data-playback-speed]) {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      & :global(.btn) > span > div > p {
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-size: var(--ui-text-caption-size);
+      }
+    }
+  }
 }

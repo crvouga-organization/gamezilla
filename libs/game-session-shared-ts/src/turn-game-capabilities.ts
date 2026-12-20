@@ -39,11 +39,8 @@ function assertBots(
   simulation?: RegisteredSimulation
 ): void {
   const human = capabilities['vs-human'];
-  if (
-    human?.localPlayers !== undefined &&
-    (human?.localPlayers !== true || simulation === undefined)
-  )
-    throw new Error(`${id}: local players require simulation inputs`);
+  if (human?.localPlayers !== undefined && human.localPlayers !== true)
+    throw new Error(`${id}: localPlayers must be true when offered`);
   const bot = capabilities['vs-bot'];
   if (bot === undefined) return;
   if (simulation === undefined)

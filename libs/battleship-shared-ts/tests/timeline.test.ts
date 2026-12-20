@@ -8,14 +8,14 @@ import {
 import { battleshipRecord } from '../src/battleship-record';
 import { revealedFleets } from '../src/battleship-reveal';
 import {
-  battleshipRules,
-  resolveBattleshipShot,
-} from '../src/battleship-rules';
-import {
   shotStats,
   shotsThrough,
   shotTimeline,
-} from '../src/battleship-timeline';
+} from '../src/battleship-review';
+import {
+  battleshipRules,
+  resolveBattleshipShot,
+} from '../src/battleship-rules';
 
 test('review respects bonus turns and distinguishes hits from misses', () => {
   const game = decodeBattleshipPosition(

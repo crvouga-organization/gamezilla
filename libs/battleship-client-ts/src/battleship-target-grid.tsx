@@ -1,4 +1,7 @@
-import { cellCoordinates } from '@libs/battleship-shared-ts/battleship-board';
+import {
+  cellCoordinates,
+  cellLabel,
+} from '@libs/battleship-shared-ts/battleship-board';
 import {
   type BattleshipPosition,
   untargetedCells,
@@ -27,6 +30,14 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 
+function firedCells(cells: readonly Water[]) {
+  return new Set(
+    cells
+      .filter((cell) => cell.report !== 'water' && cell.report !== 'pending')
+      .map((cell) => cell.id)
+  );
+}
+
 export type AimRound = Exclude<Round, 'salvo'>;
 
 function direction(anchor: string, cell: string): AimRound | null {
@@ -41,14 +52,30 @@ function direction(anchor: string, cell: string): AimRound | null {
   return y ? 'column' : 'single';
 }
 
-function label(round: AimRound) {
+export function roundName(round: Round) {
   return {
     single: t`Single`,
     row: t`Row`,
     column: t`Column`,
     pulse: t`Pulse`,
     radar: t`Radar 3×3`,
+    salvo: t`Salvo`,
   }[round];
+}
+
+function choiceLabel(
+  round: AimRound,
+  origin: string,
+  cell: string,
+  cells: readonly string[]
+) {
+  const at = cellLabel(origin);
+  if (round === 'single')
+    return t`Single at ${at}. Use arrow keys to explore powers or Escape to cancel.`;
+  const name = roundName(round);
+  const location = cellLabel(cell);
+  const targets = cells.map(cellLabel).join(', ');
+  return t`${location}: ${name} at ${at}. Targets ${targets}.`;
 }
 
 function patternChoices(spent: readonly Power[]) {
@@ -56,7 +83,7 @@ function patternChoices(spent: readonly Power[]) {
     .filter((power) => !spent.includes(power))
     .map((power) => ({
       id: power,
-      name: label(power),
+      name: roundName(power),
     }));
 }
 export function createRoundAim(input: {
@@ -95,25 +122,26 @@ export function createRoundAim(input: {
       setAnchor(cell);
     }
   };
-  const decorate = (cells: readonly Water[]) => {
+  const decorate = (cells: readonly Water[], mode?: string) => {
     const origin = anchor();
     if (!origin) return cells;
+    const fired = firedCells(cells);
     return cells.map((cell) => {
       const round = choice(origin, cell.id);
       if (!round) return cell;
-      const name = label(round);
-      const at = origin.toUpperCase();
+      const targets = roundCells(round, origin, fired, mode);
       return {
         ...cell,
         enabled: true,
         report: 'water' as const,
         proposal: round,
-        label: t`${name} at ${at}`,
+        label: choiceLabel(round, origin, cell.id, targets),
       };
     });
   };
-  const choices = () => patternChoices(input.spent());
-  return { anchor, aim, cancel, decorate, available, choices };
+  const choices = () =>
+    available() ? patternChoices(input.spent()) : undefined;
+  return { anchor, aim, cancel, decorate, choices };
 }
 
 export function markAim(
@@ -126,16 +154,7 @@ export function markAim(
   const footprint =
     round === 'radar'
       ? radarArea(target, mode)
-      : roundCells(
-          round,
-          target,
-          new Set(
-            cells
-              .filter((c) => c.report !== 'water' && c.report !== 'pending')
-              .map((c) => c.id)
-          ),
-          mode
-        );
+      : roundCells(round, target, firedCells(cells), mode);
   return cells.map((cell) =>
     footprint.includes(cell.id) ? { ...cell, proposal: 'single' } : cell
   );
@@ -323,7 +342,9 @@ export function createTactics(
             <Action
               purpose="alternative"
               label={
-                armed() === power ? t`Cancel ${label(power)}` : label(power)
+                armed() === power
+                  ? t`Cancel ${roundName(power)}`
+                  : roundName(power)
               }
               disabled={busy}
               dataSet={{ testid: `${props.testId}-power-${power}` }}

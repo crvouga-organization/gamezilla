@@ -234,7 +234,7 @@ test('only arrivals, departures, removals, endings and a game’s start and end 
   expect(spaceFeedAboutPeople({ kind: 'game-started' })).toBe(false);
 });
 
-test('the space service records who removed someone, so the feed can tell a removal from leaving', () => {
+test('seat and feed events both distinguish removal from leaving', () => {
   const answer = spaceServiceCommandRouter.dispatch(
     {},
     {
@@ -253,7 +253,7 @@ test('the space service records who removed someone, so the feed can tell a remo
   expect(answer).toMatchObject({
     ok: true,
     events: [
-      { payload: { memberId: 'bob' } },
+      { payload: { memberId: 'bob', by: 'alice' } },
       { payload: { memberId: 'bob', by: 'alice' } },
     ],
   });

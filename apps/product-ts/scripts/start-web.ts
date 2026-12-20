@@ -98,10 +98,8 @@ function apiEnvironment(args: WebOptions) {
   };
 }
 
-export async function startWeb(args: WebOptions): Promise<ChildProcess> {
-  const useNode = existsSync(PRODUCT_VITE_BIN);
-  const cwd = useNode ? join(REPO_ROOT, 'apps/product-ts') : REPO_ROOT;
-  const env = {
+function webEnvironment(args: WebOptions) {
+  return {
     ...localProcessEnv(process.env),
     LOCALHOST_STACK: '1',
     NODE_COMPILE_CACHE: join(REPO_ROOT, '.cache/vite-node-compile'),
@@ -110,16 +108,35 @@ export async function startWeb(args: WebOptions): Promise<ChildProcess> {
     ...(args.frozen ? { PRODUCT_DEV_FROZEN: '1' } : {}),
     ...(args.testHooks ? { VITE_TEST_HOOKS: '1' } : {}),
   };
-  const output = browserTestOutput(args, useNode);
+}
+
+export async function startWeb(
+  args: WebOptions,
+  buildDir?: string
+): Promise<ChildProcess> {
+  const useNode = existsSync(PRODUCT_VITE_BIN);
+  const cwd = useNode ? join(REPO_ROOT, 'apps/product-ts') : REPO_ROOT;
+  const env = webEnvironment(args);
+  const lockOptions = buildDir ? ['--bypass-lock'] : [];
+  const output = buildDir ?? browserTestOutput(args, useNode);
   if (output !== null) {
     const build = spawn(
       'node',
-      [PRODUCT_VITE_BIN, 'build', '--logLevel', 'warn', '--outDir', output],
+      [
+        PRODUCT_VITE_BIN,
+        'build',
+        ...lockOptions,
+        '--logLevel',
+        'warn',
+        '--outDir',
+        output,
+      ],
       { cwd, env, stdio: 'inherit' }
     );
     await waitForChildExit(build);
   }
-  const command = output !== null ? ['preview', '--outDir', output] : [];
+  const command =
+    output !== null ? ['preview', '--outDir', output, ...lockOptions] : [];
   const child = spawn(
     useNode ? 'node' : 'bun',
     useNode

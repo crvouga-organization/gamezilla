@@ -368,6 +368,8 @@ function createEngineMethods(
       bridge
         .waitEngine()
         .then((real) => real.cancelUnacceptedMutation(mutationId)),
+    trackUploadRetry: (id, signal) =>
+      bridge.getCurrent()?.trackUploadRetry?.(id, signal),
     wakeUploads: bridge.requestWake,
     notifyLocalMutation: (mutation, args, capture) => {
       bridge.getCurrent()?.notifyLocalMutation(mutation, args, capture);

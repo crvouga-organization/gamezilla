@@ -13,6 +13,10 @@ import type {
   Square,
 } from '@pkgs/chess-board-core-shared-ts/types';
 import { cellTransform } from '@pkgs/chess-board-root-shared-ts/board-units';
+import {
+  isArrowKey,
+  moveCursor,
+} from '@pkgs/chess-board-root-shared-ts/keyboard-nav';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For } from 'solid-js';
 import styles from '../chess-board/chess-board.module.css';
@@ -33,6 +37,8 @@ export type ChessBoardHitGridProps = {
   readonly onSquareActivate: (square: Square) => void;
   readonly interactive: boolean;
   readonly browsing?: boolean;
+  /** Position setup uses the square buttons directly, without a pointer session. */
+  readonly direct?: boolean;
   readonly cursor: Square;
   readonly position: Accessor<Position>;
   readonly selected: Accessor<Square | null>;
@@ -64,6 +70,30 @@ export function squareName(square: Square, position: Position): string {
     : `${square}, ${piece.color === 'w' ? 'White' : 'Black'} ${PIECE_NAMES[piece.type]}`;
 }
 
+function pressed(props: ChessBoardHitGridProps, square: Square) {
+  if (props.direct) return undefined;
+  return props.selected() === square ? 'true' : 'false';
+}
+
+function setupKey(
+  props: ChessBoardHitGridProps,
+  square: Square,
+  event: KeyboardEvent & { currentTarget: HTMLButtonElement }
+) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (isArrowKey(event.key)) {
+    event.preventDefault();
+    const next = moveCursor(square, event.key, props.orientation);
+    if (next)
+      event.currentTarget.parentElement
+        ?.querySelector<HTMLElement>(`[data-square="${next}"]`)
+        ?.focus();
+  } else if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    if (!event.repeat && props.interactive) props.onSquareActivate(square);
+  }
+}
+
 /** Expose each chess square as a focusable button with its position and piece for screen readers. */
 export function ChessBoardHitGrid(props: ChessBoardHitGridProps): JSX.Element {
   const targets = createMemo(() => new Set(props.legalTargets()));
@@ -76,7 +106,7 @@ export function ChessBoardHitGrid(props: ChessBoardHitGridProps): JSX.Element {
       onSquareActivate={(square) => props.onSquareActivate(square)}
       class={`box absolute inset-0 ${styles['grid']}`}
       onClick={(e) => {
-        if (disabled() || e.detail !== 0) return;
+        if (disabled() || (!props.direct && e.detail !== 0)) return;
         const square = focusedSquare(e.target);
         if (square !== undefined) props.onSquareActivate(square);
       }}
@@ -103,6 +133,11 @@ export function ChessBoardHitGrid(props: ChessBoardHitGridProps): JSX.Element {
           return (
             <button
               type="button"
+              onKeyDown={
+                props.direct
+                  ? (event) => setupKey(props, square, event)
+                  : undefined
+              }
               class={`${styles['cell']} ${styles['square']}`}
               style={{ transform: cellTransform(square, props.orientation) }}
               data-testid={chessBoardSquareTestId(props.boardTestId, square)}
@@ -110,7 +145,7 @@ export function ChessBoardHitGrid(props: ChessBoardHitGridProps): JSX.Element {
               data-companion-cell={square}
               aria-disabled={disabledAttr()}
               aria-label={ariaLabel()}
-              aria-pressed={props.selected() === square ? 'true' : 'false'}
+              aria-pressed={pressed(props, square)}
               tabindex={props.cursor === square ? 0 : -1}
             />
           );

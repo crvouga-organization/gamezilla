@@ -95,13 +95,18 @@ test('match room state tells the room the saved game without reading it again', 
   expect(prepare).toBeDefined();
   const db = unreadSqlClient();
   const bound = await prepare?.(
-    { db, clock: { now: () => 0 }, createId: () => 'fresh-command' },
+    {
+      db,
+      clock: { now: () => 0 },
+      createId: () => 'fresh-command',
+      eventId: 'publication-1',
+    },
     DAILY_GAME_ROW
   );
   expect(sent).toEqual([
     {
       topic: 'chess-match:game-1',
-      commandId: 'match:game-1:1',
+      commandId: 'match-publication:publication-1',
       payload: MultiplayerGameChanged(DAILY_GAME_ROW),
     },
   ]);
@@ -337,4 +342,29 @@ test('dismissing a multiplayer result notice via inbox action returns captured n
   });
   expect(noopEffects.notifyUserIds).toEqual([]);
   expect(noopEffects.rows).toBeUndefined();
+});
+
+test('separate publications at one move number reach the room and retries reuse their receipt', async () => {
+  const ids: string[] = [];
+  const registry = new OutboxConsumerRegistry();
+  registerMatchRoomConsumers(registry, {
+    ...testRooms([]),
+    send: async (_topic, commandId) => {
+      ids.push(commandId);
+      return { ok: true, state: {} };
+    },
+  });
+  const prepare = registry.get('chess.match-room-state')?.prepareAndBind;
+  if (!prepare) throw Error('Missing room consumer');
+  const db = unreadSqlClient();
+  const change = (eventId: string, outcome: string) =>
+    prepare(
+      { db, clock: { now: () => 0 }, createId: () => 'unused', eventId },
+      { ...DAILY_GAME_ROW, outcome }
+    );
+  await change('begin', 'ongoing');
+  await change('end', 'aborted');
+  await change('end', 'aborted');
+  expect(ids[1]).not.toBe(ids[0]);
+  expect(ids[2]).toBe(ids[1]);
 });

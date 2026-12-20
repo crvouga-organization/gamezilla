@@ -17,7 +17,7 @@ import {
 } from 'solid-js';
 import { usePuzzleGame } from './puzzle-game-context';
 
-function readStringArray(raw: unknown): readonly string[] {
+export function readStringArray(raw: unknown): readonly string[] {
   if (typeof raw === 'string') {
     try {
       const parsed: unknown = JSON.parse(raw);

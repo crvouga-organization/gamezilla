@@ -16,6 +16,7 @@ import type { Candidate } from './word-tiles-candidate';
 export type WordTilesPreview =
   | {
       readonly kind: 'score';
+      readonly board: string;
       readonly words: readonly ScoredWord[];
       readonly bonus: number;
       readonly total: number;
@@ -117,7 +118,7 @@ export function previewCandidate(
       message: refusalText(evaluation.refusal),
     };
   return scoredPreview(
-    evaluation.score,
+    evaluation,
     lexicon,
     challengeMode(ruleset) !== 'strict',
     strengthSuffix(evaluation.score.total, placed.length, benchmark)
@@ -125,13 +126,12 @@ export function previewCandidate(
 }
 
 function scoredPreview(
-  score: PlacementScore,
+  { score, board }: { score: PlacementScore; board: string },
   lexicon: LexiconState,
   canChallenge: boolean,
   strength: string
 ): WordTilesPreview {
-  const { words, bonus, total } = score;
-  const base = { kind: 'score', words, bonus, total } as const;
+  const base = { kind: 'score', board, ...score } as const;
   const points = scoreLine(score);
   if (canChallenge)
     return {

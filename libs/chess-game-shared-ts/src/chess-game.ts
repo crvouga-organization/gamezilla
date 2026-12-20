@@ -21,7 +21,7 @@ export const chessGameShared = defineGame({
   rules: chessRules,
   unprefixedNamespace: true,
   capabilities: {
-    'vs-human': {},
+    'vs-human': { localPlayers: true },
     'vs-bot': { bots: chessBots },
     matchmaking: {
       clockChoices: true as const,

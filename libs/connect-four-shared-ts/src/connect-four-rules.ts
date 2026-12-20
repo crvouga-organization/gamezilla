@@ -5,6 +5,7 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   type ConnectFour,
+  connectFourEndingReason,
   decodeConnectFour,
   encodeConnectFour,
   newConnectFour,
@@ -26,14 +27,6 @@ import { legalSteps, replaySteps } from './connect-four-variants';
 
 export function parseConnectFourColumn(action: string): number | null {
   return action.length === 1 && /^[0-6]$/.test(action) ? Number(action) : null;
-}
-
-function endingReason(game: ConnectFour): string | null {
-  if (game.result === 0) return null;
-  if (game.result === 3)
-    return game.config.mode === 'pop-out' ? 'move limit' : 'full board';
-  if (game.config.targetWins > 1) return 'match series';
-  return game.connect === 5 ? 'five in a row' : 'four in a row';
 }
 
 function rulesetName(game: ConnectFour): string {
@@ -99,7 +92,7 @@ export const connectFourRules: GameRules = {
             : next.result === 1
               ? 'white'
               : 'black',
-      reason: endingReason(next),
+      reason: connectFourEndingReason(next),
     };
   },
   replay(actions, ply) {

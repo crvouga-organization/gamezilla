@@ -1,13 +1,8 @@
+import { contentTap } from '@libs/game-puzzle-harness-ts/content-journey-device';
 import {
-  contentTap,
-  leaveContentStage,
-} from '@libs/game-puzzle-harness-ts/content-journey-device';
-import {
-  openJourneyAttempt,
   startJourneyAttempt,
   waitForJourneyPosition,
 } from '@libs/game-puzzle-harness-ts/content-journey-playing';
-import { refusePositionSave } from '@libs/game-puzzle-harness-ts/refuse-position-save';
 import {
   hostSpace,
   JOURNEY_WAIT_MS,
@@ -16,11 +11,12 @@ import type { JourneyWorld } from '@libs/runtime-harness-ts/journey-types';
 import { openSokobanLibrary } from '@libs/runtime-harness-ts/sokoban-authoring-journey';
 import { observeSokobanJourneyCounts } from '@libs/sokoban-harness-ts/sokoban-journey-board';
 import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import { refuseStepSave, reopenAttempt } from './sokoban-retry';
 
 type World = JourneyWorld & { memo: Map<string, unknown> };
 type RecoveryDatabase<W extends World> = (
   world: W
-) => Promise<Parameters<typeof refusePositionSave>[0]>;
+) => Promise<Parameters<typeof refuseStepSave>[0]>;
 
 const timeoutMs = JOURNEY_WAIT_MS;
 const refused = 'Your previous position is still saved on this device.';
@@ -43,17 +39,14 @@ async function refuseFirstStep<W extends World>(
   database: RecoveryDatabase<W>,
   w: W
 ): Promise<void> {
-  const restore = await refusePositionSave(await database(w));
-  try {
+  await refuseStepSave(await database(w), async () => {
     await w.journey.act('stepRight', async (ui) => {
       await ui.get('sokoban-board').key('arrowRight');
       await ui
         .get('content-position-save-status')
         .expect.text(refused, { timeoutMs });
     });
-  } finally {
-    await restore();
-  }
+  });
 }
 
 async function observeRefusal(w: World): Promise<void> {
@@ -80,8 +73,7 @@ async function reopenStarterAttempt(w: World): Promise<void> {
   if (typeof id !== 'string') throw new Error('Missing starter attempt');
   await w.journey.act('reopenSokobanAttempt', async (ui) => {
     const device = { ui, timeoutMs };
-    await leaveContentStage(device);
-    await openJourneyAttempt(device, id);
+    await reopenAttempt(device, id);
     await observeSokobanJourneyCounts(device, 1, 0);
   });
 }

@@ -1,6 +1,9 @@
 import { useResultReveal } from '@pkgs/game-ui-client-ts/game-activity';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
   type DenialView,
   Loading,
@@ -114,17 +117,46 @@ type Props = MatchmakingScreenViewProps;
 type ConfirmationRequest = {
   readonly match: Pick<
     Props,
-    'confirming' | 'onCloseConfirm' | 'manyPlayers' | 'onConfirm'
+    | 'confirming'
+    | 'onCloseConfirm'
+    | 'manyPlayers'
+    | 'onConfirm'
+    | 'game'
+    | 'online'
+    | 'stage'
   >;
 };
+
+function useConfirmation(props: ConfirmationRequest) {
+  const { t } = useLingui();
+  const ended = () =>
+    props.match.stage === 'finished' || props.match.game?.newOpponent;
+  const unavailable = () => {
+    if (ended()) return t`This game has ended.`;
+    if (!props.match.online) return t`Offline. Reconnect to confirm.`;
+    if (props.match.game?.leave !== props.match.confirming)
+      return t`This action is no longer available.`;
+    return null;
+  };
+  const confirm = () => {
+    const reason = unavailable();
+    return reason === null
+      ? props.match.onConfirm()
+      : Promise.reject(new Error(reason));
+  };
+  return { ended, unavailable, confirm };
+}
+
 /** The resign and abort confirmation, which outlives the screen under it. */
 export function MatchmakingConfirmView(
   props: ConfirmationRequest
 ): JSX.Element {
+  const visible = createMemo(() => props.match.confirming !== null);
+  const { ended, unavailable, confirm } = useConfirmation(props);
   return (
     <Change
       consequence="destructive"
-      visible={props.match.confirming !== null}
+      visible={visible()}
       onClose={() => props.match.onCloseConfirm()}
       title={
         <Show
@@ -136,6 +168,13 @@ export function MatchmakingConfirmView(
       }
       message={
         <Switch fallback={<Trans>Your opponent will win this game.</Trans>}>
+          <Match when={unavailable()}>
+            {(reason) => (
+              <Phrase purpose="citation" update="event">
+                {reason()}
+              </Phrase>
+            )}
+          </Match>
           <Match when={props.match.confirming === 'abort'}>
             <Trans>The game ends with no result and no rating change.</Trans>
           </Match>
@@ -144,9 +183,14 @@ export function MatchmakingConfirmView(
           </Match>
         </Switch>
       }
-      operation={() => props.match.onConfirm()}
+      submitDisabled={unavailable() !== null}
+      operation={confirm}
       submitLabel={<Trans>Confirm</Trans>}
-      cancelLabel={<Trans>Keep playing</Trans>}
+      cancelLabel={
+        <Show when={ended()} fallback={<Trans>Keep playing</Trans>}>
+          <Trans>View result</Trans>
+        </Show>
+      }
       successTitle={
         <Show
           when={props.match.confirming === 'abort'}
@@ -205,6 +249,9 @@ function FindPlace(props: { readonly match: Props }): JSX.Element {
       title={props.match.title}
       goal={props.match.goal}
       find={props.match.find}
+      retry={
+        Boolean(props.match.error) && props.match.commandDenial === undefined
+      }
       watchAd={
         props.match.returnTo === undefined ? props.match.watchAd : undefined
       }
@@ -310,6 +357,18 @@ function PrivateSetupPlace(
   );
 }
 
+function MoveFeedback(props: { readonly error: string | null }): JSX.Element {
+  return (
+    <Show when={props.error}>
+      {(reason) => (
+        <Narrative purpose="metadata" update="event" testId="multiplayer-error">
+          <Trans>That didn't go through.</Trans> {reason()}
+        </Narrative>
+      )}
+    </Show>
+  );
+}
+
 function PlayPlace(
   props: { readonly match: Props } & { readonly game: MultiplayerGameView }
 ): JSX.Element {
@@ -333,23 +392,15 @@ function PlayPlace(
         notices={<MatchNotices match={props.match} />}
         title={props.match.title}
         board={props.match.board}
-        actionFeedback={
-          <Show when={props.match.error}>
-            {(reason) => (
-              <Narrative
-                purpose="metadata"
-                update="event"
-                testId="multiplayer-error"
-              >
-                <Trans>That didn't go through.</Trans> {reason()}
-              </Narrative>
-            )}
-          </Show>
-        }
+        actionFeedback={<MoveFeedback error={props.match.error} />}
         status={
           <Show
             when={props.match.online || props.match.stage === 'finished'}
-            fallback={<MultiplayerOfflineLine />}
+            fallback={
+              <MultiplayerOfflineLine
+                answering={props.game.draw === 'answer'}
+              />
+            }
           >
             {props.match.status}
           </Show>

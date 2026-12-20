@@ -1,3 +1,8 @@
+import {
+  SPACE_ROOM_MODULE_NAME,
+  SPACE_ROOM_SCHEMA_VERSION,
+} from '@libs/sub-shared-ts/room-schema';
+
 export type SpaceRoomWebSocketUrlArgs = {
   apiUrl: string;
   topic: string;
@@ -16,6 +21,8 @@ export function apiUrlToRoomWebSocketUrl(
   const u = new URL(`${wsBase}/api/room`);
   u.searchParams.set('topic', topic);
   u.searchParams.set('module', args.module);
+  if (args.module === SPACE_ROOM_MODULE_NAME)
+    u.searchParams.set('roomSchema', SPACE_ROOM_SCHEMA_VERSION);
   if (roomTicket !== null && roomTicket.length > 0) {
     u.searchParams.set('ticket', roomTicket);
   }

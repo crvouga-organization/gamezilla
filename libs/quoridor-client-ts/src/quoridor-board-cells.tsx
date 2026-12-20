@@ -97,13 +97,9 @@ function anchorEnabled(
     : cell % size < limit && Math.floor(cell / size) < limit;
 }
 
-function isGoal(game: Quoridor, cell: number): boolean {
-  const player = game.winner ?? game.turn;
-  return quoridorGoal(game, player, cell);
-}
-
 export type QuoridorCellMarks = {
   readonly legalMoves: boolean;
+  readonly goalPlayer?: number;
 };
 
 const ALL_MARKS: QuoridorCellMarks = { legalMoves: true };
@@ -134,6 +130,7 @@ function boardCell(
     readonly tool: QuoridorTool;
     readonly interactive: boolean;
     readonly marks: QuoridorCellMarks;
+    readonly goalPlayer: number;
   }
 ): Square {
   const { legal, tool, interactive, marks } = context;
@@ -141,8 +138,7 @@ function boardCell(
   const legalMove = legal.includes(cell);
   const active = interactive && game.winner === null;
   const player = game.pawns.indexOf(cell);
-  const goal = isGoal(game, cell);
-  const activeSeat = game.winner ?? game.turn;
+  const goal = quoridorGoal(game, context.goalPlayer, cell);
   return {
     mode: game.mode,
     player: player >= 0 ? player : null,
@@ -151,7 +147,7 @@ function boardCell(
       game.actions.at(-1)?.slice(0, 2) === id ? game.actions.at(-1) : undefined,
     goal,
     goalDirection: goal
-      ? quoridorGoalDirection(game.mode, activeSeat)
+      ? quoridorGoalDirection(game.mode, context.goalPlayer)
       : undefined,
     jump: legalMove ? jumpKind(game, cell) : undefined,
     move: moveState(legalMove, tool, active, marks.legalMoves),
@@ -168,7 +164,13 @@ export function quoridorBoardCells(
   interactive: boolean,
   marks: QuoridorCellMarks = ALL_MARKS
 ): readonly Square[] {
-  const context = { legal: pawnMoves(game), tool, interactive, marks };
+  const context = {
+    legal: pawnMoves(game),
+    tool,
+    interactive,
+    marks,
+    goalPlayer: marks.goalPlayer ?? game.winner ?? game.turn,
+  };
   const size = game.size;
   return Array.from({ length: size * size }, (_, index) =>
     boardCell(

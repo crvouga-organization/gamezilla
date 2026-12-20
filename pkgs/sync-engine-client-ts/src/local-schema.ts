@@ -1,3 +1,4 @@
+import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -10,6 +11,14 @@ import {
 } from '@pkgs/sync-engine-shared-ts/tables';
 
 export const SCHEMA_EPOCH = 12;
+
+export const stoppedRetrySchema = registerTables([
+  defineTable({
+    domain: 'sync_engine',
+    name: 'sync_engine_stopped_retries',
+    columns: { client_id: 'text' },
+  }),
+]);
 
 export const RETIRED_LOCAL_TABLES = [
   '_row_scopes',
@@ -47,6 +56,7 @@ async function backfillLocalMutationColumns(db: SqlClient): Promise<void> {
 
 export async function ensureFrameworkSchema(db: SqlClient): Promise<void> {
   await reconcileSqliteSchema(db, syncEngineLocalSchema);
+  await reconcileSqliteSchema(db, stoppedRetrySchema);
   await backfillLocalMutationColumns(db);
 }
 

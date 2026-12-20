@@ -1,0 +1,127 @@
+import { expect, test } from 'bun:test';
+import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
+import { notebookKey } from '../src/analysis-notebook';
+import { readDueGames } from '../src/notebook-queue';
+
+const attr = asKeyword('game.analysis/variations');
+const line = {
+  index: 0,
+  before: 'private position',
+  actions: ['private move'],
+  notes: { 0: 'private note' },
+};
+const options = {
+  owner: 'alice',
+  gameId: 'example',
+  now: 10,
+  cancelled: () => false,
+};
+const empty = { games: [], next: Infinity, failed: 0 };
+
+function review(due: number) {
+  return { due, last: 0, streak: 1, misses: 0 };
+}
+
+function save(
+  kv: KvImplInMemory,
+  id: string,
+  entries: readonly unknown[],
+  { owner = options.owner, gameId = options.gameId } = {}
+) {
+  const scope = JSON.stringify([owner, JSON.stringify([gameId, id])]);
+  return kv.put(notebookKey(scope), { [attr]: { [scope]: entries } });
+}
+
+test('counts each due line and seat once and returns only game summaries, oldest first', async () => {
+  const kv = new KvImplInMemory();
+  const both = { ...line, practice: { white: review(8), black: review(5) } };
+  await save(kv, 'a', [
+    both,
+    both,
+    { ...line, index: 1, practice: { white: review(10), black: review(11) } },
+  ]);
+  await save(kv, 'b', [{ ...line, practice: { blue: review(0) } }]);
+  await save(kv, 'c', [{ ...line, practice: { red: review(12) } }]);
+  await save(kv, 'd', [line]);
+  const ids = ['a', 'b', 'c', 'd', 'a', 'missing'];
+  const read = (now: number) => readDueGames(kv, { ...options, ids, now });
+  const current = await read(10);
+  expect(current).toEqual({
+    games: [
+      { id: 'b', due: 0, count: 1 },
+      { id: 'a', due: 5, count: 3 },
+    ],
+    next: 11,
+    failed: 0,
+  });
+  const later = await read(11);
+  expect(later.games[1]?.count).toBe(4);
+  expect(later.next).toBe(12);
+  const last = await read(12);
+  expect(last.games[2]).toEqual({ id: 'c', due: 12, count: 1 });
+  expect(last.next).toBe(Infinity);
+});
+
+test('isolates owners, game types and requested records, skipping blank keys', async () => {
+  let reads = 0;
+  const kv = new KvImplInMemory({
+    onFault: () => {
+      reads++;
+      return null;
+    },
+  });
+  const entries = [{ ...line, practice: { white: review(5) } }];
+  await save(kv, 'a', entries, { owner: 'bob' });
+  await save(kv, 'a', entries, { gameId: 'other' });
+  await save(kv, 'b', entries);
+  reads = 0;
+  const ids = ['a', '', '  ', 'a'];
+  const skipped = await readDueGames(kv, { ...options, ids, owner: '  ' });
+  const blankGame = await readDueGames(kv, { ...options, ids, gameId: '' });
+  const result = await readDueGames(kv, { ...options, ids });
+  expect(skipped).toEqual(empty);
+  expect(blankGame).toEqual(empty);
+  expect(result).toEqual(empty);
+  expect(reads).toBe(1);
+});
+
+test('cancellation skips pending work and discards the in-flight read', async () => {
+  const kv = new KvImplInMemory();
+  await save(kv, 'a', [{ ...line, practice: { white: review(5) } }]);
+  let reads = 0;
+  const get = kv.get.bind(kv);
+  kv.get = (key) => {
+    reads++;
+    return get(key);
+  };
+  const read = (cancelled: () => boolean) =>
+    readDueGames(kv, { ...options, ids: ['a', 'b', 'c'], cancelled });
+  const before = await read(() => true);
+  expect(before).toEqual(empty);
+  expect(reads).toBe(0);
+  const during = await read(() => reads > 0);
+  expect(during).toEqual(empty);
+  expect(reads).toBe(1);
+});
+
+test('counts failed games once, continues reading and recovers on retry', async () => {
+  const kv = new KvImplInMemory();
+  const entries = [{ ...line, practice: { white: review(5) } }];
+  await save(kv, 'a', entries);
+  await save(kv, 'bad', [{ ...line, actions: [] }]);
+  await save(kv, 'b', entries);
+  const ids = ['a', 'bad', 'bad', 'b'];
+  const read = () => readDueGames(kv, { ...options, ids });
+  kv.armFault(new Error('unavailable'));
+  const partial = await read();
+  expect(partial).toEqual({
+    games: [{ id: 'b', due: 5, count: 1 }],
+    failed: 2,
+    next: Infinity,
+  });
+  await save(kv, 'bad', entries);
+  const recovered = await read();
+  expect(recovered.failed).toBe(0);
+  expect(recovered.games.map((game) => game.id)).toEqual(['a', 'bad', 'b']);
+});

@@ -1,14 +1,33 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import type { MatchRoomGame } from '@libs/game-matchmaking-shared-ts/match-room';
+import {
+  type MatchRoomGame,
+  readinessWithdrawn,
+} from '@libs/game-matchmaking-shared-ts/match-room';
 
-type StoredMatch = Pick<MultiplayerGame, 'id' | 'revision'> &
+type StoredMatch = Pick<
+  MatchRoomGame,
+  'id' | 'revision' | 'setup_ready' | 'rematch_offer_by'
+> &
   Partial<Pick<MultiplayerGame, 'outcome'>>;
 
 function preferStoredCheckpoint(current: StoredMatch, room: MatchRoomGame) {
   return (
-    (room.execution === undefined || current.outcome !== 'ongoing') &&
+    (room.execution === undefined ||
+      (current.outcome !== 'ongoing' &&
+        current.rematch_offer_by !== undefined &&
+        room.rematch_offer_by !== current.rematch_offer_by)) &&
     room.revision === current.revision &&
     room.outcome === current.outcome
+  );
+}
+
+function isStaleRoom(current: StoredMatch, room: MatchRoomGame): boolean {
+  return (
+    room.revision < current.revision ||
+    (current.outcome !== undefined &&
+      current.outcome !== 'ongoing' &&
+      current.outcome !== room.outcome) ||
+    (room.setup_ready !== undefined && readinessWithdrawn(current, room))
   );
 }
 
@@ -17,13 +36,8 @@ export function matchingMultiplayerRoomGame(
   room: MatchRoomGame | null
 ): MatchRoomGame | null {
   if (!current || !room || room.id !== current.id) return null;
-  if (room.revision < current.revision) return null;
-  if (
-    current.outcome &&
-    current.outcome !== 'ongoing' &&
-    current.outcome !== room.outcome
-  )
-    return null;
+  if (isStaleRoom(current, room)) return null;
+  if (readinessWithdrawn(room, current)) return room;
   return preferStoredCheckpoint(current, room) ? null : room;
 }
 

@@ -55,7 +55,7 @@ export function createGameSessionAvailabilityChange(
     const absence = updateGameSessionStandInPause(state, {
       previous,
       absence: changeGameSessionAbsence(state, available, now, previous),
-      host: game?.creator,
+      game,
       now,
     });
     return {

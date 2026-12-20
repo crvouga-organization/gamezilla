@@ -8,4 +8,4 @@ export function spaceRoomTopic(spaceId: string): string {
   return `space:${spaceId}`;
 }
 
-export const SPACE_ROOM_MODULE_NAME = 'space' as const;
+export { SPACE_ROOM_MODULE_NAME } from '@libs/sub-shared-ts/room-schema';

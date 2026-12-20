@@ -48,11 +48,36 @@ function optionRefusal(
     rules.turnsForPosition(game.fen) === undefined
   )
     return 'choose the game score instead of a turn clock';
+  if (choice.operation === 'local' && game[choice.side].kind === 'person')
+    return 'release the seat first';
   if (
     choice.operation === 'local' &&
     rules.capability(gameId, 'vs-human')?.localPlayers !== true
   )
     return 'this game does not offer two players on one device';
+  return undefined;
+}
+
+function reservedSeatRefusal(
+  game: GameSession,
+  choice: GameSessionChoice,
+  actor: string
+) {
+  const seats = game.tournamentSeats;
+  if (!seats) return undefined;
+  if (['swap', 'local', 'close'].includes(choice.operation))
+    return 'tournament seats are fixed';
+  if (!('side' in choice)) return undefined;
+  const assigned = seats[game.sides.indexOf(choice.side)];
+  if (choice.operation === 'invite')
+    return choice.person === assigned
+      ? undefined
+      : 'invite the assigned player';
+  if (
+    ['take', 'accept', 'claim'].includes(choice.operation) &&
+    actor !== assigned
+  )
+    return 'seat reserved for a tournament player';
   return undefined;
 }
 
@@ -64,10 +89,13 @@ export function configuredGameSession(
 ): { readonly game: GameSession; readonly reason: string } {
   const definition = rules.forPosition(game.fen);
   const refusal =
+    reservedSeatRefusal(game, choice, actor) ??
     modeRefusal(game, choice) ??
     optionRefusal(game, choice, rules, definition.id);
   if (refusal !== undefined) return { game, reason: refusal };
   if (choice.operation === 'rules') {
+    if (game.tournamentRules)
+      return { game, reason: 'tournament rules are fixed' };
     const position = definition.configuration?.apply(game.fen, choice.choice);
     return position == null
       ? { game, reason: 'invalid game options; choose an offered value' }
@@ -83,9 +111,7 @@ export function configuredGameSession(
   }
   const configured = configureGameSession(game, choice, actor);
   if (
-    [configured.white, configured.black].some(
-      (side) => side.kind === 'local'
-    ) &&
+    configured.sides.some((side) => configured[side].kind === 'local') &&
     !soloGameSession(configured, rules)
   )
     return {

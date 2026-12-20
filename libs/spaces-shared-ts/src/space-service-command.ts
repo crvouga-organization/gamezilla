@@ -104,6 +104,7 @@ export const spaceServiceCommandRouter = createMessageRouter<
 >(spaceServiceCmdNs)
   .on(ApplySpaceMembership, (_state, _ctx, command) => {
     const { memberId, by } = command.payload;
+    const departure = by === undefined ? { memberId } : { memberId, by };
     return {
       ok: true,
       events:
@@ -112,10 +113,7 @@ export const spaceServiceCommandRouter = createMessageRouter<
           ? [SpaceEnded({})]
           : command.payload.change === 'joined'
             ? [SpaceSeatJoined({ memberId })]
-            : [
-                SpaceSeatLeft({ memberId }),
-                MemberLeft(by === undefined ? { memberId } : { memberId, by }),
-              ],
+            : [SpaceSeatLeft(departure), MemberLeft(departure)],
     };
   })
   .on(ApplySpaceRestrictions, (_state, _ctx, command) => {

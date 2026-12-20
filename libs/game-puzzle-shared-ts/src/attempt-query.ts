@@ -12,6 +12,7 @@ import * as z from 'zod';
 import { bundledIdPattern } from './bundled-content';
 import { CONTENT_PAGE_SIZE, contentIds } from './content-query-scope';
 import { contentId } from './content-types';
+import { savedStars } from './puzzle-stars';
 
 type AttemptDetailIds = {
   readonly positions: readonly string[];
@@ -293,19 +294,54 @@ export const puzzleContentPackProgress = defineQuery({
   async run(ctx, { gameId }) {
     const actor = ctx.env.actorId;
     const bundled = bundledIdPattern(gameId);
-    const [attempts, completions] = await Promise.all([
+    const [boards, completions] = await Promise.all([
       ctx.db.query(sql`
-      SELECT * FROM puzzle_content_attempts WHERE owner_id = ${actor} AND game_id = ${gameId} AND pack_revision_id LIKE ${bundled}
-        AND NOT EXISTS (SELECT c.id FROM puzzle_content_completions c WHERE c.owner_id = ${actor} AND c.puzzle_revision_id = puzzle_content_attempts.source_id)
+        SELECT puzzle_content_attempts.* FROM puzzle_content_attempts
+        INNER JOIN (
+          SELECT id AS attempt_id, ROW_NUMBER() OVER (
+            PARTITION BY pack_revision_id, source_id
+            ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+          ) AS recency
+          FROM puzzle_content_attempts
+          WHERE owner_id = ${actor} AND game_id = ${gameId}
+            AND pack_revision_id LIKE ${bundled} AND mode = 'ordinary'
+        ) AS ranked ON ranked.attempt_id = puzzle_content_attempts.id
+        WHERE CAST(ranked.recency AS BIGINT) = 1 OR ${unfinishedBy(actor)}
         ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-    `),
+      `),
       ctx.db.query(
         sql`SELECT * FROM puzzle_content_completions WHERE owner_id = ${actor} AND puzzle_revision_id LIKE ${bundled} ORDER BY id`
       ),
     ]);
+    const credits = new Map(
+      completions.map((row) => [row['puzzle_revision_id'], row])
+    );
+    const attempts: QueryRow[] = [];
+    const positions: string[] = [];
+    const revisions = new Set<string>();
+    for (const row of boards) {
+      const credit = credits.get(row['source_id']);
+      if (credit && savedStars(String(credit['statistics'])) === undefined)
+        continue;
+      attempts.push(row);
+      positions.push(String(row['current_position_id']));
+      if (!credit) {
+        revisions.add(String(row['source_id']));
+        revisions.add(String(row['pack_revision_id']));
+      }
+    }
+    const read = await readAttemptDetails(ctx, actor, {
+      positions,
+      revisions: [...revisions],
+      editions: [],
+      drafts: [],
+    });
     return {
-      ...(await loadAttemptDetails(ctx, actor, attempts)),
       puzzle_content_completions: completions,
+      puzzle_content_attempts: attempts,
+      puzzle_content_positions: read.positions,
+      puzzle_content_revisions: read.revisions,
+      puzzle_content_drafts: read.drafts,
     };
   },
 });

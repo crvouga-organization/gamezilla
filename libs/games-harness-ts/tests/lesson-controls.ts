@@ -225,6 +225,9 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     sequence(board('column-3'), board('column-2'), board('column-4')),
     sequence(board('column-4'), board('column-7'), board('column-7')),
     sequence(board('column-4'), board('column-4'), board('column-3')),
+    sequence(board('column-6'), board('column-6')),
+    board('column-4'),
+    sequence(board('pop'), board('column-1')),
   ],
   battleship: [
     shot('f10'),
@@ -232,6 +235,8 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     shot('g6'),
     sequence(shot('g6'), shot('h6')),
     shot('i4'),
+    sequence(board('target-g5'), shot('g4')),
+    sequence(board('target-e2'), shot('f2')),
   ],
   hearts: [
     board('card-2C'),
@@ -241,6 +246,8 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     board('card-4D'),
     board('card-5H'),
     sequence(board('card-AH'), board('card-8H')),
+    board('card-JH'),
+    board('card-KH'),
   ],
   quoridor: [
     board('action-e2'),
@@ -255,6 +262,7 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     board('action-e9'),
     routePlan('d8 d9'),
     routePlan('e5h'),
+    routePlan('d8 e9'),
   ],
   'quoridor-four': [
     board('action-e2'),
@@ -269,6 +277,7 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     board('action-e9'),
     routePlan('d8 d9'),
     routePlan('e5h'),
+    routePlan('d8 e9'),
   ],
   'quoridor-hill': [
     board('action-e2'),
@@ -282,6 +291,7 @@ export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
     routePlan('e2 e3 d3 d4 e5'),
     board('action-e5'),
     routePlan('e4 e5'),
+    routePlan('d4 e5'),
   ],
   sokoban: [
     sokobanMoves(['r']),

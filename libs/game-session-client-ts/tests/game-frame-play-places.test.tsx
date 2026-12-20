@@ -28,6 +28,25 @@ test('White can see their turn in an offline local game against a bot', () => {
   expect(shown('game-session-connection-needed')).toBe(false);
 });
 
+test.each(['White', 'Black'])(
+  'one device keeps the handoff label when %s moves',
+  (side) => {
+    const description = side + ' to move.';
+    mountFrame(() =>
+      frameProps({
+        status: status({ description }),
+        table: {
+          shape: 'strip',
+          near: playSeat('white', 'avery', { deciding: side === 'White' }),
+          others: [playSeat('black', 'Local', { holder: { kind: 'local' } })],
+        },
+      })
+    );
+    const line = screen.getByTestId('game-session-status');
+    expect(line).toHaveTextContent(description);
+  }
+);
+
 function thePlacePart1(): void {
   // regression: replay-controls-heavy-live
   // regression: phone-replay-steps-compete

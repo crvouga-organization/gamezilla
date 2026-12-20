@@ -9,6 +9,7 @@ import {
 } from '@libs/game-session-client-ts/game-session-can-move';
 import { useFrameStatus } from '@libs/game-session-client-ts/game-session-status';
 import { frameSeatDeciding } from '@libs/game-session-client-ts/use-frame-seats';
+import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { screen } from '@solidjs/testing-library';
 import {
   pendingFrameModel,
@@ -27,6 +28,16 @@ test('waiting seats may plan but cannot submit or act during review', () => {
   fixture.setMySide(null);
   fixture.setConnection('online');
   expect(livePlayerSide(fixture.model, live)).toBeNull();
+});
+
+test('the shared board hands control to the local side only during live play', () => {
+  const fixture = pendingFrameModel();
+  fixture.setCurrent({ ...fixture.initial, turn: 'black' });
+  expect(livePlayerSide(fixture.model, live)).toBe('black');
+  expect(gameSessionCanMove(fixture.model, live)).toBe(true);
+  expect(gameSessionCanMove(fixture.model, { live: () => false })).toBe(false);
+  fixture.setMySide(null);
+  expect(gameSessionCanMove(fixture.model, live)).toBe(false);
 });
 
 function mount(fixture: ReturnType<typeof pendingFrameModel>) {
@@ -108,4 +119,20 @@ test('pending suppresses only the submitting viewer seat, including simultaneous
   ).toBe(false);
   completion.resolve();
   await request;
+});
+
+test('a player returning during simultaneous choices is only prompted after reclaim', () => {
+  const fixture = pendingFrameModel();
+  const game: GameSession = {
+    ...fixture.initial,
+    sides: ['white', 'black', 'red'],
+    awaiting: ['white', 'black'],
+  };
+  fixture.setCurrent({ ...game, standIns: ['white'] });
+  mount(fixture);
+  const status = () => screen.getByTestId('game-session-status');
+  expect(status()).not.toHaveTextContent('Make yours');
+  expect(status().closest('[data-emphasis="yours"]')).toBeNull();
+  fixture.setCurrent(game);
+  expect(status()).toHaveTextContent('Make yours on the board.');
 });

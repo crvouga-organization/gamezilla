@@ -29,8 +29,9 @@ describe('token color utilities', () => {
       expect(code).toBe(0);
       expect(stderr).not.toMatch(/Error:/i);
       const css = await readFile(out, 'utf8');
-      expect(css).toContain('.bg-surface-overlay');
-      expect(css).toContain('--color-surface-overlay');
+      expect(css).toMatch(
+        /\.bg-surface-overlay\s*\{\s*background-color:\s*var\(--ui-color-surface-overlay\);?\s*\}/
+      );
       expect(css).toContain('.border-border');
       expect(css).toContain('.bg-scrim');
     } finally {

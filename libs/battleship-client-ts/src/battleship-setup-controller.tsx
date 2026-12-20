@@ -27,16 +27,17 @@ import {
   type Draft,
   draftShipAt,
   encodeDraft,
+  type FleetDrag,
   type PlacementOutcome,
   type PlacementPreview,
   parseDraft,
+  pickUpShip,
   placeInDraft,
   previewPlacement,
   removeFromDraft,
   unplacedShips,
 } from './battleship-draft';
 
-import { type FleetDrag, pickUpShip } from './battleship-drag';
 import {
   draftShipOverlays,
   hullEdges,

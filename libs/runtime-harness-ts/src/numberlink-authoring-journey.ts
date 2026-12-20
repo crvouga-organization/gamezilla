@@ -10,7 +10,10 @@ import {
   type PublishedJourneyPack,
 } from '@libs/game-puzzle-harness-ts/content-journey-pack';
 import { withdrawJourneyPublications } from '@libs/game-puzzle-harness-ts/content-journey-withdraw';
-import { NUMBERLINK_JOURNEY_BOARD } from '@libs/numberlink-harness-ts/numberlink-journey-board';
+import {
+  drawNumberlinkJourneyRow,
+  NUMBERLINK_JOURNEY_BOARD,
+} from '@libs/numberlink-harness-ts/numberlink-journey-board';
 import {
   hostSpace,
   JOURNEY_WAIT_MS,
@@ -22,7 +25,8 @@ import { openNumberlinkLibrary } from './numberlink-journey-navigation';
 
 async function authorChallenges(
   host: JourneyHost,
-  onCreated: (documentId: string) => void
+  onCreated: (documentId: string) => void,
+  drawRow: typeof drawNumberlinkJourneyRow
 ): Promise<readonly [PublishedJourneyContent, PublishedJourneyContent]> {
   const puzzles: PublishedJourneyContent[] = [];
   for (const name of ['River', 'Valley']) {
@@ -32,7 +36,12 @@ async function authorChallenges(
         await authorJourneyPuzzle({
           device,
           title: `${name} ${host.runId}`,
-          board: NUMBERLINK_JOURNEY_BOARD,
+          board: {
+            ...NUMBERLINK_JOURNEY_BOARD,
+            async solve(device) {
+              for (const row of [0, 1, 2]) await drawRow(device, row);
+            },
+          },
           onCreated,
         })
       );
@@ -49,7 +58,8 @@ async function authorChallenges(
 export async function authorNumberlinkJourney(
   host: JourneyHost,
   peerAccess: JourneyAccess = 'anonymous',
-  owned: string[] = []
+  owned: string[] = [],
+  drawRow = drawNumberlinkJourneyRow
 ): Promise<PublishedJourneyPack> {
   await host.open('anonymous');
   const onCreated = (documentId: string): void => {
@@ -65,7 +75,7 @@ export async function authorNumberlinkJourney(
   });
   await hostDeferringStop({ journey: host });
   await host.act('openNumberlink', (ui) => openNumberlinkLibrary(ui, 'build'));
-  const items = await authorChallenges(host, onCreated);
+  const items = await authorChallenges(host, onCreated, drawRow);
   let published: PublishedJourneyPack | undefined;
   await host.act('authorNumberlinkPack', async (ui) => {
     const device = { ui, timeoutMs: JOURNEY_WAIT_MS };

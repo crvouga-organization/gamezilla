@@ -1,6 +1,8 @@
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import type { MutationVerdict as UploadVerdict } from '@pkgs/sync-engine-shared-ts/v2';
 
 export type MutationStatus = 'pending' | 'confirmed' | 'rejected';
 
@@ -120,6 +122,60 @@ export async function mutationVerdict(
   return (await readMutationSettlement(db, mutationId)).verdict;
 }
 
+export async function markMutationsDeleted(
+  tx: SqlClient,
+  ids: readonly string[],
+  nowIso: string
+): Promise<void> {
+  await runSqlChunks(ids, 200, async (chunk) => {
+    await tx.run(sql`
+      DELETE FROM sync_engine_stopped_retries
+      WHERE sync_engine_stopped_retries.id IN (${join(chunk)})
+    `);
+    await tx.run(sql`
+      UPDATE sync_engine_mutations
+      SET deleted_at = ${nowIso}, updated_at = ${nowIso}
+      WHERE id IN (${join(chunk)})
+        AND deleted_at IS NULL
+    `);
+  });
+}
+
+export async function storeRejection(
+  tx: SqlClient,
+  clientId: string,
+  verdict: Extract<UploadVerdict, { status: 'rejected' }> & {
+    acknowledged?: boolean;
+  },
+  createdAt: string
+): Promise<void> {
+  const rejectionId = `local:${verdict.mutationId}`;
+  await tx.run(sql`
+    INSERT INTO sync_engine_write_rejections (
+      id, mutation_id, client_id, code, message, meta,
+      created_at, updated_at, deleted_at, acknowledged
+    )
+    VALUES (
+      ${rejectionId},
+      ${verdict.mutationId},
+      ${clientId},
+      ${verdict.code},
+      ${verdict.message},
+      ${verdict.meta === undefined ? null : JSON.stringify(verdict.meta)},
+      ${createdAt},
+      ${createdAt},
+      ${null},
+      ${verdict.acknowledged ? 1 : 0}
+    )
+    ON CONFLICT (id) DO UPDATE SET
+      code = excluded.code,
+      message = excluded.message,
+      meta = excluded.meta,
+      updated_at = excluded.updated_at,
+      deleted_at = NULL
+  `);
+}
+
 export type UnackedWriteRejection = {
   readonly id: string;
   readonly mutationId: string;
@@ -166,16 +222,29 @@ type VerdictEngine = {
     readonly getSnapshot: () => readonly T[];
     readonly subscribe: (listener: () => void) => () => void;
   };
+  readonly trackUploadRetry?:
+    | ((id: string, signal: AbortSignal) => (() => void) | undefined)
+    | undefined;
   readonly refreshQueries: () => Promise<void>;
 };
 
 export async function awaitMutationVerdict(
   engine: VerdictEngine,
-  mutationId: string
+  mutationId: string,
+  retryWhile?: AbortSignal
 ): Promise<MutationVerdict> {
-  const { verdict, needsRepair } = await waitForSettlement(engine, mutationId);
-  if (needsRepair) await engine.refreshQueries();
-  return verdict;
+  const release =
+    retryWhile && engine.trackUploadRetry?.(mutationId, retryWhile);
+  try {
+    const { verdict, needsRepair } = await waitForSettlement(
+      engine,
+      mutationId
+    );
+    if (needsRepair) await engine.refreshQueries();
+    return verdict;
+  } finally {
+    release?.();
+  }
 }
 
 async function waitForSettlement(

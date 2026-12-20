@@ -20,6 +20,7 @@ const TRIGGER_LABELS: Record<string, string> = {
   pull_request_review: "format('pr #{0}', github.event.pull_request.number)",
   merge_group: "format('queue {0}', github.event.merge_group.head_sha)",
   push: "'push'",
+  release: "format('release {0}', github.event.release.tag_name)",
   schedule: "'schedule'",
   workflow_dispatch: "'manual'",
   check_suite: "format('check #{0}', github.event.check_suite.id)",
@@ -72,6 +73,7 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
   'ci-watchdog.yml': { name: 'CI Watchdog', jobs: 'ci-watchdog' },
   'factory-scope.yml': { name: 'Factory Scope', jobs: 'factory-scope' },
   'ui-quality.yml': { name: 'UI Quality', jobs: 'ui-quality' },
+  'walkthroughs.yml': { name: 'Experience Walkthroughs', jobs: 'walkthroughs' },
 };
 
 const DESCRIBED_JOBS: Record<string, Record<string, string>> = {

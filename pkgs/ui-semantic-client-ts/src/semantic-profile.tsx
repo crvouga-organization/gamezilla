@@ -112,6 +112,7 @@ function profileTasks(props: ProfileProps, wide: () => boolean): JSX.Element {
           scope="profile"
           name={props.optionsName}
           actions={props.options}
+          dataSet={{ testid: 'header-overflow-menu' }}
         />
       </Show>
     </Section>

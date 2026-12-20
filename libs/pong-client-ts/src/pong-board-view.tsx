@@ -15,7 +15,12 @@ import type {
   GameSimulationControls,
 } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import {
+  Heading,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useOptionalRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
@@ -28,7 +33,7 @@ import {
 import { readPosition } from './pong-position';
 import { courtNames, dragSensitivity, serveBanner } from './pong-preferences';
 import { pongStatus } from './pong-status';
-import { useVariantDisplay } from './pong-variant';
+import { flightSummary, useVariantDisplay } from './pong-variant';
 
 const config = pongConfig();
 
@@ -58,7 +63,7 @@ const sameStatusInput = (
 ): boolean => {
   if (a === b) return true;
   if (a === undefined || b === undefined) return false;
-  return samePlayState(a, b) && sameScore(a, b);
+  return a.phase !== 'completed' && samePlayState(a, b) && sameScore(a, b);
 };
 export type PongBoardViewProps = GameBoardProps & {
   readonly seats?: readonly GameFrameSeat[] | undefined;
@@ -254,6 +259,25 @@ function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
   );
 }
 
+function SharedRallyReview(props: PongSceneProps): JSX.Element {
+  return (
+    <Section purpose="report" testId={props.board.testId}>
+      <Heading purpose="destination">{t`Endless rally`}</Heading>
+      <Narrative
+        purpose="conclusion"
+        update="event"
+        testId={`${props.board.testId}-status`}
+        dataSet={{ stage: 'finished' }}
+      >
+        {pongStatus(props.state, undefined)}
+      </Narrative>
+      <Show when={flightSummary(props.state)}>
+        {(summary) => <Narrative purpose="overview">{summary()}</Narrative>}
+      </Show>
+    </Section>
+  );
+}
+
 function PongScene(props: PongSceneProps): JSX.Element {
   const enabled = createMemo(() =>
     canMovePaddles(props.board.simulation, props.state.phase)
@@ -324,7 +348,17 @@ export function PongBoardView(props: PongBoardViewProps): JSX.Element {
       when={state()}
       fallback={<PongUnreadable retry={() => setReading((n) => n + 1)} />}
     >
-      {(game) => <PongScene state={game()} board={props} />}
+      {(game) => (
+        <Show
+          when={
+            game().phase === 'completed' &&
+            game().variant?.scoring === 'survival'
+          }
+          fallback={<PongScene state={game()} board={props} />}
+        >
+          <SharedRallyReview state={game()} board={props} />
+        </Show>
+      )}
     </Show>
   );
 }

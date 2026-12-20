@@ -16,6 +16,7 @@ import {
   type OptimisticSearchRow,
 } from '@libs/game-matchmaking-client-ts/optimistic-matchmaking';
 import type { MultiplayerPrivateSetup } from '@libs/game-matchmaking-client-ts/use-multiplayer-private-setup';
+import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -25,7 +26,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createMemo, createRoot, createSignal, flush } from 'solid-js';
-import { GAME, mountScreen } from './matchmaking-screen-fixture';
+import { FINISHED, GAME, mountScreen } from './matchmaking-screen-fixture';
 import {
   frameFixture,
   renderMatchFrame,
@@ -229,6 +230,10 @@ describe('instant setup controls and confirm copy', () => {
     await Promise.resolve();
     flush();
     expect(document.body.textContent).toContain('Game resigned');
+    view.set({ game: FINISHED });
+    view.setStage('finished');
+    expect(screen.getByTestId('multiplayer-dismiss')).toBeTruthy();
+    expect(screen.queryByTestId('multiplayer-confirm')).toBeNull();
     expect(document.body.textContent).not.toContain(
       'Multiplayer command accepted'
     );
@@ -307,7 +312,7 @@ describe('optimistic Find-Stop race cancellation', () => {
         if (name === 'findChessOpponent') {
           await beginGate.promise;
           h.setRawSearch({
-            search_id: 'srv-42',
+            search_id: opponentSearchId('alice', 'req-1'),
             standing: 'waiting',
             time_control: 'fixture/5+0',
             joined_at_ms: 5_000,

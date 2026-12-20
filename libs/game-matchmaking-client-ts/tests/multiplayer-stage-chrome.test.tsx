@@ -8,13 +8,13 @@ afterEach(cleanup);
 
 const WIDTHS = [390, 1440];
 
-test('the offline status stops promising to send moves when the game ends', () => {
+test('the offline status switches from play to matchmaking when the game ends', () => {
   const view = mountScreen({
     stage: 'playing',
     props: { game: GAME, online: false },
   });
   const status = () => screen.getByTestId('multiplayer-offline').textContent;
-  expect(status()).toContain('Your move will be sent');
+  expect(status()).toContain('Offline. Reconnect to continue playing.');
   view.set({ game: FINISHED });
   view.setStage('finished');
   expect(status()).toContain('Matchmaking resumes');

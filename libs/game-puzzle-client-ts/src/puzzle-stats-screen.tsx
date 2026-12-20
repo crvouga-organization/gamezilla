@@ -1,3 +1,4 @@
+import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { SelectReviewPuzzle } from '@libs/game-puzzle-shared-ts/puzzle-review-selection';
 import type { PuzzleGameLogEntry } from '@libs/game-puzzle-shared-ts/stats';
 import {
@@ -12,9 +13,12 @@ import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
 import { useNavigationState } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, untrack } from 'solid-js';
+import { usePuzzleGame } from './puzzle-game-context';
+import { usePracticeQueue } from './puzzle-practice-schedule';
 import { PUZZLE_SCREEN } from './puzzle-screens';
 import {
   PUZZLE_STATS_PLACES,
+  type PuzzleStatsPlace,
   type PuzzleStatsStage,
   puzzleStatsStageOf,
 } from './puzzle-stats-places';
@@ -23,11 +27,13 @@ import {
   PuzzleStatsReturnContext,
 } from './puzzle-stats-return';
 import { PuzzleStatsScreenView } from './puzzle-stats-screen-view';
+import { usePracticeProgress } from './use-practice-progress';
 import { usePuzzleHistory } from './use-puzzle-history';
 import { useCanLeadSpacePuzzle } from './use-puzzle-space-role';
 
 function useOpenPuzzleReview(
-  returning: PuzzleStatsReturn | undefined
+  returning: PuzzleStatsReturn | undefined,
+  place: () => PuzzleStatsPlace
 ): (entry: PuzzleGameLogEntry) => void {
   const dispatch = useSpaceRoomDispatch();
   const gameScreen = useGameScreen();
@@ -37,7 +43,7 @@ function useOpenPuzzleReview(
       gameScreen.show(PUZZLE_SCREEN.review);
       return;
     }
-    if (returning !== undefined) returning.toLog = true;
+    if (returning !== undefined) returning.place = place();
     dispatch(
       SelectReviewPuzzle({
         puzzleId: entry.puzzleId,
@@ -51,7 +57,7 @@ function useOpenPuzzleReview(
 /**
  * A game's puzzle stats in a space: the stats' place machine over the
  * player's synced history. A row of the log opens that puzzle's review,
- * the space's own screen; coming back from it returns to the log.
+ * the space's own screen. Back restores the list that opened it.
  */
 export function PuzzleStatsScreen(props: {
   /** Back from the summary, when it is not to the game's choices. */
@@ -61,6 +67,9 @@ export function PuzzleStatsScreen(props: {
   const gameScreen = useGameScreen();
   const choices = useGameChoicesName();
   const history = usePuzzleHistory();
+  const { client, gameId } = usePuzzleGame();
+  const progress = usePracticeProgress(useMyId(), gameId);
+  const queue = usePracticeQueue(history.gameLog, progress.retries);
   const returning = PuzzleStatsReturnContext.useOptional();
   const stage = createMemo<PuzzleStatsStage>(() =>
     puzzleStatsStageOf({ loading: history.loading() })
@@ -71,9 +80,10 @@ export function PuzzleStatsScreen(props: {
     useNavigationState('puzzle-stats-place')
   );
   createEffect(stage, (current) => {
-    if (current !== 'ready' || returning?.toLog !== true) return;
-    returning.toLog = false;
-    untrack(() => nav.open({ screen: 'log' }));
+    if (current !== 'ready' || !returning?.place) return;
+    const place = returning.place;
+    returning.place = null;
+    untrack(() => nav.open(place));
   });
   const atHome = (): boolean => nav.place().screen === 'summary';
 
@@ -83,7 +93,7 @@ export function PuzzleStatsScreen(props: {
     else props.onBack();
   };
 
-  const openReview = useOpenPuzzleReview(returning);
+  const openReview = useOpenPuzzleReview(returning, nav.place);
 
   return (
     <>
@@ -97,6 +107,9 @@ export function PuzzleStatsScreen(props: {
         place={nav.place()}
         onOpen={nav.open}
         stats={history.stats()}
+        saved={progress.saved()}
+        queue={client.Study ? queue() : undefined}
+        practiced={client.Study ? progress.practiced() : undefined}
         gameLog={history.gameLog()}
         onSelectEntry={openReview}
       />

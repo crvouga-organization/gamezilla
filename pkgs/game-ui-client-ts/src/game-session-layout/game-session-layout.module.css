@@ -65,6 +65,20 @@
   }
 }
 
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  .compactFixed[data-game-fixed][data-game-replay]
+    > [data-game-slot="companion"]:has([data-companion-figures]) {
+    container-type: inline-size;
+    block-size: auto;
+    & [data-component="CompanionLine"] {
+      container: stage-companion / size;
+      block-size: 6.25rem;
+    }
+  }
+}
+
 @container game-column (width >= 880px) or (
   (width >= 550px) and (height < 440px)
 ) {

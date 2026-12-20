@@ -8,6 +8,7 @@ import {
 } from '@pkgs/game-ui-client-ts/participants';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -129,6 +130,19 @@ export function FramePlayersView(props: TableProps): JSX.Element {
     <Show when={props.table.near}>
       {(near) => (
         <>
+          <Show
+            when={
+              near().clock &&
+              (near().choosing ||
+                props.table.others.some((seat) => seat.choosing))
+            }
+          >
+            <Status
+              meaning="neutral"
+              label={<Trans>Clocks paused</Trans>}
+              dataSet={{ testid: 'game-session-clocks-paused' }}
+            />
+          </Show>
           <Show when={props.table.shape !== 'board'}>
             <Players scope="session">
               <FrameSeatChipView
@@ -148,6 +162,26 @@ export function FramePlayersView(props: TableProps): JSX.Element {
         </>
       )}
     </Show>
+  );
+}
+
+function BoardSeatFacts(props: { seat: FramePlaySeat }): JSX.Element {
+  return (
+    <>
+      <SeatTime seat={props.seat} />
+      <Show when={!props.seat.standIn && props.seat.state}>
+        {(state) => (
+          <Status
+            meaning={state().kind === 'out' ? 'neutral' : 'warning'}
+            label={state().label}
+            dataSet={{
+              testid: `game-session-${props.seat.side}-${state().kind === 'out' ? 'out' : 'away'}`,
+            }}
+          />
+        )}
+      </Show>
+      <PlaySeatTags seat={{ ...props.seat, choosing: false }} />
+    </>
   );
 }
 
@@ -199,7 +233,7 @@ export function FrameBoardSeatView(
               <OwnSeatMark />
             </Show>
           }
-          facts={<PlaySeatTags seat={{ ...shown(), choosing: false }} />}
+          facts={<BoardSeatFacts seat={shown()} />}
           inspect={shown().onPress}
         />
       )}

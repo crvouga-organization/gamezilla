@@ -66,6 +66,7 @@ export const SQL_CATALOG_GLOBS = [
   'pkgs/kv-root-shared-ts/src/tables.ts',
   'pkgs/matchmaking-sql-shared-ts/src/tables.ts',
   'pkgs/outbox-shared-ts/src/tables.ts',
+  'pkgs/sync-engine-client-ts/src/local-schema.ts',
   'pkgs/sync-engine-shared-ts/src/tables.ts',
 ] as const;
 

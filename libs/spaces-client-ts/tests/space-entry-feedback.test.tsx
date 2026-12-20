@@ -11,6 +11,10 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import {
+  Application,
+  Navigation,
+} from '@pkgs/ui-semantic-client-ts/semantic-page';
+import {
   LaunchContext,
   TaskContext,
 } from '@pkgs/ui-semantic-client-ts/testing';
@@ -180,6 +184,44 @@ test('a stopped space says so like every space that cannot go on, with a way bac
   returned = false;
   fireEvent.click(screen.getByTestId(Handles.spaceBackToSpaces));
   expect(returned).toBe(true);
+});
+
+test('the wide join breadcrumb stays put while the lookup resolves', () => {
+  const [status, setStatus] = createSignal<SpaceJoinStatus>('loading');
+  mount(
+    () => (
+      <Application
+        navigation={
+          <Navigation
+            scope="application"
+            product="App"
+            mark="/mark.svg"
+            routes={[]}
+            current={() => false}
+            open={() => undefined}
+          />
+        }
+        status={null}
+        account={null}
+        notifications={null}
+      >
+        <LaunchContext opening={() => true}>
+          <Join status={status()} connection="ready" needsConnection={false} />
+        </LaunchContext>
+      </Application>
+    ),
+    1280
+  );
+  const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
+  expect(trail.textContent).toContain('Join space');
+  const initial = trail.textContent;
+  for (const answer of ['missing', 'offline', 'unavailable', 'live'] as const) {
+    setStatus(answer);
+    flush();
+    expect(
+      screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent
+    ).toBe(initial);
+  }
 });
 
 test('an unanswered space is replaced whole, in the same slots, by a missing space', () => {

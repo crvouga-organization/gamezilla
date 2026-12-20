@@ -89,6 +89,7 @@ async function startBillingAndApi(args: {
   readonly sharedDataBindings?: Readonly<Record<string, string>>;
   readonly options: StackOptions;
   readonly apiOrigin: string;
+  readonly team: StackIdps['adminIdentities'];
   readonly idpEnv: Readonly<Record<string, string>>;
   readonly billingPort: number;
   readonly releaseBillingPort: () => Promise<void>;
@@ -118,7 +119,14 @@ async function startBillingAndApi(args: {
       dataDir: args.dataDir,
       options: args.options,
       apiOrigin: args.apiOrigin,
-      idpEnv: args.idpEnv,
+      idpEnv: args.team.length
+        ? {
+            ...args.idpEnv,
+            ...(await (
+              await import('./local-admin-env')
+            ).localAdminEnv(args.infra.databaseUrl, args.team)),
+          }
+        : args.idpEnv,
       billing: {
         origin: billing.server.url,
         webhookSecret: billing.webhookSecret,
@@ -274,6 +282,7 @@ type RunningStack = {
 async function bootRunningStack(args: {
   readonly options: StackOptions;
   readonly dataDir: string;
+  readonly seedTeam: boolean;
   readonly sourceStorage: 'shared' | 'isolated';
   readonly ports: StackPorts;
   readonly idpState: IdpState;
@@ -294,6 +303,10 @@ async function bootRunningStack(args: {
     options,
     apiOrigin,
     idpEnv: idps.apiEnv,
+    team:
+      args.seedTeam && args.sourceStorage === 'isolated'
+        ? idps.adminIdentities
+        : [],
     billingPort: ports.billingReservation.port,
     releaseBillingPort: () => ports.billingReservation.release(),
     webOrigin,
@@ -324,24 +337,23 @@ async function unwindRunningStack(stack: RunningStack): Promise<void> {
 export async function bootLocalhostStack(
   options: StackOptions,
   externalWeb = false,
-  sourceStorage: 'shared' | 'isolated' = 'shared'
+  sourceStorage: 'shared' | 'isolated' = 'shared',
+  seedTeam = false
 ): Promise<LocalhostStack> {
   const dataDir = instanceDataDir(REPO_ROOT, options);
   const syntheticPopulationSecrets = syntheticPopulationStackSecrets(dataDir);
   const idpState = resolveIdpState(options, dataDir);
   const ports = reserveStackPorts(options);
   const webOrigin = ports.webReservation && loopback(ports.webReservation.port);
-  const apiOrigin = loopback(ports.lbReservation.port);
-  const billingOrigin = loopback(ports.billingReservation.port);
-
   const stack = await bootRunningStack({
     options,
     dataDir,
     sourceStorage,
+    seedTeam,
     ports,
     idpState,
     syntheticPopulationSecrets,
-    apiOrigin,
+    apiOrigin: loopback(ports.lbReservation.port),
     webOrigin,
   });
   const stopClients = await startApplicationClients({
@@ -368,7 +380,7 @@ export async function bootLocalhostStack(
     origins: {
       api: stack.balancer.origin,
       web: webOrigin ?? '',
-      billing: billingOrigin,
+      billing: loopback(ports.billingReservation.port),
       google: loopback(ports.idpReservations.google.port),
       apple: loopback(ports.idpReservations.apple.port),
     },

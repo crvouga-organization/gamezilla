@@ -59,6 +59,7 @@ const EXPECTED_WORKFLOW_FILES = [
   'verify-merge-queue.yml',
   'verify-nightly.yml',
   'verify-pr.yml',
+  'walkthroughs.yml',
 ];
 
 // regression: ci-provider-native-ci-runner-routing

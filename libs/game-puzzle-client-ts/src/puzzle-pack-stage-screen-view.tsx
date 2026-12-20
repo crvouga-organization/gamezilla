@@ -34,6 +34,7 @@ import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
+import type { useAttemptBookmarks } from './attempt-bookmarks';
 import {
   ContentAttemptProgressView,
   ContentAttemptSaveStatus,
@@ -72,6 +73,7 @@ export type PuzzlePackStageScreenViewProps = {
   readonly place: ContentAttemptPlace;
   readonly onOpen: (place: ContentAttemptPlace) => void;
   readonly attempt: ContentAttemptSummary;
+  readonly bookmarks?: ReturnType<typeof useAttemptBookmarks> | undefined;
   /** The pack this attempt is played from; absent for a puzzle on its own. */
   readonly pack?: ContentAttemptPack | null | undefined;
   /** A private playtest of a draft: it counts toward no completion. */
@@ -117,6 +119,7 @@ export type PuzzlePackStageScreenViewProps = {
   readonly wayOn?: JSX.Element;
   /** `progress`: earlier kept continuations to choose from. */
   readonly keptPositions?: JSX.Element;
+  readonly report?: JSX.Element;
   /**
    * The game's own figures for where the attempt stands, by its labels
    * (`Connected pairs 2`, `Moves 12`); empty when it gives none.
