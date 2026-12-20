@@ -253,6 +253,7 @@ import {
   ProfileArt,
   SearchArt,
 } from '@pkgs/ui-root-client-ts/illustration-nav';
+import { inboxCount } from './semantic-content';
 
 export type Place =
   | 'home'
@@ -261,18 +262,14 @@ export type Place =
   | 'search'
   | { readonly inbox: () => () => number };
 
-function unreadBadge(count: number): string | undefined {
-  if (count <= 0) return undefined;
-  return count > 99 ? '99+' : String(count);
-}
-
 const InboxUnreadContext = createContext<(() => number) | undefined>(undefined);
 
 function NotificationsBadgedArt(props: IconProps): JSX.Element {
   const unread = useContext(InboxUnreadContext);
   return (
     <BadgedIcon
-      badge={unread === undefined ? undefined : unreadBadge(unread())}
+      intent="destructive"
+      badge={unread === undefined ? undefined : inboxCount.badge(unread())}
     >
       <NotificationsArt size={props.size} />
     </BadgedIcon>
@@ -372,9 +369,8 @@ type NavigationProps<T extends Route> = {
 
 function readInboxUnread(routes: readonly Route[]): number {
   for (const route of routes) {
-    if (typeof route.destination === 'object') {
-      return route.destination.inbox()();
-    }
+    if (typeof route.destination === 'object')
+      return inboxCount.at(route.destination);
   }
   return 0;
 }
@@ -384,12 +380,16 @@ export function Navigation<T extends Route>(
 ): JSX.Element {
   const location = useActivityLocation();
   const { t } = useLingui();
+  const named = inboxCount.useName();
   const items = createMemo(() =>
     props.routes.map((route) => {
       const activate = () => props.open(route);
       return {
         id: route.name,
         label: route.label,
+        get name() {
+          return named(route.label, inboxCount.at(route.destination));
+        },
         icon: navigationArt(route.destination),
         get current() {
           return props.current(route);
@@ -445,7 +445,8 @@ function NotificationsBellIcon(props: IconProps): JSX.Element {
   const unread = useContext(InboxUnreadContext);
   return (
     <BadgedIcon
-      badge={unread === undefined ? undefined : unreadBadge(unread())}
+      intent="destructive"
+      badge={unread === undefined ? undefined : inboxCount.badge(unread())}
     >
       <BellIcon size={props.size} />
     </BadgedIcon>
@@ -465,16 +466,17 @@ export function Visit(props: {
   testId: string;
 }): JSX.Element {
   const mode = useLayoutMode();
+  const named = inboxCount.useName();
   const symbol = createMemo(() => visitSymbol(props.destination));
-  const inboxUnread = (): number =>
-    typeof props.destination === 'object' ? props.destination.inbox()() : 0;
+  const inboxUnread = (): number => inboxCount.at(props.destination);
+  const name = (): string => named(props.label, inboxUnread());
   return (
     <InboxUnreadContext value={inboxUnread}>
       <Show
         when={namedCommand('destination', mode())}
         fallback={
           <IconButton
-            label={props.label}
+            label={name()}
             onClick={props.run}
             size="lg"
             tooltip="default"
@@ -489,6 +491,7 @@ export function Visit(props: {
           intent="neutral"
           variant="ghost"
           title={props.label}
+          aria-label={name()}
           onClick={props.run}
           icon={symbol()}
           dataSet={{ testid: props.testId }}

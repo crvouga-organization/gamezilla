@@ -1,4 +1,4 @@
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { LocalDatabaseBootErrorScreenView } from './boot-error-screen-view';
 
@@ -19,19 +19,87 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The open failed outright: its own message, Reload app, and Reset local data. */
-export const Failed: Story = {};
+async function askToReset(canvasElement: HTMLElement): Promise<void> {
+  const canvas = within(canvasElement);
+  const lastResort = await canvas.findByRole('button', {
+    name: 'Reloading didn’t help?',
+  });
+  await userEvent.click(lastResort);
+  const reset = await canvas.findByRole('button', {
+    name: 'Reset data on this device',
+  });
+  await userEvent.click(reset);
+}
+
+/**
+ * The open failed outright: what happened in plain words, Reload app as the
+ * one next step, and the last resort and the error message each behind a
+ * disclosure.
+ */
+export const Failed: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('button', { name: 'Reload app' })
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'Reset data on this device' })
+    ).toBeNull();
+  },
+};
 
 /** The open hung past the watchdog, as after a stale-worker update. */
 export const Stuck: Story = { args: { kind: 'stuck' } };
 
-/** Another tab stopped sharing the database: reset local data and reload. */
+/** Another tab holds the saved data: close it and reload. */
 export const OpenInAnotherTab: Story = { args: { kind: 'otherTab' } };
 
-/** A long open error wraps instead of overflowing the screen. */
+/** The last resort is opened: what a reset costs, then the reset itself. */
+export const LastResortOpen: Story = {
+  args: { kind: 'otherTab' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const lastResort = await canvas.findByRole('button', {
+      name: 'Reloading didn’t help?',
+    });
+    await userEvent.click(lastResort);
+    const reset = await canvas.findByRole('button', {
+      name: 'Reset data on this device',
+    });
+    await expect(reset).toBeVisible();
+  },
+};
+
+/** The open error's own message, for whoever helps, behind Error details. */
+export const ErrorDetailsOpen: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const disclosure = await canvas.findByRole('button', {
+      name: 'Error details',
+    });
+    await userEvent.click(disclosure);
+    const details = await canvas.findByRole('region', {
+      name: 'Error message',
+    });
+    await waitFor(() => expect(details).toBeVisible());
+  },
+};
+
+/** A long open error wraps and scrolls inside the disclosed details. */
 export const LongMessage: Story = {
   args: {
     message: `OPFS SyncAccessHandle could not be created: NoModificationAllowedError ${'— the file is locked by another context; '.repeat(6)}`,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const disclosure = await canvas.findByRole('button', {
+      name: 'Error details',
+    });
+    await userEvent.click(disclosure);
+    const details = await canvas.findByRole('region', {
+      name: 'Error message',
+    });
+    await waitFor(() => expect(details).toBeVisible());
   },
 };
 
@@ -39,11 +107,7 @@ export const LongMessage: Story = {
 export const ResetAndReload: Story = {
   args: { kind: 'otherTab' },
   play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const reset = await canvas.findByRole('button', {
-      name: 'Reset local data',
-    });
-    await userEvent.click(reset);
+    await askToReset(canvasElement);
     await expect(args.onReset).not.toHaveBeenCalled();
     const confirm = await within(canvasElement.ownerDocument.body).findByRole(
       'button',
@@ -57,12 +121,7 @@ export const ResetAndReload: Story = {
 /** The destructive choice names the local work at risk before it can run. */
 export const ResetConfirmation: Story = {
   args: { kind: 'otherTab' },
-  play: async ({ canvasElement }) => {
-    const reset = await within(canvasElement).findByRole('button', {
-      name: 'Reset local data',
-    });
-    await userEvent.click(reset);
-  },
+  play: ({ canvasElement }) => askToReset(canvasElement),
 };
 
 /** An app that cannot start still lets a person report the bug. */
@@ -75,15 +134,11 @@ export const ReportBug: Story = {
   },
 };
 
-/** A failed database open also lets the person reset local data after confirmation. */
+/** A failed open also lets the person reset this device's data after confirmation. */
 export const FailedResetAndReload: Story = {
   args: { kind: 'failed' },
   play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const reset = await canvas.findByRole('button', {
-      name: 'Reset local data',
-    });
-    await userEvent.click(reset);
+    await askToReset(canvasElement);
     await expect(args.onReset).not.toHaveBeenCalled();
     const confirm = await within(canvasElement.ownerDocument.body).findByRole(
       'button',

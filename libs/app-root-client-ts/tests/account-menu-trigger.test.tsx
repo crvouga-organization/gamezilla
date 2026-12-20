@@ -57,6 +57,42 @@ test('the account menu mutes and unmutes sound effects in place', () => {
   expect(navigate).not.toHaveBeenCalled();
 });
 
+test('a guest is told so and offered Sign in where an account has Account', () => {
+  const navigate = mock();
+  renderChrome(() => (
+    <AppHeaderGlobalMenuView
+      identity={{ usernameLabel: '@QuietOtter482', email: null, avatar: null }}
+      connectivity="online"
+      onNavigate={navigate}
+    />
+  ));
+  fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+  expect(screen.getByText('Guest on this device')).toBeTruthy();
+  expect(screen.queryByRole('menuitem', { name: 'Account' })).toBeNull();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Sign in' }));
+  expect(navigate).toHaveBeenCalledWith('/more/account');
+});
+
+test('a signed-in account opens Account from its menu', () => {
+  const navigate = mock();
+  renderChrome(() => (
+    <AppHeaderGlobalMenuView
+      identity={{
+        usernameLabel: '@avery',
+        email: 'avery@example.test',
+        avatar: null,
+      }}
+      connectivity="online"
+      onNavigate={navigate}
+    />
+  ));
+  fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+  expect(screen.queryByText('Guest on this device')).toBeNull();
+  expect(screen.queryByRole('menuitem', { name: 'Sign in' })).toBeNull();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Account' }));
+  expect(navigate).toHaveBeenCalledWith('/more/account');
+});
+
 function mountGlobalMenu(): void {
   const history = memoryHistory();
   const Router = createRouter({

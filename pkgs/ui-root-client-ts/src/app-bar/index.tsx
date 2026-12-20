@@ -39,6 +39,7 @@ export {
 export type AppNavItem = {
   readonly id: string;
   readonly label: string;
+  readonly name?: string | undefined;
   readonly icon: IconComponent;
   readonly active: boolean;
   readonly onClick: () => void;
@@ -81,7 +82,7 @@ function NavItem(props: { item: AppNavItem }): JSX.Element {
     <SdkButton
       type="button"
       class={styles['appBarItem']}
-      aria-label={props.item.label}
+      aria-label={props.item.name ?? props.item.label}
       aria-current={props.item.active ? 'page' : undefined}
       onClick={() => {
         if (!props.item.active) cue('tab');
@@ -116,7 +117,9 @@ function NavItem(props: { item: AppNavItem }): JSX.Element {
  * a phone navigates from the `BottomTabBar`.
  *
  * Destinations are buttons in a `navigation` landmark (not ARIA tabs), in
- * the `banner` landmark; Tab moves through them in order.
+ * the `banner` landmark; Tab moves through them in order. An item's `name`
+ * is its accessible name when that says more than the label, such as a count
+ * its icon only shows ("Notifications, 3 unread"); it contains the label.
  */
 export function AppBar(props: AppBarProps): JSX.Element {
   const { t } = useLingui();

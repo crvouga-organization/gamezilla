@@ -79,7 +79,10 @@ export const MuteSound: Story = {
   },
 };
 
-/** A guest on this device: the header names their username, with no address. */
+/**
+ * A guest on this device: the header says so under their username, and the
+ * first row invites them to sign in.
+ */
 export const OpenGuest: Story = {
   args: {
     identity: {
@@ -88,7 +91,30 @@ export const OpenGuest: Story = {
       email: null,
     },
   },
-  play: ({ canvasElement }) => openMenu(canvasElement, 'Online'),
+  play: async ({ canvasElement }) => {
+    await openMenu(canvasElement, 'Online');
+    const menu = within(canvasElement.ownerDocument.body);
+    await expect(menu.getByText('Guest on this device')).toBeVisible();
+    await expect(menu.queryByRole('menuitem', { name: 'Account' })).toBeNull();
+    await expect(menu.getByRole('menuitem', { name: 'Sign in' })).toBeVisible();
+  },
+};
+
+/** A guest's Sign in row opens the account screen, where signing in starts. */
+export const GuestSignIn: Story = {
+  args: {
+    identity: {
+      ...STORY_SIGNED_IN_IDENTITY,
+      usernameLabel: '@QuietOtter482',
+      email: null,
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    await openMenu(canvasElement, 'Online');
+    const menu = within(canvasElement.ownerDocument.body);
+    await userEvent.click(menu.getByRole('menuitem', { name: 'Sign in' }));
+    await expect(args.onNavigate).toHaveBeenCalledWith('/more/account');
+  },
 };
 
 /** The device is offline: the connection row says so before it is opened. */

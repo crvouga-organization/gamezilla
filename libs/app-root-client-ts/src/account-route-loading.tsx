@@ -7,6 +7,7 @@ import type { JSX } from '@solidjs/web';
 type AccountRouteLoadingProps = {
   readonly screenId: string;
   readonly leafName?: JSX.Element;
+  readonly caption: JSX.Element;
 };
 
 function AccountRouteLoading(props: AccountRouteLoadingProps): JSX.Element {
@@ -26,7 +27,7 @@ function AccountRouteLoading(props: AccountRouteLoadingProps): JSX.Element {
   };
   return (
     <Directory route={props.screenId} trail={trail()}>
-      <Loading scope="page" />
+      <Loading scope="page" caption={props.caption} />
     </Directory>
   );
 }
@@ -38,7 +39,12 @@ function AccountRouteLoading(props: AccountRouteLoadingProps): JSX.Element {
  * full-screen boot loader, which carries no navigation.
  */
 export function AccountLoading(): JSX.Element {
-  return <AccountRouteLoading screenId="account" />;
+  return (
+    <AccountRouteLoading
+      screenId="account"
+      caption={<Trans>Loading your account…</Trans>}
+    />
+  );
 }
 
 export function AccountDevicesLoading(): JSX.Element {
@@ -46,6 +52,7 @@ export function AccountDevicesLoading(): JSX.Element {
     <AccountRouteLoading
       screenId="account-devices"
       leafName={<Trans>Devices</Trans>}
+      caption={<Trans>Loading your devices…</Trans>}
     />
   );
 }
@@ -55,6 +62,7 @@ export function AccountDeviceLoading(): JSX.Element {
     <AccountRouteLoading
       screenId="account-device-detail"
       leafName={<Trans>Device</Trans>}
+      caption={<Trans>Loading device…</Trans>}
     />
   );
 }
@@ -64,6 +72,7 @@ export function AccountProvidersLoading(): JSX.Element {
     <AccountRouteLoading
       screenId="account-providers"
       leafName={<Trans>Sign-in providers</Trans>}
+      caption={<Trans>Loading your sign-in methods…</Trans>}
     />
   );
 }

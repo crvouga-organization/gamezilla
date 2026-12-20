@@ -246,3 +246,27 @@ export function Destination(props: DestinationProps): JSX.Element {
 }
 
 export { changeDestination } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
+
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+
+type Destination = string | { readonly inbox: () => () => number };
+
+function inboxBadge(count: number): string | undefined {
+  if (count <= 0) return undefined;
+  return count > 99 ? '99+' : String(count);
+}
+
+function useUnreadName(): (label: string, count: number) => string {
+  const { t } = useLingui();
+  return (label, count) => {
+    const shown = inboxBadge(count);
+    return shown === undefined ? label : t`${label}, ${shown} unread`;
+  };
+}
+
+export const inboxCount = {
+  at: (destination: Destination): number =>
+    typeof destination === 'object' ? destination.inbox()() : 0,
+  badge: inboxBadge,
+  useName: useUnreadName,
+};

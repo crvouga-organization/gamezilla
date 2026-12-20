@@ -26,3 +26,19 @@ export const Notifications: Story = {
     await expect(args.onNavigate).toHaveBeenCalledWith('/notifications');
   },
 };
+
+/**
+ * Unread notifications inside a space: the count sits on the bell and the
+ * control's name says it too.
+ */
+export const UnreadNotifications: Story = {
+  render: (args) => (
+    <SpaceBarDestinationsExample unread={3} onNavigate={args.onNavigate} />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('button', { name: 'Notifications, 3 unread' })
+    ).toBeVisible();
+  },
+};

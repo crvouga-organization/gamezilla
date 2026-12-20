@@ -7,7 +7,11 @@ import { STORY_SIGNED_IN_IDENTITY } from './account-face-story.example';
 import { AppBarView } from './app-bar-view';
 import { AppHeaderGlobalMenuView } from './app-header-global-menu-view';
 import { ConnectionStatusIndicator } from './app-status-story.example';
-import { STORY_APP_TABS, STORY_LONG_APP_TABS } from './app-tabs-story.example';
+import {
+  STORY_APP_TABS,
+  STORY_LONG_APP_TABS,
+  storyAppTabsWithUnread,
+} from './app-tabs-story.example';
 import type { ConnectionCause } from './connection-cause';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { OfflinePreferenceProvider } from './offline-preference';
@@ -97,6 +101,25 @@ export const SearchCurrent: Story = { args: { pathname: '/search' } };
 /** On the inbox: the Notifications tile is the current page. */
 export const NotificationsCurrent: Story = {
   args: { pathname: '/notifications' },
+};
+
+/**
+ * Unread notifications: the count sits on the bell, and the destination's
+ * name says it too, so it is never carried by sight alone.
+ */
+export const UnreadNotifications: Story = {
+  args: { tabs: storyAppTabsWithUnread(3) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('button', { name: 'Notifications, 3 unread' })
+    ).toBeVisible();
+  },
+};
+
+/** More unread than fits: the count stops at 99+. */
+export const ManyUnreadNotifications: Story = {
+  args: { tabs: storyAppTabsWithUnread(128), pathname: '/notifications' },
 };
 
 /** A nested route keeps its tab's tile current. */
@@ -192,7 +215,7 @@ export const LiveSpaceReconnecting: Story = {
   ),
 };
 
-/** Work offline is on: a badge says so and the connection mark shows why. */
+/** Work offline is on: a badge says so beside the device mark. */
 export const WorkingOffline: Story = {
   render: (args) => (
     <Application
@@ -212,7 +235,10 @@ export const WorkingOffline: Story = {
   ),
 };
 
-/** The device has no internet: the connection mark appears beside the account. */
+/**
+ * The device has no internet: the device mark appears beside the account,
+ * named "On this device. Changes sync when connected."
+ */
 export const DeviceOffline: Story = {
   render: (args) => (
     <Application
@@ -232,7 +258,7 @@ export const DeviceOffline: Story = {
   ),
 };
 
-/** Online, but the server can't be reached: the server mark, not the Wi-Fi one. */
+/** Online, but the server can't be reached: the same quiet device mark. */
 export const ServerUnreachable: Story = {
   render: (args) => (
     <Application

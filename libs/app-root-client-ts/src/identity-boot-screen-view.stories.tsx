@@ -1,5 +1,5 @@
 import { ExampleContext } from '@pkgs/ui-semantic-client-ts/testing/examples';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import {
   createJSXDecorator,
   type Meta,
@@ -20,7 +20,7 @@ const meta = {
   tags: ['autodocs'],
   decorators: [withViewport],
   parameters: { appRouter: true },
-  args: { status: 'pending', onReload: fn() },
+  args: { status: 'pending', onReload: fn(), onReportBug: fn() },
 } satisfies Meta<typeof IdentityBootScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -28,5 +28,19 @@ type Story = StoryObj<typeof meta>;
 /** Session status until the account binds. */
 export const Pending: Story = {};
 
-/** Binding outlived its deadline: never a hang, always a way forward. */
-export const Stuck: Story = { args: { status: 'stuck' } };
+/**
+ * Binding outlived its deadline: never a hang. What happened, that nothing
+ * saved is lost, Reload app, and a way to send feedback.
+ */
+export const Stuck: Story = {
+  args: { status: 'stuck' },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('button', { name: 'Reload app' })
+    ).toBeVisible();
+    const report = canvas.getByRole('button', { name: 'Send feedback' });
+    await userEvent.click(report);
+    await expect(args.onReportBug).toHaveBeenCalledOnce();
+  },
+};

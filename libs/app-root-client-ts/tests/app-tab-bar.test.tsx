@@ -34,22 +34,35 @@ function Passthrough(props: { readonly children: JSX.Element }): JSX.Element {
   return <>{props.children}</>;
 }
 
-const CLIENTS = {
-  subNames: [],
-  routes: [],
-  tabs: TABS,
-  Chrome: Passthrough,
-  Session: Passthrough,
-  tabsDocks: [],
-  tabsDockPlaces: [],
-  prefetch: () => Promise.resolve(),
-} satisfies ComposedSubClients;
+function inboxTab(unread: number) {
+  return {
+    name: 'notifications',
+    href: '/notifications',
+    order: 2,
+    label: () => 'Notifications',
+    destination: { inbox: () => () => unread },
+    testID: 'tab-notifications',
+  };
+}
 
-function renderTabBar(): void {
+function clientsWith(tabs: ComposedSubClients['tabs']): ComposedSubClients {
+  return {
+    subNames: [],
+    routes: [],
+    tabs,
+    Chrome: Passthrough,
+    Session: Passthrough,
+    tabsDocks: [],
+    tabsDockPlaces: [],
+    prefetch: () => Promise.resolve(),
+  };
+}
+
+function renderTabBar(tabs: ComposedSubClients['tabs'] = TABS): void {
   renderChrome(() => (
     <AppCompositionProvider
       value={{
-        clients: CLIENTS,
+        clients: clientsWith(tabs),
         loadApp: () => Promise.reject(new Error('not loaded')),
       }}
     >
@@ -77,5 +90,25 @@ describe('app tab bar', () => {
     expect(screen.getByTestId('tab-profile').hasAttribute('aria-current')).toBe(
       false
     );
+  });
+
+  test('the notifications tab says how many are unread, which its badge only shows', () => {
+    renderTabBar([...TABS, inboxTab(3)]);
+    expect(
+      screen.getByRole('button', { name: 'Notifications, 3 unread' })
+    ).toBeTruthy();
+    expect(screen.getByTestId('tab-notifications').textContent).toContain('3');
+  });
+
+  test('past ninety-nine the count is capped in both the badge and the name', () => {
+    renderTabBar([...TABS, inboxTab(128)]);
+    expect(
+      screen.getByRole('button', { name: 'Notifications, 99+ unread' })
+    ).toBeTruthy();
+  });
+
+  test('with nothing unread the tab is named by its label alone', () => {
+    renderTabBar([...TABS, inboxTab(0)]);
+    expect(screen.getByRole('button', { name: 'Notifications' })).toBeTruthy();
   });
 });

@@ -1,8 +1,16 @@
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Diagnostic } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  Details,
+  Diagnostic,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Region,
+  Section,
+  Supplementary,
+} from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
@@ -13,7 +21,7 @@ export type LocalDatabaseBootErrorKind = 'stuck' | 'otherTab' | 'failed';
 
 export type LocalDatabaseBootErrorScreenViewProps = {
   readonly kind: LocalDatabaseBootErrorKind;
-  /** The open error's message, shown as a detail under the actions when `kind` is `failed`. */
+  /** The open error's message, kept behind Error details when `kind` is `failed`. */
   readonly message: string;
   readonly onReload: () => void;
   readonly onReset: () => Promise<void>;
@@ -26,12 +34,12 @@ function BootErrorTitle(props: {
 }): JSX.Element {
   const productName = PRODUCT_NAME;
   return (
-    <Switch fallback={<Trans>Could not open saved data</Trans>}>
+    <Switch fallback={<Trans>Couldn’t open your saved data</Trans>}>
       <Match when={props.kind === 'otherTab'}>
         <Trans>{productName} is open in another tab</Trans>
       </Match>
       <Match when={props.kind === 'stuck'}>
-        <Trans>App failed to start</Trans>
+        <Trans>{productName} didn’t start</Trans>
       </Match>
     </Switch>
   );
@@ -40,37 +48,108 @@ function BootErrorTitle(props: {
 function BootErrorBody(
   props: Pick<LocalDatabaseBootErrorScreenViewProps, 'kind'>
 ): JSX.Element {
+  const productName = PRODUCT_NAME;
   return (
     <Switch
       fallback={
         <Trans>
-          The app could not open its saved data on this device. Reload to try
-          again; reloading keeps your local data.
+          Reload to try again. Everything saved on this device is kept.
         </Trans>
       }
     >
       <Match when={props.kind === 'stuck'}>
         <Trans>
-          The app could not open its saved data. Close other tabs running this
-          app, then reload. Reloading keeps your local data.
+          Close any other tabs running {productName}, then reload. Everything
+          saved on this device is kept.
         </Trans>
       </Match>
       <Match when={props.kind === 'otherTab'}>
         <Trans>
-          Another tab stopped sharing saved data. Close the other app tabs, then
-          reload this one. Reloading keeps your local data.
+          Close the other tabs, then reload this one. Everything saved on this
+          device is kept.
         </Trans>
       </Match>
     </Switch>
   );
 }
 
+function canReset(kind: LocalDatabaseBootErrorKind): boolean {
+  return kind === 'otherTab' || kind === 'failed';
+}
+
+function ResetAsLastResort(props: { readonly onAsk: () => void }): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Details purpose="alternatives" title={t`Reloading didn’t help?`}>
+      <Section purpose="description">
+        <Narrative purpose="explanation">
+          <Trans>
+            As a last resort you can reset the data on this device and start
+            fresh. Anything not yet synced to your account would be lost.
+          </Trans>
+        </Narrative>
+        <Section purpose="responses">
+          <Action
+            purpose="request-removal"
+            label={t`Reset data on this device`}
+            run={() => props.onAsk()}
+          />
+        </Section>
+      </Section>
+    </Details>
+  );
+}
+
+function BootErrorDetails(props: { readonly message: string }): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Details purpose="diagnostics" title={t`Error details`}>
+      <Section purpose="diagnostics">
+        <Region purpose="diagnostics" name={t`Error message`}>
+          <Diagnostic context="details">{props.message}</Diagnostic>
+        </Region>
+      </Section>
+    </Details>
+  );
+}
+
+function BootErrorHelp(props: {
+  readonly failure: LocalDatabaseBootErrorScreenViewProps;
+  readonly onAskReset: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <>
+      <Section purpose="prompt">
+        <Action
+          purpose="support"
+          label={t`Send feedback`}
+          task="report"
+          run={() => props.failure.onReportBug()}
+        />
+      </Section>
+      <Show when={canReset(props.failure.kind)}>
+        <Supplementary subject="evidence">
+          <Section purpose="description">
+            <ResetAsLastResort onAsk={props.onAskReset} />
+            <Show when={props.failure.kind === 'failed'}>
+              <BootErrorDetails message={props.failure.message} />
+            </Show>
+          </Section>
+        </Supplementary>
+      </Show>
+    </>
+  );
+}
+
 /**
- * Full-screen boot failure of this device's local database, presentational:
- * reload first, with a separately confirmed local reset when another tab
- * stopped sharing the database or opening saved data failed, and a way to
- * report the bug. `LocalDatabaseBootErrorScreen` classifies the error and
- * runs the recovery.
+ * Full-screen boot failure of this device's saved data, presentational:
+ * what happened, that nothing saved is lost, and Reload app as the one next
+ * step. Sending feedback sits under it. Resetting this device's data is a
+ * last resort behind its own disclosure and a confirmation, offered when
+ * another tab holds the data or opening it failed; the open error's message
+ * waits behind Error details. `LocalDatabaseBootErrorScreen` classifies the
+ * error and runs the recovery.
  */
 export function LocalDatabaseBootErrorScreenView(
   props: LocalDatabaseBootErrorScreenViewProps
@@ -88,30 +167,11 @@ export function LocalDatabaseBootErrorScreenView(
           label: t`Reload app`,
           onClick: () => props.onReload(),
         }}
-        secondary={
-          props.kind === 'otherTab' || props.kind === 'failed'
-            ? {
-                label: t`Reset local data`,
-                onClick: () => setConfirmReset(true),
-              }
-            : undefined
-        }
         details={
-          <Section purpose="workflow">
-            <Section purpose="prompt">
-              <Action
-                purpose="support"
-                label={t`Send feedback`}
-                task="report"
-                run={() => props.onReportBug()}
-              />
-            </Section>
-            <Show when={props.kind === 'failed'}>
-              <Diagnostic context="report" name={t`Error message`}>
-                {props.message}
-              </Diagnostic>
-            </Show>
-          </Section>
+          <BootErrorHelp
+            failure={props}
+            onAskReset={() => setConfirmReset(true)}
+          />
         }
       />
       <Change
@@ -122,10 +182,10 @@ export function LocalDatabaseBootErrorScreenView(
         message={t`Changes that have not synced and progress saved only on this device will be permanently lost. Data already synced to your account stays available. Try closing other app tabs and reloading first.`}
         operation={() => props.onReset()}
         submitLabel={t`Reset and reload`}
-        loadingLabel={t`Resetting local data…`}
-        successTitle={t`Local data reset`}
+        loadingLabel={t`Resetting data on this device…`}
+        successTitle={t`Data on this device was reset`}
         successBody={t`Reload the app to continue.`}
-        errorTitle={t`Could not reset local data`}
+        errorTitle={t`Couldn’t reset the data on this device`}
       />
     </Section>
   );

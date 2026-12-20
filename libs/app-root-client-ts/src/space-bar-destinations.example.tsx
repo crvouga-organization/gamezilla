@@ -59,9 +59,10 @@ export function StorySpaceBarDestinations(props: {
 
 export function SpaceBarDestinationsExample(props: {
   onNavigate: (href: unknown) => void;
+  unread?: number | undefined;
 }): JSX.Element {
   return (
-    <NotificationsComposition unread={0}>
+    <NotificationsComposition unread={props.unread ?? 0}>
       <ExampleContext subject="destination" navigate={props.onNavigate}>
         <SpaceBarDestinations />
       </ExampleContext>
