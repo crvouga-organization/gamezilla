@@ -97,6 +97,11 @@ async function keepsArenaInPlace(
       story,
       ...(await stageRects(page, sequence.drawing)),
     }).toEqual({ story, ...start });
+    if (story === 'screens-games-light-cycles-stage--finished') {
+      const scoring = page.getByRole('heading', { name: 'Final scoring' });
+      await scoring.scrollIntoViewIfNeeded();
+      await expect(scoring).toBeInViewport({ ratio: 1 });
+    }
   }
 }
 

@@ -206,7 +206,7 @@ export function SokobanDeadlockAlert(props: {
           push={props.push}
           canUndo={!props.disabled && props.onUndo !== undefined}
         />
-        <Show when={!props.disabled}>
+        <Show when={!props.disabled && (props.onUndo ?? props.push)}>
           <Action
             purpose="alternative"
             scope="item"

@@ -94,20 +94,22 @@ function stakes(state: PongState): string {
 }
 
 function sameDisplay(a: PongState, b: PongState): boolean {
-  if (
-    a.phase !== b.phase ||
-    a.phase === 'completed' ||
-    a.stats?.rally !== b.stats?.rally ||
-    a.stats?.best !== b.stats?.best ||
-    a.variant?.arcade !== b.variant?.arcade
-  )
-    return false;
+  if (a.phase !== b.phase || a.phase === 'completed') return false;
+  if (!sameRallyStats(a, b)) return false;
   if (!a.variant || !b.variant) return a.variant === b.variant;
   return (
     a.score.left === b.score.left &&
     a.score.right === b.score.right &&
     a.targetScore === b.targetScore &&
     sameRally(a.variant, b.variant)
+  );
+}
+
+function sameRallyStats(a: PongState, b: PongState): boolean {
+  return (
+    a.stats?.rally === b.stats?.rally &&
+    a.stats?.best === b.stats?.best &&
+    a.variant?.arcade === b.variant?.arcade
   );
 }
 
