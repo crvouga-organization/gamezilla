@@ -11,7 +11,7 @@ import {
   net,
   restart,
 } from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
-import { settledWrite, writeNote } from './note-writes';
+import { writeAndSettleNote } from './note-writes';
 import type { Device } from './world';
 import { ensureDevice, Given, Then, When } from './world';
 
@@ -76,8 +76,7 @@ Given('{device} has crashed and reopened', async (w, device: Device) => {
 Given(
   '{actor} has written the note {string} on their {deviceKind}',
   async (w, actor: string, title: string, kind: string) => {
-    await writeNote(w, { actor, kind }, { title, body: '' });
-    await settledWrite(w, { actor, kind }, { title, deleted: false });
+    await writeAndSettleNote(w, { actor, kind }, { title, body: '' });
   }
 );
 
