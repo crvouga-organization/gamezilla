@@ -33,6 +33,21 @@ function emailPort(
   };
 }
 
+function emailRequestOf(state: unknown): AuthClientPort['requestEmailLink'] {
+  if (state === 'pending') return () => new Promise<void>(() => undefined);
+  if (state === 'failed') {
+    return async () => {
+      throw new Error('Unable to send your sign-in link. Try again.');
+    };
+  }
+  if (state !== 'resend-failed') return async () => undefined;
+  const sent = { count: 0 };
+  return async () => {
+    sent.count += 1;
+    if (sent.count > 1) throw new Error('Too many attempts. Try again later.');
+  };
+}
+
 const meta = {
   id: 'screens-account-email-sign-in',
   title: 'Screens/Account/Email sign in',
@@ -47,15 +62,7 @@ const meta = {
   },
   render: (args, context) => {
     const state = context.parameters['emailRequest'];
-    const port = emailPort(
-      state === 'pending'
-        ? () => new Promise<void>(() => undefined)
-        : state === 'failed'
-          ? async () => {
-              throw new Error('Unable to send your sign-in link. Try again.');
-            }
-          : async () => undefined
-    );
+    const port = emailPort(emailRequestOf(state));
     return (
       <AuthClientProvider port={port}>
         <EmailSignInSurface
@@ -122,7 +129,7 @@ export const SendFailed: Story = {
   },
 };
 
-/** After requesting a link, paste it from the email. */
+/** After requesting a link: where it went, how long it lasts, where to paste it, and what to do if it never arrives. */
 export const CheckEmail: Story = {
   play: async ({ canvasElement }) => {
     await requestLink(canvasElement);
@@ -158,5 +165,30 @@ export const ChangeAddress: Story = {
     await expect(
       await body.findByRole('textbox', { name: 'Email address' })
     ).toHaveValue('avery@example.com');
+  },
+};
+
+/** No email arrived: a new link can be sent to the same address without retyping it. */
+export const ResendLink: Story = {
+  play: async ({ canvasElement }) => {
+    await requestLink(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByTestId(Handles.authEmailResendLink));
+    await expect(
+      await body.findByRole('button', { name: 'New link sent' })
+    ).toBeVisible();
+  },
+};
+
+/** Sending a new link failed: the step stays put and the message says why. */
+export const ResendFailed: Story = {
+  parameters: { emailRequest: 'resend-failed' },
+  play: async ({ canvasElement }) => {
+    await requestLink(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByTestId(Handles.authEmailResendLink));
+    await expect(
+      await body.findByText('Too many attempts. Try again later.')
+    ).toBeVisible();
   },
 };

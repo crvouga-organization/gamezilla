@@ -68,7 +68,7 @@ type Story = StoryObj<typeof meta>;
 /** Signed in with one method: it cannot be removed; Apple can be connected. */
 export const SignedIn: Story = {};
 
-/** A guest: no methods or privacy entry, just devices and Sign in. */
+/** A guest: what signing in keeps, Sign in, and the devices entry that asks them to sign in. */
 export const Anonymous: Story = {
   args: { signedIn: false, canExportData: false, canDeleteAccount: false },
 };
@@ -81,6 +81,13 @@ export const MethodsLoading: Story = {
 /** The first sync failed: methods may be missing, and the notice says so. */
 export const MethodsSyncFailed: Story = {
   args: { methods: methods({ syncFailed: true }) },
+};
+
+/** The first sync failed before any method reached this device: the card says so instead of standing empty. */
+export const MethodsNotSyncedYet: Story = {
+  args: {
+    methods: methods({ syncFailed: true, identities: [], providers: [] }),
+  },
 };
 
 /** Two methods: either can be removed; Apple shares a hidden relay address. */
@@ -133,7 +140,7 @@ export const ConfirmSignOutEverywhere: Story = {
   args: { signingOutEverywhere: true },
 };
 
-/** Long addresses truncate instead of pushing the row's action off. */
+/** A long address keeps to one line, so the row's action stays put. */
 export const LongEmail: Story = {
   args: {
     methods: methods({

@@ -1,5 +1,8 @@
 import { useClipboard } from '@pkgs/device-client-ts/solid';
-import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { AccountDeviceDetailScreenView } from './account-device-detail-screen-view';
@@ -15,6 +18,7 @@ function normalizeDeviceId(raw: string | undefined): string | null {
 export function AccountDeviceDetailScreen(): JSX.Element {
   const params = useLocalSearchParams<{ deviceId?: string | undefined }>();
   const clipboard = useClipboard();
+  const router = useRouter();
   const deviceId = createMemo(() => normalizeDeviceId(params().deviceId));
   const row = useAccountDevice(() => deviceId() ?? '');
   const status = () => {
@@ -27,6 +31,7 @@ export function AccountDeviceDetailScreen(): JSX.Element {
       status={status()}
       device={row.device()}
       copy={(text) => clipboard.writeText(text)}
+      onOpenDevices={() => router.replace('/more/account/devices')}
     />
   );
 }

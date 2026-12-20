@@ -44,12 +44,20 @@ async function requestEmailLinkWithMessage(
   }
 }
 
-export function useEmailSignIn(params: EmailSignInParams) {
+function useLinkRequests(args: {
+  readonly address: Accessor<string>;
+  readonly pendingLink: Accessor<string | null>;
+  readonly onRequested: () => void;
+}): { readonly request: Operation; readonly resend: Operation } {
   const { i18n, t } = useLingui();
   const port = useAuthClientPort();
-  const [step, setStep] = createSignal<EmailSignInStep>('address');
-  const [address, setAddress] = createSignal('');
-  const [link, setLink] = createSignal('');
+  const send = () =>
+    requestEmailLinkWithMessage({
+      port,
+      i18n,
+      address: args.address().trim(),
+      pendingLink: args.pendingLink(),
+    });
   const request: Operation = useOperation({
     get labels() {
       return {
@@ -59,20 +67,39 @@ export function useEmailSignIn(params: EmailSignInParams) {
       };
     },
     get disabled() {
-      return !addressLooksValid(address());
+      return !addressLooksValid(args.address());
     },
-    operation: () =>
-      requestEmailLinkWithMessage({
-        port,
-        i18n,
-        address: address().trim(),
-        pendingLink: params.pendingLink(),
-      }),
-    onSuccess: () => setStep('link'),
+    operation: send,
+    onSuccess: args.onRequested,
+  });
+  const resend: Operation = useOperation({
+    get labels() {
+      return {
+        idle: t`Send a new link`,
+        loading: t`Sending…`,
+        success: t`New link sent`,
+        error: resend.error()?.message ?? t`Couldn't send the link`,
+      };
+    },
+    operation: send,
+  });
+  return { request, resend };
+}
+
+export function useEmailSignIn(params: EmailSignInParams) {
+  const port = useAuthClientPort();
+  const [step, setStep] = createSignal<EmailSignInStep>('address');
+  const [address, setAddress] = createSignal('');
+  const [link, setLink] = createSignal('');
+  const { request, resend } = useLinkRequests({
+    address,
+    pendingLink: params.pendingLink,
+    onRequested: () => setStep('link'),
   });
   const changeAddress = () => {
     setLink('');
     request.reset();
+    resend.reset();
     setStep('address');
   };
   createEffect(
@@ -96,6 +123,7 @@ export function useEmailSignIn(params: EmailSignInParams) {
     link,
     setLink,
     request,
+    resend,
     linkPresent: () => link().trim().length > 0,
     changeAddress,
     signIn,

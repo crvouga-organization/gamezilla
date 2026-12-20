@@ -60,6 +60,7 @@ export function SignInModalView(props: SignInModalViewProps): JSX.Element {
     >
       <SignInPhaseContent
         face={face()}
+        unavailable={props.signInUnavailableReason !== null}
         error={() => props.error}
         onClose={props.onClose}
         onRetry={props.onRetry}
@@ -82,6 +83,7 @@ export function SignInModalView(props: SignInModalViewProps): JSX.Element {
 
 function SignInPhaseContent(props: {
   face: SignInFace;
+  unavailable: boolean;
   error: () => Error | null;
   onClose: () => void;
   onRetry: () => void;
@@ -94,7 +96,11 @@ function SignInPhaseContent(props: {
   return (
     <Switch>
       <Match when={props.face === 'idle'}>
-        <Prompt outcome="cancel" label={t`Close`} leave={props.onClose}>
+        <Prompt
+          outcome="cancel"
+          label={props.unavailable ? t`Close` : t`Not now`}
+          leave={props.onClose}
+        >
           {props.idleBody}
         </Prompt>
       </Match>

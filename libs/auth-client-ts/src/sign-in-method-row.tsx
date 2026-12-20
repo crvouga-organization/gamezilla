@@ -1,6 +1,7 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Credential } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -13,15 +14,19 @@ function AddressCaption(props: {
 }): JSX.Element {
   return (
     <Show
-      when={props.identity.isPrivateEmail}
-      fallback={<>{props.identity.email ?? ''}</>}
+      when={props.identity.isPrivateEmail && !props.identity.emailForwarding}
+      fallback={
+        <Narrative purpose="recordName">
+          <Show
+            when={props.identity.isPrivateEmail}
+            fallback={<>{props.identity.email ?? ''}</>}
+          >
+            <Trans>Hidden email ({props.identity.email ?? ''})</Trans>
+          </Show>
+        </Narrative>
+      }
     >
-      <Show
-        when={props.identity.emailForwarding}
-        fallback={<Trans>Hidden email · forwarding is off</Trans>}
-      >
-        <Trans>Hidden email ({props.identity.email ?? ''})</Trans>
-      </Show>
+      <Trans>Hidden email · forwarding is off</Trans>
     </Show>
   );
 }

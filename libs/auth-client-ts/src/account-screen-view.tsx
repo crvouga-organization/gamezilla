@@ -88,12 +88,16 @@ function AccountSecuritySection(props: AccountSecurityProps): JSX.Element {
     <Collection
       scope="topic"
       title={<Trans>Security</Trans>}
-      summary={<Trans>Where you are signed in</Trans>}
+      summary={<Trans>Your devices and signing out</Trans>}
     >
       <Entry
         behavior="open"
         title={t`Devices`}
-        description={t`Installs signed into this account`}
+        description={
+          props.signedIn
+            ? t`Where this account is signed in`
+            : t`Sign in to see where your account is signed in`
+        }
         topic="devices"
         run={() => props.onOpenDevices()}
         dataSet={{ testid: Handles.accountDevices }}
@@ -108,6 +112,9 @@ function AccountSecuritySection(props: AccountSecurityProps): JSX.Element {
 
 type AccountSignedInProps = Pick<
   AccountScreenViewProps,
+  | 'onOpenDevices'
+  | 'onSignOut'
+  | 'onSignOutEverywhere'
   | 'canExportData'
   | 'canDeleteAccount'
   | 'methods'
@@ -155,6 +162,12 @@ function AccountSignedInSections(props: AccountSignedInProps): JSX.Element {
         onCancelRemove={props.onCancelRemoveMethod}
         onConfirmRemove={props.onConfirmRemoveMethod}
       />
+      <AccountSecuritySection
+        signedIn
+        onOpenDevices={props.onOpenDevices}
+        onSignOut={props.onSignOut}
+        onSignOutEverywhere={props.onSignOutEverywhere}
+      />
       <Show when={props.methods.status === 'ready'}>
         <Show when={props.canExportData}>
           <AccountDataSection onOpenPrivacy={props.onOpenPrivacy} />
@@ -167,13 +180,29 @@ function AccountSignedInSections(props: AccountSignedInProps): JSX.Element {
   );
 }
 
+function AccountGuestSections(
+  props: Pick<AccountScreenViewProps, 'onSignIn' | 'onOpenDevices'>
+): JSX.Element {
+  return (
+    <>
+      <AccountSignInAction onSignIn={props.onSignIn} />
+      <AccountSecuritySection
+        signedIn={false}
+        onOpenDevices={props.onOpenDevices}
+        onSignOut={() => undefined}
+        onSignOutEverywhere={() => undefined}
+      />
+    </>
+  );
+}
+
 /**
- * `/more/account`, presentational: sign-in methods, security (devices and
- * Sign out for this device), the data export entry, and a danger zone at
- * the foot (Delete account); each sign-out spells
- * out its scope and asks first. A guest sees devices (which asks them to
- * sign in) and Sign in only. `AccountScreen` wires it to the session and
- * auth port.
+ * `/more/account`, presentational. Signed in, top to bottom: how you sign in
+ * (which also says who you are), security (devices, Sign out for this device,
+ * Sign out of all devices), the data export entry, and Delete account alone
+ * at the foot. Each sign-out spells out its scope and asks first. A guest
+ * sees what signing in keeps, Sign in, and the devices entry (which asks
+ * them to sign in). `AccountScreen` wires it to the session and auth port.
  */
 export function AccountScreenView(props: AccountScreenViewProps): JSX.Element {
   return (
@@ -188,27 +217,23 @@ export function AccountScreenView(props: AccountScreenViewProps): JSX.Element {
       ]}
     >
       {props.identity}
-      <Show when={props.signedIn ? 'member' : 'guest'} keyed>
-        {(session) => (
-          <>
-            <Show when={session === 'guest'}>
-              <AccountSignInAction onSignIn={props.onSignIn} />
-            </Show>
-            <AccountSecuritySection
-              signedIn={session === 'member'}
-              onOpenDevices={props.onOpenDevices}
-              onSignOut={props.onSignOut}
-              onSignOutEverywhere={props.onSignOutEverywhere}
-            />
-          </>
-        )}
-      </Show>
-      <Show when={props.signedIn}>
+      <Show
+        when={props.signedIn}
+        fallback={
+          <AccountGuestSections
+            onSignIn={props.onSignIn}
+            onOpenDevices={props.onOpenDevices}
+          />
+        }
+      >
         <AccountSignedInSections
           canExportData={props.canExportData}
           canDeleteAccount={props.canDeleteAccount}
           methods={props.methods}
           removingMethod={props.removingMethod}
+          onOpenDevices={props.onOpenDevices}
+          onSignOut={props.onSignOut}
+          onSignOutEverywhere={props.onSignOutEverywhere}
           onOpenPrivacy={props.onOpenPrivacy}
           onOpenDeletion={props.onOpenDeletion}
           onConnectMethod={props.onConnectMethod}
@@ -216,8 +241,6 @@ export function AccountScreenView(props: AccountScreenViewProps): JSX.Element {
           onCancelRemoveMethod={props.onCancelRemoveMethod}
           onConfirmRemoveMethod={props.onConfirmRemoveMethod}
         />
-      </Show>
-      <Show when={props.signedIn}>
         <SignOutEverywhereConfirm
           confirming={props.signingOutEverywhere}
           onClose={props.onCancelSignOutEverywhere}

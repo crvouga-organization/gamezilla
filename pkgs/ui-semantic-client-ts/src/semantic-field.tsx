@@ -290,6 +290,8 @@ type Methods = {
       purpose: 'authenticate';
       checking: boolean;
       unavailableReason: string | null;
+      /** What signing in gains, said in place of "Choose a sign-in method". */
+      benefit?: JSX.Element | undefined;
     }
   | { purpose: 'verify' }
 );
@@ -306,6 +308,30 @@ function providerChoices(props: Methods): JSX.Element {
         />
       )}
     </For>
+  );
+}
+
+function SignInLead(props: {
+  benefit: JSX.Element | undefined;
+  available: boolean;
+  reason: string | null;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.benefit}
+      fallback={
+        <Narrative purpose="annotation">
+          <Show
+            when={props.available}
+            fallback={props.reason ?? <Trans>Sign-in is not available.</Trans>}
+          >
+            <Trans>Choose a sign-in method</Trans>
+          </Show>
+        </Narrative>
+      }
+    >
+      {(gain) => <Narrative purpose="explanation">{gain()}</Narrative>}
+    </Show>
   );
 }
 
@@ -329,26 +355,24 @@ export function SignInMethods(props: Methods): JSX.Element {
     checking() || props.email !== undefined || props.providers.length > 0;
   const reason = () =>
     props.purpose === 'authenticate' ? props.unavailableReason : null;
+  const benefit = () =>
+    props.purpose === 'authenticate' && available() ? props.benefit : undefined;
   return (
     <Show
       when={props.purpose === 'authenticate'}
       fallback={
         <>
-          {email()}
           {providerChoices(props)}
+          {email()}
         </>
       }
     >
       <Section purpose="signIn">
-        <Narrative purpose="annotation">
-          <Show
-            when={available()}
-            fallback={reason() ?? <Trans>Sign-in is not available.</Trans>}
-          >
-            <Trans>Choose a sign-in method</Trans>
-          </Show>
-        </Narrative>
-        {email()}
+        <SignInLead
+          benefit={benefit()}
+          available={available()}
+          reason={reason()}
+        />
         <SocialSignInRoom waiting={checking()}>
           <Show
             when={!checking()}
@@ -360,8 +384,10 @@ export function SignInMethods(props: Methods): JSX.Element {
             }
           >
             {providerChoices(props)}
+            {email()}
           </Show>
         </SocialSignInRoom>
+        <Show when={checking()}>{email()}</Show>
       </Section>
     </Show>
   );
@@ -370,8 +396,7 @@ export function SignInMethods(props: Methods): JSX.Element {
 type CredentialAction =
   | { state: 'available'; connect: () => Promise<void>; testId: string }
   | { state: 'removable'; remove: () => void; testId: string }
-  | { state: 'required'; testId: string }
-  | { state: 'unavailable' };
+  | { state: 'required'; testId: string };
 
 type CredentialProps = {
   method: SignInProvider | 'email';

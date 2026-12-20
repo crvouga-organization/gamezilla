@@ -21,6 +21,10 @@ const meta = {
     onSignIn: fn(),
     onOpenDevice: fn(),
     copy: fn(async () => undefined),
+    signingOutEverywhere: false,
+    onSignOutEverywhere: fn(),
+    onCancelSignOutEverywhere: fn(),
+    onConfirmSignOutEverywhere: fn(async () => undefined),
   },
 } satisfies Meta<typeof AccountDevicesScreenView>;
 export default meta;
@@ -43,7 +47,7 @@ export const SyncFailed: Story = {
   args: { devices: [PHONE], syncFailed: true },
 };
 
-/** Long device names and versions clamp to one line per caption. */
+/** Long device names and versions clamp to one line each. */
 export const LongNames: Story = {
   args: {
     devices: [
@@ -67,4 +71,58 @@ export const OpenDevice: Story = {
     );
     await expect(args.onOpenDevice).toHaveBeenCalledWith(WEB.id);
   },
+};
+
+/** A long list: the remedy for an unknown device follows the last one. */
+export const ManyDevices: Story = {
+  args: {
+    devices: [
+      PHONE,
+      WEB,
+      {
+        ...WEB,
+        id: 'd4e5f6a7-0000-4000-8000-000000000004',
+        osName: 'Windows',
+        osVersion: '11',
+      },
+      {
+        ...PHONE,
+        id: 'e5f6a7b8-0000-4000-8000-000000000005',
+        current: false,
+        activeSessions: 0,
+        latestSessionExpiresAt: null,
+        deviceName: 'Living room iPad',
+        deviceModelName: 'iPad Air',
+        osName: 'iPadOS',
+        lastSeenAt: '2026-08-14T09:30:00.000Z',
+      },
+      {
+        ...WEB,
+        id: 'f6a7b8c9-0000-4000-8000-000000000006',
+        platform: 'android',
+        osName: 'Android',
+        osVersion: '15',
+        deviceBrand: 'Google',
+        deviceModelName: 'Pixel 9',
+        lastSeenAt: '2026-06-01T17:20:00.000Z',
+      },
+      TABLET,
+    ],
+  },
+};
+
+/** "Sign out of all devices" on this screen opens the same confirmation. */
+export const AskToSignOutEverywhere: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId(Handles.accountSignOutEverywhere)
+    );
+    await expect(args.onSignOutEverywhere).toHaveBeenCalledOnce();
+  },
+};
+
+/** The confirmation says every device, this one included, is signed out. */
+export const ConfirmSignOutEverywhere: Story = {
+  args: { signingOutEverywhere: true },
 };
