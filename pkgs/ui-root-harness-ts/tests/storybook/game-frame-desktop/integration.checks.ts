@@ -51,3 +51,18 @@ test('storybook integration: game frame record sits in the side panel beside the
   expect(record.x).toBeGreaterThanOrEqual(board.x + board.width);
   expect(record.x + record.width).toBeLessThanOrEqual(DESKTOP.width);
 });
+
+test('storybook integration: game frame shows the entire replay menu tooltip beyond the review heading', async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await open(page, 'screens-games-chess-review--book-move');
+  const menu = page.getByRole('button', { name: 'Replay menu' });
+  await menu.hover();
+  const tip = page.getByRole('tooltip', { name: 'Replay menu' });
+  await expect(tip).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(tip).toBeHidden();
+  await menu.click();
+  await expect(page.getByRole('dialog', { name: 'Replay menu' })).toBeVisible();
+});

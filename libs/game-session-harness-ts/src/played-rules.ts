@@ -8,16 +8,24 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { GAME_SIDES, gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 
-export function playedRules(rules: GameRules, setups: GameSetups): GameRules;
+export function playedRules(
+  rules: GameRules,
+  setups: GameSetups,
+  review?: 'reveal-on-victory'
+): GameRules;
 export function playedRules(rules: GameRules): GameRules;
-export function playedRules(rules: GameRules, setups?: GameSetups): GameRules {
+export function playedRules(
+  rules: GameRules,
+  setups?: GameSetups,
+  review?: 'reveal-on-victory'
+): GameRules {
   const setup = rules.setup;
   if (setup === undefined) return rules;
   if (setups === undefined)
     throw new Error(
       `${rules.id}: playing a game with private setups needs both setups`
     );
-  return resolving(rules, setup, setups);
+  return resolving(rules, setup, setups, review);
 }
 
 function resolving(

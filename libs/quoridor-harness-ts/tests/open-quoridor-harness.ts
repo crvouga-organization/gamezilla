@@ -11,6 +11,7 @@ import {
 } from '@libs/quoridor-harness-ts/quoridor-harness-game';
 
 const QUORIDOR_SYSTEM = gameSystem('quoridor', [
+  QUORIDOR_FOUR_HARNESS_GAME,
   QUORIDOR_HARNESS_GAME,
   QUORIDOR_FOUR_HARNESS_GAME,
   QUORIDOR_HILL_HARNESS_GAME,

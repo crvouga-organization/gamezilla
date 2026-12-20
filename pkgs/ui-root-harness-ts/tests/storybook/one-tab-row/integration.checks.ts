@@ -32,8 +32,12 @@ async function tabRow(page: Page, story: string): Promise<TabRow> {
   await expect(list).toHaveCount(1);
   const filters = page.getByRole('radiogroup');
   if (story === 'screens-history-games--many') {
+    await expect(list).toHaveAccessibleName('Show games by result');
     await expect(filters).toHaveCount(1);
     await expect(filters).toHaveAccessibleName('Filter by game type');
+    await expect(
+      filters.getByRole('radio', { name: 'All games' })
+    ).toBeChecked();
   } else {
     await expect(filters).toHaveCount(0);
   }

@@ -59,6 +59,7 @@ export async function configureUsername(
     await driver.get(Handles.navBack).tap();
   await driver.get(Handles.tabProfile).tap();
   const displayed = driver.get(Handles.profileDisplayUsername);
+  await displayed.wait('visible', SIGN_IN_WAIT);
   if (
     (await displayed.isVisible()) &&
     (await displayed.text()) === `@${username}`
@@ -121,6 +122,9 @@ export async function configureProfile(
     await driver.get(Handles.profileEdit).tap();
   await configureAvatar(driver, profile.avatar);
   await driver.get(Handles.profileEditAvatar).wait('visible', SIGN_IN_WAIT);
+  await driver.get(Handles.navBack).tap();
+  await driver.get(Handles.tabSpaces).wait('visible', SIGN_IN_WAIT);
+  await driver.get(Handles.tabSpaces).tap();
 }
 export async function waitForSpacesTab(driver: Driver): Promise<void> {
   await driver.get(Handles.tabSpaces).wait('visible', SIGN_IN_WAIT);

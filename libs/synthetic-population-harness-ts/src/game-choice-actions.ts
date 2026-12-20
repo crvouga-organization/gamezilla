@@ -79,6 +79,7 @@ export const startSyntheticActivity = scenarioAction<
         });
         await s.session.advanceTime(250);
         await s.session.waitForIdle();
+        await s.session.advanceTime(1000);
       }
     } finally {
       application.close();

@@ -16,7 +16,8 @@ import {
   openFindingAnOpponent,
   seekGameOpponent,
 } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
-import { signOut } from '@libs/harness-ts/auth-actions';
+import { letTimePass } from '@libs/harness-ts/actions';
+import { signInWithGoogle, signOut } from '@libs/harness-ts/auth-actions';
 import { Given, Then } from '@libs/harness-ts/define';
 import { openAccount } from '@libs/harness-ts/shell-actions';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
@@ -25,6 +26,7 @@ import {
   openProfileEdit,
   setUsername,
 } from '@libs/profile-harness-ts/profile-actions';
+import { USERNAME_CHANGE_COOLDOWN_MS } from '@libs/profile-shared-ts/username';
 import {
   closeSpaceScreen,
   stopSpace,
@@ -70,6 +72,8 @@ Then(
 Given(
   '{actor} renamed herself to {username} during her matched game with {actor}',
   async (w, actor: string, name: string, opponent: string) => {
+    await w.s.apply(signInWithGoogle, actor);
+    await w.s.apply(letTimePass, USERNAME_CHANGE_COOLDOWN_MS);
     await pairedAt(w, actor, opponent);
     await open(w, actor);
     await w.s.apply(ageUsername, actor);

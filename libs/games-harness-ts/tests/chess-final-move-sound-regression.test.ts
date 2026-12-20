@@ -66,7 +66,7 @@ test(
     const bobBefore = (await heardBy(s, 'bob')).length;
     await move(world, 'alice', WINNING_MOVE);
     expect(await heardSince(s, 'alice', aliceBefore)).toEqual(
-      WINNING_PLY_SOUNDS
+      [...WINNING_PLY_SOUNDS, 'rating-gain'].toSorted()
     );
     expect(await heardSince(s, 'bob', bobBefore)).toEqual(LOSING_PLY_SOUNDS);
   },

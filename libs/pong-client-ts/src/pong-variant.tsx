@@ -83,8 +83,10 @@ export function flightSummary(state: PongState): string {
 function stakes(state: PongState): string {
   const variant = state.variant;
   if (state.phase === 'completed') return flightSummary(state);
-  if (!variant)
-    return t`Rally ${state.stats?.rally ?? 0} · Best ${state.stats?.best ?? 0}`;
+  if (!variant) {
+    const stats = state.stats ?? { rally: 0, best: 0 };
+    return t`Rally ${stats.rally} · Best ${stats.best}`;
+  }
   if (variant.scoring === 'survival')
     return t`${state.targetScore - state.feedback.points} lives · Rally ${variant.rally}`;
   if (variant.scoring === 'deuce') return deuceLine(state);
@@ -94,8 +96,13 @@ function stakes(state: PongState): string {
 }
 
 function sameDisplay(a: PongState, b: PongState): boolean {
-  if (a.phase !== b.phase || a.phase === 'completed') return false;
-  if (!sameRallyStats(a, b)) return false;
+  if (
+    a.phase !== b.phase ||
+    a.phase === 'completed' ||
+    !sameRallyStats(a, b) ||
+    a.variant?.arcade !== b.variant?.arcade
+  )
+    return false;
   if (!a.variant || !b.variant) return a.variant === b.variant;
   return (
     a.score.left === b.score.left &&

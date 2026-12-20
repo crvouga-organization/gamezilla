@@ -57,6 +57,8 @@ jobs:
           bunx cap sync android
       - uses: ./.github/actions/android-low-end
         id: emulator
+        env:
+          LP_NUM_THREADS: "2"
       - name: Build both APKs before measuring input
         working-directory: apps/product-client-ts/android
         run: |
@@ -75,6 +77,7 @@ jobs:
           timeout 30s "$adb" shell top -b -n 3 -d 2 -m 8 > "$RUNNER_TEMP/android-cpu.log"
           timeout 15s "$adb" shell dumpsys SurfaceFlinger | sed -n '/GLES:/p' > "$RUNNER_TEMP/android-gpu.log"
       - name: Run touch instrumentation
+        shell: bash
         timeout-minutes: 12
         env:
           EMULATOR_PID: ${{ steps.emulator.outputs.pid }}
@@ -84,7 +87,7 @@ jobs:
           monitor=$!
           trap 'kill "$monitor" 2>/dev/null || true' EXIT
           ./gradlew -PmeasureDrag :app:connectedBenchmarkAndroidTest --console=plain --max-workers=2 \
-            -Pandroid.testInstrumentationRunnerArguments.class=app.product.mobile.NumberlinkDragTest
+            -Pandroid.testInstrumentationRunnerArguments.class=app.product.mobile.NumberlinkDragTest 2>&1 | tee "$RUNNER_TEMP/numberlink-test.log"
       - name: Report drag latency
         if: always() && steps.emulator.outcome == 'success'
         run: |
@@ -134,3 +137,28 @@ jobs:
           include-hidden-files: true
           overwrite: true
           retention-days: 3
+
+      - name: Summarize failed touch instrumentation
+        if: failure()
+        run: |
+          if [[ -f "$RUNNER_TEMP/numberlink-test.log" ]]; then
+            awk '/AssertionError|Exception:| FAILED|^> / && !/^> Task / { print "Test output: " substr($0, 1, 1000) }' "$RUNNER_TEMP/numberlink-test.log" | tail -16
+          fi
+          if [[ -f "$RUNNER_TEMP/drag.log" ]]; then
+            tail -8 "$RUNNER_TEMP/drag.log" | cut -c1-800 | sed 's/^/Drag sample: /'
+          fi
+          bun - <<'TS'
+          const reports = new Bun.Glob("apps/product-client-ts/android/app/build/outputs/androidTest-results/**/TEST-*.xml");
+          for await (const path of reports.scan(".")) {
+            new HTMLRewriter().on("failure, error", {
+              element(el) {
+                const message = el.getAttribute("message") ?? el.getAttribute("type");
+                if (message) console.log("Instrumentation failure:", message.replace(/\s+/g, " ").slice(0, 1600));
+              },
+              text(chunk) {
+                const text = chunk.text.trim().split("\n")[0];
+                if (text) console.log("Instrumentation detail:", text.slice(0, 1000));
+              },
+            }).transform(await Bun.file(path).text());
+          }
+          TS

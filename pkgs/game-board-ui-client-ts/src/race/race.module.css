@@ -1,17 +1,48 @@
+.race {
+  max-height: var(--board-fit-block-size, none);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--board-fit-block-size, auto);
+}
+
+.jump {
+  border: none;
+  padding: var(--ui-space-3) 0;
+  margin-block: calc(-1 * var(--ui-space-3));
+  background: none;
+  color: var(--ui-color-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
   padding-inline: var(--ui-space-4);
   text-align: center;
 }
 
-.replaySlot {
-  min-block-size: 1lh;
+@container arena-room (width < 360px) {
+  .hint {
+    min-height: calc(2 * var(--ui-text-caption-leading));
+  }
 }
 
 .review {
   display: flex;
+  flex: 1;
+  min-width: 0;
   align-items: center;
   gap: var(--ui-space-3);
-  padding-inline: var(--ui-space-4);
 }
 
 .review input {

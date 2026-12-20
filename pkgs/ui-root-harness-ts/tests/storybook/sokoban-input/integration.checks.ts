@@ -1,4 +1,4 @@
-import type { CDPSession } from '@playwright/test';
+import type { CDPSession, Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import {
   accessibility,
@@ -28,55 +28,63 @@ test('storybook integration: Sokoban editor corrects a missing worker', async ({
   await accessibility(page, info);
 });
 
+async function tileCenter(page: Page, name: string) {
+  const tile = page
+    .getByTestId('sokoban-board')
+    .getByRole('img', { name, exact: true });
+  const box = await tile.boundingBox();
+  if (!box) throw new Error(`Missing tile: ${name}`);
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
 test('storybook integration: Sokoban touch swipe and cancellation preserve one-step steering', async ({
   page,
 }, info) => {
   await openSokoban(page, 'puzzle--fresh');
-  const worker = page
-    .getByTestId('sokoban-board')
-    .getByRole('img', { name: /worker/i });
-  const box = await worker.boundingBox();
-  if (!box) throw new Error('Sokoban worker is missing');
+  const start = await tileCenter(page, 'D4: floor');
   const touch = await page.context().newCDPSession(page);
-  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 };
   try {
-    await touch.send('Input.dispatchTouchEvent', {
-      type: 'touchStart',
-      touchPoints: [point],
-    });
-    await touch.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [{ ...point, x: point.x + 60 }],
-    });
-    await touch.send('Input.dispatchTouchEvent', {
-      type: 'touchEnd',
-      touchPoints: [],
-    });
+    await dispatchTouchSwipe(touch, 1, start, { ...start, x: start.x + 60 });
     await counts(page, 1, 1);
     await capture(page, info, 'touch-push');
+    const crate = await tileCenter(page, 'D4: floor, crate');
     await touch.send('Input.dispatchTouchEvent', {
       type: 'touchStart',
-      touchPoints: [point],
+      touchPoints: [{ ...crate, id: 2 }],
     });
     await touch.send('Input.dispatchTouchEvent', {
       type: 'touchCancel',
       touchPoints: [],
     });
     await counts(page, 1, 1);
-    await touch.send('Input.dispatchTouchEvent', {
-      type: 'touchStart',
-      touchPoints: [point],
-    });
-    await touch.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [{ ...point, x: point.x - 60 }],
-    });
-    await touch.send('Input.dispatchTouchEvent', {
-      type: 'touchEnd',
-      touchPoints: [],
-    });
+    const worker = await tileCenter(page, 'C4: floor, worker');
+    await dispatchTouchSwipe(touch, 3, worker, { ...worker, x: worker.x - 60 });
     await counts(page, 2, 1);
     await capture(page, info, 'after-touch-cancel');
+  } finally {
+    await touch.detach();
+  }
+});
+
+test('storybook integration: Sokoban dragging the crate back walks around it and pushes', async ({
+  page,
+}) => {
+  await openSokoban(page, 'puzzle--fresh');
+  const board = page.getByTestId('sokoban-board');
+  await board.press('ArrowRight');
+  await counts(page, 1, 1);
+  const crate = await tileCenter(page, 'D4: floor, crate');
+  const worker = await tileCenter(page, 'C4: floor, worker');
+  const touch = await page.context().newCDPSession(page);
+  try {
+    await dispatchTouchSwipe(touch, 1, crate, worker);
+    await counts(page, 6, 2);
+    await expect(
+      board.getByRole('img', { name: 'C4: floor, crate' })
+    ).toBeVisible();
+    await expect(
+      board.getByRole('img', { name: 'D4: floor, worker' })
+    ).toBeVisible();
   } finally {
     await touch.detach();
   }

@@ -41,11 +41,12 @@ function fitContents(box: HTMLElement, content: HTMLElement) {
   let height = 0;
   let scale = 1;
   let fills = false;
-  return () => {
+  return (reset = false) => {
     const state = workspaceFillState(content);
     if (state === 'pending') return scale;
     const filling = state === 'filled';
     if (
+      reset ||
       filling !== fills ||
       width !== box.clientWidth ||
       height !== box.clientHeight
@@ -76,12 +77,15 @@ const COMPOSITE_FIT_ATTRIBUTES = [
   'data-fill',
   'data-layout',
   'data-has-notice',
+  'aria-expanded',
 ];
 
 const COMPOSITE_SETTLE_PASSES = 6;
 
-function settleFit(read: () => number | undefined): void {
-  let previous = read();
+type ReadFit = (reset?: boolean) => number | undefined;
+
+function settleFit(read: ReadFit, reset: boolean): void {
+  let previous = read(reset);
   for (let pass = 1; pass < COMPOSITE_SETTLE_PASSES; pass++) {
     const next = read();
     if (next === previous) return;
@@ -105,14 +109,16 @@ function observeCompositeChanges(
   view: Window,
   content: HTMLElement,
   observer: ReturnType<typeof createFitObserver>,
-  read: () => number | undefined
+  read: ReadFit
 ): () => void {
   let frame: number | null = null;
+  let collapsed = false;
   const schedule = (): void => {
     if (frame !== null) return;
     frame = view.requestAnimationFrame(() => {
       frame = null;
-      settleFit(read);
+      settleFit(read, collapsed);
+      collapsed = false;
     });
   };
   if (typeof MutationObserver === 'undefined') return () => undefined;
@@ -121,9 +127,16 @@ function observeCompositeChanges(
     schedule();
   });
   childObserver.observe(content, { childList: true });
-  const stateObserver = new MutationObserver(schedule);
+  const stateObserver = new MutationObserver((records) => {
+    collapsed ||= records.some(
+      (record) =>
+        record.attributeName === 'aria-expanded' && record.oldValue === 'true'
+    );
+    schedule();
+  });
   stateObserver.observe(content, {
     attributes: true,
+    attributeOldValue: true,
     attributeFilter: COMPOSITE_FIT_ATTRIBUTES,
     subtree: true,
   });

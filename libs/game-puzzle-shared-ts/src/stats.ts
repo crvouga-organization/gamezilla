@@ -26,6 +26,7 @@ export type PuzzleStats = {
 };
 
 export type PuzzleGameLogEntry = {
+  readonly activityOrder?: number | undefined;
   readonly puzzleId: string;
   readonly puzzleRating: number;
   readonly outcome: PuzzleOutcomeKind;
@@ -97,9 +98,11 @@ function unratedRepeats(
 ): PuzzleGameLogEntry[] {
   const repeats: PuzzleGameLogEntry[] = [];
   const playStart = new Map<string, string>();
-  const logged = new Set<string>();
-  for (const row of [...interactions].sort((a, b) =>
-    compareCodeUnit(a.at, b.at)
+  const finished = new Set<string>();
+  for (const row of [...interactions].sort(
+    (a, b) =>
+      (a.activityOrder ?? 0) - (b.activityOrder ?? 0) ||
+      compareCodeUnit(a.at, b.at)
   )) {
     const rated = ratedAt.get(row.puzzleId);
     if (rated === undefined) continue;
@@ -107,13 +110,15 @@ function unratedRepeats(
       playStart.set(row.puzzleId, row.at);
       continue;
     }
+    if (!isOutcomeKind(row.kind)) continue;
     const start = playStart.get(row.puzzleId);
-    if (start === undefined || compareCodeUnit(start, rated) <= 0) continue;
-    if (!isOutcomeKind(row.kind) || logged.has(`${row.puzzleId}|${start}`)) {
+    playStart.delete(row.puzzleId);
+    const repeat = finished.has(row.puzzleId);
+    finished.add(row.puzzleId);
+    if (start === undefined || (!repeat && compareCodeUnit(start, rated) <= 0))
       continue;
-    }
-    logged.add(`${row.puzzleId}|${start}`);
     repeats.push({
+      activityOrder: row.activityOrder,
       puzzleId: row.puzzleId,
       puzzleRating: row.puzzleRating,
       outcome: row.kind,
@@ -144,7 +149,8 @@ export function derivePuzzleGameLog(
     })
   );
   const ratedAt = new Map(ratingEvents.map((e) => [e.puzzleId, e.at]));
-  return [...rated, ...unratedRepeats(ratedAt, interactions)].sort((a, b) =>
+  const repeats = unratedRepeats(ratedAt, interactions);
+  return [...repeats.reverse(), ...rated].sort((a, b) =>
     compareCodeUnit(b.at, a.at)
   );
 }

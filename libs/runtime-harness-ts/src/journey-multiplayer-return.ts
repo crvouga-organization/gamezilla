@@ -233,6 +233,7 @@ async function waiting(w: AppWorld) {
     ),
     via('Opens chess choices', 'Games: Chess choices', async () => {
       await d.hit(H.gameMenu('chess'));
+      await d.see('multiplayer-game');
     }),
     via('Opens multiplayer chess', 'App: Multiplayer', async () => {
       await d.see('multiplayer-game');

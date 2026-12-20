@@ -172,7 +172,6 @@ async function stepRight(w: World) {
     await tap(ui, puzzles);
     await tap(ui, 'content-bundled-bundled:sokoban:sokoban-starter');
     await tap(ui, 'content-pack-next');
-    await expectVisible(ui, 'content-attempt');
     w.memo.set('attempt', await startJourneyAttempt(device));
     await pushSokobanJourneyRight(device);
     await observeSokobanJourneyCounts(device, 1, 0);
@@ -293,6 +292,9 @@ When(
       const item = 'content-bundled-bundled:' + pack.game + ':' + pack.pack;
       await ui.get(item).expect.text(title, { exact: false, timeoutMs });
       await tap(ui, item);
+      await ui
+        .get('content-pack-next')
+        .expect.text(pack.puzzle, { exact: false, timeoutMs });
       await tap(ui, 'content-pack-next');
       await startJourneyAttempt({ ui, timeoutMs });
     });

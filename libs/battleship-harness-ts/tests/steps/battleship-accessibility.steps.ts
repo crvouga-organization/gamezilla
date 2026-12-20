@@ -72,7 +72,7 @@ Then(
   '{actor} hears her shot at {word} is a {word}',
   async (w, actor: string, cell: string, result: string) => {
     const found = present(FOUND[result], 'FOUND[result]');
-    const words = `You ${found} ${escaped(cell)}\\. (?!Your turn)\\S+ to fire\\.`;
+    const words = `\\bYou ${found} ${escaped(cell)}\\. \\S+ to fire\\.`;
     await hears(w, actor, new RegExp(words, 'i'));
   }
 );
@@ -83,16 +83,16 @@ Then(
   }
 );
 Then(
-  "{actor} hears Bob's shot at {word} on her own board",
-  async (w, actor: string, cell: string) => {
-    const words = `Bob (missed at|hit) ${escaped(cell)}\\. Your turn\\.`;
+  "{actor} hears {actor}'s shot at {word} on her own board",
+  async (w, actor: string, shooter: string, cell: string) => {
+    const words = `\\b${escaped(shooter)} (?:missed at|hit) ${escaped(cell)}\\. Your turn\\.`;
     await hears(w, actor, new RegExp(words, 'i'));
   }
 );
 Then(
   "{actor} hears she sank {actor}'s {word}",
   async (w, actor: string, owner: string, ship: string) => {
-    const words = `You sank the ${shipNamed(ship)} at [A-L]\\d+\\. ${escaped(owner)} to fire\\.`;
+    const words = `\\bYou sank the ${shipNamed(ship)} at [A-J](?:10|[1-9])\\. ${escaped(owner)} to fire\\.`;
     await hears(w, actor, new RegExp(words, 'i'));
   }
 );

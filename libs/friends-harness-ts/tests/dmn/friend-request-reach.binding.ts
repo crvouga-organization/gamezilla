@@ -29,6 +29,7 @@ bindDecisions({
       tables: [
         matchmakingOwners,
         ...FRIENDS_TABLES,
+        matchmakingOwners,
         ...PROFILE_TABLES,
         ...BILLING_TABLES,
         ...OUTBOX_TABLES,

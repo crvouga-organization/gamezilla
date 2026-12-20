@@ -179,6 +179,25 @@ describe('touch targets and overlap', () => {
     ]);
   });
 
+  test('hexagons can share a diagonal edge but cannot cover one another', () => {
+    const first = node(0, {
+      pointUpHexagon: true,
+      rect: rect(0, 373, 87, 100),
+    });
+    const second = node(1, {
+      pointUpHexagon: true,
+      rect: rect(43, 448, 87, 100),
+    });
+    expect(rules([first, second])).toEqual([]);
+    expect(rules([second, first])).toEqual([]);
+    expect(rules([first, { ...second, rect: rect(43, 423, 87, 100) }])).toEqual(
+      ['controls-overlap']
+    );
+    expect(rules([first, { ...second, pointUpHexagon: false }])).toEqual([
+      'controls-overlap',
+    ]);
+  });
+
   test('two controls drawn over each other overlap, a nested pair does not', () => {
     const first = node(0, { rect: rect(16, 16, 120, 48) });
     const second = node(1, { rect: rect(80, 30, 120, 48) });

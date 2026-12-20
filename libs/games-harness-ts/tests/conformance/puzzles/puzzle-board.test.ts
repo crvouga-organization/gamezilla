@@ -24,10 +24,7 @@ function boardMounts() {
     played: string[] = []
   ): Promise<SolidDomDriver> {
     await close();
-    const board = game.client.puzzles?.Board;
-    if (board && 'preload' in board && typeof board.preload === 'function')
-      await board.preload();
-    mounted = puzzleBoardDriver(game, props, played);
+    mounted = await puzzleBoardDriver(game, props, played);
     await mounted.launch();
     return mounted;
   }

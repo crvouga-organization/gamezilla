@@ -368,7 +368,7 @@
   gap: var(--ui-space-1);
   padding: var(--ui-space-2);
   border-radius: var(--ui-radius-md);
-  background: var(--ui-color-surface-elevated);
+  background: var(--ui-color-surface-muted);
   border: 1px solid var(--ui-color-border);
 }
 
@@ -421,7 +421,7 @@
 
 .bag-tile[data-depleted="true"] {
   opacity: 0.38;
-  background: var(--ui-color-surface-elevated);
+  background: var(--ui-color-surface-muted);
   color: var(--ui-color-text-secondary);
 }
 
@@ -493,7 +493,7 @@
   overflow-wrap: anywhere;
   padding: var(--ui-space-1) var(--ui-space-2);
   border-radius: var(--ui-radius-sm);
-  background: var(--ui-color-surface-elevated);
+  background: var(--ui-color-surface-muted);
   border: 1px solid var(--ui-color-border);
 }
 

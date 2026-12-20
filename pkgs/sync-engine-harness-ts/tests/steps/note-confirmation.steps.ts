@@ -15,7 +15,7 @@ import {
   lastMutationId,
   outcome,
 } from '@pkgs/sync-engine-harness-ts/sync-observations';
-import { settledWrite, writeNote } from './note-writes';
+import { writeAndSettleNote } from './note-writes';
 import type { Device } from './world';
 import { app, ensureDevice, Given, When } from './world';
 
@@ -27,8 +27,7 @@ Given(
     const device = app(actor);
     const person = await ensureDevice(w, device);
     await w.s.apply(httpFault, person, { kind: 'dropMutationsResponse' });
-    await writeNote(w, device, { title, body });
-    await settledWrite(w, device, { title, body });
+    await writeAndSettleNote(w, device, { title, body });
     await w.s.apply(partition, person, 'sync');
   }
 );

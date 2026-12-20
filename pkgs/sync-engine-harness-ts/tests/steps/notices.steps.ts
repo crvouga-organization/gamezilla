@@ -6,7 +6,7 @@ import {
 } from '@pkgs/sync-engine-harness-ts/regression-actions';
 import { rejections } from '@pkgs/sync-engine-harness-ts/sync-observations';
 import { acknowledgeWriteRejectionMutation } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
-import { removeNote, SETTLE_MS, settledWrite, writeNote } from './note-writes';
+import { removeNote, SETTLE_MS, writeAndSettleNote } from './note-writes';
 import { app, ensureDevice, Given, Then, When } from './world';
 
 Given(
@@ -15,12 +15,10 @@ Given(
     const other = [...w.spaceOf.keys()].find((person) => person !== actor);
     if (other === undefined) throw new Error(`${actor} shares no space`);
     const id = await ensureDevice(w, app(actor));
-    await writeNote(w, app(actor), { title, body: 'mine' });
-    await settledWrite(w, app(actor), { title, body: 'mine' });
+    await writeAndSettleNote(w, app(actor), { title, body: 'mine' });
     await w.s.apply(disconnect, id);
     await removeNote(w, app(actor), title);
-    await writeNote(w, app(other), { title, body: 'theirs' });
-    await settledWrite(w, app(other), { title, body: 'theirs' });
+    await writeAndSettleNote(w, app(other), { title, body: 'theirs' });
     await w.s.apply(connect, id);
     await w.s.until((s) => rejections(s, actor), {
       maxMs: SETTLE_MS,

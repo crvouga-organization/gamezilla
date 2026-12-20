@@ -2,6 +2,8 @@ import { STACK_BILLING_TEST_KEY } from '@libs/sub-shared-ts/harness-constants';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
+import { isLayoutStabilityError } from '@pkgs/layout-stability-shared-ts/layout-stability';
+import { isMainThreadFreezeError } from '@pkgs/ui-testing-bun-webview-server-ts/chrome-frame-watch';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { errors } from '@pkgs/ui-testing-root-shared-ts/observations';
 import {
@@ -74,7 +76,11 @@ async function chromeVisible(
   if (host === 'solid-dom') return await shellShown(ui);
   return await expectShellShown(ui, WALL_TIME_SETTLE_MS).then(
     () => true,
-    () => false
+    (error: unknown) => {
+      if (isMainThreadFreezeError(error) || isLayoutStabilityError(error))
+        throw error;
+      return false;
+    }
   );
 }
 

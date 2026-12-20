@@ -179,3 +179,16 @@ test('a first visit to a screen without a landing asks for the app files too', (
 test('a first visit that shows the landing downloads no app files', () => {
   expect(preloadsOnVisit({ path: '/', account: null })).toEqual([]);
 });
+
+test('account preloads accept only local asset paths', () => {
+  for (const path of [
+    'https://example.org/file.js',
+    '//example.org/file.js',
+    '/assets/<draft>.js',
+  ]) {
+    const html = BUILT_HTML.replace('/assets/full-abc.js', path);
+    expect(() =>
+      transformFreshLandingDocument(html, { compact: '', wide: '' })
+    ).toThrow('Invalid app preload');
+  }
+});

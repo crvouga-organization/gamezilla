@@ -11,7 +11,7 @@ test('puzzle 01Xbe renders translated guidance and accepts g6g5 after g3h4', asy
   const chess = new Chess('8/3R3p/6pk/3p4/2p1b1P1/6KP/r7/4R3 w - - 0 41');
   chess.move({ from: 'g3', to: 'h4' });
   const played: string[] = [];
-  const driver = puzzleBoardDriver(
+  const driver = await puzzleBoardDriver(
     CHESS_HARNESS_GAME,
     { position: chess.fen() },
     played,

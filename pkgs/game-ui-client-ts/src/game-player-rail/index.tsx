@@ -151,7 +151,7 @@ function ChipFace(props: {
   readonly chip: GamePlayerChipProps;
   readonly slots: ChipSlots;
 }): JSX.Element {
-  const facts = createScrollStop(undefined, () => !props.chip.onPress);
+  const scroll = createScrollStop(undefined, () => !props.chip.onPress);
   const out = (): boolean => props.chip.state?.kind === 'out';
   return (
     <>
@@ -178,8 +178,8 @@ function ChipFace(props: {
         </span>
         <span
           class={`box flex-row flex-wrap items-center gap-1 min-w-0 ${styles['chipFacts']}`}
-          ref={facts.ref}
-          tabindex={props.chip.onPress ? undefined : facts.tabIndex()}
+          ref={scroll.ref}
+          tabindex={scroll.tabIndex()}
           data-has-state={props.chip.state != null ? 'true' : undefined}
         >
           <Show when={props.chip.stat}>

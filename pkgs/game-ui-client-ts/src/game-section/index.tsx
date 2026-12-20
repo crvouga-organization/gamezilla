@@ -114,12 +114,15 @@ export function GameSection(props: GameSectionProps): JSX.Element {
 export function GameActions(props: {
   children: JSX.Element;
   sizing?: 'content' | 'share' | 'fill' | undefined;
+  /** Keep one control row in place when commands disappear between turns. */
+  reserve?: boolean | undefined;
 }): JSX.Element {
   const content = createScreenSlot(() => props.children);
   return (
-    <Show when={content.present()}>
+    <Show when={content.present() || props.reserve}>
       <div
         class={`${styles['actions']} ${props.sizing === 'fill' ? componentStyles['fill'] : ''}`}
+        data-reserve={props.reserve ? '' : undefined}
         data-sizing={props.sizing ?? 'content'}
         {...dataAttrs({ component: 'GameActions' })}
       >

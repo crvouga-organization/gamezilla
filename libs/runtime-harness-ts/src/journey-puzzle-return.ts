@@ -178,9 +178,9 @@ export async function help(w: AppWorld): Promise<Path> {
       ...revealBothHints(d),
       via('Plays a correct continuation', 'Puzzles: Solving', async () => {
         await w.s.apply(playNextSolutionMove, d.id);
-        await d.see(H.chessPuzzleMovePly(2));
         await waitSolverMayMove(d.s, d.id);
         await w.s.advanceTime(1200);
+        await d.see(H.chessPuzzleMovePly(2));
         fen = await board(d);
         expect(fen).toBeTruthy();
       }),

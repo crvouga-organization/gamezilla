@@ -33,7 +33,9 @@ export function PuzzleGameLog(props: PuzzleGameLogProps): JSX.Element {
       <Entries
         purpose="activity"
         items={props.entries}
-        identify={(entry) => `${entry.at}:${entry.puzzleId}`}
+        identify={(entry) =>
+          `${entry.at}:${entry.puzzleId}:${entry.activityOrder ?? 'rated'}`
+        }
         describe={(entry) => (
           <PuzzleGameLogRow
             entry={entry}

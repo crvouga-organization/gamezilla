@@ -134,7 +134,7 @@ function DeadlockMessage(props: {
 function DeadlockAdvice(props: {
   readonly report: SokobanDeadlockReport;
   readonly push: SokobanDeadlockReview['push'];
-  readonly canUndo: boolean;
+  readonly onUndo: (() => void) | undefined;
 }) {
   const { t } = useLingui();
   const [expanded, setExpanded] = createSignal(false);
@@ -150,7 +150,7 @@ function DeadlockAdvice(props: {
           />
         )}
       </For>
-      <Show when={expanded() && props.canUndo}>
+      <Show when={expanded() && props.onUndo !== undefined}>
         <Narrative
           purpose="instruction"
           update="event"
@@ -173,15 +173,34 @@ function DeadlockAdvice(props: {
           </Show>
         </Narrative>
       </Show>
-      <Action
-        scope="item"
-        purpose="alternative"
-        label={expanded() ? t`Hide explanation` : t`Why am I stuck?`}
-        expanded={expanded()}
-        run={() => setExpanded(!expanded())}
-        dataSet={{ testid: 'sokoban-deadlock-explain' }}
-      />
+      <Section purpose="commands">
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={expanded() ? t`Hide explanation` : t`Why am I stuck?`}
+          expanded={expanded()}
+          run={() => setExpanded(!expanded())}
+          dataSet={{ testid: 'sokoban-deadlock-explain' }}
+        />
+        <Show when={props.onUndo}>
+          {(undo) => <StepBack undo={() => undo()()} />}
+        </Show>
+      </Section>
     </>
+  );
+}
+
+function StepBack(props: { undo: () => void }) {
+  const { t } = useLingui();
+  return (
+    <Action
+      purpose="alternative"
+      scope="item"
+      label={t`Step back`}
+      task="undo-move"
+      run={props.undo}
+      dataSet={{ testid: 'sokoban-deadlock-undo' }}
+    />
   );
 }
 
@@ -191,7 +210,6 @@ export function SokobanDeadlockAlert(props: {
   readonly disabled: boolean;
   readonly onUndo?: (() => void) | undefined;
 }): JSX.Element {
-  const { t } = useLingui();
   return (
     <Show when={props.report.deadlocked}>
       <Alert
@@ -204,19 +222,8 @@ export function SokobanDeadlockAlert(props: {
         <DeadlockAdvice
           report={props.report}
           push={props.push}
-          canUndo={!props.disabled && props.onUndo !== undefined}
+          onUndo={props.disabled ? undefined : props.onUndo}
         />
-        <Show when={!props.disabled && (props.onUndo ?? props.push)}>
-          <Action
-            purpose="alternative"
-            scope="item"
-            label={t`Step back`}
-            task="undo-move"
-            disabled={!props.onUndo}
-            run={() => props.onUndo?.()}
-            dataSet={{ testid: 'sokoban-deadlock-undo' }}
-          />
-        </Show>
       </Alert>
     </Show>
   );

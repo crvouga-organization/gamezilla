@@ -306,7 +306,7 @@ export function GameSetupDetails(props: {
         aria-expanded={open() ? 'true' : 'false'}
         data-testid={open() ? `${props.testId}-close` : props.testId}
         onClick={() => {
-          cue(open() ? 'collapse' : 'expand');
+          cue('choose');
           setOpen((value) => !value);
         }}
       >

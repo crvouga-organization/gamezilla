@@ -53,15 +53,22 @@ test.each(['multi-seat-games', 'multi-seat-recovery', 'four-seat-matchmaking'])(
   }
 );
 
-test('Hearts shares four-seat matching, with clock choices reserved for timed games', () => {
-  const participants = (stem: string) =>
-    specificationGames(`specs/games/${stem}.feature`, HARNESS_GAMES).map(
-      (game) => game.shared.id
-    );
-  expect(participants('four-seat-matchmaking')).toContain('hearts');
-  const timed = participants('four-seat-clock-choices');
-  expect(timed).toContain('quoridor-hill');
-  expect(timed).not.toContain('hearts');
+test('four-player matching covers Hearts and only tests clocks where offered', () => {
+  const tables = specificationGames(
+    'specs/games/four-seat-matchmaking.feature',
+    HARNESS_GAMES
+  );
+  const timed = specificationGames(
+    'specs/games/four-seat-clock-choices.feature',
+    HARNESS_GAMES
+  );
+  expect(tables.map((game) => game.shared.id)).toContain('hearts');
+  expect(timed.map((game) => game.shared.id)).toContain('quoridor-hill');
+  expect(timed.map((game) => game.shared.id)).toEqual(
+    tables
+      .filter((game) => game.shared.capabilities.matchmaking?.clockChoices)
+      .map((game) => game.shared.id)
+  );
 });
 
 // regression: clockless-games-enrolled-in-matched-game-ready-objective

@@ -3,6 +3,10 @@ import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 
 export const CHESS_PUZZLE_INTERACTION_LIMIT = 5000;
 
+export const newestPuzzleInteractions = sql`
+  NULLIF(activity_order, 0) DESC NULLS LAST, "at" DESC NULLS LAST
+`;
+
 export const chessPuzzleInteractions = defineQuery({
   name: 'chessPuzzleInteractions',
   limit: CHESS_PUZZLE_INTERACTION_LIMIT,
@@ -22,7 +26,7 @@ export const chessPuzzleInteractions = defineQuery({
         deleted_at
       FROM chess_puzzle_interactions
       WHERE owner_id = ${ctx.env.actorId}
-      ORDER BY "at" DESC NULLS LAST, id ASC
+      ORDER BY ${newestPuzzleInteractions}, id ASC
 `);
     return { chess_puzzle_interactions: rows };
   },

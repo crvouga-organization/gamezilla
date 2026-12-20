@@ -44,6 +44,7 @@ export type ActorExternalPagePort = {
 
 export type HarnessActor = {
   readonly browser?: BrowserNavigation & {
+    readonly enterOnlineAsAdult?: () => Promise<void>;
     readonly readyDocument: (
       timeoutMs: number
     ) => Promise<BrowserDocument | null>;

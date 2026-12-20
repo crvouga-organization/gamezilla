@@ -39,3 +39,7 @@ function escapeHtml(text: string): string {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 }
+
+export function privacyContact(domain: string): string {
+  return `mailto:privacy@${domain}`;
+}

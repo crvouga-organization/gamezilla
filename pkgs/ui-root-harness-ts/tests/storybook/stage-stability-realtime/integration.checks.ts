@@ -33,6 +33,7 @@ const SEQUENCES = {
 const VIEWPORTS = [
   { width: 390, height: 844 },
   { width: 1440, height: 900 },
+  { width: 320, height: 568 },
 ] as const;
 
 type Rect = { x: number; y: number; width: number };
@@ -98,14 +99,27 @@ async function keepsArenaInPlace(
       ...(await stageRects(page, sequence.drawing)),
     }).toEqual({ story, ...start });
     if (story === 'screens-games-light-cycles-stage--finished') {
-      const scoring = page.getByRole('heading', { name: 'Final scoring' });
-      await scoring.scrollIntoViewIfNeeded();
-      await expect(scoring).toBeInViewport({ ratio: 1 });
+      const result = page.getByRole('dialog', { name: 'Game over' });
+      await result.getByRole('button', { name: 'Close' }).click();
+      await expect(result).toBeHidden();
+      const review = page.getByRole('button', { name: 'Review final score' });
+      await expect(review).toBeInViewport({ ratio: 1 });
+      if (viewport.width < 768) await review.click();
+      else await review.press('Enter');
+      await expect(
+        page.getByRole('region', { name: 'Review final score' })
+      ).toBeFocused();
+      await expect(
+        page.getByRole('heading', { name: 'Final scoring' })
+      ).toBeInViewport({ ratio: 1 });
+      await expect(
+        page.getByRole('heading', { name: 'Round 1 review' })
+      ).toBeInViewport({ ratio: 1 });
     }
   }
 }
 
-const [PHONE, WIDE] = VIEWPORTS;
+const [PHONE, WIDE, SMALL_PHONE] = VIEWPORTS;
 
 // regression: realtime-stage-arena-moves
 test('storybook integration: stage stability pong 390 keeps the arena where it is through the game', async ({
@@ -132,4 +146,10 @@ test('storybook integration: stage stability light cycles 1440 keeps the arena w
   page,
 }) => {
   await keepsArenaInPlace(page, WIDE, 'light cycles');
+});
+
+test('storybook integration: stage stability light cycles 320 reserves space for badges and wrapped instructions', async ({
+  page,
+}) => {
+  await keepsArenaInPlace(page, SMALL_PHONE, 'light cycles');
 });

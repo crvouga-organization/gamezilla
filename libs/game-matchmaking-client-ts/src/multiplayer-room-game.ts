@@ -56,3 +56,24 @@ export function awaitsMatchRoom(
     rules.simulation(rules.forPosition(row.fen).id) !== undefined
   );
 }
+
+export function withRoom(
+  row: MultiplayerGame,
+  candidate: MatchRoomGame | null
+): MultiplayerGame {
+  const room = matchingMultiplayerRoomGame(row, candidate);
+  if (row.outcome !== 'ongoing' && room?.outcome === 'ongoing') return row;
+  if (room === null) return row;
+  const defined = Object.fromEntries(
+    Object.entries(room).filter(([, value]) => value !== undefined)
+  );
+  if (room.revision === row.revision && room.outcome === row.outcome) {
+    delete defined['paused_at_ms'];
+    if (row.clock_at_ms !== null) delete defined['clock_at_ms'];
+    delete defined['draw_offer_by'];
+    delete defined['draw_votes'];
+    delete defined['rematch_offer_by'];
+    delete defined['rematch_votes'];
+  }
+  return { ...row, ...defined };
+}

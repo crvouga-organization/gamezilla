@@ -23,7 +23,8 @@ Feature: The account playing a game session keeps its side
     No counter-example: Identity decides a username change; the game session shows the same participant under that name.
 
     Scenario: The participating person appears under their new name
-      Given Alice's username is @early_rook
+      Given Alice is signed in
+      And Alice's username is @alice
       And Alice and Bob have a game session under way
       When Alice renames themselves to @calm_rook
       Then the first side is named @calm_rook

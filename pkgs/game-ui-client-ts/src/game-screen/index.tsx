@@ -52,8 +52,8 @@ export type GameScreenProps = {
 
 /** Shows a game session with its title, match details, and play area. */
 export function GameScreen(props: GameScreenProps): JSX.Element {
+  const scroll = createScrollStop();
   const facts = createScreenSlot(() => props.facts);
-  const heading = createScrollStop();
   return (
     <EmbeddedScreen
       screenId={props.screenId}
@@ -75,8 +75,8 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
         >
           <div
             class={componentStyles['heading']}
-            ref={heading.ref}
-            tabindex={heading.tabIndex()}
+            ref={scroll.ref}
+            tabindex={scroll.tabIndex()}
             data-game-heading
             data-component={props.headingComponent ?? 'GameHeading'}
             data-keep-title={String(props.keepTitle === true)}

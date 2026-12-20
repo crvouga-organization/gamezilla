@@ -126,15 +126,15 @@ Then(
   }
 );
 Then('everyone sees the Light Cycles game was drawn', async (w) => {
-  const sharedLead =
+  const explanation =
     'All 15 rounds were played, and the most round wins were shared.';
   for (const actor of await w.s.read(everyoneSeeing))
     expect(
       await w.s.until((s) => gameStatusText(s, actor), {
         maxMs: RESULT_MS,
-        pred: (text) => text.includes(sharedLead),
+        pred: (text) => text.includes(explanation),
       })
-    ).toContain(sharedLead);
+    ).toContain(explanation);
   for (const banner of await w.s.read(bannersShown))
     expect(banner).toBe('The game is drawn.');
 });

@@ -136,6 +136,9 @@
     flex-wrap: nowrap;
     overflow: auto hidden;
     scrollbar-width: none;
+    & :global(.btn[data-kind="board-tool"]) {
+      flex: 0 0 4rem;
+    }
     &:has([data-playback-speed]) {
       gap: 0;
       & :global(.btn) {

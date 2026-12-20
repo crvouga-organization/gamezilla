@@ -1,3 +1,4 @@
+import { privacyContact } from '@libs/product-brand-shared-ts/brand-html';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import { LegalScreenView } from './legal-screen-view';
 import { PRIVACY_POLICY } from './privacy-policy';
@@ -7,7 +8,7 @@ export default function PrivacyPolicyScreen() {
     <LegalScreenView
       document="privacy"
       sections={PRIVACY_POLICY}
-      contact={PRODUCT.brand.securityContact}
+      contact={privacyContact(PRODUCT.brand.domain)}
     />
   );
 }

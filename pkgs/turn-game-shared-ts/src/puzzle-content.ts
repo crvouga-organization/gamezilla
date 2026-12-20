@@ -102,6 +102,7 @@ export type BundledPuzzlePack = {
 };
 
 export type PuzzleContent = {
+  readonly prepare?: () => Promise<void>;
   readonly rules: PuzzleRules;
   readonly rulesVersion: number;
   readonly history?: 'snapshots';

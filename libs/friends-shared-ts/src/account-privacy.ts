@@ -3,7 +3,7 @@ import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { FriendRequestClosed } from './friends-outbox-messages';
 
-export const FRIENDS_PRIVACY: AccountPrivacyContribution = {
+export const FRIENDS_PRIVACY = {
   name: 'friends and requests',
   snapshot: async ({ tx, env }) => ({
     friendships: await tx.query(
@@ -61,14 +61,15 @@ export const FRIENDS_PRIVACY: AccountPrivacyContribution = {
       sql`UPDATE friends_friendships SET user_low = ${null}, user_high = ${null}, source_request_id = ${null} WHERE user_low = ${env.actorId} OR user_high = ${env.actorId}`
     );
     await tx.run(
-      sql`UPDATE friends_reports SET deleted_at = ${(env.serverNow ?? env.now)().toISOString()},
-        reporter_id = NULL, subject_id = NULL, target_kind = NULL, target_id = NULL,
-        reason = NULL, evidence = NULL, detail = NULL, review_key = NULL,
-        decision = NULL, reviewed_at = NULL
+      sql`UPDATE friends_reports SET
+        reporter_id = NULL, subject_id = NULL, reason = NULL,
+        target_kind = NULL, target_id = NULL, evidence = NULL, detail = NULL,
+        decision = NULL, reviewed_at = NULL, review_key = NULL,
+        deleted_at = ${(env.serverNow ?? env.now)().toISOString()}
         WHERE reporter_id = ${env.actorId} OR subject_id = ${env.actorId}`
     );
     await tx.run(
       sql`UPDATE friends_blocks SET blocker_id = ${null}, blocked_id = ${null} WHERE blocker_id = ${env.actorId} OR blocked_id = ${env.actorId}`
     );
   },
-};
+} satisfies AccountPrivacyContribution;

@@ -70,7 +70,7 @@ Then(
   }
 );
 
-async function seekTogether(w: HarnessWorld, clock?: string) {
+async function firstThree(w: HarnessWorld, clock?: string) {
   await readyPeople(w, PEOPLE);
   for (const person of PEOPLE.slice(0, 3)) {
     await searchFor(w, person, timeControlFor(w, clock));
@@ -79,16 +79,16 @@ async function seekTogether(w: HarnessWorld, clock?: string) {
 }
 
 Given('Alice, Bob and Carol are seeking the same four-player game', (w) =>
-  seekTogether(w)
+  firstThree(w)
 );
 
 Given(
   'Alice, Bob and Carol are seeking the same four-player game at 5+0',
-  (w) => seekTogether(w, '5+0')
+  (w) => firstThree(w, '5+0')
 );
 
-function seekFourth(w: HarnessWorld, clock?: string) {
-  return w.s.apply(
+async function fourth(w: HarnessWorld, clock?: string) {
+  await w.s.apply(
     findGameOpponent,
     'dave',
     turnGameOf(w).shared.id,
@@ -96,11 +96,8 @@ function seekFourth(w: HarnessWorld, clock?: string) {
   );
 }
 
-When('Dave seeks that four-player game', (w) => seekFourth(w));
-
-When('Dave seeks that four-player game at {word}', (w, clock: string) =>
-  seekFourth(w, clock)
-);
+When('Dave seeks that same four-player game', (w) => fourth(w));
+When('Dave seeks that four-player game at {word}', fourth);
 
 Then(
   'all four people have one matched game with four distinct sides',
@@ -164,7 +161,7 @@ function finishedMatch(w: HarnessWorld): MultiplayerGame {
 }
 
 Then(
-  'all four people have a new matched game at the same clock choice',
+  'all four people have a new matched game with the same clock settings',
   async (w) => {
     const before = finishedMatch(w);
     const game = await groupBoards(
