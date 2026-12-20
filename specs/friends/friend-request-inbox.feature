@@ -24,6 +24,7 @@ Feature: Friend requests reach the inbox
 
     Scenario: A friend request from someone whose username the team stops allowing names them by their stand-in name
       Given Alice and Bob are signed in
+      And Alice's username is @alice
       And Alice has renamed themselves to @chess_cheater
       And Alice has sent Bob a friend request from Bob's profile
       When the team stops allowing the username @chess_cheater

@@ -50,7 +50,8 @@ Given('Alice starts her first space before ever connecting', async (w) => {
 When('Alice chooses Solve with friends in Sokoban', async (w) => {
   await w.journey.act('chooseSharedPuzzle', async (ui) => {
     await tap(ui, 'game-menu-sokoban');
-    await tap(ui, 'game-choice-room-puzzles');
+    await tap(ui, 'game-choice-puzzle-library');
+    await tap(ui, 'content-bundled-room-puzzles');
   });
 });
 
@@ -285,7 +286,7 @@ When(
     w.memo.set('pack', title);
     await w.journey.act('openNewPack', async (ui) => {
       await tap(ui, 'game-menu-' + pack.game);
-      await tap(ui, 'game-choice-puzzle-library-settings');
+      await tap(ui, 'game-choice-puzzle-library');
       const item = 'content-bundled-bundled:' + pack.game + ':' + pack.pack;
       await ui.get(item).expect.text(title, { exact: false, timeoutMs });
       await tap(ui, item);

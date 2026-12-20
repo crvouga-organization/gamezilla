@@ -272,7 +272,7 @@ export const PARAMETER_TYPES: readonly ParameterTypeSpec[] = [
   {
     name: 'tiles',
     regexp:
-      /seven [A-Z] tiles|(?:[A-Z]|a blank)(?:(?:, | and )(?:[A-Z]|a blank))*/,
+      /[A-Z]{7}|seven [A-Z] tiles|(?:[A-Z]|a blank)(?:(?:, | and )(?:[A-Z]|a blank))*/,
     transformer: (text: string) =>
       text.startsWith('seven ')
         ? (text[6] ?? '').repeat(7)

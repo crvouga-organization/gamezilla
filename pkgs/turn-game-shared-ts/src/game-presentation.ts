@@ -35,8 +35,12 @@ export type GameBoardProps = {
    * can mark the last move even when it opens part-way through a game;
    * `null` or absent before the first move or where it is not known.
    */
+  /** Public moves through the displayed position. */
+  readonly playedMoves?: readonly RecordedMove[] | undefined;
   readonly lastAction?: string | null | undefined;
   readonly orientation: GameSide;
+  /** Seat eligible to plan a reply. Only interactive grants permission to submit. */
+  readonly livePlayer?: GameSide | null | undefined;
   readonly interactive: boolean;
   readonly sound?: boolean | undefined;
   readonly syncKey: number;

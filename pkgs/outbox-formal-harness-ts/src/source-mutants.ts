@@ -67,8 +67,7 @@ export const SOURCE_MUTANTS: readonly Mutant[] = [
   {
     id: 'release-no-token',
     file: 'delivery-claim.ts',
-    search:
-      "       AND claimed_until = ${present(claims[0], 'claims[0]').claimed_until}\n",
+    search: ' AND claimed_until = ${group.token}',
     replace: '',
     model: 'delivery-mutant-release-no-token.cfg',
     killedBy: fencing('cannot release it'),

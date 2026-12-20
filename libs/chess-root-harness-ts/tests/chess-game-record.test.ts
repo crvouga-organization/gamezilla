@@ -68,6 +68,7 @@ describe('the game record of a finished multiplayer game', () => {
   test.each([
     [{ minutes: 2, incrementSeconds: 1, daysPerMove: 0 }, '120+1'],
     [{ minutes: 30, incrementSeconds: 20, daysPerMove: 0 }, '1800+20'],
+    [{ minutes: 5, incrementSeconds: 7, daysPerMove: 0 }, '300+7'],
     [{ minutes: 1440, incrementSeconds: 0, daysPerMove: 1 }, '1/86400'],
     [{ minutes: 4320, incrementSeconds: 0, daysPerMove: 3 }, '1/259200'],
     [null, '?'],

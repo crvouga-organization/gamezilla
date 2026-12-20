@@ -5,6 +5,7 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { MultiplayerRatingPool, TimeControl } from './time-control';
 import {
+  ADJUSTABLE_CLOCKS,
   DEFAULT_TIME_CONTROL,
   gameSpeed,
   TIME_CONTROLS,
@@ -41,10 +42,14 @@ export function offeredMatchChoices(rules: TurnGames): readonly MatchChoice[] {
   return rules.games.flatMap((game) => {
     const matched = game.capabilities.matchmaking;
     if (matched === undefined) return [];
+    const clocks =
+      matched.clockChoices && matched.customIncrement
+        ? ADJUSTABLE_CLOCKS
+        : TIME_CONTROLS;
     const choices =
       matched.clockChoices === true
         ? [
-            ...TIME_CONTROLS.map((clock) => matched.namespace + clock.id),
+            ...clocks.map((clock) => matched.namespace + clock.id),
             ...(matched.presets ?? []).map(
               (preset) => matched.namespace + preset.id
             ),

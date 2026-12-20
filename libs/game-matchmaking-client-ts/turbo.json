@@ -5,6 +5,7 @@
     "src": {
       "dependsOn": [
         "@libs/auth-client-ts#src",
+        "@libs/auth-shared-ts#src",
         "@libs/game-matchmaking-search-shared-ts#src",
         "@libs/game-matchmaking-shared-ts#src",
         "@libs/game-session-client-ts#src",
@@ -23,6 +24,7 @@
         "@pkgs/collab-ui-client-ts#src",
         "@pkgs/device-client-ts#src",
         "@pkgs/game-ui-client-ts#src",
+        "@pkgs/http-client-client-ts#src",
         "@pkgs/intl-format-client-ts#src",
         "@pkgs/keyword-shared-ts#src",
         "@pkgs/kv-root-client-ts#src",

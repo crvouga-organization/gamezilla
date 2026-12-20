@@ -45,7 +45,7 @@ function render(args: PuzzlePackStageScreenViewProps) {
       onReturnToLibrary={args.onReturnToLibrary}
       player={
         <StoryCountingPlayer
-          state={args.complete ? '7 of 7' : '3 of 7'}
+          count={args.complete ? 7 : 3}
           disabled={args.saving || args.rulesChanged}
         />
       }
@@ -68,6 +68,25 @@ type Story = StoryObj<typeof meta>;
 
 /** Partway through a published puzzle: the board, its commands, one way on. */
 export const InProgress: Story = {};
+
+/** A two-step move advances the counter without passing the finish. */
+export const TakeTwoSteps: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const advance = await canvas.findByRole('button', {
+      name: 'Take two steps',
+    });
+    await userEvent.click(advance);
+    await expect(
+      await canvas.findByText('Current count: 5 of 7')
+    ).toBeVisible();
+    await expect(
+      canvas
+        .getByTestId('story-counting-player')
+        .querySelector('[data-current="true"]')
+    ).toHaveTextContent('5');
+  },
+};
 
 /** A move is being saved; the board and its commands wait for it. */
 export const Saving: Story = { args: { saving: true } };

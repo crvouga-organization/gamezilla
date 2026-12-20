@@ -19,6 +19,7 @@
   "dependencies": {
     "@libs/auth-client-ts": "workspace:*",
     "@libs/auth-shared-ts": "workspace:*",
+    "@libs/friends-shared-ts": "workspace:*",
     "@libs/observatory-shared-ts": "workspace:*",
     "@libs/permissions-client-ts": "workspace:*",
     "@libs/permissions-shared-ts": "workspace:*",

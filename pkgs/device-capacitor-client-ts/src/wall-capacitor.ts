@@ -26,6 +26,7 @@ import {
 } from './wall-capacitor-navigation';
 import { createCapacitorSqlClientPorts } from './wall-capacitor-sqlite';
 import { nativeStorage } from './wall-capacitor-storage';
+import { createNativeRewards } from './wall-rewards';
 
 type SystemChromePlugin = {
   setBackgroundColor(options: {
@@ -145,6 +146,7 @@ export async function createCapacitorPlatform(
   return {
     ...device,
     ...navigation,
+    nativeRewards,
     revealApp,
     secureStorage: nativeStorage(),
     ...(storeBilling !== undefined ? { storeBilling } : {}),
@@ -155,4 +157,9 @@ export async function createCapacitorPlatform(
         }
       : {}),
   };
+}
+
+function nativeRewards(setPrivacy: Parameters<typeof createNativeRewards>[0]) {
+  if (!Capacitor.isPluginAvailable('AdMob')) return undefined;
+  return createNativeRewards(setPrivacy, Capacitor.getPlatform());
 }

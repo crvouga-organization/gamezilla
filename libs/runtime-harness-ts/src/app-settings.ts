@@ -94,7 +94,7 @@ export const pressAboutAfterSettingsSettles = scenarioAction({
   },
 });
 
-const VOLUME_STEP_PERCENT = 10;
+const VOLUME_STEP_PERCENT = 5;
 
 export const setVolumeInSettings = scenarioAction({
   name: 'setVolumeInSettings',

@@ -88,6 +88,11 @@ const CROSSING: NumberlinkDefinition = {
 
 const FIXTURES: Readonly<Record<string, NumberlinkDefinition>> = {
   'Two rows': TWO_ROWS,
+  Westbound: {
+    ...TWO_ROWS,
+    gates: [{ cell: { x: 1, y: 0 }, direction: 'w' }],
+    locks: [{ cell: { x: 1, y: 1 }, pairId: 'second' }],
+  },
   'Room below': { ...TWO_ROWS, height: 3 },
   'Endpoints only': { ...TWO_ROWS, height: 3, coverage: 'pairs' },
   'Long crossing': LONG_CROSSING,

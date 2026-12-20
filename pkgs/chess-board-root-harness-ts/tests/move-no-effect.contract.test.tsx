@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import {
   boardSystem,
+  movePiece,
   readBoard,
   readProbe,
   selectSquare,
@@ -66,3 +67,15 @@ test.each(NO_EFFECT_CASES)(
   },
   15_000
 );
+
+test('bare kings can enter the hill only with variant study enabled', async () => {
+  await using board = await boardSystem.run({ seed: 424242 });
+  const fen = '7k/8/8/8/8/3K4/8/8 w - - 0 1';
+  for (const variantStudy of [false, true]) {
+    await board.apply(setupBoard, { fen, animations: false, variantStudy });
+    await board.apply(movePiece, 'd3', 'd4', true);
+    expect(await board.read(readMovePayloads)).toHaveLength(
+      variantStudy ? 1 : 0
+    );
+  }
+});

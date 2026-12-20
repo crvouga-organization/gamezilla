@@ -16,10 +16,11 @@ import {
   ValueExplanation,
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { useConnectivityStatusLabel } from './connection-copy';
 
 export type SettingsScreenViewProps = {
+  readonly onOpenAdPrivacy?: (() => Promise<void>) | undefined;
   readonly connectivity: Availability;
   readonly offlinePlay?: 'ready' | 'preparing' | 'unavailable' | undefined;
   readonly offline: boolean;
@@ -36,7 +37,7 @@ export type SettingsScreenViewProps = {
 function AccountSection(props: {
   readonly settings: Pick<
     SettingsScreenViewProps,
-    'onNavigate' | 'canViewBilling'
+    'onNavigate' | 'canViewBilling' | 'onOpenAdPrivacy'
   >;
 }): JSX.Element {
   const { t } = useLingui();
@@ -55,6 +56,7 @@ function AccountSection(props: {
         navigate={props.settings.onNavigate}
         dataSet={{ testid: 'settings-account' }}
       />
+      <PrivacyChoices open={props.settings.onOpenAdPrivacy} />
       <Entry
         behavior="visit"
         title={t`Billing`}
@@ -255,5 +257,32 @@ export function SettingsScreenView(
       <ConnectionSection settings={props} />
       <HelpSection settings={props} />
     </Page>
+  );
+}
+
+function PrivacyChoices(props: {
+  open: SettingsScreenViewProps['onOpenAdPrivacy'];
+}) {
+  const { t } = useLingui();
+  const [failed, setFailed] = createSignal(false);
+  return (
+    <Show when={props.open}>
+      {(open) => (
+        <Entry
+          behavior="open"
+          topic="account"
+          title={t`Ad privacy choices`}
+          description={
+            failed()
+              ? t`Could not open your choices. Try again.`
+              : t`Manage consent for Google ads`
+          }
+          run={() => {
+            setFailed(false);
+            void open()().catch(() => setFailed(true));
+          }}
+        />
+      )}
+    </Show>
   );
 }

@@ -306,6 +306,20 @@
     display: none;
   }
 }
+[data-screen="chess-study"] .fixed > .companion[data-game-slot] {
+  justify-content: safe center;
+  overflow: auto;
+  & > * {
+    flex-shrink: 0;
+  }
+}
+@container game-column (width < 880px) and (aspect-ratio <= 0.58) {
+  [data-screen="chess-study"] .fixed > .companion[data-game-slot] {
+    block-size: auto;
+    container-type: inline-size;
+    max-block-size: 30cqb;
+  }
+}
 @container game-column (width < 23rem) and (height >= 440px) {
   [data-game-column]:has([data-word-tile-workspace])
     > [data-game-heading]:first-child {

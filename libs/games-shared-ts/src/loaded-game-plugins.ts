@@ -53,10 +53,14 @@ async function loadPong(): Promise<AnyGameRegistration> {
 }
 
 async function loadQuoridor(): Promise<
-  readonly [AnyGameRegistration, AnyGameRegistration]
+  readonly [AnyGameRegistration, AnyGameRegistration, AnyGameRegistration]
 > {
   const shared = await import('@libs/quoridor-shared-ts/quoridor-game');
-  return [shared.quoridorGameShared, shared.quoridorHillGameShared];
+  return [
+    shared.quoridorGameShared,
+    shared.quoridorFourGameShared,
+    shared.quoridorHillGameShared,
+  ];
 }
 
 async function loadWordTiles(): Promise<

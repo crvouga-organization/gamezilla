@@ -8,7 +8,10 @@ import {
 } from '@libs/product-brand-shared-ts/brand-mark';
 import { syntheticIdentity } from '@libs/product-brand-shared-ts/synthetic-identity';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { renderBrandImage } from '@libs/ui-identity-harness-ts/artwork';
+import {
+  BRAND_VISUALS,
+  renderBrandImage,
+} from '@libs/ui-identity-harness-ts/artwork';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import { LAUNCH_ICON_PERCENT } from '@pkgs/ui-root-shared-ts/app-icon';
 import {
@@ -136,14 +139,18 @@ describe('brand artwork surfaces', () => {
 });
 
 test('the launch tile matches the launcher gradient and controller inside its rounded corners', async () => {
+  const launcher = {
+    ...PRODUCT,
+    brand: { ...PRODUCT.brand, ...BRAND_VISUALS },
+  };
   const size = 4 * LAUNCH_ICON_PERCENT;
   const icon = await renderBrandImage(
     { path: 'icon.png', width: size, height: size, splash: false },
-    PRODUCT
+    launcher
   );
   const splash = await renderBrandImage(
     { path: 'launch.png', width: 400, height: 800, splash: true },
-    PRODUCT
+    launcher
   );
   const tile = await sharp(splash)
     .extract({

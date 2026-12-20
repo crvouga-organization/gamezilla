@@ -21,7 +21,7 @@ const COPY: Readonly<Record<string, () => string>> = {
     t`Sign in free for unlimited puzzles, or come back tomorrow.`,
   'unlock.matched.keep-playing.title': () => t`You've used today's free games`,
   'unlock.matched.keep-playing.body': () =>
-    t`Sign in to keep playing: accounts play unlimited matched games and keep their rating. Or come back after midnight UTC for new free games.`,
+    t`Sign in for 15 daily games and keep your rating, or come back at midnight UTC.`,
   'unlock.account.title': () => t`Sign in to continue`,
   'unlock.friends.title': () => t`Sign in to add friends`,
   'unlock.friends.body': () =>

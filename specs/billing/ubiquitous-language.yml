@@ -8,6 +8,17 @@ purpose: >-
   membership without ever asking the team.
 
 terms:
+  - term: game
+    from: games
+  - term: ad reward
+    definition: >-
+      Three extra matched game starts shared across a free account's devices
+      and games until midnight UTC. Mobile rewards require a signed
+      confirmation. A web reward relies on the device and is limited
+      to the first offer each day. Each offer pays at most once.
+    forms: [ad rewards]
+    published: true
+
   - term: cancellation feedback
     definition: >-
       An optional reason and optional comment a person shares after canceling

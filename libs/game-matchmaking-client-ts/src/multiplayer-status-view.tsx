@@ -1,4 +1,5 @@
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
   Empty,
@@ -31,7 +32,7 @@ function DeniedWithWayBack(props: {
   return (
     <Empty
       announce
-      scope="section"
+      scope="page"
       subject={props.denial.subject}
       title={props.denial.title}
       body={props.denial.body}
@@ -65,43 +66,45 @@ export function MultiplayerStatusView(
       notices={props.notices}
       title={props.title}
     >
-      <Switch>
-        <Match when={props.stage === 'denied' ? props.denial : undefined}>
-          {(denial) => (
-            <DeniedWithWayBack
-              denial={denial()}
-              title={props.title}
-              onLeave={props.onLeave}
+      <Task>
+        <Switch>
+          <Match when={props.stage === 'denied' ? props.denial : undefined}>
+            {(denial) => (
+              <DeniedWithWayBack
+                denial={denial()}
+                title={props.title}
+                onLeave={props.onLeave}
+              />
+            )}
+          </Match>
+          <Match when={props.stage === 'unavailable'}>
+            <Empty
+              announce
+              scope="page"
+              subject="matchmaking"
+              title={<Trans>No game to watch here</Trans>}
+              body={
+                <Trans>
+                  No multiplayer game is available to you. The host of this
+                  space has not found an opponent.
+                </Trans>
+              }
+              action={{
+                label: <Trans>Back to {props.title}</Trans>,
+                onClick: () => props.onLeave(),
+              }}
+              dataSet={{ testid: 'multiplayer-unavailable' }}
             />
-          )}
-        </Match>
-        <Match when={props.stage === 'unavailable'}>
-          <Empty
-            announce
-            scope="section"
-            subject="matchmaking"
-            title={<Trans>No game to watch here</Trans>}
-            body={
-              <Trans>
-                No multiplayer game is available to you. The host of this space
-                has not found an opponent.
-              </Trans>
-            }
-            action={{
-              label: <Trans>Back to {props.title}</Trans>,
-              onClick: () => props.onLeave(),
-            }}
-            dataSet={{ testid: 'multiplayer-unavailable' }}
-          />
-        </Match>
-        <Match when={props.stage === 'loading'}>
-          <Loading
-            scope="section"
-            caption={<Trans>Loading the game…</Trans>}
-            dataSet={{ testid: 'multiplayer-loading' }}
-          />
-        </Match>
-      </Switch>
+          </Match>
+          <Match when={props.stage === 'loading'}>
+            <Loading
+              scope="page"
+              caption={<Trans>Loading the game…</Trans>}
+              dataSet={{ testid: 'multiplayer-loading' }}
+            />
+          </Match>
+        </Switch>
+      </Task>
     </MultiplayerMenuPlace>
   );
 }

@@ -2,7 +2,7 @@ import { GameColumn } from '@pkgs/game-ui-client-ts/game-screen';
 import { EmbeddedScreen } from '@pkgs/ui-root-client-ts/embedded-screen';
 import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
 import { Surface } from '@pkgs/ui-root-client-ts/surface';
-import { P } from '@pkgs/ui-root-client-ts/text';
+import { ScreenExampleStage } from './screen-example-game';
 
 export function Workspace(props: {
   inset: 'standard' | 'narrow' | 'narrowest';
@@ -12,17 +12,16 @@ export function Workspace(props: {
       <EmbeddedScreen
         screenId="precision-inset"
         width="full"
-        title="Precision board"
+        title="Select positions"
         compactInset={props.inset}
       >
         <GameColumn>
           <Surface
             tone="muted"
-            padding="sm"
+            padding="none"
             dataSet={{ testid: 'precision-workspace' }}
           >
-            <P>Board workspace</P>
-            <P>The frame keeps one scroll owner and a readable board edge.</P>
+            <ScreenExampleStage square />
           </Surface>
         </GameColumn>
       </EmbeddedScreen>

@@ -1,5 +1,9 @@
 import api from '@apps/product-api-ts/server';
 import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
+import {
+  mobileSeller,
+  webSeller,
+} from '@libs/app-root-shared-ts/reward-sellers';
 import type {
   ExecutionContext,
   ExportedHandler,
@@ -35,21 +39,8 @@ export default {
     if (path === '/api' || path.startsWith('/api/')) {
       return api.fetch(request, env, ctx);
     }
-    if (path === '/ads.txt') {
-      const publisher = env.ADSENSE_CLIENT_ID;
-      return Promise.resolve(
-        publisher !== undefined && /^ca-pub-\d{16}$/.test(publisher)
-          ? new Response(
-              `google.com, ${publisher.slice(3)}, DIRECT, f08c47fec0942fa0\n`,
-              {
-                headers: {
-                  'content-type': 'text/plain; charset=utf-8',
-                  'x-content-type-options': 'nosniff',
-                },
-              }
-            )
-          : new Response(null, { status: 404 })
-      );
+    if (path === '/ads.txt' || path === '/app-ads.txt') {
+      return sellerResponse(path, env);
     }
     if (path === '/robots.txt') {
       return Promise.resolve(
@@ -61,10 +52,56 @@ export default {
         })
       );
     }
-    return serveAsset(request, env.ASSETS, async (request) => {
+    const result = serveAsset(request, env.ASSETS, async (request) => {
       const store = await retainedAssetStore(env, createGlobalHttpClient());
       return store === null ? null : serveRetainedAsset(request, store);
+    });
+    if (env.ADSENSE_H5_ENABLED !== 'true' || !webSeller(env.ADSENSE_CLIENT_ID))
+      return result;
+    return result.then((response) => {
+      const policy = response.headers.get('content-security-policy');
+      if (
+        !policy ||
+        !response.headers.get('content-type')?.startsWith('text/html') ||
+        path === '/sso-callback'
+      )
+        return response;
+      const headers = new Headers(response.headers);
+      const sources =
+        ' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://www.google.com';
+      headers.set(
+        'content-security-policy',
+        policy.replace(
+          /(script|frame|connect|img|media)-src [^;]*/g,
+          (directive) => directive + sources
+        )
+      );
+      return new Response(response.body, { status: response.status, headers });
     });
   },
   scheduled: api.scheduled,
 } satisfies ExportedHandler<AppWorkerEnv>;
+
+function sellerResponse(path: string, env: AppWorkerEnv) {
+  const lines = [
+    ...new Set(
+      (path === '/ads.txt'
+        ? [webSeller(env.ADSENSE_CLIENT_ID)]
+        : [
+            mobileSeller(env.ADMOB_ANDROID_UNIT),
+            mobileSeller(env.ADMOB_IOS_UNIT),
+          ]
+      ).filter(Boolean)
+    ),
+  ];
+  return Promise.resolve(
+    lines.length
+      ? new Response(lines.join('\n') + '\n', {
+          headers: {
+            'content-type': 'text/plain; charset=utf-8',
+            'x-content-type-options': 'nosniff',
+          },
+        })
+      : new Response(null, { status: 404 })
+  );
+}

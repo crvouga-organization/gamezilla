@@ -65,6 +65,9 @@ test('an unsolved puzzle shows no celebration', () => {
 
 test('solving celebrates in the result dialog with replay and the next action', () => {
   mount({ complete: true });
+  expect(
+    screen.getByTestId('player').closest('[data-puzzle-flash]')
+  ).toBeNull();
   const dialog = screen.getByRole('dialog', { name: 'Puzzle solved' });
   expect(within(dialog).getByTestId('puzzle-solved-title').textContent).toBe(
     'Puzzle solved!'
@@ -175,8 +178,10 @@ test('a new solve leaves the final board visible before awarding stars', () => {
     time
   );
   const player = screen.getByTestId('player');
+  expect(player.closest('[data-puzzle-flash]')).toBeNull();
   setComplete(true);
   flush();
+  expect(player.closest('[data-puzzle-flash]')).not.toBeNull();
   time.clock.advance(599);
   flush();
   expect(screen.queryByTestId('puzzle-solved')).toBeNull();
@@ -184,6 +189,7 @@ test('a new solve leaves the final board visible before awarding stars', () => {
   time.clock.advance(1);
   flush();
   expect(screen.getByTestId('puzzle-solved')).toBeVisible();
+  expect(player.closest('[data-puzzle-flash]')).toBeNull();
   const stars = screen.getByRole('img', { name: '2 of 3 stars' });
   expect(stars.querySelectorAll('[data-earned="true"]')).toHaveLength(2);
   expect(stars.querySelectorAll('[data-earned="false"]')).toHaveLength(1);

@@ -68,6 +68,23 @@ const ADSENSE_CLIENT_ID = new Secret({
 export const SECRETS: readonly Secret[] = [
   PRODUCT_IDENTITY_JSON,
   ADSENSE_CLIENT_ID,
+  ...['ADSENSE_H5_ENABLED', 'ADMOB_ANDROID_UNIT', 'ADMOB_IOS_UNIT'].map(
+    (name) =>
+      new Secret({
+        name,
+        optional: true,
+        pushToApiWorker: true,
+        hint: 'Google rewarded games configuration',
+        validate: async ({ secretValue }) => {
+          if (
+            name === 'ADSENSE_H5_ENABLED'
+              ? !['true', 'false'].includes(secretValue)
+              : !/^ca-app-pub-\d{16}\/\d{10}$/.test(secretValue)
+          )
+            throw new Error('Invalid Google reward configuration.');
+        },
+      })
+  ),
   CLOUDFLARE_API_TOKEN,
   CLOUDFLARE_ACCOUNT_ID,
   DATABASE_URL,

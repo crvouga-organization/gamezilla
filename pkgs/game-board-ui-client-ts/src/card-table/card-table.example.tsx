@@ -8,7 +8,7 @@ import { GameTableSeat } from '@pkgs/game-ui-client-ts/game-table-seat';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
 import type { JSX } from '@solidjs/web';
-import { createSignal } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 
 const card = (
   id: string,
@@ -26,11 +26,17 @@ const HAND: readonly CardTableCard[] = [
   card('KH', 'K', 'hearts', 'King of hearts'),
 ];
 
-export default function CardTableExample(): JSX.Element {
+export default function CardTableExample(
+  props: { phase?: 'passing' | 'playing' } = {}
+): JSX.Element {
   return (
     <ExampleRoot>
-      <PassingTable />
-      <PlayingTable />
+      <Show when={props.phase !== 'playing'}>
+        <PassingTable />
+      </Show>
+      <Show when={props.phase !== 'passing'}>
+        <PlayingTable />
+      </Show>
     </ExampleRoot>
   );
 }

@@ -450,3 +450,62 @@ test('the updater POST reads only the matching native version without forwarding
   expect(missing.status).toBe(404);
   expect(requested).toEqual(['/mobile-update/0.9.0.json']);
 });
+
+test('web sellers retain AdSense and mobile sellers carry only the approved reward block', async () => {
+  const sellers = 'google.com, pub-1234567890123457, DIRECT, f08c47fec0942fa0';
+  const env: AppWorkerEnv = {
+    ASSETS: {
+      fetch: async () => {
+        throw new Error('unexpected asset');
+      },
+    },
+    ADSENSE_CLIENT_ID: 'ca-pub-1234567890123456',
+    ADMOB_ANDROID_UNIT: 'ca-app-pub-1234567890123457/1234567890',
+  };
+  for (const path of ['/ads.txt', '/app-ads.txt']) {
+    const res = await worker.fetch(
+      new Request(APP_ORIGIN + path),
+      env,
+      context
+    );
+    const body = await res.text();
+    expect(res.status).toBe(200);
+    expect(body.includes(sellers)).toBe(path === '/app-ads.txt');
+    expect(body.includes('pub-1234567890123456')).toBe(path === '/ads.txt');
+  }
+});
+
+test('only approved H5 documents allow the Google script and keep isolation', async () => {
+  const policy =
+    "default-src 'self'; script-src 'self'; frame-ancestors 'none'";
+  const page = async (enabled: string, path: string) =>
+    worker.fetch(
+      new Request(APP_ORIGIN + path, { headers: { accept: 'text/html' } }),
+      {
+        ADSENSE_H5_ENABLED: enabled,
+        ADSENSE_CLIENT_ID: 'ca-pub-1234567890123456',
+        ASSETS: {
+          fetch: async () =>
+            new Response('<html></html>', {
+              headers: {
+                'content-security-policy': policy,
+                'content-type': 'text/html',
+                'cross-origin-embedder-policy': 'require-corp',
+              },
+            }),
+        },
+      },
+      context
+    );
+  const live = await page('true', '/');
+  expect(live.headers.get('content-security-policy')).toContain(
+    'https://*.googlesyndication.com'
+  );
+  expect(live.headers.get('cross-origin-embedder-policy')).toBe('require-corp');
+  expect(
+    (await page('false', '/')).headers.get('content-security-policy')
+  ).toBe(policy);
+  expect(
+    (await page('true', '/sso-callback')).headers.get('content-security-policy')
+  ).toBe(policy);
+});

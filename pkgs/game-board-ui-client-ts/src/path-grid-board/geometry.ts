@@ -1,16 +1,30 @@
 import {
+  type PathTone,
   pathPoints,
   pathX,
   pathY,
 } from '@pkgs/game-ui-client-ts/game-tile/board-art';
+import { type PathWrap, wrapStep, wrapsGridX, wrapsGridY } from './wrap';
 
 type Link = readonly [number, number];
+
+export type { PathWrap };
+export type PathGateDir = 'n' | 'e' | 's' | 'w';
+export type PathLockMark = {
+  readonly ordinal: number | undefined;
+  readonly label: string;
+  readonly tone: PathTone;
+  readonly pairId: string;
+};
 export type PathTerrain = {
   readonly hex: boolean;
+  readonly wrap?: PathWrap | undefined;
   readonly holes: ReadonlySet<number>;
   readonly bridges: ReadonlySet<number>;
   readonly portals: readonly Link[];
   readonly walls: readonly Link[];
+  readonly locks?: ReadonlyMap<number, PathLockMark> | undefined;
+  readonly gates?: ReadonlyMap<number, PathGateDir> | undefined;
 };
 type Grid = {
   readonly columns: number;
@@ -94,13 +108,24 @@ export function hexSegment(
   }
   return cells;
 }
+function wrapIndex(value: number, limit: number, wrap: boolean): number {
+  return wrap ? ((value % limit) + limit) % limit : value;
+}
+
 export function hexKey(grid: Grid, index: number, key: string): number | null {
+  if (!['q', 'e', 'z', 'c'].includes(key)) return null;
   const row = Math.floor(index / grid.columns);
   const col = index % grid.columns;
-  if (!['q', 'e', 'z', 'c'].includes(key)) return null;
-  const left = ['q', 'z'].includes(key);
-  const x = col + (row % 2) - (left ? 1 : 0);
-  const y = row + (key === 'q' || key === 'e' ? -1 : 1);
+  const x = wrapIndex(
+    col + (row % 2) - (key === 'q' || key === 'z' ? 1 : 0),
+    grid.columns,
+    wrapsGridX(grid)
+  );
+  const y = wrapIndex(
+    row + (key === 'q' || key === 'e' ? -1 : 1),
+    grid.rows,
+    wrapsGridY(grid)
+  );
   return x >= 0 && y >= 0 && x < grid.columns && y < grid.rows
     ? y * grid.columns + x
     : index;
@@ -117,33 +142,57 @@ function corners(cells: readonly number[], columns: number) {
   });
 }
 
+function isPortalHop(grid: Grid, a: number, b: number): boolean {
+  return (
+    grid.terrain?.portals.some(
+      (link) => link.includes(a) && link.includes(b)
+    ) === true
+  );
+}
+
+function appendRunStep(
+  grid: Grid,
+  state: { sections: string[]; points: string; last: number | undefined },
+  cell: number
+): void {
+  if (state.last !== undefined && isPortalHop(grid, state.last, cell)) {
+    state.sections.push(state.points);
+    state.points = '';
+  } else if (state.last !== undefined) {
+    const jump = wrapStep(grid, state.last, cell);
+    if (jump) {
+      state.sections.push(
+        `${state.points}${state.points ? ' ' : ''}${jump.exit.x},${jump.exit.y}`
+      );
+      state.points = `${jump.entry.x},${jump.entry.y}`;
+    }
+  }
+  const { x, y } = center(grid, cell);
+  state.points = `${state.points}${state.points ? ' ' : ''}${x},${y}`;
+  state.last = cell;
+}
+
 export function runs(
   grid: Grid,
   cells: readonly number[],
   live = false
 ): string[] {
-  if (!grid.terrain?.hex && !grid.terrain?.portals.length) {
+  const terrain = grid.terrain;
+  if (!terrain?.hex && !terrain?.portals.length && !terrain?.wrap) {
     const vertices = live ? corners(cells, grid.columns) : cells;
     return [pathPoints(vertices, grid.columns)];
   }
-  const sections: string[] = [];
-  let points = '';
-  let last: number | undefined;
-  for (const cell of cells) {
-    if (
-      last !== undefined &&
-      grid.terrain.portals.some(
-        (link) => link.includes(cell) && link.includes(last ?? -1)
-      )
-    ) {
-      sections.push(points);
-      points = '';
-    }
-    const { x, y } = center(grid, cell);
-    points += `${points ? ' ' : ''}${x},${y}`;
-    last = cell;
-  }
-  return [...sections, points];
+  const state: {
+    sections: string[];
+    points: string;
+    last: number | undefined;
+  } = {
+    sections: [],
+    points: '',
+    last: undefined,
+  };
+  for (const cell of cells) appendRunStep(grid, state, cell);
+  return [...state.sections, state.points];
 }
 
 export function watchTraceBounds(root: HTMLElement, invalidate: () => void) {

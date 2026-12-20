@@ -7,6 +7,8 @@ purpose: >-
   quiet as the connection changes.
 
 terms:
+  - term: ad reward
+    from: billing
   - term: opening screen
     definition: What a person sees while the app is getting ready, before the tabs are available.
 

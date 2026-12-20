@@ -56,6 +56,7 @@ export type MatchmakingScreenViewProps = {
   /** Leaves finding an opponent for the game's choices. */
   readonly onLeave: () => void;
   /** Set in the `denied` stage: why, and the way forward. */
+  readonly watchAd?: DenialView['action'];
   readonly denial?: DenialView | undefined;
   /** A command the person may not give, such as finishing their current game first. */
   readonly commandDenial?: DenialView | undefined;
@@ -204,6 +205,9 @@ function FindPlace(props: { readonly match: Props }): JSX.Element {
       title={props.match.title}
       goal={props.match.goal}
       find={props.match.find}
+      watchAd={
+        props.match.returnTo === undefined ? props.match.watchAd : undefined
+      }
       findRefused={
         props.match.commandDenial !== undefined || !props.match.online
       }

@@ -19,7 +19,10 @@ import {
 } from '@libs/runtime-client-ts/app-sub-clients';
 import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
 import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { renderApplication } from '@pkgs/ui-shell-client-ts/browser-entry';
+import {
+  ApplicationRewards,
+  renderApplication,
+} from '@pkgs/ui-shell-client-ts/browser-entry';
 import {
   BrowserOpening,
   useBrowserOpening,
@@ -192,7 +195,11 @@ function AppBoot(props: {
     cancelPreload();
     props.onDisposeAgent();
   });
-  return <client.App />;
+  return (
+    <ApplicationRewards platform={platform}>
+      <client.App />
+    </ApplicationRewards>
+  );
 }
 const uiAgent = createAfterRevealLoader();
 const dispose = renderApplication(

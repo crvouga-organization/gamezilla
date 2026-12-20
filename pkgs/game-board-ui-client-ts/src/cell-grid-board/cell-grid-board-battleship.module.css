@@ -73,7 +73,7 @@
 .board[data-board-theme="battleship"] .cell {
   border-radius: 0;
   border: var(--ui-space-hairline) solid var(--ui-color-game-battleship-muted);
-  background: var(--color-background);
+  background: var(--ui-color-background);
   box-shadow: none;
   outline: none;
 }
@@ -212,12 +212,12 @@
 }
 .legendMark[data-tone="occupied"] {
   background: var(--ui-color-game-battleship-muted);
-  color: var(--color-background);
+  color: var(--ui-color-background);
   border-color: var(--ui-color-game-battleship-ink);
   border-radius: var(--ui-radius-sm);
 }
 .legendMark[data-tone="quiet"] {
-  background: var(--color-background);
+  background: var(--ui-color-background);
   color: var(--ui-color-game-battleship-accent);
   border-color: var(--ui-color-game-battleship-accent);
   border-radius: var(--ui-radius-full);

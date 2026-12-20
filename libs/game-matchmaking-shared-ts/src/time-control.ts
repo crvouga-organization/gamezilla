@@ -68,13 +68,37 @@ export const TIME_CONTROLS: readonly TimeControl[] = [
   daily(7),
 ];
 
+export const MAX_INCREMENT_SECONDS = 30;
+
+function speedForDuration(seconds: number): ClockSpeed {
+  if (seconds < 180) return 'bullet';
+  if (seconds < 480) return 'blitz';
+  return seconds < 1500 ? 'rapid' : 'classical';
+}
+
+const liveMinutes = new Set(
+  TIME_CONTROLS.filter((c) => c.daysPerMove === 0).map((c) => c.minutes)
+);
+const clocks = new Map(TIME_CONTROLS.map((c) => [c.id, c]));
+for (const minutes of liveMinutes) {
+  for (let seconds = 0; seconds <= MAX_INCREMENT_SECONDS; seconds++) {
+    const clock = control(
+      minutes,
+      seconds,
+      speedForDuration(minutes * 60 + seconds * 40)
+    );
+    if (!clocks.has(clock.id)) clocks.set(clock.id, clock);
+  }
+}
+export const ADJUSTABLE_CLOCKS: readonly TimeControl[] = [...clocks.values()];
+
 export const DEFAULT_TIME_CONTROL = '5+0';
 
 export function timeControlOf(
   id: string | null | undefined
 ): TimeControl | null {
   const plain = id?.split('/').at(-1);
-  const found = TIME_CONTROLS.find((c) => c.id === plain);
+  const found = clocks.get(plain ?? '');
   if (found === undefined) return null;
   return id?.includes('/')
     ? {

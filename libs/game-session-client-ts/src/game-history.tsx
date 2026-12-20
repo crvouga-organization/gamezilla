@@ -121,6 +121,7 @@ function RecordBoard(props: {
       }
       position={position()}
       suggested={props.suggested}
+      playedMoves={props.record.moves.slice(0, props.ply)}
       replayMoves={props.record.moves}
       privateChoices={props.record.privateChoices}
       lastAction={props.record.moves[props.ply - 1]?.action ?? null}
@@ -157,6 +158,7 @@ function useRecordCompanion(
     id: record().id,
     position: record().position,
     moves: record().moves,
+    privateHand: record().hand,
     viewer:
       record().participants.find(({ person }) => person === shown.myId())
         ?.side ?? null,

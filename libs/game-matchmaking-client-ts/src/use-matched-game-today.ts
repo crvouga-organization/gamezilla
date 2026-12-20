@@ -1,6 +1,6 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { begunGamesSql } from '@libs/game-matchmaking-shared-ts/game-repository';
 import { useMatchedGameAllowance } from '@libs/permissions-client-ts/use-can';
+import { begunGamesSql } from '@libs/permissions-shared-ts/matched-game-allowance';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 
 export function useMatchedGameToday() {
@@ -9,9 +9,10 @@ export function useMatchedGameToday() {
   const allowance = useMatchedGameAllowance(() =>
     begun.rows().map((row) => row.created_at)
   );
+  const isLoading = () => begun.isLoading() || allowance.isLoading();
   return {
     decision: allowance.decision,
-    left: () => (begun.isLoading() ? null : allowance.left()),
-    isLoading: begun.isLoading,
+    left: () => (isLoading() ? null : allowance.left()),
+    isLoading,
   };
 }

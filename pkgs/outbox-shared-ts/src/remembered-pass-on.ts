@@ -1,6 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { createLogger } from '@pkgs/logger-shared-ts/logger';
 import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { ClaimRow, PendingEventRow } from './delivery-claim';
 import type { DrainOutboxDeps } from './drain';
 import {
@@ -8,7 +9,11 @@ import {
   type RememberedOutboxEvent,
   rememberedOutboxJournal,
 } from './remembered-events';
-import { parkPreparedFailure, rescheduleConflict } from './reschedule-conflict';
+import {
+  parkPreparedFailure,
+  parseEventPayload,
+  rescheduleConflict,
+} from './reschedule-conflict';
 import type {
   OutboxAfterCommit,
   OutboxConsumerDef,
@@ -39,7 +44,7 @@ function passOnKey(eventId: string, consumerId: string): string {
 export function rememberedPassOn(
   eventId: string,
   consumerId: string
-): Promise<EarlyPassOnResult> | undefined {
+): Promise<EarlyPassOnResult | undefined> | undefined {
   return rememberedOutboxJournal()?.inflight.get(
     passOnKey(eventId, consumerId)
   );
@@ -80,6 +85,26 @@ export function kickRememberedPassOns(
   }
 }
 
+async function eligibleEvent(
+  deps: Pick<DrainOutboxDeps, 'db' | 'clock'>,
+  remembered: RememberedOutboxEvent,
+  consumer: OutboxConsumerDef
+) {
+  const now = new Date(deps.clock.now()).toISOString();
+  const [event] = await deps.db.query(sql<PendingEventRow>`
+    SELECT e.id, e.type, e.payload, e.causation_id, e.available_at
+      FROM outbox_events e
+      LEFT JOIN outbox_deliveries d
+        ON d.event_id = e.id AND d.consumer_id = ${consumer.id}
+     WHERE e.id = ${remembered.id} AND e.type = ${remembered.type}
+       AND e.deleted_at IS NULL AND e.available_at <= ${now}
+       AND d.processed_at IS NULL AND d.deleted_at IS NULL
+       AND (d.id IS NULL OR d.available_at <= ${now})
+       AND (d.claimed_until IS NULL OR d.claimed_until <= ${now})
+  `);
+  return event;
+}
+
 function startRememberedPassOn(
   deps: Pick<
     DrainOutboxDeps,
@@ -92,22 +117,24 @@ function startRememberedPassOn(
   if (journal === undefined) return;
   const key = passOnKey(remembered.id, consumer.id);
   if (journal.inflight.has(key)) return;
-  const finish =
-    deps.measureDelivery?.({
-      consumerId: consumer.id,
-      attempt: 1,
-      eligibleAtMs: remembered.availableAtMs,
-    }) ?? (() => undefined);
-  const event: PendingEventRow = {
-    id: remembered.id,
-    type: remembered.type,
-    payload: remembered.payload,
-    causation_id: null,
-    available_at: new Date(remembered.availableAtMs).toISOString(),
-  };
   const prepare = present(consumer.prepareAndBind, 'consumer.prepareAndBind');
-  const done: Promise<EarlyPassOnResult> = (async () => {
+  const done: Promise<EarlyPassOnResult | undefined> = (async () => {
+    let started = false;
+    let finish = (_success: boolean): void => undefined;
     try {
+      const event = await eligibleEvent(deps, remembered, consumer);
+      if (!event) return undefined;
+      const parsed = parseEventPayload(event.payload);
+      if (!parsed.ok || !consumer.on.validatePayload(parsed.payload))
+        return undefined;
+      finish =
+        deps.measureDelivery?.({
+          consumerId: consumer.id,
+          attempt: 1,
+          eligibleAtMs: remembered.availableAtMs,
+        }) ?? (() => undefined);
+
+      started = true;
       const runBound = await prepare(
         {
           eventId: remembered.id,
@@ -118,11 +145,12 @@ function startRememberedPassOn(
             ? {}
             : { objectStore: deps.objectStore }),
         },
-        remembered.payload
+        parsed.payload
       );
       finish(true);
       return { ok: true, event, runBound };
     } catch (error) {
+      if (!started) return undefined;
       finish(false);
       return { ok: false, error };
     }
@@ -143,6 +171,9 @@ export async function finishEarlyPassOn(
   complete: PassedOnCompletion
 ): Promise<{ processed: number; exhausted: number }> {
   if (!early.ok) {
+    rememberedOutboxJournal()?.inflight.delete(
+      passOnKey(args.claim.event_id, consumer.id)
+    );
     if (isTransientConflict(early.error)) {
       await rescheduleConflict(args.deps, args.claim, early.error);
       args.notifyUserIds.clear();

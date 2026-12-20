@@ -110,7 +110,10 @@ async function updateExistingProfile(
     typeof existing.username === 'string' && existing.username.length > 0;
   if (!hasUsername) {
     await assignUniqueUsernameIfEmpty(tx, env.actorId, rules);
-    await applyPreferredUsernameIfAvailable(tx, env.actorId, preferred, rules);
+    await applyPreferredUsernameIfAvailable(tx, env.actorId, preferred, {
+      changedAt: (env.serverNow ?? env.now)().toISOString(),
+      rules,
+    });
     return;
   }
   if (
@@ -124,7 +127,7 @@ async function updateExistingProfile(
   await tx.run(sql`
     UPDATE profile
     SET username = ${preferred},
-        username_norm = ${preferred}
+        username_norm = ${preferred}, username_changed_at = ${(env.serverNow ?? env.now)().toISOString()}
     WHERE id = ${env.actorId}
       AND username_changed_at IS NULL
   `);
@@ -185,14 +188,15 @@ export const ensureProfileMutation = defineMutation({
     const avatar =
       avatarConfig === undefined
         ? serializeDefaultAvatarConfig(profileId)
-        : avatarConfigJson(avatarConfig);
+        : await avatarConfigJson(avatarConfig, rules, profileId);
     await tx.run(sql`
-      INSERT INTO profile (id, created_at, username, username_norm, avatar_config)
+      INSERT INTO profile (id, created_at, username, username_norm, username_changed_at, avatar_config)
       VALUES (
         ${profileId},
         ${env.now().toISOString()},
         ${chosen},
         ${chosen.toLowerCase()},
+        ${chosen === preferred ? (env.serverNow ?? env.now)().toISOString() : null},
         ${avatar}
       )
       ON CONFLICT (id) DO NOTHING

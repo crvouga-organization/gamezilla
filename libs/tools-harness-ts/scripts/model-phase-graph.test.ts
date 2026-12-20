@@ -1,29 +1,25 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { jsonField, jsonRecordField, requiredNumber } from './json-fields';
-import { specPackages } from './spec-packages';
+import { jsonField, jsonRecordField } from './json-fields';
+import { packageDirs, readManifest } from './spec-manifests';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
 
 // regression: split-model-phases-missing-gate
 // regression: game-session-induction-task-exceeds-capacity
 test('every split model gates all its phases through the selected parent task', () => {
-  for (const pkg of specPackages()) {
-    const manifest: unknown = JSON.parse(
-      readFileSync(join(REPO_ROOT, pkg.dir, 'package.json'), 'utf8')
-    );
-    const phaseParts = jsonRecordField(manifest, 'phaseParts');
+  for (const dir of packageDirs()) {
+    const { name, phaseParts } = readManifest(dir);
     if (phaseParts === undefined) continue;
     const config: unknown = JSON.parse(
-      readFileSync(join(REPO_ROOT, pkg.dir, 'turbo.json'), 'utf8')
+      readFileSync(join(REPO_ROOT, dir, 'turbo.json'), 'utf8')
     );
     const tasks = jsonRecordField(config, 'tasks');
-    for (const part of Object.keys(phaseParts)) {
-      const count = requiredNumber(phaseParts, part);
+    for (const [part, count] of Object.entries(phaseParts)) {
       const parent = `verify:models:${part}`;
       const task = jsonRecordField(tasks, parent);
-      expect(jsonField(task, 'dependsOn'), `${pkg.name}#${parent}`).toEqual(
+      expect(jsonField(task, 'dependsOn'), `${name ?? dir}#${parent}`).toEqual(
         Array.from({ length: count }, (_, index) => `${parent}:${index}`)
       );
       expect(jsonField(task, 'cache')).toBe(false);

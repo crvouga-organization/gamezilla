@@ -9,6 +9,7 @@
     "pkgs/*"
   ],
   "scripts": {
+    "agent": "bun libs/tools-harness-ts/scripts/agent.ts",
     "agents:sync": "turbo run //#task:agents:sync --",
     "alerts": "turbo run //#task:alerts --",
     "billing:feedback": "turbo run @libs/billing-server-ts#billing:feedback --",
@@ -74,6 +75,8 @@
     "lint": "bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts lint @libs/tools-harness-ts#verify:root-lint",
     "lint:naming": "turbo run //#task:lint:naming --",
     "lint:root": "bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts @libs/tools-harness-ts#verify:root-lint",
+    "marketing": "turbo run //#task:marketing --",
+    "marketing:daily": "turbo run //#task:marketing -- --daily",
     "mobile:status": "turbo run //#task:mobile:status --ui=stream --",
     "naming:fix": "turbo run //#task:naming:fix --",
     "obs": "bun run libs/secrets-server-ts/scripts/obs.ts",
@@ -114,7 +117,7 @@
     "task:deploy:local": "bun run apps/product-ts/scripts/release.ts",
     "task:deps:cycles": "bun run libs/tools-harness-ts/scripts/verify-runtime-cycles.ts",
     "task:deps:graph": "bun run libs/tools-harness-ts/scripts/render-package-deps-graph.ts",
-    "task:deps:unused": "knip --include-entry-exports --include exports,types,files,cycles --reporter json --no-exit-code --no-config-hints --output-file .cache/architecture/unused.json",
+    "task:deps:unused": "knip --include-entry-exports --include exports,types,files,cycles --reporter json --no-exit-code --no-config-hints --output-file .cache/architecture/unused.json && bun libs/tools-harness-ts/scripts/verify-knip.ts",
     "task:fc": "bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture --isolated -- bun run libs/tools-harness-ts/scripts/verify-local.ts",
     "task:feedback": "bun run pkgs/feedback-server-ts/scripts/reports.ts",
     "task:ffmpeg:install": "bun run apps/product-ts/src/ensure-ffmpeg.ts",
@@ -129,6 +132,7 @@
     "task:install-system": "bun run libs/tools-harness-ts/scripts/install-system.ts",
     "task:kill": "bun run libs/tools-harness-ts/scripts/kill-dev-stack.ts",
     "task:lint:naming": "bun run libs/tools-harness-ts/scripts/verify-naming.ts",
+    "task:marketing": "bun run libs/games-harness-ts/scripts/marketing.ts",
     "task:mobile:status": "bun run libs/tools-harness-ts/scripts/mobile-release-status.ts",
     "task:naming:fix": "bun run libs/tools-harness-ts/scripts/fix-naming.ts",
     "task:p10:coverage": "bun run libs/tools-harness-ts/scripts/p10-coverage.ts --measure",

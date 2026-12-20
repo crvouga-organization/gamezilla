@@ -16,3 +16,30 @@
   width: min(100cqw, 100cqh);
   margin-inline: auto;
 }
+.analysis {
+  display: grid;
+  grid-template-columns: var(--ui-space-3, 12px) minmax(0, 1fr);
+  gap: var(--ui-space-sm);
+  width: 100%;
+}
+.scale {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-review-second-seat);
+  border: 1px solid var(--ui-color-border);
+}
+.white {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  background: var(--ui-color-review-first-seat);
+}
+.scale::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 2px;
+  background: var(--ui-color-primary);
+}

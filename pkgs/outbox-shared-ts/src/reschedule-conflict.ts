@@ -13,10 +13,10 @@ import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { resolveRetryPolicy } from './define-consumer';
 import {
   type ClaimRow,
+  completeHeldClaim,
   deliveryLock,
   heldClaim,
   lockDeliveryClaim,
-  markDeliveryProcessed,
   type PendingEventRow,
 } from './delivery-claim';
 import type { DrainOutboxDeps } from './drain';
@@ -151,13 +151,11 @@ async function loadValidatedPreparedEvent(args: {
   const { db, clock, claim, consumer, log } = args;
   const event = claim.event ?? (await loadOutboxEvent(db, claim.event_id));
   if (event === null) {
-    await db.transaction(async (tx) => {
-      const nowIso = new Date(clock.now()).toISOString();
-      if (await lockDeliveryClaim(tx, claim, nowIso)) {
-        await markDeliveryProcessed(tx, claim, clock);
-      }
-    });
-    return { kind: 'done', result: { processed: 1, exhausted: 0 } };
+    const completed = await completeHeldClaim(db, claim, clock);
+    return {
+      kind: 'done',
+      result: { processed: completed ? 1 : 0, exhausted: 0 },
+    };
   }
   const parsed = parseEventPayload(event.payload);
   if (!parsed.ok || !consumer.on.validatePayload(parsed.payload)) {

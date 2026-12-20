@@ -253,6 +253,7 @@ export function formatMarkdownReport(summary: UiQualitySummary): string {
   const lines: string[] = [
     ...summaryMetricsSection(summary),
     ...hardViolationsSection(summary),
+    ...rerunSection(summary),
     ...fixtureWarningsSection(summary),
     ...vlmCritiquesSection(summary),
     ...profilingSection(summary),
@@ -296,15 +297,49 @@ export function formatMarkdownReport(summary: UiQualitySummary): string {
   return `${lines.join('\n')}\n`;
 }
 
+function captureFailures(summary: UiQualitySummary): string[] {
+  if (summary.errors.length === 0) return [];
+  return [
+    '### Capture errors',
+    '',
+    ...summary.errors
+      .slice(0, 8)
+      .map(
+        ({ key, message }) =>
+          `- \`${key}\` — ${Bun.stripANSI(message).replace(/\s+/g, ' ').slice(0, 240)}`
+      ),
+    '',
+  ];
+}
+
+function rerunSection(summary: UiQualitySummary): string[] {
+  const stories = [
+    ...new Set(
+      [...summary.violatedScreens, ...summary.regressions]
+        .map((item) => item.storyId)
+        .filter((id) => /^[a-zA-Z0-9_-]+$/.test(id))
+    ),
+  ].slice(0, 10);
+  if (!stories.length) return [];
+  return [
+    '### Recheck affected stories locally',
+    '',
+    'After building Storybook, run this from the repository root.',
+    '',
+    '```sh',
+    `bun pkgs/ui-quality-harness-ts/scripts/run.ts --scope all --pattern '^(${stories.join('|')})$'`,
+    '```',
+    '',
+  ];
+}
+
 export function formatPrComment(summary: UiQualitySummary): string {
-  const topWorst = summary.results.slice(0, 25);
+  const topWorst = summary.results.slice(0, 10);
   const lines: string[] = [
     ...summaryMetricsSection(summary),
+    ...captureFailures(summary),
     ...hardViolationsSection(summary),
-    ...fixtureWarningsSection(summary),
-    ...vlmCritiquesSection(summary),
-    ...profilingSection(summary),
-    ...recurringDefectsSection(summary),
+    ...rerunSection(summary),
   ];
   if (summary.regressions.length > 0) {
     lines.push(
@@ -316,22 +351,18 @@ export function formatPrComment(summary: UiQualitySummary): string {
     );
   }
   lines.push(
-    ...worstDetailsSection(summary.results, 10),
+    '## Visual scores and fixture warnings',
+    '',
     `### Worst ${String(topWorst.length)} Screens (Worst → Best)`,
     '',
     ...SCREEN_TABLE_HEADER,
     ...topWorst.map(screenRow),
     '',
-    '### By Area (Worst Mean First)',
+    ...fixtureWarningsSection(summary),
+    ...vlmCritiquesSection(summary),
+    ...recurringDefectsSection(summary),
     '',
-    '| Area | Screens | Mean | Min |',
-    '| --- | --- | --- | --- |',
-    ...summary.areas
-      .slice(0, 20)
-      .map(
-        (area) =>
-          `| ${area.area} | ${String(area.count)} | ${fmtPct(area.meanScore)} | ${fmtPct(area.minScore)} |`
-      ),
+    'The UI quality artifact includes all scenarios, timing details and thumbnails.',
     ''
   );
   const joined = `${lines.join('\n')}\n`;
