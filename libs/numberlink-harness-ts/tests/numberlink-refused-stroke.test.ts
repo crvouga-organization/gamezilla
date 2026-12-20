@@ -154,3 +154,35 @@ test('native strokes reconcile deferred labels and keep shared previews current'
     dispose();
   }
 });
+
+test('a keyboard stroke survives initial rendering and stops on a new position', () => {
+  const actions: NumberlinkAction[] = [];
+  const [state, setState] = createSignal<NumberlinkState>({ paths: [] });
+  const { drawing, dispose } = createRoot((dispose) => ({
+    dispose,
+    drawing: createNumberlinkDrawing({
+      definition: () => numberlinkFixture('Two rows'),
+      state,
+      disabled: () => false,
+      finishAtEnd: () => false,
+      onAction: (action) => actions.push(action),
+    }),
+  }));
+  try {
+    drawing.activate(0);
+    flush();
+    drawing.extend(1);
+    drawing.activate(2);
+    expect(actions).toEqual([
+      { pairId: 'first', cells: numberedCells('A1 B1 C1') },
+    ]);
+    drawing.activate(3);
+    drawing.extend(4);
+    setState({ paths: actions });
+    flush();
+    drawing.activate(5);
+    expect(actions).toHaveLength(1);
+  } finally {
+    dispose();
+  }
+});
