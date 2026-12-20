@@ -337,9 +337,8 @@ function JoinPromptBody(props: {
 function useSpaceJoinPageTitle(
   props: SpaceJoinScreenViewProps
 ): () => JSX.Element {
-  const copy = useJoinRecoveryCopy();
   return () => {
-    if (props.status !== 'live') return copy(props.status).title;
+    if (props.status !== 'live') return <Trans>Join space</Trans>;
     if (props.space === null) return props.title ?? <Trans>Join space</Trans>;
     return props.joinPending ? (
       <Trans>Check your join</Trans>

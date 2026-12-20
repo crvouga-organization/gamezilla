@@ -75,9 +75,10 @@ function applyPlacement(args: PlacementCommit): void {
   if (decision.kind === 'place' && decision.armStart) {
     if (args.gatedSeedRef.current === seed) return;
     args.gatedSeedRef.current = seed;
-    const start = untrack(() => args.alreadyRated(decision.puzzleId))
-      ? Promise.resolve(true)
-      : args.gate.start(decision.puzzleId);
+    const kind = untrack(() => args.alreadyRated(decision.puzzleId))
+      ? 'repeat'
+      : 'rated';
+    const start = args.gate.start(decision.puzzleId, kind);
     void start.then((allowed) => {
       if (args.attemptSeed() !== seed) return;
       const wasLinked = decision.puzzleId === untrack(args.linked);
@@ -177,7 +178,9 @@ function usePlacementCycle(
 ): void {
   createEffect(
     (): PlacementFacts | null =>
-      !args.roomReady() || state.ratingsLoading()
+      !args.roomReady() ||
+      state.ratingsLoading() ||
+      (args.canPick() && args.gate.isLoading())
         ? null
         : {
             active: state.activePuzzleId(),

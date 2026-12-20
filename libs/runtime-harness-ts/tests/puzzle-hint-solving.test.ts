@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { chessBoardPromotionTestId } from '@pkgs/chess-board-core-shared-ts/probe';
 import {
   PUZZLE_HINT_LABEL,
   puzzleSolutionLabel,
@@ -12,7 +13,7 @@ import type {
 } from '@pkgs/ui-testing-root-shared-ts/driver';
 import { solveChessPuzzleByHint } from '../src/puzzle-gestures';
 
-type Move = readonly [Square, Square];
+type Move = readonly [Square, Square, 'promote'?];
 
 const BOARD_PX = 320;
 const SQUARE_PX = BOARD_PX / 8;
@@ -30,7 +31,13 @@ function squareAt(at: TapPosition): string {
   return `${file}${8 - Math.floor(at.yRatio * 8)}`;
 }
 
-type PuzzleState = { ply: number; stage: number; hints: number };
+type PuzzleState = {
+  ply: number;
+  stage: number;
+  hints: number;
+  promotion?: boolean;
+};
+const queen = chessBoardPromotionTestId(Handles.chessPuzzleBoard, 'q');
 
 const SQUARE_PREFIX = `${Handles.chessPuzzleBoard}-square-`;
 
@@ -48,6 +55,11 @@ function labelOf(
 }
 
 function takeHint(state: PuzzleState, id: string): void {
+  if (id === queen && state.promotion) {
+    state.promotion = false;
+    state.ply += 1;
+    return;
+  }
   if (id !== Handles.chessPuzzleActionHint) return unused();
   state.hints += 1;
   state.stage += 1;
@@ -61,7 +73,8 @@ function play(
 ): void {
   const [from, to] = line[state.ply] ?? [];
   if (squareAt(drag.start) !== from || squareAt(drag.end) !== to) return;
-  state.ply += 1;
+  if (line[state.ply]?.[2] === 'promote') state.promotion = true;
+  else state.ply += 1;
   state.stage = 0;
 }
 
@@ -76,6 +89,7 @@ function puzzleNode(
     ? id.slice(SQUARE_PREFIX.length)
     : null;
   const shown = () =>
+    (id !== queen || state.promotion === true) &&
     id !== Handles.chessPuzzleEmptyPool &&
     (id !== Handles.chessPuzzleSummary || state.ply === line.length);
   const check = async () => {
@@ -126,6 +140,16 @@ test('a puzzle is solved with its hints where answers are not shown', async () =
   const puzzle = productionPuzzle([
     ['e2', 'e4'],
     ['d1', 'h5'],
+  ]);
+  await solveChessPuzzleByHint(puzzle.ui);
+  expect(puzzle.solved()).toBe(true);
+  expect(puzzle.state.hints).toBe(4);
+});
+
+test('a hinted pawn promotion uses the visible queen choice and a normal back-rank move needs no choice', async () => {
+  const puzzle = productionPuzzle([
+    ['f7', 'f8', 'promote'],
+    ['h6', 'h8'],
   ]);
   await solveChessPuzzleByHint(puzzle.ui);
   expect(puzzle.solved()).toBe(true);

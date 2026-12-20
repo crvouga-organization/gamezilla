@@ -140,11 +140,14 @@ async function openGameSessionJourney(ui: Driver): Promise<void> {
   });
 }
 
-export async function inviteToBlack(ui: Driver): Promise<void> {
+export async function inviteToBlack(
+  ui: Driver,
+  chooseInvitee: (id: string) => Promise<void> = (id) => tap(ui, id)
+): Promise<void> {
   await openGameSessionJourney(ui);
   await tap(ui, 'game-session-create');
   await tap(ui, 'game-session-black-choices');
-  await tap(ui, 'game-session-black-invitable');
+  await chooseInvitee('game-session-black-invitable');
   await ui.get('game-session-black-invited').expect.visible({
     timeoutMs: JOURNEY_WAIT_MS,
   });

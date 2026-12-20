@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
+import { MultiplayerGameChanged } from '@libs/game-matchmaking-shared-ts/match-room';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
 import {
@@ -34,8 +35,28 @@ const billing = defineTable({
 
 type Statement = { readonly text: string; readonly wave: number };
 
-async function findInWaves() {
-  const db = await openConformanceDb([
+function roundTrips() {
+  const statements: Statement[] = [];
+  let inFlight = 0;
+  let wave = 0;
+  const record = async <T>(text: string, run: () => Promise<T>) => {
+    if (inFlight === 0) wave += 1;
+    inFlight += 1;
+    statements.push({ text: text.replace(/\s+/g, ' ').trim(), wave });
+    try {
+      await new Promise((resolve) => setImmediate(resolve));
+      return await run();
+    } finally {
+      inFlight -= 1;
+    }
+  };
+  const waveOf = (fragment: string) =>
+    statements.find((statement) => statement.text.includes(fragment))?.wave;
+  return { record, stats: () => ({ waveOf, waves: wave }) };
+}
+
+function openSearchDatabase() {
+  return openConformanceDb([
     ...MULTIPLAYER_TABLES,
     ...SPACES_TABLES,
     ...PROFILE_TABLES,
@@ -46,6 +67,10 @@ async function findInWaves() {
     matchmakingRequests,
     matchmakingWaiting,
   ]);
+}
+
+async function findInWaves(rematch = false) {
+  const db = await openSearchDatabase();
   try {
     await reconcileOutbox(db);
     const env = {
@@ -55,20 +80,14 @@ async function findInWaves() {
     await db.run(
       sql`INSERT INTO spaces (id, host_id, host_member_id) VALUES ('space', ${env.actorId}, ${env.actorId})`
     );
-    const statements: Statement[] = [];
-    let inFlight = 0;
-    let wave = 0;
-    const record = async <T>(text: string, run: () => Promise<T>) => {
-      if (inFlight === 0) wave += 1;
-      inFlight += 1;
-      statements.push({ text: text.replace(/\s+/g, ' ').trim(), wave });
-      try {
-        await new Promise((resolve) => setImmediate(resolve));
-        return await run();
-      } finally {
-        inFlight -= 1;
-      }
-    };
+    if (rematch) {
+      await db.run(sql`INSERT INTO chess_multiplayer_games
+      (id, white_id, black_id, fen, pgn, revision, turn, outcome, reason, rematch_offer_by)
+      VALUES ('drawn', 'opponent', ${env.actorId}, 'position', 'e4 e5', 2, 'white', 'draw', 'agreement', 'opponent')`);
+      await db.run(sql`INSERT INTO chess_multiplayer_players
+      (id, owner_id, game_id) VALUES ('seat', ${env.actorId}, 'drawn')`);
+    }
+    const { record, stats } = roundTrips();
     await db.transaction(async (tx) =>
       findOpponentMutation.run(
         {
@@ -85,9 +104,15 @@ async function findInWaves() {
         }
       )
     );
-    const waveOf = (fragment: string) =>
-      statements.find((statement) => statement.text.includes(fragment))?.wave;
-    return { waveOf, waves: wave };
+    const games = await db.query(
+      sql<{
+        payload: string;
+      }>`SELECT payload FROM outbox_events WHERE type = ${MultiplayerGameChanged.type}`
+    );
+    return {
+      ...stats(),
+      publications: games.map((row) => JSON.parse(row.payload)),
+    };
   } finally {
     await db.disconnect();
   }
@@ -104,4 +129,17 @@ test('a search reads its permission, waiting and space checks and live games in 
 
 test('a search needs no more than thirteen round trips', async () => {
   expect((await findInWaves()).waves).toBeLessThanOrEqual(13);
+});
+
+test('searching again publishes the cleared rematch offer at the same move number', async () => {
+  const { publications } = await findInWaves(true);
+  expect(publications).toMatchObject([
+    {
+      id: 'drawn',
+      revision: 2,
+      outcome: 'draw',
+      rematch_offer_by: '',
+      rematch_votes: null,
+    },
+  ]);
 });

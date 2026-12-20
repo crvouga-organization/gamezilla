@@ -1,4 +1,5 @@
 import { posix } from 'node:path';
+import ts from 'typescript';
 import {
   BANNED_CATCH_ALL_STEMS,
   SRP_THRESHOLDS,
@@ -7,9 +8,6 @@ import {
   type SrpPackageInput,
   type SrpSourceFile,
 } from './rules';
-
-const RELATIVE_IMPORT_RE =
-  /(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?['"](\.[^'"]+)['"]/g;
 
 const TEST_FILE_RE = /(?:^tests\/|\.test\.[cm]?[jt]sx?$|\.stories\.tsx?$)/;
 const CODE_DIR_RE = /^(?:src|scripts)\//;
@@ -121,9 +119,9 @@ function buildImportGraph(
   for (const file of files) {
     const fromKey = keyByPath.get(file.path);
     if (fromKey === undefined) continue;
-    for (const match of file.text.matchAll(RELATIVE_IMPORT_RE)) {
-      const specifier = match[1];
-      if (specifier === undefined) continue;
+    const { importedFiles } = ts.preProcessFile(file.text, true, true);
+    for (const { fileName: specifier } of importedFiles) {
+      if (!specifier.startsWith('.')) continue;
       const toKey = resolveRelativeTarget(file.path, specifier, knownKeys);
       if (toKey === undefined || toKey === fromKey) continue;
       adjacency.get(fromKey)?.add(toKey);

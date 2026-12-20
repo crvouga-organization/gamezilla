@@ -4,7 +4,10 @@ import {
   isSquare,
   squareFromIndex,
 } from '@pkgs/chess-board-core-shared-ts/geometry';
-import { chessBoardSquareTestId } from '@pkgs/chess-board-core-shared-ts/probe';
+import {
+  chessBoardPromotionTestId,
+  chessBoardSquareTestId,
+} from '@pkgs/chess-board-core-shared-ts/probe';
 import {
   PUZZLE_HINT_LABEL,
   readPuzzleSolutionLabel,
@@ -104,6 +107,10 @@ function hinted(): Solver {
       const start = await squarePosition(ui, from);
       const end = await squarePosition(ui, to);
       await ui.get(Handles.chessPuzzleBoard).drag(start, end);
+      if (to[1] === '1' || to[1] === '8') {
+        const queen = chessBoardPromotionTestId(Handles.chessPuzzleBoard, 'q');
+        if (await ui.get(queen).isVisible()) await tap(ui, queen);
+      }
     },
   };
 }

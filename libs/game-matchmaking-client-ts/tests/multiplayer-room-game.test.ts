@@ -136,3 +136,14 @@ test('an old room cannot reopen an aborted game at the same move revision', () =
     matchingMultiplayerRoomGame(current, liveRoom(current.id, 0))
   ).toBeNull();
 });
+
+test('late room snapshots cannot reopen a settled result at the same move number', () => {
+  const room = liveRoom('match', 2);
+  for (const outcome of ['white', 'black', 'aborted', 'draw'] as const) {
+    const saved = { id: room.id, revision: room.revision, outcome };
+    expect(matchingMultiplayerRoomGame(saved, room)).toBeNull();
+    const finished = { ...room, outcome };
+    expect(matchingMultiplayerRoomGame(saved, finished)).toBe(finished);
+    expect(matchingMultiplayerRoomGame(room, finished)).toBe(finished);
+  }
+});
