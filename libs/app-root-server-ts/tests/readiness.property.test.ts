@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import type { ReadinessBody } from '@libs/app-root-server-ts/health-route';
 import {
   createHealthApp,
@@ -6,7 +6,10 @@ import {
   READINESS_CHECK_TIMEOUT_MS,
   readiness,
 } from '@libs/app-root-server-ts/health-route';
-import { readinessWithDatabase } from '@libs/app-root-server-ts/readiness';
+import {
+  READINESS_HEDGE_AFTER_MS,
+  readinessWithDatabase,
+} from '@libs/app-root-server-ts/readiness';
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
@@ -219,8 +222,7 @@ describe('readinessWithDatabase', () => {
         () => lateOpen.promise
       );
       await Promise.resolve();
-      const nextDue = clock.nextDueAt();
-      if (nextDue !== null) clock.set(nextDue);
+      clock.set(1_000_000 + READINESS_CHECK_TIMEOUT_MS);
       const body = await pending;
       expect(body.status).toBe('fail');
       expect(body.checks['postgres:responseTime']?.[0]?.output).toContain(
@@ -235,9 +237,74 @@ describe('readinessWithDatabase', () => {
       });
       await Promise.resolve();
       await Promise.resolve();
-      expect(released).toBe(1);
+      expect(released).toBe(2);
     } finally {
       await db.disconnect();
     }
+  });
+});
+
+type Handle = { readonly db: SqlClient; readonly release: () => void };
+
+async function settleMicrotasks(): Promise<void> {
+  for (let tick = 0; tick < 4; tick += 1) await Promise.resolve();
+}
+
+describe('readinessWithDatabase hedging', () => {
+  let db: SqlClient;
+  beforeEach(async () => {
+    db = SqlClientImplBunSqlite.open(':memory:');
+    await db.connect();
+  });
+  afterEach(async () => {
+    await db.disconnect();
+  });
+
+  test('races a second connection when the first stalls and releases the loser', async () => {
+    const { clock, timers } = createHarnessClock({ startMs: 1_000_000 });
+    const stalled = Promise.withResolvers<Handle>();
+    const released: string[] = [];
+    let opens = 0;
+    const pending = readinessWithDatabase({ clock, timers }, () => {
+      opens += 1;
+      if (opens === 1) return stalled.promise;
+      return Promise.resolve({ db, release: () => released.push('hedge') });
+    });
+    await settleMicrotasks();
+    expect(opens).toBe(1);
+    clock.set(1_000_000 + READINESS_HEDGE_AFTER_MS);
+    const body = await pending;
+    expect(opens).toBe(2);
+    expect(body.status).toBe('pass');
+    expect(released).toEqual(['hedge']);
+    stalled.resolve({ db, release: () => released.push('stalled') });
+    await settleMicrotasks();
+    expect(released).toEqual(['hedge', 'stalled']);
+  });
+
+  test('does not open a second connection when the first answers promptly', async () => {
+    const { clock, timers } = createHarnessClock({ startMs: 1_000_000 });
+    let opens = 0;
+    const body = await readinessWithDatabase({ clock, timers }, () => {
+      opens += 1;
+      return Promise.resolve({ db, release: () => undefined });
+    });
+    expect(body.status).toBe('pass');
+    expect(opens).toBe(1);
+    expect(clock.nextDueAt()).toBeNull();
+  });
+
+  test('retries once at once when the first connection fails, then reports the failure', async () => {
+    const { clock, timers } = createHarnessClock({ startMs: 1_000_000 });
+    let opens = 0;
+    const body = await readinessWithDatabase({ clock, timers }, () => {
+      opens += 1;
+      return Promise.reject(new Error('This socket has been closed'));
+    });
+    expect(opens).toBe(2);
+    expect(body.status).toBe('fail');
+    expect(body.checks['postgres:responseTime']?.[0]?.output).toBe(
+      'postgres connection failed'
+    );
   });
 });

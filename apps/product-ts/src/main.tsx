@@ -22,6 +22,7 @@ import './polyfill-entry';
 import { replayOnReplacement } from './replay-cold-action';
 
 const POST_REVEAL_IDLE_MS = 60_000;
+const UI_AGENT_AFTER_READY_MS = 100;
 
 const root = document.getElementById('root');
 assert.ok(root !== null, 'root element is missing');
@@ -35,12 +36,30 @@ const fullRuntime = deferredModule(() => import('./full-browser-runtime'));
 
 function createAfterRevealLoader() {
   let revealed = false;
+  let revealDue = false;
+  let productReady = false;
   let disposed = false;
+  let timer: unknown;
   let waiters: (() => void)[] = [];
   const flush = (): void => {
+    timer = undefined;
     if (disposed || revealed) return;
     revealed = true;
     for (const notify of waiters.splice(0)) notify();
+  };
+  const scheduleFlush = (): void => {
+    if (disposed || revealed || !revealDue || !productReady) return;
+    if (timer !== undefined) return;
+    timer = wallTimers.setTimeout(flush, UI_AGENT_AFTER_READY_MS);
+  };
+  const onProductReady = (): void => {
+    productReady = true;
+    scheduleFlush();
+  };
+  document.addEventListener('product-ready', onProductReady, { once: true });
+  const requestFlush = (): void => {
+    revealDue = true;
+    scheduleFlush();
   };
   const deferUiAgent = <T,>(load: () => Promise<T>) =>
     deferredModule(
@@ -56,9 +75,14 @@ function createAfterRevealLoader() {
     );
   const dispose = (): void => {
     disposed = true;
+    document.removeEventListener('product-ready', onProductReady);
+    if (timer !== undefined) {
+      wallTimers.clearTimeout(timer);
+      timer = undefined;
+    }
     waiters = [];
   };
-  return { flush, deferUiAgent, dispose };
+  return { flush: requestFlush, deferUiAgent, dispose };
 }
 
 function createBrowserAnimationFramePort(): ColdSpacesShellProps['frame'] {

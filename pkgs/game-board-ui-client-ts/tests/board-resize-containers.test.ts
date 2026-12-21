@@ -1,0 +1,34 @@
+import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+test('quoridor and word-tile boards size cells from one board container rather than per-cell CSS containers', () => {
+  const quoridorCss = readFileSync(
+    join(
+      import.meta.dirname,
+      '../src/cell-grid-board/cell-grid-board-quoridor.module.css'
+    ),
+    'utf8'
+  );
+  const wordTilesCss = readFileSync(
+    join(
+      import.meta.dirname,
+      '../src/word-tile-board/word-tile-board.module.css'
+    ),
+    'utf8'
+  );
+
+  expect(quoridorCss).toMatch(
+    /\.board\[data-board-theme="quoridor"\]\s*\{[^}]*container-type:\s*inline-size;/
+  );
+  expect(quoridorCss).not.toMatch(
+    /\[data-cell\]\s*\{[^}]*container-type:\s*inline-size;/
+  );
+
+  expect(wordTilesCss).toMatch(
+    /\.board\s*\{[^}]*container-type:\s*inline-size;/
+  );
+  expect(wordTilesCss).not.toMatch(
+    /\.cell[^{]*\{[^}]*container-type:\s*inline-size;/
+  );
+});
