@@ -369,9 +369,7 @@ test('a cached confirmed-empty record renders its empty states, not a loader and
   const db = SqlClientImplBunSqlite.openMemory();
   await downloadOnce(db, EMPTY);
   const { view, sightings, engine } = await renderWhileOffline(db);
-  expect(view.getByTestId('profile-matches-finished').textContent).toContain(
-    '0'
-  );
+  expect(view.queryByTestId('profile-matches-finished')).toBeNull();
   expect(view.getByTestId('profile-match-activity-empty')).toBeDefined();
   expect(view.getByTestId('profile-leaderboard-empty')).toBeDefined();
   expect(sightings).toEqual([]);

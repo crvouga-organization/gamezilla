@@ -106,10 +106,27 @@ function ActionButton(props: {
   );
 }
 
+function destructive(node: unknown): boolean {
+  return (
+    node instanceof Element &&
+    (node.matches('[data-intent="danger"]') ||
+      node.querySelector('[data-intent="danger"]') !== null)
+  );
+}
+
+export function destructiveLast<T>(nodes: readonly T[]): T[] {
+  return [
+    ...nodes.filter((node) => !destructive(node)),
+    ...nodes.filter(destructive),
+  ];
+}
+
 /**
  * `GameActionBar` -- what a person can do in the game right now, as one
  * wrapping row of buttons: the game's own actions (`items`) and then the
- * frame's commands (`children`: resign, offer a draw). Secondary (outlined)
+ * frame's commands (`children`: resign, offer a draw). A destructive command
+ * (`intent="danger"`: resign, cancel the game) always comes last, after every
+ * helper, whatever order the caller wrote. Secondary (outlined)
  * by default; `emphasis: 'primary'` for the one next step; `pressed` makes an
  * item a tool toggle (`aria-pressed`), so the chosen tool is announced, not
  * only colored. No margins of its own, so it sits in a sticky footer as well
@@ -130,6 +147,7 @@ function ActionButton(props: {
  */
 export function GameActionBar(props: GameActionBarProps): JSX.Element {
   const commands = createScreenSlot(() => props.children);
+  const ordered = createMemo(() => destructiveLast(commands.content.toArray()));
   const items = createMemo(
     () => new Map(props.items.map((item) => [item.id, item]))
   );
@@ -148,7 +166,7 @@ export function GameActionBar(props: GameActionBarProps): JSX.Element {
         <For each={ids()}>
           {(id) => <ActionButton item={items().get(id)} />}
         </For>
-        <Show when={commands.present()}>{commands.content()}</Show>
+        <Show when={commands.present()}>{ordered()}</Show>
       </div>
     </Show>
   );

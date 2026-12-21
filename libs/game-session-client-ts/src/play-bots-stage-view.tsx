@@ -13,6 +13,7 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { FrameGameMenu, useBarFacts } from './game-frame-commands-view';
+import { showPlayers } from './game-frame-stage';
 import {
   FrameStageConditionLine,
   FrameStatusView,
@@ -153,6 +154,12 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
   );
 }
 
+function unseatedBot(session: Props): string | null {
+  if (showPlayers(session)) return null;
+  const bot = session.table.others.find((seat) => seat.holder.kind === 'bot');
+  return bot?.plainName ?? null;
+}
+
 /**
  * Play Bots' board. The opponent is a bot, so there is no draw to offer
  * and nobody else watches the table.
@@ -163,7 +170,12 @@ export function PlayBotsStagePlace(props: {
   return (
     <GameSessionBoardLayout
       session={props.session}
-      facts={<SessionTerms status={props.session.status} />}
+      facts={
+        <SessionTerms
+          status={props.session.status}
+          opponent={unseatedBot(props.session)}
+        />
+      }
       turnExplained={companionExplainsTurn(props.session)}
       statusLine={
         <Show

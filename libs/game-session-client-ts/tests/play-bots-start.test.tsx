@@ -116,6 +116,15 @@ function botBoardPreparation(): void {
     fireEvent.click(screen.getByTestId('game-session-start'));
     expect(calls).toEqual(['shuffle', 'start']);
   });
+  test('the setup board sits in the lobby as a private setup, which gives it the wide measure', () => {
+    mountBots(() =>
+      entryProps({ quickStart: false, setupBoard: 'Your fleet' })
+    );
+    const place = screen
+      .getByText('Your fleet')
+      .closest('[data-place="private-setup"]');
+    expect(place?.closest('[data-component="GameLobbyScreen"]')).not.toBeNull();
+  });
   test('removing a ship disables start without hiding the board', () => {
     mountBots(() =>
       entryProps({

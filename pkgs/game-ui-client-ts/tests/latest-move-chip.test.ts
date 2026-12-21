@@ -1,0 +1,34 @@
+import { expect, test } from 'bun:test';
+import { join } from 'node:path';
+
+const read = (...path: string[]) =>
+  Bun.file(join(import.meta.dir, '..', 'src', ...path)).text();
+
+const [stage, rail, moves] = await Promise.all([
+  read('game-session-layout', 'fixed-stage.module.css'),
+  read('game-session-layout', 'side-rail.module.css'),
+  read('game-move-list', 'game-move-list.module.css'),
+]);
+
+test('a phone status line takes the room its words need and leaves the rest to the latest move', () => {
+  for (const css of [stage, rail]) {
+    const status =
+      /\[data-has-history="true"\][^{]*\{[\s\S]*?& > \.status \{([^}]*)\}/.exec(
+        css
+      );
+    expect(status?.[1]).toContain('flex: 0 1 auto');
+    expect(status?.[1]).toContain('max-width: 60%');
+  }
+});
+
+test('the latest move drops its number whole before its words are cut', () => {
+  const body =
+    moves
+      .split('.turn[data-current-turn="true"] {')
+      .find((rule) => rule.includes('flex-flow')) ?? '';
+  expect(body).toContain('flex-flow: row-reverse wrap');
+  expect(body).toContain('max-inline-size: 100cqi');
+  expect(body).toContain('overflow: clip');
+  expect(body).toMatch(/& > \.number \{\s*order: var\(--move-columns\);/);
+  expect(moves).toContain('container: move-strip / inline-size');
+});

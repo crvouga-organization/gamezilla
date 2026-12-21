@@ -7,7 +7,7 @@ const css = await Bun.file(
     '..',
     'src',
     'game-session-layout',
-    'side-rail.module.css'
+    'stage-glance.module.css'
   )
 ).text();
 

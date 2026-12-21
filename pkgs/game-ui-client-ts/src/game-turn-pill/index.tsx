@@ -4,7 +4,9 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { type Participant, Side } from '../game-seat-swatch/index';
+import glance from '../game-session-layout/stage-glance.module.css';
 import styles from '../game-ui.module.css';
+import { createLineFit } from './tight-line';
 
 export type GameTurnPillTone = 'neutral' | 'success' | 'warning';
 
@@ -66,6 +68,7 @@ function PillWords(
   const plain = (): boolean => props.look === 'plain';
   const value = createMemo(() => said(props));
   const words = createMemo(() => ({ said: value(), wording: props.wording }));
+  const fit = createLineFit();
   return (
     <div
       class={`${styles['turnWords']} box min-w-0`}
@@ -78,15 +81,15 @@ function PillWords(
       <Show when={words()} keyed>
         {(shown) => (
           <div
+            ref={fit}
             data-turn-pill-line="title"
             class={[
               'text',
               {
                 textLabel: !plain(),
                 textCaption: plain(),
-                'text-text': plain() && props.yours,
                 'text-text-secondary': plain() && !props.yours,
-                'text-on-primary-soft': props.yours && !plain(),
+                'text-on-primary-soft': props.yours,
               },
             ]}
           >
@@ -110,10 +113,11 @@ function PillWords(
  * `GameTurnPill` -- the one line that says where the game stands: whose
  * turn, or how it ended. One per game, between the board and the person's
  * own strip. The words sit in a round pill: the soft tint (`tintSubtle` under
- * `onPrimarySoft`) when it is the viewer's turn (`emphasis="yours"`), the
- * sunken well otherwise; `look="plain"` drops the well for a quiet line of
- * hint text. A small mark carries an outcome's tone; the words carry the
- * meaning.
+ * `onPrimarySoft`, ringed in the tint) when it is the viewer's turn
+ * (`emphasis="yours"`), the sunken well otherwise; `look="plain"` drops the
+ * well for a quiet line of hint text, but never the viewer's pill, so "your
+ * turn" has a shape as well as words on every screen. A small mark carries
+ * an outcome's tone; the words carry the meaning.
  *
  * With `spokenOnly` the seats carry the turn and the words are for a
  * listener only.
@@ -210,8 +214,9 @@ function ShownPill(props: GameTurnPillProps): JSX.Element {
         data-turn-pill-surface=""
         class={[
           `${styles['turnPill']} rounded-full`,
+          yours() ? glance['yours'] : undefined,
           {
-            'bg-tint-subtle': yours() && !plain(),
+            'bg-tint-subtle': yours(),
             'bg-surface-muted': !yours() && !plain(),
           },
         ]}

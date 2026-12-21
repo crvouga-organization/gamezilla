@@ -167,7 +167,7 @@ export const FindFails: Story = {
     const toast = await within(canvasElement.ownerDocument.body).findByTestId(
       'toast'
     );
-    await expect(toast).toHaveTextContent("Couldn't do that");
+    await expect(toast).toHaveTextContent("Couldn't start the search.");
     await expect(within(toast).getByTestId('toast-retry')).toBeVisible();
     await expect(canvas.getByTestId('multiplayer-find')).toBeEnabled();
   },

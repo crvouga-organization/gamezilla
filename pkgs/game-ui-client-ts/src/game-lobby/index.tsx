@@ -26,7 +26,7 @@ export type GameModeFact = {
 };
 
 export type GameModeCardProps = {
-  /** The mode, above the game's name (`Game session`, `Ranked match`). */
+  /** The mode, above the game's name (`Game session`, `Rated match`). */
   eyebrow: JSX.Element;
   /** The game's name: the screen's `h1`. */
   title: JSX.Element;
@@ -371,4 +371,21 @@ export function GameSetupDetails(props: {
       </Show>
     </>
   );
+}
+
+/**
+ * `GameLobbySetupBoard` -- where the person arranges their own private setup
+ * (a fleet, a hand) before the game. A menu-width lobby that holds one widens
+ * on a wide window so the setup board has room, and the board can tell it is
+ * being arranged rather than played.
+ *
+ * @example
+ * ```tsx
+ * <GameLobbySetupBoard>{setupBoard}</GameLobbySetupBoard>
+ * ```
+ */
+export function GameLobbySetupBoard(props: {
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return <div data-place="private-setup">{props.children}</div>;
 }

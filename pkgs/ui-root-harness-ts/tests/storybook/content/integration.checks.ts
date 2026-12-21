@@ -91,7 +91,10 @@ for (const width of [390, 768, 1440]) {
     page,
   }) => {
     await open(page, 'screens-matchmaking-home--find-fails', width);
-    const retry = await expectReadableRetryToast(page, "Couldn't do that");
+    const retry = await expectReadableRetryToast(
+      page,
+      "Couldn't start the search."
+    );
     await expect(retry).toBeEnabled();
   });
 

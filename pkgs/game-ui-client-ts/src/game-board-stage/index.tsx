@@ -9,6 +9,7 @@ import precision from '../game-screen/game-screen.module.css';
 import { GameStageOverlayFrame } from '../game-stage-overlay/index';
 import styles from '../game-ui.module.css';
 import { GameBoardPreviewContext } from './board-presentation';
+import { BoardRefusalDesk, createBoardRefusals } from './board-refusal';
 import componentStyles from './game-board-stage.module.css';
 import { createStageRoomFit } from './room-fit';
 import { createCompositeFit, createViewportSquareFit } from './viewport-fit';
@@ -17,6 +18,7 @@ export {
   GameBoardPreviewContext,
   useGameBoardPreview,
 } from './board-presentation';
+export { BoardRefusal } from './board-refusal';
 
 export type GameBoardStageProps = {
   /** Number of participants in the game, including the viewer's seat. */
@@ -34,6 +36,7 @@ export type GameBoardStageProps = {
   /**
    * A short reason for the last move, drawn on the board. It takes no
    * space, so the board stays where it was, and it is not an alert card.
+   * A board's own `BoardRefusal` is drawn here too, when this is empty.
    */
   feedback?: JSX.Element | undefined;
   /** A thumbnail of the board, before there is play to show. */
@@ -152,6 +155,42 @@ function PlayerRegion(props: { children: JSX.Element }) {
   );
 }
 
+function BoardFeedback(props: {
+  feedback: ReturnType<typeof createScreenSlot>;
+  refusal: () => string | null;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.feedback.present()}
+      fallback={
+        <Show when={props.refusal()}>
+          {(reason) => (
+            <div
+              class={`${componentStyles['feedback']} text textCaption`}
+              role="status"
+              data-game-board-feedback=""
+              data-board-refusal=""
+            >
+              {reason()}
+            </div>
+          )}
+        </Show>
+      }
+    >
+      <div class={componentStyles['feedback']} data-game-board-feedback="">
+        {props.feedback.content()}
+      </div>
+      <Show when={props.refusal()}>
+        {(reason) => (
+          <p class="sr-only" role="status" data-board-refusal="">
+            {reason()}
+          </p>
+        )}
+      </Show>
+    </Show>
+  );
+}
+
 function BoardRegion(props: {
   surface: (element: HTMLDivElement) => void;
   content: (element: HTMLDivElement) => void;
@@ -160,12 +199,15 @@ function BoardRegion(props: {
   feedback: ReturnType<typeof createScreenSlot>;
   children: JSX.Element;
 }): JSX.Element {
+  const refusals = createBoardRefusals();
+  const refused = (): boolean =>
+    props.feedback.present() || refusals.reason() !== null;
   return (
     <div
       ref={props.surface}
       class={`${styles['board']} ${componentStyles['region']}`}
       data-game-board
-      data-has-feedback={props.feedback.present() ? 'true' : undefined}
+      data-has-feedback={refused() ? 'true' : undefined}
     >
       <div
         ref={props.content}
@@ -176,7 +218,9 @@ function BoardRegion(props: {
         data-game-board-content
       >
         <GameBoardPreviewContext value={props.preview}>
-          {props.children}
+          <BoardRefusalDesk value={refusals.desk}>
+            {props.children}
+          </BoardRefusalDesk>
         </GameBoardPreviewContext>
         <Show when={props.overlay.present()}>
           <GameStageOverlayFrame>
@@ -184,11 +228,7 @@ function BoardRegion(props: {
           </GameStageOverlayFrame>
         </Show>
       </div>
-      <Show when={props.feedback.present()}>
-        <div class={componentStyles['feedback']} data-game-board-feedback="">
-          {props.feedback.content()}
-        </div>
-      </Show>
+      <BoardFeedback feedback={props.feedback} refusal={refusals.reason} />
     </div>
   );
 }

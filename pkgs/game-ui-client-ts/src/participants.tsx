@@ -65,8 +65,6 @@ type PlayerProps = ParticipantFacts &
         scope: 'session' | 'match';
         deciding: boolean;
         score: GameSeatStat | null | undefined;
-        /** The score is what the game is played for: its value a size up. */
-        scoreGlance?: boolean | undefined;
         participation: GamePlayerState | null | undefined;
         time: JSX.Element;
       }
@@ -104,7 +102,6 @@ export function Player(props: PlayerProps) {
       tags={props.facts}
       trailing={current()?.time}
       stat={current()?.score}
-      statGlance={current()?.scoreGlance}
       state={current()?.participation}
       active={current()?.deciding}
       onPress={inspect()}

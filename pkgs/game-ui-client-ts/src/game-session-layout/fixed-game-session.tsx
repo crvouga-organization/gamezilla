@@ -37,6 +37,7 @@ import {
 } from './game-result-dialog';
 import layoutStyles from './game-session-layout.module.css';
 import railStyles from './side-rail.module.css';
+import glance from './stage-glance.module.css';
 
 export type GameSessionAllMoves = {
   readonly label: JSX.Element;
@@ -125,7 +126,7 @@ function StageInformation(props: StageInformationProps): JSX.Element {
     history.present() || props.source.allMoves !== undefined;
   return (
     <div
-      class={`${styles['information']} ${railStyles['band']}`}
+      class={`${styles['information']} ${railStyles['band']} ${glance['band']}`}
       data-game-information
       data-has-history={hasHistory() ? 'true' : undefined}
       data-has-status={showStatus() ? 'true' : undefined}
@@ -322,7 +323,7 @@ function SessionContent(content: {
     dialog.open() || props.controlsCovered === true;
   return (
     <div
-      class={`${styles['fixed']} ${layoutStyles['compactFixed']} ${railStyles['railed']}`}
+      class={`${styles['fixed']} ${layoutStyles['compactFixed']} ${railStyles['railed']} ${glance['stage']}`}
       ref={bindElementTargets({ measureTarget: content.target })}
       data-game-fixed="true"
       data-bottom-actions={

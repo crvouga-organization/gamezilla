@@ -7,7 +7,7 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import type { WordTilesDraft } from './word-tiles-draft';
-import { seatName } from './word-tiles-panels';
+import { playerName } from './word-tiles-panels';
 import { ScoringReview } from './word-tiles-scoring-review';
 
 export function completedReplay(draft: WordTilesDraft): boolean {
@@ -79,7 +79,7 @@ export function FinalScoring(props: { readonly game: Game }): JSX.Element {
                 <Narrative purpose="body">
                   {row.seat === viewerSeat(props.game)
                     ? t`You`
-                    : seatName(row.seat)}
+                    : playerName(props.game.draft.props.seats, row.seat)}
                   {' · '}
                   {settlement(row)}
                 </Narrative>
@@ -89,6 +89,7 @@ export function FinalScoring(props: { readonly game: Game }): JSX.Element {
           <ScoringReview
             final={props.game.position}
             completedReplay={completedReplay(props.game.draft)}
+            seats={props.game.draft.props.seats}
             playedMoves={props.game.draft.props.playedMoves}
             lexicon={props.game.draft.lexicon}
             testId={props.game.draft.props.testId}

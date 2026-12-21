@@ -1,9 +1,19 @@
 import { WORD_TILES_SEATS } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
 import { t } from '@lingui/core/macro';
 import { WordProspect } from '@pkgs/game-board-ui-client-ts/letters';
+import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 
 import type { JSX } from '@solidjs/web';
 import type { WordTilesPreview } from './word-tiles-preview';
+
+export function playerName(
+  seats: GameBoardProps['seats'],
+  seat: number
+): string {
+  const side = WORD_TILES_SEATS[seat];
+  const name = seats?.find((entry) => entry.side === side)?.name?.trim();
+  return name === undefined || name === '' ? seatName(seat) : name;
+}
 
 export function seatName(seat: number): string {
   const side = WORD_TILES_SEATS[seat];

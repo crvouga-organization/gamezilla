@@ -39,7 +39,7 @@ export default function GameSearchStageExample(
           </GameLobbyDock>
         }
       >
-        <GameModeCard eyebrow="Ranked match · Rated" title="Connect Four" />
+        <GameModeCard eyebrow="Rated match · Untimed" title="Connect Four" />
         <GameSearchStage
           motif="discs"
           title={props.offline ? 'Offline' : 'Searching…'}

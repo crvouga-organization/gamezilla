@@ -204,41 +204,10 @@
     flex-wrap: nowrap;
     height: 2.75rem;
     & > .status {
-      flex: 1 1 0;
+      flex: 0 1 auto;
+      max-width: 60%;
       height: 100%;
       font-size: var(--ui-text-caption-size);
-    }
-    & [data-turn-pill],
-    & [data-turn-pill-surface],
-    & [data-turn-pill-body] {
-      position: static;
-      flex: 1 1 auto;
-      align-self: stretch;
-      translate: none;
-      min-height: 0;
-      padding: 0;
-      background: transparent;
-      box-shadow: none;
-    }
-    & [data-turn-pill-words] > [data-turn-pill-line] {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
-      font-size: var(--ui-text-caption-size);
-      line-height: 1.3;
-    }
-    &
-      [data-turn-pill]
-      :is(
-        [data-turn-pill-surface],
-        [data-turn-pill-body],
-        [data-turn-pill-words],
-        [data-turn-pill-line]:not(:only-child),
-        [data-turn-pill-trailing]
-      ) {
-      overflow: hidden;
-      white-space: nowrap;
     }
     & > .strip {
       flex: 1 1 0;
@@ -283,6 +252,7 @@
 }
 .commands[inert] {
   pointer-events: none;
+  visibility: hidden;
 }
 
 .companion {

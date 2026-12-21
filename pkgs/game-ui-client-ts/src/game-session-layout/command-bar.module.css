@@ -103,6 +103,11 @@
     width: 100%;
     justify-content: center;
   }
+  &
+    :global(.btn):not([data-intent="danger"])
+    + :global(.btn[data-intent="danger"]) {
+    margin-inline-start: var(--ui-space-4);
+  }
   & :global(.btn) > span > div {
     flex-direction: column;
     gap: var(--ui-space-xs);

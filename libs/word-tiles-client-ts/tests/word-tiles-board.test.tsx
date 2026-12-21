@@ -12,6 +12,7 @@ import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render'
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { VisitSession } from '@pkgs/space-ui-client-ts/testing';
+import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
@@ -20,7 +21,12 @@ import { createSignal, flush } from 'solid-js';
 
 const START = encodePosition(newPosition(2, 'enable1.90ef7a729517'));
 
-function board(hand: string | null, interactive = true, position = START) {
+function board(
+  hand: string | null,
+  interactive = true,
+  position = START,
+  seats?: GameBoardProps['seats']
+) {
   const [following, setFollowing] = createSignal(false);
   const actions: string[] = [];
   const { clock, timers } = createHarnessClock();
@@ -31,6 +37,7 @@ function board(hand: string | null, interactive = true, position = START) {
           <VisitSession access={following() ? 'following' : 'active'}>
             <WordTilesBoard
               position={position}
+              seats={seats}
               orientation="white"
               interactive={interactive}
               sound={false}
@@ -231,6 +238,20 @@ test('literal CAT rack keeps primary exposed and secondary tools discoverable wi
   fireEvent.keyDown(view.getByTestId('wt-redo'), { key: 'Escape' });
   expect(more.getAttribute('aria-expanded')).toBe('false');
   expect(document.activeElement).toBe(more);
+});
+
+test('the blank summary names the players the table names', () => {
+  const { view } = board('11,0,82,98,25,77,69', true, START, [
+    { side: 'white', name: 'avery' },
+    { side: 'black', name: 'jordan_plays' },
+  ]);
+  fireEvent.click(view.getByTestId('wt-rack-11'));
+  fireEvent.click(view.getByTestId('wt-cell-g8'));
+  fireEvent.click(view.getByTestId('wt-rack-98'));
+  fireEvent.click(view.getByTestId('wt-cell-h8'));
+  expect(view.getByTestId('wt-blank-context').textContent).toContain(
+    'Scores: avery 0, jordan_plays 0'
+  );
 });
 
 test('opening match h8 blank keeps scores and neighbors, cancels only the blank and restores focus', () => {

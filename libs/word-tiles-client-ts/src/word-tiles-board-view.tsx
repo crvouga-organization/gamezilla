@@ -36,7 +36,7 @@ import { useMoveConfirmation } from './word-tiles-confirmation';
 import { createWordTilesDraft, type WordTilesDraft } from './word-tiles-draft';
 import { suggestedPlacement, WordTilesDrill } from './word-tiles-drill';
 import { completedReplay, FinalScoring } from './word-tiles-final-scoring';
-import { seatName, WordTilesPreviewPanel } from './word-tiles-panels';
+import { playerName, WordTilesPreviewPanel } from './word-tiles-panels';
 import {
   bonusLabels,
   confirmMoves,
@@ -317,7 +317,10 @@ function DraftControls(props: {
             cells={props.cells()}
             index={props.draft.candidate().blankAt ?? 0}
             summary={t`Scores: ${props.position.scores
-              .map((score, index) => `${seatName(index)} ${score}`)
+              .map(
+                (score, index) =>
+                  `${playerName(props.draft.props.seats, index)} ${score}`
+              )
               .join(', ')}`}
             onCancel={() =>
               props.draft.update((c) =>

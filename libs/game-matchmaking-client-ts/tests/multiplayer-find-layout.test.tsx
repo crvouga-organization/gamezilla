@@ -24,7 +24,7 @@ test('a game with clock choices shows every clock inline, the chosen one pressed
       .getAttribute('aria-pressed')
   ).toBe('true');
   expect(screen.getByTestId('multiplayer-find-rated').textContent).toBe(
-    'Rated'
+    'Rated match'
   );
   // regression: matchmaking-clock-said-twice
   expect(screen.queryByTestId('multiplayer-find-clock')).toBeNull();
@@ -52,7 +52,8 @@ test('what is played opens the screen as one compact card, and the one command i
     expect(conditions.querySelector('dl')).toBeNull();
     expect(conditions.querySelector('[aria-hidden="true"]')).toBeNull();
     expect(conditions.querySelector('h1')?.textContent).toBe('Connect Four');
-    expect(conditions.textContent).toContain('Ranked match\u00a0· Rated');
+    expect(conditions.textContent).toContain('Rated match');
+    expect(conditions.textContent).not.toContain('Ranked');
     expect(conditions.textContent).toContain('Four in a row wins.');
     expect(screen.getByTestId('multiplayer-find-clock').textContent).toBe(
       'Untimed'

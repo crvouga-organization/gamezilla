@@ -209,6 +209,9 @@
   width: 100%;
   max-width: var(--ui-max-width-space);
 }
+.screen[data-measure="menu"]:has([data-place="private-setup"]) {
+  max-width: var(--ui-max-width-space);
+}
 
 .details {
   display: flex;

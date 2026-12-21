@@ -70,15 +70,14 @@ export function GameSeatStatValue(props: {
 
 /**
  * A seat's figure on one line, its label before its value (`Wins 3`), for
- * a compact chip whose width belongs to the player's name. `glance` draws
- * the value a size up in the body ink, for a game played for its score: the
- * number reads from across the table and the line keeps its height.
+ * a compact chip whose width belongs to the player's name. The value is a
+ * size up in the body ink, so a score reads from across the table, and the
+ * line keeps its height.
  */
 export function GameSeatStatInline(props: {
   stat: GameSeatStat;
   /** Ink of the soft tint when the seat is the active one. */
   active: boolean;
-  glance?: boolean | undefined;
 }): JSX.Element {
   return (
     <span
@@ -86,15 +85,14 @@ export function GameSeatStatInline(props: {
         'text textCaption whitespace-nowrap',
         { 'text-on-primary-soft': props.active },
       ]}
-      data-glance={props.glance === true ? 'true' : undefined}
       {...dataAttrs({ component: 'GameSeatStat', value: props.stat.value })}
     >
       {props.stat.label}{' '}
       <span
         class={[
           'textNumeral',
-          props.glance === true ? styles['seatStatGlance'] : 'font-semibold',
-          { 'text-text': props.glance === true && !props.active },
+          styles['seatStatGlance'],
+          { 'text-text': !props.active },
         ]}
       >
         {props.stat.value}

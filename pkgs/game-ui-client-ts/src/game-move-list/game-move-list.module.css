@@ -222,6 +222,25 @@
     overflow: auto hidden;
     scrollbar-width: none;
     padding-inline: var(--ui-space-2);
+    container: move-strip / inline-size;
+  }
+  [data-game-fixed="true"]
+    [data-game-slot="history"]
+    .list[data-layout="table"]
+    .turn[data-current-turn="true"] {
+    flex-flow: row-reverse wrap;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    max-inline-size: 100cqi;
+    block-size: calc(var(--ui-space-8) + 2px);
+    overflow: clip;
+    overflow-clip-margin: var(--ui-space-1);
+    & > .number {
+      order: var(--move-columns);
+    }
+    & > .move {
+      order: calc(var(--move-columns) + 1 - var(--move-column));
+    }
   }
   [data-game-fixed="true"]
     [data-game-slot="history"]

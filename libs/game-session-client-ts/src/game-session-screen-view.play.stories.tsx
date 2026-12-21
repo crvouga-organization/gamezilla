@@ -28,6 +28,7 @@ import {
   YOUR_TURN_RECORD,
 } from './game-frame-story.example';
 import type { FrameCompanion } from './game-frame-view-types';
+import { expectLatestMoveWhole } from './game-session-geometry.example';
 import type { GameSessionScreenViewProps } from './game-session-screen-view';
 import { PlayFriendScreenView } from './play-friend-screen-view';
 
@@ -553,10 +554,13 @@ export const BotGameStopped: Story = {
 /** A game played for points: each seat's score reads at a glance beside its name. */
 export const Scores: Story = { args: SCORES };
 
-/** Moves written as words: the latest move beside the turn line on a phone. */
+/** Moves written as words: the latest move beside the turn line on a phone stays whole; its number drops before its words clip. */
 export const WordyMoves: Story = {
   args: WORDY_MOVES,
   render: (args) => onBoard(MID_GAME_MOVES.slice(0, 6))(args),
+  play: async ({ canvasElement }) => {
+    await expectLatestMoveWhole(canvasElement);
+  },
 };
 
 /** A timed game between two long names: both clocks keep the same place under the name. */

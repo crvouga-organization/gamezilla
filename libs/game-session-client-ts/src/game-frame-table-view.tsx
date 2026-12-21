@@ -105,7 +105,6 @@ export function FrameSeatChipView(props: {
       facts={<ChipSeatTags seat={props.seat} own={props.own === true} />}
       time={<SeatTime seat={props.seat} />}
       score={props.seat.stat}
-      scoreGlance
       participation={props.seat.state}
       deciding={props.seat.deciding}
       inspect={props.seat.onPress}
