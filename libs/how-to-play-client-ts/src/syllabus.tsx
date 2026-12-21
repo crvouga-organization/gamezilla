@@ -25,6 +25,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import type { Classroom } from './classroom';
+import { CourseSettings } from './course-settings';
 import type { GameLesson, LessonStep } from './lesson';
 import {
   completedSkill,
@@ -368,21 +369,51 @@ export function Syllabus(props: {
   room: Classroom;
 }) {
   const { t } = useLingui();
+  const [settingsOpen, setSettingsOpen] = createSignal(false);
   const ready = () => progressReady(props.room);
+  const canOpenSettings = () =>
+    !props.room.watching() && ready() && props.room.reset !== undefined;
   return (
-    <Activity
-      purpose="catalogue"
-      route="game-how-to-play"
-      title={<Trans>How to play {props.title}</Trans>}
-      description={props.summary}
-      dataSet={{ testid: 'game-how-to-play' }}
-    >
-      <Show
-        when={ready()}
-        fallback={<Loading scope="page" caption={t`Loading course progress`} />}
+    <>
+      <Activity
+        purpose="catalogue"
+        route="game-how-to-play"
+        title={<Trans>How to play {props.title}</Trans>}
+        description={props.summary}
+        actions={
+          <Show when={canOpenSettings()}>
+            <Action
+              scope="item"
+              purpose="support"
+              task="preferences"
+              label={t`Settings`}
+              name={t`Course settings`}
+              opens="dialog"
+              run={() => setSettingsOpen(true)}
+              dataSet={{ testid: 'practice-settings' }}
+            />
+          </Show>
+        }
+        dataSet={{ testid: 'game-how-to-play' }}
       >
-        <CourseBody lesson={props.lesson} room={props.room} />
+        <Show
+          when={ready()}
+          fallback={
+            <Loading scope="page" caption={t`Loading course progress`} />
+          }
+        >
+          <CourseBody lesson={props.lesson} room={props.room} />
+        </Show>
+      </Activity>
+      <Show when={canOpenSettings()}>
+        <CourseSettings
+          title={props.title}
+          lesson={props.lesson}
+          room={props.room}
+          open={settingsOpen()}
+          onClose={() => setSettingsOpen(false)}
+        />
       </Show>
-    </Activity>
+    </>
   );
 }

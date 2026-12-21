@@ -111,6 +111,7 @@ type ActivityProps = {
   purpose: ActivityPurpose;
   title: JSX.Element;
   description?: JSX.Element;
+  actions?: JSX.Element | undefined;
   recordId?: string | undefined;
   inDocument?: boolean | undefined;
   /** Override pull-to-refresh, or pass `false` to disable. */
@@ -138,6 +139,7 @@ export function Activity(props: ActivityProps): JSX.Element {
       onRefresh={refresh()}
       title={props.title}
       subtitle={props.description}
+      actions={props.actions}
       dataSet={props.dataSet}
     >
       {props.children}

@@ -2,6 +2,7 @@ import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import {
   completeGameLesson,
   type GameLessonCompletionRow,
+  resetGameLessonProgress,
 } from '@libs/game-session-sub-shared-ts/lesson-completions';
 import type {
   Classroom,
@@ -35,16 +36,14 @@ import { type Accessor, createMemo, createSignal } from 'solid-js';
 
 import { useLessonReview } from './lesson-review';
 
-export function useMyLessonProgress(
-  gameId: Accessor<string>
-): ClassroomProgress {
-  const myId = useMyId();
-  const review = useLessonReview(myId, gameId);
-  const mutations = useMutationClient();
-  const query = createQuery(
-    () =>
-      sql<GameLessonCompletionRow>`SELECT * FROM game_lesson_completions WHERE owner_id = ${myId()} AND game_id = ${gameId()} AND deleted_at IS NULL`
-  );
+function removeId(prev: ReadonlySet<string>, id: string): ReadonlySet<string> {
+  if (!prev.has(id)) return prev;
+  const next = new Set(prev);
+  next.delete(id);
+  return next;
+}
+
+function usePendingLessonIds(myId: Accessor<string>, gameId: Accessor<string>) {
   const [optimistic, setOptimistic] = createSignal<ReadonlySet<string>>(() => {
     gameId();
     myId();
@@ -55,31 +54,57 @@ export function useMyLessonProgress(
     myId();
     return new Set<string>();
   });
+  return {
+    optimistic,
+    failed,
+    markOptimistic: (id: string) => {
+      setOptimistic((prev) => new Set(prev).add(id));
+      setFailed((prev) => removeId(prev, id));
+    },
+    markFailed: (id: string) => {
+      setOptimistic((prev) => removeId(prev, id));
+      setFailed((prev) => new Set(prev).add(id));
+    },
+    clearAll: () => {
+      setOptimistic(new Set<string>());
+      setFailed(new Set<string>());
+    },
+  };
+}
+
+export function useMyLessonProgress(
+  gameId: Accessor<string>
+): ClassroomProgress {
+  const myId = useMyId();
+  const review = useLessonReview(myId, gameId);
+  const mutations = useMutationClient();
+  const query = createQuery(
+    () =>
+      sql<GameLessonCompletionRow>`SELECT * FROM game_lesson_completions WHERE owner_id = ${myId()} AND game_id = ${gameId()} AND deleted_at IS NULL`
+  );
+  const pending = usePendingLessonIds(myId, gameId);
   const ready = () => !query.isLoading();
-  const saved = createMemo(() => {
-    if (!ready()) return new Set<string>();
-    return new Set(query.rows().map((row) => row.lesson_id));
-  });
-  const completed = (lessonId: string): boolean =>
-    saved().has(lessonId) || optimistic().has(lessonId);
+  const saved = createMemo(() =>
+    ready()
+      ? new Set(query.rows().map((row) => row.lesson_id))
+      : new Set<string>()
+  );
+  let resetGeneration = 0;
   const finish = (lessonId: string): void => {
     const game = gameId();
     const actor = myId();
+    const generation = resetGeneration;
     if (saved().has(lessonId)) return;
     const reportFailure = () => {
-      if (game !== gameId() || actor !== myId()) return;
-      setOptimistic(
-        (prev) => new Set([...prev].filter((id) => id !== lessonId))
-      );
-      setFailed((prev) => new Set(prev).add(lessonId));
+      if (
+        generation !== resetGeneration ||
+        game !== gameId() ||
+        actor !== myId()
+      )
+        return;
+      pending.markFailed(lessonId);
     };
-    setOptimistic((prev) => new Set(prev).add(lessonId));
-    setFailed((prev) => {
-      if (!prev.has(lessonId)) return prev;
-      const next = new Set(prev);
-      next.delete(lessonId);
-      return next;
-    });
+    pending.markOptimistic(lessonId);
     void mutations
       .mutate(completeGameLesson, { game, lesson: lessonId })
       .then((result) => {
@@ -87,11 +112,22 @@ export function useMyLessonProgress(
       })
       .catch(reportFailure);
   };
+  const reset = async (): Promise<void> => {
+    const game = gameId();
+    const actor = myId();
+    const result = await mutations.mutate(resetGameLessonProgress, { game });
+    if (!result.ok) throw new Error('Could not reset lesson progress');
+    resetGeneration += 1;
+    await review.clearReviews();
+    if (game === gameId() && actor === myId()) pending.clearAll();
+  };
   return {
-    completed,
+    completed: (id) => saved().has(id) || pending.optimistic().has(id),
     finish,
-    ...review,
-    saveFailed: (id) => failed().has(id),
+    reset,
+    reviewStatus: review.reviewStatus,
+    recordReview: review.recordReview,
+    saveFailed: (id) => pending.failed().has(id),
     ready,
   };
 }
@@ -146,6 +182,7 @@ function useSharedClassroom(props: {
     finish: (lessonId) => {
       if (!watching()) progress.finish(lessonId);
     },
+    reset: () => (watching() ? undefined : progress.reset?.()),
     saveFailed: progress.saveFailed,
     ready: progress.ready,
   };

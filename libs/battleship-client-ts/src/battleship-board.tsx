@@ -19,10 +19,7 @@ import {
   useShotHistory,
   Waters,
 } from '@pkgs/battleship-board-client-ts/waters';
-import {
-  useGameAmbience,
-  useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameFrameSeat } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -356,17 +353,9 @@ function createPlayGrids(
   };
 }
 
-function createBattlePresentation(
-  props: BattleshipBoardProps,
-  battle: () => PlayBattle
-) {
+function createBattlePresentation(props: BattleshipBoardProps) {
   const seated = createMemo<boolean>(
     (was) => was === true || props.setup !== null || props.interactive
-  );
-  useGameAmbience(() =>
-    props.sound !== false && battle().winner === null
-      ? 'battleship-ocean'
-      : null
   );
   return { seated, preferences: useBoardAids() };
 }
@@ -434,7 +423,7 @@ function renderEncounter(
 ): JSX.Element {
   const { battle, liveTurn, focus, interactive, targeting, review, grids } =
     state;
-  const { seated, preferences } = createBattlePresentation(props, battle);
+  const { seated, preferences } = createBattlePresentation(props);
   const showReview = () =>
     !liveTurn() &&
     !isLiveOpponentTurn(props, battle(), liveTurn()) &&
