@@ -212,12 +212,49 @@ function fileCheckIssues(context: RunContext, verdict: Verdict | null): void {
   );
 }
 
+const healthJobs = [
+  'health-repository-policy',
+  'health-cleanup',
+  'health-idle',
+  'health-reconcile',
+  'health-prd',
+  'health-objectives',
+];
+
+function completeHealth(
+  scope: string | undefined,
+  verdicts: readonly JobVerdict[]
+) {
+  const results = new Map(verdicts.map(({ job, result }) => [job, result]));
+  if (healthJobs.some((job) => !results.has(job)))
+    throw new Error('Health is missing mandatory jobs');
+  const deferred = scope === 'deferred';
+  for (const [job, result] of results) {
+    const expected = deferred && job === 'health-prd' ? 'skipped' : 'success';
+    if (result !== expected)
+      throw new Error('Unexpected Health result for ' + job);
+  }
+  if (scope === 'full') return true;
+  if (!deferred && scope !== 'diagnostic')
+    throw new Error('Unknown Health scope');
+  printLine(
+    'Limited Health run. Leaving the last full verdict and incidents unchanged.'
+  );
+  return false;
+}
+
 function main(env: NodeJS.ProcessEnv): number {
   const context = runContext(env);
   const verdicts = jobVerdicts(
     parseChecked(env['NEEDS'] ?? '{}', isJobResults, 'NEEDS')
   );
   const red = redJobs(verdicts);
+  if (
+    context.workflow === 'Health' &&
+    red.length === 0 &&
+    !completeHealth(env['HEALTH_SCOPE'], verdicts)
+  )
+    return 0;
   const verdict = readVerdict(context.verdictPath);
   const markdown = formatWorkflowMarkdown({
     workflow: context.workflow,
