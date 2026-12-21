@@ -7,7 +7,11 @@ import {
   catalogueSource,
   uploadCatalogueSource,
 } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-source-contracts';
-import { GAME_PUZZLE_PUBSUB_TOPICS } from '@libs/game-puzzle-shared-ts/puzzle-pubsub-topics';
+import {
+  puzzleContentTopic,
+  puzzlePlatformContentTopic,
+} from '@libs/game-puzzle-shared-ts/content-topic-map';
+import { puzzleCatalogueTopic } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
 import { GAME_SERVER_MUTATIONS_BEFORE_ACCEPT } from '@libs/runtime-shared-ts/app-subs-boot';
 import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
 import { flattenSubs } from '@libs/sub-shared-ts/flatten';
@@ -108,7 +112,11 @@ function deferredResultServer(
 ): SubServer {
   return defineSubServer({
     name: 'deferred-game-results',
-    pubsubTopics: async () => [...GAME_PUZZLE_PUBSUB_TOPICS],
+    pubsubTopics: async () => [
+      puzzleCatalogueTopic(),
+      puzzleContentTopic,
+      puzzlePlatformContentTopic,
+    ],
     queryRunners: [
       snapshotRunner(matchRecord, loadRunner),
       snapshotRunner(matchActivity, loadRunner),
