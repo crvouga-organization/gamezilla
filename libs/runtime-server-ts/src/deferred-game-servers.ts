@@ -150,6 +150,10 @@ function loadGameBundle(state: LoadState): Promise<LoadedGameBundle> {
 }
 
 function loadGameServers(state: LoadState): Promise<readonly SubServer[]> {
+  assert.defined(
+    state.registry,
+    'game servers: outbox registry is not attached'
+  );
   return loadGameBundle(state).then((bundle) => bundle.servers);
 }
 
