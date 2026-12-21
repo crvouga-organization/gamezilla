@@ -10,8 +10,6 @@ import type {
 } from '@libs/app-root-shared-ts/worker-handler';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { type AssetFetcher, serveAsset } from './asset-fallback';
-import { retainedAssetStore } from './retained-asset-store';
-import { serveRetainedAsset } from './retained-assets';
 
 export { PubSubHub } from '@apps/product-api-ts/pubsub-hub';
 export { RoomServer } from '@apps/product-api-ts/room';
@@ -52,10 +50,9 @@ export default {
         })
       );
     }
-    const result = serveAsset(request, env.ASSETS, async (request) => {
-      const store = await retainedAssetStore(env, createGlobalHttpClient());
-      return store === null ? null : serveRetainedAsset(request, store);
-    });
+    const result = serveAsset(request, env.ASSETS, (fallbackRequest) =>
+      serveRetainedFallback(fallbackRequest, env)
+    );
     if (env.ADSENSE_H5_ENABLED !== 'true' || !webSeller(env.ADSENSE_CLIENT_ID))
       return result;
     return result.then((response) => {
@@ -82,6 +79,18 @@ export default {
   },
   scheduled: api.scheduled,
 } satisfies ExportedHandler<AppWorkerEnv>;
+
+async function serveRetainedFallback(
+  request: Request,
+  env: AppWorkerEnv
+): Promise<Response | null> {
+  const [{ retainedAssetStore }, { serveRetainedAsset }] = await Promise.all([
+    import('./retained-asset-store'),
+    import('./retained-assets'),
+  ]);
+  const store = await retainedAssetStore(env, createGlobalHttpClient());
+  return store === null ? null : serveRetainedAsset(request, store);
+}
 
 function sellerResponse(path: string, env: AppWorkerEnv) {
   const lines = [

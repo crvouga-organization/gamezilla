@@ -1,7 +1,6 @@
-import type { ApiWorkerEnv, RoomNamespace } from '@libs/app-root-shared-ts/env';
+import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
 import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
-import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import {
@@ -36,50 +35,13 @@ import {
 } from '@pkgs/observability-root-shared-ts/pipeline-metrics';
 import { withSpan } from '@pkgs/observability-root-shared-ts/span';
 import { createOnceCell } from './once-cell';
-
-export const ROOM_SERVICE_NAME = serviceName('room-server');
-
-export function isDeployed(env: {
-  readonly DEPLOYMENT_PROTECTION?: string;
-}): boolean {
-  return Boolean(env.DEPLOYMENT_PROTECTION?.trim());
-}
-
-type CollectorEnv = {
-  readonly DEPLOYMENT_PROTECTION?: string;
-  readonly OBSERVABILITY_ENABLED?: string;
-};
-
-export function collector(
-  env: CollectorEnv,
-  url: string | undefined
-): string | undefined {
-  if (env.OBSERVABILITY_ENABLED?.trim() === '0') return undefined;
-  const trimmed = url?.trim();
-  return trimmed === undefined || trimmed.length === 0 ? undefined : trimmed;
-}
-
-export function localMetricsCollector(
-  env: CollectorEnv,
-  url: string | undefined
-): string | undefined {
-  return isDeployed(env) ? undefined : collector(env, url);
-}
-
-export function deployedMetricsAggregate(
-  env: Pick<
-    ApiWorkerEnv,
-    | 'DEPLOYMENT_PROTECTION'
-    | 'OBSERVABILITY_ENABLED'
-    | 'OBSERVABILITY_METRICS_URL'
-    | 'PUBSUB_HUB'
-  >
-): RoomNamespace | undefined {
-  if (!isDeployed(env)) return undefined;
-  if (collector(env, env.OBSERVABILITY_METRICS_URL) === undefined)
-    return undefined;
-  return env.PUBSUB_HUB;
-}
+import {
+  collector,
+  deployedMetricsAggregate,
+  isDeployed,
+  localMetricsCollector,
+  ROOM_SERVICE_NAME,
+} from './telemetry-config';
 
 export type DbOpenObserver = <T>(work: () => Promise<T>) => Promise<T>;
 
@@ -100,6 +62,80 @@ export type WorkerTelemetryRuntime = {
 };
 
 const workerTelemetryCell = createOnceCell<WorkerTelemetryRuntime>();
+const roomTelemetryCell =
+  createOnceCell<Pick<WorkerTelemetryRuntime, 'flushWith'>>();
+
+type RoomTelemetryEnv = Pick<
+  ApiWorkerEnv,
+  | 'BUILD_SHA'
+  | 'DEPLOYMENT_ENVIRONMENT'
+  | 'DEPLOYMENT_PROTECTION'
+  | 'OBSERVABILITY_COLLECTOR_TOKEN'
+  | 'OBSERVABILITY_COLLECTOR_URL'
+  | 'OBSERVABILITY_COLLECTOR_USER'
+  | 'OBSERVABILITY_ENABLED'
+  | 'OBSERVABILITY_LOGS_URL'
+  | 'OBSERVABILITY_METRICS_URL'
+  | 'PUBSUB_HUB'
+>;
+
+export function ensureRoomTelemetry(
+  env: RoomTelemetryEnv,
+  createId: () => string,
+  http: HttpClient
+): Pick<WorkerTelemetryRuntime, 'flushWith'> {
+  return roomTelemetryCell.get(() => buildRoomTelemetry(env, createId, http));
+}
+
+function buildRoomTelemetry(
+  env: RoomTelemetryEnv,
+  createId: () => string,
+  http: HttpClient
+): Pick<WorkerTelemetryRuntime, 'flushWith'> {
+  const collectorUrl = collector(env, env.OBSERVABILITY_COLLECTOR_URL);
+  const aggregate = deployedMetricsAggregate(env);
+  if (
+    env.OBSERVABILITY_ENABLED?.trim() === '0' ||
+    (collectorUrl === undefined && aggregate === undefined)
+  ) {
+    return { flushWith: () => undefined };
+  }
+  const buildSha = env.BUILD_SHA?.trim() || 'development';
+  const authorization = otlpAuthorization({
+    user: env.OBSERVABILITY_COLLECTOR_USER,
+    token: env.OBSERVABILITY_COLLECTOR_TOKEN?.trim(),
+  });
+  const logsUrl = collector(env, env.OBSERVABILITY_LOGS_URL);
+  const metricsUrl = localMetricsCollector(env, env.OBSERVABILITY_METRICS_URL);
+  return createWorkerTelemetry({
+    monotonicNow: monotonicClock.now,
+    performanceTimers: wallTimers,
+    syncCohort: () => 'server',
+    http,
+    timers: wallTimers,
+    instanceId: createId(),
+    serviceName: ROOM_SERVICE_NAME,
+    serviceVersion: buildSha,
+    environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
+    buildSha,
+    ...(collectorUrl === undefined ? {} : { otlpUrl: collectorUrl }),
+    ...(logsUrl === undefined ? {} : { logsUrl }),
+    ...(aggregate !== undefined
+      ? {
+          metricExporter: createAggregateMetricExporter((req) =>
+            aggregate
+              .get(aggregate.idFromName(METRICS_AGGREGATE_NAME))
+              .fetch(req)
+          ),
+        }
+      : metricsUrl === undefined
+        ? {}
+        : { metricsUrl }),
+    ...(authorization === undefined
+      ? {}
+      : { otlpHeaders: { Authorization: authorization } }),
+  });
+}
 
 function trailRecordOptions(env: ApiWorkerEnv) {
   if (!isDeployed(env)) return {};

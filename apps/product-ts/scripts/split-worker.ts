@@ -132,7 +132,7 @@ function buildOptions(
     platform: 'browser',
     target: 'es2024',
     supported: { using: true },
-    conditions: ['workerd', 'worker', 'browser'],
+    conditions: ['workerd', 'worker', 'browser', 'module'],
     define: { 'process.env.NODE_ENV': '"production"' },
     minify: true,
     metafile: true,

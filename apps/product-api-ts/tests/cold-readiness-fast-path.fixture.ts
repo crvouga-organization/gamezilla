@@ -1,13 +1,12 @@
 import { mock, spyOn } from 'bun:test';
 
-const dbConnections: (number | undefined)[] = [];
 const counts = {
   productServerLoaded: 0,
+  openRequestDbLoaded: 0,
   roomBootLoaded: 0,
   metricsAggregatorLoaded: 0,
   telemetryLoaded: 0,
   dbOpens: 0,
-  dbConnections,
   dbDisconnects: 0,
   hubPublishes: 0,
   parallelOverlap: false,
@@ -47,11 +46,11 @@ await mock.module('@apps/product-api-ts/product-server', () => {
 
 await mock.module('@apps/product-api-ts/room-boot', () => {
   counts.roomBootLoaded += 1;
+  const FakeRoom = class FakeRoom {
+    fetch = async () => new Response('room');
+  };
   return {
-    createRoomServerClass: () =>
-      class FakeRoom {
-        fetch = async () => new Response('room');
-      },
+    createRoomServerWithTelemetry: () => FakeRoom,
   };
 });
 
@@ -77,35 +76,37 @@ if (mode === 'cold-untraced') {
   });
 }
 
-await mock.module('@libs/app-root-server-ts/open-request-db-postgres', () => ({
-  openRequestDb: async (
-    _url: string,
-    _scope: unknown,
-    options?: { readonly connections?: number }
-  ) => {
-    counts.dbOpens += 1;
-    counts.dbConnections.push(options?.connections);
-    if (mode === 'db-open-fails') {
-      throw new Error('connection refused');
-    }
-    if (mode === 'parallel-check') {
-      overlap.activeDbOpen = true;
-      if (overlap.activeHubFetch) {
-        counts.parallelOverlap = true;
-        releaseDbOpen.resolve();
-        releaseHubFetch.resolve();
+await mock.module('@libs/app-root-server-ts/open-request-db-postgres', () => {
+  counts.openRequestDbLoaded += 1;
+  return {
+    openRequestDb: async () => {
+      throw new Error('unexpected openRequestDb on cold readiness');
+    },
+  };
+});
+
+await mock.module(
+  '@libs/app-root-server-ts/open-readiness-db-postgres',
+  () => ({
+    openReadinessDb: async () => {
+      counts.dbOpens += 1;
+      if (mode === 'db-open-fails') {
+        throw new Error('connection refused');
       }
-      await releaseDbOpen.promise;
-      overlap.activeDbOpen = false;
-    }
-    return {
-      kind: 'postgres',
-      sqlClient: db,
-      pool: { end: async () => {} },
-      ping: async () => {},
-    };
-  },
-}));
+      if (mode === 'parallel-check') {
+        overlap.activeDbOpen = true;
+        if (overlap.activeHubFetch) {
+          counts.parallelOverlap = true;
+          releaseDbOpen.resolve();
+          releaseHubFetch.resolve();
+        }
+        await releaseDbOpen.promise;
+        overlap.activeDbOpen = false;
+      }
+      return db;
+    },
+  })
+);
 
 const exportedTraces: unknown[] = [];
 const tracesUrl = 'https://traces.example/v1/traces';

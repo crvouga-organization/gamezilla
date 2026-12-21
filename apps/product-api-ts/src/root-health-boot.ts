@@ -92,7 +92,6 @@ async function verifyNonProdDatabaseUrl(
 async function resolveReadinessInputs(env: ApiWorkerEnv): Promise<
   | {
       readonly ok: true;
-      readonly secretStore: ReturnType<typeof createApiSecretStore>;
       readonly databaseUrl: string;
     }
   | { readonly ok: false }
@@ -104,7 +103,7 @@ async function resolveReadinessInputs(env: ApiWorkerEnv): Promise<
       wallClock.now
     );
     const databaseUrl = await resolveReadinessDatabaseUrl(env, secretStore);
-    return { ok: true, secretStore, databaseUrl };
+    return { ok: true, databaseUrl };
   } catch (error: unknown) {
     if (error instanceof ConfigurationError || isSecretStoreError(error)) {
       return { ok: false };
@@ -122,21 +121,18 @@ async function respondToReadiness(
   const inputs = await resolveReadinessInputs(env);
   if (!inputs.ok) return fatalConfigResponse(request, env);
   await verifyNonProdDatabaseUrl(inputs.databaseUrl, env);
-  const { openSqlClientForBoot } = await import('./boot-dependencies');
   const dbScope = appPostgresDbScope();
   const pubsub =
     env.PUBSUB_HUB === undefined ? null : createHubPublisher(env.PUBSUB_HUB);
   const body = await readinessWithDatabase(
     { clock: wallClock, timers: wallTimers, pubsub },
     async () => {
+      const { openReadinessSqlClient } = await import('./readiness-db');
       const db = await observeDbOpen(() =>
-        openSqlClientForBoot({
+        openReadinessSqlClient({
           env,
-          secretStore: inputs.secretStore,
-          databaseUrlOverride: inputs.databaseUrl,
+          databaseUrl: inputs.databaseUrl,
           dbScope,
-          connections: 1,
-          now: wallClock.now,
         })
       );
       return {
