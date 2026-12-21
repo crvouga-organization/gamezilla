@@ -377,3 +377,133 @@ test('POST /query passes the request-scoped SqlClient and batch query names to r
     await rawDb.disconnect();
   }
 });
+
+async function openPrefetchedSharedApp(topic: `system:${string}`) {
+  const rawDb = await openGamesDb();
+  await rawDb.run(sql`
+    CREATE TABLE IF NOT EXISTS sync_engine_topic_seq (
+      id TEXT PRIMARY KEY,
+      n INTEGER NOT NULL,
+      deleted_at TEXT
+    )
+  `);
+  await rawDb.run(sql`
+    INSERT INTO sync_engine_topic_seq (id, n) VALUES (${topic}, ${3})
+  `);
+  const sharedQuery = defineQuery({
+    name: 'prefetchedShared',
+    sharedCacheTopic: topic,
+    async run(ctx) {
+      return { games: await ctx.db.query(sql`SELECT id FROM games`) };
+    },
+  });
+  const tracker = wrapWaveCounter(rawDb);
+  const wrappedDb: SqlClient = {
+    connect: () => rawDb.connect(),
+    disconnect: () => rawDb.disconnect(),
+    query: tracker.db.query,
+    run: (q) => rawDb.run(q),
+    prepare: (q) => rawDb.prepare(q),
+    transaction: (fn, mode) => rawDb.transaction(fn, mode),
+  };
+  const time = createHarnessClock({ startMs: Date.UTC(2026, 0, 1) });
+  const app = createSyncApp({
+    resolveAuth: async (_request, sqlClient) => {
+      await sqlClient?.query(
+        sql<{ readonly id: string }>`SELECT id FROM games`
+      );
+      return {
+        actorId: 'alice',
+        deviceId: 'dev-1',
+        accountId: 'alice',
+        isAnon: false,
+      };
+    },
+    getSql: () => wrappedDb,
+    queries: queryRegistry([sharedQuery]),
+    mutations: mutationRegistry([]),
+    pubsub: {
+      publish: async () => undefined,
+      subscribe: () => () => undefined,
+      status: () => 'connected',
+      onStatus: () => () => undefined,
+      close: () => undefined,
+    },
+    now: time.clock.now,
+    createId: () => 'id',
+    nextCheckpoint: () => '1',
+  });
+  return { rawDb, tracker, app };
+}
+
+test('POST /query prefetches sharedCacheTopic seq in Wave 1 with resolveAuth (2 waves cold, 1 wave warm)', async () => {
+  const { rawDb, tracker, app } = await openPrefetchedSharedApp(
+    'system:prefetched-shared'
+  );
+  try {
+    const post = () =>
+      app.request('http://test/query', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
+        },
+        body: JSON.stringify({
+          queries: [{ name: 'prefetchedShared', params: {} }],
+        }),
+      });
+
+    tracker.resetWaves();
+    expect((await post()).status).toBe(200);
+    expect(tracker.getWaves()).toBe(2);
+
+    tracker.resetWaves();
+    expect((await post()).status).toBe(200);
+    expect(tracker.getWaves()).toBe(1);
+  } finally {
+    await rawDb.disconnect();
+  }
+});
+
+test('runQuery runs a cold sharedCacheTopic miss in parallel with the topic-seq read (1 wave)', async () => {
+  const TOPIC = 'system:cold-parallel';
+  const rawDb = await openGamesDb();
+  try {
+    await rawDb.run(sql`
+      CREATE TABLE IF NOT EXISTS sync_engine_topic_seq (
+        id TEXT PRIMARY KEY,
+        n INTEGER NOT NULL,
+        deleted_at TEXT
+      )
+    `);
+    await rawDb.run(sql`
+      INSERT INTO sync_engine_topic_seq (id, n) VALUES (${TOPIC}, ${9})
+    `);
+    const sharedQuery = defineQuery({
+      name: 'coldParallel',
+      sharedCacheTopic: TOPIC,
+      async run(ctx) {
+        return { games: await ctx.db.query(sql`SELECT id FROM games`) };
+      },
+    });
+    const tracker = wrapWaveCounter(rawDb);
+    const deps = {
+      db: tracker.db,
+      registry: queryRegistry([sharedQuery]),
+      auth: {
+        actorId: 'alice',
+        deviceId: 'dev-1',
+        accountId: 'alice',
+        isAnon: false,
+        now: () => new Date('2026-12-09T00:00:00.000Z'),
+      },
+      nextCheckpoint: () => '1',
+      sharedQueryCache: createSharedQueryCache(),
+    };
+    const res = await runQuery(deps, { name: 'coldParallel', params: {} });
+    expect(res.status).toBe('ok');
+    expect(tracker.getWaves()).toBe(1);
+  } finally {
+    await rawDb.disconnect();
+  }
+});

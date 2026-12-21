@@ -26,6 +26,8 @@ const QUERY_STATEMENT_BUDGETS: Readonly<Record<string, number>> = {
 };
 
 const SHARED_CACHED_CONTENT_QUERIES = [
+  'chessPuzzlePool',
+  'chessPuzzleNearest',
   'puzzleContentEditions',
   'puzzleContentPackItems',
   'puzzleContentPlatformPacks',

@@ -1,4 +1,7 @@
-import { puzzleCatalogueChannels } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
+import {
+  puzzleCatalogueChannels,
+  puzzleCatalogueTopic,
+} from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import * as z from 'zod';
@@ -47,6 +50,7 @@ export const chessPuzzlePool = defineQuery({
   },
   limit: PUZZLE_POOL_BAND_ROW_LIMIT,
   entryChannel: () => puzzleCatalogueChannels(),
+  sharedCacheTopic: puzzleCatalogueTopic(),
   async run(ctx, { ratingMin, ratingMax, namespace }) {
     const rows = await ctx.db.query(sql`
       SELECT
@@ -94,6 +98,7 @@ export const chessPuzzleNearest = defineQuery({
   sampleParams: { rating: 1500, namespace: '' },
   limit: PUZZLE_POOL_NEAREST_ROW_LIMIT,
   entryChannel: () => puzzleCatalogueChannels(),
+  sharedCacheTopic: puzzleCatalogueTopic(),
   async run(ctx, { rating, namespace }) {
     const ns = puzzleNamespaceCondition(namespace);
     const selectCols = sql`

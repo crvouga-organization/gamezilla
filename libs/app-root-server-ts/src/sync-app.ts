@@ -229,8 +229,11 @@ function syncEngineRequestSettings(
     rowImageFanout: true,
     topicMap: deps.app.topicMap,
     nextCheckpoint,
-    wrapQueryBatchDb: (db) =>
-      withPostgresReadBatching(db, { timestampColumns }),
+    wrapQueryBatchDb: (db, options) =>
+      withPostgresReadBatching(db, {
+        timestampColumns,
+        ...(options?.lanes === undefined ? {} : { lanes: options.lanes }),
+      }),
     ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
     onQueryTruncated: countTruncatedQuery(
       createLogger({ name: 'sync:query', now: deps.now })
