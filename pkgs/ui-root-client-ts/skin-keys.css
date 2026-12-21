@@ -197,68 +197,41 @@
 
   .btn[data-face="reward-outline"] {
     background-color: var(--ui-color-reward-surface);
-    color: var(--ui-color-reward);
-    --ui-on-fg: var(--ui-color-reward);
-    --ui-on-icon: var(--ui-color-reward);
-    --ui-on-fg-muted: var(--ui-color-reward);
   }
 
   .btn[data-face="danger-outline"] {
     background-color: var(--ui-color-destructive-surface);
-    color: var(--ui-color-destructive);
-    --ui-on-fg: var(--ui-color-destructive);
-    --ui-on-icon: var(--ui-color-destructive);
-    --ui-on-fg-muted: var(--ui-color-destructive);
   }
 
   .btn[data-face="neutral-outline"] {
     --ui-lip: var(--ui-color-secondary-lip);
     background-color: var(--ui-color-surface-overlay);
     box-shadow: var(--ui-elev-button);
-    color: var(--ui-color-text);
-    --ui-on-fg: var(--ui-color-text);
-    --ui-on-icon: var(--ui-color-icon);
-    --ui-on-fg-muted: var(--ui-color-text-secondary);
   }
 
-  .btn:is(
-    [data-face="primary-outline"],
-    [data-face="neutral-outline"],
-    [data-face="danger-outline"],
-    [data-face="reward-outline"],
-    [data-face="disabled-outline"]
-  )[data-pressed="true"],
-  .btn:is(
-    [data-face="primary-outline"],
-    [data-face="neutral-outline"],
-    [data-face="danger-outline"],
-    [data-face="reward-outline"]
-  ):enabled:active {
+  .btn[data-face$="-outline"][data-pressed="true"],
+  .btn[data-face$="-outline"]:enabled:active {
     border-color: var(--ui-color-focus-ring);
   }
 
-  .btn:is(
-    [data-face="primary-ghost"],
-    [data-face="neutral-ghost"],
-    [data-face="danger-ghost"],
-    [data-face="reward-ghost"]
-  ):is(:enabled:active, [data-pressed="true"]) {
+  .btn[data-face$="-ghost"]::after {
+    display: none;
+  }
+
+  .btn[data-face$="-ghost"]:is(:enabled:active, [data-pressed="true"]) {
     background-color: var(--ui-color-interactive-press);
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .btn:is(
-        [data-face="primary-ghost"],
-        [data-face="neutral-ghost"],
-        [data-face="danger-ghost"],
-        [data-face="reward-ghost"]
-      ):enabled:hover:not(:active):not([data-pressed="true"]) {
-      background-color: var(--ui-color-interactive-hover);
-    }
+  .btn[data-face="danger-ghost"]:is(:enabled:active, [data-pressed="true"]) {
+    background-color: var(--ui-color-destructive-surface);
   }
 
-  .btn[data-face="primary-ghost"] {
-    color: var(--ui-color-tint);
+  @media (hover: hover) and (pointer: fine) {
+    .btn[data-face$="-ghost"]:enabled:hover:not(:active):not(
+        [data-pressed="true"]
+      ) {
+      background-color: var(--ui-color-interactive-hover);
+    }
   }
 
   .btn[data-face="primary-ghost"]:is(:enabled:active, [data-pressed="true"]) {
@@ -271,52 +244,36 @@
     }
   }
 
-  .btn[data-face="reward-ghost"] {
-    color: var(--ui-color-reward);
-    --ui-on-fg: var(--ui-color-reward);
-    --ui-on-icon: var(--ui-color-reward);
-    --ui-on-fg-muted: var(--ui-color-reward);
+  .btn[data-face^="reward-"] {
+    --ui-key-ink: var(--ui-color-reward);
   }
 
-  .btn[data-face="danger-ghost"] {
-    color: var(--ui-color-destructive);
-    --ui-on-fg: var(--ui-color-destructive);
-    --ui-on-icon: var(--ui-color-destructive);
-    --ui-on-fg-muted: var(--ui-color-destructive);
+  .btn[data-face^="danger-"] {
+    --ui-key-ink: var(--ui-color-destructive);
   }
 
-  .btn[data-face="neutral-ghost"] {
+  .btn:is([data-face^="reward-"], [data-face^="danger-"]) {
+    color: var(--ui-key-ink);
+    --ui-on-fg: var(--ui-key-ink);
+    --ui-on-icon: var(--ui-key-ink);
+    --ui-on-fg-muted: var(--ui-key-ink);
+  }
+
+  .btn:is([data-face="neutral-outline"], [data-face="neutral-ghost"]) {
     color: var(--ui-color-text);
     --ui-on-fg: var(--ui-color-text);
     --ui-on-icon: var(--ui-color-icon);
     --ui-on-fg-muted: var(--ui-color-text-secondary);
   }
 
-  .btn[data-face="locked"] {
+  :is(.btn, .fab):is([data-face="locked"], [data-face^="disabled"]) {
     color: var(--ui-color-text-secondary);
     --ui-on-fg: var(--ui-color-text-secondary);
     --ui-on-fg-muted: var(--ui-color-text-secondary);
     --ui-on-icon: var(--ui-color-text-secondary);
   }
 
-  .btn[data-face="disabled"],
-  .fab[data-face="disabled"] {
-    background: var(--ui-color-disabled);
-    color: var(--ui-color-text-secondary);
-    --ui-on-fg: var(--ui-color-text-secondary);
-    --ui-on-fg-muted: var(--ui-color-text-secondary);
-    --ui-on-icon: var(--ui-color-text-secondary);
-  }
-
-  .btn[data-face="disabled-outline"],
-  .btn[data-face="disabled-ghost"] {
-    color: var(--ui-color-text-secondary);
-    --ui-on-fg: var(--ui-color-text-secondary);
-    --ui-on-fg-muted: var(--ui-color-text-secondary);
-    --ui-on-icon: var(--ui-color-text-secondary);
-  }
-
-  .btn[data-face="disabled-outline"] {
+  :is(.btn, .fab):is([data-face="disabled"], [data-face="disabled-outline"]) {
     background-color: var(--ui-color-disabled);
   }
 }

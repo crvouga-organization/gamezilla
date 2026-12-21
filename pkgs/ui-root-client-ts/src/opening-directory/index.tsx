@@ -112,31 +112,27 @@ function OpeningWideHeader(props: {
 }): JSX.Element {
   return (
     <div class="box shrink-0 w-full" data-region="header">
-      <div class={barStyles['appBarFrame']}>
-        <Bar as="header" dataSet={{ component: 'AppBar' }}>
-          <div class={barStyles['appBarBrand']}>
-            <AppLogo name={props.product} markSrc={props.mark} size="lg" />
-          </div>
-          <Show when={props.navItems.length > 0}>
-            <nav class={barStyles['appBarNav']} aria-label={props.navLabel}>
-              <For each={props.navItems}>
-                {(item) => <OpeningNavItemView item={item} />}
-              </For>
-            </nav>
+      <Bar as="header" frame="wide" dataSet={{ component: 'AppBar' }}>
+        <div class={barStyles['appBarBrand']}>
+          <AppLogo name={props.product} markSrc={props.mark} size="lg" />
+        </div>
+        <Show when={props.navItems.length > 0}>
+          <nav class={barStyles['appBarNav']} aria-label={props.navLabel}>
+            <For each={props.navItems}>
+              {(item) => <OpeningNavItemView item={item} />}
+            </For>
+          </nav>
+        </Show>
+        <div class={barStyles['appBarEnd']}>
+          <Show when={props.account}>
+            {(node) => (
+              <div class={barStyles['appBarAccount']}>
+                <div class="box flex-row items-center gap-ui-sm">{node()}</div>
+              </div>
+            )}
           </Show>
-          <div class={barStyles['appBarEnd']}>
-            <Show when={props.account}>
-              {(node) => (
-                <div class={barStyles['appBarAccount']}>
-                  <div class="box flex-row items-center gap-ui-sm">
-                    {node()}
-                  </div>
-                </div>
-              )}
-            </Show>
-          </div>
-        </Bar>
-      </div>
+        </div>
+      </Bar>
     </div>
   );
 }
