@@ -8,6 +8,7 @@ import type {
 import { questionMarkParamsToDollarParams } from '@pkgs/sql-client-root-shared-ts/positional-params';
 import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 import { bigintToJsonSafe, normalizePgInt8Rows } from './normalize-pg-int8';
 import type {
@@ -254,13 +255,16 @@ export type PgSessionTxControl = {
   readonly seal: () => void;
   readonly closeAndDrain: () => Promise<void>;
   readonly isClosed: () => boolean;
+  readonly firstTransientConflict: () => unknown;
 };
 
 export function createPgSessionTxControl(): PgSessionTxControl {
   let closed = false;
+  let transientConflict: unknown;
   const inFlight = new Set<Promise<void>>();
   return {
     isClosed: () => closed,
+    firstTransientConflict: () => transientConflict,
     seal: () => {
       closed = true;
     },
@@ -282,7 +286,10 @@ export function createPgSessionTxControl(): PgSessionTxControl {
         () => {
           inFlight.delete(tracked);
         },
-        () => {
+        (error: unknown) => {
+          if (transientConflict === undefined && isTransientConflict(error)) {
+            transientConflict = error;
+          }
           inFlight.delete(tracked);
         }
       );
