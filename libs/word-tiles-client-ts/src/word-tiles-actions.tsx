@@ -120,19 +120,19 @@ export function wordTilesActions(
     {
       id: 'recall',
       label: t`Recall tiles`,
-      enabled: !draft.submitting() && candidate.placed.length > 0,
+      enabled: candidate.placed.length > 0,
       run: () => draft.update(recallAll),
     },
     {
       id: 'undo',
       label: t`Undo`,
-      enabled: !draft.submitting() && candidate.undo.length > 0,
+      enabled: candidate.undo.length > 0,
       run: () => draft.update(undoEdit),
     },
     {
       id: 'redo',
       label: t`Redo`,
-      enabled: !draft.submitting() && candidate.redo.length > 0,
+      enabled: candidate.redo.length > 0,
       run: () => draft.update(redoEdit),
     },
     ...rackOrderActions(draft, random, options?.onOpenTileBag),

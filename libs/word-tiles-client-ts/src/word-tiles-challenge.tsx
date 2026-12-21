@@ -59,7 +59,6 @@ function ChallengeAnswers(props: { draft: WordTilesDraft }) {
           <Action
             scope="step"
             label={t`Accept play`}
-            disabled={props.draft.submitting()}
             dataSet={{ testid: props.draft.props.testId + '-accept' }}
             run={() => props.draft.submit('accept')}
           />
@@ -67,7 +66,6 @@ function ChallengeAnswers(props: { draft: WordTilesDraft }) {
         <Action
           purpose="alternative"
           label={t`Challenge words`}
-          disabled={props.draft.submitting()}
           dataSet={{ testid: props.draft.props.testId + '-challenge' }}
           run={() => props.draft.submit('challenge')}
         />
