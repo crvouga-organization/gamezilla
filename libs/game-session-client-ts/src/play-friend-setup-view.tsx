@@ -58,14 +58,21 @@ function SeatTags(props: { readonly seat: FrameSetupSeat }): JSX.Element {
   );
 }
 
-function SeatFacts(props: { readonly seat: FrameSetupSeat }): JSX.Element {
+function seatsHaveOwnTimes(seats: readonly FrameSetupSeat[]): boolean {
+  return new Set(seats.map((seat) => seat.clock?.value)).size > 1;
+}
+
+function SeatFacts(props: {
+  readonly seat: FrameSetupSeat;
+  readonly ownTime: boolean;
+}): JSX.Element {
   return (
     <Section purpose="identity">
       <Section purpose="heading">
         <Side player={props.seat.participant} />
         <Phrase purpose="byline">{props.seat.sideLabel}</Phrase>
       </Section>
-      <Show when={props.seat.clock}>
+      <Show when={props.ownTime ? props.seat.clock : null}>
         {(clock) => (
           <Phrase
             purpose="measurement"
@@ -173,7 +180,12 @@ function SeatRow(
           />
         }
         title={<SeatIdentity seat={props.seat} session={props.session} />}
-        description={<SeatFacts seat={props.seat} />}
+        description={
+          <SeatFacts
+            seat={props.seat}
+            ownTime={seatsHaveOwnTimes(props.session.setup?.seats ?? [])}
+          />
+        }
         value={<SeatState seat={props.seat} />}
         dataSet={{
           testid: seatOpens(props.seat)

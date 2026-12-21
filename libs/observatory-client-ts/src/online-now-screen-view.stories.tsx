@@ -257,7 +257,8 @@ export const Denied: Story = {
     entries: undefined,
     denial: {
       subject: 'permission',
-      title: 'Not available',
+      title: 'This page is for our team',
+      body: 'Everything else in the app is still open to you.',
       dataSet: { testid: 'observatory-denied', reason: 'not_granted' },
     },
   },

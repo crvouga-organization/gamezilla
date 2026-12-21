@@ -108,7 +108,8 @@ const VIEW_ONLY = {
   canControl: false,
   controlDenial: {
     subject: 'permission' as const,
-    title: 'Not available',
+    title: 'This page is for our team',
+    body: 'Everything else in the app is still open to you.',
     dataSet: {
       testid: 'synthetic-population-control-denied',
       reason: 'not_granted',
@@ -179,7 +180,8 @@ export const Denied: Story = {
     overview: undefined,
     denial: {
       subject: 'permission' as const,
-      title: 'Not available',
+      title: 'This page is for our team',
+      body: 'Everything else in the app is still open to you.',
       dataSet: { testid: 'synthetic-population-denied', reason: 'not_granted' },
     },
   },

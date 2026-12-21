@@ -5,6 +5,44 @@ import type { DenialReason } from '@pkgs/permissions-shared-ts/policy';
 const PROOF_MINUTES = ACCOUNT_PROOF_MAX_AGE_MS / 60_000;
 
 const COPY: Readonly<Record<string, () => string>> = {
+  'unlock.host-only.title': () => t`Only the host can do this`,
+  'unlock.host-only.body': () => t`Ask the host, or host a space of your own.`,
+  'unlock.members-only.title': () => t`Join the space first`,
+  'unlock.members-only.body': () =>
+    t`You can do this once you are in the space.`,
+  'unlock.game-creator-only.title': () =>
+    t`Only the person who set up this game can change it`,
+  'unlock.game-creator-only.body': () =>
+    t`Ask them, or set up a game of your own.`,
+  'unlock.author-only.title': () => t`Only the author can change this`,
+  'unlock.author-only.body': () => t`You can still play it.`,
+  'unlock.attempt-owner.title': () => t`This attempt belongs to someone else`,
+  'unlock.attempt-owner.body': () => t`Start the puzzle yourself to play it.`,
+  'unlock.team-only.title': () => t`This page is for our team`,
+  'unlock.team-only.body': () =>
+    t`Everything else in the app is still open to you.`,
+  'unlock.profile-private.title': () => t`This isn't shared with you`,
+  'unlock.profile-private.body': () =>
+    t`Each person chooses who can see their profile.`,
+  'unlock.space-private.title': () => t`This space is private`,
+  'unlock.space-private.body': () => t`Ask the host to invite you.`,
+  'unlock.space-invite.title': () => t`You can't invite this person`,
+  'unlock.space-invite.body': () =>
+    t`They may limit who can invite them to spaces.`,
+  'unlock.friend-request.title': () => t`You can't send this friend request`,
+  'unlock.friend-request.body': () =>
+    t`They may limit who can send them requests.`,
+  'unlock.billing-off.title': () => t`Plans aren't available right now`,
+  'unlock.billing-off.body': () => t`Try again later.`,
+  'unlock.subscribe-unavailable.title': () => t`You can't subscribe right now`,
+  'unlock.subscribe-unavailable.body': () =>
+    t`If you already have Plus, manage it from Billing.`,
+  'unlock.puzzle-management.body': () =>
+    t`You can still play puzzles and make your own.`,
+  'unlock.multiplayer.finish.body': () =>
+    t`You can play one multiplayer game at a time. Finish or resign it, then try again.`,
+  'unlock.game-session.finish.body': () =>
+    t`Finish or cancel it, then try again.`,
   'unlock.puzzle-management.title': () =>
     t`Only the puzzle team can load puzzles`,
   'unlock.multiplayer.finish.title': () =>

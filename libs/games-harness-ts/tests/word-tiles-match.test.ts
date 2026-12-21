@@ -297,7 +297,7 @@ test('word-tiles-3 reviews only public scoring plays after a resignation', async
       ?.closest('[role="dialog"]'),
     'scoring review'
   );
-  expect(dialog.textContent).toContain('Turn 1 · Amber · 36 points');
+  expect(dialog.textContent).toContain('Turn 1 · alice · 36 points');
   expect(dialog.textContent).toContain(
     'WONTS across · (4 × 3 + 1 + 1 + 1 + 1 × 3) × 2 = 36'
   );

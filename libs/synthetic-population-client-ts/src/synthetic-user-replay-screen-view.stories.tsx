@@ -119,7 +119,8 @@ export const Denied: Story = {
     user: undefined,
     denial: {
       subject: 'permission',
-      title: 'Not available',
+      title: 'This page is for our team',
+      body: 'Everything else in the app is still open to you.',
       dataSet: {
         testid: 'synthetic-population-replay-denied',
         reason: 'not_granted',

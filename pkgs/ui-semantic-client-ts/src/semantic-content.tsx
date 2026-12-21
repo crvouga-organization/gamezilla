@@ -71,11 +71,7 @@ function content(props: ContentProps, Host: typeof Text): JSX.Element {
       aria-hidden={props.repeated}
       id={props.id}
       testId={props.testId}
-      dataSet={
-        props.purpose === 'refusedMove'
-          ? { ...props.dataSet, 'refused-move': 'true' }
-          : props.dataSet
-      }
+      dataSet={props.dataSet}
     >
       {words()}
     </Host>

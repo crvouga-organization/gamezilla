@@ -106,7 +106,8 @@ export const Denied: Story = {
     events: undefined,
     denial: {
       subject: 'permission',
-      title: 'Not available',
+      title: 'This page is for our team',
+      body: 'Everything else in the app is still open to you.',
       dataSet: { testid: 'synthetic-population-denied', reason: 'not_granted' },
     },
   },
