@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import {
   frameProps,
   hostSetup,
@@ -141,4 +142,47 @@ test('at a bot table shared with another person, readiness can still be taken ba
   expect(screen.getByTestId('game-session-ready').textContent).toBe(
     "I'm not ready"
   );
+});
+
+test('the host keeps a read-only row above settings until a seat reopens', () => {
+  const [open, setOpen] = createSignal(true);
+  let shares = 0;
+  mountFrame(() =>
+    setupProps({
+      onShare: () => {
+        shares += 1;
+      },
+      setup: hostSetup({
+        options: CLOCK,
+        seats: [
+          setupSeat('white', { kind: 'person', person: 'avery' }, 'Avery', {
+            host: true,
+            own: true,
+          }),
+          open()
+            ? setupSeat('black', { kind: 'open' }, 'Open')
+            : setupSeat(
+                'black',
+                { kind: 'invitation', person: 'jordan' },
+                'Jordan'
+              ),
+        ],
+      }),
+    })
+  );
+  const share = () => screen.getByTestId('game-session-share-table');
+  fireEvent.click(share());
+  expect(shares).toBe(1);
+  setOpen(false);
+  flush();
+  const status = screen.getByText('No open seats');
+  expect(follows(status, screen.getByTestId('game-session-options'))).toBe(
+    true
+  );
+  fireEvent.click(status);
+  expect(shares).toBe(1);
+  setOpen(true);
+  flush();
+  fireEvent.click(share());
+  expect(shares).toBe(2);
 });
