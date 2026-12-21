@@ -1,5 +1,26 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export const HOSTED_SIGN_IN_UNAVAILABLE_REASON =
   'Sign-in is not available. Configure VITE_API_URL (or your build-time API URL) so this app can reach the server’s hosted auth.';
 
 export const NO_SIGN_IN_METHODS_REASON =
   'Sign-in is not available. No authentication methods are configured on the server.';
+
+export class HostedAuthNotConfiguredError extends Error {
+  readonly code = 'hosted_auth_not_configured' as const;
+
+  constructor(message: string = HOSTED_SIGN_IN_UNAVAILABLE_REASON) {
+    assert.nonEmptyString(
+      message,
+      'HostedAuthNotConfiguredError message must be non-empty'
+    );
+    super(message);
+    this.name = 'HostedAuthNotConfiguredError';
+  }
+}
+
+export function isHostedAuthNotConfiguredError(
+  value: unknown
+): value is HostedAuthNotConfiguredError {
+  return value instanceof HostedAuthNotConfiguredError;
+}
