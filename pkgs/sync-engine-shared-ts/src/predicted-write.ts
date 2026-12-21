@@ -428,14 +428,25 @@ function extractWrittenIds(query: Sql<unknown>): QueryRow[] | null {
 }
 
 type Seal = (tx: object) => void;
+type TableWrittenListener = (table: string) => void;
 
 const SEALS = new WeakMap<object, Seal>();
 const TABLES = new WeakMap<object, Set<string>>();
+const TABLE_LISTENERS = new WeakMap<object, TableWrittenListener>();
 
 export function bindSaveWaveSeal(tx: object, seal: Seal): void {
   const scope = getRequestReadScope(tx);
   if (scope === undefined) return;
   SEALS.set(scope, seal);
+}
+
+export function bindSaveWaveTableListener(
+  tx: object,
+  listener: TableWrittenListener
+): void {
+  const scope = getRequestReadScope(tx);
+  if (scope === undefined) return;
+  TABLE_LISTENERS.set(scope, listener);
 }
 
 export function noteSaveWaveTable(tx: object, table: string): void {
@@ -444,6 +455,7 @@ export function noteSaveWaveTable(tx: object, table: string): void {
   const existing = TABLES.get(scope);
   if (existing === undefined) TABLES.set(scope, new Set([table]));
   else existing.add(table);
+  TABLE_LISTENERS.get(scope)?.(table);
 }
 
 export function saveWaveTables(tx: object): readonly string[] {

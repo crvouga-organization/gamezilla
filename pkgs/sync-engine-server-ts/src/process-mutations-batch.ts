@@ -83,15 +83,28 @@ export async function processMutationsBatch<T = undefined>(
   let ackSeq = 0;
   let accepted = 0;
   let trailing = heldWrites();
+  let settledAuth: ReplayAuth | undefined =
+    deps.auth instanceof Promise ? undefined : deps.auth;
+  if (deps.auth instanceof Promise) {
+    void deps.auth.then(
+      (auth) => {
+        settledAuth = auth;
+      },
+      () => undefined
+    );
+  }
 
   for (const [index, row] of sorted.entries()) {
     const writes = heldWrites();
     const outcome: ReplayOutcome = await replayBehind(trailing, () =>
       replayMutation(
-        replayDeps(deps, {
-          final: index === sorted.length - 1,
-          hold: writes.hold,
-        }),
+        replayDeps(
+          settledAuth === undefined ? deps : { ...deps, auth: settledAuth },
+          {
+            final: index === sorted.length - 1,
+            hold: writes.hold,
+          }
+        ),
         row
       )
     );

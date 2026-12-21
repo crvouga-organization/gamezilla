@@ -1,6 +1,7 @@
 import { requireInMutation } from '@libs/permissions-shared-ts/mutation-permission';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
+import { bumpRequestReadVersion } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import * as z from 'zod';
@@ -27,6 +28,7 @@ export const confirmAccountDeletionMutation = defineMutation({
       VALUES (${ctx.env.actorId}, ${ctx.env.actorId}, ${now}, ${eraseBy}, ${'Expired'}, ${'pending'})
       ON CONFLICT (owner_id) DO UPDATE SET deletion_at = ${now}, erase_by = ${eraseBy}, export_status = ${'Expired'}, export_detail = ${null}, export_summary = ${null}, cancellation_status = ${'pending'}
     `);
+    bumpRequestReadVersion(ctx.tx, 'account-privacy');
     if (ctx.env.serverNow !== undefined) {
       await ctx.tx.run(sql`
         INSERT INTO profile_deletion_receipts (id, owner_id, confirmed_at, erase_by)

@@ -59,6 +59,49 @@ test('deferred runners cover the game results core servers omit', () => {
   ).toEqual(contractNames(stub, 'executors'));
 });
 
+test('deferred pubsub topics cover the game topics core servers omit', async () => {
+  const deps: AppSubServerDeps = { rooms, billing: null };
+  const full = flattenSubs(appSubServers(deps), 'full');
+  const parts = appSubServerCore(deps);
+  const core = flattenSubs([...parts.beforeGames, ...parts.afterGames], 'core');
+  const deferred = createDeferredGameServers(deps);
+  const ctx = {
+    actorId: 'actor-1',
+    deviceId: 'device-1',
+    accountId: null,
+    db: {
+      connect: unavailable,
+      disconnect: unavailable,
+      query: unavailable,
+      run: unavailable,
+      prepare: unavailable,
+      transaction: unavailable,
+    },
+    nowMs: 0,
+  };
+  const coreNames = new Set(core.map((server) => server.name));
+  const omittedServers = full.filter((server) => !coreNames.has(server.name));
+  const omittedTopics = [
+    ...new Set(
+      (
+        await Promise.all(
+          omittedServers.map((server) =>
+            server.pubsubTopics === undefined ? [] : server.pubsubTopics(ctx)
+          )
+        )
+      ).flat()
+    ),
+  ].sort();
+  const deferredTopics = [
+    ...new Set(
+      deferred.server.pubsubTopics === undefined
+        ? []
+        : await deferred.server.pubsubTopics(ctx)
+    ),
+  ].sort();
+  expect(deferredTopics).toEqual(omittedTopics);
+});
+
 test('server account privacy matches the full app contributions', () => {
   expect(APP_ACCOUNT_PRIVACY).toHaveLength(APP.accountPrivacy.length);
   for (const [index, contribution] of APP.accountPrivacy.entries()) {

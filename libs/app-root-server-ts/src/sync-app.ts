@@ -209,9 +209,12 @@ function syncEngineRequestSettings(
   const timestampColumns = collectTimestampColumns(
     deps.app.schema._declared.tables
   );
+  const prefetchAccountPrivacy =
+    'profile_account_privacy' in deps.app.schema._declared.tables;
   return {
     blobs: requestBlobStore,
-    resolveAuth: resolveSaveAuth,
+    resolveAuth: (request, sql) =>
+      resolveSaveAuth(request, sql, { prefetchAccountPrivacy }),
     getSql: openRequestSqlClient,
     queries: deps.app.queries,
     ...(deps.queryRunners === undefined

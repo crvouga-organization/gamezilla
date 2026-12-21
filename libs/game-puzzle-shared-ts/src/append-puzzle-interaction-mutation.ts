@@ -1,6 +1,7 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import * as z from 'zod';
 
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
@@ -24,6 +25,7 @@ export type AppendPuzzleInteractionInput = Omit<
 
 export const appendPuzzleInteractionMutation = defineMutation({
   name: 'appendPuzzleInteraction',
+  sealsAtWrite: true,
   args: interactionArgs,
   async run({ tx, env }, args) {
     if (args.ownerId !== env.actorId) {
@@ -38,8 +40,10 @@ export const appendPuzzleInteractionMutation = defineMutation({
         : args.kind === PUZZLE_INTERACTION_KIND.solved
           ? puzzleCompletedEvent
           : undefined;
-    await Promise.all([
-      tx.run(sql`
+    await finishWriteWave(
+      tx,
+      Promise.all([
+        tx.run(sql`
         INSERT INTO chess_puzzle_interactions (
           id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, uci, correct,
           "at", activity_order
@@ -60,18 +64,19 @@ export const appendPuzzleInteractionMutation = defineMutation({
         )
         ON CONFLICT (id) DO NOTHING
       `),
-      event === undefined
-        ? Promise.resolve()
-        : event.record(
-            { tx, env },
-            {
-              id: `${args.ownerId}:${args.puzzleId}:${args.solveIdx}:${args.kind}`,
-              attributes: {
-                'puzzle.id': args.puzzleId,
-                'subject.id': env.actorId,
-              },
-            }
-          ),
-    ]);
+        event === undefined
+          ? Promise.resolve()
+          : event.record(
+              { tx, env },
+              {
+                id: `${args.ownerId}:${args.puzzleId}:${args.solveIdx}:${args.kind}`,
+                attributes: {
+                  'puzzle.id': args.puzzleId,
+                  'subject.id': env.actorId,
+                },
+              }
+            ),
+      ])
+    );
   },
 });

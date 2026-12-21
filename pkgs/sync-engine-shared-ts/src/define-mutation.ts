@@ -250,17 +250,17 @@ export function defineMutation(
 
 const READS = new WeakMap<object, Map<string, Promise<unknown>>>();
 
-function bucketFor(tx: object): Map<string, Promise<unknown>> {
-  const store = getRequestReadScope(tx) ?? tx;
-  const existing = READS.get(store);
+function bucketFor(scope: object): Map<string, Promise<unknown>> {
+  const existing = READS.get(scope);
   if (existing !== undefined) return existing;
   const created = new Map<string, Promise<unknown>>();
-  READS.set(store, created);
+  READS.set(scope, created);
   return created;
 }
 
 export function forgetReads(tx: object): void {
-  READS.delete(getRequestReadScope(tx) ?? tx);
+  const scope = getRequestReadScope(tx);
+  if (scope !== undefined) READS.delete(scope);
 }
 
 export function rememberRead<T>(
@@ -269,7 +269,9 @@ export function rememberRead<T>(
   load: () => Promise<T>,
   accept: (value: unknown) => value is T
 ): Promise<T> {
-  const bucket = bucketFor(tx);
+  const scope = getRequestReadScope(tx);
+  if (scope === undefined) return load();
+  const bucket = bucketFor(scope);
   const existing = bucket.get(key);
   if (existing !== undefined) {
     return existing.then((value: unknown) => {

@@ -64,6 +64,60 @@ function reader() {
   };
 }
 
+test('cached policy skips billing_subscriptions for grants independent of membership', async () => {
+  const { db: raw, calls, replacePolicy } = reader();
+  const scoped = attachRequestReadScope(raw);
+  const adminPolicy = {
+    ...DEFAULT_PERMISSION_POLICY,
+    roles: {
+      ...DEFAULT_PERMISSION_POLICY.roles,
+      admin: {
+        when: { auth: 'verified', accountId: ['account'] },
+        permissions: [
+          PERMISSION.observatoryView,
+          PERMISSION.syntheticPopulationView,
+          PERMISSION.syntheticPopulationInspect,
+        ],
+      },
+    },
+  };
+  replacePolicy(adminPolicy);
+  await decideGrantsForActor(scoped, {
+    identity: { actorId: 'guest', accountId: null, isAnon: true },
+    keys: [PERMISSION.observatoryView],
+    nowMs: NOW,
+    clientAtMs: NOW,
+  });
+  calls.length = 0;
+
+  const adminGrants = await decideGrantsForActor(scoped, {
+    identity: IDENTITY,
+    keys: [
+      PERMISSION.observatoryView,
+      PERMISSION.syntheticPopulationView,
+      PERMISSION.syntheticPopulationInspect,
+    ],
+    nowMs: NOW,
+    clientAtMs: NOW,
+  });
+  expect(adminGrants).toEqual([
+    PERMISSION.observatoryView,
+    PERMISSION.syntheticPopulationView,
+    PERMISSION.syntheticPopulationInspect,
+  ]);
+  expect(calls).toEqual([]);
+
+  await decideGrantsForActor(scoped, {
+    identity: IDENTITY,
+    keys: [PERMISSION.billingSubscribe],
+    nowMs: NOW,
+    clientAtMs: NOW,
+  });
+  expect(
+    calls.filter((query) => query.includes('billing_subscriptions'))
+  ).toHaveLength(1);
+});
+
 // regression: room-grants-repeat-access-reads
 test('fourteen room grants read the actor access snapshot once', async () => {
   const { db, calls } = reader();

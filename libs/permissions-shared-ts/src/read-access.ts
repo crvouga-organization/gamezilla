@@ -139,6 +139,22 @@ async function queryAccessConfig(
   );
 }
 
+function hasCachedAccessConfig(db: AccessReader): boolean {
+  if (
+    requestReadSharing.getRows(db, ACCESS_CACHE_KEY, 'client_config:all') !==
+    undefined
+  ) {
+    return true;
+  }
+  const scope = getRequestReadScope(db);
+  if (scope === undefined) return false;
+  const cached = configReadCaches.get(scope);
+  return (
+    cached !== undefined &&
+    cached.version === requestReadVersion(scope, ACCESS_CACHE_KEY)
+  );
+}
+
 export async function readAccessConfig(
   db: AccessReader
 ): Promise<readonly ClientConfigDbRow[]> {
@@ -339,16 +355,13 @@ async function readSubscriptionRows(
   );
 }
 
-export async function readAccess(
-  db: AccessReader,
+function accessSnapshotOf(
+  configRows: readonly ClientConfigDbRow[],
   identity: AccessIdentity,
+  subscriptions: readonly SubscriptionRow[],
   nowMs: number
-): Promise<AccessSnapshot> {
+): AccessSnapshot {
   const signedIn = !identity.isAnon && identity.accountId !== null;
-  const [configRows, subscriptions] = await Promise.all([
-    readAccessConfig(db),
-    readSubscriptionRows(db, identity),
-  ]);
   const config = parseClientConfigRows(configRows);
   return {
     policy: policyOf(configRows),
@@ -362,4 +375,38 @@ export async function readAccess(
       billingEnabled: config.billing_enabled,
     }),
   };
+}
+
+export async function readAccess(
+  db: AccessReader,
+  identity: AccessIdentity,
+  nowMs: number
+): Promise<AccessSnapshot> {
+  const [configRows, subscriptions] = await Promise.all([
+    readAccessConfig(db),
+    readSubscriptionRows(db, identity),
+  ]);
+  return accessSnapshotOf(configRows, identity, subscriptions, nowMs);
+}
+
+export async function readAccessForPolicy(
+  db: AccessReader,
+  identity: AccessIdentity,
+  nowMs: number,
+  needsSubscriptions: (
+    policy: PermissionPolicy<AppPolicyKey, AppLimit>
+  ) => boolean
+): Promise<AccessSnapshot> {
+  if (identity.isAnon || identity.accountId === null) {
+    const configRows = await readAccessConfig(db);
+    return accessSnapshotOf(configRows, identity, [], nowMs);
+  }
+  if (!hasCachedAccessConfig(db)) {
+    return readAccess(db, identity, nowMs);
+  }
+  const configRows = await readAccessConfig(db);
+  const subscriptions = needsSubscriptions(policyOf(configRows))
+    ? await readSubscriptionRows(db, identity)
+    : [];
+  return accessSnapshotOf(configRows, identity, subscriptions, nowMs);
 }
