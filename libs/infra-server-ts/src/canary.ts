@@ -1,4 +1,3 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Deployment } from './cloudflare-wire.ts';
 import type { HealthPorts, ProbeHeaders } from './release-health.ts';
 import { fieldOf, isJsonRecord } from './wire-shape.ts';
@@ -219,6 +218,13 @@ function percentile95(sorted: readonly number[]): number {
   return sorted[index] ?? 0;
 }
 
+function probeErrorRate(failures: number, total: number): number {
+  if (total === 0) {
+    throw new RangeError('probe window must record at least one sample');
+  }
+  return failures / total;
+}
+
 export async function measureWindow(
   ports: CanaryPorts,
   urls: readonly string[],
@@ -263,11 +269,10 @@ export async function measureWindow(
     }
   }
   const sorted = [...latenciesMs].sort((a, b) => a - b);
-  assert.positiveInteger(total, 'probe window must record at least one sample');
   return {
     total,
     failures,
-    errorRate: failures / total,
+    errorRate: probeErrorRate(failures, total),
     latenciesMs: sorted,
     p95Ms: percentile95(sorted),
   };

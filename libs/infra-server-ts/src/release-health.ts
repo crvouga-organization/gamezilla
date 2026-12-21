@@ -1,4 +1,3 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { isDigest, sha256 } from './cloudflare-wire.ts';
 import { COMMIT_SHA } from './promotion.ts';
 import { list, literal, parseShape, shape, text } from './wire-shape.ts';
@@ -185,12 +184,9 @@ export async function checkManifestResponse(
   report: (line: string) => void
 ): Promise<'pass' | 'fail' | number> {
   const buffer = await response.arrayBuffer();
-  assert.inRange(
-    buffer.byteLength,
-    0,
-    10 * 1024 * 1024,
-    'manifest response exceeds maximum allowed size'
-  );
+  if (buffer.byteLength > 10 * 1024 * 1024) {
+    throw new RangeError('manifest response exceeds maximum allowed size');
+  }
   const bytes = new Uint8Array(buffer, 0, buffer.byteLength);
   const observed = sha256(bytes);
   if (isDigest(context.expected) && observed === context.expected)
