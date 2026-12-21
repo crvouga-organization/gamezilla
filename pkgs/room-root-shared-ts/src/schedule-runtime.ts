@@ -56,7 +56,8 @@ export class ScheduleRuntime {
   }
 
   async cancel(id: string): Promise<void> {
-    this.pending.delete(id);
+    const removed = this.pending.delete(id);
+    if (!removed && this.armedAt === this.earliestAt()) return;
     await this.rearm();
   }
 
