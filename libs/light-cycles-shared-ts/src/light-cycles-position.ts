@@ -140,7 +140,7 @@ export function lightCyclesStart(
   };
 }
 
-export function decodeLightCyclesPosition(
+function decodeUncachedLightCyclesPosition(
   position: string
 ): LightCyclesState | null {
   const split = position.indexOf(':');
@@ -167,3 +167,25 @@ export function decodeLightCyclesPosition(
     return null;
   }
 }
+
+function createLightCyclesPositionDecoder(): (
+  position: string
+) => LightCyclesState | null {
+  let latestPosition: string | undefined;
+  let latestState: LightCyclesState | null = null;
+  let previousPosition: string | undefined;
+  let previousState: LightCyclesState | null = null;
+  return (position: string) => {
+    if (position === latestPosition) return latestState;
+    if (position === previousPosition) return previousState;
+    const decoded = decodeUncachedLightCyclesPosition(position);
+    if (decoded === null) return null;
+    previousPosition = latestPosition;
+    previousState = latestState;
+    latestPosition = position;
+    latestState = decoded;
+    return decoded;
+  };
+}
+
+export const decodeLightCyclesPosition = createLightCyclesPositionDecoder();

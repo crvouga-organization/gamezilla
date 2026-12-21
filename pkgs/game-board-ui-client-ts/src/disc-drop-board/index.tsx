@@ -225,6 +225,9 @@ function BoardPrompt(props: {
 }): JSX.Element {
   const turn = (): boolean =>
     isPrompting(props.board.prompt) && props.board.interactive;
+  const visible = (): boolean =>
+    props.input.refusing() || props.board.confirming === true;
+  const text = (): string => props.input.promptText() || '\u00a0';
   return (
     <p
       id={props.id}
@@ -237,7 +240,9 @@ function BoardPrompt(props: {
       class={`${styles['prompt']} text textCaption`}
       data-testid={`${props.board.testId}-prompt`}
     >
-      <SwapText>{props.input.promptText() || '\u00a0'}</SwapText>
+      <Show when={visible()} fallback={text()}>
+        <SwapText>{text()}</SwapText>
+      </Show>
     </p>
   );
 }
