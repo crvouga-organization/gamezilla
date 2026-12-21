@@ -69,7 +69,7 @@ import {
   useContentLibrary,
   usePlatformPacksReady,
 } from './use-content-library';
-import { useContentSubscriptions } from './use-content-subscriptions';
+import { useContentPlanSubscriptions } from './use-content-subscriptions';
 import { useContentTrailState } from './use-content-trail-state';
 
 function ContentScreen(props: {
@@ -261,10 +261,10 @@ function useContentStart(input: {
     play: play.library(),
     pages,
   });
-  const ready = useContentSubscriptions(() =>
-    contentSubscriptionPlan(selection())
+  const ready = useContentPlanSubscriptions(
+    () => contentSubscriptionPlan(selection()),
+    () => contentPreloadPlan(selection())
   );
-  useContentSubscriptions(() => contentPreloadPlan(selection()));
   const packsReady = usePlatformPacksReady(gameId, ready, content.library);
   const syncError = (): string | null => {
     const error = engine.status().lastError;

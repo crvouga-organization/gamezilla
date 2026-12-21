@@ -158,6 +158,8 @@ export type LiveStroke = {
   touch?: boolean;
   native?: boolean;
   pointer?: boolean;
+  pointerX?: number | undefined;
+  pointerY?: number | undefined;
   box?: DOMRect | undefined;
   started?: number;
   offset?: number;
