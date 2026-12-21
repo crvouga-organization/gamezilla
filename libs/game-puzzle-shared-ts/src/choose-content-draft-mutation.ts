@@ -1,8 +1,5 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  defineMutation,
-  isCoalescedLocalWrite,
-} from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import {
   type MutationCtx,
   MutationError,
@@ -65,7 +62,7 @@ async function writeChosenDraft(
         ${chosen.title}, ${chosen.description}, ${chosen.difficulty}, ${chosen.definition}, ${false},
         ${chosen.validation_status}, ${chosen.validation_issues}, ${chosen.validation_solution})
     `);
-  if (ctx.env.serverNow === undefined && isCoalescedLocalWrite(ctx.tx)) {
+  if (ctx.env.serverNow === undefined && ctx.env.coalescedLocalWrite === true) {
     await Promise.all([updateDoc, insertDraft()]);
     return;
   }

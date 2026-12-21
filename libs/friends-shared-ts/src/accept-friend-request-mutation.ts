@@ -9,6 +9,8 @@ import * as z from 'zod';
 
 import { canonicalUserPair } from './canonical-pair';
 import {
+  type FriendRequestRow,
+  findFriendRequest,
   requireFriendsUseInSnapshot,
   requireRequestPartInSnapshot,
 } from './friends-actor';
@@ -19,25 +21,6 @@ import {
 } from './friends-mutation-codes';
 import { FriendRequestAccepted } from './friends-outbox-messages';
 import { pairId } from './pair-id';
-
-type FriendRequestRow = {
-  readonly id: string;
-  readonly from_user_id: string;
-  readonly to_user_id: string;
-  readonly status: string;
-  readonly responded_at: string | null;
-};
-
-async function findRequest(
-  tx: MutationDb,
-  requestId: string
-): Promise<FriendRequestRow | undefined> {
-  const rows = await tx.query(sql<FriendRequestRow>`
-    SELECT id, from_user_id, to_user_id, status, responded_at
-    FROM friends_requests WHERE id = ${requestId} LIMIT 1
-  `);
-  return rows[0];
-}
 
 async function blockedForRequest(
   tx: MutationDb,
@@ -120,7 +103,7 @@ export const acceptFriendRequestMutation = defineMutation({
   async run({ tx, env }, { requestId }) {
     const [permissions, request, blocked, pendingIds] = await Promise.all([
       readMutationPermissionSnapshot({ tx, env }),
-      findRequest(tx, requestId),
+      findFriendRequest(tx, requestId),
       blockedForRequest(tx, env.actorId, requestId),
       pendingRequestIdsForPair(tx, env.actorId, requestId),
     ]);

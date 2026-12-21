@@ -3,7 +3,6 @@ import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   defineMutation,
-  isCoalescedLocalWrite,
   rememberRead,
 } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type {
@@ -347,12 +346,17 @@ function assertOutcomeAvailable(
   return false;
 }
 
+function isCoalesced(env: MutationEnv): boolean {
+  return env.serverNow === undefined && env.coalescedLocalWrite === true;
+}
+
 async function insertOutcomeInteraction(
-  tx: MutationDb,
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
   args: RatePuzzleAttemptArgs,
   puzzleRating: number,
   at: string
 ): Promise<boolean> {
+  const { tx, env } = ctx;
   const id = `${args.ownerId}|${args.attemptKey}`;
   const pending = tx.run(sql`
     INSERT INTO chess_puzzle_interactions (
@@ -363,7 +367,7 @@ async function insertOutcomeInteraction(
       (SELECT COALESCE(MAX(activity_order), 0) + 1 FROM chess_puzzle_interactions WHERE owner_id = ${args.ownerId})
     ) ON CONFLICT (id) DO NOTHING
   `);
-  if (isCoalescedLocalWrite(tx)) {
+  if (isCoalesced(env)) {
     await pending;
     return true;
   }
@@ -381,12 +385,12 @@ async function insertOutcomeInteraction(
 }
 
 async function insertRatingEvent(
-  tx: MutationDb,
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
   args: RatePuzzleAttemptArgs,
   puzzleRating: number,
   change: { before: PuzzleRatingState; after: PuzzleRatingState; at: string }
 ): Promise<boolean> {
-  const pending = tx.run(sql`
+  const pending = ctx.tx.run(sql`
     INSERT INTO chess_puzzle_rating_events (
       id, owner_id, puzzle_id, puzzle_rating, outcome, score_permille,
       rating_before, rating_after, rating_deviation_before,
@@ -402,7 +406,7 @@ async function insertRatingEvent(
     )
     ON CONFLICT (id) DO NOTHING
   `);
-  if (isCoalescedLocalWrite(tx)) {
+  if (isCoalesced(ctx.env)) {
     await pending;
     return true;
   }
@@ -410,7 +414,7 @@ async function insertRatingEvent(
 }
 
 async function writeProfile(
-  tx: MutationDb,
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
   profile: ProfileKey,
   next: {
     state: PuzzleRatingState;
@@ -419,7 +423,8 @@ async function writeProfile(
     exists: boolean;
   }
 ): Promise<void> {
-  const coalesced = isCoalescedLocalWrite(tx);
+  const { tx, env } = ctx;
+  const coalesced = isCoalesced(env);
   if (next.exists) {
     const update = sql`
       UPDATE chess_puzzle_profiles
@@ -476,7 +481,7 @@ function isPuzzleAttemptScoreValid(
 }
 
 async function applyNewRating(
-  tx: MutationDb,
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
   args: RatePuzzleAttemptArgs,
   context: {
     readonly catalogue: CatalogueLine;
@@ -498,21 +503,21 @@ async function applyNewRating(
     puzzleRatingDeviation: catalogue.ratingDeviation,
     scorePermille: args.scorePermille,
   });
-  const inserted = await insertRatingEvent(tx, args, catalogue.rating, {
+  const inserted = await insertRatingEvent(ctx, args, catalogue.rating, {
     before: profile.state,
     after,
     at,
   });
   if (!inserted) return false;
-  const written = writeProfile(tx, key, {
+  const written = writeProfile(ctx, key, {
     state: after,
     before: profile.state,
     at,
     exists: profile.exists,
   });
-  await (profile.exists && !isCoalescedLocalWrite(tx)
+  await (profile.exists && !isCoalesced(ctx.env)
     ? written
-    : finishWriteWave(tx, written));
+    : finishWriteWave(ctx.tx, written));
   return true;
 }
 
@@ -593,14 +598,18 @@ export const ratePuzzleAttemptMutation = defineMutation({
       if (!shouldInsertOutcome) return;
       await finishWriteWave(
         tx,
-        insertOutcomeInteraction(tx, args, catalogue.rating, at)
+        insertOutcomeInteraction({ tx, env }, args, catalogue.rating, at)
       );
       return;
     }
     const created = shouldInsertOutcome
-      ? await insertOutcomeInteraction(tx, args, catalogue.rating, at)
+      ? await insertOutcomeInteraction({ tx, env }, args, catalogue.rating, at)
       : false;
-    const won = await applyNewRating(tx, args, { catalogue, profile, at });
+    const won = await applyNewRating({ tx, env }, args, {
+      catalogue,
+      profile,
+      at,
+    });
     if (created && !won) await orderAfterWinner(tx, args);
   },
 });

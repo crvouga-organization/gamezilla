@@ -1,10 +1,7 @@
 import { storedText } from '@libs/moderation-shared-ts/user-written';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  defineMutation,
-  isCoalescedLocalWrite,
-} from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import {
   type MutationDb,
   MutationError,
@@ -121,7 +118,7 @@ async function claimPublicationEdition(
     WHERE id = ${doc.id} AND working_draft_id = ${draft.id}
       AND publication_count = ${doc.publication_count} AND deleted_at IS NULL
   `);
-  if (ctx.env.serverNow === undefined && isCoalescedLocalWrite(ctx.tx)) {
+  if (ctx.env.serverNow === undefined && ctx.env.coalescedLocalWrite === true) {
     await update;
     return true;
   }

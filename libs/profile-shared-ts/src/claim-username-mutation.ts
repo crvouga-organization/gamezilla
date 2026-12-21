@@ -73,35 +73,24 @@ async function writeClaimedUsername(
     readonly username: string;
     readonly now: string;
     readonly createdAt: string;
-    readonly exists: boolean;
   }
 ): Promise<void> {
-  if (!args.exists) {
-    await tx.run(sql`
-      INSERT INTO profile (
-        id, created_at, username, username_norm, username_changed_at, avatar_config
-      )
-      VALUES (
-        ${args.actorId},
-        ${args.createdAt},
-        ${args.username},
-        ${args.username},
-        ${args.now},
-        ${serializeDefaultAvatarConfig(args.actorId)}
-      )
-      ON CONFLICT (id) DO UPDATE SET
-        username = excluded.username,
-        username_norm = excluded.username_norm,
-        username_changed_at = excluded.username_changed_at
-    `);
-    return;
-  }
   await tx.run(sql`
-    UPDATE profile
-    SET username = ${args.username},
-        username_norm = ${args.username},
-        username_changed_at = ${args.now}
-    WHERE id = ${args.actorId}
+    INSERT INTO profile (
+      id, created_at, username, username_norm, username_changed_at, avatar_config
+    )
+    VALUES (
+      ${args.actorId},
+      ${args.createdAt},
+      ${args.username},
+      ${args.username},
+      ${args.now},
+      ${serializeDefaultAvatarConfig(args.actorId)}
+    )
+    ON CONFLICT (id) DO UPDATE SET
+      username = excluded.username,
+      username_norm = excluded.username_norm,
+      username_changed_at = excluded.username_changed_at
   `);
 }
 
@@ -148,7 +137,6 @@ export const claimUsernameMutation = defineMutation({
       username,
       now,
       createdAt: env.now().toISOString(),
-      exists: row !== undefined,
     });
   },
 });

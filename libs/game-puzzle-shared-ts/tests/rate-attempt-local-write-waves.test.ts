@@ -15,10 +15,6 @@ import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  markCoalescedLocalWrite,
-  unmarkCoalescedLocalWrite,
-} from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import {
   createPredictedWriteSlot,
@@ -120,22 +116,18 @@ function createCoalescedTestTx(db: SqlTx) {
 async function runCoalesced(
   db: SqlTx,
   env: MutationEnv,
-  work: (tx: SqlTx) => Promise<void>
+  work: (tx: SqlTx, env: MutationEnv) => Promise<void>
 ): Promise<number> {
   const coalesced = createCoalescedTestTx(db);
   const scoped = attachRequestReadScope(coalesced.tx);
-  markCoalescedLocalWrite(scoped);
+  const coalescedEnv: MutationEnv = { ...env, coalescedLocalWrite: true };
   let astLoaded = false;
-  try {
-    const wrapped = wrapMutationDbWithFallback(scoped, env, () => {
-      astLoaded = true;
-      return Promise.reject(new Error('unexpected AST fallback'));
-    });
-    await work(wrapped.tx);
-    await coalesced.flushWrites();
-  } finally {
-    unmarkCoalescedLocalWrite(scoped);
-  }
+  const wrapped = wrapMutationDbWithFallback(scoped, coalescedEnv, () => {
+    astLoaded = true;
+    return Promise.reject(new Error('unexpected AST fallback'));
+  });
+  await work(wrapped.tx, coalescedEnv);
+  await coalesced.flushWrites();
   expect(astLoaded).toBe(false);
   return coalesced.waves();
 }
@@ -187,9 +179,9 @@ async function runRatedAttempt(
     readonly scorePermille: number;
   }
 ): Promise<number> {
-  return runCoalesced(db, env, (tx) =>
+  return runCoalesced(db, env, (tx, coalescedEnv) =>
     ratePuzzleAttemptMutation.run(
-      { tx, env },
+      { tx, env: coalescedEnv },
       {
         solveIdx: 2,
         ownerId: env.actorId,
@@ -294,9 +286,9 @@ test('client-side choosePuzzleContentDraft and publishPuzzleContent coalesce int
   try {
     await seedAuthoringDrafts(db);
     expect(
-      await runCoalesced(db, env, (tx) =>
+      await runCoalesced(db, env, (tx, coalescedEnv) =>
         choosePuzzleContentDraftMutation.run(
-          { tx, env },
+          { tx, env: coalescedEnv },
           {
             documentId: 'doc-1',
             chosenDraftId: 'draft-alt',
@@ -307,9 +299,9 @@ test('client-side choosePuzzleContentDraft and publishPuzzleContent coalesce int
       )
     ).toBeLessThanOrEqual(2);
     expect(
-      await runCoalesced(db, env, (tx) =>
+      await runCoalesced(db, env, (tx, coalescedEnv) =>
         publishPuzzleContentMutation(CATALOG).run(
-          { tx, env },
+          { tx, env: coalescedEnv },
           { documentId: 'doc-1', draftId: 'draft-2' }
         )
       )

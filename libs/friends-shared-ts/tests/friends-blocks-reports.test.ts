@@ -5,18 +5,12 @@ import {
   otherUserInPair,
 } from '@libs/friends-shared-ts/canonical-pair';
 import {
-  friendsActor,
-  requireRequestPart,
-} from '@libs/friends-shared-ts/friends-actor';
-import {
-  FRIENDS_FORBIDDEN,
   FRIENDS_NOT_FOUND,
   FRIENDS_SELF,
 } from '@libs/friends-shared-ts/friends-mutation-codes';
 import { FriendshipRepository } from '@libs/friends-shared-ts/friendship-repository';
 import { unblockUserMutation } from '@libs/friends-shared-ts/unblock-user-mutation';
 import { UserBlockRepository } from '@libs/friends-shared-ts/user-block-repository';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
@@ -160,29 +154,7 @@ test('blockUser and unblockUser handle server outbox, reports, policy removals, 
   }
 });
 
-async function assertActorAndPairHelpers(tx: SqlTx): Promise<void> {
-  const aliceEnv = serverEnv(ALICE);
-  expect(await friendsActor(tx, aliceEnv)).toBe(ALICE);
-  await requireRequestPart(
-    { tx, env: aliceEnv },
-    {
-      key: PERMISSION.friendsCancelRequest,
-      request: { from_user_id: ALICE, to_user_id: BOB },
-      refusal: 'refused',
-    }
-  );
-  await expectMutationCode(
-    () =>
-      requireRequestPart(
-        { tx, env: aliceEnv },
-        {
-          key: PERMISSION.friendsAnswerRequest,
-          request: { from_user_id: ALICE, to_user_id: BOB },
-          refusal: 'refused',
-        }
-      ),
-    FRIENDS_FORBIDDEN
-  );
+function assertPairHelpers(): void {
   expect(canonicalUserPair(BOB, ALICE)).toEqual({
     userLow: ALICE,
     userHigh: BOB,
@@ -226,10 +198,10 @@ async function assertRepositoryOperations(tx: SqlTx): Promise<void> {
   expect(await blocks.isBlockedEitherDirection(ALICE, BOB)).toBe('none');
 }
 
-test('friends actor helpers, canonical pair, and repositories cover all operations', async () => {
+test('canonical pair and repositories cover all operations', async () => {
   const db = await openFriendsTestDb();
   try {
-    await assertActorAndPairHelpers(db);
+    assertPairHelpers();
     await assertRepositoryOperations(db);
   } finally {
     await db.disconnect();
