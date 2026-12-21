@@ -29,6 +29,7 @@ import type {
 } from '@pkgs/room-root-shared-ts/types';
 import { parseRoomModuleName } from '@pkgs/room-root-shared-ts/types';
 import { isRealtimeClientFrame } from '@pkgs/room-root-shared-ts/wire';
+import { createAuthorityTracker } from './authority-tracker';
 import type { WsMeta } from './hibernation-restore';
 import {
   restoreHibernatedSockets,
@@ -107,6 +108,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   private readonly wsMeta = new WeakMap<WebSocket, WsMeta<string>>();
   private restored = false;
   private readonly telemetry;
+  private readonly authority;
 
   constructor(
     ctx: DurableObjectInstanceState,
@@ -120,6 +122,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       ...config.modulesByName.keys(),
     ]);
     this.telemetry = config.telemetry(env);
+    this.authority = createAuthorityTracker(ctx, config, env);
     installPingAutoResponse(ctx);
   }
 
@@ -173,8 +176,8 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
           wsMeta: this.wsMeta,
           serviceIdentity: this.config.serviceIdentity,
           hasAuthorityGrants: (grants) =>
-            this.config.modulesByName.get(name)?.connections.view?.(grants)
-              .mode === 'authority',
+            this.authority.hasGrants(name, grants),
+          onAuthorityLost: (lostTopic) => this.authority.lost(lostTopic),
           ensureRestored: () => this.ensureRestored(),
           getOrCreateServer: (t, m) => this.getOrCreateServer(t, m),
         });
@@ -212,16 +215,21 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       return errorResponse(426, 'upgrade_required');
     bindIdentity({ userId: auth.identityRaw });
     const server = await this.getOrCreateServer(topic, moduleName);
-    return this.acceptUpgrade({
+    const grants = decodeRoomGrants(
+      request.headers.get(this.config.grantsHeader)
+    );
+    const response = this.acceptUpgrade({
       server,
       identity: auth.identity,
       identityRaw: auth.identityRaw,
       schemaVersion,
       clientId: this.resolveClientId(request),
-      grants: decodeRoomGrants(request.headers.get(this.config.grantsHeader)),
+      grants,
       moduleName,
       topic,
     });
+    await this.authority.upgraded(moduleName, topic, grants);
+    return response;
   }
 
   private parseUpgradeIdentity(
@@ -303,7 +311,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       const { server, meta } = routed;
       this.wsMeta.delete(ws);
       await observeRoomError(meta, error, () => {
-        server.detach(meta.id);
+        this.authority.detach(server, meta.id, meta.topic);
       });
     } finally {
       this.flushTelemetry();
@@ -314,7 +322,11 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     const meta = this.wsMeta.get(ws);
     if (meta === undefined) return;
     this.wsMeta.delete(ws);
-    this.servers.get(meta.moduleName)?.detach(meta.id);
+    this.authority.detach(
+      this.servers.get(meta.moduleName),
+      meta.id,
+      meta.topic
+    );
   }
 
   private async ensureRestored(): Promise<void> {
@@ -331,6 +343,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
           this.createServerLocked(topic, moduleName),
         sendJson,
       });
+      this.authority.restored(this.servers.values());
       this.restored = true;
     });
   }

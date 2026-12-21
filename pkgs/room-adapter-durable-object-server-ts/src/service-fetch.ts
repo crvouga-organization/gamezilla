@@ -27,6 +27,7 @@ type RoomServiceFetchDeps<S extends RoomState> = {
   readonly wsMeta: WeakMap<WebSocket, WsMeta<string>>;
   readonly serviceIdentity: string;
   readonly hasAuthorityGrants: (grants: readonly string[]) => boolean;
+  readonly onAuthorityLost?: (topic: string) => void;
   readonly ensureRestored: () => Promise<void>;
   readonly getOrCreateServer: (
     topic: string,
@@ -109,13 +110,15 @@ export async function handleDoRoomServiceFetch<S extends RoomState>(
       return new Response(null, { status: 204 });
   }
   await deps.ensureRestored();
-  return await handleRoomServiceBody(
-    parsed.body,
-    await deps.getOrCreateServer(topic, moduleName),
-    {
-      identity: deps.serviceIdentity,
-      disconnect: (identity) =>
-        disconnectSockets(deps.ctx, deps.wsMeta, moduleName, identity),
-    }
-  );
+  const server = await deps.getOrCreateServer(topic, moduleName);
+  const hadAuthority = server.hasAuthority();
+  const response = await handleRoomServiceBody(parsed.body, server, {
+    identity: deps.serviceIdentity,
+    disconnect: (identity) =>
+      disconnectSockets(deps.ctx, deps.wsMeta, moduleName, identity),
+  });
+  if (hadAuthority && !server.hasAuthority()) {
+    deps.onAuthorityLost?.(topic);
+  }
+  return response;
 }
