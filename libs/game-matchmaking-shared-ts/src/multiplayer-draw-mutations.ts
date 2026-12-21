@@ -1,5 +1,9 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { gameCommandArgs, runGameCommand } from './game-command';
+import {
+  gameCommandArgs,
+  readGameCommandAhead,
+  runGameCommand,
+} from './game-command';
 import { acceptDraw, declineDraw, offerDraw } from './game-decisions';
 
 export const offerMultiplayerDrawMutation = defineMutation({
@@ -7,6 +11,9 @@ export const offerMultiplayerDrawMutation = defineMutation({
   requiresOnline: true,
   pendingUx: 'pending',
   args: gameCommandArgs,
+  readAhead(tx, args, auth) {
+    readGameCommandAhead(tx, args, auth);
+  },
   run: (ctx, args) =>
     runGameCommand(ctx, { ...args, kind: 'offer-draw' }, offerDraw),
 });
@@ -16,6 +23,9 @@ export const acceptMultiplayerDrawMutation = defineMutation({
   requiresOnline: true,
   pendingUx: 'pending',
   args: gameCommandArgs,
+  readAhead(tx, args, auth) {
+    readGameCommandAhead(tx, args, auth);
+  },
   run: (ctx, args) =>
     runGameCommand(ctx, { ...args, kind: 'accept-draw' }, acceptDraw),
 });
@@ -25,6 +35,9 @@ export const declineMultiplayerDrawMutation = defineMutation({
   requiresOnline: true,
   pendingUx: 'pending',
   args: gameCommandArgs,
+  readAhead(tx, args, auth) {
+    readGameCommandAhead(tx, args, auth);
+  },
   run: (ctx, args) =>
     runGameCommand(ctx, { ...args, kind: 'decline-draw' }, declineDraw),
 });

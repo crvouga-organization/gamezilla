@@ -16,6 +16,7 @@ export type MutationEnv = {
   readonly now: () => Date;
   readonly createId: () => string;
   readonly serverNow?: () => Date;
+  readonly coalescedLocalWrite?: boolean;
   readonly authenticatedAtMs?: number;
   readonly contentRules?: ContentRules;
 };

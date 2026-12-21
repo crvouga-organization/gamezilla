@@ -446,15 +446,9 @@ async function writeCoalesced<A>(
   const coalesced = createCoalescedLocalWrite(attempt.tx, gate);
   propagateRequestMeta(attempt.tx, coalesced);
   bindTxToDb(coalesced, attempt.tx);
-  const wrapped = wrapMutationDbWithFallback(
-    coalesced,
-    attempt.args.env,
-    attempt.loadAst
-  );
-  await attempt.args.mutation.run(
-    { tx: wrapped.tx, env: attempt.args.env },
-    attempt.args.value
-  );
+  const env = { ...attempt.args.env, coalescedLocalWrite: true };
+  const wrapped = wrapMutationDbWithFallback(coalesced, env, attempt.loadAst);
+  await attempt.args.mutation.run({ tx: wrapped.tx, env }, attempt.args.value);
   await linkMutationBlobs(coalesced, blobLink(attempt));
   await runSqlStatements(coalesced, choiceSql(attempt, wrapped));
   await coalesced.finish();

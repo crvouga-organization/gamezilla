@@ -65,14 +65,17 @@ export async function applyConsume(
   clock: ConsumeClock
 ): Promise<void> {
   const ownerId = identity.actorId;
-  if (await keyAlreadyConsumed(tx, ownerId, args)) return;
-  const decision = await evaluateQuota(tx, {
-    identity,
-    quota: args.quota,
-    nowMs: clock.nowMs,
-    clientAtMs: clock.clientAtMs,
-    amount: args.amount,
-  });
+  const [alreadyConsumed, decision] = await Promise.all([
+    keyAlreadyConsumed(tx, ownerId, args),
+    evaluateQuota(tx, {
+      identity,
+      quota: args.quota,
+      nowMs: clock.nowMs,
+      clientAtMs: clock.clientAtMs,
+      amount: args.amount,
+    }),
+  ]);
+  if (alreadyConsumed) return;
   if (!decision.allowed) {
     const meta: QuotaDenialMeta = { decision };
     throw new MutationError(
