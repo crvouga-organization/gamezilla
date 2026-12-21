@@ -226,15 +226,19 @@ test('a losing concurrent attempt sorts after the rated outcome even with the sa
     };
     await rate(
       {
-        run: (query) => db.run(query),
-        query: async (query) => {
-          const rows = await db.query(query);
-          if (!paused && query.sql.includes('MAX(activity_order)')) {
+        run: async (query) => {
+          const result = await db.run(query);
+          if (
+            !paused &&
+            query.sql.includes('INSERT INTO chess_puzzle_interactions') &&
+            !query.sql.includes('uci')
+          ) {
             paused = true;
             await rate(db, SOLVED_P1);
           }
-          return rows;
+          return result;
         },
+        query: (query) => db.query(query),
       },
       loser
     );
