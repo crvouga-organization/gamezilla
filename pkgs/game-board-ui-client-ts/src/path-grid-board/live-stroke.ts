@@ -128,7 +128,7 @@ function strokeBuffer(
 
 type Cell = { readonly x: number; readonly y: number };
 
-export type LiveStrokeStyle = {
+type LiveStrokeStyle = {
   readonly tone: PathTone;
   readonly stitch: number;
   readonly endpoints: readonly number[];

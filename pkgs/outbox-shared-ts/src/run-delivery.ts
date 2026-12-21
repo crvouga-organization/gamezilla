@@ -106,7 +106,7 @@ export function sideBySide(
   return groups;
 }
 
-export async function runDelivery(args: DeliveryArgs): Promise<DeliveryResult> {
+async function runDelivery(args: DeliveryArgs): Promise<DeliveryResult> {
   const { consumer, event } = args;
   const policy = resolveRetryPolicy(consumer);
   const parsed = parseEventPayload(event.payload);

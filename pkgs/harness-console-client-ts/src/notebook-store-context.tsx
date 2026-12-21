@@ -31,12 +31,3 @@ export function useNotebookStoreSource(): Accessor<NotebookStore> {
   }
   return v;
 }
-
-export function useNotebookStore(): NotebookStore {
-  const store = useNotebookStoreSource();
-  return {
-    load: (nodeId) => store().load(nodeId),
-    save: (doc) => store().save(doc),
-    clear: (nodeId) => store().clear(nodeId),
-  };
-}

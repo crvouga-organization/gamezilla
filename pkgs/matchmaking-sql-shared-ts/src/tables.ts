@@ -63,6 +63,7 @@ export const matchmakingWaiting = defineTable({
   indexes: [
     ['partition_signature', 'group_size', 'primary_bucket', 'joined_at'],
   ],
+  partialIndexes: [{ columns: ['joined_at'], whereNull: ['deleted_at'] }],
 });
 
 export const matchmakingOwners = defineTable({

@@ -281,7 +281,7 @@ function hoistedHostSeesQuickActionsAndLaunchesThem() {
       onAction={onAction}
     />
   ));
-  expect(screen.getByText('Quick actions')).toBeDefined();
+  expect(screen.getByText('Play now')).toBeDefined();
   const shortcut = screen.getByRole('button', { name: 'Chess Rated puzzles' });
   expect(shortcut).toBe(screen.getByTestId('quick-chess-puzzle'));
   fireEvent.click(shortcut);
@@ -314,7 +314,7 @@ function hoistedGuestDoesNotSeeQuickActions() {
       ]}
     />
   ));
-  expect(screen.queryByText('Quick actions')).toBeNull();
+  expect(screen.queryByText('Play now')).toBeNull();
 }
 
 describe('SpaceLauncher', () => {
