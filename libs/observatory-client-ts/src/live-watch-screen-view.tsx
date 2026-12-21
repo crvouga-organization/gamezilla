@@ -249,10 +249,10 @@ function LiveWatchBody(props: {
       </Match>
       <Match when={props.administration.state.kind === 'failed'}>
         <Failure
+          read="absent"
           scope="section"
-          title={<Trans>Their screen could not be shown.</Trans>}
-          body={<Trans>Check your connection and try again.</Trans>}
-          retry={{ onClick: () => props.administration.onRetry() }}
+          title={<Trans>Their screen could not be loaded</Trans>}
+          retry={() => props.administration.onRetry()}
         />
       </Match>
       <Match

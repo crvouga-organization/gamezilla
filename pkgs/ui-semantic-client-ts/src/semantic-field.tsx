@@ -409,13 +409,13 @@ function ConnectCredential(props: {
   change: Extract<CredentialAction, { state: 'available' }>;
 }) {
   const { t } = useLingui();
-  const connect: Operation = useOperation({
+  const connect = useOperation({
     operation: () => props.change.connect(),
     get labels() {
       return {
         idle: t`Connect`,
         loading: t`Connecting…`,
-        error: connect.error()?.message ?? t`Couldn't connect`,
+        error: t`Couldn't connect`,
       };
     },
   });

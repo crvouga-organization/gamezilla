@@ -1,3 +1,4 @@
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -235,7 +236,7 @@ export const PausePending: Story = {
 export const PauseFailed: Story = {
   args: {
     onCommand: fn(async () => {
-      throw new Error(
+      throw explained(
         'That Synthetic User no longer exists. Refresh and try again.'
       );
     }),

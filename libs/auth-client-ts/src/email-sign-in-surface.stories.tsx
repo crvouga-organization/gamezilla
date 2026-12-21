@@ -1,4 +1,5 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { EmailLinkRefusedError } from '@pkgs/auth-root-client-ts/email-link-refused-error';
 import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
 import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
@@ -37,14 +38,15 @@ function emailRequestOf(state: unknown): AuthClientPort['requestEmailLink'] {
   if (state === 'pending') return () => new Promise<void>(() => undefined);
   if (state === 'failed') {
     return async () => {
-      throw new Error('Unable to send your sign-in link. Try again.');
+      throw new Error('fetch failed: 503');
     };
   }
   if (state !== 'resend-failed') return async () => undefined;
   const sent = { count: 0 };
   return async () => {
     sent.count += 1;
-    if (sent.count > 1) throw new Error('Too many attempts. Try again later.');
+    if (sent.count > 1)
+      throw new EmailLinkRefusedError('throttled', 'try_later');
   };
 }
 
@@ -122,7 +124,7 @@ export const SendFailed: Story = {
   play: async ({ canvasElement }) => {
     await requestLink(canvasElement);
     const failure = await within(canvasElement.ownerDocument.body).findByText(
-      'Unable to send your sign-in link. Try again.'
+      "Couldn't send the link"
     );
     await waitFor(() => expect(failure).toBeVisible());
   },

@@ -51,13 +51,13 @@ export type PrivacyScreenViewProps = {
   /** Why deletion was refused (e.g. a recent proof is required). */
   readonly deletionDenial?: DenialView | undefined;
   readonly deletionReceipt: DeletionReceipt | null;
-  /** Asks for a new export; rejects with the message the button shows. */
+  /** Asks for a new export; rejects with `explained` when it knows why not. */
   readonly onRequestExport: () => Promise<void>;
   readonly onReviewReplaceExport: () => void;
   readonly onCancelReplaceExport: () => void;
   readonly onReviewDelete: () => void;
   readonly onCancelDelete: () => void;
-  /** Deletes the account; rejects with the message the dialog shows. */
+  /** Deletes the account; rejects with `explained` when it knows why not. */
   readonly onConfirmDelete: () => Promise<void>;
 };
 
@@ -236,6 +236,7 @@ export function PrivacyScreenView(props: PrivacyScreenViewProps): JSX.Element {
         submitLabel={t`Confirm permanent deletion`}
         loadingLabel={t`Deleting…`}
         errorTitle={t`Couldn't delete your account`}
+        errorBody={t`Nothing was deleted. Check your connection and try again.`}
         successTitle={t`Account deletion confirmed`}
         successBody={t`Ordinary personal data will be erased within 30 days.`}
         submitDataSet={{ testid: 'privacy-delete-confirm' }}

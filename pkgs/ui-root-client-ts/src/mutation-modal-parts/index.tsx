@@ -7,7 +7,10 @@ import { Show } from 'solid-js';
 import { CircleAlertIcon, CircleCheckIcon } from '../icons';
 import { LoadingState } from '../loading-state/index';
 import { ModalBody, ModalButton, ModalFooter } from '../modal-parts/index';
-import { MutationOutcomeUnknownError } from '../mutation-outcome-unknown-error';
+import {
+  explanationOf,
+  MutationOutcomeUnknownError,
+} from '../mutation-outcome-unknown-error';
 import { StateBlock, StateBlockIcon } from '../state-block/index';
 import { SuccessState } from '../success-state/index';
 
@@ -19,6 +22,7 @@ export type MutationModalLabels = {
   successBody: JSX.Element | undefined;
   errorTitle: JSX.Element | undefined;
   errorBody: JSX.Element | undefined;
+  unexplained: 'shown' | undefined;
   dismissLabel: JSX.Element | undefined;
   retryLabel: JSX.Element | undefined;
 };
@@ -154,6 +158,19 @@ function MutationErrorMessage(props: {
   );
 }
 
+function useFailureReason(props: {
+  labels: MutationModalLabels;
+  error: Error | null;
+}): () => JSX.Element {
+  const { t } = useLingui();
+  return () => {
+    const reason = explanationOf(props.error) ?? props.labels.errorBody;
+    if (reason !== undefined) return reason;
+    if (props.labels.unexplained === 'shown') return props.error?.message;
+    return t`This didn't go through. Check your connection and try again.`;
+  };
+}
+
 function MutationErrorBody(props: {
   ids: MutationModalIds;
   labels: MutationModalLabels;
@@ -163,6 +180,7 @@ function MutationErrorBody(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const unknown = (): boolean => isOutcomeUnknown(props.error);
+  const reason = useFailureReason(props);
   return (
     <>
       <StateArea>
@@ -176,7 +194,7 @@ function MutationErrorBody(props: {
           body={
             unknown()
               ? t`You can close this and keep using the app. Check again to learn the outcome of this choice.`
-              : (props.labels.errorBody ?? props.error?.message)
+              : reason()
           }
         />
       </StateArea>

@@ -245,7 +245,11 @@ export function Destination(props: DestinationProps): JSX.Element {
   );
 }
 
-export { changeDestination } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
+import { explainedError } from '@pkgs/ui-root-client-ts/mutation-outcome-unknown-error';
+
+export function explained(reason: string): Error {
+  return explainedError(reason);
+}
 
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 

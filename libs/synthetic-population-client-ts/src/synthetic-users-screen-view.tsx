@@ -137,20 +137,13 @@ function useEmptyUsers(): (search: string) => NoResults {
 
 function useReadFailure(props: SyntheticUsersScreenViewProps) {
   const { t } = useLingui();
-  return () => {
-    if (!props.failed) return undefined;
-    return props.page === undefined
+  return () =>
+    props.failed
       ? {
-          title: t`Synthetic Users could not be loaded.`,
-          body: t`Check your connection and try again.`,
+          title: t`Synthetic Users could not be loaded`,
           onRetry: () => props.onRetry(),
         }
-      : {
-          title: t`Synthetic Users are not updating.`,
-          body: t`This list may be out of date. Check your connection and try again.`,
-          onRetry: () => props.onRetry(),
-        };
-  };
+      : undefined;
 }
 
 function SyntheticUsersRegister(

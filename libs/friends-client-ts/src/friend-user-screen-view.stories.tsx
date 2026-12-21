@@ -337,7 +337,9 @@ export const RemoveFailed: Story = {
       await body.findByTestId(Handles.friendRemoveConfirm('morgan'))
     );
     await expect(
-      await body.findByText('This friend could not be removed. Try again.')
+      await body.findByText(
+        "You're still friends. Check your connection and try again."
+      )
     ).toBeVisible();
     await expect(args.onRemove).toHaveBeenCalledOnce();
   },
@@ -388,9 +390,7 @@ export const BlockFailed: Story = {
     await userEvent.click(
       await body.findByTestId(Handles.friendBlockConfirm('morgan'))
     );
-    await expect(
-      await body.findByText('@morgan could not be blocked. Try again.')
-    ).toBeVisible();
+    await expect(await body.findByText("Couldn't block @morgan")).toBeVisible();
     await expect(
       await body.findByRole('button', { name: 'Try again' })
     ).toBeEnabled();

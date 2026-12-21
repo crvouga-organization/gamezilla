@@ -42,7 +42,7 @@ async function expectNothingToSave(page: Page, state: 'loading' | 'failed') {
     page.getByText(
       state === 'loading'
         ? 'Reading population settings…'
-        : 'Population settings could not be loaded.',
+        : 'Population settings could not be loaded',
       { exact: true }
     )
   ).toBeVisible();

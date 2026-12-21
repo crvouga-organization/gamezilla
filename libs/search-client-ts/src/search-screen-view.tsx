@@ -141,14 +141,10 @@ function SearchFailed(props: {
 }): JSX.Element {
   return (
     <Failure
+      read="absent"
       scope="page"
-      cause="failure"
       title={<Trans>Search could not be completed</Trans>}
-      body={<Trans>Check your connection and try again.</Trans>}
-      retry={{
-        label: <Trans>Try again</Trans>,
-        onClick: () => props.onRetry?.(),
-      }}
+      retry={() => props.onRetry?.()}
       dataSet={{ testid: 'search-failed' }}
     />
   );

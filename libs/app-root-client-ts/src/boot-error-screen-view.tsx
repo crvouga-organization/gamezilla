@@ -186,6 +186,7 @@ export function LocalDatabaseBootErrorScreenView(
         successTitle={t`Data on this device was reset`}
         successBody={t`Reload the app to continue.`}
         errorTitle={t`Couldn’t reset the data on this device`}
+        errorBody={t`Close other tabs with this app open, then try again.`}
       />
     </Section>
   );

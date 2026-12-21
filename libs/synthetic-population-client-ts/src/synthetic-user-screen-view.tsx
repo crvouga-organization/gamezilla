@@ -69,17 +69,6 @@ type ScreenFrame = {
   readonly breadcrumbs: readonly Ancestor[];
 };
 
-function ReadFailed(props: { onRetry: () => void }): JSX.Element {
-  return (
-    <Failure
-      scope="section"
-      title={<Trans>Synthetic User could not be loaded.</Trans>}
-      body={<Trans>Check your connection and try again.</Trans>}
-      retry={{ onClick: () => props.onRetry() }}
-    />
-  );
-}
-
 function UserGone(props: { onLeave: () => void }): JSX.Element {
   return (
     <Empty
@@ -112,7 +101,12 @@ function UserWait(
       fallback={<UserGone onLeave={() => props.onOpen('directory')} />}
     >
       <Show when={props.failed}>
-        <ReadFailed onRetry={props.onRefresh} />
+        <Failure
+          read="absent"
+          scope="section"
+          title={<Trans>This Synthetic User could not be loaded</Trans>}
+          retry={props.onRefresh}
+        />
       </Show>
       <Show when={props.loading}>
         <Loading
@@ -121,21 +115,6 @@ function UserWait(
         />
       </Show>
     </Show>
-  );
-}
-
-function StaleUser(props: { onRetry: () => void }): JSX.Element {
-  return (
-    <Failure
-      scope="section"
-      title={<Trans>This Synthetic User is not updating.</Trans>}
-      body={
-        <Trans>
-          What is shown may be out of date. Check your connection and try again.
-        </Trans>
-      }
-      retry={{ onClick: () => props.onRetry() }}
-    />
   );
 }
 
@@ -195,7 +174,7 @@ function SyntheticUserProfile(
       summary={
         <>
           <Show when={props.failed}>
-            <StaleUser onRetry={props.onRefresh} />
+            <Failure read="outdated" scope="section" retry={props.onRefresh} />
           </Show>
           <SyntheticUserStatus user={props.user} />
         </>

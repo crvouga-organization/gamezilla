@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
 import type { JSX } from '@solidjs/web';
-import { flush } from 'solid-js';
-import { Failure, Loading, Restriction } from '../src/semantic-state';
+import { createSignal, flush } from 'solid-js';
+import { Empty, Failure, Loading, Restriction } from '../src/semantic-state';
 import { TaskContext } from './task-context';
 
 function mount(content: () => JSX.Element, destination?: AppRouter) {
@@ -98,6 +98,108 @@ test('a list that is coming waits in the shape of its rows and says so', () => {
       status.querySelectorAll('[data-placeholder]').length
     ).toBeGreaterThan(3);
     expect(status.querySelector('[aria-hidden="true"]')).not.toBeNull();
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a failed read says what is left on screen and always retries the same way', () => {
+  let retries = 0;
+  const retry = () => {
+    retries += 1;
+  };
+  const cases = [
+    {
+      drawn: () => (
+        <Failure read="absent" scope="page" title="No list" retry={retry} />
+      ),
+      says: 'No listCheck your connection and try again.',
+    },
+    {
+      drawn: () => (
+        <Failure
+          read="absent"
+          scope="page"
+          title="No list"
+          offline
+          retry={retry}
+        />
+      ),
+      says: "You're offline. Connect to the internet, then try again.",
+    },
+    {
+      drawn: () => (
+        <Failure read="outdated" scope="section" asOf="10:42" retry={retry} />
+      ),
+      says: 'This may be out of dateThis is from 10:42.',
+    },
+  ];
+  for (const { drawn, says } of cases) {
+    const view = mount(drawn);
+    try {
+      expect(view.container.textContent).toContain(says);
+      view.getByRole('button', { name: 'Try again' }).click();
+    } finally {
+      view.unmount();
+    }
+  }
+  expect(retries).toBe(cases.length);
+});
+
+test('nothing is called empty until the read behind it has finished', () => {
+  const [read, setRead] = createSignal<Parameters<typeof Empty>[0]['read']>({
+    pending: true,
+  });
+  const view = mount(() => (
+    <Empty
+      scope="page"
+      read={read()}
+      title="No friends yet"
+      body="Search for people."
+    />
+  ));
+  const said = () => {
+    flush();
+    return view.container.textContent;
+  };
+  try {
+    expect(said()).not.toContain('No friends yet');
+    expect(view.container.querySelector('[data-placeholder]')).not.toBeNull();
+    setRead({
+      pending: false,
+      failure: { title: 'Friends could not be loaded', retry: () => undefined },
+    });
+    expect(said()).toContain('Friends could not be loaded');
+    expect(said()).not.toContain('No friends yet');
+    setRead({ pending: false });
+    expect(said()).toContain('No friends yet');
+  } finally {
+    view.unmount();
+  }
+});
+
+test('private content is explained in the same words everywhere', () => {
+  type Private = Extract<Parameters<typeof Empty>[0], { subject: 'private' }>;
+  const ownWords: Private['body'] extends undefined ? true : false = true;
+  expect(ownWords).toBe(true);
+  const view = mount(() => (
+    <Empty scope="section" subject="private" title="Stats are private" />
+  ));
+  try {
+    expect(view.container.textContent).toContain(
+      'Stats are privateThey choose who can see this.'
+    );
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a denial keeps its own explanation behind the same lock', () => {
+  const view = mount(() => (
+    <Empty scope="page" subject="locked" title="Members only" body="Ask them" />
+  ));
+  try {
+    expect(view.container.textContent).toContain('Members onlyAsk them');
   } finally {
     view.unmount();
   }

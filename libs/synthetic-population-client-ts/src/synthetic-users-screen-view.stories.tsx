@@ -1,3 +1,4 @@
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { outlastLoadingDelay } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -236,7 +237,7 @@ export const PauseAllDone: Story = {
 export const PauseAllFailed: Story = {
   args: {
     onCommandAll: fn(async () => {
-      throw new Error('The change was not accepted. Refresh and try again.');
+      throw explained('The change was not accepted. Refresh and try again.');
     }),
   },
   play: async ({ canvasElement }) => {

@@ -79,18 +79,20 @@ describe('DataTable', () => {
     const user = userEvent.setup();
     const retry = mock(() => undefined);
     const failure = {
-      title: 'Workers could not be loaded.',
-      body: 'Check your connection and try again.',
+      title: 'Workers could not be loaded',
       onRetry: retry,
     };
     const [rows, setRows] = createSignal<readonly Worker[] | undefined>();
     renderUi(() => <DataTable {...table({ rows: rows(), failure })} />);
     expect(screen.queryByRole('table')).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(retry).toHaveBeenCalledTimes(1);
     setRows(WORKERS);
     flush();
-    expect(screen.getByText('Workers could not be loaded.')).toBeTruthy();
+    expect(screen.queryByText('Workers could not be loaded')).toBeNull();
+    expect(screen.getByText('This may be out of date')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(retry).toHaveBeenCalledTimes(2);
     expect(screen.getByRole('table')).toBeTruthy();
   });
 

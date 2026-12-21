@@ -49,6 +49,11 @@ export function StopSpaceConfirmModal(
       successTitle={<Trans>Space stopped</Trans>}
       successBody={<Trans>Everyone in it is back in Spaces.</Trans>}
       errorTitle={<Trans>Couldn't stop space</Trans>}
+      errorBody={
+        <Trans>
+          The space is still going. Check your connection and try again.
+        </Trans>
+      }
       taskId="stop-space-confirm"
       submitDataSet={{ testid: Handles.spaceStopConfirm }}
       dismissDataSet={{ testid: Handles.spaceMutationDismiss }}

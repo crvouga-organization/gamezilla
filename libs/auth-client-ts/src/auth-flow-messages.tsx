@@ -1,8 +1,13 @@
 import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { AuthFlowError } from '@pkgs/auth-root-client-ts/auth-flow-error';
+import {
+  type EmailLinkRefusal,
+  EmailLinkRefusedError,
+} from '@pkgs/auth-root-client-ts/email-link-refused-error';
 import type { AuthErrorCode } from '@pkgs/auth-root-shared-ts/auth-error-code';
 import type { SignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 const MESSAGES = {
   cancelled: msg`Sign-in was cancelled or didn't finish.`,
@@ -14,6 +19,12 @@ const MESSAGES = {
   expired: msg`That took too long. Start again.`,
 } as const satisfies Record<AuthErrorCode, unknown>;
 
+const EMAIL_LINK_MESSAGES = {
+  invalid_address: msg`Enter a valid email address.`,
+  throttled: msg`Too many attempts. Try again later.`,
+  unavailable: msg`Signing in by email isn't available.`,
+} as const satisfies Record<EmailLinkRefusal, unknown>;
+
 const PROVIDER_NAMES = {
   google: msg`Google`,
   apple: msg`Apple`,
@@ -24,7 +35,22 @@ export function providerName(i18n: I18n, provider: SignInMethodId): string {
   return i18n._(PROVIDER_NAMES[provider]);
 }
 
-export function authFlowErrorMessage(i18n: I18n, error: Error): string {
+export function authFlowReason(i18n: I18n, error: unknown): string | null {
   if (error instanceof AuthFlowError) return i18n._(MESSAGES[error.code]);
-  return error.message;
+  if (error instanceof EmailLinkRefusedError) {
+    return i18n._(EMAIL_LINK_MESSAGES[error.refusal]);
+  }
+  return null;
+}
+
+export async function explainingAuthFailure(
+  i18n: I18n,
+  request: () => Promise<unknown>
+): Promise<void> {
+  try {
+    await request();
+  } catch (error) {
+    const reason = authFlowReason(i18n, error);
+    throw reason === null ? error : explained(reason);
+  }
 }

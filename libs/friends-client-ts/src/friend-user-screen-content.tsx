@@ -38,11 +38,10 @@ export function FriendUserPlaceholder(props: {
       </Match>
       <Match when={props.presence === 'unreachable'}>
         <Failure
+          read="absent"
           scope="page"
-          cause="offline"
           title={<Trans>This profile could not be loaded</Trans>}
-          body={<Trans>Check your connection and try again.</Trans>}
-          retry={{ onClick: props.onRetry }}
+          retry={props.onRetry}
           dataSet={{ testid: 'friend-profile-load-error' }}
         />
       </Match>

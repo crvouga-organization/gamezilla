@@ -104,7 +104,7 @@ export const Failed: Story = {
 export const TimedOut: Story = {
   args: {
     phase: 'error',
-    error: new Error('Sign-in timed out. Please try again.'),
+    error: new AuthFlowError('expired'),
   },
 };
 

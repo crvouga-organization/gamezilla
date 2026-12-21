@@ -8,7 +8,6 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Action,
-  type Operation,
   useConfirmNavigation,
   useOperation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -58,7 +57,7 @@ function AcceptButton(props: {
     await props.actions.performAction(props.interaction.id, 'accept');
     props.onDone();
   };
-  const mutation: Operation = useOperation({
+  const mutation = useOperation({
     operation: () => props.decision.run(onAnswer),
     get disabled() {
       return props.decision.pending();
@@ -67,7 +66,7 @@ function AcceptButton(props: {
       return {
         idle: accept()?.label ?? t`Accept`,
         loading: t`Accepting…`,
-        error: mutation.error()?.message ?? t`Couldn't accept`,
+        error: t`Couldn't accept`,
       };
     },
     get outcome() {

@@ -261,14 +261,7 @@ function useEventsRead(props: SyntheticPopulationEventsTableProps) {
       label: t`Reading events…`,
       failure: props.failed
         ? {
-            title:
-              props.events === undefined
-                ? t`Events could not be loaded.`
-                : t`Events are not updating.`,
-            body:
-              props.events === undefined
-                ? t`Check your connection and try again.`
-                : t`This timeline may be out of date. Check your connection and try again.`,
+            title: t`Events could not be loaded`,
             onRetry: () => props.onRetry(),
           }
         : undefined,

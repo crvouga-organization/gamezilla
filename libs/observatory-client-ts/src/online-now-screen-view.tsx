@@ -291,24 +291,14 @@ function useFailure(props: OnlineNowScreenViewProps) {
       new Date(props.asOfMs)
     );
   };
-  return () => {
-    if (!props.failed) return undefined;
-    const time = lastRead();
-    if (props.entries === undefined)
-      return {
-        title: t`Online now could not be loaded.`,
-        body: t`Check your connection and try again.`,
-        onRetry: () => props.onRetry(),
-      };
-    return {
-      title: t`Online now is not updating.`,
-      body:
-        time === undefined
-          ? t`This list may be out of date. Check your connection and try again.`
-          : t`This list is from ${time}. Check your connection and try again.`,
-      onRetry: () => props.onRetry(),
-    };
-  };
+  return () =>
+    props.failed
+      ? {
+          title: t`Online now could not be loaded`,
+          asOf: lastRead(),
+          onRetry: () => props.onRetry(),
+        }
+      : undefined;
 }
 
 function OnlineNowTable(props: {

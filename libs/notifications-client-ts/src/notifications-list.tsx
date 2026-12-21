@@ -13,7 +13,7 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { NotificationsEmptyState } from './notifications-empty-state';
 
 export type MarkAllRead = {
@@ -240,25 +240,24 @@ export function NotificationsList(props: NotificationsListProps): JSX.Element {
   });
 
   return (
-    <Switch
+    <Show
+      when={!noItems()}
       fallback={
-        <Entries
-          purpose="inbox"
-          items={rows()}
-          identify={(row) => row.key}
-          describe={(row) => renderListRow(row, props, row === rows()[0])}
-          isRecord={(row) => row.kind === 'item'}
-        />
+        <Section purpose="directoryPanel">
+          <NotificationsEmptyState
+            filter={props.filter}
+            loading={props.isLoading}
+          />
+        </Section>
       }
     >
-      <Match when={noItems() && props.isLoading}>
-        <Loading scope="page" awaiting="list" />
-      </Match>
-      <Match when={noItems()}>
-        <Section purpose="directoryPanel">
-          <NotificationsEmptyState filter={props.filter} />
-        </Section>
-      </Match>
-    </Switch>
+      <Entries
+        purpose="inbox"
+        items={rows()}
+        identify={(row) => row.key}
+        describe={(row) => renderListRow(row, props, row === rows()[0])}
+        isRecord={(row) => row.kind === 'item'}
+      />
+    </Show>
   );
 }

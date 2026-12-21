@@ -180,10 +180,10 @@ export function ProfileEditScreenView(
       <Alerts scope="page" lifetime="condition">
         <Show when={props.status === 'failed'}>
           <Failure
+            read="absent"
             scope="section"
             title={<Trans>Your profile could not be loaded</Trans>}
-            body={<Trans>Check your connection and try again.</Trans>}
-            retry={{ onClick: props.onRetry }}
+            retry={props.onRetry}
           />
         </Show>
       </Alerts>

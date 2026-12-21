@@ -27,7 +27,7 @@ test('a register always draws its records in brief on a phone', () => {
   expect(briefRequired).toBe(true);
 });
 test('retrying retains recovery, pending state and a stable name', () => {
-  const problem = { title: 'Failed', body: 'Try again', onRetry: () => {} };
+  const problem = { title: 'Failed', onRetry: () => {} };
   for (const pending of [true, false]) {
     for (const failure of [problem, undefined]) {
       const read = retrieval({ pending, label: 'Reading', failure });

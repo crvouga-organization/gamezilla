@@ -348,14 +348,7 @@ function useWorkersRead(population: SyntheticPopulationWorkersScreenViewProps) {
       label: t`Reading Synthetic Population Workers…`,
       failure: population.failed
         ? {
-            title:
-              population.overview === undefined
-                ? t`Synthetic Population Workers could not be loaded.`
-                : t`Synthetic Population Workers are not updating.`,
-            body:
-              population.overview === undefined
-                ? t`Check your connection and try again.`
-                : t`This list may be out of date. Check your connection and try again.`,
+            title: t`Synthetic Population Workers could not be loaded`,
             onRetry: () => population.onRefresh(),
           }
         : undefined,

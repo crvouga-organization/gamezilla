@@ -41,6 +41,12 @@ export function RemoveSpacePersonStep(
       }
       successBody={<Trans>They can rejoin with the link.</Trans>}
       errorTitle={<Trans>Couldn't remove person</Trans>}
+      errorBody={
+        <Trans>
+          {props.name} is still in the space. Check your connection and try
+          again.
+        </Trans>
+      }
       submitDataSet={{ testid: Handles.spaceRemoveConfirm }}
       dismissDataSet={{ testid: Handles.spaceMutationDismiss }}
       onClose={props.onClose}

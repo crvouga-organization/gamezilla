@@ -6,3 +6,13 @@ export class MutationOutcomeUnknownError extends Error {
     );
   }
 }
+
+const EXPLAINED = 'ExplainedError';
+
+export function explainedError(reason: string): Error {
+  return Object.assign(new Error(reason), { name: EXPLAINED });
+}
+
+export function explanationOf(error: Error | null): string | undefined {
+  return error?.name === EXPLAINED ? error.message : undefined;
+}

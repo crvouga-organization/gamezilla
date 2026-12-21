@@ -8,7 +8,7 @@ import {
 
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
-import { authFlowErrorMessage } from './auth-flow-messages';
+import { explainingAuthFailure } from './auth-flow-messages';
 
 export type EmailSignInStep = 'address' | 'link';
 
@@ -31,17 +31,12 @@ function addressLooksValid(address: string): boolean {
   return /^\S+@\S+$/.test(address.trim());
 }
 
-async function requestEmailLinkWithMessage(
-  request: EmailLinkRequest
-): Promise<void> {
+function requestEmailLink(request: EmailLinkRequest): Promise<void> {
   const options =
     request.pendingLink === null ? {} : { pendingLink: request.pendingLink };
-  try {
-    await request.port.requestEmailLink(request.address, options);
-  } catch (error) {
-    const err = error instanceof Error ? error : new Error(String(error));
-    throw new Error(authFlowErrorMessage(request.i18n(), err));
-  }
+  return explainingAuthFailure(request.i18n(), () =>
+    request.port.requestEmailLink(request.address, options)
+  );
 }
 
 function useLinkRequests(args: {
@@ -52,18 +47,18 @@ function useLinkRequests(args: {
   const { i18n, t } = useLingui();
   const port = useAuthClientPort();
   const send = () =>
-    requestEmailLinkWithMessage({
+    requestEmailLink({
       port,
       i18n,
       address: args.address().trim(),
       pendingLink: args.pendingLink(),
     });
-  const request: Operation = useOperation({
+  const request = useOperation({
     get labels() {
       return {
         idle: t`Email me a link`,
         loading: t`Sending…`,
-        error: request.error()?.message ?? t`Couldn't send the link`,
+        error: t`Couldn't send the link`,
       };
     },
     get disabled() {
@@ -72,13 +67,13 @@ function useLinkRequests(args: {
     operation: send,
     onSuccess: args.onRequested,
   });
-  const resend: Operation = useOperation({
+  const resend = useOperation({
     get labels() {
       return {
         idle: t`Send a new link`,
         loading: t`Sending…`,
         success: t`New link sent`,
-        error: resend.error()?.message ?? t`Couldn't send the link`,
+        error: t`Couldn't send the link`,
       };
     },
     operation: send,

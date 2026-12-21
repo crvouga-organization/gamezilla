@@ -90,10 +90,10 @@ function SettingsWait(props: {
         }
       >
         <Failure
+          read="absent"
           scope="section"
-          title={<Trans>Population settings could not be loaded.</Trans>}
-          body={<Trans>Check your connection and try again.</Trans>}
-          retry={{ onClick: () => props.settings.onRetry() }}
+          title={<Trans>Population settings could not be loaded</Trans>}
+          retry={() => props.settings.onRetry()}
         />
       </Show>
     </Page>

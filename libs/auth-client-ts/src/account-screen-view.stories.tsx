@@ -1,4 +1,5 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { AccountScreenView } from './account-screen-view';
@@ -159,7 +160,9 @@ export const LongEmail: Story = {
 export const ConnectFailed: Story = {
   args: {
     onConnectMethod: fn(async () => {
-      throw new Error("Couldn't reach Apple. Try again in a moment.");
+      throw explained(
+        'This account already has a sign-in method from that provider.'
+      );
     }),
   },
   play: async ({ args, canvasElement }) => {
@@ -170,16 +173,18 @@ export const ConnectFailed: Story = {
     await expect(args.onConnectMethod).toHaveBeenCalledWith('apple');
     await expect(
       await within(canvasElement.ownerDocument.body).findByRole('alert')
-    ).toHaveTextContent("Couldn't reach Apple. Try again in a moment.");
+    ).toHaveTextContent(
+      'This account already has a sign-in method from that provider.'
+    );
   },
 };
 
-/** Removing a method failed: the dialog says why and offers to try again. */
+/** Removing a method failed: the dialog says what is still true and offers to try again. */
 export const RemoveMethodFailed: Story = {
   args: {
     ...ConfirmRemoveMethod.args,
     onConfirmRemoveMethod: fn(async () => {
-      throw new Error("Couldn't reach the server. Nothing was removed.");
+      throw new Error('fetch failed: 503');
     }),
   },
   play: async ({ canvasElement }) => {
@@ -188,19 +193,17 @@ export const RemoveMethodFailed: Story = {
       await body.findByTestId(Handles.accountUnlinkConfirm)
     );
     await expect(await body.findByRole('alert')).toHaveTextContent(
-      "Couldn't reach the server. Nothing was removed."
+      'Apple still signs in to this account. Check your connection and try again.'
     );
   },
 };
 
-/** Signing out everywhere failed: the dialog says why and offers a retry. */
+/** Signing out everywhere failed: the dialog says what is still true and offers a retry. */
 export const SignOutEverywhereFailed: Story = {
   args: {
     signingOutEverywhere: true,
     onConfirmSignOutEverywhere: fn(async () => {
-      throw new Error(
-        "Couldn't reach the server. Every device is still signed in."
-      );
+      throw new Error('fetch failed: 503');
     }),
   },
   play: async ({ canvasElement }) => {
@@ -209,7 +212,7 @@ export const SignOutEverywhereFailed: Story = {
       await body.findByTestId(Handles.accountSignOutEverywhereConfirm)
     );
     await expect(await body.findByRole('alert')).toHaveTextContent(
-      "Couldn't reach the server. Every device is still signed in."
+      'Other devices may still be signed in. Check your connection and try again.'
     );
   },
 };

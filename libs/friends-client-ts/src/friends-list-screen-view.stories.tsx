@@ -266,7 +266,7 @@ export const FailedWithCachedFriends: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByTestId('friends-stale')).toHaveTextContent(
-      'This list could not be refreshed'
+      'This may be out of date'
     );
     await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
     await expect(args.onRetry).toHaveBeenCalledOnce();

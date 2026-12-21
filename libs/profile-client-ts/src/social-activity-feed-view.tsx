@@ -2,14 +2,10 @@ import type { ActivityFeedItem } from '@libs/profile-shared-ts/social-result-que
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { History } from '@pkgs/ui-records-client-ts/history';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import {
-  Empty,
-  Failure,
-  Loading,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Switch } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { type ActivityArt, ActivityClusterBody } from './social-activity-entry';
 import {
   type ActivityCluster,
@@ -36,16 +32,26 @@ function ActivityTimelineList(props: {
     />
   );
 }
-function ActivityEmptyState(props: {
-  readonly isOwnProfile: boolean;
-}): JSX.Element {
+function NoActivityShown(props: { readonly feed: FeedViewProps }): JSX.Element {
   return (
     <Empty
       scope="section"
+      read={{
+        pending: props.feed.loading,
+        failure:
+          props.feed.notDownloaded === undefined
+            ? undefined
+            : {
+                title: <Trans>Activity could not be loaded</Trans>,
+                offline: props.feed.notDownloaded === 'offline',
+                retry: () => props.feed.onRetry?.(),
+                dataSet: { testid: 'profile-activity-unavailable' },
+              },
+      }}
       subject="profile"
       title={<Trans>No activity yet</Trans>}
       body={
-        props.isOwnProfile ? (
+        props.feed.isOwnProfile ? (
           <Trans>
             Play matches, complete solo lessons and puzzles, add friends or open
             spaces.
@@ -54,37 +60,6 @@ function ActivityEmptyState(props: {
           <Trans>Recent activity will show up here.</Trans>
         )
       }
-    />
-  );
-}
-
-function ActivityUnavailable(props: {
-  readonly cause: 'offline' | 'failed';
-  readonly onRetry?: (() => void) | undefined;
-}): JSX.Element {
-  return (
-    <Failure
-      scope="section"
-      cause={props.cause === 'offline' ? 'offline' : 'failure'}
-      title={
-        props.cause === 'offline' ? (
-          <Trans>Activity is offline</Trans>
-        ) : (
-          <Trans>Activity could not be loaded</Trans>
-        )
-      }
-      body={
-        props.cause === 'offline' ? (
-          <Trans>Connect to the internet to load activity.</Trans>
-        ) : (
-          <Trans>Check your connection and try again.</Trans>
-        )
-      }
-      retry={{
-        label: <Trans>Try again</Trans>,
-        onClick: () => props.onRetry?.(),
-      }}
-      dataSet={{ testid: 'profile-activity-unavailable' }}
     />
   );
 }
@@ -102,34 +77,23 @@ type FeedViewProps = {
 export function SocialActivityFeedView(props: FeedViewProps): JSX.Element {
   return (
     <Section purpose="workflow">
-      <Switch>
-        <Match when={props.loading}>
-          <Loading scope="section" />
-        </Match>
-        <Match when={props.restricted}>
+      <Show
+        when={!props.restricted}
+        fallback={
           <Empty
             scope="section"
-            subject="locked"
+            subject="private"
             title={<Trans>Activity is private</Trans>}
-            body={
-              <Trans>
-                This person restricts who can see their activity feed.
-              </Trans>
-            }
           />
-        </Match>
-        <Match when={props.notDownloaded}>
-          {(cause) => (
-            <ActivityUnavailable cause={cause()} onRetry={props.onRetry} />
-          )}
-        </Match>
-        <Match when={props.items.length === 0}>
-          <ActivityEmptyState isOwnProfile={props.isOwnProfile} />
-        </Match>
-        <Match when={props.items.length > 0}>
+        }
+      >
+        <Show
+          when={props.items.length > 0}
+          fallback={<NoActivityShown feed={props} />}
+        >
           <ActivityTimelineList items={props.items} art={props.art ?? {}} />
-        </Match>
-      </Switch>
+        </Show>
+      </Show>
     </Section>
   );
 }

@@ -51,23 +51,17 @@ function InspectorScreen(props: {
             when={props.population.user === undefined}
             fallback={
               <Failure
+                read="outdated"
                 scope="section"
-                title={<Trans>The UI inspector is not updating.</Trans>}
-                body={
-                  <Trans>
-                    What is shown may be out of date. Check your connection and
-                    try again.
-                  </Trans>
-                }
-                retry={{ onClick: () => props.population.onRefresh() }}
+                retry={() => props.population.onRefresh()}
               />
             }
           >
             <Failure
+              read="absent"
               scope="section"
-              title={<Trans>Synthetic User could not be loaded.</Trans>}
-              body={<Trans>Check your connection and try again.</Trans>}
-              retry={{ onClick: () => props.population.onRefresh() }}
+              title={<Trans>This Synthetic User could not be loaded</Trans>}
+              retry={() => props.population.onRefresh()}
             />
           </Show>
         </Show>

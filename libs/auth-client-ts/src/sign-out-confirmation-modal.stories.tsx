@@ -82,13 +82,13 @@ export const SignedOut: Story = {
 export const Failed: Story = {
   args: {
     signOut: fn(async () => {
-      throw new Error("Couldn't reach the server. Try again in a moment.");
+      throw new Error('fetch failed: 503');
     }),
   },
   play: async ({ canvasElement }) => {
     await confirmSignOut(canvasElement);
     await expect(
       await within(canvasElement.ownerDocument.body).findByRole('alert')
-    ).toHaveTextContent("Couldn't reach the server. Try again in a moment.");
+    ).toHaveTextContent('Check your connection and try again.');
   },
 };

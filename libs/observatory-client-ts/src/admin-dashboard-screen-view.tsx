@@ -183,8 +183,9 @@ function ReportConfirmation(props: {
       submitLabel={<Trans>Confirm decision</Trans>}
       loadingLabel={<Trans>Saving decision…</Trans>}
       successTitle={<Trans>Report closed</Trans>}
-      errorTitle={
-        <Trans>Could not close this report. Refresh and try again.</Trans>
+      errorTitle={<Trans>Couldn't close this report</Trans>}
+      errorBody={
+        <Trans>Someone else may have closed it. Refresh and try again.</Trans>
       }
       operation={props.onConfirm}
       onClose={() => props.onCancel()}
@@ -211,10 +212,10 @@ export function ReportQueueView(props: ReportQueueViewProps): JSX.Element {
         >
           <Match when={props.read.state === 'failed'}>
             <Failure
+              read="absent"
               scope="section"
-              title={<Trans>Reports could not be loaded.</Trans>}
-              body={<Trans>Check your connection and try again.</Trans>}
-              retry={{ onClick: () => props.onRefresh() }}
+              title={<Trans>Reports could not be loaded</Trans>}
+              retry={() => props.onRefresh()}
             />
           </Match>
         </Switch>

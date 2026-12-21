@@ -2,24 +2,18 @@ import type { Friend } from '@libs/friends-shared-ts/friends-types';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Entries } from '@pkgs/ui-records-client-ts/listing';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import {
-  Heading,
-  Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { PageAction } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
-  Alert,
   Empty,
   Failure,
-  Loading,
   Restriction,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { FriendUserRow } from './friend-user-row';
 
 export type FriendsListStatus = 'loading' | 'failed' | 'ready';
@@ -69,11 +63,27 @@ const BREADCRUMBS = () => [
   { name: <Trans>Friends</Trans> },
 ];
 
-function FriendsEmptyState(props: { onFindFriends: () => void }): JSX.Element {
+function NoFriendsListed(
+  props: Pick<
+    FriendsListScreenViewProps,
+    'status' | 'onFindFriends' | 'onRetry'
+  >
+): JSX.Element {
   const { t } = useLingui();
   return (
     <Empty
       scope="page"
+      read={{
+        pending: props.status === 'loading',
+        failure:
+          props.status === 'failed'
+            ? {
+                title: <Trans>Your friends could not be loaded</Trans>,
+                retry: () => props.onRetry(),
+                dataSet: { testid: 'friends-load-error' },
+              }
+            : undefined,
+      }}
       subject="friends"
       title={<Trans>No friends yet</Trans>}
       body={
@@ -179,55 +189,6 @@ function GroupHeading(props: {
   );
 }
 
-function FriendsListPlaceholder(
-  props: Pick<
-    FriendsListScreenViewProps,
-    'status' | 'onFindFriends' | 'onRetry'
-  >
-): JSX.Element {
-  return (
-    <Switch
-      fallback={<FriendsEmptyState onFindFriends={props.onFindFriends} />}
-    >
-      <Match when={props.status === 'loading'}>
-        <Loading scope="page" awaiting="list" />
-      </Match>
-      <Match when={props.status === 'failed'}>
-        <Failure
-          scope="page"
-          title={<Trans>Your friends could not be loaded</Trans>}
-          body={<Trans>Check your connection and try again.</Trans>}
-          retry={{ onClick: () => props.onRetry() }}
-          dataSet={{ testid: 'friends-load-error' }}
-        />
-      </Match>
-    </Switch>
-  );
-}
-
-function StaleFriendsNotice(props: {
-  readonly onRetry: () => void;
-}): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Alert severity="warning" dataSet={{ testid: 'friends-stale' }}>
-      <Narrative purpose="body" update="event">
-        <Trans>
-          This list could not be refreshed, so who is playing may be out of
-          date.
-        </Trans>
-      </Narrative>
-      <Section purpose="navigation">
-        <Action
-          purpose="alternative"
-          label={t`Try again`}
-          run={() => props.onRetry()}
-        />
-      </Section>
-    </Alert>
-  );
-}
-
 function useFindFriendsAction(
   props: Pick<FriendsListScreenViewProps, 'friends' | 'onFindFriends'>
 ) {
@@ -314,7 +275,12 @@ export function FriendsListScreenView(
             <>
               {props.notice}
               <Show when={props.status === 'failed' && items().length > 0}>
-                <StaleFriendsNotice onRetry={props.onRetry} />
+                <Failure
+                  read="outdated"
+                  scope="section"
+                  retry={() => props.onRetry()}
+                  dataSet={{ testid: 'friends-stale' }}
+                />
               </Show>
             </>
           }
@@ -323,7 +289,7 @@ export function FriendsListScreenView(
           <Show
             when={items().length > 0}
             fallback={
-              <FriendsListPlaceholder
+              <NoFriendsListed
                 status={props.status}
                 onFindFriends={props.onFindFriends}
                 onRetry={props.onRetry}

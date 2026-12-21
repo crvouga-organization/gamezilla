@@ -37,7 +37,7 @@ export function SignInMethodRow(props: {
   /** False for the account's only method: it cannot be removed. */
   readonly removable: boolean;
   readonly onRemove: (provider: OauthProviderId) => void;
-  /** Connects the provider; rejects with the message the row shows. */
+  /** Connects the provider; rejects when it could not. */
   readonly onConnect: (provider: OauthProviderId) => Promise<void>;
 }): JSX.Element {
   const { i18n } = useLingui();

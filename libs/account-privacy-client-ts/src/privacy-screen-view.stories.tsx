@@ -121,11 +121,11 @@ export const RequestingExport: Story = {
   },
 };
 
-/** The request failed: the button says why, and asking again is one press. */
+/** The request failed: a toast says so, and asking again is one press. */
 export const ExportRequestFailed: Story = {
   args: {
     onRequestExport: fn(async () => {
-      throw new Error("Couldn't reach the server. Try again in a moment.");
+      throw new Error('fetch failed: 503');
     }),
   },
   play: async ({ canvasElement }) => {
@@ -133,7 +133,7 @@ export const ExportRequestFailed: Story = {
     await userEvent.click(await canvas.findByTestId('privacy-export-request'));
     await expect(
       await within(canvasElement.ownerDocument.body).findByText(
-        "Couldn't reach the server. Try again in a moment."
+        "Couldn't request the export"
       )
     ).toBeVisible();
   },
@@ -241,16 +241,14 @@ export const DeletionFailed: Story = {
   args: {
     deletionConfirming: true,
     onConfirmDelete: fn(async () => {
-      throw new Error(
-        "Couldn't reach the server. Your account was not deleted."
-      );
+      throw new Error('500 upstream unavailable');
     }),
   },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(await body.findByTestId('privacy-delete-confirm'));
     await expect(await body.findByRole('alert')).toHaveTextContent(
-      "Couldn't reach the server. Your account was not deleted."
+      'Nothing was deleted. Check your connection and try again.'
     );
   },
 };

@@ -9,10 +9,10 @@ import type { ClipboardCopy } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Transfer } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { For, Match, Show, Switch } from 'solid-js';
+import { For, Show } from 'solid-js';
 import { AccountDeviceMenuRow } from './account-device-menu-row';
 import type { AccountDeviceView } from './account-device-view';
 import { AccountSyncErrorNotice } from './account-sync-error-notice';
@@ -38,7 +38,7 @@ export type AccountDevicesScreenViewProps = {
   readonly signingOutEverywhere: boolean;
   readonly onSignOutEverywhere: () => void;
   readonly onCancelSignOutEverywhere: () => void;
-  /** Ends every session; rejects with the message the dialog shows. */
+  /** Ends every session; rejects when it could not. */
   readonly onConfirmSignOutEverywhere: () => Promise<void>;
 };
 
@@ -140,31 +140,22 @@ function DevicesPlaceholder(props: {
   readonly account: Pick<AccountDevicesScreenViewProps, 'status' | 'onSignIn'>;
 }): JSX.Element {
   return (
-    <Switch
-      fallback={
-        <Empty
-          scope="page"
-          subject="device"
-          title={<Trans>No devices to show yet</Trans>}
-          body={
-            <Trans>
-              This list fills in once this device has finished syncing.
-            </Trans>
-          }
-        />
-      }
+    <Show
+      when={props.account.status !== 'signedOut'}
+      fallback={<DevicesSignInPrompt onSignIn={props.account.onSignIn} />}
     >
-      <Match when={props.account.status === 'signedOut'}>
-        <DevicesSignInPrompt onSignIn={props.account.onSignIn} />
-      </Match>
-      <Match when={props.account.status === 'loading'}>
-        <Loading
-          scope="page"
-          awaiting="list"
-          caption={<Trans>Loading your devices…</Trans>}
-        />
-      </Match>
-    </Switch>
+      <Empty
+        scope="page"
+        read={{ pending: props.account.status === 'loading' }}
+        subject="device"
+        title={<Trans>No devices to show yet</Trans>}
+        body={
+          <Trans>
+            This list fills in once this device has finished syncing.
+          </Trans>
+        }
+      />
+    </Show>
   );
 }
 

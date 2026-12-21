@@ -21,11 +21,7 @@ import {
   type Topic,
   Topics,
 } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import {
-  Empty,
-  Failure,
-  Loading,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch, untrack } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
@@ -98,33 +94,42 @@ export type FriendsTabViewProps = {
   readonly recommendedFriends?: JSX.Element | undefined;
 };
 
-function FriendsUnavailable(props: {
-  readonly cause: 'offline' | 'failed';
-  readonly onRetry?: (() => void) | undefined;
+function NoFriendsShown(props: {
+  readonly tab: FriendsTabViewProps;
 }): JSX.Element {
+  const { t } = useLingui();
   return (
-    <Failure
+    <Empty
       scope="section"
-      cause={props.cause === 'offline' ? 'offline' : 'failure'}
-      title={
-        props.cause === 'offline' ? (
-          <Trans>Friends list is offline</Trans>
-        ) : (
-          <Trans>Friends list could not be loaded</Trans>
-        )
-      }
-      body={
-        props.cause === 'offline' ? (
-          <Trans>Connect to the internet to load friends.</Trans>
-        ) : (
-          <Trans>Check your connection and try again.</Trans>
-        )
-      }
-      retry={{
-        label: <Trans>Try again</Trans>,
-        onClick: () => props.onRetry?.(),
+      read={{
+        pending: props.tab.reading,
+        failure:
+          props.tab.notDownloaded === undefined
+            ? undefined
+            : {
+                title: <Trans>Friends list could not be loaded</Trans>,
+                offline: props.tab.notDownloaded === 'offline',
+                retry: () => props.tab.onRetry?.(),
+                dataSet: { testid: 'profile-friends-unavailable' },
+              },
       }}
-      dataSet={{ testid: 'profile-friends-unavailable' }}
+      subject="friends"
+      title={<Trans>No friends yet</Trans>}
+      body={
+        props.tab.isOwnProfile ? (
+          <Trans>Add friends from search or suggestions below.</Trans>
+        ) : (
+          <Trans>No visible friends to show.</Trans>
+        )
+      }
+      action={
+        props.tab.isOwnProfile
+          ? {
+              label: t`Find friends`,
+              onClick: () => props.tab.onFindFriends?.(),
+            }
+          : undefined
+      }
     />
   );
 }
@@ -135,55 +140,27 @@ function FriendsUnavailable(props: {
  * on the person's own profile the friend suggestions under it.
  */
 export function FriendsTabView(props: FriendsTabViewProps): JSX.Element {
-  const { t } = useLingui();
+  const friends = () => props.data?.friends ?? [];
   return (
     <Section purpose="chapter">
       {props.friendsPlaying}
-      <Switch>
-        <Match when={props.reading}>
-          <Loading scope="section" />
-        </Match>
-        <Match
-          when={props.restricted === true || props.data?.restricted === true}
-        >
+      <Show
+        when={props.restricted !== true && props.data?.restricted !== true}
+        fallback={
           <Empty
             scope="section"
-            subject="locked"
+            subject="private"
             title={<Trans>Friends list is private</Trans>}
-            body={<Trans>This person keeps their friends list private.</Trans>}
           />
-        </Match>
-        <Match when={props.notDownloaded}>
-          {(cause) => (
-            <FriendsUnavailable cause={cause()} onRetry={props.onRetry} />
-          )}
-        </Match>
-        <Match when={(props.data?.friends.length ?? 0) === 0}>
-          <Empty
-            scope="section"
-            subject="friends"
-            title={<Trans>No friends yet</Trans>}
-            body={
-              props.isOwnProfile ? (
-                <Trans>Add friends from search or suggestions below.</Trans>
-              ) : (
-                <Trans>No visible friends to show.</Trans>
-              )
-            }
-            action={
-              props.isOwnProfile
-                ? {
-                    label: t`Find friends`,
-                    onClick: () => props.onFindFriends?.(),
-                  }
-                : undefined
-            }
-          />
-        </Match>
-        <Match when={(props.data?.friends.length ?? 0) > 0}>
-          <FriendsRowsSection friends={props.data?.friends ?? []} />
-        </Match>
-      </Switch>
+        }
+      >
+        <Show
+          when={friends().length > 0}
+          fallback={<NoFriendsShown tab={props} />}
+        >
+          <FriendsRowsSection friends={friends()} />
+        </Show>
+      </Show>
       <Show when={props.isOwnProfile}>{props.recommendedFriends}</Show>
     </Section>
   );
@@ -277,13 +254,8 @@ function MatchesTabContent(props: {
       fallback={
         <Empty
           scope="section"
-          subject="locked"
+          subject="private"
           title={<Trans>Match history is private</Trans>}
-          body={
-            <Trans>
-              This person restricts who can view their match history.
-            </Trans>
-          }
         />
       }
     >
@@ -310,9 +282,8 @@ function StatsTabContent(props: {
       fallback={
         <Empty
           scope="section"
-          subject="locked"
+          subject="private"
           title={<Trans>Stats are private</Trans>}
-          body={<Trans>This person restricts who can view their stats.</Trans>}
         />
       }
     >

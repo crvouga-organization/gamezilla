@@ -1,8 +1,9 @@
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
+import { OutdatedNotice } from '../action-notice/index';
 import { EmptyState, type EmptyStateAction } from '../empty-state/index';
-import { ErrorState } from '../error-state/index';
+import { ReadError } from '../error-state/index';
 import { LoadingState } from '../loading-state/index';
 import { MetricStrip, type SummaryMetric } from '../metric-strip/index';
 import { Table, type TableColumn, type TableSort } from '../table/index';
@@ -32,8 +33,8 @@ export type DataTableFact = {
 
 export type DataTableFailure = {
   readonly title: string;
-  readonly body: string;
   readonly onRetry: () => void;
+  readonly asOf?: string | undefined;
 };
 
 export type DataTableEmptyAction = {
@@ -87,17 +88,6 @@ export type DataTableProps<R, K extends string = string> = {
   /** `data-testid` of the rows' table; each row is `<testId>-<rowKey>`. */
   readonly testId?: string | undefined;
 };
-
-function Failure(props: { failure: DataTableFailure }): JSX.Element {
-  return (
-    <ErrorState
-      variant="compact"
-      title={props.failure.title}
-      body={props.failure.body}
-      retry={{ onClick: () => props.failure.onRetry() }}
-    />
-  );
-}
 
 function Facts(props: { facts: readonly DataTableFact[] }): JSX.Element {
   const metrics = (): readonly SummaryMetric[] =>
@@ -181,7 +171,7 @@ function Rows<R, K extends string>(props: {
  *   rowKey={(worker) => worker.id}
  *   loading={read.loading}
  *   loadingLabel={t`Reading workers…`}
- *   failure={read.error ? { title: t`Workers could not be loaded.`, body: t`Check your connection and try again.`, onRetry: refetch } : undefined}
+ *   failure={read.error ? { title: t`Workers could not be loaded`, onRetry: refetch } : undefined}
  *   empty={{ title: t`No workers`, body: t`Workers appear once they report a heartbeat.` }}
  *   columns={[{ key: 'id', header: t`Worker`, primary: true, sortValue: (w) => w.id, render: (w) => w.id }]}
  *   compactRow={(worker) => <WorkerBrief worker={worker} />}
@@ -211,14 +201,25 @@ export function DataTable<R, K extends string = string>(
           {(read) => (
             <>
               <Show when={props.failure}>
-                {(failure) => <Failure failure={failure()} />}
+                {(failure) => (
+                  <OutdatedNotice
+                    asOf={failure().asOf}
+                    retry={() => failure().onRetry()}
+                  />
+                )}
               </Show>
               <Rows table={props} rows={read()} />
             </>
           )}
         </Match>
         <Match when={props.failure}>
-          {(failure) => <Failure failure={failure()} />}
+          {(failure) => (
+            <ReadError
+              variant="compact"
+              title={failure().title}
+              retry={() => failure().onRetry()}
+            />
+          )}
         </Match>
         <Match when={props.loading}>
           <LoadingState variant="compact" caption={props.loadingLabel} />

@@ -75,15 +75,13 @@ export const Removed: Story = {
   },
 };
 
-/** The removal was refused: the dialog says why and keeps the retry in place. */
+/** The removal was refused: the dialog says they are still there and keeps the retry in place. */
 export const RemoveFailed: Story = {
   render: (args) => (
     <RemovePersonStory
       sheet={args}
       name={JORDAN.name}
-      operation={() =>
-        Promise.reject(new Error('You are offline. Try again when connected.'))
-      }
+      operation={() => Promise.reject(new Error('fetch failed: 503'))}
     />
   ),
   play: async ({ canvasElement }) => {
@@ -91,7 +89,7 @@ export const RemoveFailed: Story = {
     await userEvent.click(await body.findByTestId(Handles.spaceRemoveConfirm));
     await expect(await body.findByText("Couldn't remove person")).toBeVisible();
     await expect(
-      body.getByText('You are offline. Try again when connected.')
+      body.getByText(/is still in the space\. Check your connection/)
     ).toBeVisible();
   },
 };

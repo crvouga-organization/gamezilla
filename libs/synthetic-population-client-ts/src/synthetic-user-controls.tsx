@@ -15,6 +15,7 @@ type CommandCopy = {
   readonly message: string;
   readonly submit: string;
   readonly success: string;
+  readonly failure: string;
   readonly successBody?: string | undefined;
 };
 
@@ -27,6 +28,7 @@ function useCommandCopy(): (command: SyntheticUserCommand) => CommandCopy {
       message: t`It finishes an ongoing game, then starts nothing new until resumed.`,
       submit: t`Pause`,
       success: t`Paused`,
+      failure: t`Couldn't pause this Synthetic User`,
     }),
     resume: () => ({
       button: t`Resume`,
@@ -34,6 +36,7 @@ function useCommandCopy(): (command: SyntheticUserCommand) => CommandCopy {
       message: t`It starts its activities again.`,
       submit: t`Resume`,
       success: t`Resumed`,
+      failure: t`Couldn't resume this Synthetic User`,
     }),
     restart: () => ({
       button: t`Restart`,
@@ -41,6 +44,7 @@ function useCommandCopy(): (command: SyntheticUserCommand) => CommandCopy {
       message: t`Its app closes and opens again. It keeps its account, its persona and any ongoing game, and carries on from its current activity.`,
       submit: t`Restart`,
       success: t`Restart requested`,
+      failure: t`Couldn't restart this Synthetic User`,
       successBody: t`The Synthetic Population Worker reopens its app and it carries on where it was.`,
     }),
   };
@@ -74,6 +78,7 @@ function CommandDialogs(props: {
   onClose: () => void;
   command: (value: SyntheticUserCommand) => Promise<void>;
 }): JSX.Element {
+  const { t } = useLingui();
   const copy = useCommandCopy();
   return (
     <For each={COMMANDS}>
@@ -88,6 +93,8 @@ function CommandDialogs(props: {
           submitLabel={copy(command).submit}
           successTitle={copy(command).success}
           successBody={copy(command).successBody}
+          errorTitle={copy(command).failure}
+          errorBody={t`Refresh to see its current state, then try again.`}
           submitDataSet={{ testid: `synthetic-population-${command}-confirm` }}
           successDataSet={{ testid: `synthetic-population-${command}-done` }}
           dismissDataSet={{ testid: `synthetic-population-${command}-dismiss` }}

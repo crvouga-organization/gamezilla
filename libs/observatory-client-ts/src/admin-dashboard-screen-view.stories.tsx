@@ -165,7 +165,7 @@ export const ReportsFailed: Story = {
   render: renderReportsFailed,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const failed = await canvas.findByText('Reports could not be loaded.');
+    const failed = await canvas.findByText('Reports could not be loaded');
     await expect(failed).toBeVisible();
   },
 };

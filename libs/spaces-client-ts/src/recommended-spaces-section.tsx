@@ -20,7 +20,7 @@ import { Emblem } from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { ReportContent } from './report-content';
@@ -214,26 +214,22 @@ export function RecommendedSpacesView(props: Recommendations): JSX.Element {
   return (
     <Section purpose="directoryPanel" testId="recommended-spaces-section">
       <Show
-        when={props.loading !== true || props.spaces.length > 0}
-        fallback={<Loading scope="page" />}
-      >
-        <Show
-          when={props.spaces.length > 0}
-          fallback={
-            <Empty
-              scope="page"
-              subject="search"
-              title={<Trans>Nothing to discover yet</Trans>}
-              body={<Trans>Spaces you can join will appear here.</Trans>}
-            />
-          }
-        >
-          <SpaceSuggestions
-            spaces={props.spaces}
-            onHost={props.onHost}
-            onJoinSpace={props.onJoinSpace}
+        when={props.spaces.length > 0}
+        fallback={
+          <Empty
+            scope="page"
+            read={{ pending: props.loading === true }}
+            subject="search"
+            title={<Trans>Nothing to discover yet</Trans>}
+            body={<Trans>Spaces you can join will appear here.</Trans>}
           />
-        </Show>
+        }
+      >
+        <SpaceSuggestions
+          spaces={props.spaces}
+          onHost={props.onHost}
+          onJoinSpace={props.onJoinSpace}
+        />
       </Show>
     </Section>
   );

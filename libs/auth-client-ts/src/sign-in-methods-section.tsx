@@ -32,11 +32,11 @@ export type SignInMethodsSectionProps = {
   readonly methods: SignInMethodsView;
   /** The method whose removal is being confirmed. */
   readonly removing: SignInMethodId | null;
-  /** Connects a provider; rejects with the message its row shows. */
+  /** Connects a provider; rejects when it could not. */
   readonly onConnect: (provider: OauthProviderId) => Promise<void>;
   readonly onRemove: (method: SignInMethodId) => void;
   readonly onCancelRemove: () => void;
-  /** Removes `removing`; rejects with the message the dialog shows. */
+  /** Removes `removing`; rejects when it could not. */
   readonly onConfirmRemove: () => Promise<void>;
 };
 

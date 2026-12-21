@@ -20,11 +20,50 @@ export type RenameSpaceModalViewProps = {
   readonly operation: () => Promise<void>;
 };
 
+function SpaceNameField(
+  props: Pick<RenameSpaceModalViewProps, 'value' | 'refused' | 'onChangeValue'>
+): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Section purpose="rename">
+      <Field
+        meaning="proper-name"
+        label={<Trans>Space name</Trans>}
+        value={props.value}
+        onEdit={(next) => props.onChangeValue(next)}
+        invalid={props.refused}
+        placeholder={t`Give your space a name`}
+        initial
+        dataSet={{ testid: Handles.spaceRenameInput }}
+      />
+      <Show when={!props.refused}>
+        <Narrative purpose="metadata">
+          <Show
+            when={props.value.trim() === ''}
+            fallback={<Trans>Clear it to name the space after its host.</Trans>}
+          >
+            <Trans>Leave it empty to name the space after its host.</Trans>
+          </Show>
+        </Narrative>
+      </Show>
+      <Show when={props.refused}>
+        <Narrative
+          purpose="annotation"
+          meaning="failure"
+          update="urgent"
+          testId={Handles.spaceRenameNotAllowed}
+        >
+          <Trans>That name isn't allowed. Try a different one.</Trans>
+        </Narrative>
+      </Show>
+    </Section>
+  );
+}
+
 /** The host's rename for a space, refusing a disallowed name as it is typed. */
 export function RenameSpaceModalView(
   props: RenameSpaceModalViewProps
 ): JSX.Element {
-  const { t } = useLingui();
   return (
     <Change
       consequence="change"
@@ -37,45 +76,21 @@ export function RenameSpaceModalView(
       loadingLabel={<Trans>Saving…</Trans>}
       successTitle={<Trans>Space renamed</Trans>}
       errorTitle={<Trans>Couldn't rename space</Trans>}
+      errorBody={
+        <Trans>
+          The name hasn't changed. Check your connection and try again.
+        </Trans>
+      }
       taskId="rename-space"
       submitDataSet={{ testid: Handles.spaceRenameConfirm }}
       cancelDataSet={{ testid: Handles.spaceRenameCancel }}
       dismissDataSet={{ testid: Handles.spaceMutationDismiss }}
     >
-      <Section purpose="rename">
-        <Field
-          meaning="proper-name"
-          label={<Trans>Space name</Trans>}
-          value={props.value}
-          onEdit={(next) => props.onChangeValue(next)}
-          invalid={props.refused}
-          placeholder={t`Give your space a name`}
-          initial
-          dataSet={{ testid: Handles.spaceRenameInput }}
-        />
-        <Show when={!props.refused}>
-          <Narrative purpose="metadata">
-            <Show
-              when={props.value.trim() === ''}
-              fallback={
-                <Trans>Clear it to name the space after its host.</Trans>
-              }
-            >
-              <Trans>Leave it empty to name the space after its host.</Trans>
-            </Show>
-          </Narrative>
-        </Show>
-        <Show when={props.refused}>
-          <Narrative
-            purpose="annotation"
-            meaning="failure"
-            update="urgent"
-            testId={Handles.spaceRenameNotAllowed}
-          >
-            <Trans>That name isn't allowed. Try a different one.</Trans>
-          </Narrative>
-        </Show>
-      </Section>
+      <SpaceNameField
+        value={props.value}
+        refused={props.refused}
+        onChangeValue={props.onChangeValue}
+      />
     </Change>
   );
 }

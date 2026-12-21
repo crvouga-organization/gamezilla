@@ -125,7 +125,7 @@ export const CaptureFailed: Story = {
   args: {
     snapshot: null,
     onInspect: fn(async () => {
-      throw new Error('Connect to run this operation.');
+      throw new Error('fetch failed: 503');
     }),
   },
   play: async ({ canvasElement }) => {

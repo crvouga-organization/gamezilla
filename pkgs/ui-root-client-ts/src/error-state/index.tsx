@@ -13,7 +13,11 @@ import {
 } from 'solid-js';
 import { Button } from '../button/index';
 import { BUTTON_SIZES, type ButtonSize } from '../button-parts/index';
-import { CircleAlertIcon, type IconComponent } from '../create-icon/index';
+import {
+  CircleAlertIcon,
+  type IconComponent,
+  WifiOffIcon,
+} from '../create-icon/index';
 import type { StateBlockVariant } from '../state-block/index';
 import { StateBlock, StateBlockIcon } from '../state-block/index';
 
@@ -468,5 +472,34 @@ export function ErrorState(props: ErrorStateProps): JSX.Element {
     >
       <ErrorStateBand {...props} />
     </Show>
+  );
+}
+
+export type ReadErrorProps = Pick<
+  ErrorStateProps,
+  'title' | 'variant' | 'anchored' | 'dataSet'
+> & {
+  readonly retry: () => void;
+  /** No connection caused it. */
+  readonly offline?: boolean | undefined;
+};
+
+/** Nothing could be loaded: the caller says what, and the advice and the retry are the same everywhere. */
+export function ReadError(props: ReadErrorProps): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <ErrorState
+      variant={props.variant}
+      anchored={props.anchored}
+      icon={props.offline ? WifiOffIcon : undefined}
+      title={props.title}
+      body={
+        props.offline
+          ? t`You're offline. Connect to the internet, then try again.`
+          : t`Check your connection and try again.`
+      }
+      retry={{ label: t`Try again`, onClick: () => props.retry() }}
+      dataSet={props.dataSet}
+    />
   );
 }

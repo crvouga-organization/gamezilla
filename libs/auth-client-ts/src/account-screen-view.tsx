@@ -42,15 +42,15 @@ export type AccountScreenViewProps = {
   readonly onOpenDeletion: () => void;
   readonly onSignIn: () => void;
   readonly onSignOut: () => void;
-  /** Connects a provider; rejects with the message its row shows. */
+  /** Connects a provider; rejects when it could not. */
   readonly onConnectMethod: (provider: OauthProviderId) => Promise<void>;
   readonly onRemoveMethod: (method: SignInMethodId) => void;
   readonly onCancelRemoveMethod: () => void;
-  /** Removes `removingMethod`; rejects with the message the dialog shows. */
+  /** Removes `removingMethod`; rejects when it could not. */
   readonly onConfirmRemoveMethod: () => Promise<void>;
   readonly onSignOutEverywhere: () => void;
   readonly onCancelSignOutEverywhere: () => void;
-  /** Ends every session; rejects with the message the dialog shows. */
+  /** Ends every session; rejects when it could not. */
   readonly onConfirmSignOutEverywhere: () => Promise<void>;
   readonly onRefresh?: ScreenRefreshHandler | undefined;
 };

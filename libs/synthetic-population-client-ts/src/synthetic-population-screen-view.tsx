@@ -43,29 +43,23 @@ type Hub = { readonly population: SyntheticPopulationScreenViewProps };
 
 function ReadFailed(props: Hub): JSX.Element {
   return (
-    <Failure
-      scope="section"
-      title={
-        props.population.overview === undefined ? (
-          <Trans>The Synthetic Population could not be read.</Trans>
-        ) : (
-          <Trans>The Synthetic Population is not updating.</Trans>
-        )
+    <Show
+      when={props.population.overview === undefined}
+      fallback={
+        <Failure
+          read="outdated"
+          scope="section"
+          retry={() => props.population.onRefresh()}
+        />
       }
-      body={
-        props.population.overview === undefined ? (
-          <Trans>
-            Its lists can still be opened. Check your connection and try again.
-          </Trans>
-        ) : (
-          <Trans>
-            What is shown may be out of date. Check your connection and try
-            again.
-          </Trans>
-        )
-      }
-      retry={{ onClick: () => props.population.onRefresh() }}
-    />
+    >
+      <Failure
+        read="absent"
+        scope="section"
+        title={<Trans>The Synthetic Population could not be loaded</Trans>}
+        retry={() => props.population.onRefresh()}
+      />
+    </Show>
   );
 }
 
