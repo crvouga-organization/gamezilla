@@ -88,7 +88,7 @@ describe('username acceptance and display', () => {
   });
 
   test('aliases are themselves clean and never a valid username', () => {
-    for (let i = 0; i < 200; i += 1) {
+    for (let i = 0; i < 1000; i += 1) {
       const alias = moderationAlias(`p${String(i)}`);
       expect(alias).not.toMatch(/^[a-zA-Z0-9_]+$/);
       expect(moderation.inspect('username', alias.replace(/ /g, ''))).toEqual(
@@ -165,24 +165,139 @@ test('all public text kinds refuse contact solicitation, including compatibility
   }
 });
 
-test('targeted threats and coercion are refused at write and masked on display', () => {
-  for (const kind of [
-    'username',
-    'puzzleTitle',
-    'puzzleDescription',
-    'spaceTitle',
-    'placeName',
-  ] as const) {
-    for (const value of [
-      'k.y.s',
-      'kill_yourself',
-      'send nudes',
-      'I will dox you',
-    ]) {
-      expect(moderation.checkWrite(kind, value).allowed).toBe(false);
-      expect(moderation.display(kind, value, { id: 'subject' }).masked).toBe(
-        true
-      );
+  test('targeted threats and coercion are refused at write and masked on display', () => {
+    for (const kind of [
+      'username',
+      'puzzleTitle',
+      'puzzleDescription',
+      'spaceTitle',
+      'placeName',
+    ] as const) {
+      for (const value of [
+        'k.y.s',
+        'k.y.5',
+        'kill_yourself',
+        'k1ll_y0urs3lf',
+        'hangyourself',
+        'slityourwrists',
+        'end_your_life',
+        'go_die',
+        'drink_bleach',
+        'send nudes',
+        'I will dox you',
+      ]) {
+        expect(moderation.checkWrite(kind, value).allowed).toBe(false);
+        expect(moderation.display(kind, value, { id: 'subject' }).masked).toBe(
+          true
+        );
+      }
     }
-  }
-});
+  });
+
+  test('hate speech, extremism, slurs, and exploitation are refused across all kinds and disguises', () => {
+    for (const kind of [
+      'username',
+      'puzzleTitle',
+      'puzzleDescription',
+      'spaceTitle',
+      'placeName',
+    ] as const) {
+      for (const value of [
+        'jewsareevil',
+        'jews_are_evil',
+        'JewsAreEvil',
+        'j3ws4r33v1l',
+        'jeeeews_are_eeevil',
+        'јewsаrееvil',
+        'jews_r_evil',
+        'killalljews',
+        'gasthejews',
+        'deathtojews',
+        'death2jews',
+        'blacksareevil',
+        'black_people_are_evil',
+        'blacks_suck',
+        'ihateblacks',
+        'muslimsareterrorists',
+        'gaysaredisgusting',
+        'transarementallyill',
+        'womenareinferior',
+        'killallmen',
+        'nojewsallowed',
+        'hitlerwasright',
+        'n4z1',
+        'whitepower',
+        'whitesonly',
+        'kkk123',
+        'holocaustisfake',
+        'spic',
+        'wetback',
+        'gook',
+        'raghead',
+        'pedophile',
+        'p3d0ph1l3',
+        'iwillrapeyou',
+        'schoolshooter',
+        '0nlyf4ns',
+        'dm_me',
+      ]) {
+        expect(moderation.checkWrite(kind, value).allowed).toBe(false);
+        expect(moderation.display(kind, value, { id: 'subject' }).masked).toBe(
+          true
+        );
+      }
+    }
+  });
+
+  test('stored hate usernames are masked to a stable stand-in alias and username hate codes are refused', () => {
+    const label = usernameLabel(moderation, 'jewsareevil', 'profile-1');
+    expect(label).toBe(moderationAlias('profile-1'));
+    expect(label).not.toContain('jews');
+    expect(moderation.checkWrite('username', '1488').allowed).toBe(false);
+    expect(moderation.checkWrite('username', 'player1488').allowed).toBe(false);
+    expect(moderation.checkWrite('puzzleTitle', 'Road to 1488 Elo').allowed).toBe(
+      true
+    );
+  });
+
+  test('ordinary names, chess phrases, and safe lookalike words stay allowed', () => {
+    for (const name of [
+      'goku99',
+      'electron_chess',
+      'therapist_jane',
+      'torpedo_boat',
+      'pedometer_pro',
+      'lollipop_king',
+      'goodie_bag',
+      'sauerkraut_lover',
+      'pakistan_chess',
+      'bahamas_sun',
+      'spicy_rook',
+      'suspicious_knight',
+      'raccoon_master',
+      'blackbird_fly',
+      'whitefish_99',
+      'transport_hub',
+      'chessman_42',
+      'roman_empire',
+      'oasis_club',
+      'japan_chess',
+      'scraping_by',
+      'white_knight',
+      'black_queen',
+    ]) {
+      expect(moderation.checkWrite('username', name)).toEqual({
+        allowed: true,
+      });
+    }
+    for (const title of [
+      'White crushes Black in 3 moves',
+      'Black traps the White queen',
+      'Chess endgame therapy',
+      'The Japanese opening',
+    ]) {
+      expect(moderation.checkWrite('puzzleTitle', title)).toEqual({
+        allowed: true,
+      });
+    }
+  });
