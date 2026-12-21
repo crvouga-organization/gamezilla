@@ -10,6 +10,7 @@ import {
   givenGameSpace,
   openFindingAnOpponent,
 } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
+import { readGameCuesHeard } from '@libs/game-session-harness-ts/game-cues-heard';
 import { restartApp, restoreNetwork } from '@libs/harness-ts/actions';
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
@@ -185,4 +186,32 @@ test('a late Stop reaching the server after pairing leaves the same game open', 
     [id, 'ongoing'],
   ]);
   expect(current.map((row) => row.game_id)).toEqual([id, id]);
+}, 60_000);
+
+test('stopping matchmaking shows Find immediately without a blank screen and sounds on start and stop', async () => {
+  await using s = await openConformanceHarness();
+  const ui = await selectClock(s);
+  const net = await s.read((world) => world.harness.net);
+  await ui.get('multiplayer-find').tap();
+  await ui.get('multiplayer-stop').expect.visible();
+  await waitForSearch(s, '5+0', 'waiting');
+  await s.until((world) => readGameCuesHeard(world, actor), {
+    maxMs: 5_000,
+    pred: (cues) => cues.includes('searching'),
+  });
+
+  const held = net.holdHttp(actor, mutations, { admitted: true });
+  try {
+    await ui.get('multiplayer-stop').tap();
+    await s.until(async () => held.requestsStarted() > 0, { maxMs: 5_000 });
+    await ui.get('multiplayer-find').expect.visible();
+    await s.until((world) => readGameCuesHeard(world, actor), {
+      maxMs: 5_000,
+      pred: (cues) => cues.includes('search-stopped'),
+    });
+  } finally {
+    net.releaseHttp(actor, mutations);
+  }
+  await ui.get('multiplayer-find').expect.visible();
+  await waitForSearch(s, '5+0', 'ended');
 }, 60_000);

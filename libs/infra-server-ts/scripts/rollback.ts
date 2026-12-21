@@ -251,7 +251,7 @@ export async function rollback(options: {
 
 const productEnvShape = shape({
   worker: shape({ name: text }),
-  hosts: shape({ apex: text, api: text }),
+  hosts: shape({ web: text, api: text }),
 });
 
 const identityShape = shape({
@@ -279,7 +279,7 @@ export function productTargets(
       .replaceAll('{domain}', identity.brand.domain);
   return {
     workerName: expand(env.worker.name),
-    healthUrls: [env.hosts.apex, env.hosts.api].map(
+    healthUrls: [env.hosts.web, env.hosts.api].map(
       (host) => `https://${expand(host)}/api/health/ready`
     ),
   };

@@ -20,24 +20,54 @@ const PHASE_TASKS = {
 
 type Phase = keyof typeof PHASE_TASKS;
 
-function turbo(phase: Phase): Promise<unknown> {
+function withSecrets(
+  command: readonly string[],
+  label: string
+): Promise<unknown> {
   return runAsync(
     'bun',
+    ['run', 'libs/secrets-server-ts/scripts/secrets-run.ts', '--', ...command],
+    { cwd: REPO_ROOT, label }
+  );
+}
+
+function turbo(phase: Phase): Promise<unknown> {
+  return withSecrets(
     [
-      'run',
-      'libs/secrets-server-ts/scripts/secrets-run.ts',
-      '--',
       'turbo',
       'run',
       ...PHASE_TASKS[phase],
       ...(phase === 'build' || phase === 'full' ? ['--cache=local:'] : []),
+      ...(phase === 'data' ? ['--concurrency=100%'] : []),
     ],
-    { cwd: REPO_ROOT, label: `Release pipeline (${phase})` }
+    `Release pipeline (${phase})`
+  );
+}
+
+async function buildVersion(): Promise<void> {
+  if (process.env['PRODUCT_IDENTITY_PREPARED'] !== 'configured') {
+    await turbo('build');
+    return;
+  }
+  await withSecrets(
+    ['bun', 'run', 'apps/product-ts/scripts/deploy.ts', 'build-and-upload'],
+    'Release pipeline (build)'
+  );
+  await runAsync(
+    'bun',
+    ['run', 'apps/product-ts/scripts/release-prepared.ts'],
+    {
+      cwd: REPO_ROOT,
+      label: 'Release pipeline (prepare)',
+    }
   );
 }
 
 async function publishData(): Promise<void> {
-  await turbo('claim');
+  await withSecrets(
+    ['bun', 'run', '--cwd', 'libs/runtime-server-ts', 'release:claim'],
+    'Release pipeline (claim)'
+  );
   const outcome = parseClaimRecord(
     readFileSync(
       join(REPO_ROOT, 'libs/runtime-server-ts/.cache/release-data.json'),
@@ -66,5 +96,11 @@ if (
   throw new Error('release.ts takes `build`, `data`, `indexes` or `full`');
 }
 requireReleaseWorkflow(process.env);
-if (phase === 'data') await publishData();
+if (phase === 'build') await buildVersion();
+else if (phase === 'data') await publishData();
+else if (phase === 'indexes')
+  await withSecrets(
+    ['bun', 'run', '--cwd', 'libs/runtime-server-ts', 'migrate:indexes'],
+    'Release pipeline (indexes)'
+  );
 else await turbo(phase);

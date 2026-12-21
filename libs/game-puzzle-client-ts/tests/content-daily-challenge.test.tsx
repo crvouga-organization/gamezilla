@@ -3,6 +3,7 @@ import {
   ContentPackChallenges,
   LibraryPlayerProvider,
 } from '@libs/game-puzzle-client-ts/content-daily-challenge';
+import { ContentPlayPacksView } from '@libs/game-puzzle-client-ts/content-library-hub-view';
 import type { ContentPlay } from '@libs/game-puzzle-client-ts/use-content-play';
 import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
 import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
@@ -19,6 +20,7 @@ import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
+import { VIEW } from './content-library-fixtures';
 import { dailyVisibility } from './daily-visibility';
 import { packFixture } from './pack-replay-fixture';
 
@@ -379,4 +381,94 @@ test('a perfect score comes back for review after a week, only when allowed and 
   setAllowed(false);
   flush();
   expect(card()).toBeNull();
+  expect(screen.queryByTestId('content-pack-challenges')).toBeNull();
+});
+
+function mountPlayPacksWithChallenges() {
+  const { clock, timers } = createHarnessClock({ startMs: 86_400_000 });
+  const play = () => practiceHistory('done', 1);
+  const { data, context } = packFixture(gameId, game, play, () => ({
+    ...editions,
+    drafts: [],
+  }));
+  const pack = (id: string, completed: number) => ({
+    id,
+    document_id: `doc-${id}`,
+    kind: 'pack' as const,
+    title: `Pack ${id}`,
+    description: '',
+    difficulty: '',
+    progress: { completed, total: 4 },
+  });
+  renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <TaskContext scope="content" viewport={{ width: 1440, height: 900 }}>
+          <ContentGameProvider value={context}>
+            <ContentLibraryProvider value={data}>
+              <LibraryPlayerProvider
+                value={{
+                  allowed: () => true,
+                  starting: () => null,
+                  failure: () => null,
+                  retry: () => undefined,
+                  play: () => undefined,
+                  packIndex: () =>
+                    indexPacks(data.content(), play(), {
+                      owner: 'me',
+                      gameId,
+                      rulesVersion: game.rulesVersion,
+                    }),
+                }}
+              >
+                <ContentPlayPacksView
+                  view={{
+                    ...VIEW,
+                    bundledPacks: [pack('done', 4), pack('active', 2)],
+                    published: [],
+                  }}
+                />
+              </LibraryPlayerProvider>
+            </ContentLibraryProvider>
+          </ContentGameProvider>
+        </TaskContext>
+      </ModerationProvider>
+    </ClockProvider>
+  ));
+  flush();
+}
+
+test('Play puzzles leads with one Continue card, groups daily and practice into one compact panel, and keeps Packs right below', () => {
+  mountPlayPacksWithChallenges();
+
+  const resume = screen.getByTestId('content-pack-continue-card');
+  const panel = screen.getByTestId('content-pack-challenges');
+  const daily = screen.getByTestId('content-daily-challenge');
+  const practice = screen.getByTestId('content-pack-practice');
+  const packs = screen.getByTestId('content-starter-packs');
+
+  expect(
+    resume.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+  expect(
+    panel.compareDocumentPosition(packs) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+  expect(panel.contains(daily)).toBe(true);
+  expect(panel.contains(practice)).toBe(true);
+  expect(panel.querySelectorAll('.panelItem')).toHaveLength(2);
+  expect(
+    Array.from(document.querySelectorAll('[data-component="Card"]'))
+  ).toEqual([resume]);
+  expect(daily.closest('[data-component="Card"]')).toBeNull();
+  expect(practice.closest('[data-component="Card"]')).toBeNull();
+
+  for (const id of [
+    'content-pack-continue',
+    'content-daily-play',
+    'content-practice-play',
+  ]) {
+    const button = screen.getByTestId(id);
+    expect(button.classList.contains('w-full')).toBe(false);
+    expect(button.classList.contains('self-stretch')).toBe(false);
+  }
 });

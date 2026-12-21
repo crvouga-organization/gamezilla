@@ -305,6 +305,13 @@ type ContestBoard = {
 );
 type Arena =
   | ContestBoard
+  | {
+      source: 'search';
+      participants: number;
+      players: JSX.Element;
+      field?: PlayfieldKind | undefined;
+      overlay?: JSX.Element | undefined;
+    }
   | { source: 'practice' }
   | { source: 'puzzle'; rules: JSX.Element };
 function sessionData(state: SessionPosition | undefined) {
@@ -370,6 +377,7 @@ export function Playfield(
       workspace={plan().workspace}
       dataSet={boardData(props)}
       players={participants(props)}
+      overlay={'overlay' in props ? props.overlay : undefined}
       feedback={'feedback' in props ? props.feedback : undefined}
       tools={props.source === 'session' ? props.operations : undefined}
     >
@@ -409,6 +417,7 @@ type Round =
       next: JSX.Element;
     }
   | { task: 'match'; canFlip: boolean; review: (() => void) | undefined }
+  | { task: 'search' }
   | { task: 'match-result'; outcome: JSX.Element; next: JSX.Element }
   | { task: 'preparation'; phase?: string }
   | { task: 'practice' }
@@ -437,6 +446,7 @@ function sessionMark(session: Session) {
 }
 function taskMark(round: Round) {
   if (round.task === 'match') return { 'can-flip': String(round.canFlip) };
+  if (round.task === 'search') return { 'match-search': 'true' };
   if (round.task === 'puzzle') return { 'puzzle-attempt': 'true' };
   if (!('phase' in round)) return undefined;
   const table = {
@@ -463,7 +473,8 @@ function moveAccess(round: Round) {
 }
 function sessionActivity(task: Round['task']) {
   if (task === 'puzzle') return 'puzzle' as const;
-  if (task === 'match' || task === 'match-result') return 'match' as const;
+  if (task === 'match' || task === 'match-result' || task === 'search')
+    return 'match' as const;
   if (task === 'play' || task === 'result') return 'play' as const;
   return undefined;
 }

@@ -265,12 +265,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
+      - name: Install integrity tools (mise.toml)
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         with:
-          tools: bun node gitleaks actionlint zizmor ast-grep
-          generate: runtime
-          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
-          product-identity-mode: configured
+          version: 2026.9.13
+          install_args: bun gitleaks
+          cache_key_prefix: mise-integrity-v1
+      - &install-workspace
+        name: Install frozen workspace dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+      - &inject-identity
+        name: Inject public build identity
+        env:
+          REPOSITORY_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          PRODUCT_IDENTITY_MODE: configured
+        run: bun run libs/secrets-server-ts/scripts/export-product-identity.ts
+      - &materialize-identity
+        name: Materialize configured product identity
+        run: bun run libs/tools-harness-ts/scripts/materialize-product-identity.ts
       - name: Reserve time for the integrity check
         env:
           RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
@@ -535,12 +549,26 @@ jobs:
         with:
           persist-credentials: false
       - if: steps.order.outputs.superseded != 'true'
-        uses: ./.github/actions/setup
+        name: Install runtime tools (mise.toml)
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         with:
-          tools: bun node
-          generate: runtime
-          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
-          product-identity-mode: configured
+          version: 2026.9.13
+          install_args: bun node
+          cache_key_prefix: mise-small-v1
+      - if: steps.order.outputs.superseded != 'true'
+        name: Install frozen workspace dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+      - if: steps.order.outputs.superseded != 'true'
+        name: Inject public build identity
+        env:
+          REPOSITORY_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          PRODUCT_IDENTITY_MODE: configured
+        run: bun run libs/secrets-server-ts/scripts/export-product-identity.ts
+      - if: steps.order.outputs.superseded != 'true'
+        name: Materialize configured product identity
+        run: bun run libs/tools-harness-ts/scripts/materialize-product-identity.ts
       - if: steps.order.outputs.superseded != 'true'
         name: Reserve time for the production operation
         run: |
@@ -669,12 +697,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
+      - name: Install runtime tools (mise.toml)
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         with:
-          tools: bun node
-          generate: runtime
-          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
-          product-identity-mode: configured
+          version: 2026.9.13
+          install_args: bun node
+          cache_key_prefix: mise-small-v1
+      - *install-workspace
+      - *inject-identity
+      - *materialize-identity
       - *reserve-production
       - *check-order
       - name: Reconcile the workload indexes

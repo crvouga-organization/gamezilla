@@ -120,6 +120,7 @@ const QUERY_NAMES = [
   'matchActivity',
   'matchLeaderboard',
   'matchRecord',
+  'matchmakingStats',
   'myCancellationFeedback',
   'myLessonCompletions',
   'myLiveWatches',

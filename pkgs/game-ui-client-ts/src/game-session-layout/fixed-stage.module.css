@@ -199,7 +199,7 @@
 @container game-column (width < 550px) or (
   (width < 880px) and (height >= 440px)
 ) {
-  .fixed:not([data-puzzle-attempt])
+  .fixed:not([data-puzzle-attempt]):not([data-match-search])
     .information[data-has-history="true"]:not(:has([data-record-outline])) {
     flex-wrap: nowrap;
     height: 2.75rem;

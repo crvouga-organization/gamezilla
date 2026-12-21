@@ -305,6 +305,8 @@ export const STORY_PARAMETERS = {
       'gamesLeft',
       'find',
       'search',
+      'searchBoard',
+      'searchStats',
       'you',
       'ratings',
       'game',
@@ -374,7 +376,7 @@ type PairingChanges = Pick<
 >;
 type PlayChanges = Pick<
   MatchmakingScreenViewProps,
-  'you' | 'board' | 'status' | 'result' | 'setup'
+  'you' | 'searchBoard' | 'board' | 'status' | 'result' | 'setup'
 >;
 export function StoryPlaces(
   input: { match: MatchmakingScreenViewProps } & (PairingChanges | PlayChanges)
@@ -400,6 +402,8 @@ export function StoryPlaces(
       onReturn={props.onReturn}
       gamesLeft={props.gamesLeft}
       search={props.search}
+      searchBoard={props.searchBoard}
+      searchStats={props.searchStats}
       onStop={props.onStop}
       you={props.you}
       ratings={props.ratings}
@@ -460,6 +464,11 @@ export function renderStory(slots: StorySlots = {}) {
           avatar: <Portrait purpose="player" subject="person" />,
           name: args.you?.name ?? 'River',
         }}
+        searchBoard={
+          args.searchBoard ?? {
+            board: <ConnectFourStoryBoard moves={[]} interactive={false} />,
+          }
+        }
         board={(stage) => (
           <StoryStage
             setupWaiting={slots.setup ? !slots.setup.choosing : undefined}

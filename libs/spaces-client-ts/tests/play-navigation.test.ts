@@ -54,6 +54,8 @@ test('stopping a search returns to setup unless a game matched', () => {
   const searching = observe(entry, search).state;
   const stopping = back(searching);
   expect(transition(searching, { type: 'stop' }).state).toEqual(stopping);
+  expect(stopping.hasTag('play')).toBe(false);
+  expect(stopping.hasTag('setup')).toBe(true);
   expect(observe(stopping, setup).state).toBe(stopping);
   expect(observe(accept(stopping), setup).state.value).toBe('setup');
   for (const state of [stopping, accept(stopping)]) {

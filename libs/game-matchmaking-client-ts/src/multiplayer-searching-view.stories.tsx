@@ -31,12 +31,18 @@ const meta = {
       rating: '1623',
       range: { radius: 400, maxRadius: 400, widest: true },
     },
+    searchStats: {
+      onlinePlayers: 28,
+      searchingInGame: 4,
+      activeGames: 9,
+      typicalWaitSeconds: 18,
+    },
   },
 } satisfies Meta<typeof MatchmakingScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Searching: the wait on the board's place, over the person's seat and chosen clock, and a way to stop. */
+/** Searching: the game board in its loading state on the left and the play-screen sidebar on the right with seats, live stats, and Stop. */
 export const Searching: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -46,6 +52,12 @@ export const Searching: Story = {
     await expect(
       canvas.getByTestId('multiplayer-waiting-clock')
     ).toHaveTextContent('5 min + 3 sec');
+    await expect(
+      canvas.getByTestId('multiplayer-stats-online')
+    ).toHaveTextContent('28');
+    await expect(
+      canvas.getByTestId('multiplayer-stats-typical-wait')
+    ).toHaveTextContent('~18s');
     await expect(
       canvas.getByTestId('multiplayer-waiting-outlook')
     ).toHaveTextContent(
