@@ -5,6 +5,7 @@ import type {
 } from '@pkgs/sync-engine-shared-ts/topic-map';
 import {
   multiplayerTopics,
+  multiplayerTopicsByGameId,
   multiplayerTopicsByRow,
   multiplayerTopicsForGameId,
   profileMatchPeerTopicsByRow,
@@ -25,6 +26,23 @@ function gameTopics(row: Readonly<Record<string, unknown>>, db?: MutationDb) {
     : multiplayerTopics(owners, db);
 }
 
+async function gameTopicsByRow(
+  rows: readonly Readonly<Record<string, unknown>>[],
+  db?: MutationDb
+) {
+  const owners = rows.map(rowOwners);
+  const fallbackIds = rows.map((row, index) =>
+    owners[index]?.length === 0 && typeof row['id'] === 'string'
+      ? row['id']
+      : ''
+  );
+  const direct = await multiplayerTopicsByRow(owners, db);
+  const fallback = await multiplayerTopicsByGameId(fallbackIds, db);
+  return direct.map(
+    (topics, index) => fallback.get(fallbackIds[index] ?? '') ?? topics
+  );
+}
+
 const ownerTopic = (
   row: Readonly<Record<string, unknown>>,
   ctx: { readonly actorId: string }
@@ -43,10 +61,7 @@ const ownedRows: TopicMapEntry = {
 export const MULTIPLAYER_TOPIC_MAP = {
   chess_multiplayer_games: {
     topics: (row, _ctx, db) => gameTopics(row, db),
-    topicsByRow: (rows, _ctx, db) =>
-      rows.length === 1 && rows[0] !== undefined
-        ? gameTopics(rows[0], db).then((topics) => [topics])
-        : multiplayerTopicsByRow(rows.map(rowOwners), db),
+    topicsByRow: (rows, _ctx, db) => gameTopicsByRow(rows, db),
   },
   chess_multiplayer_players: ownedRows,
   chess_opponent_searches: ownedRows,

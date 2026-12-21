@@ -225,14 +225,10 @@ const AUTH_SESSION_PATH = '/api/auth/session';
 const IDENTITY_ANON_ENSURE_PATH = '/api/identity/anon/ensure';
 const IDENTITY_REFRESH_PATH = '/api/identity/refresh';
 
-function skipsClientConfigMaterialization(
-  pathname: string,
-  hasWaitUntil: boolean
-): boolean {
+function skipsClientConfigMaterialization(pathname: string): boolean {
   return (
     pathname === READINESS_PATH ||
     pathname === MUTATIONS_PATH ||
-    (pathname === QUERY_PATH && hasWaitUntil) ||
     pathname.startsWith('/api/auth/') ||
     pathname.startsWith('/api/identity/')
   );
@@ -330,22 +326,33 @@ function deferClientConfigIfNeeded(args: {
   );
 }
 
-function buildRequestStore(args: {
+function shouldSkipBlockingClientConfig(
+  pathname: string,
+  waitUntil: WaitUntil | undefined
+): boolean {
+  return (
+    skipsClientConfigMaterialization(pathname) ||
+    (pathname === QUERY_PATH && waitUntil !== undefined)
+  );
+}
+
+function createRequestStore(args: {
   readonly options: RequestDbMiddlewareOptions;
-  readonly secretStore: SecretStore;
   readonly sqlClient: SqlClient;
   readonly sessionAuth: ObservedSessionAuth;
+  readonly secretStore: SecretStore;
   readonly waitUntil: WaitUntil | undefined;
   readonly followOns: ReturnType<typeof afterResponseWork>;
 }) {
-  const { options, sqlClient, waitUntil, followOns } = args;
+  const { options, sqlClient, sessionAuth, secretStore, waitUntil, followOns } =
+    args;
   return {
     objectStore: options.objectStore,
     http: options.http,
     sqlClient,
-    sessionAuth: args.sessionAuth,
+    sessionAuth,
     kv: new KvImplPostgres(sqlClient, options.clock.now),
-    secretStore: args.secretStore,
+    secretStore,
     clock: options.clock,
     timers: options.timers,
     createId: options.createId,
@@ -360,9 +367,9 @@ async function attachRequestDatabase(
   const { c, next, options, secretStore, clientConfigLatch } = args;
   const { pathname } = new URL(c.req.url);
   const waitUntil = requestWaitUntil(c);
-  const skipConfigMaterialization = skipsClientConfigMaterialization(
+  const skipConfigMaterialization = shouldSkipBlockingClientConfig(
     pathname,
-    waitUntil !== undefined
+    waitUntil
   );
   const sqlClient = await openRequestSqlClient(
     options,
@@ -373,11 +380,11 @@ async function attachRequestDatabase(
   );
   const sessionAuth = createSessionAuth(options);
   const followOns = afterResponseWork();
-  const store = buildRequestStore({
+  const store = createRequestStore({
     options,
-    secretStore,
     sqlClient,
     sessionAuth,
+    secretStore,
     waitUntil,
     followOns,
   });
