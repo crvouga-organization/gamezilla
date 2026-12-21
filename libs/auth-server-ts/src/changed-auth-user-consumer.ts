@@ -1,3 +1,4 @@
+import type { AuthRevocationPublisher } from '@libs/auth-shared-ts/account-privacy';
 import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import {
@@ -36,16 +37,22 @@ export async function recordChangedAuthUser(
 
 export function registerChangedAuthUserConsumer(
   registry: OutboxConsumerRegistry,
-  auth: AuthServerPort
+  auth: AuthServerPort,
+  options?: { readonly revocationPublisher?: AuthRevocationPublisher | null }
 ): void {
   registry.register({
     id: 'auth-resync-changed-user',
     on: changedAuthUser,
     handler: async (ctx, payload) => {
-      const accountId = await new ChangedAuthUserResync(ctx.tx, auth, {
-        now: ctx.clock.now,
-        createId: ctx.createId,
-      }).resync(payload.externalId);
+      const accountId = await new ChangedAuthUserResync(
+        ctx.tx,
+        auth,
+        {
+          now: ctx.clock.now,
+          createId: ctx.createId,
+        },
+        options?.revocationPublisher
+      ).resync(payload.externalId);
       return { notifyUserIds: accountId === null ? [] : [accountId] };
     },
   });

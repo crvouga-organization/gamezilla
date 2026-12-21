@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { isPlainRecord, type Message } from '@pkgs/message-shared-ts/message';
 import type {
   RoomAuthorityQueryOptions,
@@ -7,6 +8,7 @@ import type {
 } from '@pkgs/room-root-shared-ts/room-service';
 import type { RoomError, RoomState } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_ERROR_TYPES } from '@pkgs/room-root-shared-ts/types';
+import { withCachedRoomAuthority } from './cached-room-authority';
 
 const MAX_AUTHORITY_PROBE_WAVE = 6;
 const ROOM_ERROR_TYPE_NAMES: readonly string[] = [...ROOM_ERROR_TYPES];
@@ -43,6 +45,13 @@ type RoomNamespace = {
 
 type RoomServiceOptions = {
   readonly authorityIndex?: RoomAuthorityIndex | undefined;
+  readonly authorityTimeoutMs?: number | undefined;
+  readonly authorityCacheTtlMs?: number | undefined;
+  readonly now?: (() => number) | undefined;
+  readonly timers?: Pick<Timers, 'setTimeout' | 'clearTimeout'> | undefined;
+  readonly observeAuthority?:
+    | ((work: () => Promise<boolean>) => Promise<boolean>)
+    | undefined;
 };
 
 export function createRoomService(
@@ -56,7 +65,11 @@ export function createRoomService(
   }, options);
 }
 
-function roomServiceRequest(topic: string, input: object): Request {
+function roomServiceRequest(
+  topic: string,
+  input: object,
+  signal?: AbortSignal
+): Request {
   const url = new URL('https://room-service/room-service');
   url.searchParams.set('topic', topic);
   url.searchParams.set(
@@ -67,10 +80,15 @@ function roomServiceRequest(topic: string, input: object): Request {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
+    ...(signal === undefined ? {} : { signal }),
   });
 }
 
-type RoomCall = (topic: string, input: object) => Promise<Response>;
+type RoomCall = (
+  topic: string,
+  input: object,
+  signal?: AbortSignal
+) => Promise<Response>;
 
 function disconnectWith(call: RoomCall): RoomServicePort['disconnect'] {
   return async (topic, identity) => {
@@ -96,6 +114,78 @@ function sendAndDisconnectWith(
       await disconnect(topic, identity);
     return receipt;
   };
+}
+
+async function readAuthorityResponse(response: Response): Promise<boolean> {
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(`Room service refused ${response.status}`);
+  }
+  const body: unknown = await response.json();
+  return isPlainRecord(body) && body['authority'] === true;
+}
+
+function hasAuthorityWithTimeout(
+  deliver: (topic: string, request: Request) => Promise<Response>,
+  timeoutMs: number,
+  timers: Pick<Timers, 'setTimeout' | 'clearTimeout'>
+): RoomServicePort['hasAuthority'] {
+  return (topic) =>
+    new Promise<boolean>((resolve, reject) => {
+      const controller = new AbortController();
+      let settled = false;
+      const timer = timers.setTimeout(() => {
+        settled = true;
+        controller.abort();
+        resolve(false);
+      }, timeoutMs);
+      const finish = (outcome: () => void): void => {
+        if (settled) return;
+        settled = true;
+        timers.clearTimeout(timer);
+        outcome();
+      };
+      deliver(
+        topic,
+        roomServiceRequest(topic, { operation: 'authority' }, controller.signal)
+      ).then(
+        async (response) => {
+          if (settled) {
+            await response.body?.cancel().catch(() => undefined);
+            return;
+          }
+          try {
+            const authority = await readAuthorityResponse(response);
+            finish(() => resolve(authority));
+          } catch (error) {
+            finish(() => reject(error));
+          }
+        },
+        (error: unknown) => {
+          finish(() => reject(error));
+        }
+      );
+    });
+}
+
+function authorityChecker(
+  deliver: (topic: string, request: Request) => Promise<Response>,
+  call: RoomCall,
+  options?: RoomServiceOptions
+): RoomServicePort['hasAuthority'] {
+  const timeoutMs = options?.authorityTimeoutMs;
+  const timers = options?.timers;
+  const base: RoomServicePort['hasAuthority'] =
+    timeoutMs !== undefined && timeoutMs > 0 && timers !== undefined
+      ? hasAuthorityWithTimeout(deliver, timeoutMs, timers)
+      : async (topic) => {
+          const body: unknown = await (
+            await call(topic, { operation: 'authority' })
+          ).json();
+          return isPlainRecord(body) && body['authority'] === true;
+        };
+  const observe = options?.observeAuthority;
+  return observe === undefined ? base : (topic) => observe(() => base(topic));
 }
 
 function chunkList<T>(
@@ -179,12 +269,19 @@ async function resolveOnlineAuthorities(args: {
   });
 }
 
-function hasAuthorityWith(call: RoomCall): RoomServicePort['hasAuthority'] {
-  return async (topic) => {
-    const body: unknown = await (
-      await call(topic, { operation: 'authority' })
-    ).json();
-    return isPlainRecord(body) && body['authority'] === true;
+function makeRoomCall(
+  deliver: (topic: string, request: Request) => Promise<Response>
+): RoomCall {
+  return async (topic, input, signal): Promise<Response> => {
+    const response = await deliver(
+      topic,
+      roomServiceRequest(topic, input, signal)
+    );
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new Error(`Room service refused ${response.status}`);
+    }
+    return response;
   };
 }
 
@@ -192,55 +289,48 @@ export function roomServiceClient(
   deliver: (topic: string, request: Request) => Promise<Response>,
   options?: RoomServiceOptions
 ): RoomServicePort {
-  const call: RoomCall = async (topic, input) => {
-    const response = await deliver(topic, roomServiceRequest(topic, input));
-    if (!response.ok) {
-      await response.body?.cancel();
-      throw new Error(`Room service refused ${response.status}`);
-    }
-    return response;
-  };
-  const hasAuthority = hasAuthorityWith(call);
-  return {
+  const call = makeRoomCall(deliver);
+  const rawClient: RoomServicePort = {
     sendAndDisconnect: sendAndDisconnectWith(call),
     async setAvailability(topic, available) {
-      const response = await call(topic, {
-        operation: 'availability',
-        available,
-      });
-      await response.body?.cancel();
+      await (
+        await call(topic, { operation: 'availability', available })
+      ).body?.cancel();
     },
     async read(topic): Promise<RoomState> {
-      const body: unknown = await (
-        await call(topic, { operation: 'read' })
-      ).json();
-      return requireRoomState(body);
+      return requireRoomState(
+        await (await call(topic, { operation: 'read' })).json()
+      );
     },
-    hasAuthority,
-    onlineAuthorities: (topics, queryOptions) =>
-      resolveOnlineAuthorities({
-        topics,
-        options: queryOptions,
-        authorityIndex: options?.authorityIndex,
-        hasAuthority,
-      }),
+    hasAuthority: authorityChecker(deliver, call, options),
     async send(topic, commandId, payload: Message) {
       const response = await call(topic, {
         operation: 'send',
         commandId,
         payload,
       });
-      const body: unknown = await response.json();
-      return requireRoomServiceReceipt(body);
+      return requireRoomServiceReceipt(await response.json());
     },
     async eraseIdentity(topic, identity, replacement) {
-      const response = await call(topic, {
-        operation: 'erase',
-        identity,
-        replacement,
-      });
-      await response.body?.cancel();
+      await (
+        await call(topic, { operation: 'erase', identity, replacement })
+      ).body?.cancel();
     },
     disconnect: disconnectWith(call),
+  };
+  const ttlMs = options?.authorityCacheTtlMs;
+  const service =
+    ttlMs !== undefined && ttlMs > 0 && options?.now !== undefined
+      ? withCachedRoomAuthority(rawClient, { now: options.now, ttlMs })
+      : rawClient;
+  return {
+    ...service,
+    onlineAuthorities: (topics, queryOptions) =>
+      resolveOnlineAuthorities({
+        topics,
+        options: queryOptions,
+        authorityIndex: options?.authorityIndex,
+        hasAuthority: service.hasAuthority,
+      }),
   };
 }

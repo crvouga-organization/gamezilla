@@ -10,7 +10,7 @@ import {
   chooseMatchedPrivateSetup,
   matchedSetupBoardTakes,
 } from '@libs/game-session-harness-ts/matched-game-private-setup';
-import { Given, Then, When } from '@libs/harness-ts/define';
+import { Given, Then } from '@libs/harness-ts/define';
 import { daily } from './finding-an-opponent-world';
 import { firstMoves, told } from './matched-game';
 import { deviceOffline } from './matched-game-connection';
@@ -69,14 +69,6 @@ Given(
   }
 );
 
-When('{actor} chooses his/her private setup', async (w, actor: string) => {
-  await w.s.apply(chooseMatchedPrivateSetup, actor);
-});
-
-Then(
-  '{actor} is told his/her chosen private setup is final',
-  async (w, actor: string) => told(w, actor, 'CHESS_SETUP_CHOSEN')
-);
 Then(
   "{actor} and {actor} see what Alice's first move revealed",
   async (w, first: string, second: string) => {

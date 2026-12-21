@@ -1,4 +1,7 @@
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  type GameSession,
+  gameSessionAwaitingSetup,
+} from '@libs/game-session-shared-ts/game-session-state';
 import {
   afterPaint,
   useOptionalFramePort,
@@ -323,7 +326,9 @@ function accompaniedGame(model: AccompaniedModel): Accompanied | null {
   const game = model.current();
   const side = model.mySide();
   if (game === null || side === null) return null;
-  return game.mode === 'vs-bot' && game.status === 'active'
+  return game.mode === 'vs-bot' &&
+    game.status === 'active' &&
+    !gameSessionAwaitingSetup(game)
     ? { game, side }
     : null;
 }

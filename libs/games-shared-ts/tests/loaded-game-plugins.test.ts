@@ -1,4 +1,12 @@
 import { expect, test } from 'bun:test';
+import {
+  GAME_DEFINITIONS,
+  PLAYABLE_GAME_DEFINITIONS,
+} from '@libs/games-shared-ts/game-plugins';
+import {
+  loadSharedGame,
+  sealLoadedGameDefinitions,
+} from '@libs/games-shared-ts/loaded-game-plugins';
 
 test('each shared game module stays behind its own dynamic import', async () => {
   const source = await Bun.file(
@@ -8,4 +16,57 @@ test('each shared game module stays behind its own dynamic import', async () => 
   expect(
     source.includes("import('@libs/chess-game-shared-ts/chess-game')")
   ).toBe(true);
+});
+
+test('dynamic shared loaders seal the same definitions and playable set as the registry', async () => {
+  const [
+    chess,
+    connectFour,
+    battleship,
+    numberlink,
+    sokoban,
+    quoridor,
+    wordTiles,
+    hearts,
+    pong,
+    lightCycles,
+  ] = await Promise.all([
+    loadSharedGame.chess(),
+    loadSharedGame.connectFour(),
+    loadSharedGame.battleship(),
+    loadSharedGame.numberlink(),
+    loadSharedGame.sokoban(),
+    loadSharedGame.quoridor(),
+    loadSharedGame.wordTiles(),
+    loadSharedGame.hearts(),
+    loadSharedGame.pong(),
+    loadSharedGame.lightCycles(),
+  ]);
+  const loaded = [
+    chess,
+    connectFour,
+    battleship,
+    numberlink,
+    sokoban,
+    ...quoridor,
+    ...wordTiles,
+    hearts,
+    pong,
+    ...lightCycles,
+  ];
+  const sealed = sealLoadedGameDefinitions(loaded);
+  expect(sealed.definitions.map((game) => game.id)).toEqual(
+    GAME_DEFINITIONS.map((game) => game.id)
+  );
+  expect(sealed.playable.map((game) => game.id)).toEqual(
+    PLAYABLE_GAME_DEFINITIONS.map((game) => game.id)
+  );
+  expect(sealed.turnGames.games).toHaveLength(sealed.playable.length);
+
+  const subset = sealLoadedGameDefinitions([connectFour, numberlink]);
+  expect(subset.definitions.map((game) => game.id)).toEqual([
+    'connect-four',
+    'numberlink',
+  ]);
+  expect(subset.playable.map((game) => game.id)).toEqual(['connect-four']);
 });

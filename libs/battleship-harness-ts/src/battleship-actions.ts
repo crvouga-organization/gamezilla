@@ -7,7 +7,10 @@ import {
   setupBoardIsEditable,
   turnSetupShip,
 } from '@libs/battleship-shared-ts/battleship-setup-gestures';
-import { operateGameSessionControls } from '@libs/game-session-harness-ts/game-session-controls';
+import {
+  chooseOfflineArrangedGameSessionSetup,
+  operateGameSessionControls,
+} from '@libs/game-session-harness-ts/game-session-controls';
 import type { GameSessionSeat } from '@libs/game-session-harness-ts/game-session-lineup';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
 import {
@@ -32,31 +35,35 @@ export type BattleshipLineup = {
   readonly watchers?: readonly string[];
   readonly ready?: boolean;
   readonly active?: boolean;
+  readonly chooseSetups?: boolean;
   readonly fleets?: { readonly first?: string; readonly second?: string };
   readonly shots?: readonly string[];
 };
+
+function battleshipFleets(fleets: BattleshipLineup['fleets']): {
+  white?: string;
+  black?: string;
+} {
+  const setups: { white?: string; black?: string } = {};
+  if (fleets?.first !== undefined) setups.white = fleets.first;
+  if (fleets?.second !== undefined) setups.black = fleets.second;
+  return setups;
+}
+
+function battleshipLineupArgs(lineup: BattleshipLineup) {
+  const { fleets, shots, ...rest } = lineup;
+  return {
+    ...rest,
+    setups: battleshipFleets(fleets),
+    moves: shots ?? [],
+  };
+}
 
 export const establishBattleship = scenarioAction({
   name: 'establishBattleship',
   act: async (s, lineup: BattleshipLineup = {}) => {
     await Promise.resolve(
-      establishGameSession.act(s, 'battleship', {
-        ...(lineup.host === undefined ? {} : { host: lineup.host }),
-        ...(lineup.first === undefined ? {} : { first: lineup.first }),
-        ...(lineup.second === undefined ? {} : { second: lineup.second }),
-        ...(lineup.watchers === undefined ? {} : { watchers: lineup.watchers }),
-        ...(lineup.ready === undefined ? {} : { ready: lineup.ready }),
-        ...(lineup.active === undefined ? {} : { active: lineup.active }),
-        setups: {
-          ...(lineup.fleets?.first === undefined
-            ? {}
-            : { white: lineup.fleets.first }),
-          ...(lineup.fleets?.second === undefined
-            ? {}
-            : { black: lineup.fleets.second }),
-        },
-        moves: lineup.shots ?? [],
-      })
+      establishGameSession.act(s, 'battleship', battleshipLineupArgs(lineup))
     );
   },
 });
@@ -185,14 +192,22 @@ export const becomeBattleshipReady = scenarioAction({
   act: async (s, actor: string) => {
     const screen = await readGameSessionScreen(s, actor);
     const side = screen?.mySide ?? null;
-    if (side === null || screen?.current?.ready.includes(side) !== false)
+    const game = screen?.current ?? null;
+    if (
+      side === null ||
+      game === null ||
+      (game.setupReady ?? []).includes(side)
+    )
       return;
-    const ready = (await actorUi(s, actor)).get('game-session-ready');
-    if (!(await pressable(ready))) return;
-    await playOnGameSessionBoard(s, actor, async () => {
-      await ready.tap();
-      return 'made';
-    });
+    const choose = (await actorUi(s, actor)).get('game-session-setup-choose');
+    if (await pressable(choose)) {
+      await playOnGameSessionBoard(s, actor, async () => {
+        await choose.tap();
+        return 'made';
+      });
+      return;
+    }
+    await chooseOfflineArrangedGameSessionSetup(s, actor);
   },
 });
 

@@ -26,18 +26,24 @@ const config = pongConfig();
 const serialized = pongCodec(config);
 
 function createPongPositionCodec(codec: SimulationCodec<PongState>) {
-  let lastPosition: string | undefined;
-  let lastState: PongState | null = null;
+  let latestPosition: string | undefined;
+  let latestState: PongState | null = null;
+  let previousPosition: string | undefined;
+  let previousState: PongState | null = null;
   return {
     encode: (state: PongState) => `pong:${codec.encode(state)}`,
     decode: (position: string) => {
-      if (position !== lastPosition) {
-        lastState = position.startsWith('pong:')
-          ? codec.decode(position.slice(5))
-          : null;
-        lastPosition = position;
-      }
-      return lastState;
+      if (position === latestPosition) return latestState;
+      if (position === previousPosition) return previousState;
+      const decoded = position.startsWith('pong:')
+        ? codec.decode(position.slice(5))
+        : null;
+      if (decoded === null) return null;
+      previousPosition = latestPosition;
+      previousState = latestState;
+      latestPosition = position;
+      latestState = decoded;
+      return decoded;
     },
   };
 }

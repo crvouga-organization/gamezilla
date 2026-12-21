@@ -1,7 +1,8 @@
+import { invalidateBearerAccountCache } from '@libs/auth-shared-ts/bearer-resolve';
 import type { AuthIdentity } from '@pkgs/auth-root-shared-ts/auth-identity';
 import { OAUTH_PROVIDER_IDS } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import {
   managedInsertColumns,
   managedUpdatedAtIso,
@@ -11,6 +12,8 @@ import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 type MirrorRow = {
   readonly id: string;
   readonly user_id: string;
+  readonly provider: string;
+  readonly external_id: string;
   readonly deleted_at: string | null;
 };
 
@@ -39,38 +42,63 @@ export class LinkedIdentityMirror {
     userId: string,
     identities: readonly AuthIdentity[]
   ): Promise<void> {
+    const providers = [...OAUTH_PROVIDER_IDS];
+    const present = providers.flatMap((provider) => {
+      const identity = identities.find((row) => row.provider === provider);
+      return identity === undefined ? [] : [identity];
+    });
+    const [mineRows, elsewhereRows] = await Promise.all([
+      this.rowsForUser(userId, providers),
+      present.length === 0
+        ? Promise.resolve<readonly MirrorRow[]>([])
+        : this.rowsForIdentities(present),
+    ]);
+    const mineByProvider = new Map(mineRows.map((row) => [row.provider, row]));
+    const elsewhereByKey = new Map(
+      elsewhereRows.map((row) => [`${row.provider}\0${row.external_id}`, row])
+    );
     await Promise.all(
-      OAUTH_PROVIDER_IDS.map((provider) => {
+      providers.map((provider) => {
         const identity = identities.find((row) => row.provider === provider);
+        const mine = mineByProvider.get(provider) ?? null;
         return identity === undefined
-          ? this.tombstone(userId, provider)
-          : this.upsert(userId, identity);
+          ? this.tombstone(mine)
+          : this.upsert(
+              userId,
+              identity,
+              mine,
+              elsewhereByKey.get(
+                `${identity.provider}\0${identity.providerUserId}`
+              ) ?? null
+            );
       })
     );
   }
 
-  private async rowFor(
+  private async rowsForUser(
     userId: string,
-    provider: string
-  ): Promise<MirrorRow | null> {
-    const rows = await this.tx.query(sql<MirrorRow>`
-      SELECT id, user_id, deleted_at FROM auth_external_accounts
-      WHERE user_id = ${userId} AND provider = ${provider}
-      LIMIT 1
+    providers: readonly string[]
+  ): Promise<readonly MirrorRow[]> {
+    return this.tx.query(sql<MirrorRow>`
+      SELECT id, user_id, provider, external_id, deleted_at
+      FROM auth_external_accounts
+      WHERE user_id = ${userId}
+        AND provider IN (${join(providers)})
     `);
-    return rows[0] ?? null;
   }
 
-  private async rowForIdentity(
-    identity: AuthIdentity
-  ): Promise<MirrorRow | null> {
-    const rows = await this.tx.query(sql<MirrorRow>`
-      SELECT id, user_id, deleted_at FROM auth_external_accounts
-      WHERE provider = ${identity.provider}
-        AND external_id = ${identity.providerUserId}
-      LIMIT 1
+  private async rowsForIdentities(
+    identities: readonly AuthIdentity[]
+  ): Promise<readonly MirrorRow[]> {
+    const predicates = identities.map(
+      (identity) =>
+        sql`(provider = ${identity.provider} AND external_id = ${identity.providerUserId})`
+    );
+    return this.tx.query(sql<MirrorRow>`
+      SELECT id, user_id, provider, external_id, deleted_at
+      FROM auth_external_accounts
+      WHERE ${join(predicates, ' OR ')}
     `);
-    return rows[0] ?? null;
   }
 
   private async write(
@@ -100,13 +128,15 @@ export class LinkedIdentityMirror {
           updated_at = ${nowIso}
       WHERE id = ${row.id}
     `);
+    invalidateBearerAccountCache(row.user_id);
   }
 
-  private async upsert(userId: string, identity: AuthIdentity): Promise<void> {
-    const [mine, elsewhere] = await Promise.all([
-      this.rowFor(userId, identity.provider),
-      this.rowForIdentity(identity),
-    ]);
+  private async upsert(
+    userId: string,
+    identity: AuthIdentity,
+    mine: MirrorRow | null,
+    elsewhere: MirrorRow | null
+  ): Promise<void> {
     if (mine !== null) {
       if (elsewhere !== null && elsewhere.id !== mine.id) {
         await this.retire(elsewhere, identity);
@@ -131,8 +161,7 @@ export class LinkedIdentityMirror {
     `);
   }
 
-  private async tombstone(userId: string, provider: string): Promise<void> {
-    const mine = await this.rowFor(userId, provider);
+  private async tombstone(mine: MirrorRow | null): Promise<void> {
     if (mine === null || mine.deleted_at !== null) return;
     const nowIso = managedUpdatedAtIso(this.time.now);
     await this.tx.run(sql<void>`
@@ -140,5 +169,6 @@ export class LinkedIdentityMirror {
       SET deleted_at = ${nowIso}, updated_at = ${nowIso}
       WHERE id = ${mine.id}
     `);
+    invalidateBearerAccountCache(mine.user_id);
   }
 }

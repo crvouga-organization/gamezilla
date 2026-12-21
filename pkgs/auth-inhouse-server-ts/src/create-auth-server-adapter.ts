@@ -13,6 +13,7 @@ import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port'
 import type { AuthUser } from '@pkgs/auth-root-shared-ts/auth-user';
 import {
   LINKED_SESSION_SUBSCRIPTION_LIMIT,
+  skipsLinkedSubscriptionPrefetch,
   stashLinkedSubscriptionRead,
 } from '@pkgs/auth-root-shared-ts/linked-subscription-prefetch';
 import type {
@@ -123,7 +124,9 @@ async function verifyLinkedSession(
   const tokenHash = hashAuthSecret(deps.secret, token);
   const db = tx ?? deps.getSql();
   if (tx !== undefined) {
-    startLinkedSubscriptionPrefetch(tx, tokenHash);
+    if (!skipsLinkedSubscriptionPrefetch(tx)) {
+      startLinkedSubscriptionPrefetch(tx, tokenHash);
+    }
     deps.onLinkedSessionPrefetch?.(tx, {
       tokenHash,
       provider: IDP_PROVIDER_LABEL,

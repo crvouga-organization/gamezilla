@@ -4,6 +4,7 @@ import {
   GAME_DEFINITIONS,
   PLAYABLE_GAME_DEFINITIONS,
 } from '@libs/games-shared-ts/game-plugins';
+import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
 
 test('the product registers Numberlink and Sokoban with puzzle capabilities and no turn engine', () => {
   for (const id of ['numberlink', 'sokoban']) {
@@ -33,4 +34,12 @@ test('the product registers Numberlink and Sokoban with puzzle capabilities and 
     'light-cycles-3',
     'light-cycles-4',
   ]);
+  expect(GAME_PUZZLE_PACKS.map((entry) => entry.gameId)).toEqual([
+    'numberlink',
+    'sokoban',
+    'word-tiles',
+  ]);
+  for (const entry of GAME_PUZZLE_PACKS) {
+    expect(entry.packs.length).toBeGreaterThan(0);
+  }
 });

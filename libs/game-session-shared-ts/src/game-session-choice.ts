@@ -20,6 +20,7 @@ export const gameSessionChoiceSchema = z.discriminatedUnion('operation', [
       ...reference,
       operation: z.enum([
         'rematch',
+        'ready',
         'unready',
         'swap',
         'start',
@@ -38,8 +39,8 @@ export const gameSessionChoiceSchema = z.discriminatedUnion('operation', [
   z
     .object({
       ...reference,
-      operation: z.literal('ready'),
-      setup: z.string().min(1).max(512).optional(),
+      operation: z.literal('setup'),
+      setup: z.string().min(1).max(512),
     })
     .strict(),
   z

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="daily-puzzle-hint-limit-decisions" name="The daily puzzle hint limit" namespace="urn:product:decisions">
+  <decision id="daily-puzzle-hint-limit" name="May this person use another puzzle hint today?">
+    <description>A guest may use at most 5 puzzle hints per UTC day, a free account at most 15 per UTC day, and a Plus member has no daily limit.</description>
+    <decisionTable id="daily-puzzle-hint-limit-table" hitPolicy="UNIQUE">
+      <input id="who" label="who is asking">
+        <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
+        <inputValues id="who-values"><text>"guest","free account","Plus member"</text></inputValues>
+      </input>
+      <input id="today" label="puzzle hints used today">
+        <inputExpression id="today-expression" typeRef="number"><text>puzzle hints used today</text></inputExpression>
+        <inputValues id="today-values"><text>[0..30]</text></inputValues>
+      </input>
+      <output id="answer" name="answer" typeRef="string">
+        <outputValues id="answer-values"><text>"yes","no"</text></outputValues>
+      </output>
+      <output id="reason" name="reason" typeRef="string">
+        <outputValues id="reason-values"><text>"none","daily puzzle hint limit reached"</text></outputValues>
+      </output>
+      <rule id="plus-unlimited">
+        <description>A Plus member has no daily puzzle hint limit.</description>
+        <inputEntry id="plus-unlimited-in-1"><text>"Plus member"</text></inputEntry>
+        <inputEntry id="plus-unlimited-in-2"><text>-</text></inputEntry>
+        <outputEntry id="plus-unlimited-out-1"><text>"yes"</text></outputEntry>
+        <outputEntry id="plus-unlimited-out-2"><text>"none"</text></outputEntry>
+      </rule>
+      <rule id="guest-below-limit">
+        <description>A guest who used fewer than 5 puzzle hints today may use another.</description>
+        <inputEntry id="guest-below-limit-in-1"><text>"guest"</text></inputEntry>
+        <inputEntry id="guest-below-limit-in-2"><text>&lt; 5</text></inputEntry>
+        <outputEntry id="guest-below-limit-out-1"><text>"yes"</text></outputEntry>
+        <outputEntry id="guest-below-limit-out-2"><text>"none"</text></outputEntry>
+      </rule>
+      <rule id="guest-at-limit">
+        <description>A guest who used 5 puzzle hints today has reached the daily puzzle hint limit.</description>
+        <inputEntry id="guest-at-limit-in-1"><text>"guest"</text></inputEntry>
+        <inputEntry id="guest-at-limit-in-2"><text>&gt;= 5</text></inputEntry>
+        <outputEntry id="guest-at-limit-out-1"><text>"no"</text></outputEntry>
+        <outputEntry id="guest-at-limit-out-2"><text>"daily puzzle hint limit reached"</text></outputEntry>
+      </rule>
+      <rule id="free-below-limit">
+        <description>A free account that used fewer than 15 puzzle hints today may use another.</description>
+        <inputEntry id="free-below-limit-in-1"><text>"free account"</text></inputEntry>
+        <inputEntry id="free-below-limit-in-2"><text>&lt; 15</text></inputEntry>
+        <outputEntry id="free-below-limit-out-1"><text>"yes"</text></outputEntry>
+        <outputEntry id="free-below-limit-out-2"><text>"none"</text></outputEntry>
+      </rule>
+      <rule id="free-at-limit">
+        <description>A free account that used 15 puzzle hints today has reached the daily puzzle hint limit.</description>
+        <inputEntry id="free-at-limit-in-1"><text>"free account"</text></inputEntry>
+        <inputEntry id="free-at-limit-in-2"><text>&gt;= 15</text></inputEntry>
+        <outputEntry id="free-at-limit-out-1"><text>"no"</text></outputEntry>
+        <outputEntry id="free-at-limit-out-2"><text>"daily puzzle hint limit reached"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

@@ -1,3 +1,7 @@
+import {
+  type AuthRevocationPublisher,
+  publishAuthRevocation,
+} from '@libs/auth-shared-ts/account-privacy';
 import { AnonUserService } from '@libs/auth-shared-ts/anon-user-service';
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
 import { BearerAuthResolver } from '@libs/auth-shared-ts/bearer-resolve';
@@ -10,6 +14,7 @@ import {
 import type { AuthContext } from '@libs/auth-shared-ts/types';
 import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 import type { Context } from 'hono';
@@ -43,6 +48,25 @@ export const IDENTITY_CHANGED_TABLES: readonly string[] = [
 ];
 
 const DEVICE_SNAPSHOT_COLUMNS = new Set<string>(DEVICE_ATTRIBUTE_COLUMNS);
+
+function resolvedSessionSynthetic(session: {
+  readonly synthetic?: boolean;
+  readonly linkedAccount?: { readonly populationAddress?: boolean } | null;
+}): boolean | undefined {
+  const linked = session.linkedAccount;
+  if (session.synthetic === true || linked?.populationAddress === true) {
+    return true;
+  }
+  if (
+    linked !== undefined &&
+    linked !== null &&
+    session.synthetic === false &&
+    linked.populationAddress === false
+  ) {
+    return false;
+  }
+  return undefined;
+}
 
 function isRecord(raw: unknown): raw is Record<string, unknown> {
   return raw !== null && typeof raw === 'object';
@@ -100,7 +124,37 @@ function requireBearerToken(header: string | null): string {
   return bearerToken;
 }
 
+export type ResolvedIdentityAuth = {
+  readonly actorId: string;
+  readonly accountId: string | null;
+  readonly deviceId: string;
+  readonly isAnon: boolean;
+  readonly synthetic?: boolean;
+};
+
+export type AuthApiRoutesOptions = {
+  readonly revocationPublisher?: AuthRevocationPublisher | null;
+  readonly onAuthResolved?: (
+    request: Request,
+    auth: ResolvedIdentityAuth
+  ) => void;
+};
+
+function isRevocationPublisher(
+  value: AuthRevocationPublisher | AuthApiRoutesOptions | null | undefined
+): value is AuthRevocationPublisher {
+  return value !== null && value !== undefined && 'publish' in value;
+}
+
 export class AuthApiRoutes {
+  private readonly revocationPublisher:
+    | AuthRevocationPublisher
+    | null
+    | undefined;
+  private readonly onAuthResolved:
+    | ((request: Request, auth: ResolvedIdentityAuth) => void)
+    | undefined;
+
   constructor(
     private readonly clock: Clock,
     private readonly createId: CreateId,
@@ -108,8 +162,16 @@ export class AuthApiRoutes {
       userIds: readonly string[],
       tables: readonly string[],
       readRows?: IdentityPushRowsReader
-    ) => void | Promise<void>
-  ) {}
+    ) => void | Promise<void>,
+    options?: AuthRevocationPublisher | null | AuthApiRoutesOptions
+  ) {
+    if (isRevocationPublisher(options)) {
+      this.revocationPublisher = options;
+    } else {
+      this.revocationPublisher = options?.revocationPublisher;
+      this.onAuthResolved = options?.onAuthResolved;
+    }
+  }
 
   build() {
     return new Hono<ApiHonoEnv<AuthContext>>()
@@ -129,6 +191,23 @@ export class AuthApiRoutes {
     await this.onUserDomainWrite?.(userIds, IDENTITY_CHANGED_TABLES, readRows);
   }
 
+  private async revokeLeftAccounts(
+    sql: SqlClient,
+    accountIds: readonly string[]
+  ): Promise<void> {
+    await Promise.all(
+      accountIds.map((accountId) =>
+        publishAuthRevocation({
+          publisher: this.revocationPublisher,
+          accountId,
+          reason: 'signed_out',
+          now: this.clock.now,
+          db: sql,
+        })
+      )
+    );
+  }
+
   private async ensureAnonUser(c: AuthRouteContext) {
     const sql = c.get('sqlClient');
     const deviceId = requireDeviceId(c.req.header(ANON_ID_HEADER));
@@ -142,6 +221,10 @@ export class AuthApiRoutes {
       ...(body.userId !== undefined ? { userId: body.userId } : {}),
     });
 
+    if (result.leftAccountIds.length > 0) {
+      await this.revokeLeftAccounts(sql, result.leftAccountIds);
+    }
+
     if (result.changed) {
       await this.userDomainWritten(
         [result.userId, ...result.leftAccountIds],
@@ -150,6 +233,13 @@ export class AuthApiRoutes {
           : undefined
       );
     }
+
+    this.onAuthResolved?.(c.req.raw, {
+      actorId: result.userId,
+      accountId: result.userId,
+      deviceId,
+      isAnon: true,
+    });
 
     return c.json(
       { userId: result.userId, accountId: result.userId, isAnon: true },
@@ -174,7 +264,7 @@ export class AuthApiRoutes {
         sql,
         authServer,
         this.resolved
-      ).resolveSessionAccountId(session, deviceId),
+      ).resolveSessionAccountId(session, deviceId, { bypassCache: true }),
       authServer.getUser(session.externalUserId).catch(() => null),
     ]);
     if (accountId === null) {
@@ -197,6 +287,10 @@ export class AuthApiRoutes {
       createId: this.resolved.createId,
     });
 
+    if (leftAccountIds.length > 0) {
+      await this.revokeLeftAccounts(sql, leftAccountIds);
+    }
+
     await this.userDomainWritten(
       [accountId, ...leftAccountIds],
       leftAccountIds.length === 0
@@ -204,7 +298,31 @@ export class AuthApiRoutes {
         : undefined
     );
 
+    this.notifyRefreshedAuth(c.req.raw, { accountId, deviceId, session });
     return c.json({ accountId, userId: accountId, isAnon: false }, 200);
+  }
+
+  private notifyRefreshedAuth(
+    request: Request,
+    input: {
+      readonly accountId: string;
+      readonly deviceId: string;
+      readonly session: {
+        readonly synthetic?: boolean;
+        readonly linkedAccount?: {
+          readonly populationAddress?: boolean;
+        } | null;
+      };
+    }
+  ): void {
+    const synthetic = resolvedSessionSynthetic(input.session);
+    this.onAuthResolved?.(request, {
+      actorId: input.accountId,
+      accountId: input.accountId,
+      deviceId: input.deviceId,
+      isAnon: false,
+      ...(synthetic === undefined ? {} : { synthetic }),
+    });
   }
 
   private async markSyntheticDevice(c: AuthRouteContext) {
@@ -225,6 +343,13 @@ export class AuthApiRoutes {
     await this.userDomainWritten([userId], () =>
       readSyntheticDevicePushRows(sql, userId)
     );
+    this.onAuthResolved?.(c.req.raw, {
+      actorId: userId,
+      accountId: userId,
+      deviceId,
+      isAnon: true,
+      synthetic: true,
+    });
     return c.json({ userId }, 200);
   }
 }

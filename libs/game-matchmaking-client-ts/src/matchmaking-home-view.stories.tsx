@@ -103,28 +103,6 @@ export const CommandRefused: Story = {
   args: { error: 'Multiplayer game could not accept that command.' },
 };
 
-/**
- * A guest near today's allowance: how many free matched games are left, and
- * the way to unlimited, over the search that is still on offer.
- */
-export const GuestFewGamesLeft: Story = {
-  args: {
-    ...TIMED,
-    gamesLeft: { left: 2, action: { label: 'Sign in', onPress: fn() } },
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      await canvas.findByTestId('multiplayer-games-left')
-    ).toHaveTextContent('2 free games left today');
-    await expect(canvas.getByTestId('multiplayer-find')).toBeVisible();
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Sign in' })
-    );
-    await expect(args.gamesLeft?.action?.onPress).toHaveBeenCalled();
-  },
-};
-
 /** A guest who used today's allowance is invited to sign in to keep playing. */
 export const GuestAllowanceUsed: Story = {
   args: {
@@ -142,13 +120,13 @@ export const GuestAllowanceUsed: Story = {
   },
 };
 
-/** J13: the dock's Sign in is the way back to ranked play. */
+/** J13: the modal's Sign in is the way back to ranked play. */
 export const GuestAllowanceSignIn: Story = {
   args: GuestAllowanceUsed.args ?? {},
   play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(
-      await canvas.findByTestId('multiplayer-find-forward')
+      await body.findByTestId('multiplayer-command-denial-action')
     );
     await expect(args.commandDenial?.action?.onPress).toHaveBeenCalledTimes(1);
   },
@@ -335,84 +313,6 @@ function wordTilesSearch(players: 3 | 4): Story {
 }
 export const WordTilesThree: Story = { ...wordTilesSearch(3) };
 export const WordTilesFour: Story = { ...wordTilesSearch(4) };
-
-const DAILY_LIMIT = {
-  subject: 'quota',
-  title: "You've used today's free games",
-  body: 'Your daily games reset at midnight UTC. Plus includes unlimited matched games.',
-  dataSet: { testid: 'multiplayer-command-denial', reason: 'quota_exhausted' },
-} as const;
-
-const WATCH_LABEL = 'Watch an ad for 3 more games today';
-
-/** The player can choose a reward without opening the subscription plans. */
-export const RewardOrPlus: Story = {
-  args: {
-    ...TIMED,
-    commandDenial: {
-      ...DAILY_LIMIT,
-      action: { label: 'See Plus plans', onPress: fn() },
-    },
-    watchAd: { label: WATCH_LABEL, onPress: fn() },
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      await canvas.findByTestId('multiplayer-find-forward')
-    ).toBeVisible();
-    await userEvent.click(await canvas.findByTestId('multiplayer-watch-ad'));
-    await expect(args.watchAd?.onPress).toHaveBeenCalledTimes(1);
-    await expect(args.commandDenial?.action?.onPress).not.toHaveBeenCalled();
-  },
-};
-
-/** No subscription is available on this device. */
-export const RewardOnly: Story = {
-  args: {
-    ...TIMED,
-    commandDenial: DAILY_LIMIT,
-    watchAd: { label: WATCH_LABEL, onPress: fn() },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      await canvas.findByTestId('multiplayer-watch-ad')
-    ).toBeVisible();
-    await expect(canvas.queryByTestId('multiplayer-find')).toBeNull();
-    await expect(canvas.queryByTestId('multiplayer-find-forward')).toBeNull();
-  },
-};
-
-/** The reward failed and the player can try again. */
-export const RewardFailed: Story = {
-  args: {
-    ...TIMED,
-    commandDenial: {
-      ...DAILY_LIMIT,
-      body: 'The ad or reward could not be completed. Try again or come back at midnight UTC.',
-    },
-    watchAd: { label: WATCH_LABEL, onPress: fn() },
-  },
-};
-
-/** An offer has not loaded. The player can still review plans. */
-export const PlansOnly: Story = {
-  args: {
-    ...TIMED,
-    commandDenial: {
-      ...DAILY_LIMIT,
-      action: { label: 'See Plus plans', onPress: fn() },
-    },
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByTestId('multiplayer-find-forward')
-    );
-    await expect(args.commandDenial?.action?.onPress).toHaveBeenCalledTimes(1);
-    await expect(canvas.queryByTestId('multiplayer-watch-ad')).toBeNull();
-  },
-};
 
 /**
  * Every speed's rating has settled: each number stands beside its speed with
