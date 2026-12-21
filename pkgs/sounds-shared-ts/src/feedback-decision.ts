@@ -27,6 +27,7 @@ export type FeedbackOccurrence = {
   readonly confirmed?: boolean | undefined;
   readonly mergeKey?: string | undefined;
   readonly variantSlot?: number | undefined;
+  readonly playbackRate?: number | undefined;
   readonly volumeMultiplier?: number | undefined;
 };
 
@@ -66,6 +67,7 @@ type PlaybackCommand = {
   readonly soundId: SoundId;
   readonly bus: SoundBus;
   readonly variantSlot: number;
+  readonly playbackRate?: number | undefined;
   readonly url: string;
   readonly volume: number;
   readonly ducked: boolean;
@@ -357,6 +359,37 @@ function buildNextFeedbackState(args: {
   };
 }
 
+function playbackRatePatch(
+  rate: number | undefined
+): { readonly playbackRate: number } | Record<never, never> {
+  return rate !== undefined && Number.isFinite(rate) && rate > 0
+    ? { playbackRate: rate }
+    : {};
+}
+
+function buildPlaybackCommand(args: {
+  readonly family: SoundFamily<SoundId>;
+  readonly bus: SoundBus;
+  readonly occurrence: FeedbackOccurrence;
+  readonly context: FeedbackContext;
+  readonly volume: number;
+  readonly variant: { readonly slot: number; readonly url: string };
+}): PlaybackCommand {
+  const { family, bus, occurrence, context, volume, variant } = args;
+  return {
+    kind: family.loop ? 'start-ambience' : 'play',
+    event: occurrence.event,
+    soundId: family.id,
+    bus,
+    variantSlot: variant.slot,
+    ...playbackRatePatch(occurrence.playbackRate),
+    url: variant.url,
+    volume: Number(volume.toFixed(4)),
+    ducked: context.speechActive,
+    loop: family.loop,
+  };
+}
+
 function buildPlayedDecision(args: {
   readonly state: FeedbackState;
   readonly stateWithAction: FeedbackState;
@@ -399,17 +432,14 @@ function buildPlayedDecision(args: {
   return {
     nextState,
     commands: [
-      {
-        kind: family.loop ? 'start-ambience' : 'play',
-        event: occurrence.event,
-        soundId: family.id,
+      buildPlaybackCommand({
+        family,
         bus,
-        variantSlot: variant.slot,
-        url: variant.url,
-        volume: Number(volume.toFixed(4)),
-        ducked: context.speechActive,
-        loop: family.loop,
-      },
+        occurrence,
+        context,
+        volume,
+        variant,
+      }),
     ],
     outcome: 'play',
     reason: 'played',

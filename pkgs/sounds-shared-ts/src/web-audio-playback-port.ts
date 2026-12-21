@@ -93,15 +93,26 @@ function createEffectChannel(maxVoices = 1) {
   };
 }
 
-function createElementBackend(
-  url: string | null,
-  volume: number,
-  events: PlayerBackendEvents,
-  loop: boolean
-): ElementBackend {
+function clampPlaybackRate(value: number): number {
+  if (!Number.isFinite(value) || value <= 0) return 1;
+  return Math.min(4, Math.max(0.25, value));
+}
+
+type ElementBackendArgs = {
+  readonly url: string | null;
+  readonly volume: number;
+  readonly playbackRate: number;
+  readonly events: PlayerBackendEvents;
+  readonly loop: boolean;
+};
+
+function createElementBackend(args: ElementBackendArgs): ElementBackend {
+  const { url, volume, playbackRate, events, loop } = args;
   const el = new Audio();
   el.preload = 'auto';
   el.volume = volume;
+  el.preservesPitch = false;
+  el.playbackRate = playbackRate;
   el.loop = loop;
   if (url !== null) el.src = url;
   for (const event of STATUS_EVENTS) {
@@ -119,6 +130,10 @@ function createElementBackend(
     },
     setVolume(value) {
       el.volume = value;
+    },
+    setPlaybackRate(value) {
+      el.preservesPitch = false;
+      el.playbackRate = value;
     },
     status: () => ({
       playing: !el.paused && !el.ended,
@@ -151,6 +166,7 @@ type WebPlayerState = {
   readonly loop: boolean;
   didJustFinish: boolean;
   volumeLevel: number;
+  playbackRate: number;
   element: ElementBackend | null;
 };
 
@@ -200,19 +216,35 @@ function openWebBackend(
       engine: buffers,
       url,
       volume: state.volumeLevel,
+      playbackRate: state.playbackRate,
       events,
       loop: state.loop,
     });
   }
   if (state.element === null) {
-    state.element = createElementBackend(
+    state.element = createElementBackend({
       url,
-      state.volumeLevel,
+      volume: state.volumeLevel,
+      playbackRate: state.playbackRate,
       events,
-      state.loop
-    );
-  } else state.element.replace(url);
+      loop: state.loop,
+    });
+  } else {
+    state.element.setPlaybackRate?.(state.playbackRate);
+    state.element.replace(url);
+  }
   return state.element;
+}
+
+function createInitialWebPlayerState(loop: boolean): WebPlayerState {
+  return {
+    listeners: new Set<StatusListener>(),
+    loop,
+    didJustFinish: false,
+    volumeLevel: 1,
+    playbackRate: 1,
+    element: null,
+  };
 }
 
 function createWebPlayer(
@@ -221,13 +253,7 @@ function createWebPlayer(
   effects: EffectChannel | undefined,
   loop: boolean
 ): WebPlayer {
-  const state: WebPlayerState = {
-    listeners: new Set<StatusListener>(),
-    loop,
-    didJustFinish: false,
-    volumeLevel: 1,
-    element: null,
-  };
+  const state = createInitialWebPlayerState(loop);
   const { status, emit, events } = createStatusEmitter(
     state,
     () => backend,
@@ -242,6 +268,13 @@ function createWebPlayer(
     set volume(value: number) {
       state.volumeLevel = Math.min(1, Math.max(0, value));
       backend.setVolume(state.volumeLevel);
+    },
+    get playbackRate() {
+      return state.playbackRate;
+    },
+    set playbackRate(value: number | undefined) {
+      state.playbackRate = clampPlaybackRate(value ?? 1);
+      backend.setPlaybackRate?.(state.playbackRate);
     },
     play() {
       state.didJustFinish = false;

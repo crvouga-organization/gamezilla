@@ -1,6 +1,36 @@
 import type { GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
 
-const SUCCESS_LADDER_STEPS = 8;
+export type SuccessLadderStep = {
+  readonly slot: number;
+  readonly playbackRate: number;
+};
+
+function semitoneRatio(semitones: number): number {
+  return semitones === 0 ? 1 : Number((2 ** (semitones / 12)).toFixed(5));
+}
+
+export const SUCCESS_LADDER_RUNGS: readonly SuccessLadderStep[] = [
+  { slot: 1, playbackRate: semitoneRatio(-7) },
+  { slot: 2, playbackRate: semitoneRatio(-7) },
+  { slot: 2, playbackRate: semitoneRatio(-5) },
+  { slot: 1, playbackRate: 1 },
+  { slot: 2, playbackRate: 1 },
+  { slot: 3, playbackRate: 1 },
+  { slot: 4, playbackRate: 1 },
+  { slot: 5, playbackRate: 1 },
+  { slot: 6, playbackRate: 1 },
+  { slot: 7, playbackRate: 1 },
+  { slot: 8, playbackRate: 1 },
+  { slot: 7, playbackRate: semitoneRatio(5) },
+  { slot: 7, playbackRate: semitoneRatio(7) },
+  { slot: 8, playbackRate: semitoneRatio(7) },
+  { slot: 7, playbackRate: 2 },
+  { slot: 8, playbackRate: 2 },
+];
+
+export const SUCCESS_LADDER_STEPS = SUCCESS_LADDER_RUNGS.length;
+
+const UPPER_OCTAVE_START = 11;
 
 const CLIMBS: ReadonlySet<GameCue> = new Set<GameCue>([
   'pair-connected',
@@ -33,20 +63,29 @@ const BOUNDARIES: ReadonlySet<GameCue> = new Set<GameCue>([
 ]);
 
 export type SuccessLadder = {
-  readonly slotFor: (cue: GameCue) => number | undefined;
+  readonly stepFor: (cue: GameCue) => SuccessLadderStep | undefined;
 };
 
 export function createSuccessLadder(): SuccessLadder {
   let next = 0;
+  let last: number | null = null;
   return {
-    slotFor: (cue) => {
+    stepFor: (cue) => {
       if (CLIMBS.has(cue)) {
-        const slot = next + 1;
-        next = Math.min(next + 1, SUCCESS_LADDER_STEPS - 1);
-        return slot;
+        const index = next;
+        last = index;
+        next =
+          index + 1 < SUCCESS_LADDER_STEPS ? index + 1 : UPPER_OCTAVE_START;
+        return SUCCESS_LADDER_RUNGS[index];
       }
-      if (SETBACKS.has(cue)) next = Math.max(next - 2, 0);
-      if (BOUNDARIES.has(cue)) next = 0;
+      if (SETBACKS.has(cue)) {
+        next = last === null ? 0 : Math.max(last - 1, 0);
+        last = next;
+      }
+      if (BOUNDARIES.has(cue)) {
+        next = 0;
+        last = null;
+      }
       return undefined;
     },
   };
