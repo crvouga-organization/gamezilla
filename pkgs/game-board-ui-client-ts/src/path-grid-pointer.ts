@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { PathTone } from '@pkgs/game-ui-client-ts/game-tile/board-art';
 import {
   hexAt,
@@ -266,6 +267,10 @@ function handleWrapBoundary(
     if (session.wrappedOut) return true;
     const wrapped = wrapOvershootTarget(props, raw, session.lastCell);
     if (wrapped === null) return false;
+    assert.positiveInteger(
+      props.columns,
+      'path grid columns must be a positive integer'
+    );
     session.lastCell = wrapped;
     session.previous = {
       x: (wrapped % props.columns) + 0.5,
@@ -368,8 +373,13 @@ function advanceSample(
   )
     return;
   if (props.terrain?.hex) traceHexSample(ctx, rawX, rawY, outside);
-  else
+  else {
+    assert.positiveInteger(
+      props.columns,
+      'path grid columns must be a positive integer'
+    );
     traceSquareSample(ctx, rawX, rawY, settleMargin(box.width / props.columns));
+  }
 }
 
 function traceSample(

@@ -24,6 +24,7 @@ import type {
 } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { lightCyclesGlide } from '@libs/light-cycles-shared-ts/light-cycles-step';
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { TrailRace } from '@pkgs/game-board-ui-client-ts/race';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -226,6 +227,10 @@ function useArenaCues(
 }
 
 function fadingTailCells(state: LightCyclesState) {
+  assert.positiveInteger(
+    state.width,
+    'light cycles board width must be a positive integer'
+  );
   const limit = state.trailLimit;
   const tails = state.tails;
   if (limit === undefined || tails === undefined) return undefined;

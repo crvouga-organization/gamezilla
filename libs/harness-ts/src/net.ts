@@ -49,12 +49,8 @@ function isPartitionedIn(state: Reachability, a: string, b: string): boolean {
 }
 
 function isReachableIn(state: Reachability, from: string, to: string): boolean {
-  try {
-    assertReachableIn(state, from, to);
-    return true;
-  } catch {
-    return false;
-  }
+  if (state.crashed.has(from) || state.crashed.has(to)) return false;
+  return !isPartitionedIn(state, from, to);
 }
 
 function createChangeNotifier() {

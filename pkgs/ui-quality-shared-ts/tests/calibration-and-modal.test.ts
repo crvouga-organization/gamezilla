@@ -132,6 +132,39 @@ describe('z-score defect tag calibration', () => {
   });
 });
 
+describe('defect calibration fallbacks', () => {
+  test('falls back to stdDevOf when MAD is zero and handles unknown tags and corpus sizing', () => {
+    const flatMadCorpus = [1.0, 1.0, 1.0, 2.5].map((delta) => ({
+      feedbackWords: [makeTag('flat-mad', delta)],
+    }));
+    const calibration = buildDefectCalibration([
+      ...flatMadCorpus,
+      { feedbackWords: [makeTag('single-sample', 0.4)] },
+    ]);
+    expect(calibration['flat-mad']?.scale).toBeGreaterThan(0.15);
+    expect(calibration['single-sample']?.scale).toBe(0.15);
+
+    const calibrated = calibrateDefectFeedback(
+      [makeTag('unknown-tag', 0.9), makeTag('flat-mad', 1.0)],
+      calibration
+    );
+    const unknown = calibrated.find((item) => item.tag === 'unknown-tag');
+    expect(unknown?.zScore).toBe(0);
+    expect(unknown?.triggered).toBe(false);
+
+    const smallSelf = resolveCorpusCalibration(flatMadCorpus);
+    expect(smallSelf['flat-mad']).toEqual(calibration['flat-mad']);
+
+    const largeSelf = resolveCorpusCalibration(
+      Array.from({ length: 10 }, (_, idx) => ({
+        feedbackWords: [makeTag('flat-mad', idx === 9 ? 3.0 : 1.0)],
+      })),
+      { 'flat-mad': { median: 99, scale: 9 } }
+    );
+    expect(largeSelf['flat-mad']?.median).toBe(1);
+  });
+});
+
 describe('modal scoping', () => {
   test('scopes DOM elements strictly to the active modal rect', () => {
     const snapshot = makeSnapshotWithModal();
@@ -200,6 +233,7 @@ describe('Stage 1 orchestrator & presets', () => {
       runtimeSignals: {
         pageErrors: [],
         consoleErrors: [],
+        consoleWarnings: [],
         failedRequests: [],
         brokenImages: [],
         brokenSvgs: [],

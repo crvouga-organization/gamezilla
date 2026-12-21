@@ -1,4 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   attachPipelinedCommit,
   type PreparedStatement,
@@ -140,6 +141,11 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
     private readonly dbName: string,
     private readonly plugin: NativeSqlitePlugin
   ) {
+    assert.nonEmptyString(
+      dbName,
+      'NativeSqliteClient dbName must be non-empty'
+    );
+    assert.defined(plugin, 'NativeSqliteClient plugin must be defined');
     this.txClient = {
       connect: () => Promise.resolve(),
       disconnect: () => Promise.resolve(),
@@ -192,6 +198,10 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
   private async runNestedTransaction<T>(
     fn: (tx: SqlClient) => Promise<T>
   ): Promise<T> {
+    assert.nonNegativeInteger(
+      this.txDepth,
+      'transaction nesting depth must be a non-negative integer'
+    );
     this.txDepth += 1;
     const sp = `sp_${this.txDepth}`;
     await this.execRun(`SAVEPOINT ${sp}`, []);

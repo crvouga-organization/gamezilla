@@ -1,4 +1,5 @@
 // @io-wall-ok clock timers platform
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import { readDomInventoryScript } from '@pkgs/ui-testing-root-shared-ts/dom-inventory';
 import type {
@@ -61,6 +62,8 @@ export class BunWebviewDriver implements Driver, BunWebviewHost {
   private readonly documentHost: BunWebviewHost;
 
   constructor(options: BunWebviewDriverOptions) {
+    assert.defined(options.view, 'bun webview driver requires a webview');
+    assert.defined(options.timers, 'bun webview driver requires timers');
     if (options.clock !== undefined) this.clock = options.clock;
     this.timers = options.timers;
     this.view = options.view;

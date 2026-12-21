@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   SimulationInput,
   SimulationInputResult,
@@ -60,6 +61,10 @@ export class SimulationInputs<I> {
   }
 
   commit(tick: number, inputs: readonly SimulationInput<I>[]): void {
+    assert.positiveInteger(
+      tick,
+      'committed simulation tick must be a positive integer'
+    );
     if (!this.pending.length) return;
     if (inputs.length) this.ackView = undefined;
     for (const input of inputs)
@@ -91,6 +96,7 @@ export class SimulationInputs<I> {
   }
 
   discard(playerId: string): void {
+    assert.nonEmptyString(playerId, 'discarded playerId must be non-empty');
     this.ackView = undefined;
     for (const item of this.pending)
       if (
@@ -102,6 +108,10 @@ export class SimulationInputs<I> {
   }
 
   acknowledgments(): Readonly<Record<string, number>> {
+    assert.positiveInteger(
+      this.options.maxQueuedInputs,
+      'simulation maxQueuedInputs must remain a positive integer'
+    );
     return (this.ackView ??= Object.freeze(
       Object.fromEntries(
         [...this.acknowledged].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
@@ -110,6 +120,10 @@ export class SimulationInputs<I> {
   }
 
   reset(acknowledged: Readonly<Record<string, number>>): void {
+    assert.record(
+      acknowledged,
+      'simulation reset acknowledgments must be a record'
+    );
     const entries = Object.entries(acknowledged);
     for (const [player, sequence] of entries)
       if (player.length === 0 || !simulationInteger(sequence, 0))

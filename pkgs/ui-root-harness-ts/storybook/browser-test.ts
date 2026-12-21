@@ -1,5 +1,10 @@
 import { LayoutStabilityError } from '@pkgs/layout-stability-shared-ts/layout-stability';
 import { test as base, type TestInfo } from '@playwright/test';
+import {
+  BrowserConsoleError,
+  type BrowserConsoleTracker,
+  trackBrowserConsole,
+} from './browser-console-tracker';
 import { LAYOUT_STABILITY_ANNOTATION } from './layout-stability-annotation';
 import {
   type LayoutStabilityTracker,
@@ -8,10 +13,27 @@ import {
 
 export { expect } from '@playwright/test';
 
-type TestFixtures = { readonly layoutStability: LayoutStabilityTracker };
+type TestFixtures = {
+  readonly browserConsole: BrowserConsoleTracker;
+  readonly layoutStability: LayoutStabilityTracker;
+};
 type WorkerFixtures = {
+  readonly consoleObserver: ReturnType<typeof trackBrowserConsole>;
   readonly layoutObserver: ReturnType<typeof trackBrowserLayout>;
 };
+
+async function requireCleanConsole(
+  tracker: BrowserConsoleTracker,
+  info: TestInfo
+): Promise<void> {
+  const problems = tracker.problems();
+  if (problems.length === 0) return;
+  await info.attach('browser-console', {
+    body: JSON.stringify(tracker.entries(), null, 2),
+    contentType: 'application/json',
+  });
+  throw new BrowserConsoleError(problems);
+}
 
 async function requireStableLayout(
   tracker: LayoutStabilityTracker,
@@ -32,11 +54,26 @@ async function requireStableLayout(
 }
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
+  consoleObserver: [
+    async ({ browser }, use) => {
+      await use(trackBrowserConsole(browser));
+    },
+    { scope: 'worker', auto: true },
+  ],
   layoutObserver: [
     async ({ browser }, use) => {
       await use(trackBrowserLayout(browser));
     },
     { scope: 'worker', auto: true },
+  ],
+  browserConsole: [
+    async ({ consoleObserver, context }, use, info) => {
+      const tracker = consoleObserver.begin();
+      void context;
+      await use(tracker);
+      await requireCleanConsole(tracker, info);
+    },
+    { auto: true },
   ],
   layoutStability: [
     async ({ layoutObserver, context }, use, info) => {

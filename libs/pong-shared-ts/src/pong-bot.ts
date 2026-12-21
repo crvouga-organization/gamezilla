@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SimulationContext } from '@pkgs/turn-game-shared-ts/simulation';
 import { movePongBall } from './pong-collisions';
 import type { PongConfig } from './pong-config';
@@ -35,9 +36,10 @@ const LEVELS = {
 
 function reflectedY(y: number, config: PongConfig): number {
   const span = config.height - config.ballRadius * 2;
-  const wrapped =
-    (((y - config.ballRadius) % (2 * span)) + 2 * span) % (2 * span);
-  return config.ballRadius + (wrapped <= span ? wrapped : 2 * span - wrapped);
+  const period = 2 * span;
+  assert.positive(period, 'reflected court period must be positive');
+  const wrapped = (((y - config.ballRadius) % period) + period) % period;
+  return config.ballRadius + (wrapped <= span ? wrapped : period - wrapped);
 }
 
 function baselineCrossY(
@@ -52,7 +54,11 @@ function baselineCrossY(
       : after.x >= face && before.vx > 0;
   if (!crossed) return null;
   const span = after.x - before.x;
-  const frac = Math.abs(span) > 1e-6 ? (face - before.x) / span : 1;
+  let frac = 1;
+  if (Math.abs(span) > 1e-6) {
+    assert.ok(span !== 0, 'crossing span must be non-zero');
+    frac = (face - before.x) / span;
+  }
   return before.y + (after.y - before.y) * Math.max(0, Math.min(1, frac));
 }
 
@@ -68,6 +74,7 @@ function stepPrediction(
   parked: PongState['paddles']
 ) {
   const spinOn = effectiveSpinEnabled(state.variant);
+  assert.positive(effective.tickRate, 'pong tickRate must be positive');
   return movePongBall(
     curveFlight(probe.ball, probe.curve, effective, state.variant),
     effective,
@@ -174,6 +181,7 @@ function urgentBall(state: PongState, side: PongSide) {
   const extra = state.variant?.arcade?.extra;
   if (!extra) return state;
   const arrival = (ball: PongBall) => {
+    if (ball.vx === 0) return Infinity;
     const distance = side === 'left' ? -ball.x : 1200 - ball.x;
     const time = distance / ball.vx;
     return time > 0 ? time : Infinity;
@@ -217,6 +225,7 @@ export function pongBot(
       effective,
       level
     );
+    assert.positive(effective.height, 'pong court height must be positive');
     const target = Math.max(
       0,
       Math.min(

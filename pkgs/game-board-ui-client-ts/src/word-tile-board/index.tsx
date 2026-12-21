@@ -290,13 +290,15 @@ function createBoardView(props: WordTileBoardProps) {
     () => selectedIndex() ?? lastPlay.played() ?? centreIndex(props)
   );
   createEffect(lastPlay.arrived, (index) => {
-    if (index !== undefined) centerOn(index);
+    if (index !== undefined) untrack(() => centerOn(index));
   });
   createEffect(
     () => props.cursor?.cell,
     (cursorCell) => {
       if (cursorCell === undefined || !element) return;
-      const index = cells().findIndex((entry) => entry.id === cursorCell);
+      const index = untrack(cells).findIndex(
+        (entry) => entry.id === cursorCell
+      );
       if (index < 0) return;
       setFocusIndex(index);
       if (element.contains(element.ownerDocument.activeElement))

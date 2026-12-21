@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { HttpAbortError } from '@pkgs/http-client-shared-ts/http-abort-error';
 import { observeHttpResponse } from './observe-http-response';
 
@@ -83,6 +84,11 @@ export class HttpResponseBarrier {
   }
 
   private changePhase(phase: Phase): void {
+    assert.oneOf(
+      phase,
+      ['before', 'after', 'open'] as const,
+      'http response barrier phase must be valid'
+    );
     this.phase = phase;
     for (const waiter of [...this.waiters]) {
       if (waiter.phase !== phase) waiter.release();

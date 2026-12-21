@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { PlacedLetter, ProposedTile } from './word-tiles-action';
 import { cellAt, neighbours } from './word-tiles-board';
 import {
@@ -133,6 +134,10 @@ function crossCheck(
 ): ReadonlySet<number> | null {
   const { board, trie } = search;
   const size = Math.sqrt(board.length);
+  assert.positiveInteger(
+    size,
+    'word tiles board dimension must be a positive integer'
+  );
   const row = Math.floor(cell / size);
   const column = cell % size;
   const run = (sign: number): number[] => {
@@ -162,15 +167,36 @@ function crossCheck(
   return allowed;
 }
 
-const boardLines = (size: number) =>
-  (['across', 'down'] as const).flatMap((direction) =>
-    Array.from({ length: size }, (_, line) => ({
-      direction,
-      cells: Array.from({ length: size }, (_, i) =>
-        direction === 'across' ? line * size + i : i * size + line
-      ),
-    }))
+const MAX_BOARD_DIMENSION = 21;
+
+function lineCells(size: number, direction: Direction, line: number): number[] {
+  assert.inRange(
+    size,
+    1,
+    MAX_BOARD_DIMENSION,
+    'word tiles board dimension must be within supported bounds'
   );
+  return Array.from({ length: size }, (_, i) =>
+    direction === 'across' ? line * size + i : i * size + line
+  );
+}
+
+function boardLines(size: number) {
+  assert.inRange(
+    size,
+    1,
+    MAX_BOARD_DIMENSION,
+    'word tiles board dimension must be within supported bounds'
+  );
+  const lines: { readonly direction: Direction; readonly cells: number[] }[] =
+    [];
+  for (const direction of ['across', 'down'] as const) {
+    for (let line = 0; line < size; line++) {
+      lines.push({ direction, cells: lineCells(size, direction, line) });
+    }
+  }
+  return lines;
+}
 
 function searchLines(search: Search): void {
   for (const { direction, cells } of boardLines(
@@ -398,7 +424,8 @@ function runTask(search: Search, task: Task): Task[] {
 function runTasks(search: Search, roots: readonly Task[]): void {
   const pending = [...roots].reverse();
   for (let step = 0; step < search.taskLimit && pending.length > 0; step++) {
-    const next = runTask(search, present(pending.pop(), 'pending.pop()'));
+    const task = pending.pop();
+    const next = runTask(search, present(task, 'pending task'));
     for (let at = next.length - 1; at >= 0; at--)
       pending.push(present(next[at], 'next[at]'));
   }

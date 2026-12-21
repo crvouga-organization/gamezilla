@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   isFiniteNumberArray,
   isRecord,
@@ -100,10 +101,13 @@ export async function prunePageMarks(
     `${MARKS_PREFIX}${pageId}`,
     `${SEEN_PREFIX}${pageId}`,
   ]);
-  const batches = Array.from(
-    { length: Math.ceil(keys.length / KEYS_PER_DELETE) },
-    (_, batch) =>
-      keys.slice(batch * KEYS_PER_DELETE, (batch + 1) * KEYS_PER_DELETE)
+  const batchCount = Math.ceil(keys.length / KEYS_PER_DELETE);
+  assert.nonNegativeInteger(
+    batchCount,
+    'page mark delete batch count must be a non-negative integer'
+  );
+  const batches = Array.from({ length: batchCount }, (_, batch) =>
+    keys.slice(batch * KEYS_PER_DELETE, (batch + 1) * KEYS_PER_DELETE)
   );
   for (const batch of batches) await storage.delete(batch);
   for (const pageId of silent) cache.delete(pageId);

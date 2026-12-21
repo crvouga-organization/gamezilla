@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createStripeClient } from '@pkgs/billing-stripe-server-ts/stripe-membership';
 import {
   createRuntime,
@@ -89,6 +90,7 @@ export class StripeTestMode {
   private seq = 0;
 
   constructor(options: { readonly nowMs: number }) {
+    assert.integer(options.nowMs, 'StripeTestMode nowMs must be an integer');
     this.clock = fixedClock(options.nowMs);
     this.runtime = createRuntime({
       clock: this.clock,
@@ -259,6 +261,14 @@ export class StripeTestMode {
     readonly secret?: string;
     readonly tamper?: boolean;
   }): Promise<{ readonly headers: Headers; readonly rawBody: string }> {
+    assert.nonEmptyString(
+      args.type,
+      'Stripe webhook event type must be non-empty'
+    );
+    assert.nonEmptyString(
+      args.subscriptionId,
+      'Stripe webhook subscriptionId must be non-empty'
+    );
     const object = await this.stripe.subscriptions
       .retrieve(args.subscriptionId)
       .catch(() => ({ id: args.subscriptionId }));

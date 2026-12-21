@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 
 export type TtsAudioCacheLimits = {
@@ -81,10 +82,15 @@ export class TtsAudioCache {
   }
 
   forget(key: string): void {
+    assert.nonEmptyString(key, 'cache key must be non-empty');
     const bytes = this.entries.get(key);
     if (bytes === undefined) return;
     this.entries.delete(key);
     this.totalBytes -= bytes;
+    assert.nonNegativeInteger(
+      this.totalBytes,
+      'cache totalBytes must not underflow'
+    );
     this.persist();
   }
 
@@ -102,6 +108,10 @@ export class TtsAudioCache {
   }
 
   private load(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.totalBytes,
+      'cache totalBytes must remain non-negative'
+    );
     this.loaded ??= this.readIndex().then((indexed) => {
       this.sweeping = this.sweep(indexed).catch(() => undefined);
     });
@@ -148,6 +158,11 @@ export class TtsAudioCache {
   }
 
   private place(key: string, bytes: number): void {
+    assert.nonEmptyString(key, 'cache key must be non-empty');
+    assert.nonNegativeInteger(
+      bytes,
+      'cached entry byte size must be a non-negative integer'
+    );
     this.totalBytes -= this.entries.get(key) ?? 0;
     this.entries.delete(key);
     this.entries.set(key, bytes);
@@ -162,6 +177,10 @@ export class TtsAudioCache {
   }
 
   private evict(): number {
+    assert.nonNegativeInteger(
+      this.totalBytes,
+      'cache totalBytes must remain non-negative before eviction'
+    );
     const evicted: string[] = [];
     for (const [key, bytes] of this.entries) {
       if (!this.overLimit()) break;
@@ -176,11 +195,19 @@ export class TtsAudioCache {
   }
 
   private persist(): void {
+    assert.nonNegativeInteger(
+      this.totalBytes,
+      'cache totalBytes must remain non-negative when persisting'
+    );
     this.dirty = true;
     this.persisting ??= this.writeIndex();
   }
 
   private async writeIndex(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.totalBytes,
+      'cache totalBytes must remain non-negative when writing index'
+    );
     await Promise.resolve();
     for (let writes = 0; this.dirty && writes < MAX_INDEX_WRITES; writes++) {
       this.dirty = false;

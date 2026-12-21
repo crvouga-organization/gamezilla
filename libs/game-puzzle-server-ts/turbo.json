@@ -9,6 +9,7 @@
         "@libs/game-puzzle-shared-ts#src",
         "@libs/permissions-shared-ts#src",
         "@libs/sub-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/logger-shared-ts#src",
         "@pkgs/object-store-root-shared-ts#src",

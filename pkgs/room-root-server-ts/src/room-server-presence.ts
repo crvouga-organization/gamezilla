@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   NO_GRANTS,
   type RoomConnection,
@@ -44,6 +45,10 @@ export class RoomPresenceSync<S extends RoomState, Identity> {
   }
 
   private async sync(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.seq,
+      'presence sync sequence must be a nonnegative integer'
+    );
     const { presentActor } = this.ports.module;
     const connected = this.ports.roster();
     const roster =

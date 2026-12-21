@@ -12,6 +12,7 @@ import {
   multiplayerPeople,
   multiplayerSideOf,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { useClipboard } from '@pkgs/device-client-ts/solid';
 import type { Participant } from '@pkgs/game-ui-client-ts/participants';
 import {
@@ -136,6 +137,10 @@ function participantAt(
 ): (ply: number) => Participant | undefined {
   return (ply) => {
     const sides = gameSides(rules.forPosition(game.fen));
+    assert.positiveInteger(
+      sides.length,
+      'multiplayer game must have at least one side'
+    );
     const side = sides[(ply - 1) % sides.length];
     return side === undefined
       ? undefined

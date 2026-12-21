@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   type NumberlinkDefinition as Board,
   type Cell,
@@ -78,6 +79,11 @@ function stepFrom(
   dx: number,
   dy: number
 ): Cell | null {
+  assert.positiveInteger(board.width, 'board width must be a positive integer');
+  assert.positiveInteger(
+    board.height,
+    'board height must be a positive integer'
+  );
   let x = cell.x + dx;
   let y = cell.y + dy;
   if (wrapsX(board)) x = ((x % board.width) + board.width) % board.width;

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   MoveGrade,
   ReviewPhase,
@@ -240,6 +241,7 @@ export class ChessGameReviewer {
     moves: readonly ChessReviewMove[],
     options: { readonly nodes?: number; readonly from?: number } = {}
   ) {
+    assert.array(moves, 'chess game reviewer moves must be an array');
     this.moves = moves;
     this.reader = new ChessReader(options.nodes);
     const from = Math.max(0, options.from ?? 0);
@@ -249,11 +251,16 @@ export class ChessGameReviewer {
   }
 
   private note(move: ChessReviewMove): void {
+    assert.nonEmptyString(move.san, 'chess review move SAN must be non-empty');
     this.labels.push(move.san);
     this.onBook &&= inBook(this.labels);
   }
 
   think(): boolean {
+    assert.nonNegativeInteger(
+      this.index,
+      'chess reviewer index must be a non-negative integer'
+    );
     if (this.ready !== null) return true;
     this.thought ??= this.verdict();
     const step = this.thought.next();
@@ -264,18 +271,30 @@ export class ChessGameReviewer {
   }
 
   next(): ChessVerdict | null {
+    assert.nonNegativeInteger(
+      this.index,
+      'chess reviewer index must be a non-negative integer'
+    );
     const verdict = this.ready?.verdict ?? this.rest();
     this.ready = null;
     return verdict;
   }
 
   private rest(): ChessVerdict | null {
+    assert.nonNegativeInteger(
+      this.index,
+      'chess reviewer index must be a non-negative integer'
+    );
     const thought = this.thought ?? this.verdict();
     this.thought = null;
     return finished(thought);
   }
 
   private *verdict(): Slices<ChessVerdict | null> {
+    assert.nonNegativeInteger(
+      this.index,
+      'chess reviewer index must be a non-negative integer'
+    );
     const move = this.moves[this.index];
     if (move === undefined) return null;
     const before =

@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import { isMessageEnvelope } from '@pkgs/message-shared-ts/message';
 import { MAX_PENDING_OUTBOUND_COMMANDS } from '@pkgs/room-root-shared-ts/bounds';
@@ -171,6 +172,10 @@ export class RoomClient<
   private unsubHandlers: (() => void) | null = null;
 
   private constructor(config: RoomClientConfig<S, C, E, Identity>) {
+    assert.defined(config.storage, 'RoomClient requires storage');
+    assert.defined(config.transport, 'RoomClient requires transport');
+    assert.defined(config.clock, 'RoomClient requires clock');
+    assert.defined(config.timers, 'RoomClient requires timers');
     this.onClose = config.onClose;
     this.storage = config.storage;
     this.transport = config.transport;
@@ -245,6 +250,7 @@ export class RoomClient<
   }
 
   private captureStatus(): void {
+    assert.defined(this.transport, 'RoomClient transport must be initialized');
     const prev = this.currentStatus;
     const isConnected = !this.destroyed && this.transport.isConnected;
     const isSynced = !this.destroyed && this.core.synced;
@@ -277,6 +283,7 @@ export class RoomClient<
   }
 
   private reportError(err: RoomError | Error): void {
+    assert.defined(err, 'RoomClient.reportError requires an error');
     this.lastError = err;
     this.onError?.(err);
   }
@@ -320,6 +327,7 @@ export class RoomClient<
   }
 
   replaceTransport(transport: ClientTransport): void {
+    assert.defined(transport, 'replaceTransport requires transport');
     if (this.destroyed) throw new Error('RoomClient is destroyed');
     if (transport === this.transport) return;
     this.syncRetry.cancel();
@@ -343,6 +351,7 @@ export class RoomClient<
   }
 
   private attachTransport(): void {
+    assert.defined(this.transport, 'attachTransport requires transport');
     this.unsubTransport = this.transport.subscribe((raw) => {
       this.onWire(raw);
     });
@@ -384,6 +393,7 @@ export class RoomClient<
   }
 
   private onWire(raw: unknown): void {
+    assert.defined(this.core, 'RoomClient.onWire requires an initialized core');
     if (this.destroyed) return;
     const msg = parseServerToClientWire(raw);
     if (msg === null) return;
@@ -511,5 +521,6 @@ export class RoomClient<
     this.subscribers.clear();
     this.signals.clear();
     this.transport.destroy();
+    assert.equals(this.subscribers.size, 0, 'close must clear subscribers');
   }
 }

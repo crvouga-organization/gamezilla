@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export class PostgresDbScope {
   readonly schema: string;
 
@@ -6,6 +8,7 @@ export class PostgresDbScope {
     if (trimmed.length === 0) {
       throw new Error('PostgresDbScope schema must be non-empty');
     }
+    assert.nonEmptyString(trimmed, 'PostgresDbScope schema must be non-empty');
     this.schema = trimmed;
   }
 }

@@ -1,4 +1,5 @@
 import { sendFriendRequestMutation } from '@libs/friends-shared-ts/send-friend-request-mutation';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 
@@ -6,6 +7,14 @@ export class SendFriendRequestError extends Error {
   readonly code: string;
 
   constructor(code: string, message: string) {
+    assert.nonEmptyString(
+      code,
+      'SendFriendRequestError code must be non-empty'
+    );
+    assert.nonEmptyString(
+      message,
+      'SendFriendRequestError message must be non-empty'
+    );
     super(message);
     this.name = 'SendFriendRequestError';
     this.code = code;

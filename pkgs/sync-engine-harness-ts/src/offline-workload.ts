@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 import fc from 'fast-check';
@@ -50,6 +51,10 @@ export async function performWorkloadStep(
     await s.advanceTime(step.ms);
     return;
   }
+  assert.positiveInteger(
+    devices.length,
+    'offline workload requires at least one device'
+  );
   const clientId = requiredValue(
     devices[step.device % devices.length],
     'workload device'

@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { fingerprintForIndexDef } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
@@ -69,9 +70,18 @@ function tableArb(at: number): fc.Arbitrary<TableSpec> {
         type: c.type,
         backfilled: c.backfilled && c.type === 'integer',
       }));
-      const uniqueIndexes = [
-        ...new Set(uniques.map((u) => u % columns.length)),
-      ];
+      assert.positiveInteger(
+        columns.length,
+        'generated table spec must have at least one column'
+      );
+      const uniqueSet = new Set<number>();
+      for (const u of uniques) uniqueSet.add(u % columns.length);
+      const uniqueIndexes = [...uniqueSet];
+      const indexSet = new Set<number>();
+      for (const i of indexes) {
+        const mapped = i % columns.length;
+        if (!uniqueSet.has(mapped)) indexSet.add(mapped);
+      }
       return {
         name,
         columns,
@@ -79,9 +89,7 @@ function tableArb(at: number): fc.Arbitrary<TableSpec> {
           name: `r${String(at)}_${String(i)}`,
           type,
         })),
-        indexes: [...new Set(indexes.map((i) => i % columns.length))].filter(
-          (i) => !uniqueIndexes.includes(i)
-        ),
+        indexes: [...indexSet],
         uniques: uniqueIndexes,
       };
     });
@@ -89,9 +97,15 @@ function tableArb(at: number): fc.Arbitrary<TableSpec> {
 
 export const schemaSpecArb: fc.Arbitrary<readonly TableSpec[]> = fc
   .integer({ min: 1, max: 3 })
-  .chain((count) =>
-    fc.tuple(...Array.from({ length: count }, (_, at) => tableArb(at)))
-  );
+  .chain((count) => {
+    assert.inRange(
+      count,
+      1,
+      3,
+      'generated schema spec table count must be within generator bounds'
+    );
+    return fc.tuple(...Array.from({ length: count }, (_, at) => tableArb(at)));
+  });
 
 const deviationArb: fc.Arbitrary<Deviation> = fc.oneof(
   { arbitrary: fc.constant<Deviation>('present'), weight: 12 },
@@ -220,6 +234,10 @@ function tableColumns(
     slot: number,
     retired: boolean
   ): void => {
+    assert.positiveInteger(
+      catalog.deviations.length,
+      'catalog spec deviations must be non-empty'
+    );
     const deviation =
       catalog.deviations[slot % catalog.deviations.length] ?? 'present';
     if (deviation === 'absent' && !(retired && !catalog.missingRetired)) return;

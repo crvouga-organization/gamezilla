@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { sanitizePostgresUrlForBunSql } from '@pkgs/sql-client-postgres-shared-ts/sanitize-url-for-bun-sql';
 import { postgresRejectsStartupSearchPathOption } from '@pkgs/sql-client-postgres-shared-ts/session-schema';
 import type {
@@ -19,6 +20,14 @@ export class SqlClientImplBunPostgres implements PostgresSqlClient {
     connection: string | URL | BunSql,
     readonly dbScope: PostgresDbScope
   ) {
+    assert.defined(
+      connection,
+      'SqlClientImplBunPostgres requires a connection'
+    );
+    assert.nonEmptyString(
+      dbScope.schema,
+      'SqlClientImplBunPostgres requires a non-empty schema'
+    );
     const sql =
       typeof connection === 'string' || connection instanceof URL
         ? new SQL(sanitizePostgresUrlForBunSql(connection), {

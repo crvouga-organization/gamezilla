@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
 import type {
   ClientTransport,
@@ -56,6 +57,18 @@ export class HarnessLoopbackRoomTransport<
   private readonly onBoundaryCrash: ((clientKey: string) => void) | undefined;
 
   constructor(args: HarnessLoopbackRoomTransportArgs<S, C, E>) {
+    assert.nonEmptyString(
+      args.connectionId,
+      'loopback transport requires a non-empty connectionId'
+    );
+    assert.nonEmptyString(
+      args.identity,
+      'loopback transport requires a non-empty identity'
+    );
+    assert.nonEmptyString(
+      args.clientKey,
+      'loopback transport requires a non-empty clientKey'
+    );
     this.getServer = args.getServer;
     this.connectionId = args.connectionId;
     this.identity = args.identity;
@@ -67,6 +80,10 @@ export class HarnessLoopbackRoomTransport<
   }
 
   setConnectionId(connectionId: string): void {
+    assert.nonEmptyString(
+      connectionId,
+      'loopback transport connectionId must be non-empty'
+    );
     this.connectionId = connectionId;
   }
 
@@ -79,6 +96,10 @@ export class HarnessLoopbackRoomTransport<
   }
 
   async connect(): Promise<void> {
+    assert.nonEmptyString(
+      this.connectionId,
+      'loopback transport requires a connectionId before connect'
+    );
     this.opened = true;
     this.linkUp = true;
     for (const h of this.handlerSets) {
@@ -90,12 +111,20 @@ export class HarnessLoopbackRoomTransport<
     if (!this.linkUp && !this.opened) return;
     this.linkUp = false;
     this.opened = false;
+    assert.ok(
+      !this.isConnected,
+      'loopback transport must be disconnected after softDisconnect'
+    );
     for (const h of this.handlerSets) {
       h.onClose?.();
     }
   }
 
   softReconnect(): void {
+    assert.nonEmptyString(
+      this.connectionId,
+      'loopback transport requires a connectionId before softReconnect'
+    );
     this.opened = true;
     this.linkUp = true;
     for (const h of this.handlerSets) {
@@ -115,6 +144,10 @@ export class HarnessLoopbackRoomTransport<
   }
 
   injectToServer(payload: unknown, opts?: { readonly direct?: boolean }): void {
+    assert.nonEmptyString(
+      this.connectionId,
+      'loopback transport requires connectionId before injecting to server'
+    );
     if (opts?.direct === true) {
       this.sendChain = this.sendChain
         .catch(() => undefined)
@@ -189,5 +222,14 @@ export class HarnessLoopbackRoomTransport<
     this.handlerSets.length = 0;
     this.opened = false;
     this.linkUp = false;
+    assert.ok(
+      !this.isConnected,
+      'loopback transport must be disconnected after destroy'
+    );
+    assert.equals(
+      this.handlers.size,
+      0,
+      'loopback transport handlers must be empty after destroy'
+    );
   }
 }

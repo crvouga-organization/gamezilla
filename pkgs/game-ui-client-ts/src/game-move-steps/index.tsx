@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   useOptionalTimers,
   useOptionalVisibilityPort,
@@ -298,6 +299,11 @@ type PlaybackProps = ReviewNavigation & {
   readonly playback: Playback;
 };
 
+function playbackStepDelayMs(speed: number): number {
+  assert.positive(speed, 'replay playback speed must be positive');
+  return 1200 / speed;
+}
+
 function useReplayPlayback(props: PlaybackProps) {
   const timers = createMemo(useOptionalTimers);
   const visibility = createMemo(useOptionalVisibilityPort);
@@ -342,7 +348,7 @@ function useReplayPlayback(props: PlaybackProps) {
           untrack(() => {
             if (playing() && props.ply === step.ply) show(step.ply + 1);
           }),
-        1200 / step.speed
+        playbackStepDelayMs(step.speed)
       );
       const unsubscribe = visibility?.subscribe(() => {
         if (!visibility.isVisible()) pause();

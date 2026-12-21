@@ -1,4 +1,11 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export const ACTIVITY_PETALS = 8;
+const PETAL_STEPS = ACTIVITY_PETALS - 1;
+assert.positiveInteger(
+  PETAL_STEPS,
+  'activity indicator requires at least two petals'
+);
 
 export const ACTIVITY_REVOLUTION_MS = 1000;
 
@@ -31,7 +38,7 @@ export const ACTIVITY_PETAL_SHAPES: readonly ActivityPetal[] = Array.from(
     height: PETAL_LENGTH,
     radius: 4,
     angle: (360 - index * (360 / ACTIVITY_PETALS)) % 360,
-    opacity: round(1 - (index * (1 - TAIL_OPACITY)) / (ACTIVITY_PETALS - 1)),
+    opacity: round(1 - (index * (1 - TAIL_OPACITY)) / PETAL_STEPS),
   })
 );
 
