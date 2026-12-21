@@ -187,8 +187,11 @@ describe('unified top-bar frame', () => {
     expect(compactSpace.classes).toContain(sharedFrameClass);
   });
 
-  test('pressed danger-ghost top-bar controls use --ui-color-destructive-surface for WCAG AA contrast over --ui-color-surface', () => {
+  test('ghost top-bar controls suppress duplicate clickableTint overlays and keep danger-ghost WCAG AA contrast over --ui-color-surface', () => {
     const keysCss = readStylesheet('pkgs/ui-root-client-ts/skin-keys.css');
+    expect(keysCss).toMatch(
+      /\.btn:is\([^)]*\[data-face="danger-ghost"\][^)]*\)::after\s*\{[^}]*display:\s*none;/
+    );
     expect(keysCss).toMatch(
       /\.btn\[data-face="danger-ghost"\]:is\(:enabled:active,\s*\[data-pressed="true"\]\)\s*\{[^}]*background-color:\s*var\(--ui-color-destructive-surface\);/
     );

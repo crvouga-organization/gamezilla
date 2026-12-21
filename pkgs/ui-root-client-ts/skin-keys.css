@@ -240,6 +240,15 @@
   .btn:is(
     [data-face="primary-ghost"],
     [data-face="neutral-ghost"],
+    [data-face="danger-ghost"],
+    [data-face="reward-ghost"]
+  )::after {
+    display: none;
+  }
+
+  .btn:is(
+    [data-face="primary-ghost"],
+    [data-face="neutral-ghost"],
     [data-face="reward-ghost"]
   ):is(:enabled:active, [data-pressed="true"]) {
     background-color: var(--ui-color-interactive-press);
