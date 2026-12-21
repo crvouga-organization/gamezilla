@@ -30,14 +30,14 @@ describe('Cost Efficiency SLOs and Ratchet Gates', () => {
     expect(results.filter((r) => !r.passed)).toEqual([]);
   });
 
-  test('post-optimization variable cost per MAU drops >99% and stays below $0.0004', () => {
+  test('post-optimization variable cost per MAU drops >99.8% and stays below $0.0001', () => {
     const beforeMau = estimateVariableUnitCost(compositeMauUsage('before'));
     const afterMau = estimateVariableUnitCost(compositeMauUsage('after'));
     expect(afterMau.totalVariableUsd).toBeLessThan(
       COST_SLO_BUDGETS.financial.maxVariableUsdPerMau
     );
     expect(afterMau.totalVariableUsd).toBeLessThan(
-      beforeMau.totalVariableUsd * 0.01
+      beforeMau.totalVariableUsd * 0.002
     );
   });
 
@@ -80,24 +80,26 @@ describe('Cost Floor, Attribution Waterfall and Scale Forecasts', () => {
 
   test('cost attribution waterfall separates real resource savings from pricing corrections', () => {
     const waterfall = buildCostAttributionWaterfall();
-    expect(waterfall.steps.length).toBe(5);
+    expect(waterfall.steps.length).toBe(6);
     const sumDeltas = waterfall.steps.reduce(
       (sum, step) => sum + step.deltaUsdPerMau,
       0
     );
     expect(sumDeltas).toBeCloseTo(waterfall.totalSavingsUsdPerMau, 6);
-    expect(waterfall.resourceReductionSharePct).toBeGreaterThan(99);
+    expect(waterfall.resourceReductionSharePct).toBeGreaterThan(99.8);
     expect(waterfall.pricingCorrectionSharePct).toBeGreaterThan(0);
-    expect(waterfall.pricingCorrectionSharePct).toBeLessThan(1);
+    expect(waterfall.pricingCorrectionSharePct).toBeLessThan(0.2);
   });
 
-  test('scaling forecast achieves >=99.9% margin at 100k–10M MAU with PS_DEV_AWS_ARM through 100k MAU', () => {
+  test('scaling forecast stays under $12/mo at 100k MAU and under $110/mo at 1M MAU with >=99.9% margin', () => {
     const afterForecast = buildScaleForecast('after', FORECAST_MAU_TIERS);
     expect(afterForecast.map((r) => r.mau)).toEqual([...FORECAST_MAU_TIERS]);
     const at100k = afterForecast.find((r) => r.mau === 100_000);
     const at1m = afterForecast.find((r) => r.mau === 1_000_000);
     const at10m = afterForecast.find((r) => r.mau === 10_000_000);
     expect(at100k?.planetScaleTier).toBe('PS_DEV_AWS_ARM');
+    expect(at100k?.totalMonthlyUsd).toBeLessThanOrEqual(12);
+    expect(at1m?.totalMonthlyUsd).toBeLessThanOrEqual(110);
     expect(at100k?.grossMarginPctAtConservativeArpu).toBeGreaterThanOrEqual(
       99.9
     );

@@ -12,6 +12,7 @@ import type {
   RoomStorage,
 } from '@pkgs/room-root-shared-ts/server-core-storage';
 import type { LogEntry, RoomModuleName } from '@pkgs/room-root-shared-ts/types';
+import type { MoveReceiptPayload, SignedMoveReceipt } from './move-receipt';
 import type { RoomDoKeyNs } from './storage-keys';
 import { dedupKey, eventKey, roomDoKeyNs } from './storage-keys';
 import type { RoomDoMeta } from './storage-migrate';
@@ -22,6 +23,68 @@ import type {
 } from './types';
 
 type StoredLogEntry = LogEntry & { readonly _cid?: string };
+type StoredEventBatch = { readonly _batch: readonly StoredLogEntry[] };
+type StoredEventRow = StoredLogEntry | StoredEventBatch;
+
+export type { MoveReceiptPayload, SignedMoveReceipt };
+
+export type RoomStorageCoalesceOptions = {
+  readonly maxBufferedEvents: number;
+  readonly shouldDefer?: (entries: readonly LogEntry[]) => boolean;
+  readonly onDirty?: () => void;
+};
+
+export interface FlushableRoomStorage {
+  flush(): Promise<void>;
+  hasPending(): boolean;
+}
+
+export function isFlushableRoomStorage(
+  storage: RoomStorage
+): storage is RoomStorage & FlushableRoomStorage {
+  return (
+    'flush' in storage &&
+    typeof storage.flush === 'function' &&
+    'hasPending' in storage &&
+    typeof storage.hasPending === 'function'
+  );
+}
+
+function isStoredEventBatch(row: StoredEventRow): row is StoredEventBatch {
+  return '_batch' in row && Array.isArray(row._batch);
+}
+
+function unpackStoredRow(row: StoredEventRow): readonly StoredLogEntry[] {
+  return isStoredEventBatch(row) ? row._batch : [row];
+}
+
+function storedRowLastSeq(row: StoredEventRow): number | null {
+  if (!isStoredEventBatch(row)) return row.seq;
+  return row._batch.at(-1)?.seq ?? null;
+}
+
+function encodeEventBatch(entries: readonly StoredLogEntry[]): StoredEventRow {
+  if (entries.length === 1) {
+    const [single] = entries;
+    if (single !== undefined) return single;
+  }
+  return { _batch: entries };
+}
+
+function validateSequentialEntries(
+  prevLast: number,
+  entries: readonly LogEntry[]
+): void {
+  let expect = prevLast + 1;
+  for (const entry of entries) {
+    if (entry.seq !== expect) {
+      throw new Error(
+        `DurableObjectRoomStorage.commitCommand: expected seq ${String(expect)}, got ${String(entry.seq)}`
+      );
+    }
+    expect++;
+  }
+}
 
 function stripStoredCid(stored: StoredLogEntry): {
   readonly entry: LogEntry;
@@ -32,19 +95,60 @@ function stripStoredCid(stored: StoredLogEntry): {
   return { entry, commandId: _cid };
 }
 
-export class DurableObjectRoomStorage implements RoomStorage {
+export class DurableObjectRoomStorage
+  implements RoomStorage, FlushableRoomStorage
+{
   private readonly ns: RoomDoKeyNs;
   private readonly dedupCache = new Map<string, CommandDedupOutcome>();
   private migratePromise: Promise<void> | null = null;
   private migrated = false;
   private hydratedEventDedup = false;
   private lastSeq: number | null = null;
+  private pendingEntries: StoredLogEntry[] = [];
+  private inflightFlush: Promise<void> | null = null;
 
   constructor(
     private readonly kv: DurableObjectKvStorage,
-    moduleName?: RoomModuleName
+    moduleName?: RoomModuleName,
+    private readonly coalesce?: RoomStorageCoalesceOptions
   ) {
     this.ns = roomDoKeyNs(moduleName);
+  }
+
+  hasPending(): boolean {
+    return this.pendingEntries.length > 0;
+  }
+
+  async flush(): Promise<void> {
+    if (this.inflightFlush !== null) {
+      await this.inflightFlush;
+    }
+    if (this.pendingEntries.length === 0) return;
+    const promise = this.writePendingBatch();
+    this.inflightFlush = promise;
+    try {
+      await promise;
+    } finally {
+      if (this.inflightFlush === promise) {
+        this.inflightFlush = null;
+      }
+    }
+  }
+
+  private async writePendingBatch(): Promise<void> {
+    await this.ensureV3();
+    const batch = this.pendingEntries;
+    const lastEntry = batch.at(-1);
+    if (lastEntry === undefined) return;
+    this.pendingEntries = [];
+    const key = eventKey(this.ns, lastEntry.seq);
+    const row = encodeEventBatch(batch);
+    try {
+      await this.kv.transaction((tx) => tx.put(key, row));
+    } catch (error) {
+      this.pendingEntries = [...batch, ...this.pendingEntries];
+      throw error;
+    }
   }
 
   private ensureV3(): Promise<void> | void {
@@ -63,10 +167,33 @@ export class DurableObjectRoomStorage implements RoomStorage {
 
   private async hydrateInlineDedup(): Promise<void> {
     if (this.hydratedEventDedup) return;
-    const listed = await this.kv.list<StoredLogEntry>({
+    const listed = await this.kv.list<StoredEventRow>({
       prefix: this.ns.eventPrefix,
     });
-    for (const stored of listed.values()) {
+    for (const row of listed.values()) {
+      for (const stored of unpackStoredRow(row)) {
+        const { entry, commandId } = stripStoredCid(stored);
+        if (commandId !== undefined) {
+          this.dedupCache.set(commandId, {
+            kind: 'committed',
+            entries: [entry],
+          });
+        }
+        if (this.lastSeq === null || entry.seq > this.lastSeq) {
+          this.lastSeq = entry.seq;
+        }
+      }
+    }
+    this.hydratedEventDedup = true;
+  }
+
+  private collectEntries(
+    rows: Iterable<StoredLogEntry>,
+    out: LogEntry[],
+    state: { lastEmittedSeq: number },
+    limit: number | undefined
+  ): void {
+    for (const stored of rows) {
       const { entry, commandId } = stripStoredCid(stored);
       if (commandId !== undefined) {
         this.dedupCache.set(commandId, {
@@ -74,11 +201,11 @@ export class DurableObjectRoomStorage implements RoomStorage {
           entries: [entry],
         });
       }
-      if (this.lastSeq === null || entry.seq > this.lastSeq) {
-        this.lastSeq = entry.seq;
-      }
+      if (entry.seq <= state.lastEmittedSeq) continue;
+      if (limit !== undefined && out.length >= limit) continue;
+      out.push(entry);
+      state.lastEmittedSeq = entry.seq;
     }
-    this.hydratedEventDedup = true;
   }
 
   async loadEventsAfter(
@@ -87,22 +214,20 @@ export class DurableObjectRoomStorage implements RoomStorage {
     limit?: number
   ): Promise<LogEntry[]> {
     await this.ensureV3();
-    const listed = await this.kv.list<StoredLogEntry>({
+    if (limit !== undefined && limit <= 0) return [];
+    const pendingBefore = [...this.pendingEntries];
+    const listed = await this.kv.list<StoredEventRow>({
       prefix: this.ns.eventPrefix,
       startAfter: eventKey(this.ns, afterSeq),
       ...(limit === undefined ? {} : { limit }),
     });
     const entries: LogEntry[] = [];
-    for (const stored of listed.values()) {
-      const { entry, commandId } = stripStoredCid(stored);
-      entries.push(entry);
-      if (commandId !== undefined) {
-        this.dedupCache.set(commandId, {
-          kind: 'committed',
-          entries: [entry],
-        });
-      }
+    const state = { lastEmittedSeq: afterSeq };
+    for (const row of listed.values()) {
+      this.collectEntries(unpackStoredRow(row), entries, state, limit);
     }
+    this.collectEntries(pendingBefore, entries, state, limit);
+    this.collectEntries(this.pendingEntries, entries, state, limit);
     if (afterSeq === 0 && limit === undefined) {
       this.hydratedEventDedup = true;
       const tail = entries.at(-1);
@@ -128,6 +253,7 @@ export class DurableObjectRoomStorage implements RoomStorage {
     revision?: number
   ): Promise<boolean> {
     await this.ensureV3();
+    await this.flush();
     const liveState =
       payload === null ? null : roomLiveState(expectedSeq, payload, revision);
     return this.kv.transaction(async (tx) => {
@@ -154,6 +280,7 @@ export class DurableObjectRoomStorage implements RoomStorage {
     invalidation: { commandId: string; entry: LogEntry }
   ): Promise<void> {
     await this.ensureV3();
+    await this.flush();
     await this.kv.transaction(async (tx) => {
       if (
         (await tx.get(dedupKey(this.ns, invalidation.commandId))) !== undefined
@@ -193,12 +320,74 @@ export class DurableObjectRoomStorage implements RoomStorage {
     return this.readLastSeq();
   }
 
+  private shouldDeferEntries(newEntries: readonly LogEntry[]): boolean {
+    if (this.coalesce === undefined || newEntries.length !== 1) return false;
+    return this.coalesce.shouldDefer === undefined
+      ? true
+      : this.coalesce.shouldDefer(newEntries);
+  }
+
+  private async bufferDeferredEntry(
+    commandId: string,
+    entry: LogEntry
+  ): Promise<void> {
+    this.pendingEntries.push({ ...entry, _cid: commandId });
+    this.lastSeq = entry.seq;
+    this.dedupCache.set(commandId, {
+      kind: 'committed',
+      entries: [entry],
+    });
+    if (
+      this.coalesce !== undefined &&
+      this.pendingEntries.length >= this.coalesce.maxBufferedEvents
+    ) {
+      await this.flush();
+      return;
+    }
+    this.coalesce?.onDirty?.();
+  }
+
+  private buildImmediateBatch(
+    pending: readonly StoredLogEntry[],
+    commandId: string,
+    newEntries: LogEntry[],
+    outcome: CommandDedupOutcome
+  ): Record<string, unknown> {
+    const batch: Record<string, unknown> = {};
+    if (pending.length > 0) {
+      const combined: StoredLogEntry[] = [
+        ...pending,
+        ...newEntries.map((entry) =>
+          newEntries.length === 1 ? { ...entry, _cid: commandId } : entry
+        ),
+      ];
+      const tail = combined.at(-1);
+      if (tail !== undefined) {
+        batch[eventKey(this.ns, tail.seq)] = encodeEventBatch(combined);
+      }
+    } else {
+      for (const entry of newEntries) {
+        batch[eventKey(this.ns, entry.seq)] =
+          newEntries.length === 1
+            ? ({ ...entry, _cid: commandId } satisfies StoredLogEntry)
+            : entry;
+      }
+    }
+    if (newEntries.length !== 1) {
+      batch[dedupKey(this.ns, commandId)] = outcome;
+    }
+    return batch;
+  }
+
   async commitCommand(
     _topic: string,
     commandId: string,
     newEntries: LogEntry[]
   ): Promise<void> {
     await this.ensureV3();
+    if (this.inflightFlush !== null) {
+      await this.inflightFlush;
+    }
     const decided = await this.getDedupOutcome(_topic, commandId);
     if (decided?.kind === 'committed') return;
     if (decided !== null)
@@ -206,31 +395,33 @@ export class DurableObjectRoomStorage implements RoomStorage {
         `DurableObjectRoomStorage.commitCommand: ${commandId} was already refused`
       );
     const prevLast = await this.readLastSeq();
-    let expect = prevLast + 1;
-    const batch: Record<string, unknown> = {};
-    for (const e of newEntries) {
-      if (e.seq !== expect) {
-        throw new Error(
-          `DurableObjectRoomStorage.commitCommand: expected seq ${String(expect)}, got ${String(e.seq)}`
-        );
+    validateSequentialEntries(prevLast, newEntries);
+    if (this.shouldDeferEntries(newEntries)) {
+      const [single] = newEntries;
+      if (single !== undefined) {
+        await this.bufferDeferredEntry(commandId, single);
+        return;
       }
-      batch[eventKey(this.ns, e.seq)] =
-        newEntries.length === 1
-          ? ({ ...e, _cid: commandId } satisfies StoredLogEntry)
-          : e;
-      expect++;
     }
+    const pending = this.pendingEntries;
+    this.pendingEntries = [];
     const lastSeq = newEntries.at(-1)?.seq ?? prevLast;
     const outcome: CommandDedupOutcome = {
       kind: 'committed',
       entries: newEntries,
     };
-    if (newEntries.length !== 1) {
-      batch[dedupKey(this.ns, commandId)] = outcome;
-    }
+    const batch = this.buildImmediateBatch(
+      pending,
+      commandId,
+      newEntries,
+      outcome
+    );
     try {
       await this.kv.transaction((tx) => putEntriesBatched(tx, batch));
     } catch (error) {
+      if (pending.length > 0) {
+        this.pendingEntries = [...pending, ...this.pendingEntries];
+      }
       this.lastSeq = null;
       this.hydratedEventDedup = false;
       throw error;
@@ -262,6 +453,7 @@ export class DurableObjectRoomStorage implements RoomStorage {
     outcome: Extract<CommandDedupOutcome, { kind: 'rejected' }>
   ): Promise<void> {
     await this.ensureV3();
+    await this.flush();
     if ((await this.getDedupOutcome(_topic, commandId)) !== null) return;
     await this.kv.put(dedupKey(this.ns, commandId), outcome);
     this.dedupCache.set(commandId, outcome);
@@ -270,19 +462,29 @@ export class DurableObjectRoomStorage implements RoomStorage {
   private async readLastSeqFrom(
     tx: DurableObjectKvTransaction
   ): Promise<number> {
-    const latest = await tx.list<LogEntry>({
+    const latest = await tx.list<StoredEventRow>({
       prefix: this.ns.eventPrefix,
       reverse: true,
       limit: 1,
     });
-    for (const entry of latest.values()) return entry.seq;
+    for (const row of latest.values()) {
+      const seq = storedRowLastSeq(row);
+      if (seq !== null) return seq;
+    }
     const meta = await tx.get<RoomDoMeta>(this.ns.meta);
     return meta?.lastSeq ?? 0;
   }
 
   private async readLastSeq(): Promise<number> {
     if (this.lastSeq !== null) return this.lastSeq;
-    const lastSeq = await this.readLastSeqFrom(this.kv);
+    const persisted = await this.readLastSeqFrom(this.kv);
+    if (this.pendingEntries.length > 0) {
+      this.pendingEntries = this.pendingEntries.filter(
+        (entry) => entry.seq > persisted
+      );
+    }
+    const pendingLast = this.pendingEntries.at(-1)?.seq ?? 0;
+    const lastSeq = Math.max(persisted, pendingLast);
     this.lastSeq = lastSeq;
     return lastSeq;
   }

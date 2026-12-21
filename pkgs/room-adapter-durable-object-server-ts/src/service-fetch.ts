@@ -33,6 +33,7 @@ type RoomServiceFetchDeps<S extends RoomState> = {
     topic: string,
     moduleName: RoomModuleName
   ) => Promise<RoomServer<S, RoomCommandPayload, RoomEvent, string>>;
+  readonly flushStorage?: (moduleName: RoomModuleName) => Promise<void>;
 };
 
 function hasMatchingSocket(
@@ -117,6 +118,7 @@ export async function handleDoRoomServiceFetch<S extends RoomState>(
     disconnect: (identity) =>
       disconnectSockets(deps.ctx, deps.wsMeta, moduleName, identity),
   });
+  await deps.flushStorage?.(moduleName);
   if (hadAuthority && !server.hasAuthority()) {
     deps.onAuthorityLost?.(topic);
   }

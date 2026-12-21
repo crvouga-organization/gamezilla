@@ -1,4 +1,4 @@
-export const COST_MODEL_VERSION = '2026-12-v2';
+export const COST_MODEL_VERSION = '2026-12-v3';
 
 export type PlanetScaleTierId =
   | 'PS_DEV_AWS_ARM'

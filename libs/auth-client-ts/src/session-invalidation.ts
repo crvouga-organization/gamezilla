@@ -11,7 +11,7 @@ import type { SyncEngineStatus } from '@pkgs/sync-engine-client-ts/sync-status';
 import { type Accessor, createEffect } from 'solid-js';
 import { originRevalidate } from './session-revalidate-on-origin';
 
-export const SESSION_REVALIDATE_MS = 30 * 60 * 1000;
+export const SESSION_REVALIDATE_MS = 60 * 60 * 1000;
 
 export type SessionRevalidationReason =
   | 'revocation_push'

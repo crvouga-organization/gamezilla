@@ -1,4 +1,7 @@
-import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
+import {
+  LAST_LOCAL_ACCOUNT_ID_KEY,
+  SESSION_REFRESHED_AT_KEY,
+} from '@libs/auth-shared-ts/auth-storage-keys';
 import { ensureAnonAuth } from '@libs/auth-shared-ts/ensure-anon-auth-fetch';
 import {
   isUnauthorizedRefreshError,
@@ -44,6 +47,28 @@ export type AuthBridgeRefreshDeps = {
   waitUntilAvailable?: (signal?: AbortSignal | null) => Promise<void>;
 };
 
+export type AuthBridgeRefs = Pick<
+  AuthBridgeRefreshDeps,
+  | 'lastSyncedTokenRef'
+  | 'inFlightRef'
+  | 'pendingTokenRef'
+  | 'signingInTokenRef'
+  | 'signOutIntentRef'
+> & {
+  lastSyncedAtRef: { current: number | null };
+};
+
+export function createAuthBridgeRefs(): AuthBridgeRefs {
+  return {
+    lastSyncedTokenRef: { current: null },
+    lastSyncedAtRef: { current: null },
+    inFlightRef: { current: false },
+    pendingTokenRef: { current: null },
+    signingInTokenRef: { current: null },
+    signOutIntentRef: { current: false },
+  };
+}
+
 type RefreshRequest = {
   readonly token: string;
   readonly expiresAt: string | null;
@@ -54,6 +79,11 @@ type RefreshRequest = {
 const MAX_REFRESH_PASSES = Number.MAX_SAFE_INTEGER;
 const MAX_RETRY_ATTEMPTS = Number.MAX_SAFE_INTEGER;
 
+export const WARM_BOOT_REFRESH_TTL_MS = 30 * 60 * 1000;
+export const FOREGROUND_REFRESH_THROTTLE_MS = 30 * 60 * 1000;
+
+const TOKEN_EXPIRY_BUFFER_MS = 60_000;
+
 const pendingRequests = new WeakMap<
   AuthBridgeRefreshDeps['pendingTokenRef'],
   Omit<RefreshRequest, 'force'>
@@ -62,6 +92,55 @@ const pendingRequests = new WeakMap<
 function readStoredAccountId(store: SecureStorageStore): string | null {
   const value = store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY);
   return typeof value === 'string' && value.length > 0 ? value : null;
+}
+
+function readStoredRefreshedAt(store: SecureStorageStore): number | null {
+  const raw = store.getValue(SESSION_REFRESHED_AT_KEY);
+  if (typeof raw !== 'string' || raw.length === 0) return null;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+export function isTokenExpiredOrNearExpiry(
+  expiresAt: string | null,
+  nowMs: number
+): boolean {
+  if (expiresAt === null) return false;
+  const parsed = Date.parse(expiresAt);
+  if (!Number.isFinite(parsed)) return false;
+  return parsed - nowMs <= TOKEN_EXPIRY_BUFFER_MS;
+}
+
+export function resolveWarmBootRefreshedAt(args: {
+  readonly deps: AuthBridgeRefreshDeps;
+  readonly expiresAt: string | null;
+}): number | null {
+  if (args.deps.now === undefined) return null;
+  if (readStoredAccountId(args.deps.store) === null) return null;
+  const refreshedAt = readStoredRefreshedAt(args.deps.store);
+  if (refreshedAt === null) return null;
+  const nowMs = args.deps.now();
+  const fresh =
+    nowMs >= refreshedAt && nowMs - refreshedAt < WARM_BOOT_REFRESH_TTL_MS;
+  if (!fresh || isTokenExpiredOrNearExpiry(args.expiresAt, nowMs)) return null;
+  return refreshedAt;
+}
+
+export function shouldSkipForegroundRefresh(args: {
+  readonly deps: AuthBridgeRefreshDeps;
+  readonly expiresAt: string | null;
+}): boolean {
+  if (args.deps.now === undefined) return false;
+  const nowMs = args.deps.now();
+  const lastSyncedAt = args.deps.lastSyncedAtRef?.current ?? null;
+  const recentlyRefreshed =
+    args.deps.lastSyncedTokenRef.current !== null &&
+    lastSyncedAt !== null &&
+    nowMs >= lastSyncedAt &&
+    nowMs - lastSyncedAt < FOREGROUND_REFRESH_THROTTLE_MS;
+  return (
+    recentlyRefreshed && !isTokenExpiredOrNearExpiry(args.expiresAt, nowMs)
+  );
 }
 
 function errorMessage(error: unknown): string {
@@ -102,11 +181,16 @@ export class AuthBridgeRefresh {
       return;
     }
     this.deps.lastSyncedTokenRef.current = token;
-    if (
-      this.deps.lastSyncedAtRef !== undefined &&
-      this.deps.now !== undefined
-    ) {
-      this.deps.lastSyncedAtRef.current = this.deps.now();
+    if (this.deps.now !== undefined) {
+      const nowMs = this.deps.now();
+      if (this.deps.lastSyncedAtRef !== undefined) {
+        this.deps.lastSyncedAtRef.current = nowMs;
+      }
+      await writeSecureStorageItem(
+        this.deps.store,
+        SESSION_REFRESHED_AT_KEY,
+        String(nowMs)
+      );
     }
     this.deps.signOutIntentRef.current = false;
     await clearSignedOutNotice(this.deps.store);
@@ -168,7 +252,10 @@ export class AuthBridgeRefresh {
     this.deps.pendingTokenRef.current = null;
     this.deps.signingInTokenRef.current = null;
     try {
-      await this.session().clear();
+      await Promise.all([
+        this.session().clear(),
+        writeSecureStorageItem(this.deps.store, SESSION_REFRESHED_AT_KEY, null),
+      ]);
     } catch (e) {
       this.deps.log.warn('clear session capability failed', {
         error: errorMessage(e),

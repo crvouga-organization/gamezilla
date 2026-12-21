@@ -74,9 +74,9 @@ test('traceBugReportRequest executes handler and returns response', async () => 
   expect(err.status).toBe(503);
 });
 
-test('traceSampleRatioForEnv samples 1% in production and 100% elsewhere', () => {
+test('traceSampleRatioForEnv samples 0.1% in production and 100% elsewhere', () => {
   expect(traceSampleRatioForEnv({ DEPLOYMENT_ENVIRONMENT: 'production' })).toBe(
-    0.01
+    0.001
   );
   expect(traceSampleRatioForEnv({ DEPLOYMENT_ENVIRONMENT: 'staging' })).toBe(1);
   expect(traceSampleRatioForEnv({})).toBe(1);

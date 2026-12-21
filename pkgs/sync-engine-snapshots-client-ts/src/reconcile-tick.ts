@@ -1,8 +1,8 @@
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
 
-const RECONCILE_MAX_TICKS_PUSHED = 60;
-const RECONCILE_MAX_TICKS_UNPUSHED = 8;
+export const RECONCILE_MAX_TICKS_PUSHED = 120;
+export const RECONCILE_MAX_TICKS_UNPUSHED = 8;
 
 type QuietScope = {
   hash: string | null;
@@ -100,7 +100,7 @@ function createBackoff(): Backoff {
   };
 }
 
-export const FOREGROUND_RECONCILE_FRESH_MS = 300_000;
+export const FOREGROUND_RECONCILE_FRESH_MS = 900_000;
 
 export function isForegroundSyncFresh(args: {
   readonly pushCovers: PushCovers | null;

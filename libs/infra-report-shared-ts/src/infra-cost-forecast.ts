@@ -199,6 +199,16 @@ const STATIC_ATTRIBUTION_STEPS = [
     explanation:
       'Pricing correction only: RoomServer and PubSubHub already deploy as new_sqlite_classes ($0.001/M reads vs $0.20/M legacy KV).',
   },
+  {
+    id: 'authoritative-do-multiplayer-and-single-row-commit',
+    label:
+      'Authoritative Room DO multiplayer & single-row inline-dedup commits',
+    category: 'resource-reduction' as const,
+    beforeUsdPerMau: 0.000524,
+    afterUsdPerMau: 0.0003471265,
+    explanation:
+      'Executed live turn moves inside MatchRoom DO (0 Worker invocations & 0 PlanetScale queries per move) with 1 SQLite row written per move.',
+  },
 ] as const;
 
 export function buildCostAttributionWaterfall(): CostAttributionWaterfall {
@@ -208,14 +218,14 @@ export function buildCostAttributionWaterfall(): CostAttributionWaterfall {
   const rawSteps = [
     ...STATIC_ATTRIBUTION_STEPS,
     {
-      id: 'authoritative-do-multiplayer-and-single-row-commit',
+      id: 'coalesced-do-commits-warm-skip-60m-idle-0.1pct-tracing',
       label:
-        'Authoritative Room DO multiplayer & single-row inline-dedup commits',
+        'Coalesced 20-move DO batch commits, warm-boot refresh skip, 60m idle backoff & 0.1% tracing',
       category: 'resource-reduction' as const,
-      beforeUsdPerMau: 0.000524,
+      beforeUsdPerMau: 0.0003471265,
       afterUsdPerMau: finalUsd,
       explanation:
-        'Executed live turn moves inside MatchRoom DO (0 Worker invocations & 0 PlanetScale queries per move) with 1 SQLite row written per move.',
+        'Buffered ongoing live moves into coalesced 20-event SQLite rows (40 to 2 writes/game) backed by HMAC receipts, skipped redundant warm auth refreshes within 30m, raised push-covered idle backoff to 60m, and lowered healthy trace sampling to 0.1%.',
     },
   ];
   const baselineUsdPerMau = STATIC_ATTRIBUTION_STEPS[0].beforeUsdPerMau;

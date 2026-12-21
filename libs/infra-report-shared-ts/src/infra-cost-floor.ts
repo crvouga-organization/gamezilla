@@ -77,17 +77,17 @@ export const OPERATION_COST_FLOORS: readonly OperationCostFloor[] = [
     }),
     currentMeasured: u({
       workerInvocations: 3,
-      workerCpuMs: 14,
+      workerCpuMs: 12,
       doRequests: 1,
       doWebSocketMessages: 28,
       doActiveMs: 60,
-      planetScaleQueries: 12,
+      planetScaleQueries: 10,
       networkMessages: 31,
       networkBytes: 8_400,
-      observabilityBytes: 300,
+      observabilityBytes: 36,
     }),
     limitingFactor:
-      'WS reconnect + delta hash check when local state may have missed pushes while offline.',
+      'Warm-boot refresh skip within 30m TTL eliminates /identity/refresh; remaining cost is WS reconnect + delta hash check.',
   },
   {
     id: 'create-space',
@@ -207,21 +207,21 @@ export const OPERATION_COST_FLOORS: readonly OperationCostFloor[] = [
     irreducibleFloor: u({
       doWebSocketMessages: 2,
       doActiveMs: 10,
-      doKvWrites: 1,
+      doKvWrites: 0.05,
       networkMessages: 2,
       networkBytes: 240,
     }),
     currentMeasured: u({
       doWebSocketMessages: 3,
       doActiveMs: 20,
-      doKvReads: 1,
-      doKvWrites: 1,
+      doKvReads: 0.05,
+      doKvWrites: 0.05,
       networkMessages: 3,
       networkBytes: 420,
-      observabilityBytes: 30,
+      observabilityBytes: 3,
     }),
     limitingFactor:
-      'At Cloudflare DO SQLite write floor ($1.00/M rows written): single-row inline-dedup commit writes 1 SQLite row per move; 0 PlanetScale queries.',
+      'Coalesced 20-move DO SQLite batch commits amortize to 0.05 SQLite rows written per live move ($0.00000005/move) with 0 PlanetScale queries and HMAC move receipts.',
   },
   {
     id: 'validate-authoritative-action',
@@ -253,10 +253,10 @@ export const OPERATION_COST_FLOORS: readonly OperationCostFloor[] = [
     id: 'persist-acknowledged-state',
     operation: 'Persist acknowledged live game state',
     workClass: 'combined',
-    irreducibleFloor: u({ doKvWrites: 1 }),
-    currentMeasured: u({ doKvWrites: 1 }),
+    irreducibleFloor: u({ doKvWrites: 0.05 }),
+    currentMeasured: u({ doKvWrites: 0.05 }),
     limitingFactor:
-      'Single-row inline-dedup commit eliminates both .meta and separate .d. keys: 1 SQLite row written per committed move (at theoretical floor).',
+      'RAM-buffered coalesced batch rows flush 20 live moves per single SQLite row (2 writes per 40-move game) with immediate flush on terminal event, disconnect, or 25s idle alarm.',
   },
   {
     id: 'complete-game',
