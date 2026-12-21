@@ -12,9 +12,7 @@ export const resignMultiplayerMutation = defineMutation({
   requiresOnline: true,
   pendingUx: 'pending',
   args: gameCommandArgs,
-  readAhead(tx, args, auth) {
-    readGameCommandAhead(tx, args, auth);
-  },
+  readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
   run: (ctx, args) =>
     runGameCommand(
       ctx,

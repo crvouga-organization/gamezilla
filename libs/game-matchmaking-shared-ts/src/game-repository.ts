@@ -200,7 +200,16 @@ export class MultiplayerGameRepository {
   ): Promise<MultiplayerGame> {
     const { server, publish } = write;
     const ended = endsGame(before, after);
-    const game = await this.finalGame(before, after, nowMs, server);
+    const game =
+      server && ended
+        ? await rateFinishedGame(
+            this.tx,
+            stopMultiplayerClock(before, after, nowMs),
+            nowMs
+          )
+        : ended
+          ? stopMultiplayerClock(before, after, nowMs)
+          : after;
     const written = this.tx.run(updateGameRow(game, nowMs, write.turnTime));
     if (!server) {
       await written;
@@ -232,19 +241,6 @@ export class MultiplayerGameRepository {
     await written;
     await followed;
     return game;
-  }
-
-  private async finalGame(
-    before: MultiplayerGame,
-    after: MultiplayerGame,
-    nowMs: number,
-    server: boolean
-  ): Promise<MultiplayerGame> {
-    const ended = endsGame(before, after);
-    const stopped = ended ? stopMultiplayerClock(before, after, nowMs) : after;
-    return server && ended
-      ? await rateFinishedGame(this.tx, stopped, nowMs)
-      : stopped;
   }
 
   private async afterServerWrite(
