@@ -45,24 +45,32 @@ export function parsePrShard(spec: string | undefined): PrShard | null {
 function reserveRunner(
   assigned: Set<number>,
   index: number,
-  total: number
+  total: number,
+  skipFirst = false
 ): void {
   assigned.add(index);
-  if (assigned.size === total) assigned.clear();
+  const targetSize = skipFirst ? total - 1 : total;
+  if (assigned.size >= targetSize) {
+    assigned.clear();
+    if (skipFirst) assigned.add(0);
+  }
 }
 
 function lightestBucketIndex(
   loads: readonly number[],
-  assigned?: Set<number>
+  assigned?: Set<number>,
+  skipFirst = false
 ): number {
-  let best = 0;
+  let best = -1;
   let minimum = Infinity;
   for (const [index, load] of loads.entries()) {
+    if (skipFirst && index === 0) continue;
     if (load >= minimum || assigned?.has(index)) continue;
     best = index;
     minimum = load;
   }
-  if (assigned) reserveRunner(assigned, best, loads.length);
+  if (best === -1) best = 0;
+  if (assigned) reserveRunner(assigned, best, loads.length, skipFirst);
   return best;
 }
 
@@ -156,13 +164,17 @@ function usesWebBuild(task: DryRunTask): boolean {
 
 function runnerForTask(loads: readonly number[]) {
   const paired = new Map<string, number>();
-  return (task: DryRunTask, assigned?: Set<number>): number => {
+  return (
+    task: DryRunTask,
+    assigned?: Set<number>,
+    skipFirst = false
+  ): number => {
     const [pkg, kind] = task.taskId.split('#');
     if (!pkg || (kind !== 'tc' && kind !== 'test'))
-      return lightestBucketIndex(loads, assigned);
+      return lightestBucketIndex(loads, assigned, skipFirst);
     const sibling = paired.get(pkg);
     const weights = loads.map((load, i) => (i === sibling ? load + 30 : load));
-    const runner = lightestBucketIndex(weights, assigned);
+    const runner = lightestBucketIndex(weights, assigned, skipFirst);
     paired.set(pkg, runner);
     return runner;
   };
@@ -172,11 +184,18 @@ function reservesSuiteSlot(task: DryRunTask): boolean {
   return task.taskId === '@apps/product-ts#tc' || usesWebBuild(task);
 }
 
-function balancedRunner(loads: readonly number[]) {
-  const typeChecks = new Set<number>();
-  const clientChecks = new Set<number>();
-  const longTests = new Set<number>();
-  const lints = new Set<number>();
+function isFirstDeferred(
+  loads: readonly number[],
+  skipFirst: boolean
+): boolean {
+  return skipFirst && (loads[0] ?? 0) > Math.max(...loads.slice(1));
+}
+
+function balancedRunner(loads: readonly number[], skipFirst = false) {
+  const typeChecks = new Set<number>(skipFirst ? [0] : []);
+  const clientChecks = new Set<number>(skipFirst ? [0] : []);
+  const longTests = new Set<number>(skipFirst ? [0] : []);
+  const lints = new Set<number>(skipFirst ? [0] : []);
   const chooseRunner = runnerForTask(loads);
   return (task: DryRunTask, cost: number): number => {
     let assigned: Set<number> | undefined;
@@ -184,9 +203,10 @@ function balancedRunner(loads: readonly number[]) {
     else if (largeTypeCheck(task.taskId)) assigned = typeChecks;
     else if (task.taskId.endsWith('-client-ts#tc')) assigned = clientChecks;
     else if (task.taskId.endsWith('#test') && cost >= 30) assigned = longTests;
-    const target = chooseRunner(task, assigned);
+    const deferFirst = isFirstDeferred(loads, skipFirst);
+    const target = chooseRunner(task, assigned, deferFirst);
     if (loads.length >= 4 && reservesSuiteSlot(task))
-      reserveRunner(longTests, target, loads.length);
+      reserveRunner(longTests, target, loads.length, deferFirst);
     return target;
   };
 }
@@ -225,12 +245,12 @@ export function partitionPrTasks(
     });
   const loads = Array.from({ length: shard.total }, () => 0);
   const buckets: DryRunTask[][] = Array.from({ length: shard.total }, () => []);
-  const preflightWork =
-    shard.total >= 8 && tasks.length >= 200
-      ? Math.min(950, (10 * tasks.length) / shard.total)
-      : Math.min(32, (2 * tasks.length) / shard.total);
+  const heavyPreflight = shard.total >= 8 && tasks.length >= 200;
+  const preflightWork = heavyPreflight
+    ? Math.min(1400, (15 * tasks.length) / shard.total)
+    : Math.min(32, (2 * tasks.length) / shard.total);
   if (shard.total >= 4) loads[0] = preflightWork;
-  const chooseRunner = balancedRunner(loads);
+  const chooseRunner = balancedRunner(loads, heavyPreflight);
   for (const task of ordered) {
     const cost = priority(task);
     const target = chooseRunner(task, cost);
