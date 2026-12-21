@@ -60,32 +60,28 @@ async function formWaitingMatches(
 ) {
   let waiting: readonly string[] = [];
   let retry: Promise<readonly string[]> | undefined;
-  const initialWaiting = readWaitingSearches(ctx.tx);
-  void initialWaiting.catch(() => undefined);
-  const ids = await formGameMatches(
-    ctx.tx,
-    {
-      nowMs: ctx.clock.now(),
-      serverNow: () => new Date(ctx.clock.now()),
-      createId: ctx.createId,
-      duringWrites: (tx) => {
-        retry ??= scheduleFormationRetry(tx, ctx.clock.now());
-        return retry.then((searchIds) => {
-          waiting = searchIds;
-        });
-      },
-    },
-    rules
-  );
-  if (retry === undefined) {
-    waiting = await scheduleFormationRetryFor(
+  const [ids, initialWaiting] = await Promise.all([
+    formGameMatches(
       ctx.tx,
-      ctx.clock.now(),
-      await initialWaiting
-    );
-  } else {
-    await retry;
-  }
+      {
+        nowMs: ctx.clock.now(),
+        serverNow: () => new Date(ctx.clock.now()),
+        createId: ctx.createId,
+        duringWrites: (tx) => {
+          retry ??= scheduleFormationRetry(tx, ctx.clock.now());
+          return retry.then((searchIds) => {
+            waiting = searchIds;
+          });
+        },
+      },
+      rules
+    ),
+    readWaitingSearches(ctx.tx),
+  ]);
+  waiting =
+    retry === undefined
+      ? await scheduleFormationRetryFor(ctx.tx, ctx.clock.now(), initialWaiting)
+      : await retry;
   return {
     notifyUserIds: ids,
     afterCommit: () => openWaitingMatchRooms(rooms, waiting),
