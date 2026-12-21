@@ -13,7 +13,7 @@ type OpenConnection = {
 };
 
 type RoundConnectionArgs = {
-  readonly open: () => Promise<OpenConnection>;
+  readonly open: (onStatement: () => void) => Promise<OpenConnection>;
   readonly dbScope: PostgresDbScope;
   readonly wait: (ms: number) => Promise<void>;
   readonly now: () => number;
@@ -26,30 +26,59 @@ type Round<T> = (
 ) => Promise<T>;
 
 export const ROUND_DELIVERY_BATCH_SIZE = 4;
+const CONNECTION_STATEMENT_BUDGET = 40;
+
+type RunWithClient = <R>(work: (client: SqlClient) => Promise<R>) => Promise<R>;
 
 function roundClient(
   dbScope: PostgresDbScope,
-  connected: () => Promise<SqlClient>,
+  withClient: RunWithClient,
   close: () => Promise<void>
 ): SqlClient & { readonly dbScope: PostgresDbScope } {
   return {
     dbScope,
-    connect: async () => (await connected()).connect(),
+    connect: () => withClient((client) => client.connect()),
     disconnect: close,
-    query: async <T extends Record<string, unknown>>(query: Sql<T>) =>
-      (await connected()).query(query),
-    run: async (query: Sql<unknown>) => (await connected()).run(query),
-    transaction: async <T>(
+    query: <T extends Record<string, unknown>>(query: Sql<T>) =>
+      withClient((client) => client.query(query)),
+    run: (query: Sql<unknown>) => withClient((client) => client.run(query)),
+    transaction: <T>(
       fn: (tx: SqlClient) => Promise<T>,
       mode?: SqlTransactionMode
-    ) => (await connected()).transaction(fn, mode),
+    ) => withClient((client) => client.transaction(fn, mode)),
     prepare: <T extends Record<string, unknown>>(query: Sql<T>) => ({
-      query: async (params?: Value[]) =>
-        (await connected()).prepare(query).query(params),
-      run: async (params?: Value[]) =>
-        (await connected()).prepare(query).run(params),
+      query: (params?: Value[]) =>
+        withClient((client) => client.prepare(query).query(params)),
+      run: (params?: Value[]) =>
+        withClient((client) => client.prepare(query).run(params)),
     }),
   };
+}
+
+async function closeConnectionSafely(
+  held: Promise<OpenConnection>,
+  now: () => number
+): Promise<void> {
+  try {
+    await (await held).close();
+  } catch (error: unknown) {
+    createLogger({ name: 'outbox-round-connection', now }).warn(
+      'scheduled round connection did not close',
+      { error }
+    );
+  }
+}
+
+async function pingOrClose(
+  held: Promise<OpenConnection> | undefined,
+  close: () => Promise<void>
+): Promise<void> {
+  if (held === undefined) return;
+  try {
+    await (await held).ping();
+  } catch {
+    await close();
+  }
 }
 
 export async function withRoundConnection<T>(
@@ -57,43 +86,53 @@ export async function withRoundConnection<T>(
   round: Round<T>
 ): Promise<T> {
   let deliveries = 0;
+  let statements = 0;
+  let inFlight = 0;
   let current: Promise<OpenConnection> | undefined;
-  const connected = async (): Promise<SqlClient> => {
-    current ??= args.open();
-    return (await current).sqlClient;
+  let closing: Promise<void> | undefined;
+  const onStatement = (): void => {
+    statements += 1;
   };
   const close = async (): Promise<void> => {
-    const closing = current;
-    if (closing === undefined) return;
-    current = undefined;
-    deliveries = 0;
-    try {
-      await (await closing).close();
-    } catch (error: unknown) {
-      createLogger({ name: 'outbox-round-connection', now: args.now }).warn(
-        'scheduled round connection did not close',
-        { error }
-      );
-    }
-  };
-  const db = roundClient(args.dbScope, connected, close);
-  const closeIfDead = async (): Promise<void> => {
     const held = current;
     if (held === undefined) return;
+    current = undefined;
+    deliveries = 0;
+    statements = 0;
+    const finishing = closeConnectionSafely(held, args.now);
+    closing = finishing;
     try {
-      await (await held).ping();
-    } catch {
-      await close();
+      await finishing;
+    } finally {
+      if (closing === finishing) closing = undefined;
     }
   };
+  const withClient: RunWithClient = async (work) => {
+    if (inFlight === 0 && statements >= CONNECTION_STATEMENT_BUDGET)
+      await close();
+    if (closing !== undefined) await closing;
+    inFlight += 1;
+    try {
+      current ??= args.open(onStatement);
+      return await work((await current).sqlClient);
+    } finally {
+      inFlight -= 1;
+    }
+  };
+  const db = roundClient(args.dbScope, withClient, close);
   const pause = async (ms: number): Promise<void> => {
     await args.wait(ms);
-    await closeIfDead();
+    if (statements >= CONNECTION_STATEMENT_BUDGET) await close();
+    else await pingOrClose(current, close);
   };
   try {
     return await round(db, pause, async (processed) => {
       deliveries += processed;
-      if (deliveries >= ROUND_DELIVERY_BATCH_SIZE) await close();
+      if (
+        deliveries >= ROUND_DELIVERY_BATCH_SIZE ||
+        statements >= CONNECTION_STATEMENT_BUDGET
+      )
+        await close();
     });
   } finally {
     await close();
