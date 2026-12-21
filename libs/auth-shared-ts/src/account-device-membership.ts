@@ -5,12 +5,18 @@ import {
   managedUpdatedAtIso,
 } from '@pkgs/sync-engine-shared-ts/managed-columns';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import { bearerAccountCache } from './account-privacy';
 
 type MembershipRow = {
   readonly id: string;
   readonly user_id: string;
   readonly deleted_at: string | null;
 };
+
+function invalidateAccounts(accountIds: readonly string[]): void {
+  for (const accountId of accountIds)
+    bearerAccountCache.invalidateAccount(accountId);
+}
 
 export class AccountDeviceMembership {
   constructor(
@@ -48,7 +54,9 @@ export class AccountDeviceMembership {
       if (mine === undefined) await this.insert(toUserId, deviceId, false);
       else if (mine.deleted_at !== null) await this.setDeleted(mine.id, null);
     }
-    return [...left].sort();
+    const leftIds = [...left].sort();
+    invalidateAccounts(leftIds);
+    return leftIds;
   }
 
   async endAll(accountId: string): Promise<readonly string[]> {
@@ -63,6 +71,7 @@ export class AccountDeviceMembership {
     `);
     const now = managedUpdatedAtIso(this.time.now);
     for (const row of rows) await this.setDeleted(row.id, now);
+    bearerAccountCache.invalidateAccount(accountId);
     return rows.map((row) => row.device_id);
   }
 

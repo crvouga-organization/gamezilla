@@ -24,6 +24,7 @@ export type AppHeaderGlobalMenuViewProps = {
   readonly connectivity: Availability;
   /** Open the row's screen. */
   readonly onNavigate: (href: string) => void;
+  readonly canViewBilling?: boolean | undefined;
   readonly defaultOpen?: boolean | undefined;
 };
 
@@ -83,6 +84,22 @@ function useGlobalMenuActions(
       label: t`Settings`,
       run: go('/more'),
       dataSet: { testid: Handles.globalMenuSettings },
+    },
+    ...(props.canViewBilling === true
+      ? [
+          {
+            task: 'open' as const,
+            panel: 'billing',
+            label: t`Billing`,
+            run: go('/more/billing'),
+          },
+        ]
+      : []),
+    {
+      task: 'open' as const,
+      panel: 'usage',
+      label: t`Usage`,
+      run: go('/more/usage'),
     },
     ...preferences(),
     connectivityMenuAction({

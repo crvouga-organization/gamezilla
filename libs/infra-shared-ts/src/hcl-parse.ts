@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { type Frame, runFrames } from './explicit-frames';
 import type { Accessor, Block, Body, Expr } from './hcl-ast';
 import type { TemplatePart, Token } from './hcl-lex';
@@ -65,6 +66,10 @@ class Parser {
   }
 
   next(): Token {
+    assert.nonNegativeInteger(
+      this.pos,
+      'HCL parser position must be a non-negative integer'
+    );
     const token = this.peek();
     if (token.type !== 'eof') this.pos += 1;
     return token;
@@ -81,6 +86,10 @@ class Parser {
   }
 
   eatPunct(text: string): boolean {
+    assert.nonEmptyString(
+      text,
+      'HCL parser punctuation token must be non-empty'
+    );
     if (!this.atPunct(text)) return false;
     this.pos += 1;
     return true;
@@ -98,6 +107,10 @@ class Parser {
   }
 
   skipNewlines(): void {
+    assert.nonNegativeInteger(
+      this.pos,
+      'HCL parser position must be a non-negative integer'
+    );
     for (let i = 0; i < this.tokens.length; i += 1) {
       if (this.peek().type !== 'newline') return;
       this.pos += 1;

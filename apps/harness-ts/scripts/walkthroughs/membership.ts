@@ -86,7 +86,7 @@ async function provider(d: Director, a: Player, id: string, expected: string) {
 export async function checkout(d: Director) {
   return subscribe(d, await pricing(d));
 }
-async function subscribe(d: Director, a: Player) {
+export async function subscribe(d: Director, a: Player) {
   await d.step(
     ['checkout', 'Membership', 'A'],
     'Start the free trial',
@@ -350,8 +350,7 @@ async function paid(a: Player, state: string) {
   await a.attribute(H.billingStatus, 'data-state', state);
   await a.attribute(H.billingTier, 'data-tier', 'paid');
 }
-export async function activate(d: Director) {
-  const a = await checkout(d);
+export async function activateTrial(d: Director, a: Player) {
   const billing = await localSubscriber(d.stack.billing);
   await d.step(
     ['renew', 'Membership', 'A'],
@@ -364,6 +363,9 @@ export async function activate(d: Director) {
     }
   );
   return { a, billing };
+}
+export async function activate(d: Director) {
+  return activateTrial(d, await checkout(d));
 }
 async function credit(d: Director) {
   const { a } = await activate(d);

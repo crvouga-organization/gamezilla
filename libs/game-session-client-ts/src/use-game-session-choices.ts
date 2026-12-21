@@ -35,10 +35,7 @@ type ChoiceOptions = {
   privateSetup: Pick<
     ReturnType<typeof useGameSessionPrivateSetup>,
     'has' | 'draft' | 'complete'
-  > & {
-    preview?: () => { draft: () => string; complete: () => boolean } | null;
-    adopt?: (gameId: string, draft: string) => void;
-  };
+  >;
 };
 
 type Send = (
@@ -46,11 +43,8 @@ type Send = (
   game: GameSession | null
 ) => Promise<string | null>;
 
-function readiness(setup: ChoiceOptions['privateSetup']) {
-  if (!setup.has()) return { operation: 'ready' } as const;
-  return setup.complete()
-    ? ({ operation: 'ready', setup: setup.draft() } as const)
-    : null;
+function readiness() {
+  return { operation: 'ready' } as const;
 }
 
 function useConfiguring(latest: ChoiceOptions['latest']) {
@@ -112,19 +106,12 @@ function useBotTable(
 function botStartInputs(
   options: ChoiceOptions,
   game: GameSession,
-  level: BotDifficulty | undefined,
-  draft: string | undefined
+  level: BotDifficulty | undefined
 ) {
   const inputs = botLevels(game, level);
   const side = gameSessionPersonSide(game, options.myId());
-  if (side !== null && (!game.ready.includes(side) || inputs.length > 0)) {
-    const ready =
-      draft === undefined
-        ? readiness(options.privateSetup)
-        : { operation: 'ready' as const, setup: draft };
-    if (ready === null) return null;
-    inputs.push(ready);
-  }
+  if (side !== null && (!game.ready.includes(side) || inputs.length > 0))
+    inputs.push(readiness());
   inputs.push({ operation: 'start' });
   return inputs;
 }
@@ -168,26 +155,17 @@ function useBotStart(
   afterNextPaint: RunAfterPaint
 ) {
   const { configuring, setUp } = useBotTable(options, create);
-  const entryPreview = () => {
-    const shown = options.current();
-    return !shown || gameSessionTerminal(shown)
-      ? options.privateSetup.preview?.()
-      : null;
-  };
   const run = async (
     level?: BotDifficulty,
     changes: readonly GameSessionInput[] = []
   ): Promise<void> => {
-    const preview = entryPreview();
-    if (preview && !preview.complete()) return;
-    const draft = preview?.draft();
     const opened = await setUp();
     if (opened && changes.length)
       await applySetup(opened, changes, send, configuring);
     const game = configuring(opened?.id);
     if (!game) return;
-    const inputs = botStartInputs(options, game, level, draft);
-    if (inputs) await applySetup(game, inputs, send, configuring);
+    const inputs = botStartInputs(options, game, level);
+    await applySetup(game, inputs, send, configuring);
   };
   let left = false;
   onCleanup(() => {
@@ -348,11 +326,7 @@ function useOpenTable(
     const side = gameSessionPersonSide(game, options.myId());
     if (side === null && !gameSessionStartable(game)) return;
     const inputs: GameSessionInput[] = [];
-    if (side !== null && !game.ready.includes(side)) {
-      const input = readiness(options.privateSetup);
-      if (!input) return;
-      inputs.push(input);
-    }
+    if (side !== null && !game.ready.includes(side)) inputs.push(readiness());
     inputs.push({ operation: 'start' });
     await applySetup(game, inputs, sendFor, configuring);
   };
@@ -374,9 +348,32 @@ function deferredScreenTransition(
   return (
     operation === 'create' ||
     operation === 'ready' ||
+    operation === 'setup' ||
     operation === 'start' ||
     operation === 'rematch'
   );
+}
+
+function createSessionAction(
+  options: ChoiceOptions,
+  send: (input: GameSessionInput) => Promise<string | null>
+) {
+  let creating = false;
+  return async (mode: PlayMode, difficulty?: BotDifficulty) => {
+    const current = options.current();
+    if (creating || (current !== null && !gameSessionTerminal(current)))
+      return null;
+    creating = true;
+    try {
+      return await send({
+        operation: 'create',
+        mode,
+        ...(difficulty === undefined ? {} : { difficulty }),
+      });
+    } finally {
+      creating = false;
+    }
+  };
 }
 
 export function useGameSessionChoices(options: ChoiceOptions) {
@@ -389,29 +386,7 @@ export function useGameSessionChoices(options: ChoiceOptions) {
       revision: game?.revision ?? 0,
     });
   const send = (input: GameSessionInput) => sendFor(input, options.current());
-  let creating = false;
-  const create = async (mode: PlayMode, difficulty?: BotDifficulty) => {
-    const current = options.current();
-    if (creating || (current !== null && !gameSessionTerminal(current)))
-      return null;
-    creating = true;
-    try {
-      const draft =
-        mode === 'vs-bot'
-          ? options.privateSetup.preview?.()?.draft()
-          : undefined;
-      const id = await send({
-        operation: 'create',
-        mode,
-        ...(difficulty === undefined ? {} : { difficulty }),
-      });
-      if (id !== null && draft !== undefined)
-        options.privateSetup.adopt?.(id, draft);
-      return id;
-    } finally {
-      creating = false;
-    }
-  };
+  const create = createSessionAction(options, send);
   const choose = async (input: GameSessionInput): Promise<void> => {
     const submit = async (): Promise<void> => {
       if (input.operation === 'create')
@@ -421,21 +396,28 @@ export function useGameSessionChoices(options: ChoiceOptions) {
     if (deferredScreenTransition(input.operation)) await afterNextPaint(submit);
     else await submit();
   };
-  const resignCurrent = async (gameId: string): Promise<boolean> => {
-    const game = options.latest();
-    if (game?.id !== gameId || game.status !== 'active') return false;
-    await sendFor({ operation: 'resign' }, game);
-    return true;
-  };
+  const activeAction =
+    (operation: 'resign' | 'cancel') =>
+    async (gameId: string): Promise<boolean> => {
+      const game = options.latest();
+      if (game?.id !== gameId || game.status !== 'active') return false;
+      await sendFor({ operation }, game);
+      return true;
+    };
   const ready = async (): Promise<void> => {
-    const input = readiness(options.privateSetup);
-    if (input !== null) await choose(input);
+    await choose(readiness());
+  };
+  const chooseSetup = async (): Promise<void> => {
+    if (!options.privateSetup.has() || !options.privateSetup.complete()) return;
+    await choose({ operation: 'setup', setup: options.privateSetup.draft() });
   };
   return {
     choose,
     ...useOpenTable(options, sendFor, create, afterNextPaint),
-    resignCurrent,
+    resignCurrent: activeAction('resign'),
+    cancelCurrent: activeAction('cancel'),
     ready,
+    chooseSetup,
     ...useBotStart(options, sendFor, create, afterNextPaint),
   };
 }

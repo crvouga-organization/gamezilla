@@ -9,40 +9,34 @@ export function keepWritePermissionWarm(args: {
   readonly lifecycle: AppLifecycle;
   readonly askImmediately?: boolean;
 }): () => void {
-  let timer: unknown;
+  if (args.askImmediately === false) {
+    return () => undefined;
+  }
+
+  let warmed = false;
   let stopped = false;
 
-  const ask = (): void => {
-    if (stopped || !args.lifecycle.isForeground()) return;
+  const warmOnce = (): void => {
+    if (stopped || warmed || !args.lifecycle.isForeground()) return;
+    warmed = true;
     void args.prime();
   };
 
-  const arm = (askNow: boolean): void => {
-    if (stopped || timer !== undefined || !args.lifecycle.isForeground()) {
-      return;
-    }
-    if (askNow) ask();
-    timer = args.timers.setInterval(ask, WRITE_PERMISSION_REFRESH_MS);
-  };
+  if (args.lifecycle.isForeground()) {
+    warmOnce();
+    return () => {
+      stopped = true;
+    };
+  }
 
-  const disarm = (): void => {
-    if (timer === undefined) return;
-    args.timers.clearInterval(timer);
-    timer = undefined;
-  };
-
-  arm(args.askImmediately !== false);
   const unsubscribe = args.lifecycle.subscribe((event) => {
-    if (event === 'background') {
-      disarm();
-      return;
-    }
-    if (event === 'foreground') arm(true);
+    if (event !== 'foreground') return;
+    warmOnce();
+    unsubscribe();
   });
 
   return () => {
     stopped = true;
-    disarm();
     unsubscribe();
   };
 }

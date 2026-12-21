@@ -43,12 +43,23 @@ async function resolveDailyLimit(
   }
 }
 
-function dailyLimitOf(
+function startDailyLimit(
   options: Options,
   request: Request
-): DailyBugReportLimit | Promise<DailyBugReportLimit> {
-  if (!options.dailyLimitFor) return DAILY_BUG_REPORT_LIMIT;
-  return resolveDailyLimit(options, options.dailyLimitFor, request);
+): () => DailyBugReportLimit | Promise<DailyBugReportLimit> {
+  if (!options.dailyLimitFor) {
+    return () => DAILY_BUG_REPORT_LIMIT;
+  }
+  let settled: DailyBugReportLimit | undefined;
+  const pending = resolveDailyLimit(
+    options,
+    options.dailyLimitFor,
+    request
+  ).then((value) => {
+    settled = value;
+    return value;
+  });
+  return () => (settled !== undefined ? settled : pending);
 }
 
 function validBasePath(value: string): string {
@@ -211,14 +222,14 @@ export function createBugReportHttpApp(options: Options) {
       return new Response(null, { status: 204, headers });
     if (request.method !== 'POST')
       return Response.json({ error: 'Use POST' }, { status: 405, headers });
-    const dailyLimit = dailyLimitOf(options, request);
+    const readLimit = startDailyLimit(options, request);
     const form = await readForm(request);
     if (!form)
       return Response.json(
         { error: 'Invalid or oversized bug report' },
         { status: 400, headers }
       );
-    const outcome = await intakeFor(url.origin)(form, dailyLimit);
+    const outcome = await intakeFor(url.origin)(form, readLimit());
     return Response.json(outcome, { status: outcome.status, headers });
   };
 }

@@ -127,7 +127,8 @@ describe('reconcileStripeOffer', () => {
     expect(after.webhooks.map((w) => w.id)).toEqual(
       before.webhooks.map((w) => w.id)
     );
-    expect(second).toEqual(first);
+    expect(first.newWebhookSecret).toMatch(/^whsec_/);
+    expect(second).toEqual({ ...first, newWebhookSecret: null });
   });
 
   test('a moved callback path moves our endpoint, keeping its secret', async () => {

@@ -20,27 +20,15 @@ function EntryCommands(props: {
   readonly session: FramePlaceProps;
 }): JSX.Element {
   return (
-    <>
-      <GameCommand
-        intent="start"
-        label={<Trans>Start game</Trans>}
-        disabled={
-          !props.session.quickStart &&
-          (!props.session.previewComplete ||
-            props.session.connection === 'needed')
-        }
-        run={() => props.session.onStartBots(props.level)}
-        dataSet={{ testid: 'game-session-start' }}
-      />
-      <Show when={!props.session.quickStart}>
-        <GameCommand
-          intent="randomize"
-          label={<Trans>Random setup</Trans>}
-          run={props.session.onRandomSetup}
-          dataSet={{ testid: 'game-session-setup-random' }}
-        />
-      </Show>
-    </>
+    <GameCommand
+      intent="start"
+      label={<Trans>Start game</Trans>}
+      disabled={
+        !props.session.quickStart && props.session.connection === 'needed'
+      }
+      run={() => props.session.onStartBots(props.level)}
+      dataSet={{ testid: 'game-session-start' }}
+    />
   );
 }
 
@@ -56,16 +44,13 @@ function BotEntryOptions(props: {
   readonly session: FramePlaceProps;
   readonly setup: NonNullable<FramePlaceProps['setup']>;
 }): JSX.Element {
-  const promoted = () =>
-    props.session.quickStart ? primaryRuleOption(props.setup.options) : null;
+  const promoted = () => primaryRuleOption(props.setup.options);
   return (
     <>
-      <Show when={props.session.quickStart}>
-        <FramePrimaryOption
-          options={props.setup.options}
-          onChoose={props.session.onChoose}
-        />
-      </Show>
+      <FramePrimaryOption
+        options={props.setup.options}
+        onChoose={props.session.onChoose}
+      />
       <BotTable
         session={merge(props.session, {
           get setup() {

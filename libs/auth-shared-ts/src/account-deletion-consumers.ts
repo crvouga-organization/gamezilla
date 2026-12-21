@@ -1,6 +1,6 @@
 import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
-import { deletedIdentity } from './account-privacy';
+import { bearerAccountCache, deletedIdentity } from './account-privacy';
 
 export function registerAccountDeletionConsumers(
   registry: OutboxConsumerRegistry,
@@ -14,6 +14,7 @@ export function registerAccountDeletionConsumers(
       : { erases: auth.erasableTables }),
     handler: async (ctx, payload) => {
       await auth.deleteUser(payload.externalId, ctx.tx);
+      bearerAccountCache.invalidateExternalUser(payload.externalId);
     },
   });
 }

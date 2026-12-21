@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { createMemo, For, Show } from 'solid-js';
 import styles from './pong-effects.module.css';
 
 const icons = {
@@ -48,11 +48,11 @@ type EffectProps = {
  */
 export function ArcadeEffects(props: EffectProps): JSX.Element {
   const arcade = () => props.state.variant?.arcade;
+  const visibility = createMemo(() =>
+    props.state.phase === 'playing' ? 'visible' : 'hidden'
+  );
   return (
-    <g
-      class={styles['layer']}
-      visibility={props.state.phase === 'playing' ? 'visible' : 'hidden'}
-    >
+    <g class={styles['layer']} visibility={visibility()}>
       <Show when={arcade()?.pickup}>
         {(p) => (
           <g
@@ -110,9 +110,15 @@ export function ArcadeEffects(props: EffectProps): JSX.Element {
 function FlightEffects(props: EffectProps) {
   const arcade = () => props.state.variant?.arcade;
   const ball = () => props.state.ball;
-  const impact = () => props.state.stats?.impact ?? 0;
+  const impact = createMemo(() => props.state.stats?.impact ?? 0);
+  const motionOpacity = createMemo(() =>
+    arcade()?.active === 'ghost' ? 0 : 1
+  );
+  const impactTransform = createMemo(
+    () => `translate(${props.state.stats?.x ?? 0} ${props.state.stats?.y ?? 0})`
+  );
   return (
-    <g class={styles['motion']} opacity={arcade()?.active === 'ghost' ? 0 : 1}>
+    <g class={styles['motion']} opacity={motionOpacity()}>
       <For each={[1, 2, 3, 4]} keyed={false}>
         {(i) => (
           <circle
@@ -136,7 +142,7 @@ function FlightEffects(props: EffectProps) {
         />
       </Show>
       <g
-        transform={`translate(${props.state.stats?.x ?? 0} ${props.state.stats?.y ?? 0})`}
+        transform={impactTransform()}
         opacity={impact() / 12}
         stroke="currentColor"
         fill="none"

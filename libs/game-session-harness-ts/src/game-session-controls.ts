@@ -13,11 +13,7 @@ import {
 } from './game-session-places';
 import type { GameSessionProbe } from './game-session-probe';
 import { readGameSessionProbe } from './game-session-probe';
-import {
-  chooseGameSession,
-  waitGameSessionSettled,
-  withKnownSetup,
-} from './game-session-ui';
+import { chooseGameSession, waitGameSessionSettled } from './game-session-ui';
 import { isTurnHarnessGame } from './harness-game';
 import { harnessGameAt } from './harness-game-of';
 import { keepsOwnPrivateSetup } from './own-private-setups';
@@ -32,6 +28,8 @@ function gameSessionControl(input: GameSessionInput): string {
       return 'game-session-rematch';
     case 'unready':
       return 'game-session-ready';
+    case 'setup':
+      return 'game-session-setup-choose';
     case 'move':
       return 'game-session-board';
     case 'claimWin':
@@ -188,19 +186,17 @@ async function arrangeSetup(
   probe: GameSessionProbe
 ): Promise<void> {
   if (
-    input.operation !== 'ready' ||
+    input.operation !== 'setup' ||
     probe.current === null ||
     keepsOwnPrivateSetup(s, actor)
   )
     return;
-  const ready = await withKnownSetup(s, actor, input);
-  const setup = ready.operation === 'ready' ? ready.setup : undefined;
   const game = harnessGameAt(s, probe.current.fen);
   const arrange = isTurnHarnessGame(game)
     ? game.shared.automation.turns.arrange
     : undefined;
-  if (setup === undefined || arrange === undefined) return;
-  await arrange(await actorUi(s, actor), 'game-session-setup', setup);
+  if (arrange === undefined) return;
+  await arrange(await actorUi(s, actor), 'game-session-setup', input.setup);
 }
 
 function isCancelOrResign(input: GameSessionInput): boolean {
@@ -254,6 +250,19 @@ export const operateGameSession = scenarioAction({
   name: 'operateGameSession',
   act: operateGameSessionControls,
 });
+
+export async function chooseOfflineArrangedGameSessionSetup(
+  s: ProductHarness,
+  actor: string
+): Promise<void> {
+  const probe = await readGameSessionProbe(s, actor);
+  const arranged = probe?.privateSetup?.arranged;
+  if (arranged && !probe.connected)
+    await chooseGameSession(s, actor, {
+      operation: 'setup',
+      setup: arranged,
+    });
+}
 
 export const createGameSessionIn = scenarioAction({
   name: 'createGameSessionIn',

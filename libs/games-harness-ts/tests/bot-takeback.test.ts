@@ -16,6 +16,11 @@ async function startBots(s: OpenHarness, id: string) {
   await s.apply(openGameSessions, 'alice', id, 'vs-bot');
   const ui = await s.read(actorUi, 'alice');
   await ui.get('game-session-start').tap();
+  if (id === 'battleship') {
+    await ui.get('game-session-setup').expect.visible();
+    await ui.get('game-session-setup-random').tap();
+    await ui.get('game-session-setup-choose').tap();
+  }
   await ui.get('game-session-board').expect.visible();
   const view = await s.read(gameSessionView, 'alice');
   const game = present(view.current, 'bot game');

@@ -7,7 +7,9 @@ import type {
   GameSessionSide,
 } from '@libs/game-session-shared-ts/game-session-state';
 import {
+  gameSessionAwaitingSetup,
   gameSessionCommitting,
+  gameSessionSetupReadySides,
   gameSessionSharesBoard,
   gameSessionStartable,
   gameSessionTimeLeft,
@@ -106,6 +108,8 @@ function activeGameDescription(
   viewer: GameSessionSide | null,
   nameOf: GamePlayerName
 ): string {
+  if (gameSessionAwaitingSetup(game))
+    return t`The players are choosing their private setups.`;
   if (game.awaiting.length > 0) return secretChoiceDescription(game, viewer);
   if (game.execution !== undefined)
     return realTimeDescription(game, presentation, viewer, nameOf);
@@ -241,7 +245,8 @@ export function sessionClockActive(
     game.minutes > 0 &&
     game.turn === side &&
     game.turnStartedAt !== null &&
-    !gameSessionCommitting(game)
+    !gameSessionCommitting(game) &&
+    !gameSessionAwaitingSetup(game)
   );
 }
 
@@ -282,6 +287,7 @@ function plainTurnLine(
 ): boolean {
   return (
     game.status === 'active' &&
+    !gameSessionAwaitingSetup(game) &&
     game.awaiting.length === 0 &&
     game.execution?.phase !== 'paused' &&
     !game.standIns.includes(game.turn) &&
@@ -350,11 +356,18 @@ export function frameViewerHeld(
   return connection === 'needed' || connection === 'waiting';
 }
 
+function setupActor(game: GameSession, mySide: GameSessionSide): NextActor {
+  return gameSessionSetupReadySides(game).includes(mySide)
+    ? 'opponent'
+    : 'viewer';
+}
+
 function nextActor(
   game: GameSession,
   mySide: GameSessionSide | null
 ): NextActor {
   if (game.status !== 'active' || mySide === null) return 'none';
+  if (gameSessionAwaitingSetup(game)) return setupActor(game, mySide);
   if (game[game.turn].kind === 'local' && game.execution === undefined)
     return 'viewer';
   const mine =

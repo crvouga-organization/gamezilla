@@ -15,7 +15,6 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
-import { FramePlacement } from './game-frame-agreed-view';
 import { FrameHolderAvatar, FrameHolderName } from './game-frame-people';
 import { FrameStartView } from './game-frame-start-line-view';
 import type { FrameSetup, FrameSetupSeat } from './game-frame-view-types';
@@ -191,10 +190,7 @@ export function BotStartDock(props: {
           : undefined
       }
       offline={props.session.connection === 'needed'}
-      alone={
-        aloneWithBots(props.session.setup) &&
-        props.session.setup.privateSetup === null
-      }
+      alone={aloneWithBots(props.session.setup)}
     />
   );
 }
@@ -204,7 +200,6 @@ export function PlayBotsSetupPlace(props: {
 }): JSX.Element {
   return (
     <>
-      <FramePlacement session={props.session} />
       <BotTable session={props.session} />
       <Show when={props.session.setup.viewerNotice}>
         {(text) => (

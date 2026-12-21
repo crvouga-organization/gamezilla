@@ -75,6 +75,7 @@ product:
     - { id: see the billing plans, context: billing, decided by: access }
     - { id: subscribe, context: billing, decided by: access }
     - { id: use the billing portal, context: billing, decided by: access }
+    - { id: submit a bug report, context: feedback, decided by: daily-bug-report-limit }
     - { id: wait for a match, context: matchmaking, decided by: access }
     - { id: see their matchmaking wait, context: matchmaking, decided by: access }
     - { id: stop waiting for a match, context: matchmaking, decided by: access }
@@ -83,12 +84,15 @@ product:
     - { id: play multiplayer chess, context: chess, decided by: access }
     - { id: start another matched game, context: games, decided by: unfinished-game-limit }
     - { id: start a matched game today, context: games, decided by: daily-matched-game-limit }
+    - { id: start an online game today, context: games, decided by: daily-online-game-limit }
     - { id: resign multiplayer chess, context: chess, decided by: access }
     - { id: find an opponent for the space, context: matchmaking, decided by: space-roles }
     - { id: control a matched game for the space, context: games, decided by: space-roles }
     - { id: play puzzles, context: chess, decided by: access }
     - { id: customize the puzzle feed, context: chess, decided by: access }
     - { id: start a rated puzzle, context: chess, decided by: daily-puzzle-limit }
+    - { id: use a puzzle hint today, context: chess, decided by: daily-puzzle-hint-limit }
+    - { id: start a puzzle today, context: chess, decided by: daily-puzzle-play-limit }
     - { id: add puzzles, context: games, decided by: puzzle-management-access }
     - { id: create a puzzle or pack draft, context: puzzles, decided by: puzzle-content-access }
     - { id: read their puzzle drafts, context: puzzles, decided by: puzzle-content-access }

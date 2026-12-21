@@ -1,5 +1,4 @@
 import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
-import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { MatchSettings } from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
@@ -267,40 +266,6 @@ export function FrameAgreedSections(props: {
           )}
         </Show>
       </MatchSettings>
-    </Show>
-  );
-}
-
-export function FramePlacement(props: {
-  session: Pick<FramePlaceProps, 'setup' | 'setupBoard' | 'onRandomSetup'>;
-}): JSX.Element {
-  return (
-    <Show when={props.session.setup?.privateSetup}>
-      {(own) => (
-        <Section purpose="workflow" testId="game-session-private-setup">
-          <Narrative
-            purpose="metadata"
-            testId="game-session-setup-status"
-            update="event"
-          >
-            <Show
-              when={own().complete}
-              fallback={<Trans>Your private setup is incomplete.</Trans>}
-            >
-              <Trans>Your private setup is complete.</Trans>
-            </Show>
-          </Narrative>
-          {props.session.setupBoard}
-          <Show when={!own().locked}>
-            <GameCommand
-              intent="randomize"
-              label={<Trans>Random setup</Trans>}
-              run={props.session.onRandomSetup}
-              dataSet={{ testid: 'game-session-setup-random' }}
-            />
-          </Show>
-        </Section>
-      )}
     </Show>
   );
 }

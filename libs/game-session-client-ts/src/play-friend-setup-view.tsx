@@ -19,7 +19,6 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, For, Match, Show, Switch } from 'solid-js';
-import { FramePlacement } from './game-frame-agreed-view';
 import {
   FrameHolderAvatar,
   FrameHolderName,
@@ -436,7 +435,6 @@ export function PlayFriendSetupPlace(props: {
 }): JSX.Element {
   return (
     <>
-      <FramePlacement session={props.session} />
       <For each={props.session.setup.seats}>
         {(seat) => <OwnInvitation session={props.session} seat={seat} />}
       </For>
