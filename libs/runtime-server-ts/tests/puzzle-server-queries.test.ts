@@ -2,6 +2,10 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import {
+  puzzleContentAttemptsOwned,
+  puzzleContentPackProgress,
+} from '@libs/game-puzzle-shared-ts/attempt-query';
 import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
 import {
   packProgressBundleSql,
@@ -18,8 +22,7 @@ import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
 import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql, { retypeSql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 
 function createMockWaveCtx(
@@ -173,6 +176,7 @@ test('attempt bundle SQL avoids self-joins, unused CTEs, and payload LEFT JOIN i
   expect(progressSql).not.toContain('puzzle_content_drafts');
   expect(progressSql).not.toContain('LEFT JOIN sel');
   expect(progressSql).toContain('is_unfinished = 1');
+  expect(progressSql).toContain('%"stars"%');
 
   const unfinishedSql = unfinishedPackAttemptsBundleSql({
     actor: 'alice',
@@ -190,7 +194,57 @@ function sortedIds(rows: readonly Record<string, unknown>[] | undefined) {
   return (rows ?? []).map((r) => String(r['id'])).sort();
 }
 
-test('packProgressBundleSql skips completed revisions on Postgres while preserving full serverPuzzleContentPackProgress output', async () => {
+async function assertPackProgressOnPostgres(
+  db: Awaited<ReturnType<typeof openPgClient>>['sqlClient'],
+  now: string
+): Promise<void> {
+  await seedPackProgressFixture(db, now);
+  const queryDb = {
+    query: (statement: Sql<unknown>) =>
+      db.query(retypeSql<Record<string, unknown>>(statement)),
+  };
+  const bundleRows = await queryDb.query(
+    packProgressBundleSql({
+      actor: 'alice',
+      gameId: 'sokoban',
+      bundled: 'bundled:sokoban:%',
+    })
+  );
+  expect(
+    sortedIds(bundleRows.filter((r) => r['row_kind'] === 'attempt'))
+  ).toEqual(['att-done-stars-new', 'att-open']);
+  expect(
+    sortedIds(bundleRows.filter((r) => r['row_kind'] === 'position'))
+  ).toEqual(['pos-done-stars', 'pos-open']);
+  expect(
+    sortedIds(bundleRows.filter((r) => r['row_kind'] === 'revision'))
+  ).toEqual(['bundled:sokoban:open:1', 'bundled:sokoban:pack:1']);
+  const ctx: QueryCtx = {
+    db: queryDb,
+    env: {
+      actorId: 'alice',
+      accountId: 'alice',
+      deviceId: 'device-1',
+      isAnon: false,
+      now: () => new Date(now),
+    },
+  };
+  expect(
+    await serverPuzzleContentPackProgress.run(ctx, { gameId: 'sokoban' })
+  ).toEqual(await puzzleContentPackProgress.run(ctx, { gameId: 'sokoban' }));
+  const ownedParams = {
+    gameId: 'sokoban',
+    beforeOrder: Number.MAX_SAFE_INTEGER,
+    beforeAt: '9999-12-31T23:59:59.999Z',
+    beforeId: '',
+    unfinishedOnly: false,
+  };
+  expect(await serverPuzzleContentAttemptsOwned.run(ctx, ownedParams)).toEqual(
+    await puzzleContentAttemptsOwned.run(ctx, ownedParams)
+  );
+}
+
+test('packProgressBundleSql skips completed revisions and unstarred attempts on Postgres while matching reference queries', async () => {
   const pg = await startEmulatesPostgres({
     port: await freePostgresPort(),
     dataDir: mkdtempSync(join(tmpdir(), 'pg-pack-progress-')),
@@ -201,44 +255,7 @@ test('packProgressBundleSql skips completed revisions on Postgres while preservi
     skipDefaultPublicPin: true,
   });
   try {
-    const now = '2026-12-21T00:00:00.000Z';
-    await seedPackProgressFixture(db, now);
-    const queryDb = {
-      query: (statement: Sql<unknown>) =>
-        db.query(retypeSql<Record<string, unknown>>(statement)),
-    };
-    const bundleRows = await queryDb.query(
-      packProgressBundleSql({
-        actor: 'alice',
-        gameId: 'sokoban',
-        bundled: 'bundled:sokoban:%',
-      })
-    );
-    expect(
-      sortedIds(bundleRows.filter((r) => r['row_kind'] === 'revision'))
-    ).toEqual(['bundled:sokoban:open:1', 'bundled:sokoban:pack:1']);
-    const env = {
-      actorId: 'alice',
-      accountId: 'alice',
-      deviceId: 'device-1',
-      isAnon: false,
-      now: () => new Date(now),
-    };
-    const res = await serverPuzzleContentPackProgress.run(
-      { db: queryDb, env },
-      { gameId: 'sokoban' }
-    );
-    expect({
-      attempts: sortedIds(res['puzzle_content_attempts']),
-      positions: sortedIds(res['puzzle_content_positions']),
-      revisions: sortedIds(res['puzzle_content_revisions']),
-      completions: sortedIds(res['puzzle_content_completions']),
-    }).toEqual({
-      attempts: ['att-done-stars-new', 'att-open'],
-      positions: ['pos-done-stars', 'pos-open'],
-      revisions: ['bundled:sokoban:open:1', 'bundled:sokoban:pack:1'],
-      completions: ['comp-plain', 'comp-stars'],
-    });
+    await assertPackProgressOnPostgres(db, '2026-12-21T00:00:00.000Z');
   } finally {
     await db.disconnect();
     await pg.stop();
