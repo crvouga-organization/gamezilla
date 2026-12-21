@@ -372,11 +372,12 @@ function ReplaySpeedButton(props: {
 }): JSX.Element {
   const status = useSpaceSessionStatus();
   const { t } = useLingui();
+  const mark = () => (props.speed === 0.5 ? '½×' : `${props.speed}×`);
   return (
     <Button
       title={t`Speed`}
-      startIcon={props.speed === 0.5 ? '½×' : `${props.speed}×`}
-      aria-label={t`Change replay speed, currently ${props.speed}×`}
+      startIcon={mark()}
+      aria-label={t`${mark()} Speed · change replay speed`}
       disabled={status?.readOnly}
       variant="outline"
       intent="neutral"

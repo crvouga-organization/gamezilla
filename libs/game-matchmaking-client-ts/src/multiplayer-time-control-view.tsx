@@ -122,7 +122,7 @@ function PresetSection(props: {
           {(preset) => (
             <Action
               label={`${preset.name} · ${timeControlChoiceText(preset.id)}`}
-              name={`${preset.name} · ${timeControlWords(preset.id)}`}
+              name={`${preset.name} · ${controlName(preset.id)}`}
               selected={props.timeControl === preset.id}
               run={() => props.onChoose(preset.id)}
               dataSet={{
