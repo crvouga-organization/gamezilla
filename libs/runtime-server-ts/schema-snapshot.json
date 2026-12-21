@@ -1,5 +1,5 @@
 {
-  "release": 42,
+  "release": 43,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -697,6 +697,11 @@
         "table": "spaces",
         "columns": ["updated_at"],
         "whereNull": ["deleted_at", "stopped_at"]
+      },
+      {
+        "table": "spaces_open_sessions",
+        "columns": ["space_id"],
+        "whereNull": ["deleted_at"]
       }
     ]
   }

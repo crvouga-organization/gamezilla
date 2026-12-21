@@ -50,6 +50,7 @@ export const spacesOpenSessions = defineTable({
     participation_revision: { type: 'integer', backfill: { sql: '0' } },
   },
   uniqueIndexes: [['device_id', 'space_id']],
+  partialIndexes: [{ columns: ['space_id'], whereNull: ['deleted_at'] }],
 });
 
 export const SPACES_TABLES = [spaces, spacesUsers, spacesOpenSessions] as const;
