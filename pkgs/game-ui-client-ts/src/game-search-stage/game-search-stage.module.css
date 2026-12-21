@@ -118,7 +118,7 @@
   min-width: 0;
   padding: var(--ui-space-6);
   border-radius: var(--ui-radius-card);
-  border: var(--ui-space-hairline) solid var(--ui-color-border);
+  box-shadow: var(--ui-elev-card);
   background: var(--ui-finish-surface) var(--ui-color-surface);
 }
 
