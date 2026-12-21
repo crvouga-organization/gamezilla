@@ -39,7 +39,7 @@ export type AuthProviderEnv = {
   ) => Promise<void>;
 };
 
-export type AuthProviderHandler = {
+type AuthProviderHandler = {
   readonly pathPrefix: string;
   fetch(request: Request): Promise<Response>;
 };

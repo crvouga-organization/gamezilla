@@ -1,5 +1,5 @@
 export const QUORIDOR_SIZE = 9;
-export const QUORIDOR_BOARD_SIZES = [5, 7, 9] as const;
+const QUORIDOR_BOARD_SIZES = [5, 7, 9] as const;
 export type QuoridorBoardSize = (typeof QUORIDOR_BOARD_SIZES)[number];
 export type QuoridorMode = 'classic' | 'four' | 'hill';
 export type QuoridorGoalDirection =

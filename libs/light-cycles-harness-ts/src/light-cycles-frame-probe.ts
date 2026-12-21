@@ -35,7 +35,7 @@ export type LightCyclesFrameProfile = RealtimeDeviceProfile & {
   readonly play: 'bot' | 'two-devices';
 };
 
-export type LightCyclesFrameReport = {
+type LightCyclesFrameReport = {
   readonly steps: number;
   readonly cellMs: number;
   readonly unevenRatio: number;
@@ -168,7 +168,7 @@ async function createFrameRide(
   };
 }
 
-export type LightCyclesFrames = Awaited<ReturnType<typeof createFrameRide>>;
+type LightCyclesFrames = Awaited<ReturnType<typeof createFrameRide>>;
 
 function ride(s: LightCyclesFrames, device: FrameDevice) {
   const shown = device.shown;

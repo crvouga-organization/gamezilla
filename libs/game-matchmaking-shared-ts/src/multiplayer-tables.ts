@@ -57,7 +57,7 @@ export const multiplayerRatings = defineTable({
   uniqueIndexes: [['owner_id', 'speed']],
 });
 
-export const multiplayerPlayers = defineTable({
+const multiplayerPlayers = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_multiplayer_players',
   columns: { owner_id: 'text', game_id: 'text' },
@@ -80,7 +80,7 @@ export const opponentSearches = defineTable({
   uniqueIndexes: ['owner_id'],
 });
 
-export const multiplayerCommands = defineTable({
+const multiplayerCommands = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_multiplayer_commands',
   columns: {
@@ -92,7 +92,7 @@ export const multiplayerCommands = defineTable({
   uniqueIndexes: [['owner_id', 'request_id']],
 });
 
-export const multiplayerSetups = defineTable({
+const multiplayerSetups = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_multiplayer_setups',
   columns: {
@@ -105,7 +105,7 @@ export const multiplayerSetups = defineTable({
   indexes: ['owner_id'],
 });
 
-export const multiplayerHands = defineTable({
+const multiplayerHands = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_multiplayer_hands',
   columns: {
@@ -118,7 +118,7 @@ export const multiplayerHands = defineTable({
   indexes: ['owner_id'],
 });
 
-export const multiplayerHidden = defineTable({
+const multiplayerHidden = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_multiplayer_hidden',
   columns: {

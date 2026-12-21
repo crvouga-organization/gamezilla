@@ -37,7 +37,7 @@ import type {
   CatalogueSourceView,
 } from './catalogue-load-view';
 
-export type CatalogueLoadFrame =
+type CatalogueLoadFrame =
   | {
       readonly kind: 'space';
       readonly onLeave: () => void;

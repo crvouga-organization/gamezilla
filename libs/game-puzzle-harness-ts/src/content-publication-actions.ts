@@ -98,7 +98,7 @@ export const withdrawContent = defineAction({
   },
 });
 
-export const validateContent = defineAction({
+const validateContent = defineAction({
   name: 'validateContent',
   act: async (s: ContentHarness) => {
     const editor = currentContentEditor(s, 'alice:phone');

@@ -45,7 +45,7 @@ function pairCompatible(
   return true;
 }
 
-export function pairDistance(
+function pairDistance(
   a: AttributeState,
   b: AttributeState,
   formula: FormulaWire

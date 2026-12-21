@@ -27,7 +27,7 @@ export function lifecycleDraft(s: ContentHarness, index: number): string {
   return id;
 }
 
-export const setupPuzzlePublication = defineAction({
+const setupPuzzlePublication = defineAction({
   name: 'setupPuzzlePublication',
   act: async (s: ContentHarness) => {
     await createDraftFor(s, 'alice:phone', { title: 'River', valid: true });
@@ -35,7 +35,7 @@ export const setupPuzzlePublication = defineAction({
   },
 });
 
-export const savePublicationDraft = defineAction({
+const savePublicationDraft = defineAction({
   name: 'savePublicationDraft',
   act: async (
     s: ContentHarness,
@@ -64,7 +64,7 @@ export const savePublicationDraft = defineAction({
   },
 });
 
-export const choosePublicationDraft = defineAction({
+const choosePublicationDraft = defineAction({
   name: 'choosePublicationDraft',
   act: async (s: ContentHarness, person: string, index: number) => {
     const source = currentContentEditor(s, 'alice:phone');
@@ -99,7 +99,7 @@ export const choosePublicationDraft = defineAction({
   },
 });
 
-export const publishSavedContentDraft = defineAction({
+const publishSavedContentDraft = defineAction({
   name: 'publishSavedContentDraft',
   act: async (s: ContentHarness, person: string, index: number) => {
     await sendContentMutation(s, deviceOf(person), 'publishPuzzleContent', {
@@ -109,7 +109,7 @@ export const publishSavedContentDraft = defineAction({
   },
 });
 
-export const withdrawPublication = defineAction({
+const withdrawPublication = defineAction({
   name: 'withdrawPublication',
   act: async (s: ContentHarness, person: string) => {
     await sendContentMutation(s, deviceOf(person), 'withdrawPuzzleContent', {

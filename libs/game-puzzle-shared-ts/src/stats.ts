@@ -37,7 +37,7 @@ export type PuzzleGameLogEntry = {
   readonly at: string;
 };
 
-export function sortRatingEventsAscending(
+function sortRatingEventsAscending(
   events: readonly PuzzleRatingEvent[]
 ): readonly PuzzleRatingEvent[] {
   return [...events].sort((a, b) => compareCodeUnit(a.at, b.at));

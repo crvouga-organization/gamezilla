@@ -75,7 +75,7 @@ export async function cedarGameResult(s: ProductHarness) {
   await bringToFront(s, 'bob');
   return syntheticGameView(s, 'bob');
 }
-export const finishPausedSession = scenarioAction({
+const finishPausedSession = scenarioAction({
   name: 'finishPausedSession',
   act: async (s) => {
     const { renewal } = await leasedSyntheticSession(s);

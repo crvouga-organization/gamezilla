@@ -1,14 +1,11 @@
-import { MembershipRepository } from '@libs/billing-shared-ts/membership-repository';
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
-import { actorLocalSql } from '@libs/harness-ts/identity';
 import {
   nodeAttribute,
   nodeText,
   visible,
 } from '@libs/harness-ts/observations';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 type MembershipRowRaw = {
@@ -164,38 +161,6 @@ export async function subscribeRefusalShown(
   return (await nodeAttribute(s, actorId, ['toast'], 'data-tone')) === 'error';
 }
 
-export async function membershipRow(
-  s: ProductHarness,
-  actorId: string
-): Promise<MembershipRowView | null> {
-  const local = actorLocalSql(s, actorId);
-  if (local === null) return null;
-  const rows = await local.query(sql<MembershipRowRaw>`
-    SELECT status, price_key, current_period_end, cancel_at_period_end
-    FROM billing_subscriptions
-    WHERE deleted_at IS NULL
-    ORDER BY updated_at DESC, id ASC
-    LIMIT 1`);
-  return normalizeRow(rows[0]);
-}
-
-export async function membershipRows(
-  s: ProductHarness,
-  actorId: string
-): Promise<readonly MembershipRowView[]> {
-  const local = actorLocalSql(s, actorId);
-  if (local === null) return [];
-  const rows = await local.query(sql<MembershipRowRaw>`
-    SELECT status, price_key, current_period_end, cancel_at_period_end
-    FROM billing_subscriptions
-    WHERE deleted_at IS NULL
-    ORDER BY created_at ASC`);
-  return rows.flatMap((row) => {
-    const view = normalizeRow(row);
-    return view === null ? [] : [view];
-  });
-}
-
 export async function serverMembershipRow(
   s: ProductHarness,
   accountId: string
@@ -207,69 +172,6 @@ export async function serverMembershipRow(
     ORDER BY updated_at DESC, id ASC
     LIMIT 1`);
   return normalizeRow(rows[0]);
-}
-
-export async function serverMembershipCount(
-  s: ProductHarness
-): Promise<number> {
-  const rows = await s.harness.serverSql.sqlClient.query(sql<{
-    readonly n: number | string;
-  }>`
-    SELECT COUNT(*) AS n
-    FROM billing_subscriptions
-    WHERE deleted_at IS NULL`);
-  return Number(rows[0]?.n ?? 0);
-}
-
-export type MembershipRecord = {
-  readonly subscriptionId: string;
-  readonly status: string;
-  readonly priceKey: string | null;
-  readonly currentPeriodEndMs: number | null;
-  readonly cancelAtPeriodEnd: boolean;
-};
-
-type MembershipRecordRaw = MembershipRowRaw & {
-  readonly provider_subscription_id: string;
-};
-
-async function recordsIn(
-  db: SqlTx,
-  accountId: string
-): Promise<readonly MembershipRecord[]> {
-  const rows = await db.query(sql<MembershipRecordRaw>`
-    SELECT provider_subscription_id, status, price_key, current_period_end,
-      cancel_at_period_end
-    FROM billing_subscriptions
-    WHERE account_id = ${accountId} AND deleted_at IS NULL
-    ORDER BY created_at ASC, provider_subscription_id ASC`);
-  return rows.map((row) => ({
-    subscriptionId: row.provider_subscription_id,
-    status: row.status,
-    priceKey: row.price_key,
-    currentPeriodEndMs:
-      row.current_period_end === null
-        ? null
-        : Date.parse(row.current_period_end),
-    cancelAtPeriodEnd:
-      row.cancel_at_period_end === true || row.cancel_at_period_end === 1,
-  }));
-}
-
-export async function serverMemberships(
-  s: ProductHarness,
-  accountId: string
-): Promise<readonly MembershipRecord[]> {
-  return await recordsIn(s.harness.serverSql.sqlClient, accountId);
-}
-
-export async function deviceMemberships(
-  s: ProductHarness,
-  actorId: string,
-  accountId: string
-): Promise<readonly MembershipRecord[]> {
-  const local = actorLocalSql(s, actorId);
-  return local === null ? [] : await recordsIn(local, accountId);
 }
 
 export async function providerPageShown(
@@ -289,19 +191,4 @@ export function checkoutProvider(s: ProductHarness): string {
   const providers = s.harness.billing;
   if (providers === null) throw new Error('billing: no payment provider');
   return providers.checkout().id;
-}
-
-export type GoverningMembership = {
-  readonly provider: string;
-  readonly status: string | null;
-};
-
-export async function governingMembership(
-  s: ProductHarness,
-  accountId: string
-): Promise<GoverningMembership | null> {
-  const row = await new MembershipRepository(
-    s.harness.serverSql.sqlClient
-  ).governing(accountId);
-  return row === null ? null : { provider: row.provider, status: row.status };
 }

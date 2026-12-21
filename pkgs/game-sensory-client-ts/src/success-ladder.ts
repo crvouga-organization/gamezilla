@@ -1,6 +1,6 @@
 import type { GameCue } from '@pkgs/turn-game-shared-ts/game-cue';
 
-export const SUCCESS_LADDER_STEPS = 8;
+const SUCCESS_LADDER_STEPS = 8;
 
 const CLIMBS: ReadonlySet<GameCue> = new Set<GameCue>([
   'pair-connected',

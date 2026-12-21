@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-export type StoryIndexEntry = {
+type StoryIndexEntry = {
   readonly id: string;
   readonly type: string;
   readonly importPath: string;

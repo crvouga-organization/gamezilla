@@ -33,7 +33,7 @@ export type ContentBuilderPlace =
     }
   | { readonly screen: 'preview'; readonly puzzleId: string | null };
 
-export type ContentEditionPlace = { readonly screen: 'edition' };
+type ContentEditionPlace = { readonly screen: 'edition' };
 
 export type ContentAttemptPlace = { readonly screen: 'attempt' | 'progress' };
 
@@ -122,10 +122,7 @@ export function contentPlaceOf<Stage extends ContentStage>(
   return showsPlaceOf(stage, place) ? place : HOME[stage];
 }
 
-export function sameContentSubject(
-  a: ContentSubject,
-  b: ContentSubject
-): boolean {
+function sameContentSubject(a: ContentSubject, b: ContentSubject): boolean {
   if (a.kind !== b.kind) return false;
   if (a.kind === 'builder' && b.kind === 'builder')
     return a.documentId === b.documentId;

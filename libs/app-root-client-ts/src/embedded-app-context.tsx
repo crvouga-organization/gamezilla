@@ -40,7 +40,7 @@ export function mergeAppHost(
 
 const AppHostContext = createContext<AppHostCapabilities>(BROWSER_APP_HOST);
 
-export function AppHostProvider(props: {
+function AppHostProvider(props: {
   readonly host: AppHostCapabilities;
   readonly children: JSX.Element;
 }): JSX.Element {
@@ -61,8 +61,4 @@ export function EmbeddedAppProvider(props: {
     () => props.host ?? (props.embedded ? EMBEDDED_APP_HOST : BROWSER_APP_HOST)
   );
   return <AppHostProvider host={host}>{props.children}</AppHostProvider>;
-}
-
-export function useEmbeddedApp(): boolean {
-  return !useAppHost().documentHistory;
 }

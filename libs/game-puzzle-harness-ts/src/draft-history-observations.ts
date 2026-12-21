@@ -1,12 +1,3 @@
-import {
-  type ContentLibrary,
-  contentDraftCopies,
-  readContentLibrary,
-  workingContentDraft,
-} from '@libs/game-puzzle-shared-ts/content-library';
-import { decodePackDefinition } from '@libs/game-puzzle-shared-ts/content-pack';
-import type { ContentDraft } from '@libs/game-puzzle-shared-ts/content-types';
-import { contentClient, currentContentEditor } from './content-actions';
 import { currentSavedContentDraft } from './content-observations';
 import { openContentPlace } from './content-screen-places';
 import { contentWait } from './content-sync';
@@ -44,47 +35,4 @@ export async function contentDraftHasValidDetails(
     draft !== null &&
     examplePuzzleContent.rules.validateDefinition(draft.definition).valid
   );
-}
-
-function editingDraft(library: ContentLibrary, draft: ContentDraft | null) {
-  const kind =
-    library.documents.find((doc) => doc.id === draft?.document_id)?.kind ?? '';
-  const pack =
-    kind === 'pack' ? decodePackDefinition(draft?.definition ?? '') : null;
-  return {
-    kind,
-    title: draft?.title ?? '',
-    valid:
-      kind === 'pack'
-        ? pack !== null
-        : draft !== null &&
-          examplePuzzleContent.rules.validateDefinition(draft.definition).valid,
-    contents:
-      pack?.items.map(
-        (item) => workingContentDraft(library, item.puzzleId)?.title ?? ''
-      ) ?? [],
-  };
-}
-
-export async function draftEditingState(s: ContentHarness) {
-  const documentId = currentContentEditor(s, 'alice:phone').documentId;
-  const [phone, tablet, choices] = await Promise.all([
-    readContentLibrary(contentClient(s, 'alice:phone').db),
-    readContentLibrary(contentClient(s, 'alice:tablet').db),
-    draftEditChoices(s, 'alice:phone'),
-  ]);
-  return {
-    draft: editingDraft(phone, workingContentDraft(phone, documentId)),
-    otherDraft: editingDraft(tablet, workingContentDraft(tablet, documentId)),
-    keptCopies: new Set(
-      new Map(
-        contentDraftCopies(phone, documentId).map((copy) => {
-          const kept = editingDraft(phone, copy);
-          return [JSON.stringify(kept), kept] as const;
-        })
-      ).values()
-    ),
-    undoOffered: choices.undo === true,
-    redoOffered: choices.redo === true,
-  };
 }

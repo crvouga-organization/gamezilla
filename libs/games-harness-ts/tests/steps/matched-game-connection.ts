@@ -27,7 +27,7 @@ export async function rememberLastKnownBoard(w: HarnessWorld, actor: string) {
   if (game !== null) w.memo.set(lastKnownKey(actor), game);
 }
 
-export function lastKnownBoard(
+function lastKnownBoard(
   w: HarnessWorld,
   actor: string
 ): MultiplayerGame {

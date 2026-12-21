@@ -17,7 +17,7 @@ import { createMemo, Match, Show, Switch } from 'solid-js';
 import type { GameMenuPlace } from './game-menu-places';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
 
-export const HOW_TO_PLAY_CHOICE = 'how-to-play';
+const HOW_TO_PLAY_CHOICE = 'how-to-play';
 
 export type GameMenuChoiceView = {
   readonly screen: string;

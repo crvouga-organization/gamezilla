@@ -37,7 +37,7 @@ const level = z
 const revision = z.number().int().nonnegative();
 const player = z.string().min(1).nullable();
 const historyLimit = 64;
-export const runSchema = z.object({
+const runSchema = z.object({
   revision,
   players: z.tuple([player, player]),
   level,
@@ -95,7 +95,7 @@ export type RelayRun = z.infer<typeof runSchema>;
 export type RelayChange = z.infer<typeof changeSchema>;
 export type RelayAction = RelayChange['action'];
 
-export function freshRun(): RelayRun {
+function freshRun(): RelayRun {
   return {
     revision: 0,
     players: [null, null],
@@ -216,7 +216,7 @@ function timeline(
   }
 }
 
-export function advanceRelay(
+function advanceRelay(
   before: RelayRun,
   identity: string,
   change: RelayChange

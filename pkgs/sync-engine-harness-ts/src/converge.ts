@@ -10,7 +10,7 @@ function domainKey(
   return JSON.stringify({ notes, folders });
 }
 
-export async function checkClientDomainMatchServer(args: {
+async function checkClientDomainMatchServer(args: {
   readonly clientDb: SqlClient;
   readonly serverDb: SqlClient;
   readonly clientLabel: string;

@@ -187,7 +187,7 @@ export function quietExpression(
   return `((${seen(source.seenWithin ?? SEEN_WITHIN)} unless ${seen(window)}) or ${nothing})`;
 }
 
-export function sourceCovers(
+function sourceCovers(
   source: EvidenceSource,
   indicator: MetricIndicator
 ): boolean {

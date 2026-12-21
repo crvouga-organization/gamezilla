@@ -25,7 +25,6 @@ import {
 } from './remembered-pass-on';
 import {
   dispatchPostCommitObservers,
-  EXHAUSTED_DELIVERY_RETRY_INTERVAL_MS,
   loadOutboxEvent,
   lockAndLoadClaim,
   prepareClaimOutsideTx,
@@ -510,4 +509,4 @@ function addNotifyUserIds(target: Set<string>, ids: readonly string[]): void {
 }
 
 export type { DeliveryInfo, DeliveryResult, ObserveDelivery };
-export { EXHAUSTED_DELIVERY_RETRY_INTERVAL_MS, kickRememberedPassOns };
+export { kickRememberedPassOns };

@@ -6,7 +6,7 @@ import { MAX_RESULT_BYTES } from './v2';
 export const DEFAULT_RESULT_BYTES = 64 * 1024;
 export const DEFAULT_RESULT_STALE_AFTER_MS = 5 * 60 * 1000;
 
-export type ResultRetention = 'essential' | 'opportunistic';
+type ResultRetention = 'essential' | 'opportunistic';
 
 export type ResultPeriod = {
   readonly key: string;
@@ -102,9 +102,3 @@ export function isComputedResult<R>(
     'sourceAsOfMs' in output
   );
 }
-
-export type ResultParams<D> =
-  D extends ResultQueryDef<string, infer P, unknown> ? P : never;
-
-export type ResultValue<D> =
-  D extends ResultQueryDef<string, unknown, infer R> ? R : never;

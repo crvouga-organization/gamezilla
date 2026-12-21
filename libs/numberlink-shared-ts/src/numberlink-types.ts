@@ -8,7 +8,7 @@ export const PAIR_COLORS = [
   'blue',
   'purple',
 ] as const;
-export type PairColor = (typeof PAIR_COLORS)[number];
+type PairColor = (typeof PAIR_COLORS)[number];
 
 export type EndpointPair = {
   readonly id: string;

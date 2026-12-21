@@ -5,7 +5,7 @@ import type { ReplayPlan } from '@pkgs/quint-server-ts/trace-runs';
 import { sliceReplays } from '@pkgs/quint-server-ts/trace-runs';
 
 export type Part = { readonly index: number; readonly count: number };
-export type Slice = { readonly index: number; readonly count: number };
+type Slice = { readonly index: number; readonly count: number };
 
 export type SpecUnit = {
   readonly path: string;
@@ -15,7 +15,7 @@ export type SpecUnit = {
   readonly replays?: ModelReplays | undefined;
 };
 
-export type ModelReplays = {
+type ModelReplays = {
   readonly pr: number;
   readonly nightly: number;
   readonly nightlyCost?: number;

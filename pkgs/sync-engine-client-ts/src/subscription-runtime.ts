@@ -46,7 +46,7 @@ import type {
 } from './subscription-runtime-sweep';
 import { runSubscriptionSweep } from './subscription-runtime-sweep';
 
-export const QUERY_COALESCE_MS = 0;
+const QUERY_COALESCE_MS = 0;
 
 export const QUERY_RECONCILE_INTERVAL_MS = 30_000;
 
@@ -98,10 +98,7 @@ export type SubscriptionRuntimeOptions = {
   readonly actorId: () => string;
 };
 
-export function scopeOfSpec(
-  spec: QuerySubscriptionSpec,
-  actorId: string
-): string {
+function scopeOfSpec(spec: QuerySubscriptionSpec, actorId: string): string {
   return scopeHash(
     spec.name,
     spec.params,

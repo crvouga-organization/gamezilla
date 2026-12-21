@@ -33,7 +33,7 @@ function runLeanFile(file: string, args: readonly string[] = []): Captured {
 const AXIOMS_LINE = /^'([^']+)' depends on axioms: \[([^\]]*)\]$/;
 const NO_AXIOMS_LINE = /^'([^']+)' does not depend on any axioms$/;
 
-export function parseLeanAxioms(
+function parseLeanAxioms(
   output: string
 ): ReadonlyMap<string, readonly string[]> {
   const found = new Map<string, readonly string[]>();

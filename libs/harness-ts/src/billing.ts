@@ -32,7 +32,7 @@ import { createStripeWebhookRelay } from './billing-webhooks';
 import { requestHref } from './http-request';
 import type { HarnessNet } from './net';
 
-export const HARNESS_BILLING_ID = 'billing';
+const HARNESS_BILLING_ID = 'billing';
 
 const LIFECYCLE_TICK_MS = 60_000;
 

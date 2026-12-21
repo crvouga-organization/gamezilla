@@ -27,9 +27,9 @@ export function nearestAncestor(
 
 export type ScrollTarget = ElementHandle<'scroll'>;
 
-export type ScrollEdge = 'start' | 'center' | 'end' | 'nearest';
+type ScrollEdge = 'start' | 'center' | 'end' | 'nearest';
 
-export type ScrollIntoViewOptions = {
+type ScrollIntoViewOptions = {
   readonly behavior?: 'smooth' | 'instant' | undefined;
   readonly block?: ScrollEdge | undefined;
   readonly inline?: ScrollEdge | undefined;
@@ -129,7 +129,7 @@ export function createScrollTarget(): ScrollHandle {
 
 export const ScreenKeyContext = createContext<Accessor<string> | null>(null);
 
-export function useScreenKey(): Accessor<string> | undefined {
+function useScreenKey(): Accessor<string> | undefined {
   return useContext(ScreenKeyContext) ?? undefined;
 }
 

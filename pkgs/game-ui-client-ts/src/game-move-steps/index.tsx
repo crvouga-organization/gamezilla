@@ -30,9 +30,9 @@ import {
 } from 'solid-js';
 import { GameActionBar } from '../game-action-bar/index';
 
-export type GameMoveStep = 'first' | 'back' | 'forward' | 'last';
+type GameMoveStep = 'first' | 'back' | 'forward' | 'last';
 
-export type GameMoveStepsProps = {
+type GameMoveStepsProps = {
   readonly playback?: JSX.Element;
   readonly speed?: JSX.Element;
   /** A step to the next move worth a second look. */

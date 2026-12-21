@@ -4,8 +4,6 @@ import type {
 } from '@pkgs/attribute-shared-ts/attribute';
 import type { OwnerRequest } from './identity';
 
-export type ParticipantStatus = 'waiting' | 'matched';
-
 export type MatchedParticipant = {
   readonly participantId: string;
   readonly joinedAt: Date;
@@ -13,13 +11,13 @@ export type MatchedParticipant = {
   readonly metadata?: Record<string, unknown> | null;
 };
 
-export type WaitingStatus = {
+type WaitingStatus = {
   readonly status: 'waiting';
   readonly data: AttributeState;
   readonly metadata?: Record<string, unknown> | null;
 };
 
-export type MatchedStatus = {
+type MatchedStatus = {
   readonly status: 'matched';
   readonly data: AttributeState;
   readonly matchId: string;
@@ -53,17 +51,17 @@ export type _MatchPassResult = {
   readonly matches: number;
 };
 
-export type DistanceFormulaNumericTerm = {
+type DistanceFormulaNumericTerm = {
   readonly tag: AttributeTag<number>;
   readonly weight: number;
 };
 
-export type DistanceFormulaCategoricalTerm = {
+type DistanceFormulaCategoricalTerm = {
   readonly tag: AttributeTag<unknown>;
   readonly penalty: number;
 };
 
-export type DistanceFormulaPartitionTerm = {
+type DistanceFormulaPartitionTerm = {
   readonly tag: AttributeTag<unknown>;
 };
 

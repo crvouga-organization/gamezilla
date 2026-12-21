@@ -21,7 +21,7 @@ import {
 } from './name-rules';
 import { withStableStyles } from './visibility';
 
-export const ACT_RULES: readonly ActRule[] = [
+const ACT_RULES: readonly ActRule[] = [
   buttonName,
   dialogName,
   imageButtonName,

@@ -13,12 +13,12 @@ import {
 } from './connect-four-steps';
 
 export const CONNECT_FOUR_ID = 'connect-four';
-export const CONNECT_FOUR_PREFIX = 'c4:1:';
+const CONNECT_FOUR_PREFIX = 'c4:1:';
 const CONNECT_FOUR_V2_PREFIX = 'c4:2:';
 export const COLUMNS = 7;
 export const ROWS = 6;
 export type Disc = 1 | 2;
-export type Cell = 0 | Disc;
+type Cell = 0 | Disc;
 export type ConnectFour = {
   readonly config: ConnectFourConfig;
   readonly columns: number;
@@ -104,7 +104,7 @@ function lineFrom(
   });
 }
 
-export function winningCells(
+function winningCells(
   board: readonly Cell[],
   player: Disc,
   spec: GridSpec = CLASSIC_SPEC

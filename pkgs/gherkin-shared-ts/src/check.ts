@@ -23,7 +23,7 @@ export type SpecCheckInput = {
   readonly parameterTypes: ParameterTypeRegistry;
 };
 
-export const MECHANICS_WORDS = [
+const MECHANICS_WORDS = [
   'tap',
   'taps',
   'tapped',
@@ -48,7 +48,7 @@ export const MECHANICS_WORDS = [
 
 const MECHANICS = new RegExp(`\\b(${MECHANICS_WORDS.join('|')})\\b`, 'i');
 
-export const IMPLEMENTATION_WORDS = [
+const IMPLEMENTATION_WORDS = [
   'api',
   'apis',
   'bucket',
@@ -154,10 +154,7 @@ function visibleTo(pkg: PackageSpecs, compiled: Compiled): boolean {
   );
 }
 
-export function allowedDomains(
-  pkg: PackageSpecs,
-  uri: string
-): readonly string[] {
+function allowedDomains(pkg: PackageSpecs, uri: string): readonly string[] {
   const dir = /^specs\/([a-z0-9-]+)\/[^/]+\.feature$/.exec(uri)?.[1];
   return dir === undefined ? pkg.domains : [dir];
 }

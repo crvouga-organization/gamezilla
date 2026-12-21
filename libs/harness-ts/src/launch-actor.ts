@@ -116,8 +116,6 @@ function reactiveViewport(runFor: (ms: number) => Promise<void>) {
   return { viewport, changeViewport };
 }
 
-export type { ActorOfflineState } from './webview-actor-ports';
-
 type LaunchActorBase = {
   readonly id: string;
   readonly initialPath?: string | undefined;

@@ -10,7 +10,7 @@ import type { HarnessGame } from './harness-game';
 import { isTurnHarnessGame } from './harness-game';
 import { playedRulesOf } from './played-rules';
 
-export const WALK_PLIES = 40;
+const WALK_PLIES = 40;
 
 type Step = {
   readonly position: string;

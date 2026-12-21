@@ -70,5 +70,3 @@ export const PLUS_MEMBERSHIP_OFFER = {
 } as const satisfies PlusMembershipOffer & {
   readonly prices: Record<string, OfferPriceSpec>;
 };
-
-export type OfferPriceKey = keyof typeof PLUS_MEMBERSHIP_OFFER.prices;

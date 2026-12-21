@@ -9,11 +9,11 @@ import { required } from './required';
 
 export const PACKAGE_ROOT = join(import.meta.dirname, '..');
 export const FORMAL_DIR = join(PACKAGE_ROOT, 'formal');
-export const LEAN_DIR = join(FORMAL_DIR, 'lean');
-export const TLA_DIR = join(FORMAL_DIR, 'tla');
+const LEAN_DIR = join(FORMAL_DIR, 'lean');
+const TLA_DIR = join(FORMAL_DIR, 'tla');
 const CACHE_DIR = join(PACKAGE_ROOT, '.cache', 'tlc');
 
-export const LEAN_VERSION = '4.36.0';
+const LEAN_VERSION = '4.36.0';
 const LEAN_BUILD_TIMEOUT_MS = 180_000;
 const TLC_TIMEOUT_MS = 240_000;
 
@@ -23,7 +23,7 @@ export const ALLOWED_LEAN_AXIOMS: ReadonlySet<string> = new Set([
   'Quot.sound',
 ]);
 
-export const FORBIDDEN_LEAN_CONSTRUCTS = [
+const FORBIDDEN_LEAN_CONSTRUCTS = [
   'sorry',
   'admit',
   'axiom',
@@ -115,7 +115,7 @@ function spawnCapture(
 const AXIOMS_LINE = /^'([^']+)' depends on axioms: \[([^\]]*)\]$/;
 const NO_AXIOMS_LINE = /^'([^']+)' does not depend on any axioms$/;
 
-export function parseLeanAxioms(
+function parseLeanAxioms(
   output: string
 ): ReadonlyMap<string, readonly string[]> {
   const found = new Map<string, readonly string[]>();
@@ -202,7 +202,7 @@ const VIOLATION_PATTERNS: readonly RegExp[] = [
   /Error: Deadlock reached/g,
 ];
 
-export function parseTlcOutput(
+function parseTlcOutput(
   config: string,
   exitCode: number | null,
   output: string
@@ -244,9 +244,9 @@ export const NIGHTLY_LIMITS: TlcLimits = {
   timeoutMs: 25 * 60_000,
 };
 
-export const TLA_ROOT_MODULE = 'room.tla';
+const TLA_ROOT_MODULE = 'room.tla';
 
-export async function runTlc(
+async function runTlc(
   config: string,
   limits: TlcLimits = PULL_REQUEST_LIMITS
 ): Promise<TlcRun | { readonly error: string }> {

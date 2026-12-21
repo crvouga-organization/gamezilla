@@ -42,7 +42,7 @@ export function isSquare(v: string): v is Square {
   return v.length === 2 && isFileChar(v.charAt(0)) && isRankChar(v.charAt(1));
 }
 
-export function clamp(n: number, min: number, max: number): number {
+function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
 }
 

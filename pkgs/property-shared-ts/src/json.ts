@@ -8,7 +8,7 @@ export type JsonValue =
   | JsonValue[]
   | { readonly [k: string]: JsonValue };
 
-export const arbFiniteNumber = (): fc.Arbitrary<number> =>
+const arbFiniteNumber = (): fc.Arbitrary<number> =>
   fc
     .double({
       min: -1e9,

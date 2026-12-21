@@ -25,7 +25,7 @@ import {
   type Timer,
 } from './companion-director';
 
-export type { CompanionFocus, CompanionPrompt, CompanionQuery };
+export type { CompanionPrompt, CompanionQuery };
 
 export type SpeakingAvatarSpeechArgs = {
   readonly text: string;
@@ -347,16 +347,6 @@ export function useCompanionVoice() {
 
 export function useCompanionMuted() {
   return useCompanionVoice()?.preference ?? createPreference();
-}
-
-export function useCompanionFocused(
-  match: (focus: CompanionFocus) => boolean
-): Accessor<boolean> {
-  const voice = useCompanionVoice();
-  return () => {
-    const about = voice?.focus();
-    return !!about && match(about);
-  };
 }
 
 export function useCompanionBusy() {

@@ -103,15 +103,3 @@ export function dumpNamespacedKvWeb(namespace: string): Record<string, string> {
   }
   return out;
 }
-
-export function restoreNamespacedKvWeb(
-  namespace: string,
-  entries: Record<string, string>
-): void {
-  clearNamespacedKvWeb(namespace);
-  const storage = globalThis.localStorage;
-  if (storage === undefined) return;
-  for (const [rel, value] of Object.entries(entries)) {
-    storage.setItem(`${namespace}.${rel}`, value);
-  }
-}

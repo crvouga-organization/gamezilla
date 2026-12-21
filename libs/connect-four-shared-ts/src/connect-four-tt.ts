@@ -1,8 +1,8 @@
 const TT_SIZE = 1 << 16;
 export const TT_MASK = TT_SIZE - 1;
-export const FLAG_EXACT = 1;
-export const FLAG_LOWER = 2;
-export const FLAG_UPPER = 3;
+const FLAG_EXACT = 1;
+const FLAG_LOWER = 2;
+const FLAG_UPPER = 3;
 
 export type TranspositionTable = {
   readonly keyA: Uint32Array;

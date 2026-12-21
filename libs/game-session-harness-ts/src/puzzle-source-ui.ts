@@ -79,7 +79,7 @@ export async function inspectPuzzleSource(run: LoaderRunner, actor = 'alice') {
   return { ...source, startOffered: hub.startOffered };
 }
 
-export async function reloadPuzzleSource(s: ProductHarness, actor = 'alice') {
+async function reloadPuzzleSource(s: ProductHarness, actor = 'alice') {
   const person = s.actors.get(actor);
   if (!person) throw new Error('Actor missing');
   await person.openLink('/more');

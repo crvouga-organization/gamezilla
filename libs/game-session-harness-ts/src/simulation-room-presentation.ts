@@ -48,8 +48,6 @@ export function browserTimers(
   };
 }
 
-export type DisplayFrames = ReturnType<typeof displayFrames>;
-
 export function displayFrames(timers: Timers, now: () => number, hz: number) {
   const interval = 1000 / hz;
   const callbacks = new Map<number, (at: number) => void>();

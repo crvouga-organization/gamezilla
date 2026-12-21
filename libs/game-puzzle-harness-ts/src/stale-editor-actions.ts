@@ -37,7 +37,7 @@ async function saveEarlierDraft(
     s.lifecycleDrafts.push(draftId);
 }
 
-export const saveEarlierPublicationDraft = defineAction({
+const saveEarlierPublicationDraft = defineAction({
   name: 'saveEarlierPublicationDraft',
   act: async (s: ContentHarness, title: string, valid: boolean) => {
     const draft = await earlierDraft(s);
@@ -49,7 +49,7 @@ export const saveEarlierPublicationDraft = defineAction({
   },
 });
 
-export const saveEarlierPackPublicationDraft = defineAction({
+const saveEarlierPackPublicationDraft = defineAction({
   name: 'saveEarlierPackPublicationDraft',
   act: async (s: ContentHarness, order: readonly number[]) => {
     const draft = await earlierDraft(s);
@@ -70,7 +70,7 @@ export const saveEarlierPackPublicationDraft = defineAction({
   },
 });
 
-export const continueEarlierLifecycleAttempt = defineAction({
+const continueEarlierLifecycleAttempt = defineAction({
   name: 'continueEarlierLifecycleAttempt',
   act: async (s: ContentHarness) => {
     const phone = selectedPlay(s, 'bob:phone');

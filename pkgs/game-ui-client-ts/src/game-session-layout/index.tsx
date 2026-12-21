@@ -8,19 +8,7 @@ import { GameLayout } from '../game-screen/index';
 import { GameActions } from '../game-section/index';
 import styles from './game-session-layout.module.css';
 
-export {
-  FixedGameSession,
-  type FixedGameSessionProps,
-  type GameSessionAllMoves,
-  StageDetails,
-} from './fixed-game-session';
-export {
-  createGameResultDialog,
-  GameResultDialog,
-  type GameResultDialogState,
-  ShowResultButton,
-  useLessonResult,
-} from './game-result-dialog';
+export { FixedGameSession } from './fixed-game-session';
 
 export type GameSessionLayoutProps = {
   /** The title row: a `GameSessionHeader` (watchers, change game). */

@@ -96,8 +96,7 @@ function buildBonusSquares(): ReadonlyMap<number, BonusSquare> {
   return squares;
 }
 
-export const BONUS_SQUARES: ReadonlyMap<number, BonusSquare> =
-  buildBonusSquares();
+const BONUS_SQUARES: ReadonlyMap<number, BonusSquare> = buildBonusSquares();
 
 function layout(size: number, seeds: typeof CANONICAL_BONUS_SQUARES) {
   const map = new Map<number, BonusSquare>();

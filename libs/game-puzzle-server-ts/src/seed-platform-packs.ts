@@ -40,7 +40,7 @@ export type PlatformPackSummary = {
 
 const PUBLISHED_EPOCH_MS = Date.UTC(2026, 0, 1);
 const ROWS_PER_STATEMENT = 400;
-export const PLATFORM_TABLES = [
+const PLATFORM_TABLES = [
   'puzzle_content_documents',
   'puzzle_content_revisions',
   'puzzle_content_publications',

@@ -1,7 +1,7 @@
 export type HeartsFormat = 'classic' | 'quick' | 'single' | 'spot';
-export type HeartsMoonRule = 'add' | 'sub' | 'choice';
-export type HeartsPassingRule = 'cycle' | 'none';
-export type HeartsBreakingRule = 'standard' | 'qbreaks' | 't1points' | 'open';
+type HeartsMoonRule = 'add' | 'sub' | 'choice';
+type HeartsPassingRule = 'cycle' | 'none';
+type HeartsBreakingRule = 'standard' | 'qbreaks' | 't1points' | 'open';
 
 export type HeartsRulesConfig = {
   readonly target?: number | undefined;
@@ -24,7 +24,7 @@ export const DEFAULT_HEARTS_RULES: HeartsRulesConfig = {
   breaking: 'standard',
 };
 
-export const MATCH_TARGET = 100;
+const MATCH_TARGET = 100;
 export const JACK_OF_DIAMONDS_BONUS = -10;
 
 const TARGETS: Readonly<Record<HeartsFormat, number>> = {
@@ -34,7 +34,7 @@ const TARGETS: Readonly<Record<HeartsFormat, number>> = {
   spot: 500,
 };
 
-export function isHeartsFormat(value: string): value is HeartsFormat {
+function isHeartsFormat(value: string): value is HeartsFormat {
   return Object.hasOwn(TARGETS, value);
 }
 

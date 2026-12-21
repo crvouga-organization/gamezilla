@@ -222,7 +222,7 @@ function PreviewTurn(props: { rider: TrailRider }) {
   );
 }
 
-export const CRASH_BADGE_OFFSET = 1.05;
+const CRASH_BADGE_OFFSET = 1.05;
 
 /**
  * Where a rider crashed: a small red diamond with a cross at the head's
@@ -296,7 +296,7 @@ export function ArenaOverlay(props: {
 const FLAT = { kind: 'linear', x2: '0%', y2: '100%' } as const;
 
 /** The arena's two flat paints: its deck and the wall around it. */
-export function TrailMaterial(props: { id: string }): JSX.Element {
+function TrailMaterial(props: { id: string }): JSX.Element {
   return (
     <>
       <SvgFinish

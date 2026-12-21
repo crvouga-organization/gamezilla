@@ -25,7 +25,7 @@ const ContentGameContext = defineContext<ContentGame>('PuzzleContentGame');
 export const ContentGameProvider = ContentGameContext.Provider;
 export const useContentGame = ContentGameContext.use;
 
-export type ContentPlaceNavigation = {
+type ContentPlaceNavigation = {
   readonly place: Accessor<ContentPlace>;
   readonly open: (place: ContentPlace) => void;
 };

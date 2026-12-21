@@ -53,7 +53,7 @@ export const gameCompletedEvent = createDomainEvent(
     },
   })
 );
-export const gameAbortedEvent = createDomainEvent(
+const gameAbortedEvent = createDomainEvent(
   defineEvent({
     name: 'chess.game.aborted',
     version: 1,
@@ -64,7 +64,7 @@ export const gameAbortedEvent = createDomainEvent(
   })
 );
 const SETUP_READINESS = ['white', 'black', 'white,black'] as const;
-export const gameSetupReadyEvent = createDomainEvent(
+const gameSetupReadyEvent = createDomainEvent(
   defineEvent({
     name: 'chess.setup.chosen',
     version: 1,

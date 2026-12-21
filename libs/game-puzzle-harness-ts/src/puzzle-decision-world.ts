@@ -28,7 +28,7 @@ export const DECISION_BODY = {
   definition: 'target:2',
 };
 
-export function puzzleDecisionOwner(input: CaseInput): string {
+function puzzleDecisionOwner(input: CaseInput): string {
   if (input['is it their work'] === 'yes')
     return identityFor(personOf(input)).actorId;
   if (input['is it their work'] === 'no') return 'another-author';

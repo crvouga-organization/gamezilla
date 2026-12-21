@@ -1,22 +1,9 @@
 import type { OnColorSet } from '@pkgs/ui-root-shared-ts/contrast';
 import { bestOnColor } from '@pkgs/ui-root-shared-ts/contrast';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createContext, createMemo, useContext } from 'solid-js';
-import { useThemeTokens } from '../theme-context/index';
+import { type Accessor, createContext, createMemo } from 'solid-js';
 
 const OnColorContext = createContext<Accessor<OnColorSet | null> | null>(null);
-
-export function useOnColor(): Accessor<OnColorSet> {
-  const ctx = useContext(OnColorContext);
-  const tokens = useThemeTokens();
-  const fallback: OnColorSet = {
-    fg: tokens.colors.text,
-    fgMuted: tokens.colors.textSecondary,
-    icon: tokens.colors.icon,
-  };
-  if (ctx === null) return () => fallback;
-  return () => ctx() ?? fallback;
-}
 
 function onColorCssVars(set: OnColorSet | null): JSX.CSSProperties {
   if (set === null) {

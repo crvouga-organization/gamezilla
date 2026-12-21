@@ -69,8 +69,8 @@ export function Flagship(props: { readonly paint: FleetPaint }): JSX.Element {
   );
 }
 
-export const SCRIM = 'var(--ui-color-on-tint-scrim)';
-export const HIGHLIGHT = 'var(--ui-color-highlight)';
+const SCRIM = 'var(--ui-color-on-tint-scrim)';
+const HIGHLIGHT = 'var(--ui-color-highlight)';
 
 export function gameColor(game: string, role: string): string {
   return `var(--ui-color-game-${game}-${role})`;
@@ -114,32 +114,6 @@ export function IconRim(): JSX.Element {
 }
 
 /** A flat shape resting on a matching contact shadow one unit below it. */
-export function Resting(props: {
-  d: string;
-  fill: string;
-  stroke?: string | undefined;
-  strokeOpacity?: number | undefined;
-  strokeWidth?: number | undefined;
-}): JSX.Element {
-  return (
-    <>
-      <path
-        d={props.d}
-        fill={SCRIM}
-        fill-opacity=".3"
-        transform="translate(0 1)"
-      />
-      <path
-        d={props.d}
-        fill={props.fill}
-        stroke={props.stroke}
-        stroke-opacity={props.strokeOpacity}
-        stroke-width={props.strokeWidth}
-        stroke-linejoin="round"
-      />
-    </>
-  );
-}
 
 export const figurePaper = COLOR_PALETTES.dark.boardCardFace;
 export const figureInk = COLOR_PALETTES.dark.boardCardInk;

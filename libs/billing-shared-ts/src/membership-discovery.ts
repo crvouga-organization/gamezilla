@@ -13,7 +13,7 @@ export const MEMBERSHIP_DISCOVERY_PAGES_PER_RUN = 10;
 
 export const CLOSED_CUSTOMERS_CHECKED_PER_RUN = 25;
 
-export const MEMBERSHIP_DISCOVERY_BACKOFF_MS: readonly number[] = [
+const MEMBERSHIP_DISCOVERY_BACKOFF_MS: readonly number[] = [
   MINUTE_MS,
   2 * MINUTE_MS,
   5 * MINUTE_MS,

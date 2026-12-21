@@ -93,7 +93,6 @@ export const QUOTA_ACTIONS = [
 export type AppQuota = (typeof QUOTA_ACTIONS)[number];
 
 export const LEDGER_QUOTA_ACTIONS = [ACTION.puzzleRatedSolve] as const;
-export type AppLedgerQuota = (typeof LEDGER_QUOTA_ACTIONS)[number];
 
 export type AppPolicyKey = AppPermission | AppAction;
 

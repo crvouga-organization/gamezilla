@@ -17,7 +17,7 @@ export const AUTH_SYSTEM_BASE_URL = 'http://auth.test';
 export const AUTH_SYSTEM_PATH_PREFIX = '/api';
 export const AUTH_SYSTEM_SECRET = 'auth-system-secret-0123456789abcdef';
 export const AUTH_SYSTEM_CALLBACK_URL = 'myapp://sso-callback';
-export const AUTH_SYSTEM_TRUSTED_ORIGINS: readonly string[] = [
+const AUTH_SYSTEM_TRUSTED_ORIGINS: readonly string[] = [
   AUTH_SYSTEM_BASE_URL,
   'myapp://',
   'http://localhost:5173',
@@ -65,7 +65,7 @@ export function sharedAppleKeys(): Promise<AppleClientKeys> {
   return APPLE_CLIENT_KEYS;
 }
 
-export async function appleRelyingPartyConfig(): Promise<AppleProviderConfig> {
+async function appleRelyingPartyConfig(): Promise<AppleProviderConfig> {
   const keys = await sharedAppleKeys();
   return {
     clientId: APPLE_CLIENT_ID,

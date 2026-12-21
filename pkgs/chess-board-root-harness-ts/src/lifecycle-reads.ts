@@ -20,12 +20,6 @@ const PAINTED_POSITIONS = POSITIONS.map((fen) =>
     )
     .sort()
 );
-export function lifecyclePosition(index: number) {
-  const fen = POSITIONS[index];
-  if (fen === undefined)
-    throw new Error('Unknown lifecycle position: ' + String(index));
-  return fen;
-}
 function readClosedBoard() {
   return {
     present: false,

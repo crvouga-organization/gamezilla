@@ -35,7 +35,7 @@ export type RunQueryInput = {
   readonly period?: string | undefined;
 };
 
-export type RunQueryAuth = {
+type RunQueryAuth = {
   readonly actorId: string;
   readonly deviceId: string;
   readonly accountId: string | null;
@@ -44,7 +44,7 @@ export type RunQueryAuth = {
   readonly authenticatedAtMs?: number;
 };
 
-export type SharedQueryCacheEntry = {
+type SharedQueryCacheEntry = {
   readonly seq: string;
   readonly hash: string;
   readonly tables: QueryTables;
@@ -106,7 +106,7 @@ export type QueryTruncation = {
   readonly limit: number;
 };
 
-export class QueryLimitExceeded extends Error {
+class QueryLimitExceeded extends Error {
   readonly queryName: string;
   readonly limit: number;
 

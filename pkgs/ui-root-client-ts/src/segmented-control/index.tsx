@@ -8,7 +8,7 @@ import {
 import { For, Show } from 'solid-js';
 import { useUiCue } from '../theme-context/index';
 
-export type Segment<K extends string = string> = {
+type Segment<K extends string = string> = {
   key: K;
   label: string;
   testid?: string | undefined;
@@ -39,7 +39,7 @@ export function segmentIndicatorCss(
   return { width, left, transform };
 }
 
-export function segmentTestId(
+function segmentTestId(
   groupTestId: string | undefined,
   key: string
 ): string | undefined {

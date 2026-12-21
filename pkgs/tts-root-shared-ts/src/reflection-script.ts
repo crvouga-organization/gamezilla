@@ -1,4 +1,4 @@
-export const reviewFlow = {
+const reviewFlow = {
   reviewStart: [
     "Step through and I'll walk you through it.",
     "Let's look at the key moments together.",
@@ -71,7 +71,7 @@ export const reviewFlow = {
   ],
 } as const;
 
-export const reviewBoards = {
+const reviewBoards = {
   reviewFour: [
     'A winning four was open right here.',
     'Look for the column that completes four.',
@@ -139,7 +139,7 @@ export const reviewBoards = {
   ],
 } as const;
 
-export const puzzleMistakes = {
+const puzzleMistakes = {
   evadeCheck: [
     "You're in check. Deal with that first.",
     'Your king is in check. Get out safely.',

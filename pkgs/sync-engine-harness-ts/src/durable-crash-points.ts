@@ -8,7 +8,7 @@ import { HarnessProcessDied } from './harness-process-died';
 
 export type CrashMoment = 'beforeCommit' | 'afterCommit';
 
-export type DurableCrashArm = {
+type DurableCrashArm = {
   readonly at: number;
   readonly when: CrashMoment;
 };
@@ -39,7 +39,7 @@ export type DurableCrashPointController<B> = {
 const WRITE_RE =
   /^\s*(?:WITH\b[\s\S]*?\)\s*)?(INSERT(?:\s+OR\s+\w+)?\s+INTO|REPLACE\s+INTO|UPDATE|DELETE\s+FROM|CREATE\s+(?:UNIQUE\s+)?(?:TABLE|INDEX|TRIGGER|VIEW)(?:\s+IF\s+NOT\s+EXISTS)?|DROP\s+(?:TABLE|INDEX|TRIGGER|VIEW)(?:\s+IF\s+EXISTS)?|ALTER\s+TABLE|PRAGMA\s+user_version\s*=)\s*["`]?(\w*)/i;
 
-export function classifyWrite(text: string): string | null {
+function classifyWrite(text: string): string | null {
   const match = WRITE_RE.exec(text);
   if (match === null) return null;
   const firstWord = (match[1] ?? '').trim().split(/\s+/)[0] ?? '';

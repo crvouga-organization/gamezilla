@@ -12,11 +12,6 @@ import { type Accessor, createMemo } from 'solid-js';
 import { SpaceField, useSpaceColumns } from './use-space-column';
 import { useHostMembership } from './use-space-host-membership-display';
 
-export type SpaceTitleRead = {
-  readonly known: Accessor<string | null>;
-  readonly isLoading: Accessor<boolean>;
-};
-
 export function useSpaceDisplayTitle(
   spaceId: string | Accessor<string>
 ): Accessor<string> {

@@ -9,8 +9,8 @@ import styles from '../tab-strip/tab-strip.module.css';
 import type { TabStripItem } from '../tab-strip-types';
 
 export const TAB_MIN_HEIGHT = 32;
-export const TAB_MIN_WIDTH = 80;
-export const TAB_MAX_WIDTH = 220;
+const TAB_MIN_WIDTH = 80;
+const TAB_MAX_WIDTH = 220;
 
 export type TabStripTabProps = {
   readonly item: TabStripItem;

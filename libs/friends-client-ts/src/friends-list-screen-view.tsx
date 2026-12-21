@@ -16,7 +16,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { FriendUserRow } from './friend-user-row';
 
-export type FriendsListStatus = 'loading' | 'failed' | 'ready';
+type FriendsListStatus = 'loading' | 'failed' | 'ready';
 
 export type FriendsListScreenViewProps = {
   readonly status: FriendsListStatus;
@@ -148,7 +148,7 @@ function pushGroup(
   }
 }
 
-export function friendsListItems(
+function friendsListItems(
   friends: readonly Friend[],
   playing: ((friend: Friend) => boolean) | undefined
 ): FriendsListItem[] {

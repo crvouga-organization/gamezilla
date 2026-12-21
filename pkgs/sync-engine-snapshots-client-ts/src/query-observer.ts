@@ -43,7 +43,7 @@ export type ScopeSubscriptionSpec = {
 
 export type ScopeSubscription = { readonly unsubscribe: () => void };
 
-export type ObservedWatch<T> = {
+type ObservedWatch<T> = {
   readonly getSnapshot: () => T;
   readonly getHydrated: () => boolean;
   readonly subscribe: (listener: () => void) => () => void;
@@ -350,7 +350,7 @@ export type QueryObservers = {
   ) => QueryWatch<QueryValue<D>>;
 };
 
-export function createQueryObservers(deps: ObserverDeps): QueryObservers {
+function createQueryObservers(deps: ObserverDeps): QueryObservers {
   const open = new Map<string, unknown>();
   return {
     open<D extends AnyDef>(

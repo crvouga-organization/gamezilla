@@ -70,14 +70,11 @@ export type AssertSnakeCase<S extends string> = S extends `${infer H}${infer R}`
       }
   : { readonly __error: `identifier '${S}' is not snake_case` };
 
-export type IsSnakeCase<S extends string> =
-  AssertSnakeCase<S> extends S ? true : false;
-
 const ASCII_SNAKE_CASE_RE = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/;
-export const MAX_IDENT_BYTES = 63;
+const MAX_IDENT_BYTES = 63;
 const encoder = new TextEncoder();
 
-export const RESERVED_SCHEMA_KEYWORDS: ReadonlySet<string> = new Set([
+const RESERVED_SCHEMA_KEYWORDS: ReadonlySet<string> = new Set([
   'all',
   'analyse',
   'analyze',
@@ -175,12 +172,8 @@ export const RESERVED_SCHEMA_KEYWORDS: ReadonlySet<string> = new Set([
   'with',
 ]);
 
-export function isReservedSchemaKeyword(value: string): boolean {
+function isReservedSchemaKeyword(value: string): boolean {
   return RESERVED_SCHEMA_KEYWORDS.has(value.toLowerCase());
-}
-
-export function isSnakeCase(value: string): boolean {
-  return ASCII_SNAKE_CASE_RE.test(value) && !isReservedSchemaKeyword(value);
 }
 
 export function identByteLength(value: string): number {

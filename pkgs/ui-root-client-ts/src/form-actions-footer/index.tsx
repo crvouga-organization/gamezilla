@@ -17,7 +17,7 @@ import {
   useMutationButton,
 } from '../use-mutation-button/index';
 
-export type FormSubmitAction = {
+type FormSubmitAction = {
   label: JSX.Element;
   operation: () => MutationCompletion;
   loadingLabel?: JSX.Element | undefined;
@@ -30,7 +30,7 @@ export type FormSubmitAction = {
   dataSet?: ComponentDataSet | undefined;
 };
 
-export type FormCancelAction = {
+type FormCancelAction = {
   label: JSX.Element;
   onClick: () => void;
   disabled?: boolean | undefined;

@@ -4,7 +4,7 @@ import { raw } from '@pkgs/sql-root-shared-ts/sql';
 
 import type { SqlCliCommand, SqlCliResult } from './types';
 
-export async function describeTable(
+async function describeTable(
   client: SqlClient,
   tableName: string
 ): Promise<SqlCliResult> {

@@ -2,7 +2,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 
 export type DeadlockCell = { readonly x: number; readonly y: number };
 export type DeadlockSquare = 'wall' | 'floor' | 'goal' | 'outside';
-export type DeadlockDirection = 'up' | 'down' | 'left' | 'right';
+type DeadlockDirection = 'up' | 'down' | 'left' | 'right';
 
 export type DeadlockBoard = {
   readonly width: number;
@@ -18,7 +18,7 @@ export type SokobanDeadlockKind =
   | 'freeze'
   | 'goal-conflict';
 
-export type SokobanDeadlockedCrate = {
+type SokobanDeadlockedCrate = {
   readonly crateIndex: number;
   readonly cell: DeadlockCell;
   readonly kind: SokobanDeadlockKind;

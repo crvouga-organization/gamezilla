@@ -52,12 +52,12 @@ function redirectTo(href: string, Screen: Component) {
   };
 }
 
-export const DEV_SHELL_ROUTE_TABLE: readonly AppRouteEntry[] = [
+const DEV_SHELL_ROUTE_TABLE: readonly AppRouteEntry[] = [
   { path: '/client/sql', component: ClientSqlScreen },
   { path: '/client/events', component: ClientEventsScreen },
 ];
 
-export const PRODUCTION_SHELL_ROUTE_TABLE: readonly AppRouteEntry[] = [
+const PRODUCTION_SHELL_ROUTE_TABLE: readonly AppRouteEntry[] = [
   { path: '/more', component: MoreScreen },
   { path: '/more/performance', component: MorePerformanceScreen },
   { path: '/more/sound', component: redirectTo('/more', MoreScreen) },

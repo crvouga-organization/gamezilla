@@ -22,7 +22,7 @@ import { tamperClientLocalStorage } from './storage-faults';
 import type { BootedHarnessKernel } from './types';
 import { drainUntilInSyncImpl, recoverAllImpl } from './wait-for-in-sync';
 
-export async function checkClientSeqs(
+async function checkClientSeqs(
   clients: ReadonlyMap<string, HarnessClient>,
   seed: bigint,
   now: () => number

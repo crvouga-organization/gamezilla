@@ -4,7 +4,7 @@ import type {
   DefectFeedbackItem,
 } from './types';
 
-export const DEFAULT_Z_TRIGGER_THRESHOLD = 1.5;
+const DEFAULT_Z_TRIGGER_THRESHOLD = 1.5;
 const MIN_SCALE_FLOOR = 0.15;
 const MAD_TO_SIGMA = 1.4826;
 const MIN_CORPUS_FOR_SELF_CALIBRATION = 10;

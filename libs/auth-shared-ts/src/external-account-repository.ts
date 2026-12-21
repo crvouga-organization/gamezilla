@@ -225,12 +225,3 @@ export class ExternalAccountRepository {
     `);
   }
 }
-
-export async function readMetadataEmail(
-  metadata: Record<string, unknown>
-): Promise<string | null> {
-  const email = metadata['email'];
-  return typeof email === 'string' && email.length > 0 ? email : null;
-}
-
-export { parseMetadata };

@@ -25,7 +25,7 @@ import type { ReplicaOps } from './handles';
 import { buildHarnessReplica, joinOnReplica, resolveReplica } from './handles';
 import type { MmReplicaBoot } from './node-kinds';
 
-export type MatchmakingLastResults = {
+type MatchmakingLastResults = {
   tick: TickResult | null;
   tickAll: readonly TickResult[] | null;
   leavePerson: string | null;

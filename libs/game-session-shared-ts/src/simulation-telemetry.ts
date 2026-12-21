@@ -135,7 +135,7 @@ const resyncs = createMetric({
   dimensions,
 });
 
-export const DROPPED_FRAME_MS = 1.5 * (1000 / 60);
+const DROPPED_FRAME_MS = 1.5 * (1000 / 60);
 
 export function simulationReplicaMeasures(mode: 'room' | 'matched' | 'local') {
   const attributes = { 'game.mode': mode };

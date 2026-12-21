@@ -16,7 +16,7 @@ export type ReplicaOps = {
   readonly owners: Map<string, string>;
 };
 
-export function buildHarnessParticipant(
+function buildHarnessParticipant(
   ops: ReplicaOps,
   participantId: string,
   joinedOn: string,

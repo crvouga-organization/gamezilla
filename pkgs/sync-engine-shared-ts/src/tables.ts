@@ -7,7 +7,6 @@ export const SYNC_ENGINE_WRITE_REJECTIONS = 'sync_engine_write_rejections';
 export const SYNC_ENGINE_SCOPE_META = 'sync_engine_scope_meta';
 export const SYNC_ENGINE_PUSH_APPLIED = 'sync_engine_push_applied';
 export const SYNC_ENGINE_TOPIC_SEQ = 'sync_engine_topic_seq';
-export const SYNC_ENGINE_RECEIPT_CHECKS = 'sync_engine_receipt_checks';
 export const SYNC_ENGINE_OBSERVABILITY_EVENTS =
   'sync_engine_observability_events';
 export const SYNC_ENGINE_OPTIMISTIC_PEER_ROWS =
@@ -38,7 +37,7 @@ export const syncEngineMutationsApplied = defineTable({
   indexes: [['client_id', 'seq'], 'created_at'],
 });
 
-export const syncEngineOperations = defineTable({
+const syncEngineOperations = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_operations',
   columns: {
@@ -76,7 +75,7 @@ export const syncEngineOperations = defineTable({
   ],
 });
 
-export const syncEngineOperationSteps = defineTable({
+const syncEngineOperationSteps = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_operation_steps',
   columns: {
@@ -111,7 +110,7 @@ export const syncEngineExternalEvents = defineTable({
   indexes: [['status', 'next_attempt_at']],
 });
 
-export const syncEngineBlobs = defineTable({
+const syncEngineBlobs = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_blobs',
   columns: {
@@ -129,7 +128,7 @@ export const syncEngineBlobs = defineTable({
   indexes: ['actor_id', ['state', 'expires_at']],
 });
 
-export const syncEngineBlobChunks = defineTable({
+const syncEngineBlobChunks = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_blob_chunks',
   columns: {
@@ -141,7 +140,7 @@ export const syncEngineBlobChunks = defineTable({
   uniqueIndexes: [['blob_id', 'chunk_index']],
 });
 
-export const syncEngineBlobRefs = defineTable({
+const syncEngineBlobRefs = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_blob_refs',
   columns: {
@@ -152,7 +151,7 @@ export const syncEngineBlobRefs = defineTable({
   indexes: ['mutation_id'],
 });
 
-export const syncEngineStagedBlobs = defineTable({
+const syncEngineStagedBlobs = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_staged_blobs',
   columns: {
@@ -169,7 +168,7 @@ export const syncEngineStagedBlobs = defineTable({
   indexes: ['state'],
 });
 
-export const syncEngineStagedBlobChunks = defineTable({
+const syncEngineStagedBlobChunks = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_staged_blob_chunks',
   columns: {
@@ -181,7 +180,7 @@ export const syncEngineStagedBlobChunks = defineTable({
   uniqueIndexes: [['blob_id', 'chunk_index']],
 });
 
-export const syncEngineStagedMutationBlobs = defineTable({
+const syncEngineStagedMutationBlobs = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_staged_mutation_blobs',
   columns: {
@@ -206,7 +205,7 @@ export const syncEngineWriteRejections = defineTable({
   indexes: ['client_id', 'mutation_id'],
 });
 
-export const syncEngineReceiptChecks = defineTable({
+const syncEngineReceiptChecks = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_receipt_checks',
   columns: {
@@ -246,7 +245,7 @@ export const syncEngineMutations = defineTable({
   ],
 });
 
-export const syncEngineObservabilityEvents = defineTable({
+const syncEngineObservabilityEvents = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_observability_events',
   columns: {
@@ -261,7 +260,7 @@ export const syncEngineObservabilityEvents = defineTable({
   indexes: ['mutation_id'],
 });
 
-export const syncEngineScopeMeta = defineTable({
+const syncEngineScopeMeta = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_scope_meta',
   columns: {
@@ -273,7 +272,7 @@ export const syncEngineScopeMeta = defineTable({
   uniqueIndexes: ['scope_hash'],
 });
 
-export const syncEngineQuerySnapshots = defineTable({
+const syncEngineQuerySnapshots = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_query_snapshots',
   columns: {
@@ -296,7 +295,7 @@ export const syncEngineQuerySnapshots = defineTable({
   indexes: ['kind', 'last_read_at'],
 });
 
-export const syncEnginePushApplied = defineTable({
+const syncEnginePushApplied = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_push_applied',
   columns: {
@@ -306,7 +305,7 @@ export const syncEnginePushApplied = defineTable({
   uniqueIndexes: ['topic'],
 });
 
-export const syncEngineOptimisticPeerRows = defineTable({
+const syncEngineOptimisticPeerRows = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_optimistic_peer_rows',
   columns: {
@@ -348,10 +347,6 @@ export function mutationAppliedId(mutationId: string): string {
 
 export function topicRowId(topic: string): string {
   return topic;
-}
-
-export function scopeMetaId(scopeHash: string): string {
-  return scopeHash;
 }
 
 export function optimisticPeerRowId(tableName: string, rowId: string): string {

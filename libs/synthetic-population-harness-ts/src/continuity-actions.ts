@@ -100,33 +100,3 @@ export const givenSyntheticContinuity = scenarioAction({
       );
   },
 });
-export async function observeSyntheticContinuity(
-  s: ProductHarness,
-  initial: Awaited<ReturnType<typeof syntheticContinuity>>
-) {
-  const current = await syntheticContinuity(s);
-  const gameId = current.board.gameId;
-  return {
-    identity:
-      current.account === initial.account && current.account !== null
-        ? 'Cedar'
-        : 'Unknown',
-    activity: {
-      tag:
-        gameId === null
-          ? 'Browsing'
-          : current.board.outcome === 'ongoing'
-            ? 'Playing'
-            : ['white', 'black', 'draw'].includes(current.board.outcome ?? '')
-              ? 'Finished'
-              : 'Unavailable',
-      value: [],
-    },
-    game:
-      gameId === null
-        ? ''
-        : gameId === initial.board.gameId
-          ? `friday-${gameForPosition(GAME_AUTOMATIONS, initial.board.position ?? '').rules.id}`
-          : gameId,
-  };
-}

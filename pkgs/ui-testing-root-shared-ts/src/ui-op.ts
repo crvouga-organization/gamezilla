@@ -60,7 +60,7 @@ function num(op: UiOp, key: string): number {
   return Number(op.extra[key] ?? 0);
 }
 
-export function nodeAtPath(
+function nodeAtPath(
   driver: Driver,
   path: readonly string[]
 ): DriverNode | null {

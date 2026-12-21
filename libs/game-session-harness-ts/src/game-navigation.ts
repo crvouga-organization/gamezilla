@@ -15,7 +15,7 @@ export const SHARED_SCREEN_MARK = {
   history: 'game-history-statistics',
 } as const;
 
-export type SharedGameScreen = keyof typeof SHARED_SCREEN_MARK;
+type SharedGameScreen = keyof typeof SHARED_SCREEN_MARK;
 
 export const SHARED_GAME_CHOICES: readonly SharedGameScreen[] = [
   'vs-human',
@@ -65,7 +65,7 @@ export const goBackFromBoard = scenarioAction({
   },
 });
 
-export const PUZZLE_GAME_CHOICES = ['puzzle', 'stats'] as const;
+const PUZZLE_GAME_CHOICES = ['puzzle', 'stats'] as const;
 
 export type GameChoiceScreen =
   | SharedGameScreen
@@ -132,34 +132,6 @@ export async function showGameSessions(
       stepMs: 1,
       actor,
       description: `${actor} reaches game sessions`,
-    }
-  );
-}
-
-export async function waitGameSessionAvailability(
-  s: ProductHarness,
-  actor: string,
-  gameId: string
-): Promise<'available' | 'host offline'> {
-  const ui = await actorUi(s, actor);
-  return pollUntil(
-    s,
-    async () => {
-      if (await ui.get(Handles.spaceHostOffline).isVisible())
-        return 'host offline';
-      for (const handle of [
-        gameTile(s, gameId),
-        Handles.gameChoice('vs-human'),
-        SHARED_SCREEN_MARK['vs-human'],
-      ]) {
-        if (await ui.get(handle).isVisible()) return 'available';
-      }
-      return null;
-    },
-    {
-      maxMs: 15_000,
-      stepMs: 1,
-      description: 'space play choices or host availability',
     }
   );
 }

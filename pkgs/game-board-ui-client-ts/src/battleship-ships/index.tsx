@@ -4,13 +4,11 @@ import { For } from 'solid-js';
 import styles from './battleship-ships.module.css';
 import {
   type BattleshipShipClass,
-  SHIP_LENGTHS,
   WarshipArtwork,
   type WarshipState,
 } from './warship-shapes';
 
 export type { BattleshipShipClass, WarshipState };
-export { SHIP_LENGTHS, WarshipArtwork };
 
 export type BattleshipShipOverlayItem = {
   readonly ship: BattleshipShipClass;
@@ -122,17 +120,3 @@ export function WarshipBadge(props: {
 }
 
 /** Ship choice label pairing a miniature warship silhouette with its name. */
-export function WarshipChoiceLabel(props: {
-  readonly ship: BattleshipShipClass;
-  readonly name: string;
-}): JSX.Element {
-  return (
-    <span
-      class={styles['choiceLabel']}
-      {...dataAttrs({ component: 'WarshipChoiceLabel' })}
-    >
-      <WarshipBadge ship={props.ship} size="sm" />
-      <span>{props.name}</span>
-    </span>
-  );
-}

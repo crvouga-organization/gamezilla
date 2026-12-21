@@ -31,7 +31,7 @@ type WindowStart = {
 
 const round3 = (value: number) => Math.round(value * 1000) / 1000;
 
-export function distribution(values: readonly number[]) {
+function distribution(values: readonly number[]) {
   if (values.length === 0) return { count: 0, mean: 0, p95: 0, max: 0 };
   const sorted = [...values].sort((a, b) => a - b);
   return {

@@ -24,7 +24,7 @@ import {
 } from './synthetic-population-reads';
 import { readSyntheticPopulationDirectory } from './synthetic-population-user-directory';
 
-export function readDbOf(ctx: QueryCtx): PopulationReadDb {
+function readDbOf(ctx: QueryCtx): PopulationReadDb {
   return { query: (query) => ctx.db.query(query) };
 }
 

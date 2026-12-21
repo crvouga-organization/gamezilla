@@ -4,7 +4,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { GAME_PLATFORM_NAMESPACE } from './durable-names';
 import { OpponentRetryDue } from './opponent-requested';
 
-export const FORMATION_RETRY_MS = 5_000;
+const FORMATION_RETRY_MS = 5_000;
 
 export const FORMATION_RETRY_EVENT_PREFIX = `${GAME_PLATFORM_NAMESPACE}.opponent-requested:retry:`;
 

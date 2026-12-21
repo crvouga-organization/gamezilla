@@ -12,7 +12,7 @@ const positions = new Map([
   [moved.fen(), 'moved'],
   [new Chess(REPLACEMENT).fen(), 'replacement'],
 ]);
-export function readSeparateBoard(app: PairApp) {
+function readSeparateBoard(app: PairApp) {
   const present = !app.closed();
   const probe = present ? app.probe() : undefined;
   const position = present
@@ -39,40 +39,4 @@ export const readPairModel = (w: BoardWorld) => {
     },
     heardBoardSounds: pair.audio.played(),
   };
-};
-const LAYER_NAMES = [
-  'squares',
-  'arrows',
-  'shapes',
-  'feedback',
-  'pieces',
-] as const;
-function evidence(app: PairApp) {
-  const shared = {
-    closed: app.closed(),
-    attached: app.root.isConnected,
-    hostAttached: app.host.isConnected,
-    callbacks: app.moveDetails(),
-    configuredSound: app.config().sound !== false,
-  };
-  if (app.closed()) return shared;
-  return {
-    ...shared,
-    probe: app.probe(),
-    pieces: app.view().pieces,
-    layers: LAYER_NAMES.map((name) => app.layer(name)),
-    focus: app.host.contains(document.activeElement)
-      ? document.activeElement?.getAttribute('data-square')
-      : null,
-    announcement: app.spoken(),
-    markup: app.host.outerHTML,
-  };
-}
-export const readPairFingerprint = (w: BoardWorld) => {
-  const pair = pairOf(w);
-  return JSON.stringify({
-    first: evidence(pair.first),
-    second: evidence(pair.second),
-    played: pair.audio.played(),
-  });
 };

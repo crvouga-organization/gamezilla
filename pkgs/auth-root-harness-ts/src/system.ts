@@ -9,7 +9,7 @@ import fc from 'fast-check';
 import { AUTH_ACTIONS } from './actions';
 import { startActor } from './actor';
 import { sessionUserOf } from './checks';
-import { authFingerprint, authInvariantViolations } from './invariants';
+import { authInvariantViolations } from './invariants';
 import { createAuthModel } from './model';
 import { startStore } from './nodes';
 import { DIRECTORIES, emailOfEntry } from './providers';
@@ -24,32 +24,16 @@ export type AuthArgs = {
   readonly clientCount: number;
 };
 
-export const AUTH_ARGS: AuthArgs = {
+const AUTH_ARGS: AuthArgs = {
   fabric: 'emulates-sqlite',
   clientCount: 2,
 };
 
-export const arbAuthArgs = (): fc.Arbitrary<AuthArgs> =>
+const arbAuthArgs = (): fc.Arbitrary<AuthArgs> =>
   fc.record({
     fabric: fc.constantFrom<AuthFabric>('emulates-sqlite', 'emulates-postgres'),
     clientCount: fc.integer({ min: 1, max: 3 }),
   });
-
-export function caps(s: AuthSurface): string[] {
-  return [...s.session.caps];
-}
-
-export function fabric(s: AuthSurface): AuthFabric {
-  return s.store.fabric;
-}
-
-export async function clientBearers(
-  s: AuthSurface
-): Promise<Record<string, string | null>> {
-  const out: Record<string, string | null> = {};
-  for (const [id, actor] of s.clients) out[id] = await actor.bearerStore.read();
-  return out;
-}
 
 export async function signedInUser(
   s: AuthSurface,
@@ -57,18 +41,6 @@ export async function signedInUser(
 ): Promise<string | null> {
   const actor = s.clients.get(clientId);
   return actor === undefined ? null : await sessionUserOf(s, actor);
-}
-
-export async function sessionUser(
-  s: AuthSurface,
-  bearer: string
-): Promise<{ externalUserId: string } | null> {
-  const verified = await s.store.server.verifySessionToken(bearer);
-  return verified === null ? null : { externalUserId: verified.externalUserId };
-}
-
-export function outcomeCounts(s: AuthSurface): Record<string, number> {
-  return { ...s.outcomes };
 }
 
 export function lastOutcome(s: AuthSurface, clientId: string) {
@@ -115,19 +87,11 @@ export async function accountsOnRecord(
   }));
 }
 
-export async function storeFingerprint(s: AuthSurface): Promise<string> {
-  return authFingerprint(s);
-}
-
-export function lastStatus(s: AuthSurface): number | null {
-  return s.lastStatus;
-}
-
 export async function invariantViolations(s: AuthSurface): Promise<string[]> {
   return await authInvariantViolations(s);
 }
 
-export const invariantsHold = defineProperty({
+const invariantsHold = defineProperty({
   name: 'invariants',
   check: async (s: AuthSurface) => {
     const violations = await authInvariantViolations(s);

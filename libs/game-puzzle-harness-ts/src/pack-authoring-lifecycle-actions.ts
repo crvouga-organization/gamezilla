@@ -3,7 +3,7 @@ import { authoringPuzzleId } from './authoring-lifecycle-actions';
 import type { ContentHarness } from './content-system';
 import { editPackFor } from './pack-actions';
 
-export const addAuthoringPackPuzzle = defineAction({
+const addAuthoringPackPuzzle = defineAction({
   name: 'addAuthoringPackPuzzle',
   act: (s: ContentHarness, puzzle: number) =>
     editPackFor(s, 'alice:phone', {
@@ -12,7 +12,7 @@ export const addAuthoringPackPuzzle = defineAction({
     }),
 });
 
-export const removeAuthoringPackPuzzle = defineAction({
+const removeAuthoringPackPuzzle = defineAction({
   name: 'removeAuthoringPackPuzzle',
   act: (s: ContentHarness, puzzle: number) =>
     editPackFor(s, 'alice:phone', {
@@ -21,7 +21,7 @@ export const removeAuthoringPackPuzzle = defineAction({
     }),
 });
 
-export const reorderAuthoringPackPuzzle = defineAction({
+const reorderAuthoringPackPuzzle = defineAction({
   name: 'reorderAuthoringPackPuzzle',
   act: (s: ContentHarness, puzzle: number, before: number) =>
     editPackFor(s, 'alice:phone', {

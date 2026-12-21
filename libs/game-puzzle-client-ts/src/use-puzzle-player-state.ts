@@ -383,7 +383,7 @@ function frozenPlayerModel(args: {
   };
 }
 
-export type PuzzlePlayerUiModel = ReturnType<typeof frozenPlayerModel>;
+type PuzzlePlayerUiModel = ReturnType<typeof frozenPlayerModel>;
 
 export type PuzzlePlayerChromeModel = PuzzlePlayerUiModel & {
   readonly attempt: PuzzleAttempt;

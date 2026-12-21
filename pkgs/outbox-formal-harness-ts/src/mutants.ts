@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { PACKAGE_DIR } from './paths';
 import { runTool } from './tool-run';
 
-export const REPO_ROOT = join(PACKAGE_DIR, '..', '..');
+const REPO_ROOT = join(PACKAGE_DIR, '..', '..');
 const TARGET_PACKAGE = 'outbox-shared-ts';
 const TEST_PACKAGE = join(REPO_ROOT, 'pkgs', 'outbox-harness-ts');
 
@@ -23,7 +23,7 @@ export type Mutant = {
 
 export type MutantRun = { readonly killed: boolean; readonly output: string };
 
-export function applyMutant(mutant: Mutant): string {
+function applyMutant(mutant: Mutant): string {
   const packageDir = join(REPO_ROOT, 'pkgs', TARGET_PACKAGE);
   const root = join(packageDir, '.cache', 'mutants', mutant.id);
   mkdirSync(root, { recursive: true });
@@ -69,7 +69,7 @@ export function runKiller(
 const LOAD_FAILURE =
   /Cannot find module|Unhandled error between tests|error: Could not resolve/;
 
-export function failedOnAssertion(output: string): boolean {
+function failedOnAssertion(output: string): boolean {
   return /\(fail\) /.test(output) && !LOAD_FAILURE.test(output);
 }
 

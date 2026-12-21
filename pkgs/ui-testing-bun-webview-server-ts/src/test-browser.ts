@@ -4,12 +4,6 @@ import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, win32 } from 'node:path';
 
-export type TestEngine = 'webkit' | 'chrome';
-
-export type TestBrowser =
-  | { readonly engine: TestEngine }
-  | { readonly engine: null; readonly reason: string };
-
 const CHROME_NAMES = [
   'google-chrome-stable',
   'google-chrome',
@@ -111,15 +105,4 @@ export function chromeVersion(
   if (result.exitCode !== 0) return null;
   const line = result.stdout.trim();
   return line === '' ? null : line;
-}
-
-export function resolveTestBrowser(): TestBrowser {
-  if (process.platform === 'darwin') return { engine: 'webkit' };
-  if (findChrome() !== null) return { engine: 'chrome' };
-  const reason =
-    'no Chrome-family browser found (set BUN_CHROME_PATH or install google-chrome)';
-  if (process.env['CI'] !== undefined && process.env['CI'] !== '') {
-    throw new Error(`spec: ${reason}; CI must run browser tests in a browser`);
-  }
-  return { engine: null, reason };
 }

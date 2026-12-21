@@ -27,13 +27,7 @@ import quoridor from './cell-grid-board-quoridor.module.css';
 import { CellGlyph } from './glyph';
 import type { CellGridCell, CellGridEdge, CellGridTone } from './types';
 
-export type {
-  CellGridCell,
-  CellGridEdge,
-  CellGridEmphasis,
-  CellGridGoalDirection,
-  CellGridTone,
-} from './types';
+export type { CellGridCell, CellGridTone } from './types';
 export type CellGridBoardProps = {
   readonly battleshipSurface?: 'fleet' | 'target';
   /** Continuous multi-cell warships rendered over the Battleship ocean layer. */

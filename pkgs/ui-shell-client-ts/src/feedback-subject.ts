@@ -46,7 +46,7 @@ function typedInto(element: Element): boolean {
   );
 }
 
-export function fieldOf(element: Element): Element | null {
+function fieldOf(element: Element): Element | null {
   const field = element.closest(FIELD);
   return field && typedInto(field) ? field : null;
 }

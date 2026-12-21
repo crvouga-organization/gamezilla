@@ -14,7 +14,7 @@ import type {
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import { remainingMigrationMs } from './index-deadline';
 
-export const MAX_MIGRATE_RECONCILE_ROUNDS = 64;
+const MAX_MIGRATE_RECONCILE_ROUNDS = 64;
 
 export type RunMigrateIndexReconcileArgs = {
   readonly manifest: WorkloadManifest;

@@ -11,7 +11,7 @@ import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import type { TopicMapEntry } from '@pkgs/sync-engine-shared-ts/topic-map';
 import * as z from 'zod';
 
-export const gameSessionSeats = defineTable({
+const gameSessionSeats = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_game_session_seats',
   columns: {
@@ -33,7 +33,7 @@ export const GAME_SESSION_SEATS_TOPIC_MAP = {
   } satisfies TopicMapEntry,
 } as const;
 
-export function gameSessionSeatedPeople(game: GameSession): readonly string[] {
+function gameSessionSeatedPeople(game: GameSession): readonly string[] {
   const people = game.sides.flatMap((side) => {
     const seat = game[side];
     return seat.kind === 'person' && seat.person !== undefined

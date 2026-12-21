@@ -217,7 +217,7 @@ async function disconnectRequestSqlClient(sqlClient: SqlClient): Promise<void> {
   }
 }
 
-export const READINESS_PATH = '/api/health/ready';
+const READINESS_PATH = '/api/health/ready';
 const QUERY_PATH = '/api/query';
 const MUTATIONS_PATH = '/api/mutations';
 const PUBSUB_PATH = '/api/pubsub';

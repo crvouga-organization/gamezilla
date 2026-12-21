@@ -110,6 +110,3 @@ export const SHIP_LENGTHS = {
   submarine: 3,
   destroyer: 2,
 } as const;
-
-export const VERTICAL_FLEET =
-  'fleet:carrier@j1v;battleship@h1v;cruiser@f1v;submarine@d1v;destroyer@b1v';

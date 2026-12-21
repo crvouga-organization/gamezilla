@@ -1,10 +1,10 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import * as z from 'zod';
 
-export const BILLING_SERIAL_KEY = 'membership';
-export const CHECKOUT_ACTION_LIFETIME_MS = 30 * 60_000;
-export const PORTAL_ACTION_LIFETIME_MS = 5 * 60_000;
-export const BILLING_REQUEST_EXPIRY_MS = 60 * 60_000;
+const BILLING_SERIAL_KEY = 'membership';
+const CHECKOUT_ACTION_LIFETIME_MS = 30 * 60_000;
+const PORTAL_ACTION_LIFETIME_MS = 5 * 60_000;
+const BILLING_REQUEST_EXPIRY_MS = 60 * 60_000;
 
 const returnTarget = z.object({
   returnUrl: z.url().refine((value) => {
@@ -73,9 +73,6 @@ export const BILLING_OPERATION_REJECTIONS = {
   accountRequired: 'requires_account',
   providerNoUrl: 'provider_returned_no_url',
 } as const;
-
-export type BillingOperationRejection =
-  (typeof BILLING_OPERATION_REJECTIONS)[keyof typeof BILLING_OPERATION_REJECTIONS];
 
 export const BILLING_OPERATIONS = [
   startCheckout,

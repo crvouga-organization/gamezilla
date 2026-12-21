@@ -456,7 +456,4 @@ export function createSharedWorkerTransport(args: {
   return new SharedWorkerTransport(args);
 }
 
-export {
-  canUseSharedWorker,
-  warmSharedWorkerHost,
-} from './warm-web-sql-client';
+export { canUseSharedWorker } from './warm-web-sql-client';

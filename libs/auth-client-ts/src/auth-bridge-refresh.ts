@@ -18,7 +18,7 @@ import { writeSecureStorageItem } from '@pkgs/secure-storage-root-shared-ts/secu
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { collectDeviceSnapshot } from './collect-device-snapshot';
 
-export type AuthBridgeLogger = {
+type AuthBridgeLogger = {
   info: (msg: string, meta?: Record<string, unknown>) => void;
   warn: (msg: string, meta?: Record<string, unknown>) => void;
   error: (msg: string, meta?: Record<string, unknown>) => void;

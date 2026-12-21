@@ -1,6 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { AccessPath } from '@pkgs/db-indexes-root-shared-ts/types';
 import fc from 'fast-check';
 import type { GenSchema, GenTable } from './schema';
 
@@ -17,22 +16,6 @@ export type StatementAst = {
 
 function nonIdCols(table: GenTable): string[] {
   return table.columns.filter((c) => c !== 'id');
-}
-
-function pickCols(
-  cols: readonly string[],
-  n: number,
-  rng: fc.Random
-): string[] {
-  if (cols.length === 0 || n <= 0) return [];
-  const copy = [...cols];
-  const out: string[] = [];
-  const take = Math.min(n, copy.length);
-  for (let i = 0; i < take; i++) {
-    const idx = rng.nextInt(0, copy.length - 1);
-    out.push(present(copy.splice(idx, 1)[0], 'copy.splice(idx, 1)[0]'));
-  }
-  return out;
 }
 
 export function genStatement(
@@ -74,7 +57,7 @@ export function genStatement(
   });
 }
 
-export function renderSql(ast: StatementAst): string {
+function renderSql(ast: StatementAst): string {
   const select = ast.selectList.length > 0 ? ast.selectList.join(', ') : 'id';
   const whereParts: string[] = [];
   if (ast.orBranches && ast.equality.length >= 2) {
@@ -98,23 +81,4 @@ export function renderSql(ast: StatementAst): string {
   const order =
     ast.orderBy.length > 0 ? ` ORDER BY ${ast.orderBy.join(', ')}` : '';
   return `SELECT ${select} FROM ${ast.table}${where}${order}`;
-}
-
-export function astToAccessPath(ast: StatementAst): AccessPath {
-  return {
-    table: ast.table,
-    equality: ast.equality,
-    range: ast.range,
-    orderBy: ast.orderBy,
-    selectList: ast.selectList,
-    partialPredicate: ast.softDelete ? 'deleted_at IS NULL' : null,
-  };
-}
-
-export function _pickColsForTest(
-  cols: readonly string[],
-  n: number,
-  rng: fc.Random
-): string[] {
-  return pickCols(cols, n, rng);
 }

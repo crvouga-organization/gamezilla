@@ -31,7 +31,7 @@ export type LightCyclesCrash = {
   readonly y: number;
   readonly cause: LightCyclesCrashCause;
 };
-export type LightCyclesResultReason = 'target score' | 'round limit';
+type LightCyclesResultReason = 'target score' | 'round limit';
 export type LightCyclesResult = {
   readonly winner: LightCyclesSeat | 'draw';
   readonly reason: LightCyclesResultReason;

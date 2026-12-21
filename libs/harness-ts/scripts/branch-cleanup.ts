@@ -25,7 +25,7 @@ export type CleanupReport = {
   retained: { branch: string; reason: string }[];
 };
 
-export const IDLE_DAYS = 1;
+const IDLE_DAYS = 1;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const integrated = (comparison: string) =>

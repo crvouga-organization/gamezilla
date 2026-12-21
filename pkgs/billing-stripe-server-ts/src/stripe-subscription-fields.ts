@@ -18,7 +18,7 @@ export function readString(record: UnknownRecord, key: string): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
-export function readBoolean(record: UnknownRecord, key: string): boolean {
+function readBoolean(record: UnknownRecord, key: string): boolean {
   return record[key] === true;
 }
 
@@ -38,12 +38,12 @@ export function readId(record: UnknownRecord, key: string): string | null {
   return expanded === null ? null : readString(expanded, 'id');
 }
 
-export function firstItem(subscription: UnknownRecord): UnknownRecord | null {
+function firstItem(subscription: UnknownRecord): UnknownRecord | null {
   const items = asRecord(subscription['items']);
   return Array.isArray(items?.['data']) ? asRecord(items['data'][0]) : null;
 }
 
-export function readPeriodEndMs(subscription: UnknownRecord): number | null {
+function readPeriodEndMs(subscription: UnknownRecord): number | null {
   const seconds =
     readNumber(firstItem(subscription), 'current_period_end') ??
     readNumber(subscription, 'current_period_end');
@@ -83,7 +83,7 @@ export function readOfferPriceKey(
   return null;
 }
 
-export function accessEndMs(
+function accessEndMs(
   subscription: UnknownRecord,
   ended: boolean
 ): number | null {

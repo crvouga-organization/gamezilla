@@ -14,9 +14,9 @@ import { SqlClientImplBetterSqlite } from '@pkgs/sql-client-sqlite-root-server-t
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import BetterSqlite3 from 'better-sqlite3';
 
-export const HARNESS_SQLITE_SEED_VERSION = 1;
+const HARNESS_SQLITE_SEED_VERSION = 1;
 
-export type HarnessSqliteLiveRefs = {
+type HarnessSqliteLiveRefs = {
   sqlClient: SqlClient;
   sqlite: BetterSqlite3.Database;
 };
@@ -27,7 +27,7 @@ export type HarnessSqliteHandle = {
   stop(): Promise<void>;
 };
 
-export type HarnessSqliteMigrateHandle = {
+type HarnessSqliteMigrateHandle = {
   readonly sqlClient: SqlClient;
   readonly sqlite: BetterSqlite3.Database;
 };
@@ -48,7 +48,7 @@ type ProcessSeedCache = {
 
 const processCaches = new Map<string, ProcessSeedCache>();
 
-export function createSerialSqlClient(inner: SqlClient): SqlClient {
+function createSerialSqlClient(inner: SqlClient): SqlClient {
   let chain: Promise<unknown> = Promise.resolve();
   const enqueue = <T>(fn: () => Promise<T>): Promise<T> => {
     const next = chain.then(fn, fn);
@@ -86,7 +86,7 @@ function fingerprintKeyFor(seedKey: string): string {
   return `${seedKey}.fingerprint`;
 }
 
-export function computeHarnessSqliteSeedFingerprint(args: {
+function computeHarnessSqliteSeedFingerprint(args: {
   readonly fingerprintSource: Buffer | string;
   readonly seedVersion?: number;
 }): string {
@@ -101,7 +101,7 @@ export function computeHarnessSqliteSeedFingerprint(args: {
     .digest('hex');
 }
 
-export async function ensureHarnessSqliteSeedBuffer(
+async function ensureHarnessSqliteSeedBuffer(
   args: BootMigratedHarnessSqliteArgs
 ): Promise<{ readonly seedBuffer: Buffer; readonly didMigrate: boolean }> {
   const seedKey = args.seedKey ?? 'harness-backend-seed.sqlite';

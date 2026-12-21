@@ -2,7 +2,6 @@ import { useMyAccountId } from '@libs/auth-client-ts/use-current-user';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { createKvState } from '@pkgs/kv-root-client-ts/solid';
 import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
@@ -48,16 +47,6 @@ function createPlusWelcome(): PlusWelcome {
 }
 
 const PlusWelcomeContext = createContext<PlusWelcome | null>(null);
-
-export function PlusWelcomeProvider(props: {
-  readonly children: JSX.Element;
-}): JSX.Element {
-  return (
-    <PlusWelcomeContext value={createPlusWelcome()}>
-      {props.children}
-    </PlusWelcomeContext>
-  );
-}
 
 export function usePlusWelcome(): PlusWelcome {
   return useContext(PlusWelcomeContext) ?? createPlusWelcome();

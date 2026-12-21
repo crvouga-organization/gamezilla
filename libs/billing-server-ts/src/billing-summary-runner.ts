@@ -4,7 +4,6 @@ import {
   readCachedOwnExternalAccounts,
 } from '@libs/auth-shared-ts/own-external-accounts-query';
 import {
-  BILLING_EXTERNAL_SOURCE,
   type BillingSummaryValue,
   billingSummary,
 } from '@libs/billing-shared-ts/billing-summary-query';
@@ -237,5 +236,3 @@ export function billingSummaryRunner(
     },
   });
 }
-
-export const BILLING_SUMMARY_SOURCES = [BILLING_EXTERNAL_SOURCE] as const;

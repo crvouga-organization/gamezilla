@@ -22,12 +22,12 @@ export const ENGINES: readonly MatchmakingHarnessBackend[] = [
   'postgres-live',
 ];
 
-export const WINDOW = 50;
+const WINDOW = 50;
 
 export const PEOPLE = ['alice', 'bob', 'carol', 'dave'] as const;
 export type Person = (typeof PEOPLE)[number];
 
-export const RATING: Readonly<Record<Person, number>> = {
+const RATING: Readonly<Record<Person, number>> = {
   alice: 1000,
   bob: 1040,
   carol: 1200,

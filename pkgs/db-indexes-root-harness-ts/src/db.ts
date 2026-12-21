@@ -26,7 +26,7 @@ import type {
 } from '@pkgs/db-indexes-root-shared-ts/types';
 import { HarnessCrashError } from './crash-error';
 
-export type HarnessFaultKind =
+type HarnessFaultKind =
   | 'none'
   | 'transient'
   | 'lock_timeout'
@@ -39,12 +39,12 @@ export type HarnessFault = {
   readonly onCall?: number;
 };
 
-export type HarnessTableSeed = {
+type HarnessTableSeed = {
   readonly name: string;
   readonly estimatedRows: number;
 };
 
-export type HarnessIndexSeed = {
+type HarnessIndexSeed = {
   readonly info: IndexInfo;
   readonly scans: number;
 };

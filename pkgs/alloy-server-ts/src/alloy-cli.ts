@@ -18,7 +18,7 @@ import { modelSigs } from '@pkgs/alloy-shared-ts/sigs';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { javaCommand } from './java-command';
 
-export const ALLOY_TIMEOUT_MS = 120_000;
+const ALLOY_TIMEOUT_MS = 120_000;
 
 const INSTALL_HINT =
   'run `mise install` (Alloy 6 and Java are pinned in mise.toml), or set ALLOY_JAR and JAVA_HOME';
@@ -71,7 +71,7 @@ function buildToolchain(): Toolchain {
   return { jar: resolveJar(), java: resolveJava() };
 }
 
-export const alloyToolchain: () => Toolchain = onceLazy(buildToolchain);
+const alloyToolchain: () => Toolchain = onceLazy(buildToolchain);
 
 export type ExecAlloyOptions = {
   readonly source: string;

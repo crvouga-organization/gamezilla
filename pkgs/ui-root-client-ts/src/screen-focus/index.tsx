@@ -14,7 +14,7 @@ import {
 import { flushPendingSettle } from '../observe-element-resize';
 import { FreezeThemeLayout } from '../theme-context/index';
 
-export const ScreenActiveContext = createContext<Accessor<boolean>>(() => true);
+const ScreenActiveContext = createContext<Accessor<boolean>>(() => true);
 
 export function useScreenActive(): Accessor<boolean> {
   return useContext(ScreenActiveContext);

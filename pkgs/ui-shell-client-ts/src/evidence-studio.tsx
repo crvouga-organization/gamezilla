@@ -44,8 +44,6 @@ import {
   subjectSummary,
 } from './feedback-subject';
 
-export { subjectSummary } from './feedback-subject';
-
 export type ScreenshotAnnotatorProps = {
   readonly imageUrl: string;
   readonly onSave: (file: ScreenshotFile) => void;

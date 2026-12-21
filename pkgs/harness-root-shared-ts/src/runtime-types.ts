@@ -58,7 +58,7 @@ export type Runtime<P extends Ports = Ports> = {
   ) => Runtime<P & Q>;
 };
 
-export type NetworkMode = 'model' | 'none';
+type NetworkMode = 'model' | 'none';
 
 export type VirtualTimeRuntimeOptions = {
   readonly network?: NetworkFaults;

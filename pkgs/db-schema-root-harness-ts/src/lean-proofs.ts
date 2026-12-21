@@ -6,8 +6,8 @@ import { capture } from '@pkgs/os-server-ts/command';
 import { FORMAL_ROOT, type Toolchain, WORK_ROOT } from './toolchain';
 
 export const LEAN_ROOT = join(FORMAL_ROOT, 'lean');
-export const LEAN_BUILD_DIR = join(WORK_ROOT, 'lean-build');
-export const ROOT_MODULE = 'dbschema';
+const LEAN_BUILD_DIR = join(WORK_ROOT, 'lean-build');
+const ROOT_MODULE = 'dbschema';
 export const ALLOWED_AXIOMS: readonly string[] = [
   'propext',
   'Classical.choice',
@@ -31,7 +31,7 @@ function moduleFile(module: string): string {
   return join(LEAN_ROOT, `${module.replaceAll('.', '/')}.lean`);
 }
 
-export function moduleImports(source: string): readonly string[] {
+function moduleImports(source: string): readonly string[] {
   return [...source.matchAll(/^import\s+([A-Za-z0-9_.]+)\s*$/gm)].map((match) =>
     present(match[1], 'imported module')
   );
@@ -85,10 +85,6 @@ function leanBinary(toolchain: Toolchain): string {
   return join(toolchain.leanHome, 'bin', 'lean');
 }
 
-export function sourceModules(): readonly string[] {
-  return modulesInBuildOrder();
-}
-
 export function buildLean(
   toolchain: Toolchain,
   extraRoots: readonly string[] = []
@@ -116,7 +112,7 @@ export function buildLean(
   return { ok: true, output: '' };
 }
 
-export function runLeanFile(
+function runLeanFile(
   toolchain: Toolchain,
   file: string,
   args: readonly string[] = []

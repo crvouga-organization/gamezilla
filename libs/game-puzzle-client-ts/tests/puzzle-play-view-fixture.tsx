@@ -14,8 +14,6 @@ import { mergeProps } from '@solidjs/web';
 
 export const none = (): void => undefined;
 
-export type ViewCalls = string[];
-
 export const FEED: PuzzleFeedSettingsModel = {
   status: 'ready',
   config: DEFAULT_PUZZLE_FEED_CONFIG,
@@ -109,7 +107,7 @@ const STILL = {
   },
 };
 
-export const SETUP: PuzzleSetupViewProps = {
+const SETUP: PuzzleSetupViewProps = {
   stage: 'ready',
   feed: FEED,
   allowanceLabel: '',

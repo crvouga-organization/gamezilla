@@ -80,7 +80,7 @@ export function validatePuzzleRecord(
     : validateStoredPuzzleRow(row);
 }
 
-export function isLichessPuzzleHeader(header: readonly string[]): boolean {
+function isLichessPuzzleHeader(header: readonly string[]): boolean {
   const base = LICHESS_PUZZLE_CSV_COLUMNS;
   return (
     (header.length === base.length ||

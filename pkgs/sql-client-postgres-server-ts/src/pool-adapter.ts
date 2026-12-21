@@ -10,9 +10,7 @@ export type PinnedQuery = (
   values?: unknown[]
 ) => Promise<QueryResult>;
 
-export type { PoolConnectCallback };
-
-export function toError(err: unknown): Error {
+function toError(err: unknown): Error {
   return err instanceof Error ? err : new Error(String(err));
 }
 

@@ -55,7 +55,7 @@ export async function sideOfPerson(
   return index === 0 ? 'white' : 'black';
 }
 
-export async function knownSetupOf(
+async function knownSetupOf(
   w: HarnessWorld,
   actor: string
 ): Promise<string> {

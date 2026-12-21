@@ -8,9 +8,9 @@ export type XmlElement = {
   readonly offset: number;
 };
 
-export type XmlText = { readonly kind: 'text'; readonly value: string };
+type XmlText = { readonly kind: 'text'; readonly value: string };
 
-export type XmlNode = XmlElement | XmlText;
+type XmlNode = XmlElement | XmlText;
 
 export type XmlLocation = { readonly line: number; readonly column: number };
 

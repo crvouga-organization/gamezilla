@@ -9,9 +9,9 @@ export function productionClientApiOrigin(): string {
   return brandOrigin('api');
 }
 
-export const INLINED_API_URL_SENTINEL = 'VITE_API_URL is required';
+const INLINED_API_URL_SENTINEL = 'VITE_API_URL is required';
 
-export const INLINED_API_URL_RE = /VITE_API_URL:`(https?:\/\/[^`]+)`/;
+const INLINED_API_URL_RE = /VITE_API_URL:`(https?:\/\/[^`]+)`/;
 
 export function extractInlinedApiUrlFromBundleSource(
   source: string

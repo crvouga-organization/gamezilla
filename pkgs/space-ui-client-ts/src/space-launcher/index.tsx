@@ -461,7 +461,7 @@ export type SpaceLauncherGame = Pick<SpaceGame, 'key' | 'name' | 'players'> & {
   testId?: string | undefined;
 };
 
-export function useFitWords(): (
+function useFitWords(): (
   fit: SpaceGameFit,
   present?: number,
   guest?: boolean
@@ -573,7 +573,7 @@ type SpaceLauncherTileProps = {
  * can still pick it (its own choices find or invite the players); a guest
  * cannot suggest it.
  */
-export function SpaceLauncherTile(props: SpaceLauncherTileProps): JSX.Element {
+function SpaceLauncherTile(props: SpaceLauncherTileProps): JSX.Element {
   const watching = () => !props.can.chooseGame && props.onPress === undefined;
   const fit = () =>
     fitFor(viewerAddsBots(props.can, props.onPress))(

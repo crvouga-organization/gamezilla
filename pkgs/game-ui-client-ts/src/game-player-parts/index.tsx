@@ -1,15 +1,13 @@
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { DoorOpenIcon, RefreshCwIcon } from '@pkgs/ui-root-client-ts/icons';
-import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
 import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
-import { colorVar } from '@pkgs/ui-root-shared-ts/document-palette';
 import type { JSX } from '@solidjs/web';
 import styles from '../game-ui.module.css';
 
 export type GameSeatStat = { label: string; value: string };
 
-export type GamePlayerStateKind = 'out' | 'reconnecting';
+type GamePlayerStateKind = 'out' | 'reconnecting';
 
 export type GamePlayerState = {
   kind: GamePlayerStateKind;
@@ -101,8 +99,6 @@ export function GameSeatStatInline(props: {
   );
 }
 
-const READINESS_DOT_SIZE = 'sm';
-
 /**
  * Whether a seat's holder is ready, as a status dot and its word in the
  * caption style (`Ready`, `Getting ready`) — not a tag, so a seat's row
@@ -110,34 +106,3 @@ const READINESS_DOT_SIZE = 'sm';
  * ready and the quiet outline color while getting ready; the word always
  * says it, never the color alone.
  */
-export function GameSeatReadiness(props: {
-  ready: boolean;
-  label: JSX.Element;
-}): JSX.Element {
-  return (
-    <span
-      class="box flex-row shrink-0 items-center gap-1 min-w-0"
-      {...dataAttrs({
-        component: 'GameSeatReadiness',
-        ready: String(props.ready),
-      })}
-    >
-      <StatusDot
-        status={props.ready ? 'online' : undefined}
-        color={props.ready ? undefined : colorVar('outline')}
-        size={READINESS_DOT_SIZE}
-      />
-      <span
-        class={[
-          'text textCaption whitespace-nowrap',
-          {
-            'text-success': props.ready,
-            'text-text-secondary': !props.ready,
-          },
-        ]}
-      >
-        {props.label}
-      </span>
-    </span>
-  );
-}

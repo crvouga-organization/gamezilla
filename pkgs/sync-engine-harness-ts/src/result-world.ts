@@ -40,9 +40,9 @@ import { openHarnessServer } from './server';
 import { exampleDefaultEntryChannel, exampleTopicMap } from './topic-map';
 import { createPushFabric, settleTurns } from './world-push-fabric';
 
-export type HeldDelivery = { readonly deliver: () => void };
+type HeldDelivery = { readonly deliver: () => void };
 
-export type WorldLink = {
+type WorldLink = {
   readonly online: () => void;
   readonly offline: () => void;
   readonly loseResponses: () => void;
@@ -82,7 +82,7 @@ export type WorldClient = {
   readonly close: () => Promise<void>;
 };
 
-export type ObservedState<R> = {
+type ObservedState<R> = {
   readonly state: () => QueryState<R>;
   readonly history: () => readonly QueryState<R>[];
   readonly stop: () => void;
@@ -109,7 +109,7 @@ export type ResultWorld = {
   readonly dispose: () => Promise<void>;
 };
 
-export type WorldExtension = {
+type WorldExtension = {
   readonly mutations?: MutationRegistry;
   readonly queries?: QueryRegistry;
   readonly runners?: ResultRunnerRegistry;

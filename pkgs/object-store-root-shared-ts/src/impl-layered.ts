@@ -39,7 +39,7 @@ async function bytesOf(value: StoredObject): Promise<Uint8Array> {
   return new Uint8Array(await new Response(value.body).arrayBuffer());
 }
 
-export class ObjectStoreImplLayered implements ObjectStore {
+class ObjectStoreImplLayered implements ObjectStore {
   private readonly objectExpiry = new Map<string, CachedObject>();
   private readonly listings = new Map<string, CachedListing>();
   private readonly maxCacheBytes: number;

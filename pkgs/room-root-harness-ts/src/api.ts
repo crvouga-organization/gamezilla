@@ -15,7 +15,7 @@ import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 import type { RoomCrashEvent } from './edge-faults';
 import type { RoomHarnessClient, RoomHarnessNode } from './handles';
 import type { RoomInvariantViolation } from './invariants';
-import type { HarnessRoomNetwork, RoomHarnessNet } from './network';
+import type { RoomHarnessNet } from './network';
 import type {
   NeverOptions,
   UntilPredicate,
@@ -29,11 +29,6 @@ export type RoomHarnessRuntimeDeps = {
   readonly timers: Timers;
   readonly rng: SeededRng;
   readonly createId: CreateId;
-};
-
-export type InjectedRoomHarnessPorts = {
-  readonly deps: RoomHarnessRuntimeDeps;
-  readonly network: HarnessRoomNetwork;
 };
 
 export type RoomHarnessRuntime<

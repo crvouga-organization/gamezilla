@@ -20,7 +20,7 @@ export const BILLING_SECOND_DEVICE = 'alice-phone';
 const SETTLE_STEP_MS = 5000;
 const SETTLE_STEPS = 3;
 
-export const BILLING_STIMULI = [
+const BILLING_STIMULI = [
   'subscribe',
   ...BILLING_OBSERVE_KINDS,
   'resubscribe',
@@ -120,7 +120,7 @@ export async function legalStimuli(
   ];
 }
 
-export async function settleBilling(s: ProductHarness): Promise<void> {
+async function settleBilling(s: ProductHarness): Promise<void> {
   await providerView(s);
   for (let i = 0; i < SETTLE_STEPS; i += 1) {
     await s.session.advanceTime(SETTLE_STEP_MS);

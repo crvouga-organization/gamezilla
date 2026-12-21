@@ -12,7 +12,7 @@ import {
 } from './board-view';
 import { metAlong, slides, takeable } from './sight';
 
-export type Target = { readonly piece: PieceSymbol; readonly square: Square };
+type Target = { readonly piece: PieceSymbol; readonly square: Square };
 
 export type Motif =
   | {

@@ -3,7 +3,7 @@ export const LAGGING_FRAME_MS = 50;
 export const MAIN_THREAD_FRAME_BINDING = '__reportMainThreadFrame';
 const MAIN_THREAD_FRAMES_GLOBAL = '__mainThreadFrames';
 
-export type FrameScript = {
+type FrameScript = {
   readonly invoker: string;
   readonly invokerType: string;
   readonly sourceURL: string;

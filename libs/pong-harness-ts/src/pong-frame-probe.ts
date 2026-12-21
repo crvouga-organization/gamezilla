@@ -187,7 +187,7 @@ async function createFramePong(session: Session, profile: PongFrameProfile) {
   };
 }
 
-export type PongFrames = Awaited<ReturnType<typeof createFramePong>>;
+type PongFrames = Awaited<ReturnType<typeof createFramePong>>;
 
 const REACTION_MS = 100;
 const PADDLE_REACH = 800 / 2 - 72 - 1;

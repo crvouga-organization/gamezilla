@@ -14,7 +14,7 @@ export const pressBoardKey = defineAction({
   name: 'pressBoardKey',
   act: sendBoardKey,
 });
-export const beginPreparedDrag = defineAction({
+const beginPreparedDrag = defineAction({
   name: 'beginPreparedDrag',
   act(w: BoardWorld, source: Square) {
     w.app.pointer('pointerdown', source);

@@ -17,7 +17,7 @@ import type { DecisionLayer } from '@pkgs/dmn-shared-ts/registry';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { scopedApplicationLayer } from './application';
 
-export const PERSON_INPUT = {
+const PERSON_INPUT = {
   relation: 'who they are to the person',
   common: 'they have a friend in common',
   private: 'the account is private',
@@ -44,7 +44,7 @@ function textInput(input: CaseInput, name: string): string | null {
   return typeof value === 'string' ? value : null;
 }
 
-export function personRelationOf(input: CaseInput): PersonRelation {
+function personRelationOf(input: CaseInput): PersonRelation {
   const relation = RELATIONS[textInput(input, PERSON_INPUT.relation) ?? ''];
   if (relation === undefined) {
     throw new Error('conformance: the case names no relation to the person');
@@ -63,7 +63,7 @@ function levelOf(words: string | null): string | null {
   return words.replaceAll(' ', '_');
 }
 
-export function personPrivacyOf(input: CaseInput) {
+function personPrivacyOf(input: CaseInput) {
   const audience = levelOf(textInput(input, PERSON_INPUT.audience));
   return {
     accountPrivate: textInput(input, PERSON_INPUT.private) === 'yes',
@@ -73,7 +73,7 @@ export function personPrivacyOf(input: CaseInput) {
   };
 }
 
-export function personCaseScope(
+function personCaseScope(
   input: CaseInput,
   section: ProfileSection
 ): AccessScope {

@@ -36,14 +36,14 @@ export type SqlClientWebArgs = {
   readonly backend: SqlClientWebBackend;
 };
 
-export const SQL_CLIENT_WEB_ARGS: SqlClientWebArgs = {
+const SQL_CLIENT_WEB_ARGS: SqlClientWebArgs = {
   tabCount: 2,
   poolCapacity: 6,
   schemaEpoch: 1,
   backend: 'web-harness-opfs',
 };
 
-export const arbSqlClientWebArgs = (): fc.Arbitrary<SqlClientWebArgs> =>
+const arbSqlClientWebArgs = (): fc.Arbitrary<SqlClientWebArgs> =>
   fc.record({
     tabCount: fc.integer({ min: 1, max: 3 }),
     poolCapacity: fc.constantFrom(2, 6),
@@ -53,10 +53,6 @@ export const arbSqlClientWebArgs = (): fc.Arbitrary<SqlClientWebArgs> =>
       'emulates-sqlite'
     ),
   });
-
-export function caps(s: SqlClientWebSurface): string[] {
-  return [...s.session.caps];
-}
 
 export function tabIdList(s: SqlClientWebSurface): string[] {
   return [...s.tabIds];
@@ -74,7 +70,7 @@ export async function ownerRows(
   return Object.fromEntries(await readToyRows(client));
 }
 
-export function openOwnerCount(s: SqlClientWebSurface): number {
+function openOwnerCount(s: SqlClientWebSurface): number {
   return [...boardOf(s).tabs.values()].filter((t) => t.open).length;
 }
 
@@ -103,7 +99,7 @@ export const connect = defineAction({
   },
 });
 
-export const disconnect = defineAction({
+const disconnect = defineAction({
   name: 'disconnect',
   enabled: (s: SqlClientWebSurface) => tabIdList(s).length > 0,
   weight: 3,
@@ -182,7 +178,7 @@ export const bumpEpoch = defineAction({
   },
 });
 
-export const inSync = defineProperty({
+const inSync = defineProperty({
   name: 'inSync',
   check: async (s: SqlClientWebSurface) => {
     const owners = openOwnerCount(s);

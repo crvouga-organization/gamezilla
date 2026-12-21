@@ -17,7 +17,7 @@ import type { Accessor } from 'solid-js';
 import type { SprintMode } from './puzzle-sprint';
 import type { PuzzleMoveWriting } from './use-puzzle-notation';
 
-export type PuzzlePlayCompanion = {
+type PuzzlePlayCompanion = {
   readonly prompt?: CompanionPrompt | undefined;
   readonly message: string;
   readonly mood?: CompanionMood | undefined;

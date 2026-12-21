@@ -84,8 +84,8 @@ export function windowTabKeyCommand(
     : withinWindow(group, panel, key);
 }
 
-export const WINDOW_RESIZE_STEP = 0.02;
-export const WINDOW_RESIZE_LARGE_STEP = 0.1;
+const WINDOW_RESIZE_STEP = 0.02;
+const WINDOW_RESIZE_LARGE_STEP = 0.1;
 
 export function windowSeparatorKeyCommand(
   separator: {

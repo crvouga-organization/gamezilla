@@ -124,7 +124,7 @@ async function shouldSkipFullReconcile(
   return { skip, kv };
 }
 
-export async function reconcileWorkloadIndexes(
+async function reconcileWorkloadIndexes(
   deps: ReconcilePostgresDeps,
   workload?: WorkloadManifest
 ): Promise<void> {

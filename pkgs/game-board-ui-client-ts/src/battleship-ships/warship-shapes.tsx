@@ -11,7 +11,6 @@ import {
 } from './hull-parts';
 
 export type { BattleshipShipClass, WarshipState };
-export { SHIP_LENGTHS };
 
 function CarrierArt(props: { readonly paint: ShipPaint }): JSX.Element {
   return (

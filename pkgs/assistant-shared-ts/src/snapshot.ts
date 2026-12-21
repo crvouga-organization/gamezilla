@@ -7,7 +7,7 @@ export type AssistantSnapshot = {
   readonly data: string;
 };
 
-export type SnapshotV1 = {
+type SnapshotV1 = {
   readonly v: 1;
   readonly signalSeq: number;
   readonly rng: SplitMix32State;

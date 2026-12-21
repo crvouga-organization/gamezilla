@@ -12,7 +12,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { controlIsEnabled } from '@pkgs/ui-testing-root-shared-ts/control-is-enabled';
 import { turnHarnessGameAt } from './harness-game-of';
 
-export const MATCHED_GAME_SETUP_BOARD = 'multiplayer-setup';
+const MATCHED_GAME_SETUP_BOARD = 'multiplayer-setup';
 const CHOOSE = 'multiplayer-setup-choose';
 
 const arranged = new WeakMap<ProductHarness, Map<string, string>>();

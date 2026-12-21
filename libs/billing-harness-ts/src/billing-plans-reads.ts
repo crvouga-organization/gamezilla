@@ -69,7 +69,7 @@ function dayOf(ms: number): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-export type FreeTrialShown = {
+type FreeTrialShown = {
   readonly endsOn: string | null;
   readonly daysLeft: number;
 };

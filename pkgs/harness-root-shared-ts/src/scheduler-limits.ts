@@ -50,7 +50,7 @@ function describeHeap(heap: readonly Task[]): string {
   return top.length > 0 ? top : '(none)';
 }
 
-export const MAX_DRAIN_STEPS = 100_000;
+const MAX_DRAIN_STEPS = 100_000;
 
 export type DrainBudget = { steps: number };
 

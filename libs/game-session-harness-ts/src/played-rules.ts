@@ -260,7 +260,7 @@ function dealtLegal(
 
 const SEPARATOR = '\n';
 
-export function dealtPosition(
+function dealtPosition(
   position: string,
   hidden: string,
   turn: GameSide

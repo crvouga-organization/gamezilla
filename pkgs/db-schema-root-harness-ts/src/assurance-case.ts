@@ -30,7 +30,7 @@ export const TEST_ROLES = [
   'unit',
 ] as const;
 
-export type TestRole = (typeof TEST_ROLES)[number];
+type TestRole = (typeof TEST_ROLES)[number];
 
 export type Evidence =
   | {
@@ -162,7 +162,7 @@ export function strongest(evidence: readonly Evidence[]): Classification {
   return present(STRENGTH[best], 'strongest classification');
 }
 
-export function leanTheorems(source: string): ReadonlySet<string> {
+function leanTheorems(source: string): ReadonlySet<string> {
   return new Set(
     [...source.matchAll(/^theorem\s+([A-Za-z0-9_.']+)/gm)].map((match) =>
       present(match[1], 'theorem name')
@@ -170,7 +170,7 @@ export function leanTheorems(source: string): ReadonlySet<string> {
   );
 }
 
-export function leanOpConstructors(source: string): readonly string[] {
+function leanOpConstructors(source: string): readonly string[] {
   const block =
     /inductive Op where\n([\s\S]*?)\n\nstructure/.exec(source)?.[1] ?? '';
   return [...block.matchAll(/^\s+\|\s+(\w+)/gm)].map((m) =>

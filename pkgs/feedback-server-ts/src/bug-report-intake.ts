@@ -23,7 +23,7 @@ import type {
 } from '@pkgs/feedback-shared-ts/types';
 import { isRecord } from './json-records';
 
-export const DAILY_BUG_REPORT_CEILING = 500;
+const DAILY_BUG_REPORT_CEILING = 500;
 
 export type IntakeOptions = {
   readonly requestScope?: object;

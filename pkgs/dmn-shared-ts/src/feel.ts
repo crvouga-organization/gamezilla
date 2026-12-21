@@ -344,7 +344,7 @@ function foldedResult<Node, Result>(
   return result;
 }
 
-export function foldTree<Node, Result>(
+function foldTree<Node, Result>(
   root: Node,
   childrenOf: (node: Node) => readonly Node[],
   combine: (node: Node, childResults: readonly Result[]) => Result

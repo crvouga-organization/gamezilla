@@ -77,8 +77,3 @@ export function nextRpcId(state: SqlClientWebState, prefix: string): string {
   state.rpcSeq += 1;
   return `${prefix}_${state.rpcSeq}`;
 }
-
-export function kvFingerprint(rows: ReadonlyMap<string, string>): string {
-  const pairs = [...rows].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  return JSON.stringify(pairs);
-}

@@ -1,5 +1,5 @@
 import { refreshActorConnection } from '@libs/harness-ts/actions';
-import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
+import { pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { readMutationFeedback } from '@libs/harness-ts/mutation-feedback-reads';
 import {
@@ -7,12 +7,8 @@ import {
   connectionMissing,
 } from '@libs/harness-ts/network-notices';
 import { HARNESS_PRIMARY_SERVER_ID } from '@libs/harness-ts/server-nodes';
-import { readSoundsOn } from '@libs/harness-ts/sounds-preference';
 import { stopSpace } from '@libs/spaces-harness-ts/space-actions';
 import { joinAcceptedOnServer } from '@libs/spaces-harness-ts/space-join-interruption';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { preferencePlace } from './preference-recovery';
-import { sharedChoiceCanBePutAside } from './shared-choice-continuity';
 
 export const setContinuityConnection = scenarioAction({
   name: 'setContinuityConnection',
@@ -108,29 +104,3 @@ export const answerContinuityChoice = scenarioAction({
     );
   },
 });
-
-export async function readContinuityChoice(
-  s: ProductHarness,
-  actor: string,
-  link: string
-) {
-  const ui = await actorUi(s, actor);
-  const feedback = await readMutationFeedback(s, actor, {
-    name: 'joinSpace',
-    scope: { spaceId: link.slice('/space/'.length) },
-  });
-  const open =
-    (await s.actors.get(actor)?.currentPath()) === link &&
-    feedback?.status !== 'confirmed';
-  return {
-    place: await preferencePlace(s, actor),
-    soundsOn: await readSoundsOn(s, actor),
-    choiceOpen: open,
-    choiceUnfinished: feedback?.status === 'pending',
-    choiceConfirmed: feedback?.status === 'confirmed',
-    connectionMissing: await ui
-      .get(Handles.statusConnectionMissing)
-      .isVisible(),
-    canPutAside: open && (await sharedChoiceCanBePutAside(s, actor)),
-  };
-}

@@ -1,5 +1,3 @@
-import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-
 export function resolveWebClientOrigin(apiBaseURL: string): string {
   const trimmed = apiBaseURL.trim().replace(/\/$/, '');
   const api = new URL(trimmed.includes('://') ? trimmed : `https://${trimmed}`);
@@ -10,22 +8,4 @@ export function resolveWebClientOrigin(apiBaseURL: string): string {
     return `${api.protocol}//www.${api.hostname.slice('api.'.length)}`;
   }
   return `${api.protocol}//www.${api.hostname}`;
-}
-
-export function absolutizeWebAppLocation(
-  location: string,
-  webClientOrigin: string
-): string {
-  const trimmed = location.trim();
-  if (trimmed.length === 0) return trimmed;
-  if (
-    trimmed.startsWith('http://') ||
-    trimmed.startsWith('https://') ||
-    trimmed.startsWith(`${PRODUCT.external.deepLinkScheme}:`) ||
-    trimmed.startsWith('exp:')
-  ) {
-    return trimmed;
-  }
-  if (!trimmed.startsWith('/')) return trimmed;
-  return `${webClientOrigin.replace(/\/$/, '')}${trimmed}`;
 }

@@ -20,7 +20,7 @@ function srgbToLinear(channel: number): number {
   return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
 }
 
-export function relativeLuminance(rgb: Rgb): number {
+function relativeLuminance(rgb: Rgb): number {
   return (
     0.2126 * srgbToLinear(rgb[0]) +
     0.7152 * srgbToLinear(rgb[1]) +

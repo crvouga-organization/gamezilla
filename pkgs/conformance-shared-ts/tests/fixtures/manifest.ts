@@ -7,7 +7,7 @@ import { isRecord } from '@pkgs/conformance-shared-ts/records';
 
 export type ManifestObject = Record<string, unknown>;
 
-export function validManifest(): ManifestObject {
+function validManifest(): ManifestObject {
   return {
     product: {
       contexts: ['spaces', 'chess'],

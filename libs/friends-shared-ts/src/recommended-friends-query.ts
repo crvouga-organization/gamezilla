@@ -2,9 +2,9 @@ import { userWritten } from '@libs/moderation-shared-ts/user-written';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import * as z from 'zod';
 
-export const RECOMMENDED_FRIENDS_LIMIT = 12;
+const RECOMMENDED_FRIENDS_LIMIT = 12;
 
-export const friendRecommendationReasonSchema = z.object({
+const friendRecommendationReasonSchema = z.object({
   code: z.enum([
     'mutual_friends',
     'played_together',
@@ -23,7 +23,7 @@ export type FriendRecommendationReason = z.infer<
   typeof friendRecommendationReasonSchema
 >;
 
-export const recommendedFriendSchema = z.object({
+const recommendedFriendSchema = z.object({
   userId: z.string().min(1),
   username: userWritten('username').nullable(),
   avatarConfig: z.unknown().nullable(),
@@ -35,7 +35,7 @@ export const recommendedFriendSchema = z.object({
 
 export type RecommendedFriend = z.infer<typeof recommendedFriendSchema>;
 
-export const recommendedFriendsResultSchema = z.object({
+const recommendedFriendsResultSchema = z.object({
   recommendations: z
     .array(recommendedFriendSchema)
     .max(RECOMMENDED_FRIENDS_LIMIT),
@@ -62,7 +62,3 @@ export const recommendedFriends = defineQuery({
   ],
   result: recommendedFriendsResultSchema,
 });
-
-export type RecommendedFriendsResult = z.infer<
-  typeof recommendedFriendsResultSchema
->;

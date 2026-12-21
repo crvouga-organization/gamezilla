@@ -14,7 +14,7 @@ function typedInto(control: Element): boolean {
   );
 }
 
-export function choiceText(target: EventTarget | null): string | null {
+function choiceText(target: EventTarget | null): string | null {
   if (!(target instanceof Element) || target.closest(PRIVATE)) return null;
   const control = target.closest(CONTROL);
   if (!control) return null;

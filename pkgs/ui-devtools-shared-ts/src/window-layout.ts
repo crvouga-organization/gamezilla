@@ -64,12 +64,6 @@ export type WindowLayoutCommand =
 
 export const WINDOW_MIN_SHARE = 0.1;
 
-export const EMPTY_WINDOW_LAYOUT: WindowLayout = {
-  root: null,
-  focused: null,
-  maximized: null,
-};
-
 export function sumSizes(sizes: readonly number[]): number {
   return sizes.reduce((total, size) => total + size, 0);
 }

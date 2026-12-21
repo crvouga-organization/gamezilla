@@ -59,14 +59,14 @@ export const tick = defineAction({
   },
 });
 
-export const tickAll = defineAction({
+const tickAll = defineAction({
   name: 'tickAll',
   act: async (s: MatchmakingHarness) => {
     s.last.tickAll = [...(await s.tickAll({ maxPassesPerPartition: 2 }))];
   },
 });
 
-export const tickAllWith = defineAction({
+const tickAllWith = defineAction({
   name: 'tickAllWith',
   pool: false,
   act: async (s: MatchmakingHarness, opts: TickOptions) => {
@@ -74,7 +74,7 @@ export const tickAllWith = defineAction({
   },
 });
 
-export const stepTime = defineAction({
+const stepTime = defineAction({
   name: 'stepTime',
   enabled: (s: MatchmakingHarness) => caps(s).includes('virtualTime'),
   sample: () => gen(fc.tuple(fc.integer({ min: 0, max: 5_000 }))),
@@ -101,7 +101,7 @@ export const updateFormulas = defineAction({
   },
 });
 
-export const addReplica = defineAction({
+const addReplica = defineAction({
   name: 'addReplica',
   pool: false,
   act: async (s: MatchmakingHarness, on: { readonly id: string }) => {
@@ -109,14 +109,14 @@ export const addReplica = defineAction({
   },
 });
 
-export type JoinsDuringTickSpec = {
+type JoinsDuringTickSpec = {
   readonly tickReplicaId: string;
   readonly tickOpts?: TickOptions;
   readonly joins: readonly JoinSpec[];
   readonly gapMs?: number;
 };
 
-export const joinsDuringTick = defineAction({
+const joinsDuringTick = defineAction({
   name: 'joinsDuringTick',
   pool: false,
   act: async (s: MatchmakingHarness, plan: JoinsDuringTickSpec) => {

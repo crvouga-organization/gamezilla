@@ -40,7 +40,7 @@ export const LIGHT_CYCLES_PROFILE_WORKLOAD = Object.freeze({
 const W = LIGHT_CYCLES_PROFILE_WORKLOAD;
 const AWAY = LIGHT_CYCLES_RIDERS.blue;
 
-export type ProfilePeer = {
+type ProfilePeer = {
   readonly id: string;
   readonly seat: LightCyclesSeat | null;
   readonly replica: SimulationReplica;

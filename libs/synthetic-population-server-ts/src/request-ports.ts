@@ -8,7 +8,7 @@ import { SYNTHETIC_POPULATION_TOPIC } from '@libs/synthetic-population-shared-ts
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
 
-export const SYNTHETIC_POPULATION_NOTIFIED_TABLES = [
+const SYNTHETIC_POPULATION_NOTIFIED_TABLES = [
   'population_commands',
   'population_config',
   'population_events',

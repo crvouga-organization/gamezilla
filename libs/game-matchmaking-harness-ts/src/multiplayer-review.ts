@@ -7,7 +7,7 @@ import {
 } from './multiplayer-places';
 import { MAX_SHOWN_PLIES } from './multiplayer-ply-limit';
 
-export type NearestMultiplayerSeat = {
+type NearestMultiplayerSeat = {
   readonly opponent: string | null;
   readonly clock: 'white' | 'black' | null;
 };

@@ -95,7 +95,7 @@ function stepCodeState(ch: string, next: string): CommentStep {
   return { emit: ch, nextState: { mode: 'code' } };
 }
 
-export function stripJsComments(code: string): string {
+function stripJsComments(code: string): string {
   let out = '';
   let state: CommentScanState = { mode: 'code' };
   for (let i = 0; i < code.length; i += 1) {

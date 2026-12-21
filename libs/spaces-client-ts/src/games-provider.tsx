@@ -1,25 +1,18 @@
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, untrack } from 'solid-js';
-import type {
-  DeferredGameRegistry,
-  GameRegistry,
-  GameRegistrySource,
-} from './game-registry-source';
+import type { GameRegistry, GameRegistrySource } from './game-registry-source';
 import {
   createDeferredGameRegistry,
   EnsureGamesLoadedContext,
   isDeferredGameRegistry,
-  useEnsureGamesLoaded,
 } from './game-registry-source';
 import { GamesBootstrapFromPlugins } from './games-bootstrap-from-plugins';
 
 export {
   createDeferredGameRegistry,
-  type DeferredGameRegistry,
   type GameRegistry,
   type GameRegistrySource,
   isDeferredGameRegistry,
-  useEnsureGamesLoaded,
 };
 
 /** The composition root supplies the registry eagerly or via a deferred loader. */

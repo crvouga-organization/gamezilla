@@ -6,11 +6,11 @@ export const QUOTA_WINDOWS = [
   'lifetime',
 ] as const;
 
-export type QuotaWindow = (typeof QUOTA_WINDOWS)[number];
+type QuotaWindow = (typeof QUOTA_WINDOWS)[number];
 
 export const RESET_BOUNDARIES = ['utcMidnight', 'userLocalMidnight'] as const;
 
-export type ResetBoundary = (typeof RESET_BOUNDARIES)[number];
+type ResetBoundary = (typeof RESET_BOUNDARIES)[number];
 
 export type QuotaGrant = {
   readonly limit: number | null;

@@ -33,9 +33,9 @@ export type StackPlan = {
 export const STACK_WORKERS = 2;
 export const RUN_OVERHEAD_SECONDS = 30;
 export const SHARD_SECONDS = 1440;
-export const UNMEASURED_SECONDS_PER_WEIGHT = 120;
+const UNMEASURED_SECONDS_PER_WEIGHT = 120;
 
-export const STACK_SECONDS_PER_WEIGHT: Readonly<Record<string, number>> = {
+const STACK_SECONDS_PER_WEIGHT: Readonly<Record<string, number>> = {
   'apps/product-ts': 60,
   'libs/battleship-harness-ts': 75,
   'libs/billing-harness-ts': 30,

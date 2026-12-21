@@ -16,7 +16,7 @@ export type FeatureFlagContext = {
   readonly overrides?: FeatureFlagOverrides;
 };
 
-export type FeatureFlagReason =
+type FeatureFlagReason =
   | 'unknown'
   | 'killed'
   | 'override'
@@ -49,8 +49,6 @@ export const FEATURE_FLAGS = {
     killed: false,
   },
 } as const satisfies Readonly<Record<string, FeatureFlagDefinition>>;
-
-export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;
 
 export function parseFlagRecord(value: unknown): FeatureFlagOverrides {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {

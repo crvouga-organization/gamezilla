@@ -19,12 +19,7 @@ import { spaceDataSet, useSpacePersonWords } from '../space-types';
 import styles from './space-people-row.module.css';
 import { SpacePersonBadges } from './space-person-badges';
 
-export {
-  type SpacePersonWords,
-  useSpacePersonWords,
-} from '../space-types';
-
-export type SpacePersonCellProps = {
+type SpacePersonCellProps = {
   person: SpacePerson;
   phase: SpacePhase;
   /** The data line: a game's setup data out of game. */
@@ -113,7 +108,7 @@ function cellText(
  * button's accessible name and tooltip say every badge in words; pressing
  * it opens that entry's actions (`SpacePersonMenu`) against the avatar.
  */
-export function SpacePersonCell(props: SpacePersonCellProps): JSX.Element {
+function SpacePersonCell(props: SpacePersonCellProps): JSX.Element {
   const words = useSpacePersonWords();
   const turn = () => props.phase === 'inGame' && props.seat?.turn === true;
   const status = () => (turn() ? 'turn' : props.person.status);

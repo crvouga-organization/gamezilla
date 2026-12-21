@@ -1,4 +1,4 @@
-export type ProviderBehavior =
+type ProviderBehavior =
   | 'ok'
   | 'reject'
   | 'rate_limit'
@@ -19,7 +19,7 @@ export class ProviderError extends Error {
   }
 }
 
-export type ProviderCall =
+type ProviderCall =
   | 'changePlan'
   | 'startCheckout'
   | 'createCustomer'
@@ -27,7 +27,7 @@ export type ProviderCall =
   | 'readSummary'
   | 'findEffect';
 
-export type ProviderEffect = {
+type ProviderEffect = {
   readonly call: ProviderCall;
   readonly idempotencyKey: string;
   readonly atMs: number;
@@ -39,7 +39,7 @@ export type ProviderEvent = {
   readonly version: number;
 };
 
-export type ProviderSummary = {
+type ProviderSummary = {
   readonly planId: string;
   readonly version: number;
 };

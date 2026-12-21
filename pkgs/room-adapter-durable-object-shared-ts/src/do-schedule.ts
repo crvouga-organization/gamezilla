@@ -84,7 +84,7 @@ export class DoAlarmHub {
   }
 }
 
-export function createDoScheduleWakePort(args: {
+function createDoScheduleWakePort(args: {
   readonly hub: DoAlarmHub;
   readonly moduleName: string;
 }): ScheduleWakePort {
@@ -93,7 +93,7 @@ export function createDoScheduleWakePort(args: {
   };
 }
 
-export async function loadPendingSchedules(
+async function loadPendingSchedules(
   storage: DurableObjectKvStorage,
   moduleName: RoomModuleName
 ): Promise<PendingSchedule[]> {
@@ -122,7 +122,7 @@ export async function persistScheduleUpsert(
   });
 }
 
-export async function persistScheduleCancel(
+async function persistScheduleCancel(
   storage: DurableObjectKvStorage,
   moduleName: RoomModuleName,
   id: string
@@ -131,7 +131,7 @@ export async function persistScheduleCancel(
   await storage.delete(scheduleKey(ns, id));
 }
 
-export function createPersistingScheduleEffectHandler(args: {
+function createPersistingScheduleEffectHandler(args: {
   readonly storage: DurableObjectKvStorage;
   readonly moduleName: RoomModuleName;
   readonly runtime: ScheduleRuntime;

@@ -1,5 +1,4 @@
 import { SCHEMA_EPOCH } from '@pkgs/sync-engine-client-ts/local-schema';
-import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
 import {
   exampleLocalSchemaExtraColumn,
   exampleLocalSchemaExtraTable,
@@ -54,24 +53,6 @@ export function exampleRestartOptsForVariant(
       };
     case 'epochBump':
       return { ...preserve, schemaEpoch: SCHEMA_EPOCH + 1 };
-    default: {
-      const _exhaustive: never = variant;
-      return _exhaustive;
-    }
-  }
-}
-
-export function exampleSchemaForVariant(
-  variant: ExampleSchemaVariant
-): LocalDomainSchema | undefined {
-  switch (variant) {
-    case 'baseline':
-    case 'epochBump':
-      return undefined;
-    case 'extraColumn':
-      return exampleLocalSchemaExtraColumn;
-    case 'extraTable':
-      return exampleLocalSchemaExtraTable;
     default: {
       const _exhaustive: never = variant;
       return _exhaustive;

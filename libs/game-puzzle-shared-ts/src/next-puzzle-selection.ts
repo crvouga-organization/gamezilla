@@ -34,7 +34,7 @@ export const PUZZLE_MIN_PLAYS = 5;
 export const PUZZLE_CANDIDATE_LIMIT = 50;
 export const PUZZLE_CANDIDATE_MAX_OFFSET = 150;
 
-export function hashSeed(s: string): number {
+function hashSeed(s: string): number {
   let h = 0;
   for (let i = 0; i < s.length; i += 1) {
     h = (h * 31 + s.charCodeAt(i)) | 0;
@@ -57,62 +57,6 @@ export type BuildPuzzleFilterArgs = {
   readonly currentPuzzleId: string | null;
 };
 
-function buildHistoryCondition(
-  ownerId: string,
-  historyFilter: PuzzleFeedHistoryFilter
-): SqlFragment | null {
-  if (ownerId.length === 0 || historyFilter === 'any') return null;
-  if (historyFilter === 'neverSeen') {
-    return sql<void>`
-      id NOT IN (
-        SELECT puzzle_id
-        FROM chess_puzzle_interactions
-        WHERE owner_id = ${ownerId}
-      )
-    `;
-  }
-  if (historyFilter === 'seen') {
-    return sql<void>`
-      id IN (
-        SELECT puzzle_id
-        FROM chess_puzzle_interactions
-        WHERE owner_id = ${ownerId}
-      )
-    `;
-  }
-  return sql<void>`
-    id IN (
-      SELECT failed_try.puzzle_id
-      FROM chess_puzzle_interactions AS failed_try
-      WHERE failed_try.owner_id = ${ownerId}
-        AND failed_try.kind = ${PUZZLE_INTERACTION_KIND.failed}
-        AND NOT EXISTS (
-          SELECT 1
-          FROM chess_puzzle_interactions AS earlier
-          WHERE earlier.owner_id = failed_try.owner_id
-            AND earlier.puzzle_id = failed_try.puzzle_id
-            AND earlier.kind IN (
-              ${PUZZLE_INTERACTION_KIND.solved},
-              ${PUZZLE_INTERACTION_KIND.failed},
-              ${PUZZLE_INTERACTION_KIND.abandoned}
-            )
-            AND (
-              earlier.activity_order < failed_try.activity_order
-              OR (
-                earlier.activity_order = failed_try.activity_order
-                AND earlier."at" < failed_try."at"
-              )
-              OR (
-                earlier.activity_order = failed_try.activity_order
-                AND earlier."at" = failed_try."at"
-                AND earlier.id < failed_try.id
-              )
-            )
-        )
-    )
-  `;
-}
-
 function buildThemeCondition(themes: readonly string[]): SqlFragment | null {
   if (themes.length === 0) return null;
   const motifs = themes
@@ -127,37 +71,6 @@ function buildThemeCondition(themes: readonly string[]): SqlFragment | null {
   if (!tags.length) return sql<void>`(${join(motifs, ' OR ')})`;
   if (!motifs.length) return sql<void>`(${join(tags, ' OR ')})`;
   return sql<void>`((${join(motifs, ' OR ')}) AND (${join(tags, ' OR ')}))`;
-}
-
-function qualityConditions(): SqlFragment[] {
-  return [
-    sql<void>`popularity >= ${PUZZLE_MIN_POPULARITY}`,
-    sql<void>`nb_plays >= ${PUZZLE_MIN_PLAYS}`,
-  ];
-}
-
-export function buildPuzzleFilterConditions(
-  args: BuildPuzzleFilterArgs
-): SqlFragment[] {
-  const conditions: SqlFragment[] = [
-    sql<void>`deleted_at IS NULL`,
-    puzzleNamespaceCondition(args.namespace),
-    ...qualityConditions(),
-  ];
-  if (args.halfWindow !== null) {
-    conditions.push(
-      sql<void>`rating >= ${Math.max(0, args.rating - args.halfWindow)}`,
-      sql<void>`rating <= ${args.rating + args.halfWindow}`
-    );
-  }
-  const history = buildHistoryCondition(args.ownerId, args.historyFilter);
-  if (history !== null) conditions.push(history);
-  const themes = buildThemeCondition(args.themes);
-  if (themes !== null) conditions.push(themes);
-  if (args.currentPuzzleId !== null && args.currentPuzzleId.length > 0) {
-    conditions.push(sql<void>`id != ${args.currentPuzzleId}`);
-  }
-  return conditions;
 }
 
 function themeAnd(themes: readonly string[]) {
@@ -410,7 +323,7 @@ export function pickPuzzleIdFromPool(args: {
 }
 
 export const DEFAULT_PUZZLE_RATING = PUZZLE_RATING_DEFAULT;
-export const PUZZLE_PREFERRED_BAND = 50;
+const PUZZLE_PREFERRED_BAND = 50;
 
 export type PuzzleCandidateQueryResult = {
   readonly rows: readonly PuzzleCandidateRow[];

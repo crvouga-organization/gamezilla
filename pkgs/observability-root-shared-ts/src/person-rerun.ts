@@ -10,7 +10,7 @@ export type RerunQuestion = {
   readonly windowMs: number;
 };
 
-export function windowText(windowMs: number): string {
+function windowText(windowMs: number): string {
   if (windowMs % HOUR_MS === 0) return `${windowMs / HOUR_MS}h`;
   return `${Math.max(1, Math.round(windowMs / MINUTE_MS))}m`;
 }

@@ -2,14 +2,14 @@ import type { AppleProvider } from './apple-oauth';
 import { isRecordLike } from './json-record';
 import { claimString } from './provider-identity';
 
-export const APPLE_NOTIFICATION_TYPES = [
+const APPLE_NOTIFICATION_TYPES = [
   'consent-revoked',
   'account-delete',
   'email-disabled',
   'email-enabled',
 ] as const;
 
-export type AppleNotificationType = (typeof APPLE_NOTIFICATION_TYPES)[number];
+type AppleNotificationType = (typeof APPLE_NOTIFICATION_TYPES)[number];
 
 export type AppleNotification = {
   readonly jti: string;

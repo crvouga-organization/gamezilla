@@ -13,13 +13,13 @@ import { SYNC_POOL_ACTIONS } from './sync-actions';
 import { partitioned, pending } from './sync-observations';
 import { SYNC_PROPERTY_DEFS } from './sync-properties';
 
-export const EXAMPLE_DST_FAULTS_HOST = 'virtual-dst-faults';
+const EXAMPLE_DST_FAULTS_HOST = 'virtual-dst-faults';
 
 export function faultProfileRuntime(name: string): string {
   return `virtual-profile-${name}`;
 }
 
-export const EXAMPLE_DEFAULT_ARGS: SyncArgs = {
+const EXAMPLE_DEFAULT_ARGS: SyncArgs = {
   rowImageFanout: true,
   liveResendOnReconnect: false,
   bufferOutboundLive: false,
@@ -56,7 +56,3 @@ export const exampleSystem = defineSystem<SyncHarness, SyncArgs>({
     ),
   ],
 });
-
-export const EXAMPLE_LARGE_CATALOG_ARGS: Partial<SyncArgs> = {
-  sessionQuery: { name: 'notesLargeAll', params: {} },
-};

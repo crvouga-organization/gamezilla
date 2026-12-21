@@ -64,7 +64,7 @@ function nameOf(element: Element): string {
   return `${id} "${element.textContent.trim().slice(0, 40)}"`;
 }
 
-export function assertNothingBelow(wait: Element): void {
+function assertNothingBelow(wait: Element): void {
   if (process.env.NODE_ENV === 'production') return;
   const check: ReturnType<typeof hotAssert> = hotAssert();
   if (!check.isEnabled()) return;
@@ -90,7 +90,7 @@ export type LoadingStateProps = {
   dataSet?: ComponentDataSet | undefined;
 };
 
-export function loadingStateSpinnerSize(
+function loadingStateSpinnerSize(
   variant: StateBlockVariant | undefined
 ): NonNullable<SpinnerProps['size']> {
   return (variant ?? 'fill') === 'fill' ? 'lg' : 'md';

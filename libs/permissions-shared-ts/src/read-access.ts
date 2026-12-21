@@ -240,7 +240,7 @@ function subscriptionBucketFor(
   return fresh.byAccount;
 }
 
-export function rememberAccountSubscriptionRows(
+function rememberAccountSubscriptionRows(
   db: object,
   accountId: string,
   promise: Promise<readonly Row[]>

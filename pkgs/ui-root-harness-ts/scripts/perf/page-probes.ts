@@ -9,7 +9,7 @@ export type RecordedEventTiming = {
   readonly target: string;
 };
 
-export type RecordedLoafScript = {
+type RecordedLoafScript = {
   readonly invoker: string;
   readonly invokerType: string;
   readonly sourceURL: string;

@@ -11,10 +11,10 @@ export const ACTOR_IDS = {
   Cedar: 'cedar',
 } as const;
 
-export type ActorName = keyof typeof ACTOR_IDS;
+type ActorName = keyof typeof ACTOR_IDS;
 export type Actor = (typeof ACTOR_IDS)[ActorName];
 
-export const PUZZLE_POSITIONS = {
+const PUZZLE_POSITIONS = {
   'the start': 'start',
   'the start of the puzzle': 'start',
   'the end of the line': 'end',
@@ -34,7 +34,7 @@ function lookupTable<Value>(
 
 const actorByName = lookupTable(ACTOR_IDS);
 
-export function actorId(name: string): Actor {
+function actorId(name: string): Actor {
   const id = actorByName(name);
   if (id === undefined) {
     throw new Error(
@@ -44,7 +44,7 @@ export function actorId(name: string): Actor {
   return id;
 }
 
-export const PUZZLE_FINISHES = {
+const PUZZLE_FINISHES = {
   'solving it cleanly': 'clean',
   'taking a hint, then solving it': 'hintThenSolve',
   'playing a wrong move, retrying, then solving it': 'wrongRetrySolve',
@@ -58,13 +58,13 @@ export type PuzzleFinishName =
 const finishByText = lookupTable(PUZZLE_FINISHES);
 const puzzlePositionByText = lookupTable(PUZZLE_POSITIONS);
 
-export function puzzleFinish(text: string): PuzzleFinishName {
+function puzzleFinish(text: string): PuzzleFinishName {
   const finish = finishByText(text);
   if (finish === undefined) throw new Error(`no way to finish by "${text}"`);
   return finish;
 }
 
-export const HEARTS_SEATS = {
+const HEARTS_SEATS = {
   South: 'white',
   West: 'black',
   North: 'red',

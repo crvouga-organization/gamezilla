@@ -237,10 +237,6 @@ export function quintEqual(a: unknown, b: unknown): boolean {
   return renderQuint(a) === renderQuint(b);
 }
 
-export function variant(tag: string, value: QuintValue = []): QuintValue {
-  return { tag, value };
-}
-
 export type ItfState = {
   readonly action: string;
   readonly picks: Readonly<Record<string, QuintValue>>;

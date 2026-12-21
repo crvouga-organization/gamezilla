@@ -36,7 +36,7 @@ export interface Logger {
   child(bindings: Record<string, unknown>): Logger;
 }
 
-export type LogSink = {
+type LogSink = {
   debug(payload: string): void;
   info(payload: string): void;
   warn(payload: string): void;

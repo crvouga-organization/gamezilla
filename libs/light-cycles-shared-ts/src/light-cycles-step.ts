@@ -260,7 +260,7 @@ export function createLightCyclesStep(
 
 type Moving = Pick<LightCyclesState, 'phase' | 'phaseTick' | 'glide'>;
 
-export function lightCyclesTicksSinceMove(
+function lightCyclesTicksSinceMove(
   state: Moving,
   movementTicks: number
 ): number | null {

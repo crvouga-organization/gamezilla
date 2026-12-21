@@ -18,9 +18,6 @@ export type HarnessPanelRef = {
   readonly title: string;
 };
 
-export const HARNESS_BALANCER_PANEL = 'lb';
-export const HARNESS_PUBSUB_PANEL = 'events';
-
 export function harnessPanelId(
   kind: 'client' | 'server' | 'room',
   node: string

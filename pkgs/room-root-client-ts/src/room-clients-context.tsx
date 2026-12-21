@@ -28,7 +28,7 @@ export type AnyRoomClient = RoomReadable<
   RoomEvent
 >;
 
-export type RoomClientRegistry = ReadonlyMap<string, AnyRoomClient>;
+type RoomClientRegistry = ReadonlyMap<string, AnyRoomClient>;
 
 const EMPTY_REGISTRY: ReadonlyMap<string, AnyRoomClient> = new Map();
 
@@ -60,7 +60,7 @@ function resolveName(roomName: string | Accessor<string>): string {
   return typeof roomName === 'string' ? roomName : roomName();
 }
 
-export function useRoomFromRegistry(
+function useRoomFromRegistry(
   roomName: string | Accessor<string>
 ): Accessor<AnyRoomClient | null> {
   const registry = useContext(RoomClientsContext);

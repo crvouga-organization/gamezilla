@@ -9,7 +9,10 @@
       "entry": ["tests/walkthroughs/*-smoke.ts"]
     },
     "apps/product-api-ts": {
-      "entry": ["tests/cold-pubsub-game-plugins.fixture.ts"]
+      "entry": [
+        "tests/cold-options-fast-path.fixture.ts",
+        "tests/cold-pubsub-game-plugins.fixture.ts"
+      ]
     },
     "apps/product-ts": {
       "entry": [
@@ -22,8 +25,14 @@
       "vite": false,
       "entry": ["src/main.tsx", "vite.config.mts", "types/*.d.ts"]
     },
+    "libs/friends-harness-ts": {
+      "entry": ["tests/dmn/*.binding.ts"]
+    },
     "libs/game-puzzle-shared-ts": {
       "entry": ["tests/native-rating-drill.ts"]
+    },
+    "libs/games-harness-ts": {
+      "entry": ["tests/steps/index.ts", "tests/steps/*.steps.ts"]
     },
     "libs/harness-ts": {
       "entry": [
@@ -34,8 +43,20 @@
     "libs/observatory-harness-ts": {
       "entry": ["tests/steps/*.steps.ts"]
     },
+    "libs/pong-harness-ts": {
+      "entry": ["tests/steps/*.steps.ts"]
+    },
+    "libs/runtime-harness-ts": {
+      "entry": ["tests/steps/index.ts", "tests/steps/*.steps.ts"]
+    },
     "libs/runtime-server-ts": {
       "entry": ["tests/native-index-deadline.ts"]
+    },
+    "libs/sokoban-harness-ts": {
+      "entry": ["tests/steps/index.ts", "tests/steps/*.steps.ts"]
+    },
+    "libs/synthetic-population-harness-ts": {
+      "entry": ["tests/steps/*.steps.ts"]
     },
     "pkgs/db-schema-postgres-server-ts": {
       "entry": ["tests/native-postgres-drill.ts"]

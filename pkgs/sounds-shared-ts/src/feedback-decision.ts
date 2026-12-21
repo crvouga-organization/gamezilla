@@ -42,7 +42,7 @@ export type FeedbackContext = {
   readonly canPlayCues?: boolean | undefined;
 };
 
-export type FeedbackReason =
+type FeedbackReason =
   | 'played'
   | 'silent-event'
   | 'master-muted'
@@ -59,7 +59,7 @@ export type FeedbackReason =
   | 'collision-merged'
   | 'polyphony-cap';
 
-export type PlaybackCommand = {
+type PlaybackCommand = {
   readonly kind: 'play' | 'start-ambience';
   readonly event: FeedbackEventId;
   readonly soundId: SoundId;
@@ -71,7 +71,7 @@ export type PlaybackCommand = {
   readonly loop: boolean;
 };
 
-export type ActiveVoice = {
+type ActiveVoice = {
   readonly soundId: SoundId;
   readonly bus: SoundBus;
   readonly priority: number;
@@ -99,8 +99,8 @@ export type FeedbackDecision = {
 
 export const MAX_ACTION_DEDUP_WINDOW = 256;
 export const MAX_GLOBAL_VOICES = 6;
-export const COLLISION_MERGE_WINDOW_MS = 45;
-export const MIN_AUDIBLE_INTENSITY = 0.08;
+const COLLISION_MERGE_WINDOW_MS = 45;
+const MIN_AUDIBLE_INTENSITY = 0.08;
 
 const SUPPRESSED_ORIGINS: ReadonlySet<FeedbackOrigin> = new Set<FeedbackOrigin>(
   ['echo', 'hydrate', 'reconnect', 'rollback', 'seek']

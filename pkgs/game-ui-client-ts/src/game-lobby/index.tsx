@@ -18,7 +18,7 @@ import { createSignal, createUniqueId, For, Show } from 'solid-js';
 import { GameTile, useGameMotif } from '../game-tile/index';
 import styles from './game-lobby.module.css';
 
-export type GameModeFact = {
+type GameModeFact = {
   id: string;
   label: JSX.Element;
   value: JSX.Element;

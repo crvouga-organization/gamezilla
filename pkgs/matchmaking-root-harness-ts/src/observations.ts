@@ -90,14 +90,6 @@ export function privateStatus(
   return s.mm.status(ownerId, participantId);
 }
 
-export function currentOf(
-  s: MatchmakingHarness,
-  ownerId: string,
-  replicaId?: string
-) {
-  return mmOf(s, replicaId).current(ownerId);
-}
-
 export function replicaIds(s: MatchmakingHarness): string[] {
   return [...s.replicas.keys()];
 }
@@ -106,9 +98,7 @@ export function participantIds(s: MatchmakingHarness): Record<string, string> {
   return Object.fromEntries(s.refs);
 }
 
-export async function agreementViolations(
-  s: MatchmakingHarness
-): Promise<string[]> {
+async function agreementViolations(s: MatchmakingHarness): Promise<string[]> {
   try {
     await assertReplicaAgreement(s);
     return [];
@@ -137,17 +127,6 @@ export async function statusOf(
   return asJson(await mmOf(s, replicaId).status(ownerOf(s, id), id));
 }
 
-export async function statuses(
-  s: MatchmakingHarness,
-  replicaId?: string
-): Promise<Record<string, JsonValue>> {
-  const out: Record<string, JsonValue> = {};
-  for (const [ref, id] of s.refs) {
-    out[ref] = asJson(await mmOf(s, replicaId).status(ownerOf(s, id), id));
-  }
-  return out;
-}
-
 export async function statusAcrossReplicas(
   s: MatchmakingHarness,
   participantId: string
@@ -159,14 +138,6 @@ export async function statusAcrossReplicas(
     );
   }
   return out;
-}
-
-export function lastTick(s: MatchmakingHarness): JsonValue {
-  return asJson(s.last.tick);
-}
-
-export function lastTickAll(s: MatchmakingHarness): JsonValue {
-  return asJson(s.last.tickAll);
 }
 
 export function lastLeave(s: MatchmakingHarness, person: string): JsonValue {
@@ -183,37 +154,6 @@ export function lastUpdate(s: MatchmakingHarness, person: string): JsonValue {
 
 export function lastHttp(s: MatchmakingHarness): JsonValue {
   return asJson(s.last.http);
-}
-
-export async function matched(
-  s: MatchmakingHarness,
-  refs: readonly string[],
-  replicaId?: string
-): Promise<boolean> {
-  for (const ref of refs) {
-    const id = s.refs.get(ref);
-    if (id === undefined) continue;
-    const st = await mmOf(s, replicaId).status(ownerOf(s, id), id);
-    if (st?.status === 'matched') return true;
-  }
-  return false;
-}
-
-export async function matchFingerprint(s: MatchmakingHarness): Promise<string> {
-  const parts: string[] = [];
-  for (const id of s.refs.values()) {
-    const st = await s.mm.status(ownerOf(s, id), id);
-    if (st?.status !== 'matched') {
-      parts.push(`${id}:waiting`);
-      continue;
-    }
-    const peers = st.peers
-      .map((x) => x.participantId)
-      .sort()
-      .join(',');
-    parts.push(`${id}:${st.matchId}:${peers}`);
-  }
-  return parts.sort().join('|');
 }
 
 export const replicasAgree = defineProperty({

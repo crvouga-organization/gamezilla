@@ -110,15 +110,6 @@ export async function multiplayerRatingAt(
   );
 }
 
-export async function multiplayerDeviceViews(
-  s: ProductHarness,
-  actors: readonly string[]
-) {
-  const views = new Map<string, Awaited<ReturnType<typeof multiplayerView>>>();
-  for (const actor of actors) views.set(actor, await multiplayerView(s, actor));
-  return views;
-}
-
 export async function multiplayerText(
   s: ProductHarness,
   actor: string,

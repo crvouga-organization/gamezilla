@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import type { LogicalColumnType } from './canonical-dump';
 
-export type LogicalColumn = {
+type LogicalColumn = {
   readonly name: string;
   readonly type: LogicalColumnType;
 };
@@ -130,16 +130,16 @@ const IDENT = fc
   .stringMatching(/^[a-z][a-z0-9_]{0,11}$/)
   .filter((s) => !RESERVED_IDENT.has(s));
 
-export const arbColumnType = (): fc.Arbitrary<LogicalColumnType> =>
+const arbColumnType = (): fc.Arbitrary<LogicalColumnType> =>
   fc.constantFrom(...COLUMN_TYPES);
 
-export const arbLogicalColumn = (): fc.Arbitrary<LogicalColumn> =>
+const arbLogicalColumn = (): fc.Arbitrary<LogicalColumn> =>
   fc.record({
     name: IDENT,
     type: arbColumnType(),
   });
 
-export const arbLogicalTable = (name: string): fc.Arbitrary<LogicalTable> =>
+const arbLogicalTable = (name: string): fc.Arbitrary<LogicalTable> =>
   fc
     .uniqueArray(arbLogicalColumn(), {
       minLength: 1,

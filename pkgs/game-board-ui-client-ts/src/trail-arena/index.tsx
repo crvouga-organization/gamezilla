@@ -36,15 +36,7 @@ import {
   type TrailRiderIndex,
 } from './types';
 
-export type {
-  TrailArenaProps,
-  TrailCrash,
-  TrailHeading,
-  TrailOverlay,
-  TrailRider,
-  TrailRiderIndex,
-  TrailSlot,
-} from './types';
+export type { TrailArenaProps, TrailOverlay, TrailRider } from './types';
 
 const WALL_ROOM = 0.3;
 

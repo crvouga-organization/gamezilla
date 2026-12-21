@@ -1,18 +1,14 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
 import { formatProposal } from './word-tiles-action';
-import {
-  bestExchangePlan,
-  leaveEquity,
-  rankMovesByEquity,
-} from './word-tiles-equity';
+import { bestExchangePlan, rankMovesByEquity } from './word-tiles-equity';
 import { parseHand } from './word-tiles-hidden';
 import type { Lexicon } from './word-tiles-lexicon';
 import { type GeneratedMove, generateMoves } from './word-tiles-moves';
 import type { WordTilesPosition } from './word-tiles-position';
 import { RULESET } from './word-tiles-ruleset';
 
-export const BOT_BUDGETS: Readonly<Record<BotDifficulty, number>> = {
+const BOT_BUDGETS: Readonly<Record<BotDifficulty, number>> = {
   easy: 5_000,
   medium: 40_000,
   hard: 300_000,
@@ -23,10 +19,6 @@ function pick<T>(items: readonly T[], random: () => number): T {
     items[Math.min(items.length - 1, Math.floor(random() * items.length))],
     'items[ Math.min(items.length - 1, Math.floor(random() * items.length)) ]'
   );
-}
-
-export function leavePenalty(rack: readonly number[]): number {
-  return -leaveEquity(rack);
 }
 
 function selectEasy(

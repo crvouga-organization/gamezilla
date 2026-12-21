@@ -18,20 +18,18 @@ import {
 } from './data-table-parts';
 
 export type {
-  DataTableAction,
   DataTableFilter,
-  DataTableFilterOption,
   DataTablePaging,
   DataTableSearch,
 } from './data-table-parts';
 
-export type DataTableFact = {
+type DataTableFact = {
   readonly label: string;
   readonly value: string;
   readonly testId?: string | undefined;
 };
 
-export type DataTableFailure = {
+type DataTableFailure = {
   readonly title: string;
   readonly onRetry: () => void;
   readonly asOf?: string | undefined;

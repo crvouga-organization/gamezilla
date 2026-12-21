@@ -11,7 +11,7 @@ import { netSet, restart } from './regression-random-faults-actions';
 import { requiredValue } from './required-value';
 import type { SyncHarness } from './scenario-system';
 
-export const MODEL_DEVICES = [
+const MODEL_DEVICES = [
   { id: 'phone', actorId: 'alice' },
   { id: 'laptop', actorId: 'bob' },
   { id: 'tablet', actorId: 'alice' },
@@ -19,19 +19,19 @@ export const MODEL_DEVICES = [
 
 export type ModelWrite = WorkloadStep & { readonly kind: 'append' | 'refused' };
 
-export type ConvergenceModel = {
+type ConvergenceModel = {
   readonly devices: readonly string[];
   readonly offline: Map<string, 'signal' | 'silent'>;
   readonly writes: ModelWrite[];
 };
 
-export type ConvergenceReal = {
+type ConvergenceReal = {
   readonly scenario: FaultScenario;
 };
 
 export type Cmd = fc.AsyncCommand<ConvergenceModel, ConvergenceReal>;
 
-export function deviceOf(model: ConvergenceModel, device: number): string {
+function deviceOf(model: ConvergenceModel, device: number): string {
   return requiredValue(
     model.devices[device % model.devices.length],
     'model device'
@@ -50,7 +50,7 @@ async function write(
   await performWorkloadStep(s, model.devices, step, { n, ledger });
 }
 
-export function writeCmd(step: ModelWrite): Cmd {
+function writeCmd(step: ModelWrite): Cmd {
   return {
     check: () => true,
     run: (m, r) => write(m, r, step),
@@ -176,7 +176,7 @@ export async function runConvergenceModel(args: {
   return { outcome, writes };
 }
 
-export async function runOnlineReference(args: {
+async function runOnlineReference(args: {
   readonly seed: number;
   readonly devices: number;
   readonly writes: readonly ModelWrite[];

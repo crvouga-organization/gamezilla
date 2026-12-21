@@ -1,6 +1,6 @@
 import type { LanguageInput, QuintSpecNames } from './glossary';
 
-export const EVENTS_MODULE = 'events';
+const EVENTS_MODULE = 'events';
 
 function exemptName(name: string, kind: string): boolean {
   if (name === 'init' || name === 'step') return true;

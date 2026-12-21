@@ -78,7 +78,7 @@ export const CAPABILITY_KEYS = {
   'run a game session on their device': PERMISSION.gameSessionRunLocal,
 } as const satisfies Readonly<Record<string, CatalogKey>>;
 
-export type CapabilityId = keyof typeof CAPABILITY_KEYS;
+type CapabilityId = keyof typeof CAPABILITY_KEYS;
 
 export function catalogKeys(): readonly CatalogKey[] {
   return [

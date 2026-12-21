@@ -7,7 +7,7 @@ export type FrameRematchReadiness = {
   readonly note: () => string | null;
 };
 
-export type FrameReadiness = {
+type FrameReadiness = {
   readonly label: string;
   readonly ready: boolean;
 };

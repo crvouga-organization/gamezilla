@@ -102,7 +102,7 @@ function teamRulesCheck(
   });
 }
 
-export function moderationPolicy(rules: readonly TeamRule[]) {
+function moderationPolicy(rules: readonly TeamRule[]) {
   return defineModerationPolicy<ContentKind>({
     username: {
       checks: [

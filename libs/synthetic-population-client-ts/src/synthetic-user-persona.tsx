@@ -28,20 +28,6 @@ function useFavoriteGames(): (persona: Persona) => string {
   return (persona) => persona.favoriteGames.map(gameName).join(', ');
 }
 
-export function usePersonaCaption(): (persona: Persona) => string {
-  const { t } = useLingui();
-  const skill = useSkillLabel();
-  const favoriteGames = useFavoriteGames();
-  return (persona) => {
-    const region = persona.homeRegion;
-    const level = skill(persona.skillLevel);
-    const games = favoriteGames(persona);
-    return persona.favoriteGames.length === 0
-      ? t`${region} · ${level}`
-      : t`${region} · ${level} · Favorite games: ${games}`;
-  };
-}
-
 function hour(value: number): string {
   return `${String(value).padStart(2, '0')}:00`;
 }

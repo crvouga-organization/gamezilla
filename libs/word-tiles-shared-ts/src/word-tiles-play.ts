@@ -23,7 +23,7 @@ export type PlayedAction = {
   readonly label: string;
 };
 
-export function endingAfter(
+function endingAfter(
   rackLeft: number,
   bagLeft: number,
   scoreless: number
@@ -32,7 +32,7 @@ export function endingAfter(
   return scoreless >= RULESET.scorelessTurnLimit ? 'scoreless' : null;
 }
 
-export function settledScores(
+function settledScores(
   scores: readonly number[],
   values: readonly number[],
   ending: WordTilesEnding,

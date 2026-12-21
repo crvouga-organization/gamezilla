@@ -4,14 +4,14 @@ import { Parser } from 'node-sql-parser/build/postgresql';
 
 export type SqlAstDialect = 'postgresql' | 'sqlite';
 
-export type ClassifiedWrite = {
+type ClassifiedWrite = {
   readonly kind: 'write';
   readonly table: string;
   readonly op: 'insert' | 'upsert' | 'update';
   readonly softDelete: boolean;
 };
 
-export type ClassifiedRead = {
+type ClassifiedRead = {
   readonly kind: 'read';
   readonly tables: readonly string[];
   readonly selectsStar: boolean;
@@ -410,8 +410,4 @@ export function selectSourceTables(
   const sorted = [...tables].sort();
   touchSourceTablesCache(text, sorted);
   return sorted;
-}
-
-export function hasReturningClause(query: Sql<unknown>): boolean {
-  return /\bRETURNING\b/i.test(query.sql);
 }

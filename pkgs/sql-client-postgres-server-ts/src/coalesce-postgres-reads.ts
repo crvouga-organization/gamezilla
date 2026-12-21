@@ -16,7 +16,7 @@ const UNSAFE_READ_CLAUSES =
 const PG_TIMESTAMPTZ_JSON_RE =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?[+-]\d{2}:\d{2}$/;
 
-export const DEFAULT_TIMESTAMP_COLUMNS: ReadonlySet<string> = new Set([
+const DEFAULT_TIMESTAMP_COLUMNS: ReadonlySet<string> = new Set([
   'created_at',
   'updated_at',
   'deleted_at',

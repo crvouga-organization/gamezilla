@@ -7,7 +7,7 @@ import type {
 import { contextMenuGroups } from './context-menu-items';
 import { describeSubject, readMenuTarget } from './feedback-subject';
 
-export type ContextMenuState = {
+type ContextMenuState = {
   readonly open: boolean;
   readonly at: ContextMenuPoint | null;
   readonly groups: readonly ContextMenuGroup[];

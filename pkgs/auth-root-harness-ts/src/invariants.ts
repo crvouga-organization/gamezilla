@@ -114,28 +114,3 @@ export async function authInvariantViolations(
     ...(await deviceSessions(surface)),
   ];
 }
-
-export async function assertAuthInvariants(
-  surface: AuthSurface
-): Promise<void> {
-  const violations = await authInvariantViolations(surface);
-  if (violations.length > 0) throw new Error(violations.join('\n'));
-}
-
-export async function authFingerprint(surface: AuthSurface): Promise<string> {
-  const store = requireStore(surface.store);
-  const users = await store.sql.query(
-    sql<{ id: string; email: string | null; name: string | null }>`
-      SELECT id, email, name FROM idp_users ORDER BY id`
-  );
-  const accounts = await identityRows(surface);
-  const sessions = await store.sql.query(
-    sql<{ user_id: string; token_hash: string }>`
-      SELECT user_id, token_hash FROM idp_sessions ORDER BY token_hash`
-  );
-  const bearers: string[] = [];
-  for (const [id, actor] of surface.clients) {
-    bearers.push(`${id}:${(await actor.bearerStore.read()) ?? ''}`);
-  }
-  return JSON.stringify({ users, accounts, sessions, bearers: bearers.sort() });
-}

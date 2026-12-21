@@ -87,7 +87,7 @@ function scrollBy(
   dispatchSettled(target, new Event('scroll', { bubbles: false }));
 }
 
-export function collectActorNodes(
+function collectActorNodes(
   document: Document,
   container: HTMLElement
 ): readonly Element[] {
@@ -101,7 +101,7 @@ export function collectActorNodes(
   return out;
 }
 
-export function snapshotActorHtml(
+function snapshotActorHtml(
   document: Document,
   container: HTMLElement | null,
   options?: SerializeDomHtmlOptions

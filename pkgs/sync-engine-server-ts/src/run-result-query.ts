@@ -28,7 +28,7 @@ import type {
 import { enforceResultSql, toRowQuery } from './enforce-query-sql';
 import { inSnapshot, type SnapshotDb } from './in-snapshot';
 
-export class ResultQueryContractViolation extends Error {
+class ResultQueryContractViolation extends Error {
   constructor(
     readonly queryName: string,
     detail: string
@@ -40,7 +40,7 @@ export class ResultQueryContractViolation extends Error {
 
 const PERIOD_RETRY_MS = 1000;
 
-export const DEFAULT_COMPOSE_TIMEOUT_MS = 8_000;
+const DEFAULT_COMPOSE_TIMEOUT_MS = 8_000;
 
 export type ComposedQueryEnv = {
   readonly external: ExternalReads;

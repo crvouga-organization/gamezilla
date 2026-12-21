@@ -86,7 +86,7 @@ async function seat(
   await configureGameSession(s, person, { operation: 'accept', side });
 }
 
-export async function playGameSessionMoves(
+async function playGameSessionMoves(
   s: ProductHarness,
   observer: string,
   seats: Readonly<

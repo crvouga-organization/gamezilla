@@ -65,7 +65,3 @@ export function exampleCatalogInsertSilentOp(
 ): ServerOp {
   return serverOp('insertCatalogNoteSilent', { noteId, body });
 }
-
-export function exampleSeedLargeCatalogOp(count: number): ServerOp {
-  return serverOp('seedLargeCatalogSilent', { count });
-}

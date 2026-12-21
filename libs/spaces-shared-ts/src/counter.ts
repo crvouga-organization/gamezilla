@@ -22,17 +22,14 @@ export const CounterRoomAttr = {
 
 export const counterCmdNs = createMessageNamespace('counter-cmd');
 export const Increment = counterCmdNs('increment', validateEmptyPayload);
-export const Decrement = counterCmdNs('decrement', validateEmptyPayload);
+const Decrement = counterCmdNs('decrement', validateEmptyPayload);
 
 export const counterEvtNs = createMessageNamespace('counter-evt');
 export const CounterIncremented = counterEvtNs(
   'incremented',
   validateEmptyPayload
 );
-export const CounterDecremented = counterEvtNs(
-  'decremented',
-  validateEmptyPayload
-);
+const CounterDecremented = counterEvtNs('decremented', validateEmptyPayload);
 
 function readCount(state: RoomState): number {
   return CounterRoomAttr.count.from(state);

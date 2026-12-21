@@ -7,7 +7,7 @@ import {
   WHITE_PROMOTION,
 } from './interaction-fixtures';
 
-export const PROMOTION_KINDS = {
+const PROMOTION_KINDS = {
   queen: 'q',
   rook: 'r',
   bishop: 'b',

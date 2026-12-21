@@ -7,7 +7,7 @@ import {
 
 export type { SyncLeasePort, SyncOwnerLease };
 
-export function syncOwnerLockName(dbName: string): string {
+function syncOwnerLockName(dbName: string): string {
   return `sync-owner:${dbName}`;
 }
 

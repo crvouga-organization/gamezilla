@@ -14,7 +14,7 @@ const REVIEW_NODES = 24_000;
 const REVIEW_DEPTH = 14;
 const SLOPE = 0.003_682_08;
 
-export function winningShare(score: number): number {
+function winningShare(score: number): number {
   return 1 / (1 + Math.exp(-SLOPE * score));
 }
 

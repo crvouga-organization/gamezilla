@@ -79,7 +79,7 @@ async function afterChange(
   await settlePlay(s, clientId);
 }
 
-export async function moveOnScreen(
+async function moveOnScreen(
   s: SokobanHarness,
   clientId: string,
   direction: SokobanDirection
@@ -121,7 +121,7 @@ async function travelOnScreen(
   await afterChange(s, clientId, before);
 }
 
-export async function restartOnScreen(
+async function restartOnScreen(
   s: SokobanHarness,
   clientId: string
 ): Promise<void> {

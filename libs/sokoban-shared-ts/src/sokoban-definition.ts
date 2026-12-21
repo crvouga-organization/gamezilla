@@ -84,7 +84,7 @@ export function decodeSokobanBoard(text: unknown): Validation<SokobanBoard> {
   return decodeJsonBoard(text);
 }
 
-export function sokobanGoalCount(board: SokobanBoard): number {
+function sokobanGoalCount(board: SokobanBoard): number {
   let goals = 0;
   for (const square of board.squares) if (square === 'goal') goals += 1;
   return goals;

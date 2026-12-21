@@ -13,7 +13,7 @@ export const POPULATION_REPLAY_DECISIONS_SHOWN = 30;
 
 const count = z.number().int().nonnegative();
 
-export const syntheticUserViewSchema = z.object({
+const syntheticUserViewSchema = z.object({
   id: z.string(),
   account_id: z.string().nullable(),
   username: z.string(),
@@ -39,7 +39,7 @@ export const syntheticUserDetailSchema = syntheticUserViewSchema.extend({
 });
 export type SyntheticUserDetail = z.infer<typeof syntheticUserDetailSchema>;
 
-export const syntheticPopulationEventViewSchema = z.object({
+const syntheticPopulationEventViewSchema = z.object({
   id: z.string(),
   user_id: z.string().nullable(),
   worker_id: z.string().nullable(),
@@ -54,7 +54,7 @@ export type SyntheticPopulationEventView = z.infer<
   typeof syntheticPopulationEventViewSchema
 >;
 
-export const syntheticWorkerViewSchema = z.object({
+const syntheticWorkerViewSchema = z.object({
   id: z.string(),
   application_version: z.string(),
   capacity: count,
@@ -98,9 +98,8 @@ export const syntheticUserEventsSchema = z.object({
     .array(syntheticPopulationEventViewSchema)
     .max(POPULATION_EVENTS_LIMIT),
 });
-export type SyntheticUserEvents = z.infer<typeof syntheticUserEventsSchema>;
 
-export const replayedDecisionSchema = z.object({
+const replayedDecisionSchema = z.object({
   eventId: z.string(),
   createdAt: z.string(),
   version: z.string().nullable(),

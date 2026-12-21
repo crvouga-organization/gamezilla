@@ -108,7 +108,7 @@ const CANONICALIZERS: Partial<Record<LogicalColumnType, Canonicalizer>> = {
   json: canonJson,
 };
 
-export function canonicalizeCell(
+function canonicalizeCell(
   value: unknown,
   columnType: LogicalColumnType
 ): SqlDumpValue {
@@ -122,7 +122,7 @@ export function canonicalizeCell(
   return canonicalizer(value) ?? encodeSqlDumpCell(value);
 }
 
-export function canonicalizeRow(
+function canonicalizeRow(
   row: Record<string, unknown>,
   columns: readonly {
     readonly name: string;

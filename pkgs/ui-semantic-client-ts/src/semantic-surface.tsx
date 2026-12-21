@@ -120,7 +120,7 @@ type Decision = Pick<
   consequence: 'change' | 'destructive';
 };
 
-export type ChangeRequest = Pick<
+type ChangeRequest = Pick<
   MutationModalProps,
   | 'title'
   | 'onClose'

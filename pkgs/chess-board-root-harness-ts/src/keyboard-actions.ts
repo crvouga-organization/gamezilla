@@ -14,7 +14,7 @@ export const focusBoardSquare = defineAction({
     w.app.focusSquare(square);
   },
 });
-export const enterBoardKeyboard = defineAction({
+const enterBoardKeyboard = defineAction({
   name: 'enterBoardKeyboard',
   act(w: BoardWorld) {
     const square = readFirstKeyboardSquare(w);
@@ -32,7 +32,7 @@ export const chooseKeyboardSquare = defineAction({
   act: (w: BoardWorld, key: 'Space' | 'Enter') =>
     sendBoardKey(w, key === 'Space' ? ' ' : key),
 });
-export const tapKeyboardCoordinates = defineAction({
+const tapKeyboardCoordinates = defineAction({
   name: 'tapKeyboardCoordinates',
   act: (w: BoardWorld, file: number, rank: number) =>
     w.app.tap(coordinateSquare(file, rank)),

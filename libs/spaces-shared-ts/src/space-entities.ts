@@ -38,7 +38,7 @@ export const SpaceAttr = {
     .indexed(),
 } as const;
 
-export const spaceUserNs = createAttrNamespace('space', 'user');
+const spaceUserNs = createAttrNamespace('space', 'user');
 
 export const SPACE_USER_ENTITY_TYPE = spaceUserNs.prefix;
 

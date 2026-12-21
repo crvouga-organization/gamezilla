@@ -10,7 +10,7 @@ import { clientIds, inSync } from './sync-observations';
 import type { LedgerWrite } from './write-ledger';
 import { ledgerViolations, statusViolations } from './write-ledger';
 
-export const HEAL_BUDGET_MS = 10 * 60_000;
+const HEAL_BUDGET_MS = 10 * 60_000;
 const HEAL_STEP_MS = 1_000;
 const HEAL_STEPS = HEAL_BUDGET_MS / HEAL_STEP_MS;
 

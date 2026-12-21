@@ -7,13 +7,7 @@ import {
   quoridorGoalDirection,
 } from './quoridor-config';
 
-export {
-  QUORIDOR_MODES,
-  QUORIDOR_SIZE,
-  type QuoridorBoardSize,
-  type QuoridorGoalDirection,
-  type QuoridorMode,
-} from './quoridor-config';
+export { type QuoridorBoardSize, type QuoridorMode } from './quoridor-config';
 
 export type QuoridorWall = {
   readonly x: number;

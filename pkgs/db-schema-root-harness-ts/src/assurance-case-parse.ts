@@ -11,7 +11,7 @@ import {
 } from './assurance-case';
 import { FORMAL_ROOT } from './toolchain';
 
-export const ASSURANCE_CASE_PATH = join(FORMAL_ROOT, 'assurance-case.json');
+const ASSURANCE_CASE_PATH = join(FORMAL_ROOT, 'assurance-case.json');
 
 type Fields = Readonly<Record<string, unknown>>;
 

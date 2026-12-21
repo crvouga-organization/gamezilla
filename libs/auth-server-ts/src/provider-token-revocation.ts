@@ -16,7 +16,7 @@ import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 
-export const releasedProviderToken = createMessageNamespace('auth')(
+const releasedProviderToken = createMessageNamespace('auth')(
   'released-provider-token',
   (p): p is ReleasedProviderToken =>
     isPlainRecord(p) &&
@@ -25,7 +25,7 @@ export const releasedProviderToken = createMessageNamespace('auth')(
     OAUTH_PROVIDER_IDS.some((id) => id === p['provider'])
 );
 
-export class ProviderTokenUnrevokedError extends Error {
+class ProviderTokenUnrevokedError extends Error {
   constructor(provider: string) {
     super(`${provider} could not be reached to revoke a released token`);
     this.name = 'ProviderTokenUnrevokedError';

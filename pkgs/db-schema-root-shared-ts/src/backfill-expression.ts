@@ -1,5 +1,6 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-export type BackfillFunction = 'coalesce' | 'trim' | 'lower' | 'upper';
+
+type BackfillFunction = 'coalesce' | 'trim' | 'lower' | 'upper';
 
 export type BackfillExpression =
   | { readonly kind: 'integer'; readonly value: number }
@@ -19,7 +20,7 @@ export type BackfillExpression =
 
 export type BackfillDialect = 'postgres' | 'sqlite';
 
-export const BACKFILL_FUNCTIONS: Readonly<
+const BACKFILL_FUNCTIONS: Readonly<
   Record<BackfillFunction, { readonly min: number; readonly max: number }>
 > = {
   coalesce: { min: 2, max: 8 },

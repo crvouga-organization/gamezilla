@@ -18,7 +18,7 @@ export type QueryBatchBody = {
   readonly queries: readonly QueryBatchItem[];
 };
 
-export type MutationBatchItem = {
+type MutationBatchItem = {
   readonly id: string;
   readonly name: string;
   readonly args: string;

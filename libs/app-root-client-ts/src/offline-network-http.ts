@@ -3,7 +3,7 @@ import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error
 import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
 import type { OfflineNetworkController } from './offline-network-controller';
 
-export const VOLUNTARY_OFFLINE_MESSAGE =
+const VOLUNTARY_OFFLINE_MESSAGE =
   'This app is working offline. Work online to use a connection.';
 
 export function offlineNetworkError(): HttpNetworkError {

@@ -47,7 +47,7 @@ export const BUTTON_SIZES: Record<ButtonSize, ButtonSizeSpec> = {
   },
 };
 
-export type ButtonLabels = {
+type ButtonLabels = {
   title: JSX.Element;
   loadingLabel?: JSX.Element | undefined;
 };
@@ -62,7 +62,7 @@ export type ButtonContentProps = {
   endIcon?: JSX.Element | undefined;
 };
 
-export function coalesceButtonLabel(
+function coalesceButtonLabel(
   label: JSX.Element | undefined,
   fallback: JSX.Element
 ): JSX.Element {
@@ -73,7 +73,7 @@ export function coalesceButtonLabel(
 
 const FACE = 'box max-w-full min-w-0 flex-row items-center justify-center';
 
-export function ButtonLabelText(props: { label: JSX.Element }): JSX.Element {
+function ButtonLabelText(props: { label: JSX.Element }): JSX.Element {
   return <p class="text textLabel controlLabel text-center">{props.label}</p>;
 }
 

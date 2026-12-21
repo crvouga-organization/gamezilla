@@ -268,7 +268,7 @@ export type SpaceShellChrome = {
   testIds?: SpaceShellTestIds | undefined;
 };
 
-export type SpaceBarProps = SpaceShellChrome & {
+type SpaceBarProps = SpaceShellChrome & {
   /** See `SpaceShellProps.nameAs`. */
   nameAs?: 'heading' | 'context' | undefined;
 };
@@ -600,7 +600,7 @@ function SpaceNameSettings(props: SpaceBarProps): JSX.Element {
  * change. Every control is one press: harnesses and people find each one
  * where it always is.
  */
-export function SpaceBar(props: SpaceBarProps): JSX.Element {
+function SpaceBar(props: SpaceBarProps): JSX.Element {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
   const mode = useLayoutMode();

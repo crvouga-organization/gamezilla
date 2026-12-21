@@ -36,7 +36,7 @@ export function expectRecord(value: unknown, path: string): object {
   throw shapeError(path, 'an object');
 }
 
-export function expectList(value: unknown, path: string): readonly unknown[] {
+function expectList(value: unknown, path: string): readonly unknown[] {
   if (Array.isArray(value)) return value;
   throw shapeError(path, 'an array');
 }

@@ -6,7 +6,7 @@ export const LIVE_FRAME_INTERVAL_MS = 1_000;
 export const LIVE_WATCH_LEASE_MS = 15_000;
 export const LIVE_FRAME_MAX_CHARS = 400_000;
 
-export const LIVE_PLACES = [
+const LIVE_PLACES = [
   'spaces',
   'space',
   'people-search',
@@ -22,7 +22,7 @@ export type LivePlace = z.infer<typeof livePlaceSchema>;
 
 export const liveSessionIdSchema = z.uuid();
 
-export const LIVE_ACTIVITIES = ['browsing', 'looking', 'playing'] as const;
+const LIVE_ACTIVITIES = ['browsing', 'looking', 'playing'] as const;
 export const liveActivitySchema = z.enum(LIVE_ACTIVITIES);
 export type LiveActivity = z.infer<typeof liveActivitySchema>;
 

@@ -130,7 +130,7 @@ export function Membership(
   );
 }
 
-export type Alternative<K extends string> = {
+type Alternative<K extends string> = {
   key: K;
   label: string;
   testid?: string | undefined;

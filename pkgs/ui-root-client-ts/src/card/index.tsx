@@ -2,9 +2,9 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import { dynamic, type JSX } from '@solidjs/web';
 
-export type CardElement = 'div' | 'section' | 'main' | 'article';
+type CardElement = 'div' | 'section' | 'main' | 'article';
 
-export type CardTone = 'default' | 'success';
+type CardTone = 'default' | 'success';
 
 export type CardProps = {
   children: JSX.Element;

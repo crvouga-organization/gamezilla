@@ -28,10 +28,7 @@ const STATE_KEYS = [
 const DIRECTION_KEYS = ['kind', 'direction'] as const;
 const TARGET_KEYS = ['kind', 'target'] as const;
 
-export function hasExactly(
-  value: unknown,
-  keys: readonly string[]
-): value is Fields {
+function hasExactly(value: unknown, keys: readonly string[]): value is Fields {
   if (value === null || typeof value !== 'object' || Array.isArray(value))
     return false;
   const own = Object.keys(value);

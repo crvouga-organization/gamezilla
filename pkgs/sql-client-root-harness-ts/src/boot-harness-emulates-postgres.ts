@@ -13,7 +13,7 @@ import type { Pool } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 
-export const HARNESS_EMULATES_POSTGRES_SEED_VERSION = 3;
+const HARNESS_EMULATES_POSTGRES_SEED_VERSION = 3;
 
 export type HarnessEmulatesPostgresMigrateHandle = {
   readonly sqlClient: SqlClient;

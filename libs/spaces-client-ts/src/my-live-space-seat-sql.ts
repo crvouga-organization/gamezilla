@@ -45,7 +45,7 @@ export function sharedLiveSpaceIdsSql(args: {
   `;
 }
 
-export const STOPPED_SPACES_SHOWN = 20;
+const STOPPED_SPACES_SHOWN = 20;
 
 export function stoppedHostedSpaceIdsSql(args: {
   readonly memberId: string;

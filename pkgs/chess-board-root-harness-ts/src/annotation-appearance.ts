@@ -50,10 +50,8 @@ function describeArrow(
     opacity: a.opacity,
   };
 }
-export const readArrowAppearances = (w: BoardWorld) =>
+const readArrowAppearances = (w: BoardWorld) =>
   readAnnotations(w).arrows.map(describeArrow);
-export const readActivityArrowAppearances = (w: BoardWorld) =>
-  readAnnotations(w).activityArrows.map(describeArrow);
 export const readArrowAt = (w: BoardWorld, endpoints: string) => {
   const a = readArrowAppearances(w).find(
     (arrow) => arrow.endpoints === endpoints

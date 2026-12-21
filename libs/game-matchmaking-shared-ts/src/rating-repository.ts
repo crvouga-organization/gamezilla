@@ -11,7 +11,7 @@ type RatingRow = {
   readonly games: number | null;
 };
 
-export function multiplayerRatingId(
+function multiplayerRatingId(
   ownerId: string,
   speed: MultiplayerRatingPool
 ): string {

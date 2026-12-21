@@ -10,7 +10,7 @@ function requireNonEmpty(value: string, label: string): void {
   }
 }
 
-export async function validateStripeSecretKeyValue(
+async function validateStripeSecretKeyValue(
   input: ValidateInput
 ): Promise<void> {
   const v = input.secretValue.trim();
@@ -36,7 +36,7 @@ export async function validateStripeSecretKeyValue(
   }
 }
 
-export async function validateStripePublishableKeyValue(
+async function validateStripePublishableKeyValue(
   input: ValidateInput
 ): Promise<void> {
   const v = input.secretValue.trim();
@@ -46,9 +46,7 @@ export async function validateStripePublishableKeyValue(
   }
 }
 
-export function validateStripeWebhookSecretValue(
-  input: ValidateInput
-): Promise<void> {
+function validateStripeWebhookSecretValue(input: ValidateInput): Promise<void> {
   const v = input.secretValue.trim();
   requireNonEmpty(v, StripeSecretKeys.webhookSecret);
   if (!v.startsWith('whsec_')) {

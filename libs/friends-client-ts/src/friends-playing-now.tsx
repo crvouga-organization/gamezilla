@@ -26,7 +26,7 @@ import { FriendProfileAvatar } from './friend-profile-avatar';
 
 const ROOMS_SHOWN = 3;
 
-export type RoomFriend = {
+type RoomFriend = {
   readonly friend: FriendProfile;
   readonly hosting: boolean;
 };
@@ -52,7 +52,7 @@ function useNames(
     );
 }
 
-export function useRoomTitle(room: () => PlayingRoom): () => string {
+function useRoomTitle(room: () => PlayingRoom): () => string {
   const { t } = useLingui();
   const names = useNames(() => room().friends, false);
   return () => {

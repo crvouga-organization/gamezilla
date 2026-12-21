@@ -53,7 +53,7 @@ export function traceRefsOf(spans: readonly NarrateSpan[]): TraceRef[] {
     .sort(newestFirst);
 }
 
-export function newestFirst(a: TraceRef, b: TraceRef): number {
+function newestFirst(a: TraceRef, b: TraceRef): number {
   return b.startedAtMs - a.startedAtMs || compareCodeUnit(a.traceId, b.traceId);
 }
 

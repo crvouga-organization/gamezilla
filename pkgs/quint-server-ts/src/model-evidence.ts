@@ -1,30 +1,8 @@
 // @io-wall-ok filesystem
 
-import { readFileSync } from 'node:fs';
-import { recordEvidence } from '@pkgs/conformance-server-ts/evidence-store';
 import type { Layer, Obligation } from '@pkgs/conformance-shared-ts/evidence';
-import { sha256 } from '@pkgs/conformance-shared-ts/evidence';
-
-export type ModelEvidenceInput = {
-  readonly packageName: string;
-  readonly specPath: string;
-  readonly specUri: string;
-  readonly reportDir: string;
-};
 
 export type RecordObligation = (obligation: Obligation) => void;
-
-export function modelEvidence(input: ModelEvidenceInput): RecordObligation {
-  const specSha256 = sha256(readFileSync(input.specPath, 'utf8'));
-  return (obligation) =>
-    recordEvidence(input.reportDir, {
-      specUri: input.specUri,
-      kind: 'dynamics',
-      specSha256,
-      packageName: input.packageName,
-      obligations: [obligation],
-    });
-}
 
 const DETAIL_CHARS = 2000;
 

@@ -20,7 +20,7 @@ function stripProbe(text: string | null | undefined): string {
   return (text ?? '').replace(/​/g, '').trim();
 }
 
-export function feedThemeLabel(game: TurnHarnessGame, theme: string): string {
+function feedThemeLabel(game: TurnHarnessGame, theme: string): string {
   const themes = game.client.puzzles?.themes;
   if (themes === undefined)
     throw new Error(`${game.label} offers no puzzle themes`);

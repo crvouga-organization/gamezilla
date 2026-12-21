@@ -5,7 +5,7 @@ import type { PremoveController } from './premove-controller';
 import { createPremoveController } from './premove-controller';
 import type { Move, PieceColor, Square } from './types';
 
-export type PendingPromotion = {
+type PendingPromotion = {
   readonly from: Square;
   readonly to: Square;
   readonly color: PieceColor;

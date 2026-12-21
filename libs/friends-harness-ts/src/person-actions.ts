@@ -105,7 +105,7 @@ export const sendRequestFromProfile = scenarioAction({
   },
 });
 
-export const openKnownPersonProfile = scenarioAction({
+const openKnownPersonProfile = scenarioAction({
   name: 'openKnownPersonProfile',
   act: async (s, actorId: string, username: string) => {
     if (!(await showKnownPerson(s, actorId, username)))

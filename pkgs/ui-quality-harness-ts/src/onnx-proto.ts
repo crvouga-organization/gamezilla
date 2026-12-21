@@ -9,7 +9,7 @@ export type ExternalTensorRef = {
   readonly length: number;
 };
 
-export type OnnxAttribute =
+type OnnxAttribute =
   | { readonly name: string; readonly type: 'float'; readonly value: number }
   | { readonly name: string; readonly type: 'int'; readonly value: number }
   | {
@@ -34,9 +34,9 @@ export type OnnxInitializer = {
   readonly external?: ExternalTensorRef;
 };
 
-export type OnnxDim = number | string;
+type OnnxDim = number | string;
 
-export type OnnxValueInfo = {
+type OnnxValueInfo = {
   readonly name: string;
   readonly elemType: number;
   readonly dims: readonly OnnxDim[];

@@ -32,7 +32,7 @@ function parseReplayPlans(raw: unknown, path: string): ReplayPlans {
   return plans;
 }
 
-export function plannedModelFor(
+function plannedModelFor(
   plans: ReplayPlans | null,
   path: string
 ): PlannedModel | null | undefined {

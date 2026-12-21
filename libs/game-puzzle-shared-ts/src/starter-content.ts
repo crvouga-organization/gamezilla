@@ -15,11 +15,11 @@ type StarterGame = {
   readonly puzzleContent?: PuzzleContent | undefined;
 };
 
-export function starterDocumentId(gameId: string, id: string): string {
+function starterDocumentId(gameId: string, id: string): string {
   return `starter:${gameId}:${id}`;
 }
 
-export function starterRevisionId(gameId: string, id: string): string {
+function starterRevisionId(gameId: string, id: string): string {
   return `${starterDocumentId(gameId, id)}:1`;
 }
 

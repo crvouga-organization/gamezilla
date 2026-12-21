@@ -6,7 +6,7 @@ import sql, { bulk, type RawValue } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 import { multiplayerFixture } from './multiplayer-fixtures-core';
 
-export type StartedMatchedGames = {
+type StartedMatchedGames = {
   readonly count: number;
   readonly fen: string;
   readonly atMs: number;

@@ -3,7 +3,7 @@ import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
 import type { JSX } from '@solidjs/web';
 import type { ParentProps } from 'solid-js';
 
-export type IdContextValue = {
+type IdContextValue = {
   readonly createId: CreateId;
   readonly random: Random;
 };
@@ -20,10 +20,6 @@ export function IdProvider(props: IdProviderProps): JSX.Element {
   return (
     <IdContext.Provider value={props}>{props.children}</IdContext.Provider>
   );
-}
-
-export function useIdContext(): IdContextValue {
-  return IdContext.use();
 }
 
 export function useCreateId(): CreateId {

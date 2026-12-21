@@ -90,7 +90,7 @@ export async function smokeCheck(
 export const MANIFEST_PATH = '/artifact-provenance.json';
 const VERSION_OVERRIDE_HEADER = 'cloudflare-workers-version-overrides';
 const MANIFEST_PROPAGATION_RETRY_DELAYS_MS = [400, 800, 1200] as const;
-export const MAX_MANIFEST_PROBE_ATTEMPTS =
+const MAX_MANIFEST_PROBE_ATTEMPTS =
   MANIFEST_PROPAGATION_RETRY_DELAYS_MS.length + 1;
 const MANIFEST_RETRY_MIN_REMAINING_MS = 250;
 
@@ -102,14 +102,14 @@ const releaseManifestShape = shape({
   files: list(shape({ path: text, sha256: isDigest })),
 });
 
-export function hasVersionOverride(headers: ProbeHeaders): boolean {
+function hasVersionOverride(headers: ProbeHeaders): boolean {
   return Object.entries(headers).some(
     ([name, value]) =>
       name.toLowerCase() === VERSION_OVERRIDE_HEADER && value.trim().length > 0
   );
 }
 
-export function isReleaseManifestBytes(bytes: Uint8Array): boolean {
+function isReleaseManifestBytes(bytes: Uint8Array): boolean {
   try {
     const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes));
     return releaseManifestShape(parsed) && COMMIT_SHA.test(parsed.commit);
@@ -118,7 +118,7 @@ export function isReleaseManifestBytes(bytes: Uint8Array): boolean {
   }
 }
 
-export function manifestRetryDelayMs(options: {
+function manifestRetryDelayMs(options: {
   readonly attempt: number;
   readonly retryable: boolean;
   readonly bytes: Uint8Array;

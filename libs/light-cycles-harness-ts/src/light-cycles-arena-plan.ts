@@ -14,7 +14,7 @@ import {
   type LightCyclesRiderName,
 } from './light-cycles-board-view';
 
-export type LightCyclesPlacement = LightCyclesCell & {
+type LightCyclesPlacement = LightCyclesCell & {
   readonly heading: LightCyclesDirection;
   readonly riding: boolean;
 };
@@ -56,7 +56,7 @@ function behind(
   return { column: cell.column - step.dx, row: cell.row - step.dy };
 }
 
-export function placements(
+function placements(
   plan: LightCyclesArenaPlan,
   count: number
 ): LightCyclesPlacement[] {

@@ -55,17 +55,6 @@ export type MultiplayerSpaceScope = Awaited<
   ReturnType<typeof multiplayerSpaceScope>
 >;
 
-export async function requireMultiplayerSpace(
-  ctx: MutationCtx,
-  spaceId: string,
-  permissions: MutationPermissionSnapshot
-) {
-  return requireMultiplayerSpaceScope(
-    await multiplayerSpaceScope(ctx, spaceId),
-    permissions
-  );
-}
-
 export function requireMultiplayerSpaceScope(
   scope: MultiplayerSpaceScope,
   permissions: MutationPermissionSnapshot
@@ -83,12 +72,12 @@ export function requireMultiplayerSpaceScope(
   return scope;
 }
 
-export type AuthorizedMultiplayerParticipant = {
+type AuthorizedMultiplayerParticipant = {
   readonly permissions: MutationPermissionSnapshot;
   readonly people: readonly string[];
 };
 
-export async function readMultiplayerParticipant(
+async function readMultiplayerParticipant(
   ctx: MutationCtx,
   args: { spaceId: string; gameId: string },
   existingPermissions?: MutationPermissionSnapshot

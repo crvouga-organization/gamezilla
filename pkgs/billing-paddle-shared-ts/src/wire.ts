@@ -17,14 +17,6 @@ export type PaddleEnvelope<T> = {
   };
 };
 
-export type PaddleErrorBody = {
-  readonly error?: {
-    readonly type?: string;
-    readonly code?: string;
-    readonly detail?: string;
-  };
-};
-
 export type PaddleCustomData = Readonly<Record<string, unknown>> | null;
 
 export type PaddleCustomer = {
@@ -83,13 +75,6 @@ export type PaddlePortalSession = {
     readonly general: { readonly overview: string };
   };
 };
-
-export type PaddleSubscriptionStatus =
-  | 'active'
-  | 'canceled'
-  | 'past_due'
-  | 'paused'
-  | 'trialing';
 
 export type PaddleSubscription = {
   readonly id: string;

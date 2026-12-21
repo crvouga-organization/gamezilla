@@ -24,7 +24,7 @@ function unusedDb(): Db {
 
 export type Row = Record<string, unknown>;
 
-export function fakeSyncEngine(overrides: Partial<SyncEngine>): SyncEngine {
+function fakeSyncEngine(overrides: Partial<SyncEngine>): SyncEngine {
   return {
     db: unusedDb(),
     watch: unusedMember,

@@ -216,7 +216,7 @@ export function createSchemaSql(schemaName: string): Sql<unknown> {
   return raw(`CREATE SCHEMA IF NOT EXISTS ${quotePgIdent(schemaName)}`);
 }
 
-export const RECONCILE_ADVISORY_LOCK_KEY = '872014001234567890';
+const RECONCILE_ADVISORY_LOCK_KEY = '872014001234567890';
 
 export function reconcileIsolationSql(): Sql<unknown> {
   return raw('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');

@@ -323,9 +323,3 @@ export function createCapacitorSqlClientPorts(
   }
   return createResettableSqlFactory(plugin);
 }
-
-export function createCapacitorSqlClientFactory():
-  | ((dbName: string) => SqlClient)
-  | undefined {
-  return createCapacitorSqlClientPorts()?.createSqlClient;
-}

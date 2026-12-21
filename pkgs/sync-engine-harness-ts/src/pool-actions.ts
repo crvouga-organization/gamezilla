@@ -3,7 +3,7 @@ import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import type { SyncEnginePoolApi } from '@pkgs/sync-engine-client-ts/sync-engine-pool';
 import type { SyncHarness } from './scenario-system';
 
-export type PoolActivation = {
+type PoolActivation = {
   readonly identity: string;
   readonly clientId: string;
 };
@@ -78,11 +78,3 @@ export const poolActivateConcurrently = defineAction({
     }
   },
 });
-
-export function poolMatched(s: SyncHarness, identity: string): boolean {
-  return verdicts(s).matched.get(identity) ?? false;
-}
-
-export function poolOverlappingCreates(s: SyncHarness): number {
-  return verdicts(s).overlappingCreates;
-}

@@ -26,11 +26,9 @@ export type VariedModel = {
   readonly parameters?: readonly string[];
 };
 
-export type TraceVariants = (
-  model: VariedModel
-) => readonly TraceVariant[] | null;
+type TraceVariants = (model: VariedModel) => readonly TraceVariant[] | null;
 
-export type TraceStepMeta = {
+type TraceStepMeta = {
   readonly title: string;
   readonly detail: string;
 };
@@ -48,7 +46,7 @@ export type QuintWorld<W> = {
   isHostLimit?(cause: unknown): boolean;
 };
 
-export type Picks = Readonly<Record<string, QuintValue>>;
+type Picks = Readonly<Record<string, QuintValue>>;
 
 type WorldAction<W> = { run(world: W, picks: Picks): Promise<void> }['run'];
 
@@ -130,25 +128,10 @@ export function quintWorld(): QuintWorld<unknown> {
   return world;
 }
 
-export function defineTraceVariants(variants: TraceVariants): void {
-  const reg = registry();
-  if (reg.variants !== null)
-    throw new Error('quint: trace variants are already defined');
-  reg.variants = variants;
-}
-
 export function traceVariants(
   model: VariedModel
 ): readonly TraceVariant[] | null {
   return registry().variants?.(model) ?? null;
-}
-
-export function bindQuintModel<W>(binding: QuintBinding<W>): void {
-  const bindings = registry().bindings;
-  if (bindings.has(binding.model)) {
-    throw new Error(`quint: model ${binding.model} is bound twice`);
-  }
-  bindings.set(binding.model, binding);
 }
 
 export function findQuintBinding(

@@ -3,7 +3,7 @@ import type {
   SpacePerson as SpaceShellPerson,
 } from '@pkgs/space-ui-client-ts/visit';
 
-export type SpaceScreenFace = {
+type SpaceScreenFace = {
   readonly id: string;
   readonly name: string | null;
   readonly svg: string | undefined;

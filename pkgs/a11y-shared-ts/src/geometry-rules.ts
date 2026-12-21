@@ -15,7 +15,7 @@ import type {
 } from './geometry-snapshot';
 import { areaOf, GEOMETRY_TOLERANCE, intersect } from './geometry-snapshot';
 
-export type GeometryRuleId =
+type GeometryRuleId =
   | 'page-scrolls-sideways'
   | 'content-unreachable'
   | 'control-unreachable'

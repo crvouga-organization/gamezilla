@@ -4,7 +4,7 @@ import { errorChainMessageMatches } from './error-cause-chain';
 const SQLITE_CLOSED_PATTERN =
   /closed database|database has closed|already closed|database is closed|database is locked/i;
 
-export function isPubSubClosedError(error: unknown): boolean {
+function isPubSubClosedError(error: unknown): boolean {
   return (
     error instanceof PubSubClosedError ||
     (error instanceof Error && error.name === 'PubSubClosedError')

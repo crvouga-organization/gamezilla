@@ -36,7 +36,7 @@ const BASE_MS = 1_800_000_000_000;
 const PERIOD_MS = 30 * 24 * 60 * 60 * 1000;
 const INSIDE_PERIOD_MS = 60 * 60 * 1000;
 
-export type Content = { readonly st: string; readonly period: number };
+type Content = { readonly st: string; readonly period: number };
 
 export type ModelStep = {
   readonly act: { readonly k: string; readonly r: string; readonly v: number };
@@ -172,7 +172,7 @@ function sameContent(a: Content, b: Content): boolean {
   return a.st === b.st && a.period === b.period;
 }
 
-export type ReplayFinding = { readonly step: number; readonly problem: string };
+type ReplayFinding = { readonly step: number; readonly problem: string };
 
 export type ReplayReport = {
   readonly applies: number;

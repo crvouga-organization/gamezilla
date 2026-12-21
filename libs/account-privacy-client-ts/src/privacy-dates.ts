@@ -1,5 +1,6 @@
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
-export const EXPORT_READY_WITHIN_MS = 24 * 3_600_000;
+
+const EXPORT_READY_WITHIN_MS = 24 * 3_600_000;
 export const EXPORT_DOWNLOADABLE_MS = 7 * 86_400_000;
 
 export function timestampMs(value: string | null | undefined): number | null {

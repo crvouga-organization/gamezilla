@@ -102,7 +102,7 @@ export const replacePosition = defineAction({
   act: (w: BoardWorld, fen: string) =>
     w.app.configure({ fen, fenSyncKey: (w.app.config().fenSyncKey ?? 0) + 1 }),
 });
-export const resizeBoard = defineAction({
+const resizeBoard = defineAction({
   name: 'resizeBoard',
   act: (w: BoardWorld) =>
     w.app.configure({ size: w.app.config().size === 512 ? 320 : 512 }),

@@ -6,12 +6,12 @@ import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
 
 import { useModeration } from './moderation-context';
 
-export type TitledContent = {
+type TitledContent = {
   readonly id: string;
   readonly title: UserWritten<'puzzleTitle'>;
 };
 
-export type DescribedContent = {
+type DescribedContent = {
   readonly id: string;
   readonly description: UserWritten<'puzzleDescription'>;
 };

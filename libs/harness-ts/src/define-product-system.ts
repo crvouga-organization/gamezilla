@@ -49,7 +49,7 @@ function extraOf(session: { readonly ports: unknown }): ProductExtra {
   return ports;
 }
 
-export const noErrorBoundaryAnyActor = defineProperty({
+const noErrorBoundaryAnyActor = defineProperty({
   name: 'noErrorBoundary',
   check: async (s: ProductHarness) => {
     const failures: string[] = [];

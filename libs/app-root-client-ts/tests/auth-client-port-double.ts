@@ -4,7 +4,7 @@ import {
   type AuthSessionStore,
 } from '@pkgs/auth-root-shared-ts/auth-session-state';
 
-export function inertAuthSession(): AuthSessionStore {
+function inertAuthSession(): AuthSessionStore {
   return {
     getSnapshot: () => AUTH_SESSION_INITIAL,
     subscribe: () => () => undefined,

@@ -25,8 +25,6 @@ import {
 
 export const GAME_PLAYER_AVATAR_SIZE = 'md';
 
-export const GAME_PLAYER_COMPACT_AVATAR_SIZE = 'sm';
-
 export type GamePlayerBarProps = {
   name: JSX.Element;
   /**

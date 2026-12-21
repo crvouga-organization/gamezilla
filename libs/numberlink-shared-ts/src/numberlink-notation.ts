@@ -6,7 +6,7 @@ import {
 } from './numberlink-notation-records';
 import type { Cell, NumberlinkIssue, Validation } from './numberlink-types';
 
-export const NUMBERLINK_NOTATION_VERSION = 'NL1';
+const NUMBERLINK_NOTATION_VERSION = 'NL1';
 export const PAIR_LETTERS =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const MAX_LENGTH = 2048;

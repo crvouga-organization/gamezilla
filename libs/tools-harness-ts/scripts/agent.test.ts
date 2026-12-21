@@ -245,7 +245,10 @@ test('knip config registers standalone drill, preload, fixture and step entries 
   } = JSON.parse(readFileSync(join(root, 'knip.json'), 'utf8'));
   expect(config.workspaces).toMatchObject({
     'apps/product-api-ts': {
-      entry: ['tests/cold-pubsub-game-plugins.fixture.ts'],
+      entry: expect.arrayContaining([
+        'tests/cold-options-fast-path.fixture.ts',
+        'tests/cold-pubsub-game-plugins.fixture.ts',
+      ]),
     },
     'apps/product-ts': {
       entry: expect.arrayContaining([

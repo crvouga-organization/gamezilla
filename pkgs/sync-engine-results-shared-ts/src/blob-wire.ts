@@ -1,5 +1,3 @@
-import type { BlobRefusalCode } from '@pkgs/sync-engine-shared-ts/failures';
-
 export const BLOB_CHUNK_BYTES = 256 * 1024;
 
 export const MAX_BLOB_BYTES = 2 * 1024 * 1024 * 1024;
@@ -48,11 +46,6 @@ export type BlobDeclaration = {
 export type BlobUploadStatus = {
   readonly state: 'unknown' | 'uploading' | 'ready';
   readonly received: readonly number[];
-};
-
-export type BlobRefusalBody = {
-  readonly error: 'blob';
-  readonly code: BlobRefusalCode;
 };
 
 export type BlobChunkUpload = {

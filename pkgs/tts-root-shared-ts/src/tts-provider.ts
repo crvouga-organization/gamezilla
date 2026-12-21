@@ -29,9 +29,3 @@ export class TtsProviderError extends Error {
     this.name = 'TtsProviderError';
   }
 }
-
-export function isTtsProviderError(value: unknown): value is TtsProviderError {
-  return (
-    value !== null && typeof value === 'object' && '__ttsProviderError' in value
-  );
-}

@@ -11,7 +11,7 @@ export type ScheduleNotify = (notify: () => void) => void;
 export const WATCH_RETRY_FIRST_MS = 250;
 export const WATCH_RETRY_MAX_MS = 5000;
 
-export const notifySynchronously: ScheduleNotify = (notify) => notify();
+const notifySynchronously: ScheduleNotify = (notify) => notify();
 
 export type SqlWatchHandle<T extends Record<string, unknown>> = {
   readonly getSnapshot: () => readonly T[];

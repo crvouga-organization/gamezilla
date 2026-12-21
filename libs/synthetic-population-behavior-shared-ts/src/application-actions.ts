@@ -2,7 +2,7 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { dismissDialogOutcome } from '@pkgs/ui-testing-root-shared-ts/dismiss-dialog-outcome';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 
-export async function openAccount(driver: Driver): Promise<void> {
+async function openAccount(driver: Driver): Promise<void> {
   if (
     (await driver.get(Handles.accountSignIn).isVisible()) ||
     (await driver.get(Handles.accountSignInMethods).isVisible())
@@ -92,10 +92,7 @@ function avatarChoice(avatar: string): {
     throw new Error('The persona has no avatar to choose');
   return { style: chosen.style, seed: chosen.seed };
 }
-export async function configureAvatar(
-  driver: Driver,
-  avatar: string
-): Promise<void> {
+async function configureAvatar(driver: Driver, avatar: string): Promise<void> {
   const chosen = avatarChoice(avatar);
   await driver.get(Handles.profileEditAvatar).tap({ timeoutMs: 15_000 });
   await driver.get(Handles.profileAvatarSeed).wait('visible');

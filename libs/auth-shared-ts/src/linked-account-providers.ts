@@ -35,7 +35,7 @@ export type LinkedProviderField =
   | 'email'
   | 'linkedAt';
 
-export type PrimaryAuthExternalAccountSource = {
+type PrimaryAuthExternalAccountSource = {
   readonly externalId: string;
   readonly metadata: unknown;
   readonly createdAt: string;
@@ -58,10 +58,6 @@ function readString(raw: unknown): string | null {
 function parseMetadataEmail(metadata: unknown): string | null {
   const record = toJsonRecord(metadata);
   return record === null ? null : readString(record['email']);
-}
-
-function parseEntityStoreData(raw: unknown): Record<string, unknown> | null {
-  return toJsonRecord(raw);
 }
 
 function readOAuthProviderUserId(oauth: OAuthAccountJson): string {
@@ -209,4 +205,4 @@ export function readLinkedProviderField(
   }
 }
 
-export { parseEntityStoreData, parseMetadataEmail };
+export { parseMetadataEmail };

@@ -315,7 +315,7 @@ export function computeOptimisticMove(
   }
 }
 
-export type SearchReconcileUpdate = {
+type SearchReconcileUpdate = {
   readonly expectedSearchId?: string | undefined;
   readonly replacedSearchId?: string | null;
   readonly stoppedSearchId?: string | null;

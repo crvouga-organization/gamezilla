@@ -2,9 +2,9 @@ import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
 import type { OperationWatch } from '@pkgs/sync-engine-snapshots-client-ts/operation-observer';
 
-export const NOTIFICATION_ACTION_WAIT_MS = 30_000;
+const NOTIFICATION_ACTION_WAIT_MS = 30_000;
 
-export class OperationDidNotSettle extends Error {
+class OperationDidNotSettle extends Error {
   constructor() {
     super('The notification action did not settle in time.');
     this.name = 'OperationDidNotSettle';

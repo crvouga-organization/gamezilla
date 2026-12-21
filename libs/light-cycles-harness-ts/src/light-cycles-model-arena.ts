@@ -44,7 +44,7 @@ function modelMode(id: string, count: 2 | 3): LightCyclesMode {
 }
 
 export type ModelGame = 'duel' | 'trio';
-export const MODEL_MODES = {
+const MODEL_MODES = {
   duel: modelMode('light-cycles-model', 2),
   trio: modelMode('light-cycles-model-3', 3),
 } as const satisfies Record<ModelGame, LightCyclesMode>;
@@ -62,11 +62,11 @@ export const MODEL_RIDERS = {
   { readonly seat: LightCyclesSeat; readonly person: string }
 >;
 export type ModelRider = keyof typeof MODEL_RIDERS;
-export const MODEL_PEOPLE = ['alice', 'bob', 'carol', 'dave'] as const;
+const MODEL_PEOPLE = ['alice', 'bob', 'carol', 'dave'] as const;
 export type ModelPerson = (typeof MODEL_PEOPLE)[number];
 export const MODEL_WATCHER: ModelPerson = 'dave';
 
-export type ModelPeer = {
+type ModelPeer = {
   readonly person: ModelPerson;
   readonly replica: SimulationReplica;
   latest: SimulationSnapshotPayload | null;

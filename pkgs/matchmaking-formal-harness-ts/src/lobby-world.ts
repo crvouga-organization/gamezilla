@@ -22,12 +22,12 @@ export type Op =
   | { readonly kind: 'away'; readonly person: Person }
   | { readonly kind: 'back'; readonly person: Person };
 
-export const REPLICAS = 3;
+const REPLICAS = 3;
 
 const person = fc.constantFrom(...PEOPLE);
 const replica = fc.integer({ min: 0, max: REPLICAS - 1 });
 
-export const opArb: fc.Arbitrary<Op> = fc.oneof(
+const opArb: fc.Arbitrary<Op> = fc.oneof(
   {
     weight: 4,
     arbitrary: fc.record({
@@ -134,10 +134,7 @@ function pairViolations(
   return out;
 }
 
-export async function violations(
-  lobby: Lobby,
-  model: Model
-): Promise<Violation[]> {
+async function violations(lobby: Lobby, model: Model): Promise<Violation[]> {
   const matched = await matchedRows(lobby.store);
   const waiting = await waitingRows(lobby.store);
   const out = pairViolations(matched);
@@ -154,7 +151,7 @@ export async function violations(
   return out;
 }
 
-export async function quiescentViolations(lobby: Lobby): Promise<Violation[]> {
+async function quiescentViolations(lobby: Lobby): Promise<Violation[]> {
   for (let pass = 0; pass < 4; pass += 1) {
     const result = await replicaAt(lobby, pass).tick();
     if (result.matches === 0) break;

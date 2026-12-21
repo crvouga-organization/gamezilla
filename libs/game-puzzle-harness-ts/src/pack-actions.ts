@@ -55,7 +55,7 @@ export async function editPackFor(
   }
 }
 
-export const editPackDraft = defineAction({
+const editPackDraft = defineAction({
   name: 'editPackDraft',
   act: editPackFor,
 });

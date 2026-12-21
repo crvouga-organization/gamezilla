@@ -17,7 +17,7 @@ import { SqlClientImplEmulatesSqlite } from '@pkgs/sql-client-sqlite-root-shared
 
 import { createHarnessServerFetch } from './harness-server-fetch';
 
-export const HARNESS_SERVER_URL = 'https://harness-api.invalid';
+const HARNESS_SERVER_URL = 'https://harness-api.invalid';
 
 export type HarnessClientEnvOptions = {
   readonly seed?: number | bigint | string | undefined;

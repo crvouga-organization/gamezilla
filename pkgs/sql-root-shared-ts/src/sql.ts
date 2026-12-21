@@ -17,15 +17,15 @@ export type RawValue = Value | Sql<unknown>;
 
 export type SqlFragment = Sql<void>;
 
-export const DEFAULT_LIST_SEPARATOR = ',';
+const DEFAULT_LIST_SEPARATOR = ',';
 
-export const DEFAULT_LIST_PREFIX = '';
+const DEFAULT_LIST_PREFIX = '';
 
-export const DEFAULT_LIST_SUFFIX = '';
+const DEFAULT_LIST_SUFFIX = '';
 
-export const BULK_ROW_OPEN = '(';
+const BULK_ROW_OPEN = '(';
 
-export const BULK_ROW_CLOSE = ')';
+const BULK_ROW_CLOSE = ')';
 
 export const MAX_BOUND_VALUES = 32766;
 

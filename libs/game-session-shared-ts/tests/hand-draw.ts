@@ -60,7 +60,7 @@ function playAction(position: string, action: string) {
   };
 }
 
-export const handDrawHands: DealtHandsRules = {
+const handDrawHands: DealtHandsRules = {
   deal: (_position, random) => {
     const pile = [1, 2, 3, 4, 5, 6];
     for (let i = pile.length - 1; i > 0; i--) {

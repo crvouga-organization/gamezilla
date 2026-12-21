@@ -321,7 +321,7 @@ export function AfterReveal(props: AfterRevealProps): JSX.Element {
 
 export type { OpeningTopic };
 
-export type OpeningDestination =
+type OpeningDestination =
   | 'home'
   | 'spaces'
   | 'profile'

@@ -9,7 +9,7 @@ export const authUsers = defineTable({
   },
 });
 
-export const authDevices = defineTable({
+const authDevices = defineTable({
   domain: 'auth',
   name: 'auth_devices',
   columns: {
@@ -44,7 +44,7 @@ export const authExternalAccounts = defineTable({
   ],
 });
 
-export const authAccountDevices = defineTable({
+const authAccountDevices = defineTable({
   domain: 'auth',
   name: 'auth_account_devices',
   columns: {

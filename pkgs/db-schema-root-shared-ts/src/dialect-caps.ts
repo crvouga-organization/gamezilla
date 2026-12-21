@@ -2,7 +2,7 @@ import type { ServerOperation } from './operations';
 
 export type Engine = 'postgres' | 'sqlite';
 
-export type OperationKind = ServerOperation['kind'];
+type OperationKind = ServerOperation['kind'];
 
 export type DialectCaps = {
   readonly engine: Engine;

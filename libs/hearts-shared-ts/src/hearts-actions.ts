@@ -7,9 +7,6 @@ import {
   parseCards,
 } from './hearts-cards';
 import {
-  decodeHearts,
-  encodeHearts,
-  HEARTS_SIDES,
   type HeartsPosition,
   type HeartsRulesConfig,
   initialHearts,
@@ -104,7 +101,7 @@ function moonAction(match: RegExpExecArray): HeartsAction | null {
   return deal === undefined ? base : { ...base, next: { lead: leadOf(side) } };
 }
 
-export function parseHeartsAction(text: string): HeartsAction | null {
+function parseHeartsAction(text: string): HeartsAction | null {
   const pass = PASS.exec(text);
   if (pass !== null) return passAction(pass);
   const moon = MOON.exec(text);
@@ -333,8 +330,6 @@ export function replayHearts(actions: readonly string[]): HeartsStep[] {
   }
   return steps;
 }
-
-export { decodeHearts, encodeHearts, HEARTS_SIDES };
 
 function validRotation(
   rules: HeartsRulesConfig,

@@ -28,7 +28,7 @@ export function canUseSharedWorker(scope?: {
   );
 }
 
-export function warmSharedWorkerHost(
+function warmSharedWorkerHost(
   workerUrl: string,
   protocolVersion: number = SQL_DB_HOST_PROTOCOL_VERSION
 ): void {
