@@ -1,0 +1,4 @@
+{
+  "summary": "Workers stayed parked on a green, held or draft PR until it merged, but a pull request watch does not wake for a PR that is only behind, held or draft, so the threads stayed open with nothing to do. Workers now hand a green PR to the merge lane and settle, and the manager settles parked threads that are done or have not reacted for 20 minutes.",
+  "regressionTest": "libs/tools-harness-ts/scripts/factory-manager.test.ts"
+}
