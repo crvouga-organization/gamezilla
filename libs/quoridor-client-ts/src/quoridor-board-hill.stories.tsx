@@ -283,7 +283,7 @@ export const FourPlayerRound: Story = {
       const view = move.ownerDocument.defaultView;
       if (!view) throw new Error('Missing record window');
       const text = move.ownerDocument.createRange();
-      text.selectNodeContents(move);
+      text.selectNodeContents(move.firstElementChild ?? move);
       await expect(text.getClientRects()).toHaveLength(1);
       await expect(text.getBoundingClientRect().width).toBeLessThanOrEqual(
         move.clientWidth
