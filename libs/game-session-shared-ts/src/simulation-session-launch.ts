@@ -69,3 +69,36 @@ export function missingSimulationSides(
     .map(([side]) => side)
     .sort();
 }
+
+export function checkpointExecution(
+  current: SimulationExecution,
+  phase: SimulationExecution['phase'],
+  tick: number,
+  acknowledged: SimulationExecution['acknowledged']
+): SimulationExecution {
+  return {
+    ...current,
+    phase,
+    started: current.started || phase === 'running',
+    tick,
+    acknowledged,
+  };
+}
+
+export function abandonedExecution(
+  execution: SimulationExecution
+): SimulationExecution {
+  return { ...execution, phase: 'abandoned', missing: [], expiresAt: null };
+}
+
+export function authoritySpec(view: SimulationSessionView, epoch: string) {
+  const definition = view.simulation;
+  return {
+    epoch,
+    controllers: view.controllers,
+    codec: definition.codec,
+    parseInput: definition.parseInput,
+    ...(definition.input === undefined ? {} : { input: definition.input }),
+    ...(definition.rounds === undefined ? {} : { rounds: definition.rounds }),
+  };
+}

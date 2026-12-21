@@ -1,6 +1,7 @@
 import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
 import { openGlobalMenu } from '@libs/harness-ts/driver-gestures';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import {
   atTabShell,
@@ -29,7 +30,9 @@ function priceText(price: {
     currency: price.currency.toUpperCase(),
   });
   const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
-  return format.format(price.unitAmount / 10 ** digits);
+  const scale = 10 ** digits;
+  assert.positive(scale, 'currency minor unit divisor must be positive');
+  return format.format(price.unitAmount / scale);
 }
 
 export async function expectPlusPrices(ui: Driver): Promise<void> {

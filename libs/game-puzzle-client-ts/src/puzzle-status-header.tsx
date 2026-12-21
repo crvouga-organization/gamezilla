@@ -1,4 +1,5 @@
 import type { PuzzleStatusKind } from '@libs/game-puzzle-shared-ts/status-kind';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Narrative,
@@ -31,7 +32,7 @@ function statusLabel(kind: PuzzleStatusKind): JSX.Element | null {
     case 'solved':
       return <Trans>Solved</Trans>;
     default:
-      return null;
+      return assert.never(kind, 'unhandled puzzle status kind');
   }
 }
 

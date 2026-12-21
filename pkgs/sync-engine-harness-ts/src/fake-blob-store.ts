@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import type { StoredObject } from '@pkgs/object-store-root-shared-ts/interface';
 import type { BlobStore } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
@@ -18,6 +19,11 @@ class CountingObjects extends ObjectStoreImplInMemory {
   reads = 0;
 
   override async get(key: string): Promise<StoredObject | null> {
+    assert.nonEmptyString(key, 'blob store key must be non-empty');
+    assert.nonNegativeInteger(
+      this.reads,
+      'blob store read count must be non-negative'
+    );
     this.reads += 1;
     return super.get(key);
   }
@@ -50,9 +56,12 @@ export function createFakeBlobStore(): FakeBlobStore {
       const [first] = await keysOf(blobId);
       if (first === undefined) return;
       const stored = await objects.get(first);
-      const bytes = new Uint8Array(
-        await new Response(stored?.body).arrayBuffer()
+      const buffer = await new Response(stored?.body).arrayBuffer();
+      assert.nonNegativeInteger(
+        buffer.byteLength,
+        'stored blob chunk byte length must be non-negative'
       );
+      const bytes = new Uint8Array(buffer);
       bytes[0] = (bytes[0] ?? 0) ^ 0xff;
       await objects.put(first, bytes, 'application/octet-stream');
     },

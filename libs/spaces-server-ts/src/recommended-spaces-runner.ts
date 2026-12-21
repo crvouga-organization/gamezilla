@@ -232,9 +232,12 @@ function chunkSpaces(
   size: number
 ): readonly (readonly RecommendedSpace[])[] {
   const wave = Math.max(1, size);
-  return Array.from({ length: Math.ceil(spaces.length / wave) }, (_, index) =>
-    spaces.slice(index * wave, (index + 1) * wave)
-  );
+  const count = Math.ceil(spaces.length / wave);
+  const chunks: (readonly RecommendedSpace[])[] = [];
+  for (let i = 0; i < count; i += 1) {
+    chunks.push(spaces.slice(i * wave, (i + 1) * wave));
+  }
+  return chunks;
 }
 
 async function filterOnlineHosts(

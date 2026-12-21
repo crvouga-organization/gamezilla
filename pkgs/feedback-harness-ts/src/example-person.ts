@@ -1,4 +1,5 @@
 import { nextInFocusOrder } from '@pkgs/a11y-shared-ts/focus';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { ExampleApp } from './example-app';
 import {
@@ -150,9 +151,14 @@ async function sendSaying(me: Me, text: string): Promise<void> {
 function exampleFile(me: Me, file: ExampleFile): File {
   const picture = file.contentType.startsWith('image/');
   const start = picture ? me.app.phone.picture : NOT_A_PICTURE;
-  const bytes = new Uint8Array(
-    Math.max(start.length, (file.megabytes ?? 0) * MEGABYTE)
+  const byteCount = Math.max(start.length, (file.megabytes ?? 0) * MEGABYTE);
+  assert.inRange(
+    byteCount,
+    0,
+    512 * MEGABYTE,
+    'example file byte count must be within harness memory bound'
   );
+  const bytes = new Uint8Array(byteCount);
   bytes.set(start);
   return new File([bytes], picture ? 'chosen' : 'chosen.bin', {
     type: file.contentType,
@@ -239,6 +245,12 @@ function touch(me: Me, type: string, on: Touch[], changed: Touch[]): void {
 }
 
 async function holdFingers(me: Me, count: number, ms: number): Promise<void> {
+  assert.inRange(
+    count,
+    0,
+    16,
+    'simultaneous touch finger count must be within valid bounds'
+  );
   const target = me.app.surface();
   const fingers = Array.from(
     { length: count },

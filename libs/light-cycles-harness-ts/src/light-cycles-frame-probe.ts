@@ -17,6 +17,7 @@ import {
 } from '@libs/light-cycles-shared-ts/light-cycles-position';
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
@@ -173,6 +174,10 @@ export type LightCyclesFrames = Awaited<ReturnType<typeof createFrameRide>>;
 function ride(s: LightCyclesFrames, device: FrameDevice) {
   const shown = device.shown;
   if (shown === null || shown.phase !== 'running') return;
+  assert.positive(
+    simulation.timing.tickRate,
+    'simulation tickRate must be positive'
+  );
   const input = DUEL_BOT(shown, device.side, 'hard', {
     tick: 0,
     deltaMs: 1000 / simulation.timing.tickRate,
@@ -227,6 +232,11 @@ function recordSteps(
 export async function measureLightCyclesFrames(
   s: LightCyclesFrames
 ): Promise<LightCyclesFrameReport> {
+  assert.positive(
+    simulation.timing.tickRate,
+    'simulation tickRate must be positive'
+  );
+  assert.positive(s.profile.displayHz, 'profile displayHz must be positive');
   await s.kit.runFor(1000);
   const cellMs =
     lightCyclesModeConfig(lightCyclesMode(2)).movementTicks *

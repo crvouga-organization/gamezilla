@@ -4,12 +4,14 @@ import type {
   SpanExporter,
   SpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { FlushExportQueue } from './flush-export-queue';
 
 export class FlushSpanProcessor implements SpanProcessor {
   private readonly queue: FlushExportQueue<ReadableSpan>;
 
   constructor(exporter: SpanExporter) {
+    assert.defined(exporter, 'flush span processor requires an exporter');
     this.queue = new FlushExportQueue(exporter);
   }
 

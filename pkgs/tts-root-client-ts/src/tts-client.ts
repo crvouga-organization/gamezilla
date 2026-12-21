@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import { ObjectStorePrefix } from '@pkgs/object-store-root-shared-ts/prefixes';
 
@@ -56,6 +57,15 @@ export class TtsClient {
   private disposed = false;
 
   constructor(options: TtsClientOptions) {
+    assert.string(options.apiUrl, 'TtsClient apiUrl must be a string');
+    assert.defined(
+      options.objectStore,
+      'TtsClient objectStore must be defined'
+    );
+    assert.ok(
+      typeof options.fetch === 'function',
+      'TtsClient fetch must be a function'
+    );
     this.base = trimBaseUrl(options.apiUrl);
     this.fetchFn = options.fetch;
     this.cache = new TtsAudioCache(
@@ -72,6 +82,10 @@ export class TtsClient {
     this.disposed = true;
     this.envelopes.clear();
     for (const url of this.liveUrls.splice(0)) revokeObjectUrl(url);
+    assert.ok(
+      this.disposed && this.envelopes.size === 0 && this.liveUrls.length === 0,
+      'dispose must clear envelopes and live URLs'
+    );
   }
 
   readEnvelope(hash: string): Promise<readonly number[] | null> {
@@ -188,7 +202,12 @@ export class TtsClient {
         'Companion recording unavailable',
         response.status
       );
-    const bytes = new Uint8Array(await response.arrayBuffer());
+    const buffer = await response.arrayBuffer();
+    assert.nonNegativeInteger(
+      buffer.byteLength,
+      'downloaded audio buffer length must be a non-negative integer'
+    );
+    const bytes = new Uint8Array(buffer);
     const length = response.headers.get('content-length');
     if (
       length !== null &&

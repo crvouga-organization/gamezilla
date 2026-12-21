@@ -350,7 +350,7 @@ export function scoreUserSearchMatch(
   if (normalized.length === 0) return null;
   const wholeScore = scoreSingleToken(normalized, candidate);
   const tokens = tokenizeSearchQuery(query);
-  if (tokens.length <= 1) return wholeScore;
+  if (tokens.length === 0 || tokens.length <= 1) return wholeScore;
   let sum = 0;
   for (const token of tokens) {
     const tokenScore = scoreSingleToken(token, candidate);

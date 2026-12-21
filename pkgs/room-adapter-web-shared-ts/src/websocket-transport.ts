@@ -145,6 +145,7 @@ export class WebSocketRoomTransport implements ClientTransport {
   }
 
   onHandlers(h: ClientTransportHandlers): () => void {
+    crash.record(h, 'WebSocketRoomTransport: handler set must be an object');
     this.handlerSets.push(h);
     return () => {
       this.handlerSets = this.handlerSets.filter((x) => x !== h);
@@ -153,6 +154,10 @@ export class WebSocketRoomTransport implements ClientTransport {
 
   reconnectNow(): void {
     if (this.destroyed) return;
+    crash.nonNegativeInteger(
+      this.openGeneration,
+      'WebSocketRoomTransport: openGeneration must be non-negative'
+    );
     this.reconnectSchedule.cancel();
     this.reconnectSchedule.reset();
     this.openGeneration += 1;
@@ -189,6 +194,10 @@ export class WebSocketRoomTransport implements ClientTransport {
 
   destroy(): void {
     if (this.destroyed) return;
+    crash.nonNegativeInteger(
+      this.openGeneration,
+      'WebSocketRoomTransport: openGeneration must be non-negative'
+    );
     this.destroyed = true;
     this.openGeneration += 1;
     this.clearConnectTimeout();
@@ -203,6 +212,10 @@ export class WebSocketRoomTransport implements ClientTransport {
   }
 
   private releaseSocket(reason: string): void {
+    crash.nonEmptyString(
+      reason,
+      'WebSocketRoomTransport: socket release reason must be non-empty'
+    );
     const socket = this.socket;
     if (socket === null) return;
     this.socket = null;
@@ -241,11 +254,19 @@ export class WebSocketRoomTransport implements ClientTransport {
 
   private clearConnectTimeout(): void {
     if (this.connectTimeout === null) return;
+    crash.ok(
+      typeof this.timers.clearTimeout === 'function',
+      'WebSocketRoomTransport: timers.clearTimeout must be a function'
+    );
     this.timers.clearTimeout(this.connectTimeout);
     this.connectTimeout = null;
   }
 
   private onConnectTimeout(generation: number): void {
+    crash.positiveInteger(
+      generation,
+      'WebSocketRoomTransport: connect timeout generation must be positive'
+    );
     if (this.destroyed || generation !== this.openGeneration) return;
     this.connectTimeout = null;
     this.releaseSocket('connect timeout');
@@ -267,6 +288,10 @@ export class WebSocketRoomTransport implements ClientTransport {
   }
 
   private armConnectTimeout(generation: number): void {
+    crash.positiveInteger(
+      generation,
+      'WebSocketRoomTransport: arm connect timeout generation must be positive'
+    );
     this.clearConnectTimeout();
     if (this.connectTimeoutMs === undefined) return;
     this.connectTimeout = this.timers.setTimeout(
@@ -298,6 +323,14 @@ export class WebSocketRoomTransport implements ClientTransport {
   }
 
   private attachSocket(resolved: string, generation: number): void {
+    crash.nonEmptyString(
+      resolved,
+      'WebSocketRoomTransport: resolved WebSocket url must be non-empty'
+    );
+    crash.positiveInteger(
+      generation,
+      'WebSocketRoomTransport: attach socket generation must be positive'
+    );
     if (this.destroyed || generation !== this.openGeneration) return;
     const ws = new WebSocket(resolved);
     this.socket = ws;

@@ -112,6 +112,8 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     env: Env,
     config: AdapterConfig<S, Env>
   ) {
+    crash.defined(ctx, 'durable object adapter requires instance state');
+    crash.defined(config, 'durable object adapter requires config');
     this.ctx = ctx;
     this._env = env;
     this.config = config;
@@ -331,6 +333,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   }
 
   private ensureReady(): Promise<void> {
+    crash.defined(this.config.ready, 'DO ready hook required');
     this.readyPromise ??= this.config.ready().catch((error: unknown) => {
       this.readyPromise = undefined;
       throw error;
@@ -339,6 +342,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   }
 
   private async ensureRestored(): Promise<void> {
+    crash.defined(this.ctx.storage, 'DO storage required');
     if (this.restored) return;
     await this.ctx.blockConcurrencyWhile(async () => {
       if (this.restored) return;
@@ -387,13 +391,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       return existing;
     }
     const moduleImpl = this.config.modulesByName.get(moduleName);
-    crash.ok(
-      moduleImpl !== undefined,
-      'module disappeared between parseModuleQuery and createServerLocked',
-      { moduleName }
-    );
-    const storage = this.config.createStorage(this.ctx, this._env, moduleName);
-    this.storageFlushes.track(moduleName, storage);
+    crash.ok(moduleImpl !== undefined, 'module disappeared', { moduleName });
     let server: AdapterServer<S> | undefined;
     const schedule = await openDoModuleSchedule({
       storage: this.ctx.storage,
@@ -409,80 +407,84 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
           identity: cmd.identity,
         }),
     });
-    server = new RoomServer({
+    server = this.buildRoomServer(
       topic,
-      module: moduleImpl,
-      readRoom: this.config.readRoom?.bind(null, this._env),
-      storage,
-      clock: this.config.clock,
-      ...(this.config.timers === undefined
-        ? {}
-        : { timers: this.config.timers }),
-      onError: (error) => this.reportLiveError(error, moduleName),
-      ...(this.config.authorize === undefined
-        ? {}
-        : { authorize: this.config.authorize }),
-      effectHandlers: [schedule.handler, ...this.config.effectHandlers],
-    });
+      moduleName,
+      moduleImpl,
+      schedule.handler
+    );
     await server.ready;
     await persistModuleTopic(this.ctx.storage, moduleName, topic);
     this.servers.set(moduleName, server);
     this.scheduleFire.set(moduleName, schedule.fireDue);
+    crash.equals(server.topic, topic, 'RoomServer topic mismatch');
     return server;
   }
 
-  private reportLiveError(error: unknown, moduleName: RoomModuleName): void {
-    this.ctx.waitUntil(
-      observeRoomLiveError(error, moduleName).finally(
-        this.flushTelemetry.bind(this)
-      )
-    );
+  private buildRoomServer(
+    topic: string,
+    moduleName: RoomModuleName,
+    moduleImpl: NonNullable<
+      ReturnType<AdapterConfig<S, Env>['modulesByName']['get']>
+    >,
+    scheduleHandler: AdapterConfig<S, Env>['effectHandlers'][number]
+  ): AdapterServer<S> {
+    const storage = this.config.createStorage(this.ctx, this._env, moduleName);
+    this.storageFlushes.track(moduleName, storage);
+    const { timers, authorize, clock, effectHandlers } = this.config;
+    return new RoomServer({
+      topic,
+      module: moduleImpl,
+      readRoom: this.config.readRoom?.bind(null, this._env),
+      storage,
+      clock,
+      ...(timers === undefined ? {} : { timers }),
+      onError: (error) => this.reportLiveError(error, moduleName),
+      ...(authorize === undefined ? {} : { authorize }),
+      effectHandlers: [scheduleHandler, ...effectHandlers],
+    });
   }
 
-  private async getOrCreateServer(
+  private reportLiveError(error: unknown, moduleName: RoomModuleName): void {
+    const flush = this.flushTelemetry.bind(this);
+    this.ctx.waitUntil(observeRoomLiveError(error, moduleName).finally(flush));
+  }
+
+  private getOrCreateServer(
     topic: string,
     moduleName: RoomModuleName
   ): Promise<AdapterServer<S>> {
-    return await this.ctx.blockConcurrencyWhile(() =>
+    return this.ctx.blockConcurrencyWhile(() =>
       this.createServerLocked(topic, moduleName)
     );
   }
 
   private acceptUpgrade(args: AcceptUpgradeArgs<S>): Response {
     const { server, identity, identityRaw, clientId, moduleName, topic } = args;
-    const { grants } = args;
     this.supersedeActorSession(server, identityRaw, clientId);
     const [client, serverWs] = newWebSocketPair();
-    const connId = this.config.createId();
+    const id = this.config.createId();
     const traceparent = serializeTraceContext() ?? null;
-    this.wsMeta.set(serverWs, {
-      id: connId,
-      identity,
-      identityRaw,
-      clientId,
-      moduleName,
-      topic,
-      traceparent,
-    });
-    writeRoomSocketAttachment(serverWs, {
-      connId,
-      ...(args.schemaVersion === undefined
+    const shared = { identityRaw, clientId, moduleName, topic, traceparent };
+    this.wsMeta.set(serverWs, { id, identity, ...shared });
+    const schema =
+      args.schemaVersion === undefined
         ? {}
-        : { schemaVersion: args.schemaVersion }),
-      identityRaw,
-      clientId,
-      moduleName,
-      topic,
-      traceparent,
+        : { schemaVersion: args.schemaVersion };
+    const { grants } = args;
+    writeRoomSocketAttachment(serverWs, {
+      connId: id,
+      ...schema,
+      ...shared,
       grants,
     });
     server.attach({
-      id: connId,
+      id,
       send: (msg) => sendJson(serverWs, msg),
       actor: { id: identityRaw, clientId },
-      ...{ grants },
+      grants,
     });
-    this.ctx.acceptWebSocket(serverWs, [connId, moduleName]);
+    this.ctx.acceptWebSocket(serverWs, [id, moduleName]);
     const init: WebSocketUpgradeResponseInit = {
       status: 101,
       webSocket: client,

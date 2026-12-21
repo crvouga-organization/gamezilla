@@ -96,7 +96,7 @@ export async function pinAndVerifyOnPooler(
     await assertPgSessionSchema(queryable, dbScope);
     await commitPgSession(queryable);
   } catch (error: unknown) {
-    return rollbackPgSession(queryable, error);
+    throw await rollbackPgSession(queryable, error);
   }
 }
 

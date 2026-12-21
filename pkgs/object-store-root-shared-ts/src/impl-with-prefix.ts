@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ObjectStore, StoredObject } from './interface';
 import { assertLogicalObjectKey } from './namespace-guard';
 
@@ -21,6 +22,7 @@ export class ObjectStoreWithPrefix implements ObjectStore {
     private readonly inner: ObjectStore,
     prefix: string
   ) {
+    assert.defined(inner, 'prefixed object store requires inner store');
     this.prefix = normalizeObjectStorePrefix(prefix);
   }
 

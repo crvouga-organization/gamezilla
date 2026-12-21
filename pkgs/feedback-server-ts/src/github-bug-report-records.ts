@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { BUG_REPORT_ID } from '@pkgs/feedback-shared-ts/bug-report';
 import type {
   BugReport,
@@ -146,6 +147,10 @@ export class GitHubBugReportRecords implements BugReportRecords {
     if (!/^[a-z0-9-]+$/.test(options.environment))
       throw new Error('Invalid bug report environment');
     this.labels = [...BUG_REPORT_LABELS, `env:${options.environment}`];
+    assert.nonEmptyArray(
+      this.labels,
+      'GitHubBugReportRecords: labels must be non-empty'
+    );
   }
 
   private url(path: string): string {

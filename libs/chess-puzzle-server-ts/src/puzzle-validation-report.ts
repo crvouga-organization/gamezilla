@@ -1,5 +1,6 @@
 import { validatePuzzleRecord } from '@libs/chess-puzzle-shared-ts/puzzle-records';
 import type { PuzzleRejectionReason } from '@libs/chess-puzzle-shared-ts/puzzle-validation';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 export type PuzzleValidationFailureReason =
   | PuzzleRejectionReason
@@ -40,10 +41,15 @@ export class PuzzleValidationReport {
   #valid = 0;
 
   constructor(maxSamples: number = DEFAULT_MAX_SAMPLES) {
+    assert.nonNegativeInteger(
+      maxSamples,
+      'maxSamples must be a non-negative integer'
+    );
     this.#maxSamples = maxSamples;
   }
 
   add(source: string, record: Readonly<Record<string, unknown>>): void {
+    assert.nonEmptyString(source, 'validation source name must be non-empty');
     this.#checked += 1;
     const result = validatePuzzleRecord(record);
     if (!result.ok) {

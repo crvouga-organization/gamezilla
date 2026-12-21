@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { readBytes } from '@pkgs/object-store-root-shared-ts/helpers';
 import { ObjectStoreWithPrefix } from '@pkgs/object-store-root-shared-ts/impl-with-prefix';
 import type {
@@ -39,6 +40,10 @@ export class ObjectStoreImplOpfs implements ObjectStore {
   }
 
   private ensureBase(): Promise<OpfsDirHandle> {
+    assert.nonEmptyString(
+      this.baseDir,
+      'OPFS object store baseDir must be non-empty'
+    );
     if (this.basePromise === null) {
       this.basePromise = (async () => {
         const root = await this.getRoot();

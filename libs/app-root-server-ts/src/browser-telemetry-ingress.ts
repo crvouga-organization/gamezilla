@@ -3,6 +3,7 @@ import { resolveWebClientOrigin } from '@libs/app-root-shared-ts/web-client-orig
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
 import type { AuthContext } from '@libs/auth-shared-ts/types';
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   sanitizeBrowserOtlp,
   stampBrowserTraceResource,
@@ -181,6 +182,10 @@ async function readChunksWithin(
 
 function concatChunks(chunks: readonly Uint8Array[]): ArrayBuffer {
   const total = chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
+  assert.nonNegativeInteger(
+    total,
+    'telemetry payload byte length must be a non-negative integer'
+  );
   const body = new Uint8Array(total);
   let offset = 0;
   for (const chunk of chunks) {

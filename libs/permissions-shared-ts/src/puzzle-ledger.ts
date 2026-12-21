@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
@@ -6,6 +7,7 @@ import { countInput, DMN_INPUT } from './people';
 import { ACTION } from './permission-catalog';
 
 const DAY_MS = 86_400_000;
+const MAX_STARTED_ENTRIES = 10_000;
 
 export type LedgerEntry = {
   readonly amount: number;
@@ -25,13 +27,31 @@ export function startedEntries(
     amount: 1,
     consumed_at: new Date(atMs).toISOString(),
   });
+  const todayCount = countInput(input, DMN_INPUT.today);
+  const earlierCount = countInput(input, DMN_INPUT.earlier);
+  assert.nonNegativeInteger(
+    todayCount,
+    'today started entry count must be a non-negative integer'
+  );
+  assert.inRange(
+    todayCount,
+    0,
+    MAX_STARTED_ENTRIES,
+    'today started entry count must be bounded'
+  );
+  assert.nonNegativeInteger(
+    earlierCount,
+    'earlier started entry count must be a non-negative integer'
+  );
+  assert.inRange(
+    earlierCount,
+    0,
+    MAX_STARTED_ENTRIES,
+    'earlier started entry count must be bounded'
+  );
   return [
-    ...Array.from({ length: countInput(input, DMN_INPUT.today) }, () =>
-      entry(midnight)
-    ),
-    ...Array.from({ length: countInput(input, DMN_INPUT.earlier) }, () =>
-      entry(midnight - 1)
-    ),
+    ...Array.from({ length: todayCount }, () => entry(midnight)),
+    ...Array.from({ length: earlierCount }, () => entry(midnight - 1)),
   ];
 }
 

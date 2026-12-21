@@ -72,6 +72,10 @@ class MessageRouterImpl<TState, TCtx, TOutput>
 
   constructor(namespace: MessageNamespace | undefined) {
     if (namespace !== undefined) {
+      validation.nonEmptyString(
+        namespace.prefix,
+        'message router namespace prefix must be non-empty'
+      );
       this.namespacePrefix = namespace.prefix;
       this.prefixSlash = `${namespace.prefix}/`;
     } else {

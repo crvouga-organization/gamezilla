@@ -1,5 +1,6 @@
 import type { SimulationGame } from '@libs/game-session-shared-ts/game-definition';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 import { pongReactionTicks } from './pong-bot';
 import { pongConfig } from './pong-config';
@@ -10,6 +11,7 @@ export function pongAutomation(
 ): NonNullable<SimulationGame['continuousAutomation']> {
   const config = pongConfig();
   const reactionTicks = pongReactionTicks(config, 'medium');
+  assert.positive(config.tickRate, 'pong tickRate must be positive');
   const deltaMs = 1000 / config.tickRate;
   const intervalMs = reactionTicks * deltaMs;
   return {
@@ -19,6 +21,8 @@ export function pongAutomation(
       if (state === null || simulation.result(state) !== null) return null;
       const strength = context.strength ?? 'medium';
       const period = pongReactionTicks(config, strength);
+      assert.positive(intervalMs, 'automation intervalMs must be positive');
+      assert.positiveInteger(period, 'bot reaction period must be positive');
       const sample = Math.floor(context.elapsedMs / intervalMs) * reactionTicks;
       const reaction = Math.floor(sample / period) * period;
       if (reaction <= sample - reactionTicks) return null;

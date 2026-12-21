@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export type Point = { x: number; y: number };
 
 export type WallReach = 'groove' | 'board';
@@ -51,17 +53,21 @@ export function wallAtPoint(
   if (!span || !insideSpan(point, span)) return null;
   const { first, last } = span;
   const intervals = size - 1;
+  const widthSpan = last.left - first.left;
+  const heightSpan = last.top - first.top;
+  assert.positive(
+    intervals,
+    'quoridor board must have at least one wall interval'
+  );
+  assert.positive(widthSpan, 'quoridor grid horizontal span must be positive');
+  assert.positive(heightSpan, 'quoridor grid vertical span must be positive');
   const x =
-    ((point.x - first.left - first.width / 2) * intervals) /
-      (last.left - first.left) +
-    0.5;
+    ((point.x - first.left - first.width / 2) * intervals) / widthSpan + 0.5;
   const y =
-    ((point.y - first.top - first.height / 2) * intervals) /
-      (last.top - first.top) +
-    0.5;
+    ((point.y - first.top - first.height / 2) * intervals) / heightSpan + 0.5;
   const column = snap(x, size);
   const row = snap(y, size);
-  const pitch = (last.left - first.left) / intervals;
+  const pitch = widthSpan / intervals;
   const tolerance = Math.max(
     (pitch - first.width) / 2,
     Math.min(8, pitch * 0.17)
