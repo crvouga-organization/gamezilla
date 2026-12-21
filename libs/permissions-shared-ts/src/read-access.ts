@@ -156,17 +156,15 @@ function hasCachedAccessConfig(db: AccessReader): boolean {
 }
 
 function hasCachedAccountSubscriptions(
-  db: AccessReader,
+  scope: RequestReadScope,
   accountId: string
 ): boolean {
-  const scope = getRequestReadScope(db);
-  if (scope === undefined) return false;
   const cached = subscriptionReadCaches.get(scope);
-  if (cached === undefined) return false;
-  if (cached.version !== requestReadVersion(scope, ACCESS_CACHE_KEY)) {
-    return false;
-  }
-  return cached.byAccount.has(accountId);
+  return (
+    cached !== undefined &&
+    cached.version === requestReadVersion(scope, ACCESS_CACHE_KEY) &&
+    cached.byAccount.has(accountId)
+  );
 }
 
 export function hasCachedAccess(
@@ -175,7 +173,11 @@ export function hasCachedAccess(
 ): boolean {
   if (!hasCachedAccessConfig(db)) return false;
   if (identity.isAnon || identity.accountId === null) return true;
-  return hasCachedAccountSubscriptions(db, identity.accountId);
+  const scope = getRequestReadScope(db);
+  return (
+    scope !== undefined &&
+    hasCachedAccountSubscriptions(scope, identity.accountId)
+  );
 }
 
 export async function readAccessConfig(
