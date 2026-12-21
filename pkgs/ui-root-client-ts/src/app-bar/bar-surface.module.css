@@ -422,12 +422,20 @@
     background-color var(--ui-duration-fast) var(--ui-easing-standard);
 }
 
+.tabBarItem:hover .tabBarIndicator[data-current="false"] {
+  background-color: var(--ui-color-interactive-hover);
+}
+
+.tabBarItem:active .tabBarIndicator[data-current="false"] {
+  background-color: var(--ui-color-interactive-press);
+}
+
 .tabBarIndicator[data-current="true"] {
   background-color: var(--ui-color-banner-accent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tabBarItems > :active .tabBarIndicator {
+  .tabBarItem:active .tabBarIndicator {
     transform: var(--ui-motion-nudge);
   }
   .tabBarIndicator[data-current="true"] {
@@ -437,7 +445,7 @@
 
 [data-reduced-motion="true"] .appBarItem[aria-current="page"]:active,
 [data-reduced-motion="true"] .livePill:is(:hover, :active),
-[data-reduced-motion="true"] .tabBarItems > :active .tabBarIndicator {
+[data-reduced-motion="true"] .tabBarItem:active .tabBarIndicator {
   transform: none;
 }
 

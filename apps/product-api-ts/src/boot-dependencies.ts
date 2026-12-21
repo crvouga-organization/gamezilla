@@ -4,9 +4,14 @@ import { postgresConnectionString } from '@libs/app-root-shared-ts/env';
 import { ApiSecretName } from '@libs/app-root-shared-ts/secret-names';
 import type { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
 import type { appPostgresDbScope } from '@libs/db-shared-ts/scope';
+import { createRoomAuthorityIndex } from '@libs/room-app-server-ts/room-authority-hub';
+import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
+import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 
 const REQUEST_DATABASE_CONNECTIONS = 1;
+const ROOM_AUTHORITY_TIMEOUT_MS = 200;
+const ROOM_AUTHORITY_CACHE_TTL_MS = 2_500;
 
 class LazyObjectStore implements ObjectStore {
   constructor(
@@ -130,4 +135,22 @@ export async function openSqlClientForBoot(args: {
     }
   );
   return opened.sqlClient;
+}
+
+export function createWorkerRoomService(args: {
+  readonly env: ApiWorkerEnv;
+  readonly now: () => number;
+  readonly timers: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
+  readonly observeAuthority?: (
+    work: () => Promise<boolean>
+  ) => Promise<boolean>;
+}): ReturnType<typeof createRoomService> {
+  return createRoomService(args.env.ROOM, {
+    authorityIndex: createRoomAuthorityIndex(args.env.PUBSUB_HUB),
+    authorityTimeoutMs: ROOM_AUTHORITY_TIMEOUT_MS,
+    authorityCacheTtlMs: ROOM_AUTHORITY_CACHE_TTL_MS,
+    now: args.now,
+    timers: args.timers,
+    observeAuthority: args.observeAuthority,
+  });
 }

@@ -2,6 +2,8 @@
 import { expect, spyOn, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { GameHubDeck } from '@pkgs/game-ui-client-ts/game-subject';
 import { SpaceHomeDeck } from '@pkgs/space-ui-client-ts/visit';
 import { Combobox } from '@pkgs/ui-root-client-ts/combobox';
@@ -10,6 +12,10 @@ import { FloatingMenu } from '@pkgs/ui-root-client-ts/floating-menu';
 import { FocusTrap } from '@pkgs/ui-root-client-ts/focus-trap';
 import { CheckIcon } from '@pkgs/ui-root-client-ts/icons';
 import { createMeasure } from '@pkgs/ui-root-client-ts/measure';
+import { ModalBackdrop } from '@pkgs/ui-root-client-ts/modal-backdrop';
+import { ModalContent } from '@pkgs/ui-root-client-ts/modal-content';
+import { ModalHeader } from '@pkgs/ui-root-client-ts/modal-parts';
+import { ModalRoot } from '@pkgs/ui-root-client-ts/modal-root';
 import { ScreenBase } from '@pkgs/ui-root-client-ts/screen-base';
 import {
   KeepAlivePane,
@@ -29,7 +35,10 @@ import { renderUi } from './render';
 const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 const MAX_CSS_WALK_DIRS = 5000;
 
-function collectCssFiles(rootDir: string): string[] {
+function collectSourceFiles(
+  rootDir: string,
+  extensions: readonly string[]
+): string[] {
   const out: string[] = [];
   const stack: string[] = [rootDir];
   for (let step = 0; step < MAX_CSS_WALK_DIRS && stack.length > 0; step++) {
@@ -45,10 +54,15 @@ function collectCssFiles(rootDir: string): string[] {
       }
       const full = join(dir, entry.name);
       if (entry.isDirectory()) stack.push(full);
-      else if (entry.name.endsWith('.css')) out.push(full);
+      else if (extensions.some((ext) => entry.name.endsWith(ext)))
+        out.push(full);
     }
   }
   return out;
+}
+
+function collectCssFiles(rootDir: string): string[] {
+  return collectSourceFiles(rootDir, ['.css']);
 }
 
 function makeResizeEntry(
@@ -426,4 +440,134 @@ test('audited UI and game CSS modules contain zero global-invalidation :has() pa
     collectCssFiles(join(REPO_ROOT, rel)).flatMap(scanCssFileForHasViolations)
   );
   expect(violations).toEqual([]);
+});
+
+const FORBIDDEN_ACTIVE_CSS_PATTERNS: readonly {
+  readonly label: string;
+  readonly pattern: RegExp;
+}[] = [
+  {
+    label: 'unqualified child :active combinator (> :active)',
+    pattern: />\s*:active\b/,
+  },
+  {
+    label: 'bare-tag descendant after :is(...:active...)',
+    pattern: /:is\([^)]*:active[^)]*\)\s*>\s*(?:span|div|button|p|li)\b/,
+  },
+];
+
+function scanCssFileForActiveViolations(file: string): string[] {
+  const stripped = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const relPath = file.slice(REPO_ROOT.length + 1);
+  return FORBIDDEN_ACTIVE_CSS_PATTERNS.filter((rule) =>
+    rule.pattern.test(stripped)
+  ).map((rule) => `${relPath}: ${rule.label}`);
+}
+
+test('audited UI and game sources contain zero global-invalidation :active patterns', () => {
+  const auditedRoots = [
+    'pkgs/ui-root-client-ts/src',
+    'pkgs/space-ui-client-ts/src',
+    'pkgs/game-ui-client-ts/src',
+    'pkgs/game-board-ui-client-ts/src',
+    'pkgs/chess-board-root-client-ts/src',
+    'pkgs/sokoban-board-client-ts/src',
+    'pkgs/quoridor-board-client-ts/src',
+  ];
+  const cssViolations = auditedRoots.flatMap((rel) =>
+    collectCssFiles(join(REPO_ROOT, rel)).flatMap(
+      scanCssFileForActiveViolations
+    )
+  );
+  const tsViolations = auditedRoots.flatMap((rel) =>
+    collectSourceFiles(join(REPO_ROOT, rel), ['.ts', '.tsx'])
+      .filter((file) => readFileSync(file, 'utf8').includes('group-active:'))
+      .map(
+        (file) =>
+          `${file.slice(REPO_ROOT.length + 1)}: Tailwind group-active: (:where(.group):active *)`
+      )
+  );
+  expect([...cssViolations, ...tsViolations]).toEqual([]);
+});
+
+function createPaintedFrame(): {
+  readonly clock: ReturnType<typeof createHarnessClock>['clock'];
+  readonly timers: ReturnType<typeof createHarnessClock>['timers'];
+  readonly frame: FramePort;
+  readonly paintThenRun: () => void;
+} {
+  const { clock, timers } = createHarnessClock();
+  const waiting = new Map<number, (at: number) => void>();
+  let nextHandle = 0;
+  const frame: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => {
+      nextHandle += 1;
+      waiting.set(nextHandle, callback);
+      return nextHandle;
+    },
+    cancel: (handle) => {
+      waiting.delete(handle);
+    },
+  };
+  return {
+    clock,
+    timers,
+    frame,
+    paintThenRun: () => {
+      const due = [...waiting.values()];
+      waiting.clear();
+      for (const cb of due) cb(0);
+      clock.advance(0);
+      flush();
+    },
+  };
+}
+
+test('ModalRoot closing defers Element.getAnimations() until after paint', () => {
+  const { clock, timers, frame, paintThenRun } = createPaintedFrame();
+  const getAnimationsSpy = spyOn(
+    HTMLElement.prototype,
+    'getAnimations'
+  ).mockReturnValue([]);
+  try {
+    const [open, setOpen] = createSignal(true);
+    renderUi(() => (
+      <ClockProvider clock={clock} timers={timers} frame={frame}>
+        <SurfaceStackProvider>
+          <ModalRoot visible={open()} onRequestClose={() => setOpen(false)}>
+            <ModalBackdrop onClick={() => setOpen(false)}>
+              <ModalContent>
+                <ModalHeader title="Details" />
+              </ModalContent>
+            </ModalBackdrop>
+          </ModalRoot>
+        </SurfaceStackProvider>
+      </ClockProvider>
+    ));
+
+    setOpen(false);
+    flush();
+    const root = document.querySelector('[data-component="ModalRoot"]');
+    expect(root).toHaveAttribute('data-ending-style');
+    expect(root).toHaveAttribute('inert');
+    expect(getAnimationsSpy).not.toHaveBeenCalled();
+
+    setOpen(true);
+    flush();
+    paintThenRun();
+    expect(getAnimationsSpy).not.toHaveBeenCalled();
+    expect(
+      document.querySelector('[data-component="ModalRoot"]')
+    ).not.toBeNull();
+
+    setOpen(false);
+    flush();
+    expect(getAnimationsSpy).not.toHaveBeenCalled();
+    paintThenRun();
+    expect(getAnimationsSpy).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('[data-component="ModalRoot"]')).toBeNull();
+  } finally {
+    getAnimationsSpy.mockRestore();
+  }
 });

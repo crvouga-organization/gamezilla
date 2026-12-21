@@ -53,6 +53,10 @@ import {
   createRequestTelemetryMiddleware,
   takeRequestTraceId,
 } from './request-telemetry';
+import {
+  createSaveAuthHintCache,
+  type SaveAuthHintCache,
+} from './resolve-save-auth';
 import { createRewardApp } from './reward-route';
 import { createRoomApp } from './room-route';
 import type { ServerHosts } from './server-hosts';
@@ -200,8 +204,9 @@ function createSyncAppMount(params: {
   readonly args: CreateServerArgs;
   readonly hosts: ServerHosts;
   readonly nextCheckpoint: () => string;
+  readonly authHintCache: SaveAuthHintCache;
 }) {
-  const { env, app, args, hosts, nextCheckpoint } = params;
+  const { env, app, args, hosts, nextCheckpoint, authHintCache } = params;
   return createSyncApp({
     app,
     outboxConsumers: args.servers.outboxConsumers,
@@ -216,6 +221,7 @@ function createSyncAppMount(params: {
     createId: env.createId,
     nextCheckpoint,
     moderation: env.moderation,
+    authHintCache,
     ...(env.protection === 'production' ? {} : { strictQueryLimits: true }),
   });
 }
@@ -259,18 +265,44 @@ function mountFeatureRouters(
     readonly servers: ComposedSubServers;
     readonly sync: Awaited<ReturnType<typeof createSyncApp>>;
     readonly nextCheckpoint: () => string;
+    readonly authHintCache: SaveAuthHintCache;
   }
 ): void {
-  const { env, auth, servers, sync, nextCheckpoint } = args;
+  const { env, auth, servers, sync, nextCheckpoint, authHintCache } = args;
   mountBrowserTelemetryIngress(shell, { ...env, now: env.clock.now });
   mountAuthHandler(shell, auth);
   shell
-    .route('/', buildAuthApiRoutes(env, nextCheckpoint))
+    .route('/', buildAuthApiRoutes(env, nextCheckpoint, authHintCache))
     .route('/', sync)
     .route('/', createPubSubApp(servers, env.events ?? undefined))
     .route('/', createRoomApp(servers.roomGrants))
     .route('/', createRewardApp())
     .route('/', createBugReporterTrustApp());
+}
+
+function createServerRequestDbMiddleware(args: {
+  readonly env: ServerEnv;
+  readonly auth: AuthProvider;
+  readonly desiredClientConfig: DesiredClientConfig | null;
+  readonly servers: ComposedSubServers;
+}) {
+  const { env, auth, desiredClientConfig, servers } = args;
+  return createRequestDbMiddleware(env.secrets, {
+    objectStore: env.blob,
+    authServer: auth.server,
+    authorizeSession: servers.authorizeSession,
+    apiUrlOverride: env.serverUrl,
+    protection: env.protection,
+    clock: env.clock,
+    timers: env.timers,
+    random: env.random,
+    http: { fetch: env.fetch },
+    createId: env.createId,
+    desiredClientConfig,
+    openSqlClient: env.openSqlClient,
+    ...(env.events === null ? {} : { pubsub: env.events }),
+    ...(env.skipDatabaseUrlPolicy ? { skipDatabaseUrlPolicy: true } : {}),
+  });
 }
 
 function createServerRouter(args: {
@@ -281,9 +313,10 @@ function createServerRouter(args: {
   readonly sync: Awaited<ReturnType<typeof createSyncApp>>;
   readonly log: ReturnType<typeof createAppLogger>;
   readonly nextCheckpoint: () => string;
+  readonly authHintCache: SaveAuthHintCache;
 }) {
   const { env, auth, desiredClientConfig, servers, sync, log } = args;
-  const { secrets, protection } = env;
+  const { protection } = env;
 
   const shell = new Hono<ApiHonoEnv<AuthContext>>()
     .use('*', createRequestTelemetryMiddleware(env.clock.now))
@@ -299,21 +332,11 @@ function createServerRouter(args: {
     .route('/', createCompanionAudioApp(env.blob, protection !== 'production'))
     .use(
       '*',
-      createRequestDbMiddleware(secrets, {
-        objectStore: env.blob,
-        authServer: auth.server,
-        authorizeSession: servers.authorizeSession,
-        apiUrlOverride: env.serverUrl,
-        protection,
-        clock: env.clock,
-        timers: env.timers,
-        random: env.random,
-        http: { fetch: env.fetch },
-        createId: env.createId,
+      createServerRequestDbMiddleware({
+        env,
+        auth,
         desiredClientConfig,
-        openSqlClient: env.openSqlClient,
-        ...(env.events === null ? {} : { pubsub: env.events }),
-        ...(env.skipDatabaseUrlPolicy ? { skipDatabaseUrlPolicy: true } : {}),
+        servers,
       })
     )
     .route(
@@ -330,6 +353,7 @@ function createServerRouter(args: {
     servers,
     sync,
     nextCheckpoint: args.nextCheckpoint,
+    authHintCache: args.authHintCache,
   });
 
   mountSubRouters(shell, { env, auth, servers });
@@ -373,12 +397,14 @@ function installServerHosts(
   return hosts;
 }
 
-function startServerModules(
-  env: ServerEnv,
-  args: CreateServerArgs,
-  hosts: ServerHosts,
-  nextCheckpoint: () => string
-) {
+function startServerModules(input: {
+  readonly env: ServerEnv;
+  readonly args: CreateServerArgs;
+  readonly hosts: ServerHosts;
+  readonly nextCheckpoint: () => string;
+  readonly authHintCache: SaveAuthHintCache;
+}) {
+  const { env, args, hosts, nextCheckpoint, authHintCache } = input;
   return Promise.all([
     createAuthProvider({
       module: env.auth,
@@ -399,7 +425,14 @@ function startServerModules(
         createId: env.createId,
       }),
     }),
-    createSyncAppMount({ env, app: args.app, args, hosts, nextCheckpoint }),
+    createSyncAppMount({
+      env,
+      app: args.app,
+      args,
+      hosts,
+      nextCheckpoint,
+      authHintCache,
+    }),
   ]);
 }
 
@@ -434,12 +467,14 @@ export async function createServer(env: ServerEnv, args: CreateServerArgs) {
   );
 
   const hosts = installServerHosts(env, args);
-  const [auth, sync] = await startServerModules(
+  const authHintCache = createSaveAuthHintCache(() => env.clock.now());
+  const [auth, sync] = await startServerModules({
     env,
     args,
     hosts,
-    nextCheckpoint
-  );
+    nextCheckpoint,
+    authHintCache,
+  });
 
   registerAuthConsumers(args.servers, auth, env.events);
   const desiredClientConfig = resolveDesiredClientConfig(env, args, {
@@ -456,6 +491,7 @@ export async function createServer(env: ServerEnv, args: CreateServerArgs) {
       sync,
       log,
       nextCheckpoint,
+      authHintCache,
     })
   );
 }
