@@ -8,12 +8,18 @@ import type {
 function openingPlaytest(appears: boolean) {
   let screen = 'editor';
   const keys: string[] = [];
+  const labelReads: string[] = [];
   const saved: string[] = [];
   const unused = (): never => {
     throw new Error('Unexpected driver operation');
   };
   const common = (path: string[]) => ({
-    attribute: unused,
+    attribute: async (name: string) => {
+      if (name !== 'aria-label' || !path.includes('content-attempt'))
+        return unused();
+      labelReads.push(`${screen}:${path.at(-1)}`);
+      return keys.length === 4 ? 'connected' : 'empty';
+    },
     tap: unused,
     tapAt: unused,
     drag: unused,
@@ -61,7 +67,7 @@ function openingPlaytest(appears: boolean) {
     snapshotHtml: unused,
     get: (id) => attempt([id]),
   };
-  return { ui, keys, saved };
+  return { ui, keys, labelReads, saved };
 }
 
 // regression: numberlink-playtest-keys-reach-editor-before-navigation
@@ -74,6 +80,7 @@ test('Numberlink drawing waits for the playtest instead of using the departing e
     'player:numberlink-board-cell-1:arrowRight',
     'player:numberlink-board-cell-2:enter',
   ]);
+  expect(fixture.labelReads).toEqual(['player:numberlink-board-cell-1']);
   expect(fixture.saved).toEqual(['player']);
 });
 
