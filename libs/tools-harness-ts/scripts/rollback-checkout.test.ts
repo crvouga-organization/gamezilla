@@ -56,3 +56,28 @@ test.each(['rollback', 'promote', 'recover'])(
     }
   }
 );
+
+test('release data skips bulky documentation while integrity scans the full tree', () => {
+  const deploy = requireRecord(
+    Bun.YAML.parse(
+      readFileSync(join(ROOT, '.github/workflows/deploy.yml'), 'utf8')
+    ),
+    'deploy workflow'
+  );
+  const jobs = requireRecord(deploy['jobs'], 'deploy workflow jobs');
+  const checkout = (id: string) =>
+    stepsIn(jobs[id], id).find((step) =>
+      step.uses?.startsWith('actions/checkout@')
+    )?.with;
+  const integrity = checkout('release-integrity');
+  expect(integrity).toBeDefined();
+  expect(integrity?.['sparse-checkout']).toBeUndefined();
+  for (const id of ['release-data', 'release-indexes']) {
+    const inputs = checkout(id);
+    expect(inputs?.['persist-credentials']).toBe(false);
+    expect(inputs?.['sparse-checkout-cone-mode']).toBe(false);
+    expect(
+      requireString(inputs?.['sparse-checkout'], id).trim().split('\n')
+    ).toEqual(['/*', '!/docs/ui-inspo/', '!/docs/audits/bdd/evidence/']);
+  }
+});

@@ -37,6 +37,7 @@ export type SoundEngineOptions = {
 export type PlaySoundOptions = {
   readonly volume?: number | undefined;
   readonly variantSlot?: number | undefined;
+  readonly playbackRate?: number | undefined;
   readonly actionId?: string | undefined;
   readonly origin?: FeedbackOrigin | undefined;
   readonly intensity?: number | undefined;
@@ -53,6 +54,7 @@ const WARM_SOUND_IDS: readonly SoundId[] = [
 
 type AudioPlayerLike = {
   volume: number;
+  playbackRate?: number | undefined;
   cue?: string | undefined;
   seekTo: (seconds: number) => Promise<void>;
   play: () => void;
@@ -79,11 +81,13 @@ async function seekToStartForEngine(player: AudioPlayerLike): Promise<void> {
 
 async function playFromStart(
   player: AudioPlayerLike,
-  cue?: string
+  cue?: string,
+  playbackRate?: number
 ): Promise<void> {
   try {
     await seekToStartForEngine(player);
     player.cue = cue;
+    player.playbackRate = playbackRate ?? 1;
     playAudioOrIgnoreAutoplayBlock(() => player.play());
   } catch (error) {
     recordAudioFailure('play from start', error);
@@ -384,7 +388,7 @@ function playDirectSound(args: {
   const variant = pickDirectVariant(id, playOptions?.variantSlot);
   const player = getOrCreateEffectPlayer(players, accessors.audio, variant.url);
   player.volume = volume;
-  void playFromStart(player);
+  void playFromStart(player, undefined, playOptions?.playbackRate);
   syncMusic();
 }
 
@@ -410,7 +414,7 @@ function createDispatcher(args: {
         command.url
       );
       player.volume = command.volume;
-      void playFromStart(player, command.event);
+      void playFromStart(player, command.event, command.playbackRate);
     }
     if (decision.commands.length > 0) args.syncMusic();
     return decision;
@@ -444,6 +448,7 @@ function buildOccurrence(
     confirmed: playOptions?.confirmed,
     mergeKey: playOptions?.mergeKey,
     variantSlot: playOptions?.variantSlot,
+    playbackRate: playOptions?.playbackRate,
     volumeMultiplier: playOptions?.volume,
   };
 }

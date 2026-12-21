@@ -130,7 +130,7 @@ function isMutationsSaveRequest(request: Request): boolean {
   }
 }
 
-function isQueryBatchRequest(request: Request): boolean {
+function isQueryRequest(request: Request): boolean {
   if (request.method !== 'POST') return false;
   try {
     return new URL(request.url).pathname.endsWith('/query');
@@ -220,9 +220,11 @@ function prepareSubscriptionPrefetch(
   needsConfig: boolean,
   authHint: SyncAppAuth | undefined
 ): DirectPrefetch | undefined {
-  const isSave = isMutationsSaveRequest(request);
-  const isQuery = !isSave && isQueryBatchRequest(request);
-  if (db === undefined || (!isSave && !isQuery) || !hasBearerToken(request)) {
+  if (
+    db === undefined ||
+    (!isMutationsSaveRequest(request) && !isQueryRequest(request)) ||
+    !hasBearerToken(request)
+  ) {
     return undefined;
   }
   if (!needsConfig) {
@@ -233,6 +235,7 @@ function prepareSubscriptionPrefetch(
     const prefetched = prefetchSignedInAccountSubscriptions(db, authHint);
     if (prefetched !== undefined) {
       skipLinkedSubscriptionPrefetch(db);
+      rememberSignedInAccountSubscriptions(db, authHint, prefetched.read);
       return prefetched;
     }
   }

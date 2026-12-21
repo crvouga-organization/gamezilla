@@ -84,7 +84,7 @@ test('looping game music respects musicMuted, muted, volume, speech ducking, for
   engine.dispose();
 });
 
-test('playEvent deduplicates optimistic echoes, skips intentional silence, and plays one consistent sound per key', () => {
+test('playEvent deduplicates optimistic echoes, skips intentional silence, and plays one consistent sound per key', async () => {
   const audio = createInMemoryAudioPlaybackPort();
   let nowMs = 1000;
   const engine = createSoundEngine({ audio, now: () => nowMs, seed: 42 });
@@ -130,8 +130,20 @@ test('playEvent deduplicates optimistic echoes, skips intentional silence, and p
   expect(secondSuccess.variantSlot).toBe(1);
 
   nowMs += 300;
-  const ladderStep = engine.playEvent('game.combo', { variantSlot: 4 });
+  const ladderStep = engine.playEvent('game.combo', {
+    variantSlot: 4,
+    playbackRate: 1.5,
+  });
   expect(ladderStep.variantSlot).toBe(4);
+  expect(ladderStep.commands[0]?.playbackRate).toBe(1.5);
+  await flushAudioMicrotasks();
+  const comboPlayer = audio.players().at(-1);
+  expect(comboPlayer?.playbackRate).toBe(1.5);
+
+  nowMs += 300;
+  engine.playEvent('game.combo', { variantSlot: 4 });
+  await flushAudioMicrotasks();
+  expect(comboPlayer?.playbackRate).toBe(1);
 
   engine.dispose();
 });
