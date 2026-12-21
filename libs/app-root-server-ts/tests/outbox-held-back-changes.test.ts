@@ -260,3 +260,164 @@ test('a scheduled slot picked up after its start is not a change held back', asy
   }
   expect(h.outcomes).toEqual([]);
 });
+
+const Settled = createMessageNamespace('delivery', 'held-back')(
+  'settled',
+  (value): value is { n: number } =>
+    isPlainRecord(value) && typeof value['n'] === 'number'
+);
+
+const Backlog = createMessageNamespace('delivery', 'held-back')(
+  'backlog',
+  (value): value is { n: number } =>
+    isPlainRecord(value) && typeof value['n'] === 'number'
+);
+
+function registerScheduledWithForegroundChild(
+  registry: OutboxConsumerRegistry,
+  state: {
+    readonly order: string[];
+    readonly isClosed: () => boolean;
+    readonly onYield: () => void;
+  }
+): void {
+  registry.register({
+    id: 'background-settle',
+    delivery: 'background',
+    on: Settled,
+    handler: async (ctx, payload) => {
+      state.order.push(`settle:${payload.n}`);
+      state.onYield();
+      await new Outbox({
+        tx: ctx.tx,
+        env: { now: () => new Date(ctx.clock.now()), createId: ctx.createId },
+      }).send({ id: 'child-move', message: Moved({ n: payload.n }) });
+    },
+  });
+  registry.register({
+    id: 'background-backlog',
+    delivery: 'background',
+    on: Backlog,
+    handler: async (_ctx, payload) => {
+      state.order.push(`backlog:${payload.n}`);
+    },
+  });
+  registry.register({
+    id: 'pass-on',
+    on: Moved,
+    handler: async (_ctx, payload) => {
+      expect(state.isClosed()).toBe(false);
+      state.order.push(`pass-on:${payload.n}`);
+    },
+  });
+}
+
+test('a scheduled consumer delivers its foreground child ahead of backlog, yield budget, and connection reset', async () => {
+  const h = await openMeasuredOutbox();
+  const order: string[] = [];
+  let closed = false;
+  let yielded = false;
+  try {
+    registerScheduledWithForegroundChild(h.registry, {
+      order,
+      isClosed: () => closed,
+      onYield: () => {
+        yielded = true;
+      },
+    });
+    await new Outbox({
+      tx: h.db,
+      env: { now: () => new Date(SERVER_MS - 2_000), createId: h.createId },
+    }).send({ id: 'settle-1', message: Settled({ n: 1 }) });
+    await new Outbox({
+      tx: h.db,
+      env: { now: () => new Date(SERVER_MS - 1_000), createId: h.createId },
+    }).send({ id: 'backlog-1', message: Backlog({ n: 1 }) });
+    const processed = await drainAndNotifyOutbox({
+      db: h.db,
+      clock: h.clock,
+      createId: h.createId,
+      consumerRegistry: h.registry,
+      pubsub: null,
+      objectStore: new ObjectStoreImplInMemory(),
+      limit: 1,
+      shouldYield: () => yielded,
+      afterBatch: async () => {
+        closed = true;
+      },
+    });
+    expect(processed).toBe(2);
+    expect(order).toEqual(['settle:1', 'pass-on:1']);
+    expect(closed).toBe(true);
+  } finally {
+    await h.close();
+  }
+  expect(h.outcomes).toEqual(['delivery-fast:good', 'delivery-tail:good']);
+});
+
+function registerSlowAfterCommitParent(registry: OutboxConsumerRegistry) {
+  let releaseAfterCommit: (() => void) | undefined;
+  let afterCommitFinished = false;
+  let childDeliveredFirst = false;
+  registry.register({
+    id: 'parent',
+    on: Settled,
+    handler: async (ctx, payload) => {
+      await new Outbox({
+        tx: ctx.tx,
+        env: { now: () => new Date(ctx.clock.now()), createId: ctx.createId },
+      }).send({ id: 'chained-move', message: Moved({ n: payload.n }) });
+      return {
+        afterCommit: async () => {
+          await new Promise<void>((resolve) => {
+            releaseAfterCommit = resolve;
+          });
+          afterCommitFinished = true;
+        },
+      };
+    },
+  });
+  registry.register({
+    id: 'child',
+    on: Moved,
+    handler: async () => {
+      childDeliveredFirst = !afterCommitFinished;
+      releaseAfterCommit?.();
+    },
+  });
+  return {
+    afterCommitFinished: () => afterCommitFinished,
+    childDeliveredFirst: () => childDeliveredFirst,
+  };
+}
+
+test('a slow afterCommit observer does not hold back a chained foreground delivery', async () => {
+  const h = await openMeasuredOutbox();
+  try {
+    const probe = registerSlowAfterCommitParent(h.registry);
+    await new Outbox({
+      tx: h.db,
+      env: { now: () => new Date(SERVER_MS), createId: h.createId },
+    }).send({ id: 'parent-1', message: Settled({ n: 1 }) });
+    const processed = await drainAndNotifyOutbox({
+      db: h.db,
+      clock: h.clock,
+      createId: h.createId,
+      consumerRegistry: h.registry,
+      eventIds: ['parent-1'],
+      pubsub: null,
+      objectStore: new ObjectStoreImplInMemory(),
+    });
+    expect(processed).toBe(2);
+    expect(probe.childDeliveredFirst()).toBe(true);
+    expect(probe.afterCommitFinished()).toBe(true);
+  } finally {
+    await h.close();
+  }
+  expect(h.outcomes).toEqual([
+    'delivery-fast:good',
+    'delivery-tail:good',
+    'delivery-fast:good',
+    'delivery-tail:good',
+  ]);
+});

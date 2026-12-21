@@ -132,7 +132,7 @@
 }
 @media (max-height: 639px) {
   .actions[data-reserve]:has([aria-expanded="true"]) {
-    max-block-size: calc(2 * var(--ui-control-size-md) + var(--ui-space-5));
+    max-block-size: calc(3 * var(--ui-control-size-md) + var(--ui-space-5));
     overflow-y: auto;
     overscroll-behavior-y: contain;
   }

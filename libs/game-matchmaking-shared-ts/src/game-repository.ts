@@ -190,6 +190,7 @@ export class MultiplayerGameRepository {
       this.afterServerWrite(before, game, nowMs, {
         ended,
         synthetic: publish?.synthetic,
+        serverNow: publish?.serverNow,
       }),
     ]);
     await Promise.allSettled([written, followed]);
@@ -218,6 +219,7 @@ export class MultiplayerGameRepository {
     options: {
       readonly ended: boolean;
       readonly synthetic?: boolean | undefined;
+      readonly serverNow?: (() => Date) | undefined;
     }
   ): Promise<void> {
     await Promise.all([
@@ -237,7 +239,12 @@ export class MultiplayerGameRepository {
           })
         : Promise.resolve(),
       scheduleMultiplayerDeadline(this.tx, game, nowMs),
-      scheduleMultiplayerNotices(this.tx, { before, after: game }, nowMs),
+      scheduleMultiplayerNotices(
+        this.tx,
+        { before, after: game },
+        nowMs,
+        options.serverNow
+      ),
     ]);
   }
 

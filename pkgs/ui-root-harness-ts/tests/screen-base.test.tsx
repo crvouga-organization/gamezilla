@@ -271,6 +271,7 @@ function hoistedVirtualListBodyRendersRowsInsideThe() {
   );
   const list = screen.getByTestId('vl');
   expect(list).toHaveAttribute('data-component', 'ScreenBodyVirtualList');
+  expect(list).toHaveAttribute('tabindex', '0');
   expect(list.className).toMatch(/flex-1/);
   const rows = screen.getAllByRole('listitem');
   expect(rows.length).toBeGreaterThan(0);

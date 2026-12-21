@@ -26,6 +26,7 @@ export async function enqueueMultiplayerAvailability(
     readonly gameId: string;
     readonly available: boolean;
     readonly nowMs: number;
+    readonly serverNow?: () => Date;
     readonly createId: () => string;
   }
 ): Promise<void> {
@@ -36,6 +37,7 @@ export async function enqueueMultiplayerAvailability(
       available: input.available,
     }),
     nowIso: new Date(input.nowMs).toISOString(),
+    ...(input.serverNow === undefined ? {} : { serverNow: input.serverNow }),
   });
 }
 
@@ -45,6 +47,7 @@ export async function changeMultiplayerAvailability(
     readonly gameId: string;
     readonly available: boolean;
     readonly nowMs: number;
+    readonly serverNow?: () => Date;
     readonly createId: () => string;
   },
   rules: TurnGames

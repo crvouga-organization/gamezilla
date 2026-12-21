@@ -5,7 +5,7 @@ import type { PublishNotificationInput } from '@libs/notifications-shared-ts/pub
 import type { StoredNotificationRow } from '@libs/notifications-shared-ts/stored-notification-row';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql, { empty } from '@pkgs/sql-root-shared-ts/sql';
 import { managedInsertColumns } from '@pkgs/sync-engine-shared-ts/managed-columns';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 
@@ -160,19 +160,14 @@ function upsertNotificationSql(
       payload = excluded.payload,
       expires_at = excluded.expires_at,
       active = TRUE,
-      updated_at = excluded.updated_at`;
+      updated_at = excluded.updated_at${
+        input.resurface === true
+          ? sql`,
+      read_at = NULL,
+      archived_at = NULL,
+      dismissed_at = NULL`
+          : empty
+      }`;
 }
 
-function resurfaceNotificationSql(id: string): Sql {
-  return sql<void>`
-    UPDATE notifications
-       SET read_at = NULL, archived_at = NULL, dismissed_at = NULL
-     WHERE id = ${id}`;
-}
-
-export {
-  findById,
-  findBySource,
-  resurfaceNotificationSql,
-  upsertNotificationSql,
-};
+export { findById, findBySource, upsertNotificationSql };

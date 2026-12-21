@@ -105,6 +105,23 @@ export async function runPostCommitObservers(
   }
 }
 
+export async function dispatchPostCommitObservers(args: {
+  readonly observers: readonly OutboxAfterCommit[];
+  readonly db: SqlClient;
+  readonly log: ReturnType<typeof createLogger>;
+  readonly consumerId: string;
+  readonly schedule?: ((run: () => Promise<void>) => void) | undefined;
+}): Promise<void> {
+  if (args.observers.length === 0) return;
+  const run = () =>
+    runPostCommitObservers(args.observers, args.db, args.log, args.consumerId);
+  if (args.schedule !== undefined) {
+    args.schedule(run);
+    return;
+  }
+  await run();
+}
+
 export async function parkPreparedFailure(args: {
   readonly db: SqlClient;
   readonly clock: Clock;

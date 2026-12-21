@@ -476,8 +476,8 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
     <FleetEncounter
       review={
         <Show when={!interactive() && battle().actions.length > 0}>
-          <ShotReview battle={battle()} testId={props.testId} />
           {review.controls()}
+          <ShotReview battle={battle()} testId={props.testId} />
         </Show>
       }
       guide={
