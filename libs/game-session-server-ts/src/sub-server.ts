@@ -1,4 +1,8 @@
-import { scheduleFormationRetry } from '@libs/game-matchmaking-shared-ts/formation-retry';
+import {
+  readWaitingSearches,
+  scheduleFormationRetry,
+  scheduleFormationRetryFor,
+} from '@libs/game-matchmaking-shared-ts/formation-retry';
 import { formGameMatches } from '@libs/game-matchmaking-shared-ts/match-handoff';
 import { MultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
 import {
@@ -56,6 +60,8 @@ async function formWaitingMatches(
 ) {
   let waiting: readonly string[] = [];
   let retry: Promise<readonly string[]> | undefined;
+  const initialWaiting = readWaitingSearches(ctx.tx);
+  void initialWaiting.catch(() => undefined);
   const ids = await formGameMatches(
     ctx.tx,
     {
@@ -71,9 +77,15 @@ async function formWaitingMatches(
     },
     rules
   );
-  if (retry === undefined)
-    waiting = await scheduleFormationRetry(ctx.tx, ctx.clock.now());
-  else await retry;
+  if (retry === undefined) {
+    waiting = await scheduleFormationRetryFor(
+      ctx.tx,
+      ctx.clock.now(),
+      await initialWaiting
+    );
+  } else {
+    await retry;
+  }
   return {
     notifyUserIds: ids,
     afterCommit: () => openWaitingMatchRooms(rooms, waiting),
