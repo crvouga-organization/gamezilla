@@ -166,19 +166,29 @@ function component(key: string, value: unknown) {
   };
 }
 
+function sbomSerialNumber(digest: string): string {
+  const variant = (
+    8 +
+    (Number.parseInt(digest.slice(16, 17), 16) % 4)
+  ).toString(16);
+  return `urn:uuid:${digest.slice(0, 8)}-${digest.slice(8, 12)}-8${digest.slice(13, 16)}-${variant}${digest.slice(17, 20)}-${digest.slice(20, 32)}`;
+}
+
 export function releaseSbom(lock: string): string {
   const packages = fieldOf(Bun.JSONC.parse(lock), 'packages');
   if (!isJsonRecord(packages) || !Object.keys(packages).length)
     throw new Error('Missing locked packages');
+  const lockDigest = sha256(lock);
   return JSON.stringify({
     bomFormat: 'CycloneDX',
     specVersion: '1.5',
+    serialNumber: sbomSerialNumber(lockDigest),
     version: 1,
     metadata: {
       component: {
         type: 'application',
         name: 'product',
-        version: sha256(lock),
+        version: lockDigest,
         description: 'Full build dependency inventory from bun.lock',
       },
     },
