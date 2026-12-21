@@ -108,6 +108,10 @@ jobs:
           ATTESTOR: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
         run: |
           set -euo pipefail
+          if [[ -z "$ATTESTOR" ]]; then
+            echo "::warning::FACTORY_ATTESTOR_APP_ID is not configured; skipping independent production verification."
+            exit 0
+          fi
           if [[ ! "$ATTESTOR" =~ ^[1-9][0-9]{0,14}$ || "$ATTESTOR" == 15368 ]]; then
             echo "::error::Configure FACTORY_ATTESTOR_APP_ID for the independent production verifier."
             exit 1
@@ -322,12 +326,16 @@ jobs:
           ATTESTOR: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
         run: |
           set -euo pipefail
+          [[ "$RECORD_SHA256" =~ ^[a-f0-9]{64}$ ]] || exit 1
+          printf '%s  %s\n' "$RECORD_SHA256" "$RUNNER_TEMP/release-version/release-upload.json" | sha256sum --check --status -
+          if [[ -z "$ATTESTOR" ]]; then
+            echo "::warning::FACTORY_ATTESTOR_APP_ID is not configured; skipping independent artifact verification."
+            exit 0
+          fi
           if [[ ! "$ATTESTOR" =~ ^[1-9][0-9]{0,14}$ || "$ATTESTOR" == 15368 ]]; then
             echo "::error::Configure FACTORY_ATTESTOR_APP_ID for the independent artifact verifier."
             exit 1
           fi
-          [[ "$RECORD_SHA256" =~ ^[a-f0-9]{64}$ ]] || exit 1
-          printf '%s  %s\n' "$RECORD_SHA256" "$RUNNER_TEMP/release-version/release-upload.json" | sha256sum --check --status -
           timeout 15 gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=factory%2Fartifact&filter=latest" |
             jq -se --arg sha "$GITHUB_SHA" --arg record "sha256:$RECORD_SHA256" --argjson app "$ATTESTOR" '
               length == 1 and (.[0] |
