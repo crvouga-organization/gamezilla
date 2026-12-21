@@ -1,12 +1,14 @@
 import { expect, test } from 'bun:test';
 import { BUNDLED_OWNER_ID } from '@libs/game-puzzle-shared-ts/bundled-content';
+import { puzzleContentEditions } from '@libs/game-puzzle-shared-ts/content-detail-queries';
 import { CONTENT_QUERIES } from '@libs/game-puzzle-shared-ts/content-query-registry';
 import {
   puzzleContentPublications,
   puzzleContentRevisions,
 } from '@libs/game-puzzle-shared-ts/content-tables';
 import { MANAGED_IMPLICIT_COLUMN_NAMES } from '@pkgs/db-schema-root-shared-ts/types';
-import sql, { bulk } from '@pkgs/sql-root-shared-ts/sql';
+import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import sql, { bulk, retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { createSyncApp } from '@pkgs/sync-engine-server-ts/create-sync-app';
 import { runQuery } from '@pkgs/sync-engine-server-ts/run-query';
 import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
@@ -245,3 +247,45 @@ test('puzzleContentPlatformPacks and puzzleContentPublished read publications an
     assertCatalogAnswer(pubAnswer, 'pub-1-rev', expectedRevKeys);
   });
 });
+
+function editionRequestGroup(group: number): { readonly ids: string[] } {
+  return {
+    ids: Array.from({ length: 25 }, (_, i) => revisionId(group * 25 + i)),
+  };
+}
+
+test('puzzleContentEditions chunks oversized Postgres IN batches in parallel with identical results', async () => {
+  await withContentQueryFixture(async (fixture) => {
+    await seedLargeContentCatalogue(fixture);
+    const total = 250;
+    const requests = Array.from({ length: 10 }, (_, group) =>
+      editionRequestGroup(group)
+    );
+    const queryDb = {
+      query: (statement: Sql<unknown>) =>
+        fixture.db.query(retypeSql<Record<string, unknown>>(statement)),
+    };
+    const singleRun = await puzzleContentEditions.runMany?.(
+      { db: queryDb, env: fixture.env },
+      requests
+    );
+
+    const chunkParamCounts: number[] = [];
+    const pgLikeDb = {
+      dbScope: createPostgresDbScope('public'),
+      query: (statement: Sql<unknown>) => {
+        chunkParamCounts.push(statement.values.length);
+        return queryDb.query(statement);
+      },
+    };
+    const chunkedRun = await puzzleContentEditions.runMany?.(
+      { db: pgLikeDb, env: fixture.env },
+      requests
+    );
+
+    expect(chunkParamCounts).toHaveLength(3);
+    expect(Math.max(...chunkParamCounts)).toBeLessThanOrEqual(96);
+    expect(chunkParamCounts.reduce((a, b) => a + b, 0)).toBe(total);
+    expect(chunkedRun).toEqual(singleRun);
+  });
+}, 30_000);
