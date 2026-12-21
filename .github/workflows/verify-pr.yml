@@ -13,7 +13,6 @@ permissions:
   contents: read
 
 env:
-  GH_TOKEN: ${{ github.token }}
   TURBO_UI: stream
   TURBO_CACHE_DIR: .cache/setup-generation
   RAYON_NUM_THREADS: 1
@@ -21,7 +20,6 @@ env:
   VERIFY_TEST_CONCURRENCY: 1
   GOMAXPROCS: 2
   SECRETS_ENV: dev
-  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
   GH_EVENT: ${{ github.event_name }}
   PR_BASE: ${{ github.event.pull_request.base.sha }}
   PR_HEAD: ${{ github.event.pull_request.head.sha }}
@@ -119,6 +117,7 @@ jobs:
       - name: Size the matrix from the changed paths
         id: size
         env:
+          GH_TOKEN: ${{ github.token }}
           PREVIOUS: ${{ github.event.action == 'synchronize' && github.event.pull_request.head.repo.full_name == github.repository && github.event.before || '' }}
         run: |
           set -euo pipefail
@@ -311,6 +310,24 @@ jobs:
         name: Enforce CI contracts
         if: startsWith(env.VERIFY_PR_SHARD, '1/') && steps.scope.outputs.docs != 'true'
         run: bash mise-tasks/ci-contracts
+      - &metrics
+        name: Measure critical coverage and mutation outcomes
+        if: always() && !cancelled() && startsWith(env.VERIFY_PR_SHARD, '1/') && steps.scope.outputs.docs == 'false'
+        run: bun libs/harness-ts/scripts/factory-metrics.ts
+      - &reports
+        name: Retain critical verification measurements
+        if: always() && !cancelled() && startsWith(env.VERIFY_PR_SHARD, '1/') && steps.scope.outputs.docs == 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: factory-measures-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index || 0 }}
+          path: |
+            .cache/factory-metrics/summary.json
+            .cache/coverage/summary.json
+            .cache/coverage/test-outcomes.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
       - name: Run the pull request gate
         env: &gate-env
           VERIFY_DEADLINE_SECONDS: '300'
@@ -320,7 +337,8 @@ jobs:
             [[ "$VERIFY_PR_SHARD" == 1/* ]] || exit 0
             exec bun libs/tools-harness-ts/scripts/verify-secrets.ts
           fi
-          exec bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts verify:ci
+          trap 'bun libs/harness-ts/scripts/factory-metrics.ts' EXIT
+          bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts verify:ci
       - name: Confirm completion within the workflow deadline
         run: 'true'
 
@@ -357,6 +375,8 @@ jobs:
       - *typecheck-cache
       - *preflight
       - *contracts
+      - *metrics
+      - *reports
       - name: Run the complete gate on this runner
         if: env.VERIFY_PR_SHARD == '1/1'
         env: *gate-env

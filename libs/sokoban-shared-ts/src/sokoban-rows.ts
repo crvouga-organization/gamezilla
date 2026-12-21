@@ -52,6 +52,8 @@ function pieceChar(square: SokobanSquare, piece: 'worker' | 'crate'): string {
 }
 
 export function sokobanBoardRows(board: SokobanBoard): string[] {
+  if (board.squares.length !== board.width * board.height)
+    throw new Error('A board has one square per column and row');
   const grid = board.squares.map((square) => TERRAIN_CHARS[square]);
   const place = (cell: Cell, piece: 'worker' | 'crate'): void => {
     const square = squareAt(board, cell);

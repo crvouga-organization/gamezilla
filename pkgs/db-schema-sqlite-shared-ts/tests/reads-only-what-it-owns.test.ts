@@ -3,8 +3,13 @@ import { describe, expect, test } from 'bun:test';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { createRecordingSqlClient } from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
+import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { readSqliteCatalog } from '@pkgs/db-schema-sqlite-shared-ts/catalog';
+import {
+  installEmptySqliteSchemas,
+  restoreSqliteUniqueIndexes,
+} from '@pkgs/db-schema-sqlite-shared-ts/driver';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 
@@ -81,6 +86,37 @@ function schemaSql(db: Database): unknown[] {
     .all();
 }
 
+test('unique key recovery retains NULL keys and rejects a partial namesake', async () => {
+  const { db, client } = openSqlite();
+  try {
+    await reconcileSqliteSchema(client, notesSlice);
+    const key = indexFingerprintName('notes_tags', ['note_id', 'label'], true);
+    db.run(`DROP INDEX "${key}"`);
+    db.run(`INSERT INTO notes_tags (id, note_id, label) VALUES
+        ('a', 'note', 'same'), ('b', 'note', 'same'),
+        ('c', 'note', NULL), ('d', 'note', NULL)`);
+    await restoreSqliteUniqueIndexes(client, [notesSlice]);
+    expect(db.query('SELECT id FROM notes_tags ORDER BY id').all()).toEqual([
+      { id: 'b' },
+      { id: 'c' },
+      { id: 'd' },
+    ]);
+    client.clear();
+    await restoreSqliteUniqueIndexes(client, [notesSlice]);
+    expect(client.runCalls).toEqual([]);
+    db.run(`DROP INDEX "${key}"`);
+    db.run(
+      `CREATE UNIQUE INDEX "${key}" ON notes_tags (note_id, label) WHERE deleted_at IS NULL`
+    );
+    await expect(
+      restoreSqliteUniqueIndexes(client, [notesSlice])
+    ).rejects.toThrow('unique index is missing or invalid');
+    expect(client.runCalls).toEqual([]);
+  } finally {
+    db.close();
+  }
+});
+
 describe('declared-only reconcile reads only what it owns', () => {
   test('steady-state work is the same with or without unrelated tables', async () => {
     // regression: sqlite-declared-only-reads-unrelated-tables
@@ -139,6 +175,43 @@ test('catalog reads table strictness without transferring DDL for each column', 
     expect(JSON.stringify(db.query(columns.sql).all())).not.toContain(
       'CREATE TABLE'
     );
+  } finally {
+    db.close();
+  }
+});
+
+test('a clean database is installed once and never replaces populated tables on a second startup', async () => {
+  const { db, client } = openSqlite();
+  try {
+    const accounts = registerTables([
+      defineTable({
+        domain: 'accounts',
+        name: 'accounts',
+        columns: { handle: 'text' },
+        uniqueIndexes: ['handle'],
+      }),
+    ]);
+    expect(
+      await installEmptySqliteSchemas(client, [notesSlice, accounts])
+    ).toBe(true);
+    db.run("INSERT INTO accounts (id,handle) VALUES ('1','alice')");
+    db.run("INSERT INTO notes (id, body) VALUES ('n','draft')");
+    expect(() =>
+      db.run("INSERT INTO accounts (id,handle) VALUES ('2','alice')")
+    ).toThrow('UNIQUE');
+    const before = schemaSql(db);
+    client.clear();
+    expect(
+      await installEmptySqliteSchemas(client, [notesSlice, accounts])
+    ).toBe(false);
+    expect(client.runCalls).toHaveLength(0);
+    expect(schemaSql(db)).toEqual(before);
+    expect(db.query('SELECT body FROM notes').all()).toEqual([
+      { body: 'draft' },
+    ]);
+    expect(db.query('SELECT handle FROM accounts').all()).toEqual([
+      { handle: 'alice' },
+    ]);
   } finally {
     db.close();
   }

@@ -125,6 +125,8 @@ describe('ProgressionList', () => {
     expect(steps[1]?.getAttribute('aria-current')).toBe('step');
     expect(steps[2]?.tagName).toBe('DIV');
     if (steps[1] === undefined) throw new Error('expected active step');
+    expect(steps[1]).toHaveAccessibleName('2 Walls Place a wall. Up next');
+    expect(steps[0]).toHaveAccessibleName('Opening Move one square.');
     fireEvent.click(steps[1]);
     expect(chosen).toEqual(['b']);
   });

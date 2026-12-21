@@ -14,7 +14,6 @@ import { parseJunit } from '@libs/harness-ts/junit-cases';
 import { PRODUCT_HARNESS_TIMEOUT_MS } from '@libs/harness-ts/product-harness-timeout';
 import { testFailureSpans } from '@libs/harness-ts/test-failure-spans';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { stubFileName, stubSource } from '@pkgs/gherkin-shared-ts/stubs';
 import { specParallelism } from '@pkgs/os-server-ts/test-concurrency';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
@@ -36,6 +35,7 @@ import {
   specWorkers,
 } from './spec-sources';
 import { isSpecPath, VERIFY_KINDS } from './spec-verify-kinds';
+import { specWorkspace } from './spec-workspace';
 
 const PACKAGE_DIR = process.cwd();
 const STEPS_ENTRY = join(PACKAGE_DIR, 'tests/steps/index.ts');
@@ -178,7 +178,6 @@ function requireEntry(entry: string, what: string): void {
 }
 
 function writeStubs(units: readonly SpecUnit[]): readonly string[] {
-  removeTree(SPEC_STUB_DIR);
   if (units.length === 0) return [];
   mkdirSync(SPEC_STUB_DIR, { recursive: true });
   const features = units.filter((unit) => unit.path.endsWith('.feature'));
@@ -288,12 +287,12 @@ const BASE_PRELOAD = Bun.resolveSync(
 );
 
 const cli = parseCli(process.argv.slice(2));
-const BUCKET = cli.part === undefined ? 'all' : `part-${cli.part.index}`;
-const REPORT_DIR = join(PACKAGE_DIR, '.cache/harness-report', BUCKET);
-const SPEC_STUB_DIR = join(PACKAGE_DIR, '.cache/spec', BUCKET);
+const workspace = specWorkspace(PACKAGE_DIR, cli);
+process.once('exit', () => workspace.close());
+const { bucket: BUCKET, report: REPORT_DIR, stubs: SPEC_STUB_DIR } = workspace;
 const JUNIT_PATH = join(REPORT_DIR, 'junit.xml');
-removeTree(REPORT_DIR);
-mkdirSync(REPORT_DIR, { recursive: true });
+if (!workspace.ownsReport)
+  console.error('test-spec: focused report ' + REPORT_DIR);
 
 const stubs = writeStubs(selectSpecs(cli));
 const withCodeTests =

@@ -1,9 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
+import { labelInName } from '@pkgs/a11y-shared-ts/name-rules';
 import WordTileBoardExample from '@pkgs/game-board-ui-client-ts/word-tile-board/word-tile-board.example';
 import { GameTile } from '@pkgs/game-ui-client-ts/game-tile';
 import paint from '@pkgs/game-ui-client-ts/game-tile/game-tile.module.css';
-import { cleanup } from '@solidjs/testing-library';
+import { SpaceLauncher } from '@pkgs/space-ui-client-ts/space-launcher';
+import { cleanup, screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
+import { HOST_CAN } from './space-test-fixtures';
 
 afterEach(cleanup);
 
@@ -58,4 +61,28 @@ test('Word Tiles artwork, board and rack share their palette and square geometry
       paint['wordSquare'] ?? ''
     );
   }
+});
+
+test('the launcher names the Word Tiles game and its player count beside the letter illustration', () => {
+  renderUi(() => (
+    <SpaceLauncher
+      can={HOST_CAN}
+      hostName="bob"
+      present={2}
+      games={[
+        {
+          key: 'word-tiles',
+          name: 'Word Tiles',
+          players: { counts: [2, 3, 4], bots: false },
+        },
+      ]}
+      onChoose={() => {}}
+    />
+  ));
+  const game = screen.getByRole('button', { name: 'Word Tiles 2–4 players' });
+  expect(game.querySelector('[data-motif="letters"] svg')?.textContent).toBe(
+    'C3A1T1'
+  );
+  expect(labelInName.applicable(game)).toBe(true);
+  expect(labelInName.passes(game)).toBe(true);
 });

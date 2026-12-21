@@ -8,6 +8,7 @@ import {
   extractClipChwCrop,
   rgbBytesToClipChw,
 } from '@pkgs/ui-quality-shared-ts/preprocess';
+import { scenarioInventory } from '../scripts/ci-size';
 import { generateUiQualityReport } from '../scripts/report-cli';
 import {
   parseVlmCritiqueResponse,
@@ -31,8 +32,7 @@ import {
 } from '../src/manifest';
 import {
   buildBaselineSnapshot,
-  type ScreenScoreRecord,
-  type ShardOutput,
+  requireAccessibleStories,
   summarizeShards,
 } from '../src/report';
 import {
@@ -47,103 +47,12 @@ import {
   screenCaptionOf,
 } from '../src/scoring';
 import { CLIP_DIMS } from '../src/transformer-ops';
+import { fixtureScore, fixtureShard } from './report-fixture';
 
 function unitVec(hotIndex: number, dim = CLIP_DIMS.projection): Float32Array {
   const vec = new Float32Array(dim);
   vec[hotIndex] = 1;
   return vec;
-}
-
-function fixtureScore(
-  overrides: Partial<ScreenScoreRecord> = {}
-): ScreenScoreRecord {
-  return {
-    key: 'screens-home--default',
-    storyId: 'screens-home--default',
-    title: 'Screens/Home',
-    storyName: 'Default',
-    width: 390,
-    height: 844,
-    caption: 'mobile app screen for home, default',
-    crops: 3,
-    score: 0.42,
-    rawScore: 24.5,
-    poorScore: 24.82,
-    margin: -0.32,
-    nonBgInkRatio: 0.32,
-    captureMs: 210,
-    timings: {
-      navMs: 60,
-      readyMs: 40,
-      fontsMs: 10,
-      domMs: 10,
-      geometryMs: 8,
-      screenshotMs: 90,
-      cropMs: 15,
-      inferenceWaitMs: 75,
-      totalMs: 300,
-    },
-    feedbackWords: [
-      {
-        tag: 'bad text contrast',
-        category: 'Contrast',
-        tip: 'Increase foreground/background contrast for readable text.',
-        score: 26.2,
-        delta: 1.4,
-        triggered: true,
-      },
-    ],
-    highlightedElements: [
-      {
-        label: 'Play Now',
-        component: 'Button',
-        role: 'button',
-        x: 40,
-        y: 280,
-        width: 240,
-        height: 48,
-        heat: 1.8,
-        peakHeat: 2.1,
-        topTag: 'bad text contrast',
-      },
-    ],
-    hotspots: [],
-    violations: [],
-    warnings: [],
-    ...overrides,
-  };
-}
-
-function fixtureShard(
-  shard: string,
-  durationMs: number,
-  record: ScreenScoreRecord
-): ShardOutput {
-  return {
-    shard,
-    modelId: 'biglab/uiclip',
-    revision: '505d4731',
-    durationMs,
-    inferenceMs: 900,
-    totalCrops: record.crops,
-    profile: {
-      modelLoadMs: 400,
-      browserLaunchMs: 300,
-      serverStartMs: 20,
-      workWallMs: durationMs - 720,
-      overlayMs: 50,
-      totalWallMs: durationMs,
-      workerCount: 3,
-      batchCount: 1,
-      avgBatchSize: record.crops,
-      cropsPerSec: 10,
-      screensPerSec: 3,
-      peakRssMb: 420,
-      phases: { ...record.timings, onnxComputeMs: 900 },
-    },
-    results: [record],
-    errors: [],
-  };
 }
 
 describe('sliding window preprocessing', () => {
@@ -360,22 +269,23 @@ describe('worst-to-best report and profiling', () => {
   test('retains linked thumbnails outside the lowest scores', () => {
     const dir = mkdtempSync(join(tmpdir(), 'ui-highlights-'));
     try {
-      const { good, bad } = reportFixture();
+      const { good, bad: flagged } = reportFixture();
+      const bad = { ...flagged, violations: [] };
       const thumbnail = 'highlights/good.png';
       mkdirSync(join(dir, 'highlights'));
       writeFileSync(join(dir, thumbnail), 'preview');
-      writeFileSync(
-        join(dir, 'shard-1.json'),
-        JSON.stringify(fixtureShard('1/2', 12000, { ...good, thumbnail }))
-      );
-      writeFileSync(
-        join(dir, 'shard-2.json'),
-        JSON.stringify(fixtureShard('2/2', 14000, bad))
-      );
+      const first = fixtureShard('1/2', 12000, { ...good, thumbnail });
+      const last = fixtureShard('2/2', 14000, bad);
+      writeFileSync(join(dir, 'shard-1.json'), JSON.stringify(first));
+      writeFileSync(join(dir, 'shard-2.json'), JSON.stringify(last));
       const outDir = join(dir, 'report');
       const report = generateUiQualityReport({
         shardsDir: dir,
         outDir,
+        expectedInventory: scenarioInventory(first, [
+          ...first.results,
+          ...last.results,
+        ]),
         lowestLimit: 1,
       });
       expect(report.lowest.map((item) => item.key)).toEqual([bad.key]);
@@ -468,4 +378,58 @@ describe('Stage 3 selective VLM critique', () => {
     );
     expect(candidates.map((c) => c.key)).toEqual(['violated']);
   });
+});
+
+test.each([
+  ['a11y', 'dialog-name'],
+  ['contrast', 'low-text-contrast'],
+  ['layout', 'touch-target-too-small'],
+  ['layout', 'modal-without-exit'],
+  ['layout', 'control-obscured'],
+  ['layout', 'page-scrolls-sideways'],
+] as const)('a high visual score cannot override %s / %s', (category, rule) => {
+  const issue = { category, rule, target: 'Board', detail: 'Not accessible' };
+  const shard = fixtureShard(
+    '1/1',
+    1000,
+    fixtureScore({ score: 0.99, violations: [issue] })
+  );
+  const parsed = parseShardOutput(JSON.stringify(shard));
+  expect(() => requireAccessibleStories([parsed])).toThrow(rule);
+});
+
+test('a report needs one complete audit per unique scenario and shard', () => {
+  const primary = fixtureShard('1/2', 1000, fixtureScore());
+  const secondary = fixtureShard(
+    '2/2',
+    1200,
+    fixtureScore({ key: 'screens-game--default' })
+  );
+  expect(() => requireAccessibleStories([secondary, primary])).not.toThrow();
+  for (const incomplete of [
+    [],
+    [primary],
+    [primary, { ...secondary, assignedKeys: [] }],
+    [primary, { ...secondary, assignedKeys: ['other-story'] }],
+    [
+      primary,
+      { ...secondary, assignedKeys: [...secondary.assignedKeys, 'omitted'] },
+    ],
+    [primary, primary],
+    [primary, { ...secondary, results: [] }],
+    [primary, { ...secondary, results: primary.results }],
+    [
+      primary,
+      {
+        ...secondary,
+        assignedKeys: [...secondary.assignedKeys, 'details'],
+        errors: [{ key: 'details', message: 'Audit failed' }],
+      },
+    ],
+  ])
+    expect(() => requireAccessibleStories(incomplete)).toThrow();
+  const raw = JSON.stringify(primary, (key, value: unknown) =>
+    key === 'violations' ? undefined : value
+  );
+  expect(() => parseShardOutput(raw)).toThrow('Missing UI quality violations');
 });

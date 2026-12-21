@@ -162,3 +162,50 @@ function permutations<T>(items: readonly T[]): T[][] {
     [[]]
   );
 }
+
+const destinations = [
+  { x: 1, y: 0, cell: 1 },
+  { x: 2, y: 1, cell: 5 },
+  { x: 0, y: 0, cell: 0 },
+  { x: -1, y: 1, cell: -1 },
+  { x: 3, y: 0, cell: -1 },
+];
+
+test.each([2, 3, 4])(
+  '%i riders resolve simultaneous claims against the original board',
+  (count) => {
+    const board = arena('0..', '...');
+    const seats = ['white', 'black', 'red', 'blue'] as const;
+    for (let mask = 0; mask < destinations.length ** count; mask++) {
+      const moves = seats.slice(0, count).map((seat, index) => {
+        const digit =
+          Math.floor(mask / destinations.length ** index) % destinations.length;
+        const { x, y, cell } = present(destinations[digit], 'destination');
+        return { seat, x, y, cell };
+      });
+      const trails = [...board.trails];
+      const outcomes = moves.map(({ seat, x, y, cell }, index) => {
+        const others = moves.filter(
+          (item) => item.cell === cell && item.seat !== seat
+        );
+        const crash =
+          cell < 0
+            ? 'wall'
+            : cell === 0
+              ? 'trail'
+              : others.length > 0
+                ? 'contested'
+                : null;
+        if (crash === null) trails[cell] = String(index);
+        return { seat, x, y, crash } as const;
+      });
+      const proposals = moves
+        .map(({ seat, x, y }) => ({ seat, x, y }))
+        .reverse();
+      expect(resolveMovement(board, proposals)).toEqual({
+        trails: trails.join(''),
+        outcomes,
+      });
+    }
+  }
+);

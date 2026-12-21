@@ -169,6 +169,7 @@
         "$TURBO_ROOT$/libs/srp-lint-harness-ts/src/rules.ts",
         "$TURBO_ROOT$/libs/srp-lint-harness-ts/srp-ratchet.json",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/agent-text.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/json-narrow.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/lint-package-inputs.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/lint-package-runners.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/lint-package-shapes.ts",

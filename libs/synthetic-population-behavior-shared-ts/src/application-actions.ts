@@ -118,13 +118,11 @@ export async function configureProfile(
   profile: { readonly username: string; readonly avatar: string }
 ): Promise<void> {
   await configureUsername(driver, profile.username);
-  await driver.get(Handles.profileEditAvatar).wait('visible', {
-    visibleOr: [Handles.profileEdit],
-  });
-  if (!(await driver.get(Handles.profileEditAvatar).isVisible()))
-    await driver.get(Handles.profileEdit).tap();
+  const avatar = driver.get(Handles.profileEditAvatar);
+  await avatar.wait('visible', { visibleOr: [Handles.profileEdit] });
+  if (!(await avatar.isVisible())) await driver.get(Handles.profileEdit).tap();
   await configureAvatar(driver, profile.avatar);
-  await driver.get(Handles.profileEditAvatar).wait('visible', SIGN_IN_WAIT);
+  await avatar.wait('visible', SIGN_IN_WAIT);
   await driver.get(Handles.navBack).tap();
   await driver.get(Handles.tabSpaces).wait('visible', SIGN_IN_WAIT);
   await driver.get(Handles.tabSpaces).tap();

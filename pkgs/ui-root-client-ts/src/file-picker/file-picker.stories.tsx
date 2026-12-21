@@ -43,7 +43,7 @@ export const Selected: StoryObj<typeof meta> = {
     });
     await step('Select an image and expose its callback payload', async () => {
       const trigger = within(canvasElement).getByRole('button', {
-        name: 'Choose an image',
+        name: 'Choose an image Choose file No file chosen',
       });
       const input = canvasElement.querySelector('input[type="file"]');
       if (!(input instanceof HTMLInputElement))

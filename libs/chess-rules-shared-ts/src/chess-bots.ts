@@ -5,8 +5,8 @@ import {
   isMateScore,
 } from '@pkgs/chess-companion-shared-ts/engine-search';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Chess } from 'chess.js';
 import { chooseChessMove } from './automated-move';
+import { readChessPosition } from './chess-position';
 
 const LIMITS = {
   medium: { depth: 3, nodes: 900 },
@@ -18,8 +18,8 @@ export function chooseChessBotMove(
   difficulty: BotDifficulty,
   random: () => number
 ): string | null {
-  const board = new Chess(position);
-  if (board.isGameOver()) return null;
+  const board = readChessPosition(position);
+  if (!board || board.isGameOver()) return null;
   if (difficulty === 'easy')
     return chooseChessMove(position, random, difficulty)?.lan ?? null;
 

@@ -7,7 +7,7 @@ import type {
   SelectValue,
 } from '@pkgs/ui-root-shared-ts/select-types';
 import type { JSX } from '@solidjs/web';
-import { omit, Show } from 'solid-js';
+import { createUniqueId, omit, Show } from 'solid-js';
 import { iconPixels } from '../create-icon/index';
 import { ChevronDownIcon } from '../icons';
 import { SelectParts } from '../picker-parts';
@@ -49,6 +49,8 @@ function triggerClass(compact: boolean): string {
 export function SelectTrigger<T extends SelectValue>(
   props: SelectTriggerProps<T>
 ): JSX.Element {
+  const fieldId = createUniqueId();
+  const valueId = createUniqueId();
   const compact = (): boolean => props.size === 'sm';
   const hasSelection = (): boolean => props.selected !== undefined;
   return (
@@ -62,6 +64,9 @@ export function SelectTrigger<T extends SelectValue>(
         return (
           <button
             {...native}
+            {...(props['aria-label']
+              ? { 'aria-labelledby': `${fieldId} ${valueId}` }
+              : {})}
             aria-controls={props.open ? props.listboxId : undefined}
           />
         );
@@ -74,10 +79,14 @@ export function SelectTrigger<T extends SelectValue>(
       aria-expanded={props.open ? 'true' : 'false'}
       aria-label={props['aria-label']}
     >
+      <span hidden id={fieldId}>
+        {props['aria-label']}
+      </span>
       <Show when={props.selected?.preview !== undefined}>
         <div class="box shrink-0">{props.selected?.preview}</div>
       </Show>
       <p
+        id={valueId}
         class={[
           'text controlLabel flex-1 min-w-0 shrink',
           {

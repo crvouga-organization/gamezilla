@@ -22,6 +22,7 @@ function createWaveTrackingPgClient(options: {
   let inFlight = 0;
   let waves = 0;
   const executed: string[] = [];
+  const phases: number[] = [];
   const client: Client = {
     pipeline: options.pipeline,
     connect: async () => undefined,
@@ -32,6 +33,7 @@ function createWaveTrackingPgClient(options: {
       if (inFlight === 0) waves += 1;
       inFlight += 1;
       executed.push(text.trim());
+      phases.push(waves);
       await yieldMicrotasks(2);
       inFlight -= 1;
       if (options.failOn !== undefined && text.includes(options.failOn)) {
@@ -44,11 +46,12 @@ function createWaveTrackingPgClient(options: {
   return {
     client,
     executed,
+    phases,
     waves: () => waves,
   };
 }
 
-test('SqlClientImplPgClient pipelines BEGIN with the first transaction query when pipeline is enabled', async () => {
+test('SqlClientImplPgClient requires an acknowledged BEGIN before opening the query and commit waves', async () => {
   const tracker = createWaveTrackingPgClient({ pipeline: true });
   const db = new SqlClientImplPgClient(
     tracker.client,
@@ -65,7 +68,8 @@ test('SqlClientImplPgClient pipelines BEGIN with the first transaction query whe
     'SELECT 1 AS n',
     'COMMIT',
   ]);
-  expect(tracker.waves()).toBe(2);
+  expect(tracker.waves()).toBe(3);
+  expect(tracker.phases).toEqual([1, 2, 3]);
 });
 
 test('SqlClientImplPgClient rolls back cleanly when a pipelined transaction body throws', async () => {
@@ -177,7 +181,8 @@ test('SqlClientImplPgClient pipelines COMMIT with the final wave when scheduled 
     'SELECT 1 AS n',
     'COMMIT',
   ]);
-  expect(tracker.waves()).toBe(1);
+  expect(tracker.waves()).toBe(2);
+  expect(tracker.phases).toEqual([1, 2, 2]);
 });
 
 test('SqlClientImplPgClient surfaces the original error without duplicate ROLLBACK when a final query fails before pipelined COMMIT', async () => {

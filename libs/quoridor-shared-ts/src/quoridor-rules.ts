@@ -75,14 +75,35 @@ function quoridorConfiguration(
   };
 }
 
-function playMove(mode: QuoridorMode, position: string, action: string) {
-  let game: Quoridor;
+function readQuoridor(
+  mode: QuoridorMode,
+  position: string,
+  history = '',
+  actions: readonly string[] = []
+): Quoridor | null {
+  if (
+    !position.startsWith(`quoridor:1:${mode}:`) &&
+    !position.startsWith(`quoridor:2:${mode}:`)
+  )
+    return null;
   try {
-    game = decodeQuoridor(position);
+    const game = decodeQuoridor(position);
+    if (game.mode !== mode) return null;
+    if (history && history !== game.actions.join(',')) return null;
+    if (
+      actions.length &&
+      (actions.length !== game.actions.length ||
+        !game.actions.every((action, index) => actions[index] === action))
+    )
+      return null;
+    return game;
   } catch {
     return null;
   }
-  if (game.mode !== mode) return null;
+}
+
+function playMove(game: Quoridor | null, mode: QuoridorMode, action: string) {
+  if (game === null) return null;
   const next = playQuoridor(game, action);
   if (next === null) return null;
   return {
@@ -111,25 +132,30 @@ export function createQuoridorRules(mode: QuoridorMode): GameRules {
     },
     sides,
     configuration: quoridorConfiguration(mode),
-    recognizes: (position) => {
-      if (
-        !position.startsWith(`quoridor:1:${mode}:`) &&
-        !position.startsWith(`quoridor:2:${mode}:`)
-      )
-        return false;
-      try {
-        return decodeQuoridor(position).mode === mode;
-      } catch {
-        return false;
-      }
-    },
+    recognizes: (position) => readQuoridor(mode, position) !== null,
     initial: () => encodeQuoridor(newQuoridor(mode)),
-    play: (position, action) => playMove(mode, position, action),
+    play: (position, action, history, actions) =>
+      playMove(readQuoridor(mode, position, history, actions), mode, action),
     replay: (actions, ply) =>
       encodeQuoridor(replayQuoridor(mode, actions, ply)),
-    legal: (position) => legalQuoridorActions(decodeQuoridor(position)),
-    canWin: (_position, side) => sides.includes(side),
-    moves: (position) => recordedQuoridorMoves(decodeQuoridor(position)),
+    legal(position) {
+      const game = readQuoridor(mode, position);
+      return game === null ? [] : legalQuoridorActions(game);
+    },
+    canWin(position, side) {
+      const game = readQuoridor(mode, position);
+      if (game === null) return false;
+      const seat = QUORIDOR_SIDES.indexOf(side);
+      return (
+        seat >= 0 &&
+        seat < game.pawns.length &&
+        (game.winner === null || game.winner === seat)
+      );
+    },
+    moves(position, history, actions) {
+      const game = readQuoridor(mode, position, history, actions);
+      return game === null ? [] : recordedQuoridorMoves(game);
+    },
   };
 }
 

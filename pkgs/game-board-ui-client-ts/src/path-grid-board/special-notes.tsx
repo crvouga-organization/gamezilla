@@ -7,7 +7,7 @@ export function specialNotes(index: number, shape: PathTerrain) {
   if (lock)
     notes.push(
       lock.ordinal
-        ? t`Waypoint ${lock.ordinal} for pair ${lock.label}`
+        ? t`Waypoint ${lock.label}${lock.ordinal}: stop ${lock.ordinal} for pair ${lock.label}`
         : t`Waypoint for pair ${lock.label}`
     );
   const gate = shape.gates?.get(index);

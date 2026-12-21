@@ -46,6 +46,14 @@ const MUTANTS: readonly Mutant[] = [
     killedBy: [simulation, faults],
   },
   {
+    id: 'keep-ended-matches-ended',
+    package: 'matchmaking-sql-shared-ts',
+    file: 'matchmaker-queries.ts',
+    search: 'SET deleted_at = ${args.nowIso}, ended_at = ${args.nowMs},',
+    replace: 'SET deleted_at = NULL, ended_at = NULL,',
+    killedBy: [simulation, faults],
+  },
+  {
     id: 'ignore-restrictions',
     package: 'matchmaking-sql-shared-ts',
     file: 'match-pass.ts',

@@ -108,7 +108,12 @@ const queryResponsesSchema = z.array(
     status: z.string(),
     result: z
       .object({
-        value: z.object({ status: z.string(), result: z.unknown() }),
+        value: z.object({
+          status: z.string(),
+          result: z.unknown(),
+          reason: z.string().nullable().optional(),
+          action: z.unknown().optional(),
+        }),
       })
       .optional(),
   })
@@ -202,3 +207,42 @@ test('malformed arguments are refused before anything is accepted', async () =>
     ]);
     expect(host.accepted).toEqual([]);
   }));
+
+for (const [name, fields] of Object.entries({
+  'missing URL': { result: { delivered: true } },
+  'non-string URL': { url: 7, result: { delivered: true } },
+  'missing result': { url: 'https://example.test/continue' },
+})) {
+  test(
+    'an action with ' + name + ' cannot settle as a successful ordinary result',
+    async () =>
+      withHost(true, async (host) => {
+        const uploaded = await post(
+          host.app,
+          '/mutations',
+          upload('{"to":"bob"}')
+        );
+        expect(uploaded.json['verdicts']).toMatchObject([
+          { status: 'applied' },
+        ]);
+        const executors = mutationExecutorRegistry([
+          {
+            contract: notify,
+            execute: async () => ({
+              delivered: true,
+              requiresAction: true,
+              ...fields,
+            }),
+          },
+        ]);
+        await drainWorker({ ...host, executors });
+        const [found] = await readOperations(host);
+        expect(found?.result?.value).toMatchObject({
+          status: 'unresolved',
+          reason: 'invalid_result',
+          result: null,
+          action: null,
+        });
+      })
+  );
+}

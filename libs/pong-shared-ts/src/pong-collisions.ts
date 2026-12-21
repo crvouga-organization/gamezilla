@@ -137,7 +137,11 @@ function upcomingCollision(query: CollisionQuery): Collision | null {
         (collision) =>
           collision.after >= 0 && collision.after <= query.timing.remaining
       )
-      .sort((a, b) => a.after - b.after)[0] ?? null
+      .sort(
+        (a, b) =>
+          a.after - b.after ||
+          Number(b.kind === 'paddle') - Number(a.kind === 'paddle')
+      )[0] ?? null
   );
 }
 
@@ -274,7 +278,7 @@ export function movePongBall(
   const geometry = pongArenaGeometry(motion.arena, config, motion.arenaTick);
   for (
     let count = 0;
-    count < config.maxCollisionsPerTick && remaining > 0;
+    count < config.maxCollisionsPerTick && seconds > 0;
     count++
   ) {
     const collision = upcomingCollision({

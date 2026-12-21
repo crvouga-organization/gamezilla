@@ -1,0 +1,91 @@
+import type { Client } from './pg-types';
+import { PgRollbackError } from './transaction-outcome';
+
+class PgSessionGate {
+  private readonly concurrent = new Set<Promise<void>>();
+  private barrier: Promise<void> | undefined;
+  private failure: Error | undefined;
+  private closing: Promise<void> | undefined;
+
+  constructor(private readonly owner: Client) {}
+
+  assertOpen() {
+    if (this.closing !== undefined) throw new Error('Postgres session closed');
+    if (this.failure) throw this.failure;
+  }
+
+  close() {
+    this.closing ??= Promise.all([...this.concurrent, this.barrier]).then(() =>
+      this.owner.end()
+    );
+    return this.closing;
+  }
+
+  discard(reason?: Error | boolean) {
+    if (reason)
+      this.failure ??=
+        reason instanceof Error
+          ? reason
+          : new Error('Postgres session discarded');
+  }
+
+  private async dispatch<T>(work: () => Promise<T>): Promise<T> {
+    if (this.failure) throw this.failure;
+    try {
+      return await work();
+    } catch (error) {
+      if (error instanceof PgRollbackError) this.discard(error);
+      throw error;
+    }
+  }
+
+  async query<T>(work: () => Promise<T>): Promise<T> {
+    this.assertOpen();
+    const pending =
+      this.barrier !== undefined
+        ? this.barrier.then(() => this.dispatch(work))
+        : this.dispatch(work);
+    const release = () => {
+      this.concurrent.delete(done);
+    };
+    const done = pending.then(release, release);
+    this.concurrent.add(done);
+    return pending;
+  }
+
+  async exclusive<T>(work: () => Promise<T>): Promise<T> {
+    this.assertOpen();
+    const previous = [...this.concurrent];
+    this.concurrent.clear();
+    if (this.barrier !== undefined) previous.push(this.barrier);
+    const pending = Promise.all(previous).then(() => this.dispatch(work));
+    const release = () => {
+      if (this.barrier === done) this.barrier = undefined;
+    };
+    const done = pending.then(release, release);
+    this.barrier = done;
+    return pending;
+  }
+
+  acquire() {
+    const ready = Promise.withResolvers<(reason?: Error | boolean) => void>();
+    const held = Promise.withResolvers<void>();
+    void this.exclusive(() => {
+      ready.resolve((reason) => {
+        this.discard(reason);
+        held.resolve();
+      });
+      return held.promise;
+    }).catch(ready.reject);
+    return ready.promise;
+  }
+}
+
+const gates = new WeakMap<Client, PgSessionGate>();
+export function pgSessionGate(owner: Client) {
+  const existing = gates.get(owner);
+  if (existing) return existing;
+  const gate = new PgSessionGate(owner);
+  gates.set(owner, gate);
+  return gate;
+}

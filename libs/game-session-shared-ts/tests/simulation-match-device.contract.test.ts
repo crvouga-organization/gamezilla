@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test';
 import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
 import { SpaceDeviceControlAttr } from '@libs/spaces-device-shared-ts/space-device-state';
 import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
+import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
+import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import { SubmitMatchSimulationInput } from '../src/simulation-match-input';
 import { heldCodec, heldGame } from './reference-held-simulation';
 import { liveSessionRoom } from './reference-live-session-room';
@@ -45,6 +47,61 @@ async function devices() {
   await rig.connect('bob');
   return { rig, old, phone };
 }
+
+test('a partitioned source space releases held motion and fences delayed controls across recovery', async () => {
+  const blocked = Promise.withResolvers<RoomState>();
+  let partitioned = false;
+  let heldReads = 0;
+  const rig = await liveSessionRoom(false, heldGame, true, {
+    storage: new InMemoryRoomStorage(),
+    at: 0,
+    readSource: async (topic, states) => {
+      if (partitioned && topic === 'space:alice') {
+        heldReads++;
+        return blocked.promise;
+      }
+      return states.get(topic) ?? {};
+    },
+  });
+  try {
+    const alice = await rig.connect('alice');
+    const bob = await rig.connect('bob');
+    alice.live.send(await input(alice, 1));
+    await rig.settle();
+    await rig.advance(1);
+    const stale = await input(alice, 2, 1, 99);
+    expect(heldCodec.decode((await requestState(bob)).state)?.held).toBe(3);
+    partitioned = true;
+    await rig.advance(31);
+    const stopped = await requestState(bob);
+    expect(heldReads).toBe(1);
+    expect(heldCodec.decode(stopped.state)?.held).toBe(0);
+    expect(stopped.epoch).not.toBe(stale.payload.epoch);
+    await rig.advance(40);
+    expect((await requestState(bob)).state).toBe(stopped.state);
+    expect(heldReads).toBe(1);
+    partitioned = false;
+    alice.live.send(stale);
+    await rig.settle();
+    expect(alice.status.read().lastError).toMatchObject({
+      reason: 'this input belongs to an earlier game',
+    });
+    alice.live.send(await input(alice, 2, 1, 7));
+    await rig.settle();
+    await rig.advance(1);
+    blocked.resolve({});
+    await rig.advance(3);
+    const resumed = await requestState(bob);
+    expect(resumed.epoch).toBe(stopped.epoch);
+    expect(heldCodec.decode(resumed.state)?.held).toBe(7);
+    expect(resumed.acknowledged).toEqual({ white: 2 });
+    expect(rig.errors).toHaveLength(1);
+  } finally {
+    blocked.resolve({});
+    rig.dispose();
+  }
+  expect(rig.clock.pendingOneShotCount()).toBe(0);
+});
 
 test('matched arrival rejects captured old proof, resets queued inputs, accepts current controller and serves followers', async () => {
   const { rig, old, phone } = await devices();

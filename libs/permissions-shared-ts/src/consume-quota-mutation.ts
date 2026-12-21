@@ -19,20 +19,38 @@ export const consumeQuotaArgs = z.object({
 
 export type ConsumeQuotaArgs = z.output<typeof consumeQuotaArgs>;
 
-type KeyRow = { readonly id: string };
+type KeyRow = {
+  readonly quota: string;
+  readonly amount: number;
+  readonly deleted_at: string | null;
+};
 
 export type QuotaDenialMeta = { readonly decision: Decision };
 
 async function keyAlreadyConsumed(
   tx: MutationDb,
   ownerId: string,
-  key: string
+  args: ConsumeQuotaArgs
 ): Promise<boolean> {
   const rows = await tx.query<KeyRow>(sql<KeyRow>`
-    SELECT id FROM permissions_quota_ledger
-    WHERE owner_id = ${ownerId} AND idempotency_key = ${key}
+    SELECT quota, amount, deleted_at FROM permissions_quota_ledger
+    WHERE owner_id = ${ownerId} AND idempotency_key = ${args.idempotencyKey}
   `);
-  return rows.length > 0;
+  if (rows.length === 0) return false;
+  const prior = rows[0];
+  if (
+    rows.length !== 1 ||
+    !prior ||
+    prior.deleted_at !== null ||
+    prior.quota !== args.quota ||
+    prior.amount !== args.amount
+  ) {
+    throw new MutationError(
+      'idempotency_conflict',
+      'Quota key does not match an active charge.'
+    );
+  }
+  return true;
 }
 
 export type ConsumeClock = {
@@ -47,7 +65,7 @@ export async function applyConsume(
   clock: ConsumeClock
 ): Promise<void> {
   const ownerId = identity.actorId;
-  if (await keyAlreadyConsumed(tx, ownerId, args.idempotencyKey)) return;
+  if (await keyAlreadyConsumed(tx, ownerId, args)) return;
   const decision = await evaluateQuota(tx, {
     identity,
     quota: args.quota,

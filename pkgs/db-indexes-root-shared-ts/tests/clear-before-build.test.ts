@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
 import { planIndexes } from '@pkgs/db-indexes-root-shared-ts/plan';
+import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
 import type {
   Candidate,
   IndexInfo,
@@ -91,4 +92,65 @@ describe('deprecation is cleared before any build', () => {
       'create',
     ]);
   });
+});
+
+test('obsolete invalid indexes are repaired without subsequent deprecation or retirement', async () => {
+  const desired = await desiredForNotes();
+  for (const metas of [[], desired.map(deprecatedMeta)]) {
+    const db = new RecordingPort(
+      { tables: TABLES, usage: [], indexes: desired.map(invalidIndex), metas },
+      { mutable: true }
+    );
+    const report = await reconcileIndexes({
+      manifest: { version: 1, queries: [] },
+      db,
+      clock: CLOCK,
+      config: CONFIG,
+      leaseOwner: 'test',
+    });
+    expect(report.plan.actions.map((a) => a.kind)).toEqual(['repair_invalid']);
+    expect(db.writtenMeta).toEqual([]);
+    expect(await db.introspectIndexes()).toEqual([]);
+  }
+});
+
+test('a failed or deferred repair never counts a dependent create as successful', async () => {
+  const desired = await desiredForNotes();
+  for (const status of ['failed', 'deferred', 'ok'] as const) {
+    const db = new RecordingPort(
+      {
+        tables: TABLES,
+        usage: [],
+        indexes: desired.map(invalidIndex),
+        metas: [],
+      },
+      { mutable: true }
+    );
+    const execute = db.execute.bind(db);
+    const attempts: string[] = [];
+    db.execute = async (action, deadline) => {
+      attempts.push(action.kind);
+      if (action.kind === 'repair_invalid' && status !== 'ok')
+        return { status, reason: 'locked' };
+      return execute(action, deadline);
+    };
+    const report = await reconcileIndexes({
+      manifest: MANIFEST,
+      db,
+      clock: CLOCK,
+      config: CONFIG,
+      leaseOwner: 'test',
+    });
+    expect(attempts).toEqual(
+      status === 'ok' ? ['repair_invalid', 'create'] : ['repair_invalid']
+    );
+    expect(report.remaining.map((a) => a.kind)).toEqual(
+      status === 'ok' ? [] : ['create']
+    );
+    expect(report.failed.length).toBe(status === 'failed' ? 1 : 0);
+    expect(report.deferred.length).toBe(status === 'deferred' ? 1 : 0);
+    expect((await db.introspectIndexes()).map((row) => row.isValid)).toEqual([
+      status === 'ok',
+    ]);
+  }
 });

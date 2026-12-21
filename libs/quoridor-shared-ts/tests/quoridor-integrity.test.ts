@@ -221,3 +221,55 @@ test('bots choose legal deterministic actions and finish both modes', () => {
       expect(game.winner).not.toBeNull();
     }
 });
+
+const squares = Array.from({ length: 81 }, (_, cell) => cell);
+const neighbors = squares.map((from) =>
+  squares.filter(
+    (to) =>
+      Math.abs((to % 9) - (from % 9)) +
+        Math.abs(Math.floor(to / 9) - Math.floor(from / 9)) ===
+      1
+  )
+);
+
+function openBoardTargets(
+  from: number,
+  opponents: readonly number[]
+): number[] {
+  const destinations = new Set<number>();
+  for (const next of present(neighbors[from], 'adjacent squares')) {
+    if (!opponents.includes(next)) {
+      destinations.add(next);
+      continue;
+    }
+    const around = present(neighbors[next], 'neighboring pawn exits').filter(
+      (cell) => cell !== from && !opponents.includes(cell)
+    );
+    const straight = 2 * next - from;
+    if (around.includes(straight)) destinations.add(straight);
+    else for (const cell of around) destinations.add(cell);
+  }
+  return [...destinations].sort((a, b) => a - b);
+}
+
+test.each(['classic', 'hill'] as const)(
+  '%s open-board jumps agree with the square adjacency graph at every edge',
+  (mode) => {
+    const start = newQuoridor(mode);
+    for (const from of squares) {
+      for (const next of present(neighbors[from], 'adjacent opponents')) {
+        const blockers = [2 * next - from, 0, 80, 8, 72].filter(
+          (cell) => cell >= 0 && cell < 81 && cell !== from && cell !== next
+        );
+        const extra = mode === 'hill' ? [...new Set(blockers)].slice(0, 2) : [];
+        const opponents = [next, ...extra];
+        const pawns = [from, ...opponents];
+        const actual = pawnMoves({ ...start, pawns }).toSorted((a, b) => a - b);
+        expect({ pawns, actual }).toEqual({
+          pawns,
+          actual: openBoardTargets(from, opponents),
+        });
+      }
+    }
+  }
+);

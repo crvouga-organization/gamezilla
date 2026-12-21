@@ -44,6 +44,9 @@ export type FilePickerProps = {
 export function FilePicker(props: FilePickerProps): JSX.Element {
   const cue = useUiCue();
   const triggerId = createUniqueId();
+  const labelId = createUniqueId();
+  const actionId = createUniqueId();
+  const fileId = createUniqueId();
   const hintId = createUniqueId();
   return (
     <FileParts.Root
@@ -58,23 +61,25 @@ export function FilePicker(props: FilePickerProps): JSX.Element {
       {...dataAttrs({ component: 'FilePicker', ...props.dataSet })}
     >
       <FileParts.Input accept={props.accept} />
-      <label for={triggerId} class="text textLabel">
+      <label id={labelId} for={triggerId} class="text textLabel">
         {props.label}
       </label>
       <FileParts.Trigger
         id={triggerId}
+        aria-labelledby={`${labelId} ${actionId} ${fileId}`}
         aria-describedby={props.hint === undefined ? undefined : hintId}
         class={[
           styles['field'],
           { [styles['empty'] ?? '']: props.fileName === null },
         ]}
       >
-        <span class={styles['choose']} aria-hidden="true">
+        <span id={actionId} class={styles['choose']}>
           {props.chooseLabel}
         </span>
         <span class={styles['name']}>
           <FileIcon size="sm" tone="secondary" />
           <span
+            id={fileId}
             class={styles['nameText']}
             {...(props.fileName === null
               ? {}

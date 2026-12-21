@@ -5,7 +5,16 @@ import type {
   HighlightedElement,
   PatchHotspot,
 } from '@pkgs/ui-quality-shared-ts/types';
-import { l2Normalize, UICLIP_LOGIT_SCALE } from './scoring';
+import type {
+  DecodedPromptBank,
+  ManifestDefectBank,
+  ManifestPromptBank,
+} from './manifest';
+import {
+  decodeFloat32Base64,
+  l2Normalize,
+  UICLIP_LOGIT_SCALE,
+} from './scoring';
 import { CLIP_DIMS } from './transformer-ops';
 
 export type {
@@ -242,4 +251,37 @@ export function highlightUiElements(
   }
   scored.sort((left, right) => right.heat - left.heat);
   return scored.slice(0, limit);
+}
+
+export function decodePromptBank(
+  encoded: ManifestPromptBank | undefined
+): DecodedPromptBank | null {
+  if (!encoded) return null;
+  return {
+    mobile: {
+      positive: decodeFloat32Base64(encoded.mobile.positive),
+      negative: decodeFloat32Base64(encoded.mobile.negative),
+    },
+    tablet: {
+      positive: decodeFloat32Base64(encoded.tablet.positive),
+      negative: decodeFloat32Base64(encoded.tablet.negative),
+    },
+    desktop: {
+      positive: decodeFloat32Base64(encoded.desktop.positive),
+      negative: decodeFloat32Base64(encoded.desktop.negative),
+    },
+  };
+}
+
+export function decodeDefectBank(
+  encoded: ManifestDefectBank
+): DefectEmbeddingBank {
+  const tags = new Map<string, Float32Array>();
+  for (const [tag, b64] of Object.entries(encoded.tagEmbeddings)) {
+    tags.set(tag, decodeFloat32Base64(b64));
+  }
+  return {
+    globalPoor: decodeFloat32Base64(encoded.globalPoorEmbedding),
+    tags,
+  };
 }

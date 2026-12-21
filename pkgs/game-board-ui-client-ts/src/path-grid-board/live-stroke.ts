@@ -1,5 +1,5 @@
 import type { PathTone } from '@pkgs/game-ui-client-ts/game-tile/board-art';
-import { createEffect, untrack } from 'solid-js';
+import { createEffect, createMemo, untrack } from 'solid-js';
 import type { PathGridBoardProps, PathGridLine } from '../path-grid-pointer';
 import { center, extent, runs } from './geometry';
 
@@ -37,8 +37,10 @@ function restoreStroke(
   tip.setAttribute('cy', y);
 }
 
+type StrokeGrid = Pick<PathGridBoardProps, 'columns' | 'rows' | 'terrain'>;
+
 function strokeSender(
-  board: PathGridBoardProps,
+  board: StrokeGrid,
   root: Element,
   path: SVGPolylineElement,
   outline: Element
@@ -66,7 +68,7 @@ function restorePreview(root: Element, port: LiveStroke) {
 }
 
 function strokeBuffer(
-  board: PathGridBoardProps,
+  board: StrokeGrid,
   path: SVGPolylineElement,
   tip: SVGCircleElement,
   {
@@ -234,7 +236,7 @@ function createVertexApplier(
   };
 }
 
-function isSimpleGrid(board: PathGridBoardProps): boolean {
+function isSimpleGrid(board: StrokeGrid): boolean {
   return (
     !board.terrain?.hex &&
     !board.terrain?.portals.length &&
@@ -243,7 +245,7 @@ function isSimpleGrid(board: PathGridBoardProps): boolean {
 }
 
 function renderer(
-  board: PathGridBoardProps,
+  board: StrokeGrid,
   group: SVGGElement,
   meta: StrokeMeta,
   port: LiveStroke
@@ -302,7 +304,7 @@ function renderer(
 }
 
 function reserveStroke(
-  grid: PathGridBoardProps,
+  grid: StrokeGrid,
   node: SVGGElement,
   meta: {
     readonly id: string;
@@ -338,16 +340,51 @@ function reserveStroke(
   };
 }
 
+function reconcileStroke(
+  node: SVGGElement,
+  grid: StrokeGrid,
+  line: PathGridLine
+) {
+  const path = node.querySelector<SVGPolylineElement>('[data-direct]');
+  if (!path) return;
+  path.removeAttribute('data-direct');
+  const [points] = runs(grid, line.cells, line.provisional);
+  if (points !== undefined) path.setAttribute('points', points);
+  const last = line.cells.at(-1);
+  const tip = node.querySelector<SVGCircleElement>('[data-loose-end]');
+  if (!tip || last === undefined) return;
+  const { x, y } = center(grid, last);
+  tip.setAttribute('cx', String(x));
+  tip.setAttribute('cy', String(y));
+}
+
 export function createStrokeRef(props: {
   board: PathGridBoardProps;
   line: PathGridLine;
 }) {
   let node: SVGGElement | undefined;
   const readCells = () => props.line.cells;
+  const grid = createMemo(
+    (): StrokeGrid => ({
+      columns: props.board.columns,
+      rows: props.board.rows,
+      terrain: props.board.terrain,
+    }),
+    {
+      equals: (a, b) =>
+        a.columns === b.columns && a.rows === b.rows && a.terrain === b.terrain,
+    }
+  );
+  createEffect(
+    () => [grid(), props.line] as const,
+    ([board, line]) => {
+      if (node) reconcileStroke(node, board, line);
+    }
+  );
   createEffect(
     () =>
       [
-        props.board,
+        grid(),
         props.board.liveStroke,
         props.line.id,
         props.line.connected,
@@ -355,12 +392,12 @@ export function createStrokeRef(props: {
         props.line.reserved,
         props.line.provisional,
       ] as const,
-    ([grid, port, id, connected, ghost, reserved, provisional]) => {
+    ([board, port, id, connected, ghost, reserved, provisional]) => {
       if (!port || !node || connected || ghost) return undefined;
       const meta = { id, reserved, readCells };
-      if (reserved) return reserveStroke(grid, node, meta, port);
+      if (reserved) return reserveStroke(board, node, meta, port);
       if (!provisional) return undefined;
-      const stroke = renderer(grid, node, meta, port);
+      const stroke = renderer(board, node, meta, port);
       if (!stroke) return undefined;
       port.paint = stroke.paint;
       port.reset = stroke.reset;

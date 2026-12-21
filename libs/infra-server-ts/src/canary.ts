@@ -1,3 +1,4 @@
+import type { Deployment } from './cloudflare-wire.ts';
 import type { HealthPorts, ProbeHeaders } from './release-health.ts';
 import { fieldOf, isJsonRecord } from './wire-shape.ts';
 
@@ -49,7 +50,15 @@ function isPassingCheckGroup(group: unknown): boolean {
   return (
     Array.isArray(group) &&
     group.length > 0 &&
-    group.every((entry) => fieldOf(entry, 'status') === 'pass')
+    group.every((entry) => {
+      const duration = fieldOf(entry, 'observedValue');
+      return (
+        fieldOf(entry, 'status') === 'pass' &&
+        typeof duration === 'number' &&
+        Number.isFinite(duration) &&
+        duration >= 0
+      );
+    })
   );
 }
 
@@ -58,11 +67,130 @@ export function isReadinessBody(body: unknown): boolean {
   const checks = fieldOf(body, 'checks');
   if (!isJsonRecord(checks)) return false;
   const groups = Object.values(checks);
-  return groups.length > 0 && groups.every(isPassingCheckGroup);
+  return (
+    Object.hasOwn(checks, 'postgres:responseTime') &&
+    groups.every(isPassingCheckGroup)
+  );
+}
+
+const READINESS_CLOCK_SKEW_MS = 2000;
+type ProbeTiming = {
+  readonly startedAtMs: number;
+  readonly finishedAtMs: number;
+  readonly timeoutMs: number;
+};
+
+function withinProbe(time: unknown, timing: ProbeTiming): boolean {
+  if (typeof time !== 'string') return false;
+  const observed = Date.parse(time);
+  return (
+    Number.isFinite(observed) &&
+    new Date(observed).toISOString() === time &&
+    observed >= timing.startedAtMs - READINESS_CLOCK_SKEW_MS &&
+    observed <= timing.finishedAtMs + READINESS_CLOCK_SKEW_MS
+  );
+}
+
+function hasProductionMeasurement(
+  group: unknown,
+  componentType: string,
+  timing: ProbeTiming
+): boolean {
+  if (!Array.isArray(group) || group.length !== 1) return false;
+  const entry: unknown = group[0];
+  const time = fieldOf(entry, 'time');
+  return (
+    fieldOf(entry, 'componentType') === componentType &&
+    fieldOf(entry, 'observedUnit') === 'ms' &&
+    fieldOf(entry, 'output') === undefined &&
+    withinProbe(time, timing)
+  );
+}
+
+function hasValidTiming({ startedAtMs, finishedAtMs, timeoutMs }: ProbeTiming) {
+  return (
+    Number.isFinite(startedAtMs) &&
+    Number.isFinite(finishedAtMs) &&
+    Number.isFinite(timeoutMs) &&
+    timeoutMs > 0 &&
+    finishedAtMs >= startedAtMs &&
+    finishedAtMs - startedAtMs <= timeoutMs
+  );
+}
+
+export function isReadinessBodyForProduction(
+  body: unknown,
+  headers: Headers,
+  timing: ProbeTiming
+): boolean {
+  if (!hasValidTiming(timing)) return false;
+  const type = headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+  const cache = headers.get('cache-control')?.toLowerCase().split(',');
+  if (
+    type !== 'application/health+json' ||
+    !cache?.some((directive) => directive.trim() === 'no-store')
+  )
+    return false;
+  if (!isReadinessBody(body)) return false;
+  const checks = fieldOf(body, 'checks');
+  return (
+    hasProductionMeasurement(
+      fieldOf(checks, 'postgres:responseTime'),
+      'datastore',
+      timing
+    ) &&
+    hasProductionMeasurement(
+      fieldOf(checks, 'pubsub:responseTime'),
+      'component',
+      timing
+    )
+  );
+}
+
+export function probeLabel(url: string): string {
+  try {
+    const target = new URL(url);
+    if (
+      target.protocol === 'https:' &&
+      target.hostname.length <= 253 &&
+      target.pathname === '/api/health/ready'
+    )
+      return target.origin + '/api/health/ready';
+  } catch {
+    return 'invalid probe target';
+  }
+  return 'production probe';
 }
 
 export function canaryMessage(commit: string, percentage: number): string {
   return `canary ${String(percentage)}%: ${commit}`;
+}
+
+export function requireCanaryTraffic(
+  latest: Deployment | undefined,
+  candidate: { readonly versionId: string; readonly commit: string },
+  previousVersionId: string,
+  candidatePct: number
+): Deployment {
+  if (
+    latest?.annotations?.['workers/message'] !==
+      canaryMessage(candidate.commit, candidatePct) ||
+    latest.versions.length !== 2 ||
+    !latest.versions.some(
+      (v) =>
+        v.version_id === previousVersionId &&
+        v.percentage === 100 - candidatePct
+    ) ||
+    !latest.versions.some(
+      (v) =>
+        v.version_id === candidate.versionId && v.percentage === candidatePct
+    )
+  ) {
+    throw new Error(
+      'Production moved during the canary. Refusing to overwrite traffic.'
+    );
+  }
+  return latest;
 }
 
 export function versionOverride(
@@ -75,7 +203,10 @@ export function versionOverride(
 }
 
 export function canaryRollbackMessage(commit: string, reason: string): string {
-  return `rollback: ${commit} failed canary (${reason})`;
+  const category = reason.startsWith('p95 latency')
+    ? 'latency regression'
+    : reason;
+  return `rollback: ${commit} failed canary (${category})`;
 }
 
 function percentile95(sorted: readonly number[]): number {
@@ -97,7 +228,14 @@ export async function measureWindow(
     readonly headers?: ProbeHeaders;
   }
 ): Promise<ProbeWindow> {
-  const now = ports.now ?? (() => 0);
+  if (
+    urls.length === 0 ||
+    !Number.isSafeInteger(options.samples) ||
+    options.samples < 1
+  ) {
+    throw new Error('Canary requires a non-empty probe window');
+  }
+  const now = ports.now ?? (() => Number.NaN);
   const latenciesMs: number[] = [];
   let total = 0;
   let failures = 0;
@@ -108,12 +246,13 @@ export async function measureWindow(
     const round = await Promise.all(
       urls.map(async (url) => {
         const started = now();
-        const ok = await ports.probe(
-          url,
-          options.probeTimeoutMs,
-          options.headers
-        );
-        return { ok, elapsed: Math.max(0, now() - started) };
+        const ok = await ports
+          .probe(url, options.probeTimeoutMs, options.headers)
+          .catch(() => false);
+        const elapsed = now() - started;
+        return Number.isFinite(elapsed) && elapsed >= 0
+          ? { ok, elapsed }
+          : { ok: false, elapsed: options.probeTimeoutMs };
       })
     );
     for (const result of round) {
@@ -126,7 +265,7 @@ export async function measureWindow(
   return {
     total,
     failures,
-    errorRate: total === 0 ? 0 : failures / total,
+    errorRate: failures / total,
     latenciesMs: sorted,
     p95Ms: percentile95(sorted),
   };
@@ -137,6 +276,12 @@ export function compareCanaryToBaseline(
   canary: ProbeWindow,
   policy: CanaryPolicy = DEFAULT_CANARY_POLICY
 ): CanaryVerdict {
+  if (baseline.total === 0 || canary.total === 0 || baseline.failures > 0) {
+    return {
+      ok: false,
+      reason: 'missing or unhealthy baseline or empty canary',
+    };
+  }
   if (
     canary.errorRate > policy.maxErrorRate ||
     canary.errorRate > baseline.errorRate

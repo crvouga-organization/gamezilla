@@ -281,7 +281,6 @@ function createGesture(ports: DrawingPorts) {
       openStroke(ports, liveStroke, null, false);
       setScene(null);
       setFrame(null);
-      ports.onPreview?.(null);
       return;
     }
     if (move && paintCanvas(current)) {
@@ -295,7 +294,6 @@ function createGesture(ports: DrawingPorts) {
       if (!move) paintCanvas(current);
     } else if (!needsFrame(ports, liveStroke)) return;
     setFrame(current);
-    ports.onPreview?.(action);
   };
   const set = (action: NumberlinkAction | null, move = false): void => {
     if (!move) startedOn = action === null ? null : position();

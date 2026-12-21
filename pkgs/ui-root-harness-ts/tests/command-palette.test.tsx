@@ -103,7 +103,7 @@ function hoistedTriggerOpensTheDialogWithAFocused() {
   ).toBeInTheDocument();
   const input = screen.getByRole('combobox');
   expect(input).toHaveFocus();
-  const listbox = screen.getByRole('listbox');
+  const listbox = screen.getByRole('listbox', { name: 'Available commands' });
   expect(input).toHaveAttribute('aria-controls', listbox.id);
   const options = screen.getAllByRole('option');
   expect(options.map((o) => o.textContent)).toEqual(

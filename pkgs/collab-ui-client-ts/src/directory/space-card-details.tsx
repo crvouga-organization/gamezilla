@@ -102,8 +102,9 @@ export function useSpaceCardsComplete(
   const [complete, setComplete] = createSignal(
     SPACE_CARD_ACTIONS.peek() !== undefined
   );
-  createEffect(enabled, (active) => {
-    if (!active || complete()) return;
+  const needsActions = () => !complete() && enabled();
+  createEffect(needsActions, (active) => {
+    if (!active) return;
     const settled = (): void => {
       setComplete(true);
     };

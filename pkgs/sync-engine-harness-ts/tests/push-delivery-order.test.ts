@@ -36,7 +36,7 @@ async function burst(length: number) {
           ],
         },
       });
-    for (let i = 0; i < 500; i++) {
+    for (let i = 0; i < 5000; i++) {
       await Promise.resolve();
       if (i % 20 === 0) host.time.clock.advance(10);
     }

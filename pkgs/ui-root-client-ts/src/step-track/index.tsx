@@ -128,7 +128,7 @@ function ProgressionRowContent(props: {
 }): JSX.Element {
   return (
     <>
-      <span class={styles['railCell']} aria-hidden="true">
+      <span class={styles['railCell']}>
         <Show when={props.prev !== undefined}>
           <span
             class={styles['railUpper']}

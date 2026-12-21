@@ -1,4 +1,6 @@
-import { describe, expect, mock, test } from 'bun:test';
+import { describe, expect, mock, spyOn, test } from 'bun:test';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import {
   type AppRouter,
   AppRouterProvider,
@@ -16,7 +18,7 @@ import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createSignal, flush } from 'solid-js';
+import { createEffect, createRoot, createSignal, flush } from 'solid-js';
 
 function TestScreen(props: { readonly label: string }): JSX.Element {
   return <div data-screen={props.label}>{props.label}</div>;
@@ -31,6 +33,7 @@ const TEST_ROUTES = [
 
 function mountRouterApp(options?: {
   readonly initialPath?: string;
+  readonly frame?: FramePort;
   readonly blocked?: () => boolean;
 }) {
   const history = memoryHistory();
@@ -53,18 +56,22 @@ function mountRouterApp(options?: {
 
   const Router = createRouter({ history, routes: TEST_ROUTES });
 
+  const { clock, timers } = createHarnessClock();
   const view = render(() => (
-    <Router>
-      {(route) => (
-        <AppRouterProvider>
-          <Capture />
-          {route.children}
-        </AppRouterProvider>
-      )}
-    </Router>
+    <ClockProvider clock={clock} timers={timers} frame={options?.frame}>
+      <Router>
+        {(route) => (
+          <AppRouterProvider>
+            <Capture />
+            {route.children}
+          </AppRouterProvider>
+        )}
+      </Router>
+    </ClockProvider>
   ));
 
   return {
+    clock,
     view,
     router: () => {
       if (routerRef === undefined) throw new Error('router not mounted');
@@ -174,4 +181,89 @@ describe('modal and sheet directional transitions', () => {
     expect(panels[2]?.classList.contains('dialogEnter')).toBe(true);
     view.unmount();
   });
+});
+
+test('redirect events sample the address without replaying when the route changes', () => {
+  const app = mountRouterApp({ initialPath: '/?other=kept#here' });
+  const [intent, send] = createSignal('idle');
+  const warn = spyOn(console, 'warn');
+  const error = spyOn(console, 'error');
+  const navigate = (value: string) => {
+    if (value === 'filter') app.navState().set('chess');
+    if (value === 'push') app.router().push('/more');
+    if (value === 'replace') app.router().replace('/search');
+  };
+  const observed: string[] = [];
+  const dispose = createRoot((dispose) => {
+    createEffect(intent, navigate);
+    createEffect(
+      () => app.router().currentHref?.() ?? '',
+      (href) => {
+        observed.push(href);
+      }
+    );
+    return dispose;
+  });
+  try {
+    flush();
+    send('filter');
+    flush();
+    send('push');
+    flush();
+    send('replace');
+    flush();
+    app.router().back();
+    flush();
+    expect(observed).toEqual([
+      '/?other=kept#here',
+      '/?other=kept&filter=chess#here',
+      '/more',
+      '/search',
+      '/?other=kept&filter=chess#here',
+    ]);
+    expect(app.router().canGoBack()).toBe(false);
+    const logs = [...warn.mock.calls, ...error.mock.calls].flat().map(String);
+    expect(
+      logs.filter((line) => line.includes('STRICT_READ_UNTRACKED'))
+    ).toEqual([]);
+  } finally {
+    dispose();
+    app.view.unmount();
+    warn.mockRestore();
+    error.mockRestore();
+  }
+});
+
+test('a repeated push before paint creates one back entry', () => {
+  let paint: ((timestamp: number) => void) | undefined;
+  const frame: FramePort = {
+    synchronizedWithPaint: true,
+    request(callback) {
+      paint = callback;
+      return 1;
+    },
+    cancel() {
+      paint = undefined;
+    },
+  };
+  const app = mountRouterApp({ frame });
+  const commit = () => {
+    paint?.(0);
+    app.clock.advance(0);
+    flush();
+  };
+  try {
+    app.router().push('/more');
+    app.router().push('/more');
+    expect(app.pathname()).toBe('/');
+    commit();
+    expect(app.pathname()).toBe('/more');
+    expect(app.router().canGoBack()).toBe(true);
+    app.router().back();
+    commit();
+    expect(app.pathname()).toBe('/');
+    expect(app.router().canGoBack()).toBe(false);
+  } finally {
+    app.view.unmount();
+  }
 });

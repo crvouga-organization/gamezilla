@@ -19,13 +19,14 @@ import {
 import type { TableBodyProps } from './table-wide';
 
 function CompactFields<R>(props: {
+  id?: string;
   columns: readonly TableColumn<R>[];
   row: R;
 }): JSX.Element {
   const primary = () => props.columns.find((column) => column.primary);
   const fields = () => props.columns.filter((column) => !column.primary);
   return (
-    <div class="box gap-ui-sm">
+    <div id={props.id} class="box gap-ui-sm">
       <Show when={primary()}>
         {(column) => (
           <div class="box text textBody">{column().render(props.row)}</div>
@@ -54,6 +55,8 @@ function CompactRow<R>(props: {
   row: R;
 }): JSX.Element {
   const cue = useUiCue();
+  const actionId = createUniqueId();
+  const contentId = createUniqueId();
   const press = (): void => {
     cue('press');
     props.table.onRowPress?.(props.row);
@@ -76,10 +79,18 @@ function CompactRow<R>(props: {
       >
         <SdkButton
           class={spaced(['box px-ui-lg py-ui-md min-h-11', PRESSABLE_ROW])}
+          id={actionId}
           aria-label={props.table.rowLabel?.(props.row)}
+          aria-labelledby={
+            props.table.rowLabel ? `${actionId} ${contentId}` : undefined
+          }
           onClick={press}
         >
-          <CompactFields columns={props.table.columns} row={props.row} />
+          <CompactFields
+            id={contentId}
+            columns={props.table.columns}
+            row={props.row}
+          />
         </SdkButton>
       </Show>
     </li>

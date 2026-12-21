@@ -11,15 +11,17 @@ strict_ruleset := {
 		"non_fast_forward": true,
 		"required_linear_history": true,
 		"pull_request": [{
-			"required_approving_review_count": 0,
+			"required_approving_review_count": 1,
 			"dismiss_stale_reviews_on_push": true,
-			"require_last_push_approval": false,
+			"require_last_push_approval": true,
 			"required_review_thread_resolution": true,
 		}],
 		"required_status_checks": [{
 			"strict_required_status_checks_policy": true,
 			"required_check": [
 				{"context": "verify:end", "integration_id": 15368},
+				{"context": "factory-scope", "integration_id": 15368},
+				{"context": "ui-quality:report", "integration_id": 15368},
 			],
 		}],
 	}],
@@ -110,7 +112,52 @@ test_public_repository_requires_push_protection if {
 test_stale_trunk_verdict_denied if {
 	rules := object.union(strict_ruleset.rules[0], {"required_status_checks": [{
 		"strict_required_status_checks_policy": false,
-		"required_check": [{"context": "verify:end", "integration_id": 15368}],
+		"required_check": strict_ruleset.rules[0].required_status_checks[0].required_check,
 	}]})
 	not strict_main(object.union(strict_ruleset, {"rules": [rules]}))
+}
+
+test_main_cannot_be_destroyed if {
+	count(deny) == 1 with input as {"resource_changes": [{
+		"address": "module.repository.github_repository_ruleset.main",
+		"change": {"after": null},
+	}]}
+}
+
+test_independent_current_approval_required if {
+	base := strict_ruleset.rules[0]
+	every edit in [{"required_approving_review_count": 0}, {"require_last_push_approval": false}, {"dismiss_stale_reviews_on_push": false}, {"required_review_thread_resolution": false}] {
+		pr := object.union(base.pull_request[0], edit)
+		rules := object.union(base, {"pull_request": [pr]})
+		not strict_main(object.union(strict_ruleset, {"rules": [rules]}))
+	}
+}
+
+test_all_pinned_checks_required if {
+	base := strict_ruleset.rules[0]
+	checks := base.required_status_checks[0]
+	every original in checks.required_check {
+		others := [item | some item in checks.required_check; item != original]
+		forged := object.union(original, {"integration_id": 42})
+		every entries in [others, array.concat(others, [forged]), array.concat(checks.required_check, [forged])] {
+			changed := object.union(checks, {"required_check": entries})
+			rules := object.union(base, {"required_status_checks": [changed]})
+			not strict_main(object.union(strict_ruleset, {"rules": [rules]}))
+		}
+	}
+}
+
+test_required_independent_verdict if {
+	base := strict_ruleset.rules[0]
+	checks := base.required_status_checks[0]
+	entry := {"context": "factory/merge", "integration_id": 40}
+	changed := object.union(checks, {"required_check": array.concat(checks.required_check, [entry])})
+	rules := object.union(base, {"required_status_checks": [changed]})
+	candidate := object.union(strict_ruleset, {"rules": [rules]})
+	valid_main(candidate) with input as {"variables": {"factory_attestor_app_id": {"value": 40}}}
+	not valid_main(strict_ruleset) with input as {"variables": {"factory_attestor_app_id": {"value": 40}}}
+	not valid_main(candidate) with input as {}
+	every id in [0, -1, 15368, 41, "40", null] {
+		not valid_main(candidate) with input as {"variables": {"factory_attestor_app_id": {"value": id}}}
+	}
 }

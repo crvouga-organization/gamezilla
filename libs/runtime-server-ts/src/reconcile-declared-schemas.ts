@@ -1,32 +1,47 @@
 // @sql-vendor-ok
 import { appSchema } from '@libs/runtime-shared-ts/app-schema';
+import type { Clock } from '@pkgs/clock-shared-ts/types';
 import {
   readPostgresCatalogForTables,
   reconcileIsolationSql,
   reconcileLockSql,
+  sliceCatalogForSchema,
 } from '@pkgs/db-schema-postgres-shared-ts/catalog';
+import { lockTimeoutSql } from '@pkgs/db-schema-postgres-shared-ts/locked-table-phase';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
+import { planServer } from '@pkgs/db-schema-root-shared-ts/plan-server';
 import { reconcileEntityStorePostgres } from '@pkgs/entity-store-shared-ts/reconcile-postgres';
 import { entityStoreSchema } from '@pkgs/entity-store-shared-ts/tables';
 import { reconcileKvPostgres } from '@pkgs/kv-postgres-shared-ts/reconcile-postgres';
+import { kvSchema } from '@pkgs/kv-root-shared-ts/tables';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import { matchmakingSchema } from '@pkgs/matchmaking-sql-shared-ts/tables';
 import { reconcileOutboxPostgres } from '@pkgs/outbox-shared-ts/reconcile';
 import { outboxSchema } from '@pkgs/outbox-shared-ts/tables';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
-import { raw } from '@pkgs/sql-root-shared-ts/sql';
 import { reconcileSyncEnginePostgres } from '@pkgs/sync-engine-shared-ts/reconcile-sync-engine-postgres';
 import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
+import { APP_AUTH_SCHEMA } from './app-auth-provider';
+import {
+  declaredIndexClient,
+  migrationDeadline,
+  remainingMigrationMs,
+} from './index-deadline';
 
-const ALL_DECLARED_TABLES = [
-  ...Object.keys(syncEngineServerSchema._declared.tables),
-  ...Object.keys(outboxSchema._declared.tables),
-  ...Object.keys(matchmakingSchema._declared.tables),
-  ...Object.keys(appSchema._declared.tables),
-  ...Object.keys(entityStoreSchema._declared.tables),
-  'kv',
-];
+export const DECLARED_SCHEMAS = [
+  syncEngineServerSchema,
+  outboxSchema,
+  matchmakingSchema,
+  appSchema,
+  entityStoreSchema,
+  kvSchema,
+  APP_AUTH_SCHEMA,
+] as const;
+
+const ALL_DECLARED_TABLES = DECLARED_SCHEMAS.flatMap((schema) =>
+  Object.keys(schema._declared.tables)
+);
 
 type PreloadedCatalog = Awaited<
   ReturnType<typeof readPostgresCatalogForTables>
@@ -38,6 +53,8 @@ export type DeclaredSchemaDeps = {
   readonly logger: Logger;
   readonly skipAdvisoryLock?: boolean;
   readonly skipIndexReconcile?: boolean;
+  readonly clock: Clock;
+  readonly indexDeadline?: number;
 };
 
 type SchemaPass = {
@@ -94,8 +111,33 @@ async function readAllDeclaredCatalog(
   );
 }
 
+export async function assertDeclaredSchemasCurrent(
+  deps: DeclaredSchemaDeps
+): Promise<void> {
+  const catalog = await readAllDeclaredCatalog(deps.sqlClient, deps.dbScope);
+  for (const schema of DECLARED_SCHEMAS) {
+    const declared = schema._declared;
+    const slice = sliceCatalogForSchema(catalog, declared);
+    const result = planServer(declared, slice);
+    if (!result.ok) {
+      const detail = result.drift
+        .map((d) => `${d.path}: ${d.message}`)
+        .join('\n');
+      throw new Error(`live postgres schema drift: ${detail}`);
+    }
+    const pending = result.operations[0];
+    if (pending !== undefined) {
+      const target = 'table' in pending ? pending.table : pending.name;
+      throw new Error(
+        `live postgres schema drift: unexpected ${pending.kind} on ${target}`
+      );
+    }
+  }
+}
+
 async function reconcileSchemas(deps: DeclaredSchemaDeps): Promise<void> {
-  const indexPhase = deps.skipIndexReconcile ? 'inline' : 'skip';
+  const indexPhase =
+    deps.skipAdvisoryLock && deps.skipIndexReconcile ? 'inline' : 'skip';
   const pass = {
     dbScope: deps.dbScope,
     logger: deps.logger,
@@ -114,13 +156,7 @@ async function reconcileSchemas(deps: DeclaredSchemaDeps): Promise<void> {
     });
     return;
   }
-  await deps.sqlClient.transaction(async (tx) => {
-    await tx.run(reconcileIsolationSql());
-    await tx.run(raw("SET LOCAL lock_timeout = '0'"));
-    deps.logger.info('acquiring reconcile advisory lock');
-    await tx.run(reconcileLockSql());
-    deps.logger.info('reconcile advisory lock acquired');
-    await tx.run(raw("SET LOCAL lock_timeout = '5min'"));
+  await withReconcileLock(deps, async (tx) => {
     const preloadedCatalog = await readAllDeclaredCatalog(tx, deps.dbScope);
     await reconcileDeclaredSchemas({
       ...pass,
@@ -131,10 +167,24 @@ async function reconcileSchemas(deps: DeclaredSchemaDeps): Promise<void> {
   });
 }
 
+export function withReconcileLock<T>(
+  deps: Pick<DeclaredSchemaDeps, 'sqlClient' | 'logger'>,
+  work: (tx: SqlClient) => Promise<T>
+): Promise<T> {
+  return deps.sqlClient.transaction(async (tx) => {
+    await tx.run(reconcileIsolationSql());
+    await tx.run(lockTimeoutSql());
+    deps.logger.info('acquiring reconcile advisory lock');
+    await tx.run(reconcileLockSql());
+    deps.logger.info('reconcile advisory lock acquired');
+    return work(tx);
+  });
+}
+
 async function reconcileDeclaredIndexes(
   deps: DeclaredSchemaDeps
 ): Promise<void> {
-  if (deps.skipIndexReconcile) return;
+  if (deps.skipAdvisoryLock && deps.skipIndexReconcile) return;
   const preloadedCatalog = await readAllDeclaredCatalog(
     deps.sqlClient,
     deps.dbScope
@@ -153,6 +203,11 @@ async function reconcileDeclaredIndexes(
 export async function reconcileDeclaredPostgresSchemas(
   deps: DeclaredSchemaDeps
 ): Promise<void> {
-  await reconcileSchemas(deps);
-  await reconcileDeclaredIndexes(deps);
+  const { clock } = deps;
+  const indexDeadline = deps.indexDeadline ?? migrationDeadline(clock);
+  remainingMigrationMs(clock, indexDeadline);
+  const sqlClient = declaredIndexClient(deps.sqlClient, clock, indexDeadline);
+  const bounded = { ...deps, sqlClient };
+  await reconcileSchemas(bounded);
+  await reconcileDeclaredIndexes(bounded);
 }

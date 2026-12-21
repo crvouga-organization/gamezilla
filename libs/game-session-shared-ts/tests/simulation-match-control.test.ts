@@ -14,14 +14,14 @@ const source = {
   ...SpaceDeviceControlAttr.roster([{ id: 'alice', clientId: 'alice' }]),
 };
 
-function controlRig(readRoom: () => Promise<RoomState>) {
+function controlRig(readRoom?: () => Promise<RoomState>) {
   const time = createHarnessClock();
   const queued: (() => void)[] = [];
   let resets = 0;
   const control = new MatchSimulationControl(
     {
       ...time,
-      readRoom,
+      ...(readRoom ? { readRoom } : {}),
       enqueue: (work) => queued.push(work),
       saveLiveState: async () => true,
       commitCommand: async () => undefined,
@@ -87,6 +87,64 @@ test('slow source reads coalesce, do not queue tick work, and cannot reset after
   expect(rig.resets()).toBe(0);
 });
 
+test('an older failed refresh cannot undo a fresh admission for the same controller', async () => {
+  const delayed = Promise.withResolvers<RoomState>();
+  let reads = 0;
+  const rig = controlRig(async () =>
+    ++reads === 2 ? delayed.promise : source
+  );
+  try {
+    expect(await rig.control.accept('alice', proof)).toBe(true);
+    rig.clock.advance(250);
+    expect(reads).toBe(2);
+    expect(await rig.control.accept('alice', proof)).toBe(true);
+    delayed.reject(new Error('stale partition failure'));
+    await rig.flush();
+    expect(rig.resets()).toBe(0);
+    rig.clock.advance(250);
+    await rig.flush();
+    expect(reads).toBe(4);
+  } finally {
+    rig.control.dispose();
+  }
+});
+
+test('a hung admission releases the room queue and a late success cannot reclaim the seat', async () => {
+  const delayed = Promise.withResolvers<RoomState>();
+  const rig = controlRig(() => delayed.promise);
+  const outcomes: boolean[] = [];
+  try {
+    const admission = rig.control
+      .accept('alice', proof)
+      .then((valid) => outcomes.push(valid));
+    rig.clock.advance(250);
+    await rig.flush();
+    expect(outcomes).toEqual([false]);
+    delayed.resolve(source);
+    await admission;
+    await rig.flush();
+    expect(rig.clock.nextDueAt()).toBeNull();
+    expect(rig.resets()).toBe(0);
+  } finally {
+    delayed.resolve(source);
+    rig.control.dispose();
+  }
+});
+
+test('disposing a match cancels an outstanding admission immediately and releases its timer', async () => {
+  const delayed = Promise.withResolvers<RoomState>();
+  const rig = controlRig(() => delayed.promise);
+  const admission = rig.control.accept('alice', proof);
+  expect(rig.clock.pendingOneShotCount()).toBe(1);
+  rig.control.dispose();
+  expect(rig.clock.nextDueAt()).toBeNull();
+  expect(await admission).toBe(false);
+  delayed.resolve(source);
+  await rig.flush();
+  expect(rig.resets()).toBe(0);
+  expect(rig.clock.nextDueAt()).toBeNull();
+});
+
 test('persisted space state without host metadata learns its host only from trusted host admission', async () => {
   const before = await liveSessionRoom();
   const storage = before.storage;
@@ -113,5 +171,16 @@ test('persisted space state without host metadata learns its host only from trus
     ).toBe('alice');
   } finally {
     restored.dispose();
+  }
+});
+
+test('a room without a source reader rejects control without scheduling refreshes', async () => {
+  const rig = controlRig();
+  try {
+    expect(await rig.control.accept('alice', proof)).toBe(false);
+    expect(rig.clock.nextDueAt()).toBeNull();
+    expect(rig.resets()).toBe(0);
+  } finally {
+    rig.control.dispose();
   }
 });

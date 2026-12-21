@@ -39,9 +39,13 @@ test('builder saves paired features atomically and can erase them after a draft 
   const f = editorFixture();
   const click = (index: number) =>
     fireEvent.click(f.view.getByTestId(`numberlink-board-cell-${index}`));
+  let activeTool = 'Endpoints';
   const tool = (name: string) => {
-    fireEvent.click(f.view.getByRole('button', { name: 'Board tool' }));
+    fireEvent.click(
+      f.view.getByRole('button', { name: `Board tool ${activeTool}` })
+    );
     fireEvent.click(f.view.getAllByText(name).at(-1) ?? f.view.getByText(name));
+    activeTool = name;
   };
   try {
     fireEvent.click(f.view.getByRole('radio', { name: 'Hexagons' }));
@@ -113,7 +117,7 @@ test('editor taps place once while dragging from a blank and Escape leave the dr
 test('the editor rotates a gate and binds a waypoint to the chosen pair', () => {
   const f = editorFixture();
   const tool = (name: string) => {
-    fireEvent.click(f.view.getByRole('button', { name: 'Board tool' }));
+    fireEvent.click(f.view.getByRole('button', { name: /^Board tool / }));
     fireEvent.click(f.view.getAllByText(name).at(-1) ?? f.view.getByText(name));
   };
   const tap = (i: number) =>

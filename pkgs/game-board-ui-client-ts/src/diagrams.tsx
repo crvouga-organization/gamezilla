@@ -1,5 +1,6 @@
+import { usePreviewLabel } from '@pkgs/ui-root-client-ts/preview-thumbnail';
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import { CellGridBoard, type CellGridCell } from './cell-grid-board';
 import styles from './counting-track.module.css';
 
@@ -125,6 +126,8 @@ export function CountingTrack(props: {
 }): JSX.Element {
   const steps = () =>
     Array.from({ length: props.target + 1 }, (_, step) => step);
+  const current = () => props.current ?? 0;
+  usePreviewLabel(() => `Count to ${props.target} from ${current()}`);
   return (
     <div
       class={styles['track']}
@@ -136,9 +139,10 @@ export function CountingTrack(props: {
         {(step) => (
           <span
             class={styles['step']}
-            data-current={String(step === (props.current ?? 0))}
+            data-current={String(step === current())}
+            data-piece={step === current() ? 'counter' : undefined}
           >
-            {step}
+            <Show when={step === current()}>{step}</Show>
           </span>
         )}
       </For>

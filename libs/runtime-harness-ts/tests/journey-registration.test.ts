@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import '@libs/harness-ts/define';
-import '@libs/runtime-harness-ts/journeys.steps';
+import { validateJourneySteps } from '@libs/runtime-harness-ts/journeys.steps';
 import { matchStep } from '@pkgs/gherkin-shared-ts/registry';
 
 test('shared journey discovery preserves existing families and registers every bot start', () => {
@@ -25,4 +25,35 @@ test('shared journey discovery preserves existing families and registers every b
     examples.push(`Alice sees "${game}" under way against bots`);
   }
   for (const example of examples) expect(matchStep(example).kind).toBe('match');
+});
+
+test('journeys must register named, distinct steps or already own a cached registration', () => {
+  const file = 'open-journey.steps.ts';
+  const step = {
+    text: 'a device opens',
+    body: () => undefined,
+    location: '/src/' + file + ':1',
+  };
+  const previous = { ...step, location: '/src/unrelated.steps.ts:1' };
+  expect(() => validateJourneySteps(file, 0, [])).toThrow('no journey');
+  expect(() => validateJourneySteps(file, 1, [previous])).toThrow('no journey');
+  expect(() => validateJourneySteps(file, 1, [step])).not.toThrow();
+  expect(() => validateJourneySteps(file, 2, [step, step])).toThrow(
+    'duplicate'
+  );
+  expect(() =>
+    validateJourneySteps(file, 1, [
+      { ...step, location: 'C:\\src\\' + file + ':1' },
+    ])
+  ).not.toThrow();
+  expect(() => validateJourneySteps(file, 0, [step])).not.toThrow();
+  expect(() => validateJourneySteps(file, 0, [{ ...step, text: ' ' }])).toThrow(
+    'malformed'
+  );
+  expect(() => validateJourneySteps(file, 0, [step, step])).toThrow(
+    'duplicate'
+  );
+  expect(() => validateJourneySteps(file, 1, [previous, step])).toThrow(
+    'duplicate'
+  );
 });

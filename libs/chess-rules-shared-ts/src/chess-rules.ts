@@ -4,9 +4,15 @@ import type {
   GameRecordMetadata,
   GameRules,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Chess, DEFAULT_POSITION, validateFen } from 'chess.js';
+import { DEFAULT_POSITION } from 'chess.js';
 import { chooseChessBotMove } from './chess-bots';
-import { chessMoves, playChess, replayChess } from './chess-line';
+import {
+  boardForRecord,
+  chessMoves,
+  playChess,
+  replayChess,
+} from './chess-line';
+import { playablePosition, readChessPosition } from './chess-position';
 import { chessRecord } from './chess-record';
 
 export {
@@ -18,26 +24,30 @@ export {
 export { chessMoveInput } from './chess-line';
 
 export function chessPositionDraw(position: string): string | null {
-  if (!validateFen(position).ok) return null;
-  const board = new Chess(position);
+  const board = readChessPosition(position);
+  if (!board || board.isCheckmate()) return null;
   if (board.isStalemate()) return 'stalemate';
   if (board.isInsufficientMaterial()) return 'insufficient material';
   return board.isDrawByFiftyMoves() ? 'fifty moves' : null;
 }
-function legalActions(board: Chess): readonly string[] {
+function legalActions(position: string): readonly string[] {
+  const board = playablePosition(position);
+  if (!board) return [];
   return board
     .moves({ verbose: true })
     .map((m) => m.from + m.to + (m.promotion ?? ''));
 }
 export const chessRules: GameRules = {
   id: 'chess',
-  recognizes: (position) => validateFen(position).ok,
+  recognizes: (position) => readChessPosition(position) !== null,
   initial: () => DEFAULT_POSITION,
   play: playChess,
   replay: replayChess,
-  legal: (position) => legalActions(new Chess(position)),
-  canWin: (position, side) =>
-    canCheckmate(new Chess(position), side === 'white' ? 'w' : 'b'),
+  legal: legalActions,
+  canWin: (position, side) => {
+    const board = readChessPosition(position);
+    return board !== null && canCheckmate(board, side === 'white' ? 'w' : 'b');
+  },
   moves: chessMoves,
 };
 export const chessBots: GameBots = {
@@ -49,7 +59,5 @@ export function chessGameRecord(
   history: string,
   metadata: GameRecordMetadata
 ): string {
-  const board = new Chess(position);
-  if (history !== '') board.loadPgn(history);
-  return chessRecord(board, metadata);
+  return chessRecord(boardForRecord(position, history), metadata);
 }

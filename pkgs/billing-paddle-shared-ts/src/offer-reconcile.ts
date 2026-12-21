@@ -8,7 +8,6 @@ import { PADDLE_CALLBACK_EVENTS } from './callback-events';
 import { PADDLE_CURRENCY_COUNTRIES } from './currency-countries';
 import type { PaddleApi } from './paddle-api';
 import {
-  arrayOf,
   isPaddleNotificationSetting,
   isPaddlePrice,
   isPaddleProduct,
@@ -46,7 +45,7 @@ type PriceBody = {
     readonly frequency: number;
   };
   readonly trial_period: {
-    readonly interval: 'day';
+    readonly interval: string;
     readonly frequency: number;
   } | null;
   readonly unit_price_overrides: readonly {
@@ -104,19 +103,29 @@ function sameJson(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+function money({ amount, currency_code }: PaddlePrice['unit_price']) {
+  return { amount, currency_code };
+}
+
 function livePriceBody(live: PaddlePrice): PriceBody {
   return {
     description: live.description,
     name: live.name ?? '',
-    unit_price: live.unit_price,
-    billing_cycle: live.billing_cycle ?? { interval: '', frequency: 0 },
+    unit_price: money(live.unit_price),
+    billing_cycle: {
+      interval: live.billing_cycle?.interval ?? '',
+      frequency: live.billing_cycle?.frequency ?? 0,
+    },
     trial_period:
       live.trial_period === null
         ? null
-        : { interval: 'day', frequency: live.trial_period.frequency },
+        : {
+            interval: live.trial_period.interval,
+            frequency: live.trial_period.frequency,
+          },
     unit_price_overrides: live.unit_price_overrides.map((o) => ({
       country_codes: o.country_codes,
-      unit_price: o.unit_price,
+      unit_price: money(o.unit_price),
     })),
     custom_data: Object.fromEntries(
       Object.entries(live.custom_data ?? {}).map(([k, v]) => [k, String(v)])
@@ -135,11 +144,14 @@ async function ensureProduct(args: {
     '/products?status=active&per_page=200',
     isPaddleProduct
   );
-  const live = products.find(
+  const matches = products.filter(
     (p) =>
       p.custom_data?.[PADDLE_CUSTOM_DATA.catalogProductId] ===
       offer.product.catalogProductId
   );
+  const [live] = matches;
+  if (matches.length > 1 || (live && live.status !== 'active'))
+    throw new Error('paddle: ambiguous or inactive product');
   const wanted = {
     name: offer.product.name,
     description: offer.product.description,
@@ -164,6 +176,23 @@ async function ensureProduct(args: {
   return live.id;
 }
 
+function catalogPrice(
+  prices: readonly PaddlePrice[],
+  productId: string,
+  catalogPriceId: string | undefined
+) {
+  const matches = prices.filter(
+    (p) => p.custom_data?.[PADDLE_CUSTOM_DATA.catalogPriceId] === catalogPriceId
+  );
+  const [live] = matches;
+  if (
+    matches.length > 1 ||
+    (live && (live.product_id !== productId || live.status !== 'active'))
+  )
+    throw new Error('paddle: ambiguous or mismatched price');
+  return live;
+}
+
 async function reconcilePrice(args: {
   readonly api: PaddleApi;
   readonly productId: string;
@@ -173,9 +202,7 @@ async function reconcilePrice(args: {
 }): Promise<string> {
   const { api, body, log } = args;
   const catalogPriceId = body.custom_data[PADDLE_CUSTOM_DATA.catalogPriceId];
-  const live = args.live.find(
-    (p) => p.custom_data?.[PADDLE_CUSTOM_DATA.catalogPriceId] === catalogPriceId
-  );
+  const live = catalogPrice(args.live, args.productId, catalogPriceId);
   const cycleChanged =
     live !== undefined &&
     !sameJson(livePriceBody(live).billing_cycle, body.billing_cycle);
@@ -219,10 +246,9 @@ async function reconcileNotificationSetting(args: {
 }): Promise<{ readonly id: string; readonly secret: string | null }> {
   const { api, log } = args;
   const wantedEvents = [...PADDLE_CALLBACK_EVENTS].sort();
-  const settings = await api.data(
-    'GET',
+  const settings = await api.list(
     '/notification-settings',
-    arrayOf(isPaddleNotificationSetting)
+    isPaddleNotificationSetting
   );
   const live =
     settings.find((s) => s.destination === args.callbackUrl) ??

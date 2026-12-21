@@ -102,3 +102,29 @@ describe('billing deployment failures', () => {
     );
   });
 });
+
+test('provider discovery lists missing option names without contacting inactive adapters', async () => {
+  const f = fixture();
+  const definitions = ['FIRST_OPTION', 'SECOND_OPTION'].map((name) => ({
+    name,
+    hint: 'required to enable the fixture',
+    optional: true as const,
+    pushToApiWorker: false,
+    async validate() {
+      throw new Error('unexpected validation');
+    },
+  }));
+  await expect(
+    syncBillingOffer({
+      ...f.options,
+      modules: [
+        {
+          provider: 'inactive',
+          secrets: definitions,
+          create: async () => null,
+        },
+      ],
+    })
+  ).rejects.toThrow('FIRST_OPTION, SECOND_OPTION');
+  expect(f.fetch).not.toHaveBeenCalled();
+});

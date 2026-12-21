@@ -52,19 +52,11 @@ function AcceptRematchButton(props: {
       label={
         <Show
           when={props.match.game.rematchVotes}
-          fallback={
-            <Trans>
-              Accept
-              <Supplement purpose="description"> the multiplayer</Supplement>{' '}
-              rematch
-            </Trans>
-          }
+          fallback={<Trans>Accept the multiplayer rematch</Trans>}
         >
           {(votes) => (
             <Trans>
-              Accept
-              <Supplement purpose="description"> the multiplayer</Supplement>{' '}
-              rematch ({votes().agreed}/{votes().total})
+              Accept the multiplayer rematch ({votes().agreed}/{votes().total})
             </Trans>
           )}
         </Show>

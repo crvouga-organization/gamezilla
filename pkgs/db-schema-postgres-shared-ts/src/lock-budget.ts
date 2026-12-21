@@ -3,6 +3,39 @@ import type { ServerOperation } from '@pkgs/db-schema-root-shared-ts/operations'
 import type { DriftError } from '@pkgs/db-schema-root-shared-ts/types';
 
 export const MAX_LOCKED_REWRITE_ROWS = 10_000;
+export const BACKFILL_BATCH_ROWS = 1_000;
+const MAX_BACKFILL_BATCHES = Math.ceil(
+  MAX_LOCKED_REWRITE_ROWS / BACKFILL_BATCH_ROWS
+);
+
+export async function forEachBackfillRange(args: {
+  readonly column: string;
+  readonly fetch: (cursor: string | null) => Promise<readonly { id: string }[]>;
+  readonly update: (first: string, last: string) => Promise<void>;
+}): Promise<void> {
+  let cursor: string | null = null;
+  let remaining = MAX_LOCKED_REWRITE_ROWS;
+  const cursors = new Set<string>();
+  for (let i = 0; i <= MAX_BACKFILL_BATCHES; i++) {
+    const batch = await args.fetch(cursor);
+    const first = batch[0];
+    const last = batch.at(-1);
+    if (first === undefined || last === undefined) return;
+    if (
+      i === MAX_BACKFILL_BATCHES ||
+      batch.length > Math.min(remaining, BACKFILL_BATCH_ROWS)
+    )
+      throw new Error(
+        `db-schema backfill of ${args.column} exceeded the locked row budget`
+      );
+    if (cursors.has(first.id) || cursors.has(last.id))
+      throw new Error(`db-schema backfill of ${args.column} failed to advance`);
+    await args.update(first.id, last.id);
+    remaining -= batch.length;
+    cursor = last.id;
+    cursors.add(cursor);
+  }
+}
 
 export type ConstantBackfill = Extract<
   BackfillExpression,

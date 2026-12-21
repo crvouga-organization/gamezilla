@@ -1,39 +1,36 @@
 import { createHash } from 'node:crypto';
-import { appSchema } from '@libs/runtime-shared-ts/app-schema';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { createPostgresPort } from '@pkgs/db-indexes-postgres-shared-ts/create-postgres-port';
-import {
-  isConcurrentlyUnsupportedError,
-  renderDropRetiredDeclaredIndexSql,
-} from '@pkgs/db-indexes-postgres-shared-ts/render-ddl';
-import {
-  MIGRATE_RECONCILE_CONFIG,
-  resolveConfig,
-} from '@pkgs/db-indexes-root-shared-ts/config';
+import { renderDropRetiredDeclaredIndexSql } from '@pkgs/db-indexes-postgres-shared-ts/render-ddl';
 import type { WorkloadManifest } from '@pkgs/db-indexes-root-shared-ts/types';
-import { entityStoreSchema } from '@pkgs/entity-store-shared-ts/tables';
 import { KvImplPostgres } from '@pkgs/kv-postgres-shared-ts/impl-postgres';
 import { applyKvStorageOptimizations } from '@pkgs/kv-postgres-shared-ts/postgres-storage-knobs';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
-import { matchmakingSchema } from '@pkgs/matchmaking-sql-shared-ts/tables';
-import { outboxSchema } from '@pkgs/outbox-shared-ts/tables';
 import { installPostgresSqliteCompat } from '@pkgs/postgres-sqlite-compat-shared-ts/install';
 import { ensurePostgresSchema } from '@pkgs/sql-client-postgres-shared-ts/ensure-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { raw } from '@pkgs/sql-root-shared-ts/sql';
 import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
-import { syncEngineServerSchema } from '@pkgs/sync-engine-shared-ts/tables';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { APP_AUTH_PROVIDER } from './app-auth-provider';
 import { extractAppWorkload } from './app-workload';
 import { ensurePgStatStatements } from './ensure-pg-stat-statements';
 import { grantObsRead } from './grant-obs-read';
 import {
+  declaredIndexClient,
+  migrationDeadline,
+  remainingMigrationMs,
+} from './index-deadline';
+import {
   indexReconcileFingerprint,
   reconcileIndexesWhenDue,
 } from './index-reconcile-record';
-import { reconcileDeclaredPostgresSchemas } from './reconcile-declared-schemas';
+import {
+  assertDeclaredSchemasCurrent,
+  DECLARED_SCHEMAS,
+  reconcileDeclaredPostgresSchemas,
+} from './reconcile-declared-schemas';
 import { releaseKvKey } from './release-kv-keys';
 import { runMigrateIndexReconcile } from './run-migrate-index-reconcile';
 
@@ -78,7 +75,8 @@ export type ReconcilePostgresDeps = {
   skipSqliteCompat?: boolean;
   skipIndexReconcile?: boolean;
   reuseRecentIndexReconcile?: boolean;
-  clock?: Clock;
+  clock: Clock;
+  indexDeadline?: number;
   createId?: CreateId;
 };
 
@@ -90,11 +88,7 @@ function schemaReconcileFingerprint(deps: ReconcilePostgresDeps): string {
         schema: deps.dbScope.schema,
         skipSqliteCompat: Boolean(deps.skipSqliteCompat),
         retiredIndexes: RETIRED_DECLARED_INDEX_NAMES,
-        app: appSchema.snapshot(),
-        syncEngine: syncEngineServerSchema.snapshot(),
-        outbox: outboxSchema.snapshot(),
-        matchmaking: matchmakingSchema.snapshot(),
-        entityStore: entityStoreSchema.snapshot(),
+        schemas: DECLARED_SCHEMAS.map((schema) => schema.snapshot()),
       })
     )
     .digest('hex');
@@ -105,12 +99,7 @@ async function retireDeclaredObsoleteIndexes(
   logger: Logger
 ): Promise<void> {
   await mapSqlPerTable(RETIRED_DECLARED_INDEX_NAMES, async (name) => {
-    try {
-      await sqlClient.run(raw(renderDropRetiredDeclaredIndexSql(name, true)));
-    } catch (err) {
-      if (!isConcurrentlyUnsupportedError(err)) throw err;
-      await sqlClient.run(raw(renderDropRetiredDeclaredIndexSql(name, false)));
-    }
+    await sqlClient.run(raw(renderDropRetiredDeclaredIndexSql(name, true)));
     logger.info('retired obsolete declared index', { index: name });
   });
 }
@@ -123,7 +112,7 @@ async function shouldSkipFullReconcile(
   const kv = await KvImplPostgres.open({
     sqlClient: deps.sqlClient,
     logger: deps.logger,
-    now: deps.clock?.now ?? (() => 0),
+    now: deps.clock.now,
     skipReconcileIfPresent: true,
   });
   const stored = await kv.get(SCHEMA_RECONCILE_KEY);
@@ -140,12 +129,13 @@ export async function reconcileWorkloadIndexes(
   workload?: WorkloadManifest
 ): Promise<void> {
   if (deps.skipIndexReconcile) return;
-  if (deps.clock === undefined || deps.createId === undefined) {
+  if (deps.createId === undefined) {
     throw new Error(
-      'reconcilePostgres: clock and createId required when index reconcile is enabled'
+      'reconcilePostgres: createId required when index reconcile is enabled'
     );
   }
-  const migrateConfig = resolveConfig(MIGRATE_RECONCILE_CONFIG);
+  const deadlineAt = deps.indexDeadline ?? migrationDeadline(deps.clock);
+  remainingMigrationMs(deps.clock, deadlineAt);
   const manifest = workload ?? (await extractAppWorkload());
   const db = createPostgresPort(deps.sqlClient, {
     clock: deps.clock,
@@ -157,7 +147,7 @@ export async function reconcileWorkloadIndexes(
     clock: deps.clock,
     logger: deps.logger,
     leaseOwner: `migrate-${deps.createId()}`,
-    deadlineMs: migrateConfig.defaultDeadlineMs,
+    deadlineAt,
   });
 }
 
@@ -165,16 +155,15 @@ export async function reconcileWorkloadIndexesWhenDue(
   deps: ReconcilePostgresDeps
 ): Promise<'reconciled' | 'unchanged'> {
   const clock = deps.clock;
-  if (clock === undefined) {
-    throw new Error('reconcileWorkloadIndexesWhenDue: clock required');
-  }
+  const indexDeadline = deps.indexDeadline ?? migrationDeadline(clock);
+  remainingMigrationMs(clock, indexDeadline);
   const manifest = await extractAppWorkload();
   const fingerprint = indexReconcileFingerprint(
     manifest,
     schemaReconcileFingerprint(deps)
   );
   const store = await KvImplPostgres.open({
-    sqlClient: deps.sqlClient,
+    sqlClient: declaredIndexClient(deps.sqlClient, clock, indexDeadline),
     logger: deps.logger,
     now: clock.now,
     skipReconcileIfPresent: true,
@@ -183,7 +172,8 @@ export async function reconcileWorkloadIndexesWhenDue(
     store,
     fingerprint,
     nowMs: clock.now(),
-    reconcile: () => reconcileWorkloadIndexes(deps, manifest),
+    reconcile: () =>
+      reconcileWorkloadIndexes({ ...deps, indexDeadline }, manifest),
   });
 }
 
@@ -192,7 +182,14 @@ export async function reconcilePostgres(
 ): Promise<void> {
   const skipIndexReconcile =
     deps.skipIndexReconcile ?? deps.skipAdvisoryLock ?? false;
-  const resolved = { ...deps, skipIndexReconcile };
+  const { clock } = deps;
+  const indexDeadline = deps.indexDeadline ?? migrationDeadline(clock);
+  remainingMigrationMs(clock, indexDeadline);
+  const workload = { ...deps, skipIndexReconcile, indexDeadline };
+  const resolved = {
+    ...workload,
+    sqlClient: declaredIndexClient(deps.sqlClient, clock, indexDeadline),
+  };
   const reconcileIndexes =
     resolved.reuseRecentIndexReconcile && !skipIndexReconcile
       ? reconcileWorkloadIndexesWhenDue
@@ -201,14 +198,15 @@ export async function reconcilePostgres(
   const fingerprint = schemaReconcileFingerprint(resolved);
   const check = await shouldSkipFullReconcile(resolved, fingerprint);
   if (check.skip) {
+    await assertDeclaredSchemasCurrent(resolved);
     resolved.logger.info('postgres schema fingerprint unchanged; skipping DDL');
-    await reconcileIndexes(resolved);
+    await reconcileIndexes(workload);
     return;
   }
   if (!resolved.skipSqliteCompat) {
     await installPostgresSqliteCompat({ sqlClient: resolved.sqlClient });
   }
-  await reconcileDeclaredPostgresSchemas(resolved);
+  await reconcileDeclaredPostgresSchemas(workload);
   await retireDeclaredObsoleteIndexes(resolved.sqlClient, resolved.logger);
   await applyKvStorageOptimizations(resolved.sqlClient, resolved.logger, {
     allowTemporarilyUnavailableTable: true,
@@ -220,10 +218,11 @@ export async function reconcilePostgres(
   await ensurePgStatStatements(resolved);
   await grantObsRead(resolved.sqlClient, resolved.logger);
   if (check.kv !== null) {
+    await assertDeclaredSchemasCurrent(resolved);
     await check.kv.put(SCHEMA_RECONCILE_KEY, {
       [SCHEMA_FINGERPRINT_FIELD]: fingerprint,
       [SCHEMA_MODE_FIELD]: resolved.skipIndexReconcile ? 'schema' : 'full',
     });
   }
-  await reconcileIndexes(resolved);
+  await reconcileIndexes(workload);
 }

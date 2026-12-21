@@ -1,4 +1,5 @@
 import type { Client } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
+import { adaptPgQuery } from '@pkgs/sql-client-postgres-shared-ts/query-adapter';
 import {
   type CoalescedWriteStream,
   coalesceSocketWrites,
@@ -12,7 +13,19 @@ export type PgClientConnection = Omit<Client, 'connect'> & {
   };
 };
 
-export function createPgClientSession(connection: PgClientConnection): Client {
+type ArrayQuery = (config: {
+  text: string;
+  rowMode: 'array';
+  queryMode?: 'extended';
+}) => Promise<{
+  fields: readonly { name: string }[];
+  rows: readonly (readonly unknown[])[];
+}>;
+
+export function createPgClientSession(
+  connection: PgClientConnection,
+  runArray?: ArrayQuery
+) {
   const stream = connection.connection?.stream;
   if (stream !== undefined) coalesceSocketWrites(stream);
   let failure: Error | undefined;
@@ -26,16 +39,15 @@ export function createPgClientSession(connection: PgClientConnection): Client {
     async connect() {
       await connection.connect();
     },
-    query: (...args: Parameters<Client['query']>) => {
-      if (failure !== undefined) {
-        const callback = args.at(-1);
-        if (typeof callback === 'function') {
-          queueMicrotask(() => callback(failure, undefined));
-          return undefined;
-        }
-        return Promise.reject(failure);
-      }
-      return Reflect.apply(connection.query, connection, args);
+    query: adaptPgQuery((text, values) => {
+      if (failure !== undefined) return Promise.reject(failure);
+      return connection.query(text, values);
+    }),
+    async queryArray(config: Parameters<ArrayQuery>[0]) {
+      if (failure !== undefined) throw failure;
+      if (!runArray)
+        throw new Error('Postgres driver lacks array query support');
+      return runArray(config);
     },
     async end() {
       await connection.end().catch((error: unknown) => {

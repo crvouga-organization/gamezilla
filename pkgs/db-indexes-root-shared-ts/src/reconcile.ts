@@ -12,6 +12,7 @@ import {
 } from './plan';
 import type {
   DbPort,
+  IndexInfo,
   OwnedMeta,
   PlanAction,
   ReconcileReport,
@@ -51,7 +52,11 @@ function appendTail(
   }
 }
 
-type Lease = { readonly owner: string; readonly ttlMs: number };
+type Lease = {
+  readonly owner: string;
+  readonly renew: () => Promise<boolean>;
+  readonly canUpdateMeta: () => Promise<boolean>;
+};
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -61,11 +66,11 @@ type UsageHolds = {
 };
 
 async function refreshUsageHolds(
-  db: DbPort,
-  clock: Clock,
+  writer: { readonly db: DbPort; readonly clock: Clock; readonly lease: Lease },
   notes: string[],
   desiredNames: ReadonlySet<string>
 ): Promise<UsageHolds> {
+  const { db, clock, lease } = writer;
   const refreshed = new Set<string>();
   const metas = await db.readOwnedMeta();
   const usage = await db.readIndexUsage();
@@ -74,13 +79,10 @@ async function refreshUsageHolds(
     const m = present(metas[i], 'metas[i]');
     if (m.deprecatedAt == null) continue;
     const ix = indexes.find((x) => x.name === m.name);
-    if (
-      ix !== undefined &&
-      isOwnedCoveredByValidIndex(ix, indexes, desiredNames)
-    ) {
+    if (!ix?.isValid || isOwnedCoveredByValidIndex(ix, indexes, desiredNames)) {
       continue;
     }
-    if (await refreshIfUsed({ db, clock, notes, meta: m, usage })) {
+    if (await refreshIfUsed({ db, clock, lease, notes, meta: m, usage })) {
       refreshed.add(m.name);
     }
   }
@@ -88,6 +90,7 @@ async function refreshUsageHolds(
 }
 
 async function refreshIfUsed(args: {
+  readonly lease: Lease;
   readonly db: DbPort;
   readonly clock: Clock;
   readonly notes: string[];
@@ -104,6 +107,7 @@ async function refreshIfUsed(args: {
     return false;
   }
   if (change === 'unchanged') return false;
+  if (!(await args.lease.canUpdateMeta())) return false;
   const scans = row?.scans ?? 0;
   args.notes.push(
     `USAGE_SINCE_DEPRECATION: ${meta.name} scans ${String(meta.usageAtDeprecation)}→${String(scans)} (${change === 'used' ? 'used' : 'stats reset'}); window refreshed`
@@ -117,28 +121,47 @@ async function refreshIfUsed(args: {
   return true;
 }
 
+function sameDropTarget(
+  ix: IndexInfo,
+  expected: IndexInfo | undefined
+): boolean {
+  return (
+    !!expected &&
+    ix.isOwned &&
+    !ix.isPrimary &&
+    !ix.isUnique &&
+    ix.table === expected.table &&
+    ix.predicate === expected.predicate &&
+    ix.isValid === expected.isValid &&
+    JSON.stringify(ix.columns) === JSON.stringify(expected.columns) &&
+    JSON.stringify(ix.include) === JSON.stringify(expected.include)
+  );
+}
+
 async function dropStillSafe(args: {
+  readonly lease: Lease;
   readonly db: DbPort;
   readonly clock: Clock;
   readonly config: Config;
   readonly notes: string[];
-  readonly name: string;
+  readonly action: PlanAction;
   readonly desiredNames: ReadonlySet<string>;
 }): Promise<boolean> {
   const indexes = await args.db.introspectIndexes();
-  const ix = indexes.find((x) => x.name === args.name);
-  if (ix === undefined || args.desiredNames.has(args.name)) return false;
+  const name = args.action.name;
+  const ix = indexes.find((x) => x.name === name);
+  if (
+    !ix ||
+    args.desiredNames.has(name) ||
+    !sameDropTarget(ix, args.action.expectedIndex)
+  )
+    return false;
   if (isOwnedCoveredByValidIndex(ix, indexes, args.desiredNames)) return true;
-  const meta = (await args.db.readOwnedMeta()).find(
-    (m) => m.name === args.name
-  );
+  const meta = (await args.db.readOwnedMeta()).find((m) => m.name === name);
   if (meta?.deprecatedAt == null) return false;
   const usage = await args.db.readIndexUsage();
   const refreshed = await refreshIfUsed({ ...args, meta, usage });
-  if (
-    refreshed ||
-    usageChange(meta, usageRow(usage, args.name)) !== 'unchanged'
-  )
+  if (refreshed || usageChange(meta, usageRow(usage, name)) !== 'unchanged')
     return false;
   const windowMs = args.config.deprecationWindowDays * DAY_MS;
   return args.clock.now() - meta.deprecatedAt >= windowMs;
@@ -194,6 +217,7 @@ async function applyMetaAction(args: {
 }
 
 async function applyExecuteResult(args: {
+  readonly lease: Lease;
   readonly db: DbPort;
   readonly action: PlanAction;
   readonly result: Awaited<ReturnType<DbPort['execute']>>;
@@ -209,7 +233,7 @@ async function applyExecuteResult(args: {
     ) {
       args.state.builds += 1;
     }
-    if (args.action.kind === 'drop') {
+    if (args.action.kind === 'drop' && (await args.lease.canUpdateMeta())) {
       await args.db.writeOwnedMeta({
         name: asOwnedIndexName(args.action.name),
         deprecatedAt: null,
@@ -241,25 +265,27 @@ async function applyExecuteResult(args: {
 
 async function confirmDrop(
   args: {
+    readonly lease: Lease;
     readonly db: DbPort;
     readonly clock: Clock;
     readonly config: Config;
     readonly state: ExecState;
     readonly desiredNames: ReadonlySet<string>;
   },
-  name: string
+  action: PlanAction
 ): Promise<boolean> {
   const safe = await dropStillSafe({
+    lease: args.lease,
     db: args.db,
     clock: args.clock,
     config: args.config,
     notes: args.state.notes,
-    name,
+    action,
     desiredNames: args.desiredNames,
   });
   if (!safe) {
     args.state.notes.push(
-      `drop cancelled ${name}: no longer safe at execution`
+      `drop cancelled ${action.name}: no longer safe at execution`
     );
   }
   return safe;
@@ -276,10 +302,10 @@ async function stopBefore(
   },
   action: PlanAction
 ): Promise<string | null> {
-  if (!(await args.db.holdReconcileLease(args.lease.owner, args.lease.ttlMs))) {
+  if (!(await args.lease.renew())) {
     return 'lease lost: another reconciler took over';
   }
-  if (args.clock.now() + action.estimatedMs > args.deadline) {
+  if (!(args.clock.now() + action.estimatedMs <= args.deadline)) {
     return 'deadline: stopped with remaining actions';
   }
   const isBuild = action.kind === 'create' || action.kind === 'repair_invalid';
@@ -287,6 +313,16 @@ async function stopBefore(
     return 'maxBuildsPerRun reached';
   }
   return null;
+}
+
+function repairIncomplete(state: ExecState, action: PlanAction): boolean {
+  if (action.kind !== 'create') return false;
+  const required = (prior: PlanAction) =>
+    prior.kind === 'repair_invalid' && prior.name === action.name;
+  return (
+    state.deferred.some(required) ||
+    state.failed.some((item) => required(item.action))
+  );
 }
 
 async function runPlanActions(args: {
@@ -304,6 +340,7 @@ async function runPlanActions(args: {
     const action = present(args.actions[i], 'args.actions[i]');
     assertActionOwned(action);
 
+    const safe = action.kind !== 'drop' || (await confirmDrop(args, action));
     const stop = await stopBefore(args, action);
     if (stop !== null) {
       appendTail(args.state.remaining, args.actions, i);
@@ -311,6 +348,12 @@ async function runPlanActions(args: {
       return;
     }
 
+    if (!safe) continue;
+    if (repairIncomplete(args.state, action)) {
+      args.state.remaining.push(action);
+      args.state.notes.push('create waiting for repair of ' + action.name);
+      continue;
+    }
     if (
       await applyMetaAction({
         db: args.db,
@@ -323,12 +366,9 @@ async function runPlanActions(args: {
       continue;
     }
 
-    if (action.kind === 'drop' && !(await confirmDrop(args, action.name))) {
-      continue;
-    }
-
     const result = await args.db.execute(action, args.deadline);
     const next = await applyExecuteResult({
+      lease: args.lease,
       db: args.db,
       action,
       result,
@@ -338,6 +378,35 @@ async function runPlanActions(args: {
     });
     if (next === 'break') return;
   }
+}
+
+function createLease(
+  args: {
+    readonly db: DbPort;
+    readonly clock: Clock;
+    readonly leaseOwner: string;
+  },
+  config: Config,
+  deadlineMs: number,
+  deadline: number
+): Lease {
+  const ttlMs = deadlineMs + config.leaseMarginMs;
+  assert.ok(
+    Number.isSafeInteger(ttlMs) && ttlMs >= deadlineMs,
+    'invalid lease duration'
+  );
+  let active = true;
+  async function renew() {
+    if (!active) return false;
+    active = await args.db.holdReconcileLease(args.leaseOwner, ttlMs);
+    return active;
+  }
+  return {
+    owner: args.leaseOwner,
+    renew,
+    canUpdateMeta: async () =>
+      (await renew()) && args.clock.now() + config.metaEstimatedMs <= deadline,
+  };
 }
 
 export async function reconcileIndexes(args: {
@@ -356,36 +425,36 @@ export async function reconcileIndexes(args: {
   const start = args.clock.now();
   assert.ok(Number.isFinite(start), 'clock.now must be finite');
   const deadlineMs = args.deadlineMs ?? config.defaultDeadlineMs;
-  assert.ok(deadlineMs > 0, 'deadlineMs must be > 0');
+  assert.ok(
+    Number.isSafeInteger(deadlineMs) && deadlineMs > 0,
+    'deadlineMs must be a positive safe integer'
+  );
   const deadline = start + deadlineMs;
 
   assert.ok(args.leaseOwner.length > 0, 'leaseOwner required');
-  const lease: Lease = {
-    owner: args.leaseOwner,
-    ttlMs: deadlineMs + config.leaseMarginMs,
-  };
-  const held = await args.db.holdReconcileLease(lease.owner, lease.ttlMs);
-  const plan = await planIndexes({
-    manifest: args.manifest,
-    db: args.db,
-    clock: args.clock,
-    config,
-  });
-  if (!held) {
-    return {
-      plan,
-      completed: [],
-      deferred: [],
-      remaining: [...plan.actions],
-      failed: [],
-      notes: ['lease held by another reconciler: nothing executed'],
-      leaseHeldElsewhere: true,
-    };
-  }
+  const lease = createLease(args, config, deadlineMs, deadline);
+  const held = await lease.renew();
   try {
+    const plan = await planIndexes({
+      manifest: args.manifest,
+      db: args.db,
+      clock: args.clock,
+      config,
+    });
+    if (!held) {
+      return {
+        plan,
+        completed: [],
+        deferred: [],
+        remaining: [...plan.actions],
+        failed: [],
+        notes: ['lease held by another reconciler: nothing executed'],
+        leaseHeldElsewhere: true,
+      };
+    }
     return await executePlan({ ...args, config, deadline, plan, lease });
   } finally {
-    await args.db.releaseReconcileLease(lease.owner);
+    if (held) await args.db.releaseReconcileLease(lease.owner);
   }
 }
 
@@ -409,8 +478,7 @@ async function executePlan(args: {
 
   const desiredNames = new Set<string>(plan.desired.map((c) => c.name));
   const { usage, refreshed } = await refreshUsageHolds(
-    args.db,
-    args.clock,
+    args,
     state.notes,
     desiredNames
   );

@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import type { PuzzlePacksHomeScreenViewProps } from '@libs/game-puzzle-client-ts/puzzle-packs-home-screen-view';
+import { labelInName } from '@pkgs/a11y-shared-ts/name-rules';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { CountingTrack } from '@pkgs/game-board-ui-client-ts/diagrams';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
@@ -252,4 +254,24 @@ test('a list of boards draws one board at a time, so no frame freezes the page',
   }
   expect(Math.max(...perMillisecond)).toBe(1);
   expect(drawn).toEqual(names.map((name) => `board-${name}`));
+});
+
+test('a counting puzzle preview keeps its opening control named by the title and details', () => {
+  renderPlace('packs', {
+    published: [{ ...PUBLISHED_PUZZLE, preview: 'target:7' }],
+    renderPreview: () => <CountingTrack target={7} testId="counting-preview" />,
+  });
+  const card = screen.getByTestId('content-published-revision-1');
+  const preview = screen.getByTestId('counting-preview');
+  expect(preview.getAttribute('aria-label')).toBe('Count from 0 to 7');
+  expect(preview.querySelector('[data-piece="counter"]')?.textContent).toBe(
+    '0'
+  );
+  expect(labelInName.applicable(card)).toBe(true);
+  expect(labelInName.passes(card)).toBe(true);
+  expect(
+    screen.getByRole('button', {
+      name: 'Count to 7 from 0 Count to seven Puzzle Easy',
+    })
+  ).toBe(card);
 });

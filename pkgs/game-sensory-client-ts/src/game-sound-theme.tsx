@@ -23,7 +23,7 @@ import {
   useOptionalReducedMotion,
 } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
-import { onCleanup } from 'solid-js';
+import { onCleanup, untrack } from 'solid-js';
 import { endingGap, withFinalImpact } from './ending-cues';
 import { createSuccessLadder } from './success-ladder';
 
@@ -334,18 +334,19 @@ export function createGameCuePort(args: {
     cache.set(cue, now);
     return true;
   };
+  const currentTheme = () => untrack(() => args.theme?.());
   const emitHaptic = (cue: GameCue): void => {
-    args.haptics?.[GAME_CUE_HAPTICS[cue]]();
+    untrack(() => args.haptics?.[GAME_CUE_HAPTICS[cue]]());
   };
   return {
     play: (cue) => {
       if (!shouldEmit(lastPlayed, cue)) return;
       const slot = ladder.slotFor(cue);
       if (args.playCue !== undefined) {
-        args.playCue(cue, slot);
+        untrack(() => args.playCue?.(cue, slot));
       } else {
-        const sound = gameCueSoundFor(cue, args.theme?.());
-        if (sound !== null) args.play(sound, slot);
+        const sound = gameCueSoundFor(cue, currentTheme());
+        if (sound !== null) untrack(() => args.play(sound, slot));
       }
       emitHaptic(cue);
     },
@@ -354,10 +355,10 @@ export function createGameCuePort(args: {
       emitHaptic(cue);
     },
     ambience: (theme) => {
-      const sound = gameAmbienceSoundFor(theme, args.theme?.());
-      return sound === null
-        ? () => undefined
-        : (args.startMusic?.(sound) ?? (() => undefined));
+      const sound = gameAmbienceSoundFor(theme, currentTheme());
+      if (sound === null) return () => undefined;
+      const stop = untrack(() => args.startMusic?.(sound));
+      return stop === undefined ? () => undefined : () => untrack(stop);
     },
   };
 }

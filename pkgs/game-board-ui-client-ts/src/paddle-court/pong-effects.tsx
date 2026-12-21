@@ -40,7 +40,12 @@ type EffectProps = {
       | undefined;
   };
 };
-/** Displays transient rally effects for the current Pong frame. */
+
+/**
+ * Draws the ball trail from its velocity during play and shows spin and
+ * impacts when present. Optional arcade state adds pickups, a shield or
+ * an extra ball. The ghost effect hides the trail, spin and impact rings.
+ */
 export function ArcadeEffects(props: EffectProps): JSX.Element {
   const arcade = () => props.state.variant?.arcade;
   return (

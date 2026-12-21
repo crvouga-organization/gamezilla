@@ -25,3 +25,21 @@ test.each([390, 1440])(
     expect(destinations).toEqual(['/notifications']);
   }
 );
+
+test.each([390, 1440])(
+  'notification control includes its visible badge at %ipx',
+  (width) => {
+    renderChrome(
+      () => (
+        <SpaceBarDestinationsExample
+          unread={143}
+          onNavigate={() => undefined}
+        />
+      ),
+      { width, height: 844 }
+    );
+    const button = screen.getByRole('button', { name: '99+ Notifications' });
+    expect(button.textContent).toContain('99+');
+    expect(screen.getByTestId('tab-notifications-space-bar')).toBe(button);
+  }
+);

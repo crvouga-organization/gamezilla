@@ -18,36 +18,126 @@ type PreparedPayment = {
   readonly eraseBy: string;
 };
 
-async function updateRetainedExpiredPayments(
+function nonnegativeInteger(value: number): boolean {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+
+function validatePayment(payment: MembershipPayment): void {
+  if (
+    typeof payment.id !== 'string' ||
+    !payment.id ||
+    payment.id.trim() !== payment.id ||
+    typeof payment.currency !== 'string' ||
+    !/^[a-zA-Z]{3}$/.test(payment.currency) ||
+    !nonnegativeInteger(payment.paidAtMs) ||
+    !nonnegativeInteger(payment.amountMinor) ||
+    !nonnegativeInteger(payment.refundedMinor) ||
+    payment.refundedMinor > payment.amountMinor
+  )
+    throw new Error('billing: invalid payment');
+}
+
+function matchDuplicate(
+  payment: MembershipPayment,
+  prior?: MembershipPayment
+): void {
+  if (!prior) return;
+  if (
+    prior.paidAtMs !== payment.paidAtMs ||
+    prior.amountMinor !== payment.amountMinor ||
+    prior.currency !== payment.currency ||
+    prior.refundedMinor !== payment.refundedMinor
+  )
+    throw new Error('billing: conflicting payment');
+}
+
+async function recordedActivePayments(
   tx: SqlTx,
-  provider: string,
-  nowMs: number,
-  expired: readonly PreparedPayment[]
-): Promise<void> {
-  if (expired.length === 0) return;
-  const now = new Date(nowMs).toISOString();
-  const retainedRows = await querySqlChunks(expired, 100, (chunk) =>
-    tx.query(sql<{ id: string }>`
+  prepared: readonly PreparedPayment[],
+  recorded: readonly { id: string }[]
+): Promise<readonly PreparedPayment[]> {
+  const ids = new Set(recorded.map((row) => row.id));
+  const skipped = prepared.filter((item) => !ids.has(item.id));
+  await runSqlChunks(skipped, 100, async (chunk) => {
+    const conflicts = await tx.query(sql<{ id: string }>`
       SELECT id FROM billing_payment_evidence
+      WHERE id IN (${join(chunk.map((item) => item.id))}) AND deleted_at IS NULL
+      ORDER BY id LIMIT 1
+    `);
+    if (conflicts.length > 0) throw new Error('billing: conflicting payment');
+  });
+  return prepared.filter((item) => ids.has(item.id));
+}
+
+async function retainedPayments(
+  tx: SqlTx,
+  accountId: string,
+  provider: string,
+  expired: readonly PreparedPayment[]
+): Promise<readonly PreparedPayment[]> {
+  const held = await querySqlChunks(expired, 100, (chunk) =>
+    tx.query(sql<{
+      id: string;
+      account_id: string;
+      provider: string;
+      payment_id: string;
+      amount_minor: number | string;
+      currency: string;
+      paid_at: string;
+    }>`
+      SELECT id, account_id, provider, payment_id, amount_minor, currency, paid_at
+      FROM billing_payment_evidence
       WHERE id IN (${join(chunk.map((item) => item.id))})
         AND deleted_at IS NULL AND legal_purpose IS NOT NULL
     `)
   );
-  const retainedIds = new Set(retainedRows.map((row) => row.id));
-  const retained = expired.filter((item) => retainedIds.has(item.id));
-  await runSqlChunks(retained, 100, async (chunk) => {
+  const byId = new Map(held.map((row) => [row.id, row]));
+  return expired.filter(({ id, payment }) => {
+    const row = byId.get(id);
+    if (!row) return false;
+    if (
+      row.account_id !== accountId ||
+      row.provider !== provider ||
+      row.payment_id !== payment.id ||
+      Number(row.amount_minor) !== payment.amountMinor ||
+      row.currency !== payment.currency ||
+      Date.parse(row.paid_at) !== payment.paidAtMs
+    )
+      throw new Error('billing: conflicting payment');
+    return true;
+  });
+}
+
+async function updateRetainedExpiredPayments(
+  tx: SqlTx,
+  accountId: string,
+  provider: string,
+  input: {
+    readonly nowMs: number;
+    readonly expired: readonly PreparedPayment[];
+  }
+): Promise<void> {
+  const { nowMs, expired } = input;
+  if (expired.length === 0) return;
+  const now = new Date(nowMs).toISOString();
+  const retained = await retainedPayments(tx, accountId, provider, expired);
+  const recorded = await querySqlChunks(retained, 100, (chunk) => {
     const cases = chunk.map(
       (item) => sql`WHEN ${item.id} THEN ${item.payment.refundedMinor}`
     );
-    await tx.run(sql`
+    return tx.query(sql<{ id: string }>`
       UPDATE billing_payment_evidence
       SET refunded_minor = CASE id ${join(cases, ' ')} ELSE refunded_minor END,
           updated_at = ${now}
       WHERE id IN (${join(chunk.map((item) => item.id))})
+        AND account_id = ${accountId} AND provider = ${provider}
         AND deleted_at IS NULL AND legal_purpose IS NOT NULL
+      RETURNING id
     `);
   });
+  const updated = new Set(recorded.map((row) => row.id));
   for (const item of retained) {
+    if (!updated.has(item.id)) continue;
     await recordPaymentTelemetry(tx, provider, item.payment, nowMs);
   }
 }
@@ -81,12 +171,17 @@ async function upsertActivePayments(
       )}
       ON CONFLICT (id) DO UPDATE SET refunded_minor = excluded.refunded_minor, updated_at = excluded.updated_at
       WHERE billing_payment_evidence.deleted_at IS NULL
+        AND billing_payment_evidence.account_id = excluded.account_id
+        AND billing_payment_evidence.provider = excluded.provider
+        AND billing_payment_evidence.payment_id = excluded.payment_id
+        AND billing_payment_evidence.amount_minor = excluded.amount_minor
+        AND billing_payment_evidence.currency = excluded.currency
+        AND billing_payment_evidence.paid_at = excluded.paid_at
       RETURNING id
     `)
   );
-  const recordedIds = new Set(recordedRows.map((row) => row.id));
-  for (const item of active) {
-    if (!recordedIds.has(item.id)) continue;
+  const recorded = await recordedActivePayments(tx, active, recordedRows);
+  for (const item of recorded) {
     const eventId = `billing-payment-retention:${provider}:${item.payment.id}`;
     await new Outbox({
       tx,
@@ -125,6 +220,8 @@ export async function recordPaymentEvidence(
   const byId = new Map<string, PreparedPayment>();
   for (const payment of payments) {
     const id = `${provider}:${payment.id}`;
+    validatePayment(payment);
+    matchDuplicate(payment, byId.get(id)?.payment);
     byId.set(id, { id, payment, eraseBy: paymentEraseBy(payment.paidAtMs) });
   }
   const expired: PreparedPayment[] = [];
@@ -133,7 +230,10 @@ export async function recordPaymentEvidence(
     if (Date.parse(item.eraseBy) <= nowMs) expired.push(item);
     else active.push(item);
   }
-  await updateRetainedExpiredPayments(tx, provider, nowMs, expired);
+  await updateRetainedExpiredPayments(tx, accountId, provider, {
+    nowMs,
+    expired,
+  });
   await upsertActivePayments(tx, accountId, provider, { nowMs, active });
 }
 

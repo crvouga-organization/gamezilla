@@ -8,6 +8,9 @@
       "./src/*.tsx",
       "./src/*.d.ts"
     ],
+    "./critical-test-history": "./scripts/critical-test-history.ts",
+    "./critical-measures": "./scripts/critical-measures.ts",
+    "./pr-shard-balance": "./scripts/pr-shard-balance.ts",
     "./spec-inputs": "./scripts/spec-inputs.ts",
     "./spec-parts": "./scripts/spec-parts.ts",
     "./replay-plans": "./scripts/replay-plans.ts",
@@ -122,7 +125,11 @@
     "@pkgs/openslo-server-ts": "workspace:*",
     "@pkgs/openslo-shared-ts": "workspace:*",
     "@types/bun": "catalog:",
+    "@types/istanbul-lib-coverage": "2.0.6",
+    "@types/istanbul-lib-instrument": "1.7.8",
     "@typescript/native": "catalog:",
+    "istanbul-lib-coverage": "3.2.2",
+    "istanbul-lib-instrument": "6.0.3",
     "typescript": "catalog:"
   },
   "category": "harness",

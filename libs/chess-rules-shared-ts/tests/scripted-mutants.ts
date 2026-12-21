@@ -1,0 +1,106 @@
+import {
+  type Mutant,
+  runMutations,
+} from '@pkgs/property-shared-ts/mutation-runner';
+
+const test = 'tests/saved-lines.test.ts';
+const mutants: readonly Mutant[] = [
+  {
+    test,
+    file: 'libs/chess-rules-shared-ts/src/chess-position.ts',
+    id: 'king-capture',
+    find: 'board.isAttacked(otherKing, board.turn())',
+    replace: 'false',
+    evidence: /\(fail\) a malformed setup/,
+  },
+  {
+    test,
+    file: 'libs/chess-rules-shared-ts/src/chess-position.ts',
+    id: 'phantom-castle',
+    find: 'fenConsistencyError(fields) !== null',
+    replace: 'false',
+    evidence: /\(fail\) a malformed setup/,
+  },
+  {
+    test,
+    file: 'libs/chess-rules-shared-ts/src/chess-position.ts',
+    id: 'ignore-pawn-clock',
+    find: "(fields.enPassant === '-' || fields.halfmoveClock === 0)",
+    replace: 'true',
+    evidence: /\(fail\) a malformed setup/,
+  },
+  {
+    test,
+    file: 'libs/chess-rules-shared-ts/src/chess-position.ts',
+    id: 'move-after-fifty',
+    find: 'board.isDrawByFiftyMoves() || ',
+    replace: '',
+    evidence: /\(fail\) a terminal draw/,
+  },
+  {
+    test,
+    file: 'libs/chess-rules-shared-ts/src/chess-position.ts',
+    id: 'move-with-insufficient-material',
+    find: ' || board.isInsufficientMaterial()',
+    replace: '',
+    evidence: /\(fail\) a terminal draw/,
+  },
+  {
+    test,
+    file: 'libs/chess-rules-shared-ts/src/chess-rules.ts',
+    id: 'draw-before-mate',
+    find: '!board || board.isCheckmate()',
+    replace: '!board',
+    evidence: /\(fail\) checkmate on the hundredth halfmove/,
+  },
+  {
+    test,
+    file: 'libs/chess-rules-shared-ts/src/chess-rules.ts',
+    id: 'invert-timeout-material',
+    find: "side === 'white' ? 'w' : 'b'",
+    replace: "side === 'white' ? 'b' : 'w'",
+    evidence: /\(fail\) a timeout before the first move/,
+  },
+  {
+    test,
+    file: 'libs/chess-rules-shared-ts/src/chess-line.ts',
+    id: 'replace-setup',
+    find: 'if (values.has(key))',
+    replace: 'if (false)',
+    evidence: /\(fail\) archived setup tags/,
+  },
+  {
+    test,
+    file: 'libs/chess-rules-shared-ts/src/chess-line.ts',
+    id: 'accept-fractional-ply',
+    find: '!Number.isInteger(ply) || ',
+    replace: '',
+    evidence: /\(fail\) invalid ply indices/,
+  },
+  {
+    test,
+    file: 'libs/chess-rules-shared-ts/src/chess-line.ts',
+    id: 'discard-action-mismatch',
+    find: 'moves.some((move, index) => move.action !== actions[index])',
+    replace: 'false',
+    evidence: /\(fail\) move lists and exported records/,
+  },
+  {
+    test,
+    file: 'libs/chess-rules-shared-ts/src/chess-line.ts',
+    id: 'ignore-position-mismatch',
+    find: 'verified.board.fen() !== position || board.fen() !== position',
+    replace: 'false',
+    evidence: /\(fail\) move lists and exported records/,
+  },
+  {
+    test,
+    file: 'libs/chess-rules-shared-ts/src/chess-line.ts',
+    id: 'rewrite-first-position',
+    find: "if (history === '') return initialBoard(position);",
+    replace: "if (history === '') return new Chess();",
+    evidence: /\(fail\) a timeout before the first move/,
+  },
+];
+export const chessCampaign = { entry: import.meta, mutants };
+runMutations(chessCampaign);

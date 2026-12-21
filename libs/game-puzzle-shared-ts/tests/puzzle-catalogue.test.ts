@@ -236,8 +236,8 @@ async function refuses(
 describe.each([
   ['SQLite', openSqlite],
   ['Postgres', openPostgres],
-])('reading the catalogue (%s)', (_dialect, open) => {
-  test('the pool reads only the game namespace asked for', async () => {
+])('reading the catalogue (%s)', (dialect, open) => {
+  test(`${dialect} reads only the game namespace asked for`, async () => {
     const db = await open();
     await writeCatalogue(db);
     const band = { ratingMin: 1200, ratingMax: 1599 };

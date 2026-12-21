@@ -1,7 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 
 import { CONTRACT_OFFER } from '@pkgs/billing-root-shared-ts/contract-fixtures';
-import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
+import type {
+  MembershipBilling,
+  MembershipChange,
+  MembershipListRequest,
+} from '@pkgs/billing-root-shared-ts/membership';
+import {
+  membershipSource,
+  paidCheckoutSource,
+} from '@pkgs/billing-root-shared-ts/membership-source';
 import {
   createMembershipProviders,
   membershipCallbackPath,
@@ -70,4 +78,142 @@ describe('membershipCallbackPath', () => {
     );
     expect(() => membershipCallbackPath(CONTRACT_OFFER, '../x')).toThrow();
   });
+});
+
+function live(provider: string, customerId: string): MembershipChange {
+  return {
+    provider,
+    customerId,
+    subscriptionId: provider + '-subscription',
+    offerPriceKey: 'monthly',
+    membership: {
+      status: 'active',
+      periodEndMs: 1_900_000_000_000,
+      endsAtPeriodEnd: false,
+    },
+  };
+}
+
+function discoveryFixture() {
+  const requests: { provider: string; request: MembershipListRequest }[] = [];
+  const continuation = 'page/"next"?token=+&part=2';
+  function paged(provider: string): MembershipBilling {
+    return {
+      ...adapter(provider),
+      async listMemberships(request) {
+        requests.push({ provider, request });
+        const first = provider === 'alpha' && request.cursor === null;
+        if (first) return { memberships: [], cursor: continuation };
+        return {
+          memberships: [
+            { ...live(provider, 'shared-customer'), accountId: 'account' },
+          ],
+          cursor: null,
+        };
+      },
+    };
+  }
+  const providers = createMembershipProviders({
+    all: [paged('alpha'), paged('beta')],
+    checkout: 'beta',
+  });
+  const { discover } = membershipSource(providers);
+  if (discover === undefined) throw new Error('missing membership discovery');
+  return { discover, requests, continuation };
+}
+
+test('discovery follows an empty provider page before advancing to the next provider', async () => {
+  const { discover, requests, continuation } = discoveryFixture();
+  const first = await discover(null);
+  expect(first.keys).toEqual([]);
+  expect(first.next).not.toBeNull();
+  const second = await discover(first.next);
+  expect(second.keys).toEqual([
+    { provider: 'alpha', customerId: 'shared-customer' },
+  ]);
+  expect(second.next).not.toBeNull();
+  expect(await discover(second.next)).toEqual({
+    keys: [{ provider: 'beta', customerId: 'shared-customer' }],
+    next: null,
+  });
+  const request = {
+    limit: 100,
+    customerId: null,
+    endedSinceMs: null,
+    cursor: null,
+  };
+  expect(requests).toEqual([
+    { provider: 'alpha', request },
+    { provider: 'alpha', request: { ...request, cursor: continuation } },
+    { provider: 'beta', request },
+  ]);
+});
+
+test('discovery rejects malformed and retired provider cursors before any provider reads', async () => {
+  const { discover, requests } = discoveryFixture();
+  for (const invalid of [
+    null,
+    [],
+    {},
+    { provider: 'alpha' },
+    { provider: 4, cursor: null },
+    { provider: 'alpha', cursor: 12 },
+  ]) {
+    await expect(discover(JSON.stringify(invalid))).rejects.toThrow(
+      'malformed'
+    );
+  }
+  await expect(discover('{')).rejects.toThrow(SyntaxError);
+  await expect(
+    discover(JSON.stringify({ provider: 'retired', cursor: null }))
+  ).rejects.toThrow("names 'retired'");
+  expect(requests).toEqual([]);
+});
+
+test('live reads use the exact customer and provider while checkout reads use the designated adapter', async () => {
+  const providers = createMembershipProviders({
+    all: [
+      {
+        ...adapter('alpha'),
+        readLiveMembership: async (customerId) => live('alpha', customerId),
+      },
+      {
+        ...adapter('beta'),
+        readPaidCheckout: async (sessionId) =>
+          sessionId === 'paid'
+            ? { accountId: 'buyer', change: live('beta', 'alpha-customer') }
+            : null,
+      },
+    ],
+    checkout: 'beta',
+  });
+  const memberships = membershipSource(providers);
+  const checkouts = paidCheckoutSource(providers);
+  const customerId = 'alpha-customer';
+  expect(
+    await memberships.readAuthoritative({ provider: 'alpha', customerId })
+  ).toEqual(live('alpha', customerId));
+  expect(
+    await memberships.readAuthoritative({ provider: 'beta', customerId })
+  ).toBeNull();
+  await expect(
+    memberships.readAuthoritative({ provider: 'unknown', customerId })
+  ).rejects.toThrow("provider 'unknown' is not configured");
+  expect(await checkouts.readAuthoritative('paid')).toEqual({
+    accountId: 'buyer',
+    change: live('beta', customerId),
+  });
+  expect(await checkouts.readAuthoritative('open')).toBeNull();
+  expect(checkouts.discover).toBeUndefined();
+});
+
+test('without any configured providers discovery is empty and direct reads cannot claim absence of payment', async () => {
+  const memberships = membershipSource(null);
+  expect(await memberships.discover?.(null)).toEqual({ keys: [], next: null });
+  await expect(
+    memberships.readAuthoritative({ provider: 'alpha', customerId: 'customer' })
+  ).rejects.toThrow('not configured');
+  await expect(
+    paidCheckoutSource(null).readAuthoritative('paid')
+  ).rejects.toThrow('no checkout provider');
 });

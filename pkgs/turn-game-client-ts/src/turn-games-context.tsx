@@ -9,6 +9,7 @@ import {
   type Accessor,
   createContext,
   createEffect,
+  createMemo,
   useContext,
 } from 'solid-js';
 
@@ -34,6 +35,11 @@ export function TurnGamesProvider(props: {
     </Context>
   );
 }
+export function useTurnRules(): Accessor<TurnGames> {
+  const read = useContext(Context);
+  return createMemo(() => read().rules);
+}
+
 export function useTurnGames(): TurnGames {
   const read = useContext(Context);
   return {

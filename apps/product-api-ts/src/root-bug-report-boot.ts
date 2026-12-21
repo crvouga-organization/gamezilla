@@ -134,7 +134,7 @@ function createGitHubRecords(
   origin: string,
   http: ReturnType<typeof createTimeoutHttp>
 ): GitHubBugReportRecords {
-  const token = env.GITHUB_ADMIN_TOKEN?.trim();
+  const token = env.FEEDBACK_GITHUB_TOKEN?.trim();
   const repository = env.FEEDBACK_GITHUB_REPOSITORY?.trim();
   const apiOrigin = env.FEEDBACK_GITHUB_API_ORIGIN?.trim();
   if (!token || !repository) throw new NotConfigured();
@@ -157,7 +157,7 @@ function bugReportUnavailable(
 ): Response {
   const reason =
     error instanceof NotConfigured
-      ? 'GITHUB_ADMIN_TOKEN or FEEDBACK_GITHUB_REPOSITORY is not set'
+      ? 'FEEDBACK_GITHUB_TOKEN or FEEDBACK_GITHUB_REPOSITORY is not set'
       : 'storage is unavailable';
   console.error('bug reports cannot be received', reason, error);
   const body = hidesErrorDetail(env)

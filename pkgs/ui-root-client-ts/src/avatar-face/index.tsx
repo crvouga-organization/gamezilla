@@ -42,8 +42,7 @@ function glyphSize(size: number): number {
 /**
  * What fills an `Avatar`'s circle: a picture, initials, a glyph, the bot, or
  * the person placeholder. Design-system internal; `Avatar` owns the plate,
- * the ring, the kind and the accessible name, so every face here is
- * decorative.
+ * the ring and the accessible name. Initials remain text when no name is provided.
  */
 export function AvatarFace(props: AvatarFaceProps): JSX.Element {
   const icon = (): IconComponent | undefined =>
@@ -69,16 +68,12 @@ export function AvatarFace(props: AvatarFaceProps): JSX.Element {
           />
         )}
       </Show>
-      <AvatarFallback
-        class="box size-full items-center justify-center"
-        aria-hidden="true"
-      >
+      <AvatarFallback class="box size-full items-center justify-center">
         <Switch fallback={<PersonPlaceholder fill={props.placeholderFill} />}>
           <Match when={props.bot ? undefined : props.initials}>
             {(initials) => (
               <span
                 class="text font-semibold"
-                aria-hidden="true"
                 style={{
                   color: props.color,
                   'font-size': `${Math.round(props.size * 0.4)}px`,
