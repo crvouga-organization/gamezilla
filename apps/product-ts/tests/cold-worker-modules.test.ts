@@ -1,18 +1,27 @@
 // regression: cold-opening-parses-the-whole-worker
+// regression: split-worker-bundles-dicebear-art-and-cjs-zod-locales
 import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
-import { splitWorkerModules } from '../scripts/split-worker';
+import { basename, join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import {
+  splitWorkerModules,
+  type WorkerModuleMetafile,
+  type WorkerModuleOutput,
+} from '../scripts/split-worker';
 
 const PACKAGE_DIR = join(import.meta.dir, '..');
 const OUT_DIR = join(PACKAGE_DIR, '.cache/cold-worker-modules');
-const COLD_READINESS_BYTE_CEILING = 1_500_000;
-const FORBIDDEN = [
+const COLD_READINESS_BYTE_CEILING = 300_000;
+const TOTAL_WORKER_BYTE_CEILING = 5_500_000;
+const TOTAL_WORKER_GZIP_CEILING = 1_700_000;
+const FORBIDDEN_COLD = [
   'word-tiles-lexicon-enable-data',
   'node-sql-parser',
   'csv-parse',
   'chess.js',
 ] as const;
+const ZOD_TRANSLATION = /\/zod\/v4\/locales\/(?!index\.)([\w-]+)\.[cm]?js$/;
 const BARE_EXTERNALS = new Set([
   'async_hooks',
   'child_process',
@@ -35,87 +44,49 @@ const BARE_EXTERNALS = new Set([
   'util/types',
   'zlib',
 ]);
-
-const DYNAMIC_IMPORT = /import\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
-const STATEMENT_SPECIFIER = /(?:from|import)\s*['"]([^'"]+)['"]/g;
-const RELATIVE_JS = /['"](\.\/[^'"]+\.js)['"]/g;
 const GRAPH_STEP_LIMIT = 1000;
 
-function readModule(name: string): string {
-  return readFileSync(join(OUT_DIR, name), 'utf8');
-}
-
-function isCommentLine(trimmed: string): boolean {
-  return (
-    trimmed.startsWith('*') ||
-    trimmed.startsWith('//') ||
-    trimmed.startsWith('/*')
-  );
-}
-
-function startsModuleStatement(trimmed: string): boolean {
-  return (
-    trimmed.startsWith('import ') ||
-    trimmed.startsWith('import"') ||
-    trimmed.startsWith("import'") ||
-    trimmed.startsWith('export ')
-  );
-}
-
-function relativeModule(specifier: string | undefined): string | undefined {
-  if (
-    specifier === undefined ||
-    !specifier.startsWith('./') ||
-    !specifier.endsWith('.js')
-  ) {
-    return undefined;
+function outputsByName(
+  metafile: WorkerModuleMetafile
+): ReadonlyMap<string, WorkerModuleOutput> {
+  const map = new Map<string, WorkerModuleOutput>();
+  for (const [outputPath, output] of Object.entries(metafile.outputs)) {
+    map.set(basename(outputPath), output);
   }
-  return specifier.slice(2);
+  return map;
 }
 
-function pushRelative(target: string[], specifier: string | undefined): void {
-  const name = relativeModule(specifier);
-  if (name !== undefined) target.push(name);
+function outputFor(
+  outputs: ReadonlyMap<string, WorkerModuleOutput>,
+  name: string
+): WorkerModuleOutput {
+  const output = outputs.get(name);
+  if (output === undefined) throw new Error(`missing worker module ${name}`);
+  return output;
 }
 
-function readDynamicLine(line: string, dynamicDeps: string[]): void {
-  for (const match of line.matchAll(DYNAMIC_IMPORT)) {
-    pushRelative(dynamicDeps, match[1]);
-  }
+function internalImports(
+  output: WorkerModuleOutput,
+  kind: 'import-statement' | 'dynamic-import'
+): readonly string[] {
+  return output.imports
+    .filter((entry) => entry.external !== true && entry.kind === kind)
+    .map((entry) => basename(entry.path));
 }
 
-function readStaticLine(line: string, staticDeps: string[]): void {
-  for (const match of line.matchAll(RELATIVE_JS)) {
-    pushRelative(staticDeps, match[1]);
-  }
-}
-
-function moduleLinks(source: string): {
-  readonly staticDeps: readonly string[];
-  readonly dynamicDeps: readonly string[];
-} {
-  const staticDeps: string[] = [];
-  const dynamicDeps: string[] = [];
-  let inStatement = false;
-  for (const line of source.split('\n')) {
-    const trimmed = line.trimStart();
-    if (isCommentLine(trimmed)) continue;
-    if (startsModuleStatement(trimmed)) inStatement = true;
-    if (inStatement) readStaticLine(line, staticDeps);
-    else readDynamicLine(line, dynamicDeps);
-    if (inStatement && line.includes(';')) inStatement = false;
-  }
-  return { staticDeps, dynamicDeps };
-}
-
-function staticClosure(entry: string): ReadonlySet<string> {
+function staticClosure(
+  outputs: ReadonlyMap<string, WorkerModuleOutput>,
+  entry: string
+): ReadonlySet<string> {
   const seen = new Set<string>();
   const stack = [entry];
   for (let step = 0; step < GRAPH_STEP_LIMIT && stack.length > 0; step++) {
     const name = stack.pop();
     if (name === undefined || seen.has(name)) continue;
     seen.add(name);
-    stack.push(...moduleLinks(readModule(name)).staticDeps);
+    stack.push(
+      ...internalImports(outputFor(outputs, name), 'import-statement')
+    );
   }
   if (stack.length > 0) {
     throw new Error('cold module graph exceeded 1000 files');
@@ -123,35 +94,21 @@ function staticClosure(entry: string): ReadonlySet<string> {
   return seen;
 }
 
-function dynamicNames(name: string): readonly string[] {
-  return moduleLinks(readModule(name)).dynamicDeps;
-}
-
-function namedDynamic(names: readonly string[], needle: string): string {
-  const found = names.find((name) => name.includes(needle));
-  if (found === undefined) {
-    throw new Error(`missing dynamic import containing ${needle}`);
-  }
-  return found;
-}
-
-function coldReadinessModules(): ReadonlySet<string> {
-  const entry = staticClosure('worker.js');
-  const health = namedDynamic(dynamicNames('worker.js'), 'root-health-boot');
-  const healthStatic = staticClosure(health);
-  const database = namedDynamic(dynamicNames(health), 'boot-dependencies');
-  return new Set([...entry, ...healthStatic, ...staticClosure(database)]);
-}
-
-function reachableModules(roots: ReadonlySet<string>): ReadonlySet<string> {
+function reachableModules(
+  outputs: ReadonlyMap<string, WorkerModuleOutput>,
+  roots: ReadonlySet<string>
+): ReadonlySet<string> {
   const seen = new Set<string>();
   const stack = [...roots];
   for (let step = 0; step < GRAPH_STEP_LIMIT && stack.length > 0; step++) {
     const name = stack.pop();
     if (name === undefined || seen.has(name)) continue;
     seen.add(name);
-    const links = moduleLinks(readModule(name));
-    stack.push(...links.staticDeps, ...links.dynamicDeps);
+    const output = outputFor(outputs, name);
+    stack.push(
+      ...internalImports(output, 'import-statement'),
+      ...internalImports(output, 'dynamic-import')
+    );
   }
   if (stack.length > 0) {
     throw new Error('worker module graph exceeded 1000 files');
@@ -159,91 +116,180 @@ function reachableModules(roots: ReadonlySet<string>): ReadonlySet<string> {
   return seen;
 }
 
-function databaseModules(): ReadonlySet<string> {
-  const health = namedDynamic(dynamicNames('worker.js'), 'root-health-boot');
-  const database = namedDynamic(dynamicNames(health), 'boot-dependencies');
-  return reachableModules(staticClosure(database));
+function namedDynamic(
+  outputs: ReadonlyMap<string, WorkerModuleOutput>,
+  from: string,
+  needle: string
+): string {
+  const found = internalImports(
+    outputFor(outputs, from),
+    'dynamic-import'
+  ).find((name) => name.includes(needle));
+  if (found === undefined) {
+    throw new Error(`missing dynamic import containing ${needle} from ${from}`);
+  }
+  return found;
 }
 
-function moduleText(names: ReadonlySet<string>): string {
-  return [...names].map((name) => readModule(name)).join('\n');
+function coldReadinessModules(
+  outputs: ReadonlyMap<string, WorkerModuleOutput>
+): ReadonlySet<string> {
+  const entry = staticClosure(outputs, 'worker.js');
+  const health = namedDynamic(outputs, 'worker.js', 'root-health-boot');
+  const healthStatic = staticClosure(outputs, health);
+  const database = namedDynamic(outputs, health, 'boot-dependencies');
+  return new Set([
+    ...entry,
+    ...healthStatic,
+    ...staticClosure(outputs, database),
+  ]);
 }
 
-function byteLength(names: ReadonlySet<string>): number {
+function databaseModules(
+  outputs: ReadonlyMap<string, WorkerModuleOutput>
+): ReadonlySet<string> {
+  const health = namedDynamic(outputs, 'worker.js', 'root-health-boot');
+  const database = namedDynamic(outputs, health, 'boot-dependencies');
+  return reachableModules(outputs, staticClosure(outputs, database));
+}
+
+function inputPaths(
+  outputs: ReadonlyMap<string, WorkerModuleOutput>,
+  names: Iterable<string>
+): readonly string[] {
+  const seen = new Set<string>();
+  for (const name of names) {
+    for (const [input, info] of Object.entries(
+      outputFor(outputs, name).inputs
+    )) {
+      if (info.bytesInOutput > 0) seen.add(input);
+    }
+  }
+  return [...seen].sort();
+}
+
+function externalSpecifiers(
+  outputs: ReadonlyMap<string, WorkerModuleOutput>,
+  names: Iterable<string>
+): readonly string[] {
+  const seen = new Set<string>();
+  for (const name of names) {
+    for (const entry of outputFor(outputs, name).imports) {
+      if (entry.external === true) seen.add(entry.path);
+    }
+  }
+  return [...seen].sort();
+}
+
+function unexpectedExternals(
+  outputs: ReadonlyMap<string, WorkerModuleOutput>
+): readonly string[] {
+  return externalSpecifiers(outputs, outputs.keys()).filter(
+    (specifier) =>
+      !specifier.startsWith('node:') &&
+      !specifier.startsWith('cloudflare:') &&
+      !BARE_EXTERNALS.has(specifier)
+  );
+}
+
+function byteLength(names: Iterable<string>): number {
   let total = 0;
   for (const name of names) total += statSync(join(OUT_DIR, name)).size;
   return total;
 }
 
-function noteExternal(specifier: string | undefined, found: Set<string>): void {
-  if (
-    specifier === undefined ||
-    specifier.startsWith('.') ||
-    specifier.startsWith('node:') ||
-    specifier.startsWith('cloudflare:') ||
-    BARE_EXTERNALS.has(specifier)
-  ) {
-    return;
+function gzipByteLength(names: Iterable<string>): number {
+  let total = 0;
+  for (const name of names) {
+    total += gzipSync(readFileSync(join(OUT_DIR, name))).byteLength;
   }
-  found.add(specifier);
+  return total;
 }
 
-function readExternals(source: string, found: Set<string>): void {
-  let inStatement = false;
-  for (const line of source.split('\n')) {
-    const trimmed = line.trimStart();
-    if (isCommentLine(trimmed)) continue;
-    if (startsModuleStatement(trimmed)) inStatement = true;
-    const pattern = inStatement ? STATEMENT_SPECIFIER : DYNAMIC_IMPORT;
-    for (const match of line.matchAll(pattern)) noteExternal(match[1], found);
-    if (inStatement && line.includes(';')) inStatement = false;
+function assertColdReadinessGraph(
+  outputs: ReadonlyMap<string, WorkerModuleOutput>
+): ReadonlySet<string> {
+  const worker = readFileSync(join(OUT_DIR, 'worker.js'), 'utf8');
+  const cold = coldReadinessModules(outputs);
+  const coldInputs = inputPaths(outputs, cold);
+
+  expect(
+    internalImports(outputFor(outputs, 'worker.js'), 'dynamic-import').some(
+      (name) => name.includes('product-server')
+    )
+  ).toBe(true);
+  expect([...cold].some((name) => name.includes('product-server'))).toBe(false);
+  expect(worker).toContain('PubSubHub');
+  expect(worker).toContain('RoomServer');
+  expect(worker).toContain('RoomStorageArchive');
+  expect(
+    coldInputs.some((path) =>
+      path.endsWith('libs/app-root-server-ts/src/readiness.ts')
+    )
+  ).toBe(true);
+  expect(
+    coldInputs.some((path) =>
+      path.endsWith('apps/product-api-ts/src/boot-dependencies.ts')
+    )
+  ).toBe(true);
+  expect(coldInputs.some((path) => path.includes('pg/lib/client'))).toBe(true);
+  for (const forbidden of FORBIDDEN_COLD) {
+    expect(coldInputs.some((path) => path.includes(forbidden))).toBe(false);
   }
+  return cold;
 }
 
-function unexpectedExternals(): readonly string[] {
-  const found = new Set<string>();
-  for (const name of readdirSync(OUT_DIR)) {
-    if (!name.endsWith('.js')) continue;
-    readExternals(readModule(name), found);
-  }
-  return [...found].sort();
+function assertDatabaseModules(
+  outputs: ReadonlyMap<string, WorkerModuleOutput>
+): void {
+  const dbModules = databaseModules(outputs);
+  const dbInputs = inputPaths(outputs, dbModules);
+  const dbExternals = externalSpecifiers(outputs, dbModules);
+  expect(
+    dbInputs.some((path) => path.includes('pg-cloudflare/dist/index.js'))
+  ).toBe(true);
+  expect(dbExternals).toContain('cloudflare:sockets');
+  expect(
+    dbInputs.some((path) => path.includes('pg-cloudflare/dist/empty.js'))
+  ).toBe(false);
 }
 
-test('a cold readiness module graph leaves the product, lexicon, and parsers unloaded', async () => {
+function assertWholeWorkerHygiene(
+  outputs: ReadonlyMap<string, WorkerModuleOutput>,
+  cold: ReadonlySet<string>
+): void {
+  const allModules = readdirSync(OUT_DIR).filter((name) =>
+    name.endsWith('.js')
+  );
+  const allInputs = inputPaths(outputs, outputs.keys());
+  expect(allInputs.filter((path) => path.includes('@dicebear/'))).toEqual([]);
+  const zodTranslations = allInputs.flatMap((path) => {
+    const match = ZOD_TRANSLATION.exec(path);
+    return match?.[1] === undefined ? [] : [match[1]];
+  });
+  expect(zodTranslations).toEqual(['en']);
+  expect(byteLength(cold)).toBeLessThan(COLD_READINESS_BYTE_CEILING);
+  expect(byteLength(allModules)).toBeLessThan(TOTAL_WORKER_BYTE_CEILING);
+  expect(gzipByteLength(allModules)).toBeLessThan(TOTAL_WORKER_GZIP_CEILING);
+  expect(unexpectedExternals(outputs)).toEqual([]);
+  expect(allModules.length).toBeLessThan(1000);
+}
+
+test('a cold readiness module graph leaves the product, lexicon, parsers, DiceBear art, and non-English zod locales unloaded', async () => {
   const wrangler = readFileSync(join(PACKAGE_DIR, 'wrangler.toml'), 'utf8');
   expect(wrangler).toContain('main = ".cache/worker-modules/worker.js"');
   expect(wrangler).toContain('no_bundle = true');
   expect(wrangler).toContain('find_additional_modules = true');
   expect(wrangler).toContain('type = "ESModule"');
 
-  await splitWorkerModules({
+  const metafile = await splitWorkerModules({
     entry: join(PACKAGE_DIR, 'src/worker.ts'),
     outdir: OUT_DIR,
     absWorkingDir: join(PACKAGE_DIR, '../..'),
   });
 
-  const worker = readModule('worker.js');
-  const cold = coldReadinessModules();
-  const text = [...cold].map((name) => readModule(name)).join('\n');
-  expect(
-    dynamicNames('worker.js').some((name) => name.includes('product-server'))
-  ).toBe(true);
-  expect([...cold].some((name) => name.includes('product-server'))).toBe(false);
-  expect(worker).toContain('as PubSubHub');
-  expect(worker).toContain('RoomServer');
-  expect(worker).toContain('RoomStorageArchive');
-  expect(text).toContain('readinessWithDatabase');
-  expect(text).toContain('openSqlClientForBoot');
-  expect(text).toContain('pg/lib/client');
-  const database = moduleText(databaseModules());
-  expect(database).toContain('pg-cloudflare/dist/index.js');
-  expect(database).toContain('CloudflareSocket = class');
-  expect(database).toContain('cloudflare:sockets');
-  expect(database).not.toContain('pg-cloudflare/dist/empty.js');
-  for (const forbidden of FORBIDDEN) expect(text).not.toContain(forbidden);
-  expect(byteLength(cold)).toBeLessThan(COLD_READINESS_BYTE_CEILING);
-  expect(unexpectedExternals()).toEqual([]);
-  expect(
-    readdirSync(OUT_DIR).filter((name) => name.endsWith('.js')).length
-  ).toBeLessThan(1000);
+  const outputs = outputsByName(metafile);
+  const cold = assertColdReadinessGraph(outputs);
+  assertDatabaseModules(outputs);
+  assertWholeWorkerHygiene(outputs, cold);
 }, 60_000);
