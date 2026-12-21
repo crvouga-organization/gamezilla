@@ -26,6 +26,7 @@ function createFakeSource(sources: FakeSource[]): FakeSource {
   const source: FakeSource = {
     buffer: null,
     loop: false,
+    playbackRate: { value: 1 },
     onended: null,
     url: '',
     offsets: [],
@@ -213,6 +214,21 @@ describe('effects play through Web Audio', () => {
     void player.play();
     expect(fake.started().at(-1)).toBe('/sounds/move.mp3@0');
   });
+});
+
+test('playbackRate shifts the Web Audio buffer source pitch and resets cleanly', async () => {
+  const fake = fakeEngine();
+  const port = createWebAudioPlaybackPort(fake.options);
+  const player = port.createPlayer('/sounds/step.mp3');
+  await settle();
+
+  player.playbackRate = 1.5;
+  void player.play();
+  expect(fake.sources[0]?.playbackRate?.value).toBe(1.5);
+
+  player.playbackRate = 1;
+  void player.play();
+  expect(fake.sources[1]?.playbackRate?.value).toBe(1);
 });
 
 describe('a hidden page stays silent', () => {
