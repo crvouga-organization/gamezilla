@@ -233,7 +233,12 @@ export async function createMultiplayerGame(
       nowMs: input.nowMs,
     }),
     scheduleMultiplayerDeadline(tx, game, input.nowMs),
-    scheduleMultiplayerNotices(tx, { before: null, after: game }, input.nowMs),
+    scheduleMultiplayerNotices(
+      tx,
+      { before: null, after: game },
+      input.nowMs,
+      input.serverNow
+    ),
     announceGame(tx, game, input),
     ...(input.createId === undefined
       ? []
