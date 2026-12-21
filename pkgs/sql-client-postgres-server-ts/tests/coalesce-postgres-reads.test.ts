@@ -387,3 +387,54 @@ test('dispatches large bulk-parameter queries directly instead of wrapping them 
   expect(seen[0]).not.toContain('WITH _b0 AS MATERIALIZED');
   expect(seen[1]?.startsWith('WITH _b0 AS MATERIALIZED')).toBe(true);
 });
+
+test('balances heavy CTE reads across lanes and splits oversized heavy waves to bound single-statement weight', async () => {
+  const seen: string[] = [];
+  const rawClient = createMockPgClient(async (text) => {
+    seen.push(text);
+    const count = (text.match(/AS _r\d+/g) ?? []).length;
+    if (count === 0) return [{ id: 'single' }];
+    const row: Record<string, unknown> = {};
+    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
+    return [row];
+  });
+
+  const makeHeavyCte = (tag: string) => {
+    const pad = Array.from(
+      { length: 50 },
+      (_, idx) => `c${String(idx)} AS col_${tag}_${String(idx)}`
+    ).join(', ');
+    return sql<
+      Record<string, unknown>
+    >`WITH pubs AS (SELECT ${raw(pad)} FROM puzzle_content_publications WHERE game_id = ${tag}) SELECT * FROM pubs`;
+  };
+
+  const dbFive = withPostgresReadBatching(rawClient, { lanes: 5 });
+  await Promise.all([
+    dbFive.query(makeHeavyCte('heavy_a')),
+    dbFive.query(makeHeavyCte('heavy_b')),
+    dbFive.query(makeHeavyCte('heavy_c')),
+    ...Array.from({ length: 12 }, (_, i) =>
+      dbFive.query(sql<{ id: number }>`SELECT id FROM light WHERE k = ${i}`)
+    ),
+  ]);
+  expect(seen).toHaveLength(5);
+  for (const statement of seen) {
+    const heavyMatches = statement.match(/col_heavy_[abc]_0/g) ?? [];
+    expect(heavyMatches.length).toBeLessThanOrEqual(1);
+  }
+
+  seen.length = 0;
+  const dbOne = withPostgresReadBatching(rawClient, { lanes: 1 });
+  const results = await Promise.all(
+    Array.from({ length: 11 }, (_, i) =>
+      dbOne.query(makeHeavyCte(`batch_${String(i)}`))
+    )
+  );
+  expect(results).toHaveLength(11);
+  expect(seen.length).toBeGreaterThanOrEqual(3);
+  for (const statement of seen) {
+    const count = (statement.match(/AS _r\d+/g) ?? []).length;
+    expect(count).toBeLessThanOrEqual(5);
+  }
+});

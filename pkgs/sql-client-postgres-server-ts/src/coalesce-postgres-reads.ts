@@ -8,10 +8,15 @@ const DEFAULT_READ_LANES = 5;
 const DEFAULT_MAX_PER_STATEMENT = 12;
 const MAX_SINGLE_COALESCED_VALUES = 64;
 const MAX_COMBINED_VALUES = 2_000;
+const MAX_COMBINED_SQL_WEIGHT = 8_000;
+const HEAVY_READ_WEIGHT = 1_000;
+const CTE_WEIGHT_PENALTY = 600;
 const QUIET_MICROTASK_TICKS = 8;
 const MAX_SETTLE_TICKS = 24;
 
 const READ_HEAD = /^\s*(?:select|with)\b/i;
+const WITH_HEAD = /^\s*with\b/i;
+const WHITESPACE_RUN = /\s+/g;
 const UNSAFE_READ_CLAUSES =
   /\b(?:insert|update|delete|merge|for\s+(?:no\s+key\s+)?update|for\s+(?:key\s+)?share|nextval|setval|set_config|pg_(?:try_)?advisory\w*)\b/i;
 const PG_TIMESTAMPTZ_JSON_RE =
@@ -123,6 +128,78 @@ function buildCombinedReadSql(
   return sql<Record<string, unknown>>`WITH ${ctes} SELECT ${projections}`;
 }
 
+type WeightedChunk = {
+  readonly items: QueuedRead[];
+  boundValues: number;
+  weight: number;
+};
+
+function readWeight(item: QueuedRead): number {
+  const text = item.query.sql;
+  const compactLength = text.replace(WHITESPACE_RUN, ' ').trim().length;
+  return compactLength + (WITH_HEAD.test(text) ? CTE_WEIGHT_PENALTY : 0);
+}
+
+function chooseChunk(
+  buckets: readonly WeightedChunk[],
+  itemValues: number,
+  itemWeight: number,
+  chunkLimit: number
+): WeightedChunk | undefined {
+  let chosen: WeightedChunk | undefined;
+  for (const bucket of buckets) {
+    if (bucket.items.length >= chunkLimit) continue;
+    if (bucket.boundValues + itemValues > MAX_COMBINED_VALUES) continue;
+    if (
+      bucket.items.length > 0 &&
+      bucket.weight + itemWeight > MAX_COMBINED_SQL_WEIGHT
+    ) {
+      continue;
+    }
+    if (
+      chosen === undefined ||
+      bucket.weight < chosen.weight ||
+      (bucket.weight === chosen.weight &&
+        bucket.items.length < chosen.items.length)
+    ) {
+      chosen = bucket;
+    }
+  }
+  return chosen;
+}
+
+function chunkSequentially(
+  weighted: readonly {
+    readonly item: QueuedRead;
+    readonly values: number;
+    readonly weight: number;
+  }[],
+  chunkLimit: number
+): QueuedRead[][] {
+  const chunks: QueuedRead[][] = [];
+  let current: QueuedRead[] = [];
+  let boundValues = 0;
+  let weight = 0;
+  for (const entry of weighted) {
+    if (
+      current.length > 0 &&
+      (current.length >= chunkLimit ||
+        boundValues + entry.values > MAX_COMBINED_VALUES ||
+        weight + entry.weight > MAX_COMBINED_SQL_WEIGHT)
+    ) {
+      chunks.push(current);
+      current = [];
+      boundValues = 0;
+      weight = 0;
+    }
+    current.push(entry.item);
+    boundValues += entry.values;
+    weight += entry.weight;
+  }
+  if (current.length > 0) chunks.push(current);
+  return chunks;
+}
+
 function chunkReadWave(
   wave: readonly QueuedRead[],
   lanes: number,
@@ -134,9 +211,17 @@ function chunkReadWave(
     'read wave maxPerStatement must be a positive integer'
   );
   if (wave.length <= lanes) return wave.map((item) => [item]);
+  const weighted = wave.map((item, index) => ({
+    item,
+    index,
+    values: item.query.values.length,
+    weight: readWeight(item),
+  }));
+  const totalWeight = weighted.reduce((sum, entry) => sum + entry.weight, 0);
   const targetChunks = Math.max(
     lanes,
-    Math.ceil(wave.length / maxPerStatement)
+    Math.ceil(wave.length / maxPerStatement),
+    Math.ceil(totalWeight / MAX_COMBINED_SQL_WEIGHT)
   );
   assert.positiveInteger(
     targetChunks,
@@ -146,25 +231,39 @@ function chunkReadWave(
     maxPerStatement,
     Math.ceil(wave.length / targetChunks)
   );
-  const chunks: QueuedRead[][] = [];
-  let current: QueuedRead[] = [];
-  let boundValues = 0;
-  for (const item of wave) {
-    const itemValues = item.query.values.length;
-    if (
-      current.length > 0 &&
-      (current.length >= chunkLimit ||
-        boundValues + itemValues > MAX_COMBINED_VALUES)
-    ) {
-      chunks.push(current);
-      current = [];
-      boundValues = 0;
-    }
-    current.push(item);
-    boundValues += itemValues;
+  if (!weighted.some((entry) => entry.weight >= HEAVY_READ_WEIGHT)) {
+    return chunkSequentially(weighted, chunkLimit);
   }
-  if (current.length > 0) chunks.push(current);
-  return chunks;
+  const buckets: WeightedChunk[] = Array.from({ length: targetChunks }, () => ({
+    items: [],
+    boundValues: 0,
+    weight: 0,
+  }));
+  const ordered = [...weighted].sort(
+    (a, b) => b.weight - a.weight || a.index - b.index
+  );
+  for (const entry of ordered) {
+    const bucket = chooseChunk(
+      buckets,
+      entry.values,
+      entry.weight,
+      maxPerStatement
+    );
+    if (bucket !== undefined) {
+      bucket.items.push(entry.item);
+      bucket.boundValues += entry.values;
+      bucket.weight += entry.weight;
+    } else {
+      buckets.push({
+        items: [entry.item],
+        boundValues: entry.values,
+        weight: entry.weight,
+      });
+    }
+  }
+  return buckets
+    .filter((bucket) => bucket.items.length > 0)
+    .map((bucket) => bucket.items);
 }
 
 type FlightTracker = {

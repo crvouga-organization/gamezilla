@@ -120,21 +120,17 @@ export function unfinishedPackAttemptsBundleSql(args: {
 }): Sql<unknown> {
   return sql`
     WITH sel AS (
-      SELECT puzzle_content_attempts.id, puzzle_content_attempts.created_at, puzzle_content_attempts.updated_at,
-        puzzle_content_attempts.deleted_at, puzzle_content_attempts.owner_id, puzzle_content_attempts.puzzle_id,
-        puzzle_content_attempts.source_id, puzzle_content_attempts.game_id, puzzle_content_attempts.mode,
-        puzzle_content_attempts.pack_revision_id, puzzle_content_attempts.current_position_id,
-        puzzle_content_attempts.activity_order, puzzle_content_attempts.rules_version
-      FROM puzzle_content_attempts
-      INNER JOIN (
-        SELECT id AS attempt_id, ROW_NUMBER() OVER (
-          PARTITION BY game_id, pack_revision_id
-          ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-        ) AS recency
+      SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id, source_id, game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version
+      FROM (
+        SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id, source_id, game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version,
+          ROW_NUMBER() OVER (
+            PARTITION BY game_id, pack_revision_id
+            ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+          ) AS recency
         FROM puzzle_content_attempts
         WHERE owner_id = ${args.actor} AND game_id IN (${args.games})
           AND ${args.older} AND pack_revision_id IN (${args.packs}) AND ${args.unfinished}
-      ) AS ranked ON ranked.attempt_id = puzzle_content_attempts.id
+      ) AS ranked
       WHERE CAST(ranked.recency AS BIGINT) <= 32
     ),
     ${ATTEMPT_BUNDLE_TAIL}
@@ -145,28 +141,51 @@ export function packProgressBundleSql(args: {
   readonly actor: string;
   readonly gameId: string;
   readonly bundled: string;
-  readonly unfinished: Sql<unknown>;
 }): Sql<unknown> {
   return sql`
     WITH sel AS (
-      SELECT puzzle_content_attempts.id, puzzle_content_attempts.created_at, puzzle_content_attempts.updated_at,
-        puzzle_content_attempts.deleted_at, puzzle_content_attempts.owner_id, puzzle_content_attempts.puzzle_id,
-        puzzle_content_attempts.source_id, puzzle_content_attempts.game_id, puzzle_content_attempts.mode,
-        puzzle_content_attempts.pack_revision_id, puzzle_content_attempts.current_position_id,
-        puzzle_content_attempts.activity_order, puzzle_content_attempts.rules_version
-      FROM puzzle_content_attempts
-      INNER JOIN (
-        SELECT id AS attempt_id, ROW_NUMBER() OVER (
-          PARTITION BY pack_revision_id, source_id
-          ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-        ) AS recency
+      SELECT ranked.id, ranked.created_at, ranked.updated_at, ranked.deleted_at, ranked.owner_id, ranked.puzzle_id, ranked.source_id, ranked.game_id, ranked.mode, ranked.pack_revision_id, ranked.current_position_id, ranked.activity_order, ranked.rules_version,
+        CASE WHEN c.id IS NULL THEN 1 ELSE 0 END AS is_unfinished
+      FROM (
+        SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id, source_id, game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version,
+          ROW_NUMBER() OVER (
+            PARTITION BY pack_revision_id, source_id
+            ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+          ) AS recency
         FROM puzzle_content_attempts
         WHERE owner_id = ${args.actor} AND game_id = ${args.gameId}
           AND pack_revision_id LIKE ${args.bundled} AND mode = 'ordinary'
-      ) AS ranked ON ranked.attempt_id = puzzle_content_attempts.id
-      WHERE CAST(ranked.recency AS BIGINT) = 1 OR ${args.unfinished}
-    ),
-    ${ATTEMPT_BUNDLE_TAIL}
+      ) AS ranked
+      LEFT JOIN puzzle_content_completions AS c
+        ON c.owner_id = ${args.actor} AND c.puzzle_revision_id = ranked.source_id
+      WHERE CAST(ranked.recency AS BIGINT) = 1 OR c.id IS NULL
+    )
+    SELECT 'attempt' AS row_kind, a.id, a.created_at, a.updated_at, a.deleted_at, a.owner_id,
+      a.puzzle_id, a.source_id, a.game_id, a.mode, a.pack_revision_id, a.current_position_id, a.activity_order, a.rules_version,
+      NULL AS attempt_id, NULL AS parent_id, NULL AS history, CAST(NULL AS BOOLEAN) AS conflicted,
+      NULL AS puzzle_revision_id, NULL AS position_id, NULL AS statistics,
+      NULL AS document_id, NULL AS kind, CAST(NULL AS BIGINT) AS edition, NULL AS title, NULL AS description, NULL AS difficulty, NULL AS definition,
+      NULL AS validation_status, NULL AS validation_issues, NULL AS validation_solution
+    FROM sel AS a
+    UNION ALL
+    SELECT 'position' AS row_kind, p.id, p.created_at, p.updated_at, p.deleted_at, p.owner_id,
+      NULL AS puzzle_id, NULL AS source_id, NULL AS game_id, NULL AS mode, NULL AS pack_revision_id, NULL AS current_position_id, CAST(NULL AS BIGINT) AS activity_order, CAST(NULL AS BIGINT) AS rules_version,
+      p.attempt_id, p.parent_id, p.history, p.conflicted,
+      NULL AS puzzle_revision_id, NULL AS position_id, NULL AS statistics,
+      NULL AS document_id, NULL AS kind, CAST(NULL AS BIGINT) AS edition, NULL AS title, NULL AS description, NULL AS difficulty, NULL AS definition,
+      NULL AS validation_status, NULL AS validation_issues, NULL AS validation_solution
+    FROM puzzle_content_positions AS p
+    WHERE p.owner_id = ${args.actor} AND p.id IN (SELECT current_position_id FROM sel WHERE current_position_id IS NOT NULL)
+    UNION ALL
+    SELECT 'revision' AS row_kind, r.id, r.created_at, r.updated_at, r.deleted_at, r.owner_id,
+      NULL AS puzzle_id, NULL AS source_id, r.game_id, NULL AS mode, NULL AS pack_revision_id, NULL AS current_position_id, CAST(NULL AS BIGINT) AS activity_order, r.rules_version,
+      NULL AS attempt_id, NULL AS parent_id, NULL AS history, CAST(NULL AS BOOLEAN) AS conflicted,
+      NULL AS puzzle_revision_id, NULL AS position_id, NULL AS statistics,
+      r.document_id, r.kind, r.edition, r.title, r.description, r.difficulty, r.definition,
+      NULL AS validation_status, NULL AS validation_issues, NULL AS validation_solution
+    FROM puzzle_content_revisions AS r
+    WHERE r.id IN (SELECT source_id FROM sel WHERE is_unfinished = 1 UNION SELECT pack_revision_id FROM sel WHERE is_unfinished = 1 AND pack_revision_id IS NOT NULL)
+    ORDER BY row_kind, id
   `;
 }
 
