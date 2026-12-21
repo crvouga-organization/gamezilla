@@ -1,3 +1,4 @@
+import { matchmakingStats } from '@libs/game-matchmaking-shared-ts/matchmaking-stats-query';
 import { MULTIPLAYER_MUTATIONS } from '@libs/game-matchmaking-shared-ts/multiplayer-mutations';
 import { multiplayerSessionQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-space-query';
@@ -49,6 +50,7 @@ export function createGameSessionSub(games: readonly RegisteredGame[]) {
       multiplayerSpaceQuery,
       gameSessionSeatsQuery,
       myLessonCompletions,
+      matchmakingStats,
       ...PROFILE_MATCH_QUERIES,
     ],
     sessionQueries: [
@@ -100,6 +102,7 @@ export function createDeferredGameSessionSub(
       multiplayerSpaceQuery,
       gameSessionSeatsQuery,
       myLessonCompletions,
+      matchmakingStats,
       ...PROFILE_MATCH_QUERIES,
     ],
     sessionQueries: [

@@ -18,6 +18,7 @@ import {
   FRIENDS_FOREIGN_TOPICS,
   FRIENDS_TOPIC_MAP,
 } from '@libs/friends-shared-ts/topic-map';
+import { matchmakingStats } from '@libs/game-matchmaking-shared-ts/matchmaking-stats-query';
 import { multiplayerSessionQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-space-query';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
@@ -236,6 +237,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
       multiplayerSpaceQuery,
       gameSessionSeatsQuery,
       myLessonCompletions,
+      matchmakingStats,
       ...PROFILE_MATCH_QUERIES,
     ],
     sessionQueries: [

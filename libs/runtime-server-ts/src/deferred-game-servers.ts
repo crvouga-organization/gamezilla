@@ -1,3 +1,4 @@
+import { matchmakingStats } from '@libs/game-matchmaking-shared-ts/matchmaking-stats-query';
 import {
   matchActivity,
   matchLeaderboard,
@@ -118,6 +119,7 @@ function deferredResultServer(
       puzzlePlatformContentTopic,
     ],
     queryRunners: [
+      snapshotRunner(matchmakingStats, loadRunner),
       snapshotRunner(matchRecord, loadRunner),
       snapshotRunner(matchActivity, loadRunner),
       snapshotRunner(matchLeaderboard, loadRunner),
