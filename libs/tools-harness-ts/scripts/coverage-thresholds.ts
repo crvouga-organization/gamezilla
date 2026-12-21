@@ -200,7 +200,7 @@ const executionFloors = new Map<
   ['@libs/game-catalog-shared-ts', [2, 4, 1, 2]],
   ['@libs/game-matchmaking-shared-ts', [1129, 1350, 720, 994]],
   ['@libs/game-puzzle-shared-ts', [1988, 2628, 1321, 1964]],
-  ['@libs/game-session-server-ts', [181, 260, 99, 180]],
+  ['@libs/game-session-server-ts', [186, 268, 100, 182]],
   ['@libs/game-session-shared-ts', [2191, 2505, 1779, 2228]],
   ['@libs/game-simulation-shared-ts', [803, 863, 464, 536]],
   ['@libs/games-shared-ts', [9, 44, 6, 12]],

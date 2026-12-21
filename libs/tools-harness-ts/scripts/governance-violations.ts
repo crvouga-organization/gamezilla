@@ -36,7 +36,7 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'libs/tools-harness-ts/scripts/p10-config-policy.ts':
       '5ff54907bedb610b2f38827850492ee0f81abfcb7983e809d7ef842a5c9bfa36',
     'libs/tools-harness-ts/scripts/coverage-thresholds.ts':
-      '4b507694326cc55679b1603c1ab156b3a537e6cfa4a2fd05c44d94c6542f1359',
+      'a54f635dbd0f69279e9624ff549dcef895beb48172d87fc1de8265e4de080dc1',
     'libs/tools-harness-ts/scripts/verify-coverage.ts':
       'ea2ad7b1c803d0af05207901a823467be0696820615000586d25451774ba0062',
   })
