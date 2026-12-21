@@ -7,9 +7,20 @@ import {
   watchTraceBounds,
 } from './path-grid-board/geometry';
 import type { LiveStroke } from './path-grid-board/live-stroke';
+import {
+  clamp,
+  EDGE,
+  gridPoint,
+  isOutsideGrid,
+  type GridPoint as Point,
+  pathGridClamp,
+  pathGridSettle,
+  settleAxis,
+  settleMargin,
+} from './path-grid-board/pointer-settle';
 import { wrapOvershootTarget } from './path-grid-board/wrap';
 
-export { pathGridSegment };
+export { pathGridClamp, pathGridSegment, pathGridSettle };
 export type PathGridTone = PathTone;
 
 export type PathGridEndpoint = {
@@ -73,77 +84,7 @@ export type PathGridBoardProps = {
     | undefined;
 };
 
-type Point = { readonly x: number; readonly y: number };
-type Grid = { readonly columns: number; readonly rows: number };
-
-const SETTLE_MARGIN = 0.2;
-
-function settleMargin(pitch: number, pointerType: string): number {
-  const margin = pitch < 24 ? 0.1 : SETTLE_MARGIN;
-  return pointerType === 'touch' ? Math.min(margin, 3 / pitch) : margin;
-}
-
 const PATH_TAP_SLOP = 8;
-const EDGE = 1e-6;
-
-const clamp = (value: number, low: number, high: number): number =>
-  Math.max(low, Math.min(value, high));
-
-export function pathGridClamp(point: Point, grid: Grid): Point {
-  return {
-    x: clamp(point.x, 0, grid.columns - EDGE),
-    y: clamp(point.y, 0, grid.rows - EDGE),
-  };
-}
-
-function settleAxis(from: number, to: number, margin: number): number {
-  const cell = Math.floor(from);
-  const withinMargin = to >= cell - margin && to < cell + 1 + margin;
-  return withinMargin ? clamp(to, cell, cell + 1 - EDGE) : to;
-}
-
-export function pathGridSettle(
-  from: Point,
-  to: Point,
-  grid: Grid,
-  margin = SETTLE_MARGIN
-): Point {
-  const inside = pathGridClamp(to, grid);
-  return {
-    x: settleAxis(from.x, inside.x, margin),
-    y: settleAxis(from.y, inside.y, margin),
-  };
-}
-
-function rawGridPoint(
-  event: PointerEvent,
-  box: DOMRect | undefined,
-  grid: Grid
-) {
-  if (box === undefined || box.width <= 0 || box.height <= 0) return null;
-  return {
-    x: ((event.clientX - box.left) / box.width) * grid.columns,
-    y: ((event.clientY - box.top) / box.height) * grid.rows,
-  };
-}
-
-function insideGrid(point: Point, grid: Grid): boolean {
-  return (
-    point.x >= 0 &&
-    point.y >= 0 &&
-    point.x < grid.columns &&
-    point.y < grid.rows
-  );
-}
-
-function gridPoint(
-  event: PointerEvent,
-  box: DOMRect | undefined,
-  grid: Grid
-): Point | null {
-  const point = rawGridPoint(event, box, grid);
-  return point && insideGrid(point, grid) ? point : null;
-}
 
 function coalescedSamples(
   event: Partial<Pick<PointerEvent, 'getCoalescedEvents'>>
@@ -214,10 +155,13 @@ function listenDuringTrace(ctx: PointerContext, down: PointerEvent) {
     stroke.started = down.timeStamp;
     stroke.touch = down.pointerType === 'touch';
     stroke.native = stroke.touch && root.hasAttribute('data-native-stroke');
+    stroke.pointer = !stroke.native;
+    stroke.box = ctx.session.box;
   }
   const doc = root.ownerDocument;
   const stopWatching = watchTraceBounds(root, () => {
     ctx.session.box = undefined;
+    if (stroke) stroke.box = undefined;
   });
   const interrupt = () => cancelTrace(ctx, 'interrupted');
   const escape = (event: KeyboardEvent) => {
@@ -242,6 +186,9 @@ function listenDuringTrace(ctx: PointerContext, down: PointerEvent) {
     if (stroke) {
       stroke.touch = false;
       stroke.native = false;
+      stroke.pointer = false;
+      stroke.box = undefined;
+      stroke.clearFrame?.();
     }
     stopRaw();
     stopWatching();
@@ -253,11 +200,13 @@ function listenDuringTrace(ctx: PointerContext, down: PointerEvent) {
   };
 }
 
+type MutablePoint = { x: number; y: number };
+
 type PathGridSession = {
   box: DOMRect | undefined;
   capturedBy: Element | undefined;
   active: number | null;
-  previous: Point | null;
+  previous: MutablePoint | null;
   origin: Point | null;
   raw: boolean;
   traced: boolean;
@@ -350,53 +299,111 @@ function emitTraceCells(
   }
 }
 
+function traceHexSample(
+  ctx: PointerContext,
+  rawX: number,
+  rawY: number,
+  outside: boolean
+): void {
+  const { props, session } = ctx;
+  const previous = session.previous;
+  if (previous === null) return;
+  const next = pathGridClamp({ x: rawX, y: rawY }, props);
+  const from = { x: previous.x, y: previous.y };
+  previous.x = next.x;
+  previous.y = next.y;
+  emitTraceCells(ctx, hexSegment(props, from, next, session.lastCell), outside);
+}
+
+function traceSquareSample(
+  ctx: PointerContext,
+  rawX: number,
+  rawY: number,
+  margin: number
+): void {
+  const { props, session } = ctx;
+  const previous = session.previous;
+  if (previous === null) return;
+  const outside =
+    rawX < 0 || rawY < 0 || rawX >= props.columns || rawY >= props.rows;
+  const nextX = settleAxis(
+    previous.x,
+    clamp(rawX, 0, props.columns - EDGE),
+    margin
+  );
+  const nextY = settleAxis(
+    previous.y,
+    clamp(rawY, 0, props.rows - EDGE),
+    margin
+  );
+  const crossed =
+    Math.floor(previous.x) !== Math.floor(nextX) ||
+    Math.floor(previous.y) !== Math.floor(nextY);
+  if (!crossed) {
+    previous.x = nextX;
+    previous.y = nextY;
+    return;
+  }
+  const from = { x: previous.x, y: previous.y };
+  previous.x = nextX;
+  previous.y = nextY;
+  emitTraceCells(
+    ctx,
+    pathGridSegment(from, { x: nextX, y: nextY }, props),
+    outside
+  );
+}
+
+function advanceSample(
+  ctx: PointerContext,
+  rawX: number,
+  rawY: number,
+  box: DOMRect
+): void {
+  const { props } = ctx;
+  const outside = isOutsideGrid(rawX, rawY, props);
+  if (
+    props.terrain?.wrap &&
+    handleWrapBoundary(ctx, { x: rawX, y: rawY }, outside)
+  )
+    return;
+  if (props.terrain?.hex) traceHexSample(ctx, rawX, rawY, outside);
+  else
+    traceSquareSample(ctx, rawX, rawY, settleMargin(box.width / props.columns));
+}
+
 function traceSample(
   ctx: PointerContext,
   sample: PointerEvent,
   box: DOMRect
 ): void {
   const { props, session } = ctx;
-  const raw = rawGridPoint(sample, box, props);
   const previous = session.previous;
-  if (raw === null || previous === null) return;
-  if (raw.x === previous.x && raw.y === previous.y) return;
-  updateTap(ctx, sample, raw);
-  const outside = !insideGrid(raw, props);
-  if (handleWrapBoundary(ctx, raw, outside)) return;
-  if (props.terrain?.hex) {
-    const next = pathGridClamp(raw, props);
-    session.previous = next;
-    emitTraceCells(
-      ctx,
-      hexSegment(props, previous, next, session.lastCell),
-      outside
-    );
-    return;
-  }
-  const next = pathGridSettle(
-    previous,
-    raw,
-    props,
-    settleMargin(box.width / props.columns, sample.pointerType)
-  );
-  session.previous = next;
-  if (
-    Math.floor(previous.x) !== Math.floor(next.x) ||
-    Math.floor(previous.y) !== Math.floor(next.y)
-  )
-    emitTraceCells(ctx, pathGridSegment(previous, next, props), outside);
+  if (previous === null || box.width <= 0 || box.height <= 0) return;
+  const rawX = ((sample.clientX - box.left) / box.width) * props.columns;
+  const rawY = ((sample.clientY - box.top) / box.height) * props.rows;
+  if (rawX === previous.x && rawY === previous.y) return;
+  if (session.origin && !session.traced)
+    updateTap(ctx, sample, { x: rawX, y: rawY });
+  advanceSample(ctx, rawX, rawY, box);
 }
 
 function stampStroke(stroke: LiveStroke | undefined, time: number) {
   if (stroke?.native) stroke.offset = Math.round(time - (stroke.started ?? 0));
 }
 
+function readTraceBox(ctx: PointerContext): DOMRect | undefined {
+  const box = (ctx.session.box ??= ctx.element()?.getBoundingClientRect());
+  if (box && ctx.props.liveStroke) ctx.props.liveStroke.box = box;
+  return box;
+}
+
 function moveTrace(ctx: PointerContext, event: PointerEvent): void {
-  const { props, element, session } = ctx;
+  const { props, session } = ctx;
   if (session.active !== event.pointerId || props.disabled === true) return;
   if (session.raw && event.type === 'pointermove') return;
   if (event.type !== 'pointerrawupdate') event.preventDefault();
-  const box = (session.box ??= element()?.getBoundingClientRect());
+  const box = readTraceBox(ctx);
   if (!box) return;
   stampStroke(props.liveStroke, event.timeStamp);
   for (const sample of coalescedSamples(event)) {
@@ -446,7 +453,7 @@ function beginTrace(ctx: PointerContext, event: PointerEvent): void {
   session.box = clip;
   session.active = event.pointerId;
   session.origin = { x: event.clientX, y: event.clientY };
-  session.previous = start;
+  session.previous = { x: start.x, y: start.y };
   session.lastCell = cell;
   session.raw = false;
   session.traced = false;
