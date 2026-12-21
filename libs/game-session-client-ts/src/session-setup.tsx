@@ -9,6 +9,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, merge, Show } from 'solid-js';
 import { FrameLobbyPage } from './game-frame-shell';
 import { setupTimeControl } from './game-frame-status-view';
+import type { FrameSetup } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 import { entryConnection, useBotSettings } from './play-bots-entry-view';
 import { BotStartDock, PlayBotsSetupPlace } from './play-bots-setup-view';
@@ -34,6 +35,14 @@ function useSessionSetup(props: { session: FramePlaceProps }) {
       : null;
   });
   return { gameName, bots, bot, friend, table };
+}
+
+function nobodyElseAtTable(setup: FrameSetup): boolean {
+  return setup.seats.every(
+    (seat) =>
+      seat.own ||
+      (seat.holder.kind !== 'person' && seat.holder.kind !== 'invitation')
+  );
 }
 
 type SetupState = ReturnType<typeof useSessionSetup>;
@@ -138,8 +147,18 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
         goal={props.session.goal}
         clock={setupTimeControlOrDefault()}
       />
-      <Show when={!table()}>
-        <GameSetupMode activity={props.session.mode} />
+      <Show
+        when={table()}
+        fallback={<GameSetupMode activity={props.session.mode} />}
+      >
+        {(live) => (
+          <Show when={live().play.canCancel && nobodyElseAtTable(live().setup)}>
+            <GameSetupMode
+              activity={props.session.mode}
+              leave={() => live().onChoose({ operation: 'cancel' })}
+            />
+          </Show>
+        )}
       </Show>
       {setupOptions(props, state)}
       {props.session.otherGame}

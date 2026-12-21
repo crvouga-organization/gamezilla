@@ -34,12 +34,10 @@ test('a Connect Four tournament locks Pop Out in paired setup and starts the gam
   await alice.get('tournament-start').wait('enabled');
   await alice.get('tournament-start').tap();
   await alice.get('tournament-pairing').tap();
-  await alice.get('game-session-options').tap();
   await alice
     .get('game-session-setup-options')
     .expect.text('Pop Out', { exact: false });
   await alice.get('game-session-option-mode-classic').expect.hidden();
-  await alice.get('game-session-options-close').tap();
 
   const game = turnConformanceGameOf({ id: 'connect-four' }, 'fixed rules');
   const rules = game.shared.turnGame.rules;

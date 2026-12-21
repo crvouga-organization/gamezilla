@@ -27,6 +27,8 @@ export function useSetupGameName() {
 export function GameSetupMode(props: {
   activity: GameQuickActionKind;
   disabled?: boolean;
+  /** Put away what is set up for the shown mode before another is chosen. */
+  leave?: (() => Promise<void>) | undefined;
 }): JSX.Element {
   const mode = useContext(GameSetupModeContext);
   const { t } = useLingui();
@@ -49,7 +51,16 @@ export function GameSetupMode(props: {
           }))}
           value={choice().selected}
           disabled={props.disabled === true || choice().onSelect === undefined}
-          change={(id) => choice().onSelect?.(id)}
+          change={(id) => {
+            const select = choice().onSelect;
+            if (select === undefined || id === choice().selected) return;
+            const leave = props.leave;
+            if (leave === undefined) return select(id);
+            void leave().then(
+              () => select(id),
+              () => undefined
+            );
+          }}
           dataSet={{ testid: Handles.gameModes }}
         />
       )}

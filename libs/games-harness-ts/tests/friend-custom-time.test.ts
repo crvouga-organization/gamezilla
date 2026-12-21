@@ -152,7 +152,6 @@ test.each(
     expect(table?.status).toBe('configuring');
     expect(table?.minutes).toBe(7);
     expect(table?.increment).toBe(4);
-    await options.tap();
     await alice
       .get('game-session-timed')
       .expect.text('7 minutes a side, plus 4 seconds a move', { exact: false });
