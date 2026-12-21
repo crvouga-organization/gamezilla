@@ -176,3 +176,71 @@ export const FRAME_FOUR_SEATS: Partial<GameSessionScreenViewProps> = {
     }
   ),
 };
+
+const FULL_CLOCK = { value: '10:00', active: false };
+
+export const FRAME_TIMED: Partial<GameSessionScreenViewProps> = {
+  status: status({
+    lineup: 'Red circle: avery. Yellow diamond: jordan_plays.',
+    description: 'Ready to start.',
+    actor: 'none',
+    ready: true,
+    minutes: 10,
+    increment: 5,
+  }),
+  setup: setup(
+    [
+      setupSeat(
+        seat('white', person('avery'), 'avery', {
+          value: '10:00',
+          active: false,
+        }),
+        { host: true, own: true, ready: true, choices: HOST_CHOICES }
+      ),
+      setupSeat(
+        seat('black', person('jordan'), 'jordan_plays', {
+          value: '10:00',
+          active: false,
+        }),
+        { ready: true, choices: HOST_CHOICES }
+      ),
+    ],
+    {
+      options: {
+        players: null,
+        groups: [],
+        position: 'fixture',
+        editable: true,
+        clock: { minutes: 10, increment: 5 },
+      },
+    }
+  ),
+};
+
+export const FRAME_TIMED_GUEST: Partial<GameSessionScreenViewProps> = {
+  ...FRAME_GUEST,
+  status: status({
+    lineup: 'Red circle: avery. Yellow diamond: jordan_plays.',
+    description: 'Waiting for participants and readiness.',
+    actor: 'none',
+    minutes: 10,
+    increment: 5,
+  }),
+  setup: setup(
+    [
+      setupSeat({ ...AVERY, clock: FULL_CLOCK }, { host: true, ready: true }),
+      setupSeat(
+        { ...JORDAN, clock: FULL_CLOCK },
+        { visiting: true, own: true, canLeave: true }
+      ),
+    ],
+    {
+      start: {
+        reason: { kind: 'unready', count: 1 },
+        hostStarts: true,
+        readiness: { ready: false, blocked: false },
+        canStart: false,
+      },
+    }
+  ),
+};
