@@ -55,7 +55,6 @@ export const StartAndPlay: Story = {
   render: (args) => <GameSessionStartExample session={args} />,
 };
 
-/** The game's options and the clock are agreed behind their own rows, each showing what is chosen. */
 export const HostWithOptions: Story = { args: FRAME_WITH_OPTIONS };
 
 /** An open seat: Start is held back and the start line says why; getting ready comes first. */
