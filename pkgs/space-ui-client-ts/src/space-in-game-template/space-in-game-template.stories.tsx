@@ -93,7 +93,23 @@ export const Screen: Story = {
   },
   play: async ({ canvasElement, globals }) => {
     const canvas = within(canvasElement);
-    await expectSpaceBarActions(canvasElement, spaceStoryViewpointOf(globals));
+    const viewpoint = spaceStoryViewpointOf(globals);
+    await expectSpaceBarActions(canvasElement, viewpoint);
+    const actions = within(canvas.getByRole('group', { name: 'Game actions' }));
+    if (viewpoint.hostOffline) {
+      const body = within(canvasElement.ownerDocument.body);
+      const notice = await body.findByTestId('space-host-offline');
+      await expect(notice).toBeVisible();
+      await expect(notice).toHaveTextContent('bob is offline');
+      await expect(notice).toHaveTextContent('Reconnecting automatically');
+      await expect(actions.getByRole('status')).toHaveTextContent('Paused');
+      await expect(actions.queryByRole('button')).not.toBeInTheDocument();
+    } else {
+      for (const button of actions.getAllByRole('button')) {
+        if (viewpoint.readOnly) await expect(button).toBeDisabled();
+        else await expect(button).toBeEnabled();
+      }
+    }
     await expect(
       canvas.queryByRole('button', { name: 'Invite' })
     ).not.toBeInTheDocument();

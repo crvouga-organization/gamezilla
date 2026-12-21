@@ -142,12 +142,3 @@ export async function buildMobileBundle(
   });
   return join(cwd, 'dist-mobile');
 }
-
-export async function buildMobileUpdate(
-  productDir: string,
-  commit: string,
-  api: string
-) {
-  const bundle = await buildMobileBundle(productDir, commit, api);
-  return packageMobileUpdate(bundle, join(productDir, 'dist'), commit);
-}

@@ -19,10 +19,13 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { VisitSession } from '@pkgs/space-ui-client-ts/testing';
 import type { SpacePerson as SpaceShellPerson } from '@pkgs/space-ui-client-ts/visit';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
+import { paintedFrame } from './painted-frame';
 
 type Viewpoint = 'host' | 'guest';
 
@@ -97,6 +100,8 @@ function mount(input: {
   people: readonly SpaceShellPerson[];
   onPeopleRead?: () => void;
   width?: number;
+  following?: () => boolean;
+  offline?: () => boolean;
   preloadMenu?: () => Promise<unknown>;
   onSelectGame?: (id: string) => void;
   onSelectAction?: (game: string, screen: string) => void;
@@ -111,27 +116,30 @@ function mount(input: {
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers} frame={input.frame}>
       <TaskContext viewport={{ width: input.width ?? 390, height: 844 }}>
-        <SpaceScreenChromeValueProvider value={chrome(input)}>
-          <SpaceScreenFrame>
-            <SpaceHomeScreenView
-              games={
-                preloadMenu === undefined
-                  ? GAMES
-                  : GAMES.map((game) => ({
-                      ...game,
-                      preloadMenu,
-                    }))
-              }
-              can={{
-                chooseGame: input.role === 'host',
-                setUpGame: input.role === 'host',
-                managePeople: input.role === 'host',
-              }}
-              onSelectGame={input.onSelectGame ?? noop}
-              onSelectAction={input.onSelectAction}
-            />
-          </SpaceScreenFrame>
-        </SpaceScreenChromeValueProvider>
+        <VisitSession access={input.following?.() ? 'following' : 'active'}>
+          <SpaceScreenChromeValueProvider value={chrome(input)}>
+            <SpaceScreenFrame>
+              <SpaceHomeScreenView
+                offline={input.offline?.()}
+                games={
+                  preloadMenu === undefined
+                    ? GAMES
+                    : GAMES.map((game) => ({
+                        ...game,
+                        preloadMenu,
+                      }))
+                }
+                can={{
+                  chooseGame: input.role === 'host',
+                  setUpGame: input.role === 'host',
+                  managePeople: input.role === 'host',
+                }}
+                onSelectGame={input.onSelectGame ?? noop}
+                onSelectAction={input.onSelectAction}
+              />
+            </SpaceScreenFrame>
+          </SpaceScreenChromeValueProvider>
+        </VisitSession>
       </TaskContext>
     </ClockProvider>
   ));
@@ -195,6 +203,8 @@ test('a guest is told the host is choosing, and is not invited to pick', () => {
     expect(screen.queryByText(/suggest/i)).toBeNull();
     const tile = screen.getByTestId(Handles.gameMenu('example-board'));
     expect(tile.getAttribute('aria-disabled')).toBe('true');
+    expect(tile).not.toHaveAttribute('aria-pressed');
+    expect(tile).toHaveAttribute('tabindex', '-1');
     fireEvent.click(tile);
     expect(onSelectGame).not.toHaveBeenCalled();
     cleanup();
@@ -416,34 +426,10 @@ test('preparing a game on touch or focus leaves the room on the launcher', () =>
   expect(onSelectGame).toHaveBeenCalledWith('example-board');
 });
 
-function paintedScreen() {
-  const waiting = new Map<number, (at: number) => void>();
-  let requested = 0;
-  const port: FramePort = {
-    synchronizedWithPaint: true,
-    request: (callback) => {
-      requested += 1;
-      waiting.set(requested, callback);
-      return requested;
-    },
-    cancel: (handle) => {
-      waiting.delete(handle);
-    },
-  };
-  return {
-    port,
-    paint: (): void => {
-      const due = [...waiting.values()];
-      waiting.clear();
-      for (const callback of due) callback(0);
-    },
-  };
-}
-
 // regression: game-opened-inside-the-tap-that-chose-it
 test('a tapped game shows it is opening before its screen is built', () => {
   const time = createHarnessClock();
-  const painted = paintedScreen();
+  const painted = paintedFrame();
   const onSelectGame = mock();
   mount({
     role: 'host',
@@ -474,7 +460,7 @@ test('a tapped game shows it is opening before its screen is built', () => {
 
 test('a tapped shortcut shows it is opening before its screen is built', () => {
   const time = createHarnessClock();
-  const painted = paintedScreen();
+  const painted = paintedFrame();
   const onSelectAction = mock();
   mount({
     role: 'host',
@@ -497,4 +483,78 @@ test('a tapped shortcut shows it is opening before its screen is built', () => {
   time.clock.advance(0);
 
   expect(onSelectAction).toHaveBeenCalledTimes(1);
+});
+
+test.each(['game', 'shortcut'])(
+  'a handoff while opening a %s cancels the choice and preserves the launcher',
+  (kind) => {
+    const time = createHarnessClock();
+    const painted = paintedFrame();
+    const [following, setFollowing] = createSignal(false);
+    const select = mock();
+    const prepare = mock(() => Promise.resolve());
+    mount({
+      role: 'host',
+      people: [you(AVERY)],
+      onSelectGame: select,
+      onSelectAction: select,
+      preloadMenu: prepare,
+      following,
+      frame: painted.port,
+      time,
+    });
+    const tile = screen.getByTestId(Handles.gameMenu('example-cards'));
+    const shortcut = screen
+      .getByTestId(SPACE_QUICK_ACTIONS_TEST_ID)
+      .querySelector('button');
+    if (!shortcut) throw new Error('missing shortcut');
+    const target = kind === 'game' ? tile : shortcut;
+    fireEvent.click(target);
+    expect(target).toHaveAttribute('aria-busy', 'true');
+    setFollowing(true);
+    flush();
+    painted.paint();
+    time.clock.advance(0);
+    expect(select).not.toHaveBeenCalled();
+    for (const control of [tile, shortcut]) {
+      expect(control).toHaveAttribute('aria-disabled', 'true');
+      fireEvent.focus(control);
+    }
+    expect(prepare).not.toHaveBeenCalled();
+    setFollowing(false);
+    flush();
+    expect(target).toBeInTheDocument();
+    expect(target).not.toHaveAttribute('aria-disabled');
+    fireEvent.click(target);
+    painted.paint();
+    time.clock.advance(0);
+    expect(select).toHaveBeenCalledTimes(1);
+  }
+);
+
+test('losing connectivity between a shortcut press and the next paint keeps the host on local choices', () => {
+  const time = createHarnessClock();
+  const painted = paintedFrame();
+  const [offline, setOffline] = createSignal(false);
+  const select = mock();
+  mount({
+    role: 'host',
+    people: [you(AVERY), ...GUESTS],
+    onSelectAction: select,
+    offline,
+    frame: painted.port,
+    time,
+  });
+  const friends = screen.getByRole('button', { name: /Hearts With friends/ });
+  fireEvent.click(friends);
+  setOffline(true);
+  flush();
+  painted.paint();
+  time.clock.advance(0);
+  expect(select).not.toHaveBeenCalled();
+  expect(friends).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /Hearts Vs bots/ }));
+  painted.paint();
+  time.clock.advance(0);
+  expect(select).toHaveBeenCalledWith('example-cards', 'vs-bot');
 });

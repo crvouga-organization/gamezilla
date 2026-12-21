@@ -201,7 +201,7 @@ export function sessionFacts(props: Props) {
     play: commandBarPlay(props.play),
     canFlip: !!props.canFlip,
     observing: props.viewerSide === null,
-    accompanied: !!props.companion,
+    accompanied: props.viewerSide !== null && !!props.companion,
     stopped: props.stopped,
     otherGame: !!props.otherGame,
     record: recordPlayed(props.record)
@@ -225,7 +225,7 @@ export function useBarFacts(props: { readonly session: Props }) {
       return {
         offer: play.canOfferDraw,
         resign: play.canResign || play.heldResign,
-        hint: !!companion,
+        hint: props.session.viewerSide !== null && !!companion,
       };
     }
   );
@@ -263,6 +263,35 @@ export function FrameGameMenu(props: {
         confirm={(choice) => props.session.onConfirm(choice)}
         all={(done) => <MenuCommands session={props.session} onDone={done} />}
       />
+    </>
+  );
+}
+
+/** Spectators keep their board view controls even when a menu is available. */
+export function FramePlayMenu(props: {
+  readonly session: Props;
+  readonly offered: boolean;
+  readonly bar: ReturnType<typeof useBarFacts>;
+}): JSX.Element {
+  const menu = () => props.offered || props.bar.spent();
+  return (
+    <>
+      <Show when={menu()}>
+        <FrameGameMenu session={props.session} facts={props.bar.facts()} />
+      </Show>
+      <Show
+        when={props.session.viewerSide === null}
+        fallback={
+          <Show when={!menu()}>
+            <Perspective
+              viewer="player"
+              reversible={props.session.canFlip === true}
+            />
+          </Show>
+        }
+      >
+        <Perspective viewer="spectator" />
+      </Show>
     </>
   );
 }

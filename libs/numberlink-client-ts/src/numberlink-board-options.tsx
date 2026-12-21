@@ -80,7 +80,7 @@ export function NumberlinkBoardOptions(props: BoardOptionsProps): JSX.Element {
   return (
     <Details
       purpose="configuration"
-      title={t`Board options · ${shape()}`}
+      title={t`Board · ${shape()}`}
       toggleTestId="numberlink-options-toggle"
       dataSet={{ testid: 'numberlink-options' }}
     >

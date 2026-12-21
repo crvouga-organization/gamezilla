@@ -1,28 +1,32 @@
 import { StoryPuzzleBuilder } from '@libs/game-puzzle-client-ts/content-builder-story.example';
 import type { PuzzleEditorProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
 import { initialSokobanDefinition } from '@libs/sokoban-shared-ts/sokoban-board-edits';
-import { useArgs } from 'storybook/preview-api';
+import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SokobanEditor } from './sokoban-editor';
+import { sokobanGameClient } from './sokoban-game-client';
 import { TWO_CRATES } from './sokoban-player.example';
 
-function renderInBuilder(
-  args: PuzzleEditorProps,
-  onChange = args.onChange,
-  undoable = false
-) {
+function renderInBuilder(args: PuzzleEditorProps, live = false) {
+  const [definition, setDefinition] = createSignal(() => args.definition);
+  const authoring = sokobanGameClient.puzzleContent.authoring;
+  const onChange = (next: string) => {
+    if (live) setDefinition(next);
+    args.onChange(next);
+  };
   return (
     <StoryPuzzleBuilder
       title="Two crates"
       description="Push both crates onto the goals on the right."
       difficulty="Easy"
-      definition={args.definition}
+      definition={definition()}
       disabled={args.disabled}
-      undoable={undoable}
+      undoable={live}
+      playable={authoring?.readable?.(definition())}
       stage={
         <SokobanEditor
-          definition={args.definition}
+          definition={definition()}
           disabled={args.disabled}
           onChooseCopy={args.onChooseCopy}
           onChange={onChange}
@@ -54,22 +58,10 @@ export const NewBoard: Story = {};
 /** A larger draft with two crates and two goals. */
 export const TwoCrates: Story = { args: { definition: TWO_CRATES } };
 
-function renderLive(args: PuzzleEditorProps) {
-  const [, updateArgs] = useArgs();
-  return renderInBuilder(
-    args,
-    (definition) => {
-      args.onChange(definition);
-      updateArgs({ definition });
-    },
-    true
-  );
-}
-
 /** Remove the worker and correct the draft with a different worker position. */
 export const EditAndCorrect: Story = {
   args: { definition: TWO_CRATES },
-  render: renderLive,
+  render: (args) => renderInBuilder(args, true),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByTestId('sokoban-tool-erase'));
@@ -77,9 +69,15 @@ export const EditAndCorrect: Story = {
     await expect(
       await canvas.findByTestId('sokoban-correction-needs_worker')
     ).toBeVisible();
+    await expect(
+      canvas.getByTestId('content-author-board-unplayable')
+    ).toBeVisible();
     await userEvent.click(canvas.getByTestId('sokoban-tool-worker'));
     await userEvent.click(canvas.getByTestId('sokoban-square-B3'));
     await expect(await canvas.findByTestId('sokoban-ready')).toBeVisible();
+    await expect(
+      canvas.queryByTestId('content-author-board-unplayable')
+    ).toBeNull();
     await expect(canvas.getByTestId('sokoban-square-B3')).toHaveAttribute(
       'data-identity',
       'three'
@@ -132,7 +130,7 @@ export const RefusedPlacement: Story = {
  */
 export const ShrunkBoard: Story = {
   args: { definition: TWO_CRATES },
-  render: renderLive,
+  render: (args) => renderInBuilder(args, true),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const toggle = canvas.getByTestId('sokoban-size-toggle');

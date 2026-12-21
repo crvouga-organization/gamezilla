@@ -14,6 +14,7 @@ function replay(actions: string[], setup: string | null = null) {
     <BattleshipBoard
       position={battleshipRules.replay(actions, ply())}
       orientation="black"
+      replay
       interactive={false}
       setup={setup}
       sound={false}
@@ -38,6 +39,12 @@ function replay(actions: string[], setup: string | null = null) {
     },
   };
 }
+
+test('a replay with a private fleet allows comparison on the opponent’s turn', () => {
+  const { text } = replay(['a9:hit', 'j10:miss'], fleet);
+  expect(text()).toContain('Round 2 · Red fleet · Single · J10 miss');
+  expect(text()).not.toMatch(/fleet:|Carrier|Submarine/);
+});
 
 test('classic review forgets later sinks and shots when seeking, even with a private setup', () => {
   const { view, text, goTo } = replay(

@@ -55,21 +55,44 @@
 [data-hearts-table][data-dragging] [data-hearts-viewport] {
   outline: 2px dashed var(--ui-color-focus-ring);
 }
-@container game-column (min-width: 880px) {
-  [data-game-fixed="true"] [data-hearts-table] {
+@container arena-room (min-width: 31.5rem) and (max-height: 39rem) {
+  [data-game-fixed="true"] [data-hearts-table]:not([data-reviewing]) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    align-items: center;
+  }
+  [data-game-fixed="true"] [data-hearts-table] > :nth-child(2),
+  [data-game-fixed="true"] [data-hearts-table] [data-hearts-viewport] {
+    container: card-table / inline-size;
+  }
+  [data-game-fixed="true"] [data-hearts-table] > :nth-child(2),
+  [data-game-fixed="true"] [data-hearts-table] [role="toolbar"] {
+    min-height: 0;
+    --guide-h: 0px;
   }
   [data-game-fixed="true"] [data-hearts-table] [data-table-felt][role="group"] {
-    --card-w: 48px;
-    min-height: 20rem;
+    --card-w: 42px;
+    min-height: 15rem;
+    padding: var(--ui-space-1);
+    gap: var(--ui-space-1);
+  }
+  [data-game-fixed="true"]
+    [data-hearts-table]
+    section[data-position]:is([data-position="left"], [data-position="right"]) {
+    padding-block: 0;
+  }
+  [data-game-fixed="true"]
+    [data-hearts-table]
+    section[data-position]:is([data-position="top"], [data-position="bottom"]) {
+    min-block-size: calc(3 * var(--ui-leading-xs));
+    padding-block: 0;
   }
 }
 
 @container game-column (min-width: 880px) {
   @media (min-height: 700px) {
     [data-game-fixed="true"] [data-hearts-table] {
+      display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--ui-space-3);
     }
@@ -318,6 +341,17 @@
     }
   }
 }
+@media (max-width: 360px) and (max-height: 640px) {
+  [data-hearts-table]:has([data-component="GameDisclosureTrigger"])
+    div:has(> p[aria-live] + button) {
+    flex-direction: column;
+    align-items: stretch;
+    & > p,
+    & > button {
+      flex: none;
+    }
+  }
+}
 @media (max-width: 599.98px) and (max-height: 700px) {
   [data-hearts-table] [data-table-felt][role="group"] {
     min-height: 12rem;
@@ -478,4 +512,14 @@
 }
 [data-hearts-table] button[data-card="JD"] [data-hearts-points] {
   color: var(--ui-color-success, var(--ui-color-tint));
+}
+
+[data-hearts-table] section[data-position="left"] > [data-seat-facts] + span {
+  left: 0;
+  translate: none;
+}
+[data-hearts-table] section[data-position="right"] > [data-seat-facts] + span {
+  left: auto;
+  right: 0;
+  translate: none;
 }

@@ -156,10 +156,20 @@ function MatchNotes(props: {
         </Phrase>{' '}
       </Show>
       <Phrase purpose="citation" testId="multiplayer-find-space">
-        <Trans>
-          The game opens in this space, where everyone can watch. Your opponent
-          plays from their own space.
-        </Trans>
+        <Show
+          when={props.match.find.players > 2}
+          fallback={
+            <Trans>
+              The game opens in this space, where everyone can watch. Your
+              opponent plays from their own space.
+            </Trans>
+          }
+        >
+          <Trans>
+            The game opens in this space, where everyone can watch. Other
+            players join from their own spaces.
+          </Trans>
+        </Show>
       </Phrase>
     </Narrative>
   );
@@ -191,7 +201,7 @@ function DockDenial(props: { readonly denial: DenialView }): JSX.Element {
   );
 }
 
-function DockOfflineLine(): JSX.Element {
+function DockOfflineLine(props: { readonly players: number }): JSX.Element {
   return (
     <Narrative
       purpose="turn"
@@ -199,7 +209,12 @@ function DockOfflineLine(): JSX.Element {
       update="event"
       testId="multiplayer-offline"
     >
-      <Trans>Connect to find an opponent.</Trans>
+      <Show
+        when={props.players > 2}
+        fallback={<Trans>Connect to find an opponent.</Trans>}
+      >
+        <Trans>Connect to find players.</Trans>
+      </Show>
     </Narrative>
   );
 }
@@ -244,7 +259,7 @@ function FindDock(props: { readonly match: FindProps }): JSX.Element {
             {(denial) => <DockDenial denial={denial()} />}
           </Show>
           <Show when={props.match.offline === true}>
-            <DockOfflineLine />
+            <DockOfflineLine players={props.match.find.players} />
           </Show>
         </>
       }

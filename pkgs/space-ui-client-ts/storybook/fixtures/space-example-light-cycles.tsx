@@ -7,6 +7,7 @@ import type { GameOptionFieldProps } from '@pkgs/game-ui-client-ts/game-option-f
 import type { GameSeatColor } from '@pkgs/game-ui-client-ts/game-seat-swatch';
 import type { AvatarSeatColor } from '@pkgs/ui-root-client-ts/avatar';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import type {
@@ -72,10 +73,16 @@ function settings(
 
 function Arena(props: { viewer: 0 | 1; riding: boolean }): JSX.Element {
   const id = 'space-light-cycles-help';
+  const session = useSpaceSessionStatus();
+  const steering = () => props.riding && !session?.readOnly;
   return (
     <>
       <VisuallyHidden id={id}>
-        {'Steer with the arrow keys or swipe on the arena.'}
+        {steering()
+          ? 'Steer with the arrow keys or swipe on the arena.'
+          : session?.paused
+            ? 'Play paused.'
+            : 'Watching the arena.'}
       </VisuallyHidden>
       <TrailArena
         width={40}
@@ -83,14 +90,15 @@ function Arena(props: { viewer: 0 | 1; riding: boolean }): JSX.Element {
         cells={paintCells(['4,22 4,10 14,10 14,6', '35,5 35,18 24,18 24,22'])}
         riders={[
           rider(0, [14, 5], 'up', {
-            controlSlot: props.viewer === 0 ? 0 : null,
+            controlSlot: steering() && props.viewer === 0 ? 0 : null,
           }),
           rider(1, [23, 22], 'left', {
-            controlSlot: props.viewer === 1 ? 0 : null,
+            controlSlot: steering() && props.viewer === 1 ? 0 : null,
           }),
         ]}
         crashes={[]}
-        enabled={props.riding}
+        enabled={steering()}
+        dimmed={session?.paused}
         heads="large"
         label="Light Cycles arena"
         instructionsId={id}

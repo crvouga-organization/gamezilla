@@ -59,17 +59,17 @@ export function DiagnosticsSection(
   const rows = useTroubleshootingRows(props);
   return (
     <Collection scope="topic" title={<Trans>Troubleshooting</Trans>}>
-      <For each={rows()}>
+      <For each={rows()} keyed={(row) => row.testid}>
         {(row) => (
           <Entry
             behavior="visit"
-            title={row.title}
-            description={row.caption}
-            value={row.value}
-            topic={row.topic}
-            href={row.href}
+            title={row().title}
+            description={row().caption}
+            value={row().value}
+            topic={row().topic}
+            href={row().href}
             navigate={props.onNavigate}
-            dataSet={{ testid: row.testid }}
+            dataSet={{ testid: row().testid }}
           />
         )}
       </For>

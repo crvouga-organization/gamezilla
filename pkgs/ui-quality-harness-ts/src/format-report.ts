@@ -1,4 +1,7 @@
-import type { RankedScreen, UiQualitySummary } from './report';
+import type {
+  RankedScreen,
+  UiQualitySummary,
+} from '@pkgs/experience-coverage-harness-ts/report';
 
 function fmtPct(value: number): string {
   return `${(value * 100).toFixed(1)}%`;

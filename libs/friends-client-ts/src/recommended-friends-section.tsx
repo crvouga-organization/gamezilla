@@ -20,7 +20,7 @@ import {
   Collection,
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
@@ -66,8 +66,8 @@ export function RecommendedFriendCard(props: {
   const moderation = useModeration();
   const name = () =>
     usernameLabel(moderation(), props.person.username, props.person.userId);
-  const why = (): string =>
-    props.person.reasons.map(label).find((reason) => reason !== '') ?? '';
+  const why = (): string | undefined =>
+    props.person.reasons.map(label).find((reason) => reason !== '');
   return (
     <Entry
       behavior="perform"
@@ -80,20 +80,15 @@ export function RecommendedFriendCard(props: {
         />
       }
       title={name() || props.person.userId}
-      description={
-        props.sent ? (
-          <FriendRequestSentTag />
-        ) : why() === '' ? undefined : (
-          <Phrase purpose="participant">{why()}</Phrase>
-        )
-      }
+      description={props.sent ? <FriendRequestSentTag /> : why()}
       run={props.onOpen}
       secondaryAction={
         <Show when={!props.sent}>
           <Action
             scope="item"
             purpose="alternative"
-            label={t`Add friend`}
+            name={t`Add friend`}
+            label={t`Add`}
             task="invite"
             run={props.onAdd}
             dataSet={{

@@ -1,53 +1,13 @@
 import { Resume } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Application } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { STORY_SIGNED_IN_IDENTITY } from './account-face-story.example';
+import { renderBar } from './app-bar-story.example';
 import { AppBarView } from './app-bar-view';
-import { AppHeaderGlobalMenuView } from './app-header-global-menu-view';
-import { ConnectionStatusIndicator } from './app-status-story.example';
 import {
   STORY_APP_TABS,
   STORY_LONG_APP_TABS,
   storyAppTabsWithUnread,
 } from './app-tabs-story.example';
-import type { ConnectionCause } from './connection-cause';
-import type { OfflineNetworkController } from './offline-network-controller';
-import { OfflinePreferenceProvider } from './offline-preference';
-import { WorkOfflineStatus } from './work-offline-status';
-
-function accountMenu() {
-  return (
-    <AppHeaderGlobalMenuView
-      identity={STORY_SIGNED_IN_IDENTITY}
-      connectivity="online"
-      onNavigate={fn()}
-    />
-  );
-}
-
-function offlineController(offline: boolean): OfflineNetworkController {
-  return {
-    isOffline: () => offline,
-    setOffline: fn(),
-    subscribe: () => () => undefined,
-    ready: () => Promise.resolve(),
-    persisted: () => Promise.resolve(),
-  };
-}
-
-function statusAndAccount(cause: ConnectionCause, workingOffline: boolean) {
-  return (
-    <OfflinePreferenceProvider controller={offlineController(workingOffline)}>
-      <Section purpose="bar">
-        <WorkOfflineStatus />
-        <ConnectionStatusIndicator cause={cause} />
-        {accountMenu()}
-      </Section>
-    </OfflinePreferenceProvider>
-  );
-}
 
 const meta = {
   id: 'screens-shell-app-bar',
@@ -61,22 +21,7 @@ const meta = {
     controls: { exclude: ['tabs'] },
   },
   args: { tabs: STORY_APP_TABS, pathname: '/', onSelect: fn() },
-  render: (args) => (
-    <Application
-      navigation={
-        <AppBarView
-          tabs={args.tabs}
-          pathname={args.pathname}
-          onSelect={args.onSelect}
-        />
-      }
-      status={null}
-      notifications={null}
-      account={accountMenu()}
-    >
-      {null}
-    </Application>
-  ),
+  render: (args) => renderBar(args),
 } satisfies Meta<typeof AppBarView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -158,52 +103,30 @@ export const KeyboardNavigation: Story = {
  * and nothing below it moves.
  */
 export const LiveSpace: Story = {
-  render: (args) => (
-    <Application
-      navigation={
-        <AppBarView
-          tabs={args.tabs}
-          pathname={args.pathname}
-          onSelect={args.onSelect}
-        />
-      }
-      status={null}
-      notifications={null}
-      account={accountMenu()}
-    >
+  render: (args) =>
+    renderBar(args, 'connected', () => (
       <Resume
         title="Chess"
         detail="your turn"
         label="Return to Chess, your turn"
         open={fn()}
       />
-    </Application>
-  ),
+    )),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      within(canvas.getByRole('banner')).getByRole('button', {
-        name: 'Return to Chess, your turn',
-      })
-    ).toBeVisible();
+    const banner = await canvas.findByRole('banner');
+    const resume = await within(banner).findByRole('button', {
+      name: 'Return to Chess, your turn',
+    });
+    await expect(resume).toBeVisible();
+    await expect(resume).toHaveAttribute('data-placement', 'bar');
   },
 };
 
 /** A space that lost touch: the light turns amber and the words say so. */
 export const LiveSpaceReconnecting: Story = {
-  render: (args) => (
-    <Application
-      navigation={
-        <AppBarView
-          tabs={args.tabs}
-          pathname={args.pathname}
-          onSelect={args.onSelect}
-        />
-      }
-      status={null}
-      notifications={null}
-      account={accountMenu()}
-    >
+  render: (args) =>
+    renderBar(args, 'connected', () => (
       <Resume
         title="Battleship"
         detail="reconnecting"
@@ -211,69 +134,49 @@ export const LiveSpaceReconnecting: Story = {
         label="Return to Battleship, reconnecting"
         open={fn()}
       />
-    </Application>
-  ),
+    )),
 };
 
 /** Work offline is on: a badge says so beside the device mark. */
 export const WorkingOffline: Story = {
-  render: (args) => (
-    <Application
-      navigation={
-        <AppBarView
-          tabs={args.tabs}
-          pathname={args.pathname}
-          onSelect={args.onSelect}
-        />
-      }
-      account={statusAndAccount('workingOffline', true)}
-      status={null}
-      notifications={null}
-    >
-      {null}
-    </Application>
-  ),
+  render: (args) => renderBar(args, 'workingOffline'),
 };
 
-/**
- * The device has no internet: the device mark appears beside the account,
- * named "On this device. Changes sync when connected."
- */
 export const DeviceOffline: Story = {
-  render: (args) => (
-    <Application
-      navigation={
-        <AppBarView
-          tabs={args.tabs}
-          pathname={args.pathname}
-          onSelect={args.onSelect}
-        />
-      }
-      account={statusAndAccount('deviceOffline', false)}
-      status={null}
-      notifications={null}
-    >
-      {null}
-    </Application>
-  ),
+  render: (args) => renderBar(args, 'deviceOffline'),
 };
 
-/** Online, but the server can't be reached: the same quiet device mark. */
 export const ServerUnreachable: Story = {
-  render: (args) => (
-    <Application
-      navigation={
-        <AppBarView
-          tabs={args.tabs}
-          pathname={args.pathname}
-          onSelect={args.onSelect}
-        />
-      }
-      account={statusAndAccount('unreachable', false)}
-      status={null}
-      notifications={null}
-    >
-      {null}
-    </Application>
-  ),
+  render: (args) => renderBar(args, 'unreachable'),
+};
+
+/** A crowded header still exposes full destination names to keyboard users. */
+export const ReconnectingWithLongLabels: Story = {
+  args: { tabs: STORY_LONG_APP_TABS },
+  render: (args) =>
+    renderBar(args, 'unreachable', () => (
+      <Resume
+        title="Friday evening chess tournament"
+        detail="reconnecting"
+        status="reconnecting"
+        label="Return to Friday evening chess tournament, reconnecting"
+        open={fn()}
+      />
+    )),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = canvas.getByRole('navigation', { name: 'Navigation' });
+    for (const tab of STORY_LONG_APP_TABS) {
+      await expect(
+        within(nav).getByRole('button', { name: tab.label })
+      ).toHaveAttribute('title', tab.label);
+    }
+    const banner = await canvas.findByRole('banner');
+    const resume = await within(banner).findByRole('button', {
+      name: /Return to Friday evening/,
+    });
+    await expect(nav.getBoundingClientRect().right).toBeLessThanOrEqual(
+      resume.getBoundingClientRect().left
+    );
+  },
 };

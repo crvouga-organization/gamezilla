@@ -25,11 +25,7 @@ import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import { wordTilesActions } from './word-tiles-actions';
-import {
-  assignBlank,
-  candidateProposal,
-  pressCell,
-} from './word-tiles-candidate';
+import { assignBlank, pressCell } from './word-tiles-candidate';
 import { createDraftCells, rackTiles } from './word-tiles-cells';
 import { challengeOffer } from './word-tiles-challenge';
 import { useMoveConfirmation } from './word-tiles-confirmation';
@@ -37,12 +33,7 @@ import { createWordTilesDraft, type WordTilesDraft } from './word-tiles-draft';
 import { suggestedPlacement, WordTilesDrill } from './word-tiles-drill';
 import { completedReplay, FinalScoring } from './word-tiles-final-scoring';
 import { playerName, WordTilesPreviewPanel } from './word-tiles-panels';
-import {
-  bonusLabels,
-  confirmMoves,
-  lastMove,
-  tilePoints,
-} from './word-tiles-preferences';
+import { bonusLabels, lastMove, tilePoints } from './word-tiles-preferences';
 import type { WordTilesPreview } from './word-tiles-preview';
 import { letterRules } from './word-tiles-turn';
 import { playedWords } from './word-tiles-word-history';
@@ -51,11 +42,11 @@ function seatCommands(props: {
   draft: WordTilesDraft;
   position: WordTilesPosition;
   cells: Accessor<readonly LetterCell[]>;
-  random: () => number;
+  commands: () => JSX.Element;
 }) {
   return {
     get commands() {
-      return <LocalActions draft={props.draft} random={props.random} />;
+      return <props.commands />;
     },
     get response() {
       return (
@@ -68,22 +59,6 @@ function seatCommands(props: {
     },
   };
 }
-function submitTypedCandidate(
-  draft: WordTilesDraft,
-  confirmMode: string
-): void {
-  const candidate = draft.candidate();
-  if (
-    confirmMode === 'all' ||
-    !draft.props.interactive ||
-    draft.submitting() ||
-    candidate.exchange !== null ||
-    !(draft.preview()?.playable ?? false)
-  )
-    return;
-  const proposal = candidateProposal(candidate);
-  if (proposal !== null) draft.submit(proposal);
-}
 
 function seatTurn(
   props: {
@@ -94,7 +69,7 @@ function seatTurn(
   cells: () => readonly LetterCell[]
 ) {
   const device = useSpaceSessionStatus();
-  const confirmMode = confirmMoves.use();
+  const local = createLocalActions(props);
   const tiles = createMemo(() =>
     rackTiles(props.draft.candidate(), props.draft.editable())
   );
@@ -106,7 +81,7 @@ function seatTurn(
       {
         cursor: props.draft.cursor,
         setCursor: props.draft.setCursor,
-        submit: () => submitTypedCandidate(props.draft, confirmMode()),
+        submit: local.submit,
       }
     )
   );
@@ -117,7 +92,7 @@ function seatTurn(
           draft: props.draft,
           position: props.position,
           cells,
-          random: props.random,
+          commands: local.Commands,
         });
   return createMemo(() =>
     props.draft.props.hand === null
@@ -440,41 +415,44 @@ function LexiconRecovery(props: { draft: WordTilesDraft }): JSX.Element {
   );
 }
 
-function LocalActions(props: {
+function tileBag(draft: WordTilesDraft) {
+  const position = draft.position();
+  return position === null ? null : unseenTiles(position, draft.props.hand);
+}
+
+function createLocalActions(props: {
   draft: WordTilesDraft;
   random: () => number;
-}): JSX.Element {
+}) {
   const [bagOpen, setBagOpen] = createSignal(false);
   const confirmation = useMoveConfirmation({
     testId: () => props.draft.props.testId,
     playSummary: () => props.draft.preview()?.message ?? '',
   });
-  const bag = createMemo(() => {
-    const position = props.draft.position();
-    return position === null
-      ? null
-      : unseenTiles(position, props.draft.props.hand);
-  });
-  return (
+  const bag = createMemo(() => tileBag(props.draft));
+  const actions = createMemo(() =>
+    wordTilesActions(props.draft, props.random, {
+      onOpenTileBag: () => setBagOpen(true),
+    })
+      .filter(
+        (action) =>
+          action.id !== 'submit' || props.draft.candidate().exchange === null
+      )
+      .map((action) => ({
+        id: action.id,
+        label: action.label,
+        testId: `${props.draft.props.testId}-${action.id}`,
+        onPress: confirmation.guard(action.id, action.run),
+        disabled: !action.enabled,
+      }))
+  );
+  const submit = () => {
+    const play = actions().find((action) => action.id === 'submit');
+    if (play && !play.disabled) play.onPress();
+  };
+  const Commands = () => (
     <>
-      <MoveChoices
-        testId={props.draft.props.testId}
-        actions={wordTilesActions(props.draft, props.random, {
-          onOpenTileBag: () => setBagOpen(true),
-        })
-          .filter(
-            (action) =>
-              action.id !== 'submit' ||
-              props.draft.candidate().exchange === null
-          )
-          .map((action) => ({
-            id: action.id,
-            label: action.label,
-            testId: `${props.draft.props.testId}-${action.id}`,
-            onPress: confirmation.guard(action.id, action.run),
-            disabled: !action.enabled,
-          }))}
-      />
+      <MoveChoices testId={props.draft.props.testId} actions={actions()} />
       <Show when={bagOpen() ? bag() : null}>
         {(summary) => (
           <TileBagDrawer
@@ -496,4 +474,5 @@ function LocalActions(props: {
       <confirmation.Dialog />
     </>
   );
+  return { submit, Commands };
 }

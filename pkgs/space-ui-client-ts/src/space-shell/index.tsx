@@ -356,54 +356,6 @@ function BarButton(props: BarButtonProps): JSX.Element {
   );
 }
 
-type ActivityFaceProps = {
-  activity: SpaceUpdate | null | undefined;
-  dataSet: ComponentDataSet;
-  onPress: () => void;
-};
-
-function WideActivityButton(props: ActivityFaceProps): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Button
-      title={t`Activity`}
-      aria-label={t`Space activity`}
-      size="sm"
-      icon={ActivityIcon}
-      intent="neutral"
-      variant="ghost"
-      onClick={props.onPress}
-      dataSet={props.dataSet}
-    />
-  );
-}
-
-function CompactActivityButton(props: ActivityFaceProps): JSX.Element {
-  const { t } = useLingui();
-  const cue = useUiCue();
-  const name = (): string =>
-    [t`Space activity`, props.activity?.text].filter(Boolean).join(': ');
-  return (
-    <button
-      type="button"
-      class={styles['activity']}
-      data-open={String(props.activity != null)}
-      data-tone={
-        props.activity ? activityTone(props.activity.event) : undefined
-      }
-      aria-label={name()}
-      title={t`Space activity`}
-      onClick={() => {
-        cue('press-secondary');
-        props.onPress();
-      }}
-      {...dataAttrs({ component: 'SpaceActivityButton', ...props.dataSet })}
-    >
-      <ActivityIcon size="lg" color="icon" />
-    </button>
-  );
-}
-
 function ActivityTold(props: {
   activity: SpaceUpdate | null | undefined;
 }): JSX.Element {
@@ -426,37 +378,58 @@ function ActivityTold(props: {
 }
 
 function ActivityButton(props: SpaceBarProps): JSX.Element {
+  const { t } = useLingui();
   const mode = useLayoutMode();
+  const label = () => t`Space activity`;
+  const dataSet = () =>
+    spaceDataSet({ action: 'activity' }, props.testIds?.activity);
   return (
     <Show when={props.onActivity} keyed>
-      {(press) => {
-        const face: ActivityFaceProps = {
-          get activity() {
-            return props.activity;
-          },
-          get dataSet() {
-            return spaceDataSet(
-              { action: 'activity' },
-              props.testIds?.activity
-            );
-          },
-          onPress: press,
-        };
-        return (
-          <span class={styles['activityPlace']}>
-            <Show
-              when={mode() === 'wide'}
-              fallback={<CompactActivityButton {...face} />}
-            >
-              <WideActivityButton {...face} />
-            </Show>
-            <ActivityTold activity={props.activity} />
-            <VisuallyHidden role="status" aria-live="polite">
-              {props.activity?.text}
-            </VisuallyHidden>
-          </span>
-        );
-      }}
+      {(press) => (
+        <span class={styles['activityPlace']}>
+          <Show
+            when={mode() === 'wide'}
+            fallback={
+              <IconButton
+                label={label()}
+                aria-label={[label(), props.activity?.text]
+                  .filter(Boolean)
+                  .join(': ')}
+                aria-haspopup="dialog"
+                size="lg"
+                tooltip="default"
+                tooltipPlacement="left"
+                onClick={press}
+                cue="press-secondary"
+                dataSet={{
+                  ...dataSet(),
+                  open: String(props.activity != null),
+                  ...(props.activity
+                    ? { tone: activityTone(props.activity.event) }
+                    : {}),
+                }}
+              >
+                <ActivityIcon size="lg" color="icon" />
+              </IconButton>
+            }
+          >
+            <Button
+              title={t`Activity`}
+              aria-label={label()}
+              size="sm"
+              icon={ActivityIcon}
+              intent="neutral"
+              variant="ghost"
+              onClick={press}
+              dataSet={dataSet()}
+            />
+          </Show>
+          <ActivityTold activity={props.activity} />
+          <VisuallyHidden role="status" aria-live="polite">
+            {props.activity?.text}
+          </VisuallyHidden>
+        </span>
+      )}
     </Show>
   );
 }

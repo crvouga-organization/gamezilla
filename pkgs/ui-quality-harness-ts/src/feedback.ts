@@ -1,3 +1,13 @@
+import type {
+  DecodedPromptBank,
+  ManifestDefectBank,
+  ManifestPromptBank,
+} from '@pkgs/experience-coverage-harness-ts/manifest';
+import {
+  decodeFloat32Base64,
+  l2Normalize,
+  UICLIP_LOGIT_SCALE,
+} from '@pkgs/experience-coverage-harness-ts/scoring';
 import type { SlidingWindowPlan } from '@pkgs/ui-quality-shared-ts/preprocess';
 import type {
   DefectFeedbackItem,
@@ -5,16 +15,6 @@ import type {
   HighlightedElement,
   PatchHotspot,
 } from '@pkgs/ui-quality-shared-ts/types';
-import type {
-  DecodedPromptBank,
-  ManifestDefectBank,
-  ManifestPromptBank,
-} from './manifest';
-import {
-  decodeFloat32Base64,
-  l2Normalize,
-  UICLIP_LOGIT_SCALE,
-} from './scoring';
 import { CLIP_DIMS } from './transformer-ops';
 
 export type {

@@ -199,6 +199,10 @@ function taken(board: NumberlinkDefinition, cell: Cell) {
 function invalidPair(tool: Tool, board: NumberlinkDefinition, cell: Cell) {
   return ['new', 'portal'].includes(tool) && taken(board, cell);
 }
+function missingPair(tool: Tool, board: NumberlinkDefinition) {
+  return (tool === 'lock' || tool === 'pair') && board.pairs.length === 0;
+}
+
 function needsAnchor(tool: Tool, first: number | undefined) {
   return first === undefined && ['new', 'wall', 'portal'].includes(tool);
 }
@@ -243,6 +247,7 @@ export function createTerrainTools(deps: TerrainToolDeps) {
   const place = (index: number) => {
     const current = board();
     if (!current) return;
+    if (missingPair(tool(), current)) return;
     if (tool() === 'pair') {
       placePair(index);
       return;
@@ -306,16 +311,16 @@ function toolHint(props: {
       return props.board.hex
         ? t`Cross each bridge with three straight paths.`
         : t`Cross each bridge with two straight paths.`;
+    if (missingPair(tool, props.board))
+      return t`No pairs yet. Choose New pair, then tap two free tiles.`;
     if (tool === 'lock') {
-      const label = props.selectedLabel ?? '1';
+      const label = props.selectedLabel;
       return t`Tap tiles in route order for pair ${label}. Tap a waypoint again to remove it.`;
     }
     if (tool === 'gate')
       return t`Tap an open tile to place a one-way gate, or tap an existing gate to rotate its arrow.`;
     if (tool === 'erase')
       return t`Tap a number to remove its pair, or a tile to erase its features and adjoining walls.`;
-    if (props.board.pairs.length === 0)
-      return t`No pairs yet. Choose New pair, then tap two free tiles.`;
     return t`Drag a number or tap it, then tap a free tile to move it.`;
   };
   return () => {

@@ -370,3 +370,25 @@ test('an account change retires the previous draft before the next save', async 
     expect(calls[0]?.args).toMatchObject({ city: 'Seattle' })
   );
 });
+
+test('saved coordinates can be removed on a device without location access', async () => {
+  const { calls } = await mountDetailsScreen({
+    ...blank,
+    latitude_micros: 4000000,
+    longitude_micros: 6000000,
+  });
+  const stop = await screen.findByRole('button', {
+    name: 'Stop using my location',
+  });
+  expect(screen.queryByTestId('profile-use-geolocation')).toBeNull();
+  fireEvent.click(stop);
+  flush();
+  expect(screen.getByTestId('profile-nearby-unsupported')).toBeTruthy();
+  fireEvent.click(screen.getByTestId('profile-details-save'));
+  await waitFor(() =>
+    expect(calls[0]?.args).toMatchObject({
+      latitudeMicros: null,
+      longitudeMicros: null,
+    })
+  );
+});

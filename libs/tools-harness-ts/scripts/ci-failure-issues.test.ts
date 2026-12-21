@@ -117,6 +117,9 @@ function runContext() {
       workflow_run: {
         id: 46357145523,
         run_attempt: 1,
+        run_number: 734,
+        event: 'push',
+        path: '.github/workflows/infra.yml',
         name: 'Infra · push',
         head_branch: 'main',
         head_repository: { full_name: 'owner/repo' },
@@ -243,6 +246,7 @@ test('completion reporting covers all important workflows without running failed
     'SLO Watch',
     'CI Watchdog',
     'Security Alerts',
+    'UI Quality',
   ]);
   expect(workflow.on.workflow_run.branches).toEqual(['main']);
   expect(ciFailureJob.if).toContain(
@@ -252,6 +256,34 @@ test('completion reporting covers all important workflows without running failed
     'github.event.workflow_run.head_repository.full_name == github.repository'
   );
   expect(script).not.toContain('exec(');
+});
+
+test('only trusted scheduled UI failures create one reproducible issue per workflow', async () => {
+  const report = reporter();
+  const { workflow, workflow_run: run } = report.context.payload;
+  workflow.name = 'UI Quality';
+  run.path = '.github/workflows/ui-quality.yml';
+  for (const event of ['pull_request', 'merge_group', 'workflow_dispatch']) {
+    run.event = event;
+    await report.run();
+  }
+  run.event = 'schedule';
+  run.head_repository.full_name = 'fork/repo';
+  await report.run();
+  expect(report.issues).toHaveLength(0);
+  run.head_repository.full_name = 'owner/repo';
+  await report.run();
+  await report.run();
+  expect(report.issues).toHaveLength(1);
+  expect(report.issues[0]?.body).toContain(
+    'experience:coverage --policy sweep --seed 734'
+  );
+  expect(report.issues[0]?.body).toContain('ui-quality-report-46357145523-1');
+  expect(report.comments).toHaveLength(0);
+  run.run_attempt++;
+  await report.run();
+  expect(report.issues).toHaveLength(1);
+  expect(report.comments[0]?.body).toContain('ui-quality-report-46357145523-2');
 });
 
 test('fork main failures cannot update the production workflow issue', async () => {

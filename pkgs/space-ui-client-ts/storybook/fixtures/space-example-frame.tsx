@@ -1,10 +1,12 @@
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {
   type SpaceScreenChrome,
   SpaceSessionStatusProvider,
 } from '../../src/space-shell/index';
+import { SPACE_EXAMPLE_HOST_NAME } from './space-example-people';
 import type { SpaceStoryViewpoint } from './space-story-viewpoint';
 
 function spaceStoryNeedsSession(viewpoint: SpaceStoryViewpoint): boolean {
@@ -24,7 +26,19 @@ export function SpaceStoryViewpointSession(props: {
         following={props.viewpoint.following}
         paused={props.viewpoint.paused}
         readOnly={props.viewpoint.readOnly}
-        content={null}
+        content={
+          <Show
+            when={
+              props.viewpoint.hostOffline &&
+              props.viewpoint.online &&
+              !props.viewpoint.runsRoom
+            }
+          >
+            <Alert cause="offline" dataSet={{ testid: 'space-host-offline' }}>
+              {`Host ${SPACE_EXAMPLE_HOST_NAME} is offline. Reconnecting automatically.`}
+            </Alert>
+          </Show>
+        }
       >
         {props.children}
       </SpaceSessionStatusProvider>

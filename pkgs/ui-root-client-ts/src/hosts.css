@@ -67,12 +67,8 @@
     display: none;
   }
 
-  .panelItem > .clickable:focus-visible {
-    outline-offset: -2px;
-  }
-
-  .tabRow > .clickable:focus-visible {
-    outline-offset: -2px;
+  :is(.panelItem, .tabRow) > .clickable:focus-visible {
+    outline-offset: calc(-1 * var(--ui-ring-edge));
   }
 
   .panelItem:first-child > .clickable {
@@ -146,13 +142,13 @@
     padding: 0;
     min-width: 0;
     white-space: pre-wrap;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
     word-break: normal;
     text-decoration: none;
-    font-family: var(--ui-font-sans);
-    font-size: var(--ui-font-size-base);
-    line-height: var(--ui-leading-base);
-    font-weight: var(--ui-font-weight-regular);
+    font-family: var(--ui-text-body-family);
+    font-size: var(--ui-text-body-size);
+    line-height: var(--ui-text-body-leading);
+    font-weight: var(--ui-text-body-weight);
     color: var(--ui-color-text);
   }
 
@@ -175,7 +171,7 @@
   }
 
   .textBody {
-    font-weight: var(--ui-font-weight-regular);
+    font-weight: var(--ui-text-body-weight);
   }
 
   .textRowTitle {
@@ -325,8 +321,8 @@
   }
 
   .clickable:focus-visible {
-    outline: 2px solid var(--ui-color-focus-ring);
-    outline-offset: 2px;
+    outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+    outline-offset: var(--ui-ring-edge);
   }
 
   .hitTarget::before {
@@ -360,6 +356,7 @@
   }
 
   .clickableTint:not(:disabled):active::after,
+  .clickableTint[data-pressed="true"]::after,
   .clickableTint[aria-busy="true"]::after {
     background: var(--ui-color-interactive-press);
   }
@@ -439,6 +436,7 @@
 
   .input {
     box-sizing: border-box;
+    min-width: 0;
     width: 100%;
     margin: 0;
     appearance: none;
@@ -447,7 +445,7 @@
     color: var(--ui-color-text);
     caret-color: var(--ui-color-text);
     background: var(--ui-finish-slot) var(--ui-color-surface-muted);
-    border: 1px solid var(--ui-color-field-outline);
+    border: var(--ui-ring-hairline) solid var(--ui-color-outline);
     border-radius: var(--ui-radius-control);
     transition: border-color var(--ui-duration-fast) var(--ui-easing-standard);
   }
@@ -470,8 +468,8 @@
 
   .input:focus-visible {
     border-color: var(--ui-color-focus-ring);
-    outline: 1px solid var(--ui-color-focus-ring);
-    outline-offset: 0;
+    outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
+    outline-offset: var(--ui-ring-edge);
   }
 
   .inputEmbedded {
@@ -479,16 +477,13 @@
   }
 
   .inputEmbedded:focus-visible {
-    outline-width: 2px;
+    outline-offset: calc(-1 * var(--ui-ring-edge));
   }
 
   .inputError,
+  .inputError:focus-visible,
   .inputError:hover:not(:focus-visible):not(:disabled) {
     border-color: var(--ui-color-destructive);
-  }
-  .inputError:focus-visible {
-    border-color: var(--ui-color-destructive);
-    outline-color: var(--ui-color-destructive);
   }
 
   @media (prefers-reduced-motion: reduce) {

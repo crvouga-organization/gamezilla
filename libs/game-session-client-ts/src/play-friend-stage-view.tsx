@@ -5,22 +5,18 @@ import {
   TurnActions,
 } from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Perspective } from '@pkgs/space-ui-client-ts/visit';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
-import { FrameGameMenu, useBarFacts } from './game-frame-commands-view';
+import { Show } from 'solid-js';
 import {
-  FrameDrawOfferLine,
-  FrameStageConditionLine,
-  FrameStatusView,
-  frameStageHeldUp,
-} from './game-frame-status-view';
-import { FrameUndoActions, FrameUndoRequestLine } from './game-frame-undo-view';
-import type { FramePlaySeat } from './game-frame-view-types';
+  FrameGameMenu,
+  FramePlayMenu,
+  useBarFacts,
+} from './game-frame-commands-view';
+import { FramePlayLine } from './game-frame-play-line';
+import { FrameUndoActions } from './game-frame-undo-view';
 import {
   FrameFacts,
   GameSessionBoardLayout,
@@ -28,38 +24,6 @@ import {
 import type { FramePlayProps } from './game-session-screen-view';
 
 type Props = FramePlayProps;
-
-function sharesBoard(props: Props): boolean {
-  return (
-    props.record?.turns !== false &&
-    [props.table.near, ...props.table.others].some(
-      (seat) => seat?.holder.kind === 'local'
-    )
-  );
-}
-
-function moverName(props: Props): string | null {
-  const seats = [props.table.near, ...props.table.others].filter(
-    (seat): seat is FramePlaySeat => seat !== null && seat.deciding
-  );
-  return seats.length === 1 ? (seats[0]?.plainName ?? null) : null;
-}
-
-function PlayLine(props: { readonly session: Props }): JSX.Element {
-  const status = (): Props['status'] => {
-    const line = props.session.status;
-    if (!line?.plainTurn || sharesBoard(props.session)) return line;
-    if (line.actor === 'viewer') return { ...line, description: t`Your turn.` };
-    const name = moverName(props.session);
-    return name === null ? line : { ...line, description: t`${name} to move.` };
-  };
-  return (
-    <FrameStatusView
-      status={status()}
-      context={props.session.record?.turns === false ? 'real-time' : 'play'}
-    />
-  );
-}
 
 export function commandsOffered(props: Props): boolean {
   return (
@@ -185,28 +149,11 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
           run={() => props.session.onChoose({ operation: 'reject' })}
         />
       </Show>
-      <Show
-        when={commandsOffered(props.session) || bar.spent()}
-        fallback={
-          props.session.viewerSide === null ? (
-            <Perspective viewer="spectator" />
-          ) : (
-            <Perspective
-              viewer="player"
-              reversible={props.session.canFlip === true}
-            />
-          )
-        }
-      >
-        <FrameGameMenu session={props.session} facts={bar.facts()} />
-      </Show>
-      <Show
-        when={
-          props.session.viewerSide === null && commandsOffered(props.session)
-        }
-      >
-        <Perspective viewer="spectator" />
-      </Show>
+      <FramePlayMenu
+        session={props.session}
+        offered={commandsOffered(props.session)}
+        bar={bar}
+      />
       <HeldActions session={props.session} />
       <GameResponse
         facts={bar.facts()}
@@ -215,74 +162,6 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
         resign={() => props.session.onConfirm('resign')}
       />
     </TurnActions>
-  );
-}
-
-function WatchingBoardLine(props: {
-  readonly status: Props['status'];
-}): JSX.Element {
-  return (
-    <Show
-      when={props.status?.description}
-      fallback={<Trans>You're watching. Moves appear as they're played.</Trans>}
-    >
-      {(description) => <>{description()}</>}
-    </Show>
-  );
-}
-
-function StageStatusLine(props: { readonly session: Props }): JSX.Element {
-  const pendingUndo = () => {
-    const undo = props.session.play.undo;
-    return undo?.action === 'request' ? null : undo;
-  };
-  return (
-    <Switch fallback={<PlayLine session={props.session} />}>
-      <Match
-        when={
-          props.session.phase === 'active' && props.session.viewerSide === null
-        }
-      >
-        <Narrative
-          purpose="guidance"
-          meaning="inactive"
-          testId="game-session-watching"
-        >
-          <Show
-            when={props.session.status?.plainTurn ? props.session.status : null}
-            fallback={<WatchingBoardLine status={props.session.status} />}
-          >
-            {(line) => (
-              <Show
-                when={
-                  sharesBoard(props.session) ? null : moverName(props.session)
-                }
-                fallback={<Trans>You're watching. {line().description}</Trans>}
-              >
-                {(name) => <Trans>You're watching. {name()} to move.</Trans>}
-              </Show>
-            )}
-          </Show>
-        </Narrative>
-      </Match>
-      <Match when={frameStageHeldUp(props.session)}>
-        <FrameStageConditionLine
-          stopped={props.session.stopped}
-          connection={props.session.connection}
-          play={props.session.play}
-          people={props.session.people}
-        />
-      </Match>
-      <Match when={pendingUndo()}>
-        {(undo) => <FrameUndoRequestLine undo={undo()} />}
-      </Match>
-      <Match when={props.session.play.drawOffered}>
-        <FrameDrawOfferLine
-          play={props.session.play}
-          people={props.session.people}
-        />
-      </Match>
-    </Switch>
   );
 }
 
@@ -298,7 +177,7 @@ export function PlayFriendStagePlace(props: {
           watchers={props.session.watchers}
         />
       }
-      statusLine={<StageStatusLine session={props.session} />}
+      statusLine={<FramePlayLine session={props.session} />}
       actions={<PlayActions session={props.session} />}
     />
   );

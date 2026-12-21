@@ -214,3 +214,20 @@ test('playing a word is only guarded when every move is confirmed', async () => 
   expect(all.actions).toEqual(['play:g8=11.h8=0.i8=82']);
   all.view.unmount();
 });
+
+test('Enter on a typed word opens the same confirmation as Play word', async () => {
+  const { view, actions } = await board({ 'confirm-moves': 'all' }, START);
+  try {
+    const cell = view.getByTestId('wt-cell-g8');
+    for (const key of ['c', 'a', 't', 'Enter'])
+      fireEvent.keyDown(cell, { key });
+    expect(actions).toEqual([]);
+    fireEvent.click(view.getByTestId('wt-confirm-no'));
+    expect(actions).toEqual([]);
+    fireEvent.keyDown(cell, { key: 'Enter' });
+    fireEvent.click(view.getByTestId('wt-confirm-yes'));
+    expect(actions).toEqual(['play:g8=11.h8=0.i8=82']);
+  } finally {
+    view.unmount();
+  }
+});

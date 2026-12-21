@@ -196,7 +196,8 @@ export function StorySuggestions(): JSX.Element {
                   scope="item"
                   purpose="alternative"
                   task="invite"
-                  label="Add friend"
+                  name="Add friend"
+                  label="Add"
                   run={() => undefined}
                 />
               }

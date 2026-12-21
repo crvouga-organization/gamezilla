@@ -9,10 +9,12 @@ const FOCUSABLE_SELECTOR = [
 ].join(',');
 
 function isVisible(el: HTMLElement): boolean {
-  if (el.hidden) return false;
-  if (el.getAttribute('aria-hidden') === 'true') return false;
-  if (el.closest('[inert]') !== null) return false;
-  return true;
+  if (el.tabIndex < 0 || el.matches(':disabled')) return false;
+  if (el.closest('[inert], [hidden], [aria-hidden="true"]')) return false;
+  return (
+    typeof el.checkVisibility !== 'function' ||
+    el.checkVisibility({ visibilityProperty: true })
+  );
 }
 
 export function collectTabbable(root: HTMLElement): HTMLElement[] {

@@ -310,6 +310,36 @@ async function runSokobanAndQuickActionScenarios(
   await runSokobanBackWalkthrough(ctx);
 }
 
+async function visitGames({ page }: MeasureContext, visits: number) {
+  for (let i = 0; i < visits; i++) {
+    await clickTestId(
+      page,
+      i % 2 === 0 ? 'game-menu-chess' : 'game-menu-connect-four'
+    );
+    await waitVisible(byTestId(page, 'game-choices'));
+    await clickTestId(page, 'nav-back');
+    await waitVisible(byTestId(page, 'game-menu-chess'));
+  }
+}
+
+async function retained({ page, cdp }: MeasureContext) {
+  await waitSettled(page, 6);
+  await cdp.send('HeapProfiler.collectGarbage');
+  const { usedSize } = await cdp.send('Runtime.getHeapUsage');
+  const { nodes } = await cdp.send('Memory.getDOMCounters');
+  return { bytes: usedSize, nodes };
+}
+
+async function measureRetention(ctx: MeasureContext) {
+  const before = await retained(ctx);
+  await visitGames(ctx, 20);
+  const after = await retained(ctx);
+  return {
+    bytes: after.bytes - before.bytes,
+    nodes: after.nodes - before.nodes,
+  };
+}
+
 async function runSpaceStressAndResizeScenarios(
   ctx: MeasureContext
 ): Promise<void> {
@@ -317,17 +347,7 @@ async function runSpaceStressAndResizeScenarios(
   await measureInteraction(ctx, {
     id: 'stress:space-game-back-forth-4x',
     category: 'stress',
-    act: async () => {
-      for (let i = 0; i < 4; i++) {
-        await clickTestId(
-          page,
-          i % 2 === 0 ? 'game-menu-chess' : 'game-menu-connect-four'
-        );
-        await waitVisible(byTestId(page, 'game-choices'));
-        await clickTestId(page, 'nav-back');
-        await waitVisible(byTestId(page, 'game-menu-chess'));
-      }
-    },
+    act: () => visitGames(ctx, 4),
     waitReady: () => waitVisible(byTestId(page, 'game-menu-chess')),
   });
   const initialSize = page.viewportSize() ?? { width: 390, height: 844 };
@@ -378,7 +398,7 @@ async function runSpaceMinimizeAndReopenScenarios(
   }
 }
 
-export async function runSpaceScenarios(ctx: MeasureContext): Promise<void> {
+export async function runSpaceScenarios(ctx: MeasureContext) {
   const { page } = ctx;
   await measureInteraction(ctx, {
     id: 'space:new-space',
@@ -396,5 +416,7 @@ export async function runSpaceScenarios(ctx: MeasureContext): Promise<void> {
   await runChessDeepScenarios(ctx);
   await runSokobanAndQuickActionScenarios(ctx);
   await runSpaceStressAndResizeScenarios(ctx);
+  const retention = await measureRetention(ctx);
   await runSpaceMinimizeAndReopenScenarios(ctx);
+  return retention;
 }

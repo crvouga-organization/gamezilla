@@ -1,26 +1,30 @@
 import { StoryPuzzleBuilder } from '@libs/game-puzzle-client-ts/content-builder-story.example';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { createSignal } from 'solid-js';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { NumberlinkEditorView } from './numberlink-editor';
 import { initialNumberlinkDefinition } from './numberlink-editor-actions';
+import { numberlinkGameClient } from './numberlink-game-client';
 import { FIVE_BY_FIVE } from './numberlink-player.example';
 import type { NumberlinkEditorInputs } from './use-numberlink-editor';
 
-function renderInBuilder(args: NumberlinkEditorInputs) {
+function renderInBuilder(args: NumberlinkEditorInputs, live = false) {
+  const [definition, setDefinition] = createSignal(() => args.definition);
+  const authoring = numberlinkGameClient.puzzleContent.authoring;
   return (
     <StoryPuzzleBuilder
-      title="Five pairs"
+      title="Numberlink drawing"
       description="Join every pair without crossing a path."
       difficulty="Medium"
-      definition={args.definition}
+      definition={definition()}
       disabled={args.disabled}
+      playable={authoring?.readable?.(definition())}
       stage={
         <NumberlinkEditorView
-          definition={args.definition}
+          definition={definition()}
           disabled={args.disabled}
-          onChange={args.onChange}
+          onChange={live ? setDefinition : args.onChange}
           onChooseCopy={args.onChooseCopy}
           createId={args.createId}
         />
@@ -72,27 +76,7 @@ export const FiveByFive: Story = {
 /** Editing feeds accepted placements back into the real builder stage. */
 export const EditEndpoints: Story = {
   ...FiveByFive,
-  render: (args) => {
-    const [definition, setDefinition] = createSignal(args.definition);
-    return (
-      <StoryPuzzleBuilder
-        title="Five pairs"
-        description="Join every pair without crossing a path."
-        difficulty="Medium"
-        definition={definition()}
-        disabled={args.disabled}
-        stage={
-          <NumberlinkEditorView
-            disabled={args.disabled}
-            onChooseCopy={args.onChooseCopy}
-            createId={args.createId}
-            definition={definition()}
-            onChange={setDefinition}
-          />
-        }
-      />
-    );
-  },
+  render: (args) => renderInBuilder(args, true),
 };
 
 /** The selected endpoint stays identifiable independently of focus and pair color. */
@@ -122,6 +106,17 @@ export const NoPairs: Story = {
     await expect(canvas.getByTestId('numberlink-tool-hint')).toHaveTextContent(
       'Choose two free tiles for the new pair.'
     );
+    await expect(
+      canvas.getByTestId('content-author-board-unplayable')
+    ).toHaveTextContent('Fix the board');
+    await expect(canvas.queryByRole('button', { name: 'Playtest' })).toBeNull();
+    await userEvent.click(
+      canvas.getByRole('radio', { name: 'Color waypoint' })
+    );
+    await expect(canvas.getByTestId('numberlink-tool-hint')).toHaveTextContent(
+      'No pairs yet.'
+    );
+    await userEvent.click(canvas.getByRole('radio', { name: 'New pair' }));
   },
 };
 
@@ -168,11 +163,16 @@ export const ConfirmRemovePair: Story = {
 };
 
 async function openBoardOptions(canvasElement: HTMLElement): Promise<void> {
-  const toggle = await within(canvasElement).findByTestId(
-    'numberlink-options-toggle'
-  );
+  const canvas = within(canvasElement);
+  const toggle = await canvas.findByTestId('numberlink-options-toggle');
   if (toggle.getAttribute('aria-expanded') !== 'true')
     await userEvent.click(toggle);
+  const hexagons = await canvas.findByRole('radio', { name: 'Hexagons' });
+  await waitFor(() => expect(hexagons).toBeVisible());
+  canvas.getByTestId('numberlink-options').scrollIntoView({
+    block: 'nearest',
+    behavior: 'instant',
+  });
 }
 
 /** Clearing every endpoint asks first, naming what it changes. */
@@ -202,9 +202,6 @@ export const BoardOptions: Story = {
     const canvas = within(canvasElement);
     await openBoardOptions(canvasElement);
     await expect(
-      await canvas.findByRole('radio', { name: 'Hexagons' })
-    ).toBeVisible();
-    await expect(
       canvas.getByRole('button', { name: 'Clear endpoints' })
     ).toBeEnabled();
   },
@@ -215,9 +212,13 @@ export const NewPairFirstTile: Story = {
   ...EditEndpoints,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('radio', { name: 'New pair' })
+    await userEvent.click(await canvas.findByRole('radio', { name: 'Cutout' }));
+    await activate(canvas.getByTestId('numberlink-board-cell-0'));
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'Choose an empty cell'
     );
+    await userEvent.click(canvas.getByRole('radio', { name: 'New pair' }));
+    await expect(canvas.queryByRole('alert')).toBeNull();
     await activate(canvas.getByTestId('numberlink-board-cell-1'));
     await expect(canvas.getByTestId('numberlink-tool-hint')).toHaveTextContent(
       'Choose its partner or tap again to cancel.'

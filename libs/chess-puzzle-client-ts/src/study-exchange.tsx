@@ -102,6 +102,7 @@ export function StudyFen(props: FenProps): JSX.Element {
     <Section purpose="form">
       <Action
         purpose="support"
+        expanded={expanded()}
         label={expanded() ? t`Hide FEN` : t`Share or import FEN`}
         run={() => setExpanded((v) => !v)}
       />
@@ -377,6 +378,7 @@ export function StudyPgn(props: PgnProps): JSX.Element {
     <Section purpose="form">
       <Action
         purpose="support"
+        expanded={expanded()}
         label={expanded() ? t`Hide PGN` : t`Import or export PGN`}
         run={() => setExpanded((v) => !v)}
       />

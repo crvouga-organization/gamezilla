@@ -13,6 +13,7 @@ const COMPATIBILITY_FLAGS = [
 const NODE_BUILTIN_NAMESPACE = 'node-built-in-modules';
 const UNENV_ALIAS_NAMESPACE = 'required-unenv-alias';
 const UNENV_GLOBAL_NAMESPACE = 'unenv-global';
+const WORKER_PG_NAMESPACE = 'worker-pg-client';
 
 type UnenvModule = string | readonly [string, string];
 
@@ -38,7 +39,11 @@ type OnResolveResult = {
 
 type OnLoadArgs = { readonly path: string };
 
-type OnLoadResult = { readonly contents: string; readonly loader: 'js' };
+type OnLoadResult = {
+  readonly contents: string;
+  readonly loader: 'js';
+  readonly resolveDir?: string;
+};
 
 type PluginBuild = {
   initialOptions: { inject?: string[] };
@@ -369,6 +374,9 @@ function resolvePackage(args: OnResolveArgs): OnResolveResult | undefined {
   if (isBuiltin(args.path)) {
     return { path: nodeSpecifier(args.path), external: true };
   }
+  if (args.path === 'pg') {
+    return { path: args.resolveDir, namespace: WORKER_PG_NAMESPACE };
+  }
   if (OPTIONAL_EXTERNAL_PACKAGES.has(args.path)) {
     return { path: args.path, external: true };
   }
@@ -380,6 +388,15 @@ export function packageResolvePlugin(): WorkerModulePlugin {
     name: 'worker-package-resolve',
     setup(build) {
       build.onResolve({ filter: /.*/ }, (args) => resolvePackage(args));
+      build.onLoad(
+        { filter: /.*/, namespace: WORKER_PG_NAMESPACE },
+        (args) => ({
+          contents:
+            "import Client from 'pg/lib/client';\nexport { Client };\nexport const Pool = undefined;\n",
+          loader: 'js',
+          resolveDir: args.path,
+        })
+      );
     },
   };
 }

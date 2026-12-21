@@ -1,6 +1,13 @@
 // @io-wall-ok filesystem network
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { executionId, files } from '@pkgs/experience-harness-ts/artifacts';
 import { compare } from '@pkgs/experience-harness-ts/compare';
@@ -14,6 +21,7 @@ import {
   type Scenario,
 } from '@pkgs/experience-harness-ts/contracts';
 import { coverage } from '@pkgs/experience-harness-ts/coverage';
+import { screenReport } from '@pkgs/experience-harness-ts/screen-report';
 import { version } from '@pkgs/experience-harness-ts/version';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
@@ -173,6 +181,100 @@ async function artifact(lib: Library, key: string, request: Request) {
     },
   });
 }
+const evidence = join(root, '.cache/experience-coverage');
+const reportPath = join(evidence, 'report.json');
+const pngSignature = Buffer.from('89504e470d0a1a0a', 'hex');
+
+function localFile(path: string) {
+  return (
+    existsSync(path) && realpathSync(path) === path && statSync(path).isFile()
+  );
+}
+
+function readPng(digest: string) {
+  const file = join(evidence, 'images', digest + '.png');
+  if (!localFile(file)) return undefined;
+  const bytes = readFileSync(file);
+  if (
+    !bytes.subarray(0, 8).equals(pngSignature) ||
+    new Bun.CryptoHasher('sha256').update(bytes).digest('hex') !==
+      digest.toLowerCase()
+  )
+    return undefined;
+  return bytes;
+}
+
+function screenImage(digest: string) {
+  const bytes = readPng(digest);
+  if (!bytes) return missing();
+  return new Response(bytes, {
+    headers: {
+      'Content-Type': 'image/png',
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'private, immutable, max-age=31536000',
+    },
+  });
+}
+
+function readScreenReport() {
+  const data = screenReport.parse(JSON.parse(readFileSync(reportPath, 'utf8')));
+  const allowed = new Set<string>();
+  const rejected = new Set<string>();
+  function valid(digest: string) {
+    if (!allowed.has(digest) && !rejected.has(digest)) {
+      if (readPng(digest)) allowed.add(digest);
+      else rejected.add(digest);
+    }
+    return allowed.has(digest);
+  }
+  for (const row of data.rows) {
+    if (row.image && !valid(row.image)) delete row.image;
+    if (row.previousImage && !valid(row.previousImage))
+      delete row.previousImage;
+    if (row.status === 'pass' && !row.image) {
+      row.status = 'unverified';
+      row.reason =
+        'Pass reported without an available screenshot. ' + row.reason;
+    }
+  }
+  return { data, allowed };
+}
+
+function screenDigest(path: string) {
+  return (
+    /^\/experience-coverage\/images\/([a-f0-9]{64})\.png$/i.exec(path)?.[1] ??
+    ''
+  );
+}
+function screenEvidence() {
+  let stamp = '';
+  let images = new Set<string>();
+  return function serve(path: string) {
+    const reportRequest = path === '/experience-coverage/report.json';
+    const digest = screenDigest(path);
+    if (!reportRequest && !digest) return missing();
+    try {
+      if (!localFile(reportPath)) return missing();
+      const { ino, mtimeNs, size } = statSync(reportPath, { bigint: true });
+      const current = [ino, mtimeNs, size].join('/');
+      if (reportRequest || stamp !== current) {
+        const { data, allowed } = readScreenReport();
+        images = allowed;
+        stamp = current;
+        if (reportRequest)
+          return Response.json(data, {
+            headers: { 'Cache-Control': 'no-store' },
+          });
+      }
+      if (!images.has(digest)) return missing();
+      return screenImage(digest);
+    } catch {
+      return reportRequest
+        ? new Response('Invalid screen report', { status: 422 })
+        : missing();
+    }
+  };
+}
 function read(lib: Library, url: URL, req: Request) {
   const path = url.pathname;
   if (path === '/library')
@@ -192,6 +294,7 @@ function read(lib: Library, url: URL, req: Request) {
 }
 export function review(specs: Scenario[], port = 4318) {
   let lib = readLibrary(specs);
+  const screens = screenEvidence();
   const origins = new Set([
     'http://127.0.0.1:' + port,
     'http://localhost:' + port,
@@ -218,6 +321,8 @@ export function review(specs: Scenario[], port = 4318) {
         }
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return missing();
+      if (url.pathname.startsWith('/experience-coverage/'))
+        return screens(url.pathname);
       if (url.pathname === '/library') lib = readLibrary(specs);
       return read(lib, url, req);
     },

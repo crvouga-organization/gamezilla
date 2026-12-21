@@ -15,18 +15,12 @@
   padding-top: var(--ui-space-5);
 }
 @container game-column (min-width: 880px) {
-  .setupSplit {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: var(--ui-space-8);
-  }
   .setupAside {
     border-top: 0;
     padding-top: 0;
-    border-left: 1px solid var(--ui-color-border);
-    padding-left: var(--ui-space-8);
+    border-inline-start: 1px solid var(--ui-color-border);
+    padding-inline-start: var(--ui-space-8);
   }
-}
-@container game-column (min-width: 880px) {
   section:has(> .setupSplit) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -132,6 +126,7 @@
 .choiceTitle,
 .choiceDetail {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .legend {
   min-width: 0;

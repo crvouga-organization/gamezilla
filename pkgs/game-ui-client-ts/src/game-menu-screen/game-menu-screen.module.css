@@ -24,6 +24,7 @@
   gap: var(--ui-space-2);
 }
 .item {
+  container-type: inline-size;
   gap: var(--ui-space-2);
   display: flex;
   min-width: 0;
@@ -98,5 +99,20 @@
   .tile {
     gap: var(--ui-space-3);
     padding-inline: var(--ui-space-4);
+  }
+}
+@container (width < 21rem) {
+  .tile {
+    gap: var(--ui-space-2);
+    padding-inline: var(--ui-space-2);
+  }
+}
+@container (width < 19rem) {
+  .tile > img {
+    width: 2rem;
+    height: 2rem;
+  }
+  .words > :global(.textHeading) {
+    font-size: var(--ui-text-body-strong-size);
   }
 }

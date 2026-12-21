@@ -30,7 +30,8 @@ export function PrivacyScreen(): JSX.Element {
   const exportChoice = useExportChoice(privacy.row);
   const download = useExportDownload(
     privacy.row,
-    () => params()['accountId'] ?? myId()
+    () => params()['accountId'] ?? myId(),
+    exportChoice.phase
   );
   const deletion = useAccountDeletion();
   const deletionDenial = useOptionalDenialView(

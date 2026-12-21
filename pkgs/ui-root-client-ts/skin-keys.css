@@ -190,9 +190,22 @@
     padding-right: var(--ui-space-xl);
   }
 
+  .btn[data-variant="outline"]:enabled {
+    border-color: currentColor;
+  }
+
+  .btn[aria-pressed="true"] .controlLabel {
+    text-decoration: underline;
+    text-decoration-thickness: var(--ui-ring-edge);
+    text-underline-offset: var(--ui-space-1);
+  }
+
   .btn[data-face="primary-outline"] {
     background-color: var(--ui-color-tint-subtle);
-    color: var(--ui-color-tint);
+    color: var(--ui-color-on-primary-soft);
+    --ui-on-fg: var(--ui-color-on-primary-soft);
+    --ui-on-icon: var(--ui-color-on-primary-soft);
+    --ui-on-fg-muted: var(--ui-color-on-primary-soft);
   }
 
   .btn[data-face="reward-outline"] {
@@ -203,14 +216,15 @@
     background-color: var(--ui-color-destructive-surface);
   }
 
-  .btn[data-face="neutral-outline"] {
-    --ui-lip: var(--ui-color-secondary-lip);
-    background-color: var(--ui-color-surface-overlay);
-    box-shadow: var(--ui-elev-button);
+  .btn[data-face="neutral-outline"]:enabled {
+    border-color: var(--ui-color-outline);
   }
 
-  .btn[data-face$="-outline"][data-pressed="true"],
-  .btn[data-face$="-outline"]:enabled:active {
+  .btn[data-face="neutral-outline"] {
+    background-color: var(--ui-color-surface-overlay);
+  }
+
+  .btn[data-variant="outline"]:enabled:is(:active, [data-pressed="true"]) {
     border-color: var(--ui-color-focus-ring);
   }
 

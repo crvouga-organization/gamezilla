@@ -1,7 +1,5 @@
-// @io-wall-ok filesystem network process
-import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { resolve, sep } from 'node:path';
+// @io-wall-ok filesystem
+import { resolve } from 'node:path';
 import type { ActFailure } from '@pkgs/a11y-shared-ts/act-rule';
 import {
   type ProbePoint,
@@ -19,16 +17,13 @@ import {
 } from '@pkgs/ui-quality-shared-ts/browser-probes';
 import type { RuntimeSignals } from '@pkgs/ui-quality-shared-ts/types';
 import {
-  CHROME_FOR_TESTING_TOOL,
-  chromeForTestingBinary,
-} from '@pkgs/ui-testing-bun-webview-server-ts/chrome-for-testing';
-import {
   type Browser,
   type BrowserContext,
   type CDPSession,
   chromium,
   type Page,
 } from '@playwright/test';
+import { resolveChromeBinary } from './chrome';
 
 const READY_TIMEOUT_MS = 15_000;
 const PAGE_RECYCLE_INTERVAL = 150;
@@ -56,9 +51,8 @@ export type WorkerPageHandle = {
   readonly pageErrors: string[];
   readonly consoleErrors: string[];
   readonly failedRequests: FailedRequestEntry[];
-  loaded: boolean;
+  readonly visited: Set<string>;
   fontsReady: boolean;
-  currentStoryId: string | null;
   handled: number;
 };
 
@@ -83,56 +77,8 @@ export async function buildAuditTreeInitScript(): Promise<string> {
   return output.text();
 }
 
-export function resolveChromeBinary(overridePath?: string): string | undefined {
-  if (overridePath && existsSync(overridePath)) return overridePath;
-  const selected = spawnSync('mise', ['where', CHROME_FOR_TESTING_TOOL], {
-    encoding: 'utf8',
-  });
-  const directory = selected.stdout?.trim();
-  if (selected.status !== 0 || !directory) return undefined;
-  const executable = chromeForTestingBinary(directory);
-  return existsSync(executable) ? executable : undefined;
-}
-
-export function startStaticStorybook(storybookDir: string): {
-  readonly baseUrl: string;
-  readonly stop: () => void;
-} {
-  const root = resolve(storybookDir);
-  const server = Bun.serve({
-    hostname: '127.0.0.1',
-    port: 0,
-    async fetch(request) {
-      const pathname = decodeURIComponent(new URL(request.url).pathname);
-      const target = resolve(root, `.${pathname}`);
-      if (target !== root && !target.startsWith(`${root}${sep}`)) {
-        return new Response('Forbidden', { status: 403 });
-      }
-      const file = Bun.file(
-        target === root ? resolve(root, 'index.html') : target
-      );
-      if (!(await file.exists()))
-        return new Response('Not found', { status: 404 });
-      const immutable =
-        pathname.startsWith('/assets/') ||
-        pathname.startsWith('/sb-common-assets/');
-      return new Response(file, {
-        headers: {
-          'Cache-Control': immutable
-            ? 'public, max-age=31536000, immutable'
-            : 'no-cache',
-        },
-      });
-    },
-  });
-  return {
-    baseUrl: `http://127.0.0.1:${String(server.port)}`,
-    stop: () => {
-      server.stop(true);
-    },
-  };
-}
-
+export { resolveChromeBinary } from './chrome';
+export { startStaticStorybook } from './static-storybook';
 export async function launchPinnedBrowser(
   overridePath?: string
 ): Promise<Browser> {
@@ -245,9 +191,8 @@ export async function openWorkerPage(
     pageErrors,
     consoleErrors,
     failedRequests,
-    loaded: false,
+    visited: new Set(),
     fontsReady: false,
-    currentStoryId: null,
     handled: 0,
   };
 }
@@ -303,18 +248,28 @@ export function storyReadinessInPage(storyId: string): StoryReadiness {
     };
   if (!root.childElementCount && !root.textContent?.trim())
     return { error: `Empty Storybook root for ${storyId}` };
-  return { error: null };
+  function readyMirrors(): StoryReadiness {
+    const mirrors = document.querySelectorAll<HTMLIFrameElement>(
+      '[data-component="ScreenMirror"] iframe'
+    );
+    return Array.from(mirrors).every(
+      (frame) =>
+        frame.contentDocument?.documentElement.style.visibility === 'visible'
+    )
+      ? { error: null }
+      : false;
+  }
+  return readyMirrors();
 }
+
+export class StoryFailure extends Error {}
 
 function requireReady(outcome: StoryReadiness): void {
   if (!outcome) throw new Error('Story changed during capture');
-  if (outcome.error !== null) throw new Error(outcome.error);
+  if (outcome.error !== null) throw new StoryFailure(outcome.error);
 }
 
-export async function waitForStoryReady(
-  page: Page,
-  storyId: string
-): Promise<void> {
+async function waitForStoryReady(page: Page, storyId: string): Promise<void> {
   const handle = await page.waitForFunction(storyReadinessInPage, storyId, {
     timeout: READY_TIMEOUT_MS,
   });
@@ -360,11 +315,9 @@ async function collectGeometryInPage(page: Page) {
 function emitStorySwitchInPage({
   id,
   mergedGlobals,
-  forceRemount,
 }: {
   readonly id: string;
   readonly mergedGlobals: Record<string, string>;
-  readonly forceRemount: boolean;
 }): boolean {
   const readObj = (target: unknown, key: string): object | null => {
     if (typeof target !== 'object' || target === null) return null;
@@ -389,10 +342,9 @@ function emitStorySwitchInPage({
     root.removeAttribute('data-story-error');
   }
   Reflect.apply(update, userGlobals, [mergedGlobals]);
-  const event = forceRemount ? 'forceRemount' : 'setCurrentStory';
   Reflect.apply(emit, channel, [
-    event,
-    forceRemount ? { storyId: id } : { storyId: id, viewMode: 'story' },
+    'setCurrentStory',
+    { storyId: id, viewMode: 'story' },
   ]);
   return true;
 }
@@ -401,13 +353,13 @@ async function loadStoryIntoHandle(
   options: CaptureStoryOptions
 ): Promise<void> {
   const { handle, url, storyId, globals } = options;
-  const switched = handle.loaded
-    ? await handle.page.evaluate(emitStorySwitchInPage, {
-        id: storyId,
-        mergedGlobals: { ...BASE_STORY_GLOBALS, ...globals },
-        forceRemount: handle.currentStoryId === storyId,
-      })
-    : false;
+  const switched =
+    handle.visited.size > 0 && !handle.visited.has(storyId)
+      ? await handle.page.evaluate(emitStorySwitchInPage, {
+          id: storyId,
+          mergedGlobals: { ...BASE_STORY_GLOBALS, ...globals },
+        })
+      : false;
   if (!switched) {
     const response = await handle.page.goto(url, {
       waitUntil: 'domcontentloaded',
@@ -415,7 +367,7 @@ async function loadStoryIntoHandle(
     if (response && !response.ok()) {
       throw new Error(`HTTP ${String(response.status())} loading ${url}`);
     }
-    handle.loaded = true;
+    handle.visited.clear();
     handle.fontsReady = false;
   }
 }
@@ -483,7 +435,7 @@ export async function captureStoryFrame(
   const navMs = now() - tNav;
   const tReady = now();
   await waitForStoryReady(handle.page, storyId);
-  handle.currentStoryId = storyId;
+  handle.visited.add(storyId);
   const readyMs = now() - tReady;
   const tFonts = now();
   if (!handle.fontsReady) {

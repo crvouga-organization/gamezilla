@@ -111,7 +111,6 @@ test('a crowded table is marked before its board and player rail arrive', () => 
         mode="vs-bot"
         phase="active"
         canFlip={false}
-        turnExplained={false}
         companion={null}
         review={undefined}
         seats={4}

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { runInNewContext } from 'node:vm';
+import { storyReadinessInPage } from '@pkgs/experience-coverage-harness-ts/browser-pool';
+import { parseShardOutput } from '@pkgs/experience-coverage-harness-ts/manifest';
+import { requireAccessibleStories } from '@pkgs/experience-coverage-harness-ts/report';
 import { evaluateRuntimeHygiene } from '@pkgs/ui-quality-shared-ts/runtime-hygiene';
-import { storyReadinessInPage } from '../scripts/browser-pool';
-import { parseShardOutput } from '../src/manifest';
-import { requireAccessibleStories } from '../src/report';
 import { fixtureScore, fixtureShard } from './report-fixture';
 
 const STORY = 'screens-home--default';
@@ -16,7 +16,8 @@ const SUCCESS = {
 function probe(
   attrs: Record<string, string> | null,
   childElementCount = 1,
-  textContent = ''
+  textContent = '',
+  mirrors: readonly (string | null)[] = []
 ): unknown {
   const root = attrs && {
     childElementCount,
@@ -28,10 +29,28 @@ function probe(
     HTMLElement: class {},
     document: {
       querySelector: () => null,
+      querySelectorAll: (selector: string) =>
+        selector === '[data-component="ScreenMirror"] iframe'
+          ? mirrors.map((visibility) => ({
+              contentDocument:
+                visibility === null
+                  ? null
+                  : { documentElement: { style: { visibility } } },
+            }))
+          : [],
       getElementById: (id: string) => (id === 'storybook-root' ? root : null),
     },
   });
 }
+
+test('all mirrored screens must finish loading their documents and fonts', () => {
+  for (const pending of [null, '', 'hidden']) {
+    expect(probe(SUCCESS, 1, '', ['visible', pending])).toBe(false);
+  }
+  expect(probe(SUCCESS, 1, '', ['visible', 'visible'])).toEqual({
+    error: null,
+  });
+});
 
 test('the browser waits for readiness and requires the exact story to finish', () => {
   expect(probe(null)).toBe(false);

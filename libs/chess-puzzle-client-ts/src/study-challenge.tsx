@@ -201,6 +201,7 @@ function ProgressList(props: { options: Options }) {
     <Show when={ranked().length > 0}>
       <Action
         purpose="alternative"
+        expanded={open()}
         label={open() ? t`Hide tactic results` : t`Tactic results`}
         run={() => toggle((v) => !v)}
       />

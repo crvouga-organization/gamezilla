@@ -213,7 +213,7 @@ function buttonLabels(props: ButtonProps) {
  * `disabled` greys the face; `loading` swaps the label for a spinner while
  * the action is pending -- pair with `useMutationButton`, which reports the
  * outcome as a toast.
- * A `size="sm"` button is 32px tall but keeps a 44px hit area.
+ * A `size="sm"` button is 36px tall but keeps a 44px hit area.
  *
  * @summary Run an action in the current view
  *

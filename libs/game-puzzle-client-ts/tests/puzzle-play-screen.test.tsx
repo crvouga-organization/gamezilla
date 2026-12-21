@@ -12,6 +12,28 @@ import {
 
 afterEach(cleanup);
 
+test('spectators see the allowance and badge below the board without solver controls', () => {
+  mountPlay({
+    spectator: true,
+    allowanceLabel: '3 rated puzzles remaining today',
+  });
+  const footer = region('PuzzleActions');
+  expect(footer.contains(screen.getByTestId('spectator-indicator'))).toBe(true);
+  expect(
+    footer.contains(screen.getByTestId('chess-puzzle-remaining-today'))
+  ).toBe(true);
+  expect(footer.querySelector('button')).toBeNull();
+  expect(screen.queryByTestId('chess-puzzle-move-slot')).toBeNull();
+});
+
+test('the solver allowance stays with the puzzle facts clear of the companion', () => {
+  mountPlay({ allowanceLabel: '0 rated puzzles remaining today' });
+  const allowance = screen.getByTestId('chess-puzzle-remaining-today');
+  expect(region('PuzzleInfo').contains(allowance)).toBe(true);
+  expect(screen.queryByTestId('spectator-indicator')).toBeNull();
+  expect(screen.getByTestId('chess-puzzle-move-slot')).toBeVisible();
+});
+
 test('the chess board flashes only for a newly solved line', () => {
   const [status, setStatus] = createSignal(VIEW.status);
   mountPlay({

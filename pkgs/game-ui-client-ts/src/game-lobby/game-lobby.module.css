@@ -63,6 +63,7 @@
   border-inline-start: 1px solid var(--ui-color-border);
 }
 .fact > dt {
+  overflow-wrap: anywhere;
   color: var(--ui-color-text-secondary);
 }
 .factValue {

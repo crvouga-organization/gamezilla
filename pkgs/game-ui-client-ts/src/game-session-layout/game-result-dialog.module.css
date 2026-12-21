@@ -131,6 +131,20 @@
   display: none;
 }
 @media (max-width: 767px) {
+  body:has([data-toast-host="dialog"] > [data-component="ToastStack"])
+    [data-component="GameResultDialog"]
+    [data-modal-placement="center"] {
+    --result-alert-room: calc(
+      7rem +
+      var(--ui-safe-area-bottom, env(safe-area-inset-bottom, 0px))
+    );
+    max-block-size: calc(100% - var(--result-alert-room));
+    top: calc((100% - var(--result-alert-room)) / 2);
+    & [data-component="ModalContent"] {
+      flex-shrink: 1;
+      min-height: 0;
+    }
+  }
   .body li[data-place] > div {
     min-height: 40px;
     padding-block: 0;

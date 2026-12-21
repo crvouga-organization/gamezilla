@@ -319,31 +319,16 @@ function CellCoordinate(props: {
   );
 }
 
-function GridCell(props: {
-  board: CellGridBoardProps;
-  cue: UiCuePort;
-  index: number;
-  coordinates?: CellCoordinates | undefined;
-  rowActive: boolean;
-  columnActive: boolean;
-  crosshair: boolean;
-  focusable: boolean;
-  onFocusIndex: (index: number) => void;
-  onHoverCell: (id: string | null) => void;
-  onKey: (event: KeyboardEvent, index: number) => void;
-}): JSX.Element {
+function GridCell(
+  props: CellButtonProps & {
+    coordinates?: CellCoordinates | undefined;
+    rowActive: boolean;
+    columnActive: boolean;
+  }
+): JSX.Element {
   return (
     <span class={`${styles['tile']} ${battleship['tile']}`}>
-      <CellButton
-        board={props.board}
-        cue={props.cue}
-        index={props.index}
-        crosshair={props.crosshair}
-        focusable={props.focusable}
-        onFocusIndex={props.onFocusIndex}
-        onHoverCell={props.onHoverCell}
-        onKey={props.onKey}
-      />
+      <CellButton {...props} />
       <CellCoordinate
         corner="row"
         label={props.coordinates?.row}
@@ -379,7 +364,6 @@ function cellCoordinates(
 
 function gridKey(
   board: CellGridBoardProps,
-  setFocusIndex: (index: number) => void,
   root: () => HTMLElement | undefined
 ): (event: KeyboardEvent, index: number) => void {
   return (event, index) => {
@@ -390,7 +374,6 @@ function gridKey(
     const next = cellGridStep(event, index, size);
     if (next !== null) {
       event.preventDefault();
-      setFocusIndex(next);
       root()
         ?.querySelector<HTMLButtonElement>(`[data-index="${next}"]`)
         ?.focus();
@@ -493,9 +476,23 @@ function GridCellsMatrix(props: {
   );
 }
 
+function createGridFocus(props: CellGridBoardProps) {
+  const [focus, setFocus] = createSignal({ row: 0, column: 0 });
+  const setFocusIndex = (index: number): void => {
+    const width = props.columnLabels.length;
+    setFocus({ row: Math.floor(index / width), column: index % width });
+  };
+  const focusIndex = createMemo(() => {
+    const width = props.columnLabels.length;
+    const row = Math.min(focus().row, props.rowLabels.length - 1);
+    return row * width + Math.min(focus().column, width - 1);
+  });
+  return { focusIndex, setFocusIndex };
+}
+
 /** Renders a grid of game cells with coordinate labels and keyboard navigation. */
 export function CellGridBoard(props: CellGridBoardProps): JSX.Element {
-  const [focusIndex, setFocusIndex] = createSignal(0);
+  const { focusIndex, setFocusIndex } = createGridFocus(props);
   const [hoveredCell, setHoveredCell] = createSignal<string | null>(null);
   const rows = createMemo(() => range(props.rowLabels.length));
   const columns = createMemo(() => range(props.columnLabels.length));
@@ -506,7 +503,7 @@ export function CellGridBoard(props: CellGridBoardProps): JSX.Element {
     parseActiveAxis(props.activeCell ?? hoveredCell())
   );
   let root: HTMLDivElement | undefined;
-  const onKey = gridKey(props, setFocusIndex, () => root);
+  const onKey = gridKey(props, () => root);
   return (
     <PreviewGrid
       cells={props.cells}

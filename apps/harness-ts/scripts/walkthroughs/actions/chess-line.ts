@@ -1,3 +1,4 @@
+import { Handles as H } from '@libs/test-ids-shared-ts/handles';
 import type { Director, Player } from '@libs/walkthrough-harness-ts/director';
 import { type Line, square } from '@pkgs/experience-harness-ts/chess';
 
@@ -60,4 +61,51 @@ export async function playLine(
           await p.absent('multiplayer-accept-draw');
         })
     );
+}
+
+export async function checkmate(
+  d: Director,
+  ids: string,
+  white: Player,
+  black: Player
+) {
+  const a = d.actor('A');
+  const line: Line['moves'] = [
+    ['f2', 'f3', 'f3'],
+    ['e7', 'e5', 'e5'],
+    ['g2', 'g4', 'g4'],
+    ['d8', 'h4', 'Qh4#'],
+  ];
+  for (const [i, [from, to, san]] of line.entries()) {
+    const p = i % 2 === 0 ? white : black;
+    const side = p === white ? 'white' : 'black';
+    await d.step(
+      ['ply-' + (i + 1), 'Blitz', p.id],
+      'Play ' + san + (i === 3 ? ' for checkmate' : ''),
+      'All three boards receive ' + san,
+      async () => {
+        const board = p.ui.get('multiplayer-board');
+        await board.tapAt(square(from, side));
+        await board.tapAt(square(to, side));
+        await d.together(ids, (q) => q.see('multiplayer-move-' + (i + 1), san));
+      }
+    );
+  }
+  await d.step(
+    ['result', 'Blitz', ids],
+    'Review checkmate',
+    'Black wins and the spectator sees the same completed game',
+    async () => {
+      await black.see('multiplayer-announcement', 'You won');
+      await white.see('multiplayer-announcement', 'You lost');
+      await d.actor('B').see('multiplayer-announcement');
+      await d.together(ids, async (p) => {
+        await p.attribute('multiplayer-game', 'data-outcome', 'black');
+        await p.attribute('multiplayer-game', 'data-reason', 'checkmate');
+        await p.attribute('multiplayer-game', 'data-can-move', 'false');
+      });
+      await d.actor('D').absent('multiplayer-game');
+      await d.actor('D').absent(H.notificationsFriendRequestCard(a.handle));
+    }
+  );
 }

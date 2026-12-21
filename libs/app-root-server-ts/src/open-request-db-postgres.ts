@@ -18,6 +18,7 @@ import type {
 import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql, { type Sql, type Value } from '@pkgs/sql-root-shared-ts/sql';
+import { WORKER_PG_CLIENT_OPTIONS } from './open-readiness-db-postgres';
 
 type StorageWork = SqlTx & Pick<SqlClient, 'prepare'>;
 type StorageJudge = ReturnType<typeof storageJudge>;
@@ -146,11 +147,7 @@ export async function openRequestDb(
     connectionString,
     dbScope,
     skipDefaultPublicPin: true,
-    clientOptions: {
-      connectionTimeoutMillis: 2_000,
-      query_timeout: 10_000,
-      pipeline: true,
-    },
+    clientOptions: WORKER_PG_CLIENT_OPTIONS,
     observeOpen: (stage, run) => observeSync(stage, run),
     connections: options.connections ?? 1,
     ...(options.expectedReads === undefined

@@ -227,7 +227,6 @@ function SpaceJoinInvitationBody(
   return (
     <>
       <Section purpose="invitation">
-        <InvitationSubject space={props.space} />
         <Section purpose="setup">
           <Heading purpose="destination">{props.space.title}</Heading>
           <Section purpose="host">
@@ -263,6 +262,7 @@ function SpaceJoinInvitationBody(
             <SpaceJoinHostAway member={props.member === true} />
           </Show>
         </Section>
+        <InvitationSubject space={props.space} />
         <Show when={here().length > 0}>
           <Supplementary subject="participants">
             <SpaceJoinWhoIsHere people={here()} />
@@ -395,16 +395,18 @@ function SpaceJoinConditions(props: {
   readonly joining: SpaceJoinScreenViewProps;
 }): JSX.Element {
   return (
-    <Alerts scope="page" lifetime="condition">
+    <>
       <Show when={props.joining.status === 'live' && props.joining.joinPending}>
-        <Alert
-          severity="warning"
-          dataSet={{ testid: Handles.spaceJoinNotConfirmed }}
-        >
-          <Trans>
-            We haven't heard back about your join. Check if you're in.
-          </Trans>
-        </Alert>
+        <Alerts scope="initial-blocker" lifetime="condition">
+          <Alert
+            severity="warning"
+            dataSet={{ testid: Handles.spaceJoinNotConfirmed }}
+          >
+            <Trans>
+              We haven't heard back about your join. Check if you're in.
+            </Trans>
+          </Alert>
+        </Alerts>
       </Show>
       <Show
         when={
@@ -421,7 +423,7 @@ function SpaceJoinConditions(props: {
       >
         <SpaceHostOfflineNotice />
       </Show>
-    </Alerts>
+    </>
   );
 }
 
