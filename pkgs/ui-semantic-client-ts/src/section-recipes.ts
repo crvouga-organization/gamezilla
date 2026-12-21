@@ -40,6 +40,7 @@ const sequencePlan = {
 } as const satisfies SectionPlan;
 const decisionsPlan = {
   direction: 'horizontal',
+  wrap: true,
   gap: 'sm',
 } as const satisfies SectionPlan;
 const operationPlan = {
