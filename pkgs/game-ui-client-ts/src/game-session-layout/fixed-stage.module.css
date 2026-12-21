@@ -339,9 +339,9 @@
   (width >= 880px) and (height < 540px)
 ) {
   .fixed[data-puzzle-attempt] > .commands {
-    block-size: 6.5625rem;
+    block-size: fit-content;
   }
-  .fixed[data-puzzle-attempt] > .companion[data-game-slot] {
+  .fixed[data-puzzle-attempt] > .companion:has([data-has-heading="true"]) {
     block-size: 7.5rem;
     & [data-component="SpeakingAvatar"] {
       --speech-lines: 2;

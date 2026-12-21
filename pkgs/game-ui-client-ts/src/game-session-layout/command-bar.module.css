@@ -182,6 +182,9 @@
     & :global(.btn[data-kind="board-tool"]) {
       flex: 0 0 4rem;
     }
+    &:has(:global(.btn[data-has-icon="true"])) :global(.btn:not([data-has-icon="true"])) {
+      flex-grow: 2;
+    }
     &:has([data-playback-speed]) {
       gap: 0;
       & :global(.btn) {

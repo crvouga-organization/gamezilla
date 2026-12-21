@@ -433,6 +433,10 @@
     ):nth-child(n) {
     block-size: var(--game-side-head, 2.5rem);
     padding-block: 0;
+    /* The puzzle title has its own row beside the board, even on phones. */
+    &:has(+ .railed[data-puzzle-attempt]) {
+      clip-path: none;
+    }
     flex-flow: row;
     & > [data-game-facts] {
       row-gap: var(--ui-space-1);
@@ -495,7 +499,9 @@
       }
     }
   }
-  .railed [data-game-slot="history"] > :global(.btn) {
+  .railed:not([data-puzzle-attempt])
+    [data-game-slot="history"]
+    > :global(.btn) {
     display: none;
   }
 }
