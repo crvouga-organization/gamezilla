@@ -118,6 +118,7 @@ export type DailyBugReports = {
 };
 
 export type BugReportRecords = {
+  readForSubmission?(): Pick<BugReportRecords, 'find' | 'countOnDay'>;
   find(id: string): Promise<ReceivedBugReport | null>;
   countOnDay(day: string, reporterId: string): Promise<DailyBugReports>;
   record(report: BugReport): Promise<CreatedIssue>;
