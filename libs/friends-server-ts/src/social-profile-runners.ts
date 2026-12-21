@@ -2,7 +2,10 @@ import { writtenText } from '@libs/moderation-shared-ts/user-written';
 import type { PersonScope } from '@libs/permissions-shared-ts/access-scope';
 import { decideGrantsForActor } from '@libs/permissions-shared-ts/decide-for-actor';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { readAccess } from '@libs/permissions-shared-ts/read-access';
+import {
+  hasCachedAccess,
+  readAccess,
+} from '@libs/permissions-shared-ts/read-access';
 import {
   type UserProfileViewResult,
   userProfileView,
@@ -558,7 +561,9 @@ export const userProfileViewRunner = implementQuery(userProfileView, {
   singleStatement: true,
   async authorize({ db, env }) {
     if (env.actorId.length === 0) return false;
-    await readAccess(db, env, env.now().getTime());
+    if (!hasCachedAccess(db, env)) {
+      await readAccess(db, env, env.now().getTime());
+    }
     return true;
   },
   async run({ db, env }, { userId }) {

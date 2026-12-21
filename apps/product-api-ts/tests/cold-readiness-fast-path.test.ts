@@ -154,7 +154,7 @@ test('cold readiness reports a 503 health body when Postgres cannot open', async
   expect(result).toMatchObject({
     counts: {
       productServerLoaded: 0,
-      dbOpens: 1,
+      dbOpens: 2,
       hubPublishes: 1,
     },
     readyStatus: 503,

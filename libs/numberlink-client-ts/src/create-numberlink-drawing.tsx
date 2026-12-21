@@ -1,17 +1,23 @@
 import {
   drawingReachedMatch,
-  extendNumberlinkDrawing,
   pathAt,
-  reachedEndPlace,
   severedTails,
   startNumberlinkDrawing,
 } from '@libs/numberlink-shared-ts/numberlink-drawing';
+import {
+  createStrokeFlags,
+  finishNumberlinkStroke,
+  planStraightCells,
+  resetStrokeFlags,
+  type StrokeStepResult,
+  stepNumberlinkStroke,
+  trySmoothStrokeSegment,
+} from '@libs/numberlink-shared-ts/numberlink-drawing-assist';
 import {
   applyNumberlinkAction,
   connectedPairs,
   createNumberlinkPreview,
 } from '@libs/numberlink-shared-ts/numberlink-state';
-import { hasCell } from '@libs/numberlink-shared-ts/numberlink-terrain';
 import type {
   Cell,
   NumberlinkAction,
@@ -74,57 +80,6 @@ function createRejection() {
   };
 }
 
-function planStraightStroke(
-  ports: DrawingPorts,
-  action: NumberlinkAction | null,
-  stroke: LiveStroke,
-  move: boolean
-) {
-  if (move || !stroke.native || action?.cells.length !== 1) return [];
-  const board = ports.definition();
-  if (
-    board.hex ||
-    board.wrap ||
-    board.portals?.length ||
-    board.bridges?.length ||
-    board.locks?.length ||
-    board.gates?.length
-  )
-    return [];
-  return straightCells(board, ports.state(), action);
-}
-
-function straightCells(
-  board: NumberlinkDefinition,
-  state: NumberlinkState,
-  action: NumberlinkAction
-) {
-  const origin = action.cells[0];
-  if (!origin) return [];
-  const cells = [origin.y * board.width + origin.x];
-  for (const [dx, dy] of [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-  ] as const) {
-    let drawing = action;
-    for (let step = 1; step < Math.max(board.width, board.height); step++) {
-      const at = { x: origin.x + dx * step, y: origin.y + dy * step };
-      const next = extendNumberlinkDrawing(board, drawing, at);
-      if (
-        next.outcome !== 'extended' ||
-        drawingReachedMatch(board, next.drawing) ||
-        pathAt(board, state, at)
-      )
-        break;
-      cells.push(at.y * board.width + at.x);
-      drawing = next.drawing;
-    }
-  }
-  return cells;
-}
-
 function openStroke(
   ports: DrawingPorts,
   liveStroke: LiveStroke,
@@ -132,12 +87,10 @@ function openStroke(
   move: boolean
 ) {
   liveStroke.reset?.();
-  liveStroke.straightCells = planStraightStroke(
-    ports,
-    action,
-    liveStroke,
-    move
-  );
+  liveStroke.straightCells =
+    move || !liveStroke.native || !action
+      ? []
+      : planStraightCells(ports.definition(), ports.state(), action);
   if (!action || !liveStroke.straightCells.length) return false;
   return liveStroke.openings?.get(action.pairId)?.() === true;
 }
@@ -163,9 +116,8 @@ function sameSeveredEntry(
   left: NumberlinkPath | undefined,
   right: NumberlinkPath | undefined
 ): boolean {
-  if (!left || !right) return false;
-  if (left.pairId !== right.pairId || left.cells.length !== right.cells.length)
-    return false;
+  if (!left || !right || left.pairId !== right.pairId) return false;
+  if (left.cells.length !== right.cells.length) return false;
   const l0 = left.cells[0];
   const r0 = right.cells[0];
   return l0 !== undefined && r0 !== undefined && sameCell(l0, r0);
@@ -175,11 +127,10 @@ function sameSevered(
   a: readonly NumberlinkPath[],
   b: readonly NumberlinkPath[]
 ): boolean {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) {
-    if (!sameSeveredEntry(a[i], b[i])) return false;
-  }
-  return true;
+  return (
+    a.length === b.length &&
+    a.every((entry, i) => sameSeveredEntry(entry, b[i]))
+  );
 }
 
 function computeConnectedSet(
@@ -325,28 +276,41 @@ function commitIfChanged(ports: DrawingPorts, action: NumberlinkAction): void {
     ports.onAction(action);
 }
 
-function reachedAutoMatch(
+function readCursor(stroke: LiveStroke) {
+  return stroke.pointerX !== undefined && stroke.pointerY !== undefined
+    ? { x: stroke.pointerX, y: stroke.pointerY }
+    : undefined;
+}
+
+function smoothSegmentStep(
   ports: DrawingPorts,
-  definition: NumberlinkDefinition,
+  flags: ReturnType<typeof createStrokeFlags>,
+  current: NumberlinkAction | null,
+  input: { readonly indices: readonly number[]; readonly outside: boolean }
+) {
+  const targetIndex = input.indices.at(-1);
+  if (input.indices.length <= 1 || !current || targetIndex === undefined)
+    return null;
+  if (ports.disabled()) return null;
+  const definition = ports.definition();
+  const cells = input.indices.map((i) => cellAt(i, definition.width));
+  const step = trySmoothStrokeSegment(definition, ports.state(), flags, {
+    current,
+    cells,
+    outside: input.outside,
+  });
+  return step ? { step, targetIndex } : null;
+}
+
+function shouldAutoCommit(
+  ports: DrawingPorts,
   current: NumberlinkAction,
   next: NumberlinkAction
 ): boolean {
   return (
     next !== current &&
     ports.finishAtEnd() &&
-    drawingReachedMatch(definition, next)
-  );
-}
-
-function shouldStopExtension(
-  place: ReturnType<typeof reachedEndPlace>,
-  outside: boolean,
-  overshot: boolean
-): boolean {
-  return (
-    place === 'beyond' ||
-    (outside && place !== 'open') ||
-    (overshot && place === 'stroke')
+    drawingReachedMatch(ports.definition(), next)
   );
 }
 
@@ -356,54 +320,54 @@ function createDrawingStroke(
   rejection: Rejection
 ) {
   const cue = useFeedback();
+  const flags = createStrokeFlags();
   let rejectionCued = false;
-  let overshot = false;
-  let releaseBlocked = false;
   const reset = (action: NumberlinkAction | null): void => {
     rejectionCued = false;
-    overshot = false;
-    releaseBlocked = false;
+    resetStrokeFlags(flags);
     drawing.set(action);
   };
-  const advanceStroke = (
-    definition: NumberlinkDefinition,
+  const commitStep = (
     current: NumberlinkAction,
-    at: Cell,
+    step: StrokeStepResult,
     index: number
   ): void => {
-    const move = extendNumberlinkDrawing(definition, current, at);
-    if (reachedAutoMatch(ports, definition, current, move.drawing)) {
+    if (shouldAutoCommit(ports, current, step.drawing)) {
       reset(null);
-      commitIfChanged(ports, move.drawing);
+      commitIfChanged(ports, step.drawing);
       return;
     }
-    if (reachedEndPlace(definition, move.drawing, at) === 'beyond') {
-      overshot = true;
-      releaseBlocked = false;
-    } else if (move.outcome === 'blocked') {
-      releaseBlocked = true;
+    if (step.blocked) {
       if (!rejectionCued) cue('placement-refused');
       rejectionCued = true;
       rejection.reject(index);
-    } else if (releaseBlocked && hasCell(move.drawing.cells, at)) {
-      releaseBlocked = false;
     }
-    if (move.drawing !== current) drawing.set(move.drawing, true);
+    if (step.drawing !== current) drawing.set(step.drawing, true);
   };
   const extend = (index: number, outside = false): void => {
     const current = drawing.current();
     if (current === null || ports.disabled()) return;
-    const definition = ports.definition();
-    const at = cellAt(index, definition.width);
-    const place = reachedEndPlace(definition, current, at);
-    if (shouldStopExtension(place, outside, overshot)) {
-      overshot = true;
-      return;
-    }
-    overshot = false;
-    advanceStroke(definition, current, at, index);
+    const def = ports.definition();
+    const at = cellAt(index, def.width);
+    const step = stepNumberlinkStroke(def, ports.state(), flags, {
+      current,
+      at,
+      outside,
+    });
+    commitStep(current, step, index);
   };
-  return { reset, extend, releaseBlocked: () => releaseBlocked };
+  const extendSegment = (indices: readonly number[], outside = false): void => {
+    const current = drawing.current();
+    const hit = smoothSegmentStep(ports, flags, current, { indices, outside });
+    if (hit && current) commitStep(current, hit.step, hit.targetIndex);
+    else for (const index of indices) extend(index, outside);
+  };
+  const finishAction = () =>
+    finishNumberlinkStroke(ports.definition(), ports.state(), flags, {
+      current: drawing.current(),
+      cursor: readCursor(drawing.liveStroke),
+    });
+  return { reset, extend, extendSegment, finishAction };
 }
 
 function createDrawingCommands(
@@ -416,15 +380,12 @@ function createDrawingCommands(
   const cancel = (): void => stroke.reset(null);
   const begin = (index: number): void => {
     if (ports.disabled()) return;
-    const started = startNumberlinkDrawing(
-      ports.definition(),
-      ports.state(),
-      cell(index)
+    stroke.reset(
+      startNumberlinkDrawing(ports.definition(), ports.state(), cell(index))
     );
-    stroke.reset(started);
   };
   const finish = (): void => {
-    const action = stroke.releaseBlocked() ? null : drawing.current();
+    const action = stroke.finishAction();
     cancel();
     if (action !== null && action.cells.length >= 2)
       commitIfChanged(ports, action);
@@ -438,15 +399,21 @@ function createDrawingCommands(
       action.cells.length < 2 ? { pairId: action.pairId, cells: [] } : action
     );
   };
-  return { cell, cancel, begin, extend: stroke.extend, finish, tap };
+  return {
+    cell,
+    cancel,
+    begin,
+    extend: stroke.extend,
+    extendSegment: stroke.extendSegment,
+    finish,
+    tap,
+  };
 }
-
-type DrawingCommands = ReturnType<typeof createDrawingCommands>;
 
 function createDrawingInput(
   ports: DrawingPorts,
   drawing: Gesture,
-  commands: DrawingCommands
+  commands: ReturnType<typeof createDrawingCommands>
 ) {
   const cue = useFeedback();
   const cancel = (): void => {
@@ -463,9 +430,8 @@ function createDrawingInput(
   const clear = (index: number): void => {
     const id = pairAt(ports.definition(), ports.state(), commands.cell(index));
     commands.cancel();
-    if (id !== undefined && !ports.disabled()) {
+    if (id !== undefined && !ports.disabled())
       ports.onAction({ pairId: id, cells: [] });
-    }
   };
   return { activate, cancel, clear };
 }
@@ -489,6 +455,7 @@ export function createNumberlinkDrawing(ports: DrawingPorts) {
     rejected: () => rejection.rejected() ?? undefined,
     begin: commands.begin,
     extend: commands.extend,
+    extendSegment: commands.extendSegment,
     finish: commands.finish,
     cancel: commands.cancel,
     release: (reason: PathInterruption): void => {
