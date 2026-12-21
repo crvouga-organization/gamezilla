@@ -194,6 +194,7 @@
         "@libs/infra-server-ts#src",
         "@libs/infra-shared-ts#src",
         "@libs/observability-server-ts#src",
+        "@libs/product-brand-shared-ts#src",
         "@libs/product-identity-shared-ts#src",
         "@libs/quoridor-harness-ts#src",
         "@libs/runtime-client-ts#src",
