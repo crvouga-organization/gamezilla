@@ -13,6 +13,27 @@ import {
 } from '@pkgs/sync-engine-shared-ts/define-query';
 import * as z from 'zod';
 
+const ALNUM_ORDER = '0123456789abcdefghijklmnopqrstuvwxyz';
+
+function nextAlnumUpperBound(prefix: string): string | null {
+  for (let i = prefix.length - 1; i >= 0; i -= 1) {
+    const idx = ALNUM_ORDER.indexOf(prefix.charAt(i));
+    if (idx >= 0 && idx < ALNUM_ORDER.length - 1) {
+      return `${prefix.slice(0, i)}${ALNUM_ORDER.charAt(idx + 1)}`;
+    }
+  }
+  return null;
+}
+
+function usernamePrefixRange(
+  query: string
+): { readonly lower: string; readonly upper: string | null } | null {
+  const match = /^[0-9a-z]+/.exec(query.trim().toLowerCase());
+  if (match === null) return null;
+  const lower = match[0];
+  return { lower, upper: nextAlnumUpperBound(lower) };
+}
+
 type SearchStamp = { readonly at: number; readonly query: string };
 
 const rateBuckets = new WeakMap<() => Date, Map<string, SearchStamp[]>>();
@@ -74,6 +95,13 @@ export const searchProfiles = defineQuery({
       );
     }
     const likeQuery = usernamePrefix(query);
+    const range = usernamePrefixRange(query);
+    const rangePredicate =
+      range === null
+        ? sql`1 = 1`
+        : range.upper === null
+          ? sql`p.username_norm >= ${range.lower}`
+          : sql`p.username_norm >= ${range.lower} AND p.username_norm < ${range.upper}`;
     const rows = await ctx.db.query(sql`
       SELECT
         p.id, p.created_at, p.username, p.avatar_config,
@@ -96,13 +124,14 @@ export const searchProfiles = defineQuery({
           AND ff_high.deleted_at IS NULL
       WHERE p.id <> ${viewerId}
         AND p.username_norm <> ''
+        AND ${rangePredicate}
         AND p.username_norm LIKE ${likeQuery} ESCAPE '!'
         AND block.id IS NULL
         AND CASE
           WHEN COALESCE(ff_low.id, ff_high.id) IS NOT NULL THEN TRUE
           ELSE COALESCE(ps.discoverable_in_search, TRUE)
         END = TRUE
-      ORDER BY p.username_norm ASC, p.id ASC
+      ORDER BY p.username_norm ASC
     `);
     return { profile: rows };
   },
