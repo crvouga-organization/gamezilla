@@ -1,5 +1,6 @@
 // @sql-vendor-ok
 
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { pgTypeToToken } from '@pkgs/db-schema-root-shared-ts/type-map';
 import type {
   IntrospectedCatalog,
@@ -166,7 +167,7 @@ async function readPostgresIndexes(
       !pgBool(row.has_expr) &&
       Number(row.indnkeyatts) === Number(row.indnatts);
     indexes.push({
-      name: row.indexname,
+      name: present(row.indexname, 'row.indexname'),
       table: row.tablename,
       columns,
       fullUniqueKey,
