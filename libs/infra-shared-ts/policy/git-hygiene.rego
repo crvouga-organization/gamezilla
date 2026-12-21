@@ -12,7 +12,6 @@ review_policy(pr) if {
 	pr.require_last_push_approval == true
 }
 
-
 required_actions_checks := {"verify:end", "factory-scope", "ui-quality:report"} if {
 	require_ui_quality_check
 } else := {"verify:end", "factory-scope"}
