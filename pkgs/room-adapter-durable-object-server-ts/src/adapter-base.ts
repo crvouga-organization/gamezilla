@@ -333,6 +333,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   }
 
   private ensureReady(): Promise<void> {
+    crash.defined(this.config.ready, 'DO ready hook required');
     this.readyPromise ??= this.config.ready().catch((error: unknown) => {
       this.readyPromise = undefined;
       throw error;
