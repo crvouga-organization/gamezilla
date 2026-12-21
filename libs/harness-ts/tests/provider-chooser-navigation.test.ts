@@ -130,13 +130,7 @@ function chooserBrowser(run: ChooserRun, ui: Driver) {
 function chooserHarness(run: ChooserRun, ui: Driver): ProviderHarness {
   return providerHarness({
     actorId: 'alice',
-    browser: {
-      ...chooserBrowser(run, ui),
-      enterOnlineAsAdult: async () => {
-        expect(currentPage(run)[0]).toBe(app);
-        run.taps.push('adult-entry');
-      },
-    },
+    browser: chooserBrowser(run, ui),
     ui,
     app,
     google,
@@ -180,11 +174,7 @@ async function checkGoogleSignIn(
   expect(run.markerBudgets).toEqual(
     run.staleTitle ? [14_580, 14_580] : [14_580]
   );
-  expect(run.taps).toEqual([
-    run.accountButton,
-    'oauth-mock-allow',
-    'adult-entry',
-  ]);
+  expect(run.taps).toEqual([run.accountButton, 'oauth-mock-allow']);
   expect(currentPage(run)[0]).toBe(app);
 }
 

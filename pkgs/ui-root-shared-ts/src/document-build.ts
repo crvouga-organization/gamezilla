@@ -60,13 +60,6 @@ function installedDocument(html: string) {
     );
 }
 
-function openingTheme(subject: OpeningSubject): string {
-  const script = documentThemeBootScript();
-  return subject === 'site'
-    ? `document.addEventListener("online-play",function(){${script}},{once:true});`
-    : script;
-}
-
 export function compileOpening(subject: OpeningSubject) {
   const name = subject === 'installed' ? 'application' : subject;
   return {
@@ -85,7 +78,7 @@ export function compileOpening(subject: OpeningSubject) {
       return subject === 'installed' ? installedDocument(paired) : paired;
     },
     inlineStyles: (source: string) =>
-      `<script>${openingTheme(subject)}</script><style>${withDocumentPalette(source)}</style>`,
+      `<script>${documentThemeBootScript()}</script><style>${withDocumentPalette(source)}</style>`,
     preload: subject === 'harness' ? null : OPENING_FONT_PRELOAD_PATTERN,
     recovery:
       subject === 'application' || subject === 'site'
