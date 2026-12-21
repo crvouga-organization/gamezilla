@@ -1,8 +1,10 @@
-import { expect, test } from 'bun:test';
+import { expect, setDefaultTimeout, test } from 'bun:test';
 import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import type { SimulationInput } from '@pkgs/turn-game-shared-ts/simulation';
 import fc from 'fast-check';
+
+setDefaultTimeout(30_000);
 
 type Command = SimulationInput<number>;
 

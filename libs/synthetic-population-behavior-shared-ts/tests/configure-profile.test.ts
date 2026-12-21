@@ -55,9 +55,11 @@ test.each([true, false])(
     await configureProfile(driver, profile);
     expect(avatarReady).toBe(true);
     expect(tapped.filter((id) => id === Handles.profileEdit)).toHaveLength(1);
-    expect(tapped.slice(-2)).toEqual([
+    expect(tapped.slice(-4)).toEqual([
       Handles.profileEditAvatar,
       Handles.profileAvatarCancel,
+      Handles.navBack,
+      Handles.tabSpaces,
     ]);
   }
 );

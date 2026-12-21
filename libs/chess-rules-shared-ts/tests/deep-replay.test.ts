@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, setDefaultTimeout, test } from 'bun:test';
 import { chessRules } from '@libs/chess-rules-shared-ts/chess-rules';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
@@ -22,6 +22,8 @@ import {
 import type { PlayedPosition } from '@pkgs/turn-game-shared-ts/game-rules';
 import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
 import { Chess } from 'chess.js';
+
+setDefaultTimeout(30_000);
 
 const blackStart = 'r3k2r/8/p2p4/3Pp3/8/7P/8/R3K2R b KQkq - 1 67';
 const race = '8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1';

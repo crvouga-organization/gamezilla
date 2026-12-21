@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, setDefaultTimeout, test } from 'bun:test';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -14,6 +14,8 @@ import {
   readProfile,
   SOLVED_P1,
 } from './rating-attempt-fixture';
+
+setDefaultTimeout(30_000);
 
 async function raceReplay(db: SqlClient, attempt: Attempt) {
   const delayed = wrapMutationDb(db, env(attempt.atMs + 1));

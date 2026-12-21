@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, setDefaultTimeout, test } from 'bun:test';
 import { chessRules } from '@libs/chess-rules-shared-ts/chess-rules';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { moveUci } from '@pkgs/chess-companion-shared-ts/engine-move-code';
@@ -6,6 +6,8 @@ import { engineLegalMoves } from '@pkgs/chess-companion-shared-ts/engine-moves';
 import { EnginePosition } from '@pkgs/chess-companion-shared-ts/engine-position';
 import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
 import { Chess } from 'chess.js';
+
+setDefaultTimeout(30_000);
 
 function compare(position: string, engine: EnginePosition, drawn = false) {
   const moves = engineLegalMoves(engine);

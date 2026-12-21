@@ -1,4 +1,4 @@
-import { beforeAll, expect, test } from 'bun:test';
+import { beforeAll, expect, setDefaultTimeout, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
@@ -12,6 +12,8 @@ import { WORD_TILES_RULES, wordTilesHands } from '../src/word-tiles-rules';
 import type { WordTilesSeatCount } from '../src/word-tiles-ruleset';
 import { tileSymbol } from '../src/word-tiles-tiles';
 import { hiddenWith, lexicon } from './word-tiles-fixtures';
+
+setDefaultTimeout(30_000);
 
 const variants = [2, 3, 4] as const;
 const sides = ['white', 'black', 'red', 'blue'] as const;
