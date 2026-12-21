@@ -258,28 +258,48 @@ type ChallengePorts = {
   readonly afterNextPaint: RunAfterPaint;
 };
 
+async function applyFriendSettings(args: {
+  readonly id: string | null;
+  readonly settings: FriendSettings | undefined;
+  readonly changes: readonly GameSessionInput[];
+  readonly send: Send;
+  readonly configuring: ReturnType<typeof useConfiguring>;
+}): Promise<GameSession | null> {
+  const opened = args.configuring(args.id);
+  if (!opened) return null;
+  const inputs: GameSessionInput[] = [
+    ...(args.settings && args.settings.minutes > 0
+      ? [
+          {
+            operation: 'clock' as const,
+            minutes: args.settings.minutes,
+            increment: args.settings.increment,
+          },
+        ]
+      : []),
+    ...args.changes,
+  ];
+  if (inputs.length > 0)
+    await applySetup(opened, inputs, args.send, args.configuring);
+  return withFriendClock(args.configuring(args.id), args.settings);
+}
+
 function useFriendChallenge(ports: ChallengePorts) {
   const { options, send, create, rememberTable, afterNextPaint } = ports;
   const configuring = useConfiguring(options.latest);
   const run = async (
     person?: string,
-    settings?: FriendSettings
+    settings?: FriendSettings,
+    changes: readonly GameSessionInput[] = []
   ): Promise<void> => {
     const id = await create('vs-human');
-    const opened = configuring(id);
-    if (!opened) return;
-    if (settings && settings.minutes > 0) {
-      await send(
-        {
-          operation: 'clock',
-          minutes: settings.minutes,
-          increment: settings.increment,
-        },
-        opened
-      );
-    }
-    const configured = () => withFriendClock(configuring(id), settings);
-    const game = configured();
+    const game = await applyFriendSettings({
+      id,
+      settings,
+      changes,
+      send,
+      configuring,
+    });
     if (!game) return;
     if (person === undefined && !settings?.local) {
       rememberTable(game.id);
@@ -287,13 +307,20 @@ function useFriendChallenge(ports: ChallengePorts) {
     }
     const side = game.sides.find((each) => game[each].kind === 'open');
     if (side === undefined) return;
+    const configured = () => withFriendClock(configuring(id), settings);
     if (person !== undefined)
       await send({ operation: 'invite', side, person }, game);
     else await startOnOneDevice(game, options.myId(), send, configured);
   };
   let challenging: Promise<void> | null = null;
-  return (person?: string, settings?: FriendSettings): Promise<void> => {
-    challenging ??= afterNextPaint(() => run(person, settings)).finally(() => {
+  return (
+    person?: string,
+    settings?: FriendSettings,
+    changes?: readonly GameSessionInput[]
+  ): Promise<void> => {
+    challenging ??= afterNextPaint(() =>
+      run(person, settings, changes)
+    ).finally(() => {
       challenging = null;
     });
     return challenging;

@@ -133,12 +133,12 @@ function arenaOption(readPosition: PositionReader) {
     default: 'open',
     options: [
       { value: 'open', label: () => t`Open grid` },
-      { value: 'circuit', label: () => t`Circuit · rotating barriers` },
-      { value: 'labyrinth', label: () => t`Labyrinth · corridors & chambers` },
-      { value: 'portals', label: () => t`Warp portals · paired jump pads` },
-      { value: 'speedway', label: () => t`Speedway · boost strips` },
-      { value: 'storm', label: () => t`Storm zone · closing walls` },
-      { value: 'tour', label: () => t`Grand tour · every arena` },
+      { value: 'circuit', label: () => t`Circuit` },
+      { value: 'labyrinth', label: () => t`Labyrinth` },
+      { value: 'portals', label: () => t`Warp portals` },
+      { value: 'speedway', label: () => t`Speedway` },
+      { value: 'storm', label: () => t`Storm zone` },
+      { value: 'tour', label: () => t`Grand tour` },
     ],
     read: (position: string) => {
       const state = readPosition(position);

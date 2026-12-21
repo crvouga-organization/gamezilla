@@ -6,6 +6,7 @@ import {
 } from '@libs/game-session-harness-ts/game-navigation';
 import { operateGameSession } from '@libs/game-session-harness-ts/game-session-controls';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
 import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
 import { startSpace } from '@libs/spaces-harness-ts/space-actions';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
@@ -118,4 +119,50 @@ test('a game with a fleet to arrange shows its fleet to shuffle before any game 
   expect((await s.read(gameSessionView, 'alice')).current).toBeNull();
   await s.apply(tap, 'game-session-start');
   expect((await underWay(s)).mode).toBe('vs-bot');
+}, 120_000);
+
+function arenaOf(gameId: string, fen: string): unknown {
+  const client = GAME_CLIENT_DEFINITIONS.find((game) => game.id === gameId);
+  const option = client?.presentation?.frame.options.find(
+    (group) => group.id === 'arena'
+  );
+  return option?.read(fen);
+}
+
+test('Light Cycles configures player count and Arena before setup, including after New game and in local friend play', async () => {
+  await using s = await openPlayBots('light-cycles');
+  const ui = await s.read((world) => actorUi(world, 'alice'));
+  await ui.get(Handles.gameModes).expect.visible();
+  await ui.get('game-session-option-arena-labyrinth').expect.visible();
+  await s.apply(tap, Handles.gameMode('light-cycles-3'));
+  await s.apply(tap, 'game-session-option-arena-labyrinth');
+  await s.apply(tap, 'game-session-start');
+  const first = await underWay(s);
+  expect(first.sides).toHaveLength(3);
+  expect(arenaOf('light-cycles-3', first.fen)).toBe('labyrinth');
+
+  await s.apply(operateGameSession, 'alice', { operation: 'resign' });
+  await s.apply(tap, 'game-session-new');
+  await ui.get(Handles.gameModes).expect.visible();
+  await ui.get('game-session-option-arena-speedway').expect.visible();
+  await ui.get('play-bots-cancel').expect.hidden();
+  await s.apply(tap, 'game-session-option-arena-speedway');
+  await s.apply(tap, 'game-session-start');
+  const second = await underWay(s);
+  expect(second.id).not.toBe(first.id);
+  expect(arenaOf('light-cycles-3', second.fen)).toBe('speedway');
+
+  await s.apply(operateGameSession, 'alice', { operation: 'resign' });
+  await s.apply(goBackInGame, 'alice');
+  await s.apply(goBackInGame, 'alice');
+  await s.apply(openGameChoice, 'alice', 'vs-human');
+  await s.apply(tap, Handles.gameMode('light-cycles'));
+  await s.apply(tap, 'friend-device-local');
+  await ui.get('game-session-option-arena-labyrinth').expect.visible();
+  await s.apply(tap, 'game-session-option-arena-labyrinth');
+  await s.apply(tap, 'game-session-create');
+  const local = await underWay(s);
+  expect(local.mode).toBe('vs-human');
+  expect(local.black.kind).toBe('local');
+  expect(arenaOf('light-cycles', local.fen)).toBe('labyrinth');
 }, 120_000);

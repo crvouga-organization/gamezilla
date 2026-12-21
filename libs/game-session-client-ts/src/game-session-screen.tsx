@@ -381,7 +381,7 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       onReady={model.ready}
       onStartTable={model.startTable()}
       onStartBots={frame.draft.start}
-      onChallenge={model.challenge}
+      onChallenge={frame.draft.challenge}
       onRandomSetup={() => shuffleSetup(model)}
       onBack={frame.leave.back}
       onSeek={frame.reviewed.seek}

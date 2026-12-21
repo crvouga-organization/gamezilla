@@ -58,10 +58,10 @@ for (const { id, label, others, outside } of [
   },
   {
     id: 'light-cycles',
-    label: 'Duel',
+    label: '2 players',
     others: [
-      ['light-cycles-3', 'Trio'],
-      ['light-cycles-4', 'Quad'],
+      ['light-cycles-3', '3 players'],
+      ['light-cycles-4', '4 players'],
     ],
     outside: 'quoridor',
   },
