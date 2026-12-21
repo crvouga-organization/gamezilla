@@ -2,6 +2,7 @@
   flex-shrink: 0;
   position: relative;
   overflow: clip;
+  contain: layout style;
 }
 [data-quoridor-surface] [data-board-theme="quoridor"] {
   touch-action: pinch-zoom;

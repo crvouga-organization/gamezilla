@@ -3,7 +3,12 @@ import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, merge } from 'solid-js';
-import { type BoardMove, paintMove } from './board-move';
+import {
+  type BoardMove,
+  type GridPitch,
+  measureGridPitch,
+  paintMove,
+} from './board-move';
 import { BoardContacts, type BoardInput } from './contacts';
 import { createSquareRenderer, type Square } from './square-policy';
 import './board.css';
@@ -134,15 +139,18 @@ function connect(board: HTMLElement, props: SurfaceProps) {
     },
     options
   );
+  let pitch: GridPitch | null = null;
   const observer =
     typeof ResizeObserver === 'undefined'
       ? null
       : new ResizeObserver(() => {
           contacts.cancel();
+          pitch = measureGridPitch(board);
         });
   observer?.observe(board);
   return {
     cancel: () => contacts.cancel(),
+    pitch: () => pitch,
     dispose() {
       scope.abort();
       contacts.cancel();
@@ -178,10 +186,11 @@ function usePositionHost(props: SurfaceProps) {
       [
         host(),
         props.preferences.replayMoves() ? props.lastMove : null,
+        props.dimension ?? 9,
       ] as const,
-    ([element, move]) =>
+    ([element, move, dimension]) =>
       element && move
-        ? paintMove(element, move, props.dimension ?? 9)
+        ? paintMove(element, move, dimension, controls?.pitch())
         : undefined
   );
   return setHost;

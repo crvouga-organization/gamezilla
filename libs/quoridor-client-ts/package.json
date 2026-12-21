@@ -22,6 +22,7 @@
     "@pkgs/a11y-shared-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/async-root-client-ts": "workspace:*",
+    "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
     "@pkgs/quoridor-board-client-ts": "workspace:*",
     "@pkgs/turn-game-client-ts": "workspace:*",
@@ -33,7 +34,6 @@
   "devDependencies": {
     "@libs/game-session-client-ts": "workspace:*",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
-    "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/keyword-shared-ts": "workspace:*",
     "@pkgs/kv-root-client-ts": "workspace:*",
