@@ -13,6 +13,7 @@ import {
   Narrative,
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { createSignal, Show } from 'solid-js';
 import type { Actions } from './use-tournament-actions';
@@ -108,39 +109,43 @@ export function ArenaWithdrawal(props: {
   };
   return (
     <Show when={eligible()}>
-      <Show
-        when={confirm() === props.entry.id}
-        fallback={
-          <PairingControls
-            entry={props.entry}
-            actions={props.actions}
-            paused={paused()}
-            requestWithdrawal={() => ask(props.entry.id)}
-          />
-        }
-      >
-        <Narrative purpose="metadata" update="event">
-          <Trans>
-            Keep your points and stay in the space as a spectator. You can’t
-            rejoin this Arena.
-          </Trans>
-        </Narrative>
-        <Action
-          purpose="support"
-          scope="item"
-          label={t`Confirm withdrawal`}
-          run={withdraw}
-          disabled={props.actions.disabled()}
-          dataSet={{ testid: 'tournament-arena-confirm' }}
-        />
-        <Action
-          purpose="support"
-          scope="item"
-          label={paused() ? t`Stay in Arena` : t`Keep playing`}
-          run={() => ask(undefined)}
-          dataSet={{ testid: 'tournament-arena-stay' }}
-        />
-      </Show>
+      <Section purpose="report">
+        <Show
+          when={confirm() === props.entry.id}
+          fallback={
+            <PairingControls
+              entry={props.entry}
+              actions={props.actions}
+              paused={paused()}
+              requestWithdrawal={() => ask(props.entry.id)}
+            />
+          }
+        >
+          <Narrative purpose="metadata" update="event">
+            <Trans>
+              Keep your points and stay in the space as a spectator. You can’t
+              rejoin this Arena.
+            </Trans>
+          </Narrative>
+          <Section purpose="quickActions">
+            <Action
+              purpose="request-removal"
+              scope="task"
+              label={t`Confirm withdrawal`}
+              run={withdraw}
+              disabled={props.actions.disabled()}
+              dataSet={{ testid: 'tournament-arena-confirm' }}
+            />
+            <Action
+              purpose="alternative"
+              scope="task"
+              label={paused() ? t`Stay in Arena` : t`Keep playing`}
+              run={() => ask(undefined)}
+              dataSet={{ testid: 'tournament-arena-stay' }}
+            />
+          </Section>
+        </Show>
+      </Section>
     </Show>
   );
 }
@@ -165,26 +170,28 @@ function PairingControls(props: {
           ? t`Pairings paused. You keep your points and the Arena timer keeps running.`
           : t`Pause pairings to take a break. You keep your points and the Arena timer keeps running.`}
       </Narrative>
-      <Action
-        purpose="support"
-        scope="item"
-        label={props.paused ? t`Resume pairings` : t`Pause pairings`}
-        run={changePairings}
-        disabled={props.actions.disabled()}
-        dataSet={{
-          testid: props.paused
-            ? 'tournament-arena-resume'
-            : 'tournament-arena-pause',
-        }}
-      />
-      <Action
-        purpose="support"
-        scope="item"
-        label={t`Withdraw from Arena`}
-        run={props.requestWithdrawal}
-        disabled={props.actions.disabled()}
-        dataSet={{ testid: 'tournament-arena-withdraw' }}
-      />
+      <Section purpose="quickActions">
+        <Action
+          purpose="alternative"
+          scope="task"
+          label={props.paused ? t`Resume pairings` : t`Pause pairings`}
+          run={changePairings}
+          disabled={props.actions.disabled()}
+          dataSet={{
+            testid: props.paused
+              ? 'tournament-arena-resume'
+              : 'tournament-arena-pause',
+          }}
+        />
+        <Action
+          purpose="request-removal"
+          scope="task"
+          label={t`Withdraw from Arena`}
+          run={props.requestWithdrawal}
+          disabled={props.actions.disabled()}
+          dataSet={{ testid: 'tournament-arena-withdraw' }}
+        />
+      </Section>
     </>
   );
 }
