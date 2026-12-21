@@ -11,6 +11,8 @@ export type {
   DurableObjectInstanceState,
 };
 
+const ROOM_MODULE_NAME_RE = /^[a-z]+(?:-[a-z]+)*$/;
+
 export type LazyRoomColdOptions<Env> = {
   readonly hasAuthorityGrants?: (
     moduleName: string,
@@ -31,6 +33,12 @@ type ColdAttachment = {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isValidDisconnectIdentity(value: unknown): boolean {
+  return (
+    value === null || (typeof value === 'string' && value.trim().length > 0)
+  );
 }
 
 type HibernatableWebSocket = WebSocket & {
@@ -59,10 +67,6 @@ function readColdAttachment(ws: WebSocket): ColdAttachment | null {
   return { moduleName, topic, grants };
 }
 
-function isAuthorityProbeBody(body: unknown): boolean {
-  return isRecord(body) && body['operation'] === 'authority';
-}
-
 function hasOtherAuthoritySocket(args: {
   readonly ctx: DurableObjectInstanceState;
   readonly moduleName: string;
@@ -84,32 +88,63 @@ function hasOtherAuthoritySocket(args: {
   return false;
 }
 
-async function tryColdAuthorityFetch<Env>(
-  ctx: DurableObjectInstanceState,
-  request: Request,
-  coldOptions: LazyRoomColdOptions<Env> | undefined
-): Promise<Response | null> {
-  const hasAuthorityGrants = coldOptions?.hasAuthorityGrants;
-  if (hasAuthorityGrants === undefined || request.method !== 'POST') {
-    return null;
-  }
+function coldServiceModuleName(request: Request): string | null {
+  if (request.method !== 'POST') return null;
   const url = new URL(request.url);
   if (url.pathname !== '/room-service') return null;
   const moduleName = url.searchParams.get('module')?.trim() ?? '';
   const topic = url.searchParams.get('topic')?.trim() ?? '';
-  if (moduleName.length === 0 || topic.length === 0) return null;
-  if (hasAuthorityGrants(moduleName, []) === undefined) return null;
+  return ROOM_MODULE_NAME_RE.test(moduleName) && topic.length > 0
+    ? moduleName
+    : null;
+}
+
+function coldEmptyServiceAnswer(
+  body: Record<string, unknown>
+): Response | null {
+  if (body['operation'] === 'authority') {
+    return Response.json({ authority: false });
+  }
+  if (
+    body['operation'] === 'disconnect' &&
+    isValidDisconnectIdentity(body['identity'])
+  ) {
+    return new Response(null, { status: 204 });
+  }
+  return null;
+}
+
+async function tryColdServiceFetch<Env>(
+  ctx: DurableObjectInstanceState,
+  request: Request,
+  coldOptions: LazyRoomColdOptions<Env> | undefined
+): Promise<Response | null> {
+  const moduleName = coldServiceModuleName(request);
+  if (moduleName === null) return null;
+  const empty = ctx.getWebSockets(moduleName).length === 0;
+  const hasAuthorityGrants = coldOptions?.hasAuthorityGrants;
+  const canInspectHibernated =
+    hasAuthorityGrants !== undefined &&
+    hasAuthorityGrants(moduleName, []) !== undefined;
+  if (!empty && !canInspectHibernated) return null;
   const body: unknown = await request
     .clone()
     .json()
     .catch(() => null);
-  if (!isAuthorityProbeBody(body)) return null;
-  const authority = hasOtherAuthoritySocket({
-    ctx,
-    moduleName,
-    hasAuthorityGrants,
-  });
-  return Response.json({ authority });
+  if (!isRecord(body)) return null;
+  const answer = empty
+    ? coldEmptyServiceAnswer(body)
+    : body['operation'] === 'authority' && hasAuthorityGrants !== undefined
+      ? Response.json({
+          authority: hasOtherAuthoritySocket({
+            ctx,
+            moduleName,
+            hasAuthorityGrants,
+          }),
+        })
+      : null;
+  if (answer !== null) await request.body?.cancel().catch(() => undefined);
+  return answer;
 }
 
 function notifyColdAuthorityClose<Env>(
@@ -184,11 +219,7 @@ export function createLazyRoomServerDurableObject<Env>(
 
     async fetch(request: Request): Promise<Response> {
       if (this.innerPromise === undefined) {
-        const fast = await tryColdAuthorityFetch(
-          this.ctx,
-          request,
-          coldOptions
-        );
+        const fast = await tryColdServiceFetch(this.ctx, request, coldOptions);
         if (fast !== null) return fast;
       }
       return (await this.getInner()).fetch(request);
