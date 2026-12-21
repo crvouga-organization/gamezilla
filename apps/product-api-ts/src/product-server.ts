@@ -262,7 +262,7 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     databaseUrlOverride,
   });
   const rooms = createWorkerRoomService({
-    namespace: env.ROOM,
+    env,
     now: wallClock.now,
     timers: wallTimers,
     observeAuthority: observeRoomAuthority,

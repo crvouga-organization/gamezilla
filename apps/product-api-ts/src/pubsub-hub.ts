@@ -2,6 +2,8 @@
 
 import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
+import type { createRoomAuthorityStore } from '@libs/room-app-server-ts/room-authority-hub';
+import { isRoomAuthorityPath } from '@libs/room-app-server-ts/room-authority-paths';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
@@ -30,17 +32,31 @@ function aggregateMetricsUrl(env: ApiWorkerEnv): string | undefined {
 }
 
 type MetricsAggregator = ReturnType<typeof createMetricsAggregator>;
+type RoomAuthorityStore = ReturnType<typeof createRoomAuthorityStore>;
 
 export class PubSubHub {
   private readonly hubHost: InstanceType<typeof BasePubSubHub>;
   private readonly ctx: HubDurableObjectState;
   private readonly env: ApiWorkerEnv;
   private metricsAggregatorPromise: Promise<MetricsAggregator> | undefined;
+  private roomAuthorityPromise: Promise<RoomAuthorityStore> | undefined;
 
   constructor(ctx: HubDurableObjectState, env: ApiWorkerEnv = {}) {
     this.ctx = ctx;
     this.env = env;
     this.hubHost = new BasePubSubHub(ctx);
+  }
+
+  private getRoomAuthority(): Promise<RoomAuthorityStore> {
+    this.roomAuthorityPromise ??= import(
+      '@libs/room-app-server-ts/room-authority-hub'
+    )
+      .then(({ createRoomAuthorityStore: build }) => build(this.ctx.storage))
+      .catch((error: unknown) => {
+        this.roomAuthorityPromise = undefined;
+        throw error;
+      });
+    return this.roomAuthorityPromise;
   }
 
   private getAggregator(): Promise<MetricsAggregator> {
@@ -72,6 +88,9 @@ export class PubSubHub {
 
   async fetch(request: Request): Promise<Response> {
     const path = new URL(request.url).pathname;
+    if (isRoomAuthorityPath(path)) {
+      return (await this.getRoomAuthority()).fetch(request);
+    }
     if (path === METRICS_INGEST_PATH || path === METRICS_FLUSH_PATH) {
       return (await this.getAggregator()).fetch(request);
     }
