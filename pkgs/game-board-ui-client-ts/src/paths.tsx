@@ -58,6 +58,9 @@ type Trace = {
   onActivate: (index: number) => void;
   begin: (index: number) => void;
   extend: (index: number, outside?: boolean) => void;
+  extendSegment?:
+    | ((indices: readonly number[], outside?: boolean) => void)
+    | undefined;
   finish: () => void;
   interrupt: (reason: PathInterruption) => void;
 };
@@ -426,6 +429,7 @@ export function PathPuzzle(input: Puzzle): JSX.Element {
       onCellKey={(key, index) => request(input, key, index)}
       onTraceStart={trace()?.begin}
       onTraceMove={trace()?.extend}
+      onTraceSegment={trace()?.extendSegment}
       onTraceEnd={trace()?.finish}
       onTraceCancel={trace()?.interrupt}
     />
