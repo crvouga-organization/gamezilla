@@ -130,6 +130,15 @@ function isMutationsSaveRequest(request: Request): boolean {
   }
 }
 
+function isQueryBatchRequest(request: Request): boolean {
+  if (request.method !== 'POST') return false;
+  try {
+    return new URL(request.url).pathname.endsWith('/query');
+  } catch {
+    return false;
+  }
+}
+
 function hasBearerToken(request: Request): boolean {
   return bearerTokenOf(request) !== null;
 }
@@ -211,11 +220,9 @@ function prepareSubscriptionPrefetch(
   needsConfig: boolean,
   authHint: SyncAppAuth | undefined
 ): DirectPrefetch | undefined {
-  if (
-    db === undefined ||
-    !isMutationsSaveRequest(request) ||
-    !hasBearerToken(request)
-  ) {
+  const isSave = isMutationsSaveRequest(request);
+  const isQuery = !isSave && isQueryBatchRequest(request);
+  if (db === undefined || (!isSave && !isQuery) || !hasBearerToken(request)) {
     return undefined;
   }
   if (!needsConfig) {

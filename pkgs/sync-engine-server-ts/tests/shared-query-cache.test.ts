@@ -9,6 +9,7 @@ import {
 } from '@pkgs/sync-engine-server-ts/allocate-topic-push-seq';
 import {
   createSharedQueryCache,
+  prefetchSharedTopicSeqs,
   runQuery,
 } from '@pkgs/sync-engine-server-ts/run-query';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
@@ -204,5 +205,101 @@ test('multi-topic allocations lock the same rows in the same order regardless of
     expect(second.get('user:a')).toBe('2');
   } finally {
     await db.disconnect();
+  }
+});
+
+const PLATFORM_TOPIC = 'system:test-platform' as const;
+const USER_TOPIC = 'system:test-user' as const;
+
+function makeTieredQuery(onRun: () => number) {
+  return defineQuery({
+    name: 'tieredContent',
+    params: z.object({ id: z.string() }).strict(),
+    sampleParams: { id: 'bundled:1' },
+    sharedCacheTopic: USER_TOPIC,
+    sharedCacheTopicFor: ({ id }) =>
+      id.startsWith('bundled:') ? PLATFORM_TOPIC : USER_TOPIC,
+    async run(_ctx, { id }) {
+      return { items: [{ id, run: onRun(), deleted_at: null }] };
+    },
+  });
+}
+
+async function openTieredCacheFixture() {
+  const inner = SqlClientImplEmulatesSqlite.open();
+  const { db, recordedSql } = wrapRecordingDb(inner);
+  await sqlite(syncEngineServerSchema, inner).reconcile();
+  let now = 1_000;
+  let executions = 0;
+  await allocateTopicPushSeq(db, PLATFORM_TOPIC, () => now);
+  await allocateTopicPushSeq(db, USER_TOPIC, () => now);
+  const query = makeTieredQuery(() => (executions += 1));
+  const cache = createSharedQueryCache();
+  const registry = { tieredContent: query };
+  const runOnce = (id: string) => {
+    const batchTopicSeqs = new Map<string, string | null>();
+    const batchTopicSeqPromises = new Map<string, Promise<string | null>>();
+    prefetchSharedTopicSeqs(
+      { db, registry, batchTopicSeqs, batchTopicSeqPromises },
+      ['tieredContent'],
+      [{ name: 'tieredContent', params: { id } }]
+    );
+    return runQuery(
+      {
+        db,
+        registry,
+        auth: {
+          actorId: 'alice',
+          deviceId: 'dev-a',
+          accountId: 'alice',
+          isAnon: false,
+          now: () => new Date(now),
+        },
+        nextCheckpoint: () => 'cp-1',
+        sharedQueryCache: cache,
+        batchTopicSeqs,
+        batchTopicSeqPromises,
+      },
+      { name: 'tieredContent', params: { id } }
+    );
+  };
+  const bump = async (topic: typeof PLATFORM_TOPIC | typeof USER_TOPIC) => {
+    now += 100;
+    await allocateTopicPushSeq(db, topic, () => now);
+  };
+  return {
+    db,
+    recordedSql,
+    platformTopic: PLATFORM_TOPIC,
+    userTopic: USER_TOPIC,
+    runOnce,
+    bump,
+    executions: () => executions,
+  };
+}
+
+test('sharedCacheTopicFor isolates bundled cache entries from unrelated topic invalidations and prefetches exact topics', async () => {
+  const fixture = await openTieredCacheFixture();
+  try {
+    await fixture.runOnce('bundled:pack-1');
+    await fixture.runOnce('user:pack-1');
+    expect(fixture.executions()).toBe(2);
+
+    await fixture.bump(fixture.userTopic);
+    fixture.recordedSql.length = 0;
+    await fixture.runOnce('bundled:pack-1');
+    expect(fixture.executions()).toBe(2);
+    expect(
+      fixture.recordedSql.filter((s) => s.includes('sync_engine_topic_seq'))
+    ).toHaveLength(1);
+
+    await fixture.runOnce('user:pack-1');
+    expect(fixture.executions()).toBe(3);
+
+    await fixture.bump(fixture.platformTopic);
+    await fixture.runOnce('bundled:pack-1');
+    expect(fixture.executions()).toBe(4);
+  } finally {
+    await fixture.db.disconnect();
   }
 });

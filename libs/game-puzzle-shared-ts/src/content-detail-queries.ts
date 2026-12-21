@@ -5,6 +5,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import * as z from 'zod';
+import { isBundledContent } from './bundled-content';
 import { compareCodeUnit } from './code-unit-compare';
 import {
   CONTENT_PAGE_SIZE,
@@ -12,7 +13,10 @@ import {
   contentEditionParams,
   contentIds,
 } from './content-query-scope';
-import { puzzleContentTopic } from './content-topic-map';
+import {
+  puzzleContentTopic,
+  puzzlePlatformContentTopic,
+} from './content-topic-map';
 import { contentId } from './content-types';
 
 const PUB_PREFIX = '__pub_';
@@ -188,6 +192,10 @@ export const puzzleContentEditions = defineQuery({
   authorize: queryRequires(PERMISSION.puzzlesPlay),
   entryChannel: () => [puzzleContentTopic],
   sharedCacheTopic: puzzleContentTopic,
+  sharedCacheTopicFor: ({ ids }) =>
+    ids.length > 0 && ids.every(isBundledContent)
+      ? puzzlePlatformContentTopic
+      : puzzleContentTopic,
   runMany: editionTables,
   run: (ctx, params) => onlyTables(editionTables, ctx, params),
 });
@@ -218,6 +226,10 @@ export const puzzleContentPackItems = defineQuery({
   authorize: queryRequires(PERMISSION.puzzlesPlay),
   entryChannel: () => [puzzleContentTopic],
   sharedCacheTopic: puzzleContentTopic,
+  sharedCacheTopicFor: ({ revisionId }) =>
+    isBundledContent(revisionId)
+      ? puzzlePlatformContentTopic
+      : puzzleContentTopic,
   runMany: packItemTables,
   run: (ctx, params) => onlyTables(packItemTables, ctx, params),
 });

@@ -19,7 +19,10 @@ import {
   DEFAULT_QUERY_LIMIT,
   isResultQuery,
 } from '@pkgs/sync-engine-shared-ts/queries-types';
-import { parseStandardSchema } from '@pkgs/sync-engine-shared-ts/standard-schema';
+import {
+  parseParamsSync,
+  parseStandardSchema,
+} from '@pkgs/sync-engine-shared-ts/standard-schema';
 import { topicRowId } from '@pkgs/sync-engine-shared-ts/tables';
 import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
 import { enforceEntitySql, toRowQuery } from './enforce-query-sql';
@@ -243,16 +246,46 @@ async function readSharedTopicSeq(
   return pending;
 }
 
-export function prefetchSharedTopicSeqs(
-  deps: Pick<
-    RunQueryDeps,
-    'db' | 'registry' | 'batchTopicSeqs' | 'batchTopicSeqPromises'
-  >,
+function sharedTopicForParams(
+  def: QueryDef<unknown>,
+  params: unknown
+): Topic | undefined {
+  return def.sharedCacheTopicFor?.(params) ?? def.sharedCacheTopic;
+}
+
+function dynamicSharedTopicOf(
+  def: QueryDef<unknown>,
+  rawParams: unknown
+): Topic | undefined {
+  if (def.sharedCacheTopicFor === undefined) return def.sharedCacheTopic;
+  try {
+    return sharedTopicForParams(def, parseParamsSync(def, rawParams));
+  } catch {
+    return def.sharedCacheTopic;
+  }
+}
+
+function collectTopicsFromItems(
+  registry: QueryRegistry,
+  items: readonly { readonly name: string; readonly params: unknown }[]
+): Set<Topic> {
+  const topics = new Set<Topic>();
+  for (const item of items) {
+    const def = registry[item.name];
+    if (def === undefined || isResultQuery(def)) continue;
+    const topic = dynamicSharedTopicOf(def, item.params);
+    if (topic !== undefined) topics.add(topic);
+  }
+  return topics;
+}
+
+function collectTopicsFromNames(
+  registry: QueryRegistry,
   queryNames: Iterable<string>
-): void {
+): Set<Topic> {
   const topics = new Set<Topic>();
   for (const name of queryNames) {
-    const def = deps.registry[name];
+    const def = registry[name];
     if (
       def === undefined ||
       isResultQuery(def) ||
@@ -262,6 +295,21 @@ export function prefetchSharedTopicSeqs(
     }
     topics.add(def.sharedCacheTopic);
   }
+  return topics;
+}
+
+export function prefetchSharedTopicSeqs(
+  deps: Pick<
+    RunQueryDeps,
+    'db' | 'registry' | 'batchTopicSeqs' | 'batchTopicSeqPromises'
+  >,
+  queryNames: Iterable<string>,
+  items?: readonly { readonly name: string; readonly params: unknown }[]
+): void {
+  const topics =
+    items !== undefined
+      ? collectTopicsFromItems(deps.registry, items)
+      : collectTopicsFromNames(deps.registry, queryNames);
   for (const topic of topics) {
     void readSharedTopicSeq(deps, topic);
   }
@@ -305,7 +353,7 @@ async function resolveSharedCache(
   params: unknown
 ): Promise<SharedCacheResolution | null> {
   const cache = deps.sharedQueryCache;
-  const topic = def.sharedCacheTopic;
+  const topic = sharedTopicForParams(def, params);
   if (cache === undefined || topic === undefined) return null;
   const key = sharedCacheKey(deps, def, params);
   const existing = cache.get(key);

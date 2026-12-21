@@ -220,6 +220,7 @@ async function disconnectRequestSqlClient(sqlClient: SqlClient): Promise<void> {
 export const READINESS_PATH = '/api/health/ready';
 const QUERY_PATH = '/api/query';
 const QUERY_BATCH_DATABASE_CONNECTIONS = 3;
+const SMALL_QUERY_BATCH_MAX = 6;
 const MUTATIONS_PATH = '/api/mutations';
 const BLOBS_PATH = '/api/blobs';
 const PUBSUB_PATH = '/api/pubsub';
@@ -282,9 +283,16 @@ async function requestConnections(
   }
   if (pathname !== QUERY_PATH) return undefined;
   const expectedReads = await queryBatchSize(request);
-  return expectedReads === undefined
-    ? { connections: QUERY_BATCH_DATABASE_CONNECTIONS }
-    : { connections: QUERY_BATCH_DATABASE_CONNECTIONS, expectedReads };
+  if (expectedReads === undefined) {
+    return { connections: QUERY_BATCH_DATABASE_CONNECTIONS };
+  }
+  if (expectedReads <= 1) {
+    return { connections: 1 };
+  }
+  if (expectedReads <= SMALL_QUERY_BATCH_MAX) {
+    return { connections: 2, expectedReads: 1 };
+  }
+  return { connections: QUERY_BATCH_DATABASE_CONNECTIONS, expectedReads };
 }
 
 type WaitUntil = (work: Promise<unknown>) => void;

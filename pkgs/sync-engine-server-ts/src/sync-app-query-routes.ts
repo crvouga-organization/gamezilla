@@ -233,7 +233,8 @@ function buildRunQueryDeps({
 function startWave1TopicSeqPrefetch(
   deps: MountQueryRoutesDeps,
   authDb: SqlClient,
-  batchQueryNames: ReadonlySet<string> | undefined
+  batchQueryNames: ReadonlySet<string> | undefined,
+  parsed: ReturnType<typeof parseQueryBatchBody>
 ): BatchTopicSeqState | undefined {
   if (deps.sharedQueryCache === undefined || batchQueryNames === undefined) {
     return undefined;
@@ -244,7 +245,8 @@ function startWave1TopicSeqPrefetch(
   };
   prefetchSharedTopicSeqs(
     { db: authDb, registry: deps.queries, ...state },
-    batchQueryNames
+    batchQueryNames,
+    parsed?.queries
   );
   return state;
 }
@@ -347,7 +349,8 @@ export function mountQueryRoutes(
     const topicSeqState = startWave1TopicSeqPrefetch(
       deps,
       authDb,
-      batchQueryNames
+      batchQueryNames,
+      parsed
     );
     const wave1Prefetches = startWave1QueryPrefetches(deps, authDb, parsed);
     const auth = await deps.resolveAuth(c.req.raw, authDb);
