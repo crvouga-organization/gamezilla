@@ -166,6 +166,7 @@ runs:
       shell: bash
       env:
         TURBO_CACHE_DIR: .cache/setup-generation
+        LINGUI_EXTRACT_CACHE_DIR: .cache/setup-generation/lingui-extract
         PRODUCT_IDENTITY_MODE: fixture
         TURBO_TOKEN: ''
         SETUP_GENERATE: ${{ inputs.generate }}
