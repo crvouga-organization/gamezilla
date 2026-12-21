@@ -362,13 +362,14 @@ test('refresh before each write catches same-head metadata changes', async () =>
 
 test('only a definitive update refusal yields the next turn', async () => {
   for (const refusal of ['rejected (HTTP 422)', 'connection lost']) {
-    const { io, actions } = fakeGitHub([[pull(1), pull(2)]]);
+    const { io, actions } = fakeGitHub([[pull(1), pull(2), pull(3)]]);
     const gh: Gh = (args) =>
-      args.includes('expected_head_sha=head-1')
+      args.includes('expected_head_sha=head-1') ||
+      args.includes('expected_head_sha=head-2')
         ? { ok: false, text: refusal }
         : io.gh(args);
     const result = await runLane('owner/repo', { ...io, gh });
-    expect(result.updated).toBe(refusal.includes('422') ? 2 : null);
+    expect(result.updated).toBe(refusal.includes('422') ? 3 : null);
     expect(actions.length).toBe(refusal.includes('422') ? 1 : 0);
   }
 });

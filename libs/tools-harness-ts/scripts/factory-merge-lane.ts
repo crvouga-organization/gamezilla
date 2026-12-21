@@ -301,7 +301,7 @@ export async function runLane(repo: string, io: LaneIo) {
   errors.push(...skipped);
   let candidates = armBehind(pulls, plan, act);
   let updated: number | null = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < pulls.length; attempt++) {
     const next = planLane(candidates, io.now()).update;
     if (!next) break;
     if (
