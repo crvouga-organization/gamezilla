@@ -246,9 +246,14 @@ async function runBatchWorker(): Promise<void> {
   const raw = process.env['MUTATION_BATCH_REQUEST'];
   if (!raw) throw new Error('Missing MUTATION_BATCH_REQUEST');
   const request = parseBatchRequest(raw);
+  const maxWidth =
+    process.env['CRITICAL_OUTPUT'] ||
+    process.env['VERIFY_TEST_CONCURRENCY'] === '1'
+      ? 2
+      : 4;
   const width = Math.max(
     1,
-    Math.min(request.jobs.length, 4, availableParallelism())
+    Math.min(request.jobs.length, maxWidth, availableParallelism())
   );
   const outcomes: BatchOutcome[] = Array.from({ length: request.jobs.length });
   let next = 0;

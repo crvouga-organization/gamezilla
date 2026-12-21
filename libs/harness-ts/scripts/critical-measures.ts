@@ -1,20 +1,17 @@
 // @io-wall-ok filesystem environment process
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import {
-  existsSync,
-  lstatSync,
-  mkdtempSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, lstatSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { createCoverageMap, type FileCoverage } from 'istanbul-lib-coverage';
 import { coverageWorkspaces } from './critical-dependencies';
-import { criticalInstrumenter } from './critical-instrumenter';
+import {
+  buildInitialMap,
+  buildInitialMapSync,
+} from './critical-instrument-worker';
 import { type RunResult, saveTestHistory } from './critical-test-history';
 import { measureShards } from './critical-workers';
 
@@ -137,39 +134,6 @@ function changedFiles(snapshot: ReturnType<typeof criticalInputs>) {
   };
 }
 
-function fingerprint(text: string): string {
-  return createHash('sha256').update(text).digest('hex');
-}
-
-function initialMap(sources: Sources, dir: string) {
-  const index: Record<string, string> = {};
-  const hashes = new Map<string, string>();
-  const emitted = new Set<string>();
-  const map = createCoverageMap();
-  const instrumenter = criticalInstrumenter();
-  for (const paths of sources.values()) {
-    for (const path of paths) {
-      const code = readFileSync(path, 'utf8');
-      if (/istanbul\s+ignore/i.test(code))
-        throw new Error('Coverage suppression in ' + path);
-      const key = slashPath(relative(root, path));
-      const contents = instrumenter.instrumentSync(code, key);
-      map.addFileCoverage(instrumenter.lastFileCoverage());
-      const id = fingerprint(contents);
-      index[key] = id;
-      const hash = /\bvar hash = "([a-f0-9]{40})"/.exec(contents)?.[1];
-      if (!hash) throw new Error('Missing instrumentation hash ' + key);
-      hashes.set(key, hash);
-      if (!emitted.has(id))
-        writeFileSync(join(dir, id), contents, { flag: 'wx' });
-      emitted.add(id);
-    }
-  }
-  const manifest = JSON.stringify(index);
-  writeFileSync(join(dir, 'index.json'), manifest, { flag: 'wx' });
-  return { map, hashes, digest: fingerprint(manifest) };
-}
-
 function recordOf(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     throw new Error('Invalid execution record');
@@ -234,7 +198,7 @@ function mergeShard(
 async function collect(sources: Sources, width: number) {
   const dir = mkdtempSync(join(tmpdir(), 'critical-execution-'));
   try {
-    const { map, hashes, digest } = initialMap(sources, dir);
+    const { map, hashes, digest } = await buildInitialMap(sources, root, dir);
     const shards = await measureShards({
       root,
       dir,
@@ -441,7 +405,7 @@ export function criticalInventory(names: readonly string[]) {
   );
   const dir = mkdtempSync(join(tmpdir(), 'critical-inventory-'));
   try {
-    const { map } = initialMap(sources, dir);
+    const { map } = buildInitialMapSync(sources, root, dir);
     const execution = summarize(sources, snapshot, map);
     const inventory = Object.fromEntries(
       Object.entries(execution).map(([name, row]) => [

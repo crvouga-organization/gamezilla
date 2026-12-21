@@ -18,13 +18,18 @@ type Request = {
   width: number;
 };
 
+const CRITICAL_WORKER_BYTES = 2 * 1024 * 1024 * 1024;
+
 function criticalCapacity(
   cpus = availableParallelism(),
   memory = memoryBudget()
 ): number {
   if (!Number.isSafeInteger(cpus) || cpus < 1)
     throw new Error('Invalid critical worker budget');
-  return Math.max(1, Math.min(cpus, memoryWorkerCeiling(memory)));
+  return Math.max(
+    1,
+    Math.min(cpus, Math.max(1, Math.floor(memory / CRITICAL_WORKER_BYTES)))
+  );
 }
 
 export function workerBudget(
@@ -149,7 +154,7 @@ async function runShard(
     [
       process.execPath,
       'test',
-      '--isolate',
+      ...(request.packages.length <= 2 ? ['--isolate'] : []),
       '--reporter=junit',
       '--reporter-outfile=' + report,
       '--preload',

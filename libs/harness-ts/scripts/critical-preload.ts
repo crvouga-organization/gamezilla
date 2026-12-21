@@ -13,12 +13,17 @@ if (!root || !output)
   throw new Error('Critical coverage requires a root and output');
 const packages = new Set(process.env['CRITICAL_PACKAGES']?.split(','));
 const dir = dirname(output);
+const verifiedCache = new Map<string, string>();
 function verifiedText(file: string, digest: unknown): string {
   if (typeof digest !== 'string' || !/^[0-9a-f]{64}$/.test(digest))
     throw new Error('Missing instrumented source digest for ' + file);
+  const cacheKey = file + '\0' + digest;
+  const cached = verifiedCache.get(cacheKey);
+  if (cached !== undefined) return cached;
   const contents = readFileSync(file, 'utf8');
   if (createHash('sha256').update(contents).digest('hex') !== digest)
     throw new Error('Instrumented source changed during measurement ' + file);
+  verifiedCache.set(cacheKey, contents);
   return contents;
 }
 const index: unknown = JSON.parse(
@@ -44,7 +49,70 @@ Bun.plugin({
     });
   },
 });
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function takeCounts(map: Record<string, unknown>): {
+  readonly copy: Record<string, number>;
+  readonly anyHit: boolean;
+} {
+  const copy: Record<string, number> = {};
+  let anyHit = false;
+  for (const [id, count] of Object.entries(map)) {
+    if (typeof count !== 'number') continue;
+    copy[id] = count;
+    if (count > 0) {
+      anyHit = true;
+      map[id] = 0;
+    }
+  }
+  return { copy, anyHit };
+}
+
+function takeBranches(map: Record<string, unknown>): {
+  readonly copy: Record<string, number[]>;
+  readonly anyHit: boolean;
+} {
+  const copy: Record<string, number[]> = {};
+  let anyHit = false;
+  for (const [id, list] of Object.entries(map)) {
+    if (!Array.isArray(list)) continue;
+    const nums = list.map((v) => (typeof v === 'number' ? v : 0));
+    copy[id] = nums;
+    for (let i = 0; i < nums.length; i++) {
+      if ((nums[i] ?? 0) > 0) {
+        anyHit = true;
+        list[i] = 0;
+      }
+    }
+  }
+  return { copy, anyHit };
+}
+
+function takeDelta(coverage: unknown): Record<string, unknown> {
+  if (!isRecord(coverage)) return {};
+  const delta: Record<string, unknown> = {};
+  for (const [key, entry] of Object.entries(coverage)) {
+    if (
+      !isRecord(entry) ||
+      !isRecord(entry['s']) ||
+      !isRecord(entry['f']) ||
+      !isRecord(entry['b'])
+    )
+      continue;
+    const s = takeCounts(entry['s']);
+    const f = takeCounts(entry['f']);
+    const b = takeBranches(entry['b']);
+    if (s.anyHit || f.anyHit || b.anyHit)
+      delta[key] = { ...entry, s: s.copy, f: f.copy, b: b.copy };
+  }
+  return delta;
+}
+
 afterAll(() => {
-  if (typeof __coverage__ !== 'undefined')
-    appendFileSync(output, JSON.stringify(__coverage__) + '\n');
+  if (typeof __coverage__ === 'undefined') return;
+  const delta = takeDelta(__coverage__);
+  if (Object.keys(delta).length > 0)
+    appendFileSync(output, JSON.stringify(delta) + '\n');
 });

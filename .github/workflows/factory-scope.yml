@@ -110,7 +110,7 @@ jobs:
               ['libs/tools-harness-ts/scripts/p10-policy.ts', '3533e0cdfc24032468571efcf0be514bb0561455d47ea8d8163c2a41023f705d'],
               ['libs/tools-harness-ts/scripts/source-comments.ts', '57bfe03d962d7d22821afa821ebf99f094f99fe10e84894fa6a638953c0aa796'],
               ['libs/tools-harness-ts/scripts/p10-config-policy.ts', '5ff54907bedb610b2f38827850492ee0f81abfcb7983e809d7ef842a5c9bfa36'],
-              ['libs/tools-harness-ts/scripts/coverage-thresholds.ts', '92a5c76754ca72f2ca39a10751e6fad3cd926cb546782d6201b575cd3ac76cc2'],
+              ['libs/tools-harness-ts/scripts/coverage-thresholds.ts', '4b507694326cc55679b1603c1ab156b3a537e6cfa4a2fd05c44d94c6542f1359'],
               ['libs/tools-harness-ts/scripts/verify-coverage.ts', 'a0414cc33be26cd58830e88b48c0d580b107c9789a065b4f62ef6fa4986c8e47'],
             ]);
             const watched = path => reviewedFiles.has(path) || path === 'mise-tasks/ci-contracts'
