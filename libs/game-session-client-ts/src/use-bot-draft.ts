@@ -99,6 +99,7 @@ export function useBotDraft(model: GameSessionScreenModel, mode: PlayMode) {
       ...model,
       current,
       mySide: createMemo(() => {
+        if (!editing()) return model.mySide();
         const game = current();
         return game ? gameSessionPersonSide(game, model.myId()) : null;
       }),

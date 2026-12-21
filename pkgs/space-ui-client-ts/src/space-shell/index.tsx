@@ -513,7 +513,6 @@ function SpaceTools(
           shortLabel={t`Settings`}
           icon={SettingsIcon}
           onPress={props.onSettings}
-          disabled={props.following}
           testId={props.testIds?.settings}
         />
       </Show>
@@ -574,9 +573,7 @@ function Where(props: SpaceBarProps): JSX.Element {
   );
 }
 
-function SpaceNameSettings(
-  props: SpaceBarProps & { following: boolean }
-): JSX.Element {
+function SpaceNameSettings(props: SpaceBarProps): JSX.Element {
   const { t } = useLingui();
   const cue = useUiCue();
   const { opening, openAfterShowing } = useShownChoice();
@@ -600,7 +597,6 @@ function SpaceNameSettings(
             aria-label={name()}
             title={t`Space settings`}
             aria-busy={opening() === undefined ? undefined : 'true'}
-            disabled={props.following}
             onClick={() => {
               cue('press-secondary');
               openAfterShowing('settings', press);
@@ -659,7 +655,7 @@ export function SpaceBar(props: SpaceBarProps): JSX.Element {
           <span class={styles['statusPlace']}>{globalStatus()}</span>
           <Where {...props} />
           <Show when={mode() !== 'wide'}>
-            <SpaceNameSettings {...props} following={following()} />
+            <SpaceNameSettings {...props} />
           </Show>
           {session?.toolbar}
           <Show when={session?.readOnly && mode() === 'wide'}>
