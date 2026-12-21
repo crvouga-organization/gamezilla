@@ -131,3 +131,7 @@
     --span: var(--span-6);
   }
 }
+
+.box.flex-row > .box.flex-1:has(> .btn) {
+  min-inline-size: fit-content;
+}

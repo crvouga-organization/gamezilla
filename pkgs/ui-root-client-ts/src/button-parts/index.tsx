@@ -1,8 +1,15 @@
 import type { JSX } from '@solidjs/web';
-import { children, dynamicComponent, Show } from 'solid-js';
+import {
+  children,
+  createEffect,
+  createSignal,
+  dynamicComponent,
+  Show,
+} from 'solid-js';
 import type { ButtonPhase } from '../button-face';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
+import { observeElementResize } from '../observe-element-resize';
 import { Spinner } from '../spinner/index';
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -126,16 +133,38 @@ function reserveText(label: JSX.Element): string | undefined {
   return typeof label === 'string' ? label : undefined;
 }
 
+function labelFits(face: HTMLElement): boolean {
+  const mark = face.firstElementChild;
+  const label = face.lastElementChild;
+  if (!(mark instanceof HTMLElement) || !(label instanceof HTMLElement))
+    return true;
+  const gap = Number.parseFloat(getComputedStyle(face).columnGap) || 0;
+  return mark.offsetWidth + gap + label.scrollWidth <= face.clientWidth + 0.5;
+}
+
 function BusyFace(props: {
   label: JSX.Element;
   size: ButtonSizeSpec;
 }): JSX.Element {
+  const [face, setFace] = createSignal<HTMLElement>();
+  const [fits, setFits] = createSignal(true);
+  createEffect(face, (element) => {
+    if (element === undefined) return undefined;
+    const read = (): void => {
+      setFits(labelFits(element));
+    };
+    read();
+    return observeElementResize(element, read);
+  });
   return (
-    <span class={`busyFace text textLabel ${props.size.gapClass}`}>
+    <span
+      ref={setFace}
+      class={`busyFace text textLabel ${props.size.gapClass}`}
+    >
       <span>
         <Spinner decorative color="current" size="sm" />
       </span>
-      <span>{props.label}</span>
+      <span class={fits() ? undefined : 'sr-only'}>{props.label}</span>
     </span>
   );
 }
