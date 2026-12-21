@@ -47,6 +47,7 @@ import {
   useAttemptPack,
 } from './content-attempt-standing';
 import { contentAttemptStatus } from './content-attempt-status';
+import { usePublishActiveContentAttempt } from './content-attempt-watch';
 import {
   ContentKeptPositions,
   ContentPositionConfirm,
@@ -364,6 +365,7 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
   const position = useContentPositionChoice(() => props.attempt);
   const text = useContentText();
   const standing = useAttemptStanding(props);
+  usePublishActiveContentAttempt(props, standing);
   const { prompt, play, hint } = useAttemptPlay(props, standing);
   const slots = { active: props, ...standing, restart, position, play, hint };
   const activity = attemptPlaySlots(slots);

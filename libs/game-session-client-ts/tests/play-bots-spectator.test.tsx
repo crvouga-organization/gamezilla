@@ -1,0 +1,138 @@
+import { afterEach, expect, test } from 'bun:test';
+import {
+  FRAME_NO_NEXT,
+  FRAME_NO_PLAY,
+} from '@libs/game-session-client-ts/game-frame-empty';
+import type {
+  FramePlaySeat,
+  FrameRecord,
+} from '@libs/game-session-client-ts/game-frame-view-types';
+import type { GameSessionScreenViewProps } from '@libs/game-session-client-ts/game-session-screen-view';
+import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { cleanup, screen } from '@solidjs/testing-library';
+import { FrameScenario } from './frame-fixture';
+
+afterEach(cleanup);
+
+function seat(
+  side: GameSide,
+  name: string,
+  deciding: boolean,
+  bot = false
+): FramePlaySeat {
+  return {
+    side,
+    sideLabel: side === 'white' ? 'White' : 'Black',
+    holder: bot
+      ? { kind: 'bot', level: 'easy' }
+      : { kind: 'person', person: `${name}-id` },
+    plainName: name,
+    participant: { gameId: 'race', side },
+    clock: null,
+    stat: null,
+    state: null,
+    standIn: false,
+    committed: false,
+    choosing: false,
+    facts: [],
+    deciding,
+    reclaim: false,
+  };
+}
+
+const RECORD: FrameRecord = {
+  earlier: [],
+  selection: 'live',
+  turns: true,
+  moves: [],
+  perTurn: 1,
+  movers: [],
+  displayedPly: 0,
+  error: '',
+  history: false,
+};
+
+const resolved = async (): Promise<void> => undefined;
+
+function botSessionProps(hostDeciding: boolean): GameSessionScreenViewProps {
+  return {
+    title: 'Race',
+    phase: 'active',
+    viewerSide: null,
+    watchers: 1,
+    connection: 'online',
+    error: '',
+    stopped: false,
+    status: {
+      lineup: '',
+      description: hostDeciding ? 'White to move.' : 'Black to move.',
+      plainTurn: true,
+      actor: 'none',
+      ready: false,
+      sending: false,
+      minutes: 0,
+      increment: 0,
+    },
+    canCreate: false,
+    sides: ['white', 'black'],
+    opponents: null,
+    setup: null,
+    table: {
+      shape: 'board',
+      near: seat('white', 'bjvouga', hostDeciding),
+      others: [seat('black', 'Bot', !hostDeciding, true)],
+    },
+    play: FRAME_NO_PLAY,
+    result: null,
+    next: FRAME_NO_NEXT,
+    record: RECORD,
+    board: <Observation testId="board" />,
+    quickStart: true,
+    onChoose: resolved,
+    onReady: resolved,
+    onStartBots: resolved,
+    onChallenge: resolved,
+    onRandomSetup: resolved,
+    onBack: () => undefined,
+    onSeek: () => undefined,
+    onReturnLive: () => undefined,
+    onSelectRecord: () => undefined,
+    onOpenHistory: () => undefined,
+  };
+}
+
+test('a guest spectating a host vs-bot game sees watching status, active mover, and watcher count', () => {
+  const time = createHarnessClock();
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 1440, height: 900 }}>
+        <FrameScenario session={() => botSessionProps(true)} mode="vs-bot" />
+      </TaskContext>
+    </ClockProvider>
+  ));
+
+  expect(screen.getByTestId('game-session-watching').textContent).toBe(
+    "You're watching. bjvouga to move."
+  );
+  expect(
+    screen.getByTestId('game-session-watchers').getAttribute('data-value')
+  ).toBe('1');
+
+  cleanup();
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 1440, height: 900 }}>
+        <FrameScenario session={() => botSessionProps(false)} mode="vs-bot" />
+      </TaskContext>
+    </ClockProvider>
+  ));
+
+  expect(screen.getByTestId('game-session-watching').textContent).toBe(
+    "You're watching. Bot to move."
+  );
+});

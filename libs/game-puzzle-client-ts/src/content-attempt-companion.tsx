@@ -1,0 +1,61 @@
+import {
+  type CompanionPrompt,
+  Guidance,
+} from '@pkgs/game-companion-client-ts/guidance';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import type { JSX } from '@solidjs/web';
+
+type AttemptCompanionProps = {
+  readonly solved: boolean;
+  readonly description: string;
+  readonly prompt: CompanionPrompt | undefined;
+  readonly spectating?: boolean | undefined;
+};
+
+function usePackMessage(props: AttemptCompanionProps) {
+  const { t } = useLingui();
+  return () => {
+    if (props.solved) return t`Puzzle solved! Review the board or keep going.`;
+    const query = props.prompt?.query;
+    switch (query?.['topic']) {
+      case 'path-cut':
+        return t`One path was cut. Which end still has room to go around?`;
+      case 'pair-connected':
+        return t`Pair connected. Check which ends have only one way out.`;
+      case 'crate-home':
+        return t`On target! Can you still get behind the other crates?`;
+      case 'push':
+        return t`Before pushing again, check where you can stand afterward.`;
+      case 'word-accepted':
+        return t`Word accepted. Look for a letter that can join another word.`;
+      default:
+        return (
+          props.description.trim() ||
+          (props.spectating
+            ? t`Watching the host solve this puzzle.`
+            : t`Try a move. You can undo it or restart at any time.`)
+        );
+    }
+  };
+}
+
+export function AttemptCompanion(props: AttemptCompanionProps): JSX.Element {
+  const message = usePackMessage(props);
+  const mood = () => {
+    if (props.solved) return 'pleased';
+    if (props.prompt?.query['topic'] === 'path-cut') return 'concerned';
+    return props.prompt?.query.concept === 'puzzleProgress'
+      ? 'curious'
+      : 'calm';
+  };
+  return (
+    <Guidance
+      purpose="puzzle"
+      prompt={props.prompt}
+      subject={undefined}
+      waiting={false}
+      message={message()}
+      mood={mood()}
+    />
+  );
+}

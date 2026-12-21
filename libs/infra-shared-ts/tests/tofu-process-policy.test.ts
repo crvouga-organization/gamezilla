@@ -6,6 +6,7 @@ import {
   stateLockKey,
   stateUnlockArgs,
   toolDeadline,
+  toolProcessEnv,
 } from '@libs/infra-shared-ts/tofu-process-policy';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
@@ -148,4 +149,16 @@ test('a lock a live job or a person may still hold is never released', () => {
   expect(abandonedLockId(lock({ Created: 'yesterday' }), later)).toBeNull();
   expect(abandonedLockId('not json', later)).toBeNull();
   expect(abandonedLockId('null', later)).toBeNull();
+});
+
+test('empty TF_VAR_factory_attestor_app_id is omitted so OpenTofu uses its null default', () => {
+  expect(
+    toolProcessEnv({ TF_VAR_factory_attestor_app_id: '', KEEP: '1' }, {})
+  ).toEqual({ KEEP: '1' });
+  expect(
+    toolProcessEnv({ TF_VAR_factory_attestor_app_id: '   ' }, { OVER: '2' })
+  ).toEqual({ OVER: '2' });
+  expect(toolProcessEnv({ TF_VAR_factory_attestor_app_id: '40' }, {})).toEqual({
+    TF_VAR_factory_attestor_app_id: '40',
+  });
 });

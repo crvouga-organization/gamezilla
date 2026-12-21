@@ -178,7 +178,8 @@ test.each(['merge', 'production'])(
     const valid = verdict(stage);
     const yes = payload([valid]);
     expect(admit(stage, yes)).toBe(0);
-    for (const app of ['', '15368', '41', '40.0'])
+    expect(admit(stage, yes, '')).toBe(stage === 'production' ? 0 : 1);
+    for (const app of ['15368', '41', '40.0'])
       expect(admit(stage, yes, app)).toBe(1);
     for (const raw of [
       '',
@@ -441,6 +442,8 @@ test('policy installation rejects missing identities and an invalid release reco
     'infra-repository-policy',
     'FACTORY_POLICY_REVIEWER_ID'
   );
+  expect(shell(reviewer, { REVIEWER: '', POLICY_REVIEWER: '' })).toBe(0);
+  expect(shell(reviewer, { REVIEWER: '', POLICY_REVIEWER: '2' })).toBe(1);
   for (const id of ['', '1', '2', 'other'])
     expect(shell(reviewer, { REVIEWER: '1', POLICY_REVIEWER: id })).toBe(
       id === '2' ? 0 : 1

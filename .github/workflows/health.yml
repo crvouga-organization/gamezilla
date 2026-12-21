@@ -50,6 +50,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       TF_VAR_factory_attestor_app_id: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
+      TF_VAR_require_independent_reviews: ${{ (vars.FACTORY_REVIEWER_ID != '' || vars.FACTORY_POLICY_REVIEWER_ID != '') && 'true' || 'false' }}
       GITHUB_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
       GRAFANA_CLOUD_API_TOKEN: ${{ secrets.GRAFANA_CLOUD_API_TOKEN }}
       TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}

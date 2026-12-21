@@ -21,6 +21,8 @@ export type PuzzlePlayerProps = {
   readonly state: string;
   readonly actions?: readonly string[] | undefined;
   readonly disabled: boolean;
+  /** True when the viewer is spectating and must never steer or queue moves. */
+  readonly readOnly?: boolean | undefined;
   readonly onAction: (action: string) => void;
   readonly onUndo?: (() => void) | undefined;
   readonly pathPreview?:
