@@ -302,12 +302,20 @@ function requestWaitUntil(
 
 function afterResponseWork() {
   const started: Promise<PromiseSettledResult<void>[]>[] = [];
+  const deferred: (() => Promise<void>)[] = [];
   return {
     start: (work: () => Promise<void>): void => {
       started.push(Promise.allSettled([work()]));
     },
+    defer: (work: () => Promise<void>): void => {
+      deferred.push(work);
+    },
     settled: async (): Promise<void> => {
-      for (const [outcome] of await Promise.all(started))
+      const first = await Promise.all(started);
+      const later = await Promise.all(
+        deferred.map((work) => Promise.allSettled([(async () => work())()]))
+      );
+      for (const [outcome] of [...first, ...later])
         if (outcome?.status === 'rejected') throw outcome.reason;
     },
   };
@@ -342,7 +350,7 @@ function deferClientConfigIfNeeded(args: {
   ) {
     return;
   }
-  args.followOns.start(() =>
+  args.followOns.defer(() =>
     materializeClientConfigIfNeeded(
       args.sqlClient,
       args.options,

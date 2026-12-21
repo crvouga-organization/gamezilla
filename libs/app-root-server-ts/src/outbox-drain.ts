@@ -92,6 +92,7 @@ type DrainAndNotifyArgs = {
   readonly pubsub?: PubSub | null;
   readonly objectStore: ObjectStore;
   readonly consumerRegistry?: OutboxConsumerRegistry;
+  readonly foregroundConsumerRegistry?: OutboxConsumerRegistry;
   readonly eventIds?: readonly string[];
   readonly causationIds?: readonly string[];
   readonly eventTypes?: readonly string[];
@@ -255,20 +256,18 @@ async function drainCapturedForegroundChildren(
   captures: readonly WriteCaptureSnapshot[]
 ): Promise<number> {
   if (captures.length === 0) return 0;
-  const foreground = requestOutboxRegistry(context.consumers);
+  const foreground =
+    context.args.foregroundConsumerRegistry ??
+    requestOutboxRegistry(context.consumers);
   if (foreground.all().length === 0) return 0;
   const scoped = capturedOutboxScope(captures, {
     nowMs: context.args.clock.now(),
     consumers: foreground,
   });
   if (scoped.eventIds.length === 0) return 0;
-  const {
-    shouldYield: _ignoredYield,
-    limit: _ignoredLimit,
-    reconcileSinceMs: _ignoredReconcile,
-    afterBatch: _ignoredAfterBatch,
-    ...childArgs
-  } = context.args;
+  const { shouldYield, limit, reconcileSinceMs, afterBatch, ...childArgs } =
+    context.args;
+  void [shouldYield, limit, reconcileSinceMs, afterBatch];
   return drainScopedPasses(
     {
       ...context,
@@ -353,6 +352,7 @@ export function kickRequestPassOns(args: {
   readonly createId: CreateId;
   readonly objectStore: ObjectStore;
   readonly registry: OutboxConsumerRegistry;
+  readonly eventIds?: readonly string[];
 }): void {
   kickRememberedPassOns({
     ...args,
@@ -461,10 +461,8 @@ function capturedPass(
     objectStore: args.objectStore,
     observePhase: (stage, run) => observeSync(stage, run),
     measureDelivery: measureDeliveryFor(args.clock, registry),
-    observeOldestReady: (eligibleAtMs) =>
-      reportReadyAge(
-        eligibleAtMs === null ? 0 : args.clock.now() - eligibleAtMs
-      ),
+    observeOldestReady: (ms) =>
+      reportReadyAge(ms === null ? 0 : args.clock.now() - ms),
     observeClaimed: targets.claimed,
     ...(args.shouldYield ? { shouldYield: args.shouldYield } : {}),
     afterDelivery: afterDeliveryFor(context, registry, tracker),

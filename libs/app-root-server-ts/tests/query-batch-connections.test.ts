@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { createRequestDbMiddleware } from '@libs/app-root-server-ts/request-db-middleware';
+import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
 import type { AuthContext } from '@libs/auth-shared-ts/types';
 import type { OpenSqlClient } from '@libs/sub-shared-ts/sync';
@@ -165,4 +166,101 @@ test('session routes size database connections for cold and warm handshakes', as
     { connections: 2, expectedReads: 1 },
     { connections: 1 },
   ]);
+});
+
+function recordingConfigClient(events: string[]): SqlClient {
+  const client: SqlClient = {
+    connect: async () => undefined,
+    disconnect: async () => {
+      events.push('disconnect');
+    },
+    query: async (query) => {
+      if (query.sql.includes('client_config'))
+        events.push('client_config:read');
+      return [];
+    },
+    run: async (query) => {
+      if (query.sql.includes('client_config')) {
+        events.push('client_config:write');
+      }
+      return { changes: 0, lastInsertRowid: 0 };
+    },
+    prepare: unused,
+    transaction: async (fn) => fn(client),
+  };
+  return client;
+}
+
+function deferredConfigMutationApp(events: string[]) {
+  const { clock, timers } = createHarnessClock({ startMs: 0 });
+  const client = recordingConfigClient(events);
+  return new Hono<ApiHonoEnv<AuthContext>>()
+    .use(
+      '*',
+      createRequestDbMiddleware(createRecordSecretStore({}), {
+        objectStore: new ObjectStoreImplInMemory(),
+        authServer: {
+          provider: 'none',
+          verifySessionToken: unused,
+          getUser: unused,
+          deleteUser: unused,
+        },
+        protection: 'standard',
+        clock,
+        timers,
+        random: () => 0.5,
+        http: { fetch: unused },
+        createId: () => 'id',
+        desiredClientConfig: {
+          kind: 'complete',
+          google: false,
+          apple: false,
+          billing: false,
+          tts: false,
+          googleWebClientId: null,
+          pubsubUrl: null,
+          permissionPolicy: {},
+          billingGracePeriodMs: 0,
+        },
+        skipDatabaseUrlPolicy: true,
+        openSqlClient: async () => client,
+      })
+    )
+    .post('/api/mutations', (c) => {
+      apiRequestAsyncLocalStorage.getStore()?.afterResponse?.(async () => {
+        events.push('outbox:start');
+        await Promise.resolve();
+        await Promise.resolve();
+        events.push('outbox:done');
+      });
+      return c.json({ ok: true });
+    });
+}
+
+test('deferred client_config materialization on /api/mutations waits until afterResponse delivery finishes', async () => {
+  const events: string[] = [];
+  const waitUntilWork: Promise<unknown>[] = [];
+  const app = deferredConfigMutationApp(events);
+  const response = await app.fetch(
+    new Request('https://api.example.test/api/mutations', {
+      method: 'POST',
+      body: JSON.stringify({ mutations: [] }),
+    }),
+    undefined,
+    {
+      waitUntil: (promise: Promise<unknown>) => {
+        waitUntilWork.push(promise);
+      },
+      passThroughOnException: () => undefined,
+      props: {},
+    }
+  );
+  expect(response.status).toBe(200);
+  await Promise.all(waitUntilWork);
+  const outboxDone = events.indexOf('outbox:done');
+  const configRead = events.indexOf('client_config:read');
+  const disconnect = events.indexOf('disconnect');
+  expect(outboxDone).toBeGreaterThanOrEqual(0);
+  expect(configRead).toBeGreaterThan(outboxDone);
+  expect(disconnect).toBeGreaterThan(configRead);
 });
