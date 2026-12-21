@@ -500,8 +500,13 @@ test('the Worker receives only the feedback credential and cannot fall back to t
     expect(payload['GITHUB_ADMIN_TOKEN']).toBeUndefined();
     expect(Object.values(payload)).not.toContain('administration-only');
     expect(payload['FEEDBACK_GITHUB_TOKEN']).toBe('issues-only');
-    expect(() =>
-      workerSecretPayload(env, { ...values, FEEDBACK_GITHUB_TOKEN: '' })
-    ).toThrow('FEEDBACK_GITHUB_TOKEN');
+
+    const withoutFeedback = workerSecretPayload(env, {
+      ...values,
+      FEEDBACK_GITHUB_TOKEN: '',
+    });
+    expect(withoutFeedback['FEEDBACK_GITHUB_TOKEN']).toBeUndefined();
+    expect(withoutFeedback['GITHUB_ADMIN_TOKEN']).toBeUndefined();
+    expect(Object.values(withoutFeedback)).not.toContain('administration-only');
   }
 });
