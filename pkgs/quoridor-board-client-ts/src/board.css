@@ -199,6 +199,12 @@
     --board-height: calc(100cqb - 2 * var(--row-room));
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto repeat(2, var(--ui-control-size-md));
+    & [data-board-theme="quoridor"][data-fill]:has([data-preview-wall="v"]) {
+      grid-auto-rows: minmax(auto, 1fr);
+      & > span:has(> [data-preview-edge-right="true"]) {
+        min-height: var(--ui-space-8);
+      }
+    }
     & > [data-quoridor-surface] {
       grid-area: 1 / 1 / 2 / -1;
     }
@@ -414,11 +420,7 @@
     }
     & [data-board-theme="quoridor"][data-fill]:has([data-preview-wall="v"]) {
       --quoridor-gap: calc(var(--ui-space-1) / 2);
-      grid-auto-rows: minmax(auto, 1fr);
       padding-inline: calc((100% - var(--grid-width)) / 2);
-      & > span:has(> [data-preview-edge-right="true"]) {
-        min-height: var(--ui-space-8);
-      }
     }
   }
 }

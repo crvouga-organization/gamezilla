@@ -109,6 +109,7 @@ export const regressions = [
   'screens-games-light-cycles-stage--resumed-steering@600x360-light-iphone',
   'screens-game-sessions-result--rematch-refused@599x360-light-none',
   'screens-games-quoridor-classic--rotate-wall-preview@599x360-dark-iphone',
+  'screens-games-quoridor-classic--rotate-wall-preview@390x480-light-none',
   'screens-shell-local-database-boot-error--long-message@599x360-light-iphone',
   'product-bug-report--dragging-files-over@390x480-light-iphone',
   'screens-games-word-tiles-puzzle--enlarged-blank@390x480-light-iphone',
