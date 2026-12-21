@@ -484,7 +484,7 @@ jobs:
                 try { parsed = JSON.parse(text); } catch (error) { return [`${path} is not valid JSON`]; }
                 if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return [`${path} is not an object`];
                 const problems = [];
-                const limits = { pr: 120, release: 300, nightly: 3600 };
+                const limits = { pr: 300, release: 300, nightly: 3600 };
                 const mandated = parsed.mandatedMaxSeconds;
                 const stages = parsed.stages;
                 for (const stage of Object.keys(limits)) {

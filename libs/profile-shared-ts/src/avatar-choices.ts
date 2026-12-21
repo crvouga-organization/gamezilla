@@ -1,26 +1,24 @@
+import { filterApprovedChoices } from './avatar-style-choices';
 import { getFieldsForStyle } from './dicebear-schema';
 import type { AvatarStyle } from './dicebear-styles';
+
+export function allowedChoicesForLoadedStyle(
+  style: AvatarStyle
+): Record<string, readonly string[]> {
+  const allowed: Record<string, readonly string[]> = {};
+  for (const field of getFieldsForStyle(style)) {
+    if (field.kind === 'enum') {
+      allowed[field.key] = field.values;
+    } else if (field.kind === 'color' && field.key === 'backgroundColor') {
+      allowed[field.key] = field.default;
+    }
+  }
+  return allowed;
+}
 
 export function approvedChoices(
   style: AvatarStyle,
   options: Record<string, unknown>
 ) {
-  const fields = getFieldsForStyle(style);
-  const choices: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(options)) {
-    if (!Array.isArray(value) || value.length > 128) continue;
-    const field = fields.find((f) => f.key === key);
-    const allowed =
-      field?.kind === 'enum'
-        ? field.values
-        : field?.kind === 'color' && key === 'backgroundColor'
-          ? field.default
-          : null;
-    if (
-      allowed &&
-      value.every((item) => typeof item === 'string' && allowed.includes(item))
-    )
-      choices[key] = value;
-  }
-  return choices;
+  return filterApprovedChoices(allowedChoicesForLoadedStyle(style), options);
 }
