@@ -75,7 +75,7 @@ function modelInstances(input: {
     .map(([, group]) => group);
 }
 
-type DrawnInstance = ModelInstance & {
+export type DrawnInstance = ModelInstance & {
   readonly drawn: SimulateResult;
   readonly outDir: string;
 };

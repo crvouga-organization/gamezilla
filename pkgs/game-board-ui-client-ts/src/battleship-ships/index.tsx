@@ -118,5 +118,3 @@ export function WarshipBadge(props: {
     </span>
   );
 }
-
-/** Ship choice label pairing a miniature warship silhouette with its name. */

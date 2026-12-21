@@ -45,5 +45,3 @@ export function AppProvidersSession(props: {
 }): JSX.Element {
   return <AppLocalDatabaseProvider>{props.children}</AppLocalDatabaseProvider>;
 }
-
-/** Full stack (tests / hosts that do not need a paint split). */

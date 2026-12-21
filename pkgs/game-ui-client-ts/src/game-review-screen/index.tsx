@@ -111,8 +111,6 @@ export function GameReviewStage(
   );
 }
 
-/** Practice and analysis have the same geometry as a live round. */
-
 type ReplayProps = Position &
   WithPace &
   WithMoments & {

@@ -98,11 +98,3 @@ export function GameSeatStatInline(props: {
     </span>
   );
 }
-
-/**
- * Whether a seat's holder is ready, as a status dot and its word in the
- * caption style (`Ready`, `Getting ready`) — not a tag, so a seat's row
- * keeps one tag style for its facts. The dot is the success color when
- * ready and the quiet outline color while getting ready; the word always
- * says it, never the color alone.
- */
