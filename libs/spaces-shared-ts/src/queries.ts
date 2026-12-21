@@ -20,9 +20,7 @@ export type OnlineSpaceHostsResult = z.infer<
 
 export const onlineSpaceHosts = defineQuery({
   name: 'onlineSpaceHosts',
-  params: z.object({
-    spaceIds: z.array(z.string().min(1)).max(ONLINE_SPACE_HOSTS_LIMIT),
-  }),
+  params: onlineSpaceHostsResultSchema,
   sampleParams: {
     spaceIds: ['00000000-0000-4000-8000-000000000001'],
   },
