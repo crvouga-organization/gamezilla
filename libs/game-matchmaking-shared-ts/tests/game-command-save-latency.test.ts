@@ -11,6 +11,8 @@ import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
+import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import {
@@ -184,6 +186,65 @@ test('Abort exactly at the opening deadline commits the missed move and frees bo
         }>`SELECT id FROM matchmaking_owners WHERE available=${true}`
       )
     ).toHaveLength(2);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('playMultiplayerMove overlaps room device-control read with space membership check and reuses readAhead cache', async () => {
+  const { db, env } = await openServerMoveFixture();
+  try {
+    const spaceGate = Promise.withResolvers<void>();
+    let roomReadStartedBeforeSpaceResolved = false;
+    let spaceResolved = false;
+    const queries: string[] = [];
+    const scoped: MutationDb = attachRequestReadScope({
+      query: async (q) => {
+        const text = q.sql.replace(/\s+/g, ' ').trim();
+        queries.push(text);
+        if (text.includes('LEFT JOIN spaces_users')) {
+          await spaceGate.promise;
+          spaceResolved = true;
+        }
+        return db.query(q);
+      },
+      run: (q) => db.run(q),
+    });
+    const rooms: RoomServicePort = {
+      read: async () => {
+        roomReadStartedBeforeSpaceResolved = !spaceResolved;
+        spaceGate.resolve();
+        return {};
+      },
+      send: async () => ({ ok: true, state: {} }),
+      setAvailability: async () => {},
+      disconnect: async () => {},
+      sendAndDisconnect: async () => ({ ok: true, state: {} }),
+      eraseIdentity: async () => {},
+    };
+    const moveArgs = {
+      spaceId: 'space-1',
+      gameId: 'game-1',
+      requestId: 'req-overlap',
+      revision: 0,
+      uci: 'e2e4',
+    };
+    playMultiplayerMoveMutation.readAhead?.(scoped, moveArgs, undefined);
+    await playMultiplayerMoveMutation.run(
+      { tx: scoped, env: { ...env, rooms } },
+      moveArgs
+    );
+
+    expect(roomReadStartedBeforeSpaceResolved).toBe(true);
+    expect(
+      queries.filter(
+        (text) =>
+          text.startsWith('SELECT') && text.includes('chess_multiplayer_games')
+      )
+    ).toHaveLength(1);
+    expect(
+      queries.filter((text) => text.includes('chess_multiplayer_commands'))
+    ).toHaveLength(1);
   } finally {
     await db.disconnect();
   }

@@ -97,13 +97,16 @@ export const noteGameSessionSeatsMutation = defineMutation({
           AND under_way = ${true}`);
       return;
     }
-    await ctx.tx.run(sql`UPDATE chess_game_session_seats
+    const clearOthers = ctx.tx.run(sql`UPDATE chess_game_session_seats
       SET under_way = ${false}, updated_at = ${iso}
       WHERE space_id = ${args.spaceId} AND game_session_id <> ${args.gameSessionId}
         AND under_way = ${true}`);
     const people = [...new Set(args.people)];
-    if (people.length === 0) return;
-    await ctx.tx.run(sql`INSERT INTO chess_game_session_seats
+    if (people.length === 0) {
+      await clearOthers;
+      return;
+    }
+    const upsertSeats = ctx.tx.run(sql`INSERT INTO chess_game_session_seats
       (id, owner_id, space_id, game_session_id, under_way, created_at, updated_at, deleted_at)
       VALUES ${join(
         people.map(
@@ -114,6 +117,7 @@ export const noteGameSessionSeatsMutation = defineMutation({
       ON CONFLICT (id) DO UPDATE SET game_session_id = excluded.game_session_id,
         under_way = excluded.under_way, updated_at = excluded.updated_at,
         deleted_at = excluded.deleted_at`);
+    await Promise.all([clearOthers, upsertSeats]);
   },
 });
 
