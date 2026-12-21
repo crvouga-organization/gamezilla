@@ -20,6 +20,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 import { profileFromFriendRequestNotification } from './friend-request-notification-profile';
+import { useAcceptFromInbox } from './use-accept-friend-request';
 import { useFriendRequestDecision } from './use-friend-request-decision';
 
 type FriendRequestDecision = ReturnType<typeof useFriendRequestDecision>;
@@ -53,8 +54,9 @@ function AcceptButton(props: {
   const { t } = useLingui();
   const accept = createMemo(() => findAction(props.interaction, 'accept'));
   const username = createMemo(() => usernameFrom(props.interaction));
+  const acceptRequest = useAcceptFromInbox();
   const onAnswer = async (): Promise<void> => {
-    await props.actions.performAction(props.interaction.id, 'accept');
+    await acceptRequest(props.actions, props.interaction.id);
     props.onDone();
   };
   const mutation = useOperation({

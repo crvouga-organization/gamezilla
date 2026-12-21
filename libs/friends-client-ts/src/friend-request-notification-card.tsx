@@ -10,6 +10,7 @@ import { FriendProfileAvatar } from './friend-profile-avatar';
 import { FriendRequestDecisionModal } from './friend-request-decision-modal';
 import { useFriendRequestDecisionOptional } from './friend-request-decision-state';
 import { profileFromFriendRequestNotification } from './friend-request-notification-profile';
+import { useAcceptFromInbox } from './use-accept-friend-request';
 
 type FriendRequestNotificationCardProps = {
   readonly interaction: Notification;
@@ -21,16 +22,16 @@ function InPlaceAnswers(props: {
   readonly actions: NotificationCardActions;
   readonly cardTestID: string | undefined;
 }): JSX.Element {
-  const answer = (id: 'accept' | 'decline') => async (): Promise<void> => {
-    await props.actions.performAction(props.interaction.id, id);
-  };
+  const accept = useAcceptFromInbox();
   const testID = (id: 'accept' | 'decline'): string | undefined =>
     props.cardTestID === undefined ? undefined : `${props.cardTestID}-${id}`;
   return (
     <AcceptDeclinePills
       compact
-      onAccept={answer('accept')}
-      onDecline={answer('decline')}
+      onAccept={() => accept(props.actions, props.interaction.id)}
+      onDecline={() =>
+        props.actions.performAction(props.interaction.id, 'decline')
+      }
       acceptTestID={testID('accept')}
       declineTestID={testID('decline')}
     />
