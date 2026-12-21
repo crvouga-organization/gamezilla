@@ -2,7 +2,7 @@ import {
   ONLINE_SPACE_HOSTS_LIMIT,
   type OnlineSpaceHostsResult,
   onlineSpaceHosts,
-} from '@libs/spaces-shared-ts/online-space-hosts-query';
+} from '@libs/spaces-shared-ts/queries';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import {
   type QueryRegion,

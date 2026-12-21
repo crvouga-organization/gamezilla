@@ -5,7 +5,7 @@ import type {
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
 import { isRestrictedInScope } from '@libs/permissions-shared-ts/resource-roles';
-import { onlineSpaceHosts } from '@libs/spaces-shared-ts/online-space-hosts-query';
+import { onlineSpaceHosts } from '@libs/spaces-shared-ts/queries';
 import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
 import type { PolicyVersion } from '@pkgs/permissions-shared-ts/policy';
 import { policyAt } from '@pkgs/permissions-shared-ts/policy';
