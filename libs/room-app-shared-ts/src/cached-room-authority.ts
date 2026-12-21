@@ -28,8 +28,8 @@ function writeCachedAuthority(
   authority: boolean
 ): void {
   if (state.ttlMs === 0) return;
-  if (state.cache.has(topic)) state.cache.delete(topic);
-  else if (state.cache.size >= state.maxEntries) {
+  state.cache.delete(topic);
+  if (state.cache.size >= state.maxEntries) {
     const oldest = state.cache.keys().next().value;
     if (oldest !== undefined) state.cache.delete(oldest);
   }
@@ -95,10 +95,7 @@ export function withCachedRoomAuthority(
     maxEntries: Math.max(1, options.maxEntries ?? DEFAULT_MAX_ENTRIES),
   };
   return {
-    read: (topic) => rooms.read(topic),
-    send: (topic, commandId, payload) => rooms.send(topic, commandId, payload),
-    eraseIdentity: (topic, identity, replacement) =>
-      rooms.eraseIdentity(topic, identity, replacement),
+    ...rooms,
     setAvailability: (topic, available) =>
       withInvalidation(state, topic, () =>
         rooms.setAvailability(topic, available)

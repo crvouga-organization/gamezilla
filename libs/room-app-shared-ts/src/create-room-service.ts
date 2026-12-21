@@ -127,7 +127,6 @@ function hasAuthorityWithTimeout(
       const controller = new AbortController();
       let settled = false;
       const timer = timers.setTimeout(() => {
-        if (settled) return;
         settled = true;
         controller.abort();
         resolve(false);
