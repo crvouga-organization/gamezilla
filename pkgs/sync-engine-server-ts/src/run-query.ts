@@ -214,7 +214,7 @@ function sharedCacheKey(
   return `${schema}\0${def.name}\0${canonicalJson(params)}`;
 }
 
-export async function readSharedTopicSeq(
+async function readSharedTopicSeq(
   deps: Pick<RunQueryDeps, 'db' | 'batchTopicSeqs' | 'batchTopicSeqPromises'>,
   topic: Topic
 ): Promise<string | null> {

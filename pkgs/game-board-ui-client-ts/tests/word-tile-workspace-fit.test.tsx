@@ -1,0 +1,131 @@
+// @io-wall-ok timers
+import { afterEach, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
+import { cleanup } from '@solidjs/testing-library';
+import { WordTileWorkspace } from '../src/word-tile-workbench/word-tile-workspace';
+
+afterEach(cleanup);
+
+function workbenchCss(): string {
+  return readFileSync(
+    join(
+      import.meta.dirname,
+      '../src/word-tile-workbench/word-tile-workbench.module.css'
+    ),
+    'utf8'
+  );
+}
+
+async function settledPaint(): Promise<void> {
+  await Promise.resolve();
+  await new Promise((resolve) => window.requestAnimationFrame(resolve));
+  await new Promise((resolve) => window.requestAnimationFrame(resolve));
+}
+
+test('puzzle session container fills fixed board workspace width and height', () => {
+  const css = workbenchCss();
+  expect(css).toMatch(
+    /:global\(\[data-game-fixed\]\)\s+:not\(\[data-game-board-content\]\):has\(> \.layout\[data-task="puzzle"\]\)\s*\{\s*max-width:\s*none;\s*padding:\s*0;\s*\}/
+  );
+  expect(css).toMatch(
+    /:global\(\[data-game-fixed\] \[data-board-workspace\]\)\s+:not\(\[data-game-board-content\]\):has\(> \.layout\[data-task="puzzle"\]\)\s*\{\s*flex:\s*1 1 0;\s*min-height:\s*0;\s*\}/
+  );
+  expect(css).toMatch(
+    /\.layout\[data-fill="true"\] \.board > \*\s*\{[\s\S]*padding-inline:\s*0;[\s\S]*\}/
+  );
+});
+
+test('WordTileWorkspace measures remaining fixed stage height across puzzle wrappers instead of locking to its own height', async () => {
+  const view = render(() => (
+    <div data-game-fixed="true">
+      <div data-board-workspace="true">
+        <div data-game-board="" data-testid="board-region">
+          <div data-game-board-content="" data-testid="board-content">
+            <div style={{ display: 'contents' }}>
+              <div data-testid="daily-nav">Daily word puzzle</div>
+              <div
+                data-testid="puzzle-session"
+                style={{
+                  display: 'flex',
+                  'flex-direction': 'column',
+                  'row-gap': '4px',
+                }}
+              >
+                <div data-testid="play-details">Rack 1 of 3</div>
+                <WordTileWorkspace
+                  task="puzzle"
+                  board={<div data-testid="board-slot" />}
+                  rack={<div data-testid="rack-slot" />}
+                  actions={<div data-testid="actions-slot" />}
+                  feedback={<div data-testid="feedback-slot" />}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  ));
+
+  const region = view.getByTestId('board-region');
+  const content = view.getByTestId('board-content');
+  const dailyNav = view.getByTestId('daily-nav');
+  const playDetails = view.getByTestId('play-details');
+  const workspace = view.container.querySelector<HTMLElement>(
+    '[data-word-tile-workspace]'
+  );
+  if (!workspace) throw new Error('Missing WordTileWorkspace');
+
+  Object.defineProperty(region, 'clientHeight', { value: 1083 });
+  Object.defineProperty(content, 'offsetHeight', { value: 1083 });
+  Object.defineProperty(dailyNav, 'offsetHeight', { value: 44 });
+  Object.defineProperty(playDetails, 'offsetHeight', { value: 76 });
+  Object.defineProperty(workspace, 'offsetHeight', { value: 340 });
+  workspace.getBoundingClientRect = () => new DOMRect(0, 0, 776, 340);
+
+  await settledPaint();
+
+  expect(workspace.dataset['fill']).toBe('true');
+  expect(workspace.dataset['layout']).toBe('wide');
+  expect(workspace.style.getPropertyValue('--word-tile-room')).toBe('959px');
+});
+
+test('WordTileWorkspace directly inside a fixed match stage receives the full board height', async () => {
+  const view = render(() => (
+    <div data-game-fixed="true">
+      <div data-board-workspace="true">
+        <div data-game-board="" data-testid="board-region">
+          <div data-game-board-content="" data-testid="board-content">
+            <WordTileWorkspace
+              task="match"
+              board={<div data-testid="board-slot" />}
+              rack={<div data-testid="rack-slot" />}
+              actions={<div data-testid="actions-slot" />}
+              feedback={<div data-testid="feedback-slot" />}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  ));
+
+  const region = view.getByTestId('board-region');
+  const content = view.getByTestId('board-content');
+  const workspace = view.container.querySelector<HTMLElement>(
+    '[data-word-tile-workspace]'
+  );
+  if (!workspace) throw new Error('Missing WordTileWorkspace');
+
+  Object.defineProperty(region, 'clientHeight', { value: 1083 });
+  Object.defineProperty(content, 'offsetHeight', { value: 1083 });
+  Object.defineProperty(workspace, 'offsetHeight', { value: 480 });
+  workspace.getBoundingClientRect = () => new DOMRect(0, 0, 776, 480);
+
+  await settledPaint();
+
+  expect(workspace.dataset['fill']).toBe('true');
+  expect(workspace.dataset['layout']).toBe('wide');
+  expect(workspace.style.getPropertyValue('--word-tile-room')).toBe('1083px');
+});
