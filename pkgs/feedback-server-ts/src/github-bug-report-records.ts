@@ -15,9 +15,17 @@ export const BUG_REPORT_LABELS: readonly string[] = ['bug', 'bug-report'];
 const GITHUB_API_ORIGIN = 'https://api.github.com';
 const MAX_ISSUE_BODY = 65_536;
 const PAGE = 100;
+const FIND_RECENT_PAGE = 10;
 const MAX_PAGES = 6;
 const MARKER =
   /^<!-- bug-report id=([0-9a-fA-F-]{36}) reporter=([0-9a-fA-F-]{36}) -->/;
+
+function daySince(day: string): string | undefined {
+  const startMs = Date.parse(`${day}T00:00:00.000Z`);
+  return Number.isNaN(startMs)
+    ? undefined
+    : new Date(startMs - 1_000).toISOString();
+}
 
 export type GitHubBugReportRecordsOptions = {
   readonly http: HttpClient;
@@ -113,21 +121,22 @@ export class GitHubBugReportRecords implements BugReportRecords {
     return body;
   }
 
-  private async newest(page: number): Promise<readonly Issue[]> {
+  private async newest(
+    page: number,
+    perPage = PAGE,
+    since?: string
+  ): Promise<readonly Issue[]> {
     const labels = encodeURIComponent(this.labels.slice(1).join(','));
+    const sinceParam =
+      since === undefined ? '' : `&since=${encodeURIComponent(since)}`;
     return issueList(
       await this.read(
-        `/repos/${this.options.repository}/issues?labels=${labels}&state=all&sort=created&direction=desc&per_page=${PAGE}&page=${page}`
+        `/repos/${this.options.repository}/issues?labels=${labels}&state=all&sort=created&direction=desc&per_page=${perPage}&page=${page}${sinceParam}`
       )
     );
   }
 
-  async find(id: string): Promise<ReceivedBugReport | null> {
-    if (!BUG_REPORT_ID.test(id)) return null;
-    const newest = await this.newest(1);
-    const found = newest.map((issue) => received(issue, id)).find(Boolean);
-    if (found) return found;
-    if (newest.length < PAGE) return null;
+  private async searchIssue(id: string): Promise<ReceivedBugReport | null> {
     const query = [
       `repo:${this.options.repository}`,
       'is:issue',
@@ -149,11 +158,28 @@ export class GitHubBugReportRecords implements BugReportRecords {
     }
   }
 
+  async find(id: string): Promise<ReceivedBugReport | null> {
+    if (!BUG_REPORT_ID.test(id)) return null;
+    const [recentResult, searchResult] = await Promise.allSettled([
+      this.newest(1, FIND_RECENT_PAGE),
+      this.searchIssue(id),
+    ]);
+    if (recentResult.status === 'rejected') throw recentResult.reason;
+    const found = recentResult.value
+      .map((issue) => received(issue, id))
+      .find(Boolean);
+    if (found) return found;
+    if (recentResult.value.length < FIND_RECENT_PAGE) return null;
+    if (searchResult.status === 'rejected') throw searchResult.reason;
+    return searchResult.value;
+  }
+
   async countOnDay(day: string, reporterId: string): Promise<DailyBugReports> {
     let fromDevice = 0;
     let total = 0;
+    const since = daySince(day);
     for (let page = 1; page <= MAX_PAGES; page++) {
-      const issues = await this.newest(page);
+      const issues = await this.newest(page, PAGE, since);
       for (const issue of issues) {
         const created =
           typeof issue.created_at === 'string'

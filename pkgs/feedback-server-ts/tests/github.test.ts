@@ -364,3 +364,85 @@ test('end-to-end intake with category, multi-pin annotations, and parallel scree
   expect(issue?.body).toContain('![Screenshot 1](');
   expect(issue?.body).toContain('![Screenshot 2](');
 });
+
+test('GitHub lookup checks a bounded recent page and search in parallel, finds older duplicates, and scopes daily counts with since', async () => {
+  const { clock, http } = await backend();
+  const seed = sendFor(intake(http, clock), clock);
+  for (let index = 1; index <= 12; index++) {
+    expect((await seed(index)).status).toBe(201);
+  }
+
+  const urls: string[] = [];
+  const recentGate = Promise.withResolvers<void>();
+  const searchStarted = Promise.withResolvers<void>();
+  let recentFinished = false;
+  let searchStartedWhileRecentPending = false;
+  const observedHttp: HttpClient = {
+    async fetch(input, init) {
+      const url = String(input);
+      urls.push(url);
+      if (
+        url.includes('/repos/team/app/issues?') &&
+        url.includes('per_page=10')
+      ) {
+        await recentGate.promise;
+        const response = await http.fetch(input, init);
+        recentFinished = true;
+        return response;
+      }
+      if (url.includes('/search/issues?')) {
+        searchStartedWhileRecentPending = !recentFinished;
+        searchStarted.resolve();
+      }
+      return http.fetch(input, init);
+    },
+  };
+  const fresh = intake(observedHttp, clock);
+  const resendOld = sendFor(fresh, clock)(1);
+  await searchStarted.promise;
+  recentGate.resolve();
+  expect((await resendOld).status).toBe(200);
+  expect(searchStartedWhileRecentPending).toBe(true);
+  expect(
+    urls.some(
+      (url) =>
+        url.includes('/repos/team/app/issues?') && url.includes('per_page=10')
+    )
+  ).toBe(true);
+  expect(
+    urls.some(
+      (url) =>
+        url.includes('/repos/team/app/issues?') &&
+        url.includes('per_page=100') &&
+        url.includes('since=2026-03-01T23%3A59%3A59.000Z')
+    )
+  ).toBe(true);
+});
+
+test('a bug report created at UTC midnight is still counted toward that day limit', async () => {
+  const { clock } = createHarnessClock({
+    startMs: Date.parse('2026-03-02T00:00:00.000Z'),
+  });
+  const gitHub = createRuntime({ clock: serviceClock(clock), seed: 2 });
+  const http: HttpClient = {
+    fetch: (input, init) => gitHub.fetch(new Request(input, init)),
+  };
+  await http.fetch(`${GITHUB}/__admin/github/repositories`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ owner: 'team', name: 'app' }),
+  });
+  const records = new GitHubBugReportRecords({
+    http,
+    token: 'secret-token',
+    repository: 'team/app',
+    environment: 'prd',
+    apiOrigin: GITHUB,
+  });
+  const send = sendFor(intake(http, clock), clock);
+  expect((await send(1)).status).toBe(201);
+  expect(await records.countOnDay('2026-03-02', ALICE)).toEqual({
+    fromDevice: 1,
+    total: 1,
+  });
+});
