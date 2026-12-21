@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   BundledPuzzle,
   BundledPuzzlePack,
@@ -24,7 +25,13 @@ export function lesson(
     witness: paths.map((path, index) =>
       JSON.stringify({
         pairId: String.fromCharCode(65 + index),
-        cells: path.map((i) => ({ x: i % width, y: Math.floor(i / width) })),
+        cells: path.map((i) => {
+          assert.positiveInteger(
+            width,
+            'lesson board width must be a positive integer'
+          );
+          return { x: i % width, y: Math.floor(i / width) };
+        }),
       })
     ),
   };

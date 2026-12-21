@@ -67,7 +67,11 @@ function checkFileCount(
 
 function countNonTypeDependencies(manifest: SrpManifest): number {
   const names = new Set<string>();
-  const ignored = new Set(['typescript', '@typescript/native']);
+  const ignored = new Set([
+    'typescript',
+    '@typescript/native',
+    '@pkgs/assert-root-shared-ts',
+  ]);
   for (const section of [manifest.dependencies, manifest.devDependencies]) {
     for (const dep of Object.keys(section ?? {})) {
       if (dep.startsWith('@types/') || ignored.has(dep)) continue;

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
@@ -17,6 +18,7 @@ import {
 } from './metrics-aggregate-fold';
 
 export const AGGREGATE_SERIES_PER_STORED_VALUE = 512;
+const MAX_STORED_CHUNKS = 1024;
 const GAUGE_STALE_MS = 600_000;
 const FLUSH_TIMEOUT_MS = 8_000;
 
@@ -133,10 +135,17 @@ export async function readStoredAggregateState(
 ): Promise<AggregateState> {
   const first = await get(key);
   const chunks = isRecord(first) ? Number(first['chunks'] ?? 1) : 1;
-  if (!isRecord(first) || !(chunks > 1))
+  if (!isRecord(first) || !Number.isSafeInteger(chunks) || !(chunks > 1))
     return parseStoredAggregateState(first, nowMs);
+  const extraChunks = chunks - 1;
+  assert.inRange(
+    extraChunks,
+    1,
+    MAX_STORED_CHUNKS,
+    'stored aggregate chunk count must be within bounds'
+  );
   const rest = await Promise.all(
-    Array.from({ length: chunks - 1 }, (_, i) => get(chunkKey(key, i + 1)))
+    Array.from({ length: extraChunks }, (_, i) => get(chunkKey(key, i + 1)))
   );
   const series = Object.assign(
     {},

@@ -5,6 +5,7 @@ import type {
   LightCyclesState,
 } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   cellName,
   LIGHT_CYCLES_RIDER_NAMES,
@@ -133,13 +134,26 @@ function ownerOf(plan: LightCyclesArenaPlan, count: number): number {
   );
 }
 
+const MAX_ARENA_CELLS = 16_384;
+
 export function arenaState(
   saved: LightCyclesState,
   plan: LightCyclesArenaPlan,
   oneStepBefore: boolean
 ): LightCyclesState {
   const count = saved.seats.length;
-  const cells = Array.from({ length: saved.width * saved.height }, () => '.');
+  const cellCount = saved.width * saved.height;
+  assert.nonNegativeInteger(
+    cellCount,
+    'arena cell count must be a non-negative integer'
+  );
+  assert.inRange(
+    cellCount,
+    0,
+    MAX_ARENA_CELLS,
+    'arena cell count exceeds bound'
+  );
+  const cells = Array.from({ length: cellCount }, () => '.');
   const mark = (cell: LightCyclesCell, index: number) =>
     markCell(cells, saved.width, cell, index);
   const crashes: LightCyclesCrash[] = [];

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { attachmentType } from '@pkgs/feedback-shared-ts/bug-report';
 import type {
   CompressedVideo,
@@ -245,7 +246,12 @@ async function encodeLoadedVideo(args: {
       signal: options.signal,
     });
     if (!encoded || options.signal?.aborted) return null;
-    const bytes = new Uint8Array(await encoded.arrayBuffer());
+    const buffer = await encoded.arrayBuffer();
+    assert.nonNegativeInteger(
+      buffer.byteLength,
+      'encoded video buffer length must be non-negative'
+    );
+    const bytes = new Uint8Array(buffer);
     if (bytes.byteLength === 0 || bytes.byteLength > options.maxBytes)
       return null;
     return {

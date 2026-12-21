@@ -1,5 +1,6 @@
 // @io-wall-ok locale
 import { formatPuzzleClock } from '@libs/game-puzzle-shared-ts/puzzle-clock';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -210,6 +211,10 @@ function useRunSummary(props: HistoryProps) {
     if (!runs?.length) return t`No completed runs on this device yet`;
     const [latest, previous] = runs;
     if (!latest || !previous) return t`1 completed run on this device`;
+    assert.positiveInteger(
+      runs.length,
+      'sprint history runs must be non-empty'
+    );
     const average = i18n().number(
       runs.reduce((sum, run) => sum + run.solved, 0) / runs.length,
       { maximumFractionDigits: 1 }

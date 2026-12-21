@@ -245,6 +245,10 @@ function NextPractice(props: { scope: Scope; start: StartPractice }) {
   );
 }
 
+function wrappedIndex(offset: number, count: number): number {
+  return count > 0 ? offset % count : 0;
+}
+
 function QueueStart(props: {
   result: Queue;
   scope: Scope;
@@ -254,7 +258,7 @@ function QueueStart(props: {
   const count = () =>
     props.result.games.reduce((sum, game) => sum + game.count, 0);
   const games = () => props.result.games.length;
-  const index = () => offset() % games();
+  const index = () => wrappedIndex(offset(), games());
   const record = () =>
     props.scope.records.find(
       (row) => row.id === props.result.games[index()]?.id

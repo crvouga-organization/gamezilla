@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { ReproducibleError } from '@pkgs/observability-root-shared-ts/reproducible-error';
 import type {
   BotDifficulty,
@@ -28,6 +29,10 @@ export class SimulationFailure<S, I> extends ReproducibleError {
   readonly reproduction: SimulationReproduction<S, I>;
 
   constructor(reproduction: SimulationReproduction<S, I>, cause: unknown) {
+    assert.nonNegativeInteger(
+      reproduction.before.tick,
+      'simulation failure reproduction tick must be a nonnegative integer'
+    );
     const reason = cause instanceof Error ? cause.message : String(cause);
     super(
       `simulation step ${reproduction.before.tick + 1} failed: ${reason}`,

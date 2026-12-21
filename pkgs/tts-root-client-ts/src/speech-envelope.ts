@@ -1,4 +1,5 @@
 // @io-wall-ok platform
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 type ChannelBuffer = {
   readonly sampleRate: number;
@@ -63,11 +64,15 @@ function smoothAndNormalize(raw: readonly number[]): readonly number[] {
     if (value > peak) peak = value;
   }
   if (peak <= 0) return raw.map(() => 0);
-  const normalized = raw.map((value) => {
+  const range = 1 - NOISE_FLOOR;
+  assert.positive(range, 'speech envelope noise floor span must be positive');
+  const normalized: number[] = [];
+  for (const value of raw) {
     const scaled = value / peak;
-    if (scaled <= NOISE_FLOOR) return 0;
-    return Math.min(1, (scaled - NOISE_FLOOR) / (1 - NOISE_FLOOR));
-  });
+    normalized.push(
+      scaled <= NOISE_FLOOR ? 0 : Math.min(1, (scaled - NOISE_FLOOR) / range)
+    );
+  }
   return normalized.map((_, index) => {
     const prev = normalized[Math.max(0, index - 1)] ?? 0;
     const curr = normalized[index] ?? 0;

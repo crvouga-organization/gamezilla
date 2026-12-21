@@ -12,6 +12,7 @@ import {
 import { arenaSizeOf } from '@libs/light-cycles-shared-ts/light-cycles-spawns';
 import type { LightCyclesState } from '@libs/light-cycles-shared-ts/light-cycles-state';
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import {
   type GameFrame,
@@ -344,6 +345,10 @@ function roundFacts(state: LightCyclesState | null, side: GameSide) {
   const stats = [t`${cells} trail cells`];
   const drive = rider.drive;
   if (drive) {
+    assert.positive(
+      LIGHT_CYCLES_CONFIG.tickRate,
+      'light cycles tickRate must be positive'
+    );
     const seconds = (drive.ticks / LIGHT_CYCLES_CONFIG.tickRate).toFixed(1);
     stats.push(
       t`${seconds} s survived`,

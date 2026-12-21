@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { formFactorForWidth } from '@pkgs/ui-quality-shared-ts/presets';
 import {
   partitionBalanced,
@@ -70,6 +71,11 @@ function boundary(
 }
 
 function choose<T>(list: readonly T[], position: number): T {
+  if (list.length === 0) throw Error('No valid experience for fixture');
+  assert.positiveInteger(
+    list.length,
+    'experience choice list must be non-empty'
+  );
   const choice = list[position % list.length];
   if (choice === undefined) throw Error('No valid experience for fixture');
   return choice;

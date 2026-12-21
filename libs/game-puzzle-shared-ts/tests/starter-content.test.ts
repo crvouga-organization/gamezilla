@@ -73,11 +73,25 @@ async function revisions(fixture: ContentFixture): Promise<unknown> {
     WHERE owner_id = ${STARTER_CONTENT_OWNER} ORDER BY id`);
 }
 
-test('starter content is proven, then published once for everyone, and seeding again changes nothing', async () => {
+test('starter content is proven, then published in bulk once for everyone, and seeding again changes nothing', async () => {
   await withContentFixture(async (fixture) => {
     const game = shipping(['take1']);
     expect(starterContentProblems(game)).toEqual([]);
-    await fixture.db.transaction((tx) => seedStarterContent(tx, [game], 0));
+    let statements = 0;
+    await fixture.db.transaction((tx) =>
+      seedStarterContent(
+        {
+          ...tx,
+          run: (query) => {
+            statements += 1;
+            return tx.run(query);
+          },
+        },
+        [game],
+        0
+      )
+    );
+    expect(statements).toBe(4);
     const first = await revisions(fixture);
     expect(first).toHaveLength(3);
     expect(JSON.stringify(first)).toContain('"rules_version":1');
@@ -94,6 +108,27 @@ test('an unproven starter puzzle publishes nothing', async () => {
     await expect(
       fixture.db.transaction((tx) => seedStarterContent(tx, [game], 0))
     ).rejects.toThrow('not proven');
+    expect(await revisions(fixture)).toEqual([]);
+  });
+});
+
+test('games without starter content issue no database writes', async () => {
+  await withContentFixture(async (fixture) => {
+    let statements = 0;
+    await fixture.db.transaction((tx) =>
+      seedStarterContent(
+        {
+          ...tx,
+          run: (query) => {
+            statements += 1;
+            return tx.run(query);
+          },
+        },
+        [{ id: 'plain' }],
+        0
+      )
+    );
+    expect(statements).toBe(0);
     expect(await revisions(fixture)).toEqual([]);
   });
 });

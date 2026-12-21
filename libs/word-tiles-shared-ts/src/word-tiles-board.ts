@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 export const BOARD_SIZE = 15;
 export const CELL_COUNT = BOARD_SIZE * BOARD_SIZE;
 export const CENTER_CELL = 7 * BOARD_SIZE + 7;
@@ -17,9 +18,17 @@ export function layoutValid(value: string): boolean {
   );
 }
 export function cellRow(cell: number, size = BOARD_SIZE): number {
+  assert.positiveInteger(
+    size,
+    'word tiles board size must be a positive integer'
+  );
   return Math.floor(cell / size);
 }
 export function cellColumn(cell: number, size = BOARD_SIZE): number {
+  assert.positiveInteger(
+    size,
+    'word tiles board size must be a positive integer'
+  );
   return cell % size;
 }
 export function cellAt(

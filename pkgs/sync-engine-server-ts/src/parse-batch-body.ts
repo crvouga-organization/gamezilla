@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   MAX_MUTATIONS_BATCH,
   MAX_QUERY_BATCH,
@@ -146,6 +147,10 @@ async function readBoundedText(
   request: Request,
   maxBytes: number
 ): Promise<string | null> {
+  assert.positiveInteger(
+    maxBytes,
+    'readBoundedText: maxBytes must be a positive integer'
+  );
   const body = request.body;
   if (body === null) return null;
   const reader = body.getReader();
@@ -168,6 +173,12 @@ async function readBoundedText(
     reader.releaseLock();
   }
   if (total === 0) return null;
+  assert.inRange(
+    total,
+    1,
+    maxBytes,
+    'readBoundedText: accumulated bytes must stay within maxBytes'
+  );
   const combined = new Uint8Array(total);
   let offset = 0;
   for (const chunk of chunks) {
@@ -177,28 +188,47 @@ async function readBoundedText(
   return new TextDecoder().decode(combined);
 }
 
-export async function queryBatchSize(
+const parsedQueryBatchCache = new WeakMap<Request, QueryBatchBody>();
+
+export function takeParsedQueryBatch(
   request: Request
-): Promise<number | undefined> {
+): QueryBatchBody | undefined {
+  const cached = parsedQueryBatchCache.get(request);
+  if (cached !== undefined) parsedQueryBatchCache.delete(request);
+  return cached;
+}
+
+async function readQueryBatchBody(
+  request: Request
+): Promise<QueryBatchBody | null> {
   const contentLength = request.headers.get('content-length');
   if (contentLength !== null) {
     const declared = Number(contentLength);
-    if (!(declared > 0 && declared <= MAX_QUERY_BODY_BYTES)) return undefined;
+    if (!(declared > 0 && declared <= MAX_QUERY_BODY_BYTES)) return null;
     const body: unknown = await request
       .clone()
       .json()
       .catch(() => null);
-    return parseQueryBatchBody(body)?.queries.length;
+    return parseQueryBatchBody(body);
   }
   const text = await readBoundedText(request.clone(), MAX_QUERY_BODY_BYTES);
-  if (text === null) return undefined;
+  if (text === null) return null;
   let body: unknown;
   try {
     body = JSON.parse(text);
   } catch {
-    return undefined;
+    return null;
   }
-  return parseQueryBatchBody(body)?.queries.length;
+  return parseQueryBatchBody(body);
+}
+
+export async function queryBatchSize(
+  request: Request
+): Promise<number | undefined> {
+  const parsed = await readQueryBatchBody(request);
+  if (parsed === null) return undefined;
+  parsedQueryBatchCache.set(request, parsed);
+  return parsed.queries.length;
 }
 
 function optionalToken(value: unknown): Optional<string> {

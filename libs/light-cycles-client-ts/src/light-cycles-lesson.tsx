@@ -14,6 +14,7 @@ import {
 } from '@libs/light-cycles-shared-ts/light-cycles-position';
 import { createLightCyclesStep } from '@libs/light-cycles-shared-ts/light-cycles-step';
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 
 const LightCyclesBoardView = deferredComponent(
@@ -31,6 +32,10 @@ function trainingArena(count: LightCyclesRiderCount) {
   const initial = () =>
     codec.encode({ ...lightCyclesStart(count, 3), phase: 'running' });
   function turn(position: string, heading: 'up' | 'right' | 'down' | 'left') {
+    assert.positive(
+      config.tickRate,
+      'light cycles practice tickRate must be positive'
+    );
     let state = codec.decode(position);
     if (!state) throw new Error('Invalid practice arena');
     const input = {

@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 export type TemplatePart =
   | string
@@ -20,6 +21,11 @@ export class HclSyntaxError extends Error {
   readonly line: number;
 
   constructor(message: string, line: number) {
+    assert.nonEmptyString(message, 'HclSyntaxError message must be non-empty');
+    assert.positiveInteger(
+      line,
+      'HclSyntaxError line must be a positive integer'
+    );
     super(`line ${line}: ${message}`);
     this.name = 'HclSyntaxError';
     this.line = line;

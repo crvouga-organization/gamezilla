@@ -1,4 +1,5 @@
 import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace-base';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { readUtf8, writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 
@@ -29,6 +30,11 @@ export class NdjsonSpanExporter implements SpanExporter {
     spans: ReadableSpan[],
     resultCallback: (result: { code: 0 | 1; error?: Error }) => void
   ): void {
+    assert.array(spans, 'NDJSON exporter spans must be an array');
+    assert.ok(
+      typeof resultCallback === 'function',
+      'NDJSON exporter requires a result callback'
+    );
     this.pending = this.pending.then(() => this.append(spans));
     void this.pending.then(
       () => resultCallback({ code: 0 }),
@@ -49,6 +55,10 @@ export class NdjsonSpanExporter implements SpanExporter {
   }
 
   private async append(spans: readonly ReadableSpan[]): Promise<void> {
+    assert.nonNegativeInteger(
+      this.segment,
+      'NDJSON segment index must be a nonnegative integer'
+    );
     if (spans.length === 0) return;
     const { store, key } = this.options;
     this.text ??= (await readUtf8(store, key)) ?? '';

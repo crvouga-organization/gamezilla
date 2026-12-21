@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   GameRules,
   TurnGames,
@@ -336,6 +337,7 @@ export function decodeTurnTimes(
 ): (TurnTime | null)[] | undefined {
   if (!text || !text.endsWith(';') || !validClockValue(moveCount) || !moveCount)
     return;
+  assert.positiveInteger(moveCount, 'moveCount must be a positive integer');
   const times = new Array<TurnTime | null>(moveCount).fill(null);
   let previous = 0;
   for (const entry of text.slice(0, -1).split(';')) {

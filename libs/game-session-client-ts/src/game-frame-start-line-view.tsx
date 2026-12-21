@@ -54,11 +54,7 @@ export function FrameReadinessButton(props: StartProps): JSX.Element {
         <GameCommand
           intent="readiness"
           ready={readiness().ready}
-          label={
-            <Show when={readiness().ready} fallback={<Trans>I'm ready</Trans>}>
-              <Trans>I'm not ready</Trans>
-            </Show>
-          }
+          label={readiness().ready ? t`I'm not ready` : t`I'm ready`}
           dataSet={{ testid: 'game-session-ready' }}
           disabled={!readiness().ready && readiness().blocked}
           run={() =>
@@ -226,7 +222,11 @@ export function FrameStartView(
   }
 ): JSX.Element {
   return (
-    <PreparationStep task="start" progress={<StartStatus session={props} />}>
+    <PreparationStep
+      task="start"
+      progress={<StartStatus session={props} />}
+      reserveStart={props.start.canStart && props.alone !== true}
+    >
       {props.seat}
       <StartButton session={props} />
       <Show

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal } from 'solid-js';
@@ -179,14 +180,18 @@ function layout(board: PathNetwork): PathTerrain | undefined {
   };
 }
 
+function cellCoordinate(index: number, width: number): string {
+  assert.positiveInteger(width, 'path board width must be a positive integer');
+  return `${String.fromCharCode(65 + (index % width))}${Math.floor(index / width) + 1}`;
+}
+
 function createLayout(
   board: () => PathNetwork,
   label: (index: number) => string
 ) {
   const { t } = useLingui();
   const terrain = createMemo(() => layout(board()));
-  const coordinate = (index: number) =>
-    `${String.fromCharCode(65 + (index % board().width))}${Math.floor(index / board().width) + 1}`;
+  const coordinate = (index: number) => cellCoordinate(index, board().width);
   const links = (index: number, edges: PathTerrain['walls']) =>
     edges.flatMap(([a, b]) =>
       index === a ? [coordinate(b)] : index === b ? [coordinate(a)] : []
@@ -194,6 +199,10 @@ function createLayout(
   const wrapNotes = (index: number, wrap: PathWrap | undefined) => {
     if (!wrap) return [];
     const { width, height } = board();
+    assert.positiveInteger(
+      width,
+      'path board width must be a positive integer'
+    );
     const col = index % width;
     const row = Math.floor(index / width);
     const notes: string[] = [];

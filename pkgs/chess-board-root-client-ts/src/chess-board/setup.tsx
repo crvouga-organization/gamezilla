@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { squareFromIndex } from '@pkgs/chess-board-core-shared-ts/geometry';
 import { chessBoardLayerTestId } from '@pkgs/chess-board-core-shared-ts/probe';
 import type {
@@ -46,7 +47,16 @@ function draftPosition(placement: string): Position {
   for (const symbol of placement.split('/').reverse().join('')) {
     const type = PIECES.find((value) => value === symbol.toLowerCase());
     if (type) cells.push({ color: symbol === type ? 'b' : 'w', type });
-    else cells.push(...Array.from({ length: Number(symbol) }, () => null));
+    else {
+      const emptyCount = Number(symbol);
+      assert.inRange(
+        emptyCount,
+        0,
+        8,
+        'FEN empty square count must be between 0 and 8'
+      );
+      cells.push(...Array.from({ length: emptyCount }, () => null));
+    }
   }
   return cells;
 }

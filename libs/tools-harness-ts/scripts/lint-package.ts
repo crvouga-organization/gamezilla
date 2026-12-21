@@ -26,6 +26,7 @@ import {
   DATA_TRANSPORT_OWNERS,
   DATA_TRANSPORT_PACKAGES,
 } from './data-transport-owners';
+import { dbcOk, dbcTypesOk } from './dbc-lint';
 import { isSourceOf } from './languages';
 import {
   listFiles,
@@ -157,7 +158,12 @@ function engineeringStandardOk(
   files: readonly string[] | null,
   modules: readonly SourceText[]
 ): boolean[] {
-  return [powerOfTenOk(pkg, modules), tsconfigsOk(pkg, files ?? [])];
+  return [
+    powerOfTenOk(pkg, modules),
+    dbcOk(pkg, modules),
+    dbcTypesOk(pkg),
+    tsconfigsOk(pkg, files ?? []),
+  ];
 }
 
 function enforcementConfigOk(): boolean {
@@ -482,6 +488,14 @@ function lintRoot(): Promise<boolean> {
   });
   const scripts = readChecked('package.json', isPackageManifest).scripts ?? {};
   const tasks = readTurboTasks(REPO_ROOT);
+  const rootCode = readSources(
+    '.',
+    files.filter((path) => /\.[cm]?[jt]sx?$/.test(path))
+  );
+  const rootComments = readSources(
+    '.',
+    files.filter((path) => /\.(?:[cm]?[jt]sx?|css|ya?ml)$/.test(path))
+  );
   const rules = [
     clean('(root)', 'Browser-only human input', inputViolations('', files)),
     namingOk(files),
@@ -492,24 +506,9 @@ function lintRoot(): Promise<boolean> {
     tsconfigsOk('', files),
     enforcementConfigOk(),
     solidScopeOk(),
-    sourceCommentsOk(
-      '(root)',
-      files
-        .filter((path) => /\.(?:[cm]?[jt]sx?|css|ya?ml)$/.test(path))
-        .map((path) => ({
-          path,
-          text: readFileSync(join(REPO_ROOT, path), 'utf8'),
-        }))
-    ),
-    powerOfTenOk(
-      '',
-      files
-        .filter((path) => /\.[cm]?[jt]sx?$/.test(path))
-        .map((path) => ({
-          path,
-          text: readFileSync(join(REPO_ROOT, path), 'utf8'),
-        }))
-    ),
+    sourceCommentsOk('(root)', rootComments),
+    powerOfTenOk('', rootCode),
+    dbcOk('', rootCode),
     clean('(root)', TASK_RUNNER_RULE, [
       ...rootScriptViolations({ scripts, tasks }),
       ...taskCachingViolations(tasks),

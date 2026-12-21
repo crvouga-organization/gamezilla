@@ -3,6 +3,7 @@ import {
   relayIssue,
   relaySymbols,
 } from '@libs/sokoban-shared-ts/relay-rules';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { DepotBuilder } from '@pkgs/sokoban-board-client-ts/warehouse';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -45,6 +46,18 @@ function createDraft(initial: string[]) {
     );
   }
   function resize(w: number, h: number) {
+    assert.inRange(
+      w,
+      1,
+      64,
+      'sokoban editor width must be within board bounds'
+    );
+    assert.inRange(
+      h,
+      1,
+      64,
+      'sokoban editor height must be within board bounds'
+    );
     apply(
       Array.from({ length: h }, (_, i) =>
         (rows()[i] ?? '').slice(0, w).padEnd(w)

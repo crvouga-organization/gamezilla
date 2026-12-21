@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   PgStatementStat,
   PgStatsResult,
@@ -45,6 +46,11 @@ export class SqlPgStatsSource implements PgStatsSource {
   readonly #db: PgStatsDb;
 
   constructor(db: PgStatsDb) {
+    assert.defined(db, 'pg stats db must be defined');
+    assert.ok(
+      typeof db.query === 'function',
+      'pg stats db.query must be a function'
+    );
     this.#db = db;
   }
 

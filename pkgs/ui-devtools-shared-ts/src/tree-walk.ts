@@ -56,5 +56,6 @@ export function foldTree<Item, Result>(
       .reverse();
     stack.push({ value: combine(item, index, childResults) });
   }
-  return present(stack.pop(), 'folded tree result').value;
+  const result = stack.pop();
+  return present(result, 'folded tree result').value;
 }

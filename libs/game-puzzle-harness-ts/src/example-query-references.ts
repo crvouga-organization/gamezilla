@@ -4,6 +4,7 @@ import {
 } from '@libs/game-puzzle-shared-ts/content-detail-queries';
 import { CONTENT_PAGE_SIZE } from '@libs/game-puzzle-shared-ts/content-query-scope';
 import { CONTENT_TABLES } from '@libs/game-puzzle-shared-ts/content-tables';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 
@@ -31,10 +32,13 @@ async function editions(
   ids: readonly string[]
 ): Promise<readonly Snapshot[]> {
   const unique = [...new Set(ids)];
-  const pages = Array.from(
-    { length: Math.ceil(unique.length / CONTENT_PAGE_SIZE) },
-    (_, page) =>
-      unique.slice(page * CONTENT_PAGE_SIZE, (page + 1) * CONTENT_PAGE_SIZE)
+  const pageCount = Math.ceil(unique.length / CONTENT_PAGE_SIZE);
+  assert.nonNegativeInteger(
+    pageCount,
+    'content edition page count must be a non-negative integer'
+  );
+  const pages = Array.from({ length: pageCount }, (_, page) =>
+    unique.slice(page * CONTENT_PAGE_SIZE, (page + 1) * CONTENT_PAGE_SIZE)
   );
   const results: Snapshot[] = [];
   for (const pageIds of pages)

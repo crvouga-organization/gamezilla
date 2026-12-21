@@ -1,4 +1,5 @@
 import type { CatalogueRow } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type {
   DatabaseSeeder,
@@ -29,7 +30,12 @@ export type PuzzleIngestSummary = {
 };
 
 function batchesOf<T>(items: readonly T[], size: number): T[][] {
+  assert.positiveInteger(size, 'puzzle batch size must be a positive integer');
   const batchCount = Math.ceil(items.length / size);
+  assert.nonNegativeInteger(
+    batchCount,
+    'puzzle batch count must be a non-negative integer'
+  );
   return Array.from({ length: batchCount }, (_, index) =>
     items.slice(index * size, (index + 1) * size)
   );
@@ -41,8 +47,17 @@ export class ChessPuzzleLoadFileSeeder implements DatabaseSeeder {
   readonly #now: Clock['now'];
 
   constructor(args: ChessPuzzleLoadFileSeederArgs) {
+    const loadFileKey = args.loadFileKey ?? CHESS_PUZZLES_LOAD_FILE_RELATIVE;
+    assert.nonEmptyString(
+      loadFileKey,
+      'chess puzzle loadFileKey must be non-empty'
+    );
+    assert.ok(
+      typeof args.now === 'function',
+      'chess puzzle seeder clock must be a function'
+    );
     this.#loadFileStore = args.loadFileStore;
-    this.#loadFileKey = args.loadFileKey ?? CHESS_PUZZLES_LOAD_FILE_RELATIVE;
+    this.#loadFileKey = loadFileKey;
     this.#now = args.now;
   }
 
