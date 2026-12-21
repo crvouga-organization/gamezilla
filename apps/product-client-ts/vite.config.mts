@@ -31,6 +31,7 @@ import solid from '@solidjs/vite-plugin';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig, type PluginOption } from 'vite';
 
+import { cachedLinguiMacro } from './scripts/cached-lingui-macro.ts';
 import { mobileHtml } from './scripts/mobile-html.mts';
 
 const clientDir = import.meta.dirname;
@@ -73,7 +74,10 @@ function productPlugins(
       sqlWorkersDir: resolve(clientDir, 'public/sql-workers'),
     }),
     compileDesignSystem(),
-    linguiMacro({ descriptorFields: 'all', linguiConfig }),
+    cachedLinguiMacro(
+      linguiMacro({ descriptorFields: 'all', linguiConfig }),
+      process.env['LINGUI_MACRO_CACHE_DIR']
+    ),
     solid(),
   ];
   if (analyze) {
@@ -170,6 +174,7 @@ export default defineConfig(({ mode }) => {
       sourcemap: false,
       cssCodeSplit: true,
       assetsInlineLimit: 0,
+      reportCompressedSize: false,
       chunkSizeWarningLimit: 2600,
     },
   };
