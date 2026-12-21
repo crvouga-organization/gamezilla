@@ -1,9 +1,15 @@
 import { requireInMutationSnapshot } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
 import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { readSpaceMembership } from '@libs/spaces-shared-ts/stored-space-presence';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type {
+  MutationCtx,
+  MutationDb,
+  MutationReadAheadAuth,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import {
   requireTurnGames,
   type TurnGames,
@@ -21,6 +27,7 @@ import {
 import { multiplayerPeople } from './multiplayer-roster';
 import { readMultiplayerSetups } from './multiplayer-setup';
 import {
+  readParticipantGameRow,
   requireMultiplayerParticipant,
   requireMultiplayerParticipantGame,
 } from './multiplayer-space-access';
@@ -34,6 +41,45 @@ export const gameCommandArgs = z.object({
 });
 
 export type GameCommandArgs = z.infer<typeof gameCommandArgs>;
+
+export function readGameCommandAhead(
+  tx: MutationDb,
+  args: Pick<GameCommandArgs, 'spaceId' | 'gameId' | 'requestId'>,
+  auth?: MutationReadAheadAuth
+): void {
+  void readParticipantGameRow(tx, args.spaceId, args.gameId);
+  if (auth === undefined) return;
+  void readSpaceMembership(tx, args.spaceId, {
+    memberId: auth.actorId,
+    accountId: auth.accountId,
+    deviceId: auth.deviceId,
+  });
+  void new MultiplayerGameRepository(tx).readReceipt(
+    auth.actorId,
+    args.requestId
+  );
+}
+
+export function gameCommandPrefetchTopics(
+  args: Pick<GameCommandArgs, 'gameId'>,
+  auth: MutationReadAheadAuth
+) {
+  return [
+    {
+      table: 'chess_multiplayer_games',
+      row: { id: args.gameId },
+      dependsOnTables: ['spaces', 'chess_multiplayer_players'],
+      match: (row: Readonly<Record<string, unknown>>) =>
+        row['id'] === args.gameId,
+    },
+    {
+      table: 'chess_multiplayer_commands',
+      row: { owner_id: auth.actorId },
+      match: (row: Readonly<Record<string, unknown>>) =>
+        row['owner_id'] === auth.actorId,
+    },
+  ] as const;
+}
 export type GameCommandInput = GameCommandArgs &
   (
     | { readonly kind: 'move'; readonly revision: number; readonly uci: string }
@@ -134,6 +180,42 @@ async function decideCommand(
   );
 }
 
+async function persistGameCommand(args: {
+  readonly ctx: MutationCtx;
+  readonly command: GameCommandInput;
+  readonly repository: MultiplayerGameRepository;
+  readonly stored: MultiplayerGame;
+  readonly decided: MultiplayerGame;
+  readonly nowMs: number;
+  readonly rules: TurnGames;
+}): Promise<void> {
+  const { ctx, command, repository, stored, decided, nowMs, rules } = args;
+  const ended = stored.outcome === 'ongoing' && decided.outcome !== 'ongoing';
+  const turnTime =
+    command.kind === 'move' && rules.turnsForPosition(stored.fen)
+      ? encodeTurnTime(stored, decided)
+      : undefined;
+  const writes = Promise.all([
+    repository.save(stored, decided, nowMs, {
+      server: true,
+      publish: ctx.env,
+      turnTime,
+    }),
+    repository.remember(
+      ctx.env.actorId,
+      command.requestId,
+      command.gameId,
+      command.kind
+    ),
+    ...(ended
+      ? [prefetchMultiplayerTopics(ctx.tx, multiplayerPeople(stored))]
+      : []),
+  ]);
+  await (!ended && decided.outcome === 'ongoing'
+    ? finishWriteWave(ctx.tx, writes)
+    : writes);
+}
+
 export async function runGameCommand(
   ctx: MutationCtx,
   args: GameCommandInput,
@@ -163,21 +245,13 @@ export async function runGameCommand(
     rules,
     decide,
   });
-  await Promise.all([
-    repository.save(stored, decided, nowMs, {
-      server: true,
-      publish: ctx.env,
-      turnTime:
-        args.kind === 'move' && rules.turnsForPosition(stored.fen)
-          ? encodeTurnTime(stored, decided)
-          : undefined,
-    }),
-    repository.remember(
-      ctx.env.actorId,
-      args.requestId,
-      args.gameId,
-      args.kind
-    ),
-    prefetchMultiplayerTopics(ctx.tx, multiplayerPeople(stored)),
-  ]);
+  await persistGameCommand({
+    ctx,
+    command: args,
+    repository,
+    stored,
+    decided,
+    nowMs,
+    rules,
+  });
 }

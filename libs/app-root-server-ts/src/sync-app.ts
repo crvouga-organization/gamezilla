@@ -36,7 +36,7 @@ import {
   requestOutboxRegistry,
 } from './outbox-drain';
 import { countTruncatedQuery } from './query-truncation';
-import { resolveSaveAuth } from './resolve-save-auth';
+import { createSaveAuthHintCache, resolveSaveAuth } from './resolve-save-auth';
 import type { ServerHosts } from './server-hosts';
 
 function openRequestSqlClient(): SqlClient {
@@ -211,10 +211,15 @@ function syncEngineRequestSettings(
   );
   const prefetchAccountPrivacy =
     'profile_account_privacy' in deps.app.schema._declared.tables;
+  const authHintCache = createSaveAuthHintCache(deps.now);
   return {
     blobs: requestBlobStore,
     resolveAuth: (request, sql) =>
-      resolveSaveAuth(request, sql, { prefetchAccountPrivacy }),
+      resolveSaveAuth(request, sql, {
+        prefetchAccountPrivacy,
+        authHintCache,
+      }),
+    resolveAuthHint: (request) => authHintCache.read(request),
     getSql: openRequestSqlClient,
     queries: deps.app.queries,
     ...(deps.queryRunners === undefined

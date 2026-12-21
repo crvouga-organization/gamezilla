@@ -8,6 +8,7 @@ import type {
   SpacePresenceRole,
 } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type {
   MutationDb,
   MutationEnv,
@@ -63,6 +64,34 @@ function presenceOfSpaceRow(
   return row.joined_id !== null && row.joined_id !== undefined ? 'guest' : null;
 }
 
+function isSpacePermissionRows(value: unknown): value is SpacePermissionRow[] {
+  return Array.isArray(value);
+}
+
+export function readSpacePermissionRows(
+  tx: MutationDb,
+  spaceId: string,
+  actorMemberId: string
+): Promise<SpacePermissionRow[]> {
+  return rememberRead(
+    tx,
+    `spaces:permission:${spaceId}:${actorMemberId}`,
+    () =>
+      tx.query(sql<SpacePermissionRow>`
+        SELECT s.host_id, s.host_member_id, s.host_account_id,
+               s.stopped_at, s.ended_at, s.deleted_at, su.id AS joined_id
+        FROM spaces AS s
+        LEFT JOIN spaces_users AS su
+          ON su.id = ${spaceUserEntityId(spaceId, actorMemberId)}
+          AND su.deleted_at IS NULL
+          AND su.joined = ${true}
+        WHERE s.id = ${spaceId}
+        LIMIT 1
+      `),
+    isSpacePermissionRows
+  );
+}
+
 export async function readSpacePermissionState(
   tx: MutationDb,
   env: MutationEnv,
@@ -73,17 +102,7 @@ export async function readSpacePermissionState(
 }> {
   const actor = spaceActorOf(env);
   const [rows, permissions] = await Promise.all([
-    tx.query(sql<SpacePermissionRow>`
-      SELECT s.host_id, s.host_member_id, s.host_account_id,
-             s.stopped_at, s.ended_at, s.deleted_at, su.id AS joined_id
-      FROM spaces AS s
-      LEFT JOIN spaces_users AS su
-        ON su.id = ${spaceUserEntityId(spaceId, actor.memberId)}
-        AND su.deleted_at IS NULL
-        AND su.joined = ${true}
-      WHERE s.id = ${spaceId}
-      LIMIT 1
-    `),
+    readSpacePermissionRows(tx, spaceId, actor.memberId),
     readMutationPermissionSnapshot({ tx, env }),
   ]);
   const space = rows[0];

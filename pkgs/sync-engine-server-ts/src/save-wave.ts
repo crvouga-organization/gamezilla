@@ -152,6 +152,42 @@ function recordWrittenTable(wave: SaveWave, table: string): void {
   wave.unpredictedTables.add(table);
 }
 
+function pendingPrefetchSlots(
+  tables: readonly string[],
+  wave: SaveWave
+): readonly PrefetchedSlot[] {
+  if (wave.topicMap === undefined || wave.ctx === undefined) return [];
+  const pending: PrefetchedSlot[] = [];
+  for (const table of tables) {
+    if (wave.unpredictedTables.has(table)) return [];
+    if (wave.topicMap[table] === undefined) continue;
+    const slots = wave.prefetched.filter(
+      (slot) => slot.table === table && !slot.invalidated
+    );
+    for (const slot of slots) {
+      if (slot.resolved === undefined) pending.push(slot);
+    }
+  }
+  return pending;
+}
+
+function commitSeal(db: SqlClient, wave: SaveWave): boolean {
+  if (!wave.armed || wave.sealed) return false;
+  const topics = predictTopics(saveWaveTables(db), wave);
+  if (topics === null) return false;
+  wave.sealed = true;
+  wave.record?.();
+  if (topics.length === 0) {
+    wave.seq = Promise.resolve(new Map<Topic, string>());
+    wave.onFinalQuerySent?.();
+    return true;
+  }
+  wave.seq = allocateTopicPushSeqs(db, topics, wave.now, () => {
+    wave.onFinalQuerySent?.();
+  });
+  return true;
+}
+
 export function openSaveWave(
   db: SqlClient,
   args: {
@@ -177,19 +213,23 @@ export function openSaveWave(
   };
   WAVES.set(scope, wave);
   bindSaveWaveTableListener(db, (table) => recordWrittenTable(wave, table));
-  bindSaveWaveSeal(db, () => {
-    if (!wave.armed || wave.sealed) return;
-    const topics = predictTopics(saveWaveTables(db), wave);
-    if (topics === null) return;
-    wave.sealed = true;
-    wave.record?.();
-    if (topics.length === 0) {
-      wave.seq = Promise.resolve(new Map<Topic, string>());
-      wave.onFinalQuerySent?.();
-      return;
-    }
-    wave.seq = allocateTopicPushSeqs(db, topics, wave.now, () => {
-      wave.onFinalQuerySent?.();
+  bindSaveWaveSeal(db, (_tx, pendingWrite) => {
+    if (commitSeal(db, wave) || !wave.armed || wave.sealed) return;
+    if (pendingWrite === undefined) return;
+    const waiting = pendingPrefetchSlots(saveWaveTables(db), wave);
+    if (waiting.length === 0) return;
+    let writeSettled = false;
+    void pendingWrite.then(
+      () => {
+        writeSettled = true;
+      },
+      () => {
+        writeSettled = true;
+      }
+    );
+    void Promise.allSettled(waiting.map((slot) => slot.promise)).then(() => {
+      if (writeSettled) return;
+      commitSeal(db, wave);
     });
   });
 }
@@ -197,6 +237,13 @@ export function openSaveWave(
 export function resetSaveWaveMutation(tx: object): void {
   const wave = waveOf(tx);
   if (wave !== undefined) wave.activePrefetchTables = new Set();
+}
+
+export function invalidateSaveWavePrefetch(tx: object): void {
+  const wave = waveOf(tx);
+  if (wave === undefined) return;
+  for (const slot of wave.prefetched) slot.invalidated = true;
+  wave.activePrefetchTables = new Set();
 }
 
 export function prefetchSaveWaveTopics(

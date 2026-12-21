@@ -9,10 +9,18 @@ import {
 } from '@libs/permissions-shared-ts/permission-catalog';
 import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import {
+  defineMutation,
+  rememberRead,
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
+import type {
+  MutationCtx,
+  MutationDb,
+  MutationReadAheadAuth,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { spaceUserEntityId } from './participation-ids';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
+import { resolveSpaceMemberId, spaceUserEntityId } from './participation-ids';
 import {
   getSpaceHost,
   isHost,
@@ -144,21 +152,72 @@ async function transferHostIfHosting(
   `);
 }
 
+function isExistingSeats(value: unknown): value is ExistingSeat[] {
+  return Array.isArray(value);
+}
+
+function readExistingSeat(
+  tx: MutationDb,
+  seatId: string
+): Promise<ExistingSeat[]> {
+  return rememberRead(
+    tx,
+    `join-space:seat:${seatId}`,
+    () =>
+      tx.query(sql<ExistingSeat>`
+        SELECT id, participation_revision, joined, deleted_at FROM spaces_users
+        WHERE id = ${seatId}
+        LIMIT 1
+      `),
+    isExistingSeats
+  );
+}
+
+function readJoinSpaceAhead(
+  tx: MutationDb,
+  args: { readonly spaceId: string },
+  auth?: MutationReadAheadAuth
+): void {
+  void getSpaceHost(tx, args.spaceId).catch(() => undefined);
+  if (auth === undefined) return;
+  const actorMemberId = resolveSpaceMemberId(auth.accountId ?? auth.actorId);
+  void readExistingSeat(tx, spaceUserEntityId(args.spaceId, actorMemberId));
+}
+
+function joinSpacePrefetchTopics(
+  args: { readonly spaceId: string },
+  auth: MutationReadAheadAuth
+) {
+  const actorMemberId = resolveSpaceMemberId(auth.accountId ?? auth.actorId);
+  return [
+    {
+      table: 'spaces_users',
+      row: { space_id: args.spaceId, user_id: actorMemberId },
+      match: (row: Readonly<Record<string, unknown>>) =>
+        row['space_id'] === args.spaceId && row['user_id'] === actorMemberId,
+    },
+    {
+      table: 'spaces_open_sessions',
+      row: { space_id: args.spaceId, device_id: auth.deviceId },
+      match: () => true,
+    },
+  ] as const;
+}
+
 export const joinSpaceMutation = defineMutation({
   name: 'joinSpace',
+  sealsAtWrite: true,
   args: spaceIdArgs,
   pendingUx: 'pending',
+  readAhead: readJoinSpaceAhead,
+  prefetchTopics: joinSpacePrefetchTopics,
   async run(ctx, { spaceId }) {
     const { tx, env } = ctx;
     const actorMemberId = memberId(env);
     const id = spaceUserEntityId(spaceId, actorMemberId);
     const [row, present, permissions] = await Promise.all([
       getSpaceHost(tx, spaceId),
-      tx.query(sql<ExistingSeat>`
-        SELECT id, participation_revision, joined, deleted_at FROM spaces_users
-        WHERE id = ${id}
-        LIMIT 1
-      `),
+      readExistingSeat(tx, id),
       readMutationPermissionSnapshot(ctx),
     ]);
     assertSpaceNotStopped(row);
@@ -200,6 +259,6 @@ export const joinSpaceMutation = defineMutation({
           }
         )
       );
-    await settleAll(writes);
+    await finishWriteWave(tx, settleAll(writes));
   },
 });

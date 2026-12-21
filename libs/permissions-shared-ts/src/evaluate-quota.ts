@@ -6,9 +6,36 @@ import {
 import { policyAt } from '@pkgs/permissions-shared-ts/policy';
 import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { unitsSince } from './ledger-time';
 import type { AccessIdentity, AccessReader } from './read-access';
 import { readAccess } from './read-access';
+
+type LedgerUsageRow = Record<string, unknown>;
+
+function isLedgerUsageRows(value: unknown): value is LedgerUsageRow[] {
+  return Array.isArray(value);
+}
+
+export function readQuotaLedgerRows(
+  db: AccessReader,
+  ownerId: string,
+  quota: string
+): Promise<LedgerUsageRow[]> {
+  return rememberRead(
+    db,
+    `permissions-quota-ledger:${ownerId}:${quota}`,
+    () =>
+      db.query(sql<LedgerUsageRow>`
+        SELECT amount, consumed_at
+        FROM permissions_quota_ledger
+        WHERE owner_id = ${ownerId}
+          AND quota = ${quota}
+          AND deleted_at IS NULL
+      `),
+    isLedgerUsageRows
+  );
+}
 
 async function usedSince(
   db: AccessReader,
@@ -18,13 +45,7 @@ async function usedSince(
     readonly startMs: number;
   }
 ): Promise<number> {
-  const rows = await db.query(sql<Record<string, unknown>>`
-    SELECT amount, consumed_at
-    FROM permissions_quota_ledger
-    WHERE owner_id = ${args.ownerId}
-      AND quota = ${args.quota}
-      AND deleted_at IS NULL
-  `);
+  const rows = await readQuotaLedgerRows(db, args.ownerId, args.quota);
   return unitsSince(
     rows.map((row) => ({
       amount: row['amount'],

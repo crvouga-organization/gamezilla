@@ -3,8 +3,17 @@ import { resolveWebClientOrigin } from './web-client-origin';
 
 const EXPOSE_HEADERS = 'set-auth-token, traceparent';
 const ALLOW_METHODS = 'GET, HEAD, PUT, POST, PATCH, DELETE, OPTIONS';
-const DEFAULT_ALLOW_HEADERS =
-  'Authorization, Cache-Control, Content-Type, Pragma, x-anon-id';
+const STANDARD_ALLOW_HEADERS = [
+  'Authorization',
+  'Cache-Control',
+  'Content-Type',
+  'Pragma',
+  'traceparent',
+  'tracestate',
+  'x-anon-id',
+  'x-sync-protocol',
+] as const;
+const DEFAULT_ALLOW_HEADERS = STANDARD_ALLOW_HEADERS.join(', ');
 const PREFLIGHT_MAX_AGE_SECONDS = 86_400;
 
 export const MOBILE_APP_ORIGINS = [
@@ -132,6 +141,22 @@ function writeCorsHeaders(
   headers.set('Access-Control-Expose-Headers', EXPOSE_HEADERS);
 }
 
+function mergedAllowHeaders(requestHeaders: string | null | undefined): string {
+  const requested = requestHeaders?.trim() ?? '';
+  if (requested.length === 0) return DEFAULT_ALLOW_HEADERS;
+  const out: string[] = [...STANDARD_ALLOW_HEADERS];
+  const seen = new Set(out.map((header) => header.toLowerCase()));
+  for (const part of requested.split(',')) {
+    const header = part.trim();
+    if (header.length === 0) continue;
+    const lower = header.toLowerCase();
+    if (seen.has(lower)) continue;
+    seen.add(lower);
+    out.push(header);
+  }
+  return out.join(', ');
+}
+
 export function buildPreflightResponse(
   origin: string | null | undefined,
   requestHeaders: string | null | undefined,
@@ -146,11 +171,9 @@ export function buildPreflightResponse(
   headers.set('Access-Control-Allow-Methods', ALLOW_METHODS);
   headers.set('Access-Control-Max-Age', String(PREFLIGHT_MAX_AGE_SECONDS));
   const requested = requestHeaders?.trim() ?? '';
+  headers.set('Access-Control-Allow-Headers', mergedAllowHeaders(requested));
   if (requested.length > 0) {
-    headers.set('Access-Control-Allow-Headers', requested);
     headers.append('Vary', 'Access-Control-Request-Headers');
-  } else {
-    headers.set('Access-Control-Allow-Headers', DEFAULT_ALLOW_HEADERS);
   }
   return new Response(null, { status: 204, headers });
 }

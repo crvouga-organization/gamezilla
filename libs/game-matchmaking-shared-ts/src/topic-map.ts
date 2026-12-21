@@ -5,8 +5,17 @@ import type {
 import {
   multiplayerTopics,
   multiplayerTopicsByRow,
+  multiplayerTopicsForGameId,
   profileMatchPeerTopicsByRow,
 } from './multiplayer-topics';
+
+const PLAYER_KEYS = ['white_id', 'black_id', 'red_id', 'blue_id'] as const;
+
+function rowOwners(row: Readonly<Record<string, unknown>>): string[] {
+  return PLAYER_KEYS.map((key) => String(row[key] ?? '')).filter(
+    (id) => id.length > 0
+  );
+}
 
 const ownedRows: TopicMapEntry = {
   topics(row, ctx, db) {
@@ -23,20 +32,25 @@ const ownedRows: TopicMapEntry = {
 export const MULTIPLAYER_TOPIC_MAP = {
   chess_multiplayer_games: {
     topics(row, _ctx, db) {
-      return multiplayerTopics(
-        ['white_id', 'black_id', 'red_id', 'blue_id'].map((key) =>
-          String(row[key] ?? '')
-        ),
-        db
-      );
+      const owners = rowOwners(row);
+      if (owners.length === 0 && typeof row['id'] === 'string') {
+        return multiplayerTopicsForGameId(row['id'], db);
+      }
+      return multiplayerTopics(owners, db);
     },
     topicsByRow(rows, _ctx, db) {
+      if (
+        rows.length === 1 &&
+        rows[0] !== undefined &&
+        rowOwners(rows[0]).length === 0 &&
+        typeof rows[0]['id'] === 'string'
+      ) {
+        return multiplayerTopicsForGameId(rows[0]['id'], db).then((topics) => [
+          topics,
+        ]);
+      }
       return multiplayerTopicsByRow(
-        rows.map((row) =>
-          ['white_id', 'black_id', 'red_id', 'blue_id'].map((key) =>
-            String(row[key] ?? '')
-          )
-        ),
+        rows.map((row) => rowOwners(row)),
         db
       );
     },

@@ -1,10 +1,21 @@
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+import {
+  getRequestReadScope,
+  type RequestReadScope,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import {
+  defineMutation,
+  rememberRead,
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
+import type {
+  MutationDb,
+  MutationReadAheadAuth,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import * as z from 'zod';
-import { evaluateQuota } from './evaluate-quota';
+import { evaluateQuota, readQuotaLedgerRows } from './evaluate-quota';
 import { LEDGER_QUOTA_ACTIONS } from './permission-catalog';
 import type { AccessIdentity } from './read-access';
 
@@ -27,15 +38,75 @@ type KeyRow = {
 
 export type QuotaDenialMeta = { readonly decision: Decision };
 
-async function keyAlreadyConsumed(
+type RecordedCharge = {
+  readonly quota: string;
+  readonly amount: number;
+};
+
+const consumedInRequestScope = new WeakMap<
+  RequestReadScope,
+  Map<string, RecordedCharge>
+>();
+
+function chargeKey(ownerId: string, idempotencyKey: string): string {
+  return `${ownerId}\0${idempotencyKey}`;
+}
+
+function readRecordedCharge(
+  tx: MutationDb,
+  ownerId: string,
+  idempotencyKey: string
+): RecordedCharge | undefined {
+  const scope = getRequestReadScope(tx);
+  if (scope === undefined) return undefined;
+  return consumedInRequestScope
+    .get(scope)
+    ?.get(chargeKey(ownerId, idempotencyKey));
+}
+
+function recordAppliedCharge(
   tx: MutationDb,
   ownerId: string,
   args: ConsumeQuotaArgs
-): Promise<boolean> {
-  const rows = await tx.query<KeyRow>(sql<KeyRow>`
-    SELECT quota, amount, deleted_at FROM permissions_quota_ledger
-    WHERE owner_id = ${ownerId} AND idempotency_key = ${args.idempotencyKey}
-  `);
+): void {
+  const scope = getRequestReadScope(tx);
+  if (scope === undefined) return;
+  let charges = consumedInRequestScope.get(scope);
+  if (charges === undefined) {
+    charges = new Map();
+    consumedInRequestScope.set(scope, charges);
+  }
+  charges.set(chargeKey(ownerId, args.idempotencyKey), {
+    quota: args.quota,
+    amount: args.amount,
+  });
+}
+
+function isKeyRows(value: unknown): value is KeyRow[] {
+  return Array.isArray(value);
+}
+
+function readKeyRows(
+  tx: MutationDb,
+  ownerId: string,
+  idempotencyKey: string
+): Promise<KeyRow[]> {
+  return rememberRead(
+    tx,
+    `permissions-quota-key:${ownerId}:${idempotencyKey}`,
+    () =>
+      tx.query<KeyRow>(sql<KeyRow>`
+        SELECT quota, amount, deleted_at FROM permissions_quota_ledger
+        WHERE owner_id = ${ownerId} AND idempotency_key = ${idempotencyKey}
+      `),
+    isKeyRows
+  );
+}
+
+function checkKeyRows(
+  rows: readonly KeyRow[],
+  args: ConsumeQuotaArgs
+): boolean {
   if (rows.length === 0) return false;
   const prior = rows[0];
   if (
@@ -65,14 +136,27 @@ export async function applyConsume(
   clock: ConsumeClock
 ): Promise<void> {
   const ownerId = identity.actorId;
-  if (await keyAlreadyConsumed(tx, ownerId, args)) return;
-  const decision = await evaluateQuota(tx, {
-    identity,
-    quota: args.quota,
-    nowMs: clock.nowMs,
-    clientAtMs: clock.clientAtMs,
-    amount: args.amount,
-  });
+  const recorded = readRecordedCharge(tx, ownerId, args.idempotencyKey);
+  if (recorded !== undefined) {
+    if (recorded.quota !== args.quota || recorded.amount !== args.amount) {
+      throw new MutationError(
+        'idempotency_conflict',
+        'Quota key does not match an active charge.'
+      );
+    }
+    return;
+  }
+  const [keyRows, decision] = await Promise.all([
+    readKeyRows(tx, ownerId, args.idempotencyKey),
+    evaluateQuota(tx, {
+      identity,
+      quota: args.quota,
+      nowMs: clock.nowMs,
+      clientAtMs: clock.clientAtMs,
+      amount: args.amount,
+    }),
+  ]);
+  if (checkKeyRows(keyRows, args)) return;
   if (!decision.allowed) {
     const meta: QuotaDenialMeta = { decision };
     throw new MutationError(
@@ -81,22 +165,38 @@ export async function applyConsume(
       meta
     );
   }
-  await tx.run(sql`
-    INSERT INTO permissions_quota_ledger (
-      id, owner_id, quota, idempotency_key, amount, consumed_at,
-      policy_version
-    )
-    VALUES (
-      ${args.id}, ${ownerId}, ${args.quota}, ${args.idempotencyKey},
-      ${args.amount}, ${new Date(clock.nowMs).toISOString()},
-      ${decision.policyVersion}
-    )
-  `);
+  await finishWriteWave(
+    tx,
+    tx.run(sql`
+      INSERT INTO permissions_quota_ledger (
+        id, owner_id, quota, idempotency_key, amount, consumed_at,
+        policy_version
+      )
+      VALUES (
+        ${args.id}, ${ownerId}, ${args.quota}, ${args.idempotencyKey},
+        ${args.amount}, ${new Date(clock.nowMs).toISOString()},
+        ${decision.policyVersion}
+      )
+    `)
+  );
+  recordAppliedCharge(tx, ownerId, args);
+}
+
+function readConsumeQuotaAhead(
+  tx: MutationDb,
+  args: ConsumeQuotaArgs,
+  auth?: MutationReadAheadAuth
+): void {
+  if (auth === undefined) return;
+  void readKeyRows(tx, auth.actorId, args.idempotencyKey);
+  void readQuotaLedgerRows(tx, auth.actorId, args.quota);
 }
 
 export const consumeQuotaMutation = defineMutation({
   name: 'consumeQuota',
+  sealsAtWrite: true,
   args: consumeQuotaArgs,
+  readAhead: readConsumeQuotaAhead,
   async run({ tx, env }, args) {
     const nowMs = (env.serverNow ?? env.now)().getTime();
     await applyConsume(tx, env, args, {

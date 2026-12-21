@@ -45,6 +45,36 @@ type ActiveMatchPeersRow = {
   readonly blue_id: string | null;
 };
 
+type GamePlayerSpaceRow = {
+  readonly owner_id: string;
+  readonly space_id: string | null;
+};
+
+export async function multiplayerTopicsForGameId(
+  gameId: string,
+  db?: MutationDb
+): Promise<readonly Topic[]> {
+  if (db === undefined || gameId.length === 0) return [];
+  const rows = await db.query(sql<GamePlayerSpaceRow>`
+    SELECT p.owner_id, s.id AS space_id
+    FROM chess_multiplayer_players AS p
+    LEFT JOIN spaces AS s
+      ON s.host_member_id = p.owner_id
+      AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
+      AND s.deleted_at IS NULL
+    WHERE p.game_id = ${gameId}
+      AND p.deleted_at IS NULL
+  `);
+  const topics = new Set<Topic>();
+  for (const row of rows) {
+    if (row.owner_id.length > 0) topics.add(`user:${row.owner_id}`);
+    if (row.space_id !== null && row.space_id.length > 0) {
+      topics.add(`room:${row.space_id}`);
+    }
+  }
+  return [...topics];
+}
+
 export async function multiplayerTopics(
   owners: readonly string[],
   db?: MutationDb

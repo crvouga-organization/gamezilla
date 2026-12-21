@@ -5,6 +5,7 @@ import {
 } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { idents, join } from '@pkgs/sql-root-shared-ts/sql';
+import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { MultiplayerGame } from './game-state';
 import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
@@ -165,7 +166,16 @@ export class MultiplayerGameRepository {
   ): Promise<MultiplayerGame> {
     const { server, publish } = write;
     const ended = endsGame(before, after);
-    const game = await this.finalGame(before, after, nowMs, server);
+    const game =
+      server && ended
+        ? await rateFinishedGame(
+            this.tx,
+            stopMultiplayerClock(before, after, nowMs),
+            nowMs
+          )
+        : ended
+          ? stopMultiplayerClock(before, after, nowMs)
+          : after;
     const written = this.tx.run(updateGameRow(game, nowMs, write.turnTime));
     if (!server) {
       await written;
@@ -197,19 +207,6 @@ export class MultiplayerGameRepository {
     await written;
     await followed;
     return game;
-  }
-
-  private async finalGame(
-    before: MultiplayerGame,
-    after: MultiplayerGame,
-    nowMs: number,
-    server: boolean
-  ): Promise<MultiplayerGame> {
-    const ended = endsGame(before, after);
-    const stopped = ended ? stopMultiplayerClock(before, after, nowMs) : after;
-    return server && ended
-      ? await rateFinishedGame(this.tx, stopped, nowMs)
-      : stopped;
   }
 
   private async afterServerWrite(
@@ -252,8 +249,15 @@ export class MultiplayerGameRepository {
     ownerId: string,
     requestId: string
   ): Promise<{ readonly game_id: string; readonly kind: string } | undefined> {
-    const rows = await this.tx.query(sql<{ game_id: string; kind: string }>`
-      SELECT game_id, kind FROM chess_multiplayer_commands WHERE owner_id = ${ownerId} AND request_id = ${requestId}`);
+    const rows = await rememberRead(
+      this.tx,
+      `multiplayer-command-receipt:${ownerId}:${requestId}`,
+      () =>
+        this.tx.query(sql<{ game_id: string; kind: string }>`
+          SELECT game_id, kind FROM chess_multiplayer_commands WHERE owner_id = ${ownerId} AND request_id = ${requestId}`),
+      (value): value is { game_id: string; kind: string }[] =>
+        Array.isArray(value)
+    );
     return rows[0];
   }
 
