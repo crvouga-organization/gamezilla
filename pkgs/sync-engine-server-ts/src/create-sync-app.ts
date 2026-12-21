@@ -36,7 +36,10 @@ import type { SyncAppAuth } from './sync-app-auth';
 import { mountBlobRoutes } from './sync-app-blob-routes';
 import type { MountMutationsRouteDeps } from './sync-app-mutations-route';
 import { mountMutationsRoute } from './sync-app-mutations-route';
-import type { MountQueryRoutesDeps } from './sync-app-query-routes';
+import type {
+  MountQueryRoutesDeps,
+  QueryBatchDbWrapOptions,
+} from './sync-app-query-routes';
 import { mountQueryRoutes } from './sync-app-query-routes';
 
 export type CreateSyncAppDeps = MutationLifecycle & {
@@ -59,7 +62,10 @@ export type CreateSyncAppDeps = MutationLifecycle & {
   readonly rowImageFanout?: boolean;
   readonly topicMap?: TopicMap;
   readonly strictQueryLimits?: boolean;
-  readonly wrapQueryBatchDb?: (db: SqlClient) => SqlClient;
+  readonly wrapQueryBatchDb?: (
+    db: SqlClient,
+    options?: QueryBatchDbWrapOptions
+  ) => SqlClient;
   readonly onQueryTruncated?: (clip: QueryTruncation) => void;
   readonly authorizeMutation?: MutationAuthorize;
   readonly turnGames?: TurnGames;

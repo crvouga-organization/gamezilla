@@ -5,6 +5,7 @@ import {
   readCatalogueLoadProgress,
   recordCatalogueLoadProgress,
 } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-progress';
+import { puzzleCatalogueChannels } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
@@ -13,6 +14,7 @@ import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import type { Cli } from './cli';
 import { parseCli } from './cli';
@@ -405,6 +407,16 @@ export class ChessPuzzleSeeder {
       reporter,
       rebuildIndexes: profile.rebuildIndexes,
     });
+    if (stats.rowsInserted > 0) {
+      await notifyChannels({
+        sql: db,
+        pubsub: null,
+        topics: puzzleCatalogueChannels(),
+        tables: ['chess_puzzles'],
+        now: this.#clock.now,
+        label: 'seed-chess-puzzles',
+      });
+    }
     reporter.phase('seed:puzzles: done', {
       processed: stats.processed,
       rowsInserted: stats.rowsInserted,

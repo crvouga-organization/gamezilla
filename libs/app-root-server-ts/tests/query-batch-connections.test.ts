@@ -13,7 +13,11 @@ function unused(): never {
   throw new Error('not used by this test');
 }
 
-async function openedFor(path: string, body: string) {
+async function openedFor(
+  path: string,
+  body: string,
+  options?: { readonly omitContentLength?: boolean }
+) {
   const { clock, timers } = createHarnessClock({ startMs: 0 });
   const opened: Parameters<OpenSqlClient>[0][] = [];
   const client: SqlClient = {
@@ -51,7 +55,9 @@ async function openedFor(path: string, body: string) {
   app.post('*', async (c) => c.text(await c.req.text()));
   const answered = await app.request(path, {
     method: 'POST',
-    headers: { 'content-length': String(body.length) },
+    ...(options?.omitContentLength === true
+      ? {}
+      : { headers: { 'content-length': String(body.length) } }),
     body,
   });
   expect(await answered.text()).toBe(body);
@@ -67,6 +73,9 @@ test('the database is told how many reads a load is about to make as it opens', 
   expect(await openedFor('/api/query', batch(30))).toEqual([
     { expectedReads: 30 },
   ]);
+  expect(
+    await openedFor('/api/query', batch(30), { omitContentLength: true })
+  ).toEqual([{ expectedReads: 30 }]);
 });
 
 test('other requests and unreadable batches open the database as before', async () => {
