@@ -8,9 +8,11 @@ import {
   savedLine,
   WideBoardAnalysisStory,
 } from './companion-analysis-story.example';
+import { GameReplayScreenView } from './game-replay-screen-view';
 
 const meta = {
   id: 'screens-history-review',
+  component: GameReplayScreenView,
   title: 'Screens/Space/History/Companion review',
   render: (args) => <AnalysisStory args={args} />,
   tags: ['autodocs'],
@@ -30,7 +32,7 @@ const meta = {
   },
 } satisfies Meta<AnalysisStoryArgs>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 const pageOf = (canvasElement: HTMLElement) =>
   within(canvasElement.ownerDocument.body);

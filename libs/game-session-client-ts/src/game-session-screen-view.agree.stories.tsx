@@ -36,6 +36,7 @@ const SCORING: GameOptionGroup = {
 };
 const FALLING: GameOptionGroup = {
   ...SCORING,
+  kind: 'choice',
   id: 'arena',
   label: () => 'Board',
   default: 'classic',
@@ -44,7 +45,7 @@ const FALLING: GameOptionGroup = {
     { value: 'wide', label: () => 'Wide' },
   ],
   read: () => 'classic',
-  encode: (value) => `arena:${value}`,
+  encode: (value: string) => `arena:${value}`,
 };
 
 const OPTIONS = {

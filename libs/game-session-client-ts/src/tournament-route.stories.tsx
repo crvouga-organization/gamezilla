@@ -8,6 +8,7 @@ import {
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { TournamentView } from './tournament-route';
 import {
   arena,
   fixtureGame,
@@ -21,6 +22,7 @@ const MINUTE = 60_000;
 
 const meta = {
   id: 'screens-history-tournaments',
+  component: TournamentView,
   title: 'Screens/Space/History/Tournaments',
   render: (args) => <TournamentStory args={args} />,
   tags: ['autodocs'],
@@ -42,7 +44,7 @@ const meta = {
   },
 } satisfies Meta<TournamentStoryArgs>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 const press = async (canvasElement: HTMLElement, testId: string) =>
   userEvent.click(await within(canvasElement).findByTestId(testId));

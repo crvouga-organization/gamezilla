@@ -77,12 +77,12 @@ export type GameHistoryRow = {
 
 export type HistoryData = {
   modeControl?: (() => JSX.Element) | undefined;
-  readonly onTournaments?: () => void;
-  readonly onWeekly?: () => void;
-  readonly practice?: JSX.Element;
+  readonly onTournaments?: (() => void) | undefined;
+  readonly onWeekly?: (() => void) | undefined;
+  readonly practice?: JSX.Element | undefined;
   readonly bookmarks?: SavedGames | undefined;
   readonly onLoadMore?: (() => void) | undefined;
-  readonly names?: ReadonlyMap<string, string>;
+  readonly names?: ReadonlyMap<string, string> | undefined;
   /** Set when the person may not see this space's games. */
   readonly denial?: DenialView | undefined;
   /** Still reading the finished games. */

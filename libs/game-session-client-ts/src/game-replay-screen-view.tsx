@@ -87,7 +87,7 @@ export type GameReplayScreenViewProps = {
   /** Everyone who played, in seat order. */
   readonly players: readonly GameReplayPlayer[];
   /** The viewer's result; `null` when they did not play. */
-  readonly team?: boolean;
+  readonly team?: boolean | undefined;
   readonly outcome: GameHistoryOutcome | null;
   /** When it ended, as an ISO instant; `null` when unknown. */
   readonly endedAt: string | null;
