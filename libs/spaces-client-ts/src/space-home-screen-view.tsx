@@ -79,6 +79,7 @@ function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
   const presentCount = createMemo(() =>
     Math.max(1, chrome.presentCount ?? chrome.people.length)
   );
+  const presentPeople = createMemo(() => chrome.presentPeople ?? []);
   const games = createMemo(() => spaceLauncherGames(props.games));
   const quickActions = createMemo(() =>
     props.can.chooseGame
@@ -109,6 +110,7 @@ function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
   return {
     chrome,
     presentCount,
+    presentPeople,
     games,
     quickActions,
     opening,
@@ -130,6 +132,7 @@ export function SpaceHomeScreenView(
       offer={<SpaceOffer />}
       permissions={props.can}
       present={model.presentCount()}
+      people={model.presentPeople()}
       games={model.games()}
       quickActions={model.quickActions()}
       prepare={(key) => {
