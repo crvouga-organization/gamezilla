@@ -98,6 +98,7 @@ function sameLines(
   return a.length === b.length && a.every((line, index) => line === b[index]);
 }
 
+/** Render each path cable on its own SVG layer, with severed ghost tails grouped on one live layer and terrain marks above them. */
 export function PathLines(props: { board: PathGridBoardProps }): JSX.Element {
   const viewBox = createMemo(() => {
     const { width, height } = extent(props.board);
