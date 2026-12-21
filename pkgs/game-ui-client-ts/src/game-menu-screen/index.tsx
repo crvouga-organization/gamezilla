@@ -234,6 +234,17 @@ export function PreparationStep(
   );
 }
 
+/** Leave room for the seat badges to wrap as a live player name arrives. */
+export function SetupSeatIdentity(props: {
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <div class="flex flex-wrap items-center content-start gap-ui-sm holdsLines2">
+      {props.children}
+    </div>
+  );
+}
+
 export function SearchGuide(props: { children: JSX.Element }): JSX.Element {
   return (
     <GameSetupDetails

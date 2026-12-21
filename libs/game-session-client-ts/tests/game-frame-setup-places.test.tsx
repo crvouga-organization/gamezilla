@@ -71,6 +71,16 @@ function theLobbyPart2(): void {
   );
 }
 
+test('seat names have room to wrap and readiness has a stable column', () => {
+  mountFrame(() => setupProps(), 390);
+  for (const side of ['white', 'black']) {
+    const name = screen.getByTestId(`game-session-${side}-person`);
+    const row = screen.getByTestId(`game-session-${side}-choices`);
+    expect(name.closest('.holdsLines2')).not.toBeNull();
+    expect(row.querySelector('[class~="w-2/5"]')).not.toBeNull();
+  }
+});
+
 function theLobbyPart3(): void {
   test('a seat the viewer may change opens its choices from the lobby; one they may not only reads', () => {
     mountFrame(() =>

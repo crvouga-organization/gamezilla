@@ -1,4 +1,5 @@
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
+import { SetupSeatIdentity } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { SetupDecision } from '@pkgs/game-ui-client-ts/game-subject';
 import { Side } from '@pkgs/game-ui-client-ts/participants';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
@@ -135,7 +136,7 @@ function SeatIdentity(props: {
 }): JSX.Element {
   const side = () => props.seat.side;
   return (
-    <Section purpose="identity">
+    <SetupSeatIdentity>
       <Phrase purpose="name" testId={`game-session-${side()}-person`}>
         <Show
           when={props.seat.reserved && props.seat.holder.kind === 'open'}
@@ -156,7 +157,7 @@ function SeatIdentity(props: {
         </Show>
       </Phrase>
       <SeatTags seat={props.seat} />
-    </Section>
+    </SetupSeatIdentity>
   );
 }
 function SeatRow(
@@ -196,6 +197,7 @@ function SeatRow(
           title={title()}
           description={description()}
           value={value()}
+          valueKind="pending"
           dataSet={{ testid: `game-session-${side()}` }}
         />
       }
@@ -208,6 +210,7 @@ function SeatRow(
         title={title()}
         description={description()}
         value={value()}
+        valueKind="pending"
         dataSet={{ testid: `game-session-${side()}-choices` }}
       />
     </Show>
