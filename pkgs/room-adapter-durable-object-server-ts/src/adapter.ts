@@ -1,6 +1,9 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { ResolvedAdapterConfig } from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
+import type {
+  ResolvedAdapterConfig,
+  RoomServiceReadyContext,
+} from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
 import { DurableObjectRoomStorage } from '@pkgs/room-adapter-durable-object-shared-ts/storage';
 import type {
   DurableObjectClass,
@@ -50,6 +53,7 @@ export type CreateDurableObjectAdapterOptions<
   >['authorize'];
   readRoom?: (env: Env, topic: string) => Promise<RoomState>;
   ready?: () => Promise<void>;
+  readyForService?: (context: RoomServiceReadyContext) => boolean;
   createStorage?: (
     state: DurableObjectInstanceState,
     env: Env,
@@ -124,6 +128,7 @@ function resolveOptions<S extends RoomState, Env>(
     authorize: options.authorize,
     readRoom: options.readRoom,
     ready: options.ready ?? (() => Promise.resolve()),
+    readyForService: options.readyForService ?? (() => true),
     effectHandlers: options.effectHandlers ?? [],
     telemetry: options.telemetry,
     serviceIdentity: options.serviceIdentity ?? null,

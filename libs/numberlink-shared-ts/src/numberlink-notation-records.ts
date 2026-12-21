@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   Cell,
   CellLock,
@@ -139,8 +140,10 @@ function parseTeleports(
     );
   const cells = freeCells('teleport', texts, board);
   if (!cells.valid) return cells;
+  const pairCount = texts.length / 2;
+  assert.inRange(pairCount, 0, 200, 'teleport pair count exceeds bound');
   const links = Array.from(
-    { length: texts.length / 2 },
+    { length: pairCount },
     (_, index) =>
       [
         present(cells.value[index * 2], 'cells.value[index * 2]'),

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { positionPartOf } from '@pkgs/chess-rules-shared-ts/fen';
 import type {
   GameRules,
@@ -33,6 +34,7 @@ class Repetitions {
   }
 
   record(position: string): void {
+    assert.nonEmptyString(position, 'chess position FEN must be non-empty');
     const key = positionPartOf(position);
     const count = (this.visits.get(key) ?? 0) + 1;
     this.visits.set(key, count);

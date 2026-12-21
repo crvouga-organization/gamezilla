@@ -1,9 +1,17 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   createTimedValue,
   useOptionalVisibilityPort,
 } from '@pkgs/clock-client-ts/solid';
 import { createMemo, createSignal, onCleanup } from 'solid-js';
 import { DAY_MS } from './content-daily-puzzle';
+
+const MINUTE_MS = 60_000;
+const MINUTES_PER_DAY = DAY_MS / MINUTE_MS;
+assert.positiveInteger(
+  MINUTES_PER_DAY,
+  'minutes per day must be a positive integer'
+);
 
 function useVisibleUtcStep(stepMs: number) {
   const visibility = useOptionalVisibilityPort();
@@ -14,7 +22,10 @@ function useVisibleUtcStep(stepMs: number) {
     onCleanup(visibility.subscribe(() => setVisible(visibility.isVisible())));
   }
   return createTimedValue(
-    (now) => (visible() ? Math.floor(now / stepMs) : null),
+    (now) => {
+      assert.positive(stepMs, 'UTC step interval must be positive');
+      return visible() ? Math.floor(now / stepMs) : null;
+    },
     (step) => (step === null ? null : (step + 1) * stepMs)
   );
 }
@@ -24,16 +35,16 @@ export function useVisibleUtcDay() {
 }
 
 export function useDailyCountdown() {
-  const minuteMs = 60_000;
-  const perDay = DAY_MS / minuteMs;
-  const minute = useVisibleUtcStep(minuteMs);
+  const minute = useVisibleUtcStep(MINUTE_MS);
   const day = createMemo(() => {
     const current = minute();
-    return current === null ? null : Math.floor(current / perDay);
+    return current === null ? null : Math.floor(current / MINUTES_PER_DAY);
   });
   const minutesLeft = () => {
     const current = minute();
-    return current === null ? null : perDay - (current % perDay);
+    return current === null
+      ? null
+      : MINUTES_PER_DAY - (current % MINUTES_PER_DAY);
   };
   return { day, minutesLeft };
 }

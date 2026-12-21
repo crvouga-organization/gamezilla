@@ -10,6 +10,7 @@ import type {
   EndpointPair,
   NumberlinkDefinition,
 } from '@libs/numberlink-shared-ts/numberlink-types';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useFeedback } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
@@ -121,6 +122,10 @@ function createEndpointPlacement(
       const chosen = hit?.pair ?? selection.pair();
       const end = hit?.end ?? selection.endpoint();
       if (current === null || chosen === undefined) return;
+      assert.positiveInteger(
+        current.width,
+        'numberlink board width must be a positive integer'
+      );
       const cell = {
         x: index % current.width,
         y: Math.floor(index / current.width),

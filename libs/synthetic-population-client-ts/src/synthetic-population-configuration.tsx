@@ -4,6 +4,7 @@ import {
   syntheticPopulationConfigSchema,
 } from '@libs/synthetic-population-shared-ts/config';
 import { plural } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { numberFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
@@ -49,8 +50,11 @@ function stored(field: NumericField, typed: string): number | null {
 export function toConfigurationDraft(
   config: SyntheticPopulationConfig
 ): ConfigurationDraft {
-  const typed = (field: NumericField) =>
-    String(config[field] / STORED_PER_UNIT[field]);
+  const typed = (field: NumericField) => {
+    const unit = STORED_PER_UNIT[field];
+    assert.positive(unit, 'stored unit scale must be positive');
+    return String(config[field] / unit);
+  };
   return {
     desired: typed('desired'),
     capacityPerWorker: typed('capacityPerWorker'),
@@ -116,6 +120,7 @@ function useOutOfBoundsError(): (
     const bounds = syntheticPopulationConfigSchema.shape[field];
     const format = numberFormat(i18n().locale);
     const unit = STORED_PER_UNIT[field];
+    assert.positive(unit, 'stored unit scale must be positive');
     const min = format.format((bounds.minValue ?? 0) / unit);
     const max = format.format((bounds.maxValue ?? 0) / unit);
     return t`Enter a whole number from ${min} to ${max}`;

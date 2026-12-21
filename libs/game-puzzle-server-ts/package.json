@@ -20,6 +20,7 @@
     "@libs/game-puzzle-shared-ts": "workspace:*",
     "@libs/permissions-shared-ts": "workspace:*",
     "@libs/sub-shared-ts": "workspace:*",
+    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/logger-shared-ts": "workspace:*",
     "@pkgs/object-store-root-shared-ts": "workspace:*",

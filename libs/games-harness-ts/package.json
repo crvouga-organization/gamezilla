@@ -201,6 +201,7 @@
     "@libs/pong-harness-ts": "workspace:*",
     "@libs/quoridor-harness-ts": "workspace:*",
     "@libs/word-tiles-harness-ts": "workspace:*",
+    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/os-shared-ts": "workspace:*"
   },
   "devDependencies": {
@@ -239,7 +240,6 @@
     "@libs/test-ids-shared-ts": "workspace:*",
     "@libs/ui-identity-harness-ts": "workspace:*",
     "@lingui/core": "catalog:",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/chess-rules-shared-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",

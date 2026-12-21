@@ -60,11 +60,11 @@ function renderPhoneSession(content: () => JSX.Element) {
   return { clock, i18n };
 }
 
-function renderGuestSession() {
+function renderGuestSession(initiallyFollowing = false) {
   const [online, setOnline] = createSignal(true);
   const [hostOffline, setHostOffline] = createSignal(false);
   const [checking, setChecking] = createSignal(false);
-  const [following, setFollowing] = createSignal(false);
+  const [following, setFollowing] = createSignal(initiallyFollowing);
   const view = renderPhoneSession(() => (
     <SpaceControlSession
       runsRoom={false}
@@ -232,36 +232,39 @@ test('a handoff floats and a reconnect leaves the held room alone', () => {
   expect(reconnectedConnection).not.toBe(offlineConnection);
 });
 
-test('host return mounts fresh SpaceSessionNotice and connection section nodes while preserving ToastReserve', () => {
-  const { setHostOffline } = renderGuestSession();
-  flush();
-  setHostOffline(true);
-  flush();
-  const held = room();
-  const hostOfflineNotice = notice();
-  const hostOfflineConnection = hostOfflineNotice?.querySelector(
-    '[data-component="StackVertical"]'
-  );
-  expect(held).not.toBeNull();
-  expect(screen.getByTestId('space-host-offline')).toBeTruthy();
-  expect(hostOfflineNotice?.getAttribute('data-placement')).toBe('top');
+test.each([false, true])(
+  'host return remounts the notice and preserves its reserve (following %s)',
+  (following) => {
+    const { setHostOffline } = renderGuestSession(following);
+    flush();
+    setHostOffline(true);
+    flush();
+    const held = room();
+    const hostOfflineNotice = notice();
+    const hostOfflineConnection = hostOfflineNotice?.querySelector(
+      '[data-component="StackVertical"]'
+    );
+    expect(held).not.toBeNull();
+    expect(screen.getByTestId('space-host-offline')).toBeTruthy();
+    expect(hostOfflineNotice?.getAttribute('data-placement')).toBe('top');
 
-  setHostOffline(false);
-  flush();
+    setHostOffline(false);
+    flush();
 
-  const reconnectedNotice = notice();
-  const reconnectedConnection = reconnectedNotice?.querySelector(
-    '[data-component="StackVertical"]'
-  );
-  expect(room()).toBe(held);
-  expect(screen.getByText('Reconnected to the space.')).toBeTruthy();
-  expect(reconnectedNotice).not.toBe(hostOfflineNotice);
-  expect(reconnectedNotice?.getAttribute('data-placement')).toBe(
-    'above-commands'
-  );
-  expect(reconnectedConnection).not.toBeNull();
-  expect(reconnectedConnection).not.toBe(hostOfflineConnection);
-});
+    const reconnectedNotice = notice();
+    const reconnectedConnection = reconnectedNotice?.querySelector(
+      '[data-component="StackVertical"]'
+    );
+    expect(room()).toBe(held);
+    expect(screen.getByText('Reconnected to the space.')).toBeTruthy();
+    expect(reconnectedNotice).not.toBe(hostOfflineNotice);
+    expect(reconnectedNotice?.getAttribute('data-placement')).toBe(
+      'above-commands'
+    );
+    expect(reconnectedConnection).not.toBeNull();
+    expect(reconnectedConnection).not.toBe(hostOfflineConnection);
+  }
+);
 
 test('a host keeps pressing while this device reconnects', () => {
   const time = createHarnessClock();

@@ -83,7 +83,8 @@ async function probeAttempt(
     );
   }
 
-  const maxAttempts = Math.ceil(plan.maxWaitMs / plan.retryMs);
+  const maxAttempts =
+    plan.retryMs > 0 ? Math.ceil(plan.maxWaitMs / plan.retryMs) : 1;
   log.info(
     `Waiting for ${plan.label} ${rawUrl} — attempt ${attempt}/${maxAttempts}, ${detail}, ${elapsedStr} elapsed (max ${fmtElapsed(plan.maxWaitMs)})`
   );

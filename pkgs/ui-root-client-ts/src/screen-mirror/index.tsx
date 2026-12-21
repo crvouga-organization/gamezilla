@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   type ComponentDataSet,
   dataAttrs,
@@ -39,6 +40,7 @@ function widestFor(
   size: { w: number; h: number },
   maxHeight: string | undefined
 ): string {
+  assert.positive(size.h, 'ScreenMirror: device height must be positive');
   const device = `${size.w + BORDER_PX * 2}px`;
   if (maxHeight === undefined) return device;
   return `min(${device}, calc((${maxHeight}) * ${size.w / size.h}))`;
@@ -82,7 +84,9 @@ export function ScreenMirror(props: ScreenMirrorProps): JSX.Element {
   const size = () => DEVICE_SIZE[props.device ?? 'phone'];
   const scale = createMemo(() => {
     const room = width();
-    return room === null || room <= 0 ? 1 : Math.min(1, room / size().w);
+    const deviceWidth = size().w;
+    assert.positive(deviceWidth, 'ScreenMirror: device width must be positive');
+    return room === null || room <= 0 ? 1 : Math.min(1, room / deviceWidth);
   });
   onSettled(() => {
     setStyles(hostStyles());

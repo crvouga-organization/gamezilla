@@ -11,11 +11,16 @@ import {
   type NumberlinkState,
   neighbors,
 } from '@libs/numberlink-shared-ts/numberlink-types';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 export function trappedSpace(
   board: NumberlinkDefinition,
   state: NumberlinkState
 ) {
+  assert.positiveInteger(
+    board.width,
+    'numberlink board width must be a positive integer'
+  );
   if (board.coverage !== 'all') return null;
   const joined = new Set(connectedPairs(board, state));
   const fixed = new Set<string>();

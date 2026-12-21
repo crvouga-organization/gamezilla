@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import { ManagedSession } from './managed-session';
@@ -43,6 +44,11 @@ export class SyntheticPopulationWorker {
     private readonly settings: WorkerSettings,
     private readonly ports: WorkerPorts
   ) {
+    assert.nonEmptyString(settings.id, 'worker settings id must be non-empty');
+    assert.nonNegativeInteger(
+      settings.capacity,
+      'worker capacity must be a non-negative integer'
+    );
     this.heartbeat = new TimerLoop(ports.timers, () => this.tick());
   }
   status() {
@@ -66,6 +72,7 @@ export class SyntheticPopulationWorker {
   }
   private async tick(): Promise<void> {
     if (this.ticking || this.stopped) return;
+    assert.defined(this.ports.rpc, 'worker tick requires rpc port');
     this.ticking = true;
     try {
       const config = await this.sendHeartbeat();
@@ -85,6 +92,10 @@ export class SyntheticPopulationWorker {
     }
   }
   private async sendHeartbeat() {
+    assert.nonEmptyString(
+      this.settings.id,
+      'worker heartbeat requires worker id'
+    );
     const response = await this.ports.rpc.heartbeat.$post({
       json: {
         workerId: this.settings.id,
@@ -106,6 +117,10 @@ export class SyntheticPopulationWorker {
     return config;
   }
   private async renewSessions(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.leaseFailures,
+      'worker leaseFailures must be a non-negative integer'
+    );
     const results = await Promise.allSettled(
       [...this.sessions.values()].map((session) => session.renew(this.draining))
     );
@@ -163,6 +178,10 @@ export class SyntheticPopulationWorker {
     session.start(this.settings.origin);
   }
   drain(): Promise<void> {
+    assert.nonNegative(
+      this.settings.shutdownMs,
+      'worker shutdownMs must be non-negative'
+    );
     if (this.stopped) return Promise.resolve();
     if (this.completion !== null) return this.completion;
     this.draining = true;
@@ -180,6 +199,10 @@ export class SyntheticPopulationWorker {
     return completion;
   }
   private finish(): void {
+    assert.defined(
+      this.heartbeat,
+      'finished worker requires heartbeat controller'
+    );
     this.stopped = true;
     this.ready = false;
     this.heartbeat.cancel();

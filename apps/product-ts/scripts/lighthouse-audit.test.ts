@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   categoryScores,
+  consoleErrorFailures,
   lighthouseFailures,
   performanceDiagnostics,
   recordAudit,
@@ -16,6 +17,7 @@ import {
   layoutShiftFailures,
 } from './lighthouse-layout-shift';
 import {
+  consoleLineFailures,
   ROUTE_SIZES,
   routeShiftFailures,
   routeVisits,
@@ -353,4 +355,56 @@ test('only a recording that lost its navigation is made again', async () => {
     attempts: 1,
     outcome: 'failed',
   });
+});
+
+test('browser console errors fail Lighthouse audits and route checks fail on warnings or errors', () => {
+  expect(
+    consoleErrorFailures([
+      {
+        name: '/ mobile run 1',
+        report: {
+          audits: {
+            'errors-in-console': { score: 1, details: { items: [] } },
+          },
+        },
+      },
+    ])
+  ).toEqual([]);
+  expect(
+    consoleErrorFailures([
+      {
+        name: '/ mobile run 1',
+        report: {
+          audits: {
+            'errors-in-console': {
+              score: 0,
+              details: {
+                items: [
+                  {
+                    description: 'Unhandled rejection',
+                    sourceLocation: {
+                      url: 'http://127.0.0.1:1/assets/main.js',
+                      line: 12,
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    ])
+  ).toEqual([
+    '/ mobile run 1 logged browser console error: /assets/main.js:12 Unhandled rejection',
+  ]);
+  expect(
+    consoleLineFailures([
+      '[info] started',
+      '[warn] [STRICT_READ_UNTRACKED] reactive read',
+      '[error] uncaught failure',
+    ])
+  ).toEqual([
+    'browser console [warn] [STRICT_READ_UNTRACKED] reactive read',
+    'browser console [error] uncaught failure',
+  ]);
 });

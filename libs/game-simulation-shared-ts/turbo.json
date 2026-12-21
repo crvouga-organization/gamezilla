@@ -5,6 +5,7 @@
     "src": {
       "dependsOn": [
         "@libs/game-simulation-protocol-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/message-shared-ts#src",
         "@pkgs/observability-root-shared-ts#src",

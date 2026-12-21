@@ -248,8 +248,8 @@ import {
 
 const Briefing = createContext<{
   information: JSX.Element;
-  preparing: boolean;
-}>({ information: undefined, preparing: false });
+  deferBoard: boolean;
+}>({ information: undefined, deferBoard: false });
 type PlayfieldKind =
   | 'square-grid'
   | 'card-table'
@@ -352,7 +352,7 @@ export function Playfield(
   );
   const ready = useStageReady(
     untrack(() =>
-      briefing.preparing || props.source === 'match'
+      briefing.deferBoard || props.source === 'match'
         ? 'after-controls'
         : 'immediate'
     )
@@ -519,7 +519,10 @@ export function PlaySession(props: Session): JSX.Element {
     >
       {(information) => (
         <Briefing
-          value={{ information, preparing: props.task === 'preparation' }}
+          value={{
+            information,
+            deferBoard: props.task === 'preparation' || props.task === 'play',
+          }}
         >
           {props.children}
         </Briefing>

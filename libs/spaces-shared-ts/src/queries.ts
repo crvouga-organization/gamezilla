@@ -8,9 +8,9 @@ import { spaceByLink } from './space-by-link-query';
 
 export const ONLINE_SPACE_HOSTS_LIMIT = 200;
 
-export const ONLINE_SPACE_HOSTS_REFRESH_MS = 5_000;
+const ONLINE_SPACE_HOSTS_REFRESH_MS = 5_000;
 
-export const onlineSpaceHostsResultSchema = z.object({
+const onlineSpaceHostsResultSchema = z.object({
   spaceIds: z.array(z.string().min(1)).max(ONLINE_SPACE_HOSTS_LIMIT),
 });
 

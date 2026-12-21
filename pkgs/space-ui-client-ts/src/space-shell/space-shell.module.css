@@ -137,6 +137,16 @@
     clip-path: none;
   }
 }
+.peopleIcon {
+  display: flex;
+  inline-size: var(--ui-space-8);
+}
+.peopleCount {
+  display: inline-block;
+  min-inline-size: 2ch;
+  margin-inline-start: var(--ui-space-1);
+  font-variant-numeric: tabular-nums;
+}
 .spaceBarTools {
   display: flex;
   align-items: center;

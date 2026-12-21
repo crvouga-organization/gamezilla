@@ -1,7 +1,13 @@
+import { AssertCrashError } from './assert-crash-error';
 import type { CrashHandler } from './crash-handler';
 import { FallbackCrashHandler } from './crash-handler-default';
 
 const handlers: CrashHandler[] = [];
+const crashState = { active: false, count: 0 };
+
+export function getCrashCount(): number {
+  return crashState.count;
+}
 
 export function registerCrashHandler(handler: CrashHandler): () => void {
   handlers.push(handler);
@@ -15,14 +21,28 @@ export function registerCrashHandler(handler: CrashHandler): () => void {
 function dispatchCrash(
   message: string,
   context?: Record<string, unknown>
-): void {
-  for (const h of handlers) {
-    if (h.match()) {
-      h.crash(message, context);
-      return;
-    }
+): never {
+  crashState.count += 1;
+  if (crashState.active) {
+    throw new AssertCrashError(message, {
+      ...context,
+      reentrantCrash: true,
+    });
   }
-  new FallbackCrashHandler().crash(message, context);
+  crashState.active = true;
+  try {
+    for (const h of handlers) {
+      if (h.match()) {
+        h.crash(message, context);
+        throw new AssertCrashError(message, context);
+      }
+    }
+    const fallback = new FallbackCrashHandler();
+    fallback.crash(message, context);
+    throw new AssertCrashError(message, context);
+  } finally {
+    crashState.active = false;
+  }
 }
 
 export function crash(

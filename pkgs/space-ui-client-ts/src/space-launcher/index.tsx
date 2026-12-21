@@ -4,6 +4,7 @@ import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { UserPlusIcon } from '@pkgs/ui-root-client-ts/icons';
 import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
+import { createScrollStop } from '@pkgs/ui-root-client-ts/scroll-frame';
 import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
 import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
@@ -175,6 +176,9 @@ function orderedGames(
  */
 export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
   const copy = useCopy(props);
+  const hasRoster = () =>
+    props.people !== undefined || props.invite !== undefined;
+  const roster = createScrollStop(undefined, hasRoster);
   const artwork = useStageReady('after-controls');
   const Actions = () => (
     <Show when={copy.showActions()}>
@@ -197,13 +201,26 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
       {...dataAttrs({ component: 'SpaceLauncher', ...props.dataSet })}
     >
       <LauncherStatus launcher={props} copy={copy} />
-      <Show when={copy.showPresence()}>
-        <SpaceLauncherPresenceSection
-          people={props.people ?? []}
-          onMembers={props.onMembers}
-          testId={props.testIds?.presence}
-        />
-      </Show>
+      <div
+        class={styles['presenceSlot']}
+        data-guest={String(!props.can.chooseGame)}
+        data-reserved={String(hasRoster())}
+        ref={roster.ref}
+        tabindex={hasRoster() ? roster.tabIndex() : undefined}
+      >
+        <div class={styles['presenceContent']}>
+          <Show when={props.invite} keyed>
+            {(invite) => <InviteLine invite={invite} />}
+          </Show>
+          <Show when={copy.showPresence()}>
+            <SpaceLauncherPresenceSection
+              people={props.people ?? []}
+              onMembers={props.onMembers}
+              testId={props.testIds?.presence}
+            />
+          </Show>
+        </div>
+      </div>
       <Actions />
       <Show when={props.controlsPainted === true || artwork()}>
         <SpaceLauncherGamesSection
@@ -241,9 +258,6 @@ function LauncherStatus(props: {
             <span>{hint}</span>
           </p>
         )}
-      </Show>
-      <Show when={props.launcher.invite} keyed>
-        {(invite) => <InviteLine invite={invite} />}
       </Show>
     </section>
   );
@@ -613,7 +627,7 @@ export function SpaceLauncherTile(props: SpaceLauncherTileProps): JSX.Element {
         <span class={`text textLabel ${styles['name']}`}>
           {props.game.name}
         </span>
-        <span class={styles['mark']}>
+        <span class={`text textCaption ${styles['mark']}`}>
           <TileMark
             game={props.game}
             fit={fit()}

@@ -33,6 +33,14 @@ export class ResultQueryContractViolation extends Error {
     readonly queryName: string,
     detail: string
   ) {
+    assert.nonEmptyString(
+      queryName,
+      'ResultQueryContractViolation: queryName must be non-empty'
+    );
+    assert.nonEmptyString(
+      detail,
+      'ResultQueryContractViolation: detail must be non-empty'
+    );
     super(`ResultQueryContractViolation: query "${queryName}" ${detail}`);
     this.name = 'ResultQueryContractViolation';
   }

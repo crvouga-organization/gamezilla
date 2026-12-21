@@ -223,6 +223,25 @@ export function categoryScores(
   };
 }
 
+export function consoleErrorFailures(
+  audited: readonly {
+    readonly name: string;
+    readonly report: LighthouseReport;
+  }[]
+): readonly string[] {
+  return audited.flatMap(({ name, report }) => {
+    const audit = report.audits?.['errors-in-console'];
+    const items = audit?.details?.items ?? [];
+    if (items.length > 0) {
+      return items.map(
+        (item) =>
+          `${name} logged browser console error: ${shortUrl(item.sourceLocation?.url)}:${String(item.sourceLocation?.line ?? 0)} ${(item.description ?? '').slice(0, 160)}`
+      );
+    }
+    return audit?.score === 0 ? [`${name} failed errors-in-console audit`] : [];
+  });
+}
+
 export function lighthouseFailures(
   scores: Readonly<Record<string, number>>,
   floor = FLOOR
@@ -405,6 +424,7 @@ export async function auditDist(dist: string): Promise<{
     failures: [
       ...lighthouseFailures(scores),
       ...layoutShiftFailures(audited),
+      ...consoleErrorFailures(audited),
       ...shifted,
     ],
     diagnostics,

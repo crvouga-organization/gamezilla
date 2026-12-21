@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 export type LayoutNode = {
   readonly id: string;
@@ -237,7 +238,11 @@ function orderedColumns(
   layerOf: ReadonlyMap<string, number>,
   chainEdges: readonly LayoutEdge[]
 ): string[][] {
-  const depth = Math.max(...layerOf.values()) + 1;
+  const depth = layerOf.size === 0 ? 0 : Math.max(...layerOf.values()) + 1;
+  assert.nonNegativeInteger(
+    depth,
+    'infra layout layer depth must be a non-negative integer'
+  );
   const layers: string[][] = Array.from({ length: depth }, () => []);
   for (const node of all) layers[layerOf.get(node.id) ?? 0]?.push(node.id);
   orderLayers(layers, chainEdges);

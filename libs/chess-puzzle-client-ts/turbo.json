@@ -106,6 +106,7 @@
         "@libs/game-puzzle-client-ts#src",
         "@libs/game-puzzle-shared-ts#src",
         "@libs/test-ids-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/async-root-client-ts#src",
         "@pkgs/chess-board-root-client-ts#src",
         "@pkgs/chess-companion-shared-ts#src",

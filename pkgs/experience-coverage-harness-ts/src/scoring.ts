@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export const UICLIP_LOGIT_SCALE = 100;
 const POSITIVE_PREFIX = 'ui screenshot. well-designed. ';
 const NEGATIVE_PREFIX = 'ui screenshot. poor design. ';
@@ -144,6 +146,10 @@ export function averageAndNormalizeEmbeddings(
 ): Float32Array {
   const first = embeddings[0];
   if (!first) throw new RangeError('Cannot average empty embedding list');
+  assert.positiveInteger(
+    embeddings.length,
+    'embedding list length must be positive'
+  );
   const dim = first.length;
   const avg = new Float32Array(dim);
   const invCount = 1 / embeddings.length;
@@ -201,7 +207,10 @@ export function partitionBalanced<
     return compareCodeUnits(left.key, right.key);
   });
   const target = current - 1;
-  return ordered.filter((_, index) => index % total === target);
+  return ordered.filter((_, index) => {
+    assert.positiveInteger(total, 'shard total must be positive');
+    return index % total === target;
+  });
 }
 
 export function encodeFloat32Base64(values: Float32Array): string {

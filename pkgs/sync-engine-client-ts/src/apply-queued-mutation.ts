@@ -119,6 +119,10 @@ type CoalescedLocalWrite = SqlClient & {
 
 class ReobservedPendingChoice extends Error {
   constructor(readonly mutationId: string) {
+    assert.nonEmptyString(
+      mutationId,
+      'reobserved pending choice requires mutation id'
+    );
     super('reobserved pending choice');
     this.name = 'ReobservedPendingChoice';
   }

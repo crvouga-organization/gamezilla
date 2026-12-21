@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { OpponentStagePlan } from './opponent-stage';
 import {
@@ -77,6 +78,8 @@ class PuzzleOpponentStagerImpl implements PuzzleOpponentStager {
   };
 
   constructor(timers: Timers, game: PuzzleGame, initial: OpponentStagerInput) {
+    assert.defined(timers, 'PuzzleOpponentStager: timers must be defined');
+    assert.defined(game, 'PuzzleOpponentStager: game must be defined');
     this.timers = timers;
     this.game = game;
     if (canStage(initial)) {
@@ -146,6 +149,10 @@ class PuzzleOpponentStagerImpl implements PuzzleOpponentStager {
   };
 
   private runAnimate(stage: AnimatePlan): void {
+    assert.nonEmptyString(
+      stage.fromPosition,
+      'PuzzleOpponentStager: animation fromPosition must be non-empty'
+    );
     this.setPhase({ position: stage.fromPosition, locked: true });
     const unlockAfterMs =
       PUZZLE_REPLY_WINDOW_MS + PUZZLE_OPPONENT_UNLOCK_BUFFER_MS;
@@ -168,11 +175,22 @@ class PuzzleOpponentStagerImpl implements PuzzleOpponentStager {
 
   private clearTimers(): void {
     if (this.cancelTimers === null) return;
-    this.cancelTimers();
+    const cancel = this.cancelTimers;
+    assert.ok(
+      typeof cancel === 'function',
+      'PuzzleOpponentStager: cancelTimers must be a function'
+    );
+    cancel();
     this.cancelTimers = null;
   }
 
   private setPhase(phase: Phase | null): void {
+    if (phase !== null) {
+      assert.nonEmptyString(
+        phase.position,
+        'PuzzleOpponentStager: phase position must be non-empty'
+      );
+    }
     this.phase = phase;
     const next: OpponentStagerSnapshot = {
       boardPosition:

@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import type {
   GameRules,
@@ -59,6 +60,7 @@ function knownVictory(game: TurnHarnessGame): void {
 }
 
 function sideAfter(sides: readonly GameSide[], mover: GameSide): GameSide {
+  assert.positiveInteger(sides.length, 'game must define at least one side');
   return present(
     sides[(sides.indexOf(mover) + 1) % sides.length],
     'the side after the mover'

@@ -1,4 +1,5 @@
 // @io-wall-ok process
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { SONIC_SPEECH } from '@pkgs/sounds-shared-ts/sonic-identity';
 
 export type NormalizeCompanionSpeechOptions = {
@@ -73,7 +74,12 @@ async function runFfmpeg(
     new Response(proc.stderr).text(),
     proc.exited,
   ]);
-  return { out: new Uint8Array(out), err, code };
+  const byteLength = out.byteLength;
+  assert.nonNegativeInteger(
+    byteLength,
+    'ffmpeg output byteLength must be a non-negative integer'
+  );
+  return { out: new Uint8Array(out, 0, byteLength), err, code };
 }
 
 function buildRenderFilter(stats: LoudnormStats | null): string {
