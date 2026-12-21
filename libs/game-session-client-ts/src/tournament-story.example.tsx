@@ -35,18 +35,22 @@ import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-cont
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
 import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import {
+  createTurnGames,
+  GAME_SIDES,
+} from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, untrack } from 'solid-js';
 import {
   CONNECT_FOUR_GAMES,
   CONNECT_FOUR_PRESENTATION,
+  CONNECT_FOUR_RULES,
   connectFourAfter,
 } from './connect-four-story-game.example';
 import { TournamentView } from './tournament-route';
 import type { Actions } from './use-tournament-actions';
 import type { WeeklyView } from './weekly-standings-view';
 
-/** Every story opens at this moment, Tuesday 14 November 2023, 22:13 UTC. */
 export const STORY_NOW = 1_700_000_000_000;
 const MINUTE = 60_000;
 
@@ -74,7 +78,6 @@ function unused(): never {
   throw new Error('This story never calls the sync engine');
 }
 
-/** Only the people of the space are on this device. */
 const storyEngine: SyncEngine = {
   db: {
     connect: async () => undefined,
@@ -128,7 +131,6 @@ function fixed<T>(value: T) {
 const WHITE_WINS = [0, 1, 0, 1, 0, 1, 0];
 const BLACK_WINS = [0, 1, 0, 1, 0, 1, 2, 1];
 
-/** A finished Connect Four game between two people of the space. */
 export function playedGame(
   id: string,
   players: readonly [string, string],
@@ -155,7 +157,6 @@ export function playedGame(
 
 const EVERYONE = [AVERY.id, JORDAN.id, MORGAN.id, ROBIN.id, SAM.id];
 
-/** A tournament of the space; registration is open until it has a `first`. */
 export function tournament(over: Partial<Tournament> = {}): Tournament {
   return {
     id: 'autumn-cup',
@@ -169,7 +170,6 @@ export function tournament(over: Partial<Tournament> = {}): Tournament {
   };
 }
 
-/** The same tournament as an Arena with ten of its fifteen minutes left. */
 export function arena(over: Partial<Tournament> = {}): Tournament {
   return tournament({
     id: 'arena',
@@ -181,7 +181,6 @@ export function arena(over: Partial<Tournament> = {}): Tournament {
   });
 }
 
-/** A game played for a tournament, in the seats the pairing gave. */
 export function fixtureGame(
   entry: Tournament,
   id: string,
@@ -200,13 +199,19 @@ export function fixtureGame(
   });
 }
 
+const FOUR_SEAT_GAMES = createTurnGames([
+  {
+    rules: { ...CONNECT_FOUR_RULES, sides: GAME_SIDES },
+    capabilities: { 'vs-human': {} },
+  },
+]);
+
 export type TournamentStoryArgs = {
   readonly entries: readonly Tournament[];
   readonly games: readonly GameSession[];
-  /** The game on the space's table now. */
   readonly current: GameSession | null;
-  /** The viewer may run this space's tournaments. */
   readonly host: boolean;
+  readonly fourSeats: boolean;
   readonly me: string;
   readonly synced: boolean;
   readonly pending: boolean;
@@ -267,7 +272,6 @@ function TournamentPage(props: {
   );
 }
 
-/** The space's tournament page over a room holding these tournaments. */
 export function TournamentStory(props: {
   readonly args: TournamentStoryArgs;
 }): JSX.Element {
@@ -288,7 +292,7 @@ export function TournamentStory(props: {
     <ModerationProvider rules={shippedModerationRules()}>
       <SyncEngineProvider value={storyEngine}>
         <TurnGamesProvider
-          rules={CONNECT_FOUR_GAMES}
+          rules={args.fourSeats ? FOUR_SEAT_GAMES : CONNECT_FOUR_GAMES}
           presentations={[CONNECT_FOUR_PRESENTATION]}
         >
           <RoomClientsProvider rooms={new Map([[SPACE_ROOM_NAME, room]])}>

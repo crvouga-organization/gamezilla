@@ -6,8 +6,9 @@ import {
   SAM,
 } from '@libs/spaces-client-ts/spaces-story.example';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { inputWithin } from './story-field.example';
 import { TournamentView } from './tournament-route';
 import {
   arena,
@@ -35,6 +36,7 @@ const meta = {
     games: [],
     current: null,
     host: true,
+    fourSeats: false,
     me: AVERY.id,
     synced: true,
     pending: false,
@@ -92,6 +94,19 @@ export const NewCustomSwiss: Story = {
   },
 };
 
+/** An Arena for a game of four: resigning one game ends the run. */
+export const NewFourPlayerArena: Story = {
+  args: { fourSeats: true },
+  play: async ({ canvasElement }) => {
+    await press(canvasElement, 'tournament-format-arena');
+    await press(canvasElement, 'tournament-rules');
+    const rule = await within(canvasElement).findByText(
+      /Resigning ends your Arena run/
+    );
+    await waitFor(() => expect(rule).toBeVisible());
+  },
+};
+
 /** Shared scoring, a start wait of zero and an endless clock are each refused where they were typed. */
 export const NewInvalidSettings: Story = {
   play: async ({ canvasElement }) => {
@@ -99,11 +114,15 @@ export const NewInvalidSettings: Story = {
     await press(canvasElement, 'tournament-rules-fixed');
     await press(canvasElement, 'game-session-option-scoring-team');
     await press(canvasElement, 'tournament-delay-custom');
-    const delay = await canvas.findByTestId('tournament-delay-minutes');
+    const delay = inputWithin(
+      await canvas.findByTestId('tournament-delay-minutes')
+    );
     await userEvent.clear(delay);
     await userEvent.type(delay, '0');
     await press(canvasElement, 'tournament-time-custom');
-    const minutes = await canvas.findByTestId('friend-custom-minutes');
+    const minutes = inputWithin(
+      await canvas.findByTestId('friend-custom-minutes')
+    );
     await userEvent.clear(minutes);
     await userEvent.type(minutes, '999');
     await expect(

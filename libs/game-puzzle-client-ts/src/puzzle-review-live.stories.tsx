@@ -16,11 +16,10 @@ import {
 
 type ReviewStoryProps = {
   readonly solveIdx: number;
-  readonly kv?: Kv;
-  readonly tables?: StoryTables;
+  readonly kv?: Kv | undefined;
+  readonly tables?: StoryTables | undefined;
 };
 
-/** The analysis board of the game, reduced to finishing the exercise. */
 function StoryStudy(props: GameStudyProps) {
   return (
     <Section purpose="actions">
@@ -67,7 +66,11 @@ const meta = {
   render: (args) => (
     <ReviewStory solveIdx={args.solveIdx} kv={args.kv} tables={args.tables} />
   ),
-  parameters: { appViewport: true, controls: { disable: true } },
+  parameters: {
+    appRouter: true,
+    appViewport: true,
+    controls: { disable: true },
+  },
   args: { solveIdx: 1 },
 } satisfies Meta<ReviewStoryProps>;
 export default meta;
@@ -101,8 +104,13 @@ export const PracticeNotSaved: Story = {
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Finish the line' })
     );
+    await canvas.findByRole('button', { name: 'Retry bookmark change' });
+    const more = canvas.queryByRole('button', { name: 'More' });
+    if (more !== null) await userEvent.click(more);
     await expect(
-      await canvas.findByRole('button', { name: 'Practice not saved. Retry' })
+      await within(canvasElement.ownerDocument.body).findByText(
+        'Practice not saved. Retry'
+      )
     ).toBeVisible();
   },
 };

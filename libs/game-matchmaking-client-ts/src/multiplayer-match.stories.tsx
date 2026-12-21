@@ -176,7 +176,7 @@ export const WatchedToTheEnd: Story = {
 /** Four people at one table: every seat with its points and cards. */
 export const FourPlayers: Story = { args: { game: heartsMatch() } };
 
-/** Watching a four-player table: whose turn it is, and no hand. */
+/** Watching a four-player table: whose turn it is, and no commands. */
 export const WatchingFourPlayers: Story = {
   args: { game: heartsMatch(), me: CASEY.id },
 };

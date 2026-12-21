@@ -1,0 +1,15 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@pkgs/a11y-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/experience-harness-ts#src",
+        "@pkgs/ui-quality-shared-ts#src",
+        "@pkgs/ui-testing-bun-webview-shared-ts#src"
+      ]
+    }
+  }
+}

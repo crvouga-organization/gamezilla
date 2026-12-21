@@ -4,10 +4,12 @@ import {
   encodeConnectFour,
   playStep,
 } from '@libs/connect-four-shared-ts/connect-four';
+import { connectFourRules } from '@libs/connect-four-shared-ts/connect-four-rules';
 import {
   parseRulesAction,
   stepDisplayLabel,
 } from '@libs/connect-four-shared-ts/connect-four-steps';
+import { renderCompanionReview } from '@libs/game-session-client-ts/companion-review-story.example';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
@@ -18,11 +20,14 @@ import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import { createSignal, merge } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { ConnectFourAnalysisReplay } from './connect-four-analysis.example';
 import { PARITY_SETUP } from './connect-four-challenges';
-import { ConnectFourGameBoard } from './connect-four-frame';
+import {
+  ConnectFourAnalysisBoard,
+  ConnectFourGameBoard,
+} from './connect-four-frame';
 import { connectFourPresentation } from './connect-four-presentation';
 import { ConnectFourRematch } from './connect-four-rematch';
+import { connectFourCompanion } from './connect-four-review';
 
 const variantRender: NonNullable<
   Meta<typeof ConnectFourGameBoard>['render']
@@ -174,17 +179,38 @@ export const ParityPractice: Story = {
   ),
 };
 
-/** Analyze line on a Pop Out game: the practice board asks whether to drop a disc or pop one first. */
+const POP_OUT_GAME = 'c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6';
+
+/** Trying other moves in a finished Pop Out game: the practice board asks whether to drop a disc or pop one. */
 export const AnalyzePopOut: Story = {
-  render: () => (
-    <ConnectFourAnalysisReplay
-      position="c4:2:p71:2,0,0,1,1,4,3,3,3,5,2,6"
-      ply={12}
-    />
-  ),
+  render: () =>
+    renderCompanionReview(
+      {
+        companion: connectFourCompanion,
+        moves: connectFourRules.moves(POP_OUT_GAME, '', []),
+        board: (shown) => (
+          <ConnectFourAnalysisBoard
+            position={shown.position}
+            suggested={shown.suggested}
+            lastAction={shown.lastAction}
+            orientation="white"
+            interactive
+            sound={false}
+            syncKey={0}
+            onAction={() => undefined}
+            testId="companion-analysis-board"
+            setup={null}
+            hand={null}
+            committed={[]}
+            commitment={null}
+            replay
+          />
+        ),
+      },
+      { ply: 12, report: false }
+    ),
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await page.findByTestId('companion-analysis-open'));
     const pop = await page.findByTestId('companion-pop');
     await userEvent.click(pop);
     await expect(pop).toHaveAttribute('aria-pressed', 'true');

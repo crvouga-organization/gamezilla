@@ -1,3 +1,4 @@
+import { createRouter, memoryHistory } from '@solidjs/router';
 import { expect, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PuzzlePlayScreen } from './puzzle-play-screen';
@@ -9,17 +10,23 @@ import {
 
 type PlayStoryProps = {
   readonly role: 'host' | 'guest';
-  readonly state?: Parameters<typeof StoryPuzzleTraining>[0]['state'];
+  readonly state?:
+    | Parameters<typeof StoryPuzzleTraining>[0]['state']
+    | undefined;
 };
 
 function PlayStory(props: PlayStoryProps) {
+  const Router = createRouter({
+    routes: [{ path: '*', component: PuzzlePlayScreen }],
+    history: memoryHistory(),
+  });
   return (
     <StoryPuzzleTraining
       role={props.role}
       state={props.state}
       tables={trainingTables()}
     >
-      {() => <PuzzlePlayScreen />}
+      {() => <Router>{(route) => route.children}</Router>}
     </StoryPuzzleTraining>
   );
 }

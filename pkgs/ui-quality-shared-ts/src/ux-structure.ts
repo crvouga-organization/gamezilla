@@ -97,7 +97,7 @@ export const UX_RULE_BASIS: Readonly<Record<UxRule, string>> = {
   'small-touch-target': 'WCAG 2.5.5: touch targets are at least 44 by 44',
 };
 
-export const UX_GATED_RULES: ReadonlySet<UxRule> = new Set([
+export const UX_GATED_RULES: ReadonlySet<UxRule> = new Set<UxRule>([
   'competing-primary-actions',
   'heading-level-skipped',
   'near-miss-alignment',

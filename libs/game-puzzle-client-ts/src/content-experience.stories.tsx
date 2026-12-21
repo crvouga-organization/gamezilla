@@ -20,12 +20,11 @@ import { StoryDevice } from './content-story-game.example';
 import { StorySpace, spaceTables } from './content-story-space.example';
 
 type ExperienceStoryProps = {
-  /** The person's place in the space, or null outside a space. */
   readonly role: 'host' | 'guest' | 'unknown' | null;
   readonly section: ContentSection;
-  readonly tables?: StoryTables;
-  readonly watched?: WatchedContentAttempt | null;
-  readonly room?: RoomPuzzlePack;
+  readonly tables?: StoryTables | undefined;
+  readonly watched?: WatchedContentAttempt | null | undefined;
+  readonly room?: RoomPuzzlePack | undefined;
 };
 
 const ROOM: RoomPuzzlePack = {
@@ -98,7 +97,11 @@ const meta = {
       room={args.room}
     />
   ),
-  parameters: { appViewport: true, controls: { disable: true } },
+  parameters: {
+    appRouter: true,
+    appViewport: true,
+    controls: { disable: true },
+  },
   args: { role: 'guest', section: 'play' },
 } satisfies Meta<ExperienceStoryProps>;
 export default meta;

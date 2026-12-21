@@ -5,7 +5,6 @@ import type {
   UxText,
 } from '@pkgs/ui-quality-shared-ts/ux-structure';
 
-
 const BOARD =
   '[data-game-board-stage], [data-component="ChessBoard"], [data-board-theme], canvas, [role="grid"], [data-component="PuzzleBoard"]';
 const REPEATED =

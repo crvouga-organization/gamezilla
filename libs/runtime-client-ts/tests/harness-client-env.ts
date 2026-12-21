@@ -1,6 +1,11 @@
 import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
 import { appExampleEnv } from '@libs/app-root-client-ts/app-env.example';
 import { createHarnessServerFetch } from '@libs/app-root-client-ts/app-server.example';
+import {
+  createAppBearerTokenStore,
+  createSecureStoreAuthClientStorage,
+} from '@libs/app-root-shared-ts/auth-client-storage';
+import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
 
@@ -43,6 +48,18 @@ export async function harnessClientEnv(
     seed: seedToBigInt(seed),
     serverUrl,
     server: server.fetch,
+    authClient: (secureStorage) => (http) =>
+      createInhouseAuthClient({
+        baseURL: serverUrl,
+        clock,
+        timers,
+        fetch: http,
+        bearerStore: createAppBearerTokenStore(
+          createSecureStoreAuthClientStorage(secureStorage)
+        ),
+        openAuthSession: () => Promise.resolve({ type: 'cancel' }),
+        callbackUrl: `${serverUrl}/sso-callback`,
+      }),
   });
 
   return {

@@ -9,6 +9,7 @@ import {
   RIVAL_NAMES,
   ratedGames,
 } from './game-history-story.example';
+import { inputWithin } from './story-field.example';
 
 const meta = {
   id: 'screens-history-insights',
@@ -37,7 +38,6 @@ const press = async (canvasElement: HTMLElement, testId: string) =>
 const pressText = async (canvasElement: HTMLElement, text: string) =>
   userEvent.click(await within(canvasElement).findByText(text));
 
-/** Opens the explorer and plays the given labels from its lists. */
 async function explore(canvasElement: HTMLElement, line: readonly string[]) {
   await press(canvasElement, 'history-explore');
   for (const label of line) await pressText(canvasElement, label);
@@ -116,7 +116,7 @@ export const ExploreNoMatch: Story = {
     const canvas = within(canvasElement);
     await explore(canvasElement, OPENING);
     await userEvent.type(
-      canvas.getByTestId('game-history-search'),
+      inputWithin(canvas.getByTestId('game-history-search')),
       '@nobody_here'
     );
     await expect(
@@ -163,7 +163,7 @@ export const CompareNoMatch: Story = {
     const canvas = within(canvasElement);
     await press(canvasElement, 'history-compare');
     await userEvent.type(
-      canvas.getByTestId('game-history-search'),
+      inputWithin(canvas.getByTestId('game-history-search')),
       '@nobody_here'
     );
     await expect(
@@ -206,7 +206,7 @@ export const RatingsNoMatch: Story = {
     await press(canvasElement, 'history-ratings');
     await press(canvasElement, 'performance-group');
     await userEvent.type(
-      canvas.getByTestId('game-history-search'),
+      inputWithin(canvas.getByTestId('game-history-search')),
       '@nobody_here'
     );
     await expect(

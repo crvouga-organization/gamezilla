@@ -30,7 +30,6 @@ const storyDirectories = ['pkgs', 'libs']
 const productFavicon = `data:image/x-icon;base64,${readFileSync(
   resolve(root, 'apps/product-client-ts/public/favicon.ico')
 ).toString('base64')}`;
-/** Screen checks need the rendered stories and their source maps, not the docs. */
 const checks = process.env['STORYBOOK_CHECKS'] === '1';
 const playInput = resolve(import.meta.dirname, 'play-input.ts');
 const PLAY_SOURCE = /\.(?:stories|example)\.tsx(?:$|\?)/;

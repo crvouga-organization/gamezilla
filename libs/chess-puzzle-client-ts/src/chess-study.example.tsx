@@ -27,7 +27,6 @@ const line = (...actions: string[]): Entry => ({
   result: 'branch',
 });
 
-/** Two games' worth of openings: named, annotated, mastered, due and new. */
 export const STORY_REPERTOIRE: readonly Entry[] = [
   {
     ...line('e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4'),
@@ -58,7 +57,6 @@ export const STORY_REPERTOIRE: readonly Entry[] = [
   { ...line('d2d4', 'g8f6'), result: 'retry' },
 ];
 
-/** Two replies to 1. e4, each one move long. */
 export const STORY_REPLIES: readonly Entry[] = [
   line('e2e4', 'e7e5'),
   line('e2e4', 'c7c5'),
@@ -70,7 +68,6 @@ export function studyKv(lines: readonly Entry[] = []): Kv {
   return kv;
 }
 
-/** A device where today's tactic is solved and both challenges have a best. */
 export function challengedStudyKv(): Kv {
   const kv = studyKv();
   void kv.put(
@@ -85,7 +82,6 @@ export function challengedStudyKv(): Kv {
   return kv;
 }
 
-/** Saved lines the device cannot read back. */
 export function unreadableStudyKv(): Kv {
   const kv = studyKv();
   return {
@@ -97,7 +93,6 @@ export function unreadableStudyKv(): Kv {
   };
 }
 
-/** A device with no room left for another change to the saved lines. */
 export function fullStudyKv(lines: readonly Entry[]): Kv {
   const kv = studyKv(lines);
   return {
@@ -111,13 +106,13 @@ export function fullStudyKv(lines: readonly Entry[]): Kv {
 
 export function StoryStudy(props: {
   readonly kv: Kv;
-  readonly position?: string | undefined;
+  readonly fen?: string | undefined;
 }): JSX.Element {
   return (
     <KvProvider value={props.kv}>
       <ClipboardProvider value={{ writeText: () => Promise.resolve() }}>
         <IdProvider createId={() => 'story-study'} random={() => 0.5}>
-          <ChessStudy position={props.position} onExit={() => undefined} />
+          <ChessStudy position={props.fen} onExit={() => undefined} />
         </IdProvider>
       </ClipboardProvider>
     </KvProvider>
@@ -129,7 +124,6 @@ const button = (page: Page, name: string | RegExp) =>
 
 type Page = ReturnType<typeof within>;
 
-/** Drives the study as a person does: its panel, its commands and its board. */
 export function studyPage(canvasElement: HTMLElement) {
   const page = within(canvasElement.ownerDocument.body);
   const press = async (name: string | RegExp) =>
@@ -137,6 +131,8 @@ export function studyPage(canvasElement: HTMLElement) {
   return {
     page,
     press,
+    choose: async (name: string) =>
+      userEvent.click(await page.findByRole('radio', { name })),
     openLines: async () =>
       userEvent.click(await page.findByTestId('study-lines')),
     move: async (from: string, to: string) => {
@@ -146,7 +142,9 @@ export function studyPage(canvasElement: HTMLElement) {
       }
     },
     paste: async (field: string, text: string) => {
-      const box = await page.findByRole('textbox', { name: field });
+      const box = await page.findByLabelText(field, {
+        selector: 'input, textarea',
+      });
       await userEvent.clear(box);
       await userEvent.click(box);
       await userEvent.paste(text);

@@ -164,8 +164,7 @@ async function coverBatch(
 
 const batches = Array.from(
   { length: Math.ceil(scenarios.length / STORIES_PER_PAGE) },
-  (_, at) =>
-    scenarios.slice(at * STORIES_PER_PAGE, (at + 1) * STORIES_PER_PAGE)
+  (_, at) => scenarios.slice(at * STORIES_PER_PAGE, (at + 1) * STORIES_PER_PAGE)
 ).values();
 
 async function worker(): Promise<void> {

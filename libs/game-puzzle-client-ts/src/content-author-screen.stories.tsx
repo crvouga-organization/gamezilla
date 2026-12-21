@@ -1,5 +1,8 @@
 import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
+import {
+  markWritten,
+  storedText,
+} from '@libs/moderation-shared-ts/user-written';
 import type { ContentBuilderPlace } from '@libs/puzzle-draft-client-ts/content-places';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -10,7 +13,7 @@ import {
   draftDocument,
   packDefinition,
   published,
-} from './content-story-counting.example';
+} from './content-story-editions.example';
 import { StoryPuzzleGame, type StoryWrite } from './content-story-game.example';
 
 type AuthorStoryProps = {
@@ -26,7 +29,6 @@ function textOf(args: unknown, key: string): string {
   return typeof value === 'string' ? value : '';
 }
 
-/** Keeps each write as the device does: a new working copy of the draft. */
 const keepCopies: StoryWrite = (name, args, update) => {
   const inPack = name === 'createPuzzleFromPack';
   const id = textOf(args, inPack ? 'packDraftId' : 'draftId');
@@ -51,7 +53,7 @@ const keepCopies: StoryWrite = (name, args, update) => {
             parent_id: source.id,
             title: markWritten(
               'puzzleTitle',
-              textOf(written, 'title') || source.title
+              textOf(written, 'title') || storedText(source.title)
             ),
             definition: textOf(written, 'definition') || source.definition,
           },
@@ -112,7 +114,11 @@ const meta = {
       onOpen={args.onOpen}
     />
   ),
-  parameters: { appViewport: true, controls: { disable: true } },
+  parameters: {
+    appRouter: true,
+    appViewport: true,
+    controls: { disable: true },
+  },
   args: {
     documentId: 'my-count',
     content: countingLibrary([], {

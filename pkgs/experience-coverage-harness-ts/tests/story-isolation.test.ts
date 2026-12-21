@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 import {
-  buildAuditTreeInitScript,
   captureStoryFrame,
   launchPinnedBrowser,
   openWorkerPage,
 } from '../src/browser-pool';
+import { buildAuditTreeInitScript } from '../src/page-audit';
 
 const fixture = `<!doctype html>
 <div id="storybook-root"></div>

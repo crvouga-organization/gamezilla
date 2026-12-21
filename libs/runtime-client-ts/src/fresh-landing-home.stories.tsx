@@ -13,8 +13,8 @@ type Story = StoryObj<typeof meta>;
 /** The home page as it is served, before any code has run. */
 export const Served: Story = {
   play: async ({ canvasElement }) => {
-    await expect(
-      await within(canvasElement).findByText('No spaces yet')
-    ).toBeVisible();
+    const canvas = within(canvasElement);
+    const shown = await canvas.findByText('No spaces yet');
+    await expect(shown).toBeVisible();
   },
 };

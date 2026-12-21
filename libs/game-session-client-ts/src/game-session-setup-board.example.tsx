@@ -1,36 +1,35 @@
-import { CellGridBoard } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
+import { WordPosition } from '@pkgs/game-board-ui-client-ts/letters';
 import type { JSX } from '@solidjs/web';
 
-const ROWS = ['A', 'B', 'C', 'D', 'E', 'F'];
-const COLUMNS = ['1', '2', '3', '4', '5', '6'];
-const FLEET = ['B2', 'B3', 'B4', 'D1', 'E1', 'F4', 'F5'];
+const LINES = ['A', 'B', 'C', 'D', 'E', 'F'];
+const PIECES = ['B2', 'B3', 'B4', 'D1', 'E1', 'F4', 'F5'];
 
-/** A small fleet to place before play starts, as Battleship asks of each side. */
 export function StorySetupBoard(props: {
   readonly placed: number;
   readonly locked: boolean;
 }): JSX.Element {
-  const ships = () => FLEET.slice(0, props.placed);
+  const cells = () =>
+    LINES.flatMap((row) =>
+      LINES.map((_, at) => {
+        const id = `${row}${at + 1}`;
+        const piece = PIECES.slice(0, props.placed).includes(id);
+        return {
+          id,
+          letter: piece ? '●' : '',
+          points: null,
+          square: null,
+          state: piece ? ('committed' as const) : ('empty' as const),
+          label: piece ? `${id}: your piece` : `${id}: empty`,
+          enabled: !props.locked,
+        };
+      })
+    );
   return (
-    <CellGridBoard
-      label="Your fleet"
+    <WordPosition
+      task="edit"
       testId="game-session-setup"
-      columnLabels={COLUMNS}
-      rowLabels={ROWS}
-      cells={ROWS.flatMap((row) =>
-        COLUMNS.map((column) => {
-          const id = `${row}${column}`;
-          const ship = ships().includes(id);
-          return {
-            id,
-            glyph: ship ? '●' : '',
-            tone: ship ? 'occupied' : 'open',
-            enabled: !props.locked,
-            label: ship ? `${id}: your ship` : `${id}: open water`,
-          };
-        })
-      )}
-      onActivate={() => undefined}
+      cells={cells()}
+      change={() => undefined}
     />
   );
 }

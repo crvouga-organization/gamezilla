@@ -1,20 +1,12 @@
 import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import {
-  type Client,
-  type ClientAppProps,
-  createClient,
-} from './create-client';
-import { CLIENT_CONFIG_SUB } from '@libs/app-config-shared-ts/sub';
-import { AUTH_SUB } from '@libs/auth-shared-ts/sub';
-import { BILLING_SUB } from '@libs/billing-shared-ts/sub';
-import { FRIENDS_SUB } from '@libs/friends-shared-ts/sub';
-import { NOTIFICATIONS_SUB } from '@libs/notifications-shared-ts/sub';
-import { PERMISSIONS_SUB } from '@libs/permissions-shared-ts/sub';
-import { PROFILE_SUB } from '@libs/profile-shared-ts/sub';
-import { SPACES_SUB } from '@libs/spaces-shared-ts/sub';
 import { defineSubClient, type SubClient } from '@libs/sub-client-ts/client';
-import { composeSubs } from '@libs/sub-shared-ts/compose';
-import { ClockProvider, useClock, useTimers } from '@pkgs/clock-client-ts/solid';
+import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
+import {
+  ClockProvider,
+  useClock,
+  useTimers,
+} from '@pkgs/clock-client-ts/solid';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { createSeededCreateId } from '@pkgs/uuid-shared-ts/seeded-create-id';
 import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
@@ -22,34 +14,29 @@ import { memoryHistory } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, onSettled, Show } from 'solid-js';
 import { appExampleEnv } from './app-env.example';
-import { type Seed, signInAsAvery } from './app-people.example';
-import { createHarnessServerFetch, type ServerAnswers } from './app-server.example';
-
-/** Every sub but the games, which only a game registry may compose. */
-const EXAMPLE_APP = composeSubs([
-  AUTH_SUB,
-  PROFILE_SUB,
-  CLIENT_CONFIG_SUB,
-  SPACES_SUB,
-  FRIENDS_SUB,
-  NOTIFICATIONS_SUB,
-  BILLING_SUB,
-  PERMISSIONS_SUB,
-]);
+import {
+  createHarnessServerFetch,
+  type ServerAnswers,
+} from './app-server.example';
+import { exampleAuthClient, storeExampleSession } from './app-session.example';
+import {
+  type Client,
+  type ClientAppProps,
+  createClient,
+} from './create-client';
 
 const SERVER_URL = 'https://example-api.invalid';
 
+type Seed = (db: SqlClient, now: number) => Promise<void>;
+
 export type AppStoryProps = {
-  /** The address the app opens at. */
   readonly path: string;
-  /** Avery's session is on this device; otherwise it is a first visit. */
-  readonly signedIn?: boolean | undefined;
-  /** What this device has already synced. */
-  readonly data?: readonly Seed[] | undefined;
+  readonly app: ComposedSubs;
+  readonly subs: readonly SubClient[];
+  readonly visitor?: 'guest' | 'account' | undefined;
+  readonly synced?: readonly Seed[] | undefined;
   readonly answers?: ServerAnswers | undefined;
   readonly env?: ((env: ClientEnv) => Partial<ClientEnv>) | undefined;
-  /** The screens this app has besides its own shell. */
-  readonly subs: readonly SubClient[];
   readonly host?: ClientAppProps['host'];
 };
 
@@ -73,7 +60,6 @@ function syncedData(seeds: readonly Seed[]): SubClient {
   });
 }
 
-/** The product shell on one in-memory device, at the screen a person is on. */
 export function AppStory(props: AppStoryProps): JSX.Element {
   const clock = useClock();
   const timers = useTimers();
@@ -86,6 +72,8 @@ export function AppStory(props: AppStoryProps): JSX.Element {
     seed: 1n,
     serverUrl: SERVER_URL,
     server: createHarnessServerFetch(SERVER_URL, props.answers).fetch,
+    authClient: () => () =>
+      exampleAuthClient(props.visitor ?? 'account', clock.now()),
   });
   const env = {
     ...device.env,
@@ -96,12 +84,12 @@ export function AppStory(props: AppStoryProps): JSX.Element {
   let opened: Client | null = null;
   onSettled(() => {
     void (async () => {
-      if (props.signedIn === true)
-        await signInAsAvery(env.secureStorage, clock.now());
+      if (props.visitor !== 'guest')
+        await storeExampleSession(env.secureStorage, clock.now());
       history.set({ value: props.path });
       opened = createClient(env, {
-        subs: [syncedData(props.data ?? []), ...props.subs],
-        loadApp: () => Promise.resolve(EXAMPLE_APP),
+        subs: [syncedData(props.synced ?? []), ...props.subs],
+        loadApp: () => Promise.resolve(props.app),
       });
       setClient(opened);
     })();

@@ -8,6 +8,7 @@ import {
 } from '@libs/game-puzzle-client-ts/puzzle-screen-story.example';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { ChessPuzzleAnnouncement } from './chess-puzzle-announcement';
 import { ChessPuzzleBoard } from './chess-puzzle-board';
 import {
   StoryChessPuzzleBoard,
@@ -141,4 +142,34 @@ export const AskForHint: Story = {
 export const WrongMoveRated: Story = {
   args: { ...WrongMove.args, ratingChange: -9 },
   parameters: WrongMove.parameters ?? {},
+};
+
+/** The same position in words, for someone who listens to the board. */
+export const Announced: Story = {
+  render: (args, context) =>
+    renderPuzzlePlayScene(
+      {
+        ...args,
+        overlay: (
+          <ChessPuzzleAnnouncement
+            status={() => 'solving'}
+            moves={() => 'g7g6 f3e5 g4d1 c4f7 e8e7 c3d5'}
+            solveIdx={() => 1}
+            solverSide={() => 'white'}
+            hintStage={() => 'none'}
+            fen={() => STORY_LINE.start}
+            hintSquare={() => null}
+          />
+        ),
+      },
+      context,
+      StoryChessPuzzleBoard
+    ),
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByText(
+        /White to move\. Find the best move/
+      )
+    ).toBeInTheDocument();
+  },
 };

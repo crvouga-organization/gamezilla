@@ -20,7 +20,7 @@ const meta = {
   title: 'Screens/Space/Boards/Chess/Study',
   component: ChessStudy,
   decorators: [withScreenFrame, withChessPuzzleBoardContext],
-  render: () => <StoryStudy kv={studyKv(STORY_REPERTOIRE)} position={START} />,
+  render: () => <StoryStudy kv={studyKv(STORY_REPERTOIRE)} fen={START} />,
   parameters: { appRouter: true, controls: { disable: true } },
 } satisfies Meta;
 export default meta;
@@ -45,11 +45,11 @@ export const SavedOpening: Story = {
 /** A move with its comment, its symbol and the arrow and square marked on the board. */
 export const MoveNotes: Story = {
   play: async ({ canvasElement }) => {
-    const { page, press, openLines } = studyPage(canvasElement);
+    const { page, press, choose, openLines } = studyPage(canvasElement);
     await openLines();
     await press(/^3\. Bc4/);
     await press('Board markings');
-    await press('Arrow');
+    await choose('Arrow');
     await expect(
       await page.findByRole('textbox', { name: /^Comment on 3\. Bc4/ })
     ).toHaveValue('Aims at f7 and clears the way to castle.');
@@ -84,10 +84,10 @@ export const SavedLines: Story = {
 /** The lines due for review as White, with one practice run over all of them. */
 export const DueLines: Story = {
   play: async ({ canvasElement }) => {
-    const { page, press, openLines } = studyPage(canvasElement);
+    const { page, press, choose, openLines } = studyPage(canvasElement);
     await openLines();
     await press('Saved lines (6)');
-    await press('Due for review');
+    await choose('Due for review');
     await expect(
       await page.findByText('1 of 6 saved lines')
     ).toBeInTheDocument();
@@ -160,7 +160,7 @@ export const RemovalUndo: Story = {
 
 /** Practicing saved replies as Black: one variation mastered, another to go. */
 export const VariationMastered: Story = {
-  render: () => <StoryStudy kv={studyKv(STORY_REPLIES)} position={START} />,
+  render: () => <StoryStudy kv={studyKv(STORY_REPLIES)} fen={START} />,
   play: async ({ canvasElement }) => {
     const { page, press, move, openLines } = studyPage(canvasElement);
     await openLines();
@@ -175,7 +175,7 @@ export const VariationMastered: Story = {
 
 /** A variation finished with a hint does not count: retry it unaided. */
 export const VariationWithHint: Story = {
-  render: () => <StoryStudy kv={studyKv(STORY_REPLIES)} position={START} />,
+  render: () => <StoryStudy kv={studyKv(STORY_REPLIES)} fen={START} />,
   play: async ({ canvasElement }) => {
     const { page, press, move, openLines } = studyPage(canvasElement);
     await openLines();
@@ -194,7 +194,7 @@ export const NothingToPractice: Story = {
   render: () => (
     <StoryStudy
       kv={studyKv([{ position: DRAWN, actions: ['e3e4'], result: 'branch' }])}
-      position={DRAWN}
+      fen={DRAWN}
     />
   ),
   play: async ({ canvasElement }) => {
@@ -259,7 +259,7 @@ export const EngineAtCheckmate: Story = {
   render: () => (
     <StoryStudy
       kv={studyKv()}
-      position="rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3"
+      fen="rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3"
     />
   ),
   play: async ({ canvasElement }) => {
@@ -275,7 +275,7 @@ export const EngineAtCheckmate: Story = {
 
 /** A practice game against the computer, with the moves played so far. */
 export const ComputerGameMoves: Story = {
-  render: () => <StoryStudy kv={studyKv()} position={START} />,
+  render: () => <StoryStudy kv={studyKv()} fen={START} />,
   play: async ({ canvasElement }) => {
     const { page, press, move, openLines, wait } = studyPage(canvasElement);
     await press('Play from here');
@@ -289,6 +289,6 @@ export const ComputerGameMoves: Story = {
     await expect(
       await page.findByText(/^This practice game is temporary/)
     ).toBeInTheDocument();
-    await expect(page.getByText(/^1\. e4 {2}1\.\.\. /)).toBeInTheDocument();
+    await expect(page.getByText(/^1\. e4 1\.\.\. /)).toBeInTheDocument();
   },
 };

@@ -1,6 +1,6 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
-import { createSignal } from 'solid-js';
+import { createSignal, merge } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
@@ -70,7 +70,6 @@ function atPly(args: GameReplayScreenViewProps) {
       notation={args.notation}
       copyNotation={args.copyNotation}
       scored={args.scored}
-      team={args.team}
       onSeek={args.onSeek}
       onBack={args.onBack}
       position={`fixture:${String(args.ply)}`}
@@ -306,27 +305,34 @@ async function openReplayMenu(canvasElement: HTMLElement) {
 
 /** Everything the replay menu offers: save, copy, find the position, practice and the opponent. */
 export const Menu: Story = {
+  render: (args) =>
+    atPly(
+      merge(args, {
+        get profiles() {
+          return (
+            <ReplayProfileLinks
+              players={PLAYERS}
+              people={[
+                {
+                  id: PEOPLE.jordan,
+                  name: 'jordan_plays',
+                  bot: false,
+                  avatarConfig: null,
+                },
+              ]}
+              allowed
+              open={fn()}
+            />
+          );
+        },
+      })
+    ),
   args: {
     bookmark: { active: true, ready: true, failed: false, toggle: fn() },
     notation: '4 3 5 3 6 3 7',
     copyNotation: async () => undefined,
     onExplore: fn(),
     onStudy: fn(),
-    profiles: (
-      <ReplayProfileLinks
-        players={PLAYERS}
-        people={[
-          {
-            id: PEOPLE.jordan,
-            name: 'jordan_plays',
-            bot: false,
-            avatarConfig: null,
-          },
-        ]}
-        allowed
-        open={fn()}
-      />
-    ),
   },
   play: async ({ canvasElement }) => {
     const menu = await openReplayMenu(canvasElement);

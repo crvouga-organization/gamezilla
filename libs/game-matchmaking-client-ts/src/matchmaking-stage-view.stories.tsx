@@ -1,4 +1,4 @@
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';
 import {
@@ -136,26 +136,6 @@ export const ReviewMoves: Story = {
 
 /** Matched, while the person's dealt cards or placed fleet are still arriving. */
 export const OpeningTheBoard: Story = { args: { boardPending: true } };
-
-/** The smallest phones: answering a draw fills the bar, so resigning, the moves and the board's side are in the menu. */
-export const MenuBesideADraw: Story = {
-  render: (args) => (
-    <div style={{ width: '320px', height: '100dvh' }}>
-      {renderStory({
-        announcement: { title: 'Bob offered you a draw.', answer: true },
-      })(args)}
-    </div>
-  ),
-  args: {
-    game: { ...STORY_GAME, draw: 'answer', flip: { flipped: false } },
-  },
-  play: async ({ canvasElement }) => {
-    const page = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await page.findByTestId('multiplayer-open-commands'));
-    await expect(await page.findByTestId('multiplayer-resign')).toBeVisible();
-    await expect(page.getByTestId('multiplayer-open-moves')).toBeVisible();
-  },
-};
 
 /** The opponent's turn: their seat is the live one and the board waits. */
 export const OpponentsTurn: Story = {

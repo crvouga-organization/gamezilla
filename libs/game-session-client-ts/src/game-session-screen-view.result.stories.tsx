@@ -1,6 +1,7 @@
 import { createSignal } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { botGameReview } from './companion-analysis-story.example';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
 import { FrameStory, onBoard } from './game-frame-board.example';
 import { FRAME_NO_PLAY } from './game-frame-empty';
@@ -63,6 +64,20 @@ export const BotOpponent: Story = {
         row.you ? row : { ...row, name: BOT.plainName, holder: BOT.holder }
       ),
     },
+  },
+};
+
+/** The companion has read the whole bot game: the result carries what it made of the play. */
+export const BotGameReviewed: Story = {
+  render: BotOpponent.render,
+  args: { ...BotOpponent.args, companionReview: botGameReview(WON_MOVES) },
+  play: async ({ canvasElement }) => {
+    const dialog = await within(canvasElement).findByRole('dialog', {
+      name: 'Game over',
+    });
+    await expect(
+      await within(dialog).findByText(/You held the middle column/)
+    ).toBeVisible();
   },
 };
 

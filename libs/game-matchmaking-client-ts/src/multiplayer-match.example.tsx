@@ -44,7 +44,6 @@ import { useMultiplayerGameView } from './use-multiplayer-game-view';
 import { useMultiplayerPrivateSetup } from './use-multiplayer-private-setup';
 import { useOwnBoard } from './use-own-board';
 
-/** Every story opens at this moment, Tuesday 14 November 2023, 22:13 UTC. */
 export const STORY_NOW = 1_700_000_000_000;
 
 const PEOPLE = [AVERY, JORDAN, MORGAN, ROBIN, SAM, CASEY, PLAYBOT];
@@ -75,7 +74,6 @@ function unused(): never {
   throw new Error('This story never calls the sync engine');
 }
 
-/** Only the players' profiles are on this device. */
 function storyEngine(online: boolean): SyncEngine {
   const status = { ...INITIAL_SYNC_STATUS, online };
   const engine: SyncEngine = {
@@ -154,7 +152,6 @@ const BASE: MultiplayerGame = {
 
 export const MID_GAME = [3, 3, 4, 2, 2, 4];
 
-/** Avery (Red) against Jordan (Yellow), five minutes each, after these drops. */
 export function matchAfter(
   moves: readonly number[],
   over: Partial<MultiplayerGame> = {}
@@ -169,7 +166,6 @@ export function matchAfter(
   };
 }
 
-/** The same match once it ended. */
 export function finishedMatch(
   outcome: Exclude<MultiplayerGame['outcome'], 'ongoing'>,
   reason: string,
@@ -178,7 +174,6 @@ export function finishedMatch(
   return { ...matchAfter(MID_GAME), ...over, outcome, reason, turn: '' };
 }
 
-/** Four people around a Hearts table; it is Jordan's turn to lead. */
 export function heartsMatch(
   over: Partial<MultiplayerGame> = {}
 ): MultiplayerGame {
@@ -199,14 +194,12 @@ export function heartsMatch(
   };
 }
 
-/** Battleship while both fleets are placed; `ready` lists who has chosen. */
 export function setupMatch(ready: string): MultiplayerGame {
   return { ...BASE, fen: FLEET_START, setup_ready: ready };
 }
 
 export type LiveMatchArgs = {
   readonly game: MultiplayerGame;
-  /** Whose device this is: a seat of the match, or someone watching it. */
   readonly me: string;
   readonly online: boolean;
 };
@@ -330,7 +323,6 @@ function LiveMatchScreen(props: { readonly match: LiveMatchArgs }) {
   );
 }
 
-/** What the synced parts of matchmaking read, over the players' profiles. */
 export function MatchProviders(props: {
   readonly online?: boolean;
   readonly children: JSX.Element;
@@ -353,7 +345,6 @@ export function MatchProviders(props: {
   );
 }
 
-/** A matched game as its synced row says it stands, on one person's device. */
 export function LiveMatch(props: LiveMatchArgs): JSX.Element {
   return (
     <MatchProviders online={props.online}>

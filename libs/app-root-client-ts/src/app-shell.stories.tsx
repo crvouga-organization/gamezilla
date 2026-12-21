@@ -1,5 +1,8 @@
-import { PROFILE_CLIENT } from '@libs/profile-client-ts/sub-client';
+import { CLIENT_CONFIG_SUB } from '@libs/app-config-shared-ts/sub';
+import { AUTH_SUB } from '@libs/auth-shared-ts/sub';
+import { PERMISSIONS_SUB } from '@libs/permissions-shared-ts/sub';
 import { defineSubClient } from '@libs/sub-client-ts/client';
+import { composeSubs } from '@libs/sub-shared-ts/compose';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import {
   createInMemoryNetworkStatePort,
@@ -8,7 +11,6 @@ import {
 import type { JSX } from '@solidjs/web';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { seedPeople } from './app-people.example';
 import { AppStory, type AppStoryProps } from './app-story.example';
 import { ProductApp } from './product-app';
 
@@ -23,27 +25,33 @@ const WITH_BROKEN_SCREEN = [
     name: 'broken-screen',
     routes: [{ path: '/broken', component: BrokenScreen }],
   }),
-  PROFILE_CLIENT,
 ];
 
-function signedInAt(app: Partial<AppStoryProps>): () => JSX.Element {
+const SHELL_APP = composeSubs([AUTH_SUB, CLIENT_CONFIG_SUB, PERMISSIONS_SUB]);
+
+function shellAt(
+  path: string,
+  shell: Partial<Pick<AppStoryProps, 'env' | 'subs' | 'host'>> = {}
+): () => JSX.Element {
   return () => (
     <AppStory
-      path="/more"
-      signedIn
-      data={[seedPeople]}
-      subs={[PROFILE_CLIENT]}
-      {...app}
+      path={path}
+      app={SHELL_APP}
+      subs={shell.subs ?? []}
+      env={shell.env}
+      host={shell.host}
     />
   );
 }
+
+const withShortcuts = shellAt('/more', { host: { manageShortcutScope: true } });
 
 const meta = {
   id: 'screens-app-shell',
   title: 'Screens/App/Shell',
   component: ProductApp,
   parameters: { liveAudio: true },
-  render: signedInAt({}),
+  render: shellAt('/more'),
 } satisfies Meta<typeof ProductApp>;
 export default meta;
 type Story = StoryObj<typeof ProductApp>;
@@ -51,92 +59,87 @@ type Story = StoryObj<typeof ProductApp>;
 /** Settings, in the shell the whole product shares. */
 export const Settings: Story = {
   play: async ({ canvasElement }) => {
-    await expect(
-      await within(canvasElement).findByText('Billing', undefined, LOADED)
-    ).toBeVisible();
+    const canvas = within(canvasElement);
+    const shown = await canvas.findByText('Billing', undefined, LOADED);
+    await expect(shown).toBeVisible();
   },
-};
-
-/** Edit profile opens over the profile tab, with every part to change. */
-export const EditProfile: Story = {
-  render: signedInAt({ path: '/profile/edit' }),
 };
 
 /** A page that is not a tab, such as the privacy policy, in the same shell. */
 export const PrivacyPolicy: Story = {
-  render: signedInAt({ path: '/privacy' }),
+  render: shellAt('/privacy'),
 };
 
 /** The data saved on this device could not be opened. */
 export const SavedDataFailed: Story = {
-  render: signedInAt({
-    path: '/',
+  render: shellAt('/', {
     env: () => ({
       openSqlClient: () =>
         Promise.reject(new Error('SQLITE_CORRUPT: disk image is malformed')),
     }),
   }),
   play: async ({ canvasElement }) => {
-    await expect(
-      await within(canvasElement).findByText(
-        'Couldn’t open your saved data',
-        undefined,
-        LOADED
-      )
-    ).toBeVisible();
+    const canvas = within(canvasElement);
+    const shown = await canvas.findByText(
+      'Couldn’t open your saved data',
+      undefined,
+      LOADED
+    );
+    await expect(shown).toBeVisible();
   },
 };
 
 /** A screen crashed, and the person can try again or leave it. */
 export const ScreenCrashed: Story = {
-  render: signedInAt({ path: '/broken', subs: WITH_BROKEN_SCREEN }),
+  render: shellAt('/broken', { subs: WITH_BROKEN_SCREEN }),
   play: async ({ canvasElement }) => {
-    await expect(
-      await within(canvasElement).findByRole(
-        'button',
-        { name: 'Try again' },
-        LOADED
-      )
-    ).toBeVisible();
+    const canvas = within(canvasElement);
+    const shown = await canvas.findByRole(
+      'button',
+      { name: 'Try again' },
+      LOADED
+    );
+    await expect(shown).toBeVisible();
   },
 };
 
 /** The device is offline: the shell says so, and Connection explains it. */
 export const DeviceOffline: Story = {
-  render: signedInAt({
-    path: '/more/troubleshooting',
-    env: () => ({ network: createInMemoryNetworkStatePort(networkStateNone()) }),
+  render: shellAt('/more/troubleshooting', {
+    env: () => ({
+      network: createInMemoryNetworkStatePort(networkStateNone()),
+    }),
   }),
   play: async ({ canvasElement }) => {
-    await expect(
-      await within(canvasElement).findByText(
-        'This device is offline',
-        undefined,
-        LOADED
-      )
-    ).toBeVisible();
+    const canvas = within(canvasElement);
+    const shown = await canvas.findByText(
+      'This device is offline',
+      undefined,
+      LOADED
+    );
+    await expect(shown).toBeVisible();
   },
 };
 
 /** The command palette finds any screen or task by name. */
 export const CommandPalette: Story = {
-  render: signedInAt({ host: { manageShortcutScope: true } }),
+  render: withShortcuts,
   play: async (context) => {
     await Settings.play?.(context);
     await userEvent.keyboard('{Control>}k{/Control}');
-    await expect(
-      await within(document.body).findByTestId(
-        Handles.commandPaletteInput,
-        undefined,
-        LOADED
-      )
-    ).toBeVisible();
+    const canvas = within(document.body);
+    const shown = await canvas.findByTestId(
+      Handles.commandPaletteInput,
+      undefined,
+      LOADED
+    );
+    await expect(shown).toBeVisible();
   },
 };
 
 /** The performance monitor floats over any screen until it is hidden. */
 export const PerformanceMonitor: Story = {
-  render: CommandPalette.render,
+  render: withShortcuts,
   play: async (context) => {
     await CommandPalette.play?.(context);
     const page = within(document.body);
@@ -144,13 +147,13 @@ export const PerformanceMonitor: Story = {
       page.getByTestId(Handles.commandPaletteInput),
       'performance monitor'
     );
-    await userEvent.click(await page.findByText('Show performance monitor'));
-    await expect(
-      await page.findByRole(
-        'button',
-        { name: 'Hide performance monitor' },
-        LOADED
-      )
-    ).toBeVisible();
+    const target = await page.findByText('Show performance monitor');
+    await userEvent.click(target);
+    const shown = await page.findByRole(
+      'button',
+      { name: 'Hide performance monitor' },
+      LOADED
+    );
+    await expect(shown).toBeVisible();
   },
 };

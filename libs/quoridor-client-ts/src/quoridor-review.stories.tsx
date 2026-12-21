@@ -39,6 +39,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const NORTH_MISSED_THE_WALL = 'e2 d9 e3 d8 e4 d7 e5 d6 e6 d5 e7 d4 e8 d3 e9';
+const BOTH_MISSED = 'e2 d9 e3 d8 e4 d7 e5 d6 e6 d5 e7 d4 e8 d3 e7 d4 e8 d5 e9';
 const SOUTH_WALLED_THEN_WON =
   'd4h e6h f1 d9 g1 c9 g2 b9 g3 a9 g4 b9 g5 a9 g6 b9 g7 a9 g8 b9 g9';
 
@@ -88,6 +89,25 @@ export const RetryMissedMoves: Story = {
     await expect(
       dialog.getByRole('button', { name: 'Try again' })
     ).toBeVisible();
+  },
+};
+
+/** Three missed turns in one game: which one is open, with the previous and next beside it. */
+export const StepThroughMissedMoves: Story = {
+  ...finished(BOTH_MISSED),
+  play: async ({ canvasElement }) => {
+    const dialog = await openReview(canvasElement, {
+      testId: 'game-session-board-tactics',
+      name: 'Retry missed moves',
+    });
+    await expect(dialog.getByText('1 of 3')).toBeVisible();
+    await userEvent.click(
+      dialog.getByRole('button', { name: 'Next position' })
+    );
+    await expect(dialog.getByText('2 of 3')).toBeVisible();
+    await expect(
+      dialog.getByRole('button', { name: 'Previous position' })
+    ).toBeEnabled();
   },
 };
 

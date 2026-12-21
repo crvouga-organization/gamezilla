@@ -74,7 +74,9 @@ function Dashboard(props: {
 export const Populated: Story = {
   render: (args) => (
     <Dashboard
-      activity={<ProfileMatchActivityView {...args} />}
+      activity={
+        <ProfileMatchActivityView state={args.state} onRetry={args.onRetry} />
+      }
       identity={{
         ...STORY_IDENTITY,
         username: markWritten('username', 'mika'),
@@ -128,7 +130,9 @@ export const FirstVisit: Story = {
   args: { state: EMPTY_ACTIVITY },
   render: (args) => (
     <Dashboard
-      activity={<ProfileMatchActivityView {...args} />}
+      activity={
+        <ProfileMatchActivityView state={args.state} onRetry={args.onRetry} />
+      }
       identity={{
         ...STORY_IDENTITY,
         username: markWritten('username', 'crvouga'),

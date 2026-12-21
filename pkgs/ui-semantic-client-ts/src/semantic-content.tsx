@@ -1,7 +1,7 @@
-import { PlacedHeading } from '@pkgs/ui-root-client-ts/heading';
 import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
 import { Collapsible } from '@pkgs/ui-root-client-ts/collapsible';
 import { DisclosureCard } from '@pkgs/ui-root-client-ts/disclosure-card';
+import { PlacedHeading } from '@pkgs/ui-root-client-ts/heading';
 import { Code, P, SwapText, Text } from '@pkgs/ui-root-client-ts/text';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';

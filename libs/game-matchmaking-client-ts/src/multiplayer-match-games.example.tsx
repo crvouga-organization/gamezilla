@@ -2,13 +2,8 @@ import {
   CONNECT_FOUR_PRESENTATION,
   CONNECT_FOUR_RULES,
 } from '@libs/game-session-client-ts/connect-four-story-game.example';
+import { StoryRoundTable } from '@libs/game-session-client-ts/game-session-round-table.example';
 import { StorySetupBoard } from '@libs/game-session-client-ts/game-session-setup-board.example';
-import {
-  CardTable,
-  type CardTableHandCard,
-  type CardTablePosition,
-} from '@pkgs/game-board-ui-client-ts/card-table';
-import { useParticipant } from '@pkgs/game-ui-client-ts/participants';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import {
   boardOnly,
@@ -16,10 +11,7 @@ import {
   standardSeats,
   standingsFromWinner,
 } from '@pkgs/turn-game-shared-ts/game-frame';
-import type {
-  GameBoardProps,
-  GamePresentation,
-} from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
 import {
   createTurnGames,
   GAME_SIDES,
@@ -27,9 +19,7 @@ import {
   type GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
-import { createMemo } from 'solid-js';
 
-/** Battleship before its first shot: both fleets are still being placed. */
 export const FLEET_START = 'battleship:start';
 const FLEET_SIZE = 7;
 
@@ -79,15 +69,7 @@ const FLEET_PRESENTATION: GamePresentation<JSX.Element> = {
   },
 };
 
-/** Hearts part-way through a round, with black to lead the next trick. */
 export const HEARTS_ROUND = 'hearts:round-3';
-
-const PLACES: Readonly<Record<GameSide, CardTablePosition>> = {
-  white: 'bottom',
-  black: 'left',
-  red: 'top',
-  blue: 'right',
-};
 
 const POINTS: Readonly<Record<GameSide, string>> = {
   white: '12',
@@ -103,47 +85,7 @@ const SEATS: Readonly<Record<GameSide, string>> = {
   blue: 'East',
 };
 
-const HAND: readonly CardTableHandCard[] = (
-  [
-    { id: '2C', rank: '2', suit: 'clubs', label: 'Two of clubs' },
-    { id: 'QS', rank: 'Q', suit: 'spades', label: 'Queen of spades' },
-    { id: 'KH', rank: 'K', suit: 'hearts', label: 'King of hearts' },
-  ] as const
-).map((card) => ({
-  ...card,
-  suitName: card.suit,
-  enabled: false,
-  selected: null,
-}));
-
-function HeartsTable(props: GameBoardProps): JSX.Element {
-  const player = useParticipant();
-  const hand = createMemo(() => (props.hand === null ? [] : HAND));
-  return (
-    <CardTable
-      label="Card table"
-      testId={props.testId}
-      center=""
-      trick
-      hand={hand()}
-      handLabel="Your hand"
-      cardTestId={(id) => `${props.testId}-card-${id}`}
-      onCard={() => undefined}
-      seats={GAME_SIDES.map((side) => {
-        const seated = player?.(side);
-        return {
-          position: PLACES[side],
-          name: seated?.name ?? SEATS[side],
-          facts: ['3 cards'],
-          active: side === 'black',
-          played: null,
-          testId: `${props.testId}-${side}`,
-          player: seated?.content,
-        };
-      })}
-    />
-  );
-}
+const TableCentre = (): JSX.Element => <StoryRoundTable moves={[]} />;
 
 const HEARTS_RULES: GameRules = {
   id: games.hearts,
@@ -161,7 +103,7 @@ const HEARTS_PRESENTATION: GamePresentation<JSX.Element> = {
   id: games.hearts,
   name: () => 'Hearts',
   canFlip: false,
-  Board: HeartsTable,
+  Board: TableCentre,
   sideLabel: (side) => SEATS[side],
   endingDescription: () => undefined,
   endingLabel: String,
@@ -169,14 +111,13 @@ const HEARTS_PRESENTATION: GamePresentation<JSX.Element> = {
   frame: {
     drawOffers: true,
     players: fixedPlayers(4),
-    playfield: 'card-table',
     options: [],
     seats: {
       stat: (_position, side) => ({ label: 'Points', value: POINTS[side] }),
       facts: () => ['3 cards'],
       out: () => false,
     },
-    createBoard: boardOnly(HeartsTable),
+    createBoard: boardOnly(TableCentre),
     turnStatus: (_position, _viewer, _committed, nameOf) =>
       `${nameOf('black') ?? SEATS.black} leads the next trick.`,
     result: (_position, winner) => ({

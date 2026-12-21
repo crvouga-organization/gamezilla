@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FrameStory } from './game-frame-board.example';
 import { FRAME_NO_PLAY } from './game-frame-empty';
 import {
+  BOT_SEAT,
   FRAME_CONFIGURING as CONFIGURING,
   HOST_CHOICES,
   HOST_OPTIONS,
@@ -21,6 +22,7 @@ import {
   setupSeat,
 } from './game-frame-story.example';
 import { PlayFriendScreenView } from './play-friend-screen-view';
+import { inputWithin } from './story-field.example';
 
 const SCORING: GameOptionGroup = {
   kind: 'choice',
@@ -35,7 +37,7 @@ const SCORING: GameOptionGroup = {
   encode: (value) => `scoring:${value}`,
 };
 const FALLING: GameOptionGroup = {
-  ...SCORING,
+  kind: 'choice',
   id: 'arena',
   label: () => 'Board',
   default: 'classic',
@@ -101,11 +103,9 @@ export const ClockInvalid: Story = {
   play: async ({ canvasElement }) => {
     const page = pageOf(canvasElement);
     await press(canvasElement, 'game-session-options');
-    const [minutes] = await within(
-      await page.findByTestId('game-session-setup-clock')
-    ).findAllByRole('textbox');
-    if (minutes === undefined) throw new Error('No field for the minutes');
-    await userEvent.clear(minutes);
+    await userEvent.clear(
+      inputWithin(await page.findByTestId('game-session-minutes'))
+    );
     await expect(
       await page.findByText('Check the clock settings below.')
     ).toBeVisible();
@@ -144,7 +144,9 @@ export const FindPlayer: Story = {
   play: async ({ canvasElement }) => {
     await press(canvasElement, 'game-session-black-choices');
     await userEvent.type(
-      await pageOf(canvasElement).findByTestId('game-session-black-search'),
+      inputWithin(
+        await pageOf(canvasElement).findByTestId('game-session-black-search')
+      ),
       'mor'
     );
     await expect(
@@ -159,7 +161,9 @@ export const FindPlayerEmpty: Story = {
   play: async ({ canvasElement }) => {
     await press(canvasElement, 'game-session-black-choices');
     await userEvent.type(
-      await pageOf(canvasElement).findByTestId('game-session-black-search'),
+      inputWithin(
+        await pageOf(canvasElement).findByTestId('game-session-black-search')
+      ),
       'zoe'
     );
     await expect(
@@ -190,6 +194,17 @@ export const UnequalTimes: Story = {
         { choices: HOST_CHOICES }
       ),
     ]),
+  },
+};
+
+/** A bot fills the other seat at a friend's table, and the host may leave their own. */
+export const BotAtFriendTable: Story = {
+  args: { setup: setup([HOST_SEAT, BOT_SEAT]) },
+  play: async ({ canvasElement }) => {
+    await press(canvasElement, 'game-session-white-choices');
+    await expect(
+      await pageOf(canvasElement).findByTestId('game-session-white-release')
+    ).toBeVisible();
   },
 };
 

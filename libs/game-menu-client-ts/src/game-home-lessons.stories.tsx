@@ -2,13 +2,13 @@ import type { ClassroomProgress } from '@libs/how-to-play-client-ts/classroom';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { GameHomeScreenView } from './game-home-screen-view';
 import {
   GameHowToPlay,
   type StoryGame,
   savedProgress,
-} from './game-home-how-to-play.example';
-import { GameHomeScreenView } from './game-home-screen-view';
-import { storyGame } from './game-menu-catalog.example';
+  storyGame,
+} from './game-menu-catalog.example';
 
 const meta = {
   id: 'screens-game-home-lessons',
@@ -91,7 +91,9 @@ export const ResetProgressAsks: Story = {
     await expect(
       await page.findByTestId('practice-reset-confirm')
     ).toBeVisible();
-    await expect(page.getByText('Reset Quoridor progress?')).toBeVisible();
+    await expect(
+      page.getByText('Reset Classic Quoridor progress?')
+    ).toBeVisible();
   },
 };
 

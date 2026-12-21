@@ -16,10 +16,10 @@ type Story = StoryObj<typeof meta>;
 /** The profile names the rooms friends are in right now, each with Join. */
 export const TwoRooms: Story = {
   play: async ({ canvasElement }) => {
-    await expect(
-      await within(canvasElement).findByText('Friday game night', undefined, {
-        timeout: 15_000,
-      })
-    ).toBeVisible();
+    const canvas = within(canvasElement);
+    const shown = await canvas.findByText('Friday game night', undefined, {
+      timeout: 15_000,
+    });
+    await expect(shown).toBeVisible();
   },
 };

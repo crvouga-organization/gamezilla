@@ -1,3 +1,6 @@
+import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
+import { AuthModalsProvider } from '@libs/auth-client-ts/auth-modals-provider';
+import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
 import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
 import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
 import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
@@ -17,6 +20,7 @@ import { useContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages'
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
+import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
 import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
 import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
 import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
@@ -29,9 +33,10 @@ import {
   COUNTING,
   COUNTING_CLIENT,
   COUNTING_CONTENT,
-  countingLibrary,
 } from './content-story-counting.example';
+import { countingLibrary } from './content-story-editions.example';
 import {
+  STORY_ME,
   type StoryTables,
   storyAccount,
   storyEngine,
@@ -42,7 +47,6 @@ type StoryLibrary = {
   readonly play: AttemptLibrary;
 };
 
-/** Answers a write: nothing for saved, or why it was refused. */
 export type StoryWrite = (
   name: string,
   args: unknown,
@@ -58,7 +62,6 @@ export type StoryPuzzleGameProps = {
   readonly client?: PuzzleContentClient | undefined;
   readonly kv?: Kv | undefined;
   readonly write?: StoryWrite | undefined;
-  /** More of what the device holds, or is still reading. */
   readonly tables?: StoryTables | undefined;
   readonly open?: ((subject: ContentSubject) => void) | undefined;
   readonly children: () => JSX.Element;
@@ -141,7 +144,52 @@ function PuzzleGameState(
   );
 }
 
-/** The device a story runs on: its account, what it holds, and its writes. */
+type StoryLogger = Parameters<typeof LoggerProvider>[0]['value'];
+
+const quietLogger: StoryLogger = {
+  debug: () => undefined,
+  info: () => undefined,
+  warn: () => undefined,
+  error: () => undefined,
+  child: () => quietLogger,
+};
+
+type AuthPort = Parameters<typeof AuthClientProvider>[0]['port'];
+
+function storyAuth(): AuthPort {
+  const snapshot = {
+    session: {
+      externalUserId: STORY_ME,
+      accountId: STORY_ME,
+      email: null,
+      expiresAt: null,
+      authenticatedAt: new Date(0),
+    },
+    isHydrated: true,
+    error: null,
+  };
+  const done = async () => undefined;
+  return {
+    provider: 'story',
+    session: {
+      getSnapshot: () => snapshot,
+      subscribe: () => () => undefined,
+      refresh: done,
+    },
+    signIn: done,
+    requestEmailLink: done,
+    signInWithEmailLink: done,
+    signOut: done,
+    signOutEverywhere: done,
+    listIdentities: async () => [],
+    prepareLink: done,
+    linkProvider: done,
+    unlinkProvider: async () => [],
+    createSeparateAccount: done,
+    getFreshToken: async () => null,
+  };
+}
+
 export function StoryDevice(props: {
   readonly tables: StoryTables;
   readonly kv?: Kv | undefined;
@@ -153,26 +201,33 @@ export function StoryDevice(props: {
     untrack(() => props.writes) ?? storyWrites(undefined, () => undefined);
   let id = 0;
   return (
-    <ModerationProvider rules={shippedModerationRules()}>
-      <SyncEngineProvider value={engine}>
-        <SecureStorageStoreProvider value={storyAccount()}>
-          <KvProvider value={untrack(() => props.kv) ?? new KvImplInMemory()}>
-            <MutationClientContext value={writes}>
-              <IdProvider
-                createId={() => `story-id-${++id}`}
-                random={() => 0.5}
-              >
-                {props.children}
-              </IdProvider>
-            </MutationClientContext>
-          </KvProvider>
-        </SecureStorageStoreProvider>
-      </SyncEngineProvider>
-    </ModerationProvider>
+    <LoggerProvider value={quietLogger}>
+      <ConfigServiceProvider value={{ getApiUrl: () => '' }}>
+        <ModerationProvider rules={shippedModerationRules()}>
+          <SyncEngineProvider value={engine}>
+            <AuthClientProvider port={storyAuth()}>
+              <SecureStorageStoreProvider value={storyAccount()}>
+                <KvProvider
+                  value={untrack(() => props.kv) ?? new KvImplInMemory()}
+                >
+                  <MutationClientContext value={writes}>
+                    <IdProvider
+                      createId={() => `story-id-${++id}`}
+                      random={() => 0.5}
+                    >
+                      <AuthModalsProvider>{props.children}</AuthModalsProvider>
+                    </IdProvider>
+                  </MutationClientContext>
+                </KvProvider>
+              </SecureStorageStoreProvider>
+            </AuthClientProvider>
+          </SyncEngineProvider>
+        </ModerationProvider>
+      </ConfigServiceProvider>
+    </LoggerProvider>
   );
 }
 
-/** One screen of the counting game over what this device has saved. */
 export function StoryPuzzleGame(props: StoryPuzzleGameProps): JSX.Element {
   const [library, setLibrary] = createSignal<StoryLibrary>(
     untrack(() => ({

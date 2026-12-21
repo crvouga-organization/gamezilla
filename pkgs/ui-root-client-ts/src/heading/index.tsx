@@ -168,11 +168,7 @@ const underPlaceTitle: Accessor<OutlineLevel> = () => 2;
 const OutlineLevelContext =
   createContext<Accessor<OutlineLevel>>(underPlaceTitle);
 
-/**
- * The level of a heading here. A screen's title is level 1, so the headings
- * right under it are 2; a dialog's title is 2 and its sections are 3.
- */
-export function useOutlineLevel(): Accessor<OutlineLevel> {
+function useOutlineLevel(): Accessor<OutlineLevel> {
   return useContext(OutlineLevelContext);
 }
 

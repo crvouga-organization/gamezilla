@@ -1,12 +1,8 @@
-import {
-  MY_SPACE,
-  seedOpenSession,
-  seedPeople,
-  seedSpace,
-} from '@libs/app-root-client-ts/app-people.example';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { expect, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { seedPeople } from './example-people.example';
+import { MY_SPACE, seedOpenSession, seedSpace } from './example-spaces.example';
 import { ReturnToSpace } from './return-to-space';
 import { spacesApp } from './space-app-story.example';
 
@@ -24,16 +20,18 @@ type Story = StoryObj<typeof meta>;
 export const OnTheProfile: Story = {
   render: spacesApp({
     path: '/profile',
-    data: [seedPeople, seedSpace(MY_SPACE), seedOpenSession(MY_SPACE)],
-    rooms: [{ space: MY_SPACE }],
+    synced: [seedPeople, seedSpace(MY_SPACE), seedOpenSession(MY_SPACE)],
+    running: [MY_SPACE],
   }),
   play: async ({ canvasElement, args }) => {
-    await expect(
-      await within(canvasElement).findByTestId(
-        Handles.spaceMiniplayerOpen(args.spaceId),
-        undefined,
-        { timeout: 15_000 }
-      )
-    ).toBeVisible();
+    const canvas = within(canvasElement);
+    const shown = await canvas.findByTestId(
+      Handles.spaceMiniplayerOpen(args.spaceId),
+      undefined,
+      {
+        timeout: 15_000,
+      }
+    );
+    await expect(shown).toBeVisible();
   },
 };

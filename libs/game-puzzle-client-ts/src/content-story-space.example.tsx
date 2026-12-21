@@ -16,7 +16,6 @@ import { STORY_ME, type StoryTables } from './content-story-engine.example';
 const SPACE = 'story-space';
 const HOST = '0d000000-0000-4000-8000-00000000000d';
 
-/** What this device knows of the space: who hosts it, or null while reading. */
 export function spaceTables(role: 'host' | 'guest' | 'unknown'): StoryTables {
   return {
     spaces: () =>
@@ -38,12 +37,17 @@ export function spaceTables(role: 'host' | 'guest' | 'unknown'): StoryTables {
 
 type SpaceRoom = SpaceOpenRoomEntry['room'];
 
-/** A value in the room that nobody changes while the story is open. */
 function still<T>(value: T) {
   return { read: () => value, watch: () => () => undefined };
 }
 
 type RoomState = ReturnType<SpaceRoom['state']['read']>;
+
+function isSpaceRoom(room: object): room is SpaceRoom {
+  return ['state', 'status', 'history', 'roster', 'command'].every(
+    (part) => part in room
+  );
+}
 
 function storyRoom(state: RoomState): SpaceRoom {
   const status = {
@@ -54,7 +58,7 @@ function storyRoom(state: RoomState): SpaceRoom {
     closed: false,
     lastError: null,
   };
-  return {
+  const room = {
     state: still(state),
     status: still(status),
     history: still([]),
@@ -65,6 +69,8 @@ function storyRoom(state: RoomState): SpaceRoom {
       wait: async () => ({ kind: 'committed', entries: [], throughSeq: 0 }),
     }),
   };
+  if (!isSpaceRoom(room)) throw new Error('The story room is incomplete');
+  return room;
 }
 
 function OpenRoom(props: { readonly room: SpaceRoom }): JSX.Element {
@@ -80,10 +86,8 @@ function OpenRoom(props: { readonly room: SpaceRoom }): JSX.Element {
   return null;
 }
 
-/** The person is in a space, where the host may have a puzzle open. */
 export function StorySpace(props: {
   readonly watched?: WatchedContentAttempt | null | undefined;
-  /** Whatever else the space's room holds. */
   readonly state?: RoomState | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {

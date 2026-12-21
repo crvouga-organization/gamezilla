@@ -52,7 +52,6 @@ const SETUP = STORY_PLIES[0]?.before ?? '';
 
 type Move = { readonly label: string; readonly to: string };
 
-/** Every move the story boards allow: the mating line, and a mistake or two. */
 const MOVES: Readonly<Record<string, Readonly<Record<string, Move>>>> = {
   [SETUP]: { g7g6: { label: 'g6', to: STORY_LINE.start } },
   [STORY_LINE.start]: {
@@ -140,7 +139,6 @@ const PRESENTATION: GamePresentation<JSX.Element> = {
   },
 };
 
-/** The diagram, with its legal moves as commands under it. */
 function StoryMoveBoard(props: PuzzleBoardProps): JSX.Element {
   const moves = () =>
     props.mode === 'play' && props.interactive
@@ -203,7 +201,6 @@ const puzzleRow = (
   deleted_at: null,
 });
 
-/** Three puzzles from one game, each starting later in its mating line. */
 export const STORY_PUZZLES = [
   puzzleRow('trap', SETUP, 'g7g6 f3e5 g4d1 c4f7 e8e7 c3d5', [
     'mate',
@@ -219,7 +216,6 @@ export const STORY_PUZZLES = [
 const [TRAP] = STORY_PUZZLES;
 const FRIEND = '0e000000-0000-4000-8000-00000000000e';
 
-/** The host partway through the first puzzle, with two moves suggested. */
 export const STORY_HOST_SOLVING = {
   ...PuzzlePlayAttr.puzzleId(TRAP.id),
   ...PuzzlePlayAttr.driverIdentity('0d000000-0000-4000-8000-00000000000d'),
@@ -239,7 +235,6 @@ export const STORY_HOST_SOLVING = {
 
 export type StoryPuzzleRow = (typeof STORY_PUZZLES)[number];
 
-/** These puzzles, played and rated on this device a few days ago. */
 export function trainingTables(
   played: readonly StoryPuzzleRow[] = STORY_PUZZLES
 ): StoryTables {
@@ -265,7 +260,6 @@ export function trainingTables(
   };
 }
 
-/** The puzzle as a run plays it: the setup move made, the solver to move. */
 function sprintPuzzle(row: StoryPuzzleRow): SprintPuzzle {
   const line = row.moves.split(' ');
   const setup = setupPuzzle({ rules, puzzles }, row.fen, line);
@@ -303,7 +297,6 @@ const BEST = {
   survival: asKeyword('puzzles.training/survival-v1'),
 };
 
-/** A device that keeps earlier runs of this mode, newest first, and a best. */
 export function trainingKv(
   mode: SprintMode,
   runs: readonly StoredRun[],
@@ -326,13 +319,11 @@ export function trainingKv(
   return kv;
 }
 
-/** A device whose storage cannot be read or written. */
 export function brokenKv(): Kv {
   const fail = () => Promise.reject(new Error('Storage unavailable'));
   return { get: fail, put: fail, zap: fail, tx: fail };
 }
 
-/** A puzzle screen of this game, in a space the person hosts or visits. */
 export function StoryPuzzleTraining(props: {
   readonly tables?: StoryTables | undefined;
   readonly kv?: Kv | undefined;

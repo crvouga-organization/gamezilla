@@ -1,18 +1,15 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { seedFriends } from './example-friendships.example';
+import { AVERY, JORDAN, MORGAN, seedPeople } from './example-people.example';
 import {
-  AVERY,
   type ExampleSpace,
   GAME_NIGHT,
-  JORDAN,
-  MORGAN,
   MY_SPACE,
-  seedFriends,
   seedOpenSession,
-  seedPeople,
   seedSpace,
-} from '@libs/app-root-client-ts/app-people.example';
+} from './example-spaces.example';
 import { spacesApp } from './space-app-story.example';
 import { SpaceDetailScreen } from './space-detail-screen';
 
@@ -24,13 +21,13 @@ const JOINED: ExampleSpace = { ...GAME_NIGHT, guests: [MORGAN, AVERY] };
 function inSpace(space: ExampleSpace, roomAnswers = true) {
   return spacesApp({
     path: `/space/${space.id}`,
-    data: [
+    synced: [
       seedPeople,
       seedFriends(JORDAN, MORGAN),
       seedSpace(space),
       seedOpenSession(space),
     ],
-    rooms: roomAnswers ? [{ space }] : [],
+    running: roomAnswers ? [space] : [],
   });
 }
 
@@ -47,13 +44,13 @@ type Story = StoryObj<typeof meta>;
 /** The host's own space, open and ready for a game to be picked. */
 export const HostPicksAGame: Story = {
   play: async ({ canvasElement }) => {
-    await expect(
-      await within(canvasElement).findByTestId(
-        Handles.spaceActive,
-        undefined,
-        LOADED
-      )
-    ).toBeVisible();
+    const canvas = within(canvasElement);
+    const shown = await canvas.findByTestId(
+      Handles.spaceActive,
+      undefined,
+      LOADED
+    );
+    await expect(shown).toBeVisible();
   },
 };
 
@@ -66,9 +63,12 @@ export const OpeningTheRoom: Story = {
 export const Settings: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByTestId(Handles.spaceSettings, undefined, LOADED)
+    const target = await canvas.findByTestId(
+      Handles.spaceSettings,
+      undefined,
+      LOADED
     );
+    await userEvent.click(target);
   },
 };
 
@@ -76,8 +76,11 @@ export const Settings: Story = {
 export const People: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByTestId(Handles.spaceMembersButton, undefined, LOADED)
+    const target = await canvas.findByTestId(
+      Handles.spaceMembersButton,
+      undefined,
+      LOADED
     );
+    await userEvent.click(target);
   },
 };

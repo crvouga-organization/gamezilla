@@ -9,6 +9,7 @@ import {
   WideBoardAnalysisStory,
 } from './companion-analysis-story.example';
 import { CompanionReviewPanel } from './companion-review-view';
+import { inputWithin } from './story-field.example';
 
 const meta = {
   id: 'screens-history-review',
@@ -37,7 +38,6 @@ type Story = StoryObj<Omit<typeof meta, 'component'>>;
 const pageOf = (canvasElement: HTMLElement) =>
   within(canvasElement.ownerDocument.body);
 
-/** Presses each control in turn, on the screen or in the dialog over it. */
 async function press(canvasElement: HTMLElement, ...testIds: string[]) {
   const page = pageOf(canvasElement);
   for (const testId of testIds)
@@ -46,7 +46,6 @@ async function press(canvasElement: HTMLElement, ...testIds: string[]) {
 
 const OPEN = 'companion-analysis-open';
 
-/** Plays moves from the list of legal moves, as someone without the board would. */
 async function playMoves(canvasElement: HTMLElement, labels: string[]) {
   const page = pageOf(canvasElement);
   for (const label of labels) {
@@ -229,7 +228,7 @@ export const SavedLinesSearchEmpty: Story = {
     const page = pageOf(canvasElement);
     await press(canvasElement, OPEN, 'companion-line-saved');
     await userEvent.type(
-      await page.findByTestId('companion-line-search'),
+      inputWithin(await page.findByTestId('companion-line-search')),
       'diagonal'
     );
     await expect(

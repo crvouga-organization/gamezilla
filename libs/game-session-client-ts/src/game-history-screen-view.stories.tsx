@@ -11,6 +11,7 @@ import {
   type HistoryData,
 } from './game-history-screen-view';
 import { ModedHistory } from './game-history-story.example';
+import { inputWithin } from './story-field.example';
 
 const NOW = 1_700_000_000_000;
 const HOUR = 3_600_000;
@@ -65,6 +66,8 @@ const RECORDS: readonly GameHistoryRow[] = [
   },
 ];
 
+const ignore = () => undefined;
+
 const meta = {
   id: 'screens-history-games',
   title: 'Screens/Space/History/Games',
@@ -81,8 +84,8 @@ const meta = {
         modeControl={args.modeControl}
         bookmarks={args.bookmarks}
         onLoadMore={args.onLoadMore}
-        onWeekly={args.onWeekly}
-        onTournaments={args.onTournaments}
+        onWeekly={args.onWeekly ?? ignore}
+        onTournaments={args.onTournaments ?? ignore}
         onPlay={args.onPlay}
         onSelect={args.onSelect}
       />
@@ -270,7 +273,7 @@ export const SearchEmpty: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(
-      await canvas.findByTestId('game-history-search'),
+      inputWithin(await canvas.findByTestId('game-history-search')),
       '@nobody_here'
     );
     await expect(await canvas.findByText('No matching games')).toBeVisible();

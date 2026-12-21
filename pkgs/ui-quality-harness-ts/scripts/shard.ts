@@ -1,9 +1,9 @@
 // @io-wall-ok clock process
+
 import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
-  buildAuditTreeInitScript,
   captureStoryFrame,
   closeWorkerPage,
   ensureFreshPage,
@@ -16,6 +16,7 @@ import {
   type ManifestScenario,
   storyIframeUrl,
 } from '@pkgs/experience-coverage-harness-ts/manifest';
+import { buildAuditTreeInitScript } from '@pkgs/experience-coverage-harness-ts/page-audit';
 import type {
   ScreenScoreRecord,
   ShardOutput,

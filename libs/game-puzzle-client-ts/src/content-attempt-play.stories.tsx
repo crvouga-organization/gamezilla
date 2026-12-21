@@ -5,21 +5,23 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ContentAttemptScreen } from './content-attempt-screen';
 import {
   attemptIdOf,
+  playedPuzzles,
+  savedPosition,
+} from './content-story-attempts.example';
+import {
   countingLibrary,
   draftCopy,
   draftDocument,
-  playedPuzzles,
-  savedPosition,
   shippedEdition,
-} from './content-story-counting.example';
+} from './content-story-editions.example';
 import { StoryPuzzleGame, type StoryWrite } from './content-story-game.example';
 
 type PlayStoryProps = {
   readonly attemptId: string;
   readonly play: AttemptLibrary;
-  readonly place?: ContentPlace;
-  readonly content?: ReturnType<typeof countingLibrary>;
-  readonly write?: StoryWrite;
+  readonly place?: ContentPlace | undefined;
+  readonly content?: ReturnType<typeof countingLibrary> | undefined;
+  readonly write?: StoryWrite | undefined;
   readonly onOpen: (subject: unknown) => void;
 };
 
@@ -57,7 +59,11 @@ const meta = {
       onOpen={args.onOpen}
     />
   ),
-  parameters: { appViewport: true, controls: { disable: true } },
+  parameters: {
+    appRouter: true,
+    appViewport: true,
+    controls: { disable: true },
+  },
   args: {
     attemptId: attemptIdOf(FIVE),
     play: playedPuzzles([{ source: FIVE, pack: PACK, counts: [0, 2] }]),
@@ -84,10 +90,12 @@ export const SolvedInPack: Story = {
       { source: FIVE, pack: PACK, counts: [0, 2, 4, 5], stars: 3 },
     ]),
   },
-  play: async ({ canvasElement }) => {
+  play: async () => {
+    const solved = within(await screen.findByRole('dialog'));
     await expect(
-      await within(canvasElement).findByTestId('content-board-next-puzzle')
+      await solved.findByTestId('content-board-next-puzzle')
     ).toBeEnabled();
+    await expect(solved.getByTestId('content-play-again')).toBeEnabled();
   },
 };
 
@@ -100,21 +108,30 @@ const FINISHED_PACK = playedPuzzles([
 /** The pack's last puzzle is solved: the way on is the next pack. */
 export const PackFinished: Story = {
   args: { play: FINISHED_PACK },
-  play: async ({ canvasElement }) => {
+  play: async () => {
+    const finished = within(await screen.findByRole('dialog'));
     await expect(
-      await within(canvasElement).findByTestId('content-next-pack')
+      await finished.findByTestId('content-next-pack')
     ).toBeEnabled();
   },
 };
 
+const slowSave = { finish: (): void => undefined };
+
 /** The confirm was closed while the new attempt was saving: it waits under the board. */
 export const RestartedWhileAway: Story = {
-  args: { write: () => new Promise((saved) => setTimeout(saved, 1500)) },
+  args: {
+    write: () =>
+      new Promise<void>((saved) => {
+        slowSave.finish = saved;
+      }),
+  },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('content-restart'));
     await userEvent.click(await screen.findByTestId('content-restart-confirm'));
     await userEvent.keyboard('{Escape}');
+    slowSave.finish();
     const open = await canvas.findByTestId(
       'content-open-restart',
       {},
@@ -135,7 +152,6 @@ export const ProgressSolvedInPack: Story = {
     await expect(
       await canvas.findByTestId('content-next-puzzle')
     ).toBeVisible();
-    await expect(canvas.getByTestId('content-play-again')).toBeVisible();
     await expect(canvas.getByTestId('content-return-pack')).toBeVisible();
   },
 };

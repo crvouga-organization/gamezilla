@@ -295,14 +295,16 @@ const SETTLED_GAME = [
   'pass;end:9,9',
 ];
 
-function settledGame(): NonNullable<StoryObj['render']> {
+const SETTLED_WITH_BONUS = [...REVIEW_ACTIONS, ...SETTLED_GAME.slice(2)];
+
+function settledGame(
+  actions: readonly string[] = SETTLED_GAME
+): NonNullable<StoryObj['render']> {
   return (_args, context) =>
     renderWordTilesTable(
       {
-        ...boardArgs(
-          WORD_TILES_RULES[2].replay(SETTLED_GAME, SETTLED_GAME.length)
-        ),
-        playedMoves: recorded(SETTLED_GAME),
+        ...boardArgs(WORD_TILES_RULES[2].replay(actions, actions.length)),
+        playedMoves: recorded(actions),
         completedReplay: true,
         lexicon: {
           status: 'ready',
@@ -345,6 +347,21 @@ export const ScoringPlays: StoryObj = {
       dialog.getByTestId('game-session-board-review-cell-g8')
     ).toHaveAttribute('data-state', 'empty');
     await expect(dialog.getByRole('button', { name: 'Next' })).toBeEnabled();
+  },
+};
+
+/** The best play used all seven tiles: the bonus is its own line in how the points add up. */
+export const SevenTileScoringPlay: StoryObj = {
+  parameters: {
+    table: {
+      ...SETTLED_TABLE.table,
+      moves: recorded(SETTLED_WITH_BONUS).map((move) => move.label),
+    } satisfies GameTableStory,
+  },
+  render: (args, context) => settledGame(SETTLED_WITH_BONUS)(args, context),
+  play: async ({ canvasElement }) => {
+    const dialog = await openScoringPlays(canvasElement);
+    await expect(dialog.getByText('All seven tiles · +50')).toBeVisible();
   },
 };
 

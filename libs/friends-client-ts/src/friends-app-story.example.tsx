@@ -1,27 +1,49 @@
-import {
-  AVERY,
-  CASEY,
-  GAME_NIGHT,
-  JORDAN,
-  MORGAN,
-  ROBIN,
-  ROBINS_SPACE,
-  SAM,
-  seedFriends,
-  seedPeople,
-  seedRequest,
-  seedSpace,
-} from '@libs/app-root-client-ts/app-people.example';
+import { CLIENT_CONFIG_SUB } from '@libs/app-config-shared-ts/sub';
 import {
   AppStory,
   type AppStoryProps,
 } from '@libs/app-root-client-ts/app-story.example';
+import { AUTH_SUB } from '@libs/auth-shared-ts/sub';
+import { FRIENDS_SUB } from '@libs/friends-shared-ts/sub';
 import { NOTIFICATIONS_CLIENT } from '@libs/notifications-client-ts/sub-client';
+import { NOTIFICATIONS_SUB } from '@libs/notifications-shared-ts/sub';
+import { PERMISSIONS_SUB } from '@libs/permissions-shared-ts/sub';
 import { PROFILE_CLIENT } from '@libs/profile-client-ts/sub-client';
+import { PROFILE_SUB } from '@libs/profile-shared-ts/sub';
 import { SEARCH_CLIENT } from '@libs/search-client-ts/sub-client';
+import {
+  seedFriends,
+  seedRequest,
+} from '@libs/spaces-client-ts/example-friendships.example';
+import {
+  AVERY,
+  CASEY,
+  JORDAN,
+  MORGAN,
+  ROBIN,
+  SAM,
+  seedPeople,
+} from '@libs/spaces-client-ts/example-people.example';
+import {
+  GAME_NIGHT,
+  ROBINS_SPACE,
+  seedSpace,
+} from '@libs/spaces-client-ts/example-spaces.example';
 import { createSpacesClient } from '@libs/spaces-client-ts/sub-client';
+import { SPACES_SUB } from '@libs/spaces-shared-ts/sub';
+import { composeSubs } from '@libs/sub-shared-ts/compose';
 import type { JSX } from '@solidjs/web';
 import { FRIENDS_CLIENT } from './sub-client';
+
+const FRIENDS_APP = composeSubs([
+  AUTH_SUB,
+  PROFILE_SUB,
+  CLIENT_CONFIG_SUB,
+  SPACES_SUB,
+  FRIENDS_SUB,
+  NOTIFICATIONS_SUB,
+  PERMISSIONS_SUB,
+]);
 
 const SUBS = [
   PROFILE_CLIENT,
@@ -40,20 +62,18 @@ const FRIENDS = [
   seedSpace(ROBINS_SPACE),
 ];
 
-/** The app where Avery has friends, two of them hosting live spaces. */
 export function friendsApp(
-  app: Partial<Pick<AppStoryProps, 'path' | 'data'>> = {}
+  shown: Partial<Pick<AppStoryProps, 'path' | 'synced'>> = {}
 ): () => JSX.Element {
   return () => (
     <AppStory
-      path="/profile/friends"
-      signedIn
-      data={FRIENDS}
+      path={shown.path ?? '/profile/friends'}
+      app={FRIENDS_APP}
+      subs={SUBS}
+      synced={shown.synced ?? FRIENDS}
       answers={{
         onlineSpaceHosts: { spaceIds: [GAME_NIGHT.id, ROBINS_SPACE.id] },
       }}
-      subs={SUBS}
-      {...app}
     />
   );
 }

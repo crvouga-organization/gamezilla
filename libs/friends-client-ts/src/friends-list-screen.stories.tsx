@@ -1,11 +1,13 @@
 import {
+  seedFriends,
+  seedRequest,
+} from '@libs/spaces-client-ts/example-friendships.example';
+import {
   AVERY,
   CASEY,
   JORDAN,
-  seedFriends,
   seedPeople,
-  seedRequest,
-} from '@libs/app-root-client-ts/app-people.example';
+} from '@libs/spaces-client-ts/example-people.example';
 import { expect, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { friendsApp } from './friends-app-story.example';
@@ -24,19 +26,21 @@ type Story = StoryObj<typeof meta>;
 /** Friends in a live room come first and can be joined from the list. */
 export const SomeFriendsPlaying: Story = {
   play: async ({ canvasElement }) => {
-    await expect(
-      await within(canvasElement).findByText(
-        'Hosting Friday game night',
-        undefined,
-        { timeout: 15_000 }
-      )
-    ).toBeVisible();
+    const canvas = within(canvasElement);
+    const shown = await canvas.findByText(
+      'Hosting Friday game night',
+      undefined,
+      {
+        timeout: 15_000,
+      }
+    );
+    await expect(shown).toBeVisible();
   },
 };
 
 /** Nobody is waiting on the person, but a request they sent is still out. */
 export const OnlySentRequests: Story = {
   render: friendsApp({
-    data: [seedPeople, seedFriends(JORDAN), seedRequest(AVERY, CASEY)],
+    synced: [seedPeople, seedFriends(JORDAN), seedRequest(AVERY, CASEY)],
   }),
 };

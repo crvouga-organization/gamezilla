@@ -19,6 +19,7 @@ import { createSignal, merge, untrack } from 'solid-js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { BattleshipBoard } from './battleship-board';
+import { battleshipPresentation } from './battleship-presentation';
 import {
   after,
   BLUE_FLEET,
@@ -27,8 +28,7 @@ import {
   RED_FLEET,
   recorded,
   VOLLEYS,
-} from './battleship-positions.example';
-import { battleshipPresentation } from './battleship-presentation';
+} from './battleship-setup-placement.example';
 import {
   aimCell,
   assertTargetViewport,

@@ -35,7 +35,6 @@ export const RIVAL_NAMES: ReadonlyMap<string, string> = new Map(
   RIVALS.map((rival) => [rival.person, rival.plainName])
 );
 
-/** Real Connect Four games; the first two and the last share a position by move 3. */
 const PLAYED = [
   { columns: [3, 2, 4, 2, 5, 2, 6], winner: 'white' },
   { columns: [4, 2, 3, 2, 5, 1, 6], winner: 'white' },
@@ -79,12 +78,10 @@ function ratedRow(index: number): GameHistoryRow {
   };
 }
 
-/** A person's rated games, newest first, with their moves, clocks and ratings. */
 export function ratedGames(count: number): readonly GameHistoryRow[] {
   return Array.from({ length: count }, (_, index) => ratedRow(index));
 }
 
-/** One game's history as its container draws it, with its own controls. */
 export function HistoryStory(props: {
   readonly history: HistoryData;
 }): JSX.Element {
@@ -95,7 +92,7 @@ export function HistoryStory(props: {
       loading={props.history.loading}
       statistics={props.history.statistics}
       records={props.history.records}
-      names={props.history.names}
+      names={props.history.names ?? RIVAL_NAMES}
       modeControl={props.history.modeControl}
       practice={props.history.practice}
       onSelect={props.history.onSelect}
@@ -127,7 +124,6 @@ function ModeHistory(props: { readonly history: HistoryData }): JSX.Element {
   );
 }
 
-/** The history of a game that is played in two modes. */
 export function ModedHistory(props: {
   readonly history: HistoryData;
 }): JSX.Element {

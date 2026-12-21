@@ -1,5 +1,4 @@
 import { ClipboardProvider } from '@pkgs/device-client-ts/solid';
-import { CellGridBoard } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
@@ -10,12 +9,11 @@ import type {
   MoveGrade,
   MoveVerdict,
 } from '@pkgs/turn-game-shared-ts/game-companion';
-import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
 import type { JSX } from '@solidjs/web';
-import { createSignal, untrack } from 'solid-js';
+import { createSignal, snapshot, untrack } from 'solid-js';
 import { notebookKey, type SavedVariation } from './analysis-notebook';
 import type { AnalysisSource } from './companion-analysis';
 import type { CompanionReview } from './companion-review-view';
@@ -34,17 +32,18 @@ import {
   GameHistoryScreenView,
 } from './game-history-screen-view';
 import {
+  type GameReplayMove,
   type GameReplayPlayer,
   GameReplayScreenView,
 } from './game-replay-screen-view';
 import { PracticeButton } from './history-practice';
 import type { GameHistoryRecord } from './use-game-records';
+import { WIDE_BOARD_GAME, WideBoardAfter } from './wide-board-story.example';
 
 const DAY = 86_400_000;
 const NOW = 1_700_000_000_000;
 const OWNER = PEOPLE.avery;
 
-/** Red wins along the bottom row; before move 3 only two discs are down. */
 export const REVIEWED_COLUMNS = [3, 2, 4, 2, 5, 2, 6];
 const GAME_ID = 'reviewed-game';
 
@@ -76,7 +75,6 @@ export const PRACTICE_RECORDS: readonly GameHistoryRecord[] = [
   gameRecord('older-game', [4, 2, 3, 2, 5, 1, 6], 9),
 ];
 
-/** Lines saved from the reviewed game's third move. */
 export function savedLine(
   actions: readonly string[],
   over: Partial<SavedVariation> = {}
@@ -104,13 +102,9 @@ export const DUE_LATER = {
 
 export type NotebookStorage =
   | 'ready'
-  /** Nothing can be read from this device. */
   | 'unreadable'
-  /** Reading works and saving does not. */
   | 'read-only'
-  /** The device never answers. */
   | 'waiting'
-  /** The device answers once and then stops answering. */
   | 'waiting-after-list';
 
 type Notebooks = Readonly<Record<string, readonly SavedVariation[]>>;
@@ -119,13 +113,14 @@ function never<T>(): Promise<T> {
   return new Promise(() => undefined);
 }
 
-/** This device's notebooks, keyed by the record each belongs to. */
 function storyKv(notebooks: Notebooks, storage: NotebookStorage): Kv {
   const memory = new KvImplInMemory();
   for (const [record, entries] of Object.entries(notebooks)) {
     const scope = JSON.stringify([OWNER, record]);
     void memory.put(notebookKey(scope), {
-      [asKeyword('game.analysis/variations')]: { [scope]: [...entries] },
+      [asKeyword('game.analysis/variations')]: {
+        [scope]: snapshot([...entries]),
+      },
     });
   }
   let reads = 0;
@@ -199,6 +194,24 @@ function verdicts(moves: readonly RecordedMove[]): readonly MoveVerdict[] {
   });
 }
 
+export function botGameReview(columns: readonly number[]): CompanionReview {
+  return {
+    id: 'reviewed-bot-game',
+    total: columns.length,
+    verdicts: verdicts(connectFourMoves(columns)),
+    summary: {
+      message: 'You held the middle column and never let it go.',
+      mood: 'pleased',
+    },
+    sides: [
+      { side: 'white', name: 'You', you: true },
+      { side: 'black', name: 'Bot (medium)', you: false },
+    ],
+    pointed: null,
+    onPoint: () => undefined,
+  };
+}
+
 const PLAYERS: readonly GameReplayPlayer[] = [
   {
     person: PEOPLE.avery,
@@ -225,12 +238,10 @@ const PLAYERS: readonly GameReplayPlayer[] = [
 export type AnalysisStoryArgs = {
   readonly ply: number;
   readonly report: boolean;
-  /** How many moves the companion has read. */
   readonly read: number;
   readonly failed: boolean;
   readonly entries: readonly SavedVariation[];
   readonly storage: NotebookStorage;
-  /** The computer can answer in this position. */
   readonly replies: boolean;
   readonly onRetry: () => void;
 };
@@ -247,6 +258,19 @@ function analysisSource(args: AnalysisStoryArgs): AnalysisSource {
     game: CONNECT_FOUR_PRESENTATION,
     suggest: () => null,
   };
+}
+
+function replayMoves(
+  moves: readonly RecordedMove[]
+): readonly GameReplayMove[] {
+  return moves.map((move, index) => ({
+    label: move.label,
+    sideLabel: index % 2 === 0 ? 'Red circle' : 'Yellow diamond',
+    participant: {
+      gameId: games.connectFour,
+      side: index % 2 === 0 ? 'white' : 'black',
+    },
+  }));
 }
 
 function ReviewedGame(props: {
@@ -291,14 +315,7 @@ function ReviewedGame(props: {
       outcome="won"
       endedAt={new Date(NOW - 4 * DAY).toISOString()}
       ply={ply()}
-      moves={moves.map((move, index) => ({
-        label: move.label,
-        sideLabel: index % 2 === 0 ? 'Red circle' : 'Yellow diamond',
-        participant: {
-          gameId: games.connectFour,
-          side: index % 2 === 0 ? 'white' : 'black',
-        },
-      }))}
+      moves={replayMoves(moves)}
       moveHeading=""
       position={`fixture:${String(ply())}`}
       review={review()}
@@ -313,7 +330,6 @@ function ReviewedGame(props: {
   );
 }
 
-/** A finished Connect Four game with the companion's review beside it. */
 export function AnalysisStory(props: {
   readonly args: AnalysisStoryArgs;
 }): JSX.Element {
@@ -331,77 +347,6 @@ export function AnalysisStory(props: {
   );
 }
 
-const GRID = ['A', 'B', 'C', 'D', 'E'];
-const SQUARES = GRID.flatMap((row) => GRID.map((_, at) => `${row}${at + 1}`));
-const GRID_START = 'grid:';
-
-function placed(position: string): readonly string[] {
-  return position.slice(GRID_START.length).split(',').filter(Boolean);
-}
-
-function GridBoard(props: GameBoardProps): JSX.Element {
-  return (
-    <CellGridBoard
-      label="Five by five"
-      testId={props.testId}
-      columnLabels={GRID.map((_, at) => String(at + 1))}
-      rowLabels={GRID}
-      cells={SQUARES.map((square) => {
-        const turn = placed(props.position).indexOf(square);
-        const mark = turn < 0 ? 'empty' : turn % 2 === 0 ? 'cross' : 'nought';
-        return {
-          id: square,
-          glyph: { empty: '', cross: '✕', nought: '○' }[mark],
-          tone: turn < 0 ? 'open' : 'occupied',
-          enabled: props.interactive && turn < 0,
-          label: `${square}: ${mark}`,
-        };
-      })}
-      onActivate={(square) => props.onAction(square)}
-    />
-  );
-}
-
-function gridMoves(squares: readonly string[]): readonly RecordedMove[] {
-  return squares.map((square, index) => ({
-    action: square,
-    label: square,
-    before: GRID_START + squares.slice(0, index).join(','),
-    after: GRID_START + squares.slice(0, index + 1).join(','),
-  }));
-}
-
-/** A game on a wide board, where a turn has dozens of legal moves. */
-const GRID_SOURCE: AnalysisSource = {
-  moves: gridMoves(['C3', 'C2', 'B2', 'D4', 'B4', 'B3', 'D2']),
-  viewer: 'white',
-  suggest: () => null,
-  rules: {
-    initial: () => GRID_START,
-    legal: (position) =>
-      SQUARES.filter((square) => !placed(position).includes(square)),
-    play: (position, action) => {
-      const squares = placed(position);
-      if (!SQUARES.includes(action) || squares.includes(action)) return null;
-      const next = [...squares, action];
-      return {
-        position: GRID_START + next.join(','),
-        history: '',
-        turn: next.length % 2 === 0 ? 'white' : 'black',
-        label: action,
-        winner: null,
-        reason: null,
-      };
-    },
-  },
-  game: {
-    Board: GridBoard,
-    canFlip: false,
-    endingDescription: () => undefined,
-    sideLabel: (side) => (side === 'white' ? 'Crosses' : 'Noughts'),
-  },
-};
-
 export function WideBoardAnalysisStory(props: {
   readonly args: AnalysisStoryArgs;
 }): JSX.Element {
@@ -410,36 +355,18 @@ export function WideBoardAnalysisStory(props: {
     <StoryDevice kv={storyKv({}, args.storage)}>
       <ReviewedGame
         args={args}
-        source={GRID_SOURCE}
-        board={(ply) => (
-          <GridBoard
-            position={
-              ply === 0 ? GRID_START : (GRID_SOURCE.moves[ply - 1]?.after ?? '')
-            }
-            orientation="white"
-            interactive={false}
-            syncKey={0}
-            onAction={() => undefined}
-            testId="game-history-board"
-            setup={null}
-            hand={null}
-            committed={[]}
-            commitment={null}
-            replay
-          />
-        )}
+        source={WIDE_BOARD_GAME}
+        board={(ply) => <WideBoardAfter ply={ply} />}
       />
     </StoryDevice>
   );
 }
 
 export type PracticeStoryArgs = {
-  /** The lines saved from each game, newest game first. */
   readonly entries: readonly (readonly SavedVariation[])[];
   readonly storage: NotebookStorage;
 };
 
-/** The history of a game whose saved lines can be practiced. */
 export function PracticeStory(props: {
   readonly args: PracticeStoryArgs;
 }): JSX.Element {

@@ -1,41 +1,38 @@
 import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
 import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@pkgs/turn-game-shared-ts/game-rules';
 import { Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ContentLibraryScreen } from './content-library-screen';
-import {
-  COUNTING,
-  playedPuzzles,
-  shippedEdition,
-} from './content-story-counting.example';
+import { playedPuzzles } from './content-story-attempts.example';
+import { COUNTING } from './content-story-counting.example';
+import { shippedEdition } from './content-story-editions.example';
 import { NOTHING_PLAYED, StoryPuzzleGame } from './content-story-game.example';
 import { StorySpace, spaceTables } from './content-story-space.example';
 
 type ChallengeStoryProps = {
   readonly play: AttemptLibrary;
-  /** In a space the game's rules load first: how that goes. */
-  readonly rules?: () => Promise<void>;
+  readonly rules?: (() => Promise<void>) | undefined;
   readonly onOpen: (subject: unknown) => void;
 };
 
 function rulesLoading(prepare: () => Promise<void>) {
-  return createTurnGames([
-    {
-      rules: {
-        id: COUNTING,
-        recognizes: () => false,
-        initial: () => '0',
-        play: () => null,
-        replay: () => null,
-        legal: () => [],
-        canWin: () => false,
-        moves: () => [],
-        prepare,
-      },
-    },
-  ]);
+  const rules: GameRules = {
+    id: COUNTING,
+    recognizes: (position) => position === '0',
+    initial: () => '0',
+    play: () => null,
+    replay: () => '0',
+    legal: () => [],
+    canWin: () => false,
+    moves: () => [],
+    prepare,
+  };
+  return createTurnGames([{ rules, capabilities: {} }]);
 }
 
 function ChallengeStory(props: ChallengeStoryProps) {
@@ -71,7 +68,11 @@ const meta = {
   render: (args) => (
     <ChallengeStory play={args.play} rules={args.rules} onOpen={args.onOpen} />
   ),
-  parameters: { appViewport: true, controls: { disable: true } },
+  parameters: {
+    appRouter: true,
+    appViewport: true,
+    controls: { disable: true },
+  },
   args: { play: NOTHING_PLAYED, onOpen: fn() },
 } satisfies Meta<ChallengeStoryProps>;
 export default meta;

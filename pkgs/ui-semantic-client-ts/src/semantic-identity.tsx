@@ -1,8 +1,8 @@
-import { PlacedHeading } from '@pkgs/ui-root-client-ts/heading';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import type { IconProps } from '@pkgs/ui-root-client-ts/create-icon';
+import { PlacedHeading } from '@pkgs/ui-root-client-ts/heading';
 import {
   CircleAlertIcon,
   ClockIcon,

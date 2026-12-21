@@ -1,4 +1,5 @@
 // @io-wall-ok filesystem process clock
+
 import {
   copyFileSync,
   existsSync,
@@ -10,7 +11,6 @@ import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
-  buildAuditTreeInitScript,
   captureStoryFrame,
   closeWorkerPage,
   ensureFreshPage,
@@ -18,6 +18,7 @@ import {
   startStaticStorybook,
 } from '@pkgs/experience-coverage-harness-ts/browser-pool';
 import { storyIframeUrl } from '@pkgs/experience-coverage-harness-ts/manifest';
+import { buildAuditTreeInitScript } from '@pkgs/experience-coverage-harness-ts/page-audit';
 import type { ScreenScenarioSpec } from '@pkgs/experience-coverage-harness-ts/scoring';
 import {
   decodePixels,

@@ -26,6 +26,7 @@ import { StoryRoundTable } from './game-session-round-table.example';
 import type { GameSessionScreenViewProps } from './game-session-screen-view';
 import { StorySetupBoard } from './game-session-setup-board.example';
 import { PlayFriendScreenView } from './play-friend-screen-view';
+import { inputWithin } from './story-field.example';
 
 const meta = {
   id: 'screens-game-sessions-turns',
@@ -45,7 +46,6 @@ type Story = StoryObj<typeof meta>;
 const pageOf = (canvasElement: HTMLElement) =>
   within(canvasElement.ownerDocument.body);
 
-/** Finds a command where this width puts it: in view, or inside the game menu. */
 async function command(canvasElement: HTMLElement, testId: string) {
   const page = pageOf(canvasElement);
   const menu = page.queryByTestId('game-session-commands');
@@ -151,7 +151,7 @@ export const BotTableClaimWin: Story = {
       others: [
         playSeat(JORDAN, {
           deciding: true,
-          state: { kind: 'away', label: 'Away' },
+          state: { kind: 'reconnecting', label: 'Away' },
         }),
       ],
     },
@@ -192,7 +192,7 @@ export const SecretChoices: Story = {
         ),
         playSeat(seat('red', person('morgan'), 'morgan'), {
           standIn: true,
-          state: { kind: 'away', label: 'Away' },
+          state: { kind: 'reconnecting', label: 'Away' },
         }),
       ],
     },
@@ -209,7 +209,7 @@ const BOARD_TABLE: FrameTable = {
     playSeat(JORDAN, { facts: ['East'], deciding: true }),
     playSeat(seat('red', person('morgan'), 'morgan'), {
       facts: ['South'],
-      state: { kind: 'away', label: 'Away' },
+      state: { kind: 'reconnecting', label: 'Away' },
     }),
     playSeat(seat('blue', person('robin'), 'robin'), {
       facts: ['West'],
@@ -332,9 +332,26 @@ export const PrivateSetupAgainstBot: Story = {
   ),
 };
 
+/** Nothing can be asked of the table right now; the player can still turn the board. */
+export const OnlyBoardControls: Story = {
+  args: {
+    canFlip: true,
+    play: FRAME_NO_PLAY,
+    record: { ...record(MID_GAME_RECORD), history: false },
+  },
+};
+
 /** A device following the host sees the board and whose turn it is, without commands. */
 export const FollowingDevice: Story = {
   globals: { spaceViewpoint: 'hostMirror' },
+  parameters: {
+    storyRoute: {
+      pathname: '/space/story-room',
+      tab: false,
+      spaceBody: 'shell',
+      spaceTitle: 'Connect Four',
+    },
+  },
   play: async ({ canvasElement }) => {
     await expect(
       await pageOf(canvasElement).findByText('avery to move.')
@@ -366,7 +383,10 @@ export const FindMove: Story = {
   play: async ({ canvasElement, args }) => {
     const page = pageOf(canvasElement);
     await openMoves(canvasElement);
-    const field = await page.findByTestId('game-session-review-ply');
+    await userEvent.click(await page.findByTestId('game-session-go-to-move'));
+    const field = inputWithin(
+      await page.findByTestId('game-session-review-ply')
+    );
     await userEvent.clear(field);
     await userEvent.type(field, '5');
     await userEvent.click(page.getByTestId('game-session-review-seek'));
@@ -386,10 +406,11 @@ export const FindMoveInvalid: Story = {
   render: (args) => onReview(MID_GAME_MOVES)(args),
   play: async ({ canvasElement }) => {
     await openMoves(canvasElement);
+    await userEvent.click(
+      await pageOf(canvasElement).findByTestId('game-session-go-to-move')
+    );
     await expect(
-      await pageOf(canvasElement).findByText(
-        'Enter a whole number from 0 to 8.'
-      )
+      await pageOf(canvasElement).findByText(/Enter a whole number from 0 to 8/)
     ).toBeVisible();
   },
 };
@@ -414,7 +435,7 @@ export const PlayersOnBoard: Story = {
       session={args}
       changes={{
         get board() {
-          return <StoryRoundTable />;
+          return <StoryRoundTable moves={MID_GAME_MOVES} />;
         },
       }}
     />

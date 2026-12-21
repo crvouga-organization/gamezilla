@@ -16,7 +16,7 @@ import {
 type SprintStoryProps = {
   readonly mode: SprintMode;
   readonly tables: StoryTables;
-  readonly kv?: Kv;
+  readonly kv?: Kv | undefined;
   readonly onExit: () => void;
 };
 
@@ -46,7 +46,11 @@ const meta = {
       onExit={args.onExit}
     />
   ),
-  parameters: { appViewport: true, controls: { disable: true } },
+  parameters: {
+    appRouter: true,
+    appViewport: true,
+    controls: { disable: true },
+  },
   args: { mode: 'timed', tables: trainingTables(), onExit: fn() },
 } satisfies Meta<SprintStoryProps>;
 export default meta;
@@ -168,14 +172,16 @@ export const ReviewMisses: Story = {
 
 /** The missed puzzles again, untimed: the results leave the score alone. */
 export const PracticeResults: Story = {
-  play: async (context) => {
-    await Results.play?.(context);
-    const page = pageOf(context.canvasElement);
-    await page.press('Retry missed puzzles');
+  args: { kv: EARLIER_RUNS },
+  play: async ({ canvasElement }) => {
+    const page = pageOf(canvasElement);
+    const canvas = within(canvasElement);
+    await page.press(/Run history/);
+    await userEvent.click(
+      await canvas.findByTestId('puzzle-practice-theme-mate')
+    );
     await page.press('End practice');
-    await expect(
-      await within(context.canvasElement).findByText('Practice ended early')
-    ).toBeVisible();
+    await expect(await canvas.findByText('Practice ended early')).toBeVisible();
   },
 };
 

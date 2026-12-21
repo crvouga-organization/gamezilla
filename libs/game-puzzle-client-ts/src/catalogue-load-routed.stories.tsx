@@ -51,8 +51,13 @@ export const Reading: Story = {
 export const Reconnecting: Story = {
   render: () => <StoryCatalogueLoader load="reconnecting" />,
   play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByTestId('puzzle-load-hub');
+    canvasElement.dispatchEvent(
+      new CustomEvent('advance-story-time', { detail: 1000 })
+    );
     await expect(
-      await within(canvasElement).findByTestId('puzzle-load-blocked')
+      await canvas.findByTestId('puzzle-load-blocked')
     ).toHaveTextContent('Connecting to puzzle status…');
   },
 };
