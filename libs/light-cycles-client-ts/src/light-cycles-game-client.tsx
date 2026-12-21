@@ -64,7 +64,7 @@ const presentation = (name: () => string, riders: LightCyclesRiderCount) => ({
 export const lightCyclesDuelClient = defineGameClient({
   shared: lightCyclesDuelShared,
   title: 'Light Cycles Duel',
-  mode: { game: 'Light Cycles', name: 'Duel' },
+  mode: { game: 'Light Cycles', name: '2 players' },
   caption: 'Two riders, one arena of light trails',
   subtitle: () => <Trans>Outlast your rival on the grid.</Trans>,
   lesson: lightCyclesLesson(2),
@@ -76,7 +76,7 @@ export const lightCyclesDuelClient = defineGameClient({
 export const lightCyclesTrioClient = defineGameClient({
   shared: lightCyclesTrioShared,
   title: 'Light Cycles Trio',
-  mode: { game: 'Light Cycles', name: 'Trio' },
+  mode: { game: 'Light Cycles', name: '3 players' },
   caption: 'Three riders, one arena of light trails',
   subtitle: () => <Trans>Be the last of three riders riding.</Trans>,
   lesson: lightCyclesLesson(3),
@@ -87,7 +87,7 @@ export const lightCyclesTrioClient = defineGameClient({
 export const lightCyclesQuadClient = defineGameClient({
   shared: lightCyclesQuadShared,
   title: 'Light Cycles Quad',
-  mode: { game: 'Light Cycles', name: 'Quad' },
+  mode: { game: 'Light Cycles', name: '4 players' },
   caption: 'Four riders, one arena of light trails',
   subtitle: () => <Trans>Be the last of four riders riding.</Trans>,
   lesson: lightCyclesLesson(4),

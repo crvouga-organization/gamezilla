@@ -79,7 +79,14 @@ function gameModes(
   const family = game.family ?? game.id;
   return games.flatMap((each) =>
     (each.family ?? each.id) === family && each.mode !== undefined
-      ? [{ key: each.id, label: each.mode.name, actions: each.actions }]
+      ? [
+          {
+            key: each.id,
+            label: each.mode.name,
+            players: each.players,
+            actions: each.actions,
+          },
+        ]
       : []
   );
 }
