@@ -91,6 +91,7 @@ test('uncaught page exceptions block a high-scoring audited story', () => {
   const violations = evaluateRuntimeHygiene({
     pageErrors: ['Unhandled render rejection'],
     consoleErrors: [],
+    consoleWarnings: [],
     failedRequests: [],
     brokenImages: [],
     brokenSvgs: [],
@@ -106,4 +107,42 @@ test('uncaught page exceptions block a high-scoring audited story', () => {
   expect(() => requireAccessibleStories([result])).toThrow(
     'runtime-page-error'
   );
+});
+
+test('browser console warnings and errors block a high-scoring audited story', () => {
+  for (const [signals, rule] of [
+    [
+      {
+        consoleErrors: ['Uncaught render mismatch'],
+        consoleWarnings: [],
+      },
+      'runtime-console-error',
+    ],
+    [
+      {
+        consoleErrors: [],
+        consoleWarnings: [
+          '[STRICT_READ_UNTRACKED] Reactive value read directly',
+        ],
+      },
+      'runtime-console-warning',
+    ],
+  ] as const) {
+    const violations = evaluateRuntimeHygiene({
+      pageErrors: [],
+      ...signals,
+      failedRequests: [],
+      brokenImages: [],
+      brokenSvgs: [],
+      unloadedFonts: [],
+      visibleTextChunks: [],
+    });
+    const shard = fixtureShard(
+      '1/1',
+      1000,
+      fixtureScore({ score: 0.97, violations })
+    );
+    const result = parseShardOutput(JSON.stringify(shard));
+    expect(() => requireAccessibleStories([result])).toThrow(rule);
+  }
 });

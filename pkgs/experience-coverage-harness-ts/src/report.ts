@@ -388,7 +388,9 @@ function blocksAccessibility({ category, rule }: Violation): boolean {
     category === 'a11y' ||
     category === 'layout' ||
     rule === 'low-text-contrast' ||
-    rule === 'runtime-page-error'
+    rule === 'runtime-page-error' ||
+    rule === 'runtime-console-error' ||
+    rule === 'runtime-console-warning'
   );
 }
 

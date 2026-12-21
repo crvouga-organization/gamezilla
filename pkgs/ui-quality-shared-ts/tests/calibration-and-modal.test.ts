@@ -233,6 +233,7 @@ describe('Stage 1 orchestrator & presets', () => {
       runtimeSignals: {
         pageErrors: [],
         consoleErrors: [],
+        consoleWarnings: [],
         failedRequests: [],
         brokenImages: [],
         brokenSvgs: [],
