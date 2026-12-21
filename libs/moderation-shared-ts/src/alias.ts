@@ -1,3 +1,4 @@
+import { obscenityCheck } from '@pkgs/moderation-shared-ts/obscenity-check';
 import { containsBlockedTerm } from '@pkgs/word-filter-shared-ts/match';
 import {
   adjectives,
@@ -5,8 +6,14 @@ import {
   uniqueNamesGenerator,
 } from 'unique-names-generator';
 
+import {
+  containsHateOrHarm,
+  containsTargetedAbuse,
+} from './hate-and-harm-check';
+
 const numbers = Array.from({ length: 900 }, (_, i) => String(100 + i));
 const MAX_ATTEMPTS = 8;
+const aliasProfanity = obscenityCheck({ id: 'alias.profanity', version: 1 });
 
 function aliasOnce(seed: string): string {
   return uniqueNamesGenerator({
@@ -21,7 +28,15 @@ function aliasOnce(seed: string): string {
 export function moderationAlias(subjectId: string): string {
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     const candidate = aliasOnce(`${subjectId}:alias:${String(attempt)}`);
-    if (!containsBlockedTerm(candidate)) return candidate;
+    const compact = candidate.replace(/ /g, '');
+    if (
+      !containsBlockedTerm(compact) &&
+      !containsHateOrHarm(compact) &&
+      !containsTargetedAbuse(compact) &&
+      aliasProfanity.inspect(compact) === null
+    ) {
+      return candidate;
+    }
   }
   return aliasOnce(`${subjectId}:alias`);
 }
