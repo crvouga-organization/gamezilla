@@ -31,7 +31,7 @@ function asset(path: string): string {
   return path.slice(1) + (path.includes('.') ? '' : '.html');
 }
 
-export async function checkLocalPlay(directory: string, origin: string) {
+async function checkLocalPlay(directory: string, origin: string) {
   const required = readFileSync(join(directory, '_headers'), 'utf8')
     .split('\n')
     .filter((line) => line.startsWith('  '))

@@ -116,7 +116,7 @@ export function localDocument(
   return page;
 }
 
-export function buildLocalPlay(
+function buildLocalPlay(
   dist: string,
   parent: string,
   commit: string,
