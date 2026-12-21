@@ -20,17 +20,6 @@ export function endingGap(
   return next && isResultCue(next) ? ENDING_GAPS[cue] : undefined;
 }
 
-export function withRatingLoss(
-  seen: ReadonlySet<GameCue>,
-  top: readonly GameCue[]
-): readonly GameCue[] {
-  return seen.has('rating-loss') &&
-    top.includes('lose') &&
-    !top.includes('rating-loss')
-    ? [...top, 'rating-loss']
-    : top;
-}
-
 function isResultCue(cue: GameCue): boolean {
   return (
     cue === 'win' ||

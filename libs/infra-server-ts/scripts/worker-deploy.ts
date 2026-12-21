@@ -274,6 +274,13 @@ async function writeRenderedWranglerConfig(
   return writeConfig(appDir, env.env, config);
 }
 
+export async function prepareWorkerConfig(
+  appDir: string,
+  resources: WorkerResources = {}
+): Promise<string> {
+  return writeRenderedWranglerConfig(appDir, resources);
+}
+
 function wranglerEnv(accountId: string): Record<string, string | undefined> {
   return {
     PATH: process.env['PATH'],
@@ -359,7 +366,7 @@ function releasePorts(accountId: string): ReleasePorts {
 }
 
 function healthUrls(env: EnvFile): readonly string[] {
-  return [env.hosts.apex, env.hosts.api].map(
+  return [env.hosts.web, env.hosts.api].map(
     (host) => `https://${host}/api/health/ready`
   );
 }
@@ -398,6 +405,7 @@ type ReleaseOptions = {
   readonly appDir: string;
   readonly secrets: Readonly<Record<string, string>>;
   readonly resources?: WorkerResources;
+  readonly prebuiltConfig?: string;
   readonly message: string;
   readonly handover?: boolean;
   readonly route?: ReleaseRoute;
@@ -409,10 +417,9 @@ async function withRequest<T>(
 ): Promise<T> {
   requireConfiguredIdentity(process.env['PRODUCT_IDENTITY_JSON'], PRODUCT);
   const env = activeEnvFile();
-  const config = await writeRenderedWranglerConfig(
-    options.appDir,
-    options.resources
-  );
+  const config =
+    options.prebuiltConfig ??
+    (await writeRenderedWranglerConfig(options.appDir, options.resources));
   const secretsDir = mkdtempSync(join(tmpdir(), 'worker-secrets-'));
   const secretsFile = join(secretsDir, 'bindings.json');
   try {

@@ -1,9 +1,10 @@
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Avatar } from '@pkgs/ui-root-client-ts/avatar';
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
+import { Signal, Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { Show } from 'solid-js';
 import { GameClock } from './game-clock';
 import { GameCountdown } from './game-countdown';
-import { GamePlayerBar } from './game-player-bar';
 import { GameTableSeat } from './game-table-seat';
 
 export {
@@ -11,7 +12,6 @@ export {
   useGameTableSeat as useParticipant,
 } from './game-table-seat';
 
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { JSX } from '@solidjs/web';
 import type { GamePlayerState, GameSeatStat } from './game-player-parts/index';
 import { GamePlayerChip, GamePlayerRail } from './game-player-rail/index';
@@ -207,9 +207,10 @@ export function MatchSeeker(props: {
   timeControl: string | null;
 }) {
   return (
-    <GamePlayerBar
+    <GamePlayerChip
       avatar={props.person.avatar}
-      name={
+      name=""
+      nameContent={
         <Show when={props.rating} fallback={props.person.name}>
           {(rating) => (
             <>
@@ -224,6 +225,13 @@ export function MatchSeeker(props: {
             </>
           )}
         </Show>
+      }
+      tags={
+        <Status
+          subject="identity"
+          meaning="current"
+          label={<Trans>You</Trans>}
+        />
       }
       trailing={
         <Show when={props.timeControl}>
@@ -240,6 +248,34 @@ export function MatchSeeker(props: {
         </Show>
       }
       dataSet={{ testid: 'multiplayer-search-seat' }}
+    />
+  );
+}
+
+/** An unfilled seat in the player rail while matchmaking looks for opponent(s). */
+export function WaitingSeat(props: {
+  readonly label: string;
+  readonly status?: JSX.Element | undefined;
+  readonly offline?: boolean | undefined;
+  readonly testId?: string | undefined;
+}) {
+  return (
+    <GamePlayerChip
+      avatar={
+        <Show
+          when={props.offline}
+          fallback={<Avatar kind="emptySeat" size="sm" />}
+        >
+          <Signal event="disconnected" />
+        </Show>
+      }
+      name={props.label}
+      tags={
+        <Show when={props.status}>
+          {(status) => <Status meaning="neutral" label={status()} />}
+        </Show>
+      }
+      dataSet={{ testid: props.testId ?? 'multiplayer-search-opponent-seat' }}
     />
   );
 }
