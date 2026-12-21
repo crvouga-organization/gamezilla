@@ -12,12 +12,12 @@ export const markSpaceJoinAnnouncedMutation = defineMutation({
     await finishWriteWave(
       tx,
       tx.run(sql`
-      UPDATE spaces_open_sessions
-      SET join_announced = ${true}
-      WHERE id = ${spaceOpenSessionEntityId(env.deviceId, spaceId)}
-        AND join_announced = ${false}
-        AND deleted_at IS NULL
-    `)
+        UPDATE spaces_open_sessions
+        SET join_announced = ${true}
+        WHERE id = ${spaceOpenSessionEntityId(env.deviceId, spaceId)}
+          AND join_announced = ${false}
+          AND deleted_at IS NULL
+      `)
     );
   },
 });

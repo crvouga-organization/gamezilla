@@ -44,24 +44,8 @@ type ExistingSeat = {
   readonly deleted_at: string | null;
 };
 
-function isSpaceHost(value: unknown): value is SpaceHost {
-  return typeof value === 'object' && value !== null && 'host_id' in value;
-}
-
 function isExistingSeats(value: unknown): value is ExistingSeat[] {
   return Array.isArray(value);
-}
-
-function readSpaceHostCached(
-  tx: MutationDb,
-  spaceId: string
-): Promise<SpaceHost> {
-  return rememberRead(
-    tx,
-    `join-space:host:${spaceId}`,
-    () => getSpaceHost(tx, spaceId),
-    isSpaceHost
-  );
 }
 
 function readExistingSeatCached(
@@ -95,6 +79,11 @@ function joinSpacePrefetchTopics(
       match: (row) =>
         row['space_id'] === args.spaceId && row['user_id'] === actorMemberId,
     },
+    {
+      table: 'spaces_open_sessions',
+      row: { space_id: args.spaceId, device_id: ctx.deviceId },
+      match: () => true,
+    },
   ];
 }
 
@@ -103,7 +92,7 @@ function readJoinSpaceAhead(
   args: { readonly spaceId: string },
   auth: MutationReadAheadAuth | undefined
 ): void {
-  void readSpaceHostCached(tx, args.spaceId);
+  void getSpaceHost(tx, args.spaceId).catch(() => undefined);
   if (auth === undefined) return;
   const actorId = auth.accountId ?? auth.actorId;
   if (actorId.length === 0) return;
@@ -233,7 +222,7 @@ export const joinSpaceMutation = defineMutation({
     const actorMemberId = memberId(env);
     const id = spaceUserEntityId(spaceId, actorMemberId);
     const [row, present, permissions] = await Promise.all([
-      readSpaceHostCached(tx, spaceId),
+      getSpaceHost(tx, spaceId),
       readExistingSeatCached(tx, id),
       readMutationPermissionSnapshot(ctx),
     ]);

@@ -3,19 +3,57 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import type {
+  MutationDb,
+  MutationReadAheadAuth,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import * as z from 'zod';
 
-import { spaceUserEntityId } from './participation-ids';
+import { resolveSpaceMemberId, spaceUserEntityId } from './participation-ids';
 import {
   closeSession,
   memberId,
   spaceIdArgs,
   stopSpace,
 } from './space-mutation-helpers';
-import { readSpacePermissionState } from './space-permission';
+import {
+  readSpacePermissionRows,
+  readSpacePermissionState,
+} from './space-permission';
 import { announceSpaceRoomMembership } from './space-withdrawal';
 import { playerLeftEvent } from './telemetry';
+
+function readLeaveSpaceAhead(
+  tx: MutationDb,
+  args: { readonly spaceId: string },
+  auth?: MutationReadAheadAuth
+): void {
+  if (auth === undefined) return;
+  const actorMemberId = resolveSpaceMemberId(auth.accountId ?? auth.actorId);
+  void readSpacePermissionRows(tx, args.spaceId, actorMemberId);
+}
+
+function leaveSpacePrefetchTopics(
+  args: { readonly spaceId: string },
+  auth: MutationReadAheadAuth
+) {
+  const actorMemberId = resolveSpaceMemberId(auth.accountId ?? auth.actorId);
+  return [
+    {
+      table: 'spaces_users',
+      row: { space_id: args.spaceId, user_id: actorMemberId },
+      match: (row: Readonly<Record<string, unknown>>) =>
+        row['space_id'] === args.spaceId && row['user_id'] === actorMemberId,
+    },
+    {
+      table: 'spaces_open_sessions',
+      row: { space_id: args.spaceId, device_id: auth.deviceId },
+      match: () => true,
+    },
+  ] as const;
+}
 
 async function departSpaceSeat(
   tx: Parameters<typeof closeSession>[0],
@@ -25,40 +63,48 @@ async function departSpaceSeat(
   const now = env.now().toISOString();
   const actorMemberId = memberId(env);
   const membershipEventId = env.createId();
-  await settleAll([
-    announceSpaceRoomMembership(
-      { tx, env },
-      {
-        id: membershipEventId,
-        spaceId,
-        change: 'left',
-        memberId: actorMemberId,
-      }
-    ),
-    tx.run(sql`
-      UPDATE spaces_users
-      SET deleted_at = ${now}, joined = ${false},
-        participation_revision = participation_revision + 1
-      WHERE id = ${spaceUserEntityId(spaceId, actorMemberId)}
-        AND deleted_at IS NULL
-    `),
-    closeSession(tx, env, spaceId),
-    playerLeftEvent.record(
-      { tx, env },
-      {
-        id: membershipEventId,
-        attributes: { 'space.id': spaceId, 'subject.id': env.actorId },
-      }
-    ),
-  ]);
+  await finishWriteWave(
+    tx,
+    settleAll([
+      announceSpaceRoomMembership(
+        { tx, env },
+        {
+          id: membershipEventId,
+          spaceId,
+          change: 'left',
+          memberId: actorMemberId,
+        }
+      ),
+      tx.run(sql`
+        UPDATE spaces_users
+        SET deleted_at = ${now}, joined = ${false},
+          participation_revision = participation_revision + 1
+        WHERE id = ${spaceUserEntityId(spaceId, actorMemberId)}
+          AND deleted_at IS NULL
+      `),
+      closeSession(tx, env, spaceId),
+      playerLeftEvent.record(
+        { tx, env },
+        {
+          id: membershipEventId,
+          attributes: { 'space.id': spaceId, 'subject.id': env.actorId },
+        }
+      ),
+    ])
+  );
 }
+
+const leaveSpaceArgs = spaceIdArgs.extend({
+  stopIfLastSeat: z.boolean().optional(),
+  endIfLastSeat: z.boolean().optional(),
+});
 
 export const leaveSpaceMutation = defineMutation({
   name: 'leaveSpace',
-  args: spaceIdArgs.extend({
-    stopIfLastSeat: z.boolean().optional(),
-    endIfLastSeat: z.boolean().optional(),
-  }),
+  sealsAtWrite: true,
+  args: leaveSpaceArgs,
+  readAhead: (tx, args, auth) => readLeaveSpaceAhead(tx, args, auth),
+  prefetchTopics: (args, auth) => leaveSpacePrefetchTopics(args, auth),
   async run({ tx, env }, { spaceId, stopIfLastSeat: stopFlag, endIfLastSeat }) {
     const stopIfLastSeat = stopFlag === true || endIfLastSeat === true;
     const { permissions, presence } = await readSpacePermissionState(

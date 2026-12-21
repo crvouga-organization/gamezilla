@@ -40,6 +40,7 @@ import type {
 import { buildReplayMutationEnv } from './replay-mutation-env';
 import {
   armSaveWave,
+  invalidateSaveWavePrefetch,
   prefetchSaveWaveTopics,
   resetSaveWaveMutation,
 } from './save-wave';
@@ -225,6 +226,15 @@ async function finishAppliedMutation(args: {
   return { status: 'applied', capture };
 }
 
+function authMatchesHint(auth: ReplayAuth, hint: ReplayAuth): boolean {
+  return (
+    auth.actorId === hint.actorId &&
+    auth.accountId === hint.accountId &&
+    auth.deviceId === hint.deviceId &&
+    auth.isAnon === hint.isAnon
+  );
+}
+
 async function applyReplayMutationInTxn(args: {
   readonly txc: Pick<SqlClient, 'query' | 'run'>;
   readonly deps: ReplayMutationDeps;
@@ -233,10 +243,17 @@ async function applyReplayMutationInTxn(args: {
   readonly parsedValue: unknown;
   readonly hooks: ReplayTxnHooks;
   readonly topicsPrefetched: boolean;
+  readonly hintAuth: ReplayAuth | undefined;
 }): Promise<ReplayOutcome> {
-  const { txc, m, mutation, parsedValue, hooks, topicsPrefetched } = args;
+  const { txc, m, mutation, parsedValue, hooks, hintAuth } = args;
   const claimP = claimAppliedInTxn({ txc, deps: args.deps, m });
   const auth = await hooks.settleAuth(args.deps.auth);
+  let topicsPrefetched = args.topicsPrefetched;
+  if (hintAuth !== undefined && !authMatchesHint(auth, hintAuth)) {
+    forgetReads(txc);
+    invalidateSaveWavePrefetch(txc);
+    topicsPrefetched = false;
+  }
   const deps: SettledReplayDeps = { ...args.deps, auth };
   const serverNowMs = deps.now();
   const env = buildReplayMutationEnv({
@@ -415,10 +432,15 @@ async function replayInTxn(
   const input = await readMutationInput(deps, m);
   if (input.ok) {
     const settled = deps.auth instanceof Promise ? undefined : deps.auth;
-    input.mutation.readAhead?.(txc, input.parsedValue, settled);
+    const hintAuth = settled === undefined ? deps.authHint : undefined;
+    const prefetchAuth = settled ?? hintAuth;
+    input.mutation.readAhead?.(txc, input.parsedValue, prefetchAuth);
     let topicsPrefetched = false;
-    if (settled !== undefined && input.mutation.prefetchTopics !== undefined) {
-      const ctx = topicMapCtxFromEnv(settled);
+    if (
+      prefetchAuth !== undefined &&
+      input.mutation.prefetchTopics !== undefined
+    ) {
+      const ctx = topicMapCtxFromEnv(prefetchAuth);
       const rows = input.mutation.prefetchTopics(input.parsedValue, ctx);
       if (rows.length > 0) {
         prefetchSaveWaveTopics(txc, rows, ctx);
@@ -433,6 +455,7 @@ async function replayInTxn(
       parsedValue: input.parsedValue,
       hooks,
       topicsPrefetched,
+      hintAuth,
     });
   }
   const claimP = claimAppliedInTxn({ txc, deps, m });

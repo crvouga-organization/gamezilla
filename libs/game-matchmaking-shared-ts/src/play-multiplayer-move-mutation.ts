@@ -4,6 +4,7 @@ import * as z from 'zod';
 import { playMultiplayerMove } from './game';
 import {
   gameCommandArgs,
+  gameCommandPrefetchTopics,
   readGameCommandAhead,
   runGameCommand,
 } from './game-command';
@@ -16,15 +17,15 @@ import { readMultiplayerSetups } from './multiplayer-setup';
 
 export const playMultiplayerMoveMutation = defineMutation({
   name: 'playMultiplayerMove',
+  sealsAtWrite: true,
   requiresOnline: true,
   pendingUx: 'pending',
   args: gameCommandArgs.extend({
     revision: z.number().int().nonnegative(),
     uci: z.string().min(1).max(256),
   }),
-  readAhead(tx, args, auth) {
-    readGameCommandAhead(tx, args, auth);
-  },
+  readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
+  prefetchTopics: (args, auth) => gameCommandPrefetchTopics(args, auth),
   run: (ctx, args) =>
     runGameCommand(
       ctx,

@@ -24,18 +24,17 @@ async function partyUserTopics(
   spaceId: string
 ): Promise<Topic[]> {
   const [rows, hosts] = await Promise.all([
-    db.query(sql<{ readonly user_id: string }>`
-      SELECT DISTINCT user_id FROM spaces_users
-      WHERE space_id = ${spaceId}
-    `),
-    db.query(sql<{
-      readonly host_member_id: string | null;
-      readonly host_account_id: string | null;
-    }>`
-      SELECT host_member_id, host_account_id FROM spaces
-      WHERE id = ${spaceId}
-      LIMIT 1
-    `),
+    db.query(
+      sql<{
+        readonly user_id: string;
+      }>`SELECT DISTINCT user_id FROM spaces_users WHERE space_id=${spaceId}`
+    ),
+    db.query(
+      sql<{
+        readonly host_member_id: string | null;
+        readonly host_account_id: string | null;
+      }>`SELECT host_member_id,host_account_id FROM spaces WHERE id=${spaceId} LIMIT 1`
+    ),
   ]);
   const host = hosts[0];
   return [
@@ -59,20 +58,13 @@ async function hostFriendTopics(
     return [];
   }
   const [hostA, hostB] = hostIds;
-  const rows = await db.query(sql<{
-    readonly user_low: string;
-    readonly user_high: string;
-  }>`
-    SELECT user_low, user_high
-    FROM friends_friendships
-    WHERE deleted_at IS NULL
-      AND (
-        user_low IN (${hostA}, ${hostB ?? hostA})
-        OR user_high IN (${hostA}, ${hostB ?? hostA})
-      )
-  `);
-  const topics: Topic[] = [];
-  const seen = new Set<string>();
+  const rows = await db.query(
+    sql<{
+      readonly user_low: string;
+      readonly user_high: string;
+    }>`SELECT user_low,user_high FROM friends_friendships WHERE deleted_at IS NULL AND (user_low IN (${hostA},${hostB ?? hostA}) OR user_high IN (${hostA},${hostB ?? hostA}))`
+  );
+  const topics = new Set<Topic>();
   for (const row of rows) {
     for (const hostId of hostIds) {
       const friendId =
@@ -81,13 +73,10 @@ async function hostFriendTopics(
           : row.user_high === hostId
             ? row.user_low
             : '';
-      if (friendId.length > 0 && !seen.has(friendId)) {
-        seen.add(friendId);
-        topics.push(`user:${friendId}`);
-      }
+      if (friendId) topics.add(`user:${friendId}`);
     }
   }
-  return topics;
+  return [...topics];
 }
 
 function spaceHasStopped(held: HeldRows, spaceId: string): boolean {
@@ -180,27 +169,9 @@ async function openSpacesForUsers(
   db: MutationDb,
   ids: readonly string[]
 ): Promise<Map<string, Set<Topic>>> {
-  const rows = await db.query(sql<SpaceUserRow>`
-    SELECT id AS space_id, host_member_id AS user_id
-    FROM spaces
-    WHERE (stopped_at IS NULL AND ended_at IS NULL)
-      AND deleted_at IS NULL
-      AND host_member_id IN (${join(ids)})
-    UNION
-    SELECT id AS space_id, host_account_id AS user_id
-    FROM spaces
-    WHERE (stopped_at IS NULL AND ended_at IS NULL)
-      AND deleted_at IS NULL
-      AND host_account_id IN (${join(ids)})
-    UNION
-    SELECT su.space_id, su.user_id
-    FROM spaces_users AS su
-    INNER JOIN spaces AS s ON s.id = su.space_id
-    WHERE su.deleted_at IS NULL
-      AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
-      AND s.deleted_at IS NULL
-      AND su.user_id IN (${join(ids)})
-  `);
+  const rows = await db.query(
+    sql<SpaceUserRow>`SELECT id AS space_id,host_member_id AS user_id FROM spaces WHERE stopped_at IS NULL AND ended_at IS NULL AND deleted_at IS NULL AND host_member_id IN (${join(ids)}) UNION SELECT id AS space_id,host_account_id AS user_id FROM spaces WHERE stopped_at IS NULL AND ended_at IS NULL AND deleted_at IS NULL AND host_account_id IN (${join(ids)}) UNION SELECT su.space_id,su.user_id FROM spaces_users AS su INNER JOIN spaces AS s ON s.id=su.space_id WHERE su.deleted_at IS NULL AND s.stopped_at IS NULL AND s.ended_at IS NULL AND s.deleted_at IS NULL AND su.user_id IN (${join(ids)})`
+  );
   const byUser = new Map<string, Set<Topic>>();
   for (const row of rows) {
     if (row.space_id.length === 0 || row.user_id.length === 0) continue;

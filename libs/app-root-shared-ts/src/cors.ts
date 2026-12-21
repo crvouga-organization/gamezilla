@@ -9,6 +9,7 @@ const STANDARD_ALLOW_HEADERS = [
   'Content-Type',
   'Pragma',
   'traceparent',
+  'tracestate',
   'x-anon-id',
   'x-sync-protocol',
 ] as const;
