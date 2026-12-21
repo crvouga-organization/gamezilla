@@ -51,6 +51,7 @@ import { changedGameSessions, refuseGameSession } from './game-session-result';
 import type { GameSession, GameSessions } from './game-session-state';
 import {
   GameSessionsAttr,
+  gameSessionAwaitingSetup,
   gameSessionBotPlays,
   gameSessionPersonSide,
   gameSessionTerminal,
@@ -316,6 +317,7 @@ function currentWake(
   return (
     game !== null &&
     game.status === 'active' &&
+    !gameSessionAwaitingSetup(game) &&
     game.id === wake.gameId &&
     game.moves.length === wake.ply &&
     (!game.rewound || wake.revision === game.revision) &&
@@ -401,7 +403,13 @@ function playBotWake(
           hand: gameSessionHand(state, game, game.turn),
         });
   if (move === null) throw new Error('active bot game has no legal move');
-  const decided = decideGameSessionMove(state, game, move, rules);
+  const decided = decideGameSessionMove({
+    state,
+    game,
+    proposal: move,
+    rules,
+    random: ctx.random,
+  });
   if ('refusal' in decided) return refuseGameSession(decided.refusal);
   const next = playGameSessionMove(game, decided.action, at, rules);
   if (next === null) return refuseGameSession('move is illegal');

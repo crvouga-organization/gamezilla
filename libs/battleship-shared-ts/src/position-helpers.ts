@@ -1,9 +1,52 @@
-import { boardFor, type ShipId, shipLength } from './battleship-board';
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import {
+  type BoardSpec,
+  boardFor,
+  type ShipId,
+  shipLength,
+} from './battleship-board';
 import { ORIENTATIONS, placementCells } from './battleship-fleet';
-import type { BattleMode } from './battleship-rounds';
-import { isValidBattleMode } from './battleship-salvo';
+import {
+  actionMode,
+  type BattleMode,
+  hasPowers,
+  isPower,
+  POWERS,
+  type Power,
+  type Round,
+  roundCells,
+} from './battleship-rounds';
+import { hasDrops, isValidBattleMode } from './battleship-salvo';
 import { chebyshevNeighbours, isNoTouch, shipHalo } from './battleship-spacing';
-import { BATTLESHIP_PREFIX, type Shot } from './shot-codec';
+import {
+  BATTLESHIP_PREFIX,
+  type BattleshipPosition,
+  type BattleshipSide,
+  type ParsedRound,
+  type Shot,
+} from './shot-codec';
+
+export type DropState = {
+  readonly drops: Readonly<Record<BattleshipSide, string | null>>;
+  readonly inventory: Readonly<Record<BattleshipSide, readonly Power[]>>;
+};
+
+export type ReplaySideState = {
+  readonly board: BoardSpec;
+  readonly shots: Shot[];
+  readonly shotCells: Set<string>;
+  readonly unclaimedHits: Set<string>;
+  hits: number;
+  readonly sunkShips: Set<ShipId>;
+  sunkLength: number;
+  readonly spent: Power[];
+  readonly spentSet: Set<Power>;
+};
+
+const EMPTY_DROP_STATE: DropState = {
+  drops: { white: null, black: null },
+  inventory: { white: [], black: [] },
+};
 
 export function sunkCellsConsistentFromHits(
   unclaimedHits: ReadonlySet<string>,
@@ -149,3 +192,221 @@ export function hiddenHullsConsistent(
   }
   return assignments.length > 0;
 }
+
+export function availablePowers(
+  battle: BattleshipPosition,
+  side: BattleshipSide = battle.turn
+): readonly Power[] {
+  if (!hasPowers(battle.mode)) return [];
+  if (hasDrops(battle.mode)) return battle.inventory?.[side] ?? [];
+  return POWERS.filter((power) => !battle.spent?.[side].includes(power));
+}
+
+function validateEarned(
+  collected: boolean,
+  afterSpend: readonly Power[],
+  earned: Power | undefined
+): readonly Power[] | null {
+  if (!collected) return earned === undefined ? afterSpend : null;
+  if (earned === undefined || afterSpend.includes(earned)) return null;
+  return [...afterSpend, earned];
+}
+
+function canSpawnAt(args: {
+  readonly mode: BattleMode;
+  readonly won: boolean;
+  readonly spawn: string;
+  readonly currentDrop: string | null;
+  readonly inventorySize: number;
+  readonly shots: readonly Shot[];
+}): boolean {
+  const { mode, won, spawn, currentDrop, inventorySize, shots } = args;
+  return (
+    !won &&
+    currentDrop === null &&
+    inventorySize < POWERS.length &&
+    boardFor(mode).contains(spawn) &&
+    !blockedTargetCells(shots, mode).has(spawn)
+  );
+}
+
+function applyDropTransition(args: {
+  readonly mode: BattleMode;
+  readonly prev: DropState;
+  readonly mover: BattleshipSide;
+  readonly nextTurn: BattleshipSide;
+  readonly round: Round;
+  readonly shots: readonly Shot[];
+  readonly allShots: Readonly<Record<BattleshipSide, readonly Shot[]>>;
+  readonly won: boolean;
+  readonly earned?: Power;
+  readonly spawn?: string;
+}): DropState | null {
+  const { mode, prev, mover, nextTurn, round, shots, allShots, won } = args;
+  const currentDrop = prev.drops[mover];
+  const collected =
+    currentDrop !== null && shots.some((shot) => shot.cell === currentDrop);
+  const afterSpend = isPower(round)
+    ? prev.inventory[mover].filter((power) => power !== round)
+    : prev.inventory[mover];
+  const moverInventory = validateEarned(collected, afterSpend, args.earned);
+  if (moverInventory === null) return null;
+  const inventory = { ...prev.inventory, [mover]: moverInventory };
+  const surviving =
+    collected ||
+    currentDrop === null ||
+    blockedTargetCells(allShots[mover], mode).has(currentDrop)
+      ? null
+      : currentDrop;
+  const drops = { ...prev.drops, [mover]: surviving };
+  if (args.spawn !== undefined) {
+    if (
+      !canSpawnAt({
+        mode,
+        won,
+        spawn: args.spawn,
+        currentDrop: drops[nextTurn],
+        inventorySize: inventory[nextTurn].length,
+        shots: allShots[nextTurn],
+      })
+    )
+      return null;
+    drops[nextTurn] = args.spawn;
+  }
+  return { drops, inventory };
+}
+
+const READ_POSITIONS = new Map<string, BattleshipPosition>();
+const MAX_READ_POSITIONS = 256;
+
+export const positionSupport = {
+  emptyDropState: EMPTY_DROP_STATE,
+  readPositions: READ_POSITIONS,
+  emptyBattle(mode: BattleMode): BattleshipPosition {
+    return {
+      actions: [],
+      shots: { white: [], black: [] },
+      turn: 'white',
+      winner: null,
+      ...(mode === 'classic'
+        ? {}
+        : {
+            mode,
+            spent: { white: [], black: [] },
+            ...(hasDrops(mode) ? EMPTY_DROP_STATE : {}),
+          }),
+    };
+  },
+  expectedCellsForRound(
+    round: Round,
+    shots: readonly Shot[],
+    anchorCell: string,
+    target: { blocked: ReadonlySet<string>; mode: BattleMode | undefined }
+  ): readonly string[] {
+    if (round === 'salvo') return shots.map((shot) => shot.cell);
+    if (round === 'single') return [anchorCell];
+    return roundCells(round, anchorCell, target.blocked, target.mode);
+  },
+  exceedsBudget(round: Round, shots: readonly Shot[], budget: number) {
+    return round === 'salvo' && shots.length > budget;
+  },
+  updateInventory(prev: BattleshipPosition, round: Round) {
+    if (!prev.spent) return {};
+    const mover = prev.turn;
+    const spent =
+      round === 'single' || round === 'salvo' || hasDrops(prev.mode)
+        ? prev.spent
+        : { ...prev.spent, [mover]: [...prev.spent[mover], round] };
+    return { lastMover: mover, spent };
+  },
+  emptyReplaySideState(mode: BattleMode): ReplaySideState {
+    return {
+      board: boardFor(mode),
+      shots: [],
+      shotCells: new Set<string>(),
+      unclaimedHits: new Set<string>(),
+      hits: 0,
+      sunkShips: new Set<ShipId>(),
+      sunkLength: 0,
+      spent: [],
+      spentSet: new Set<Power>(),
+    };
+  },
+  storeReplayShot(
+    state: ReplaySideState,
+    shot: Shot,
+    index: number,
+    volleyLength: number
+  ): void {
+    state.shotCells.add(shot.cell);
+    const roundSize =
+      volleyLength > 1 && index === volleyLength - 1 ? volleyLength : undefined;
+    state.shots.push(roundSize === undefined ? shot : { ...shot, roundSize });
+  },
+  buildReplaySuffix(
+    mode: BattleMode,
+    lastMover: BattleshipSide | undefined,
+    sides: Record<BattleshipSide, ReplaySideState>,
+    dropState: DropState | undefined
+  ) {
+    if (mode === 'classic') return {};
+    return {
+      mode,
+      ...(lastMover !== undefined ? { lastMover } : {}),
+      spent: { white: sides.white.spent, black: sides.black.spent },
+      ...(dropState === undefined ? {} : dropState),
+    };
+  },
+  cachePosition(
+    position: string,
+    battle: BattleshipPosition
+  ): BattleshipPosition {
+    if (READ_POSITIONS.size === MAX_READ_POSITIONS)
+      READ_POSITIONS.delete(
+        present(
+          READ_POSITIONS.keys().next().value,
+          'READ_POSITIONS.keys().next().value'
+        )
+      );
+    READ_POSITIONS.set(position, battle);
+    return battle;
+  },
+  untargetedCells(battle: BattleshipPosition): readonly string[] {
+    if (battle.winner !== null) return [];
+    const targeted = blockedTargetCells(battle.shots[battle.turn], battle.mode);
+    return boardFor(battle.mode).cells.filter((cell) => !targeted.has(cell));
+  },
+  encodeBattleshipPosition(
+    actions: readonly string[],
+    mode: BattleMode = actionMode(actions[0] ?? '')
+  ): string {
+    return positionPrefix(mode) + actions.join(',');
+  },
+  stepDropState(args: {
+    readonly mode: BattleMode;
+    readonly prev: DropState | undefined;
+    readonly mover: BattleshipSide;
+    readonly nextTurn: BattleshipSide;
+    readonly parsed: ParsedRound;
+    readonly allShots: Readonly<Record<BattleshipSide, readonly Shot[]>>;
+    readonly won: boolean;
+  }):
+    | { readonly ok: true; readonly state?: DropState }
+    | { readonly ok: false } {
+    if (!hasDrops(args.mode)) return { ok: true };
+    const { parsed } = args;
+    const next = applyDropTransition({
+      mode: args.mode,
+      prev: args.prev ?? EMPTY_DROP_STATE,
+      mover: args.mover,
+      nextTurn: args.nextTurn,
+      round: parsed.round,
+      shots: parsed.shots,
+      allShots: args.allShots,
+      won: args.won,
+      ...(parsed.earned === undefined ? {} : { earned: parsed.earned }),
+      ...(parsed.spawn === undefined ? {} : { spawn: parsed.spawn }),
+    });
+    return next === null ? { ok: false } : { ok: true, state: next };
+  },
+};

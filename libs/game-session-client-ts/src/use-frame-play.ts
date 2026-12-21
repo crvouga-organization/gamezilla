@@ -2,7 +2,10 @@ import {
   gameSessionAwayClaimAt,
   gameSessionCancelRefusal,
 } from '@libs/game-session-shared-ts/game-session-refusal';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  type GameSession,
+  gameSessionAwaitingSetup,
+} from '@libs/game-session-shared-ts/game-session-state';
 import {
   canTakeBack,
   takebackVote,
@@ -64,6 +67,7 @@ export function awayOpponent(
 
 const takesDrawOffer = (game: GameSession): boolean =>
   game.status === 'active' &&
+  !gameSessionAwaitingSetup(game) &&
   game.drawOfferedBy === '' &&
   !game.undoApprovals?.length &&
   game.sides.every((side) => game[side].kind === 'person');
@@ -187,7 +191,10 @@ function frameResignFacts(
   game: GameSession
 ): { readonly canResign: boolean; readonly heldResign: boolean } {
   const resigns =
-    game.status === 'active' && model.mySide() !== null && model.canPlay();
+    game.status === 'active' &&
+    !gameSessionAwaitingSetup(game) &&
+    model.mySide() !== null &&
+    model.canPlay();
   const held = frameViewerHeld(model);
   return { canResign: resigns && !held, heldResign: resigns && held };
 }

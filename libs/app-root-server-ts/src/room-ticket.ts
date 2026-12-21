@@ -5,11 +5,28 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 
 const ROOM_TICKET_LIFETIME_MS = 60_000;
+const ROOM_TICKET_CLEANUP_INTERVAL_MS = 2 * ROOM_TICKET_LIFETIME_MS;
 const MAX_ROOM_TICKET_LENGTH = 4096;
 const ROOM_TICKET_PATTERN = /^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{43})$/;
 const ROOM_TICKET_TRANSACTION_MODE = 'read-committed';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
+
+type RoomTicketCleanupBucket = 'issued' | 'consumed';
+
+const lastTicketCleanupMs = new Map<RoomTicketCleanupBucket, number>();
+
+function shouldRunCleanup(
+  bucket: RoomTicketCleanupBucket,
+  nowMs: number
+): boolean {
+  const previous = lastTicketCleanupMs.get(bucket);
+  return (
+    previous === undefined ||
+    nowMs < previous ||
+    nowMs - previous >= ROOM_TICKET_CLEANUP_INTERVAL_MS
+  );
+}
 
 type RoomTicketClaims = {
   readonly accountId: string;
@@ -75,11 +92,15 @@ export async function mintRoomTicket({
     signature.byteLength,
     'room ticket HMAC signature must be non-empty'
   );
+  const shouldCleanup = shouldRunCleanup('issued', nowMs);
   await sqlClient.transaction(async (tx) => {
-    await tx.run(sql`
-      DELETE FROM auth_issued_room_tickets
-      WHERE auth_issued_room_tickets.expires_at <= ${retainedThrough}
-    `);
+    if (shouldCleanup) {
+      await tx.run(sql`
+        DELETE FROM auth_issued_room_tickets
+        WHERE auth_issued_room_tickets.expires_at <= ${retainedThrough}
+      `);
+      lastTicketCleanupMs.set('issued', nowMs);
+    }
     await tx.run(sql`
       INSERT INTO auth_issued_room_tickets (id, device_id, expires_at)
       VALUES (${jti}, ${deviceId}, ${expiresAt})
@@ -128,11 +149,15 @@ async function consumeRoomTicket(
     nowMs - ROOM_TICKET_LIFETIME_MS
   ).toISOString();
   const expiresAt = new Date(claims.expiresAtMs).toISOString();
+  const shouldCleanup = shouldRunCleanup('consumed', nowMs);
   return sqlClient.transaction(async (tx) => {
-    await tx.run(sql`
-      DELETE FROM auth_consumed_room_tickets
-      WHERE auth_consumed_room_tickets.expires_at <= ${retainedThrough}
-    `);
+    if (shouldCleanup) {
+      await tx.run(sql`
+        DELETE FROM auth_consumed_room_tickets
+        WHERE auth_consumed_room_tickets.expires_at <= ${retainedThrough}
+      `);
+      lastTicketCleanupMs.set('consumed', nowMs);
+    }
     const inserted = await tx.query(sql<{ id: string }>`
       INSERT INTO auth_consumed_room_tickets (id, expires_at)
       VALUES (${claims.jti}, ${expiresAt})

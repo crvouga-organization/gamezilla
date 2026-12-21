@@ -51,11 +51,13 @@ export class TransactionalKv implements DurableObjectKvStorage {
   async list<T>(options?: {
     prefix?: string;
     startAfter?: string;
+    reverse?: boolean;
     limit?: number;
   }): Promise<Map<string, T>>;
   async list(options?: {
     prefix?: string;
     startAfter?: string;
+    reverse?: boolean;
     limit?: number;
   }): Promise<Map<string, unknown>> {
     this.listCalls.push({ limit: options?.limit });
@@ -67,6 +69,7 @@ export class TransactionalKv implements DurableObjectKvStorage {
       )
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
       .map(([key, item]): [string, unknown] => [key, structuredClone(item)]);
+    if (options?.reverse === true) ordered.reverse();
     return new Map(
       options?.limit === undefined ? ordered : ordered.slice(0, options.limit)
     );

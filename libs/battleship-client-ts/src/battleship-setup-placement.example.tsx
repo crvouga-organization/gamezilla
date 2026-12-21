@@ -11,8 +11,8 @@ export async function checkSetupScreenOnPhone(
   await expect(
     root.querySelector('[data-testid="game-session-create"]')
   ).toBeNull();
-  await expect(at('start')).toBeEnabled();
-  for (const id of ['setup-random', 'start']) {
+  await expect(at('setup-choose')).toBeEnabled();
+  for (const id of ['setup-random', 'setup-choose']) {
     const label = at(id).firstElementChild;
     if (!label) throw new Error(`Missing the label of ${id}`);
     await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
@@ -22,9 +22,9 @@ export async function checkSetupScreenOnPhone(
   await expect(grid.width).toBeGreaterThan(0);
   await expect(grid.top).toBeGreaterThanOrEqual(0);
   await expect(grid.bottom).toBeLessThanOrEqual(
-    at('start').getBoundingClientRect().top + 1
+    at('setup-choose').getBoundingClientRect().top + 1
   );
-  await expect(at('start').getBoundingClientRect().bottom).toBeLessThanOrEqual(
-    window.innerHeight + 1
-  );
+  await expect(
+    at('setup-choose').getBoundingClientRect().bottom
+  ).toBeLessThanOrEqual(window.innerHeight + 1);
 }

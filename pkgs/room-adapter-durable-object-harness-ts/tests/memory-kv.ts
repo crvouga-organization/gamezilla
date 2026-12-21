@@ -42,11 +42,13 @@ export class MemoryKv implements DurableObjectKvStorage {
   async list<T>(options?: {
     prefix?: string;
     startAfter?: string;
+    reverse?: boolean;
     limit?: number;
   }): Promise<Map<string, T>>;
   async list(options?: {
     prefix?: string;
     startAfter?: string;
+    reverse?: boolean;
     limit?: number;
   }): Promise<Map<string, unknown>> {
     const ordered = [...this.values]
@@ -56,6 +58,7 @@ export class MemoryKv implements DurableObjectKvStorage {
           (options?.startAfter === undefined || key > options.startAfter)
       )
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    if (options?.reverse === true) ordered.reverse();
     return new Map(
       options?.limit === undefined ? ordered : ordered.slice(0, options.limit)
     );

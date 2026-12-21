@@ -8,6 +8,7 @@ import {
   wantsLinkedAccountPrivacyPrefetch,
 } from '@pkgs/auth-root-shared-ts/linked-account-privacy-prefetch';
 import {
+  skipsLinkedPopulationOwnershipPrefetch,
   stashLinkedPopulationOwnershipLock,
   wantsLinkedPopulationOwnershipPrefetch,
 } from '@pkgs/auth-root-shared-ts/population-ownership-prefetch';
@@ -39,6 +40,9 @@ export const APP_AUTH_PROVIDER: AuthProviderModule = inhouseAuthProviderWith({
       `);
       void privacy.catch(() => undefined);
       stashLinkedAccountPrivacyRead(tx, privacy);
+    }
+    if (skipsLinkedPopulationOwnershipPrefetch(tx)) {
+      return;
     }
     if (wantsLinkedPopulationOwnershipPrefetch(tx)) {
       const ownership = tx.query(sql<Record<string, unknown>>`

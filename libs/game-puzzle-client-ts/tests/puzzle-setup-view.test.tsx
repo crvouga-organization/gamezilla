@@ -61,19 +61,16 @@ for (const choice of ['wait', 'cancel', 'leave alone'] as const) {
   });
 }
 
-test('limited: the denial and what unlocks more', () => {
-  let unlocked = 0;
+test('limited: Solve stays clickable without an inline limit banner', () => {
+  let started = 0;
   mountSetup({
     stage: 'limited',
-    denial: {
-      subject: 'search',
-      title: "You've hit today's puzzle limit",
-      action: { label: 'Sign in', onPress: () => unlocked++ },
-      dataSet: { testid: 'chess-puzzle-limit' },
-    },
+    onStart: () => started++,
   });
-  fireEvent.click(screen.getByTestId('chess-puzzle-limit-action'));
-  expect(unlocked).toBe(1);
+  expect(shown('chess-puzzle-limit')).toBe(false);
+  expect(start().hasAttribute('disabled')).toBe(false);
+  fireEvent.click(start());
+  expect(started).toBe(1);
 });
 
 test('empty with filters: including played puzzles widens the feed', () => {

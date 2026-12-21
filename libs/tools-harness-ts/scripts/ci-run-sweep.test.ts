@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { spawnSync } from 'node:child_process';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   type CompletedRun,
@@ -8,6 +9,7 @@ import {
   missedFailureReport,
   NIGHTLY_ABSENCE_TITLE,
   nightlyAbsent,
+  RED_CONCLUSIONS,
   REPORT_SETTLE_MS,
   runSweep,
 } from './ci-run-sweep';
@@ -323,3 +325,55 @@ test('a run halted by the factory-paused kill switch files no report, while any 
     real.writes.filter((call) => call[0] === 'issue' && call[1] === 'create')
   ).toHaveLength(1);
 });
+
+test.each(['success', ...RED_CONCLUSIONS])(
+  'a diagnostic with conclusion %s preserves the latest reportable Health failure',
+  (conclusion) => {
+    const { gh, writes } = world({
+      latest: {},
+      nightlyCreatedAt: '2026-11-30T10:23:00Z',
+      issues: [],
+    });
+    const failure = {
+      id: 42,
+      run_attempt: 1,
+      name: 'Health',
+      conclusion: 'failure',
+      head_sha: 'a'.repeat(40),
+      html_url: 'https://github.com/o/r/actions/runs/42',
+      updated_at: '2026-12-01T06:00:00Z',
+      display_title: 'Health · schedule',
+    };
+    sweep((args) => {
+      if (!args.includes('repos/o/r/actions/workflows/health.yml/runs'))
+        return gh(args);
+      const filter = present(args.at(-1), 'jq filter');
+      const rows = [
+        {
+          ...failure,
+          id: 44,
+          display_title: 'Health · diagnostic',
+          html_url: 'https://github.com/o/r/actions/runs/44',
+          conclusion,
+        },
+        failure,
+      ];
+      const limit = Number(
+        args.find((arg) => arg.startsWith('per_page='))?.split('=')[1]
+      );
+      const result = spawnSync('jq', ['-r', filter], {
+        encoding: 'utf8',
+        input: JSON.stringify({ workflow_runs: rows.slice(0, limit) }),
+      });
+      if (result.status !== 0) throw new Error(result.stderr);
+      return result.stdout;
+    });
+    const created = writes.find(
+      (call) => call[0] === 'issue' && call[1] === 'create'
+    );
+    expect(created).toContain('Health is failing on main');
+    expect(created?.join(' ')).toContain(
+      conclusion === 'success' ? '/runs/42' : '/runs/44'
+    );
+  }
+);

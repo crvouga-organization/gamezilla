@@ -57,6 +57,17 @@ const COPY: Readonly<Record<string, () => string>> = {
   'unlock.rated.limit.title': () => t`You've hit today's puzzle limit`,
   'unlock.rated.limit.body': () =>
     t`Sign in free for unlimited puzzles, or come back tomorrow.`,
+  'unlock.hint.limit.title': () => t`You've used today's hints`,
+  'unlock.hint.limit.body': () =>
+    t`Get Plus for unlimited hints, or come back at midnight UTC.`,
+  'unlock.puzzle-play.limit.title': () =>
+    t`You've reached today's puzzle limit`,
+  'unlock.puzzle-play.limit.body': () =>
+    t`Get Plus for unlimited puzzles, or come back at midnight UTC.`,
+  'unlock.online-game.limit.title': () =>
+    t`You've reached today's online game limit`,
+  'unlock.online-game.limit.body': () =>
+    t`Get Plus for unlimited online games, or come back at midnight UTC.`,
   'unlock.matched.keep-playing.title': () => t`You've used today's free games`,
   'unlock.matched.keep-playing.body': () =>
     t`Sign in for 15 daily games and keep your rating, or come back at midnight UTC.`,
@@ -79,6 +90,7 @@ const COPY: Readonly<Record<string, () => string>> = {
 const CTA: Readonly<Record<string, () => string>> = {
   billing: () => t`See plans`,
   signup: () => t`Sign in`,
+  usage: () => t`View usage & recharge`,
 };
 
 const REASON_TITLE: Readonly<Record<DenialReason, () => string>> = {

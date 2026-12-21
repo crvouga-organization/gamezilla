@@ -1,6 +1,10 @@
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import {
+  resultScopeQualifier,
+  scopeHash,
+} from '@pkgs/sync-engine-shared-ts/canonical';
 import type { QueryRetryNotice } from '@pkgs/sync-engine-shared-ts/define-query';
 import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
 import type {
@@ -47,11 +51,29 @@ export type SubscriptionRuntimeOptions = {
   readonly lifecycle?: AppLifecycle | undefined;
   readonly untilReachable?: queryRetry.UntilReachable | undefined;
   readonly timers: Timers;
+  readonly now?: (() => number) | undefined;
   readonly coalesceMs?: number;
   readonly reconcileIntervalMs?: number | undefined;
   readonly retention?: RetentionLimits | undefined;
   readonly actorId: () => string;
 };
+
+export function scopeOfSpec(
+  spec: QuerySubscriptionSpec,
+  actorId: string
+): string {
+  return scopeHash(
+    spec.name,
+    spec.params,
+    spec.version === undefined
+      ? undefined
+      : resultScopeQualifier({
+          version: spec.version,
+          period: spec.period ?? null,
+          actorId,
+        })
+  );
+}
 
 export type PendingSweep = 'all' | Set<string>;
 

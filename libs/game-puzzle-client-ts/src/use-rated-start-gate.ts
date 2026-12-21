@@ -20,6 +20,7 @@ import {
 export type RatedStartGate = {
   readonly isLoading: Accessor<boolean>;
   readonly denial: Accessor<Decision | null>;
+  readonly dismiss: () => void;
   readonly start: (
     puzzleId: string,
     kind?: 'rated' | 'repeat'
@@ -28,6 +29,22 @@ export type RatedStartGate = {
 
 export function useRatedStartGate(): RatedStartGate {
   return createRatedStartGate(usePermissions(), useClockContext());
+}
+
+function checkRatedStart(
+  permissions: Pick<Permissions, 'can' | 'consume'>,
+  now: number,
+  puzzleId: string,
+  kind: 'rated' | 'repeat'
+): Promise<Decision> | Decision {
+  const playDecision = permissions.can(ACTION.puzzlePlayStart);
+  if (!playDecision.allowed) return playDecision;
+  return kind === 'repeat'
+    ? permissions.can(ACTION.puzzleRatedSolve)
+    : permissions.consume(
+        ACTION.puzzleRatedSolve,
+        ratedStartKey(puzzleId, now)
+      );
 }
 
 export function createRatedStartGate(
@@ -42,7 +59,8 @@ export function createRatedStartGate(
 
   const isKnownAllowed = (): boolean =>
     !permissions.isLoading() &&
-    permissions.can(ACTION.puzzleRatedSolve).allowed;
+    permissions.can(ACTION.puzzleRatedSolve).allowed &&
+    permissions.can(ACTION.puzzlePlayStart).allowed;
 
   const clearRetry = (): void => {
     if (retryHandle !== null) timers.clearTimeout(retryHandle);
@@ -62,13 +80,12 @@ export function createRatedStartGate(
   );
 
   const start: RatedStartGate['start'] = async (puzzleId, kind = 'rated') => {
-    const decision =
-      kind === 'repeat'
-        ? permissions.can(ACTION.puzzleRatedSolve)
-        : await permissions.consume(
-            ACTION.puzzleRatedSolve,
-            ratedStartKey(puzzleId, clock.now())
-          );
+    const decision = await checkRatedStart(
+      permissions,
+      clock.now(),
+      puzzleId,
+      kind
+    );
     if (decision.allowed) {
       retry();
       return true;
@@ -87,6 +104,7 @@ export function createRatedStartGate(
   return {
     isLoading: permissions.isLoading,
     denial: () => denial()?.decision ?? null,
+    dismiss: retry,
     start,
   };
 }

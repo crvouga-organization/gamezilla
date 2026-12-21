@@ -114,6 +114,11 @@ export const STRIPE_MEMBERSHIP_PROVIDER: MembershipProviderModule = {
       { callbackUrl: env.callbackUrl },
       env.log
     );
+    if (result.newWebhookSecret !== null) {
+      env.log.warn(
+        `stripe: created webhook endpoint ${result.webhookEndpointId}; store its secret as ${StripeSecretKeys.webhookSecret}`
+      );
+    }
     return {
       products: result.products.length,
       prices: result.prices.length,

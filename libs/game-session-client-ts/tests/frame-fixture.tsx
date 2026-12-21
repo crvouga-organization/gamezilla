@@ -103,7 +103,6 @@ export function hostSetup(over: Partial<FrameSetup> = {}): FrameSetup {
         },
       }),
     ],
-    privateSetup: null,
     options: null,
     start: {
       reason: null,
@@ -181,6 +180,7 @@ export function frameProps(
     onStartBots: resolved,
     onChallenge: resolved,
     onRandomSetup: resolved,
+    onChooseSetup: resolved,
     onBack: () => undefined,
     onSeek: () => undefined,
     onReturnLive: () => undefined,
@@ -238,12 +238,12 @@ export function FrameScenario(input: {
       status={state().status}
       canCreate={state().canCreate}
       quickStart={state().quickStart}
-      previewComplete={state().previewComplete}
       sides={state().sides}
       opponents={state().opponents}
       setup={state().setup}
       table={state().table}
       play={state().play}
+      playSetup={state().playSetup}
       result={state().result}
       next={state().next}
       record={state().record}
@@ -261,6 +261,7 @@ export function FrameScenario(input: {
       onStartBots={state().onStartBots}
       onChallenge={state().onChallenge}
       onRandomSetup={state().onRandomSetup}
+      onChooseSetup={state().onChooseSetup}
       onBack={state().onBack}
       confirm={state().confirm}
     />

@@ -1,3 +1,8 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { isDigest, sha256 } from './cloudflare-wire.ts';
+import { COMMIT_SHA } from './promotion.ts';
+import { list, literal, parseShape, shape, text } from './wire-shape.ts';
+
 export const SMOKE_ATTEMPTS = 6;
 export const SMOKE_INTERVAL_MS = 8000;
 export const SMOKE_PROBE_TIMEOUT_MS = 5000;
@@ -83,6 +88,160 @@ export async function smokeCheck(
   return failed;
 }
 
+export const MANIFEST_PATH = '/artifact-provenance.json';
+const VERSION_OVERRIDE_HEADER = 'cloudflare-workers-version-overrides';
+const MANIFEST_PROPAGATION_RETRY_DELAYS_MS = [400, 800, 1200] as const;
+export const MAX_MANIFEST_PROBE_ATTEMPTS =
+  MANIFEST_PROPAGATION_RETRY_DELAYS_MS.length + 1;
+const MANIFEST_RETRY_MIN_REMAINING_MS = 250;
+
+const releaseManifestShape = shape({
+  schemaVersion: literal(1),
+  scope: literal('release'),
+  commit: text,
+  algorithm: literal('sha256'),
+  files: list(shape({ path: text, sha256: isDigest })),
+});
+
+export function hasVersionOverride(headers: ProbeHeaders): boolean {
+  return Object.entries(headers).some(
+    ([name, value]) =>
+      name.toLowerCase() === VERSION_OVERRIDE_HEADER && value.trim().length > 0
+  );
+}
+
+export function isReleaseManifestBytes(bytes: Uint8Array): boolean {
+  try {
+    const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    return releaseManifestShape(parsed) && COMMIT_SHA.test(parsed.commit);
+  } catch {
+    return false;
+  }
+}
+
+export function manifestRetryDelayMs(options: {
+  readonly attempt: number;
+  readonly retryable: boolean;
+  readonly bytes: Uint8Array;
+  readonly remainingMs: number;
+}): number | undefined {
+  if (!options.retryable) return undefined;
+  const delayMs = MANIFEST_PROPAGATION_RETRY_DELAYS_MS[options.attempt];
+  if (
+    delayMs === undefined ||
+    !Number.isFinite(options.remainingMs) ||
+    options.remainingMs <= delayMs + MANIFEST_RETRY_MIN_REMAINING_MS ||
+    !isReleaseManifestBytes(options.bytes)
+  ) {
+    return undefined;
+  }
+  return delayMs;
+}
+
+export type ProbeContext = {
+  readonly url: string;
+  readonly pathname: string;
+  readonly expected: string | null;
+  readonly retryable: boolean;
+  readonly maxAttempts: number;
+  readonly timeoutMs: number;
+  readonly deadlineMs: number;
+  readonly headers: ProbeHeaders;
+};
+
+export function createProbeContext(
+  url: string,
+  timeoutMs: number,
+  headers: ProbeHeaders,
+  nowMs: number
+): ProbeContext {
+  const { pathname, searchParams } = new URL(url);
+  const expected =
+    pathname === MANIFEST_PATH ? searchParams.get('sha256') : null;
+  const retryable =
+    pathname === MANIFEST_PATH &&
+    isDigest(expected) &&
+    hasVersionOverride(headers);
+  return {
+    url,
+    pathname,
+    expected,
+    retryable,
+    maxAttempts: retryable ? MAX_MANIFEST_PROBE_ATTEMPTS : 1,
+    timeoutMs,
+    deadlineMs: nowMs + timeoutMs,
+    headers,
+  };
+}
+
+export async function checkManifestResponse(
+  response: Response,
+  context: {
+    readonly attempt: number;
+    readonly expected: string | null;
+    readonly retryable: boolean;
+    readonly remainingMs: number;
+  },
+  report: (line: string) => void
+): Promise<'pass' | 'fail' | number> {
+  const buffer = await response.arrayBuffer();
+  assert.inRange(
+    buffer.byteLength,
+    0,
+    10 * 1024 * 1024,
+    'manifest response exceeds maximum allowed size'
+  );
+  const bytes = new Uint8Array(buffer, 0, buffer.byteLength);
+  const observed = sha256(bytes);
+  if (isDigest(context.expected) && observed === context.expected)
+    return 'pass';
+  const delayMs = manifestRetryDelayMs({
+    attempt: context.attempt,
+    retryable: context.retryable,
+    bytes,
+    remainingMs: context.remainingMs,
+  });
+  if (delayMs !== undefined) return delayMs;
+  report(`Probe failed (manifest, status 200, observed sha256:${observed})`);
+  return 'fail';
+}
+
+const productEnvShape = shape({
+  worker: shape({ name: text }),
+  hosts: shape({ web: text, api: text }),
+});
+
+const identityShape = shape({
+  brand: shape({ domain: text }),
+  technical: shape({ namespace: text }),
+});
+
+export function productTargets(
+  envFileJson: string,
+  identityJson: string
+): { readonly workerName: string; readonly healthUrls: readonly string[] } {
+  const env = parseShape(
+    productEnvShape,
+    JSON.parse(envFileJson),
+    'prd environment file'
+  );
+  const identity = parseShape(
+    identityShape,
+    JSON.parse(identityJson),
+    'PRODUCT_IDENTITY_JSON'
+  );
+  const expand = (value: string) =>
+    value
+      .replaceAll('{namespace}', identity.technical.namespace)
+      .replaceAll('{domain}', identity.brand.domain);
+  return {
+    workerName: expand(env.worker.name),
+    healthUrls: [env.hosts.web, env.hosts.api].map(
+      (host) => `https://${expand(host)}/api/health/ready`
+    ),
+  };
+}
+
 export function candidateHealthUrls(candidate: {
   readonly healthUrls: readonly string[];
   readonly manifest: string;
@@ -90,7 +249,7 @@ export function candidateHealthUrls(candidate: {
   const [web] = candidate.healthUrls;
   if (!web || !/^[a-f0-9]{64}$/.test(candidate.manifest))
     throw new Error('Missing release health targets or asset digest');
-  const manifest = new URL('/artifact-provenance.json', web);
+  const manifest = new URL(MANIFEST_PATH, web);
   manifest.searchParams.set('sha256', candidate.manifest);
   return [...candidate.healthUrls, manifest.href];
 }

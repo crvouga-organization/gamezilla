@@ -317,13 +317,7 @@ function useGameSessionWorkflow(args: {
   const { current, visible, myId, gameId } = args;
   const simulation = useRoomSimulation(current, myId, args.canPlay);
   const command = useGameSessionCommand(simulation.chooseLocal);
-  const privateSetup = useGameSessionPrivateSetup(
-    current,
-    myId,
-    createMemo(() =>
-      args.mode === 'vs-bot' && current()?.status !== 'active' ? gameId() : null
-    )
-  );
+  const privateSetup = useGameSessionPrivateSetup(current, myId);
   const choices = useGameSessionChoices({
     myId,
     gameId,

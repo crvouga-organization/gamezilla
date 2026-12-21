@@ -14,6 +14,7 @@ import { FrameMovesCard } from './game-frame-moves-view';
 import { moverName } from './game-frame-play-line';
 import { FrameStage } from './game-frame-stage';
 import { FrameStatusView } from './game-frame-status-view';
+import { GameSessionSetupStatus } from './game-session-private-setup';
 
 import type {
   FramePlaceProps,
@@ -82,10 +83,49 @@ type SessionPlay = {
   readonly statusLine: JSX.Element;
   readonly actions: JSX.Element;
 };
+function ActivePlaySession(
+  props: SessionPlay & {
+    readonly active: boolean;
+    readonly watching: boolean;
+    readonly seats: number;
+    readonly showCompanion: boolean;
+  }
+): JSX.Element {
+  return (
+    <PlaySession
+      task="play"
+      mode={props.session.mode}
+      phase={props.session.phase}
+      canFlip={!!props.session.canFlip}
+      seats={props.seats}
+      status={
+        <Show
+          when={props.active || props.watching}
+          fallback={<ReadOnlyLine session={props.session} />}
+        >
+          {props.statusLine}
+        </Show>
+      }
+      companion={
+        <Show when={props.showCompanion}>
+          <SessionCompanion session={props.session} />
+        </Show>
+      }
+      commands={<Show when={props.active}>{props.actions}</Show>}
+      history={<FrameMovesCard session={props.session} />}
+      review={props.active ? allMovesOf(props.session) : undefined}
+    >
+      <FrameStage session={props.session} view="stage" />
+    </PlaySession>
+  );
+}
+
 export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
   const session = useSpaceSessionStatus();
   const active = () => !session?.readOnly;
   const watching = () => !session?.paused && props.session.viewerSide === null;
+  const seats = () =>
+    props.session.table.others.length + (props.session.table.near ? 1 : 0);
   return (
     <GameActivity
       activity="play"
@@ -93,39 +133,42 @@ export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
       name={props.session.title}
       facts={props.facts}
     >
-      <PlaySession
-        task="play"
-        mode={props.session.mode}
-        phase={props.session.phase}
-        canFlip={!!props.session.canFlip}
-        seats={
-          props.session.table.others.length + (props.session.table.near ? 1 : 0)
-        }
-        status={
-          <Show
-            when={active() || watching()}
-            fallback={<ReadOnlyLine session={props.session} />}
-          >
-            {props.statusLine}
-          </Show>
-        }
-        companion={
-          <Show
-            when={
+      <Show
+        when={props.session.playSetup}
+        fallback={
+          <ActivePlaySession
+            session={props.session}
+            facts={props.facts}
+            statusLine={props.statusLine}
+            actions={props.actions}
+            active={active()}
+            watching={watching()}
+            seats={seats()}
+            showCompanion={
               hasStarted(props.session.phase) &&
               !session?.paused &&
               !session?.following
             }
-          >
-            <SessionCompanion session={props.session} />
-          </Show>
+          />
         }
-        commands={<Show when={active()}>{props.actions}</Show>}
-        history={<FrameMovesCard session={props.session} />}
-        review={active() ? allMovesOf(props.session) : undefined}
       >
-        <FrameStage session={props.session} view="stage" />
-      </PlaySession>
+        {(playSetup) => (
+          <PlaySession
+            task="preparation"
+            phase={props.session.phase}
+            seats={seats()}
+            status={
+              <GameSessionSetupStatus
+                playSetup={playSetup()}
+                viewerSide={props.session.viewerSide}
+              />
+            }
+            commands={<Show when={active()}>{props.actions}</Show>}
+          >
+            <FrameStage session={props.session} view="stage" />
+          </PlaySession>
+        )}
+      </Show>
     </GameActivity>
   );
 }

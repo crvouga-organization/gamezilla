@@ -29,6 +29,7 @@ import type {
 } from '@pkgs/room-root-shared-ts/types';
 import { parseRoomModuleName } from '@pkgs/room-root-shared-ts/types';
 import { isRealtimeClientFrame } from '@pkgs/room-root-shared-ts/wire';
+import { createAuthorityTracker } from './authority-tracker';
 import type { WsMeta } from './hibernation-restore';
 import {
   restoreHibernatedSockets,
@@ -44,11 +45,13 @@ import {
 import { installPingAutoResponse } from './ping-auto-response';
 import { handleDoRoomServiceFetch } from './service-fetch';
 import {
+  errorResponse,
   parseJsonOrNull,
   sendJson,
   utf8Decoder,
   utf8Encoder,
 } from './socket-helpers';
+import { persistModuleTopic, StorageFlushTracker } from './storage-coalesce';
 
 const crash: Assert = Assert.crash();
 
@@ -58,13 +61,6 @@ const WS_CLOSE = {
   sessionLost: WS_CLOSE_SESSION_LOST,
   sessionTakenOver: 4000,
 } as const;
-
-function errorResponse(status: number, error: string): Response {
-  return new Response(JSON.stringify({ error }), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
 
 type AdapterConfig<S extends RoomState, Env> = ResolvedAdapterConfig<
   S,
@@ -99,6 +95,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   readonly _env: Env;
   private readonly config: AdapterConfig<S, Env>;
   private readonly servers = new Map<RoomModuleName, AdapterServer<S>>();
+  private readonly storageFlushes: StorageFlushTracker;
   private readonly scheduleFire = new Map<
     RoomModuleName,
     () => Promise<void>
@@ -107,6 +104,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   private readonly wsMeta = new WeakMap<WebSocket, WsMeta<string>>();
   private restored = false;
   private readonly telemetry;
+  private readonly authority;
 
   constructor(
     ctx: DurableObjectInstanceState,
@@ -122,6 +120,8 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       ...config.modulesByName.keys(),
     ]);
     this.telemetry = config.telemetry(env);
+    this.authority = createAuthorityTracker(ctx, config, env);
+    this.storageFlushes = new StorageFlushTracker(ctx);
     installPingAutoResponse(ctx);
   }
 
@@ -132,9 +132,11 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
         async () => {
           await this.ensureRestored();
           await this.ensureServersForPendingAlarms();
+          await this.storageFlushes.flushAll();
           for (const fire of this.scheduleFire.values()) {
             await fire();
           }
+          await this.storageFlushes.flushAll();
         },
         { [ATTR.CODE_FUNCTION_NAME]: 'alarm' }
       );
@@ -175,10 +177,11 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
           wsMeta: this.wsMeta,
           serviceIdentity: this.config.serviceIdentity,
           hasAuthorityGrants: (grants) =>
-            this.config.modulesByName.get(name)?.connections.view?.(grants)
-              .mode === 'authority',
+            this.authority.hasGrants(name, grants),
+          onAuthorityLost: (lostTopic) => this.authority.lost(lostTopic),
           ensureRestored: () => this.ensureRestored(),
           getOrCreateServer: (t, m) => this.getOrCreateServer(t, m),
+          flushStorage: (m) => this.storageFlushes.flushModule(m),
         });
       }
       return await observeRoomUpgrade(
@@ -214,16 +217,21 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       return errorResponse(426, 'upgrade_required');
     bindIdentity({ userId: auth.identityRaw });
     const server = await this.getOrCreateServer(topic, moduleName);
-    return this.acceptUpgrade({
+    const grants = decodeRoomGrants(
+      request.headers.get(this.config.grantsHeader)
+    );
+    const response = this.acceptUpgrade({
       server,
       identity: auth.identity,
       identityRaw: auth.identityRaw,
       schemaVersion,
       clientId: this.resolveClientId(request),
-      grants: decodeRoomGrants(request.headers.get(this.config.grantsHeader)),
+      grants,
       moduleName,
       topic,
     });
+    await this.authority.upgraded(moduleName, topic, grants);
+    return response;
   }
 
   private parseUpgradeIdentity(
@@ -304,9 +312,13 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       if (routed === null) return;
       const { server, meta } = routed;
       this.wsMeta.delete(ws);
-      await observeRoomError(meta, error, () => {
-        server.detach(meta.id);
-      });
+      try {
+        await observeRoomError(meta, error, () => {
+          this.authority.detach(server, meta.id, meta.topic);
+        });
+      } finally {
+        this.storageFlushes.scheduleModuleFlush(meta.moduleName);
+      }
     } finally {
       this.flushTelemetry();
     }
@@ -316,7 +328,12 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     const meta = this.wsMeta.get(ws);
     if (meta === undefined) return;
     this.wsMeta.delete(ws);
-    this.servers.get(meta.moduleName)?.detach(meta.id);
+    this.authority.detach(
+      this.servers.get(meta.moduleName),
+      meta.id,
+      meta.topic
+    );
+    this.storageFlushes.scheduleModuleFlush(meta.moduleName);
   }
 
   private async ensureRestored(): Promise<void> {
@@ -334,6 +351,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
           this.createServerLocked(topic, moduleName),
         sendJson,
       });
+      this.authority.restored(this.servers.values());
       this.restored = true;
     });
   }
@@ -379,11 +397,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       return existing;
     }
     const moduleImpl = this.config.modulesByName.get(moduleName);
-    crash.ok(
-      moduleImpl !== undefined,
-      'module disappeared between parseModuleQuery and createServerLocked',
-      { moduleName }
-    );
+    crash.ok(moduleImpl !== undefined, 'module disappeared', { moduleName });
     let server: AdapterServer<S> | undefined;
     const schedule = await openDoModuleSchedule({
       storage: this.ctx.storage,
@@ -406,7 +420,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       schedule.handler
     );
     await server.ready;
-    await this.ctx.storage.put(roomDoKeyNs(moduleName).topic, topic);
+    await persistModuleTopic(this.ctx.storage, moduleName, topic);
     this.servers.set(moduleName, server);
     this.scheduleFire.set(moduleName, schedule.fireDue);
     crash.equals(server.topic, topic, 'RoomServer topic mismatch');
@@ -422,75 +436,61 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     scheduleHandler: AdapterConfig<S, Env>['effectHandlers'][number]
   ): AdapterServer<S> {
     const storage = this.config.createStorage(this.ctx, this._env, moduleName);
+    this.storageFlushes.track(moduleName, storage);
+    const { timers, authorize, clock, effectHandlers } = this.config;
     return new RoomServer({
       topic,
       module: moduleImpl,
       readRoom: this.config.readRoom?.bind(null, this._env),
       storage,
-      clock: this.config.clock,
-      ...(this.config.timers === undefined
-        ? {}
-        : { timers: this.config.timers }),
+      clock,
+      ...(timers === undefined ? {} : { timers }),
       onError: (error) => this.reportLiveError(error, moduleName),
-      ...(this.config.authorize === undefined
-        ? {}
-        : { authorize: this.config.authorize }),
-      effectHandlers: [scheduleHandler, ...this.config.effectHandlers],
+      ...(authorize === undefined ? {} : { authorize }),
+      effectHandlers: [scheduleHandler, ...effectHandlers],
     });
   }
 
   private reportLiveError(error: unknown, moduleName: RoomModuleName): void {
-    this.ctx.waitUntil(
-      observeRoomLiveError(error, moduleName).finally(
-        this.flushTelemetry.bind(this)
-      )
-    );
+    const flush = this.flushTelemetry.bind(this);
+    this.ctx.waitUntil(observeRoomLiveError(error, moduleName).finally(flush));
   }
 
-  private async getOrCreateServer(
+  private getOrCreateServer(
     topic: string,
     moduleName: RoomModuleName
   ): Promise<AdapterServer<S>> {
-    return await this.ctx.blockConcurrencyWhile(() =>
+    return this.ctx.blockConcurrencyWhile(() =>
       this.createServerLocked(topic, moduleName)
     );
   }
 
   private acceptUpgrade(args: AcceptUpgradeArgs<S>): Response {
     const { server, identity, identityRaw, clientId, moduleName, topic } = args;
-    const { grants } = args;
     this.supersedeActorSession(server, identityRaw, clientId);
     const [client, serverWs] = newWebSocketPair();
-    const connId = this.config.createId();
+    const id = this.config.createId();
     const traceparent = serializeTraceContext() ?? null;
-    this.wsMeta.set(serverWs, {
-      id: connId,
-      identity,
-      identityRaw,
-      clientId,
-      moduleName,
-      topic,
-      traceparent,
-    });
-    writeRoomSocketAttachment(serverWs, {
-      connId,
-      ...(args.schemaVersion === undefined
+    const shared = { identityRaw, clientId, moduleName, topic, traceparent };
+    this.wsMeta.set(serverWs, { id, identity, ...shared });
+    const schema =
+      args.schemaVersion === undefined
         ? {}
-        : { schemaVersion: args.schemaVersion }),
-      identityRaw,
-      clientId,
-      moduleName,
-      topic,
-      traceparent,
+        : { schemaVersion: args.schemaVersion };
+    const { grants } = args;
+    writeRoomSocketAttachment(serverWs, {
+      connId: id,
+      ...schema,
+      ...shared,
       grants,
     });
     server.attach({
-      id: connId,
+      id,
       send: (msg) => sendJson(serverWs, msg),
       actor: { id: identityRaw, clientId },
-      ...{ grants },
+      grants,
     });
-    this.ctx.acceptWebSocket(serverWs, [connId, moduleName]);
+    this.ctx.acceptWebSocket(serverWs, [id, moduleName]);
     const init: WebSocketUpgradeResponseInit = {
       status: 101,
       webSocket: client,

@@ -280,6 +280,7 @@ const relationships = {
   catalog: { columns: { base: 1, md: 2 }, gap: 'sm' },
   observer: { columns: { base: 1, lg: 2 }, gap: 'xl', align: 'start' },
   settings: { columns: { base: 1, lg: 2 }, align: 'start', gap: 'lg' },
+  attributes: { columns: 1, align: 'start', gap: 'md' },
   address: { columns: 2, gap: 'sm' },
   author: { columns: { base: 1, md: 2 }, align: 'start', gap: 'lg' },
   spaces: { columns: 2, gap: 'md' },

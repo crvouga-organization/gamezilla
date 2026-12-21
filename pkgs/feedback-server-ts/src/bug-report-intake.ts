@@ -20,6 +20,7 @@ import type {
   BugReportRecords,
   BugReportStore,
   BugReportSubmission,
+  DailyBugReports,
   Screenshot,
 } from '@pkgs/feedback-shared-ts/types';
 import { isRecord } from './json-records';
@@ -204,19 +205,11 @@ async function storeAttachments(
   );
 }
 
-async function overLimit(
-  options: IntakeOptions,
-  reporterId: string,
-  dailyLimit: DailyLimitInput,
-  records: Pick<BugReportRecords, 'countOnDay'>
-): Promise<IntakeOutcome | null> {
-  const limit =
-    typeof dailyLimit === 'object' && dailyLimit !== null
-      ? await dailyLimit
-      : dailyLimit;
+function refuseOverLimit(
+  limit: DailyBugReportLimit,
+  counted: DailyBugReports
+): IntakeOutcome | null {
   if (limit === null) return null;
-  const day = new Date(options.clock.now()).toISOString().slice(0, 10);
-  const counted = await records.countOnDay(day, reporterId);
   if (limit === 'unknown' && counted.fromDevice >= DAILY_BUG_REPORT_LIMIT)
     return { status: 503, error: 'Bug report sender cannot be checked now' };
   if (limit !== 'unknown' && counted.fromDevice >= limit)
@@ -224,6 +217,61 @@ async function overLimit(
   if (counted.total >= DAILY_BUG_REPORT_CEILING)
     return { status: 503, error: 'Bug reports cannot be received right now' };
   return null;
+}
+
+async function overLimit(
+  options: IntakeOptions,
+  reporterId: string,
+  dailyLimit: DailyLimitInput,
+  records: Pick<BugReportRecords, 'countOnDay'>
+): Promise<IntakeOutcome | null> {
+  if (dailyLimit === null) return null;
+  const day = new Date(options.clock.now()).toISOString().slice(0, 10);
+  if (typeof dailyLimit !== 'object') {
+    return refuseOverLimit(
+      dailyLimit,
+      await records.countOnDay(day, reporterId)
+    );
+  }
+  const countedPromise = records.countOnDay(day, reporterId);
+  const limitPromise = dailyLimit;
+  countedPromise.catch(() => undefined);
+  limitPromise.catch(() => undefined);
+  const first = await Promise.race([
+    limitPromise.then(
+      (limit) => ({ kind: 'limit' as const, ok: true as const, limit }),
+      (error: unknown) => ({
+        kind: 'limit' as const,
+        ok: false as const,
+        error,
+      })
+    ),
+    countedPromise.then(
+      (counted) => ({ kind: 'count' as const, ok: true as const, counted }),
+      (error: unknown) => ({
+        kind: 'count' as const,
+        ok: false as const,
+        error,
+      })
+    ),
+  ]);
+  if (first.kind === 'limit') {
+    if (!first.ok) throw first.error;
+    if (first.limit === null) return null;
+    return refuseOverLimit(first.limit, await countedPromise);
+  }
+  if (!first.ok) {
+    const limit = await limitPromise;
+    if (limit === null) return null;
+    throw first.error;
+  }
+  if (
+    first.counted.fromDevice < DAILY_BUG_REPORT_LIMIT &&
+    first.counted.total < DAILY_BUG_REPORT_CEILING
+  ) {
+    return null;
+  }
+  return refuseOverLimit(await limitPromise, first.counted);
 }
 
 async function receive(

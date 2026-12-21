@@ -1,7 +1,12 @@
 import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
 import type { Membership } from '@pkgs/billing-root-shared-ts/membership';
 import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
+import { matchesOfferPriceHandle } from '@pkgs/billing-root-shared-ts/regional-pricing';
 import { membershipStatusOf } from '@pkgs/billing-stripe-shared-ts/membership-status';
+import {
+  STRIPE_CATALOG_PRICE_METADATA_KEY,
+  STRIPE_PRICE_VERSION_METADATA_KEY,
+} from '@pkgs/billing-stripe-shared-ts/offer-reconcile';
 
 export type UnknownRecord = Record<string, unknown>;
 
@@ -69,18 +74,60 @@ export function stripeChangedAt(subscription: UnknownRecord) {
   );
 }
 
+function priceHandles(price: UnknownRecord): readonly string[] {
+  const metadata = asRecord(price['metadata']);
+  const handles: string[] = [];
+  const lookupKey = readString(price, 'lookup_key');
+  if (lookupKey !== null) handles.push(lookupKey);
+  const catalogPriceId =
+    metadata === null
+      ? null
+      : readString(metadata, STRIPE_CATALOG_PRICE_METADATA_KEY);
+  if (catalogPriceId !== null) handles.push(catalogPriceId);
+  return handles;
+}
+
 export function readOfferPriceKey(
   subscription: UnknownRecord,
   offer: PlusMembershipOffer
 ): string | null {
   const price = asRecord(firstItem(subscription)?.['price']);
-  const catalogPriceId =
-    price === null ? null : readString(price, 'lookup_key');
-  if (catalogPriceId === null) return null;
-  for (const [key, spec] of Object.entries(offer.prices)) {
-    if (spec.catalogPriceId === catalogPriceId) return key;
+  if (price === null) return null;
+  for (const handle of priceHandles(price)) {
+    for (const [key, spec] of Object.entries(offer.prices)) {
+      if (matchesOfferPriceHandle(spec, handle)) return key;
+    }
   }
   return null;
+}
+
+export type StripePriceFields = {
+  readonly currency?: string;
+  readonly unitAmountMinor?: number;
+  readonly priceVersion?: string;
+  readonly providerPriceId?: string;
+};
+
+export function readPriceFields(
+  subscription: UnknownRecord
+): StripePriceFields {
+  const price = asRecord(firstItem(subscription)?.['price']);
+  const metadata = price === null ? null : asRecord(price['metadata']);
+  const currency =
+    (price === null ? null : readString(price, 'currency')) ??
+    readString(subscription, 'currency');
+  const unitAmountMinor = readNumber(price, 'unit_amount');
+  const priceVersion =
+    metadata === null
+      ? null
+      : readString(metadata, STRIPE_PRICE_VERSION_METADATA_KEY);
+  const providerPriceId = price === null ? null : readString(price, 'id');
+  return {
+    ...(currency === null ? {} : { currency: currency.toLowerCase() }),
+    ...(unitAmountMinor === null ? {} : { unitAmountMinor }),
+    ...(priceVersion === null ? {} : { priceVersion }),
+    ...(providerPriceId === null ? {} : { providerPriceId }),
+  };
 }
 
 export function accessEndMs(

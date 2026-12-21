@@ -60,6 +60,7 @@ import { restoreRoomLiveState } from './room-server-recovery';
 import { RoomServerRuntime, roomRuntimePorts } from './room-server-runtime';
 import { publishRoomSignal, receiveRoomSignal } from './room-server-signals';
 import {
+  type WelcomePorts,
   welcomeConnection,
   welcomeDependentConnections,
 } from './room-server-welcome';
@@ -328,9 +329,7 @@ export class RoomServer<
     }).catch((error: unknown) => this.runtime.report(error));
     if (returned)
       this.enqueue(() =>
-        welcomeDependentConnections(this.connections, (id) =>
-          this.sendWelcomeSerial(id, 0)
-        )
+        welcomeDependentConnections(this.welcomePorts())
       ).catch(noop);
   }
 
@@ -356,22 +355,22 @@ export class RoomServer<
     }
   }
 
+  private welcomePorts(): WelcomePorts {
+    return {
+      connections: this.connections,
+      storage: this.storage,
+      topic: this.topic,
+      getRoster: () => this.getRoster(),
+      tip: async () => this.lastSeq,
+      view: (conn) => viewOf(this.dispatch, conn),
+    };
+  }
+
   private sendWelcomeSerial(
     connectionId: string,
     fromSeq: number
   ): Promise<void> {
-    return welcomeConnection(
-      {
-        connections: this.connections,
-        storage: this.storage,
-        topic: this.topic,
-        getRoster: () => this.getRoster(),
-        tip: async () => this.lastSeq,
-        view: (conn) => viewOf(this.dispatch, conn),
-      },
-      connectionId,
-      fromSeq
-    );
+    return welcomeConnection(this.welcomePorts(), connectionId, fromSeq);
   }
 
   private async commit(args: CommitArgs<RoomEvent>): Promise<void> {
