@@ -1,7 +1,11 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { requireTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import * as z from 'zod';
-import { gameCommandArgs, runGameCommand } from './game-command';
+import {
+  gameCommandArgs,
+  readGameCommandAhead,
+  runGameCommand,
+} from './game-command';
 import { chooseSetup, insertMultiplayerSetup } from './multiplayer-setup';
 
 export const chooseMultiplayerSetupMutation = defineMutation({
@@ -9,6 +13,9 @@ export const chooseMultiplayerSetupMutation = defineMutation({
   requiresOnline: true,
   pendingUx: 'pending',
   args: gameCommandArgs.extend({ setup: z.string().min(1).max(512) }),
+  readAhead(tx, args, auth) {
+    readGameCommandAhead(tx, args, auth);
+  },
   run: (ctx, args) =>
     runGameCommand(
       ctx,
