@@ -136,6 +136,11 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
       }}
     >
       <FrameUndoActions session={props.session} />
+      <FramePlayMenu
+        session={props.session}
+        offered={commandsOffered(props.session)}
+        bar={bar}
+      />
       <LivePrimaryAction session={props.session} />
       <Show when={props.session.play.canAnswerDraw}>
         <GameCommand
@@ -149,11 +154,6 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
           run={() => props.session.onChoose({ operation: 'reject' })}
         />
       </Show>
-      <FramePlayMenu
-        session={props.session}
-        offered={commandsOffered(props.session)}
-        bar={bar}
-      />
       <HeldActions session={props.session} />
       <GameResponse
         facts={bar.facts()}
