@@ -1927,10 +1927,12 @@
         "pkgs/ui-root-client-ts/src/**/*.{ts,tsx}",
         "pkgs/ui-semantic-client-ts/src/**/*.{ts,tsx}",
         "lingui.config.ts",
+        "libs/tools-harness-ts/catalog/fast-lingui-extractor.ts",
         "libs/tools-harness-ts/catalog/lingui-scope.ts",
         "libs/tools-harness-ts/scripts/ensure-trailing-newline.ts",
         "package.json"
       ],
+      "passThroughEnv": ["LINGUI_EXTRACT_CACHE_DIR"],
       "outputs": [
         "libs/app-root-shared-ts/locales/*/messages.po",
         "libs/app-root-shared-ts/locales/*/messages.ts"
