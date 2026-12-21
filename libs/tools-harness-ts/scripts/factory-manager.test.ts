@@ -247,3 +247,28 @@ test('a ready PR is merged directly when auto-merge does not fire (regression: f
   expect(managerPrompt.split('never `--admin`').length).toBe(3);
   expect(managerPrompt).toContain('never use `--admin`');
 });
+
+test('both issue and PR workers leave SLO closure to verified recovery', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  const prompt = config?.managerPrompt ?? '';
+  expect(prompt).toContain(
+    'exclude completed workers whose SLO repair PR merged'
+  );
+  expect(prompt.split('armed squash headline and message')).toHaveLength(4);
+  expect(prompt).toContain('Only Health may close');
+  expect(prompt.split('Before any merge or auto-merge')).toHaveLength(4);
+  expect(prompt.indexOf('Disable unsafe auto-merge')).toBeGreaterThan(0);
+  expect(prompt.indexOf('Disable unsafe auto-merge')).toBeLessThan(
+    prompt.indexOf('Merge what is ready first')
+  );
+  expect(prompt).toContain(
+    'Skip without charging retries after a merged repair'
+  );
+  for (const message of config?.managerPrompt
+    .split('`message`, with the Worker preflight as its step 0:')
+    .slice(1) ?? []) {
+    expect(message).toContain('slo-failure');
+    expect(message).toContain('Refs #<N>');
+    expect(message).not.toContain('close it if not');
+  }
+});
