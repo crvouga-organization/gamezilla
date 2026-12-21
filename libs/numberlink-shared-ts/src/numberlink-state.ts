@@ -144,10 +144,104 @@ export function cutPaths(
   });
 }
 
+type OwnerIndex = {
+  readonly width: number;
+  readonly ownerPath: Int16Array;
+  readonly ownerStep: Int16Array;
+  readonly paths: readonly NumberlinkPath[];
+  readonly minCut: Int16Array;
+};
+
+function indexPathOwners(
+  state: NumberlinkState,
+  definition: NumberlinkDefinition
+): OwnerIndex {
+  const width = definition.width;
+  const size = width * definition.height;
+  const ownerPath = new Int16Array(size).fill(-1);
+  const ownerStep = new Int16Array(size);
+  for (const [pathIndex, path] of state.paths.entries()) {
+    for (const [stepIndex, cell] of path.cells.entries()) {
+      const pos = cell.y * width + cell.x;
+      ownerPath[pos] = pathIndex;
+      ownerStep[pos] = stepIndex;
+    }
+  }
+  return {
+    width,
+    ownerPath,
+    ownerStep,
+    paths: state.paths,
+    minCut: new Int16Array(state.paths.length),
+  };
+}
+
+function collectMinCuts(index: OwnerIndex, action: NumberlinkAction): boolean {
+  index.minCut.fill(-1);
+  let anyCut = false;
+  for (const cell of action.cells) {
+    const pos = cell.y * index.width + cell.x;
+    const pathIndex = index.ownerPath[pos] ?? -1;
+    if (pathIndex < 0) continue;
+    if (index.paths[pathIndex]?.pairId === action.pairId) continue;
+    const step = index.ownerStep[pos] ?? 0;
+    const prev = index.minCut[pathIndex] ?? -1;
+    if (prev < 0 || step < prev) {
+      index.minCut[pathIndex] = step;
+      anyCut = true;
+    }
+  }
+  return anyCut;
+}
+
+function sliceCutPaths(
+  index: OwnerIndex,
+  action: NumberlinkAction
+): NumberlinkState {
+  const next: NumberlinkPath[] = [];
+  for (const [pathIndex, path] of index.paths.entries()) {
+    if (path.pairId === action.pairId) continue;
+    const cut = index.minCut[pathIndex] ?? -1;
+    if (cut < 0) next.push(path);
+    else if (cut > 1)
+      next.push({ pairId: path.pairId, cells: path.cells.slice(0, cut) });
+  }
+  if (action.cells.length > 0)
+    next.push({ pairId: action.pairId, cells: action.cells });
+  return { paths: next };
+}
+
+function buildFastPreview(
+  state: NumberlinkState,
+  definition: NumberlinkDefinition
+): (action: NumberlinkAction) => NumberlinkState {
+  const index = indexPathOwners(state, definition);
+  const withoutCache = new Map<string, readonly NumberlinkPath[]>();
+  const withoutPair = (pairId: string): readonly NumberlinkPath[] => {
+    let cached = withoutCache.get(pairId);
+    if (!cached) {
+      cached = index.paths.filter((path) => path.pairId !== pairId);
+      withoutCache.set(pairId, cached);
+    }
+    return cached;
+  };
+  return (action: NumberlinkAction): NumberlinkState => {
+    if (collectMinCuts(index, action)) return sliceCutPaths(index, action);
+    const base = withoutPair(action.pairId);
+    return {
+      paths:
+        action.cells.length === 0
+          ? base
+          : [...base, { pairId: action.pairId, cells: action.cells }],
+    };
+  };
+}
+
 export function createNumberlinkPreview(
   state: NumberlinkState,
   definition: NumberlinkDefinition
 ) {
+  if (!definition.bridges?.length) return buildFastPreview(state, definition);
   const owners = new Map<string, string>();
   for (const path of state.paths) {
     path.cells.forEach((cell, i) => {

@@ -57,6 +57,10 @@ function createRemoteDrawing(props: {
   });
 }
 
+function encodePreview(action: unknown) {
+  return action === null ? null : () => JSON.stringify(action);
+}
+
 function shareDrawing(
   props: Pick<PuzzlePlayerProps, 'pathPreview'>,
   drawing: ReturnType<typeof createNumberlinkDrawing>
@@ -71,7 +75,7 @@ function shareDrawing(
         if (action !== null) drawing.cancel();
         return;
       }
-      show?.(action === null ? null : () => JSON.stringify(action));
+      show?.(encodePreview(action));
     }
   );
   onCleanup(() => clear?.());
@@ -92,8 +96,10 @@ function Drawing(props: {
     state: () => props.state,
     disabled: () => props.disabled,
     sharing: () => !!props.pathPreview,
+    showCutPaths,
     finishAtEnd,
     onAction: (action) => props.onAction(JSON.stringify(action)),
+    onPreview: (action) => props.pathPreview?.show(encodePreview(action)),
   });
   shareDrawing(props, drawing);
   const remote = createRemoteDrawing(props);
