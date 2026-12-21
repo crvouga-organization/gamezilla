@@ -45,6 +45,11 @@ const ERASED_WITH_AN_ACCOUNT = [
   idpUsers,
 ].map((table) => table.name);
 
+export type LinkedSessionPrefetchHook = (
+  tx: Pick<SqlClient, 'query'>,
+  session: { readonly tokenHash: string; readonly provider: string }
+) => void;
+
 export type CreateAuthServerAdapterDeps = {
   readonly getSql: () => SqlClient;
   readonly clock: Clock;
@@ -52,6 +57,7 @@ export type CreateAuthServerAdapterDeps = {
   readonly secret: string;
   readonly syntheticMonitor?: SyntheticMonitorConfig;
   readonly linkAppAccount?: boolean;
+  readonly onLinkedSessionPrefetch?: LinkedSessionPrefetchHook;
 };
 
 type LinkedSessionRow = {
@@ -116,7 +122,13 @@ async function verifyLinkedSession(
 ): Promise<VerifiedSession | null> {
   const tokenHash = hashAuthSecret(deps.secret, token);
   const db = tx ?? deps.getSql();
-  if (tx !== undefined) startLinkedSubscriptionPrefetch(tx, tokenHash);
+  if (tx !== undefined) {
+    startLinkedSubscriptionPrefetch(tx, tokenHash);
+    deps.onLinkedSessionPrefetch?.(tx, {
+      tokenHash,
+      provider: IDP_PROVIDER_LABEL,
+    });
+  }
   const rows = await db.query(sql<LinkedSessionRow>`
     SELECT s.created_at, s.user_id, s.expires_at, u.email,
            ea.user_id AS account_id,

@@ -1,9 +1,41 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { TopicMapCtx } from '@pkgs/sync-engine-shared-ts/topic-map';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
+
+type HostedSpaceRow = { readonly id: string; readonly host_member_id: string };
+
+function isHostedSpaceRows(value: unknown): value is HostedSpaceRow[] {
+  return Array.isArray(value);
+}
+
+function readHostedSpacesForOwners(
+  db: MutationDb,
+  ids: readonly string[]
+): Promise<HostedSpaceRow[]> {
+  const sorted: readonly string[] = [...ids].sort();
+  return rememberRead(
+    db,
+    `multiplayer-topics:spaces:${sorted.join(',')}`,
+    () =>
+      db.query(sql<HostedSpaceRow>`
+        SELECT id, host_member_id FROM spaces WHERE host_member_id IN (${join(sorted)})
+        AND (stopped_at IS NULL AND ended_at IS NULL) AND deleted_at IS NULL`),
+    isHostedSpaceRows
+  );
+}
+
+export function prefetchMultiplayerTopics(
+  db: MutationDb,
+  owners: readonly string[]
+): Promise<HostedSpaceRow[]> {
+  const ids = [...new Set(owners.filter((id) => id.length > 0))];
+  if (ids.length === 0) return Promise.resolve([]);
+  return readHostedSpacesForOwners(db, ids);
+}
 
 type ActiveMatchPeersRow = {
   readonly owner_id: string;
@@ -34,9 +66,7 @@ export async function multiplayerTopicsByRow(
   const spaces =
     db === undefined || ids.length === 0
       ? []
-      : await db.query(sql<{ id: string; host_member_id: string }>`
-          SELECT id, host_member_id FROM spaces WHERE host_member_id IN (${join(ids)})
-          AND (stopped_at IS NULL AND ended_at IS NULL) AND deleted_at IS NULL`);
+      : await readHostedSpacesForOwners(db, ids);
   return people.map((owners): Topic[] => [
     ...owners.map((id): Topic => `user:${id}`),
     ...spaces

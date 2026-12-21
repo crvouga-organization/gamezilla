@@ -32,7 +32,7 @@ import {
   writeReceipt,
 } from './owner-repository';
 import { lockPartition } from './partition-lock';
-import { insertSearch } from './search-insert';
+import { queueInsertSearchWrites } from './search-insert';
 
 export type SearchPorts = {
   readonly now: () => number;
@@ -52,29 +52,42 @@ export class SearchCommands {
     const attrs = resolveJoinAttrs(input, 'matchmaking.begin');
     const nowMs = this.ports.now();
     const iso = new Date(nowMs).toISOString();
-    await lockPartition(this.tx, {
-      signature: partitionSignatureFor(
-        input.data,
-        this.ports.schema.partitionKeys ?? []
-      ),
+    const signature = partitionSignatureFor(
+      input.data,
+      this.ports.schema.partitionKeys ?? []
+    );
+    const partitionP = lockPartition(this.tx, {
+      signature,
       groupSize: attrs.groupSize,
       nowMs,
     });
-    const owner = await lockOwner(this.tx, input.ownerId, iso);
-    const receipt = await readReceipt(this.tx, input, 'begin', isJoinResult);
+    const ownerP = lockOwner(this.tx, input.ownerId, iso);
+    const receiptP = readReceipt(this.tx, input, 'begin', isJoinResult);
+    const authP = this.ports.authorizeBegin?.();
+    void partitionP.catch(() => undefined);
+    void ownerP.catch(() => undefined);
+    void receiptP.catch(() => undefined);
+    void authP?.catch(() => undefined);
+    await partitionP;
+    const owner = await ownerP;
+    const receipt = await receiptP;
     if (receipt !== undefined) return receipt;
-    await this.ports.authorizeBegin?.();
-    let result: JoinResult;
-    if (!owner.available)
-      result = { participantId: null, outcome: 'unavailable' };
-    else
-      result = await this.beginAvailable(input, {
-        attrs,
-        nowMs,
-        currentId: owner.current_id,
-      });
-    await writeReceipt(this.tx, { input, kind: 'begin', result, iso });
-    return result;
+    await authP;
+    if (!owner.available) {
+      const result: JoinResult = {
+        participantId: null,
+        outcome: 'unavailable',
+      };
+      await writeReceipt(this.tx, { input, kind: 'begin', result, iso });
+      return result;
+    }
+    return this.beginAvailable(input, {
+      attrs,
+      nowMs,
+      iso,
+      signature,
+      currentId: owner.current_id,
+    });
   }
 
   private async beginAvailable(
@@ -82,6 +95,8 @@ export class SearchCommands {
     args: {
       readonly attrs: ReturnType<typeof resolveJoinAttrs>;
       readonly nowMs: number;
+      readonly iso: string;
+      readonly signature: string;
       readonly currentId: string | null;
     }
   ): Promise<JoinResult> {
@@ -90,27 +105,39 @@ export class SearchCommands {
         id: string;
       }>`SELECT id FROM matchmaking_waiting
         WHERE id = ${args.currentId} AND owner_id = ${input.ownerId} AND deleted_at IS NULL`);
-      if (waiting.length > 0)
-        return { participantId: args.currentId, outcome: 'already_waiting' };
+      if (waiting.length > 0) {
+        const result: JoinResult = {
+          participantId: args.currentId,
+          outcome: 'already_waiting',
+        };
+        await writeReceipt(this.tx, {
+          input,
+          kind: 'begin',
+          result,
+          iso: args.iso,
+        });
+        return result;
+      }
     }
     const participantId = searchIdFor(input.ownerId, input.requestId);
     const rating = primaryRating(
       input.data,
       this.ports.schema.primaryNumericKey
     );
-    await insertSearch(this.tx, {
-      input,
-      attrs: args.attrs,
-      participantId,
-      nowMs: args.nowMs,
-      signature: partitionSignatureFor(
-        input.data,
-        this.ports.schema.partitionKeys ?? []
-      ),
-      rating,
-      bucket: primaryBucket(rating, this.ports.schema.bucketWidth ?? 50),
-    });
-    return { participantId, outcome: 'started' };
+    const result: JoinResult = { participantId, outcome: 'started' };
+    await Promise.all([
+      ...queueInsertSearchWrites(this.tx, {
+        input,
+        attrs: args.attrs,
+        participantId,
+        nowMs: args.nowMs,
+        signature: args.signature,
+        rating,
+        bucket: primaryBucket(rating, this.ports.schema.bucketWidth ?? 50),
+      }),
+      writeReceipt(this.tx, { input, kind: 'begin', result, iso: args.iso }),
+    ]);
+    return result;
   }
 
   async stop(input: SearchRequest): Promise<LeaveResult> {

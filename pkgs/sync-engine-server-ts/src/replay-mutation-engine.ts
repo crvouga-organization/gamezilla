@@ -38,7 +38,11 @@ import type {
   ReplayOutcome,
 } from './replay-mutation';
 import { buildReplayMutationEnv } from './replay-mutation-env';
-import { armSaveWave } from './save-wave';
+import {
+  armSaveWave,
+  prefetchSaveWaveTopics,
+  resetSaveWaveMutation,
+} from './save-wave';
 import { storedReplayVerdict } from './stored-replay-verdict';
 
 type SettledReplayDeps = Omit<ReplayMutationDeps, 'auth'> & {
@@ -200,7 +204,13 @@ async function finishAppliedMutation(args: {
   readonly env: MutationEnv;
   readonly wrapped: WrappedMutationDb;
   readonly hooks: ReplayTxnHooks;
+  readonly topicsPrefetched: boolean;
 }): Promise<ReplayOutcome> {
+  if (!args.topicsPrefetched && args.mutation.prefetchTopics !== undefined) {
+    const ctx = topicMapCtxFromEnv(args.env);
+    const rows = args.mutation.prefetchTopics(args.parsedValue, ctx);
+    if (rows.length > 0) prefetchSaveWaveTopics(args.txc, rows, ctx);
+  }
   let observability: Promise<void> | undefined;
   if (args.deps.sealWrites === true && args.mutation.sealsAtWrite === true) {
     armSaveWave(args.txc, topicMapCtxFromEnv(args.env), () => {
@@ -222,8 +232,9 @@ async function applyReplayMutationInTxn(args: {
   readonly mutation: NonNullable<MutationRegistry[string]>;
   readonly parsedValue: unknown;
   readonly hooks: ReplayTxnHooks;
+  readonly topicsPrefetched: boolean;
 }): Promise<ReplayOutcome> {
-  const { txc, m, mutation, parsedValue, hooks } = args;
+  const { txc, m, mutation, parsedValue, hooks, topicsPrefetched } = args;
   const claimP = claimAppliedInTxn({ txc, deps: args.deps, m });
   const auth = await hooks.settleAuth(args.deps.auth);
   const deps: SettledReplayDeps = { ...args.deps, auth };
@@ -253,6 +264,7 @@ async function applyReplayMutationInTxn(args: {
     env,
     wrapped,
     hooks,
+    topicsPrefetched,
   });
 }
 
@@ -399,9 +411,20 @@ async function replayInTxn(
   hooks: ReplayTxnHooks
 ): Promise<ReplayOutcome> {
   forgetReads(txc);
+  resetSaveWaveMutation(txc);
   const input = await readMutationInput(deps, m);
   if (input.ok) {
-    input.mutation.readAhead?.(txc, input.parsedValue);
+    const settled = deps.auth instanceof Promise ? undefined : deps.auth;
+    input.mutation.readAhead?.(txc, input.parsedValue, settled);
+    let topicsPrefetched = false;
+    if (settled !== undefined && input.mutation.prefetchTopics !== undefined) {
+      const ctx = topicMapCtxFromEnv(settled);
+      const rows = input.mutation.prefetchTopics(input.parsedValue, ctx);
+      if (rows.length > 0) {
+        prefetchSaveWaveTopics(txc, rows, ctx);
+        topicsPrefetched = true;
+      }
+    }
     return applyReplayMutationInTxn({
       txc,
       deps,
@@ -409,6 +432,7 @@ async function replayInTxn(
       mutation: input.mutation,
       parsedValue: input.parsedValue,
       hooks,
+      topicsPrefetched,
     });
   }
   const claimP = claimAppliedInTxn({ txc, deps, m });

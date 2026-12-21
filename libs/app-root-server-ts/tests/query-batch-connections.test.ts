@@ -82,3 +82,77 @@ test('other requests and unreadable batches open the database as before', async 
   expect(await openedFor('/api/mutations', batch(30))).toEqual([undefined]);
   expect(await openedFor('/api/query', 'not json')).toEqual([undefined]);
 });
+
+function sessionRouteApp(opened: Parameters<OpenSqlClient>[0][]) {
+  const { clock, timers } = createHarnessClock({ startMs: 0 });
+  const client: SqlClient = {
+    connect: async () => undefined,
+    disconnect: async () => undefined,
+    query: async () => [],
+    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+    prepare: unused,
+    transaction: async (fn) => fn(client),
+  };
+  return new Hono<ApiHonoEnv<AuthContext>>()
+    .use(
+      '*',
+      createRequestDbMiddleware(createRecordSecretStore({}), {
+        objectStore: new ObjectStoreImplInMemory(),
+        authServer: {
+          provider: 'none',
+          verifySessionToken: unused,
+          getUser: unused,
+          deleteUser: unused,
+        },
+        protection: 'standard',
+        clock,
+        timers,
+        random: () => 0.5,
+        http: { fetch: unused },
+        createId: () => 'id',
+        desiredClientConfig: {
+          kind: 'complete',
+          google: false,
+          apple: false,
+          billing: false,
+          tts: false,
+          googleWebClientId: null,
+          pubsubUrl: null,
+          permissionPolicy: {},
+          billingGracePeriodMs: 0,
+        },
+        skipDatabaseUrlPolicy: true,
+        openSqlClient: async (args) => {
+          opened.push(args);
+          return client;
+        },
+      })
+    )
+    .get('/api/auth/session', (c) => c.json({ ok: true }))
+    .post('/api/identity/anon/ensure', (c) => c.json({ ok: true }))
+    .post('/api/identity/refresh', (c) => c.json({ ok: true }))
+    .get('/api/pubsub', (c) => c.json({ ok: true }));
+}
+
+test('session routes size database connections for cold and warm handshakes', async () => {
+  const opened: Parameters<OpenSqlClient>[0][] = [];
+  const app = sessionRouteApp(opened);
+
+  expect((await app.request('/api/auth/session')).status).toBe(200);
+  expect(
+    (await app.request('/api/identity/anon/ensure', { method: 'POST' })).status
+  ).toBe(200);
+  expect(
+    (await app.request('/api/identity/refresh', { method: 'POST' })).status
+  ).toBe(200);
+  expect((await app.request('/api/pubsub')).status).toBe(200);
+  expect((await app.request('/api/pubsub')).status).toBe(200);
+
+  expect(opened).toEqual([
+    { connections: 1 },
+    { connections: 1 },
+    { connections: 2, expectedReads: 1 },
+    { connections: 1 },
+    { connections: 2, expectedReads: 1 },
+  ]);
+});

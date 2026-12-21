@@ -1,9 +1,12 @@
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { decide, decideLimit } from '@pkgs/permissions-shared-ts/decision';
-import type { Facts } from '@pkgs/permissions-shared-ts/facts';
+import type { FactPredicate, Facts } from '@pkgs/permissions-shared-ts/facts';
 import type { PolicyVersion } from '@pkgs/permissions-shared-ts/policy';
 import { policyAt } from '@pkgs/permissions-shared-ts/policy';
-import { resolveSubject } from '@pkgs/permissions-shared-ts/resolve';
+import {
+  resolveRoleClosure,
+  resolveSubject,
+} from '@pkgs/permissions-shared-ts/resolve';
 
 import type { AccessScope } from './access-scope';
 import type { AppGrantKey, AppLimit, AppPolicyKey } from './permission-catalog';
@@ -12,8 +15,43 @@ import type {
   AccessReader,
   AccessSnapshot,
 } from './read-access';
-import { readAccess } from './read-access';
+import { readAccess, readAccessForPolicy } from './read-access';
 import { resolveScopedSubject } from './resource-roles';
+
+const SUBSCRIPTION_FACT_KEYS: ReadonlySet<string> = new Set([
+  'membership',
+  'subscription',
+]);
+
+function predicateUsesSubscription(when: FactPredicate | undefined): boolean {
+  if (when === undefined || when === 'always') return false;
+  return Object.keys(when).some((key) => SUBSCRIPTION_FACT_KEYS.has(key));
+}
+
+function policyNeedsSubscriptionForKeys(
+  policy: PolicyVersion<AppPolicyKey, AppLimit>,
+  keys: readonly AppGrantKey[]
+): boolean {
+  const wanted = new Set<string>(keys);
+  for (const restriction of Object.values(policy.restrictions ?? {})) {
+    if (
+      predicateUsesSubscription(restriction.when) &&
+      restriction.deny.some((key) => wanted.has(key))
+    ) {
+      return true;
+    }
+  }
+  for (const [roleId, spec] of Object.entries(policy.roles)) {
+    if (!predicateUsesSubscription(spec.when)) continue;
+    for (const closed of resolveRoleClosure(policy, [roleId])) {
+      const permissions = policy.roles[closed]?.permissions ?? [];
+      if (permissions.some((permission) => wanted.has(permission))) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
 
 export function decideGrant(args: {
   readonly actorId: string;
@@ -35,7 +73,15 @@ export async function decideForActor(
     readonly scope?: AccessScope | undefined;
   }
 ): Promise<Decision> {
-  const access = await readAccess(db, args.identity, args.nowMs);
+  const access = await readAccessForPolicy(
+    db,
+    args.identity,
+    args.nowMs,
+    (rootPolicy) =>
+      policyNeedsSubscriptionForKeys(policyAt(rootPolicy, args.clientAtMs), [
+        args.key,
+      ])
+  );
   const policy = policyAt(access.policy, args.clientAtMs);
   return decideGrant({
     actorId: args.identity.actorId,
@@ -57,7 +103,16 @@ export async function decideGrantsForActor(
   }
 ): Promise<readonly AppGrantKey[]> {
   if (args.keys.length === 0) return [];
-  const access = await readAccess(db, args.identity, args.nowMs);
+  const access = await readAccessForPolicy(
+    db,
+    args.identity,
+    args.nowMs,
+    (rootPolicy) =>
+      policyNeedsSubscriptionForKeys(
+        policyAt(rootPolicy, args.clientAtMs),
+        args.keys
+      )
+  );
   const policy = policyAt(access.policy, args.clientAtMs);
   return args.keys.filter(
     (key) =>

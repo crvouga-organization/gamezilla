@@ -19,7 +19,7 @@ import {
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
 import { allocateTopicPushSeqs } from './allocate-topic-push-seq';
-import { stagedTopicPushSeqs } from './save-wave';
+import { prefetchedTopicsForRows, stagedTopicPushSeqs } from './save-wave';
 
 function byIdFor(
   imagesByTable: Map<string, Map<string, QueryRow>>,
@@ -197,15 +197,20 @@ async function resolveTopicsAndFanout(args: {
     return [{ table, entry, rows }];
   });
   const resolved = await Promise.all(
-    tableEntries.map(async ({ table, entry, rows }) => ({
-      table,
-      entry,
-      rows,
-      perRow:
-        rows.length > 0
-          ? await resolveTopicsByRow({ entry, rows, ctx, db })
-          : [],
-    }))
+    tableEntries.map(async ({ table, entry, rows }) => {
+      const prefetched = prefetchedTopicsForRows(db, table, rows);
+      return {
+        table,
+        entry,
+        rows,
+        perRow:
+          rows.length === 0
+            ? []
+            : prefetched !== undefined
+              ? await prefetched
+              : await resolveTopicsByRow({ entry, rows, ctx, db }),
+      };
+    })
   );
   const { topics, partitioned } = collectTopicsAndFanout({
     resolved,

@@ -6,7 +6,10 @@ import {
   type SqlClient,
   schedulePipelinedCommit,
 } from '@pkgs/sql-client-root-shared-ts/interface';
-import { withScopedRequestCache } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import {
+  getRequestReadScope,
+  withScopedRequestCache,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { MutationExecutorRegistry } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import type {
   ContentRules,
@@ -205,8 +208,13 @@ async function replayMutationsOnce(input: {
   readonly rememberAuth: (auth: SyncAppAuth) => void;
 }): Promise<MutationNotification> {
   const { c, deps, db, parsed, rememberAuth } = input;
+  let attempt = 0;
   return retryMutationTransaction(db, async (tx) => {
-    const scoped = withScopedRequestCache(tx);
+    attempt += 1;
+    const scoped = withScopedRequestCache(
+      tx,
+      attempt === 1 ? getRequestReadScope(db) : undefined
+    );
     const authP = deps.resolveAuth(c.req.raw, scoped).then((auth) => {
       if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
       return auth;

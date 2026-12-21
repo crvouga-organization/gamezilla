@@ -57,7 +57,9 @@ export function appAuth(
   };
 }
 
-export function sessionAccountId(auth: AppAuth | null): string | null {
+export function sessionAccountId(
+  auth: Pick<AppAuth, 'accountId' | 'isAnon'> | null
+): string | null {
   return auth?.isAnon === false ? auth.accountId : null;
 }
 

@@ -119,17 +119,20 @@ async function findInWaves(rematch = false) {
   }
 }
 
-test('a search reads its permission, waiting and space checks and live games in one round trip', async () => {
+test('a search reads its permission, waiting, space, live games and rating checks in one round trip', async () => {
   const found = await findInWaves();
   const first = found.waveOf('FROM client_config');
   expect(first).toBeDefined();
   expect(found.waveOf('FROM chess_opponent_searches')).toBe(first);
   expect(found.waveOf('FROM spaces AS s')).toBe(first);
   expect(found.waveOf("outcome = 'ongoing'")).toBe(first);
+  expect(found.waveOf('FROM chess_multiplayer_ratings')).toBe(first);
 });
 
-test('a search needs no more than thirteen round trips', async () => {
-  expect((await findInWaves()).waves).toBeLessThanOrEqual(13);
+test('a search needs no more than five round trips and skips reading back the newly inserted waiting row', async () => {
+  const found = await findInWaves();
+  expect(found.waves).toBeLessThanOrEqual(5);
+  expect(found.waveOf('FROM matchmaking_waiting')).toBeUndefined();
 });
 
 test('searching again publishes the cleared rematch offer at the same move number', async () => {

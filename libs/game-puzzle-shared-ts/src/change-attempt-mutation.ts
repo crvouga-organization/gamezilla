@@ -4,14 +4,21 @@ import {
 } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import {
+  defineMutation,
+  rememberRead,
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
+import {
+  type MutationDb,
+  MutationError,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 import * as z from 'zod';
 import { recordAttemptCompletion } from './attempt-completion';
 import { advanceAttemptHistory, currentAttemptState } from './attempt-history';
 import {
-  readAttemptWithSource,
+  type AttemptWithSourceRow,
+  readAttemptWithSourceFromTx,
   resolveAttemptDefinition,
 } from './attempt-store';
 import {
@@ -25,6 +32,34 @@ import { contentId } from './content-types';
 import { requireAttemptRules } from './create-attempt';
 import { saveAttemptPosition } from './save-attempt-position';
 
+function readPositionPair(
+  tx: MutationDb,
+  parentId: string,
+  positionId: string
+): Promise<AttemptPosition[]> {
+  return tx.query(
+    sql<AttemptPosition>`SELECT * FROM puzzle_content_positions WHERE id IN (${parentId}, ${positionId})`
+  );
+}
+
+function isAttemptWithSourceRows(
+  value: unknown
+): value is AttemptWithSourceRow[] {
+  return Array.isArray(value);
+}
+
+function isAttemptPositionRows(value: unknown): value is AttemptPosition[] {
+  return Array.isArray(value);
+}
+
+function attemptSourceKey(attemptId: string): string {
+  return `puzzle-attempt-with-source:${attemptId}`;
+}
+
+function positionPairKey(parentId: string, positionId: string): string {
+  return `puzzle-attempt-positions:${parentId}:${positionId}`;
+}
+
 async function loadChangeAttemptInputs(
   ctx: ContentMutationCtx,
   args: {
@@ -34,10 +69,18 @@ async function loadChangeAttemptInputs(
   }
 ) {
   const [attemptRows, permissions, positionRows] = await Promise.all([
-    readAttemptWithSource(ctx, args.attemptId),
+    rememberRead(
+      ctx.tx,
+      attemptSourceKey(args.attemptId),
+      () => readAttemptWithSourceFromTx(ctx.tx, args.attemptId),
+      isAttemptWithSourceRows
+    ),
     readMutationPermissionSnapshot(ctx),
-    ctx.tx.query(
-      sql<AttemptPosition>`SELECT * FROM puzzle_content_positions WHERE id IN (${args.parentId}, ${args.positionId})`
+    rememberRead(
+      ctx.tx,
+      positionPairKey(args.parentId, args.positionId),
+      () => readPositionPair(ctx.tx, args.parentId, args.positionId),
+      isAttemptPositionRows
     ),
   ]);
   const attempt = attemptRows[0] ?? null;
@@ -76,20 +119,42 @@ async function loadChangeAttemptInputs(
   };
 }
 
+const changeAttemptArgs = z
+  .object({
+    attemptId: contentId,
+    parentId: contentId,
+    positionId: contentId,
+    command: attemptCommandSchema,
+  })
+  .strict();
+
+function readChangeAttemptAhead(
+  tx: MutationDb,
+  args: z.infer<typeof changeAttemptArgs>
+): void {
+  void rememberRead(
+    tx,
+    attemptSourceKey(args.attemptId),
+    () => readAttemptWithSourceFromTx(tx, args.attemptId),
+    isAttemptWithSourceRows
+  );
+  void rememberRead(
+    tx,
+    positionPairKey(args.parentId, args.positionId),
+    () => readPositionPair(tx, args.parentId, args.positionId),
+    isAttemptPositionRows
+  );
+}
+
 export const changePuzzleAttemptMutation = (
   puzzleContents: PuzzleContentCatalog
 ) =>
   defineMutation({
     name: 'changePuzzleAttempt',
+    sealsAtWrite: true,
     retainRowsOnRejection: true,
-    args: z
-      .object({
-        attemptId: contentId,
-        parentId: contentId,
-        positionId: contentId,
-        command: attemptCommandSchema,
-      })
-      .strict(),
+    args: changeAttemptArgs,
+    readAhead: readChangeAttemptAhead,
     async run(baseCtx, args) {
       const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
       const { attempt, definition, parent, history, existingPosition } =

@@ -9,16 +9,16 @@ import {
 import type { AttemptPosition, ContentAttempt } from './attempt-types';
 import { bundledEdition, type ContentMutationCtx } from './content-store';
 
-type AttemptWithSourceRow = ContentAttempt & {
+export type AttemptWithSourceRow = ContentAttempt & {
   readonly source_document_id: string | null;
   readonly source_definition: string | null;
 };
 
-export function readAttemptWithSource(
-  ctx: ContentMutationCtx,
+export function readAttemptWithSourceFromTx(
+  tx: MutationDb,
   attemptId: string
 ): Promise<AttemptWithSourceRow[]> {
-  return ctx.tx.query(sql<AttemptWithSourceRow>`
+  return tx.query(sql<AttemptWithSourceRow>`
     SELECT a.id, a.owner_id, a.puzzle_id, a.source_id, a.game_id, a.mode,
            a.pack_revision_id, a.current_position_id, a.activity_order,
            a.rules_version, a.deleted_at, a.updated_at,
@@ -31,6 +31,13 @@ export function readAttemptWithSource(
         ON a.mode <> 'playtest' AND r.id = a.source_id AND r.deleted_at IS NULL
      WHERE a.id = ${attemptId} AND a.deleted_at IS NULL
   `);
+}
+
+export function readAttemptWithSource(
+  ctx: ContentMutationCtx,
+  attemptId: string
+): Promise<AttemptWithSourceRow[]> {
+  return readAttemptWithSourceFromTx(ctx.tx, attemptId);
 }
 
 export function resolveAttemptDefinition(
