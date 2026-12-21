@@ -98,9 +98,6 @@
       overflow: auto;
       scrollbar-width: none;
     }
-    &:has([data-board-scores]) [data-game-information][data-has-status] {
-      min-block-size: 3rem;
-    }
     & [data-game-information] {
       grid-area: 3 / 1;
       background: transparent;

@@ -208,19 +208,6 @@
     }
     & .row {
       flex: 2 1 68%;
-      &:has(
-          [data-action="find-opponent"]:is(
-              [data-offer="offer"],
-              [data-offer="offered"]
-            )
-        )::after {
-        content: "";
-        box-sizing: border-box;
-        flex: 1 0 auto;
-        min-width: 3.75rem;
-        padding-inline: var(--ui-space-1);
-        border: var(--ui-space-hairline) solid transparent;
-      }
     }
   }
 }
