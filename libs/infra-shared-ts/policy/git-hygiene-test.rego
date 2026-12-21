@@ -129,7 +129,26 @@ test_independent_current_approval_required if {
 	every edit in [{"required_approving_review_count": 0}, {"require_last_push_approval": false}, {"dismiss_stale_reviews_on_push": false}, {"required_review_thread_resolution": false}] {
 		pr := object.union(base.pull_request[0], edit)
 		rules := object.union(base, {"pull_request": [pr]})
-		not strict_main(object.union(strict_ruleset, {"rules": [rules]}))
+		not strict_main(object.union(strict_ruleset, {"rules": [rules]})) with input as {"variables": {"require_independent_reviews": {"value": true}}}
+	}
+}
+
+test_solo_maintainer_policy_allowed if {
+	base := strict_ruleset.rules[0]
+	pr := object.union(base.pull_request[0], {"required_approving_review_count": 0, "require_last_push_approval": false})
+	checks := object.union(base.required_status_checks[0], {"required_check": [
+		{"context": "verify:end", "integration_id": 15368},
+		{"context": "factory-scope", "integration_id": 15368},
+	]})
+	solo := object.union(strict_ruleset, {"rules": [object.union(base, {"pull_request": [pr], "required_status_checks": [checks]})]})
+	valid_main(solo) with input as {"variables": {
+		"require_independent_reviews": {"value": false},
+		"factory_attestor_app_id": {"value": null},
+		"github": {"value": {"owner_is_organization": false}},
+	}}
+	every edit in [{"dismiss_stale_reviews_on_push": false}, {"required_review_thread_resolution": false}] {
+		weak := object.union(solo, {"rules": [object.union(solo.rules[0], {"pull_request": [object.union(pr, edit)]})]})
+		not valid_main(weak) with input as {}
 	}
 }
 
@@ -142,7 +161,7 @@ test_all_pinned_checks_required if {
 		every entries in [others, array.concat(others, [forged]), array.concat(checks.required_check, [forged])] {
 			changed := object.union(checks, {"required_check": entries})
 			rules := object.union(base, {"required_status_checks": [changed]})
-			not strict_main(object.union(strict_ruleset, {"rules": [rules]}))
+			not strict_main(object.union(strict_ruleset, {"rules": [rules]})) with input as {"variables": {"github": {"value": {"owner_is_organization": true}}}}
 		}
 	}
 }
@@ -156,8 +175,9 @@ test_required_independent_verdict if {
 	candidate := object.union(strict_ruleset, {"rules": [rules]})
 	valid_main(candidate) with input as {"variables": {"factory_attestor_app_id": {"value": 40}}}
 	not valid_main(strict_ruleset) with input as {"variables": {"factory_attestor_app_id": {"value": 40}}}
-	not valid_main(candidate) with input as {}
-	every id in [0, -1, 15368, 41, "40", null] {
+	valid_main(strict_ruleset) with input as {}
+	valid_main(strict_ruleset) with input as {"variables": {"factory_attestor_app_id": {"value": null}}}
+	every id in [0, -1, 15368, 41, "40"] {
 		not valid_main(candidate) with input as {"variables": {"factory_attestor_app_id": {"value": id}}}
 	}
 }

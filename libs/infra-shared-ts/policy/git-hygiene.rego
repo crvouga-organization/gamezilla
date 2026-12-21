@@ -2,6 +2,31 @@ package main
 
 import rego.v1
 
+require_independent_reviews if {
+	object.get(object.get(object.get(input, "variables", {}), "require_independent_reviews", {}), "value", false) == true
+}
+
+require_ui_quality_check if {
+	object.get(object.get(object.get(object.get(input, "variables", {}), "github", {}), "value", {}), "owner_is_organization", false) == true
+}
+
+review_policy(pr) if {
+	require_independent_reviews
+	is_number(pr.required_approving_review_count)
+	pr.required_approving_review_count >= 1
+	pr.require_last_push_approval == true
+}
+
+review_policy(pr) if {
+	not require_independent_reviews
+	is_number(pr.required_approving_review_count)
+	pr.required_approving_review_count >= 0
+}
+
+required_actions_checks := {"verify:end", "factory-scope", "ui-quality:report"} if {
+	require_ui_quality_check
+} else := {"verify:end", "factory-scope"}
+
 strict_main(after) if {
 	after.enforcement == "active"
 	count(object.get(after, "bypass_actors", [])) == 0
@@ -14,22 +39,26 @@ strict_main(after) if {
 	rules.required_linear_history == true
 	pr := rules.pull_request[0]
 	pr.dismiss_stale_reviews_on_push == true
-	is_number(pr.required_approving_review_count)
-	pr.required_approving_review_count >= 1
-	pr.require_last_push_approval == true
+	review_policy(pr)
 	pr.required_review_thread_resolution == true
 
 	checks := rules.required_status_checks[0]
 	checks.strict_required_status_checks_policy == true
-	every name in {"verify:end", "factory-scope", "ui-quality:report"} {
+	every name in required_actions_checks {
 		matches := [check | some check in checks.required_check; check.context == name]
 		count(matches) == 1
 		matches[0].integration_id == 15368
 	}
 }
 
+attestor_value := object.get(object.get(object.get(input, "variables", {}), "factory_attestor_app_id", {}), "value", null)
+
+independent_verdict(_) if {
+	attestor_value == null
+}
+
 independent_verdict(after) if {
-	id := input.variables.factory_attestor_app_id.value
+	id := attestor_value
 	is_number(id)
 	id > 0
 	id < 1000000000000000
