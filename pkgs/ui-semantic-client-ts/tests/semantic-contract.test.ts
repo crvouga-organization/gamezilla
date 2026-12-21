@@ -12,6 +12,7 @@ import type { Entry } from '../src/semantic-collection';
 import type { FieldProps } from '../src/semantic-field';
 import type { Directory, Page } from '../src/semantic-page';
 import type { Section } from '../src/semantic-section';
+import type { ChoiceOption } from '../src/semantic-selection';
 import type { Progress } from '../src/semantic-session';
 import type { Empty } from '../src/semantic-state';
 import type {
@@ -54,6 +55,7 @@ type Forbidden<T> = T extends unknown
 type PublicContract =
   | ActionProps
   | ChangeProps
+  | Parameters<typeof ChoiceOption>[0]
   | FieldProps
   | SurfaceProps
   | Parameters<typeof Entry>[0]
