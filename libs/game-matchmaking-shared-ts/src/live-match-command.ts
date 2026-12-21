@@ -40,18 +40,23 @@ async function sendMatchDecision(
   return multiplayerGameFromRoom(accepted);
 }
 
-export async function runLiveMatchCommand(
-  rooms: RoomServicePort,
-  game: MultiplayerGame,
-  intent: MatchDecision & { readonly actorId: string },
-  requestId: string
-): Promise<MultiplayerGame> {
+async function seedMatchRoom(rooms: RoomServicePort, game: MultiplayerGame) {
   const seeded = await rooms.send(
     matchRoomTopic(game.id),
     `match:${game.id}:initial`,
     MultiplayerGameChanged(game)
   );
   if (!seeded.ok) throw new Error('could not initialize the matched room');
+  return seeded.state;
+}
+
+export async function runLiveMatchCommand(
+  rooms: RoomServicePort,
+  game: MultiplayerGame,
+  intent: MatchDecision & { readonly actorId: string },
+  requestId: string
+): Promise<MultiplayerGame> {
+  await seedMatchRoom(rooms, game);
   return sendMatchDecision(rooms, game.id, intent, requestId);
 }
 
@@ -61,13 +66,7 @@ export async function tryRunLiveMatchCommand(
   intent: MatchDecision & { readonly actorId: string },
   requestId: string
 ): Promise<MultiplayerGame | null> {
-  const seeded = await rooms.send(
-    matchRoomTopic(game.id),
-    `match:${game.id}:initial`,
-    MultiplayerGameChanged(game)
-  );
-  if (!seeded.ok) throw new Error('could not initialize the matched room');
-  const current = matchRoomGame(seeded.state);
+  const current = matchRoomGame(await seedMatchRoom(rooms, game));
   if (current === null || current.id !== game.id) return null;
   return sendMatchDecision(rooms, game.id, intent, requestId);
 }

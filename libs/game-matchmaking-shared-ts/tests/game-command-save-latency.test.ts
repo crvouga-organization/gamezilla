@@ -25,6 +25,7 @@ import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
 import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
@@ -32,6 +33,7 @@ import {
   createTurnGames,
   type GameRules,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
 
 const billingSubscriptions = defineTable({
@@ -426,6 +428,71 @@ test('resignMultiplayer routes ongoing DO-authoritative turn games through the l
         }>`SELECT revision, outcome, reason FROM chess_multiplayer_games WHERE id = ${'game-1'}`
       )
     ).toEqual([{ revision: 2, outcome: 'black', reason: 'resignation' }]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+const STUB_SIMULATION = defineSimulation<number, number>(
+  {
+    initialize: () => 0,
+    step: (state) => state,
+    parseInput: (value) => (typeof value === 'number' ? value : null),
+    result: () => null,
+  },
+  {
+    encode: (state) => String(state),
+    decode: (encoded) => Number(encoded),
+  },
+  {
+    tickRate: 30,
+    snapshotRate: 15,
+    maxCatchUpTicks: 4,
+    maxQueuedInputs: 16,
+    maxInputLeadTicks: 4,
+  },
+  {
+    presentation: {
+      interpolate: (_previous, current) => current,
+      settle: (_state, _shown, corrected) => corrected,
+    },
+  }
+);
+
+test('resignMultiplayer surfaces room initialization failures and missing room services for simulation games', async () => {
+  const { db, env } = await openServerMoveFixture();
+  try {
+    const failingRooms = stubRooms(
+      async () => ({}),
+      async () => ({
+        ok: false,
+        error: { type: ROOM_ERROR_TYPE.internal, reason: 'room down' },
+      })
+    );
+    await expect(
+      resignMultiplayerMutation.run(
+        { tx: db, env: { ...env, rooms: failingRooms } },
+        { spaceId: 'space-1', gameId: 'game-1', requestId: 'req-seed-fail' }
+      )
+    ).rejects.toThrow('could not initialize the matched room');
+
+    const simRules = createTurnGames([
+      {
+        rules: {
+          id: 'stub-turn',
+          recognizes: stubRules.recognizes,
+          initial: stubRules.initial,
+        },
+        simulation: STUB_SIMULATION,
+        capabilities: {},
+      },
+    ]);
+    await expect(
+      resignMultiplayerMutation.run(
+        { tx: db, env: { ...env, turnGames: simRules } },
+        { spaceId: 'space-1', gameId: 'game-1', requestId: 'req-no-rooms' }
+      )
+    ).rejects.toThrow('live matches require the injected room service');
   } finally {
     await db.disconnect();
   }
