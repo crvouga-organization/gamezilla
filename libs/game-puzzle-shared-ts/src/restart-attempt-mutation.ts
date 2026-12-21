@@ -57,7 +57,7 @@ export const restartPuzzleAttemptMutation = (
           packRevisionId: earlier.pack_revision_id,
           rulesVersion: earlier.rules_version,
         },
-        existingAttempt
+        { existing: existingAttempt }
       );
     },
   });
