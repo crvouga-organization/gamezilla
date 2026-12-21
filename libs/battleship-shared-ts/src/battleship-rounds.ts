@@ -13,7 +13,6 @@ import {
   formatBattleMode,
   isSalvo,
   isValidBattleMode,
-  type PowerRule,
   parseSalvoCells,
   powerRuleOf,
   type TurnRule,
@@ -141,5 +140,5 @@ export function roundCells(
     ),
   ];
 }
-export type { PowerRule, TurnRule };
+export type { TurnRule };
 export { isSalvo };
