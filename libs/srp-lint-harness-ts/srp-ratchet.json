@@ -820,7 +820,7 @@
   },
   "pkgs/ui-root-shared-ts": {
     "SRP-FN-BOOL-FLAG": 1,
-    "SRP-MOD-EXPORTS": 3,
+    "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1

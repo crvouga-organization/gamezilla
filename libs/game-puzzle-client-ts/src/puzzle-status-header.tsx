@@ -32,7 +32,7 @@ function statusLabel(kind: PuzzleStatusKind): JSX.Element | null {
     case 'solved':
       return <Trans>Solved</Trans>;
     default:
-      return assert.never(status, 'unhandled puzzle status kind');
+      return assert.never(kind, 'unhandled puzzle status kind');
   }
 }
 
