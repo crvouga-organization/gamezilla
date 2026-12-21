@@ -29,6 +29,7 @@ export function buildAuthApiRoutes(
           });
         }
       });
-    }
+    },
+    env.events ?? undefined
   ).build();
 }

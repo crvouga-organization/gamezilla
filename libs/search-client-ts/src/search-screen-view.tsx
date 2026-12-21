@@ -249,7 +249,12 @@ function SearchPhaseContent(props: SearchResultsProps): JSX.Element {
           scope="page"
           subject="search"
           title={<Trans>No people found</Trans>}
-          body={<Trans>Check the spelling or try a different username.</Trans>}
+          body={
+            <Trans>
+              Check the spelling or try another username, location, or play
+              style.
+            </Trans>
+          }
           dataSet={{ testid: Handles.searchEmpty }}
         />
       </Match>
@@ -291,8 +296,8 @@ function SearchHowTo(): JSX.Element {
       </Heading>
       <Narrative purpose="annotation">
         <Trans>
-          Every username is unique. Ask a friend for theirs and type the start
-          of it.
+          Search by username, user ID, or public profile details like location
+          and play style. Partial names and close spellings work too.
         </Trans>
       </Narrative>
       <Narrative purpose="annotation">
@@ -331,7 +336,12 @@ function SearchIdle(
               scope="section"
               subject="search"
               title={<Trans>Find your friends</Trans>}
-              body={<Trans>Type a username to add someone and play.</Trans>}
+              body={
+                <Trans>
+                  Search by username, location, or play style to add someone and
+                  play.
+                </Trans>
+              }
             />
             {props.suggestions}
           </Section>
@@ -375,7 +385,7 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
             name="people-search"
             value={props.query}
             onEdit={(query) => props.onQueryChange(query)}
-            placeholder={t`Search people by username`}
+            placeholder={t`Search by username, location, or play style`}
             accessibleName={t`Search people`}
             initial
             dataSet={{ testid: Handles.searchInput, sensitive: 'true' }}

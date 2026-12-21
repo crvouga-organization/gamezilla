@@ -1,6 +1,7 @@
 import { AccountDeviceMembership } from '@libs/auth-shared-ts/account-device-membership';
 import { assertDeviceId } from '@libs/auth-shared-ts/device-id';
 import {
+  DEVICE_ATTRIBUTE_COLUMNS,
   deviceAttribute,
   nextDeviceAttribute,
 } from '@libs/auth-shared-ts/ensure-device-write';
@@ -66,12 +67,15 @@ export class AuthSnapshotRefresher {
   }
 }
 
+const DEVICE_LAST_SEEN_REFRESH_MS = 5 * 60_000;
+
 async function bindDevice(
   tx: SqlClient,
   args: DeviceWriteArgs
 ): Promise<readonly string[]> {
   const { deviceId, userId, now, createId } = args;
-  const { fromAccountId, existing } = await readDeviceWithOwner(tx, deviceId);
+  const { fromAccountId, existing } = await readDeviceWithHolder(tx, deviceId);
+  const nowMs = now();
   const [, leftAccountIds] = await Promise.all([
     existing === undefined
       ? insertDeviceRow(tx, args)
@@ -80,7 +84,8 @@ async function bindDevice(
           userId,
           attributes: args.attributes,
           existing,
-          nowIso: new Date(now()).toISOString(),
+          nowMs,
+          nowIso: new Date(nowMs).toISOString(),
         }),
     new AccountDeviceMembership(tx, { now, createId }).move({
       deviceId,
@@ -92,15 +97,19 @@ async function bindDevice(
   return leftAccountIds;
 }
 
-async function readDeviceWithOwner(
+function isTruthyFlag(value: unknown): boolean {
+  return value === true || value === 1 || value === '1' || value === 't';
+}
+
+async function readDeviceWithHolder(
   tx: SqlClient,
   deviceId: string
 ): Promise<{
-  readonly existing: DeviceRow | undefined;
   readonly fromAccountId: string | null;
+  readonly existing: DeviceRow | undefined;
 }> {
   const rows = await tx.query(sql<DeviceRow>`
-    SELECT d.*, u.is_anon AS __owner_is_anon
+    SELECT d.*, u.is_anon AS holder_is_anon
     FROM auth_devices d
     LEFT JOIN auth_users u ON u.id = d.user_id
     WHERE d.id = ${deviceId}
@@ -108,20 +117,16 @@ async function readDeviceWithOwner(
   `);
   const row = rows[0];
   if (row === undefined) {
-    return { existing: undefined, fromAccountId: null };
+    return { fromAccountId: null, existing: undefined };
   }
-  const ownerIsAnon = row['__owner_is_anon'];
-  const hasOwnerRow = ownerIsAnon !== null && ownerIsAnon !== undefined;
-  const anon =
-    ownerIsAnon === true ||
-    ownerIsAnon === 1 ||
-    ownerIsAnon === '1' ||
-    ownerIsAnon === 't';
-  const ownerId = readNullableString(row['user_id']);
-  return {
-    existing: row,
-    fromAccountId: !hasOwnerRow || anon ? null : ownerId,
-  };
+  const holderIsAnon = row['holder_is_anon'];
+  const fromAccountId =
+    holderIsAnon === null ||
+    holderIsAnon === undefined ||
+    isTruthyFlag(holderIsAnon)
+      ? null
+      : readNullableString(row['user_id']);
+  return { fromAccountId, existing: row };
 }
 
 async function upsertVerifiedIdentity(
@@ -182,6 +187,36 @@ async function insertDeviceRow(
   `);
 }
 
+function deviceRowUnchangedAndFresh(args: {
+  readonly userId: string;
+  readonly attributes: DeviceAttributes;
+  readonly existing: DeviceRow;
+  readonly firstSeen: string;
+  readonly nowMs: number;
+}): boolean {
+  const { userId, attributes, existing, firstSeen, nowMs } = args;
+  if (readNullableString(existing['user_id']) !== userId) return false;
+  if (readNullableString(existing['first_seen_at']) !== firstSeen) return false;
+  const lastSeenRaw = readNullableString(existing['last_seen_at']);
+  if (lastSeenRaw === null) return false;
+  const lastSeenMs = Date.parse(lastSeenRaw);
+  if (
+    !Number.isFinite(lastSeenMs) ||
+    nowMs < lastSeenMs ||
+    nowMs - lastSeenMs >= DEVICE_LAST_SEEN_REFRESH_MS
+  ) {
+    return false;
+  }
+  for (const column of DEVICE_ATTRIBUTE_COLUMNS) {
+    const stored = existing[column];
+    const current = typeof stored === 'string' ? stored : null;
+    if (nextDeviceAttribute(attributes, existing, column) !== current) {
+      return false;
+    }
+  }
+  return true;
+}
+
 async function updateDeviceRow(
   tx: SqlClient,
   args: {
@@ -189,13 +224,25 @@ async function updateDeviceRow(
     userId: string;
     attributes: DeviceAttributes;
     existing: DeviceRow;
+    nowMs: number;
     nowIso: string;
   }
 ): Promise<void> {
-  const { deviceId, userId, attributes, existing, nowIso } = args;
+  const { deviceId, userId, attributes, existing, nowMs, nowIso } = args;
   const existingFirst = readNullableString(existing['first_seen_at']);
   const created = readNullableString(existing['created_at']);
   const firstSeen = existingFirst ?? created ?? nowIso;
+  if (
+    deviceRowUnchangedAndFresh({
+      userId,
+      attributes,
+      existing,
+      firstSeen,
+      nowMs,
+    })
+  ) {
+    return;
+  }
   await tx.run(sql<void>`
     UPDATE auth_devices SET
       user_id = ${userId},

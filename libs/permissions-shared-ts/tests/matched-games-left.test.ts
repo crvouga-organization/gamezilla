@@ -91,3 +91,42 @@ test('a verified reward extends only the free daily allowance by exactly three g
     );
   }
 });
+
+test('earned bonus games extend limit and remaining without clamping when earlier games were aborted', () => {
+  const free = resolveSubject(POLICY, { auth: 'verified', membership: 'none' });
+  const rewards = [{ amount: 3, consumed_at: MIDNIGHT }];
+  const withOneUsed = decideMatchedGameAllowance(POLICY, free, {
+    startedAt: begun(1, 0),
+    nowMs: NOW,
+    rewards,
+    amount: 0,
+  });
+  expect(withOneUsed).toMatchObject({
+    allowed: true,
+    limit: 18,
+    remaining: 17,
+  });
+  const startingNext = decideMatchedGameAllowance(POLICY, free, {
+    startedAt: begun(1, 0),
+    nowMs: NOW,
+    rewards,
+    amount: 1,
+  });
+  expect(startingNext).toMatchObject({
+    allowed: true,
+    limit: 18,
+    remaining: 16,
+  });
+  const exhausted = decideMatchedGameAllowance(POLICY, free, {
+    startedAt: begun(18, 0),
+    nowMs: NOW,
+    rewards,
+    amount: 1,
+  });
+  expect(exhausted).toMatchObject({
+    allowed: false,
+    reason: 'quota_exhausted',
+    limit: 18,
+    remaining: 0,
+  });
+});

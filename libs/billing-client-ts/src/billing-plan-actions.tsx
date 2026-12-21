@@ -18,8 +18,16 @@ import type {
   OfferedPrice,
 } from './billing-view-model';
 
+export type SubscribeOptions = {
+  readonly priceKey?: string | undefined;
+  readonly currency?: string | undefined;
+};
+
 export type BillingActions = {
-  readonly subscribe: (allowDeparture: () => void) => Promise<void>;
+  readonly subscribe: (
+    allowDeparture: () => void,
+    options?: SubscribeOptions
+  ) => Promise<void>;
   readonly manage: (allowDeparture: () => void) => Promise<void>;
   readonly unlock: () => void;
   readonly checkAgain: () => void;
@@ -30,12 +38,19 @@ function useSubscribeButton(props: {
   readonly view: BillingView;
   readonly trialDays: number;
   readonly actions: BillingActions;
+  readonly selectedPriceKey?: string | undefined;
+  readonly selectedCurrency?: string | undefined;
+  readonly storePricesError?: boolean | undefined;
 }): Operation {
   const { t } = useLingui();
   const button: Operation = useOperation({
-    operation: (allowDeparture) => props.actions.subscribe(allowDeparture),
+    operation: (allowDeparture) =>
+      props.actions.subscribe(allowDeparture, {
+        priceKey: props.selectedPriceKey,
+        currency: props.selectedCurrency,
+      }),
     get disabled() {
-      return props.view.notice === 'offline';
+      return props.view.notice === 'offline' || props.storePricesError === true;
     },
     labels: {
       get idle() {
@@ -290,6 +305,9 @@ export function BillingPlanActions(props: {
   readonly actions: BillingActions;
   /** What the subscribe button starts, said beside it. */
   readonly price: OfferedPrice | null;
+  readonly selectedPriceKey?: string | undefined;
+  readonly selectedCurrency?: string | undefined;
+  readonly storePricesError?: boolean | undefined;
 }): JSX.Element {
   const subscribe = useSubscribeButton(props);
   return (

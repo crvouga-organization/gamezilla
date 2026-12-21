@@ -20,8 +20,10 @@
     "@libs/moderation-shared-ts": "workspace:*",
     "@libs/notifications-server-ts": "workspace:*",
     "@libs/notifications-shared-ts": "workspace:*",
+    "@libs/permissions-shared-ts": "workspace:*",
     "@libs/profile-shared-ts": "workspace:*",
     "@libs/sub-shared-ts": "workspace:*",
+    "@libs/user-search-shared-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/outbox-shared-ts": "workspace:*",
     "@pkgs/sql-client-root-shared-ts": "workspace:*",
@@ -33,7 +35,6 @@
   },
   "devDependencies": {
     "@libs/billing-shared-ts": "workspace:*",
-    "@libs/permissions-shared-ts": "workspace:*",
     "@pkgs/db-schema-root-shared-ts": "workspace:*",
     "@pkgs/db-schema-sqlite-shared-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",

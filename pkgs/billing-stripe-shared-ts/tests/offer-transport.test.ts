@@ -120,6 +120,9 @@ function provider(state: State = {}) {
         path === '/v1/products'
           ? product.id
           : 'created_' + path.split('/').at(-1),
+      ...(path === '/v1/webhook_endpoints'
+        ? { secret: 'whsec_newly_created' }
+        : {}),
     });
   };
   const stripe = new Stripe('fixture', {
@@ -154,11 +157,23 @@ test('Stripe creates the monthly offer with localized amounts, a restricted port
   const [, created, config, endpoint] = client.writes;
   expect(created?.data.get('currency_options[inr][unit_amount]')).toBe('29900');
   expect(created?.data.get('recurring[trial_period_days]')).toBe('7');
+  expect(created?.data.get('metadata[catalog_price_id]')).toBe('monthly');
+  expect(created?.data.get('metadata[price_version]')).toBe('1');
   expect(
     config?.data.get('features[subscription_update][products][0][product]')
   ).toBe(product.id);
   expect(endpoint?.data.get('url')).toBe(ctx.callbackUrl);
   expect([...(endpoint?.data.values() ?? [])]).toContain('charge.refunded');
+  expect([...(endpoint?.data.values() ?? [])]).toContain(
+    'charge.dispute.created'
+  );
+  expect([...(endpoint?.data.values() ?? [])]).toContain(
+    'charge.dispute.closed'
+  );
+  expect([...(endpoint?.data.values() ?? [])]).toContain(
+    'invoice.payment_failed'
+  );
+  expect(result.newWebhookSecret).toBe('whsec_newly_created');
 });
 
 test('replaying a matching catalog does not update prices, portal or webhook', async () => {
@@ -266,4 +281,48 @@ test('the portal retains no previous product when an offer stops allowing price 
   const empty = provider({ products: [] });
   await empty.reconcile([]);
   expect(empty.writes).toEqual([]);
+});
+
+test('Stripe stamps price_version and tax_behavior when configured and returns null webhook secret on existing endpoint', async () => {
+  const client = provider({ fresh: true });
+  const versionedSpec = {
+    ...spec,
+    version: '2',
+    taxBehavior: 'exclusive' as const,
+  };
+  const stripe = new Stripe('fixture', {
+    host: 'stripe.test',
+    maxNetworkRetries: 0,
+    httpClient: Stripe.createFetchHttpClient(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const { pathname: path } = new URL(String(input));
+        if (init?.method === 'GET') {
+          return Response.json({ object: 'list', has_more: false, data: [] });
+        }
+        client.writes.push({
+          path,
+          data: new URLSearchParams(String(init?.body ?? '')),
+        });
+        return Response.json({
+          id: path === '/v1/products' ? product.id : 'created_item',
+          ...(path === '/v1/webhook_endpoints' ? { secret: 'whsec_v2' } : {}),
+        });
+      }
+    ),
+  });
+  const result = await reconcileStripeOffer(
+    stripe,
+    { ...offer, prices: { monthly: versionedSpec } },
+    ctx,
+    createNoopLogger()
+  );
+  const priceWrite = client.writes.find((w) => w.path === '/v1/prices');
+  expect(priceWrite?.data.get('metadata[catalog_price_id]')).toBe('monthly');
+  expect(priceWrite?.data.get('metadata[price_version]')).toBe('2');
+  expect(priceWrite?.data.get('tax_behavior')).toBe('exclusive');
+  expect(result.newWebhookSecret).toBe('whsec_v2');
+
+  const existing = provider();
+  const existingResult = await existing.reconcile();
+  expect(existingResult.newWebhookSecret).toBeNull();
 });

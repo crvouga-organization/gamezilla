@@ -1,7 +1,7 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { PUZZLE_REPLY_WINDOW_MS } from '@libs/game-puzzle-shared-ts/opponent-stage';
 import { lineActions } from '@libs/game-puzzle-shared-ts/step';
-import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
+import { DenialModal } from '@libs/permissions-client-ts/denial-modal';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
 import { DefineBackButton } from '@libs/spaces-client-ts/spaces-nav-context';
 import { t } from '@lingui/core/macro';
@@ -178,6 +178,16 @@ function PuzzleOverlay(props: { p: PuzzlePlayerChromeModel }): JSX.Element {
     <>
       <PuzzleCompanion p={props.p} />
       <PuzzleResultFeedback model={props.p} />
+      <Show when={props.p.hintDenial()}>
+        {(decision) => (
+          <DenialModal
+            decision={decision()}
+            visible={true}
+            onDismiss={props.p.dismissHintDenial}
+            testId="puzzle-hint-limit"
+          />
+        )}
+      </Show>
     </>
   );
 }
@@ -307,12 +317,6 @@ function PuzzleFeedSetup(props: {
   const allowance = usePuzzleAllowance();
   const feed = usePuzzleFeedSettings();
   const { game } = usePuzzleGame();
-  const denial = useDeniedView({
-    get decision() {
-      return props.state.startDenial();
-    },
-    testId: 'chess-puzzle-limit',
-  });
   return (
     <PuzzleSetupView
       stage={props.state.pickState()}
@@ -327,7 +331,6 @@ function PuzzleFeedSetup(props: {
         )
       }
       allowanceLabel={allowance.label()}
-      denial={denial()}
       onStart={props.state.start}
       onIncludeAllPuzzles={props.state.includeAllPuzzles}
       notices={<PuzzleFeedRefusedChangeNotice />}
@@ -368,6 +371,16 @@ export function PuzzlePlayScreen(): JSX.Element {
           />
         )}
       />
+      <Show when={state.startDenial()}>
+        {(decision) => (
+          <DenialModal
+            decision={decision()}
+            visible={true}
+            onDismiss={state.dismissStartDenial}
+            testId="chess-puzzle-limit"
+          />
+        )}
+      </Show>
     </>
   );
 }

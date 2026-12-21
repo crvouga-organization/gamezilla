@@ -1,3 +1,4 @@
+import { invalidateBearerAccountCache } from '@libs/auth-shared-ts/bearer-resolve';
 import type { AuthIdentity } from '@pkgs/auth-root-shared-ts/auth-identity';
 import { OAUTH_PROVIDER_IDS } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -127,6 +128,7 @@ export class LinkedIdentityMirror {
           updated_at = ${nowIso}
       WHERE id = ${row.id}
     `);
+    invalidateBearerAccountCache(row.user_id);
   }
 
   private async upsert(
@@ -167,5 +169,6 @@ export class LinkedIdentityMirror {
       SET deleted_at = ${nowIso}, updated_at = ${nowIso}
       WHERE id = ${mine.id}
     `);
+    invalidateBearerAccountCache(mine.user_id);
   }
 }

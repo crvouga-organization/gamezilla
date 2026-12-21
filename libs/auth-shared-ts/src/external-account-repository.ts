@@ -3,6 +3,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { managedInsertColumns } from '@pkgs/sync-engine-shared-ts/managed-columns';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 
+import { bearerAccountCache } from './account-privacy';
 import { toJsonRecord } from './linked-account-providers';
 
 type UserIdRow = { readonly user_id: string };
@@ -223,6 +224,7 @@ export class ExternalAccountRepository {
         AND provider = ${args.provider}
         AND deleted_at IS NULL
     `);
+    bearerAccountCache.invalidateAccount(args.userId);
   }
 }
 

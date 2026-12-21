@@ -119,7 +119,9 @@ test('a long search remains editable without being repeated in the empty heading
   ).toBeInTheDocument();
   expect(screen.queryByText(`No people found for “${query}”`)).toBeNull();
   expect(
-    screen.getByText('Check the spelling or try a different username.')
+    screen.getByText(
+      'Check the spelling or try another username, location, or play style.'
+    )
   ).toBeInTheDocument();
 });
 

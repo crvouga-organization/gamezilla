@@ -27,6 +27,10 @@ import {
   wordTiles4GameShared,
   wordTilesGameShared,
 } from '@libs/word-tiles-shared-ts/word-tiles-game';
+import {
+  assertCompleteCostExceptions,
+  assertGameCostContracts,
+} from './game-cost-contract';
 import { assertGameNamespaceOwner } from './game-namespace-owner';
 
 export const GAME_DEFINITIONS = [
@@ -54,3 +58,5 @@ export const PLAYABLE_GAME_DEFINITIONS: readonly GameRegistration[] =
 assertGameRegistry(GAME_DEFINITIONS);
 assertGameDefinitions('GAME_DEFINITIONS', GAME_DEFINITIONS);
 assertGameNamespaceOwner(PLAYABLE_GAME_DEFINITIONS, chessGameShared);
+assertGameCostContracts(GAME_DEFINITIONS);
+assertCompleteCostExceptions(GAME_DEFINITIONS);

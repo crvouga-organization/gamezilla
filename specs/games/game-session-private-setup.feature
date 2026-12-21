@@ -1,53 +1,52 @@
 @domain:games
 Feature: Private setups in a game session
-  When a game session is of a game with a private setup, each person wants to prepare theirs in secret and confirm it before the start, so nobody begins with an incomplete private setup or learns anyone else's. It holds for every game with a private setup that offers game sessions.
+  When a game session is of a game with a private setup, each person prepares theirs in secret during the opening phase of play before the first move, so nobody begins with an incomplete private setup or learns anyone else's. It holds for every game with a private setup that offers game sessions.
 
-  Rule: Only a complete private setup can be ready, and becoming ready confirms it
+  Rule: Only a complete private setup can be chosen, and choosing it confirms it
 
     Background:
-      Given Alice is setting up a game session with Bob on the second side
+      Given Alice and Bob have started a game session awaiting both private setups
 
-    Scenario: A complete private setup lets a person become ready
+    Scenario: A complete private setup lets a person confirm it
       Given Bob has a complete private setup
-      When Bob becomes ready for the game session
+      When Bob chooses his private setup
       Then Alice and Bob see Bob is ready
 
-    Scenario: An incomplete private setup cannot become ready
+    Scenario: An incomplete private setup cannot be chosen
       Given Bob's private setup is incomplete
-      When Bob becomes ready for the game session
+      When Bob chooses his private setup
       Then Bob is told his private setup is incomplete
-      And Bob is not ready for the game session
+      And Bob has not confirmed his private setup
 
-  Rule: A private setup can change only while its person is not ready and the game session is being set up
+  Rule: A private setup can change only before its person chooses it during the opening phase
 
-    Scenario: A ready person cannot change their private setup
-      Given Alice is setting up a game session with Bob on the second side
-      And Alice and Bob are ready for the game session
+    Scenario: A chosen private setup cannot change
+      Given Alice and Bob have started a game session awaiting both private setups
+      And Bob has chosen his private setup
       When Bob changes his private setup
-      Then Bob is told his private setup cannot change while he is ready
+      Then Bob is told his chosen private setup is final
       And Bob's private setup is unchanged
 
-    Scenario: Withdrawing readiness lets a person change their private setup
-      Given Alice is setting up a game session with Bob on the second side
-      And Bob is no longer ready for the game session
+    Scenario: A private setup can change before it is chosen
+      Given Alice and Bob have started a game session awaiting both private setups
       When Bob changes his private setup
       Then Bob sees his change to his private setup
 
-    Scenario: A private setup cannot change once the game session has started
+    Scenario: A private setup cannot change once play moves past setup
       Given Alice and Bob have a game session under way
       When Bob changes his private setup
-      Then Bob is told the game session has already started
+      Then Bob is told his chosen private setup is final
       And Bob's private setup is unchanged
 
   Rule: Only its own person sees a private setup, and everyone sees who is ready
 
     Background:
-      Given Alice is setting up a game session with Bob on the second side
+      Given Alice and Bob have started a game session awaiting both private setups
       And Carol is in Alice's space
 
     Scenario: Readiness is shown to everyone in the space
       Given Bob has a complete private setup
-      When Bob becomes ready for the game session
+      When Bob chooses his private setup
       Then Alice and Carol see Bob is ready
 
     Scenario: A person's change to their private setup reaches nobody else
@@ -57,22 +56,24 @@ Feature: Private setups in a game session
     Scenario: A device without a connection does not show readiness until the connection comes back
       Given Bob has a complete private setup
       And Carol's phone is offline
-      When Bob becomes ready for the game session
+      When Bob chooses his private setup
       Then Carol does not see Bob is ready until the connection comes back
 
-  Rule: The creator starts once every person is ready, and a bot prepares its private setup at the start
+  Rule: A bot prepares its private setup at the start, and moves wait until every person has chosen theirs
 
     Scenario: A bot has a complete private setup when the game session starts
       Given Alice is ready for a game session against a bot
       When Alice starts the game session
+      And Alice has a complete private setup
+      And Alice chooses her private setup
       Then the game session is under way with the first side to move
 
-    Scenario: A person with an incomplete private setup keeps the game session from starting
-      Given Alice is setting up a game session with Bob on the second side
-      And Alice is ready for the game session
+    Scenario: A move before every private setup is chosen is refused
+      Given Alice and Bob have started a game session awaiting both private setups
+      And Alice has chosen her private setup
       And Bob's private setup is incomplete
-      When Alice starts the game session
-      Then Alice is told every person must be ready
+      When Alice makes her first move
+      Then Alice is told every side must choose a private setup first
 
   Rule: After play, each person still sees only their own private setup and what play revealed
 
@@ -96,21 +97,21 @@ Feature: Private setups in a game session
       Given Alice and Bob have a game session under way
       And Alice has resigned the game session
       When Alice asks for a rematch
-      Then a new game session is being set up with no moves
-      And neither person has a private setup in the new game session
+      And Alice and Bob start the rematch game session
+      Then neither person has a private setup in the new game session
 
-    Scenario: An earlier private setup cannot make a person ready in the rematch
-      Given Alice has asked for a rematch of her finished game session with Bob
-      When Bob becomes ready for the game session
+    Scenario: An earlier private setup cannot confirm the rematch
+      Given Alice has started a rematch of her finished game session with Bob
+      When Bob chooses his private setup
       Then Bob is told his private setup is incomplete
 
-  Rule: With a private setup, becoming ready and starting need the connection, and a move against a bot shows no result until the connection returns
+  Rule: With a private setup, choosing a setup and starting need the connection, and a move against a bot shows no result until the connection returns
 
-    Scenario: A person without a connection cannot become ready
-      Given Alice is setting up a game session with Bob on the second side
+    Scenario: A person without a connection cannot choose their private setup
+      Given Alice and Bob have started a game session awaiting both private setups
       And Bob has a complete private setup
       And Bob is offline
-      When Bob becomes ready for the game session
+      When Bob chooses his private setup
       Then Bob is told the game needs a connection
 
     Scenario: An offline host cannot start a game session against a bot

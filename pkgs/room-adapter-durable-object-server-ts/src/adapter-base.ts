@@ -45,11 +45,13 @@ import {
 import { installPingAutoResponse } from './ping-auto-response';
 import { handleDoRoomServiceFetch } from './service-fetch';
 import {
+  errorResponse,
   parseJsonOrNull,
   sendJson,
   utf8Decoder,
   utf8Encoder,
 } from './socket-helpers';
+import { persistModuleTopic, StorageFlushTracker } from './storage-coalesce';
 
 const crash: Assert = Assert.crash();
 
@@ -59,13 +61,6 @@ const WS_CLOSE = {
   sessionLost: WS_CLOSE_SESSION_LOST,
   sessionTakenOver: 4000,
 } as const;
-
-function errorResponse(status: number, error: string): Response {
-  return new Response(JSON.stringify({ error }), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
 
 type AdapterConfig<S extends RoomState, Env> = ResolvedAdapterConfig<
   S,
@@ -100,6 +95,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   readonly _env: Env;
   private readonly config: AdapterConfig<S, Env>;
   private readonly servers = new Map<RoomModuleName, AdapterServer<S>>();
+  private readonly storageFlushes: StorageFlushTracker;
   private readonly scheduleFire = new Map<
     RoomModuleName,
     () => Promise<void>
@@ -123,6 +119,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     ]);
     this.telemetry = config.telemetry(env);
     this.authority = createAuthorityTracker(ctx, config, env);
+    this.storageFlushes = new StorageFlushTracker(ctx);
     installPingAutoResponse(ctx);
   }
 
@@ -133,9 +130,11 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
         async () => {
           await this.ensureRestored();
           await this.ensureServersForPendingAlarms();
+          await this.storageFlushes.flushAll();
           for (const fire of this.scheduleFire.values()) {
             await fire();
           }
+          await this.storageFlushes.flushAll();
         },
         { [ATTR.CODE_FUNCTION_NAME]: 'alarm' }
       );
@@ -180,6 +179,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
           onAuthorityLost: (lostTopic) => this.authority.lost(lostTopic),
           ensureRestored: () => this.ensureRestored(),
           getOrCreateServer: (t, m) => this.getOrCreateServer(t, m),
+          flushStorage: (m) => this.storageFlushes.flushModule(m),
         });
       }
       return await observeRoomUpgrade(
@@ -310,9 +310,13 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       if (routed === null) return;
       const { server, meta } = routed;
       this.wsMeta.delete(ws);
-      await observeRoomError(meta, error, () => {
-        this.authority.detach(server, meta.id, meta.topic);
-      });
+      try {
+        await observeRoomError(meta, error, () => {
+          this.authority.detach(server, meta.id, meta.topic);
+        });
+      } finally {
+        this.storageFlushes.scheduleModuleFlush(meta.moduleName);
+      }
     } finally {
       this.flushTelemetry();
     }
@@ -327,6 +331,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       meta.id,
       meta.topic
     );
+    this.storageFlushes.scheduleModuleFlush(meta.moduleName);
   }
 
   private async ensureRestored(): Promise<void> {
@@ -395,6 +400,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       { moduleName }
     );
     const storage = this.config.createStorage(this.ctx, this._env, moduleName);
+    this.storageFlushes.track(moduleName, storage);
     let server: AdapterServer<S> | undefined;
     const schedule = await openDoModuleSchedule({
       storage: this.ctx.storage,
@@ -426,7 +432,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       effectHandlers: [schedule.handler, ...this.config.effectHandlers],
     });
     await server.ready;
-    await this.ctx.storage.put(roomDoKeyNs(moduleName).topic, topic);
+    await persistModuleTopic(this.ctx.storage, moduleName, topic);
     this.servers.set(moduleName, server);
     this.scheduleFire.set(moduleName, schedule.fireDue);
     return server;

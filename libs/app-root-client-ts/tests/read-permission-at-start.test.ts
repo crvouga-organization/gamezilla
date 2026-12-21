@@ -132,7 +132,7 @@ test('the app asks the API for permission to load while the device database is s
   expect(loadPermission(sent)).toHaveLength(1);
 });
 
-test('load permission is asked again on a timer and when the app returns', async () => {
+test('load permission is warmed once on boot without periodic or foreground OPTIONS storms', async () => {
   const sent: Sent[] = [];
   const foreground = createControllableLifecycle();
   const start = startingEngine(sent, { lifecycle: foreground.lifecycle });
@@ -145,21 +145,21 @@ test('load permission is asked again on a timer and when the app returns', async
   expect(loadPermission(sent)).toHaveLength(1);
 
   foreground.setForeground(true);
-  await settles(() => loadPermission(sent).length === 2);
-  start.clock.clock.advance(WRITE_PERMISSION_REFRESH_MS);
-  await settles(() => loadPermission(sent).length === 3);
+  await flush();
+  expect(loadPermission(sent)).toHaveLength(1);
+
+  start.clock.clock.advance(WRITE_PERMISSION_REFRESH_MS * 3);
+  await flush();
+  expect(loadPermission(sent)).toHaveLength(1);
 
   start.openDatabase();
   const started = await engine;
   engines.push(started);
   await started.disconnect();
   engines.length = 0;
-  start.clock.clock.advance(WRITE_PERMISSION_REFRESH_MS);
-  await flush();
-  expect(loadPermission(sent)).toHaveLength(3);
 });
 
-test('a tab that does not own the device still refreshes load permission while visible', async () => {
+test('a tab that does not own the device warms load permission once on boot without periodic polling', async () => {
   const sent: Sent[] = [];
   const start = startingEngine(sent, {
     syncLease: {
@@ -170,8 +170,9 @@ test('a tab that does not own the device still refreshes load permission while v
   const engine = createAppLocalSyncEngine(start.args);
 
   await settles(() => loadPermission(sent).length === 1);
-  start.clock.clock.advance(WRITE_PERMISSION_REFRESH_MS);
-  await settles(() => loadPermission(sent).length === 2);
+  start.clock.clock.advance(WRITE_PERMISSION_REFRESH_MS * 3);
+  await flush();
+  expect(loadPermission(sent)).toHaveLength(1);
 
   start.openDatabase();
   engines.push(await engine);

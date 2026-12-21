@@ -1,5 +1,8 @@
 import { DecideMultiplayerGame } from '@libs/game-matchmaking-shared-ts/match-intent';
-import { MATCH_ROOM_MODULE } from '@libs/game-matchmaking-shared-ts/match-room';
+import {
+  MATCH_ROOM_MODULE,
+  SubmitMatchMove,
+} from '@libs/game-matchmaking-shared-ts/match-room';
 import {
   RequestSimulationSnapshot,
   SimulationStateChanged,
@@ -14,6 +17,32 @@ import {
   CheckpointLocalSimulation,
   CheckpointSimulation,
 } from './simulation-session-state';
+
+function participantPermission(
+  message: Message,
+  matched: boolean
+): ReturnType<NonNullable<GameDefinition['permissionForCommand']>> {
+  if (SubmitMatchMove.is(message))
+    return {
+      key: PERMISSION.gameMultiplayerPlay,
+      reason: 'only participants may play',
+    };
+  if (isSimulationInput(message))
+    return {
+      key: matched
+        ? PERMISSION.gameMultiplayerPlay
+        : PERMISSION.gameSessionPlay,
+      reason: 'only participants may play',
+    };
+  if (RequestSimulationSnapshot.is(message))
+    return {
+      key: matched
+        ? PERMISSION.gameMultiplayerWatch
+        : PERMISSION.gameSessionWatch,
+      reason: 'join the space to watch',
+    };
+  return null;
+}
 
 export function simulationCommandPermission(
   message: Message,
@@ -33,21 +62,7 @@ export function simulationCommandPermission(
           reason: 'only the game authority shares a matched game',
         }
       : null;
-  if (isSimulationInput(message))
-    return {
-      key: matched
-        ? PERMISSION.gameMultiplayerPlay
-        : PERMISSION.gameSessionPlay,
-      reason: 'only participants may play',
-    };
-  if (RequestSimulationSnapshot.is(message))
-    return {
-      key: matched
-        ? PERMISSION.gameMultiplayerWatch
-        : PERMISSION.gameSessionWatch,
-      reason: 'join the space to watch',
-    };
-  return null;
+  return participantPermission(message, matched);
 }
 
 function isSimulationInput(message: Message): boolean {

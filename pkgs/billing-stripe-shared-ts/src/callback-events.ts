@@ -8,6 +8,9 @@ export const STRIPE_MEMBERSHIP_CALLBACK_EVENT_TYPES = [
   'customer.subscription.resumed',
   'charge.refunded',
   'charge.succeeded',
+  'charge.dispute.created',
+  'charge.dispute.closed',
+  'invoice.payment_failed',
 ] as const satisfies readonly Stripe.WebhookEndpointCreateParams.EnabledEvent[];
 
 export const STRIPE_MEMBERSHIP_CALLBACK_EVENTS: Readonly<Record<string, true>> =

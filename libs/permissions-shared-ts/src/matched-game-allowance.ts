@@ -16,7 +16,7 @@ import type {
   MutationEnv,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { unitsSince } from './ledger-time';
+import { sqlWindowStartIso, unitsSince } from './ledger-time';
 import type { AppLimit, AppPolicyKey } from './permission-catalog';
 import { ACTION, LIMIT, ROLE } from './permission-catalog';
 import {
@@ -40,7 +40,16 @@ export async function eligibleRewardOwner(
   return subject.roles.includes(ROLE.planFree) ? actor.myId : null;
 }
 
-export function begunGamesSql(ownerId: string) {
+export function begunGamesSql(ownerId: string, dayStartIso?: string) {
+  if (dayStartIso !== undefined) {
+    return sql<{
+      created_at: unknown;
+      outcome: string;
+    }>`SELECT created_at, outcome FROM chess_multiplayer_games
+      WHERE (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId})
+        AND outcome <> ${'aborted'} AND deleted_at IS NULL
+        AND created_at >= ${dayStartIso}`;
+  }
   return sql<{
     created_at: unknown;
     outcome: string;
@@ -49,7 +58,14 @@ export function begunGamesSql(ownerId: string) {
       AND outcome <> ${'aborted'} AND deleted_at IS NULL`;
 }
 
-export function rewardRows(ownerId: string) {
+export function rewardRows(ownerId: string, dayStartIso?: string) {
+  if (dayStartIso !== undefined) {
+    return sql<{ amount: number; consumed_at: string }>`
+      SELECT amount, consumed_at FROM permissions_quota_ledger
+      WHERE owner_id = ${ownerId} AND quota = ${MATCH_REWARD}
+        AND deleted_at IS NULL AND consumed_at >= ${dayStartIso}
+    `;
+  }
   return sql<{ amount: number; consumed_at: string }>`
     SELECT amount, consumed_at FROM permissions_quota_ledger
     WHERE owner_id = ${ownerId} AND quota = ${MATCH_REWARD} AND deleted_at IS NULL
@@ -64,6 +80,55 @@ type AllowanceUsage = {
     readonly consumed_at: unknown;
   }[];
 };
+
+function isValidCount(value: number): boolean {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+
+function decideWithEarnedBonus(
+  policy: PolicyVersion<AppPolicyKey, AppLimit>,
+  subject: Subject,
+  args: {
+    readonly used: number;
+    readonly earned: number;
+    readonly nowMs: number;
+    readonly amount: number;
+  }
+): Decision {
+  const quota = ACTION.matchedGameStart;
+  if (
+    !isValidCount(args.used) ||
+    !isValidCount(args.earned) ||
+    !isValidCount(args.amount)
+  ) {
+    return decideQuota(policy, subject, quota, {
+      used: Number.NaN,
+      nowMs: args.nowMs,
+      amount: args.amount,
+    });
+  }
+  const probe = decideQuota(policy, subject, quota, {
+    used: 0,
+    nowMs: args.nowMs,
+    amount: 0,
+  });
+  if (!probe.allowed || probe.limit === undefined) return probe;
+  const effectiveLimit = probe.limit + args.earned;
+  const allowed = args.used + args.amount <= effectiveLimit;
+  const remaining = Math.max(
+    0,
+    effectiveLimit - args.used - (allowed ? args.amount : 0)
+  );
+  if (allowed) {
+    return { ...probe, allowed: true, remaining, limit: effectiveLimit };
+  }
+  const denied = decideQuota(policy, subject, quota, {
+    used: probe.limit,
+    nowMs: args.nowMs,
+    amount: 1,
+  });
+  return { ...denied, remaining, limit: effectiveLimit };
+}
 
 export function decideMatchedGameAllowance(
   policy: PolicyVersion<AppPolicyKey, AppLimit>,
@@ -85,10 +150,19 @@ export function decideMatchedGameAllowance(
     window !== undefined && subject.roles.includes(ROLE.planFree)
       ? unitsSince(args.rewards ?? [], window.startMs)
       : 0;
+  const amount = args.amount ?? 1;
+  if (earned !== 0) {
+    return decideWithEarnedBonus(policy, subject, {
+      used,
+      earned,
+      nowMs: args.nowMs,
+      amount,
+    });
+  }
   return decideQuota(policy, subject, quota, {
-    used: Math.max(0, used - earned),
+    used,
     nowMs: args.nowMs,
-    amount: args.amount ?? 1,
+    amount,
   });
 }
 
@@ -120,13 +194,30 @@ export function matchedGamesLeftShown(
 
 async function rewardsFor(
   db: AccessReader,
-  owner: string,
-  subject: Subject,
-  starts: readonly unknown[]
+  args: {
+    readonly owner: string;
+    readonly policy: PolicyVersion<AppPolicyKey, AppLimit>;
+    readonly subject: Subject;
+    readonly starts: readonly unknown[];
+    readonly nowMs: number;
+  }
 ) {
-  if (starts.length < FREE_MATCHED_GAMES_PER_DAY) return [];
-  if (!subject.roles.includes(ROLE.planFree)) return [];
-  const rows = await db.query(rewardRows(owner));
+  if (!args.subject.roles.includes(ROLE.planFree)) return [];
+  const window = quotaWindowOf(
+    args.policy,
+    args.subject,
+    ACTION.matchedGameStart,
+    { nowMs: args.nowMs }
+  );
+  if (window === undefined) return [];
+  const todayStarts = unitsSince(
+    args.starts.map((at) => ({ amount: 1, consumed_at: at })),
+    window.startMs
+  );
+  if (todayStarts < FREE_MATCHED_GAMES_PER_DAY) return [];
+  const rows = await db.query(
+    rewardRows(args.owner, sqlWindowStartIso(window.startMs))
+  );
   return rows.map((row) => ({
     amount: row['amount'],
     consumed_at: row['consumed_at'],
@@ -148,7 +239,13 @@ async function allowanceOf(
   return decideMatchedGameAllowance(policy, subject, {
     startedAt: at.startedAt,
     nowMs: at.nowMs,
-    rewards: await rewardsFor(tx, identity.actorId, subject, at.startedAt),
+    rewards: await rewardsFor(tx, {
+      owner: identity.actorId,
+      policy,
+      subject,
+      starts: at.startedAt,
+      nowMs: at.nowMs,
+    }),
   });
 }
 
@@ -216,12 +313,13 @@ export async function requireMatchedGameLimitsInMutation(
   const decision = limit.allowed
     ? decideMatchedGameAllowance(policy, subject, {
         startedAt: held.startedAt,
-        rewards: await rewardsFor(
-          ctx.tx,
-          ctx.env.actorId,
+        rewards: await rewardsFor(ctx.tx, {
+          owner: ctx.env.actorId,
+          policy,
           subject,
-          held.startedAt
-        ),
+          starts: held.startedAt,
+          nowMs,
+        }),
         nowMs,
       })
     : limit;
