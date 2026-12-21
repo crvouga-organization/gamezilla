@@ -187,12 +187,19 @@ function savedProgress(
   done: number,
   extra: Partial<ClassroomProgress> = {}
 ): ClassroomProgress {
-  const ids = new Set(
-    storyLesson(game)
-      .slice(0, done)
-      .map((step) => step.id)
+  const [ids, setIds] = createSignal(
+    new Set(
+      storyLesson(game)
+        .slice(0, done)
+        .map((step) => step.id)
+    )
   );
-  return { completed: (id) => ids.has(id), finish: fn(), ...extra };
+  return {
+    completed: (id) => ids().has(id),
+    finish: fn(),
+    reset: () => void setIds(new Set<string>()),
+    ...extra,
+  };
 }
 
 function syllabus(

@@ -202,6 +202,7 @@ const topics = {
   eventLog: [HistoryIcon, 'general', undefined],
   populationSettings: [SlidersHorizontalIcon, 'general', undefined],
   decisionReplay: [RotateCcwIcon, 'general', undefined],
+  resetProgress: [RotateCcwIcon, 'general', 'destructive'],
   inspector: [CodeIcon, 'general', undefined],
   checkConnection: [RefreshCwIcon, 'availability', undefined],
   synchronize: [RefreshCwIcon, 'help', undefined],
