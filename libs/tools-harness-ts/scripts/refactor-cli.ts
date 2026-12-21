@@ -136,6 +136,7 @@ function runOxlintFixForPackage(
 }
 
 function formatChangedWithBiome(root: string): number {
+  if (!existsSync(join(root, '.git'))) return 0;
   const status = spawnSync(
     'git',
     ['diff', '--name-only', '-z', '--diff-filter=AM'],
