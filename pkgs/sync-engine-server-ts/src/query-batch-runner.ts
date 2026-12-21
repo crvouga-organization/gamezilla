@@ -5,8 +5,10 @@ import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/r
 import { RetryableQueryError } from '@pkgs/sync-engine-shared-ts/define-query';
 import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
 import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
+import { parseParamsSync } from '@pkgs/sync-engine-shared-ts/standard-schema';
 import type { QueryBatchItem } from './parse-batch-body';
 import {
+  hasWarmSharedCacheEntry,
   type QueryTruncation,
   type RunQueryInput,
   runGroupedQuery,
@@ -194,6 +196,42 @@ export function sameQueryAuth(a: SyncAppAuth, b: SyncAppAuth): boolean {
     a.isAnon === b.isAnon &&
     a.authenticatedAtMs === b.authenticatedAtMs
   );
+}
+
+export function allItemsWarmInSharedCache(
+  deps: {
+    readonly queries: QueryRegistry;
+    readonly sharedQueryCache?: SharedQueryCache | undefined;
+  },
+  db: SqlClient,
+  items: readonly QueryBatchItem[]
+): boolean {
+  if (deps.sharedQueryCache === undefined || items.length === 0) return false;
+  for (const item of items) {
+    const def = deps.queries[item.name];
+    if (
+      def === undefined ||
+      isResultQuery(def) ||
+      def.sharedCacheTopic === undefined
+    ) {
+      return false;
+    }
+    try {
+      const parsedParams = parseParamsSync(def, item.params);
+      if (
+        !hasWarmSharedCacheEntry(
+          { db, sharedQueryCache: deps.sharedQueryCache },
+          def,
+          parsedParams
+        )
+      ) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }
 
 export function deferredSharedCache(inner: SharedQueryCache): {

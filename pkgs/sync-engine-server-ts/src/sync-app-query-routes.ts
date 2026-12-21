@@ -24,6 +24,7 @@ import { toRowQuery } from './enforce-query-sql';
 import type { QueryBatchItem } from './parse-batch-body';
 import { parseQueryBatchBody, takeParsedQueryBatch } from './parse-batch-body';
 import {
+  allItemsWarmInSharedCache,
   type BatchResponse,
   type BatchRunQueryDeps,
   type BatchTopicSeqState,
@@ -38,7 +39,6 @@ import {
 import type { SyncSqlVariables } from './resolve-request-sql';
 import { resolveRequestSql } from './resolve-request-sql';
 import {
-  hasWarmSharedCacheEntry,
   prefetchSharedTopicSeqs,
   type QueryTruncation,
   type SharedQueryCache,
@@ -171,39 +171,6 @@ function startSpeculativeBatch(args: {
       for (const clip of bufferedClips) deps.onQueryTruncated?.(clip);
     },
   };
-}
-
-function allItemsWarmInSharedCache(
-  deps: MountQueryRoutesDeps,
-  db: SqlClient,
-  items: readonly QueryBatchItem[]
-): boolean {
-  if (deps.sharedQueryCache === undefined || items.length === 0) return false;
-  for (const item of items) {
-    const def = deps.queries[item.name];
-    if (
-      def === undefined ||
-      isResultQuery(def) ||
-      def.sharedCacheTopic === undefined
-    ) {
-      return false;
-    }
-    try {
-      const parsedParams = parseParamsSync(def, item.params);
-      if (
-        !hasWarmSharedCacheEntry(
-          { db, sharedQueryCache: deps.sharedQueryCache },
-          def,
-          parsedParams
-        )
-      ) {
-        return false;
-      }
-    } catch {
-      return false;
-    }
-  }
-  return true;
 }
 
 function wrapBatchDb(
@@ -448,21 +415,25 @@ async function resolveQueryResponses(args: {
   return runQueryBatch(runDeps, items);
 }
 
-async function handleQueryPost(
+type QueryExecutionOutcome =
+  | { readonly kind: 'ok'; readonly responses: BatchResponse[] }
+  | {
+      readonly kind: 'error';
+      readonly body: unknown;
+      readonly status: 400 | 401;
+    };
+
+async function executeQueryPost(
   c: Context<{ Variables: SyncSqlVariables }>,
   deps: MountQueryRoutesDeps,
-  now: () => Date
-): Promise<Response> {
+  now: () => Date,
+  parsed: ReturnType<typeof parseQueryBatchBody>
+): Promise<QueryExecutionOutcome> {
   const requestSql = resolveRequestSql(c, deps.getSql);
   const scopedDb = withScopedRequestCache(
     requestSql,
     getRequestReadScope(requestSql)
   );
-  const protocolErr = assertSyncProtocol(c.req.raw);
-  if (protocolErr !== null) return c.json(protocolErr, 401);
-  const cached = takeParsedQueryBatch(c.req.raw);
-  const parsed =
-    cached ?? parseQueryBatchBody(await c.req.json().catch(() => null));
   const batchQueryNames = batchQueryNamesOf(parsed);
   if (batchQueryNames !== undefined) {
     requestReadSharing.setBatchQueryNames(scopedDb, batchQueryNames);
@@ -482,9 +453,11 @@ async function handleQueryPost(
       wave1.topicSeqState,
       wave1.speculative
     );
-    return c.json(auth, 401);
+    return { kind: 'error', body: auth, status: 401 };
   }
-  if (parsed === null) return c.json({ status: 'denied' as const }, 400);
+  if (parsed === null) {
+    return { kind: 'error', body: { status: 'denied' as const }, status: 400 };
+  }
   const responses = await resolveQueryResponses({
     deps,
     scopedDb,
@@ -496,12 +469,7 @@ async function handleQueryPost(
     speculative: wave1.speculative,
     items: parsed.queries,
   });
-  assert.equals(
-    responses.length,
-    parsed.queries.length,
-    'query batch response count'
-  );
-  return c.json({ responses }, 200);
+  return { kind: 'ok', responses };
 }
 
 export function mountQueryRoutes(
@@ -509,7 +477,20 @@ export function mountQueryRoutes(
   deps: MountQueryRoutesDeps
 ): void {
   const now = (): Date => new Date(deps.now());
-  app.post('/query', syncBodyCap(MAX_QUERY_BODY_BYTES), (c) =>
-    handleQueryPost(c, deps, now)
-  );
+  app.post('/query', syncBodyCap(MAX_QUERY_BODY_BYTES), async (c) => {
+    const protocolErr = assertSyncProtocol(c.req.raw);
+    if (protocolErr !== null) return c.json(protocolErr, 401);
+    const cached = takeParsedQueryBatch(c.req.raw);
+    const parsed =
+      cached ?? parseQueryBatchBody(await c.req.json().catch(() => null));
+    const outcome = await executeQueryPost(c, deps, now, parsed);
+    if (outcome.kind === 'error') return c.json(outcome.body, outcome.status);
+    const { responses } = outcome;
+    assert.equals(
+      responses.length,
+      parsed?.queries.length ?? 0,
+      'query batch response count'
+    );
+    return c.json({ responses }, 200);
+  });
 }
