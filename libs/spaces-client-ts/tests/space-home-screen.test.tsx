@@ -55,6 +55,13 @@ function chrome(input: {
     runsRoom: input.role === 'host',
     hostName: 'avery',
     presentCount: input.people.length,
+    presentPeople: input.people.map((person) => ({
+      id: person.id,
+      name: person.name,
+      you: person.you,
+      host: person.host,
+      active: person.status !== 'away',
+    })),
     get people() {
       input.onPeopleRead?.();
       return input.people;
@@ -264,7 +271,8 @@ test('Settings opens the space administration for its host', () => {
 test('each tile says how many play and how many watch, once', () => {
   const container = mount({ role: 'host', people: [you(AVERY), ...GUESTS] });
   const text = container.textContent ?? '';
-  expect(text).toContain('Pick a game for 5 players');
+  expect(text).toContain('Pick a game');
+  expect(text).not.toMatch(/Pick a game for \d+ players/);
   expect(text).not.toMatch(/others watch|everyone else here/);
   const marks = GAMES.map(
     (game) => screen.getByTestId(Handles.gameMenu(game.id)).textContent ?? ''
@@ -275,6 +283,43 @@ test('each tile says how many play and how many watch, once', () => {
     'Light Cycles4 players · 1 watching',
     'NumberlinkSolo · 4 watching',
   ]);
+});
+
+test('space home shows who is in the space with active or idle status and never instructs picking an N-player game', () => {
+  const onPeople = mock();
+  const container = mount({
+    role: 'host',
+    people: [
+      you(AVERY),
+      { id: 'sam', kind: 'person', name: 'sam' },
+      { id: 'jo', kind: 'person', name: 'jo', status: 'away' },
+    ],
+    onPeople,
+  });
+  expect(screen.getByRole('heading', { name: 'Pick a game' })).toBeTruthy();
+  expect(container.textContent).not.toMatch(/Pick a game for \d+ players/);
+
+  const presence = screen.getByRole('region', { name: 'In this space' });
+  const averyChip = presence.querySelector('[data-member="avery"]');
+  const samChip = presence.querySelector('[data-member="sam"]');
+  const joChip = presence.querySelector('[data-member="jo"]');
+
+  expect(averyChip?.getAttribute('data-activity')).toBe('active');
+  expect(averyChip?.textContent).toContain('You');
+  expect(averyChip?.textContent).toContain('Active');
+
+  expect(samChip?.getAttribute('data-activity')).toBe('active');
+  expect(samChip?.textContent).toContain('sam');
+  expect(samChip?.textContent).toContain('Active');
+
+  expect(joChip?.getAttribute('data-activity')).toBe('idle');
+  expect(joChip?.textContent).toContain('jo');
+  expect(joChip?.textContent).toContain('Idle');
+
+  const openPeople = presence.querySelector('button');
+  if (openPeople === null) throw new Error('expected presence button');
+  fireEvent.click(openPeople);
+  expect(onPeople).toHaveBeenCalledTimes(1);
 });
 
 test('a waiting guest reads every game\u2019s count as the host\u2019s tile says it', () => {
