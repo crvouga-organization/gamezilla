@@ -61,13 +61,13 @@ function breachOf(file: string, title: string, elapsed: number): Breach {
 
 describe('finding breaches', () => {
   test('a run inside its ceiling is left alone', () => {
-    expect(findBreaches(BUDGETS, [run()], START + 120).breaches).toEqual([]);
+    expect(findBreaches(BUDGETS, [run()], START + 300).breaches).toEqual([]);
   });
 
-  test('a pull request run one second past 120s is a breach', () => {
-    const { breaches } = findBreaches(BUDGETS, [run()], START + 121);
+  test('a pull request run one second past 300s is a breach', () => {
+    const { breaches } = findBreaches(BUDGETS, [run()], START + 301);
     expect(breaches.map((b) => [b.stage, b.elapsedSeconds])).toEqual([
-      ['pr', 121],
+      ['pr', 301],
     ]);
   });
 
@@ -135,9 +135,9 @@ describe('stage ceilings', () => {
 
 describe('deciding the action', () => {
   test('a breaching pull request run is cancelled, then force-cancelled', () => {
-    const young = breachOf('verify-pr.yml', 'Verify PR · pr #1', 130);
+    const young = breachOf('verify-pr.yml', 'Verify PR · pr #1', 310);
     expect(decideAction(BUDGETS, young, [])).toBe('cancel');
-    const stuck = breachOf('verify-pr.yml', 'Verify PR · pr #1', 400);
+    const stuck = breachOf('verify-pr.yml', 'Verify PR · pr #1', 580);
     expect(decideAction(BUDGETS, stuck, [])).toBe('force-cancel');
   });
 
@@ -161,17 +161,17 @@ describe('deciding the action', () => {
 });
 
 describe('diagnostics', () => {
-  const breach = breachOf('verify-pr.yml', 'Verify PR · pr #1', 130);
+  const breach = breachOf('verify-pr.yml', 'Verify PR · pr #1', 310);
 
   test('a run with no jobs is stuck before scheduling', () => {
-    expect(classifyBottleneck(breach, [], START + 130)).toContain(
+    expect(classifyBottleneck(breach, [], START + 310)).toContain(
       'stuck before scheduling'
     );
   });
 
   test('a long runner wait is called queueing', () => {
-    const queued = job({ startedAt: '2026-12-01T10:01:30Z' });
-    expect(classifyBottleneck(breach, [queued], START + 130)).toContain(
+    const queued = job({ startedAt: '2026-12-01T10:04:00Z' });
+    expect(classifyBottleneck(breach, [queued], START + 310)).toContain(
       'queueing'
     );
   });
@@ -187,7 +187,7 @@ describe('diagnostics', () => {
         },
       ],
     });
-    const verdict = classifyBottleneck(breach, [slow], START + 130);
+    const verdict = classifyBottleneck(breach, [slow], START + 310);
     expect(verdict).toContain('execution');
     expect(verdict).toContain('Run the pull request gate');
   });
@@ -205,7 +205,7 @@ describe('diagnostics', () => {
         }),
         job({ name: 'b', startedAt: '2026-12-01T10:00:40Z' }),
       ],
-      START + 130
+      START + 310
     );
     expect(lines[1]).toContain('- b:');
   });
@@ -258,10 +258,10 @@ describe('the watchdog run', () => {
       gh: fakeGh([run({ status: 'queued' })], calls),
       repo: 'o/r',
       checkedOutWorkflows: new Set(),
-      nowSeconds: START + 130,
+      nowSeconds: START + 310,
     });
     expect(result.failed).toBe(true);
-    expect(result.report).toContain('pr exceeded its 120s ceiling');
+    expect(result.report).toContain('pr exceeded its 300s ceiling');
     expect(
       calls.some((c) => c.includes('repos/o/r/actions/runs/1/cancel'))
     ).toBe(true);
@@ -289,7 +289,7 @@ describe('the watchdog run', () => {
       },
       repo: 'o/r',
       checkedOutWorkflows: new Set(),
-      nowSeconds: START + 130,
+      nowSeconds: START + 310,
     });
     expect(result.failed).toBe(true);
     expect(result.report).toContain('Cancel failed: 403');
@@ -310,7 +310,7 @@ describe('a refused cancellation', () => {
       },
       repo: 'o/r',
       checkedOutWorkflows: new Set(),
-      nowSeconds: START + 130,
+      nowSeconds: START + 310,
     });
     expect(result.failed).toBe(false);
     expect(result.report).toContain('GitHub refuses to cancel this run');
@@ -339,7 +339,7 @@ describe('a sweep from another workflow', () => {
         }
       );
       expect(result.status).toBe(0);
-      expect(result.stdout.toString()).toContain('exceeded its 120s ceiling');
+      expect(result.stdout.toString()).toContain('exceeded its 300s ceiling');
     } finally {
       removeTree(dir);
     }
@@ -407,7 +407,7 @@ describe('the command line', () => {
       expect(result.status).toBe(1);
       expect(readFileSync(log, 'utf8')).toContain('runs/1/force-cancel');
       expect(readFileSync(join(dir, 'summary'), 'utf8')).toContain(
-        'exceeded its 120s ceiling'
+        'exceeded its 300s ceiling'
       );
     } finally {
       removeTree(dir);
