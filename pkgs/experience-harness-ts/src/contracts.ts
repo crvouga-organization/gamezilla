@@ -19,7 +19,7 @@ export const scenario = z.object({
   theme: z.enum(['light', 'dark']),
   sources: strings,
 });
-export const version = z.object({
+const version = z.object({
   commit: z.string(),
   revision: z.string(),
   date: z.string(),
@@ -32,7 +32,7 @@ const assertion = z.object({
   passed: z.boolean(),
   at: z.number(),
 });
-export const checkpoint = z.object({
+const checkpoint = z.object({
   scenario: z.string(),
   step: z.string(),
   actor: z.string(),
@@ -44,7 +44,7 @@ export const checkpoint = z.object({
   observed: z.string(),
   checks: z.array(assertion),
 });
-export const event = z.object({
+const event = z.object({
   id: z.string(),
   chapter: z.string(),
   action: z.string(),
@@ -56,7 +56,7 @@ export const event = z.object({
   shots: z.array(checkpoint),
   passed: z.boolean(),
 });
-export const diagnostic = z.object({
+const diagnostic = z.object({
   actor: z.string(),
   step: z.string(),
   at: z.number(),
@@ -70,7 +70,7 @@ export const diagnostic = z.object({
   ]),
   message: z.string(),
 });
-export const recording = z.object({
+const recording = z.object({
   file: z.string().regex(/^[a-zA-Z0-9_-]+\.(mp4|webm)$/),
   actor: z.string(),
   offset: z.number(),
@@ -161,7 +161,6 @@ export type Manifest = z.infer<typeof manifest>;
 export type Recording = z.infer<typeof recording>;
 export type Version = z.infer<typeof version>;
 export type Step = z.infer<typeof event>;
-export type Checkpoint = z.infer<typeof checkpoint>;
 export type Diagnostic = z.infer<typeof diagnostic>;
 export type Coverage = z.infer<typeof coverage>;
 export type Feedback = z.infer<typeof feedback>;
@@ -172,7 +171,6 @@ export const coverageReport = z.object({
   coverage: coverage.array(),
   problems: strings,
 });
-export type Assertion = z.infer<typeof assertion>;
 export type Library = {
   schema: 1;
   version: Version;

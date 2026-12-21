@@ -141,3 +141,46 @@ test('repeated continuous gestures retain local inspection history without flood
     await f.runtime.close();
   }
 });
+
+test('completed UI actions replace their started entry so 50 recent actions fit in inspection history', async () => {
+  const f = await schedulingFixture();
+  try {
+    f.clock.advance(3000);
+    await settle();
+    for (let index = 0; index < 29; index += 1) {
+      f.clock.advance(100);
+      await settle();
+    }
+    f.runtime.receive({
+      type: 'control',
+      draining: false,
+      renewal: {
+        expiresAt: f.assignment.lease.expiresAt,
+        config: f.assignment.config,
+        paused: false,
+        draining: false,
+        commands: [],
+        inspectionRequestedAt: '2026-01-01T00:00:06.000Z',
+        waitingOpponents: [],
+        reservedGames: [],
+      },
+    });
+    f.clock.advance(100);
+    await settle();
+    const inspection = f.messages.find((m) => m.type === 'inspection');
+    expect(inspection?.type).toBe('inspection');
+    if (inspection?.type !== 'inspection')
+      throw new Error('Missing requested inspection');
+    expect(
+      inspection.snapshot.actions.every((entry) => entry.outcome !== 'started')
+    ).toBe(true);
+    expect(
+      inspection.snapshot.actions.filter(
+        (entry) => entry.outcome === 'completed'
+      ).length
+    ).toBeGreaterThanOrEqual(30);
+    expect(inspection.snapshot.actions.length).toBeLessThanOrEqual(50);
+  } finally {
+    await f.runtime.close();
+  }
+});
