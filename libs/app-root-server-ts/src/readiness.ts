@@ -6,6 +6,8 @@ import { PUBSUB_HEALTH_TOPIC } from './pubsub-health-topic';
 
 export const READINESS_CHECK_TIMEOUT_MS = 3_000;
 
+export const READINESS_HEDGE_AFTER_MS = 150;
+
 export const HEALTH_HEADERS = {
   'content-type': 'application/health+json',
   'cache-control': 'no-store',
@@ -156,13 +158,66 @@ export async function readiness(
   return buildReadinessBody(postgres, hub);
 }
 
+type OpenDatabase = () => Promise<ReadinessDatabaseHandle>;
+
+function launchOpen(
+  openDb: OpenDatabase,
+  onOpened: (opened: ReadinessDatabaseHandle) => void,
+  onFailed: (error: unknown) => void
+): void {
+  openDb().then(onOpened, onFailed);
+}
+
+export function openHedged(
+  deps: Pick<HealthAppDeps, 'timers'>,
+  openDb: OpenDatabase
+): Promise<ReadinessDatabaseHandle> {
+  return new Promise<ReadinessDatabaseHandle>((resolve, reject) => {
+    const race = { settled: false, started: 0, failures: 0 };
+    let hedge: unknown;
+    const onOpened = (opened: ReadinessDatabaseHandle): void => {
+      if (race.settled) {
+        opened.release();
+        return;
+      }
+      race.settled = true;
+      deps.timers.clearTimeout(hedge);
+      resolve(opened);
+    };
+    const rejectWhenAllFailed = (error: unknown): void => {
+      race.failures += 1;
+      if (race.settled || race.failures < race.started) return;
+      race.settled = true;
+      reject(error);
+    };
+    const startSecond = (): void => {
+      race.started = 2;
+      launchOpen(openDb, onOpened, rejectWhenAllFailed);
+    };
+    const onFirstFailed = (error: unknown): void => {
+      if (race.settled || race.started >= 2) {
+        rejectWhenAllFailed(error);
+        return;
+      }
+      race.failures += 1;
+      deps.timers.clearTimeout(hedge);
+      startSecond();
+    };
+    race.started = 1;
+    launchOpen(openDb, onOpened, onFirstFailed);
+    hedge = deps.timers.setTimeout(() => {
+      if (!race.settled && race.started < 2) startSecond();
+    }, READINESS_HEDGE_AFTER_MS);
+  });
+}
+
 async function probePostgresFromOpener(
   deps: HealthAppDeps,
   openDb: () => Promise<ReadinessDatabaseHandle>
 ): Promise<HealthCheckResult> {
   const started = deps.clock.now();
   let timedOut = false;
-  const opening = openDb().then((opened) => {
+  const opening = openHedged(deps, openDb).then((opened) => {
     if (timedOut) opened.release();
     return opened;
   });

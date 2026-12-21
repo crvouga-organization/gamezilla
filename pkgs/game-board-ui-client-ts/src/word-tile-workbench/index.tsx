@@ -2,7 +2,7 @@ import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { onSettled } from 'solid-js';
-import styles from './word-tile-workbench.module.css';
+import styles from './word-tile-controls.module.css';
 
 /** Word editing actions and full-width feedback, with clearance for session history. */
 export function WordTileWorkbench(props: {

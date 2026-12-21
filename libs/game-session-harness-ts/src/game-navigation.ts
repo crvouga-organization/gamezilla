@@ -99,6 +99,7 @@ export async function showsGameScreen(
 type Node = ReturnType<Awaited<ReturnType<typeof actorUi>>['get']>;
 
 async function tapWhileShown(node: Node): Promise<void> {
+  if ((await node.attribute('aria-busy')) === 'true') return;
   try {
     await node.tap();
   } catch (error) {

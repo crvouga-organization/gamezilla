@@ -9,8 +9,10 @@ import {
   drainAndNotifyOutbox,
   getOutboxConsumerRegistry,
   prepareOutboxConsumers,
+  requestOutboxRegistry,
 } from './outbox-drain';
 import { longestReadyAgeReporter } from './outbox-health';
+import { backgroundOutboxRegistry } from './outbox-registry';
 import type { ServerHosts } from './server-hosts';
 
 type ScheduledRoundArgs = Omit<
@@ -71,6 +73,44 @@ export async function retirePlayerReports(db: SqlClient, nowMs: number) {
   }
 }
 
+function createPrioritizedDelivery(args: {
+  readonly base: Omit<ScheduledRoundArgs, 'hosts' | 'pause'>;
+  readonly registry: ReturnType<typeof getOutboxConsumerRegistry>;
+  readonly nextCheckpoint: () => string;
+  readonly reconcileSinceMs: number;
+  readonly shouldYield: () => boolean;
+  readonly reportReadyAge: (elapsedMs: number) => void;
+  readonly limit: number;
+}): () => Promise<number> {
+  const foreground = requestOutboxRegistry(args.registry);
+  const background = backgroundOutboxRegistry(args.registry);
+  const deliverRegistry = (
+    consumerRegistry: typeof args.registry,
+    foregroundConsumerRegistry?: typeof args.registry
+  ) =>
+    consumerRegistry.all().length === 0
+      ? Promise.resolve(0)
+      : drainAndNotifyOutbox({
+          ...args.base,
+          nextCheckpoint: args.nextCheckpoint,
+          consumerRegistry,
+          ...(foregroundConsumerRegistry === undefined
+            ? {}
+            : { foregroundConsumerRegistry }),
+          reconcileSinceMs: args.reconcileSinceMs,
+          shouldYield: args.shouldYield,
+          reportReadyAge: args.reportReadyAge,
+          limit: args.limit,
+          maxPasses: drainPassLimit(args.limit),
+        });
+  return async () => {
+    const urgent = await deliverRegistry(foreground);
+    if (args.shouldYield()) return urgent;
+    const deferred = await deliverRegistry(background, foreground);
+    return urgent + deferred;
+  };
+}
+
 export async function runScheduledOutboxRound(
   roundArgs: ScheduledRoundArgs
 ): Promise<number> {
@@ -95,17 +135,15 @@ export async function runScheduledOutboxRound(
       });
       await sweepQuietLiveSessions(args.db, args.clock.now());
       await retirePlayerReports(args.db, args.clock.now());
-      const deliver = () =>
-        drainAndNotifyOutbox({
-          ...args,
-          nextCheckpoint,
-          consumerRegistry: registry,
-          reconcileSinceMs,
-          shouldYield,
-          reportReadyAge,
-          limit,
-          maxPasses: drainPassLimit(limit),
-        });
+      const deliver = createPrioritizedDelivery({
+        base: args,
+        registry,
+        nextCheckpoint,
+        reconcileSinceMs,
+        shouldYield,
+        reportReadyAge,
+        limit,
+      });
       const sweep = async (maintenance: boolean): Promise<number> => {
         const processed = await deliver();
         if (maintenance) await reconcileConfirmedChanges(args);
