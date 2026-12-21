@@ -179,3 +179,12 @@ test('the spaces lobby reads open spaces newest first from an index', () => {
   );
   expect(lobby.map(describe)).toHaveLength(1);
 });
+
+test('published puzzle browsing has a (game_id, published_at, id) workload index', () => {
+  const pubIndex = planned.filter(
+    (index) =>
+      index.table === 'puzzle_content_publications' &&
+      index.columns.join(',') === 'game_id,published_at,id'
+  );
+  expect(pubIndex.map(describe)).toHaveLength(1);
+});
