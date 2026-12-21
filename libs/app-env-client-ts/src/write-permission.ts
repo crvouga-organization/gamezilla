@@ -7,6 +7,7 @@ export function keepWritePermissionWarm(args: {
   readonly prime: () => Promise<void>;
   readonly timers: Timers;
   readonly lifecycle: AppLifecycle;
+  readonly askImmediately?: boolean;
 }): () => void {
   let timer: unknown;
   let stopped = false;
@@ -16,11 +17,11 @@ export function keepWritePermissionWarm(args: {
     void args.prime();
   };
 
-  const arm = (): void => {
+  const arm = (askNow: boolean): void => {
     if (stopped || timer !== undefined || !args.lifecycle.isForeground()) {
       return;
     }
-    ask();
+    if (askNow) ask();
     timer = args.timers.setInterval(ask, WRITE_PERMISSION_REFRESH_MS);
   };
 
@@ -30,13 +31,13 @@ export function keepWritePermissionWarm(args: {
     timer = undefined;
   };
 
-  arm();
+  arm(args.askImmediately !== false);
   const unsubscribe = args.lifecycle.subscribe((event) => {
     if (event === 'background') {
       disarm();
       return;
     }
-    if (event === 'foreground') arm();
+    if (event === 'foreground') arm(true);
   });
 
   return () => {
