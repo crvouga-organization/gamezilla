@@ -1,4 +1,11 @@
-import { isDigest, sha256 } from './cloudflare-wire.ts';
+import {
+  type Deployment,
+  deploymentsOf,
+  isDigest,
+  latestDeployment,
+  requireSameDeployment,
+  sha256,
+} from './cloudflare-wire.ts';
 import { COMMIT_SHA } from './promotion.ts';
 import { list, literal, parseShape, shape, text } from './wire-shape.ts';
 
@@ -89,7 +96,7 @@ export async function smokeCheck(
 
 export const MANIFEST_PATH = '/artifact-provenance.json';
 const VERSION_OVERRIDE_HEADER = 'cloudflare-workers-version-overrides';
-const MANIFEST_PROPAGATION_RETRY_DELAYS_MS = [400, 800, 1200] as const;
+const MANIFEST_PROPAGATION_RETRY_DELAYS_MS = [400, 800, 1200, 800] as const;
 const MAX_MANIFEST_PROBE_ATTEMPTS =
   MANIFEST_PROPAGATION_RETRY_DELAYS_MS.length + 1;
 const MANIFEST_RETRY_MIN_REMAINING_MS = 250;
@@ -179,7 +186,7 @@ export async function checkManifestResponse(
     readonly attempt: number;
     readonly expected: string | null;
     readonly retryable: boolean;
-    readonly remainingMs: number;
+    readonly remainingMs: () => number;
   },
   report: (line: string) => void
 ): Promise<'pass' | 'fail' | number> {
@@ -189,13 +196,18 @@ export async function checkManifestResponse(
   }
   const bytes = new Uint8Array(buffer, 0, buffer.byteLength);
   const observed = sha256(bytes);
+  const remainingMs = context.remainingMs();
+  if (!Number.isFinite(remainingMs) || remainingMs <= 0) {
+    report('Probe failed (manifest deadline exceeded)');
+    return 'fail';
+  }
   if (isDigest(context.expected) && observed === context.expected)
     return 'pass';
   const delayMs = manifestRetryDelayMs({
     attempt: context.attempt,
     retryable: context.retryable,
     bytes,
-    remainingMs: context.remainingMs,
+    remainingMs,
   });
   if (delayMs !== undefined) return delayMs;
   report(`Probe failed (manifest, status 200, observed sha256:${observed})`);
@@ -270,4 +282,27 @@ export function trafficWindowMs(canary?: {
     (canary.canarySamples - 1) * canary.sampleIntervalMs +
     canary.settleMs
   );
+}
+
+export async function confirmationDeployments(
+  read: () => Promise<unknown>,
+  ports: Pick<HealthPorts, 'sleep'> & { readonly remainingMs?: () => number },
+  expected?: Deployment
+) {
+  const history = deploymentsOf(await read());
+  const latest = latestDeployment(history);
+  if (expected?.versions.length !== 2 || latest?.versions.length !== 2)
+    return history;
+  requireSameDeployment(latest, expected);
+  const reserve =
+    ROLLBACK_CONFIRMATION_DELAY_MS +
+    ROLLBACK_READ_TIMEOUT_MS +
+    1000 *
+      (smokeWorstCaseSeconds(PROMOTION_SMOKE_POLICY) + ROLLBACK_BUDGET_SECONDS);
+  if (ports.remainingMs) {
+    const remaining = ports.remainingMs();
+    if (!Number.isFinite(remaining) || remaining < reserve) return history;
+  }
+  await ports.sleep(ROLLBACK_CONFIRMATION_DELAY_MS);
+  return deploymentsOf(await read());
 }

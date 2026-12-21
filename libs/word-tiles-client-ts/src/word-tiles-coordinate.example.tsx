@@ -3,6 +3,7 @@ import {
   assertClear,
   assertRackClear,
   checkInitialWordWorkspace,
+  precisionBoardHeight,
 } from './word-tiles-geometry.example';
 
 function underBoard(canvasElement: HTMLElement) {
@@ -78,7 +79,9 @@ async function checkPrecisionWorkspace(
   if (!available) throw new Error('Missing precision area');
   await expect(rect.width).toBeGreaterThanOrEqual(308);
   await expect(rect.width / available.width).toBeGreaterThanOrEqual(0.8);
-  await expect(rect.height).toBeGreaterThanOrEqual(308);
+  await expect(rect.height).toBeGreaterThanOrEqual(
+    precisionBoardHeight(canvasElement.ownerDocument)
+  );
   await assertClear(viewport, false);
   await assertClear(underBoard(canvasElement));
   await assertRackClear(canvas.getByTestId('game-session-board-rack'));

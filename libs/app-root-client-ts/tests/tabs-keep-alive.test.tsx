@@ -66,12 +66,12 @@ function createTestTabs(preloadSearch?: () => Promise<unknown>) {
   };
 }
 
-function createTestRouter(
-  routes: ReturnType<typeof composeSubClients>['routes']
+function createTabRouter(
+  clients: ReturnType<typeof createTestTabs>['clients']
 ) {
   const history = memoryHistory();
   const Router = createRouter({
-    routes: buildAppRoutes(routes),
+    routes: buildAppRoutes(clients.routes),
     history: {
       get: history.get,
       set: history.set,
@@ -79,11 +79,13 @@ function createTestRouter(
       utils: { go: history.go },
     },
   });
-  return { Router, history };
+
+  return { history, Router };
 }
 
 function mountKeepAliveTabs(options?: {
   readonly persistent?: boolean;
+  readonly compact?: boolean;
   readonly wrap?: (renderDeck: () => JSX.Element) => JSX.Element;
   readonly prewarmReady?: () => boolean;
   readonly preloadSearch?: () => Promise<unknown>;
@@ -91,7 +93,7 @@ function mountKeepAliveTabs(options?: {
 }) {
   const { clients, mounts } = createTestTabs(options?.preloadSearch);
   const harness = createHarnessClock();
-  const { Router, history } = createTestRouter(clients.routes);
+  const { history, Router } = createTabRouter(clients);
 
   const content = () => (
     <I18nProvider i18n={i18n}>
@@ -100,7 +102,14 @@ function mountKeepAliveTabs(options?: {
         timers={harness.timers}
         frame={options?.frame}
       >
-        <TaskSession scope="content" collection={{ width: 1280, height: 800 }}>
+        <TaskSession
+          scope="content"
+          collection={
+            options?.compact
+              ? { width: 390, height: 757 }
+              : { width: 1280, height: 800 }
+          }
+        >
           <AppPreferences
             kv={new KvImplInMemory()}
             motion={createMotionPreference()}
@@ -306,47 +315,56 @@ test('landing on Settings mounts its pane without waiting for a paint', async ()
   await waitFor(() => expect(paneActive('/more')).toBe('true'));
 });
 
-test('after the cold shell reveals, the first route paints before the tab dock mounts', async () => {
-  const shell = document.createElement('div');
-  shell.dataset['startupShell'] = '';
-  const root = document.createElement('div');
-  document.body.append(shell, root);
-  const time = createHarnessClock();
-  const frames: (() => void)[] = [];
-  const [active, activate] = createSignal(false);
-  const settle = async () => {
-    for (let turn = 0; turn < 4; turn++) {
-      flush();
-      time.clock.advance(0);
-      await Promise.resolve();
+test.each([true, false])(
+  'cold opening reserves navigation before dock activities mount (compact=%s)',
+  async (compact) => {
+    const shell = document.createElement('div');
+    shell.dataset['startupShell'] = '';
+    const root = document.createElement('div');
+    document.body.append(shell, root);
+    const time = createHarnessClock();
+    const frames: (() => void)[] = [];
+    const [active, activate] = createSignal(false);
+    const settle = async () => {
+      for (let turn = 0; turn < 4; turn++) {
+        flush();
+        time.clock.advance(0);
+        await Promise.resolve();
+      }
+    };
+    try {
+      const app = mountKeepAliveTabs({
+        persistent: true,
+        compact,
+        wrap: (deck) => (
+          <BrowserOpening
+            root={root}
+            timers={time.timers}
+            frames={{ request: (paint) => frames.push(() => paint(0)) }}
+          >
+            <OpeningContent>{active() ? deck() : null}</OpeningContent>
+          </BrowserOpening>
+        ),
+      });
+      await settle();
+      expect(shell.isConnected).toBe(false);
+      activate(true);
+      await settle();
+      expect(app.mounts().home).toBe(1);
+      const dock = () => document.querySelector('[data-testid="tab-dock"]');
+      const navigation = () =>
+        document.querySelector('[data-component="AppTabBar"]');
+      const first = navigation();
+      if (compact) expect(first).not.toBeNull();
+      expect(dock()).toBeNull();
+      for (const paint of frames.splice(0)) paint();
+      await settle();
+      expect(dock()).toBeTruthy();
+      expect(navigation()).toBe(first);
+      expect(app.mounts().home).toBe(1);
+    } finally {
+      root.remove();
+      shell.remove();
     }
-  };
-  try {
-    const app = mountKeepAliveTabs({
-      persistent: true,
-      wrap: (deck) => (
-        <BrowserOpening
-          root={root}
-          timers={time.timers}
-          frames={{ request: (paint) => frames.push(() => paint(0)) }}
-        >
-          <OpeningContent>{active() ? deck() : null}</OpeningContent>
-        </BrowserOpening>
-      ),
-    });
-    await settle();
-    expect(shell.isConnected).toBe(false);
-    activate(true);
-    await settle();
-    expect(app.mounts().home).toBe(1);
-    const dock = () => document.querySelector('[data-testid="tab-dock"]');
-    expect(dock()).toBeNull();
-    for (const paint of frames.splice(0)) paint();
-    await settle();
-    expect(dock()).toBeTruthy();
-    expect(app.mounts().home).toBe(1);
-  } finally {
-    root.remove();
-    shell.remove();
   }
-});
+);

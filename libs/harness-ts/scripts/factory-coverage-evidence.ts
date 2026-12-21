@@ -86,6 +86,15 @@ function verifyReport(report: Row, packages: ReadonlyMap<string, Row>) {
     throw new Error('Missing coverage tier');
 }
 
+function verifyBranches(pkg: Row, execution: Row) {
+  const branches = pair(execution['branches']);
+  if (
+    pkg['branchesHit'] !== branches.numerator ||
+    pkg['branchesFound'] !== branches.denominator
+  )
+    throw new Error('Inconsistent branch results');
+}
+
 function indexed(report: Row) {
   const packages = new Map<string, Row>();
   for (const item of list(report['packages']).map(record)) {
@@ -96,6 +105,8 @@ function indexed(report: Row) {
   const execution = record(report['execution']);
   if (packages.size === 0 || Object.keys(execution).length !== packages.size)
     throw new Error('Incomplete execution evidence');
+  for (const [name, pkg] of packages)
+    verifyBranches(pkg, record(execution[name]));
   verifyReport(report, packages);
   return { packages, execution };
 }
@@ -119,15 +130,9 @@ function verifyPackage(
 }
 
 function verifyCounts(current: Row, pkg: Row, expected: Row) {
-  const branches = pair(current['branches']);
-  if (
-    pkg['branchesHit'] !== branches.numerator ||
-    pkg['branchesFound'] !== branches.denominator
-  )
-    throw new Error('Inconsistent branch results');
   if (
     expected['files'] !== pkg['filesTotal'] ||
-    expected['branches'] !== branches.denominator ||
+    expected['branches'] !== pkg['branchesFound'] ||
     expected['statements'] !== pair(current['statements']).denominator
   )
     throw new Error('Incorrect source inventory');

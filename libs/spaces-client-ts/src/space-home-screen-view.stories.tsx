@@ -322,6 +322,11 @@ export const FirstGuestVisits: Story = {
     const before = await top();
     advanceStoryTime(canvasElement, 600);
     await expect(await canvas.findByText(JORDAN.name)).toBeVisible();
+    const roster = canvas.getByRole('region', { name: 'In this space' });
+    const members = within(roster).getByRole('button');
+    await expect(members.getBoundingClientRect().width).toBe(
+      roster.getBoundingClientRect().width
+    );
     await expect(await top()).toBe(before);
     advanceStoryTime(canvasElement, 600);
     await expect(await invite()).toBeVisible();

@@ -103,7 +103,7 @@ function TabDeckDocks(props: { readonly shown: boolean }): JSX.Element {
   return (
     <AppTabBar
       pathname={pathname()}
-      ongoing={docks()}
+      ongoing={<OpeningStep afterReveal>{docks()}</OpeningStep>}
       onSelect={(tab) => {
         if (pathname() !== tab.href) router.push(tab.href);
       }}
@@ -131,11 +131,7 @@ function TabDeckSurface(props: {
         <OpeningRoute path={route.path} screen={route.component} />
       )}
       fallback={props.fallbackChildren?.()}
-      navigation={
-        <OpeningStep afterReveal>
-          <TabDeckDocks shown={routes.active() !== undefined} />
-        </OpeningStep>
-      }
+      navigation={<TabDeckDocks shown={routes.active() !== undefined} />}
     />
   );
 }

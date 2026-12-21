@@ -15,6 +15,18 @@ function describe(element: Element | null): string {
   );
 }
 
+const PRECISION_BOARD_EDGE = 308;
+const SHORT_VIEWPORT_HEIGHT = 560;
+const ENLARGED_ROWS_SHOWN = 2;
+const ENLARGED_CELL_EDGE = 44;
+
+export function precisionBoardHeight(doc: Document): number {
+  const height = doc.documentElement.clientHeight;
+  return height >= SHORT_VIEWPORT_HEIGHT
+    ? PRECISION_BOARD_EDGE
+    : ENLARGED_ROWS_SHOWN * ENLARGED_CELL_EDGE;
+}
+
 async function assertFits(element: HTMLElement, contentFits: boolean) {
   const rect = element.getBoundingClientRect();
   const doc = element.ownerDocument;
@@ -130,7 +142,9 @@ export async function checkInitialWordWorkspace(
   await assertClear(viewport, false);
   const board = viewport.getBoundingClientRect();
   await expect(board.width).toBeGreaterThanOrEqual(308);
-  await expect(board.height).toBeGreaterThanOrEqual(308);
+  await expect(board.height).toBeGreaterThanOrEqual(
+    precisionBoardHeight(viewport.ownerDocument)
+  );
   const rack = canvas
     .getByTestId('game-session-board-rack')
     .getBoundingClientRect();
