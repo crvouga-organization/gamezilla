@@ -5,14 +5,13 @@ import {
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
-import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
   Narrative,
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Allowance } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -64,7 +63,6 @@ type FindProps = MultiplayerPlaceFrame & {
    * Why searching is refused (a guest's daily games are used), said right
    * over the dock's command that answers it, never a screen away.
    */
-  readonly watchAd?: DenialView['action'];
   readonly denial?: DenialView | undefined;
   readonly retry?: boolean;
   readonly ratings: readonly MultiplayerRatingView[];
@@ -79,49 +77,7 @@ type FindProps = MultiplayerPlaceFrame & {
   /** Goes back to that game's board. */
   readonly onReturn?: (() => void) | undefined;
   readonly onReview?: (() => void) | undefined;
-  /**
-   * How many matched games are left today, said only once few are, with the
-   * way to play unlimited (its unlock's label and action).
-   */
-  readonly gamesLeft?: MatchedGamesLeftView | undefined;
 };
-
-export type MatchedGamesLeftView = {
-  readonly left: number;
-  readonly action?:
-    | { readonly label: string; readonly onPress: () => void }
-    | undefined;
-};
-
-function GamesLeftNotice(props: {
-  readonly gamesLeft: MatchedGamesLeftView;
-}): JSX.Element {
-  const left = () => props.gamesLeft.left;
-  return (
-    <Allowance
-      title={
-        <Plural
-          value={left()}
-          one="# free game left today"
-          other="# free games left today"
-        />
-      }
-      body={<Trans>Plus members play unlimited matched games.</Trans>}
-      action={
-        props.gamesLeft.action === undefined
-          ? undefined
-          : {
-              label: <>{props.gamesLeft.action.label}</>,
-              onClick: () => props.gamesLeft.action?.onPress(),
-            }
-      }
-      dataSet={{
-        testid: 'multiplayer-games-left',
-        left: String(left()),
-      }}
-    />
-  );
-}
 
 function PlayersNeeded(props: {
   readonly find: MultiplayerFindChoice;
@@ -264,32 +220,18 @@ function FindDock(props: { readonly match: FindProps }): JSX.Element {
         </>
       }
     >
-      <Show when={props.match.watchAd} keyed>
-        {(watch) => (
-          <Action
-            scope="step"
-            label={watch.label}
-            run={watch.onPress}
-            dataSet={{ testid: 'multiplayer-watch-ad' }}
-          />
-        )}
-      </Show>
       <Show when={props.match.forward} keyed>
         {(forward) => (
           <Action
             scope="step"
-            purpose={props.match.watchAd === undefined ? 'primary' : 'support'}
+            purpose="primary"
             label={forward.label}
             run={() => forward.onPress()}
             dataSet={{ testid: 'multiplayer-find-forward' }}
           />
         )}
       </Show>
-      <Show
-        when={
-          props.match.forward === undefined && props.match.watchAd === undefined
-        }
-      >
+      <Show when={props.match.forward === undefined}>
         <DockFindButton match={props.match} />
       </Show>
     </PreparationStep>
@@ -411,9 +353,6 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
             </Trans>
           </Phrase>
         </Narrative>
-      </Show>
-      <Show when={props.returnTo === undefined ? props.gamesLeft : undefined}>
-        {(gamesLeft) => <GamesLeftNotice gamesLeft={gamesLeft()} />}
       </Show>
       <MatchDetails match={props} />
     </MultiplayerLobbyPlace>

@@ -42,7 +42,8 @@ export function createRatedStartGate(
 
   const isKnownAllowed = (): boolean =>
     !permissions.isLoading() &&
-    permissions.can(ACTION.puzzleRatedSolve).allowed;
+    permissions.can(ACTION.puzzleRatedSolve).allowed &&
+    permissions.can(ACTION.puzzlePlayStart).allowed;
 
   const clearRetry = (): void => {
     if (retryHandle !== null) timers.clearTimeout(retryHandle);
@@ -62,13 +63,17 @@ export function createRatedStartGate(
   );
 
   const start: RatedStartGate['start'] = async (puzzleId, kind = 'rated') => {
-    const decision =
+    const playDecision = permissions.can(ACTION.puzzlePlayStart);
+    const ratedDecision =
       kind === 'repeat'
         ? permissions.can(ACTION.puzzleRatedSolve)
-        : await permissions.consume(
-            ACTION.puzzleRatedSolve,
-            ratedStartKey(puzzleId, clock.now())
-          );
+        : playDecision.allowed
+          ? await permissions.consume(
+              ACTION.puzzleRatedSolve,
+              ratedStartKey(puzzleId, clock.now())
+            )
+          : permissions.can(ACTION.puzzleRatedSolve);
+    const decision = playDecision.allowed ? ratedDecision : playDecision;
     if (decision.allowed) {
       retry();
       return true;

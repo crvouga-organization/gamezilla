@@ -1,6 +1,7 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { PUZZLE_REPLY_WINDOW_MS } from '@libs/game-puzzle-shared-ts/opponent-stage';
 import { lineActions } from '@libs/game-puzzle-shared-ts/step';
+import { DenialModal } from '@libs/permissions-client-ts/denial-modal';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
 import { ModeScreens } from '@libs/spaces-client-ts/mode-screens';
 import { DefineBackButton } from '@libs/spaces-client-ts/spaces-nav-context';
@@ -178,6 +179,16 @@ function PuzzleOverlay(props: { p: PuzzlePlayerChromeModel }): JSX.Element {
     <>
       <PuzzleCompanion p={props.p} />
       <PuzzleResultFeedback model={props.p} />
+      <Show when={props.p.hintDenial()}>
+        {(decision) => (
+          <DenialModal
+            decision={decision()}
+            visible={true}
+            onDismiss={props.p.dismissHintDenial}
+            testId="puzzle-hint-limit"
+          />
+        )}
+      </Show>
     </>
   );
 }

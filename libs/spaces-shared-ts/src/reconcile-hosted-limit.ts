@@ -74,8 +74,10 @@ export async function reconcileHostedLimit(
           clientAtMs,
         });
   if (decision.allowed) return 'ok';
+  const authoritativeNow =
+    env.serverNow !== undefined ? env.serverNow().toISOString() : args.now;
   const earliest = others[0];
-  if (earliest !== undefined && args.now < earliest.created_at) {
+  if (earliest !== undefined && authoritativeNow < earliest.created_at) {
     for (const other of others) await stopSpace(tx, env, other.id);
     return 'collapsed';
   }

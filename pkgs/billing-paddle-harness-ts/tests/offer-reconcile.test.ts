@@ -59,6 +59,7 @@ describe('paddlePriceBody', () => {
     expect(body.trial_period).toEqual({ interval: 'day', frequency: 7 });
     expect(body.custom_data).toEqual({
       catalog_price_id: 'subscription_monthly',
+      price_version: '1',
     });
     expect(body.unit_price_overrides.map((o) => o.unit_price)).toEqual([
       { amount: '650', currency_code: 'EUR' },
@@ -113,7 +114,7 @@ describe('reconcilePaddleOffer on a second run', () => {
     ).toBe(snapshot);
   });
 
-  test('a new amount updates the price in place', async () => {
+  test('a new amount retires the old price for a new versioned one', async () => {
     const { paddle, api } = open();
     const first = await reconcilePaddleOffer(api, OFFER, ctx, log);
     const cheaper: PlusMembershipOffer = {
@@ -127,7 +128,10 @@ describe('reconcilePaddleOffer on a second run', () => {
       },
     };
     const second = await reconcilePaddleOffer(api, cheaper, ctx, log);
-    expect(second.prices).toEqual(first.prices);
+    expect(second.prices[0]).toEqual(first.prices[0]);
+    expect(second.prices[1]?.priceId).not.toBe(first.prices[1]?.priceId);
+    const retired = paddle.prices.get(first.prices[1]?.priceId ?? '');
+    expect(retired?.status).toBe('archived');
     const yearly = paddle.prices.get(second.prices[1]?.priceId ?? '');
     expect(yearly?.unit_price.amount).toBe('5000');
   });

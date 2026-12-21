@@ -82,17 +82,30 @@ export type AppLimit = (typeof LIMIT)[keyof typeof LIMIT];
 
 export const ACTION = defineCatalog({
   puzzleRatedSolve: 'puzzle.rated.solve',
+  puzzleHintUse: 'puzzle.hint.use',
+  puzzlePlayStart: 'puzzle.play.start',
+  onlineGameStart: 'game.online.start',
   matchedGameStart: 'game.matched.start',
+  bugReportSubmit: 'bug-report.submit',
 });
 export type AppAction = (typeof ACTION)[keyof typeof ACTION];
 
 export const QUOTA_ACTIONS = [
   ACTION.puzzleRatedSolve,
+  ACTION.puzzleHintUse,
+  ACTION.puzzlePlayStart,
+  ACTION.onlineGameStart,
   ACTION.matchedGameStart,
+  ACTION.bugReportSubmit,
 ] as const;
 export type AppQuota = (typeof QUOTA_ACTIONS)[number];
 
-export const LEDGER_QUOTA_ACTIONS = [ACTION.puzzleRatedSolve] as const;
+export const LEDGER_QUOTA_ACTIONS = [
+  ACTION.puzzleRatedSolve,
+  ACTION.puzzleHintUse,
+  ACTION.puzzlePlayStart,
+  ACTION.onlineGameStart,
+] as const;
 export type AppLedgerQuota = (typeof LEDGER_QUOTA_ACTIONS)[number];
 
 export type AppPolicyKey = AppPermission | AppAction;

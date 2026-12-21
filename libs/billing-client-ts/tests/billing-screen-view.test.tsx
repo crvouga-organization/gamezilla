@@ -1,5 +1,8 @@
 import { describe, expect, mock, test } from 'bun:test';
-import type { BillingActions } from '@libs/billing-client-ts/billing-plan-actions';
+import type {
+  BillingActions,
+  SubscribeOptions,
+} from '@libs/billing-client-ts/billing-plan-actions';
 import {
   BillingScreenBody,
   BillingScreenView,
@@ -70,10 +73,15 @@ function expectMarkers(view: BillingView, status: HTMLElement): void {
   expect(status.getAttribute('data-period-end')).toBe(
     view.periodEndMs === null ? null : new Date(view.periodEndMs).toISOString()
   );
+  const activeKey =
+    view.priceKey ??
+    (view.primary === 'subscribe'
+      ? PLUS_MEMBERSHIP_OFFER.defaultPriceKey
+      : null);
   for (const key of ['subscription_monthly', 'subscription_yearly']) {
     const price = screen.queryByTestId(Handles.billingPrice(key));
     expect(price?.getAttribute('aria-current') ?? null).toBe(
-      view.showPricing && view.priceKey === key ? 'true' : null
+      view.showPricing && activeKey === key ? 'true' : null
     );
   }
 }
@@ -231,6 +239,135 @@ test('renders store-localized display prices when storePrices override catalog p
   expect(yearly.textContent).toContain('per year');
   expect(yearly.textContent).not.toContain('/month');
   expect(yearly.textContent).not.toContain('$');
+  expect(screen.queryByTestId(Handles.billingPriceSaving)).toBeNull();
   expect(screen.getByText('Manage or cancel anytime')).toBeDefined();
   expect(screen.queryByText(/from the billing portal/)).toBeNull();
+  cleanup();
+});
+
+test('selecting yearly plan updates terms and passes selected priceKey and currency to subscribe', () => {
+  let received: SubscribeOptions | undefined;
+  renderView(buildBillingView(inputFor('account', 'none', true, false)), {
+    ...NO_ACTIONS,
+    subscribe: (_allowDeparture, options) => {
+      received = options;
+      return Promise.resolve();
+    },
+  });
+  expect(screen.getByTestId(Handles.billingSubscribeTerms).textContent).toBe(
+    'Then $7.00 per month. Cancel anytime.'
+  );
+  expect(screen.getByTestId(Handles.billingPricing).textContent).toContain(
+    'Plus applicable tax.'
+  );
+  fireEvent.click(
+    screen.getByTestId(Handles.billingPrice('subscription_yearly'))
+  );
+  expect(screen.getByTestId(Handles.billingSubscribeTerms).textContent).toBe(
+    'Then $60.00 per year. Cancel anytime.'
+  );
+  fireEvent.click(screen.getByTestId(Handles.billingSubscribe));
+  expect(received).toEqual({
+    priceKey: 'subscription_yearly',
+    currency: 'usd',
+  });
+  cleanup();
+});
+
+test('resolves regional currency from locale and formats zero-decimal JPY', () => {
+  const harness = createHarnessClock();
+  const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
+  let received: SubscribeOptions | undefined;
+  const view = buildBillingView(inputFor('account', 'none', true, false));
+  render(() => (
+    <I18nProvider i18n={i18n}>
+      <ClockProvider clock={harness.clock} timers={harness.timers}>
+        <TaskContext
+          viewport={{ width: 1024, height: 768 }}
+          destination={STILL_ROUTER}
+        >
+          <BillingScreenView
+            view={view}
+            offer={PLUS_MEMBERSHIP_OFFER}
+            locale="ja-JP"
+            formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
+            actions={{
+              ...NO_ACTIONS,
+              subscribe: (_allowDeparture, options) => {
+                received = options;
+                return Promise.resolve();
+              },
+            }}
+          />
+        </TaskContext>
+      </ClockProvider>
+    </I18nProvider>
+  ));
+  expect(
+    screen.getByTestId(Handles.billingPrice('subscription_monthly')).textContent
+  ).toContain('1,050');
+  fireEvent.click(screen.getByTestId(Handles.billingSubscribe));
+  expect(received).toEqual({
+    priceKey: 'subscription_monthly',
+    currency: 'jpy',
+  });
+  cleanup();
+});
+
+test('formats credit using membership row currency when present', () => {
+  const view = buildBillingView({
+    ...inputFor('account', 'active', true, true),
+    row: { ...row('active'), currency: 'jpy', credit_cents: 1250 },
+  });
+  expect(view.currency).toBe('jpy');
+  renderView(view);
+  expect(screen.getByTestId(Handles.billingCredit).textContent).toContain(
+    '¥1,250'
+  );
+  cleanup();
+});
+
+test('surfaces retry UI without USD fallback when native storePrices fail to load', () => {
+  const harness = createHarnessClock();
+  const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
+  const retry = mock(() => undefined);
+  const view = buildBillingView(inputFor('account', 'none', true, false));
+  render(() => (
+    <I18nProvider i18n={i18n}>
+      <ClockProvider clock={harness.clock} timers={harness.timers}>
+        <TaskContext
+          viewport={{ width: 1024, height: 768 }}
+          destination={STILL_ROUTER}
+        >
+          <BillingScreenBody
+            view={view}
+            offer={PLUS_MEMBERSHIP_OFFER}
+            locale="en-US"
+            formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
+            actions={NO_ACTIONS}
+            storePricesError
+            onRetryStorePrices={retry}
+          />
+        </TaskContext>
+      </ClockProvider>
+    </I18nProvider>
+  ));
+  expect(
+    screen.queryByTestId(Handles.billingPrice('subscription_monthly'))
+  ).toBeNull();
+  expect(screen.getByText(/Store prices couldn't be loaded/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(retry).toHaveBeenCalledTimes(1);
+  cleanup();
+});
+
+test('surfaces a clear notice when membership has an open dispute', () => {
+  const view = buildBillingView({
+    ...inputFor('account', 'active', true, true),
+    row: { ...row('active'), disputed_at: '2026-11-01T00:00:00.000Z' },
+  });
+  expect(view.disputed).toBe(true);
+  renderView(view);
+  expect(screen.getByText(/open payment dispute/i)).toBeTruthy();
+  cleanup();
 });
