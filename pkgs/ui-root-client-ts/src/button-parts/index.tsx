@@ -1,3 +1,4 @@
+import { controlSize } from '@pkgs/ui-root-shared-ts/sizes';
 import type { JSX } from '@solidjs/web';
 import {
   children,
@@ -24,21 +25,21 @@ export type ButtonSizeSpec = {
 
 export const BUTTON_SIZES: Record<ButtonSize, ButtonSizeSpec> = {
   sm: {
-    minHeight: 32,
+    minHeight: controlSize.sm,
     iconSize: 16,
     iconStrokeWidth: 2,
     gapClass: 'gap-1',
     slotClass: 'h-4',
   },
   md: {
-    minHeight: 44,
+    minHeight: controlSize.md,
     iconSize: 20,
     iconStrokeWidth: 2,
     gapClass: 'gap-2',
     slotClass: 'h-5',
   },
   lg: {
-    minHeight: 52,
+    minHeight: controlSize.lg,
     iconSize: 20,
     iconStrokeWidth: 2,
     gapClass: 'gap-2',
@@ -98,7 +99,9 @@ function SizedLeadingIcon(props: ButtonContentProps): JSX.Element {
   );
 }
 
-function ButtonIdleContent(props: ButtonContentProps): JSX.Element {
+function ButtonIdleContent(
+  props: ButtonContentProps & { hideLabel: boolean }
+): JSX.Element {
   const hasLeading = (): boolean =>
     props.icon !== undefined || props.startIcon !== undefined;
   const hasTrailing = (): boolean => props.endIcon !== undefined;
@@ -109,11 +112,7 @@ function ButtonIdleContent(props: ButtonContentProps): JSX.Element {
         props.size.gapClass,
         { 'opacity-0 pointer-events-none': props.phase === 'loading' },
       ]}
-      aria-hidden={
-        props.phase === 'loading' && props.labels.loadingLabel != null
-          ? 'true'
-          : undefined
-      }
+      aria-hidden={props.hideLabel ? 'true' : undefined}
     >
       <Show when={hasLeading()}>
         <SizedLeadingIcon {...props} />
@@ -176,10 +175,11 @@ function BusyFace(props: {
  */
 export function ButtonContent(props: ButtonContentProps): JSX.Element {
   const pending = () => props.phase === 'loading';
-  const label = children(() => props.labels.loadingLabel);
+  const loadingLabel = children(() => props.labels.loadingLabel);
+  const label = () => coalesceButtonLabel(loadingLabel(), null);
   return (
     <span class="box flex-auto min-w-0 items-center justify-center">
-      <ButtonIdleContent {...props} />
+      <ButtonIdleContent {...props} hideLabel={pending() && label() != null} />
       <Show when={pending()}>
         <Show
           when={label() != null}

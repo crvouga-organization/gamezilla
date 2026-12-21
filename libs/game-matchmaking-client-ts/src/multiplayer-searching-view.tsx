@@ -61,7 +61,7 @@ export function MultiplayerSearchingView(
         you={props.search.watching ? undefined : props.you}
         offline={props.offline}
       />
-      <Show when={props.offline !== true}>
+      <Show when={!props.offline && !props.search.watching}>
         <MultiplayerSearchOutlook players={props.search.players} />
       </Show>
     </MultiplayerLobbyPlace>

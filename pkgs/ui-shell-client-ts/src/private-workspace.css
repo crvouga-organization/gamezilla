@@ -1,6 +1,6 @@
-html,
-body,
-#root {
+html[data-app-shell],
+html[data-app-shell] body,
+html[data-app-shell] #root {
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -10,11 +10,11 @@ body,
   margin: 0;
 }
 
-body {
+html[data-app-shell] body {
   overflow: hidden;
 }
 
-#root {
+html[data-app-shell] #root {
   box-sizing: border-box;
   height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right)

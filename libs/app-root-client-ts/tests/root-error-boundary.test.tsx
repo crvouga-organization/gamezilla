@@ -151,7 +151,9 @@ test('reload invokes the host reload action', () => {
 test('a clipboard write settling after recovery leaves no feedback timer', async () => {
   const pending = Promise.withResolvers<undefined>();
   const view = mountCrash(() => pending.promise);
+  const copy = screen.getByRole('button', { name: 'Copy error' });
   fireEvent.click(screen.getByRole('button', { name: 'Copy error' }));
+  expect(copy.getAttribute('aria-busy')).toBe('true');
   expect(
     screen.getByRole<HTMLButtonElement>('button', { name: 'Copy error' })
       .disabled

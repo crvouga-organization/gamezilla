@@ -190,9 +190,22 @@
     padding-right: var(--ui-space-xl);
   }
 
+  .btn[data-variant="outline"]:enabled {
+    border-color: currentColor;
+  }
+
+  .btn[aria-pressed="true"] .controlLabel {
+    text-decoration: underline;
+    text-decoration-thickness: var(--ui-ring-edge);
+    text-underline-offset: var(--ui-space-1);
+  }
+
   .btn[data-face="primary-outline"] {
     background-color: var(--ui-color-tint-subtle);
-    color: var(--ui-color-tint);
+    color: var(--ui-color-on-primary-soft);
+    --ui-on-fg: var(--ui-color-on-primary-soft);
+    --ui-on-icon: var(--ui-color-on-primary-soft);
+    --ui-on-fg-muted: var(--ui-color-on-primary-soft);
   }
 
   .btn[data-face="reward-outline"] {
@@ -211,50 +224,20 @@
     --ui-on-fg-muted: var(--ui-color-destructive);
   }
 
+  .btn[data-face="neutral-outline"]:enabled {
+    border-color: var(--ui-color-outline);
+  }
+
   .btn[data-face="neutral-outline"] {
-    --ui-lip: var(--ui-color-secondary-lip);
     background-color: var(--ui-color-surface-overlay);
-    box-shadow: var(--ui-elev-button);
     color: var(--ui-color-text);
     --ui-on-fg: var(--ui-color-text);
     --ui-on-icon: var(--ui-color-icon);
     --ui-on-fg-muted: var(--ui-color-text-secondary);
   }
 
-  .btn:is(
-    [data-face="primary-outline"],
-    [data-face="neutral-outline"],
-    [data-face="danger-outline"],
-    [data-face="reward-outline"],
-    [data-face="disabled-outline"]
-  )[data-pressed="true"],
-  .btn:is(
-    [data-face="primary-outline"],
-    [data-face="neutral-outline"],
-    [data-face="danger-outline"],
-    [data-face="reward-outline"]
-  ):enabled:active {
+  .btn[data-variant="outline"]:enabled:is(:active, [data-pressed="true"]) {
     border-color: var(--ui-color-focus-ring);
-  }
-
-  .btn:is(
-    [data-face="primary-ghost"],
-    [data-face="neutral-ghost"],
-    [data-face="danger-ghost"],
-    [data-face="reward-ghost"]
-  ):is(:enabled:active, [data-pressed="true"]) {
-    background-color: var(--ui-color-interactive-press);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .btn:is(
-        [data-face="primary-ghost"],
-        [data-face="neutral-ghost"],
-        [data-face="danger-ghost"],
-        [data-face="reward-ghost"]
-      ):enabled:hover:not(:active):not([data-pressed="true"]) {
-      background-color: var(--ui-color-interactive-hover);
-    }
   }
 
   .btn[data-face="primary-ghost"] {

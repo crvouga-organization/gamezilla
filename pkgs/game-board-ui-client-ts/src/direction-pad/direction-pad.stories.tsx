@@ -1,3 +1,5 @@
+import { ExampleRoot } from '@pkgs/ui-root-client-ts/fixtures/example-root';
+import { ExampleSection } from '@pkgs/ui-root-client-ts/fixtures/example-section';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import Example, {
@@ -42,6 +44,13 @@ export const Interactive: StoryObj<typeof meta> = {};
  */
 export const Concealed: StoryObj<typeof meta> = {
   args: { concealed: true, disabled: true },
+  render: (args) => (
+    <ExampleRoot>
+      <ExampleSection title="Watching the rest of the round. Steering returns next round.">
+        <DirectionPad {...args} />
+      </ExampleSection>
+    </ExampleRoot>
+  ),
   play: async ({ args, canvasElement }) => {
     const pad = within(canvasElement).getByTestId('direction-pad-story');
     await expect(pad).toHaveAttribute('aria-hidden', 'true');

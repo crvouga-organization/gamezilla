@@ -191,8 +191,8 @@
 }
 .art {
   display: flex;
-  width: 80px;
-  height: 80px;
+  width: min(100%, 5rem);
+  aspect-ratio: 1;
   overflow: hidden;
   border-radius: var(--ui-radius-card);
   min-width: 0;
@@ -277,7 +277,7 @@
 .actionsGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 4rem;
+  grid-auto-rows: minmax(4rem, auto);
   gap: var(--ui-space-2);
   width: 100%;
 }
@@ -345,13 +345,16 @@
 }
 .actionTitle,
 .actionCaption {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   line-height: 1.25;
 }
 .actionCaption {
   color: var(--ui-color-text-secondary);
+}
+@container (width < 17rem) {
+  .actionsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @container (width < 22rem) {
   .actionCard {
@@ -374,8 +377,6 @@
   }
   .art {
     width: min(100%, 4.5rem);
-    height: auto;
-    aspect-ratio: 1;
   }
 }
 @media (width < 360px) {

@@ -46,7 +46,7 @@ export function FieldLabel(props: FieldLabelProps): JSX.Element {
   return (
     <Label
       class={spaced([
-        'text textLabel flex flex-row items-baseline gap-ui-xs',
+        'text textLabel flex flex-row flex-wrap items-baseline gap-ui-xs',
         toneClass(props.tone),
       ])}
       for={props.for}

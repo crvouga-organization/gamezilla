@@ -1,15 +1,19 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-const css = await Bun.file(
-  join(
-    import.meta.dir,
-    '..',
-    'src',
-    'game-session-layout',
-    'side-rail.module.css'
-  )
-).text();
+function sheet(name: string) {
+  return Bun.file(
+    join(
+      import.meta.dir,
+      '..',
+      'src',
+      'game-session-layout',
+      name + '.module.css'
+    )
+  ).text();
+}
+
+const css = await sheet('side-rail');
 
 // regression: side-rail-seats-cover-status-on-short-desktops
 test('a short desktop side rail takes room from the seats, not the status or the actions', () => {
@@ -18,4 +22,39 @@ test('a short desktop side rail takes room from the seats, not the status or the
     /\[data-game-players\]\s*\{\s*grid-area: 3 \/ 2;[^}]*overflow: auto/
   );
   expect(css).toContain('grid-area: 6 / 2');
+});
+
+test('puzzle and watcher headings draw inside the same space the rail reserves', () => {
+  const heading = css.split('--game-side-head: 3.5rem;')[0]?.split('}').at(-1);
+  expect(heading).toContain('.railed[data-puzzle-attempt]');
+  expect(heading).toContain('[data-component="GameWatcherCount"]');
+  expect(heading).toContain(
+    ':is(.railed, [data-game-heading], [data-screen-intro])'
+  );
+  expect(css).toMatch(
+    /block-size: var\(--game-side-head, 2\.5rem\);\s*padding-block: 0;/
+  );
+});
+
+test('tall puzzle commands only use the compact side rail range', async () => {
+  const fixed = await sheet('fixed-stage');
+  const compact =
+    /@container game-column \(\(width >= 550px\) and \(height < 440px\)\) or \(\s*\(width >= 880px\) and \(height < 540px\)\s*\) \{/;
+  expect(css).toMatch(compact);
+  const group = fixed.split(compact)[1]?.split('\n}')[0];
+  expect(group).toContain('.fixed[data-puzzle-attempt] > .commands');
+  expect(group).toContain('.fixed[data-puzzle-attempt] > .companion');
+});
+
+test('a dialog alert leaves a scrollable result above the bottom safe area', async () => {
+  const dialog = await sheet('game-result-dialog');
+  const alert = dialog
+    .split('[data-toast-host="dialog"]')[1]
+    ?.split('\n  }')[0];
+  expect(alert).toContain('[data-component="GameResultDialog"]');
+  expect(alert).toContain('--ui-safe-area-bottom');
+  expect(alert).toContain(
+    'max-block-size: calc(100% - var(--result-alert-room))'
+  );
+  expect(alert).toContain('flex-shrink: 1');
 });

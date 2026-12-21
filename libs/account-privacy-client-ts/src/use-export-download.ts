@@ -3,20 +3,18 @@ import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
 import { useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { decidePrivacyExportOwner } from '@libs/permissions-shared-ts/privacy-permission';
-import { useClock } from '@pkgs/clock-client-ts/solid';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
-import { exportDownloadable } from './privacy-dates';
-import type { ExportDownloadState } from './privacy-export-state';
+import type { ExportDownloadState, ExportPhase } from './privacy-export-state';
 import type { AccountPrivacyRow } from './use-account-privacy';
 
 export function useExportDownload(
   row: Accessor<AccountPrivacyRow | null>,
-  ownerId: Accessor<string>
+  ownerId: Accessor<string>,
+  phase: Accessor<ExportPhase>
 ): Accessor<ExportDownloadState> {
   const myId = useMyId();
   const engine = useSyncEngine();
-  const clock = useClock();
   const access = useDecision(PERMISSION.profileExportData);
   const decision = () => decidePrivacyExportOwner(access(), myId(), ownerId());
   const denial = useDenialView({
@@ -25,11 +23,9 @@ export function useExportDownload(
     },
     testId: 'privacy-download-denial',
   });
-  const fresh = () => exportDownloadable(row()?.ready_at, clock.now());
+  const fresh = () => phase() === 'readyToReplace';
   const downloadAccount = createMemo(() =>
-    decision().allowed && row()?.export_status === 'Ready' && fresh()
-      ? ownerId()
-      : null
+    decision().allowed && fresh() ? ownerId() : null
   );
   createEffect(
     () => downloadAccount(),

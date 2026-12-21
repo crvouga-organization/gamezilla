@@ -51,7 +51,18 @@ export const WithReference: Story = {
 };
 
 /** The clipboard write is in flight; Copy error is disabled meanwhile. */
-export const Copying: Story = { args: { copying: true } };
+export const Copying: Story = {
+  args: { copying: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const copy = canvas.getByRole('button', { name: 'Copy error' });
+    await expect(copy).toBeDisabled();
+    await expect(copy).toHaveAttribute('aria-busy', 'true');
+    await expect(
+      canvas.getByRole('button', { name: 'Try again' })
+    ).toBeEnabled();
+  },
+};
 
 /** A long message wraps and scrolls inside the disclosed details. */
 export const LongMessageDetails: Story = {

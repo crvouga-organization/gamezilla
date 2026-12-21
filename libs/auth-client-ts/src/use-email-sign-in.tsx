@@ -27,8 +27,9 @@ type EmailLinkRequest = {
   readonly pendingLink: string | null;
 };
 
-function addressLooksValid(address: string): boolean {
-  return /^\S+@\S+$/.test(address.trim());
+export function addressLooksValid(address: string): boolean {
+  const email = address.trim();
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 function requestEmailLink(request: EmailLinkRequest): Promise<void> {

@@ -193,3 +193,13 @@ test('a board without personal drawing keeps square activation and refuses annot
   expect(result.error).toBeDefined();
   expect(board.layer('arrows')).toEqual([]);
 });
+
+test('holding an activation key keeps the selected pawn until the next deliberate press', () => {
+  const board = open();
+  const pawn = screen.getByRole('button', { name: 'e2, White pawn' });
+  fireEvent.keyDown(pawn, { key: ' ' });
+  fireEvent.keyDown(pawn, { key: ' ', repeat: true });
+  expect(pawn).toHaveAttribute('aria-pressed', 'true');
+  activate('e4');
+  expect(board.moves).toEqual(['e2e4']);
+});

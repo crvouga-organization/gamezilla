@@ -547,13 +547,14 @@ function SpokenTurns(props: { board: TrailArenaProps }) {
                   onPointerDown={(event) => event.stopPropagation()}
                   type="button"
                   tabindex={-1}
+                  aria-label={t`Steer ${read().label} ${heading}`}
                   data-testid={`${props.board.testId}-steer-${read().index}-${heading}`}
                   onClick={() => {
                     const slot = read().controlSlot;
                     if (slot !== null && props.board.enabled && read().alive)
                       props.board.onDirection(heading, slot);
                   }}
-                >{t`Steer ${read().label} ${heading}`}</button>
+                />
               )}
             </For>
           </Show>

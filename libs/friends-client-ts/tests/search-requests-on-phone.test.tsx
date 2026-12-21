@@ -22,7 +22,11 @@ const router: AppRouter = {
 const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 
-function renderSearch(size: { width: number; height: number }, query = 'jor') {
+function renderSearch(
+  size: { width: number; height: number },
+  query = 'jor',
+  retry?: () => void
+) {
   const harness = createHarnessClock();
   let columns = 0;
   function RequestsColumn() {
@@ -43,12 +47,13 @@ function renderSearch(size: { width: number; height: number }, query = 'jor') {
           search={{
             searching: false,
             needsConnection: false,
-            failed: false,
+            failed: retry !== undefined,
             results: [],
           }}
           renderUserRow={() => null}
           aside={<RequestsColumn />}
           requests={<Observation testId="requests-entry">entry</Observation>}
+          onRetry={retry}
           onQueryChange={() => undefined}
           onSelectRecent={() => undefined}
           onClearRecent={() => undefined}
@@ -116,4 +121,17 @@ test('a long search remains editable without being repeated in the empty heading
   expect(
     screen.getByText('Check the spelling or try a different username.')
   ).toBeInTheDocument();
+});
+
+test('landscape search recovery scrolls below the pinned controls', () => {
+  let retries = 0;
+  renderSearch({ width: 844, height: 390 }, 'jor', () => {
+    retries++;
+  });
+  const retry = screen.getByRole('button', { name: 'Try again' });
+  const body = retry.closest('[data-component="ScreenBodyScrollView"]');
+  expect(body).toBeTruthy();
+  expect(body?.contains(screen.getByRole('searchbox'))).toBe(false);
+  retry.click();
+  expect(retries).toBe(1);
 });

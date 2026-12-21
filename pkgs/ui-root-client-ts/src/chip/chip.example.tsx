@@ -24,7 +24,7 @@ export default function ChipExample(): JSX.Element {
     <ExampleRoot>
       <p class="text textCaption">
         {
-          'Toggle chips (aria-pressed). Hover darkens the edge, Tab shows the focus ring; each 32px chip has a 44px hit area.'
+          'Toggle a chip, then press Tab to check the focus ring. Each 36px chip has a 44px hit area.'
         }
       </p>
 

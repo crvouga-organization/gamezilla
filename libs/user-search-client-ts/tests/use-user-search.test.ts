@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { markWritten } from '@libs/moderation-shared-ts/user-written';
 import { createUserSearchState } from '@libs/user-search-client-ts/use-user-search';
 import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
 import { createRoot, createSignal, flush } from 'solid-js';
@@ -46,6 +47,45 @@ test('stops reporting searching when online sync fails and invokes retry callbac
 
     state.retry();
     expect(refreshed).toBe(1);
+  } finally {
+    dispose();
+  }
+});
+
+test('a new query hides results and notices from the previous search during debounce', () => {
+  const [query, setQuery] = createSignal('jo');
+  const { state, dispose } = createRoot((dispose) => ({
+    state: createUserSearchState({
+      query,
+      debouncedQuery: () => 'jo',
+      canSearch: () => true,
+      localLoading: () => false,
+      results: () => [
+        {
+          userId: 'j',
+          username: markWritten('username', 'jo'),
+          avatarConfig: null,
+        },
+      ],
+      awaitingSync: () => true,
+      rateLimited: () => true,
+      online: () => true,
+      lastError: () => null,
+      onRetry: () => undefined,
+    }),
+    dispose,
+  }));
+  try {
+    expect(state.results).toHaveLength(1);
+    expect(state.rateLimited).toBe(true);
+    setQuery('sam');
+    flush();
+    expect(state.searching).toBe(true);
+    expect(state.results).toHaveLength(0);
+    expect(state.rateLimited).toBe(false);
+    setQuery(' jo ');
+    flush();
+    expect(state.results).toHaveLength(1);
   } finally {
     dispose();
   }

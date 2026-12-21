@@ -1,5 +1,5 @@
 import { afterEach, expect, mock, test } from 'bun:test';
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, screen, within } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { FINISHED, GAME, mountScreen } from './matchmaking-screen-fixture';
 
@@ -125,4 +125,57 @@ test('a failed resignation cannot be retried offline', async () => {
   expect(
     screen.getByText('Offline. Reconnect to confirm.')
   ).toBeInTheDocument();
+});
+
+test.each(['abort', 'resign'] as const)(
+  'losing device control prevents an open %s confirmation from committing',
+  (leave) => {
+    const view = mountScreen({
+      stage: 'playing',
+      props: { game: { ...GAME, leave }, confirming: leave },
+    });
+    const confirm = screen.getByTestId('multiplayer-confirm');
+    view.set({ devicePending: true });
+    expect(confirm).toBeDisabled();
+    expect(screen.getByTestId('multiplayer-cancel')).toBeEnabled();
+    confirm.click();
+    view.set({ devicePending: false });
+    expect(view.props().onConfirm).not.toHaveBeenCalled();
+    expect(confirm).toBeEnabled();
+  }
+);
+
+test('device handoff preserves board review but holds back draw, resignation and rematch commands', () => {
+  const view = mountScreen({ stage: 'playing' });
+  screen.getByTestId('multiplayer-open-commands').click();
+  view.set({ devicePending: true });
+  expect(screen.getByTestId('multiplayer-resign')).toBeDisabled();
+  expect(screen.getByTestId('multiplayer-offer-draw')).toBeDisabled();
+  expect(screen.getByTestId('multiplayer-flip-board')).toBeEnabled();
+  expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
+  screen.getByTestId('multiplayer-commands-close').click();
+  view.set({ game: FINISHED });
+  view.setStage('finished');
+  view.advance(600);
+  const result = within(screen.getByRole('dialog', { name: 'Game over' }));
+  expect(result.getByTestId('multiplayer-offer-rematch')).toBeDisabled();
+  expect(result.getByTestId('multiplayer-new-opponent')).toBeDisabled();
+  expect(result.getByTestId('multiplayer-open-moves')).toBeEnabled();
+  view.set({ devicePending: false });
+  expect(result.getByTestId('multiplayer-offer-rematch')).toBeEnabled();
+});
+
+test('watching a search through a disconnect never offers control over the host’s search', () => {
+  const view = mountScreen({ stage: 'searching' });
+  const search = view.props().search;
+  if (!search) throw new Error('missing search');
+  view.set({ search: { ...search, watching: true } });
+  for (const online of [true, false, true]) {
+    view.set({ online });
+    expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
+    expect(view.container.textContent).not.toContain('until you stop it');
+    expect(view.container.textContent).toContain(
+      online ? 'Watching the host' : 'Reconnect to see the host'
+    );
+  }
 });

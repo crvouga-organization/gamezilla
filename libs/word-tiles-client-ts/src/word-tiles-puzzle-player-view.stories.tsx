@@ -10,9 +10,14 @@ import {
 import { INITIAL_RELAY } from '@libs/word-tiles-shared-ts/word-tiles-relay';
 import { RULESET } from '@libs/word-tiles-shared-ts/word-tiles-ruleset';
 import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
+import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
-import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import {
+  createJSXDecorator,
+  type Meta,
+  type StoryObj,
+} from 'storybook-solidjs-vite';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import { useWordTilesLexicon } from './use-word-tiles-lexicon';
 import { expectBlankTargets } from './word-tiles-blank-geometry.example';
@@ -42,6 +47,13 @@ const meta = {
   id: 'screens-games-word-tiles-puzzle',
   title: 'Screens/Space/Boards/Word Tiles/Puzzle',
   component: WordTilesPuzzlePlayerView,
+  decorators: [
+    createJSXDecorator((Story) => (
+      <Region purpose="boardEditor">
+        <Story />
+      </Region>
+    )),
+  ],
   tags: ['autodocs'],
   parameters: {
     appRouter: true,

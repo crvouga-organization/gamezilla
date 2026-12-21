@@ -133,6 +133,8 @@
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
+      white-space: normal;
+      overflow-wrap: anywhere;
       overflow: hidden;
       font-size: var(--ui-text-caption-size);
       line-height: 1.3;
@@ -160,6 +162,9 @@
   }
 }
 @container game-column (width < 880px) or (height < 540px) {
+  .stage {
+    --game-guidance-room: 0px;
+  }
   .stage [data-board-guidance]:not(:focus-within, :has([data-board-refusal])) {
     position: absolute;
     width: 1px;

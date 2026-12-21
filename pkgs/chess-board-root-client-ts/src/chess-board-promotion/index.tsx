@@ -65,6 +65,7 @@ function CancelChip(props: {
   readonly theme: BoardTheme;
   readonly onCancel: () => void;
 }): JSX.Element {
+  const { t } = useLingui();
   return (
     <SdkButton
       class="clickable clickableTint items-center justify-center text textLabel w-full min-h-11"
@@ -74,7 +75,7 @@ function CancelChip(props: {
       }}
       type="button"
       data-promotion-cancel
-      aria-label="Cancel promotion"
+      aria-label={t`Cancel promotion`}
       data-testid={chessBoardPromotionTestId(props.boardTestId, 'cancel')}
       onClick={() => props.onCancel()}
     >

@@ -36,9 +36,13 @@ function ExportStatus(props: {
             24 hours of asking.
           </Trans>
         </Narrative>
-        <Narrative purpose="explanation" testId="privacy-export-deadline">
-          {t`Ready by ${readyBy()}`}
-        </Narrative>
+        <Show when={readyBy()}>
+          {(deadline) => (
+            <Narrative purpose="explanation" testId="privacy-export-deadline">
+              {t`Ready by ${deadline()}`}
+            </Narrative>
+          )}
+        </Show>
       </Show>
       <Show when={props.phase === 'overdue'}>
         <Alert

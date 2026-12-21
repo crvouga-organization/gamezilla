@@ -21,8 +21,8 @@ import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
 import { usePreferenceTasks } from '../src/design-system-commands';
 import { DesignSystemProvider } from '../src/design-system-provider';
-import { HapticsPreferenceRow } from '../src/haptics-controls';
 import { useHapticsControlState } from '../src/haptics-preference';
+import { HapticsPreferenceRow } from '../src/preference-switches';
 import { SoundPreferenceRows } from '../src/sound-controls';
 
 function Controls(): JSX.Element {
@@ -288,6 +288,29 @@ function assertMusicSwitchFollowsMute(): void {
 describe('DesignSystemProvider controls', () => {
   test('SoundPreferenceRows and usePreferenceTasks stay synchronized', async () => {
     await assertSynchronizedControls();
+  });
+
+  test('preference titles and captions activate the same described switch', () => {
+    mountDesignSystem(() => (
+      <MenuSection title="Preferences">
+        <SoundPreferenceRows />
+        <HapticsPreferenceRow />
+      </MenuSection>
+    ));
+    for (const title of ['Game music', 'Haptic feedback']) {
+      const toggle = screen.getByRole('switch', { name: title });
+      const caption = document.getElementById(
+        toggle.getAttribute('aria-describedby') ?? ''
+      );
+      if (!caption) throw new Error(`Missing description for ${title}`);
+      const original = toggle.getAttribute('aria-checked');
+      fireEvent.click(screen.getByText(title));
+      flush();
+      expect(toggle.getAttribute('aria-checked')).not.toBe(original);
+      fireEvent.click(caption);
+      flush();
+      expect(toggle.getAttribute('aria-checked')).toBe(original);
+    }
   });
 
   test('Game music switch keeps its choice and follows the Sound switch', () => {

@@ -23,16 +23,19 @@ const router: AppRouter = {
   canGoBack: () => false,
 };
 
-function mountDevices(): void {
+function mountDevices(
+  devices = [PHONE, WEB, TABLET],
+  syncFailed = false
+): void {
   const harness = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
       <TaskContext viewport={{ width: 390, height: 844 }} destination={router}>
         <AccountDevicesScreenView
           status="ready"
-          devices={[PHONE, WEB, TABLET]}
+          devices={devices}
           accountId="3c9d2f10-0000-4000-8000-0000000000aa"
-          syncFailed={false}
+          syncFailed={syncFailed}
           onSignIn={() => undefined}
           onOpenDevice={() => undefined}
           copy={() => Promise.resolve()}
@@ -69,4 +72,10 @@ test('the list offers the remedy for a device that is not recognised', () => {
   mountDevices();
   expect(screen.getByText("Don't recognise a device?")).toBeTruthy();
   expect(screen.getByTestId(Handles.accountSignOutEverywhere)).toBeTruthy();
+});
+
+test('an empty device list after sync failure explains the missing data', () => {
+  mountDevices([], true);
+  expect(screen.getByText(/couldn.t reach the server/i)).toBeTruthy();
+  expect(screen.queryByText('No devices to show yet')).toBeNull();
 });

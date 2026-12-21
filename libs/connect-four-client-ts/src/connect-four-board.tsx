@@ -59,8 +59,7 @@ function createOptimisticDrop(props: BoardProps, baseGame: () => ConnectFour) {
   let stop = (): void => undefined;
   onCleanup(() => stop());
   const game = createMemo(() => optimistic() ?? baseGame());
-  const drop = (column: number): void => {
-    const pop = props.popMode === true;
+  const drop = (column: number, pop: boolean): void => {
     if (!frame?.synchronizedWithPaint || timers === undefined) {
       props.onDrop(column, pop);
       return;
@@ -98,8 +97,9 @@ export function ConnectFourBoard(props: BoardProps): JSX.Element {
       ? {
           kind: confirming() ? ('confirm' as const) : ('play' as const),
           commit: (column: number) => {
-            cues.feel?.(popActive() ? 'push' : 'drop');
-            drop(column);
+            const pop = popActive();
+            cues.feel?.(pop ? 'push' : 'drop');
+            drop(column, pop);
           },
           drawOffered: props.drawToAnswer === true,
         }

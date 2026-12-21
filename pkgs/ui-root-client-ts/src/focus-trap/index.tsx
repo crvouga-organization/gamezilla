@@ -1,8 +1,5 @@
 import { pushEscapeDismissHandler } from '@pkgs/ui-root-shared-ts/escape-dismiss-stack';
-import {
-  collectTabbable,
-  nextTabStop,
-} from '@pkgs/ui-root-shared-ts/focus-trap-logic';
+import { nextTabStop } from '@pkgs/ui-root-shared-ts/focus-trap-logic';
 import type { JSX } from '@solidjs/web';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
@@ -14,6 +11,7 @@ import {
   untrack,
 } from 'solid-js';
 import { moveFocus } from '../move-focus';
+import { tabStops } from '../tab-stops';
 
 const focusDialog = definePrimitive({
   name: 'dialog',
@@ -69,9 +67,9 @@ function focusInto(host: HTMLElement): void {
   if (host.contains(document.activeElement) && document.activeElement !== host)
     return;
   const asked = host.querySelector('[autofocus]');
-  moveFocus(asked instanceof HTMLElement ? asked : host, {
-    preventScroll: true,
-  });
+  if (asked instanceof HTMLElement) moveFocus(asked, { preventScroll: true });
+  if (!host.contains(document.activeElement))
+    moveFocus(host, { preventScroll: true });
 }
 
 function focusIsLeftBehind(host: HTMLElement): boolean {
@@ -102,12 +100,12 @@ function useTrapLifecycle(props: FocusTrapProps, host: () => HTMLElement) {
       if (autoFocus) focusInto(el);
 
       const onKeyDown = (ev: KeyboardEvent) => {
-        if (ev.key !== 'Tab') return;
-        const target = nextTabStop(
-          collectTabbable(el),
-          document.activeElement,
-          ev.shiftKey
-        );
+        if (ev.key !== 'Tab' || ev.defaultPrevented) return;
+        const stops = tabStops(el);
+        const target =
+          stops.length === 0
+            ? el
+            : nextTabStop(stops, document.activeElement, ev.shiftKey);
         if (target === null) return;
         ev.preventDefault();
         target.focus();

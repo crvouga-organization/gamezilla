@@ -494,6 +494,15 @@ export const PassThroughFirstTrick: Story = {
 
 /** The queen is worth thirteen in this trick, distinct from the match score. */
 export const QueenTaken: Story = {
+  play: async ({ canvasElement }) => {
+    const felt = canvasElement.querySelector('[data-hearts-viewport]');
+    const gain = felt?.querySelector('[data-seat-facts] + span');
+    if (!felt || !gain) throw new Error('Missing the trick score');
+    const bounds = felt.getBoundingClientRect();
+    const score = gain.getBoundingClientRect();
+    await expect(score.left).toBeGreaterThanOrEqual(bounds.left);
+    await expect(score.right).toBeLessThanOrEqual(bounds.right);
+  },
   args: {
     position: 'hearts:4:play:10,20,30,40:0:2C3C4C5CQSKSAS2S:-',
     hand: null,

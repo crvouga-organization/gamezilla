@@ -598,7 +598,8 @@ export function SpaceLauncherTile(props: SpaceLauncherTileProps): JSX.Element {
       data-looking={String(props.looking)}
       aria-disabled={press() === undefined ? 'true' : undefined}
       aria-busy={props.opening ? 'true' : undefined}
-      aria-pressed={props.can.chooseGame ? undefined : pressed()}
+      aria-pressed={props.can.chooseGame || watching() ? undefined : pressed()}
+      tabindex={watching() ? -1 : undefined}
       onPointerDown={() => props.onPrepare?.(props.game.key)}
       onFocus={() => props.onPrepare?.(props.game.key)}
       onClick={onClick}

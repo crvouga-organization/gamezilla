@@ -2,7 +2,9 @@ import { afterEach, expect, test } from 'bun:test';
 import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
 import { Gated } from '@libs/permissions-client-ts/gated';
 import { usePermissions } from '@libs/permissions-client-ts/use-permissions';
+import { usePrivacyDecision } from '@libs/permissions-client-ts/use-privacy-decision';
 import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
+import { ACCOUNT_PROOF_MAX_AGE_MS } from '@libs/permissions-shared-ts/privacy-permission';
 import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
 import { AUTH_SESSION_INITIAL } from '@pkgs/auth-root-shared-ts/auth-session-state';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
@@ -174,5 +176,57 @@ test('permissions are deciding, with no allowance counted and no gated control d
   device.answer();
   await waitFor(() =>
     expect(screen.getByTestId('loading').textContent).toBe('false')
+  );
+});
+
+test('a privacy decision expires while the same screen stays open', () => {
+  const time = createHarnessClock({ startMs: 0 });
+  const engine = fakeSyncEngine({
+    status: {
+      getSnapshot: () => ({ ...INITIAL_SYNC_STATUS, online: true }),
+      subscribe: () => () => undefined,
+    },
+  });
+  const port: AuthClientPort = {
+    ...fakeAuthPort(),
+    session: {
+      ...fakeAuthPort().session,
+      getSnapshot: () => ({
+        session: {
+          externalUserId: 'alex',
+          accountId: 'alex',
+          email: null,
+          expiresAt: null,
+          authenticatedAt: new Date(0),
+        },
+        isHydrated: true,
+        error: null,
+      }),
+    },
+  };
+  function PrivacyProbe() {
+    const decide = usePrivacyDecision();
+    const access = () =>
+      decide('export', { allowed: true, policyVersion: '1' });
+    return (
+      <Observation testId="access">{access().reason ?? 'allowed'}</Observation>
+    );
+  }
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <AuthClientProvider port={port}>
+        <SyncEngineProvider value={engine}>
+          <PrivacyProbe />
+        </SyncEngineProvider>
+      </AuthClientProvider>
+    </ClockProvider>
+  ));
+  time.clock.advance(ACCOUNT_PROOF_MAX_AGE_MS - 1);
+  flush();
+  expect(screen.getByTestId('access').textContent).toBe('allowed');
+  time.clock.advance(1);
+  flush();
+  expect(screen.getByTestId('access').textContent).toBe(
+    'requires_recent_proof'
   );
 });

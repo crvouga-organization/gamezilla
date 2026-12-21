@@ -3,7 +3,7 @@ import { ThemePreferenceRow } from '@pkgs/ui-root-client-ts/theme-controls';
 import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { HapticsPreferenceRow } from './haptics-controls';
+import { HapticsPreferenceRow } from './preference-switches';
 import { SoundPreferenceRows } from './sound-controls';
 
 type Access =

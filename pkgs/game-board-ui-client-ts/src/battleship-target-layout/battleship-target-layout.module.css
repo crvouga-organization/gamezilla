@@ -204,13 +204,17 @@
 }
 @media (max-width: 639px) {
   .whole {
+    --whole-board-min: calc(10 * 24px + var(--ui-space-5) + var(--ui-space-1));
     --whole-gap: calc(var(--ui-space-1) / 2);
     gap: var(--whole-gap);
     max-inline-size: min(
       100%,
       var(
         --whole-board-fit,
-        max(10rem, calc(100dvh - var(--whole-board-room) - 3rem))
+        max(
+          var(--whole-board-min),
+          calc(100dvh - var(--whole-board-room) - 3rem)
+        )
       )
     );
   }
@@ -221,7 +225,7 @@
     );
   }
   :global([data-place="private-setup"]) .whole[data-scrolls="true"] {
-    --scroll-limit: max(16rem, calc(100dvh - 27rem));
+    --scroll-limit: max(var(--whole-board-min), calc(100dvh - 27rem));
   }
 }
 @container game-column (min-width: 880px) {

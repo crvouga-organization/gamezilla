@@ -1,6 +1,9 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { ResumeGame } from '@pkgs/game-ui-client-ts/return-to-game';
-import { SPACE_STORY_VIEWPOINT_MATRIX } from '@pkgs/space-ui-client-ts/testing/examples/space-story-globals';
+import {
+  expectSpaceBarActions,
+  SPACE_STORY_VIEWPOINT_MATRIX,
+} from '@pkgs/space-ui-client-ts/testing/examples/space-story-globals';
 import {
   type SpaceStoryViewpoint,
   spaceStoryViewpointOf,
@@ -72,6 +75,7 @@ function home(args: HomeArgs, { globals }: HomeContext, frame: HomeFrame = {}) {
       viewpoint={viewpoint}
     >
       <SpaceHomeScreenView
+        offline={args.offline ?? !viewpoint.online}
         games={args.games}
         roleKnown={args.roleKnown}
         onSelectGame={args.onSelectGame}
@@ -131,11 +135,28 @@ export const Viewpoint: Story = {
     spaceMatrix: SPACE_STORY_VIEWPOINT_MATRIX,
   },
   play: async ({ canvasElement, globals }) => {
+    const viewpoint = spaceStoryViewpointOf(globals);
+    const canvas = within(canvasElement);
     await expect(
-      await within(canvasElement).findByRole('heading', {
-        name: homeHeading(spaceStoryViewpointOf(globals)),
-      })
+      await canvas.findByRole('heading', { name: homeHeading(viewpoint) })
     ).toBeVisible();
+    await expectSpaceBarActions(canvasElement, viewpoint);
+    const shelf = within(await canvas.findByRole('region', { name: 'Games' }));
+    for (const game of shelf.getAllByRole('button')) {
+      if (viewpoint.can.chooseGame && !viewpoint.readOnly) {
+        await expect(game).toBeEnabled();
+        await expect(game).not.toHaveAttribute('aria-disabled', 'true');
+      } else {
+        await expect(game).toHaveAttribute('aria-disabled', 'true');
+        await expect(game).not.toHaveAttribute('aria-pressed');
+      }
+    }
+    const shortcuts = canvas.queryByRole('region', { name: 'Quick actions' });
+    if (!viewpoint.can.chooseGame) await expect(shortcuts).toBeNull();
+    else if (!viewpoint.online) {
+      await expect(shortcuts).toBeVisible();
+      await expect(shortcuts).not.toHaveTextContent(/Rated match|With friends/);
+    }
   },
 };
 

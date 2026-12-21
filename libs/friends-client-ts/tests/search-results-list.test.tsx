@@ -10,7 +10,7 @@ import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 
 beforeAll(prefetchDeferred);
 afterEach(cleanup);
@@ -24,8 +24,8 @@ const router: AppRouter = {
 
 const PHONE = { width: 390, height: 844 };
 
-// regression: search-list-engine-in-startup-chunk
-test('the people found by a search are listed once the list has been prefetched', () => {
+function renderResults(failed = false) {
+  let retries = 0;
   const harness = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
@@ -41,7 +41,10 @@ test('the people found by a search are listed once the list has been prefetched'
           search={{
             searching: false,
             needsConnection: false,
-            failed: false,
+            failed,
+            retry: () => {
+              retries++;
+            },
             results: [
               {
                 userId: 'u1',
@@ -63,7 +66,20 @@ test('the people found by a search are listed once the list has been prefetched'
       </TaskContext>
     </ClockProvider>
   ));
+  return () => retries;
+}
+
+// regression: search-list-engine-in-startup-chunk
+test('the people found by a search are listed once the list has been prefetched', () => {
+  renderResults();
   expect(screen.getByTestId(Handles.searchResults)).toBeTruthy();
   expect(screen.getByText('jordan')).toBeTruthy();
   expect(screen.getByText('jordyn')).toBeTruthy();
+});
+
+test('a failed refresh keeps cached matches with a retry action', () => {
+  const retries = renderResults(true);
+  expect(screen.getByText('jordan')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: /try again|retry/i }));
+  expect(retries()).toBe(1);
 });

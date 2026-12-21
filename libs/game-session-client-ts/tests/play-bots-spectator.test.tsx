@@ -16,7 +16,7 @@ import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, screen } from '@solidjs/testing-library';
-import { FrameScenario } from './frame-fixture';
+import { FrameScenario, mountFrame } from './frame-fixture';
 import { over } from './frame-place-fixture';
 
 afterEach(cleanup);
@@ -190,4 +190,36 @@ test('a following device spectating a vs-bot game sees watching status and hides
   ));
 
   expect(screen.queryByTestId('companion-line')).toBeNull();
+});
+
+test('a spectator keeps the visible turn line when the host has companion guidance', () => {
+  mountFrame(
+    () => ({
+      ...botSessionProps(true),
+      companion: {
+        line: { message: 'Try the left path.' },
+        canHint: true,
+        onHint: () => undefined,
+      },
+    }),
+    390,
+    'vs-bot'
+  );
+  const line = screen.getByTestId('game-session-watching');
+  expect(line.closest('[data-stage-status]')).not.toBeNull();
+  expect(line.getAttribute('role')).toBe('status');
+  expect(screen.queryByTestId('play-bots-hint')).toBeNull();
+  expect(screen.queryByTestId('companion-line')).toBeNull();
+});
+
+test('a spectator of a bot game hears a connection hold before the next turn', () => {
+  mountFrame(
+    () => ({ ...botSessionProps(true), connection: 'needed' }),
+    390,
+    'vs-bot'
+  );
+  expect(
+    screen.getByTestId('game-session-connection-needed').textContent
+  ).toContain('connection');
+  expect(screen.queryByTestId('game-session-watching')).toBeNull();
 });

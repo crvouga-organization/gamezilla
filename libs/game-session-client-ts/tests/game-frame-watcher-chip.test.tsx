@@ -134,8 +134,11 @@ test('phone rail: a watcher sees no "You"; the seated viewer still does', () => 
 test('a spectator hears the next round without leaving the board', () => {
   const change = mountPhone(null);
   expect(screen.getByText('Round 1 · first to 3')).toBeTruthy();
+  const announcement = screen.getByTestId('game-session-watching');
+  expect(announcement.getAttribute('role')).toBe('status');
+  expect(announcement.getAttribute('aria-live')).toBe('polite');
   change('Round 2 · first to 3');
   flush();
   expect(screen.queryByText('Round 1 · first to 3')).toBeNull();
-  expect(screen.getByText('Round 2 · first to 3')).toBeTruthy();
+  expect(screen.getByText('Round 2 · first to 3')).toBe(announcement);
 });

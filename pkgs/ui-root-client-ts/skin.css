@@ -81,17 +81,13 @@
     letter-spacing: inherit;
   }
 
-  .btn .controlLabel {
-    overflow-wrap: break-word;
-  }
-
   .clickable.chip {
     min-height: var(--ui-control-size-sm);
     min-width: var(--ui-control-size-md);
     padding-left: var(--ui-space-md);
     padding-right: var(--ui-space-md);
     border-radius: var(--ui-radius-control);
-    border: 2px solid transparent;
+    border: var(--ui-ring-hairline) solid var(--ui-color-outline);
     background: var(--ui-color-surface-overlay);
     color: var(--ui-color-text);
     font-family: var(--ui-font-sans);
@@ -115,6 +111,8 @@
   .clickable.chip[aria-pressed="true"],
   .clickable.chip[aria-checked="true"] {
     border-color: var(--ui-color-primary-strong);
+    box-shadow: inset 0 0 0 var(--ui-ring-hairline)
+      var(--ui-color-primary-strong);
     background: var(--ui-color-tint-subtle);
     color: var(--ui-color-on-primary-soft);
     --ui-on-fg: var(--ui-color-on-primary-soft);
@@ -274,7 +272,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     .clickable:not(:disabled):hover > .switchTrack[data-on="false"] {
-      background-color: var(--ui-color-disabled);
+      outline: var(--ui-ring-hairline) solid var(--ui-color-text-secondary);
     }
   }
 
@@ -315,6 +313,7 @@
   }
 
   .segmentIndicator {
+    border: var(--ui-ring-edge) solid var(--ui-color-primary-strong);
     transition: transform var(--ui-duration-normal) var(--ui-easing-spring);
   }
 
@@ -371,9 +370,6 @@
     .statusDot[data-status="pending"]::after {
       animation: none;
     }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
     .btn,
     .fab,
     .chip,
@@ -385,6 +381,25 @@
     .switchTrack > .switchThumb {
       transition: none;
     }
+  }
+}
+
+@media (forced-colors: active) {
+  .switchTrack,
+  .switchThumb,
+  .segmentIndicator {
+    outline: var(--ui-ring-edge) solid ButtonText;
+    outline-offset: calc(-1 * var(--ui-ring-edge));
+  }
+
+  .switchTrack > .switchThumb {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  .segment[aria-checked="true"] > .controlLabel,
+  .chip:is([aria-checked="true"], [aria-pressed="true"]) > .controlLabel {
+    text-decoration: underline;
   }
 }
 

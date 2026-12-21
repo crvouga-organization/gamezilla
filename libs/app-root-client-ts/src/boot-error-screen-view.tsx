@@ -3,7 +3,6 @@ import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
   Details,
-  Diagnostic,
   Narrative,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
@@ -16,6 +15,7 @@ import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal, Match, Show, Switch } from 'solid-js';
+import { ErrorDetails, ReportBugAction } from './recovery-support';
 
 export type LocalDatabaseBootErrorKind = 'stuck' | 'otherTab' | 'failed';
 
@@ -100,40 +100,21 @@ function ResetAsLastResort(props: { readonly onAsk: () => void }): JSX.Element {
   );
 }
 
-function BootErrorDetails(props: { readonly message: string }): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Details purpose="diagnostics" title={t`Error details`}>
-      <Section purpose="diagnostics">
-        <Region purpose="diagnostics" name={t`Error message`}>
-          <Diagnostic context="details">{props.message}</Diagnostic>
-        </Region>
-      </Section>
-    </Details>
-  );
-}
-
 function BootErrorHelp(props: {
   readonly failure: LocalDatabaseBootErrorScreenViewProps;
   readonly onAskReset: () => void;
 }): JSX.Element {
-  const { t } = useLingui();
   return (
     <>
       <Section purpose="prompt">
-        <Action
-          purpose="support"
-          label={t`Send feedback`}
-          task="report"
-          run={() => props.failure.onReportBug()}
-        />
+        <ReportBugAction onReportBug={props.failure.onReportBug} />
       </Section>
       <Show when={canReset(props.failure.kind)}>
         <Supplementary subject="evidence">
           <Section purpose="description">
             <ResetAsLastResort onAsk={props.onAskReset} />
             <Show when={props.failure.kind === 'failed'}>
-              <BootErrorDetails message={props.failure.message} />
+              <ErrorDetails message={props.failure.message} />
             </Show>
           </Section>
         </Supplementary>
@@ -157,23 +138,25 @@ export function LocalDatabaseBootErrorScreenView(
   const { t } = useLingui();
   const [confirmReset, setConfirmReset] = createSignal(false);
   return (
-    <Section purpose="recovery">
-      <Failure
-        scope="page"
-        dataSet={{ component: 'LocalDatabaseBootErrorScreen' }}
-        title={<BootErrorTitle kind={props.kind} />}
-        body={<BootErrorBody kind={props.kind} />}
-        retry={{
-          label: t`Reload app`,
-          onClick: () => props.onReload(),
-        }}
-        details={
-          <BootErrorHelp
-            failure={props}
-            onAskReset={() => setConfirmReset(true)}
-          />
-        }
-      />
+    <>
+      <Region purpose="recovery">
+        <Failure
+          scope="page"
+          dataSet={{ component: 'LocalDatabaseBootErrorScreen' }}
+          title={<BootErrorTitle kind={props.kind} />}
+          body={<BootErrorBody kind={props.kind} />}
+          retry={{
+            label: t`Reload app`,
+            onClick: () => props.onReload(),
+          }}
+          details={
+            <BootErrorHelp
+              failure={props}
+              onAskReset={() => setConfirmReset(true)}
+            />
+          }
+        />
+      </Region>
       <Change
         consequence="destructive"
         visible={confirmReset()}
@@ -188,6 +171,6 @@ export function LocalDatabaseBootErrorScreenView(
         errorTitle={t`Couldn’t reset the data on this device`}
         errorBody={t`Close other tabs with this app open, then try again.`}
       />
-    </Section>
+    </>
   );
 }

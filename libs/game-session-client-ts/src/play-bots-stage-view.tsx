@@ -6,20 +6,14 @@ import {
   type TurnOperation,
 } from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Perspective } from '@pkgs/space-ui-client-ts/visit';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { FrameGameMenu, useBarFacts } from './game-frame-commands-view';
+import { FramePlayMenu, useBarFacts } from './game-frame-commands-view';
+import { FramePlayLine } from './game-frame-play-line';
 import { showPlayers } from './game-frame-stage';
-import {
-  FrameStageConditionLine,
-  FrameStatusView,
-  frameStageHeldUp,
-} from './game-frame-status-view';
-import type { FramePlaySeat } from './game-frame-view-types';
+import { frameStageHeldUp } from './game-frame-status-view';
 import {
   FrameFacts,
   GameSessionBoardLayout,
@@ -27,64 +21,6 @@ import {
 import type { FramePlayProps } from './game-session-screen-view';
 
 type Props = FramePlayProps;
-
-function moverName(props: Props): string | null {
-  const seats = [props.table.near, ...props.table.others].filter(
-    (seat): seat is FramePlaySeat => seat !== null && seat.deciding
-  );
-  return seats.length === 1 ? (seats[0]?.plainName ?? null) : null;
-}
-
-function PlayLine(props: { readonly session: Props }): JSX.Element {
-  const status = (): Props['status'] => {
-    const line = props.session.status;
-    if (line === null || !line.plainTurn) return line;
-    if (line.actor === 'viewer') return { ...line, description: t`Your turn.` };
-    return { ...line, description: t`Bot to move.` };
-  };
-  return (
-    <Show
-      when={
-        props.session.phase === 'active' && props.session.viewerSide === null
-      }
-      fallback={
-        <FrameStatusView
-          status={status()}
-          context={props.session.record?.turns === false ? 'real-time' : 'play'}
-        />
-      }
-    >
-      <Narrative
-        purpose="guidance"
-        meaning="inactive"
-        testId="game-session-watching"
-      >
-        <Show
-          when={props.session.status?.plainTurn ? props.session.status : null}
-          fallback={
-            <Show
-              when={props.session.status?.description}
-              fallback={
-                <Trans>You're watching. Moves appear as they're played.</Trans>
-              }
-            >
-              {props.session.status?.description}
-            </Show>
-          }
-        >
-          {(line) => (
-            <Show
-              when={moverName(props.session)}
-              fallback={<Trans>You're watching. {line().description}</Trans>}
-            >
-              {(name) => <Trans>You're watching. {name()} to move.</Trans>}
-            </Show>
-          )}
-        </Show>
-      </Narrative>
-    </Show>
-  );
-}
 
 function commandsOffered(props: Props): boolean {
   return (
@@ -146,35 +82,6 @@ function companionExplainsTurn(props: Props): boolean {
   );
 }
 
-function PlayMenuOrPerspective(props: {
-  readonly session: Props;
-  readonly bar: ReturnType<typeof useBarFacts>;
-}): JSX.Element {
-  const hasMenu = () => commandsOffered(props.session) || props.bar.spent();
-  return (
-    <>
-      <Show
-        when={hasMenu()}
-        fallback={
-          props.session.viewerSide === null ? (
-            <Perspective viewer="spectator" />
-          ) : (
-            <Perspective
-              viewer="player"
-              reversible={props.session.canFlip === true}
-            />
-          )
-        }
-      >
-        <FrameGameMenu session={props.session} facts={props.bar.facts()} />
-      </Show>
-      <Show when={props.session.viewerSide === null && hasMenu()}>
-        <Perspective viewer="spectator" />
-      </Show>
-    </>
-  );
-}
-
 function PlayActions(props: { readonly session: Props }): JSX.Element {
   const bar = useBarFacts(props);
   return (
@@ -196,11 +103,18 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
         name={t`Game actions`}
         operations={[
           ...props.session.play.sessionActions,
-          ...companionItems(props.session.companion, bar.hintSpent()),
+          ...companionItems(
+            props.session.viewerSide === null ? null : props.session.companion,
+            bar.hintSpent()
+          ),
         ]}
       >
         <ClaimWinAction session={props.session} />
-        <PlayMenuOrPerspective session={props.session} bar={bar} />
+        <FramePlayMenu
+          session={props.session}
+          offered={commandsOffered(props.session)}
+          bar={bar}
+        />
         <GameResponse
           facts={bar.facts()}
           spent={bar.spent()}
@@ -243,21 +157,7 @@ export function PlayBotsStagePlace(props: {
         />
       }
       turnExplained={companionExplainsTurn(props.session)}
-      statusLine={
-        <Show
-          when={!frameStageHeldUp(props.session)}
-          fallback={
-            <FrameStageConditionLine
-              stopped={props.session.stopped}
-              connection={props.session.connection}
-              play={props.session.play}
-              people={props.session.people}
-            />
-          }
-        >
-          <PlayLine session={props.session} />
-        </Show>
-      }
+      statusLine={<FramePlayLine session={props.session} />}
       actions={<PlayActions session={props.session} />}
     />
   );

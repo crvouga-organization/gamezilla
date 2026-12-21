@@ -1,6 +1,6 @@
 import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { Field, FieldError } from '@ui-sdk/solid/field';
+import { Field, FieldDescription, FieldError } from '@ui-sdk/solid/field';
 import { createContext, createUniqueId, Show, useContext } from 'solid-js';
 import { FieldLabel } from '../field-label/index';
 import { CircleAlertIcon } from '../icons';
@@ -26,6 +26,7 @@ export function ValidationMessage(props: {
 export type FormFieldControl = {
   readonly id: string;
   readonly labelId: string;
+  readonly group?: boolean | undefined;
   readonly describedBy: string | undefined;
   readonly invalid: boolean;
   readonly required: boolean;
@@ -77,6 +78,9 @@ function createControl(props: FormFieldProps): FormFieldControl {
   return {
     get id() {
       return id();
+    },
+    get group() {
+      return props.group === true;
     },
     get labelId() {
       return `${id()}-label`;
@@ -146,12 +150,12 @@ export function FormField(props: FormFieldProps): JSX.Element {
       </FormFieldContext>
       <Show when={props.help} keyed>
         {(help) => (
-          <p
+          <FieldDescription
             class="text textCaption text-text-secondary"
             id={`${control.id}-help`}
           >
             {help}
-          </p>
+          </FieldDescription>
         )}
       </Show>
       <Show when={props.error} keyed>

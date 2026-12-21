@@ -237,6 +237,19 @@
   padding-inline: var(--ui-space-sm);
 }
 @container space-bar (width < 22rem) {
+  .shell[data-layout="compact"]
+    [data-space-row="actions"]:has(.statusPlace [role="status"]) {
+    flex-wrap: wrap;
+    & .spaceBarContext {
+      display: contents;
+    }
+    & .statusPlace {
+      display: flex;
+      flex-basis: 100%;
+      order: 1;
+      justify-content: center;
+    }
+  }
   .placeButton {
     justify-content: center;
     padding-inline: var(--ui-space-none);
@@ -262,32 +275,6 @@
   [data-component="SpaceBar"] {
     gap: var(--ui-space-none);
   }
-}
-
-.activity {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 1 auto;
-  min-width: var(--ui-control-size-md);
-  min-height: var(--ui-control-size-md);
-  padding: var(--ui-space-sm);
-  border: 0;
-  border-radius: var(--ui-radius-full);
-  background-color: transparent;
-  color: var(--ui-color-text);
-  font-family: var(--ui-font-sans);
-  font-weight: var(--ui-font-weight-semibold);
-  font-size: var(--ui-font-size-sm);
-  line-height: var(--ui-leading-sm);
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.activity:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
 }
 
 .activityPlace {
