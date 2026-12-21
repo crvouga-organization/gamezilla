@@ -133,18 +133,6 @@ export const PlayBot: Story = {
   },
 };
 
-/** Start directly from the editable board. */
-export const PlayBotArrangesFirst: Story = {
-  args: { quickStart: false, previewComplete: true },
-  render: (args) => <FrameStory session={args} mode="vs-bot" />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByTestId('game-session-create')).toBeNull();
-    await expect(canvas.getByTestId('game-session-start')).toBeEnabled();
-    await expect(canvas.getByTestId('game-session-setup-random')).toBeVisible();
-  },
-};
-
 /** Starting against bots was refused: the reason stays, and Start game tries again. */
 export const PlayBotRefused: Story = {
   args: { error: 'The host is offline.' },

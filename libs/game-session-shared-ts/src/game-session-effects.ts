@@ -12,6 +12,7 @@ import {
 import { soloGameSession } from './game-session-local';
 import type { GameSession } from './game-session-state';
 import {
+  gameSessionAwaitingSetup,
   gameSessionBotPlays,
   gameSessionCommitting,
 } from './game-session-state';
@@ -35,6 +36,7 @@ export function localGameSessionEffects(
 }
 
 function botToDecide(game: GameSession): GameSession['turn'] | null {
+  if (gameSessionAwaitingSetup(game)) return null;
   if (game.awaiting.length > 0)
     return (
       game.awaiting.find((side) => gameSessionBotPlays(game, side)) ?? null
@@ -58,7 +60,10 @@ function clockEffects(
   solo: boolean
 ): RoomEffect[] {
   const clockRuns =
-    game.minutes > 0 && solo === local && !gameSessionCommitting(game);
+    game.minutes > 0 &&
+    solo === local &&
+    !gameSessionCommitting(game) &&
+    !gameSessionAwaitingSetup(game);
   if (!clockRuns) return [];
   const wake = wakeOf(game);
   const at = startedAt + game.remaining[game.turn];

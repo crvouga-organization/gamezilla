@@ -12,7 +12,6 @@ type Answer = (choice: GameSessionChoice) => 'refuse' | undefined;
 function botChoices(options: {
   readonly current?: GameSession | null;
   readonly setup?: { readonly complete: boolean };
-  readonly preview?: { draft: () => string; complete: () => boolean };
   readonly answer?: Answer;
   readonly onCreated?: (replace: (game: GameSession) => void) => void;
 }) {
@@ -33,7 +32,6 @@ function botChoices(options: {
       current: () => current,
       latest: () => current,
       privateSetup: {
-        preview: () => options.preview ?? null,
         has: () => options.setup !== undefined,
         draft: createMemo(() => 'arranged'),
         complete: () => options.setup?.complete === true,
@@ -178,26 +176,47 @@ test('a refused creation is reported, and the next press creates again', async (
   }
 });
 
-test('a private setup still to arrange holds the start back', async () => {
+test('starting a game with a private setup enters active play without sending a setup during readiness', async () => {
   const rig = botChoices({ current: setUp(), setup: { complete: false } });
   try {
     await rig.choices.startBots();
-    expect(rig.sent).toEqual([]);
+    expect(rig.sent).toEqual([
+      { operation: 'ready', gameId: 'set-up', revision: 0 },
+      { operation: 'start', gameId: 'set-up', revision: 0 },
+    ]);
+    expect(rig.room.current()?.status).toBe('active');
   } finally {
     rig.dispose();
   }
 });
 
-test('an arranged private setup goes with the readiness the press gives', async () => {
-  const rig = botChoices({ current: setUp(), setup: { complete: true } });
+test('chooseSetup sends the arranged setup only once complete', async () => {
+  const incomplete = botChoices({
+    current: setUp({ status: 'active', setupReady: ['black'] }),
+    setup: { complete: false },
+  });
   try {
-    await rig.choices.startBots();
-    expect(rig.sent).toEqual([
-      { operation: 'ready', setup: 'arranged', gameId: 'set-up', revision: 0 },
-      { operation: 'start', gameId: 'set-up', revision: 0 },
+    await incomplete.choices.chooseSetup();
+    expect(incomplete.sent).toEqual([]);
+  } finally {
+    incomplete.dispose();
+  }
+  const complete = botChoices({
+    current: setUp({ status: 'active', setupReady: ['black'] }),
+    setup: { complete: true },
+  });
+  try {
+    await complete.choices.chooseSetup();
+    expect(complete.sent).toEqual([
+      {
+        operation: 'setup',
+        setup: 'arranged',
+        gameId: 'set-up',
+        revision: 0,
+      },
     ]);
   } finally {
-    rig.dispose();
+    complete.dispose();
   }
 });
 
@@ -233,15 +252,9 @@ test('leaving the screen stops a start that has not finished', async () => {
   expect(operations(rig.sent)).toEqual(['create']);
 });
 
-test('starting submits the exact board seen at the press, after creating the game and setting difficulty', async () => {
-  let fleet =
-    'fleet:carrier@a1h;battleship@a3h;cruiser@a5h;submarine@a7h;destroyer@a9h';
-  const selected = fleet;
+test('starting a private-setup bot game from entry creates, sets difficulty, readies, and starts immediately', async () => {
   const rig = botChoices({
-    preview: { draft: () => fleet, complete: () => fleet.length > 0 },
-    onCreated: () => {
-      fleet = '';
-    },
+    setup: { complete: false },
   });
   try {
     await rig.choices.startBots('hard');
@@ -253,22 +266,9 @@ test('starting submits the exact board seen at the press, after creating the gam
     ]);
     expect(rig.sent[2]).toEqual({
       operation: 'ready',
-      setup: selected,
       gameId: 'game-1',
       revision: 0,
     });
-  } finally {
-    rig.dispose();
-  }
-});
-
-test('an incomplete local board does not create a game', async () => {
-  const rig = botChoices({
-    preview: { draft: () => '', complete: () => false },
-  });
-  try {
-    await rig.choices.startBots();
-    expect(rig.sent).toEqual([]);
   } finally {
     rig.dispose();
   }

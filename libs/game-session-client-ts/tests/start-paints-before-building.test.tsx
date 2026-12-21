@@ -54,7 +54,6 @@ function mountChoices(options: { readonly synchronized?: boolean } = {}) {
       current: () => current,
       latest: () => current,
       privateSetup: {
-        preview: () => null,
         has: () => false,
         draft: createMemo(() => ''),
         complete: () => true,

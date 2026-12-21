@@ -2,35 +2,41 @@ import {
   GameSessionSetupsAttr,
   ownGameSessionSetup,
 } from '@libs/game-session-shared-ts/game-session-setup';
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  type GameSession,
+  gameSessionAwaitingSetup,
+  gameSessionPersonSide,
+  gameSessionSetupReadySides,
+} from '@libs/game-session-shared-ts/game-session-state';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { useRandom } from '@pkgs/uuid-client-ts/solid';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 
+function draftForGame(
+  confirmed: string | null,
+  choice: Arrangement | null,
+  gameId: string | undefined
+): string {
+  if (confirmed !== null) return confirmed;
+  return choice !== null && choice.gameId === gameId ? choice.setup : '';
+}
+
 export function useGameSessionPrivateSetup(
   current: Accessor<GameSession | null>,
-  myId: Accessor<string>,
-  botGame: Accessor<string | null>
+  myId: Accessor<string>
 ) {
   const rules = useTurnGames();
   const random = useRandom();
-  const preview = createMemo(() => {
-    const id = botGame();
-    const setup = id === null ? undefined : rules.byId(id).setup;
-    if (!setup) return null;
-    const [draft, arrange] = createSignal(setup.random(random));
-    return {
-      draft,
-      arrange,
-      complete: () => setup.accept(draft()) !== null,
-      random: () => arrange(setup.random(random)),
-    };
-  });
   const setups = useSpaceRoomSelector(GameSessionSetupsAttr.from);
   const setupRules = createMemo(() => {
     const game = current();
     return game === null ? undefined : rules.forPosition(game.fen).setup;
+  });
+  const side = createMemo(() => {
+    const game = current();
+    return game === null ? null : gameSessionPersonSide(game, myId());
   });
   const own = createMemo((): string | null => {
     const game = current();
@@ -39,16 +45,26 @@ export function useGameSessionPrivateSetup(
       : ownGameSessionSetup(GameSessionSetupsAttr(setups()), game, myId());
   });
   const [arranged, setArranged] = createSignal<Arrangement | null>(null);
-  const draft = createMemo((): string => {
-    const choice = arranged();
-    return choice !== null && choice.gameId === current()?.id
-      ? choice.setup
-      : (own() ?? '');
+  const draft = createMemo(() =>
+    draftForGame(own(), arranged(), current()?.id)
+  );
+  const awaiting = createMemo(() => {
+    const game = current();
+    return game !== null && gameSessionAwaitingSetup(game);
+  });
+  const ready = (which: GameSide): boolean => {
+    const game = current();
+    return game !== null && gameSessionSetupReadySides(game).includes(which);
+  };
+  const choosing = createMemo(() => {
+    const mine = side();
+    return awaiting() && mine !== null && !ready(mine);
   });
   return {
-    preview,
-    adopt: (gameId: string, setup: string) => setArranged({ gameId, setup }),
     has: (): boolean => setupRules() !== undefined,
+    awaiting,
+    choosing,
+    ready,
     own,
     draft,
     arrange: (setup: string): void => {

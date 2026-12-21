@@ -6,7 +6,6 @@ import type {
   TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { GameSessionChoice } from './game-session-choice';
-import { configureGameSession } from './game-session-configuration';
 import {
   playGameSessionChoice,
   playGameSessionMove,
@@ -15,12 +14,15 @@ import { changedGameSessions, refuseGameSession } from './game-session-result';
 import {
   gameSessionSetupChosen,
   gameSessionSetupRules,
-  gameSessionSetupSides,
   gameSessionSetups,
-  ownGameSessionSetup,
 } from './game-session-setup';
 import type { GameSession } from './game-session-state';
-import { GameSessionsAttr, gameSessionPersonSide } from './game-session-state';
+import {
+  GameSessionsAttr,
+  gameSessionAwaitingSetup,
+  gameSessionPersonSide,
+  gameSessionSetupReadySides,
+} from './game-session-state';
 
 type Decision = {
   readonly state: RoomState;
@@ -42,29 +44,31 @@ function changed(
   );
 }
 
-function ready(
+function chooseSetup(
   decision: Decision,
   setup: PrivateSetupRules,
-  choice: Extract<GameSessionChoice, { operation: 'ready' }>
+  choice: Extract<GameSessionChoice, { operation: 'setup' }>
 ): HandleResult {
-  const { game, ctx, state } = decision;
+  const { game, ctx } = decision;
+  if (game.status !== 'active' || game.setupReady === undefined)
+    return refuseGameSession('not started');
   const side = gameSessionPersonSide(game, ctx.identity);
   if (side === null) return refuseGameSession('not a participant');
-  if (game.ready.includes(side)) {
-    const confirmed = ownGameSessionSetup(state, game, ctx.identity);
-    const offered =
-      choice.setup === undefined
-        ? confirmed
-        : setup.accept(choice.setup, game.fen);
-    return offered !== null && offered === confirmed
-      ? changed(decision, configureGameSession(game, choice, ctx.identity), [])
-      : refuseGameSession('withdraw readiness to change the setup');
-  }
-  if (choice.setup === undefined)
-    return refuseGameSession('choose a setup first');
+  const ready = gameSessionSetupReadySides(game);
+  if (ready.includes(side))
+    return refuseGameSession('your setup is already chosen');
   const accepted = setup.accept(choice.setup, game.fen);
   if (accepted === null) return refuseGameSession('the setup is not complete');
-  return changed(decision, configureGameSession(game, choice, ctx.identity), [
+  const setupReady = game.sides.filter((s) => s === side || ready.includes(s));
+  const next: GameSession = {
+    ...game,
+    setupReady,
+    turnStartedAt:
+      setupReady.length === game.sides.length
+        ? Math.floor(ctx.ts)
+        : game.turnStartedAt,
+  };
+  return changed(decision, next, [
     gameSessionSetupChosen(game, side, accepted),
   ]);
 }
@@ -74,7 +78,7 @@ function start(
   setup: PrivateSetupRules,
   choice: GameSessionChoice
 ): HandleResult | null {
-  const { game, ctx, rules, state } = decision;
+  const { game, ctx, rules } = decision;
   if (game.status !== 'configuring' || !ctx.authority) return null;
   const started = playGameSessionChoice(
     game,
@@ -83,13 +87,6 @@ function start(
     rules
   );
   if (started === null) return null;
-  const held = gameSessionSetupSides(state, game);
-  if (
-    !game.sides.every(
-      (side) => game[side].kind === 'bot' || held.includes(side)
-    )
-  )
-    return refuseGameSession('every person must be ready');
   return changed(
     decision,
     started,
@@ -122,6 +119,8 @@ function move(
   const { game, ctx, rules, state } = decision;
   const setup = gameSessionSetupRules(game, rules);
   if (game.status !== 'active') return refuseGameSession('move is illegal');
+  if (gameSessionAwaitingSetup(game))
+    return refuseGameSession('every side chooses a setup first');
   const allowed =
     setup?.canPropose !== undefined
       ? setup.canPropose(game.fen, choice.uci)
@@ -147,10 +146,10 @@ export function privateSetupChoice(
 ): HandleResult | null {
   const setup = gameSessionSetupRules(decision.game, decision.rules);
   if (setup === undefined)
-    return choice.operation === 'ready' && choice.setup !== undefined
+    return choice.operation === 'setup'
       ? refuseGameSession('the game has no setup')
       : null;
-  if (choice.operation === 'ready') return ready(decision, setup, choice);
+  if (choice.operation === 'setup') return chooseSetup(decision, setup, choice);
   if (choice.operation === 'start') return start(decision, setup, choice);
   if (choice.operation === 'move') return move(decision, choice);
   return null;

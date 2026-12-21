@@ -14,6 +14,7 @@ import {
 import {
   type GameSession,
   GameSessionsAttr,
+  gameSessionAwaitingSetup,
 } from '@libs/game-session-shared-ts/game-session-state';
 import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
 import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
@@ -90,12 +91,22 @@ function handle(
   return module.decide(state, { id: nextCommandId(), ts: 1000, payload }, as);
 }
 
+function handleAt(
+  state: RoomState,
+  as: string,
+  payload: Message,
+  ts: number
+): HandleResult {
+  return ROOM.decide(state, { id: nextCommandId(), ts, payload }, as);
+}
+
 function decide(
   state: RoomState,
   as: string,
-  input: GameSessionInput
+  input: GameSessionInput,
+  ts = 1000
 ): RoomState {
-  const result = handle(ROOM, state, as, command(state, input));
+  const result = handleAt(state, as, command(state, input), ts);
   if (!result.ok)
     throw new Error(`${as} ${input.operation}: ${reason(result)}`);
   return result.events.reduce((s, e) => ROOM.reduce(s, e), state);
@@ -119,19 +130,41 @@ function twoPeople(): RoomState {
   return decide(created, 'bob', { operation: 'claim', side: 'black' });
 }
 
-function underWay(): RoomState {
-  let state = decide(twoPeople(), 'alice', { operation: 'ready', setup: 'n3' });
-  state = decide(state, 'bob', { operation: 'ready', setup: 'n7' });
+function placing(): RoomState {
+  let state = decide(twoPeople(), 'alice', { operation: 'ready' });
+  state = decide(state, 'bob', { operation: 'ready' });
   return decide(state, 'alice', { operation: 'start' });
 }
 
-test('a setup travels with readiness and is read by its person alone', () => {
-  const state = twoPeople();
+function underWay(): RoomState {
+  const state = decide(placing(), 'alice', { operation: 'setup', setup: 'n3' });
+  return decide(state, 'bob', { operation: 'setup', setup: 'n7' });
+}
+
+test('starting a game enters the active setup phase before moves can be played', () => {
+  const state = placing();
+  expect(current(state).status).toBe('active');
+  expect(current(state).setupReady).toEqual([]);
+  expect(gameSessionAwaitingSetup(current(state))).toBe(true);
+  expect(
+    reason(
+      handle(
+        ROOM,
+        state,
+        'alice',
+        command(state, { operation: 'move', uci: 'g7', ply: 0 })
+      )
+    )
+  ).toBe('every side chooses a setup first');
+});
+
+test('a setup is chosen during the opening play phase and is read by its person alone', () => {
+  const state = placing();
   const result = handle(
     ROOM,
     state,
     'alice',
-    command(state, { operation: 'ready', setup: 'n3' })
+    command(state, { operation: 'setup', setup: 'n3' })
   );
   if (!result.ok) throw new Error('refused');
   const [changed, chosen] = result.events;
@@ -140,60 +173,62 @@ test('a setup travels with readiness and is read by its person alone', () => {
   expect(ROOM.audience?.(present(changed, 'changed'))).toBeNull();
   expect(JSON.stringify(changed)).not.toContain('n3');
   const after = result.events.reduce((s, e) => ROOM.reduce(s, e), state);
-  expect(current(after).ready).toEqual(['white']);
+  expect(current(after).setupReady).toEqual(['white']);
+  expect(gameSessionAwaitingSetup(current(after))).toBe(true);
   expect(ownGameSessionSetup(after, current(after), 'alice')).toBe('n3');
 });
 
-test('readiness needs one complete setup, and a ready setup cannot change', () => {
-  const state = twoPeople();
-  const ready = (input: GameSessionInput, s = state) =>
-    reason(handle(ROOM, s, 'alice', command(s, input)));
-  expect(ready({ operation: 'ready' })).toBe('choose a setup first');
-  expect(ready({ operation: 'ready', setup: 'n0' })).toBe(
-    'the setup is not complete'
-  );
-  const readied = decide(state, 'alice', { operation: 'ready', setup: 'n3' });
-  expect(ready({ operation: 'ready', setup: 'n4' }, readied)).toBe(
-    'withdraw readiness to change the setup'
-  );
-  const withdrawn = decide(readied, 'alice', { operation: 'unready' });
-  const changed = decide(withdrawn, 'alice', {
-    operation: 'ready',
-    setup: 'n4',
-  });
-  expect(ownGameSessionSetup(changed, current(changed), 'alice')).toBe('n4');
+test('a setup must be complete and cannot change once chosen or before the game starts', () => {
+  const lobby = twoPeople();
+  expect(
+    reason(
+      handle(
+        ROOM,
+        lobby,
+        'alice',
+        command(lobby, { operation: 'setup', setup: 'n3' })
+      )
+    )
+  ).toBe('not started');
+
+  const state = placing();
+  const sendSetup = (setup: string, s = state) =>
+    reason(handle(ROOM, s, 'alice', command(s, { operation: 'setup', setup })));
+  expect(sendSetup('n0')).toBe('the setup is not complete');
+  const chosen = decide(state, 'alice', { operation: 'setup', setup: 'n3' });
+  expect(sendSetup('n4', chosen)).toBe('your setup is already chosen');
+  expect(sendSetup('n3', chosen)).toBe('your setup is already chosen');
+  expect(ownGameSessionSetup(chosen, current(chosen), 'alice')).toBe('n3');
 });
 
 // regression: game-session-private-setup-ready-again-refused
-test('becoming ready again with the confirmed setup changes nothing and is not refused', () => {
-  const readied = decide(twoPeople(), 'alice', {
-    operation: 'ready',
-    setup: 'n3',
-  });
-  for (const input of [
-    { operation: 'ready', setup: 'n3' },
-    { operation: 'ready' },
-  ] as const) {
-    for (const module of [ROOM, DEVICE]) {
-      const result = handle(module, readied, 'alice', command(readied, input));
-      expect(reason(result)).toBe('');
-    }
-    const again = decide(readied, 'alice', input);
-    expect(current(again).ready).toEqual(['white']);
-    expect(ownGameSessionSetup(again, current(again), 'alice')).toBe('n3');
-  }
+test('becoming ready again in the lobby changes nothing and is not refused', () => {
+  const readied = decide(twoPeople(), 'alice', { operation: 'ready' });
+  const again = handle(
+    ROOM,
+    readied,
+    'alice',
+    command(readied, { operation: 'ready' })
+  );
+  if (!again.ok) throw new Error('refused');
+  const after = again.events.reduce((s, e) => ROOM.reduce(s, e), readied);
+  expect(current(after).ready).toEqual(['white']);
 });
 
 test('a game without private setups refuses a setup', () => {
-  const created = decide(space('counting-race'), 'alice', {
+  let state = decide(space('counting-race'), 'alice', {
     operation: 'create',
     mode: 'vs-human',
   });
+  state = decide(state, 'bob', { operation: 'claim', side: 'black' });
+  state = decide(state, 'alice', { operation: 'ready' });
+  state = decide(state, 'bob', { operation: 'ready' });
+  state = decide(state, 'alice', { operation: 'start' });
   const result = handle(
     ROOM,
-    created,
+    state,
     'alice',
-    command(created, { operation: 'ready', setup: 'n3' })
+    command(state, { operation: 'setup', setup: 'n3' })
   );
   expect(reason(result)).toBe('the game has no setup');
 });
@@ -227,7 +262,7 @@ test("the room draws a bot's setup as the game starts, read by nobody; a device 
     operation: 'create',
     mode: 'vs-bot',
   });
-  state = decide(state, 'alice', { operation: 'ready', setup: 'n3' });
+  state = decide(state, 'alice', { operation: 'ready' });
   const start = command(state, { operation: 'start' });
   const predicted = handle(DEVICE, state, 'alice', start);
   if (!predicted.ok) throw new Error('refused');
@@ -238,31 +273,78 @@ test("the room draws a bot's setup as the game starts, read by nobody; a device 
   if (!decided.ok) throw new Error('refused');
   const bot = decided.events.find((e) => GameSessionSetupChosen.is(e));
   expect(bot === undefined ? null : ROOM.audience?.(bot)).toEqual([]);
-  const after = decided.events.reduce((s, e) => ROOM.reduce(s, e), state);
-  expect(GameSessionSetupsAttr.from(after)[current(after).id]).toEqual({
+  const afterStart = decided.events.reduce((s, e) => ROOM.reduce(s, e), state);
+  expect(current(afterStart).status).toBe('active');
+  expect(current(afterStart).setupReady).toEqual(['black']);
+  expect(gameSessionAwaitingSetup(current(afterStart))).toBe(true);
+  const afterAlice = decide(afterStart, 'alice', {
+    operation: 'setup',
+    setup: 'n3',
+  });
+  expect(current(afterAlice).setupReady).toEqual(['white', 'black']);
+  expect(gameSessionAwaitingSetup(current(afterAlice))).toBe(false);
+  expect(
+    GameSessionSetupsAttr.from(afterAlice)[current(afterAlice).id]
+  ).toEqual({
     white: 'n3',
     black: 'n5',
   });
 });
 
-test("a bot proposes from the public position and the room resolves it against the person's setup", () => {
+test('a bot waits until the person confirms their setup before making its first move', () => {
   let state = decide(space('secret-pick'), 'alice', {
     operation: 'create',
     mode: 'vs-bot',
   });
   state = decide(state, 'alice', { operation: 'swap' });
-  state = decide(state, 'alice', { operation: 'ready', setup: 'n5' });
-  state = decide(state, 'alice', { operation: 'start' });
-  const game = current(state);
-  const wake = handle(
-    ROOM,
+  state = decide(state, 'alice', { operation: 'ready' });
+  state = decide(state, 'alice', { operation: 'start' }, 1000);
+  expect(current(state).setupReady).toEqual(['white']);
+  const waitingGame = current(state);
+  const earlyWake = handleAt(
     state,
     ROOM_SCHEDULER_IDENTITY,
-    PlayGameSessionBot({ gameId: game.id, ply: 0, side: 'white' })
+    PlayGameSessionBot({ gameId: waitingGame.id, ply: 0, side: 'white' }),
+    2000
+  );
+  if (!earlyWake.ok) throw new Error('refused');
+  const stillWaiting = earlyWake.events.reduce(
+    (s, e) => ROOM.reduce(s, e),
+    state
+  );
+  expect(current(stillWaiting).moves).toEqual([]);
+
+  state = decide(state, 'alice', { operation: 'setup', setup: 'n5' }, 5000);
+  expect(current(state).setupReady).toEqual(['white', 'black']);
+  expect(current(state).turnStartedAt).toBe(5000);
+  const game = current(state);
+  const wake = handleAt(
+    state,
+    ROOM_SCHEDULER_IDENTITY,
+    PlayGameSessionBot({ gameId: game.id, ply: 0, side: 'white' }),
+    6000
   );
   if (!wake.ok) throw new Error('refused');
   const after = wake.events.reduce((s, e) => ROOM.reduce(s, e), state);
   expect(current(after).moves).toEqual([{ uci: 'g5:found', san: '5 found' }]);
+});
+
+test('clocks do not elapse while players are choosing setups', () => {
+  let state = decide(twoPeople(), 'alice', {
+    operation: 'clock',
+    minutes: 5,
+    increment: 0,
+  });
+  state = decide(state, 'alice', { operation: 'ready' }, 1000);
+  state = decide(state, 'bob', { operation: 'ready' }, 1000);
+  state = decide(state, 'alice', { operation: 'start' }, 1000);
+  state = decide(state, 'alice', { operation: 'setup', setup: 'n3' }, 120_000);
+  state = decide(state, 'bob', { operation: 'setup', setup: 'n7' }, 400_000);
+  const game = current(state);
+  expect(game.status).toBe('active');
+  expect(game.turnStartedAt).toBe(400_000);
+  expect(game.remaining.white).toBe(300_000);
+  expect(game.remaining.black).toBe(300_000);
 });
 
 test('a game session with private setups is never played on the device alone', () => {
@@ -279,7 +361,7 @@ test('a game session with private setups is never played on the device alone', (
   expect(soloGameSession(current(open), rules)).toBe(true);
 });
 
-test("a rematch starts with no setup of the finished game's", () => {
+test("a rematch starts with no setup of the finished game's and enters placement again on start", () => {
   const finished = (() => {
     const state = underWay();
     return decide(state, 'alice', { operation: 'move', uci: 'g7', ply: 0 });
@@ -287,6 +369,13 @@ test("a rematch starts with no setup of the finished game's", () => {
   const rematch = decide(finished, 'alice', { operation: 'rematch' });
   const next = current(rematch);
   expect(next.id).not.toBe(current(finished).id);
+  expect(next.setupReady).toBeUndefined();
   expect(ownGameSessionSetup(rematch, next, 'alice')).toBeNull();
   expect(ownGameSessionSetup(rematch, next, 'bob')).toBeNull();
+  let started = decide(rematch, 'alice', { operation: 'ready' });
+  started = decide(started, 'bob', { operation: 'ready' });
+  started = decide(started, 'alice', { operation: 'start' });
+  expect(current(started).status).toBe('active');
+  expect(current(started).setupReady).toEqual([]);
+  expect(gameSessionAwaitingSetup(current(started))).toBe(true);
 });

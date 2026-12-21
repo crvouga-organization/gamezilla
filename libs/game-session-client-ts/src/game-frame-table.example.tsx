@@ -456,38 +456,7 @@ export function renderGameTable(
   );
 }
 
-export function GameSetupPlace(props: {
-  readonly title: string;
-  readonly gameId: string;
-  readonly goal: string;
-  readonly setupBoard: JSX.Element;
-  readonly complete?: boolean | undefined;
-  readonly onRandomSetup: () => Promise<void>;
-}): JSX.Element {
-  return (
-    <FrameStory
-      mode="vs-bot"
-      gameId={props.gameId}
-      session={frameArgs()}
-      changes={{
-        get title() {
-          return props.title;
-        },
-        get goal() {
-          return props.goal;
-        },
-        quickStart: false,
-        get previewComplete() {
-          return props.complete;
-        },
-        get setupBoard() {
-          return props.setupBoard;
-        },
-        onRandomSetup: props.onRandomSetup,
-      }}
-    />
-  );
-}
+export { GameSetupPlace } from './game-setup-place.example';
 
 const MAX_LABEL_TEXT_NODES = 10_000;
 

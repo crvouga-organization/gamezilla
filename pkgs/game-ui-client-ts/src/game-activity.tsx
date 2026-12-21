@@ -4,67 +4,10 @@ import type { JSX } from '@solidjs/web';
 import { Show, useContext } from 'solid-js';
 import { GameFact, GameFacts } from './game-facts/index';
 import { GameScreen, playPolicy } from './game-screen/index';
-import { GameSection } from './game-section/index';
 import { CurrentGame } from './game-tile/index';
 
+export { GameInformation } from './game-information';
 export { useResultReveal } from './game-session-layout/game-result-dialog';
-
-type Topic =
-  | {
-      topic:
-        | 'standings'
-        | 'rules'
-        | 'private-setup'
-        | 'match-moves'
-        | 'session-moves';
-    }
-  | { topic: 'progress'; subject: JSX.Element };
-const chapters = {
-  standings: { testid: 'profile-match-leaderboard' },
-  rules: { testid: 'game-session-setup-options' },
-  'private-setup': undefined,
-  'session-moves': {
-    component: 'GameSessionReview',
-    testid: 'game-session-record',
-  },
-  'match-moves': undefined,
-  progress: { testid: 'puzzle-attempt-panel' },
-};
-function chapterName(request: Topic): JSX.Element {
-  switch (request.topic) {
-    case 'rules':
-      return <Trans>Options</Trans>;
-    case 'standings':
-      return <Trans>Match leaderboard</Trans>;
-    case 'match-moves':
-    case 'session-moves':
-      return <Trans>Moves</Trans>;
-    case 'private-setup':
-      return <Trans>Private setups</Trans>;
-    case 'progress':
-      return request.subject;
-  }
-}
-/** Associate supplemental information with its topic in the current game. */
-export function GameInformation(
-  props: Topic & { children: JSX.Element }
-): JSX.Element {
-  return (
-    <GameSection
-      title={chapterName(props)}
-      description={
-        props.topic === 'private-setup' ? (
-          <Trans>
-            Each side chooses a private setup before the first move.
-          </Trans>
-        ) : undefined
-      }
-      dataSet={chapters[props.topic]}
-    >
-      {props.children}
-    </GameSection>
-  );
-}
 
 type Play =
   | {
@@ -296,6 +239,7 @@ type ContestBoard = {
       source: 'session';
       state: SessionPosition | undefined;
       operations: JSX.Element;
+      preparation?: JSX.Element;
     }
   | {
       source: 'match';
@@ -470,11 +414,20 @@ function moveAccess(round: Round) {
         : 'play-bots-all-moves';
   return { testId, label: <Trans>All moves</Trans>, onPress: round.review };
 }
-function sessionActivity(task: Round['task']) {
-  if (task === 'puzzle') return 'puzzle' as const;
-  if (task === 'match' || task === 'match-result' || task === 'search')
+function sessionActivity(round: Round) {
+  if (round.task === 'puzzle') return 'puzzle' as const;
+  if (
+    round.task === 'match' ||
+    round.task === 'match-result' ||
+    round.task === 'search'
+  )
     return 'match' as const;
-  if (task === 'play' || task === 'result') return 'play' as const;
+  if (
+    round.task === 'play' ||
+    round.task === 'result' ||
+    (round.task === 'preparation' && round.phase !== undefined)
+  )
+    return 'play' as const;
   return undefined;
 }
 function historyContent(request: Session, label: string): JSX.Element {
@@ -494,7 +447,7 @@ export function PlaySession(props: Session): JSX.Element {
   const { t } = useLingui();
   return (
     <FixedGameSession
-      activity={sessionActivity(props.task)}
+      activity={sessionActivity(props)}
       dataSet={sessionMark(props)}
       status={props.status}
       statusSpokenOnly={props.task === 'review' && props.turnExplained}
