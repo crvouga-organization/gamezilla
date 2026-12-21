@@ -75,37 +75,43 @@ function waveTrackingTx(db: SqlTx) {
   return { tx, waveCount: () => waves };
 }
 
+async function seedAttemptFixture(db: SqlTx) {
+  await db.run(sql`INSERT INTO puzzle_content_revisions
+    (id, document_id, owner_id, game_id, kind, edition, title, description, difficulty, definition, rules_version)
+    VALUES (${'ed-1'}, ${'puz-1'}, ${'author'}, ${'counter'}, ${'puzzle'}, ${1}, ${'Test'}, ${''}, ${'easy'}, ${'def'}, ${1})`);
+  await db.run(sql`INSERT INTO puzzle_content_attempts
+    (id, owner_id, puzzle_id, game_id, mode, source_id, rules_version, current_position_id, activity_order)
+    VALUES (${'att-1'}, ${'alice'}, ${'puz-1'}, ${'counter'}, ${'ordinary'}, ${'ed-1'}, ${1}, ${'pos-0'}, ${1})`);
+  await db.run(sql`INSERT INTO puzzle_content_positions
+    (id, owner_id, attempt_id, parent_id, history, conflicted)
+    VALUES (${'pos-0'}, ${'alice'}, ${'att-1'}, ${null}, ${JSON.stringify({ entries: [{ action: null, state: '0' }], cursor: 0 })}, ${false})`);
+}
+
+const ATTEMPT_ENV = {
+  actorId: 'alice',
+  accountId: 'alice',
+  deviceId: 'dev-1',
+  isAnon: false,
+  now: () => new Date('2026-12-09T00:00:01.000Z'),
+  createId: () => 'id-1',
+};
+
 test('changePuzzleAttempt pipelines reads and writes into at most 2 waves without AST fallback', async () => {
   const db = await openConformanceDb([...CONTENT_TABLES, billingSubscriptions]);
   try {
-    await db.run(sql`INSERT INTO puzzle_content_revisions
-      (id, document_id, owner_id, game_id, kind, edition, title, description, difficulty, definition, rules_version)
-      VALUES (${'ed-1'}, ${'puz-1'}, ${'author'}, ${'counter'}, ${'puzzle'}, ${1}, ${'Test'}, ${''}, ${'easy'}, ${'def'}, ${1})`);
-    await db.run(sql`INSERT INTO puzzle_content_attempts
-      (id, owner_id, puzzle_id, game_id, mode, source_id, rules_version, current_position_id, activity_order)
-      VALUES (${'att-1'}, ${'alice'}, ${'puz-1'}, ${'counter'}, ${'ordinary'}, ${'ed-1'}, ${1}, ${'pos-0'}, ${1})`);
-    await db.run(sql`INSERT INTO puzzle_content_positions
-      (id, owner_id, attempt_id, parent_id, history, conflicted)
-      VALUES (${'pos-0'}, ${'alice'}, ${'att-1'}, ${null}, ${JSON.stringify({ entries: [{ action: null, state: '0' }], cursor: 0 })}, ${false})`);
-
-    const env = {
-      actorId: 'alice',
-      accountId: 'alice',
-      deviceId: 'dev-1',
-      isAnon: false,
-      now: () => new Date('2026-12-09T00:00:01.000Z'),
-      createId: () => 'id-1',
-    };
+    await seedAttemptFixture(db);
     const tracked = waveTrackingTx(db);
     let astLoaded = false;
-    const wrapped = wrapMutationDbWithFallback(tracked.tx, env, () => {
+    const wrapped = wrapMutationDbWithFallback(tracked.tx, ATTEMPT_ENV, () => {
       astLoaded = true;
       return Promise.reject(new Error('unexpected AST fallback'));
     });
 
     const mutation = changePuzzleAttemptMutation(CATALOG);
+    expect(mutation.sealsAtWrite).toBe(true);
+    expect(mutation.readAhead).toBeDefined();
     await mutation.run(
-      { tx: wrapped.tx, env },
+      { tx: wrapped.tx, env: ATTEMPT_ENV },
       {
         attemptId: 'att-1',
         parentId: 'pos-0',
@@ -126,6 +132,34 @@ test('changePuzzleAttempt pipelines reads and writes into at most 2 waves withou
       current_position_id: 'pos-1',
       activity_order: 2,
     });
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('changePuzzleAttempt readAhead satisfies run reads from the request cache and seals at write', async () => {
+  const db = await openConformanceDb([...CONTENT_TABLES, billingSubscriptions]);
+  try {
+    await seedAttemptFixture(db);
+    const tracked = waveTrackingTx(db);
+    const scoped = attachRequestReadScope(tracked.tx);
+    let astLoaded = false;
+    const wrapped = wrapMutationDbWithFallback(scoped, ATTEMPT_ENV, () => {
+      astLoaded = true;
+      return Promise.reject(new Error('unexpected AST fallback'));
+    });
+    const mutation = changePuzzleAttemptMutation(CATALOG);
+    const args = {
+      attemptId: 'att-1',
+      parentId: 'pos-0',
+      positionId: 'pos-1',
+      command: { kind: 'play' as const, action: 'step' },
+    };
+    mutation.readAhead?.(scoped, args);
+    await mutation.run({ tx: wrapped.tx, env: ATTEMPT_ENV }, args);
+    expect(tracked.waveCount()).toBeLessThanOrEqual(2);
+    expect(astLoaded).toBe(false);
+    expect(appendPuzzleInteractionMutation.sealsAtWrite).toBe(true);
   } finally {
     await db.disconnect();
   }

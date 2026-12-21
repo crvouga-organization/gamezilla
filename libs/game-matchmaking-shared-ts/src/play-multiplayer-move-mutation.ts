@@ -9,6 +9,7 @@ import {
   saveMultiplayerHands,
 } from './multiplayer-hands';
 import { readMultiplayerSetups } from './multiplayer-setup';
+import { readParticipantGameRow } from './multiplayer-space-access';
 
 export const playMultiplayerMoveMutation = defineMutation({
   name: 'playMultiplayerMove',
@@ -18,25 +19,32 @@ export const playMultiplayerMoveMutation = defineMutation({
     revision: z.number().int().nonnegative(),
     uci: z.string().min(1).max(256),
   }),
+  readAhead(tx, args) {
+    void readParticipantGameRow(tx, args.spaceId, args.gameId);
+  },
   run: (ctx, args) =>
     runGameCommand(
       ctx,
       { ...args, kind: 'move' },
       async (game, actorId, nowMs, tx) => {
         const rules = requireTurnGames(ctx.env);
-        await rules.turnsForPosition(game.fen)?.prepare?.();
-        const dealt = multiplayerHandsRules(game, rules) !== undefined;
+        const [, setups, hidden] = await Promise.all([
+          rules.turnsForPosition(game.fen)?.prepare?.() ?? Promise.resolve(),
+          game.setup_ready === null
+            ? Promise.resolve(null)
+            : readMultiplayerSetups(tx, game.id),
+          multiplayerHandsRules(game, rules) !== undefined
+            ? readMultiplayerHidden(tx, game.id)
+            : Promise.resolve(null),
+        ]);
         const moved = playMultiplayerMove(
           game,
           {
             ...args,
             actorId,
             nowMs,
-            setups:
-              game.setup_ready === null
-                ? null
-                : await readMultiplayerSetups(tx, game.id),
-            hidden: dealt ? await readMultiplayerHidden(tx, game.id) : null,
+            setups,
+            hidden,
           },
           rules
         );

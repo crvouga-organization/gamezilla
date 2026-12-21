@@ -1,11 +1,20 @@
 import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import * as z from 'zod';
-import { spaceUserEntityId } from './participation-ids';
 import {
+  defineMutation,
+  rememberRead,
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
+import type {
+  MutationCtx,
+  MutationDb,
+  MutationReadAheadAuth,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
+import * as z from 'zod';
+import { resolveSpaceMemberId, spaceUserEntityId } from './participation-ids';
+import {
+  type LiveHosted,
   readHostedLimitAccess,
   readLiveHostedSpaces,
   reconcileHostedLimit,
@@ -13,6 +22,114 @@ import {
 import { memberId, writeOpenSession } from './space-mutation-helpers';
 import { changeSpaceRoomMembership, foundSpaceRoom } from './space-withdrawal';
 import { spaceCreatedEvent } from './telemetry';
+
+type SpaceOwnerRow = { readonly host_account_id: string };
+type SeatRevisionRow = { readonly participation_revision: number };
+
+function isArray<T>(value: unknown): value is T[] {
+  return Array.isArray(value);
+}
+
+function readSpaceOwner(
+  tx: MutationDb,
+  spaceId: string
+): Promise<SpaceOwnerRow[]> {
+  return rememberRead(
+    tx,
+    `start-space:owner:${spaceId}`,
+    () =>
+      tx.query<SpaceOwnerRow>(sql`
+        SELECT host_account_id
+        FROM spaces
+        WHERE id = ${spaceId} AND deleted_at IS NULL
+        LIMIT 1
+      `),
+    isArray<SpaceOwnerRow>
+  );
+}
+
+function readHostedSpacesCached(
+  tx: MutationDb,
+  spaceId: string,
+  actorMemberId: string
+): Promise<LiveHosted[]> {
+  return rememberRead(
+    tx,
+    `start-space:hosted:${spaceId}:${actorMemberId}`,
+    () => readLiveHostedSpaces(tx, { spaceId, memberId: actorMemberId }),
+    isArray<LiveHosted>
+  );
+}
+
+function readSeatRevision(
+  tx: MutationDb,
+  spaceId: string,
+  actorMemberId: string
+): Promise<SeatRevisionRow[]> {
+  return rememberRead(
+    tx,
+    `start-space:seat:${spaceId}:${actorMemberId}`,
+    () =>
+      tx.query<SeatRevisionRow>(sql`
+        SELECT participation_revision
+        FROM spaces_users
+        WHERE space_id = ${spaceId} AND user_id = ${actorMemberId}
+        LIMIT 1
+      `),
+    isArray<SeatRevisionRow>
+  );
+}
+
+function authMemberId(auth: MutationReadAheadAuth): string {
+  return resolveSpaceMemberId(auth.accountId ?? auth.actorId);
+}
+
+function readStartSpaceAhead(
+  tx: MutationDb,
+  args: { readonly spaceId: string },
+  auth?: MutationReadAheadAuth
+): void {
+  void readSpaceOwner(tx, args.spaceId);
+  if (auth === undefined) return;
+  const actorMemberId = authMemberId(auth);
+  void readHostedSpacesCached(tx, args.spaceId, actorMemberId);
+  void readSeatRevision(tx, args.spaceId, actorMemberId);
+}
+
+function startSpacePrefetchTopics(
+  args: { readonly spaceId: string },
+  auth: MutationReadAheadAuth
+) {
+  const actorMemberId = authMemberId(auth);
+  return [
+    {
+      table: 'spaces',
+      row: {
+        id: args.spaceId,
+        host_member_id: actorMemberId,
+        host_account_id: auth.accountId,
+        stopped_at: null,
+        ended_at: null,
+      },
+      dependsOnTables: ['friends_friendships'],
+      match: (row: Readonly<Record<string, unknown>>) =>
+        row['id'] === args.spaceId &&
+        row['stopped_at'] == null &&
+        row['ended_at'] == null,
+    },
+    {
+      table: 'spaces_users',
+      row: { space_id: args.spaceId, user_id: actorMemberId },
+      match: (row: Readonly<Record<string, unknown>>) =>
+        row['space_id'] === args.spaceId && row['user_id'] === actorMemberId,
+    },
+    {
+      table: 'spaces_open_sessions',
+      row: { space_id: args.spaceId, device_id: auth.deviceId },
+      match: () => true,
+    },
+  ] as const;
+}
 
 function assertSpaceUnclaimed(
   owner: string | undefined,
@@ -79,26 +196,19 @@ function readStartSpaceState(
   actorMemberId: string
 ) {
   return Promise.all([
-    ctx.tx.query<{ host_account_id: string }>(sql`
-      SELECT host_account_id
-      FROM spaces
-      WHERE id = ${spaceId} AND deleted_at IS NULL
-      LIMIT 1
-    `),
-    readLiveHostedSpaces(ctx.tx, { spaceId, memberId: actorMemberId }),
-    ctx.tx.query<{ readonly participation_revision: number }>(sql`
-      SELECT participation_revision
-      FROM spaces_users
-      WHERE space_id = ${spaceId} AND user_id = ${actorMemberId}
-      LIMIT 1
-    `),
+    readSpaceOwner(ctx.tx, spaceId),
+    readHostedSpacesCached(ctx.tx, spaceId, actorMemberId),
+    readSeatRevision(ctx.tx, spaceId, actorMemberId),
     readHostedLimitAccess(ctx.tx, ctx.env),
   ]);
 }
 
 export const startSpaceMutation = defineMutation({
   name: 'startSpace',
+  sealsAtWrite: true,
   args: z.object({ spaceId: z.string().min(1) }),
+  readAhead: readStartSpaceAhead,
+  prefetchTopics: startSpacePrefetchTopics,
   async run({ tx, env }, { spaceId }) {
     const actorAccountId = env.accountId;
     const actorMemberId = memberId(env);
@@ -118,7 +228,7 @@ export const startSpaceMutation = defineMutation({
       access,
     });
     const revision = seats[0]?.participation_revision ?? 0;
-    await settleAll([
+    const writes = settleAll([
       insertSpaceRow(
         { tx, env },
         {
@@ -152,11 +262,17 @@ export const startSpaceMutation = defineMutation({
           )
         : null,
     ]);
+    await (owner === undefined && outcome !== 'collapsed'
+      ? finishWriteWave(tx, writes)
+      : writes);
   },
 });
 
 export const createSpaceMutation = defineMutation({
   name: 'createSpace',
+  sealsAtWrite: true,
   args: startSpaceMutation.args,
+  readAhead: readStartSpaceAhead,
+  prefetchTopics: startSpacePrefetchTopics,
   run: startSpaceMutation.run,
 });

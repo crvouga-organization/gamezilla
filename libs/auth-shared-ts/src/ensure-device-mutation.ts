@@ -1,5 +1,6 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import * as z from 'zod';
 
 const deviceSnapshot = z.object({
@@ -17,10 +18,13 @@ const deviceSnapshot = z.object({
 export const ensureDeviceMutation = defineMutation({
   name: 'ensureDevice',
   startedByApp: true,
+  sealsAtWrite: true,
   args: deviceSnapshot,
   async run({ tx, env }, snapshot) {
     const now = env.now().toISOString();
-    await tx.run(sql`
+    await finishWriteWave(
+      tx,
+      tx.run(sql`
       INSERT INTO auth_devices (
         id, created_at, first_seen_at, last_seen_at,
         platform, os_name, os_version, device_model_name, device_brand,
@@ -50,7 +54,8 @@ export const ensureDeviceMutation = defineMutation({
           auth_devices.app_build_number
         ),
         user_agent = COALESCE(excluded.user_agent, auth_devices.user_agent)
-    `);
+    `)
+    );
   },
 });
 

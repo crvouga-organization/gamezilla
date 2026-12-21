@@ -56,8 +56,29 @@ type MutationRun<A> = {
   bivarianceHack(ctx: MutationCtx, args: A): Promise<void>;
 }['bivarianceHack'];
 
+export type MutationReadAheadAuth = {
+  readonly actorId: string;
+  readonly deviceId: string;
+  readonly accountId: string | null;
+  readonly isAnon: boolean;
+};
+
+export type TopicPrefetchRow = {
+  readonly table: string;
+  readonly row: Readonly<Record<string, unknown>>;
+  readonly dependsOnTables?: readonly string[];
+  readonly match?: (row: Readonly<Record<string, unknown>>) => boolean;
+};
+
 type MutationReadAhead<A> = {
-  bivarianceHack(tx: MutationDb, args: A): void;
+  bivarianceHack(tx: MutationDb, args: A, auth?: MutationReadAheadAuth): void;
+}['bivarianceHack'];
+
+type MutationPrefetchTopics<A> = {
+  bivarianceHack(
+    args: A,
+    auth: MutationReadAheadAuth
+  ): readonly TopicPrefetchRow[];
 }['bivarianceHack'];
 
 export type ServerMutationAction = {
@@ -79,6 +100,7 @@ export type Mutation<A> = {
   readonly requiresOnline?: boolean;
   readonly startedByApp?: boolean;
   readonly readAhead?: MutationReadAhead<A>;
+  readonly prefetchTopics?: MutationPrefetchTopics<A>;
   readonly sealsAtWrite?: boolean;
   readonly run: MutationRun<A>;
 };

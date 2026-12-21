@@ -1,16 +1,19 @@
 import { requireChargedInMutation } from '@libs/permissions-shared-ts/mutation-permission';
 import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import {
+  defineMutation,
+  rememberRead,
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type {
   MutationDb,
   MutationEnv,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import * as z from 'zod';
 import { PUZZLE_POOL_RATING_CEILING } from './feed-config';
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
-import { nextPuzzleInteractionActivity } from './puzzle-interaction-activity';
 import { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
 import { puzzleGamesOf } from './puzzle-sessions';
 import { ratedStartKeyPrefix } from './rated-start-key';
@@ -98,18 +101,37 @@ function wholeNumber(value: unknown): number | null {
     : null;
 }
 
+type OutcomeRow = { readonly puzzle_id: string; readonly kind: string };
+
+function isArray<T>(value: unknown): value is T[] {
+  return Array.isArray(value);
+}
+
+function readCatalogueRows(
+  tx: MutationDb,
+  puzzleId: string
+): Promise<CatalogueSqlRow[]> {
+  return rememberRead(
+    tx,
+    `rate-puzzle:catalogue:${puzzleId}`,
+    () =>
+      tx.query(sql<CatalogueSqlRow>`
+        SELECT fen, rating, rating_deviation, moves
+        FROM chess_puzzles
+        WHERE id = ${puzzleId}
+          AND deleted_at IS NULL
+        LIMIT 1
+      `),
+    isArray<CatalogueSqlRow>
+  );
+}
+
 async function readCatalogue(
   tx: MutationDb,
   puzzleId: string,
   env: MutationEnv
 ): Promise<CatalogueLine> {
-  const rows = await tx.query(sql<CatalogueSqlRow>`
-    SELECT fen, rating, rating_deviation, moves
-    FROM chess_puzzles
-    WHERE id = ${puzzleId}
-      AND deleted_at IS NULL
-    LIMIT 1
-  `);
+  const rows = await readCatalogueRows(tx, puzzleId);
   const row = rows[0];
   const rating = wholeNumber(row?.rating);
   const ratingDeviation = wholeNumber(row?.rating_deviation);
@@ -167,19 +189,33 @@ function catalogueLine(
   };
 }
 
+function readRecordedMoveRows(
+  tx: MutationDb,
+  ownerId: string,
+  puzzleId: string
+): Promise<RecordedMoveRow[]> {
+  return rememberRead(
+    tx,
+    `rate-puzzle:moves:${ownerId}:${puzzleId}`,
+    () =>
+      tx.query(sql<RecordedMoveRow>`
+        SELECT kind, uci
+        FROM chess_puzzle_interactions
+        WHERE owner_id = ${ownerId}
+          AND puzzle_id = ${puzzleId}
+          AND deleted_at IS NULL
+        ORDER BY activity_order ASC NULLS LAST, id ASC
+      `),
+    isArray<RecordedMoveRow>
+  );
+}
+
 async function recordedPlayerMoves(
   tx: MutationDb,
   ownerId: string,
   puzzleId: string
 ): Promise<readonly string[]> {
-  const rows = await tx.query(sql<RecordedMoveRow>`
-    SELECT kind, uci
-    FROM chess_puzzle_interactions
-    WHERE owner_id = ${ownerId}
-      AND puzzle_id = ${puzzleId}
-      AND deleted_at IS NULL
-    ORDER BY activity_order ASC NULLS LAST, id ASC
-  `);
+  const rows = await readRecordedMoveRows(tx, ownerId, puzzleId);
   let playStart = -1;
   for (let index = 0; index < rows.length; index += 1) {
     if (rows[index]?.kind === PUZZLE_INTERACTION_KIND.started)
@@ -228,17 +264,30 @@ function assertAttemptLine(
   }
 }
 
+function readProfileRows(
+  tx: MutationDb,
+  profileId: string
+): Promise<ProfileSqlRow[]> {
+  return rememberRead(
+    tx,
+    `rate-puzzle:profile:${profileId}`,
+    () =>
+      tx.query(sql<ProfileSqlRow>`
+        SELECT rating, rating_deviation, volatility_micros
+        FROM chess_puzzle_profiles
+        WHERE id = ${profileId}
+          AND deleted_at IS NULL
+        LIMIT 1
+      `),
+    isArray<ProfileSqlRow>
+  );
+}
+
 async function readProfile(
   tx: MutationDb,
   profile: ProfileKey
 ): Promise<{ exists: boolean; state: PuzzleRatingState }> {
-  const rows = await tx.query(sql<ProfileSqlRow>`
-    SELECT rating, rating_deviation, volatility_micros
-    FROM chess_puzzle_profiles
-    WHERE id = ${profile.id}
-      AND deleted_at IS NULL
-    LIMIT 1
-  `);
+  const rows = await readProfileRows(tx, profile.id);
   const row = rows[0];
   return {
     exists: row !== undefined,
@@ -250,40 +299,67 @@ async function readProfile(
   };
 }
 
-async function alreadyRated(tx: MutationDb, eventId: string): Promise<boolean> {
-  const rows = await tx.query(sql<{ readonly id: string }>`
-    SELECT id
-    FROM chess_puzzle_rating_events
-    WHERE id = ${eventId}
-    LIMIT 1
-  `);
-  return rows.length > 0;
+function readRatedEventRows(
+  tx: MutationDb,
+  eventId: string
+): Promise<{ readonly id: string }[]> {
+  return rememberRead(
+    tx,
+    `rate-puzzle:rated:${eventId}`,
+    () =>
+      tx.query(sql<{ readonly id: string }>`
+        SELECT id
+        FROM chess_puzzle_rating_events
+        WHERE id = ${eventId}
+        LIMIT 1
+      `),
+    isArray<{ readonly id: string }>
+  );
 }
 
-async function recordOutcome(
+async function alreadyRated(tx: MutationDb, eventId: string): Promise<boolean> {
+  return (await readRatedEventRows(tx, eventId)).length > 0;
+}
+
+function readOutcomeRows(tx: MutationDb, id: string): Promise<OutcomeRow[]> {
+  return rememberRead(
+    tx,
+    `rate-puzzle:outcome:${id}`,
+    () =>
+      tx.query(sql<OutcomeRow>`
+        SELECT puzzle_id, kind FROM chess_puzzle_interactions WHERE id = ${id}
+      `),
+    isArray<OutcomeRow>
+  );
+}
+
+function assertOutcomeAvailable(
+  existing: OutcomeRow | undefined,
+  args: RatePuzzleAttemptArgs
+): boolean {
+  if (existing === undefined) return true;
+  if (existing.puzzle_id !== args.puzzleId || existing.kind !== args.outcome)
+    throw new MutationError(
+      'CHESS_ATTEMPT_ALREADY_FINISHED',
+      'The attempt already has its first result.'
+    );
+  return false;
+}
+
+function insertOutcomeInteraction(
   tx: MutationDb,
   args: RatePuzzleAttemptArgs,
   puzzleRating: number,
   at: string
-): Promise<void> {
+): Promise<unknown> {
   const id = `${args.ownerId}|${args.attemptKey}`;
-  const rows = await tx.query(sql<{ puzzle_id: string; kind: string }>`
-    SELECT puzzle_id, kind FROM chess_puzzle_interactions WHERE id = ${id}
-  `);
-  if (rows[0] !== undefined) {
-    if (rows[0].puzzle_id !== args.puzzleId || rows[0].kind !== args.outcome)
-      throw new MutationError(
-        'CHESS_ATTEMPT_ALREADY_FINISHED',
-        'The attempt already has its first result.'
-      );
-    return;
-  }
-  await tx.run(sql`
+  return tx.run(sql`
     INSERT INTO chess_puzzle_interactions (
       id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, "at", activity_order
     ) VALUES (
       ${id}, ${args.ownerId}, ${args.puzzleId}, ${puzzleRating},
-      ${args.outcome}, ${args.solveIdx}, ${at}, ${await nextPuzzleInteractionActivity(tx, args.ownerId)}
+      ${args.outcome}, ${args.solveIdx}, ${at},
+      (SELECT COALESCE(MAX(activity_order), 0) + 1 FROM chess_puzzle_interactions WHERE owner_id = ${args.ownerId})
     ) ON CONFLICT (id) DO NOTHING
   `);
 }
@@ -364,39 +440,62 @@ function isPuzzleAttemptScoreValid(
   return args.scorePermille === 0;
 }
 
-async function applyNewRating(
+function queueRatingWrites(
   tx: MutationDb,
   args: RatePuzzleAttemptArgs,
-  catalogue: CatalogueLine,
-  at: string
-): Promise<void> {
+  context: {
+    readonly catalogue: CatalogueLine;
+    readonly profile: {
+      readonly exists: boolean;
+      readonly state: PuzzleRatingState;
+    };
+    readonly at: string;
+  }
+): Promise<unknown>[] {
+  const { catalogue, profile, at } = context;
   const key: ProfileKey = {
     id: puzzleOwnerKey(puzzleNamespaceOf(args.puzzleId), args.ownerId),
     ownerId: args.ownerId,
   };
-  const profile = await readProfile(tx, key);
   const after = applyPuzzleAttemptRating({
     player: profile.state,
     puzzleRating: catalogue.rating,
     puzzleRatingDeviation: catalogue.ratingDeviation,
     scorePermille: args.scorePermille,
   });
-  await insertRatingEvent(tx, args, catalogue.rating, {
-    before: profile.state,
-    after,
-    at,
-  });
-  await writeProfile(tx, key, {
-    state: after,
-    before: profile.state,
-    at,
-    exists: profile.exists,
-  });
+  return [
+    insertRatingEvent(tx, args, catalogue.rating, {
+      before: profile.state,
+      after,
+      at,
+    }),
+    writeProfile(tx, key, {
+      state: after,
+      before: profile.state,
+      at,
+      exists: profile.exists,
+    }),
+  ];
+}
+
+function readRateAttemptAhead(tx: MutationDb, args: RatePuzzleAttemptArgs) {
+  const eventId = puzzleRatingEventId(args.ownerId, args.puzzleId);
+  const profileId = puzzleOwnerKey(
+    puzzleNamespaceOf(args.puzzleId),
+    args.ownerId
+  );
+  void readCatalogueRows(tx, args.puzzleId);
+  void readRatedEventRows(tx, eventId);
+  void readRecordedMoveRows(tx, args.ownerId, args.puzzleId);
+  void readOutcomeRows(tx, `${args.ownerId}|${args.attemptKey}`);
+  void readProfileRows(tx, profileId);
 }
 
 export const ratePuzzleAttemptMutation = defineMutation({
   name: 'ratePuzzleAttempt',
+  sealsAtWrite: true,
   args: ratePuzzleAttemptArgs,
+  readAhead: readRateAttemptAhead,
   async run({ tx, env }, args) {
     if (args.ownerId !== env.actorId) {
       throw new MutationError(
@@ -410,25 +509,42 @@ export const ratePuzzleAttemptMutation = defineMutation({
         'A puzzle attempt scores 0, 500 or 1000 permille.'
       );
     }
-    const catalogue = await readCatalogue(tx, args.puzzleId, env);
     const eventId = puzzleRatingEventId(args.ownerId, args.puzzleId);
-    const rated = await alreadyRated(tx, eventId);
+    const key: ProfileKey = {
+      id: puzzleOwnerKey(puzzleNamespaceOf(args.puzzleId), args.ownerId),
+      ownerId: args.ownerId,
+    };
+    const chargedP = requireChargedInMutation(
+      { tx, env },
+      {
+        quota: ACTION.puzzleRatedSolve,
+        keyPrefix: ratedStartKeyPrefix(args.puzzleId),
+      }
+    );
+    void chargedP.catch(() => undefined);
+    const [catalogue, rated, recorded, outcomeRows, profile] =
+      await Promise.all([
+        readCatalogue(tx, args.puzzleId, env),
+        alreadyRated(tx, eventId),
+        recordedPlayerMoves(tx, args.ownerId, args.puzzleId),
+        readOutcomeRows(tx, `${args.ownerId}|${args.attemptKey}`),
+        readProfile(tx, key),
+      ]);
     if (!rated) {
-      assertAttemptLine(
-        args,
-        await recordedPlayerMoves(tx, args.ownerId, args.puzzleId),
-        catalogue
-      );
-      await requireChargedInMutation(
-        { tx, env },
-        {
-          quota: ACTION.puzzleRatedSolve,
-          keyPrefix: ratedStartKeyPrefix(args.puzzleId),
-        }
-      );
+      assertAttemptLine(args, recorded, catalogue);
+      await chargedP;
     }
+    const shouldInsertOutcome = assertOutcomeAvailable(outcomeRows[0], args);
     const at = env.now().toISOString();
-    await recordOutcome(tx, args, catalogue.rating, at);
-    if (!rated) await applyNewRating(tx, args, catalogue, at);
+    const writes: Promise<unknown>[] = [];
+    if (shouldInsertOutcome) {
+      writes.push(insertOutcomeInteraction(tx, args, catalogue.rating, at));
+    }
+    if (!rated) {
+      writes.push(...queueRatingWrites(tx, args, { catalogue, profile, at }));
+    }
+    if (writes.length === 0) return;
+    const pending = Promise.all(writes);
+    await (rated || !profile.exists ? finishWriteWave(tx, pending) : pending);
   },
 });

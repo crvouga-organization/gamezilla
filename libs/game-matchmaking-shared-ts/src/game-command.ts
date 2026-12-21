@@ -18,11 +18,13 @@ import {
   multiplayerSpaceControl,
   requireMultiplayerDeviceControl,
 } from './multiplayer-device-control';
+import { multiplayerPeople } from './multiplayer-roster';
 import { readMultiplayerSetups } from './multiplayer-setup';
 import {
   requireMultiplayerParticipant,
   requireMultiplayerParticipantGame,
 } from './multiplayer-space-access';
+import { prefetchMultiplayerTopics } from './multiplayer-topics';
 
 export const gameCommandArgs = z.object({
   spaceId: z.string().min(1),
@@ -176,5 +178,6 @@ export async function runGameCommand(
       args.gameId,
       args.kind
     ),
+    prefetchMultiplayerTopics(ctx.tx, multiplayerPeople(stored)),
   ]);
 }

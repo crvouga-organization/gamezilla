@@ -4,8 +4,14 @@ import {
 } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import {
+  defineMutation,
+  rememberRead,
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
+import {
+  type MutationDb,
+  MutationError,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 import * as z from 'zod';
 import { recordAttemptCompletion } from './attempt-completion';
@@ -28,10 +34,10 @@ type AttemptWithSourceRow = ContentAttempt & {
 };
 
 function readAttemptWithSource(
-  ctx: ContentMutationCtx,
+  tx: MutationDb,
   attemptId: string
 ): Promise<AttemptWithSourceRow[]> {
-  return ctx.tx.query(sql<AttemptWithSourceRow>`
+  return tx.query(sql<AttemptWithSourceRow>`
     SELECT a.id, a.owner_id, a.puzzle_id, a.source_id, a.game_id, a.mode,
            a.pack_revision_id, a.current_position_id, a.activity_order,
            a.rules_version, a.deleted_at, a.updated_at,
@@ -44,6 +50,34 @@ function readAttemptWithSource(
         ON a.mode <> 'playtest' AND r.id = a.source_id AND r.deleted_at IS NULL
      WHERE a.id = ${attemptId} AND a.deleted_at IS NULL
   `);
+}
+
+function readPositionPair(
+  tx: MutationDb,
+  parentId: string,
+  positionId: string
+): Promise<AttemptPosition[]> {
+  return tx.query(
+    sql<AttemptPosition>`SELECT * FROM puzzle_content_positions WHERE id IN (${parentId}, ${positionId})`
+  );
+}
+
+function isAttemptWithSourceRows(
+  value: unknown
+): value is AttemptWithSourceRow[] {
+  return Array.isArray(value);
+}
+
+function isAttemptPositionRows(value: unknown): value is AttemptPosition[] {
+  return Array.isArray(value);
+}
+
+function attemptSourceKey(attemptId: string): string {
+  return `puzzle-attempt-with-source:${attemptId}`;
+}
+
+function positionPairKey(parentId: string, positionId: string): string {
+  return `puzzle-attempt-positions:${parentId}:${positionId}`;
 }
 
 function resolveAttemptDefinition(
@@ -77,10 +111,18 @@ async function loadChangeAttemptInputs(
   }
 ) {
   const [attemptRows, permissions, positionRows] = await Promise.all([
-    readAttemptWithSource(ctx, args.attemptId),
+    rememberRead(
+      ctx.tx,
+      attemptSourceKey(args.attemptId),
+      () => readAttemptWithSource(ctx.tx, args.attemptId),
+      isAttemptWithSourceRows
+    ),
     readMutationPermissionSnapshot(ctx),
-    ctx.tx.query(
-      sql<AttemptPosition>`SELECT * FROM puzzle_content_positions WHERE id IN (${args.parentId}, ${args.positionId})`
+    rememberRead(
+      ctx.tx,
+      positionPairKey(args.parentId, args.positionId),
+      () => readPositionPair(ctx.tx, args.parentId, args.positionId),
+      isAttemptPositionRows
     ),
   ]);
   const attempt = attemptRows[0] ?? null;
@@ -119,20 +161,42 @@ async function loadChangeAttemptInputs(
   };
 }
 
+const changeAttemptArgs = z
+  .object({
+    attemptId: contentId,
+    parentId: contentId,
+    positionId: contentId,
+    command: attemptCommandSchema,
+  })
+  .strict();
+
+function readChangeAttemptAhead(
+  tx: MutationDb,
+  args: z.infer<typeof changeAttemptArgs>
+): void {
+  void rememberRead(
+    tx,
+    attemptSourceKey(args.attemptId),
+    () => readAttemptWithSource(tx, args.attemptId),
+    isAttemptWithSourceRows
+  );
+  void rememberRead(
+    tx,
+    positionPairKey(args.parentId, args.positionId),
+    () => readPositionPair(tx, args.parentId, args.positionId),
+    isAttemptPositionRows
+  );
+}
+
 export const changePuzzleAttemptMutation = (
   puzzleContents: PuzzleContentCatalog
 ) =>
   defineMutation({
     name: 'changePuzzleAttempt',
+    sealsAtWrite: true,
     retainRowsOnRejection: true,
-    args: z
-      .object({
-        attemptId: contentId,
-        parentId: contentId,
-        positionId: contentId,
-        command: attemptCommandSchema,
-      })
-      .strict(),
+    args: changeAttemptArgs,
+    readAhead: readChangeAttemptAhead,
     async run(baseCtx, args) {
       const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
       const { attempt, definition, parent, history, existingPosition } =
