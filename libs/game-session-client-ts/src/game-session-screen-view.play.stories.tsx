@@ -415,6 +415,22 @@ export const ResignAsked: Story = {
   },
 };
 
+/** Resigning did not go through: the dialog stays, says so and can try again. */
+export const ResignFailed: Story = {
+  args: { onChoose: fn(() => Promise.reject(new Error('offline'))) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await canvas.findByTestId('game-session-resign'));
+    await userEvent.click(
+      await canvas.findByTestId('game-session-resign-confirm')
+    );
+    await expect(
+      await canvas.findByText("Couldn't resign the game")
+    ).toBeVisible();
+    await expect(canvas.queryByText('offline')).toBeNull();
+  },
+};
+
 /**
  * The viewer offered a draw: the status line says it waits for an answer,
  * and play goes on meanwhile.
