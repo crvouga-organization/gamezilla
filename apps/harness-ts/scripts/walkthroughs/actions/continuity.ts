@@ -136,7 +136,6 @@ async function queueReturn(d: Director) {
     }
   );
 }
-
 continuity.push({
   spec: journey({
     id: 'seat-race',
@@ -379,6 +378,8 @@ async function departedRematch(d: Director, a: Player, b: Player) {
       await b.hit(H.spaceLeave, H.spaceLeaveConfirm, H.spaceMutationDismiss);
       await b.see(H.spaceJoin);
       await presence(a, 1);
+      await a.hit(H.spaceMembersClose, H.spaceActivityButton);
+      await a.see(H.spaceActivityList, b.handle + ' left');
     }
   );
   await d.step(
@@ -386,7 +387,7 @@ async function departedRematch(d: Director, a: Player, b: Player) {
     'Request a rematch',
     'Alice switches to Black, White is open, and neither a prior move nor an invitation carries over',
     async () => {
-      await a.hit(H.spaceMembersClose, 'game-session-rematch');
+      await a.hit(H.spaceActivityClose, 'game-session-rematch');
       await a.see('game-session-white-person', 'Open seat');
       await a.see('game-session-black-person', a.handle);
       await a.absent('game-session-white-invited');
