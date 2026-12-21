@@ -81,6 +81,30 @@ function MenuSectionRows(
   );
 }
 
+type MenuSectionSlot = ReturnType<typeof createScreenSlot>;
+
+function MenuSectionHead(props: {
+  readonly title: MenuSectionSlot;
+  readonly description: MenuSectionSlot;
+}): JSX.Element {
+  return (
+    <Show when={props.title.present() || props.description.present()}>
+      <div class="box gap-1">
+        <Show when={props.title.present()}>
+          <OutlineHeading class="text textSectionLabel line-clamp-1">
+            {props.title.content()}
+          </OutlineHeading>
+        </Show>
+        <Show when={props.description.present()}>
+          <p class={`text textCaption ${styles['sectionNote']}`}>
+            {props.description.content()}
+          </p>
+        </Show>
+      </div>
+    </Show>
+  );
+}
+
 export function MenuSection(props: MenuSectionProps): JSX.Element {
   const layout = useMenuSectionLayout();
   const title = createScreenSlot(() => props.title);
@@ -103,20 +127,7 @@ export function MenuSection(props: MenuSectionProps): JSX.Element {
           class="box gap-2"
           {...dataAttrs({ component: 'MenuSection', ...props.dataSet })}
         >
-          <Show when={title.present() || description.present()}>
-            <div class="box gap-1">
-              <Show when={title.present()}>
-                <OutlineHeading class="text textSectionLabel line-clamp-1">
-                  {title.content()}
-                </OutlineHeading>
-              </Show>
-              <Show when={description.present()}>
-                <p class={`text textCaption ${styles['sectionNote']}`}>
-                  {description.content()}
-                </p>
-              </Show>
-            </div>
-          </Show>
+          <MenuSectionHead title={title} description={description} />
           {rows()}
         </section>
       }
