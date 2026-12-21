@@ -288,7 +288,7 @@ async function commitLockedTx(
       tx,
       claims: [args.claim],
     });
-  });
+  }, 'serializable-pipelined-begin');
 }
 
 async function commitUnpreparedClaim(
@@ -420,12 +420,14 @@ type ClaimOutcome = {
   readonly afterCommit?: OutboxAfterCommit;
 };
 
-function buildDeliveryContext(
-  args: ProcessClaimsArgs,
-  consumer: OutboxConsumerDef,
-  event: PendingEventRow,
-  claim: ClaimRow
-) {
+function buildDeliveryContext(input: {
+  readonly args: ProcessClaimsArgs;
+  readonly consumer: OutboxConsumerDef;
+  readonly event: PendingEventRow;
+  readonly claim: ClaimRow;
+  readonly pipelineCommit: boolean;
+}) {
+  const { args, consumer, event, claim, pipelineCommit } = input;
   const { deps, tx, log, preparedHandler } = args;
   const wrappedTx =
     deps.wrapConsumerTx === undefined ? tx : deps.wrapConsumerTx(tx, consumer);
@@ -441,13 +443,15 @@ function buildDeliveryContext(
     event,
     claim,
     log,
+    ...(pipelineCommit ? { pipelineCommit: true } : {}),
     ...(preparedHandler === undefined ? {} : { preparedHandler }),
   };
 }
 
 async function processSingleClaim(
   args: ProcessClaimsArgs,
-  claim: ClaimRow
+  claim: ClaimRow,
+  pipelineCommit: boolean
 ): Promise<ClaimOutcome> {
   const { deps, tx, log } = args;
   const consumer = deps.registry.get(claim.consumer_id);
@@ -469,7 +473,7 @@ async function processSingleClaim(
     return { processed: 1, exhausted: 0, notifyUserIds: [] };
   }
   const result = await observeDelivery(
-    buildDeliveryContext(args, consumer, event, claim),
+    buildDeliveryContext({ args, consumer, event, claim, pipelineCommit }),
     deps.observeDelivery
   );
   if (result.ok) {
@@ -490,8 +494,9 @@ async function processClaims(
 ): Promise<{ processed: number; exhausted: number }> {
   let count = 0;
   let exhausted = 0;
-  for (const claim of args.claims) {
-    const outcome = await processSingleClaim(args, claim);
+  const lastIndex = args.claims.length - 1;
+  for (const [index, claim] of args.claims.entries()) {
+    const outcome = await processSingleClaim(args, claim, index === lastIndex);
     count += outcome.processed;
     exhausted += outcome.exhausted;
     addNotifyUserIds(args.notifyUserIds, outcome.notifyUserIds);
