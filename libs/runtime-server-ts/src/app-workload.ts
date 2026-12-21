@@ -18,6 +18,7 @@ function unavailable(): never {
 
 const rooms: RoomServicePort = {
   read: unavailable,
+  hasAuthority: unavailable,
   setAvailability: unavailable,
   send: unavailable,
   disconnect: unavailable,

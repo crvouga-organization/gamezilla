@@ -8,6 +8,7 @@ export type RoomServiceReceipt =
 
 export type RoomServicePort = {
   read(topic: string): Promise<RoomState>;
+  hasAuthority(topic: string): Promise<boolean>;
   setAvailability(topic: string, available: boolean): Promise<void>;
   send(
     topic: string,

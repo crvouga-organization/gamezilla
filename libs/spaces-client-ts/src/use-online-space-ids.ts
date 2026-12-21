@@ -1,0 +1,121 @@
+import {
+  ONLINE_SPACE_HOSTS_LIMIT,
+  type OnlineSpaceHostsResult,
+  onlineSpaceHosts,
+} from '@libs/spaces-shared-ts/online-space-hosts-query';
+import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
+import {
+  type QueryRegion,
+  queryRegion,
+} from '@pkgs/sync-engine-client-ts/query-region';
+import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from 'solid-js';
+
+export type OnlineSpaceIdsRead = {
+  readonly onlineIds: Accessor<ReadonlySet<string>>;
+  readonly isLoading: Accessor<boolean>;
+};
+
+const EMPTY_SET: ReadonlySet<string> = new Set();
+
+function sameList(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+function isRegionPending(
+  current: QueryRegion<OnlineSpaceHostsResult> | null
+): boolean {
+  if (current === null) return false;
+  return (
+    current.kind === 'reading' ||
+    (current.kind === 'not_downloaded' && current.sync === 'downloading')
+  );
+}
+
+function resolveOnlineIds(args: {
+  readonly ids: readonly string[];
+  readonly online: boolean;
+  readonly current: QueryRegion<OnlineSpaceHostsResult> | null;
+  readonly pending: boolean;
+  readonly settled: boolean;
+  readonly previous: ReadonlySet<string>;
+}): ReadonlySet<string> {
+  if (args.ids.length === 0 || !args.online || args.current === null)
+    return EMPTY_SET;
+  if (args.current.kind === 'ready')
+    return new Set(args.current.values.spaceIds);
+  if (!args.pending || !args.settled) return EMPTY_SET;
+  const kept = new Set<string>();
+  for (const id of args.ids) {
+    if (args.previous.has(id)) kept.add(id);
+  }
+  return kept;
+}
+
+export function useOnlineSpaceIds(
+  candidateIds: Accessor<readonly string[]>,
+  sourcesLoading: Accessor<boolean>
+): OnlineSpaceIdsRead {
+  const engine = useSyncEngine();
+  const normalizedIds = createMemo(
+    () =>
+      [...new Set(candidateIds().filter((id) => id.length > 0))]
+        .sort()
+        .slice(0, ONLINE_SPACE_HOSTS_LIMIT),
+    { equals: sameList }
+  );
+  const hasCandidates = createMemo(() => normalizedIds().length > 0);
+  const queryAccessor = createMemo(() =>
+    hasCandidates()
+      ? createQuery(onlineSpaceHosts, () => ({ spaceIds: normalizedIds() }))
+      : null
+  );
+  const region = createMemo(() => {
+    const query = queryAccessor();
+    return query === null ? null : queryRegion(query(), (val) => val);
+  });
+  const pendingNow = createMemo(() => isRegionPending(region()));
+  const [settled, setSettled] = createSignal(false);
+  const [lastKnown, setLastKnown] =
+    createSignal<ReadonlySet<string>>(EMPTY_SET);
+
+  createEffect(
+    () => ({
+      current: region(),
+      pending: pendingNow(),
+      sources: sourcesLoading(),
+    }),
+    ({ current, pending, sources }) => {
+      if (current?.kind === 'ready') {
+        if (!sources) setSettled(true);
+        setLastKnown(new Set(current.values.spaceIds));
+        return;
+      }
+      if (!pending) {
+        if (!sources) setSettled(true);
+        setLastKnown(EMPTY_SET);
+      }
+    }
+  );
+
+  const onlineIds = createMemo(() =>
+    resolveOnlineIds({
+      ids: normalizedIds(),
+      online: engine.status().online,
+      current: region(),
+      pending: pendingNow(),
+      settled: settled(),
+      previous: lastKnown(),
+    })
+  );
+
+  return {
+    onlineIds,
+    isLoading: createMemo(() => pendingNow() && !settled()),
+  };
+}

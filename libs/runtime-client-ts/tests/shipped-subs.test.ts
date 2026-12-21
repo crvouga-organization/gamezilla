@@ -129,6 +129,7 @@ const QUERY_NAMES = [
   'notificationsActive',
   'observatory.liveSession',
   'observatory.onlineNow',
+  'onlineSpaceHosts',
   'openSpaceSessions',
   'ownAccountDevices',
   'ownAccountPrivacy',

@@ -6,6 +6,7 @@ import type { DurableObjectInstanceState } from '@pkgs/room-adapter-durable-obje
 import {
   disconnectServiceIdentity,
   handleRoomServiceBody,
+  isAuthorityServiceRequest,
   parseRoomServiceRequest,
 } from '@pkgs/room-root-server-ts/handle-room-service';
 import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
@@ -25,6 +26,7 @@ type RoomServiceFetchDeps<S extends RoomState> = {
   >;
   readonly wsMeta: WeakMap<WebSocket, WsMeta<string>>;
   readonly serviceIdentity: string;
+  readonly hasAuthorityGrants: (grants: readonly string[]) => boolean;
   readonly ensureRestored: () => Promise<void>;
   readonly getOrCreateServer: (
     topic: string,
@@ -40,6 +42,18 @@ function hasMatchingSocket(
   for (const socket of ctx.getWebSockets(String(moduleName))) {
     if (identity === null) return true;
     if (readRoomSocketAttachment(socket)?.identityRaw === identity) return true;
+  }
+  return false;
+}
+
+function hasMatchingAuthoritySocket(
+  ctx: DurableObjectInstanceState,
+  moduleName: RoomModuleName,
+  hasAuthorityGrants: (grants: readonly string[]) => boolean
+): boolean {
+  for (const socket of ctx.getWebSockets(String(moduleName))) {
+    const attached = readRoomSocketAttachment(socket);
+    if (attached !== null && hasAuthorityGrants(attached.grants)) return true;
   }
   return false;
 }
@@ -73,6 +87,18 @@ export async function handleDoRoomServiceFetch<S extends RoomState>(
 ): Promise<Response> {
   const parsed = await parseRoomServiceRequest(request);
   if (!parsed.ok) return parsed.response;
+  if (isAuthorityServiceRequest(parsed.body)) {
+    const server = deps.servers.get(moduleName);
+    if (server !== undefined)
+      return Response.json({ authority: server.hasAuthority() });
+    return Response.json({
+      authority: hasMatchingAuthoritySocket(
+        deps.ctx,
+        moduleName,
+        deps.hasAuthorityGrants
+      ),
+    });
+  }
   const disconnect = disconnectServiceIdentity(parsed.body);
   if (disconnect !== null) {
     if (!disconnect.valid) return new Response(null, { status: 400 });

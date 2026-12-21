@@ -34,6 +34,7 @@ const roomsNotUsed = async (): Promise<never> => {
 };
 const NO_ROOMS: RoomServicePort = {
   read: roomsNotUsed,
+  hasAuthority: roomsNotUsed,
   setAvailability: roomsNotUsed,
   send: roomsNotUsed,
   disconnect: roomsNotUsed,

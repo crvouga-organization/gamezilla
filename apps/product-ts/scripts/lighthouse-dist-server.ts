@@ -152,6 +152,7 @@ function staticDistRoute(path: string): Reply | null {
 }
 
 const RESULT_QUERY_DEFAULTS: Readonly<Record<string, unknown>> = {
+  onlineSpaceHosts: { spaceIds: [] },
   recommendedSpaces: { spaces: [] },
   recommendedFriends: { recommendations: [] },
   billingSummary: { membership: null, confirmedBy: 'provider' },

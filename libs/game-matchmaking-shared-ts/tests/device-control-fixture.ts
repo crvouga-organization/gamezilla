@@ -75,6 +75,7 @@ export async function deviceControlFixture() {
       return SpaceDeviceControlAttr.controls({ [identity.actorId]: control });
     },
     send: async () => ({ ok: true, state: {} }),
+    hasAuthority: async () => false,
     setAvailability: async () => {},
     disconnect: async () => {},
     sendAndDisconnect: async () => ({ ok: true, state: {} }),

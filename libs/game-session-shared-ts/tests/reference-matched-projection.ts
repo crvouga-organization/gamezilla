@@ -32,6 +32,7 @@ function projectionRoomService(rig: ProjectionRig): RoomServicePort {
       }),
     setAvailability: (_topic, available) =>
       rig.server.setAvailability(available),
+    hasAuthority: async () => rig.server.hasAuthority(),
     disconnect: async (_topic, identity) =>
       rig.server.disconnectActor(identity),
     sendAndDisconnect: async (_topic, id, payload, identity) => {
