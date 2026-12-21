@@ -1,6 +1,6 @@
 import { resolveSessionReplayAuth } from '@libs/app-root-shared-ts/query-auth';
+import { prefetchSignedInAccountSubscriptions } from '@libs/auth-server-ts/prefetch-account-subscriptions';
 import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
-import { prefetchSignedInAccountSubscriptions } from '@libs/permissions-shared-ts/prefetch-account-subscriptions';
 import {
   readAccessConfig,
   rememberSignedInAccountSubscriptions,
