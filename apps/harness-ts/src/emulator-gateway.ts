@@ -23,12 +23,60 @@ export type EmulatorGateway = {
   dispose(): void;
 };
 
-function isEmulatorRequest(data: unknown): data is EmulatorRequest {
+function isHttpToken(value: unknown): value is string {
+  return typeof value === 'string' && /^[!#$%&'*+.^_`|~0-9a-z-]+$/i.test(value);
+}
+
+function isHeader(entry: unknown): entry is readonly [string, string] {
+  return (
+    Array.isArray(entry) &&
+    entry.length === 2 &&
+    isHttpToken(entry[0]) &&
+    typeof entry[1] === 'string' &&
+    !entry[1].includes('\0') &&
+    !/[\r\n]/.test(entry[1])
+  );
+}
+
+function hasHeaders(data: object): boolean {
+  if (!('headers' in data) || !Array.isArray(data.headers)) return false;
+  for (const header of data.headers) if (!isHeader(header)) return false;
+  return true;
+}
+
+function hasDestination(data: object): boolean {
+  return (
+    'page' in data &&
+    typeof data.page === 'string' &&
+    data.page.length > 0 &&
+    'emulator' in data &&
+    typeof data.emulator === 'string' &&
+    data.emulator.length > 0
+  );
+}
+
+function hasRequestFields(data: object): boolean {
+  return (
+    'method' in data &&
+    isHttpToken(data.method) &&
+    'path' in data &&
+    typeof data.path === 'string' &&
+    data.path.startsWith('/') &&
+    'body' in data &&
+    (data.body === null ||
+      (data.body instanceof ArrayBuffer && !/^(get|head)$/i.test(data.method)))
+  );
+}
+
+export function isEmulatorRequest(data: unknown): data is EmulatorRequest {
   return (
     typeof data === 'object' &&
     data !== null &&
     'type' in data &&
-    data.type === 'harness-emulator-request'
+    data.type === 'harness-emulator-request' &&
+    hasDestination(data) &&
+    hasRequestFields(data) &&
+    hasHeaders(data)
   );
 }
 
@@ -53,7 +101,10 @@ export function openEmulatorGateway(
         `${emulator.origin}${request.path}`,
         {
           method: request.method,
-          headers: request.headers.map(([name, value]) => [name, value]),
+          headers: request.headers.map(([name, value]): [string, string] => [
+            name,
+            value,
+          ]),
           ...(request.body === null ? {} : { body: request.body }),
         }
       );

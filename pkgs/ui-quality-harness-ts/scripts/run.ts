@@ -5,8 +5,8 @@ import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { resolvePresetConfig } from '@pkgs/ui-quality-shared-ts/presets';
 import type { PresetMode } from '@pkgs/ui-quality-shared-ts/types';
-import type { UiClipScope } from '../src/scoring';
-import { prepareManifest } from './prepare';
+import { readPrepared, scenarioInventory } from './ci-size';
+import { prepareManifest, storyScope } from './prepare';
 import { generateUiQualityReport } from './report-cli';
 import { runUiQualityShard } from './shard';
 import {
@@ -88,10 +88,7 @@ const modelDir = resolve(values['model-dir']);
 const manifestPath = resolve(outDir, 'manifest.json');
 const shardsDir = resolve(outDir, 'local-shards');
 const reportDir = resolve(outDir, 'report');
-const scope: UiClipScope =
-  values.scope === 'all' || values.scope === 'screens'
-    ? values.scope
-    : presetConfig.scope;
+const scope = storyScope(values.scope ?? presetConfig.scope);
 const limit = values.limit ? Number(values.limit) : undefined;
 const thumbnails = values.thumbnails
   ? Number(values.thumbnails)
@@ -128,6 +125,10 @@ const saveScreenshotsDir = values['save-screenshots']
   ? resolve(values['save-screenshots'])
   : undefined;
 
+const expectedInventory = scenarioInventory(
+  readPrepared(manifestPath),
+  manifest.scenarios
+);
 const shard = await runUiQualityShard({
   manifestPath,
   storybookDir,
@@ -147,6 +148,7 @@ process.stdout.write(
 );
 
 const baseSummary = generateUiQualityReport({
+  expectedInventory,
   shardsDir,
   outDir: reportDir,
   regressionThreshold: presetConfig.regressionThreshold,
@@ -181,6 +183,7 @@ async function attachOptionalVlmCritiques() {
     `Stage 3 VLM critique completed for ${String(vlm.critiques.size)} screens\n`
   );
   return generateUiQualityReport({
+    expectedInventory,
     shardsDir,
     outDir: reportDir,
     regressionThreshold: presetConfig.regressionThreshold,

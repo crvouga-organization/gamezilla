@@ -176,8 +176,12 @@ function liveRaceRoomSetup(
 }
 
 type LiveSetup = ReturnType<typeof liveRaceRoomSetup>;
+type ReadSource = (
+  topic: string,
+  states: ReadonlyMap<string, RoomState>
+) => Promise<RoomState>;
 
-async function startLiveServer(setup: LiveSetup) {
+async function startLiveServer(setup: LiveSetup, readSource?: ReadSource) {
   const { time, topic, module, storage, errors, nextId, definition } = setup;
   const schedules = createTimerScheduleStack({
     ...time,
@@ -188,7 +192,10 @@ async function startLiveServer(setup: LiveSetup) {
     topic,
     module,
     storage,
-    readRoom: async (sourceTopic) => setup.sourceStates.get(sourceTopic) ?? {},
+    readRoom: async (sourceTopic) =>
+      readSource === undefined
+        ? (setup.sourceStates.get(sourceTopic) ?? {})
+        : readSource(sourceTopic, setup.sourceStates),
     ...time,
     authorize: createSpaceRoomAuthorizer([definition]),
     effectHandlers: [schedules.handler],
@@ -333,10 +340,14 @@ export async function liveSessionRoom(
   local: boolean | 'players' = false,
   definition: GameRegistration = continuousRaceGame,
   matched = false,
-  restored?: { readonly storage: InMemoryRoomStorage; readonly at: number }
+  restored?: {
+    readonly storage: InMemoryRoomStorage;
+    readonly at: number;
+    readonly readSource?: ReadSource;
+  }
 ) {
   const setup = liveRaceRoomSetup(local, definition, matched, restored);
-  const live = await startLiveServer(setup);
+  const live = await startLiveServer(setup, restored?.readSource);
   const { server, schedules } = live;
   const devices = connectDevices(setup, live);
   return {

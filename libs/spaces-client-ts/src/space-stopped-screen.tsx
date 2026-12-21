@@ -1,14 +1,10 @@
-import {
-  createSpaceFeed,
-  type SpaceFeedItem,
-} from '@libs/spaces-shared-ts/space-feed';
+import type { SpaceFeedItem } from '@libs/spaces-shared-ts/space-feed';
 import { useReturn } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
-import { createMemo } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
-import { useOptionalSpaceModule } from './space-module-context';
 import { SpaceStoppedScreenView } from './space-stopped-screen-view';
 import { useSpaceDisplayTitle } from './use-space-display-title';
+import { useSpaceFeed } from './use-space-feed';
 import { useSpaceFeedWords } from './use-space-feed-words';
 import { useSpaceHostMembershipDisplay } from './use-space-host-membership-display';
 import { useSpacePerson } from './use-space-people';
@@ -40,10 +36,7 @@ export function SpaceStoppedScreen(
     const id = host()?.profileId;
     return id !== undefined && id.length > 0 ? id : null;
   });
-  const log = useStoredSpaceLog(props.spaceId);
-  const module = useOptionalSpaceModule();
-  const feed = createMemo(() => createSpaceFeed(module?.feedProjectors));
-  const items = createMemo(() => feed()(log()));
+  const items = useSpaceFeed(useStoredSpaceLog(props.spaceId));
   const describe = useSpaceFeedWords(items);
   const games = useGamesRegistry();
   const lastGame = (): string | null => {

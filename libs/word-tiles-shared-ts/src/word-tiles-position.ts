@@ -131,6 +131,26 @@ function isBoard(board: string, ruleset: string): boolean {
   return /^[.A-Za-z]+$/.test(board) && board.length === sizeFor(ruleset) ** 2;
 }
 
+function consistentEnding(counters: Counters, ending: WordTilesEnding | null) {
+  const { bag, racks, turn, scoreless } = counters;
+  if (ending === 'out')
+    return (
+      bag === 0 && racks.every((size, seat) => (size === 0) === (seat === turn))
+    );
+  if (racks.includes(0)) return false;
+  return (
+    (ending === 'scoreless') === (scoreless === RULESET.scorelessTurnLimit)
+  );
+}
+
+function validSetup(ruleset: string, lexicon: string, board: string) {
+  return (
+    layoutValid(ruleset) &&
+    dictionaryKey(ruleset) === lexicon &&
+    isBoard(board, ruleset)
+  );
+}
+
 export function decodePosition(text: string): WordTilesPosition | null {
   const parts = text.split('|');
   if (![10, 11].includes(parts.length)) return null;
@@ -149,12 +169,15 @@ export function decodePosition(text: string): WordTilesPosition | null {
   ] = parts;
   const seats = SEATS_BY_MODE.get(mode);
   const ended = ENDINGS.get(end);
-  if (seats === undefined || !layoutValid(ruleset) || ended === undefined)
-    return null;
-  if (dictionaryKey(ruleset) !== lexicon || !isBoard(board, ruleset))
-    return null;
+  if (seats === undefined || ended === undefined) return null;
+  if (!validSetup(ruleset, lexicon, board)) return null;
   const counters = decodeCounters(seats, { scores, racks, bag, turn, run });
-  if (counters === null || !validPending(pending, ruleset, ended)) return null;
+  if (
+    counters === null ||
+    !validPending(pending, ruleset, ended) ||
+    !consistentEnding(counters, ended)
+  )
+    return null;
   return {
     seats,
     ruleset,

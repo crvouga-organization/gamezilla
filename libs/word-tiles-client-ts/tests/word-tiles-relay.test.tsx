@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import type { LexiconState } from '@libs/word-tiles-client-ts/use-word-tiles-lexicon';
 import { WordTilesPuzzlePlayerView } from '@libs/word-tiles-client-ts/word-tiles-puzzle-player-view';
 import {
   DEFAULT_LEXICON_KEY,
@@ -7,6 +8,7 @@ import {
 import {
   decodePuzzle,
   encodePuzzle,
+  rackTileIds,
   wordTilesPuzzleContent,
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
 import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
@@ -16,7 +18,7 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
-import { fireEvent } from '@solidjs/testing-library';
+import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 async function resume(target: number) {
@@ -25,10 +27,21 @@ async function resume(target: number) {
   const read = decodePuzzle(puzzle?.definition ?? '');
   if (!read.valid || !puzzle) throw new Error('Missing opening relay');
   const definition = encodePuzzle({ ...read.value, target });
+  return renderRelay(
+    definition,
+    JSON.stringify({ v: 2, plays: puzzle.witness.slice(0, 2) }),
+    { status: 'ready', lexicon }
+  ).view;
+}
+
+function renderRelay(
+  definition: string,
+  initial: string,
+  loading: LexiconState
+) {
   const { clock, timers } = createHarnessClock();
-  const [state, setState] = createSignal(
-    JSON.stringify({ v: 2, plays: puzzle.witness.slice(0, 2) })
-  );
+  const [state, setState] = createSignal(initial);
+  const [status, setStatus] = createSignal(loading);
   const play = (action: string) => {
     const next = wordTilesPuzzleContent.rules.apply(
       definition,
@@ -38,15 +51,15 @@ async function resume(target: number) {
     if (!next.accepted) throw new Error(action);
     setState(next.state);
   };
-  return render(() => (
+  const view = render(() => (
     <ClockProvider clock={clock} timers={timers}>
       <IdProvider createId={() => 'relay'} random={() => 0.5}>
-        <TaskContext>
+        <TaskContext scope="content">
           <WordTilesPuzzlePlayerView
             definition={definition}
             state={state()}
             disabled={false}
-            lexicon={{ status: 'ready', lexicon }}
+            lexicon={status()}
             onAction={play}
             onRetryLexicon={() => undefined}
             onReturnToLibrary={() => undefined}
@@ -55,6 +68,7 @@ async function resume(target: number) {
       </IdProvider>
     </ClockProvider>
   ));
+  return { view, state, setStatus };
 }
 
 test('a resumed relay previews a win and shows the scoring history', async () => {
@@ -87,4 +101,41 @@ test('a short finish can rewind twice, restoring the earlier board and rack', as
   }
   expect(view.getByTestId('relay-score').textContent).toContain('10 / 30');
   expect(view.getByTestId('word-tiles-puzzle-rack-59')).toBeTruthy();
+});
+
+test('the opening relay keeps the rack visible while loading and enables scoring when the pinned list arrives', async () => {
+  const puzzle = wordTilesSeedPacks[0]?.puzzles[0];
+  if (!puzzle) throw new Error('Missing opening relay');
+  const start = wordTilesPuzzleContent.rules.initial(puzzle.definition);
+  if (!start.accepted)
+    throw new Error('The opening relay must start before loading');
+  const { view, state, setStatus } = renderRelay(
+    puzzle.definition,
+    start.state,
+    { status: 'loading' }
+  );
+  flush();
+  expect(screen.getByRole('status').textContent).toContain(
+    'Loading the word list'
+  );
+  expect(view.getByTestId('word-tiles-puzzle-rack')).toBeTruthy();
+  expect(view.queryByTestId('relay-score')).toBeNull();
+  fireEvent.click(view.getByTestId('word-tiles-puzzle-submit'));
+  expect(state()).toBe(start.state);
+  const lexicon = await loadLexicon(DEFAULT_LEXICON_KEY);
+  setStatus({ status: 'ready', lexicon });
+  flush();
+  expect(screen.queryByText(/Loading the word list/)).toBeNull();
+  expect(view.getByTestId('relay-score').textContent).toContain('Rack 1 of 3');
+  for (const [index, tile] of rackTileIds('CAT').entries()) {
+    fireEvent.click(view.getByTestId('word-tiles-puzzle-rack-' + tile));
+    fireEvent.click(
+      view.getByTestId('word-tiles-puzzle-cell-' + 'ghi'.charAt(index) + '8')
+    );
+  }
+  fireEvent.click(view.getByTestId('word-tiles-puzzle-submit'));
+  flush();
+  expect(view.getByTestId('relay-score').textContent).toContain(
+    'Rack 2 of 3 · 10 / 21'
+  );
 });

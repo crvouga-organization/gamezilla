@@ -126,7 +126,7 @@ function useVisitedNavigation(args: {
   const { shared, space, lead } = args;
   const lock = useContext(PlayLockContext);
   const session = useSpaceSessionStatus();
-  const blocked = () => session?.readOnly || lock?.held();
+  const blocked = () => untrack(() => session?.readOnly) || lock?.held();
   const [personal, setPersonal] = createSignal<string | null>(() => {
     shared.screen();
     space();
@@ -145,21 +145,21 @@ function useVisitedNavigation(args: {
   useRecordShownScreen(screen, args.game, space);
   const show = (next: string): void => {
     if (blocked()) return;
-    if (personal() === null) lead(next);
-    else setPersonal(next === shared.screen() ? null : next);
+    if (untrack(personal) === null) lead(next);
+    else setPersonal(next === untrack(shared.screen) ? null : next);
   };
   return {
     screen,
     show,
     showOwn: (next: string) => {
       if (blocked()) return;
-      if (args.canShow()) show(next);
-      else setPersonal(next === shared.screen() ? null : next);
+      if (untrack(args.canShow)) show(next);
+      else setPersonal(next === untrack(shared.screen) ? null : next);
     },
     showChoices: () => show(GAME_HOME_SCREEN),
     showHistory: (next) => {
       if (blocked()) return;
-      if (args.canShow()) show(next);
+      if (untrack(args.canShow)) show(next);
       else setPersonal(next);
     },
     showInRoom: (next: string) => {
@@ -169,7 +169,7 @@ function useVisitedNavigation(args: {
     },
     backFromBoard: (onlyHere: boolean) => {
       if (blocked()) return;
-      if (onlyHere || !args.canShow()) setPersonal(GAME_HOME_SCREEN);
+      if (onlyHere || !untrack(args.canShow)) setPersonal(GAME_HOME_SCREEN);
       else show(GAME_HOME_SCREEN);
     },
   };
@@ -192,8 +192,8 @@ export function GameScreenProvider(props: {
     shared,
     space,
     lead: (next) => {
-      if (next === shared.screen()) return;
-      if (canShow()) shared.show(next);
+      if (next === untrack(shared.screen)) return;
+      if (untrack(canShow)) shared.show(next);
       else setHostLeads(true);
     },
     canShow,
@@ -222,20 +222,20 @@ export function useSelectedSpaceGame() {
   return useSpaceRoomSelector(GamesRoomAttr.selected.from);
 }
 
-export function useOpenSpaceGameScreen(): (
-  game: string,
-  screen: string
-) => void {
+export function useOpenSpaceGameScreen(
+  intent: 'select' | 'restore' = 'select'
+): (game: string, screen: string) => void {
   const selected = useSelectedSpaceGame();
   const lock = useContext(PlayLockContext);
   const dispatch = useSpaceRoomDispatch();
   const navigation = useGameScreen();
   return (game, screen) => {
     if (lock?.held()) return;
-    if (selected() === game) {
+    if (untrack(selected) === game) {
       navigation.show(screen);
       return;
     }
+    if (intent === 'restore') return;
     dispatch(SelectGame({ game }));
     dispatch(ShowGameScreen({ screen }));
   };

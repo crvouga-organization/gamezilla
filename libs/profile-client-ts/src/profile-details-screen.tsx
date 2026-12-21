@@ -1,8 +1,10 @@
+import type { GeolocationPort } from '@libs/app-env-client-ts/client-env';
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
+import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { coordsToMicros } from '@libs/profile-shared-ts/social-types';
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal } from 'solid-js';
+import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import {
   type ProfileDetailsDraft,
   ProfileDetailsScreenView,
@@ -52,37 +54,13 @@ function draftToInput(d: ProfileDetailsDraft) {
   };
 }
 
-function useGeolocationCapture(
-  getTimezone: () => string,
-  patch: (p: Partial<ProfileDetailsDraft>) => void
+function useProfileDetailsDraft(
+  getGeolocation: () => GeolocationPort | undefined
 ) {
-  const env = useOptionalClientEnv();
-  const capture = async () => {
-    const geolocation = env?.geolocation;
-    if (geolocation === undefined) throw new Error('no geolocation');
-    const existingTz = getTimezone();
-    const coords = await geolocation.getCurrentPosition();
-    patch({
-      latMicros: coordsToMicros(coords.latitude),
-      lngMicros: coordsToMicros(coords.longitude),
-      timezone:
-        existingTz ||
-        dateTimeFormat(undefined).resolvedOptions().timeZone ||
-        '',
-    });
-  };
-  return { capture, supported: () => env?.geolocation !== undefined };
-}
-
-function useProfileDetailsDraft() {
-  const { details, saveDetails } = useOwnProfileDetails();
-  const [draft, setDraft] = createSignal<ProfileDetailsDraft>(EMPTY_DRAFT);
-  const [initialized, setInitialized] = createSignal(false);
-  const patch = (p: Partial<ProfileDetailsDraft>) =>
-    setDraft((prev) => ({ ...prev, ...p }));
-  const geo = useGeolocationCapture(() => draft().timezone, patch);
-
-  createEffect(details, (d) => {
+  const { details, saveDetails, isLoading } = useOwnProfileDetails();
+  const [edits, setEdits] = createSignal<Partial<ProfileDetailsDraft>>({});
+  const draft = createMemo(() => {
+    const d = details();
     const hasAny =
       d.city !== null ||
       d.region !== null ||
@@ -91,25 +69,68 @@ function useProfileDetailsDraft() {
       d.latitudeMicros !== null ||
       d.longitudeMicros !== null ||
       d.playStyle !== null;
-    if (initialized() || !hasAny) return;
-    setDraft(draftFromDetails(d));
-    setInitialized(true);
+    const local = edits();
+    return {
+      ...(hasAny || local.latMicros != null
+        ? draftFromDetails(d)
+        : EMPTY_DRAFT),
+      ...local,
+    };
   });
-
-  const save = () => saveDetails(draftToInput(draft()));
-
-  return { draft, patch, geo, save };
+  let captureId = 0;
+  onCleanup(() => {
+    captureId++;
+  });
+  const patch = (p: Partial<ProfileDetailsDraft>) => {
+    if ('latMicros' in p || 'lngMicros' in p) captureId++;
+    setEdits((prev) => ({ ...prev, ...p }));
+  };
+  const capture = async (): Promise<'handled' | undefined> => {
+    const geolocation = getGeolocation();
+    if (!geolocation) throw new Error('no geolocation');
+    const id = ++captureId;
+    try {
+      const coords = await geolocation.getCurrentPosition();
+      if (id !== captureId) return 'handled';
+      patch({
+        latMicros: coordsToMicros(coords.latitude),
+        lngMicros: coordsToMicros(coords.longitude),
+      });
+      return undefined;
+    } catch (error) {
+      if (id !== captureId) return 'handled';
+      throw error;
+    }
+  };
+  const save = () => {
+    if (isLoading()) throw new Error('Profile details have not loaded');
+    return saveDetails(draftToInput(draft()));
+  };
+  return { draft, patch, capture, save, isLoading };
 }
 
 /** `/profile/details`: wires `ProfileDetailsScreenView` to the saved details and geolocation. */
 export function ProfileDetailsScreen(): JSX.Element {
-  const state = useProfileDetailsDraft();
+  const owner = useMyId();
+  const env = useOptionalClientEnv();
+  return (
+    <Show when={owner()} keyed>
+      {(_accountId) => <ProfileDetailsEditor geolocation={env?.geolocation} />}
+    </Show>
+  );
+}
+
+export function ProfileDetailsEditor(props: {
+  readonly geolocation: GeolocationPort | undefined;
+}): JSX.Element {
+  const state = useProfileDetailsDraft(() => props.geolocation);
   return (
     <ProfileDetailsScreenView
       draft={state.draft()}
-      geolocationSupported={state.geo.supported()}
+      geolocationSupported={props.geolocation !== undefined}
+      loading={state.isLoading()}
       onPatch={state.patch}
-      onCaptureLocation={state.geo.capture}
+      onCaptureLocation={state.capture}
       onSave={state.save}
     />
   );

@@ -41,7 +41,9 @@ export const authorizeAppMutation: MutationAuthorize = async ({
   env,
   serverNow,
 }) => {
-  const declared = MUTATION_ACTIONS[name];
+  const declared = Object.hasOwn(MUTATION_ACTIONS, name)
+    ? MUTATION_ACTIONS[name]
+    : undefined;
   if (declared === undefined) {
     throw new MutationError(
       'undeclared_action',

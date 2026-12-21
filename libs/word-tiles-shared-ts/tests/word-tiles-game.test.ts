@@ -6,6 +6,7 @@ import type {
   GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import fc from 'fast-check';
+import { resolveProposal } from '../src/word-tiles-authority';
 import {
   conserves,
   decodeHidden,
@@ -28,7 +29,7 @@ import {
 } from '../src/word-tiles-rules';
 import type { WordTilesSeatCount } from '../src/word-tiles-ruleset';
 import { BLANK, TILES } from '../src/word-tiles-tiles';
-import { lexicon } from './word-tiles-fixtures';
+import { hiddenWith, lexicon } from './word-tiles-fixtures';
 
 beforeAll(async () => {
   await lexicon();
@@ -299,3 +300,80 @@ for (const seats of [2, 3, 4] as const) {
     });
   }
 }
+
+test.each([2, 3, 4] as const)(
+  'a %i-seat table reveals only penalties on the sixth pass and settles once',
+  async (seats) => {
+    const rules = WORD_TILES_RULES[seats];
+    const words = await lexicon();
+    const racks = ['QZJXKBC', 'AAAAAAA', 'EEEEEEE', 'DDDDIII'].slice(0, seats);
+    const penalties = [47, 7, 7, 11].slice(0, seats);
+    const hidden = encodeHidden(hiddenWith({ racks }));
+    let position = rules.initial();
+    const actions: string[] = [];
+    for (let ply = 1; ply <= 6; ply++) {
+      const decision = resolveProposal(position, 'pass', hidden, words);
+      if (!decision.ok) throw new Error(decision.refusal);
+      const final = ply === 6;
+      const action = final ? 'pass;end:' + penalties.join(',') : 'pass';
+      expect(decision.action).toBe(action);
+      const revealed = present(decodeHidden(decision.hidden, seats), 'hidden');
+      const { archive, ...rest } = revealed;
+      const { archive: _none, ...original } = present(
+        decodeHidden(hidden, seats),
+        'original'
+      );
+      expect(rest).toEqual(original);
+      expect(archive).toEqual(
+        racks.map((rack, i) => (i === (ply - 1) % seats ? rack : ''))
+      );
+      expect(
+        rules.play(
+          position,
+          final ? 'pass' : 'pass;end:' + penalties.join(','),
+          '',
+          actions
+        )
+      ).toBeNull();
+      const next = rules.play(position, action, '', actions);
+      if (!next) throw new Error(action);
+      actions.push(action);
+      position = next.position;
+      const state = present(decodePosition(position), position);
+      expect(state.turn).toBe((final ? 5 : ply) % seats);
+      expect(state.scores).toEqual(
+        penalties.map((cost) => (final ? -cost : 0))
+      );
+      expect(next.winner).toBe(final ? (seats === 2 ? 'black' : 'draw') : null);
+      expect(rules.replay(actions, ply)).toBe(position);
+    }
+    expect(rules.legal(position)).toEqual([]);
+    expect(rules.play(position, 'pass', '', actions)).toBeNull();
+    expect(resolveProposal(position, 'pass', hidden, words).ok).toBe(false);
+  }
+);
+
+test.each([2, 3, 4] as const)(
+  '%i-seat replay requires an exact ply and ignores actions beyond the requested prefix',
+  (seats) => {
+    const rules = WORD_TILES_RULES[seats];
+    const start = rules.initial();
+    const first = present(rules.play(start, 'pass', '', []), 'first pass');
+    const second = present(
+      rules.play(first.position, 'pass', first.history, ['pass']),
+      'second pass'
+    );
+    const actions = ['pass', 'pass'];
+    expect(rules.replay(actions, 0)).toBe(start);
+    expect(rules.replay(actions, 1)).toBe(first.position);
+    expect(rules.replay(actions, 2)).toBe(second.position);
+    for (const ply of [-1, 0.5, 1.5, 3, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => rules.replay(actions, ply)).toThrow(
+        'Invalid Word Tiles replay position'
+      );
+    }
+    const corrupt = [...actions, 'not-a-turn'];
+    expect(rules.replay(corrupt, 2)).toBe(second.position);
+    expect(() => rules.replay(corrupt, 3)).toThrow('Word Tiles cannot replay');
+  }
+);

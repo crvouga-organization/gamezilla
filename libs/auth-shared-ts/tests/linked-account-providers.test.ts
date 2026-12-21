@@ -99,3 +99,60 @@ describe('linked-account-providers lookup', () => {
     ).toEqual([]);
   });
 });
+
+test('malformed provider dates fall back to the import time without losing other linked accounts', () => {
+  const sources = {
+    accountId: ACCOUNT_ID,
+    primaryAuthProvider: PRIMARY_AUTH_PROVIDER,
+    primaryAuthExternalAccount: {
+      externalId: AUTH_USER_ID,
+      metadata: 'not JSON',
+      createdAt: CREATED_AT,
+    },
+    authSnapshotData: {
+      email: ' alice@example.test ',
+      externalAccounts: [
+        null,
+        { provider: 'missing id' },
+        { id: 'missing provider' },
+        {
+          provider: 'first',
+          id: 'a',
+          provider_user_id: 'saved-a',
+          createdAt: new Date(NaN),
+        },
+        {
+          provider: 'second',
+          id: 'b',
+          providerUserId: 'saved-b',
+          email_address: ' saved@example.test ',
+          createdAt: new Date(0),
+        },
+        {
+          provider: 'third',
+          id: 'c',
+          emailAddress: 'fallback@example.test',
+          createdAt: 'bad date',
+        },
+      ],
+    },
+    entityCreatedAt: CREATED_AT,
+  };
+  const rows = buildLinkedProviders(sources);
+  expect(
+    rows.map((row) => [row.providerUserId, row.email, row.linkedAt])
+  ).toEqual([
+    [AUTH_USER_ID, 'alice@example.test', CREATED_AT],
+    ['saved-a', 'alice@example.test', CREATED_AT],
+    ['saved-b', 'saved@example.test', new Date(0).toISOString()],
+    ['c', 'fallback@example.test', CREATED_AT],
+  ]);
+  const key = ACCOUNT_ID + ':first:a';
+  expect(readLinkedProviderField(key, 'id', sources)).toBe(key);
+  expect(readLinkedProviderField(key, 'accountId', sources)).toBe(ACCOUNT_ID);
+  expect(readLinkedProviderField(key, 'linkedAt', sources)).toBe(CREATED_AT);
+  expect(readLinkedProviderField(key, 'providerUserId', sources)).toBe(
+    'saved-a'
+  );
+  expect(readLinkedProviderField('unrelated', 'email', sources)).toBeNull();
+});

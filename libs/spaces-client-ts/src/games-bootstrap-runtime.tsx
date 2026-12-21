@@ -41,8 +41,9 @@ export function GamesBootstrapRuntime(props: {
 }): JSX.Element {
   const clock = useClock();
   const random = useRandom();
-  const [composer, setComposer] = createSignal(SPACE_ROOM_COMPOSER.peek());
-  if (composer() === undefined) {
+  const initial = SPACE_ROOM_COMPOSER.peek();
+  const [composer, setComposer] = createSignal(initial);
+  if (initial === undefined) {
     let active = true;
     onCleanup(() => {
       active = false;

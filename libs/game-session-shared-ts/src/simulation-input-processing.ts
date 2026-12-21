@@ -6,7 +6,7 @@ type InputIdentity = Pick<
 >;
 
 export class SimulationInputProcessing {
-  private readonly pending = new Map<string, { tick: number; at: number }>();
+  private readonly pending = new Map<string, InputIdentity & { at: number }>();
 
   constructor(private readonly capacity: number) {
     if (!Number.isSafeInteger(capacity) || capacity < 1)
@@ -21,7 +21,8 @@ export class SimulationInputProcessing {
       this.pending.size >= this.capacity
     )
       return false;
-    this.pending.set(key, { tick: input.tick, at });
+    const { playerId, sequence, tick } = input;
+    this.pending.set(key, { playerId, sequence, tick, at });
     return true;
   }
 
@@ -48,9 +49,21 @@ export class SimulationInputProcessing {
       const elapsed = at - received.at;
       if (Number.isFinite(elapsed) && elapsed >= 0) samples.push(elapsed);
     }
-    for (const [key, received] of this.pending)
-      if (received.tick <= tick) this.pending.delete(key);
+    this.removeObsolete(tick, inputs);
     return samples;
+  }
+
+  private removeObsolete(tick: number, inputs: readonly InputIdentity[]): void {
+    if (!this.pending.size) return;
+    const applied = new Map<string, number>();
+    for (const { playerId, sequence } of inputs)
+      applied.set(playerId, Math.max(sequence, applied.get(playerId) ?? 0));
+    for (const [key, received] of this.pending)
+      if (
+        received.tick <= tick ||
+        received.sequence <= (applied.get(received.playerId) ?? 0)
+      )
+        this.pending.delete(key);
   }
 
   clear(): void {

@@ -169,6 +169,7 @@ export type IntrospectedIndex = {
   readonly table: string;
   readonly columns: readonly string[];
   readonly invalid?: boolean;
+  readonly fullUniqueKey?: boolean;
 };
 
 export type IntrospectedCatalog = {

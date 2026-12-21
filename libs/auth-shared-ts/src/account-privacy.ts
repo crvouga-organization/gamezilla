@@ -38,24 +38,24 @@ export const AUTH_PRIVACY: AccountPrivacyContribution = {
         message: deletedIdentity({ externalId: identity.external_id }),
       });
     await ctx.tx.run(
-      sql`UPDATE auth_users SET deleted_at = ${now} WHERE id = ${ctx.env.actorId}`
+      sql`UPDATE auth_users SET deleted_at = ${now} WHERE id = ${ctx.env.actorId} AND deleted_at IS NULL`
     );
     await ctx.tx.run(
-      sql`UPDATE auth_account_devices SET deleted_at = ${now} WHERE user_id = ${ctx.env.actorId}`
+      sql`UPDATE auth_account_devices SET deleted_at = ${now} WHERE user_id = ${ctx.env.actorId} AND deleted_at IS NULL`
     );
     await ctx.tx.run(
-      sql`UPDATE auth_devices SET deleted_at = ${now} WHERE user_id = ${ctx.env.actorId}`
+      sql`UPDATE auth_devices SET deleted_at = ${now} WHERE user_id = ${ctx.env.actorId} AND deleted_at IS NULL`
     );
     await ctx.tx.run(
-      sql`UPDATE auth_external_accounts SET deleted_at = ${now} WHERE user_id = ${ctx.env.actorId}`
+      sql`UPDATE auth_external_accounts SET deleted_at = ${now} WHERE user_id = ${ctx.env.actorId} AND deleted_at IS NULL`
     );
   },
   erase: async ({ tx, env }) => {
     await tx.run(
-      sql`UPDATE auth_external_accounts SET external_id = ${null}, metadata = ${null} WHERE user_id = ${env.actorId}`
+      sql`UPDATE auth_external_accounts SET external_id = ${null}, metadata = ${null} WHERE user_id = ${env.actorId} AND deleted_at IS NOT NULL`
     );
     await tx.run(
-      sql`UPDATE auth_devices SET user_id = ${null}, account_id = ${null}, user_agent = ${null}, device_name = ${null}, device_model_name = ${null}, device_brand = ${null}, os_name = ${null}, os_version = ${null}, platform = ${null}, app_version = ${null}, app_build_number = ${null} WHERE user_id = ${env.actorId}`
+      sql`UPDATE auth_devices SET user_id = ${null}, account_id = ${null}, user_agent = ${null}, device_name = ${null}, device_model_name = ${null}, device_brand = ${null}, os_name = ${null}, os_version = ${null}, platform = ${null}, app_version = ${null}, app_build_number = ${null} WHERE user_id = ${env.actorId} AND deleted_at IS NOT NULL`
     );
   },
 };

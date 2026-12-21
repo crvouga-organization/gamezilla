@@ -99,6 +99,7 @@ export function propagateRequestMeta<T extends object>(
 type RequestRow = Record<string, unknown>;
 
 type SharedRowEntry = {
+  readonly versionKey: string;
   readonly version: number;
   readonly promise: Promise<readonly RequestRow[]>;
 };
@@ -132,6 +133,7 @@ export const requestReadSharing = {
     const entry = sharedRowsByScope.get(scope)?.get(slotKey);
     if (
       entry === undefined ||
+      entry.versionKey !== versionKey ||
       entry.version !== requestReadVersion(scope, versionKey)
     ) {
       return undefined;
@@ -153,7 +155,7 @@ export const requestReadSharing = {
     }
     const version = requestReadVersion(scope, versionKey);
     const existing = bucket.get(slotKey);
-    if (existing !== undefined && existing.version === version) {
+    if (existing?.versionKey === versionKey && existing.version === version) {
       return existing.promise;
     }
     const activeBucket = bucket;
@@ -163,7 +165,7 @@ export const requestReadSharing = {
       }
       throw error;
     });
-    activeBucket.set(slotKey, { version, promise });
+    activeBucket.set(slotKey, { versionKey, version, promise });
     return promise;
   },
 } as const;

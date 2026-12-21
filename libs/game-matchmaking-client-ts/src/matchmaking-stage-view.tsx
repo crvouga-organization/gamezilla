@@ -170,12 +170,7 @@ function OfferDrawAction(props: {
       <GameCommand
         intent="offer-draw"
         run={props.match.commands.offerDraw}
-        label={
-          <Trans>
-            Offer<Supplement purpose="description"> a multiplayer</Supplement>{' '}
-            draw
-          </Trans>
-        }
+        label={<Trans>Offer a multiplayer draw</Trans>}
         disabled={heldBack(props.match)}
         dataSet={{
           testid: props.more

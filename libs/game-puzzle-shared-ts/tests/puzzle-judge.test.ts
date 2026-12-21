@@ -134,3 +134,30 @@ test('a transposed solve follows the changed line through the last reply exactly
     })
   ).toBe(false);
 });
+
+test('a later action has the same transposition verdict under the game’s aliases', () => {
+  const args = {
+    game,
+    position: 'pile:9:white',
+    idx: 1,
+    solverSide: 'white',
+    action: 'take2',
+  } as const;
+  for (const later of ['take2', ' TAKE2 ']) {
+    const line = ['take1', 'take1', 'take2', later];
+    expect(judgePuzzleAction({ ...args, line })).toMatchObject({
+      kind: 'correct',
+      via: 'transposition',
+      action: 'take2',
+      line: ['take1', 'take2', 'take2', 'take1'],
+    });
+  }
+  const exact = { ...game, puzzles: { ...game.puzzles, judge: {} } };
+  expect(
+    judgePuzzleAction({
+      ...args,
+      game: exact,
+      line: ['take1', 'take1', 'take2', 'TAKE2'],
+    })
+  ).toMatchObject({ kind: 'wrong' });
+});

@@ -1,7 +1,25 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
+import {
+  createContext,
+  createEffect,
+  createSignal,
+  useContext,
+} from 'solid-js';
 import styles from './preview-thumbnail.module.css';
+
+type SetPreviewLabel = (label: string | undefined) => void;
+const PreviewLabel = createContext<SetPreviewLabel | null>(null);
+
+export function usePreviewLabel(label: () => string): void {
+  const setLabel = useContext(PreviewLabel);
+  if (setLabel === null) return;
+  createEffect(label, (value) => {
+    setLabel(value);
+    return () => setLabel(undefined);
+  });
+}
 
 export type PreviewThumbnailSize = 'md' | 'lg' | 'xl' | 'fill';
 
@@ -10,9 +28,10 @@ export type PreviewThumbnailProps = {
    * A picture of the thing (a puzzle's board preview, an icon): drawn at a
    * reader's size and shrunk to fit, so its proportions and its lines keep
    * their weight. Never interactive: it is inert and hidden from assistive
-   * technology, so the row it leads keeps one name and one action.
+   * technology. Boards with named marks can supply a short text alternative.
    */
   children: JSX.Element;
+  onLabel?: SetPreviewLabel | undefined;
   /** Defaults to `lg`. */
   size?: PreviewThumbnailSize | undefined;
   /**
@@ -29,16 +48,25 @@ export type PreviewThumbnailProps = {
  * and scaled down to fit, centred, and clipped to the square.
  */
 export function PreviewThumbnail(props: PreviewThumbnailProps): JSX.Element {
+  const [label, setLabel] = createSignal<string>();
+  const publish: SetPreviewLabel = (name) => {
+    setLabel(name);
+    props.onLabel?.(name);
+  };
   return (
     <span
       class={styles['thumbnail']}
       data-size={props.size ?? 'lg'}
       data-stacked={String(props.stacked === true)}
-      aria-hidden="true"
+      aria-hidden={label() ? undefined : 'true'}
+      role={label() ? 'img' : undefined}
+      aria-label={label()}
       {...dataAttrs({ component: 'PreviewThumbnail', ...props.dataSet })}
     >
       <span class={styles['frame']} inert>
-        <span class={styles['content']}>{props.children}</span>
+        <span class={styles['content']}>
+          <PreviewLabel value={publish}>{props.children}</PreviewLabel>
+        </span>
       </span>
     </span>
   );

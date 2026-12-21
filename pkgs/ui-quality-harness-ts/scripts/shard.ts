@@ -1,17 +1,14 @@
-// @io-wall-ok filesystem clock process
-import { readFileSync } from 'node:fs';
+// @io-wall-ok clock process
 import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { Browser } from '@playwright/test';
 import * as ort from 'onnxruntime-node';
 import type { DefectEmbeddingBank } from '../src/feedback';
+import { decodeDefectBank, decodePromptBank } from '../src/feedback';
 import {
   type DecodedPromptBank,
-  decodeDefectBank,
-  decodePromptBank,
   type ManifestScenario,
-  parseUiQualityManifest,
   storyIframeUrl,
 } from '../src/manifest';
 import type { ScreenScoreRecord, ShardOutput } from '../src/report';
@@ -24,8 +21,8 @@ import {
   launchPinnedBrowser,
   openWorkerPage,
   startStaticStorybook,
-  type WorkerPageHandle,
 } from './browser-pool';
+import { readPrepared, verifyCapture } from './ci-size';
 import {
   buildScoredOutcome,
   type CapturedFrame,
@@ -178,43 +175,6 @@ async function scoreCapturedFrame(options: {
   }
 }
 
-async function captureWithRetry(
-  ctx: WorkerContext,
-  browser: Browser,
-  current: WorkerPageHandle,
-  scenario: ManifestScenario
-): Promise<{
-  readonly handle: WorkerPageHandle;
-  readonly frame: CapturedFrame;
-}> {
-  const url = storyIframeUrl(ctx.baseUrl, scenario);
-  let handle = current;
-  try {
-    const frame = await captureStoryFrame({
-      handle,
-      url,
-      storyId: scenario.storyId,
-      globals: scenario.globals,
-      width: scenario.width,
-      height: scenario.height,
-      now: () => performance.now(),
-    });
-    return { handle, frame };
-  } catch {
-    handle = await ensureFreshPage(browser, handle, ctx.auditInitScript, true);
-    const frame = await captureStoryFrame({
-      handle,
-      url,
-      storyId: scenario.storyId,
-      globals: scenario.globals,
-      width: scenario.width,
-      height: scenario.height,
-      now: () => performance.now(),
-    });
-    return { handle, frame };
-  }
-}
-
 function enqueuePostProcess(
   ctx: WorkerContext,
   task: Promise<void>
@@ -242,15 +202,22 @@ async function runWorkerLoop(
       handle = await ensureFreshPage(browser, handle, ctx.auditInitScript);
       const started = performance.now();
       try {
-        const captured = await captureWithRetry(ctx, browser, handle, scenario);
-        handle = captured.handle;
+        const frame = await captureStoryFrame({
+          handle,
+          url: storyIframeUrl(ctx.baseUrl, scenario),
+          storyId: scenario.storyId,
+          globals: scenario.globals,
+          width: scenario.width,
+          height: scenario.height,
+          now: () => performance.now(),
+        });
         handle.handled += 1;
         await enqueuePostProcess(
           ctx,
           scoreCapturedFrame({
             ctx,
             scenario,
-            frame: captured.frame,
+            frame,
             started,
             workerId,
             total: assigned.length,
@@ -381,9 +348,8 @@ export async function runUiQualityShard(
   options: ShardRunOptions
 ): Promise<ShardOutput> {
   const originMs = performance.now();
-  const manifest = parseUiQualityManifest(
-    readFileSync(options.manifestPath, 'utf8')
-  );
+  const manifest = readPrepared(options.manifestPath);
+  verifyCapture(manifest, options.storybookDir);
   const assigned = sortByViewportAndStory(
     partitionBalanced(manifest.scenarios, options.shard)
   );
@@ -407,8 +373,12 @@ export async function runUiQualityShard(
     defectBank: decodeDefectBank(manifest.defectBank),
     originMs,
   }).finally(() => session.release());
+  verifyCapture(manifest, options.storybookDir);
   return persistShardArtifacts({
+    commit: manifest.commit,
+    manifestDigest: manifest.manifestDigest,
     shard: options.shard,
+    assignedKeys: assigned.map(({ key }) => key),
     modelId: manifest.modelId,
     revision: manifest.revision,
     outDir: options.outDir,

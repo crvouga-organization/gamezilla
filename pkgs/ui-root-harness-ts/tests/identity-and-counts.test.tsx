@@ -77,7 +77,7 @@ function registerIdentity16Part2(): void {
     expect(cssOf(seat)).not.toContain('background-color');
   });
 
-  test('a person without alt is decorative; with alt it is named', () => {
+  test('initials are exposed as text and alt supplies a full image name', () => {
     renderUi(() => (
       <>
         <Avatar initials="AB" dataSet={{ component: 'Anon' }} />
@@ -85,6 +85,7 @@ function registerIdentity16Part2(): void {
       </>
     ));
     expect(avatar('Anon')).not.toHaveAttribute('role');
+    expect(screen.getByText('AB').closest('[aria-hidden=true]')).toBeNull();
     expect(avatar('Anon')).toHaveAttribute('data-kind', 'person');
     expect(screen.getByRole('img', { name: 'Jane Doe' })).toBe(avatar('Jane'));
   });

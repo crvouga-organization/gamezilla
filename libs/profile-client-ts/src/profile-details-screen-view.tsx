@@ -146,9 +146,12 @@ export type ProfileDetailsScreenViewProps = {
   readonly draft: ProfileDetailsDraft;
   /** Whether this device can tell where it is; changes what a failed capture says. */
   readonly geolocationSupported: boolean;
+  readonly loading?: boolean;
   readonly onPatch: (patch: Partial<ProfileDetailsDraft>) => void;
   /** Reads this device's position into the draft; rejects when it cannot. */
-  readonly onCaptureLocation: () => Promise<void>;
+  readonly onCaptureLocation: () =>
+    | Promise<void>
+    | Promise<'handled' | undefined>;
   /** Saves the draft; rejects when the save failed. */
   readonly onSave: () => Promise<void>;
 };
@@ -158,9 +161,15 @@ function useCaptureButton(props: ProfileDetailsScreenViewProps): Operation {
   return useOperation({
     operation: () => props.onCaptureLocation(),
     labels: {
-      idle: t`Use current location`,
-      loading: t`Detecting location…`,
-      success: t`Coordinates captured privately for nearby recommendations.`,
+      get idle() {
+        return t`Use current location`;
+      },
+      get loading() {
+        return t`Detecting location…`;
+      },
+      get success() {
+        return t`Coordinates captured privately for nearby recommendations.`;
+      },
       get error() {
         return props.geolocationSupported
           ? t`Could not access your location. Check location permissions.`
@@ -174,11 +183,22 @@ function useSaveButton(props: ProfileDetailsScreenViewProps): Operation {
   const { t } = useLingui();
   return useOperation({
     operation: () => props.onSave(),
+    get disabled() {
+      return props.loading === true;
+    },
     labels: {
-      idle: t`Save details`,
-      loading: t`Saving…`,
-      success: t`Profile details saved`,
-      error: t`Couldn't save your details`,
+      get idle() {
+        return t`Save details`;
+      },
+      get loading() {
+        return t`Saving…`;
+      },
+      get success() {
+        return t`Profile details saved`;
+      },
+      get error() {
+        return t`Couldn't save your details`;
+      },
     },
   });
 }

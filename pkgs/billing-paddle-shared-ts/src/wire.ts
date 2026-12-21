@@ -72,6 +72,8 @@ export type PaddleProduct = {
 
 export type PaddleTransaction = {
   readonly id: string;
+  readonly customer_id: string;
+  readonly status: string;
   readonly checkout: { readonly url: string | null } | null;
 };
 

@@ -319,6 +319,13 @@ function classifyExistingColumns(args: {
 }): void {
   const { tableName, existing, desired, declared, caps, mode, out } = args;
   for (const col of existing.columns) {
+    if (col.isPrimaryKey !== (col.name === 'id')) {
+      out.drift.push({
+        path: `${tableName}.${col.name}`,
+        message:
+          'the primary key must consist of id alone — reconcile cannot safely replace it on an existing table',
+      });
+    }
     const expected = desired.get(col.name);
     if (expected === undefined) {
       classifyExtraColumn({
@@ -412,7 +419,13 @@ function missingUniqueIndexes(
     if (!catalog.tables.has(def[0])) return false;
     const name = fingerprintForIndexDef(def, true);
     return !catalog.indexes.some(
-      (ix) => ix.name === name && ix.invalid !== true
+      (ix) =>
+        ix.name === name &&
+        ix.table === def[0] &&
+        ix.invalid !== true &&
+        ix.fullUniqueKey === true &&
+        ix.columns.length === def.length - 1 &&
+        ix.columns.every((column, i) => column === def[i + 1])
     );
   });
 }
@@ -433,6 +446,6 @@ export function uniqueIndexDrift(
   return missingUniqueIndexes(declared, catalog).map((def) => ({
     path: `${def[0]}.${def.slice(1).join(',')}`,
     message:
-      'unique index is missing or invalid on an existing table — uniqueness can only be introduced with the table, because existing rows and older application versions may violate it',
+      'unique index is missing or invalid on an existing table (expected a full unique key on the declared columns) — uniqueness can only be introduced with the table, because existing rows and older application versions may violate it',
   }));
 }

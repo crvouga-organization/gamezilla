@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { spaceScreenPeople } from '@libs/spaces-client-ts/space-screen-people';
+import {
+  spaceScreenPeople,
+  spaceScreenPresence,
+} from '@libs/spaces-client-ts/space-screen-people';
 
 describe('spaceScreenPeople', () => {
   test('host first, the viewer marked, a quiet person away, art kept', () => {
@@ -22,5 +25,25 @@ describe('spaceScreenPeople', () => {
       status: 'away',
       id: 'cy',
     });
+  });
+});
+
+describe('spaceScreenPresence', () => {
+  test('host first, the viewer marked, active and idle flags set without portraits', () => {
+    const people = spaceScreenPresence({
+      faces: [
+        { id: 'ana', name: 'ana' },
+        { id: 'bob', name: 'bob' },
+        { id: 'cy', name: null },
+      ],
+      hostId: 'bob',
+      myId: 'ana',
+      idle: new Set(['cy']),
+    });
+    expect(people).toEqual([
+      { id: 'bob', name: 'bob', host: true, you: false, active: true },
+      { id: 'ana', name: 'ana', host: false, you: true, active: true },
+      { id: 'cy', name: '', host: false, you: false, active: false },
+    ]);
   });
 });

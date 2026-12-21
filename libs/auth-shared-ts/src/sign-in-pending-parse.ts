@@ -22,10 +22,15 @@ type SignInPendingWire = {
   readonly returnHref?: string;
 };
 
-function isFreshStartedAt(startedAt: Date, now: () => number): boolean {
+function isFreshStartedAt(
+  startedAt: Date,
+  raw: string,
+  now: () => number
+): boolean {
   const ms = startedAt.getTime();
-  if (Number.isNaN(ms)) return false;
-  return now() - ms <= SIGN_IN_PENDING_TTL_MS;
+  if (Number.isNaN(ms) || startedAt.toISOString() !== raw) return false;
+  const age = now() - ms;
+  return age >= 0 && age <= SIGN_IN_PENDING_TTL_MS;
 }
 
 export function sanitizeSignInReturnHref(
@@ -33,11 +38,21 @@ export function sanitizeSignInReturnHref(
 ): string | undefined {
   if (href === null || href === undefined) return undefined;
   const trimmed = href.trim();
-  if (trimmed.length === 0) return undefined;
-  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) return undefined;
-  if (trimmed.startsWith('//')) return undefined;
-  const pathOnly = trimmed.split(/[?#]/)[0] ?? trimmed;
-  if (pathOnly === '/sso-callback' || pathOnly.endsWith('/sso-callback')) {
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return undefined;
+  if (trimmed.includes('\\') || /[\r\n\t]/.test(trimmed)) return undefined;
+  return validatedLocalPath(trimmed);
+}
+
+function validatedLocalPath(trimmed: string): string | undefined {
+  const rawPath = trimmed.split(/[?#]/)[0] ?? trimmed;
+  try {
+    const path = decodeURIComponent(rawPath);
+    if (/%[0-9a-f]{2}/i.test(path) || /[\r\n\t]/.test(path)) return undefined;
+    if (path.startsWith('//') || path.includes('\\')) return undefined;
+    if (path.split('/').some((segment) => segment === '..' || segment === '.'))
+      return undefined;
+    if (path.replace(/\/+$/, '').endsWith('/sso-callback')) return undefined;
+  } catch {
     return undefined;
   }
   return trimmed;
@@ -73,7 +88,7 @@ function parseLegacySignInPending(
   now: () => number
 ): SignInPending | null {
   const startedAt = new Date(value);
-  if (!isFreshStartedAt(startedAt, now)) return null;
+  if (!isFreshStartedAt(startedAt, value, now)) return null;
   return { startedAt };
 }
 
@@ -85,7 +100,7 @@ function parseSignInPendingWire(
   const rawStartedAt = wire['startedAt'];
   if (typeof rawStartedAt !== 'string') return null;
   const startedAt = new Date(rawStartedAt);
-  if (!isFreshStartedAt(startedAt, now)) return null;
+  if (!isFreshStartedAt(startedAt, rawStartedAt, now)) return null;
   const rawReturnHref = wire['returnHref'];
   const returnHref = sanitizeSignInReturnHref(
     typeof rawReturnHref === 'string' ? rawReturnHref : undefined

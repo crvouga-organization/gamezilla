@@ -117,7 +117,9 @@ describe('Table compact list', () => {
     expect(items).toHaveLength(2);
     const terms = within(nth(items, 0)).getAllByRole('term');
     expect(terms.map((t) => t.textContent)).toEqual(['Opponent', 'Moves']);
-    const row = screen.getByRole('button', { name: 'Open game against Grace' });
+    const row = screen.getByRole('button', {
+      name: 'Open game against Grace Opponent Grace Moves 51',
+    });
     row.focus();
     await user.keyboard('{Enter}');
     expect(onRowPress).toHaveBeenCalledWith('g2');

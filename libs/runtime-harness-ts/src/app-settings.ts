@@ -99,14 +99,16 @@ const VOLUME_STEP_PERCENT = 5;
 export const setVolumeInSettings = scenarioAction({
   name: 'setVolumeInSettings',
   act: async (s, actorId: string, percent: number) => {
-    if (percent % VOLUME_STEP_PERCENT !== 0)
+    if (percent < 0 || percent > 100 || percent % VOLUME_STEP_PERCENT !== 0)
       throw new Error(
-        `Volume moves in steps of ${String(VOLUME_STEP_PERCENT)}`
+        `Volume ranges from 0 to 100 in steps of ${String(VOLUME_STEP_PERCENT)}`
       );
     await Promise.resolve(openSettings.act(s, actorId));
     const volume = (await actorUi(s, actorId)).get(
       Handles.settingsVolumeControl
     );
+    if ((await volume.attribute('step')) !== String(VOLUME_STEP_PERCENT))
+      throw new Error('Settings volume step does not match its contract');
     await volume.input(String(percent));
     await s.session.waitForIdle();
     await s.session.advanceTime(SETTINGS_SOUND_SETTLE_MS);

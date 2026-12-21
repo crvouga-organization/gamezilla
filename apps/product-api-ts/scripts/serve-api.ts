@@ -12,6 +12,7 @@ const RETRY_MS = 1_500;
 const FAST_FAIL_MS = 8_000;
 const BLOCKING_TIME_WAIT = 10_000;
 
+const inVerificationGroup = process.argv.includes('--verification-group');
 const children: ChildProcess[] = [];
 
 function createShutdownLatch() {
@@ -46,11 +47,12 @@ function killGroup(pid: number, signal: NodeJS.Signals): void {
 }
 
 function killChild(child: ChildProcess, signal: NodeJS.Signals): void {
-  if (child.exitCode !== null || child.killed) return;
+  if (child.exitCode !== null || child.signalCode !== null) return;
   const pid = child.pid;
   if (pid === undefined) return;
   try {
-    killGroup(pid, signal);
+    if (inVerificationGroup) child.kill(signal);
+    else killGroup(pid, signal);
   } catch (groupError) {
     try {
       child.kill(signal);
@@ -136,13 +138,13 @@ function runWranglerOnce(): Promise<WranglerRun> {
       {
         cwd: API_DIR,
         stdio: 'inherit',
-        detached: true,
+        detached: !inVerificationGroup,
       }
     );
     children.push(child);
     child.on('exit', (code) => {
       const pid = child.pid;
-      if (pid !== undefined) {
+      if (pid !== undefined && !inVerificationGroup) {
         try {
           killGroup(pid, 'SIGKILL');
         } catch (error) {

@@ -15,6 +15,7 @@ import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { FrameScenario } from './frame-fixture';
 
 afterEach(cleanup);
@@ -52,7 +53,7 @@ const RECORD: FrameRecord = {
 
 const resolved = async (): Promise<void> => undefined;
 
-function props(): GameSessionScreenViewProps {
+function props(description: string): GameSessionScreenViewProps {
   return {
     title: 'Light Cycles Trio',
     phase: 'active',
@@ -63,7 +64,7 @@ function props(): GameSessionScreenViewProps {
     stopped: false,
     status: {
       lineup: '',
-      description: 'Round 1 · first to 3',
+      description,
       plainTurn: false,
       actor: 'none',
       ready: false,
@@ -99,18 +100,20 @@ function props(): GameSessionScreenViewProps {
   };
 }
 
-function mountPhone(viewerSide: GameSide | null): void {
+function mountPhone(viewerSide: GameSide | null) {
+  const [description, setDescription] = createSignal('Round 1 · first to 3');
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <FrameScenario
-          session={() => ({ ...props(), viewerSide })}
+          session={() => ({ ...props(description()), viewerSide })}
           mode="vs-human"
         />
       </TaskContext>
     </ClockProvider>
   ));
+  return setDescription;
 }
 
 // regression: watcher-rail-chip-says-you
@@ -126,4 +129,13 @@ test('phone rail: a watcher sees no "You"; the seated viewer still does', () => 
     screen.getByTestId('game-session-seat-near').textContent?.includes('You')
   ).toBe(true);
   expect(seated?.textContent?.match(/You/g)?.length).toBe(1);
+});
+
+test('a spectator hears the next round without leaving the board', () => {
+  const change = mountPhone(null);
+  expect(screen.getByText('Round 1 · first to 3')).toBeTruthy();
+  change('Round 2 · first to 3');
+  flush();
+  expect(screen.queryByText('Round 1 · first to 3')).toBeNull();
+  expect(screen.getByText('Round 2 · first to 3')).toBeTruthy();
 });

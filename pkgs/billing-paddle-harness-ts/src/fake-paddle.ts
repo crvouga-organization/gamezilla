@@ -245,14 +245,15 @@ export class FakePaddle {
     }
     const id = this.nextId('txn');
     const customData = body['custom_data'];
-    this.transactions.push({
+    const transaction = {
       id,
       customerId,
       priceId,
       customData: isJsonRecord(customData) ? customData : null,
       status: 'ready',
-    });
-    return ok(this.transactionJson(id), 201);
+    };
+    this.transactions.push(transaction);
+    return ok(this.transactionJson(transaction), 201);
   }
 
   private updateTransaction(id: string, body: Json): Response {
@@ -262,13 +263,16 @@ export class FakePaddle {
       return error(404, 'not_found', `Entity ${id} not found`);
     if (body['status'] !== 'canceled' || found.status !== 'ready')
       return error(400, 'transaction_immutable', `${id} cannot change`);
-    this.transactions[index] = { ...found, status: 'canceled' };
-    return ok(this.transactionJson(id));
+    const canceled = { ...found, status: 'canceled' };
+    this.transactions[index] = canceled;
+    return ok(this.transactionJson(canceled));
   }
 
-  private transactionJson(id: string) {
+  private transactionJson({ id, customerId, status }: FakePaddleTransaction) {
     return {
       id,
+      customer_id: customerId,
+      status,
       checkout: { url: `https://pay.example.test/checkout?_ptxn=${id}` },
     };
   }
@@ -292,7 +296,7 @@ export class FakePaddle {
     const keep = this.listFilter(url);
     const all = this.transactions
       .filter(keep)
-      .map((transaction) => this.transactionJson(transaction.id));
+      .map((transaction) => this.transactionJson(transaction));
     return this.page(url, all, (transaction) => transaction.id);
   }
 

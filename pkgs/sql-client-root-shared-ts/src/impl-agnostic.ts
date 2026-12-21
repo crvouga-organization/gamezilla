@@ -1,6 +1,11 @@
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { assertAgnosticSql } from './agnostic-sql';
-import type { PreparedStatement, RunResult, SqlClient } from './interface';
+import type {
+  PreparedStatement,
+  RunResult,
+  SqlClient,
+  SqlTransactionMode,
+} from './interface';
 
 export class SqlClientImplAgnostic implements SqlClient {
   constructor(private readonly client: SqlClient) {}
@@ -36,11 +41,14 @@ export class SqlClientImplAgnostic implements SqlClient {
     return this.client.prepare(query);
   }
 
-  async transaction<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
+  async transaction<T>(
+    fn: (tx: SqlClient) => Promise<T>,
+    mode?: SqlTransactionMode
+  ): Promise<T> {
     return this.client.transaction(async (tx) => {
       const wrapped = new SqlClientImplAgnostic(tx);
       return fn(wrapped);
-    });
+    }, mode);
   }
 }
 

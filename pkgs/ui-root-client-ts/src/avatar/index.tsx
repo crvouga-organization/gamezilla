@@ -131,7 +131,7 @@ export type AvatarProps = {
   uri?: string | undefined;
   /**
    * Accessible name: who this is. A bot, guest or empty seat adds its kind
-   * (and has a name without one); a person without `alt` is decorative.
+   * (and has a name without one); a person without `alt` exposes only visible initials.
    */
   alt?: string | undefined;
   /** 1–2 character text fallback (truncated to 2 chars); see `avatarInitials`. */
@@ -357,7 +357,7 @@ function avatarForeground(
  *
  * Bots, guests and empty seats always carry an accessible name (`Bot`,
  * `Guest`, `Open seat`, or `alt` with the kind added); a person is named by
- * `alt` and is decorative without it.
+ * `alt` and exposes only visible initials without it.
  *
  * `tintKey` gives an initials face one of the soft `AVATAR_TONES`, picked
  * from a stable identity, so a list of people without pictures does not read
@@ -408,7 +408,9 @@ export function Avatar(props: AvatarProps): JSX.Element {
       {...dataAttrs({ component: 'Avatar', ...props.dataSet })}
       role={name() === undefined ? undefined : 'img'}
       aria-label={name()}
-      aria-hidden={name() === undefined ? 'true' : undefined}
+      aria-hidden={
+        name() === undefined && !isNonEmpty(props.initials) ? 'true' : undefined
+      }
       style={{
         'background-color':
           kind() === 'emptySeat'

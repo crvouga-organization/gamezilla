@@ -9,7 +9,9 @@ import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope'
 import { unsafe } from '@pkgs/sql-root-shared-ts/sql';
 
 function numberOrNull(value: unknown): number | null {
-  return typeof value === 'number' ? value : null;
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+    ? value
+    : null;
 }
 
 function stringOrNull(value: unknown): string | null {
@@ -61,7 +63,7 @@ export async function readOwnedMeta(client: SqlClient): Promise<OwnedMeta[]> {
     const r = present(rows[i], 'rows[i]');
     if (!isOwnedName(r.indexname)) continue;
     const parsed = parseCommentMeta(r.description);
-    if (parsed != null) {
+    if (parsed?.name === r.indexname) {
       out.push(parsed);
     } else {
       out.push({

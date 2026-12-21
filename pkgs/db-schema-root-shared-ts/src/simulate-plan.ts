@@ -139,6 +139,7 @@ function applyIndex(
     name: op.name,
     table: op.table,
     columns: [...op.columns],
+    fullUniqueKey: unique,
   });
   return undefined;
 }

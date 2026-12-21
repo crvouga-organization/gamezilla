@@ -14,6 +14,10 @@ import type {
   Pool,
   PoolClient,
 } from '@pkgs/sql-client-postgres-shared-ts/pg-types';
+import {
+  adaptPgQuery,
+  leasePgQuery,
+} from '@pkgs/sql-client-postgres-shared-ts/query-adapter';
 import { repairEmulatesPostgresPgmmBigintSlots } from '@pkgs/sql-client-postgres-shared-ts/repair-pgmm-bigint-slots';
 import type {
   PostgresSqlClient,
@@ -32,12 +36,7 @@ import { createStatementCache } from '@pkgs/sql-client-root-shared-ts/statement-
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 import { Database, Snapshot } from 'emulates/postgres';
 import { emulatesSession } from './emulates-session';
-import {
-  completeQuery,
-  connectPoolAsync,
-  type PinnedQuery,
-  type QueryCallback,
-} from './pool-adapter';
+import { connectPoolAsync, type PinnedQuery } from './pool-adapter';
 
 const emulatesStatement = createStatementCache((db: Database, text: string) =>
   db.prepare(text)
@@ -258,15 +257,21 @@ function rollbackAfterFailure(db: Database, failure: unknown): never {
   throw failure;
 }
 
-function createSessionClient(db: Database): SqlClient {
+function createSessionClient(current: () => Database): SqlClient {
   const client: SqlClient = {
-    connect: async () => undefined,
-    disconnect: async () => undefined,
+    connect: async () => {
+      current();
+    },
+    disconnect: async () => {
+      current();
+    },
     query: async <T extends Row>(query: Sql<T>): Promise<T[]> => {
+      const db = current();
       const { rows } = execOnDb<T>(db, query.sql, query.values);
       return rows;
     },
     run: async (query: Sql<unknown>): Promise<RunResult> => {
+      const db = current();
       const { rows, rowCount } = execOnDb(db, query.sql, query.values);
       return {
         changes: rowCount || db.changes,
@@ -274,13 +279,16 @@ function createSessionClient(db: Database): SqlClient {
       };
     },
     prepare: <T extends Row>(query: Sql<T>): PreparedStatement<T> => {
+      current();
       const statementSql = query.sql;
       return {
         query: async (params?: Value[]) => {
+          const db = current();
           const { rows } = execOnDb<T>(db, statementSql, params);
           return rows;
         },
         run: async (params?: Value[]) => {
+          const db = current();
           const { rows, rowCount } = execOnDb(db, statementSql, params);
           return {
             changes: rowCount || db.changes,
@@ -289,8 +297,10 @@ function createSessionClient(db: Database): SqlClient {
         },
       };
     },
-    transaction: async <T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> =>
-      fn(client),
+    transaction: async <T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> => {
+      current();
+      return fn(client);
+    },
   };
   return client;
 }
@@ -305,29 +315,48 @@ export function adaptEmulatesPostgresAsPool(getDb: () => Database): Pool {
     }
   };
 
-  const checkoutClient = async (): Promise<PoolClient> => {
-    const db = getDb();
-    const release = await emulatesSession(db).acquire();
-    return {
-      query: (text: string, values?: unknown[]) => runQuery(text, values),
-      release,
-    };
-  };
-
+  const drained = Promise.withResolvers<void>();
   let ended = false;
+  let pending = 0;
+  function admit() {
+    if (ended) throw new Error('Postgres pool closed');
+    const session = emulatesSession(getDb());
+    pending++;
+    return session;
+  }
+  function complete() {
+    pending--;
+    if (ended && pending === 0) drained.resolve();
+  }
+  const checkoutClient = async (): Promise<PoolClient> => {
+    const release = await admit().acquire();
+    return leasePgQuery(runQuery, () => {
+      release();
+      complete();
+    });
+  };
   const adapter = {
     connect: connectPoolAsync(checkoutClient),
-    query: (text: string, values?: unknown[], callback?: QueryCallback) => {
-      const run = emulatesSession(getDb()).run(() => runQuery(text, values));
-      return completeQuery(run, callback);
-    },
-    end: async () => {
+    query: adaptPgQuery((text, values) =>
+      admit()
+        .run(() => runQuery(text, values))
+        .finally(complete)
+    ),
+    end: () => {
       ended = true;
+      if (pending === 0) drained.resolve();
+      return drained.promise;
     },
     on: () => adapter,
-    totalCount: 1,
-    idleCount: ended ? 0 : 1,
-    waitingCount: 0,
+    get totalCount() {
+      return ended && !pending ? 0 : 1;
+    },
+    get idleCount() {
+      return ended || pending ? 0 : 1;
+    },
+    get waitingCount() {
+      return Math.max(0, pending - 1);
+    },
   };
   return adapter;
 }
@@ -386,11 +415,11 @@ export class SqlClientImplEmulatesPostgres implements PostgresSqlClient {
     }
   }
 
-  disconnect(): Promise<void> {
-    if (this.db == null) return Promise.resolve();
+  async disconnect(): Promise<void> {
+    if (this.db == null) return;
+    emulatesSession(this.db).assertIdle();
     try {
       this.db.close();
-      return Promise.resolve();
     } catch (err) {
       assert.ok(false, 'Database disconnection failed', { error: err });
     } finally {
@@ -405,12 +434,13 @@ export class SqlClientImplEmulatesPostgres implements PostgresSqlClient {
   }
 
   importDatabaseBytes(bytes: Uint8Array): void {
+    const prev = this.requireDb();
+    emulatesSession(prev).assertIdle();
     const pgmm = parseEmulatesPostgresSnapshotEnvelope(bytes);
     const next = Snapshot.decode(pgmm).open(
       emulatesPostgresEngineOptions(this.openOptions)
     );
     repairEmulatesPostgresPgmmBigintSlots(next);
-    const prev = this.requireDb();
     this.db = next;
     prev.close();
     if (this.dbScope.schema !== 'public') {
@@ -456,12 +486,19 @@ export class SqlClientImplEmulatesPostgres implements PostgresSqlClient {
   ): Promise<T> {
     const db = this.requireDb();
     db.exec(`BEGIN ${postgresTransactionClause(mode)}`);
+    let active = true;
+    const current = () => {
+      if (!active) throw new Error('Transaction closed');
+      return db;
+    };
     try {
-      const result = await fn(createSessionClient(db));
+      const result = await fn(createSessionClient(current));
       db.exec('COMMIT');
       return result;
     } catch (e) {
       rollbackAfterFailure(db, e);
+    } finally {
+      active = false;
     }
   }
 }

@@ -1,7 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { parseJunit } from '@libs/harness-ts/junit-cases';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import {
+  ALLOWED_PULL_REQUEST_SECRET as legacyPrSecret,
+  RELEASE_CEILING_SECONDS as legacyReleaseBudget,
+} from './factory-limits';
+import { governanceInvariantViolations } from './governance-violations';
 import { jsonField, jsonRecordField, jsonString } from './json-fields';
+import { manifestTypecheckErrors } from './verify-pr-preflight';
 import { WORKFLOW_DISPATCH } from './workflow-remote';
 import {
   type Fixture,
@@ -45,14 +56,18 @@ function releaseKeepsNewestPendingCommit(): void {
     group: 'release-build-${{ github.sha }}',
     'cancel-in-progress': false,
   });
-  expect(valueAt(deploy, 'jobs', 'release-promote', 'concurrency')).toEqual({
-    group: 'deploy-promote',
-    'cancel-in-progress': false,
-  });
-  expect(valueAt(deploy, 'jobs', 'deploy-rollback', 'concurrency')).toEqual({
-    group: 'deploy-rollback',
-    'cancel-in-progress': false,
-  });
+  for (const id of [
+    'release-promote',
+    'release-promote-migration',
+    'deploy-rollback',
+    'release-recover',
+  ]) {
+    expect(valueAt(deploy, 'jobs', id, 'concurrency'), id).toEqual({
+      group: 'deploy-promote',
+      'cancel-in-progress': false,
+      queue: 'max',
+    });
+  }
   for (const job of Object.values(jobs)) {
     expect(jsonField(job, 'environment')).toBe('production');
     expect(jsonField(job, 'uses')).toBeUndefined();
@@ -168,4 +183,343 @@ test('release indexes stay off the promotion path and leave cancellations to the
   expect(
     valueAt(watchdog, 'jobs', 'ci-watchdog', 'permissions', 'actions')
   ).toBe('write');
+});
+
+test('incident closure requires positive monitoring results even when evidence collection tolerates an error', () => {
+  const health = readYamlFixture(join(WORKFLOWS, 'health.yml'));
+  const steps = stepsOf(health, 'health-objectives');
+  const sync = steps.find((step) =>
+    jsonString(step['run'])?.includes('slo-failure-issues.ts')
+  );
+  if (!sync) throw new Error('Missing SLO issue synchronization');
+  const ids = ['hygiene', 'objectives', 'evidence', 'alerts'];
+  const commands = [
+    'health-db-hygiene.ts',
+    'health:objectives',
+    'health-alerts.ts',
+    'eval-prod-alerts.ts',
+  ];
+  for (const [index, id] of ids.entries()) {
+    const match = steps.filter((step) => step['id'] === id);
+    expect(match).toHaveLength(1);
+    expect(jsonString(match[0]?.['run'])).toContain(commands[index] ?? id);
+  }
+  const conditions = ids
+    .map((id) => 'steps.' + id + ".outcome == 'success'")
+    .join(' && ');
+  expect(valueAt(sync, 'env', 'SLO_RECOVERY_CONFIRMED')).toBe(
+    '${{ ' + conditions + ' }}'
+  );
+});
+
+test('the UI check has a separate time budget and accepts only current-attempt PR or queue evidence', () => {
+  const ui = readYamlFixture(join(WORKFLOWS, 'ui-quality.yml'));
+  const budget = readYamlFixture(join(import.meta.dir, '../ci-budgets.json'));
+  expect(valueAt(budget, 'stages', 'ui_quality', 'stopSeconds')).toBe(1140);
+  expect(valueAt(budget, 'stages', 'ui_quality', 'workflows')).toEqual([
+    { file: 'ui-quality.yml' },
+  ]);
+  const repository = readFileSync(
+    join(
+      import.meta.dir,
+      '../../infra-shared-ts/tofu/modules/repository/main.tf'
+    ),
+    'utf8'
+  );
+  expect(repository).toMatch(
+    /context\s*=\s*"ui-quality:report"\s+integration_id\s*=\s*15368\s*\}/
+  );
+  expect(repository).toMatch(
+    /context\s*=\s*"factory\/merge"\s+integration_id\s*=\s*var\.factory_attestor_app_id\s*\}/
+  );
+  expect(valueAt(ui, 'jobs', 'ui-quality-report', 'name')).toBe(
+    'ui-quality:report'
+  );
+});
+
+test('the UI report verifies every prepared scenario for PRs and merge groups', () => {
+  const ui = readYamlFixture(join(WORKFLOWS, 'ui-quality.yml'));
+  const types = valueAt(ui, 'on', 'merge_group', 'types');
+  expect(types).toEqual(['checks_requested']);
+  expect(valueAt(ui, 'on', 'pull_request', 'branches')).toEqual(['main']);
+  const event =
+    "github.event_name == 'pull_request' || github.event_name == 'merge_group'";
+  expect(valueAt(ui, 'env', 'UICLIP_SCOPE')).toBe(
+    '${{ (' + event + ") && 'all' || inputs.scope || 'screens' }}"
+  );
+  const prepare = stepsOf(ui, 'ui-quality-prepare').map((step) => step['run']);
+  expect(prepare).toContain('bun run storybook:build');
+  expect(prepare.join('\n')).toContain(
+    'bun run pkgs/ui-root-harness-ts/scripts/storybook-coverage.ts'
+  );
+  const report = stepsOf(ui, 'ui-quality-report');
+  expect(
+    valueAt(ui, 'jobs', 'ui-quality-prepare', 'outputs', 'inventory')
+  ).toBe('${{ steps.size.outputs.inventory }}');
+  const merge = report.find(
+    (step) => step['name'] === 'Merge shards and publish UI quality summary'
+  );
+  if (!merge) throw new Error('Missing UI report');
+  expect(valueAt(merge, 'env', 'INVENTORY')).toBe(
+    '${{ needs.ui-quality-prepare.outputs.inventory }}'
+  );
+  expect(merge['run']).toContain('--expected-inventory "$INVENTORY"');
+  const title =
+    'Verify all stories for ${{ github.event_name }} at ${{ github.sha }}';
+  const proof = report.find((step) => step['name'] === title);
+  if (!proof) throw new Error('Missing check of UI audit scope');
+  expect(proof['if']).toBe(event);
+  const body = jsonString(proof['run']);
+  for (const token of [
+    'git rev-parse HEAD',
+    '"$GITHUB_SHA"',
+    '"$UICLIP_SCOPE" == all',
+    '-z "$UICLIP_PATTERN"',
+    'ui-quality-shard-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$i/shard-$i.json',
+  ])
+    expect(body).toContain(token);
+});
+
+function artifactAdmission(
+  root: string,
+  digest: string,
+  patch: Record<string, unknown>
+) {
+  const steps = stepsOf(deployWorkflow(), 'release-integrity');
+  const last = steps.at(-1);
+  const script = jsonString(last?.['run']);
+  if (!script || !script.includes('factory%2Fartifact'))
+    throw new Error('Missing signed artifact admission');
+  expect(last?.['if']).toBeUndefined();
+  expect(valueAt(last, 'env', 'RECORD_SHA256')).toBe(
+    '${{ needs.release-build.outputs.record_sha256 }}'
+  );
+  const head = 'a'.repeat(40);
+  const run = {
+    app: { id: 40 },
+    name: 'factory/artifact',
+    external_id: 'sha256:' + digest,
+    head_sha: head,
+    status: 'completed',
+    conclusion: 'success',
+    ...patch,
+  };
+  const mock = `timeout() {
+ [[ "$1 $2 $3 $4" == "15 gh api repos/o/r/commits/$GITHUB_SHA/check-runs?check_name=factory%2Fartifact&filter=latest" ]] || return 1
+ jq -cn --argjson run "$CHECK" '{total_count:1,check_runs:[({completed_at:(now | todateiso8601)} + $run)]}'
+ }`;
+  return spawnSync(
+    'bash',
+    ['--noprofile', '--norc', '-c', mock + '\n' + script],
+    {
+      env: {
+        PATH: process.env['PATH'],
+        ATTESTOR: '40',
+        CHECK: JSON.stringify(run),
+        GITHUB_REPOSITORY: 'o/r',
+        GITHUB_SHA: head,
+        RUNNER_TEMP: root,
+        RECORD_SHA256: digest,
+      },
+    }
+  ).status;
+}
+
+test('a production verdict for the commit cannot approve a substituted build record', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factory-approval-'));
+  try {
+    mkdirSync(join(root, 'release-version'));
+    const file = join(root, 'release-version/release-upload.json');
+    const body = '{"record":1}';
+    const digest = createHash('sha256').update(body).digest('hex');
+    writeFileSync(file, body);
+    expect(artifactAdmission(root, digest, {})).toBe(0);
+    for (const patch of [
+      { name: 'factory/production' },
+      { external_id: null },
+      { external_id: 'sha256:' + 'b'.repeat(64) },
+      { app: { id: 15368 } },
+      { conclusion: 'skipped' },
+      { completed_at: '2000-01-01T00:00:00Z' },
+    ])
+      expect(artifactAdmission(root, digest, patch)).toBe(1);
+    writeFileSync(file, '{"record":2}');
+    expect(artifactAdmission(root, digest, {})).toBe(1);
+  } finally {
+    removeTree(root);
+  }
+});
+
+test('run the independent merge evidence rejection suite as a required CI contract', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'factory-merge-contract-'));
+  try {
+    const report = join(dir, 'cases.xml');
+    const result = spawnSync(
+      process.execPath,
+      [
+        'test',
+        '--reporter=junit',
+        '--reporter-outfile=' + report,
+        './factory-merge-evidence.test.ts',
+        './factory-ui-evidence.test.ts',
+        './critical-preload.test.ts',
+      ],
+      {
+        cwd: join(import.meta.dirname, '../../harness-ts/scripts'),
+        timeout: 15000,
+        encoding: 'utf8',
+      }
+    );
+    expect(result.status, result.stderr).toBe(0);
+    const cases = parseJunit(readFileSync(report, 'utf8'));
+    for (const name of [
+      'full independent verification binds the ordered queue or exact PR integration result',
+      'reject stale or partial membership, changed risks and conflicts of interest',
+      'a superseded, dismissed or unresolved approval cannot authorize the integration',
+      'missed reruns, wrong issuers, stale verdicts and partial UI jobs block progression',
+      'reject transferred or weakened coverage despite a reported successful gate',
+      'a full audit binds the PR head and tested merge result or exact queue revision',
+      'same-name manual reports, other repositories and stale attempts cannot qualify',
+      'missing, duplicate, skipped and mixed-attempt UI evidence is rejected',
+      'instrumentation requires the original manifest and source bytes for every measured import',
+      'execution counters are attributed only to the original source positions and counter identities',
+      'the exact critical manifest cannot conceal extra commands or lifecycle hooks',
+    ]) {
+      expect(
+        cases.filter((item) => item.name === name).map((item) => item.status),
+        name
+      ).toEqual(['passed']);
+    }
+  } finally {
+    removeTree(dir);
+  }
+}, 20000);
+
+test('the former cache credential exception and ten-minute release budget are rejected', () => {
+  const path = 'libs/tools-harness-ts/ci-budgets.json';
+  const budgets = readFileSync(
+    join(import.meta.dirname, '../ci-budgets.json'),
+    'utf8'
+  );
+  expect(governanceInvariantViolations({ [path]: budgets })).toEqual([]);
+  for (const seconds of [301, legacyReleaseBudget]) {
+    const changed = budgets
+      .replace('"release": 300', '"release": ' + String(seconds))
+      .replace(
+        /("release": \{[\s\S]*?"ceilingSeconds": )300/,
+        '$1' + String(seconds)
+      );
+    const issues = governanceInvariantViolations({ [path]: changed });
+    expect(issues).toContain(path + ' mandatedMaxSeconds.release exceeds 300');
+    expect(issues).toContain(
+      path + ' stages.release.ceilingSeconds exceeds 300'
+    );
+  }
+  const workflow =
+    'on: pull_request\njobs:\n  check:\n    env:\n      CACHE: ${{ secrets.' +
+    legacyPrSecret +
+    ' }}';
+  expect(
+    governanceInvariantViolations({
+      '.github/workflows/fixture.yml': workflow,
+    }).join(' ')
+  ).toContain('references secrets');
+});
+
+test('CI refuses a deleted, replaced or duplicate contract suite', () => {
+  const path = 'mise-tasks/ci-contracts';
+  const task = readFileSync(
+    join(import.meta.dirname, '../../..', path),
+    'utf8'
+  );
+  const suites = task.match(/\.\/[a-z0-9-]+\.test\.ts/g) ?? [];
+  expect(suites.length).toBeGreaterThanOrEqual(27);
+  for (const suite of suites) {
+    for (const replacement of [
+      '',
+      './unrelated.test.ts',
+      suite + ' ' + suite,
+    ]) {
+      const changed = task.replace(suite, replacement);
+      expect(
+        governanceInvariantViolations({ [path]: changed }).join(' '),
+        suite
+      ).toContain('CI contracts');
+    }
+  }
+});
+
+test('the package typecheck command must run the compiler and preserve its exit status', () => {
+  const path = 'libs/game-session-shared-ts/package.json';
+  const command =
+    'tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json';
+  const check = (tc: string) =>
+    manifestTypecheckErrors(
+      path,
+      JSON.stringify({
+        scripts: { tc },
+        devDependencies: { '@typescript/native': 'catalog:' },
+      })
+    );
+  expect(check(command)).toEqual([]);
+  for (const fake of [
+    'echo ' + command,
+    command + ' || true',
+    command + ' --noCheck',
+    '',
+  ])
+    expect(check(fake).length).toBeGreaterThan(0);
+});
+
+test('review workflows cannot inherit credentials or grant write access', () => {
+  const check = (source: string) =>
+    governanceInvariantViolations({ '.github/workflows/review.yml': source });
+  for (const event of [
+    'pull_request',
+    '[push, pull_request]',
+    '{pull_request_target: {}}',
+    'pull_request_review',
+  ]) {
+    const source =
+      'on: ' +
+      event +
+      '\npermissions: {contents: read}\njobs:\n  inspect:\n    runs-on: ubuntu-latest\n';
+    expect(check(source)).toEqual([]);
+    for (const clause of [
+      'secrets: inherit',
+      'permissions: write-all',
+      'permissions: {contents: write}',
+      'env: {GH_TOKEN: "${{ github.token }}"}',
+      'env: {TOKEN: "${{ secrets.TOKEN }}"}',
+      'env: {TOKEN: "FAST ${{ secrets[\'TOKEN\'] }}"}',
+    ])
+      expect(check(source + '    ' + clause)).toHaveLength(1);
+  }
+});
+
+test('PR tokens stay in pre-checkout API steps and UI comments need trusted main dispatch', () => {
+  for (const file of ['ui-quality.yml', 'verify-pr.yml']) {
+    const path = '.github/workflows/' + file;
+    const source = readFileSync(join(WORKFLOWS, file), 'utf8');
+    const check = (text: string) =>
+      governanceInvariantViolations({ [path]: text });
+    expect(check(source)).toEqual([]);
+    for (const unsafe of [
+      source.replace('env:\n', 'env:\n  GH_TOKEN: ${{ github.token }}\n'),
+      source.replace('contents: read', 'contents: write'),
+      source.replace('id: budget', 'id: checkout'),
+      source.replace('env:\n', 'env:\n  CONTEXT: ${{ toJSON(github) }}\n'),
+      source.replace('env:\n', "env:\n  ACCESS: ${{ github['token'] }}\n"),
+    ])
+      expect(check(unsafe).length).toBeGreaterThan(0);
+    if (file === 'ui-quality.yml')
+      expect(
+        check(
+          source.replace(
+            "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.pr_number != ''",
+            'always()'
+          )
+        ).length
+      ).toBeGreaterThan(0);
+  }
 });

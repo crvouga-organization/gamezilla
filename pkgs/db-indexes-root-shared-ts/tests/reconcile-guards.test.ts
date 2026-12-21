@@ -105,6 +105,7 @@ describe('reconcile lease', () => {
     });
     const report = await reconcileAt(db, 31, 'reconcile-me');
     expect(db.executed).toHaveLength(1);
+    expect(db.writtenMeta).toEqual([]);
     expect(report.completed).toHaveLength(1);
     expect(report.remaining).toHaveLength(1);
     expect(report.notes).toContain('lease lost: another reconciler took over');
@@ -128,4 +129,135 @@ describe('untracked usage statistics', () => {
       report.notes.filter((n) => n.startsWith('USAGE_UNTRACKED:'))
     ).toHaveLength(2);
   });
+});
+
+test('an exception during planning releases only a lease acquired by this run', async () => {
+  for (const owner of [null, 'another']) {
+    const error = new Error('catalog unavailable');
+    const releases: string[] = [];
+    const db = new RecordingPort(twoRetiredSeed(RECORDED_EPOCH));
+    const release = db.releaseReconcileLease.bind(db);
+    db.introspectIndexes = async () => {
+      throw error;
+    };
+    db.releaseReconcileLease = async (id) => {
+      releases.push(id);
+      await release(id);
+    };
+    if (owner) db.seizeLease(owner);
+    await expect(reconcileAt(db, 31, 'first')).rejects.toBe(error);
+    expect(releases).toEqual(owner ? [] : ['first']);
+    expect(await db.holdReconcileLease('next', 60000)).toBe(!owner);
+  }
+});
+
+test('a lease lost during the final catalog read prevents the drop', async () => {
+  const db = new RecordingPort(twoRetiredSeed(RECORDED_EPOCH));
+  const inspect = db.introspectIndexes.bind(db);
+  let reads = 0;
+  db.introspectIndexes = async () => {
+    if (++reads === 3) db.seizeLease('another');
+    return inspect();
+  };
+  const report = await reconcileAt(db, 31, 'first');
+  expect(db.executed).toEqual([]);
+  expect(db.writtenMeta).toEqual([]);
+  expect(report.remaining).toHaveLength(2);
+  expect(await db.holdReconcileLease('third', 100)).toBe(false);
+});
+
+test('replacement indexes never inherit a retired index drop', async () => {
+  for (const change of [
+    { isUnique: true },
+    { isPrimary: true },
+    { isOwned: false },
+    { table: 'other' },
+    { columns: ['other'] },
+    { include: ['other'] },
+    { predicate: 'active = 1' },
+    { isValid: false },
+  ]) {
+    const db = new RecordingPort(twoRetiredSeed(RECORDED_EPOCH));
+    const inspect = db.introspectIndexes.bind(db);
+    let reads = 0;
+    db.introspectIndexes = async () => {
+      const indexes = await inspect();
+      if (++reads < 3) return indexes;
+      return indexes.map((row) => ({ ...row, ...change }));
+    };
+    const report = await reconcileAt(db, 31, 'first');
+    expect(db.executed).toEqual([]);
+    expect(report.completed).toEqual([]);
+    expect(
+      report.notes.filter((note) => note.startsWith('drop cancelled'))
+    ).toHaveLength(2);
+  }
+});
+
+test('lease loss during a usage refresh prevents retirement metadata writes', async () => {
+  const db = new RecordingPort(twoRetiredSeed(RECORDED_EPOCH));
+  const usage = db.readIndexUsage.bind(db);
+  let reads = 0;
+  db.readIndexUsage = async () => {
+    const rows = await usage();
+    if (++reads === 1) return rows;
+    db.seizeLease('another');
+    return rows.map((row) => ({ ...row, scans: 1 }));
+  };
+  const report = await reconcileAt(db, 31, 'first');
+  expect(db.writtenMeta).toEqual([]);
+  expect(report.remaining).toHaveLength(2);
+  expect(report.notes).toContain('lease lost: another reconciler took over');
+});
+
+test('a transient lease loss invalidates the plan even if the lease becomes free again', async () => {
+  const db = new RecordingPort(twoRetiredSeed(RECORDED_EPOCH));
+  const hold = db.holdReconcileLease.bind(db);
+  const usage = db.readIndexUsage.bind(db);
+  let holds = 0;
+  let reads = 0;
+  db.holdReconcileLease = async (owner, ttl) =>
+    ++holds === 2 ? false : hold(owner, ttl);
+  db.readIndexUsage = async () => {
+    const values = await usage();
+    if (++reads === 2) return values.map((row) => ({ ...row, scans: 5 }));
+    return values;
+  };
+  const report = await reconcileAt(db, 31, 'first');
+  expect(db.executed).toEqual([]);
+  expect(db.writtenMeta).toEqual([]);
+  expect(report.remaining).toHaveLength(2);
+  expect(holds).toBe(2);
+});
+
+test('invalid time limits are refused before acquiring a lease', async () => {
+  const db = new RecordingPort(twoRetiredSeed(RECORDED_EPOCH));
+  let attempts = 0;
+  db.holdReconcileLease = async () => {
+    attempts++;
+    return true;
+  };
+  const args = {
+    manifest: NO_QUERIES,
+    db,
+    leaseOwner: 'first',
+    clock: fixedClock(31 * DAY_MS),
+  };
+  for (const deadlineMs of [
+    Number.NaN,
+    Infinity,
+    0,
+    -10,
+    1.5,
+    Number.MAX_SAFE_INTEGER,
+  ])
+    await expect(reconcileIndexes({ ...args, deadlineMs })).rejects.toThrow();
+  for (const config of [
+    { leaseMarginMs: -1 },
+    { createEstimatedMs: Infinity },
+    { dropEstimatedMs: -1 },
+    { metaEstimatedMs: Number.NaN },
+  ])
+    await expect(reconcileIndexes({ ...args, config })).rejects.toThrow();
+  expect(attempts).toBe(0);
 });

@@ -20,10 +20,12 @@ import {
 import { salvoShotCount } from './battleship-salvo';
 import {
   blockedTargetCells,
+  hiddenHullsConsistent,
   positionMode,
   positionPrefix,
   sunkCellsConsistent,
   sunkCellsConsistentFromHits,
+  updateUnclaimedHits,
 } from './position-helpers';
 import {
   BATTLESHIP_PREFIX,
@@ -71,7 +73,7 @@ type ReplaySideState = {
   readonly board: BoardSpec;
   readonly shots: Shot[];
   readonly shotCells: Set<string>;
-  readonly hitCells: Set<string>;
+  readonly unclaimedHits: Set<string>;
   hits: number;
   readonly sunkShips: Set<ShipId>;
   sunkLength: number;
@@ -84,7 +86,7 @@ function emptyReplaySideState(mode: BattleMode): ReplaySideState {
     board: boardFor(mode),
     shots: [],
     shotCells: new Set<string>(),
-    hitCells: new Set<string>(),
+    unclaimedHits: new Set<string>(),
     hits: 0,
     sunkShips: new Set<ShipId>(),
     sunkLength: 0,
@@ -97,7 +99,7 @@ function applyReplayHit(
   state: ReplaySideState,
   shot: Shot
 ): { readonly won: boolean } | null {
-  if (!sunkCellsConsistentFromHits(state.hitCells, shot)) return null;
+  if (!sunkCellsConsistentFromHits(state.unclaimedHits, shot)) return null;
   if (shot.ship !== undefined && state.sunkShips.has(shot.ship)) return null;
   const nextHits = state.hits + 1;
   if (nextHits > state.board.total) return null;
@@ -113,8 +115,8 @@ function applyReplayHit(
     return null;
   }
   state.hits = nextHits;
-  if (shot.ship === undefined) state.hitCells.add(shot.cell);
-  else {
+  updateUnclaimedHits(state.unclaimedHits, shot);
+  if (shot.ship !== undefined) {
     state.sunkShips.add(shot.ship);
     state.sunkLength = nextSunkLength;
   }
@@ -128,6 +130,7 @@ function stepReplayShot(
 ): { readonly won: boolean; readonly hit: boolean } | null {
   if (shot.cell !== expectedCell || state.shotCells.has(shot.cell)) return null;
   if (shot.outcome === 'miss') return { won: false, hit: false };
+  if (!hiddenHullsConsistent(state.shots, shot)) return null;
   const outcome = applyReplayHit(state, shot);
   return outcome === null ? null : { won: outcome.won, hit: true };
 }
@@ -348,6 +351,7 @@ function stepConsistent(
   }
   if (shot.outcome === 'miss') return { ok: true, won: false };
   if (!sunkCellsConsistent(shots, shot)) return { ok: false, won: false };
+  if (!hiddenHullsConsistent(shots, shot)) return { ok: false, won: false };
   return stepHitStatus(shots, shot, board);
 }
 

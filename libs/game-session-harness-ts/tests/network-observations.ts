@@ -16,7 +16,9 @@ export function networkObservation(s: NetworkSurface) {
 }
 
 export function assertNetworkConvergence(
-  observation: ReturnType<typeof networkObservation>
+  observation: ReturnType<typeof networkObservation>,
+  validInput: (input: string) => boolean = (input) =>
+    /:(white|black):\d+:(4|7)$/.test(input)
 ) {
   expect(observation.errors).toEqual([]);
   expect(observation.positions).toHaveLength(3);
@@ -36,11 +38,10 @@ export function assertNetworkConvergence(
   if (state === null) throw new Error('Invalid presented race');
   expect(state.distance).toBeGreaterThan(0);
   expect(state.inputs.length).toBeGreaterThan(0);
-  expect(
-    state.inputs.every((input) => /:(white|black):\d+:(4|7)$/.test(input))
-  ).toBe(true);
+  expect(state.inputs.every(validInput)).toBe(true);
   const identities = state.inputs.map((input) =>
     input.split(':').slice(1, 3).join(':')
   );
   expect(new Set(identities).size).toBe(identities.length);
+  return state;
 }

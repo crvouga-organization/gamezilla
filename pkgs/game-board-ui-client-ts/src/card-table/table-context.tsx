@@ -65,7 +65,11 @@ export function Pile(props: { hearts: HeartsControls }) {
         <SdkButton
           type="button"
           data-trick-pile=""
-          aria-label={pile().label}
+          aria-label={
+            pile().open
+              ? pile().label
+              : String(pile().count) + ' · ' + pile().label
+          }
           title={pile().label}
           aria-expanded={ariaBoolean(pile().open)}
           onClick={() => {

@@ -68,15 +68,25 @@ export function requireAction<R>(
   return { requiresAction: true, result, url: action.url };
 }
 
-export function isActionRequired<R>(
-  output: R | ActionRequired<R>
-): output is ActionRequired<R> {
+export function hasActionMarker(
+  output: unknown
+): output is { readonly requiresAction: true } {
   return (
     typeof output === 'object' &&
     output !== null &&
     'requiresAction' in output &&
-    output.requiresAction === true &&
-    'url' in output
+    output.requiresAction === true
+  );
+}
+
+export function isActionRequired<R>(
+  output: R | ActionRequired<R>
+): output is ActionRequired<R> {
+  return (
+    hasActionMarker(output) &&
+    'result' in output &&
+    'url' in output &&
+    typeof output.url === 'string'
   );
 }
 

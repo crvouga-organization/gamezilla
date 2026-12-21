@@ -52,7 +52,7 @@ function CopyTrigger(props: {
         ...props.triggerDataSet,
       })}
       type="button"
-      aria-label={props.ariaLabel}
+      aria-label={`${props.ariaLabel} ${props.value}`}
       onClick={() => {
         props.onCopy();
       }}

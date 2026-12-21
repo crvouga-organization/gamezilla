@@ -3,6 +3,7 @@ import {
   clearPendingSignupUsername,
   peekPendingSignupUsername,
   setPendingSignupUsername,
+  sharePendingSignupUsername,
   takePendingSignupUsername,
 } from '@libs/auth-shared-ts/pending-signup-username';
 
@@ -40,4 +41,35 @@ describe('pendingSignupUsername', () => {
     clearPendingSignupUsername(owner);
     expect(takePendingSignupUsername(owner)).toBeNull();
   });
+});
+
+test('nested clients share one pending name while other clients remain independent', () => {
+  const owner = {};
+  const client = {};
+  const screen = {};
+  const other = {};
+  sharePendingSignupUsername(client, owner);
+  sharePendingSignupUsername(screen, client);
+  setPendingSignupUsername(screen, '  Alice_1  ');
+  setPendingSignupUsername(other, 'Bob_2');
+  expect(peekPendingSignupUsername(client, '')).toBeNull();
+  expect(peekPendingSignupUsername(owner, 'alice')).toBe('Alice_1');
+  expect(takePendingSignupUsername(client)).toBe('Alice_1');
+  expect(takePendingSignupUsername(screen)).toBeNull();
+  setPendingSignupUsername(owner, 'Alice_2');
+  setPendingSignupUsername(screen, '   ');
+  expect(takePendingSignupUsername(owner)).toBeNull();
+  expect(takePendingSignupUsername(other)).toBe('Bob_2');
+});
+
+test('a cycle in signup wrappers rejects the write without changing the owner’s name', () => {
+  const owner = {};
+  const outer = {};
+  const inner = {};
+  setPendingSignupUsername(owner, 'Alice');
+  sharePendingSignupUsername(outer, inner);
+  sharePendingSignupUsername(inner, outer);
+  expect(() => setPendingSignupUsername(outer, 'Bob')).toThrow('wrapper chain');
+  sharePendingSignupUsername(inner, owner);
+  expect(takePendingSignupUsername(outer)).toBe('Alice');
 });

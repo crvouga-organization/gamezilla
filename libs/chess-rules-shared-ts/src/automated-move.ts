@@ -1,5 +1,6 @@
 import type { Random } from '@pkgs/uuid-shared-ts/create-id';
-import { Chess, type Move, type Square } from 'chess.js';
+import type { Chess, Move, Square } from 'chess.js';
+import { playablePosition } from './chess-position';
 
 const VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
@@ -25,7 +26,8 @@ export function chooseChessMove(
   random: Random,
   strength: keyof typeof NOISE = 'medium'
 ): Move | null {
-  const game = new Chess(fen);
+  const game = playablePosition(fen);
+  if (!game) return null;
   const moves = game.moves();
   if (moves.length === 0) return null;
   const scored = moves.map((san) => ({

@@ -10,14 +10,19 @@ import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-d
 import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
-import { bigintToJsonSafe, normalizePgInt8Rows } from './normalize-pg-int8';
+import { pgQueryRows } from './normalize-pg-int8';
 import type {
   Pool,
   PoolClient,
   PoolConnectCallback,
   QueryResult,
-  QueryResultRow,
 } from './pg-types';
+import { adaptPgQuery, leasePgQuery, serialPgQuery } from './query-adapter';
+import {
+  commitPgSession,
+  rollbackPgSession,
+  withPgSession,
+} from './transaction-outcome';
 
 export function postgresTransactionClause(
   mode: SqlTransactionMode | undefined
@@ -34,43 +39,20 @@ export function postgresTransactionClause(
 export function readLastInsertRowid(
   rows: readonly Record<string, unknown>[] | undefined | null
 ): number {
-  const first = rows?.[0];
-  if (first !== undefined && first !== null && 'id' in first) {
-    const id = first['id'];
-    if (typeof id === 'number') return id;
-    if (typeof id === 'bigint') {
-      const n = bigintToJsonSafe(id);
-      return typeof n === 'number' ? n : 0;
-    }
-    if (typeof id === 'string') return parseInt(id, 10) || 0;
+  const id = rows?.[0]?.['id'];
+  if (typeof id === 'string' && !/^-?\d+$/.test(id)) return 0;
+  if (
+    typeof id === 'number' ||
+    typeof id === 'string' ||
+    typeof id === 'bigint'
+  ) {
+    const n = Number(id);
+    return Number.isSafeInteger(n) ? n : 0;
   }
   return 0;
 }
 
-export function pgQueryRows<T extends QueryResultRow = QueryResultRow>(
-  res: QueryResult<T>
-): T[] {
-  const integerColumns =
-    res.fields?.filter((field) => field.dataTypeID === 20) ?? [];
-  const rows = (res.rows ?? []).map((row) =>
-    withInt8FieldsNormalized(row, integerColumns)
-  );
-  return normalizePgInt8Rows(rows);
-}
-
-function withInt8FieldsNormalized<T extends QueryResultRow>(
-  row: T,
-  integerColumns: readonly { readonly name: string }[]
-): T {
-  const overrides: QueryResultRow = {};
-  for (const field of integerColumns) {
-    const value = row[field.name];
-    if (typeof value === 'string' && /^-?\d+$/.test(value)) {
-      overrides[field.name] = bigintToJsonSafe(BigInt(value));
-    }
-  }
-  return { ...row, ...overrides };
-}
+export { pgQueryRows } from './normalize-pg-int8';
 
 export function pgRunResultFromQuery(res: QueryResult): RunResult {
   return {
@@ -98,12 +80,12 @@ function isPgPool(queryable: PgExecutor): queryable is Pool {
   );
 }
 
-async function pgQueryOnPinnedSession<T extends QueryResultRow>(
+async function pgQueryOnPinnedSession(
   executor: PgExecutor,
   dbScope: PostgresDbScope,
   text: string,
   vals: readonly unknown[]
-): Promise<QueryResult<T>> {
+): Promise<QueryResult> {
   await executor.query('BEGIN');
   try {
     await executor.query(
@@ -113,24 +95,16 @@ async function pgQueryOnPinnedSession<T extends QueryResultRow>(
       vals.length > 0
         ? await executor.query(text, [...vals])
         : await executor.query(text);
-    await executor.query('COMMIT');
+    await commitPgSession(executor);
     return result;
   } catch (error: unknown) {
-    try {
-      await executor.query('ROLLBACK');
-    } catch (rollbackError: unknown) {
-      throw new AggregateError(
-        [error, rollbackError],
-        'Postgres query failed and transaction rollback also failed'
-      );
-    }
-    throw error;
+    return rollbackPgSession(executor, error);
   }
 }
 
-export async function pgQueryWithOptionalSearchPathPin<
-  T extends QueryResultRow = QueryResultRow,
->(args: PgSearchPathPinQueryArgs): Promise<QueryResult<T>> {
+export async function pgQueryWithOptionalSearchPathPin(
+  args: PgSearchPathPinQueryArgs
+): Promise<QueryResult> {
   const { queryable, dbScope, pinSearchPathEachQuery, sql, params } = args;
   const [text, vals] = questionMarkParamsToDollarParams(sql, params);
   if (!pinSearchPathEachQuery) {
@@ -141,13 +115,11 @@ export async function pgQueryWithOptionalSearchPathPin<
   }
   if (isPgPool(queryable)) {
     const client = await queryable.connect();
-    try {
-      return await pgQueryOnPinnedSession<T>(client, dbScope, text, vals);
-    } finally {
-      client.release();
-    }
+    return withPgSession(client, () =>
+      pgQueryOnPinnedSession(client, dbScope, text, vals)
+    );
   }
-  return pgQueryOnPinnedSession<T>(queryable, dbScope, text, vals);
+  return pgQueryOnPinnedSession(queryable, dbScope, text, vals);
 }
 
 export type PgRawSearchPathPinQueryArgs = {
@@ -177,77 +149,50 @@ export async function pgRawQueryWithSearchPathPin(
   );
 }
 
-type PgQueryConfig = { readonly text: string; readonly values?: unknown[] };
-
-function readPgQueryConfig(value: unknown): PgQueryConfig | undefined {
-  if (value === null || typeof value !== 'object' || !('text' in value)) {
-    return undefined;
-  }
-  const { text } = value;
-  if (typeof text !== 'string') return undefined;
-  const values = 'values' in value ? value.values : undefined;
-  if (values === undefined) return { text };
-  return Array.isArray(values) ? { text, values } : undefined;
-}
-
-function pinPgExecutorQuery(
-  executor: PgExecutor,
-  dbScope: PostgresDbScope
-): PgExecutor['query'] {
-  const execQuery = executor.query.bind(executor);
-  return (...args: unknown[]) => {
-    const first = args[0];
-    if (typeof first === 'string') {
-      const values = args[1];
-      return pgRawQueryWithSearchPathPin({
-        queryable: executor,
-        execQuery,
-        dbScope,
-        pinSearchPathEachQuery: true,
-        text: first,
-        ...(Array.isArray(values) ? { values } : {}),
-      });
-    }
-    const config = readPgQueryConfig(first);
-    if (config !== undefined) {
-      return pgRawQueryWithSearchPathPin({
-        queryable: executor,
-        execQuery,
-        dbScope,
-        pinSearchPathEachQuery: true,
-        text: config.text,
-        ...(config.values !== undefined ? { values: config.values } : {}),
-      });
-    }
-    return execQuery(...args);
-  };
-}
-
 export function wrapPgPoolWithSearchPathPin(
   pool: Pool,
   dbScope: PostgresDbScope
-): Pool {
-  const baseConnect = pool.connect.bind(pool);
-  const wrapClient = (client: PoolClient): PoolClient => {
-    client.query = pinPgExecutorQuery(client, dbScope);
-    return client;
-  };
-  function connect(): Promise<PoolClient>;
+) {
+  const sessions = new WeakMap<PoolClient, PgExecutor['query']>();
+  async function checkout() {
+    const client = await pool.connect();
+    let query = sessions.get(client);
+    if (!query) {
+      query = serialPgQuery((text, values) =>
+        pgQueryOnPinnedSession(client, dbScope, text, values ?? [])
+      );
+      sessions.set(client, query);
+    }
+    return leasePgQuery(query, client.release.bind(client));
+  }
+  function connect(): ReturnType<typeof checkout>;
   function connect(callback: PoolConnectCallback): void;
   function connect(
     callback?: PoolConnectCallback
-  ): Promise<PoolClient> | undefined {
-    if (callback === undefined) {
-      return Promise.resolve(baseConnect()).then(wrapClient);
-    }
-    baseConnect((err, client, done) => {
-      if (client !== undefined) wrapClient(client);
-      callback(err, client, done);
-    });
+  ): ReturnType<typeof checkout> | undefined {
+    if (!callback) return checkout();
+    void checkout().then(
+      (client) => callback(undefined, client, client.release),
+      (error: unknown) =>
+        callback(
+          error instanceof Error ? error : new Error(String(error)),
+          undefined,
+          () => undefined
+        )
+    );
     return undefined;
   }
-  pool.connect = connect;
-  return pool;
+  return {
+    connect,
+    query: adaptPgQuery(async (text, values) => {
+      const client = await checkout();
+      return withPgSession(client, () => client.query(text, values));
+    }),
+    end: pool.end.bind(pool),
+    get totalCount() {
+      return pool.totalCount ?? 0;
+    },
+  };
 }
 
 export type PgSessionTxControl = {
@@ -332,14 +277,14 @@ export function createPgSessionClient(
     connect: async () => {},
     disconnect: async () => {},
     query: <T extends Record<string, unknown>>(query: Sql<T>): Promise<T[]> =>
-      runSql(query.sql, query.values).then((res) => pgQueryRows<T>(res)),
+      runSql(query.sql, query.values).then((res) => pgQueryRows(res, query)),
     run: (query: Sql<unknown>): Promise<RunResult> =>
       runSql(query.sql, query.values).then(pgRunResultFromQuery),
     prepare: <T extends Record<string, unknown>>(
       query: Sql<T>
     ): PreparedStatement<T> => ({
       query: (params?: Value[]) =>
-        runSql(query.sql, params).then((res) => pgQueryRows<T>(res)),
+        runSql(query.sql, params).then((res) => pgQueryRows(res, query)),
       run: (params?: Value[]) =>
         runSql(query.sql, params).then(pgRunResultFromQuery),
     }),

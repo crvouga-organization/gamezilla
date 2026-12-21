@@ -244,9 +244,16 @@ export async function waitForOneOf(
   description: string
 ): Promise<string> {
   const ui = await actorUi(s, actorId);
+  const boot = ui.get(Handles.bootLoading);
+  let waitingForRoute =
+    s.session.scheduler.virtual && handles.includes(Handles.spaceClose);
   return pollUntil(
     s,
-    async () => {
+    async (remainingMs) => {
+      if (waitingForRoute && (await boot.isVisible())) {
+        waitingForRoute = false;
+        await boot.expect.hidden({ timeoutMs: remainingMs() });
+      }
       for (const handle of handles) {
         if (await outcomeShown(ui, handle)) return handle;
       }

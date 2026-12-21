@@ -23,19 +23,13 @@ with the copyright holder.
 Never report a vulnerability in a public issue or pull request. Follow
 [`SECURITY.md`](SECURITY.md).
 
-## Pull requests from forks
+## Verification
 
-Continuous integration needs secrets that GitHub never gives a pull request
-from a fork, so such a pull request's checks stop at setup with that reason.
-This is expected, and is not a fault to report.
+Use `apps` for entry points, `libs` for product domains and `pkgs` for
+reusable code. Check the package manifest and tests before editing.
+Run `bun install --frozen-lockfile`,
+`mise run check -- @scope/package`, `mise run ci-contracts` for CI edits,
+`mise run verify-pr` with local caching before review and `mise run verify` for release.
 
-## Changing CI
-
-Run `mise run ci-contracts` to check budgets, gates and runner capacity.
-The PR gate runs it too. Reproduce the Health report with Actions read access.
-
-```sh
-GITHUB_REPOSITORY=owner/repo bun libs/tools-harness-ts/scripts/ci-duration.ts
-```
-
-See [behavior guidance](docs/BDD.md).
+PR, queue and UI workflows require separate digest approval. See the
+[factory ledger](factory-hardening.json) and [behavior guide](docs/BDD.md).

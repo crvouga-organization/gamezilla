@@ -58,13 +58,13 @@ function mount(viewer: string, board = standings([5, 4, 2, 2, 2, 1])) {
   ));
 }
 
-function click(name: string) {
+function click(name: string | RegExp) {
   fireEvent.click(screen.getByRole('button', { name }));
   flush();
 }
 
 function choose(control: string, name: string) {
-  click(control);
+  click(new RegExp(`^${control}(?: .+)?$`));
   fireEvent.click(screen.getByRole('option', { name }));
   flush();
 }

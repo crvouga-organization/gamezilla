@@ -22,6 +22,7 @@ import {
   SpaceLauncher,
   type SpaceLauncherAction,
   type SpaceLauncherGame,
+  type SpaceLauncherPerson,
 } from './space-launcher';
 import {
   BoardViewActions,
@@ -36,6 +37,7 @@ import type { SpaceViewerCan } from './space-types';
 export type {
   SpaceLauncherAction as GameShortcut,
   SpaceLauncherGame as AvailableGame,
+  SpaceLauncherPerson as SpacePresencePerson,
 } from './space-launcher';
 export type { SpacePersonCapability } from './space-person-actions';
 export type { SpaceShellTestIds as SpaceReferences } from './space-shell';
@@ -169,6 +171,7 @@ type Gathering = Room & {
   offer: JSX.Element;
   permissions: SpaceViewerCan;
   present: number;
+  people?: readonly SpaceLauncherPerson[] | undefined;
   games: readonly SpaceLauncherGame[];
   quickActions: readonly SpaceLauncherAction[];
   prepare?: (key: string) => void;
@@ -176,7 +179,12 @@ type Gathering = Room & {
   /** The tile or shortcut tapped and on its way open (its `key`). */
   opening?: string | undefined;
   open: (action: SpaceLauncherAction) => void;
-  references: { waiting: string; shortcuts: string; loading: string };
+  references: {
+    waiting: string;
+    presence?: string | undefined;
+    shortcuts: string;
+    loading: string;
+  };
 };
 
 function GatherBody(props: {
@@ -201,6 +209,8 @@ function GatherBody(props: {
           can={props.gathering.permissions}
           hostName={props.gathering.visit.hostName}
           present={props.gathering.present}
+          people={props.gathering.people}
+          onMembers={props.gathering.visit.onMembers}
           games={props.gathering.games}
           quickActions={props.gathering.quickActions}
           onPrepare={props.gathering.prepare}
@@ -211,6 +221,7 @@ function GatherBody(props: {
             status: props.gathering.permissions.chooseGame
               ? undefined
               : props.gathering.references.waiting,
+            presence: props.gathering.references.presence,
             quickActions: props.gathering.references.shortcuts,
           }}
         />
