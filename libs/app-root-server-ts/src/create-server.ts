@@ -247,44 +247,18 @@ function mountFeatureRouters(
     readonly servers: ComposedSubServers;
     readonly sync: Awaited<ReturnType<typeof createSyncApp>>;
     readonly nextCheckpoint: () => string;
-    readonly onRoomUpgrade?: (topic: string) => void;
   }
 ): void {
-  const { env, auth, servers, sync, nextCheckpoint, onRoomUpgrade } = args;
+  const { env, auth, servers, sync, nextCheckpoint } = args;
   mountBrowserTelemetryIngress(shell, { ...env, now: env.clock.now });
   mountAuthHandler(shell, auth);
   shell
     .route('/', buildAuthApiRoutes(env, nextCheckpoint))
     .route('/', sync)
     .route('/', createPubSubApp(servers, env.events ?? undefined))
-    .route('/', createRoomApp(servers.roomGrants, onRoomUpgrade))
+    .route('/', createRoomApp(servers.roomGrants))
     .route('/', createRewardApp())
     .route('/', createBugReporterTrustApp());
-}
-
-function requestDbMiddlewareOptions(args: {
-  readonly env: ServerEnv;
-  readonly auth: AuthProvider;
-  readonly desiredClientConfig: DesiredClientConfig | null;
-  readonly servers: ComposedSubServers;
-}) {
-  const { env, auth, desiredClientConfig, servers } = args;
-  return {
-    objectStore: env.blob,
-    authServer: auth.server,
-    authorizeSession: servers.authorizeSession,
-    apiUrlOverride: env.serverUrl,
-    protection: env.protection,
-    clock: env.clock,
-    timers: env.timers,
-    random: env.random,
-    http: { fetch: env.fetch },
-    createId: env.createId,
-    desiredClientConfig,
-    openSqlClient: env.openSqlClient,
-    ...(env.events === null ? {} : { pubsub: env.events }),
-    ...(env.skipDatabaseUrlPolicy ? { skipDatabaseUrlPolicy: true } : {}),
-  };
 }
 
 function createServerRouter(args: {
@@ -295,7 +269,6 @@ function createServerRouter(args: {
   readonly sync: Awaited<ReturnType<typeof createSyncApp>>;
   readonly log: ReturnType<typeof createAppLogger>;
   readonly nextCheckpoint: () => string;
-  readonly onRoomUpgrade?: (topic: string) => void;
 }) {
   const { env, auth, desiredClientConfig, servers, sync, log } = args;
   const { secrets, protection } = env;
@@ -314,10 +287,22 @@ function createServerRouter(args: {
     .route('/', createCompanionAudioApp(env.blob, protection !== 'production'))
     .use(
       '*',
-      createRequestDbMiddleware(
-        secrets,
-        requestDbMiddlewareOptions({ env, auth, desiredClientConfig, servers })
-      )
+      createRequestDbMiddleware(secrets, {
+        objectStore: env.blob,
+        authServer: auth.server,
+        authorizeSession: servers.authorizeSession,
+        apiUrlOverride: env.serverUrl,
+        protection,
+        clock: env.clock,
+        timers: env.timers,
+        random: env.random,
+        http: { fetch: env.fetch },
+        createId: env.createId,
+        desiredClientConfig,
+        openSqlClient: env.openSqlClient,
+        ...(env.events === null ? {} : { pubsub: env.events }),
+        ...(env.skipDatabaseUrlPolicy ? { skipDatabaseUrlPolicy: true } : {}),
+      })
     )
     .route(
       '/',
@@ -333,9 +318,6 @@ function createServerRouter(args: {
     servers,
     sync,
     nextCheckpoint: args.nextCheckpoint,
-    ...(args.onRoomUpgrade === undefined
-      ? {}
-      : { onRoomUpgrade: args.onRoomUpgrade }),
   });
 
   mountSubRouters(shell, { env, auth, servers });
@@ -346,7 +328,6 @@ export type CreateServerArgs = {
   readonly hosts?: ServerHosts;
   readonly clientConfigOwner?: 'this-server' | 'external';
   readonly rooms?: import('@pkgs/room-root-shared-ts/room-service').RoomServicePort;
-  readonly onRoomUpgrade?: (topic: string) => void;
   readonly app: ComposedSubs;
   readonly servers: ComposedSubServers;
 };
@@ -456,9 +437,6 @@ export async function createServer(env: ServerEnv, args: CreateServerArgs) {
       sync,
       log,
       nextCheckpoint,
-      ...(args.onRoomUpgrade === undefined
-        ? {}
-        : { onRoomUpgrade: args.onRoomUpgrade }),
     })
   );
 }

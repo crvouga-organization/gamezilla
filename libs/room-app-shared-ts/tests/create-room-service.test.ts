@@ -1,13 +1,10 @@
 import { expect, test } from 'bun:test';
 import {
-  createCachedRoomAuthority,
   createRoomService,
+  type RoomAuthorityIndex,
 } from '@libs/room-app-shared-ts/create-room-service';
 import { localRoomService } from '@libs/room-app-shared-ts/local-room-service';
-import {
-  createMessageNamespace,
-  isPlainRecord,
-} from '@pkgs/message-shared-ts/message';
+import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
 import type { RoomServiceReceipt } from '@pkgs/room-root-shared-ts/room-service';
 import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
 
@@ -173,125 +170,107 @@ test('room authority queries send the authority operation and parse boolean resp
   ]);
 });
 
-test('cached room authority coalesces concurrent probes, caches within TTL, and invalidates on room changes', async () => {
-  let nowMs = 1_000;
-  let probes = 0;
-  let authority = false;
-  let releaseFirst: (() => void) | undefined;
-  const firstPending = new Promise<void>((resolve) => {
-    releaseFirst = resolve;
-  });
+function createIndexFixture() {
+  const online = new Set<string>();
+  let queries = 0;
+  const index: RoomAuthorityIndex = {
+    queryOnline: async (topics) => {
+      queries += 1;
+      return topics.filter((topic) => online.has(topic));
+    },
+    markOffline: async (topic) => {
+      online.delete(topic);
+    },
+  };
+  return { index, online, queryCount: () => queries };
+}
 
-  const base = createRoomService({
-    idFromName: () => ({}),
-    get: () => ({
-      fetch: async (request) => {
-        const body: unknown = await request.json();
-        if (isPlainRecord(body) && body['operation'] === 'authority') {
-          probes += 1;
-          if (probes === 1) await firstPending;
-          return Response.json({ authority });
-        }
-        return new Response(null, { status: 204 });
-      },
-    }),
-  });
+test('onlineAuthorities avoids per-room DO fan-out when the authority index reports offline spaces and self-heals stale entries', async () => {
+  const { index, online, queryCount } = createIndexFixture();
+  const roomProbes: string[] = [];
+  const liveRooms = new Set(['space:live-1']);
+  const service = createRoomService(
+    {
+      idFromName: (topic: string) => ({ topic }),
+      get: () => ({
+        fetch: async (request: Request) => {
+          const topic = new URL(request.url).searchParams.get('topic') ?? '';
+          roomProbes.push(topic);
+          return Response.json({ authority: liveRooms.has(topic) });
+        },
+      }),
+    },
+    { authorityIndex: index }
+  );
 
-  const { rooms, invalidate } = createCachedRoomAuthority(base, {
-    now: () => nowMs,
-    falseTtlMs: 2_000,
-    trueTtlMs: 1_000,
-  });
+  const fortyTopics = Array.from(
+    { length: 40 },
+    (_, offset) => `space:s-${String(offset)}`
+  );
+  expect(await service.onlineAuthorities?.(fortyTopics, { limit: 6 })).toEqual(
+    new Set()
+  );
+  expect(queryCount()).toBe(1);
+  expect(roomProbes).toEqual([]);
 
-  const concurrent = Promise.all([
-    rooms.hasAuthority('space:s1'),
-    rooms.hasAuthority('space:s1'),
+  online.add('space:live-1');
+  online.add('space:stale-crash');
+
+  const confirmed = await service.onlineAuthorities?.([
+    'space:stale-crash',
+    'space:live-1',
+    ...fortyTopics,
   ]);
-  releaseFirst?.();
-  expect(await concurrent).toEqual([false, false]);
-  expect(probes).toBe(1);
+  expect(confirmed).toEqual(new Set(['space:live-1']));
+  expect(roomProbes).toEqual(['space:stale-crash', 'space:live-1']);
 
-  nowMs += 1_000;
-  expect(await rooms.hasAuthority('space:s1')).toBe(false);
-  expect(probes).toBe(1);
-
-  authority = true;
-  invalidate('space:s1');
-  expect(await rooms.hasAuthority('space:s1')).toBe(true);
-  expect(probes).toBe(2);
-
-  nowMs += 500;
-  expect(await rooms.hasAuthority('space:s1')).toBe(true);
-  expect(probes).toBe(2);
-
-  authority = false;
-  await rooms.disconnect('space:s1', 'host-1');
-  expect(await rooms.hasAuthority('space:s1')).toBe(false);
-  expect(probes).toBe(3);
-
-  nowMs += 2_500;
-  authority = true;
-  expect(await rooms.hasAuthority('space:s1')).toBe(true);
-  expect(probes).toBe(4);
+  roomProbes.length = 0;
+  const second = await service.onlineAuthorities?.([
+    'space:stale-crash',
+    'space:live-1',
+  ]);
+  expect(second).toEqual(new Set(['space:live-1']));
+  expect(roomProbes).toEqual(['space:live-1']);
 });
 
-test('cached room authority forwards all room methods, evicts oldest LRU entries, and invalidates on availability and sendAndDisconnect', async () => {
-  const nowMs = 1_000;
-  const seen: string[] = [];
-  let authority = false;
-  const payload = createMessageNamespace('fixture')(
-    'cmd',
-    (input): input is object => typeof input === 'object'
-  )({});
-  const base = createRoomService({
-    idFromName: () => ({}),
-    get: () => ({
-      fetch: async (request) => {
-        const body: unknown = await request.json();
-        const op =
-          isPlainRecord(body) && typeof body['operation'] === 'string'
-            ? body['operation']
-            : 'unknown';
-        seen.push(op);
-        if (op === 'authority') return Response.json({ authority });
-        if (op === 'read') return Response.json({});
-        if (op === 'send')
-          return Response.json({ ok: true, state: {}, disconnected: true });
-        return new Response(null, { status: 204 });
+test('onlineAuthorities bounds concurrency and stops early on limit when index is unavailable', async () => {
+  let inFlight = 0;
+  let peakInFlight = 0;
+  const probed: string[] = [];
+  const service = createRoomService(
+    {
+      idFromName: (topic: string) => ({ topic }),
+      get: () => ({
+        fetch: async (request: Request) => {
+          inFlight += 1;
+          peakInFlight = Math.max(peakInFlight, inFlight);
+          await Promise.resolve();
+          const topic = new URL(request.url).searchParams.get('topic') ?? '';
+          probed.push(topic);
+          inFlight -= 1;
+          return Response.json({ authority: true });
+        },
+      }),
+    },
+    {
+      authorityIndex: {
+        queryOnline: async () => null,
+        markOffline: async () => undefined,
       },
-    }),
-  });
+    }
+  );
+  const topics = Array.from(
+    { length: 20 },
+    (_, index) => `space:t-${String(index)}`
+  );
+  const limited = await service.onlineAuthorities?.(topics, { limit: 4 });
+  expect(limited).toEqual(new Set(topics.slice(0, 4)));
+  expect(probed).toHaveLength(4);
+  expect(peakInFlight).toBeLessThanOrEqual(6);
 
-  const { rooms } = createCachedRoomAuthority(base, {
-    now: () => nowMs,
-    maxEntries: 2,
-    falseTtlMs: 2_000,
-    trueTtlMs: 1_000,
-  });
-
-  expect(await rooms.read('space:a')).toEqual({});
-  expect(await rooms.send('space:a', 'c1', payload)).toEqual({
-    ok: true,
-    state: {},
-  });
-  await rooms.eraseIdentity('space:a', 'u1', 'anon');
-
-  expect(await rooms.hasAuthority('space:a')).toBe(false);
-  expect(await rooms.hasAuthority('space:b')).toBe(false);
-  expect(await rooms.hasAuthority('space:c')).toBe(false);
-  authority = true;
-  expect(await rooms.hasAuthority('space:a')).toBe(true);
-
-  authority = false;
-  await rooms.setAvailability('space:a', false);
-  expect(await rooms.hasAuthority('space:a')).toBe(false);
-
-  authority = true;
-  await rooms.sendAndDisconnect('space:a', 'c2', payload, 'u1');
-  expect(await rooms.hasAuthority('space:a')).toBe(true);
-
-  expect(seen).toContain('read');
-  expect(seen).toContain('send');
-  expect(seen).toContain('erase');
-  expect(seen).toContain('availability');
+  probed.length = 0;
+  peakInFlight = 0;
+  const all = await service.onlineAuthorities?.(topics);
+  expect(all?.size).toBe(20);
+  expect(peakInFlight).toBeLessThanOrEqual(6);
 });

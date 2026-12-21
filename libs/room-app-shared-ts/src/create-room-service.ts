@@ -1,15 +1,20 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { isPlainRecord, type Message } from '@pkgs/message-shared-ts/message';
 import type {
+  RoomAuthorityQueryOptions,
   RoomServicePort,
   RoomServiceReceipt,
 } from '@pkgs/room-root-shared-ts/room-service';
 import type { RoomError, RoomState } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_ERROR_TYPES } from '@pkgs/room-root-shared-ts/types';
 
-export { createCachedRoomAuthority } from './cached-room-authority';
-
+const MAX_AUTHORITY_PROBE_WAVE = 6;
 const ROOM_ERROR_TYPE_NAMES: readonly string[] = [...ROOM_ERROR_TYPES];
+
+export type RoomAuthorityIndex = {
+  queryOnline(topics: readonly string[]): Promise<readonly string[] | null>;
+  markOffline(topic: string): Promise<void>;
+};
 
 function isRoomErrorValue(value: unknown): value is RoomError {
   if (!isPlainRecord(value)) return false;
@@ -36,14 +41,19 @@ type RoomNamespace = {
   get(id: object): { fetch(request: Request): Promise<Response> };
 };
 
+type RoomServiceOptions = {
+  readonly authorityIndex?: RoomAuthorityIndex | undefined;
+};
+
 export function createRoomService(
-  namespace: RoomNamespace | undefined
+  namespace: RoomNamespace | undefined,
+  options?: RoomServiceOptions
 ): RoomServicePort {
   return roomServiceClient((topic, request) => {
     if (namespace === undefined)
       throw new Error('Room service binding is missing');
     return namespace.get(namespace.idFromName(topic)).fetch(request);
-  });
+  }, options);
 }
 
 function roomServiceRequest(topic: string, input: object): Request {
@@ -88,10 +98,101 @@ function sendAndDisconnectWith(
   };
 }
 
+function chunkList<T>(
+  items: readonly T[],
+  size: number
+): readonly (readonly T[])[] {
+  const chunkSize = Math.max(1, size);
+  return Array.from({ length: Math.ceil(items.length / chunkSize) }, (_, i) =>
+    items.slice(i * chunkSize, (i + 1) * chunkSize)
+  );
+}
+
+async function probeTopicsInWaves(args: {
+  readonly topics: readonly string[];
+  readonly limit?: number | undefined;
+  readonly hasAuthority: (topic: string) => Promise<boolean>;
+  readonly onStale?: (topic: string) => void;
+}): Promise<ReadonlySet<string>> {
+  const confirmed = new Set<string>();
+  const target = args.limit;
+  const waveSize =
+    target === undefined
+      ? MAX_AUTHORITY_PROBE_WAVE
+      : Math.min(target, MAX_AUTHORITY_PROBE_WAVE);
+  for (const batch of chunkList(args.topics, waveSize)) {
+    if (target !== undefined && confirmed.size >= target) break;
+    const needed =
+      target === undefined ? batch : batch.slice(0, target - confirmed.size);
+    const checks = await Promise.all(
+      needed.map(async (topic) => ({
+        topic,
+        online: await args.hasAuthority(topic),
+      }))
+    );
+    for (const entry of checks) {
+      if (entry.online) confirmed.add(entry.topic);
+      else args.onStale?.(entry.topic);
+    }
+  }
+  return confirmed;
+}
+
+async function resolveOnlineAuthorities(args: {
+  readonly topics: readonly string[];
+  readonly options: RoomAuthorityQueryOptions | undefined;
+  readonly authorityIndex: RoomAuthorityIndex | undefined;
+  readonly hasAuthority: (topic: string) => Promise<boolean>;
+}): Promise<ReadonlySet<string>> {
+  const unique = [...new Set(args.topics.filter((topic) => topic.length > 0))];
+  const limit = args.options?.limit;
+  if (unique.length === 0 || (limit !== undefined && limit <= 0)) {
+    return new Set();
+  }
+  const index = args.authorityIndex;
+  if (index !== undefined) {
+    const hubOnline = await index.queryOnline(unique);
+    if (hubOnline !== null) {
+      if (hubOnline.length === 0) return new Set();
+      if (limit === undefined && hubOnline.length > MAX_AUTHORITY_PROBE_WAVE) {
+        return new Set(hubOnline);
+      }
+      const stale: string[] = [];
+      const verified = await probeTopicsInWaves({
+        topics: hubOnline,
+        limit,
+        hasAuthority: args.hasAuthority,
+        onStale: (topic) => stale.push(topic),
+      });
+      if (stale.length > 0) {
+        await Promise.allSettled(
+          stale.map((topic) => index.markOffline(topic))
+        );
+      }
+      return verified;
+    }
+  }
+  return probeTopicsInWaves({
+    topics: unique,
+    limit,
+    hasAuthority: args.hasAuthority,
+  });
+}
+
+function hasAuthorityWith(call: RoomCall): RoomServicePort['hasAuthority'] {
+  return async (topic) => {
+    const body: unknown = await (
+      await call(topic, { operation: 'authority' })
+    ).json();
+    return isPlainRecord(body) && body['authority'] === true;
+  };
+}
+
 export function roomServiceClient(
-  deliver: (topic: string, request: Request) => Promise<Response>
+  deliver: (topic: string, request: Request) => Promise<Response>,
+  options?: RoomServiceOptions
 ): RoomServicePort {
-  const call = async (topic: string, input: object): Promise<Response> => {
+  const call: RoomCall = async (topic, input) => {
     const response = await deliver(topic, roomServiceRequest(topic, input));
     if (!response.ok) {
       await response.body?.cancel();
@@ -99,6 +200,7 @@ export function roomServiceClient(
     }
     return response;
   };
+  const hasAuthority = hasAuthorityWith(call);
   return {
     sendAndDisconnect: sendAndDisconnectWith(call),
     async setAvailability(topic, available) {
@@ -114,12 +216,14 @@ export function roomServiceClient(
       ).json();
       return requireRoomState(body);
     },
-    async hasAuthority(topic): Promise<boolean> {
-      const body: unknown = await (
-        await call(topic, { operation: 'authority' })
-      ).json();
-      return isPlainRecord(body) && body['authority'] === true;
-    },
+    hasAuthority,
+    onlineAuthorities: (topics, queryOptions) =>
+      resolveOnlineAuthorities({
+        topics,
+        options: queryOptions,
+        authorityIndex: options?.authorityIndex,
+        hasAuthority,
+      }),
     async send(topic, commandId, payload: Message) {
       const response = await call(topic, {
         operation: 'send',
