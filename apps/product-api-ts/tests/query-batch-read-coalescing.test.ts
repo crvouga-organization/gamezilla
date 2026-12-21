@@ -10,6 +10,7 @@ import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { APP_AUTH_PROVIDER } from '@libs/runtime-server-ts/app-auth-provider';
 import { appSubServers } from '@libs/runtime-server-ts/app-sub-servers';
+import { productServerApp } from '@libs/runtime-server-ts/app-sub-servers-core';
 import { migrateHarnessPostgres } from '@libs/runtime-server-ts/migrate-harness-postgres';
 import { APP } from '@libs/runtime-shared-ts/app-subs';
 import { composeSubServers } from '@libs/sub-shared-ts/compose-server';
@@ -219,7 +220,7 @@ async function bootServer(metrics: QueryMetrics) {
     fetch: () => Promise.reject(new Error('no network in this test')),
   };
   return createServer(env, {
-    app: APP,
+    app: productServerApp(APP),
     servers: composeSubServers(
       appSubServers({ billing: null, rooms: noRooms })
     ),

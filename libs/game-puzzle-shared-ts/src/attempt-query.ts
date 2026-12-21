@@ -9,14 +9,6 @@ import {
 } from '@pkgs/sync-engine-shared-ts/queries-types';
 import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 import * as z from 'zod';
-import {
-  type AttemptBundle,
-  attemptsOwnedBundleSql,
-  isMissingRelationError,
-  packProgressBundleSql,
-  splitCombinedAttemptRows,
-  unfinishedPackAttemptsBundleSql,
-} from './attempt-activity';
 import { bundledIdPattern } from './bundled-content';
 import { CONTENT_PAGE_SIZE, contentIds } from './content-query-scope';
 import { contentId } from './content-types';
@@ -80,10 +72,10 @@ async function loadAttemptDetails(
   ctx: QueryCtx,
   actor: string,
   attempts: readonly QueryRow[]
-): Promise<AttemptBundle> {
+) {
   const read = await readAttemptDetails(ctx, actor, attemptDetailIds(attempts));
   return {
-    puzzle_content_attempts: [...attempts],
+    puzzle_content_attempts: attempts,
     puzzle_content_positions: read.positions,
     puzzle_content_completions: read.completions,
     puzzle_content_revisions: read.revisions,
@@ -125,56 +117,28 @@ function unfinishedBy(actor: string) {
   return sql`NOT EXISTS (SELECT c.id FROM puzzle_content_completions c WHERE c.owner_id = ${actor} AND c.puzzle_revision_id = puzzle_content_attempts.source_id)`;
 }
 
-const ATTEMPTS_OWNED_LIMIT = CONTENT_PAGE_SIZE * 5;
-
-function attemptPredicates(actor: string, params: AttemptParams) {
-  return {
-    selected:
-      params.attemptId === undefined
-        ? olderThan(params)
-        : sql`id = ${params.attemptId}`,
-    source:
-      params.sourceId === undefined
-        ? sql`1 = 1`
-        : sql`source_id = ${params.sourceId}`,
-    pack:
-      params.packRevisionId === undefined
-        ? sql`1 = 1`
-        : sql`pack_revision_id = ${params.packRevisionId}`,
-    unfinished: params.unfinishedOnly ? unfinishedBy(actor) : sql`1 = 1`,
-  };
-}
-
-async function attemptsOwnedFallback(
-  ctx: QueryCtx,
-  params: AttemptParams,
-  predicates: ReturnType<typeof attemptPredicates>
-): Promise<AttemptBundle> {
+async function attemptsOwned(ctx: QueryCtx, params: AttemptParams) {
   const actor = ctx.env.actorId;
+  const selected =
+    params.attemptId === undefined
+      ? olderThan(params)
+      : sql`id = ${params.attemptId}`;
+  const source =
+    params.sourceId === undefined
+      ? sql`1 = 1`
+      : sql`source_id = ${params.sourceId}`;
+  const pack =
+    params.packRevisionId === undefined
+      ? sql`1 = 1`
+      : sql`pack_revision_id = ${params.packRevisionId}`;
+  const unfinished = params.unfinishedOnly ? unfinishedBy(actor) : sql`1 = 1`;
   const attempts = (
     await ctx.db.query(sql`
       SELECT * FROM puzzle_content_attempts WHERE owner_id = ${actor} AND game_id = ${params.gameId}
-        AND ${predicates.selected} AND ${predicates.source} AND ${predicates.pack} AND ${predicates.unfinished}
-        ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+        AND ${selected} AND ${source} AND ${pack} AND ${unfinished} ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
     `)
   ).slice(0, CONTENT_PAGE_SIZE);
   return loadAttemptDetails(ctx, actor, attempts);
-}
-
-async function attemptsOwned(ctx: QueryCtx, params: AttemptParams) {
-  const actor = ctx.env.actorId;
-  const predicates = attemptPredicates(actor, params);
-  try {
-    const combined = await ctx.db.query(
-      attemptsOwnedBundleSql({ actor, gameId: params.gameId, ...predicates })
-    );
-    if (combined.length <= ATTEMPTS_OWNED_LIMIT) {
-      return splitCombinedAttemptRows(combined);
-    }
-  } catch (error) {
-    if (!isMissingRelationError(error)) throw error;
-  }
-  return attemptsOwnedFallback(ctx, params, predicates);
 }
 
 type PackAttemptParams = AttemptParams & {
@@ -206,52 +170,13 @@ function within(
   return rows.filter((row) => wanted.has(String(row[column])));
 }
 
-function slicePackBundleForRequests(
-  requests: readonly PackAttemptParams[],
-  bundle: AttemptBundle
-): AttemptBundle[] {
-  return requests.map((request) => {
-    const own = bundle.puzzle_content_attempts
-      .filter(
-        (row) =>
-          row['game_id'] === request.gameId &&
-          row['pack_revision_id'] === request.packRevisionId
-      )
-      .slice(0, CONTENT_PAGE_SIZE);
-    const ids = attemptDetailIds(own);
-    return {
-      puzzle_content_attempts: own,
-      puzzle_content_positions: within(
-        bundle.puzzle_content_positions,
-        'id',
-        ids.positions
-      ),
-      puzzle_content_completions: within(
-        bundle.puzzle_content_completions,
-        'puzzle_revision_id',
-        ids.editions
-      ),
-      puzzle_content_revisions: within(
-        bundle.puzzle_content_revisions,
-        'id',
-        ids.revisions
-      ),
-      puzzle_content_drafts: within(
-        bundle.puzzle_content_drafts,
-        'id',
-        ids.drafts
-      ),
-    };
-  });
-}
-
-async function unfinishedPackAttemptsFallback(
+async function unfinishedPackAttempts(
   ctx: QueryCtx,
-  requests: readonly PackAttemptParams[],
-  games: readonly string[],
-  packs: readonly string[]
-): Promise<AttemptBundle[]> {
+  requests: readonly PackAttemptParams[]
+) {
   const actor = ctx.env.actorId;
+  const games = [...new Set(requests.map((request) => request.gameId))];
+  const packs = [...new Set(requests.map((request) => request.packRevisionId))];
   const found = await ctx.db.query(sql`
     SELECT * FROM puzzle_content_attempts WHERE owner_id = ${actor} AND game_id IN (${contentIds(games)})
       AND ${olderThan(FIRST_PAGE)} AND pack_revision_id IN (${contentIds(packs)}) AND ${unfinishedBy(actor)}
@@ -271,43 +196,20 @@ async function unfinishedPackAttemptsFallback(
     actor,
     attemptDetailIds([...new Set(attempts.flat())])
   );
-  return slicePackBundleForRequests(requests, {
-    puzzle_content_attempts: [...new Set(attempts.flat())],
-    puzzle_content_positions: read.positions,
-    puzzle_content_completions: read.completions,
-    puzzle_content_revisions: read.revisions,
-    puzzle_content_drafts: read.drafts,
+  return attempts.map((own) => {
+    const ids = attemptDetailIds(own);
+    return {
+      puzzle_content_attempts: own,
+      puzzle_content_positions: within(read.positions, 'id', ids.positions),
+      puzzle_content_completions: within(
+        read.completions,
+        'puzzle_revision_id',
+        ids.editions
+      ),
+      puzzle_content_revisions: within(read.revisions, 'id', ids.revisions),
+      puzzle_content_drafts: within(read.drafts, 'id', ids.drafts),
+    };
   });
-}
-
-async function unfinishedPackAttempts(
-  ctx: QueryCtx,
-  requests: readonly PackAttemptParams[]
-) {
-  const actor = ctx.env.actorId;
-  const games = [...new Set(requests.map((request) => request.gameId))];
-  const packs = [...new Set(requests.map((request) => request.packRevisionId))];
-  const combinedLimit = ATTEMPTS_OWNED_LIMIT * requests.length;
-  try {
-    const combined = await ctx.db.query(
-      unfinishedPackAttemptsBundleSql({
-        actor,
-        games: contentIds(games),
-        older: olderThan(FIRST_PAGE),
-        packs: contentIds(packs),
-        unfinished: unfinishedBy(actor),
-      })
-    );
-    if (combined.length <= combinedLimit) {
-      return slicePackBundleForRequests(
-        requests,
-        splitCombinedAttemptRows(combined)
-      );
-    }
-  } catch (error) {
-    if (!isMissingRelationError(error)) throw error;
-  }
-  return unfinishedPackAttemptsFallback(ctx, requests, games, packs);
 }
 
 async function attemptsOwnedMany(
@@ -338,7 +240,7 @@ export const puzzleContentAttemptsOwned = defineQuery({
     beforeId: '',
     unfinishedOnly: false,
   },
-  limit: ATTEMPTS_OWNED_LIMIT,
+  limit: CONTENT_PAGE_SIZE * 5,
   authorize: queryRequires(PERMISSION.puzzlesPlay),
   runMany: attemptsOwnedMany,
   run: attemptsOwned,
@@ -383,97 +285,6 @@ export const puzzleContentCompletionsOwned = defineQuery({
 
 export const PACK_PROGRESS_LIMIT = DEFAULT_QUERY_LIMIT * 2;
 
-function filterPackProgress(
-  boards: readonly QueryRow[],
-  completions: readonly QueryRow[]
-) {
-  const credits = new Map(
-    completions.map((row) => [row['puzzle_revision_id'], row])
-  );
-  const attempts: QueryRow[] = [];
-  const positions: string[] = [];
-  const revisions = new Set<string>();
-  for (const row of boards) {
-    const credit = credits.get(row['source_id']);
-    if (credit && savedStars(String(credit['statistics'])) === undefined)
-      continue;
-    attempts.push(row);
-    positions.push(String(row['current_position_id']));
-    if (!credit) {
-      revisions.add(String(row['source_id']));
-      revisions.add(String(row['pack_revision_id']));
-    }
-  }
-  return { attempts, positions, revisions: [...revisions] };
-}
-
-async function packProgressFallback(
-  ctx: QueryCtx,
-  actor: string,
-  gameId: string,
-  bundled: string
-): Promise<AttemptBundle> {
-  const [boards, completions] = await Promise.all([
-    ctx.db.query(sql`
-      SELECT puzzle_content_attempts.* FROM puzzle_content_attempts
-      INNER JOIN (
-        SELECT id AS attempt_id, ROW_NUMBER() OVER (
-          PARTITION BY pack_revision_id, source_id
-          ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-        ) AS recency
-        FROM puzzle_content_attempts
-        WHERE owner_id = ${actor} AND game_id = ${gameId}
-          AND pack_revision_id LIKE ${bundled} AND mode = 'ordinary'
-      ) AS ranked ON ranked.attempt_id = puzzle_content_attempts.id
-      WHERE CAST(ranked.recency AS BIGINT) = 1 OR ${unfinishedBy(actor)}
-      ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-    `),
-    ctx.db.query(
-      sql`SELECT * FROM puzzle_content_completions WHERE owner_id = ${actor} AND puzzle_revision_id LIKE ${bundled} ORDER BY id`
-    ),
-  ]);
-  const filtered = filterPackProgress(boards, completions);
-  const read = await readAttemptDetails(ctx, actor, {
-    positions: filtered.positions,
-    revisions: filtered.revisions,
-    editions: [],
-    drafts: [],
-  });
-  return {
-    puzzle_content_completions: completions,
-    puzzle_content_attempts: filtered.attempts,
-    puzzle_content_positions: read.positions,
-    puzzle_content_revisions: read.revisions,
-    puzzle_content_drafts: read.drafts,
-  };
-}
-
-function packProgressFromBundle(
-  combined: readonly QueryRow[],
-  completions: QueryRow[]
-): AttemptBundle {
-  const split = splitCombinedAttemptRows(combined);
-  const filtered = filterPackProgress(
-    split.puzzle_content_attempts,
-    completions
-  );
-  return {
-    puzzle_content_completions: completions,
-    puzzle_content_attempts: filtered.attempts,
-    puzzle_content_positions: within(
-      split.puzzle_content_positions,
-      'id',
-      filtered.positions
-    ),
-    puzzle_content_revisions: within(
-      split.puzzle_content_revisions,
-      'id',
-      filtered.revisions
-    ),
-    puzzle_content_drafts: [],
-  };
-}
-
 export const puzzleContentPackProgress = defineQuery({
   name: 'puzzleContentPackProgress',
   params: z.object({ gameId: contentId }).strict(),
@@ -483,26 +294,54 @@ export const puzzleContentPackProgress = defineQuery({
   async run(ctx, { gameId }) {
     const actor = ctx.env.actorId;
     const bundled = bundledIdPattern(gameId);
-    try {
-      const [combined, completions] = await Promise.all([
-        ctx.db.query(
-          packProgressBundleSql({
-            actor,
-            gameId,
-            bundled,
-            unfinished: unfinishedBy(actor),
-          })
-        ),
-        ctx.db.query(
-          sql`SELECT * FROM puzzle_content_completions WHERE owner_id = ${actor} AND puzzle_revision_id LIKE ${bundled} ORDER BY id`
-        ),
-      ]);
-      if (combined.length <= PACK_PROGRESS_LIMIT) {
-        return packProgressFromBundle(combined, completions);
+    const [boards, completions] = await Promise.all([
+      ctx.db.query(sql`
+        SELECT puzzle_content_attempts.* FROM puzzle_content_attempts
+        INNER JOIN (
+          SELECT id AS attempt_id, ROW_NUMBER() OVER (
+            PARTITION BY pack_revision_id, source_id
+            ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+          ) AS recency
+          FROM puzzle_content_attempts
+          WHERE owner_id = ${actor} AND game_id = ${gameId}
+            AND pack_revision_id LIKE ${bundled} AND mode = 'ordinary'
+        ) AS ranked ON ranked.attempt_id = puzzle_content_attempts.id
+        WHERE CAST(ranked.recency AS BIGINT) = 1 OR ${unfinishedBy(actor)}
+        ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+      `),
+      ctx.db.query(
+        sql`SELECT * FROM puzzle_content_completions WHERE owner_id = ${actor} AND puzzle_revision_id LIKE ${bundled} ORDER BY id`
+      ),
+    ]);
+    const credits = new Map(
+      completions.map((row) => [row['puzzle_revision_id'], row])
+    );
+    const attempts: QueryRow[] = [];
+    const positions: string[] = [];
+    const revisions = new Set<string>();
+    for (const row of boards) {
+      const credit = credits.get(row['source_id']);
+      if (credit && savedStars(String(credit['statistics'])) === undefined)
+        continue;
+      attempts.push(row);
+      positions.push(String(row['current_position_id']));
+      if (!credit) {
+        revisions.add(String(row['source_id']));
+        revisions.add(String(row['pack_revision_id']));
       }
-    } catch (error) {
-      if (!isMissingRelationError(error)) throw error;
     }
-    return packProgressFallback(ctx, actor, gameId, bundled);
+    const read = await readAttemptDetails(ctx, actor, {
+      positions,
+      revisions: [...revisions],
+      editions: [],
+      drafts: [],
+    });
+    return {
+      puzzle_content_completions: completions,
+      puzzle_content_attempts: attempts,
+      puzzle_content_positions: read.positions,
+      puzzle_content_revisions: read.revisions,
+      puzzle_content_drafts: read.drafts,
+    };
   },
 });

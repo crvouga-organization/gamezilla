@@ -1,8 +1,5 @@
 import { expect, test } from 'bun:test';
-import {
-  puzzleContentAttemptsOwned,
-  puzzleContentPackProgress,
-} from '@libs/game-puzzle-shared-ts/attempt-query';
+import { puzzleContentAttemptsOwned } from '@libs/game-puzzle-shared-ts/attempt-query';
 import { puzzleContentDocumentsById } from '@libs/game-puzzle-shared-ts/content-document-query';
 import { puzzleContentOwned } from '@libs/game-puzzle-shared-ts/content-queries';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
@@ -35,7 +32,7 @@ function createMockWaveCtx(
   return { ctx, getWaves: () => waves };
 }
 
-test('puzzleContentOwned reads documents, publications, drafts and revisions in 1 wave', async () => {
+test('puzzleContentOwned runs follow-up queries concurrently in 2 waves', async () => {
   const tracker = createMockWaveCtx((q) => {
     if (q.sql.includes('FROM puzzle_content_documents')) {
       return [
@@ -49,58 +46,39 @@ test('puzzleContentOwned reads documents, publications, drafts and revisions in 
     return [];
   });
   await puzzleContentOwned.run(tracker.ctx, { gameId: 'game', afterId: '' });
-  expect(tracker.getWaves()).toBe(1);
+  expect(tracker.getWaves()).toBe(2);
 });
 
-test('puzzleContentAttemptsOwned reads attempts and all detail tables in 1 wave', async () => {
-  const tracker = createMockWaveCtx(() => [
-    {
-      row_kind: 'attempt',
-      id: 'att-1',
-      current_position_id: 'pos-1',
-      mode: 'ordinary',
-      source_id: 'rev-1',
-      pack_revision_id: 'pack-1',
-    },
-    {
-      row_kind: 'position',
-      id: 'pos-1',
-      attempt_id: 'att-1',
-    },
-  ]);
-  const res = await puzzleContentAttemptsOwned.run(tracker.ctx, {
+test('puzzleContentAttemptsOwned runs detail queries concurrently in 2 waves', async () => {
+  const tracker = createMockWaveCtx((q) => {
+    if (q.sql.includes('FROM puzzle_content_attempts')) {
+      return [
+        {
+          id: 'att-1',
+          current_position_id: 'pos-1',
+          mode: 'ordinary',
+          source_id: 'rev-1',
+          pack_revision_id: 'pack-1',
+        },
+        {
+          id: 'att-2',
+          current_position_id: 'pos-2',
+          mode: 'playtest',
+          source_id: 'draft-1',
+          pack_revision_id: null,
+        },
+      ];
+    }
+    return [];
+  });
+  await puzzleContentAttemptsOwned.run(tracker.ctx, {
     gameId: 'game',
     beforeOrder: Number.MAX_SAFE_INTEGER,
     beforeAt: '9999-12-31T23:59:59.999Z',
     beforeId: '',
     unfinishedOnly: false,
   });
-  expect(tracker.getWaves()).toBe(1);
-  expect(res['puzzle_content_attempts']).toHaveLength(1);
-  expect(res['puzzle_content_positions']).toHaveLength(1);
-});
-
-test('puzzleContentPackProgress reads boards, completions, positions and revisions in 1 wave', async () => {
-  const tracker = createMockWaveCtx(() => [
-    {
-      row_kind: 'attempt',
-      id: 'att-1',
-      current_position_id: 'pos-1',
-      mode: 'ordinary',
-      source_id: 'bundled:game:p1:1',
-      pack_revision_id: 'bundled:game:pack:1',
-    },
-    {
-      row_kind: 'position',
-      id: 'pos-1',
-      attempt_id: 'att-1',
-    },
-  ]);
-  const res = await puzzleContentPackProgress.run(tracker.ctx, {
-    gameId: 'game',
-  });
-  expect(tracker.getWaves()).toBe(1);
-  expect(res['puzzle_content_attempts']).toHaveLength(1);
+  expect(tracker.getWaves()).toBe(2);
 });
 
 test('puzzleContentDocumentsById reads documents, publications, drafts and revisions in one wave', async () => {
