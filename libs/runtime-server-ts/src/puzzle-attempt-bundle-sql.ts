@@ -10,85 +10,52 @@ export type AttemptBundle = {
   readonly puzzle_content_drafts: AttemptRow[];
 };
 
-const ATTEMPT_BUNDLE_TAIL = sql`
-  pos AS (
-    SELECT id, created_at, updated_at, deleted_at, owner_id, attempt_id, parent_id, history, conflicted
-    FROM puzzle_content_positions
-    WHERE owner_id IN (SELECT owner_id FROM sel)
-      AND id IN (SELECT current_position_id FROM sel WHERE current_position_id IS NOT NULL)
-  ),
-  comp AS (
-    SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id, puzzle_revision_id, attempt_id, position_id, statistics
-    FROM puzzle_content_completions
-    WHERE owner_id IN (SELECT owner_id FROM sel)
-      AND puzzle_revision_id IN (SELECT source_id FROM sel WHERE mode = 'ordinary')
-  ),
-  rev AS (
-    SELECT id, created_at, updated_at, deleted_at, owner_id, document_id, game_id, kind, edition, title, description, difficulty, definition, rules_version
-    FROM puzzle_content_revisions
-    WHERE id IN (
-      SELECT source_id FROM sel WHERE mode = 'ordinary'
-      UNION
-      SELECT pack_revision_id FROM sel WHERE pack_revision_id IS NOT NULL
+function attemptBundleTail(actor: string): Sql<unknown> {
+  return sql`
+    pos AS (
+      SELECT id, created_at, updated_at, deleted_at, owner_id, attempt_id, parent_id, history, conflicted
+      FROM puzzle_content_positions
+      WHERE owner_id = ${actor}
+        AND id IN (SELECT current_position_id FROM sel WHERE current_position_id IS NOT NULL)
+    ),
+    comp AS (
+      SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id, puzzle_revision_id, attempt_id, position_id, statistics
+      FROM puzzle_content_completions
+      WHERE owner_id = ${actor}
+        AND puzzle_revision_id IN (SELECT source_id FROM sel WHERE mode = 'ordinary')
+    ),
+    rev AS (
+      SELECT id, created_at, updated_at, deleted_at, owner_id, document_id, game_id, kind, edition, title, description, difficulty, definition, rules_version
+      FROM puzzle_content_revisions
+      WHERE id IN (
+        SELECT source_id FROM sel WHERE mode = 'ordinary'
+        UNION
+        SELECT pack_revision_id FROM sel WHERE pack_revision_id IS NOT NULL
+      )
+    ),
+    dr AS (
+      SELECT id, created_at, updated_at, deleted_at, owner_id, document_id, parent_id, title, description, difficulty, definition, conflicted, validation_status, validation_issues, validation_solution
+      FROM puzzle_content_drafts
+      WHERE owner_id = ${actor}
+        AND id IN (SELECT source_id FROM sel WHERE mode = 'playtest')
     )
-  ),
-  dr AS (
-    SELECT id, created_at, updated_at, deleted_at, owner_id, document_id, parent_id, title, description, difficulty, definition, conflicted, validation_status, validation_issues, validation_solution
-    FROM puzzle_content_drafts
-    WHERE owner_id IN (SELECT owner_id FROM sel)
-      AND id IN (SELECT source_id FROM sel WHERE mode = 'playtest')
-  ),
-  payload AS (
-    SELECT id, 'attempt' AS row_kind FROM sel
+    SELECT a.id, 'attempt' AS row_kind, a.created_at, a.updated_at, a.deleted_at, a.owner_id, a.puzzle_id, a.source_id, a.game_id, a.mode, a.pack_revision_id, a.current_position_id, a.activity_order, a.rules_version, CAST(NULL AS TEXT) AS attempt_id, CAST(NULL AS TEXT) AS parent_id, CAST(NULL AS TEXT) AS history, CAST(NULL AS BOOLEAN) AS conflicted, CAST(NULL AS TEXT) AS puzzle_revision_id, CAST(NULL AS TEXT) AS position_id, CAST(NULL AS TEXT) AS statistics, CAST(NULL AS TEXT) AS document_id, CAST(NULL AS TEXT) AS kind, CAST(NULL AS BIGINT) AS edition, CAST(NULL AS TEXT) AS title, CAST(NULL AS TEXT) AS description, CAST(NULL AS TEXT) AS difficulty, CAST(NULL AS TEXT) AS definition, CAST(NULL AS TEXT) AS validation_status, CAST(NULL AS TEXT) AS validation_issues, CAST(NULL AS TEXT) AS validation_solution
+    FROM sel AS a
     UNION ALL
-    SELECT id, 'position' AS row_kind FROM pos
+    SELECT p.id, 'position', p.created_at, p.updated_at, p.deleted_at, p.owner_id, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS BIGINT), CAST(NULL AS BIGINT), p.attempt_id, p.parent_id, p.history, p.conflicted, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS BIGINT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT)
+    FROM pos AS p
     UNION ALL
-    SELECT id, 'completion' AS row_kind FROM comp
+    SELECT c.id, 'completion', c.created_at, c.updated_at, c.deleted_at, c.owner_id, c.puzzle_id, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS BIGINT), CAST(NULL AS BIGINT), c.attempt_id, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS BOOLEAN), c.puzzle_revision_id, c.position_id, c.statistics, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS BIGINT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT)
+    FROM comp AS c
     UNION ALL
-    SELECT id, 'revision' AS row_kind FROM rev
+    SELECT r.id, 'revision', r.created_at, r.updated_at, r.deleted_at, r.owner_id, CAST(NULL AS TEXT), CAST(NULL AS TEXT), r.game_id, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS BIGINT), r.rules_version, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS BOOLEAN), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), r.document_id, r.kind, r.edition, r.title, r.description, r.difficulty, r.definition, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT)
+    FROM rev AS r
     UNION ALL
-    SELECT id, 'draft' AS row_kind FROM dr
-  )
-  SELECT
-    payload.row_kind,
-    payload.id,
-    COALESCE(a.created_at, p.created_at, c.created_at, r.created_at, d.created_at) AS created_at,
-    COALESCE(a.updated_at, p.updated_at, c.updated_at, r.updated_at, d.updated_at) AS updated_at,
-    COALESCE(a.deleted_at, p.deleted_at, c.deleted_at, r.deleted_at, d.deleted_at) AS deleted_at,
-    COALESCE(a.owner_id, p.owner_id, c.owner_id, r.owner_id, d.owner_id) AS owner_id,
-    COALESCE(a.puzzle_id, c.puzzle_id) AS puzzle_id,
-    a.source_id,
-    COALESCE(a.game_id, r.game_id) AS game_id,
-    a.mode,
-    a.pack_revision_id,
-    a.current_position_id,
-    a.activity_order,
-    COALESCE(a.rules_version, r.rules_version) AS rules_version,
-    COALESCE(p.attempt_id, c.attempt_id) AS attempt_id,
-    COALESCE(p.parent_id, d.parent_id) AS parent_id,
-    p.history,
-    COALESCE(p.conflicted, d.conflicted) AS conflicted,
-    c.puzzle_revision_id,
-    c.position_id,
-    c.statistics,
-    COALESCE(r.document_id, d.document_id) AS document_id,
-    r.kind,
-    r.edition,
-    COALESCE(r.title, d.title) AS title,
-    COALESCE(r.description, d.description) AS description,
-    COALESCE(r.difficulty, d.difficulty) AS difficulty,
-    COALESCE(r.definition, d.definition) AS definition,
-    d.validation_status,
-    d.validation_issues,
-    d.validation_solution
-  FROM payload
-  LEFT JOIN sel AS a ON payload.row_kind = 'attempt' AND a.id = payload.id
-  LEFT JOIN pos AS p ON payload.row_kind = 'position' AND p.id = payload.id
-  LEFT JOIN comp AS c ON payload.row_kind = 'completion' AND c.id = payload.id
-  LEFT JOIN rev AS r ON payload.row_kind = 'revision' AND r.id = payload.id
-  LEFT JOIN dr AS d ON payload.row_kind = 'draft' AND d.id = payload.id
-  ORDER BY payload.row_kind, payload.id
-`;
+    SELECT d.id, 'draft', d.created_at, d.updated_at, d.deleted_at, d.owner_id, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS BIGINT), CAST(NULL AS BIGINT), CAST(NULL AS TEXT), d.parent_id, CAST(NULL AS TEXT), d.conflicted, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), d.document_id, CAST(NULL AS TEXT), CAST(NULL AS BIGINT), d.title, d.description, d.difficulty, d.definition, d.validation_status, d.validation_issues, d.validation_solution
+    FROM dr AS d
+    ORDER BY 2, 1
+  `;
+}
 
 export function attemptsOwnedBundleSql(args: {
   readonly actor: string;
@@ -107,7 +74,7 @@ export function attemptsOwnedBundleSql(args: {
       ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
       LIMIT 32
     ),
-    ${ATTEMPT_BUNDLE_TAIL}
+    ${attemptBundleTail(args.actor)}
   `;
 }
 
@@ -120,24 +87,20 @@ export function unfinishedPackAttemptsBundleSql(args: {
 }): Sql<unknown> {
   return sql`
     WITH sel AS (
-      SELECT puzzle_content_attempts.id, puzzle_content_attempts.created_at, puzzle_content_attempts.updated_at,
-        puzzle_content_attempts.deleted_at, puzzle_content_attempts.owner_id, puzzle_content_attempts.puzzle_id,
-        puzzle_content_attempts.source_id, puzzle_content_attempts.game_id, puzzle_content_attempts.mode,
-        puzzle_content_attempts.pack_revision_id, puzzle_content_attempts.current_position_id,
-        puzzle_content_attempts.activity_order, puzzle_content_attempts.rules_version
-      FROM puzzle_content_attempts
-      INNER JOIN (
-        SELECT id AS attempt_id, ROW_NUMBER() OVER (
-          PARTITION BY game_id, pack_revision_id
-          ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-        ) AS recency
+      SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id, source_id, game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version
+      FROM (
+        SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id, source_id, game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version,
+          ROW_NUMBER() OVER (
+            PARTITION BY game_id, pack_revision_id
+            ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+          ) AS recency
         FROM puzzle_content_attempts
         WHERE owner_id = ${args.actor} AND game_id IN (${args.games})
           AND ${args.older} AND pack_revision_id IN (${args.packs}) AND ${args.unfinished}
-      ) AS ranked ON ranked.attempt_id = puzzle_content_attempts.id
+      ) AS ranked
       WHERE CAST(ranked.recency AS BIGINT) <= 32
     ),
-    ${ATTEMPT_BUNDLE_TAIL}
+    ${attemptBundleTail(args.actor)}
   `;
 }
 
@@ -145,28 +108,42 @@ export function packProgressBundleSql(args: {
   readonly actor: string;
   readonly gameId: string;
   readonly bundled: string;
-  readonly unfinished: Sql<unknown>;
 }): Sql<unknown> {
   return sql`
     WITH sel AS (
-      SELECT puzzle_content_attempts.id, puzzle_content_attempts.created_at, puzzle_content_attempts.updated_at,
-        puzzle_content_attempts.deleted_at, puzzle_content_attempts.owner_id, puzzle_content_attempts.puzzle_id,
-        puzzle_content_attempts.source_id, puzzle_content_attempts.game_id, puzzle_content_attempts.mode,
-        puzzle_content_attempts.pack_revision_id, puzzle_content_attempts.current_position_id,
-        puzzle_content_attempts.activity_order, puzzle_content_attempts.rules_version
-      FROM puzzle_content_attempts
-      INNER JOIN (
-        SELECT id AS attempt_id, ROW_NUMBER() OVER (
-          PARTITION BY pack_revision_id, source_id
-          ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-        ) AS recency
+      SELECT ranked.id, ranked.created_at, ranked.updated_at, ranked.deleted_at, ranked.owner_id, ranked.puzzle_id, ranked.source_id, ranked.game_id, ranked.mode, ranked.pack_revision_id, ranked.current_position_id, ranked.activity_order, ranked.rules_version,
+        CASE WHEN c.id IS NULL THEN 1 ELSE 0 END AS is_unfinished
+      FROM (
+        SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id, source_id, game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version,
+          ROW_NUMBER() OVER (
+            PARTITION BY pack_revision_id, source_id
+            ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
+          ) AS recency
         FROM puzzle_content_attempts
         WHERE owner_id = ${args.actor} AND game_id = ${args.gameId}
           AND pack_revision_id LIKE ${args.bundled} AND mode = 'ordinary'
-      ) AS ranked ON ranked.attempt_id = puzzle_content_attempts.id
-      WHERE CAST(ranked.recency AS BIGINT) = 1 OR ${args.unfinished}
-    ),
-    ${ATTEMPT_BUNDLE_TAIL}
+      ) AS ranked
+      LEFT JOIN puzzle_content_completions AS c
+        ON c.owner_id = ${args.actor} AND c.puzzle_revision_id = ranked.source_id
+      WHERE c.id IS NULL
+        OR (CAST(ranked.recency AS BIGINT) = 1 AND c.statistics LIKE '%"stars"%')
+    )
+    SELECT a.id, 'attempt' AS row_kind, a.created_at, a.updated_at, a.deleted_at, a.owner_id, a.puzzle_id, a.source_id, a.game_id, a.mode, a.pack_revision_id, a.current_position_id, a.activity_order, a.rules_version, CAST(NULL AS TEXT) AS attempt_id, CAST(NULL AS TEXT) AS parent_id, CAST(NULL AS TEXT) AS history, CAST(NULL AS BOOLEAN) AS conflicted, CAST(NULL AS TEXT) AS document_id, CAST(NULL AS TEXT) AS kind, CAST(NULL AS BIGINT) AS edition, CAST(NULL AS TEXT) AS title, CAST(NULL AS TEXT) AS description, CAST(NULL AS TEXT) AS difficulty, CAST(NULL AS TEXT) AS definition
+    FROM sel AS a
+    UNION ALL
+    SELECT p.id, 'position', p.created_at, p.updated_at, p.deleted_at, p.owner_id, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS BIGINT), CAST(NULL AS BIGINT), p.attempt_id, p.parent_id, p.history, p.conflicted, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS BIGINT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT)
+    FROM puzzle_content_positions AS p
+    WHERE p.owner_id = ${args.actor}
+      AND p.id IN (SELECT current_position_id FROM sel WHERE current_position_id IS NOT NULL)
+    UNION ALL
+    SELECT r.id, 'revision', r.created_at, r.updated_at, r.deleted_at, r.owner_id, CAST(NULL AS TEXT), CAST(NULL AS TEXT), r.game_id, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS BIGINT), r.rules_version, CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS TEXT), CAST(NULL AS BOOLEAN), r.document_id, r.kind, r.edition, r.title, r.description, r.difficulty, r.definition
+    FROM puzzle_content_revisions AS r
+    WHERE r.id IN (
+      SELECT source_id FROM sel WHERE is_unfinished = 1
+      UNION
+      SELECT pack_revision_id FROM sel WHERE is_unfinished = 1 AND pack_revision_id IS NOT NULL
+    )
+    ORDER BY 2, 1
   `;
 }
 

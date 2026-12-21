@@ -15,7 +15,6 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 
-import { AccountSyncErrorNotice } from './account-sync-error-notice';
 import { providerName } from './auth-flow-messages';
 import { SignInMethodRow } from './sign-in-method-row';
 import { UnlinkMethodModal } from './unlink-method-modal';
@@ -45,11 +44,6 @@ export function SignInMethodsSection(
 ): JSX.Element {
   return (
     <Section purpose="form" testId={Handles.accountSignInMethods}>
-      <AccountSyncErrorNotice failed={props.methods.syncFailed}>
-        <Trans>
-          Couldn't reach the server yet, so your sign-in methods may be missing.
-        </Trans>
-      </AccountSyncErrorNotice>
       <Show
         when={props.methods.status === 'ready'}
         fallback={<MethodsArriving providers={props.methods.providers} />}

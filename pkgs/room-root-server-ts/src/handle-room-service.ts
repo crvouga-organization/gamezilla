@@ -64,21 +64,6 @@ export async function handleRoomServiceBody<
   return answer ?? BAD_REQUEST();
 }
 
-export async function handleRoomService<
-  S extends RoomState,
-  C extends RoomCommandPayload,
-  E extends RoomEvent,
-  Identity,
->(
-  request: Request,
-  server: RoomServer<S, C, E, Identity>,
-  control: ServiceControl<Identity>
-): Promise<Response> {
-  const parsed = await parseRoomServiceRequest(request);
-  if (!parsed.ok) return parsed.response;
-  return handleRoomServiceBody(parsed.body, server, control);
-}
-
 async function dispatchServiceOperation<
   S extends RoomState,
   C extends RoomCommandPayload,

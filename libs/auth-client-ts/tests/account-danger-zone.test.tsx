@@ -18,7 +18,7 @@ const router: AppRouter = {
   canGoBack: () => false,
 };
 
-function mountAccount(): void {
+function mountAccount(syncFailed = false): void {
   const harness = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
@@ -29,7 +29,7 @@ function mountAccount(): void {
           canDeleteAccount
           methods={{
             status: 'ready',
-            syncFailed: false,
+            syncFailed,
             identities: [
               {
                 provider: 'google',
@@ -106,4 +106,20 @@ test('signing out everywhere sits with Security in neutral ink; only deletion is
       .getByTestId('account-delete')
       .closest('[data-component="MenuSection"]')
   ).not.toBe(devices.closest('[data-component="MenuSection"]'));
+});
+
+test('a late sync warning follows the account controls so their targets stay put', () => {
+  mountAccount(true);
+  const warning = screen.getByText(/your sign-in methods may be missing/);
+  for (const id of [
+    Handles.accountSignInMethods,
+    Handles.accountSignOut,
+    'account-delete',
+  ]) {
+    const control = screen.getByTestId(id);
+    expect(
+      control.compareDocumentPosition(warning) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  }
 });
