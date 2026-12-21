@@ -108,17 +108,15 @@ function thePlacePart1(): void {
 }
 
 function thePlacePart2(): void {
+  const act = (fn: () => void): Promise<void> =>
+    new Promise((resolve) => {
+      fn();
+      resolve();
+    });
   test('offering a draw and resigning are one press from the board; resigning is confirmed', () => {
     const chosen: unknown[] = [];
     const view = mountFrame(() =>
-      frameProps({
-        onChoose: (input) =>
-          new Promise<void>((resolve) => {
-            chosen.push(input);
-
-            resolve();
-          }),
-      })
+      frameProps({ onChoose: (input) => act(() => chosen.push(input)) })
     );
     fireEvent.click(screen.getByTestId('game-session-offer-draw'));
     expect(chosen).toEqual([{ operation: 'offer' }]);
@@ -139,14 +137,7 @@ function thePlacePart2(): void {
     mountFrame(() =>
       finished()
         ? over()
-        : frameProps({
-            onChoose: () =>
-              new Promise<void>((resolve) => {
-                setFinished(true);
-
-                resolve();
-              }),
-          })
+        : frameProps({ onChoose: () => act(() => setFinished(true)) })
     );
     fireEvent.click(screen.getByTestId('game-session-resign-now'));
     fireEvent.click(screen.getByTestId('game-session-resign-confirm'));
