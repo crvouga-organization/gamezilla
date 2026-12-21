@@ -83,33 +83,53 @@ function useDeadlock(props: {
   return { report, crates, push: () => review()?.push ?? null };
 }
 
-function Steering(props: {
+function useSokobanSteeringControls(props: {
   tour: boolean;
   board: SokobanBoard;
   position: SokobanPosition;
   disabled: boolean;
+  readOnly?: boolean | undefined;
   onAction: (action: string) => void;
-  onUndo?: (() => void) | undefined;
-}): JSX.Element {
+}) {
   const device = useSpaceSessionStatus();
-  const active = createMemo(() => !props.tour && !device?.readOnly);
+  const readOnly = createMemo(
+    () => props.readOnly === true || !!device?.readOnly
+  );
   const steering = createSokobanSteering({
-    readOnly: () => !!device?.readOnly,
+    readOnly,
     board: () => props.board,
     position: () => props.position,
     disabled: () => props.disabled,
     onAction: (action) => props.onAction(action),
   });
-  const deadlock = useDeadlock(props);
   const hold = holdToRepeat.use();
-  const steerKey = (
-    direction: Parameters<typeof steering.steer>[0],
-    repeated = false
-  ) => {
-    if (!repeated || hold()) steering.steer(direction, repeated);
+  const active = createMemo(() => !props.tour && !readOnly());
+  return {
+    readOnly,
+    active,
+    steering,
+    steerKey: (
+      direction: Parameters<typeof steering.steer>[0],
+      repeated = false
+    ) => {
+      if (!repeated || hold()) steering.steer(direction, repeated);
+    },
   };
+}
+
+function Steering(props: {
+  tour: boolean;
+  board: SokobanBoard;
+  position: SokobanPosition;
+  disabled: boolean;
+  readOnly?: boolean | undefined;
+  onAction: (action: string) => void;
+  onUndo?: (() => void) | undefined;
+}): JSX.Element {
+  const controls = useSokobanSteeringControls(props);
+  const deadlock = useDeadlock(props);
   const words = useSokobanWords();
-  const refusal = useSteeringRefusal(steering, () => props.disabled);
+  const refusal = useSteeringRefusal(controls.steering, () => props.disabled);
   const stepOnTap = tapToStep.use();
   const boardView = largeBoardView.use();
   return (
@@ -123,20 +143,22 @@ function Steering(props: {
         board={props.board}
         pieces={props.position}
         deadlockedCrates={deadlock.crates()}
-        onDirection={steerKey}
+        onDirection={controls.steerKey}
         preference={boardView()}
-        active={active()}
+        active={controls.active()}
         refusal={refusal()}
-        tapEnabled={stepOnTap() && !device?.readOnly}
-        onDrag={steering.drag}
-        onTile={(index) => stepOnTap() && steering.tap(index)}
+        tapEnabled={stepOnTap() && !controls.readOnly()}
+        onDrag={controls.steering.drag}
+        onTile={(index) => stepOnTap() && controls.steering.tap(index)}
       />
-      <SokobanDeadlockAlert
-        report={deadlock.report()}
-        push={deadlock.push()}
-        disabled={props.disabled || !!device?.readOnly}
-        onUndo={props.onUndo}
-      />
+      <Show when={!controls.readOnly()}>
+        <SokobanDeadlockAlert
+          report={deadlock.report()}
+          push={deadlock.push()}
+          disabled={props.disabled}
+          onUndo={props.onUndo}
+        />
+      </Show>
     </>
   );
 }
@@ -149,6 +171,7 @@ export function SokobanPlayer(props: PuzzlePlayerProps): JSX.Element {
       definition={props.definition}
       state={props.state}
       disabled={props.disabled}
+      readOnly={props.readOnly}
       onAction={props.onAction}
       onUndo={props.onUndo}
       pathPreview={props.pathPreview}
@@ -226,6 +249,7 @@ export function SokobanPlayerView(
           board={value().board}
           position={value().position}
           disabled={props.disabled}
+          readOnly={props.readOnly}
           onAction={props.onAction}
           onUndo={props.onUndo}
         />

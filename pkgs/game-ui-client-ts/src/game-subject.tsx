@@ -395,7 +395,7 @@ export function MatchSettings(props: {
             )}
           </Show>
           <Show when={props.summary && props.clock}>{' · '}</Show>
-          <Show when={props.summary}>{(summary) => summary()}</Show>
+          <Show when={props.summary}>{props.summary}</Show>
         </>
       }
     >

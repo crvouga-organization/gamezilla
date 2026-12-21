@@ -44,6 +44,7 @@ export function attemptView(state: PuzzlePackStageScreenViewProps) {
       figures={state.figures}
       figuresPlacement={state.figuresPlacement}
       confirms={state.confirms}
+      spectating={state.spectating}
       onRetryChange={state.onRetryChange}
       onNextPack={state.onNextPack}
       onReturnToLibrary={state.onReturnToLibrary}

@@ -32,15 +32,16 @@ export function WordTilesPuzzlePlayer(props: PuzzlePlayerProps): JSX.Element {
     const read = puzzle();
     return read.valid ? read.value.lexicon : '';
   });
+  const disabled = () => props.disabled || props.readOnly === true;
   return (
     <DailyPractice
-      disabled={props.disabled || props.context?.kind === 'playtest'}
+      disabled={disabled() || props.context?.kind === 'playtest'}
       library={openLibrary}
     >
       <WordTilesPuzzlePlayerView
         definition={props.definition}
         state={props.state}
-        disabled={props.disabled}
+        disabled={disabled()}
         onAction={props.onAction}
         pathPreview={props.pathPreview}
         context={props.context}
