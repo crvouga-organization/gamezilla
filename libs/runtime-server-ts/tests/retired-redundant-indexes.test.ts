@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { DECLARED_SCHEMAS } from '@libs/runtime-server-ts/reconcile-declared-schemas';
 import { RETIRED_DECLARED_INDEX_NAMES } from '@libs/runtime-server-ts/reconcile-postgres';
 import { appSchema } from '@libs/runtime-shared-ts/app-schema';
 import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
@@ -7,6 +8,7 @@ const REDUNDANT_DECLARED_INDEXES: readonly (readonly [
   string,
   readonly string[],
 ])[] = [
+  ['billing_subscriptions', ['account_id']],
   ['chess_puzzle_rating_events', ['owner_id', 'at']],
   ['chess_puzzles', ['rating', 'popularity', 'nb_plays']],
   ['puzzle_content_attempts', ['owner_id', 'game_id', 'activity_order']],
@@ -19,11 +21,46 @@ const REDUNDANT_DECLARED_INDEXES: readonly (readonly [
   ['spaces', ['host_account_id']],
 ];
 
-test('retires every declared index that is prefix-covered by an automatic index', () => {
+test('retires every declared index that is prefix-covered by an automatic or replacement index', () => {
   const { indexes } = appSchema.snapshot();
   for (const [table, columns] of REDUNDANT_DECLARED_INDEXES) {
     const fingerprint = indexFingerprintName(table, columns);
     expect(RETIRED_DECLARED_INDEX_NAMES).toContain(fingerprint);
     expect(indexes).not.toContainEqual([table, ...columns]);
   }
+});
+
+test('no declared non-unique index is prefix-covered by another declared index on the same table', () => {
+  const allIndexes: {
+    readonly table: string;
+    readonly columns: readonly string[];
+    readonly unique: boolean;
+  }[] = [];
+  for (const schema of DECLARED_SCHEMAS) {
+    const snap = schema.snapshot();
+    for (const [table, ...columns] of snap.indexes) {
+      allIndexes.push({ table, columns, unique: false });
+    }
+    for (const [table, ...columns] of snap.uniqueIndexes) {
+      allIndexes.push({ table, columns, unique: true });
+    }
+  }
+  const redundant: string[] = [];
+  for (const candidate of allIndexes) {
+    if (candidate.unique) continue;
+    const coveredBy = allIndexes.find(
+      (other) =>
+        other !== candidate &&
+        other.table === candidate.table &&
+        other.columns.length >= candidate.columns.length &&
+        candidate.columns.every((col, idx) => other.columns[idx] === col) &&
+        (other.columns.length > candidate.columns.length || other.unique)
+    );
+    if (coveredBy !== undefined) {
+      redundant.push(
+        `${candidate.table} (${candidate.columns.join(', ')}) covered by (${coveredBy.columns.join(', ')})`
+      );
+    }
+  }
+  expect(redundant).toEqual([]);
 });

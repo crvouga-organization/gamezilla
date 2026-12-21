@@ -3,6 +3,7 @@ import {
   type DbHygieneSnapshot,
   evaluateDbHygiene,
   formatDbHygieneReport,
+  indexHygieneQuery,
   resolvePgStatStatementsRelation,
   statementHygieneQuery,
 } from '@pkgs/observability-cli-shared-ts/db-hygiene';
@@ -360,6 +361,39 @@ test('an equivalent active index covers a retiring index regardless of its name'
   expect(report.findings.map((finding) => finding.summary)).toEqual([
     'Redundant index autoidx_spaces_00000001 on spaces (host_account_id, id) is prefix-covered by autoidx_spaces_00000002 (host_account_id, id)',
   ]);
+});
+
+test('index hygiene query filters to current_schema inside index_cols, reads plain columns from pg_attribute, and is ignored as self-inspection', () => {
+  const queryText = indexHygieneQuery().sql;
+  const cteEnd = queryText.indexOf('GROUP BY ix.indexrelid');
+  expect(cteEnd).toBeGreaterThan(-1);
+  expect(queryText.slice(0, cteEnd)).toContain('n.nspname = current_schema()');
+  expect(queryText).toContain('quote_ident(a.attname)');
+  expect(queryText).toContain('LEFT JOIN pg_attribute');
+  const report = evaluateDbHygiene({
+    ...healthySnapshot(),
+    statements: [
+      {
+        query_id: '100',
+        query: 'SELECT id FROM profile WHERE id = $1',
+        calls: 50_000,
+        total_exec_ms: 80_000,
+        mean_exec_ms: 1.6,
+        rows: 50_000,
+      },
+      {
+        query_id: '101',
+        query: queryText,
+        calls: 100,
+        total_exec_ms: 12_000,
+        mean_exec_ms: 120,
+        rows: 32_800,
+      },
+    ],
+  });
+  expect(report.ok).toBe(true);
+  expect(report.summary.catalogShare).toBe(0);
+  expect(report.findings).toEqual([]);
 });
 
 test('ignores db-hygiene own index catalog inspection when computing catalog query share', () => {
