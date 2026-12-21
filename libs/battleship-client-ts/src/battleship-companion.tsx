@@ -14,6 +14,7 @@ import {
 } from '@libs/battleship-shared-ts/battleship-intel';
 import {
   type BattleshipPosition,
+  type BattleshipSide,
   parseRound,
   readBattleshipPosition,
 } from '@libs/battleship-shared-ts/battleship-position';
@@ -32,7 +33,7 @@ import type {
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { shipName } from './battleship-copy';
 
@@ -127,8 +128,8 @@ function densityGrid(
   const peak = Math.max(1, ...scores.values());
   return cells.map((cell) => {
     if (
-      !cell.enabled ||
       cell.report !== 'water' ||
+      cell.cleared ||
       cell.proposal ||
       cell.salvoOrder !== undefined
     )
@@ -144,8 +145,11 @@ function densityGrid(
   });
 }
 
-export function densityGuide(battle: BattleshipPosition) {
-  const intel = shotIntel(battle);
+export function densityGuide(
+  battle: BattleshipPosition,
+  side?: BattleshipSide
+) {
+  const intel = shotIntel(side ? { ...battle, turn: side } : battle);
   const scores = shotDensity(intel);
   const hint = intel.unresolved.length
     ? t`Follow the line of hits. Larger dots favor placements that cover unresolved hits.`
@@ -160,26 +164,27 @@ export function densityGuide(battle: BattleshipPosition) {
 
 export function useDensityGuide(
   battle: () => BattleshipPosition,
-  interactive: () => boolean
+  active: () => boolean,
+  side?: () => BattleshipSide
 ) {
   const [shown, setShown] = createSignal(false);
   const guide = createMemo(() =>
-    interactive() && shown() ? densityGuide(battle()) : null
+    active() && shown() ? densityGuide(battle(), side?.()) : null
   );
-  const controls = () => (
-    <Show when={interactive()}>
+  const controls = (onShow?: () => void) => (
+    <Show when={active()}>
       <Action
         purpose="alternative"
         label={shown() ? t`Hide likely spots` : t`Show likely spots`}
         run={() => {
-          setShown(!shown());
+          const next = !shown();
+          setShown(next);
+          if (next) onShow?.();
         }}
       />
 
       <Show when={guide()}>
-        <Narrative purpose="guidance" update="event">
-          {guide()?.hint}
-        </Narrative>
+        <Supplement purpose="announcement">{guide()?.hint}</Supplement>
       </Show>
     </Show>
   );

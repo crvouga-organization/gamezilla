@@ -110,6 +110,7 @@
         "ui.friend-online",
         "ui.friend-offline",
         "game.searching",
+        "game.search-stopped",
         "game.match-found",
         "game.game-start",
         "game.your-turn",
@@ -454,6 +455,11 @@
           "type": ["string", "null"],
           "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
           "description": "Sound ID bound to game.searching, or null for intentional silence."
+        },
+        "game.search-stopped": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "description": "Sound ID bound to game.search-stopped, or null for intentional silence."
         },
         "game.match-found": {
           "type": ["string", "null"],
@@ -1102,6 +1108,11 @@
               "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
               "description": "Sound ID bound to game.searching, or null for intentional silence."
             },
+            "game.search-stopped": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.search-stopped, or null for intentional silence."
+            },
             "game.match-found": {
               "type": ["string", "null"],
               "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
@@ -1743,6 +1754,11 @@
               "type": ["string", "null"],
               "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
               "description": "Sound ID bound to game.searching, or null for intentional silence."
+            },
+            "game.search-stopped": {
+              "type": ["string", "null"],
+              "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+              "description": "Sound ID bound to game.search-stopped, or null for intentional silence."
             },
             "game.match-found": {
               "type": ["string", "null"],

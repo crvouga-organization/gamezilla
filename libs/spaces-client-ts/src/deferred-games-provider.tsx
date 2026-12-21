@@ -40,15 +40,16 @@ const GAMES_BOOTSTRAP_RUNTIME = deferredModule(
 
 function LazyGamesRuntimeMount(props: {
   readonly registry: GameRegistry | null;
+  readonly retryToken: number;
   readonly onRuntime: (runtime: LoadedGamesRuntime) => void;
   readonly onCuePort: (port: GameCuePort | undefined) => void;
 }): JSX.Element {
   const [Runtime, setRuntime] = createSignal<RuntimeComponent | null>(null);
   let requested = false;
   createEffect(
-    () => props.registry !== null,
-    (ready) => {
-      if (!ready || requested) return;
+    () => ({ ready: props.registry !== null, retry: props.retryToken }),
+    ({ ready }) => {
+      if (!ready || requested || Runtime() !== null) return;
       requested = true;
       void GAMES_BOOTSTRAP_RUNTIME.load()
         .then((mod) => {
@@ -72,6 +73,7 @@ function LazyGamesRuntimeMount(props: {
         <entry.Component
           games={entry.registry.games}
           clients={entry.registry.clients}
+          retryToken={props.retryToken}
           onRuntime={props.onRuntime}
           onCuePort={props.onCuePort}
         />
@@ -89,6 +91,7 @@ export function DeferredGamesProvider(props: {
     source.current()
   );
   const [runtime, setRuntime] = createSignal<LoadedGamesRuntime | null>(null);
+  const [retryToken, setRetryToken] = createSignal(0);
   let activeCuePort: GameCuePort | undefined;
   const delegatingPort: GameCuePort = {
     play: (cue) => activeCuePort?.play(cue),
@@ -97,6 +100,7 @@ export function DeferredGamesProvider(props: {
   };
   onCleanup(source.subscribe(() => setLoaded(source.current())));
   const ensureLoaded = (): void => {
+    setRetryToken((count) => count + 1);
     void source.load().catch(() => undefined);
   };
   return (
@@ -110,6 +114,7 @@ export function DeferredGamesProvider(props: {
             <GameCuePortProvider port={delegatingPort}>
               <LazyGamesRuntimeMount
                 registry={loaded()}
+                retryToken={retryToken()}
                 onRuntime={(next) => setRuntime(next)}
                 onCuePort={(next) => {
                   activeCuePort = next;

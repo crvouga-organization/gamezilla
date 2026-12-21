@@ -503,12 +503,14 @@ export function MatchmakingSetupView(props: {
   readonly match: Props;
 }): JSX.Element {
   return (
-    <Show
-      when={props.match.stage === 'idle'}
-      fallback={<StatusPlace match={props.match} />}
-    >
-      <FindPlace match={props.match} />
-    </Show>
+    <Switch fallback={<StatusPlace match={props.match} />}>
+      <Match when={props.match.stage === 'idle'}>
+        <FindPlace match={props.match} />
+      </Match>
+      <Match when={props.match.stage === 'searching' && props.match.search}>
+        <SearchingPlace match={props.match} />
+      </Match>
+    </Switch>
   );
 }
 
@@ -525,8 +527,8 @@ export function MatchmakingPlayView(props: {
     () => props.match.confirming !== null
   );
   return (
-    <Switch>
-      <Match when={props.match.stage === 'searching'}>
+    <Switch fallback={<MatchmakingSetupView match={props.match} />}>
+      <Match when={props.match.stage === 'searching' && props.match.search}>
         <SearchingPlace match={props.match} />
       </Match>
       <Match when={props.match.game}>

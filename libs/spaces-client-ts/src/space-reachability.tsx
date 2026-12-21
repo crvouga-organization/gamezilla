@@ -12,6 +12,7 @@ import {
   untrack,
 } from 'solid-js';
 import { spaceMembershipUploadPending } from './space-membership-upload';
+import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
 import {
   type SpaceRoomAdmission,
   useSpaceRoomAdmission,
@@ -108,8 +109,13 @@ export function useSpaceReach(spaceId: Accessor<string>): SpaceReach {
   const logger = useLogger('space-room');
   const askAdmission = useSpaceRoomAdmission(spaceId);
   const synced = useSpaceRoomStatusField('isSynced');
+  const entry = useSpaceOpenRoomEntry(spaceId);
   const [unreachable, setUnreachable] = createSignal(false);
   const [attempt, setAttempt] = createSignal(0);
+
+  const nudgeRoom = (): void => {
+    untrack(entry)?.room.reconnect();
+  };
 
   const ask = async (asks: number): Promise<AskOutcome> => {
     const context = { spaceId: untrack(spaceId), asks };
@@ -118,7 +124,12 @@ export function useSpaceReach(spaceId: Accessor<string>): SpaceReach {
       engine.wakeUploads();
       return 'ask-again';
     }
-    return reportAdmission(logger, context, await askAdmission());
+    const admission = await askAdmission();
+    const outcome = reportAdmission(logger, context, admission);
+    if (admission.verdict === 'admitted' && !untrack(synced)) {
+      nudgeRoom();
+    }
+    return outcome;
   };
   const asks = useAskChain({
     ask,
@@ -145,6 +156,7 @@ export function useSpaceReach(spaceId: Accessor<string>): SpaceReach {
     unreachable,
     tryAgain: () => {
       setUnreachable(false);
+      nudgeRoom();
       setAttempt((n) => n + 1);
     },
   };
