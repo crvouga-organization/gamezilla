@@ -9,22 +9,25 @@ import {
 import {
   type Deployment,
   deploymentsOf,
-  isDigest,
   latestDeployment,
   requireSameDeployment,
-  sha256,
 } from '../src/cloudflare-wire.ts';
 import { isRollbackMessage } from '../src/promotion.ts';
 import { requireReleaseWorkflow } from '../src/release-context.ts';
 import {
+  checkManifestResponse,
+  createProbeContext,
+  MANIFEST_PATH,
+  type ProbeContext,
   type ProbeHeaders,
+  productTargets,
   RECOVERY_SMOKE_POLICY,
   ROLLBACK_CONFIRMATION_DELAY_MS,
   ROLLBACK_READ_TIMEOUT_MS,
   ROLLBACK_SWITCH_TIMEOUT_MS,
   smokeCheck,
 } from '../src/release-health.ts';
-import { fieldOf, parseShape, shape, text } from '../src/wire-shape.ts';
+import { fieldOf } from '../src/wire-shape.ts';
 import { writeLine } from './stdout-line.ts';
 
 const API = 'https://api.cloudflare.com/client/v4';
@@ -280,41 +283,7 @@ export async function rollback(options: {
   return { from, to };
 }
 
-const productEnvShape = shape({
-  worker: shape({ name: text }),
-  hosts: shape({ web: text, api: text }),
-});
-
-const identityShape = shape({
-  brand: shape({ domain: text }),
-  technical: shape({ namespace: text }),
-});
-
-export function productTargets(
-  envFileJson: string,
-  identityJson: string
-): { readonly workerName: string; readonly healthUrls: readonly string[] } {
-  const env = parseShape(
-    productEnvShape,
-    JSON.parse(envFileJson),
-    'prd environment file'
-  );
-  const identity = parseShape(
-    identityShape,
-    JSON.parse(identityJson),
-    'PRODUCT_IDENTITY_JSON'
-  );
-  const expand = (value: string) =>
-    value
-      .replaceAll('{namespace}', identity.technical.namespace)
-      .replaceAll('{domain}', identity.brand.domain);
-  return {
-    workerName: expand(env.worker.name),
-    healthUrls: [env.hosts.web, env.hosts.api].map(
-      (host) => `https://${expand(host)}/api/health/ready`
-    ),
-  };
-}
+export { productTargets };
 
 export function required(name: string): string {
   const value = process.env[name]?.trim();
@@ -360,9 +329,13 @@ const READY_PATH = '/api/health/ready';
 
 export type ProbeIo = {
   readonly now?: () => number;
+  readonly sleep?: (ms: number) => Promise<void>;
   readonly send: (url: string, init: RequestInit) => Promise<Response>;
   readonly report: (line: string) => void;
 };
+
+const defaultSleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
 
 const PROBE_IO: ProbeIo = {
   send: (url, init) => fetch(url, init),
@@ -373,47 +346,106 @@ function httpFailure(url: string, status: number): string {
   return `Probe ${probeLabel(url)} answered ${String(status)}: {"status":"fail"}`;
 }
 
+async function checkReadinessResponse(
+  response: Response,
+  timing: {
+    readonly pathname: string;
+    readonly startedAtMs: number;
+    readonly finishedAtMs: number;
+    readonly timeoutMs: number;
+  },
+  report: (line: string) => void
+): Promise<boolean> {
+  const body: unknown = await response.json();
+  if (
+    timing.pathname === READY_PATH &&
+    isReadinessBodyForProduction(body, response.headers, timing)
+  )
+    return true;
+  report('Probe failed (readiness, status 200)');
+  return false;
+}
+
+async function runProbeAttempt(
+  ctx: ProbeContext,
+  attempt: number,
+  io: {
+    readonly send: ProbeIo['send'];
+    readonly report: ProbeIo['report'];
+    readonly now: () => number;
+  },
+  onStatus: (status: number) => void
+): Promise<'pass' | 'fail' | number> {
+  const startedAtMs = io.now();
+  const remainingMs =
+    attempt === 0 ? ctx.timeoutMs : ctx.deadlineMs - startedAtMs;
+  if (attempt > 0 && (!Number.isFinite(remainingMs) || remainingMs <= 0)) {
+    io.report('Probe failed (transport, status 0)');
+    return 'fail';
+  }
+  onStatus(0);
+  const response = await io.send(ctx.url, {
+    headers: ctx.headers,
+    redirect: 'error',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(remainingMs),
+  });
+  onStatus(response.status);
+  if (response.status !== 200) {
+    io.report(httpFailure(ctx.url, response.status));
+    return 'fail';
+  }
+  if (ctx.pathname === MANIFEST_PATH) {
+    return checkManifestResponse(
+      response,
+      {
+        attempt,
+        expected: ctx.expected,
+        retryable: ctx.retryable,
+        remainingMs: ctx.deadlineMs - io.now(),
+      },
+      io.report
+    );
+  }
+  const ok = await checkReadinessResponse(
+    response,
+    {
+      pathname: ctx.pathname,
+      startedAtMs,
+      finishedAtMs: io.now(),
+      timeoutMs: ctx.timeoutMs,
+    },
+    io.report
+  );
+  return ok ? 'pass' : 'fail';
+}
+
 export async function healthy(
   url: string,
   timeoutMs: number,
   headers: ProbeHeaders = {},
-  { send, report, now = () => Date.now() }: ProbeIo = PROBE_IO
+  {
+    send,
+    report,
+    now = () => Date.now(),
+    sleep = defaultSleep,
+  }: ProbeIo = PROBE_IO
 ): Promise<boolean> {
   let status = 0;
   try {
-    const startedAtMs = now();
-    const response = await send(url, {
-      headers,
-      redirect: 'error',
-      cache: 'no-store',
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    status = response.status;
-    if (status !== 200) {
-      report(httpFailure(url, status));
-      return false;
-    }
-    const target = new URL(url);
-    if (target.pathname === '/artifact-provenance.json') {
-      const expected = target.searchParams.get('sha256');
-      const observed = sha256(new Uint8Array(await response.arrayBuffer()));
-      if (isDigest(expected) && observed === expected) return true;
-      report(
-        `Probe failed (manifest, status 200, observed sha256:${observed})`
+    const ctx = createProbeContext(url, timeoutMs, headers, now());
+    for (let attempt = 0; attempt < ctx.maxAttempts; attempt += 1) {
+      const verdict = await runProbeAttempt(
+        ctx,
+        attempt,
+        { send, report, now },
+        (next) => {
+          status = next;
+        }
       );
-      return false;
+      if (typeof verdict !== 'number') return verdict === 'pass';
+      await sleep(verdict);
     }
-    const body: unknown = await response.json();
-    if (
-      target.pathname === READY_PATH &&
-      isReadinessBodyForProduction(body, response.headers, {
-        startedAtMs,
-        finishedAtMs: now(),
-        timeoutMs,
-      })
-    )
-      return true;
-    report('Probe failed (readiness, status 200)');
     return false;
   } catch {
     report(

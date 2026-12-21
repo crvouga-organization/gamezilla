@@ -200,6 +200,19 @@
   border-radius: var(--ui-radius-sm);
   z-index: 4;
 }
+.board[data-board-theme="battleship"] .cell[data-power-drop="true"] .glyph {
+  opacity: 1;
+  display: grid;
+  place-items: center;
+  width: 68%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ui-color-game-battleship-two);
+  color: var(--ui-color-game-battleship-canvas);
+  font-size: calc(100cqw / var(--cell-grid-columns) * 0.46);
+  font-weight: var(--ui-font-weight-bold);
+  outline: var(--ui-space-hairline) solid var(--ui-color-game-battleship-canvas);
+}
 .board[data-board-theme="battleship"] .cell:focus-visible {
   box-shadow:
     inset 0 0 0 var(--ui-ring-focus) var(--ui-color-game-battleship-ink),

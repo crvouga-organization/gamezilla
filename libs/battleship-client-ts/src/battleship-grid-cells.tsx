@@ -19,6 +19,7 @@ import { hullEdges } from './battleship-fleet-art';
 export type ShotGrid = {
   readonly mode?: string | undefined;
   readonly cleared?: ReadonlySet<string>;
+  readonly drop?: string | null | undefined;
   readonly shots: readonly Shot[];
   readonly interactive: boolean;
   readonly aiming: string | null;
@@ -60,11 +61,14 @@ function firedCell(shot: Shot, sunk: ShipId | undefined, label: string): Water {
         label: t`${label}: hit`,
       };
 }
-function openCellLabel(label: string, grid: ShotGrid): string {
-  if (!grid.interactive) return t`${label}: not fired at`;
-  return grid.queueing === true
-    ? t`Queue a shot at ${label}`
-    : t`Fire at ${label}`;
+function openCellLabel(label: string, grid: ShotGrid, drop: boolean): string {
+  if (!grid.interactive)
+    return drop ? t`${label}: power-up drop` : t`${label}: not fired at`;
+  if (grid.queueing === true)
+    return drop
+      ? t`Queue a shot at ${label}, power-up drop`
+      : t`Queue a shot at ${label}`;
+  return drop ? t`Fire at ${label}, power-up drop` : t`Fire at ${label}`;
 }
 function openCell(cell: string, grid: ShotGrid): Water {
   const label = cellLabel(cell);
@@ -85,11 +89,13 @@ function openCell(cell: string, grid: ShotGrid): Water {
       enabled: false,
       label: t`${label}: fired, waiting for the result`,
     };
+  const drop = grid.drop === cell;
   return {
     id: cell,
     report: 'water',
     enabled: grid.interactive,
-    label: openCellLabel(label, grid),
+    ...(drop ? { powerDrop: true } : {}),
+    label: openCellLabel(label, grid, drop),
   };
 }
 export function shotGridCells(grid: ShotGrid): readonly Water[] {
@@ -160,7 +166,8 @@ function ownWaterCell(cell: string, missed: boolean): Water {
 export function fleetGridCells(
   fleet: Fleet,
   shots: readonly Shot[],
-  mode?: string
+  mode?: string,
+  drop?: string | null
 ): readonly Water[] {
   const hits = new Set(
     shots.filter((shot) => shot.outcome !== 'miss').map((shot) => shot.cell)
@@ -176,7 +183,15 @@ export function fleetGridCells(
             ...ownShipCell(cell, ship, hits),
             edges: hullEdges(ship.cells, cell),
           };
-    return withRecent(view, recent.has(cell));
+    const withDrop =
+      drop === cell && !fired.has(cell)
+        ? {
+            ...view,
+            powerDrop: true,
+            label: t`${view.label}, power-up drop`,
+          }
+        : view;
+    return withRecent(withDrop, recent.has(cell));
   });
 }
 

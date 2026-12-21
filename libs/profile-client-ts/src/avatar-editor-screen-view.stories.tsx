@@ -48,6 +48,14 @@ export const Edited: Story = {
   },
 };
 
+/** A style with many trait pickers (Lorelei) arranges them in a grid beside a sticky preview. */
+export const ManyTraits: Story = {
+  args: {
+    draft: { style: 'lorelei', seed: STORY_PROFILE_ID, options: {} },
+    canSave: true,
+  },
+};
+
 /** Shuffle, under the preview, requests a new look without saving the draft. */
 export const Randomize: Story = {
   play: async ({ args, canvasElement }) => {

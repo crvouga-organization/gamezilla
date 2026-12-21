@@ -22,4 +22,19 @@ test('history keeps salvo, spacing and custom fleet options together', () => {
   expect(battleshipPresentation.historyVariant?.(position)).toBe(
     'Arcade · Salvo · No touching · 8×8 · 4–3–2'
   );
+  expect(
+    battleshipPresentation.historyVariant?.(
+      encodeBattleshipPosition([], 'drops')
+    )
+  ).toBe('Drops · one round per turn');
+  expect(
+    battleshipPresentation.historyVariant?.(
+      encodeBattleshipPosition([], 'streak-drops-notouch')
+    )
+  ).toBe('Drops · play again on a hit · No touching');
+  expect(
+    battleshipPresentation.historyVariant?.(
+      encodeBattleshipPosition([], '8.432!salvo-drops')
+    )
+  ).toBe('Drops · Salvo · 8×8 · 4–3–2');
 });

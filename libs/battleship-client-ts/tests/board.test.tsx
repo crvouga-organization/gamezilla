@@ -310,19 +310,16 @@ test('tablet viewports aim directly on the whole targeting board without the cra
   expect(actions).toEqual(['e5']);
 });
 
-test('active battle plays battleship-ocean ambience and sonar-ping when locking a target', () => {
+test('active battle plays sonar-ping when locking a target without starting game music', () => {
   const cues: GameCue[] = [];
   const ambiences: GameAmbienceTheme[] = [];
-  let stopped = 0;
   const port: GameCuePort = {
     play(cue) {
       cues.push(cue);
     },
     ambience(theme) {
       ambiences.push(theme);
-      return () => {
-        stopped += 1;
-      };
+      return () => undefined;
     },
   };
   const rendered = renderBoard(
@@ -345,11 +342,11 @@ test('active battle plays battleship-ocean ambience and sonar-ping when locking 
     ),
     1200
   );
-  expect(ambiences).toEqual(['battleship-ocean']);
+  expect(ambiences).toEqual([]);
   fireEvent.click(byTestId('audio-board-target-e5'));
   expect(cues).toContain('sonar-ping');
   rendered.unmount();
-  expect(stopped).toBe(1);
+  expect(ambiences).toEqual([]);
 });
 
 test('arcade previews an entire round and cancels the prior lock when switching power', () => {

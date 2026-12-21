@@ -239,6 +239,68 @@
     align-self: stretch;
   }
 }
+@keyframes boardFocusEnter {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-paired-panels]
+    [data-panel][data-shown="true"]
+    .whole[data-focus="active"] {
+    animation: boardFocusEnter var(--ui-duration-normal)
+      var(--ui-easing-standard);
+  }
+}
+@container (min-width: 48rem) {
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    [data-panel]
+    .whole[data-focus] {
+    animation: none;
+  }
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    .whole[data-focus]
+    [data-board-theme="battleship"] {
+    transition: box-shadow var(--ui-duration-normal) var(--ui-easing-standard);
+  }
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    .whole[data-focus="active"]
+    [data-board-theme="battleship"] {
+    box-shadow: 0 0 0 var(--ui-ring-focus)
+      var(--ui-color-game-battleship-accent);
+  }
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    .whole[data-focus="resting"]
+    [data-board-theme="battleship"] {
+    box-shadow: 0 0 0 var(--ui-ring-hairline)
+      var(--ui-color-game-battleship-bezel-border);
+  }
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    [data-panel]:has(.whole[data-focus])
+    > [data-component="PairedPanelsTitle"] {
+    transition: color var(--ui-duration-normal) var(--ui-easing-standard);
+  }
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    [data-panel]:has(.whole[data-focus="active"])
+    > [data-component="PairedPanelsTitle"] {
+    color: var(--ui-color-text);
+  }
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    [data-panel]:has(.whole[data-focus="resting"])
+    > [data-component="PairedPanelsTitle"] {
+    color: var(--ui-color-text-secondary);
+  }
+}
 @container arena-room (min-width: 24rem) and (min-height: 58rem) and (
   max-aspect-ratio: 0.85
 ) {
@@ -249,6 +311,81 @@
       var(--whole-board-fit, calc((100cqb - 12rem) / 2))
     );
   }
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    [data-panel]
+    .whole[data-focus] {
+    animation: none;
+  }
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    .whole[data-focus]
+    [data-board-theme="battleship"] {
+    transition: box-shadow var(--ui-duration-normal) var(--ui-easing-standard);
+  }
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    .whole[data-focus="active"]
+    [data-board-theme="battleship"] {
+    box-shadow: 0 0 0 var(--ui-ring-focus)
+      var(--ui-color-game-battleship-accent);
+  }
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    .whole[data-focus="resting"]
+    [data-board-theme="battleship"] {
+    box-shadow: 0 0 0 var(--ui-ring-hairline)
+      var(--ui-color-game-battleship-bezel-border);
+  }
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    [data-panel]:has(.whole[data-focus])
+    > [data-component="PairedPanelsTitle"] {
+    transition: color var(--ui-duration-normal) var(--ui-easing-standard);
+  }
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    [data-panel]:has(.whole[data-focus="active"])
+    > [data-component="PairedPanelsTitle"] {
+    color: var(--ui-color-text);
+  }
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    [data-panel]:has(.whole[data-focus="resting"])
+    > [data-component="PairedPanelsTitle"] {
+    color: var(--ui-color-text-secondary);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-paired-panels] [data-panel] .whole[data-focus],
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    .whole[data-focus]
+    [data-board-theme="battleship"],
+  [data-paired-panels]
+    [data-side-by-side="wide"]
+    [data-panel]:has(.whole[data-focus])
+    > [data-component="PairedPanelsTitle"] {
+    animation: none;
+    transition: none;
+  }
+}
+:global([data-reduced-motion="true"])
+  [data-paired-panels]
+  [data-panel]
+  .whole[data-focus],
+:global([data-reduced-motion="true"])
+  [data-paired-panels]
+  [data-side-by-side="wide"]
+  .whole[data-focus]
+  [data-board-theme="battleship"],
+:global([data-reduced-motion="true"])
+  [data-paired-panels]
+  [data-side-by-side="wide"]
+  [data-panel]:has(.whole[data-focus])
+  > [data-component="PairedPanelsTitle"] {
+  animation: none;
+  transition: none;
 }
 @media (min-width: 1024px) {
   :global([data-place="private-setup"]) .whole {
