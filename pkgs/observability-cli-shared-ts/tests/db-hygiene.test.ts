@@ -3,6 +3,7 @@ import {
   type DbHygieneSnapshot,
   evaluateDbHygiene,
   formatDbHygieneReport,
+  indexHygieneQuery,
   resolvePgStatStatementsRelation,
   statementHygieneQuery,
 } from '@pkgs/observability-cli-shared-ts/db-hygiene';
@@ -360,4 +361,14 @@ test('an equivalent active index covers a retiring index regardless of its name'
   expect(report.findings.map((finding) => finding.summary)).toEqual([
     'Redundant index autoidx_spaces_00000001 on spaces (host_account_id, id) is prefix-covered by autoidx_spaces_00000002 (host_account_id, id)',
   ]);
+});
+
+test('index hygiene query filters to current_schema before unnesting indkey and reads plain columns from pg_attribute', () => {
+  const queryText = indexHygieneQuery().sql;
+  const schemaFilterAt = queryText.indexOf('n.nspname = current_schema()');
+  const unnestAt = queryText.indexOf('unnest(');
+  expect(schemaFilterAt).toBeGreaterThan(-1);
+  expect(unnestAt).toBeGreaterThan(schemaFilterAt);
+  expect(queryText).toContain('quote_ident(a.attname)');
+  expect(queryText).toContain('LEFT JOIN pg_attribute');
 });

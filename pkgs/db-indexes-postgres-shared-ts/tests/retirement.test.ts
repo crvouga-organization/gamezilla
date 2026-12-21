@@ -86,8 +86,9 @@ const index = {
   ...target,
   indisvalid: true,
   indexname: other,
-  indexdef:
-    'CREATE INDEX key ON notes USING btree (user_id, "updated_at" DESC) INCLUDE (body) WHERE ((deleted IS NULL) AND (active = true))',
+  key_columns: ['user_id', '"updated_at" DESC'],
+  include_columns: ['body'],
+  predicate: '((deleted IS NULL) AND (active = true))',
 };
 async function plan(
   indexname: string,
@@ -104,7 +105,7 @@ async function plan(
         ];
       if (text.includes('pg_stat_user_indexes'))
         return [{ indexrelname: other, idx_scan, epoch }];
-      if (text.includes('pg_get_indexdef'))
+      if (text.includes('FROM pg_index ix'))
         return [
           index,
           {
@@ -112,8 +113,9 @@ async function plan(
             indexname: 'notes_pkey',
             indisprimary: true,
             indisunique: true,
-            indexdef:
-              'CREATE UNIQUE INDEX notes_pkey ON notes USING btree (id)',
+            key_columns: ['id'],
+            include_columns: [],
+            predicate: null,
           },
         ];
       if (text.includes('pg_stat_user_tables'))

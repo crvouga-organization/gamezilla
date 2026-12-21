@@ -153,73 +153,95 @@ function stripOuterParens(text: string): string {
   return trimmed;
 }
 
-function parseIndexDef(indexdef: string): {
-  readonly columns: string[];
-  readonly include: string[];
-  readonly predicate: string | null;
-} {
-  const usingPos = indexdef.indexOf(' USING ');
-  const keyStart = usingPos >= 0 ? usingPos : 0;
-  const keyGroup = extractParenGroup(indexdef, keyStart);
-  const columns =
-    keyGroup === null
-      ? []
-      : keyGroup.content.split(',').map(cleanColName).filter(Boolean);
-  const tail = keyGroup === null ? '' : indexdef.slice(keyGroup.end + 1);
-  const incIdx = tail.search(/\bINCLUDE\s*\(/i);
-  const incGroup = incIdx >= 0 ? extractParenGroup(tail, incIdx) : null;
-  const include =
-    incGroup === null
-      ? []
-      : incGroup.content.split(',').map(cleanColName).filter(Boolean);
-  const afterInc = incGroup === null ? tail : tail.slice(incGroup.end + 1);
-  const whereMatch = /\bWHERE\s+(.+)$/i.exec(afterInc);
-  const predicate =
-    whereMatch?.[1] === undefined ? null : stripOuterParens(whereMatch[1]);
-  return { columns, include, predicate };
+function parseColumnArray(
+  value: readonly string[] | string | null | undefined
+): string[] {
+  if (Array.isArray(value)) {
+    return value
+      .filter((item): item is string => typeof item === 'string')
+      .map(cleanColName)
+      .filter(Boolean);
+  }
+  if (typeof value !== 'string' || value.length === 0) return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (Array.isArray(parsed)) {
+      return parsed
+        .filter((item): item is string => typeof item === 'string')
+        .map(cleanColName)
+        .filter(Boolean);
+    }
+  } catch {
+    return value.split(',').map(cleanColName).filter(Boolean);
+  }
+  return [];
 }
+
+const INTROSPECT_INDEXES_SQL = `
+  SELECT
+    i.relname AS indexname,
+    t.relname AS tablename,
+    pg_get_expr(ix.indpred, ix.indrelid) AS predicate,
+    COALESCE(
+      jsonb_agg(
+        CASE
+          WHEN k.attnum > 0 THEN a.attname
+          ELSE pg_get_indexdef(ix.indexrelid, k.ord::int, true)
+        END ORDER BY k.ord
+      ) FILTER (WHERE k.ord <= ix.indnkeyatts),
+      '[]'::jsonb
+    ) AS key_columns,
+    COALESCE(
+      jsonb_agg(
+        CASE
+          WHEN k.attnum > 0 THEN a.attname
+          ELSE pg_get_indexdef(ix.indexrelid, k.ord::int, true)
+        END ORDER BY k.ord
+      ) FILTER (WHERE k.ord > ix.indnkeyatts),
+      '[]'::jsonb
+    ) AS include_columns,
+    ix.indisunique,
+    ix.indisprimary,
+    ix.indisvalid
+  FROM pg_index ix
+  JOIN pg_class i ON i.oid = ix.indexrelid
+  JOIN pg_class t ON t.oid = ix.indrelid
+  JOIN pg_namespace n ON n.oid = t.relnamespace
+  CROSS JOIN LATERAL unnest(ix.indkey) WITH ORDINALITY AS k(attnum, ord)
+  LEFT JOIN pg_attribute a ON a.attrelid = ix.indrelid AND a.attnum = k.attnum
+  WHERE n.nspname = current_schema()
+    AND t.relkind = 'r'
+  GROUP BY ix.indexrelid, i.relname, t.relname, ix.indisunique, ix.indisprimary, ix.indisvalid, ix.indpred, ix.indrelid
+  ORDER BY i.relname
+`;
+
+type IntrospectedIndexRow = {
+  indexname: string;
+  tablename: string;
+  predicate: string | null;
+  key_columns: readonly string[] | string | null;
+  include_columns: readonly string[] | string | null;
+  indisunique: boolean;
+  indisprimary: boolean;
+  indisvalid: boolean;
+};
 
 async function introspectIndexes(client: SqlClient): Promise<IndexInfo[]> {
   const rows = await client.query(
-    unsafe<{
-      indexname: string;
-      tablename: string;
-      indexdef: string;
-      indisunique: boolean;
-      indisprimary: boolean;
-      indisvalid: boolean;
-    }>(`
-      SELECT
-        i.relname AS indexname,
-        t.relname AS tablename,
-        pg_get_indexdef(i.oid) AS indexdef,
-        ix.indisunique,
-        ix.indisprimary,
-        ix.indisvalid
-      FROM pg_index ix
-      JOIN pg_class i ON i.oid = ix.indexrelid
-      JOIN pg_class t ON t.oid = ix.indrelid
-      JOIN pg_namespace n ON n.oid = t.relnamespace
-      WHERE n.nspname = current_schema()
-        AND t.relkind = 'r'
-      ORDER BY i.relname
-    `)
+    unsafe<IntrospectedIndexRow>(INTROSPECT_INDEXES_SQL)
   );
   return sortByName(
-    rows.map((r) => {
-      const parsed = parseIndexDef(r.indexdef);
-      return {
-        name: r.indexname,
-        table: r.tablename,
-        columns: parsed.columns,
-        include: parsed.include,
-        predicate: parsed.predicate,
-        isUnique: r.indisunique,
-        isPrimary: r.indisprimary,
-        isValid: r.indisvalid,
-        isOwned: isOwnedName(r.indexname),
-      };
-    })
+    rows.map((r) => ({
+      name: r.indexname,
+      table: r.tablename,
+      columns: parseColumnArray(r.key_columns),
+      include: parseColumnArray(r.include_columns),
+      predicate: r.predicate === null ? null : stripOuterParens(r.predicate),
+      isUnique: r.indisunique,
+      isPrimary: r.indisprimary,
+      isValid: r.indisvalid,
+      isOwned: isOwnedName(r.indexname),
+    }))
   );
 }
 

@@ -205,38 +205,47 @@ test('a locked computed rewrite advances past a NULL source and updates only the
   }
 });
 
-test('catalog distinguishes a valid full unique index from a partial, interrupted or nonunique build', async () => {
+const CATALOG_INDEX_FIXTURES = [
+  ['full_key', 1, 1, 'btree', 0, 2, 2, '["slug","body"]', 0],
+  ['partial_key', 1, 1, 'btree', 1, 2, 2, '["slug","body"]', 0],
+  ['interrupted', 1, 0, 'btree', 0, 2, 2, '["slug","body"]', 0],
+  ['ordinary', 0, 1, 'btree', 0, 2, 2, '["slug","body"]', 0],
+] as const;
+
+function createCatalogIndexFixtureDb(): Database {
   const db = new Database(':memory:');
-  try {
+  db.run(
+    'CREATE TABLE pg_index_fixture (indexname TEXT, tablename TEXT, indisunique INTEGER, indisvalid INTEGER, access_method TEXT, has_predicate INTEGER, indnkeyatts INTEGER, indnatts INTEGER, key_columns TEXT, has_expr INTEGER)'
+  );
+  for (const row of CATALOG_INDEX_FIXTURES) {
     db.run(
-      'CREATE TABLE pg_indexes (indexname TEXT, tablename TEXT, indexdef TEXT, schemaname TEXT)'
+      "INSERT INTO pg_index_fixture VALUES (?, 'notes', ?, ?, ?, ?, ?, ?, ?, ?)",
+      [...row]
     );
-    for (const [name, kind, predicate] of [
-      ['full_key', 'UNIQUE ', ''],
-      ['partial_key', 'UNIQUE ', ' WHERE (slug IS NOT NULL)'],
-      ['interrupted', 'UNIQUE ', ''],
-      ['ordinary', '', ''],
-    ] as const) {
-      db.run("INSERT INTO pg_indexes VALUES (?, 'notes', ?, 'public')", [
-        name,
-        `CREATE ${kind}INDEX ${name} ON public.notes USING btree (slug, body)${predicate}`,
-      ]);
-    }
+  }
+  return db;
+}
+
+test('catalog distinguishes a valid full unique index from a partial, interrupted or nonunique build without querying information_schema or pg_indexes', async () => {
+  const db = createCatalogIndexFixtureDb();
+  try {
     const client = createRecordingPostgresClient(
       createPostgresDbScope('public'),
       {
         async query<T extends Record<string, unknown>>(q: Sql<T>) {
-          if (q.sql.includes('FROM pg_indexes'))
-            return db
-              .query<T, SQLQueryBindings[]>(q.sql)
-              .all(...q.values.map(scalar));
-          if (q.sql.includes('NOT i.indisvalid'))
-            return db.query<T, []>("SELECT 'interrupted' AS name").all();
+          if (q.sql.includes('FROM pg_index i')) {
+            return db.query<T, []>('SELECT * FROM pg_index_fixture').all();
+          }
           return [];
         },
       }
     );
     const catalog = await readPostgresCatalogForTables(client, ['notes']);
+    expect(
+      client.calls.some((call) =>
+        /\b(information_schema|pg_indexes)\b/i.test(call.sql)
+      )
+    ).toBe(false);
     expect(
       catalog.indexes.map((ix) => [
         ix.name,

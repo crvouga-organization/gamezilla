@@ -163,9 +163,12 @@ async function verifyRestored(dataDir: string, digest: string) {
   expect(await claimPostgresDataRelease(deps, 41)).toBe('superseded');
   statements.length = 0;
   await reconcilePostgres(deps);
+  expect(statements.filter((s) => /FROM pg_attribute\b/i.test(s))).toHaveLength(
+    1
+  );
   expect(
-    statements.filter((s) => /FROM information_schema.columns/i.test(s))
-  ).toHaveLength(1);
+    statements.filter((s) => /\b(information_schema|pg_indexes)\b/i.test(s))
+  ).toEqual([]);
   expect(
     statements.filter((s) => /^(ALTER|DROP|INSERT|UPDATE|DELETE)\b/i.test(s))
   ).toEqual([]);

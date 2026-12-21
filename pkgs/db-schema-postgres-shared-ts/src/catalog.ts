@@ -1,6 +1,5 @@
 // @sql-vendor-ok
 
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import { pgTypeToToken } from '@pkgs/db-schema-root-shared-ts/type-map';
 import type {
   IntrospectedCatalog,
@@ -20,60 +19,75 @@ type ColumnRow = {
   column_name: string;
   data_type: string;
   udt_name: string;
-  is_nullable: string;
+  is_nullable: boolean | string | number;
   column_default: string | null;
+  is_primary_key: boolean | string | number;
+};
+
+type IndexRow = {
+  indexname: string;
+  tablename: string;
+  indisunique: boolean | string | number;
+  indisvalid: boolean | string | number;
+  access_method: string;
+  has_predicate: boolean | string | number;
+  indnkeyatts: number | string;
+  indnatts: number | string;
+  key_columns: readonly string[] | string | null;
+  has_expr: boolean | string | number;
 };
 
 type IntrospectedColumnOf = IntrospectedTable['columns'][number];
 
-async function readPrimaryKeySet(
-  client: CatalogReader,
-  schemaName: string,
-  declaredSet: ReadonlySet<string>
-): Promise<ReadonlySet<string>> {
-  if (declaredSet.size === 0) return new Set();
-  const pkRows = await client.query<{
-    table_name: string;
-    column_name: string;
-  }>(sql`
-    SELECT tc.table_name, kcu.column_name
-    FROM information_schema.table_constraints tc
-    JOIN information_schema.key_column_usage kcu
-      ON tc.constraint_name = kcu.constraint_name
-     AND tc.table_schema = kcu.table_schema
-     AND tc.table_name = kcu.table_name
-    WHERE tc.table_schema = ${schemaName}
-      AND tc.constraint_type = 'PRIMARY KEY'
-      AND tc.table_name IN (${join([...declaredSet])})
-  `);
-  return new Set(pkRows.map((r) => `${r.table_name}.${r.column_name}`));
+function pgBool(value: boolean | string | number | null | undefined): boolean {
+  return (
+    value === true ||
+    value === 't' ||
+    value === 'true' ||
+    value === 'YES' ||
+    value === 1
+  );
 }
 
-function toIntrospectedColumn(
-  row: ColumnRow,
-  pkSet: ReadonlySet<string>
-): IntrospectedColumnOf {
+function parseJsonStringArray(
+  value: readonly string[] | string | null | undefined
+): string[] {
+  if (Array.isArray(value)) {
+    return value.filter((item): item is string => typeof item === 'string');
+  }
+  if (typeof value !== 'string' || value.length === 0) return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (Array.isArray(parsed)) {
+      return parsed.filter((item): item is string => typeof item === 'string');
+    }
+  } catch {
+    return value.split(',');
+  }
+  return [];
+}
+
+function toIntrospectedColumn(row: ColumnRow): IntrospectedColumnOf {
   const token = pgTypeToToken(row.udt_name, row.data_type);
   return {
     name: row.column_name,
     type: token ?? row.udt_name,
     physical: row.udt_name,
-    nullable: row.is_nullable === 'YES',
-    isPrimaryKey: pkSet.has(`${row.table_name}.${row.column_name}`),
+    nullable: pgBool(row.is_nullable),
+    isPrimaryKey: pgBool(row.is_primary_key),
     columnDefault: row.column_default,
   };
 }
 
 function groupDeclaredColumns(
   colRows: readonly ColumnRow[],
-  declaredSet: ReadonlySet<string>,
-  pkSet: ReadonlySet<string>
+  declaredSet: ReadonlySet<string>
 ): Map<string, IntrospectedColumnOf[]> {
   const byTable = new Map<string, IntrospectedColumnOf[]>();
   for (const row of colRows) {
     if (!declaredSet.has(row.table_name)) continue;
     const cols = byTable.get(row.table_name) ?? [];
-    cols.push(toIntrospectedColumn(row, pkSet));
+    cols.push(toIntrospectedColumn(row));
     byTable.set(row.table_name, cols);
   }
   return byTable;
@@ -88,41 +102,31 @@ async function readDeclaredPostgresTables(
   if (declaredSet.size === 0) return tables;
 
   const colRows = await client.query<ColumnRow>(sql`
-    SELECT table_name, column_name, data_type, udt_name, is_nullable, column_default
-    FROM information_schema.columns
-    WHERE table_schema = ${schemaName}
-      AND table_name IN (${join([...declaredSet])})
-    ORDER BY table_name, ordinal_position
+    SELECT
+      c.relname AS table_name,
+      a.attname AS column_name,
+      pg_catalog.format_type(a.atttypid, a.atttypmod) AS data_type,
+      ty.typname AS udt_name,
+      NOT a.attnotnull AS is_nullable,
+      pg_get_expr(ad.adbin, ad.adrelid) AS column_default,
+      (con.conkey IS NOT NULL AND a.attnum = ANY(con.conkey)) AS is_primary_key
+    FROM pg_attribute a
+    JOIN pg_class c ON c.oid = a.attrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    JOIN pg_type ty ON ty.oid = a.atttypid
+    LEFT JOIN pg_attrdef ad ON ad.adrelid = a.attrelid AND ad.adnum = a.attnum
+    LEFT JOIN pg_constraint con ON con.conrelid = c.oid AND con.contype = 'p'
+    WHERE n.nspname = ${schemaName}
+      AND c.relname IN (${join([...declaredSet])})
+      AND a.attnum > 0
+      AND NOT a.attisdropped
+    ORDER BY c.relname, a.attnum
   `);
 
-  const pkSet = await readPrimaryKeySet(client, schemaName, declaredSet);
-  for (const [name, columns] of groupDeclaredColumns(
-    colRows,
-    declaredSet,
-    pkSet
-  )) {
+  for (const [name, columns] of groupDeclaredColumns(colRows, declaredSet)) {
     tables.set(name, { name, columns });
   }
   return tables;
-}
-
-async function readInvalidIndexNames(
-  client: CatalogReader,
-  schemaName: string,
-  declaredSet: ReadonlySet<string>
-): Promise<ReadonlySet<string>> {
-  if (declaredSet.size === 0) return new Set();
-  const rows = await client.query<{ name: string }>(sql`
-    SELECT c.relname AS name
-    FROM pg_index i
-    JOIN pg_class c ON c.oid = i.indexrelid
-    JOIN pg_class t ON t.oid = i.indrelid
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = ${schemaName}
-      AND t.relname IN (${join([...declaredSet])})
-      AND NOT i.indisvalid
-  `);
-  return new Set(rows.map((r) => r.name));
 }
 
 async function readPostgresIndexes(
@@ -131,35 +135,51 @@ async function readPostgresIndexes(
   declaredSet: ReadonlySet<string>
 ): Promise<IntrospectedIndex[]> {
   if (declaredSet.size === 0) return [];
-  const indexRows = await client.query<{
-    indexname: string;
-    tablename: string;
-    indexdef: string;
-  }>(sql`
-    SELECT indexname, tablename, indexdef
-    FROM pg_indexes
-    WHERE schemaname = ${schemaName}
-      AND tablename IN (${join([...declaredSet])})
+  const indexRows = await client.query<IndexRow>(sql`
+    SELECT
+      ic.relname AS indexname,
+      t.relname AS tablename,
+      i.indisunique,
+      i.indisvalid,
+      am.amname AS access_method,
+      i.indpred IS NOT NULL AS has_predicate,
+      i.indnkeyatts,
+      i.indnatts,
+      jsonb_agg(
+        CASE WHEN k.attnum > 0 THEN a.attname ELSE pg_get_indexdef(i.indexrelid, k.ord::int, true) END
+        ORDER BY k.ord
+      ) FILTER (WHERE k.ord <= i.indnkeyatts) AS key_columns,
+      bool_or(k.attnum = 0) AS has_expr
+    FROM pg_index i
+    JOIN pg_class ic ON ic.oid = i.indexrelid
+    JOIN pg_class t ON t.oid = i.indrelid
+    JOIN pg_am am ON am.oid = ic.relam
+    JOIN pg_namespace n ON n.oid = t.relnamespace
+    CROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY AS k(attnum, ord)
+    LEFT JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum
+    WHERE n.nspname = ${schemaName}
+      AND t.relname IN (${join([...declaredSet])})
+    GROUP BY i.indexrelid, ic.relname, t.relname, i.indisunique, i.indisvalid, am.amname, i.indpred, i.indnkeyatts, i.indnatts
   `);
-  const invalid = await readInvalidIndexNames(client, schemaName, declaredSet);
 
   const indexes: IntrospectedIndex[] = [];
   for (const row of indexRows) {
     if (!declaredSet.has(row.tablename)) continue;
-    const match = /\(([^)]+)\)\s*(?:WHERE.*)?$/.exec(row.indexdef);
-    const columns = match
-      ? present(match[1], 'match[1]')
-          .split(',')
-          .map((c) => c.trim().replace(/^"|"$/g, ''))
-      : [];
+    const columns = parseJsonStringArray(row.key_columns).map((c) =>
+      c.trim().replace(/^"|"$/g, '')
+    );
+    const fullUniqueKey =
+      pgBool(row.indisunique) &&
+      row.access_method === 'btree' &&
+      !pgBool(row.has_predicate) &&
+      !pgBool(row.has_expr) &&
+      Number(row.indnkeyatts) === Number(row.indnatts);
     indexes.push({
       name: row.indexname,
       table: row.tablename,
       columns,
-      fullUniqueKey: /^CREATE UNIQUE INDEX [^()]+ USING btree \([^()]+\)$/.test(
-        row.indexdef
-      ),
-      ...(invalid.has(row.indexname) ? { invalid: true } : {}),
+      fullUniqueKey,
+      ...(!pgBool(row.indisvalid) ? { invalid: true } : {}),
     });
   }
   return indexes;
