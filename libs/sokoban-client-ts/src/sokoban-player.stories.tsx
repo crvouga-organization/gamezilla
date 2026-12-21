@@ -353,14 +353,21 @@ export const DeadlockRecovery: Story = {
   args: { definition: CORNER, state: cornerStart.state },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
     const board = canvas.getByTestId('sokoban-board');
+    const before = board.getBoundingClientRect();
     board.focus();
     await userEvent.keyboard('{ArrowLeft}');
-    await expect(canvas.getByTestId('sokoban-deadlock')).toBeVisible();
-    await userEvent.click(canvas.getByTestId('sokoban-deadlock-undo'));
+    await expect(page.getByTestId('sokoban-deadlock')).toBeVisible();
+    await expect(board.getBoundingClientRect()).toEqual(before);
+    await userEvent.click(page.getByTestId('sokoban-deadlock-explain'));
+    await expect(page.getByTestId('sokoban-deadlock-recovery')).toBeVisible();
+    await expect(board.getBoundingClientRect()).toEqual(before);
+    await userEvent.click(page.getByTestId('sokoban-deadlock-undo'));
     await expect(
-      canvas.queryByTestId('sokoban-deadlock')
+      page.queryByTestId('sokoban-deadlock')
     ).not.toBeInTheDocument();
+    await expect(board.getBoundingClientRect()).toEqual(before);
   },
 };
 

@@ -48,11 +48,20 @@ test('a cue sounds the sound its theme names and triggers optional haptics', () 
   const { port, heard, haptics } = playedThrough();
   port.play('win');
   port.play('refused');
-  expect(heard).toEqual(['motif.victory', 'ui.switch.error']);
+  port.play('searching');
+  port.play('search-stopped');
+  expect(heard).toEqual([
+    'motif.victory',
+    'ui.switch.error',
+    'motif.presence.in',
+    'motif.presence.out',
+  ]);
   expect(Object.keys(GAME_CUE_HAPTICS)).toHaveLength(GAME_CUES.length);
   expect(haptics.calls).toEqual([
     GAME_CUE_HAPTICS.win,
     GAME_CUE_HAPTICS.refused,
+    GAME_CUE_HAPTICS.searching,
+    GAME_CUE_HAPTICS['search-stopped'],
   ]);
 });
 

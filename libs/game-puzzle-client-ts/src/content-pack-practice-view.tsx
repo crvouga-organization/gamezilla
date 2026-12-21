@@ -5,35 +5,34 @@ import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-con
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Publication } from '@pkgs/ui-records-client-ts/library';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { packPractice } from './content-pack-practice';
 import type { PuzzlePacksHomeScreenViewProps } from './puzzle-packs-home-screen-view';
 import type { ContentPlay } from './use-content-play';
 
-type PracticeProps = Pick<PuzzlePacksHomeScreenViewProps, 'renderPreview'> & {
+type PracticeSource = {
   readonly player: ContentPlay & { packIndex: () => PackIndex };
   readonly day: number | null;
   readonly dailyId: string | undefined;
 };
 
-function PracticeReason(props: {
-  pick: NonNullable<ReturnType<typeof packPractice>>['next'];
-}) {
+export type PackPracticeReview = NonNullable<ReturnType<typeof packPractice>>;
+
+function usePracticeReason() {
   const { t } = useLingui();
-  const reason = () => {
-    const { resume, stars, daysSince } = props.pick;
+  return (pick: PackPracticeReview['next']) => {
+    const { resume, stars, daysSince } = pick;
     if (resume) return t`Replay in progress · Best score ${stars} of 3 stars`;
     if (stars === 3)
       return t`Last played ${daysSince} days ago. Can you earn three stars again?`;
     return t`Your best is ${stars} of 3 stars. Try for three!`;
   };
-  return <Phrase purpose="description">{reason()}</Phrase>;
 }
 
-function usePackPractice(props: PracticeProps) {
+export function usePackPractice(props: PracticeSource) {
   const game = useContentGame();
   const data = useContentLibraryState();
   return createMemo(() =>
@@ -50,50 +49,58 @@ function usePackPractice(props: PracticeProps) {
   );
 }
 
-export function ContentPackPractice(props: PracticeProps): JSX.Element {
+export function ContentPackPracticeRow(
+  props: Pick<PuzzlePacksHomeScreenViewProps, 'renderPreview'> & {
+    readonly player: ContentPlay;
+    readonly review: PackPracticeReview;
+  }
+): JSX.Element {
   const { t } = useLingui();
   const text = useContentText();
-  const practice = usePackPractice(props);
+  const reason = usePracticeReason();
   return (
-    <Show when={practice()}>
-      {(review) => (
-        <Task dataSet={{ testid: 'content-pack-practice' }}>
-          <Section purpose="item">
-            <Publication
-              kind="puzzle"
-              purpose="edition"
-              preview={review().next.puzzle.definition}
-              renderPreview={props.renderPreview}
-            />
-            <Section purpose="overview">
-              <Heading purpose="topic">
+    <Section purpose="preview" dataSet={{ testid: 'content-pack-practice' }}>
+      <Section purpose="setting">
+        <Section purpose="record">
+          <Publication
+            kind="puzzle"
+            purpose="candidate"
+            preview={props.review.next.puzzle.definition}
+            renderPreview={props.renderPreview}
+          />
+          <Section purpose="details">
+            <Section purpose="heading">
+              <Phrase purpose="listing">
                 <Trans>Practice for you</Trans>
-              </Heading>
-              <Phrase purpose="record">
-                {text.title(review().next.puzzle)} ·{' '}
-                {text.title(review().next.pack)}
               </Phrase>
-              <PracticeReason pick={review().next} />
               <Phrase purpose="metadata">
-                {t`${review().earned} of ${review().total} stars on scored puzzles`}
+                {text.title(props.review.next.puzzle)} ·{' '}
+                {text.title(props.review.next.pack)}
               </Phrase>
             </Section>
+            <Phrase purpose="metadata">
+              {reason(props.review.next)} ·{' '}
+              {t`${props.review.earned} of ${props.review.total} stars on scored puzzles`}
+            </Phrase>
           </Section>
-          <Action
-            scope="step"
-            purpose="alternative"
-            task="play"
-            disabled={props.player.starting() !== null}
-            label={
-              review().next.resume ? t`Continue practice` : t`Practice now`
-            }
-            run={() =>
-              props.player.play(review().next.puzzle.id, review().next.pack.id)
-            }
-            dataSet={{ testid: 'content-practice-play' }}
-          />
-        </Task>
-      )}
-    </Show>
+        </Section>
+        <Action
+          scope="item"
+          purpose="alternative"
+          task="play"
+          disabled={props.player.starting() !== null}
+          label={
+            props.review.next.resume ? t`Continue practice` : t`Practice now`
+          }
+          run={() =>
+            props.player.play(
+              props.review.next.puzzle.id,
+              props.review.next.pack.id
+            )
+          }
+          dataSet={{ testid: 'content-practice-play' }}
+        />
+      </Section>
+    </Section>
   );
 }

@@ -66,7 +66,7 @@ function gameCommandPolicy(request: Request): Plan {
   }
 }
 
-export function useCommandFailure(): (request: Request) => string {
+function useCommandFailure(): (request: Request) => string {
   const { t } = useLingui();
   const plain = (intent: keyof typeof commands): string =>
     (

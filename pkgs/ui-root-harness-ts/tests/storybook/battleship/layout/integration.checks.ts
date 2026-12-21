@@ -1,8 +1,10 @@
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../../storybook/browser-test';
 import {
   captureBattleEvidence,
   captureBattleLayout,
   openBattleStory,
+  outlastLockOn,
   settleMotion,
 } from '../evidence';
 
@@ -186,4 +188,94 @@ test('storybook integration: switching fleets never widens the board region past
     'style',
     /zoom/
   );
+});
+
+async function expectGridSteady(
+  locator: Locator,
+  initial: { x: number; y: number; width: number; height: number },
+  label: string
+): Promise<void> {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error(`Missing grid at ${label}`);
+  for (const side of ['x', 'y', 'width', 'height'] as const)
+    expect(
+      Math.abs(box[side] - initial[side]),
+      `${label} ${side}`
+    ).toBeLessThanOrEqual(1);
+}
+
+async function verifyVsBotInteractions(
+  page: Page,
+  initial: { x: number; y: number; width: number; height: number }
+): Promise<void> {
+  const grid = page.getByTestId('game-session-board-target-grid');
+  const ownGrid = page.getByTestId('game-session-board-own-grid');
+  await page.getByRole('button', { name: /likely spots/i }).click();
+  await expect(
+    page.getByRole('button', { name: 'Hide likely spots' })
+  ).toBeVisible();
+  await expectGridSteady(grid, initial, 'density-on');
+  await page.getByTestId('game-session-board-target-e5').click();
+  await expect(page.getByTestId('game-session-board-lock-on')).toBeVisible();
+  await expectGridSteady(grid, initial, 'lock-on');
+  await page.getByTestId('game-session-board-target-e5').click();
+  await expectGridSteady(grid, initial, 'lock-cancelled');
+  await page.getByTestId('game-session-board-view-own').click();
+  await expectGridSteady(ownGrid, initial, 'own-fleet');
+  await page.getByTestId('game-session-board-view-target').click();
+  await expectGridSteady(grid, initial, 'back-to-target');
+  await page.getByTestId('game-session-board-target-e5').click();
+  await outlastLockOn(page);
+  await expect(
+    page.getByTestId('game-session-board-target-e5')
+  ).toHaveAccessibleName(/E5: miss/);
+  await expectGridSteady(grid, initial, 'after-shot-opponent-turn');
+}
+
+test('storybook integration: battleship vs-bot phone board stays wide, uncluttered, and steady', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 414, height: 896 });
+  await openBattleStory(page, 'screens-games-battleship-board--vs-bot', info);
+  try {
+    const initial = await page
+      .getByTestId('game-session-board-target-grid')
+      .boundingBox();
+    const rosterBox = await page
+      .getByTestId('game-session-board-target-roster')
+      .boundingBox();
+    const switchBox = await page
+      .getByTestId('game-session-board-view')
+      .boundingBox();
+    const densityBox = await page
+      .getByRole('button', { name: /likely spots/i })
+      .boundingBox();
+    if (!initial || !rosterBox || !switchBox || !densityBox)
+      throw new Error('Missing vs-bot battleship elements');
+
+    expect(initial.width).toBeGreaterThanOrEqual(380);
+    expect(rosterBox.y).toBeGreaterThanOrEqual(initial.y + initial.height);
+    expect(Math.abs(switchBox.y - densityBox.y)).toBeLessThanOrEqual(4);
+    await expect(page.locator('[data-game-board-content]')).not.toHaveAttribute(
+      'style',
+      /zoom/
+    );
+    expect(
+      await page
+        .locator('[data-component="BattleshipConfirmationSlot"]')
+        .last()
+        .evaluate((node) => ({
+          quiet: node.getAttribute('data-quiet'),
+          background: getComputedStyle(node).backgroundColor,
+        }))
+    ).toEqual({ quiet: 'true', background: 'rgba(0, 0, 0, 0)' });
+
+    await verifyVsBotInteractions(page, initial);
+    await expect(page.locator('[data-game-board-content]')).not.toHaveAttribute(
+      'style',
+      /zoom/
+    );
+  } finally {
+    await captureBattleEvidence(page, info);
+  }
 });

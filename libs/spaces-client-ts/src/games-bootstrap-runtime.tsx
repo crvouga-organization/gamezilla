@@ -33,28 +33,42 @@ function CuePortReader(props: {
   return null;
 }
 
+function useSpaceRoomComposer(retryToken: () => number) {
+  const [composer, setComposer] = createSignal(SPACE_ROOM_COMPOSER.peek());
+  let loading = false;
+  createEffect(
+    () => ({ retry: retryToken(), loaded: composer() !== undefined }),
+    ({ loaded }) => {
+      if (loaded || loading) return;
+      loading = true;
+      let active = true;
+      void SPACE_ROOM_COMPOSER.load().then(
+        (next) => {
+          loading = false;
+          if (active) setComposer(next);
+        },
+        () => {
+          loading = false;
+        }
+      );
+      return () => {
+        active = false;
+      };
+    }
+  );
+  return composer;
+}
+
 export function GamesBootstrapRuntime(props: {
   readonly games: readonly GameDefinition[];
   readonly clients: readonly GameClientDefinition[];
+  readonly retryToken?: number | undefined;
   readonly onRuntime: (runtime: LoadedGamesRuntime) => void;
   readonly onCuePort: (port: GameCuePort | undefined) => void;
 }): JSX.Element {
   const clock = useClock();
   const random = useRandom();
-  const initial = SPACE_ROOM_COMPOSER.peek();
-  const [composer, setComposer] = createSignal(initial);
-  if (initial === undefined) {
-    let active = true;
-    onCleanup(() => {
-      active = false;
-    });
-    void SPACE_ROOM_COMPOSER.load().then(
-      (loaded) => {
-        if (active) setComposer(loaded);
-      },
-      () => undefined
-    );
-  }
+  const composer = useSpaceRoomComposer(() => props.retryToken ?? 0);
   const spaceRoomModule = createMemo<SpaceRoomModule | undefined>(() => {
     const loaded = composer();
     if (loaded === undefined) return undefined;

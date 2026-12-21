@@ -32,7 +32,7 @@
       }
     },
     "stopping": {
-      "tags": ["play"],
+      "tags": ["setup"],
       "on": {
         "back": { "target": "menu", "actions": "menu" },
         "board.searching": { "guard": "sameTicket" },
