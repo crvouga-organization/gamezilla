@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Client } from './pg-types';
 import { PgRollbackError } from './transaction-outcome';
 
@@ -15,6 +16,7 @@ class PgSessionGate {
   }
 
   close() {
+    assert.defined(this.owner, 'postgres session gate requires client owner');
     this.closing ??= Promise.all([...this.concurrent, this.barrier]).then(() =>
       this.owner.end()
     );
@@ -22,6 +24,12 @@ class PgSessionGate {
   }
 
   discard(reason?: Error | boolean) {
+    assert.ok(
+      reason === undefined ||
+        typeof reason === 'boolean' ||
+        reason instanceof Error,
+      'discard reason must be undefined, boolean, or Error'
+    );
     if (reason)
       this.failure ??=
         reason instanceof Error
@@ -54,6 +62,10 @@ class PgSessionGate {
   }
 
   async exclusive<T>(work: () => Promise<T>): Promise<T> {
+    assert.ok(
+      typeof work === 'function',
+      'exclusive session work must be a function'
+    );
     this.assertOpen();
     const previous = [...this.concurrent];
     this.concurrent.clear();

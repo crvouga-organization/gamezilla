@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { JSX } from '@solidjs/web';
 import styles from './disc-drop-board.module.css';
 
@@ -8,10 +9,21 @@ type Win = {
   connect?: number | undefined;
 };
 
+const MAX_CONNECT_SPAN = 64;
+
 function winningPath({ winning, rows, columns, connect = 4 }: Win): string {
+  assert.positiveInteger(
+    columns,
+    'winning line columns must be a positive integer'
+  );
   const cells = new Set(winning);
   const segments: string[] = [];
   const span = connect - 1;
+  assert.nonNegativeInteger(
+    span,
+    'winning line span must be a non-negative integer'
+  );
+  assert.inRange(span, 0, MAX_CONNECT_SPAN, 'winning line span exceeds bound');
   const offsets = Array.from({ length: span }, (_, i) => i + 1);
   for (const index of winning) {
     const x = index % columns;

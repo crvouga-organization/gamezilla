@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 const RECEIPT_DOMAIN = 'room-do:move-receipt:v1';
 const BASE64URL_SIGNATURE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const HMAC_SHA256_BYTES = 32;
@@ -78,7 +80,11 @@ async function importHmacKey(secret: MoveReceiptSecret): Promise<CryptoKey> {
   const raw =
     typeof secret === 'string'
       ? encoder.encode(secret)
-      : new Uint8Array(secret);
+      : secret.slice(0, secret.byteLength);
+  assert.nonEmptyArray(
+    Array.from(raw),
+    'move receipt HMAC key must be non-empty'
+  );
   return crypto.subtle.importKey(
     'raw',
     raw,
@@ -98,9 +104,14 @@ export async function signMoveReceipt(
     key,
     canonicalReceiptBytes(payload)
   );
+  assert.equals(
+    mac.byteLength,
+    HMAC_SHA256_BYTES,
+    'HMAC-SHA256 signature must be 32 bytes'
+  );
   return {
     payload,
-    signature: encodeBase64Url(new Uint8Array(mac)),
+    signature: encodeBase64Url(new Uint8Array(mac, 0, mac.byteLength)),
   };
 }
 
@@ -111,12 +122,16 @@ export async function verifyMoveReceipt(
   const provided = decodeBase64Url(receipt.signature);
   if (provided === null || provided.length !== HMAC_SHA256_BYTES) return false;
   const key = await importHmacKey(secret);
-  const expected = new Uint8Array(
-    await crypto.subtle.sign(
-      'HMAC',
-      key,
-      canonicalReceiptBytes(receipt.payload)
-    )
+  const mac = await crypto.subtle.sign(
+    'HMAC',
+    key,
+    canonicalReceiptBytes(receipt.payload)
   );
+  assert.equals(
+    mac.byteLength,
+    HMAC_SHA256_BYTES,
+    'HMAC-SHA256 signature must be 32 bytes'
+  );
+  const expected = new Uint8Array(mac, 0, mac.byteLength);
   return constantTimeEqual(provided, expected);
 }

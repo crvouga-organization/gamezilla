@@ -43,18 +43,17 @@ function listFiles(): string[] {
   );
   if (listed.status !== 0)
     throw new Error(`git ls-files failed: ${listed.stderr.trim()}`);
-  return listed.stdout
-    .split('\0')
-    .filter((path) => path.length > 0 && existsSync(join(ROOT, path)));
+  return listed.stdout.split('\0').filter((path) => path.length > 0);
 }
 
-function read(path: string, exempt: ReadonlySet<string>): ScannedFile {
+function read(path: string, exempt: ReadonlySet<string>): ScannedFile | null {
   if (path.startsWith(IDENTITY_DIR) || exempt.has(path)) {
     return { path, text: null };
   }
   const full = join(ROOT, path);
   const stat = statSync(full, { throwIfNoEntry: false });
-  if (!stat?.isFile() || stat.size > MAX_TEXT_BYTES) {
+  if (stat === undefined) return null;
+  if (!stat.isFile() || stat.size > MAX_TEXT_BYTES) {
     return { path, text: null };
   }
   const bytes = readFileSync(full);
@@ -101,7 +100,9 @@ export function collectBrandPolicyErrors(
         ? readFileSync(join(ROOT, path), 'utf8')
         : null
   );
-  const files = targetPaths.map((path) => read(path, exempt));
+  const files = targetPaths
+    .map((path) => read(path, exempt))
+    .filter((entry): entry is ScannedFile => entry !== null);
   const tokens = configuredIdentity
     ? brandTokens(PRODUCT, identityInput(configuredIdentity))
     : brandTokens(PRODUCT);

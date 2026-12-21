@@ -4,6 +4,7 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/clock-client-ts#src",
         "@pkgs/intl-format-client-ts#src",
         "@pkgs/lingui-solid-client-ts#src",

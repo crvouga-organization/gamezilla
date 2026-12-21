@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   RunResult,
   SqlClient,
@@ -60,10 +61,18 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     this.inTx = false;
     this.failedBegin = null;
     this.statementFailed = false;
+    assert.ok(
+      !this.inTx && this.failedBegin === null && !this.statementFailed,
+      'sqlite worker transaction state must be cleared after reset'
+    );
   }
 
   private failOpenStatement(error: unknown): never {
     if (this.inTx) this.statementFailed = true;
+    assert.ok(
+      !this.inTx || this.statementFailed,
+      'failed statement in open transaction must record statementFailed'
+    );
     throw error;
   }
 
@@ -75,6 +84,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     db: SqliteWorkerDatabase,
     wire: SqlWire
   ): Promise<RunResult> {
+    assert.equals(wire.sql, 'BEGIN', 'runBegin requires BEGIN statement');
     try {
       const result = await db.run(sqlFromWire(wire));
       this.inTx = true;
@@ -91,6 +101,11 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     db: SqliteWorkerDatabase,
     wire: SqlWire
   ): Promise<RunResult> {
+    assert.equals(
+      wire.sql,
+      'ROLLBACK',
+      'runRollback requires ROLLBACK statement'
+    );
     if (this.failedBegin !== null) {
       this.failedBegin = null;
       this.statementFailed = false;
@@ -108,6 +123,7 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     db: SqliteWorkerDatabase,
     wire: SqlWire
   ): Promise<RunResult> {
+    assert.equals(wire.sql, 'COMMIT', 'runCommit requires COMMIT statement');
     if (this.failedBegin !== null) {
       const error = this.failedBegin;
       this.failedBegin = null;
@@ -147,6 +163,10 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
   }
 
   private async open(dbName: string): Promise<SqliteWorkerOpenResult> {
+    assert.nonEmptyString(
+      dbName,
+      'sqlite worker open requires non-empty dbName'
+    );
     await this.closeDb();
     const opened = await this.backend.open(dbName);
     this.opened = opened;
@@ -164,6 +184,11 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     if (opened === null) return;
     this.opened = null;
     await opened.db.disconnect();
+    assert.equals(
+      this.opened,
+      null,
+      'sqlite worker db must be cleared after closeDb'
+    );
   }
 
   private async importOp(bytes: Uint8Array): Promise<null> {

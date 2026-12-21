@@ -1,7 +1,10 @@
 import { ExportResultCode } from '@opentelemetry/core';
 import { JsonTraceSerializer } from '@opentelemetry/otlp-transformer';
 import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace-base';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
+
+const MAX_SPAN_EXPORT_BYTES = 64 * 1024 * 1024;
 
 export function createHttpSpanExporter(args: {
   readonly url: string;
@@ -16,8 +19,14 @@ export function createHttpSpanExporter(args: {
         callback({ code: ExportResultCode.FAILED });
         return;
       }
+      assert.inRange(
+        body.byteLength,
+        0,
+        MAX_SPAN_EXPORT_BYTES,
+        'span export payload exceeds maximum byte size'
+      );
       const requestBody = new ArrayBuffer(body.byteLength);
-      new Uint8Array(requestBody).set(body);
+      new Uint8Array(requestBody, 0, body.byteLength).set(body);
       const abort = new AbortController();
       active.add(abort);
       void args.http

@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export type ComboboxKeyEvent = {
   key: string;
   preventDefault: () => void;
@@ -19,12 +21,24 @@ function moveHighlight(args: ComboboxKeyNavArgs): boolean {
     case 'ArrowDown':
       event.preventDefault();
       if (optionCount > 0)
-        setHighlightedIndex((prev) => (prev + 1) % optionCount);
+        setHighlightedIndex((prev) => {
+          assert.positiveInteger(
+            optionCount,
+            'combobox optionCount must be positive'
+          );
+          return (prev + 1) % optionCount;
+        });
       return true;
     case 'ArrowUp':
       event.preventDefault();
       if (optionCount > 0) {
-        setHighlightedIndex((prev) => (prev - 1 + optionCount) % optionCount);
+        setHighlightedIndex((prev) => {
+          assert.positiveInteger(
+            optionCount,
+            'combobox optionCount must be positive'
+          );
+          return (prev - 1 + optionCount) % optionCount;
+        });
       }
       return true;
     case 'Home':

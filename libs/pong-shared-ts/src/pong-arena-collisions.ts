@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   BUMPER_SPEED_KICK,
   PORTAL_SPEED_KICK,
@@ -44,7 +45,12 @@ function circleHitTime(
   if (c <= 0 && b < 0) return 0;
   const disc = b * b - 4 * a * c;
   if (disc < 0) return null;
-  const t = (-b - Math.sqrt(disc)) / (2 * a);
+  const denom = 2 * a;
+  assert.positive(
+    denom,
+    'circle collision quadratic denominator must be positive'
+  );
+  const t = (-b - Math.sqrt(disc)) / denom;
   return t >= 0 ? t : null;
 }
 
@@ -58,6 +64,7 @@ function slabInterval(
     return pos >= min && pos <= max
       ? { enter: -Infinity, exit: Infinity }
       : null;
+  assert.ok(vel !== 0, 'slab velocity must be non-zero');
   const t1 = (min - pos) / vel;
   const t2 = (max - pos) / vel;
   return { enter: Math.min(t1, t2), exit: Math.max(t1, t2) };
@@ -166,6 +173,18 @@ function enforceHorizontalFloor(
   return { vx: nextVx, vy: nextVy };
 }
 
+function unitDirection(
+  x: number,
+  y: number,
+  fallbackX: number,
+  fallbackY: number
+): { readonly x: number; readonly y: number } {
+  const len = Math.hypot(x, y);
+  if (len <= EPSILON) return { x: fallbackX, y: fallbackY };
+  assert.positive(len, 'direction vector length must be positive');
+  return { x: x / len, y: y / len };
+}
+
 export function bounceFromBumper(
   ball: PongBall,
   bumper: PongBumper,
@@ -173,9 +192,9 @@ export function bounceFromBumper(
 ): PongBall {
   const dx = ball.x - bumper.x;
   const dy = ball.y - bumper.y;
-  const dist = Math.hypot(dx, dy);
-  const nx = dist > EPSILON ? dx / dist : ball.vx >= 0 ? -1 : 1;
-  const ny = dist > EPSILON ? dy / dist : 0;
+  const normal = unitDirection(dx, dy, ball.vx >= 0 ? -1 : 1, 0);
+  const nx = normal.x;
+  const ny = normal.y;
   const dot = ball.vx * nx + ball.vy * ny;
   const rx = ball.vx - 2 * dot * nx;
   const ry = ball.vy - 2 * dot * ny;
@@ -183,9 +202,9 @@ export function bounceFromBumper(
     config.maxBallSpeed,
     Math.hypot(ball.vx, ball.vy) + BUMPER_SPEED_KICK
   );
-  const rLen = Math.hypot(rx, ry);
-  const rawVx = rLen > EPSILON ? (rx / rLen) * speed : nx * speed;
-  const rawVy = rLen > EPSILON ? (ry / rLen) * speed : ny * speed;
+  const reflected = unitDirection(rx, ry, nx, ny);
+  const rawVx = reflected.x * speed;
+  const rawVy = reflected.y * speed;
   const vel = enforceHorizontalFloor(rawVx, rawVy, speed, nx >= 0 ? 1 : -1);
   const push = bumper.radius + config.ballRadius + 0.5;
   return {
@@ -215,11 +234,20 @@ export function warpThroughPortal(
     config.maxBallSpeed,
     currentSpeed + PORTAL_SPEED_KICK
   );
-  const scale = currentSpeed > EPSILON ? nextSpeed / currentSpeed : 1;
+  let scale = 1;
+  if (currentSpeed > EPSILON) {
+    assert.positive(currentSpeed, 'portal entry speed must be positive');
+    scale = nextSpeed / currentSpeed;
+  }
   const vx = ball.vx * scale;
   const vy = ball.vy * scale;
-  const dirX = nextSpeed > EPSILON ? vx / nextSpeed : 1;
-  const dirY = nextSpeed > EPSILON ? vy / nextSpeed : 0;
+  let dirX = 1;
+  let dirY = 0;
+  if (nextSpeed > EPSILON) {
+    assert.positive(nextSpeed, 'portal exit speed must be positive');
+    dirX = vx / nextSpeed;
+    dirY = vy / nextSpeed;
+  }
   const exitOffset = dest.radius + config.ballRadius + 2;
   return {
     x: Math.max(

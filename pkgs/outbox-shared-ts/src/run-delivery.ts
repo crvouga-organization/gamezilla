@@ -1,7 +1,10 @@
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+import {
+  type SqlTx,
+  schedulePipelinedCommit,
+} from '@pkgs/sql-client-root-shared-ts/interface';
 import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
 import { raw } from '@pkgs/sql-root-shared-ts/sql';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
@@ -80,6 +83,7 @@ export type DeliveryArgs = {
   readonly event: PendingEventRow;
   readonly claim: ClaimRow;
   readonly log: ReturnType<typeof createLogger>;
+  readonly pipelineCommit?: boolean;
   readonly preparedHandler?: OutboxPreparedHandler;
 };
 
@@ -144,13 +148,40 @@ async function parkUndeliverable(
   };
 }
 
+async function runHandler(args: DeliveryArgs, payload: unknown) {
+  const { tx, clock, createId, consumer, event, objectStore, preparedHandler } =
+    args;
+  const consumerCtx = {
+    eventId: event.id,
+    tx: withOutboxCausation(tx, event.causation_id),
+    clock,
+    createId,
+    ...(objectStore === undefined ? {} : { objectStore }),
+  };
+  return preparedHandler !== undefined
+    ? preparedHandler(consumerCtx)
+    : consumer.handler(consumerCtx, payload);
+}
+
+function successfulDelivery(
+  result: Awaited<ReturnType<typeof runHandler>>
+): DeliveryResult {
+  return {
+    ok: true,
+    parked: false,
+    notifyUserIds: result?.notifyUserIds ?? [],
+    ...(result?.afterCommit === undefined
+      ? {}
+      : { afterCommit: result.afterCommit }),
+  };
+}
+
 async function invokeConsumerHandler(
   args: DeliveryArgs,
   policy: OutboxRetryPolicy,
   payload: unknown
 ): Promise<DeliveryResult> {
-  const { tx, transaction, clock, createId, consumer, event, claim, log } =
-    args;
+  const { tx, transaction, clock, claim, log } = args;
   let savepointFailed = false;
   let savepointError: unknown;
   const savepoint = transaction
@@ -160,30 +191,13 @@ async function invokeConsumerHandler(
       savepointError = error;
     });
   try {
-    const consumerCtx = {
-      eventId: event.id,
-      tx: withOutboxCausation(tx, event.causation_id),
-      clock,
-      createId,
-      ...(args.objectStore === undefined
-        ? {}
-        : { objectStore: args.objectStore }),
-    };
-    const result =
-      args.preparedHandler !== undefined
-        ? await args.preparedHandler(consumerCtx)
-        : await consumer.handler(consumerCtx, payload);
+    const result = await runHandler(args, payload);
+    if (savepointFailed) throw savepointError;
     const marked = markDeliveryProcessed(tx, claim, clock);
+    if (args.pipelineCommit === true) schedulePipelinedCommit(transaction);
     await Promise.all([savepoint, marked]);
     if (savepointFailed) throw savepointError;
-    return {
-      ok: true,
-      parked: false,
-      notifyUserIds: result?.notifyUserIds ?? [],
-      ...(result?.afterCommit === undefined
-        ? {}
-        : { afterCommit: result.afterCommit }),
-    };
+    return successfulDelivery(result);
   } catch (error: unknown) {
     await savepoint;
     if (savepointFailed) throw savepointError;

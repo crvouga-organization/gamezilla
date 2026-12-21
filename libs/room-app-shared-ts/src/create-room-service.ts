@@ -193,9 +193,12 @@ function chunkList<T>(
   size: number
 ): readonly (readonly T[])[] {
   const chunkSize = Math.max(1, size);
-  return Array.from({ length: Math.ceil(items.length / chunkSize) }, (_, i) =>
-    items.slice(i * chunkSize, (i + 1) * chunkSize)
-  );
+  const count = Math.ceil(items.length / chunkSize);
+  const chunks: (readonly T[])[] = [];
+  for (let i = 0; i < count; i += 1) {
+    chunks.push(items.slice(i * chunkSize, (i + 1) * chunkSize));
+  }
+  return chunks;
 }
 
 async function probeTopicsInWaves(args: {

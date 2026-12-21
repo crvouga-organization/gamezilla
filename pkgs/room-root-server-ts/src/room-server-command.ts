@@ -96,3 +96,20 @@ async function refuseUnadmitted(
   else await args.reject(command.id, refusal, conn.send);
   return true;
 }
+
+export function createCommandRejector(
+  storage: RoomStorage,
+  topic: string
+): (
+  commandId: string,
+  error: RoomError,
+  send: RoomConnection['send'] | null
+) => Promise<void> {
+  return async (commandId, error, send) => {
+    await storage.putDedupOutcome(topic, commandId, {
+      kind: 'rejected',
+      error,
+    });
+    if (send !== null) send(rejectedFrame(commandId, error));
+  };
+}

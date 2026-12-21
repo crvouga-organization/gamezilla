@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
 import type { RoomCommandPayload } from '@pkgs/room-root-shared-ts/types';
 
@@ -18,7 +19,12 @@ export class LiveStateWriter {
     revision?: number
   ): Promise<boolean> {
     const { storage, topic, tip, acceptsLiveState } = this.args;
+    assert.nonEmptyString(topic, 'live state topic must be non-empty');
     const atSeq = tip();
+    assert.nonNegativeInteger(
+      atSeq,
+      'live state tip sequence must be a nonnegative integer'
+    );
     if (!acceptsLiveState(payload)) return false;
     if (revision !== undefined)
       return storage.replaceLiveState(topic, atSeq, payload, revision);

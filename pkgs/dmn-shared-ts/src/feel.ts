@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export type FeelValue = string | number | boolean | null;
 
 export type CompareOp = '<' | '<=' | '>' | '>=';
@@ -135,7 +137,7 @@ function matchOutcome(
     case 'not':
       return !outcomes.some((outcome) => outcome);
     default:
-      return false;
+      return assert.never(test, 'unhandled FEEL unary test kind');
   }
 }
 

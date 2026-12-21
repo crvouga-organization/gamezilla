@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   RankedScreen,
   UiQualitySummary,
@@ -167,7 +168,10 @@ function profilingSection(summary: UiQualitySummary): string[] {
       ph.cropMs +
       ph.inferenceWaitMs
   );
-  const pct = (ms: number) => `${((ms / phaseSum) * 100).toFixed(1)}%`;
+  const pct = (ms: number) => {
+    assert.positive(phaseSum, 'profiling phase sum must be positive');
+    return `${((ms / phaseSum) * 100).toFixed(1)}%`;
+  };
   return [
     '### Performance & Profiling Breakdown',
     '',

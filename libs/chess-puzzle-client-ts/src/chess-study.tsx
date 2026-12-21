@@ -13,6 +13,7 @@ import {
   useStudySession,
 } from '@libs/chess-study-client-ts/study-session';
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   GameActivity,
   GuidedPlay,
@@ -48,6 +49,11 @@ type ActiveProps = StudyProps & { readonly state: StudyState };
 function DrillControls(props: ActiveProps): JSX.Element {
   const s = props.state;
   const next = () => {
+    if (props.deck.length === 0) return;
+    assert.positiveInteger(
+      props.deck.length,
+      'study drill deck must be non-empty'
+    );
     const index = props.deck.findIndex((line) => sameLine(line, s.line));
     const line = props.deck[(index + 1) % props.deck.length];
     if (line) props.open({ line, practice: true });

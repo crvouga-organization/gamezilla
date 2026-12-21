@@ -188,6 +188,7 @@
         "$TURBO_ROOT$/apps/product-client-ts/vite.config.mts",
         "$TURBO_ROOT$/pkgs/bun-test-solid-client-ts/src/babel.config.cjs",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/ci-i18n.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/catalog/fast-lingui-extractor.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/catalog/lingui-scope.ts"
       ],
       "outputs": [],

@@ -22,6 +22,7 @@ import {
   trialStart,
 } from '@libs/quoridor-shared-ts/quoridor-training';
 import { plural, t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { quoridorPlayerName } from '@pkgs/quoridor-board-client-ts/position';
 import type { GameStudyProps } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -334,6 +335,15 @@ function createPractice(props: StudyProps) {
   };
 }
 
+function nextExerciseIndex(current: number, count: number | undefined): number {
+  const total = count ?? 1;
+  assert.positiveInteger(
+    total,
+    'exercise count must be positive when cycling practice positions'
+  );
+  return (current + 1) % total;
+}
+
 export function QuoridorStudy(props: StudyProps) {
   const model = createPractice(props);
   return (
@@ -376,7 +386,9 @@ export function QuoridorStudy(props: StudyProps) {
             purpose="support"
             label={t`Next position`}
             run={() =>
-              model.reset((model.index() + 1) % (props.exercises?.length ?? 1))
+              model.reset(
+                nextExerciseIndex(model.index(), props.exercises?.length)
+              )
             }
           />
         </Show>

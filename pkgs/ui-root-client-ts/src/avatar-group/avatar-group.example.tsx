@@ -33,7 +33,10 @@ function OverlapSections(props: { svg: string }): JSX.Element {
           <Avatar initials="AB" size="md" background="success" />
           <Avatar initials="XY" size="md" background="warning" />
           <Avatar initials="ZZ" size="md" background="destructive" />
-          <Avatar uri="https://i.pravatar.cc/100?u=9" size="md" />
+          <Avatar
+            uri={`data:image/svg+xml;utf8,${encodeURIComponent(props.svg)}`}
+            size="md"
+          />
         </AvatarGroup>
       </Section>
       <Section label="Every kind in one strip: you, a person, a guest, a bot, an open seat">

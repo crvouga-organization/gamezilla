@@ -1,4 +1,5 @@
 // @io-wall-ok process
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import {
@@ -90,6 +91,14 @@ class SharedWorkerTransport implements WebSqlTransport {
     readonly protocolVersion?: number;
     readonly locks?: LivenessLocks;
   }) {
+    assert.nonEmptyString(
+      args.dbName,
+      'shared worker dbName must be non-empty'
+    );
+    assert.nonEmptyString(
+      args.workerUrl,
+      'shared worker URL must be non-empty'
+    );
     this.locks = args.locks ?? defaultLocks();
     this.dbName = args.dbName;
     this.logger = args.logger;
@@ -104,6 +113,10 @@ class SharedWorkerTransport implements WebSqlTransport {
   }
 
   private async takeOwnership(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.generation,
+      'transport generation must be valid'
+    );
     const generation = this.generation;
     this.ownerRuntime ??= this.createOwnerRuntimeFn({
       dbName: this.dbName,
@@ -130,6 +143,10 @@ class SharedWorkerTransport implements WebSqlTransport {
   }
 
   private async dropOwnership(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.generation,
+      'transport generation must be valid'
+    );
     this.unsubOwnerChanged?.();
     this.unsubOwnerChanged = null;
     if (this.ownerRuntime !== null) {
@@ -186,6 +203,10 @@ class SharedWorkerTransport implements WebSqlTransport {
   }
 
   private releaseLiveness(): void {
+    assert.nonNegativeInteger(
+      this.generation,
+      'transport generation must be valid'
+    );
     this.liveness?.release();
     this.liveness = null;
   }
@@ -194,6 +215,14 @@ class SharedWorkerTransport implements WebSqlTransport {
     generation: number,
     successor: number
   ): Promise<ConnectResult> {
+    assert.nonNegativeInteger(
+      generation,
+      'handshake generation must be non-negative'
+    );
+    assert.nonNegativeInteger(
+      successor,
+      'broker successor must be non-negative'
+    );
     this.releaseLiveness();
     const workerName = sqlDbHostSharedWorkerName(
       this.protocolVersion,
@@ -239,6 +268,10 @@ class SharedWorkerTransport implements WebSqlTransport {
   }
 
   private abandonBrokerPort(): void {
+    assert.nonNegativeInteger(
+      this.generation,
+      'transport generation must be valid'
+    );
     this.port?.close();
     this.port = null;
     if (this.worker !== null) this.worker.onerror = null;
@@ -286,6 +319,10 @@ class SharedWorkerTransport implements WebSqlTransport {
   }
 
   private stopHeartbeat(): void {
+    assert.nonNegativeInteger(
+      this.generation,
+      'transport generation must be valid'
+    );
     if (this.heartbeatTimer === null) return;
     this.timers.clearInterval(this.heartbeatTimer);
     this.heartbeatTimer = null;
@@ -301,6 +338,10 @@ class SharedWorkerTransport implements WebSqlTransport {
   }
 
   async connect(): Promise<ConnectResult> {
+    assert.nonNegativeInteger(
+      this.generation,
+      'transport generation must be valid'
+    );
     if (this.pageReleased) throw new Error('SQLite page released');
     if (this.connected && this.role !== null) return { role: this.role };
     const generation = this.generation;
@@ -318,6 +359,10 @@ class SharedWorkerTransport implements WebSqlTransport {
   }
 
   async disconnect(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.generation,
+      'transport generation must be valid'
+    );
     if (!this.connected) {
       this.cancelConnection();
       return;
@@ -359,11 +404,19 @@ class SharedWorkerTransport implements WebSqlTransport {
   }
 
   leaveOnUnload(): void {
+    assert.nonNegativeInteger(
+      this.generation,
+      'transport generation must be valid'
+    );
     this.pageReleased = true;
     this.cancelConnection();
   }
 
   private cancelConnection(): void {
+    assert.nonNegativeInteger(
+      this.generation,
+      'transport generation must be valid'
+    );
     this.generation += 1;
     this.connected = false;
     this.rejectAllPending(new Error('SQLite page released'));

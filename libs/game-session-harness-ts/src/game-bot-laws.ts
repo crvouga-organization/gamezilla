@@ -1,5 +1,6 @@
 import { DEFAULT_BOT_DIFFICULTY } from '@libs/game-session-shared-ts/game-session-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   type AssertPropertyParams,
   assertProperty,
@@ -71,14 +72,24 @@ function botPlayout(
   };
   for (let ply = 0; ply < BOT_PLIES; ply++) {
     const legal = rules.legal(state.position);
-    const chosen = seatsProposal(game, state.position, (at, hand) =>
-      choose(
+    const chosen = seatsProposal(game, state.position, (at, hand) => {
+      assert.positiveInteger(
+        difficulties.length,
+        'bot playout requires at least one difficulty'
+      );
+      return choose(
         at,
         present(difficulties[ply % difficulties.length], 'a bot difficulty'),
-        () => present(draws[ply % draws.length], 'a bot draw'),
+        () => {
+          assert.positiveInteger(
+            draws.length,
+            'bot playout requires at least one draw'
+          );
+          return present(draws[ply % draws.length], 'a bot draw');
+        },
         hand
-      )
-    );
+      );
+    });
     if (legal.length === 0) {
       must(chosen === null, 'a bot moved in a finished game');
       return;

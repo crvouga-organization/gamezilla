@@ -62,6 +62,13 @@ describe('glicko2 worked example', () => {
     const next = glicko2Decay({ rating: 1500, rd: 350, volatility: 0.06 });
     expect(next.rd).toBe(GLICKO2_DEFAULT_RD);
   });
+
+  test('glicko2Update with empty results decays RD and honors minRd and maxRd', () => {
+    const decayed = glicko2Update(PAPER_PLAYER, [], { minRd: 210, maxRd: 250 });
+    expect(decayed.rating).toBe(PAPER_PLAYER.rating);
+    expect(decayed.rd).toBeGreaterThanOrEqual(210);
+    expect(decayed.rd).toBeLessThanOrEqual(250);
+  });
 });
 
 const arbRating = fc.record({

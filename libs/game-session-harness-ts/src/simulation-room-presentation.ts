@@ -2,6 +2,7 @@ import { connectRoomSimulation } from '@libs/game-session-client-ts/room-simulat
 import type { GameRegistration } from '@libs/game-session-shared-ts/game-definition';
 import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { RoomFaultProfile } from '@pkgs/room-root-harness-ts/network';
 import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -51,7 +52,9 @@ export function browserTimers(
 export type DisplayFrames = ReturnType<typeof displayFrames>;
 
 export function displayFrames(timers: Timers, now: () => number, hz: number) {
+  assert.positive(hz, 'display refresh rate hz must be positive');
   const interval = 1000 / hz;
+  assert.positive(interval, 'display frame interval must be positive');
   const callbacks = new Map<number, (at: number) => void>();
   let next = 0;
   let ticker: unknown = null;
@@ -157,6 +160,7 @@ export function virtualFrames(time: {
   };
   return {
     request: (callback: (at: number) => void) => {
+      assert.positive(interval, 'virtual frame interval must be positive');
       callbacks.set(++next, callback);
       if (timer === null) {
         const now = time.clock.now();

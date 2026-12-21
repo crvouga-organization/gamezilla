@@ -1,6 +1,7 @@
 // @io-wall-ok process
 import { dirname, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   NodeFs,
   NodeFsDirent,
@@ -102,7 +103,12 @@ const CONTENT_TYPE_BY_SUFFIX: readonly (readonly [string, string])[] = [
 ];
 
 function bytesStream(bytes: Uint8Array): ReadableStream<Uint8Array> {
-  const copy = new Uint8Array(bytes);
+  assert.nonNegativeInteger(
+    bytes.byteLength,
+    'stream bytes length must be a non-negative integer'
+  );
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
   return new ReadableStream<Uint8Array>({
     start(controller) {
       controller.enqueue(copy);
@@ -126,6 +132,7 @@ export class ObjectStoreImplNodeFs implements ObjectStore {
   private readonly skipDirNames: ReadonlySet<string>;
 
   constructor(options: NodeFsObjectStoreOptions) {
+    assert.defined(options.fs, 'ObjectStoreImplNodeFs requires fs');
     if (options.rootDir.trim().length === 0) {
       throw new Error('ObjectStoreImplNodeFs: rootDir must be non-empty');
     }
@@ -191,7 +198,9 @@ export class ObjectStoreImplNodeFs implements ObjectStore {
     const dataPath = this.resolveDataPath(key);
     if (this.layout === 'tree') {
       try {
-        const bytes = new Uint8Array(await this.fs.readFile(dataPath));
+        const raw = await this.fs.readFile(dataPath);
+        const bytes = new Uint8Array(raw.byteLength);
+        bytes.set(raw);
         return {
           body: bytesStream(bytes),
           contentType: guessContentType(key),
@@ -208,7 +217,8 @@ export class ObjectStoreImplNodeFs implements ObjectStore {
         this.fs.readFile(metaPath, 'utf8'),
       ]);
       const meta = parseMeta(metaRaw);
-      const bytes = new Uint8Array(raw);
+      const bytes = new Uint8Array(raw.byteLength);
+      bytes.set(raw);
       return {
         body: bytesStream(bytes),
         contentType: meta.contentType,

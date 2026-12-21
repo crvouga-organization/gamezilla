@@ -33,7 +33,8 @@ export function increment(
 }
 
 export function variation<T>(lines: readonly T[], count: number) {
-  return lines.length ? lines[count % lines.length] : undefined;
+  if (lines.length === 0) return undefined;
+  return lines[count % lines.length];
 }
 
 function rateLimited(

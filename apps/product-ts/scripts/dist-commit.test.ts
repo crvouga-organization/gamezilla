@@ -321,11 +321,16 @@ test('cachedLinguiMacro reuses transformed output across no-sourcemap builds and
     expect(out2).toEqual({ code: 'compiled:hello', map: null });
     expect(calls).toBe(1);
 
+    const out3 = await linguiHandlerOf(second)('updated', '/repo/a.tsx?v=3');
+    expect(out3?.code).toBe('compiled:updated');
+    expect(calls).toBe(2);
+    expect(readdirSync(cacheDir)).toHaveLength(1);
+
     const dev = cachedLinguiMacro(base, cacheDir);
     resolveViteConfig(dev, 'serve', false);
     const devOut = await linguiHandlerOf(dev)('hello', '/repo/a.tsx');
     expect(devOut?.map).toEqual(sampleMap);
-    expect(calls).toBe(2);
+    expect(calls).toBe(3);
   } finally {
     removeTree(cacheDir);
   }

@@ -22,6 +22,7 @@ import {
 } from '@libs/quoridor-shared-ts/quoridor-tactics';
 import { t } from '@lingui/core/macro';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { quoridorPlayerName } from '@pkgs/quoridor-board-client-ts/position';
 import {
   type CompanionRemark,
@@ -53,16 +54,22 @@ function label(action: string): string {
 
 function firstSeatShare(game: Quoridor, played: QuoridorEvaluation): number {
   if (played.win) return game.turn === 0 ? 1 : 0;
-  const next = (game.turn + 1) % game.pawns.length;
-  if (played.winningReply) return next === 0 ? 1 : 0;
-  const weights = played.routes.map((distance, player) => {
-    const order = (player - next + game.pawns.length) % game.pawns.length;
-    return Math.exp(-(distance + order / game.pawns.length) / 2);
-  });
-  return (
-    present(weights[0], 'first weight') /
-    weights.reduce((sum, weight) => sum + weight, 0)
+  const pawnCount = game.pawns.length;
+  assert.positiveInteger(
+    pawnCount,
+    'quoridor game must have at least one pawn'
   );
+  const next = (game.turn + 1) % pawnCount;
+  if (played.winningReply) return next === 0 ? 1 : 0;
+  const weights: number[] = [];
+  for (let player = 0; player < played.routes.length; player += 1) {
+    const distance = present(played.routes[player], 'player route distance');
+    const order = (player - next + pawnCount) % pawnCount;
+    weights.push(Math.exp(-(distance + order / pawnCount) / 2));
+  }
+  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+  assert.positive(totalWeight, 'route evaluation weight sum must be positive');
+  return present(weights[0], 'first weight') / totalWeight;
 }
 
 function classify(
@@ -110,7 +117,12 @@ function explain(game: Quoridor, choice: QuoridorEvaluation): string {
   }
   const reply = choice.winningReply;
   if (reply) return t`The next player can win immediately on ${reply}.`;
-  const next = (game.turn + 1) % game.pawns.length;
+  const pawnCount = game.pawns.length;
+  assert.positiveInteger(
+    pawnCount,
+    'quoridor game must have at least one pawn'
+  );
+  const next = (game.turn + 1) % pawnCount;
   const danger = pawnMoves(game, next).find((cell) =>
     quoridorGoal(game, next, cell)
   );

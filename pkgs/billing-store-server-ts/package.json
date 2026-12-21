@@ -13,6 +13,7 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/billing-root-shared-ts": "workspace:*",
     "jose": "catalog:"
   },

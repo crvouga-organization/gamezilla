@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 
 export type TopicDecision = 'subscribe' | 'withhold' | 'reauthorize';
@@ -10,6 +11,7 @@ export class TopicGrants {
     granted: readonly Topic[] | undefined,
     wantedAtFetch: readonly Topic[]
   ): void {
+    assert.array(wantedAtFetch, 'TopicGrants: wantedAtFetch must be an array');
     this.granted = granted === undefined ? null : new Set(granted);
     this.refused.clear();
     for (const topic of wantedAtFetch) {

@@ -7,6 +7,7 @@ import {
   winningDrops,
 } from '@libs/connect-four-shared-ts/connect-four';
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import {
   type GameSide,
@@ -59,6 +60,10 @@ function opportunities(game: ConnectFour): GameCompanionTip {
 }
 
 function building(game: ConnectFour): GameCompanionTip {
+  assert.positiveInteger(
+    game.columns,
+    'connect four board requires positive column count'
+  );
   const center = Math.floor(game.columns / 2);
   const landing = landingCell(game, center);
   if (landing !== null) {

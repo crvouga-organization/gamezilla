@@ -410,6 +410,7 @@
         "@opentelemetry/exporter-metrics-otlp-http": "catalog:",
         "@opentelemetry/resources": "catalog:",
         "@opentelemetry/sdk-metrics": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
@@ -982,6 +983,7 @@
         "@libs/game-menu-client-ts": "workspace:*",
         "@libs/how-to-play-client-ts": "workspace:*",
         "@lingui/core": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/battleship-board-client-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
@@ -1110,6 +1112,7 @@
         "@libs/harness-ts": "workspace:*",
         "@libs/sub-shared-ts": "workspace:*",
         "@libs/test-ids-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/billing-stripe-shared-ts": "workspace:*",
         "@pkgs/gherkin-shared-ts": "workspace:*",
         "@pkgs/harness-root-shared-ts": "workspace:*",
@@ -1258,6 +1261,7 @@
         "@libs/game-puzzle-shared-ts": "workspace:*",
         "@libs/test-ids-shared-ts": "workspace:*",
         "@lingui/core": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/chess-board-root-client-ts": "workspace:*",
         "@pkgs/chess-companion-shared-ts": "workspace:*",
@@ -1407,6 +1411,7 @@
         "@libs/game-menu-client-ts": "workspace:*",
         "@libs/how-to-play-client-ts": "workspace:*",
         "@lingui/core": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/chess-board-root-client-ts": "workspace:*",
         "@pkgs/chess-companion-shared-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",
@@ -1516,6 +1521,7 @@
         "@libs/game-menu-client-ts": "workspace:*",
         "@libs/how-to-play-client-ts": "workspace:*",
         "@lingui/core": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/game-board-ui-client-ts": "workspace:*",
@@ -1633,6 +1639,7 @@
         "@libs/sub-client-ts": "workspace:*",
         "@libs/test-ids-shared-ts": "workspace:*",
         "@libs/user-search-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/async-root-shared-ts": "workspace:*",
         "@pkgs/intl-format-client-ts": "workspace:*",
@@ -1803,6 +1810,7 @@
         "@libs/spaces-device-shared-ts": "workspace:*",
         "@libs/sub-client-ts": "workspace:*",
         "@lingui/core": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/collab-ui-client-ts": "workspace:*",
@@ -1860,6 +1868,7 @@
         "@libs/permissions-shared-ts": "workspace:*",
         "@libs/spaces-harness-ts": "workspace:*",
         "@libs/test-ids-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/gherkin-shared-ts": "workspace:*",
         "@pkgs/matchmaking-sql-shared-ts": "workspace:*",
         "@pkgs/permissions-shared-ts": "workspace:*",
@@ -2102,6 +2111,7 @@
         "@libs/permissions-shared-ts": "workspace:*",
         "@libs/spaces-client-ts": "workspace:*",
         "@libs/test-ids-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/auth-root-shared-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
@@ -2147,6 +2157,7 @@
         "@libs/game-puzzle-shared-ts": "workspace:*",
         "@libs/permissions-shared-ts": "workspace:*",
         "@libs/sub-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
         "@pkgs/object-store-root-shared-ts": "workspace:*",
@@ -2482,6 +2493,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@libs/game-simulation-protocol-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/message-shared-ts": "workspace:*",
         "@pkgs/observability-root-shared-ts": "workspace:*",
@@ -2540,6 +2552,7 @@
         "@libs/pong-harness-ts": "workspace:*",
         "@libs/quoridor-harness-ts": "workspace:*",
         "@libs/word-tiles-harness-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/os-shared-ts": "workspace:*",
       },
       "devDependencies": {
@@ -2578,7 +2591,6 @@
         "@libs/test-ids-shared-ts": "workspace:*",
         "@libs/ui-identity-harness-ts": "workspace:*",
         "@lingui/core": "catalog:",
-        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/chess-rules-shared-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
@@ -3062,6 +3074,7 @@
         "@libs/profile-shared-ts": "workspace:*",
         "@libs/sub-client-ts": "workspace:*",
         "@libs/test-ids-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/async-root-shared-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
@@ -3159,6 +3172,7 @@
         "@libs/how-to-play-client-ts": "workspace:*",
         "@libs/numberlink-shared-ts": "workspace:*",
         "@lingui/core": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/game-board-ui-client-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",
@@ -3465,6 +3479,7 @@
         "@libs/auth-shared-ts": "workspace:*",
         "@libs/permissions-client-ts": "workspace:*",
         "@libs/permissions-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/auth-root-shared-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
@@ -3516,6 +3531,7 @@
         "@libs/auth-shared-ts": "workspace:*",
         "@libs/moderation-shared-ts": "workspace:*",
         "@libs/sub-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/billing-root-shared-ts": "workspace:*",
         "@pkgs/db-schema-root-shared-ts": "workspace:*",
         "@pkgs/db-schema-sqlite-shared-ts": "workspace:*",
@@ -3543,6 +3559,7 @@
         "@libs/how-to-play-client-ts": "workspace:*",
         "@libs/pong-shared-ts": "workspace:*",
         "@lingui/core": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/game-board-ui-client-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",
@@ -3666,6 +3683,7 @@
         "@libs/sub-client-ts": "workspace:*",
         "@libs/test-ids-shared-ts": "workspace:*",
         "@lingui/core": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/cache-shared-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
@@ -4098,6 +4116,7 @@
         "@libs/sub-client-ts": "workspace:*",
         "@libs/sub-shared-ts": "workspace:*",
         "@libs/test-ids-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/chess-board-core-shared-ts": "workspace:*",
         "@pkgs/feedback-harness-ts": "workspace:*",
         "@pkgs/gherkin-shared-ts": "workspace:*",
@@ -4341,6 +4360,7 @@
         "@libs/sokoban-shared-ts": "workspace:*",
         "@libs/spaces-client-ts": "workspace:*",
         "@lingui/core": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",
         "@pkgs/sokoban-board-client-ts": "workspace:*",
@@ -4704,6 +4724,7 @@
         "@libs/sub-client-ts": "workspace:*",
         "@libs/synthetic-population-shared-ts": "workspace:*",
         "@lingui/core": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
@@ -5135,6 +5156,9 @@
     "pkgs/assistant-shared-ts": {
       "name": "@pkgs/assistant-shared-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -5154,6 +5178,9 @@
     "pkgs/async-local-shared-ts": {
       "name": "@pkgs/async-local-shared-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -5300,6 +5327,7 @@
       "name": "@pkgs/auth-root-client-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/auth-root-shared-ts": "workspace:*",
       },
       "devDependencies": {
@@ -5312,6 +5340,7 @@
       "name": "@pkgs/auth-root-harness-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/auth-inhouse-client-ts": "workspace:*",
         "@pkgs/auth-inhouse-server-ts": "workspace:*",
         "@pkgs/auth-inhouse-shared-ts": "workspace:*",
@@ -5340,6 +5369,7 @@
       "name": "@pkgs/auth-root-shared-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
         "@pkgs/sql-client-root-shared-ts": "workspace:*",
@@ -5356,6 +5386,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/game-board-ui-client-ts": "workspace:*",
         "@pkgs/game-ui-client-ts": "workspace:*",
@@ -5377,6 +5408,7 @@
       "name": "@pkgs/billing-paddle-harness-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/billing-paddle-shared-ts": "workspace:*",
       },
       "devDependencies": {
@@ -5396,6 +5428,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@noble/hashes": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/billing-root-shared-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
       },
@@ -5409,6 +5442,7 @@
       "name": "@pkgs/billing-providers-server-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/billing-paddle-shared-ts": "workspace:*",
         "@pkgs/billing-root-shared-ts": "workspace:*",
         "@pkgs/billing-store-server-ts": "workspace:*",
@@ -5453,6 +5487,7 @@
       "name": "@pkgs/billing-store-server-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/billing-root-shared-ts": "workspace:*",
         "jose": "catalog:",
       },
@@ -5466,6 +5501,7 @@
       "name": "@pkgs/billing-stripe-harness-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/billing-stripe-server-ts": "workspace:*",
         "emulates": "catalog:",
         "stripe": "catalog:",
@@ -5484,6 +5520,7 @@
       "name": "@pkgs/billing-stripe-server-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/billing-root-shared-ts": "workspace:*",
         "@pkgs/billing-stripe-shared-ts": "workspace:*",
         "stripe": "catalog:",
@@ -5577,6 +5614,7 @@
       "name": "@pkgs/chess-board-root-client-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-client-ts": "workspace:*",
         "@pkgs/chess-board-core-shared-ts": "workspace:*",
         "@pkgs/chess-board-root-shared-ts": "workspace:*",
@@ -5672,6 +5710,7 @@
       "name": "@pkgs/chess-companion-shared-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/chess-rules-shared-ts": "workspace:*",
         "@pkgs/turn-game-shared-ts": "workspace:*",
         "chess.js": "catalog:",
@@ -5686,6 +5725,7 @@
       "name": "@pkgs/chess-rules-shared-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "chess.js": "catalog:",
       },
       "devDependencies": {
@@ -5771,6 +5811,9 @@
     "pkgs/colors-shared-ts": {
       "name": "@pkgs/colors-shared-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -6109,6 +6152,7 @@
         "@capacitor/haptics": "9.0.0",
         "@capacitor/network": "9.0.2",
         "@capacitor/share": "9.0.2",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/auth-root-shared-ts": "workspace:*",
         "@pkgs/billing-root-shared-ts": "workspace:*",
         "@pkgs/device-shared-ts": "workspace:*",
@@ -6182,6 +6226,9 @@
     "pkgs/dmn-shared-ts": {
       "name": "@pkgs/dmn-shared-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@pkgs/property-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
@@ -6233,6 +6280,9 @@
     "pkgs/experience-coverage-harness-ts": {
       "name": "@pkgs/experience-coverage-harness-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@pkgs/a11y-shared-ts": "workspace:*",
         "@pkgs/experience-harness-ts": "workspace:*",
@@ -6317,6 +6367,7 @@
       "name": "@pkgs/feedback-server-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/feedback-shared-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
@@ -6363,6 +6414,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/game-ui-client-ts": "workspace:*",
@@ -6391,6 +6443,7 @@
       "name": "@pkgs/game-companion-client-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/game-ui-client-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",
         "@pkgs/turn-game-shared-ts": "workspace:*",
@@ -6416,6 +6469,7 @@
       "name": "@pkgs/game-companion-shared-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/dialogue-root-shared-ts": "workspace:*",
         "@pkgs/tts-root-shared-ts": "workspace:*",
         "@pkgs/turn-game-shared-ts": "workspace:*",
@@ -6485,6 +6539,7 @@
       "name": "@pkgs/gherkin-server-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/conformance-server-ts": "workspace:*",
         "@pkgs/conformance-shared-ts": "workspace:*",
         "@pkgs/gherkin-shared-ts": "workspace:*",
@@ -6529,6 +6584,9 @@
     "pkgs/glicko2-shared-ts": {
       "name": "@pkgs/glicko2-shared-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@pkgs/property-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
@@ -6613,6 +6671,7 @@
       "name": "@pkgs/hearts-board-client-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/game-board-ui-client-ts": "workspace:*",
         "@pkgs/ui-root-client-ts": "workspace:*",
         "@solidjs/web": "catalog:",
@@ -6646,6 +6705,7 @@
       "name": "@pkgs/http-client-shared-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-local-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
       },
@@ -6819,6 +6879,9 @@
     "pkgs/logger-shared-ts": {
       "name": "@pkgs/logger-shared-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -6829,6 +6892,7 @@
       "name": "@pkgs/matchmaking-formal-harness-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/matchmaking-root-harness-ts": "workspace:*",
         "@pkgs/matchmaking-root-shared-ts": "workspace:*",
         "@pkgs/matchmaking-sql-server-ts": "workspace:*",
@@ -6971,6 +7035,7 @@
       "name": "@pkgs/ndjson-client-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/ndjson-shared-ts": "workspace:*",
       },
       "devDependencies": {
@@ -7008,6 +7073,9 @@
     "pkgs/ndjson-shared-ts": {
       "name": "@pkgs/ndjson-shared-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -7030,6 +7098,7 @@
       "name": "@pkgs/object-store-node-fs-server-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/object-store-node-fs-shared-ts": "workspace:*",
         "@pkgs/object-store-root-shared-ts": "workspace:*",
         "@pkgs/os-shared-ts": "workspace:*",
@@ -7094,6 +7163,9 @@
     "pkgs/object-store-root-shared-ts": {
       "name": "@pkgs/object-store-root-shared-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -7105,6 +7177,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@aws-sdk/client-s3": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/object-store-root-shared-ts": "workspace:*",
         "@pkgs/object-store-s3-shared-ts": "workspace:*",
       },
@@ -7159,6 +7232,7 @@
       "name": "@pkgs/observability-cli-shared-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
         "@pkgs/object-store-root-shared-ts": "workspace:*",
         "@pkgs/observability-root-shared-ts": "workspace:*",
@@ -7193,6 +7267,7 @@
         "@opentelemetry/otlp-transformer": "catalog:",
         "@opentelemetry/sdk-trace-base": "catalog:",
         "@opentelemetry/sdk-trace-web": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
         "@pkgs/layout-stability-shared-ts": "workspace:*",
         "@pkgs/observability-root-shared-ts": "workspace:*",
@@ -7317,6 +7392,9 @@
     "pkgs/openslo-shared-ts": {
       "name": "@pkgs/openslo-shared-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@pkgs/property-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
@@ -7408,6 +7486,9 @@
     "pkgs/permissions-shared-ts": {
       "name": "@pkgs/permissions-shared-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@pkgs/property-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
@@ -7500,6 +7581,7 @@
       "name": "@pkgs/pubsub-root-shared-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
       },
       "devDependencies": {
@@ -7530,6 +7612,7 @@
       "name": "@pkgs/pubsub-websocket-server-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
         "@pkgs/pubsub-root-shared-ts": "workspace:*",
@@ -7545,6 +7628,7 @@
       "name": "@pkgs/pubsub-websocket-shared-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
         "@pkgs/pubsub-root-shared-ts": "workspace:*",
@@ -7577,6 +7661,7 @@
       "name": "@pkgs/quint-shared-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/os-shared-ts": "workspace:*",
       },
       "devDependencies": {
@@ -7592,6 +7677,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/game-board-ui-client-ts": "workspace:*",
         "@pkgs/turn-game-client-ts": "workspace:*",
         "@pkgs/ui-root-client-ts": "workspace:*",
@@ -7745,6 +7831,7 @@
       "name": "@pkgs/room-formal-harness-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/fs-server-ts": "workspace:*",
         "@pkgs/keyword-shared-ts": "workspace:*",
@@ -7968,6 +8055,7 @@
       "name": "@pkgs/sokoban-board-client-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/game-board-ui-client-ts": "workspace:*",
         "@pkgs/game-ui-client-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",
@@ -8037,6 +8125,9 @@
     "pkgs/sounds-shared-ts": {
       "name": "@pkgs/sounds-shared-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@pkgs/property-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
@@ -8105,6 +8196,9 @@
     "pkgs/sql-cli-prod-shared-ts": {
       "name": "@pkgs/sql-cli-prod-shared-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -8209,6 +8303,7 @@
       "name": "@pkgs/sql-client-root-harness-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/db-schema-root-shared-ts": "workspace:*",
         "@pkgs/db-schema-sqlite-shared-ts": "workspace:*",
@@ -8340,6 +8435,7 @@
       "name": "@pkgs/sql-client-sqlite-web-shared-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
         "@pkgs/sql-client-root-shared-ts": "workspace:*",
@@ -8418,6 +8514,7 @@
       "name": "@pkgs/sync-engine-harness-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/db-schema-root-shared-ts": "workspace:*",
         "@pkgs/db-schema-sqlite-shared-ts": "workspace:*",
@@ -8600,6 +8697,7 @@
       "name": "@pkgs/tts-elevenlabs-server-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/object-store-root-shared-ts": "workspace:*",
         "@pkgs/sounds-shared-ts": "workspace:*",
         "@pkgs/tts-elevenlabs-shared-ts": "workspace:*",
@@ -8667,6 +8765,9 @@
     "pkgs/tts-root-shared-ts": {
       "name": "@pkgs/tts-root-shared-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -8790,6 +8891,7 @@
       "name": "@pkgs/ui-evidence-server-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "sharp": "0.35.5",
       },
       "devDependencies": {
@@ -8811,6 +8913,9 @@
     "pkgs/ui-quality-harness-ts": {
       "name": "@pkgs/ui-quality-harness-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@pkgs/experience-coverage-harness-ts": "workspace:*",
         "@pkgs/experience-harness-ts": "workspace:*",
@@ -8829,6 +8934,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@pkgs/a11y-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -8917,6 +9023,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/intl-format-client-ts": "workspace:*",
         "@pkgs/lingui-solid-client-ts": "workspace:*",
         "@pkgs/ui-semantic-client-ts": "workspace:*",
@@ -8996,6 +9103,7 @@
       "name": "@pkgs/ui-semantic-client-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/async-root-shared-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/i18n-shared-ts": "workspace:*",
@@ -9110,6 +9218,7 @@
       "name": "@pkgs/ui-testing-solid-dom-client-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/ui-evidence-shared-ts": "workspace:*",
         "@pkgs/ui-root-client-ts": "workspace:*",

@@ -313,8 +313,10 @@ function statistics(
     0
   );
   const totalCells = slots(board.value);
+  const fillPercent =
+    totalCells === 0 ? 0 : Math.floor((100 * coveredCells) / totalCells);
   return {
-    fillPercent: Math.floor((100 * coveredCells) / totalCells),
+    fillPercent,
     connectedPairs: connectedPairs(board.value, progress.value).length,
     totalPairs: board.value.pairs.length,
     coveredCells,

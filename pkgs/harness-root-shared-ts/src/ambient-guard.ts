@@ -1,4 +1,6 @@
 // @io-wall-ok dynamic
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export type AmbientTrap = {
   readonly attempts: () => readonly string[];
   readonly release: () => void;
@@ -9,6 +11,7 @@ export class AmbientAccessError extends Error {
   readonly api: string;
 
   constructor(api: string) {
+    assert.nonEmptyString(api, 'AmbientAccessError api must be non-empty');
     super(
       `${api} was called while ambient access is trapped: take the instant, seed or id as an explicit input (libs/tools-harness-ts/scripts/determinism-policy.ts)`
     );

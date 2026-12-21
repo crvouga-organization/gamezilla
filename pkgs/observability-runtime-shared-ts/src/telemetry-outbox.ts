@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
@@ -38,6 +39,8 @@ export class TelemetryOutbox {
   private readonly runScheduled: () => void;
 
   constructor(private readonly options: Options) {
+    assert.defined(options.store, 'telemetry outbox requires an object store');
+    assert.defined(options.http, 'telemetry outbox requires an HTTP client');
     this.http = { fetch: (input, init) => this.enqueue(input, init) };
     this.resumeAfterRetry = () => {
       this.retry = undefined;
@@ -54,6 +57,10 @@ export class TelemetryOutbox {
   }
 
   stop(): void {
+    assert.defined(
+      this.options.timers,
+      'telemetry outbox requires timers on stop'
+    );
     this.stopped = true;
     this.options.timers.clearTimeout(this.retry);
     this.options.timers.clearTimeout(this.scheduled);
@@ -78,12 +85,21 @@ export class TelemetryOutbox {
   }
 
   private schedule(delayMs: number): void {
+    assert.nonNegative(
+      delayMs,
+      'telemetry outbox schedule delay must be nonnegative'
+    );
     if (this.stopped || this.scheduled !== undefined) return;
     if (this.pending !== undefined || this.retry !== undefined) return;
     this.scheduled = this.options.timers.setTimeout(this.runScheduled, delayMs);
   }
 
   private run(limit: number): Promise<void> {
+    assert.ok(
+      limit === Number.POSITIVE_INFINITY ||
+        (Number.isSafeInteger(limit) && limit >= 1),
+      'telemetry outbox drain limit must be positive or unbounded'
+    );
     if (this.pending !== undefined) return this.pending;
     if (this.stopped) return Promise.resolve();
     this.options.timers.clearTimeout(this.retry);
@@ -101,6 +117,11 @@ export class TelemetryOutbox {
   }
 
   private settle(nextDelayMs: number | undefined): void {
+    assert.ok(
+      nextDelayMs === undefined ||
+        (Number.isFinite(nextDelayMs) && nextDelayMs >= 0),
+      'telemetry outbox settle delay must be nonnegative when present'
+    );
     this.pending = undefined;
     if (nextDelayMs !== undefined && this.queue.length > 0)
       this.schedule(nextDelayMs);
@@ -170,6 +191,10 @@ export class TelemetryOutbox {
   }
 
   private listOnce(): Promise<void> {
+    assert.defined(
+      this.options.store,
+      'telemetry outbox requires an object store to list keys'
+    );
     this.listed ??= this.options.store.listKeys().then(
       (keys) => {
         const later = this.queue.splice(0);
@@ -220,6 +245,10 @@ export class TelemetryOutbox {
   }
 
   private scheduleRetry(): void {
+    assert.defined(
+      this.options.timers,
+      'telemetry outbox requires timers to schedule retry'
+    );
     if (this.stopped || this.retry !== undefined) return;
     this.options.timers.clearTimeout(this.scheduled);
     this.scheduled = undefined;

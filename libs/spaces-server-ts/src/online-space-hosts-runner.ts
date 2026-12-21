@@ -31,9 +31,13 @@ function chunkTopics(
   topics: readonly string[],
   size: number
 ): readonly (readonly string[])[] {
-  return Array.from({ length: Math.ceil(topics.length / size) }, (_, index) =>
-    topics.slice(index * size, (index + 1) * size)
-  );
+  const wave = Math.max(1, size);
+  const count = Math.ceil(topics.length / wave);
+  const chunks: (readonly string[])[] = [];
+  for (let i = 0; i < count; i += 1) {
+    chunks.push(topics.slice(i * wave, (i + 1) * wave));
+  }
+  return chunks;
 }
 
 async function resolveOnlineTopics(

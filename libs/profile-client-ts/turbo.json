@@ -78,6 +78,7 @@
         "@libs/profile-shared-ts#src",
         "@libs/sub-client-ts#src",
         "@libs/test-ids-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/async-root-client-ts#src",
         "@pkgs/cache-shared-ts#src",
         "@pkgs/intl-format-client-ts#src",

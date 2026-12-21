@@ -4,6 +4,7 @@ import {
   type SokobanBoard,
   squareName,
 } from '@libs/sokoban-shared-ts/sokoban-types';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import {
   builderSays,
@@ -37,18 +38,19 @@ export const setupBoardBuilding = defineAction({
 });
 
 function squaresOf(board: SokobanBoard, kind: string): Set<ModelSquare> {
-  return new Set(
-    board.squares.flatMap((square, index) =>
-      square === kind
-        ? [
-            {
-              column: (index % board.width) + 1,
-              row: Math.floor(index / board.width) + 1,
-            },
-          ]
-        : []
-    )
+  assert.positiveInteger(
+    board.width,
+    'Sokoban board width must be a positive integer'
   );
+  const squares = new Set<ModelSquare>();
+  for (let index = 0; index < board.squares.length; index += 1) {
+    if (board.squares[index] !== kind) continue;
+    squares.add({
+      column: (index % board.width) + 1,
+      row: Math.floor(index / board.width) + 1,
+    });
+  }
+  return squares;
 }
 
 const at = (cell: { readonly x: number; readonly y: number }) => ({

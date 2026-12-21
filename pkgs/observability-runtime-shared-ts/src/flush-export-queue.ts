@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 type ExportResult = { readonly code: number; readonly error?: Error };
 
 export class FlushExportQueue<T> {
@@ -16,6 +18,7 @@ export class FlushExportQueue<T> {
   }
 
   async forceFlush(): Promise<void> {
+    assert.array(this.records, 'flush export queue records must be an array');
     const batch = this.records;
     this.records = [];
     if (batch.length === 0) return;
@@ -28,6 +31,10 @@ export class FlushExportQueue<T> {
   }
 
   async shutdown(): Promise<void> {
+    assert.defined(
+      this.exporter,
+      'flush export queue requires a configured exporter'
+    );
     this.closed = true;
     await this.forceFlush();
     await this.exporter.shutdown();

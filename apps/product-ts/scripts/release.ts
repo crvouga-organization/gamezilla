@@ -86,6 +86,15 @@ function runPackageScript(
   });
 }
 
+function writeDataOutcome(outcome: 'applied' | 'superseded'): void {
+  const lines = dataOutputLines(outcome);
+  if (outcome === 'applied') {
+    process.stdout.write(`${lines.join('\n')}\n`);
+  }
+  const output = process.env['GITHUB_OUTPUT'];
+  if (output) appendFileSync(output, `${lines.join('\n')}\n`);
+}
+
 function claimSuperseded(): boolean {
   const outcome = parseClaimRecord(
     readFileSync(
@@ -94,12 +103,10 @@ function claimSuperseded(): boolean {
     )
   );
   if (outcome !== 'superseded') return false;
-  const lines = dataOutputLines(outcome);
   process.stdout.write(
     'A newer commit already claimed the release data; this commit publishes none.\n'
   );
-  const output = process.env['GITHUB_OUTPUT'];
-  if (output) appendFileSync(output, `${lines.join('\n')}\n`);
+  writeDataOutcome(outcome);
   return true;
 }
 
@@ -110,11 +117,16 @@ async function runPreparedDataTasks(env: NodeJS.ProcessEnv): Promise<void> {
     'Release pipeline (billing:sync)',
     env
   );
-  const schema = runPackageScript(
-    'libs/runtime-server-ts',
-    'migrate:schema',
-    'Release pipeline (migrate:schema)',
-    env
+  const schema = runAsync(
+    'bun',
+    [
+      'run',
+      '--cwd',
+      'libs/runtime-server-ts',
+      'scripts/migrate-cli.ts',
+      '--phase=schema',
+    ],
+    { cwd: REPO_ROOT, env, label: 'Release pipeline (migrate:schema)' }
   );
   const postSchema = schema.then(() =>
     Promise.all([
@@ -139,12 +151,7 @@ async function runPreparedDataTasks(env: NodeJS.ProcessEnv): Promise<void> {
     ])
   );
   await Promise.all([billing, postSchema]);
-  await runPackageScript(
-    'apps/product-ts',
-    'release:data',
-    'Release pipeline (release:data)',
-    env
-  );
+  writeDataOutcome('applied');
 }
 
 async function publishPreparedData(): Promise<void> {

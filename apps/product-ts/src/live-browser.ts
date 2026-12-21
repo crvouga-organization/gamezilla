@@ -4,6 +4,7 @@ import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 
 import { join } from 'node:path';
 import type { JourneyBrowser } from '@libs/runtime-harness-ts/journey-types';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
@@ -159,7 +160,14 @@ async function writeScreenshotEvidence(
   device: Device
 ): Promise<void> {
   const png = await device.view.screenshot({ encoding: 'buffer' });
-  await store.put(key, new Uint8Array(png), 'image/png');
+  const size = png.byteLength;
+  assert.nonNegativeInteger(
+    size,
+    'screenshot PNG byte length must be a nonnegative integer'
+  );
+  const bytes = new Uint8Array(size);
+  bytes.set(png);
+  await store.put(key, bytes, 'image/png');
 }
 
 async function writePageHtmlEvidence(

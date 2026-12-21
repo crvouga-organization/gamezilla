@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type {
@@ -111,6 +112,14 @@ class Failover {
   private prepareVersion = 0;
 
   constructor(private readonly options: FailoverSqlClientOptions) {
+    assert.defined(
+      options.primary,
+      'FailoverSqlClient requires a primary SQL client'
+    );
+    assert.ok(
+      typeof options.openFallback === 'function',
+      'FailoverSqlClient requires an openFallback factory'
+    );
     this.current = {
       client: options.primary,
       fallback: false,
@@ -155,6 +164,8 @@ class Failover {
   }
 
   private install(client: SqlClient, replaced: Backend): void {
+    assert.defined(client, 'Failover install requires a fallback SQL client');
+    assert.defined(replaced, 'Failover install requires a replaced backend');
     if (replaced.generation !== this.generation) {
       void client.disconnect().catch(() => undefined);
       throw closedDatabase();
@@ -218,6 +229,11 @@ class Failover {
   };
 
   private async reopen(client: SqlClient, fallback: boolean): Promise<Backend> {
+    assert.defined(client, 'Failover reopen requires a SQL client');
+    assert.boolean(
+      fallback,
+      'Failover reopen requires a boolean fallback flag'
+    );
     const generation = this.generation;
     await this.closing;
     this.requireOpen(generation);
