@@ -1,6 +1,11 @@
 import { describe, expect, spyOn, test } from 'bun:test';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { selectSourceTables } from '@pkgs/sync-engine-shared-ts/classify';
+import {
+  classify,
+  hasReturningClause,
+  parseSqlAst,
+  selectSourceTables,
+} from '@pkgs/sync-engine-shared-ts/classify';
 import { Parser } from 'node-sql-parser/build/postgresql';
 
 describe('selectSourceTables', () => {
@@ -72,4 +77,48 @@ test('selectSourceTables caches inferred source tables across repeated calls wit
   } finally {
     tableListSpy.mockRestore();
   }
+});
+
+test('classify, parseSqlAst, and hasReturningClause cover reads, CTEs, writes, reserved idents, and cache hits', () => {
+  const cteRead = sql`WITH mine AS (SELECT id, deleted_at FROM events) SELECT id FROM mine WHERE deleted_at IS NULL`;
+  expect(classify(cteRead)).toMatchObject({
+    kind: 'read',
+    tables: ['events', 'mine'],
+    hasDeletedAtPredicate: true,
+  });
+  expect(classify(cteRead)).toMatchObject({ kind: 'read' });
+  expect(parseSqlAst(cteRead)).toBeDefined();
+  expect(
+    classify({ text: 'SELECT id, at FROM events WHERE at > $1' })
+  ).toMatchObject({ kind: 'read', tables: ['events'] });
+
+  expect(
+    classify(
+      sql`INSERT INTO notes (id) VALUES (${'n1'}) ON CONFLICT (id) DO UPDATE SET id = EXCLUDED.id`
+    )
+  ).toMatchObject({
+    kind: 'write',
+    table: 'notes',
+    op: 'upsert',
+    softDelete: false,
+  });
+  expect(
+    classify(
+      sql`UPDATE notes SET deleted_at = ${'2026-01-01T00:00:00Z'} WHERE id = ${'n1'}`
+    )
+  ).toMatchObject({
+    kind: 'write',
+    table: 'notes',
+    op: 'update',
+    softDelete: true,
+  });
+  expect(classify(sql`DELETE FROM notes WHERE id = ${'n1'}`)).toEqual({
+    kind: 'delete',
+    table: 'notes',
+  });
+  expect(classify(sql`THIS IS NOT SQL`).kind).toBe('other');
+  expect(
+    hasReturningClause(sql`INSERT INTO notes (id) VALUES (${'n1'}) RETURNING *`)
+  ).toBe(true);
+  expect(hasReturningClause(sql`SELECT id FROM notes`)).toBe(false);
 });

@@ -1,4 +1,5 @@
 import type { DeliveryWorkflow } from '@libs/infra-shared-ts/infra-delivery';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { logoSvg } from './infra-render-logo';
 import { esc } from './infra-render-text';
 import type {
@@ -243,7 +244,9 @@ function actionLines(w: DeliveryWorkflow): string[] {
 }
 
 function workflowLines(w: DeliveryWorkflow): string[] {
-  const max = Math.floor(INNER / (ADVANCE.small * 0.55));
+  const charWidth = ADVANCE.small * 0.55;
+  assert.positive(charWidth, 'workflow label character width must be positive');
+  const max = Math.floor(INNER / charWidth);
   const actions = actionLines(w).flatMap((l) => wrap(l, max));
   return actions.length > 0 ? actions : ['changes no infrastructure'];
 }
