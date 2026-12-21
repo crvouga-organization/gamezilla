@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
+import {
+  createRoomService,
+  type RoomAuthorityIndex,
+} from '@libs/room-app-shared-ts/create-room-service';
 import { localRoomService } from '@libs/room-app-shared-ts/local-room-service';
 import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
 import type { RoomServiceReceipt } from '@pkgs/room-root-shared-ts/room-service';
@@ -165,4 +168,109 @@ test('room authority queries send the authority operation and parse boolean resp
     { operation: 'authority' },
     { operation: 'authority' },
   ]);
+});
+
+function createIndexFixture() {
+  const online = new Set<string>();
+  let queries = 0;
+  const index: RoomAuthorityIndex = {
+    queryOnline: async (topics) => {
+      queries += 1;
+      return topics.filter((topic) => online.has(topic));
+    },
+    markOffline: async (topic) => {
+      online.delete(topic);
+    },
+  };
+  return { index, online, queryCount: () => queries };
+}
+
+test('onlineAuthorities avoids per-room DO fan-out when the authority index reports offline spaces and self-heals stale entries', async () => {
+  const { index, online, queryCount } = createIndexFixture();
+  const roomProbes: string[] = [];
+  const liveRooms = new Set(['space:live-1']);
+  const service = createRoomService(
+    {
+      idFromName: (topic: string) => ({ topic }),
+      get: () => ({
+        fetch: async (request: Request) => {
+          const topic = new URL(request.url).searchParams.get('topic') ?? '';
+          roomProbes.push(topic);
+          return Response.json({ authority: liveRooms.has(topic) });
+        },
+      }),
+    },
+    { authorityIndex: index }
+  );
+
+  const fortyTopics = Array.from(
+    { length: 40 },
+    (_, offset) => `space:s-${String(offset)}`
+  );
+  expect(await service.onlineAuthorities?.(fortyTopics, { limit: 6 })).toEqual(
+    new Set()
+  );
+  expect(queryCount()).toBe(1);
+  expect(roomProbes).toEqual([]);
+
+  online.add('space:live-1');
+  online.add('space:stale-crash');
+
+  const confirmed = await service.onlineAuthorities?.([
+    'space:stale-crash',
+    'space:live-1',
+    ...fortyTopics,
+  ]);
+  expect(confirmed).toEqual(new Set(['space:live-1']));
+  expect(roomProbes).toEqual(['space:stale-crash', 'space:live-1']);
+
+  roomProbes.length = 0;
+  const second = await service.onlineAuthorities?.([
+    'space:stale-crash',
+    'space:live-1',
+  ]);
+  expect(second).toEqual(new Set(['space:live-1']));
+  expect(roomProbes).toEqual(['space:live-1']);
+});
+
+test('onlineAuthorities bounds concurrency and stops early on limit when index is unavailable', async () => {
+  let inFlight = 0;
+  let peakInFlight = 0;
+  const probed: string[] = [];
+  const service = createRoomService(
+    {
+      idFromName: (topic: string) => ({ topic }),
+      get: () => ({
+        fetch: async (request: Request) => {
+          inFlight += 1;
+          peakInFlight = Math.max(peakInFlight, inFlight);
+          await Promise.resolve();
+          const topic = new URL(request.url).searchParams.get('topic') ?? '';
+          probed.push(topic);
+          inFlight -= 1;
+          return Response.json({ authority: true });
+        },
+      }),
+    },
+    {
+      authorityIndex: {
+        queryOnline: async () => null,
+        markOffline: async () => undefined,
+      },
+    }
+  );
+  const topics = Array.from(
+    { length: 20 },
+    (_, index) => `space:t-${String(index)}`
+  );
+  const limited = await service.onlineAuthorities?.(topics, { limit: 4 });
+  expect(limited).toEqual(new Set(topics.slice(0, 4)));
+  expect(probed).toHaveLength(4);
+  expect(peakInFlight).toBeLessThanOrEqual(6);
+
+  probed.length = 0;
+  peakInFlight = 0;
+  const all = await service.onlineAuthorities?.(topics);
+  expect(all?.size).toBe(20);
+  expect(peakInFlight).toBeLessThanOrEqual(6);
 });
