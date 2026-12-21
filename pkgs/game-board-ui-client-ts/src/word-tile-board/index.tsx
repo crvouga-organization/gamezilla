@@ -362,6 +362,7 @@ function BoardViewport(props: {
             : props.board.describedBy
         }
         data-testid={props.board.testId}
+        data-columns={props.board.columnLabels.length}
         {...dataAttrs({ component: 'WordTileBoard' })}
         style={{ '--word-tile-columns': props.board.columnLabels.length }}
       >

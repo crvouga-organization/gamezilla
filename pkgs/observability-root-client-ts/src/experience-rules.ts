@@ -131,6 +131,10 @@ export function createResizeFrames(windowMs = 1_000) {
       if (atMs > until) previous = null;
       until = atMs + windowMs;
     },
+    reset(): void {
+      until = Number.NEGATIVE_INFINITY;
+      previous = null;
+    },
     active(atMs: number): boolean {
       return atMs <= until;
     },

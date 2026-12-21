@@ -1,3 +1,4 @@
+// @io-wall-ok timers
 import { afterEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -157,4 +158,43 @@ test('with room for one command and More, the highest priority command stays vis
   phoneRow(140);
   await screen.findByTestId('game-command-more');
   expect(behindMore()).toEqual(['Resign', 'Hint', 'Undo', 'Rotate', 'Moves']);
+});
+
+test('resizing the command row reuses cached button widths without toggling data-measuring', async () => {
+  const callbacks: (() => void)[] = [];
+  const OriginalResizeObserver = window.ResizeObserver;
+  class StubResizeObserver implements ResizeObserver {
+    constructor(callback: ResizeObserverCallback) {
+      callbacks.push(() => callback([], this));
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  window.ResizeObserver = StubResizeObserver;
+  try {
+    commandRow();
+    phoneRow(300);
+    await screen.findByTestId('game-command-more');
+    const row = document.querySelector<HTMLElement>(
+      '[data-command-part="row"]'
+    );
+    if (row === null) throw new Error('Expected a command row');
+    let measureToggles = 0;
+    const origSetAttr = row.setAttribute.bind(row);
+    row.setAttribute = (name, value) => {
+      if (name === 'data-measuring') measureToggles++;
+      origSetAttr(name, value);
+    };
+    Object.defineProperty(row, 'clientWidth', {
+      configurable: true,
+      value: 230,
+    });
+    for (const fire of callbacks) fire();
+    await new Promise((resolve) => window.requestAnimationFrame(resolve));
+    expect(measureToggles).toBe(0);
+    expect(behindMore()).toEqual(['Resign', 'Undo', 'Rotate', 'Moves']);
+  } finally {
+    window.ResizeObserver = OriginalResizeObserver;
+  }
 });

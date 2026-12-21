@@ -20,6 +20,13 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
 import styles from '../game-session-layout/command-bar.module.css';
+import {
+  bindRowOverflow,
+  isDestructiveCommand,
+  MORE_COMMANDS,
+} from './row-overflow';
+
+export { fitCommands } from './row-overflow';
 
 export type GameActionIconName =
   | 'check'
@@ -108,18 +115,10 @@ function ActionButton(props: {
   );
 }
 
-function destructive(node: unknown): boolean {
-  return (
-    node instanceof Element &&
-    (node.matches('[data-intent="danger"]') ||
-      node.querySelector('[data-intent="danger"]') !== null)
-  );
-}
-
 function destructiveLast<T>(nodes: readonly T[]): T[] {
   return [
-    ...nodes.filter((node) => !destructive(node)),
-    ...nodes.filter(destructive),
+    ...nodes.filter((node) => !isDestructiveCommand(node)),
+    ...nodes.filter(isDestructiveCommand),
   ];
 }
 
@@ -172,86 +171,6 @@ export function GameActionBar(props: GameActionBarProps): JSX.Element {
       </div>
     </Show>
   );
-}
-
-export function fitCommands<Id>(
-  ids: readonly Id[],
-  slots: number,
-  rankOf: (id: Id) => number
-): { direct: Id[]; more: Id[] } {
-  if (ids.length <= slots) return { direct: [...ids], more: [] };
-  return fitWithMore(ids, slots - 1, rankOf, () => 1);
-}
-
-function fitWithMore<Id>(
-  ids: readonly Id[],
-  available: number,
-  rankOf: (id: Id) => number,
-  costOf: (id: Id) => number
-) {
-  const kept = new Set<Id>();
-  let room = available;
-  for (const rank of [...new Set(ids.map(rankOf))].sort((a, b) => a - b)) {
-    const tier = ids.filter((id) => rankOf(id) === rank);
-    const cost = tier.reduce((sum, id) => sum + costOf(id), 0);
-    if (cost > room) break;
-    for (const id of tier) kept.add(id);
-    room -= cost;
-  }
-  return {
-    direct: ids.filter((id) => kept.has(id)),
-    more: ids.filter((id) => !kept.has(id)),
-  };
-}
-
-const MORE_COMMANDS = 'game-command-more';
-const COMMAND_MIN_WIDTH = 60;
-const RANK = { menu: 0, step: 10, command: 100, destructive: 1000 } as const;
-
-function commandRank(command: HTMLElement, at: number): number {
-  const given = Number(command.dataset['barRank'] ?? Number.NaN);
-  if (!Number.isNaN(given)) return given;
-  if (destructive(command)) return RANK.destructive + at;
-  if (command.matches('[aria-haspopup]')) return RANK.menu;
-  return command.matches('[data-variant="solid"][data-intent="primary"]')
-    ? RANK.step + at
-    : RANK.command + at;
-}
-
-function naturalWidths(row: HTMLElement, commands: readonly HTMLElement[]) {
-  row.dataset['measuring'] = 'true';
-  const widths = new Map(commands.map((each) => [each, each.offsetWidth]));
-  row.removeAttribute('data-measuring');
-  return widths;
-}
-
-function overflowingCommands(row: HTMLElement): readonly HTMLElement[] {
-  const commands = [...row.querySelectorAll<HTMLElement>('.btn')].filter(
-    (command) => command.dataset['testid'] !== MORE_COMMANDS
-  );
-  for (const command of commands) command.removeAttribute('data-bar-overflow');
-  const style = getComputedStyle(row);
-  const width = row.clientWidth;
-  if (
-    commands.length < 2 ||
-    width === 0 ||
-    (style.flexWrap !== 'nowrap' && style.flexWrap !== 'wrap-reverse')
-  )
-    return [];
-  const gap = Number.parseFloat(style.columnGap) || 0;
-  const widths = naturalWidths(row, commands);
-  const cost = (command: HTMLElement) => (widths.get(command) ?? 0) + gap;
-  if (commands.reduce((sum, command) => sum + cost(command), -gap) <= width)
-    return [];
-  const ranks = new Map(
-    commands.map((each, at) => [each, commandRank(each, at)])
-  );
-  return fitWithMore(
-    commands,
-    width - COMMAND_MIN_WIDTH,
-    (each) => ranks.get(each) ?? 0,
-    cost
-  ).more;
 }
 
 function MoreCommands(props: {
@@ -320,25 +239,7 @@ function createRowOverflow() {
   const [open, setOpen] = createSignal(false);
   createEffect(row, (element) => {
     if (element === undefined || typeof ResizeObserver === 'undefined') return;
-    const fit = (): void => {
-      const over = overflowingCommands(element);
-      for (const command of over) command.dataset['barOverflow'] = 'true';
-      setMore(over.length > 0);
-      if (over.length === 0) setOpen(false);
-    };
-    fit();
-    const resized = new ResizeObserver(fit);
-    const changed = new MutationObserver(fit);
-    resized.observe(element);
-    changed.observe(element, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    });
-    return () => {
-      resized.disconnect();
-      changed.disconnect();
-    };
+    return bindRowOverflow(element, setMore, setOpen);
   });
   createDismissal(
     () => (open() ? row() : undefined),
