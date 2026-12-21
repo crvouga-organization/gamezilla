@@ -13,8 +13,8 @@
   position: absolute;
   inset: 0;
   margin: auto;
-  width: min(7rem, 72%);
-  height: min(7rem, 72%);
+  width: 82%;
+  height: 82%;
   z-index: 8;
   pointer-events: none;
   background: var(--ui-color-move-on-mark);

@@ -101,7 +101,8 @@ const DEFAULT_DB_HYGIENE_THRESHOLDS: DbHygieneThresholds = {
 
 const CATALOG_QUERY_RE =
   /\b(?:pg_catalog|pg_indexes|pg_class|pg_index|pg_attribute|pg_namespace|pg_constraint|information_schema)\b/i;
-const HYGIENE_SELF_RE = /\b(?:pg_stat_user_indexes|pg_stat_user_tables)\b/i;
+const HYGIENE_SELF_RE =
+  /\b(?:pg_stat_user_indexes|pg_stat_user_tables)\b|\bWITH\s+index_cols\s+AS\b[\s\S]*\bindnkeyatts\b/i;
 const DDL_OR_CONTROL_RE =
   /^\s*(?:CREATE|ALTER|DROP|VACUUM|ANALYZE|REINDEX|CLUSTER|TRUNCATE|COPY|BEGIN|COMMIT|ROLLBACK|SET|SHOW|RESET|DISCARD|DEALLOCATE|CHECKPOINT|GRANT|REVOKE)\b/i;
 const LOCK_QUERY_RE = /\bpg_advisory_(?:xact_)?lock\b/i;
@@ -396,42 +397,59 @@ async function readStatementRows(db: DbHygieneSql): Promise<{
   }
 }
 
-function readIndexRows(db: DbHygieneSql): Promise<IndexHygieneRow[]> {
-  return db.query(sql<IndexHygieneRow>`
-    WITH index_cols AS (
-      SELECT ix.indexrelid,
-        jsonb_agg(
-          jsonb_build_object(
-            'column', pg_get_indexdef(ix.indexrelid, k.ord::int, true),
-            'options', ix.indoption[k.ord::int - 1],
-            'opclass', ix.indclass[k.ord::int - 1]::text,
-            'collation', ix.indcollation[k.ord::int - 1]::text
-          ) ORDER BY k.ord
-        ) FILTER (WHERE k.ord <= ix.indnkeyatts) AS keys,
-        jsonb_agg(
-          pg_get_indexdef(ix.indexrelid, k.ord::int, true) ORDER BY k.ord
-        ) FILTER (WHERE k.ord > ix.indnkeyatts) AS included_columns
-      FROM pg_index ix
-      CROSS JOIN LATERAL unnest(ix.indkey) WITH ORDINALITY AS k(attnum, ord)
-      GROUP BY ix.indexrelid
-    )
-    SELECT t.relname AS table_name, i.relname AS index_name,
-      ix.indisprimary AS is_primary, ix.indisunique AS is_unique,
-      ix.indisvalid AS is_valid,
-      pg_get_expr(ix.indpred, ix.indrelid) AS predicate,
-      am.amname AS access_method,
-      COALESCE(ic.keys, '[]'::jsonb) AS keys,
-      COALESCE(ic.included_columns, '[]'::jsonb) AS included_columns,
-      obj_description(i.oid, 'pg_class') AS index_comment
+const INDEX_HYGIENE_QUERY = sql<IndexHygieneRow>`
+  WITH index_cols AS (
+    SELECT ix.indexrelid,
+      jsonb_agg(
+        jsonb_build_object(
+          'column',
+          CASE
+            WHEN k.attnum > 0 THEN quote_ident(a.attname)
+            ELSE pg_get_indexdef(ix.indexrelid, k.ord::int, true)
+          END,
+          'options', ix.indoption[k.ord::int - 1],
+          'opclass', ix.indclass[k.ord::int - 1]::text,
+          'collation', ix.indcollation[k.ord::int - 1]::text
+        ) ORDER BY k.ord
+      ) FILTER (WHERE k.ord <= ix.indnkeyatts) AS keys,
+      jsonb_agg(
+        CASE
+          WHEN k.attnum > 0 THEN quote_ident(a.attname)
+          ELSE pg_get_indexdef(ix.indexrelid, k.ord::int, true)
+        END ORDER BY k.ord
+      ) FILTER (WHERE k.ord > ix.indnkeyatts) AS included_columns
     FROM pg_index ix
     JOIN pg_class t ON t.oid = ix.indrelid
-    JOIN pg_class i ON i.oid = ix.indexrelid
-    JOIN pg_am am ON am.oid = i.relam
     JOIN pg_namespace n ON n.oid = t.relnamespace
-    LEFT JOIN index_cols ic ON ic.indexrelid = ix.indexrelid
+    CROSS JOIN LATERAL unnest(ix.indkey) WITH ORDINALITY AS k(attnum, ord)
+    LEFT JOIN pg_attribute a ON a.attrelid = ix.indrelid AND a.attnum = k.attnum
     WHERE n.nspname = current_schema() AND t.relkind IN ('r', 'p')
-    ORDER BY t.relname, i.relname
-  `);
+    GROUP BY ix.indexrelid
+  )
+  SELECT t.relname AS table_name, i.relname AS index_name,
+    ix.indisprimary AS is_primary, ix.indisunique AS is_unique,
+    ix.indisvalid AS is_valid,
+    pg_get_expr(ix.indpred, ix.indrelid) AS predicate,
+    am.amname AS access_method,
+    COALESCE(ic.keys, '[]'::jsonb) AS keys,
+    COALESCE(ic.included_columns, '[]'::jsonb) AS included_columns,
+    obj_description(i.oid, 'pg_class') AS index_comment
+  FROM pg_index ix
+  JOIN pg_class t ON t.oid = ix.indrelid
+  JOIN pg_class i ON i.oid = ix.indexrelid
+  JOIN pg_am am ON am.oid = i.relam
+  JOIN pg_namespace n ON n.oid = t.relnamespace
+  LEFT JOIN index_cols ic ON ic.indexrelid = ix.indexrelid
+  WHERE n.nspname = current_schema() AND t.relkind IN ('r', 'p')
+  ORDER BY t.relname, i.relname
+`;
+
+export function indexHygieneQuery(): Sql<IndexHygieneRow> {
+  return INDEX_HYGIENE_QUERY;
+}
+
+function readIndexRows(db: DbHygieneSql): Promise<IndexHygieneRow[]> {
+  return db.query(INDEX_HYGIENE_QUERY);
 }
 
 function readIndexUsageRows(db: DbHygieneSql): Promise<IndexUsageHygieneRow[]> {

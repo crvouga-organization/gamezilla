@@ -32,6 +32,9 @@ import {
 } from '@pkgs/sql-client-postgres-server-ts/connect';
 import { pingPostgres } from '@pkgs/sql-client-postgres-server-ts/ping';
 import { postgresRejectsStartupSearchPathOption } from '@pkgs/sql-client-postgres-shared-ts/session-schema';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { runWithSqlSavepoint } from '@pkgs/sql-client-root-shared-ts/statements';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import { prepareTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { migrationDeadline, remainingMigrationMs } from './index-deadline';
 import {
@@ -325,17 +328,47 @@ function assertConcurrentIndexConnection(databaseUrl: string): void {
   }
 }
 
+function isUndefinedKvTableError(error: unknown): boolean {
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === '42P01'
+  ) {
+    return true;
+  }
+  const msg = error instanceof Error ? error.message : String(error);
+  return /no such table|does not exist/i.test(msg);
+}
+
+async function ensureKvTableForReleaseClaim(
+  tx: SqlClient,
+  deps: Pick<DeclaredSchemaDeps, 'dbScope' | 'logger'>
+): Promise<void> {
+  await runWithSqlSavepoint({
+    tx,
+    name: 'claim_kv_present',
+    run: async () => {
+      await tx.query(sql<{ one: number }>`SELECT 1 AS one FROM kv LIMIT 1`);
+    },
+    shouldRethrow: (error) => !isUndefinedKvTableError(error),
+    onRollback: async () => {
+      await reconcileKvPostgres(tx, deps.logger, {
+        dbScope: deps.dbScope,
+        alreadyInTransaction: true,
+        skipAdvisoryLock: true,
+        skipStorageOptimizations: true,
+      });
+    },
+  });
+}
+
 export function claimPostgresDataRelease(
   deps: Pick<DeclaredSchemaDeps, 'sqlClient' | 'dbScope' | 'logger'>,
   sequence: number
 ): Promise<ClaimOutcome> {
   return withReconcileLock(deps, async (tx) => {
-    await reconcileKvPostgres(tx, deps.logger, {
-      dbScope: deps.dbScope,
-      alreadyInTransaction: true,
-      skipAdvisoryLock: true,
-      skipStorageOptimizations: true,
-    });
+    await ensureKvTableForReleaseClaim(tx, deps);
     return claimDataRelease(new KvImplPostgres(tx, now), sequence);
   });
 }
