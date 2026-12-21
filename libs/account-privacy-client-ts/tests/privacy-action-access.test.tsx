@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { ExportChoice } from '@libs/account-privacy-client-ts/export-choice';
 import type { PrivacyActionAccess } from '@libs/account-privacy-client-ts/privacy-action-access';
+import { PrivacyScreenView } from '@libs/account-privacy-client-ts/privacy-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -22,11 +23,11 @@ const denied = {
     action: { label: 'Sign in', onPress: () => undefined },
   },
 } satisfies PrivacyActionAccess;
-function mount(ui: () => JSX.Element) {
+function mount(ui: () => JSX.Element, width = 390) {
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <TaskContext scope="application" viewport={{ width: 390, height: 844 }}>
+      <TaskContext scope="application" viewport={{ width, height: 844 }}>
         {ui()}
       </TaskContext>
     </ClockProvider>
@@ -158,4 +159,36 @@ test('a live denial does not erase an earlier refusal notice or preparing export
   );
   expect(screen.queryByTestId('privacy-export-deadline')).toBeNull();
   expect(screen.getByTestId('privacy-export-access')).toBeDefined();
+});
+
+test('the narrow deletion dialog names permanence before the short destructive action', () => {
+  mount(
+    () => (
+      <PrivacyScreenView
+        status="ready"
+        row={null}
+        exportPhase="none"
+        exportAccess={allowed}
+        deletionAccess={allowed}
+        replacingExport={false}
+        download={{ kind: 'none' }}
+        deletionConfirming
+        deletionReceipt={null}
+        onRequestExport={done}
+        onReviewReplaceExport={done}
+        onCancelReplaceExport={done}
+        onReviewDelete={done}
+        onCancelDelete={done}
+        onConfirmDelete={done}
+      />
+    ),
+    320
+  );
+  flush();
+  expect(screen.getByTestId('privacy-delete-modal').textContent).toContain(
+    'Confirm permanent deletion'
+  );
+  expect(screen.getByTestId('privacy-delete-confirm').textContent).toBe(
+    'Delete account'
+  );
 });

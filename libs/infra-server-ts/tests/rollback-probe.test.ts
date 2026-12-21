@@ -104,14 +104,16 @@ test('data and index release steps reuse their materialized identity and promote
   expect(promoteMise?.with?.['cache_save_post']).toBe(true);
 });
 
-test('serialized release jobs install frozen workspace dependencies and defer mise cache saves', () => {
+test('serialized release jobs install frozen workspace dependencies and keep mise saves off the critical path', () => {
   const jobs = workflowJobs('deploy.yml');
   for (const id of ['release-integrity', 'release-data', 'release-indexes']) {
     const steps = jobs[id]?.steps ?? [];
     const mise = steps.find((step) =>
       step.uses?.startsWith('jdx/mise-action@')
     );
-    expect(mise?.with?.['cache_save_post'], id).toBe(true);
+    if (id === 'release-data')
+      expect(mise?.with?.['cache_save'], id).toBe(false);
+    else expect(mise?.with?.['cache_save_post'], id).toBe(true);
     if (id !== 'release-integrity') {
       expect(mise?.with?.['install_args'], id).toBe('bun');
     }

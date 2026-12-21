@@ -330,6 +330,24 @@ test('reject transferred or weakened coverage despite a reported successful gate
   }
 });
 
+test('contradictory reference branch counts cannot lower the coverage floor', () => {
+  for (const queue of [true, false]) {
+    for (const branches of [
+      [6, 10],
+      [7, 12],
+    ]) {
+      const data = sample(queue);
+      const { packages, totals, tiers, execution } = data.proof.coverage;
+      for (const row of [...packages, totals, ...tiers]) row.branchesHit = 6;
+      execution.rules.branches = [6, 10];
+      expect(() => verify(data)).toThrow('Regressed branches');
+
+      data.baseline.execution.rules.branches = branches;
+      expect(() => verify(data)).toThrow('Inconsistent branch results');
+    }
+  }
+});
+
 test('failed or incomplete prior runs cannot become the accepted reference', () => {
   for (const patch of [
     { violations: ['regression'] },

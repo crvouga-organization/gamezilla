@@ -71,6 +71,9 @@
       var(--toast-dock-lift)
     );
   }
+  :global(body):has([data-modal-placement]) .host[data-placement="bottom"] {
+    --toast-lift: calc(var(--toast-safe-bottom) + var(--ui-space-4));
+  }
 }
 @media (min-width: 768px) {
   .reserve {

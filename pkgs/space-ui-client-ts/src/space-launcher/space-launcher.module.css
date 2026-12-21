@@ -96,6 +96,7 @@
   max-width: 100%;
 }
 .presenceButton {
+  width: 100%;
   min-height: var(--ui-control-size-md);
   padding: var(--ui-space-1);
   border: 0;

@@ -57,3 +57,20 @@ test('inline: a card whose command runs its full width', () => {
   expect(root.classList.contains('flex-col')).toBe(true);
   expect(root.classList.contains('rounded-card')).toBe(true);
 });
+
+test('compact matchmaking keeps a short return command and names the matched game', () => {
+  const view = renderWithI18n(() => (
+    <ThemeProvider fixedLayout={{ width: 320, height: 568 }}>
+      <ResumeGame
+        scope="matchmaking"
+        required
+        kind="matched"
+        onReturn={() => undefined}
+      />
+    </ThemeProvider>
+  ));
+  expect(
+    view.getByRole('button', { name: 'Return to your matched game' })
+      .textContent
+  ).toBe('Return to your match');
+});
