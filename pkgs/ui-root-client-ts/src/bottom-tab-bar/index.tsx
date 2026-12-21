@@ -38,8 +38,7 @@ export type BottomTabBarProps = {
 const STROKE_CURRENT = 2.5;
 const STROKE_DEFAULT = 2;
 
-const ITEM_CLASS =
-  'clickable group flex-1 min-w-0 min-h-14 items-center justify-center gap-1 px-1 py-1';
+const ITEM_CLASS = `clickable ${styles['tabBarItem']} flex-1 min-w-0 min-h-14 items-center justify-center gap-1 px-1 py-1`;
 
 function isModifiedClick(event: MouseEvent): boolean {
   return (
@@ -56,13 +55,7 @@ function BottomTabBarItemFace(props: { item: BottomTabBarItem }): JSX.Element {
   return (
     <>
       <span
-        class={[
-          styles['tabBarIndicator'],
-          {
-            'group-hover:bg-interactive-hover group-active:bg-interactive-press':
-              !props.item.current,
-          },
-        ]}
+        class={styles['tabBarIndicator']}
         data-current={props.item.current ? 'true' : 'false'}
         data-slot="indicator"
       >
