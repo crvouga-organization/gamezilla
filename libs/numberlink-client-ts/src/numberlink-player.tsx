@@ -128,7 +128,9 @@ function Drawing(props: {
 /** Join matching numbered endpoints while filling the board with paths. */
 export function NumberlinkPlayer(props: PuzzlePlayerProps): JSX.Element {
   const device = useSpaceSessionStatus();
-  const disabled = createMemo(() => props.disabled || !!device?.readOnly);
+  const disabled = createMemo(
+    () => props.disabled || props.readOnly === true || !!device?.readOnly
+  );
   const definition = createMemo(() => props.definition);
   const state = createMemo(() => props.state);
   const input = createMemo(() => readNumberlinkInput(definition(), state()));
