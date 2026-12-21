@@ -143,7 +143,8 @@ export async function closeSession(
 export async function stopSpace(
   tx: MutationDb,
   env: MutationEnv,
-  spaceId: string
+  spaceId: string,
+  options?: { readonly seal?: boolean }
 ): Promise<void> {
   const announced = changeSpaceRoomMembership(
     { tx, env },
@@ -165,15 +166,13 @@ export async function stopSpace(
           SET deleted_at = ${now}
           WHERE space_id = ${spaceId} AND deleted_at IS NULL
         `);
-  await finishWriteWave(
-    tx,
-    settleAll([
-      announced,
-      tx.run(sql`
+  const pending = settleAll([
+    announced,
+    tx.run(sql`
     UPDATE spaces SET stopped_at = ended_at
     WHERE id = ${spaceId} AND stopped_at IS NULL AND ended_at IS NOT NULL
   `),
-      tx.run(sql`
+    tx.run(sql`
     UPDATE spaces
     SET stopped_at = ${now},
         ended_at = ${now},
@@ -182,7 +181,7 @@ export async function stopSpace(
         host_account_id = ${env.accountId}
     WHERE id = ${spaceId} AND (stopped_at IS NULL AND ended_at IS NULL)
   `),
-      closeSessions,
-    ])
-  );
+    closeSessions,
+  ]);
+  await (options?.seal === true ? finishWriteWave(tx, pending) : pending);
 }
