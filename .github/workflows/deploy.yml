@@ -274,8 +274,9 @@ jobs:
           install_args: bun gitleaks
           cache_key_prefix: mise-integrity-v1
           cache_save_post: true
-      - name: Install frozen integrity dependencies
-        run: bun install --frozen-lockfile --ignore-scripts --production --filter @libs/secrets-server-ts --filter @libs/runtime-shared-ts --filter @libs/infra-server-ts
+      - &install-workspace
+        name: Install frozen workspace dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
       - &inject-identity
         name: Inject public build identity
         env:
@@ -564,8 +565,8 @@ jobs:
           cache_key_prefix: mise-bun-v1
           cache_save_post: true
       - if: steps.order.outputs.superseded != 'true'
-        name: Install frozen data dependencies
-        run: bun install --frozen-lockfile --ignore-scripts --filter ./ --filter @libs/secrets-server-ts --filter @libs/runtime-server-ts --filter @libs/billing-server-ts --filter @libs/chess-puzzle-server-ts --filter @apps/product-api-ts
+        name: Install frozen workspace dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
       - if: steps.order.outputs.superseded != 'true'
         name: Inject public build identity
         env:
@@ -713,8 +714,7 @@ jobs:
           install_args: bun
           cache_key_prefix: mise-bun-v1
           cache_save_post: true
-      - name: Install frozen index dependencies
-        run: bun install --frozen-lockfile --ignore-scripts --filter ./ --filter @libs/secrets-server-ts --filter @libs/runtime-server-ts
+      - *install-workspace
       - *inject-identity
       - *materialize-identity
       - *reserve-production
