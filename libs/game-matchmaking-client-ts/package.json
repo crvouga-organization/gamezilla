@@ -62,6 +62,7 @@
   "devDependencies": {
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
+    "@pkgs/game-board-ui-client-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
     "@pkgs/sql-client-sqlite-root-server-ts": "workspace:*",
     "@pkgs/sync-engine-results-shared-ts": "workspace:*",

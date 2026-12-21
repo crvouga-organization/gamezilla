@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { PixelBox } from './types';
 
 export type UxControl = {
@@ -10,7 +11,6 @@ export type UxControl = {
   readonly explained: boolean;
   readonly repeated: boolean;
   readonly board: boolean;
-  /** In the bar that stays put, where a way back may repeat one in the page. */
   readonly chrome: boolean;
   readonly truncated: boolean;
   readonly iconOnly: boolean;
@@ -33,12 +33,10 @@ export type UxState = {
   readonly actions: number;
 };
 
-/** What a person can see and do on one screen, measured from its rendered page. */
 export type UxStructure = {
   readonly viewport: { readonly width: number; readonly height: number };
   readonly dialog: boolean;
   readonly screen: boolean;
-  /** The dialog has a name of its own, drawn or not (WCAG 4.1.2). */
   readonly named: boolean;
   readonly headings: readonly {
     readonly level: number;
@@ -76,7 +74,6 @@ export type UxFinding = {
   readonly weight: number;
 };
 
-/** The published guideline each rule measures. A rule without one does not belong here. */
 export const UX_RULE_BASIS: Readonly<Record<UxRule, string>> = {
   'competing-primary-actions':
     'Material 3 Buttons and Apple HIG Buttons: one prominent action per view',
@@ -100,7 +97,6 @@ export const UX_RULE_BASIS: Readonly<Record<UxRule, string>> = {
   'small-touch-target': 'WCAG 2.5.5: touch targets are at least 44 by 44',
 };
 
-/** Rules that fail a check. A rule joins once no screen breaks it. */
 export const UX_GATED_RULES: ReadonlySet<UxRule> = new Set([
   'competing-primary-actions',
   'heading-level-skipped',
@@ -114,7 +110,6 @@ const TOUCH_TOLERANCE = 0.5;
 const MAX_LINE_CHARACTERS = 90;
 const MAX_TYPE_STYLES = 8;
 const MAX_CHOICES = 12;
-/** A longer label is somebody's own words, and those may have to be cut. */
 const MAX_OWN_LABEL = 32;
 const NEAR_MISS_MIN = 1.5;
 const NEAR_MISS_MAX = 6;
@@ -146,23 +141,33 @@ function actionFindings(page: UxStructure): UxFinding[] {
       detail: `"${first.name}" starts at ${Math.round(first.rect.y)}px of a ${page.viewport.height}px screen`,
       weight: 4,
     });
-  for (const control of page.controls) {
-    if (control.truncated && control.name.length <= MAX_OWN_LABEL)
-      out.push({
-        rule: 'action-label-truncated',
-        target: control.target,
-        detail: `"${control.name}" is cut short`,
-        weight: 6,
-      });
-    if (control.primary && control.disabled && !control.explained)
-      out.push({
-        rule: 'disabled-without-reason',
-        target: control.target,
-        detail: `"${control.name}" is unavailable without a reason beside it`,
-        weight: 3,
-      });
-  }
-  return out;
+  return [...out, ...labelFindings(page), ...reasonFindings(page)];
+}
+
+function labelFindings(page: UxStructure): UxFinding[] {
+  return page.controls
+    .filter(
+      (control) => control.truncated && control.name.length <= MAX_OWN_LABEL
+    )
+    .map((control) => ({
+      rule: 'action-label-truncated',
+      target: control.target,
+      detail: `"${control.name}" is cut short`,
+      weight: 6,
+    }));
+}
+
+function reasonFindings(page: UxStructure): UxFinding[] {
+  return page.controls
+    .filter(
+      (control) => control.primary && control.disabled && !control.explained
+    )
+    .map((control) => ({
+      rule: 'disabled-without-reason',
+      target: control.target,
+      detail: `"${control.name}" is unavailable without a reason beside it`,
+      weight: 3,
+    }));
 }
 
 function choiceFindings(page: UxStructure): UxFinding[] {
@@ -172,7 +177,6 @@ function choiceFindings(page: UxStructure): UxFinding[] {
   );
   const seen = new Map<string, number>();
   for (const control of own) {
-    // A dialog closes with its X and with its button (WAI-ARIA APG, Dialog).
     if (control.disabled || control.chrome || control.name === 'Close')
       continue;
     if (control.name === '') continue;
@@ -199,32 +203,39 @@ function choiceFindings(page: UxStructure): UxFinding[] {
   return out;
 }
 
-function headingFindings(page: UxStructure): UxFinding[] {
-  const out: UxFinding[] = [];
+function titleFindings(page: UxStructure): UxFinding[] {
   const [first] = page.headings;
-  if (!first && !page.named && (page.dialog || page.screen))
-    out.push({
+  if (first?.truncated)
+    return [
+      {
+        rule: 'title-truncated',
+        target: `h${first.level}`,
+        detail: `"${first.text}" is cut short`,
+        weight: 5,
+      },
+    ];
+  if (first || page.named || !(page.dialog || page.screen)) return [];
+  return [
+    {
       rule: 'screen-without-title',
       target: page.dialog ? 'dialog' : 'screen',
       detail: 'nothing names this place',
       weight: 6,
-    });
+    },
+  ];
+}
+
+function headingFindings(page: UxStructure): UxFinding[] {
+  const out = titleFindings(page);
   for (const [index, heading] of page.headings.entries()) {
     const before = page.headings[index - 1];
-    if (before && heading.level > before.level + 1)
-      out.push({
-        rule: 'heading-level-skipped',
-        target: `h${heading.level}`,
-        detail: `"${heading.text}" (h${heading.level}) follows "${before.text}" (h${before.level})`,
-        weight: 3,
-      });
-    if (heading.truncated && index === 0)
-      out.push({
-        rule: 'title-truncated',
-        target: `h${heading.level}`,
-        detail: `"${heading.text}" is cut short`,
-        weight: 5,
-      });
+    if (!before || heading.level <= before.level + 1) continue;
+    out.push({
+      rule: 'heading-level-skipped',
+      target: `h${heading.level}`,
+      detail: `"${heading.text}" (h${heading.level}) follows "${before.text}" (h${before.level})`,
+      weight: 3,
+    });
   }
   return out;
 }
@@ -309,7 +320,6 @@ function stateFindings(page: UxStructure): UxFinding[] {
     }));
 }
 
-/** Findings for one rendered screen, heaviest first. */
 export function evaluateUxStructure(page: UxStructure): readonly UxFinding[] {
   return [
     ...actionFindings(page),
@@ -322,12 +332,12 @@ export function evaluateUxStructure(page: UxStructure): readonly UxFinding[] {
   ].sort((a, b) => b.weight - a.weight);
 }
 
-/** Audit priority. Repeats of a rule count less, so one dense screen cannot hide the rest. */
 export function uxPriority(findings: readonly UxFinding[]): number {
   const seen = new Map<UxRule, number>();
   let total = 0;
   for (const finding of findings) {
     const count = (seen.get(finding.rule) ?? 0) + 1;
+    assert.positiveInteger(count, 'a finding counts itself');
     seen.set(finding.rule, count);
     total += finding.weight / count;
   }

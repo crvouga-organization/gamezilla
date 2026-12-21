@@ -7,12 +7,13 @@ import {
   type StoryGame,
   savedProgress,
 } from './game-home-how-to-play.example';
+import { GameHomeScreenView } from './game-home-screen-view';
 import { storyGame } from './game-menu-catalog.example';
 
 const meta = {
   id: 'screens-game-home-lessons',
   title: 'Screens/Space/Game home/Lessons',
-  component: GameHowToPlay,
+  component: GameHomeScreenView,
   parameters: {
     appRouter: true,
     catalogLesson: true,
@@ -37,11 +38,8 @@ function syllabus(progress: (game: StoryGame) => ClassroomProgress) {
   };
 }
 
-function openLesson(
-  gameId: string,
-  lessonId: string
-): NonNullable<Story['render']> {
-  return (_args, context) => (
+function openLesson(context: Loaded, gameId: string, lessonId: string) {
+  return (
     <GameHowToPlay
       game={storyGame(context.loaded, { id: gameId })}
       place={{ screen: 'lesson', id: lessonId }}
@@ -91,8 +89,9 @@ export const ResetProgressAsks: Story = {
     const page = await openCourseSettings(canvasElement);
     await userEvent.click(page.getByTestId('practice-reset-progress'));
     await expect(
-      await page.findByRole('heading', { name: 'Reset Quoridor progress?' })
+      await page.findByTestId('practice-reset-confirm')
     ).toBeVisible();
+    await expect(page.getByText('Reset Quoridor progress?')).toBeVisible();
   },
 };
 
@@ -117,7 +116,8 @@ async function openHowItWorks(canvasElement: HTMLElement) {
 
 /** How it works, opened mid-lesson: the lesson's aim and the rule behind it. */
 export const HowItWorks: Story = {
-  render: openLesson(games.quoridor, 'advance-your-pawn'),
+  render: (_args, context) =>
+    openLesson(context, games.quoridor, 'advance-your-pawn'),
   play: async ({ canvasElement }) => {
     await expect(await openHowItWorks(canvasElement)).toHaveTextContent(
       'How it works'
@@ -125,9 +125,23 @@ export const HowItWorks: Story = {
   },
 };
 
+/** The lesson is done: How it works now says what was learned. */
+export const WhatYouLearned: Story = {
+  render: (_args, context) =>
+    openLesson(context, games.quoridor, 'advance-your-pawn'),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('practice-board-action-e2'));
+    await page.findByTestId('practice-next');
+    const explanation = within(await openHowItWorks(canvasElement));
+    await expect(explanation.getByText('What you learned')).toBeVisible();
+    await expect(explanation.getByTestId('practice-takeaway')).toBeVisible();
+  },
+};
+
 /** A Quoridor route trial after one round: routes compared, the hint out, and Undo round on offer. */
 export const RouteTrial: Story = {
-  render: openLesson(games.quoridor, 'route-race'),
+  render: (_args, context) => openLesson(context, games.quoridor, 'route-race'),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -146,7 +160,7 @@ export const RouteTrial: Story = {
 
 /** The worked example of a route trial, one move at a time, with the way back to the trial. */
 export const RouteTrialExample: Story = {
-  render: openLesson(games.quoridor, 'route-race'),
+  render: (_args, context) => openLesson(context, games.quoridor, 'route-race'),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('practice-hint'));
@@ -161,7 +175,8 @@ export const RouteTrialExample: Story = {
 
 /** Pop Out defense: the lesson asks whether to drop a disc or pop one, with more defenses to practise. */
 export const PopOutDefense: Story = {
-  render: openLesson(games.connectFour, 'pop-out-defense'),
+  render: (_args, context) =>
+    openLesson(context, games.connectFour, 'pop-out-defense'),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('practice-board-pop'));
@@ -175,7 +190,8 @@ export const PopOutDefense: Story = {
 
 /** Extra practice: one defense of the series, its hint out, with the previous and next beside it. */
 export const DefenseSeries: Story = {
-  render: openLesson(games.connectFour, 'connect-five-gap'),
+  render: (_args, context) =>
+    openLesson(context, games.connectFour, 'connect-five-gap'),
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(await page.findByTestId('practice-series'));

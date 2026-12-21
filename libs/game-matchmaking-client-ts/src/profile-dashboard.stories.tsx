@@ -18,9 +18,17 @@ import {
 } from './profile-match-activity.example';
 import { ProfileMatchActivityView } from './profile-match-activity-view';
 import {
+  MatchActivityFallback,
+  MatchLeaderboardFallback,
+} from './profile-match-fallbacks';
+import {
   EmptyMatchLeaderboard,
   PopulatedMatchLeaderboard,
 } from './profile-match-leaderboard.example';
+import {
+  MatchActivityPlaceholder,
+  MatchLeaderboardSectionPlaceholder,
+} from './profile-match-placeholders';
 
 const meta = {
   id: 'screens-profile-dashboard',
@@ -35,7 +43,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 function Dashboard(props: {
-  readonly activity: ComponentProps<typeof ProfileMatchActivityView>;
+  readonly activity: JSX.Element;
   readonly identity: ComponentProps<typeof ProfileScreenView>['identity'];
   readonly friendCount: number;
   readonly playing: boolean;
@@ -51,12 +59,7 @@ function Dashboard(props: {
       friendsCount={<StoryFriendsCount count={props.friendCount} />}
       friendsActions={<StoryFriendsActions />}
       friendsPlaying={props.playing ? <StoryFriendsPlaying /> : undefined}
-      matchActivity={
-        <ProfileMatchActivityView
-          state={props.activity.state}
-          onRetry={props.activity.onRetry}
-        />
-      }
+      matchActivity={props.activity}
       leaderboard={props.leaderboard}
       onChangeAvatar={fn()}
       onEditProfile={fn()}
@@ -71,7 +74,7 @@ function Dashboard(props: {
 export const Populated: Story = {
   render: (args) => (
     <Dashboard
-      activity={args}
+      activity={<ProfileMatchActivityView {...args} />}
       identity={{
         ...STORY_IDENTITY,
         username: markWritten('username', 'mika'),
@@ -95,12 +98,37 @@ export const Populated: Story = {
   },
 };
 
+const loadingDashboard = (activity: JSX.Element, leaderboard: JSX.Element) => (
+  <Dashboard
+    activity={activity}
+    identity={STORY_IDENTITY}
+    friendCount={STORY_FRIEND_COUNT}
+    playing={false}
+    leaderboard={leaderboard}
+  />
+);
+
+/** The first open of a profile: the match sections hold their place while they download. */
+export const MatchSectionsOpening: Story = {
+  render: () =>
+    loadingDashboard(<MatchActivityFallback />, <MatchLeaderboardFallback />),
+};
+
+/** The sections are here; the results themselves are still being read. */
+export const MatchResultsArriving: Story = {
+  render: () =>
+    loadingDashboard(
+      <MatchActivityPlaceholder />,
+      <MatchLeaderboardSectionPlaceholder />
+    ),
+};
+
 /** A new player's empty match record keeps profile actions about them. */
 export const FirstVisit: Story = {
   args: { state: EMPTY_ACTIVITY },
   render: (args) => (
     <Dashboard
-      activity={args}
+      activity={<ProfileMatchActivityView {...args} />}
       identity={{
         ...STORY_IDENTITY,
         username: markWritten('username', 'crvouga'),

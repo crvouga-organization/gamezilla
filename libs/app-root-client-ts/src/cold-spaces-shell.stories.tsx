@@ -1,8 +1,4 @@
-import {
-  type FramePort,
-  useClock,
-  useTimers,
-} from '@pkgs/clock-client-ts/solid';
+import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -14,12 +10,11 @@ function ColdStart(
 ): JSX.Element {
   const clock = useClock();
   const timers = useTimers();
-  const frame: FramePort = createTimerAnimationFramePort(clock, timers);
   return (
     <ColdSpacesShell
       clock={clock}
       timers={timers}
-      frame={frame}
+      frame={createTimerAnimationFramePort(clock, timers)}
       onUsable={props.onUsable}
       onIntent={props.onIntent}
     />
@@ -29,12 +24,15 @@ function ColdStart(
 const meta = {
   id: 'screens-shell-cold-spaces',
   title: 'Screens/Shell/Cold spaces',
-  component: ColdStart,
+  component: ColdSpacesShell,
   parameters: { liveAudio: true },
   args: { onUsable: fn(), onIntent: fn() },
-} satisfies Meta<typeof ColdStart>;
+  render: (args) => (
+    <ColdStart onUsable={args.onUsable} onIntent={args.onIntent} />
+  ),
+} satisfies Meta<typeof ColdSpacesShell>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof ColdSpacesShell>;
 
 /** The first paint on `/`: usable at once, while the rest still loads. */
 export const Opening: Story = {

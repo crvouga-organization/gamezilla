@@ -48,7 +48,7 @@ Use `@pkgs/ui-semantic-client-ts` and [shared tokens](../pkgs/ui-root-shared-ts/
 
 Use `GameScreen` or `PuzzleScreen` with `GameBoardStage`. Fit both axes. Keep commands clear of cells and aim for 44 px targets. Pair colors with labels. Support keyboard play and announce turns once. Spectators can inspect without submitting.
 
-Add a production story per distinct state with behavior checks. `bun run storybook:states --build --path libs/<lib>` lists every element no story draws and must report none missing. `bun run storybook:triage --build --images` ranks screens by published UX guidelines in under three minutes, reuses unchanged screens, and writes `.cache/ux-triage/triage.json` worst first. Rules in `UX_GATED_RULES` fail Stage 1. Name each `Action` purpose; a view has one `primary`. Heading levels follow from placement. Run `bun run experience:coverage --policy full` with configured identity. Use `bun pkgs/ui-quality-harness-ts/scripts/experience.ts --help` for inventory, single-key replay and pinned comparisons. Inspect Screens in `bun run walkthrough review`.
+Add a production story per distinct state with behavior checks. `bun run storybook:states --build --path libs/<lib>` lists undrawn elements. `bun run storybook:triage --build` ranks screens worst first.. Run `bun run experience:coverage --policy full` with configured identity. Use `bun pkgs/ui-quality-harness-ts/scripts/experience.ts --help` for inventory, single-key replay and pinned comparisons. Inspect Screens in `bun run walkthrough review`.
 
 ## Validation and output
 

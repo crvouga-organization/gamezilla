@@ -4,7 +4,7 @@ import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
 import { CheckIcon, ChevronRightIcon } from '../icons';
-import { OutlineHeading } from '../outline-heading/index';
+import { OutlineHeading } from '../heading/index';
 import { useUiCue } from '../theme-context/index';
 import styles from './step-track.module.css';
 

@@ -1,3 +1,4 @@
+import { PlacedHeading } from '@pkgs/ui-root-client-ts/heading';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
@@ -34,7 +35,6 @@ import {
   peoplePolicy,
   portraitPolicy,
 } from './content-policy';
-import { PlacedHeading } from './placed-heading';
 
 const identities = {
   mention: { variant: 'body' },

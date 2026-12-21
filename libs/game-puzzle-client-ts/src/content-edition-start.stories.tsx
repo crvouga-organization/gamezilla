@@ -48,16 +48,23 @@ const PACK = shippedEdition('First counts').id;
 const meta = {
   id: 'screens-puzzle-packs-edition-start',
   title: 'Screens/Space/Puzzle packs/Edition start',
-  component: EditionStory,
+  component: ContentEditionScreen,
+  render: (args) => (
+    <EditionStory
+      revisionId={args.revisionId}
+      play={args.play}
+      onOpen={args.onOpen}
+    />
+  ),
   parameters: { appViewport: true, controls: { disable: true } },
   args: {
     revisionId: SHARED.revision.id,
     play: NOTHING_PLAYED,
     onOpen: fn(),
   },
-} satisfies Meta<typeof EditionStory>;
+} satisfies Meta<EditionStoryProps>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 /** Partway through someone's published puzzle: Continue leads, Start over is beside it. */
 export const ContinueOrStartOver: Story = {

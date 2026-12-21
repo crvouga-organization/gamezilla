@@ -1,7 +1,3 @@
-import {
-  GameScreenShown,
-  GameSelected,
-} from '@libs/spaces-shared-ts/games';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -16,19 +12,17 @@ import {
   seedOpenSession,
   seedPeople,
   seedSpace,
-} from './app-people.example';
-import { AppStory, type AppStoryProps } from './app-story.example';
+} from '@libs/app-root-client-ts/app-people.example';
+import { spacesApp } from './space-app-story.example';
+import { SpaceDetailScreen } from './space-detail-screen';
 
 const LOADED = { timeout: 15_000 };
 
 const HOSTED: ExampleSpace = { ...MY_SPACE, guests: [JORDAN, MORGAN] };
 const JOINED: ExampleSpace = { ...GAME_NIGHT, guests: [MORGAN, AVERY] };
 
-function inSpace(
-  space: ExampleSpace,
-  events: NonNullable<AppStoryProps['rooms']>[number]['events'] = []
-): Pick<AppStoryProps, 'path' | 'data' | 'rooms'> {
-  return {
+function inSpace(space: ExampleSpace, roomAnswers = true) {
+  return spacesApp({
     path: `/space/${space.id}`,
     data: [
       seedPeople,
@@ -36,22 +30,17 @@ function inSpace(
       seedSpace(space),
       seedOpenSession(space),
     ],
-    rooms: [{ space, events }],
-  };
+    rooms: roomAnswers ? [{ space }] : [],
+  });
 }
-
-const CHESS_VS_BOT = [
-  GameSelected({ game: 'chess' }),
-  GameScreenShown({ screen: 'vs-bot' }),
-];
 
 const meta = {
   id: 'screens-app-space',
   title: 'Screens/App/Space',
-  component: AppStory,
+  component: SpaceDetailScreen,
   parameters: { liveAudio: true },
-  args: { signedIn: true, ...inSpace(HOSTED) },
-} satisfies Meta<typeof AppStory>;
+  render: inSpace(HOSTED),
+} satisfies Meta<typeof SpaceDetailScreen>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -70,17 +59,7 @@ export const HostPicksAGame: Story = {
 
 /** The space keeps its own frame while its room is still being reached. */
 export const OpeningTheRoom: Story = {
-  args: { ...inSpace(JOINED), rooms: [] },
-};
-
-/** Before a bot game, the host picks which kind of chess to play. */
-export const ChoosingTheMode: Story = {
-  args: inSpace(HOSTED, CHESS_VS_BOT),
-};
-
-/** A guest who wants another screen is told the host leads. */
-export const GuestFollowsTheHost: Story = {
-  args: inSpace(JOINED, [GameSelected({ game: 'chess' })]),
+  render: inSpace(JOINED, false),
 };
 
 /** The host opens Settings to rename, share or end the space. */

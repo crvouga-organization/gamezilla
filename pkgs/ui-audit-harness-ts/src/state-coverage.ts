@@ -3,20 +3,16 @@ import { decodeMappings } from './executed-ranges';
 import type { RenderSite } from './render-sites';
 
 export type ExecutedChunk = {
-  /** Absolute path of the built chunk. */
   readonly path: string;
   readonly code: string;
   readonly map: { readonly mappings: string; readonly sources: string[] };
-  /** One byte per character of `code`; 1 where a story ran it. */
   readonly marks: Uint8Array;
 };
 
 export type UncatalogedSite = RenderSite & {
-  /** False when no story even imports the module. */
   readonly loaded: boolean;
 };
 
-/** Why a file that draws UI has no story of its own, by path. */
 export type StateExclusions = Readonly<Record<string, string>>;
 
 export type StateCoverage = {
@@ -24,7 +20,6 @@ export type StateCoverage = {
   readonly drawn: number;
   readonly missing: readonly UncatalogedSite[];
   readonly excluded: readonly UncatalogedSite[];
-  /** Exclusions whose file is gone or fully cataloged by now. */
   readonly staleExclusions: readonly string[];
 };
 
@@ -32,7 +27,6 @@ function at(site: { path: string; line: number; column: number }): string {
   return `${site.path}:${site.line}:${site.column}`;
 }
 
-/** Which places that draw UI did the stories reach? */
 export function stateCoverage(input: {
   readonly root: string;
   readonly sites: readonly RenderSite[];
@@ -49,8 +43,6 @@ export function stateCoverage(input: {
         posix.resolve(posix.dirname(chunk.path), source.replace(/\?.*$/, ''))
       )
     );
-    // The first mapping of a site is its createComponent call. Later ones are
-    // getters for its properties, which run on their own.
     const first = new Set<string>();
     for (const mapping of decodeMappings(chunk.map.mappings, chunk.code)) {
       const path = sources[mapping.source];

@@ -1,3 +1,4 @@
+import { PlacedHeading } from '@pkgs/ui-root-client-ts/heading';
 import { CodeBlock } from '@pkgs/ui-root-client-ts/code-block';
 import { Collapsible } from '@pkgs/ui-root-client-ts/collapsible';
 import { DisclosureCard } from '@pkgs/ui-root-client-ts/disclosure-card';
@@ -16,7 +17,6 @@ import {
   type Significance,
   significancePolicy,
 } from './content-policy';
-import { PlacedHeading } from './placed-heading';
 import type { Tracking } from './structure-policy';
 
 type ContentProps = {

@@ -15,7 +15,6 @@ type Chunk = {
 
 const digestOf = (text: string): string => Bun.SHA256.hash(text, 'hex');
 
-/** What went into a chunk. The bundler may order the same modules differently in each build. */
 function chunkSources(path: string, text: string): readonly string[] {
   if (!existsSync(`${path}.map`))
     return [digestOf(text.replace(CHUNK, '$1.$2'))];
@@ -36,10 +35,6 @@ function reach(chunks: ReadonlyMap<string, Chunk>, from: readonly string[]) {
   return reached;
 }
 
-/**
- * Names the exact source each story runs. A story whose own modules did not
- * change keeps its digest when another part of the product is rebuilt.
- */
 export function storyDigests(
   storybookDir: string
 ): ReadonlyMap<string, string> {
@@ -67,10 +62,10 @@ export function storyDigests(
     });
   }
   assert.positiveInteger(stories.size, 'the preview entry must import stories');
-  const page = readFileSync(join(storybookDir, 'iframe.html'), 'utf8').replace(
-    /<(?:script|link)\b[^>]*assets\/[^>]*>/g,
-    ''
-  );
+  const page = readFileSync(join(storybookDir, 'iframe.html'), 'utf8')
+    .split('<')
+    .filter((tag) => !/^(?:script|link)\b[^>]*assets\//.test(tag))
+    .join('<');
   const digests = new Map<string, string>();
   for (const [story, chunk] of stories) {
     const sources = new Set(

@@ -83,7 +83,6 @@ export async function buildAuditTreeInitScript(): Promise<string> {
   return output.text();
 }
 
-export { resolveChromeBinary } from './chrome';
 export { startStaticStorybook } from './static-storybook';
 export async function launchPinnedBrowser(
   overridePath?: string
@@ -434,16 +433,18 @@ export type CapturedStoryFrame = {
   readonly screenshotMs: number;
 };
 
-function runStructureInPage(page: Page): Promise<UxStructure> {
-  return page.evaluate(() => {
+function runStructureInPage(
+  page: Page,
+  viewport: UxStructure['viewport']
+): Promise<UxStructure> {
+  return page.evaluate((size) => {
     const collect: unknown = Reflect.get(window, '__uiQualityStructure__');
     if (typeof collect !== 'function')
       throw new Error('This page was opened without the audit script');
-    return collect();
-  });
+    return collect(size);
+  }, viewport);
 }
 
-/** A phone has a coarse pointer and scrollbars that take no room from the page. */
 async function emulateTouch(
   cdp: CDPSession | null,
   phone: boolean
@@ -470,7 +471,6 @@ async function prepareCapture(options: CaptureStoryOptions): Promise<void> {
   }
 }
 
-/** Renders a story and waits for its play function, without measuring it. */
 export async function showStory(options: CaptureStoryOptions): Promise<void> {
   await prepareCapture(options);
   await loadStoryIntoHandle(options);
@@ -501,7 +501,10 @@ export async function captureStoryFrame(
     buildStage1DomProbeScript(width, height)
   );
   const a11yFailures = await runAuditTreeInPage(handle.page);
-  const structure = await runStructureInPage(handle.page);
+  const structure = await runStructureInPage(handle.page, {
+    width,
+    height,
+  });
   const domMs = now() - tDom;
   const tGeom = now();
   const geometry = await collectGeometryInPage(handle.page);

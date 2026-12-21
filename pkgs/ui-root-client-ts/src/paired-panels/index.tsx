@@ -1,7 +1,7 @@
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { OutlineHeading } from '../outline-heading/index';
+import { OutlineHeading } from '../heading/index';
 import { createScreenSlot } from '../screen-slot';
 import { SegmentedControl } from '../segmented-control/index';
 import styles from './paired-panels.module.css';

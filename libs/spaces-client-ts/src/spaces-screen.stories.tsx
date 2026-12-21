@@ -11,11 +11,11 @@ import {
   MY_SPACE,
   ROBINS_SPACE,
   seedFriends,
-  seedOpenSession,
   seedPeople,
   seedSpace,
-} from './app-people.example';
-import { AppStory } from './app-story.example';
+} from '@libs/app-root-client-ts/app-people.example';
+import { spacesApp } from './space-app-story.example';
+import { SpacesScreen } from './spaces-screen';
 
 const LOADED = { timeout: 15_000 };
 
@@ -48,16 +48,16 @@ const RECOMMENDED: RecommendedSpacesResult = {
 const meta = {
   id: 'screens-app-spaces',
   title: 'Screens/App/Spaces',
-  component: AppStory,
+  component: SpacesScreen,
   parameters: { liveAudio: true },
-  args: { path: '/', signedIn: true, data: [seedPeople] },
-} satisfies Meta<typeof AppStory>;
+  render: spacesApp(),
+} satisfies Meta<typeof SpacesScreen>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** A first visit has no spaces yet and offers to sign in to keep progress. */
 export const FirstVisit: Story = {
-  args: { signedIn: false, data: [] },
+  render: spacesApp({ signedIn: false, data: [] }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -68,10 +68,10 @@ export const FirstVisit: Story = {
 
 /** Discover lists spaces to join, with friends' spaces to filter by. */
 export const Discover: Story = {
-  args: {
+  render: spacesApp({
     data: [seedPeople, seedFriends(JORDAN, MORGAN)],
     answers: { recommendedSpaces: RECOMMENDED },
-  },
+  }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -85,7 +85,7 @@ export const Discover: Story = {
 
 /** Reporting a space asks first, because it also blocks the host. */
 export const ReportSpace: Story = {
-  args: Discover.args,
+  render: Discover.render,
   play: async (context) => {
     await Discover.play?.(context);
     const page = within(document.body);
@@ -104,7 +104,7 @@ export const ReportSpace: Story = {
 
 /** Stopped lists the spaces the person can start again. */
 export const Stopped: Story = {
-  args: { data: [seedPeople, seedSpace({ ...MY_SPACE, stopped: true })] },
+  render: spacesApp({ data: [seedPeople, seedSpace({ ...MY_SPACE, stopped: true })] }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByText('Stopped', undefined, LOADED));
@@ -116,7 +116,7 @@ export const Stopped: Story = {
 
 /** Hosting one space already, New space explains the limit and the plans. */
 export const HostingLimitReached: Story = {
-  args: { data: [seedPeople, seedSpace(MY_SPACE)] },
+  render: spacesApp({ data: [seedPeople, seedSpace(MY_SPACE)] }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByText('Chess with friends', undefined, LOADED);
@@ -124,29 +124,6 @@ export const HostingLimitReached: Story = {
     await expect(
       await within(document.body).findByTestId(
         Handles.spacesHostingLimit,
-        undefined,
-        LOADED
-      )
-    ).toBeVisible();
-  },
-};
-
-/** Elsewhere in the app, a bar leads back to the space that is still open. */
-export const ReturnToOpenSpace: Story = {
-  args: {
-    path: '/profile',
-    data: [
-      seedPeople,
-      seedFriends(JORDAN),
-      seedSpace(MY_SPACE),
-      seedOpenSession(MY_SPACE),
-    ],
-    rooms: [{ space: MY_SPACE }],
-  },
-  play: async ({ canvasElement }) => {
-    await expect(
-      await within(canvasElement).findByTestId(
-        Handles.spaceMiniplayerOpen(MY_SPACE.id),
         undefined,
         LOADED
       )

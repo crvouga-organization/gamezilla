@@ -68,8 +68,10 @@ function movesOf(
   };
 }
 
+type GameViewData = Pick<MultiplayerData, 'game' | 'myId' | 'execution'>;
+
 type GameViewDeps = {
-  readonly data: MultiplayerData;
+  readonly data: GameViewData;
   readonly view: OwnBoard;
   readonly rules: ReturnType<typeof useTurnGames>;
   readonly presentation: ReturnType<typeof useGamePresentation>;
@@ -83,7 +85,7 @@ function offerVotes(status: MultiplayerOfferStatus) {
 
 function commandsOf(
   game: MultiplayerGame,
-  data: MultiplayerData,
+  data: GameViewData,
   hasTurns: boolean
 ): Pick<
   MultiplayerGameView,
@@ -179,7 +181,7 @@ function gameViewOf(
 }
 
 export function useMultiplayerGameView(
-  data: MultiplayerData,
+  data: GameViewData,
   view: OwnBoard
 ): Accessor<MultiplayerGameView | null> {
   const rules = useTurnGames();

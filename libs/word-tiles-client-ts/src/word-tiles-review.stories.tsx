@@ -324,10 +324,11 @@ const SETTLED_TABLE = {
 
 async function openScoringPlays(canvasElement: HTMLElement) {
   const page = within(canvasElement.ownerDocument.body);
+  await userEvent.click(await page.findByTestId('game-result-close'));
   await userEvent.click(
     await page.findByTestId('game-session-board-review-scoring')
   );
-  return within(await page.findByRole('dialog'));
+  return within(await page.findByRole('dialog', { name: 'Scoring plays' }));
 }
 
 /** Scoring plays: the best play first, how its points add up, and the board without it. */

@@ -27,16 +27,17 @@ function PlayStory(props: PlayStoryProps) {
 const meta = {
   id: 'screens-puzzles-in-a-space',
   title: 'Screens/Space/Puzzles/In a space',
-  component: PlayStory,
+  component: PuzzlePlayScreen,
+  render: (args) => <PlayStory role={args.role} state={args.state} />,
   parameters: {
     appRouter: true,
     appViewport: true,
     controls: { disable: true },
   },
   args: { role: 'host' },
-} satisfies Meta<typeof PlayStory>;
+} satisfies Meta<PlayStoryProps>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 /** The host about to start: today's puzzle, a sprint or survival, or the feed. */
 export const HostSetup: Story = {

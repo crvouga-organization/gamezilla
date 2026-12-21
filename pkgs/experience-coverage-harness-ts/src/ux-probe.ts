@@ -5,8 +5,6 @@ import type {
   UxText,
 } from '@pkgs/ui-quality-shared-ts/ux-structure';
 
-// Bundled into every audited page by buildAuditTreeInitScript, so it may only
-// import types.
 
 const BOARD =
   '[data-game-board-stage], [data-component="ChessBoard"], [data-board-theme], canvas, [role="grid"], [data-component="PuzzleBoard"]';
@@ -20,6 +18,7 @@ const CONTROLS =
 const COLUMN_EDGES =
   '[data-component="ScreenColumn"] > * > *, [data-component="ScreenColumn"] section, [data-component="ScreenColumn"] h2, [data-component="ScreenColumn"] h3';
 const MAX_TEXTS = 400;
+const MAX_TEXT_NODES = 100_000;
 
 function squash(text: string | null): string {
   return (text ?? '').replace(/\s+/g, ' ').trim();
@@ -62,7 +61,6 @@ function cut(el: Element): boolean {
   });
 }
 
-/** Where a finger can land: a label, or a pseudo-element drawn past the edge. */
 function hitArea(el: Element) {
   const label = el.closest('label');
   if (label) return rectOf(label);
@@ -125,7 +123,8 @@ function textOf(node: Node): UxText | null {
 function textsIn(root: Element): UxText[] {
   const out: UxText[] = [];
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode() && out.length < MAX_TEXTS) {
+  for (let at = 0; at < MAX_TEXT_NODES && out.length < MAX_TEXTS; at++) {
+    if (!walker.nextNode()) break;
     const text = textOf(walker.currentNode);
     if (text) out.push(text);
   }
@@ -142,8 +141,9 @@ function edgesOf(columns: readonly Element[]): UxStructure['edges'] {
   return [...edges].map(([left, target]) => ({ left, target }));
 }
 
-/** The structure a person perceives: of the dialog on top, or else the screen. */
-export function collectUxStructure(): UxStructure {
+export function collectUxStructure(
+  viewport: UxStructure['viewport']
+): UxStructure {
   const modal = [
     ...document.querySelectorAll('[aria-modal="true"], dialog[open]'),
   ]
@@ -157,11 +157,10 @@ export function collectUxStructure(): UxStructure {
     target: describe(el),
     kind:
       el.getAttribute('data-component') === 'ErrorState' ? 'error' : 'empty',
-    // A dialog keeps its actions in a footer beside the state.
     actions: (modal ?? el).querySelectorAll('button, a[href]').length,
   });
   return {
-    viewport: { width: innerWidth, height: innerHeight },
+    viewport,
     dialog: modal !== undefined,
     screen: root.querySelector('[data-screen]') !== null,
     named: modal?.hasAttribute('aria-label') === true,

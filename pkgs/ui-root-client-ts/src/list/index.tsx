@@ -5,7 +5,7 @@ import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, For, children as resolveChildren, Show } from 'solid-js';
 import styles from '../../timeline.module.css';
 import type { IconComponent } from '../create-icon/index';
-import { OutlineHeading } from '../outline-heading/index';
+import { OutlineHeading } from '../heading/index';
 import { useUiCue } from '../theme-context/index';
 
 export type ListProps = {

@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem process environment clock
+// @io-wall-ok filesystem process clock
 import {
   copyFileSync,
   existsSync,
@@ -14,7 +14,6 @@ import {
   captureStoryFrame,
   closeWorkerPage,
   ensureFreshPage,
-  launchPinnedBrowser,
   openWorkerPage,
   startStaticStorybook,
 } from '@pkgs/experience-coverage-harness-ts/browser-pool';
@@ -28,13 +27,17 @@ import {
   collectScenarios,
   storyCatalog,
 } from '@pkgs/experience-coverage-harness-ts/story-catalog';
-import { storyDigests } from '@pkgs/experience-coverage-harness-ts/story-digest';
 import {
   evaluateUxStructure,
   type UxFinding,
   uxPriority,
 } from '@pkgs/ui-quality-shared-ts/ux-structure';
-import { buildChecksStorybook, CHECKS_STORYBOOK } from './checks-storybook';
+import { storyDigests } from '../src/story-digest';
+import {
+  buildChecksStorybook,
+  CHECKS_STORYBOOK,
+  launchChecksBrowser,
+} from './checks-storybook';
 
 const root = resolve(import.meta.dirname, '../../..');
 const { values } = parseArgs({
@@ -72,7 +75,7 @@ again. Reads: triage.json, worst first.
   process.exit(0);
 }
 
-export type TriageRow = {
+type TriageRow = {
   readonly key: string;
   readonly storyId: string;
   readonly title: string;
@@ -132,9 +135,7 @@ const checker = Bun.SHA256.hash(
     .join('\n'),
   'hex'
 );
-let reused = 0;
 
-/** The same code, checked by the same rules at the same size, gives the same result. */
 function cachePath(state: ScreenScenarioSpec): string | undefined {
   const story = digests.get(importPaths.get(state.storyId) ?? '');
   if (story === undefined) return undefined;
@@ -150,14 +151,12 @@ function recall(state: ScreenScenarioSpec): TriageRow | undefined {
   if (values.images && !existsSync(`${path}.png`)) return undefined;
   if (values.images)
     copyFileSync(`${path}.png`, join(out, 'images', `${state.key}.png`));
-  reused++;
   return JSON.parse(readFileSync(`${path}.json`, 'utf8'));
 }
 
 const script = await buildAuditTreeInitScript();
 const server = startStaticStorybook(directory);
 const rows: TriageRow[] = [];
-let cursor = 0;
 
 async function inspect(
   state: ScreenScenarioSpec,
@@ -199,28 +198,31 @@ for (const state of scenarios) {
   if (row) rows.push(row);
   else pending.push(state);
 }
+const reused = rows.length;
+const queue = pending.values();
 
-async function worker() {
-  const browser = await launchPinnedBrowser(process.env['BUN_CHROME_PATH']);
+function failedRow(state: ScreenScenarioSpec, error: unknown): TriageRow {
+  return {
+    key: state.key,
+    storyId: state.storyId,
+    title: state.title,
+    priority: 100,
+    findings: [],
+    violations: [],
+    error: Bun.stripANSI(String(error)).slice(0, 300),
+  };
+}
+
+async function worker(): Promise<void> {
+  const browser = await launchChecksBrowser();
   let handle = await openWorkerPage(browser, script);
   try {
-    for (;;) {
-      const state = pending[cursor++];
-      if (!state) return;
+    for (const state of queue) {
       handle = await ensureFreshPage(browser, handle, script);
       try {
         rows.push(await inspect(state, handle));
       } catch (error) {
-        const reason = Bun.stripANSI(String(error)).slice(0, 300);
-        rows.push({
-          key: state.key,
-          storyId: state.storyId,
-          title: state.title,
-          priority: 100,
-          findings: [],
-          violations: [],
-          error: reason,
-        });
+        rows.push(failedRow(state, error));
         handle = await ensureFreshPage(browser, handle, script, true);
       }
     }

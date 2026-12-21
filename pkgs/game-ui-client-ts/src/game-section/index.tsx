@@ -1,4 +1,4 @@
-import { OutlineHeading } from '@pkgs/ui-root-client-ts/outline-heading';
+import { OutlineHeading } from '@pkgs/ui-root-client-ts/heading';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';

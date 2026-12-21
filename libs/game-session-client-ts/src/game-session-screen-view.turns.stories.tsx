@@ -243,42 +243,59 @@ const ARRANGING: FramePlaySetup = {
   manyPlayers: false,
 };
 
-function inSetup(playSetup: FramePlaySetup, placed: number): Story {
-  return {
-    args: { playSetup, record: record([]) },
-    render: (args) => (
-      <FrameStory
-        session={args}
-        changes={{
-          get setupBoard() {
-            return <StorySetupBoard placed={placed} locked={playSetup.ready} />;
-          },
-        }}
-      />
-    ),
-  };
-}
-
 /** Arranging a private setup before the first move; it is not complete yet. */
-export const PrivateSetup: Story = inSetup(ARRANGING, 4);
+export const PrivateSetup: Story = {
+  args: { playSetup: ARRANGING, record: record([]) },
+  render: (args) => (
+    <FrameStory
+      session={args}
+      changes={{
+        get setupBoard() {
+          return <StorySetupBoard placed={4} locked={false} />;
+        },
+      }}
+    />
+  ),
+};
 
 /** The private setup is complete and ready to confirm. */
-export const PrivateSetupComplete: Story = inSetup(
-  { ...ARRANGING, complete: true },
-  7
-);
+export const PrivateSetupComplete: Story = {
+  args: { playSetup: { ...ARRANGING, complete: true }, record: record([]) },
+  render: (args) => (
+    <FrameStory
+      session={args}
+      changes={{
+        get setupBoard() {
+          return <StorySetupBoard placed={7} locked={false} />;
+        },
+      }}
+    />
+  ),
+};
 
 /** The viewer confirmed their setup, which is locked while the other player arranges. */
-export const PrivateSetupWaiting: Story = inSetup(
-  {
-    ...ARRANGING,
-    choosing: false,
-    complete: true,
-    ready: true,
-    locked: true,
+export const PrivateSetupWaiting: Story = {
+  args: {
+    playSetup: {
+      ...ARRANGING,
+      choosing: false,
+      complete: true,
+      ready: true,
+      locked: true,
+    },
+    record: record([]),
   },
-  7
-);
+  render: (args) => (
+    <FrameStory
+      session={args}
+      changes={{
+        get setupBoard() {
+          return <StorySetupBoard placed={7} locked={true} />;
+        },
+      }}
+    />
+  ),
+};
 
 /** A person watching while both players arrange their setups in private. */
 export const PrivateSetupWatched: Story = {

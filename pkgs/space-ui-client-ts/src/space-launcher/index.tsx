@@ -3,7 +3,7 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { UserPlusIcon } from '@pkgs/ui-root-client-ts/icons';
-import { OutlineHeading } from '@pkgs/ui-root-client-ts/outline-heading';
+import { OutlineHeading } from '@pkgs/ui-root-client-ts/heading';
 import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
 import { createScrollStop } from '@pkgs/ui-root-client-ts/scroll-frame';
 import { Spinner } from '@pkgs/ui-root-client-ts/spinner';

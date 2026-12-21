@@ -58,13 +58,13 @@ export const ReplayMoves: Story = {
 /** The shot comparison dialog: hit rate, sunk ships and the last round for both fleets. */
 export const ShotComparison: Story = {
   play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('game-result-close'));
     await userEvent.click(
-      await within(canvasElement).findByTestId(
-        'game-session-board-review-shots'
-      )
+      await page.findByTestId('game-session-board-review-shots')
     );
     const dialog = within(
-      await within(canvasElement.ownerDocument.body).findByRole('dialog')
+      await page.findByRole('dialog', { name: 'Shot comparison' })
     );
     await expect(dialog.getByText(/Blue fleet · \d+% hit rate/)).toBeVisible();
     await expect(dialog.getByText(/sank the Destroyer/)).toBeVisible();

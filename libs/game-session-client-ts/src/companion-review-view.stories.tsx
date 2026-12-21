@@ -8,10 +8,12 @@ import {
   savedLine,
   WideBoardAnalysisStory,
 } from './companion-analysis-story.example';
+import { CompanionReviewPanel } from './companion-review-view';
 
 const meta = {
   id: 'screens-history-review',
   title: 'Screens/Space/History/Companion review',
+  component: CompanionReviewPanel,
   render: (args) => <AnalysisStory args={args} />,
   tags: ['autodocs'],
   parameters: {
@@ -30,7 +32,7 @@ const meta = {
   },
 } satisfies Meta<AnalysisStoryArgs>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 const pageOf = (canvasElement: HTMLElement) =>
   within(canvasElement.ownerDocument.body);

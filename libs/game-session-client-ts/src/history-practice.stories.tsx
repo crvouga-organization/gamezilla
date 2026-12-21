@@ -8,6 +8,7 @@ import {
   type PracticeStoryArgs,
   savedLine,
 } from './companion-analysis-story.example';
+import { PracticeButton } from './history-practice';
 
 const first = savedLine(['5', '4'], { practice: { white: DUE } });
 const second = {
@@ -20,6 +21,7 @@ const later = savedLine(['5', '4'], { practice: { white: DUE_LATER } });
 const meta = {
   id: 'screens-history-practice',
   title: 'Screens/Space/History/Practice',
+  component: PracticeButton,
   render: (args) => <PracticeStory args={args} />,
   tags: ['autodocs'],
   parameters: {
@@ -29,7 +31,7 @@ const meta = {
   args: { entries: [[first], [second]], storage: 'ready' },
 } satisfies Meta<PracticeStoryArgs>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 const pageOf = (canvasElement: HTMLElement) =>
   within(canvasElement.ownerDocument.body);

@@ -1,28 +1,29 @@
-// @io-wall-ok filesystem process environment clock
+// @io-wall-ok filesystem process clock
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
   closeWorkerPage,
-  launchPinnedBrowser,
   openWorkerPage,
   showStory,
   startStaticStorybook,
+  type WorkerPageHandle,
 } from '@pkgs/experience-coverage-harness-ts/browser-pool';
-import {
-  type CoveredFunction,
-  markExecuted,
-} from '@pkgs/experience-coverage-harness-ts/executed-ranges';
 import { storyIframeUrl } from '@pkgs/experience-coverage-harness-ts/manifest';
-import { renderSites } from '@pkgs/experience-coverage-harness-ts/render-sites';
-import { stateCoverage } from '@pkgs/experience-coverage-harness-ts/state-coverage';
 import {
   collectScenarios,
   storyCatalog,
 } from '@pkgs/experience-coverage-harness-ts/story-catalog';
-import { buildChecksStorybook, CHECKS_STORYBOOK } from './checks-storybook';
-import { STATE_EXCLUSIONS } from './state-exclusions';
+import { type CoveredFunction, markExecuted } from '../src/executed-ranges';
+import { renderSites } from '../src/render-sites';
+import { stateCoverage } from '../src/state-coverage';
+import { STATE_EXCLUSIONS } from '../src/state-exclusions';
+import {
+  buildChecksStorybook,
+  CHECKS_STORYBOOK,
+  launchChecksBrowser,
+} from './checks-storybook';
 
 const root = resolve(import.meta.dirname, '../../..');
 const { values } = parseArgs({
@@ -86,58 +87,91 @@ const started = performance.now();
 const server = startStaticStorybook(directory);
 const executed = new Map<string, Uint8Array>();
 const failures: string[] = [];
-let cursor = 0;
 
 function record(url: string, functions: readonly CoveredFunction[]) {
   const file = new URL(url).pathname.slice(1);
   const path = join(directory, file);
   if (!existsSync(`${path}.map`)) return;
-  let marks = executed.get(file);
-  if (!marks) {
-    marks = new Uint8Array(readFileSync(path, 'utf8').length);
-    executed.set(file, marks);
-  }
+  const marks =
+    executed.get(file) ?? new Uint8Array(readFileSync(path, 'utf8').length);
+  executed.set(file, marks);
   markExecuted(marks, functions);
 }
 
-async function worker() {
-  const browser = await launchPinnedBrowser(process.env['BUN_CHROME_PATH']);
+type Browser = Awaited<ReturnType<typeof launchChecksBrowser>>;
+type Scenario = (typeof scenarios)[number];
+
+function sessionOf(handle: WorkerPageHandle) {
+  if (!handle.cdp) throw new Error('State coverage needs a Chrome session');
+  return handle.cdp;
+}
+
+async function openCoveredPage(browser: Browser): Promise<WorkerPageHandle> {
+  const handle = await openWorkerPage(browser, '');
+  const session = sessionOf(handle);
+  await session.send('Profiler.enable');
+  await session.send('Profiler.startPreciseCoverage', {
+    callCount: true,
+    detailed: true,
+  });
+  return handle;
+}
+
+async function collect(handle: WorkerPageHandle): Promise<void> {
+  const { result } = await sessionOf(handle).send(
+    'Profiler.takePreciseCoverage'
+  );
+  for (const { url, functions } of result)
+    if (url.startsWith(server.baseUrl)) record(url, functions);
+}
+
+async function finish(handle: WorkerPageHandle): Promise<void> {
+  await collect(handle);
+  await closeWorkerPage(handle);
+}
+
+async function shows(
+  handle: WorkerPageHandle,
+  state: Scenario
+): Promise<boolean> {
+  if (handle.visited.has(state.storyId)) await collect(handle);
   try {
-    while (cursor < scenarios.length) {
-      const handle = await openWorkerPage(browser, '');
-      const { cdp } = handle;
-      if (!cdp) throw new Error('State coverage needs a Chrome session');
-      await cdp.send('Profiler.enable');
-      await cdp.send('Profiler.startPreciseCoverage', {
-        callCount: true,
-        detailed: true,
-      });
-      const collect = async () => {
-        const { result } = await cdp.send('Profiler.takePreciseCoverage');
-        for (const { url, functions } of result)
-          if (url.startsWith(server.baseUrl)) record(url, functions);
-      };
-      for (let done = 0; done < STORIES_PER_PAGE; done++) {
-        const state = scenarios[cursor++];
-        if (!state) break;
-        if (cursor % 500 === 0)
-          process.stderr.write(`${cursor}/${scenarios.length}\n`);
-        if (handle.visited.has(state.storyId)) await collect();
-        try {
-          await showStory({
-            ...state,
-            handle,
-            url: storyIframeUrl(server.baseUrl, state),
-            now: () => performance.now(),
-          });
-        } catch (error) {
-          failures.push(`${state.key}: ${String(error).slice(0, 200)}`);
-          break;
-        }
-      }
-      await collect();
-      await closeWorkerPage(handle);
-    }
+    await showStory({
+      ...state,
+      handle,
+      url: storyIframeUrl(server.baseUrl, state),
+      now: () => performance.now(),
+    });
+    return true;
+  } catch (error) {
+    failures.push(`${state.key}: ${String(error).slice(0, 200)}`);
+    return false;
+  }
+}
+
+async function coverBatch(
+  browser: Browser,
+  batch: readonly Scenario[]
+): Promise<void> {
+  let handle = await openCoveredPage(browser);
+  for (const state of batch) {
+    if (await shows(handle, state)) continue;
+    await finish(handle);
+    handle = await openCoveredPage(browser);
+  }
+  await finish(handle);
+}
+
+const batches = Array.from(
+  { length: Math.ceil(scenarios.length / STORIES_PER_PAGE) },
+  (_, at) =>
+    scenarios.slice(at * STORIES_PER_PAGE, (at + 1) * STORIES_PER_PAGE)
+).values();
+
+async function worker(): Promise<void> {
+  const browser = await launchChecksBrowser();
+  try {
+    for (const batch of batches) await coverBatch(browser, batch);
   } finally {
     await browser.close();
   }

@@ -1,5 +1,3 @@
-import { LOADED_GAME_PLUGINS } from '@libs/runtime-shared-ts/game-plugins-loader';
-import type { CreateRoomTransport } from '@libs/spaces-client-ts/room-transport-factory';
 import { composeSpaceRoomModule } from '@libs/spaces-shared-ts/load-game-plugins';
 import {
   SpaceHostObserved,
@@ -22,11 +20,17 @@ import {
   WIRE_VERSION,
 } from '@pkgs/room-root-shared-ts/wire';
 import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
-import type { ExampleSpace } from './app-people.example';
+import type { CreateRoomTransport } from './room-transport-factory';
+
+type RoomMember = { readonly id: string; readonly username: string };
 
 /** A space whose room is running, and what the host already did in it. */
 export type ExampleRoom = {
-  readonly space: ExampleSpace;
+  readonly space: {
+    readonly id: string;
+    readonly host: RoomMember;
+    readonly guests: readonly RoomMember[];
+  };
   readonly events?: readonly Message[] | undefined;
 };
 
@@ -38,7 +42,7 @@ type RoomPorts = {
 
 function openExampleRoom(room: ExampleRoom, ports: RoomPorts): LoopbackRoomHost {
   const { space } = room;
-  const module = composeSpaceRoomModule(LOADED_GAME_PLUGINS.games, {
+  const module = composeSpaceRoomModule([], {
     now: ports.clock.now,
     random: ports.random,
     authority: true,

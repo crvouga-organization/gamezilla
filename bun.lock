@@ -1840,6 +1840,7 @@
       "devDependencies": {
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
+        "@pkgs/game-board-ui-client-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
         "@pkgs/sql-client-sqlite-root-server-ts": "workspace:*",
         "@pkgs/sync-engine-results-shared-ts": "workspace:*",
@@ -4058,19 +4059,27 @@
         "@libs/app-root-shared-ts": "workspace:*",
         "@libs/auth-client-ts": "workspace:*",
         "@libs/auth-shared-ts": "workspace:*",
+        "@libs/friends-shared-ts": "workspace:*",
         "@libs/moderation-shared-ts": "workspace:*",
+        "@libs/profile-shared-ts": "workspace:*",
         "@libs/runtime-shared-ts": "workspace:*",
+        "@libs/spaces-shared-ts": "workspace:*",
         "@libs/sub-shared-ts": "workspace:*",
         "@libs/test-ids-shared-ts": "workspace:*",
         "@pkgs/auth-inhouse-client-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
+        "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/design-system-client-ts": "workspace:*",
+        "@pkgs/device-shared-ts": "workspace:*",
         "@pkgs/game-sensory-client-ts": "workspace:*",
         "@pkgs/harness-root-shared-ts": "workspace:*",
         "@pkgs/kv-root-shared-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
+        "@pkgs/message-shared-ts": "workspace:*",
         "@pkgs/pubsub-root-shared-ts": "workspace:*",
+        "@pkgs/room-adapter-memory-shared-ts": "workspace:*",
+        "@pkgs/room-root-shared-ts": "workspace:*",
         "@pkgs/secure-storage-root-shared-ts": "workspace:*",
         "@pkgs/sql-client-root-shared-ts": "workspace:*",
         "@pkgs/sql-client-sqlite-root-shared-ts": "workspace:*",
@@ -8814,6 +8823,21 @@
         "typescript": "catalog:",
       },
     },
+    "pkgs/ui-audit-harness-ts": {
+      "name": "@pkgs/ui-audit-harness-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/async-root-shared-ts": "workspace:*",
+      },
+      "devDependencies": {
+        "@pkgs/experience-coverage-harness-ts": "workspace:*",
+        "@pkgs/ui-quality-shared-ts": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "pkgs/ui-catalog-client-ts": {
       "name": "@pkgs/ui-catalog-client-ts",
       "version": "0.0.0",
@@ -10903,6 +10927,8 @@
     "@pkgs/turn-game-client-ts": ["@pkgs/turn-game-client-ts@workspace:pkgs/turn-game-client-ts"],
 
     "@pkgs/turn-game-shared-ts": ["@pkgs/turn-game-shared-ts@workspace:pkgs/turn-game-shared-ts"],
+
+    "@pkgs/ui-audit-harness-ts": ["@pkgs/ui-audit-harness-ts@workspace:pkgs/ui-audit-harness-ts"],
 
     "@pkgs/ui-catalog-client-ts": ["@pkgs/ui-catalog-client-ts@workspace:pkgs/ui-catalog-client-ts"],
 

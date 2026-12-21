@@ -12,7 +12,6 @@ export function Screen() {
 `;
 const code = 'function Screen(){return helper()?a(Empty):b(Local)}';
 
-/** One mapping: generated column of a(Empty) to the source's `<Empty`. */
 const map = { mappings: 'kCAGoB', sources: ['../src/screen.tsx'] };
 
 function coverage(ran: boolean, exclusions = {}) {

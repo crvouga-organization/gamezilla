@@ -1,3 +1,4 @@
+import { PROFILE_CLIENT } from '@libs/profile-client-ts/sub-client';
 import { defineSubClient } from '@libs/sub-client-ts/client';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import {
@@ -8,8 +9,8 @@ import type { JSX } from '@solidjs/web';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { seedPeople } from './app-people.example';
-import { AppStory } from './app-story.example';
-import { APP_SUB_CLIENTS } from './app-sub-clients';
+import { AppStory, type AppStoryProps } from './app-story.example';
+import { ProductApp } from './product-app';
 
 const LOADED = { timeout: 15_000 };
 
@@ -22,18 +23,30 @@ const WITH_BROKEN_SCREEN = [
     name: 'broken-screen',
     routes: [{ path: '/broken', component: BrokenScreen }],
   }),
-  ...APP_SUB_CLIENTS,
+  PROFILE_CLIENT,
 ];
+
+function signedInAt(app: Partial<AppStoryProps>): () => JSX.Element {
+  return () => (
+    <AppStory
+      path="/more"
+      signedIn
+      data={[seedPeople]}
+      subs={[PROFILE_CLIENT]}
+      {...app}
+    />
+  );
+}
 
 const meta = {
   id: 'screens-app-shell',
   title: 'Screens/App/Shell',
-  component: AppStory,
+  component: ProductApp,
   parameters: { liveAudio: true },
-  args: { path: '/more', signedIn: true, data: [seedPeople] },
-} satisfies Meta<typeof AppStory>;
+  render: signedInAt({}),
+} satisfies Meta<typeof ProductApp>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof ProductApp>;
 
 /** Settings, in the shell the whole product shares. */
 export const Settings: Story = {
@@ -46,23 +59,23 @@ export const Settings: Story = {
 
 /** Edit profile opens over the profile tab, with every part to change. */
 export const EditProfile: Story = {
-  args: { path: '/profile/edit' },
+  render: signedInAt({ path: '/profile/edit' }),
 };
 
 /** A page that is not a tab, such as the privacy policy, in the same shell. */
 export const PrivacyPolicy: Story = {
-  args: { path: '/privacy' },
+  render: signedInAt({ path: '/privacy' }),
 };
 
 /** The data saved on this device could not be opened. */
 export const SavedDataFailed: Story = {
-  args: {
+  render: signedInAt({
     path: '/',
     env: () => ({
       openSqlClient: () =>
         Promise.reject(new Error('SQLITE_CORRUPT: disk image is malformed')),
     }),
-  },
+  }),
   play: async ({ canvasElement }) => {
     await expect(
       await within(canvasElement).findByText(
@@ -76,7 +89,7 @@ export const SavedDataFailed: Story = {
 
 /** A screen crashed, and the person can try again or leave it. */
 export const ScreenCrashed: Story = {
-  args: { path: '/broken', subs: WITH_BROKEN_SCREEN },
+  render: signedInAt({ path: '/broken', subs: WITH_BROKEN_SCREEN }),
   play: async ({ canvasElement }) => {
     await expect(
       await within(canvasElement).findByRole(
@@ -90,10 +103,10 @@ export const ScreenCrashed: Story = {
 
 /** The device is offline: the shell says so, and Connection explains it. */
 export const DeviceOffline: Story = {
-  args: {
+  render: signedInAt({
     path: '/more/troubleshooting',
     env: () => ({ network: createInMemoryNetworkStatePort(networkStateNone()) }),
-  },
+  }),
   play: async ({ canvasElement }) => {
     await expect(
       await within(canvasElement).findByText(
@@ -107,7 +120,7 @@ export const DeviceOffline: Story = {
 
 /** The command palette finds any screen or task by name. */
 export const CommandPalette: Story = {
-  args: { host: { manageShortcutScope: true } },
+  render: signedInAt({ host: { manageShortcutScope: true } }),
   play: async (context) => {
     await Settings.play?.(context);
     await userEvent.keyboard('{Control>}k{/Control}');
@@ -123,7 +136,7 @@ export const CommandPalette: Story = {
 
 /** The performance monitor floats over any screen until it is hidden. */
 export const PerformanceMonitor: Story = {
-  args: CommandPalette.args,
+  render: CommandPalette.render,
   play: async (context) => {
     await CommandPalette.play?.(context);
     const page = within(document.body);

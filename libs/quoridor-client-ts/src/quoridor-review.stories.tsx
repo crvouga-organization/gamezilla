@@ -62,16 +62,24 @@ function finished(actions: string): Pick<Story, 'args' | 'parameters'> {
   };
 }
 
+async function openReview(
+  canvasElement: HTMLElement,
+  review: { readonly testId: string; readonly name: string }
+) {
+  const page = within(canvasElement.ownerDocument.body);
+  await userEvent.click(await page.findByTestId('game-result-close'));
+  await userEvent.click(await page.findByTestId(review.testId));
+  return within(await page.findByRole('dialog', { name: review.name }));
+}
+
 /** Retry missed moves after a loss: the turn that let South win, solved by the wall that stops it. */
 export const RetryMissedMoves: Story = {
   ...finished(NORTH_MISSED_THE_WALL),
   play: async ({ canvasElement }) => {
-    await userEvent.click(
-      await within(canvasElement).findByTestId('game-session-board-tactics')
-    );
-    const dialog = within(
-      await within(canvasElement.ownerDocument.body).findByRole('dialog')
-    );
+    const dialog = await openReview(canvasElement, {
+      testId: 'game-session-board-tactics',
+      name: 'Retry missed moves',
+    });
     await expect(dialog.getByText(/After the recorded move/)).toBeVisible();
     await userEvent.click(
       dialog.getByRole('button', { name: 'Show one solution' })
@@ -87,14 +95,10 @@ export const RetryMissedMoves: Story = {
 export const WallDetours: Story = {
   ...finished(SOUTH_WALLED_THEN_WON),
   play: async ({ canvasElement }) => {
-    await userEvent.click(
-      await within(canvasElement).findByTestId(
-        'game-session-board-review-walls'
-      )
-    );
-    const dialog = within(
-      await within(canvasElement.ownerDocument.body).findByRole('dialog')
-    );
+    const dialog = await openReview(canvasElement, {
+      testId: 'game-session-board-review-walls',
+      name: 'Walls that lengthened routes',
+    });
     await expect(dialog.getByText(/After wall/)).toBeVisible();
     await userEvent.click(dialog.getByRole('button', { name: 'Show before' }));
     await expect(dialog.getByText(/Before wall/)).toBeVisible();

@@ -6,7 +6,10 @@ import {
   type StoryObj,
 } from 'storybook-solidjs-vite';
 import { POPULATED_LEADERBOARD } from './profile-match-leaderboard.example';
-import { ProfileMatchLeaderboardView } from './profile-match-leaderboard-view';
+import {
+  type MatchLeaderboardState,
+  ProfileMatchLeaderboardView,
+} from './profile-match-leaderboard-view';
 
 const onProfile = createJSXDecorator((Story) => (
   <Region purpose="inspection">
@@ -96,6 +99,71 @@ export const PerGame: Story = {
     await expect(canvas.getByTestId('profile-standing-mika')).toHaveTextContent(
       'You'
     );
+  },
+};
+
+const RUNNERS_UP: MatchLeaderboardState = {
+  kind: 'ready',
+  notice: null,
+  values: {
+    total: 24,
+    entries: [
+      { person: 'juniper', rank: 1, wins: 9, games: 14 },
+      { person: 'sasha', rank: 2, wins: 7, games: 11 },
+      { person: 'avery', rank: 3, wins: 6, games: 12 },
+      { person: 'theo', rank: 4, wins: 4, games: 9 },
+      { person: 'mika', rank: 5, wins: 2, games: 8 },
+    ],
+    games: [
+      {
+        id: 'game-a',
+        name: 'Chess',
+        speeds: ['bullet', 'blitz', 'daily'],
+        entries: [
+          { person: 'juniper', rank: 1, wins: 5, games: 6 },
+          { person: 'mika', rank: 2, wins: 2, games: 6 },
+        ],
+      },
+    ],
+  },
+};
+
+/** Fifth of twenty-four: one press goes from the leaders to the person's own place. */
+export const FindMyPlace: Story = {
+  args: { state: RUNNERS_UP },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Find my place' })
+    );
+    await expect(
+      await canvas.findByTestId('profile-standing-mika')
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Show leaders' })
+    ).toBeVisible();
+  },
+};
+
+/** A game played at several speeds: a speed picker narrows its standings. */
+export const PerSpeed: Story = {
+  args: {
+    state: RUNNERS_UP,
+    readSpeed: () => () => ({
+      kind: 'ready',
+      notice: null,
+      values: {
+        entries: [
+          { person: 'mika', rank: 1, wins: 2, games: 3 },
+          { person: 'juniper', rank: 2, wins: 1, games: 3 },
+        ],
+      },
+    }),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('profile-leaderboard-speed')
+    ).toBeVisible();
   },
 };
 

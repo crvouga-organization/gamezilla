@@ -1,6 +1,6 @@
 import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import { appExampleEnv } from '@libs/runtime-client-ts/app-env.example';
-import { createHarnessServerFetch } from '@libs/runtime-client-ts/app-server.example';
+import { appExampleEnv } from '@libs/app-root-client-ts/app-env.example';
+import { createHarnessServerFetch } from '@libs/app-root-client-ts/app-server.example';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
 

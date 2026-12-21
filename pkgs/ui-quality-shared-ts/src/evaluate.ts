@@ -46,7 +46,6 @@ function collectA11yViolations(capture: ScreenCapture): Violation[] {
   }));
 }
 
-/** Rules every screen already meets. Only these fail a check; the rest rank screens for review. */
 function collectStructureViolations(capture: ScreenCapture): Violation[] {
   if (!capture.title.startsWith('Screens/')) return [];
   return evaluateUxStructure(capture.structure)

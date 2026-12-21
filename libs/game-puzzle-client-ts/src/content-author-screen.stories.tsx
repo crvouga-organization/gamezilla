@@ -103,7 +103,15 @@ const PACK_ARGS = {
 const meta = {
   id: 'screens-puzzle-packs-builder-session',
   title: 'Screens/Space/Puzzle packs/Builder session',
-  component: AuthorStory,
+  component: ContentAuthorScreen,
+  render: (args) => (
+    <AuthorStory
+      documentId={args.documentId}
+      content={args.content}
+      place={args.place}
+      onOpen={args.onOpen}
+    />
+  ),
   parameters: { appViewport: true, controls: { disable: true } },
   args: {
     documentId: 'my-count',
@@ -114,9 +122,9 @@ const meta = {
     place: { screen: 'board' },
     onOpen: fn(),
   },
-} satisfies Meta<typeof AuthorStory>;
+} satisfies Meta<AuthorStoryProps>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 /** The author changed the target: the edit is kept, and Undo can take it back. */
 export const EditedBoard: Story = {

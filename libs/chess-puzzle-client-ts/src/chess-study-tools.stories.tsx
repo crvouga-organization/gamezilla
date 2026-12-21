@@ -3,6 +3,7 @@ import { withScreenFrame } from '@libs/game-puzzle-client-ts/puzzle-screen-story
 import { expect } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { withChessPuzzleBoardContext } from './chess-puzzle-story.example';
+import { ChessStudy } from './chess-study';
 import {
   fullStudyKv,
   STORY_REPERTOIRE,
@@ -36,7 +37,7 @@ const CHESS960_GAME = `[Variant "Chess960"]
 const meta = {
   id: 'screens-games-chess-study-tools',
   title: 'Screens/Space/Boards/Chess/Study tools',
-  component: StoryStudy,
+  component: ChessStudy,
   decorators: [withScreenFrame, withChessPuzzleBoardContext],
   render: () => <StoryStudy kv={studyKv(STORY_REPERTOIRE)} position={START} />,
   parameters: { appRouter: true, controls: { disable: true } },

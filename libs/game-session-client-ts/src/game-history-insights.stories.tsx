@@ -1,6 +1,9 @@
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import type { HistoryData } from './game-history-screen-view';
+import {
+  GameHistoryScreenView,
+  type HistoryData,
+} from './game-history-screen-view';
 import {
   HistoryStory,
   RIVAL_NAMES,
@@ -10,6 +13,7 @@ import {
 const meta = {
   id: 'screens-history-insights',
   title: 'Screens/Space/History/Results and moves',
+  component: GameHistoryScreenView,
   render: (args) => <HistoryStory history={args} />,
   tags: ['autodocs'],
   parameters: {
@@ -25,7 +29,7 @@ const meta = {
   },
 } satisfies Meta<HistoryData>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 const press = async (canvasElement: HTMLElement, testId: string) =>
   userEvent.click(await within(canvasElement).findByTestId(testId));

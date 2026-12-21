@@ -37,12 +37,20 @@ function SprintStory(props: SprintStoryProps) {
 const meta = {
   id: 'screens-puzzles-sprint',
   title: 'Screens/Space/Puzzles/Sprint',
-  component: SprintStory,
+  component: PuzzleSprint,
+  render: (args) => (
+    <SprintStory
+      mode={args.mode}
+      tables={args.tables}
+      kv={args.kv}
+      onExit={args.onExit}
+    />
+  ),
   parameters: { appViewport: true, controls: { disable: true } },
   args: { mode: 'timed', tables: trainingTables(), onExit: fn() },
-} satisfies Meta<typeof SprintStory>;
+} satisfies Meta<SprintStoryProps>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 type Page = { readonly press: (name: string | RegExp) => Promise<void> };
 

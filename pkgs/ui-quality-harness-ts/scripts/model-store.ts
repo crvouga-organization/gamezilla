@@ -102,7 +102,6 @@ async function downloadFile(
   const dir = mkdtempSync(join(dirname(destination), '.download-'));
   const tmpPath = join(dir, 'bytes');
   try {
-    // Bun.write(path, response) spins without writing for a body this large.
     const file = Bun.file(tmpPath).writer();
     for await (const chunk of response.body) {
       file.write(chunk);

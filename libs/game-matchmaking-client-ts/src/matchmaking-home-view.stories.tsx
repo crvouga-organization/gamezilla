@@ -1,4 +1,5 @@
 import { GameSetupModeContext } from '@libs/spaces-client-ts/game-setup-mode';
+import { JORDAN } from '@libs/spaces-client-ts/spaces-story.example';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -11,6 +12,7 @@ import {
   storyArgs,
 } from './matchmaking-screen-view.example';
 import { MatchmakingStartExample } from './matchmaking-start.example';
+import { MatchProviders } from './multiplayer-match.example';
 
 const meta = {
   id: 'screens-matchmaking-home',
@@ -84,15 +86,43 @@ export const ReturnToGameSession: Story = {
   },
 };
 
-/** An unfinished matched game: the way back to it in place of seeking. */
+/** An unfinished matched game: who waits, and the way back in place of seeking. */
 export const ReturnToMatchedGame: Story = {
+  render: (args) => <MatchProviders>{renderStory()(args)}</MatchProviders>,
   args: {
     ...TIMED,
     returnTo: {
       kind: 'matched',
-      gameId: 'story-game',
-      href: '/games/story-game',
+      gameId: games.connectFour,
+      href: '/games/connect-four',
       daily: null,
+      live: {
+        game: 'Connect Four',
+        playerId: JORDAN.id,
+        myTurn: true,
+        timeControl: '5+0',
+      },
+    },
+    onReturn: fn(),
+  },
+};
+
+/** An unfinished daily game: the last move, and that the opponent is to play. */
+export const ReturnToDailyGame: Story = {
+  render: (args) => <MatchProviders>{renderStory()(args)}</MatchProviders>,
+  args: {
+    ...TIMED,
+    returnTo: {
+      kind: 'matched',
+      gameId: games.connectFour,
+      href: '/games/connect-four',
+      daily: {
+        game: 'Connect Four',
+        playerId: JORDAN.id,
+        myTurn: false,
+        lastMove: 'Column 4',
+        figures: null,
+      },
     },
     onReturn: fn(),
   },
@@ -168,6 +198,41 @@ export const LongContent: Story = {
   },
 };
 
+/** A first few rated games: the rating wears a “?” and says when it goes. */
+export const RatingNotSettled: Story = {
+  args: { ratings: [{ pool: 'game', rating: 1534, games: 4 }] },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId(
+        'multiplayer-rating-game-settles'
+      )
+    ).toBeVisible();
+  },
+};
+
+/** Back from a finished game: its record is one press away. */
+export const LastGameRecord: Story = {
+  args: { ...TIMED, onReview: fn() },
+  play: async ({ args, canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByTestId('multiplayer-review-last')
+    );
+    await expect(args.onReview).toHaveBeenCalled();
+  },
+};
+
+/** What a search does, opened from the setup. */
+export const HowItWorks: Story = {
+  args: TIMED,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: /How it works/ })
+    );
+    await expect(await canvas.findByText('Every match is rated')).toBeVisible();
+  },
+};
+
 /** Choosing a time control, then finding an opponent at it. */
 export const ChooseTimeControl: Story = {
   args: TIMED,
@@ -206,7 +271,12 @@ export const KingOfTheHill: Story = {
   args: {
     title: 'Quoridor: King of the Hill',
     goal: 'Reach the central hill first. Walls slow the others down.',
-    find: { players: 4, timed: true, timeControl: '5+0' },
+    find: {
+      players: 4,
+      timed: true,
+      timeControl: '5+0',
+      modeName: 'King of the Hill',
+    },
     ratings: SPEED_RATINGS,
   },
   render: (args) => (

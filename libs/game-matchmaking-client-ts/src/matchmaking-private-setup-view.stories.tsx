@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';
 import {
@@ -68,5 +68,46 @@ export const OpenCommands: Story = {
       await canvas.findByTestId('multiplayer-open-commands')
     );
     await expect(await canvas.findByTestId('multiplayer-abort')).toBeVisible();
+  },
+};
+
+async function openMenu(canvasElement: HTMLElement) {
+  const page = within(canvasElement.ownerDocument.body);
+  await userEvent.click(await page.findByTestId('multiplayer-open-commands'));
+  return page;
+}
+
+/** A draw offer on its way from the menu: the row shows it going and cannot be pressed twice. */
+export const SendingDrawOffer: Story = {
+  args: {
+    commands: {
+      ...storyArgs().commands,
+      offerDraw: fn(() => new Promise<void>(() => undefined)),
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    const page = await openMenu(canvasElement);
+    await userEvent.click(await page.findByTestId('multiplayer-offer-draw'));
+    await expect(args.commands.offerDraw).toHaveBeenCalled();
+    await expect(await page.findByLabelText('Sending')).toBeVisible();
+  },
+};
+
+/** The menu after a draw was offered: the offer waits for the opponent's answer. */
+export const DrawOfferWaiting: Story = {
+  args: {
+    game: {
+      ...STORY_GAME,
+      leave: 'abort',
+      flip: null,
+      moves: null,
+      draw: 'offered',
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const page = await openMenu(canvasElement);
+    await expect(
+      await page.findByTestId('multiplayer-draw-offered-row')
+    ).toHaveTextContent('Waiting for your opponent to answer.');
   },
 };

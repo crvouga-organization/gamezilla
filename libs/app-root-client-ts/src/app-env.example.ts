@@ -1,5 +1,5 @@
 import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
-import { createInMemoryClientPorts } from '@libs/app-root-client-ts/in-memory-client-ports';
+import { createInMemoryClientPorts } from './in-memory-client-ports';
 import {
   createAppBearerTokenStore,
   createSecureStoreAuthClientStorage,
