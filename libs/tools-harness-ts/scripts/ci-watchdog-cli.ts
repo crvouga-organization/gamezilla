@@ -25,6 +25,7 @@ import {
 } from './ci-watchdog';
 import { isQueuedBehind, isRunnerStall } from './ci-watchdog-stall';
 import { dispatchOverdueHealth } from './health-catch-up';
+import { retryPromotion } from './promotion-retry';
 
 function printLine(text: string): void {
   process.stdout.write(`${text}\n`);
@@ -348,6 +349,34 @@ function checkedOutWorkflows(): ReadonlySet<string> {
   return new Set(result.stdout.split('\0').filter(Boolean));
 }
 
+function recoverPromotion(reports: string[], repo: string, nowMs: number) {
+  const event = process.env['GITHUB_EVENT_NAME'];
+  const scheduled = event === 'schedule';
+  const requested =
+    event === 'workflow_dispatch' &&
+    process.env['RECOVER_PROMOTION'] === 'true';
+  if (
+    process.env['GITHUB_REF'] !== 'refs/heads/main' ||
+    !(scheduled || requested)
+  )
+    return true;
+  try {
+    const retry = retryPromotion({
+      gh: ghCommand,
+      repo,
+      nowMs,
+      head: process.env['GITHUB_SHA'] ?? '',
+    });
+    if (retry) reports.push(retry);
+    return true;
+  } catch {
+    reports.push(
+      'Promotion recovery could not be confirmed. No repeat write attempted.'
+    );
+    return false;
+  }
+}
+
 function main(): number {
   const repo = process.env['GITHUB_REPOSITORY'];
   if (repo === undefined || repo === '')
@@ -364,14 +393,18 @@ function main(): number {
     nowSeconds: Math.floor(nowMs / 1000),
   });
   const sweeping = process.argv.includes('--sweep');
-  const report = sweeping
-    ? result.report
-    : `${result.report}\n\n${dispatchOverdueHealth({ gh: ghCommand, repo, nowMs })}`;
+  const reports = [result.report];
+  let failed = result.failed && !sweeping;
+  if (!sweeping) {
+    reports.push(dispatchOverdueHealth({ gh: ghCommand, repo, nowMs }));
+    if (!failed) failed = !recoverPromotion(reports, repo, nowMs);
+  }
+  const report = reports.join('\n\n');
   printLine(report);
   const summary = process.env['GITHUB_STEP_SUMMARY'];
   if (summary !== undefined && summary !== '')
     appendFileSync(summary, `${report}\n`);
-  return result.failed && !sweeping ? 1 : 0;
+  return failed ? 1 : 0;
 }
 
 if (import.meta.main) {
