@@ -272,7 +272,7 @@ function PackUnavailable(props: {
           scope="section"
           title={t`This pack has not reached this device`}
           body={t`Return to puzzles, reconnect and open it again. Your progress stays saved.`}
-          secondary={{
+          next={{
             label: t`Return to puzzles`,
             onClick: () => onReturn()(),
           }}

@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
   face,
@@ -169,7 +169,7 @@ export const Empty: Story = { args: { entries: [] } };
 
 /**
  * Showing only people while none are online: the empty state names the
- * filter and how to see the Synthetic Users who are.
+ * filter and offers "Show everyone" as its next step.
  */
 export const NoPeopleOnline: Story = {
   args: { filter: 'people', entries: SYNTHETIC_ONLY },
@@ -177,6 +177,23 @@ export const NoPeopleOnline: Story = {
     const canvas = within(canvasElement);
     const empty = await canvas.findByText('No people are online now');
     await expect(empty).toBeVisible();
+    await expect(
+      await canvas.findByRole('button', { name: 'Show everyone' })
+    ).toBeVisible();
+  },
+};
+
+/** "Show everyone" from the empty people filter brings the Synthetic Users back. */
+export const NoPeopleOnlineShowEveryone: Story = {
+  args: { filter: 'people', entries: SYNTHETIC_ONLY },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Show everyone' })
+    );
+    await waitFor(() =>
+      expect(canvas.queryByText('No people are online now')).toBeNull()
+    );
   },
 };
 

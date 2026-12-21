@@ -121,6 +121,11 @@ function registerSuccessDialog(): void {
     ).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Stop space?' })).toBeNull();
     expect(success).toHaveTextContent('Everyone is out.');
+    expect(success.querySelector('.textHeading')).toBeNull();
+    expect(success.querySelector('.textBody')).toHaveTextContent(
+      'Everyone is out.'
+    );
+    expect(success.parentElement?.style.height).toBe('');
     const outcomeDialog = mustQuery(
       '[data-component="MutationModal"][data-phase="success"]'
     );
@@ -378,6 +383,29 @@ function registerPhoneLayout(): void {
   });
 }
 
+function registerErrorBody(): void {
+  test('a failure says what the caller wrote instead of the error text', async () => {
+    renderUi(() => (
+      <SurfaceStackProvider>
+        <MutationModal
+          visible
+          onClose={() => {}}
+          title="Remove?"
+          submitLabel="Remove"
+          operation={() => Promise.reject(new Error('Forbidden'))}
+          successTitle="Removed"
+          errorTitle="Could not remove them"
+          errorBody="Only the host can remove people."
+        />
+      </SurfaceStackProvider>
+    ));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Only the host can remove people.');
+    expect(alert).not.toHaveTextContent('Forbidden');
+  });
+}
+
 function registerSurfaceClose(): void {
   test('re-exports the shared lifecycle and resolves surface close per phase', () => {
     expect(typeof useMutationLifecycle).toBe('function');
@@ -399,6 +427,7 @@ describe('MutationModal', () => {
   registerQuickAnswers();
   registerOutcomeDialogs();
   registerErrorRetry();
+  registerErrorBody();
   registerChildrenSlot();
   registerPhoneLayout();
   registerSurfaceClose();

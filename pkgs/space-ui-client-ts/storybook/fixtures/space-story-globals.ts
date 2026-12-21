@@ -58,7 +58,7 @@ export const SPACE_STORY_PLAY_FIXTURE: Readonly<
 };
 
 export type SpaceStoryBarAction = {
-  readonly name: string;
+  readonly name: string | RegExp;
   readonly enabled: boolean;
 };
 
@@ -68,8 +68,8 @@ export function spaceStoryBarActions(
   const host = viewpoint.seat === 'host';
   const held = viewpoint.following;
   return [
-    { name: 'People in this space', enabled: true },
-    ...(host ? [{ name: 'Space settings', enabled: !held }] : []),
+    { name: /^People in this space/, enabled: true },
+    ...(host ? [{ name: /space settings$/i, enabled: !held }] : []),
     { name: 'Minimize space', enabled: true },
     host
       ? { name: 'Stop space', enabled: !held }

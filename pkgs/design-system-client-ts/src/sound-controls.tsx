@@ -212,7 +212,7 @@ export function SoundPreferenceRows(
   return (
     <>
       <MenuRow
-        title={t`Sound effects`}
+        title={t`Sound`}
         iconTone="info"
         leading={
           <Show when={prefs.muted()} fallback={<Volume2Icon />}>
@@ -223,7 +223,7 @@ export function SoundPreferenceRows(
           <Switch
             value={!prefs.muted()}
             onValueChange={(on) => prefs.setMuted(!on)}
-            aria-label={t`Sound effects`}
+            aria-label={t`Sound`}
             dataSet={{ testid: 'sound-effects-switch', ...props.switchDataSet }}
           />
         }

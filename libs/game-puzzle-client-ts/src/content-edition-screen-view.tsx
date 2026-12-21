@@ -148,7 +148,7 @@ function UnavailableEdition(props: { onReturn: () => void }): JSX.Element {
       scope="page"
       title={t`This has not reached this device`}
       body={t`Return to puzzles, reconnect and open it again. What you already started stays saved.`}
-      secondary={{
+      next={{
         label: t`Return to puzzles`,
         onClick: () => props.onReturn(),
       }}

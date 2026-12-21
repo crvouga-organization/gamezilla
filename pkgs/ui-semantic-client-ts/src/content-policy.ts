@@ -268,7 +268,9 @@ export function alertPolicy(
   const layout = getLayoutMode(viewport ?? 'desktop');
   const reserve = scope === 'initial-blocker' && layout === 'compact';
   return {
-    inline: scope === 'prerequisite' && viewport === 'mobile',
+    inline:
+      (scope === 'prerequisite' && viewport === 'mobile') ||
+      (scope === 'page' && lifetime === 'condition' && layout === 'wide'),
     placement: reserve ? 'top' : placement[scope],
     persistent: lifetime === 'condition',
     reserve,

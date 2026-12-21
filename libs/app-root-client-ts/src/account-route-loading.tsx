@@ -27,7 +27,7 @@ function AccountRouteLoading(props: AccountRouteLoadingProps): JSX.Element {
   };
   return (
     <Directory route={props.screenId} trail={trail()}>
-      <Loading scope="page" caption={props.caption} />
+      <Loading scope="page" awaiting="list" caption={props.caption} />
     </Directory>
   );
 }

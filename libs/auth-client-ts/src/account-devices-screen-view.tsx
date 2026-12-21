@@ -158,7 +158,11 @@ function DevicesPlaceholder(props: {
         <DevicesSignInPrompt onSignIn={props.account.onSignIn} />
       </Match>
       <Match when={props.account.status === 'loading'}>
-        <Loading scope="page" caption={<Trans>Loading your devices…</Trans>} />
+        <Loading
+          scope="page"
+          awaiting="list"
+          caption={<Trans>Loading your devices…</Trans>}
+        />
       </Match>
     </Switch>
   );

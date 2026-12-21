@@ -221,6 +221,7 @@ import {
   Columns2Icon,
   CopyIcon,
   EllipsisIcon,
+  FlagIcon,
   LockIcon,
   LogInIcon,
   LogOutIcon,
@@ -377,7 +378,7 @@ export function optionPolicy(
   const [icon, group] = tasks[option.task];
   return {
     id: identifier(option),
-    icon,
+    icon: option.task === 'block' && option.reportReason ? FlagIcon : icon,
     label: option.label,
     onClick: option.run,
     disabled: option.disabled,

@@ -190,7 +190,7 @@ function FriendsListPlaceholder(
       fallback={<FriendsEmptyState onFindFriends={props.onFindFriends} />}
     >
       <Match when={props.status === 'loading'}>
-        <Loading scope="page" />
+        <Loading scope="page" awaiting="list" />
       </Match>
       <Match when={props.status === 'failed'}>
         <Failure

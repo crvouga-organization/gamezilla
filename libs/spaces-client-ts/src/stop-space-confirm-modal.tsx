@@ -38,7 +38,8 @@ export function StopSpaceConfirmModal(
       message={
         <Trans>
           Everyone in it leaves and the space stops. It stays under Stopped
-          spaces, but nobody can join it again.
+          spaces, but nobody can join it again. To step away and keep it going,
+          minimize it instead.
         </Trans>
       }
       submitLabel={<Trans>Stop space</Trans>}

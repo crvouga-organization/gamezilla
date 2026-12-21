@@ -32,7 +32,7 @@ export const PreferencesChanged: Story = {
   args: { offline: true, connectivity: 'offline' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const target = await canvas.findByRole('switch', { name: 'Sound effects' });
+    const target = await canvas.findByRole('switch', { name: 'Sound' });
     await userEvent.click(target);
     await expect(target).toHaveAttribute('aria-checked', 'false');
   },
@@ -111,11 +111,11 @@ export const WorkOffline: Story = {
   },
 };
 
-/** Sound effects change on the settings page. */
+/** Sound changes on the settings page. */
 export const MuteSound: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const target = await canvas.findByRole('switch', { name: 'Sound effects' });
+    const target = await canvas.findByRole('switch', { name: 'Sound' });
     await userEvent.click(target);
     await expect(target).toHaveAttribute('aria-checked', 'false');
     await expect(canvas.queryByRole('slider', { name: 'Volume' })).toBeNull();
@@ -157,7 +157,7 @@ export const SoundKinds: Story = {
 export const NoVolumeWhileMuted: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const target = await canvas.findByRole('switch', { name: 'Sound effects' });
+    const target = await canvas.findByRole('switch', { name: 'Sound' });
     await userEvent.click(target);
     await expect(canvas.queryByRole('slider', { name: 'Volume' })).toBeNull();
   },

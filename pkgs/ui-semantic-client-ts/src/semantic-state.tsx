@@ -1,5 +1,7 @@
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { ActionNotice } from '@pkgs/ui-root-client-ts/action-notice';
+import { useOptionalRouter } from '@pkgs/ui-root-client-ts/app-router';
 import type { IconProps } from '@pkgs/ui-root-client-ts/create-icon';
 import {
   EmptyState,
@@ -9,7 +11,8 @@ import {
 import {
   ErrorState,
   type ErrorStateProps,
-  type ErrorStateRecovery,
+  type ErrorStateRetry,
+  type ErrorStateSecondary,
 } from '@pkgs/ui-root-client-ts/error-state';
 import {
   CircleAlertIcon,
@@ -24,8 +27,11 @@ import {
 import { GamesArt } from '@pkgs/ui-root-client-ts/illustration-nav';
 import { Main } from '@pkgs/ui-root-client-ts/landmarks';
 import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import { Notice, type NoticeTone } from '@pkgs/ui-root-client-ts/notice';
 import { PendingActivity } from '@pkgs/ui-root-client-ts/spinner';
+import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import {
   StateBlock,
   StateBlockActions,
@@ -33,6 +39,8 @@ import {
 } from '@pkgs/ui-root-client-ts/state-block';
 import { useOptionalBreakpoint } from '@pkgs/ui-root-client-ts/theme-context';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
+import { changeDestination } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
+import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
 import type { JSX } from '@solidjs/web';
 import {
@@ -40,6 +48,7 @@ import {
   type Component,
   createSignal,
   dynamicComponent,
+  For,
   Show,
 } from 'solid-js';
 import {
@@ -51,6 +60,7 @@ import {
 } from './content-policy';
 import { Heading, Narrative } from './semantic-content';
 import { Region, Section } from './semantic-section';
+import './private-layout.css';
 import type { Tracking } from './structure-policy';
 
 type AlertsProps = {
@@ -64,14 +74,7 @@ type AlertsProps = {
 /** Group simultaneous events so that they share dismissal and never displace the task. */
 export function Alerts(props: AlertsProps): JSX.Element {
   const breakpoint = useOptionalBreakpoint();
-  const policy = () =>
-    alertPolicy(
-      props.scope,
-      props.lifetime,
-      props.scope === 'initial-blocker' || props.scope === 'prerequisite'
-        ? breakpoint?.()
-        : undefined
-    );
+  const policy = () => alertPolicy(props.scope, props.lifetime, breakpoint?.());
   return (
     <Show when={!policy().inline} fallback={props.children}>
       <ToastStack
@@ -125,7 +128,11 @@ type ScopedState = {
   dataSet?: Tracking | undefined;
 };
 
-type Wait = ScopedState & { caption?: JSX.Element };
+type Wait = ScopedState & {
+  caption?: JSX.Element;
+  /** What is coming, so the wait already has its layout: a list of rows. */
+  awaiting?: 'list' | undefined;
+};
 type Activity = {
   scope: 'operation' | 'identity' | 'preview' | 'sync';
   dataSet?: Tracking | undefined;
@@ -143,22 +150,63 @@ function isActivity(state: Wait | Activity): state is Activity {
   );
 }
 
-export function Loading(props: Wait | Activity): JSX.Element {
-  const activity = () => (isActivity(props) ? props : undefined);
-  const wait = () => (isActivity(props) ? undefined : props);
-  const plan = () => statePolicy(wait()?.scope ?? 'page');
+const ARRIVING_ROWS = [0, 1, 2, 3] as const;
+
+function ArrivingRows(props: {
+  caption: JSX.Element | undefined;
+  dataSet: Tracking | undefined;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <StackVertical
+      role="status"
+      aria-busy
+      dataSet={{ component: 'LoadingState', ...props.dataSet }}
+    >
+      <VisuallyHidden>{props.caption ?? t`Loading…`}</VisuallyHidden>
+      <StackVertical aria-hidden>
+        <MenuSection title={<span data-placeholder="short" />}>
+          <For each={ARRIVING_ROWS}>
+            {() => (
+              <MenuRow
+                title={<span data-placeholder="long" />}
+                caption={<span data-placeholder="medium" />}
+              />
+            )}
+          </For>
+        </MenuSection>
+      </StackVertical>
+    </StackVertical>
+  );
+}
+
+const PAGE_WAIT: Wait = { scope: 'page' };
+
+function Waiting(props: { wait: Wait }): JSX.Element {
+  const plan = () => statePolicy(props.wait.scope);
   return (
     <Show
-      when={activity()}
+      when={props.wait.awaiting === 'list'}
       fallback={
         <LoadingState
-          caption={wait()?.caption}
+          caption={props.wait.caption}
           size={plan().size}
           variant={plan().variant}
-          dataSet={props.dataSet}
+          dataSet={props.wait.dataSet}
         />
       }
     >
+      <ArrivingRows caption={props.wait.caption} dataSet={props.wait.dataSet} />
+    </Show>
+  );
+}
+
+/** A wait in the shape of what is coming when that is known, otherwise a spinner. */
+export function Loading(props: Wait | Activity): JSX.Element {
+  const activity = () => (isActivity(props) ? props : undefined);
+  const wait = () => (isActivity(props) ? PAGE_WAIT : props);
+  return (
+    <Show when={activity()} fallback={<Waiting wait={wait()} />}>
       {(item) => (
         <PendingActivity
           scope={item().scope}
@@ -200,12 +248,40 @@ export function Empty(props: EmptyProps): JSX.Element {
   );
 }
 
+type FailureRecovery =
+  | {
+      /** The primary recovery: try the same thing again. */
+      retry: ErrorStateRetry;
+      /** Another way forward, drawn as an outline beside the retry. */
+      secondary?: ErrorStateSecondary | undefined;
+      next?: never;
+    }
+  | {
+      retry?: never;
+      /** The way out when retrying cannot help, drawn as the primary action. */
+      next: ErrorStateSecondary;
+      secondary?: ErrorStateSecondary | undefined;
+    };
+
 type FailureProps = (ScopedState | { scope: 'application'; dataSet?: never }) &
-  ErrorStateRecovery &
+  FailureRecovery &
   Pick<ErrorStateProps, 'title' | 'body' | 'details'> & {
     cause?: 'offline' | 'failure';
   };
 
+function primaryRecovery(props: FailureRecovery): ErrorStateRetry {
+  if (props.retry !== undefined) return props.retry;
+  return {
+    label: props.next.label,
+    onClick: () => props.next.onClick(),
+    cue: 'none',
+    ...(props.next.dataSet === undefined
+      ? {}
+      : { dataSet: props.next.dataSet }),
+  };
+}
+
+/** A failure always offers a primary way forward: a retry, or the next place to go. */
 export function Failure(props: FailureProps): JSX.Element {
   const failure = () => (
     <ErrorState
@@ -218,20 +294,8 @@ export function Failure(props: FailureProps): JSX.Element {
       icon={props.cause === undefined ? undefined : topics[props.cause]}
       body={props.body}
       details={props.details}
-      {...(props.retry === undefined
-        ? {
-            get secondary() {
-              return props.secondary;
-            },
-          }
-        : {
-            get retry() {
-              return props.retry;
-            },
-            get secondary() {
-              return props.secondary;
-            },
-          })}
+      retry={primaryRecovery(props)}
+      secondary={props.secondary}
       dataSet={props.dataSet}
     />
   );
@@ -256,14 +320,30 @@ export type DenialView = {
   readonly dataSet: Tracking;
 };
 
-/** Explains why a page or task is unavailable and offers the next permitted action. */
+function useWayBack(): EmptyStateAction | undefined {
+  const { t } = useLingui();
+  const router = useOptionalRouter();
+  if (router === undefined) return undefined;
+  return {
+    label: t`Go back`,
+    onClick: () => changeDestination(router, { returnTo: '/' }),
+  };
+}
+
+/**
+ * Explains why a page or task is unavailable and offers the next permitted
+ * action. A page with no permitted action still offers the way back, so a
+ * denial is never a dead end.
+ */
 export function Restriction(props: {
   denial: DenialView;
   scope?: 'page' | 'task' | undefined;
 }): JSX.Element {
+  const back = useWayBack();
   const action = () => {
     const forward = props.denial.action;
-    return forward && { label: <>{forward.label}</>, onClick: forward.onPress };
+    if (forward === undefined) return props.scope === 'task' ? undefined : back;
+    return { label: <>{forward.label}</>, onClick: forward.onPress };
   };
   return (
     <Show

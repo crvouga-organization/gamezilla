@@ -126,52 +126,42 @@ function reserveText(label: JSX.Element): string | undefined {
   return typeof label === 'string' ? label : undefined;
 }
 
+function BusyFace(props: {
+  label: JSX.Element;
+  size: ButtonSizeSpec;
+}): JSX.Element {
+  return (
+    <span class={`busyFace text textLabel ${props.size.gapClass}`}>
+      <span>
+        <Spinner decorative color="current" size="sm" />
+      </span>
+      <span>{props.label}</span>
+    </span>
+  );
+}
+
 /**
- * Both rows occupy the same grid cell from the first paint. The same CSS
- * lays out the active and reserved rows, even when a toolbar stacks icons.
- * A spinner without a label keeps the idle row as the accessible name.
+ * Both faces occupy the idle face's footprint from the first paint, so the
+ * button never changes size when work starts. A spinner without a label
+ * keeps the idle row as the accessible name.
  */
 export function ButtonContent(props: ButtonContentProps): JSX.Element {
   const pending = () => props.phase === 'loading';
   const label = children(() => props.labels.loadingLabel);
-  const reserve = () => (pending() ? undefined : reserveText(label()));
   return (
-    <span
-      class={[
-        'flex-auto min-w-0 items-center justify-center',
-        props.labels.loadingLabel == null ? 'box' : 'controlFaces',
-      ]}
-    >
+    <span class="box flex-auto min-w-0 items-center justify-center">
       <ButtonIdleContent {...props} />
-      <Show
-        when={label() != null}
-        fallback={
-          <Show when={pending()}>
+      <Show when={pending()}>
+        <Show
+          when={label() != null}
+          fallback={
             <span class="box absolute inset-0 items-center justify-center pointer-events-none">
               <Spinner decorative color="current" size="sm" />
             </span>
-          </Show>
-        }
-      >
-        <div
-          class={[FACE, props.size.gapClass, { invisible: !pending() }]}
-          aria-hidden={pending() ? undefined : 'true'}
+          }
         >
-          <span class="box size-4">
-            <Show when={pending()}>
-              <Spinner decorative color="current" size="sm" />
-            </Show>
-          </span>
-          <p
-            class={[
-              'text textLabel controlLabel text-center',
-              { controlReserve: !pending() },
-            ]}
-            data-reserve={reserve()}
-          >
-            {reserve() === undefined ? label() : null}
-          </p>
-        </div>
+          <BusyFace label={label()} size={props.size} />
+        </Show>
       </Show>
     </span>
   );

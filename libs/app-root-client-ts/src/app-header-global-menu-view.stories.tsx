@@ -67,13 +67,13 @@ export const MuteSound: Story = {
     await openMenu(canvasElement, 'Online');
     const menu = within(canvasElement.ownerDocument.body);
     const mute = await menu.findByRole('menuitem', {
-      name: 'Mute sound effects',
+      name: 'Mute sound',
     });
     await userEvent.click(mute);
     await expect(args.onNavigate).not.toHaveBeenCalled();
     await openMenu(canvasElement, 'Online');
     const unmute = await menu.findByRole('menuitem', {
-      name: 'Unmute sound effects',
+      name: 'Unmute sound',
     });
     await expect(unmute).toBeVisible();
   },

@@ -152,8 +152,8 @@ export const LongName: Story = {
     home(args, context, { spaceName: LONG_SPACE_NAME }),
   play: async ({ canvasElement }) => {
     await expect(
-      await within(canvasElement).findByText(LONG_SPACE_NAME)
-    ).toBeInTheDocument();
+      await within(canvasElement).findByTestId(Handles.spaceTitle)
+    ).toHaveTextContent(LONG_SPACE_NAME);
   },
 };
 

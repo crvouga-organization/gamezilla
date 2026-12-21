@@ -237,7 +237,7 @@
 
 .sectionAside {
   display: grid;
-  grid-template-columns: 176px minmax(0, 1fr);
+  grid-template-columns: 176px minmax(0, 640px);
   column-gap: var(--ui-space-4);
   align-items: start;
   min-width: 0;

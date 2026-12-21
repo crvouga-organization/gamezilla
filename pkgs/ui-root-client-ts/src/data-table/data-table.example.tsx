@@ -79,6 +79,17 @@ export const PLAYER_COLUMNS: readonly TableColumn<Player>[] = [
   },
 ];
 
+export function PlayerBrief(props: { player: Player }): JSX.Element {
+  return (
+    <>
+      <P variant="rowTitle">{props.player.name}</P>
+      <P variant="caption">
+        {`${props.player.status === 'online' ? 'Online' : 'Away'} · ${props.player.game} · ${props.player.rating}`}
+      </P>
+    </>
+  );
+}
+
 export type PlayerTableProps = DataTableProps<Player, 'everyone' | 'online'>;
 
 export const PLAYER_TABLE: PlayerTableProps = {
@@ -87,6 +98,7 @@ export const PLAYER_TABLE: PlayerTableProps = {
   columns: PLAYER_COLUMNS,
   rows: PLAYERS,
   rowKey: (player) => player.id,
+  compactRow: (player) => <PlayerBrief player={player} />,
   rowLabel: (player) => `Open ${player.name}`,
   onRowPress: () => undefined,
   defaultSort: { key: 'name', direction: 'ascending' },
@@ -95,6 +107,7 @@ export const PLAYER_TABLE: PlayerTableProps = {
   empty: {
     title: 'No players yet',
     body: 'Players appear here once they join the club.',
+    action: { label: 'Invite players', onPress: () => undefined },
   },
   search: {
     value: '',

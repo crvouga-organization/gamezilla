@@ -145,7 +145,7 @@ function ProfileVisibility(props: VisibilityGroupProps): JSX.Element {
     <Collection
       scope="topic"
       title={<Trans>What people see</Trans>}
-      note={
+      summary={
         s().accountPrivate ? (
           <Trans>
             Your account is private, so anything set to Everyone is shown to

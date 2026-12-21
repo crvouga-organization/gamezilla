@@ -33,7 +33,7 @@ function mountSettings(
     </FeedbackRecorder>
   ));
   if (input.muted) {
-    fireEvent.click(screen.getByRole('switch', { name: 'Sound effects' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Sound' }));
   }
   return { cues };
 }

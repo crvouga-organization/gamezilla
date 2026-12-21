@@ -51,7 +51,7 @@ test('each visible menu slot mounts once when a settings page opens', () => {
   for (const label of mounts) expect(view.getByText(label)).toBeDefined();
 });
 
-test('a phone section with its own panel skips desktop and inside-panel slots', () => {
+test('a phone section with its own panel skips the inside-panel footer', () => {
   let mounts = 0;
   function HiddenSlot(): JSX.Element {
     mounts += 1;
@@ -61,7 +61,6 @@ test('a phone section with its own panel skips desktop and inside-panel slots', 
     <ThemeProvider fixedLayout={{ width: 390, height: 800 }}>
       <MenuSection
         title="Account"
-        description={<HiddenSlot />}
         ownPanel
         footerInside
         footer={<HiddenSlot />}
@@ -71,6 +70,30 @@ test('a phone section with its own panel skips desktop and inside-panel slots', 
     </ThemeProvider>
   ));
   expect(mounts).toBe(0);
+});
+
+test('a phone section explains its topic between the label and the rows', () => {
+  const view = render(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 800 }}>
+      <MenuSection
+        title="Danger zone"
+        description="Removes your account for good; you confirm first"
+      >
+        <MenuRow title="Delete account" />
+      </MenuSection>
+    </ThemeProvider>
+  ));
+  const label = view.getByText('Danger zone');
+  const summary = view.getByText(
+    'Removes your account for good; you confirm first'
+  );
+  const row = view.getByText('Delete account');
+  expect(
+    label.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+  expect(
+    summary.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
 });
 
 test('arriving and disappearing values leave the trailing control mounted', () => {

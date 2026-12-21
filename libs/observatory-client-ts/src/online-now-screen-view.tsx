@@ -9,7 +9,6 @@ import { parseAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
-  type Detail,
   type NoResults,
   type Query,
   Register,
@@ -17,7 +16,6 @@ import {
   type Schema,
   type Scope,
 } from '@pkgs/ui-records-client-ts/register';
-import { EntryOperation } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import {
   Narrative,
   Phrase,
@@ -132,16 +130,6 @@ function KindCell(props: { entry: OnlineNowEntry }): JSX.Element {
   );
 }
 
-function WatchCell(): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Section purpose="attribute">
-      {t`Watch`}
-      <EntryOperation operation="visit" />
-    </Section>
-  );
-}
-
 function OnlineNowBrief(props: { entry: OnlineNowEntry }): JSX.Element {
   const labels = useLiveLabels();
   return (
@@ -163,22 +151,9 @@ function OnlineNowBrief(props: { entry: OnlineNowEntry }): JSX.Element {
   );
 }
 
-function useWatchColumn(): Accessor<Detail<OnlineNowEntry>> {
-  const { t } = useLingui();
-  return createMemo<Detail<OnlineNowEntry>>(() => ({
-    key: 'watch',
-    label: t`Live view`,
-    meaning: 'reference',
-    describe: () => <WatchCell />,
-  }));
-}
-
-function useOnlineNowColumns(
-  canWatch: Accessor<boolean>
-): Accessor<Schema<OnlineNowEntry>> {
+function useOnlineNowColumns(): Accessor<Schema<OnlineNowEntry>> {
   const { t } = useLingui();
   const labels = useLiveLabels();
-  const watch = useWatchColumn();
   return createMemo<Schema<OnlineNowEntry>>(() => [
     {
       key: 'name',
@@ -208,7 +183,6 @@ function useOnlineNowColumns(
       sortValue: (entry) => labels.place(entry.place),
       describe: (entry) => labels.place(entry.place),
     },
-    ...(canWatch() ? [watch()] : []),
   ]);
 }
 
@@ -285,15 +259,21 @@ function useEmpty(props: OnlineNowScreenViewProps): Accessor<NoResults> {
         title: t`Nobody online now matches “${search}”`,
         body: t`Check the name or clear the search.`,
       };
+    const showEveryone = {
+      label: t`Show everyone`,
+      onPress: () => props.onFilterChange('everyone'),
+    };
     if (props.filter === 'people')
       return {
         title: t`No people are online now`,
-        body: t`Show everyone to see the Synthetic Users online now.`,
+        body: t`Synthetic Users may still be online.`,
+        action: showEveryone,
       };
     if (props.filter === 'synthetic')
       return {
         title: t`No Synthetic Users are online now`,
-        body: t`Show everyone to see the people online now.`,
+        body: t`People may still be online.`,
+        action: showEveryone,
       };
     return {
       title: t`Nobody is online now`,
@@ -335,7 +315,7 @@ function OnlineNowTable(props: {
   readonly administration: OnlineNowScreenViewProps;
 }): JSX.Element {
   const { t } = useLingui();
-  const columns = useOnlineNowColumns(() => props.administration.canWatch);
+  const columns = useOnlineNowColumns();
   const search = useSearchField(props.administration);
   const filter = useFilterField(props.administration);
   const rows = () =>

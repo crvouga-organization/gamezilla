@@ -58,8 +58,11 @@ type RegisterProps<T, K extends string> = Inspection<T> & {
     readonly direction: 'ascending' | 'descending';
   };
   readonly count?: string | undefined;
-  /** On a phone, a record in brief: its whole card in place of labelled attributes. */
-  readonly brief?: ((record: T) => JSX.Element) | undefined;
+  /**
+   * On a phone, a record in brief: its whole card (a name, one line of what
+   * matters), since a phone has no room for the schema's columns.
+   */
+  readonly brief: (record: T) => JSX.Element;
   readonly search?: Query;
   readonly filter?: Scope<K>;
   readonly paging?: Pages | undefined;

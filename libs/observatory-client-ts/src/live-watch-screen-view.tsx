@@ -19,7 +19,10 @@ import {
   Narrative,
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import {
+  Page,
+  type PageAction,
+} from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Related, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
@@ -136,7 +139,7 @@ function WatchedFacts(props: { entry: OnlineNowEntry }): JSX.Element {
 
 type WatchControls = Pick<
   LiveWatchScreenViewProps,
-  'canControl' | 'onControlPanel' | 'onBack'
+  'canControl' | 'onControlPanel'
 >;
 
 function WatchedControls(props: {
@@ -160,13 +163,6 @@ function WatchedControls(props: {
           />
         )}
       </Show>
-      <Action
-        scope="item"
-        purpose="support"
-        label={t`Stop watching`}
-        run={() => props.controls.onBack()}
-        dataSet={{ testid: 'live-watch-stop' }}
-      />
     </Section>
   );
 }
@@ -309,6 +305,18 @@ function LiveWatchBody(props: {
 export function LiveWatchScreenView(
   props: LiveWatchScreenViewProps
 ): JSX.Element {
+  const { t } = useLingui();
+  const stopWatching = (): PageAction[] =>
+    props.state.kind === 'watching'
+      ? [
+          {
+            task: 'leave',
+            label: t`Stop watching`,
+            run: () => props.onBack(),
+            dataSet: { testid: 'live-watch-stop' },
+          },
+        ]
+      : [];
   return (
     <Show
       when={props.denial}
@@ -316,6 +324,7 @@ export function LiveWatchScreenView(
         <Page
           purpose="directory"
           route="live-watch"
+          actions={stopWatching()}
           dataSet={{ testid: 'live-watch-page' }}
           trail={[
             { name: <Trans>Administration</Trans>, href: ADMINISTRATION_PATH },

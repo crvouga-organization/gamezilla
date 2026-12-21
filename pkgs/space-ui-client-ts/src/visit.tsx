@@ -19,18 +19,17 @@ import {
 } from 'solid-js';
 import { SpaceShellClaimFrame, useClaimSpaceShell } from './private-ownership';
 import {
+  BoardViewActions,
+  useBoardView,
+  useLiveBoardControls,
+} from './space-in-game-template/space-action-bar';
+import {
   SpaceLauncher,
   type SpaceLauncherAction,
   type SpaceLauncherGame,
   type SpaceLauncherInvite,
 } from './space-launcher';
-import {
-  BoardViewActions,
-  type SpaceScreenChrome,
-  SpaceShell,
-  useBoardView,
-  useLiveBoardControls,
-} from './space-shell';
+import { type SpaceScreenChrome, SpaceShell } from './space-shell';
 import { SpaceStageTemplate } from './space-stage-template';
 import type { SpaceViewerCan } from './space-types';
 
@@ -109,6 +108,7 @@ export function SpaceVisit(props: Room & { children: JSX.Element }) {
             backLabel={props.visit.backLabel}
             backDisabled={props.visit.backDisabled}
             onMembers={props.visit.onMembers}
+            presentCount={props.visit.presentCount}
             onActivity={props.visit.onActivity}
             activity={props.visit.activity}
             onSettings={props.visit.onSettings}
@@ -265,6 +265,7 @@ function StandaloneGather(props: Gathering): JSX.Element {
       backLabel={props.visit.backLabel}
       backDisabled={props.visit.backDisabled}
       onMembers={props.visit.onMembers}
+      presentCount={props.visit.presentCount}
       onActivity={props.visit.onActivity}
       activity={props.visit.activity}
       onSettings={props.visit.onSettings}

@@ -64,7 +64,7 @@ function useSoundMenuAction(): Accessor<Option> {
     const muted = prefs.muted();
     return {
       task: muted ? 'unmute' : 'mute',
-      label: muted ? t`Unmute sound effects` : t`Mute sound effects`,
+      label: muted ? t`Unmute sound` : t`Mute sound`,
       run: () => prefs.setMuted(!muted),
       dataSet: { testid: 'global-menu-sound' },
     };
@@ -77,7 +77,7 @@ function SoundCommands(): JSX.Element {
   useRegisterCommands(() => [
     {
       id: 'toggle-sound-effects',
-      title: prefs.muted() ? t`Unmute sound effects` : t`Mute sound effects`,
+      title: prefs.muted() ? t`Unmute sound` : t`Mute sound`,
       category: t`Preferences`,
       run: () => {
         prefs.setMuted(!prefs.muted());

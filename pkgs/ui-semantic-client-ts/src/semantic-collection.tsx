@@ -96,9 +96,14 @@ type CollectionProps = Common & { children: JSX.Element } & (
     | ({
         scope: 'topic' | 'directory';
         title?: JSX.Element;
+        /** What to know before the rows, under the title at every width. */
         summary?: JSX.Element;
       } & (
-        | { note?: JSX.Element; requirement?: never }
+        | {
+            /** A remark about the rows, read after them. */
+            note?: JSX.Element;
+            requirement?: never;
+          }
         | { requirement: JSX.Element; note?: never }
       ))
   );

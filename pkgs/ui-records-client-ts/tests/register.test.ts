@@ -20,6 +20,12 @@ test('a register requires an identity, one accessible name per operation and no 
   ] = [true, true, true, true];
   expect(constraints.every(Boolean)).toBe(true);
 });
+test('a register always draws its records in brief on a phone', () => {
+  type Input = Parameters<typeof Register<string>>[0];
+  type WithoutBrief = Omit<Input, 'brief'>;
+  const briefRequired: WithoutBrief extends Input ? false : true = true;
+  expect(briefRequired).toBe(true);
+});
 test('retrying retains recovery, pending state and a stable name', () => {
   const problem = { title: 'Failed', body: 'Try again', onRetry: () => {} };
   for (const pending of [true, false]) {

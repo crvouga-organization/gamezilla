@@ -142,7 +142,7 @@ test('summary, once a puzzle is played: no first-run note, and the running strea
   mount({ screen: 'summary' });
   expect(shown('chess-stats-first-run')).toBe(false);
   const current = screen.getByText('Streak');
-  const best = screen.getByText('Best streak');
+  const best = screen.getByText('Best 1');
   expect(
     current.compareDocumentPosition(best) & Node.DOCUMENT_POSITION_FOLLOWING
   ).not.toBe(0);

@@ -63,8 +63,8 @@ function memberLeaveCopy(): LeaveSpaceCopy {
   return {
     message: (
       <Trans>
-        You'll leave on all your devices. You can join again while the space is
-        live.
+        The space keeps going for everyone else. You'll leave on all your
+        devices and can join again while it's live.
       </Trans>
     ),
     submitLabel: <Trans>Leave space</Trans>,
@@ -83,7 +83,8 @@ function hostEndCopy(): LeaveSpaceCopy {
     message: (
       <Trans>
         Everyone in it leaves and the space stops. It stays under Stopped
-        spaces, but nobody can join it again.
+        spaces, but nobody can join it again. To step away and keep it going,
+        minimize it instead.
       </Trans>
     ),
     submitLabel: <Trans>Stop space</Trans>,

@@ -15,7 +15,7 @@ const meta = {
   tags: ['autodocs', 'viewport-responsive'],
   parameters: {
     layout: 'padded',
-    controls: { exclude: ['columns', 'rowKey', 'rowLabel'] },
+    controls: { exclude: ['columns', 'rowKey', 'rowLabel', 'compactRow'] },
   },
   args: {
     ...PLAYER_TABLE,
@@ -66,7 +66,7 @@ export const FailedKeepsRows: Story = {
   },
 };
 
-/** Nothing to show: the empty state says what will fill it. */
+/** Nothing to show: the empty state says what will fill it and offers the next step. */
 export const Empty: Story = {
   args: { rows: [], count: '0 players', facts: [] },
 };

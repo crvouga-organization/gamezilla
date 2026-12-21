@@ -4,10 +4,11 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import { cssPx } from '@pkgs/ui-root-shared-ts/css-px';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { CircleAlertIcon } from '../icons';
+import { CircleAlertIcon, CircleCheckIcon } from '../icons';
 import { LoadingState } from '../loading-state/index';
 import { ModalBody, ModalButton, ModalFooter } from '../modal-parts/index';
 import { MutationOutcomeUnknownError } from '../mutation-outcome-unknown-error';
+import { StateBlock, StateBlockIcon } from '../state-block/index';
 import { SuccessState } from '../success-state/index';
 
 export type MutationModalLabels = {
@@ -17,6 +18,7 @@ export type MutationModalLabels = {
   successTitle: JSX.Element;
   successBody: JSX.Element | undefined;
   errorTitle: JSX.Element | undefined;
+  errorBody: JSX.Element | undefined;
   dismissLabel: JSX.Element | undefined;
   retryLabel: JSX.Element | undefined;
 };
@@ -29,13 +31,13 @@ export type MutationModalIds = {
   dismissDataSet: ComponentDataSet | undefined;
 };
 
-const MUTATION_STATE_AREA_HEIGHT = 160;
+const MUTATION_STATE_AREA_MIN_HEIGHT = 160;
 
 function StateArea(props: { children: JSX.Element }): JSX.Element {
   return (
     <div
-      class="box justify-center overflow-hidden"
-      style={{ height: cssPx(MUTATION_STATE_AREA_HEIGHT) }}
+      class="box justify-center"
+      style={{ 'min-height': cssPx(MUTATION_STATE_AREA_MIN_HEIGHT) }}
     >
       {props.children}
     </div>
@@ -91,10 +93,29 @@ export function MutationSuccess(props: {
   return (
     <>
       <StateArea>
-        <SuccessState
-          title={props.labels.successBody ?? props.labels.successTitle}
-          dataSet={props.ids.successDataSet}
-        />
+        <Show
+          when={props.labels.successBody}
+          fallback={
+            <SuccessState
+              title={props.labels.successTitle}
+              dataSet={props.ids.successDataSet}
+            />
+          }
+        >
+          {(body) => (
+            <StateBlock
+              variant="fill"
+              role="status"
+              dataSet={{
+                component: 'SuccessState',
+                ...props.ids.successDataSet,
+              }}
+            >
+              <StateBlockIcon icon={CircleCheckIcon} tone="success" />
+              <p class="text textBody text-center w-full">{body()}</p>
+            </StateBlock>
+          )}
+        </Show>
       </StateArea>
       <FooterSlot>
         <ModalButton
@@ -155,7 +176,7 @@ function MutationErrorBody(props: {
           body={
             unknown()
               ? t`You can close this and keep using the app. Check again to learn the outcome of this choice.`
-              : props.error?.message
+              : (props.labels.errorBody ?? props.error?.message)
           }
         />
       </StateArea>

@@ -40,7 +40,7 @@ function offlineController(offline: boolean): OfflineNetworkController {
 function statusAndAccount(cause: ConnectionCause, workingOffline: boolean) {
   return (
     <OfflinePreferenceProvider controller={offlineController(workingOffline)}>
-      <Section purpose="heading">
+      <Section purpose="bar">
         <WorkOfflineStatus />
         <ConnectionStatusIndicator cause={cause} />
         {accountMenu()}

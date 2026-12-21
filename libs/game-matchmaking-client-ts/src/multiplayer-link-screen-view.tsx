@@ -135,7 +135,7 @@ export function MultiplayerLinkScreenView(
               The link may be out of date. Open Spaces and pick a game there.
             </Trans>
           }
-          secondary={{
+          next={{
             label: <Trans>Go to Spaces</Trans>,
             onClick: () => props.onGoToSpaces(),
           }}

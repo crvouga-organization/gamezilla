@@ -252,7 +252,7 @@ export function NotificationsList(props: NotificationsListProps): JSX.Element {
       }
     >
       <Match when={noItems() && props.isLoading}>
-        <Loading scope="page" />
+        <Loading scope="page" awaiting="list" />
       </Match>
       <Match when={noItems()}>
         <Section purpose="directoryPanel">

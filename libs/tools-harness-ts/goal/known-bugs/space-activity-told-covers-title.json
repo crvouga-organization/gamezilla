@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone the space's activity pill (\"jordan_plays joined\") dropped below the bar and covered the top of the screen's title. It now grows from the Activity button inside the bar, over the bar's quieter controls, and never over the screen below.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/space-bar-activity.test.tsx"
+}

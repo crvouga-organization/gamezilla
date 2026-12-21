@@ -553,7 +553,7 @@ function AttemptUnavailable(props: {
           ? t`It was removed, or it belongs to another account. Return to puzzles to continue another.`
           : t`Return to puzzles, reconnect and open the attempt again. Your progress stays saved.`
       }
-      secondary={{
+      next={{
         label: t`Return to puzzles`,
         onClick: () => props.onReturnToLibrary(),
       }}

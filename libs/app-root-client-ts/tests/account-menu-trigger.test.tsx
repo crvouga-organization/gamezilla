@@ -35,7 +35,7 @@ test('in the app bar the trigger is the face alone, named as the account menu', 
   );
 });
 
-test('the account menu mutes and unmutes sound effects in place', () => {
+test('the account menu mutes and unmutes sound in place', () => {
   const navigate = mock();
   renderChrome(() => (
     <AppHeaderGlobalMenuView
@@ -45,15 +45,13 @@ test('the account menu mutes and unmutes sound effects in place', () => {
     />
   ));
   const trigger = screen.getByRole('button', { name: 'Account menu' });
-  for (const action of ['Mute sound effects', 'Unmute sound effects']) {
+  for (const action of ['Mute sound', 'Unmute sound']) {
     fireEvent.click(trigger);
     fireEvent.click(screen.getByRole('menuitem', { name: action }));
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
   }
   fireEvent.click(trigger);
-  expect(
-    screen.getByRole('menuitem', { name: 'Mute sound effects' })
-  ).toBeTruthy();
+  expect(screen.getByRole('menuitem', { name: 'Mute sound' })).toBeTruthy();
   expect(navigate).not.toHaveBeenCalled();
 });
 

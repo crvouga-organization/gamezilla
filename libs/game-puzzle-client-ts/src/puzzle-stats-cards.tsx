@@ -38,10 +38,7 @@ export function PuzzleStatsCards(props: PuzzleStatsCardsProps): JSX.Element {
         {
           label: <Trans>Streak</Trans>,
           value: String(props.stats.currentStreak),
-        },
-        {
-          label: <Trans>Best streak</Trans>,
-          value: String(props.stats.bestStreak),
+          detail: <Trans>Best {props.stats.bestStreak}</Trans>,
         },
       ]}
     />

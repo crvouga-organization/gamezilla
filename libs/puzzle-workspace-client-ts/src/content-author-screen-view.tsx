@@ -372,7 +372,7 @@ function AuthorUnavailable(props: {
           ? t`It was removed, or it belongs to another account. Return to your puzzles to open another.`
           : t`Return to your library, reconnect and open it again. Your saved work stays kept.`
       }
-      secondary={{
+      next={{
         label: t`Return to puzzles`,
         onClick: () => props.onReturnToLibrary(),
       }}

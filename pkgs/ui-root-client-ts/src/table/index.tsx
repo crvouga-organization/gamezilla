@@ -29,16 +29,16 @@ export type TableProps<R> = {
   /** Accessible name of a pressable row. */
   rowLabel?: ((row: R) => string) | undefined;
   /**
-   * On a phone, the whole card of a row in place of the `primary` column
-   * and the label / value pairs: a short summary (a face, a name, one line
-   * of what matters). A pressable row then ends in a chevron, and the order
-   * is a select labelled "Sort by". It must not hold anything pressable.
+   * On a phone, a row's whole card: a short summary (a face, a name, one
+   * line of what matters) instead of the columns, which a phone has no
+   * room for. Required, so no table falls back to a stack of label / value
+   * pairs. It must not hold anything pressable.
    */
-  compactRow?: ((row: R) => JSX.Element) | undefined;
+  compactRow: (row: R) => JSX.Element;
   /**
    * The order the rows first show in, by a column with a `sortValue`. A
    * person can change it from the column headers (or, on a phone, the
-   * "Sort by" chips); without it the rows keep their given order until then.
+   * labelled "Sort by" select); without it the rows keep their given order until then.
    */
   defaultSort?: TableSort | undefined;
   /** Shown instead of the rows when there are none. */
@@ -54,17 +54,16 @@ export type TableProps<R> = {
  * `Table` -- rows of records with the same fields. On a tablet or wider it
  * is a real `<table>`: an optional `<caption>`, a header row of
  * `<th scope="col">` in quiet footnote type, hairlines between rows, rows at
- * least 44px tall. On a phone each row becomes one card of a panel list:
- * the `primary` column (the row's name) heads it, the other fields follow as
- * label / value pairs, so nothing scrolls sideways.
+ * least 44px tall. On a phone each row becomes one card of a panel list,
+ * drawn by `compactRow`, so nothing scrolls sideways.
  *
- * - `onRowPress` makes each row pressable: a hover tint, a pointer, and a
- *   keyboard stop that Enter and Space activate. Give `rowLabel` so the row
- *   announces what it opens.
+ * - `onRowPress` makes each row pressable: a hover tint, a pointer, a
+ *   trailing chevron at every width, and a keyboard stop that Enter and
+ *   Space activate. Give `rowLabel` so the row announces what it opens.
  * - A column with `sortValue` can order the rows: its header is a button
  *   (`aria-sort` says which way); pressing it again flips the direction. A
- *   phone offers the same choice as "Sort by" chips (a "Sort by" select
- *   past four sortable columns) and a direction button.
+ *   phone offers the same choice as a labelled "Sort by" select and a
+ *   direction button.
  *   `defaultSort` sets the first order.
  * - `empty` replaces the rows when there are none (an `EmptyState`).
  * - Columns size to their content; `width="min"` keeps a column as narrow
@@ -82,6 +81,7 @@ export type TableProps<R> = {
  *   rowKey={(game) => game.id}
  *   onRowPress={(game) => open(game.id)}
  *   rowLabel={(game) => t`Open game against ${game.opponent}`}
+ *   compactRow={(game) => <GameBrief game={game} />}
  *   defaultSort={{ key: 'moves', direction: 'descending' }}
  *   columns={[
  *     { key: 'opponent', header: t`Opponent`, primary: true, render: (game) => game.opponent },

@@ -40,7 +40,7 @@ export type { ScreenRefreshHandler, Tracking };
 export type Ancestor = ScreenBaseBreadcrumb;
 
 export type PageAction = {
-  readonly task: 'refresh' | 'sign-out' | 'find-friends' | 'mark-read';
+  readonly task: keyof typeof tasks;
   readonly label: JSX.Element;
   readonly run: () => void;
   readonly pending?: boolean | undefined;
@@ -52,8 +52,9 @@ const tasks = {
   refresh: { type: 'secondary', icon: RefreshCwIcon },
   'find-friends': { type: 'default', overflow: 'never' },
   'mark-read': { type: 'default', overflow: 'never' },
+  leave: { type: 'secondary', overflow: 'never' },
 } as const satisfies Record<
-  PageAction['task'],
+  string,
   Pick<ScreenBaseAction, 'type' | 'icon' | 'overflow'>
 >;
 
@@ -330,7 +331,7 @@ export function Application(
         globalStatus={props.status}
         notifications={props.notifications}
         globalTrailing={
-          <Section purpose="heading">
+          <Section purpose="bar">
             {props.status}
             {props.account}
           </Section>

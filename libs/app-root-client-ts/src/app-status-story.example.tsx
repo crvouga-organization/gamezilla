@@ -64,7 +64,7 @@ export function StoryAppStatus(props: {
     <OfflinePreferenceProvider
       controller={fixedOfflineChoice(props.cause === 'workingOffline')}
     >
-      <Section purpose="heading">
+      <Section purpose="bar">
         <WorkOfflineStatus />
         <ConnectionStatusIndicator cause={props.cause} />
       </Section>
