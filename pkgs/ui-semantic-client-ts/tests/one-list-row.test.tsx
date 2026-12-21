@@ -49,7 +49,9 @@ test.each([390, 1440])(
         '[data-component="MenuRow"]'
       );
       expect(rows.length).toBe(2);
-      const dropdown = view.getByRole('button', { name: 'Friend requests' });
+      const dropdown = view.getByRole('button', {
+        name: 'Friend requests Everyone',
+      });
       const title = view.getByText('Friend requests', {
         selector: '.textRowTitle',
       });

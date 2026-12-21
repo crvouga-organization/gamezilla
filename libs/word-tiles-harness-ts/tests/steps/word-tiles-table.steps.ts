@@ -68,6 +68,7 @@ Given(
     w.run.apply(startTable, {
       racks: [rack, BOB_RACK],
       bag: COUNTS[count] ?? 0,
+      words: [['j8', 'across', 'S']],
     })
 );
 Given(

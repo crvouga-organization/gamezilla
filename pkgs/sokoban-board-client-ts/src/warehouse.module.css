@@ -216,8 +216,11 @@
 }
 .editorViewport {
   width: 100%;
+  min-width: 0;
+  overflow-x: auto;
 }
 .editorViewport > [data-board-theme="sokoban"] {
+  min-width: calc(var(--cell-grid-columns) * var(--ui-space-6));
   max-width: none;
   padding: 0;
 }

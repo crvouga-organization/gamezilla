@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Database } from 'emulates/postgres';
 
 type Session = {
+  readonly assertIdle: () => void;
   readonly acquire: () => Promise<() => void>;
   readonly run: <T>(operation: () => Promise<T> | T) => Promise<T>;
   readonly statement: <T>(execute: () => T) => T | Promise<T>;
@@ -16,8 +17,10 @@ export function emulatesSession(db: Database): Session {
   const existing = sessions.get(db);
   if (existing !== undefined) return existing;
   let available = Promise.resolve();
+  let pending = 0;
   let held: Hold | null = null;
   const lock = async (): Promise<{ hold: Hold; release: () => void }> => {
+    pending++;
     const previous = available;
     let resolve: () => void = () => undefined;
     available = new Promise<void>((done) => {
@@ -29,7 +32,9 @@ export function emulatesSession(db: Database): Session {
     return {
       hold,
       release: () => {
-        if (held === hold) held = null;
+        if (held !== hold) return;
+        pending--;
+        held = null;
         resolve();
       },
     };
@@ -43,10 +48,15 @@ export function emulatesSession(db: Database): Session {
     }
   };
   const session: Session = {
+    assertIdle() {
+      if (pending) throw new Error('Database session busy');
+    },
     acquire: async () => (await lock()).release,
     run,
     statement: (execute) =>
-      held === null || holding.getStore() === held ? execute() : run(execute),
+      pending === 0 || (held !== null && holding.getStore() === held)
+        ? execute()
+        : run(execute),
   };
   sessions.set(db, session);
   return session;

@@ -3,6 +3,10 @@
   "extends": ["//"],
   "tasks": {
     "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/.github/workflows/ui-quality.yml"
+      ],
       "dependsOn": [
         "$TURBO_EXTENDS$",
         "@libs/games-harness-ts#generate:feature-variants"

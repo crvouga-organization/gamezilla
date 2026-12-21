@@ -16,6 +16,22 @@ const simulation = {
 
 const MUTANTS: readonly Mutant[] = [
   {
+    id: 'trust-unique-index-name',
+    package: 'db-schema-root-shared-ts',
+    file: 'compatibility.ts',
+    search: 'ix.fullUniqueKey === true &&',
+    replace: '',
+    killedBy: [negative],
+  },
+  {
+    id: 'trust-id-without-primary-key',
+    package: 'db-schema-root-shared-ts',
+    file: 'compatibility.ts',
+    search: "if (col.isPrimaryKey !== (col.name === 'id')) {",
+    replace: 'if (Boolean(0)) {',
+    killedBy: [negative],
+  },
+  {
     id: 'allow-unique-on-existing-table',
     package: 'db-schema-root-shared-ts',
     file: 'plan-server.ts',
@@ -61,9 +77,10 @@ const MUTANTS: readonly Mutant[] = [
     id: 'sqlite-without-transaction',
     package: 'db-schema-sqlite-shared-ts',
     file: 'driver.ts',
-    search: 'await client.transaction(async (tx) => {',
+    search:
+      'const declared = schema._declared;\n      await client.transaction(async (tx) => {',
     replace:
-      'await (async (fn: (tx: typeof client) => Promise<void>) => fn(client))(async (tx) => {',
+      'const declared = schema._declared;\n      await (async (fn: (tx: typeof client) => Promise<void>) => fn(client))(async (tx) => {',
     killedBy: [simulation],
   },
 ];

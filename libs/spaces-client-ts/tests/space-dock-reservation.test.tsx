@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 import {
   SpaceDockPlace,
   SpaceDockReservationProvider,
@@ -50,8 +50,10 @@ function Dock(props: { readonly controls: Controls }): JSX.Element {
   );
 }
 
-async function open(options: { readonly remembered: boolean }) {
-  const kv = new KvImplInMemory();
+async function open(
+  options: { readonly remembered: boolean },
+  kv = new KvImplInMemory()
+) {
   const controls: Controls = {
     report: () => undefined,
     showPill: () => undefined,
@@ -122,6 +124,21 @@ describe('the docked pill row of a live space', () => {
     await waitFor(async () => expect((await kv.get(KEY))?.[VALUE]).toBe(false));
   });
 
+  test('stays held until the pill itself is there, then gives way to it', async () => {
+    const { kv, controls } = await open({ remembered: false });
+    controls.report(2);
+    await waitFor(async () => expect((await kv.get(KEY))?.[VALUE]).toBe(true));
+    controls.showPill(true);
+    await waitFor(() =>
+      expect(
+        document.querySelector('[data-component="LiveSpacePill"]')
+      ).not.toBeNull()
+    );
+    expect(held()).toBeNull();
+  });
+});
+
+describe('a docked pill row whose live space changes', () => {
   test('a remote stop removes the action without moving the footer', async () => {
     const { kv, controls } = await open({ remembered: false });
     controls.report(1);
@@ -140,16 +157,23 @@ describe('the docked pill row of a live space', () => {
     await waitFor(async () => expect((await kv.get(KEY))?.[VALUE]).toBe(false));
   });
 
-  test('stays held until the pill itself is there, then gives way to it', async () => {
-    const { kv, controls } = await open({ remembered: false });
-    controls.report(2);
-    await waitFor(async () => expect((await kv.get(KEY))?.[VALUE]).toBe(true));
-    controls.showPill(true);
-    await waitFor(() =>
-      expect(
-        document.querySelector('[data-component="LiveSpacePill"]')
-      ).not.toBeNull()
-    );
+  test('a late saved reservation cannot override an empty live result or leave a stale next launch', async () => {
+    const kv = new KvImplInMemory();
+    const load = Promise.withResolvers<void>();
+    const get = kv.get.bind(kv);
+    const read = spyOn(kv, 'get').mockImplementationOnce(async (key) => {
+      const saved = await get(key);
+      await load.promise;
+      return saved;
+    });
+    const { controls } = await open({ remembered: true }, kv);
+    controls.report(0);
+    flush();
     expect(held()).toBeNull();
+    expect(read).toHaveBeenCalledWith(KEY);
+    load.resolve();
+    await waitFor(async () => expect((await get(KEY))?.[VALUE]).toBe(false));
+    expect(held()).toBeNull();
+    read.mockRestore();
   });
 });

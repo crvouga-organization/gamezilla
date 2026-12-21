@@ -62,7 +62,7 @@ test('is a named navigation landmark of buttons with the current page marked', a
   const home = screen.getByRole('button', { name: 'Home' });
   expect(home.getAttribute('data-testid')).toBe('tab-home');
   expect(home.getAttribute('aria-current')).toBe('page');
-  const search = screen.getByRole('button', { name: 'Search' });
+  const search = screen.getByRole('button', { name: '3 Search' });
   expect(search.textContent).toContain('3');
   expect(search.hasAttribute('aria-current')).toBe(false);
   expect(home.className).toMatch(/\bh-14\b/);
@@ -71,7 +71,9 @@ test('is a named navigation landmark of buttons with the current page marked', a
   await user.click(search);
   expect(onSearch).toHaveBeenCalledTimes(1);
   expect(search.getAttribute('aria-current')).toBe('page');
-  expect(screen.getByRole('button', { name: 'Search' }) === search).toBe(true);
+  expect(screen.getByRole('button', { name: '3 Search' }) === search).toBe(
+    true
+  );
   expect(home.hasAttribute('aria-current')).toBe(false);
   expect(tile(search)).toBe('true');
   expect(tile(home)).toBe('false');

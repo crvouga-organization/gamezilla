@@ -10,7 +10,7 @@ import {
 import type { SqlNotebookDoc } from './notebook-doc';
 import { createEmptyNotebook } from './notebook-doc';
 import type { NotebookStore } from './notebook-store';
-import { useNotebookStore } from './notebook-store-context';
+import { useNotebookStoreSource } from './notebook-store-context';
 import type { SqlDialect } from './sql-dialect';
 import { starterSqlForDialect } from './sql-dialect';
 
@@ -31,52 +31,22 @@ type LoadArgs = {
   readonly dialectValue: SqlDialect;
 };
 
-export function useNotebookDoc(args: {
+type EditorSource = {
   readonly nodeId: Accessor<string>;
   readonly dialect: Accessor<SqlDialect>;
   readonly active: Accessor<boolean>;
-}): {
+};
+
+export function useNotebookDoc(args: EditorSource): {
   readonly state: Accessor<NotebookDocState>;
   readonly setDoc: NotebookDocSetter;
   readonly resetDoc: () => void;
   readonly reload: () => void;
 } {
-  const { nodeId, dialect, active } = args;
-  const store = useNotebookStore();
+  const { nodeId, dialect } = args;
   const createId = useCreateId();
-  const timers = useTimers();
-  const [state, setState] = createSignal<NotebookDocState>({
-    status: 'loading',
-  });
   const [attempt, setAttempt] = createSignal(0);
-  const saveHandle: { current: unknown } = { current: null };
-
-  createEffect(
-    () =>
-      active()
-        ? { id: nodeId(), dialectValue: dialect(), attempt: attempt() }
-        : null,
-    (wanted) => {
-      if (wanted === null) return;
-      return startLoad({
-        store,
-        createId,
-        setState,
-        id: wanted.id,
-        dialectValue: wanted.dialectValue,
-      });
-    }
-  );
-
-  const setDoc: NotebookDocSetter = (updater) => {
-    setState((prev) => {
-      if (prev.status !== 'ready') return prev;
-      const next = typeof updater === 'function' ? updater(prev.doc) : updater;
-      scheduleSave(store, timers, saveHandle, next);
-      return { status: 'ready', doc: next };
-    });
-  };
-
+  const { state, setDoc } = useActiveNotebook(args, attempt, createId);
   const resetDoc = (): void => {
     const doc = createEmptyNotebook({
       nodeId: nodeId(),
@@ -91,6 +61,64 @@ export function useNotebookDoc(args: {
   };
 
   return { state, setDoc, resetDoc, reload };
+}
+
+function useActiveNotebook(
+  source: EditorSource,
+  attempt: Accessor<number>,
+  createId: () => string
+) {
+  const { nodeId, dialect, active } = source;
+  const store = useNotebookStoreSource();
+  const timers = useTimers();
+  const [state, setState] = createSignal<NotebookDocState>({
+    status: 'loading',
+  });
+  const saves = notebookSaves(timers, setState);
+  let editing: NotebookStore | null = null;
+
+  createEffect(
+    () =>
+      active()
+        ? {
+            store: store(),
+            id: nodeId(),
+            dialectValue: dialect(),
+            attempt: attempt(),
+          }
+        : null,
+    (wanted) => {
+      if (wanted === null) {
+        setState({ status: 'loading' });
+        return;
+      }
+      editing = wanted.store;
+      const cancel = startLoad({
+        store: wanted.store,
+        createId,
+        setState,
+        id: wanted.id,
+        dialectValue: wanted.dialectValue,
+      });
+      return () => {
+        cancel();
+        editing = null;
+        saves.finish();
+      };
+    }
+  );
+
+  const setDoc: NotebookDocSetter = (updater) => {
+    setState((prev) => {
+      if (prev.status !== 'ready') return prev;
+      const next = typeof updater === 'function' ? updater(prev.doc) : updater;
+      if (editing === null || next.nodeId !== prev.doc.nodeId) return prev;
+      saves.schedule(editing, next);
+      return { status: 'ready', doc: next };
+    });
+  };
+
+  return { state, setDoc };
 }
 
 function startLoad(args: LoadArgs): () => void {
@@ -119,8 +147,8 @@ async function loadNotebook(
       cellId: createId(),
       starterSql: starterSqlForDialect(dialectValue),
     });
-    setState({ status: 'ready', doc });
     await store.save(doc);
+    if (!isCancelled()) setState({ status: 'ready', doc });
   } catch (err) {
     if (isCancelled()) return;
     setState({
@@ -130,14 +158,32 @@ async function loadNotebook(
   }
 }
 
-function scheduleSave(
-  store: NotebookStore,
-  timers: Timers,
-  handleRef: { current: unknown },
-  doc: SqlNotebookDoc
-): void {
-  if (handleRef.current != null) timers.clearTimeout(handleRef.current);
-  handleRef.current = timers.setTimeout(() => {
-    void store.save(doc);
-  }, 300);
+function notebookSaves(timers: Timers, setState: Setter<NotebookDocState>) {
+  let queued: { handle: unknown; run: () => void } | undefined;
+  let revision = 0;
+  const schedule = (store: NotebookStore, doc: SqlNotebookDoc) => {
+    if (queued) timers.clearTimeout(queued.handle);
+    const edit = ++revision;
+    const run = () => {
+      queued = undefined;
+      void store.save(doc).catch((error: unknown) => {
+        if (edit === revision) {
+          setState({
+            status: 'error',
+            message: error instanceof Error ? error.message : String(error),
+          });
+        } else {
+          console.error('Unable to save a previous notebook edit', error);
+        }
+      });
+    };
+    queued = { handle: timers.setTimeout(run, 300), run };
+  };
+  const finish = () => {
+    revision++;
+    if (!queued) return;
+    timers.clearTimeout(queued.handle);
+    queued.run();
+  };
+  return { schedule, finish };
 }

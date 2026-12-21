@@ -1,9 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
 import { ContentPackEditorView } from '@libs/puzzle-pack-builder-client-ts/content-pack-editor-view';
+import { labelInName } from '@pkgs/a11y-shared-ts/name-rules';
+import { CountingTrack } from '@pkgs/game-board-ui-client-ts/diagrams';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
-
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import {
   before,
   builder,
@@ -200,4 +202,51 @@ test('filtering the catalogue keeps the ordered list in place and adds the selec
   expect(screen.getByTestId('kept-row')).toBe(row);
   fireEvent.input(search, { target: { value: '' } });
   expect(screen.getByTestId('content-add-puzzle-valley')).toBeDefined();
+});
+
+test('the add action names the entire visible puzzle title and difficulty', () => {
+  const added: string[] = [];
+  const [showBoard, setShowBoard] = createSignal(true);
+  mount(() => (
+    <ContentPackEditorView
+      readable
+      count={0}
+      order={null}
+      candidates={[
+        {
+          id: 'revision-13',
+          title: 'Thirteen without overshooting',
+          caption: 'Medium',
+          preview: 'target:13',
+        },
+      ]}
+      renderPreview={
+        showBoard()
+          ? () => <CountingTrack target={13} testId="candidate-count" />
+          : undefined
+      }
+      onAdd={(id) => added.push(id)}
+      addDisabled={false}
+    />
+  ));
+  const add = screen.getByTestId('content-add-puzzle-revision-13');
+  expect(add.textContent).toContain('Medium');
+  expect(labelInName.applicable(add)).toBe(true);
+  expect(labelInName.passes(add)).toBe(true);
+  expect(
+    screen.getByRole('button', {
+      name: 'Add Count to 13 from 0 Thirteen without overshooting Medium to the pack',
+    })
+  ).toBe(add);
+  setShowBoard(false);
+  flush();
+  expect(screen.queryByTestId('candidate-count')).toBeNull();
+  expect(
+    screen.getByRole('button', {
+      name: 'Add Thirteen without overshooting Medium to the pack',
+    })
+  ).toBe(add);
+  expect(labelInName.passes(add)).toBe(true);
+  fireEvent.click(add);
+  expect(added).toEqual(['revision-13']);
 });

@@ -124,10 +124,5 @@ export function emitAddColumnWithConstant(
   ];
 }
 
-export function isConcurrentlyUnsupportedError(err: unknown): boolean {
-  const message = err instanceof Error ? err.message : String(err);
-  return /concurrently/i.test(message);
-}
-
 export const FORBIDDEN_SERVER_DDL =
   /\bDROP TABLE\b|\bDROP COLUMN\b|ALTER (TABLE .+ )?ALTER COLUMN .+ TYPE (?!bigint\b)|\bRENAME\b|\bDROP VIEW\b|\bDROP TYPE\b|\bTRUNCATE\b/i;

@@ -16,6 +16,7 @@ import type {
 } from './path-grid-board/geometry';
 import type { LiveStroke } from './path-grid-board/live-stroke';
 import { specialNotes } from './path-grid-board/special-notes';
+import { portalName } from './path-grid-board/terrain';
 
 export type { LiveStroke };
 export type PathInterruption = PathGridTraceCancellation;
@@ -210,8 +211,11 @@ function createLayout(
     if (shape.holes.has(index)) return t`${cell}: cutout`;
     const features = [label(index)];
     if (shape.bridges.has(index)) features.push(t`Bridge, cross straight`);
-    for (const target of links(index, shape.portals))
-      features.push(t`Portal to ${target}`);
+    shape.portals.forEach((pair, number) => {
+      const name = portalName(number);
+      for (const target of links(index, [pair]))
+        features.push(t`Portal ${name} to ${target}`);
+    });
     for (const target of links(index, shape.walls))
       features.push(t`Wall toward ${target}`);
     features.push(...specialNotes(index, shape));

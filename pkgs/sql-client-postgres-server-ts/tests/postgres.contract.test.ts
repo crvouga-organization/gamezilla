@@ -151,9 +151,9 @@ function registerPooledSessionTests(): void {
             client.query('SELECT current_schema() AS current_schema')
           )
         );
-        expect(results.map((result) => result.rows[0]?.current_schema)).toEqual(
-          [TEST_SCHEMA, TEST_SCHEMA, TEST_SCHEMA]
-        );
+        expect(
+          results.map((result) => result.rows?.[0]?.['current_schema'])
+        ).toEqual([TEST_SCHEMA, TEST_SCHEMA, TEST_SCHEMA]);
       } finally {
         for (const client of clients) client.release();
       }
@@ -258,3 +258,22 @@ function registerInt8Tests(): void {
     REMOTE_DB_TIMEOUT_MS
   );
 }
+
+test('read-only CLI array queries preserve duplicate column names and extended protocol', async () => {
+  const { client } = await openPgClient({
+    connectionString: databaseUrl,
+    dbScope: createPostgresDbScope('public'),
+    skipDefaultPublicPin: true,
+  });
+  try {
+    const result = await client.queryArray({
+      text: 'SELECT 1::int4 AS n, 2::int4 AS n',
+      rowMode: 'array',
+      queryMode: 'extended',
+    });
+    expect(result.fields.map((field) => field.name)).toEqual(['n', 'n']);
+    expect(result.rows).toEqual([[1, 2]]);
+  } finally {
+    await client.end();
+  }
+});

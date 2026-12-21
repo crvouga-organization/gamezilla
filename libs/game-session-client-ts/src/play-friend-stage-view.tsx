@@ -226,7 +226,7 @@ function WatchingBoardLine(props: {
       when={props.status?.description}
       fallback={<Trans>You're watching. Moves appear as they're played.</Trans>}
     >
-      {(description) => description()}
+      {(description) => <>{description()}</>}
     </Show>
   );
 }

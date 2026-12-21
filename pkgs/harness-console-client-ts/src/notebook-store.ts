@@ -9,24 +9,44 @@ export type NotebookStore = {
   clear(nodeId: string): Promise<void>;
 };
 
+const operations = new WeakMap<ObjectStore, Map<string, Promise<void>>>();
+
+function inOrder<T>(
+  store: ObjectStore,
+  node: string,
+  action: () => Promise<T>
+): Promise<T> {
+  const queue = operations.get(store) ?? new Map<string, Promise<void>>();
+  operations.set(store, queue);
+  const previous = queue.get(node) ?? Promise.resolve();
+  const result = previous.then(action);
+  const done = () => {
+    if (queue.get(node) === tail) queue.delete(node);
+  };
+  const tail = result.then(done, done);
+  queue.set(node, tail);
+  return result;
+}
+
 export function createNotebookStore(store: ObjectStore): NotebookStore {
   return {
-    async load(nodeId) {
-      const raw = await readUtf8(store, notebookKey(nodeId));
-      if (raw === null) return null;
-      return decodeNotebookDoc(raw, nodeId);
-    },
-    async save(doc) {
-      await writeUtf8(
-        store,
-        notebookKey(doc.nodeId),
-        encodeNotebookDoc(doc),
-        'application/json'
-      );
-    },
-    async clear(nodeId) {
-      await store.delete(notebookKey(nodeId));
-    },
+    load: (nodeId) =>
+      inOrder(store, nodeId, async () => {
+        const raw = await readUtf8(store, notebookKey(nodeId));
+        if (raw === null) return null;
+        return decodeNotebookDoc(raw, nodeId);
+      }),
+    save: (doc) =>
+      inOrder(store, doc.nodeId, () =>
+        writeUtf8(
+          store,
+          notebookKey(doc.nodeId),
+          encodeNotebookDoc(doc),
+          'application/json'
+        )
+      ),
+    clear: (nodeId) =>
+      inOrder(store, nodeId, () => store.delete(notebookKey(nodeId))),
   };
 }
 

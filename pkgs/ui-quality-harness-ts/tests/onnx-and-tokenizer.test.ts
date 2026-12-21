@@ -10,11 +10,9 @@ import {
   encodeOnnxModel,
   float32Bytes,
   ONNX_DTYPE_FLOAT,
-} from '../src/onnx-proto';
-import {
   parseSafetensorsHeader,
   requireFloat32Tensor,
-} from '../src/safetensors';
+} from '../src/onnx-proto';
 import {
   CLIP_BOS_TOKEN_ID,
   CLIP_CONTEXT_LENGTH,

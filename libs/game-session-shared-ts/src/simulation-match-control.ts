@@ -63,6 +63,7 @@ function sameControl(
 
 export class MatchSimulationControl {
   private readonly tracked = new Map<string, ControlProof>();
+  private readonly pendingReads = new Map<() => void, unknown>();
   private timer: unknown;
   private disposed = false;
   private refreshing = false;
@@ -73,15 +74,29 @@ export class MatchSimulationControl {
   ) {}
 
   private async valid(identity: string, proof: ControlProof): Promise<boolean> {
-    if (this.ports.readRoom === undefined) return false;
+    if (this.disposed || this.ports.readRoom === undefined) return false;
+    const deadline = Promise.withResolvers<null>();
+    const expire = () => deadline.resolve(null);
+    const timer = this.ports.timers.setTimeout(
+      expire,
+      MATCH_CONTROL_REFRESH_MS
+    );
+    this.pendingReads.set(expire, timer);
     try {
-      return owns(
-        await this.ports.readRoom(`space:${proof.spaceId}`),
-        identity,
-        proof
+      const state = await Promise.race([
+        this.ports.readRoom(`space:${proof.spaceId}`),
+        deadline.promise,
+      ]);
+      return (
+        state !== null &&
+        this.pendingReads.has(expire) &&
+        owns(state, identity, proof)
       );
     } catch {
       return false;
+    } finally {
+      if (this.pendingReads.delete(expire))
+        this.ports.timers.clearTimeout(timer);
     }
   }
 
@@ -97,7 +112,8 @@ export class MatchSimulationControl {
       return false;
     }
     if (previous !== undefined && !sameControl(previous, proof)) this.reset();
-    this.tracked.set(identity, proof);
+    const { spaceId, clientId, token } = proof;
+    this.tracked.set(identity, { spaceId, clientId, token });
     this.schedule();
     return true;
   }
@@ -125,7 +141,7 @@ export class MatchSimulationControl {
       if (this.disposed) return;
       let changed = false;
       for (const { identity, proof, valid } of checked) {
-        if (valid || !sameControl(this.tracked.get(identity), proof)) continue;
+        if (valid || this.tracked.get(identity) !== proof) continue;
         this.tracked.delete(identity);
         changed = true;
       }
@@ -135,6 +151,11 @@ export class MatchSimulationControl {
   }
 
   clear(): void {
+    for (const [expire, timer] of this.pendingReads) {
+      this.ports.timers.clearTimeout(timer);
+      expire();
+    }
+    this.pendingReads.clear();
     if (this.timer !== undefined) this.ports.timers.clearInterval(this.timer);
     this.timer = undefined;
     this.tracked.clear();

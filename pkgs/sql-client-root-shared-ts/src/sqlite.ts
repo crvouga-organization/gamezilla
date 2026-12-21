@@ -1,11 +1,14 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import sql, { bulk, ident, join, raw } from '@pkgs/sql-root-shared-ts/sql';
-import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import {
+  mapSqlPerTable,
+  runSqlChunks,
+} from '@pkgs/sql-root-shared-ts/sql-batches';
 import { rowToDumpValues, toBindValue } from './cell-codec';
 import type { SqlClient } from './interface';
-import { runSqlStatements } from './statements';
+import { runSqlStatements, runWithSqlSavepoint } from './statements';
 import type { SqlDataDump, SqlDataDumpOptions, SqlTableDump } from './types';
-import { SQL_DATA_DUMP_VERSION } from './types';
+import { SQL_DATA_DUMP_VERSION, validatedTableNames } from './types';
 
 export async function listSqliteUserTables(
   client: SqlClient
@@ -62,20 +65,87 @@ export async function loadSqliteData(
       `loadSqliteData: unsupported dump version ${String(dump.version)}`
     );
   }
-  await client.run(raw('PRAGMA foreign_keys = OFF'));
+  const names = validatedTableNames(dump);
+  if (!names.length) return;
+  let entered = false;
   try {
-    const tableNames = Object.keys(dump.tables).sort();
-    await runSqlStatements(
-      client,
-      tableNames.map((table) => sql`DELETE FROM ${ident(table)}`)
+    await client.transaction((tx) => {
+      entered = true;
+      return restoreTables(tx, names, dump);
+    });
+  } catch (error) {
+    if (
+      entered ||
+      !(error instanceof Error) ||
+      !error.message.includes('cannot start a transaction within a transaction')
+    )
+      throw error;
+    await restoreTables(client, names, dump);
+  }
+}
+
+async function assertNoExternalActions(
+  tx: SqlClient,
+  names: readonly string[]
+) {
+  const included = new Set(names.map((name) => name.toLowerCase()));
+  await mapSqlPerTable(await listSqliteUserTables(tx), async (table) => {
+    if (included.has(table.toLowerCase())) return;
+    const edges = await tx.query<{ table: string; on_delete: string }>(
+      raw(`PRAGMA foreign_key_list(${quoteIdent(table)})`)
     );
-    for (const table of tableNames) {
-      const slice = dump.tables[table];
-      if (slice === undefined) continue;
-      await insertTableDump(client, table, slice);
-    }
+    if (
+      edges.some(
+        (edge) =>
+          included.has(edge.table.toLowerCase()) &&
+          ['CASCADE', 'SET NULL', 'SET DEFAULT'].includes(
+            edge.on_delete.toUpperCase()
+          )
+      )
+    )
+      throw new Error('SQLite checkpoint would modify omitted table ' + table);
+  });
+}
+
+async function restoreTables(
+  tx: SqlClient,
+  names: readonly string[],
+  dump: SqlDataDump
+) {
+  await assertNoExternalActions(tx, names);
+  const [state] = await tx.query<{ defer_foreign_keys: number }>(
+    raw('PRAGMA defer_foreign_keys')
+  );
+  if (state?.defer_foreign_keys === 0)
+    await tx.run(raw('PRAGMA defer_foreign_keys = ON'));
+  try {
+    await runWithSqlSavepoint({
+      tx,
+      name: 'checkpoint_import',
+      run: async () => {
+        await runSqlStatements(
+          tx,
+          names.map((table) => sql`DELETE FROM ${ident(table)}`)
+        );
+        for (const table of names)
+          await insertTableDump(
+            tx,
+            table,
+            present(dump.tables[table], 'table dump')
+          );
+        const violations = await tx.query<Record<string, unknown>>(
+          raw('PRAGMA foreign_key_check')
+        );
+        if (violations.length)
+          throw new Error('SQLite checkpoint violates a foreign key');
+      },
+      onRollback: async (error) => {
+        throw error;
+      },
+    });
   } finally {
-    await client.run(raw('PRAGMA foreign_keys = ON'));
+    if (state?.defer_foreign_keys === 0)
+      await tx.run(raw('PRAGMA defer_foreign_keys = OFF'));
   }
 }
 
@@ -85,7 +155,15 @@ async function insertTableDump(
   slice: SqlTableDump
 ): Promise<void> {
   const { columns, rows } = slice;
-  if (columns.length === 0 || rows.length === 0) return;
+  if (rows.length === 0) {
+    const info = await client.query<{ name: string }>(
+      raw(`PRAGMA table_info(${quoteIdent(table)})`)
+    );
+    const names = new Set(info.map((column) => column.name));
+    if (columns.some((column) => !names.has(column)))
+      throw new Error('Unknown checkpoint column for ' + table);
+    return;
+  }
   const colIdents = join(columns.map((c) => ident(c)));
   const chunkSize = Math.max(10, Math.floor(10_000 / columns.length));
   await runSqlChunks(rows, chunkSize, async (chunk) => {

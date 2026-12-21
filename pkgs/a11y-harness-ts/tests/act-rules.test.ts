@@ -205,3 +205,33 @@ describe('ACT rules', () => {
     ]);
   });
 });
+
+test.each([
+  [
+    'dialog-name',
+    '<div role="dialog" aria-labelledby="missing"><button>OK</button></div>',
+  ],
+  ['dialog-name', '<div role="alertdialog"><p>Connection lost</p></div>'],
+  ['image-button-name', '<input type="image" alt=" " src="move.png">'],
+  [
+    'selectable-item-name',
+    '<div role="tablist"><button role="tab"><span aria-hidden="true">Board</span></button></div>',
+  ],
+  [
+    'selectable-item-name',
+    '<div role="listbox" aria-label="Side"><div role="option"></div></div>',
+  ],
+] as const)('default audit rejects %s for %s', (rule, html) => {
+  expect(auditTree(page(html).body).map((failure) => failure.rule)).toContain(
+    rule
+  );
+});
+
+test('the default audit follows a modal heading and permits named controls and hidden inactive dialogs', () => {
+  const document = page(
+    '<div role="dialog" aria-labelledby="heading"><h1 id="heading">Choose a side</h1>' +
+      '<div role="tablist"><button role="tab">White</button><button role="tab">Black</button></div>' +
+      '<input type="image" src="move.png" alt="Start"></div><div hidden role="alertdialog"></div>'
+  );
+  expect(auditTree(document.body).map(formatFailure)).toEqual([]);
+});

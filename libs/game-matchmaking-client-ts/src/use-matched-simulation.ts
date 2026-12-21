@@ -20,8 +20,9 @@ import {
   useOptionalFramePort,
   useOptionalVisibilityPort,
 } from '@pkgs/clock-client-ts/solid';
-import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { useTurnRules } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
+import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { SimulationExecution } from '@pkgs/turn-game-shared-ts/simulation-execution';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import {
@@ -55,7 +56,7 @@ type PresentationLink = {
 type PresentationWiring = {
   readonly live: MatchRoomClient;
   readonly current: Accessor<MultiplayerGame>;
-  readonly rules: ReturnType<typeof useTurnGames>;
+  readonly rules: TurnGames;
   readonly clock: ReturnType<typeof useClock>;
   readonly framePort: ReturnType<typeof useOptionalFramePort>;
   readonly visibilityPort: ReturnType<typeof useOptionalVisibilityPort>;
@@ -141,7 +142,7 @@ export function useMatchedSimulation(
   myId: Accessor<string>,
   online: Accessor<boolean>
 ) {
-  const rules = useTurnGames();
+  const registry = useTurnRules();
   const clock = useClock();
   const framePort = useOptionalFramePort();
   const visibilityPort = useOptionalVisibilityPort();
@@ -156,7 +157,8 @@ export function useMatchedSimulation(
   };
   const key = createMemo(() =>
     current().outcome === 'ongoing' &&
-    rules.simulation(rules.forPosition(current().fen).id) !== undefined
+    registry().simulation(registry().forPosition(current().fen).id) !==
+      undefined
       ? current().id
       : ''
   );
@@ -166,8 +168,8 @@ export function useMatchedSimulation(
     if (now) link.refresh?.();
   });
   createEffect(
-    () => [room(), key()] as const,
-    ([live, id]) => {
+    () => [room(), key(), registry()] as const,
+    ([live, id, rules]) => {
       setShown(idlePresentation());
       if (live === null || id === '') return;
       return connectPresentation({

@@ -23,16 +23,17 @@ test('receipt times are bounded globally and arbitrary player names stay indepen
   expect(timing.applied(2, [input('fourth', 1, 2)], 34)).toEqual([]);
 });
 
-test('only exact successful applications are timed; expired superseded records release capacity', () => {
+test('only exact applications are timed and superseded records immediately release capacity', () => {
   const timing = new SimulationInputProcessing(2);
   const superseded = input('first', 1, 3);
   const applied = input('first', 2, 1);
   timing.record(superseded, 0);
   timing.record(applied, 7);
   expect(timing.applied(1, [applied], 17)).toEqual([10]);
+  expect(timing.record(input('second', 1, 4), 17)).toBe(true);
+  expect(timing.record(input('third', 1, 4), 17)).toBe(true);
   timing.applied(3, [], 50);
-  expect(timing.record(input('second', 1, 4), 50)).toBe(true);
-  expect(timing.record(input('third', 1, 4), 50)).toBe(true);
+  expect(timing.record(input('fourth', 1, 4), 50)).toBe(false);
   expect(timing.applied(4, [superseded], 67)).toEqual([]);
 });
 

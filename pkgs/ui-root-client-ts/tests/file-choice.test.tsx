@@ -4,9 +4,12 @@ import { FilePicker } from '@pkgs/ui-root-client-ts/file-picker';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { fireEvent, render } from '@solidjs/testing-library';
 import { createAgent } from '@ui-sdk/solid/agent';
+import { createSignal } from 'solid-js';
 
 function renderFileControls(chosen: File[]) {
+  const [selected, setSelected] = createSignal<string | null>(null);
   const capture = (file: File | null) => {
+    setSelected(file?.name ?? null);
     if (file) chosen.push(file);
   };
   const captureAll = (files: readonly File[]) => {
@@ -18,7 +21,7 @@ function renderFileControls(chosen: File[]) {
         label="Choose an image"
         accept="image/*"
         chooseLabel="Choose"
-        fileName={null}
+        fileName={selected()}
         hint="A .png or .jpg image."
         emptyLabel="No file"
         onSelect={capture}
@@ -45,7 +48,7 @@ test('both file controls forward the chosen file for the caller to validate', ()
   const view = renderFileControls(chosen);
   // regression: file-picker-selected-ambiguous-label
   const trigger = view.getByRole('button', {
-    name: 'Choose an image',
+    name: 'Choose an image Choose No file',
     description: 'A .png or .jpg image.',
   });
   expect(view.getByLabelText('Choose an image')).toBe(trigger);
@@ -53,7 +56,7 @@ test('both file controls forward the chosen file for the caller to validate', ()
     createAgent()
       .snapshot()
       .map((control) => control.label)
-  ).toContain('Choose an image');
+  ).toContain('Choose an image Choose No file');
   const inputs = Array.from(
     view.container.querySelectorAll('input[type="file"]')
   );
@@ -80,4 +83,5 @@ test('both file controls forward the chosen file for the caller to validate', ()
     fireEvent.change(input);
   }
   expect(chosen).toEqual([file, file]);
+  expect(trigger).toHaveAccessibleName('Choose an image Choose notes.txt');
 });

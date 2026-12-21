@@ -2,7 +2,11 @@ import { connectRoomSimulation } from '@libs/game-session-client-ts/room-simulat
 import { simulationRoomFixture } from '@libs/game-session-harness-ts/simulation-room-fixture';
 import { virtualFrames } from '@libs/game-session-harness-ts/simulation-room-presentation';
 import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { RequestSimulationSnapshot } from '@libs/game-simulation-shared-ts/simulation-messages';
+import {
+  RequestSimulationSnapshot,
+  type SimulationSnapshotPayload,
+  SimulationStateChanged,
+} from '@libs/game-simulation-shared-ts/simulation-messages';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
@@ -14,21 +18,28 @@ import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { simulationDeviceRoom } from '../src/simulation-device-room';
 import { decode, networkRace } from './network-race';
 
-async function createNetworkSurface(session: Session) {
+function networkObservations() {
+  return {
+    positions: new Map<string, string | null>(),
+    distances: new Map<string, number[]>(),
+    stale: new Map<string, boolean>(),
+    snapshots: new Map<string, SimulationSnapshotPayload>(),
+    errors: new Array<unknown>(),
+  };
+}
+
+export async function createNetworkSurface(session: Session, id: string) {
   const kit = await createRoomHarnessRuntime({
     session,
     module: simulationRoomFixture(
-      { game: networkRace, id: 'race-1', viewers: ['eve'] },
+      { game: networkRace, id, viewers: ['eve'] },
       session.ports.clock,
       session.ports.random
     ),
-    topic: 'space:race',
+    topic: 'space:' + id,
   });
   Object.assign(session, { waitForIdle: kit.drain });
-  const positions = new Map<string, string | null>();
-  const distances = new Map<string, number[]>();
-  const stale = new Map<string, boolean>();
-  const errors: unknown[] = [];
+  const observed = networkObservations();
   const connections = new Map<
     string,
     ReturnType<typeof connectRoomSimulation>
@@ -52,22 +63,26 @@ async function createNetworkSurface(session: Session) {
       timers: session.ports.timers,
       frames: virtualFrames(session.ports),
       createId: session.ports.createId,
+      accepted: (message) => {
+        if (SimulationStateChanged.is(message))
+          observed.snapshots.set(identity, message.payload);
+      },
       changed: (next) => {
-        positions.set(identity, next.position);
-        stale.set(identity, next.stale);
+        observed.positions.set(identity, next.position);
+        observed.stale.set(identity, next.stale);
         const state = next.position === null ? null : decode(next.position);
         if (state === null || next.paused) return;
-        const history = distances.get(identity) ?? [];
+        const history = observed.distances.get(identity) ?? [];
         history.push(state.distance);
-        distances.set(identity, history);
+        observed.distances.set(identity, history);
       },
-      failed: (error) => errors.push(error),
+      failed: (error) => observed.errors.push(error),
     });
     connections.set(identity, connection);
     session.onDispose(connection.dispose);
   }
   await kit.drain();
-  return { session, kit, positions, distances, stale, errors, connections };
+  return { session, kit, connections, ...observed };
 }
 export type NetworkSurface = Awaited<ReturnType<typeof createNetworkSurface>>;
 export type NetworkWindow = {
@@ -119,6 +134,6 @@ export const settleNetwork = defineAction({
 export const liveNetworkSystem = defineSystem({
   name: 'live-counting-race-network',
   runtimes: [ROOM_VIRTUAL_RUNTIME],
-  create: createNetworkSurface,
+  create: (session) => createNetworkSurface(session, 'race-1'),
   actions: [impairNetwork, settleNetwork],
 });

@@ -19,6 +19,7 @@ type Work = {
   kind?: PublicationKind;
 };
 type PublicationSource = {
+  onPreviewLabel?: ((label: string | undefined) => void) | undefined;
   kind: PublicationKind;
   preview: string | undefined;
   renderPreview: ((definition: string) => JSX.Element) | undefined;
@@ -39,6 +40,7 @@ export function Publication(
   return (
     <PreviewThumbnail
       size={publicationPolicy[props.purpose]}
+      onLabel={props.onPreviewLabel}
       stacked={props.kind === 'pack'}
       dataSet={{ testid: 'content-thumbnail', kind: props.kind }}
     >
@@ -89,6 +91,14 @@ export function Library<T extends Work>(props: LibraryProps<T>): JSX.Element {
         <For each={Array.from(entries().keys())}>
           {(id) => {
             const entry = createMemo(() => entries().get(id));
+            const caption = createMemo(() => {
+              const item = entry();
+              return item && props.describe(item);
+            });
+            const progress = createMemo(() => {
+              const item = entry();
+              return item && props.progress?.(item);
+            });
             return (
               <PreviewCard
                 picture={
@@ -100,18 +110,8 @@ export function Library<T extends Work>(props: LibraryProps<T>): JSX.Element {
                   />
                 }
                 title={entry()?.title || props.defaultTitle}
-                caption={
-                  <Show when={entry()} keyed>
-                    {(item) => props.describe(item)}
-                  </Show>
-                }
-                meta={
-                  props.progress === undefined ? undefined : (
-                    <Show when={entry()} keyed>
-                      {(item) => props.progress?.(item)}
-                    </Show>
-                  )
-                }
+                caption={caption()}
+                meta={progress()}
                 onClick={() => props.onOpen(id)}
                 dataSet={{ testid: props.testId(id) }}
               />

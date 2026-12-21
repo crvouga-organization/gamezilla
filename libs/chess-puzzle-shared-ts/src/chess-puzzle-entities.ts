@@ -13,22 +13,18 @@ function readTrimmedNullableString(v: unknown): string | null {
   return t.length > 0 ? t : null;
 }
 
-function readNonNegativeInteger(v: unknown): number {
-  if (typeof v === 'number' && Number.isInteger(v) && v >= 0) return v;
-  if (typeof v === 'string' && v.trim() !== '') {
-    const n = Number.parseInt(v, 10);
-    if (Number.isInteger(n) && n >= 0) return n;
-  }
-  return 0;
+function readInteger(v: unknown): number {
+  const n = typeof v === 'string' && /^-?\d+$/.test(v.trim()) ? Number(v) : v;
+  return typeof n === 'number' && Number.isSafeInteger(n) ? n : 0;
 }
 
-function readInteger(v: unknown): number {
-  if (typeof v === 'number' && Number.isFinite(v)) return Math.trunc(v);
-  if (typeof v === 'string' && v.trim() !== '') {
-    const n = Number.parseInt(v, 10);
-    if (Number.isFinite(n)) return n;
-  }
-  return 0;
+function readNonNegativeInteger(v: unknown): number {
+  return Math.max(0, readInteger(v));
+}
+
+function readPopularity(v: unknown): number {
+  const n = readInteger(v);
+  return Math.abs(n) <= 100 ? n : 0;
 }
 
 function readStringArray(v: unknown): string[] {
@@ -60,7 +56,7 @@ export const ChessPuzzleAttr = {
     'rating-deviation',
     readNonNegativeInteger
   ),
-  popularity: chessPuzzleNs.integer('popularity', readInteger).indexed({
+  popularity: chessPuzzleNs.integer('popularity', readPopularity).indexed({
     sortable: true,
   }),
   nbPlays: chessPuzzleNs.integer('nb-plays', readNonNegativeInteger),

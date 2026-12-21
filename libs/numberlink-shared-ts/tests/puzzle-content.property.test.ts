@@ -136,3 +136,110 @@ test('untrusted definitions, states and action encodings are refused through the
   expect('turnGame' in numberlinkGameShared).toBe(false);
   expect('automation' in numberlinkGameShared).toBe(false);
 });
+
+const grid = Array.from({ length: 9 }, (_, index) => index);
+const cell = (index: number) => ({ x: index % 3, y: Math.floor(index / 3) });
+
+function pathsBetween(start: number, end: number): number[][] {
+  let frontier = [[start]];
+  const paths: number[][] = [];
+  for (let length = 1; length <= 9; length++) {
+    const next: number[][] = [];
+    for (const path of frontier) {
+      const last = path.at(-1);
+      if (last === undefined) throw new Error('Empty route');
+      if (last === end) {
+        paths.push(path);
+        continue;
+      }
+      const { x, y } = cell(last);
+      const adjacent = grid.filter(
+        (n) => Math.abs(cell(n).x - x) + Math.abs(cell(n).y - y) === 1
+      );
+      for (const n of adjacent.filter((n) => !path.includes(n)))
+        next.push([...path, n]);
+    }
+    frontier = next;
+  }
+  return paths;
+}
+
+function checkRoutes(definition: string, paths: number[][]) {
+  const { rules, solver, statistics, validatePublication } =
+    numberlinkPuzzleContent;
+  const initial = rules.initial(definition);
+  if (!initial.accepted) throw new Error(definition);
+  const solutions = new Set<string>();
+  for (const path of paths) {
+    const route = { pairId: 'A', cells: path.map(cell) };
+    const action = JSON.stringify(route);
+    const applied = rules.apply(definition, initial.state, action);
+    if (!applied.accepted) throw new Error(definition + action);
+    expect(JSON.parse(applied.state)).toEqual({ paths: [route] });
+    const solved = path.length === 9;
+    expect(rules.complete(definition, applied.state)).toBe(solved);
+    expect(statistics?.(definition, applied.state)).toEqual({
+      totalCells: 9,
+      coveredCells: path.length,
+      fillPercent: Math.floor((100 * path.length) / 9),
+      totalPairs: 1,
+      connectedPairs: 1,
+    });
+    expect(
+      validatePublication?.(definition, {
+        actions: [action],
+        state: applied.state,
+      }).valid
+    ).toBe(solved);
+    if (solved) solutions.add(applied.state);
+  }
+  const solution = solver?.solve(definition);
+  expect(solution?.status).toBe(solutions.size === 0 ? 'unsolvable' : 'solved');
+  if (solution?.status === 'solved') {
+    expect(solutions.has(solution.state)).toBe(true);
+    expect(solution.uniqueness).toBe(
+      solutions.size === 1 ? 'unique' : 'multiple'
+    );
+  }
+}
+
+test('all 3x3 endpoint pairs agree with exhaustive grid routes for current and legacy layouts', () => {
+  for (const start of grid) {
+    for (const end of grid.slice(start + 1)) {
+      const paths = pathsBetween(start, end);
+      const rows = [0, 3, 6].map((index) =>
+        grid
+          .slice(index, index + 3)
+          .map((n) => (n === start || n === end ? 'A' : '.'))
+          .join('')
+          .replace(/\.+/g, (run) => String(run.length))
+      );
+      const definition = 'NL1:' + rows.join('/');
+      checkRoutes(definition, paths);
+      checkRoutes(definition + ';cover=pairs', paths);
+    }
+  }
+});
+
+test('full-length routes cannot claim completion with illegal steps or duplicate cells', () => {
+  const definition = 'NL1:A2/3/2A';
+  const { rules, validatePublication, statistics } = numberlinkPuzzleContent;
+  const initial = rules.initial(definition);
+  if (!initial.accepted) throw new Error(definition);
+  for (const indices of [
+    [0, 1, 2, 5, 4, 3, 4, 7, 8],
+    [0, 1, 2, 4, 5, 3, 6, 7, 8],
+    [0, 1, 2, 5, 4, 3, 6, 9, 8],
+  ]) {
+    const route = { pairId: 'A', cells: indices.map(cell) };
+    const action = JSON.stringify(route);
+    const state = JSON.stringify({ paths: [route] });
+    expect(rules.apply(definition, initial.state, action).accepted).toBe(false);
+    expect(rules.validateState(definition, state).valid).toBe(false);
+    expect(rules.complete(definition, state)).toBe(false);
+    expect(statistics?.(definition, state)).toEqual({});
+    expect(
+      validatePublication?.(definition, { state, actions: [action] }).valid
+    ).toBe(false);
+  }
+});

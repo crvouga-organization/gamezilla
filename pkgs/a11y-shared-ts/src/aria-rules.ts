@@ -1,5 +1,5 @@
 import type { ActRule } from './act-rule';
-import { ancestorsOf, visitTree } from './dom-access';
+import { DOM_WALK_LIMIT, visitTree } from './dom-access';
 import { isSequentiallyFocusable, treeOrder } from './focus';
 import {
   ARIA_ROLES,
@@ -42,20 +42,68 @@ const REQUIRED_OWNED: Readonly<Record<string, readonly string[]>> = {
   treegrid: ['row', 'rowgroup'],
 };
 
-function visibleChildren(element: Element): Element[] {
-  return Array.from(element.children).filter((child) => !isHiddenFromAt(child));
+function ownedIds(element: Element): string[] {
+  const value = element.getAttribute('aria-owns')?.trim();
+  return value ? value.split(/\s+/) : [];
 }
 
-function transparentChildren(element: Element): Element[] {
-  return isTransparentRole(roleOf(element)) ? visibleChildren(element) : [];
+function parentOf(element: Element): Element | null {
+  if (!element.id) return element.parentElement;
+  const document = element.ownerDocument;
+  let owner: Element | undefined;
+  for (const candidate of document.querySelectorAll('[aria-owns]')) {
+    if (!ownedIds(candidate).includes(element.id)) continue;
+    if (owner || element.contains(candidate) || isHiddenFromAt(candidate)) {
+      return null;
+    }
+    if (document.getElementById(element.id) !== element) return null;
+    owner = candidate;
+  }
+  return owner ?? element.parentElement;
 }
 
-function ownedElements(element: Element): Element[] {
-  const owned: Element[] = [];
-  visitTree(visibleChildren(element), transparentChildren, (node) => {
-    if (!isTransparentRole(roleOf(node))) owned.push(node);
+function ownedChildren(node: Element): Element[] | null {
+  const visible = new Set<Element>();
+  for (const child of node.children) {
+    if (isHiddenFromAt(child)) continue;
+    const parent = parentOf(child);
+    if (parent === null) return null;
+    if (parent === node) visible.add(child);
+  }
+  for (const id of ownedIds(node)) {
+    const child = node.ownerDocument.getElementById(id);
+    if (!child || parentOf(child) !== node || isHiddenFromAt(child))
+      return null;
+    visible.add(child);
+  }
+  return Array.from(visible);
+}
+
+function ownedRolesAllowed(
+  element: Element,
+  allowed: readonly string[]
+): boolean {
+  const visited = new Set<Element>();
+  let valid = true;
+  function children(node: Element): Element[] {
+    if (!valid || (node !== element && !isTransparentRole(roleOf(node))))
+      return [];
+    const owned = ownedChildren(node);
+    if (owned === null) valid = false;
+    return owned ?? [];
+  }
+  visitTree([element], children, (node) => {
+    if (visited.has(node)) valid = false;
+    visited.add(node);
+    const role = roleOf(node);
+    if (
+      node !== element &&
+      !isTransparentRole(role) &&
+      !allowed.includes(role ?? '')
+    )
+      valid = false;
   });
-  return owned;
+  return valid;
 }
 
 export const requiredOwned: ActRule = {
@@ -73,9 +121,7 @@ export const requiredOwned: ActRule = {
   },
   passes: (element) => {
     const allowed = REQUIRED_OWNED[explicitRoleOf(element) ?? ''] ?? [];
-    return ownedElements(element).every((owned) =>
-      allowed.includes(roleOf(owned) ?? '')
-    );
+    return ownedRolesAllowed(element, allowed);
   },
 };
 
@@ -98,11 +144,18 @@ const REQUIRED_CONTEXT: Readonly<Record<string, readonly string[]>> = {
 };
 
 function accessibleParent(element: Element): Element | null {
-  return (
-    ancestorsOf(element).find(
-      (ancestor) => !isTransparentRole(roleOf(ancestor))
-    ) ?? null
-  );
+  const visited = new Set([element]);
+  let context: Element | null = null;
+  let parent = parentOf(element);
+  for (let depth = 0; depth < DOM_WALK_LIMIT; depth++) {
+    if (parent === null) return context;
+    if (visited.has(parent)) return null;
+    visited.add(parent);
+    if (context === null && !isTransparentRole(roleOf(parent)))
+      context = parent;
+    parent = parentOf(parent);
+  }
+  return null;
 }
 
 export const requiredContext: ActRule = {

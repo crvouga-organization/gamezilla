@@ -1,6 +1,12 @@
+import { Database, type SQLQueryBindings } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { readPostgresCatalogForTables } from '@pkgs/db-schema-postgres-shared-ts/catalog';
+import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
+import { isLockTimeoutError } from '@pkgs/db-schema-postgres-shared-ts/locked-table-phase';
+import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
+import { createRecordingPostgresClient } from '@pkgs/db-schema-root-shared-ts/fake-sql-client';
 import {
   fingerprintForIndexDef,
   indexFingerprintName,
@@ -11,6 +17,8 @@ import type {
   IntrospectedCatalog,
   IntrospectedTable,
 } from '@pkgs/db-schema-root-shared-ts/types';
+import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 
 const notesTable: IntrospectedTable = {
   name: 'notes',
@@ -104,4 +112,256 @@ describe('postgres index-only planner', () => {
     const plan = planServer(declaredNotes(), catalog, { operations: 'index' });
     expect(plan.ok).toBe(false);
   });
+});
+
+const existingNotes: IntrospectedCatalog = {
+  tables: new Map([['notes', notesTable]]),
+  indexes: [],
+  allTableNames: new Set(['notes']),
+};
+
+test('standalone reconciliation acquires the transaction lock and builds a missing index concurrently', async () => {
+  const schema = registerTables([
+    defineTable({
+      domain: 'notes',
+      name: 'notes',
+      columns: { body: 'text', slug: 'text' },
+      indexes: ['body'],
+    }),
+  ]);
+  const client = createRecordingPostgresClient(createPostgresDbScope('public'));
+  await postgres(schema, client, {
+    preloadedCatalog: existingNotes,
+  }).reconcile();
+  const queries = client.runCalls.map((call) => call.sql);
+  expect(
+    queries.filter((query) => query.includes('pg_advisory_xact_lock'))
+  ).toHaveLength(1);
+  expect(queries.at(-1)).toContain('CREATE INDEX CONCURRENTLY IF NOT EXISTS');
+  expect(queries.at(-1)).toContain('ON notes (body)');
+});
+
+function scalar(value: Value): SQLQueryBindings {
+  if (typeof value === 'string' || typeof value === 'number') return value;
+  throw new Error('Unexpected SQL binding');
+}
+
+function legacyNotes(db: Database) {
+  db.run('CREATE TABLE notes (id TEXT PRIMARY KEY, body TEXT, slug TEXT)');
+  db.run(
+    "INSERT INTO notes VALUES ('a',NULL,'first'), ('b','draft','second'), ('c','old','third')"
+  );
+  return createRecordingPostgresClient(createPostgresDbScope('public'), {
+    async query<T extends Record<string, unknown>>(q: Sql<T>) {
+      return db
+        .query<T, SQLQueryBindings[]>(q.sql.replace('::int', ''))
+        .all(...q.values.map(scalar));
+    },
+    async run(q) {
+      if (!/^(ALTER TABLE|UPDATE)/.test(q.sql))
+        return { changes: 0, lastInsertRowid: 0 };
+      const result = db
+        .query<unknown, SQLQueryBindings[]>(q.sql)
+        .run(...q.values.map(scalar));
+      return {
+        changes: result.changes,
+        lastInsertRowid: Number(result.lastInsertRowid),
+      };
+    },
+  });
+}
+
+test('a locked computed rewrite advances past a NULL source and updates only the selected key range', async () => {
+  const db = new Database(':memory:');
+  try {
+    const client = legacyNotes(db);
+    const schema = registerTables([
+      defineTable({
+        domain: 'notes',
+        name: 'notes',
+        columns: {
+          body: 'text',
+          slug: 'text',
+          copied: { type: 'text', backfill: { from: 'body' } },
+        },
+      }),
+    ]);
+    await postgres(schema, client, {
+      preloadedCatalog: existingNotes,
+      indexPhase: 'skip',
+    }).reconcile();
+    const writes = client.calls.filter((call) => call.sql.startsWith('UPDATE'));
+    expect(writes).toHaveLength(1);
+    expect(writes[0]?.values).toEqual(['a', 'c']);
+    expect(writes[0]?.sql).toContain('AND copied IS NULL');
+    expect(client.calls.at(-1)?.values).toEqual(['c', 1000]);
+    expect(db.query('SELECT id,copied FROM notes ORDER BY id').all()).toEqual([
+      { id: 'a', copied: null },
+      { id: 'b', copied: 'draft' },
+      { id: 'c', copied: 'old' },
+    ]);
+  } finally {
+    db.close();
+  }
+});
+
+test('catalog distinguishes a valid full unique index from a partial, interrupted or nonunique build', async () => {
+  const db = new Database(':memory:');
+  try {
+    db.run(
+      'CREATE TABLE pg_indexes (indexname TEXT, tablename TEXT, indexdef TEXT, schemaname TEXT)'
+    );
+    for (const [name, kind, predicate] of [
+      ['full_key', 'UNIQUE ', ''],
+      ['partial_key', 'UNIQUE ', ' WHERE (slug IS NOT NULL)'],
+      ['interrupted', 'UNIQUE ', ''],
+      ['ordinary', '', ''],
+    ] as const) {
+      db.run("INSERT INTO pg_indexes VALUES (?, 'notes', ?, 'public')", [
+        name,
+        `CREATE ${kind}INDEX ${name} ON public.notes USING btree (slug, body)${predicate}`,
+      ]);
+    }
+    const client = createRecordingPostgresClient(
+      createPostgresDbScope('public'),
+      {
+        async query<T extends Record<string, unknown>>(q: Sql<T>) {
+          if (q.sql.includes('FROM pg_indexes'))
+            return db
+              .query<T, SQLQueryBindings[]>(q.sql)
+              .all(...q.values.map(scalar));
+          if (q.sql.includes('NOT i.indisvalid'))
+            return db.query<T, []>("SELECT 'interrupted' AS name").all();
+          return [];
+        },
+      }
+    );
+    const catalog = await readPostgresCatalogForTables(client, ['notes']);
+    expect(
+      catalog.indexes.map((ix) => [
+        ix.name,
+        ix.fullUniqueKey,
+        ix.invalid ?? false,
+      ])
+    ).toEqual([
+      ['full_key', true, false],
+      ['partial_key', false, false],
+      ['interrupted', true, true],
+      ['ordinary', false, false],
+    ]);
+    expect(
+      catalog.indexes.every((ix) => ix.columns.join(',') === 'slug,body')
+    ).toBe(true);
+  } finally {
+    db.close();
+  }
+});
+
+function expandedNotesSchema() {
+  return registerTables([
+    defineTable({
+      name: 'notes',
+      domain: 'notes',
+      columns: {
+        body: 'text',
+        slug: 'text',
+        pinned: { type: 'boolean', backfill: { sql: 'FALSE' } },
+      },
+    }),
+  ]);
+}
+
+test('a lock retry reenters the transaction and adds a constant without rewriting live rows', async () => {
+  const scope = createPostgresDbScope('public');
+  let locks = 0;
+  const client = createRecordingPostgresClient(scope, {
+    async run(q) {
+      if (q.sql.includes('pg_advisory_xact_lock') && ++locks === 1)
+        throw Object.assign(new Error('busy'), { code: '55P03' });
+      return { changes: 0, lastInsertRowid: 0 };
+    },
+  });
+  await reconcilePostgresSchema(client, expandedNotesSchema(), scope, {
+    preloadedCatalog: existingNotes,
+    indexPhase: 'skip',
+  });
+  const calls = client.runCalls.map((call) => call.sql);
+  expect(locks).toBe(2);
+  expect(
+    calls.filter((sql) => sql.includes('SET LOCAL lock_timeout'))
+  ).toHaveLength(2);
+  expect(calls.filter((sql) => /^(ALTER|UPDATE)/.test(sql))).toEqual([
+    'ALTER TABLE notes ADD COLUMN pinned boolean DEFAULT FALSE',
+    'ALTER TABLE notes ALTER COLUMN pinned DROP DEFAULT',
+  ]);
+});
+
+test('a structured non-lock failure takes precedence over a misleading lock timeout message', async () => {
+  const failure = Object.assign(
+    new Error('not authorized to change lock timeout'),
+    { code: '42501' }
+  );
+  const client = createRecordingPostgresClient(
+    createPostgresDbScope('public'),
+    {
+      async run() {
+        throw failure;
+      },
+    }
+  );
+  await expect(
+    postgres(expandedNotesSchema(), client, {
+      preloadedCatalog: existingNotes,
+    }).reconcile()
+  ).rejects.toBe(failure);
+  expect(client.runCalls).toHaveLength(1);
+});
+
+test('sustained lock contention stops after five transactions without DDL', async () => {
+  const client = createRecordingPostgresClient(
+    createPostgresDbScope('public'),
+    {
+      async run() {
+        throw new Error('could not obtain lock');
+      },
+    }
+  );
+  await expect(
+    postgres(expandedNotesSchema(), client, {
+      preloadedCatalog: existingNotes,
+    }).reconcile()
+  ).rejects.toThrow(/gave up after 5 lock timeouts/);
+  expect(client.runCalls).toHaveLength(5);
+  expect(
+    client.runCalls.every((q) => q.sql.startsWith('SET TRANSACTION'))
+  ).toBe(true);
+});
+
+test('the public index phase rejects a missing table before issuing index DDL', async () => {
+  const scope = createPostgresDbScope('public');
+  const client = createRecordingPostgresClient(scope);
+  await expect(
+    reconcilePostgresSchema(client, expandedNotesSchema(), scope, {
+      indexPhase: 'only',
+      preloadedCatalog: {
+        tables: new Map(),
+        indexes: [],
+        allTableNames: new Set(),
+      },
+    })
+  ).rejects.toThrow(/reconcile drift:[\s\S]*notes/);
+  expect(client.calls).toEqual([]);
+});
+
+test('structured SQL states survive generic driver wrappers', () => {
+  expect(
+    isLockTimeoutError({ code: 'ERR_POSTGRES_SERVER_ERROR', errno: '55P03' })
+  ).toBe(true);
+  expect(isLockTimeoutError({ sqlState: '55P03' })).toBe(true);
+  expect(
+    isLockTimeoutError(
+      Object.assign(new Error('could not obtain lock'), { sqlstate: '40001' })
+    )
+  ).toBe(false);
+  expect(isLockTimeoutError('lock timeout')).toBe(true);
 });

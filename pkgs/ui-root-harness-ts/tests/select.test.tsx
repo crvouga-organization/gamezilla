@@ -129,7 +129,9 @@ describe('Select', () => {
       ),
       { width: 390, height: 757 }
     );
-    const trigger = screen.getByRole('button', { name: 'Ship to place' });
+    const trigger = screen.getByRole('button', {
+      name: 'Ship to place Carrier',
+    });
     fireEvent.pointerDown(trigger, { button: 0, pointerType: 'mouse' });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     fireEvent.pointerUp(trigger, { button: 0, pointerType: 'mouse' });
@@ -142,7 +144,7 @@ describe('Select', () => {
 
   test('trigger shows the selected label and listbox popup semantics', () => {
     renderUi(() => <Harness />);
-    const trigger = screen.getByRole('button', { name: 'Fruit' });
+    const trigger = screen.getByRole('button', { name: 'Fruit Banana' });
     expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(trigger).toHaveTextContent('Banana');
@@ -155,7 +157,7 @@ describe('Select', () => {
 describe('Select', () => {
   test('trigger reads as a field: the TextInput host, body value, icon chevron', () => {
     renderUi(() => <Harness />);
-    const trigger = screen.getByRole('button', { name: 'Fruit' });
+    const trigger = screen.getByRole('button', { name: 'Fruit Banana' });
     expect(trigger.className).toMatch(/\binput\b/);
     expect(trigger.className).toMatch(/\bmin-h-11\b/);
     expect(trigger.className).not.toMatch(/bg-surface-muted|border-outline/);
@@ -169,12 +171,11 @@ describe('Select', () => {
   test('opens a dialog with a listbox, marks the current option and picks on click', () => {
     const onChange = mock();
     renderUi(() => <Harness onChange={onChange} />, { width: 1200 });
-    fireEvent.click(screen.getByRole('button', { name: 'Fruit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fruit Banana' }));
     expect(screen.getByRole('dialog', { name: 'Fruit' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Fruit' })).toHaveAttribute(
-      'aria-expanded',
-      'true'
-    );
+    expect(
+      screen.getByRole('button', { name: 'Fruit Banana' })
+    ).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('dialog')).not.toHaveAttribute(
       'aria-modal',
       'true'
@@ -197,9 +198,9 @@ describe('Select', () => {
     fireEvent.click(screen.getByRole('option', { name: 'Date' }));
     expect(onChange).toHaveBeenCalledWith('date');
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Fruit' })).toHaveTextContent(
-      'Date'
-    );
+    expect(
+      screen.getByRole('button', { name: 'Fruit Date' })
+    ).toHaveTextContent('Date');
   });
 });
 
@@ -208,7 +209,7 @@ describe('Select', () => {
     const user = userEvent.setup({ delay: null });
     const onChange = mock();
     renderUi(() => <Harness onChange={onChange} />, { width: 1200 });
-    await user.click(screen.getByRole('button', { name: 'Fruit' }));
+    await user.click(screen.getByRole('button', { name: 'Fruit Banana' }));
     await user.click(screen.getByRole('option', { name: 'Date' }));
     expect(onChange).toHaveBeenCalledWith('date');
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -218,7 +219,7 @@ describe('Select', () => {
     const user = userEvent.setup();
     const onChange = mock();
     renderUi(() => <Harness onChange={onChange} />, { width: 1200 });
-    fireEvent.click(screen.getByRole('button', { name: 'Fruit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fruit Banana' }));
     expect(screen.getByRole('option', { name: 'Banana' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');
     expect(screen.getByRole('option', { name: 'Date' })).toHaveFocus();
@@ -232,7 +233,7 @@ describe('Select', () => {
     expect(onChange).toHaveBeenCalledWith('apple');
     expect(screen.queryByRole('dialog')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Fruit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fruit Apple' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -242,7 +243,7 @@ describe('Select', () => {
   test('type-ahead moves focus to the first option starting with the typed letter', async () => {
     const user = userEvent.setup();
     renderUi(() => <Harness initial="apple" />, { width: 1200 });
-    fireEvent.click(screen.getByRole('button', { name: 'Fruit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fruit Apple' }));
     expect(screen.getByRole('option', { name: 'Apple' })).toHaveFocus();
     await user.keyboard('d');
     expect(screen.getByRole('option', { name: 'Date' })).toHaveFocus();
@@ -253,7 +254,7 @@ describe('Select', () => {
   test('searchable select filters the listbox from the search field', async () => {
     const user = userEvent.setup();
     renderUi(() => <Harness searchable />, { width: 1200 });
-    fireEvent.click(screen.getByRole('button', { name: 'Fruit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fruit Banana' }));
     const search = screen.getByRole('searchbox', { name: 'Search…' });
     expect(search).toHaveFocus();
     await user.type(search, 'ap');
@@ -276,7 +277,9 @@ describe('Select', () => {
         />
       </SurfaceStackProvider>
     ));
-    const trigger = screen.getByRole('button', { name: 'Fruit' });
+    const trigger = screen.getByRole('button', {
+      name: 'Fruit Choose a fruit',
+    });
     expect(trigger).toBeDisabled();
     expect(trigger).toHaveTextContent('Choose a fruit');
     expect(screen.getByText('Choose a fruit').className).toMatch(
@@ -307,7 +310,7 @@ describe('Select', () => {
       { width: 1200 }
     );
     expect(mustQuery('[data-component="Select"]')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Size' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Size Small' }));
     fireEvent.click(screen.getByRole('option', { name: 'Large' }));
     expect(onChange).toHaveBeenCalledWith('lg');
   });

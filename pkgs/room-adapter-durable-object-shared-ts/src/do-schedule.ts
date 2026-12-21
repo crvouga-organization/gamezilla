@@ -37,6 +37,7 @@ function isPendingSchedule(v: unknown): v is PendingSchedule {
 }
 
 export class DoAlarmHub {
+  private alarmWrite: Promise<void> = Promise.resolve();
   private readonly earliestByModule = new Map<string, number | null>();
 
   constructor(
@@ -44,12 +45,13 @@ export class DoAlarmHub {
     private readonly moduleNames: readonly RoomModuleName[]
   ) {}
 
-  async setModuleEarliest(
-    moduleName: string,
-    at: number | null
-  ): Promise<void> {
-    this.earliestByModule.set(moduleName, at);
-    await this.rearm();
+  setModuleEarliest(moduleName: string, at: number | null): Promise<void> {
+    const update = () => {
+      this.earliestByModule.set(moduleName, at);
+      return this.rearm();
+    };
+    this.alarmWrite = this.alarmWrite.then(update, update);
+    return this.alarmWrite;
   }
 
   private async readUnloadedModules(): Promise<void> {

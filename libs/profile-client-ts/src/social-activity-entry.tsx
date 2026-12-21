@@ -209,7 +209,7 @@ function ClusterArt(props: {
   return (
     <Switch>
       <Match when={lead().gameId !== null && props.art.game}>
-        {(game) => game()(lead().gameId ?? '')}
+        {(game) => <>{game()(lead().gameId ?? '')}</>}
       </Match>
       <Match
         when={
@@ -218,7 +218,7 @@ function ClusterArt(props: {
           props.art.user
         }
       >
-        {(user) => user()(lead().relatedUserId ?? '', relatedName())}
+        {(user) => <>{user()(lead().relatedUserId ?? '', relatedName())}</>}
       </Match>
     </Switch>
   );

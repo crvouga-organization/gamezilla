@@ -86,7 +86,9 @@ test('choosing a game clears the speed, then All games restores the shared place
   const view = mountTwoGames();
   const choose = (game: string) => {
     fireEvent.click(
-      screen.getByRole('button', { name: 'Choose leaderboard game' })
+      screen.getByRole('button', {
+        name: /^Choose leaderboard game (?:All games|Chess|Connect Four)$/,
+      })
     );
     fireEvent.click(screen.getByRole('option', { name: game }));
   };
@@ -99,7 +101,7 @@ test('choosing a game clears the speed, then All games restores the shared place
   choose('Chess');
   expect([rank('alex'), rank('sam')]).toEqual(['#1', '#2']);
   fireEvent.click(
-    screen.getByRole('button', { name: 'Choose leaderboard speed' })
+    screen.getByRole('button', { name: /^Choose leaderboard speed(?: .+)?$/ })
   );
   fireEvent.click(screen.getByRole('option', { name: 'Rapid' }));
   expect([rank('alex'), rank('sam')]).toEqual(['#1', '#1']);
@@ -176,7 +178,7 @@ test('an unknown viewer sees no You label and each filter shows the profile owne
       ['All games', /#26 of 26/],
     ] as const) {
       fireEvent.click(
-        view.getByRole('button', { name: 'Choose leaderboard game' })
+        view.getByRole('button', { name: /^Choose leaderboard game(?: .+)?$/ })
       );
       fireEvent.click(view.getByRole('option', { name: game }));
       expect(view.getByText(place).textContent).toContain('sam');

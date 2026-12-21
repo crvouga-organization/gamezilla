@@ -38,6 +38,7 @@ test('Spot Hearts prices every pip and awards the whole pot for a moon', () => {
     dealPoints('spot')
   );
   expect(dealScores([0, 129, 0, 0], 'spot')).toEqual([129, 0, 129, 129]);
+  expect(dealScores([129, 0, 0, 0], 'spot')).toEqual([0, 129, 129, 129]);
   expect(dealScores([26, 0, 53, 50], 'spot')).toEqual([26, 0, 53, 50]);
   expect(matchOver([499, 100, 20, 82], 'spot')).toBe(false);
   expect(matchOver([500, 100, 20, 82], 'spot')).toBe(true);

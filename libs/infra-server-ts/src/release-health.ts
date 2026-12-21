@@ -26,7 +26,7 @@ export const RECOVERY_SMOKE_POLICY: SmokePolicy = {
   probeTimeoutMs: 4000,
 };
 
-export const ROLLBACK_READ_TIMEOUT_MS = 5000;
+export const ROLLBACK_READ_TIMEOUT_MS = 3000;
 export const ROLLBACK_SWITCH_TIMEOUT_MS = 10_000;
 export const ROLLBACK_BUDGET_SECONDS = 30;
 
@@ -55,25 +55,60 @@ export function rollbackWorstCaseSeconds(options: {
   return calls / 1000 + smokeWorstCaseSeconds(RECOVERY_SMOKE_POLICY);
 }
 
-async function healthy(
-  ports: HealthPorts,
-  url: string,
-  policy: SmokePolicy
-): Promise<boolean> {
-  for (let attempt = 1; attempt <= policy.attempts; attempt += 1) {
-    if (await ports.probe(url, policy.probeTimeoutMs)) return true;
-    if (attempt < policy.attempts) await ports.sleep(policy.intervalMs);
-  }
-  return false;
-}
-
 export async function smokeCheck(
   ports: HealthPorts,
   urls: readonly string[],
   policy: SmokePolicy = DEFAULT_SMOKE_POLICY
 ): Promise<readonly string[]> {
-  const results = await Promise.all(
-    urls.map((url) => healthy(ports, url, policy))
+  if (urls.length === 0) throw new Error('No health probes configured');
+  let failed = urls;
+  for (let attempt = 1; attempt <= policy.attempts; attempt += 1) {
+    const results = await Promise.all(
+      urls.map(async (url) => {
+        try {
+          return await ports.probe(url, policy.probeTimeoutMs);
+        } catch {
+          return false;
+        }
+      })
+    );
+    failed = urls.filter((_, index) => results[index] !== true);
+    if (failed.length === 0) return failed;
+    if (attempt < policy.attempts) await ports.sleep(policy.intervalMs);
+  }
+  return failed;
+}
+
+export function candidateHealthUrls(candidate: {
+  readonly healthUrls: readonly string[];
+  readonly manifest: string;
+}): readonly string[] {
+  const [apex] = candidate.healthUrls;
+  if (!apex || !/^[a-f0-9]{64}$/.test(candidate.manifest))
+    throw new Error('Missing release health targets or asset digest');
+  const manifest = new URL('/artifact-provenance.json', apex);
+  manifest.searchParams.set('sha256', candidate.manifest);
+  return [...candidate.healthUrls, manifest.href];
+}
+
+export function trafficWindowMs(canary?: {
+  readonly canarySamples: number;
+  readonly probeTimeoutMs: number;
+  readonly sampleIntervalMs: number;
+  readonly settleMs: number;
+}): number {
+  const full =
+    ROLLBACK_SWITCH_TIMEOUT_MS +
+    2 * ROLLBACK_READ_TIMEOUT_MS +
+    1000 *
+      (smokeWorstCaseSeconds(PROMOTION_SMOKE_POLICY) + ROLLBACK_BUDGET_SECONDS);
+  if (!canary) return full;
+  return (
+    full +
+    ROLLBACK_SWITCH_TIMEOUT_MS +
+    2 * ROLLBACK_READ_TIMEOUT_MS +
+    canary.canarySamples * canary.probeTimeoutMs +
+    (canary.canarySamples - 1) * canary.sampleIntervalMs +
+    canary.settleMs
   );
-  return urls.filter((_, index) => !results[index]);
 }

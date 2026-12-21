@@ -196,14 +196,14 @@ function RetainedProfileEditHub(props: {
   });
   const atEdit = () => pathname() === '/profile/edit';
   return (
-    <Show when={retained() ? route() : undefined}>
+    <Show when={retained() ? route() : undefined} keyed>
       {(entry) => (
         <PrimaryJourney
           purpose="retained-pane"
           paneId="/profile/edit"
           active={atEdit}
         >
-          <OpeningRoute path={entry().path} screen={entry().component} />
+          <OpeningRoute path={entry.path} screen={entry.component} />
         </PrimaryJourney>
       )}
     </Show>

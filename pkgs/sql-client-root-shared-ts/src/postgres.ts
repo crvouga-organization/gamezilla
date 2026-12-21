@@ -8,16 +8,15 @@ import sql, {
 } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
 import { rowToDumpValues, toBindValue } from './cell-codec';
-import type { PostgresSqlClient } from './interface';
+import type { PostgresSqlClient, SqlClient } from './interface';
 import { quotePgIdent } from './postgres-db-scope';
-import { runSqlStatements } from './statements';
 import type {
   SqlDataDump,
   SqlDataDumpOptions,
   SqlDumpValue,
   SqlTableDump,
 } from './types';
-import { SQL_DATA_DUMP_VERSION } from './types';
+import { SQL_DATA_DUMP_VERSION, validatedTableNames } from './types';
 
 export async function listPostgresUserTables(
   client: PostgresSqlClient
@@ -103,7 +102,7 @@ export async function loadPostgresData(
     );
   }
   const schema = client.dbScope.schema;
-  const tableNames = Object.keys(dump.tables).sort();
+  const tableNames = validatedTableNames(dump);
   if (tableNames.length === 0) return;
 
   const insertOrder = await postgresInsertOrder(client, tableNames);
@@ -111,21 +110,17 @@ export async function loadPostgresData(
   const quoted = tableNames.map(
     (t) => `${quotePgIdent(schema)}.${quotePgIdent(t)}`
   );
-  try {
-    await client.run(
-      raw(`TRUNCATE TABLE ${quoted.join(', ')} RESTART IDENTITY CASCADE`)
-    );
-  } catch {
-    await runSqlStatements(
-      client,
-      [...tableNames].reverse().map((table) => sql`DELETE FROM ${ident(table)}`)
-    );
-  }
-  for (const table of insertOrder) {
-    const slice = dump.tables[table];
-    if (slice === undefined) continue;
-    await insertTableDump(client, table, slice);
-  }
+  await client.transaction(async (tx) => {
+    await tx.run(raw(`TRUNCATE TABLE ${quoted.join(', ')} RESTART IDENTITY`));
+    for (const table of insertOrder) {
+      await insertTableDump(
+        tx,
+        schema,
+        table,
+        present(dump.tables[table], 'table dump')
+      );
+    }
+  });
 }
 
 async function postgresInsertOrder(
@@ -200,19 +195,25 @@ function readyTables(
 }
 
 async function insertTableDump(
-  client: PostgresSqlClient,
+  client: SqlClient,
+  schema: string,
   table: string,
   slice: SqlTableDump
 ): Promise<void> {
   const { columns, rows } = slice;
-  if (columns.length === 0 || rows.length === 0) return;
   const kinds = await client.query<{
     column_name: string;
     data_type: string;
   }>(sql`
     SELECT column_name, data_type FROM information_schema.columns
-    WHERE table_schema = ${client.dbScope.schema} AND table_name = ${table}
+    WHERE table_schema = ${schema} AND table_name = ${table}
   `);
+  if (rows.length === 0) {
+    const names = new Set(kinds.map((column) => column.column_name));
+    if (columns.some((column) => !names.has(column)))
+      throw new Error('Unknown checkpoint column for ' + table);
+    return;
+  }
   const jsonColumns = new Set(
     kinds
       .filter(

@@ -1,3 +1,4 @@
+import { assertSecureStorageKey, assertSecureStorageValue } from './contract';
 import type { SecureStorage } from './interface';
 
 type Listener = () => void;
@@ -8,6 +9,8 @@ export class SecureStorageStore {
   private readonly hydrated = new Set<string>();
   private readonly hydrating = new Map<string, Promise<string | null>>();
   private readonly epochs = new Map<string, number>();
+  private readonly writing = new Map<string, Promise<void>>();
+  private readonly following = new Map<string, symbol>();
   private epochClock = 0;
 
   constructor(readonly storage: SecureStorage) {
@@ -19,13 +22,18 @@ export class SecureStorageStore {
   private follow(key: string): void {
     const reading = this.hydrating.get(key);
     if (!this.hydrated.has(key) && reading === undefined) return;
-    void (reading ?? Promise.resolve(null))
-      .catch(() => null)
+    const notice = Symbol(key);
+    this.following.set(key, notice);
+    void Promise.allSettled([reading, this.writing.get(key)])
       .then(() => this.storage.getItem(key))
       .then((value) => {
-        if (value !== this.getValue(key)) this.setValue(key, value);
+        if (this.following.get(key) === notice && value !== this.getValue(key))
+          this.setValue(key, value);
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (this.following.get(key) === notice) this.following.delete(key);
+      });
   }
 
   getValue(key: string): string | null {
@@ -58,12 +66,26 @@ export class SecureStorageStore {
   }
 
   setValue(key: string, value: string | null): void {
+    this.following.delete(key);
+    this.publish(key, value);
+  }
+
+  private publish(key: string, value: string | null): void {
+    this.stage(key, value);
+    this.notify(key);
+  }
+
+  private stage(key: string, value: string | null): number {
     this.values.set(key, value);
     this.hydrated.add(key);
-    this.epochs.set(key, ++this.epochClock);
+    const epoch = ++this.epochClock;
+    this.epochs.set(key, epoch);
+    return epoch;
+  }
+
+  private notify(key: string): void {
     const set = this.listeners.get(key);
-    if (set === undefined) return;
-    for (const l of set) l();
+    if (set !== undefined) for (const listener of set) listener();
   }
 
   async hydrate(key: string): Promise<string | null> {
@@ -80,7 +102,7 @@ export class SecureStorageStore {
         if (this.hydrated.has(key)) {
           return this.values.get(key) ?? null;
         }
-        this.setValue(key, value);
+        this.publish(key, value);
         return value;
       })
       .finally(() => {
@@ -90,12 +112,40 @@ export class SecureStorageStore {
     return promise;
   }
 
+  private clearRejected(key: string, cause: unknown): void {
+    try {
+      this.setValue(key, null);
+    } catch (notification) {
+      throw new AggregateError(
+        [cause, notification],
+        'Secure storage write and rollback notification failed',
+        { cause }
+      );
+    }
+  }
+
   async write(key: string, value: string | null): Promise<void> {
-    this.setValue(key, value);
-    if (value === null) {
-      await this.storage.deleteItem(key);
-    } else {
-      await this.storage.setItem(key, value);
+    assertSecureStorageKey(key);
+    if (value !== null) assertSecureStorageValue(value);
+    const previous = this.writing.get(key);
+    const done = Promise.withResolvers<void>();
+    this.writing.set(key, done.promise);
+    this.following.delete(key);
+    const epoch = this.stage(key, value);
+    try {
+      this.notify(key);
+      if (previous) await previous;
+      if (value === null) await this.storage.deleteItem(key);
+      else await this.storage.setItem(key, value);
+    } catch (error) {
+      if (value !== null && this.getEpoch(key) === epoch)
+        this.clearRejected(key, error);
+      throw error;
+    } finally {
+      done.resolve(previous);
+      void done.promise.then(() => {
+        if (this.writing.get(key) === done.promise) this.writing.delete(key);
+      });
     }
   }
 }

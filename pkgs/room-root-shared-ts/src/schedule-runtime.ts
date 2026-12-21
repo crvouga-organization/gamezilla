@@ -21,7 +21,8 @@ export type ScheduleWakePort = {
 
 export class ScheduleRuntime {
   private readonly pending = new Map<string, PendingSchedule>();
-  private armedAt: number | null = null;
+  private armedAt: number | null | undefined = null;
+  private wakeWrite: Promise<void> = Promise.resolve();
 
   constructor(private readonly wake: ScheduleWakePort) {}
 
@@ -55,7 +56,8 @@ export class ScheduleRuntime {
   }
 
   async cancel(id: string): Promise<void> {
-    if (!this.pending.delete(id)) return;
+    const removed = this.pending.delete(id);
+    if (!removed && this.armedAt === this.earliestAt()) return;
     await this.rearm();
   }
 
@@ -75,12 +77,18 @@ export class ScheduleRuntime {
     return due;
   }
 
-  async rearm(): Promise<void> {
-    const next = this.earliest();
-    const at = next === undefined ? null : next.at;
+  rearm(): Promise<void> {
+    const write = () => this.writeWake();
+    this.wakeWrite = this.wakeWrite.then(write, write);
+    return this.wakeWrite;
+  }
+
+  private async writeWake(): Promise<void> {
+    const at = this.earliestAt();
     if (at === this.armedAt) return;
-    this.armedAt = at;
+    this.armedAt = undefined;
     await this.wake.arm(at);
+    this.armedAt = at;
   }
 
   earliestAt(): number | null {
@@ -156,12 +164,16 @@ export async function fireDueSchedules(args: {
       injected += 1;
     }
   } catch (error) {
-    for (const entry of due.slice(injected)) {
-      if (args.runtime.get(entry.id) === undefined)
-        await args.runtime.upsert(entry);
+    const newer = args.runtime.list();
+    try {
+      await args.runtime.replaceAll([...due.slice(injected), ...newer]);
+    } catch (wakeError) {
+      throw new AggregateError(
+        [error, wakeError],
+        'Schedule delivery and wake restoration both failed'
+      );
     }
     throw error;
-  } finally {
-    await args.runtime.rearm();
   }
+  await args.runtime.rearm();
 }

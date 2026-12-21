@@ -121,6 +121,7 @@ export class ExternalAccountRepository {
         metadata = excluded.metadata,
         updated_at = excluded.updated_at
       WHERE auth_external_accounts.user_id = excluded.user_id
+        AND auth_external_accounts.deleted_at IS NULL
     `);
   }
 
@@ -220,6 +221,7 @@ export class ExternalAccountRepository {
           updated_at = ${nowIso}
       WHERE user_id = ${args.userId}
         AND provider = ${args.provider}
+        AND deleted_at IS NULL
     `);
   }
 }

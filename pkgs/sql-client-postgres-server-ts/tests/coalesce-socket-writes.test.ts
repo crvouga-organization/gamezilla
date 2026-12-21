@@ -79,7 +79,9 @@ function sessionOver(stream: CoalescedWriteStream): void {
     connect: async () => undefined,
     end: async () => undefined,
     on: () => undefined,
-    query: () => undefined,
+    query: async () => {
+      throw new Error('No query expected during socket setup');
+    },
   });
 }
 

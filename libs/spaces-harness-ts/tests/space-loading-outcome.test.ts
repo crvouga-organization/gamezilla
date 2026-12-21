@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { joinViaLink } from '@libs/spaces-harness-ts/space-actions';
-import { waitSpaceOutcome } from '@libs/spaces-harness-ts/space-ui';
+import {
+  SPACE_WAIT_MS,
+  waitActiveSpace,
+  waitSpaceOutcome,
+} from '@libs/spaces-harness-ts/space-ui';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { fakeProductHarness } from './fake-product-harness';
 
@@ -93,4 +97,57 @@ describe('a live page changes between two looks at it', () => {
     await Promise.resolve(joinViaLink.act(s, 'bob', '/space/a'));
     expect(taps).toEqual([Handles.spaceJoin]);
   });
+});
+
+function coldSpace(stuck: boolean) {
+  let elapsed = 0;
+  let booted = false;
+  const deadlines: number[] = [];
+  const visible = (handle: string) => {
+    if (elapsed === 0) return false;
+    if (!booted) return handle === Handles.bootLoading;
+    if (handle === Handles.spaceLoading) return elapsed < 300;
+    return handle === Handles.spaceActive;
+  };
+  const ui = {
+    get: (handle: string) => ({
+      isVisible: () => Promise.resolve(visible(handle)),
+      expect: {
+        hidden: async (options: { timeoutMs: number }) => {
+          expect(handle).toBe(Handles.bootLoading);
+          deadlines.push(options.timeoutMs);
+          if (stuck) throw new Error('space route did not load');
+          booted = true;
+        },
+      },
+    }),
+  };
+  const s = fakeProductHarness({
+    actors: new Map([['bob', { ui }]]),
+    session: {
+      scheduler: { virtual: true, starvedAdvances: () => 0 },
+      advanceTime: async (ms: number) => {
+        if (elapsed > 0 && !booted)
+          throw new Error('advanced past a deferred route');
+        elapsed += ms;
+      },
+      waitForIdle: () => Promise.resolve(),
+    },
+  });
+  return { s, elapsed: () => elapsed, deadlines };
+}
+
+test('a cold space waits for the route and then for the active room to finish loading', async () => {
+  const host = coldSpace(false);
+  await waitActiveSpace(host.s, 'bob');
+  expect(host.deadlines).toEqual([SPACE_WAIT_MS - 100]);
+  expect(host.elapsed()).toBe(300);
+});
+
+test('a stuck route fails the original space wait without restarting it', async () => {
+  const host = coldSpace(true);
+  await expect(waitActiveSpace(host.s, 'bob')).rejects.toThrow(
+    'space route did not load'
+  );
+  expect(host.deadlines).toEqual([SPACE_WAIT_MS - 100]);
 });

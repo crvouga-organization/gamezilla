@@ -45,17 +45,25 @@ function readFailures(dir: string): {
   readonly environments: readonly string[];
   readonly failures: readonly ObjectiveFailure[];
 } {
-  if (!existsSync(dir)) return { environments: [], failures: [] };
+  if (!existsSync(dir)) throw new Error('Missing objective reports');
   const environments: string[] = [];
   const failures: ObjectiveFailure[] = [];
   for (const name of readdirSync(dir).sort()) {
     const match = FAILURES_FILE.exec(name);
     if (match === null) continue;
-    environments.push(match[1] ?? '');
+    const environment = match[1];
     const parsed: unknown = JSON.parse(readFileSync(join(dir, name), 'utf8'));
-    if (Array.isArray(parsed))
-      failures.push(...parsed.filter(isObjectiveFailure));
+    if (
+      !environment ||
+      !Array.isArray(parsed) ||
+      !parsed.every(isObjectiveFailure) ||
+      parsed.some((failure) => failure.environment !== environment)
+    )
+      throw new Error('Invalid or mismatched objective report');
+    environments.push(environment);
+    failures.push(...parsed);
   }
+  if (!environments.length) throw new Error('No objective reports to collect');
   return { environments, failures };
 }
 

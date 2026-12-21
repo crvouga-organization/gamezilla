@@ -23,6 +23,8 @@ type BatchedIndexRow = {
   readonly table_name: string;
   readonly index_name: string;
   readonly column_name: string;
+  readonly is_unique: number;
+  readonly is_partial: number;
 };
 
 const ALL_COLUMNS_SQL = raw<BatchedColumnRow>(
@@ -34,7 +36,8 @@ const ALL_COLUMNS_SQL = raw<BatchedColumnRow>(
 );
 
 const ALL_INDEXES_SQL = raw<BatchedIndexRow>(
-  `SELECT m.name AS table_name, il.name AS index_name, ii.name AS column_name
+  `SELECT m.name AS table_name, il.name AS index_name, ii.name AS column_name,
+          il."unique" AS is_unique, il.partial AS is_partial
    FROM sqlite_master AS m
    JOIN pragma_index_list(m.name) AS il
    JOIN pragma_index_info(il.name) AS ii
@@ -83,7 +86,7 @@ function collectIndexes(
 ): IntrospectedIndex[] {
   const grouped = new Map<
     string,
-    { name: string; table: string; columns: string[] }
+    { name: string; table: string; columns: string[]; fullUniqueKey: boolean }
   >();
   for (const row of rows) {
     if (inspect !== undefined && !inspect.has(row.table_name)) continue;
@@ -96,6 +99,7 @@ function collectIndexes(
         name: row.index_name,
         table: row.table_name,
         columns: [row.column_name],
+        fullUniqueKey: row.is_unique === 1 && row.is_partial === 0,
       });
     }
   }

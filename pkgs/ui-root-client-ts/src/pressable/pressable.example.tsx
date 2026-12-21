@@ -199,7 +199,7 @@ function Layout(): JSX.Element {
           </Pressable>
           <Pressable
             tabStop={false}
-            aria-label="Not in the tab order"
+            aria-label="tabStop false, not in the tab order"
             padding="md"
             shape="control"
           >

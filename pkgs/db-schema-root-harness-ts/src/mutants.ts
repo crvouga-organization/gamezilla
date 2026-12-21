@@ -2,6 +2,7 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { capture } from '@pkgs/os-server-ts/command';
+import { failedTestRun } from '@pkgs/property-shared-ts/mutation-runner';
 import { PACKAGE_ROOT, REPO_ROOT } from './toolchain';
 
 export type Mutant = {
@@ -25,12 +26,19 @@ export function runMutant(mutant: Mutant): MutantRun {
   cpSync(join(packageDir, 'src'), join(root, 'src'), { recursive: true });
   const target = join(root, 'src', mutant.file);
   const original = readFileSync(target, 'utf8');
-  if (original.split(mutant.search).length !== 2) {
+  if (
+    !mutant.search ||
+    mutant.search === mutant.replace ||
+    original.split(mutant.search).length !== 2
+  ) {
     throw new Error(
       `mutant ${mutant.id}: pattern must match exactly once in ${mutant.file}`
     );
   }
-  writeFileSync(target, original.replace(mutant.search, mutant.replace));
+  writeFileSync(
+    target,
+    original.replace(mutant.search, () => mutant.replace)
+  );
   const config = join(root, 'tsconfig.json');
   writeFileSync(
     config,
@@ -56,8 +64,13 @@ export function runMutant(mutant: Mutant): MutantRun {
       ],
       { cwd: PACKAGE_ROOT, timeoutMs: 120_000 }
     );
-    outputs.push(`${result.stdout}${result.stderr}`);
-    if (result.status !== 0) killed = true;
+    const output = `${result.stdout}${result.stderr}`;
+    outputs.push(output);
+    if (failedTestRun(result.status, output)) killed = true;
+    else if (result.status !== 0)
+      throw new Error(
+        'Incomplete mutation run for ' + mutant.id + '\n' + output.slice(-1500)
+      );
   }
   return { killed, output: outputs.join('\n') };
 }

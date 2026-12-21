@@ -1,10 +1,15 @@
 import { expect, test } from 'bun:test';
 import type { OperationWire } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
 import {
+  isOperationStatus,
+  operationParamsSchema,
   operationWireSchema,
   outcomeFromWire,
   validateSync,
 } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
+import { operationOutcomeQuery } from '@pkgs/sync-engine-results-shared-ts/operation-query';
+import { withFrameworkQueries } from '@pkgs/sync-engine-results-shared-ts/with-framework-queries';
+import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
 const NOW = 1_000_000;
@@ -152,4 +157,121 @@ test('the wire schema rejects malformed payloads at the trust boundary', () => {
   expect(
     validateSync(operationWireSchema, { ...wire({}), action: { kind: 'x' } }).ok
   ).toBe(false);
+});
+
+test('only persisted operation statuses are valid on the wire', () => {
+  for (const status of [
+    'accepted',
+    'running',
+    'retrying',
+    'needs_action',
+    'succeeded',
+    'rejected',
+    'unresolved',
+  ]) {
+    expect(isOperationStatus(status)).toBe(true);
+    expect(validateSync(operationWireSchema, { ...wire({}), status }).ok).toBe(
+      true
+    );
+  }
+  for (const status of ['queued', 'expired', 'RUNNING', null, 0]) {
+    expect(isOperationStatus(status)).toBe(false);
+    expect(validateSync(operationWireSchema, { ...wire({}), status }).ok).toBe(
+      false
+    );
+  }
+});
+
+test('an operation lookup uses only its nonempty mutation ID', async () => {
+  const { validate } = operationParamsSchema['~standard'];
+  expect(await validate({ mutationId: 'checkout', actorId: 'other' })).toEqual({
+    value: { mutationId: 'checkout' },
+  });
+  for (const params of [null, [], 'checkout']) {
+    expect(await validate(params)).toEqual({
+      issues: [{ message: 'Expected an object' }],
+    });
+  }
+  for (const params of [{}, { mutationId: '' }, { mutationId: 7 }]) {
+    expect(await validate(params)).toEqual({
+      issues: [
+        {
+          message: 'mutationId must be a non-empty string',
+          path: ['mutationId'],
+        },
+      ],
+    });
+  }
+});
+
+test('the framework owns operation lookup and scopes subscriptions to the current actor', () => {
+  const product = defineQuery({ name: 'plan', result: planSchema });
+  const shadow = defineQuery({
+    name: 'syncEngineOperation',
+    result: planSchema,
+  });
+  const registry = withFrameworkQueries({
+    plan: product,
+    syncEngineOperation: shadow,
+  });
+  expect(registry['plan']).toBe(product);
+  expect(registry['syncEngineOperation']).toBe(operationOutcomeQuery);
+  expect(operationOutcomeQuery.params).toBe(operationParamsSchema);
+  expect(operationOutcomeQuery.result).toBe(operationWireSchema);
+  const { entryChannel } = operationOutcomeQuery;
+  if (typeof entryChannel !== 'function')
+    throw new Error('Missing operation channel');
+  const params = { mutationId: 'checkout', actorId: 'other' };
+  expect(entryChannel(params, { actorId: 'alice' })).toEqual(['user:alice']);
+  expect(entryChannel(params, { actorId: 'bob' })).toEqual(['user:bob']);
+});
+
+test('wire decoding preserves retry and completion times and limits action fields', () => {
+  const retry = wire({ status: 'retrying', attempts: 2, retryAtMs: NOW + 30 });
+  expect(validateSync(operationWireSchema, retry)).toEqual({
+    ok: true,
+    value: retry,
+  });
+  const action = {
+    kind: 'open_url' as const,
+    url: 'https://pay.example/checkout',
+    expiresAtMs: NOW + 60,
+  };
+  const done = wire({
+    status: 'needs_action',
+    completedAtMs: NOW + 5,
+    result: { planId: 'pro' },
+    action,
+  });
+  const encoded = { ...done, action: { ...action, privateField: 'excluded' } };
+  expect(validateSync(operationWireSchema, encoded)).toEqual({
+    ok: true,
+    value: done,
+  });
+});
+
+test('malformed actions and non-finite timestamps invalidate the entire record', () => {
+  const action = {
+    kind: 'open_url' as const,
+    url: 'https://pay.example/checkout',
+    expiresAtMs: NOW + 60,
+  };
+  const done = wire({
+    status: 'needs_action',
+    result: { planId: 'pro' },
+    action,
+  });
+  for (const patch of [
+    { action: [] },
+    { action: { ...action, url: 42 } },
+    { action: { ...action, expiresAtMs: 'tomorrow' } },
+    { action: { ...action, expiresAtMs: Number.NaN } },
+    { completedAtMs: Number.POSITIVE_INFINITY },
+    { retryAtMs: Number.NaN },
+    { acceptedAtMs: Number.NEGATIVE_INFINITY },
+  ]) {
+    expect(validateSync(operationWireSchema, { ...done, ...patch })).toEqual({
+      ok: false,
+    });
+  }
 });

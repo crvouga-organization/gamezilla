@@ -39,6 +39,7 @@ export {
 export type AppNavItem = {
   readonly id: string;
   readonly label: string;
+  readonly accessibleLabel?: string | undefined;
   readonly icon: IconComponent;
   readonly active: boolean;
   readonly onClick: () => void;
@@ -81,7 +82,7 @@ function NavItem(props: { item: AppNavItem }): JSX.Element {
     <SdkButton
       type="button"
       class={styles['appBarItem']}
-      aria-label={props.item.label}
+      aria-label={props.item.accessibleLabel ?? props.item.label}
       aria-current={props.item.active ? 'page' : undefined}
       onClick={() => {
         if (!props.item.active) cue('tab');

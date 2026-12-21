@@ -192,7 +192,7 @@ describe('AvatarGroup', () => {
         <Avatar initials="A" />
       </AvatarGroup>
     ));
-    const button = screen.getByRole('button', { name: 'Members' });
+    const button = screen.getByRole('button', { name: 'Members A' });
     fireEvent.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
   });

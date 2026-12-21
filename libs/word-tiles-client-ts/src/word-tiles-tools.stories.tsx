@@ -228,12 +228,14 @@ export const ShortDictionary: Story = {
     ),
 };
 
+function recorded(actions: readonly string[]) {
+  const rules = WORD_TILES_RULES[2];
+  return rules.moves(rules.replay(actions, actions.length), '', actions);
+}
+
 export const WordHistory: Story = {
   args: {
-    playedMoves: WORD_TILES_RULES[2].moves(WORD_TILES_RULES[2].initial(), '', [
-      'play:g8C.h8A.i8T',
-      'play:i9O.i10E',
-    ]),
+    playedMoves: recorded(['play:g8C.h8A.i8T', 'play:i9O.i10E']),
   },
   parameters: MID_GAME_TABLE,
 };
