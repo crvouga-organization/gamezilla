@@ -69,6 +69,41 @@ function canvasBackground(
     : identity.brand.backgroundColor;
 }
 
+type RasterizedMark = {
+  readonly data: Buffer;
+  readonly width: number;
+  readonly height: number;
+  readonly channels: 1 | 2 | 3 | 4;
+};
+
+const MAX_CACHED_MARKS = 256;
+const RASTERIZED_MARK_CACHE = new Map<string, Promise<RasterizedMark>>();
+
+function rasterizeMark(svg: string, markSize: number): Promise<RasterizedMark> {
+  const key = `${String(markSize)}\0${svg}`;
+  const cached = RASTERIZED_MARK_CACHE.get(key);
+  if (cached !== undefined) return cached;
+  const rendered = sharp(Buffer.from(svg), {
+    svg: {
+      stylesheet: markSize <= 16 ? '.fine-detail { display: none }' : undefined,
+    },
+  })
+    .resize(markSize, markSize)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+    .then(({ data, info }) => ({
+      data,
+      width: info.width,
+      height: info.height,
+      channels: info.channels,
+    }));
+  if (RASTERIZED_MARK_CACHE.size < MAX_CACHED_MARKS) {
+    RASTERIZED_MARK_CACHE.set(key, rendered);
+  }
+  return rendered;
+}
+
 export async function renderBrandImage(
   artifact: BrandImageArtifact,
   identity: ProductIdentity
@@ -86,14 +121,10 @@ export async function renderBrandImage(
             : 0.8,
       };
   const markSize = Math.max(1, Math.round(side * scale));
-  const mark = await sharp(Buffer.from(svg), {
-    svg: {
-      stylesheet: markSize <= 16 ? '.fine-detail { display: none }' : undefined,
-    },
-  })
-    .resize(markSize, markSize)
-    .png()
-    .toBuffer();
+  const mark =
+    artifact.backgroundOnly && !shared
+      ? null
+      : await rasterizeMark(svg, markSize);
   const composite = sharp({
     create: {
       width: artifact.width,
@@ -102,9 +133,19 @@ export async function renderBrandImage(
       background: canvasBackground(artifact, identity),
     },
   }).composite(
-    artifact.backgroundOnly && !shared
+    mark === null
       ? []
-      : [{ input: mark, gravity: 'centre' }]
+      : [
+          {
+            input: mark.data,
+            raw: {
+              width: mark.width,
+              height: mark.height,
+              channels: mark.channels,
+            },
+            gravity: 'centre',
+          },
+        ]
   );
   const png = await (artifact.transparent ? composite : composite.removeAlpha())
     .png({ compressionLevel: 6, adaptiveFiltering: false })
