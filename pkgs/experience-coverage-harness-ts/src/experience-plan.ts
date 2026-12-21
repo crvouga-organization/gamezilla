@@ -113,6 +113,7 @@ export const regressions = [
   'screens-shell-local-database-boot-error--long-message@599x360-light-iphone',
   'product-bug-report--dragging-files-over@390x480-light-iphone',
   'screens-games-word-tiles-puzzle--enlarged-blank@390x480-light-iphone',
+  'screens-games-word-tiles-puzzle--ready@600x360-dark-none',
   'screens-inspector-client-sql--query-results@390x480-light-none',
   'screens-matchmaking-stage--command-refused@390x480-light-none',
   'screens-puzzles-stage--spectating@390x480-light-none',

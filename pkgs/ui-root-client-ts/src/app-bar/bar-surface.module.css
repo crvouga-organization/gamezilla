@@ -213,6 +213,12 @@
   min-height: calc(var(--ui-control-size-md) + 2 * var(--ui-space-xs));
 }
 
+@media (orientation: landscape) and (max-height: 30rem) {
+  .barFrame[data-layout="compact"] > .bar {
+    min-height: var(--ui-control-size-md);
+  }
+}
+
 @container (max-width: 340px) {
   .barFrame[data-layout="compact"] {
     --bar-px: var(--ui-space-xs);
