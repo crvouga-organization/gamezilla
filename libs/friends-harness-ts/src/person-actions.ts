@@ -169,10 +169,15 @@ export const blockPerson = scenarioAction({
     await ui
       .get(
         report
-          ? Handles.friendReport(actorUsername(s, username), report)
+          ? Handles.friendReport(actorUsername(s, username))
           : Handles.friendBlock(actorUsername(s, username))
       )
       .tap({ timeoutMs: WAIT_MS });
+    if (report) {
+      await ui
+        .get(Handles.friendReportReason(report))
+        .tap({ timeoutMs: WAIT_MS });
+    }
     const confirm = Handles.friendBlockConfirm(actorUsername(s, username));
     await ui.get(confirm).tap({ timeoutMs: WAIT_MS });
     await ui

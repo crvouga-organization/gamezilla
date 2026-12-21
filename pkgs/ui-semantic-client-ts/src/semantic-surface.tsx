@@ -142,15 +142,14 @@ export type ChangeRequest = Pick<
 > & {
   /** What is still true and what to do next. An `explained` reason replaces it. */
   errorBody: JSX.Element;
+  consequence: Consequence;
 } & (
     | {
-        consequence: Consequence;
         message: JSX.Element;
         subject?: JSX.Element;
         children?: never;
       }
     | {
-        consequence: 'change';
         children: JSX.Element;
         subject?: never;
         message?: never;

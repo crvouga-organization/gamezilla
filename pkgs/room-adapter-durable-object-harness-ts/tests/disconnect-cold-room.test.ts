@@ -76,15 +76,25 @@ class CountingKv extends MemoryKv {
   }
 }
 
-function coldRoomObject(sockets: readonly RecordedSocket[]) {
+function coldRoomObject(
+  sockets: readonly RecordedSocket[],
+  onAuthorityChange?: (
+    env: Record<string, never>,
+    topic: string,
+    online: boolean
+  ) => Promise<void>
+) {
   const storage = new CountingKv();
   let readyCalls = 0;
+  const waitUntilWork: Promise<unknown>[] = [];
   const state: DurableObjectInstanceState = {
     storage,
     acceptWebSocket: () => undefined,
     getWebSockets: () => sockets.map((s) => s.ws),
     blockConcurrencyWhile: (fn) => fn(),
-    waitUntil: () => undefined,
+    waitUntil: (work) => {
+      waitUntilWork.push(work);
+    },
   };
   const RoomObject = createDurableObjectAdapter({
     modules: [
@@ -103,6 +113,7 @@ function coldRoomObject(sockets: readonly RecordedSocket[]) {
     createId: () => 'generated-id',
     telemetry: () => ({ flushWith: () => undefined }),
     serviceIdentity: ROOM_SERVICE_IDENTITY,
+    ...(onAuthorityChange === undefined ? {} : { onAuthorityChange }),
     ready: async () => {
       readyCalls += 1;
     },
@@ -111,6 +122,7 @@ function coldRoomObject(sockets: readonly RecordedSocket[]) {
     room: new RoomObject(state, {}),
     storageCalls: storage.calls,
     readyCalls: () => readyCalls,
+    drainWaitUntil: () => Promise.all(waitUntilWork),
   };
 }
 
@@ -213,5 +225,23 @@ describe('room Durable Object: cold authority service requests', () => {
     expect(await response.json()).toEqual({ authority: true });
     expect(readyCalls()).toBe(0);
     expect(storageCalls).toEqual([]);
+  });
+
+  test('notifies onAuthorityChange when restored authority sockets are disconnected via service fetch or close', async () => {
+    const events: { readonly topic: string; readonly online: boolean }[] = [];
+    const host = hibernatedSocket('alice', ['authority']);
+    const { room, drainWaitUntil } = coldRoomObject(
+      [host],
+      async (_env, topic, online) => {
+        events.push({ topic, online });
+      }
+    );
+    const response = await room.fetch(disconnectRequest('alice'));
+    expect(response.status).toBe(204);
+    await drainWaitUntil();
+    expect(events).toEqual([
+      { topic: 'topic-1', online: true },
+      { topic: 'topic-1', online: false },
+    ]);
   });
 });

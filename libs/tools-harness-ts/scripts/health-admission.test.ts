@@ -5,6 +5,7 @@ import {
   executedCheckStart,
   type Gh,
   healthAdmission,
+  lastCheckStartedAt,
 } from './health-admission';
 
 const NOW = Date.parse('2026-12-02T06:45:00Z');
@@ -91,7 +92,8 @@ function fakeGh(routes: Record<string, string>): Gh {
 test('the run history decides: yesterday skipped, so today runs through a release', () => {
   const gh = fakeGh({
     'deploy.yml/runs': '{"status":"in_progress"}\n{"status":"completed"}',
-    'health.yml/runs': '{"id":2}\n{"id":1}',
+    'health.yml/runs':
+      '{"id":2,"display_title":"Health · schedule"}\n{"id":1,"display_title":"Health · manual"}',
     'runs/2/jobs': JSON.stringify({
       name: 'health:prd',
       conclusion: 'skipped',
@@ -115,4 +117,53 @@ test('an unreadable run history fails the admission instead of skipping the chec
   expect(() =>
     admit({ gh, repo: 'o/r', event: 'schedule', nowMs: NOW })
   ).toThrow('502');
+});
+
+test('a recent diagnostic cannot defer an owed production check during a release', () => {
+  const gh = fakeGh({
+    'deploy.yml/runs': '{"status":"in_progress"}',
+    'health.yml/runs': [
+      '{"id":2,"display_title":"Health · diagnostic"}',
+      '{"id":1,"display_title":"Health · manual"}',
+    ].join('\n'),
+    'runs/1/jobs': JSON.stringify({
+      name: 'health:prd',
+      conclusion: 'success',
+      startedAt: TWO_DAYS_AGO,
+    }),
+  });
+  expect(lastCheckStartedAt(gh, 'o/r')).toBe(TWO_DAYS_AGO);
+  expect(admit({ gh, repo: 'o/r', event: 'schedule', nowMs: NOW }).run).toBe(
+    true
+  );
+});
+
+test('diagnostics do not consume the ten full-run job lookups', () => {
+  const runs = Array.from({ length: 100 }, (_, id) =>
+    JSON.stringify({
+      id,
+      display_title: id < 89 ? 'Health · diagnostic' : 'Health · schedule',
+    })
+  );
+  const jobs: string[] = [];
+  const gh: Gh = (args) => {
+    if (args.includes('repos/o/r/actions/workflows/health.yml/runs'))
+      return runs.join('\n');
+    jobs.push(args.find((arg) => arg.endsWith('/jobs')) ?? '');
+    return '';
+  };
+  expect(lastCheckStartedAt(gh, 'o/r')).toBeUndefined();
+  expect(jobs).toHaveLength(10);
+  expect(jobs[0]).toBe('repos/o/r/actions/runs/89/jobs');
+});
+
+test('an invalid last check cannot justify deferring Health', () => {
+  expect(() =>
+    healthAdmission({
+      event: 'schedule',
+      activeReleases: 1,
+      lastCheckStartedAt: 'invalid',
+      nowMs: NOW,
+    })
+  ).toThrow('timestamp');
 });
