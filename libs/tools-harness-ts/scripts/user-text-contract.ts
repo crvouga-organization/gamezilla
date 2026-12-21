@@ -19,8 +19,6 @@ export const RAW_USER_TEXT_ALLOWED: Readonly<Record<string, string>> = {
     'compares the current name with the claimed one and shows neither',
   'libs/profile-shared-ts/src/ensure-profile-mutation.ts':
     'a suggested name the handler replaces when the rules refuse it',
-  'libs/profile-shared-ts/src/seed-profile.ts':
-    'compares names to keep them unique and shows none',
 };
 
 const HANDLE = 'names test handles and route parameters, never the screen';

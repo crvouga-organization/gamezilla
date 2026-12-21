@@ -16,6 +16,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { AccountSignInAction, SignOutRow } from './account-actions-row';
+import { AccountSyncErrorNotice } from './account-sync-error-notice';
 import type { SignInMethodsView } from './sign-in-methods-section';
 import { SignInMethodsSection } from './sign-in-methods-section';
 import {
@@ -176,6 +177,11 @@ function AccountSignedInSections(props: AccountSignedInProps): JSX.Element {
           <AccountDangerZone onOpenDeletion={props.onOpenDeletion} />
         </Show>
       </Show>
+      <AccountSyncErrorNotice failed={props.methods.syncFailed}>
+        <Trans>
+          Couldn't reach the server yet, so your sign-in methods may be missing.
+        </Trans>
+      </AccountSyncErrorNotice>
     </>
   );
 }

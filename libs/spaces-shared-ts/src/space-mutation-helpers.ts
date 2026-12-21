@@ -72,7 +72,7 @@ export async function getSpaceHost(
   return row;
 }
 
-export function hostMemberId(row: SpaceHostRow): string {
+function hostMemberId(row: SpaceHostRow): string {
   return (
     row.host_member_id ??
     row.host_account_id ??

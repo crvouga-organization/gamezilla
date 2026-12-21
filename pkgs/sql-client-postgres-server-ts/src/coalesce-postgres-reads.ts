@@ -127,38 +127,73 @@ function buildCombinedReadSql(
   return sql<Record<string, unknown>>`WITH ${ctes} SELECT ${projections}`;
 }
 
+const WINDOW_CLAUSE = /\bover\s*\(/i;
+const UNION_CLAUSE = /\bunion\b/gi;
+const JOIN_CLAUSE = /\bjoin\b/gi;
+const WINDOW_WEIGHT_PENALTY = 600;
+const UNION_WEIGHT_PENALTY = 300;
+const JOIN_WEIGHT_PENALTY = 150;
+
+function countMatches(text: string, pattern: RegExp): number {
+  let count = 0;
+  for (const _ of text.matchAll(pattern)) count += 1;
+  return count;
+}
+
 type WeightedChunk = {
   readonly items: QueuedRead[];
   boundValues: number;
-  weight: number;
+  sqlWeight: number;
+  balanceWeight: number;
 };
 
-function readWeight(item: QueuedRead): number {
-  const text = item.query.sql;
+type WeightedRead = {
+  readonly item: QueuedRead;
+  readonly index: number;
+  readonly values: number;
+  readonly sqlWeight: number;
+  readonly balanceWeight: number;
+};
+
+function readSqlWeight(text: string): number {
   const compactLength = text.replace(WHITESPACE_RUN, ' ').trim().length;
   return compactLength + (WITH_HEAD.test(text) ? CTE_WEIGHT_PENALTY : 0);
 }
 
+export function estimateReadWeight(query: Sql<unknown>): number {
+  const text = query.sql;
+  let weight = readSqlWeight(text);
+  if (WINDOW_CLAUSE.test(text)) weight += WINDOW_WEIGHT_PENALTY;
+  weight += Math.min(
+    900,
+    countMatches(text, UNION_CLAUSE) * UNION_WEIGHT_PENALTY
+  );
+  weight += Math.min(
+    600,
+    countMatches(text, JOIN_CLAUSE) * JOIN_WEIGHT_PENALTY
+  );
+  return weight;
+}
+
 function chooseChunk(
   buckets: readonly WeightedChunk[],
-  itemValues: number,
-  itemWeight: number,
+  entry: WeightedRead,
   chunkLimit: number
 ): WeightedChunk | undefined {
   let chosen: WeightedChunk | undefined;
   for (const bucket of buckets) {
     if (bucket.items.length >= chunkLimit) continue;
-    if (bucket.boundValues + itemValues > MAX_COMBINED_VALUES) continue;
+    if (bucket.boundValues + entry.values > MAX_COMBINED_VALUES) continue;
     if (
       bucket.items.length > 0 &&
-      bucket.weight + itemWeight > MAX_COMBINED_SQL_WEIGHT
+      bucket.sqlWeight + entry.sqlWeight > MAX_COMBINED_SQL_WEIGHT
     ) {
       continue;
     }
     if (
       chosen === undefined ||
-      bucket.weight < chosen.weight ||
-      (bucket.weight === chosen.weight &&
+      bucket.balanceWeight < chosen.balanceWeight ||
+      (bucket.balanceWeight === chosen.balanceWeight &&
         bucket.items.length < chosen.items.length)
     ) {
       chosen = bucket;
@@ -168,32 +203,28 @@ function chooseChunk(
 }
 
 function chunkSequentially(
-  weighted: readonly {
-    readonly item: QueuedRead;
-    readonly values: number;
-    readonly weight: number;
-  }[],
+  weighted: readonly WeightedRead[],
   chunkLimit: number
 ): QueuedRead[][] {
   const chunks: QueuedRead[][] = [];
   let current: QueuedRead[] = [];
   let boundValues = 0;
-  let weight = 0;
+  let sqlWeight = 0;
   for (const entry of weighted) {
     if (
       current.length > 0 &&
       (current.length >= chunkLimit ||
         boundValues + entry.values > MAX_COMBINED_VALUES ||
-        weight + entry.weight > MAX_COMBINED_SQL_WEIGHT)
+        sqlWeight + entry.sqlWeight > MAX_COMBINED_SQL_WEIGHT)
     ) {
       chunks.push(current);
       current = [];
       boundValues = 0;
-      weight = 0;
+      sqlWeight = 0;
     }
     current.push(entry.item);
     boundValues += entry.values;
-    weight += entry.weight;
+    sqlWeight += entry.sqlWeight;
   }
   if (current.length > 0) chunks.push(current);
   return chunks;
@@ -205,49 +236,51 @@ function chunkReadWave(
   maxPerStatement: number
 ): QueuedRead[][] {
   if (wave.length <= lanes) return wave.map((item) => [item]);
-  const weighted = wave.map((item, index) => ({
+  const weighted: WeightedRead[] = wave.map((item, index) => ({
     item,
     index,
     values: item.query.values.length,
-    weight: readWeight(item),
+    sqlWeight: readSqlWeight(item.query.sql),
+    balanceWeight: estimateReadWeight(item.query),
   }));
-  const totalWeight = weighted.reduce((sum, entry) => sum + entry.weight, 0);
+  const totalSqlWeight = weighted.reduce(
+    (sum, entry) => sum + entry.sqlWeight,
+    0
+  );
   const targetChunks = Math.max(
     lanes,
     Math.ceil(wave.length / maxPerStatement),
-    Math.ceil(totalWeight / MAX_COMBINED_SQL_WEIGHT)
+    Math.ceil(totalSqlWeight / MAX_COMBINED_SQL_WEIGHT)
   );
   const chunkLimit = Math.min(
     maxPerStatement,
     Math.ceil(wave.length / targetChunks)
   );
-  if (!weighted.some((entry) => entry.weight >= HEAVY_READ_WEIGHT)) {
+  if (!weighted.some((entry) => entry.balanceWeight >= HEAVY_READ_WEIGHT)) {
     return chunkSequentially(weighted, chunkLimit);
   }
   const buckets: WeightedChunk[] = Array.from({ length: targetChunks }, () => ({
     items: [],
     boundValues: 0,
-    weight: 0,
+    sqlWeight: 0,
+    balanceWeight: 0,
   }));
   const ordered = [...weighted].sort(
-    (a, b) => b.weight - a.weight || a.index - b.index
+    (a, b) => b.balanceWeight - a.balanceWeight || a.index - b.index
   );
   for (const entry of ordered) {
-    const bucket = chooseChunk(
-      buckets,
-      entry.values,
-      entry.weight,
-      maxPerStatement
-    );
+    const bucket = chooseChunk(buckets, entry, maxPerStatement);
     if (bucket !== undefined) {
       bucket.items.push(entry.item);
       bucket.boundValues += entry.values;
-      bucket.weight += entry.weight;
+      bucket.sqlWeight += entry.sqlWeight;
+      bucket.balanceWeight += entry.balanceWeight;
     } else {
       buckets.push({
         items: [entry.item],
         boundValues: entry.values,
-        weight: entry.weight,
+        sqlWeight: entry.sqlWeight,
+        balanceWeight: entry.balanceWeight,
       });
     }
   }
