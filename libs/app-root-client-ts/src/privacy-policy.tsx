@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro';
 
-export const PRIVACY_DATE = msg`Effective December 19, 2026`;
+export const PRIVACY_DATE = msg`Effective December 20, 2026`;
 
 export const RETENTION = {
   heading: msg`Retention and your choices`,
@@ -49,7 +49,7 @@ export const PRIVACY_POLICY = [
   {
     heading: msg`Children, security and changes`,
     paragraphs: [
-      msg`Chess at /local-chess and puzzles at /play run on your device without creating an account or sending moves to us. Hosting providers still receive connection information when loading the page. The separate online service creates identifiers even for guests. Online play is currently for adults. The web entry screen uses your age group on this device to choose a mode without saving your answer. Parents and guardians can use the contact below to ask about a child’s information, request review or deletion, or object to further collection. Please do not send passwords or copies of identity documents by email.`,
+      msg`The app is not directed to children under 13. If you believe a child has provided personal data without any consent required by law, contact us so we can investigate and take appropriate action. Parents and guardians can use the contact below to ask about a child’s information, request review or deletion, or object to further collection. Please do not send passwords or copies of identity documents by email.`,
       msg`We use technical and organizational measures to protect information, but no system guarantees absolute security. Report a security concern using the contact link below.`,
       msg`We will publish changes here with an updated effective date. If a change requires additional notice or consent under applicable law, we will provide it before that change takes effect.`,
     ],

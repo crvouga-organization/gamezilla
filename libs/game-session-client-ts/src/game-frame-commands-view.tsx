@@ -71,6 +71,10 @@ function LookingCommands(props: {
   );
 }
 
+function cancelAvailable(play: Props['play']): boolean {
+  return play.canCancel && !play.canResign && !play.heldResign;
+}
+
 function ConfirmedCommands(props: {
   readonly play: Props['play'];
   readonly onConfirm: Props['onConfirm'];
@@ -102,7 +106,7 @@ function ConfirmedCommands(props: {
           dataSet={{ testid: 'game-session-resign' }}
         />
       </Show>
-      <Show when={props.play.canCancel}>
+      <Show when={cancelAvailable(props.play)}>
         <Entry
           behavior="perform"
           topic="abortMatch"
@@ -134,7 +138,7 @@ function MenuCommands(
   const needsConfirmation = (): boolean =>
     props.session.play.canTakeBack === true ||
     props.session.play.canResign ||
-    props.session.play.canCancel;
+    cancelAvailable(props.session.play);
   const looking = (): boolean =>
     recordPlayed(props.session.record) ||
     props.session.record?.history === true;
