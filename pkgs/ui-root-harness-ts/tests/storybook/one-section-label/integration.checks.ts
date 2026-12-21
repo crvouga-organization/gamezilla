@@ -7,7 +7,8 @@ const LABELS = [
   { story: 'screens-friends-list--populated', name: 'Playing now' },
   { story: 'screens-notifications-inbox--populated', name: /^Needs you/ },
   { story: 'screens-profile-dashboard--populated', name: 'Match stats' },
-  { story: 'screens-space-home--host-choosing', name: 'Quick actions' },
+  { story: 'screens-space-home--host-choosing', name: 'Play now' },
+  { story: 'screens-space-home--host-choosing', name: 'Games' },
   { story: 'screens-matchmaking-home--find-opponent', name: 'Your ratings' },
   { story: 'screens-puzzle-packs-home--populated', name: 'Packs' },
 ] as const;

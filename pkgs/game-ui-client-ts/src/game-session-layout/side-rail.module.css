@@ -114,6 +114,7 @@
     }
   }
   [data-game-column]
+    .railed:not([data-match-search])
     [data-game-information].band[data-has-history="true"]:not(
       :has([data-record-outline])
     ) {
