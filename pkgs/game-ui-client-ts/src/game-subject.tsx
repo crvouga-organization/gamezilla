@@ -35,17 +35,15 @@ import {
 } from 'solid-js';
 import { Playfield, PlaySession } from './game-activity';
 import {
-  GameSearchStage,
-  type GameSearchStageProps,
-} from './game-search-stage/index';
-import {
   GameSearchBoardOverlay,
   GameSearchDetailsPanel,
   GameSearchFallbackBoard,
   GameSearchPreviewBoard,
+  GameSearchStage,
+  type GameSearchStageProps,
   type GameSearchStatItem,
   GameSearchStatusPanel,
-} from './game-search-stage/play-search-board';
+} from './game-search-stage/index';
 
 export type { GameSearchStatItem };
 

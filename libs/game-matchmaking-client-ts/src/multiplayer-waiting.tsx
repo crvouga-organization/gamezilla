@@ -1,5 +1,5 @@
 import type { OpponentSearchRange } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import type { MatchmakingStatsResult } from '@libs/game-matchmaking-shared-ts/matchmaking-stats-query';
+import type { MatchmakingStatsResult } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import { t } from '@lingui/core/macro';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import {

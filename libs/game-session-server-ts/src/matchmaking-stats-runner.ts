@@ -1,7 +1,7 @@
 import {
   type MatchmakingStatsResult,
   matchmakingStats,
-} from '@libs/game-matchmaking-shared-ts/matchmaking-stats-query';
+} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
 import sql from '@pkgs/sql-root-shared-ts/sql';

@@ -1,7 +1,7 @@
-import { matchmakingStats } from '@libs/game-matchmaking-shared-ts/matchmaking-stats-query';
 import {
   matchActivity,
   matchLeaderboard,
+  matchmakingStats,
   matchRecord,
 } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import {

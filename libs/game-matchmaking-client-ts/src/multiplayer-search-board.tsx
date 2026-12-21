@@ -1,7 +1,7 @@
 import {
   type MatchmakingStatsResult,
   matchmakingStats,
-} from '@libs/game-matchmaking-shared-ts/matchmaking-stats-query';
+} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import {
   drawRegion,

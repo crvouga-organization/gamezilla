@@ -18,11 +18,13 @@ import {
   FRIENDS_FOREIGN_TOPICS,
   FRIENDS_TOPIC_MAP,
 } from '@libs/friends-shared-ts/topic-map';
-import { matchmakingStats } from '@libs/game-matchmaking-shared-ts/matchmaking-stats-query';
 import { multiplayerSessionQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-space-query';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
-import { PROFILE_MATCH_QUERIES } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
+import {
+  matchmakingStats,
+  PROFILE_MATCH_QUERIES,
+} from '@libs/game-matchmaking-shared-ts/profile-match-queries';
 import {
   MULTIPLAYER_FOREIGN_TOPICS,
   MULTIPLAYER_TOPIC_MAP,
