@@ -19,6 +19,7 @@ import {
   GameModeCard,
   GameSetupDetails,
 } from '../game-lobby/index';
+import { GameActions } from '../game-section/index';
 import { GameTile, gameMotif } from '../game-tile/index';
 
 export { GameLobbySetupBoard } from '../game-lobby/index';
@@ -216,20 +217,26 @@ export function Preparation(
 }
 type Step =
   | {
-      task: 'start' | 'search';
+      task: 'start';
+      seat?: JSX.Element | undefined;
       progress: JSX.Element;
     }
+  | { task: 'search'; progress: JSX.Element }
   | { task: 'opening' | 'return' | 'stop-search' | 'practice' };
 /** Explain one requirement in the preparation sequence. */
 export function PreparationStep(
   props: Step & { children: JSX.Element }
 ): JSX.Element {
+  const seat = () => (props.task === 'start' ? props.seat : undefined);
   return (
     <GameLobbyDock
       status={'progress' in props ? props.progress : undefined}
       statusLines={props.task === 'opening' ? 2 : undefined}
     >
-      {props.children}
+      <Show when={props.task === 'start'} fallback={props.children}>
+        {seat()}
+        <GameActions sizing="fill">{props.children}</GameActions>
+      </Show>
     </GameLobbyDock>
   );
 }

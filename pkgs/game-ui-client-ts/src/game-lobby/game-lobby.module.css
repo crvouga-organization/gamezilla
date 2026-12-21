@@ -137,7 +137,6 @@
     var(--ui-space-1) +
     var(--ui-text-caption-leading)
   );
-  justify-content: flex-end;
   text-align: center;
 }
 .dockStatus[data-lines="1"] {

@@ -186,3 +186,31 @@ test('the host keeps a read-only row above settings until a seat reopens', () =>
   fireEvent.click(share());
   expect(shares).toBe(2);
 });
+
+test('a ready host gets Start and the option to take readiness back in one command row', () => {
+  const [ready, setReady] = createSignal(false);
+  mountFrame(() =>
+    setupProps({
+      setup: hostSetup({
+        start: {
+          ...hostSetup().start,
+          readiness: { ready: ready(), blocked: false },
+        },
+      }),
+    })
+  );
+  const commandRow = () =>
+    screen
+      .getByTestId('game-session-ready')
+      .closest('[data-component="GameActions"]');
+  const row = commandRow();
+  expect(row).not.toBeNull();
+  expect(screen.queryByTestId('game-session-start')).toBeNull();
+  setReady(true);
+  flush();
+  expect(commandRow()).toBe(row);
+  expect(row?.contains(screen.getByTestId('game-session-start'))).toBe(true);
+  expect(screen.getByTestId('game-session-ready').textContent).toBe(
+    "I'm not ready"
+  );
+});

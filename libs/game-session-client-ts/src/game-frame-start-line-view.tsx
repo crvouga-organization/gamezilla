@@ -203,7 +203,7 @@ function StartStatus(props: { readonly session: StartFacts }): JSX.Element {
  * "Ready to start."), then the one thing to do next as the dock's filled
  * command, first. The board stays visible while the player is
  * getting ready; once the viewer is ready Start leads, held back until the
- * game can start, and taking readiness back is the quiet command under it.
+ * game can start, and taking readiness back is the quiet command beside it.
  * Start is not shown before then: one filled command, nothing inert.
  * Someone who may not start it is told the host will. A member with no
  * seat (`seat`) takes one here.
@@ -226,8 +226,11 @@ export function FrameStartView(
   }
 ): JSX.Element {
   return (
-    <PreparationStep task="start" progress={<StartStatus session={props} />}>
-      {props.seat}
+    <PreparationStep
+      task="start"
+      progress={<StartStatus session={props} />}
+      seat={props.seat}
+    >
       <StartButton session={props} />
       <Show
         when={!(props.alone === true && props.start.readiness?.ready === true)}
