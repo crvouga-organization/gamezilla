@@ -73,7 +73,7 @@ describe('sql composition and flattening', () => {
 });
 
 test('validates database names, LIMIT/OFFSET, and ORDER BY fragments', () => {
-  assertDatabaseName('gamezilla_dev_1');
+  assertDatabaseName('app_db_dev_1');
   expect(() => assertDatabaseName('bad-db!')).toThrow('Database name');
   assertOffsetLimitFragment('');
   assertOffsetLimitFragment('LIMIT ? OFFSET ?');

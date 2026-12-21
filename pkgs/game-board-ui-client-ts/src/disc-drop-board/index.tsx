@@ -253,20 +253,13 @@ function focusColumn(root: HTMLDivElement | undefined, column: number): void {
 
 function createBoardPreview(props: DiscDropBoardProps) {
   const [preview, setPreview] = createSignal<number | null>(null);
-  const hoverPreview = (column: number | null): void => {
-    setPreview(column);
-  };
+  const hoverPreview = (column: number | null): void => void setPreview(column);
   const aimPreview = (column: number | null): void => {
-    const previous = preview();
+    const prev = preview();
     setPreview(column);
-    if (
-      column !== previous &&
-      props.interactive &&
-      column !== null &&
-      column >= 0 &&
-      landing(props, column) !== null
-    )
-      props.onAim?.(column);
+    const valid =
+      column !== null && column >= 0 && landing(props, column) !== null;
+    if (column !== prev && props.interactive && valid) props.onAim?.(column);
   };
   return { preview, setPreview, hoverPreview, aimPreview };
 }
@@ -486,9 +479,8 @@ function occupiedCount(
 }
 
 function columnShortcuts(interactive: boolean): string {
-  return interactive
-    ? 'ArrowLeft ArrowRight Home End Enter Space'
-    : 'ArrowLeft ArrowRight Home End';
+  const base = 'ArrowLeft ArrowRight Home End';
+  return interactive ? `${base} Enter Space` : base;
 }
 
 type ColumnButtonProps = ColumnProps & {
