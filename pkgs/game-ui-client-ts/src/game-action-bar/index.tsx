@@ -14,7 +14,6 @@ import {
   UndoIcon,
   XIcon,
 } from '@pkgs/ui-root-client-ts/icons';
-import { createFrameResizeObserver } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
@@ -207,16 +206,7 @@ function fitWithMore<Id>(
 
 const MORE_COMMANDS = 'game-command-more';
 const COMMAND_MIN_WIDTH = 60;
-const COMPACT_ROW_MAX_HEIGHT = 560;
 const RANK = { menu: 0, step: 10, command: 100, destructive: 1000 } as const;
-
-type RowCache = {
-  readonly commands: readonly HTMLElement[];
-  readonly widths: ReadonlyMap<HTMLElement, number>;
-  readonly ranks: ReadonlyMap<HTMLElement, number>;
-  readonly compactHeight: boolean;
-  readonly gap: number;
-};
 
 function commandRank(command: HTMLElement, at: number): number {
   const given = Number(command.dataset['barRank'] ?? Number.NaN);
@@ -228,124 +218,81 @@ function commandRank(command: HTMLElement, at: number): number {
     : RANK.command + at;
 }
 
-function clearRowOverflow(row: HTMLElement): void {
-  for (const cmd of row.querySelectorAll<HTMLElement>('[data-bar-overflow]'))
-    cmd.removeAttribute('data-bar-overflow');
-}
-
-function measureRowCache(
-  row: HTMLElement,
-  compactHeight: boolean,
-  gap: number
-): RowCache | null {
-  const commands = [...row.querySelectorAll<HTMLElement>('.btn')].filter(
-    (cmd) => cmd.dataset['testid'] !== MORE_COMMANDS
-  );
-  if (commands.length < 2) return null;
-  clearRowOverflow(row);
+function naturalWidths(row: HTMLElement, commands: readonly HTMLElement[]) {
   row.dataset['measuring'] = 'true';
   const widths = new Map(commands.map((each) => [each, each.offsetWidth]));
   row.removeAttribute('data-measuring');
+  return widths;
+}
+
+function commandList(row: HTMLElement): readonly HTMLElement[] {
+  return [...row.querySelectorAll<HTMLElement>('.btn')].filter(
+    (command) => command.dataset['testid'] !== MORE_COMMANDS
+  );
+}
+
+function overflowingCommands(
+  row: HTMLElement,
+  commands: readonly HTMLElement[]
+): readonly HTMLElement[] {
+  if (commands.length < 2) return [];
+  const style = getComputedStyle(row);
+  const width = row.clientWidth;
+  if (
+    width === 0 ||
+    (style.flexWrap !== 'nowrap' && style.flexWrap !== 'wrap-reverse')
+  )
+    return [];
+  const gap = Number.parseFloat(style.columnGap) || 0;
+  const widths = naturalWidths(row, commands);
+  const cost = (command: HTMLElement) => (widths.get(command) ?? 0) + gap;
+  if (commands.reduce((sum, command) => sum + cost(command), -gap) <= width)
+    return [];
   const ranks = new Map(
     commands.map((each, at) => [each, commandRank(each, at)])
   );
-  return { commands, widths, ranks, compactHeight, gap };
+  return fitWithMore(
+    commands,
+    width - COMMAND_MIN_WIDTH,
+    (each) => ranks.get(each) ?? 0,
+    cost
+  ).more;
 }
 
-function applyRowOverflow(cache: RowCache, width: number): boolean {
-  const cost = (cmd: HTMLElement) => (cache.widths.get(cmd) ?? 0) + cache.gap;
-  const total = cache.commands.reduce(
-    (sum, cmd) => sum + cost(cmd),
-    -cache.gap
-  );
-  const over =
-    total <= width
-      ? []
-      : fitWithMore(
-          cache.commands,
-          width - COMMAND_MIN_WIDTH,
-          (each) => cache.ranks.get(each) ?? 0,
-          cost
-        ).more;
+function applyOverflowMarks(
+  commands: readonly HTMLElement[],
+  over: readonly HTMLElement[]
+): void {
   const hidden = new Set(over);
-  for (const cmd of cache.commands) {
-    const hide = hidden.has(cmd);
-    if (hide && cmd.dataset['barOverflow'] !== 'true')
-      cmd.dataset['barOverflow'] = 'true';
-    else if (!hide && cmd.dataset['barOverflow'] === 'true')
-      cmd.removeAttribute('data-bar-overflow');
+  for (const command of commands) {
+    const shouldHide = hidden.has(command);
+    const isHidden = command.dataset['barOverflow'] === 'true';
+    if (shouldHide && !isHidden) command.dataset['barOverflow'] = 'true';
+    else if (!shouldHide && isHidden)
+      command.removeAttribute('data-bar-overflow');
   }
-  return over.length > 0;
 }
 
-function resolveRowCache(
-  element: HTMLElement,
-  cache: RowCache | null | undefined,
-  compact: boolean,
-  gap: number
-): RowCache | null {
-  if (cache === undefined) return measureRowCache(element, compact, gap);
-  if (cache === null) return null;
-  if (cache.compactHeight === compact && cache.gap === gap) return cache;
-  return measureRowCache(element, compact, gap);
+function isMoreCommandNode(node: Node): boolean {
+  if (node.nodeType === 8) return true;
+  if (node instanceof HTMLElement && node.dataset['testid'] === MORE_COMMANDS)
+    return true;
+  const parent = node instanceof Element ? node : node.parentElement;
+  return parent?.closest(`[data-testid="${MORE_COMMANDS}"]`) !== null;
 }
 
-function rowWraps(element: HTMLElement, style: CSSStyleDeclaration): boolean {
-  return (
-    element.clientWidth === 0 ||
-    (style.flexWrap !== 'nowrap' && style.flexWrap !== 'wrap-reverse')
-  );
-}
-
-function bindRowOverflow(
-  element: HTMLElement,
-  setMore: (value: boolean) => void,
-  setOpen: (value: boolean) => void
-): () => void {
-  const view = element.ownerDocument.defaultView;
-  let cache: RowCache | null | undefined;
-  const reset = (): void => {
-    clearRowOverflow(element);
-    setMore(false);
-    setOpen(false);
-  };
-  const fit = (invalidate: boolean): void => {
-    if (invalidate) cache = undefined;
-    const style = view
-      ? view.getComputedStyle(element)
-      : getComputedStyle(element);
-    if (rowWraps(element, style)) {
-      reset();
-      return;
+function onlyMoreButtonMutations(records: readonly MutationRecord[]): boolean {
+  for (const record of records) {
+    if (isMoreCommandNode(record.target)) continue;
+    if (record.type !== 'childList') return false;
+    for (const node of record.addedNodes) {
+      if (!isMoreCommandNode(node)) return false;
     }
-    const gap = Number.parseFloat(style.columnGap) || 0;
-    const compact = (view?.innerHeight ?? 0) <= COMPACT_ROW_MAX_HEIGHT;
-    const resolved = resolveRowCache(element, cache, compact, gap);
-    cache = resolved;
-    if (resolved === null) {
-      reset();
-      return;
+    for (const node of record.removedNodes) {
+      if (!isMoreCommandNode(node)) return false;
     }
-    const hasMore = applyRowOverflow(resolved, element.clientWidth);
-    setMore(hasMore);
-    if (!hasMore) setOpen(false);
-  };
-  fit(true);
-  const resized =
-    view !== null
-      ? createFrameResizeObserver(view, () => fit(false))
-      : new ResizeObserver(() => fit(false));
-  const changed = new MutationObserver(() => fit(true));
-  resized?.observe(element);
-  changed.observe(element, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-  });
-  return () => {
-    resized?.disconnect();
-    changed.disconnect();
-  };
+  }
+  return true;
 }
 
 function MoreCommands(props: {
@@ -408,13 +355,64 @@ function createDismissal(
   });
 }
 
+function observeRowOverflow(
+  element: HTMLElement,
+  onMore: (hasMore: boolean) => void
+): () => void {
+  const view = element.ownerDocument.defaultView;
+  let frame: number | null = null;
+  const cancelFrame = (): void => {
+    if (frame === null) return;
+    view?.cancelAnimationFrame(frame);
+    frame = null;
+  };
+  const fit = (): void => {
+    cancelFrame();
+    if (!element.isConnected) return;
+    const commands = commandList(element);
+    const over = overflowingCommands(element, commands);
+    applyOverflowMarks(commands, over);
+    onMore(over.length > 0);
+  };
+  const scheduleFit = (): void => {
+    if (view === null || typeof view.requestAnimationFrame !== 'function') {
+      fit();
+      return;
+    }
+    if (frame !== null) return;
+    frame = view.requestAnimationFrame(() => {
+      frame = null;
+      fit();
+    });
+  };
+  const resized = new ResizeObserver(fit);
+  const changed = new MutationObserver((records) => {
+    if (!onlyMoreButtonMutations(records)) scheduleFit();
+  });
+  resized.observe(element);
+  changed.observe(element, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+  scheduleFit();
+  return () => {
+    cancelFrame();
+    resized.disconnect();
+    changed.disconnect();
+  };
+}
+
 function createRowOverflow() {
   const [row, setRow] = createSignal<HTMLElement>();
   const [more, setMore] = createSignal(false);
   const [open, setOpen] = createSignal(false);
   createEffect(row, (element) => {
     if (element === undefined || typeof ResizeObserver === 'undefined') return;
-    return bindRowOverflow(element, setMore, setOpen);
+    return observeRowOverflow(element, (hasMore) => {
+      setMore(hasMore);
+      if (!hasMore) setOpen(false);
+    });
   });
   createDismissal(
     () => (open() ? row() : undefined),

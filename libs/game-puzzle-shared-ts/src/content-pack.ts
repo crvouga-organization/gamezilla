@@ -132,6 +132,8 @@ export async function resolvePackDraft(
   return JSON.stringify({ items });
 }
 
+export const PACK_REFERENCE_CHUNK_SIZE = 100;
+
 export async function writePackReferences(
   tx: MutationDb,
   doc: ContentDocument,
@@ -150,7 +152,7 @@ export async function writePackReferences(
         position,
       ] as const
   );
-  await runSqlChunks(rows, 100, async (chunk) => {
+  await runSqlChunks(rows, PACK_REFERENCE_CHUNK_SIZE, async (chunk) => {
     await tx.run(sql`
       INSERT INTO puzzle_content_pack_items
         (id, owner_id, pack_revision_id, puzzle_id, puzzle_revision_id, position)

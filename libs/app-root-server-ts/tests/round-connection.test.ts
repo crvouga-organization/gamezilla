@@ -232,3 +232,57 @@ test('busy rounds release the session between completed delivery batches and kee
     await h.db.disconnect();
   }
 });
+
+function countingOpener(
+  server: ReturnType<typeof serverThatDropsIdleConnections>,
+  statementsPerConnection: number[]
+) {
+  return async (onStatement: () => void) => {
+    const connectionIndex = statementsPerConnection.length;
+    statementsPerConnection.push(0);
+    const bump = () => {
+      statementsPerConnection[connectionIndex] =
+        (statementsPerConnection[connectionIndex] ?? 0) + 1;
+      onStatement();
+    };
+    const conn = await server.connect();
+    const sqlClient: SqlClient = {
+      ...conn.sqlClient,
+      query: (q) => {
+        bump();
+        return conn.sqlClient.query(q);
+      },
+      run: (q) => {
+        bump();
+        return conn.sqlClient.run(q);
+      },
+    };
+    return { ...conn, sqlClient };
+  };
+}
+
+test('a round rotates connections by per-connection statement budget without aborting sparse sweeps', async () => {
+  const h = await openOutbox();
+  try {
+    const server = serverThatDropsIdleConnections(h.db);
+    const statementsPerConnection: number[] = [];
+    await withRoundConnection(
+      {
+        open: countingOpener(server, statementsPerConnection),
+        dbScope: h.db.dbScope,
+        now: h.clock.now,
+        wait: async () => {},
+      },
+      async (db) => {
+        for (let i = 0; i < 90; i += 1) {
+          await db.query(sql<{ ok: number }>`SELECT 1 AS ok`);
+        }
+      }
+    );
+    expect(statementsPerConnection.length).toBeGreaterThanOrEqual(3);
+    expect(Math.max(...statementsPerConnection)).toBeLessThanOrEqual(40);
+    expect(server.stillOpen()).toBe(0);
+  } finally {
+    await h.db.disconnect();
+  }
+});

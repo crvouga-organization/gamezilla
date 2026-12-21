@@ -160,41 +160,51 @@ test('with room for one command and More, the highest priority command stays vis
   expect(behindMore()).toEqual(['Resign', 'Hint', 'Undo', 'Rotate', 'Moves']);
 });
 
-test('resizing the command row reuses cached button widths without toggling data-measuring', async () => {
-  const callbacks: (() => void)[] = [];
-  const OriginalResizeObserver = window.ResizeObserver;
-  class StubResizeObserver implements ResizeObserver {
-    constructor(callback: ResizeObserverCallback) {
-      callbacks.push(() => callback([], this));
-    }
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  window.ResizeObserver = StubResizeObserver;
+test('coalesces burst mutations into one frame measurement and skips self-mutations for More', async () => {
+  const frames: FrameRequestCallback[] = [];
+  const originalRaf = window.requestAnimationFrame;
+  const originalCancel = window.cancelAnimationFrame;
+  window.requestAnimationFrame = (cb) => {
+    frames.push(cb);
+    return frames.length;
+  };
+  window.cancelAnimationFrame = () => undefined;
+  let reads = 0;
   try {
     commandRow();
-    phoneRow(300);
-    await screen.findByTestId('game-command-more');
     const row = document.querySelector<HTMLElement>(
       '[data-command-part="row"]'
     );
     if (row === null) throw new Error('Expected a command row');
-    let measureToggles = 0;
-    const origSetAttr = row.setAttribute.bind(row);
-    row.setAttribute = (name, value) => {
-      if (name === 'data-measuring') measureToggles++;
-      origSetAttr(name, value);
-    };
+    row.style.flexWrap = 'nowrap';
+    row.style.columnGap = '4px';
     Object.defineProperty(row, 'clientWidth', {
       configurable: true,
-      value: 230,
+      value: 300,
     });
-    for (const fire of callbacks) fire();
-    await new Promise((resolve) => window.requestAnimationFrame(resolve));
-    expect(measureToggles).toBe(0);
-    expect(behindMore()).toEqual(['Resign', 'Undo', 'Rotate', 'Moves']);
+    for (const command of row.querySelectorAll('.btn')) {
+      Object.defineProperty(command, 'offsetWidth', {
+        configurable: true,
+        get() {
+          reads += 1;
+          return 70;
+        },
+      });
+    }
+    row.append('');
+    row.append('');
+    row.append('');
+    await Promise.resolve();
+    expect(reads).toBe(0);
+    for (const cb of frames.splice(0)) cb(16);
+    flush();
+    expect(screen.queryByTestId('game-command-more')).not.toBeNull();
+    expect(reads).toBe(6);
+    await Promise.resolve();
+    expect(frames).toHaveLength(0);
+    expect(reads).toBe(6);
   } finally {
-    window.ResizeObserver = OriginalResizeObserver;
+    window.requestAnimationFrame = originalRaf;
+    window.cancelAnimationFrame = originalCancel;
   }
 });

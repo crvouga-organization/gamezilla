@@ -54,6 +54,9 @@ async function expectSingleActionsPerSurface(
 ) {
   await expect(controls).toHaveAttribute('inert', '');
   await expect(controls).toHaveAttribute('aria-hidden', 'true');
+  await expect(controls).toHaveCSS('visibility', 'visible');
+  await expect(controls).not.toHaveCSS('display', 'none');
+  await expect(controls).not.toHaveCSS('opacity', '0');
   expect(
     await controls.locator(RESULT_ACTION_SELECTOR).count()
   ).toBeGreaterThan(0);
