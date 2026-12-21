@@ -142,15 +142,62 @@ export function parseQueryBatchBody(value: unknown): QueryBatchBody | null {
   return { queries: items };
 }
 
+async function readBoundedText(
+  request: Request,
+  maxBytes: number
+): Promise<string | null> {
+  const body = request.body;
+  if (body === null) return null;
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    for (let reads = 0; reads <= maxBytes; reads += 1) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        return null;
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return null;
+  } finally {
+    reader.releaseLock();
+  }
+  if (total === 0) return null;
+  const combined = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(combined);
+}
+
 export async function queryBatchSize(
   request: Request
 ): Promise<number | undefined> {
-  const declared = Number(request.headers.get('content-length') ?? Number.NaN);
-  if (!(declared > 0 && declared <= MAX_QUERY_BODY_BYTES)) return undefined;
-  const body: unknown = await request
-    .clone()
-    .json()
-    .catch(() => null);
+  const contentLength = request.headers.get('content-length');
+  if (contentLength !== null) {
+    const declared = Number(contentLength);
+    if (!(declared > 0 && declared <= MAX_QUERY_BODY_BYTES)) return undefined;
+    const body: unknown = await request
+      .clone()
+      .json()
+      .catch(() => null);
+    return parseQueryBatchBody(body)?.queries.length;
+  }
+  const text = await readBoundedText(request.clone(), MAX_QUERY_BODY_BYTES);
+  if (text === null) return undefined;
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
   return parseQueryBatchBody(body)?.queries.length;
 }
 
