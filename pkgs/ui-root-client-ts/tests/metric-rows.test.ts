@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { metricRows } from '../src/metric-strip/metric-rows';
+import { metricRows } from '../src/metric-strip';
 
 function rowsOf(count: number, across: number): number[][] {
   const plan = metricRows(count, across);

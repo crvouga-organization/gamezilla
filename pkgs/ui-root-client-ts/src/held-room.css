@@ -15,3 +15,119 @@
     min-block-size: 6lh;
   }
 }
+
+@layer components {
+  .text.busyFace {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    height: 1lh;
+    margin-block: auto;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .text.busyFace > * {
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: 1lh;
+    white-space: nowrap;
+  }
+}
+
+.metricStrip {
+  container-type: inline-size;
+  min-width: 0;
+}
+.metricGrid {
+  --units: var(--units-1);
+  grid-template-columns: repeat(var(--units), minmax(0, 1fr));
+}
+.metricTile {
+  --span: var(--span-1);
+  grid-column: span var(--span);
+}
+@container (min-width: 216px) {
+  .metricStrip[data-tile="sm"] .metricGrid {
+    --units: var(--units-2);
+  }
+  .metricStrip[data-tile="sm"] .metricTile {
+    --span: var(--span-2);
+  }
+}
+@container (min-width: 328px) {
+  .metricStrip[data-tile="sm"] .metricGrid {
+    --units: var(--units-3);
+  }
+  .metricStrip[data-tile="sm"] .metricTile {
+    --span: var(--span-3);
+  }
+}
+@container (min-width: 440px) {
+  .metricStrip[data-tile="sm"] .metricGrid {
+    --units: var(--units-4);
+  }
+  .metricStrip[data-tile="sm"] .metricTile {
+    --span: var(--span-4);
+  }
+}
+@container (min-width: 552px) {
+  .metricStrip[data-tile="sm"] .metricGrid {
+    --units: var(--units-5);
+  }
+  .metricStrip[data-tile="sm"] .metricTile {
+    --span: var(--span-5);
+  }
+}
+@container (min-width: 664px) {
+  .metricStrip[data-tile="sm"] .metricGrid {
+    --units: var(--units-6);
+  }
+  .metricStrip[data-tile="sm"] .metricTile {
+    --span: var(--span-6);
+  }
+}
+@container (min-width: 312px) {
+  .metricStrip[data-tile="md"] .metricGrid {
+    --units: var(--units-2);
+  }
+  .metricStrip[data-tile="md"] .metricTile {
+    --span: var(--span-2);
+  }
+}
+@container (min-width: 472px) {
+  .metricStrip[data-tile="md"] .metricGrid {
+    --units: var(--units-3);
+  }
+  .metricStrip[data-tile="md"] .metricTile {
+    --span: var(--span-3);
+  }
+}
+@container (min-width: 632px) {
+  .metricStrip[data-tile="md"] .metricGrid {
+    --units: var(--units-4);
+  }
+  .metricStrip[data-tile="md"] .metricTile {
+    --span: var(--span-4);
+  }
+}
+@container (min-width: 792px) {
+  .metricStrip[data-tile="md"] .metricGrid {
+    --units: var(--units-5);
+  }
+  .metricStrip[data-tile="md"] .metricTile {
+    --span: var(--span-5);
+  }
+}
+@container (min-width: 952px) {
+  .metricStrip[data-tile="md"] .metricGrid {
+    --units: var(--units-6);
+  }
+  .metricStrip[data-tile="md"] .metricTile {
+    --span: var(--span-6);
+  }
+}

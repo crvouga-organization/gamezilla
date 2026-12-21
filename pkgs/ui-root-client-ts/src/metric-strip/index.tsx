@@ -2,8 +2,32 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For } from 'solid-js';
-import { METRIC_MAX_ACROSS, type MetricRows, metricRows } from './metric-rows';
-import styles from './metric-strip.module.css';
+
+const METRIC_MAX_ACROSS = 6;
+
+type MetricRows = {
+  readonly units: number;
+  readonly span: (index: number) => number;
+};
+
+function lcm(a: number, b: number): number {
+  for (let times = 1; times < b; times += 1) {
+    if ((a * times) % b === 0) return a * times;
+  }
+  return a * b;
+}
+
+export function metricRows(count: number, across: number): MetricRows {
+  if (count <= 0) return { units: 1, span: () => 1 };
+  const rows = Math.ceil(count / Math.max(1, Math.min(across, count)));
+  const perRow = Math.ceil(count / rows);
+  const last = count - perRow * (rows - 1);
+  const units = lcm(perRow, last);
+  return {
+    units,
+    span: (index) => (index >= count - last ? units / last : units / perRow),
+  };
+}
 
 export type SummaryMetric = {
   readonly label: JSX.Element;
@@ -45,10 +69,10 @@ export function MetricStrip(props: MetricStripProps): JSX.Element {
     ACROSS.map((across) => metricRows(props.metrics.length, across))
   );
   return (
-    <div class={styles['strip']} data-tile={props.tileMinWidth ?? 'sm'}>
+    <div class="metricStrip" data-tile={props.tileMinWidth ?? 'sm'}>
       <dl
         aria-label={props['aria-label']}
-        class={`grid m-0 gap-2 ${styles['grid']}`}
+        class="grid m-0 gap-2 metricGrid"
         style={layoutStyle(plans(), (plan) => plan.units, 'units')}
         {...dataAttrs({ component: 'MetricStrip', ...props.dataSet })}
       >
@@ -72,7 +96,7 @@ function MetricTile(props: {
   const metric = () => props.metric;
   return (
     <div
-      class={`grid grid-rows-subgrid row-span-3 gap-1 min-w-0 rounded-card bg-surface px-3 py-3 ${styles['tile']}`}
+      class="grid grid-rows-subgrid row-span-3 gap-1 min-w-0 rounded-card bg-surface px-3 py-3 metricTile"
       style={props.style}
       data-testid={metric().testId}
     >
