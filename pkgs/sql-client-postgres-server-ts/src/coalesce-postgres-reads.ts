@@ -200,40 +200,22 @@ function chunkSequentially(
   return chunks;
 }
 
-function chunkReadWave(
-  wave: readonly QueuedRead[],
-  lanes: number,
+type WeightedEntry = {
+  readonly item: QueuedRead;
+  readonly index: number;
+  readonly values: number;
+  readonly weight: number;
+};
+
+function chunkByWeight(
+  weighted: readonly WeightedEntry[],
+  targetChunks: number,
   maxPerStatement: number
 ): QueuedRead[][] {
-  assert.positiveInteger(lanes, 'read wave lanes must be a positive integer');
-  assert.positiveInteger(
-    maxPerStatement,
-    'read wave maxPerStatement must be a positive integer'
-  );
-  if (wave.length <= lanes) return wave.map((item) => [item]);
-  const weighted = wave.map((item, index) => ({
-    item,
-    index,
-    values: item.query.values.length,
-    weight: readWeight(item),
-  }));
-  const totalWeight = weighted.reduce((sum, entry) => sum + entry.weight, 0);
-  const targetChunks = Math.max(
-    lanes,
-    Math.ceil(wave.length / maxPerStatement),
-    Math.ceil(totalWeight / MAX_COMBINED_SQL_WEIGHT)
-  );
   assert.positiveInteger(
     targetChunks,
     'read wave targetChunks must be a positive integer'
   );
-  const chunkLimit = Math.min(
-    maxPerStatement,
-    Math.ceil(wave.length / targetChunks)
-  );
-  if (!weighted.some((entry) => entry.weight >= HEAVY_READ_WEIGHT)) {
-    return chunkSequentially(weighted, chunkLimit);
-  }
   const buckets: WeightedChunk[] = Array.from({ length: targetChunks }, () => ({
     items: [],
     boundValues: 0,
@@ -264,6 +246,43 @@ function chunkReadWave(
   return buckets
     .filter((bucket) => bucket.items.length > 0)
     .map((bucket) => bucket.items);
+}
+
+function chunkReadWave(
+  wave: readonly QueuedRead[],
+  lanes: number,
+  maxPerStatement: number
+): QueuedRead[][] {
+  assert.positiveInteger(lanes, 'read wave lanes must be a positive integer');
+  assert.positiveInteger(
+    maxPerStatement,
+    'read wave maxPerStatement must be a positive integer'
+  );
+  if (wave.length <= lanes) return wave.map((item) => [item]);
+  const weighted: WeightedEntry[] = wave.map((item, index) => ({
+    item,
+    index,
+    values: item.query.values.length,
+    weight: readWeight(item),
+  }));
+  const totalWeight = weighted.reduce((sum, entry) => sum + entry.weight, 0);
+  const targetChunks = Math.max(
+    lanes,
+    Math.ceil(wave.length / maxPerStatement),
+    Math.ceil(totalWeight / MAX_COMBINED_SQL_WEIGHT)
+  );
+  assert.positiveInteger(
+    targetChunks,
+    'read wave targetChunks must be a positive integer'
+  );
+  const chunkLimit = Math.min(
+    maxPerStatement,
+    Math.ceil(wave.length / targetChunks)
+  );
+  if (!weighted.some((entry) => entry.weight >= HEAVY_READ_WEIGHT)) {
+    return chunkSequentially(weighted, chunkLimit);
+  }
+  return chunkByWeight(weighted, targetChunks, maxPerStatement);
 }
 
 type FlightTracker = {
