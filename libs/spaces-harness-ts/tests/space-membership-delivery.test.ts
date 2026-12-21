@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import { createInProcessRoomNode } from '@libs/spaces-harness-ts/in-process-room-node';
 import { SPACE_TABLES } from '@libs/spaces-harness-ts/space-decision-world';
+import { registerSpaceRestrictions } from '@libs/spaces-server-ts/space-restrictions';
 import { spaceRoomGrants } from '@libs/spaces-server-ts/space-room-grants';
 import { registerSpaceWithdrawal } from '@libs/spaces-server-ts/space-withdrawal-consumer';
 import {
@@ -81,6 +82,10 @@ test('deliveries someone is waiting on write nothing to the database', async () 
   try {
     const registry = new OutboxConsumerRegistry();
     registerSpaceWithdrawal(registry, world.node.services);
+    registerSpaceRestrictions(registry, world.node.services, {
+      changed: BlockChanged,
+      blocks: async () => [],
+    });
     expect(
       registry
         .all()
@@ -89,6 +94,7 @@ test('deliveries someone is waiting on write nothing to the database', async () 
     ).toEqual([
       { id: 'spaces-room-join', writesNothing: true },
       { id: 'spaces-room-membership', writesNothing: true },
+      { id: 'spaces-room-restrictions', writesNothing: true },
     ]);
   } finally {
     await world.close();

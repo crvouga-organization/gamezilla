@@ -110,6 +110,7 @@ function settleMultiplayerDeadlineConsumer(
         {
           gameId: payload.gameId,
           nowMs: ctx.clock.now(),
+          serverNow: () => new Date(ctx.clock.now()),
           createId: ctx.createId,
         },
         rules,
