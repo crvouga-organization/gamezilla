@@ -330,7 +330,7 @@ function WideBarButton(
           {props.shortLabel}
           <Show when={props.action === 'people'}>
             <span class={styles['peopleCount']}>
-              {props.count && props.count > 0 ? props.count : ''}
+              {props.count && props.count > 0 ? ` ${props.count}` : ''}
             </span>
           </Show>
         </>
