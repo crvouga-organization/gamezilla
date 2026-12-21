@@ -1,33 +1,42 @@
 import { expect, test } from 'bun:test';
 import {
   avatarStyleSettled,
-  prefetchAvatarStyles,
   renderAvatarSvg,
 } from '@libs/profile-client-ts/avatar-style';
-import { createDefaultAvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import {
-  DEFAULT_STYLE_KEY,
-  loadAvatarStyle,
+  loadedAvatarStyle,
+  STYLE_KEYS,
 } from '@libs/profile-shared-ts/dicebear-styles';
-import { createRoot } from 'solid-js';
+import { createEffect, createRoot } from 'solid-js';
 
-test('avatarStyleSettled waits until the SVG renderer is also loaded so renderAvatarSvg is ready immediately', async () => {
-  await loadAvatarStyle(DEFAULT_STYLE_KEY);
-  const settledBeforeRenderer = createRoot((dispose) => {
-    const value = avatarStyleSettled(DEFAULT_STYLE_KEY);
-    dispose();
-    return value;
-  });
-  expect(settledBeforeRenderer).toBe(false);
+test('avatarStyleSettled stays false until both the style and SVG renderer are ready', async () => {
+  const cold = STYLE_KEYS.find((key) => !loadedAvatarStyle(key));
+  expect(cold).toBeDefined();
+  if (cold === undefined) return;
 
-  await prefetchAvatarStyles();
-  const settledAfterRenderer = createRoot((dispose) => {
-    const value = avatarStyleSettled(DEFAULT_STYLE_KEY);
-    dispose();
-    return value;
+  const ready = Promise.withResolvers<string | undefined>();
+  const dispose = createRoot((stop) => {
+    let sawPending = false;
+    createEffect(
+      () => avatarStyleSettled(cold),
+      (settled) => {
+        if (!settled) {
+          sawPending = true;
+          return;
+        }
+        expect(sawPending).toBe(true);
+        ready.resolve(
+          renderAvatarSvg({ style: cold, seed: 'alice', options: {} }, 96)
+        );
+      }
+    );
+    return stop;
   });
-  expect(settledAfterRenderer).toBe(true);
-  expect(renderAvatarSvg(createDefaultAvatarConfig('alice'), 96)).toContain(
-    '<svg'
-  );
+
+  try {
+    const svg = await ready.promise;
+    expect(svg).toContain('<svg');
+  } finally {
+    dispose();
+  }
 });
