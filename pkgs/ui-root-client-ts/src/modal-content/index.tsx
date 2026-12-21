@@ -129,7 +129,7 @@ export function ModalContent(props: ModalContentProps): JSX.Element {
           props.edge === 'bottom'
             ? 'sheetBottomEnter rounded-t-sheet'
             : props.edge === 'side'
-              ? 'sheetSideEnter'
+              ? 'sheetSideEnter rounded-l-sheet'
               : 'dialogEnter rounded-sheet self-center',
           { 'p-5': padded() },
         ]}
