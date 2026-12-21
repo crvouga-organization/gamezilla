@@ -25,6 +25,11 @@ import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
 import { enforceEntitySql, toRowQuery } from './enforce-query-sql';
 import type { ComposedQueryEnv } from './run-result-query';
 import { runResultQuery } from './run-result-query';
+import {
+  collectTopicsFromItems,
+  collectTopicsFromNames,
+  sharedTopicForParams,
+} from './shared-topic-collect';
 
 export type RunQueryInput = {
   readonly name: string;
@@ -272,20 +277,13 @@ export function prefetchSharedTopicSeqs(
     RunQueryDeps,
     'db' | 'registry' | 'batchTopicSeqs' | 'batchTopicSeqPromises'
   >,
-  queryNames: Iterable<string>
+  queryNames: Iterable<string>,
+  items?: readonly { readonly name: string; readonly params: unknown }[]
 ): void {
-  const topics = new Set<Topic>();
-  for (const name of queryNames) {
-    const def = deps.registry[name];
-    if (
-      def === undefined ||
-      isResultQuery(def) ||
-      def.sharedCacheTopic === undefined
-    ) {
-      continue;
-    }
-    topics.add(def.sharedCacheTopic);
-  }
+  const topics =
+    items !== undefined
+      ? collectTopicsFromItems(deps.registry, items)
+      : collectTopicsFromNames(deps.registry, queryNames);
   for (const topic of topics) {
     void readSharedTopicSeq(deps, topic);
   }
@@ -329,7 +327,7 @@ async function resolveSharedCache(
   params: unknown
 ): Promise<SharedCacheResolution | null> {
   const cache = deps.sharedQueryCache;
-  const topic = def.sharedCacheTopic;
+  const topic = sharedTopicForParams(def, params);
   if (cache === undefined || topic === undefined) return null;
   const key = sharedCacheKey(deps, def, params);
   const existing = cache.get(key);

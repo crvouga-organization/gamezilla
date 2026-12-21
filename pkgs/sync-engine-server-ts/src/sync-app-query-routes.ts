@@ -200,7 +200,8 @@ async function settlePendingWave1(
 function startWave1TopicSeqPrefetch(
   deps: MountQueryRoutesDeps,
   authDb: SqlClient,
-  batchQueryNames: ReadonlySet<string> | undefined
+  batchQueryNames: ReadonlySet<string> | undefined,
+  parsed: ReturnType<typeof parseQueryBatchBody>
 ): BatchTopicSeqState | undefined {
   if (deps.sharedQueryCache === undefined || batchQueryNames === undefined) {
     return undefined;
@@ -211,7 +212,8 @@ function startWave1TopicSeqPrefetch(
   };
   prefetchSharedTopicSeqs(
     { db: authDb, registry: deps.queries, ...state },
-    batchQueryNames
+    batchQueryNames,
+    parsed?.queries
   );
   return state;
 }
@@ -343,7 +345,8 @@ function startWave1Reads(args: {
   const topicSeqState = startWave1TopicSeqPrefetch(
     deps,
     wave1Db,
-    batchQueryNames
+    batchQueryNames,
+    parsed
   );
   const wave1Prefetches = startWave1QueryPrefetches(deps, wave1Db, parsed);
   const authPromise = deps.resolveAuth(request, wave1Db);
