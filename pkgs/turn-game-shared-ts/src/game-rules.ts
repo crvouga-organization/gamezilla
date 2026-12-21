@@ -191,6 +191,7 @@ export type GameNoticeText = {
 };
 export type GameBotChoices = {
   readonly difficulties: readonly BotDifficulty[];
+  readonly delayMs?: number | undefined;
   readonly choose?: (
     position: string,
     difficulty: BotDifficulty,
