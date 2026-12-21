@@ -122,8 +122,8 @@ const slowSave = { finish: (): void => undefined };
 export const RestartedWhileAway: Story = {
   args: {
     write: () =>
-      new Promise<void>((saved) => {
-        slowSave.finish = saved;
+      new Promise<undefined>((saved) => {
+        slowSave.finish = () => saved(undefined);
       }),
   },
   play: async ({ args, canvasElement }) => {

@@ -226,6 +226,7 @@ export const UnreadableOnItsOwn: Story = {
           definition="{}"
           state={args.state}
           disabled={false}
+          onAction={args.onAction}
           context={{ kind: 'single', shellOffersWayOn: false }}
           onReturnToLibrary={openLibrary}
         />
