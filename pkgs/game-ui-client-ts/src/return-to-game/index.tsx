@@ -68,7 +68,7 @@ function useResumeMessage(props: ReturnRequest) {
     action: () =>
       props.kind === 'custom'
         ? t`Return to your game`
-        : t`Return to your matched game`,
+        : t`Return to your match`,
   };
 }
 

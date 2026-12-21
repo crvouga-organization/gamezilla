@@ -92,6 +92,6 @@ test('public documents work without scripts, sign-in or browser storage', () => 
   expect(docs['privacy.html']).toContain('Authorized staff can see');
   expect(docs['privacy.html']).toContain('Effective December 20, 2026');
   expect(docs['terms.html']).toContain('Paid membership and cancellation');
-  expect(docs['delete-account.html']).toContain('Confirm permanent deletion');
+  expect(docs['delete-account.html']).toContain('Delete my account');
   expect(docs['delete-account.html']).toContain('within 30 days');
 });

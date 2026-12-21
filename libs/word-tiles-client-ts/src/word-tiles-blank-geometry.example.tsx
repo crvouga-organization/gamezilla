@@ -1,5 +1,8 @@
 import { expect, waitFor, within } from 'storybook/test';
-import { assertClear } from './word-tiles-geometry.example';
+import {
+  assertClear,
+  precisionBoardHeight,
+} from './word-tiles-geometry.example';
 
 export async function expectBlankTargets(
   canvasElement: HTMLElement,
@@ -40,7 +43,9 @@ export async function expectBlankTargets(
   });
   const bounds = viewport.getBoundingClientRect();
   await expect(bounds.width).toBeGreaterThanOrEqual(308);
-  await expect(bounds.height).toBeGreaterThanOrEqual(308);
+  await expect(bounds.height).toBeGreaterThanOrEqual(
+    precisionBoardHeight(viewport.ownerDocument)
+  );
   await expect(bounds.top).toBeGreaterThanOrEqual(0);
   await expect(bounds.bottom).toBeLessThanOrEqual(window.innerHeight);
   const boxes: DOMRect[] = [];

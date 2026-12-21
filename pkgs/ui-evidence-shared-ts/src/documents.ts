@@ -101,7 +101,7 @@ a{text-underline-offset:.2em}footer{margin-top:2rem;border-top:1px solid;padding
 <p>You can request deletion here without installing the app. Opening this page does not delete anything.</p>
 <ol><li><a href="/more/account">Open Account</a> in your browser and sign in to the account you want to delete.</li>
 <li>Choose <strong>Delete account</strong>. Export a copy of your data first if you want to keep it.</li>
-<li>Review the consequences, verify your sign-in again if asked, and choose <strong>Confirm permanent deletion</strong>. Keep your deletion receipt.</li></ol>
+<li>Review the consequences, verify your sign-in again if asked, and choose <strong>Delete my account</strong>. Keep your deletion receipt.</li></ol>
 <p>If you cannot sign in or used a guest account, send a deletion request to <a href="${privacy}">${privacy.replace(/^mailto:/, '')}</a>. Include the app name and enough information to identify your account. We may need to verify ownership. Never send passwords or sign-in codes.</p>
 <h2>What happens to your data</h2>
 <p>Deletion permanently ends account access. The following retention rules apply to your account, profile, saved progress and other personal data.</p>
