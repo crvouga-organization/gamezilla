@@ -1,6 +1,9 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
-import { gameCommandArgs, runGameCommand } from './game-command';
-import { readParticipantGameRow } from './multiplayer-space-access';
+import {
+  gameCommandArgs,
+  readGameCommandAhead,
+  runGameCommand,
+} from './game-command';
 
 export const settleMultiplayerClockMutation = defineMutation({
   name: 'settleMultiplayerClock',
@@ -8,8 +11,8 @@ export const settleMultiplayerClockMutation = defineMutation({
   requiresOnline: true,
   pendingUx: 'pending',
   args: gameCommandArgs,
-  readAhead(tx, args) {
-    void readParticipantGameRow(tx, args.spaceId, args.gameId);
+  readAhead(tx, args, auth) {
+    readGameCommandAhead(tx, args, auth);
   },
   run: (ctx, args) =>
     runGameCommand(ctx, { ...args, kind: 'settle' }, (game) => game),
