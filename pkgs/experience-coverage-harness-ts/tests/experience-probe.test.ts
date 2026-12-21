@@ -39,6 +39,25 @@ test('trusted Tab and Shift+Tab cross both edges of an untrapped modal', async (
   );
 });
 
+test('a dialog must retain focus in both directions even when just one boundary fails', async () => {
+  await withStory(
+    `
+    <div role="dialog" aria-modal="true"><button>Only action</button></div>
+    <script>
+      document.addEventListener('keydown', event => {
+        event.preventDefault();
+        if (event.shiftKey) document.activeElement.blur();
+      });
+    </script>`,
+    async (page) => {
+      const { findings, metrics } = await probeExperience(page);
+      expect(metrics['keyboardCandidates']).toBe(1);
+      expect(metrics['focusedStops']).toBe(1);
+      expect(findings.map((f) => f.rule)).toEqual(['keyboard-unreachable']);
+    }
+  );
+});
+
 test('trapped modal, essential activity and motion media query pass without activating or leaking state', async () => {
   await withStory(
     `
@@ -184,6 +203,7 @@ test('an informational story at the DOM budget with no interactive controls pass
     const { findings, metrics } = await probeExperience(page);
     expect(findings).toEqual([]);
     expect(metrics['domElements']).toBe(5000);
+    expect(metrics['keyboardCandidates']).toBe(0);
     expect(metrics['focusedStops']).toBe(0);
   });
 });

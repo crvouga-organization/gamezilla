@@ -174,6 +174,14 @@ function recordFocus(
   }
 }
 
+export function reachedFocus(
+  boundaries: number | undefined,
+  candidates: number,
+  stops: number
+) {
+  return boundaries ? stops === boundaries : candidates === 0 || stops > 0;
+}
+
 async function checkKeyboard(page: Page, findings: Finding[]) {
   const scope = await page.evaluateHandle(keyboardScope);
   try {
@@ -204,17 +212,21 @@ async function checkKeyboard(page: Page, findings: Finding[]) {
       focused++;
       recordFocus(findings, focus, key);
     }
-    if (candidates && !focused)
+    const dialogChecks = dialog ? keys.length : 0;
+    if (!reachedFocus(dialogChecks, candidates, focused))
       findings.push({
         category: 'keyboard',
         rule: 'keyboard-unreachable',
         target,
-        detail: 'Tab and Shift+Tab failed to reach a control',
+        detail: dialog
+          ? 'Focus was lost at a modal boundary'
+          : 'Tab and Shift+Tab failed to reach a control',
       });
     return {
       tabPresses,
+      keyboardCandidates: candidates,
       focusedStops: focused,
-      dialogChecks: dialog ? keys.length : 0,
+      dialogChecks,
     };
   } finally {
     await scope.dispose();

@@ -9,6 +9,7 @@ import type { Observation } from './experience-capture';
 import {
   DOM_ELEMENT_BUDGET,
   fitsViewport,
+  reachedFocus,
   resizeTarget,
 } from './experience-probe';
 import type { ScreenScenarioSpec } from './scoring';
@@ -62,15 +63,25 @@ function substantiated(row: Observation) {
     (row.metrics['ink'] ?? 0) > 0
   );
 }
+function keySequence(checks: number | undefined, presses: number) {
+  return checks === 0
+    ? presses === 3
+    : checks === 2 && [2, 3, 4].includes(presses);
+}
+
 function keyboardEvidence(metrics: Observation['metrics']) {
   const checks = metrics['dialogChecks'];
   const presses = metrics['tabPresses'] ?? -1;
   const stops = metrics['focusedStops'] ?? -1;
+  const candidates = metrics['keyboardCandidates'] ?? -1;
   return (
+    Number.isSafeInteger(candidates) &&
+    candidates >= 0 &&
     Number.isInteger(stops) &&
     stops >= 0 &&
     stops <= presses &&
-    (checks === 0 ? presses === 3 : checks === 2 && [2, 3, 4].includes(presses))
+    keySequence(checks, presses) &&
+    reachedFocus(checks, candidates, stops)
   );
 }
 
