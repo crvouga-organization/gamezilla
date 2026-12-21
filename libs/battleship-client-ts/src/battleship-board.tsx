@@ -18,27 +18,12 @@ import {
   useShotHistory,
   Waters,
 } from '@pkgs/battleship-board-client-ts/waters';
-import {
-  createTimedValue,
-  useClock,
-  useTimers,
-} from '@pkgs/clock-client-ts/solid';
-import {
-  useGameAmbience,
-  useGameCuePort,
-} from '@pkgs/turn-game-client-ts/game-cue-port';
+import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameFrameSeat } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, Show, untrack } from 'solid-js';
 import { useDensityGuide } from './battleship-companion';
 import { panelLabels, sideName } from './battleship-copy';
 import {
@@ -54,7 +39,13 @@ import {
 } from './battleship-grid-cells';
 import { shotAnimation, useBoardAids } from './battleship-preferences';
 import { ShotReview } from './battleship-review';
-import { useBattleReview } from './battleship-status';
+import {
+  createTargetLockOn,
+  createTurnFocus,
+  LOCK_ON_MS,
+  TURN_TRANSITION_MS,
+  useBattleReview,
+} from './battleship-status';
 import {
   createAim,
   createRoundAim,
@@ -65,6 +56,8 @@ import {
   markAim,
   markSalvo,
 } from './battleship-target-grid';
+
+export { LOCK_ON_MS, TURN_TRANSITION_MS };
 
 export type BattleshipBoardProps = GameBoardProps & {
   readonly seats?: readonly GameFrameSeat[] | undefined;
@@ -120,114 +113,46 @@ function playBattle(position: GameBoardProps['position']) {
 
 type PlayBattle = ReturnType<typeof playBattle>;
 
-export const LOCK_ON_MS = 900;
-
-const LOCK_ON_TICK_MS = 50;
-
-function createLockCountdown(deadline: () => number | null) {
-  return createTimedValue(
-    (now) => {
-      const until = deadline();
-      return until === null
-        ? 0
-        : Math.min(1, Math.max(0, (until - now) / LOCK_ON_MS));
-    },
-    (left, now) => (left > 0 ? now + LOCK_ON_TICK_MS : null)
-  );
-}
-function createLockState(props: GameBoardProps) {
-  const position = createMemo(() => props.position);
-  const syncKey = createMemo(() => props.syncKey);
-  return createSignal<{
-    readonly cell: string;
-    readonly deadline: number;
-  } | null>(() => {
-    position();
-    syncKey();
-    return null;
-  });
-}
-function createCountdownTimer(timers: ReturnType<typeof useTimers>) {
-  let handle: unknown = null;
-  const stop = (): void => {
-    if (handle !== null) timers.clearTimeout(handle);
-    handle = null;
-  };
-  onCleanup(stop);
-  return {
-    stop,
-    start: (delayMs: number, onFire: () => void): void => {
-      stop();
-      handle = timers.setTimeout(() => {
-        handle = null;
-        onFire();
-      }, delayMs);
-    },
-  };
-}
-
 function createLockOn(
   props: GameBoardProps,
   canFire: () => boolean,
   fire: (cell: string) => void
 ) {
   const cues = useGameCuePort();
-  const clock = useClock();
-  const timer = createCountdownTimer(useTimers());
-  const [lock, setLock] = createLockState(props);
-  const locked = (): string | null => lock()?.cell ?? null;
-  const remaining = createLockCountdown(() => lock()?.deadline ?? null);
-  const release = (): void => {
-    timer.stop();
-    setLock(null);
-  };
-  createEffect(
-    () => `${props.position}\0${props.syncKey}`,
-    (value, previous) => {
-      if (previous !== undefined && value !== previous) timer.stop();
-    }
-  );
-  createEffect(canFire, (live) => {
-    if (!live) release();
+  return createTargetLockOn({
+    syncKey: () => `${props.position}\0${props.syncKey}`,
+    canFire,
+    fire,
+    onLock: () => cues.play('sonar-ping'),
+    onDeselect: () => cues.feel?.('deselect'),
   });
-  const lockOn = (cell: string): void => {
-    setLock({ cell, deadline: clock.now() + LOCK_ON_MS });
-    cues.play('sonar-ping');
-    timer.start(LOCK_ON_MS, () =>
-      untrack(() => {
-        if (locked() === cell && canFire()) {
-          setLock(null);
-          fire(cell);
-        }
-      })
-    );
-  };
-  const toggle = (cell: string): void => {
-    if (!canFire()) return;
-    if (locked() === cell) {
-      cues.feel?.('deselect');
-      release();
-    } else lockOn(cell);
-  };
-  return {
-    locked,
-    remaining,
-    release,
-    lockOn: (cell: string): void => {
-      if (canFire()) lockOn(cell);
-    },
-    toggle,
-  };
 }
 
 function targetingKey(props: GameBoardProps, interactive: boolean) {
   return [props.position, props.syncKey, props.orientation, interactive];
 }
 
+function aimTarget(
+  salvo: ReturnType<typeof createSalvoStaging>,
+  locked: () => string | null,
+  queued: () => string | null,
+  patterns: ReturnType<typeof createRoundAim>
+) {
+  return (cell: string): void => {
+    if (salvo.active()) {
+      salvo.toggle(cell);
+      return;
+    }
+    if (locked() === cell || queued() === cell) patterns.cancel();
+    else patterns.aim(cell);
+  };
+}
+
 function createPlayTargeting(
   props: GameBoardProps,
   battle: () => PlayBattle,
-  interactive: () => boolean
+  interactive: () => boolean,
+  onQueue: () => void
 ) {
   const { round, powers, setSelected } = createRoundSelection(props, battle);
   const tactics = createTactics(props, battle, interactive, powers);
@@ -254,8 +179,10 @@ function createPlayTargeting(
     },
     start: (cell, next) => {
       setSelected(tactics.armed() ?? next);
-      if (queue.queueable()) queue.toggle(cell);
-      else lock.toggle(cell);
+      if (queue.queueable()) {
+        onQueue();
+        queue.toggle(cell);
+      } else lock.toggle(cell);
     },
   });
   return {
@@ -273,14 +200,7 @@ function createPlayTargeting(
     remaining: lock.remaining,
     queueable: queue.queueable,
     queued: queue.queued,
-    aimAt: (cell: string): void => {
-      if (salvo.active()) {
-        salvo.toggle(cell);
-        return;
-      }
-      if (lock.locked() === cell || queue.queued() === cell) patterns.cancel();
-      else patterns.aim(cell);
-    },
+    aimAt: aimTarget(salvo, lock.locked, queue.queued, patterns),
   };
 }
 
@@ -358,9 +278,14 @@ function isLiveOpponentTurn(
     battle.turn !== requireTwoPlayerSide(props.orientation)
   );
 }
+type TurnState = {
+  readonly interactive: () => boolean;
+  readonly live: () => boolean;
+};
+
 function createTargetGrids(
   props: BattleshipBoardProps,
-  interactive: () => boolean,
+  turn: TurnState,
   targeting: PlayTargeting,
   review: ReturnType<typeof useBattleReview>
 ) {
@@ -381,7 +306,7 @@ function createTargetGrids(
   );
   const guide = useDensityGuide(
     battle,
-    () => interactive() || isLiveOpponentTurn(props, battle(), interactive()),
+    () => turn.live() || isLiveOpponentTurn(props, battle(), turn.live()),
     side
   );
   const targetCells = createMemo(() =>
@@ -391,7 +316,7 @@ function createTargetGrids(
       drop: battle().drops?.[side()],
       cleared: clearedHaloForShots(outgoing(), battle().mode),
       interactive:
-        (interactive() || targeting.queueable()) &&
+        (turn.interactive() || targeting.queueable()) &&
         targeting.aim.aiming() === null,
       aiming: targeting.aim.aiming(),
       queueing: targeting.queueable(),
@@ -407,7 +332,7 @@ function createTargetGrids(
 }
 function createPlayGrids(
   props: BattleshipBoardProps,
-  interactive: () => boolean,
+  turn: TurnState,
   targeting: PlayTargeting,
   review: ReturnType<typeof useBattleReview>
 ) {
@@ -422,7 +347,7 @@ function createPlayGrids(
   const labels = createMemo(() =>
     panelLabels(viewer(), props.orientation, props.seats)
   );
-  const target = createTargetGrids(props, interactive, targeting, review);
+  const target = createTargetGrids(props, turn, targeting, review);
   return {
     ...createOwnGrids(fleet, side, target.playback, battle),
     labels,
@@ -430,38 +355,85 @@ function createPlayGrids(
   };
 }
 
-function createBattlePresentation(
-  props: BattleshipBoardProps,
-  battle: () => PlayBattle
-) {
+function createBattlePresentation(props: BattleshipBoardProps) {
   const seated = createMemo<boolean>(
     (was) => was === true || props.setup !== null || props.interactive
-  );
-  useGameAmbience(() =>
-    props.sound !== false && battle().winner === null
-      ? 'battleship-ocean'
-      : null
   );
   return { seated, preferences: useBoardAids() };
 }
 
+function useBoardTurnFocus(
+  props: BattleshipBoardProps,
+  battle: () => PlayBattle,
+  liveTurn: () => boolean
+) {
+  const side = () => requireTwoPlayerSide(props.orientation);
+  const rival = () => otherSide(side());
+  return createTurnFocus({
+    outgoing: () => battle().shots[side()].length,
+    incoming: () => battle().shots[rival()].length,
+    interactive: liveTurn,
+    rivalTurn: () => battle().turn === rival(),
+    won: () => battle().winner === props.orientation,
+    finished: () => battle().winner !== null,
+    seatedLive: () => props.setup !== null && !props.replay,
+  });
+}
+
 function playBoard(props: BattleshipBoardProps): JSX.Element {
   const battle = createMemo(() => playBattle(props.position));
-  const interactive = () => props.interactive && battle().winner === null;
-  const liveOpponentTurn = () =>
-    isLiveOpponentTurn(props, battle(), interactive());
-  const targeting = createPlayTargeting(props, battle, interactive);
+  const liveTurn = () => props.interactive && battle().winner === null;
+  const focus = useBoardTurnFocus(props, battle, liveTurn);
+  const interactive = () => liveTurn() && focus.pause() === null;
+  const targeting = createPlayTargeting(
+    props,
+    battle,
+    interactive,
+    focus.holdTarget
+  );
   const review = useBattleReview(battle);
-  const grids = createPlayGrids(props, interactive, targeting, review);
-  const { seated, preferences } = createBattlePresentation(props, battle);
+  const grids = createPlayGrids(
+    props,
+    { interactive, live: liveTurn },
+    targeting,
+    review
+  );
+  return renderEncounter(props, {
+    battle,
+    liveTurn,
+    focus,
+    interactive,
+    targeting,
+    review,
+    grids,
+  });
+}
+
+type PlayBoardState = {
+  readonly battle: () => PlayBattle;
+  readonly liveTurn: () => boolean;
+  readonly focus: ReturnType<typeof useBoardTurnFocus>;
+  readonly interactive: () => boolean;
+  readonly targeting: PlayTargeting;
+  readonly review: ReturnType<typeof useBattleReview>;
+  readonly grids: ReturnType<typeof createPlayGrids>;
+};
+
+function renderEncounter(
+  props: BattleshipBoardProps,
+  state: PlayBoardState
+): JSX.Element {
+  const { battle, liveTurn, focus, interactive, targeting, review, grids } =
+    state;
+  const { seated, preferences } = createBattlePresentation(props);
+  const showReview = () =>
+    !liveTurn() &&
+    !isLiveOpponentTurn(props, battle(), liveTurn()) &&
+    battle().actions.length > 0;
   return (
     <FleetEncounter
       review={
-        <Show
-          when={
-            !interactive() && !liveOpponentTurn() && battle().actions.length > 0
-          }
-        >
+        <Show when={showReview()}>
           {review.controls()}
           <ShotReview battle={battle()} testId={props.testId} />
         </Show>
@@ -471,6 +443,9 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
       preferences={preferences()}
       interactive={interactive()}
       won={battle().winner === props.orientation}
+      view={focus.view()}
+      onSelectView={focus.selectView}
+      liveFocus={props.setup !== null && !props.replay && !battle().winner}
       anchor={targeting.patterns.anchor()}
       patterns={targeting.patterns.choices()}
       salvo={targeting.salvo.state()}

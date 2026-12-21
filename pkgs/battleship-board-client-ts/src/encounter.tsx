@@ -26,7 +26,9 @@ export type { FleetRosterShip } from '@pkgs/game-board-ui-client-ts/battleship-f
 import { TargetWaters } from './target';
 import { type Aids, roundInstruction } from './waters';
 
-type BoardView = 'own' | 'target';
+export type BoardView = 'own' | 'target';
+
+type PanelFocus = 'active' | 'resting' | undefined;
 
 function BoardPanel(props: {
   preferences: Aids;
@@ -40,10 +42,11 @@ function BoardPanel(props: {
   heading: string | null;
   finished: boolean;
   reserveConfirmation: boolean;
+  focus?: PanelFocus;
 }): JSX.Element {
   return (
     <Section purpose="board">
-      <BattleshipWholeBoard finished={props.finished}>
+      <BattleshipWholeBoard finished={props.finished} focus={props.focus}>
         <Supplement purpose="description">
           {props.heading}
           {props.legend}
@@ -154,6 +157,7 @@ function OwnBoardPanel(props: {
   roster: readonly FleetRosterShip[];
   hasOwnFleet: boolean;
   finished: boolean;
+  focus?: PanelFocus;
 }): JSX.Element {
   return (
     <BoardPanel
@@ -166,6 +170,7 @@ function OwnBoardPanel(props: {
       heading={props.hasOwnFleet ? null : t`Shots so far`}
       finished={props.finished}
       reserveConfirmation={props.hasOwnFleet}
+      focus={props.focus}
       legend={
         <WatersKey
           label={t`Key`}
@@ -200,6 +205,7 @@ function TargetBoardPanel(props: {
   reserveConfirmation?: boolean | undefined;
   quietConfirmation: boolean;
   confirmation: () => JSX.Element;
+  focus?: PanelFocus;
 }): JSX.Element {
   return (
     <TargetWaters
@@ -231,6 +237,7 @@ function TargetBoardPanel(props: {
       confirmation={props.confirmation}
       reserveConfirmation={props.reserveConfirmation}
       quietConfirmation={props.quietConfirmation}
+      focus={props.focus}
     />
   );
 }
@@ -331,7 +338,18 @@ type PanelProps = {
   ships: boolean;
   seated: boolean;
   finished: boolean;
+  view?: BoardView | undefined;
+  onSelectView?: ((view: BoardView) => void) | undefined;
+  liveFocus?: boolean | undefined;
 };
+function panelFocus(
+  liveFocus: boolean | undefined,
+  current: BoardView,
+  panel: BoardView
+): PanelFocus {
+  if (liveFocus !== true) return undefined;
+  return current === panel ? 'active' : 'resting';
+}
 function RivalWaters(args: {
   battle: PanelProps;
   view: () => BoardView;
@@ -357,6 +375,7 @@ function RivalWaters(args: {
         finished={props.finished}
         reserveConfirmation={props.seated}
         quietConfirmation={QUIET_STAGES.has(lockOnStage(props))}
+        focus={panelFocus(props.liveFocus, args.view(), 'target')}
         confirmation={() => (
           <Show when={confirming()}>
             <LockOnStatus
@@ -439,6 +458,7 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
             roster={props.ownRoster}
             hasOwnFleet={props.ships}
             finished={props.finished}
+            focus={panelFocus(props.liveFocus, view(), 'own')}
           />
         }
         second={<RivalWaters battle={props} view={view} />}
@@ -448,17 +468,19 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
 }
 
 function createView(props: PanelProps) {
-  const [view, setViewRaw] = createSignal<BoardView>('own');
+  const [localView, setLocalView] = createSignal<BoardView>('own');
+  const view = (): BoardView => props.view ?? localView();
   const setView = (next: BoardView): void => {
     if (next !== 'target') {
       props.cancelAim?.();
     }
-    setViewRaw(next);
+    if (props.onSelectView !== undefined) props.onSelectView(next);
+    else setLocalView(next);
   };
   createEffect(
-    () => props.interactive || props.won,
+    () => (props.view === undefined ? props.interactive || props.won : false),
     (targeting) => {
-      if (targeting) setViewRaw('target');
+      if (targeting) setLocalView('target');
     }
   );
   return { view, setView };

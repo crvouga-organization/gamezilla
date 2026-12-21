@@ -239,7 +239,10 @@ function chooseRound(
     ? roundProposal(round, cell)
     : cell;
 }
+export const BATTLESHIP_BOT_DELAY_MS = 2000;
+
 export const battleshipBots: GameBots = {
   difficulties: BOT_DIFFICULTIES,
+  delayMs: BATTLESHIP_BOT_DELAY_MS,
   choose: chooseBattleshipShot,
 };
