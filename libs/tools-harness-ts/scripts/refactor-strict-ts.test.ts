@@ -5,6 +5,27 @@ import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import ts from 'typescript';
 import { refactorStrictTsSourceFile } from './refactor-strict-ts';
 
+const MINIMAL_LIB = [
+  'interface Boolean {}',
+  'interface Function {}',
+  'interface CallableFunction extends Function {}',
+  'interface NewableFunction extends Function {}',
+  'interface IArguments {}',
+  'interface Number {}',
+  'interface Object {}',
+  'interface RegExp {}',
+  'interface String { readonly length: number }',
+  'interface Array<T> { readonly length: number; [n: number]: T }',
+  'type Record<K extends keyof any, T> = { [P in K]: T };',
+  'declare function String(value?: unknown): string;',
+  'interface Error { name: string; message: string }',
+  'declare const Error: { new (message?: string): Error };',
+  'interface PromiseLike<T> { then<TResult1 = T>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | null): PromiseLike<TResult1> }',
+  'interface Promise<T> extends PromiseLike<T> {}',
+  'declare const Promise: { resolve(): Promise<void>; resolve<T>(value: T | PromiseLike<T>): Promise<T> };',
+  '',
+].join('\n');
+
 function transformAndTypecheck(
   fileName: string,
   code: string
@@ -18,7 +39,9 @@ function transformAndTypecheck(
   mkdirSync(cache, { recursive: true });
   const dir = mkdtempSync(join(cache, 'refactor-strict-'));
   try {
+    const libPath = join(dir, 'ambient.d.ts');
     const filePath = join(dir, fileName);
+    writeFileSync(libPath, MINIMAL_LIB, 'utf8');
     writeFileSync(filePath, code, 'utf8');
     const options: ts.CompilerOptions = {
       target: ts.ScriptTarget.ESNext,
@@ -27,14 +50,20 @@ function transformAndTypecheck(
       strict: true,
       noPropertyAccessFromIndexSignature: true,
       noEmit: true,
-      skipLibCheck: true,
+      noLib: true,
+      types: [],
     };
-    const program = ts.createProgram({ rootNames: [filePath], options });
+    const rootNames = [libPath, filePath];
+    const program = ts.createProgram({ rootNames, options });
     const sf = program.getSourceFile(filePath);
     if (sf === undefined) throw new Error('missing source file');
     const first = refactorStrictTsSourceFile(sf, program.getTypeChecker());
     writeFileSync(filePath, first.text, 'utf8');
-    const checkProgram = ts.createProgram({ rootNames: [filePath], options });
+    const checkProgram = ts.createProgram({
+      rootNames,
+      options,
+      oldProgram: program,
+    });
     const diagnostics = ts
       .getPreEmitDiagnostics(checkProgram)
       .map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n'));
