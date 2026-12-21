@@ -2,39 +2,17 @@ import { describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import {
-  computeSlidingWindows,
-  extractClipChwCrop,
-  rgbBytesToClipChw,
-} from '@pkgs/ui-quality-shared-ts/preprocess';
-import { scenarioInventory } from '../scripts/ci-size';
-import { generateUiQualityReport } from '../scripts/report-cli';
-import {
-  parseVlmCritiqueResponse,
-  resolveVlmConfigFromEnv,
-  runSelectiveVlmCritique,
-  selectVlmCandidates,
-} from '../scripts/vlm-critique';
-import {
-  computePatchHotspots,
-  type DefectEmbeddingBank,
-  evaluateDefectFeedback,
-  highlightUiElements,
-  UICLIP_DEFECT_TAGS,
-} from '../src/feedback';
-import { formatMarkdownReport, formatPrComment } from '../src/format-report';
 import {
   expandVisualScenarios,
   formFactorForWidth,
   parseBaselineSnapshot,
   parseShardOutput,
-} from '../src/manifest';
+} from '@pkgs/experience-coverage-harness-ts/manifest';
 import {
   buildBaselineSnapshot,
   requireAccessibleStories,
   summarizeShards,
-} from '../src/report';
+} from '@pkgs/experience-coverage-harness-ts/report';
 import {
   averageAndNormalizeEmbeddings,
   decodeFloat32Base64,
@@ -45,7 +23,29 @@ import {
   promptsForFormFactor,
   scoreAgainstPrompts,
   screenCaptionOf,
-} from '../src/scoring';
+} from '@pkgs/experience-coverage-harness-ts/scoring';
+import {
+  parseVlmCritiqueResponse,
+  resolveVlmConfigFromEnv,
+  runSelectiveVlmCritique,
+  selectVlmCandidates,
+} from '@pkgs/experience-coverage-harness-ts/vlm-critique';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import {
+  computeSlidingWindows,
+  extractClipChwCrop,
+  rgbBytesToClipChw,
+} from '@pkgs/ui-quality-shared-ts/preprocess';
+import { scenarioInventory } from '../scripts/ci-size';
+import { generateUiQualityReport } from '../scripts/report-cli';
+import {
+  computePatchHotspots,
+  type DefectEmbeddingBank,
+  evaluateDefectFeedback,
+  highlightUiElements,
+  UICLIP_DEFECT_TAGS,
+} from '../src/feedback';
+import { formatMarkdownReport, formatPrComment } from '../src/format-report';
 import { CLIP_DIMS } from '../src/transformer-ops';
 import { fixtureScore, fixtureShard } from './report-fixture';
 

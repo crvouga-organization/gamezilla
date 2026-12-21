@@ -11,6 +11,7 @@ import {
   parseWorkflowYaml,
   recordEntries,
 } from './workflow-yaml';
+import { readYamlFixture, valueAt } from './yaml-fixture';
 
 function budgetCommand(file: string): string {
   const workflow = parseWorkflowYaml(
@@ -449,4 +450,55 @@ esac
   } finally {
     removeTree(dir);
   }
+});
+
+test('both promotion paths require deployed opening controls and a boot module', () => {
+  const jobs = ['release-promote', 'release-promote-migration'];
+  const workflow = readYamlFixture(
+    join(import.meta.dir, '../../../.github/workflows/deploy.yml')
+  );
+  const checks = jobs.map((job) =>
+    listItems(valueAt(workflow, 'jobs', job, 'steps'), 'promotion steps').at(-1)
+  );
+  expect(checks[0]).toEqual(checks[1]);
+  expect(fieldOf(checks[0], 'if')).toBe(
+    "steps.order.outputs.superseded != 'true'"
+  );
+  const command = fieldOf(checks[0], 'run');
+  if (
+    typeof command !== 'string' ||
+    !command.includes('timeout "$remaining" curl')
+  )
+    throw new Error('Missing deployed UI check');
+  const layout = (name: string) =>
+    `<template id="fresh-landing-${name}"><nav><button></button></nav></template>`;
+  const app =
+    layout('compact') +
+    layout('wide') +
+    '<script type="module" src="/app.js"></script>';
+  const check = (html: string, deadline = '4102444800') =>
+    spawnSync(
+      'bash',
+      [
+        '-c',
+        `curl(){ printf '%s' "$HTML"; }; timeout(){ shift; "$@"; }; ${command}`,
+      ],
+      {
+        env: {
+          PATH: process.env['PATH'],
+          PRODUCT_DOMAIN: 'example.test',
+          RELEASE_DEADLINE: deadline,
+          HTML: html,
+        },
+      }
+    ).status;
+  expect(check(app)).toBe(0);
+  expect(check(app, '1')).toBe(1);
+  for (const part of [
+    '<button>',
+    layout('wide'),
+    layout('compact'),
+    'type="module"',
+  ])
+    expect(check(app.replace(part, ''))).toBe(1);
 });

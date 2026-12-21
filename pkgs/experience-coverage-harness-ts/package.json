@@ -1,0 +1,27 @@
+{
+  "name": "@pkgs/experience-coverage-harness-ts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "devDependencies": {
+    "@pkgs/a11y-shared-ts": "workspace:*",
+    "@pkgs/experience-harness-ts": "workspace:*",
+    "@pkgs/ui-quality-shared-ts": "workspace:*",
+    "@pkgs/ui-testing-bun-webview-server-ts": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "sharp": "0.35.5",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript",
+  "exports": {
+    "./*": "./src/*.ts"
+  }
+}

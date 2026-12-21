@@ -433,6 +433,32 @@ jobs:
             exit 1
           fi
           timeout --kill-after=5 "$remaining" node libs/infra-server-ts/scripts/promote.ts
+      - &opening-experience
+        name: Verify the deployed compact and wide opening screens
+        if: steps.order.outputs.superseded != 'true'
+        env:
+          PRODUCT_DOMAIN: ${{ fromJSON(vars.PRODUCT_IDENTITY_JSON).brand.domain }}
+        run: |
+          set -euo pipefail
+          [[ "$PRODUCT_DOMAIN" =~ ^[a-z0-9.-]+$ ]]
+          remaining=$(( RELEASE_DEADLINE - $(date +%s) - 1 ))
+          (( remaining > 0 ))
+          # Inspect the public response as data. Never execute deployed scripts on the release runner.
+          opening=$(mktemp)
+          trap 'rm -f "$opening"' EXIT
+          timeout "$remaining" curl --fail --silent --show-error --max-time 6 --retry 1 --max-filesize 4194304 "https://$PRODUCT_DOMAIN/" > "$opening"
+            node -e '
+              const html = require("node:fs").readFileSync(process.argv[1], "utf8");
+              for (const layout of ["compact", "wide"]) {
+                const start = "<template id=\"fresh-landing-" + layout + "\">";
+                const body = html.split(start)[1]?.split("</template>")[0];
+                if (!body || !/<button\b/.test(body) || !/<nav\b/.test(body)) {
+                  throw new Error("Missing opening controls for " + layout);
+                }
+              }
+              if (!/<script\b[^>]*type="module"[^>]*src="[^"]+"/.test(html))
+                throw new Error("Missing application module");
+            ' "$opening"
 
   release-promote-migration:
     name: Promote release with Durable Object migration
@@ -470,6 +496,7 @@ jobs:
         if: steps.order.outputs.superseded != 'true'
         env: *worker-operation
         run: timeout --kill-after=5 "$(remaining=$(( RELEASE_DEADLINE - $(date +%s) )); (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) && echo "$remaining")" bun run deploy:local full
+      - *opening-experience
 
   release-data:
     name: Publish release data

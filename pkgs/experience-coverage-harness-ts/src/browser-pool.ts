@@ -1,7 +1,7 @@
-// @io-wall-ok filesystem network process
+// @io-wall-ok filesystem process
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { resolve, sep } from 'node:path';
+import { resolve } from 'node:path';
 import type { ActFailure } from '@pkgs/a11y-shared-ts/act-rule';
 import {
   type ProbePoint,
@@ -94,45 +94,7 @@ export function resolveChromeBinary(overridePath?: string): string | undefined {
   return existsSync(executable) ? executable : undefined;
 }
 
-export function startStaticStorybook(storybookDir: string): {
-  readonly baseUrl: string;
-  readonly stop: () => void;
-} {
-  const root = resolve(storybookDir);
-  const server = Bun.serve({
-    hostname: '127.0.0.1',
-    port: 0,
-    async fetch(request) {
-      const pathname = decodeURIComponent(new URL(request.url).pathname);
-      const target = resolve(root, `.${pathname}`);
-      if (target !== root && !target.startsWith(`${root}${sep}`)) {
-        return new Response('Forbidden', { status: 403 });
-      }
-      const file = Bun.file(
-        target === root ? resolve(root, 'index.html') : target
-      );
-      if (!(await file.exists()))
-        return new Response('Not found', { status: 404 });
-      const immutable =
-        pathname.startsWith('/assets/') ||
-        pathname.startsWith('/sb-common-assets/');
-      return new Response(file, {
-        headers: {
-          'Cache-Control': immutable
-            ? 'public, max-age=31536000, immutable'
-            : 'no-cache',
-        },
-      });
-    },
-  });
-  return {
-    baseUrl: `http://127.0.0.1:${String(server.port)}`,
-    stop: () => {
-      server.stop(true);
-    },
-  };
-}
-
+export { startStaticStorybook } from './static-storybook';
 export async function launchPinnedBrowser(
   overridePath?: string
 ): Promise<Browser> {
@@ -306,9 +268,11 @@ export function storyReadinessInPage(storyId: string): StoryReadiness {
   return { error: null };
 }
 
+export class StoryFailure extends Error {}
+
 function requireReady(outcome: StoryReadiness): void {
   if (!outcome) throw new Error('Story changed during capture');
-  if (outcome.error !== null) throw new Error(outcome.error);
+  if (outcome.error !== null) throw new StoryFailure(outcome.error);
 }
 
 export async function waitForStoryReady(
