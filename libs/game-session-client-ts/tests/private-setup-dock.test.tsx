@@ -1,67 +1,91 @@
 import { afterEach, expect, test } from 'bun:test';
+import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
 import type { GameSessionScreenViewProps } from '@libs/game-session-client-ts/game-session-screen-view';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
-import { cleanup, screen } from '@solidjs/testing-library';
-import { hostSetup, mountFrame, setupProps } from './frame-fixture';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { frameProps, mountFrame, setupProps } from './frame-fixture';
 
 afterEach(cleanup);
 
 function arranging(state: {
   complete: boolean;
   ready?: boolean;
+  onRandomSetup?: () => Promise<void>;
+  onChooseSetup?: () => Promise<void>;
 }): GameSessionScreenViewProps {
   const ready = state.ready === true;
-  return setupProps({
+  return frameProps({
+    phase: 'active',
+    play: { ...FRAME_NO_PLAY, canCancel: true },
     setupBoard: <Observation testId="story-setup-board" subject="result" />,
-    setup: hostSetup({
-      privateSetup: { complete: state.complete, locked: ready },
-      start: {
-        reason: { kind: 'unready', count: 1 },
-        hostStarts: false,
-        readiness: { ready, blocked: !state.complete },
-        canStart: true,
-      },
-    }),
+    playSetup: {
+      showBoard: true,
+      choosing: !ready,
+      complete: state.complete,
+      ready,
+      allReady: false,
+      locked: ready,
+      manyPlayers: false,
+    },
+    ...(state.onRandomSetup ? { onRandomSetup: state.onRandomSetup } : {}),
+    ...(state.onChooseSetup ? { onChooseSetup: state.onChooseSetup } : {}),
   });
-}
-
-function dock(): HTMLElement {
-  const found = document.querySelector<HTMLElement>(
-    '[data-component="GameLobbyDock"]'
-  );
-  if (found === null) throw new Error('The private setup has no dock');
-  return found;
 }
 
 // regression: private-setup-dock-covers-placement
 test.each([390, 1440] as const)(
-  'at %ipx the private board is inline and clear of the dock',
+  'at %ipx the private board renders in the active play stage with setup commands',
   (width) => {
     mountFrame(() => arranging({ complete: false }), width);
     const board = screen.getByTestId('story-setup-board');
-    expect(dock().contains(board)).toBe(false);
     expect(board.closest('[role="dialog"]')).toBeNull();
     expect(screen.getByTestId('game-session-setup-random')).toBeDefined();
-    expect(screen.queryByTestId('game-session-setup-done')).toBeNull();
+    expect(screen.getByTestId('game-session-setup-status').textContent).toBe(
+      'Your private setup is incomplete.'
+    );
     expect(
-      screen.getByTestId('game-session-ready').hasAttribute('disabled')
+      screen.getByTestId('game-session-setup-choose').hasAttribute('disabled')
     ).toBe(true);
   }
 );
 
-test('the player can confirm a complete board directly', () => {
-  mountFrame(() => arranging({ complete: true }));
-  const ready = screen.getByTestId('game-session-ready');
-  expect(dock().contains(ready)).toBe(true);
-  expect(ready.dataset['variant']).toBe('solid');
-  expect(ready.hasAttribute('disabled')).toBe(false);
+test('the player can randomize and confirm a complete board in the play stage', () => {
+  const calls: string[] = [];
+  mountFrame(() =>
+    arranging({
+      complete: true,
+      onRandomSetup: async () => {
+        calls.push('random');
+      },
+      onChooseSetup: async () => {
+        calls.push('choose');
+      },
+    })
+  );
+  const choose = screen.getByTestId('game-session-setup-choose');
+  expect(choose.dataset['variant']).toBe('solid');
+  expect(choose.hasAttribute('disabled')).toBe(false);
+  fireEvent.click(screen.getByTestId('game-session-setup-random'));
+  fireEvent.click(choose);
+  expect(calls).toEqual(['random', 'choose']);
 });
 
-test('the ready player can unlock their board but cannot shuffle it', () => {
+test('once confirmed, setup commands hide and waiting status appears', () => {
   mountFrame(() => arranging({ complete: true, ready: true }));
-  expect(screen.getByTestId('game-session-ready').textContent).toBe(
-    "I'm not ready"
-  );
   expect(screen.getByTestId('story-setup-board')).toBeDefined();
+  expect(screen.queryByTestId('game-session-setup-random')).toBeNull();
+  expect(screen.queryByTestId('game-session-setup-choose')).toBeNull();
+  expect(screen.getByTestId('game-session-setup-status').textContent).toBe(
+    'You are ready. Waiting for the other player.'
+  );
+});
+
+test('a lobby setup screen never renders a private setup board', () => {
+  mountFrame(() =>
+    setupProps({
+      setupBoard: <Observation testId="story-setup-board" subject="result" />,
+    })
+  );
+  expect(screen.queryByTestId('story-setup-board')).toBeNull();
   expect(screen.queryByTestId('game-session-setup-random')).toBeNull();
 });

@@ -1,9 +1,11 @@
 import { expect, test } from 'bun:test';
+import { withCachedRoomAuthority } from '@libs/room-app-shared-ts/cached-room-authority';
 import {
   createRoomService,
   type RoomAuthorityIndex,
 } from '@libs/room-app-shared-ts/create-room-service';
 import { localRoomService } from '@libs/room-app-shared-ts/local-room-service';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
 import type { RoomServiceReceipt } from '@pkgs/room-root-shared-ts/room-service';
 import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
@@ -168,6 +170,245 @@ test('room authority queries send the authority operation and parse boolean resp
     { operation: 'authority' },
     { operation: 'authority' },
   ]);
+});
+
+test('bounded room authority checks abort slow probes, return false, and cancel late unread bodies', async () => {
+  const { clock, timers } = createHarnessClock({ startMs: 0 });
+  let aborted = false;
+  let canceled = false;
+  const lateResponse = Promise.withResolvers<Response>();
+  const service = createRoomService(
+    {
+      idFromName: () => ({}),
+      get: () => ({
+        fetch: (request) => {
+          request.signal.addEventListener('abort', () => {
+            aborted = true;
+          });
+          return lateResponse.promise;
+        },
+      }),
+    },
+    { authorityTimeoutMs: 200, timers }
+  );
+
+  const pending = service.hasAuthority('space:slow');
+  clock.advance(200);
+  expect(await pending).toBe(false);
+  expect(aborted).toBe(true);
+  expect(clock.pendingOneShotCount()).toBe(0);
+
+  lateResponse.resolve(
+    new Response(
+      new ReadableStream({
+        cancel() {
+          canceled = true;
+        },
+      })
+    )
+  );
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(canceled).toBe(true);
+
+  const lateReject = Promise.withResolvers<Response>();
+  const lateRejectService = createRoomService(
+    {
+      idFromName: () => ({}),
+      get: () => ({ fetch: () => lateReject.promise }),
+    },
+    { authorityTimeoutMs: 200, timers }
+  );
+  const lateRejectPending = lateRejectService.hasAuthority('space:late-err');
+  clock.advance(200);
+  expect(await lateRejectPending).toBe(false);
+  lateReject.reject(new Error('aborted'));
+  await Promise.resolve();
+});
+
+test('bounded room authority checks resolve fast answers and propagate errors cleanly', async () => {
+  const { clock, timers } = createHarnessClock({ startMs: 0 });
+  const fastService = createRoomService(
+    {
+      idFromName: () => ({}),
+      get: () => ({
+        fetch: async () => Response.json({ authority: true }),
+      }),
+    },
+    { authorityTimeoutMs: 200, timers }
+  );
+  expect(await fastService.hasAuthority('space:fast')).toBe(true);
+  expect(clock.pendingOneShotCount()).toBe(0);
+
+  let refusedCanceled = false;
+  const refusedService = createRoomService(
+    {
+      idFromName: () => ({}),
+      get: () => ({
+        fetch: async () =>
+          new Response(
+            new ReadableStream({
+              cancel() {
+                refusedCanceled = true;
+              },
+            }),
+            { status: 503 }
+          ),
+      }),
+    },
+    { authorityTimeoutMs: 200, timers }
+  );
+  await expect(refusedService.hasAuthority('space:refused')).rejects.toThrow(
+    'Room service refused 503'
+  );
+  expect(refusedCanceled).toBe(true);
+
+  const failingService = createRoomService(
+    {
+      idFromName: () => ({}),
+      get: () => ({
+        fetch: async () => {
+          throw new Error('network down');
+        },
+      }),
+    },
+    { authorityTimeoutMs: 200, timers }
+  );
+  await expect(failingService.hasAuthority('space:down')).rejects.toThrow(
+    'network down'
+  );
+  expect(clock.pendingOneShotCount()).toBe(0);
+});
+
+test('cached room authority deduplicates in-flight probes, caches within TTL, and invalidates on disconnect', async () => {
+  const { clock } = createHarnessClock({ startMs: 1_000 });
+  const deferred = Promise.withResolvers<boolean>();
+  let calls = 0;
+  let nextAnswer: boolean | Error = true;
+  const base = createRoomService({
+    idFromName: () => ({}),
+    get: () => ({
+      fetch: async () =>
+        Response.json({ ok: true, state: {}, disconnected: true }),
+    }),
+  });
+  const cached = withCachedRoomAuthority(
+    {
+      ...base,
+      hasAuthority: async () => {
+        calls += 1;
+        if (calls === 1) return deferred.promise;
+        if (nextAnswer instanceof Error) throw nextAnswer;
+        return nextAnswer;
+      },
+      disconnect: async () => {},
+    },
+    { now: clock.now, ttlMs: 2_500, maxEntries: 2 }
+  );
+
+  const first = cached.hasAuthority('space:a');
+  const second = cached.hasAuthority('space:a');
+  expect(calls).toBe(1);
+  deferred.resolve(true);
+  expect(await Promise.all([first, second])).toEqual([true, true]);
+
+  clock.advance(2_000);
+  expect(await cached.hasAuthority('space:a')).toBe(true);
+  expect(calls).toBe(1);
+
+  clock.advance(500);
+  nextAnswer = false;
+  expect(await cached.hasAuthority('space:a')).toBe(false);
+  expect(calls).toBe(2);
+
+  nextAnswer = true;
+  await cached.disconnect('space:a', 'host');
+  expect(await cached.hasAuthority('space:a')).toBe(true);
+  await cached.setAvailability('space:a', false);
+  expect(await cached.hasAuthority('space:a')).toBe(true);
+  const payload = createMessageNamespace('fixture')(
+    'command',
+    (value): value is object => typeof value === 'object'
+  )({});
+  await cached.sendAndDisconnect('space:a', 'cmd-1', payload, 'host');
+  expect(await cached.hasAuthority('space:a')).toBe(true);
+  expect(calls).toBe(5);
+});
+
+test('cached room authority evicts oldest entries, retries after errors, and supports zero TTL', async () => {
+  const { clock } = createHarnessClock({ startMs: 1_000 });
+  let calls = 0;
+  let shouldFail = false;
+  const base = createRoomService({
+    idFromName: () => ({}),
+    get: () => ({ fetch: async () => Response.json({ ok: true, state: {} }) }),
+  });
+  const cached = withCachedRoomAuthority(
+    {
+      ...base,
+      hasAuthority: async () => {
+        calls += 1;
+        if (shouldFail) throw new Error('transient');
+        return true;
+      },
+    },
+    { now: clock.now, ttlMs: 2_500, maxEntries: 2 }
+  );
+  await cached.hasAuthority('space:a');
+  await cached.hasAuthority('space:b');
+  await cached.hasAuthority('space:c');
+  await cached.hasAuthority('space:a');
+  expect(calls).toBe(4);
+
+  shouldFail = true;
+  await expect(cached.hasAuthority('space:err')).rejects.toThrow('transient');
+  shouldFail = false;
+  expect(await cached.hasAuthority('space:err')).toBe(true);
+
+  const zeroTtl = withCachedRoomAuthority(
+    {
+      ...base,
+      hasAuthority: async () => {
+        calls += 1;
+        return true;
+      },
+    },
+    { now: clock.now, ttlMs: 0 }
+  );
+  await zeroTtl.hasAuthority('space:z');
+  await zeroTtl.hasAuthority('space:z');
+  expect(calls).toBe(8);
+});
+
+test('createRoomService wraps cached authority probes so observers only run on cache misses', async () => {
+  const { clock, timers } = createHarnessClock({ startMs: 1_000 });
+  let observed = 0;
+  let fetches = 0;
+  const observedService = createRoomService(
+    {
+      idFromName: () => ({}),
+      get: () => ({
+        fetch: async () => {
+          fetches += 1;
+          return Response.json({ authority: true });
+        },
+      }),
+    },
+    {
+      authorityTimeoutMs: 200,
+      authorityCacheTtlMs: 2_500,
+      now: clock.now,
+      timers,
+      observeAuthority: async (work) => {
+        observed += 1;
+        return work();
+      },
+    }
+  );
+  expect(await observedService.hasAuthority('space:traced')).toBe(true);
+  expect(await observedService.hasAuthority('space:traced')).toBe(true);
+  expect(observed).toBe(1);
+  expect(fetches).toBe(1);
 });
 
 function createIndexFixture() {

@@ -189,9 +189,11 @@ Then('{actor} is told the game is over', async (w, actor: string) => {
   expect((await sees(w, actor)).screen.error).toBe('finished');
 });
 Then(
-  '{actor} is told shooting begins once the game starts',
+  '{actor} is told shooting begins once every fleet is ready',
   async (w, actor: string) => {
-    expect((await sees(w, actor)).screen.error).toBe('not started');
+    expect((await sees(w, actor)).screen.error).toBe(
+      'every side chooses a setup first'
+    );
   }
 );
 Then('the Battleship boards and turn are unchanged', async (w) => {

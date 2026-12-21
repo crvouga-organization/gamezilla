@@ -61,6 +61,7 @@ export const connectFourRules: GameRules = {
       : 'rotation';
   },
   recognizes(position) {
+    if (!position.startsWith('c4:')) return false;
     try {
       decodeConnectFour(position);
       return true;

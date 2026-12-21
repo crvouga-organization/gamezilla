@@ -5,6 +5,7 @@ import type { Library, Manifest } from '@pkgs/experience-harness-ts/contracts';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Badge, Choice, clock, media, Switcher } from './controls';
+import { CostReport } from './cost-report';
 import { Changes, Coverage } from './coverage';
 import { Guide } from './guide';
 import { linkedRecording, linkView } from './links';
@@ -19,6 +20,7 @@ const views: Record<string, string> = {
   coverage: 'Coverage',
   compare: 'Compare',
   notes: 'Feedback',
+  cost: 'Cost & SLOs',
 };
 function facets(m: Manifest) {
   const s = m.scenario;
@@ -36,14 +38,14 @@ function facets(m: Manifest) {
   };
 }
 type Props = { lib: Library; refresh: () => void };
+function initialView() {
+  if (location.hash === '#screens') return 'screens';
+  if (location.hash === '#compare') return 'compare';
+  if (location.hash === '#cost') return 'cost';
+  return 'library';
+}
 function useDashboard({ lib, refresh }: Props) {
-  const [view, setView] = useState(
-    location.hash === '#screens'
-      ? 'screens'
-      : location.hash === '#compare'
-        ? 'compare'
-        : 'library'
-  );
+  const [view, setView] = useState(initialView);
   const [query, setQuery] = useState('');
   const [filters, filter] = useState<Record<string, string>>({});
   const [selection, choose] = useState<{
@@ -292,6 +294,7 @@ function Dashboard(props: Props) {
 
 function Browse(state: DashboardState) {
   if (state.view === 'screens') return <Screens {...state} />;
+  if (state.view === 'cost') return <CostReport />;
   return <Walkthroughs {...state} />;
 }
 function Walkthroughs(state: DashboardState) {

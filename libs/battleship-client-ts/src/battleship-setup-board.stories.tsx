@@ -266,13 +266,13 @@ export const OnTheSetupScreen: Story = {
   },
 };
 
-/** Ships still to place on the setup screen: the game cannot start until the fleet is whole. */
+/** Ships still to place during play setup: the fleet cannot be confirmed until it is whole. */
 export const SetupScreenFleetIncomplete: Story = {
   args: { setup: 'fleet:carrier@a1h;battleship@a3v' },
   render: setupScreen,
   play: async ({ canvasElement }) => {
     await expect(
-      await within(canvasElement).findByTestId('game-session-start')
+      await within(canvasElement).findByTestId('game-session-setup-choose')
     ).toBeDisabled();
   },
 };

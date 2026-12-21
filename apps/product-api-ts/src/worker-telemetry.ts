@@ -79,6 +79,68 @@ type RoomTelemetryEnv = Pick<
   | 'PUBSUB_HUB'
 >;
 
+const PRODUCTION_TRACE_SAMPLE_RATIO = 0.001;
+
+export function traceSampleRatioForEnv(
+  env: Pick<ApiWorkerEnv, 'DEPLOYMENT_ENVIRONMENT'>
+): number {
+  return env.DEPLOYMENT_ENVIRONMENT?.trim() === 'production'
+    ? PRODUCTION_TRACE_SAMPLE_RATIO
+    : 1;
+}
+
+const METRIC_DATA_FIELDS = [
+  'sum',
+  'gauge',
+  'histogram',
+  'exponentialHistogram',
+  'summary',
+] as const;
+
+function readArrayField(
+  value: unknown,
+  field: string
+): readonly unknown[] | null {
+  if (typeof value !== 'object' || value === null || !(field in value)) {
+    return null;
+  }
+  const candidate: unknown = Reflect.get(value, field);
+  return Array.isArray(candidate) ? candidate : null;
+}
+
+function hasRecordDataPoints(metric: unknown): boolean {
+  if (typeof metric !== 'object' || metric === null) return false;
+  for (const field of METRIC_DATA_FIELDS) {
+    if (!(field in metric)) continue;
+    const points = readArrayField(Reflect.get(metric, field), 'dataPoints');
+    if (points !== null && points.length > 0) return true;
+  }
+  return false;
+}
+
+function hasScopeMetricPoints(scopeMetric: unknown): boolean {
+  const metrics = readArrayField(scopeMetric, 'metrics');
+  return metrics !== null && metrics.some(hasRecordDataPoints);
+}
+
+function hasResourceMetricPoints(resourceMetric: unknown): boolean {
+  const scopes = readArrayField(resourceMetric, 'scopeMetrics');
+  return scopes !== null && scopes.some(hasScopeMetricPoints);
+}
+
+function hasOtlpMetricPoints(payload: ArrayBuffer): boolean {
+  if (payload.byteLength === 0) return false;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(new TextDecoder().decode(payload));
+  } catch {
+    return true;
+  }
+  const resources = readArrayField(parsed, 'resourceMetrics');
+  if (resources === null) return true;
+  return resources.some(hasResourceMetricPoints);
+}
+
 export function ensureRoomTelemetry(
   env: RoomTelemetryEnv,
   createId: () => string,
@@ -118,6 +180,7 @@ function buildRoomTelemetry(
     serviceVersion: buildSha,
     environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
     buildSha,
+    traceSampleRatio: traceSampleRatioForEnv(env),
     ...(collectorUrl === undefined ? {} : { otlpUrl: collectorUrl }),
     ...(logsUrl === undefined ? {} : { logsUrl }),
     ...(aggregate !== undefined
@@ -231,6 +294,7 @@ function buildWorkerTelemetry(
     serviceVersion: buildSha,
     environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
     buildSha,
+    traceSampleRatio: traceSampleRatioForEnv(env),
     ...(collectorUrl === undefined ? {} : { otlpUrl: collectorUrl }),
     ...trailRecordOptions(env),
     ...(logsUrl === undefined ? {} : { logsUrl }),
@@ -311,15 +375,19 @@ export function telemetryEndpointOptions(env: ApiWorkerEnv) {
     ...(aggregate === undefined
       ? {}
       : {
-          ingestBrowserMetrics: (payload: ArrayBuffer) =>
-            sendMetricsAggregateRequest(
+          ingestBrowserMetrics: (payload: ArrayBuffer) => {
+            if (!hasOtlpMetricPoints(payload)) {
+              return Promise.resolve(new Response(null, { status: 204 }));
+            }
+            return sendMetricsAggregateRequest(
               (req) =>
                 aggregate
                   .get(aggregate.idFromName(METRICS_AGGREGATE_NAME))
                   .fetch(req),
               METRICS_INGEST_PATH,
               payload
-            ),
+            );
+          },
         }),
   };
 }
@@ -411,6 +479,18 @@ function buildScheduledMetrics(
       runs.add(1, { ...dimensions, 'app.outcome': outcome }),
     forceFlush,
   };
+}
+
+export function observeRoomAuthority<T>(work: () => Promise<T>): Promise<T> {
+  return withSpan(
+    'room.service.authority',
+    work,
+    {
+      [ATTR.CODE_FILE_PATH]: 'apps/product-api-ts/src/boot-dependencies.ts',
+      [ATTR.CODE_FUNCTION_NAME]: 'hasAuthority',
+    },
+    { kind: SpanKind.CLIENT }
+  );
 }
 
 export function traceBugReportRequest(

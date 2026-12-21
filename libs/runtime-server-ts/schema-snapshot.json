@@ -608,6 +608,7 @@
       ["chess_multiplayer_games", "red_id"],
       ["chess_multiplayer_games", "white_id"],
       ["chess_multiplayer_hands", "owner_id"],
+      ["chess_multiplayer_players", "game_id"],
       ["chess_multiplayer_setups", "owner_id"],
       ["chess_puzzle_interactions", "owner_id", "activity_order"],
       ["chess_puzzle_interactions", "owner_id", "puzzle_id"],

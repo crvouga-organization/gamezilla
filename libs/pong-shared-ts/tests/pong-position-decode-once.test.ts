@@ -16,6 +16,10 @@ test('one position is decoded once for every reader of the same tick', () => {
   });
   expect(pongPositionCodec.decode(next)).not.toBe(first);
   expect(pongPositionCodec.decode(next)?.countdown).toBe(start.countdown - 1);
+  const second = pongPositionCodec.decode(next);
+  expect(pongPositionCodec.decode(position)).toBe(first);
+  expect(pongPositionCodec.decode(next)).toBe(second);
+  expect(pongPositionCodec.decode(position)).toBe(first);
   expect(pongPositionCodec.decode('pong:not-a-position')).toBeNull();
-  expect(pongPositionCodec.decode(position)).toEqual(start);
+  expect(pongPositionCodec.decode(position)).toBe(first);
 });
