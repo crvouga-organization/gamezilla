@@ -10,6 +10,7 @@ import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { APP_AUTH_PROVIDER } from '@libs/runtime-server-ts/app-auth-provider';
 import { appSubServers } from '@libs/runtime-server-ts/app-sub-servers';
+import { productServerApp } from '@libs/runtime-server-ts/app-sub-servers-core';
 import { migrateHarnessPostgres } from '@libs/runtime-server-ts/migrate-harness-postgres';
 import { APP } from '@libs/runtime-shared-ts/app-subs';
 import { composeSubServers } from '@libs/sub-shared-ts/compose-server';
@@ -116,6 +117,43 @@ async function seedUser(db: SqlClient): Promise<void> {
     INSERT INTO chess_puzzle_profiles (id, created_at, updated_at, owner_id, rating, rating_deviation, volatility_micros, last_interaction_at, deleted_at)
     VALUES (${'pp-1'}, ${NOW_ISO}, ${NOW_ISO}, ${ACTOR_ID}, ${1525}, ${120}, ${60000}, ${NOW_ISO}, ${null})
   `);
+  await seedSpaceAndPuzzleContent(db);
+}
+
+async function seedSpaceAndPuzzleContent(db: SqlClient): Promise<void> {
+  await db.run(sql`
+    INSERT INTO spaces (id, created_at, updated_at, title, host_id, host_account_id, host_member_id, visibility, deleted_at)
+    VALUES (${'space-coalesce-1'}, ${NOW_ISO}, ${NOW_ISO}, ${'Coalesce Space'}, ${SIGNED_IN_ID}, ${SIGNED_IN_ID}, ${SIGNED_IN_ID}, ${'private'}, ${null})
+  `);
+  await db.run(sql`
+    INSERT INTO spaces_users (id, created_at, updated_at, space_id, user_id, joined, deleted_at)
+    VALUES (${`space-coalesce-1:${SIGNED_IN_ID}`}, ${NOW_ISO}, ${NOW_ISO}, ${'space-coalesce-1'}, ${SIGNED_IN_ID}, ${true}, ${null})
+  `);
+  await db.run(sql`
+    INSERT INTO puzzle_content_documents (id, created_at, updated_at, owner_id, game_id, kind, working_draft_id, published_revision_id, publication_count, status, deleted_at)
+    VALUES (${'doc-c-1'}, ${NOW_ISO}, ${NOW_ISO}, ${ACTOR_ID}, ${'numberlink'}, ${'puzzle'}, ${'draft-c-1'}, ${'rev-c-1'}, ${1}, ${'published'}, ${null})
+  `);
+  await db.run(sql`
+    INSERT INTO puzzle_content_drafts (id, created_at, updated_at, document_id, owner_id, parent_id, title, description, difficulty, definition, conflicted, validation_status, validation_issues, validation_solution, deleted_at)
+    VALUES (${'draft-c-1'}, ${NOW_ISO}, ${NOW_ISO}, ${'doc-c-1'}, ${ACTOR_ID}, ${null}, ${'Draft 1'}, ${''}, ${'easy'}, ${'{}'}, ${false}, ${'valid'}, ${'[]'}, ${'{}'}, ${null})
+  `);
+  await db.run(sql`
+    INSERT INTO puzzle_content_revisions (id, created_at, updated_at, document_id, owner_id, game_id, kind, edition, title, description, difficulty, definition, rules_version, deleted_at)
+    VALUES (${'rev-c-1'}, ${NOW_ISO}, ${NOW_ISO}, ${'doc-c-1'}, ${ACTOR_ID}, ${'numberlink'}, ${'puzzle'}, ${1}, ${'Rev 1'}, ${''}, ${'easy'}, ${'{}'}, ${1}, ${null}),
+           (${'bundled:numberlink:pack-1:1'}, ${NOW_ISO}, ${NOW_ISO}, ${'bundled:numberlink:pack-1'}, ${'bundled'}, ${'numberlink'}, ${'pack'}, ${1}, ${'Pack 1'}, ${''}, ${'easy'}, ${'{"items":[]}'}, ${1}, ${null})
+  `);
+  await db.run(sql`
+    INSERT INTO puzzle_content_publications (id, created_at, updated_at, owner_id, game_id, kind, published_revision_id, publication_count, status, published_at, deleted_at)
+    VALUES (${'doc-c-1'}, ${NOW_ISO}, ${NOW_ISO}, ${ACTOR_ID}, ${'numberlink'}, ${'puzzle'}, ${'rev-c-1'}, ${1}, ${'published'}, ${NOW_ISO}, ${null})
+  `);
+  await db.run(sql`
+    INSERT INTO puzzle_content_attempts (id, created_at, updated_at, owner_id, puzzle_id, source_id, game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version, deleted_at)
+    VALUES (${'att-c-1'}, ${NOW_ISO}, ${NOW_ISO}, ${ACTOR_ID}, ${'doc-c-1'}, ${'rev-c-1'}, ${'numberlink'}, ${'ordinary'}, ${'bundled:numberlink:pack-1:1'}, ${'pos-c-1'}, ${1}, ${1}, ${null})
+  `);
+  await db.run(sql`
+    INSERT INTO puzzle_content_positions (id, created_at, updated_at, owner_id, attempt_id, parent_id, history, conflicted, deleted_at)
+    VALUES (${'pos-c-1'}, ${NOW_ISO}, ${NOW_ISO}, ${ACTOR_ID}, ${'att-c-1'}, ${null}, ${'{}'}, ${false}, ${null})
+  `);
 }
 
 type QueryMetrics = {
@@ -182,7 +220,7 @@ async function bootServer(metrics: QueryMetrics) {
     fetch: () => Promise.reject(new Error('no network in this test')),
   };
   return createServer(env, {
-    app: APP,
+    app: productServerApp(APP),
     servers: composeSubServers(
       appSubServers({ billing: null, rooms: noRooms })
     ),
@@ -253,11 +291,14 @@ const EXTENDED_QUERIES = [
   { name: 'userProfileView', params: { userId: ACTOR_ID } },
   { name: 'userActivityFeed', params: { userId: ACTOR_ID } },
   { name: 'recommendedFriends', params: {} },
-  { name: 'puzzleContentPlatformPacks', params: { afterId: '' } },
-  { name: 'puzzleContentPublished', params: { afterId: '' } },
-  { name: 'puzzleContentOwned', params: { afterId: '' } },
-  { name: 'puzzleContentAttemptsOwned', params: { afterId: '' } },
-  { name: 'puzzleContentPackProgress', params: { afterId: '' } },
+  { name: 'puzzleContentPlatformPacks', params: { gameId: 'numberlink' } },
+  { name: 'puzzleContentPublished', params: { gameId: 'numberlink' } },
+  { name: 'puzzleContentOwned', params: { gameId: 'numberlink', afterId: '' } },
+  {
+    name: 'puzzleContentAttemptsOwned',
+    params: { gameId: 'numberlink' },
+  },
+  { name: 'puzzleContentPackProgress', params: { gameId: 'numberlink' } },
 ] as const;
 
 await migrateAndSeed();
@@ -297,6 +338,9 @@ test('startup POST /api/query coalesces Postgres reads into two database waves w
   metrics.waves = 0;
   const extended = await postQuery(server, EXTENDED_QUERIES);
   expect(extended.responses).toHaveLength(EXTENDED_QUERIES.length);
+  expect(
+    extended.responses.slice(-5).every((entry) => entry['status'] === 'ok')
+  ).toBe(true);
   expect(metrics.waves).toBeLessThanOrEqual(2);
   expect(metrics.statements.length).toBeLessThanOrEqual(7);
 });
@@ -369,6 +413,20 @@ test('signed-in POST /api/query coalesces Wave-1 auth/prefetch and serves social
   expect(contentWarm.statuses).toEqual(['ok', 'ok']);
   expect(contentWarm.waves).toBe(1);
   expect(contentWarm.statements).toHaveLength(1);
+
+  const spaceBatch = [
+    ...STARTUP_QUERIES,
+    { name: 'spaceByLink', params: { spaceId: 'space-coalesce-1' } },
+    { name: 'chessMultiplayerSpace', params: { spaceId: 'space-coalesce-1' } },
+  ] as const;
+  const spaceLoaded = await measureSignedInBatch(server, metrics, spaceBatch);
+  expect(spaceLoaded.statuses.slice(-2)).toEqual(['ok', 'ok']);
+  expect(spaceLoaded.waves).toBeLessThanOrEqual(2);
+
+  const deniedSpace = await postQuery(server, [
+    { name: 'chessMultiplayerSpace', params: { spaceId: 'space-coalesce-1' } },
+  ]);
+  expect(deniedSpace.responses[0]?.['status']).toBe('denied');
 });
 
 test('cold boot POST /api/query shares materialized client_config without rereading it', async () => {

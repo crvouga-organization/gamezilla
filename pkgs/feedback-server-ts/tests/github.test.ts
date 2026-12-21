@@ -46,9 +46,14 @@ function serviceClock(clock: Clock) {
 function intake(
   http: HttpClient,
   clock: Clock,
-  options: { readonly repository?: string; readonly environment?: string } = {}
+  options: {
+    readonly repository?: string;
+    readonly environment?: string;
+    readonly requestScope?: object;
+  } = {}
 ) {
   return createBugReportHttpApp({
+    requestScope: options.requestScope ?? {},
     store: {
       records: new GitHubBugReportRecords({
         http,
@@ -159,6 +164,36 @@ async function backend(repository = 'team/app') {
     health: () => app(new Request(`${ORIGIN}${BUG_REPORT_PATH}/health`)),
   };
 }
+
+test('duplicate and daily limit checks share one GitHub listing per submission', async () => {
+  const { clock, http, openBugReports } = await backend();
+  const listings: string[] = [];
+  const app = intake(
+    {
+      fetch(input, init) {
+        if (init?.method !== 'POST') listings.push(String(input));
+        return http.fetch(input, init);
+      },
+    },
+    clock
+  );
+  const send = sendFor(app, clock);
+  expect((await send()).status).toBe(201);
+  expect(listings).toHaveLength(1);
+  expect((await send()).status).toBe(200);
+  expect(listings).toHaveLength(2);
+  expect(await openBugReports()).toHaveLength(1);
+});
+
+test('a failed GitHub listing is retried on the next submission', async () => {
+  const { gitHub, send, openBugReports } = await backend();
+  gitHub.faults.add({ id: 'outage', method: 'GET', status: 503 });
+  expect((await send()).status).toBe(503);
+  gitHub.faults.remove('outage');
+  expect(await openBugReports()).toHaveLength(0);
+  expect((await send()).status).toBe(201);
+  expect(await openBugReports()).toHaveLength(1);
+});
 
 test('a bug report sent to the intake is an open, labelled issue on GitHub', async () => {
   const { app, send, openBugReports } = await backend();
@@ -363,4 +398,66 @@ test('end-to-end intake with category, multi-pin annotations, and parallel scree
   expect(issue?.body).toContain('Theme `dark` · Platform `ios-capacitor`');
   expect(issue?.body).toContain('![Screenshot 1](');
   expect(issue?.body).toContain('![Screenshot 2](');
+});
+
+test('overlapping independent submissions never reuse another submission’s listing', async () => {
+  const { clock, http } = await backend();
+  let reads = 0;
+  const app = intake(
+    {
+      fetch(input, init) {
+        if (init?.method !== 'POST') reads++;
+        return http.fetch(input, init);
+      },
+    },
+    clock
+  );
+  const send = sendFor(app, clock);
+  const results = await Promise.all([send(1), send(2)]);
+  expect(results.map((r) => r.status)).toEqual([201, 201]);
+  expect(reads).toBe(2);
+});
+
+test('worker requests retry pending reports without borrowing another request’s I/O', async () => {
+  const { clock, http, openBugReports } = await backend();
+  const requestScope = {};
+  const send = () => sendFor(intake(http, clock, { requestScope }), clock);
+  const results = await Promise.all([
+    send()(1),
+    send()(1),
+    send()(1, { reporterId: BOB }),
+  ]);
+  expect(results.map((r) => r.status)).toEqual([201, 503, 503]);
+  expect((await send()(1)).status).toBe(200);
+  expect((await send()(1, { reporterId: BOB })).status).toBe(409);
+  expect(await openBugReports()).toHaveLength(1);
+});
+
+test('a delayed read cannot create a second issue after a worker claim expires', async () => {
+  const { clock, http, openBugReports } = await backend();
+  const requestScope = {};
+  const started = Promise.withResolvers<void>();
+  const resume = Promise.withResolvers<void>();
+  const delayed = intake(
+    {
+      async fetch(input, init) {
+        const response = await http.fetch(input, init);
+        if (init?.method !== 'POST') {
+          started.resolve();
+          await resume.promise;
+        }
+        return response;
+      },
+    },
+    clock,
+    { requestScope }
+  );
+  const original = sendFor(delayed, clock)();
+  await started.promise;
+  clock.advance(301_000);
+  const retry = await sendFor(intake(http, clock, { requestScope }), clock)();
+  resume.resolve();
+  expect(retry.status).toBe(201);
+  expect((await original).status).toBe(503);
+  expect(await openBugReports()).toHaveLength(1);
 });
