@@ -16,7 +16,7 @@ import {
   packProgressBundleSql,
   splitCombinedAttemptRows,
   unfinishedPackAttemptsBundleSql,
-} from './attempt-bundle-sql';
+} from './attempt-activity';
 import { bundledIdPattern } from './bundled-content';
 import { CONTENT_PAGE_SIZE, contentIds } from './content-query-scope';
 import { contentId } from './content-types';
