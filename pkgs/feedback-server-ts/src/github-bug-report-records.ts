@@ -122,9 +122,22 @@ export class GitHubBugReportRecords implements BugReportRecords {
     );
   }
 
-  async find(id: string): Promise<ReceivedBugReport | null> {
+  readForSubmission(): Pick<BugReportRecords, 'find' | 'countOnDay'> {
+    let pending: Promise<readonly Issue[]> | undefined;
+    const firstPage = () => (pending ??= this.newest(1));
+    return {
+      find: (id) => this.find(id, firstPage),
+      countOnDay: (day, reporterId) =>
+        this.countOnDay(day, reporterId, firstPage),
+    };
+  }
+
+  async find(
+    id: string,
+    firstPage: () => Promise<readonly Issue[]> = () => this.newest(1)
+  ): Promise<ReceivedBugReport | null> {
     if (!BUG_REPORT_ID.test(id)) return null;
-    const newest = await this.newest(1);
+    const newest = await firstPage();
     const found = newest.map((issue) => received(issue, id)).find(Boolean);
     if (found) return found;
     if (newest.length < PAGE) return null;
@@ -149,11 +162,15 @@ export class GitHubBugReportRecords implements BugReportRecords {
     }
   }
 
-  async countOnDay(day: string, reporterId: string): Promise<DailyBugReports> {
+  async countOnDay(
+    day: string,
+    reporterId: string,
+    firstPage: () => Promise<readonly Issue[]> = () => this.newest(1)
+  ): Promise<DailyBugReports> {
     let fromDevice = 0;
     let total = 0;
     for (let page = 1; page <= MAX_PAGES; page++) {
-      const issues = await this.newest(page);
+      const issues = await (page === 1 ? firstPage() : this.newest(page));
       for (const issue of issues) {
         const created =
           typeof issue.created_at === 'string'
