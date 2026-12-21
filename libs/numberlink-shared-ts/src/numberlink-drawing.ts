@@ -21,7 +21,7 @@ import {
   sameCell,
 } from './numberlink-types';
 
-type DrawingOutcome = 'unchanged' | 'extended' | 'backtracked' | 'blocked';
+export type DrawingOutcome = 'unchanged' | 'extended' | 'backtracked' | 'blocked';
 
 export type DrawingMove = {
   readonly drawing: NumberlinkAction;

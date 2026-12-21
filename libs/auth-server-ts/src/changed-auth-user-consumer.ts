@@ -11,9 +11,9 @@ import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { ChangedAuthUserResync } from './changed-auth-user-resync';
 
-type ChangedAuthUser = { readonly externalId: string };
+export type ChangedAuthUser = { readonly externalId: string };
 
-const changedAuthUser = createMessageNamespace('auth')(
+export const changedAuthUser = createMessageNamespace('auth')(
   'changed-auth-user',
   (p): p is ChangedAuthUser =>
     isPlainRecord(p) && typeof p['externalId'] === 'string'
