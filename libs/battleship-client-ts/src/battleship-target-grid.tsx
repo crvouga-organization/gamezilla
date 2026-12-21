@@ -28,7 +28,14 @@ import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation
 import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  Show,
+  untrack,
+} from 'solid-js';
 
 function firedCells(cells: readonly Water[]) {
   return new Set(
@@ -315,6 +322,52 @@ export function createRoundSelection(
       : 'single';
   };
   return { round, spent, setSelected };
+}
+
+export function createShotQueue(
+  props: GameBoardProps,
+  battle: () => BattleshipPosition,
+  interactive: () => boolean,
+  onLockOn: (cell: string) => void
+) {
+  const cues = useGameCuePort();
+  const queueable = createMemo(
+    () =>
+      props.setup !== null &&
+      !isSalvo(battle().mode) &&
+      !interactive() &&
+      battle().winner === null &&
+      battle().turn !== requireTwoPlayerSide(props.orientation)
+  );
+  const [queued, setQueued] = createSignal<string | null>(null);
+  const fired = (cell: string): boolean =>
+    battle().shots[requireTwoPlayerSide(props.orientation)].some(
+      (shot) => shot.cell === cell
+    );
+  createEffect(
+    () => ({ live: interactive(), over: battle().winner !== null }),
+    ({ live, over }) =>
+      untrack(() => {
+        const next = queued();
+        if (over) setQueued(null);
+        if (!live || next === null) return;
+        setQueued(null);
+        if (!fired(next)) onLockOn(next);
+      })
+  );
+  return {
+    queueable,
+    queued: (): string | null => (queueable() ? queued() : null),
+    toggle: (cell: string): void => {
+      if (!queueable() || fired(cell)) return;
+      const next = queued() === cell ? null : cell;
+      setQueued(next);
+      cues.feel?.(next === null ? 'deselect' : 'select');
+    },
+    clear: (): void => {
+      setQueued(null);
+    },
+  };
 }
 
 export function createTactics(

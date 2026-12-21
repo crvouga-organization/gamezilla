@@ -158,9 +158,10 @@
   margin-block-start: 0;
 }
 .whole {
+  --whole-gap: var(--ui-space-1);
   display: flex;
   flex-direction: column;
-  gap: var(--ui-space-1);
+  gap: var(--whole-gap);
   width: 100%;
   --whole-board-room: 18rem;
   max-inline-size: min(
@@ -174,23 +175,37 @@
   display: flex;
   flex-direction: column;
   flex: none;
-  justify-content: center;
+  justify-content: flex-start;
   width: 100%;
+  block-size: var(--ui-space-8);
   min-block-size: var(--ui-space-8);
-  margin-block-start: calc(-1 * (var(--ui-space-8) + var(--ui-space-1)));
+  margin-block-start: calc(-1 * (var(--ui-space-8) + var(--whole-gap)));
   position: relative;
   z-index: 1;
   pointer-events: none;
 }
 .confirmationSlot > * {
   min-block-size: inherit;
+  justify-content: flex-start;
+  gap: var(--ui-space-hairline);
+  padding-block-start: var(--ui-space-1);
+  box-sizing: border-box;
 }
-.confirmationSlot:not([data-empty="true"]) {
+.confirmationSlot p {
+  margin: 0;
+  font-size: var(--ui-text-caption-size);
+  line-height: 1.25;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.confirmationSlot[data-active="true"] {
   background: var(--ui-color-background);
 }
 @media (max-width: 639px) {
   .whole {
-    gap: calc(var(--ui-space-1) / 2);
+    --whole-gap: calc(var(--ui-space-1) / 2);
+    gap: var(--whole-gap);
     max-inline-size: min(
       100%,
       var(

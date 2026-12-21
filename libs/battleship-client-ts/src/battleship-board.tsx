@@ -7,10 +7,7 @@ import {
   otherSide,
   readBattleshipPosition,
 } from '@libs/battleship-shared-ts/battleship-position';
-import {
-  hasPowers,
-  isSalvo,
-} from '@libs/battleship-shared-ts/battleship-rounds';
+import { hasPowers } from '@libs/battleship-shared-ts/battleship-rounds';
 import { clearedHaloForShots } from '@libs/battleship-shared-ts/position-helpers';
 import { t } from '@lingui/core/macro';
 import {
@@ -64,6 +61,7 @@ import {
   createRoundAim,
   createRoundSelection,
   createSalvoStaging,
+  createShotQueue,
   createTactics,
   markAim,
   markSalvo,
@@ -139,35 +137,33 @@ function createLockCountdown(deadline: () => number | null) {
     (left, now) => (left > 0 ? now + LOCK_ON_TICK_MS : null)
   );
 }
-
 function createLockState(props: GameBoardProps) {
-  const position = createMemo(() => props.position);
-  const syncKey = createMemo(() => props.syncKey);
   return createSignal<{
     readonly cell: string;
     readonly deadline: number;
   } | null>(() => {
-    position();
-    syncKey();
+    void props.position;
+    void props.syncKey;
     return null;
   });
 }
-
 function createCountdownTimer(timers: ReturnType<typeof useTimers>) {
   let handle: unknown = null;
   const stop = (): void => {
     if (handle !== null) timers.clearTimeout(handle);
     handle = null;
   };
-  const start = (delayMs: number, onFire: () => void): void => {
-    stop();
-    handle = timers.setTimeout(() => {
-      handle = null;
-      onFire();
-    }, delayMs);
-  };
   onCleanup(stop);
-  return { stop, start };
+  return {
+    stop,
+    start: (delayMs: number, onFire: () => void): void => {
+      stop();
+      handle = timers.setTimeout(() => {
+        handle = null;
+        onFire();
+      }, delayMs);
+    },
+  };
 }
 
 function createLockOn(
@@ -224,52 +220,6 @@ function createLockOn(
   };
 }
 
-function createShotQueue(
-  props: GameBoardProps,
-  battle: () => PlayBattle,
-  interactive: () => boolean,
-  lock: ReturnType<typeof createLockOn>
-) {
-  const cues = useGameCuePort();
-  const queueable = createMemo(
-    () =>
-      props.setup !== null &&
-      !isSalvo(battle().mode) &&
-      !interactive() &&
-      battle().winner === null &&
-      battle().turn !== requireTwoPlayerSide(props.orientation)
-  );
-  const [queued, setQueued] = createSignal<string | null>(null);
-  const fired = (cell: string): boolean =>
-    battle().shots[requireTwoPlayerSide(props.orientation)].some(
-      (shot) => shot.cell === cell
-    );
-  createEffect(
-    () => ({ live: interactive(), over: battle().winner !== null }),
-    ({ live, over }) =>
-      untrack(() => {
-        const next = queued();
-        if (over) setQueued(null);
-        if (!live || next === null) return;
-        setQueued(null);
-        if (!fired(next)) lock.lockOn(next);
-      })
-  );
-  return {
-    queueable,
-    queued: (): string | null => (queueable() ? queued() : null),
-    toggle: (cell: string): void => {
-      if (!queueable() || fired(cell)) return;
-      const next = queued() === cell ? null : cell;
-      setQueued(next);
-      cues.feel?.(next === null ? 'deselect' : 'select');
-    },
-    clear: (): void => {
-      setQueued(null);
-    },
-  };
-}
-
 function targetingKey(props: GameBoardProps, interactive: boolean) {
   return [props.position, props.syncKey, props.orientation, interactive];
 }
@@ -292,7 +242,7 @@ function createPlayTargeting(
     () => interactive() && !salvo.active() && aim.aiming() === null,
     aim.fire
   );
-  const queue = createShotQueue(props, battle, interactive, lock);
+  const queue = createShotQueue(props, battle, interactive, lock.lockOn);
   const patterns = createRoundAim({
     enabled: () =>
       hasPowers(battle().mode) && !salvo.active() && !tactics.armed(),
@@ -391,27 +341,29 @@ function decorateAim(
       : base
   );
 }
-function createPlayGrids(
+function isLiveOpponentTurn(
+  props: GameBoardProps,
+  battle: PlayBattle,
+  interactive: boolean
+): boolean {
+  return (
+    props.setup !== null &&
+    !interactive &&
+    battle.winner === null &&
+    battle.turn !== requireTwoPlayerSide(props.orientation)
+  );
+}
+function createTargetGrids(
   props: BattleshipBoardProps,
   interactive: () => boolean,
   targeting: PlayTargeting,
   review: ReturnType<typeof useBattleReview>
 ) {
   const battle = review.position;
-  const fleet = createMemo(() =>
-    props.setup === null
-      ? (review.fleets()?.[requireTwoPlayerSide(props.orientation)] ?? null)
-      : parseFleet(props.setup, boardFor(battle().mode))
-  );
-  const viewer = () => (props.setup === null ? null : props.orientation);
-  const rival = () => otherSide(requireTwoPlayerSide(props.orientation));
-  const incoming = () => battle().shots[rival()];
-  const outgoing = () =>
-    battle().shots[requireTwoPlayerSide(props.orientation)];
-  const labels = createMemo(() =>
-    panelLabels(viewer(), props.orientation, props.seats)
-  );
-  const animate = shotAnimation.use();
+  const side = () => requireTwoPlayerSide(props.orientation);
+  const rival = () => otherSide(side());
+  const outgoing = () => battle().shots[side()];
+  const playback = shotAnimation.use();
   const enemy = createMemo(() => review.fleets()?.[rival()]);
   const targetShips = createMemo(() => {
     const ships = enemy();
@@ -422,7 +374,11 @@ function createPlayGrids(
   const targetRoster = createMemo(() =>
     enemyFleetRoster(outgoing(), battle().mode)
   );
-  const guide = useDensityGuide(battle, interactive);
+  const guide = useDensityGuide(
+    battle,
+    () => interactive() || isLiveOpponentTurn(props, battle(), interactive()),
+    side
+  );
   const targetCells = createMemo(() =>
     shotGridCells({
       shots: outgoing(),
@@ -437,16 +393,35 @@ function createPlayGrids(
   );
   const aimCells = useShotHistory(() => {
     const ships = enemy();
-    if (ships) return reviewFleetCells(ships, outgoing(), battle().mode);
-    return decorateAim(targeting, guide, targetCells(), battle().mode);
-  }, animate);
+    return ships
+      ? reviewFleetCells(ships, outgoing(), battle().mode)
+      : decorateAim(targeting, guide, targetCells(), battle().mode);
+  }, playback);
+  return { playback, targetShips, targetRoster, aimCells, guide };
+}
+function createPlayGrids(
+  props: BattleshipBoardProps,
+  interactive: () => boolean,
+  targeting: PlayTargeting,
+  review: ReturnType<typeof useBattleReview>
+) {
+  const battle = review.position;
+  const side = () => requireTwoPlayerSide(props.orientation);
+  const fleet = createMemo(() =>
+    props.setup === null
+      ? (review.fleets()?.[side()] ?? null)
+      : parseFleet(props.setup, boardFor(battle().mode))
+  );
+  const viewer = () => (props.setup === null ? null : props.orientation);
+  const incoming = () => battle().shots[otherSide(side())];
+  const labels = createMemo(() =>
+    panelLabels(viewer(), props.orientation, props.seats)
+  );
+  const target = createTargetGrids(props, interactive, targeting, review);
   return {
-    ...createOwnGrids(fleet, incoming, animate, battle),
+    ...createOwnGrids(fleet, incoming, target.playback, battle),
     labels,
-    targetShips,
-    targetRoster,
-    aimCells,
-    guide,
+    ...target,
   };
 }
 
@@ -468,6 +443,8 @@ function createBattlePresentation(
 function playBoard(props: BattleshipBoardProps): JSX.Element {
   const battle = createMemo(() => playBattle(props.position));
   const interactive = () => props.interactive && battle().winner === null;
+  const liveOpponentTurn = () =>
+    isLiveOpponentTurn(props, battle(), interactive());
   const targeting = createPlayTargeting(props, battle, interactive);
   const review = useBattleReview(battle);
   const grids = createPlayGrids(props, interactive, targeting, review);
@@ -475,17 +452,17 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
   return (
     <FleetEncounter
       review={
-        <Show when={!interactive() && battle().actions.length > 0}>
+        <Show
+          when={
+            !interactive() && !liveOpponentTurn() && battle().actions.length > 0
+          }
+        >
           {review.controls()}
           <ShotReview battle={battle()} testId={props.testId} />
         </Show>
       }
-      guide={
-        <>
-          {targeting.controls()}
-          {grids.guide.controls()}
-        </>
-      }
+      density={grids.guide.controls}
+      guide={targeting.controls()}
       preferences={preferences()}
       interactive={interactive()}
       won={battle().winner === props.orientation}
