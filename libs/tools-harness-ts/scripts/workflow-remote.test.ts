@@ -405,7 +405,10 @@ test('the former cache credential exception and ten-minute release budget are re
   for (const seconds of [301, legacyReleaseBudget]) {
     const changed = budgets
       .replace('"release": 300', '"release": ' + String(seconds))
-      .replace('"ceilingSeconds": 300', '"ceilingSeconds": ' + String(seconds));
+      .replace(
+        /("release": \{[\s\S]*?"ceilingSeconds": )300/,
+        '$1' + String(seconds)
+      );
     const issues = governanceInvariantViolations({ [path]: changed });
     expect(issues).toContain(path + ' mandatedMaxSeconds.release exceeds 300');
     expect(issues).toContain(

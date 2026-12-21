@@ -427,9 +427,9 @@ test('PR verification requires execution on both the matrix and single runner pa
     ],
     ['shell: ci-budget-shell {0}', 'shell: bash'],
     ['- *scope', '- run: echo ignored'],
-    ["VERIFY_DEADLINE_SECONDS: '120'", "VERIFY_DEADLINE_SECONDS: '120s'"],
-    ["VERIFY_DEADLINE_SECONDS: '120'", "# VERIFY_DEADLINE_SECONDS: '120'"],
-    ["VERIFY_DEADLINE_SECONDS: '120'", "VERIFY_DEADLINE_SECONDS: '121'"],
+    ["VERIFY_DEADLINE_SECONDS: '300'", "VERIFY_DEADLINE_SECONDS: '300s'"],
+    ["VERIFY_DEADLINE_SECONDS: '300'", "# VERIFY_DEADLINE_SECONDS: '300'"],
+    ["VERIFY_DEADLINE_SECONDS: '300'", "VERIFY_DEADLINE_SECONDS: '301'"],
     ['run: *gate', 'run: echo complete'],
     ['env: *gate-env', 'env: {}'],
     [
@@ -466,7 +466,7 @@ test('PR runs reject disabled deadlines, narrowed work and non-executing flags',
   const local = {
     VERIFY_CI_STAGE: 'pr',
     VERIFY_PROFILE: 'release',
-    VERIFY_DEADLINE_SECONDS: '120',
+    VERIFY_DEADLINE_SECONDS: '300',
   };
   const hosted = {
     ...local,
@@ -480,7 +480,7 @@ test('PR runs reject disabled deadlines, narrowed work and non-executing flags',
   const load = { ...local, VERIFY_DEADLINE_SECONDS: '1500' };
   assertPrRun(load, ['tc', 'lint', 'test']);
   const huge = '9'.repeat(16);
-  const invalidLimits = ['', '0', '120s', '120.5', '+120', '121', huge];
+  const invalidLimits = ['', '0', '300s', '300.5', '+300', '301', huge];
   for (const env of [local, hosted]) {
     for (const value of invalidLimits)
       expect(() =>

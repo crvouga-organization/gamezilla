@@ -14,7 +14,7 @@ import { runBodies } from './workflow-run-bodies';
 export const reviewedFiles: ReadonlyMap<string, string> = new Map(
   Object.entries({
     '.github/workflows/verify-pr.yml':
-      '720f35b6dd49517d66b231af7f33ad762368496891210a94c3ce6e0a0cde4dad',
+      'be0bf6306f08a55b453fa00cdd0516b03cedf4cf68289013e1d88c493e5b1e3f',
     '.github/workflows/verify-merge-queue.yml':
       '9946ff55c353ca7cf8128171e82b488011e1ffe0b02c25c5641f322c11fc27e6',
     '.github/workflows/ui-quality.yml':

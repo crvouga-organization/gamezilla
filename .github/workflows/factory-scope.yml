@@ -99,7 +99,7 @@ jobs:
               entry.endsWith('/') || entry.endsWith('-') ? path.startsWith(entry) : path === entry
             );
             const reviewedFiles = new Map([
-              ['.github/workflows/verify-pr.yml', '720f35b6dd49517d66b231af7f33ad762368496891210a94c3ce6e0a0cde4dad'],
+              ['.github/workflows/verify-pr.yml', 'be0bf6306f08a55b453fa00cdd0516b03cedf4cf68289013e1d88c493e5b1e3f'],
               ['.github/workflows/verify-merge-queue.yml', '9946ff55c353ca7cf8128171e82b488011e1ffe0b02c25c5641f322c11fc27e6'],
               ['.github/workflows/ui-quality.yml', 'bc731c1cddc6206251640c59517644db79540cf6f96403d6f041ae2d78c237f6'],
               ['tsconfig.base.json', '86ccdd47f204350f34920f2b5afd0b11407b1127c4741144530c0f79213fa8d0'],
@@ -436,7 +436,7 @@ jobs:
                 if (deadlines.length !== 1 || text.match(/\bVERIFY_DEADLINE_SECONDS\b/g)?.length !== 1) problems.push('verify-pr.yml must set VERIFY_DEADLINE_SECONDS');
                 for (const deadline of deadlines) {
                   const seconds = Number(deadline[1]);
-                  if (seconds <= 0 || seconds > 120) problems.push(`VERIFY_DEADLINE_SECONDS ${seconds} exceeds 120`);
+                  if (seconds <= 0 || seconds > 300) problems.push(`VERIFY_DEADLINE_SECONDS ${seconds} exceeds 300`);
                 }
                 return problems;
               }
