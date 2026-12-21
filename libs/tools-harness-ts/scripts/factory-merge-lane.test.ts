@@ -17,6 +17,7 @@ function ago(minutes: number): string {
 function pull(number: number, change: Partial<LanePull> = {}): LanePull {
   return {
     number,
+    id: `node-${number}`,
     title: `PR ${number}`,
     branch: `branch-${number}`,
     head: `head-${number}`,
@@ -86,6 +87,7 @@ test('each PR state is classified by what it is waiting for', () => {
   const state = (change: Partial<LanePull>) => laneState(pull(1, change), NOW);
   const old = { name: 'verify', result: null, startedAt: ago(30) };
   expect(state({ labels: ['do-not-merge'], draft: true })).toBe('held');
+  expect(state({ labels: ['Do-Not-Merge'] })).toBe('held');
   expect(state({ draft: true })).toBe('draft');
   expect(state({ mergeState: 'DIRTY' })).toBe('conflict');
   expect(state({ mergeable: 'CONFLICTING' })).toBe('conflict');
@@ -117,14 +119,36 @@ test('held and draft PRs do not use up the open PR limit', () => {
   expect(report.needsWorker.map(({ number }) => number)).toEqual([3]);
 });
 
-function fakeGitHub(reads: readonly (readonly LanePull[])[], refuse = false) {
+function fakeGitHub(
+  reads: readonly (readonly LanePull[])[],
+  refuse = false,
+  metadata: Record<number, Record<string, unknown>> = {},
+  pages: unknown = [[]]
+) {
   const actions: string[] = [];
   let read = 0;
   const gh: Gh = (args) => {
-    if (args[0] === 'api') {
+    if (args.includes('--paginate'))
+      return { ok: pages !== null, text: JSON.stringify(pages) };
+    if (args.some((arg) => arg.startsWith('query=query'))) {
       const pulls = reads[Math.min(read, reads.length - 1)];
       read += 1;
-      return { ok: true, text: JSON.stringify(pulls) };
+      return {
+        ok: true,
+        text: JSON.stringify(
+          pulls?.map((pull) => ({
+            ...pull,
+            labelCount: pull.labels.length,
+            checkCount: pull.checks.length,
+            body: '',
+            closingIssuesReferences: { totalCount: 0, nodes: [] },
+            autoMergeRequest: pull.armed
+              ? { commitHeadline: null, commitBody: null }
+              : null,
+            ...metadata[pull.number],
+          }))
+        ),
+      };
     }
     actions.push(args.join(' '));
     return { ok: !refuse, text: refuse ? 'refused' : '' };
@@ -144,30 +168,148 @@ test('one run merges the ready PR and starts the next turn at once', async () =>
   expect(report.updated).toBe(2);
   expect(actions).toEqual([
     'pr merge 1 --squash --match-head-commit head-1 --repo owner/repo',
-    'pr update-branch 2 --repo owner/repo',
+    'api --method PUT repos/owner/repo/pulls/2/update-branch -f expected_head_sha=head-2',
   ]);
 });
 
 test('a green PR without auto-merge is armed', async () => {
   const { io, actions } = fakeGitHub([[pull(1, { armed: false })]]);
   await runLane('owner/repo', io);
-  expect(actions[0]).toBe('pr merge 1 --auto --squash --repo owner/repo');
+  expect(actions[0]).toContain(
+    'enablePullRequestAutoMerge(input:{pullRequestId:$id,expectedHeadOid:$head,mergeMethod:SQUASH})'
+  );
+  expect(actions[0]).toContain('-f id=node-1 -f head=head-1');
+  expect(actions.join(' ')).not.toContain('pr merge');
 });
 
 test('a refused action is reported instead of claimed', async () => {
   const { io } = fakeGitHub([[pull(1)]], true);
   const report = await runLane('owner/repo', io);
   expect(report.updated).toBeNull();
-  expect(report.errors).toEqual(['gh pr update-branch 1: refused']);
+  expect(report.errors).toEqual([
+    'gh api --method PUT repos/owner/repo/pulls/1/update-branch -f expected_head_sha=head-1: refused',
+  ]);
 });
 
 test('a response in another shape stops the run before any action', async () => {
   const actions: string[] = [];
   const gh: Gh = (args) => {
     actions.push(args[0] ?? '');
-    return { ok: true, text: '[{"number":1}]' };
+    return { ok: true, text: '{"unexpected":[]}' };
   };
   const io = { gh, now: () => NOW, sleep: () => Promise.resolve() };
   await expect(runLane('owner/repo', io)).rejects.toThrow('unknown shape');
   expect(actions).toEqual(['api']);
+});
+
+const slo = { name: 'SLO-Failure' };
+function links(
+  labels: unknown[],
+  totalCount = labels.length,
+  nameWithOwner = 'owner/repo'
+) {
+  return {
+    totalCount: 1,
+    nodes: [
+      {
+        number: 7,
+        repository: { nameWithOwner },
+        labels: { totalCount, nodes: labels },
+      },
+    ],
+  };
+}
+
+test('incomplete metadata and unsafe closures exclude only the affected PR', async () => {
+  for (const change of [
+    { labelCount: 1 },
+    { checkCount: 2 },
+    { checkCount: null },
+    { labels: [null] },
+    { closingIssuesReferences: { totalCount: 1, nodes: [] } },
+    { closingIssuesReferences: links([], 1) },
+    { closingIssuesReferences: links([slo], 1, 'other/repo') },
+    { closingIssuesReferences: links([{ name: '' }]) },
+    { title: 'fixes #7' },
+    { body: 'RESOLVED: https://github.com/OWNER/Repo/issues/7' },
+    {
+      autoMergeRequest: {
+        commitHeadline: 'Close owner/repo#7',
+        commitBody: null,
+      },
+    },
+    { autoMergeRequest: { commitHeadline: null, commitBody: 'Fixed #7' } },
+    { autoMergeRequest: {} },
+    { body: 'fix #0' },
+  ]) {
+    const { io, actions } = fakeGitHub(
+      [[pull(1, { mergeState: 'CLEAN' }), pull(2)]],
+      false,
+      { 1: change },
+      [[], [slo]]
+    );
+    const report = await runLane('owner/repo', io);
+    expect(report.errors).toHaveLength(1);
+    expect(report.merged).toBeNull();
+    expect(report.updated).toBe(2);
+    expect(actions).toHaveLength(1);
+  }
+});
+
+test('local linked issues are checked once and foreign text and Refs are ignored', async () => {
+  const { io } = fakeGitHub(
+    [[pull(1)]],
+    false,
+    {
+      1: {
+        body: 'Refs #9. Fixes #7. Close foreign/project#8',
+        closingIssuesReferences: links([], 0, 'OWNER/Repo'),
+      },
+    },
+    null
+  );
+  expect((await runLane('owner/repo', io)).updated).toBe(1);
+});
+
+test('failed lookup and foreign link with the same number cannot authorize local closures', async () => {
+  for (const pages of [null, [], [[slo]]]) {
+    const { io, actions } = fakeGitHub(
+      [[pull(1, { armed: false }), pull(2)]],
+      false,
+      {
+        1: {
+          body: 'Closes #7',
+          closingIssuesReferences: links([], 0, 'foreign/repo'),
+        },
+      },
+      pages
+    );
+    expect((await runLane('owner/repo', io)).updated).toBe(2);
+    expect(actions).toHaveLength(1);
+  }
+});
+
+test('refusing to arm a changed head skips its update and preserves the next turn', async () => {
+  const { io, actions } = fakeGitHub([[pull(1, { armed: false }), pull(2)]]);
+  const gh: Gh = (args) =>
+    args.includes('head=head-1') ? { ok: false, text: 'stale' } : io.gh(args);
+  const report = await runLane('owner/repo', { ...io, gh });
+  expect(report.errors[0]).toContain('stale');
+  expect(report.updated).toBe(2);
+  expect(actions).toHaveLength(1);
+});
+
+test('excluded PRs remain visible for repair and count against the open limit', async () => {
+  const { io, actions } = fakeGitHub(
+    [[pull(1), pull(2, { labels: ['DO-NOT-MERGE'] })]],
+    false,
+    { 1: { labelCount: 101 } }
+  );
+  const report = await runLane('owner/repo', io);
+  expect(report.openCount).toBe(1);
+  expect(report.held).toEqual([2]);
+  expect(
+    report.needsWorker.map(({ number, state }) => [number, state])
+  ).toEqual([[1, 'blocked']]);
+  expect(actions).toEqual([]);
 });

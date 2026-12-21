@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -189,6 +190,12 @@ test('only the merge lane updates PRs that are behind main (regression: factory-
   if (config === null) return;
   const { managerPrompt } = config;
   expect(managerPrompt).toContain('scripts/factory-merge-lane.ts');
+  const digest = createHash('sha256')
+    .update(readFileSync(join(import.meta.dirname, 'factory-merge-lane.ts')))
+    .digest('hex');
+  expect(managerPrompt).toContain(
+    `echo "${digest}  $d/lane.ts" | shasum -a 256 -c - >/dev/null; bun "$d/lane.ts" "$REPO"`
+  );
   expect(managerPrompt).toContain(
     'run this fixed command exactly once per sweep'
   );

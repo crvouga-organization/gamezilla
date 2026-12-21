@@ -27,6 +27,8 @@ export type LaneCheck = {
 
 export type LanePull = {
   readonly number: number;
+  readonly id: string;
+  readonly excluded?: boolean;
   readonly title: string;
   readonly branch: string;
   readonly head: string;
@@ -108,25 +110,23 @@ export function turnsTaken(pull: LanePull, now: number): number {
   ).length;
 }
 
-function isHeadStale(pull: LanePull, now: number): boolean {
-  return headAge(pull, now) >= STALL_MS;
-}
-
 function ownerState(pull: LanePull): LaneState | null {
-  if (pull.labels.includes(HELD_LABEL)) return 'held';
+  if (pull.labels.some((label) => label.toLowerCase() === HELD_LABEL))
+    return 'held';
   if (pull.draft) return 'draft';
   const conflicting = pull.mergeable === 'CONFLICTING';
   return conflicting || pull.mergeState === 'DIRTY' ? 'conflict' : null;
 }
 
 function branchState(pull: LanePull): LaneState | null {
+  if (pull.excluded) return 'blocked';
   if (hasFailedCheck(pull)) return 'failed';
   if ([pull.mergeable, pull.mergeState].includes('UNKNOWN')) return 'unknown';
   return pull.mergeState === 'BEHIND' ? 'behind' : null;
 }
 
 function currentState(pull: LanePull, now: number): LaneState {
-  const stale = isHeadStale(pull, now);
+  const stale = headAge(pull, now) >= STALL_MS;
   if (pull.checks.length === 0 || hasRunningCheck(pull))
     return stale ? 'stalled' : 'running';
   if (READY.has(pull.mergeState)) return pull.armed ? 'ready' : 'unarmed';
@@ -192,23 +192,26 @@ export function laneReport(
 
 const QUERY = `query($owner:String!,$name:String!){repository(owner:$owner,name:$name){
 pullRequests(states:OPEN,baseRefName:"main",first:50,orderBy:{field:CREATED_AT,direction:ASC}){nodes{
-number title headRefName headRefOid isDraft mergeable mergeStateStatus autoMergeRequest{enabledAt}
-labels(first:30){nodes{name}}
+id number title body headRefName headRefOid isDraft mergeable mergeStateStatus autoMergeRequest{commitHeadline commitBody}
+closingIssuesReferences(first:50){totalCount nodes{number repository{nameWithOwner} labels(first:100){totalCount nodes{name}}}}
+labels(first:100){totalCount nodes{name}}
 history:commits(last:30){nodes{commit{committedDate messageHeadline}}}
-tip:commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){nodes{
+tip:commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){totalCount nodes{
 ... on CheckRun{name conclusion startedAt checkSuite{workflowRun{workflow{name}}}}
 ... on StatusContext{context state createdAt}}}}}}}
 }}}}`;
 
 const SHAPE = `[.data.repository.pullRequests.nodes[] | {
-number, title, branch: .headRefName, head: .headRefOid, draft: .isDraft,
+id, number, title, body, autoMergeRequest, closingIssuesReferences,
+labelCount: .labels.totalCount, checkCount: .tip.nodes[0].commit.statusCheckRollup.contexts.totalCount,
+branch: .headRefName, head: .headRefOid, draft: .isDraft,
 armed: (.autoMergeRequest != null), mergeable, mergeState: .mergeStateStatus,
-labels: [.labels.nodes[].name],
-commits: [.history.nodes[].commit | {at: .committedDate, headline: .messageHeadline}],
-checks: [.tip.nodes[0].commit.statusCheckRollup.contexts.nodes[]? | {
-name: (if .context then .context else "\\(.checkSuite.workflowRun.workflow.name // "")/\\(.name)" end),
+labels: (if (.labels.nodes | type) == "array" then [.labels.nodes[].name] else null end),
+commits: [.history.nodes[]?.commit | {at: .committedDate, headline: .messageHeadline}],
+checks: (.tip.nodes[0].commit.statusCheckRollup.contexts.nodes | if type == "array" then [.[] | {
+name: (if .context then .context elif .name then "\\(.checkSuite.workflowRun.workflow.name // "")/\\(.name)" else null end),
 result: (if .context then (if .state == "PENDING" or .state == "EXPECTED" then null else .state end) else .conclusion end),
-startedAt: (.startedAt // .createdAt // "")}]}]`;
+startedAt: (.startedAt // .createdAt // "")}] else null end)}]`;
 
 export type Gh = (args: readonly string[]) => {
   readonly ok: boolean;
@@ -216,7 +219,11 @@ export type Gh = (args: readonly string[]) => {
 };
 
 const runGh: Gh = (args) => {
-  const run = spawnSync('gh', args, { encoding: 'utf8', timeout: 60_000 });
+  const run = spawnSync('gh', args, {
+    encoding: 'utf8',
+    timeout: 60_000,
+    maxBuffer: 16 * 1024 * 1024,
+  });
   return {
     ok: run.status === 0,
     text:
@@ -258,9 +265,12 @@ function isCheck(value: unknown): boolean {
   );
 }
 
-function isLanePull(value: unknown): value is LanePull {
+function isLanePull(
+  value: unknown
+): value is LanePull & Record<string, unknown> {
   return (
     hasTypes(value, {
+      id: 'string',
       number: 'number',
       title: 'string',
       branch: 'string',
@@ -270,7 +280,10 @@ function isLanePull(value: unknown): value is LanePull {
       mergeable: 'string',
       mergeState: 'string',
     }) &&
-    isListOf(value['labels'], (label) => typeof label === 'string') &&
+    isListOf(
+      value['labels'],
+      (label) => typeof label === 'string' && label.length > 0
+    ) &&
     isListOf(value['checks'], isCheck) &&
     isListOf(value['commits'], (commit) =>
       hasTypes(commit, { at: 'string', headline: 'string' })
@@ -278,36 +291,164 @@ function isLanePull(value: unknown): value is LanePull {
   );
 }
 
-function parsePulls(text: string): readonly LanePull[] {
-  const value: unknown = JSON.parse(text);
-  if (!Array.isArray(value) || !value.every(isLanePull))
-    throw new Error('GitHub returned pull requests in an unknown shape.');
-  return value;
+function complete(connection: unknown): unknown[] {
+  if (
+    !isRecord(connection) ||
+    !Array.isArray(connection['nodes']) ||
+    connection['nodes'].length !== connection['totalCount']
+  )
+    throw new Error('Incomplete issue metadata');
+  return connection['nodes'];
 }
 
-function readPulls(repo: string, gh: Gh): readonly LanePull[] {
+function checkLabels(labels: unknown[]) {
+  for (const label of labels) {
+    if (!hasTypes(label, { name: 'string' }) || !label['name'])
+      throw new Error('Invalid issue label');
+    if (String(label['name']).toLowerCase() === 'slo-failure')
+      throw new Error('Closing an SLO incident');
+  }
+}
+
+function linkedIssues(connection: unknown, local: string) {
+  const checked = new Set<number>();
+  for (const issue of complete(connection)) {
+    if (!isRecord(issue) || !isRecord(issue['repository']))
+      throw new Error('Invalid issue');
+    const name = issue['repository']['nameWithOwner'];
+    const number = issue['number'];
+    if (
+      typeof name !== 'string' ||
+      !name ||
+      typeof number !== 'number' ||
+      !Number.isSafeInteger(number) ||
+      number < 1
+    )
+      throw new Error('Invalid issue');
+    checkLabels(complete(issue['labels']));
+    if (name.toLowerCase() === local) checked.add(number);
+  }
+  return checked;
+}
+
+function checkMessages(
+  messages: unknown[],
+  local: string,
+  checked: Set<number>,
+  gh: Gh
+) {
+  const targets = new Set<number>();
+  for (const message of messages) {
+    if (message === null) continue;
+    if (typeof message !== 'string') throw new Error('Missing squash metadata');
+    addTargets(message, local, checked, targets);
+  }
+  if (targets.size > 50) throw new Error('Too many closing references');
+  for (const id of targets) checkTarget(local, id, gh);
+}
+
+function addTargets(
+  message: string,
+  local: string,
+  checked: Set<number>,
+  targets: Set<number>
+) {
+  const directive =
+    /\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?):?\s+(?:(?:https?:\/\/github\.com\/)?([\w.-]+\/[\w.-]+))?(?:#|\/issues\/)(\d+)\b/gi;
+  for (const [, project, number] of message.matchAll(directive)) {
+    if (project && project.toLowerCase() !== local) continue;
+    const id = Number(number);
+    if (!Number.isSafeInteger(id) || id < 1)
+      throw new Error('Invalid closing reference');
+    if (!checked.has(id)) targets.add(id);
+  }
+}
+
+function checkTarget(local: string, id: number, gh: Gh) {
+  const read = gh([
+    'api',
+    '--paginate',
+    '--slurp',
+    `repos/${local}/issues/${id}/labels?per_page=100`,
+  ]);
+  if (!read.ok) throw new Error(`Cannot read labels for #${id}`);
+  const pages: unknown = JSON.parse(read.text);
+  if (!Array.isArray(pages) || !pages.length || !pages.every(Array.isArray))
+    throw new Error('Invalid label pages');
+  checkLabels(pages.flat());
+}
+
+function overrides(row: LanePull & Record<string, unknown>) {
+  const auto = row['autoMergeRequest'];
+  if (row.armed !== (auto !== null) || (auto !== null && !isRecord(auto)))
+    throw new Error('Invalid auto-merge metadata');
+  return auto ? [auto['commitHeadline'], auto['commitBody']] : [];
+}
+
+function validatePull(
+  row: Record<string, unknown>,
+  repo: string,
+  gh: Gh
+): LanePull {
+  if (
+    !isLanePull(row) ||
+    !row.id ||
+    !row.head ||
+    !Number.isSafeInteger(row.number) ||
+    row.number < 1 ||
+    row.labels.length !== row['labelCount'] ||
+    row.checks.length !== row['checkCount'] ||
+    typeof row['body'] !== 'string'
+  )
+    throw new Error('Incomplete PR metadata');
+  const local = repo.toLowerCase();
+  const checked = linkedIssues(row['closingIssuesReferences'], local);
+  checkMessages(
+    [row.title, row['body'], ...overrides(row)],
+    local,
+    checked,
+    gh
+  );
+  return row;
+}
+
+function parsePulls(text: string, repo: string, gh: Gh) {
+  const value: unknown = JSON.parse(text);
+  if (!Array.isArray(value))
+    throw new Error('GitHub returned pull requests in an unknown shape.');
+  const pulls: LanePull[] = [];
+  const errors: string[] = [];
+  for (const row of value) {
+    if (!isRecord(row) || typeof row['number'] !== 'number')
+      throw new Error('GitHub returned pull requests in an unknown shape.');
+    try {
+      pulls.push(validatePull(row, repo, gh));
+    } catch (error) {
+      if (isLanePull(row)) pulls.push({ ...row, excluded: true });
+      errors.push(`#${row['number']}: ${String(error)}`);
+    }
+  }
+  return { pulls, errors };
+}
+
+function readPulls(repo: string, gh: Gh) {
   const [owner, name] = repo.split('/');
+  const fields = [`query=${QUERY}`, `owner=${owner}`, `name=${name}`];
   const read = gh([
     'api',
     'graphql',
-    '-f',
-    `query=${QUERY}`,
-    '-f',
-    `owner=${owner}`,
-    '-f',
-    `name=${name}`,
+    ...fields.flatMap((field) => ['-f', field]),
     '--jq',
     SHAPE,
   ]);
   if (!read.ok) throw new Error(`Cannot read pull requests: ${read.text}`);
-  return parsePulls(read.text);
+  return parsePulls(read.text, repo, gh);
 }
 
 function readPlan(repo: string, io: LaneIo, merged: number | null) {
-  const pulls = readPulls(repo, io.gh).filter(
-    ({ number }) => number !== merged
-  );
-  return { pulls, plan: planLane(pulls, io.now()) };
+  const snapshot = readPulls(repo, io.gh);
+  const pulls = snapshot.pulls.filter(({ number }) => number !== merged);
+  return { errors: snapshot.errors, pulls, plan: planLane(pulls, io.now()) };
 }
 
 function isMoving(plan: LanePlan, merged: number | null): boolean {
@@ -325,15 +466,50 @@ async function readSettled(repo: string, io: LaneIo, merged: number | null) {
   return current;
 }
 
+const ENABLE = `mutation($id:ID!,$head:GitObjectID!){
+enablePullRequestAutoMerge(input:{pullRequestId:$id,expectedHeadOid:$head,mergeMethod:SQUASH}){
+pullRequest{number}}}`;
+
+function armBehind(
+  pulls: readonly LanePull[],
+  plan: LanePlan,
+  io: LaneIo,
+  act: (args: readonly string[]) => boolean
+) {
+  const refused = new Set<number>();
+  for (const pull of pulls) {
+    if (plan.states.get(pull.number) !== 'behind' || pull.armed) continue;
+    if (
+      !act([
+        'api',
+        'graphql',
+        '-f',
+        `query=${ENABLE}`,
+        '-f',
+        `id=${pull.id}`,
+        '-f',
+        `head=${pull.head}`,
+      ])
+    )
+      refused.add(pull.number);
+  }
+  return refused.size
+    ? planLane(
+        pulls.filter((pull) => !refused.has(pull.number)),
+        io.now()
+      ).update
+    : plan.update;
+}
+
 export async function runLane(repo: string, io: LaneIo) {
   const errors: string[] = [];
   const act = (args: readonly string[]): boolean => {
-    const done = io.gh([...args, '--repo', repo]);
+    const done = io.gh(args);
     if (!done.ok) errors.push(`gh ${args.join(' ')}: ${done.text.trim()}`);
     return done.ok;
   };
   let merged: number | null = null;
-  let { pulls, plan } = await readSettled(repo, io, null);
+  let { pulls, plan, errors: skipped } = await readSettled(repo, io, null);
   const ready = plan.merge;
   if (
     ready !== null &&
@@ -344,17 +520,25 @@ export async function runLane(repo: string, io: LaneIo) {
       '--squash',
       '--match-head-commit',
       ready.head,
+      '--repo',
+      repo,
     ])
   ) {
     merged = ready.number;
-    ({ pulls, plan } = await readSettled(repo, io, merged));
+    ({ pulls, plan, errors: skipped } = await readSettled(repo, io, merged));
   }
-  for (const pull of pulls)
-    if (plan.states.get(pull.number) === 'behind' && !pull.armed)
-      act(['pr', 'merge', String(pull.number), '--auto', '--squash']);
-  const next = plan.update;
+  errors.push(...skipped);
+  const next = armBehind(pulls, plan, io, act);
   const updated =
-    next !== null && act(['pr', 'update-branch', String(next.number)])
+    next &&
+    act([
+      'api',
+      '--method',
+      'PUT',
+      `repos/${repo}/pulls/${next.number}/update-branch`,
+      '-f',
+      `expected_head_sha=${next.head}`,
+    ])
       ? next.number
       : null;
   return {
