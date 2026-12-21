@@ -116,7 +116,7 @@ function isDocumentNavigate(request, path) {
   return (
     request.mode === 'navigate' &&
     request.destination === 'document' &&
-    !/^\/(api|sso-callback|play|local-chess|privacy|terms|delete-account|assets|sql-workers|\.well-known)(\/|$)/.test(
+    !/^\/(api|sso-callback|privacy|terms|delete-account|assets|sql-workers|\.well-known)(\/|$)/.test(
       path
     ) &&
     !path.includes('.')
