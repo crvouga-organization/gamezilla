@@ -1,4 +1,7 @@
-import { NO_GRANTS } from '@pkgs/room-root-shared-ts/room-server-types';
+import {
+  NO_GRANTS,
+  type RoomConnection,
+} from '@pkgs/room-root-shared-ts/room-server-types';
 import type { RoomServiceReceipt } from '@pkgs/room-root-shared-ts/room-service';
 import type {
   RoomActor,
@@ -68,6 +71,14 @@ export class RoomPresenceSync<S extends RoomState, Identity> {
     );
     this.key = change.key;
   }
+}
+
+export function authorityActorIds(
+  connections: ReadonlyMap<string, RoomConnection>
+): readonly string[] {
+  return [...connections.values()]
+    .filter((connection) => connection.view.mode === 'authority')
+    .map((connection) => connection.actor.id);
 }
 
 function noop(): void {}

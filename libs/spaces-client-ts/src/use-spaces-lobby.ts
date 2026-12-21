@@ -10,8 +10,9 @@ import {
 import type { SpacesLobbyStatus } from './spaces-lobby-view';
 import { useHostedSpaceCount } from './use-hosted-space-count';
 import { useJoinableLiveSpaceIds } from './use-joinable-live-space-ids';
+import { useOnlineSpaceIds } from './use-online-space-ids';
 import { useOpenSpaceSessionIds } from './use-open-space-session-ids';
-import { useSpaceCardData } from './use-space-card-data';
+import { type SpaceCardRead, useSpaceCardData } from './use-space-card-data';
 
 export type SpacesLobbyRead = {
   readonly status: Accessor<SpacesLobbyStatus>;
@@ -28,6 +29,49 @@ function sortCurrentSpacesFirst(
     const bOpen = openSet.has(b) ? 0 : 1;
     return aOpen - bOpen;
   });
+}
+
+function unjoinedCandidateSpaceIds(
+  cards: readonly Accessor<SpaceCardRead>[],
+  hostedIds: ReadonlySet<string>
+): readonly string[] {
+  return cards
+    .map((card) => card())
+    .filter(
+      (card) =>
+        !card.loading &&
+        !card.stopped &&
+        !card.active &&
+        !hostedIds.has(card.spaceId)
+    )
+    .map((card) => card.spaceId);
+}
+
+function visibleLobbySpaces(
+  cards: readonly Accessor<SpaceCardRead>[],
+  hostedIds: ReadonlySet<string>,
+  onlineIds: ReadonlySet<string>
+): readonly SpaceCardData[] {
+  return cards
+    .map((card) => card())
+    .filter((card) => {
+      if (card.loading || card.stopped) return false;
+      return (
+        hostedIds.has(card.spaceId) ||
+        card.active ||
+        onlineIds.has(card.spaceId)
+      );
+    })
+    .map((card) => {
+      const hostedByViewer = hostedIds.has(card.spaceId);
+      return {
+        ...card,
+        hostedByViewer,
+        canStop: hostedByViewer || card.canStop === true,
+        canRename: hostedByViewer || card.canRename === true,
+        canLeave: hostedByViewer ? false : card.canLeave === true,
+      };
+    });
 }
 
 export function useSpacesLobby(): SpacesLobbyRead {
@@ -47,8 +91,13 @@ export function useSpacesLobby(): SpacesLobbyRead {
     !hosted.isLoading() &&
     !joinable.isLoading() &&
     !open.isLoading();
-  const readyNow = (): boolean =>
+  const cardsReady = (): boolean =>
     baseReady() && !cards().some((card) => card().loading);
+  const unjoinedIds = createMemo(() =>
+    unjoinedCandidateSpaceIds(cards(), joinable.hostedIds())
+  );
+  const online = useOnlineSpaceIds(unjoinedIds, () => !cardsReady());
+  const readyNow = (): boolean => cardsReady() && !online.isLoading();
   createEffect(
     () => ({ ready: readyNow(), member: memberId() }),
     ({ ready, member }) => {
@@ -62,19 +111,7 @@ export function useSpacesLobby(): SpacesLobbyRead {
         : 'loading',
     hostedCount: hosted.count,
     spaces: createMemo(() =>
-      cards()
-        .map((card) => card())
-        .filter((card) => !card.loading && !card.stopped)
-        .map((card) => {
-          const hostedByViewer = joinable.hostedIds().has(card.spaceId);
-          return {
-            ...card,
-            hostedByViewer,
-            canStop: hostedByViewer || card.canStop === true,
-            canRename: hostedByViewer || card.canRename === true,
-            canLeave: hostedByViewer ? false : card.canLeave === true,
-          };
-        })
+      visibleLobbySpaces(cards(), joinable.hostedIds(), online.onlineIds())
     ),
   };
 }

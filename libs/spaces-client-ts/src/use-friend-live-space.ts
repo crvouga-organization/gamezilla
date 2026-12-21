@@ -2,6 +2,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { type Accessor, createMemo } from 'solid-js';
+import { useOnlineSpaceIds } from './use-online-space-ids';
 
 export type FriendLiveSpace = {
   readonly spaceId: string;
@@ -41,10 +42,13 @@ export function useFriendLiveSpace(
           )
         )
       ORDER BY created_at DESC, id ASC
-      LIMIT 1
     `;
   });
-  const row = createMemo(() => query.rows()[0] ?? null);
+  const candidateIds = createMemo(() => query.rows().map((entry) => entry.id));
+  const online = useOnlineSpaceIds(candidateIds, query.isLoading);
+  const row = createMemo(
+    () => query.rows().find((entry) => online.onlineIds().has(entry.id)) ?? null
+  );
   const spaceId = createMemo(() => row()?.id ?? null);
   const hosting = createMemo(() => {
     const current = row();
@@ -58,5 +62,6 @@ export function useFriendLiveSpace(
     const id = spaceId();
     return id === null ? null : { spaceId: id, hosting: hosting() };
   });
-  return { live, isLoading: query.isLoading };
+  const isLoading = createMemo(() => query.isLoading() || online.isLoading());
+  return { live, isLoading };
 }

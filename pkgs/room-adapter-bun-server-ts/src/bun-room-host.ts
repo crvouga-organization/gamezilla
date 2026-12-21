@@ -1,6 +1,10 @@
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
-import { handleRoomService } from '@pkgs/room-root-server-ts/handle-room-service';
+import {
+  handleRoomServiceBody,
+  isAuthorityServiceRequest,
+  parseRoomServiceRequest,
+} from '@pkgs/room-root-server-ts/handle-room-service';
 import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
 import { exceedsClientFrameLimit } from '@pkgs/room-root-shared-ts/bounds';
 import type { RoomServerConfig } from '@pkgs/room-root-shared-ts/room-server-types';
@@ -140,15 +144,24 @@ const WS_CLOSE = {
 type HostedSocket = { data: BunRoomSocketData; close: BunRoomCloseFn };
 
 function createService(
+  entries: ReadonlyMap<string, Entry>,
   entryFor: (topic: string, moduleName: string) => Entry | null,
   sockets: Map<string, HostedSocket>
 ): BunRoomHost['service'] {
   return async (topic, moduleName, request) => {
+    if (topic.length === 0) return new Response(null, { status: 400 });
+    const parsed = await parseRoomServiceRequest(request);
+    if (!parsed.ok) return parsed.response;
+    if (isAuthorityServiceRequest(parsed.body)) {
+      const existing = entries.get(entryKey(topic, moduleName));
+      return Response.json({
+        authority: existing !== undefined && existing.server.hasAuthority(),
+      });
+    }
     const entry = entryFor(topic, moduleName);
-    if (entry === null || topic.length === 0)
-      return new Response(null, { status: 400 });
+    if (entry === null) return new Response(null, { status: 400 });
     await entry.ready;
-    return handleRoomService(request, entry.server, {
+    return handleRoomServiceBody(parsed.body, entry.server, {
       identity: ROOM_SERVICE_IDENTITY,
       disconnect: (identity) => {
         for (const [id, socket] of sockets) {
@@ -351,7 +364,7 @@ export function createBunRoomHost(deps: BunRoomHostDeps): BunRoomHost {
         raw
       ),
     close: (data) => closeSocket(entries, sockets, data),
-    service: createService(entryFor, sockets),
+    service: createService(entries, entryFor, sockets),
     listTopics: () => [...entries.keys()],
     dispose: () => disposeHost(entries, sockets),
   };
