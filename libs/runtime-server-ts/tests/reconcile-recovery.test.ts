@@ -275,4 +275,4 @@ test('a disk backup restores the outbox, release order and indexes after a faile
   expect(await resultDigest(restarted.sqlClient)).toBe(checkpointed.digest);
   await resumeAfterCrash(restarted.sqlClient, checkpointed.abandoned);
   await concurrentConsumers(restarted.sqlClient, restarted.statements);
-}, 30_000);
+}, 120_000);

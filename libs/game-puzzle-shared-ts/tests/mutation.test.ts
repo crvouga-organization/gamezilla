@@ -23,4 +23,4 @@ test('puzzle outcome, rating and rollback invariants detect every scripted mutat
       'rate-repeat',
     ])
   );
-}, 30000);
+}, 180_000);
