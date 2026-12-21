@@ -1,6 +1,8 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { isCoalescedLocalWrite } from '@pkgs/sync-engine-shared-ts/coalesced-local-write';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import {
+  defineMutation,
+  isCoalescedLocalWrite,
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
 import {
   type MutationCtx,
   MutationError,

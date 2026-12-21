@@ -14,7 +14,7 @@ import { retrySqlBounded } from '@pkgs/sql-root-shared-ts/sql-batches';
 import {
   markCoalescedLocalWrite,
   unmarkCoalescedLocalWrite,
-} from '@pkgs/sync-engine-shared-ts/coalesced-local-write';
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type {
   Mutation,
   MutationEnv,

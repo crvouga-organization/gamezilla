@@ -18,7 +18,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   markCoalescedLocalWrite,
   unmarkCoalescedLocalWrite,
-} from '@pkgs/sync-engine-shared-ts/coalesced-local-write';
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import {
   createPredictedWriteSlot,

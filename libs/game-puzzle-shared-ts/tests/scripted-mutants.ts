@@ -4,8 +4,6 @@ import {
 } from '@pkgs/property-shared-ts/mutation-runner';
 
 const rating = 'libs/game-puzzle-shared-ts/src/rate-puzzle-attempt-mutation.ts';
-const ratingWrites =
-  'libs/game-puzzle-shared-ts/src/rate-puzzle-attempt-writes.ts';
 const race = 'tests/puzzle-rating-race.test.ts';
 const score = 'tests/rate-puzzle-attempt.test.ts';
 const mutants: readonly Mutant[] = [
@@ -19,7 +17,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'reuse-key-across-puzzles',
-    file: ratingWrites,
+    file: rating,
     test: race,
     evidence: /\(fail\) a losing attempt key/,
     find: 'first?.puzzle_id !== args.puzzleId',
@@ -27,7 +25,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'overwrite-attempt-outcome',
-    file: ratingWrites,
+    file: rating,
     test: race,
     evidence: /\(fail\) a losing attempt key/,
     find: 'first.kind !== args.outcome',
@@ -35,7 +33,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'double-rate-replay',
-    file: ratingWrites,
+    file: rating,
     test: race,
     evidence: /\(fail\) a duplicate solve paused/,
     find: 'if (!inserted) return false;',
@@ -43,7 +41,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'accept-lost-profile-insert',
-    file: ratingWrites,
+    file: rating,
     test: race,
     evidence: /\(fail\) concurrent first ratings/,
     find: 'if (inserted.changes !== 1)',
@@ -51,7 +49,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'overwrite-stale-rating',
-    file: ratingWrites,
+    file: rating,
     test: race,
     evidence: /\(fail\) a stale rating/,
     find: 'AND rating = ${next.before.rating}',
@@ -59,7 +57,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'overwrite-stale-deviation',
-    file: ratingWrites,
+    file: rating,
     test: race,
     evidence: /\(fail\) a stale rating/,
     find: 'AND rating_deviation = ${next.before.ratingDeviation}',
@@ -67,7 +65,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'overwrite-stale-volatility',
-    file: ratingWrites,
+    file: rating,
     test: race,
     evidence: /\(fail\) a stale rating/,
     find: 'AND volatility_micros = ${next.before.volatilityMicros}',
@@ -99,7 +97,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'use-claimed-strength',
-    file: ratingWrites,
+    file: rating,
     test: score,
     evidence: /\(fail\) .* > a solved attempt that claims/,
     find: 'puzzleRating: catalogue.rating,',
@@ -107,7 +105,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'use-claimed-deviation',
-    file: ratingWrites,
+    file: rating,
     test: score,
     evidence: /\(fail\) .* > a solved attempt that claims/,
     find: 'puzzleRatingDeviation: catalogue.ratingDeviation,',

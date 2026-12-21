@@ -1,8 +1,10 @@
 import { storedText } from '@libs/moderation-shared-ts/user-written';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { isCoalescedLocalWrite } from '@pkgs/sync-engine-shared-ts/coalesced-local-write';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import {
+  defineMutation,
+  isCoalescedLocalWrite,
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
 import {
   type MutationDb,
   MutationError,
