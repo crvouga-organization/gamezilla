@@ -150,6 +150,7 @@ function trackSaveWaves(inner: SqlClient, meter: WaveMeter): SqlClient {
 
 const noopRooms: Parameters<typeof appSubServers>[0]['rooms'] = {
   read: async () => ({}),
+  hasAuthority: async () => false,
   setAvailability: async () => undefined,
   send: async () => ({ ok: true as const, state: {} }),
   disconnect: async () => undefined,
