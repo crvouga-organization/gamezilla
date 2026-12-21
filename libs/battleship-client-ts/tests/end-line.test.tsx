@@ -93,6 +93,19 @@ test('closing the replay restores the last shot and keeps the comparison availab
   expect(view.queryByRole('button', { name: 'First shot' })).toBeNull();
   fireEvent.click(button('Replay moves'));
   expect(button('Close replay').getAttribute('aria-expanded')).toBe('true');
+  const reviewShots = button('Review shots');
+  for (const label of [
+    'Close replay',
+    'First shot',
+    'Previous shot',
+    'Next shot',
+    'Final position',
+  ]) {
+    expect(
+      button(label).compareDocumentPosition(reviewShots) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  }
   expect(button('Next shot')).toBeDisabled();
   fireEvent.click(button('First shot'));
   expect(button('Next shot')).toBeEnabled();
