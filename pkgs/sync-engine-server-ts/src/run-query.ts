@@ -214,8 +214,8 @@ function sharedCacheKey(
   return `${schema}\0${def.name}\0${canonicalJson(params)}`;
 }
 
-async function readSharedTopicSeq(
-  deps: RunQueryDeps,
+export async function readSharedTopicSeq(
+  deps: Pick<RunQueryDeps, 'db' | 'batchTopicSeqs' | 'batchTopicSeqPromises'>,
   topic: Topic
 ): Promise<string | null> {
   const cached = deps.batchTopicSeqs?.get(topic);
@@ -243,6 +243,30 @@ async function readSharedTopicSeq(
   return pending;
 }
 
+export function prefetchSharedTopicSeqs(
+  deps: Pick<
+    RunQueryDeps,
+    'db' | 'registry' | 'batchTopicSeqs' | 'batchTopicSeqPromises'
+  >,
+  queryNames: Iterable<string>
+): void {
+  const topics = new Set<Topic>();
+  for (const name of queryNames) {
+    const def = deps.registry[name];
+    if (
+      def === undefined ||
+      isResultQuery(def) ||
+      def.sharedCacheTopic === undefined
+    ) {
+      continue;
+    }
+    topics.add(def.sharedCacheTopic);
+  }
+  for (const topic of topics) {
+    void readSharedTopicSeq(deps, topic);
+  }
+}
+
 function responseFromCached(
   entry: SharedQueryCacheEntry,
   lastHash: string | undefined,
@@ -262,31 +286,43 @@ function responseFromCached(
 type SharedCacheContext = {
   readonly cache: SharedQueryCache;
   readonly key: string;
-  readonly seq: string;
+  readonly seq: Promise<string | null>;
 };
+
+type SharedCacheResolution =
+  | {
+      readonly hit: SharedQueryCacheEntry;
+      readonly write: SharedCacheContext;
+    }
+  | {
+      readonly hit: null;
+      readonly write: SharedCacheContext;
+    };
 
 async function resolveSharedCache(
   deps: RunQueryDeps,
   def: QueryDef<unknown>,
   params: unknown
-): Promise<SharedCacheContext | null> {
+): Promise<SharedCacheResolution | null> {
   const cache = deps.sharedQueryCache;
   const topic = def.sharedCacheTopic;
   if (cache === undefined || topic === undefined) return null;
-  const seq = await readSharedTopicSeq(deps, topic);
-  if (seq === null) return null;
-  return { cache, key: sharedCacheKey(deps, def, params), seq };
-}
-
-function trySharedCacheHit(
-  ctx: SharedCacheContext | null,
-  lastHash: string | undefined,
-  checkpoint: string
-): QueryResponse | null {
-  if (ctx === null) return null;
-  const hit = ctx.cache.get(ctx.key);
-  if (hit === undefined || hit.seq !== ctx.seq) return null;
-  return responseFromCached(hit, lastHash, checkpoint);
+  const key = sharedCacheKey(deps, def, params);
+  const existing = cache.get(key);
+  const seqPromise = readSharedTopicSeq(deps, topic);
+  if (existing === undefined) {
+    return { hit: null, write: { cache, key, seq: seqPromise } };
+  }
+  const seq = await seqPromise;
+  const write: SharedCacheContext = {
+    cache,
+    key,
+    seq: Promise.resolve(seq),
+  };
+  if (seq !== null && existing.seq === seq) {
+    return { hit: existing, write };
+  }
+  return { hit: null, write };
 }
 
 type PreparedQuery = {
@@ -324,25 +360,36 @@ async function prepareQuery(
 
   const checkpoint = deps.nextCheckpoint();
   const { lastHash } = input;
-  const cached = trySharedCacheHit(shared, lastHash, checkpoint);
-  if (cached !== null) return { response: cached };
+  if (shared !== null && shared.hit !== null) {
+    return { response: responseFromCached(shared.hit, lastHash, checkpoint) };
+  }
   return {
-    prepared: { params, env, limit, shared, lastHash, checkpoint },
+    prepared: {
+      params,
+      env,
+      limit,
+      shared: shared?.write ?? null,
+      lastHash,
+      checkpoint,
+    },
   };
 }
 
-function finishQuery(
+async function finishQuery(
   deps: RunQueryDeps,
   def: QueryDef<unknown>,
   prepared: PreparedQuery,
   tables: QueryTables
-): QueryResponse {
+): Promise<QueryResponse> {
   const { limit, shared, lastHash, checkpoint } = prepared;
   const truncated = enforceQueryLimit(deps, def, tables, limit);
   const limited = applyHardLimit(tables, limit);
   const hash = hashQueryTables(limited);
   if (!truncated && shared !== null) {
-    shared.cache.set(shared.key, { seq: shared.seq, hash, tables: limited });
+    const seq = await shared.seq;
+    if (seq !== null) {
+      shared.cache.set(shared.key, { seq, hash, tables: limited });
+    }
   }
   return responseFromCached(
     { seq: '', hash, tables: limited },
@@ -416,10 +463,12 @@ export async function runGroupedQuery(
       requests.map((request) => runPrepared(deps, def, request))
     ));
   let next = 0;
-  return preparations.map((preparation) => {
-    if ('response' in preparation) return preparation.response;
-    const tables = together[next++];
-    assert.defined(tables, `Query ${def.name}: request left unanswered`);
-    return finishQuery(deps, def, preparation.prepared, tables);
-  });
+  return Promise.all(
+    preparations.map((preparation) => {
+      if ('response' in preparation) return preparation.response;
+      const tables = together[next++];
+      assert.defined(tables, `Query ${def.name}: request left unanswered`);
+      return finishQuery(deps, def, preparation.prepared, tables);
+    })
+  );
 }
