@@ -18,7 +18,7 @@ export type ContentTrails = Readonly<
   Record<string, Readonly<Record<string, string | null>>>
 >;
 
-export type WatchedContentPack = {
+type WatchedContentPack = {
   readonly title: string;
   readonly position: number;
   readonly total: number;

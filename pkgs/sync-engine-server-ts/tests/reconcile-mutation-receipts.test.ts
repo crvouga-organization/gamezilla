@@ -147,12 +147,16 @@ test('the first pass starts a bounded time back, not at the beginning', async ()
   }
 });
 
-test('prior receipt lookup uses LAG over each queue instead of a quadratic b.seq < a.seq self-join', async () => {
+test('prior receipt lookup bounds LAG to the settled seq window plus one prior receipt instead of scanning full client history', async () => {
+  const history = Array.from({ length: 40 }, (_, i) =>
+    alice(`h${String(i + 1)}`, i + 1, i + 1)
+  );
   const db = await openReceipts([
-    alice('a1', 1, 1),
-    alice('a2', 2, 2),
-    alice('a3', 3, 3),
-    alice('a4', 4, 2),
+    ...history,
+    alice('a41', 41, 41),
+    alice('a42', 42, 42),
+    alice('a43', 43, 44),
+    alice('a44', 44, 43),
   ]);
   try {
     const queries: string[] = [];
@@ -163,16 +167,22 @@ test('prior receipt lookup uses LAG over each queue instead of a quadratic b.seq
         return db.query(query);
       },
     };
-    expect(await pass(tracked, SETTLED)).toEqual([
-      'a1:kept',
-      'a2:kept',
-      'a4:out_of_order',
-      'a3:kept',
+    const allSettled = T + 100_000 + RECEIPT_SETTLE_MS;
+    const verdicts = await pass(tracked, allSettled);
+    expect(verdicts.slice(-4)).toEqual([
+      'a41:kept',
+      'a42:kept',
+      'a44:out_of_order',
+      'a43:kept',
     ]);
     const receiptQuery = queries.find((q) => q.includes('WITH settled AS'));
     expect(receiptQuery).toBeDefined();
     expect(receiptQuery).toContain('a.created_at >=');
     expect(receiptQuery).toContain('LAG(b.created_at)');
+    expect(receiptQuery).toContain('b.seq <= q.max_seq');
+    expect(receiptQuery).toContain('p.seq < q.min_seq');
+    expect(receiptQuery).toContain('ORDER BY p.seq DESC, p.id DESC');
+    expect(receiptQuery).toContain('LIMIT 1');
     expect(receiptQuery).not.toContain('b.seq < a.seq');
   } finally {
     await db.disconnect();
