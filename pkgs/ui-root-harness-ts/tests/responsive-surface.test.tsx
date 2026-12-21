@@ -108,9 +108,16 @@ describe('ResponsiveSurface', () => {
     );
     const modal = mustQuery('[data-component="ModalContent"]');
     expect(modal.className).toMatch(/\bsheetSideEnter\b/);
+    expect(modal.className).toMatch(/\brounded-l-sheet\b/);
     expect(modal).toHaveAttribute('data-size', 'small');
     expect(cssOf(modal)).toContain('max-width:360px');
     expect(cssOf(modal)).toContain('height:100%');
+    expect(
+      mustQuery('[data-component="ResponsiveSurfaceHeaderPad"]').className
+    ).toMatch(/\bpx-6\b/);
+    expect(mustQuery('[data-component="ScrollViewContent"]').className).toMatch(
+      /\bpx-ui-xl\b/
+    );
   });
 
   test('compact layout keeps an inset surface narrower than a full-width one', () => {
@@ -134,6 +141,22 @@ describe('ResponsiveSurface', () => {
     const modal = mustQuery('[data-component="ModalContent"]');
     expect(modal).toHaveAttribute('data-size', 'small');
     expect(cssOf(modal)).toContain('max-width:318px');
+  });
+});
+
+describe('ResponsiveSurface', () => {
+  test('wide static side drawer uses wide edge padding on the chrome shell', () => {
+    renderUi(
+      () => (
+        <SurfaceStackProvider>
+          <Surface onClose={() => {}} scroll={false} />
+        </SurfaceStackProvider>
+      ),
+      { width: 1200, height: 800 }
+    );
+    const chrome = mustQuery('[data-component="ResponsiveSurfaceChrome"]');
+    expect(chrome.className).toMatch(/\bpx-6\b/);
+    expect(chrome.className).toMatch(/\bpb-6\b/);
   });
 });
 
