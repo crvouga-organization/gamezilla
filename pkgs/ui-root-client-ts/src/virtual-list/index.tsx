@@ -317,7 +317,7 @@ function VirtualListHost<ItemT>(props: {
       aria-label={props.list['aria-label']}
       aria-labelledby={props.list['aria-labelledby']}
       aria-multiselectable={ariaBoolean(props.list['aria-multiselectable'])}
-      tabindex={props.list.tabIndex}
+      tabindex={props.list.tabIndex ?? 0}
       {...scrollHandlers(props.list)}
       onScroll={(event) => {
         props.onScroll();

@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { ContentAuthorCopiesListView } from '@libs/puzzle-workspace-client-ts/content-author-copies-list';
+import { StoryCountingEditor } from '@libs/puzzle-workspace-client-ts/content-story.example';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
@@ -54,4 +55,27 @@ test('what choosing does comes first; each copy says where it was saved, its che
   ).toBeDefined();
   fireEvent.click(screen.getByTestId('content-use-copy-b'));
   expect(chosen).toEqual(['b']);
+});
+
+test('clearing the counting editor target keeps the track mounted without shifting', () => {
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      <StoryCountingEditor target="7" />
+    </TaskContext>
+  ));
+  const target = screen.getByLabelText('Target');
+  expect(screen.getByTestId('story-counting-board')).toHaveAttribute(
+    'aria-label',
+    'Count from 0 to 7'
+  );
+  fireEvent.input(target, { target: { value: '' } });
+  expect(screen.getByTestId('story-counting-board')).toHaveAttribute(
+    'aria-label',
+    'Count from 0 to 7'
+  );
+  fireEvent.input(target, { target: { value: '9' } });
+  expect(screen.getByTestId('story-counting-board')).toHaveAttribute(
+    'aria-label',
+    'Count from 0 to 9'
+  );
 });

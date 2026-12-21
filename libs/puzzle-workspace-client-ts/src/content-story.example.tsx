@@ -9,7 +9,7 @@ import {
 import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For } from 'solid-js';
 
 export const COUNTING_BODY: ContentBody = {
   title: 'Count to seven',
@@ -59,14 +59,15 @@ export function StoryCountingEditor(props: {
   disabled?: boolean;
 }): JSX.Element {
   const [target, setTarget] = createSignal(() => props.target);
+  const shown = createMemo<number>((previous) => {
+    const parsed = Number(target());
+    return parsed > 0
+      ? parsed
+      : (previous ?? Math.max(1, Number(props.target) || 1));
+  });
   return (
     <Section purpose="form">
-      <Show when={Number(target()) > 0}>
-        <CountingTrack
-          target={Number(target())}
-          testId="story-counting-board"
-        />
-      </Show>
+      <CountingTrack target={shown()} testId="story-counting-board" />
       <Narrative purpose="body">
         Choose a target to reach in steps of one or two.
       </Narrative>
