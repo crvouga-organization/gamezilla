@@ -15,6 +15,7 @@ import {
   type Power,
   type Round,
 } from './battleship-rounds';
+import { hasDrops } from './battleship-salvo';
 import { isNoTouch, radarArea } from './battleship-spacing';
 
 export type BattleshipSide = 'white' | 'black';
@@ -50,10 +51,19 @@ export type BattleshipPosition = {
   readonly mode?: BattleMode;
   readonly lastMover?: BattleshipSide;
   readonly spent?: Readonly<Record<BattleshipSide, readonly Power[]>>;
+  readonly drops?: Readonly<Record<BattleshipSide, string | null>>;
+  readonly inventory?: Readonly<Record<BattleshipSide, readonly Power[]>>;
   readonly actions: readonly string[];
   readonly shots: Readonly<Record<BattleshipSide, readonly Shot[]>>;
   readonly turn: BattleshipSide;
   readonly winner: BattleshipSide | null;
+};
+
+export type ParsedRound = {
+  readonly round: Round;
+  readonly shots: readonly Shot[];
+  readonly earned?: Power;
+  readonly spawn?: string;
 };
 
 export function otherSide(side: BattleshipSide): BattleshipSide {
@@ -104,34 +114,88 @@ function parseCompoundShots(body: string): readonly Shot[] | null {
   return shots;
 }
 
-export function parseRound(
-  action: string
-): { round: Round; shots: readonly Shot[] } | null {
+function stripSpawnSuffix(
+  body: string,
+  allowDrops: boolean
+): { readonly rest: string; readonly spawn?: string } | null {
+  const at = body.indexOf('?');
+  if (at === -1) return { rest: body };
+  const spawn = body.slice(at + 1);
+  return allowDrops && isCell(spawn)
+    ? { rest: body.slice(0, at), spawn }
+    : null;
+}
+
+function stripEarnSuffix(
+  body: string,
+  allowDrops: boolean
+): { readonly core: string; readonly earned?: Power } | null {
+  const at = body.indexOf('*');
+  if (at === -1) return { core: body };
+  const earned = body.slice(at + 1);
+  return allowDrops && isPower(earned)
+    ? { core: body.slice(0, at), earned }
+    : null;
+}
+
+function splitDropSuffixes(body: string, allowDrops: boolean) {
+  const withSpawn = stripSpawnSuffix(body, allowDrops);
+  if (!withSpawn) return null;
+  const withEarn = stripEarnSuffix(withSpawn.rest, allowDrops);
+  if (!withEarn || !withEarn.core) return null;
+  return {
+    body: withEarn.core,
+    ...(withEarn.earned === undefined ? {} : { earned: withEarn.earned }),
+    ...(withSpawn.spawn === undefined ? {} : { spawn: withSpawn.spawn }),
+  };
+}
+
+function shotFitsBoard(
+  shot: Shot,
+  board: ReturnType<typeof boardFor>
+): boolean {
+  if (!board.contains(shot.cell)) return false;
+  if (shot.ship && !board.ships.some((ship) => ship.id === shot.ship))
+    return false;
+  return !shot.cells || shot.cells.every(board.contains);
+}
+
+export function parseRound(action: string): ParsedRound | null {
   const round = parsePublicRound(action.split('~', 1)[0] ?? '');
   if (!round) return null;
   const board = boardFor(actionMode(action));
-  for (const shot of round.shots) {
-    if (!board.contains(shot.cell)) return null;
-    if (shot.ship && !board.ships.some((ship) => ship.id === shot.ship))
-      return null;
-    if (shot.cells && !shot.cells.every(board.contains)) return null;
-  }
-  return round;
+  if (round.spawn !== undefined && !board.contains(round.spawn)) return null;
+  return round.shots.every((shot) => shotFitsBoard(shot, board)) ? round : null;
 }
-function parsePublicRound(
-  action: string
-): { round: Round; shots: readonly Shot[] } | null {
+
+function buildParsedRound(
+  round: Round,
+  shots: readonly Shot[],
+  split: { readonly earned?: Power; readonly spawn?: string }
+): ParsedRound {
+  return {
+    round,
+    shots,
+    ...(split.earned === undefined ? {} : { earned: split.earned }),
+    ...(split.spawn === undefined ? {} : { spawn: split.spawn }),
+  };
+}
+
+function parseModeRound(action: string, mode: BattleMode): ParsedRound | null {
+  const [, round, rawBody, ...extra] = action.split('/');
+  if (!rawBody || extra.length || !round || !isRoundName(round)) return null;
+  const split = splitDropSuffixes(rawBody, hasDrops(mode));
+  if (!split) return null;
+  const shots = parseRoundBody(round, split.body, mode);
+  if (!shots || (isNoTouch(mode) && shots.some(missingWreck))) return null;
+  return buildParsedRound(round, shots, split);
+}
+
+function parsePublicRound(action: string): ParsedRound | null {
   const mode = actionMode(action);
-  if (mode === 'classic') {
-    const shot = parseShotAction(action);
-    return shot ? { round: 'single', shots: [shot] } : null;
-  }
-  const [, round, body, ...extra] = action.split('/');
-  if (!body || extra.length || !round || !isRoundName(round)) return null;
-  const shots = parseRoundBody(round, body, mode);
-  if (!shots) return null;
-  if (isNoTouch(mode) && shots.some(missingWreck)) return null;
-  return { round, shots };
+  if (mode !== 'classic') return parseModeRound(action, mode);
+  const shot = parseShotAction(action);
+  return shot ? { round: 'single', shots: [shot] } : null;
 }
 
 function parseRoundBody(round: Round, body: string, mode: string) {
@@ -173,10 +237,18 @@ function splitShotTokens(body: string): readonly string[] | null {
 }
 
 export function roundLabel(action: string): string {
-  const { round, shots } = present(parseRound(action), 'resolved round');
+  const { round, shots, earned } = present(
+    parseRound(action),
+    'resolved round'
+  );
   const label = shots.map(shotLabel).join(' · ');
-  if (round === 'radar') return `radar · ${label} · ${shots[0]?.contacts}`;
-  return round === 'single' ? label : `${round} · ${label}`;
+  const base =
+    round === 'radar'
+      ? `radar · ${label} · ${shots[0]?.contacts}`
+      : round === 'single'
+        ? label
+        : `${round} · ${label}`;
+  return earned === undefined ? base : `${base} · +${earned}`;
 }
 
 export function strongestShot(input: string | readonly Shot[]): Shot | null {

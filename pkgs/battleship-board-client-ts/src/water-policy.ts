@@ -17,6 +17,7 @@ export type Water = {
   readonly selected?: boolean;
   readonly density?: number;
   readonly cleared?: boolean;
+  readonly powerDrop?: boolean;
   readonly salvoOrder?: number | undefined;
   readonly edges?: readonly Boundary[] | undefined;
   readonly previewEdges?: readonly Boundary[] | undefined;
@@ -66,6 +67,8 @@ function plan(cell: Water) {
 function waterMark(cell: Water) {
   const report = cell.report;
   const mark = reportMarks[report];
+  if (report === 'pending') return { ...mark, emphasis: 'pending' } as const;
+  if (cell.powerDrop) return { glyph: '?', tone: mark.tone } as const;
   if (cell.density !== undefined)
     return {
       glyph: ['', '∙', '•', '●', '⬤'][cell.density] ?? '',
@@ -73,7 +76,6 @@ function waterMark(cell: Water) {
     } as const;
   if (cell.cleared) return { glyph: '·', tone: 'quiet' } as const;
   if (cell.recent) return { ...mark, emphasis: 'recent' } as const;
-  if (report === 'pending') return { ...mark, emphasis: 'pending' } as const;
   return mark;
 }
 
@@ -107,6 +109,11 @@ export function createWaterRenderer() {
   return (cell: Water): CellGridCell => {
     const saved = records.get(cell);
     if (saved) return saved;
+    const showsDrop =
+      cell.powerDrop === true &&
+      cell.proposal === undefined &&
+      cell.salvoOrder === undefined &&
+      cell.report !== 'pending';
     const rendered: CellGridCell = {
       id: cell.id,
       label: cell.label,
@@ -115,6 +122,7 @@ export function createWaterRenderer() {
       previewEdges: cell.previewEdges,
       outlined: cell.selected,
       arrivingShot: cell[arrival],
+      ...(showsDrop ? { powerDrop: true } : {}),
       ...plan(cell),
     };
     records.set(cell, rendered);
