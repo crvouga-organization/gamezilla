@@ -127,6 +127,27 @@ async function measure(
   return row;
 }
 
+async function recordFailure(
+  out: string,
+  state: ScreenScenarioSpec,
+  handle: WorkerPageHandle,
+  error: unknown
+) {
+  const reason = Bun.stripANSI(String(error)).slice(0, 1200);
+  const failed: Observation = {
+    ...unverified(state),
+    status: error instanceof StoryFailure ? 'fail' : 'infrastructure',
+    reason,
+  };
+  if (error instanceof StoryFailure) {
+    const png = await handle.page
+      .screenshot({ timeout: 3000 })
+      .catch(() => undefined);
+    if (png) failed.image = await saveImage(out, png);
+  }
+  return failed;
+}
+
 async function worker(run: Pool) {
   let handle = await openWorkerPage(run.browser, run.script);
   try {
@@ -137,19 +158,7 @@ async function worker(run: Pool) {
       try {
         run.record(await measure(run, state, handle));
       } catch (error) {
-        const reason = Bun.stripANSI(String(error)).slice(0, 1200);
-        const failed: Observation = {
-          ...unverified(state),
-          status: error instanceof StoryFailure ? 'fail' : 'infrastructure',
-          reason,
-        };
-        if (error instanceof StoryFailure) {
-          const png = await handle.page
-            .screenshot({ timeout: 3000 })
-            .catch(() => undefined);
-          if (png) failed.image = await saveImage(run.out, png);
-        }
-        run.record(failed);
+        run.record(await recordFailure(run.out, state, handle, error));
         handle = await ensureFreshPage(run.browser, handle, run.script, true);
       }
     }

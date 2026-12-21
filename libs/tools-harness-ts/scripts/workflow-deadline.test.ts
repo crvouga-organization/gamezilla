@@ -470,6 +470,7 @@ test('both promotion paths require deployed opening controls and a boot module',
     !command.includes('timeout "$remaining" curl')
   )
     throw new Error('Missing deployed UI check');
+  expect(command).toContain('https://www.$PRODUCT_DOMAIN/');
   const layout = (name: string) =>
     `<template id="fresh-landing-${name}"><nav><button></button></nav></template>`;
   const app =

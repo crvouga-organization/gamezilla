@@ -47,13 +47,39 @@ function sameState(a: Identity, b: Identity) {
 function substantiated(row: Observation) {
   return (
     row.image &&
-    !row.findings.some((f) => f.category !== 'fixture-warning') &&
-    Number.isFinite(row.metrics['readyMs'])
+    row.findings.every(
+      (f) =>
+        f.category === 'fixture-warning' && f.rule === 'empty-canvas-fixture'
+    ) &&
+    Number.isFinite(row.metrics['readyMs']) &&
+    (row.metrics['readyMs'] ?? -1) >= 0 &&
+    (row.metrics['ink'] ?? 0) > 0
   );
 }
+function probed({ metrics }: Observation) {
+  return (
+    [
+      'domElements',
+      'tabPresses',
+      'dialogChecks',
+      'resizeWidth',
+      'reducedMotionTargets',
+    ].every((k) => Number.isFinite(metrics[k])) &&
+    (metrics['resizeWidth'] ?? 0) > 0 &&
+    (metrics['tabPresses'] ?? 0) > 0
+  );
+}
+
+function verifyPass(row: Observation, interactive: boolean) {
+  if (interactive && !probed(row))
+    throw Error('Missing interaction evidence for ' + row.key);
+  if (!substantiated(row)) throw Error('Unsubstantiated pass for ' + row.key);
+}
+
 export function complete(
   expected: readonly ScreenScenarioSpec[],
-  rows: readonly Observation[]
+  rows: readonly Observation[],
+  interactive: ReadonlySet<string>
 ) {
   const byKey = new Map(rows.map((r) => [r.key, r]));
   if (
@@ -66,8 +92,7 @@ export function complete(
     const row = byKey.get(state.key);
     if (!row || !sameState(row, state))
       throw Error('Missing or mismatched evidence for ' + state.key);
-    if (row.status === 'pass' && !substantiated(row))
-      throw Error('Unsubstantiated pass for ' + state.key);
+    if (row.status === 'pass') verifyPass(row, interactive.has(state.key));
   }
   return rows.every((row) => row.status === 'pass');
 }

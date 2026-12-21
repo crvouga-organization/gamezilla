@@ -117,6 +117,7 @@ export function scenarioInventory(
   },
   scenarios: readonly InventoryRow[],
   experience?: ExperienceRun & {
+    readonly bundle: string;
     readonly rows: readonly InventoryRow[];
     readonly all: readonly InventoryRow[];
   }
@@ -140,6 +141,7 @@ export function scenarioInventory(
           ? [
               experience.policy,
               experience.seed,
+              experience.bundle,
               inventoryKeys(experience.rows),
               inventoryKeys(experience.all),
             ]
@@ -311,7 +313,12 @@ if (import.meta.main) {
         )
       );
     const experience = run &&
-      plan && { ...run, rows: plan.selected, all: plan.all };
+      plan && {
+        ...run,
+        bundle: manifest.bundleDigest,
+        rows: plan.selected,
+        all: plan.all,
+      };
     appendFileSync(
       values['github-output'],
       `shards=${JSON.stringify(shards)}\nscenarios=${String(manifest.scenarios.length)}\ninventory=${scenarioInventory(manifest, manifest.scenarios, experience)}\n`

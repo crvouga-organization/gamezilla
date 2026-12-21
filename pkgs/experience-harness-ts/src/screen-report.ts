@@ -35,6 +35,16 @@ export const screenReport = z.object({
   revision: z.string(),
   generatedAt,
   policy: z.string(),
+  coverage: z
+    .object({
+      seed: z.number().int().nonnegative(),
+      combinations: z.number().int().positive(),
+      selected: z.number().int().positive(),
+      stories: z.number().int().positive(),
+      bundle: digest,
+      gaps: z.array(z.string()),
+    })
+    .optional(),
   exclusions: z.array(z.string()),
   games: z.array(z.string()),
   routes: z.array(z.string()),

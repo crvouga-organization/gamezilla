@@ -20,6 +20,7 @@ export function Inventory({
         {routes.length} routes · {exclusions.length} exclusions
       </summary>
       <p>{policy || 'No policy recorded.'}</p>
+      {report.coverage && <CoverageSummary coverage={report.coverage} />}
       <h2>Exclusions</h2>
       {exclusions.length ? (
         <ul>
@@ -37,6 +38,30 @@ export function Inventory({
       </p>
       <Recordings report={report} state={state} />
     </details>
+  );
+}
+
+function CoverageSummary({
+  coverage,
+}: {
+  coverage: NonNullable<ScreenReport['coverage']>;
+}) {
+  const { stories, seed, selected, combinations, gaps } = coverage;
+  return (
+    <>
+      <p>
+        {stories} stories · seed {seed} · {selected} selected from{' '}
+        {combinations} modeled combinations. {combinations - selected}{' '}
+        combinations outside this selection.
+      </p>
+      {gaps.length > 0 && (
+        <ul role="alert">
+          {gaps.map((gap) => (
+            <li key={gap}>{gap}</li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 

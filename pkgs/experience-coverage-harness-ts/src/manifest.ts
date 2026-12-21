@@ -1,7 +1,6 @@
 import {
   expandVisualScenarios,
   formFactorForWidth,
-  type VisualScenario,
 } from '@pkgs/ui-quality-shared-ts/presets';
 import type {
   DefectCalibrationEntry,
@@ -23,14 +22,14 @@ import type {
 } from './report';
 import type { FormFactor, ScreenScenarioSpec, UiClipScope } from './scoring';
 
-export { expandVisualScenarios, formFactorForWidth, type VisualScenario };
+export { expandVisualScenarios, formFactorForWidth };
 
 export type ManifestScenario = ScreenScenarioSpec & {
   readonly posEmbedding?: string;
   readonly negEmbedding?: string;
 };
 
-export type ManifestPromptPair = {
+type ManifestPromptPair = {
   readonly positive: string;
   readonly negative: string;
 };

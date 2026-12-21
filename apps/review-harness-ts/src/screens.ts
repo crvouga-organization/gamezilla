@@ -24,10 +24,12 @@ export function indexScreens(report: ScreenReport, unavailable: Set<string>) {
     const screen = withEvidence(row, unavailable);
     const { title, storyName, width, height, globals, status, findings } =
       screen;
-    const game = title
-      .split('/')
-      .map((part) => games.get(gameKey(part)))
-      .find(Boolean);
+    const game =
+      globals['spaceGame'] ??
+      title
+        .split('/')
+        .map((part) => games.get(gameKey(part)))
+        .find(Boolean);
     const fields: Entry['fields'] = {
       Status: [status],
       Screen: [title],

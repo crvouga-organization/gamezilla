@@ -460,19 +460,19 @@ jobs:
           # Inspect the public response as data. Never execute deployed scripts on the release runner.
           opening=$(mktemp)
           trap 'rm -f "$opening"' EXIT
-          timeout "$remaining" curl --fail --silent --show-error --max-time 6 --retry 1 --max-filesize 4194304 "https://$PRODUCT_DOMAIN/" > "$opening"
-            node -e '
-              const html = require("node:fs").readFileSync(process.argv[1], "utf8");
-              for (const layout of ["compact", "wide"]) {
-                const start = "<template id=\"fresh-landing-" + layout + "\">";
-                const body = html.split(start)[1]?.split("</template>")[0];
-                if (!body || !/<button\b/.test(body) || !/<nav\b/.test(body)) {
-                  throw new Error("Missing opening controls for " + layout);
-                }
+          timeout "$remaining" curl --fail --silent --show-error --max-time 6 --retry 1 --max-filesize 4194304 "https://www.$PRODUCT_DOMAIN/" > "$opening"
+          node -e '
+            const html = require("node:fs").readFileSync(process.argv[1], "utf8");
+            for (const layout of ["compact", "wide"]) {
+              const start = "<template id=\"fresh-landing-" + layout + "\">";
+              const body = html.split(start)[1]?.split("</template>")[0];
+              if (!body || !/<button\b/.test(body) || !/<nav\b/.test(body)) {
+                throw new Error("Missing opening controls for " + layout);
               }
-              if (!/<script\b[^>]*type="module"[^>]*src="[^"]+"/.test(html))
-                throw new Error("Missing application module");
-            ' "$opening"
+            }
+            if (!/<script\b[^>]*type="module"[^>]*src="[^"]+"/.test(html))
+              throw new Error("Missing application module");
+          ' "$opening"
 
   release-promote-migration:
     name: Promote release with Durable Object migration

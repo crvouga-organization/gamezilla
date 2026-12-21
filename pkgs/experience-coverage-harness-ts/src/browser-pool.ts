@@ -1,6 +1,4 @@
-// @io-wall-ok filesystem process
-import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+// @io-wall-ok filesystem
 import { resolve } from 'node:path';
 import type { ActFailure } from '@pkgs/a11y-shared-ts/act-rule';
 import {
@@ -19,16 +17,13 @@ import {
 } from '@pkgs/ui-quality-shared-ts/browser-probes';
 import type { RuntimeSignals } from '@pkgs/ui-quality-shared-ts/types';
 import {
-  CHROME_FOR_TESTING_TOOL,
-  chromeArchivePath,
-} from '@pkgs/ui-testing-bun-webview-shared-ts/chrome-for-testing';
-import {
   type Browser,
   type BrowserContext,
   type CDPSession,
   chromium,
   type Page,
 } from '@playwright/test';
+import { resolveChromeBinary } from './chrome';
 
 const READY_TIMEOUT_MS = 15_000;
 const PAGE_RECYCLE_INTERVAL = 150;
@@ -83,17 +78,7 @@ export async function buildAuditTreeInitScript(): Promise<string> {
   return output.text();
 }
 
-export function resolveChromeBinary(overridePath?: string): string | undefined {
-  if (overridePath && existsSync(overridePath)) return overridePath;
-  const selected = spawnSync('mise', ['where', CHROME_FOR_TESTING_TOOL], {
-    encoding: 'utf8',
-  });
-  const directory = selected.stdout?.trim();
-  if (selected.status !== 0 || !directory) return undefined;
-  const executable = resolve(directory, chromeArchivePath(process.platform));
-  return existsSync(executable) ? executable : undefined;
-}
-
+export { resolveChromeBinary } from './chrome';
 export { startStaticStorybook } from './static-storybook';
 export async function launchPinnedBrowser(
   overridePath?: string
@@ -275,10 +260,7 @@ function requireReady(outcome: StoryReadiness): void {
   if (outcome.error !== null) throw new StoryFailure(outcome.error);
 }
 
-export async function waitForStoryReady(
-  page: Page,
-  storyId: string
-): Promise<void> {
+async function waitForStoryReady(page: Page, storyId: string): Promise<void> {
   const handle = await page.waitForFunction(storyReadinessInPage, storyId, {
     timeout: READY_TIMEOUT_MS,
   });

@@ -126,6 +126,14 @@ function readExperienceShards(
       throw new Error(
         'Experience evidence belongs to another policy or revision'
       );
+    const coverage = report.coverage;
+    if (
+      !coverage ||
+      coverage.seed !== run.seed ||
+      coverage.gaps.length ||
+      coverage.selected !== report.rows.length
+    )
+      throw new Error('Missing or incomplete experience inventory');
     retainImages(directory, destination, report.rows, retained);
     return report;
   });
@@ -142,7 +150,10 @@ export function mergeExperience(
   mkdirSync(join(destination, 'images'), { recursive: true });
   const reports = readExperienceShards(run, revision, shardFiles, destination);
   const first = reports[0];
-  if (!first) throw new Error('Missing experience reports');
+  if (!first?.coverage) throw new Error('Missing experience reports');
+  const bundle = first.coverage.bundle;
+  if (reports.some((r) => r.coverage?.bundle !== bundle))
+    throw new Error('Mixed experience bundles');
   const rows = reports.flatMap((report) => report.rows);
   const shardOne = shardFiles.find((path) => path.endsWith('/shard-1.json'));
   if (!shardOne) throw new Error('Missing first experience shard');
@@ -157,6 +168,11 @@ export function mergeExperience(
   const failed = rows.filter((row) => row.status !== 'pass');
   const merged: ScreenReport = {
     ...first,
+    coverage: {
+      ...first.coverage,
+      selected: plan.selected.length,
+      combinations: plan.combinations,
+    },
     rows: [...rows, ...outside],
     generatedAt:
       reports.map((report) => report.generatedAt).sort()[0] ??
@@ -164,7 +180,7 @@ export function mergeExperience(
     history: [],
   };
   writeFileSync(join(destination, 'report.json'), JSON.stringify(merged));
-  const passed = complete(plan.selected, rows);
+  const passed = complete(plan.selected, rows, plan.smoke);
   if (summaryFile)
     appendFileSync(
       summaryFile,
@@ -180,5 +196,5 @@ export function mergeExperience(
           .map((row) => row.key)
           .join(', ')
     );
-  return { ...run, rows, all: plan.all };
+  return { ...run, bundle, rows, all: plan.all };
 }

@@ -9,7 +9,7 @@ import { collectScenarios } from './story-catalog';
 
 export type Policy = 'smoke' | 'sweep' | 'full';
 
-export const viewports = [
+const viewports = [
   [320, 568],
   [359, 640],
   [360, 640],
@@ -136,11 +136,10 @@ function rotation(
     samples.push(
       boundary(state, choose(options, seed + profileOffset(state.key)))
     );
-    if (required.has(state.key)) {
-      for (const option of options) {
-        const pin = boundary(state, option);
-        if (regressions.includes(pin.key)) fixed.push(pin);
-      }
+    if (!required.has(state.key)) continue;
+    for (const option of options) {
+      const pin = boundary(state, option);
+      if (regressions.includes(pin.key)) fixed.push(pin);
     }
   }
   return { samples, fixed, combinations };
@@ -187,14 +186,8 @@ export function planExperience(
       seed
     ),
   ];
-  const required = new Set(
-    (policy === 'full'
-      ? all
-      : policy === 'sweep'
-        ? [...samples, ...critical, ...smoke]
-        : smoke
-    ).map((s) => s.key)
-  );
+  const pool = policy === 'sweep' ? [...samples, ...critical, ...smoke] : smoke;
+  const required = new Set((policy === 'full' ? all : pool).map((s) => s.key));
   const selected = partitionBalanced(
     all.filter((s) => required.has(s.key)),
     shard
@@ -206,6 +199,20 @@ export function planExperience(
     combinations: combinations + canonical.length,
     smoke: new Set(smoke.map((s) => s.key)),
   };
+}
+
+export function enumerateStory(story: StoryCatalogEntry) {
+  const canonical = collectScenarios({ stories: [story], scope: 'all' });
+  const primary = representatives(
+    canonical,
+    (s) => JSON.stringify(s.globals),
+    0
+  );
+  const profiles = environments(story.tags.includes('viewport-desktop'));
+  return [
+    ...canonical,
+    ...primary.flatMap((s) => profiles.map((profile) => boundary(s, profile))),
+  ];
 }
 
 export function unverified(state: ScreenScenarioSpec) {

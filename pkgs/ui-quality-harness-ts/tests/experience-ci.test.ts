@@ -71,7 +71,15 @@ function fixtureRows(
         status: 'pass',
         reason: 'ok',
         image,
-        metrics: { readyMs: 12 },
+        metrics: {
+          readyMs: 12,
+          ink: 0.2,
+          domElements: 16,
+          tabPresses: 3,
+          dialogChecks: 0,
+          resizeWidth: 1024,
+          reducedMotionTargets: 0,
+        },
       };
     })
   );
@@ -85,8 +93,10 @@ async function fixture(root: string) {
   const index = writeCatalog(source);
   const experience = { policy: 'smoke', seed: 0 } as const;
   const { selected, all } = experiencePlan(experience, index);
+  const bundle = 'a'.repeat(64);
   const expectedInventory = scenarioInventory(score, score.results, {
     ...experience,
+    bundle,
     rows: selected,
     all,
   });
@@ -104,6 +114,14 @@ async function fixture(root: string) {
         generatedAt: '2026-01-01T00:00:00Z',
         revision: score.commit,
         policy: 'smoke',
+        coverage: {
+          seed: 0,
+          combinations: all.length,
+          selected: rows.length,
+          stories: 2,
+          bundle,
+          gaps: [],
+        },
         rows,
         routes: [],
         games: [],
@@ -133,6 +151,7 @@ test('the UI report rejects missing, stale, reclassified or tampered experience 
       'prepared scenario inventory'
     );
     for (const change of [
+      { coverage: undefined },
       { revision: 'old' },
       { policy: 'sweep' },
       { rows: rows.slice(1) },
@@ -143,6 +162,17 @@ test('the UI report rejects missing, stale, reclassified or tampered experience 
       { width: 1 },
       { image: undefined },
       { metrics: {} },
+      { metrics: { readyMs: 1, ink: 0.1 } },
+      {
+        findings: [
+          {
+            category: 'fixture-warning',
+            rule: 'control-obscured',
+            target: 'button',
+            detail: 'covered',
+          },
+        ],
+      },
       { status: 'fail' },
       { status: 'infrastructure' },
       { status: 'unverified' },

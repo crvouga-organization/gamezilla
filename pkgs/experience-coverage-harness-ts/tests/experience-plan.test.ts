@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
-import { environments, planExperience } from '../src/experience-plan';
+import {
+  enumerateStory,
+  environments,
+  planExperience,
+} from '../src/experience-plan';
 import type { StoryCatalogEntry } from '../src/scoring';
 
 const stories: StoryCatalogEntry[] = [
@@ -49,4 +53,24 @@ test('invalid plans cannot return successful empty shards', () => {
   expect(() =>
     planExperience([...stories, ...stories], 'full', 0, '1/1')
   ).toThrow();
+});
+
+test('the sum of per-story domains agrees with the global coverage denominator', () => {
+  const states = stories.flatMap(enumerateStory);
+  const keys = new Set(states.map((s) => s.key));
+  const plan = planExperience(stories, 'full', 11, '1/1');
+  expect(keys.size).toBe(states.length);
+  expect(keys.size).toBe(plan.combinations);
+  expect(plan.selected.every((s) => keys.has(s.key))).toBeTrue();
+  const before = plan.selected
+    .filter((s) => s.key.includes('@'))
+    .map((s) => s.key)
+    .sort();
+  const reversed = planExperience([...stories].reverse(), 'full', 11, '1/1');
+  expect(
+    reversed.selected
+      .filter((s) => s.key.includes('@'))
+      .map((s) => s.key)
+      .sort()
+  ).toEqual(before);
 });

@@ -10,7 +10,7 @@ import {
   readHistory,
 } from '@pkgs/experience-coverage-harness-ts/experience-evidence';
 import {
-  boundary,
+  enumerateStory,
   environments,
   planExperience,
   regressions,
@@ -36,6 +36,7 @@ const { values } = parseArgs({
     'storybook-dir': string,
     out: string,
     key: string,
+    story: string,
     list: flag,
     help: flag,
     critique: flag,
@@ -51,6 +52,7 @@ Use a configured identity. Placeholder copy fails the runtime check.
 
 After building Storybook, run bun pkgs/ui-quality-harness-ts/scripts/experience.ts
   --list --policy sweep --seed 0    JSON inventory, gaps, profile grid and selected keys
+  --story screens-games-chess-board--opening --list    All profiles for one fixture
   --key screens-games-chess-board--opening@320x568-light-iphone --out .cache/repro
   --policy full --shard 1/4         One-based shard, 1 to 16 pages via --concurrency
   --baseline DIR --baseline-sha256 HASH    Independently pinned report.json and images
@@ -72,7 +74,8 @@ synchronized multiplayer journey. Profile rotation cannot discover missing fixtu
 const { policy, shard, key } = values;
 if (policy !== 'smoke' && policy !== 'sweep' && policy !== 'full')
   throw Error('Expected smoke, sweep or full');
-if (shard && key) throw Error('Select a single key without --shard');
+if ([shard, key, values.story].filter((s) => s !== undefined).length > 1)
+  throw Error('Choose one of --key, --story or --shard');
 if (values.critique && !key)
   throw Error('Use --critique with an explicit --key');
 const seed = Number(values.seed);
@@ -97,27 +100,25 @@ const { all, selected, smoke, combinations } = planExperience(
 const known = new Set(all.map((state) => state.key));
 for (const pin of regressions)
   if (!known.has(pin)) gaps.push('Missing regression ' + pin);
-function target(id: string) {
-  const match = all.find((s) => s.key === id);
-  if (match) return match;
-  const base = all.find((s) => s.key === id.split('@')[0]);
-  const story = stories.find((s) => s.id === base?.storyId);
-  if (base && story) {
-    for (const profile of environments(
-      story.tags.includes('viewport-desktop')
-    )) {
-      const state = boundary(base, profile);
-      if (state.key === id) {
-        all.push(state);
-        return state;
-      }
-    }
+function targets() {
+  const id = values.story;
+  if (id !== undefined) {
+    const story = stories.find((s) => s.id === id);
+    if (!story) throw Error('Unknown story ' + id);
+    return enumerateStory(story);
   }
-  throw Error('Unknown or unsupported scenario ' + id);
+  if (key === undefined) return selected;
+  const base = all.find((s) => s.key === key.split('@')[0]);
+  const story = stories.find((s) => s.id === base?.storyId);
+  const state = story && enumerateStory(story).find((s) => s.key === key);
+  if (!state) throw Error('Unknown or unsupported scenario ' + key);
+  return [state];
 }
-const required = key ? [target(key)] : selected;
+const required = targets();
+const targeted = key !== undefined || values.story !== undefined;
+if (targeted) all.push(...required.filter((s) => !known.has(s.key)));
 const plan = {
-  policy,
+  policy: targeted ? 'targeted' : policy,
   seed,
   shard: shard ?? '1/1',
   games,
@@ -135,7 +136,9 @@ const plan = {
   required: required.map((s) => s.key),
 };
 if (values.list) {
-  process.stdout.write(JSON.stringify({ ...plan, all }) + '\n');
+  process.stdout.write(
+    JSON.stringify({ ...plan, all: targeted ? required : all }) + '\n'
+  );
   if (gaps.length) process.exitCode = 1;
 } else {
   const bundle = identifyBundle(directory);
@@ -162,7 +165,15 @@ if (values.list) {
   const publish = (rows: ScreenReport['rows']) => {
     const report = screenReport.parse({
       schema: 1,
-      policy: key ? 'targeted' : policy,
+      policy: plan.policy,
+      coverage: {
+        seed,
+        combinations,
+        selected: required.length,
+        stories: stories.length,
+        bundle: bundle.bundleDigest,
+        gaps,
+      },
       revision: bundle.commit,
       generatedAt: bundle.generatedAt,
       games,
@@ -178,20 +189,21 @@ if (values.list) {
   publish(
     states.map((s) => ({ ...unverified(s), reason: 'Capture incomplete' }))
   );
+  const interactive = key ? new Set([key]) : smoke;
   const observed = await capture({
     directory,
     out,
     selected: required,
     chrome: process.env['BUN_CHROME_PATH'],
     report: (message) => process.stderr.write(message),
-    interactive: key ? new Set([key]) : smoke,
+    interactive,
     concurrency,
     critique: Boolean(values.critique),
   });
   for (const row of observed.values())
     await compareImages(out, row, prior.get(row.key), baseline);
   verifyCapture(bundle, directory);
-  const passed = complete(required, Array.from(observed.values()));
+  const passed = complete(required, Array.from(observed.values()), interactive);
   const report = publish(
     states.map((s) => observed.get(s.key) ?? unverified(s))
   );
