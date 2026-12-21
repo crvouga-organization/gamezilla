@@ -81,14 +81,16 @@ export type ComponentDataSet = Record<string, string>;
 
 export type ComponentDataAttrs = Record<`data-${string}`, string>;
 
-const env: Readonly<Record<string, unknown>> = import.meta.env;
+export function componentIdsEnabled(
+  env: Readonly<Record<string, unknown>>
+): boolean {
+  const hooks = env['VITE_TEST_HOOKS'];
+  return hooks === '1' || (hooks !== '0' && env['DEV'] === true);
+}
 
-export const COMPONENT_IDS_ENABLED: boolean =
-  env['VITE_TEST_HOOKS'] === '1' ||
-  (env['DEV'] === true && env['VITE_TEST_HOOKS'] !== '0');
+export const COMPONENT_IDS_ENABLED = componentIdsEnabled(import.meta.env);
 
-export const TEST_PROBES_ENABLED =
-  COMPONENT_IDS_ENABLED && env['VITE_TEST_HOOKS'] !== '0';
+export const TEST_PROBES_ENABLED = COMPONENT_IDS_ENABLED;
 
 export function componentId(name: string): string | undefined {
   return COMPONENT_IDS_ENABLED ? name : undefined;

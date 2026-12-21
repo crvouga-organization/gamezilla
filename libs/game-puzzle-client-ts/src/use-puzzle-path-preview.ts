@@ -1,9 +1,6 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import type { PuzzlePlayerProps } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
-import {
-  type SpaceOpenRoomEntry,
-  useSpaceOpenRoomEntry,
-} from '@libs/spaces-client-ts/space-open-rooms-store';
+import { useSpaceOpenRoomEntry } from '@libs/spaces-client-ts/space-open-rooms-store';
 import {
   useSpaceRoomClientId,
   useSpaceRoomSessionId,
@@ -25,100 +22,93 @@ const PREVIEW_LEASE_MS = 3000;
 
 type Preview = ReturnType<typeof PreviewPuzzlePath>['payload'];
 type Scope = Pick<Preview, 'attemptId' | 'positionId'>;
-type Room = SpaceOpenRoomEntry['room'];
+type Room = {
+  readonly live: {
+    readonly send: (
+      message: ReturnType<typeof PreviewPuzzlePath>
+    ) => string | null;
+    readonly on: (
+      tag: typeof PreviewPuzzlePath,
+      receive: (payload: Preview) => void
+    ) => () => void;
+  };
+};
 
 function samePosition(a: Scope, b: Scope): boolean {
   return a.attemptId === b.attemptId && a.positionId === b.positionId;
 }
 
-function createPreviewSender(
-  source: () => Room | undefined,
-  scope: () => Scope
-): NonNullable<PuzzlePlayerProps['pathPreview']>['show'] {
-  const timers = useTimers();
-  let staged: { scope: Scope; read: () => string } | undefined;
-  let sent: { room: Room; preview: Preview } | undefined;
+type Timers = ReturnType<typeof useTimers>;
+type ShowPath = NonNullable<PuzzlePlayerProps['pathPreview']>['show'];
+
+function createPreviewSender(room: Room, scope: Scope, timers: Timers) {
+  let staged: (() => string) | undefined;
+  let sent: Preview | undefined;
   let scheduled: ReturnType<typeof timers.setTimeout> | undefined;
   let heartbeat: ReturnType<typeof timers.setInterval> | undefined;
+  let closed = false;
 
-  function clear() {
+  function clear(notify = true) {
     if (scheduled !== undefined) timers.clearTimeout(scheduled);
     if (heartbeat !== undefined) timers.clearInterval(heartbeat);
     scheduled = undefined;
     heartbeat = undefined;
     staged = undefined;
-    if (sent !== undefined && sent.room === source())
-      sent.room.live.send(PreviewPuzzlePath({ ...sent.preview, action: null }));
+    if (sent && notify)
+      room.live.send(PreviewPuzzlePath({ ...scope, action: null }));
     sent = undefined;
   }
-  onCleanup(clear);
 
   function keepAlive() {
-    if (
-      sent !== undefined &&
-      sent.room === source() &&
-      samePosition(sent.preview, scope())
-    )
-      sent.room.live.send(PreviewPuzzlePath(sent.preview));
+    if (sent) room.live.send(PreviewPuzzlePath(sent));
   }
 
-  function publish(room: Room) {
+  function publish() {
     scheduled = undefined;
-    const next = staged;
+    const read = staged;
     staged = undefined;
-    if (
-      next === undefined ||
-      room !== source() ||
-      !samePosition(next.scope, scope())
-    )
-      return;
-    const preview = { ...next.scope, action: next.read() };
-    room.live.send(PreviewPuzzlePath(preview));
-    sent = { room, preview };
+    if (!read) return;
+    sent = { ...scope, action: read() };
+    keepAlive();
     heartbeat ??= timers.setInterval(keepAlive, KEEP_ALIVE_MS);
   }
 
-  return (read) => {
-    const room = source();
-    if (read === null || room === undefined) {
-      clear();
-      return;
-    }
-    staged = { scope: scope(), read };
-    scheduled ??= timers.setTimeout(() => publish(room), UPDATE_INTERVAL_MS);
+  const show: ShowPath = (read) => {
+    if (closed) return;
+    if (read === null) return clear();
+    staged = read;
+    scheduled ??= timers.setTimeout(publish, UPDATE_INTERVAL_MS);
+  };
+  return {
+    room,
+    show,
+    dispose: (notify: boolean) => {
+      closed = true;
+      clear(notify);
+    },
   };
 }
 
-function createPreviewReceiver(
-  room: () => Room | undefined,
-  scope: () => Scope
+function receivePaths(
+  room: Room,
+  scope: Scope,
+  timers: Timers,
+  show: (action: string | null) => void
 ) {
-  const timers = useTimers();
-  const [remote, setRemote] = createSignal<Preview | null>(null);
-  createEffect(room, (current) => {
-    setRemote(null);
-    if (current === undefined) return;
-    let expiry: ReturnType<typeof timers.setTimeout> | undefined;
-    const stop = current.live.on(PreviewPuzzlePath, (preview) => {
-      if (preview.attemptId !== scope().attemptId) return;
-      if (expiry !== undefined) timers.clearTimeout(expiry);
-      setRemote(preview.action === null ? null : preview);
-      if (preview.action !== null)
-        expiry = timers.setTimeout(() => setRemote(null), PREVIEW_LEASE_MS);
-    });
-    return () => {
-      stop();
-      if (expiry !== undefined) timers.clearTimeout(expiry);
-    };
+  let expiry: ReturnType<typeof timers.setTimeout> | undefined;
+  let closed = false;
+  const stop = room.live.on(PreviewPuzzlePath, (preview) => {
+    if (closed || !samePosition(preview, scope)) return;
+    if (expiry !== undefined) timers.clearTimeout(expiry);
+    show(preview.action);
+    if (preview.action !== null)
+      expiry = timers.setTimeout(() => show(null), PREVIEW_LEASE_MS);
   });
-  return createMemo(() => {
-    const value = remote();
-    return room() !== undefined &&
-      value !== null &&
-      samePosition(value, scope())
-      ? value.action
-      : null;
-  });
+  return () => {
+    closed = true;
+    stop();
+    if (expiry !== undefined) timers.clearTimeout(expiry);
+  };
 }
 
 export function usePuzzlePathPreview(
@@ -136,18 +126,55 @@ export function usePuzzlePathPreview(
     return controller !== undefined && controller.clientId !== clientId();
   });
   const room = () => (connected() && synced() ? entry()?.room : undefined);
-  const show = createPreviewSender(
-    () => (following() ? undefined : room()),
-    scope
+  return createPuzzlePathPreview(room, following, scope);
+}
+
+export function createPuzzlePathPreview(
+  room: () => Room | undefined,
+  following: () => boolean,
+  scope: () => Scope
+): NonNullable<PuzzlePlayerProps['pathPreview']> {
+  const timers = useTimers();
+  const target = createMemo(
+    () => ({ room: room(), scope: scope(), following: following() }),
+    {
+      equals: (a, b) =>
+        a.room === b.room &&
+        a.following === b.following &&
+        samePosition(a.scope, b.scope),
+    }
   );
-  const action = createPreviewReceiver(
-    () => (following() ? room() : undefined),
-    scope
-  );
+  const sender = createMemo(() => {
+    const current = target();
+    return current.room && !current.following
+      ? createPreviewSender(current.room, current.scope, timers)
+      : undefined;
+  });
+  let active: ReturnType<typeof createPreviewSender> | undefined;
+  createEffect(sender, (next) => {
+    active?.dispose(active.room === next?.room);
+    active = next;
+  });
+  onCleanup(() => active?.dispose(true));
+  const [remote, setRemote] = createSignal<{
+    target: ReturnType<typeof target>;
+    action: string;
+  } | null>(null);
+  createEffect(target, (current) => {
+    setRemote(null);
+    if (!current.room || !current.following) return undefined;
+    return receivePaths(current.room, current.scope, timers, (action) => {
+      setRemote(action === null ? null : { target: current, action });
+    });
+  });
+  const ignore: ShowPath = () => {};
   return {
     get action() {
-      return action();
+      const value = remote();
+      return value?.target === target() ? value.action : null;
     },
-    show,
+    get show() {
+      return sender()?.show ?? ignore;
+    },
   };
 }

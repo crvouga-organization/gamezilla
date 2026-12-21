@@ -76,6 +76,16 @@ export function resolveConfig(partial?: Partial<Config>): Config {
     merged.defaultDeadlineMs > 0,
     'config.defaultDeadlineMs must be > 0'
   );
+  for (const estimate of [
+    merged.createEstimatedMs,
+    merged.dropEstimatedMs,
+    merged.metaEstimatedMs,
+  ]) {
+    assert.ok(
+      Number.isSafeInteger(estimate) && estimate > 0,
+      'action estimates must be positive safe integers'
+    );
+  }
   return Object.freeze(merged);
 }
 

@@ -9,7 +9,14 @@ import {
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { type Accessor, createSignal, For, onCleanup, Show } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createSignal,
+  For,
+  onCleanup,
+  Show,
+} from 'solid-js';
 import styles from './direction-pad.module.css';
 
 export type DirectionPadHeading = 'up' | 'right' | 'down' | 'left';
@@ -103,11 +110,11 @@ export function createHoldRepeat(args: {
     stop();
     waiting = args.timers.setTimeout(() => {
       waiting = null;
-      args.fire();
       repeating = args.timers.setInterval(
         args.fire,
         args.intervalMs ?? HOLD_INTERVAL_MS
       );
+      args.fire();
     }, args.delayMs ?? HOLD_DELAY_MS);
   };
   return { start, stop };
@@ -205,13 +212,6 @@ function PadButtonKeyCap(props: { readonly label: string }): JSX.Element {
   );
 }
 
-function useHold(pad: DirectionPadProps, fire: () => void) {
-  if (pad.repeat !== true) return undefined;
-  const hold = createHoldRepeat({ timers: useTimers(), fire });
-  onCleanup(hold.stop);
-  return hold;
-}
-
 function padAriaShortcuts(
   heading: DirectionPadHeading,
   keyHint: string | undefined
@@ -234,17 +234,38 @@ function PadGlyph(props: {
   );
 }
 
-function usePadRelease(hold: HoldRepeat | undefined, reset: () => void) {
+function usePadHold(
+  inert: Accessor<boolean>,
+  repeat: Accessor<boolean>,
+  fire: () => void
+) {
+  const [held, setHeld] = createSignal(false);
   let contact: AbortController | undefined;
   const release = () => {
     contact?.abort();
     contact = undefined;
-    hold?.stop();
-    reset();
+    setHeld(false);
   };
   onCleanup(() => contact?.abort());
+  createEffect(
+    () => (inert() ? 'blocked' : repeat() ? 'repeat' : 'single'),
+    (mode, previous) => {
+      if (mode === 'blocked' || (mode === 'single' && previous === 'repeat'))
+        release();
+    }
+  );
+  createEffect(
+    () => (held() && !inert() && repeat() ? useTimers() : undefined),
+    (timers) => {
+      if (!timers) return;
+      const hold = createHoldRepeat({ timers, fire });
+      hold.start();
+      return hold.stop;
+    }
+  );
   function watch(event: PointerEvent) {
-    if (hold && event.currentTarget instanceof Element) {
+    setHeld(true);
+    if (event.currentTarget instanceof Element) {
       contact?.abort();
       contact = new AbortController();
       const doc = event.currentTarget.ownerDocument;
@@ -253,7 +274,7 @@ function usePadRelease(hold: HoldRepeat | undefined, reset: () => void) {
       doc.addEventListener('visibilitychange', release, options);
     }
   }
-  return { watch, release };
+  return { held, watch, release };
 }
 
 function PadButton(props: {
@@ -261,24 +282,24 @@ function PadButton(props: {
   pad: DirectionPadProps;
 }): JSX.Element {
   let pressed = false;
-  const [held, setHeld] = createSignal(false);
   const inert = () => props.pad.disabled || props.pad.concealed === true;
-  const active = () =>
-    held() || props.pad.activeHeadings?.has(props.heading) === true;
   const keyHint = () => props.pad.keyHints?.[props.heading];
   const fire = (repeated: boolean) => {
     if (!inert()) props.pad.onDirection(props.heading, repeated);
   };
-  // oxlint-disable-next-line solid/reactivity
-  const hold = useHold(props.pad, () => fire(true));
-  const { watch, release } = usePadRelease(hold, () => setHeld(false));
+  const { held, watch, release } = usePadHold(
+    inert,
+    () => props.pad.repeat === true,
+    () => fire(true)
+  );
+  const active = () =>
+    held() || props.pad.activeHeadings?.has(props.heading) === true;
   const onPointerDown = (event: PointerEvent) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (inert() || (event.pointerType === 'mouse' && event.button !== 0))
+      return;
     watch(event);
     pressed = true;
-    setHeld(true);
     fire(false);
-    hold?.start();
   };
   return (
     <SdkButton

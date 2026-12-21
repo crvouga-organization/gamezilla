@@ -135,6 +135,8 @@ describe('GET /health/ready', () => {
           expect(check?.output).toBeUndefined();
         } else {
           expect(check?.output ?? '').not.toBe('');
+          if (db.kind === 'error')
+            expect(check?.output).toBe('postgres query failed');
         }
         if (db.kind === 'hang') {
           expect(check?.observedValue).toBeGreaterThanOrEqual(
@@ -190,6 +192,10 @@ describe('PubSub readiness probe', () => {
         db
       );
       expect(badReady.status).toBe('fail');
+      expect(badReady.checks['pubsub:responseTime']?.[0]?.output).toBe(
+        'pubsub publish failed'
+      );
+      expect(JSON.stringify(badReady)).not.toContain('broker offline');
       expect(badReady.checks['pubsub:responseTime']?.[0]?.status).toBe('fail');
     } finally {
       await db.disconnect();

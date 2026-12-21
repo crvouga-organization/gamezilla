@@ -12,6 +12,7 @@ import type {
   SpaceGameSeat,
   SpacePerson,
   SpacePersonData,
+  SpacePersonWords,
   SpacePhase,
 } from '../space-types';
 import { spaceDataSet, useSpacePersonWords } from '../space-types';
@@ -88,6 +89,18 @@ function DataLine(props: {
   );
 }
 
+function cellText(
+  person: SpacePerson,
+  words: SpacePersonWords,
+  data: SpacePersonData | undefined
+): string {
+  const initials =
+    person.kind === 'person' ? avatarInitials(person.name) : undefined;
+  return [initials, words.name(person), data?.swatch?.mark, data?.value]
+    .filter(Boolean)
+    .join(' ');
+}
+
 /**
  * `SpacePersonCell` -- one entry of a space's people row, a fixed 64 x 88
  * button: the avatar with its badges (the host's crown, a status badge
@@ -107,7 +120,7 @@ export function SpacePersonCell(props: SpacePersonCellProps): JSX.Element {
   const data = () => (props.phase === 'inGame' ? props.seat?.data : props.data);
   const said = () =>
     [
-      words.name(props.person),
+      cellText(props.person, words, data()),
       ...words.summary(props.person, status(), data()),
     ].join(', ');
   let face: HTMLElement | undefined;
@@ -147,14 +160,14 @@ export function SpacePersonCell(props: SpacePersonCellProps): JSX.Element {
           status={status()}
           muted={props.person.muted === true}
         />
-      </span>
+      </span>{' '}
       <span
         class={`text textCaption ${styles['name']}`}
         data-quiet={String(props.person.kind === 'openSeat')}
         aria-hidden="true"
       >
         {words.name(props.person)}
-      </span>
+      </span>{' '}
       <DataLine data={data()} on={turn()} />
     </SdkButton>
   );

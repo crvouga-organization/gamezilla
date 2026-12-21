@@ -230,6 +230,11 @@ function pushOwnedDropAction(
   assertIsOwnedName(ix.name);
   actions.push({
     kind: 'drop',
+    expectedIndex: {
+      ...ix,
+      columns: [...ix.columns],
+      include: [...ix.include],
+    },
     name: asOwnedIndexName(ix.name),
     definition: null,
     estimatedMs: dropEstimatedMs,
@@ -252,7 +257,8 @@ function pushDeprecateDropActions(args: {
   const desiredNames = new Set(args.desiredByName.keys());
   for (let i = 0; i < args.ownedActual.length; i++) {
     const ix = present(args.ownedActual[i], 'args.ownedActual[i]');
-    if (!isOwnedName(ix.name) || args.desiredByName.has(ix.name)) continue;
+    if (!ix.isValid || !isOwnedName(ix.name) || args.desiredByName.has(ix.name))
+      continue;
     if (isOwnedCoveredByValidIndex(ix, args.indexes, desiredNames)) {
       pushOwnedDropAction(ix, args.config.dropEstimatedMs, args.actions);
       continue;

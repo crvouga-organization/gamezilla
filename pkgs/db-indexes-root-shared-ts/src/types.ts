@@ -115,6 +115,7 @@ export type PlanActionKind =
   | 'drop';
 
 export type PlanAction = {
+  readonly expectedIndex?: IndexInfo;
   readonly kind: PlanActionKind;
   readonly name: OwnedIndexName;
   readonly definition: IndexDefinition | null;

@@ -21,10 +21,10 @@ test('only a nonempty matching actor holds the target-specific puzzle roles', ()
           puzzlePlayerId: player,
         });
         expect(roles.includes(ROLE.puzzleAuthor)).toBe(
-          actor.length > 0 && actor === author
+          actor.trim().length > 0 && actor === author
         );
         expect(roles.includes(ROLE.puzzlePlayer)).toBe(
-          actor.length > 0 && actor === player
+          actor.trim().length > 0 && actor === player
         );
       }
     )
@@ -51,7 +51,7 @@ test('only the actor who created a game session holds its creator role', () => {
         resolveResourceRoles(actor, {
           gameSessionCreatorId: creator,
         }).includes(ROLE.gameSessionCreator)
-      ).toBe(actor.length > 0 && actor === creator);
+      ).toBe(actor.trim().length > 0 && actor === creator);
     })
   );
 });
@@ -79,5 +79,45 @@ test('a game session creator may set up and run their game, and nobody else may'
         scope: { spacePresence: 'host', gameSessionCreatorId: 'alice' },
       }).allowed
     ).toBe(false);
+  }
+});
+
+test('resource grants stay with their own actor even when the room host differs', () => {
+  const grants = [
+    [PERMISSION.friendsCancelRequest, 'sender'],
+    [PERMISSION.friendsAnswerRequest, 'recipient'],
+    [PERMISSION.puzzlesEditAttempt, 'player'],
+    [PERMISSION.puzzlesEditContent, 'author'],
+    [PERMISSION.puzzlesPlaytestContent, 'author'],
+    [PERMISSION.puzzlesPublishContent, 'author'],
+    [PERMISSION.gameSessionStart, 'creator'],
+  ] as const;
+  const scope = {
+    friendRequest: { fromUserId: 'sender', toUserId: 'recipient' },
+    puzzleOwnerId: 'author',
+    puzzlePlayerId: 'player',
+    gameSessionCreatorId: 'creator',
+    spacePresence: 'host',
+  } as const;
+  const actors = new Set(['visitor', ...grants.map(([, id]) => id)]);
+  for (const [key, owner] of grants) {
+    for (const actorId of actors) {
+      expect({
+        actorId,
+        key,
+        allowed: decideResourceGrant({ actorId, key, scope }).allowed,
+      }).toEqual({ actorId, key, allowed: actorId === owner });
+    }
+    for (const actorId of ['', ' ', '\t']) {
+      const unknown = {
+        friendRequest: { fromUserId: actorId, toUserId: actorId },
+        puzzleOwnerId: actorId,
+        puzzlePlayerId: actorId,
+        gameSessionCreatorId: actorId,
+      };
+      expect(
+        decideResourceGrant({ actorId, key, scope: unknown }).allowed
+      ).toBe(false);
+    }
   }
 });

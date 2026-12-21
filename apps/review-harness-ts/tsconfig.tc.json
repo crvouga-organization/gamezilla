@@ -1,11 +1,17 @@
 {
-  "extends": "./tsconfig.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "types": ["bun", "node", "vite/client"],
+    "preserveSymlinks": true,
+    "allowImportingTsExtensions": true,
     "paths": {
       "@heroui-pro/react/*": [
         "./node_modules/@heroui-pro/react/dist/components/*/index.d.ts",
         "./types/*.d.ts"
       ]
     }
-  }
+  },
+  "include": ["src", "tests", "types", "vite.config.mts"]
 }

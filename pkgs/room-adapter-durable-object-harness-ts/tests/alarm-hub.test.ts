@@ -65,3 +65,55 @@ test('the alarm is always the earliest wake saved by any registered module, whic
     )
   );
 });
+
+test('overlapping module opens keep the new bot deadline when an earlier storage snapshot was empty', async () => {
+  const kv = new AlarmKv();
+  const hub = new DoAlarmHub(kv, MODULES);
+  await Promise.all([
+    hub.setModuleEarliest('clocks', 90),
+    hub.setModuleEarliest('bots', 5),
+  ]);
+  expect(kv.alarm).toBe(5);
+  await hub.setModuleEarliest('clocks', null);
+  expect(kv.alarm).toBe(5);
+});
+
+test('a delayed clock write cannot overwrite an earlier bot alarm from another module', async () => {
+  const started = Promise.withResolvers<void>();
+  const finish = Promise.withResolvers<void>();
+  const kv = new AlarmKv();
+  kv.setAlarm = async (at) => {
+    if (at === 90) {
+      started.resolve();
+      await finish.promise;
+    }
+    kv.alarm = at;
+  };
+  const hub = new DoAlarmHub(kv, MODULES);
+  const first = hub.setModuleEarliest('clocks', 90);
+  await started.promise;
+  const second = hub.setModuleEarliest('bots', 5);
+  finish.resolve();
+  await Promise.all([first, second]);
+  expect(kv.alarm).toBe(5);
+  await hub.setModuleEarliest('bots', null);
+  expect(kv.alarm).toBe(90);
+});
+
+test('an interrupted alarm write reports failure and leaves subsequent writes retryable', async () => {
+  const kv = new AlarmKv();
+  let fail = true;
+  kv.setAlarm = async (at) => {
+    if (fail) throw new Error('alarm write rejected');
+    kv.alarm = at;
+  };
+  const hub = new DoAlarmHub(kv, MODULES);
+  await expect(hub.setModuleEarliest('clocks', 5)).rejects.toThrow(
+    'alarm write rejected'
+  );
+  fail = false;
+  await hub.setModuleEarliest('bots', 90);
+  expect(kv.alarm).toBe(5);
+  await hub.setModuleEarliest('clocks', null);
+  expect(kv.alarm).toBe(90);
+});

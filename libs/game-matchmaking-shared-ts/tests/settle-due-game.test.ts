@@ -1,10 +1,16 @@
 import { expect, test } from 'bun:test';
+import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { changeMultiplayerAvailability } from '@libs/game-matchmaking-shared-ts/multiplayer-availability';
+import {
+  clockLeftMs,
+  multiplayerDeadlineMs,
+} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { settleDueGame } from '@libs/game-matchmaking-shared-ts/settle-due-game';
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
+import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -150,3 +156,48 @@ test('an unchanged availability transition notifies no players', async () => {
     await db.disconnect();
   }
 });
+
+test.each([
+  { pause: 500, resume: 1500, remaining: 1000, deadline: 2500 },
+  { pause: 1250, resume: 1100, remaining: 750, deadline: 2000 },
+  { pause: 1250, resume: 500, remaining: 750, deadline: 2000 },
+  { pause: 1500, resume: 2000, remaining: 500, deadline: 2500 },
+])(
+  'pausing at $pause and resuming at $resume excludes only time actually paused',
+  async ({ pause, resume, remaining, deadline }) => {
+    const db = await openConformanceDb(TABLES);
+    try {
+      await reconcileOutbox(db);
+      await seedMultiplayerGame(db, { ...DUE, clock_at_ms: 1000 });
+      for (const available of [false, true]) {
+        const nowMs = available ? resume : pause;
+        await changeMultiplayerAvailability(
+          db,
+          {
+            gameId: DUE.id,
+            available,
+            nowMs,
+            createId: () => String(nowMs),
+          },
+          GAMES
+        );
+        const game = await new MultiplayerGameRepository(db).byId(DUE.id);
+        if (!game) throw new Error('The game was not persisted');
+        expect(game.paused_at_ms).toBe(
+          available ? null : Math.max(pause, 1000)
+        );
+        expect(clockLeftMs(game, 'white', resume)).toBe(remaining);
+        expect(clockLeftMs(game, 'black', resume)).toBe(60_000);
+        expect(multiplayerDeadlineMs(game)).toBe(available ? deadline : null);
+        expect(clockLeftMs(game, 'white', deadline - 1)).toBe(
+          available ? 1 : remaining
+        );
+        expect(clockLeftMs(game, 'white', deadline)).toBe(
+          available ? 0 : remaining
+        );
+      }
+    } finally {
+      await db.disconnect();
+    }
+  }
+);

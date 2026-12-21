@@ -9,30 +9,44 @@ import type {
   TypographySample,
 } from './types';
 
-function parseActFailure(entry: unknown): ActFailure | null {
-  if (typeof entry !== 'object' || entry === null) return null;
+function isNonemptyText(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function requireFinding(entry: unknown): asserts entry is object {
+  if (
+    typeof entry !== 'object' ||
+    entry === null ||
+    Array.isArray(entry) ||
+    !['rule', 'title', 'target', 'wcag'].every((key) =>
+      Object.hasOwn(entry, key)
+    )
+  )
+    throw new TypeError('Invalid accessibility finding');
+}
+
+function parseActFailure(entry: unknown): ActFailure {
+  requireFinding(entry);
   const rule: unknown = Reflect.get(entry, 'rule');
   const title: unknown = Reflect.get(entry, 'title');
   const target: unknown = Reflect.get(entry, 'target');
-  const wcagRaw: unknown = Reflect.get(entry, 'wcag');
+  const raw: unknown = Reflect.get(entry, 'wcag');
+  const wcag: unknown[] = Array.isArray(raw) ? Array.from(raw) : [];
   if (
-    typeof rule !== 'string' ||
-    typeof title !== 'string' ||
-    typeof target !== 'string'
-  ) {
-    return null;
-  }
-  const wcag = Array.isArray(wcagRaw)
-    ? wcagRaw.filter((item): item is string => typeof item === 'string')
-    : [];
+    !isNonemptyText(rule) ||
+    !isNonemptyText(title) ||
+    !isNonemptyText(target) ||
+    wcag.length === 0 ||
+    !wcag.every(isNonemptyText)
+  )
+    throw new TypeError('Incomplete accessibility finding');
   return { rule, title, wcag, target };
 }
 
 export function parseActFailures(raw: unknown): ActFailure[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .map(parseActFailure)
-    .filter((item): item is ActFailure => item !== null);
+  if (!Array.isArray(raw))
+    throw new TypeError('Missing accessibility audit results');
+  return Array.from(raw, parseActFailure);
 }
 
 export type BrowserStage1DomBundle = {
@@ -324,6 +338,13 @@ const COLLECT_TYPOGRAPHY = `
 `;
 
 export function buildStage1DomProbeScript(vw: number, vh: number): string {
+  if (
+    !Number.isSafeInteger(vw) ||
+    !Number.isSafeInteger(vh) ||
+    vw <= 0 ||
+    vh <= 0
+  )
+    throw new RangeError('Invalid audit viewport');
   return `(function (vw, vh) {
     ${PROBE_HELPERS}
     var scopeRoot = activeScopeRoot();

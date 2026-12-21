@@ -75,3 +75,20 @@ test('all 512 warehouse puzzles ship in canonical notation with distinct layouts
     expect(writeSokobanNotation(parsed.value)).toBe(puzzle.definition);
   }
 });
+
+test('a notation export cannot silently drop surplus squares or truncate a row', () => {
+  const parsed = readSokobanNotation('SK1:@-$.');
+  if (!parsed.valid) throw new Error('Valid corridor was refused');
+  const { board } = parsed.value;
+  for (const invalid of [
+    { ...board, width: 3 },
+    { ...board, width: 5 },
+    { ...board, height: 2 },
+    { ...board, squares: [...board.squares, 'floor' as const] },
+  ]) {
+    expect(() =>
+      writeSokobanNotation({ board: invalid, extensions: [] })
+    ).toThrow();
+    expect(() => encodeSokobanBoard(invalid)).toThrow();
+  }
+});

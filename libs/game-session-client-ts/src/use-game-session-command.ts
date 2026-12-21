@@ -3,7 +3,7 @@ import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-sessio
 import { gameSessionCreatorRefusal } from '@libs/game-session-shared-ts/game-session-refusal';
 import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { useOptionalSpaceModule } from '@libs/spaces-client-ts/space-module-context';
+import { usePrepareSpaceCommand } from '@libs/spaces-client-ts/space-module-context';
 import { useSpaceOpenRooms } from '@libs/spaces-client-ts/space-open-rooms-store';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
 import {
@@ -18,10 +18,6 @@ import {
 } from '@libs/spaces-client-ts/use-space-room-selector';
 import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
 import { useNamedRoomRoster } from '@pkgs/room-root-client-ts/room-clients-context';
-import type {
-  RoomCommandPayload,
-  RoomState,
-} from '@pkgs/room-root-shared-ts/types';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { createSignal, onCleanup } from 'solid-js';
@@ -61,18 +57,6 @@ function useHostRefusal(): (choice: GameSessionChoice) => string {
       ) || 'the host is offline'
     );
   };
-}
-
-function preparingCommands(
-  module: ReturnType<typeof useOptionalSpaceModule>,
-  clock: ReturnType<typeof useClock>
-) {
-  return module === undefined
-    ? {}
-    : {
-        prepare: (state: RoomState, payload: RoomCommandPayload) =>
-          module.prepareLocalCommand(state, payload, clock.now()),
-      };
 }
 
 function currentGameSession(
@@ -118,7 +102,7 @@ export function useGameSessionCommand(
   const myId = useMyId();
   const mayRunLocally = useMayRunLocally(() => spaceId() ?? '');
   const hostRefusal = useHostRefusal();
-  const preparing = preparingCommands(useOptionalSpaceModule(), clock);
+  const prepare = usePrepareSpaceCommand();
   const [error, setError] = createSignal('');
   const [settled, setSettled] = createSignal(0);
   const [submitting, setSubmitting] = createSignal(false);
@@ -146,7 +130,7 @@ export function useGameSessionCommand(
           pending,
           rules,
           actor: myId(),
-          ...preparing,
+          prepare: (state, payload) => prepare(state, payload, clock.now()),
           ...(chooseLocal === undefined ? {} : { chooseLocal }),
           onWaiting: () => setWaiting(true),
         },

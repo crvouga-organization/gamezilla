@@ -140,3 +140,90 @@ describe('postgres batched backfill', () => {
     nullYieldingBackfillTerminates
   );
 });
+
+const recoveryEntries = (expand: boolean) =>
+  registerTables([
+    defineTable({
+      domain: 'entries',
+      name: 'entries',
+      columns: {
+        label: 'text',
+        ...(expand
+          ? { label_copy: { type: 'text', backfill: { from: 'label' } } }
+          : {}),
+      },
+    }),
+  ]);
+
+async function interruptSecondBatch(sqlClient: PostgresSqlClient) {
+  let attempts = 0;
+  await expect(
+    sqlClient.transaction(async (tx) => {
+      const fault = createRecordingPostgresClient(sqlClient.dbScope, {
+        query: (q) => tx.query(q),
+        run: async (q) => {
+          if (/^UPDATE\b/i.test(q.sql)) {
+            attempts += 1;
+            if (attempts === 2) throw new Error('lost storage after one batch');
+          }
+          return tx.run(q);
+        },
+      });
+      await postgres(recoveryEntries(true), fault, {
+        alreadyInTransaction: true,
+        skipAdvisoryLock: true,
+        indexPhase: 'skip',
+      }).reconcile();
+    })
+  ).rejects.toThrow('lost storage after one batch');
+  expect(attempts).toBe(2);
+  expect(
+    await sqlClient.query(
+      sql<{
+        column_name: string;
+      }>`SELECT column_name FROM information_schema.columns WHERE table_name = 'entries' AND column_name = 'label_copy'`
+    )
+  ).toEqual([]);
+}
+
+test('an interrupted second batch rolls back the expansion before a clean rolling upgrade', async () => {
+  const harness = await createEmulatesPostgresTestClient('backfill_recovery');
+  const { sqlClient } = harness;
+  try {
+    await postgres(recoveryEntries(false), sqlClient).reconcile();
+    await insertEntryRows(sqlClient);
+    await interruptSecondBatch(sqlClient);
+    await sqlClient.run(
+      sql`INSERT INTO entries (id, label) VALUES ('old-client', 'still writable')`
+    );
+    await postgres(recoveryEntries(true), sqlClient).reconcile();
+    const restored = await sqlClient.query(
+      sql<{
+        n: number;
+      }>`SELECT count(*)::int AS n FROM entries WHERE label_copy = label`
+    );
+    expect(restored).toEqual([{ n: ROWS + 1 }]);
+    await sqlClient.run(
+      sql`INSERT INTO entries (id, label) VALUES ('rolling', 'old writer')`
+    );
+    await sqlClient.run(
+      sql`INSERT INTO entries (id, label, label_copy) VALUES ('new-writer', 'old reader', 'new reader')`
+    );
+    expect(
+      await sqlClient.query(
+        sql<{
+          label: string;
+        }>`SELECT label FROM entries WHERE id = 'new-writer'`
+      )
+    ).toEqual([{ label: 'old reader' }]);
+    expect(
+      await sqlClient.query(
+        sql<{
+          label_copy: string | null;
+        }>`SELECT label_copy FROM entries WHERE id = 'rolling'`
+      )
+    ).toEqual([{ label_copy: null }]);
+  } finally {
+    await harness.close();
+  }
+}, 60_000);

@@ -1,16 +1,28 @@
 import { ancestorsOf } from './dom-access';
 
 type Displayed = {
+  readonly unpainted?: boolean;
   readonly display: string | undefined;
   readonly visibility: string | undefined;
 };
+
+function unpaintedStyle(style: CSSStyleDeclaration): boolean {
+  if (style.display === 'contents') return false;
+  if (style.opacity === '0' || style.clipPath === 'inset(50%)') return true;
+  if (style.position !== 'absolute' && style.position !== 'fixed') return false;
+  return /^rect\(0(?:px)?(?:,?\s+0(?:px)?){3}\)$/.test(style.clip);
+}
 
 function read(element: Element): Displayed {
   const view = element.ownerDocument.defaultView;
   if (view === null) return { display: undefined, visibility: undefined };
   try {
     const style = view.getComputedStyle(element);
-    return { display: style.display, visibility: style.visibility };
+    return {
+      display: style.display,
+      visibility: style.visibility,
+      unpainted: unpaintedStyle(style),
+    };
   } catch {
     return { display: undefined, visibility: undefined };
   }
@@ -38,6 +50,10 @@ function createStyleReads() {
 }
 
 const styles = createStyleReads();
+
+export function unpainted(element: Element): boolean {
+  return styles.of(element).unpainted === true;
+}
 
 export function withStableStyles<Result>(walk: () => Result): Result {
   return styles.once(walk);

@@ -14,7 +14,6 @@ import type {
   ViolationCategory,
   VlmCritique,
 } from '@pkgs/ui-quality-shared-ts/types';
-import type { DefectEmbeddingBank } from './feedback';
 import type {
   BaselineSnapshot,
   ScreenScoreRecord,
@@ -22,12 +21,7 @@ import type {
   ShardOutput,
   ShardProfile,
 } from './report';
-import {
-  decodeFloat32Base64,
-  type FormFactor,
-  type ScreenScenarioSpec,
-  type UiClipScope,
-} from './scoring';
+import type { FormFactor, ScreenScenarioSpec, UiClipScope } from './scoring';
 
 export { expandVisualScenarios, formFactorForWidth, type VisualScenario };
 
@@ -61,6 +55,9 @@ export type ManifestDefectBank = {
 };
 
 export type UiQualityManifest = {
+  readonly commit: string;
+  readonly bundleDigest: string;
+  readonly preparationId: string;
   readonly modelId: string;
   readonly revision: string;
   readonly scope: UiClipScope;
@@ -80,9 +77,30 @@ function readStringField(record: Record<string, unknown>, key: string): string {
   return value;
 }
 
+function digestField(record: Record<string, unknown>, key: string) {
+  const text = readStringField(record, key);
+  const format = key === 'commit' ? /^[0-9a-f]{40}$/ : /^[0-9a-f]{64}$/;
+  if (!format.test(text)) throw new TypeError('Invalid UI ' + key);
+  return text;
+}
+
 function readNumberField(record: Record<string, unknown>, key: string): number {
   const value = record[key];
-  if (typeof value !== 'number') throw new TypeError(`Expected number ${key}`);
+  if (typeof value !== 'number' || !Number.isFinite(value))
+    throw new TypeError(`Expected number ${key}`);
+  return value;
+}
+
+function normalizedScore(value: Record<string, unknown>) {
+  const score = readNumberField(value, 'score');
+  if (score < 0 || score > 1) throw new TypeError('Invalid normalized score');
+  return score;
+}
+
+function positiveInteger(record: Record<string, unknown>, key: string): number {
+  const value = readNumberField(record, key);
+  if (!Number.isSafeInteger(value) || value <= 0)
+    throw new TypeError('Expected positive integer ' + key);
   return value;
 }
 
@@ -92,7 +110,7 @@ function readStringMap(
 ): Record<string, string> {
   const value = record[key];
   if (!isRecord(value)) throw new TypeError(`Expected object ${key}`);
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = Object.create(null);
   for (const [k, v] of Object.entries(value)) {
     if (typeof v !== 'string')
       throw new TypeError(`Expected string ${key}.${k}`);
@@ -128,7 +146,7 @@ function parsePromptBank(value: unknown): ManifestPromptBank | undefined {
 
 function parseManifestScenario(value: unknown): ManifestScenario {
   if (!isRecord(value)) throw new TypeError('Manifest scenario is not object');
-  const width = readNumberField(value, 'width');
+  const width = positiveInteger(value, 'width');
   const posEmbedding = value['posEmbedding'];
   const negEmbedding = value['negEmbedding'];
   return {
@@ -137,7 +155,7 @@ function parseManifestScenario(value: unknown): ManifestScenario {
     title: readStringField(value, 'title'),
     storyName: readStringField(value, 'storyName'),
     width,
-    height: readNumberField(value, 'height'),
+    height: positiveInteger(value, 'height'),
     formFactor: parseFormFactor(value['formFactor'], width),
     suffix: readStringField(value, 'suffix'),
     globals: readStringMap(value, 'globals'),
@@ -166,6 +184,9 @@ export function parseUiQualityManifest(text: string): UiQualityManifest {
     revision: readStringField(parsed, 'revision'),
     scope,
     generatedAt: readStringField(parsed, 'generatedAt'),
+    commit: digestField(parsed, 'commit'),
+    bundleDigest: digestField(parsed, 'bundleDigest'),
+    preparationId: digestField(parsed, 'preparationId'),
     ...(promptBank ? { promptBank } : {}),
     defectBank: {
       globalPoorEmbedding: readStringField(defectBank, 'globalPoorEmbedding'),
@@ -205,7 +226,7 @@ function parseViolationCategory(value: unknown): ViolationCategory {
   ) {
     return value;
   }
-  return 'layout';
+  throw new TypeError('Invalid UI quality violation category');
 }
 
 function parseViolation(value: unknown): Violation {
@@ -302,15 +323,16 @@ function parseArrayField<T>(value: unknown, parser: (item: unknown) => T): T[] {
 }
 
 function parseViolationsField(record: Record<string, unknown>): Violation[] {
-  const source = Array.isArray(record['violations'])
-    ? record['violations']
-    : record['layoutViolations'];
-  return parseArrayField(source, parseViolation);
+  const source = record['violations'];
+  if (!Array.isArray(source))
+    throw new TypeError('Missing UI quality violations');
+  return source.map(parseViolation);
 }
 
 function parseScoreRecord(value: unknown): ScreenScoreRecord {
   if (!isRecord(value)) throw new TypeError('Score record is not an object');
   const captureMs = readNumberField(value, 'captureMs');
+  if (captureMs <= 0) throw new TypeError('Expected positive capture time');
   const thumbnail = value['thumbnail'];
   const rawScreenshot = value['rawScreenshot'];
   const critique = parseOptionalCritique(value['critique']);
@@ -319,11 +341,12 @@ function parseScoreRecord(value: unknown): ScreenScoreRecord {
     storyId: readStringField(value, 'storyId'),
     title: readStringField(value, 'title'),
     storyName: readStringField(value, 'storyName'),
-    width: readNumberField(value, 'width'),
-    height: readNumberField(value, 'height'),
+    width: positiveInteger(value, 'width'),
+    height: positiveInteger(value, 'height'),
+    globals: readStringMap(value, 'globals'),
     caption: readStringField(value, 'caption'),
-    crops: readNumberField(value, 'crops'),
-    score: readNumberField(value, 'score'),
+    crops: positiveInteger(value, 'crops'),
+    score: normalizedScore(value),
     rawScore: readNumberField(value, 'rawScore'),
     poorScore: readNumberField(value, 'poorScore'),
     margin: readNumberField(value, 'margin'),
@@ -382,6 +405,12 @@ export function parseShardOutput(text: string): ShardOutput {
   const inferenceMs = readNumberField(parsed, 'inferenceMs');
   return {
     shard: readStringField(parsed, 'shard'),
+    commit: digestField(parsed, 'commit'),
+    manifestDigest: digestField(parsed, 'manifestDigest'),
+    assignedKeys: parseArrayField(parsed['assignedKeys'], (key) => {
+      if (typeof key !== 'string') throw new TypeError('Invalid scenario key');
+      return key;
+    }),
     modelId: readStringField(parsed, 'modelId'),
     revision: readStringField(parsed, 'revision'),
     durationMs,
@@ -402,15 +431,16 @@ export function parseShardOutput(text: string): ShardOutput {
 function parseDefectCalibration(
   value: unknown
 ): DefectCalibrationMap | undefined {
-  if (!isRecord(value)) return undefined;
+  if (value === undefined) return undefined;
+  if (!isRecord(value)) throw new TypeError('Invalid defect calibration');
   const out: Record<string, DefectCalibrationEntry> = {};
   for (const [tag, entry] of Object.entries(value)) {
-    if (!isRecord(entry)) continue;
-    const median = entry['median'];
-    const scale = entry['scale'];
-    if (typeof median === 'number' && typeof scale === 'number') {
-      out[tag] = { median, scale };
-    }
+    if (!tag.trim() || tag === '__proto__' || !isRecord(entry))
+      throw new TypeError('Invalid calibration entry');
+    const median = readNumberField(entry, 'median');
+    const scale = readNumberField(entry, 'scale');
+    if (scale <= 0) throw new TypeError('Invalid calibration scale');
+    out[tag] = { median, scale };
   }
   return Object.keys(out).length > 0 ? out : undefined;
 }
@@ -420,13 +450,14 @@ export function parseBaselineSnapshot(text: string): BaselineSnapshot | null {
   if (!isRecord(parsed) || !isRecord(parsed['scores'])) return null;
   const scores: Record<string, { score: number; rawScore: number }> = {};
   for (const [key, entry] of Object.entries(parsed['scores'])) {
-    if (!isRecord(entry)) continue;
-    const score = entry['score'];
-    const rawScore = entry['rawScore'];
-    if (typeof score === 'number' && typeof rawScore === 'number') {
-      scores[key] = { score, rawScore };
-    }
+    if (!key.trim() || key === '__proto__' || !isRecord(entry))
+      throw new TypeError('Invalid baseline entry');
+    scores[key] = {
+      score: normalizedScore(entry),
+      rawScore: readNumberField(entry, 'rawScore'),
+    };
   }
+  if (!Object.keys(scores).length) throw new TypeError('Empty baseline');
   const sha = parsed['sha'];
   const defectCalibration = parseDefectCalibration(parsed['defectCalibration']);
   return {
@@ -436,39 +467,6 @@ export function parseBaselineSnapshot(text: string): BaselineSnapshot | null {
     revision: readStringField(parsed, 'revision'),
     ...(defectCalibration ? { defectCalibration } : {}),
     scores,
-  };
-}
-
-export function decodePromptBank(
-  encoded: ManifestPromptBank | undefined
-): DecodedPromptBank | null {
-  if (!encoded) return null;
-  return {
-    mobile: {
-      positive: decodeFloat32Base64(encoded.mobile.positive),
-      negative: decodeFloat32Base64(encoded.mobile.negative),
-    },
-    tablet: {
-      positive: decodeFloat32Base64(encoded.tablet.positive),
-      negative: decodeFloat32Base64(encoded.tablet.negative),
-    },
-    desktop: {
-      positive: decodeFloat32Base64(encoded.desktop.positive),
-      negative: decodeFloat32Base64(encoded.desktop.negative),
-    },
-  };
-}
-
-export function decodeDefectBank(
-  encoded: ManifestDefectBank
-): DefectEmbeddingBank {
-  const tags = new Map<string, Float32Array>();
-  for (const [tag, b64] of Object.entries(encoded.tagEmbeddings)) {
-    tags.set(tag, decodeFloat32Base64(b64));
-  }
-  return {
-    globalPoor: decodeFloat32Base64(encoded.globalPoorEmbedding),
-    tags,
   };
 }
 

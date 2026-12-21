@@ -10,7 +10,10 @@ import type {
   StartCheckoutResult,
 } from '@pkgs/billing-root-shared-ts/membership';
 import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
-import { isMembershipLive } from '@pkgs/billing-root-shared-ts/precedence';
+import {
+  governingMembership,
+  isMembershipLive,
+} from '@pkgs/billing-root-shared-ts/precedence';
 
 import {
   PADDLE_MEMBERSHIP_CALLBACK_EVENTS,
@@ -22,21 +25,25 @@ import type { PaddleFetch } from './paddle-api';
 import { PaddleApi, paddleOriginForApiKey } from './paddle-api';
 import { PaddleApiError } from './paddle-api-error';
 import {
-  arrayOf,
-  isPaddleAdjustmentRow,
   isPaddleCustomer,
   isPaddleEvent,
-  isPaddlePaidTransaction,
   isPaddlePortalSession,
   isPaddlePrice,
   isPaddleRefundTransaction,
   isPaddleSubscription,
   isPaddleTransaction,
   isRefundAdjustment,
+  type PaddleAdjustmentRow,
+  type PaddleRefundTransaction,
 } from './paddle-guards';
 import { listPaddleMemberships } from './paddle-membership-listing';
 import { paddleChangedAt, toMembership } from './paddle-subscription-fields';
-import { planPaddleRefund } from './refund-plan';
+import { readPaddlePayments, requireUniqueRows } from './payment-history';
+import {
+  minorAmount,
+  planPaddleRefund,
+  type RefundAdjustment,
+} from './refund-plan';
 import { verifyPaddleSignature } from './signature';
 import type {
   PaddleEvent,
@@ -81,38 +88,8 @@ export class PaddleMembershipBilling implements MembershipBilling {
     );
   }
 
-  async readPayments(customerId: string) {
-    const transactions = await this.api.list(
-      `/transactions?customer_id=${encodeURIComponent(customerId)}&status=completed&per_page=200`,
-      isPaddlePaidTransaction
-    );
-    return Promise.all(
-      transactions.map(async (transaction) => {
-        const adjustments = await this.api.list(
-          `/adjustments?transaction_id=${encodeURIComponent(transaction.id)}&per_page=200`,
-          isPaddleAdjustmentRow
-        );
-        const paid = transaction.payments
-          .filter((payment) => payment.status === 'captured')
-          .map((payment) => Date.parse(payment.captured_at ?? ''));
-        return {
-          id: transaction.id,
-          paidAtMs: Math.max(...paid),
-          amountMinor: Number(transaction.details.totals.grand_total),
-          currency: transaction.currency_code,
-          refundedMinor: adjustments
-            .filter(
-              (adjustment) =>
-                adjustment.action === 'refund' &&
-                adjustment.status === 'approved'
-            )
-            .reduce(
-              (sum, adjustment) => sum + Number(adjustment.totals.total),
-              0
-            ),
-        };
-      })
-    );
+  readPayments(customerId: string) {
+    return readPaddlePayments(this.api, customerId);
   }
 
   async refundPayment(paymentId: string): Promise<void> {
@@ -120,6 +97,9 @@ export class PaddleMembershipBilling implements MembershipBilling {
       `/adjustments?transaction_id=${encodeURIComponent(paymentId)}&per_page=200`,
       isRefundAdjustment
     );
+    requireUniqueRows(adjustments);
+    if (adjustments.some((entry) => entry.transaction_id !== paymentId))
+      throw new Error('paddle: refund adjustment does not match transaction');
     if (
       adjustments.some(
         (adjustment) =>
@@ -138,6 +118,11 @@ export class PaddleMembershipBilling implements MembershipBilling {
           isPaddleRefundTransaction
         )
       : null;
+    if (transaction !== null) {
+      if (transaction.id !== paymentId)
+        throw new Error('paddle: refund transaction identity changed');
+      checkRefundAmounts(adjustments, transaction);
+    }
     const plan = planPaddleRefund(
       adjustments,
       transaction?.details.line_items ?? []
@@ -186,14 +171,21 @@ export class PaddleMembershipBilling implements MembershipBilling {
         throw error;
       }
       const query = new URLSearchParams({ email: input.email });
-      const existing = await this.api.data(
-        'GET',
+      const existing = await this.api.list(
         `/customers?${query.toString()}`,
-        arrayOf(isPaddleCustomer)
+        isPaddleCustomer
       );
-      const id = existing[0]?.id;
-      if (id === undefined) throw error;
-      return id;
+      const [customer] = existing;
+      if (
+        existing.length !== 1 ||
+        !customer ||
+        customer.email?.toLowerCase() !== input.email.toLowerCase() ||
+        customer.custom_data?.[PADDLE_CUSTOM_DATA.accountId] !== input.accountId
+      )
+        throw new Error(
+          'paddle: unable to match an existing customer to the account'
+        );
+      return customer.id;
     }
   }
 
@@ -202,12 +194,13 @@ export class PaddleMembershipBilling implements MembershipBilling {
       '/prices?status=active&per_page=200',
       isPaddlePrice
     );
-    const price = prices.find(
+    const matches = prices.filter(
       (candidate) =>
         candidate.custom_data?.[PADDLE_CUSTOM_DATA.catalogPriceId] ===
         catalogPriceId
     );
-    if (price === undefined) {
+    const [price] = matches;
+    if (matches.length !== 1 || price?.status !== 'active') {
       throw new Error(
         `paddle: no active price for lookup key ${catalogPriceId}`
       );
@@ -217,7 +210,11 @@ export class PaddleMembershipBilling implements MembershipBilling {
 
   private checkoutLink(transaction: PaddleTransaction): string {
     const hosted = this.options.checkoutUrl ?? null;
-    if (hosted === null) return transaction.checkout?.url ?? '';
+    if (hosted === null) {
+      const url = readString(transaction.checkout?.url);
+      if (!url) throw new Error('paddle: missing checkout URL');
+      return url;
+    }
     const url = new URL(hosted);
     url.searchParams.set('transaction_id', transaction.id);
     return url.toString();
@@ -235,10 +232,14 @@ export class PaddleMembershipBilling implements MembershipBilling {
       `/subscriptions?${query.toString()}`,
       isPaddleSubscription
     );
-    return (
-      live.find((subscription) =>
+    if (live.some((subscription) => subscription.customer_id !== customerId))
+      throw new Error('paddle: subscription customer does not match');
+    requireUniqueRows(live);
+    return governingMembership(
+      live.filter((subscription) =>
         isMembershipLive(membershipStatusOf(subscription.status))
-      ) ?? null
+      ),
+      (subscription) => toMembership(subscription, false)
     );
   }
 
@@ -279,12 +280,13 @@ export class PaddleMembershipBilling implements MembershipBilling {
       status: 'ready',
       per_page: '200',
     });
-    return [
-      ...(await this.api.list(
-        `/transactions?${query.toString()}`,
-        isPaddleTransaction
-      )),
-    ].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const ready = await this.api.list(
+      `/transactions?${query.toString()}`,
+      isPaddleTransaction
+    );
+    requireUniqueRows(ready);
+    for (const row of ready) checkReady(row, customerId);
+    return [...ready].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   }
 
   async closeCheckouts(customerId: string): Promise<MembershipChange | null> {
@@ -300,19 +302,19 @@ export class PaddleMembershipBilling implements MembershipBilling {
   }
 
   async startCheckout(input: StartCheckoutInput): Promise<StartCheckoutResult> {
-    if (input.customerId !== null) {
-      const customerId = input.customerId;
-      const live = await this.liveSubscription(customerId);
-      const change = live === null ? null : this.changeOf(live, false);
-      if (change !== null) {
-        return { kind: 'live_membership', customerId, change };
-      }
-      const open = await this.openCheckout(customerId);
-      if (open !== null) {
-        return { kind: 'checkout', customerId, url: this.checkoutLink(open) };
-      }
-    }
     const customer = input.customerId ?? (await this.mintCustomer(input));
+    const change = await this.readLiveMembership(customer);
+    if (change !== null) {
+      return { kind: 'live_membership', customerId: customer, change };
+    }
+    const open = await this.openCheckout(customer);
+    if (open !== null) {
+      return {
+        kind: 'checkout',
+        customerId: customer,
+        url: this.checkoutLink(open),
+      };
+    }
     const { offer } = this.options;
     const spec = offer.prices[offer.defaultPriceKey];
     if (spec === undefined) {
@@ -332,6 +334,7 @@ export class PaddleMembershipBilling implements MembershipBilling {
         custom_data: { [PADDLE_CUSTOM_DATA.accountId]: input.accountId },
       }
     );
+    checkReady(transaction, customer);
     const kept = (await this.openCheckout(customer)) ?? transaction;
     return {
       kind: 'checkout',
@@ -380,31 +383,39 @@ export class PaddleMembershipBilling implements MembershipBilling {
 
   private async current(id: string): Promise<PaddleSubscription | null> {
     try {
-      return await this.api.data(
+      const subscription = await this.api.data(
         'GET',
         `/subscriptions/${encodeURIComponent(id)}`,
         isPaddleSubscription
       );
+      if (subscription.id !== id)
+        throw new Error('paddle: subscription identity changed');
+      return subscription;
     } catch (error) {
       if (error instanceof PaddleApiError && error.status === 404) return null;
       throw error;
     }
   }
 
+  private paymentCallback(event: PaddleEvent): CallbackResult {
+    const customerId = readString(event.data['customer_id']);
+    const paidAtMs = Date.parse(event.occurred_at);
+    return customerId === null ||
+      readString(event.data.id) === null ||
+      !Number.isFinite(paidAtMs)
+      ? { kind: 'ignored' }
+      : {
+          kind: 'payments',
+          provider: this.provider,
+          customerId,
+          paidAtMs,
+        };
+  }
   async readCallback(input: ReadCallbackInput): Promise<CallbackResult> {
     const event = this.verified(input);
     if (event === null) return { kind: 'unverified' };
-    if (event.event_type === PADDLE_PAYMENT_CALLBACK_EVENT) {
-      const customerId = readString(event.data['customer_id']);
-      return customerId === null
-        ? { kind: 'ignored' }
-        : {
-            kind: 'payments',
-            provider: this.provider,
-            customerId,
-            paidAtMs: Date.parse(event.occurred_at),
-          };
-    }
+    if (event.event_type === PADDLE_PAYMENT_CALLBACK_EVENT)
+      return this.paymentCallback(event);
     if (PADDLE_MEMBERSHIP_CALLBACK_EVENTS[event.event_type] !== true) {
       return { kind: 'ignored' };
     }
@@ -412,6 +423,9 @@ export class PaddleMembershipBilling implements MembershipBilling {
     if (id === null) return { kind: 'ignored' };
     const subscription = await this.current(id);
     if (subscription === null) return { kind: 'ignored' };
+    const reported = event.data['customer_id'];
+    if (reported !== undefined && reported !== subscription.customer_id)
+      throw new Error('paddle: callback customer does not match subscription');
     const change = this.changeOf(
       subscription,
       event.event_type === PADDLE_SUBSCRIPTION_ENDED_EVENT
@@ -448,5 +462,39 @@ export class PaddleMembershipBilling implements MembershipBilling {
       membership: toMembership(subscription, ended),
       ...paddleChangedAt(subscription),
     };
+  }
+}
+
+function checkReady(row: PaddleTransaction, customerId: string) {
+  if (
+    row.customer_id !== customerId ||
+    row.status !== 'ready' ||
+    !row.id.trim()
+  )
+    throw new Error('paddle: unexpected checkout transaction');
+}
+
+function checkRefundAmounts(
+  adjustments: readonly (RefundAdjustment & PaddleAdjustmentRow)[],
+  transaction: PaddleRefundTransaction
+) {
+  const { line_items, totals } = transaction.details;
+  const gross = line_items.reduce(
+    (sum, item) => sum + minorAmount(item.totals.total),
+    0
+  );
+  if (gross !== minorAmount(totals.grand_total))
+    throw new Error('paddle: inconsistent transaction amounts');
+  for (const entry of adjustments) {
+    if (entry.currency_code !== transaction.currency_code)
+      throw new Error('paddle: refund currency changed');
+    if (entry.action === 'refund' && entry.status === 'approved') {
+      const returned = entry.items.reduce(
+        (sum, item) => sum + minorAmount(item.totals.total),
+        0
+      );
+      if (returned !== minorAmount(entry.totals.total))
+        throw new Error('paddle: inconsistent adjustment amounts');
+    }
   }
 }

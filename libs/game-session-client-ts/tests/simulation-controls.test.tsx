@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { useRoomSimulation } from '@libs/game-session-client-ts/use-room-simulation';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { cleanup } from '@solidjs/testing-library';
 import { createEffect, createSignal, flush, untrack } from 'solid-js';
 import { LocalFailureProviders, localFailure } from './reference-local-failure';
@@ -45,4 +46,41 @@ test('a control surface reads no reactive state, so releasing input while a boar
     view.unmount();
     rig.room.close();
   }
+});
+
+test('a new rule registry reconnects the same active game exactly once', async () => {
+  const rig = await localFailure();
+  const [rules, setRules] = createSignal(rig.rules);
+  let starts = 0;
+  rig.storage.loadLiveState = () => {
+    starts++;
+    return Promise.reject(rig.failure);
+  };
+  function Probe() {
+    useRoomSimulation(
+      () => rig.game,
+      () => 'alice',
+      () => true
+    );
+    return null;
+  }
+  const view = renderWithI18n(() => (
+    <LocalFailureProviders rig={rig} logger={createNoopLogger()}>
+      <TurnGamesProvider rules={rules()} presentations={[]}>
+        <Probe />
+      </TurnGamesProvider>
+    </LocalFailureProviders>
+  ));
+  try {
+    for (let n = 0; n < 100; n++) await Promise.resolve();
+    expect(starts).toBe(1);
+    setRules({ ...rig.rules });
+    flush();
+    for (let n = 0; n < 100; n++) await Promise.resolve();
+    expect(starts).toBe(2);
+  } finally {
+    view.unmount();
+    rig.room.close();
+  }
+  expect(rig.clock.pendingOneShotCount()).toBe(0);
 });

@@ -123,7 +123,12 @@ export function GameTile(props: GameTileProps): JSX.Element {
           {(motif) => {
             const Artwork = artwork[motif];
             return (
-              <svg viewBox="0 0 40 40" class={styles['art']}>
+              <svg
+                role="img"
+                aria-hidden="true"
+                viewBox="0 0 40 40"
+                class={styles['art']}
+              >
                 <Artwork />
               </svg>
             );

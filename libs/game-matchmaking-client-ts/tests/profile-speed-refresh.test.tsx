@@ -15,7 +15,7 @@ import {
 
 function chooseSpeed(name: string) {
   fireEvent.click(
-    screen.getByRole('button', { name: 'Choose leaderboard speed' })
+    screen.getByRole('button', { name: /^Choose leaderboard speed(?: .+)?$/ })
   );
   fireEvent.click(screen.getByRole('option', { name }));
   flush();

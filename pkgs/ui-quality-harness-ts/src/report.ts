@@ -35,6 +35,7 @@ export const UICLIP_PASS_THRESHOLD = 0.5;
 export type ScreenScoreRecord = {
   readonly key: string;
   readonly storyId: string;
+  readonly globals: Readonly<Record<string, string>>;
   readonly title: string;
   readonly storyName: string;
   readonly width: number;
@@ -59,7 +60,10 @@ export type ScreenScoreRecord = {
 };
 
 export type ShardOutput = {
+  readonly commit: string;
+  readonly manifestDigest: string;
   readonly shard: string;
+  readonly assignedKeys: readonly string[];
   readonly modelId: string;
   readonly revision: string;
   readonly durationMs: number;
@@ -371,4 +375,67 @@ export function summarizeShards(options: {
     results: ranked,
     errors,
   };
+}
+
+function blocksAccessibility({ category, rule }: Violation): boolean {
+  return (
+    category === 'a11y' ||
+    category === 'layout' ||
+    rule === 'low-text-contrast' ||
+    rule === 'runtime-page-error'
+  );
+}
+
+function collectAccessibilityErrors(
+  results: readonly ScreenScoreRecord[],
+  seen: Set<string>,
+  errors: string[]
+): void {
+  for (const { key, violations } of results) {
+    if (!key.trim() || seen.has(key))
+      throw new Error('Invalid or duplicate accessibility scenario ' + key);
+    seen.add(key);
+    for (const { rule, target } of violations.filter(blocksAccessibility))
+      errors.push([key, rule, target].join(' '));
+  }
+}
+
+function requireAssignedScenarios(output: ShardOutput): void {
+  const { assignedKeys, results, errors, shard } = output;
+  const expected = new Set(assignedKeys);
+  if (expected.size === 0 || expected.size !== assignedKeys.length)
+    throw new Error('Empty or duplicate assignments in shard ' + shard);
+  for (const { key } of [...results, ...errors]) {
+    if (!expected.delete(key))
+      throw new Error('Unknown or duplicate scenario ' + key);
+  }
+  if (expected.size > 0)
+    throw new Error('Missing accessibility scenarios in shard ' + shard);
+}
+
+export function requireAccessibleStories(shards: readonly ShardOutput[]): void {
+  const expected = new Set(
+    shards.map((_, index) => `${index + 1}/${shards.length}`)
+  );
+  const seen = new Set<string>();
+  const errors: string[] = [];
+  const first = shards[0];
+  if (!first) throw new Error('Missing accessibility results');
+  for (const output of shards) {
+    if (output.modelId !== first.modelId || output.revision !== first.revision)
+      throw new Error('Mismatched UI model across accessibility shards');
+    const { shard, results, errors: failed } = output;
+    requireAssignedScenarios(output);
+    if (!expected.delete(shard))
+      throw new Error('Incomplete or duplicate accessibility shard ' + shard);
+    for (const { key, message } of failed) errors.push(key + ' ' + message);
+    collectAccessibilityErrors(results, seen, errors);
+  }
+  if (errors.length > 0)
+    throw new Error(
+      'Accessibility checks failed (' +
+        String(errors.length) +
+        ')\n' +
+        errors.slice(0, 20).join('\n')
+    );
 }

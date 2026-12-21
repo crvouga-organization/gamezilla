@@ -22,7 +22,7 @@ import { playAction } from './word-tiles-play';
 import { decodePosition, type WordTilesPosition } from './word-tiles-position';
 import { RULESET } from './word-tiles-ruleset';
 import { challengeMode } from './word-tiles-settings';
-import { rackValue, tileOf } from './word-tiles-tiles';
+import { BLANK, rackValue, tileOf, tileSymbol } from './word-tiles-tiles';
 
 export type Resolution =
   | { readonly ok: true; readonly action: string; readonly hidden: string }
@@ -68,10 +68,19 @@ function decided(
   throw new Error('the authority recorded an action its rules refuse');
 }
 
+function boardMatches(board: string, tiles: readonly number[]): boolean {
+  const visible = board.replaceAll('.', '').replace(/[a-z]/g, BLANK);
+  return (
+    visible.length === tiles.length &&
+    [...visible].sort().join('') === tiles.map(tileSymbol).sort().join('')
+  );
+}
+
 function agrees(position: WordTilesPosition, hidden: HiddenState): boolean {
   return (
     hidden.bag.length === position.bag &&
-    hidden.racks.every((rack, seat) => rack.length === position.racks[seat])
+    hidden.racks.every((rack, seat) => rack.length === position.racks[seat]) &&
+    boardMatches(position.board, hidden.board)
   );
 }
 

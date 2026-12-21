@@ -37,7 +37,9 @@ function mount(actions: string[]) {
       flush();
     },
     press: (name: string) =>
-      fireEvent.click(view.getByRole('button', { name })),
+      fireEvent.click(
+        view.getByRole('button', { name: new RegExp(`(^|· )${name}$`) })
+      ),
     card: (id: string) => fireEvent.click(byTestId('review-card-' + id)),
     caption: () =>
       view.container.querySelector('[data-review-caption] p')?.textContent,

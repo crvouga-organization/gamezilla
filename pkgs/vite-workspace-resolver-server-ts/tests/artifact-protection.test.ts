@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
   ARTIFACT_ORIGIN,
   artifactProtection,
@@ -90,4 +94,41 @@ test('minified builds retain origin, suppress indexing and describe emitted byte
   if (html?.type !== 'asset') throw new Error('Missing HTML');
   expect(String(html.source)).not.toContain('noindex');
   expect(String(html.source)).toContain(ARTIFACT_ORIGIN);
+});
+
+test('a written Vite manifest includes copied workers and identifies the materialized bytes', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'artifact-build-'));
+  try {
+    mkdirSync(join(root, 'public'));
+    writeFileSync(
+      join(root, 'index.html'),
+      '<script type="module" src="/main.js"></script>'
+    );
+    writeFileSync(join(root, 'main.js'), 'document.title="example"');
+    writeFileSync(join(root, 'public/sw.js'), 'self.skipWaiting()');
+    await build({
+      root,
+      configFile: false,
+      logLevel: 'silent',
+      plugins: [artifactProtection()],
+    });
+    const dist = join(root, 'dist');
+    const text = readFileSync(join(dist, 'artifact-provenance.json'), 'utf8');
+    const entries = parseProvenance(text).files;
+    expect(entries.map((file) => file.path)).toContain('sw.js');
+    expect(entries.map((file) => file.path)).toContain('index.html');
+    expect(
+      entries.some(
+        (file) => file.path.startsWith('assets/') && file.path.endsWith('.js')
+      )
+    ).toBe(true);
+    for (const file of entries)
+      expect(file.sha256).toBe(
+        createHash('sha256')
+          .update(readFileSync(join(dist, file.path)))
+          .digest('hex')
+      );
+  } finally {
+    removeTree(root);
+  }
 });

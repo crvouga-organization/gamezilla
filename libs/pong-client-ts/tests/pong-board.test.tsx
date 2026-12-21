@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, spyOn, test } from 'bun:test';
 import { PongBoard } from '@libs/pong-client-ts/pong-board';
 import { pongConfig } from '@libs/pong-shared-ts/pong-config';
 import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
@@ -84,6 +84,61 @@ test('Pong exposes a labelled court and only the player’s normalized paddle co
   expect(view.getByRole('status').textContent).toBe(
     'Paused while a player returns'
   );
+});
+
+test('each handoff from paddle edits to simulation keeps the two slider values independent', () => {
+  const warn = spyOn(console, 'warn');
+  const error = spyOn(console, 'error');
+  try {
+    const view = board(['white', 'black']);
+    const left = asInput(view.getByTestId('pong-white-control'));
+    const right = asInput(view.getByTestId('pong-black-control'));
+    const state = initialPongState(pongConfig(), () => 0);
+    fireEvent.input(left, { target: { value: '640' } });
+    fireEvent.input(right, { target: { value: '240' } });
+    fireEvent.input(left, { target: { value: '680' } });
+    flush();
+    expect(view.inputs).toEqual([
+      ['white', { kind: 'target', target: 0.64 }],
+      ['black', { kind: 'target', target: 0.24 }],
+      ['white', { kind: 'target', target: 0.68 }],
+    ]);
+    view.setPosition(
+      pongPositionCodec.encode({
+        ...state,
+        countdown: state.countdown - 1,
+        paddles: {
+          ...state.paddles,
+          right: { ...state.paddles.right, y: 320 },
+        },
+      })
+    );
+    flush();
+    expect(left.value).toBe('680');
+    expect(right.value).toBe('400');
+    view.setPaused(true);
+    flush();
+    expect(left.disabled).toBe(true);
+    expect(left.value).toBe('500');
+    fireEvent.input(left);
+    view.setPaused(false);
+    flush();
+    expect(left.value).toBe('500');
+    expect(right.value).toBe('400');
+    expect(view.inputs.slice(3)).toEqual([
+      ['white', { kind: 'direction', direction: 0 }],
+      ['black', { kind: 'direction', direction: 0 }],
+    ]);
+    const messages = [...warn.mock.calls, ...error.mock.calls]
+      .flat()
+      .map(String);
+    expect(
+      messages.filter((line) => line.includes('UNCOMMITTED_INPUT_OVERWRITTEN'))
+    ).toEqual([]);
+  } finally {
+    warn.mockRestore();
+    error.mockRestore();
+  }
 });
 
 test('a spectator sees the score without either input control and a malformed position offers a way out', () => {

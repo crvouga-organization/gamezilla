@@ -1,8 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
+import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { DirectionPad } from '@pkgs/game-board-ui-client-ts/direction-pad';
 import { cleanup, fireEvent, render } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -238,4 +240,130 @@ test('colocated keyHints render inside each button only while a modifier key is 
     expect(touch.getByTestId(`pad-${heading}`).querySelector('kbd')).toBeNull();
   }
   fireEvent.keyUp(document.body, { key: 'Control', ctrlKey: false });
+});
+
+function reactivePad(
+  initialRepeat = true,
+  onStep?: (repeated: boolean) => void
+) {
+  const [repeat, setRepeat] = createSignal(initialRepeat);
+  const [disabled, setDisabled] = createSignal(false);
+  const [concealed, setConcealed] = createSignal(false);
+  const time = createHarnessClock();
+  const steps: boolean[] = [];
+  const view = render(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <DirectionPad
+        labels={LABELS}
+        disabled={disabled()}
+        concealed={concealed()}
+        repeat={repeat()}
+        testId="pad"
+        onDirection={(_, repeated) => {
+          steps.push(repeated);
+          onStep?.(repeated);
+        }}
+      />
+    </ClockProvider>
+  ));
+  const button = padButton(view.getByTestId, 'up');
+  const press = () =>
+    fireEvent.pointerDown(button, { pointerType: 'touch', pointerId: 1 });
+  return {
+    ...view,
+    button,
+    steps,
+    press,
+    clock: time.clock,
+    setRepeat,
+    setDisabled,
+    setConcealed,
+  };
+}
+
+test('enabling repeat while held starts a full delay and switching it off cancels the gesture', () => {
+  const pad = reactivePad(false);
+  pad.press();
+  pad.clock.advance(500);
+  expect(pad.steps).toEqual([false]);
+  expect(pad.clock.nextDueAt()).toBeNull();
+  pad.setRepeat(true);
+  flush();
+  pad.clock.advance(359);
+  expect(pad.steps).toEqual([false]);
+  pad.clock.advance(1);
+  expect(pad.steps).toEqual([false, true]);
+  pad.setRepeat(false);
+  flush();
+  expect(pad.clock.nextDueAt()).toBeNull();
+  expect(pad.button.dataset['pressed']).toBe('false');
+  pad.setRepeat(true);
+  flush();
+  pad.clock.advance(500);
+  fireEvent.pointerUp(pad.button);
+  fireEvent.click(pad.button, { detail: 1 });
+  expect(pad.steps).toEqual([false, true]);
+  pad.press();
+  pad.clock.advance(360);
+  expect(pad.steps).toEqual([false, true, false, true]);
+});
+
+test.each(['disabled', 'concealed'] as const)(
+  '%s cancels every stage of a hold and ignores inert presses until a new gesture',
+  (flag) => {
+    const pad = reactivePad();
+    const toggle = flag === 'disabled' ? pad.setDisabled : pad.setConcealed;
+    for (const delay of [359, 360]) {
+      pad.press();
+      pad.clock.advance(delay);
+      const before = pad.steps.slice();
+      toggle(true);
+      flush();
+      expect(pad.button.disabled).toBe(true);
+      expect(pad.button.dataset['pressed']).toBe('false');
+      expect(pad.clock.nextDueAt()).toBeNull();
+      pad.press();
+      toggle(false);
+      flush();
+      expect(pad.button.disabled).toBe(false);
+      pad.clock.advance(500);
+      expect(pad.steps).toEqual(before);
+      expect(pad.clock.nextDueAt()).toBeNull();
+      fireEvent.pointerUp(pad.button);
+      fireEvent.click(pad.button, { detail: 1 });
+      expect(pad.steps).toEqual(before);
+    }
+    fireEvent.click(pad.button, { detail: 0 });
+    expect(pad.steps).toEqual([false, false, true, false]);
+  }
+);
+
+test('unmounting during a press or its first repeat leaves no timer behind', () => {
+  for (const unmountOnRepeat of [false, true]) {
+    const pad = reactivePad(true, (repeated) => {
+      if (repeated === unmountOnRepeat) pad.unmount();
+    });
+    pad.press();
+    pad.clock.advance(360);
+    expect(pad.clock.nextDueAt()).toBeNull();
+    pad.clock.advance(1000);
+    expect(pad.steps).toEqual(unmountOnRepeat ? [false, true] : [false]);
+  }
+});
+
+test('a lost contact cannot start repeating after focus or visibility returns', () => {
+  const pad = reactivePad(false);
+  pad.press();
+  const PageEvent = eventConstructor(window);
+  window.dispatchEvent(new PageEvent('blur'));
+  pad.setRepeat(true);
+  flush();
+  pad.clock.advance(500);
+  expect(pad.steps).toEqual([false]);
+  pad.press();
+  pad.clock.advance(360);
+  fireEvent(document, new window.Event('visibilitychange'));
+  pad.clock.advance(500);
+  expect(pad.steps).toEqual([false, false, true]);
+  expect(pad.clock.nextDueAt()).toBeNull();
 });

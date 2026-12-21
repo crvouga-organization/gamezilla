@@ -272,8 +272,10 @@ function resolveClaim(
   return { refusal: 'no card is played now' };
 }
 
+const DEAL_HAND_SIZE = DECK.length / HEARTS_SIDES.length;
+
 function somePasses(held: readonly Card[], count: number): readonly string[] {
-  if (held.length < count) return [];
+  if (held.length !== DEAL_HAND_SIZE || held.length < count) return [];
   const passes = new Set<string>();
   for (let at = 0; at <= held.length - count; at += 1)
     passes.add(writeCards(held.slice(at, at + count)));
@@ -290,7 +292,7 @@ function acceptPass(
   const held = parseCards(hand);
   const cards = parseCards(commitment);
   const position = decodeHearts(text);
-  if (position?.phase !== 'pass' || held === null)
+  if (position?.phase !== 'pass' || held?.length !== DEAL_HAND_SIZE)
     return { refusal: 'no passing now' };
   const count = cardsPerPass(positionRules(position));
   if (cards === null || cards.length !== count)
@@ -312,10 +314,15 @@ function resolvePasses(
   if (position?.phase !== 'pass' || hidden === null)
     throw new Error('passing needs a Hearts position and its hands');
   const rules = positionRules(position);
-  const given = HEARTS_SIDES.map((side) => {
+  if (hidden.hands.some((hand) => hand.length !== DEAL_HAND_SIZE))
+    throw new Error('passing requires thirteen cards per hand');
+  const given = HEARTS_SIDES.map((side, seat) => {
     const cards = parseCards(commitments[side] ?? '');
     if (cards === null || cards.length !== cardsPerPass(rules))
       throw new Error(`${side} has no pass to resolve`);
+    const hand = present(hidden.hands[seat], 'the hand making the pass');
+    if (!cards.every((card) => hand.includes(card)))
+      throw new Error(`${side} cannot pass cards outside its hand`);
     return cards;
   });
   const hands = hidden.hands.map((hand, seat) =>
@@ -428,6 +435,8 @@ export const heartsRules: GameRules = {
     );
   },
   replay: (actions, ply) => {
+    if (!Number.isInteger(ply) || ply < 0 || ply > actions.length)
+      throw new Error('Invalid Hearts replay position');
     const accepted = actions.slice(0, ply);
     const steps = replayHearts(accepted);
     if (steps.length !== accepted.length)

@@ -211,6 +211,7 @@ function assembleScoreRecord(params: {
   return {
     key: scenario.key,
     storyId: scenario.storyId,
+    globals: scenario.globals,
     title: scenario.title,
     storyName: scenario.storyName,
     width: scenario.width,

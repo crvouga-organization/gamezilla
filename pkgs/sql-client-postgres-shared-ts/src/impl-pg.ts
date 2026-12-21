@@ -16,8 +16,17 @@ import {
   pgRunResultFromQuery,
   postgresTransactionClause,
 } from './impl-pg-shared';
-import type { Pool, QueryResult, QueryResultRow } from './pg-types';
-import { assertPgSessionSchema, setPgSessionSchema } from './session-schema';
+import type { Pool, QueryResult } from './pg-types';
+import {
+  assertPgSessionSchema,
+  pinAndVerifyOnPooler,
+  setPgSessionSchema,
+} from './session-schema';
+import {
+  commitPgSession,
+  rollbackPgSession,
+  withPgSession,
+} from './transaction-outcome';
 
 export class SqlClientImplPg implements PostgresSqlClient {
   constructor(
@@ -27,19 +36,21 @@ export class SqlClientImplPg implements PostgresSqlClient {
   ) {}
 
   async connect(): Promise<void> {
-    await setPgSessionSchema(this.pool, this.dbScope);
-    await assertPgSessionSchema(this.pool, this.dbScope);
+    const client = await this.pool.connect();
+    return withPgSession(client, async () => {
+      if (this.pinSearchPathEachQuery)
+        return pinAndVerifyOnPooler(client, this.dbScope);
+      await setPgSessionSchema(client, this.dbScope);
+      await assertPgSessionSchema(client, this.dbScope);
+    });
   }
 
   async disconnect(): Promise<void> {
     await this.pool.end();
   }
 
-  private pgQuery<T extends QueryResultRow = QueryResultRow>(
-    sql: string,
-    params?: unknown[]
-  ): Promise<QueryResult<T>> {
-    return pgQueryWithOptionalSearchPathPin<T>({
+  private pgQuery(sql: string, params?: unknown[]): Promise<QueryResult> {
+    return pgQueryWithOptionalSearchPathPin({
       queryable: this.pool,
       dbScope: this.dbScope,
       pinSearchPathEachQuery: this.pinSearchPathEachQuery,
@@ -49,8 +60,8 @@ export class SqlClientImplPg implements PostgresSqlClient {
   }
 
   async query<T extends Record<string, unknown>>(query: Sql<T>): Promise<T[]> {
-    const res = await this.pgQuery<T>(query.sql, [...query.values]);
-    return pgQueryRows<T>(res);
+    const res = await this.pgQuery(query.sql, [...query.values]);
+    return pgQueryRows(res, query);
   }
 
   async run(query: Sql<unknown>): Promise<RunResult> {
@@ -64,8 +75,8 @@ export class SqlClientImplPg implements PostgresSqlClient {
     const text = query.sql;
     return {
       query: async (params?: Value[]) => {
-        const res = await this.pgQuery<T>(text, params);
-        return pgQueryRows<T>(res);
+        const res = await this.pgQuery(text, params);
+        return pgQueryRows(res, query);
       },
       run: async (params?: Value[]) => {
         const res = await this.pgQuery(text, params);
@@ -79,26 +90,25 @@ export class SqlClientImplPg implements PostgresSqlClient {
     mode?: SqlTransactionMode
   ): Promise<T> {
     const client = await this.pool.connect();
-    const txControl = createPgSessionTxControl();
-    try {
+    return withPgSession(client, async () => {
+      const txControl = createPgSessionTxControl();
       await client.query(`BEGIN ${postgresTransactionClause(mode)}`);
-      if (this.pinSearchPathEachQuery) {
-        await setPgSessionSchema(client, this.dbScope);
+      try {
+        if (this.pinSearchPathEachQuery) {
+          await setPgSessionSchema(client, this.dbScope);
+        }
+        const txSql = propagateRequestMeta(
+          this,
+          createPgSessionClient(client, this.dbScope, txControl)
+        );
+        const out = await fn(txSql);
+        await txControl.closeAndDrain();
+        await commitPgSession(client);
+        return out;
+      } catch (err) {
+        await txControl.closeAndDrain();
+        return rollbackPgSession(client, err);
       }
-      const txSql = propagateRequestMeta(
-        this,
-        createPgSessionClient(client, this.dbScope, txControl)
-      );
-      const out = await fn(txSql);
-      await txControl.closeAndDrain();
-      await client.query('COMMIT');
-      return out;
-    } catch (err) {
-      await txControl.closeAndDrain();
-      await client.query('ROLLBACK');
-      throw err;
-    } finally {
-      client.release();
-    }
+    });
   }
 }

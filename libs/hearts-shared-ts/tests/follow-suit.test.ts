@@ -3,6 +3,7 @@ import {
   type Card,
   cardPoints,
   DEAL_POINTS,
+  isCard,
   suitOf,
 } from '@libs/hearts-shared-ts/hearts-cards';
 import {
@@ -12,7 +13,9 @@ import {
 import {
   decodeHearts,
   encodeHearts,
+  type HeartsFormat,
   type HeartsPosition,
+  type Seat,
 } from '@libs/hearts-shared-ts/hearts-position';
 import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
 import {
@@ -160,3 +163,71 @@ describe('Hearts follow suit', () => {
     expect(() => checkFollowSuit(acceptsOffSuit)).toThrow('while holding');
   });
 });
+
+const ranks = '23456789TJQKA';
+const scoringDeck: Card[] = ['C', 'D', 'S', 'H']
+  .flatMap((suit) => [...ranks].map((rank) => rank + suit))
+  .filter(isCard);
+
+function expectedTrick(
+  cards: readonly Card[],
+  leader: number,
+  format: HeartsFormat
+) {
+  const suit = present(cards[0], 'first card').charAt(1);
+  const rank = (card: Card) => ranks.indexOf(card.charAt(0));
+  const best = cards
+    .filter((card) => card.endsWith(suit))
+    .sort((a, b) => rank(b) - rank(a))[0];
+  const winner = (leader + cards.indexOf(present(best, 'best led card'))) % 4;
+  let cost = 0;
+  for (const card of cards) {
+    if (card === 'QS') cost += format === 'spot' ? 25 : 13;
+    if (card.endsWith('H')) cost += format === 'spot' ? rank(card) + 2 : 1;
+  }
+  return { winner, cost };
+}
+
+function checkScoringDeal(
+  format: HeartsFormat,
+  lead: Seat,
+  stride: number
+): void {
+  const cards = scoringDeck.map((_, index) =>
+    present(scoringDeck[(lead + index * stride) % 52], 'permuted deck')
+  );
+  const scores = [0, 0, 0, 0];
+  let leader: number = lead;
+  for (let end = 4; end <= 52; end += 4) {
+    const plays = cards.slice(0, end);
+    const { winner, cost } = expectedTrick(plays.slice(-4), leader, format);
+    scores[winner] = present(scores[winner], 'score') + cost;
+    const table: HeartsPosition = {
+      format,
+      deal: 1,
+      phase: end === 52 ? 'done' : 'play',
+      lead,
+      scores: [0, 0, 0, 0],
+      plays,
+      last: null,
+    };
+    expect(takenPoints(table)).toEqual(scores);
+    expect<number | null>(seatToPlay(table)).toBe(end === 52 ? null : winner);
+    leader = winner;
+  }
+  expect(scores.reduce((sum, value) => sum + value, 0)).toBe(
+    format === 'spot' ? 129 : 26
+  );
+}
+
+test.each(['classic', 'single', 'spot'] as const)(
+  '%s trick ownership and point totals match an independent deck tally',
+  (format) => {
+    expect(scoringDeck.length).toBe(52);
+    for (const lead of [0, 1, 2, 3] as const) {
+      for (const stride of [1, 3, 7, 11, 15, 17, 19, 23, 27, 31, 43, 51]) {
+        checkScoringDeal(format, lead, stride);
+      }
+    }
+  }
+);

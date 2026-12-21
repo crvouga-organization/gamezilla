@@ -149,6 +149,7 @@ test('cold readiness opens Postgres and checks PubSub in parallel', async () => 
 
 test('cold readiness reports a 503 health body when Postgres cannot open', async () => {
   const result = await runFixture('db-open-fails');
+  expect(JSON.stringify(result)).not.toContain('connection refused');
   expect(result).toMatchObject({
     counts: {
       productServerLoaded: 0,
@@ -162,7 +163,7 @@ test('cold readiness reports a 503 health body when Postgres cannot open', async
         'postgres:responseTime': [
           expect.objectContaining({
             status: 'fail',
-            output: 'connection refused',
+            output: 'postgres connection failed',
           }),
         ],
         'pubsub:responseTime': [expect.objectContaining({ status: 'pass' })],

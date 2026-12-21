@@ -17,7 +17,10 @@ import {
 
 const TICK_MS = 250;
 
-type Stretch = PuzzleClockStretch & { readonly key: string };
+type Stretch = PuzzleClockStretch & {
+  readonly key: string;
+  readonly bank: Map<string, number>;
+};
 
 export function usePuzzleClock(args: {
   readonly puzzleId: Accessor<string>;
@@ -43,20 +46,20 @@ export function usePuzzleClock(args: {
   const [nowMs, setNowMs] = createSignal(clock.now());
   const [stretch, setStretch] = createSignal<Stretch | null>(null);
   createEffect(
-    () => (running() ? key() : null),
+    () => (running() ? { key: key(), bank: spent() } : null),
     (ticking) => {
       if (ticking === null) return;
       const begun: Stretch = {
-        key: ticking,
-        bankedMs: spent().get(ticking) ?? 0,
+        ...ticking,
+        bankedMs: ticking.bank.get(ticking.key) ?? 0,
         sinceMs: clock.now(),
       };
-      spent().set(ticking, begun.bankedMs);
+      ticking.bank.set(ticking.key, begun.bankedMs);
       setNowMs(begun.sinceMs);
       setStretch(begun);
       const handle = timers.setInterval(() => {
         const now = clock.now();
-        spent().set(ticking, puzzleSpentMs(begun, now));
+        ticking.bank.set(ticking.key, puzzleSpentMs(begun, now));
         setNowMs(now);
       }, TICK_MS);
       return () => timers.clearInterval(handle);
@@ -66,7 +69,7 @@ export function usePuzzleClock(args: {
     elapsedMs: createMemo(() => {
       const current = stretch();
       const elapsed =
-        running() && current?.key === key()
+        running() && current?.key === key() && current.bank === spent()
           ? puzzleSpentMs(current, nowMs())
           : puzzleRestingElapsedMs({
               spentMs: spent().get(key()),

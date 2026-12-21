@@ -255,10 +255,15 @@ export const battleshipRules: GameRules = {
       : null;
   },
   replay(actions, ply) {
+    if (!Number.isInteger(ply) || ply < 0 || ply > actions.length)
+      throw new Error('Invalid Battleship replay position');
     const mode = actionMode(actions[0] ?? '');
     const taken = actions.slice(0, ply);
     const position = encodeBattleshipPosition(taken, mode);
-    if (taken.includes('') || readBattleshipPosition(position) === null)
+    if (
+      taken.some((action) => !action || action.includes(',')) ||
+      readBattleshipPosition(position) === null
+    )
       throw new Error('Invalid Battleship action history');
     return position;
   },

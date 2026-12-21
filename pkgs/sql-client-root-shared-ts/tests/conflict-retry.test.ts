@@ -4,10 +4,17 @@ import {
   CONFLICT_RETRY_ATTEMPTS,
   retryConflictingTransaction,
   retryingConflicts,
+  timerBackoff,
   withConflictRetry,
 } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
+import {
+  getRequestReadScope,
+  withScopedRequestCache,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { accounts } from './sqlite-fixture';
 
 function serialization(): Error {
   return Object.assign(
@@ -108,7 +115,71 @@ function clientOver(onStatement: () => void = () => {}): SqlClient {
   return client;
 }
 
+test('a conflicting debit rolls back before the timer fires and commits exactly once under the same scope', async () => {
+  using store = accounts('Alice');
+  const delayed = Promise.withResolvers<() => void>();
+  const waits: number[] = [];
+  const backoff = timerBackoff({
+    random: () => 0.5,
+    setTimeout: (release, ms) => {
+      waits.push(ms);
+      delayed.resolve(release);
+    },
+  });
+  const dbScope = createPostgresDbScope('tenant_a');
+  const scoped = { ...store.client, dbScope };
+  const db = withScopedRequestCache(retryingConflicts(scoped, backoff));
+  await db.connect();
+  await db.run(sql`UPDATE accounts SET balance=balance+10`);
+  const read = db.prepare(
+    sql<{ balance: number }>`SELECT balance FROM accounts WHERE id=?`
+  );
+  let attempts = 0;
+  const debit = retryConflictingTransaction(
+    db,
+    async (tx) => {
+      attempts++;
+      expect(getRequestReadScope(tx)).toBe(getRequestReadScope(db));
+      expect('dbScope' in tx && tx.dbScope).toBe(dbScope);
+      const result = await tx.run(sql`UPDATE accounts SET balance=balance-100`);
+      if (attempts === 1)
+        throw new Error('commit failed', { cause: serialization() });
+      return result.changes;
+    },
+    'read-committed'
+  );
+  const resume = await delayed.promise;
+  expect(waits).toEqual([12]);
+  expect(attempts).toBe(1);
+  expect(await read.query(['Alice'])).toEqual([{ balance: 510 }]);
+  resume();
+  expect(await debit).toBe(1);
+  expect(await read.query(['Alice'])).toEqual([{ balance: 410 }]);
+  expect(store.modes).toEqual(['read-committed', 'read-committed']);
+  expect(waits).toEqual([12]);
+  await db.disconnect();
+  await expect(
+    db.query(sql<{ balance: number }>`SELECT balance FROM accounts`)
+  ).rejects.toThrow(/closed/i);
+});
+
 describe('retryingConflicts', () => {
+  test('request wrappers preserve the retry ceiling and never commit a failed attempt', async () => {
+    using store = accounts('Alice');
+    const db = withScopedRequestCache(retryingConflicts(store.client, noWait));
+    const conflict = serialization();
+    await expect(
+      retryConflictingTransaction(db, async (tx) => {
+        await tx.run(sql`UPDATE accounts SET balance=balance-1`);
+        throw conflict;
+      })
+    ).rejects.toBe(conflict);
+    expect(store.modes).toHaveLength(CONFLICT_RETRY_ATTEMPTS);
+    expect(
+      await db.query(sql<{ balance: number }>`SELECT balance FROM accounts`)
+    ).toEqual([{ balance: 500 }]);
+  });
+
   test('reruns a whole transaction, and leaves single statements alone', async () => {
     const run = conflicting(2);
     let statements = 0;

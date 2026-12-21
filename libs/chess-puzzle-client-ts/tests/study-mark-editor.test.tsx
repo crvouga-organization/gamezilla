@@ -21,22 +21,24 @@ function editor(initial: readonly string[] = []) {
   const click = (name: string) => fireEvent.click(button(name));
   const choose = (name: string) =>
     fireEvent.click(view.getByRole('radio', { name }));
+  const picker = (field: string) =>
+    view.getByRole('button', { name: new RegExp(`^${field} `) });
   const square = (field: string, name: string) => {
-    click(field);
+    fireEvent.click(picker(field));
     fireEvent.click(view.getByRole('option', { name }));
   };
-  return { view, marks, button, click, choose, square };
+  return { view, marks, button, click, choose, picker, square };
 }
 
 test('search for a square and add a highlight by keyboard only after opting in', () => {
-  const { view, marks, button, click } = editor();
+  const { view, marks, button, click, picker } = editor();
   try {
     expect(button('Board markings')).toHaveAttribute('aria-expanded', 'false');
     expect(view.queryByRole('button', { name: 'Square' })).toBeNull();
     click('Board markings');
     expect(button('Board markings')).toHaveAttribute('aria-expanded', 'true');
     expect(button('Add highlight')).toBeDisabled();
-    click('Square');
+    fireEvent.click(picker('Square'));
     fireEvent.input(view.getByRole('searchbox'), { target: { value: 'e4' } });
     const option = view.getByRole('option', { name: 'e4' });
     option.focus();

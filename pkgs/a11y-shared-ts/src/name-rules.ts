@@ -1,9 +1,9 @@
 import { accessibleName, normalizeName } from './accessible-name';
 import type { ActRule } from './act-rule';
 import { isBlock } from './blocks';
-import { isElementNode, visitTree } from './dom-access';
+import { ancestorsOf, isElementNode, visitTree } from './dom-access';
 import { NAME_FROM_CONTENT_ROLES, roleOf, tagOf } from './roles';
-import { isHiddenFromAt, isRendered } from './visibility';
+import { isHiddenFromAt, isRendered, unpainted } from './visibility';
 
 function exposedWithRole(roles: ReadonlySet<string>) {
   return (element: Element): boolean => {
@@ -25,6 +25,30 @@ export const buttonName: ActRule = {
   wcag: ['4.1.2'],
   applicable: (element) =>
     exposedWithRole(new Set(['button']))(element) && !imageButton(element),
+  passes: hasName,
+};
+
+export const dialogName: ActRule = {
+  id: 'dialog-name',
+  title: 'Dialog has a non-empty accessible name',
+  wcag: ['4.1.2'],
+  applicable: exposedWithRole(new Set(['dialog', 'alertdialog'])),
+  passes: hasName,
+};
+
+export const imageButtonName: ActRule = {
+  id: 'image-button-name',
+  title: 'Image button has a non-empty accessible name',
+  wcag: ['1.1.1', '4.1.2'],
+  applicable: (element) => imageButton(element) && !isHiddenFromAt(element),
+  passes: hasName,
+};
+
+export const selectableItemName: ActRule = {
+  id: 'selectable-item-name',
+  title: 'Selectable item has a non-empty accessible name',
+  wcag: ['4.1.2'],
+  applicable: exposedWithRole(new Set(['tab', 'option', 'treeitem'])),
   passes: hasName,
 };
 
@@ -81,21 +105,55 @@ type TextToken =
 
 const SPACE: TextToken = { kind: 'space' };
 
-function renderedTokens(parent: Node): TextToken[] {
+function isolatedArtworkGlyphs(image: Element): boolean {
+  const marks = Array.from(image.querySelectorAll('text'));
+  const panels = new Set<Element | null>(
+    marks.map((mark) => mark.closest('svg'))
+  );
+  return (
+    panels.size > 1 &&
+    !panels.has(image) &&
+    marks.every((mark) => /^[\p{L}\p{N}]$/u.test(mark.textContent ?? '')) &&
+    marks.map((mark) => mark.textContent).join('') === image.textContent?.trim()
+  );
+}
+
+function decorativeArtwork(child: Element): boolean {
+  return (
+    tagOf(child) === 'svg' &&
+    child.getAttribute('role') === 'img' &&
+    child.getAttribute('aria-hidden') === 'true' &&
+    child.querySelector('path,rect,polygon,circle,image,use') !== null &&
+    isolatedArtworkGlyphs(child) &&
+    !/^\s*[+−-]?[\p{N}.%,\s]+$/u.test(child.textContent ?? '') &&
+    child.querySelector('a,foreignObject,[tabindex]') === null
+  );
+}
+
+function labelPart(child: Element, treeItem: boolean): boolean {
+  if (treeItem && roleOf(child) === 'treeitem' && !isHiddenFromAt(child))
+    return false;
+  return isRendered(child) && !unpainted(child) && !decorativeArtwork(child);
+}
+
+function renderedTokens(parent: Node, treeItem: boolean): TextToken[] {
   const tokens: TextToken[] = [];
   for (const child of parent.childNodes) {
     if (child.nodeType === child.TEXT_NODE) {
       tokens.push({ kind: 'text', text: child.textContent ?? '' });
-    } else if (isElementNode(child) && isRendered(child)) {
+    } else if (isElementNode(child) && labelPart(child, treeItem)) {
       tokens.push({ kind: 'element', element: child });
     }
   }
   return tokens;
 }
 
-function childTokens(token: TextToken): readonly TextToken[] {
+function childTokens(
+  token: TextToken,
+  treeItem: boolean
+): readonly TextToken[] {
   if (token.kind !== 'element') return [];
-  const inner = renderedTokens(token.element);
+  const inner = renderedTokens(token.element, treeItem);
   return isBlock(token.element) ? [...inner, SPACE] : inner;
 }
 
@@ -106,10 +164,16 @@ function tokenText(token: TextToken): string {
 }
 
 export function visibleText(element: Element): string {
+  if (unpainted(element) || ancestorsOf(element).some(unpainted)) return '';
   let out = '';
-  visitTree(renderedTokens(element), childTokens, (token) => {
-    out += tokenText(token);
-  });
+  const treeItem = roleOf(element) === 'treeitem';
+  visitTree(
+    renderedTokens(element, treeItem),
+    (token) => childTokens(token, treeItem),
+    (token) => {
+      out += tokenText(token);
+    }
+  );
   return out;
 }
 

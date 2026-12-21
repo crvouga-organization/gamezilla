@@ -10,6 +10,10 @@ import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { byTestId, renderBoard } from './render';
 
+function pile(name: string): RegExp {
+  return new RegExp(`(^|· )${name}$`);
+}
+
 test('the lobby offers each format the shared authority accepts', () => {
   const choice = heartsFrame.options[0];
   if (choice?.kind !== 'choice') throw new Error('No format picker');
@@ -62,7 +66,7 @@ test('review steps through completed tricks without submitting cards and returns
   expect(faces()).toHaveLength(4);
   press('Back to table');
   expect(view.getByRole('toolbar')).toBeDefined();
-  press('Review tricks');
+  press('2 · Review tricks');
   setPlayed(played() + '4H');
   flush();
   expect(faces()).toHaveLength(1);
@@ -109,7 +113,7 @@ test('a spectator can replay only completed tricks and return to an unfinished t
       card.getAttribute('data-card')
     ).sort();
   expect(visible()).toEqual(['5D', '6D']);
-  fireEvent.click(view.getByRole('button', { name: 'Review tricks' }));
+  fireEvent.click(view.getByRole('button', { name: '1 · Review tricks' }));
   const winners = view.getByRole('toolbar', { name: 'Winning cards by trick' });
   expect(winners.querySelectorAll('button')).toHaveLength(1);
   expect(view.queryByRole('toolbar', { name: 'Your hand' })).toBeNull();
@@ -141,7 +145,7 @@ for (const format of ['classic', 'spot'] as const) {
       />
     ));
     const press = (name: string) =>
-      fireEvent.click(view.getByRole('button', { name }));
+      fireEvent.click(view.getByRole('button', { name: pile(name) }));
     const caption = () =>
       view.container.querySelector('[data-review-caption] p')?.textContent;
     press('Review tricks');
@@ -207,7 +211,7 @@ test('review the last trick during the next pass and return to the live choices'
     />
   ));
   const press = (name: string) =>
-    fireEvent.click(view.getByRole('button', { name }));
+    fireEvent.click(view.getByRole('button', { name: pile(name) }));
   fireEvent.click(byTestId('boundary-card-2C'));
   expect(byTestId('boundary-pass')).toBeDefined();
   press('Review deal 1');
@@ -263,10 +267,12 @@ test('completed Spot matches expose the last deal only for verified public recor
       }}
     />
   ));
-  expect(view.queryByRole('button', { name: 'Review deal 7' })).toBeNull();
+  expect(
+    view.queryByRole('button', { name: pile('Review deal 7') })
+  ).toBeNull();
   setMoves(actions);
   flush();
-  fireEvent.click(view.getByRole('button', { name: 'Review deal 7' }));
+  fireEvent.click(view.getByRole('button', { name: pile('Review deal 7') }));
   expect(view.container.textContent).toContain('Trick 13 of 13');
   expect(view.container.textContent).toContain('3 points (3♥ +3)');
   fireEvent.click(view.getByRole('button', { name: 'Back to table' }));
@@ -302,7 +308,9 @@ test('review uses the displayed moves to recover claimed tricks and rejects a st
     />
   ));
   const unavailable = () =>
-    expect(view.queryByRole('button', { name: 'Review deal 1' })).toBeNull();
+    expect(
+      view.queryByRole('button', { name: pile('Review deal 1') })
+    ).toBeNull();
   unavailable();
   const earlier = moves.slice(0, -1);
   for (const invalid of [
@@ -316,7 +324,7 @@ test('review uses the displayed moves to recover claimed tricks and rejects a st
   }
   update(moves);
   flush();
-  fireEvent.click(view.getByRole('button', { name: 'Review deal 1' }));
+  fireEvent.click(view.getByRole('button', { name: pile('Review deal 1') }));
   expect(view.container.textContent).toContain('Trick 13 of 13');
   expect(view.container.textContent).toContain('1 point (3♥ +1)');
 });

@@ -49,15 +49,15 @@ function transposedLine(args: {
   const between = line.slice(idx + 1, idx + stride);
   const later = line[idx + stride];
   if (expected === undefined || later === undefined) return null;
-  if (played !== later) return null;
+  if (played !== canonicalAction(game, position, later)) return null;
   const stored = playLine(game, position, [expected, ...between, later]);
-  const swapped = playLine(game, position, [later, ...between, expected]);
+  const swapped = playLine(game, position, [played, ...between, expected]);
   if (stored === null || swapped === null) return null;
   const same =
     game.puzzles.judge?.samePosition ?? ((a: string, b: string) => a === b);
   if (!same(stored, swapped)) return null;
   const transposed = [...line];
-  transposed[idx] = later;
+  transposed[idx] = played;
   transposed[idx + stride] = expected;
   return transposed;
 }

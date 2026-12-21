@@ -21,3 +21,19 @@ export type SqlDataDump = {
 export type SqlDataDumpOptions = {
   readonly tables?: readonly string[];
 };
+
+export function validatedTableNames(dump: SqlDataDump): string[] {
+  const names = Object.keys(dump.tables).sort();
+  for (const name of names) {
+    const table = dump.tables[name];
+    if (
+      !table ||
+      table.columns.length === 0 ||
+      new Set(table.columns).size !== table.columns.length
+    )
+      throw new Error('Invalid checkpoint columns for ' + name);
+    if (table.rows.some((row) => row.length !== table.columns.length))
+      throw new Error('Invalid checkpoint row width for ' + name);
+  }
+  return names;
+}

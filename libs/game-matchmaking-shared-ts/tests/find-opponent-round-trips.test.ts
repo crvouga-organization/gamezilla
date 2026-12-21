@@ -83,8 +83,8 @@ async function findInWaves(rematch = false) {
     );
     if (rematch) {
       await db.run(sql`INSERT INTO chess_multiplayer_games
-      (id, white_id, black_id, fen, pgn, revision, turn, outcome, reason, rematch_offer_by)
-      VALUES ('drawn', 'opponent', ${env.actorId}, 'position', 'e4 e5', 2, 'white', 'draw', 'agreement', 'opponent')`);
+      (id, white_id, black_id, fen, pgn, revision, turn, outcome, reason, rematch_offer_by, created_at)
+      VALUES ('drawn', 'opponent', ${env.actorId}, 'position', 'e4 e5', 2, 'white', 'draw', 'agreement', 'opponent', '1970-01-01T00:00:00.000Z')`);
       await db.run(sql`INSERT INTO chess_multiplayer_players
       (id, owner_id, game_id) VALUES ('seat', ${env.actorId}, 'drawn')`);
     }

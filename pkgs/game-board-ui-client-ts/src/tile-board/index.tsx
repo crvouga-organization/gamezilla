@@ -5,7 +5,6 @@ import {
   createSignal,
   createUniqueId,
   For,
-  onCleanup,
   Show,
 } from 'solid-js';
 import { useTileBoardActions } from './actions';
@@ -265,7 +264,7 @@ function useRefusedFeedback(feedback: () => unknown) {
         attributes: true,
         attributeFilter: ['data-refused-move'],
       });
-      onCleanup(() => observer.disconnect());
+      return () => observer.disconnect();
     }
   );
   return { refused, feedbackRef: setFeedbackEl };
@@ -275,9 +274,13 @@ function useFocusBoardOnEntry(
   board: () => HTMLDivElement | undefined,
   shouldFocus: () => boolean | undefined
 ): void {
-  createEffect(board, (element) => {
-    if (shouldFocus()) element?.focus({ preventScroll: true });
-  });
+  createEffect(
+    () => ({ element: board(), focus: shouldFocus() }),
+    ({ element, focus }, previous) => {
+      if (focus && element && element !== previous?.element)
+        element.focus({ preventScroll: true });
+    }
+  );
 }
 
 /**

@@ -5,6 +5,7 @@ import {
   createSecureStorageStore,
   writeSecureStorageItem,
 } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
+import { wrapSecureStorage } from '../src/contract';
 
 class InMemorySecureStorage implements SecureStorage {
   private readonly map = new Map<string, string>();
@@ -169,4 +170,115 @@ describe('SecureStorageStore hydration', () => {
     expect(alreadyOpen.isHydrated('deviceId')).toBe(false);
     expect(await alreadyOpen.hydrate('deviceId')).toBe('device-1');
   });
+});
+
+function observable() {
+  const calls: Array<PromiseWithResolvers<string | null>> = [];
+  const started = Array.from({ length: 4 }, () =>
+    Promise.withResolvers<void>()
+  );
+  const listeners = new Set<(key: string) => void>();
+  const storage = wrapSecureStorage({
+    getItem() {
+      const next = Promise.withResolvers<string | null>();
+      started[calls.length]?.resolve();
+      calls.push(next);
+      return next.promise;
+    },
+    setItem: async () => {},
+    deleteItem: async () => {},
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  });
+  const store = createSecureStorageStore(storage);
+  return {
+    store,
+    calls,
+    changed: async (index: number) => {
+      for (const listener of listeners) listener('color');
+      await started[index]?.promise;
+    },
+  };
+}
+
+test('later cross-tab notifications win even when reads finish in reverse order', async () => {
+  const { store, calls, changed } = observable();
+  store.setValue('color', 'initial');
+  const events: string[] = [];
+  const fresh = Promise.withResolvers<void>();
+  const stop = store.subscribe('color', () => {
+    events.push(store.getValue('color') ?? 'removed');
+    fresh.resolve();
+  });
+  await changed(0);
+  await changed(1);
+  calls[1]?.resolve('new');
+  await fresh.promise;
+  calls[0]?.resolve('old');
+  await Bun.sleep(0);
+  expect(events).toEqual(['new']);
+  stop();
+  await changed(2);
+  await store.write('color', null);
+  calls[2]?.resolve('stale');
+  await Bun.sleep(0);
+  expect(store.peekValue('color')).toBeNull();
+  expect(events).toEqual(['new']);
+});
+
+test('concurrent hydration shares a single read, retries after failure and skips hydrated keys', async () => {
+  const { store, calls } = observable();
+  const first = store.hydrate('color');
+  const second = store.hydrate('color');
+  expect(calls).toHaveLength(1);
+  calls[0]?.reject(new Error('retry'));
+  expect(
+    (await Promise.allSettled([first, second])).map((r) => r.status)
+  ).toEqual(['rejected', 'rejected']);
+  expect(store.isHydrated('color')).toBe(false);
+  const retry = store.hydrate('color');
+  calls[1]?.resolve('blue');
+  expect(await retry).toBe('blue');
+  expect(await store.hydrate('color')).toBe('blue');
+  expect(calls).toHaveLength(2);
+});
+
+test('a change during initial hydration causes a new read after hydration settles', async () => {
+  const { store, calls, changed } = observable();
+  const original = store.hydrate('color');
+  const next = changed(1);
+  calls[0]?.resolve('old');
+  expect(await original).toBe('old');
+  await next;
+  const seen = Promise.withResolvers<void>();
+  store.subscribe('color', seen.resolve);
+  calls[1]?.resolve('blue');
+  await seen.promise;
+  expect(store.getValue('color')).toBe('blue');
+});
+
+test('a failed refresh keeps the current value and later notifications recover without duplicate events', async () => {
+  const { store, calls, changed } = observable();
+  store.setValue('color', 'blue');
+  const original = store.getEpoch('color');
+  const seen: Array<string | null> = [];
+  store.subscribe('color', () => {
+    seen.push(store.getValue('color'));
+  });
+  await changed(0);
+  calls[0]?.reject(new Error('temporary read failure'));
+  await Bun.sleep(0);
+  expect(store.getValue('color')).toBe('blue');
+  await changed(1);
+  calls[1]?.resolve('blue');
+  await Bun.sleep(0);
+  expect(store.getEpoch('color')).toBe(original);
+  expect(seen).toEqual([]);
+  await changed(2);
+  calls[2]?.resolve('green');
+  await Bun.sleep(0);
+  expect(seen).toEqual(['green']);
+  expect(store.getEpoch('color')).toBeGreaterThan(original);
 });

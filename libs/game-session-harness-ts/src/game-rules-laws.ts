@@ -300,8 +300,12 @@ function replayLaws(game: TurnHarnessGame, rules: GameRules): GameLaw[] {
             );
             must(
               same(
-                moves.map((move) => [move.label, move.after]),
-                played.steps.map((step) => [step.label, step.position])
+                moves.map((move) => [move.label, move.before, move.after]),
+                played.steps.map((step, ply) => [
+                  step.label,
+                  played.steps[ply - 1]?.position ?? rules.initial(),
+                  step.position,
+                ])
               ),
               'the moves shown differ from the moves played'
             );
@@ -323,8 +327,9 @@ function authorityLaw(game: TurnHarnessGame, rules: GameRules): GameLaw {
           fc.array(strangers, { maxLength: 8 }),
           (drawn, sent) => {
             const played = walk(rules, drawn);
-            const legal = rules.legal(played.position);
+            const legal = [...rules.legal(played.position)];
             const finished = played.steps.at(-1)?.winner != null;
+            const history = Object.freeze([...played.actions]);
             const near =
               game.shared.turnGame.rules.hands === undefined
                 ? misspellings(legal)
@@ -335,12 +340,17 @@ function authorityLaw(game: TurnHarnessGame, rules: GameRules): GameLaw {
                   played.position,
                   action,
                   played.history,
-                  played.actions
+                  history
                 ) !==
                   null) ===
                   (!finished && legal.includes(action)),
                 `${action} was ${finished ? 'accepted after the game finished' : 'accepted against its legality'} at ${played.position}`
               );
+            must(
+              same(rules.legal(played.position), legal) &&
+                rules.replay(history, history.length) === played.position,
+              'attempted actions changed the starting position or legal choices'
+            );
           }
         )
       )

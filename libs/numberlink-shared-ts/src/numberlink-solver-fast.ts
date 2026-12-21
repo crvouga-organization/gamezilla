@@ -11,6 +11,9 @@ const OFF = -1;
 const NONE = -1;
 const SHARED = -2;
 const STEPS_PER_NODE = 16;
+const TRAIL_LINK = 1;
+const TRAIL_EDGE = 2;
+const TRAIL_TINT = 3;
 
 type Search = {
   readonly solutions: NumberlinkState[];
@@ -26,9 +29,14 @@ type Solver = {
   readonly parent: Int32Array;
   readonly size: Int32Array;
   readonly color: Int32Array;
-  readonly trail: (() => void)[];
+  readonly trailKind: number[];
+  readonly trailA: number[];
+  readonly trailB: number[];
+  readonly trailC: number[];
   readonly queue: number[];
   readonly seen: Int32Array;
+  readonly owner: Int32Array;
+  readonly pending: number[];
   readonly maxNodes: number;
   readonly tidy: boolean;
   readonly search: Search;
@@ -66,9 +74,14 @@ function createSolver(grid: Grid, maxNodes: number, tidy: boolean): Solver {
     parent: Int32Array.from({ length: size }, (_, index) => index),
     size: new Int32Array(size).fill(1),
     color,
-    trail: [],
+    trailKind: [],
+    trailA: [],
+    trailB: [],
+    trailC: [],
     queue: [],
     seen: new Int32Array(size),
+    owner: new Int32Array(size),
+    pending: [],
     maxNodes,
     tidy,
     search: { solutions: [], nodes: 0, exhausted: false },
@@ -106,16 +119,20 @@ function blockedEdge(solver: Solver, a: number, b: number): boolean {
   return find(solver, a) === find(solver, b) || clash(solver, a, b);
 }
 
+function pushTrail(solver: Solver, kind: number, a: number, b: number): void {
+  solver.trailKind.push(kind);
+  solver.trailA.push(a);
+  solver.trailB.push(b);
+  solver.trailC.push(0);
+}
+
 function link(solver: Solver, keep: number, child: number): void {
   const before = solver.color[keep] ?? NONE;
   solver.parent[child] = keep;
   solver.size[keep] = (solver.size[keep] ?? 0) + (solver.size[child] ?? 0);
   if (before === NONE) solver.color[keep] = solver.color[child] ?? NONE;
-  solver.trail.push(() => {
-    solver.parent[child] = child;
-    solver.size[keep] = (solver.size[keep] ?? 0) - (solver.size[child] ?? 0);
-    solver.color[keep] = before;
-  });
+  pushTrail(solver, TRAIL_LINK, keep, child);
+  solver.trailC[solver.trailC.length - 1] = before;
 }
 
 function merge(solver: Solver, a: number, b: number): boolean {
@@ -146,10 +163,7 @@ function assign(solver: Solver, edge: number, value: number): boolean {
     return false;
   solver.edge[edge] = value;
   count(solver, edge, value, 1);
-  solver.trail.push(() => {
-    solver.edge[edge] = UNKNOWN;
-    count(solver, edge, value, -1);
-  });
+  pushTrail(solver, TRAIL_EDGE, edge, value);
   return value === OFF || queueEnds(solver, a);
 }
 
@@ -181,7 +195,9 @@ function fragmentSteps(
 function queueEnds(solver: Solver, cell: number): boolean {
   const root = find(solver, cell);
   const mark = ++solver.stamp;
-  const pending = [cell];
+  const pending = solver.pending;
+  pending.length = 0;
+  pending.push(cell);
   solver.seen[cell] = mark;
   for (let visit = 0; visit < solver.grid.target.length; visit++) {
     const at = pending.pop();
@@ -257,10 +273,13 @@ function openSteps(solver: Solver, at: number, walk: Walk): void {
 
 function reachable(solver: Solver, pair: number, mark: number): boolean {
   const [start, goal] = solver.grid.endpoints[pair] ?? [0, 0];
-  const walk: Walk = { pair, mark, pending: [start] };
+  const pending = solver.pending;
+  pending.length = 0;
+  pending.push(start);
+  const walk: Walk = { pair, mark, pending };
   solver.seen[start] = mark;
   for (let visit = 0; visit <= solver.grid.target.length; visit++) {
-    const at = walk.pending.pop();
+    const at = pending.pop();
     if (at === undefined) break;
     openSteps(solver, at, walk);
   }
@@ -269,7 +288,8 @@ function reachable(solver: Solver, pair: number, mark: number): boolean {
 
 function reach(solver: Solver): Int32Array | null {
   const size = solver.grid.target.length;
-  const owner = new Int32Array(size).fill(NONE);
+  const owner = solver.owner;
+  owner.fill(NONE);
   for (let pair = 0; pair < solver.grid.endpoints.length; pair++) {
     const mark = ++solver.stamp;
     if (!reachable(solver, pair, mark)) return null;
@@ -283,9 +303,7 @@ function reach(solver: Solver): Int32Array | null {
 function tint(solver: Solver, cell: number, pair: number): void {
   const root = find(solver, cell);
   solver.color[root] = pair;
-  solver.trail.push(() => {
-    solver.color[root] = NONE;
-  });
+  pushTrail(solver, TRAIL_TINT, root, 0);
   solver.queue.push(cell);
   for (const edge of solver.grid.incident[cell] ?? [])
     solver.queue.push(other(solver, edge, cell));
@@ -315,14 +333,34 @@ function connected(solver: Solver): boolean {
   return true;
 }
 
+function undoTrailStep(solver: Solver, index: number): void {
+  const kind = solver.trailKind[index] ?? 0;
+  const a = solver.trailA[index] ?? 0;
+  const b = solver.trailB[index] ?? 0;
+  if (kind === TRAIL_LINK) {
+    solver.parent[b] = b;
+    solver.size[a] = (solver.size[a] ?? 0) - (solver.size[b] ?? 0);
+    solver.color[a] = solver.trailC[index] ?? NONE;
+  } else if (kind === TRAIL_EDGE) {
+    solver.edge[a] = UNKNOWN;
+    count(solver, a, b, -1);
+  } else {
+    solver.color[a] = NONE;
+  }
+}
+
 function rewind(solver: Solver, depth: number): void {
-  const undo = solver.trail.splice(depth);
-  for (let index = undo.length - 1; index >= 0; index--) undo[index]?.();
+  for (let index = solver.trailKind.length - 1; index >= depth; index--)
+    undoTrailStep(solver, index);
+  solver.trailKind.length = depth;
+  solver.trailA.length = depth;
+  solver.trailB.length = depth;
+  solver.trailC.length = depth;
   solver.queue.length = 0;
 }
 
 function fails(solver: Solver, edge: number): boolean {
-  const depth = solver.trail.length;
+  const depth = solver.trailKind.length;
   const fine =
     assign(solver, edge, ON) && propagate(solver) && connected(solver);
   rewind(solver, depth);
@@ -432,7 +470,7 @@ function enter(solver: Solver): Frame | null {
     options: (solver.grid.incident[cell] ?? []).filter(
       (edge) => solver.edge[edge] === UNKNOWN
     ),
-    depth: solver.trail.length,
+    depth: solver.trailKind.length,
     next: 0,
   };
 }

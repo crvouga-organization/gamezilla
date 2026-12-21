@@ -1,4 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test';
+import { labelInName, visibleText } from '@pkgs/a11y-shared-ts/name-rules';
 import {
   SpaceActionBar,
   SpaceInGameTemplate,
@@ -23,13 +24,13 @@ function hoistedEachCellSaysItsBadgesInWords() {
     />
   ));
   const you = screen.getByRole('button', {
-    name: 'You, Guest, Not ready, Muted',
+    name: 'A You, Guest, Not ready, Muted',
   });
   expect(you.getAttribute('aria-haspopup')).toBe('menu');
   fireEvent.click(you);
   expect(onPerson).toHaveBeenCalledWith('me', expect.any(HTMLElement));
   expect(
-    screen.getByRole('button', { name: 'bob, Host, Setting up' })
+    screen.getByRole('button', { name: 'B bob, Host, Setting up' })
   ).toBeDefined();
   expect(screen.getByRole('button', { name: 'Invite' })).toBeDefined();
   const host = document.querySelector(
@@ -61,6 +62,9 @@ function hoistedInGamePlayerRingsTheTurnBadge() {
       ?.getAttribute('data-seat-color')
   ).toBe('player1');
   expect(bob?.textContent).toContain('10:00');
+  expect(bob?.getAttribute('aria-label')).toBe(
+    'B bob 10:00, Host, Playing now'
+  );
 }
 
 function hoistedOneToThreeActionsOrOneWaiting() {
@@ -146,4 +150,22 @@ describe('SpaceInGameTemplate', () => {
     'fills the stage with the game: status, board, action bar',
     hoistedFillsTheStageWithTheGameStatus
   );
+});
+
+test('an unavailable player portrait keeps the fallback initials and status in its button name', () => {
+  renderUi(() => (
+    <SpacePeopleRow
+      people={[
+        { ...OTHER, uri: 'data:image/png;base64,invalid', status: 'notReady' },
+      ]}
+      phase="settingUp"
+      onPerson={() => {}}
+    />
+  ));
+  const cell = screen.getByRole('button');
+  expect(cell.textContent).toContain('B');
+  expect(labelInName.applicable(cell)).toBe(true);
+  expect(visibleText(cell).trim()).toBe('B bob');
+  expect(labelInName.passes(cell)).toBe(true);
+  expect(cell).toHaveAccessibleName('B bob, Guest, Not ready');
 });

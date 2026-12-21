@@ -1,4 +1,4 @@
-import { boardFor, shipLength } from './battleship-board';
+import { boardFor, type ShipId, shipLength } from './battleship-board';
 import { ORIENTATIONS, placementCells } from './battleship-fleet';
 import type { BattleMode } from './battleship-rounds';
 import { isValidBattleMode } from './battleship-salvo';
@@ -6,7 +6,7 @@ import { chebyshevNeighbours, isNoTouch, shipHalo } from './battleship-spacing';
 import { BATTLESHIP_PREFIX, type Shot } from './shot-codec';
 
 export function sunkCellsConsistentFromHits(
-  hitCells: ReadonlySet<string>,
+  unclaimedHits: ReadonlySet<string>,
   { cell, cells, ship }: Shot
 ): boolean {
   if (cells === undefined) return true;
@@ -20,8 +20,13 @@ export function sunkCellsConsistentFromHits(
       const placement = placementCells({ bow, orientation }, length);
       return placement?.every((at, index) => at === cells[index]);
     }) &&
-    cells.every((at) => at === cell || hitCells.has(at))
+    cells.every((at) => at === cell || unclaimedHits.has(at))
   );
+}
+
+export function updateUnclaimedHits(unclaimed: Set<string>, shot: Shot): void {
+  if (shot.outcome === 'hit') unclaimed.add(shot.cell);
+  for (const cell of shot.cells ?? []) unclaimed.delete(cell);
 }
 
 export function sunkCellsConsistent(
@@ -29,10 +34,9 @@ export function sunkCellsConsistent(
   shot: Shot
 ): boolean {
   if (shot.cells === undefined) return true;
-  const hits = new Set(
-    shots.filter((prior) => prior.outcome === 'hit').map((prior) => prior.cell)
-  );
-  return sunkCellsConsistentFromHits(hits, shot);
+  const unclaimed = new Set<string>();
+  for (const prior of shots) updateUnclaimedHits(unclaimed, prior);
+  return sunkCellsConsistentFromHits(unclaimed, shot);
 }
 
 const LEGACY_V2_MODES = new Set<string>(['streak', 'arcade', 'combo']);
@@ -87,4 +91,61 @@ export function blockedTargetCells(
       if (boardFor(mode).contains(cell)) blocked.add(cell);
   }
   return blocked;
+}
+
+type Hull = readonly string[];
+
+function possibleHulls(
+  ship: ShipId,
+  shot: Shot,
+  hits: ReadonlySet<string>
+): Hull[] {
+  if (shot.cells) return [shot.cells];
+  const length = shipLength(ship);
+  const options: Hull[] = [];
+  for (const bow of [...hits, shot.cell]) {
+    for (const orientation of ORIENTATIONS) {
+      const cells = placementCells({ bow, orientation }, length);
+      if (
+        cells?.includes(shot.cell) &&
+        cells.every((at) => at === shot.cell || hits.has(at))
+      )
+        options.push(cells);
+    }
+  }
+  return options;
+}
+
+function extendAssignments(
+  assignments: Set<string>[],
+  options: Hull[]
+): Set<string>[] {
+  const result: Set<string>[] = [];
+  for (const taken of assignments) {
+    for (const cells of options) {
+      if (cells.every((at) => !taken.has(at)))
+        result.push(new Set([...taken, ...cells]));
+    }
+  }
+  return result;
+}
+
+export function hiddenHullsConsistent(
+  prior: readonly Shot[],
+  next: Shot
+): boolean {
+  if (!next.ship) return true;
+  if (next.cells && !prior.some((shot) => shot.ship && !shot.cells))
+    return true;
+  const hits = new Set<string>();
+  let assignments = [new Set<string>()];
+  for (const shot of [...prior, next]) {
+    if (shot.outcome === 'hit') hits.add(shot.cell);
+    if (shot.ship)
+      assignments = extendAssignments(
+        assignments,
+        possibleHulls(shot.ship, shot, hits)
+      );
+  }
+  return assignments.length > 0;
 }

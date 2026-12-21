@@ -24,28 +24,56 @@ function fieldsOf(record: PuzzleRecord) {
   };
 }
 
+function canonical(position: string, action: string): string {
+  const spelled = action.trim().toLowerCase();
+  const played = applyUci(position, spelled);
+  return played.ok ? played.uci : spelled;
+}
+
+function possibleCastleAlias(action: string): boolean {
+  return /^e(?:1[ah]1|8[ah]8)$/i.test(action.trim());
+}
+
+function positionKey(record: PuzzleRecord): string {
+  const line = record.line.map((action) => action.trim().toLowerCase());
+  if (line.some(possibleCastleAlias)) {
+    const verdict = validatePuzzleFields(fieldsOf(record));
+    if (verdict.ok) return verdict.puzzle.positionKey;
+  }
+  return puzzlePositionKey(record.position.trim().split(/\s+/), line);
+}
+
 export const chessPuzzles: PuzzlesCapability = {
   namespace: '',
   content: {
     validate(record) {
+      if (record.position !== record.position.trim())
+        return {
+          ok: false,
+          reason: 'invalidFen',
+          detail: 'Trim the FEN before storing the puzzle',
+        };
+      if (record.line.some((action) => parseUci(action) === null))
+        return {
+          ok: false,
+          reason: 'malformedMove',
+          detail: 'Expected one UCI move per ply',
+        };
       const verdict = validatePuzzleFields(fieldsOf(record));
       return verdict.ok
         ? { ok: true }
         : { ok: false, reason: verdict.reason, detail: verdict.detail };
     },
-    positionKey: (record) =>
-      puzzlePositionKey(record.position.split(' '), record.line),
+    positionKey,
   },
   judge: {
-    canonical(position, action) {
-      const spelled = action.trim().toLowerCase();
-      const played = applyUci(position, spelled);
-      return played.ok ? played.uci : spelled;
-    },
+    canonical,
     samePosition: isSamePosition,
   },
-  marks(_position, action) {
-    const move = parseUci(action);
+  marks(position, action) {
+    const move = parseUci(
+      possibleCastleAlias(action) ? canonical(position, action) : action
+    );
     return move === null ? null : { from: move.from, to: move.to };
   },
   isCell: isSquare,

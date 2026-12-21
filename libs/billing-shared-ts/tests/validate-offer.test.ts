@@ -156,3 +156,22 @@ describe('things that would produce a broken provider catalogue: callbacks and p
     expect(problems.join('\n')).toContain('listed twice');
   });
 });
+
+test('catalogue validation reports invalid product, trial and alternative currency details together', () => {
+  const problems = validatePlusMembershipOffer(
+    offer((d) => {
+      d.product.catalogProductId = '';
+      const monthly = present(
+        d.prices['subscription_monthly'],
+        'monthly price'
+      );
+      monthly.trialPeriodDays = 3.5;
+      monthly.currencyOptions['EUR'] = { unitAmount: 0 };
+    })
+  );
+  expect(problems).toHaveLength(4);
+  expect(problems.join('\n')).toContain('product.catalogProductId');
+  expect(problems.join('\n')).toContain('trialPeriodDays');
+  expect(problems.join('\n')).toContain("'EUR' is not a lowercase ISO code");
+  expect(problems.join('\n')).toContain('currencyOptions.EUR: unitAmount');
+});
