@@ -20,14 +20,12 @@ import { newWebSocketPair } from '@pkgs/room-adapter-durable-object-shared-ts/ty
 import { decodeRoomGrants } from '@pkgs/room-root-server-ts/grants-header';
 import { RoomServer } from '@pkgs/room-root-server-ts/room-server';
 import { exceedsClientFrameLimit } from '@pkgs/room-root-shared-ts/bounds';
-import { isReservedRoomIdentity } from '@pkgs/room-root-shared-ts/service-identity';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomModuleName,
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
-import { parseRoomModuleName } from '@pkgs/room-root-shared-ts/types';
 import { isRealtimeClientFrame } from '@pkgs/room-root-shared-ts/wire';
 import { createAuthorityTracker } from './authority-tracker';
 import type { WsMeta } from './hibernation-restore';
@@ -47,6 +45,8 @@ import { handleDoRoomServiceFetch } from './service-fetch';
 import {
   errorResponse,
   parseJsonOrNull,
+  parseModuleQuery,
+  parseUpgradeIdentity,
   sendJson,
   utf8Decoder,
   utf8Encoder,
@@ -103,6 +103,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   private readonly alarmHub: DoAlarmHub;
   private readonly wsMeta = new WeakMap<WebSocket, WsMeta<string>>();
   private restored = false;
+  private readyPromise: Promise<void> | undefined;
   private readonly telemetry;
   private readonly authority;
 
@@ -128,6 +129,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       await withSpan(
         'room.alarm',
         async () => {
+          await this.ensureReady();
           await this.ensureRestored();
           await this.ensureServersForPendingAlarms();
           await this.storageFlushes.flushAll();
@@ -165,7 +167,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
         url.pathname === '/room-service' &&
         this.config.serviceIdentity !== null
       ) {
-        const name = this.parseModuleQuery(url);
+        const name = parseModuleQuery(url, this.config.modulesByName);
         if (name instanceof Response) return name;
         const topic = url.searchParams.get('topic') ?? '';
         if (topic.length === 0) return errorResponse(400, 'missing topic');
@@ -178,6 +180,8 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
             this.authority.hasGrants(name, grants),
           onAuthorityLost: (lostTopic) => this.authority.lost(lostTopic),
           ensureRestored: () => this.ensureRestored(),
+          ensureReady: () => this.ensureReady(),
+          needsReady: (context) => this.config.readyForService(context),
           getOrCreateServer: (t, m) => this.getOrCreateServer(t, m),
           flushStorage: (m) => this.storageFlushes.flushModule(m),
         });
@@ -199,12 +203,16 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     await this.ensureRestored();
     const topic = url.searchParams.get('topic')?.trim() ?? '';
     if (topic.length === 0) return errorResponse(400, 'missing topic');
-    const moduleName = this.parseModuleQuery(url);
+    const moduleName = parseModuleQuery(url, this.config.modulesByName);
     if (moduleName instanceof Response) return moduleName;
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
       return errorResponse(426, 'expected WebSocket upgrade');
     }
-    const auth = this.parseUpgradeIdentity(request);
+    const auth = parseUpgradeIdentity(
+      request,
+      this.config.identityHeader,
+      this.config.parseIdentity
+    );
     if (auth instanceof Response) return auth;
     const schemaVersion =
       this.config.modulesByName.get(moduleName)?.connections.schemaVersion;
@@ -229,22 +237,8 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       topic,
     });
     await this.authority.upgraded(moduleName, topic, grants);
+    this.ctx.waitUntil(this.ensureReady().catch(() => undefined));
     return response;
-  }
-
-  private parseUpgradeIdentity(
-    request: Request
-  ): { identity: string; identityRaw: string } | Response {
-    const identityRaw =
-      request.headers.get(this.config.identityHeader)?.trim() ?? '';
-    const identity = this.config.parseIdentity(identityRaw);
-    if (identity === null) {
-      return errorResponse(401, 'missing or invalid identity header');
-    }
-    if (isReservedRoomIdentity(identityRaw)) {
-      return errorResponse(403, 'identity is reserved for the room itself');
-    }
-    return { identity, identityRaw };
   }
 
   private resolveClientId(request: Request): string {
@@ -259,6 +253,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   ): Promise<void> {
     let observed = true;
     try {
+      await this.ensureReady();
       await this.ensureRestored();
       const routed = this.routeSocket(ws);
       if (routed === null) return;
@@ -305,6 +300,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
 
   async webSocketError(ws: WebSocket, error: unknown): Promise<void> {
     try {
+      await this.ensureReady();
       await this.ensureRestored();
       const routed = this.routeSocket(ws);
       if (routed === null) return;
@@ -334,11 +330,18 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     this.storageFlushes.scheduleModuleFlush(meta.moduleName);
   }
 
+  private ensureReady(): Promise<void> {
+    this.readyPromise ??= this.config.ready().catch((error: unknown) => {
+      this.readyPromise = undefined;
+      throw error;
+    });
+    return this.readyPromise;
+  }
+
   private async ensureRestored(): Promise<void> {
     if (this.restored) return;
     await this.ctx.blockConcurrencyWhile(async () => {
       if (this.restored) return;
-      await this.config.ready();
       await restoreHibernatedSockets({
         ctx: this.ctx,
         config: this.config,
@@ -368,16 +371,6 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       { moduleName: meta.moduleName }
     );
     return { server, meta };
-  }
-
-  private parseModuleQuery(url: URL): RoomModuleName | Response {
-    const raw = url.searchParams.get('module')?.trim() ?? '';
-    if (raw.length === 0) return errorResponse(400, 'missing module');
-    const name = parseRoomModuleName(raw);
-    if (name === null) return errorResponse(400, `invalid module: ${raw}`);
-    if (!this.config.modulesByName.has(name))
-      return errorResponse(400, `unknown module: ${raw}`);
-    return name;
   }
 
   private async createServerLocked(
