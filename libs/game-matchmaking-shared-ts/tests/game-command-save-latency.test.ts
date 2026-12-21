@@ -204,6 +204,7 @@ function stubRooms(
 ): RoomServicePort {
   return {
     read,
+    hasAuthority: async () => false,
     send: async () => ({ ok: true, state: {} }),
     setAvailability: async () => {},
     disconnect: async () => {},

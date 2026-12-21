@@ -34,6 +34,7 @@ async function unexpectedRoomService(): Promise<never> {
 const rooms = {
   setAvailability: unexpectedRoomService,
   read: unexpectedRoomService,
+  hasAuthority: unexpectedRoomService,
   send: unexpectedRoomService,
   disconnect: unexpectedRoomService,
   sendAndDisconnect: unexpectedRoomService,

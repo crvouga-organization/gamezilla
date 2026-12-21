@@ -12,7 +12,10 @@ type RecordedSocket = {
   readonly closed: SocketClose[];
 };
 
-function hibernatedSocket(person: string): RecordedSocket {
+function hibernatedSocket(
+  person: string,
+  grants: readonly string[] = []
+): RecordedSocket {
   const sent: unknown[] = [];
   const closed: SocketClose[] = [];
   const ws = fakeHibernatableSocket(
@@ -23,7 +26,7 @@ function hibernatedSocket(person: string): RecordedSocket {
       moduleName: gameRoomModule.name,
       topic: 'topic-1',
       traceparent: null,
-      grants: [],
+      grants,
     },
     sent,
     closed
@@ -84,7 +87,18 @@ function coldRoomObject(sockets: readonly RecordedSocket[]) {
     waitUntil: () => undefined,
   };
   const RoomObject = createDurableObjectAdapter({
-    modules: [gameRoomModule],
+    modules: [
+      {
+        ...gameRoomModule,
+        connections: {
+          ...gameRoomModule.connections,
+          view: (grants) =>
+            grants.includes('authority')
+              ? { mode: 'authority' }
+              : { mode: 'full' },
+        },
+      },
+    ],
     clock: { now: () => 1 },
     createId: () => 'generated-id',
     telemetry: () => ({ flushWith: () => undefined }),
@@ -157,5 +171,47 @@ describe('room Durable Object: cold disconnect service requests', () => {
       { code: 4001, reason: 'Space access ended' },
     ]);
     expect(bob.closed).toEqual([{ code: 4001, reason: 'Space access ended' }]);
+  });
+});
+
+function authorityRequest(): Request {
+  return new Request(
+    `https://room.internal/room-service?module=${gameRoomModule.name}&topic=topic-1`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ operation: 'authority' }),
+    }
+  );
+}
+
+describe('room Durable Object: cold authority service requests', () => {
+  test('reports false without hydrating or touching storage when no sockets are connected', async () => {
+    const { room, storageCalls, readyCalls } = coldRoomObject([]);
+    const response = await room.fetch(authorityRequest());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ authority: false });
+    expect(readyCalls()).toBe(0);
+    expect(storageCalls).toEqual([]);
+  });
+
+  test('reports false without hydrating when only non-authority sockets are connected', async () => {
+    const bob = hibernatedSocket('bob', []);
+    const { room, storageCalls, readyCalls } = coldRoomObject([bob]);
+    const response = await room.fetch(authorityRequest());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ authority: false });
+    expect(readyCalls()).toBe(0);
+    expect(storageCalls).toEqual([]);
+  });
+
+  test('reports true without hydrating when a hibernated authority socket is connected', async () => {
+    const host = hibernatedSocket('alice', ['authority']);
+    const { room, storageCalls, readyCalls } = coldRoomObject([host]);
+    const response = await room.fetch(authorityRequest());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ authority: true });
+    expect(readyCalls()).toBe(0);
+    expect(storageCalls).toEqual([]);
   });
 });

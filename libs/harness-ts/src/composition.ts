@@ -107,6 +107,7 @@ export function noRoomNode(compositionName: string): HarnessRoomNode {
     services: {
       setAvailability: absent,
       read: absent,
+      hasAuthority: absent,
       send: absent,
       eraseIdentity: absent,
       disconnect: absent,

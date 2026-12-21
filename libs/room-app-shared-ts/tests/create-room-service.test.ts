@@ -144,3 +144,25 @@ test('a room still running older code is asked to disconnect on its own', async 
     { operation: 'disconnect', identity: 'actor-1' },
   ]);
 });
+
+test('room authority queries send the authority operation and parse boolean responses', async () => {
+  const answers: unknown[] = [{ authority: true }, { authority: false }, null];
+  const operations: unknown[] = [];
+  const service = createRoomService({
+    idFromName: () => ({}),
+    get: () => ({
+      fetch: async (request) => {
+        operations.push(await request.json());
+        return Response.json(answers.shift() ?? null);
+      },
+    }),
+  });
+  expect(await service.hasAuthority('space:fixture')).toBe(true);
+  expect(await service.hasAuthority('space:fixture')).toBe(false);
+  expect(await service.hasAuthority('space:fixture')).toBe(false);
+  expect(operations).toEqual([
+    { operation: 'authority' },
+    { operation: 'authority' },
+    { operation: 'authority' },
+  ]);
+});

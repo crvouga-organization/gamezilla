@@ -61,6 +61,7 @@ function testRooms(sent: string[]): RoomServicePort {
     read: async () => ({}),
     disconnect: async () => undefined,
     sendAndDisconnect: async () => ({ ok: true, state: {} }),
+    hasAuthority: async () => false,
     setAvailability: async () => undefined,
     eraseIdentity: async () => undefined,
   };
