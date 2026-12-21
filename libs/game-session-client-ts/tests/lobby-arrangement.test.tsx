@@ -72,15 +72,14 @@ test("the viewer's own seat says You, for the host as for a guest", () => {
   expect(screen.queryByTestId('game-session-black-you')).toBeNull();
 });
 
-test('a readiness held back by the private setup says so beside the command', () => {
+test('lobby readiness stays available without a pre-game private setup board', () => {
   mountFrame(() =>
     setupProps({
       setup: hostSetup({
-        privateSetup: { complete: false, locked: false },
         start: {
           reason: { kind: 'unready', count: 1 },
           hostStarts: false,
-          readiness: { ready: false, blocked: true },
+          readiness: { ready: false, blocked: false },
           canStart: true,
         },
       }),
@@ -88,10 +87,8 @@ test('a readiness held back by the private setup says so beside the command', ()
   );
   expect(
     screen.getByTestId('game-session-ready').hasAttribute('disabled')
-  ).toBe(true);
-  expect(screen.getByTestId('game-session-startable').textContent).toBe(
-    'Finish your private setup to get ready.'
-  );
+  ).toBe(false);
+  expect(screen.queryByTestId('game-session-setup')).toBeNull();
 });
 
 test('the people to invite are named once over the list, and each row names its press', () => {

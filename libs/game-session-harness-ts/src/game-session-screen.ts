@@ -28,6 +28,7 @@ export type GameSessionShown = {
   readonly outcomeReason: string;
   readonly drawAcceptedBy: readonly string[];
   readonly ready: readonly GameSide[];
+  readonly setupReady?: readonly GameSide[] | undefined;
   readonly turn: GameSide;
   readonly outcome: string;
   readonly moves: readonly { readonly uci: string; readonly san: string }[];
@@ -62,6 +63,9 @@ function shown(probe: GameSessionProbe): GameSessionScreen {
             outcomeReason: game.outcomeReason,
             drawAcceptedBy: [...game.drawAcceptedBy],
             ready: [...game.ready],
+            ...(game.setupReady === undefined
+              ? {}
+              : { setupReady: [...game.setupReady] }),
             turn: game.turn,
             outcome: game.outcome,
             moves: game.moves.map(({ uci, san }) => ({ uci, san })),

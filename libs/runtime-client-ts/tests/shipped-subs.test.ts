@@ -158,6 +158,7 @@ const QUERY_NAMES = [
   'recommendedFriends',
   'recommendedSpaces',
   'reportQueue',
+  'searchPeople',
   'searchProfiles',
   'spaceByLink',
   'syntheticPopulation.directory',

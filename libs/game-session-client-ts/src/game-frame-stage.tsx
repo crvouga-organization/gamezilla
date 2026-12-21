@@ -89,6 +89,11 @@ export function FrameStage(props: Props): JSX.Element {
   return (
     <Playfield
       source="session"
+      preparation={
+        props.view === 'stage' && props.session.playSetup?.showBoard
+          ? props.session.setupBoard
+          : undefined
+      }
       participants={
         props.session.table.others.length +
         Number(props.session.table.near !== null)
