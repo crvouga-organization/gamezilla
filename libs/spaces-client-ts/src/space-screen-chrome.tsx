@@ -10,6 +10,7 @@ import { createBoundedCache } from '@pkgs/cache-shared-ts/bounded-cache';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type {
   SpacePersonCapability,
+  SpacePresencePerson,
   SpaceReferences,
   SpacePerson as SpaceShellPerson,
   SpaceUpdate,
@@ -40,7 +41,7 @@ import {
   SpaceScreenOverlays,
   useSpaceOverlays,
 } from './space-screen-overlays';
-import { spaceScreenPeople } from './space-screen-people';
+import { spaceScreenPeople, spaceScreenPresence } from './space-screen-people';
 import { useSpaceSessionUi } from './space-session-ui-context';
 import {
   useSpacesNavBack,
@@ -65,6 +66,7 @@ export type SpaceScreenChromeValue = {
   readonly runsRoom: boolean;
   readonly hostName: string;
   readonly presentCount?: number;
+  readonly presentPeople?: readonly SpacePresencePerson[] | undefined;
   readonly people: readonly SpaceShellPerson[];
   readonly hostOffline: boolean;
   readonly status: SpaceDetailStatus;
@@ -89,6 +91,26 @@ const SpaceScreenChromeContext = createContext<SpaceScreenChromeValue | null>(
 );
 
 const SpaceLiveNoticeContext = createContext(false);
+
+function usePresentPeople(
+  host: Accessor<SpaceHostMembershipDisplay | null>,
+  participants: ReturnType<typeof useSpaceParticipants>
+): Accessor<readonly SpacePresencePerson[]> {
+  const faces = useSpacePresenceFaces(participants);
+  const myId = useMyId();
+  const idle = useIdleMemberIds();
+  return createMemo(() =>
+    spaceScreenPresence({
+      faces: faces().map((face) => ({
+        id: face.actor.id,
+        name: face.person?.name ?? null,
+      })),
+      hostId: host()?.profileId ?? null,
+      myId: myId(),
+      idle: idle(),
+    })
+  );
+}
 
 function usePeople(
   host: Accessor<SpaceHostMembershipDisplay | null>,
@@ -203,6 +225,7 @@ function useSpaceChromeSources() {
   const canRename = can(PERMISSION.spacesRename);
   const hostPerson = useSpacePerson(() => host()?.profileId ?? null);
   const participants = useLazy(useSpaceParticipants);
+  const presentPeople = useLazy(() => usePresentPeople(host, participants));
   const people = useLazy(() => usePeople(host, participants));
   const back = useBack(title);
   const screenTitle = useSpacesNavTitle();
@@ -223,6 +246,7 @@ function useSpaceChromeSources() {
     canRename,
     hostPerson,
     participants,
+    presentPeople,
     people,
     back,
     screenTitle,
@@ -249,11 +273,25 @@ function chromeTestIds(backTestId: string) {
   };
 }
 
+function spaceChromeHandlers(sources: SpaceChromeSources) {
+  return {
+    onBack: sources.back.onBack,
+    onShare: sources.overlays.openSharing,
+    onMembers: sources.overlays.openMembers,
+    onActivity: sources.overlays.openActivity,
+    onSettings: () => sources.overlays.openSettings(sources.canManage()),
+    onMinimize: () => sources.sessionUi.onPressHome(),
+    onPersonAction: usePersonAction(sources.people, sources.overlays),
+  };
+}
+
 function spaceChromeValue(
   sources: SpaceChromeSources,
   props: SpaceScreenChromeProviderProps
 ): SpaceScreenChromeValue {
   return {
+    ...spaceChromeHandlers(sources),
+    personCapabilities: [],
     get spaceId() {
       return sources.spaceId();
     },
@@ -272,6 +310,9 @@ function spaceChromeValue(
     get presentCount() {
       return sources.participants().length;
     },
+    get presentPeople() {
+      return sources.presentPeople();
+    },
     get people() {
       return sources.people();
     },
@@ -281,29 +322,21 @@ function spaceChromeValue(
     get status() {
       return props.status;
     },
-    onBack: sources.back.onBack,
     get backLabel() {
       return sources.back.label();
     },
     get backDisabled() {
       return sources.back.disabled();
     },
-    onShare: sources.overlays.openSharing,
-    onMembers: sources.overlays.openMembers,
-    onActivity: sources.overlays.openActivity,
     get activity() {
       return sources.activity();
     },
-    onSettings: () => sources.overlays.openSettings(sources.canManage()),
     get onLeave() {
       return sources.canLeave() ? sources.sessionUi.onRequestLeave : undefined;
     },
     get onStop() {
       return sources.canStop() ? sources.sessionUi.onRequestStop : undefined;
     },
-    onMinimize: () => sources.sessionUi.onPressHome(),
-    onPersonAction: usePersonAction(sources.people, sources.overlays),
-    personCapabilities: [],
     get testIds() {
       return chromeTestIds(sources.back.testId());
     },

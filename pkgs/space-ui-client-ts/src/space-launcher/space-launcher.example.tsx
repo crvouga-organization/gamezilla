@@ -74,6 +74,14 @@ export default function SpaceLauncherExample(
           can={props.viewpoint.can}
           hostName={SPACE_EXAMPLE_HOST_NAME}
           present={people().length}
+          people={people().map((person) => ({
+            id: person.id,
+            name: person.name,
+            you: person.you,
+            host: person.host,
+            active: person.status !== 'away',
+          }))}
+          onMembers={props.onMembers}
           games={withSuggestion(props.viewpoint.seat)}
           quickActions={SPACE_EXAMPLE_QUICK_ACTIONS}
           lookingAt={undefined}

@@ -368,6 +368,7 @@ export function PracticeOpponent(props: {
 /** The agreed settings and the operation that edits them before play begins. */
 export function MatchSettings(props: {
   clock?: Clock | undefined;
+  summary?: JSX.Element | undefined;
   children: JSX.Element;
 }): JSX.Element {
   return (
@@ -375,14 +376,18 @@ export function MatchSettings(props: {
       testId="game-session-options"
       title={<Trans>Game settings</Trans>}
       value={
-        <Show when={props.clock}>
-          {(clock) => (
-            <ClockTerms
-              minutes={clock().minutes}
-              increment={clock().increment}
-            />
-          )}
-        </Show>
+        <>
+          <Show when={props.summary}>{(summary) => summary()}</Show>
+          <Show when={props.summary && props.clock}>{' · '}</Show>
+          <Show when={props.clock}>
+            {(clock) => (
+              <ClockTerms
+                minutes={clock().minutes}
+                increment={clock().increment}
+              />
+            )}
+          </Show>
+        </>
       }
     >
       {props.children}

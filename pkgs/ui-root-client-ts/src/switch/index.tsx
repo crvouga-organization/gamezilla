@@ -2,7 +2,7 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Switch as SdkSwitch, SwitchThumb } from '@ui-sdk/solid/switch';
-import { createUniqueId, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import { useUiCue } from '../theme-context/index';
 
 export type SwitchProps = {
@@ -31,20 +31,23 @@ export type SwitchProps = {
  * violet `toggle-on` and the knob sits at the far end, so the knob position,
  * not only the color, says which; the knob holds 3:1 against both tracks.
  * The knob travels 22px on the spring curve; reduced motion snaps it.
- * The button keeps a 52x44 hit area around
- * the track, shows the focus ring on keyboard focus only, and fades to the
- * disabled opacity when disabled. `role="switch"` + `aria-checked`.
+ * The button keeps at least a 52x44 hit area around the track (and includes
+ * the label when supplied), shows the focus ring on keyboard focus only, and
+ * fades to the disabled opacity when disabled. `role="switch"` +
+ * `aria-checked`.
  *
  * @summary Change an on/off setting immediately
  */
 export function Switch(props: SwitchProps): JSX.Element {
   const cue = useUiCue();
-  const labelId = createUniqueId();
   return (
-    <div class="box flex-row items-center gap-3 shrink-0">
+    <div class="box flex-row items-center shrink-0">
       <SdkSwitch
         class={[
-          'clickable flex-row items-center justify-center min-h-11 shrink-0 rounded-full',
+          'clickable flex-row items-center min-h-11 shrink-0 max-w-full',
+          props.label === undefined
+            ? 'justify-center rounded-full'
+            : 'gap-3 rounded-sm',
           {
             'opacity-disabled cursor-not-allowed': props.disabled === true,
           },
@@ -52,11 +55,6 @@ export function Switch(props: SwitchProps): JSX.Element {
         {...dataAttrs({ component: 'Switch', ...props.dataSet })}
         checked={props.value}
         aria-label={props['aria-label']}
-        aria-labelledby={
-          props['aria-label'] === undefined && props.label !== undefined
-            ? labelId
-            : undefined
-        }
         disabled={props.disabled === true}
         onCheckedChange={(checked) => {
           cue(checked ? 'toggle-on' : 'toggle-off');
@@ -74,12 +72,10 @@ export function Switch(props: SwitchProps): JSX.Element {
             class={['switchThumb block rounded-full shrink-0 bg-on-primary']}
           />
         </span>
+        <Show when={props.label !== undefined}>
+          <span class="text textBody">{props.label}</span>
+        </Show>
       </SdkSwitch>
-      <Show when={props.label !== undefined}>
-        <p id={labelId} class="text textBody shrink-0">
-          {props.label}
-        </p>
-      </Show>
     </div>
   );
 }

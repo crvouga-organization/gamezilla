@@ -1,7 +1,8 @@
 import { GameInformation } from '@pkgs/game-ui-client-ts/game-activity';
-import { GameCommand, GameRule } from '@pkgs/game-ui-client-ts/game-command';
+import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { MatchSettings } from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
 import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
@@ -19,35 +20,97 @@ import type { FramePlaceProps } from './game-session-screen-view';
 
 type Props = FramePlaceProps;
 
+function shortLabel(text: string): string {
+  const split = text.indexOf(' · ');
+  return split > 0 ? text.slice(0, split) : text;
+}
+
+function optionValueLabel(
+  option: GameOptionGroup,
+  position: string
+): { readonly text: string; readonly changed: boolean } {
+  if (option.kind === 'count') {
+    const value = option.read(position);
+    return {
+      text: `${option.label()}: ${String(value)}`,
+      changed: value !== option.default,
+    };
+  }
+  const value = option.read(position);
+  const chosen = option.options.find((each) => each.value === value);
+  return {
+    text: shortLabel(chosen ? chosen.label() : value),
+    changed: value !== option.default,
+  };
+}
+
+export function rulesSummary(
+  groups: readonly GameOptionGroup[],
+  position: string
+): string | undefined {
+  if (groups.length === 0) return undefined;
+  const entries = groups.map((group) => optionValueLabel(group, position));
+  const changed = entries.filter((entry) => entry.changed);
+  const picked = (changed.length > 0 ? changed : entries).slice(0, 2);
+  return picked.map((entry) => entry.text).join(' · ');
+}
+
+export function primaryRuleOption(
+  options: FrameOptions | null
+): GameOptionGroup | null {
+  if (options === null) return null;
+  return (
+    options.groups.find(
+      (group) => group.kind === 'choice' && group.id === 'arena'
+    ) ??
+    options.groups.find((group) => group.kind === 'choice') ??
+    null
+  );
+}
+
+/** The game's primary pre-setup choice (such as map/arena or variant), inline before setup. */
+export function FramePrimaryOption(props: {
+  readonly options: FrameOptions | null;
+  readonly onChoose: Props['onChoose'];
+}): JSX.Element {
+  const promoted = () => {
+    const primary = primaryRuleOption(props.options);
+    return props.options && primary
+      ? { options: props.options, primary }
+      : null;
+  };
+  return (
+    <Show when={promoted()}>
+      {(entry) => (
+        <GameFrameOptions
+          options={[entry().primary]}
+          position={entry().options.position}
+          editable={entry().options.editable}
+          apply={(choice) => props.onChoose({ operation: 'rules', choice })}
+        />
+      )}
+    </Show>
+  );
+}
+
 function FrameOptionsSection(props: {
-  readonly options: FrameOptions;
+  readonly groups: readonly GameOptionGroup[];
+  readonly position: string;
+  readonly editable: boolean;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   return (
     <GameInformation topic="rules">
       <Section purpose="form">
-        <Narrative purpose="metadata">
-          <Show
-            when={props.options.editable}
-            fallback={<Trans>The host chooses these.</Trans>}
-          >
-            <Trans>Each change is saved as you make it.</Trans>
-          </Show>
-        </Narrative>
-        <Show when={props.options.players}>
-          {(players) => (
-            <Section purpose="unit">
-              <GameRule kind="seats" players={players()} />
-              <Narrative purpose="metadata">
-                <Trans>Players are set by the seats in setup.</Trans>
-              </Narrative>
-            </Section>
-          )}
+        <Show when={!props.editable}>
+          <Narrative purpose="metadata">
+            <Trans>The host chooses these.</Trans>
+          </Narrative>
         </Show>
         <GameFrameOptions
-          options={props.options.groups}
-          position={props.options.position}
-          editable={props.options.editable}
+          options={props.groups}
+          position={props.position}
+          editable={props.editable}
           apply={(choice) => props.onChoose({ operation: 'rules', choice })}
         />
       </Section>
@@ -168,29 +231,37 @@ function FrameClockSection(props: {
   );
 }
 
-function hasRules(options: FrameOptions | null): options is FrameOptions {
-  return (
-    options !== null && (options.groups.length > 0 || options.players !== null)
-  );
-}
-
 /** The clock and the game's options, inline on Setup. */
 export function FrameAgreedSections(props: {
   readonly options: FrameOptions | null;
+  readonly excludeOptionId?: string | undefined;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
+  const groups = (): readonly GameOptionGroup[] => {
+    const all = props.options?.groups ?? [];
+    return props.excludeOptionId === undefined
+      ? all
+      : all.filter((group) => group.id !== props.excludeOptionId);
+  };
+  const summary = () =>
+    props.options ? rulesSummary(groups(), props.options.position) : undefined;
   return (
-    <Show when={props.options?.clock || hasRules(props.options)}>
-      <MatchSettings clock={props.options?.clock ?? undefined}>
+    <Show when={props.options?.clock || groups().length > 0}>
+      <MatchSettings
+        clock={props.options?.clock ?? undefined}
+        summary={summary()}
+      >
         <Show when={props.options?.clock}>
           {(clock) => (
             <FrameClockSection clock={clock()} onChoose={props.onChoose} />
           )}
         </Show>
-        <Show when={hasRules(props.options) ? props.options : null}>
+        <Show when={groups().length > 0 ? props.options : null}>
           {(options) => (
             <FrameOptionsSection
-              options={options()}
+              groups={groups()}
+              position={options().position}
+              editable={options().editable}
               onChoose={props.onChoose}
             />
           )}

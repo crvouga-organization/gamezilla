@@ -67,7 +67,7 @@ async function expectHostPicks(
   const canvas = within(canvasElement);
   const games = within(canvas.getByRole('region', { name: 'Games' }));
   await expect(
-    canvas.getByRole('heading', { name: 'Pick a game for 2 players' })
+    canvas.getByRole('heading', { name: 'Pick a game' })
   ).toBeVisible();
   await expect(
     games.getByRole('button', { name: /Hearts/ })

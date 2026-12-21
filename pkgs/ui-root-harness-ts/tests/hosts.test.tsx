@@ -286,3 +286,31 @@ test('the switch uses its visible label as its accessible name', () => {
     'false'
   );
 });
+
+// regression: ui-switch-label-click-toggles
+test('pressing a switch label toggles an enabled switch and ignores a disabled one', () => {
+  const [on, setOn] = createSignal(false);
+  const onDisabledChange = mock();
+  renderUi(() => (
+    <>
+      <Switch value={on()} onValueChange={setOn} label="Mute companion" />
+      <Switch
+        value={false}
+        onValueChange={onDisabledChange}
+        label="Locked option"
+        disabled
+      />
+    </>
+  ));
+  const control = screen.getByRole('switch', { name: 'Mute companion' });
+  expect(control).toHaveAttribute('aria-checked', 'false');
+  fireEvent.click(screen.getByText('Mute companion'));
+  expect(control).toHaveAttribute('aria-checked', 'true');
+  fireEvent.click(screen.getByText('Mute companion'));
+  expect(control).toHaveAttribute('aria-checked', 'false');
+
+  const disabledControl = screen.getByRole('switch', { name: 'Locked option' });
+  fireEvent.click(screen.getByText('Locked option'));
+  expect(disabledControl).toHaveAttribute('aria-checked', 'false');
+  expect(onDisabledChange).not.toHaveBeenCalled();
+});

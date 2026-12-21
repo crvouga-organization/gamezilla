@@ -32,7 +32,7 @@ function useFrameOptions(
       !game.tournamentClock &&
       rules.turnsForPosition(game.fen) !== undefined &&
       model.canConfigure();
-    if (frame.options.length === 0 && !several && !clock) return null;
+    if (frame.options.length === 0 && !clock) return null;
     return {
       players: several
         ? { count: game.sides.length, min: players.min, max: players.max }

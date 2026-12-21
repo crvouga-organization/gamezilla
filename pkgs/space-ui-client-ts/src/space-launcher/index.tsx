@@ -3,9 +3,11 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
 import { Spinner } from '@pkgs/ui-root-client-ts/spinner';
+import { StatusDot } from '@pkgs/ui-root-client-ts/status-dot';
 import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
+import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
@@ -31,6 +33,14 @@ export type SpaceLauncherAction = {
   readonly testId?: string | undefined;
 };
 
+export type SpaceLauncherPerson = {
+  readonly id: string;
+  readonly name: string;
+  readonly you?: boolean | undefined;
+  readonly host?: boolean | undefined;
+  readonly active: boolean;
+};
+
 export type SpaceLauncherProps = {
   /** The host already painted its navigation before mounting the launcher. */
   controlsPainted?: boolean;
@@ -40,6 +50,10 @@ export type SpaceLauncherProps = {
   hostName: string;
   /** How many people are in the space, for each game's fit. */
   present: number;
+  /** People currently in the space and whether each is active or idle. */
+  people?: readonly SpaceLauncherPerson[] | undefined;
+  /** Opens the full People sheet for the space. */
+  onMembers?: (() => void) | undefined;
   /** Every game, one tile each, in the order given. */
   games: readonly SpaceLauncherGame[];
   /** A guest sees the tile the host is on (its `key`). */
@@ -63,6 +77,7 @@ export type SpaceLauncherProps = {
   testIds?:
     | {
         status?: string | undefined;
+        presence?: string | undefined;
         quickActions?: string | undefined;
       }
     | undefined;
@@ -78,10 +93,7 @@ function useCopy(props: SpaceLauncherProps) {
     props.hostName === ''
       ? t`The host is choosing a game`
       : t`${props.hostName} is choosing a game`;
-  const picking = () =>
-    props.present === 1
-      ? t`Pick a game`
-      : t`Pick a game for ${props.present} players`;
+  const picking = () => t`Pick a game`;
   const guestHint = () =>
     suggests()
       ? t`You'll join as soon as it starts. Tap a game to suggest it.`
@@ -104,6 +116,8 @@ function useCopy(props: SpaceLauncherProps) {
         return t`The game will appear here when it starts.`;
       return guestHint();
     },
+    showPresence: () =>
+      session?.paused !== true && (props.people?.length ?? 0) > 0,
     showActions: host,
     section: () => (host() || !suggests() ? t`Games` : t`Suggest a game`),
     quickActions: () => t`Quick actions`,
@@ -194,6 +208,13 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
           )}
         </Show>
       </section>
+      <Show when={copy.showPresence()}>
+        <SpaceLauncherPresenceSection
+          people={props.people ?? []}
+          onMembers={props.onMembers}
+          testId={props.testIds?.presence}
+        />
+      </Show>
       <Actions />
       <Show when={props.controlsPainted === true || artwork()}>
         <SpaceLauncherGamesSection
@@ -204,6 +225,95 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
         />
       </Show>
     </div>
+  );
+}
+
+const MAX_VISIBLE_PEOPLE = 6;
+
+function SpaceLauncherPresenceChips(props: {
+  readonly people: readonly SpaceLauncherPerson[];
+}): JSX.Element {
+  const { t } = useLingui();
+  const visible = () => props.people.slice(0, MAX_VISIBLE_PEOPLE);
+  const extra = () => Math.max(0, props.people.length - MAX_VISIBLE_PEOPLE);
+  const labelOf = (person: SpaceLauncherPerson): string => {
+    if (person.you === true) return t`You`;
+    const trimmed = person.name.trim();
+    return trimmed === '' ? t`Guest` : trimmed;
+  };
+  return (
+    <>
+      <For each={visible()}>
+        {(person) => (
+          <span
+            class={styles['personChip']}
+            data-member={person.id}
+            data-activity={person.active ? 'active' : 'idle'}
+          >
+            <StatusDot
+              status={person.active ? 'online' : 'warning'}
+              size="sm"
+            />
+            <span class={`text textLabel ${styles['personName']}`}>
+              {labelOf(person)}
+            </span>
+            <span class={`text textCaption ${styles['personState']}`}>
+              {person.active ? t`Active` : t`Idle`}
+            </span>
+          </span>
+        )}
+      </For>
+      <Show when={extra() > 0}>
+        {(() => {
+          const count = extra();
+          return (
+            <span class={`text textCaption ${styles['personOverflow']}`}>
+              {t`+${count} more`}
+            </span>
+          );
+        })()}
+      </Show>
+    </>
+  );
+}
+
+function SpaceLauncherPresenceSection(props: {
+  readonly people: readonly SpaceLauncherPerson[];
+  readonly onMembers?: (() => void) | undefined;
+  readonly testId?: string | undefined;
+}): JSX.Element {
+  const { t } = useLingui();
+  const cue = useUiCue();
+  return (
+    <section
+      class={styles['presenceSection']}
+      aria-label={t`In this space`}
+      data-testid={props.testId}
+    >
+      <Show
+        when={props.onMembers}
+        keyed
+        fallback={
+          <div class={styles['presenceList']}>
+            <SpaceLauncherPresenceChips people={props.people} />
+          </div>
+        }
+      >
+        {(openMembers) => (
+          <SdkButton
+            type="button"
+            class={styles['presenceButton']}
+            onClick={() => {
+              cue('press-secondary');
+              openMembers();
+            }}
+          >
+            <VisuallyHidden>{`${t`In this space`}: `}</VisuallyHidden>
+            <SpaceLauncherPresenceChips people={props.people} />
+          </SdkButton>
+        )}
+      </Show>
+    </section>
   );
 }
 
