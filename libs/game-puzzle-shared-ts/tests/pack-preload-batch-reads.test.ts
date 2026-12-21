@@ -287,5 +287,18 @@ test('puzzleContentEditions chunks oversized Postgres IN batches in parallel wit
     expect(Math.max(...chunkParamCounts)).toBeLessThanOrEqual(96);
     expect(chunkParamCounts.reduce((a, b) => a + b, 0)).toBe(total);
     expect(chunkedRun).toEqual(singleRun);
+
+    chunkParamCounts.length = 0;
+    const smallRequests = [editionRequestGroup(0)];
+    const smallSingle = await puzzleContentEditions.runMany?.(
+      { db: queryDb, env: fixture.env },
+      smallRequests
+    );
+    const smallPg = await puzzleContentEditions.runMany?.(
+      { db: pgLikeDb, env: fixture.env },
+      smallRequests
+    );
+    expect(chunkParamCounts).toEqual([25]);
+    expect(smallPg).toEqual(smallSingle);
   });
 }, 30_000);
