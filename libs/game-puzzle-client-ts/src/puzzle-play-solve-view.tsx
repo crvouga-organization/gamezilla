@@ -12,11 +12,9 @@ import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
 export function PuzzleAllowance(props: { label: string }): JSX.Element {
   return (
     <Show when={props.label.length > 0}>
-      <Section purpose="hint">
-        <Narrative purpose="metadata" testId="chess-puzzle-remaining-today">
-          {props.label}
-        </Narrative>
-      </Section>
+      <Narrative purpose="metadata" testId="chess-puzzle-remaining-today">
+        {props.label}
+      </Narrative>
     </Show>
   );
 }

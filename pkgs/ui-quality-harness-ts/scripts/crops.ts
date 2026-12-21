@@ -1,7 +1,23 @@
 // @io-wall-ok filesystem
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { evaluateScreenStage1 } from '@pkgs/ui-quality-shared-ts/evaluate';
+import type { captureStoryFrame } from '@pkgs/experience-coverage-harness-ts/browser-pool';
+import type {
+  DecodedPromptBank,
+  ManifestScenario,
+} from '@pkgs/experience-coverage-harness-ts/manifest';
+import type {
+  ScreenScoreRecord,
+  ScreenTimings,
+} from '@pkgs/experience-coverage-harness-ts/report';
+import {
+  decodeFloat32Base64,
+  scoreAgainstPrompts,
+} from '@pkgs/experience-coverage-harness-ts/scoring';
+import {
+  decodePixels,
+  runStage1ForFrame,
+} from '@pkgs/experience-coverage-harness-ts/screen-frame';
 import { scopeElementsToActiveModal } from '@pkgs/ui-quality-shared-ts/modal-scope';
 import {
   computeSlidingWindows,
@@ -19,10 +35,6 @@ import {
   highlightUiElements,
   type PatchHotspot,
 } from '../src/feedback';
-import type { DecodedPromptBank, ManifestScenario } from '../src/manifest';
-import type { ScreenScoreRecord, ScreenTimings } from '../src/report';
-import { decodeFloat32Base64, scoreAgainstPrompts } from '../src/scoring';
-import type { captureStoryFrame } from './browser-pool';
 import type { VisionEncodingResult } from './vision-batcher';
 
 export type CapturedFrame = Awaited<ReturnType<typeof captureStoryFrame>>;
@@ -65,19 +77,7 @@ export async function screenshotToClipCrops(
   pngBuffer: Uint8Array,
   imageSize = UICLIP_IMAGE_SIZE
 ): Promise<PreparedCropBatch> {
-  const decoded = await sharp(pngBuffer)
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const { width, height } = decoded.info;
-  if (width <= 0 || height <= 0) {
-    throw new Error('Captured screenshot has invalid dimensions');
-  }
-  const rgba = new Uint8Array(
-    decoded.data.buffer,
-    decoded.data.byteOffset,
-    decoded.data.byteLength
-  );
+  const { width, height, data: rgba } = await decodePixels(pngBuffer);
   const plan = computeSlidingWindows(width, height, imageSize);
   const resized = await sharp(rgba, {
     raw: { width, height, channels: 4 },
@@ -163,32 +163,6 @@ function captureDurationMs(frame: CapturedFrame): number {
   );
 }
 
-function runStage1ForFrame(
-  scenario: ManifestScenario,
-  frame: CapturedFrame,
-  prepared: PreparedCropBatch
-) {
-  return evaluateScreenStage1({
-    key: scenario.key,
-    storyId: scenario.storyId,
-    title: scenario.title,
-    storyName: scenario.storyName,
-    width: scenario.width,
-    height: scenario.height,
-    pixels: prepared.pixels,
-    domElements: frame.domBundle.domElements,
-    geometrySnapshot: frame.geometrySnapshot,
-    probePoints: frame.probePoints,
-    probeResults: frame.probeResults,
-    a11yFailures: frame.a11yFailures,
-    textSamples: frame.domBundle.textSamples,
-    surfaceSamples: frame.domBundle.surfaceSamples,
-    runtimeSignals: frame.runtimeSignals,
-    typographySamples: frame.domBundle.typographySamples,
-    keyValueRows: frame.domBundle.keyValueRows,
-  });
-}
-
 type ScoredOutcomeInput = {
   readonly scenario: ManifestScenario;
   readonly frame: CapturedFrame;
@@ -202,7 +176,7 @@ type ScoredOutcomeInput = {
 
 function assembleScoreRecord(params: {
   readonly input: ScoredOutcomeInput;
-  readonly stage1: ReturnType<typeof evaluateScreenStage1>;
+  readonly stage1: ReturnType<typeof runStage1ForFrame>;
   readonly scored: ReturnType<typeof scoreAgainstPrompts>;
   readonly hotspots: readonly PatchHotspot[];
   readonly elements: readonly HighlightedElement[];

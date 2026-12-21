@@ -9,8 +9,11 @@ import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
-import { Match, Switch } from 'solid-js';
-import type { EmailSignInForm as EmailSignInFormState } from './use-email-sign-in';
+import { createSignal, Match, Show, Switch } from 'solid-js';
+import {
+  addressLooksValid,
+  type EmailSignInForm as EmailSignInFormState,
+} from './use-email-sign-in';
 
 /** The two faces of the emailed-link form: the address, then the link. */
 export function EmailSignInForm(props: {
@@ -32,6 +35,12 @@ export function EmailSignInForm(props: {
 
 function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
   const { t } = useLingui();
+  const [checked, setChecked] = createSignal(false);
+  const valid = () => addressLooksValid(props.form.address());
+  const submit = () => {
+    setChecked(true);
+    if (valid()) void props.form.request.run();
+  };
   return (
     <>
       <Narrative purpose="explanation">
@@ -46,10 +55,14 @@ function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
         placeholder={t`you@example.com`}
         value={props.form.address()}
         onEdit={props.form.setAddress}
-        onSubmit={() => {
-          void props.form.request.run();
-        }}
-        dataSet={{ testid: Handles.authEmailAddress }}
+        initial
+        disabled={props.form.request.phase() === 'loading'}
+        error={
+          checked() && !valid() ? t`Enter a valid email address.` : undefined
+        }
+        onLeave={() => setChecked(props.form.address().length > 0)}
+        onSubmit={submit}
+        dataSet={{ testid: Handles.authEmailAddress, sensitive: 'true' }}
       />
       <Action
         operation={props.form.request}
@@ -61,16 +74,24 @@ function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
 
 function EmailLinkStep(props: { form: EmailSignInFormState }): JSX.Element {
   const { t } = useLingui();
-  const linkOnItsWay = (): string => {
-    const address = props.form.address().trim();
-    return t`If ${address} can sign in here, a sign-in link is on its way.`;
-  };
+  const address = () => props.form.address().trim();
   return (
     <>
       <Heading purpose="section">
-        <Trans>Check your email</Trans>
+        <Show
+          when={props.form.resend.failureMessage()}
+          fallback={<Trans>Check your email</Trans>}
+        >
+          <Trans>Couldn't send a new link to {address()}</Trans>
+        </Show>
       </Heading>
-      <Narrative purpose="explanation">{linkOnItsWay()}</Narrative>
+      <Show when={!props.form.resend.failureMessage()}>
+        <Narrative purpose="explanation">
+          <Trans>
+            If {address()} can sign in here, a sign-in link is on its way.
+          </Trans>
+        </Narrative>
+      </Show>
       <Field
         meaning="link"
         label={t`Sign-in link`}
@@ -78,7 +99,8 @@ function EmailLinkStep(props: { form: EmailSignInFormState }): JSX.Element {
         value={props.form.link()}
         onEdit={props.form.setLink}
         onSubmit={props.form.signIn}
-        dataSet={{ testid: Handles.authEmailLink }}
+        initial
+        dataSet={{ testid: Handles.authEmailLink, sensitive: 'true' }}
       />
       <Action
         label={t`Sign in`}
@@ -95,9 +117,20 @@ function EmailLinkRecovery(props: { form: EmailSignInFormState }): JSX.Element {
   const { t } = useLingui();
   return (
     <Section purpose="unit">
-      <Narrative purpose="annotation">
-        <Trans>No email after a minute? Check spam, or:</Trans>
-      </Narrative>
+      <Show
+        when={props.form.resend.failureMessage()}
+        fallback={
+          <Narrative purpose="annotation">
+            <Trans>No email after a minute? Check spam, or:</Trans>
+          </Narrative>
+        }
+      >
+        {(failure) => (
+          <Narrative purpose="annotation" meaning="failure" update="urgent">
+            {failure()}
+          </Narrative>
+        )}
+      </Show>
       <Action
         purpose="support"
         operation={props.form.resend}

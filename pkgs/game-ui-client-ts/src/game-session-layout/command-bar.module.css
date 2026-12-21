@@ -141,6 +141,9 @@
     :global(.btn):not([data-intent="danger"])
     + :global(.btn[data-intent="danger"]) {
     margin-inline-start: var(--ui-space-4);
+    @media (max-height: 440px) {
+      margin-inline-start: var(--ui-space-1);
+    }
   }
   & :global(.btn) > span > div {
     flex-direction: column;
@@ -181,6 +184,10 @@
     .row {
     & :global(.btn[data-kind="board-tool"]) {
       flex: 0 0 4rem;
+    }
+    &:has(:global(.btn[data-has-icon="true"]))
+      :global(.btn:not([data-has-icon="true"])) {
+      flex-grow: 2;
     }
     &:has([data-playback-speed]) {
       gap: 0;

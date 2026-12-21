@@ -1,4 +1,4 @@
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { fn } from 'storybook/test';
 import {
   createJSXDecorator,
@@ -13,9 +13,9 @@ import {
 import { ProfileMatchActivityView } from './profile-match-activity-view';
 
 const onProfile = createJSXDecorator((Story) => (
-  <Section purpose="inspector">
+  <Region purpose="inspection">
     <Story />
-  </Section>
+  </Region>
 ));
 
 const meta = {

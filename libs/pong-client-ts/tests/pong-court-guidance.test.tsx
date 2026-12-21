@@ -45,6 +45,9 @@ function mount(options: {
   stale?: boolean;
 }) {
   const inputs: unknown[] = [];
+  const [sides, setSides] = createSignal<readonly GameSide[]>(
+    options.sides ?? ['white']
+  );
   const [position, setPosition] = createSignal(
     options.position ?? pongPositionCodec.encode(options.state ?? start)
   );
@@ -72,14 +75,14 @@ function mount(options: {
         simulation={{
           paused: false,
           stale: options.stale ?? false,
-          sides: options.sides ?? ['white'],
+          sides: sides(),
           onInput: (side, input) => inputs.push([side, input]),
           onRelease: () => undefined,
         }}
       />
     </TaskContext>
   ));
-  return { ...view, inputs, setPosition };
+  return { ...view, inputs, setPosition, setSides };
 }
 
 // regression: pong-keys-need-court-focus
@@ -136,6 +139,10 @@ test('the serve after a point names who scored and match point', () => {
     /^jordan_plays scored\nMatch point\nServe in \d+$/
   );
   expect(status.getAttribute('data-stage')).toBe('countdown');
+  view.setSides(['black']);
+  flush();
+  expect(status.textContent).toStartWith('You scored');
+  view.setSides(['white']);
   view.setPosition(
     pongPositionCodec.encode({
       ...start,

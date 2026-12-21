@@ -2,6 +2,11 @@
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
   "extends": ["//"],
   "tasks": {
+    "experience:coverage": {
+      "dependsOn": ["@pkgs/ui-root-harness-ts#storybook:build"],
+      "cache": false,
+      "passThroughEnv": ["BUN_CHROME_PATH", "UI_QUALITY_VLM_*"]
+    },
     "ui-quality": {
       "dependsOn": ["@pkgs/ui-root-harness-ts#storybook:build"],
       "cache": false,
@@ -19,7 +24,10 @@
       "cache": false
     },
     "src": {
-      "dependsOn": ["@pkgs/ui-quality-shared-ts#src"]
+      "dependsOn": [
+        "@pkgs/experience-coverage-harness-ts#src",
+        "@pkgs/ui-quality-shared-ts#src"
+      ]
     }
   }
 }

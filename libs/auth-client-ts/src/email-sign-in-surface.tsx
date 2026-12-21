@@ -2,6 +2,7 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 import { EmailSignInForm } from './email-sign-in-form';
 import { useEmailSignIn } from './use-email-sign-in';
 
@@ -14,11 +15,12 @@ export function EmailSignInSurface(props: {
   pendingLink: string | null;
 }): JSX.Element {
   const { t } = useLingui();
-  const form = useEmailSignIn({
-    visible: () => props.visible,
-    start: (runner) => props.start(runner),
-    pendingLink: () => props.pendingLink,
-  });
+  const createForm = () =>
+    useEmailSignIn({
+      visible: () => props.visible,
+      start: (runner) => props.start(runner),
+      pendingLink: () => props.pendingLink,
+    });
   return (
     <Surface
       purpose="credentials"
@@ -27,7 +29,12 @@ export function EmailSignInSurface(props: {
       title={t`Continue with email`}
       taskId="email-sign-in"
     >
-      <EmailSignInForm form={form} />
+      <Show when={props.visible}>
+        {(_visible) => {
+          const form = createForm();
+          return <EmailSignInForm form={form} />;
+        }}
+      </Show>
     </Surface>
   );
 }

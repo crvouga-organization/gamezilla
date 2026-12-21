@@ -1,6 +1,7 @@
+import { Audience } from '@pkgs/game-ui-client-ts/game-activity';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { Match, Show, Switch } from 'solid-js';
 import { PuzzleBoardFrame } from './puzzle-board-frame';
 import { PuzzleLineMoves } from './puzzle-play-line-view';
 import {
@@ -36,24 +37,27 @@ export function PuzzleStageScreenView(
             <PuzzleResultStanding attempt={props} />
           </Show>
         }
-        lead={<PuzzleAllowance label={props.allowanceLabel} />}
         positionNotice={<EarlierPosition attempt={props} />}
         info={
-          <Show when={puzzleShowsResult(props)}>
-            <PuzzleResultInfo attempt={props} />
+          <Show when={!props.spectator}>
+            <Show when={puzzleShowsResult(props)}>
+              <PuzzleResultInfo attempt={props} />
+            </Show>
+            <PuzzleAllowance label={props.allowanceLabel} />
           </Show>
         }
         actions={
-          <Show
-            when={puzzleShowsResult(props)}
-            fallback={
-              <Show when={!props.spectator}>
-                <PuzzleSolveActions attempt={props} />
-              </Show>
-            }
-          >
-            <PuzzleResultSummary attempt={props} />
-          </Show>
+          <Switch fallback={<PuzzleSolveActions attempt={props} />}>
+            <Match when={props.spectator}>
+              <Section purpose="responses">
+                <Audience subject="puzzle" />
+                <PuzzleAllowance label={props.allowanceLabel} />
+              </Section>
+            </Match>
+            <Match when={puzzleShowsResult(props)}>
+              <PuzzleResultSummary attempt={props} />
+            </Match>
+          </Switch>
         }
         timeline={<PuzzleLineMoves attempt={props} />}
       />

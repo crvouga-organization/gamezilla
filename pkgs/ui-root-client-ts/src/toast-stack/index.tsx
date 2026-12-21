@@ -18,7 +18,7 @@ import { useAppFrameDockedPill } from '../app-frame-chrome/index';
 import { CloseIconButton } from '../close-icon-button/index';
 import { useContainedPortalHost } from '../overlay-portal/index';
 import { createPresence, endingStyleAttr, useSwipeDismiss } from '../presence';
-import { useUiCue } from '../theme-context/index';
+import { useOptionalReducedMotion, useUiCue } from '../theme-context/index';
 import styles from './toast-stack.module.css';
 
 export type AlertDismissalClaims = {
@@ -488,6 +488,7 @@ function StackPortal(props: {
   readonly onDismiss: () => void;
 }): JSX.Element {
   const containedPortalHost = useContainedPortalHost();
+  const reducedMotion = useOptionalReducedMotion();
   const { chrome, hasDockedPill } = useBottomChrome(
     () => props.anchor,
     containedPortalHost
@@ -499,6 +500,7 @@ function StackPortal(props: {
         role="region"
         aria-label={t`Alerts`}
         aria-live="polite"
+        data-reduced-motion={reducedMotion?.() ? 'true' : undefined}
         data-placement={props.stackProps.placement ?? 'bottom'}
         data-docked-pill={hasDockedPill() ? '' : undefined}
         data-bottom-chrome={chrome().chrome}

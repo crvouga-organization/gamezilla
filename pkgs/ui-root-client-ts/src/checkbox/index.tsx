@@ -3,6 +3,7 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Checkbox as SdkCheckbox } from '@ui-sdk/solid/checkbox';
 import { Show } from 'solid-js';
+import { useFormField } from '../form-field/index';
 import { useUiCue } from '../theme-context/index';
 
 export type CheckboxProps = {
@@ -61,6 +62,7 @@ function CheckboxGlyph(props: { indeterminate: boolean }): JSX.Element {
  */
 export function Checkbox(props: CheckboxProps): JSX.Element {
   const cue = useUiCue();
+  const field = useFormField();
   const indeterminate = () => props.indeterminate ?? false;
   const filled = () => props.checked || indeterminate();
   return (
@@ -74,6 +76,7 @@ export function Checkbox(props: CheckboxProps): JSX.Element {
       ]}
       {...dataAttrs({ component: 'Checkbox', ...props.dataSet })}
       checked={indeterminate() ? 'indeterminate' : props.checked}
+      id={field?.group ? undefined : field?.id}
       aria-label={props['aria-label']}
       disabled={props.disabled === true}
       onCheckedChange={(checked) => {

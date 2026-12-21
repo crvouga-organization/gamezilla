@@ -3,7 +3,11 @@ import { EyeIcon } from '@pkgs/ui-root-client-ts/icons';
 import { Tooltip } from '@pkgs/ui-root-client-ts/tooltip';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { GameWatcherCount } from '../game-watching/index';
+import {
+  GameWatcherCount,
+  Viewers,
+  WatchingMatch,
+} from '../game-watching/index';
 
 export type SpectatorCount = { value: number; label: string };
 
@@ -27,6 +31,7 @@ export function SpectatorIndicator(props: {
       >
         <div
           class="box flex-row items-center gap-1 rounded-full px-2 h-6 bg-surface-muted"
+          role="img"
           aria-label={t`Spectating; controls are disabled`}
           data-spectating=""
           data-testid="spectator-indicator"
@@ -45,8 +50,6 @@ export function SpectatorIndicator(props: {
     </>
   );
 }
-
-import { Viewers, WatchingMatch } from '../game-watching/index';
 
 type AudienceSubject =
   | { subject: 'match' | 'lesson' | 'puzzle' }

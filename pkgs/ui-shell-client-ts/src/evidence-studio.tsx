@@ -12,6 +12,7 @@ import type {
   ScreenshotFile,
 } from '@pkgs/feedback-shared-ts/types';
 import { Button } from '@pkgs/ui-root-client-ts/button';
+import { FocusTrap } from '@pkgs/ui-root-client-ts/focus-trap';
 import {
   ArrowUpRightIcon,
   CheckIcon,
@@ -310,7 +311,6 @@ export function ScreenshotAnnotator(
   const history = useStrokeHistory();
   const session = useCanvasSession(props, tool, ink, history);
   useKeyShortcuts({
-    onEscape: () => props.onCancel(),
     onSubmit: () => void session.save(),
     onUndo: history.undo,
     onRedo: history.redo,
@@ -318,38 +318,43 @@ export function ScreenshotAnnotator(
   return (
     <div
       class={styles['backdrop']}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Mark up screenshot"
       data-testid="screenshot-annotator"
       data-feedback-root=""
     >
-      <AnnotatorTopBar
-        history={history}
-        ready={session.ready()}
-        saving={session.saving()}
-        onCancel={() => props.onCancel()}
-        onSave={() => void session.save()}
-      />
-      <div class={styles['stage']}>
-        <canvas
-          ref={session.setCanvas}
-          class={styles['canvas']}
-          data-testid="annotator-canvas"
-          data-ready={String(session.ready())}
-          aria-label="Screenshot annotation canvas"
-          onPointerDown={session.onDown}
-          onPointerMove={session.onMove}
-          onPointerUp={session.onUp}
-          onPointerCancel={session.onUp}
+      <FocusTrap
+        active
+        label="Mark up screenshot"
+        onEscape={() => {
+          if (!session.saving()) props.onCancel();
+        }}
+      >
+        <AnnotatorTopBar
+          history={history}
+          ready={session.ready()}
+          saving={session.saving()}
+          onCancel={() => props.onCancel()}
+          onSave={() => void session.save()}
         />
-      </div>
-      <AnnotatorToolbar
-        tool={tool()}
-        ink={ink()}
-        onTool={setTool}
-        onInk={setInk}
-      />
+        <div class={styles['stage']}>
+          <canvas
+            ref={session.setCanvas}
+            class={styles['canvas']}
+            data-testid="annotator-canvas"
+            data-ready={String(session.ready())}
+            aria-label="Screenshot annotation canvas"
+            onPointerDown={session.onDown}
+            onPointerMove={session.onMove}
+            onPointerUp={session.onUp}
+            onPointerCancel={session.onUp}
+          />
+        </div>
+        <AnnotatorToolbar
+          tool={tool()}
+          ink={ink()}
+          onTool={setTool}
+          onInk={setInk}
+        />
+      </FocusTrap>
     </div>
   );
 }
@@ -536,7 +541,6 @@ export function ElementPickerOverlay(
     }
   );
   useKeyShortcuts({
-    onEscape: () => props.onCancel(),
     onSubmit: () => props.onConfirm(list.pins()),
   });
   const onTap = (event: PointerEvent): void => {
@@ -547,9 +551,6 @@ export function ElementPickerOverlay(
   return (
     <div
       class={styles['pickerOverlay']}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Pinpoint elements on screen"
       data-testid="element-picker"
       data-feedback-root=""
       onPointerMove={(e) =>
@@ -557,27 +558,33 @@ export function ElementPickerOverlay(
       }
       onPointerUp={onTap}
     >
-      <canvas
-        ref={(el) => {
-          canvas = el;
-        }}
-        class={styles['pickerCanvas']}
-      />
-      <PickerHud
-        hovered={hovered()}
-        pinCount={list.pins().length}
-        onCancel={() => props.onCancel()}
-        onConfirm={() => props.onConfirm(list.pins())}
-      />
-      <Show when={list.pins().length > 0}>
-        <PickerTray
-          pins={list.pins()}
-          selectedIndex={list.selected()}
-          onSelect={list.setSelected}
-          onRemove={list.remove}
-          onNote={list.note}
+      <FocusTrap
+        active
+        label="Pinpoint elements on screen"
+        onEscape={() => props.onCancel()}
+      >
+        <canvas
+          ref={(el) => {
+            canvas = el;
+          }}
+          class={styles['pickerCanvas']}
         />
-      </Show>
+        <PickerHud
+          hovered={hovered()}
+          pinCount={list.pins().length}
+          onCancel={() => props.onCancel()}
+          onConfirm={() => props.onConfirm(list.pins())}
+        />
+        <Show when={list.pins().length > 0}>
+          <PickerTray
+            pins={list.pins()}
+            selectedIndex={list.selected()}
+            onSelect={list.setSelected}
+            onRemove={list.remove}
+            onNote={list.note}
+          />
+        </Show>
+      </FocusTrap>
     </div>
   );
 }

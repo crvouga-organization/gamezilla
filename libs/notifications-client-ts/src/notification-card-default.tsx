@@ -148,7 +148,7 @@ function CardMenu(props: {
   readonly cardTestID: string | undefined;
 }): JSX.Element {
   return (
-    <Show when={props.cardTestID} keyed>
+    <Show when={!props.interaction.isArchived && props.cardTestID} keyed>
       {(cardTestID) => (
         <Section purpose="unit">
           <InboxCardMenu

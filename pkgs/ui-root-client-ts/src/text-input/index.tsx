@@ -118,6 +118,18 @@ const OWN_KEYS = [
   'onKeyDown',
 ] as const satisfies readonly (keyof TextInputProps)[];
 
+function inputDescription(
+  input: TextInputProps,
+  footerId: string,
+  fieldIds: string | undefined
+): string | undefined {
+  return fieldDescription(
+    input.error || input.helperText ? footerId : undefined,
+    input['aria-describedby'],
+    fieldIds
+  );
+}
+
 function fieldType(input: TextInputProps): string {
   if (input.secureTextEntry) return 'password';
   return typeof input.type === 'string' ? input.type : 'text';
@@ -128,6 +140,7 @@ function Field(props: {
   targets: (element: HTMLElement) => void;
   hasError: boolean;
   hasAdornment: boolean;
+  description: string | undefined;
   rest: Record<string, unknown>;
 }): JSX.Element {
   const onKeyDown: JSX.EventHandler<HTMLInputElement, KeyboardEvent> = (
@@ -136,12 +149,21 @@ function Field(props: {
     const handler = props.input.onKeyDown;
     if (typeof handler === 'function') handler(event);
     const submit = props.input.onSubmitEditing;
-    if (event.key !== 'Enter' || submit === undefined) return;
+    if (
+      event.key !== 'Enter' ||
+      submit === undefined ||
+      event.defaultPrevented ||
+      event.isComposing
+    )
+      return;
     event.preventDefault();
     submit();
   };
   return (
     <Input
+      render={(part) => (
+        <input {...part} aria-describedby={props.description} />
+      )}
       ref={(element) => {
         props.targets(element);
         props.input.ref?.(element);
@@ -200,13 +222,11 @@ export function TextInput(props: TextInputProps): JSX.Element {
   const hasAdornment = () =>
     props.startAdornment !== undefined && props.startAdornment !== null;
   const field = useFormField();
+  const inputId = () =>
+    props.id ??
+    field?.id ??
+    (props.label !== undefined ? `${labelId}-input` : undefined);
   const invalid = () => Boolean(props.error) || props.invalid === true;
-  const describedBy = () =>
-    fieldDescription(
-      props.error || props.helperText ? footerId : undefined,
-      props['aria-describedby'],
-      field?.describedBy
-    );
   useValidationCue(() => field === null && invalid());
   return (
     <div
@@ -218,7 +238,7 @@ export function TextInput(props: TextInputProps): JSX.Element {
       {...dataAttrs({ component: 'TextInput', ...props.dataSet })}
     >
       <Show when={props.label !== undefined}>
-        <label id={labelId} class="text textLabel">
+        <label id={labelId} for={inputId()} class="text textLabel">
           {props.label}
         </label>
       </Show>
@@ -228,10 +248,11 @@ export function TextInput(props: TextInputProps): JSX.Element {
           targets={targets}
           hasError={invalid() || field?.invalid === true}
           hasAdornment={hasAdornment()}
+          description={inputDescription(props, footerId, field?.describedBy)}
           rest={{
             ...rest,
-            id: props.id ?? field?.id,
-            'aria-describedby': describedBy(),
+            id: inputId(),
+            required: props.required ?? field?.required,
             'aria-labelledby':
               rest['aria-labelledby'] ??
               (props.label !== undefined ? labelId : undefined),

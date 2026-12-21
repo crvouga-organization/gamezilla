@@ -146,6 +146,40 @@ test('a subscreen whose content holds its title keeps one page heading', () => {
   expect(document.querySelectorAll('h1')).toHaveLength(1);
 });
 
+test('a changing page keeps exactly one heading as its title moves into the body', () => {
+  const [inBody, setInBody] = createSignal(false);
+  renderUi(
+    () => (
+      <Shell>
+        <ScreenBase
+          screenId="space"
+          titlePlacement={inBody() ? 'content' : 'header'}
+          breadcrumbs={[
+            { name: 'Spaces', onClick: () => {} },
+            { name: 'Join space' },
+          ]}
+          content={() => (
+            <Show when={inBody()}>
+              <h1 class="text">{'Join space'}</h1>
+            </Show>
+          )}
+        />
+      </Shell>
+    ),
+    WIDE
+  );
+  const bar = screen.getByRole('navigation', { name: 'Breadcrumb' });
+  for (const body of [false, true, false]) {
+    setInBody(body);
+    flush();
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(bar.contains(heading)).toBe(!body);
+    expect(Boolean(screen.queryByRole('region', { name: 'Join space' }))).toBe(
+      !body
+    );
+  }
+});
+
 test('a root screen keeps the destinations and its own title', () => {
   renderUi(
     () => (

@@ -34,21 +34,20 @@ type ResultProps = MultiplayerPlaceFrame & {
   readonly result: MultiplayerResultShown | undefined;
   readonly game: MultiplayerGameView;
   readonly commands: MultiplayerGameCommands;
-  /** Rematch commands need a connection. */
-  readonly online: boolean;
+  readonly canCommand: boolean;
   readonly onMoves: () => void;
   /** The moves sheet is open over the board, with its own list. */
   readonly movesOpen?: boolean | undefined;
 };
 
 function AcceptRematchButton(props: {
-  readonly match: Pick<ResultProps, 'commands' | 'online' | 'game'>;
+  readonly match: Pick<ResultProps, 'commands' | 'canCommand' | 'game'>;
 }): JSX.Element {
   return (
     <GameCommand
       intent="accept-rematch"
       run={props.match.commands.acceptRematch}
-      disabled={!props.match.online}
+      disabled={!props.match.canCommand}
       label={
         <Show
           when={props.match.game.rematchVotes}
@@ -103,7 +102,7 @@ function RematchSecondary(props: { readonly match: ResultProps }): JSX.Element {
               <GameCommand
                 intent="request-rematch"
                 run={props.match.commands.offerRematch}
-                disabled={!props.match.online}
+                disabled={!props.match.canCommand}
                 label={
                   <Trans>
                     <Supplement purpose="description">
@@ -124,7 +123,7 @@ function RematchSecondary(props: { readonly match: ResultProps }): JSX.Element {
       <GameCommand
         intent="decline-rematch"
         run={props.match.commands.declineRematch}
-        disabled={!props.match.online}
+        disabled={!props.match.canCommand}
         label={
           <Trans>
             Decline
@@ -141,7 +140,7 @@ function RematchSecondary(props: { readonly match: ResultProps }): JSX.Element {
 }
 
 function NewOpponent(props: {
-  readonly match: Pick<ResultProps, 'game' | 'commands' | 'online'>;
+  readonly match: Pick<ResultProps, 'game' | 'commands' | 'canCommand'>;
 }): JSX.Element {
   const many = () => props.match.game.players > 2;
   const clock = () => props.match.game.timeControl;
@@ -151,7 +150,7 @@ function NewOpponent(props: {
         intent="find-opponent"
         rematchOffered={props.match.game.rematch === 'answer'}
         run={props.match.commands.newOpponent}
-        disabled={!props.match.online}
+        disabled={!props.match.canCommand}
         label={
           <>
             <Show

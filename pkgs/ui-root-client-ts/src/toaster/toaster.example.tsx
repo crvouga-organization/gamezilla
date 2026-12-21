@@ -8,7 +8,9 @@ export default function ToasterExample(): JSX.Element {
   return (
     <ExampleRoot>
       <p class="text textBody text-text-secondary">
-        {'The outcome of an action that is not a dialog is a toast.'}
+        {
+          'Hover over a confirmation or focus Dismiss to keep it visible. Retry stays available until used or dismissed.'
+        }
       </p>
       <div class="box flex-row flex-wrap gap-2">
         <Button

@@ -210,7 +210,10 @@ test('guide reads only played cards for remaining hearts and voids', async () =>
     { guide: true },
     { position: 'hearts:1:play:0,0,0,0:0:2C3C4C5C2D3D4D2H:-', hand: 'QS' }
   );
-  expect(view.container.textContent).toContain('12 remaining');
+  fireEvent.click(view.getByText('Table guide'));
+  const notes = view.getByRole('region', { name: 'Table guide' });
+  expect(notes.tabIndex).toBe(0);
+  expect(notes.textContent).toContain('12 remaining');
   expect(view.container.textContent).toContain('North is out of diamonds');
 });
 

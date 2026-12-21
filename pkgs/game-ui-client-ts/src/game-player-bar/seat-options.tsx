@@ -46,7 +46,7 @@ export function SeatOptionsToggle(props: {
       type="button"
       class={`${seat['seatToggle']} clickable clickableTint rounded-full`}
       aria-expanded={props.state.open() ? 'true' : 'false'}
-      aria-controls={props.state.id}
+      aria-controls={props.state.open() ? props.state.id : undefined}
       onClick={() => {
         cue(props.state.open() ? 'collapse' : 'expand');
         props.state.toggle();

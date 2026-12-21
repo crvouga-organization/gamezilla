@@ -195,23 +195,17 @@ export function reindexAnnotations(
 }
 
 export function bindStudioShortcuts(handlers: {
-  readonly onEscape: () => void;
   readonly onSubmit: () => void;
   readonly onUndo?: (() => void) | undefined;
   readonly onRedo?: (() => void) | undefined;
 }): () => void {
   const onKeyDown = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      handlers.onEscape();
-    } else if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+    if (event.defaultPrevented || event.isComposing) return;
+    if (!event.metaKey && !event.ctrlKey) return;
+    if (event.key === 'Enter') {
       event.preventDefault();
       handlers.onSubmit();
-    } else if (
-      handlers.onUndo &&
-      (event.metaKey || event.ctrlKey) &&
-      event.key.toLowerCase() === 'z'
-    ) {
+    } else if (handlers.onUndo && event.key.toLowerCase() === 'z') {
       event.preventDefault();
       if (event.shiftKey) handlers.onRedo?.();
       else handlers.onUndo();

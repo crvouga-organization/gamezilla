@@ -153,7 +153,7 @@ function ManageButton(props: {
   return (
     <>
       <Action
-        scope={props.scope ?? 'step'}
+        scope={delinquent() ? 'item' : (props.scope ?? 'step')}
         purpose={delinquent() ? 'primary' : 'alternative'}
         operation={manage}
         task="billing"

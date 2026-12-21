@@ -164,7 +164,7 @@ export function Notice(props: NoticeProps): JSX.Element {
       </div>
       <div
         class={[
-          'box flex-1 min-w-0 gap-1 textCaption',
+          'box flex-1 min-w-0 gap-1 textCaption wrap-anywhere',
           {
             'text-info': props.tone === 'info',
             'text-success': props.tone === 'success',

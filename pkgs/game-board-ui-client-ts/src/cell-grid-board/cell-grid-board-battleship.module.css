@@ -234,3 +234,45 @@
   border-color: var(--ui-color-game-battleship-one);
   border-radius: var(--ui-radius-sm);
 }
+
+@container arena-room (height < 430px) {
+  [data-paired-panels] .board[data-board-theme="battleship"][data-fill="true"] {
+    --bs-rail: var(--ui-space-3);
+    --bs-rim: 0px;
+    block-size: clamp(
+      calc(10 * var(--fleet-cell) + var(--fleet-gutter)),
+      var(--fleet-grid-room),
+      100cqi
+    );
+    grid-template-rows: repeat(var(--cell-grid-columns), minmax(0, 1fr));
+    @container arena-room (height < 380px) {
+      padding-block-start: 0;
+      & .oceanField {
+        inset-block-start: 0;
+      }
+      & .coordinate[data-corner="column"] {
+        inset: 0 0 auto auto;
+        height: auto;
+        font-size: 0.75em;
+      }
+    }
+    & .cell {
+      aspect-ratio: auto;
+      min-height: 0;
+    }
+  }
+}
+@container arena-room (width < 332px) {
+  [data-paired-panels] .board[data-board-theme="battleship"][data-fill="true"] {
+    padding-inline: 0;
+    & .oceanField {
+      inset-inline-start: 0;
+      inset-inline-end: 0;
+    }
+    & .coordinate[data-corner="row"] {
+      inset: 0 auto auto 0;
+      width: auto;
+      font-size: 0.75em;
+    }
+  }
+}

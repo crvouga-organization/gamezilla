@@ -84,6 +84,18 @@ export const Offline: Story = {
     })(args),
 };
 
+/** A handoff while confirming a resignation keeps cancellation available. */
+export const HandoffDuringResignation: Story = {
+  args: { devicePending: true, confirming: 'resign' },
+  play: async ({ canvasElement }) => {
+    const dialog = within(
+      await within(canvasElement.ownerDocument.body).findByRole('dialog')
+    );
+    await expect(dialog.getByTestId('multiplayer-confirm')).toBeDisabled();
+    await expect(dialog.getByTestId('multiplayer-cancel')).toBeEnabled();
+  },
+};
+
 /** A move was refused: the reason sits on the board. */
 export const CommandRefused: Story = {
   args: { error: 'Multiplayer game could not accept that command.' },

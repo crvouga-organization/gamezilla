@@ -284,7 +284,7 @@ export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
   const chip = (): JSX.Element => (
     <div
       class="box min-w-0 flex-1"
-      role={props.placeTestId === undefined ? 'listitem' : undefined}
+      role="listitem"
       data-seat-item=""
       aria-current={active() ? 'step' : undefined}
       data-active={active() ? 'true' : 'false'}
@@ -300,7 +300,7 @@ export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
         <div
           class="box min-w-0"
           data-seat-item=""
-          role="listitem"
+          role="presentation"
           data-testid={place()}
         >
           {chip()}

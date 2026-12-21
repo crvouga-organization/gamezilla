@@ -32,13 +32,13 @@ export function SpaceBarDestinations(): JSX.Element {
   const tabs = useAppTabs();
   const shown = createMemo(() => tabs().filter((tab) => tab.showInSpaceBar));
   return (
-    <For each={shown()}>
+    <For each={shown()} keyed={(tab) => tab.name}>
       {(tab) => (
         <Visit
-          label={tab.label}
-          run={() => router.push(tab.href)}
-          testId={`${tab.testID}-space-bar`}
-          destination={tab.destination}
+          label={tab().label}
+          run={() => router.push(tab().href)}
+          testId={`${tab().testID}-space-bar`}
+          destination={tab().destination}
         />
       )}
     </For>

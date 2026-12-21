@@ -126,7 +126,7 @@ function SizesBlock(): JSX.Element {
 
       <div class="box flex-col gap-2">
         <div class="box flex-row flex-wrap items-center gap-2">
-          <Button title="Small · 32 (44 hit area)" size="sm" />
+          <Button title="Small · 36 (44 hit area)" size="sm" />
           <Button title="Medium · 44" size="md" />
           <Button title="Large · 52" size="lg" />
         </div>

@@ -180,13 +180,23 @@ export function fitCommands<Id>(
   rankOf: (id: Id) => number
 ): { direct: Id[]; more: Id[] } {
   if (ids.length <= slots) return { direct: [...ids], more: [] };
+  return fitWithMore(ids, slots - 1, rankOf, () => 1);
+}
+
+function fitWithMore<Id>(
+  ids: readonly Id[],
+  available: number,
+  rankOf: (id: Id) => number,
+  costOf: (id: Id) => number
+) {
   const kept = new Set<Id>();
-  let room = slots - 1;
+  let room = available;
   for (const rank of [...new Set(ids.map(rankOf))].sort((a, b) => a - b)) {
     const tier = ids.filter((id) => rankOf(id) === rank);
-    if (tier.length > room) break;
+    const cost = tier.reduce((sum, id) => sum + costOf(id), 0);
+    if (cost > room) break;
     for (const id of tier) kept.add(id);
-    room -= tier.length;
+    room -= cost;
   }
   return {
     direct: ids.filter((id) => kept.has(id)),
@@ -209,7 +219,6 @@ function commandRank(command: HTMLElement, at: number): number {
 }
 
 function naturalWidths(row: HTMLElement, commands: readonly HTMLElement[]) {
-  for (const command of commands) command.removeAttribute('data-bar-overflow');
   row.dataset['measuring'] = 'true';
   const widths = new Map(commands.map((each) => [each, each.offsetWidth]));
   row.removeAttribute('data-measuring');
@@ -220,22 +229,29 @@ function overflowingCommands(row: HTMLElement): readonly HTMLElement[] {
   const commands = [...row.querySelectorAll<HTMLElement>('.btn')].filter(
     (command) => command.dataset['testid'] !== MORE_COMMANDS
   );
-  const widths = naturalWidths(row, commands);
+  for (const command of commands) command.removeAttribute('data-bar-overflow');
   const style = getComputedStyle(row);
-  if (style.flexWrap !== 'nowrap' || row.clientWidth === 0) return [];
+  const width = row.clientWidth;
+  if (
+    commands.length < 2 ||
+    width === 0 ||
+    (style.flexWrap !== 'nowrap' && style.flexWrap !== 'wrap-reverse')
+  )
+    return [];
   const gap = Number.parseFloat(style.columnGap) || 0;
+  const widths = naturalWidths(row, commands);
+  const cost = (command: HTMLElement) => (widths.get(command) ?? 0) + gap;
+  if (commands.reduce((sum, command) => sum + cost(command), -gap) <= width)
+    return [];
   const ranks = new Map(
     commands.map((each, at) => [each, commandRank(each, at)])
   );
-  const drawn = (direct: readonly HTMLElement[], menu: boolean): number =>
-    direct.reduce((sum, each) => sum + (widths.get(each) ?? 0) + gap, 0) +
-    (menu ? COMMAND_MIN_WIDTH : -gap);
-  for (let slots = commands.length; slots > 1; slots -= 1) {
-    const fit = fitCommands(commands, slots, (each) => ranks.get(each) ?? 0);
-    if (drawn(fit.direct, fit.more.length > 0) <= row.clientWidth)
-      return fit.more;
-  }
-  return commands.slice(1);
+  return fitWithMore(
+    commands,
+    width - COMMAND_MIN_WIDTH,
+    (each) => ranks.get(each) ?? 0,
+    cost
+  ).more;
 }
 
 function MoreCommands(props: {
@@ -262,6 +278,14 @@ function createDismissal(
 ): void {
   createEffect(opened, (element) => {
     if (element === undefined) return;
+    const doc = element.ownerDocument;
+    const trigger = element.querySelector<HTMLElement>('[data-more-commands]');
+    if (trigger === doc.activeElement)
+      element
+        .querySelector<HTMLElement>(
+          '[data-bar-overflow="true"]:not(:disabled, [aria-disabled="true"])'
+        )
+        ?.focus({ preventScroll: true });
     const leave = (event: Event): void => {
       const target = event.target instanceof Element ? event.target : null;
       const command = target?.closest<HTMLElement>('.btn');
@@ -273,17 +297,19 @@ function createDismissal(
         close();
     };
     const escape = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
       event.stopPropagation();
       close();
+      trigger?.focus({ preventScroll: true });
     };
     element.addEventListener('click', leave);
     element.addEventListener('keydown', escape);
-    document.addEventListener('pointerdown', leave);
+    doc.addEventListener('pointerdown', leave);
     return () => {
       element.removeEventListener('click', leave);
       element.removeEventListener('keydown', escape);
-      document.removeEventListener('pointerdown', leave);
+      doc.removeEventListener('pointerdown', leave);
     };
   });
 }

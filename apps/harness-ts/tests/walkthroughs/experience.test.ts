@@ -187,6 +187,7 @@ test('multiplayer selections retain the distinct independent, observer and devic
     ['shared-pool', 3],
     ['logout-all', 3],
     ['full', 4],
+    ['watchers', 4],
   ] as const) {
     const spec = selected.find((s) => s.id === id);
     expect(spec?.actors).toHaveLength(actors);

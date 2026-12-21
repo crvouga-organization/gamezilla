@@ -1,4 +1,7 @@
-import { ContentStatusChip } from '@libs/puzzle-publication-client-ts/content-chips';
+import {
+  ContentRowCaption,
+  ContentStatusChip,
+} from '@libs/puzzle-publication-client-ts/content-chips';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Publication } from '@pkgs/ui-records-client-ts/library';
 import {
@@ -91,7 +94,7 @@ function PackRowMenu(props: {
  * One puzzle in the pack: its number in the pack's order leads the row,
  * the whole row opens it (to edit, or its
  * published edition), its title over what the author still has to do
- * with it, its status chip at the row's end, and beside the row a "…"
+ * with it and its status chip, and beside the row a "…"
  * menu holding the rest: move it earlier or later, take it out.
  */
 export function ContentPackItemRow(
@@ -106,13 +109,12 @@ export function ContentPackItemRow(
         </Phrase>
       }
       title={props.title}
-      description={props.caption || undefined}
-      control={
-        <Show when={props.status}>
+      description={
+        <Show when={props.status} fallback={props.caption || undefined}>
           {(status) => (
-            <Section purpose="indicator">
+            <ContentRowCaption description={props.caption}>
               <ContentStatusChip status={status()} />
-            </Section>
+            </ContentRowCaption>
           )}
         </Show>
       }

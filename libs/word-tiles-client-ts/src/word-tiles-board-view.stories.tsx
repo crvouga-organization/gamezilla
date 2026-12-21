@@ -323,9 +323,9 @@ export const ChoosingTilesToExchange: Story = {
     await userEvent.click(canvas.getByTestId('game-session-board-exchange'));
     await userEvent.click(canvas.getByTestId('game-session-board-rack-69'));
     await userEvent.click(canvas.getByTestId('game-session-board-rack-77'));
-    await expect(
-      canvas.getByTestId('game-session-board-exchange-confirm')
-    ).toBeEnabled();
+    const confirm = canvas.getByTestId('game-session-board-exchange-confirm');
+    await expect(confirm).toBeEnabled();
+    await expect(confirm.scrollWidth).toBeLessThanOrEqual(confirm.clientWidth);
   },
 };
 
@@ -382,10 +382,11 @@ export const MoreActions: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('game-session-board-more'));
-    for (const action of ['undo', 'redo', 'pass', 'exchange'])
-      await expect(
-        canvas.getByTestId(`game-session-board-${action}`)
-      ).toBeVisible();
+    for (const action of ['undo', 'redo', 'sort-points', 'pass', 'exchange']) {
+      const button = canvas.getByTestId(`game-session-board-${action}`);
+      await expect(button).toBeVisible();
+      await expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth);
+    }
   },
 };
 

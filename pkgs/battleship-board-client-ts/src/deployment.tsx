@@ -111,7 +111,7 @@ function SetupProgress(props: {
   return (
     <Show when={!props.locked}>
       <Narrative
-        purpose="label"
+        purpose="annotation"
         update="event"
         testId={`${props.testId}-progress`}
         id={props.statusId}

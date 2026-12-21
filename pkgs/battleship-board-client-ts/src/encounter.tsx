@@ -305,7 +305,7 @@ type PanelProps = {
   guide?: JSX.Element;
   density?: ((showTarget: () => void) => JSX.Element) | undefined;
   testId: string;
-  labels: Record<BoardView, string>;
+  labels: Record<BoardView, string> & { views?: Record<BoardView, string> };
   preferences: Aids;
   interactive: boolean;
   won: boolean;
@@ -416,7 +416,7 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
         label={t`Boards`}
         testId={`${props.testId}-view`}
         keys={['own', 'target']}
-        labels={props.labels}
+        labels={props.labels.views ?? props.labels}
         selected={view()}
         onSelect={setView}
         titled

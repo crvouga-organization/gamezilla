@@ -1,6 +1,5 @@
 import { defineGameClient } from '@libs/game-menu-client-ts/game-client';
 import { numberlinkCues } from '@libs/numberlink-shared-ts/numberlink-cues';
-import { decodeNumberlinkDraft } from '@libs/numberlink-shared-ts/numberlink-definition';
 import { numberlinkGameShared } from '@libs/numberlink-shared-ts/numberlink-game';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
@@ -44,7 +43,9 @@ export const numberlinkGameClient = defineGameClient({
     authoring: {
       Editor: NumberlinkEditor,
       initialDefinition: initialNumberlinkDefinition,
-      readable: (definition) => decodeNumberlinkDraft(definition).valid,
+      readable: (definition) =>
+        numberlinkGameShared.puzzleContent.rules.validateDefinition(definition)
+          .valid,
     },
   },
 });

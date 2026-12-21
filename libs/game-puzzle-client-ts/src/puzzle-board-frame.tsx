@@ -12,8 +12,6 @@ export type PuzzleBoardFrameProps = {
   readonly view: PuzzleStageScreenViewProps;
   /** On the title's line (what a finished puzzle did to the rating). */
   readonly standing?: JSX.Element;
-  /** Above the status line (a watcher's allowance). */
-  readonly lead?: JSX.Element;
   readonly positionNotice?: JSX.Element;
   /** The puzzle's state in one line, over the board under the companion. */
   readonly info?: JSX.Element;
@@ -47,7 +45,6 @@ export function PuzzleBoardFrame(props: PuzzleBoardFrameProps): JSX.Element {
       standing={props.standing}
       context={
         <>
-          {props.lead}
           <PuzzleStatusLine attempt={props.view} />
           {props.positionNotice}
         </>

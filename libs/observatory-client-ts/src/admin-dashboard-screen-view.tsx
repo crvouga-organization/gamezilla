@@ -169,16 +169,24 @@ function ReportConfirmation(props: {
   onCancel: () => void;
 }): JSX.Element {
   const labels = useReportLabels();
+  const { t } = useLingui();
   return (
     <Change
       consequence="destructive"
       visible={props.review !== null}
       title={props.review === null ? '' : labels.decision(props.review)}
       message={
-        <Trans>
-          This closes the report and clears its saved text. The player's block
-          stays in place.
-        </Trans>
+        <Show when={props.review}>
+          {(review) => (
+            <>
+              {t`Reported account ${review().row.subject_id}`}{' '}
+              <Trans>
+                This closes the report and clears its saved text. The player's
+                block stays in place.
+              </Trans>
+            </>
+          )}
+        </Show>
       }
       submitLabel={<Trans>Confirm decision</Trans>}
       loadingLabel={<Trans>Saving decision…</Trans>}

@@ -2,11 +2,11 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Volume2Icon, VolumeXIcon } from '@pkgs/ui-root-client-ts/icons';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { RangeControl } from '@pkgs/ui-root-client-ts/range-control';
-import { Switch } from '@pkgs/ui-root-client-ts/switch';
 import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import type { Tracking } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
+import { PreferenceSwitchRow } from './preference-switches';
 import { useSoundsControlState } from './private-sounds';
 
 const PERCENT = 100;
@@ -44,7 +44,7 @@ function BusToggleRow(props: {
   readonly switchDataSet?: Tracking | undefined;
 }): JSX.Element {
   return (
-    <MenuRow
+    <PreferenceSwitchRow
       title={props.title}
       iconTone="success"
       caption={props.caption}
@@ -53,15 +53,10 @@ function BusToggleRow(props: {
           <VolumeXIcon />
         </Show>
       }
-      trailing={
-        <Switch
-          value={!props.muted()}
-          onValueChange={props.onToggle}
-          aria-label={props.title}
-          dataSet={{ testid: props.switchTestId, ...props.switchDataSet }}
-        />
-      }
-      dataSet={{ testid: props.rowTestId, ...props.rowDataSet }}
+      value={!props.muted()}
+      onChange={props.onToggle}
+      switchDataSet={{ testid: props.switchTestId, ...props.switchDataSet }}
+      rowDataSet={{ testid: props.rowTestId, ...props.rowDataSet }}
     />
   );
 }
@@ -211,7 +206,7 @@ export function SoundPreferenceRows(
   const prefs = useSoundsControlState();
   return (
     <>
-      <MenuRow
+      <PreferenceSwitchRow
         title={t`Sound`}
         iconTone="info"
         leading={
@@ -219,15 +214,13 @@ export function SoundPreferenceRows(
             <VolumeXIcon />
           </Show>
         }
-        trailing={
-          <Switch
-            value={!prefs.muted()}
-            onValueChange={(on) => prefs.setMuted(!on)}
-            aria-label={t`Sound`}
-            dataSet={{ testid: 'sound-effects-switch', ...props.switchDataSet }}
-          />
-        }
-        dataSet={{ testid: 'settings-sound', ...props.soundDataSet }}
+        value={!prefs.muted()}
+        onChange={(on) => prefs.setMuted(!on)}
+        switchDataSet={{
+          testid: 'sound-effects-switch',
+          ...props.switchDataSet,
+        }}
+        rowDataSet={{ testid: 'settings-sound', ...props.soundDataSet }}
       />
       <Show when={!prefs.muted()}>
         <VolumeRow prefs={prefs} rowProps={props} />

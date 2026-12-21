@@ -13,6 +13,7 @@ import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
+import { paintedFrame } from './painted-frame';
 
 afterEach(cleanup);
 
@@ -178,30 +179,6 @@ test('an acknowledged abort cannot dismiss a rematch that replaced the board', a
   expect(returns).toBe(0);
   expect(screen.queryByTestId('game-back-confirm')).toBeNull();
 });
-
-function paintedFrame() {
-  const waiting = new Map<number, (at: number) => void>();
-  let requested = 0;
-  const port: FramePort = {
-    synchronizedWithPaint: true,
-    request: (callback) => {
-      requested += 1;
-      waiting.set(requested, callback);
-      return requested;
-    },
-    cancel: (handle) => {
-      waiting.delete(handle);
-    },
-  };
-  return {
-    port,
-    paint: (): void => {
-      const due = [...waiting.values()];
-      waiting.clear();
-      for (const callback of due) callback(0);
-    },
-  };
-}
 
 test('abort confirm paints the dialog before resigning', () => {
   const time = createHarnessClock();

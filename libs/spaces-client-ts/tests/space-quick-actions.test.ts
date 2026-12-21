@@ -97,12 +97,21 @@ test('offline shortcuts keep playable history and skip online choices and privat
   const hidden: SpaceActionGame = {
     ...BOARD,
     id: 'hidden',
-    actions: [{ kind: 'vs-bot', screen: 'vs-bot', requiresConnection: true }],
+    actions: [
+      { kind: 'vs-bot', screen: 'vs-bot', requiresConnection: true },
+      { kind: 'puzzle-packs', screen: 'packs', requiresConnection: true },
+    ],
   };
   const actions = spaceQuickActions(
     [hidden, ...GAMES],
     1,
-    ['board:matchmaking', 'cards:vs-human', 'hidden:vs-bot', 'race:vs-bot'],
+    [
+      'board:matchmaking',
+      'cards:vs-human',
+      'hidden:packs',
+      'hidden:vs-bot',
+      'race:vs-bot',
+    ],
     (title, caption) => ({ title, caption })
   );
   expect(actions.map((action) => action.key)).toEqual([

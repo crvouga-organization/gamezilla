@@ -2,13 +2,19 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
   parseUiQualityManifest,
   type UiQualityManifest,
-} from '../src/manifest';
-import type { ScreenScenarioSpec } from '../src/scoring';
+} from '@pkgs/experience-coverage-harness-ts/manifest';
+import type { ScreenScenarioSpec } from '@pkgs/experience-coverage-harness-ts/scoring';
+
+import {
+  type ExperienceRun,
+  experiencePlan,
+  experienceRun,
+} from './experience-ci';
 
 const ACCOUNT_RUNNER_POOL = 20;
 const RESERVE_SLOTS = 2;
@@ -55,7 +61,10 @@ export function readPrepared(path: string) {
   return { ...manifest, manifestDigest };
 }
 
-export function verifyCapture(manifest: UiQualityManifest, directory: string) {
+export function verifyCapture(
+  manifest: Pick<UiQualityManifest, 'commit' | 'bundleDigest'>,
+  directory: string
+) {
   if (
     manifest.commit !== checkedOutCommit() ||
     manifest.bundleDigest !== storybookDigest(directory)
@@ -71,26 +80,16 @@ export function identifyBundle(directory: string) {
   };
 }
 
-export function scenarioInventory(
-  model: {
-    readonly modelId: string;
-    readonly revision: string;
-    readonly commit: string;
-    readonly manifestDigest: string;
-  },
-  scenarios: readonly Pick<
-    ScreenScenarioSpec,
-    'key' | 'storyId' | 'width' | 'height' | 'globals'
-  >[]
-): string {
+type InventoryRow = Pick<
+  ScreenScenarioSpec,
+  'key' | 'storyId' | 'width' | 'height' | 'globals'
+>;
+
+function inventoryKeys(scenarios: readonly InventoryRow[]) {
   const rows = [...scenarios].sort((a, b) =>
     a.key < b.key ? -1 : a.key > b.key ? 1 : 0
   );
   if (
-    !/^[a-f0-9]{40}$/.test(model.commit) ||
-    !/^[a-f0-9]{64}$/.test(model.manifestDigest) ||
-    !model.modelId.trim() ||
-    !model.revision.trim() ||
     !rows.length ||
     rows.some(
       ({ key, storyId }, i) =>
@@ -98,7 +97,7 @@ export function scenarioInventory(
     )
   )
     throw new Error('Invalid UI scenario inventory');
-  const keys = rows.map(({ key, storyId, width, height, globals }) => [
+  return rows.map(({ key, storyId, width, height, globals }) => [
     key,
     storyId,
     width,
@@ -107,6 +106,29 @@ export function scenarioInventory(
       .sort()
       .map((name) => [name, globals[name]]),
   ]);
+}
+
+export function scenarioInventory(
+  model: {
+    readonly modelId: string;
+    readonly revision: string;
+    readonly commit: string;
+    readonly manifestDigest: string;
+  },
+  scenarios: readonly InventoryRow[],
+  experience?: ExperienceRun & {
+    readonly bundle: string;
+    readonly rows: readonly InventoryRow[];
+    readonly all: readonly InventoryRow[];
+  }
+): string {
+  if (
+    !/^[a-f0-9]{40}$/.test(model.commit) ||
+    !/^[a-f0-9]{64}$/.test(model.manifestDigest) ||
+    !model.modelId.trim() ||
+    !model.revision.trim()
+  )
+    throw new Error('Invalid UI scenario inventory');
   return createHash('sha256')
     .update(
       JSON.stringify([
@@ -114,7 +136,16 @@ export function scenarioInventory(
         model.manifestDigest,
         model.modelId,
         model.revision,
-        keys,
+        inventoryKeys(scenarios),
+        ...(experience
+          ? [
+              experience.policy,
+              experience.seed,
+              experience.bundle,
+              inventoryKeys(experience.rows),
+              inventoryKeys(experience.all),
+            ]
+          : []),
       ])
     )
     .digest('hex');
@@ -271,9 +302,26 @@ if (import.meta.main) {
   });
   const shards = Array.from({ length: count }, (_, index) => index + 1);
   if (values['github-output']) {
+    const run = experienceRun();
+    const plan =
+      run &&
+      experiencePlan(
+        run,
+        resolve(
+          import.meta.dir,
+          '../../ui-root-harness-ts/.cache/storybook/index.json'
+        )
+      );
+    const experience = run &&
+      plan && {
+        ...run,
+        bundle: manifest.bundleDigest,
+        rows: plan.selected,
+        all: plan.all,
+      };
     appendFileSync(
       values['github-output'],
-      `shards=${JSON.stringify(shards)}\nscenarios=${String(manifest.scenarios.length)}\ninventory=${scenarioInventory(manifest, manifest.scenarios)}\n`
+      `shards=${JSON.stringify(shards)}\nscenarios=${String(manifest.scenarios.length)}\ninventory=${scenarioInventory(manifest, manifest.scenarios, experience)}\n`
     );
   }
   process.stdout.write(

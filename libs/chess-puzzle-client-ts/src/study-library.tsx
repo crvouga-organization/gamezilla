@@ -173,6 +173,7 @@ export function Library(props: {
       <Show when={library.saved().length}>
         <Action
           purpose="support"
+          expanded={library.expanded()}
           label={
             library.expanded()
               ? t`Hide saved lines`

@@ -3,16 +3,16 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import {
+  resolveVlmConfigFromEnv,
+  runSelectiveVlmCritique,
+} from '@pkgs/experience-coverage-harness-ts/vlm-critique';
 import { resolvePresetConfig } from '@pkgs/ui-quality-shared-ts/presets';
 import type { PresetMode } from '@pkgs/ui-quality-shared-ts/types';
 import { readPrepared, scenarioInventory } from './ci-size';
 import { prepareManifest, storyScope } from './prepare';
 import { generateUiQualityReport } from './report-cli';
 import { runUiQualityShard } from './shard';
-import {
-  resolveVlmConfigFromEnv,
-  runSelectiveVlmCritique,
-} from './vlm-critique';
 
 const repoRoot = resolve(import.meta.dirname, '../../..');
 const pkgRoot = resolve(import.meta.dirname, '..');

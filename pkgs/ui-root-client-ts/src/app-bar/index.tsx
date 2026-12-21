@@ -78,11 +78,13 @@ function trailKey(breadcrumbs: readonly ScreenBaseBreadcrumb[]): string {
 function NavItem(props: { item: AppNavItem }): JSX.Element {
   const cue = useUiCue();
   const Art = dynamicComponent(() => props.item.icon);
+  const label = () => props.item.accessibleLabel ?? props.item.label;
   return (
     <SdkButton
       type="button"
       class={styles['appBarItem']}
-      aria-label={props.item.accessibleLabel ?? props.item.label}
+      aria-label={label()}
+      title={label()}
       aria-current={props.item.active ? 'page' : undefined}
       onClick={() => {
         if (!props.item.active) cue('tab');
@@ -144,8 +146,8 @@ export function AppBar(props: AppBarProps): JSX.Element {
         fallback={
           <Show when={(props.items?.length ?? 0) > 0}>
             <nav class={styles['appBarNav']} aria-label={t`Navigation`}>
-              <For each={props.items ?? []}>
-                {(item) => <NavItem item={item} />}
+              <For each={props.items ?? []} keyed={(item) => item.id}>
+                {(item) => <NavItem item={item()} />}
               </For>
             </nav>
           </Show>

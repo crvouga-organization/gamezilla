@@ -103,6 +103,7 @@ test('evaluatePerfBudgets passes fast steps and reports INP, frame, wall, and fr
     viewport: 'phone',
     dist: 'web',
     runs: 1,
+    retention: [{ nodes: 0, bytes: 0 }],
     steps: aggregateRuns([[sample()]]),
   };
   expect(evaluatePerfBudgets(passing)).toEqual([]);
@@ -113,6 +114,7 @@ test('evaluatePerfBudgets passes fast steps and reports INP, frame, wall, and fr
     viewport: 'phone',
     dist: 'web',
     runs: 1,
+    retention: [{ nodes: 0, bytes: 0 }],
     steps: aggregateRuns([
       [
         sample({
@@ -140,6 +142,7 @@ test('formatReportTable and formatComparisonTable render readable summaries', ()
     viewport: 'phone',
     dist: 'web',
     runs: 1,
+    retention: [{ nodes: 0, bytes: 0 }],
     steps: aggregateRuns([[sample({ inpMs: 80, worstFrameMs: 83.3 })]]),
   };
   const after: PerfReport = {
@@ -153,4 +156,28 @@ test('formatReportTable and formatComparisonTable render readable summaries', ()
   expect(diff).toContain('Before vs After Comparison');
   expect(diff).toContain('80->24 (-56ms)');
   expect(diff).toContain('83.3->16.7 (-66.6ms)');
+});
+
+test('a missing sample or accumulated offline menu trees fail the budget', () => {
+  const report = {
+    timestamp: '2026-01-01T00:00:00.000Z',
+    dist: 'web',
+    cpuRate: 4,
+    viewport: 'phone',
+    runs: 1,
+    steps: aggregateRuns([[sample()]]),
+  };
+  expect(evaluatePerfBudgets({ ...report, retention: [] })).toHaveLength(1);
+  expect(
+    evaluatePerfBudgets({
+      ...report,
+      retention: [{ nodes: 3100, bytes: 9000000 }],
+    })
+  ).toHaveLength(2);
+  expect(
+    evaluatePerfBudgets({
+      ...report,
+      retention: [{ nodes: 512, bytes: 6 * 1024 * 1024 }],
+    })
+  ).toEqual([]);
 });

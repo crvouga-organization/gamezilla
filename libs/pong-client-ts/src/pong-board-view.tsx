@@ -131,12 +131,14 @@ function useCourtStatus(props: PongSceneProps): () => string | undefined {
     const detail = banner();
     if (input === undefined || hidesServeBanner(input, detail))
       return undefined;
-    return untrack(() =>
-      pongStatus(props.state, props.board.simulation, {
+    return pongStatus(
+      untrack(() => props.state),
+      props.board.simulation,
+      {
         name: (side) => playerName(props.board, side),
         own: ownSide(props.board),
         banner: detail === 'off' ? 'full' : detail,
-      })
+      }
     );
   });
 }

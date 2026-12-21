@@ -23,3 +23,12 @@ export function linkedRecording(lib: Library) {
     Math.max(0, Math.min(m.duration, Number(query.get('at')) || 0));
   return { run: m.run, at, actor };
 }
+
+export function linkView(view: string) {
+  const hash = view === 'screens' || view === 'compare' ? '#' + view : '';
+  window.history.replaceState(
+    null,
+    '',
+    location.pathname + location.search + hash
+  );
+}

@@ -349,6 +349,7 @@ function isLiveOpponentTurn(
   interactive: boolean
 ): boolean {
   return (
+    !props.replay &&
     props.setup !== null &&
     !interactive &&
     battle.winner === null &&

@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
+import {
+  expandVisualScenarios,
+  parseShardOutput,
+} from '@pkgs/experience-coverage-harness-ts/manifest';
 import { storyCatalog, storyScope } from '../scripts/prepare';
-import { expandVisualScenarios, parseShardOutput } from '../src/manifest';
 import { fixtureScore, fixtureShard } from './report-fixture';
 
 const story = {

@@ -26,108 +26,52 @@ import { useFriendRequestDecision } from './use-friend-request-decision';
 type FriendRequestDecision = ReturnType<typeof useFriendRequestDecision>;
 type RequestProfile = ReturnType<typeof profileFromFriendRequestNotification>;
 
-function findAction(
-  interaction: Notification,
-  id: string
-): { id: string; label: string; soundKey?: string } | undefined {
-  const action = interaction.actions.find((item) => item.id === id);
-  if (action === undefined) return undefined;
-  return {
-    id: action.id,
-    label: action.label,
-    ...(action.soundKey !== undefined ? { soundKey: action.soundKey } : {}),
-  };
-}
-
-function usernameFrom(interaction: Notification): string {
-  return typeof interaction.payload['fromUsername'] === 'string'
-    ? interaction.payload['fromUsername']
-    : '';
-}
-
-function AcceptButton(props: {
+function AnswerButton(props: {
+  choice: 'accept' | 'decline';
   interaction: Notification;
   actions: NotificationCardActions;
+  username: string;
   onDone: () => void;
   decision: FriendRequestDecision;
 }): JSX.Element {
   const { t } = useLingui();
-  const accept = createMemo(() => findAction(props.interaction, 'accept'));
-  const username = createMemo(() => usernameFrom(props.interaction));
+  const accepting = () => props.choice === 'accept';
+  const action = createMemo(() =>
+    props.interaction.actions.find((item) => item.id === props.choice)
+  );
   const answer = useAnswerFromInbox();
   const onAnswer = async (): Promise<void> => {
-    await answer(props.actions, props.interaction.id, 'accept');
+    await answer(props.actions, props.interaction.id, props.choice);
     props.onDone();
   };
   const mutation = useOperation({
     operation: () => props.decision.run(onAnswer),
     get disabled() {
-      return props.decision.pending();
+      return props.decision.pending() || action()?.disabled === true;
     },
     get labels() {
       return {
-        idle: accept()?.label ?? t`Accept`,
-        loading: t`Accepting…`,
-        error: t`Couldn't accept`,
+        idle: action()?.label ?? (accepting() ? t`Accept` : t`Decline`),
+        loading: accepting() ? t`Accepting…` : t`Declining…`,
+        error: accepting() ? t`Couldn't accept` : t`Couldn't decline`,
       };
     },
     get outcome() {
-      return notificationOutcome(accept()) ?? 'friend-request-accepted';
+      return (
+        notificationOutcome(action()) ??
+        (accepting() ? 'friend-request-accepted' : 'friend-request-declined')
+      );
     },
   });
+  const testId = () =>
+    accepting()
+      ? Handles.notificationsFriendRequestAccept(props.username)
+      : Handles.notificationsFriendRequestDecline(props.username);
   return (
     <Action
+      purpose={accepting() ? 'primary' : 'support'}
       operation={mutation}
-      dataSet={
-        username().length > 0
-          ? {
-              testid: Handles.notificationsFriendRequestAccept(username()),
-            }
-          : undefined
-      }
-    />
-  );
-}
-
-function DeclineButton(props: {
-  interaction: Notification;
-  actions: NotificationCardActions;
-  onDone: () => void;
-  decision: FriendRequestDecision;
-}): JSX.Element {
-  const { t } = useLingui();
-  const decline = createMemo(() => findAction(props.interaction, 'decline'));
-  const username = createMemo(() => usernameFrom(props.interaction));
-  const answer = useAnswerFromInbox();
-  const onAnswer = async (): Promise<void> => {
-    await answer(props.actions, props.interaction.id, 'decline');
-    props.onDone();
-  };
-  const mutation = useOperation({
-    operation: () => props.decision.run(onAnswer),
-    get disabled() {
-      return props.decision.pending();
-    },
-    get labels() {
-      return {
-        idle: decline()?.label ?? t`Decline`,
-        loading: t`Declining…`,
-        error: t`Couldn't decline`,
-      };
-    },
-    outcome: 'friend-request-declined',
-  });
-  return (
-    <Action
-      purpose="support"
-      operation={mutation}
-      dataSet={
-        username().length > 0
-          ? {
-              testid: Handles.notificationsFriendRequestDecline(username()),
-            }
-          : undefined
-      }
+      dataSet={props.username.length > 0 ? { testid: testId() } : undefined}
     />
   );
 }
@@ -145,9 +89,9 @@ function ViewProfileButton(props: {
     confirmNavigation(() =>
       untrack(() => {
         if (props.decision.pending()) return;
-        props.onClose();
         const deepLink = props.interaction.deepLink;
         if (deepLink === undefined) return;
+        props.onClose();
         router.push({
           pathname: deepLink.path,
           ...(deepLink.params !== undefined ? { params: deepLink.params } : {}),
@@ -221,28 +165,33 @@ export function FriendRequestDecisionModal(
         outcome="choose"
         choices={
           <>
-            <AcceptButton
-              interaction={props.interaction}
-              actions={props.actions}
-              onDone={props.onClose}
-              decision={decision}
-            />
-            <DeclineButton
-              interaction={props.interaction}
-              actions={props.actions}
-              onDone={props.onClose}
-              decision={decision}
-            />
-            <ViewProfileButton
-              interaction={props.interaction}
+            <AnswerButton
+              choice="accept"
               username={storedText(profile().username)}
+              interaction={props.interaction}
+              actions={props.actions}
+              onDone={props.onClose}
               decision={decision}
-              onClose={props.onClose}
             />
+            <AnswerButton
+              choice="decline"
+              username={storedText(profile().username)}
+              interaction={props.interaction}
+              actions={props.actions}
+              onDone={props.onClose}
+              decision={decision}
+            />
+            <Show when={props.interaction.deepLink}>
+              <ViewProfileButton
+                interaction={props.interaction}
+                username={storedText(profile().username)}
+                decision={decision}
+                onClose={props.onClose}
+              />
+            </Show>
           </>
         }
       >
-        {' '}
         <RequestSummary profile={profile()} title={title()} />
       </Prompt>
     </Surface>

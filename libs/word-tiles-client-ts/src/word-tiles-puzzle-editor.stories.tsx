@@ -3,6 +3,7 @@ import {
   encodePuzzle,
   readPuzzle,
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
+import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -73,12 +74,14 @@ export const BuildRelay: Story = {
   render: (args) => {
     const [definition, setDefinition] = createSignal(args.definition);
     return (
-      <WordTilesPuzzleEditorView
-        disabled={args.disabled}
-        onChooseCopy={args.onChooseCopy}
-        definition={definition()}
-        onChange={setDefinition}
-      />
+      <Region purpose="boardEditor">
+        <WordTilesPuzzleEditorView
+          disabled={args.disabled}
+          onChooseCopy={args.onChooseCopy}
+          definition={definition()}
+          onChange={setDefinition}
+        />
+      </Region>
     );
   },
   play: async ({ canvasElement }) => {

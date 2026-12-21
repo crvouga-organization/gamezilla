@@ -1,20 +1,12 @@
 // @io-wall-ok platform
 import { join } from 'node:path';
+import { chromeArchivePath } from '@pkgs/ui-testing-bun-webview-shared-ts/chrome-for-testing';
 
-export const CHROME_FOR_TESTING_TOOL = 'http:chrome-for-testing';
+export { CHROME_FOR_TESTING_TOOL } from '@pkgs/ui-testing-bun-webview-shared-ts/chrome-for-testing';
 
 export function chromeForTestingBinary(
   installDir: string,
   platform: NodeJS.Platform = process.platform
 ): string {
-  if (platform === 'win32') return join(installDir, 'chrome.exe');
-  if (platform === 'darwin')
-    return join(
-      installDir,
-      'Google Chrome for Testing.app',
-      'Contents',
-      'MacOS',
-      'Google Chrome for Testing'
-    );
-  return join(installDir, 'chrome');
+  return join(installDir, chromeArchivePath(platform));
 }
