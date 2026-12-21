@@ -303,6 +303,12 @@ function theLobbyPart9(): void {
     expect(
       screen.getByTestId('game-session-black-invitation').textContent
     ).toContain('avery invites you to play Second side.');
+    const roster = screen.getByTestId('game-session-setup-seats');
+    const invitation = screen.getByTestId('game-session-black-invitation');
+    expect(
+      roster.compareDocumentPosition(invitation) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     expect(filled().map((button) => button.dataset['testid'])).toEqual([
       'game-session-black-accept',
     ]);
