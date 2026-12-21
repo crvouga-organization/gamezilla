@@ -114,7 +114,10 @@ async function packItemTables(
     SELECT i.* FROM puzzle_content_pack_items i
     INNER JOIN puzzle_content_revisions r ON r.id = i.pack_revision_id
     INNER JOIN puzzle_content_publications d ON d.id = r.document_id
-    WHERE r.id IN (${contentIds(ids)}) AND d.published_revision_id IS NOT NULL ORDER BY i.position ASC NULLS LAST, i.id ASC
+    WHERE i.pack_revision_id IN (${contentIds(ids)})
+      AND r.id IN (${contentIds(ids)})
+      AND d.published_revision_id IS NOT NULL
+    ORDER BY i.position ASC NULLS LAST, i.id ASC
   `);
   const itemsByPack = new Map<string, Row[]>();
   for (const row of items) {

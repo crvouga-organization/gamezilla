@@ -1,6 +1,9 @@
 import { scopedDeciderForActor } from '@libs/permissions-shared-ts/decide-for-actor';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { storedSpacePresence } from '@libs/spaces-shared-ts/stored-space-presence';
+import {
+  prefetchSpaceMemberships,
+  storedSpacePresence,
+} from '@libs/spaces-shared-ts/stored-space-presence';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -30,6 +33,23 @@ export const multiplayerSpaceQuery = defineQuery({
   params: z.object({ spaceId: z.string().min(1) }),
   entryChannel: (params) => [`room:${params.spaceId}`],
   sampleParams: { spaceId: 'friday-chess' },
+  prefetch(db, paramsList) {
+    const wrapped = propagateRequestMeta(db, {
+      query: <T extends Record<string, unknown>>(query: Sql<T>) =>
+        db.query(query).then((rows) => {
+          if (!rows.every(isRecordRow<T>)) {
+            throw new Error(
+              'multiplayer space prefetch returned a non-record row'
+            );
+          }
+          return rows;
+        }),
+    });
+    return prefetchSpaceMemberships(
+      wrapped,
+      paramsList.map((params) => params.spaceId)
+    );
+  },
   async authorize(ctx, params) {
     const db = propagateRequestMeta(ctx.db, {
       query: <T extends Record<string, unknown>>(query: Sql<T>) =>
