@@ -1,0 +1,90 @@
+// @io-wall-ok network
+import { expect, test } from 'bun:test';
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { WebSocketRoomTransport } from '@pkgs/room-adapter-web-shared-ts/websocket-transport';
+import { Socket } from './reference-websocket';
+
+function createConnectTimeoutRig(connectTimeoutMs = 10_000) {
+  const original = globalThis.WebSocket;
+  const globals: { WebSocket: unknown } = globalThis;
+  globals.WebSocket = Socket;
+  Socket.instances = [];
+  const time = createHarnessClock();
+  const events: string[] = [];
+  const transport = new WebSocketRoomTransport({
+    url: 'ws://room.example/api/room?topic=space%3A1',
+    connectTimeoutMs,
+    reconnectBaseMs: 500,
+    reconnectJitterMs: 0,
+    timers: time.timers,
+    clock: time.clock,
+    onRoundTrip: () => {},
+    random: () => 0,
+  });
+  transport.onHandlers({
+    onOpen: () => events.push('open'),
+    onClose: () => events.push('close'),
+  });
+  return {
+    ...time,
+    events,
+    transport,
+    dispose: () => {
+      transport.destroy();
+      globalThis.WebSocket = original;
+    },
+  };
+}
+
+test('stalled connecting socket times out and reconnects instead of hanging forever', async () => {
+  const rig = createConnectTimeoutRig(10_000);
+  try {
+    rig.transport.connect();
+    await Promise.resolve();
+    const first = present(Socket.instances[0], 'Socket.instances[0]');
+
+    rig.clock.advance(9_999);
+    expect(rig.events).toEqual([]);
+    expect(Socket.instances).toHaveLength(1);
+
+    rig.clock.advance(1);
+    expect(rig.events).toEqual(['close']);
+    expect(first.closes).toEqual([]);
+
+    rig.clock.advance(500);
+    await Promise.resolve();
+    expect(Socket.instances).toHaveLength(2);
+
+    const second = present(Socket.instances[1], 'Socket.instances[1]');
+    second.open();
+    expect(rig.events).toEqual(['close', 'open']);
+    expect(rig.clock.pendingOneShotCount()).toBe(0);
+
+    first.open();
+    expect(first.closes).toEqual([Socket.OPEN]);
+    expect(rig.events).toEqual(['close', 'open']);
+  } finally {
+    rig.dispose();
+  }
+});
+
+test('opening before connectTimeoutMs cancels the connect timer', async () => {
+  const rig = createConnectTimeoutRig(10_000);
+  try {
+    rig.transport.connect();
+    await Promise.resolve();
+    const first = present(Socket.instances[0], 'Socket.instances[0]');
+
+    rig.clock.advance(1_000);
+    first.open();
+    expect(rig.events).toEqual(['open']);
+    expect(rig.clock.pendingOneShotCount()).toBe(0);
+
+    rig.clock.advance(10_000);
+    expect(rig.events).toEqual(['open']);
+    expect(Socket.instances).toHaveLength(1);
+  } finally {
+    rig.dispose();
+  }
+});

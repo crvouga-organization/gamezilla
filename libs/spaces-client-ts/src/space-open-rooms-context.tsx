@@ -1,4 +1,5 @@
 import { useMyDeviceId, useMyId } from '@libs/auth-client-ts/use-current-user';
+import { isViewerSpaceHost } from '@libs/spaces-shared-ts/resolve-space-presence';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
 import type { JSX } from '@solidjs/web';
@@ -11,7 +12,7 @@ import {
   useSpaceOpenRoomsPendingClear,
 } from './space-open-rooms-store';
 import { useOpenSpaceSessionIds } from './use-open-space-session-ids';
-import { SpaceField, useSpaceColumn } from './use-space-column';
+import { SpaceField, useSpaceColumns } from './use-space-column';
 import { useSpaceJoinSnapshot } from './use-space-join-snapshot';
 
 const SpaceOpenRoomSlot = deferredComponent(
@@ -87,14 +88,24 @@ function SpaceRoomCandidate(props: {
 }): JSX.Element {
   const rooms = useSpaceOpenRooms();
   const myId = useMyId();
-  const host = useSpaceColumn(() => props.spaceId, SpaceField.hostMemberId);
+  const space = useSpaceColumns(() => props.spaceId);
+  const hostMemberId = space.column(SpaceField.hostMemberId);
+  const hostAccountId = space.column(SpaceField.hostAccountId);
+  const stoppedAt = space.column(SpaceField.stoppedAt);
   const feedback = useMutationFeedback('joinSpace', () => ({
     spaceId: props.spaceId,
   }));
   const admitted = createMemo(
     () =>
       props.isOpen &&
-      (host.value() === myId() ||
+      (isViewerSpaceHost(
+        {
+          host_member_id: hostMemberId(),
+          host_account_id: hostAccountId(),
+          stopped_at: stoppedAt(),
+        },
+        myId()
+      ) ||
         feedback() === null ||
         feedback()?.status === 'confirmed')
   );
