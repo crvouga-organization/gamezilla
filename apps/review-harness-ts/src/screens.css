@@ -1,0 +1,115 @@
+.screens {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.screens .panel {
+  margin-block: 12px;
+}
+.screens summary,
+.matrix button {
+  font-weight: 600;
+  color: var(--foreground);
+}
+.screens .toolbar,
+.screens .roster,
+.pictures {
+  margin-top: 16px;
+}
+.screens .row button {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  text-align: left;
+}
+.screens li {
+  list-style: disc;
+  margin-inline-start: 18px;
+}
+.matrix-scroll {
+  max-height: 280px;
+  overflow: auto;
+}
+.matrix table {
+  width: 100%;
+  text-align: right;
+  color: var(--muted);
+}
+.matrix th,
+.matrix td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-secondary);
+  white-space: nowrap;
+}
+.matrix thead {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+.matrix th:first-child {
+  text-align: left;
+}
+.matrix button:hover,
+.matrix td[data-status="pass"] {
+  color: var(--accent);
+}
+.matrix td[data-status="fail"] {
+  color: var(--color-red-300);
+}
+.matrix td[data-status="unverified"],
+.matrix td[data-status="infrastructure"] {
+  color: var(--color-amber-300);
+}
+.trend {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  margin-block: 14px;
+}
+.distribution {
+  display: flex;
+  height: 10px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--border-secondary);
+}
+.distribution span {
+  background: var(--accent);
+}
+.distribution span:nth-child(2) {
+  background: var(--color-red-300);
+}
+.distribution span:last-child {
+  background: var(--color-amber-300);
+}
+.screens .finding,
+.measurements > div {
+  padding-block: 6px;
+  border-top: 1px solid var(--border-secondary);
+}
+.screens .finding,
+.measurements dt {
+  color: var(--muted);
+}
+.measurements > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pictures img {
+  background: var(--color-zinc-950);
+  border-radius: 8px;
+  height: 240px;
+  width: 100%;
+  object-fit: contain;
+  margin-block: 0 10px;
+}
+@media (max-width: 900px) {
+  .trend {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .pictures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

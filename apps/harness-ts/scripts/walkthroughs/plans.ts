@@ -49,6 +49,7 @@ import { sessions } from './actions/sessions';
 import { hosting, mobilePlans, variants } from './actions/variants';
 import { expansion } from './expansion';
 import { checkLobbyNavigation } from './openings';
+import { watchers } from './watchers';
 export const plans: Plan[] = [
   {
     spec: flagship,
@@ -59,6 +60,7 @@ export const plans: Plan[] = [
     },
   },
   { spec: sharedPool, perform: resumeSearch },
+  watchers,
   ...variants,
   ...games,
   ...local,

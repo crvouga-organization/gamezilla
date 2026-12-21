@@ -7,12 +7,14 @@ import { createRoot } from 'react-dom/client';
 import { Badge, Choice, clock, media, Switcher } from './controls';
 import { Changes, Coverage } from './coverage';
 import { Guide } from './guide';
-import { linkedRecording } from './links';
+import { linkedRecording, linkView } from './links';
 import { Player } from './player';
+import { Screens } from './screen-coverage';
 import './styles.css';
 
 const views: Record<string, string> = {
   library: 'Library',
+  screens: 'Screens',
   gallery: 'States',
   coverage: 'Coverage',
   compare: 'Compare',
@@ -36,7 +38,11 @@ function facets(m: Manifest) {
 type Props = { lib: Library; refresh: () => void };
 function useDashboard({ lib, refresh }: Props) {
   const [view, setView] = useState(
-    location.hash === '#compare' ? 'compare' : 'library'
+    location.hash === '#screens'
+      ? 'screens'
+      : location.hash === '#compare'
+        ? 'compare'
+        : 'library'
   );
   const [query, setQuery] = useState('');
   const [filters, filter] = useState<Record<string, string>>({});
@@ -68,6 +74,7 @@ function useDashboard({ lib, refresh }: Props) {
     filter({});
     expand(36);
     closeRecording();
+    linkView(v);
   }
   return {
     lib,
@@ -284,6 +291,10 @@ function Dashboard(props: Props) {
 }
 
 function Browse(state: DashboardState) {
+  if (state.view === 'screens') return <Screens {...state} />;
+  return <Walkthroughs {...state} />;
+}
+function Walkthroughs(state: DashboardState) {
   const { view, limit, expand, shots, gaps } = state;
   return (
     <>
@@ -611,7 +622,7 @@ function Brand() {
         <rect width="32" height="32" rx="9" fill="var(--accent)" />
         <path d="m12 8 12 8-12 8z" fill="var(--accent-foreground)" />
       </svg>
-      Walkthroughs
+      Experience review
     </div>
   );
 }

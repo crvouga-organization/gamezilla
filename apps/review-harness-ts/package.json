@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "vite build",
+    "test": "bun test tests",
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
