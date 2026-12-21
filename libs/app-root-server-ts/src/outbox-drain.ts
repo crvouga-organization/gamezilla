@@ -2,7 +2,6 @@ import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-sc
 import { accountMutationEnv } from '@libs/auth-shared-ts/account-mutation-env';
 import { serverPubSub } from '@libs/pubsub-server-ts/server-pubsub';
 import { SpanStatusCode } from '@opentelemetry/api';
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
@@ -12,7 +11,7 @@ import {
 } from '@pkgs/observability-root-shared-ts/experience-metrics';
 import { beginSyncMeasurement } from '@pkgs/observability-root-shared-ts/metric-contract';
 import { observeSync, withSpan } from '@pkgs/observability-root-shared-ts/span';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import {
   type DrainOutboxDeps,
   drainOutbox,
@@ -23,12 +22,12 @@ import { hasDueOutboxWork } from '@pkgs/outbox-shared-ts/due-work';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { notifyChannels } from '@pkgs/sync-engine-server-ts/notify-channels';
-import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
 import {
   type TopicMap,
   topicMapCtxFromEnv,
 } from '@pkgs/sync-engine-shared-ts/topic-map';
 import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
+import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import {
   capturedOutboxScope,
@@ -41,9 +40,27 @@ import {
 } from './outbox-health';
 import { outboxNotificationPlan } from './outbox-notification-plan';
 import {
+  getOutboxConsumerRegistry,
+  nextComposedCheckpoint,
+  prepareOutboxConsumers,
+  requestOutboxRegistry,
+  setOutboxConsumerRegistry,
+  setOutboxDrainPreparation,
+  topicMapForRegistry,
+} from './outbox-registry';
+import {
   type OutboxServiceTargets,
   outboxServiceTargets,
 } from './outbox-service-targets';
+
+export {
+  getOutboxConsumerRegistry,
+  nextComposedCheckpoint,
+  prepareOutboxConsumers,
+  requestOutboxRegistry,
+  setOutboxConsumerRegistry,
+  setOutboxDrainPreparation,
+};
 
 const observeOutboxDelivery: ObserveDelivery = (info, run) =>
   withSpan(
@@ -67,94 +84,6 @@ const observeOutboxDelivery: ObserveDelivery = (info, run) =>
       [ATTR.CODE_FUNCTION_NAME]: 'observeOutboxDelivery',
     }
   );
-
-type ActiveRegistry = {
-  readonly set: (next: OutboxConsumerRegistry) => void;
-  readonly get: () => OutboxConsumerRegistry | null;
-};
-
-function createActiveRegistry(): ActiveRegistry {
-  let current: OutboxConsumerRegistry | null = null;
-  return {
-    set: (next) => {
-      current = next;
-    },
-    get: () => current,
-  };
-}
-
-const activeRegistry = createActiveRegistry();
-const topicMaps = new WeakMap<OutboxConsumerRegistry, TopicMap>();
-const checkpointSources = new WeakMap<OutboxConsumerRegistry, () => string>();
-
-function createOutboxDrainPreparation(): {
-  readonly set: (prepare: () => Promise<void>) => void;
-  readonly run: () => Promise<void>;
-} {
-  let prepare: (() => Promise<void>) | null = null;
-  return {
-    set: (next) => {
-      prepare = next;
-    },
-    run: () => prepare?.() ?? Promise.resolve(),
-  };
-}
-
-const outboxDrainPreparation = createOutboxDrainPreparation();
-
-export function setOutboxDrainPreparation(prepare: () => Promise<void>): void {
-  outboxDrainPreparation.set(prepare);
-}
-
-export async function prepareOutboxConsumers(): Promise<void> {
-  await outboxDrainPreparation.run();
-}
-
-export function requestOutboxRegistry(
-  all: OutboxConsumerRegistry
-): OutboxConsumerRegistry {
-  const requests = new OutboxConsumerRegistry();
-  requests.registerAll(
-    all
-      .all()
-      .filter(
-        (consumer) =>
-          consumer.delivery !== 'background' &&
-          !consumer.id.startsWith('telemetry:')
-      )
-  );
-  const topicMap = topicMaps.get(all);
-  if (topicMap !== undefined) topicMaps.set(requests, topicMap);
-  const nextCheckpoint = checkpointSources.get(all);
-  if (nextCheckpoint !== undefined)
-    checkpointSources.set(requests, nextCheckpoint);
-  return requests;
-}
-
-export function setOutboxConsumerRegistry(
-  next: OutboxConsumerRegistry,
-  topicMap: TopicMap,
-  nextCheckpoint?: () => string
-): void {
-  activeRegistry.set(next);
-  topicMaps.set(next, topicMap);
-  if (nextCheckpoint !== undefined) checkpointSources.set(next, nextCheckpoint);
-}
-
-export function nextComposedCheckpoint(now: () => number): string {
-  const registry = activeRegistry.get();
-  const next = registry === null ? undefined : checkpointSources.get(registry);
-  return next !== undefined ? next() : createMonotonicCheckpoint(now).next();
-}
-
-export function getOutboxConsumerRegistry(): OutboxConsumerRegistry {
-  const registry = activeRegistry.get();
-  assert.defined(
-    registry,
-    'outbox registry: not composed — createServer sets it from the sub fold'
-  );
-  return registry;
-}
 
 type DrainAndNotifyArgs = {
   readonly db: SqlClient;
@@ -217,6 +146,7 @@ function orderedPublishes(): PublishQueue {
 
 type PassContext = {
   readonly publishes: PublishQueue;
+  readonly scheduleAfterCommit: (run: () => Promise<void>) => void;
   readonly args: DrainAndNotifyArgs;
   readonly consumers: OutboxConsumerRegistry;
   readonly targets: OutboxServiceTargets;
@@ -246,6 +176,10 @@ export async function drainAndNotifyOutbox(
   };
   const reportReadyAge = args.reportReadyAge ?? longestReadyAgeReporter();
   const publishes = orderedPublishes();
+  const postCommits: Promise<void>[] = [];
+  const scheduleAfterCommit = (run: () => Promise<void>): void => {
+    postCommits.push(run());
+  };
   try {
     return await drainPasses(
       {
@@ -255,12 +189,101 @@ export async function drainAndNotifyOutbox(
         state,
         reportReadyAge,
         publishes,
+        scheduleAfterCommit,
       },
       args.maxPasses ?? 8
     );
   } finally {
-    await publishes.sent();
+    await Promise.all([publishes.sent(), ...postCommits]);
   }
+}
+
+type SinglePassResult = PassOutcome & {
+  readonly committedCaptures: readonly WriteCaptureSnapshot[];
+};
+
+async function runSinglePass(
+  context: PassContext,
+  isLastPass: boolean,
+  scheduleAfterCommit: (run: () => Promise<void>) => void
+): Promise<SinglePassResult> {
+  const { args, consumers, state } = context;
+  const capture = capturedPass(
+    context,
+    state.eventTypes === undefined
+      ? consumers
+      : consumersForEvents(consumers, state.eventTypes),
+    state.eventIds === undefined ? undefined : [...state.eventIds],
+    scheduleAfterCommit
+  );
+  const result = await drainOutbox(capture.deps);
+  const committedCaptures = capture.committed.map((part) => part.getCapture());
+  if (state.eventIds !== undefined) {
+    const captured = capturedOutboxScope(committedCaptures, args.clock.now());
+    for (const id of captured.eventIds) state.eventIds.add(id);
+    state.eventTypes = extendEventTypes(state.eventTypes, captured.eventTypes);
+  }
+  if (result.processed === 0 || isLastPass) {
+    return { processed: result.processed, more: false, committedCaptures };
+  }
+  const eventWrites = capture.attempted.some((part) =>
+    part.getCapture().tables.includes('outbox_events')
+  );
+  const more = eventWrites || (await hasDueOutboxWork(capture.deps));
+  return { processed: result.processed, more, committedCaptures };
+}
+
+async function drainScopedPasses(
+  context: PassContext,
+  maxPasses: number
+): Promise<number> {
+  let processed = 0;
+  for (let pass = 0; pass < maxPasses; pass++) {
+    const outcome = await runSinglePass(
+      context,
+      pass + 1 >= maxPasses,
+      context.scheduleAfterCommit
+    );
+    processed += outcome.processed;
+    if (!outcome.more) break;
+  }
+  return processed;
+}
+
+async function drainCapturedForegroundChildren(
+  context: PassContext,
+  captures: readonly WriteCaptureSnapshot[]
+): Promise<number> {
+  if (captures.length === 0) return 0;
+  const foreground = requestOutboxRegistry(context.consumers);
+  if (foreground.all().length === 0) return 0;
+  const scoped = capturedOutboxScope(captures, {
+    nowMs: context.args.clock.now(),
+    consumers: foreground,
+  });
+  if (scoped.eventIds.length === 0) return 0;
+  const {
+    shouldYield: _ignoredYield,
+    limit: _ignoredLimit,
+    reconcileSinceMs: _ignoredReconcile,
+    afterBatch: _ignoredAfterBatch,
+    ...childArgs
+  } = context.args;
+  return drainScopedPasses(
+    {
+      ...context,
+      args: childArgs,
+      consumers: foreground,
+      state: {
+        eventIds: new Set(scoped.eventIds),
+        eventTypes:
+          scoped.eventTypes === undefined
+            ? undefined
+            : new Set(scoped.eventTypes),
+      },
+    },
+    context.args.maxPasses ?? 8
+  );
 }
 
 async function drainPasses(
@@ -281,28 +304,32 @@ async function drainPass(
   context: PassContext,
   isLastPass: boolean
 ): Promise<PassOutcome> {
-  const { args, consumers, state } = context;
-  const capture = capturedPass(
-    context,
-    state.eventTypes === undefined
-      ? consumers
-      : consumersForEvents(consumers, state.eventTypes),
-    state.eventIds === undefined ? undefined : [...state.eventIds]
-  );
-  const result = await drainOutbox(capture.deps);
-  const captured = capturedOutboxScope(
-    capture.committed.map((part) => part.getCapture()),
-    args.clock.now()
-  );
-  for (const id of captured.eventIds) state.eventIds?.add(id);
-  state.eventTypes = extendEventTypes(state.eventTypes, captured.eventTypes);
-  if (result.processed === 0 || isLastPass)
-    return { processed: result.processed, more: false };
-  const eventWrites = capture.attempted.some((part) =>
-    part.getCapture().tables.includes('outbox_events')
-  );
-  const more = eventWrites || (await hasDueOutboxWork(capture.deps));
-  return { processed: result.processed, more };
+  if (context.state.eventIds !== undefined) {
+    const outcome = await runSinglePass(
+      context,
+      isLastPass,
+      context.scheduleAfterCommit
+    );
+    return { processed: outcome.processed, more: outcome.more };
+  }
+  const passPostCommits: Promise<void>[] = [];
+  const schedulePassAfterCommit = (run: () => Promise<void>): void => {
+    passPostCommits.push(run());
+  };
+  let outcome: SinglePassResult;
+  let processed = 0;
+  try {
+    outcome = await runSinglePass(context, isLastPass, schedulePassAfterCommit);
+    processed =
+      outcome.processed +
+      (await drainCapturedForegroundChildren(
+        context,
+        outcome.committedCaptures
+      ));
+  } finally {
+    if (passPostCommits.length > 0) await Promise.all(passPostCommits);
+  }
+  return { processed, more: outcome.more };
 }
 
 function drainServiceTargets(args: DrainAndNotifyArgs): OutboxServiceTargets {
@@ -316,7 +343,7 @@ function withComposedTopicMap(
   args: DrainAndNotifyArgs,
   consumers: OutboxConsumerRegistry
 ): DrainAndNotifyArgs {
-  const topicMap = args.topicMap ?? topicMaps.get(consumers);
+  const topicMap = args.topicMap ?? topicMapForRegistry(consumers);
   return topicMap === undefined ? args : { ...args, topicMap };
 }
 
@@ -415,7 +442,8 @@ function optionalDrainBounds(
 function capturedPass(
   context: PassContext,
   registry: OutboxConsumerRegistry,
-  eventIds: readonly string[] | undefined
+  eventIds: readonly string[] | undefined,
+  scheduleAfterCommit: (run: () => Promise<void>) => void
 ) {
   const { args, targets, reportReadyAge } = context;
   const tracker: PassTracker = {
@@ -440,6 +468,7 @@ function capturedPass(
     observeClaimed: targets.claimed,
     ...(args.shouldYield ? { shouldYield: args.shouldYield } : {}),
     afterDelivery: afterDeliveryFor(context, registry, tracker),
+    scheduleAfterCommit,
     observeDelivery: observeDeliveryFor(tracker),
     ...optionalDrainBounds(args, eventIds),
     wrapConsumerTx: wrapConsumerTxFor(args, tracker),
@@ -467,7 +496,7 @@ async function notifyCommittedPass(
   }
 ): Promise<void> {
   const plan = await outboxNotificationPlan({
-    topicMap: args.topicMap ?? topicMaps.get(consumers),
+    topicMap: args.topicMap ?? topicMapForRegistry(consumers),
     captures: captures.map((capture) => capture.getCapture()),
     notifyUserIds,
     db: args.db,

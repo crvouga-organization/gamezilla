@@ -126,10 +126,9 @@ export function createMultiplayerNoticesConsumer(rules: TurnGames) {
       );
       const gameType = rules.forPosition(game.fen).id;
       const text = rules.capability(gameType, 'matchmaking')?.notice;
-      const notified: string[] = [];
-      for (const person of people) {
-        if ((cards.get(person.userId) ?? null) === null) continue;
-        const reconcile = {
+      const reconciles = people
+        .filter((person) => (cards.get(person.userId) ?? null) !== null)
+        .map((person) => ({
           tx,
           notifications,
           game,
@@ -137,11 +136,17 @@ export function createMultiplayerNoticesConsumer(rules: TurnGames) {
           opponent: opponentFromCards(cards, person.opponentId),
           gameType,
           text,
-        };
-        const turnChanged = await reconcileTurnNotice(reconcile);
-        const resultChanged = await reconcileResultNotice(reconcile);
-        if (turnChanged || resultChanged) notified.push(person.userId);
-      }
+        }));
+      const outcomes = await Promise.all(
+        reconciles.map(async (reconcile) => {
+          const [turnChanged, resultChanged] = await Promise.all([
+            reconcileTurnNotice(reconcile),
+            reconcileResultNotice(reconcile),
+          ]);
+          return turnChanged || resultChanged ? reconcile.person.userId : null;
+        })
+      );
+      const notified = outcomes.filter((id): id is string => id !== null);
       return notified.length === 0 ? undefined : { notifyUserIds: notified };
     },
   });

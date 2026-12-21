@@ -232,6 +232,7 @@ export function registerPrivacyConsumers(
     registry.register(exportPreparationConsumer(contributions, rooms, judged));
   registry.register({
     id: 'profile-erase-account',
+    delivery: 'background',
     on: eraseAccount,
     handler: (ctx, payload) =>
       eraseAccountData(ctx, payload.accountId, {
