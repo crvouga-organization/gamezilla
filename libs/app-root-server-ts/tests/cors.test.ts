@@ -88,6 +88,36 @@ async function answersOptionsWith204(): Promise<void> {
   expect(allowed).toContain('x-sync-protocol');
 }
 
+async function preflightWarmsAllSyncHeaders(): Promise<void> {
+  const init = {
+    method: 'OPTIONS',
+    headers: {
+      origin: 'https://www.example.app',
+      'Access-Control-Request-Method': 'OPTIONS',
+      'Access-Control-Request-Headers':
+        'content-type,x-anon-id,x-sync-protocol,x-custom-probe',
+    },
+  };
+  const res = preflightResponse(
+    new Request('http://harness.local/api/query', init)
+  );
+  expect(res.status).toBe(204);
+  const allowed = (res.headers.get('Access-Control-Allow-Headers') ?? '')
+    .split(',')
+    .map((header) => header.trim().toLowerCase());
+  expect(allowed).toEqual(
+    expect.arrayContaining([
+      'authorization',
+      'content-type',
+      'traceparent',
+      'x-anon-id',
+      'x-sync-protocol',
+      'x-custom-probe',
+    ])
+  );
+  expect(new Set(allowed).size).toBe(allowed.length);
+}
+
 async function letsBrowsersReuseThePreflight(): Promise<void> {
   const init = {
     method: 'OPTIONS',
@@ -157,6 +187,10 @@ describe('apiCors', () => {
     reflectsOriginOnRawResponse
   );
   test('answers OPTIONS with 204 and CORS headers', answersOptionsWith204);
+  test(
+    'preflight pre-allows Authorization and traceparent alongside guest sync headers',
+    preflightWarmsAllSyncHeaders
+  );
   test(
     'lets browsers reuse a preflight instead of repeating it per load',
     letsBrowsersReuseThePreflight

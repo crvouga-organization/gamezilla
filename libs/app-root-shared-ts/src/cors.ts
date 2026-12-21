@@ -16,6 +16,22 @@ const STANDARD_ALLOW_HEADERS = [
 const DEFAULT_ALLOW_HEADERS = STANDARD_ALLOW_HEADERS.join(', ');
 const PREFLIGHT_MAX_AGE_SECONDS = 86_400;
 
+function mergeAllowedHeaders(requestHeaders: string): string {
+  const seen = new Set<string>();
+  const merged: string[] = [];
+  const push = (name: string): void => {
+    const trimmed = name.trim();
+    if (trimmed.length === 0) return;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    merged.push(trimmed);
+  };
+  for (const name of STANDARD_ALLOW_HEADERS) push(name);
+  for (const name of requestHeaders.split(',')) push(name);
+  return merged.join(', ');
+}
+
 export const MOBILE_APP_ORIGINS = [
   'capacitor://localhost',
   'https://localhost',
@@ -141,22 +157,6 @@ function writeCorsHeaders(
   headers.set('Access-Control-Expose-Headers', EXPOSE_HEADERS);
 }
 
-function mergedAllowHeaders(requestHeaders: string | null | undefined): string {
-  const requested = requestHeaders?.trim() ?? '';
-  if (requested.length === 0) return DEFAULT_ALLOW_HEADERS;
-  const out: string[] = [...STANDARD_ALLOW_HEADERS];
-  const seen = new Set(out.map((header) => header.toLowerCase()));
-  for (const part of requested.split(',')) {
-    const header = part.trim();
-    if (header.length === 0) continue;
-    const lower = header.toLowerCase();
-    if (seen.has(lower)) continue;
-    seen.add(lower);
-    out.push(header);
-  }
-  return out.join(', ');
-}
-
 export function buildPreflightResponse(
   origin: string | null | undefined,
   requestHeaders: string | null | undefined,
@@ -171,9 +171,11 @@ export function buildPreflightResponse(
   headers.set('Access-Control-Allow-Methods', ALLOW_METHODS);
   headers.set('Access-Control-Max-Age', String(PREFLIGHT_MAX_AGE_SECONDS));
   const requested = requestHeaders?.trim() ?? '';
-  headers.set('Access-Control-Allow-Headers', mergedAllowHeaders(requested));
   if (requested.length > 0) {
+    headers.set('Access-Control-Allow-Headers', mergeAllowedHeaders(requested));
     headers.append('Vary', 'Access-Control-Request-Headers');
+  } else {
+    headers.set('Access-Control-Allow-Headers', DEFAULT_ALLOW_HEADERS);
   }
   return new Response(null, { status: 204, headers });
 }

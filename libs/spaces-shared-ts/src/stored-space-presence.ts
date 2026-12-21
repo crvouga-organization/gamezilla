@@ -1,5 +1,9 @@
 import type { SpacePresenceRole } from '@libs/permissions-shared-ts/permission-catalog';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import {
+  getRequestReadScope,
+  type RequestReadScope,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 
@@ -30,7 +34,7 @@ function hostsSpace(row: SpaceHostRow, actor: SpaceActor): boolean {
   });
 }
 
-type SpacePresenceRow = SpaceHostRow & {
+export type SpacePresenceRow = SpaceHostRow & {
   readonly visibility: string | null;
   readonly listed_id: string | null;
   readonly joined_id: string | null;
@@ -40,11 +44,25 @@ function isSpacePresenceRows(value: unknown): value is SpacePresenceRow[] {
   return Array.isArray(value);
 }
 
+export const spaceMembershipReaders = new WeakMap<
+  RequestReadScope,
+  (
+    spaceId: string,
+    actor: SpaceActor
+  ) => Promise<SpacePresenceRow | undefined | null> | undefined
+>();
+
 export async function readSpaceMembership(
   db: Pick<SqlClient, 'query'>,
   spaceId: string,
   actor: SpaceActor
 ): Promise<SpacePresenceRow | undefined> {
+  const scope = getRequestReadScope(db);
+  const hit = scope && spaceMembershipReaders.get(scope)?.(spaceId, actor);
+  if (hit !== undefined) {
+    const resolved = await hit;
+    if (resolved !== null) return resolved;
+  }
   const rows = await rememberRead(
     db,
     `spaces:membership:${spaceId}:${actor.memberId}`,
