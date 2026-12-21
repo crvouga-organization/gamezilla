@@ -83,6 +83,27 @@ function createTabRouter(
   return { history, Router };
 }
 
+function SettingsStub(): JSX.Element {
+  return <Observation testId="settings">Settings</Observation>;
+}
+
+function renderDeck(
+  options:
+    | { readonly persistent?: boolean; readonly prewarmReady?: () => boolean }
+    | undefined,
+  children: () => JSX.Element
+): JSX.Element {
+  if (!options?.persistent) return children();
+  return (
+    <PersistentTabDeck
+      prewarmReady={options.prewarmReady ?? (() => false)}
+      settings={SettingsStub}
+    >
+      {children()}
+    </PersistentTabDeck>
+  );
+}
+
 function mountKeepAliveTabs(options?: {
   readonly persistent?: boolean;
   readonly compact?: boolean;
@@ -123,18 +144,7 @@ function mountKeepAliveTabs(options?: {
               <Router>
                 {(route) => (
                   <Journey history="local">
-                    {options?.persistent ? (
-                      <PersistentTabDeck
-                        prewarmReady={options.prewarmReady ?? (() => false)}
-                        settings={() => (
-                          <Observation testId="settings">Settings</Observation>
-                        )}
-                      >
-                        {route.children}
-                      </PersistentTabDeck>
-                    ) : (
-                      route.children
-                    )}
+                    {renderDeck(options, () => route.children)}
                   </Journey>
                 )}
               </Router>
