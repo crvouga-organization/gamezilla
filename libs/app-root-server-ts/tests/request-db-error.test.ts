@@ -273,3 +273,109 @@ test('the pubsub health probe answers without opening a database connection', as
   expect(response.status).toBe(204);
   expect(opens).toBe(0);
 });
+
+test('the auth providers route answers without opening a database connection', async () => {
+  let opens = 0;
+  const app = new Hono()
+    .use(
+      '*',
+      createRequestDbMiddleware(new RecordSecretStore({}), {
+        ...createHarnessAdapters({ seed: 1 }),
+        http: {
+          fetch: async () => {
+            throw new Error('unexpected HTTP');
+          },
+        },
+        objectStore: new ObjectStoreImplInMemory(),
+        authServer: {
+          provider: 'idp',
+          verifySessionToken: async () => null,
+          getUser: async () => null,
+          deleteUser: async () => {},
+        },
+        protection: 'standard',
+        skipDatabaseUrlPolicy: true,
+        openSqlClient: async () => {
+          opens += 1;
+          throw new Error('database must not open');
+        },
+        desiredClientConfig: COMPLETE_CONFIG,
+      })
+    )
+    .get('/api/auth/providers', (c) =>
+      c.json({ providers: ['google'], emailLinks: true })
+    );
+
+  const response = await app.request('/api/auth/providers');
+  expect(response.status).toBe(200);
+  expect(opens).toBe(0);
+});
+
+function sessionConfigApp(db: SqlClientImplBunSqlite, statements: string[]) {
+  return new Hono()
+    .use(
+      '*',
+      createRequestDbMiddleware(new RecordSecretStore({}), {
+        ...createHarnessAdapters({ seed: 1 }),
+        http: {
+          fetch: async () => {
+            throw new Error('unexpected HTTP');
+          },
+        },
+        objectStore: new ObjectStoreImplInMemory(),
+        authServer: {
+          provider: 'idp',
+          verifySessionToken: async () => null,
+          getUser: async () => null,
+          deleteUser: async () => {},
+        },
+        protection: 'standard',
+        skipDatabaseUrlPolicy: true,
+        openSqlClient: async () => ({
+          connect: () => db.connect(),
+          disconnect: async () => {},
+          query: (q) => {
+            statements.push(q.sql);
+            return db.query(q);
+          },
+          run: (q) => {
+            statements.push(q.sql);
+            return db.run(q);
+          },
+          transaction: (fn, mode) => {
+            statements.push('transaction');
+            return db.transaction(fn, mode);
+          },
+          prepare: (q) => db.prepare(q),
+        }),
+        desiredClientConfig: COMPLETE_CONFIG,
+      })
+    )
+    .get('/api/auth/session', (c) => c.json({ ok: true }))
+    .post('/api/identity/anon/ensure', (c) => c.json({ ok: true }))
+    .get('/api/pubsub', (c) => c.json({ ok: true }));
+}
+
+test('cold auth and identity requests skip client_config materialization until a config-reading route runs', async () => {
+  const db = SqlClientImplBunSqlite.open(':memory:');
+  await db.connect();
+  try {
+    await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
+    const statements: string[] = [];
+    const app = sessionConfigApp(db, statements);
+
+    expect((await app.request('/api/auth/session')).status).toBe(200);
+    expect(
+      (await app.request('/api/identity/anon/ensure', { method: 'POST' }))
+        .status
+    ).toBe(200);
+    expect(statements).toEqual([]);
+
+    expect((await app.request('/api/pubsub')).status).toBe(200);
+    expect(statements.some((stmt) => stmt.includes('client_config'))).toBe(
+      true
+    );
+  } finally {
+    await db.disconnect();
+  }
+});

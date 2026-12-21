@@ -4,7 +4,9 @@ import {
   requireRequestStore,
 } from '@libs/app-root-shared-ts/request-scope';
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
+import { sessionAccountId } from '@libs/auth-shared-ts/auth-context';
 import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
+import { readAccessConfig } from '@libs/permissions-shared-ts/read-access';
 import { pubsubTopicsForActor } from '@libs/pubsub-server-ts/actor-topics';
 import { serverPubSub } from '@libs/pubsub-server-ts/server-pubsub';
 import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
@@ -53,18 +55,32 @@ export function createPubSubApp(
       return c.body(null, 204);
     })
     .get('/pubsub', async (c) => {
-      const auth = await resolveSessionReplayAuth(sessionRequest(c.req.raw));
-      if (isAuthErrorBody(auth)) return c.json(auth, 401);
+      const store = requireRequestStore();
+      const hub = c.env?.PUBSUB_HUB;
+      const shouldPrefetchConfig =
+        isWebSocketUpgrade(c.req.raw) && hub !== undefined;
+      const prefetchedConfig = shouldPrefetchConfig
+        ? readAccessConfig(store.sqlClient).catch(() => undefined)
+        : undefined;
+      let auth: Awaited<ReturnType<typeof resolveSessionReplayAuth>>;
+      try {
+        auth = await resolveSessionReplayAuth(sessionRequest(c.req.raw));
+      } catch (error) {
+        await prefetchedConfig;
+        throw error;
+      }
+      if (isAuthErrorBody(auth)) {
+        await prefetchedConfig;
+        return c.json(auth, 401);
+      }
       if (!isWebSocketUpgrade(c.req.raw)) {
         return c.json({ error: 'upgrade_required' }, 426);
       }
-      const hub = c.env?.PUBSUB_HUB;
       if (hub === undefined) return c.json({ error: 'unavailable' }, 503);
-      const store = requireRequestStore();
       const featureTopics = await servers.pubsubTopics({
         actorId: auth.actorId,
         deviceId: auth.deviceId,
-        accountId: auth.accountId,
+        accountId: sessionAccountId(auth),
         db: store.sqlClient,
         nowMs: store.clock.now(),
       });
