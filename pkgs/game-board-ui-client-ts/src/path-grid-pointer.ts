@@ -1,9 +1,7 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { PathTone } from '@pkgs/game-ui-client-ts/game-tile/board-art';
 import {
   hexAt,
   hexSegment,
-  type PathTerrain,
   pathGridSegment,
   watchTraceBounds,
 } from './path-grid-board/geometry';
@@ -13,6 +11,8 @@ import {
   EDGE,
   gridPoint,
   isOutsideGrid,
+  type PathGridBoardProps,
+  type PathGridTraceCancellation,
   type GridPoint as Point,
   pathGridClamp,
   pathGridSettle,
@@ -21,69 +21,15 @@ import {
 } from './path-grid-board/pointer-settle';
 import { wrapOvershootTarget } from './path-grid-board/wrap';
 
+export type {
+  PathGridBoardProps,
+  PathGridEndpoint,
+  PathGridLine,
+  PathGridRejection,
+  PathGridTone,
+  PathGridTraceCancellation,
+} from './path-grid-board/pointer-settle';
 export { pathGridClamp, pathGridSegment, pathGridSettle };
-export type PathGridTone = PathTone;
-
-export type PathGridEndpoint = {
-  readonly cell: number;
-  readonly tracing?: boolean | undefined;
-  readonly label: string;
-  readonly tone: PathGridTone;
-  readonly connected: boolean;
-};
-
-export type PathGridLine = {
-  readonly stitch?: number;
-  readonly id: string;
-  readonly cells: readonly number[];
-  readonly tone: PathGridTone;
-  readonly connected: boolean;
-  readonly reserved?: readonly number[];
-  readonly provisional?: boolean | undefined;
-  readonly ghost?: boolean | undefined;
-};
-
-export type PathGridTraceCancellation =
-  | 'interrupted'
-  | 'stationary'
-  | 'pointer-lost';
-
-export type PathGridRejection = {
-  readonly cell: number;
-  readonly count: number;
-};
-
-export type PathGridBoardProps = {
-  readonly onNativeBoard?: ((active: boolean) => void) | undefined;
-  readonly liveStroke?: LiveStroke | undefined;
-  readonly editing?: boolean | undefined;
-  readonly terrain?: PathTerrain | undefined;
-  readonly traceFocus?: ((index: number) => number) | undefined;
-  readonly columns: number;
-  readonly rows: number;
-  readonly label: string;
-  readonly testId: string;
-  readonly endpoints: readonly PathGridEndpoint[];
-  readonly lines: readonly PathGridLine[];
-  readonly cellLabel: (index: number) => string;
-  /** The endpoint chosen for editing; marked independently of pair color and focus. */
-  readonly selectedCell?: number | undefined;
-  readonly rejected?: PathGridRejection | undefined;
-  readonly disabled?: boolean | undefined;
-  readonly describedBy?: string | undefined;
-  readonly traceHint?: string;
-  readonly onActivate?: ((index: number) => void) | undefined;
-  readonly onNavigate?: ((index: number) => void) | undefined;
-  readonly onCellKey?: ((key: string, index: number) => boolean) | undefined;
-  readonly onTraceStart?: ((index: number) => void) | undefined;
-  readonly onTraceMove?:
-    | ((index: number, outside?: boolean) => void)
-    | undefined;
-  readonly onTraceEnd?: (() => void) | undefined;
-  readonly onTraceCancel?:
-    | ((reason: PathGridTraceCancellation) => void)
-    | undefined;
-};
 
 const PATH_TAP_SLOP = 8;
 
@@ -206,6 +152,7 @@ type MutablePoint = { x: number; y: number };
 type PathGridSession = {
   box: DOMRect | undefined;
   capturedBy: Element | undefined;
+  stroke: LiveStroke | undefined;
   active: number | null;
   previous: MutablePoint | null;
   origin: Point | null;
@@ -235,6 +182,9 @@ function cancelTrace(
   const pointer = session.active;
   session.active = null;
   session.stopListening();
+  if (session.stroke)
+    session.stroke.pointerX = session.stroke.pointerY = undefined;
+  session.stroke = undefined;
   releasePointer(session.capturedBy, pointer);
   session.capturedBy = undefined;
   props.onTraceCancel?.(reason);
@@ -297,9 +247,15 @@ function emitTraceCells(
   cells: readonly number[],
   outside: boolean
 ): void {
+  if (cells.length === 0) return;
+  const last = cells[cells.length - 1];
+  if (last !== undefined) ctx.session.lastCell = last;
+  ctx.session.traced = true;
+  if (ctx.props.onTraceSegment) {
+    ctx.props.onTraceSegment(cells, outside);
+    return;
+  }
   for (const cell of cells) {
-    ctx.session.lastCell = cell;
-    ctx.session.traced = true;
     ctx.props.onTraceMove?.(cell, outside);
   }
 }
@@ -317,6 +273,10 @@ function traceHexSample(
   const from = { x: previous.x, y: previous.y };
   previous.x = next.x;
   previous.y = next.y;
+  if (session.stroke) {
+    session.stroke.pointerX = next.x;
+    session.stroke.pointerY = next.y;
+  }
   emitTraceCells(ctx, hexSegment(props, from, next, session.lastCell), outside);
 }
 
@@ -341,6 +301,10 @@ function traceSquareSample(
     clamp(rawY, 0, props.rows - EDGE),
     margin
   );
+  if (session.stroke) {
+    session.stroke.pointerX = nextX;
+    session.stroke.pointerY = nextY;
+  }
   const crossed =
     Math.floor(previous.x) !== Math.floor(nextX) ||
     Math.floor(previous.y) !== Math.floor(nextY);
@@ -468,6 +432,11 @@ function beginTrace(ctx: PointerContext, event: PointerEvent): void {
   session.raw = false;
   session.traced = false;
   session.wrappedOut = false;
+  session.stroke = props.liveStroke;
+  if (session.stroke) {
+    session.stroke.pointerX = start.x;
+    session.stroke.pointerY = start.y;
+  }
   session.stopListening = listenDuringTrace(ctx, event);
   captureTrace(ctx, event);
   if (event.pointerType === 'touch')
@@ -491,6 +460,9 @@ function endTrace(ctx: PointerContext, event: PointerEvent): void {
   releasePointer(session.capturedBy, pointer);
   session.capturedBy = undefined;
   if (props.disabled !== true) props.onTraceEnd?.();
+  if (session.stroke)
+    session.stroke.pointerX = session.stroke.pointerY = undefined;
+  session.stroke = undefined;
 }
 
 export function createPathGridPointer(
@@ -504,6 +476,7 @@ export function createPathGridPointer(
       active: null,
       box: undefined,
       capturedBy: undefined,
+      stroke: undefined,
       origin: null,
       previous: null,
       raw: false,
