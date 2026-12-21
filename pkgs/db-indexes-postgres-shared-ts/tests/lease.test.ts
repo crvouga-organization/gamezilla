@@ -59,8 +59,6 @@ test('failed schema setup retries once on demand, then atomic renewals fence exp
 
 function leaseCatalog(text: string) {
   const table_name = 'db_indexes_reconcile_lease';
-  if (text.includes('FROM pg_constraint'))
-    return [{ table_name, column_name: 'id' }];
   if (!text.includes('FROM pg_attribute')) return [];
   return Object.entries({
     id: 'text',
@@ -74,7 +72,8 @@ function leaseCatalog(text: string) {
     column_name,
     udt_name,
     data_type: udt_name,
-    is_nullable: column_name === 'id' ? 'NO' : 'YES',
+    is_nullable: column_name !== 'id',
+    is_primary_key: column_name === 'id',
     column_default: null,
   }));
 }

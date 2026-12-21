@@ -174,7 +174,9 @@ async function verifyRestored(dataDir: string, digest: string) {
   expect(statements.filter((s) => /FROM pg_attribute\b/i.test(s))).toHaveLength(
     1
   );
-  expect(statements.filter((s) => /information_schema/i.test(s))).toEqual([]);
+  expect(
+    statements.filter((s) => /\b(information_schema|pg_indexes)\b/i.test(s))
+  ).toEqual([]);
   expect(
     statements.filter((s) => /^(ALTER|DROP|INSERT|UPDATE|DELETE)\b/i.test(s))
   ).toEqual([]);

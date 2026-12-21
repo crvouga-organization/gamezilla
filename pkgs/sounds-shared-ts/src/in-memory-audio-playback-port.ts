@@ -42,6 +42,7 @@ function createMemoryPlayer(source: unknown, played: unknown[]): MemPlayer {
   const listeners = new Set<(s: AudioPlayerStatus) => void>();
   const player: MemPlayer = {
     volume: 1,
+    playbackRate: 1,
     __source: source,
     __status: status,
     __listeners: listeners,
