@@ -94,7 +94,7 @@ async function exportAcknowledged(
   pending: PendingTelemetryEvent,
   observedAtMs: number
 ): Promise<void> {
-  const acknowledged = Promise.withResolvers<void>();
+  const acknowledged = Promise.withResolvers<undefined>();
   const provider = new LoggerProvider({
     resource: resourceFromAttributes(
       allowlistedAttributes(input.resourceAttributes)
@@ -106,7 +106,7 @@ async function exportAcknowledged(
             try {
               input.exporter.export(records, (result) => {
                 done(result);
-                if (result.code === 0) acknowledged.resolve();
+                if (result.code === 0) acknowledged.resolve(undefined);
                 else acknowledged.reject(new Error('Telemetry export failed'));
               });
             } catch {

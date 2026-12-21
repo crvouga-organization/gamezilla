@@ -53,6 +53,26 @@ async function readGame(db: SqlClient) {
   return rows[0];
 }
 
+function deviceControlRooms(
+  actorId: string,
+  reads: string[],
+  getControl: () => SpaceDeviceControl
+): RoomServicePort {
+  return {
+    read: (topic) =>
+      new Promise((resolve) => {
+        reads.push(topic);
+        resolve(SpaceDeviceControlAttr.controls({ [actorId]: getControl() }));
+      }),
+    send: () => Promise.resolve({ ok: true, state: {} }),
+    hasAuthority: () => Promise.resolve(false),
+    setAvailability: () => Promise.resolve(),
+    disconnect: () => Promise.resolve(),
+    sendAndDisconnect: () => Promise.resolve({ ok: true, state: {} }),
+    eraseIdentity: () => Promise.resolve(),
+  };
+}
+
 export async function deviceControlFixture() {
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
@@ -69,18 +89,7 @@ export async function deviceControlFixture() {
   const identity = mutationEnvFor('free account', CASE_NOW_MS);
   let control: SpaceDeviceControl = OLD_CONTROL;
   const reads: string[] = [];
-  const rooms: RoomServicePort = {
-    read: async (topic) => {
-      reads.push(topic);
-      return SpaceDeviceControlAttr.controls({ [identity.actorId]: control });
-    },
-    send: () => Promise.resolve({ ok: true, state: {} }),
-    hasAuthority: () => Promise.resolve(false),
-    setAvailability: async () => Promise.resolve(),
-    disconnect: async () => Promise.resolve(),
-    sendAndDisconnect: () => Promise.resolve({ ok: true, state: {} }),
-    eraseIdentity: async () => Promise.resolve(),
-  };
+  const rooms = deviceControlRooms(identity.actorId, reads, () => control);
   const env = { ...identity, turnGames: MULTISEAT_GAMES, rooms };
   await reconcileOutbox(db);
   await db.run(sql`INSERT INTO spaces (id, host_id, host_member_id)

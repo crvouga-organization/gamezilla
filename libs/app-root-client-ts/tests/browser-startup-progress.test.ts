@@ -28,8 +28,8 @@ function startup(): readonly string[] {
 // regression: client-startup-pending-stage-missing
 test('a stalled startup stage stays visible before completion and concurrent waits settle independently', async () => {
   installBrowserObsHelper();
-  const first = Promise.withResolvers<void>();
-  const second = Promise.withResolvers<void>();
+  const first = Promise.withResolvers<undefined>();
+  const second = Promise.withResolvers<undefined>();
   const firstWait = traceBrowserStartup(
     'client.boot.lease',
     () => first.promise
@@ -42,15 +42,15 @@ test('a stalled startup stage stays visible before completion and concurrent wai
     expect(startup().filter((stage) => stage === 'client.boot.lease')).toEqual([
       'client.boot.lease',
     ]);
-    first.resolve();
+    first.resolve(undefined);
     await firstWait;
     expect(startup()).toContain('client.boot.lease');
     second.reject(new Error('lease failed'));
     await expect(secondWait).rejects.toThrow('lease failed');
     expect(startup()).not.toContain('client.boot.lease');
   } finally {
-    first.resolve();
-    second.resolve();
+    first.resolve(undefined);
+    second.resolve(undefined);
     await Promise.allSettled([firstWait, secondWait]);
   }
 });

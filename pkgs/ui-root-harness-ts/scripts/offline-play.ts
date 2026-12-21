@@ -71,7 +71,7 @@ const address = server.address();
 if (address === null || typeof address === 'string') {
   throw new Error('offline play server must bind to a TCP address');
 }
-const base = 'http://127.0.0.1:' + address.port;
+const base = `http://127.0.0.1:${address.port}`;
 const viewport = { width: 420, height: 860 };
 async function verifyDisconnected(page: Page) {
   const probeReached = await page.evaluate(async () =>

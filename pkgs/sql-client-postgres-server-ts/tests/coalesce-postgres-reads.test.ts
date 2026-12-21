@@ -93,29 +93,40 @@ test('passes small concurrent waves (<= lanes) straight through without wrapping
   ]);
 });
 
+const HYDRATED_ROW = {
+  id: 'u1',
+  created_at: '2026-12-18T12:34:56.789+00:00',
+  __pub_published_at: '2026-12-18T10:00:00+00:00',
+  watched_until: '2026-12-18T13:00:00+00:00',
+  note: '2026-12-18T12:34:56.789+00:00',
+  iso_text: '2026-12-18T12:34:56.789Z',
+  deleted_at: null,
+};
+
+function createRecordingLaneClient(
+  seen: string[],
+  directId = 'direct'
+): PostgresSqlClient {
+  return createMockPgClient((text) => {
+    seen.push(text);
+    const count = (text.match(/AS _r\d+/g) ?? []).length;
+    if (count === 0) return Promise.resolve([{ id: directId }]);
+    const row: Record<string, unknown> = {};
+    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
+    return Promise.resolve([row]);
+  });
+}
+
 test('coalesces a large wave across lanes into one combined statement per lane and hydrates timestamps', async () => {
   const seen: { text: string; values: readonly unknown[] }[] = [];
-  const rawClient = createMockPgClient(async (text, values) => {
+  const rawClient = createMockPgClient((text, values) => {
     seen.push({ text, values });
     const count = (text.match(/AS _r\d+/g) ?? []).length;
     const row: Record<string, unknown> = {};
     for (let i = 0; i < count; i += 1) {
-      row[`_r${String(i)}`] =
-        i === 0
-          ? [
-              {
-                id: 'u1',
-                created_at: '2026-12-18T12:34:56.789+00:00',
-                __pub_published_at: '2026-12-18T10:00:00+00:00',
-                watched_until: '2026-12-18T13:00:00+00:00',
-                note: '2026-12-18T12:34:56.789+00:00',
-                iso_text: '2026-12-18T12:34:56.789Z',
-                deleted_at: null,
-              },
-            ]
-          : null;
+      row[`_r${String(i)}`] = i === 0 ? [HYDRATED_ROW] : null;
     }
-    return [row];
+    return Promise.resolve([row]);
   });
   const db = withPostgresReadBatching(rawClient, {
     lanes: 5,
@@ -203,20 +214,7 @@ test('rejects writes, locking reads, and commented SQL from coalescing and prese
 
 test('coalesces reads separated by authorize and prepareQuery microtask hops into one wave', async () => {
   const seen: string[] = [];
-  const rawClient = createMockPgClient(
-    (text) =>
-      new Promise((resolve) => {
-        seen.push(text);
-        const count = (text.match(/AS _r\d+/g) ?? []).length;
-        if (count === 0) {
-          resolve([{ id: 'direct' }]);
-          return;
-        }
-        const row: Record<string, unknown> = {};
-        for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
-        resolve([row]);
-      })
-  );
+  const rawClient = createRecordingLaneClient(seen);
   const db = withPostgresReadBatching(rawClient, { lanes: 5 });
 
   const authorizeReads = [
@@ -323,20 +321,7 @@ test('write barrier flushes queued reads synchronously before executing run with
 
 test('keeps deeper resolved-promise microtask chains inside the same 5-lane wave', async () => {
   const seen: string[] = [];
-  const rawClient = createMockPgClient(
-    (text) =>
-      new Promise((resolve) => {
-        seen.push(text);
-        const count = (text.match(/AS _r\d+/g) ?? []).length;
-        if (count === 0) {
-          resolve([{ id: 'direct' }]);
-          return;
-        }
-        const row: Record<string, unknown> = {};
-        for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
-        resolve([row]);
-      })
-  );
+  const rawClient = createRecordingLaneClient(seen);
   const db = withPostgresReadBatching(rawClient, { lanes: 5 });
 
   async function afterTicks(ticks: number): Promise<void> {
@@ -379,20 +364,7 @@ test('keeps deeper resolved-promise microtask chains inside the same 5-lane wave
 
 test('dispatches large bulk-parameter queries directly instead of wrapping them into jsonb_agg statements', async () => {
   const seen: string[] = [];
-  const rawClient = createMockPgClient(
-    (text) =>
-      new Promise((resolve) => {
-        seen.push(text);
-        const count = (text.match(/AS _r\d+/g) ?? []).length;
-        if (count === 0) {
-          resolve([{ id: 'bulk' }]);
-          return;
-        }
-        const row: Record<string, unknown> = {};
-        for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
-        resolve([row]);
-      })
-  );
+  const rawClient = createRecordingLaneClient(seen, 'bulk');
   const db = withPostgresReadBatching(rawClient, { lanes: 1 });
   const ids = Array.from({ length: 80 }, (_, i) => `rev-${String(i)}`);
   const manyValues = sql<{
@@ -418,14 +390,7 @@ test('dispatches large bulk-parameter queries directly instead of wrapping them 
 
 test('spreads heavy CTE and window queries across separate lanes instead of stacking them on lane 0', async () => {
   const seen: string[] = [];
-  const rawClient = createMockPgClient(async (text) => {
-    seen.push(text);
-    const count = (text.match(/AS _r\d+/g) ?? []).length;
-    if (count === 0) return [{ id: 'direct' }];
-    const row: Record<string, unknown> = {};
-    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
-    return [row];
-  });
+  const rawClient = createRecordingLaneClient(seen);
   const db = withPostgresReadBatching(rawClient, { lanes: 5 });
 
   const heavyA = sql<{ id: number }>`
@@ -480,14 +445,7 @@ test('spreads heavy CTE and window queries across separate lanes instead of stac
 
 test('balances heavy CTE reads across lanes and splits oversized heavy waves to bound single-statement weight', async () => {
   const seen: string[] = [];
-  const rawClient = createMockPgClient(async (text) => {
-    seen.push(text);
-    const count = (text.match(/AS _r\d+/g) ?? []).length;
-    if (count === 0) return [{ id: 'single' }];
-    const row: Record<string, unknown> = {};
-    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
-    return [row];
-  });
+  const rawClient = createRecordingLaneClient(seen, 'single');
 
   const makeHeavyCte = (tag: string) => {
     const pad = Array.from(

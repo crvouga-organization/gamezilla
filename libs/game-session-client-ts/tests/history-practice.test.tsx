@@ -149,7 +149,7 @@ async function start() {
 
 test('a held practice save blocks return until the due list can read the new schedule', async () => {
   const { kv, load } = await mount();
-  const held = Promise.withResolvers<void>();
+  const held = Promise.withResolvers<undefined>();
   const tx = kv.tx.bind(kv);
   kv.tx = async (run) => {
     await held.promise;
@@ -169,7 +169,7 @@ test('a held practice save blocks return until the due list can read the new sch
     expect(screen.queryByTestId('companion-rehearse-solution')).not.toBeNull();
     expect(screen.queryByTestId('history-practice-start')).toBeNull();
   } finally {
-    held.resolve();
+    held.resolve(undefined);
   }
   await waitFor(() => {
     flush();

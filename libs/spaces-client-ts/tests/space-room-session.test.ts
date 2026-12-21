@@ -183,7 +183,7 @@ test('opening a space whose lobby connection dropped waits until the room answer
 
 test('a room that finishes opening after switching spaces cannot replace the current room', async () => {
   const [identity, setIdentity] = createSignal(session);
-  const delayed = Promise.withResolvers<void>();
+  const delayed = Promise.withResolvers<undefined>();
   const late = await openSpaceRoom('friday');
   const destroyed = spyOn(late, 'close');
   const next = await openSpaceRoom('saturday');
@@ -206,7 +206,7 @@ test('a room that finishes opening after switching spaces cannot replace the cur
     setIdentity({ ...session, spaceId: 'saturday' });
     flush();
     await waitFor(() => expect(connection.room()).toBe(next));
-    delayed.resolve();
+    delayed.resolve(undefined);
     await waitFor(() => expect(destroyed).toHaveBeenCalledTimes(1));
     expect(connection.room()).toBe(next);
     expect(connection.roomIsCurrent(late)).toBe(false);

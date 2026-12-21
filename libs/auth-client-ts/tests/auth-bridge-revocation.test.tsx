@@ -129,9 +129,12 @@ function hydratedPort(args: {
       session: {
         getSnapshot: () => state,
         subscribe: () => () => undefined,
-        refresh: async () => {
-          args.onSessionRefresh();
-        },
+        refresh: () =>
+          new Promise<void>((resolve) => {
+            args.onSessionRefresh();
+
+            resolve();
+          }),
       },
     }),
     getFreshToken: () => Promise.resolve('tok-1'),
@@ -197,12 +200,15 @@ async function mountRevocationApp(args?: {
 
   let refreshPosts = 0;
   let sessionRevalidates = 0;
-  const fetchFn: HttpFetch = async () => {
-    refreshPosts += 1;
-    return new Response(JSON.stringify({ accountId: 'acc-1' }), {
-      headers: { 'content-type': 'application/json' },
+  const fetchFn: HttpFetch = () =>
+    new Promise((resolve) => {
+      refreshPosts += 1;
+      resolve(
+        new Response(JSON.stringify({ accountId: 'acc-1' }), {
+          headers: { 'content-type': 'application/json' },
+        })
+      );
     });
-  };
   const port = hydratedPort({
     expiresAt: new Date(farExpiry),
     onSessionRefresh: () => {

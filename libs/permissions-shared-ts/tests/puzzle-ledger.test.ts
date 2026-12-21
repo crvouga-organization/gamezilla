@@ -95,10 +95,11 @@ test('serverEnforcementLayer evaluates allowed, refused, reason-mapped, and unma
   const guest = { [DMN_INPUT.who]: 'guest' };
   const member = { [DMN_INPUT.who]: 'Plus member' };
   const byWho: Readonly<Record<string, ServerOperation>> = {
-    guest: async () => {
-      throw new OperationRefused('blocked');
-    },
-    'Plus member': async () => {},
+    guest: () =>
+      new Promise<never>(() => {
+        throw new OperationRefused('blocked');
+      }),
+    'Plus member': () => Promise.resolve(),
   };
   const plain = serverEnforcementLayer({
     tables: TABLES,
@@ -113,13 +114,15 @@ test('serverEnforcementLayer evaluates allowed, refused, reason-mapped, and unma
   expect(() => plain.decide({}, CTX)).toThrow('no server operation');
 
   const byMode: Readonly<Record<string, ServerOperation>> = {
-    ok: async () => {},
-    mutation: async () => {
-      throw new MutationError('requires_account', 'need account');
-    },
-    unauth: async () => {
-      throw new UnauthorizedError('guest');
-    },
+    ok: () => Promise.resolve(),
+    mutation: () =>
+      new Promise<never>(() => {
+        throw new MutationError('requires_account', 'need account');
+      }),
+    unauth: () =>
+      new Promise<never>(() => {
+        throw new UnauthorizedError('guest');
+      }),
   };
   const reasoned = serverEnforcementLayer({
     tables: TABLES,
@@ -158,9 +161,7 @@ test('serverEnforcementLayer detects side effects on refusal and rethrows unexpe
 
   const crash = serverEnforcementLayer({
     tables: TABLES,
-    operationFor: () => async () => {
-      throw new Error('unexpected boom');
-    },
+    operationFor: () => () => Promise.reject(new Error('unexpected boom')),
   });
   await expect(crash.decide({ [DMN_INPUT.who]: 'guest' }, CTX)).rejects.toThrow(
     'unexpected boom'
@@ -171,20 +172,20 @@ test('replay, scope, authorize, route, query, and composite server operations ex
   const sampleMutation: Mutation<{ readonly label: string }> = {
     name: 'ensureDevice',
     args: z.object({ label: z.string() }),
-    run: async () => {},
+    run: () => Promise.resolve(),
   };
   const member = { [DMN_INPUT.who]: 'Plus member' };
   const guest = { [DMN_INPUT.who]: 'guest' };
   const byKind: Readonly<Record<string, ServerOperation>> = {
     'replay-ok': replayOperation(sampleMutation, () => ({ label: 'ok' })),
     'replay-bad': replayOperation(sampleMutation, () => ({ label: 42 })),
-    scope: checkMutationScope('ensureDevice', async () => {}),
+    scope: checkMutationScope('ensureDevice', () => Promise.resolve()),
     auth: authorizeOperation('openBillingPortal'),
     route: routeGuardOperation(PERMISSION.billingManage),
     query: queryGuardOperation(PERMISSION.billingManage),
-    'scope-err': checkMutationScope('ensureDevice', async () => {
-      throw new Error('non-mutation failure');
-    }),
+    'scope-err': checkMutationScope('ensureDevice', () =>
+      Promise.reject(new Error('non-mutation failure'))
+    ),
   };
   const ops = serverEnforcementLayer({
     tables: TABLES,
@@ -221,13 +222,11 @@ test('replay, scope, authorize, route, query, and composite server operations ex
 });
 
 test('allOperations requires unanimous allow or refusal and rethrows unexpected errors', async () => {
-  const okOp = async () => {};
+  const okOp = () => Promise.resolve();
   const denyOp = async () => {
     throw new OperationRefused('no');
   };
-  const boomOp = async () => {
-    throw new Error('boom');
-  };
+  const boomOp = () => Promise.reject(new Error('boom'));
   const byMode: Readonly<Record<string, ServerOperation>> = {
     'all-ok': allOperations([okOp, okOp]),
     'all-deny': allOperations([denyOp, denyOp]),

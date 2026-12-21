@@ -134,8 +134,8 @@ test('parseParamsSync returns parsed value and throws InvalidQueryParams on asyn
     '~standard': {
       version: 1,
       vendor: 'test',
-      async validate(value) {
-        return { value };
+      validate(value) {
+        return Promise.resolve({ value });
       },
     },
   };

@@ -26,8 +26,8 @@ function owner(pool: ReturnType<typeof session>['pool']) {
 }
 
 test('one lease drains both independent reads and excludes other writers until its rollback', async () => {
-  const first = Promise.withResolvers<void>();
-  const second = Promise.withResolvers<void>();
+  const first = Promise.withResolvers<undefined>();
+  const second = Promise.withResolvers<undefined>();
   using f = session({
     onQuery: async (text) => {
       if (text === 'SELECT 1') await first.promise;
@@ -40,10 +40,10 @@ test('one lease drains both independent reads and excludes other writers until i
   const lease = gate.acquire();
   const later = db.run(sql`INSERT INTO balances VALUES (${9},${175})`);
   const another = gate.acquire();
-  second.resolve();
+  second.resolve(undefined);
   await b;
   expect(f.calls).toEqual(['SELECT 1', 'SELECT 2']);
-  first.resolve();
+  first.resolve(undefined);
   await a;
   const release = await lease;
   await f.pool.query('BEGIN');

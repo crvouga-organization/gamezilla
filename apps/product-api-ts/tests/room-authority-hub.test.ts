@@ -102,9 +102,9 @@ function createColdRoomState(
   pending: Promise<unknown>[] = []
 ): DurableObjectInstanceState {
   const storage: DurableObjectInstanceState['storage'] = {
-    get: async () => undefined,
-    put: async () => undefined,
-    delete: async () => false,
+    get: () => Promise.resolve(undefined),
+    put: () => Promise.resolve(undefined),
+    delete: () => Promise.resolve(false),
     list: async () => new Map(),
     transaction: async (fn) => fn(storage),
   };
@@ -156,10 +156,11 @@ describe('PubSubHub room authority index', () => {
 test('LazyRoomServerDurableObject answers authority probes without loading room-boot when empty or hibernated', async () => {
   let loads = 0;
   const LazyRoom = createLazyRoomServerDurableObject<Record<string, never>>(
-    async () => {
-      loads += 1;
-      throw new Error('should not load room-boot on cold authority probe');
-    },
+    () =>
+      new Promise<never>(() => {
+        loads += 1;
+        throw new Error('should not load room-boot on cold authority probe');
+      }),
     {
       hasAuthorityGrants: (moduleName, grants) =>
         moduleName === 'space'
@@ -209,10 +210,11 @@ test('LazyRoomServerDurableObject marks authority offline in PubSubHub on cold h
   const LazyRoom = createLazyRoomServerDurableObject<{
     readonly PUBSUB_HUB: typeof hub;
   }>(
-    async () => {
-      loads += 1;
-      throw new Error('should not load room-boot on cold webSocketClose');
-    },
+    () =>
+      new Promise<never>(() => {
+        loads += 1;
+        throw new Error('should not load room-boot on cold webSocketClose');
+      }),
     {
       hasAuthorityGrants: (moduleName, grants) =>
         moduleName === 'space'

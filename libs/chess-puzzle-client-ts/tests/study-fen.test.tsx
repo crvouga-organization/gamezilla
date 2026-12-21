@@ -154,7 +154,7 @@ test('a rejected FEN keeps the paste, selected move, saved game and PGN draft in
 });
 
 test('a late clipboard result cannot confirm a different board position', async () => {
-  const pending = Promise.withResolvers<void>();
+  const pending = Promise.withResolvers<undefined>();
   const writes: string[] = [];
   const { view, click, field } = await workspace(async (fen) => {
     writes.push(fen);
@@ -165,7 +165,7 @@ test('a late clipboard result cannot confirm a different board position', async 
     click('3. e4');
     click('Copy FEN');
     click('Start');
-    pending.resolve();
+    pending.resolve(undefined);
     await pending.promise;
     await Promise.resolve();
     flush();

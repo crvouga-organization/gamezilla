@@ -32,65 +32,99 @@ const AFTER_TAP: Record<string, string> = {
   [Handles.gameChoice('puzzle-history')]: 'history',
 };
 
-function restoredSolvedAttempt() {
-  let screen = 'solved';
-  let confirmedSave = false;
-  const taps: string[] = [];
-  const unused = (): never => {
-    throw new Error('Unexpected driver operation');
-  };
-  const shown = (id: string): boolean =>
-    requirePresent(SCREENS[screen], `the ${screen} screen`).includes(id);
-  const ui: Driver = {
-    kind: 'script',
-    launch: unused,
-    close: unused,
-    key: unused,
-    snapshotHtml: unused,
-    get: (id): DriverNode => ({
-      get: unused,
-      attribute: unused,
-      tapAt: unused,
-      drag: unused,
-      layout: unused,
-      selectFile: unused,
-      input: unused,
-      clear: unused,
-      key: unused,
-      scroll: unused,
-      text: unused,
-      isVisible: async () => shown(id),
-      wait: async (_state, options) => {
+type AttemptState = {
+  screen: string;
+  confirmedSave: boolean;
+  readonly taps: string[];
+};
+
+const unusedAttemptOperation = (): never => {
+  throw new Error('Unexpected driver operation');
+};
+
+function isAttemptShown(state: AttemptState, id: string): boolean {
+  return requirePresent(
+    SCREENS[state.screen],
+    `the ${state.screen} screen`
+  ).includes(id);
+}
+
+function tapAttemptNode(state: AttemptState, id: string): void {
+  state.taps.push(id);
+  if (!isAttemptShown(state, id))
+    throw new Error(`${id} is not on ${state.screen}`);
+  if (state.screen === 'solved' && id !== RESULT_CLOSE)
+    throw new Error('solid-dom: element is occluded by a modal scrim');
+  if (id === Handles.navBack && !state.confirmedSave)
+    throw new Error('Leaving an attempt without checking the save');
+  state.screen = requirePresent(AFTER_TAP[id], `where ${id} leads`);
+}
+
+function attemptNode(state: AttemptState, id: string): DriverNode {
+  const shown = (candidate: string): boolean =>
+    isAttemptShown(state, candidate);
+  return {
+    get: unusedAttemptOperation,
+    attribute: unusedAttemptOperation,
+    tapAt: unusedAttemptOperation,
+    drag: unusedAttemptOperation,
+    layout: unusedAttemptOperation,
+    selectFile: unusedAttemptOperation,
+    input: unusedAttemptOperation,
+    clear: unusedAttemptOperation,
+    key: unusedAttemptOperation,
+    scroll: unusedAttemptOperation,
+    text: unusedAttemptOperation,
+    isVisible: () =>
+      new Promise((resolve) => {
+        resolve(shown(id));
+      }),
+    wait: (_state, options) =>
+      new Promise<void>((resolve) => {
         if (shown(id) || options?.visibleOr?.some(shown)) {
+          resolve();
           return;
         }
-        throw new Error(`${id} is not on ${screen}`);
+        throw new Error(`${id} is not on ${state.screen}`);
+      }),
+    tap: () =>
+      new Promise<void>((resolve) => {
+        tapAttemptNode(state, id);
+        resolve();
+      }),
+    expect: {
+      visible: async () => {
+        if (!shown(id)) throw new Error(`${id} is not on ${state.screen}`);
       },
-      tap: async () => {
-        taps.push(id);
-        if (!shown(id)) throw new Error(`${id} is not on ${screen}`);
-        if (screen === 'solved' && id !== RESULT_CLOSE)
-          throw new Error('solid-dom: element is occluded by a modal scrim');
-        if (id === Handles.navBack && !confirmedSave)
-          throw new Error('Leaving an attempt without checking the save');
-        screen = requirePresent(AFTER_TAP[id], `where ${id} leads`);
+      hidden: async () => {
+        if (shown(id)) throw new Error(`${id} is still on ${state.screen}`);
       },
-      expect: {
-        visible: async () => {
-          if (!shown(id)) throw new Error(`${id} is not on ${screen}`);
-        },
-        hidden: async () => {
-          if (shown(id)) throw new Error(`${id} is still on ${screen}`);
-        },
-        text: async (text) => {
+      text: (text) =>
+        new Promise<void>((resolve) => {
           if (!shown(id) || id !== SAVED[0] || text !== SAVED[1])
-            throw new Error(`${id} does not read ${String(text)}`);
-          confirmedSave = true;
-        },
-      },
-    }),
+            throw new Error(`${id} does not read ${text}`);
+          state.confirmedSave = true;
+          resolve();
+        }),
+    },
   };
-  return { ui, taps };
+}
+
+function restoredSolvedAttempt() {
+  const state: AttemptState = {
+    screen: 'solved',
+    confirmedSave: false,
+    taps: [],
+  };
+  const ui: Driver = {
+    kind: 'script',
+    launch: unusedAttemptOperation,
+    close: unusedAttemptOperation,
+    key: unusedAttemptOperation,
+    snapshotHtml: unusedAttemptOperation,
+    get: (id) => attemptNode(state, id),
+  };
+  return { ui, taps: state.taps };
 }
 
 // regression: content-library-restored-solved-attempt-result-dialog

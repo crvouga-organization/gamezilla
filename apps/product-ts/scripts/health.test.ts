@@ -212,7 +212,7 @@ describe('the browser-free lane runs beside the journeys', () => {
 
 async function recordsAFinishedLaneBesideAHungOne(): Promise<void> {
   const recorded: (readonly string[])[] = [];
-  const first = Promise.withResolvers<void>();
+  const first = Promise.withResolvers<undefined>();
   void runLanes({
     runs: laneRuns(
       { browser: ['journeys'], browserFree: ['killed', 'copies'] },
@@ -225,7 +225,7 @@ async function recordsAFinishedLaneBesideAHungOne(): Promise<void> {
     finished: (features) =>
       new Promise<void>((resolvePromise) => {
         recorded.push(features);
-        first.resolve();
+        first.resolve(undefined);
 
         resolvePromise();
       }),

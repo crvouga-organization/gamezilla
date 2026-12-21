@@ -89,7 +89,7 @@ test('readAccess and parsePermissionPolicy memoize the parsed permission policy 
     },
   ];
   const db = attachRequestReadScope({
-    query: async () => rowsWithPolicy,
+    query: () => Promise.resolve(rowsWithPolicy),
   });
   const env = {
     actorId: 'alice',

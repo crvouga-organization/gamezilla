@@ -45,18 +45,18 @@ test('a restored SQLite snapshot executes cached SQL against its replacement dat
 test('disconnect drains the disposable SQLite transaction and its queued reads', async () => {
   const client = SqlClientImplEmulatesSqlite.open();
   await client.connect();
-  const entered = Promise.withResolvers<void>();
-  const resume = Promise.withResolvers<void>();
+  const entered = Promise.withResolvers<undefined>();
+  const resume = Promise.withResolvers<undefined>();
   const query = sql<{ value: number }>`SELECT 1 AS value`;
   const transaction = client.transaction(async (tx) => {
-    entered.resolve();
+    entered.resolve(undefined);
     await resume.promise;
     return tx.query(query);
   });
   await entered.promise;
   const read = client.query(query);
   const close = client.disconnect();
-  resume.resolve();
+  resume.resolve(undefined);
   expect(await Promise.all([transaction, read, close])).toEqual([
     [{ value: 1 }],
     [{ value: 1 }],

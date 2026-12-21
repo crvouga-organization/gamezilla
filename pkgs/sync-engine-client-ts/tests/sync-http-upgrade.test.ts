@@ -5,11 +5,7 @@ import {
   SyncApiAuthError,
 } from '@pkgs/sync-engine-client-ts/sync-http-client';
 
-function clientWithRefusal(
-  reason: string,
-  recover: boolean = false,
-  rawBody?: string
-) {
+function clientWithRefusal(reason: string, recover = false, rawBody?: string) {
   const { clock, timers } = createHarnessClock({ startMs: 10_000 });
   const requests: (string | null)[] = [];
   let refreshes = 0;

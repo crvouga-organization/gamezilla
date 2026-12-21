@@ -41,6 +41,28 @@ afterEach(() => {
   for (const stop of cleanups.splice(0)) stop();
 });
 
+function applyChoice(
+  current: GameSession | null,
+  choice: GameSessionChoice
+): { readonly next: GameSession | null; readonly id: string | null } {
+  if (choice.operation === 'create') {
+    const next = newGameSession({
+      id: 'game-1',
+      creator: 'alice',
+      position: 'initial',
+      mode: choice.mode,
+    });
+    return { next, id: next.id };
+  }
+  if (current !== null && choice.operation === 'ready') {
+    return { next: { ...current, ready: ['white'] }, id: null };
+  }
+  if (current !== null && choice.operation === 'start') {
+    return { next: { ...current, status: 'active' }, id: null };
+  }
+  return { next: current, id: null };
+}
+
 function mountChoices(options: { readonly synchronized?: boolean } = {}) {
   const { clock, timers } = createHarnessClock();
   const screen = paintedScreen();
@@ -59,23 +81,13 @@ function mountChoices(options: { readonly synchronized?: boolean } = {}) {
         draft: createMemo(() => ''),
         complete: () => true,
       },
-      send: async (choice) => {
-        sent.push(choice);
-        if (choice.operation === 'create') {
-          current = newGameSession({
-            id: 'game-1',
-            creator: 'alice',
-            position: 'initial',
-            mode: choice.mode,
-          });
-          return current.id;
-        }
-        if (current !== null && choice.operation === 'ready')
-          current = { ...current, ready: ['white'] };
-        if (current !== null && choice.operation === 'start')
-          current = { ...current, status: 'active' };
-        return null;
-      },
+      send: (choice) =>
+        new Promise((resolve) => {
+          sent.push(choice);
+          const result = applyChoice(current, choice);
+          current = result.next;
+          resolve(result.id);
+        }),
     });
     return null;
   }

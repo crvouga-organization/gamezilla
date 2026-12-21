@@ -83,7 +83,12 @@ function createApp(args: {
     clock: args.clock,
     allowedOrigins: [ORIGIN],
     ...(args.dailyLimit !== undefined
-      ? { dailyLimitFor: async () => args.dailyLimit ?? null }
+      ? {
+          dailyLimitFor: () =>
+            new Promise((resolve) => {
+              resolve(args.dailyLimit ?? null);
+            }),
+        }
       : {}),
   });
 }

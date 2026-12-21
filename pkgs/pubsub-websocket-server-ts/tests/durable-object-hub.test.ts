@@ -51,13 +51,17 @@ function createFakeState() {
         storageCalls.get += 1;
         return undefined;
       },
-      put: async () => {
-        storageCalls.put += 1;
-      },
-      delete: async () => {
-        storageCalls.delete += 1;
-        return 0;
-      },
+      put: () =>
+        new Promise<void>((resolve) => {
+          storageCalls.put += 1;
+
+          resolve();
+        }),
+      delete: () =>
+        new Promise((resolve) => {
+          storageCalls.delete += 1;
+          resolve(0);
+        }),
       list: async () => {
         storageCalls.list += 1;
         return new Map();

@@ -110,6 +110,19 @@ const READ_ONLY_ROLE: Script = {
   'FROM profile': [['a'], ['b'], ['c']],
 };
 
+function insertErrorSession(): ReadOnlySession {
+  return {
+    query(text, options) {
+      if (options?.singleStatement === true) {
+        return Promise.reject(
+          new Error('cannot execute INSERT in a read-only transaction')
+        );
+      }
+      return fakeSession(READ_ONLY_ROLE, []).query(text);
+    },
+  };
+}
+
 describe('running a query', () => {
   test('runs one statement in a read-only transaction and rolls it back', async () => {
     const log: string[] = [];
@@ -155,17 +168,9 @@ describe('running a query', () => {
   });
 
   test('returns a database error to the requester instead of throwing', async () => {
-    const session: ReadOnlySession = {
-      async query(text, options) {
-        if (options?.singleStatement === true)
-          throw new Error('cannot execute INSERT in a read-only transaction');
-        return fakeSession(READ_ONLY_ROLE, []).query(text);
-      },
-    };
-
     expect(
       await runReadOnly(
-        session,
+        insertErrorSession(),
         prodSqlRequest({ sql: 'INSERT INTO profile VALUES (1)', reply: 'k' }),
         () => 0
       )

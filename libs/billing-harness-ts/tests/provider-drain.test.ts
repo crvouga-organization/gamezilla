@@ -12,15 +12,15 @@ test.each(['google', 'apple'] as const)(
       const billing = world.harness.billing;
       if (!billing) throw new Error('Missing billing provider');
       const identity = Promise.withResolvers<Response>();
-      const delivery = Promise.withResolvers<void>();
-      const sending = Promise.withResolvers<void>();
+      const delivery = Promise.withResolvers<undefined>();
+      const sending = Promise.withResolvers<undefined>();
       const events: string[] = [];
       const sign = spyOn(idp.runtime, 'fetch').mockReturnValueOnce(
         identity.promise
       );
       const send = spyOn(billing, 'settled').mockImplementationOnce(() => {
         events.push('delivery');
-        sending.resolve();
+        sending.resolve(undefined);
         return delivery.promise;
       });
       try {
@@ -37,12 +37,12 @@ test.each(['google', 'apple'] as const)(
         expect((await pending).status).toBe(204);
         await Promise.race([sending.promise, drain]);
         expect(events).toEqual(['delivery']);
-        delivery.resolve();
+        delivery.resolve(undefined);
         await drain;
         expect(events).toEqual(['delivery', 'idle']);
       } finally {
         identity.resolve(new Response(null, { status: 204 }));
-        delivery.resolve();
+        delivery.resolve(undefined);
         sign.mockRestore();
         send.mockRestore();
       }

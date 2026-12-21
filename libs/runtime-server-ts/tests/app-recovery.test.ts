@@ -146,11 +146,11 @@ async function copy(store: ObjectStoreImplInMemory) {
 
 test('a move committed during a backup cannot separate the revision from its command', async () => {
   await using f = await fixture();
-  const scanned = Promise.withResolvers<void>();
-  const resume = Promise.withResolvers<void>();
+  const scanned = Promise.withResolvers<undefined>();
+  const resume = Promise.withResolvers<undefined>();
   f.events.onRead = async (query) => {
     if (!query.includes('chess_multiplayer_commands')) return;
-    scanned.resolve();
+    scanned.resolve(undefined);
     await resume.promise;
   };
   const save = f.recovery.save('checkpoint');
@@ -161,7 +161,7 @@ test('a move committed during a backup cannot separate the revision from its com
       sql`UPDATE chess_multiplayer_games SET revision = 1 WHERE id = 'game'`
     );
   });
-  resume.resolve();
+  resume.resolve(undefined);
   await Promise.all([save, move]);
   expect(await copy(f.objectStore)).toMatchObject({
     chess_multiplayer_commands: [],

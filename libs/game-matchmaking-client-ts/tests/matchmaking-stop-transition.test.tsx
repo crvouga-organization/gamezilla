@@ -103,7 +103,7 @@ function StopTransitionHarness(props: { readonly stopPromise: Promise<void> }) {
 describe('stopping matchmaking never flashes a blank screen', () => {
   test('optimistic stop shows MatchmakingSetupView immediately while stop is pending and does not remount on completion', async () => {
     const time = createHarnessClock();
-    const stopGate = Promise.withResolvers<void>();
+    const stopGate = Promise.withResolvers<undefined>();
     renderWithI18n(() => (
       <ClockProvider clock={time.clock} timers={time.timers}>
         <TaskContext viewport={{ width: 390, height: 900 }}>
@@ -122,7 +122,7 @@ describe('stopping matchmaking never flashes a blank screen', () => {
     const findWhileStopping = screen.getByTestId('multiplayer-find');
     expect(findWhileStopping).toBeTruthy();
 
-    stopGate.resolve();
+    stopGate.resolve(undefined);
     await stopGate.promise;
     await Promise.resolve();
     flush();

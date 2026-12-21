@@ -29,35 +29,40 @@ export function unfinishedSetupHost(
 ): JourneyHost {
   return {
     runId: 'recovery-setup',
-    now: async () => clock.elapsed,
-    elapse: async (milliseconds) => {
-      clock.elapsed += milliseconds;
-    },
+    now: () =>
+      new Promise((resolve) => {
+        resolve(clock.elapsed);
+      }),
+    elapse: (milliseconds) =>
+      new Promise<void>((resolve) => {
+        clock.elapsed += milliseconds;
+        resolve();
+      }),
     browser: null,
     showsPuzzleAnswers: false,
-    open: async () => Promise.resolve(),
+    open: () => Promise.resolve(),
     openAndChooseSettings: () =>
       Promise.reject(new Error('Unexpected app opening')),
     reopenEachScreen: () =>
       Promise.reject(new Error('Unexpected screen opening')),
-    openPeer: async () => Promise.resolve(),
+    openPeer: () => Promise.resolve(),
     peerDevice: {
       spaceLink: () => Promise.resolve(''),
-      reopen: async () => Promise.resolve(),
-      offline: async () => Promise.resolve(),
-      online: async () => Promise.resolve(),
-      anotherSignedInDevice: async () => Promise.resolve(),
+      reopen: () => Promise.resolve(),
+      offline: () => Promise.resolve(),
+      online: () => Promise.resolve(),
+      anotherSignedInDevice: () => Promise.resolve(),
     },
     act,
     actAsGuest: act,
     copiedSpaceLink: loadingUnused,
     guestMember: loadingUnused,
     spaceLink: () => Promise.resolve(''),
-    openLink: async () => Promise.resolve(),
-    openGuest: async () => Promise.resolve(),
-    offline: async () => Promise.resolve(),
-    online: async () => Promise.resolve(),
-    reopen: async () => Promise.resolve(),
+    openLink: () => Promise.resolve(),
+    openGuest: () => Promise.resolve(),
+    offline: () => Promise.resolve(),
+    online: () => Promise.resolve(),
+    reopen: () => Promise.resolve(),
     defer: () => undefined,
     settle: () => undefined,
   };
@@ -103,52 +108,76 @@ function loadingTap(state: LoadingState, id: string): void {
   }
 }
 
+function loadingKey(state: LoadingState, id: string, key: string): void {
+  expect(key).toBe('enter');
+  if (state.ongoing)
+    throw new Error('the previous game still owns the account');
+  state.selected = id.slice(CLOCK_CHOICE.length).replace('-', '+');
+  state.taps.push(id);
+}
+
+function loadingWait(
+  state: LoadingState,
+  id: string,
+  waitState: Parameters<DriverNode['wait']>[0],
+  visibleOr: readonly string[] | undefined
+): void {
+  if (waitState === 'enabled') {
+    expect(['multiplayer-find', 'multiplayer-stop']).toContain(id);
+    return;
+  }
+  expect(waitState).toBe('visible');
+  if (id === 'multiplayer-dismiss') return;
+  expect(
+    [id, ...(visibleOr ?? [])].some((candidate) =>
+      loadingVisible(state, candidate)
+    )
+  ).toBe(true);
+  expect(state.hub || !state.ongoing).toBe(true);
+}
+
 function loadingNode(state: LoadingState, id: string): DriverNode {
   return {
     get: loadingUnused,
-    attribute: async (name) => {
-      if (name === 'aria-pressed') {
-        return String(id === CLOCK_CHOICE + state.selected.replace('+', '-'));
-      }
-      return state.ongoing ? 'ongoing' : null;
-    },
+    attribute: (name) =>
+      new Promise((resolve) => {
+        if (name === 'aria-pressed') {
+          resolve(
+            String(id === CLOCK_CHOICE + state.selected.replace('+', '-'))
+          );
+          return;
+        }
+        resolve(state.ongoing ? 'ongoing' : null);
+      }),
     tapAt: loadingUnused,
     drag: loadingUnused,
     layout: loadingUnused,
     selectFile: loadingUnused,
     input: loadingUnused,
     clear: loadingUnused,
-    key: async (key) => {
-      expect(key).toBe('enter');
-      if (state.ongoing)
-        throw new Error('the previous game still owns the account');
-      state.selected = id.slice(CLOCK_CHOICE.length).replace('-', '+');
-      state.taps.push(id);
-    },
+    key: (key) =>
+      new Promise<void>((resolve) => {
+        loadingKey(state, id, key);
+        resolve();
+      }),
     scroll: loadingUnused,
-    wait: async (waitState, options) => {
-      if (waitState === 'enabled') {
-        expect(['multiplayer-find', 'multiplayer-stop']).toContain(id);
-        return;
-      }
-      expect(waitState).toBe('visible');
-      if (id === 'multiplayer-dismiss') {
-        return;
-      }
-      expect(
-        [id, ...(options?.visibleOr ?? [])].some((candidate) =>
-          loadingVisible(state, candidate)
-        )
-      ).toBe(true);
-      expect(state.hub || !state.ongoing).toBe(true);
-    },
+    wait: (waitState, options) =>
+      new Promise<void>((resolve) => {
+        loadingWait(state, id, waitState, options?.visibleOr);
+        resolve();
+      }),
     text: loadingUnused,
-    isVisible: async () => loadingVisible(state, id),
-    tap: async () => {
-      loadingTap(state, id);
-    },
+    isVisible: () =>
+      new Promise((resolve) => {
+        resolve(loadingVisible(state, id));
+      }),
+    tap: () =>
+      new Promise<void>((resolve) => {
+        loadingTap(state, id);
+        resolve();
+      }),
     expect: {
-      hidden: async () => Promise.resolve(),
+      hidden: () => Promise.resolve(),
       text: loadingUnused,
       visible: async () => {
         if (id === 'multiplayer-waiting') state.taps.push('waiting-row-shown');

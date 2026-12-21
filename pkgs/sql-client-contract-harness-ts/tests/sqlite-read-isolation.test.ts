@@ -6,8 +6,8 @@ for (const factory of [BUN_SQLITE_FACTORY, EMULATES_SQLITE_FACTORY]) {
   // regression: sqlite-read-sees-intermediate-transaction
   test(`${factory.name}: a concurrent read sees the committed position rather than an intermediate rebase`, async () => {
     const backend = await factory.open();
-    const entered = Promise.withResolvers<void>();
-    const release = Promise.withResolvers<void>();
+    const entered = Promise.withResolvers<undefined>();
+    const release = Promise.withResolvers<undefined>();
     let writer: Promise<void> | undefined;
     try {
       await backend.client.run(
@@ -22,7 +22,7 @@ for (const factory of [BUN_SQLITE_FACTORY, EMULATES_SQLITE_FACTORY]) {
         await tx.run(
           sql`UPDATE isolation_example SET n = ${4} WHERE id = ${'position'}`
         );
-        entered.resolve();
+        entered.resolve(undefined);
         await release.promise;
         await tx.run(
           sql`UPDATE isolation_example SET n = ${31} WHERE id = ${'position'}`
@@ -34,11 +34,11 @@ for (const factory of [BUN_SQLITE_FACTORY, EMULATES_SQLITE_FACTORY]) {
           n: number;
         }>`SELECT n FROM isolation_example WHERE id = ${'position'}`
       );
-      release.resolve();
+      release.resolve(undefined);
       await writer;
       expect(await read).toEqual([{ n: 31 }]);
     } finally {
-      release.resolve();
+      release.resolve(undefined);
       await writer;
       await backend.close();
     }

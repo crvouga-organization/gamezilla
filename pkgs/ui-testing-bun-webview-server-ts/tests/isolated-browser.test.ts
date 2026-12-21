@@ -91,7 +91,7 @@ test('the isolated native facade retains resize and screenshot bytes', async () 
 
 test('device cleanup waits for the owned process to exit', async () => {
   const child = worker();
-  const exit = Promise.withResolvers<void>();
+  const exit = Promise.withResolvers<undefined>();
   child.process.terminate = () => exit.promise;
   const device = createIsolatedBrowserProcess(() => child.process);
   let closed = false;
@@ -100,7 +100,7 @@ test('device cleanup waits for the owned process to exit', async () => {
   });
   await Promise.resolve();
   expect(closed).toBe(false);
-  exit.resolve();
+  exit.resolve(undefined);
   await closing;
   expect(closed).toBe(true);
 });

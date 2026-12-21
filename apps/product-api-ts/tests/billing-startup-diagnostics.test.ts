@@ -33,7 +33,10 @@ describe('createMembershipBilling startup diagnostics', () => {
       env: { BILLING_PROVIDER: 'stripe' },
       secretStore: createApiSecretStore({}, () => 0),
       now: () => 0,
-      fetch: async () => new Response(null, { status: 200 }),
+      fetch: () =>
+        new Promise((resolve) => {
+          resolve(new Response(null, { status: 200 }));
+        }),
       log,
     });
     expect(billing).toBeNull();
@@ -58,7 +61,10 @@ describe('createMembershipBilling startup diagnostics', () => {
         () => 0
       ),
       now: () => 0,
-      fetch: async () => new Response(null, { status: 200 }),
+      fetch: () =>
+        new Promise((resolve) => {
+          resolve(new Response(null, { status: 200 }));
+        }),
       log,
     });
     expect(billing).toBeNull();

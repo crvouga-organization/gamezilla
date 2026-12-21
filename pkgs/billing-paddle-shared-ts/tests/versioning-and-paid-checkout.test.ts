@@ -77,23 +77,27 @@ function setupReconcile(livePrices: readonly unknown[]) {
   const api = new PaddleApi({
     origin,
     apiKey: 'fixture',
-    fetch: async (url, init) => {
-      const path = new URL(String(url)).pathname;
-      if (init?.method === 'GET') {
-        const rows: Readonly<Record<string, readonly unknown[]>> = {
-          '/products': [product],
-          '/prices': livePrices,
-          '/notification-settings': [destination],
-        };
-        return Response.json({ data: rows[path] ?? [] });
-      }
-      const body = JSON.parse(String(init?.body));
-      if (!isRecord(body)) throw new Error('Expected request object');
-      writes.push({ route: `${init?.method} ${path}`, body });
-      return Response.json({
-        data: { ...body, id: 'pri_new', active: true, status: 'active' },
-      });
-    },
+    fetch: (url, init) =>
+      new Promise((resolve) => {
+        const path = new URL(String(url)).pathname;
+        if (init?.method === 'GET') {
+          const rows: Readonly<Record<string, readonly unknown[]>> = {
+            '/products': [product],
+            '/prices': livePrices,
+            '/notification-settings': [destination],
+          };
+          resolve(Response.json({ data: rows[path] ?? [] }));
+          return;
+        }
+        const body = JSON.parse(String(init?.body));
+        if (!isRecord(body)) throw new Error('Expected request object');
+        writes.push({ route: `${init?.method} ${path}`, body });
+        resolve(
+          Response.json({
+            data: { ...body, id: 'pri_new', active: true, status: 'active' },
+          })
+        );
+      }),
   });
   return {
     writes,
@@ -156,36 +160,47 @@ test('Paddle archives old price and creates a new versioned price when unit_pric
   ]);
 });
 
-test('Paddle startCheckout supports priceKey selection and trialEligible=false suppression', async () => {
-  const writes: { route: string; body: unknown }[] = [];
-  const billing = new PaddleMembershipBilling({
+function createCheckoutBilling(
+  writes: { route: string; body: unknown }[]
+): PaddleMembershipBilling {
+  return new PaddleMembershipBilling({
     origin,
     apiKey: 'fixture',
     webhookSecret: null,
     offer,
     now: () => CONTRACT_NOW_MS,
-    fetch: async (url, init) => {
-      const path = new URL(String(url)).pathname;
-      const route = `${init?.method ?? 'GET'} ${path}`;
-      if (init?.method !== 'GET') {
-        writes.push({ route, body: JSON.parse(String(init?.body)) });
-      }
-      if (route === 'GET /prices') {
-        return Response.json({ data: [monthlyPrice, yearlyPrice] });
-      }
-      if (route === 'POST /transactions') {
-        return Response.json({
-          data: {
-            id: 'txn_1',
-            status: 'ready',
-            customer_id: 'ctm_1',
-            checkout: { url: 'https://pay.test/txn_1' },
-          },
-        });
-      }
-      return Response.json({ data: [] });
-    },
+    fetch: (url, init) =>
+      new Promise((resolve) => {
+        const path = new URL(String(url)).pathname;
+        const route = `${init?.method ?? 'GET'} ${path}`;
+        if (init?.method !== 'GET') {
+          writes.push({ route, body: JSON.parse(String(init?.body)) });
+        }
+        if (route === 'GET /prices') {
+          resolve(Response.json({ data: [monthlyPrice, yearlyPrice] }));
+          return;
+        }
+        if (route === 'POST /transactions') {
+          resolve(
+            Response.json({
+              data: {
+                id: 'txn_1',
+                status: 'ready',
+                customer_id: 'ctm_1',
+                checkout: { url: 'https://pay.test/txn_1' },
+              },
+            })
+          );
+          return;
+        }
+        resolve(Response.json({ data: [] }));
+      }),
   });
+}
+
+test('Paddle startCheckout supports priceKey selection and trialEligible=false suppression', async () => {
+  const writes: { route: string; body: unknown }[] = [];
+  const billing = createCheckoutBilling(writes);
   await billing.startCheckout({
     accountId: 'alice',
     customerId: 'ctm_1',
@@ -235,19 +250,25 @@ test('Paddle readPaidCheckout resolves transaction -> subscription and populates
     webhookSecret: null,
     offer,
     now: () => CONTRACT_NOW_MS,
-    fetch: async (url) => {
-      const path = new URL(String(url)).pathname;
-      if (path === '/transactions/txn_paid_1') {
-        return Response.json({ data: paidTxn });
-      }
-      if (path === '/transactions/txn_missing') {
-        return Response.json({ error: { code: 'not_found' } }, { status: 404 });
-      }
-      if (path === '/subscriptions/sub_1') {
-        return Response.json({ data: liveSub });
-      }
-      throw new Error(`Unexpected request ${path}`);
-    },
+    fetch: (url) =>
+      new Promise((resolve) => {
+        const path = new URL(String(url)).pathname;
+        if (path === '/transactions/txn_paid_1') {
+          resolve(Response.json({ data: paidTxn }));
+          return;
+        }
+        if (path === '/transactions/txn_missing') {
+          resolve(
+            Response.json({ error: { code: 'not_found' } }, { status: 404 })
+          );
+          return;
+        }
+        if (path === '/subscriptions/sub_1') {
+          resolve(Response.json({ data: liveSub }));
+          return;
+        }
+        throw new Error(`Unexpected request ${path}`);
+      }),
   });
   expect(await billing.readPaidCheckout('txn_paid_1')).toMatchObject({
     accountId: 'alice',
@@ -354,12 +375,13 @@ function makeEdgeBilling(): PaddleMembershipBilling {
     webhookSecret: null,
     offer,
     now: () => CONTRACT_NOW_MS,
-    fetch: async (url) => {
-      const path = new URL(String(url)).pathname;
-      const entry = EDGE_RESPONSES[path];
-      if (!entry) throw new Error(`Unexpected request ${path}`);
-      return Response.json(entry.body, { status: entry.status ?? 200 });
-    },
+    fetch: (url) =>
+      new Promise((resolve) => {
+        const path = new URL(String(url)).pathname;
+        const entry = EDGE_RESPONSES[path];
+        if (!entry) throw new Error(`Unexpected request ${path}`);
+        resolve(Response.json(entry.body, { status: entry.status ?? 200 }));
+      }),
   });
 }
 

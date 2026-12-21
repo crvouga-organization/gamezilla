@@ -29,7 +29,7 @@ export async function playLine(
           for (const piece of ['q', 'r', 'b', 'n'])
             await actor.see('multiplayer-board-promotion-' + piece);
           await opponent.absent('multiplayer-board-promotion-q');
-          await d.together(d.all, async (p) => p.absent(moveId));
+          await d.together(d.all, (p) => p.absent(moveId));
         }
       );
     await d.step(
@@ -54,7 +54,7 @@ export async function playLine(
       ['result', 'Draw', d.all],
       'Check the reason for the draw',
       'Both boards show an automatic draw by ' + script.ends,
-      async () =>
+      () =>
         d.together(d.all, async (p) => {
           await p.attribute(gameBoard, 'data-outcome', 'draw');
           await p.see('multiplayer-announcement', script.ends);

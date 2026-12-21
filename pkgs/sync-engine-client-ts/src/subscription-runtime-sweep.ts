@@ -327,35 +327,36 @@ async function settleEntitySnapshot(
   );
 }
 
-async function handleNonNotModifiedResponse(
+function handleNonNotModifiedResponse(
   ctx: SubscriptionSweepContext,
   entry: SweepEntry,
   response: Exclude<QueryResponse, { status: 'not_modified' }>,
   settlement: Settlement
 ): Promise<boolean> {
-  if (response.status === 'retry_later') {
-    ctx.onQueryNotice?.(entry.scope, {
-      code: response.code,
-      retryAfterMs: response.retryAfterMs,
-    });
-    return false;
-  }
-  ctx.onQueryNotice?.(entry.scope, null);
-  if (response.status === 'denied') {
-    if (ctx.rereadIfReadBeforeAck?.(entry.scope) === true) {
-      return false;
+  return new Promise<boolean>((resolve) => {
+    if (response.status === 'retry_later') {
+      ctx.onQueryNotice?.(entry.scope, {
+        code: response.code,
+        retryAfterMs: response.retryAfterMs,
+      });
+      resolve(false);
+    } else {
+      ctx.onQueryNotice?.(entry.scope, null);
+      if (response.status === 'denied') {
+        resolve(
+          ctx.rereadIfReadBeforeAck?.(entry.scope) === true
+            ? false
+            : settleDenied(ctx, entry, settlement)
+        );
+      } else if (response.status === 'unsupported') {
+        ctx.activity.fail(entry.scope, 'incompatible');
+        markSweepFirst(entry);
+        resolve(false);
+      } else if ('result' in response)
+        resolve(settleResultSnapshot(ctx, entry, response, settlement));
+      else resolve(settleEntitySnapshot(ctx, entry, response, settlement));
     }
-    return settleDenied(ctx, entry, settlement);
-  }
-  if (response.status === 'unsupported') {
-    ctx.activity.fail(entry.scope, 'incompatible');
-    markSweepFirst(entry);
-    return false;
-  }
-  if ('result' in response) {
-    return settleResultSnapshot(ctx, entry, response, settlement);
-  }
-  return settleEntitySnapshot(ctx, entry, response, settlement);
+  });
 }
 
 type HealOutcome = 'none' | 'clean' | 'dirty';

@@ -95,16 +95,20 @@ export class HarnessLoopbackRoomTransport<
     return this.sendChain.then(() => undefined);
   }
 
-  async connect(): Promise<void> {
-    assert.nonEmptyString(
-      this.connectionId,
-      'loopback transport requires a connectionId before connect'
-    );
-    this.opened = true;
-    this.linkUp = true;
-    for (const h of this.handlerSets) {
-      h.onOpen?.();
-    }
+  connect(): Promise<void> {
+    return new Promise<void>((resolve) => {
+      assert.nonEmptyString(
+        this.connectionId,
+        'loopback transport requires a connectionId before connect'
+      );
+      this.opened = true;
+      this.linkUp = true;
+      for (const h of this.handlerSets) {
+        h.onOpen?.();
+      }
+
+      resolve();
+    });
   }
 
   softDisconnect(): void {

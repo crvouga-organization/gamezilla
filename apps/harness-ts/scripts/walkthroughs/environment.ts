@@ -6,15 +6,10 @@ import * as z from 'zod';
 export const root = resolve(import.meta.dir, '../../../..');
 export const storage = resolve(root, '.cache/walkthroughs');
 export const browserPath = resolve(root, '.cache/walkthrough-browser');
-const local = z
-  .string()
-  .url()
-  .refine((u) => {
-    const h = new URL(u);
-    return (
-      h.protocol === 'http:' && h.hostname === '127.0.0.1' && h.origin === u
-    );
-  });
+const local = z.url().refine((u) => {
+  const h = new URL(u);
+  return h.protocol === 'http:' && h.hostname === '127.0.0.1' && h.origin === u;
+});
 const endpoints = z.object({
   web: local,
   api: local,

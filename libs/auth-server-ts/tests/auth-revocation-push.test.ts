@@ -46,20 +46,24 @@ function serverForToken(
 ): AuthServerPort {
   return {
     provider: 'idp',
-    verifySessionToken: async (token) => {
-      const externalUserId = externalIdByToken[token];
-      if (externalUserId === undefined) return null;
-      return {
-        externalUserId,
-        accountId: null,
-        email: null,
-        expiresAt: null,
-        authenticatedAt: null,
-        synthetic: false,
-      };
-    },
-    getUser: async () => null,
-    deleteUser: async () => {},
+    verifySessionToken: (token) =>
+      new Promise((resolve) => {
+        const externalUserId = externalIdByToken[token];
+        if (externalUserId === undefined) {
+          resolve(null);
+          return;
+        }
+        resolve({
+          externalUserId,
+          accountId: null,
+          email: null,
+          expiresAt: null,
+          authenticatedAt: null,
+          synthetic: false,
+        });
+      }),
+    getUser: () => Promise.resolve(null),
+    deleteUser: () => Promise.resolve(),
   };
 }
 

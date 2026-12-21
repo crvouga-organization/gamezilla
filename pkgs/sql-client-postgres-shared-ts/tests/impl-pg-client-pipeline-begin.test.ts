@@ -427,8 +427,8 @@ test('SqlClientImplPgClient swallows pipelined COMMIT rejection when BEGIN also 
   const executed: string[] = [];
   const client: Client = {
     pipeline: true,
-    connect: async () => undefined,
-    end: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    end: () => Promise.resolve(undefined),
     query: async <T extends QueryResultRow = QueryResultRow>(
       text: string
     ): Promise<QueryResult<T>> => {

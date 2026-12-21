@@ -323,7 +323,7 @@ async function reconcileSearchGoal(
 ): Promise<void> {
   if (queue.running !== null) await queue.running;
   if (queue.desired !== goal) return;
-  const released = Promise.withResolvers<void>();
+  const released = Promise.withResolvers<undefined>();
   queue.running = released.promise;
   queue.inFlight = goal;
   try {
@@ -347,7 +347,7 @@ async function reconcileSearchGoal(
     }
     queue.inFlight = null;
     queue.running = null;
-    released.resolve();
+    released.resolve(undefined);
   }
 }
 

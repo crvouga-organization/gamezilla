@@ -19,49 +19,84 @@ export type StoragePressureController = {
   readonly wrap: (clientId: string, inner: SqlClient) => SqlClient;
 };
 
-function wrapTx(tx: SqlClient, onStatement: () => void): SqlClient {
+function invokeAfterStatement<T>(
+  onStatement: () => void,
+  operation: () => Promise<T>
+): Promise<T> {
+  try {
+    onStatement();
+    return operation();
+  } catch (error) {
+    return Promise.reject(
+      error instanceof Error ? error : new Error(String(error))
+    );
+  }
+}
+
+function wrapBaseMethods(
+  client: SqlClient,
+  onStatement: () => void
+): Omit<SqlClient, 'transaction'> {
   return {
-    connect: () => tx.connect(),
-    disconnect: () => tx.disconnect(),
-    query: (q) => tx.query(q),
-    run: (q) =>
-      new Promise((resolve) => {
-        onStatement();
-        resolve(tx.run(q));
-      }),
+    connect: () => client.connect(),
+    disconnect: () => client.disconnect(),
+    query: (q) => client.query(q),
+    run: (q) => invokeAfterStatement(onStatement, () => client.run(q)),
     prepare: (query) => {
-      const prepared = tx.prepare(query);
+      const prepared = client.prepare(query);
       return {
         query: (params) => prepared.query(params),
         run: (params) =>
-          new Promise((resolve) => {
-            onStatement();
-            resolve(prepared.run(params));
-          }),
+          invokeAfterStatement(onStatement, () => prepared.run(params)),
       };
     },
+  };
+}
+
+function wrapTx(tx: SqlClient, onStatement: () => void): SqlClient {
+  return {
+    ...wrapBaseMethods(tx, onStatement),
     transaction: (fn) => tx.transaction(fn),
   };
 }
 
+function wrapRootClient(inner: SqlClient, onStatement: () => void): SqlClient {
+  return {
+    ...wrapBaseMethods(inner, onStatement),
+    transaction: (fn) =>
+      inner.transaction((tx) => {
+        try {
+          return fn(wrapTx(tx, onStatement));
+        } catch (error) {
+          return Promise.reject(
+            error instanceof Error ? error : new Error(String(error))
+          );
+        }
+      }),
+  };
+}
+
+function applyStoragePressure(
+  arms: Map<string, ArmState>,
+  clientId: string
+): void {
+  const state = arms.get(clientId);
+  if (state === undefined) return;
+  if (state.kind === 'sqliteFull') {
+    arms.delete(clientId);
+    throw new SqliteStorageFullError('harness: storage quota');
+  }
+  if (state.kind === 'tornTxnAfterStatement') {
+    state.remaining -= 1;
+    if (state.remaining <= 0) {
+      arms.delete(clientId);
+      throw new SqliteStorageFullError('harness: torn transaction');
+    }
+  }
+}
+
 export function createStoragePressureController(): StoragePressureController {
   const arms = new Map<string, ArmState>();
-
-  const onStatement = (clientId: string): void => {
-    const state = arms.get(clientId);
-    if (state === undefined) return;
-    if (state.kind === 'sqliteFull') {
-      arms.delete(clientId);
-      throw new SqliteStorageFullError('harness: storage quota');
-    }
-    if (state.kind === 'tornTxnAfterStatement') {
-      state.remaining -= 1;
-      if (state.remaining <= 0) {
-        arms.delete(clientId);
-        throw new SqliteStorageFullError('harness: torn transaction');
-      }
-    }
-  };
 
   return {
     arm(clientId, kind, afterStatements = 1) {
@@ -79,30 +114,7 @@ export function createStoragePressureController(): StoragePressureController {
       arms.delete(clientId);
     },
     wrap(clientId, inner) {
-      const stmt = () => onStatement(clientId);
-      return {
-        connect: () => inner.connect(),
-        disconnect: () => inner.disconnect(),
-        query: (q) => inner.query(q),
-        run: async (q) => {
-          stmt();
-          return inner.run(q);
-        },
-        prepare: (query) => {
-          const prepared = inner.prepare(query);
-          return {
-            query: (params) => prepared.query(params),
-            run: async (params) => {
-              stmt();
-              return prepared.run(params);
-            },
-          };
-        },
-        transaction: async (fn) =>
-          inner.transaction(async (tx) => {
-            return fn(wrapTx(tx, stmt));
-          }),
-      };
+      return wrapRootClient(inner, () => applyStoragePressure(arms, clientId));
     },
   };
 }

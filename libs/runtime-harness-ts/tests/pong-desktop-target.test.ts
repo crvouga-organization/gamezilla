@@ -24,22 +24,19 @@ test('wide-court arrows stay held while the paddle follows the ball, then releas
   const follow = createPongJourneyGuide(court, 'black', 'black');
   let ballX = 270;
   let ballY = 90;
+  const readAttr = (id: string, name: string): string | null => {
+    if (id === status && name === 'data-stage') return 'playing';
+    if (id === board + '-ball') {
+      return name === 'data-ball-x' ? String(ballX) : String(ballY);
+    }
+    if (id.endsWith('-paddle')) return name === 'y' ? '150' : '60';
+    return null;
+  };
   const ui: Driver = {
     ...base,
     get: (id) => ({
       ...base.get(id),
-      attribute: async (name) => {
-        if (id === status && name === 'data-stage') {
-          return 'playing';
-        }
-        if (id === board + '-ball') {
-          return name === 'data-ball-x' ? String(ballX) : String(ballY);
-        }
-        if (id.endsWith('-paddle')) {
-          return name === 'y' ? '150' : '60';
-        }
-        return null;
-      },
+      attribute: (name) => Promise.resolve(readAttr(id, name)),
       key: async (key, phase) => {
         expect(id).toBe(board);
         if (phase === 'keydown') held.add(key);

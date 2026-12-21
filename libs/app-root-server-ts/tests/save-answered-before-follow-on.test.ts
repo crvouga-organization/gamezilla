@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { openSaveServer } from './save-follow-on-fixture';
 
 test('a save is confirmed while its follow-on delivery is still running', async () => {
-  const gate = Promise.withResolvers<void>();
+  const gate = Promise.withResolvers<undefined>();
   const server = await openSaveServer(
     () =>
       new Promise<void>((resolve) => {
@@ -18,7 +18,7 @@ test('a save is confirmed while its follow-on delivery is still running', async 
     });
     expect(server.events).toEqual([]);
 
-    gate.resolve();
+    gate.resolve(undefined);
     await Promise.all(background);
     expect(server.events).toEqual(['delivered', 'disconnected']);
   } finally {

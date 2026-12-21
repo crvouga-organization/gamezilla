@@ -75,12 +75,12 @@ test('one claim, session cookie, origin and rotating form token guard every oper
 });
 
 test('concurrent submissions cannot duplicate an operation', async () => {
-  const started = Promise.withResolvers<void>();
-  const proceed = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<undefined>();
+  const proceed = Promise.withResolvers<undefined>();
   let calls = 0;
   const { app, csrf, post, get } = await open(async () => {
     calls++;
-    started.resolve();
+    started.resolve(undefined);
     await proceed.promise;
     return { content: 'ok' };
   });
@@ -94,10 +94,10 @@ test('concurrent submissions cannot duplicate an operation', async () => {
     expect(progress.headers.get('refresh')).toContain('1; url=/s/');
     expect(await progress.text()).toContain('In progress');
     expect(calls).toBe(1);
-    proceed.resolve();
+    proceed.resolve(undefined);
     expect(await (await get()).text()).toContain('ok');
   } finally {
-    proceed.resolve();
+    proceed.resolve(undefined);
     app.close(1);
   }
 });

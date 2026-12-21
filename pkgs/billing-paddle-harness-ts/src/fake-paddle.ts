@@ -16,6 +16,7 @@ import {
   isJsonRecord,
   isString,
   type JsonRecord,
+  parseFakePaddleRequest,
   priceFields,
   productFields,
 } from './fake-paddle-bodies';
@@ -496,17 +497,17 @@ export class FakePaddle {
       : ok(this.subscriptionJson(found));
   }
 
-  readonly fetch: FakePaddleFetch = async (input, init) => {
-    const url = new URL(input instanceof Request ? input.url : String(input));
-    if (this.down) return error(500, 'internal_error', 'Paddle unavailable');
-    const headers = new Headers(init?.headers);
-    if (headers.get('authorization') !== `Bearer ${this.apiKey}`)
-      return error(403, 'forbidden', 'invalid API key');
-    const raw = typeof init?.body === 'string' ? init.body : '';
-    const parsed: unknown = raw.length > 0 ? JSON.parse(raw) : {};
-    const body: Json = isJsonRecord(parsed) ? parsed : {};
-    return this.route(init?.method ?? 'GET', url, body);
-  };
+  readonly fetch: FakePaddleFetch = (input, init) =>
+    this.down
+      ? Promise.resolve(error(500, 'internal_error', 'Paddle unavailable'))
+      : new Promise((resolve) => {
+          const req = parseFakePaddleRequest(input, init, this.apiKey);
+          resolve(
+            req.ok
+              ? this.route(req.method, req.url, req.body)
+              : error(403, 'forbidden', 'invalid API key')
+          );
+        });
 
   webhook(args: {
     readonly eventType: string;

@@ -165,6 +165,22 @@ describe('obs output contract', () => {
   });
 });
 
+function expectIdentityResolver(
+  expected: string,
+  matchedAs: 'email' | 'username'
+) {
+  return {
+    resolve(value: string) {
+      return new Promise<{ userId: string; matchedAs: 'email' | 'username' }>(
+        (resolve) => {
+          expect(value).toBe(expected);
+          resolve({ userId: 'durable-user', matchedAs });
+        }
+      );
+    },
+  };
+}
+
 describe('obs identity resolution', () => {
   test('resolves email to user.id before querying telemetry', async () => {
     const withUser = lineWith({ 'user.id': 'durable-user' });
@@ -172,15 +188,7 @@ describe('obs identity resolution', () => {
       {
         store: storeWith(withUser),
         nowMs: Date.parse('2026-09-22T12:01:00Z'),
-        identityResolver: {
-          async resolve(value) {
-            expect(value).toBe('person@example.com');
-            return {
-              userId: 'durable-user',
-              matchedAs: 'email',
-            };
-          },
-        },
+        identityResolver: expectIdentityResolver('person@example.com', 'email'),
       },
       parseArgs(['user', 'person@example.com'])
     );
@@ -212,12 +220,11 @@ describe('obs identity resolution', () => {
         store: storeWith(lineWith({ 'user.id': 'durable-user' })),
         nowMs: Date.parse('2026-09-22T12:01:00Z'),
         identityResolver: {
-          resolve() {
-            return Promise.resolve({
+          resolve: () =>
+            Promise.resolve({
               userId: 'durable-user',
               matchedAs: 'username',
-            });
-          },
+            }),
         },
       },
       parseArgs(['tail', '--user', 'Alice'])
@@ -233,17 +240,7 @@ describe('obs error and database commands', () => {
       {
         store: storeWith(lineWith({ 'user.id': 'durable-user' })),
         nowMs: Date.parse('2026-09-22T12:01:00Z'),
-        identityResolver: {
-          resolve(value) {
-            return new Promise((resolve) => {
-              expect(value).toBe('Alice');
-              resolve({
-                userId: 'durable-user',
-                matchedAs: 'username',
-              });
-            });
-          },
-        },
+        identityResolver: expectIdentityResolver('Alice', 'username'),
       },
       parseArgs(['errors', '--user', 'Alice'])
     );

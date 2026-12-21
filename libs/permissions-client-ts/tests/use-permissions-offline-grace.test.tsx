@@ -89,7 +89,7 @@ function fakeAuthPort(): AuthClientPort {
     session: {
       getSnapshot: () => AUTH_SESSION_INITIAL,
       subscribe: () => () => undefined,
-      refresh: async () => undefined,
+      refresh: () => Promise.resolve(undefined),
     },
     signIn: unused,
     requestEmailLink: unused,
@@ -121,11 +121,11 @@ function fakeSyncEngine(lastSyncedAtMs: number | null): SyncEngine {
       subscribe: () => () => undefined,
     }),
     openQuery: unused,
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    clearLocalData: async () => undefined,
-    waitForFirstSync: async () => undefined,
-    refreshQueries: async () => undefined,
+    connect: () => Promise.resolve(undefined),
+    disconnect: () => Promise.resolve(undefined),
+    clearLocalData: () => Promise.resolve(undefined),
+    waitForFirstSync: () => Promise.resolve(undefined),
+    refreshQueries: () => Promise.resolve(undefined),
     subscribeQuery: unused,
     subscribeQueries: unused,
     status: {
@@ -159,14 +159,17 @@ test('usePermissions.consume passes lastSyncedAtMs so offline grace expiry match
     sessionToken: 'session-token',
   };
   const storage = new SecureStorageStore({
-    getItem: async (key: string) => stored[key] ?? null,
-    setItem: async () => undefined,
-    deleteItem: async () => undefined,
+    getItem: (key: string) =>
+      new Promise((resolve) => {
+        resolve(stored[key] ?? null);
+      }),
+    setItem: () => Promise.resolve(undefined),
+    deleteItem: () => Promise.resolve(undefined),
   });
   const mutationClient: MutationClient = {
     query: async (q) => rowsFor(q.sql),
-    drain: async () => undefined,
-    mutate: async () => ({ ok: true, mutationId: 'm-1' }),
+    drain: () => Promise.resolve(undefined),
+    mutate: () => Promise.resolve({ ok: true, mutationId: 'm-1' }),
   };
 
   let api: ReturnType<typeof usePermissions> | undefined;

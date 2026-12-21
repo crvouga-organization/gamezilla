@@ -1,7 +1,7 @@
 import * as z from 'zod';
 
 const environment = z.object({
-  POPULATION_API_ORIGIN: z.string().url(),
+  POPULATION_API_ORIGIN: z.url(),
   POPULATION_WORKER_TOKEN: z.string().min(32),
   POPULATION_CAPACITY: z.coerce.number().int().min(1).max(32).default(1),
   POPULATION_SHUTDOWN_MS: z.coerce

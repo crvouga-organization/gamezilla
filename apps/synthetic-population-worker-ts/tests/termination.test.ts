@@ -87,7 +87,7 @@ test('draining renews existing ownership, rejects new assignments, and force-sto
 test('release waits for asynchronous realm termination', async () => {
   const f = workerFixture();
   const thread = new ControlledRealm();
-  const termination = Promise.withResolvers<void>();
+  const termination = Promise.withResolvers<undefined>();
   const session = new ManagedSession(f.assignment, 'v2', {
     ...f,
     thread: {
@@ -102,7 +102,7 @@ test('release waits for asynchronous realm termination', async () => {
   thread.emit({ type: 'closed' });
   await settleWorker();
   expect(f.calls).not.toContain('release');
-  termination.resolve();
+  termination.resolve(undefined);
   await settleWorker();
   expect(f.calls).toContain('release');
 });

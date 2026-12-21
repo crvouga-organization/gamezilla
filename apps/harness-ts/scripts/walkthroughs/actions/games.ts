@@ -295,14 +295,17 @@ export const games: Plan[] = [
         ['serve', 'Pong', d.all],
         'Follow the first serve',
         'Each client renders a live court and an assigned paddle',
-        async () => {
-          return d.together(d.all, (p) =>
-            p.verify('Court and paddle', async () => {
-              const v = await pongJourneyStart(p.ui);
-              return `${v.side + ' to '}${v.targetScore}`;
-            })
-          );
-        }
+        () =>
+          new Promise<void>((resolve) => {
+            resolve(
+              d.together(d.all, (p) =>
+                p.verify('Court and paddle', async () => {
+                  const v = await pongJourneyStart(p.ui);
+                  return `${v.side + ' to '}${v.targetScore}`;
+                })
+              )
+            );
+          })
       );
     },
   },
@@ -423,9 +426,13 @@ games.push({
       'Both players in Alice’s game see e4. The other game has no moves.',
       async () => {
         await PLAY_E4(white.ui);
-        await d.together(players.map((p) => p.id).join(''), async (p) => {
-          return p.see('multiplayer-move-1', 'e4');
-        });
+        await d.together(
+          players.map((p) => p.id).join(''),
+          (p) =>
+            new Promise<void>((resolve) => {
+              resolve(p.see('multiplayer-move-1', 'e4'));
+            })
+        );
         await d.together(others.map((p) => p.id).join(''), async (p) => {
           await p.see('multiplayer-game');
           await p.absent('multiplayer-move-1');

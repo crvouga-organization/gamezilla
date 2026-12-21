@@ -53,14 +53,16 @@ test('useLiveHeartbeatLoop pauses heartbeats while hidden, resumes on visible, a
   function Harness() {
     useLiveHeartbeatLoop({
       report: {
-        heartbeat: async () => {
-          heartbeats += 1;
-          return { watched: false };
-        },
-        end: async () => {
-          ends += 1;
-          return true;
-        },
+        heartbeat: () =>
+          new Promise((resolve) => {
+            heartbeats += 1;
+            resolve({ watched: false });
+          }),
+        end: () =>
+          new Promise((resolve) => {
+            ends += 1;
+            resolve(true);
+          }),
       },
       activity: () => BROWSING,
       onWatched: () => undefined,

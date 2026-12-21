@@ -13,6 +13,58 @@ import type {
 const JOURNEYS: readonly (readonly [(ui: Driver) => Promise<void>, string])[] =
   [[prepareGameSession, 'game-session-start']];
 
+type ConnectionState = {
+  connected: boolean;
+  readonly available: boolean;
+  readonly first: string;
+  readonly taps: string[];
+  readonly visible: string[];
+};
+
+const unusedConnectionGesture = (): never => {
+  throw new Error('unused gesture');
+};
+
+function connectingNode(state: ConnectionState, id: string): DriverNode {
+  return {
+    get: unusedConnectionGesture,
+    attribute: unusedConnectionGesture,
+    tapAt: unusedConnectionGesture,
+    drag: unusedConnectionGesture,
+    layout: unusedConnectionGesture,
+    selectFile: () => Promise.resolve(),
+    input: unusedConnectionGesture,
+    clear: unusedConnectionGesture,
+    key: unusedConnectionGesture,
+    scroll: unusedConnectionGesture,
+    wait: unusedConnectionGesture,
+    isVisible: unusedConnectionGesture,
+    text: unusedConnectionGesture,
+    tap: async () => {
+      state.taps.push(id);
+      if (!state.connected && id === state.first)
+        throw new Error('connection needed');
+    },
+    expect: {
+      visible: async () => {
+        if (id === state.first) {
+          if (!state.connected) throw new Error('connection needed');
+          state.visible.push(id);
+        }
+      },
+      hidden: () =>
+        new Promise<void>((resolve) => {
+          if (id !== 'game-session-connection-needed')
+            throw new Error(`unexpected wait: ${id}`);
+          if (!state.available) throw new Error('room did not connect');
+          state.connected = true;
+          resolve();
+        }),
+      text: () => Promise.resolve(),
+    },
+  };
+}
+
 function connectingDevice(
   available = true,
   first = ''
@@ -21,54 +73,22 @@ function connectingDevice(
   taps: string[];
   visible: string[];
 } {
-  let connected = false;
-  const taps: string[] = [];
-  const visible: string[] = [];
-  const unused = (): never => {
-    throw new Error('unused gesture');
+  const state: ConnectionState = {
+    connected: false,
+    available,
+    first,
+    taps: [],
+    visible: [],
   };
   const ui: Driver = {
     kind: 'script',
-    launch: unused,
-    close: unused,
-    key: unused,
-    snapshotHtml: unused,
-    get: (id: string): DriverNode => ({
-      get: unused,
-      attribute: unused,
-      tapAt: unused,
-      drag: unused,
-      layout: unused,
-      selectFile: async () => Promise.resolve(),
-      input: unused,
-      clear: unused,
-      key: unused,
-      scroll: unused,
-      wait: unused,
-      isVisible: unused,
-      text: unused,
-      tap: async () => {
-        taps.push(id);
-        if (!connected && id === first) throw new Error('connection needed');
-      },
-      expect: {
-        visible: async () => {
-          if (id === first) {
-            if (!connected) throw new Error('connection needed');
-            visible.push(id);
-          }
-        },
-        hidden: async () => {
-          if (id !== 'game-session-connection-needed')
-            throw new Error(`unexpected wait: ${id}`);
-          if (!available) throw new Error('room did not connect');
-          connected = true;
-        },
-        text: async () => Promise.resolve(),
-      },
-    }),
+    launch: unusedConnectionGesture,
+    close: unusedConnectionGesture,
+    key: unusedConnectionGesture,
+    snapshotHtml: unusedConnectionGesture,
+    get: (id: string) => connectingNode(state, id),
   };
-  return { ui, taps, visible };
+  return { ui, taps: state.taps, visible: state.visible };
 }
 
 test('bot play can start locally without waiting for the room', async () => {

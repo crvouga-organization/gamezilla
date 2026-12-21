@@ -72,7 +72,7 @@ test('an unanswered resignation stays on the board, a refusal retries there, and
   const [finished, setFinished] = createSignal(false);
   let submissions = 0;
   let returns = 0;
-  const pending = Promise.withResolvers<void>();
+  const pending = Promise.withResolvers<undefined>();
   mount({
     gameId: 'quoridor-bot',
     finished,
@@ -104,7 +104,7 @@ test('an unanswered resignation stays on the board, a refusal retries there, and
 });
 
 test('Back dismisses a pending resignation without repeating it or navigating on a late reply', async () => {
-  const pending = Promise.withResolvers<void>();
+  const pending = Promise.withResolvers<undefined>();
   let submissions = 0;
   let returns = 0;
   mount({
@@ -122,7 +122,7 @@ test('Back dismisses a pending resignation without repeating it or navigating on
   confirm();
   back();
   expect(screen.queryByTestId('game-back-confirm')).toBeNull();
-  pending.resolve();
+  pending.resolve(undefined);
   await pending.promise;
   flush();
   expect(submissions).toBe(1);
@@ -157,7 +157,7 @@ test('a confirmation from the previous game cannot resign a rematch', () => {
 
 test('an acknowledged abort cannot dismiss a rematch that replaced the board', async () => {
   const [id, setId] = createSignal('first');
-  const pending = Promise.withResolvers<void>();
+  const pending = Promise.withResolvers<undefined>();
   let returns = 0;
   mount({
     get gameId() {
@@ -174,7 +174,7 @@ test('an acknowledged abort cannot dismiss a rematch that replaced the board', a
   confirm();
   setId('second');
   flush();
-  pending.resolve();
+  pending.resolve(undefined);
   await pending.promise;
   flush();
   expect(returns).toBe(0);

@@ -131,9 +131,11 @@ test('sameBoards agrees on ongoing room moves once both screens display the room
   const liveDevice = (name: string) => ({
     ...device(name, ongoing),
     ui: {
-      get: () => ({ layout: async () => null }),
-      snapshotHtml: async () =>
-        '<div data-testid="multiplayer-game" data-game-id="match" data-outcome="ongoing" data-revision="1"></div>',
+      get: () => ({ layout: () => Promise.resolve(null) }),
+      snapshotHtml: () =>
+        Promise.resolve(
+          '<div data-testid="multiplayer-game" data-game-id="match" data-outcome="ongoing" data-revision="1"></div>'
+        ),
     },
   });
   const harness = partialProductHarness({
@@ -142,7 +144,7 @@ test('sameBoards agrees on ongoing room moves once both screens display the room
       ['bob', liveDevice('bob')],
     ]),
     harness: {
-      client: async () => ({}),
+      client: () => Promise.resolve({}),
       roomNode: {
         services: { read: async () => ({ [MATCH_GAME_KEY]: roomOngoing }) },
       },

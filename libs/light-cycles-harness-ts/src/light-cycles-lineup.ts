@@ -311,7 +311,7 @@ function lineupOf(setup: LightCyclesGameSetup): LightCyclesLineup {
 
 export const establishLightCyclesGame = scenarioAction({
   name: 'establishLightCyclesGame',
-  act: async (s, setup: LightCyclesGameSetup, startNow: boolean = false) => {
+  act: async (s, setup: LightCyclesGameSetup, startNow = false) => {
     const lineup = lineupOf(setup);
     rememberLineup(s, lineup);
     await prepare(s, lineup);

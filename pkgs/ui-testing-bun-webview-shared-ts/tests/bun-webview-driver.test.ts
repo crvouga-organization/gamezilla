@@ -56,12 +56,12 @@ describe('BunWebviewDriver Google sign-in press', () => {
       view.evaluate.getMockImplementation(),
       'view.evaluate.getMockImplementation()'
     );
-    const stalled = Promise.withResolvers<void>();
-    const release = Promise.withResolvers<void>();
+    const stalled = Promise.withResolvers<undefined>();
+    const release = Promise.withResolvers<undefined>();
     let acknowledged = false;
     view.evaluate.mockImplementation(async (script: string) => {
       if (acknowledged) {
-        stalled.resolve();
+        stalled.resolve(undefined);
         await release.promise;
       }
       if (script.includes('document.elementFromPoint'))
@@ -87,7 +87,7 @@ describe('BunWebviewDriver Google sign-in press', () => {
       expect(acknowledged).toBe(true);
       expect(view.click).toHaveBeenCalledTimes(1);
     } finally {
-      release.resolve();
+      release.resolve(undefined);
       await tap;
     }
   });
@@ -102,12 +102,12 @@ describe('BunWebviewDriver Google press errors', () => {
       view.evaluate.getMockImplementation(),
       'view.evaluate.getMockImplementation()'
     );
-    const entered = Promise.withResolvers<void>();
-    const release = Promise.withResolvers<void>();
+    const entered = Promise.withResolvers<undefined>();
+    const release = Promise.withResolvers<undefined>();
     view.click.mockRejectedValue(original);
     view.evaluate.mockImplementation(async (script: string) => {
       if (view.click.mock.calls.length > 0) {
-        entered.resolve();
+        entered.resolve(undefined);
         await release.promise;
       }
       if (script.includes('document.elementFromPoint'))
@@ -125,7 +125,7 @@ describe('BunWebviewDriver Google press errors', () => {
       expect(view.click).toHaveBeenCalledTimes(1);
       expect(clock.pendingOneShotCount()).toBe(0);
     } finally {
-      release.resolve();
+      release.resolve(undefined);
     }
   });
 });

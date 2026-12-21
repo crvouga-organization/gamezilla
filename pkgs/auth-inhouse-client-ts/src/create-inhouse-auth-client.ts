@@ -208,11 +208,11 @@ export function createInhouseAuthClient(
       await linkingOps.signOutEverywhere();
       await signOut();
     },
-    listIdentities: async () => linkingOps.listIdentities(),
-    prepareLink: async () => linkingOps.prepareLink(),
-    linkProvider: async (provider) => linkingOps.linkProvider(provider),
-    unlinkProvider: async (provider) => linkingOps.unlinkProvider(provider),
-    createSeparateAccount: async (pendingLinkToken) =>
+    listIdentities: () => linkingOps.listIdentities(),
+    prepareLink: () => linkingOps.prepareLink(),
+    linkProvider: (provider) => linkingOps.linkProvider(provider),
+    unlinkProvider: (provider) => linkingOps.unlinkProvider(provider),
+    createSeparateAccount: (pendingLinkToken) =>
       linkingOps.createSeparateAccount(pendingLinkToken),
     async getFreshToken(options?: GetFreshTokenOptions) {
       if (options?.skipCache === true) await session.refresh();

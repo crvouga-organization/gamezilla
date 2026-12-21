@@ -5,8 +5,8 @@ import { publishPushMessages } from '@pkgs/sync-engine-server-ts/notify-channels
 
 // regression: auth-push-outlives-http-invocation
 test('request completion waits for every push transport to accept its message', async () => {
-  const first = Promise.withResolvers<void>();
-  const second = Promise.withResolvers<void>();
+  const first = Promise.withResolvers<undefined>();
+  const second = Promise.withResolvers<undefined>();
   const topics: Topic[] = [];
   const pubsub: PubSub = {
     publish: (topic) => {
@@ -33,10 +33,10 @@ test('request completion waits for every push transport to accept its message', 
   await Promise.resolve();
   expect(topics).toEqual(['user:alice', 'user:bob']);
   expect(completed).toBe(false);
-  first.resolve();
+  first.resolve(undefined);
   await Promise.resolve();
   expect(completed).toBe(false);
-  second.resolve();
+  second.resolve(undefined);
   await pending;
   expect(completed).toBe(true);
 });

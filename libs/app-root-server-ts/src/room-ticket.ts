@@ -140,32 +140,36 @@ function validClaims(
   );
 }
 
-async function consumeRoomTicket(
+function consumeRoomTicket(
   claims: RoomTicketClaims,
   nowMs: number
 ): Promise<boolean> {
-  const { sqlClient } = requireRequestStore();
-  const retainedThrough = new Date(
-    nowMs - ROOM_TICKET_LIFETIME_MS
-  ).toISOString();
-  const expiresAt = new Date(claims.expiresAtMs).toISOString();
-  const shouldCleanup = shouldRunCleanup('consumed', nowMs);
-  return sqlClient.transaction(async (tx) => {
-    if (shouldCleanup) {
-      await tx.run(sql`
+  return new Promise<boolean>((resolve) => {
+    const { sqlClient } = requireRequestStore();
+    const retainedThrough = new Date(
+      nowMs - ROOM_TICKET_LIFETIME_MS
+    ).toISOString();
+    const expiresAt = new Date(claims.expiresAtMs).toISOString();
+    const shouldCleanup = shouldRunCleanup('consumed', nowMs);
+    resolve(
+      sqlClient.transaction(async (tx) => {
+        if (shouldCleanup) {
+          await tx.run(sql`
         DELETE FROM auth_consumed_room_tickets
         WHERE auth_consumed_room_tickets.expires_at <= ${retainedThrough}
       `);
-      lastTicketCleanupMs.set('consumed', nowMs);
-    }
-    const inserted = await tx.query(sql<{ id: string }>`
+          lastTicketCleanupMs.set('consumed', nowMs);
+        }
+        const inserted = await tx.query(sql<{ id: string }>`
       INSERT INTO auth_consumed_room_tickets (id, expires_at)
       VALUES (${claims.jti}, ${expiresAt})
       ON CONFLICT (id) DO NOTHING
       RETURNING id
     `);
-    return inserted.length === 1;
-  }, ROOM_TICKET_TRANSACTION_MODE);
+        return inserted.length === 1;
+      }, ROOM_TICKET_TRANSACTION_MODE)
+    );
+  });
 }
 
 async function readSignedClaims(ticket: string): Promise<unknown> {

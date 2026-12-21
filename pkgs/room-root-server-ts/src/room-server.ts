@@ -65,7 +65,10 @@ import {
   welcomeDependentConnections,
 } from './room-server-welcome';
 
-const detached: RoomPeer = { receive: async () => {}, close: () => {} };
+const detached: RoomPeer = {
+  receive: () => Promise.resolve(),
+  close: () => undefined,
+};
 type Attached = RoomConnection & { readonly peer: RoomPeer };
 
 export class RoomServer<
@@ -169,7 +172,7 @@ export class RoomServer<
         topic: this.topic,
         erasure,
         now: this.clock.now(),
-        tip: async () => this.lastSeq,
+        tip: () => Promise.resolve(this.lastSeq),
         committed: async (entry) => {
           await this.restore();
           broadcastFrame(this.connections, {
@@ -361,7 +364,7 @@ export class RoomServer<
       storage: this.storage,
       topic: this.topic,
       getRoster: () => this.getRoster(),
-      tip: async () => this.lastSeq,
+      tip: () => Promise.resolve(this.lastSeq),
       view: (conn) => viewOf(this.dispatch, conn),
     };
   }
@@ -429,7 +432,7 @@ export class RoomServer<
     );
   }
 
-  private async injectSerial(
+  private injectSerial(
     args: {
       readonly id: string;
       readonly payload: RoomCommandPayload;

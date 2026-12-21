@@ -11,7 +11,7 @@ describe('the browser lane of a health run', () => {
   test('waits for the browser-free checks, so they do not slow the page it measures', async () => {
     const started: string[] = [];
     const records = Promise.withResolvers<number>();
-    const copiesRecorded = Promise.withResolvers<void>();
+    const copiesRecorded = Promise.withResolvers<undefined>();
     const run = runLanes({
       runs: LANES,
       run: ({ stubs }) => {
@@ -19,7 +19,7 @@ describe('the browser lane of a health run', () => {
         return stubs[0] === 'records' ? records.promise : Promise.resolve(0);
       },
       finished: async (features) => {
-        if (features[0] === 'data-copies') copiesRecorded.resolve();
+        if (features[0] === 'data-copies') copiesRecorded.resolve(undefined);
       },
     });
     await copiesRecorded.promise;
@@ -30,11 +30,11 @@ describe('the browser lane of a health run', () => {
   });
 
   test('starts after its head start when a browser-free check hangs', async () => {
-    const journeys = Promise.withResolvers<void>();
+    const journeys = Promise.withResolvers<undefined>();
     void runLanes({
       runs: LANES,
       run: ({ browser }) => {
-        if (browser) journeys.resolve();
+        if (browser) journeys.resolve(undefined);
         return new Promise<number>(() => undefined);
       },
       finished: () => Promise.resolve(undefined),

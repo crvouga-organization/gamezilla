@@ -293,7 +293,7 @@ test('an opened Postgres client spreads a read batch over its own sessions', asy
 
 async function openingFor(expectedReads: number) {
   const started: string[] = [];
-  const primaryMayOpen = Promise.withResolvers<void>();
+  const primaryMayOpen = Promise.withResolvers<undefined>();
   const opening = openPgClientWithReadLanes({
     connectionString: pg.url,
     dbScope,
@@ -307,7 +307,7 @@ async function openingFor(expectedReads: number) {
     },
   });
   const beforeFirstOpened = [...started].sort();
-  primaryMayOpen.resolve();
+  primaryMayOpen.resolve(undefined);
   const { sqlClient } = await opening;
   await sqlClient.disconnect();
   return { beforeFirstOpened, started: started.length };

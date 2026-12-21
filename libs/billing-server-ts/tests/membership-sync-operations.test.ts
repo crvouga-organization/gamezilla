@@ -157,42 +157,48 @@ describe('refreshMembership', () => {
   });
 });
 
-test('Google Play confirms post-commit acknowledgement and allows resubscribing with a new purchase token', async () => {
-  const acked: string[] = [];
-  const google = (customerId: string, liveOld = false): MembershipBilling =>
-    stubProvider({
-      provider: 'google',
-      readLiveMembership: async (held) => {
-        return liveOld && held === 'tok_old'
+function googlePlayStub(
+  customerId: string,
+  acked: string[],
+  liveOld = false
+): MembershipBilling {
+  return stubProvider({
+    provider: 'google',
+    readLiveMembership: (held) =>
+      Promise.resolve(
+        liveOld && held === 'tok_old'
           ? { ...TRIALING, provider: 'google', customerId: held }
-          : null;
-      },
-      readMembership: async (sub) => {
-        return {
+          : null
+      ),
+    readMembership: (sub) =>
+      Promise.resolve({
+        ...TRIALING,
+        provider: 'google',
+        customerId: sub,
+        subscriptionId: sub,
+      }),
+    readPaidCheckout: (sessionId) =>
+      Promise.resolve({
+        accountId: 'acc_1',
+        change: {
           ...TRIALING,
           provider: 'google',
-          customerId: sub,
-          subscriptionId: sub,
-        };
-      },
-      readPaidCheckout: async (sessionId) => {
-        return {
-          accountId: 'acc_1',
-          change: {
-            ...TRIALING,
-            provider: 'google',
-            customerId,
-            subscriptionId: sessionId,
-          },
-        };
-      },
-      acknowledgePaidCheckout: async (sessionId) => {
-        acked.push(sessionId);
-      },
-    });
+          customerId,
+          subscriptionId: sessionId,
+        },
+      }),
+    acknowledgePaidCheckout: (sessionId) => {
+      acked.push(sessionId);
+      return Promise.resolve();
+    },
+  });
+}
+
+test('Google Play confirms post-commit acknowledgement and allows resubscribing with a new purchase token', async () => {
+  const acked: string[] = [];
 
   const takenEngine = await engines.open({
-    adapters: [google('tok_new', true)],
+    adapters: [googlePlayStub('tok_new', acked, true)],
   });
   await linkCustomer(takenEngine.db, 'google', 'tok_old');
   const blocked = await takenEngine.run(confirmCheckoutReturn, {
@@ -206,7 +212,7 @@ test('Google Play confirms post-commit acknowledgement and allows resubscribing 
   expect(acked).toEqual([]);
 
   const resubEngine = await engines.open({
-    adapters: [google('tok_new', false)],
+    adapters: [googlePlayStub('tok_new', acked, false)],
   });
   await linkCustomer(resubEngine.db, 'google', 'tok_old');
   const ok = await resubEngine.run(confirmCheckoutReturn, {
@@ -257,40 +263,9 @@ describe('refreshMembership, when the provider has nothing to confirm', () => {
 
 test('Google Play confirms post-commit acknowledgement and allows resubscribing with a new purchase token', async () => {
   const acked: string[] = [];
-  const google = (customerId: string, liveOld = false): MembershipBilling =>
-    stubProvider({
-      provider: 'google',
-      readLiveMembership: async (held) => {
-        return liveOld && held === 'tok_old'
-          ? { ...TRIALING, provider: 'google', customerId: held }
-          : null;
-      },
-      readMembership: async (sub) => {
-        return {
-          ...TRIALING,
-          provider: 'google',
-          customerId: sub,
-          subscriptionId: sub,
-        };
-      },
-      readPaidCheckout: async (sessionId) => {
-        return {
-          accountId: 'acc_1',
-          change: {
-            ...TRIALING,
-            provider: 'google',
-            customerId,
-            subscriptionId: sessionId,
-          },
-        };
-      },
-      acknowledgePaidCheckout: async (sessionId) => {
-        acked.push(sessionId);
-      },
-    });
 
   const takenEngine = await engines.open({
-    adapters: [google('tok_new', true)],
+    adapters: [googlePlayStub('tok_new', acked, true)],
   });
   await linkCustomer(takenEngine.db, 'google', 'tok_old');
   const blocked = await takenEngine.run(confirmCheckoutReturn, {
@@ -304,7 +279,7 @@ test('Google Play confirms post-commit acknowledgement and allows resubscribing 
   expect(acked).toEqual([]);
 
   const resubEngine = await engines.open({
-    adapters: [google('tok_new', false)],
+    adapters: [googlePlayStub('tok_new', acked, false)],
   });
   await linkCustomer(resubEngine.db, 'google', 'tok_old');
   const ok = await resubEngine.run(confirmCheckoutReturn, {

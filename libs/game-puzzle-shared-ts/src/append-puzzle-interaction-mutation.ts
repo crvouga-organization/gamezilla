@@ -43,27 +43,31 @@ function correctFlag(correct: boolean | null | undefined): 0 | 1 | null {
   return correct ? 1 : 0;
 }
 
-async function prepareHintQuota(
+function prepareHintQuota(
   tx: MutationDb,
   env: MutationEnv,
   interactionId: string
 ): Promise<PreparedConsume | null> {
-  const nowMs = (env.serverNow ?? env.now)().getTime();
-  const key = `${ACTION.puzzleHintUse}:${interactionId}`;
-  return prepareConsume(
-    tx,
-    env,
-    {
-      id: key,
-      quota: ACTION.puzzleHintUse,
-      idempotencyKey: key,
-      amount: 1,
-    },
-    {
-      nowMs,
-      clientAtMs: Math.min(env.now().getTime(), nowMs),
-    }
-  );
+  return new Promise<PreparedConsume | null>((resolve) => {
+    const nowMs = (env.serverNow ?? env.now)().getTime();
+    const key = `${ACTION.puzzleHintUse}:${interactionId}`;
+    resolve(
+      prepareConsume(
+        tx,
+        env,
+        {
+          id: key,
+          quota: ACTION.puzzleHintUse,
+          idempotencyKey: key,
+          amount: 1,
+        },
+        {
+          nowMs,
+          clientAtMs: Math.min(env.now().getTime(), nowMs),
+        }
+      )
+    );
+  });
 }
 
 export const appendPuzzleInteractionMutation = defineMutation({

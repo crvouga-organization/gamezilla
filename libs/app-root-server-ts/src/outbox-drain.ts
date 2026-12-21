@@ -245,42 +245,55 @@ async function drainScopedPasses(
   return processed;
 }
 
-async function drainCapturedForegroundChildren(
+function drainCapturedForegroundChildren(
   context: PassContext,
   captures: readonly WriteCaptureSnapshot[],
   scheduleAfterCommit: (run: () => Promise<void>) => void
 ): Promise<number> {
-  if (captures.length === 0) return 0;
-  const foreground = requestOutboxRegistry(context.consumers);
-  if (foreground.all().length === 0) return 0;
-  const scoped = capturedOutboxScope(captures, {
-    nowMs: context.args.clock.now(),
-    consumers: foreground,
-  });
-  if (scoped.eventIds.length === 0) return 0;
-  const {
-    shouldYield: _ignoredYield,
-    limit: _ignoredLimit,
-    reconcileSinceMs: _ignoredReconcile,
-    afterBatch: _ignoredAfterBatch,
-    ...childArgs
-  } = context.args;
-  return drainScopedPasses(
-    {
-      ...context,
-      scheduleAfterCommit,
-      args: childArgs,
+  return new Promise<number>((resolve) => {
+    if (captures.length === 0) {
+      resolve(0);
+      return;
+    }
+    const foreground = requestOutboxRegistry(context.consumers);
+    if (foreground.all().length === 0) {
+      resolve(0);
+      return;
+    }
+    const scoped = capturedOutboxScope(captures, {
+      nowMs: context.args.clock.now(),
       consumers: foreground,
-      state: {
-        eventIds: new Set(scoped.eventIds),
-        eventTypes:
-          scoped.eventTypes === undefined
-            ? undefined
-            : new Set(scoped.eventTypes),
-      },
-    },
-    context.args.maxPasses ?? 8
-  );
+    });
+    if (scoped.eventIds.length === 0) {
+      resolve(0);
+      return;
+    }
+    const {
+      shouldYield: _ignoredYield,
+      limit: _ignoredLimit,
+      reconcileSinceMs: _ignoredReconcile,
+      afterBatch: _ignoredAfterBatch,
+      ...childArgs
+    } = context.args;
+    resolve(
+      drainScopedPasses(
+        {
+          ...context,
+          scheduleAfterCommit,
+          args: childArgs,
+          consumers: foreground,
+          state: {
+            eventIds: new Set(scoped.eventIds),
+            eventTypes:
+              scoped.eventTypes === undefined
+                ? undefined
+                : new Set(scoped.eventTypes),
+          },
+        },
+        context.args.maxPasses ?? 8
+      )
+    );
+  });
 }
 
 async function drainPasses(

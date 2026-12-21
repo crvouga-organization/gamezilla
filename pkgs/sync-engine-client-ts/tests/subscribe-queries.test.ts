@@ -4,7 +4,7 @@ import { createSubscribeQueries } from '../src/subscribe-queries';
 const scope = { name: 'table', params: {} };
 
 test('leaving an offline screen settles its wait and releases only its own reference', async () => {
-  const first = Promise.withResolvers<void>();
+  const first = Promise.withResolvers<undefined>();
   let refs = 0;
   const subscribe = createSubscribeQueries(() => {
     refs++;
@@ -22,7 +22,7 @@ test('leaving an offline screen settles its wait and releases only its own refer
   menu.unsubscribe();
   expect(refs).toBe(1);
   expect(await result).toBe(false);
-  first.resolve();
+  first.resolve(undefined);
   expect(await room.ready).toBe(true);
   expect(await menu.ready).toBe(false);
   room.unsubscribe();
@@ -41,19 +41,19 @@ test('empty groups are ready and a failed sync is reported to the mounted screen
 });
 
 test('a group waits for every query and ignores repeated cleanup after success', async () => {
-  const first = Promise.withResolvers<void>();
-  const second = Promise.withResolvers<void>();
+  const first = Promise.withResolvers<undefined>();
+  const second = Promise.withResolvers<undefined>();
   const released: string[] = [];
   const subscribe = createSubscribeQueries((name) => ({
     waitForFirstSync: () => (name === 'table' ? first.promise : second.promise),
     unsubscribe: () => released.push(name),
   }));
   const group = subscribe([scope, { name: 'players', params: {} }]);
-  first.resolve();
+  first.resolve(undefined);
   expect(await Promise.race([group.ready, Promise.resolve('pending')])).toBe(
     'pending'
   );
-  second.resolve();
+  second.resolve(undefined);
   expect(await group.ready).toBe(true);
   group.unsubscribe();
   group.unsubscribe();

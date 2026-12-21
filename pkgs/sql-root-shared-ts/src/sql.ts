@@ -15,7 +15,7 @@ export type Value =
 
 export type RawValue = Value | Sql<unknown>;
 
-export type SqlFragment = Sql<void>;
+export type SqlFragment = Sql;
 
 const DEFAULT_LIST_SEPARATOR = ',';
 

@@ -38,7 +38,7 @@ function* evidence(
   dir: string,
   pattern: RegExp,
   limit = Number.MAX_SAFE_INTEGER
-): Generator<unknown> {
+): Generator {
   if (!existsSync(dir)) return;
   let bytes = 0;
   for (const name of readdirSync(dir)

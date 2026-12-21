@@ -83,7 +83,10 @@ test('a press still queued in a busy page is awaited, not sent a second time', a
   const view: BunWebView = {
     navigate: () => Promise.resolve(undefined),
     press: () => Promise.resolve(undefined),
-    screenshot: async () => new Uint8Array(),
+    screenshot: () =>
+      new Promise((resolve) => {
+        resolve(new Uint8Array());
+      }),
     close: () => undefined,
     evaluate: async (script: string) => window.eval(script),
     click: async () => {

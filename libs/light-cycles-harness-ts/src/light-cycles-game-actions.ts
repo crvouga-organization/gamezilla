@@ -58,7 +58,7 @@ export async function connectionBack(s: ProductHarness, person: string) {
 
 export const winLightCycles = scenarioAction({
   name: 'winLightCycles',
-  act: async (s, winner: LightCyclesRiderName, othersWins: number = 0) => {
+  act: async (s, winner: LightCyclesRiderName, othersWins = 0) => {
     await theGame(s);
     const { count, target } = lightCyclesLineup(s);
     const riders = LIGHT_CYCLES_RIDER_NAMES.slice(0, count);

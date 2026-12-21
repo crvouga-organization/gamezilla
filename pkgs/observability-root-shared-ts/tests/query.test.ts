@@ -11,36 +11,34 @@ import { TempoTraceStore } from '@pkgs/observability-root-shared-ts/tempo';
 function memoryStore(files: Readonly<Record<string, string>>): ObjectStore {
   const values = new Map(Object.entries(files));
   return {
-    async get(key): Promise<StoredObject | null> {
+    get(key): Promise<StoredObject | null> {
       const value = values.get(key);
-      if (value === undefined) {
-        return null;
-      }
+      if (value === undefined) return Promise.resolve(null);
       const bytes = new TextEncoder().encode(value);
-      return {
+      return Promise.resolve({
         body: new Blob([bytes]).stream(),
         contentType: 'application/x-ndjson',
         size: bytes.byteLength,
-      };
+      });
     },
-    async put(key, bytes) {
+    put(key, bytes) {
       values.set(key, new TextDecoder().decode(bytes));
+      return Promise.resolve();
     },
-    async head(key) {
-      return values.has(key);
-    },
-    async delete(key) {
+    head: (key) => Promise.resolve(values.has(key)),
+    delete(key) {
       values.delete(key);
+      return Promise.resolve();
     },
-    async deleteMany(keys) {
+    deleteMany(keys) {
       for (const key of keys) values.delete(key);
+      return Promise.resolve();
     },
-    getUri() {
-      return Promise.resolve(null);
-    },
-    async listKeys(prefix = '') {
-      return [...values.keys()].filter((key) => key.startsWith(prefix)).sort();
-    },
+    getUri: () => Promise.resolve(null),
+    listKeys: (prefix = '') =>
+      Promise.resolve(
+        [...values.keys()].filter((key) => key.startsWith(prefix)).sort()
+      ),
     withPrefix(prefix) {
       return memoryStore(
         Object.fromEntries(

@@ -19,7 +19,7 @@ function fixture(
   const requests: ReturnType<
     typeof Promise.withResolvers<readonly QueryResponse[]>
   >[] = [];
-  const posted = Promise.withResolvers<void>();
+  const posted = Promise.withResolvers<undefined>();
   const errors: unknown[] = [];
   let writes = 0;
   let afterSweeps = 0;
@@ -36,7 +36,7 @@ function fixture(
     postQueries: () => {
       const response = Promise.withResolvers<readonly QueryResponse[]>();
       requests.push(response);
-      posted.resolve();
+      posted.resolve(undefined);
       return response.promise;
     },
     getMergeDeps: () => mergeDepsDouble(db),
@@ -139,10 +139,10 @@ test.each(['resolve', 'reject'] as const)(
 );
 
 test('stopping still drains a SQL merge already writing before the database closes', async () => {
-  const writeStarted = Promise.withResolvers<void>();
-  const releaseWrite = Promise.withResolvers<void>();
+  const writeStarted = Promise.withResolvers<undefined>();
+  const releaseWrite = Promise.withResolvers<undefined>();
   const f = fixture(() => {
-    writeStarted.resolve();
+    writeStarted.resolve(undefined);
     return releaseWrite.promise;
   });
   f.runtime.start();
@@ -156,12 +156,12 @@ test('stopping still drains a SQL merge already writing before the database clos
   try {
     await flushMicrotasks();
     expect(drained).toBe(false);
-    releaseWrite.resolve();
+    releaseWrite.resolve(undefined);
     await stopped;
     expect(drained).toBe(true);
     expect(f.errors).toEqual([]);
   } finally {
-    releaseWrite.resolve();
+    releaseWrite.resolve(undefined);
     await stopped;
   }
 });

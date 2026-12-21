@@ -87,7 +87,7 @@ test('an unread background response still fails platform completion after replyi
         resolve(Response.json({ ok: true }));
       }),
   });
-  const gate = Promise.withResolvers<void>();
+  const gate = Promise.withResolvers<undefined>();
   const pending: Promise<unknown>[] = [];
   const reply = runWorkerHttp(
     http,
@@ -107,7 +107,7 @@ test('an unread background response still fails platform completion after replyi
       return Response.json({ status: 'ok' });
     }
   );
-  gate.resolve();
+  gate.resolve(undefined);
   expect((await reply).status).toBe(200);
   expect(pending).toHaveLength(1);
   await expect(pending[0]).rejects.toThrow('HTTP response body leak');

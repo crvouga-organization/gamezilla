@@ -105,13 +105,13 @@ export type MutationExecutor<A = unknown, R = unknown> = {
 };
 
 export type MutationExecutorRegistry = Readonly<
-  Record<string, MutationExecutor<unknown, unknown>>
+  Record<string, MutationExecutor>
 >;
 
 export function mutationExecutorRegistry(
-  executors: readonly MutationExecutor<unknown, unknown>[]
+  executors: readonly MutationExecutor[]
 ): MutationExecutorRegistry {
-  const out: Record<string, MutationExecutor<unknown, unknown>> = {};
+  const out: Record<string, MutationExecutor> = {};
   for (const executor of executors) {
     const name = executor.contract.name;
     assert.ok(out[name] === undefined, `Duplicate mutation executor: ${name}`);

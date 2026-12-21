@@ -75,23 +75,30 @@ function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
   return diff === 0;
 }
 
-async function importHmacKey(secret: MoveReceiptSecret): Promise<CryptoKey> {
-  if (secret instanceof CryptoKey) return secret;
-  const raw =
-    typeof secret === 'string'
-      ? encoder.encode(secret)
-      : secret.slice(0, secret.byteLength);
-  assert.nonEmptyArray(
-    Array.from(raw),
-    'move receipt HMAC key must be non-empty'
-  );
-  return crypto.subtle.importKey(
-    'raw',
-    raw,
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign', 'verify']
-  );
+function importHmacKey(secret: MoveReceiptSecret): Promise<CryptoKey> {
+  return new Promise<CryptoKey>((resolve) => {
+    if (secret instanceof CryptoKey) {
+      resolve(secret);
+      return;
+    }
+    const raw =
+      typeof secret === 'string'
+        ? encoder.encode(secret)
+        : secret.slice(0, secret.byteLength);
+    assert.nonEmptyArray(
+      Array.from(raw),
+      'move receipt HMAC key must be non-empty'
+    );
+    resolve(
+      crypto.subtle.importKey(
+        'raw',
+        raw,
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign', 'verify']
+      )
+    );
+  });
 }
 
 export async function signMoveReceipt(

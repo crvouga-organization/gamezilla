@@ -117,14 +117,14 @@ test('failed command and failed retry wake retain the entire undelivered batch w
 });
 
 test('overlapping alarm changes finish in order so a slow wake cannot replace the earliest timer', async () => {
-  const started = Promise.withResolvers<void>();
-  const release = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<undefined>();
+  const release = Promise.withResolvers<undefined>();
   const completed: number[] = [];
   const runtime = new ScheduleRuntime({
     arm: async (at) => {
       if (at === null) throw new Error('Unexpected disarm');
       if (at === 20) {
-        started.resolve();
+        started.resolve(undefined);
         await release.promise;
       }
       completed.push(at);
@@ -133,7 +133,7 @@ test('overlapping alarm changes finish in order so a slow wake cannot replace th
   const first = runtime.upsert(timer('slow', 20));
   await started.promise;
   const second = runtime.upsert(timer('urgent', 10));
-  release.resolve();
+  release.resolve(undefined);
   await Promise.all([first, second]);
   expect(completed).toEqual([20, 10]);
   expect(runtime.earliestAt()).toBe(10);

@@ -146,7 +146,7 @@ export const reusePuzzleFile = scenarioAction({
 
 export const seedSavedPuzzleFile = scenarioAction({
   name: 'seedSavedPuzzleFile',
-  act: async (s, broken: boolean = false) => {
+  act: async (s, broken = false) => {
     reuseOnly.add(s);
     const { source, file } = puzzleFileGameOf(s);
     await seedSavedCatalogueFile(s, source, {

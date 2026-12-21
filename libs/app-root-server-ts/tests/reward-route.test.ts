@@ -155,7 +155,7 @@ test('only an exhausted free session gets an offer and signed callbacks credit t
         ...store,
         secretStore,
         http: {
-          fetch: async () => new Response(null, { status: 503 }),
+          fetch: () => Promise.resolve(new Response(null, { status: 503 })),
         },
       },
       async () => {
@@ -180,7 +180,8 @@ test('only an exhausted free session gets an offer and signed callbacks credit t
         ...store,
         secretStore,
         http: {
-          fetch: async () => Response.json({ keys: [{ keyId: 9, pem }] }),
+          fetch: () =>
+            Promise.resolve(Response.json({ keys: [{ keyId: 9, pem }] })),
         },
       },
       async () => {

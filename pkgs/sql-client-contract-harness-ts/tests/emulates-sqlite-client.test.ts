@@ -81,7 +81,7 @@ function registerTransactionAndSnapshotTests(): void {
     await applyTables(client, [
       defineTable({ domain: 't', name: 't', columns: { n: 'integer' } }),
     ]);
-    const held = Promise.withResolvers<void>();
+    const held = Promise.withResolvers<undefined>();
     const first = client.transaction(async (tx) => {
       await tx.run(sql<void>`INSERT INTO t (id, n) VALUES (${'1'}, ${1})`);
       await held.promise;
@@ -89,7 +89,7 @@ function registerTransactionAndSnapshotTests(): void {
     const second = client.transaction(async (tx) => {
       await tx.run(sql<void>`INSERT INTO t (id, n) VALUES (${'2'}, ${2})`);
     });
-    held.resolve();
+    held.resolve(undefined);
     await Promise.all([first, second]);
     const rows = await client.query(
       raw<{ id: string }>('SELECT id FROM t ORDER BY id')

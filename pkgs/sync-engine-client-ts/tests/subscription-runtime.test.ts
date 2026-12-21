@@ -53,7 +53,7 @@ test('reset preserves a pending first-sync waiter', async () => {
 });
 
 async function uploadAcknowledgementReplacesPushRefetch(): Promise<void> {
-  const started = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<undefined>();
   const response = Promise.withResolvers<readonly QueryResponse[]>();
   let requests = 0;
   let confirmed = 0;
@@ -64,7 +64,7 @@ async function uploadAcknowledgementReplacesPushRefetch(): Promise<void> {
       new Promise((resolvePromise) => {
         requests += 1;
         if (requests === 2) {
-          started.resolve();
+          started.resolve(undefined);
           resolvePromise(response.promise);
           return;
         }
@@ -225,10 +225,11 @@ test('foreground skips waking all scopes when push is connected and sync happene
   const runtime = new SubscriptionRuntime({
     actorId: () => 'actor',
     db: emptyDb,
-    postQueries: async (batch) => {
-      requests += 1;
-      return batch.map(() => ({ status: 'not_modified' as const }));
-    },
+    postQueries: (batch) =>
+      new Promise((resolve) => {
+        requests += 1;
+        resolve(batch.map(() => ({ status: 'not_modified' as const })));
+      }),
     getMergeDeps: () => mergeDeps,
     onError: (error) => {
       throw error;

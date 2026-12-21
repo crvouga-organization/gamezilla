@@ -377,7 +377,7 @@ export const GuestCardActions: Story = {
 export const CreatingSpace: Story = {
   args: { hostedCount: 0, spaces: [FRIEND_SPACE] },
   render: (args) => {
-    const request = Promise.withResolvers<void>();
+    const request = Promise.withResolvers<undefined>();
     return (
       <SpacesScreenView
         status={args.status}
@@ -388,7 +388,7 @@ export const CreatingSpace: Story = {
         recommended={args.recommended}
         cardActions={args.cardActions}
         onStartSpace={() => request.promise}
-        onOpenSpace={() => request.resolve()}
+        onOpenSpace={() => request.resolve(undefined)}
       />
     );
   },

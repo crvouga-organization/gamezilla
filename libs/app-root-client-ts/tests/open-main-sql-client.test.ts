@@ -70,7 +70,7 @@ beforeAll(() => {
 
 // regression: local-database-startup-missing-awaited-spans
 test('database connection is traced while the worker connection is pending', async () => {
-  const connection = Promise.withResolvers<void>();
+  const connection = Promise.withResolvers<undefined>();
   const client = SqlClientImplEmulatesSqlite.open();
   const logger = {
     debug: () => undefined,
@@ -92,7 +92,7 @@ test('database connection is traced while the worker connection is pending', asy
       })
   );
   expect(active.has('db.connect')).toBe(true);
-  connection.resolve();
+  connection.resolve(undefined);
   const opened = await pending;
   expect(active.has('db.connect')).toBe(false);
   await opened.disconnect();

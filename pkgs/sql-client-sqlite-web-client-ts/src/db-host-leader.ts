@@ -91,29 +91,36 @@ class LeaderTransportImpl implements LeaderTransport {
     this.nextId = createRpcIdFactory(`lead_${args.tabId}`);
   }
 
-  private async tryAcquireOwnership(
+  private tryAcquireOwnership(
     generation = this.generation
   ): Promise<'owner' | 'proxy'> {
-    assert.nonNegativeInteger(
-      generation,
-      'leader ownership generation must be a non-negative integer'
-    );
-    const locks = navigator.locks;
-    if (locks === undefined) return 'owner';
     return new Promise<'owner' | 'proxy'>((resolve) => {
-      void locks.request(
-        `db-owner:${this.dbName}`,
-        { mode: 'exclusive', ifAvailable: true },
-        (lock) => {
-          if (lock === null || generation !== this.generation) {
-            resolve('proxy');
-            return;
-          }
-          resolve('owner');
-          return new Promise<void>((release) => {
-            this.releaseLock = release;
-          });
-        }
+      assert.nonNegativeInteger(
+        generation,
+        'leader ownership generation must be a non-negative integer'
+      );
+      const locks = navigator.locks;
+      if (locks === undefined) {
+        resolve('owner');
+        return;
+      }
+      resolve(
+        new Promise<'owner' | 'proxy'>((resolve) => {
+          void locks.request(
+            `db-owner:${this.dbName}`,
+            { mode: 'exclusive', ifAvailable: true },
+            (lock) => {
+              if (lock === null || generation !== this.generation) {
+                resolve('proxy');
+                return;
+              }
+              resolve('owner');
+              return new Promise<void>((release) => {
+                this.releaseLock = release;
+              });
+            }
+          );
+        })
       );
     });
   }
@@ -280,32 +287,39 @@ class LeaderTransportImpl implements LeaderTransport {
     });
   }
 
-  private async requestOnce<O extends RpcOp>(
+  private requestOnce<O extends RpcOp>(
     op: O,
     payload: RpcRequest<O>['payload'],
     opts?: { timeoutMs?: number }
   ): Promise<RequestResult<O>> {
-    const runtime = this.ownerRuntime;
-    if (this.role === 'owner' && runtime !== null) {
-      return this.requestFromOwner(runtime, op, payload);
-    }
-    const id = this.nextId();
-    return awaitRpcResponse<RequestResult<O>>({
-      id,
-      op,
-      pending: this.pending,
-      timers: this.timers,
-      ...(opts?.timeoutMs !== undefined ? { timeoutMs: opts.timeoutMs } : {}),
-      send: () => {
-        this.rpcChannel?.postMessage({
+    return new Promise<RequestResult<O>>((resolve) => {
+      const runtime = this.ownerRuntime;
+      if (this.role === 'owner' && runtime !== null) {
+        resolve(this.requestFromOwner(runtime, op, payload));
+        return;
+      }
+      const id = this.nextId();
+      resolve(
+        awaitRpcResponse<RequestResult<O>>({
           id,
-          dbName: this.dbName,
           op,
-          payload,
-          from: this.tabId,
-          origin: this.tabId,
-        });
-      },
+          pending: this.pending,
+          timers: this.timers,
+          ...(opts?.timeoutMs !== undefined
+            ? { timeoutMs: opts.timeoutMs }
+            : {}),
+          send: () => {
+            this.rpcChannel?.postMessage({
+              id,
+              dbName: this.dbName,
+              op,
+              payload,
+              from: this.tabId,
+              origin: this.tabId,
+            });
+          },
+        })
+      );
     });
   }
 

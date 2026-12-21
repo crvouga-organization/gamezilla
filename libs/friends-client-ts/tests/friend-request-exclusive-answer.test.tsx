@@ -92,7 +92,7 @@ for (const kind of ['pills', 'modal'] as const) {
   for (const first of ['Accept', 'Decline'] as const) {
     // regression: friend-request-conflicting-answers
     test(`${kind}: ${first} excludes the opposite answer until failure, then allows another choice`, async () => {
-      const pending = Promise.withResolvers<void>();
+      const pending = Promise.withResolvers<undefined>();
       const calls: string[] = [];
       renderAnswers(kind, async (answer) => {
         calls.push(answer);
@@ -118,7 +118,7 @@ for (const kind of ['pills', 'modal'] as const) {
 for (const answer of ['Accept', 'Decline']) {
   test(`modal: ${answer} prevents leaving for a second decision while pending`, async () => {
     // regression: friend-request-pending-navigation
-    const pending = Promise.withResolvers<void>();
+    const pending = Promise.withResolvers<undefined>();
     const probe = renderAnswers('modal', () => pending.promise);
     fireEvent.click(screen.getByRole('button', { name: answer }));
     const viewProfile = screen.getByRole('button', { name: 'View profile' });

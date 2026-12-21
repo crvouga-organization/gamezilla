@@ -54,12 +54,18 @@ test('the player can randomize and confirm a complete board in the play stage', 
   mountFrame(() =>
     arranging({
       complete: true,
-      onRandomSetup: async () => {
-        calls.push('random');
-      },
-      onChooseSetup: async () => {
-        calls.push('choose');
-      },
+      onRandomSetup: () =>
+        new Promise<void>((resolve) => {
+          calls.push('random');
+
+          resolve();
+        }),
+      onChooseSetup: () =>
+        new Promise<void>((resolve) => {
+          calls.push('choose');
+
+          resolve();
+        }),
     })
   );
   const choose = screen.getByTestId('game-session-setup-choose');

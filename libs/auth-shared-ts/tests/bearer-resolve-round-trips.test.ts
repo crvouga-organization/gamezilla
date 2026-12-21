@@ -448,14 +448,15 @@ test('external account with empty user_id invalidates external user cache and re
     );
     const orphanServer: AuthServerPort = {
       ...authServer,
-      verifySessionToken: async () => ({
-        externalUserId: 'external-orphan',
-        accountId: null,
-        email: null,
-        expiresAt: null,
-        authenticatedAt: null,
-        synthetic: false,
-      }),
+      verifySessionToken: () =>
+        Promise.resolve({
+          externalUserId: 'external-orphan',
+          accountId: null,
+          email: null,
+          expiresAt: null,
+          authenticatedAt: null,
+          synthetic: false,
+        }),
     };
     const resolver = new BearerAuthResolver(db, orphanServer, {
       clock: { now: () => 1_000 },

@@ -45,8 +45,8 @@ test('a refused write refresh does not hold the next write behind a read', async
   await db.connect();
   await ensureFrameworkSchema(db);
   const { clock, timers } = createHarnessClock({ startMs: 1_000 });
-  const refresh = Promise.withResolvers<void>();
-  const started = Promise.withResolvers<void>();
+  const refresh = Promise.withResolvers<undefined>();
+  const started = Promise.withResolvers<undefined>();
   const sent: string[] = [];
   const errors: unknown[] = [];
   const queue = new MutationUploadQueue({
@@ -57,7 +57,7 @@ test('a refused write refresh does not hold the next write behind a read', async
     now: clock.now,
     onError: (error) => errors.push(error),
     onRejected: () => {
-      started.resolve();
+      started.resolve(undefined);
       return refresh.promise;
     },
     postBatch: async (rows) => {
@@ -78,7 +78,7 @@ test('a refused write refresh does not hold the next write behind a read', async
     expect(errors).toEqual([]);
     expect(sent).toEqual(['first-choice', 'fresh-choice']);
   } finally {
-    refresh.resolve();
+    refresh.resolve(undefined);
     await queue.stop();
     await db.disconnect();
   }

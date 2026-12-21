@@ -47,7 +47,7 @@ test('the sign-in callback waits for the server before it exchanges its one-time
       return Promise.resolve();
     },
   });
-  const server = Promise.withResolvers<void>();
+  const server = Promise.withResolvers<undefined>();
   let reachable = false;
   const app = createOfflineAuthClient(
     controller,
@@ -64,7 +64,7 @@ test('the sign-in callback waits for the server before it exchanges its one-time
   expect(calls).toEqual([]);
 
   reachable = true;
-  server.resolve();
+  server.resolve(undefined);
   await completed;
   expect(calls).toEqual(['exchange']);
 });

@@ -59,34 +59,33 @@ function memoryStore(): {
   const values = new Map<string, Uint8Array>();
   return {
     objectStore: {
-      async get(key): Promise<StoredObject | null> {
+      get(key): Promise<StoredObject | null> {
         const bytes = values.get(key);
-        return bytes === undefined
-          ? null
-          : {
-              body: new Blob([Uint8Array.from(bytes)]).stream(),
-              contentType: 'application/x-ndjson',
-              size: bytes.byteLength,
-            };
+        return Promise.resolve(
+          bytes === undefined
+            ? null
+            : {
+                body: new Blob([Uint8Array.from(bytes)]).stream(),
+                contentType: 'application/x-ndjson',
+                size: bytes.byteLength,
+              }
+        );
       },
-      async put(key, bytes) {
+      put(key, bytes) {
         values.set(key, bytes);
+        return Promise.resolve();
       },
-      async head(key) {
-        return values.has(key);
-      },
-      async delete(key) {
+      head: (key) => Promise.resolve(values.has(key)),
+      delete(key) {
         values.delete(key);
+        return Promise.resolve();
       },
-      async deleteMany(keys) {
+      deleteMany(keys) {
         for (const key of keys) values.delete(key);
+        return Promise.resolve();
       },
-      getUri() {
-        return Promise.resolve(null);
-      },
-      async listKeys() {
-        return [...values.keys()].sort();
-      },
+      getUri: () => Promise.resolve(null),
+      listKeys: () => Promise.resolve([...values.keys()].sort()),
       withPrefix() {
         return this;
       },

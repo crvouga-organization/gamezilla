@@ -212,19 +212,19 @@ function stubRooms(
 ): RoomServicePort {
   return {
     read,
-    hasAuthority: async () => false,
-    send: send ?? (async () => ({ ok: true, state: {} })),
-    setAvailability: async () => {},
-    disconnect: async () => {},
-    sendAndDisconnect: async () => ({ ok: true, state: {} }),
-    eraseIdentity: async () => {},
+    hasAuthority: () => Promise.resolve(false),
+    send: send ?? (() => Promise.resolve({ ok: true, state: {} })),
+    setAvailability: () => Promise.resolve(),
+    disconnect: () => Promise.resolve(),
+    sendAndDisconnect: () => Promise.resolve({ ok: true, state: {} }),
+    eraseIdentity: () => Promise.resolve(),
   };
 }
 
 test('playMultiplayerMove overlaps room device-control read with space membership check and reuses readAhead cache', async () => {
   const { db, env } = await openServerMoveFixture();
   try {
-    const spaceGate = Promise.withResolvers<void>();
+    const spaceGate = Promise.withResolvers<undefined>();
     let roomReadStartedBeforeSpaceResolved = false;
     let spaceResolved = false;
     const queries: string[] = [];
@@ -240,11 +240,14 @@ test('playMultiplayerMove overlaps room device-control read with space membershi
       },
       run: (q) => db.run(q),
     });
-    const rooms = stubRooms(async () => {
-      roomReadStartedBeforeSpaceResolved = !spaceResolved;
-      spaceGate.resolve();
-      return {};
-    });
+    const rooms = stubRooms(
+      () =>
+        new Promise((resolvePromise) => {
+          roomReadStartedBeforeSpaceResolved = !spaceResolved;
+          spaceGate.resolve(undefined);
+          resolvePromise({});
+        })
+    );
     const moveArgs = {
       spaceId: 'space-1',
       gameId: 'game-1',
@@ -332,10 +335,13 @@ test('playMultiplayerMove skips room device-control check when reading the recei
   const { db, env } = await openServerMoveFixture();
   try {
     let roomReadCalls = 0;
-    const rooms = stubRooms(async () => {
-      roomReadCalls += 1;
-      return {};
-    });
+    const rooms = stubRooms(
+      () =>
+        new Promise((resolve) => {
+          roomReadCalls += 1;
+          resolve({});
+        })
+    );
     const tx: MutationDb = {
       query: (q) => {
         if (q.sql.includes('chess_multiplayer_commands')) {
@@ -399,10 +405,11 @@ test('resignMultiplayer routes ongoing DO-authoritative turn games through the l
     const sent: unknown[] = [];
     const readTopics: string[] = [];
     const rooms = stubRooms(
-      async (topic) => {
-        if (topic !== undefined) readTopics.push(topic);
-        return {};
-      },
+      (topic) =>
+        new Promise((resolve) => {
+          if (topic !== undefined) readTopics.push(topic);
+          resolve({});
+        }),
       async (_topic, _id, payload) => {
         sent.push(payload);
         const stateGame = MultiplayerGameChanged.is(payload)
@@ -463,7 +470,7 @@ test('resignMultiplayer surfaces room initialization failures and missing room s
   const { db, env } = await openServerMoveFixture();
   try {
     const failingRooms = stubRooms(
-      async () => ({}),
+      () => Promise.resolve({}),
       async () => ({
         ok: false,
         error: { type: ROOM_ERROR_TYPE.internal, reason: 'room down' },

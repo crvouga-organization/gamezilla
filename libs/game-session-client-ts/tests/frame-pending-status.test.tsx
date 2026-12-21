@@ -58,7 +58,7 @@ test('a deferred choice replaces the own-turn prompt until success without editi
   mount(fixture);
   const status = () => screen.getByTestId('game-session-status');
   expect(status()).toHaveTextContent('Your turn.');
-  const completion = Promise.withResolvers<void>();
+  const completion = Promise.withResolvers<undefined>();
   const request = fixture.submit(completion.promise);
   expect(gameSessionCanMove(fixture.model, live)).toBe(false);
   expect(status()).toHaveTextContent('Sending choice…');
@@ -69,7 +69,7 @@ test('a deferred choice replaces the own-turn prompt until success without editi
     false
   );
   expect(fixture.model.current()).toBe(fixture.initial);
-  completion.resolve();
+  completion.resolve(undefined);
   await request;
   expect(status()).toHaveTextContent('Your turn.');
   expect(status()).not.toHaveTextContent('Sending choice…');
@@ -81,7 +81,7 @@ test('a deferred choice replaces the own-turn prompt until success without editi
 test('a refused choice restores the own-turn cue and retry eligibility with the same position', async () => {
   const fixture = pendingFrameModel();
   mount(fixture);
-  const completion = Promise.withResolvers<void>();
+  const completion = Promise.withResolvers<undefined>();
   const request = fixture.submit(completion.promise);
   expect(screen.getByTestId('game-session-status')).not.toHaveTextContent(
     'Your turn.'
@@ -103,7 +103,7 @@ test('pending suppresses only the submitting viewer seat, including simultaneous
   const fixture = pendingFrameModel();
   const game = { ...fixture.initial, awaiting: ['white', 'black'] as const };
   const simultaneous = { ...game, awaiting: [...game.awaiting] };
-  const completion = Promise.withResolvers<void>();
+  const completion = Promise.withResolvers<undefined>();
   const request = fixture.submit(completion.promise);
   expect(frameSeatDeciding(simultaneous, 'white', fixture.model)).toBe(false);
   expect(frameSeatDeciding(simultaneous, 'black', fixture.model)).toBe(true);
@@ -117,7 +117,7 @@ test('pending suppresses only the submitting viewer seat, including simultaneous
       fixture.model
     )
   ).toBe(false);
-  completion.resolve();
+  completion.resolve(undefined);
   await request;
 });
 

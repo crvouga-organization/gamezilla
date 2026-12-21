@@ -225,7 +225,7 @@ test('a slow archive lookup does not block the next available upload slot', asyn
     'board',
   ]);
   const directory = await release(Object.fromEntries(files));
-  const first = Promise.withResolvers<void>();
+  const first = Promise.withResolvers<undefined>();
   const seen = new Set<string>();
   let active = 0;
   let peak = 0;
@@ -236,7 +236,7 @@ test('a slow archive lookup does not block the next available upload slot', asyn
       seen.add(key);
       if (seen.size === 1) await first.promise;
       else await Promise.resolve();
-      if (seen.size === files.length) first.resolve();
+      if (seen.size === files.length) first.resolve(undefined);
       active--;
       return true;
     },

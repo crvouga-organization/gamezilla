@@ -58,7 +58,7 @@ export function observeChildFailures(
   serviceName: string
 ): void {
   let stderr = '';
-  const finished = Promise.withResolvers<void>();
+  const finished = Promise.withResolvers<undefined>();
   diagnostics.set(child, finished.promise);
   child.stderr?.on('data', (chunk: Buffer) => {
     process.stderr.write(chunk);
@@ -73,7 +73,7 @@ export function observeChildFailures(
   );
   child.once('close', (code, signal) => {
     if (expectedExits.has(child) || (code === 0 && signal === null)) {
-      finished.resolve();
+      finished.resolve(undefined);
       return;
     }
     const error = new Error(
@@ -87,7 +87,7 @@ export function observeChildFailures(
       ...(code === null ? {} : { exitCode: code }),
       ...(signal === null ? {} : { signal }),
     });
-    finished.resolve();
+    finished.resolve(undefined);
   });
 }
 

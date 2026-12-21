@@ -70,7 +70,7 @@ function fakeAuthPort(): AuthClientPort {
     session: {
       getSnapshot: () => AUTH_SESSION_INITIAL,
       subscribe: () => () => undefined,
-      refresh: async () => undefined,
+      refresh: () => Promise.resolve(undefined),
     },
     signIn: unused,
     requestEmailLink: unused,
@@ -126,9 +126,12 @@ function makeStorage() {
     [SESSION_TOKEN_KEY]: 'session-token',
   };
   return new SecureStorageStore({
-    getItem: async (key: string) => stored[key] ?? null,
-    setItem: async () => undefined,
-    deleteItem: async () => undefined,
+    getItem: (key: string) =>
+      new Promise((resolve) => {
+        resolve(stored[key] ?? null);
+      }),
+    setItem: () => Promise.resolve(undefined),
+    deleteItem: () => Promise.resolve(undefined),
   });
 }
 

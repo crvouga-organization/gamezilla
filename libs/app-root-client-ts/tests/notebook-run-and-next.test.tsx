@@ -15,7 +15,7 @@ import { cleanup, fireEvent, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 function delayedSql() {
-  const gate = Promise.withResolvers<void>();
+  const gate = Promise.withResolvers<undefined>();
   const executed: string[] = [];
   let pending: Promise<unknown> | undefined;
   const client: SqlClient = {
@@ -44,7 +44,7 @@ function delayedSql() {
     client,
     executed,
     async finish() {
-      gate.resolve();
+      gate.resolve(undefined);
       await pending;
     },
   };

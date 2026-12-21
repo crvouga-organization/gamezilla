@@ -243,7 +243,7 @@ describe('instant setup controls and confirm copy', () => {
 
 describe('optimistic search queue transitions', () => {
   test('Find transitions immediately to searching and rolls back cleanly if server rejects', async () => {
-    const deferred = Promise.withResolvers<void>();
+    const deferred = Promise.withResolvers<undefined>();
     const h = createCommandHarness({
       send: () =>
         new Promise<void>((resolve) => {
@@ -307,7 +307,7 @@ describe('optimistic search queue transitions', () => {
 
 describe('optimistic Find-Stop race cancellation', () => {
   test('rapid Find then Stop exits immediately and cancels the server search once Find lands', async () => {
-    const beginGate = Promise.withResolvers<void>();
+    const beginGate = Promise.withResolvers<undefined>();
     const calls: string[] = [];
     const h = createCommandHarness({
       send: async (name) => {
@@ -339,7 +339,7 @@ describe('optimistic Find-Stop race cancellation', () => {
       flush();
       expect(h.search()).toBeNull();
 
-      beginGate.resolve();
+      beginGate.resolve(undefined);
       await Promise.all([beginTask, stopTask]);
       flush();
       expect(calls).toEqual(['findChessOpponent', 'stopFindingChessOpponent']);
@@ -352,7 +352,7 @@ describe('optimistic Find-Stop race cancellation', () => {
 
 describe('optimistic post-game and in-game commands', () => {
   test('New opponent enters searching immediately and rolls back on failure', async () => {
-    const gate = Promise.withResolvers<void>();
+    const gate = Promise.withResolvers<undefined>();
     const h = createCommandHarness({
       initialGame: makeGame({ outcome: 'white' }),
       send: () => gate.promise,
@@ -377,8 +377,8 @@ describe('optimistic post-game and in-game commands', () => {
 
 describe('optimistic in-game move and draw rollback', () => {
   test('turn move and draw offer update immediately and roll back cleanly on refusal', async () => {
-    const moveGate = Promise.withResolvers<void>();
-    const drawGate = Promise.withResolvers<void>();
+    const moveGate = Promise.withResolvers<undefined>();
+    const drawGate = Promise.withResolvers<undefined>();
     const rules = createTurnGames([{ rules: TURN_RULES, capabilities: {} }]);
     const h = createCommandHarness({
       initialGame: makeGame(),

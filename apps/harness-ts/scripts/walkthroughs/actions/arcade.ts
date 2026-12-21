@@ -159,9 +159,9 @@ async function privacy(d: Director) {
     [a, seen.host],
     [b, seen.guest],
   ] as const)
-    await p.verify('No unhit enemy ships exposed', async () => {
+    await p.verify('No unhit enemy ships exposed', () => {
       expect(n).toBe(0);
-      return 'Only own fleet and public shots';
+      return Promise.resolve('Only own fleet and public shots');
     });
 }
 const press = (p: Player, name: string) =>
@@ -172,7 +172,7 @@ export async function fleets(d: Director, openingShots = true) {
     ['arrange', 'Fleets', d.all],
     'Choose a perimeter formation and mirror Basil’s fleet',
     'Each player has five ships and can confirm a private setup',
-    async () =>
+    () =>
       d.together(d.all, async (p) => {
         const choose = p.loc('multiplayer-setup-choose');
         await expect(choose).toBeDisabled();
@@ -202,7 +202,7 @@ export async function fleets(d: Director, openingShots = true) {
     'Both captains see their own ships and no hidden enemy ships',
     async () => {
       await d.actor('B').hit('multiplayer-setup-choose');
-      await d.together(d.all, async (p) => p.see('multiplayer-board'));
+      await d.together(d.all, (p) => p.see('multiplayer-board'));
       await privacy(d);
     }
   );

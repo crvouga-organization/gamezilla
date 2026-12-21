@@ -254,7 +254,7 @@ describe('search recovery before local sync', () => {
 
   test('a newer clock choice survives a failed Stop refresh', async () => {
     const h = createRaceHarness({});
-    const refresh = Promise.withResolvers<void>();
+    const refresh = Promise.withResolvers<undefined>();
     try {
       await h.begin('slow-find', 'fixture/5+0');
       const stop = runOptimisticStop(h.reads, {
@@ -420,11 +420,11 @@ test('a withdrawn Find with a lost response cannot replace an immediate new Find
 });
 
 test('a failed Find and withdrawal cannot satisfy a new Find on the same clock', async () => {
-  const sent = Promise.withResolvers<void>();
+  const sent = Promise.withResolvers<undefined>();
   const firstResponse = Promise.withResolvers<void>();
   const h = createRaceHarness({
     gates: [firstResponse],
-    onSend: () => sent.resolve(),
+    onSend: () => sent.resolve(undefined),
   });
   const withdrawPending = mock(async () =>
     Promise.resolve()

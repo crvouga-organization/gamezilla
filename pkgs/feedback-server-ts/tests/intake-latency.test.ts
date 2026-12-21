@@ -52,7 +52,7 @@ test('a bug report starts checking receipt while the sender daily limit is still
     new ObjectStoreImplInMemory(),
     clock
   );
-  const findStarted = Promise.withResolvers<void>();
+  const findStarted = Promise.withResolvers<undefined>();
   const resolveLimit = Promise.withResolvers<null>();
   let findStartedBeforeLimitSettled = false;
   let limitSettled = false;
@@ -63,7 +63,7 @@ test('a bug report starts checking receipt while the sender daily limit is still
         find(id) {
           return new Promise((resolvePromise) => {
             findStartedBeforeLimitSettled = !limitSettled;
-            findStarted.resolve();
+            findStarted.resolve(undefined);
             resolvePromise(records.find(id));
           });
         },
@@ -93,8 +93,8 @@ test('report.json is uploaded in parallel with screenshots and all finish before
     new ObjectStoreImplInMemory(),
     clock
   );
-  const screenshotGate = Promise.withResolvers<void>();
-  const reportJsonStarted = Promise.withResolvers<void>();
+  const screenshotGate = Promise.withResolvers<undefined>();
+  const reportJsonStarted = Promise.withResolvers<undefined>();
   let screenshotFinished = false;
   let reportJsonStartedWhileScreenshotPending = false;
   let recordedBeforeUploadsFinished = false;
@@ -118,7 +118,7 @@ test('report.json is uploaded in parallel with screenshots and all finish before
           }
           if (name === 'report.json') {
             reportJsonStartedWhileScreenshotPending = !screenshotFinished;
-            reportJsonStarted.resolve();
+            reportJsonStarted.resolve(undefined);
           }
           await attachments.put(id, name, bytes, contentType);
         },
@@ -131,7 +131,7 @@ test('report.json is uploaded in parallel with screenshots and all finish before
     pictures: [new Blob([PNG], { type: 'image/png' })],
   });
   await reportJsonStarted.promise;
-  screenshotGate.resolve();
+  screenshotGate.resolve(undefined);
   expect((await pending).status).toBe(201);
   expect(reportJsonStartedWhileScreenshotPending).toBe(true);
   expect(recordedBeforeUploadsFinished).toBe(false);
@@ -171,16 +171,17 @@ test('intake waits for dailyLimitFor once device count reaches the guest limit',
     store: {
       records: {
         ...records,
-        countOnDay: async () => ({ fromDevice: 20, total: 20 }),
+        countOnDay: () => Promise.resolve({ fromDevice: 20, total: 20 }),
       },
       attachments,
     },
     clock,
     allowedOrigins: [ORIGIN],
-    dailyLimitFor: async () => {
-      waitCount++;
-      return limitGate.promise;
-    },
+    dailyLimitFor: () =>
+      new Promise((resolve) => {
+        waitCount++;
+        resolve(limitGate.promise);
+      }),
   });
 
   let finished = false;

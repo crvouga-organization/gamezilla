@@ -5,12 +5,12 @@ import { attachInitializingSqliteWorkerHost } from '@pkgs/sql-client-sqlite-web-
 // regression: sqlite-worker-initialization-rejection-hides-cause
 test('an early open receives the WASM initialization error instead of timing out', async () => {
   const responses: unknown[] = [];
-  const answered = Promise.withResolvers<void>();
+  const answered = Promise.withResolvers<undefined>();
   const port: SqliteWorkerPort = {
     onmessage: null,
     postMessage: (message) => {
       responses.push(message);
-      answered.resolve();
+      answered.resolve(undefined);
     },
   };
   const error = new TypeError('Failed to fetch sqlite3.wasm');

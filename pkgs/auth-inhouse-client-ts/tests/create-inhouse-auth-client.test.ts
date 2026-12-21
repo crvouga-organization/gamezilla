@@ -78,17 +78,21 @@ describe('createInhouseAuthClient / oauth', () => {
   });
 });
 
+function tokenFetch(): Promise<Response> {
+  return Promise.resolve(
+    new Response(JSON.stringify({ token: 't' }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })
+  );
+}
+
 describe('createInhouseAuthClient / oauth', () => {
   test('cancel maps to AUTH_SSO_CANCELLED_ERROR', async () => {
     const port = createInhouseAuthClient({
       baseURL: BASE_URL,
       ...createHarnessClock(),
-      fetch: async () => {
-        return new Response(JSON.stringify({ token: 't' }), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
-      },
+      fetch: tokenFetch,
       bearerStore: createBearerTokenStore({ storageKey: 'myapp.auth.bearer' }),
       callbackUrl: CALLBACK,
       openAuthSession: () => Promise.resolve({ type: 'cancel' }),
@@ -103,9 +107,7 @@ describe('createInhouseAuthClient / oauth', () => {
     const port = createInhouseAuthClient({
       baseURL: BASE_URL,
       ...createHarnessClock(),
-      fetch: async () => {
-        return new Response('{}', { status: 404 });
-      },
+      fetch: () => Promise.resolve(new Response('{}', { status: 404 })),
       bearerStore: createBearerTokenStore({ storageKey: 'myapp.auth.bearer' }),
       callbackUrl: CALLBACK,
       openAuthSession: () =>
@@ -121,12 +123,7 @@ describe('createInhouseAuthClient / oauth', () => {
     const port = createInhouseAuthClient({
       baseURL: BASE_URL,
       ...createHarnessClock(),
-      fetch: async () => {
-        return new Response(JSON.stringify({ token: 't' }), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
-      },
+      fetch: tokenFetch,
       bearerStore: createBearerTokenStore({ storageKey: 'myapp.auth.bearer' }),
       callbackUrl: CALLBACK,
       openAuthSession: () =>

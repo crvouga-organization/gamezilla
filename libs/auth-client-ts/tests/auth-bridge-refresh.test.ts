@@ -63,21 +63,29 @@ function makeDeps(
 test('AuthBridgeRefresh unauthorized recovery: 401 refresh clears dead token and binds anon account id', async () => {
   const calls: string[] = [];
   const store = createSecureStorageStore(createInMemorySecureStorage());
-  const deps = makeDeps(store, async (input) => {
-    const url = String(input);
-    calls.push(url);
-    if (url.includes('/identity/refresh')) {
-      return jsonResponse(401, { error: 'Invalid or expired session' });
-    }
-    if (url.includes('/identity/anon/ensure')) {
-      return jsonResponse(200, {
-        userId: SERVER_ID,
-        accountId: SERVER_ID,
-        isAnon: true,
-      });
-    }
-    throw new Error(`unexpected fetch: ${url}`);
-  });
+  const deps = makeDeps(
+    store,
+    (input) =>
+      new Promise((resolve) => {
+        const url = String(input);
+        calls.push(url);
+        if (url.includes('/identity/refresh')) {
+          resolve(jsonResponse(401, { error: 'Invalid or expired session' }));
+          return;
+        }
+        if (url.includes('/identity/anon/ensure')) {
+          resolve(
+            jsonResponse(200, {
+              userId: SERVER_ID,
+              accountId: SERVER_ID,
+              isAnon: true,
+            })
+          );
+          return;
+        }
+        throw new Error(`unexpected fetch: ${url}`);
+      })
+  );
 
   await new SessionCapabilityStore(store).write({
     token: 'dead-token',
@@ -101,13 +109,12 @@ test('AuthBridgeRefresh unauthorized recovery: 401 refresh clears dead token and
 test('AuthBridgeRefresh unauthorized recovery: non-auth refresh failure keeps local token and skips anon ensure', async () => {
   const calls: string[] = [];
   const store = createSecureStorageStore(createInMemorySecureStorage());
-  const deps = makeDeps(store, async (input) => {
+  const deps = makeDeps(store, (input) => {
     const url = String(input);
     calls.push(url);
-    if (url.includes('/identity/refresh')) {
-      return jsonResponse(503, { error: 'unavailable' });
-    }
-    throw new Error(`unexpected fetch: ${url}`);
+    return url.includes('/identity/refresh')
+      ? Promise.resolve(jsonResponse(503, { error: 'unavailable' }))
+      : Promise.reject(new Error(`unexpected fetch: ${url}`));
   });
 
   await new SessionCapabilityStore(store).write({
@@ -131,9 +138,11 @@ test('AuthBridgeRefresh unauthorized recovery: non-auth refresh failure keeps lo
 // regression: auth-refresh-boot-unavailable-logged-as-error
 test('AuthBridgeRefresh unavailable connection: a refresh while the connection is unavailable is deferred, not an error', async () => {
   const store = createSecureStorageStore(createInMemorySecureStorage());
-  const deps = makeDeps(store, async () => {
-    throw new HttpNetworkError('The connection is currently unavailable.');
-  });
+  const deps = makeDeps(store, () =>
+    Promise.reject(
+      new HttpNetworkError('The connection is currently unavailable.')
+    )
+  );
   const errors: string[] = [];
   deps.log.error = (message) => {
     errors.push(message);
@@ -170,23 +179,26 @@ test('AuthBridgeRefresh unavailable connection: a lapsed saved session is droppe
   const calls: string[] = [];
   const deps = makeDeps(
     store,
-    async (input) => {
+    (input) => {
       const url = String(input);
-      if (!available) {
-        throw new HttpNetworkError('The connection is currently unavailable.');
-      }
+      if (!available)
+        return Promise.reject(
+          new HttpNetworkError('The connection is currently unavailable.')
+        );
       calls.push(url);
-      if (url.includes('/identity/refresh')) {
-        return jsonResponse(401, { error: 'Invalid or expired session' });
-      }
-      if (url.includes('/identity/anon/ensure')) {
-        return jsonResponse(200, {
-          userId: SERVER_ID,
-          accountId: SERVER_ID,
-          isAnon: true,
-        });
-      }
-      throw new Error(`unexpected fetch: ${url}`);
+      if (url.includes('/identity/refresh'))
+        return Promise.resolve(
+          jsonResponse(401, { error: 'Invalid or expired session' })
+        );
+      if (url.includes('/identity/anon/ensure'))
+        return Promise.resolve(
+          jsonResponse(200, {
+            userId: SERVER_ID,
+            accountId: SERVER_ID,
+            isAnon: true,
+          })
+        );
+      return Promise.reject(new Error(`unexpected fetch: ${url}`));
     },
     () => SERVER_ID
   );
@@ -323,15 +335,19 @@ test('AuthBridgeRefresh new sign-in: a lost connection holds the sign-in until i
   let online = false;
   let attempts = 0;
   const reconnect: { resume: (() => void) | null } = { resume: null };
-  const deps = makeDeps(store, async (input) => {
-    const url = String(input);
-    if (!url.includes('/identity/refresh')) {
-      throw new Error(`unexpected fetch: ${url}`);
-    }
-    attempts += 1;
-    if (!online) throw new HttpNetworkError('offline');
-    return jsonResponse(200, { accountId: SERVER_ID });
-  });
+  const deps = makeDeps(
+    store,
+    (input) =>
+      new Promise((resolve) => {
+        const url = String(input);
+        if (!url.includes('/identity/refresh')) {
+          throw new Error(`unexpected fetch: ${url}`);
+        }
+        attempts += 1;
+        if (!online) throw new HttpNetworkError('offline');
+        resolve(jsonResponse(200, { accountId: SERVER_ID }));
+      })
+  );
   deps.waitUntilAvailable = () =>
     online
       ? Promise.resolve()
@@ -374,17 +390,24 @@ test('AuthBridgeRefresh local-first account bind: network failure still binds a 
 test('AuthBridgeRefresh local-first account bind: existing local id is kept when ensure returns a different user', async () => {
   const store = createSecureStorageStore(createInMemorySecureStorage());
   await store.setValue(LAST_LOCAL_ACCOUNT_ID_KEY, LOCAL_ID);
-  const deps = makeDeps(store, async (input) => {
-    const url = String(input);
-    if (url.includes('/identity/anon/ensure')) {
-      return jsonResponse(200, {
-        userId: SERVER_ID,
-        accountId: SERVER_ID,
-        isAnon: true,
-      });
-    }
-    throw new Error(`unexpected fetch: ${url}`);
-  });
+  const deps = makeDeps(
+    store,
+    (input) =>
+      new Promise((resolve) => {
+        const url = String(input);
+        if (url.includes('/identity/anon/ensure')) {
+          resolve(
+            jsonResponse(200, {
+              userId: SERVER_ID,
+              accountId: SERVER_ID,
+              isAnon: true,
+            })
+          );
+          return;
+        }
+        throw new Error(`unexpected fetch: ${url}`);
+      })
+  );
 
   await new AuthBridgeRefresh(deps).bindLocalAccountThenEnsure();
 
@@ -393,17 +416,24 @@ test('AuthBridgeRefresh local-first account bind: existing local id is kept when
 
 test('AuthBridgeRefresh local-first account bind: first bind adopts server id when ensure returns a different user', async () => {
   const store = createSecureStorageStore(createInMemorySecureStorage());
-  const deps = makeDeps(store, async (input) => {
-    const url = String(input);
-    if (url.includes('/identity/anon/ensure')) {
-      return jsonResponse(200, {
-        userId: SERVER_ID,
-        accountId: SERVER_ID,
-        isAnon: true,
-      });
-    }
-    throw new Error(`unexpected fetch: ${url}`);
-  });
+  const deps = makeDeps(
+    store,
+    (input) =>
+      new Promise((resolve) => {
+        const url = String(input);
+        if (url.includes('/identity/anon/ensure')) {
+          resolve(
+            jsonResponse(200, {
+              userId: SERVER_ID,
+              accountId: SERVER_ID,
+              isAnon: true,
+            })
+          );
+          return;
+        }
+        throw new Error(`unexpected fetch: ${url}`);
+      })
+  );
 
   await new AuthBridgeRefresh(deps).bindLocalAccountThenEnsure();
 
@@ -418,25 +448,31 @@ test('AuthBridgeRefresh waits for origin availability: network failure retries a
     release = resolve;
   });
   let attempts = 0;
-  const deps = makeDeps(store, async (input) => {
-    const url = String(input);
-    if (!url.includes('/identity/anon/ensure')) {
-      throw new Error(`unexpected fetch: ${url}`);
-    }
-    attempts += 1;
-    if (attempts === 1) {
-      available = false;
-      gate = new Promise<void>((resolve) => {
-        release = resolve;
-      });
-      throw new HttpNetworkError('down');
-    }
-    return jsonResponse(200, {
-      userId: LOCAL_ID,
-      accountId: LOCAL_ID,
-      isAnon: true,
-    });
-  });
+  const deps = makeDeps(
+    store,
+    (input) =>
+      new Promise((resolve) => {
+        const url = String(input);
+        if (!url.includes('/identity/anon/ensure')) {
+          throw new Error(`unexpected fetch: ${url}`);
+        }
+        attempts += 1;
+        if (attempts === 1) {
+          available = false;
+          gate = new Promise<void>((resolve) => {
+            release = resolve;
+          });
+          throw new HttpNetworkError('down');
+        }
+        resolve(
+          jsonResponse(200, {
+            userId: LOCAL_ID,
+            accountId: LOCAL_ID,
+            isAnon: true,
+          })
+        );
+      })
+  );
   deps.waitUntilAvailable = async () => {
     if (available) return;
     await gate;
@@ -469,7 +505,7 @@ test('AuthBridgeRefresh waits for origin availability: network failure retries a
 test('AuthBridgeRefresh pending follow-up refresh keeps its own expiresAt and externalUserId instead of inheriting the finished pass', async () => {
   const store = createSecureStorageStore(createInMemorySecureStorage());
   const { promise: firstInFlight, resolve: releaseFirst } =
-    Promise.withResolvers<void>();
+    Promise.withResolvers<undefined>();
   let call = 0;
   const deps = makeDeps(store, async (input) => {
     call += 1;
@@ -502,7 +538,7 @@ test('AuthBridgeRefresh pending follow-up refresh keeps its own expiresAt and ex
     force: true,
   });
   deps.signingInTokenRef.current = 'token-b';
-  releaseFirst();
+  releaseFirst(undefined);
   await first;
 
   const session = new SessionCapabilityStore(store);

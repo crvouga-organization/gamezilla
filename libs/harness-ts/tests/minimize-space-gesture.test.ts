@@ -6,62 +6,78 @@ import type {
   DriverNode,
 } from '@pkgs/ui-testing-root-shared-ts/driver';
 
+function unexpectedGesture(): never {
+  throw new Error('Unexpected gesture');
+}
+
+function createScriptDriver(handlers: {
+  readonly isVisible: (id: string) => boolean;
+  readonly tap: (id: string) => void;
+  readonly onHidden?: (id: string) => void;
+}): Driver {
+  return {
+    kind: 'script',
+    launch: unexpectedGesture,
+    close: unexpectedGesture,
+    key: unexpectedGesture,
+    snapshotHtml: unexpectedGesture,
+    get: (id): DriverNode => ({
+      get: unexpectedGesture,
+      attribute: () => Promise.resolve(null),
+      tapAt: unexpectedGesture,
+      drag: unexpectedGesture,
+      layout: unexpectedGesture,
+      selectFile: unexpectedGesture,
+      input: unexpectedGesture,
+      clear: unexpectedGesture,
+      key: unexpectedGesture,
+      scroll: unexpectedGesture,
+      wait: unexpectedGesture,
+      isVisible: () => Promise.resolve(handlers.isVisible(id)),
+      text: unexpectedGesture,
+      tap: () =>
+        new Promise<void>((resolve) => {
+          handlers.tap(id);
+          resolve();
+        }),
+      expect: {
+        visible: async () => {
+          if (!handlers.isVisible(id)) throw new Error(`${id} hidden`);
+        },
+        hidden: async () => {
+          handlers.onHidden?.(id);
+          if (handlers.isVisible(id)) throw new Error(`${id} still shown`);
+        },
+        text: unexpectedGesture,
+      },
+    }),
+  };
+}
+
 // regression: minimize-pressed-again-mid-transition
 test('presses Minimize once while the space shrinks into its pill', async () => {
   let pressed = false;
   let minimized = false;
   let minimizeTaps = 0;
-  const unused = (): never => {
-    throw new Error('Unexpected gesture');
-  };
-  const visible = (id: string): boolean =>
-    (id === Handles.spaceClose && !minimized) ||
-    (id === Handles.statusCurrentUser && minimized);
-  const ui: Driver = {
-    kind: 'script',
-    launch: unused,
-    close: unused,
-    key: unused,
-    snapshotHtml: unused,
-    get: (id): DriverNode => ({
-      get: unused,
-      attribute: () => Promise.resolve(null),
-      tapAt: unused,
-      drag: unused,
-      layout: unused,
-      selectFile: unused,
-      input: unused,
-      clear: unused,
-      key: unused,
-      scroll: unused,
-      wait: unused,
-      isVisible: async () => {
-        return visible(id);
-      },
-      text: unused,
-      tap: async () => {
-        if (id !== Handles.spaceClose) throw new Error(`tap ${id}`);
-        minimizeTaps += 1;
-        if (pressed) {
-          minimized = true;
-          throw new Error(
-            'timeout waiting for \'[data-testid="space-close"]\' to be actionable; the element is gone'
-          );
-        }
-        pressed = true;
-      },
-      expect: {
-        visible: async () => {
-          if (!visible(id)) throw new Error(`${id} hidden`);
-        },
-        hidden: async () => {
-          if (id === Handles.spaceClose && pressed) minimized = true;
-          if (visible(id)) throw new Error(`${id} still shown`);
-        },
-        text: unused,
-      },
-    }),
-  };
+  const ui = createScriptDriver({
+    isVisible: (id) =>
+      (id === Handles.spaceClose && !minimized) ||
+      (id === Handles.statusCurrentUser && minimized),
+    tap: (id) => {
+      if (id !== Handles.spaceClose) throw new Error(`tap ${id}`);
+      minimizeTaps += 1;
+      if (pressed) {
+        minimized = true;
+        throw new Error(
+          'timeout waiting for \'[data-testid="space-close"]\' to be actionable; the element is gone'
+        );
+      }
+      pressed = true;
+    },
+    onHidden: (id) => {
+      if (id === Handles.spaceClose && pressed) minimized = true;
+    },
+  });
   const account = await reachAccountMenu(ui, 20_000);
   expect(await account.isVisible()).toBe(true);
   expect(minimizeTaps).toBe(1);
@@ -71,54 +87,16 @@ test('presses Minimize once while the space shrinks into its pill', async () => 
 test('presses Minimize again when it went back to an earlier screen of the space', async () => {
   let depth = 2;
   let minimizeTaps = 0;
-  const unused = (): never => {
-    throw new Error('Unexpected gesture');
-  };
-  const visible = (id: string): boolean =>
-    (id === Handles.spaceClose && depth > 0) ||
-    (id === Handles.statusCurrentUser && depth === 0);
-  const ui: Driver = {
-    kind: 'script',
-    launch: unused,
-    close: unused,
-    key: unused,
-    snapshotHtml: unused,
-    get: (id): DriverNode => ({
-      get: unused,
-      attribute: () => Promise.resolve(null),
-      tapAt: unused,
-      drag: unused,
-      layout: unused,
-      selectFile: unused,
-      input: unused,
-      clear: unused,
-      key: unused,
-      scroll: unused,
-      wait: unused,
-      isVisible: () =>
-        new Promise((resolve) => {
-          resolve(visible(id));
-        }),
-      text: unused,
-      tap: () =>
-        new Promise<void>((resolve) => {
-          if (id !== Handles.spaceClose) throw new Error(`tap ${id}`);
-          minimizeTaps += 1;
-          depth -= 1;
-
-          resolve();
-        }),
-      expect: {
-        visible: async () => {
-          if (!visible(id)) throw new Error(`${id} hidden`);
-        },
-        hidden: async () => {
-          if (visible(id)) throw new Error(`${id} still shown`);
-        },
-        text: unused,
-      },
-    }),
-  };
+  const ui = createScriptDriver({
+    isVisible: (id) =>
+      (id === Handles.spaceClose && depth > 0) ||
+      (id === Handles.statusCurrentUser && depth === 0),
+    tap: (id) => {
+      if (id !== Handles.spaceClose) throw new Error(`tap ${id}`);
+      minimizeTaps += 1;
+      depth -= 1;
+    },
+  });
   const account = await reachAccountMenu(ui, 20_000);
   expect(await account.isVisible()).toBe(true);
   expect(minimizeTaps).toBe(2);

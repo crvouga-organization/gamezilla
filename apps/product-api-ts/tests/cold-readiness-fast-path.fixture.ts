@@ -13,9 +13,9 @@ const counts = {
 };
 
 const overlap = { activeDbOpen: false, activeHubFetch: false };
-const releaseDbOpen = Promise.withResolvers<void>();
-const releaseHubFetch = Promise.withResolvers<void>();
-const releaseDisconnect = Promise.withResolvers<void>();
+const releaseDbOpen = Promise.withResolvers<undefined>();
+const releaseHubFetch = Promise.withResolvers<undefined>();
+const releaseDisconnect = Promise.withResolvers<undefined>();
 const mode = process.argv[2] ?? 'cold-untraced';
 
 const db = {
@@ -96,8 +96,8 @@ await mock.module(
         overlap.activeDbOpen = true;
         if (overlap.activeHubFetch) {
           counts.parallelOverlap = true;
-          releaseDbOpen.resolve();
-          releaseHubFetch.resolve();
+          releaseDbOpen.resolve(undefined);
+          releaseHubFetch.resolve(undefined);
         }
         await releaseDbOpen.promise;
         overlap.activeDbOpen = false;
@@ -134,8 +134,8 @@ const hubNamespace = {
         overlap.activeHubFetch = true;
         if (overlap.activeDbOpen) {
           counts.parallelOverlap = true;
-          releaseDbOpen.resolve();
-          releaseHubFetch.resolve();
+          releaseDbOpen.resolve(undefined);
+          releaseHubFetch.resolve(undefined);
         }
         await releaseHubFetch.promise;
         overlap.activeHubFetch = false;
@@ -179,7 +179,7 @@ if (mode === 'cold-untraced') {
     ctx
   );
   const disconnectsBeforeWaitUntil = counts.dbDisconnects;
-  releaseDisconnect.resolve();
+  releaseDisconnect.resolve(undefined);
   await Promise.all(background.splice(0));
   const missingSecrets = await worker.fetch(
     new Request('https://api.example/api/health/ready'),

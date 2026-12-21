@@ -168,11 +168,7 @@ export const requestExport = scenarioAction({
 
 export const runPrivacyJobs = scenarioAction({
   name: 'runPrivacyJobs',
-  act: async (
-    s,
-    prepareExports: boolean = true,
-    eventIds?: readonly string[]
-  ) => {
+  act: async (s, prepareExports = true, eventIds?: readonly string[]) => {
     const consumerRegistry = new OutboxConsumerRegistry();
     for (const consumer of s.harness.outboxConsumers().all()) {
       if (prepareExports || consumer.id !== 'profile-prepare-export')
@@ -216,7 +212,7 @@ export const proofAges = scenarioAction({
 
 export const privacyTimePasses = scenarioAction({
   name: 'privacyTimePasses',
-  act: async (s, ms: number, prepareExports: boolean = true) => {
+  act: async (s, ms: number, prepareExports = true) => {
     requireVirtualTime(s);
     await s.session.waitForIdle();
     await sleepThroughTime(s, Math.max(0, ms - 2_000));
@@ -227,7 +223,7 @@ export const privacyTimePasses = scenarioAction({
 
 export const completeExport = scenarioAction({
   name: 'completeExport',
-  act: async (s, actor: string, fail: boolean = false) => {
+  act: async (s, actor: string, fail = false) => {
     const accountId = await readAccount(s, actor);
     const events = await s.harness.serverSql.sqlClient.query(
       sql<{

@@ -199,10 +199,13 @@ test('measureAlerts handles missing alerting, multi-objective SLO, missing clock
       spec: 'api',
       nowMs: () => Date.UTC(2026, 9, 1, 12),
       measure: {
-        'api-sli': async () => ({
-          kind: 'samples',
-          samples: [{ atMs: Date.UTC(2026, 9, 1, 11), value: 12 }],
-        }),
+        'api-sli': () =>
+          new Promise((resolve) => {
+            resolve({
+              kind: 'samples',
+              samples: [{ atMs: Date.UTC(2026, 9, 1, 11), value: 12 }],
+            });
+          }),
       },
       alerting,
     },
@@ -231,7 +234,7 @@ test('measureAlerts evaluates events measurements within window bounds', async (
       spec: 'api',
       nowMs: () => now,
       measure: {
-        'api-sli': async () => ({ kind: 'events', events }),
+        'api-sli': () => Promise.resolve({ kind: 'events', events }),
       },
       alerting: { minimumEventsPerHour: () => 5, respond: makeRespond },
     },

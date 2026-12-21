@@ -168,7 +168,7 @@ test('oversized acknowledgements cancel instead of buffering without bound', asy
 
 test('a stalled acknowledgement times out and cancels on virtual time', async () => {
   let canceled = false;
-  const reading = Promise.withResolvers<void>();
+  const reading = Promise.withResolvers<undefined>();
   const { clock, scope, exporter } = traceExporter(
     () =>
       new Promise((resolve) => {
@@ -176,7 +176,7 @@ test('a stalled acknowledgement times out and cancels on virtual time', async ()
           new Response(
             new ReadableStream({
               pull() {
-                reading.resolve();
+                reading.resolve(undefined);
               },
               cancel() {
                 canceled = true;
@@ -227,8 +227,8 @@ test.each([
 
 // regression: otlp-timeout-unfinished-http-request
 test('a timeout waits for transport cancellation before the invocation ends', async () => {
-  const aborted = Promise.withResolvers<void>();
-  const canceled = Promise.withResolvers<void>();
+  const aborted = Promise.withResolvers<undefined>();
+  const canceled = Promise.withResolvers<undefined>();
   const { clock, scope, exporter } = traceExporter(async () => {
     await aborted.promise;
     await canceled.promise;
@@ -242,10 +242,10 @@ test('a timeout waits for transport cancellation before the invocation ends', as
     });
   });
   clock.advance(5000);
-  aborted.resolve();
+  aborted.resolve(undefined);
   for (let turn = 0; turn < 20; turn++) await Promise.resolve();
   const prematureCallback = callbackRan;
-  canceled.resolve();
+  canceled.resolve(undefined);
   expect((await outcome).code).toBe(1);
   expect(prematureCallback).toBe(false);
   await expect(exporter.forceFlush()).rejects.toThrow(

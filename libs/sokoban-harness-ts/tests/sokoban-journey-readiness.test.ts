@@ -62,19 +62,19 @@ function loadingDevice(ready: Promise<void>) {
 
 // regression: sokoban-journey-key-before-board-ready
 test('opening a playtest waits for the requested board before its first move', async () => {
-  const ready = Promise.withResolvers<void>();
+  const ready = Promise.withResolvers<undefined>();
   const { device, keys, saved } = loadingDevice(ready.promise);
   const move = pushSokobanJourneyRight(device);
   expect(keys).toEqual([]);
   expect(saved).toEqual([]);
-  ready.resolve();
+  ready.resolve(undefined);
   await move;
   expect(keys).toEqual(['arrowRight']);
   expect(saved).toEqual(['Progress saved on this device.']);
 });
 
 test('an unavailable board fails the journey without sending a move', async () => {
-  const ready = Promise.withResolvers<void>();
+  const ready = Promise.withResolvers<undefined>();
   const { device, keys, saved } = loadingDevice(ready.promise);
   const move = pushSokobanJourneyRight(device);
   ready.reject(new Error('Board unavailable'));

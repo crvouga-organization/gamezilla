@@ -8,7 +8,7 @@ function listingStore(keys: readonly string[], holdChildren = false) {
   let peak = 0;
   let requests = 0;
   let children = 0;
-  const pair = Promise.withResolvers<void>();
+  const pair = Promise.withResolvers<undefined>();
   const wireKeys = keys.map((key) => `reports/${key}`).sort();
   const store = createS3ObjectStore({
     bucket: 'reports',
@@ -28,7 +28,7 @@ function listingStore(keys: readonly string[], holdChildren = false) {
         const prefix = url.searchParams.get('prefix') ?? '';
         if (holdChildren && prefix.includes('/source-')) {
           children += 1;
-          if (children === 2) pair.resolve();
+          if (children === 2) pair.resolve(undefined);
           await pair.promise;
         }
         const delimiter = url.searchParams.get('delimiter');

@@ -8,8 +8,8 @@ import { createRoot, createSignal, flush } from 'solid-js';
 import { createRaceHarness } from './optimistic-search-fixture';
 
 function pendingFind(transport = false) {
-  const gate = Promise.withResolvers<void>();
-  const started = Promise.withResolvers<void>();
+  const gate = Promise.withResolvers<undefined>();
+  const started = Promise.withResolvers<undefined>();
   const h = createRaceHarness({});
   return createRoot((dispose) => {
     const [gameId, select] = createSignal('fixture');
@@ -26,7 +26,7 @@ function pendingFind(transport = false) {
       },
       send: async () => {
         const origin = gameId();
-        started.resolve();
+        started.resolve(undefined);
         await gate.promise;
         if (transport) throw new Error('Disconnected');
         await state.accept(
@@ -46,7 +46,7 @@ function pendingFind(transport = false) {
       state,
       select,
       started: started.promise,
-      release: () => gate.resolve(),
+      release: () => gate.resolve(undefined),
       begin: () =>
         state.search('begin', () =>
           runOptimisticBegin(h.reads, commands, {
@@ -105,11 +105,11 @@ test('Stop while Find is pending cancels a late refusal without leaving a retry 
 });
 
 test('a second Find during a pending search shares the same request and Stop cancels it once', async () => {
-  const started = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<undefined>();
   const gate = Promise.withResolvers<void>();
   const h = createRaceHarness({
     gates: [gate],
-    onSend: () => started.resolve(),
+    onSend: () => started.resolve(undefined),
   });
   try {
     const first = h.begin('req-1', 'fixture/5+0');

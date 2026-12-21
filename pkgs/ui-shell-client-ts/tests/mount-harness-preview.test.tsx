@@ -26,14 +26,14 @@ test('the preview switches directly between clients and retains their mounted st
   window.history.replaceState(null, '', '?surface=alice');
   document.body.append(root);
   const disposed: string[] = [];
-  const closed = Promise.withResolvers<void>();
+  const closed = Promise.withResolvers<undefined>();
   const apps = ['alice', 'bob'].map((id) => ({
     id,
     label: id,
     content: () => {
       onCleanup(() => {
         disposed.push(id);
-        if (disposed.length === 2) closed.resolve();
+        if (disposed.length === 2) closed.resolve(undefined);
       });
       return <input aria-label={id} />;
     },

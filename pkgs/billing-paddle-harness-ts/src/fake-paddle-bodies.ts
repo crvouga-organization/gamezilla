@@ -119,3 +119,28 @@ function priceTermFields(body: JsonRecord): Partial<PaddlePrice> {
 export function priceFields(body: JsonRecord): Partial<PaddlePrice> {
   return { ...priceIdentityFields(body), ...priceTermFields(body) };
 }
+
+export function parseFakePaddleRequest(
+  input: string | URL | Request,
+  init: RequestInit | undefined,
+  apiKey: string
+):
+  | {
+      readonly ok: true;
+      readonly url: URL;
+      readonly method: string;
+      readonly body: JsonRecord;
+    }
+  | { readonly ok: false } {
+  const url = new URL(input instanceof Request ? input.url : String(input));
+  const auth = new Headers(init?.headers).get('authorization');
+  if (auth !== `Bearer ${apiKey}`) return { ok: false };
+  const raw = typeof init?.body === 'string' ? init.body : '';
+  const parsed: unknown = raw.length > 0 ? JSON.parse(raw) : {};
+  return {
+    ok: true,
+    url,
+    method: init?.method ?? 'GET',
+    body: isJsonRecord(parsed) ? parsed : {},
+  };
+}

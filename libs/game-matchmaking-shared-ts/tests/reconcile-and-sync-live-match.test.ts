@@ -47,16 +47,20 @@ function roomServiceFor(
   onSend?: () => void
 ): RoomServicePort {
   return {
-    read: async () => readState(),
-    send: async () => {
-      onSend?.();
-      return { ok: true, state: (sendState ?? readState)() };
-    },
-    disconnect: async () => undefined,
-    sendAndDisconnect: async () => ({ ok: true, state: {} }),
-    hasAuthority: async () => false,
-    setAvailability: async () => undefined,
-    eraseIdentity: async () => undefined,
+    read: () =>
+      new Promise((resolve) => {
+        resolve(readState());
+      }),
+    send: () =>
+      new Promise((resolve) => {
+        onSend?.();
+        resolve({ ok: true, state: (sendState ?? readState)() });
+      }),
+    disconnect: () => Promise.resolve(undefined),
+    sendAndDisconnect: () => Promise.resolve({ ok: true, state: {} }),
+    hasAuthority: () => Promise.resolve(false),
+    setAvailability: () => Promise.resolve(undefined),
+    eraseIdentity: () => Promise.resolve(undefined),
   };
 }
 

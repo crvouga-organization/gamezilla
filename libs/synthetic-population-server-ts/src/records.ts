@@ -60,7 +60,7 @@ export type Lease = {
   expiresAt: string;
 };
 export const workerHeartbeatSchema = z.object({
-  workerId: z.string().uuid(),
+  workerId: z.uuid(),
   version: z.string().min(1).max(128),
   capacity: z.number().int().min(1).max(32),
   draining: z.boolean(),
@@ -70,8 +70,8 @@ export const workerHeartbeatSchema = z.object({
 });
 export type WorkerHeartbeat = z.infer<typeof workerHeartbeatSchema>;
 export const leaseSchema = z.object({
-  userId: z.string().uuid(),
-  workerId: z.string().uuid(),
+  userId: z.uuid(),
+  workerId: z.uuid(),
   generation: z.number().int().positive(),
 });
 

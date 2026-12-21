@@ -47,45 +47,49 @@ class PgSessionGate {
     }
   }
 
-  async query<T>(work: () => Promise<T>): Promise<T> {
-    this.assertOpen();
-    const pending =
-      this.barrier !== undefined
-        ? this.barrier.then(() => this.dispatch(work))
-        : this.dispatch(work);
-    const release = () => {
-      this.concurrent.delete(done);
-    };
-    const done = pending.then(release, release);
-    this.concurrent.add(done);
-    return pending;
+  query<T>(work: () => Promise<T>): Promise<T> {
+    return new Promise<T>((resolve) => {
+      this.assertOpen();
+      const pending =
+        this.barrier !== undefined
+          ? this.barrier.then(() => this.dispatch(work))
+          : this.dispatch(work);
+      const release = () => {
+        this.concurrent.delete(done);
+      };
+      const done = pending.then(release, release);
+      this.concurrent.add(done);
+      resolve(pending);
+    });
   }
 
-  async exclusive<T>(work: () => Promise<T>): Promise<T> {
-    assert.ok(
-      typeof work === 'function',
-      'exclusive session work must be a function'
-    );
-    this.assertOpen();
-    const previous = [...this.concurrent];
-    this.concurrent.clear();
-    if (this.barrier !== undefined) previous.push(this.barrier);
-    const pending = Promise.all(previous).then(() => this.dispatch(work));
-    const release = () => {
-      if (this.barrier === done) this.barrier = undefined;
-    };
-    const done = pending.then(release, release);
-    this.barrier = done;
-    return pending;
+  exclusive<T>(work: () => Promise<T>): Promise<T> {
+    return new Promise<T>((resolve) => {
+      assert.ok(
+        typeof work === 'function',
+        'exclusive session work must be a function'
+      );
+      this.assertOpen();
+      const previous = [...this.concurrent];
+      this.concurrent.clear();
+      if (this.barrier !== undefined) previous.push(this.barrier);
+      const pending = Promise.all(previous).then(() => this.dispatch(work));
+      const release = () => {
+        if (this.barrier === done) this.barrier = undefined;
+      };
+      const done = pending.then(release, release);
+      this.barrier = done;
+      resolve(pending);
+    });
   }
 
   acquire() {
     const ready = Promise.withResolvers<(reason?: Error | boolean) => void>();
-    const held = Promise.withResolvers<void>();
+    const held = Promise.withResolvers<undefined>();
     void this.exclusive(() => {
       ready.resolve((reason) => {
         this.discard(reason);
-        held.resolve();
+        held.resolve(undefined);
       });
       return held.promise;
     }).catch(ready.reject);

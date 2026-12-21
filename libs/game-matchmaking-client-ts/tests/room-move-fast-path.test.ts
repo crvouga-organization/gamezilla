@@ -129,7 +129,7 @@ function stubRoom(options: {
       const result = options.onCommand(payload, (next) => {
         state = { [MATCH_GAME_KEY]: next };
       });
-      return { id: 'cmd-1', error: null, wait: async () => result };
+      return { id: 'cmd-1', error: null, wait: () => Promise.resolve(result) };
     },
   };
   return { room, commands };
@@ -157,7 +157,7 @@ function createHarness(options: {
       requestId: () => `req-${++seq}`,
       online: () => true,
       now: () => 5_000,
-      refresh: async () => undefined,
+      refresh: () => Promise.resolve(undefined),
       room: () => options.room ?? null,
       optimistic,
     };

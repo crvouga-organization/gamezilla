@@ -15,20 +15,21 @@ function trustedClick(window: Window, target: Element) {
   target.dispatchEvent(event);
 }
 
+function prepareButton(window: Window) {
+  const target = present(
+    window.document.querySelector('button'),
+    "window.document.querySelector('button')"
+  );
+  target.scrollIntoView = () => undefined;
+  target.getBoundingClientRect = () => new window.DOMRect(0, 100, 100, 40);
+  window.document.elementFromPoint = () => target;
+}
+
 async function tapReplacedButton(control: string, frames: boolean) {
   const window = new Window();
   const markup = `<button data-testid="${control}">Continue</button>`;
   window.document.body.innerHTML = markup;
-  const prepare = () => {
-    const target = present(
-      window.document.querySelector('button'),
-      "window.document.querySelector('button')"
-    );
-    target.scrollIntoView = () => undefined;
-    target.getBoundingClientRect = () => new window.DOMRect(0, 100, 100, 40);
-    window.document.elementFromPoint = () => target;
-  };
-  prepare();
+  prepareButton(window);
   Object.defineProperty(window, 'requestAnimationFrame', {
     value: (callback: (timestamp: number) => void) => {
       if (frames) queueMicrotask(() => callback(0));
@@ -39,7 +40,7 @@ async function tapReplacedButton(control: string, frames: boolean) {
     navigate: () => Promise.resolve(undefined),
     close: () => undefined,
     press: () => Promise.resolve(undefined),
-    screenshot: async () => new Uint8Array(),
+    screenshot: () => Promise.resolve(new Uint8Array()),
     evaluate: async (script) => {
       if (
         !script.includes('document.elementFromPoint') &&
@@ -49,7 +50,7 @@ async function tapReplacedButton(control: string, frames: boolean) {
       const result = await window.eval(script);
       if (script.includes('document.elementFromPoint')) {
         window.document.body.innerHTML = markup;
-        prepare();
+        prepareButton(window);
       }
       return result;
     },

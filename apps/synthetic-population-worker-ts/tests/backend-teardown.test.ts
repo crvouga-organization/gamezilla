@@ -53,11 +53,11 @@ test('backend cleanup drains an admitted request before disposing its harness', 
 // regression: synthetic-backend-disposes-before-http
 test('live-update cleanup waits for an admitted invalidation to finish', async () => {
   const wall = workerWallPorts();
-  const started = Promise.withResolvers<void>();
-  const release = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<undefined>();
+  const release = Promise.withResolvers<undefined>();
   const messaging = runtimePubSub(wall, {
     beforePublish: async () => {
-      started.resolve();
+      started.resolve(undefined);
       await release.promise;
     },
   });
@@ -65,11 +65,11 @@ test('live-update cleanup waits for an admitted invalidation to finish', async (
     const publish = messaging.events.publish('test:topic', { accepted: true });
     await started.promise;
     const closing = messaging.close();
-    release.resolve();
+    release.resolve(undefined);
     await publish;
     await closing;
   } finally {
-    release.resolve();
+    release.resolve(undefined);
     await messaging.close();
   }
 });

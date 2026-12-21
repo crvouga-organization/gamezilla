@@ -118,18 +118,23 @@ async function handleQueryRequest(
 export function createRoomAuthorityStore(storage: RoomAuthorityStorage) {
   const load = createOnlineSetLoader(storage);
   return {
-    async fetch(request: Request): Promise<Response> {
-      if (request.method !== 'POST') {
-        return new Response(null, { status: 405 });
-      }
-      const path = new URL(request.url).pathname;
-      if (path === ROOM_AUTHORITY_SET_PATH) {
-        return handleSetRequest(request, storage, load);
-      }
-      if (path === ROOM_AUTHORITY_QUERY_PATH) {
-        return handleQueryRequest(request, load);
-      }
-      return new Response(null, { status: 404 });
+    fetch(request: Request): Promise<Response> {
+      return new Promise<Response>((resolve) => {
+        if (request.method !== 'POST') {
+          resolve(new Response(null, { status: 405 }));
+          return;
+        }
+        const path = new URL(request.url).pathname;
+        if (path === ROOM_AUTHORITY_SET_PATH) {
+          resolve(handleSetRequest(request, storage, load));
+          return;
+        }
+        if (path === ROOM_AUTHORITY_QUERY_PATH) {
+          resolve(handleQueryRequest(request, load));
+          return;
+        }
+        resolve(new Response(null, { status: 404 }));
+      });
     },
   };
 }

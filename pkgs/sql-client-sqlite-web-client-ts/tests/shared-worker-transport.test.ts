@@ -255,8 +255,8 @@ describe('shared-worker transport leaving a page', () => {
   // regression: sqlite-web-navigation-during-open
   test('leaving while the database opens releases the pending owner', async () => {
     installSharedWorker();
-    const opening = Promise.withResolvers<void>();
-    const entered = Promise.withResolvers<void>();
+    const opening = Promise.withResolvers<undefined>();
+    const entered = Promise.withResolvers<undefined>();
     let released = false;
     const markReleased = () => {
       released = true;
@@ -264,7 +264,7 @@ describe('shared-worker transport leaving a page', () => {
     const first = createPage(({ dbName }) => ({
       ...stubOwnerRuntime(dbName, markReleased),
       open: () => {
-        entered.resolve();
+        entered.resolve(undefined);
         return opening.promise;
       },
     }));
@@ -391,10 +391,14 @@ describe('shared-worker transport owner promotion', () => {
   // regression: sqlite-promoted-owner-drops-requests-during-open
   test('requests during owner promotion wait for the opening database', async () => {
     installSharedWorker();
-    const opening = Promise.withResolvers<void>();
-    const entered = Promise.withResolvers<void>();
+    const opening = Promise.withResolvers<undefined>();
+    const entered = Promise.withResolvers<undefined>();
     const first = gatedPage(opening.promise, () => undefined);
-    const next = gatedPage(opening.promise, () => entered.resolve(), true);
+    const next = gatedPage(
+      opening.promise,
+      () => entered.resolve(undefined),
+      true
+    );
     const reader = gatedPage(opening.promise, () => undefined);
     const errors: unknown[] = [];
     const notifications: string[] = [];
@@ -418,13 +422,13 @@ describe('shared-worker transport owner promotion', () => {
         );
       for (let turn = 0; turn < 50; turn++) await Promise.resolve();
       expect(result).toBe('unanswered');
-      opening.resolve();
+      opening.resolve(undefined);
       for (let turn = 0; turn < 50; turn++) await Promise.resolve();
       expect(errors).toEqual([]);
       expect(result).toEqual([{ kept: 1 }]);
       expect(notifications).toEqual(['app']);
     } finally {
-      opening.resolve();
+      opening.resolve(undefined);
       reader.leaveOnUnload();
       next.leaveOnUnload();
       first.leaveOnUnload();

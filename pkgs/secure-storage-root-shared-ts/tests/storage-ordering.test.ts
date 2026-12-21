@@ -28,7 +28,7 @@ test('storage validates keys and byte limits before publishing an optimistic val
 });
 
 test('a delayed write cannot persist after a later removal, and other keys remain independent', async () => {
-  const gate = Promise.withResolvers<void>();
+  const gate = Promise.withResolvers<undefined>();
   const storage = createInMemorySecureStorage();
   const store = createSecureStorageStore({
     ...storage,
@@ -42,7 +42,7 @@ test('a delayed write cannot persist after a later removal, and other keys remai
   expect(store.peekValue('color')).toBeNull();
   await store.write('theme', 'light');
   expect(await storage.getItem('theme')).toBe('light');
-  gate.resolve();
+  gate.resolve(undefined);
   await Promise.all([write, remove]);
   expect(await storage.getItem('color')).toBeNull();
 });
@@ -89,7 +89,7 @@ test('a listener can replace a failed write without losing its newer value', asy
 
 test('an observer rejection between a held write and removal cannot let the old value reappear on reopen', async () => {
   const storage = createInMemorySecureStorage();
-  const gate = Promise.withResolvers<void>();
+  const gate = Promise.withResolvers<undefined>();
   const operations: (string | null)[] = [];
   const failure = new Error('observer unavailable');
   const store = createSecureStorageStore({
@@ -117,7 +117,7 @@ test('an observer rejection between a held write and removal cannot let the old 
   ]);
   await store.write('other', 'independent');
   expect(await storage.getItem('other')).toBe('independent');
-  gate.resolve();
+  gate.resolve(undefined);
   expect(await pending).toEqual([
     { status: 'fulfilled', value: undefined },
     { status: 'rejected', reason: failure },

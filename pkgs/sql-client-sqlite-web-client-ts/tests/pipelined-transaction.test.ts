@@ -355,12 +355,12 @@ test('a failed statement and a pipelined commit do not keep the earlier write', 
 
 test('keeps concurrent reads outside an active pipelined transaction until commit', async () => {
   await using fixture = await openGatedFixture();
-  const entered = Promise.withResolvers<void>();
-  const release = Promise.withResolvers<void>();
+  const entered = Promise.withResolvers<undefined>();
+  const release = Promise.withResolvers<undefined>();
 
   const writer = fixture.client.transaction(async (tx) => {
     await tx.run(sql`UPDATE items SET label = ${'mid'} WHERE id = ${'a'}`);
-    entered.resolve();
+    entered.resolve(undefined);
     await release.promise;
     await tx.run(sql`UPDATE items SET label = ${'final'} WHERE id = ${'a'}`);
   });
@@ -368,7 +368,7 @@ test('keeps concurrent reads outside an active pipelined transaction until commi
   const reader = fixture.client.query(
     sql<{ label: string }>`SELECT label FROM items WHERE id = ${'a'}`
   );
-  release.resolve();
+  release.resolve(undefined);
   await writer;
   expect(await reader).toEqual([{ label: 'final' }]);
 });

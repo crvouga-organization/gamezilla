@@ -114,7 +114,7 @@ function makeTurnDefinition(rules: GameRules): TurnGameDefinition {
     rules,
     turnAutomation: {
       choose: (position) => rules.legal(position)[0] ?? null,
-      perform: async () => undefined,
+      perform: () => Promise.resolve(undefined),
     },
     capabilities: {
       'vs-human': {},
@@ -189,9 +189,15 @@ function createRoomService(getServer: () => MatchServer): RoomServicePort {
       }),
     setAvailability: (_topic, available) =>
       getServer().setAvailability(available),
-    hasAuthority: async () => getServer().hasAuthority(),
-    disconnect: async (_topic, identity) =>
-      getServer().disconnectActor(identity),
+    hasAuthority: () =>
+      new Promise((resolve) => {
+        resolve(getServer().hasAuthority());
+      }),
+    disconnect: (_topic, identity) =>
+      new Promise<void>((resolve) => {
+        getServer().disconnectActor(identity);
+        resolve();
+      }),
     sendAndDisconnect: async (_topic, id, payload, identity) => {
       const receipt = await getServer().injectServiceCommand({
         id,
@@ -201,8 +207,10 @@ function createRoomService(getServer: () => MatchServer): RoomServicePort {
       getServer().disconnectActor(identity);
       return receipt;
     },
-    eraseIdentity: async (_topic, identity, replacement) =>
-      getServer().eraseIdentity({ identity, replacement }),
+    eraseIdentity: (_topic, identity, replacement) =>
+      new Promise<void>((resolve) => {
+        resolve(getServer().eraseIdentity({ identity, replacement }));
+      }),
   };
 }
 

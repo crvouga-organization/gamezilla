@@ -338,15 +338,17 @@ test('recommendedSpaces uses batch onlineAuthorities with limit and stops early 
   let batchLimit: number | undefined;
   let singleCalls = 0;
   const batchedRunner = createRecommendedSpacesRunner({
-    hasAuthority: async () => {
-      singleCalls += 1;
-      return false;
-    },
-    onlineAuthorities: async (topics, options) => {
-      batchCalls += 1;
-      batchLimit = options?.limit;
-      return new Set(topics.slice(0, 2));
-    },
+    hasAuthority: () =>
+      new Promise((resolve) => {
+        singleCalls += 1;
+        resolve(false);
+      }),
+    onlineAuthorities: (topics, options) =>
+      new Promise((resolve) => {
+        batchCalls += 1;
+        batchLimit = options?.limit;
+        resolve(new Set(topics.slice(0, 2)));
+      }),
   });
   const batched = await batchedRunner.run(queryCtx(db), { limit: 2 });
   const batchedSpaces = isComputedResult(batched)
@@ -359,10 +361,11 @@ test('recommendedSpaces uses batch onlineAuthorities with limit and stops early 
 
   const fallbackProbed: string[] = [];
   const fallbackRunner = createRecommendedSpacesRunner({
-    hasAuthority: async (topic) => {
-      fallbackProbed.push(topic);
-      return true;
-    },
+    hasAuthority: (topic) =>
+      new Promise((resolve) => {
+        fallbackProbed.push(topic);
+        resolve(true);
+      }),
   });
   const fallback = await fallbackRunner.run(queryCtx(db), { limit: 3 });
   const fallbackSpaces = isComputedResult(fallback)
@@ -385,14 +388,16 @@ test('onlineSpaceHosts batches non-connecting space checks through onlineAuthori
   const batchArgs: string[][] = [];
   let singleCalls = 0;
   const runner = createOnlineSpaceHostsRunner({
-    hasAuthority: async () => {
-      singleCalls += 1;
-      return false;
-    },
-    onlineAuthorities: async (topics) => {
-      batchArgs.push([...topics]);
-      return new Set(['space:older-a']);
-    },
+    hasAuthority: () =>
+      new Promise((resolve) => {
+        singleCalls += 1;
+        resolve(false);
+      }),
+    onlineAuthorities: (topics) =>
+      new Promise((resolve) => {
+        batchArgs.push([...topics]);
+        resolve(new Set(['space:older-a']));
+      }),
   });
   const result = await runner.run(queryCtx(db, Date.parse(NOW) + 1_000), {
     spaceIds: ['recent', 'older-a', 'older-b'],

@@ -63,32 +63,42 @@ function setupCheckout(offer: PlusMembershipOffer = VERSIONED_OFFER) {
     now: () => NOW_MS,
     transport: {
       origin: 'http://stripe.checkout:12111',
-      fetch: async (input, init) => {
-        const url = new URL(String(input));
-        const method = init?.method ?? 'GET';
-        if (method === 'GET' && url.pathname === '/v1/prices') {
-          const lookupKey = url.searchParams.get('lookup_keys[0]');
-          return Response.json({
-            object: 'list',
-            data: [{ id: `price_for_${String(lookupKey)}` }],
-            has_more: false,
-          });
-        }
-        if (method === 'GET') {
-          return Response.json({ object: 'list', data: [], has_more: false });
-        }
-        if (method === 'POST' && typeof init?.body === 'string') {
-          writes.push({
-            path: url.pathname,
-            params: new URLSearchParams(init.body),
-          });
-          return Response.json({
-            id: 'cs_test_1',
-            url: 'https://checkout.stripe.test/c/pay/cs_test_1',
-          });
-        }
-        throw new Error(`Unexpected Stripe call: ${method} ${url.pathname}`);
-      },
+      fetch: (input, init) =>
+        new Promise((resolve) => {
+          const url = new URL(String(input));
+          const method = init?.method ?? 'GET';
+          if (method === 'GET' && url.pathname === '/v1/prices') {
+            const lookupKey = url.searchParams.get('lookup_keys[0]');
+            resolve(
+              Response.json({
+                object: 'list',
+                data: [{ id: `price_for_${String(lookupKey)}` }],
+                has_more: false,
+              })
+            );
+            return;
+          }
+          if (method === 'GET') {
+            resolve(
+              Response.json({ object: 'list', data: [], has_more: false })
+            );
+            return;
+          }
+          if (method === 'POST' && typeof init?.body === 'string') {
+            writes.push({
+              path: url.pathname,
+              params: new URLSearchParams(init.body),
+            });
+            resolve(
+              Response.json({
+                id: 'cs_test_1',
+                url: 'https://checkout.stripe.test/c/pay/cs_test_1',
+              })
+            );
+            return;
+          }
+          throw new Error(`Unexpected Stripe call: ${method} ${url.pathname}`);
+        }),
     },
   });
   return { billing, writes };
@@ -186,17 +196,21 @@ test('Stripe resolves archived price without lookup_key via metadata.catalog_pri
     now: () => NOW_MS,
     transport: {
       origin: 'http://stripe.archived:12111',
-      fetch: async (input) => {
-        const path = new URL(String(input)).pathname;
-        if (path === '/v1/subscriptions/sub_legacy') {
-          return Response.json(archivedSub);
-        }
-        return Response.json({
-          id: 'cus_legacy',
-          object: 'customer',
-          balance: 0,
-        });
-      },
+      fetch: (input) =>
+        new Promise((resolve) => {
+          const path = new URL(String(input)).pathname;
+          if (path === '/v1/subscriptions/sub_legacy') {
+            resolve(Response.json(archivedSub));
+            return;
+          }
+          resolve(
+            Response.json({
+              id: 'cus_legacy',
+              object: 'customer',
+              balance: 0,
+            })
+          );
+        }),
     },
   });
   const change = await billing.readMembership('sub_legacy');
@@ -262,12 +276,13 @@ function setupCallbackBilling() {
     now: () => NOW_MS,
     transport: {
       origin: 'http://stripe.cb:12111',
-      fetch: async (input) => {
-        const path = new URL(String(input)).pathname;
-        const body = routes[path];
-        if (body === undefined) throw new Error(`Unexpected path: ${path}`);
-        return Response.json(body);
-      },
+      fetch: (input) =>
+        new Promise((resolve) => {
+          const path = new URL(String(input)).pathname;
+          const body = routes[path];
+          if (body === undefined) throw new Error(`Unexpected path: ${path}`);
+          resolve(Response.json(body));
+        }),
     },
   });
 }

@@ -39,7 +39,7 @@ function feedback(
 test('a rejected Find keeps the reason through rollback and clears it on retry', async () => {
   const h = createRaceHarness({});
   const f = feedback(null, h.search);
-  const gate = Promise.withResolvers<void>();
+  const gate = Promise.withResolvers<undefined>();
   try {
     flush();
     const pending = f.state.search('begin', () =>
@@ -62,7 +62,7 @@ test('a rejected Find keeps the reason through rollback and clears it on retry',
     );
     flush();
     expect(h.search()?.standing).toBe('waiting');
-    gate.resolve();
+    gate.resolve(undefined);
     await expect(pending).rejects.toThrow('Pool paused');
     flush();
     expect(h.search()).toBeNull();
@@ -256,7 +256,7 @@ test.each([false, true])(
       f.state.search('stop', () =>
         runOptimisticStop(h.reads, {
           ...h.commands,
-          refresh: async () => Promise.resolve(),
+          refresh: () => Promise.resolve(),
         })
       );
     try {

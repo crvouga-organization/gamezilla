@@ -221,10 +221,10 @@ test('later cross-tab notifications win even when reads finish in reverse order'
   const { store, calls, changed } = observable();
   store.setValue('color', 'initial');
   const events: string[] = [];
-  const fresh = Promise.withResolvers<void>();
+  const fresh = Promise.withResolvers<undefined>();
   const stop = store.subscribe('color', () => {
     events.push(store.getValue('color') ?? 'removed');
-    fresh.resolve();
+    fresh.resolve(undefined);
   });
   await changed(0);
   await changed(1);

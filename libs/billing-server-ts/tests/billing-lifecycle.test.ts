@@ -52,14 +52,15 @@ async function openCapturingCheckoutEngine() {
   const engine = await engines.open({
     adapters: [
       stubProvider({
-        startCheckout: async (input) => {
-          inputs.push(input);
-          return {
-            kind: 'checkout',
-            customerId: input.customerId ?? 'cus_1',
-            url: 'https://pay.test/cs_1',
-          };
-        },
+        startCheckout: (input) =>
+          new Promise((resolve) => {
+            inputs.push(input);
+            resolve({
+              kind: 'checkout',
+              customerId: input.customerId ?? 'cus_1',
+              url: 'https://pay.test/cs_1',
+            });
+          }),
       }),
     ],
   });
@@ -251,13 +252,15 @@ async function runLifecycleMetricScenario() {
     },
   };
   const provider = stubProvider({
-    startCheckout: async () => ({
-      kind: 'checkout',
-      customerId: 'cus_m',
-      url: 'https://pay.test/cs_m',
-    }),
-    readPaidCheckout: async () => ({ accountId: 'acc_1', change: live }),
-    readMembership: async () => live,
+    startCheckout: () =>
+      Promise.resolve({
+        kind: 'checkout',
+        customerId: 'cus_m',
+        url: 'https://pay.test/cs_m',
+      }),
+    readPaidCheckout: () =>
+      Promise.resolve({ accountId: 'acc_1', change: live }),
+    readMembership: () => Promise.resolve(live),
   });
   const engine = await engines.open({ adapters: [provider] });
   const ports = createHarnessAdapters({ seed: 21 });
@@ -269,7 +272,7 @@ async function runLifecycleMetricScenario() {
       createId: ports.createId,
       log: createNoopLogger(),
       billing: createMembershipProviders({ all: [provider], checkout: 'stub' }),
-      notifyUser: async () => {},
+      notifyUser: () => Promise.resolve(),
     },
     provider,
     accountId: 'acc_1',

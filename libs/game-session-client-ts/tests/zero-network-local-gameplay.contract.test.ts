@@ -99,7 +99,7 @@ const localStepDuel = defineGame({
   },
   turnAutomation: {
     choose: (position) => nextStepMove(position),
-    perform: async () => undefined,
+    perform: () => Promise.resolve(undefined),
   },
 });
 

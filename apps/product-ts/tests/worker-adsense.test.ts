@@ -12,12 +12,16 @@ test('H5 AdSense CSP relaxes when ADSENSE_H5_ENABLED falls back to ADS_ENABLED',
   const policy =
     "default-src 'self'; script-src 'self'; frame-ancestors 'none'";
   const htmlAssets: AppWorkerEnv['ASSETS'] = {
-    fetch: async () =>
-      new Response('<html></html>', {
-        headers: {
-          'content-security-policy': policy,
-          'content-type': 'text/html',
-        },
+    fetch: () =>
+      new Promise((resolve) => {
+        resolve(
+          new Response('<html></html>', {
+            headers: {
+              'content-security-policy': policy,
+              'content-type': 'text/html',
+            },
+          })
+        );
       }),
   };
   const fetchHome = (

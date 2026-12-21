@@ -93,9 +93,7 @@ export type ReadableQueryDef<
   Row extends Record<string, unknown> = Record<string, unknown>,
 > = QueryDef<P, Row> & { readonly read: QueryRead<P, Row> };
 
-export type QueryContract =
-  | QueryDef<unknown>
-  | ResultQueryDef<string, unknown, unknown>;
+export type QueryContract = QueryDef | ResultQueryDef<string, unknown, unknown>;
 
 export type QueryRegistry = Readonly<Record<string, QueryContract>>;
 

@@ -42,66 +42,92 @@ export class ObjectStoreImplInMemory implements ObjectStore {
     }
   }
 
-  async get(key: string): Promise<StoredObject | null> {
-    this.maybeThrow();
-    const entry = this.store.get(key);
-    if (entry === undefined) return null;
-    const bytesCopy = entry.bytes.slice();
-    const stream = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(bytesCopy);
-        controller.close();
-      },
+  get(key: string): Promise<StoredObject | null> {
+    return new Promise<StoredObject | null>((resolve) => {
+      this.maybeThrow();
+      const entry = this.store.get(key);
+      if (entry === undefined) {
+        resolve(null);
+        return;
+      }
+      const bytesCopy = entry.bytes.slice();
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(bytesCopy);
+          controller.close();
+        },
+      });
+      resolve({
+        body: stream,
+        contentType: entry.contentType,
+        size: entry.bytes.byteLength,
+      });
     });
-    return {
-      body: stream,
-      contentType: entry.contentType,
-      size: entry.bytes.byteLength,
-    };
   }
 
-  async put(
-    key: string,
-    bytes: Uint8Array,
-    contentType: string
-  ): Promise<void> {
-    this.maybeThrow();
-    this.store.set(key, { bytes: bytes.slice(), contentType });
+  put(key: string, bytes: Uint8Array, contentType: string): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.maybeThrow();
+      this.store.set(key, { bytes: bytes.slice(), contentType });
+
+      resolve();
+    });
   }
 
-  async head(key: string): Promise<boolean> {
-    this.maybeThrow();
-    return this.store.has(key);
+  head(key: string): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      this.maybeThrow();
+      resolve(this.store.has(key));
+    });
   }
 
-  async delete(key: string): Promise<void> {
-    this.maybeThrow();
-    this.store.delete(key);
+  delete(key: string): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.maybeThrow();
+      this.store.delete(key);
+
+      resolve();
+    });
   }
 
   async deleteMany(keys: readonly string[]): Promise<void> {
     for (const key of keys) await this.delete(key);
   }
 
-  async getUri(key: string): Promise<string | null> {
-    this.maybeThrow();
-    const entry = this.store.get(key);
-    if (entry === undefined) return null;
-    if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function')
-      return null;
-    if (typeof Blob === 'undefined') return null;
-    const ab = new ArrayBuffer(entry.bytes.byteLength);
-    new Uint8Array(ab, 0, entry.bytes.byteLength).set(entry.bytes);
-    const blob = new Blob([ab], { type: entry.contentType });
-    return URL.createObjectURL(blob);
+  getUri(key: string): Promise<string | null> {
+    return new Promise<string | null>((resolve) => {
+      this.maybeThrow();
+      const entry = this.store.get(key);
+      if (entry === undefined) {
+        resolve(null);
+        return;
+      }
+      if (
+        typeof URL === 'undefined' ||
+        typeof URL.createObjectURL !== 'function'
+      ) {
+        resolve(null);
+        return;
+      }
+      if (typeof Blob === 'undefined') {
+        resolve(null);
+        return;
+      }
+      const ab = new ArrayBuffer(entry.bytes.byteLength);
+      new Uint8Array(ab, 0, entry.bytes.byteLength).set(entry.bytes);
+      const blob = new Blob([ab], { type: entry.contentType });
+      resolve(URL.createObjectURL(blob));
+    });
   }
 
-  async listKeys(prefix = ''): Promise<readonly string[]> {
-    this.maybeThrow();
-    const keys = [...this.store.keys()].filter(
-      (k) => prefix.length === 0 || k.startsWith(prefix)
-    );
-    return keys.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  listKeys(prefix = ''): Promise<readonly string[]> {
+    return new Promise<readonly string[]>((resolve) => {
+      this.maybeThrow();
+      const keys = [...this.store.keys()].filter(
+        (k) => prefix.length === 0 || k.startsWith(prefix)
+      );
+      resolve(keys.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
+    });
   }
 
   withPrefix(prefix: string): ObjectStore {

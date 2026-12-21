@@ -476,7 +476,7 @@ test('the PGN field shares an expanded custom start without cutting off annotati
 });
 
 test('editing the field prevents a late clipboard result from confirming the new text', async () => {
-  const pending = Promise.withResolvers<void>();
+  const pending = Promise.withResolvers<undefined>();
   const writes: string[] = [];
   const view = studyView(chessSavedKv({}), (text) => {
     writes.push(text);
@@ -496,7 +496,7 @@ test('editing the field prevents a late clipboard result from confirming the new
     expect(writes).toEqual(['1. e4 *']);
     fireEvent.input(field, { target: { value: '1. d4 *' } });
     flush();
-    pending.resolve();
+    pending.resolve(undefined);
     await pending.promise;
     flush();
     expect(view.queryByText('PGN copied.')).toBeNull();

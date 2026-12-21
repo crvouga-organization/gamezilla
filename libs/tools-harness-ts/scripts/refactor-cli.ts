@@ -15,6 +15,10 @@ import {
   refactorStrictTsSourceFile,
   type StrictTsKind,
 } from './refactor-strict-ts';
+import {
+  refactorStrictTsExtraSourceFile,
+  type StrictTsExtraKind,
+} from './refactor-strict-ts-extra';
 import { runUnusedExportsRefactor } from './refactor-unused-exports';
 import { isRestrictedGovernancePath } from './verify-agent-pr-scope';
 
@@ -33,18 +37,29 @@ function resolvePackageConfig(pkgDir: string): string | undefined {
   return undefined;
 }
 
+type CombinedStrictKind = StrictTsKind | StrictTsExtraKind;
+
+const STRICT_KINDS: readonly CombinedStrictKind[] = [
+  'require-await',
+  'dot-notation',
+  'restrict-plus-operands',
+  'consistent-type-definitions',
+  'no-empty-function',
+  'no-invalid-void-type',
+  'no-unnecessary-type-arguments',
+  'no-unnecessary-type-conversion',
+  'no-inferrable-types',
+  'prefer-for-of',
+  'no-deprecated',
+];
+
 function addStrictCounts(
-  total: Partial<Record<StrictTsKind, number>>,
-  delta: Readonly<Partial<Record<StrictTsKind, number>>>
+  total: Partial<Record<CombinedStrictKind, number>>,
+  delta: Readonly<Partial<Record<CombinedStrictKind, number>>>
 ): void {
-  for (const key of [
-    'require-await',
-    'dot-notation',
-    'restrict-plus-operands',
-    'consistent-type-definitions',
-    'no-empty-function',
-  ] as const) {
-    total[key] = (total[key] ?? 0) + (delta[key] ?? 0);
+  for (const key of STRICT_KINDS) {
+    const next = (total[key] ?? 0) + (delta[key] ?? 0);
+    if (next > 0) total[key] = next;
   }
 }
 
@@ -70,7 +85,7 @@ export function runStrictTsForPackage(options: {
   readonly includeRestricted?: boolean;
 }): {
   readonly filesChanged: number;
-  readonly counts: Readonly<Partial<Record<StrictTsKind, number>>>;
+  readonly counts: Readonly<Partial<Record<CombinedStrictKind, number>>>;
 } {
   const configPath = resolvePackageConfig(join(options.root, options.pkg));
   if (configPath === undefined) return { filesChanged: 0, counts: {} };
@@ -91,12 +106,15 @@ export function runStrictTsForPackage(options: {
   const pkgPrefix = `${options.pkg}/`;
   const includeRestricted = options.includeRestricted === true;
   let filesChanged = 0;
-  const counts: Partial<Record<StrictTsKind, number>> = {};
+  const counts: Partial<Record<CombinedStrictKind, number>> = {};
   for (const sf of program.getSourceFiles()) {
     if (!isEligibleProgramFile(sf, rootPrefix, pkgPrefix, includeRestricted)) {
       continue;
     }
-    const out = refactorStrictTsSourceFile(sf, checker);
+    const base = refactorStrictTsSourceFile(sf, checker);
+    const out = base.changed
+      ? base
+      : refactorStrictTsExtraSourceFile(sf, checker);
     if (!out.changed) continue;
     filesChanged += 1;
     addStrictCounts(counts, out.counts);
@@ -212,7 +230,7 @@ function strictTsPass(
   includeRestricted: boolean
 ): string {
   let filesChanged = 0;
-  const counts: Partial<Record<StrictTsKind, number>> = {};
+  const counts: Partial<Record<CombinedStrictKind, number>> = {};
   for (const pkg of packages) {
     const out = runStrictTsForPackage({
       root,

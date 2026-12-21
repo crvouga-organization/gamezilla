@@ -33,13 +33,13 @@ test('a delayed starter write cannot overwrite a later edit after reopening', as
     cellId: 'id',
     starterSql: 'select 2',
   });
-  const release = Promise.withResolvers<void>();
-  const entered = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<undefined>();
+  const entered = Promise.withResolvers<undefined>();
   const put = storage.put.bind(storage);
   let writes = 0;
   storage.put = async (...args) => {
     if (++writes === 1) {
-      entered.resolve();
+      entered.resolve(undefined);
       await release.promise;
     }
     await put(...args);
@@ -51,7 +51,7 @@ test('a delayed starter write cannot overwrite a later edit after reopening', as
   await second.save(
     createEmptyNotebook({ nodeId: 'two', cellId: 'id', starterSql: 'select 3' })
   );
-  release.resolve();
+  release.resolve(undefined);
   await Promise.all([initial, later]);
   expect(await second.load('one')).toEqual(edit);
   expect(await loaded).toEqual(starter);

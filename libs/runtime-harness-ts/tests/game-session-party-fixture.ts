@@ -276,6 +276,13 @@ function unused(): never {
   throw new Error('Unexpected party gesture');
 }
 
+function runAsync(action: () => void): Promise<void> {
+  return new Promise<void>((resolve) => {
+    action();
+    resolve();
+  });
+}
+
 function partyNode(
   id: string,
   actions: {
@@ -290,40 +297,36 @@ function partyNode(
 ): DriverNode {
   return {
     get: unused,
-    attribute: async () => {
-      if (id !== 'game-session-public') {
-        return unused();
-      }
-      return actions.read();
-    },
-    tap: async () => {
-      actions.tap();
-    },
+    attribute: () =>
+      new Promise((resolve) => {
+        if (id !== 'game-session-public') {
+          resolve(unused());
+          return;
+        }
+        resolve(actions.read());
+      }),
+    tap: () => runAsync(actions.tap),
     tapAt: unused,
     drag: unused,
     layout: unused,
     input: unused,
     selectFile: unused,
     clear: unused,
-    key: async () => {
-      actions.key();
-    },
+    key: () => runAsync(actions.key),
     scroll: unused,
-    wait: async () => {
-      actions.wait();
-    },
+    wait: () => runAsync(actions.wait),
     expect: {
-      visible: async () => {
-        actions.visible();
-      },
+      visible: () => runAsync(actions.visible),
       hidden: unused,
       text: unused,
     },
-    isVisible: async () => {
-      return actions.shown();
-    },
-    text: async () => {
-      return actions.text();
-    },
+    isVisible: () =>
+      new Promise((resolve) => {
+        resolve(actions.shown());
+      }),
+    text: () =>
+      new Promise((resolve) => {
+        resolve(actions.text());
+      }),
   };
 }

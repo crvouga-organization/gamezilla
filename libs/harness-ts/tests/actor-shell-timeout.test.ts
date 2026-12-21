@@ -7,13 +7,8 @@ import { createVirtualClock } from '@pkgs/harness-root-shared-ts/clock';
 import { TimeoutError } from '@pkgs/ui-testing-root-shared-ts/timeout-error';
 import { unwired, unwiredDriver, unwiredDriverNode } from './unwired-driver';
 
-// regression: browser-actor-shell-timeout-context
-test('Alice’s first shell timeout records the startup state before she joins the harness', async () => {
-  const timeout = new TimeoutError(
-    'node status-current-user wait: Timed out after 15000ms waiting for the account menu, or the top bar of an open space',
-    15_000
-  );
-  const actor: ActorHandle = {
+function buildTimeoutActor(timeout: TimeoutError): ActorHandle {
+  return {
     id: 'alice',
     browser: {
       currentUrl: () => Promise.resolve('http://app.test/?code=secret#token'),
@@ -24,17 +19,21 @@ test('Alice’s first shell timeout records the startup state before she joins t
       get: (id) =>
         unwiredDriverNode({
           isVisible: () => Promise.resolve(false),
-          wait: async (state, options) => {
-            expect([id, state, options?.timeoutMs, options?.visibleOr]).toEqual(
-              [
+          wait: (state, options) =>
+            new Promise<never>(() => {
+              expect([
+                id,
+                state,
+                options?.timeoutMs,
+                options?.visibleOr,
+              ]).toEqual([
                 Handles.statusCurrentUser,
                 'visible',
                 15_000,
                 [Handles.spaceClose, Handles.spaceBackToSpaces],
-              ]
-            );
-            throw timeout;
-          },
+              ]);
+              throw timeout;
+            }),
         }),
       snapshotHtml: () =>
         Promise.resolve(
@@ -42,6 +41,15 @@ test('Alice’s first shell timeout records the startup state before she joins t
         ),
     }),
   };
+}
+
+// regression: browser-actor-shell-timeout-context
+test('Alice’s first shell timeout records the startup state before she joins the harness', async () => {
+  const timeout = new TimeoutError(
+    'node status-current-user wait: Timed out after 15000ms waiting for the account menu, or the top bar of an open space',
+    15_000
+  );
+  const actor = buildTimeoutActor(timeout);
   const clock = createVirtualClock();
   const s: ActorHarness = {
     actors: new Map(),
@@ -49,9 +57,7 @@ test('Alice’s first shell timeout records the startup state before she joins t
     session: {
       scheduler: { virtual: true, clock, starvedAdvances: () => 0 },
       advanceTime: (ms: number) => Promise.resolve(clock.advance(ms)),
-      waitForIdle: async () => {
-        return Promise.resolve();
-      },
+      waitForIdle: () => Promise.resolve(),
       ports: {
         timers: createHarnessClock().timers,
         ui: { kind: 'bun-webview', webOrigin: 'http://app.test' },

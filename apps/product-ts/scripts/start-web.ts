@@ -35,11 +35,11 @@ const childLog = createLogger({
 });
 
 function waitForChildExit(child: ChildProcess): Promise<void> {
-  const { promise, resolve, reject } = Promise.withResolvers<void>();
+  const { promise, resolve, reject } = Promise.withResolvers<undefined>();
   child.once('error', reject);
   child.once('exit', (code, signal) => {
     if (code === 0) {
-      resolve();
+      resolve(undefined);
       return;
     }
     reject(

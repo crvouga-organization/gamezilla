@@ -371,14 +371,14 @@ test('isFlushableRoomStorage detects flushable storages cleanly', () => {
   const storage = new DurableObjectRoomStorage(new MemoryKv());
   expect(isFlushableRoomStorage(storage)).toBe(true);
   const plain: RoomStorage = {
-    loadLiveState: async () => null,
-    replaceLiveState: async () => false,
-    eraseIdentity: async () => undefined,
-    loadEventsAfter: async () => [],
-    getLastSeq: async () => 0,
-    commitCommand: async () => undefined,
-    getDedupOutcome: async () => null,
-    putDedupOutcome: async () => undefined,
+    loadLiveState: () => Promise.resolve(null),
+    replaceLiveState: () => Promise.resolve(false),
+    eraseIdentity: () => Promise.resolve(undefined),
+    loadEventsAfter: () => Promise.resolve([]),
+    getLastSeq: () => Promise.resolve(0),
+    commitCommand: () => Promise.resolve(undefined),
+    getDedupOutcome: () => Promise.resolve(null),
+    putDedupOutcome: () => Promise.resolve(undefined),
   };
   expect(isFlushableRoomStorage(plain)).toBe(false);
 });

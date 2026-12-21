@@ -11,8 +11,8 @@ test('returns every value in the order the work was given', async () => {
 test('waits for all the work and throws the failure that happened first', async () => {
   const broke = new Error('the statement that broke the transaction');
   const followed = new Error('current transaction is aborted');
-  const earlier = Promise.withResolvers<void>();
-  const slow = Promise.withResolvers<void>();
+  const earlier = Promise.withResolvers<undefined>();
+  const slow = Promise.withResolvers<undefined>();
   let settled = false;
   const joined = settleAll([
     earlier.promise,
@@ -27,6 +27,6 @@ test('waits for all the work and throws the failure that happened first', async 
   earlier.reject(followed);
   await new Promise((resolve) => setImmediate(resolve));
   expect(settled).toBe(false);
-  slow.resolve();
+  slow.resolve(undefined);
   expect(await joined).toBe(broke);
 });

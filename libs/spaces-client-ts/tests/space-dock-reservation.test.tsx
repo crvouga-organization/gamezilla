@@ -199,7 +199,7 @@ describe('a docked pill row whose live space changes', () => {
 
   test('a late saved reservation cannot override an empty live result or leave a stale next launch', async () => {
     const kv = new KvImplInMemory();
-    const load = Promise.withResolvers<void>();
+    const load = Promise.withResolvers<undefined>();
     const get = kv.get.bind(kv);
     const read = spyOn(kv, 'get').mockImplementationOnce(async (key) => {
       const saved = await get(key);
@@ -211,7 +211,7 @@ describe('a docked pill row whose live space changes', () => {
     flush();
     expect(held()).toBeNull();
     expect(read).toHaveBeenCalledWith(KEY);
-    load.resolve();
+    load.resolve(undefined);
     await waitFor(async () => expect((await get(KEY))?.[VALUE]).toBe(false));
     expect(held()).toBeNull();
     read.mockRestore();

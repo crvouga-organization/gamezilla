@@ -31,13 +31,13 @@ test.each([
 // regression: sign-out-keeps-account-identity
 test('the account is left before remote revocation finishes', async () => {
   const response = Promise.withResolvers<Response>();
-  const requested = Promise.withResolvers<void>();
+  const requested = Promise.withResolvers<undefined>();
   const fixture = await signOutFixture({
     online: true,
     hydrated: true,
     providerSession: true,
     revoke: () => {
-      requested.resolve();
+      requested.resolve(undefined);
       return response.promise;
     },
   });
@@ -54,13 +54,13 @@ test('the account is left before remote revocation finishes', async () => {
 // regression: sign-out-keeps-account-identity
 test('a refresh already in flight cannot restore the account after sign-out', async () => {
   const response = Promise.withResolvers<Response>();
-  const requested = Promise.withResolvers<void>();
+  const requested = Promise.withResolvers<undefined>();
   const fixture = await signOutFixture({
     online: true,
     hydrated: true,
     providerSession: true,
     refresh: () => {
-      requested.resolve();
+      requested.resolve(undefined);
       return response.promise;
     },
   });

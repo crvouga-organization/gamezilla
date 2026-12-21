@@ -27,10 +27,11 @@ test('caches verified daily limits per env scope and expires them after TTL', as
     timers,
     timeoutMs: 8_000,
     ttlMs: 60_000,
-    lookup: async () => {
-      lookups++;
-      return null;
-    },
+    lookup: () =>
+      new Promise((resolve) => {
+        lookups++;
+        resolve(null);
+      }),
   });
   const resolverB = createCachedDailyLimit({
     scope: scopeB,
@@ -38,10 +39,11 @@ test('caches verified daily limits per env scope and expires them after TTL', as
     timers,
     timeoutMs: 8_000,
     ttlMs: 60_000,
-    lookup: async () => {
-      lookups++;
-      return 100;
-    },
+    lookup: () =>
+      new Promise((resolve) => {
+        lookups++;
+        resolve(100);
+      }),
   });
 
   const req = requestWith('Bearer token-1', 'device-1');
@@ -69,10 +71,11 @@ test('does not cache unknown limits and returns guest limit immediately when una
     timers,
     timeoutMs: 8_000,
     waitUntil: (work) => background.push(work),
-    lookup: async () => {
-      lookups++;
-      return nextLimit;
-    },
+    lookup: () =>
+      new Promise((resolve) => {
+        lookups++;
+        resolve(nextLimit);
+      }),
   });
 
   expect(await resolver(requestWith())).toBe(DAILY_BUG_REPORT_LIMIT);

@@ -86,13 +86,16 @@ function stubTransport(): ClientTransport {
 }
 
 const stubHttp: HttpClient = {
-  fetch: async () => new Response(null, { status: 204 }),
+  fetch: () =>
+    new Promise((resolve) => {
+      resolve(new Response(null, { status: 204 }));
+    }),
 };
 
 const stubMutationClient: MutationClient = {
-  query: async () => [],
-  mutate: async () => ({ ok: true, mutationId: 'm-1' }),
-  drain: async () => undefined,
+  query: () => Promise.resolve([]),
+  mutate: () => Promise.resolve({ ok: true, mutationId: 'm-1' }),
+  drain: () => Promise.resolve(undefined),
 };
 
 async function hydratedStorage(): Promise<SecureStorageStore> {
@@ -115,7 +118,7 @@ function presenceEngine(isHost: boolean): SyncEngine {
   const hostId = isHost ? USER_ID : OTHER_MEMBER_ID;
   const base = syncEngineDouble();
   return syncEngineDouble({
-    db: { ...base.db, query: async () => [] },
+    db: { ...base.db, query: () => Promise.resolve([]) },
     mutationFeedback: () => answeredEmpty(),
     unheardRefusals: () => answeredEmpty(),
     subscribeQuery: settledQuerySubscription,

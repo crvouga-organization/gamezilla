@@ -117,8 +117,8 @@ test('GitHub lookup uses a bounded first page, parallelizes search once history 
   expect((await sendReport(seeder, clock, 27)).status).toBe(201);
 
   const urls: string[] = [];
-  const recentGate = Promise.withResolvers<void>();
-  const searchStarted = Promise.withResolvers<void>();
+  const recentGate = Promise.withResolvers<undefined>();
+  const searchStarted = Promise.withResolvers<undefined>();
   let recentFinished = false;
   let searchStartedWhileRecentPending = false;
   const observedHttp: HttpClient = {
@@ -136,7 +136,7 @@ test('GitHub lookup uses a bounded first page, parallelizes search once history 
       }
       if (url.includes('/search/issues?')) {
         searchStartedWhileRecentPending = !recentFinished;
-        searchStarted.resolve();
+        searchStarted.resolve(undefined);
       }
       return http.fetch(input, init);
     },
@@ -144,7 +144,7 @@ test('GitHub lookup uses a bounded first page, parallelizes search once history 
   const fresh = intake(observedHttp, clock, { historyScope });
   const resendOld = sendReport(fresh, clock, 1);
   await searchStarted.promise;
-  recentGate.resolve();
+  recentGate.resolve(undefined);
   expect((await resendOld).status).toBe(200);
   expect(searchStartedWhileRecentPending).toBe(true);
   expect(

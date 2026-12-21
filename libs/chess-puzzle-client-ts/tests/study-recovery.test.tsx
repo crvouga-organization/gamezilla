@@ -12,7 +12,7 @@ const key = asKeyword('chess.study/lines-v1');
 
 test('Done waits for the latest import and requires explicit exit if saving fails', async () => {
   const kv = chessSavedKv({});
-  const pending = Promise.withResolvers<void>();
+  const pending = Promise.withResolvers<undefined>();
   let exits = 0;
   const view = studyView(
     {

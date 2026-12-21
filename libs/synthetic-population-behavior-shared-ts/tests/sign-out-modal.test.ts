@@ -5,8 +5,8 @@ import { stubDriver, stubNode } from './automation-driver';
 
 test('sign-out waits for the dismissed success surface to release the screen', async () => {
   // regression: sign-out-dismissal-still-covers-screen
-  const waiting = Promise.withResolvers<void>();
-  const closing = Promise.withResolvers<void>();
+  const waiting = Promise.withResolvers<undefined>();
+  const closing = Promise.withResolvers<undefined>();
   let signedOut = false;
   let dismissed = false;
   let modalVisible = true;
@@ -30,7 +30,7 @@ test('sign-out waits for the dismissed success surface to release the screen', a
         if (id !== Handles.authSignOutModal || state !== 'hidden') return;
         if (options?.visibleOr?.includes(Handles.authSignOutDone)) return;
         expect(dismissed).toBe(true);
-        waiting.resolve();
+        waiting.resolve(undefined);
         await closing.promise;
         modalVisible = false;
       },
@@ -46,7 +46,7 @@ test('sign-out waits for the dismissed success surface to release the screen', a
     ).toBe('waiting');
     expect(modalVisible).toBe(true);
   } finally {
-    closing.resolve();
+    closing.resolve(undefined);
     await operation;
   }
   expect(modalVisible).toBe(false);

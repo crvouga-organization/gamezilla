@@ -103,12 +103,13 @@ for (const fixture of reports) {
   }, 120_000);
 }
 
-test('chess retries a failed analysis without losing the chosen move', async () => {
-  const game = turnConformanceGameOf({ id: 'chess' }, 'analysis retry');
+function flakyCompanionClient(
+  game: ReturnType<typeof turnConformanceGameOf>,
+  consumeFailure: () => boolean
+) {
   const { client, shared } = game;
   const load = present(client.presentation.companion, 'chess companion');
-  let failNext = false;
-  const flaky = defineGameClient({
+  return defineGameClient({
     shared,
     title: client.title,
     caption: client.caption,
@@ -116,14 +117,26 @@ test('chess retries a failed analysis without losing the chosen move', async () 
     puzzles: present(client.puzzles, 'chess puzzles'),
     presentation: {
       ...client.presentation,
-      companion: async () => {
-        if (!failNext) {
-          return load();
-        }
-        failNext = false;
-        throw new Error('Companion unavailable');
-      },
+      companion: () =>
+        new Promise((resolve) => {
+          if (!consumeFailure()) {
+            resolve(load());
+            return;
+          }
+          throw new Error('Companion unavailable');
+        }),
     },
+  });
+}
+
+test('chess retries a failed analysis without losing the chosen move', async () => {
+  const game = turnConformanceGameOf({ id: 'chess' }, 'analysis retry');
+  const { shared } = game;
+  let failNext = false;
+  const flaky = flakyCompanionClient(game, () => {
+    if (!failNext) return false;
+    failNext = false;
+    return true;
   });
   const system = gameSystem(
     'chess-analysis-retry',

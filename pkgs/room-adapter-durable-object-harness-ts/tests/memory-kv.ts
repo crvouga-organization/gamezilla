@@ -11,8 +11,10 @@ export class MemoryKv implements DurableObjectKvStorage {
   puts = 0;
 
   async get<T>(key: string): Promise<T | undefined>;
-  async get(key: string): Promise<unknown> {
-    return this.values.get(key);
+  get(key: string): Promise<unknown> {
+    return new Promise<unknown>((resolve) => {
+      resolve(this.values.get(key));
+    });
   }
 
   async put(key: string, value: unknown): Promise<void>;
@@ -35,8 +37,10 @@ export class MemoryKv implements DurableObjectKvStorage {
     }
   }
 
-  async delete(key: string): Promise<boolean> {
-    return this.values.delete(key);
+  delete(key: string): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      resolve(this.values.delete(key));
+    });
   }
 
   async list<T>(options?: {
@@ -45,23 +49,29 @@ export class MemoryKv implements DurableObjectKvStorage {
     reverse?: boolean;
     limit?: number;
   }): Promise<Map<string, T>>;
-  async list(options?: {
+  list(options?: {
     prefix?: string;
     startAfter?: string;
     reverse?: boolean;
     limit?: number;
   }): Promise<Map<string, unknown>> {
-    const ordered = [...this.values]
-      .filter(
-        ([key]) =>
-          (options?.prefix === undefined || key.startsWith(options.prefix)) &&
-          (options?.startAfter === undefined || key > options.startAfter)
-      )
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-    if (options?.reverse === true) ordered.reverse();
-    return new Map(
-      options?.limit === undefined ? ordered : ordered.slice(0, options.limit)
-    );
+    return new Promise<Map<string, unknown>>((resolve) => {
+      const ordered = [...this.values]
+        .filter(
+          ([key]) =>
+            (options?.prefix === undefined || key.startsWith(options.prefix)) &&
+            (options?.startAfter === undefined || key > options.startAfter)
+        )
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+      if (options?.reverse === true) ordered.reverse();
+      resolve(
+        new Map(
+          options?.limit === undefined
+            ? ordered
+            : ordered.slice(0, options.limit)
+        )
+      );
+    });
   }
 
   async transaction<T>(

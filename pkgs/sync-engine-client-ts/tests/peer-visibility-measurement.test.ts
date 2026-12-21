@@ -225,7 +225,7 @@ async function fanoutHearingDevice(answer: PostQueries = emptyQueries) {
     actorId: () => 'reader',
     db,
     queryRegistry: { activeMoves: movesQuery },
-    postQueries: async (requests) => {
+    postQueries: (requests) => {
       refetches += 1;
       return answer(requests);
     },
@@ -505,14 +505,14 @@ test('committing an earlier reload does not erase a newer ahead-of-refetch seque
     const activeScope = h.runtime.listActive()[0]?.scope;
     if (activeScope === undefined) throw new Error('expected active scope');
 
-    const writeStarted = Promise.withResolvers<void>();
-    const releaseWrite = Promise.withResolvers<void>();
+    const writeStarted = Promise.withResolvers<undefined>();
+    const releaseWrite = Promise.withResolvers<undefined>();
     const realRun = h.db.run.bind(h.db);
     let paused = false;
     h.db.run = async (query) => {
       if (!paused && query.sql.includes('sync_engine_push_applied')) {
         paused = true;
-        writeStarted.resolve();
+        writeStarted.resolve(undefined);
         await releaseWrite.promise;
       }
       return realRun(query);
@@ -522,7 +522,7 @@ test('committing an earlier reload does not erase a newer ahead-of-refetch seque
     await writeStarted.promise;
 
     await handlePush(h.bag, 'user:reader', movePush('3', '30', 'pos-2', 2));
-    releaseWrite.resolve();
+    releaseWrite.resolve(undefined);
     await committing;
 
     expect(h.bag.pendingTopicPushSeqs.get('user:reader')).toBe('3');

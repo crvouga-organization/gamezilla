@@ -35,10 +35,10 @@ export type RoomStorageCoalesceOptions = {
   readonly onDirty?: () => void;
 };
 
-export interface FlushableRoomStorage {
+export type FlushableRoomStorage = {
   flush(): Promise<void>;
   hasPending(): boolean;
-}
+};
 
 export function isFlushableRoomStorage(
   storage: RoomStorage

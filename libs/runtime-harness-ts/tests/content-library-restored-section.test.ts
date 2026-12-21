@@ -18,63 +18,107 @@ const unused = (): never => {
   throw new Error('Unexpected driver operation');
 };
 
+type RestoringState = {
+  screen: string;
+  restored: boolean;
+  readonly destination: string;
+  readonly outcome: Error | 'delayed';
+  readonly taps: string[];
+};
+
+function isSectionShown(state: RestoringState, id: string): boolean {
+  return requirePresent(
+    SCREENS[state.screen],
+    `the ${state.screen} screen`
+  ).includes(id);
+}
+
+function waitSectionNode(
+  state: RestoringState,
+  id: string,
+  visibleOr: readonly string[] | undefined
+): void {
+  const shown = (candidate: string): boolean =>
+    isSectionShown(state, candidate);
+  if (shown(id) || visibleOr?.some(shown)) return;
+  if (state.outcome === 'delayed' && state.restored) {
+    state.screen = state.destination;
+    if (shown(id)) return;
+  }
+  throw new Error(`${id} is not on ${state.screen}`);
+}
+
+function tapSectionNode(state: RestoringState, id: string): void {
+  state.taps.push(id);
+  if (!state.restored) {
+    state.restored = true;
+    if (state.outcome === 'delayed') return;
+    state.screen = state.destination;
+    throw state.outcome;
+  }
+  if (!isSectionShown(state, id))
+    throw new Error(`${id} is not on ${state.screen}`);
+  state.screen = id === Handles.navBack ? 'choices' : 'play';
+}
+
+function restoringNode(state: RestoringState, id: string): DriverNode {
+  return {
+    get: unused,
+    attribute: unused,
+    tapAt: unused,
+    drag: unused,
+    layout: unused,
+    selectFile: unused,
+    input: unused,
+    clear: unused,
+    key: unused,
+    scroll: unused,
+    text: unused,
+    isVisible: () =>
+      new Promise((resolve) => {
+        resolve(isSectionShown(state, id));
+      }),
+    wait: (_state, options) =>
+      new Promise<void>((resolve) => {
+        waitSectionNode(state, id, options?.visibleOr);
+        resolve();
+      }),
+    tap: () =>
+      new Promise<void>((resolve) => {
+        tapSectionNode(state, id);
+        resolve();
+      }),
+    expect: {
+      visible: async () => {
+        if (!isSectionShown(state, id))
+          throw new Error(`${id} is not on ${state.screen}`);
+      },
+      hidden: unused,
+      text: unused,
+    },
+  };
+}
+
 function restoringSection(
   destination: string,
   outcome: Error | 'delayed' = new Error('the element is gone')
 ) {
-  let screen = 'choices';
-  let restored = false;
-  const taps: string[] = [];
-  const shown = (id: string): boolean =>
-    requirePresent(SCREENS[screen], `the ${screen} screen`).includes(id);
+  const state: RestoringState = {
+    screen: 'choices',
+    restored: false,
+    destination,
+    outcome,
+    taps: [],
+  };
   const ui: Driver = {
     kind: 'script',
     launch: unused,
     close: unused,
     key: unused,
     snapshotHtml: unused,
-    get: (id): DriverNode => ({
-      get: unused,
-      attribute: unused,
-      tapAt: unused,
-      drag: unused,
-      layout: unused,
-      selectFile: unused,
-      input: unused,
-      clear: unused,
-      key: unused,
-      scroll: unused,
-      text: unused,
-      isVisible: async () => shown(id),
-      wait: async (_state, options) => {
-        if (shown(id) || options?.visibleOr?.some(shown)) return;
-        if (outcome === 'delayed' && restored) {
-          screen = destination;
-          if (shown(id)) return;
-        }
-        throw new Error(`${id} is not on ${screen}`);
-      },
-      tap: async () => {
-        taps.push(id);
-        if (!restored) {
-          restored = true;
-          if (outcome === 'delayed') return;
-          screen = destination;
-          throw outcome;
-        }
-        if (!shown(id)) throw new Error(`${id} is not on ${screen}`);
-        screen = id === Handles.navBack ? 'choices' : 'play';
-      },
-      expect: {
-        visible: async () => {
-          if (!shown(id)) throw new Error(`${id} is not on ${screen}`);
-        },
-        hidden: unused,
-        text: unused,
-      },
-    }),
+    get: (id) => restoringNode(state, id),
   };
-  return { ui, taps };
+  return { ui, taps: state.taps };
 }
 
 test('a choice replaced by another restored section still opens the section asked for (regression: content-library-restored-another-section)', async () => {

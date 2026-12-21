@@ -8,8 +8,8 @@ const http = createScopedHttpClient({
       resolve(new Response(String(input)));
     }),
 });
-const first = Promise.withResolvers<void>();
-const second = Promise.withResolvers<void>();
+const first = Promise.withResolvers<undefined>();
+const second = Promise.withResolvers<undefined>();
 
 async function request(gate: Promise<void>, path: string): Promise<string> {
   const response = await runHttpInvocation(http, async () => {
@@ -22,8 +22,8 @@ async function request(gate: Promise<void>, path: string): Promise<string> {
 
 const a = request(first.promise, 'token');
 const b = request(second.promise, 'userinfo');
-first.resolve();
+first.resolve(undefined);
 const token = await a;
-second.resolve();
+second.resolve(undefined);
 const userinfo = await b;
 process.stdout.write(JSON.stringify({ token, userinfo }));

@@ -442,7 +442,7 @@ describe('mySubscription recency ordering and cache limit fallback', () => {
       makeSubRow('sub_new', '2026-12-01T00:00:00.000Z'),
     ];
     const result = await mySubscription.run(
-      { db: { query: async () => rows }, env: subEnv },
+      { db: { query: () => Promise.resolve(rows) }, env: subEnv },
       {}
     );
     expect(readRowIds(result['billing_subscriptions'])).toEqual([
@@ -465,10 +465,11 @@ describe('mySubscription recency ordering and cache limit fallback', () => {
     const result = await mySubscription.run(
       {
         db: {
-          query: async () => {
-            queries += 1;
-            return many;
-          },
+          query: () =>
+            new Promise((resolve) => {
+              queries += 1;
+              resolve(many);
+            }),
         },
         env: subEnv,
       },

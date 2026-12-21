@@ -355,7 +355,7 @@ describe('billing screen: an unexpected checkout failure', () => {
 describe('billing handoff isolation', () => {
   // regression: billing-checkout-failure-no-recovery
   test('a pending checkout owns focus and cannot be dismissed with Escape', async () => {
-    const pending = Promise.withResolvers<void>();
+    const pending = Promise.withResolvers<undefined>();
     renderView(buildBillingView(account({})), {
       ...NO_ACTIONS,
       subscribe: () => pending.promise,

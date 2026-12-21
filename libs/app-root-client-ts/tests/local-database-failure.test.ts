@@ -212,10 +212,10 @@ describe('device data that can no longer be read', () => {
 // regression: sqlite-boot-waits-for-app-before-opening
 test('starts opening saved data while application code is still loading', async () => {
   const loading = Promise.withResolvers<typeof app>();
-  const opening = Promise.withResolvers<void>();
+  const opening = Promise.withResolvers<undefined>();
   const w = world(
     async () => {
-      opening.resolve();
+      opening.resolve(undefined);
       return openEmulates();
     },
     { loadApp: () => loading.promise }

@@ -50,11 +50,11 @@ for (const mode of ['Web Locks', 'in-process fallback']) {
       install(mode === 'Web Locks' ? locks : undefined);
       const first = new KvImplInMemory();
       const second = new KvImplInMemory();
-      const started = Promise.withResolvers<void>();
-      const resume = Promise.withResolvers<void>();
+      const started = Promise.withResolvers<undefined>();
+      const resume = Promise.withResolvers<undefined>();
       const order: string[] = [];
       const hold = deviceTransaction(first, lines, async (tx) => {
-        started.resolve();
+        started.resolve(undefined);
         await resume.promise;
         await tx.put(lines, { [lines]: ['saved'] });
         order.push('saved');
@@ -71,7 +71,7 @@ for (const mode of ['Web Locks', 'in-process fallback']) {
         });
         expect(order).toEqual(['independent']);
       } finally {
-        resume.resolve();
+        resume.resolve(undefined);
       }
       expect(await Promise.all([hold, next])).toEqual([17, 23]);
       expect(order).toEqual(['independent', 'saved', 'next']);

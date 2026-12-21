@@ -436,14 +436,14 @@ test('worker requests retry pending reports without borrowing another request’
 test('a delayed read cannot create a second issue after a worker claim expires', async () => {
   const { clock, http, openBugReports } = await backend();
   const requestScope = {};
-  const started = Promise.withResolvers<void>();
-  const resume = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<undefined>();
+  const resume = Promise.withResolvers<undefined>();
   const delayed = intake(
     {
       async fetch(input, init) {
         const response = await http.fetch(input, init);
         if (init?.method !== 'POST') {
-          started.resolve();
+          started.resolve(undefined);
           await resume.promise;
         }
         return response;
@@ -456,7 +456,7 @@ test('a delayed read cannot create a second issue after a worker claim expires',
   await started.promise;
   clock.advance(301_000);
   const retry = await sendFor(intake(http, clock, { requestScope }), clock)();
-  resume.resolve();
+  resume.resolve(undefined);
   expect(retry.status).toBe(201);
   expect((await original).status).toBe(503);
   expect(await openBugReports()).toHaveLength(1);

@@ -60,9 +60,9 @@ export const checkpointSchema = z.object({
   schemaVersion: z.literal(1),
   activity: activitySchema,
   route: z.string().max(2048),
-  spaceId: z.string().uuid().nullable(),
+  spaceId: z.uuid().nullable(),
   matchId: z.string().max(128).nullable(),
-  pendingOperationId: z.string().uuid().nullable(),
+  pendingOperationId: z.uuid().nullable(),
   policySeed: z.string().max(128),
   decisions: z.number().int().nonnegative(),
   startedAtMs: z.number().nonnegative(),
@@ -70,7 +70,7 @@ export const checkpointSchema = z.object({
 export type Checkpoint = z.infer<typeof checkpointSchema>;
 
 const recoveryReferencesSchema = z.object({
-  spaceId: z.string().uuid().nullable(),
+  spaceId: z.uuid().nullable(),
   matchId: z.string().min(1).max(128).nullable(),
 });
 

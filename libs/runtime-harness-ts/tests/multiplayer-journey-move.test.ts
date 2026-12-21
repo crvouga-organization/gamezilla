@@ -55,24 +55,51 @@ function boardIgnoring(ignoredPairs: number): {
   return { ui, pairs: () => taps / 2 };
 }
 
+type OpponentBoardState = {
+  arrived: boolean;
+  taps: number;
+  readonly actions: string[];
+};
+
+function expectOpponentBoardText(
+  state: OpponentBoardState,
+  id: string,
+  expected: string,
+  unused: () => never
+): void {
+  if (id === 'multiplayer-move-1' && expected === 'e4') {
+    state.arrived = true;
+    state.actions.push('observe-e4');
+    return;
+  }
+  if (id !== 'multiplayer-move-2') return unused();
+  if (expected === 'e5' && state.taps >= 2) return;
+  throw new Error('Timed out waiting for text "e5"');
+}
+
 function boardAwaitingOpponentsMove(): {
   readonly ui: Driver;
   readonly actions: () => readonly string[];
 } {
-  let arrived = false;
-  let taps = 0;
-  const actions: string[] = [];
+  const state: OpponentBoardState = {
+    arrived: false,
+    taps: 0,
+    actions: [],
+  };
   const unused = (): never => {
     throw new Error('not part of this example');
   };
   const node = (id: string): DriverNode => ({
     get: unused,
     attribute: unused,
-    tapAt: async () => {
-      if (!arrived) throw new Error('e4 has not arrived on Black device');
-      taps += 1;
-      actions.push('tap');
-    },
+    tapAt: () =>
+      new Promise<void>((resolve) => {
+        if (!state.arrived)
+          throw new Error('e4 has not arrived on Black device');
+        state.taps += 1;
+        state.actions.push('tap');
+        resolve();
+      }),
     drag: unused,
     selectFile: unused,
     input: unused,
@@ -87,20 +114,11 @@ function boardAwaitingOpponentsMove(): {
     expect: {
       visible: unused,
       hidden: unused,
-      text: async (expected) => {
-        if (id === 'multiplayer-move-1' && expected === 'e4') {
-          arrived = true;
-          actions.push('observe-e4');
-          return;
-        }
-        if (id !== 'multiplayer-move-2') {
-          return unused();
-        }
-        if (expected === 'e5' && taps >= 2) {
-          return;
-        }
-        throw new Error('Timed out waiting for text "e5"');
-      },
+      text: (expected) =>
+        new Promise<void>((resolve) => {
+          expectOpponentBoardText(state, id, expected, unused);
+          resolve();
+        }),
     },
   });
   const ui: Driver = {
@@ -111,7 +129,7 @@ function boardAwaitingOpponentsMove(): {
     snapshotHtml: unused,
     get: node,
   };
-  return { ui, actions: () => actions };
+  return { ui, actions: () => state.actions };
 }
 
 // regression: multiplayer-journey-moves-before-opponent-update

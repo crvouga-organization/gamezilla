@@ -72,8 +72,8 @@ function subscriptionSource() {
   return {
     subscriptions,
     subscribeQuery: () => {
-      const pending = Promise.withResolvers<void>();
-      const item = { resolve: () => pending.resolve(), closed: false };
+      const pending = Promise.withResolvers<undefined>();
+      const item = { resolve: () => pending.resolve(undefined), closed: false };
       subscriptions.push(item);
       return {
         waitForFirstSync: () => pending.promise,

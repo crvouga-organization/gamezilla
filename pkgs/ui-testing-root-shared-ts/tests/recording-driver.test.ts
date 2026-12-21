@@ -17,53 +17,33 @@ function fakeTree(log: string[]): FakeTree {
   return tree;
 }
 
+function logOp(log: string[], entry: string): Promise<void> {
+  log.push(entry);
+  return Promise.resolve(undefined);
+}
+
 function fakeNode(log: string[], path: string[], tree: FakeTree): DriverNode {
-  const node: DriverNode = {
+  return {
     get: (id) => tree.spawn([...path, id]),
-    tap: async () => {
-      log.push(`tap ${path.join('.')}`);
-    },
-    tapAt: async () => {
-      log.push('tapAt');
-    },
-    drag: async () => {
-      log.push('drag');
-    },
+    tap: () => logOp(log, `tap ${path.join('.')}`),
+    tapAt: () => logOp(log, 'tapAt'),
+    drag: () => logOp(log, 'drag'),
     layout: () => Promise.resolve({ x: 10, y: 20, width: 100, height: 40 }),
-    selectFile: async () => {
-      return Promise.resolve();
-    },
-    input: async (text) => {
-      log.push(`input ${text}`);
-    },
-    clear: async () => {
-      log.push('clear');
-    },
-    key: async (key) => {
-      log.push(`key ${key}`);
-    },
-    scroll: async (dir) => {
-      log.push(`scroll ${dir}`);
-    },
-    wait: async () => {
-      log.push('wait');
-    },
+    selectFile: () => Promise.resolve(undefined),
+    input: (text) => logOp(log, `input ${text}`),
+    clear: () => logOp(log, 'clear'),
+    key: (key) => logOp(log, `key ${key}`),
+    scroll: (dir) => logOp(log, `scroll ${dir}`),
+    wait: () => logOp(log, 'wait'),
     expect: {
-      visible: async () => {
-        log.push(`visible ${path.join('.')}`);
-      },
-      hidden: async () => {
-        log.push('hidden');
-      },
-      text: async () => {
-        log.push('text');
-      },
+      visible: () => logOp(log, `visible ${path.join('.')}`),
+      hidden: () => logOp(log, 'hidden'),
+      text: () => logOp(log, 'text'),
     },
     isVisible: () => Promise.resolve(true),
     text: () => Promise.resolve('hi'),
     attribute: () => Promise.resolve(null),
   };
-  return node;
 }
 
 function fakeDriver(

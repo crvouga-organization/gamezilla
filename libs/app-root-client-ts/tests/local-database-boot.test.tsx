@@ -227,18 +227,18 @@ describe('booting the app', () => {
   test('a late database open cannot replace the recorded winner on the active device', async () => {
     const hooks = process.env['VITE_TEST_HOOKS'];
     process.env['VITE_TEST_HOOKS'] = '1';
-    const started = Promise.withResolvers<void>();
-    const release = Promise.withResolvers<void>();
-    const finished = Promise.withResolvers<void>();
+    const started = Promise.withResolvers<undefined>();
+    const release = Promise.withResolvers<undefined>();
+    const finished = Promise.withResolvers<undefined>();
     const retired = await boot({
       openSqlClient: () => openMatchResults(0, 'ongoing'),
       pool: (real) => ({
         ...real,
         getOrCreate: async (args) => {
           const engine = await real.getOrCreate(args);
-          started.resolve();
+          started.resolve(undefined);
           await release.promise;
-          finished.resolve();
+          finished.resolve(undefined);
           return engine;
         },
       }),
@@ -253,14 +253,14 @@ describe('booting the app', () => {
       expect(JSON.parse(await readMatchResults())).toEqual([
         { revision: 8, outcome: 'black' },
       ]);
-      release.resolve();
+      release.resolve(undefined);
       await finished.promise;
       await Bun.sleep(0);
       expect(JSON.parse(await readMatchResults())).toEqual([
         { revision: 8, outcome: 'black' },
       ]);
     } finally {
-      release.resolve();
+      release.resolve(undefined);
       active.unmount();
       if (hooks === undefined) delete process.env['VITE_TEST_HOOKS'];
       else process.env['VITE_TEST_HOOKS'] = hooks;

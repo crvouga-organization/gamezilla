@@ -184,7 +184,7 @@ test('a later invocation flush does not wait for an earlier invocation HTTP resp
 
 // regression: worker-metric-flush-joins-foreign-io
 test('an acknowledged metric batch does not join exporter I/O owned by another invocation', async () => {
-  const foreign = Promise.withResolvers<void>();
+  const foreign = Promise.withResolvers<undefined>();
   let foreignFlushes = 0;
   const runtime = createWorkerTelemetry({
     serviceName: 'fixture',
@@ -215,7 +215,7 @@ test('an acknowledged metric batch does not join exporter I/O owned by another i
     expect(settled).toBe(true);
     expect(foreignFlushes).toBe(0);
   } finally {
-    foreign.resolve();
+    foreign.resolve(undefined);
     await flush;
     await runtime.shutdown();
   }

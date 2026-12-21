@@ -27,12 +27,13 @@ const ACCOUNT = '22222222-2222-4222-8222-222222222222';
 test('prefetchSignedInAccountSubscriptions skips guests and prefetches signed-in accounts safely', async () => {
   const queries: string[] = [];
   const db = {
-    query: async <T extends Record<string, unknown>>(q: {
+    query: <T extends Record<string, unknown>>(q: {
       sql: string;
-    }): Promise<T[]> => {
-      queries.push(q.sql);
-      return [];
-    },
+    }): Promise<T[]> =>
+      new Promise<T[]>((resolve) => {
+        queries.push(q.sql);
+        resolve([]);
+      }),
   };
 
   expect(
@@ -73,10 +74,14 @@ function buildAuthApp(
   const ports = createHarnessAdapters({ seed: 1 });
   const authServer: AuthServerPort = {
     provider: 'idp',
-    verifySessionToken: async () => sessionRef.current,
-    getUser: async () => null,
-    deleteUser: async () => {},
-    isSyntheticMonitorCredential: async (token) => token === 'monitor-secret',
+    verifySessionToken: () =>
+      new Promise((resolve) => {
+        resolve(sessionRef.current);
+      }),
+    getUser: () => Promise.resolve(null),
+    deleteUser: () => Promise.resolve(),
+    isSyntheticMonitorCredential: (token) =>
+      Promise.resolve(token === 'monitor-secret'),
   };
   return new Hono<ApiHonoEnv>()
     .use('*', async (c, next) => {

@@ -5,6 +5,27 @@ import type {
   DriverNode,
 } from '@pkgs/ui-testing-root-shared-ts/driver';
 
+function productionBoardAttribute(
+  side: 'white' | 'black' | null,
+  id: string,
+  name: string,
+  unused: () => never
+): string | null {
+  if (side === null) return null;
+  if (name !== 'style') return unused();
+  if (
+    !['game-session-board-square-a1', 'game-session-board-square-h8'].includes(
+      id
+    )
+  ) {
+    return unused();
+  }
+  const bottomLeft = id.endsWith('-a1') === (side === 'white');
+  return bottomLeft
+    ? 'transform: translate(0cqw, 87.5cqw);'
+    : 'transform: translate(87.5cqw, 0cqw);';
+}
+
 function productionBoard(side: 'white' | 'black' | null): Driver {
   const unused = (): never => {
     throw new Error('production board has no debug probe');
@@ -19,9 +40,7 @@ function productionBoard(side: 'white' | 'black' | null): Driver {
       get: unused,
       tapAt: unused,
       drag: unused,
-      selectFile: async () => {
-        return Promise.resolve();
-      },
+      selectFile: () => Promise.resolve(),
       input: unused,
       clear: unused,
       key: unused,
@@ -31,33 +50,15 @@ function productionBoard(side: 'white' | 'black' | null): Driver {
       text: unused,
       tap: unused,
       expect: {
-        visible: async () => {
-          return Promise.resolve();
-        },
+        visible: () => Promise.resolve(),
         hidden: unused,
         text: unused,
       },
       layout: unused,
-      attribute: async (name) => {
-        if (side === null) {
-          return null;
-        }
-        if (name !== 'style') {
-          return unused();
-        }
-        if (
-          ![
-            'game-session-board-square-a1',
-            'game-session-board-square-h8',
-          ].includes(id)
-        ) {
-          return unused();
-        }
-        const bottomLeft = id.endsWith('-a1') === (side === 'white');
-        return bottomLeft
-          ? 'transform: translate(0cqw, 87.5cqw);'
-          : 'transform: translate(87.5cqw, 0cqw);';
-      },
+      attribute: (name) =>
+        new Promise((resolve) => {
+          resolve(productionBoardAttribute(side, id, name, unused));
+        }),
     }),
   };
 }

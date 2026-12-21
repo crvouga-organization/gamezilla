@@ -60,8 +60,8 @@ describe('billing operations schemas and serialization', () => {
 
   test('CustomerLinks.link throws when neither account nor customer row exists after insert', async () => {
     const emptyTx: SqlTx = {
-      query: async () => [],
-      run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+      query: () => Promise.resolve([]),
+      run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
     };
     const links = new CustomerLinks(emptyTx);
     await expect(

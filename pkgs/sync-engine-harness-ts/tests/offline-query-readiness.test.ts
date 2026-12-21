@@ -6,13 +6,12 @@ import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/i
 import { createLocalSyncEngine } from '@pkgs/sync-engine-client-ts/create-local-sync-engine';
 import { exampleLocalSchema } from '@pkgs/sync-engine-harness-ts/local-schema';
 
-// regression: offline-lookups-pretend-answered
-test('offline startup settles but an unanswered lookup stays pending until reconnect', async () => {
-  const raw = new Database(':memory:');
-  const db = new SqlClientImplBunSqlite(raw);
-  const time = createHarnessClock();
-  let reachable = false;
-  const engine = await createLocalSyncEngine({
+function createOfflineEngine(
+  db: SqlClientImplBunSqlite,
+  time: ReturnType<typeof createHarnessClock>,
+  isReachable: () => boolean
+) {
+  return createLocalSyncEngine({
     db,
     localSchema: exampleLocalSchema,
     mutationRegistry: {},
@@ -26,10 +25,12 @@ test('offline startup settles but an unanswered lookup stays pending until recon
     }),
     getClientId: () => 'device',
     sessionQueries: [{ name: 'notes', params: {} }],
-    postQueries: async (requests) => {
-      if (!reachable) throw new HttpNetworkError('offline');
-      return requests.map(() => ({ status: 'not_modified' as const }));
-    },
+    postQueries: (requests) =>
+      isReachable()
+        ? Promise.resolve(
+            requests.map(() => ({ status: 'not_modified' as const }))
+          )
+        : Promise.reject(new HttpNetworkError('offline')),
     postMutations: () =>
       Promise.resolve({
         ok: true,
@@ -45,6 +46,15 @@ test('offline startup settles but an unanswered lookup stays pending until recon
     reconcileIntervalMs: 0,
     enableMutationUpload: false,
   });
+}
+
+// regression: offline-lookups-pretend-answered
+test('offline startup settles but an unanswered lookup stays pending until reconnect', async () => {
+  const raw = new Database(':memory:');
+  const db = new SqlClientImplBunSqlite(raw);
+  const time = createHarnessClock();
+  let reachable = false;
+  const engine = await createOfflineEngine(db, time, () => reachable);
   const query = engine.subscribeQuery('notes', { title: 'bob' });
   let answered = false;
   void query.waitForFirstSync().then(() => {

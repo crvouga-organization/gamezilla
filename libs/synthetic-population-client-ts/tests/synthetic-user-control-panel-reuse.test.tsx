@@ -49,7 +49,7 @@ const PAUSED_CEDAR: SyntheticUserDetail = { ...CEDAR, paused: true };
 
 function mountControlPanel(first: SyntheticUserDetail) {
   const harness = createHarnessClock();
-  const command = Promise.withResolvers<void>();
+  const command = Promise.withResolvers<undefined>();
   const [record, setRecord] = createSignal<SyntheticUserDetail>(first);
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
@@ -74,7 +74,7 @@ function mountControlPanel(first: SyntheticUserDetail) {
       flush();
     },
     finishCommand: async () => {
-      command.resolve();
+      command.resolve(undefined);
       await command.promise;
       flush();
     },

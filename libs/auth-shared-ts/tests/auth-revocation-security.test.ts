@@ -41,16 +41,17 @@ const ACCOUNT_ID = '11111111-1111-4111-8111-111111111110';
 
 const authServer: AuthServerPort = {
   provider: 'idp',
-  verifySessionToken: async () => ({
-    externalUserId: 'ext-alice',
-    accountId: null,
-    email: 'alice@example.test',
-    expiresAt: null,
-    authenticatedAt: null,
-    synthetic: false,
-  }),
-  getUser: async () => null,
-  deleteUser: async () => {},
+  verifySessionToken: () =>
+    Promise.resolve({
+      externalUserId: 'ext-alice',
+      accountId: null,
+      email: 'alice@example.test',
+      expiresAt: null,
+      authenticatedAt: null,
+      synthetic: false,
+    }),
+  getUser: () => Promise.resolve(null),
+  deleteUser: () => Promise.resolve(),
 };
 
 afterEach(() => {
@@ -201,7 +202,7 @@ test('sensitive mutation requests bypass the bearer cache and always perform an 
 });
 
 function delayedFirstQueryClient(db: SqlClient) {
-  const gate = Promise.withResolvers<void>();
+  const gate = Promise.withResolvers<undefined>();
   let firstQueryEntered = false;
   let queryCount = 0;
   const client = new Proxy(db, {
@@ -222,7 +223,7 @@ function delayedFirstQueryClient(db: SqlClient) {
     client,
     entered: () => firstQueryEntered,
     count: () => queryCount,
-    release: () => gate.resolve(),
+    release: () => gate.resolve(undefined),
   };
 }
 
@@ -283,9 +284,12 @@ test('registerAccountDeletionConsumers deletes external identity and invalidates
     const port: AuthServerPort = {
       ...authServer,
       erasableTables: ['custom_auth_sessions'],
-      deleteUser: async (externalId) => {
-        deleted.push(externalId);
-      },
+      deleteUser: (externalId) =>
+        new Promise<void>((resolve) => {
+          deleted.push(externalId);
+
+          resolve();
+        }),
     };
     const resolver = new BearerAuthResolver(db, port, time);
     expect(await resolver.buildAppAuthContext('tok', DEVICE_ID)).toMatchObject({

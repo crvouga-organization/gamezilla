@@ -67,14 +67,12 @@ export type ResultQueryRunner<P = unknown, R = unknown> =
   | SnapshotRunner<P, R>
   | ComposedRunner<P, R>;
 
-export type ResultRunnerRegistry = Readonly<
-  Record<string, ResultQueryRunner<unknown, unknown>>
->;
+export type ResultRunnerRegistry = Readonly<Record<string, ResultQueryRunner>>;
 
 export function resultRunnerRegistry(
-  runners: readonly ResultQueryRunner<unknown, unknown>[]
+  runners: readonly ResultQueryRunner[]
 ): ResultRunnerRegistry {
-  const out: Record<string, ResultQueryRunner<unknown, unknown>> = {};
+  const out: Record<string, ResultQueryRunner> = {};
   for (const runner of runners) {
     const name = runner.contract.name;
     assert.ok(out[name] === undefined, `Duplicate result runner: ${name}`);

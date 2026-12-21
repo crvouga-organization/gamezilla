@@ -140,14 +140,14 @@ describe('the rest of a browser database', () => {
 
 // regression: retired-identity-database-reopens
 test('closing an identity during owner loss releases the pending replacement', async () => {
-  const preparing = Promise.withResolvers<void>();
-  const resume = Promise.withResolvers<void>();
+  const preparing = Promise.withResolvers<undefined>();
+  const resume = Promise.withResolvers<undefined>();
   const replacement = faultyEmulates();
   const w = await world({
     openFallback: () => Promise.resolve(replacement.client),
     prepareFallback: async (db) => {
       await createSchema(db);
-      preparing.resolve();
+      preparing.resolve(undefined);
       await resume.promise;
     },
   });
@@ -155,7 +155,7 @@ test('closing an identity during owner loss releases the pending replacement', a
   const read = w.client.query(READ_ALL);
   await preparing.promise;
   await w.client.disconnect();
-  resume.resolve();
+  resume.resolve(undefined);
   await expect(read).rejects.toThrow(/database is closed/i);
   expect(replacement.disconnects()).toBe(1);
   expect(w.failovers).toEqual([]);
@@ -217,7 +217,7 @@ test('a reset after disconnect still reaches the durable database', async () => 
 });
 
 test('a new disconnect cancels a reconnect waiting for the previous close', async () => {
-  const closing = Promise.withResolvers<void>();
+  const closing = Promise.withResolvers<undefined>();
   const w = await world({
     primary: {
       ...faultyEmulates().client,
@@ -227,7 +227,7 @@ test('a new disconnect cancels a reconnect waiting for the previous close', asyn
   const firstClose = w.client.disconnect();
   const reopen = w.client.connect();
   const secondClose = w.client.disconnect();
-  closing.resolve();
+  closing.resolve(undefined);
   await Promise.all([firstClose, secondClose]);
   await expect(reopen).rejects.toThrow(/database is closed/i);
   await expect(w.client.query(READ_ALL)).rejects.toThrow(/database is closed/i);

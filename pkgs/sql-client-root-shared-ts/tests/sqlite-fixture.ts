@@ -17,6 +17,26 @@ function bind(value: Value): SQLQueryBindings {
   throw new Error('expected a SQLite scalar');
 }
 
+function runSqlite<T>(operation: () => T): Promise<T> {
+  try {
+    return Promise.resolve(operation());
+  } catch (error) {
+    return Promise.reject(
+      error instanceof Error ? error : new Error(String(error))
+    );
+  }
+}
+
+function toRunResult(result: {
+  changes: number;
+  lastInsertRowid: number | bigint;
+}) {
+  return {
+    changes: result.changes,
+    lastInsertRowid: Number(result.lastInsertRowid),
+  };
+}
+
 export function accounts(seed: string) {
   const db = new Database(':memory:');
   db.run('PRAGMA foreign_keys=ON');
@@ -26,35 +46,27 @@ export function accounts(seed: string) {
   db.run('INSERT INTO accounts (id,balance) VALUES (?,?)', [seed, 500]);
   const modes: (SqlTransactionMode | undefined)[] = [];
   const client: SqlClient = {
-    async connect() {
-      db.query('SELECT 1').get();
-    },
-    async disconnect() {
-      db.close();
-    },
-    async query<T extends Record<string, unknown>>(q: Sql<T>) {
-      return db.query<T, SQLQueryBindings[]>(q.sql).all(...q.values.map(bind));
-    },
-    async run(q) {
-      const result = db.query(q.sql).run(...q.values.map(bind));
-      return {
-        changes: result.changes,
-        lastInsertRowid: Number(result.lastInsertRowid),
-      };
-    },
-    prepare<T extends Record<string, unknown>>(q: Sql<T>) {
+    connect: () =>
+      runSqlite(() => {
+        db.query('SELECT 1').get();
+      }),
+    disconnect: () =>
+      runSqlite(() => {
+        db.close();
+      }),
+    query: <T extends Record<string, unknown>>(q: Sql<T>) =>
+      runSqlite(() =>
+        db.query<T, SQLQueryBindings[]>(q.sql).all(...q.values.map(bind))
+      ),
+    run: (q) =>
+      runSqlite(() => toRunResult(db.query(q.sql).run(...q.values.map(bind)))),
+    prepare: <T extends Record<string, unknown>>(q: Sql<T>) => {
       const statement = db.prepare<T, SQLQueryBindings[]>(q.sql);
       return {
-        async query(params: Value[] = []) {
-          return statement.all(...params.map(bind));
-        },
-        async run(params: Value[] = []) {
-          const result = statement.run(...params.map(bind));
-          return {
-            changes: result.changes,
-            lastInsertRowid: Number(result.lastInsertRowid),
-          };
-        },
+        query: (params: Value[] = []) =>
+          runSqlite(() => statement.all(...params.map(bind))),
+        run: (params: Value[] = []) =>
+          runSqlite(() => toRunResult(statement.run(...params.map(bind)))),
       };
     },
     async transaction(body, mode) {

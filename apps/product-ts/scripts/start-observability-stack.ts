@@ -65,9 +65,9 @@ function safeContainerName(instanceId: string): string {
 }
 
 function childExit(child: ChildProcess): Promise<void> {
-  const { promise, resolve } = Promise.withResolvers<void>();
-  child.once('exit', () => resolve());
-  child.once('error', () => resolve());
+  const { promise, resolve } = Promise.withResolvers<undefined>();
+  child.once('exit', () => resolve(undefined));
+  child.once('error', () => resolve(undefined));
   return promise;
 }
 

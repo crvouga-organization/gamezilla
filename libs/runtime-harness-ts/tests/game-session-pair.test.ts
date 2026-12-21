@@ -29,9 +29,7 @@ function pairDriver(actor: 'alice' | 'bob', state: PairState): Driver {
       tapAt: unused,
       drag: unused,
       layout: unused,
-      selectFile: async () => {
-        return Promise.resolve();
-      },
+      selectFile: () => Promise.resolve(),
       input: unused,
       clear: unused,
       key: unused,
@@ -39,21 +37,21 @@ function pairDriver(actor: 'alice' | 'bob', state: PairState): Driver {
       wait: unused,
       isVisible: () => Promise.resolve(true),
       text: () => Promise.resolve('TotalDonkey649'),
-      tap: async () => {
-        if (id !== 'game-session-ready') {
-          return;
-        }
-        if (actor === 'alice' && !state.accepted)
-          throw new Error('choices changed');
-        state.ready.add(actor);
-      },
+      tap: () =>
+        new Promise<void>((resolve) => {
+          if (id !== 'game-session-ready') {
+            resolve();
+            return;
+          }
+          if (actor === 'alice' && !state.accepted)
+            throw new Error('choices changed');
+          state.ready.add(actor);
+
+          resolve();
+        }),
       expect: {
-        visible: async () => {
-          return Promise.resolve();
-        },
-        hidden: async () => {
-          return Promise.resolve();
-        },
+        visible: () => Promise.resolve(),
+        hidden: () => Promise.resolve(),
         text: async (text) => {
           if (
             actor === 'alice' &&

@@ -207,7 +207,7 @@ function syntheticPublicGame(id: string) {
     capabilities: { 'vs-human': { localPlayers: true } },
     turnAutomation: {
       choose: (position) => (position === 'start' ? 'finish' : null),
-      perform: async () => undefined,
+      perform: () => Promise.resolve(undefined),
     },
   });
 }

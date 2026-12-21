@@ -386,7 +386,7 @@ plans.push(
     }),
     async perform(d) {
       const a = d.actor('A');
-      const release = Promise.withResolvers<void>();
+      const release = Promise.withResolvers<undefined>();
       const api = /\.js(?:\?.*)?$/;
       await a.page.route(api, async (route) => {
         await release.promise;
@@ -414,7 +414,7 @@ plans.push(
           }
         );
       } finally {
-        release.resolve();
+        release.resolve(undefined);
       }
       await d.step(
         ['ready', 'Opening', 'A'],

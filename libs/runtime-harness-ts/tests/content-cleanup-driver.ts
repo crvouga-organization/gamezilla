@@ -53,16 +53,90 @@ const unused = (): never => {
   throw new Error('Unexpected cleanup operation');
 };
 
-export function cleanupDriver() {
-  let screen = 'library';
-  let withdrawn = false;
-  const visited: string[] = [];
-  const shown = (id: string): boolean =>
+type CleanupState = {
+  screen: string;
+  withdrawn: boolean;
+  readonly visited: string[];
+};
+
+function isCleanupShown(state: CleanupState, id: string): boolean {
+  return (
     id === 'nav-back' ||
-    (!(withdrawn && id === 'content-withdraw') &&
-      (SCREENS[screen] ?? []).includes(id));
-  const requireVisible = (id: string): void => {
-    if (!shown(id)) throw new Error(`${id} unavailable on ${screen}`);
+    (!(state.withdrawn && id === 'content-withdraw') &&
+      (SCREENS[state.screen] ?? []).includes(id))
+  );
+}
+
+function requireCleanupVisible(state: CleanupState, id: string): void {
+  if (!isCleanupShown(state, id))
+    throw new Error(`${id} unavailable on ${state.screen}`);
+}
+
+function cleanupNode(state: CleanupState, id: string): DriverNode {
+  const shown = (candidate: string): boolean =>
+    isCleanupShown(state, candidate);
+  return {
+    get: unused,
+    attribute: unused,
+    tapAt: unused,
+    drag: unused,
+    layout: unused,
+    selectFile: unused,
+    input: unused,
+    clear: unused,
+    key: unused,
+    scroll: unused,
+    wait: (waitState, options) =>
+      new Promise<void>((resolve) => {
+        if (options?.visibleOr?.some(shown)) {
+          resolve();
+          return;
+        }
+        if (waitState === 'hidden' && !shown(id)) {
+          resolve();
+          return;
+        }
+        if (waitState === 'hidden') throw new Error(`${id} is still visible`);
+        requireCleanupVisible(state, id);
+        resolve();
+      }),
+    isVisible: () =>
+      new Promise((resolve) => {
+        resolve(shown(id));
+      }),
+    text: unused,
+    tap: () =>
+      new Promise<void>((resolve) => {
+        requireCleanupVisible(state, id);
+        const next = LEADS[`${state.screen}:${id}`];
+        if (next === undefined)
+          throw new Error(`${id} leads nowhere from ${state.screen}`);
+        if (id === 'content-withdraw-dismiss') state.withdrawn = true;
+        state.screen = next;
+        state.visited.push(next);
+        resolve();
+      }),
+    expect: {
+      visible: () =>
+        new Promise<void>((resolve) => {
+          requireCleanupVisible(state, id);
+          resolve();
+        }),
+      hidden: unused,
+      text: () =>
+        new Promise<void>((resolve) => {
+          requireCleanupVisible(state, id);
+          resolve();
+        }),
+    },
+  };
+}
+
+export function cleanupDriver() {
+  const state: CleanupState = {
+    screen: 'library',
+    withdrawn: false,
+    visited: [],
   };
   const ui: Driver = {
     kind: 'script',
@@ -70,44 +144,11 @@ export function cleanupDriver() {
     close: unused,
     key: unused,
     snapshotHtml: unused,
-    get: (id): DriverNode => ({
-      get: unused,
-      attribute: unused,
-      tapAt: unused,
-      drag: unused,
-      layout: unused,
-      selectFile: unused,
-      input: unused,
-      clear: unused,
-      key: unused,
-      scroll: unused,
-      wait: async (state, options) => {
-        if (options?.visibleOr?.some(shown)) return;
-        if (state === 'hidden' && !shown(id)) return;
-        if (state === 'hidden') throw new Error(`${id} is still visible`);
-        requireVisible(id);
-      },
-      isVisible: async () => shown(id),
-      text: unused,
-      tap: async () => {
-        requireVisible(id);
-        const next = LEADS[`${screen}:${id}`];
-        if (next === undefined)
-          throw new Error(`${id} leads nowhere from ${screen}`);
-        if (id === 'content-withdraw-dismiss') withdrawn = true;
-        screen = next;
-        visited.push(next);
-      },
-      expect: {
-        visible: async () => {
-          requireVisible(id);
-        },
-        hidden: unused,
-        text: async () => {
-          requireVisible(id);
-        },
-      },
-    }),
+    get: (id) => cleanupNode(state, id),
   };
-  return { ui, withdrawn: () => withdrawn, visited: () => visited };
+  return {
+    ui,
+    withdrawn: () => state.withdrawn,
+    visited: () => state.visited,
+  };
 }

@@ -99,7 +99,7 @@ function copyStatus(status: string) {
 }
 
 test('copy failure keeps the code available and retry confirms only the selected line', async () => {
-  const first = Promise.withResolvers<void>();
+  const first = Promise.withResolvers<undefined>();
   const writes: string[] = [];
   const { line } = mount((text) => {
     writes.push(text);
@@ -129,12 +129,12 @@ test('copy failure keeps the code available and retry confirms only the selected
 });
 
 test('a late clipboard result never marks a replacement line as copied', async () => {
-  const pending = Promise.withResolvers<void>();
+  const pending = Promise.withResolvers<undefined>();
   const { line } = mount(() => pending.promise);
   press('copy');
   expect(line.restore(['b'])).toBe(true);
   flush();
-  pending.resolve();
+  pending.resolve(undefined);
   await pending.promise;
   flush();
   expect(field('code').textContent).toBe(code('b'));

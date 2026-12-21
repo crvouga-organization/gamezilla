@@ -42,7 +42,7 @@ test('the local database listens for recovery on the same channel in every versi
 // regression: sqlite-boot-discards-durable-storage
 test('an open taking eight seconds still returns the saved database', async () => {
   const clock = createHarnessClock();
-  const connection = Promise.withResolvers<void>();
+  const connection = Promise.withResolvers<undefined>();
   const db = healthy();
   await db.connect();
   await db.run(sql`CREATE TABLE saved_boot_probe (value TEXT)`);
@@ -60,7 +60,7 @@ test('an open taking eight seconds still returns the saved database', async () =
     () => delayed
   );
   clock.clock.advance(8_000);
-  connection.resolve();
+  connection.resolve(undefined);
   const client = await pending;
   try {
     expect(client).toBe(delayed);

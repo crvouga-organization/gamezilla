@@ -111,9 +111,9 @@ for (const variant of ['pool', 'dedicated', 'pipeline', 'scheduled']) {
 }
 
 test('a transaction drains a preceding read and blocks other session users until commit', async () => {
-  const gate = Promise.withResolvers<void>();
-  const inTransaction = Promise.withResolvers<void>();
-  const commit = Promise.withResolvers<void>();
+  const gate = Promise.withResolvers<undefined>();
+  const inTransaction = Promise.withResolvers<undefined>();
+  const commit = Promise.withResolvers<undefined>();
   using f = session({
     onQuery: async (text) => {
       if (text === 'SELECT 4') await gate.promise;
@@ -122,17 +122,17 @@ test('a transaction drains a preceding read and blocks other session users until
   const first = f.db.query(sql<Record<string, number>>`SELECT 4`);
   const transaction = f.db.transaction(async (tx) => {
     await tx.run(sql`INSERT INTO balances VALUES (8,60)`);
-    inTransaction.resolve();
+    inTransaction.resolve(undefined);
     await commit.promise;
   });
   const read = f.db.query(balances);
   await Promise.resolve();
   expect(f.calls).toEqual(['SELECT 4']);
-  gate.resolve();
+  gate.resolve(undefined);
   await first;
   await inTransaction.promise;
   expect(f.calls).not.toContain(balances.sql);
-  commit.resolve();
+  commit.resolve(undefined);
   await transaction;
   expect(await read).toEqual([{ id: 8, amount: 60 }]);
   expect(f.calls.slice(-2)).toEqual(['COMMIT', balances.sql]);

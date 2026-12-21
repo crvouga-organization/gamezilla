@@ -325,7 +325,7 @@ export function adaptEmulatesPostgresAsPool(getDb: () => Database): Pool {
     }
   };
 
-  const drained = Promise.withResolvers<void>();
+  const drained = Promise.withResolvers<undefined>();
   let ended = false;
   let pending = 0;
   function admit() {
@@ -336,7 +336,7 @@ export function adaptEmulatesPostgresAsPool(getDb: () => Database): Pool {
   }
   function complete() {
     pending--;
-    if (ended && pending === 0) drained.resolve();
+    if (ended && pending === 0) drained.resolve(undefined);
   }
   const checkoutClient = async (): Promise<PoolClient> => {
     const release = await admit().acquire();
@@ -354,7 +354,7 @@ export function adaptEmulatesPostgresAsPool(getDb: () => Database): Pool {
     ),
     end: () => {
       ended = true;
-      if (pending === 0) drained.resolve();
+      if (pending === 0) drained.resolve(undefined);
       return drained.promise;
     },
     on: () => adapter,

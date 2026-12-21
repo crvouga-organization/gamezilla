@@ -18,13 +18,13 @@ class DelayedLiveStorage extends InMemoryClientStorage {
   private wait: (() => Promise<void>) | null = null;
 
   blockNextWrite() {
-    const entered = Promise.withResolvers<void>();
-    const gate = Promise.withResolvers<void>();
+    const entered = Promise.withResolvers<undefined>();
+    const gate = Promise.withResolvers<undefined>();
     this.wait = () => {
-      entered.resolve();
+      entered.resolve(undefined);
       return gate.promise;
     };
-    return { blocked: entered.promise, release: () => gate.resolve() };
+    return { blocked: entered.promise, release: () => gate.resolve(undefined) };
   }
 
   override async replaceLiveState(

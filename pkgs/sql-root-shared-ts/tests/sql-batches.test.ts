@@ -38,27 +38,31 @@ test('runSqlChunks and querySqlChunks slice deterministically and reject tiny ch
   await expect(runSqlChunks([1, 2], 2.5, async () => {})).rejects.toThrow(
     'SQL chunkSize'
   );
-  await expect(querySqlChunks([1, 2], 1, async () => [])).rejects.toThrow(
-    'SQL chunkSize'
-  );
-  await expect(querySqlChunks([1, 2], 0, async () => [])).rejects.toThrow(
-    'SQL chunkSize'
-  );
+  await expect(
+    querySqlChunks([1, 2], 1, () => Promise.resolve([]))
+  ).rejects.toThrow('SQL chunkSize');
+  await expect(
+    querySqlChunks([1, 2], 0, () => Promise.resolve([]))
+  ).rejects.toThrow('SQL chunkSize');
 });
 
 test('mapSqlPerTable preserves order', async () => {
-  const out = await mapSqlPerTable(['a', 'b', 'c'], async (t) => `${t}:ok`);
+  const out = await mapSqlPerTable(['a', 'b', 'c'], (t) =>
+    Promise.resolve(`${t}:ok`)
+  );
   expect(out).toEqual(['a:ok', 'b:ok', 'c:ok']);
 });
 
 test('retrySqlBounded stops on done, returns undefined when exhausted and rejects invalid limits', async () => {
-  const found = await retrySqlBounded(5, async (i) =>
-    i === 2 ? { done: true, value: 'ok' } : { done: false }
+  const found = await retrySqlBounded(5, (i) =>
+    Promise.resolve(i === 2 ? { done: true, value: 'ok' } : { done: false })
   );
   expect(found).toBe('ok');
-  const exhausted = await retrySqlBounded(3, async () => ({ done: false }));
+  const exhausted = await retrySqlBounded(3, () =>
+    Promise.resolve({ done: false })
+  );
   expect(exhausted).toBeUndefined();
   await expect(
-    retrySqlBounded(0, async () => ({ done: false }))
+    retrySqlBounded(0, () => Promise.resolve({ done: false }))
   ).rejects.toThrow('maxAttempts');
 });

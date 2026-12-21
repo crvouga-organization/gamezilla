@@ -53,21 +53,25 @@ export class LoopbackRoomTransport implements ClientTransport {
     return this.opened;
   }
 
-  async connect(): Promise<void> {
-    assert.defined(this.server, 'loopback transport requires server');
-    if (isReservedRoomIdentity(this.identity)) {
-      throw new Error('identity is reserved for the room itself');
-    }
-    this.peer ??= this.server.attach({
-      id: this.connectionId,
-      send: (msg) => this.deliverToClient(msg),
-      actor: { id: this.identity, clientId: this.clientId },
-      grants: this.grants,
+  connect(): Promise<void> {
+    return new Promise<void>((resolve) => {
+      assert.defined(this.server, 'loopback transport requires server');
+      if (isReservedRoomIdentity(this.identity)) {
+        throw new Error('identity is reserved for the room itself');
+      }
+      this.peer ??= this.server.attach({
+        id: this.connectionId,
+        send: (msg) => this.deliverToClient(msg),
+        actor: { id: this.identity, clientId: this.clientId },
+        grants: this.grants,
+      });
+      this.opened = true;
+      for (const h of this.handlerSets) {
+        h.onOpen?.();
+      }
+
+      resolve();
     });
-    this.opened = true;
-    for (const h of this.handlerSets) {
-      h.onOpen?.();
-    }
   }
 
   sendJson(payload: unknown): void {

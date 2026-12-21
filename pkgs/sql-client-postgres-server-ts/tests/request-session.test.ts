@@ -39,11 +39,11 @@ function request(pinned = false) {
 for (const pinned of [true, false]) {
   test(`pool callback is never acknowledged inside an unrelated transaction, pin ${String(pinned)}`, async () => {
     using f = request(pinned);
-    const open = Promise.withResolvers<void>();
-    const rollback = Promise.withResolvers<void>();
+    const open = Promise.withResolvers<undefined>();
+    const rollback = Promise.withResolvers<undefined>();
     const tx = f.db.transaction(async (tx) => {
       await tx.run(sql`INSERT INTO receipts VALUES (1)`);
-      open.resolve();
+      open.resolve(undefined);
       await rollback.promise;
       throw new Error('cancel');
     });
@@ -55,7 +55,7 @@ for (const pinned of [true, false]) {
       'INSERT INTO receipts VALUES (2)',
       callback,
     ]);
-    rollback.resolve();
+    rollback.resolve(undefined);
     const [cancelled, receipt] = await Promise.allSettled([
       tx,
       notified.promise,
@@ -84,12 +84,12 @@ test('a checked out direct client holds the physical session until release', asy
 
 test('callback discard prevents subsequent queries through either interface', async () => {
   using f = request();
-  const discarded = Promise.withResolvers<void>();
+  const discarded = Promise.withResolvers<undefined>();
   const failure = new Error('broken session');
   f.pool.connect((error, client, done) => {
     if (!client) return discarded.reject(error);
     done(failure);
-    discarded.resolve();
+    discarded.resolve(undefined);
   });
   await discarded.promise;
   await expect(f.pool.query('SELECT 1')).rejects.toBe(failure);
@@ -99,7 +99,7 @@ test('callback discard prevents subsequent queries through either interface', as
 
 test('closing a request waits for accepted writes, rejects new work and closes the owner once', async () => {
   const events: string[] = [];
-  const wait = Promise.withResolvers<void>();
+  const wait = Promise.withResolvers<undefined>();
   const owner = {
     query: async (text: string) => {
       events.push(text);
@@ -118,7 +118,7 @@ test('closing a request waits for accepted writes, rejects new work and closes t
   const accepted = pool.query('INSERT INTO receipts VALUES (3)');
   const close = pool.end();
   const again = db.disconnect();
-  wait.resolve();
+  wait.resolve(undefined);
   await Promise.all([accepted, close, again]);
   expect(events).toEqual(['INSERT INTO receipts VALUES (3)', 'settled', 'end']);
   await expect(db.run(sql`SELECT 1`)).rejects.toThrow('closed');

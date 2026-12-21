@@ -90,7 +90,7 @@ async function checkQueuedCommand(args: {
       sql`UPDATE sync_engine_mutations SET optimistic_writes = NULL WHERE id = ${saved.mutationId}`
     );
   await retire(db, saved.mutationId);
-  const repair = Promise.withResolvers<void>();
+  const repair = Promise.withResolvers<undefined>();
   const started = Promise.withResolvers<'repair'>();
   const verdict = awaitMutationVerdict(
     {
@@ -109,7 +109,7 @@ async function checkQueuedCommand(args: {
       refused ? { status: 'rejected', ...refusal } : 'repair'
     );
   } finally {
-    repair.resolve();
+    repair.resolve(undefined);
     await verdict;
   }
 }
@@ -175,7 +175,7 @@ test('the waiting abort receives the refusal already read from SQLite', async ()
   const { client: db, failNextCallWith } = createFaultInjectingSqlClient(raw);
   const bus = createTableChangeBus();
   const { timers } = createHarnessClock();
-  const hydrated = Promise.withResolvers<void>();
+  const hydrated = Promise.withResolvers<undefined>();
   let committed = false;
   const { watch } = createSharedWatchRegistry((query) =>
     createSqlWatch({
@@ -187,7 +187,7 @@ test('the waiting abort receives the refusal already read from SQLite', async ()
         if (committed)
           failNextCallWith(new Error('another database read was required'));
         notify();
-        hydrated.resolve();
+        hydrated.resolve(undefined);
       },
     })
   );

@@ -67,9 +67,12 @@ function hydratedPort(args: {
       session: {
         getSnapshot: () => state,
         subscribe: () => () => undefined,
-        refresh: async () => {
-          args.onSessionRefresh();
-        },
+        refresh: () =>
+          new Promise<void>((resolve) => {
+            args.onSessionRefresh();
+
+            resolve();
+          }),
       },
     }),
     getFreshToken: () => Promise.resolve('tok-1'),
@@ -130,12 +133,15 @@ async function mountBridge(args?: {
   }
   let refreshPosts = 0;
   let sessionRevalidates = 0;
-  const fetchFn: HttpFetch = async () => {
-    refreshPosts += 1;
-    return new Response(JSON.stringify({ accountId: 'acc-1' }), {
-      headers: { 'content-type': 'application/json' },
+  const fetchFn: HttpFetch = () =>
+    new Promise((resolve) => {
+      refreshPosts += 1;
+      resolve(
+        new Response(JSON.stringify({ accountId: 'acc-1' }), {
+          headers: { 'content-type': 'application/json' },
+        })
+      );
     });
-  };
   const port = hydratedPort({
     expiresAt: args?.expiresAt ? new Date(args.expiresAt) : null,
     ...(args?.externalUserId === undefined
@@ -336,17 +342,23 @@ test('AuthBridgeRefresh persists and clears SESSION_REFRESHED_AT_KEY and enforce
   const deps: AuthBridgeRefreshDeps = {
     apiUrl: 'http://localhost',
     deviceId: 'device-1',
-    fetchFn: async (input) => {
-      const url = String(input);
-      if (url.includes('/identity/refresh')) {
-        return new Response(JSON.stringify({ accountId: 'acc-1' }), {
-          headers: { 'content-type': 'application/json' },
-        });
-      }
-      return new Response(JSON.stringify({ userId: 'anon-1', isAnon: true }), {
-        headers: { 'content-type': 'application/json' },
-      });
-    },
+    fetchFn: (input) =>
+      new Promise((resolve) => {
+        const url = String(input);
+        if (url.includes('/identity/refresh')) {
+          resolve(
+            new Response(JSON.stringify({ accountId: 'acc-1' }), {
+              headers: { 'content-type': 'application/json' },
+            })
+          );
+          return;
+        }
+        resolve(
+          new Response(JSON.stringify({ userId: 'anon-1', isAnon: true }), {
+            headers: { 'content-type': 'application/json' },
+          })
+        );
+      }),
     store,
     log: createNoopLogger(),
     timers: time.timers,

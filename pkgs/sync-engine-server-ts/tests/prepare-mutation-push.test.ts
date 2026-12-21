@@ -157,7 +157,7 @@ function createTrackedTopicMap() {
   let playerLookups = 0;
   let inFlight = 0;
   let maxInFlight = 0;
-  const gate = Promise.withResolvers<void>();
+  const gate = Promise.withResolvers<undefined>();
   const resolveTable = async (
     rows: readonly Record<string, unknown>[],
     topics: readonly string[],
@@ -166,7 +166,7 @@ function createTrackedTopicMap() {
     count();
     inFlight += 1;
     maxInFlight = Math.max(maxInFlight, inFlight);
-    if (inFlight >= 2) gate.resolve();
+    if (inFlight >= 2) gate.resolve(undefined);
     await Promise.race([gate.promise, Promise.resolve()]);
     inFlight -= 1;
     return rows.map(() => topics);

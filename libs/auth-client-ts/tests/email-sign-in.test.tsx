@@ -17,7 +17,7 @@ function mountEmail(resend?: () => Promise<void>) {
   const time = createHarnessClock();
   const [visible, setVisible] = createSignal(true);
   const sent: string[] = [];
-  const pending = Promise.withResolvers<void>();
+  const pending = Promise.withResolvers<undefined>();
   const port = {
     ...authClientPortDouble({
       provider: 'email',

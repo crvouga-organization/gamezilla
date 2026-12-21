@@ -32,20 +32,21 @@ function mountBotSetupChoices(sent: GameSessionChoice[]) {
           draft,
           complete: () => draft() === FLEET,
         },
-        send: async (choice) => {
-          sent.push(choice);
-          if (choice.operation === 'create')
-            current = {
-              ...newGameSession({
-                id: GAME_ID,
-                creator: 'alice',
-                position: 'initial',
-              }),
-              status: 'active',
-              setupReady: ['black'],
-            };
-          return GAME_ID;
-        },
+        send: (choice) =>
+          new Promise((resolve) => {
+            sent.push(choice);
+            if (choice.operation === 'create')
+              current = {
+                ...newGameSession({
+                  id: GAME_ID,
+                  creator: 'alice',
+                  position: 'initial',
+                }),
+                status: 'active',
+                setupReady: ['black'],
+              };
+            resolve(GAME_ID);
+          }),
       }),
     };
   });

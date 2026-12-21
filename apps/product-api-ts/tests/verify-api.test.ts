@@ -33,7 +33,7 @@ for (const code of [0, 1, 143]) {
 test('a cancelled readiness wait stops the server without starting tests', async () => {
   const controller = new AbortController();
   const api = group();
-  const wait = Promise.withResolvers<void>();
+  const wait = Promise.withResolvers<undefined>();
   const pending = verifyApi(
     () => api,
     () =>
@@ -55,12 +55,12 @@ for (const event of ['server exit', 'interruption']) {
     const controller = new AbortController();
     const api = group();
     const tests = group();
-    const started = Promise.withResolvers<void>();
+    const started = Promise.withResolvers<undefined>();
     const pending = verifyApi(
       () => api,
       () => Promise.resolve(undefined),
       () => {
-        started.resolve();
+        started.resolve(undefined);
         return tests;
       },
       controller.signal

@@ -34,14 +34,16 @@ export function billingStatusTool(): AgentTool {
     },
     title: 'Billing readiness',
     view: () => ({ task: 'report', subject: 'billing' }) as const,
-    async submit() {
-      const report = collectBillingStatus();
-      return {
-        done: true,
-        failed: !report.ok,
-        data: report,
-        content: JSON.stringify(report, null, 2),
-      };
+    submit() {
+      return new Promise((resolve) => {
+        const report = collectBillingStatus();
+        resolve({
+          done: true,
+          failed: !report.ok,
+          data: report,
+          content: JSON.stringify(report, null, 2),
+        });
+      });
     },
   };
 }

@@ -87,12 +87,12 @@ test('overlapping module opens keep the new bot deadline when an earlier storage
 });
 
 test('a delayed clock write cannot overwrite an earlier bot alarm from another module', async () => {
-  const started = Promise.withResolvers<void>();
-  const finish = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<undefined>();
+  const finish = Promise.withResolvers<undefined>();
   const kv = new AlarmKv();
   kv.setAlarm = async (at) => {
     if (at === 90) {
-      started.resolve();
+      started.resolve(undefined);
       await finish.promise;
     }
     kv.alarm = at;
@@ -101,7 +101,7 @@ test('a delayed clock write cannot overwrite an earlier bot alarm from another m
   const first = hub.setModuleEarliest('clocks', 90);
   await started.promise;
   const second = hub.setModuleEarliest('bots', 5);
-  finish.resolve();
+  finish.resolve(undefined);
   await Promise.all([first, second]);
   expect(kv.alarm).toBe(5);
   await hub.setModuleEarliest('bots', null);

@@ -146,13 +146,13 @@ function trackSaveWaves(inner: SqlClient, meter: WaveMeter): SqlClient {
 }
 
 const noopRooms: Parameters<typeof appSubServers>[0]['rooms'] = {
-  read: async () => ({}),
-  hasAuthority: async () => false,
-  setAvailability: async () => undefined,
-  send: async () => ({ ok: true as const, state: {} }),
-  disconnect: async () => undefined,
-  sendAndDisconnect: async () => ({ ok: true as const, state: {} }),
-  eraseIdentity: async () => undefined,
+  read: () => Promise.resolve({}),
+  hasAuthority: () => Promise.resolve(false),
+  setAvailability: () => Promise.resolve(undefined),
+  send: () => Promise.resolve({ ok: true as const, state: {} }),
+  disconnect: () => Promise.resolve(undefined),
+  sendAndDisconnect: () => Promise.resolve({ ok: true as const, state: {} }),
+  eraseIdentity: () => Promise.resolve(undefined),
 };
 
 async function seedAuthRows(db: SqlClient): Promise<void> {
@@ -268,7 +268,7 @@ export async function bootSaveFastPathServer(pgUrl: string, meter: WaveMeter) {
       return trackSaveWaves(opened.sqlClient, meter);
     },
     events: {
-      publish: async () => undefined,
+      publish: () => Promise.resolve(undefined),
       subscribe: () => () => undefined,
       status: () => 'connected',
       onStatus: () => () => undefined,

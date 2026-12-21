@@ -211,7 +211,7 @@ export const catalogue: Plan[] = [
 async function stay(d: Director) {
   const a = await editor(d);
   await choose(d, a);
-  const release = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<undefined>();
   let waiting = false;
   const url = d.stack.api + '/api/blobs/**';
   await a.page.route(url, async (route) => {
@@ -253,7 +253,7 @@ async function stay(d: Director) {
       }
     );
   } finally {
-    release.resolve();
+    release.resolve(undefined);
   }
   await d.step(
     ['complete', 'Save', 'A'],

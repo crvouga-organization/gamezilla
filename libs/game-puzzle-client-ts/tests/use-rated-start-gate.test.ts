@@ -130,7 +130,7 @@ test('denies starting a puzzle when puzzlePlayStart is exhausted even if puzzleR
     unlockRef: ACTION.puzzlePlayStart,
   };
   const [playDecision, setPlayDecision] = createSignal<Decision>(playDenied);
-  const consume = mock(async () => ALLOWED);
+  const consume = mock(() => Promise.resolve(ALLOWED));
   using fixture = createRoot((dispose) => ({
     gate: createRatedStartGate(
       {

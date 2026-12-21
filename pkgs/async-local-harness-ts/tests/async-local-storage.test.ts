@@ -47,7 +47,7 @@ describe('AsyncLocalStorage', () => {
     resetAsyncLocalNativeCtorCacheForTests();
     try {
       const als = new AsyncLocalStorage<string>();
-      const gate = Promise.withResolvers<void>();
+      const gate = Promise.withResolvers<undefined>();
       const seen: string[] = [];
 
       const a = als.run('A', async () => {
@@ -56,7 +56,7 @@ describe('AsyncLocalStorage', () => {
       });
       const b = als.run('B', async () => {
         seen.push(als.getStore() ?? 'missing');
-        gate.resolve();
+        gate.resolve(undefined);
         await Promise.resolve();
         seen.push(als.getStore() ?? 'missing');
       });
@@ -76,7 +76,7 @@ describe('AsyncLocalStorage', () => {
 describe('StackAsyncLocalStorage', () => {
   test('overlapping concurrent runs share one mutable store', async () => {
     const als = new StackAsyncLocalStorage<string>();
-    const gate = Promise.withResolvers<void>();
+    const gate = Promise.withResolvers<undefined>();
     const seen: string[] = [];
 
     const a = als.run('A', async () => {
@@ -85,7 +85,7 @@ describe('StackAsyncLocalStorage', () => {
     });
     const b = als.run('B', async () => {
       seen.push(als.getStore() ?? 'missing');
-      gate.resolve();
+      gate.resolve(undefined);
       await Promise.resolve();
       seen.push(als.getStore() ?? 'missing');
     });

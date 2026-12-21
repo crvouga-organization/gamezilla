@@ -109,9 +109,9 @@ test.each(['merge', 'database'] as const)(
   'an acknowledgement invalidates a response waiting for the %s queue',
   async (gate) => {
     const db = SqlClientImplEmulatesSqlite.open({ seed: 1 });
-    const release = Promise.withResolvers<void>();
-    const held = Promise.withResolvers<void>();
-    const queued = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<undefined>();
+    const held = Promise.withResolvers<undefined>();
+    const queued = Promise.withResolvers<undefined>();
     const confirmed = { count: 0 };
     let blocker: Promise<void> | undefined;
     let response: Promise<void> | undefined;
@@ -119,12 +119,12 @@ test.each(['merge', 'database'] as const)(
       await seedExamplePosition(db);
       const deps = mergeDepsOver(db);
       const ctx = sweepContextOver(db, confirmed, () => {
-        queued.resolve();
+        queued.resolve(undefined);
         return deps;
       });
       const entry = exampleSweepEntry();
       const hold = async () => {
-        held.resolve();
+        held.resolve(undefined);
         await release.promise;
       };
       blocker =
@@ -140,7 +140,7 @@ test.each(['merge', 'database'] as const)(
       });
       await queued.promise;
       entry.generation += 1;
-      release.resolve();
+      release.resolve(undefined);
       await Promise.all([blocker, response]);
       expect(
         await db.query(
@@ -153,7 +153,7 @@ test.each(['merge', 'database'] as const)(
       expect(entry.firstDone).toBe(false);
       expect(ctx.cleanScopes.size).toBe(0);
     } finally {
-      release.resolve();
+      release.resolve(undefined);
       await Promise.allSettled([blocker, response]);
       await db.disconnect();
     }

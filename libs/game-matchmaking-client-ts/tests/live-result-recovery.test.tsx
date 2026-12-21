@@ -33,7 +33,7 @@ test.each([
       outcome: 'black',
       reason: 'resignation',
     } as const;
-    const accepted = Promise.withResolvers<void>();
+    const accepted = Promise.withResolvers<undefined>();
     const copies: (() => MultiplayerGame)[] = [];
     const localGames = () => copies.map((read) => read());
     const requests: string[] = [];
@@ -69,7 +69,7 @@ test.each([
     flush();
     expect(requests).toEqual(['alice', 'bob']);
     expect(localGames()).toEqual([initial, initial]);
-    accepted.resolve();
+    accepted.resolve(undefined);
     await accepted.promise;
     await Promise.resolve();
     flush();
@@ -205,10 +205,13 @@ test('retries use bounded exponential backoff up to MAX_SETTLE_ROUNDS and stop',
       stored,
       game: () => result,
       online: () => true,
-      settle: async () => {
-        requests.push(time.clock.now());
-      },
-      refresh: async () => {},
+      settle: () =>
+        new Promise<void>((resolve) => {
+          requests.push(time.clock.now());
+
+          resolve();
+        }),
+      refresh: () => Promise.resolve(),
     });
     return null;
   }
@@ -262,10 +265,13 @@ test('pauses settle retries while visibility port is hidden and resumes when vis
       stored,
       game: () => result,
       online: () => true,
-      settle: async (id) => {
-        requests.push(id);
-      },
-      refresh: async () => {},
+      settle: (id) =>
+        new Promise<void>((resolve) => {
+          requests.push(id);
+
+          resolve();
+        }),
+      refresh: () => Promise.resolve(),
     });
     return null;
   }

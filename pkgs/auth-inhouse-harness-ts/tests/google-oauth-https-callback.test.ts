@@ -42,24 +42,24 @@ async function bootGoogleAuth(): Promise<{ readonly wire: Wire }> {
     redirectUris: [`${BASE_URL}${PREFIX}/auth/callback/google`],
     clock,
   });
-  const wire: Wire = async (input, init) => {
-    const href =
-      typeof input === 'string'
-        ? input.startsWith('http')
-          ? input
-          : `${BASE_URL}${input.startsWith('/') ? input : `/${input}`}`
-        : input instanceof URL
-          ? input.href
-          : input.url;
-    const request =
-      input instanceof Request && init === undefined
-        ? input
-        : new Request(href, init);
-    if (href.startsWith(IDP_URL)) {
-      return google(request);
+  const resolveHref = (input: RequestInfo | URL): string => {
+    if (typeof input === 'string') {
+      if (input.startsWith('http')) return input;
+      return `${BASE_URL}${input.startsWith('/') ? input : `/${input}`}`;
     }
-    return app.request(request);
+    return input instanceof URL ? input.href : input.url;
   };
+  const wire: Wire = (input, init) =>
+    new Promise((resolve) => {
+      const request =
+        input instanceof Request && init === undefined
+          ? input
+          : new Request(resolveHref(input), init);
+      const href = request.url;
+      resolve(
+        href.startsWith(IDP_URL) ? google(request) : app.request(request)
+      );
+    });
   const authApp = createAuthApp({
     getSql: () => sql,
     clock,

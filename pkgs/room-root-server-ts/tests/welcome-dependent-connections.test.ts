@@ -34,17 +34,21 @@ function makeConnection(
 function makeCountingStorage(entries: readonly LogEntry[]) {
   let loadCalls = 0;
   const storage: RoomStorage = {
-    loadLiveState: async () => null,
-    replaceLiveState: async () => false,
-    eraseIdentity: async () => {},
-    loadEventsAfter: async () => {
-      loadCalls += 1;
-      return [...entries];
-    },
-    getLastSeq: async () => entries.length,
-    commitCommand: async () => {},
-    getDedupOutcome: async () => null,
-    putDedupOutcome: async () => {},
+    loadLiveState: () => Promise.resolve(null),
+    replaceLiveState: () => Promise.resolve(false),
+    eraseIdentity: () => Promise.resolve(),
+    loadEventsAfter: () =>
+      new Promise((resolve) => {
+        loadCalls += 1;
+        resolve([...entries]);
+      }),
+    getLastSeq: () =>
+      new Promise((resolve) => {
+        resolve(entries.length);
+      }),
+    commitCommand: () => Promise.resolve(),
+    getDedupOutcome: () => Promise.resolve(null),
+    putDedupOutcome: () => Promise.resolve(),
   };
   return { storage, getLoadCalls: () => loadCalls };
 }
@@ -82,10 +86,11 @@ test('welcomeDependentConnections loads events once and fans out to all waiting 
     storage,
     topic: 'room:test',
     getRoster: () => [auth.conn.actor, dep1.conn.actor],
-    tip: async () => {
-      tipCalls += 1;
-      return 2;
-    },
+    tip: () =>
+      new Promise((resolve) => {
+        tipCalls += 1;
+        resolve(2);
+      }),
     view: (conn) => (entries) =>
       entries.filter(
         (entry) =>

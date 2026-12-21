@@ -52,7 +52,7 @@ function renderModals(input: {
               onCloseReport={input.onClose}
               onRemove={input.onRemove}
               onBlock={input.onBlock}
-              onReport={input.onReport ?? (async () => {})}
+              onReport={input.onReport ?? (() => Promise.resolve())}
             />
           </TaskSession>
         </FeedbackRecorder>
@@ -73,7 +73,7 @@ test('a failed remove shows a retryable error and keeps the confirmation open', 
       attempts += 1;
       if (attempts === 1) throw new Error('network down');
     },
-    onBlock: async () => {},
+    onBlock: () => Promise.resolve(),
     onClose: () => {
       closes += 1;
     },
@@ -100,11 +100,12 @@ test('a failed block shows a retryable error and keeps the confirmation open', a
   renderModals({
     removeOpen: false,
     blockOpen: true,
-    onRemove: async () => {},
-    onBlock: async () => {
-      attempts += 1;
-      throw new Error('network down');
-    },
+    onRemove: () => Promise.resolve(),
+    onBlock: () =>
+      new Promise<never>(() => {
+        attempts += 1;
+        throw new Error('network down');
+      }),
     onClose: () => {
       closes += 1;
     },
@@ -176,8 +177,8 @@ test('removing a friend is heard as a deletion and blocking is not', async () =>
   renderModals({
     removeOpen: true,
     blockOpen: false,
-    onRemove: async () => {},
-    onBlock: async () => {},
+    onRemove: () => Promise.resolve(),
+    onBlock: () => Promise.resolve(),
     onClose: () => {},
     cues: removed,
   });
@@ -190,8 +191,8 @@ test('removing a friend is heard as a deletion and blocking is not', async () =>
   renderModals({
     removeOpen: false,
     blockOpen: true,
-    onRemove: async () => {},
-    onBlock: async () => {},
+    onRemove: () => Promise.resolve(),
+    onBlock: () => Promise.resolve(),
     onClose: () => {},
     cues: blocked,
   });
@@ -202,13 +203,13 @@ test('removing a friend is heard as a deletion and blocking is not', async () =>
 
 test('report and block requires choosing a reason in the unified dialog and only confirms queuing', async () => {
   const sent: ReportReason[] = [];
-  const pending = Promise.withResolvers<void>();
+  const pending = Promise.withResolvers<undefined>();
   const harness = renderModals({
     removeOpen: false,
     blockOpen: false,
     reportOpen: true,
-    onRemove: async () => {},
-    onBlock: async () => {},
+    onRemove: () => Promise.resolve(),
+    onBlock: () => Promise.resolve(),
     onReport: async (reason) => {
       sent.push(reason);
       await pending.promise;
@@ -227,7 +228,7 @@ test('report and block requires choosing a reason in the unified dialog and only
   reachPendingState(harness.clock);
   await textShown('Queuing report and block request…');
   expect(screen.queryByTestId(Handles.friendBlockSuccess(USERNAME))).toBeNull();
-  pending.resolve();
+  pending.resolve(undefined);
   await textShown('Report and block request queued');
   expect(screen.queryByText(/is blocked/i)).toBeNull();
   expect(sent).toEqual(['harassment']);
@@ -239,8 +240,8 @@ test('a failed report offers standalone blocking and retries with the chosen rea
     removeOpen: false,
     blockOpen: false,
     reportOpen: true,
-    onRemove: async () => {},
-    onBlock: async () => {},
+    onRemove: () => Promise.resolve(),
+    onBlock: () => Promise.resolve(),
     onReport: async (reason) => {
       attempts.push(reason);
       if (attempts.length === 1) throw new Error('storage full');
@@ -277,9 +278,9 @@ test('reopening the report dialog resets the previously chosen reason', async ()
               onCloseRemove={() => {}}
               onCloseBlock={() => {}}
               onCloseReport={() => updateOpen(false)}
-              onRemove={async () => {}}
-              onBlock={async () => {}}
-              onReport={async () => {}}
+              onRemove={() => Promise.resolve()}
+              onBlock={() => Promise.resolve()}
+              onReport={() => Promise.resolve()}
             />
           </TaskSession>
         </TaskContext>

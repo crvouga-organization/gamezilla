@@ -77,7 +77,7 @@ test('a failed offline board-asset preload does not reject MainMenu and warms on
 }, 30_000);
 
 test('a slow board download leaves the game menu available', async () => {
-  const assets = Promise.withResolvers<void>();
+  const assets = Promise.withResolvers<undefined>();
   let attempts = 0;
   const game = defineGameClient({
     shared: defineGame({ id: 'slow-board', puzzleContent: content }),
@@ -97,7 +97,7 @@ test('a slow board download leaves the game menu available', async () => {
     expect(attempts).toBe(1);
     view.unmount();
   } finally {
-    assets.resolve();
+    assets.resolve(undefined);
     await prepared;
   }
 }, 30_000);

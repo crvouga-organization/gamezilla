@@ -55,14 +55,14 @@ test.each([false, true])(
 // regression: sync-pool-abandoned-engine-closes-before-drain
 test('a late abandoned engine drains and closes before its replacement can open', async () => {
   const pool = createSyncEnginePool();
-  const started = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<undefined>();
   const created = Promise.withResolvers<SyncEngine>();
-  const drained = Promise.withResolvers<void>();
-  const closed = Promise.withResolvers<void>();
+  const drained = Promise.withResolvers<undefined>();
+  const closed = Promise.withResolvers<undefined>();
   const events: string[] = [];
   const stale = pool
     .getOrCreate('guest', () => {
-      started.resolve();
+      started.resolve(undefined);
       return created.promise;
     })
     .catch((error: Error) => error.message);
@@ -94,18 +94,18 @@ test('a late abandoned engine drains and closes before its replacement can open'
   try {
     for (let turn = 0; turn < 50; turn++) await Promise.resolve();
     expect(events).toEqual(['drain']);
-    drained.resolve();
+    drained.resolve(undefined);
     for (let turn = 0; turn < 50; turn++) await Promise.resolve();
     expect(events).toEqual(['drain', 'close']);
-    closed.resolve();
+    closed.resolve(undefined);
     await next;
     expect(events).toEqual(['drain', 'close', 'replacement']);
     expect(await stale).toBe(
       'sync-engine-pool: getOrCreate aborted after releaseAll'
     );
   } finally {
-    drained.resolve();
-    closed.resolve();
+    drained.resolve(undefined);
+    closed.resolve(undefined);
     await Promise.allSettled([stale, next]);
     await pool.releaseAll();
   }
@@ -216,6 +216,53 @@ async function microtasks(turns: number): Promise<void> {
   for (let turn = 0; turn < turns; turn++) await Promise.resolve();
 }
 
+function closingEngine(
+  events: string[],
+  drained: PromiseWithResolvers<undefined>,
+  closeStarted: PromiseWithResolvers<undefined>,
+  closed: PromiseWithResolvers<undefined>
+): SyncEngine {
+  return syncEngineDouble({
+    disconnect: () => {
+      events.push('drain A');
+      return drained.promise;
+    },
+    db: {
+      ...emptySql(),
+      disconnect: () => {
+        events.push('close A');
+        closeStarted.resolve(undefined);
+        return closed.promise;
+      },
+    },
+  });
+}
+
+function failingSwitchEngine(input: {
+  failure: Error;
+  drainStarted: PromiseWithResolvers<undefined>;
+  drained: PromiseWithResolvers<undefined>;
+  closeStarted: PromiseWithResolvers<undefined>;
+  closed: PromiseWithResolvers<undefined>;
+}): SyncEngine {
+  let disconnects = 0;
+  return syncEngineDouble({
+    disconnect: () => {
+      disconnects++;
+      if (disconnects > 1) return Promise.reject(input.failure);
+      input.drainStarted.resolve(undefined);
+      return input.drained.promise;
+    },
+    db: {
+      ...emptySql(),
+      disconnect: () => {
+        input.closeStarted.resolve(undefined);
+        return input.closed.promise;
+      },
+    },
+  });
+}
+
 async function checkActiveRelease(input: {
   shared: boolean;
   drainTurns: number;
@@ -225,47 +272,34 @@ async function checkActiveRelease(input: {
   const globalKey = '__sync_pool_active_release_property__';
   const pool = createSyncEnginePool(input.shared ? { globalKey } : {});
   const releaser = input.shared ? createSyncEnginePool({ globalKey }) : pool;
-  const drained = Promise.withResolvers<void>();
-  const closed = Promise.withResolvers<void>();
-  const closeStarted = Promise.withResolvers<void>();
+  const drained = Promise.withResolvers<undefined>();
+  const closed = Promise.withResolvers<undefined>();
+  const closeStarted = Promise.withResolvers<undefined>();
   const failure = new Error('old database close failed');
   const events: string[] = [];
-  await pool.getOrCreate('A', async () => {
-    return syncEngineDouble({
-      disconnect: () => {
-        events.push('drain A');
-        return drained.promise;
-      },
-      db: {
-        ...emptySql(),
-        disconnect: () => {
-          events.push('close A');
-          closeStarted.resolve();
-          return closed.promise;
-        },
-      },
-    });
-  });
+  await pool.getOrCreate('A', () =>
+    Promise.resolve(closingEngine(events, drained, closeStarted, closed))
+  );
   const released = releaser.releaseAll().catch((error: unknown) => error);
-  const next = pool.getOrCreate('B', async () => {
+  const next = pool.getOrCreate('B', () => {
     events.push('open B');
-    return engine();
+    return Promise.resolve(engine());
   });
   try {
     await microtasks(50 + input.drainTurns);
     expect(events).toEqual(['drain A']);
-    drained.resolve();
+    drained.resolve(undefined);
     await closeStarted.promise;
     await microtasks(50 + input.closeTurns);
     expect(events).toEqual(['drain A', 'close A']);
     if (input.rejectClose) closed.reject(failure);
-    else closed.resolve();
+    else closed.resolve(undefined);
     expect(await released).toBe(input.rejectClose ? failure : undefined);
     await next;
     expect(events).toEqual(['drain A', 'close A', 'open B']);
   } finally {
-    drained.resolve();
-    closed.resolve();
+    drained.resolve(undefined);
+    closed.resolve(undefined);
     await Promise.allSettled([released, next]);
     await pool.releaseAll();
     if (input.shared) Reflect.deleteProperty(globalThis, globalKey);
@@ -300,58 +334,49 @@ test('generated active releases fence replacements through delayed cleanup and p
 // regression: sync-pool-release-does-not-fence-next-open
 test('a failed release still fences an earlier identity switch until its database closes', async () => {
   const pool = createSyncEnginePool();
-  const drainStarted = Promise.withResolvers<void>();
-  const drained = Promise.withResolvers<void>();
-  const closed = Promise.withResolvers<void>();
-  const closeStarted = Promise.withResolvers<void>();
+  const drainStarted = Promise.withResolvers<undefined>();
+  const drained = Promise.withResolvers<undefined>();
+  const closed = Promise.withResolvers<undefined>();
+  const closeStarted = Promise.withResolvers<undefined>();
   const failure = new Error('release cleanup failed');
-  let disconnects = 0;
-  await pool.getOrCreate('A', async () => {
-    return syncEngineDouble({
-      disconnect: () => {
-        disconnects++;
-        if (disconnects > 1) return Promise.reject(failure);
-        drainStarted.resolve();
-        return drained.promise;
-      },
-      db: {
-        ...emptySql(),
-        disconnect: () => {
-          closeStarted.resolve();
-          return closed.promise;
-        },
-      },
-    });
-  });
+  await pool.getOrCreate('A', () =>
+    Promise.resolve(
+      failingSwitchEngine({
+        failure,
+        drainStarted,
+        drained,
+        closeStarted,
+        closed,
+      })
+    )
+  );
   const oldSwitch = pool
-    .getOrCreate('B', async () => {
-      return engine();
-    })
+    .getOrCreate('B', () => Promise.resolve(engine()))
     .catch((error: Error) => error.message);
   await drainStarted.promise;
   const released = pool.releaseAll().catch((error: unknown) => error);
   let opened = false;
-  const next = pool.getOrCreate('C', async () => {
+  const next = pool.getOrCreate('C', () => {
     opened = true;
-    return engine();
+    return Promise.resolve(engine());
   });
   try {
     expect(await released).toBe(failure);
     await microtasks(100);
     expect(opened).toBe(false);
-    drained.resolve();
+    drained.resolve(undefined);
     await closeStarted.promise;
     await microtasks(100);
     expect(opened).toBe(false);
-    closed.resolve();
+    closed.resolve(undefined);
     await next;
     expect(opened).toBe(true);
     expect(await oldSwitch).toBe(
       'sync-engine-pool: getOrCreate aborted after releaseAll'
     );
   } finally {
-    drained.resolve();
-    closed.resolve();
+    drained.resolve(undefined);
+    closed.resolve(undefined);
     await Promise.allSettled([released, oldSwitch, next]);
     await pool.releaseAll();
   }

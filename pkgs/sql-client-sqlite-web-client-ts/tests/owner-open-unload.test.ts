@@ -10,12 +10,12 @@ test.each(['release', 'close'] as const)(
   async (end) => {
     const db = SqlClientImplEmulatesSqlite.open({ seed: 1 });
     const time = createHarnessClock();
-    const waiting = Promise.withResolvers<void>();
+    const waiting = Promise.withResolvers<undefined>();
     let opens = 0;
     const runtime = createOwnerRuntime({
       dbName: 'user_740c685e6cc0',
       timers: time.timers,
-      logger: { ...createNoopLogger(), warn: () => waiting.resolve() },
+      logger: { ...createNoopLogger(), warn: () => waiting.resolve(undefined) },
       createOwner: () => ({
         open: () =>
           ++opens === 1

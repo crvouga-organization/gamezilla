@@ -224,14 +224,14 @@ test('committing an earlier reload does not clear a newer push that arrived mid-
   try {
     await handlePush(h.bag, 'user:reader', movePush('1', '10', 'pos-1', 1));
     await handlePush(h.bag, 'user:reader', { pushSeq: '2' });
-    const paused = Promise.withResolvers<void>();
-    const entered = Promise.withResolvers<void>();
+    const paused = Promise.withResolvers<undefined>();
+    const entered = Promise.withResolvers<undefined>();
     const originalRun = h.db.run.bind(h.db);
     let intercepted = false;
     h.db.run = async (query) => {
       if (!intercepted && query.sql.includes('sync_engine_push_applied')) {
         intercepted = true;
-        entered.resolve();
+        entered.resolve(undefined);
         await paused.promise;
       }
       return originalRun(query);
@@ -240,7 +240,7 @@ test('committing an earlier reload does not clear a newer push that arrived mid-
     const commit = commitPendingPushSeqs(h.bag, [h.activeScope]);
     await entered.promise;
     await handlePush(h.bag, 'user:reader', movePush('3', '30', 'pos-2', 2));
-    paused.resolve();
+    paused.resolve(undefined);
     await commit;
 
     expect(h.bag.pendingTopicPushSeqs.get('user:reader')).toBe('3');

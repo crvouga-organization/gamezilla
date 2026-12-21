@@ -208,7 +208,7 @@ test('a scoped pass kicks a chained pass-on before waiting for parent push notif
       consumerRegistry: registry,
       eventIds: ['parent-1'],
       pubsub: {
-        publish: async () => undefined,
+        publish: () => Promise.resolve(undefined),
         subscribe: () => () => undefined,
         status: () => 'connected',
         onStatus: () => () => undefined,

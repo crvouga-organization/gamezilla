@@ -157,14 +157,14 @@ test('closing during failover discards a late database and reconnects the curren
   using recovered = accounts('recovered');
   const faulty = createFaultInjectingSqlClient(primary.client);
   const delayed = createFaultInjectingSqlClient(late.client);
-  const started = Promise.withResolvers<void>();
-  const ready = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<undefined>();
+  const ready = Promise.withResolvers<undefined>();
   let opens = 0;
   const db = createFailoverSqlClient({
     primary: faulty.client,
     openFallback: async () => {
       if (++opens !== 1) return recovered.client;
-      started.resolve();
+      started.resolve(undefined);
       await ready.promise;
       return delayed.client;
     },
@@ -173,7 +173,7 @@ test('closing during failover discards a late database and reconnects the curren
   const result = db.query(all);
   await started.promise;
   await Promise.all([db.disconnect(), db.disconnect()]);
-  ready.resolve();
+  ready.resolve(undefined);
   await expect(result).rejects.toThrow('closed');
   expect(delayed.disconnects()).toBe(1);
   await expect(db.query(all)).rejects.toThrow('closed');

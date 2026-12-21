@@ -87,9 +87,9 @@ test('an unchanged observation keeps its pending speech, while a new context can
     'audio/mpeg'
   );
   const pending = Promise.withResolvers<string>();
-  const started = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<undefined>();
   store.getUri = () => {
-    started.resolve();
+    started.resolve(undefined);
     return pending.promise;
   };
   const [args, setArgs] = createSignal({
@@ -105,9 +105,9 @@ test('an unchanged observation keeps its pending speech, while a new context can
   expect(audio.players()).toHaveLength(1);
   expect(firstPlayerIsPlaying(audio)).toBe(true);
   const next = Promise.withResolvers<string>();
-  const nextStarted = Promise.withResolvers<void>();
+  const nextStarted = Promise.withResolvers<undefined>();
   store.getUri = () => {
-    nextStarted.resolve();
+    nextStarted.resolve(undefined);
     return next.promise;
   };
   setArgs({ text, contextKey: 'puzzle-b', enabled: true });
@@ -179,10 +179,10 @@ function mountSpeech(store: ObjectStoreImplInMemory, audio: AudioPlaybackPort) {
 test('speech stops loading when the browser refuses to start the audio', async () => {
   const store = new ObjectStoreImplInMemory();
   await cacheSpoken(store);
-  const refused = Promise.withResolvers<void>();
+  const refused = Promise.withResolvers<undefined>();
   const audio = withPlayers(createInMemoryAudioPlaybackPort(), (player) => {
     player.play = () => {
-      refused.resolve();
+      refused.resolve(undefined);
       throw Object.assign(new Error('blocked'), { name: 'NotAllowedError' });
     };
   });
@@ -196,27 +196,27 @@ test('speech stops loading when the browser refuses to start the audio', async (
 test('speech keeps loading until playback starts, then reports its length', async () => {
   const store = new ObjectStoreImplInMemory();
   await cacheSpoken(store);
-  const sought = Promise.withResolvers<void>();
-  const seeking = Promise.withResolvers<void>();
-  const played = Promise.withResolvers<void>();
+  const sought = Promise.withResolvers<undefined>();
+  const seeking = Promise.withResolvers<undefined>();
+  const played = Promise.withResolvers<undefined>();
   const audio = withPlayers(createInMemoryAudioPlaybackPort(), (player) => {
     const seek = player.seekTo.bind(player);
     const play = player.play.bind(player);
     player.seekTo = async (seconds) => {
-      sought.resolve();
+      sought.resolve(undefined);
       await seeking.promise;
       await seek(seconds);
     };
     player.play = () => {
       play();
-      played.resolve();
+      played.resolve(undefined);
     };
   });
   const { mounted, speech } = mountSpeech(store, audio);
   await sought.promise;
   await drain();
   expect(speech().isLoading()).toBe(true);
-  seeking.resolve();
+  seeking.resolve(undefined);
   await played.promise;
   await drain();
   expect(speech().durationMs()).toBe(1000);
@@ -227,16 +227,16 @@ test('speech keeps loading until playback starts, then reports its length', asyn
 test('preloading never starts playback and early cues cannot arrive late', async () => {
   const audio = createInMemoryAudioPlaybackPort();
   const store = new ObjectStoreImplInMemory();
-  const pending = Promise.withResolvers<void>();
-  const firstBatch = Promise.withResolvers<void>();
-  const loaded = Promise.withResolvers<void>();
+  const pending = Promise.withResolvers<undefined>();
+  const firstBatch = Promise.withResolvers<undefined>();
+  const loaded = Promise.withResolvers<undefined>();
   const count = Object.values(companionScript).flat().length;
   let requests = 0;
   let cached = 0;
   const put = store.put.bind(store);
   store.put = async (key, bytes, type) => {
     await put(key, bytes, type);
-    if (type === 'audio/mpeg' && ++cached === count) loaded.resolve();
+    if (type === 'audio/mpeg' && ++cached === count) loaded.resolve(undefined);
   };
   let opened = 0;
   const getUri = store.getUri.bind(store);
@@ -250,7 +250,7 @@ test('preloading never starts playback and early cues cannot arrive late', async
       value={{
         fetch: async () => {
           requests++;
-          if (requests === 4) firstBatch.resolve();
+          if (requests === 4) firstBatch.resolve(undefined);
           await pending.promise;
           return new Response('audio', {
             headers: { 'Content-Type': 'audio/mpeg' },
@@ -271,7 +271,7 @@ test('preloading never starts playback and early cues cannot arrive late', async
   await firstBatch.promise;
   await drain();
   expect(requests).toBe(4);
-  pending.resolve();
+  pending.resolve(undefined);
   await loaded.promise;
   await drain();
   expect(requests).toBe(count);
@@ -300,11 +300,11 @@ test('normalizes typographic apostrophes when matching cached speech clips', asy
     new Uint8Array([1, 2, 3]),
     'audio/mpeg'
   );
-  const started = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<undefined>();
   const getUri = store.getUri.bind(store);
   store.getUri = async (cacheKey) => {
     const uri = await getUri(cacheKey);
-    started.resolve();
+    started.resolve(undefined);
     return uri;
   };
   const [args] = createSignal<SpeakArgs>({
@@ -358,11 +358,11 @@ async function mountOpeningApp() {
   await cacheCue(store, onDevice);
   const starts: (() => void)[] = [];
   const scanned = Promise.withResolvers<void>();
-  const requested = Promise.withResolvers<void>();
+  const requested = Promise.withResolvers<undefined>();
   let requests = 0;
   const fetch = async () => {
     requests += 1;
-    requested.resolve();
+    requested.resolve(undefined);
     return new Response('audio', {
       headers: { 'Content-Type': 'audio/mpeg' },
     });

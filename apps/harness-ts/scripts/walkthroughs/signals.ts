@@ -283,13 +283,12 @@ async function offlineFlag(d: Director) {
     ['disconnect', 'Connection', d.all],
     'Disconnect both devices after e4 and e5',
     'Both browsers signal a lost connection on the same game',
-    async () => {
-      return d.together(d.all, async (p) => {
+    () =>
+      d.together(d.all, async (p) => {
         await p.page.context().setOffline(true);
         await p.see(H.statusConnectionMissing);
         await p.attribute('multiplayer-game', 'data-game-id', key);
-      });
-    }
+      })
   );
   const disconnected = d.time();
   await d.step(
@@ -303,9 +302,7 @@ async function offlineFlag(d: Director) {
           timeout: 70000,
         })
         .toBeGreaterThanOrEqual(60);
-      await d.together(d.all, async (p) => {
-        return p.see(H.statusConnectionMissing);
-      });
+      await d.together(d.all, (p) => p.see(H.statusConnectionMissing));
     }
   );
   await d.step(

@@ -292,25 +292,32 @@ function createAttachmentHubStore(ctx: HubDurableObjectState): HubStore {
       if (!state.grantsByConn.has(connId)) return undefined;
       return { grants: state.grantsByConn.get(connId) ?? null };
     },
-    put: async (entries) => {
-      hydrateAttachments(state);
-      const dirty = new Set<string>();
-      for (const [key, value] of Object.entries(entries)) {
-        const connId = applyPutEntry(state, key, value);
-        if (connId !== null) dirty.add(connId);
-      }
-      for (const connId of dirty) persistSocketAttachment(state, connId);
-    },
-    delete: async (keys) => {
-      hydrateAttachments(state);
-      const dirty = new Set<string>();
-      for (const key of keys) applyDeleteKey(state, key, dirty);
-      for (const connId of dirty) persistSocketAttachment(state, connId);
-    },
-    keys: async (prefix) => {
-      hydrateAttachments(state);
-      return listAttachmentKeys(state, prefix);
-    },
+    put: (entries) =>
+      new Promise<void>((resolve) => {
+        hydrateAttachments(state);
+        const dirty = new Set<string>();
+        for (const [key, value] of Object.entries(entries)) {
+          const connId = applyPutEntry(state, key, value);
+          if (connId !== null) dirty.add(connId);
+        }
+        for (const connId of dirty) persistSocketAttachment(state, connId);
+
+        resolve();
+      }),
+    delete: (keys) =>
+      new Promise<void>((resolve) => {
+        hydrateAttachments(state);
+        const dirty = new Set<string>();
+        for (const key of keys) applyDeleteKey(state, key, dirty);
+        for (const connId of dirty) persistSocketAttachment(state, connId);
+
+        resolve();
+      }),
+    keys: (prefix) =>
+      new Promise((resolve) => {
+        hydrateAttachments(state);
+        resolve(listAttachmentKeys(state, prefix));
+      }),
   };
 }
 

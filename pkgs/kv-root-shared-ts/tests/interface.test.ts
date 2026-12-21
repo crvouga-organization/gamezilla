@@ -67,8 +67,8 @@ describe('KvImplInMemory faults, transactions and reset', () => {
   });
 });
 
-async function nestedTx(): Promise<string> {
-  return 'nested';
+function nestedTx(): Promise<string> {
+  return Promise.resolve('nested');
 }
 
 test('KvImplInMemory tx supports get, put, zap and rejects nested transactions', async () => {

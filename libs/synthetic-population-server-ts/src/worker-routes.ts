@@ -33,9 +33,9 @@ const checkpointInput = leaseSchema.extend({
 });
 
 const claimSchema = z.object({
-  workerId: z.string().uuid(),
+  workerId: z.uuid(),
   games: z.array(z.string().min(1).max(64)).max(64).default([]),
-  unreachable: z.array(z.string().uuid()).max(1000).default([]),
+  unreachable: z.array(z.uuid()).max(1000).default([]),
 });
 
 export function createSyntheticPopulationWorkerRoutes(deps: WorkerRouteDeps) {
@@ -158,10 +158,7 @@ function createSessionRecordingRoutes(deps: WorkerRouteDeps) {
     )
     .post(
       '/complete-command',
-      zValidator(
-        'json',
-        leaseSchema.extend({ operationId: z.string().uuid() })
-      ),
+      zValidator('json', leaseSchema.extend({ operationId: z.uuid() })),
       async (c) =>
         c.json({
           accepted: await sessions().completeCommand(

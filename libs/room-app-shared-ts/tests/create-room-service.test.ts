@@ -240,7 +240,7 @@ test('bounded room authority checks resolve fast answers and propagate errors cl
     {
       idFromName: () => ({}),
       get: () => ({
-        fetch: async () => Response.json({ authority: true }),
+        fetch: () => Promise.resolve(Response.json({ authority: true })),
       }),
     },
     { authorityTimeoutMs: 200, timers }
@@ -253,14 +253,16 @@ test('bounded room authority checks resolve fast answers and propagate errors cl
     {
       idFromName: () => ({}),
       get: () => ({
-        fetch: async () =>
-          new Response(
-            new ReadableStream({
-              cancel() {
-                refusedCanceled = true;
-              },
-            }),
-            { status: 503 }
+        fetch: () =>
+          Promise.resolve(
+            new Response(
+              new ReadableStream({
+                cancel() {
+                  refusedCanceled = true;
+                },
+              }),
+              { status: 503 }
+            )
           ),
       }),
     },
@@ -275,9 +277,7 @@ test('bounded room authority checks resolve fast answers and propagate errors cl
     {
       idFromName: () => ({}),
       get: () => ({
-        fetch: async () => {
-          throw new Error('network down');
-        },
+        fetch: () => Promise.reject(new Error('network down')),
       }),
     },
     { authorityTimeoutMs: 200, timers }
@@ -296,20 +296,22 @@ test('cached room authority deduplicates in-flight probes, caches within TTL, an
   const base = createRoomService({
     idFromName: () => ({}),
     get: () => ({
-      fetch: async () =>
-        Response.json({ ok: true, state: {}, disconnected: true }),
+      fetch: () =>
+        Promise.resolve(
+          Response.json({ ok: true, state: {}, disconnected: true })
+        ),
     }),
   });
   const cached = withCachedRoomAuthority(
     {
       ...base,
-      hasAuthority: async () => {
+      hasAuthority: () => {
         calls += 1;
         if (calls === 1) return deferred.promise;
-        if (nextAnswer instanceof Error) throw nextAnswer;
-        return nextAnswer;
+        if (nextAnswer instanceof Error) return Promise.reject(nextAnswer);
+        return Promise.resolve(nextAnswer);
       },
-      disconnect: async () => {},
+      disconnect: () => Promise.resolve(),
     },
     { now: clock.now, ttlMs: 2_500, maxEntries: 2 }
   );
@@ -349,15 +351,17 @@ test('cached room authority evicts oldest entries, retries after errors, and sup
   let shouldFail = false;
   const base = createRoomService({
     idFromName: () => ({}),
-    get: () => ({ fetch: async () => Response.json({ ok: true, state: {} }) }),
+    get: () => ({
+      fetch: () => Promise.resolve(Response.json({ ok: true, state: {} })),
+    }),
   });
   const cached = withCachedRoomAuthority(
     {
       ...base,
-      hasAuthority: async () => {
+      hasAuthority: () => {
         calls += 1;
-        if (shouldFail) throw new Error('transient');
-        return true;
+        if (shouldFail) return Promise.reject(new Error('transient'));
+        return Promise.resolve(true);
       },
     },
     { now: clock.now, ttlMs: 2_500, maxEntries: 2 }
@@ -376,9 +380,9 @@ test('cached room authority evicts oldest entries, retries after errors, and sup
   const zeroTtl = withCachedRoomAuthority(
     {
       ...base,
-      hasAuthority: async () => {
+      hasAuthority: () => {
         calls += 1;
-        return true;
+        return Promise.resolve(true);
       },
     },
     { now: clock.now, ttlMs: 0 }
@@ -396,9 +400,9 @@ test('createRoomService wraps cached authority probes so observers only run on c
     {
       idFromName: () => ({}),
       get: () => ({
-        fetch: async () => {
+        fetch: () => {
           fetches += 1;
-          return Response.json({ authority: true });
+          return Promise.resolve(Response.json({ authority: true }));
         },
       }),
     },
@@ -423,12 +427,13 @@ function createIndexFixture() {
   const online = new Set<string>();
   let queries = 0;
   const index: RoomAuthorityIndex = {
-    queryOnline: async (topics) => {
+    queryOnline: (topics) => {
       queries += 1;
-      return topics.filter((topic) => online.has(topic));
+      return Promise.resolve(topics.filter((topic) => online.has(topic)));
     },
-    markOffline: async (topic) => {
+    markOffline: (topic) => {
       online.delete(topic);
+      return Promise.resolve();
     },
   };
   return { index, online, queryCount: () => queries };
@@ -442,11 +447,12 @@ test('onlineAuthorities avoids per-room DO fan-out when the authority index repo
     {
       idFromName: (topic: string) => ({ topic }),
       get: () => ({
-        fetch: async (request: Request) => {
-          const topic = new URL(request.url).searchParams.get('topic') ?? '';
-          roomProbes.push(topic);
-          return Response.json({ authority: liveRooms.has(topic) });
-        },
+        fetch: (request: Request) =>
+          new Promise((resolve) => {
+            const topic = new URL(request.url).searchParams.get('topic') ?? '';
+            roomProbes.push(topic);
+            resolve(Response.json({ authority: liveRooms.has(topic) }));
+          }),
       }),
     },
     { authorityIndex: index }
@@ -503,8 +509,8 @@ test('onlineAuthorities bounds concurrency and stops early on limit when index i
     },
     {
       authorityIndex: {
-        queryOnline: async () => null,
-        markOffline: async () => undefined,
+        queryOnline: () => Promise.resolve(null),
+        markOffline: () => Promise.resolve(undefined),
       },
     }
   );

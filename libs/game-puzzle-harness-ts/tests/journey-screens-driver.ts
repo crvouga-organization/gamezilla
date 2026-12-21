@@ -77,6 +77,67 @@ function textNode(model: JourneyScreens, state: ScreenState, id: string) {
     });
 }
 
+function scrollNode(model: JourneyScreens, state: ScreenState, id: string) {
+  return (direction: string): Promise<void> =>
+    new Promise<void>((resolve) => {
+      requireVisible(model, state, id);
+      const next = model.scrolls?.[`${state.current}:${id}:${direction}`];
+      if (next === undefined)
+        throw new Error(`Cannot scroll ${id} ${direction}`);
+      state.scrolls.push(id);
+      state.current = next;
+
+      resolve();
+    });
+}
+
+function waitNode(
+  model: JourneyScreens,
+  state: ScreenState,
+  id: string
+): DriverNode['wait'] {
+  return (condition, options) =>
+    new Promise<void>((resolve) => {
+      const satisfied = (): boolean =>
+        (options?.visibleOr?.some((other) => shownOn(model, state, other)) ??
+          false) ||
+        (condition === 'hidden'
+          ? !shownOn(model, state, id)
+          : shownOn(model, state, id));
+      if (satisfied()) {
+        resolve();
+        return;
+      }
+      settle(model, state);
+      if (satisfied()) {
+        resolve();
+        return;
+      }
+      if (condition === 'hidden') throw new Error(`${id} is still visible`);
+      requireVisible(model, state, id);
+
+      resolve();
+    });
+}
+
+function expectVisibleNode(
+  model: JourneyScreens,
+  state: ScreenState,
+  id: string
+) {
+  return (): Promise<void> =>
+    new Promise<void>((resolve) => {
+      if (shownOn(model, state, id)) {
+        resolve();
+        return;
+      }
+      settle(model, state);
+      requireVisible(model, state, id);
+
+      resolve();
+    });
+}
+
 function driverNode(
   model: JourneyScreens,
   state: ScreenState,
@@ -91,47 +152,20 @@ function driverNode(
     input: unused,
     clear: unused,
     key: unused,
-    scroll: async (direction) => {
-      requireVisible(model, state, id);
-      const next = model.scrolls?.[`${state.current}:${id}:${direction}`];
-      if (next === undefined)
-        throw new Error(`Cannot scroll ${id} ${direction}`);
-      state.scrolls.push(id);
-      state.current = next;
-    },
+    scroll: scrollNode(model, state, id),
     text: unused,
-    attribute: async (name) => {
-      return model.attribute?.(id, name) ?? null;
-    },
-    isVisible: async () => {
-      return shownOn(model, state, id);
-    },
-    wait: async (condition, options) => {
-      const satisfied = (): boolean =>
-        (options?.visibleOr?.some((other) => shownOn(model, state, other)) ??
-          false) ||
-        (condition === 'hidden'
-          ? !shownOn(model, state, id)
-          : shownOn(model, state, id));
-      if (satisfied()) {
-        return;
-      }
-      settle(model, state);
-      if (satisfied()) {
-        return;
-      }
-      if (condition === 'hidden') throw new Error(`${id} is still visible`);
-      requireVisible(model, state, id);
-    },
+    attribute: (name) =>
+      new Promise((resolve) => {
+        resolve(model.attribute?.(id, name) ?? null);
+      }),
+    isVisible: () =>
+      new Promise((resolve) => {
+        resolve(shownOn(model, state, id));
+      }),
+    wait: waitNode(model, state, id),
     tap: tapNode(model, state, id),
     expect: {
-      visible: async () => {
-        if (shownOn(model, state, id)) {
-          return;
-        }
-        settle(model, state);
-        requireVisible(model, state, id);
-      },
+      visible: expectVisibleNode(model, state, id),
       hidden: unused,
       text: textNode(model, state, id),
     },

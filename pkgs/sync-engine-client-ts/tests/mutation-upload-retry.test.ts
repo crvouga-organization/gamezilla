@@ -24,10 +24,10 @@ async function retryFixture(tab: 'owner' | 'follower' = 'owner') {
   );
   const { clock, timers } = createHarnessClock({ startMs: 10_000 });
   const retry = new AbortController();
-  const sending = Promise.withResolvers<void>();
-  const response = Promise.withResolvers<void>();
+  const sending = Promise.withResolvers<undefined>();
+  const response = Promise.withResolvers<undefined>();
   const failed = Promise.withResolvers<unknown>();
-  const drained = Promise.withResolvers<void>();
+  const drained = Promise.withResolvers<undefined>();
   const batches: string[][] = [];
   const options: MutationUploadQueueOptions = {
     db,
@@ -36,14 +36,14 @@ async function retryFixture(tab: 'owner' | 'follower' = 'owner') {
     postBatch: async (rows) => {
       batches.push(rows.map((row) => row.id));
       if (batches.length === 1) {
-        sending.resolve();
+        sending.resolve(undefined);
         await response.promise;
       }
       return applied(rows);
     },
     onError: failed.resolve,
     onCommitted: (ids) => {
-      if (ids.includes('m-3')) drained.resolve();
+      if (ids.includes('m-3')) drained.resolve(undefined);
     },
     timers,
     now: clock.now,

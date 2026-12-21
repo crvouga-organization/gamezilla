@@ -99,16 +99,26 @@ class AlarmMemoryKv extends MemoryKv {
   alarm: number | null = null;
   eventPuts = 0;
 
-  async getAlarm(): Promise<number | null> {
-    return this.alarm;
+  getAlarm(): Promise<number | null> {
+    return new Promise<number | null>((resolve) => {
+      resolve(this.alarm);
+    });
   }
 
-  async setAlarm(ms: number): Promise<void> {
-    this.alarm = ms;
+  setAlarm(ms: number): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.alarm = ms;
+
+      resolve();
+    });
   }
 
-  async deleteAlarm(): Promise<void> {
-    this.alarm = null;
+  deleteAlarm(): Promise<void> {
+    return new Promise<void>((resolve) => {
+      this.alarm = null;
+
+      resolve();
+    });
   }
 
   override async put(key: string, value: unknown): Promise<void>;

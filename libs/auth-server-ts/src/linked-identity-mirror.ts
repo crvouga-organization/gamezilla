@@ -75,30 +75,38 @@ export class LinkedIdentityMirror {
     );
   }
 
-  private async rowsForUser(
+  private rowsForUser(
     userId: string,
     providers: readonly string[]
   ): Promise<readonly MirrorRow[]> {
-    return this.tx.query(sql<MirrorRow>`
+    return new Promise<readonly MirrorRow[]>((resolve) => {
+      resolve(
+        this.tx.query(sql<MirrorRow>`
       SELECT id, user_id, provider, external_id, deleted_at
       FROM auth_external_accounts
       WHERE user_id = ${userId}
         AND provider IN (${join(providers)})
-    `);
+    `)
+      );
+    });
   }
 
-  private async rowsForIdentities(
+  private rowsForIdentities(
     identities: readonly AuthIdentity[]
   ): Promise<readonly MirrorRow[]> {
-    const predicates = identities.map(
-      (identity) =>
-        sql`(provider = ${identity.provider} AND external_id = ${identity.providerUserId})`
-    );
-    return this.tx.query(sql<MirrorRow>`
+    return new Promise<readonly MirrorRow[]>((resolve) => {
+      const predicates = identities.map(
+        (identity) =>
+          sql`(provider = ${identity.provider} AND external_id = ${identity.providerUserId})`
+      );
+      resolve(
+        this.tx.query(sql<MirrorRow>`
       SELECT id, user_id, provider, external_id, deleted_at
       FROM auth_external_accounts
       WHERE ${join(predicates, ' OR ')}
-    `);
+    `)
+      );
+    });
   }
 
   private async write(

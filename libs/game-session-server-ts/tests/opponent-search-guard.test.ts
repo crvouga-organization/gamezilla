@@ -38,18 +38,24 @@ function roomsWithActiveSession(
   active: boolean
 ): Pick<RoomServicePort, 'read'> {
   return {
-    read: async () => {
-      if (!active) return {};
-      const session = newGameSession({
-        id: 'session-1',
-        creator: ACTOR,
-        position: 'chess:start',
-      });
-      return GameSessionsAttr({
-        current: { ...session, status: 'active' },
-        history: [],
-      });
-    },
+    read: () =>
+      new Promise((resolve) => {
+        if (!active) {
+          resolve({});
+          return;
+        }
+        const session = newGameSession({
+          id: 'session-1',
+          creator: ACTOR,
+          position: 'chess:start',
+        });
+        resolve(
+          GameSessionsAttr({
+            current: { ...session, status: 'active' },
+            history: [],
+          })
+        );
+      }),
   };
 }
 
@@ -120,9 +126,8 @@ describe('opponentSearchGuard', () => {
     await expect(
       invokeGuard(
         {
-          read: async () => {
-            throw new Error('rooms.read should not be called');
-          },
+          read: () =>
+            Promise.reject(new Error('rooms.read should not be called')),
         },
         'unrelatedMutation',
         {}

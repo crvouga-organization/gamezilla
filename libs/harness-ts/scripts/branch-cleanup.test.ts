@@ -156,41 +156,34 @@ test('a branch whose integration GitHub cannot compare is retained while the res
   const now = Date.parse('2026-12-02T00:00:00Z');
   const day = 24 * 60 * 60 * 1000;
   const port: BranchCleanupPort = {
-    async branches() {
-      return ['main', 'huge', 'merged'].map((name) => ({
-        name,
-        sha: name,
-        protected: false,
-      }));
-    },
-    defaultBranch() {
-      return Promise.resolve('main');
-    },
-    pulls() {
-      return Promise.resolve([]);
-    },
-    async compare(_base, sha) {
-      if (sha === 'huge') {
-        return branchComparison({
-          status: 1,
-          stdout: '',
-          stderr:
-            'gh: Server Error: Sorry, this diff is temporarily unavailable due to heavy server load. (HTTP 500)',
-        });
-      }
-      return 'behind';
-    },
-    head(name) {
-      return Promise.resolve(name);
-    },
-    committedAt() {
-      return Promise.resolve(now - 10 * day);
-    },
-    archive() {
-      return Promise.reject(new Error('an unproven branch is never archived'));
-    },
-    async remove(name) {
+    branches: () =>
+      Promise.resolve(
+        ['main', 'huge', 'merged'].map((name) => ({
+          name,
+          sha: name,
+          protected: false,
+        }))
+      ),
+    defaultBranch: () => Promise.resolve('main'),
+    pulls: () => Promise.resolve([]),
+    compare: (_base, sha) =>
+      Promise.resolve(
+        sha === 'huge'
+          ? branchComparison({
+              status: 1,
+              stdout: '',
+              stderr:
+                'gh: Server Error: Sorry, this diff is temporarily unavailable due to heavy server load. (HTTP 500)',
+            })
+          : 'behind'
+      ),
+    head: (name) => Promise.resolve(name),
+    committedAt: () => Promise.resolve(now - 10 * day),
+    archive: () =>
+      Promise.reject(new Error('an unproven branch is never archived')),
+    remove(name) {
       removed.push(name);
+      return Promise.resolve();
     },
     now: () => now,
   };

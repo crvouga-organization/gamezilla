@@ -114,7 +114,7 @@ async function openSignInServer(publish: () => Promise<void>) {
 
 // regression: sign-in-waited-on-the-change-notification
 test('a sign-in is answered while its change notification is still publishing', async () => {
-  const gate = Promise.withResolvers<void>();
+  const gate = Promise.withResolvers<undefined>();
   const server = await openSignInServer(
     () =>
       new Promise<void>((resolve) => {
@@ -127,7 +127,7 @@ test('a sign-in is answered while its change notification is still publishing', 
     expect(response.status).toBe(200);
     expect(server.events).toEqual([]);
 
-    gate.resolve();
+    gate.resolve(undefined);
     await Promise.all(background);
     expect(server.events).toEqual(['published', 'disconnected']);
   } finally {

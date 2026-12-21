@@ -97,10 +97,10 @@ test('pinned callbacks see only committed results, and rollback precedes notific
     ['INSERT INTO balances VALUES ($1,$2)', [2, -1]],
     ['SELECT amount FROM balances'],
   ] as const) {
-    const done = Promise.withResolvers<void>();
+    const done = Promise.withResolvers<undefined>();
     const callback = (err: unknown, result: unknown) => {
       seen.push([Boolean(err), result, f.store.inTransaction]);
-      done.resolve();
+      done.resolve(undefined);
     };
     const sent: unknown = Reflect.apply(
       connection.query,
@@ -167,7 +167,7 @@ test('pool release is deferred until pending transactions settle and forwarded o
   using f = session();
   const pool = wrapPgPoolWithSearchPathPin(f.pool, scope);
   expect(pool.totalCount).toBe(1);
-  const checkedOut = Promise.withResolvers<void>();
+  const checkedOut = Promise.withResolvers<undefined>();
   pool.connect((error, client, done) => {
     if (error || !client) {
       checkedOut.reject(error);
@@ -177,7 +177,7 @@ test('pool release is deferred until pending transactions settle and forwarded o
     done(true);
     client.release();
     if (f.releases.length) checkedOut.reject(new Error('released early'));
-    void read.then(() => checkedOut.resolve(), checkedOut.reject);
+    void read.then(() => checkedOut.resolve(undefined), checkedOut.reject);
   });
   await checkedOut.promise;
   expect(f.calls.at(-1)).toBe('COMMIT');
@@ -282,12 +282,12 @@ test('callback checkout forwards an explicit client failure without replacing it
   using f = session();
   const pool = wrapPgPoolWithSearchPathPin(f.pool, scope);
   const failure = new Error('client must not be reused');
-  const notified = Promise.withResolvers<void>();
+  const notified = Promise.withResolvers<undefined>();
   pool.connect((error, lease, done) => {
     if (!lease) return notified.reject(error);
     done(failure);
     lease.release();
-    notified.resolve();
+    notified.resolve(undefined);
   });
   await notified.promise;
   expect(f.releases).toEqual([failure]);

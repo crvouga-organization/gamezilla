@@ -119,14 +119,14 @@ test('WebKit identifies a visible form using its document controls', async () =>
 
 // regression: provider-form-read-bypasses-document-queue
 test('a provider form read waits for the ongoing document operation', async () => {
-  const entered = Promise.withResolvers<void>();
-  const release = Promise.withResolvers<void>();
+  const entered = Promise.withResolvers<undefined>();
+  const release = Promise.withResolvers<undefined>();
   const reads: string[] = [];
   const readNode = (id: string) =>
     fakeNode(async () => {
       reads.push(id);
       if (id === 'ongoing-control') {
-        entered.resolve();
+        entered.resolve(undefined);
         await release.promise;
       }
       return id === 'oauth-mock-consent';
@@ -164,7 +164,7 @@ test('a provider form read waits for the ongoing document operation', async () =
     },
   });
   expect(reads).toEqual(['ongoing-control']);
-  release.resolve();
+  release.resolve(undefined);
   await Promise.all([ongoing, form]);
   expect(reads).toEqual(['ongoing-control', ...Object.values(markers)]);
 });

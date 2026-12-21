@@ -40,15 +40,15 @@ test('a pending withdrawal records the original ticket when the account changes 
 });
 
 function interruptRefresh(port: OptimisticCommandPort) {
-  const disconnected = Promise.withResolvers<void>();
-  const reconnected = Promise.withResolvers<void>();
+  const disconnected = Promise.withResolvers<undefined>();
+  const reconnected = Promise.withResolvers<undefined>();
   let online = true;
   const commands: OptimisticCommandPort = {
     ...port,
     online: () => online,
     refresh: async () => {
       online = false;
-      disconnected.resolve();
+      disconnected.resolve(undefined);
       await reconnected.promise;
     },
   };
@@ -57,7 +57,7 @@ function interruptRefresh(port: OptimisticCommandPort) {
     disconnected: disconnected.promise,
     reconnect() {
       online = true;
-      reconnected.resolve();
+      reconnected.resolve(undefined);
     },
   };
 }
@@ -140,8 +140,11 @@ test('an expired ticket clears pending Find on reconnect even if waiting never s
 
 test('Stop queued behind a delayed Find response leaves a replacement search untouched', async () => {
   const ack = Promise.withResolvers<void>();
-  const sent = Promise.withResolvers<void>();
-  const h = createRaceHarness({ gates: [ack], onSend: () => sent.resolve() });
+  const sent = Promise.withResolvers<undefined>();
+  const h = createRaceHarness({
+    gates: [ack],
+    onSend: () => sent.resolve(undefined),
+  });
   try {
     const find = h.begin('first', 'fixture/5+0');
     await sent.promise;

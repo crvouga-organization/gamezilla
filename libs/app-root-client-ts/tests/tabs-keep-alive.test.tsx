@@ -196,7 +196,7 @@ test('PersistentTabDeck idle-prewarms tabs and keeps them alive across stack rou
 });
 
 test('leaving the tabs cancels an in-flight background mount and returning resumes it', async () => {
-  const loading = Promise.withResolvers<void>();
+  const loading = Promise.withResolvers<undefined>();
   let attempts = 0;
   const app = mountKeepAliveTabs({
     persistent: true,
@@ -213,7 +213,7 @@ test('leaving the tabs cancels an in-flight background mount and returning resum
   expect(app.mounts()).toEqual({ home: 1, search: 0 });
   app.open('/stack');
   await waitFor(() => expect(paneActive('__tabs__')).toBe('false'));
-  loading.resolve();
+  loading.resolve(undefined);
   await loading.promise;
   app.advance(1000);
   flush();
@@ -226,7 +226,7 @@ test('leaving the tabs cancels an in-flight background mount and returning resum
 });
 
 test('selecting a tab can mount it immediately while background loading is pending', async () => {
-  const loading = Promise.withResolvers<void>();
+  const loading = Promise.withResolvers<undefined>();
   const app = mountKeepAliveTabs({
     persistent: true,
     prewarmReady: () => true,
@@ -238,7 +238,7 @@ test('selecting a tab can mount it immediately while background loading is pendi
   expect(app.mounts().search).toBe(0);
   app.open('/search');
   await waitFor(() => expect(paneActive('/search')).toBe('true'));
-  loading.resolve();
+  loading.resolve(undefined);
   await loading.promise;
   flush();
   expect(app.mounts()).toEqual({ home: 1, search: 1 });
