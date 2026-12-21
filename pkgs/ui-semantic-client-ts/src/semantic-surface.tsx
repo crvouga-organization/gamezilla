@@ -352,41 +352,49 @@ export function Refusal(props: {
   const { t } = useLingui();
   const testId = (): string =>
     props.denial.dataSet['testid'] ?? 'permission-denial';
+  const plan = () => surfacePlan.denial;
   return (
-    <Surface
-      purpose="denial"
+    <ResponsiveSurface
       visible={props.visible}
       onClose={() => props.onDismiss()}
-      title={props.denial.title}
+      label={props.denial.title}
+      kind={plan().kind}
+      size={plan().size}
+      presentation={plan().presentation}
+      height={plan().height}
+      maxHeight={plan().maxHeight}
       dataSet={{ component: 'DenialModal', ...props.denial.dataSet }}
     >
-      <Section purpose="celebration">
+      <div class="box flex-col items-center text-center gap-3 pt-1">
         <DeferredIllustration kind="rewards" size="2xl" />
-      </Section>
-      <ModalBody message={props.denial.body} />
-      <ModalFooter>
-        <Show when={props.denial.action}>
-          {(forward) => (
-            <ModalButton
-              label={forward().label}
-              onClick={() => {
-                const run = forward().onPress;
-                props.onDismiss();
-                run();
-              }}
-              dataSet={{ testid: `${testId()}-action` }}
-            />
-          )}
+        <h2 class="text textHeading text-text">{props.denial.title}</h2>
+        <Show when={props.denial.body}>
+          {(body) => <p class="text textBody text-text-secondary">{body()}</p>}
         </Show>
-        <ModalButton
-          label={props.denial.action === undefined ? t`OK` : t`Not now`}
-          variant={props.denial.action === undefined ? 'default' : 'cancel'}
-          cue="cancel"
-          onClick={() => props.onDismiss()}
-          dataSet={{ testid: `${testId()}-dismiss` }}
-        />
-      </ModalFooter>
-    </Surface>
+        <div class="box flex-col items-stretch gap-2 w-full mt-2">
+          <Show when={props.denial.action}>
+            {(forward) => (
+              <ModalButton
+                label={forward().label}
+                onClick={() => {
+                  const run = forward().onPress;
+                  props.onDismiss();
+                  run();
+                }}
+                dataSet={{ testid: `${testId()}-action` }}
+              />
+            )}
+          </Show>
+          <ModalButton
+            label={props.denial.action === undefined ? t`OK` : t`Not now`}
+            variant={props.denial.action === undefined ? 'default' : 'cancel'}
+            cue="cancel"
+            onClick={() => props.onDismiss()}
+            dataSet={{ testid: `${testId()}-dismiss` }}
+          />
+        </div>
+      </div>
+    </ResponsiveSurface>
   );
 }
 
