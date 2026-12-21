@@ -39,6 +39,7 @@ import {
   readDeploymentProtection,
   readOptionalApiUrlOverride,
   readOptionalDatabaseUrlOverride,
+  readUsageLimitsJson,
   resolveCheckoutProvider,
   workerEnvToSecretRecord,
 } from '@libs/app-root-shared-ts/env';
@@ -53,6 +54,7 @@ import type {
 import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+import { createRoomAuthorityIndex } from '@libs/room-app-server-ts/room-authority-hub';
 import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
 import { APP_AUTH_PROVIDER } from '@libs/runtime-server-ts/app-auth-provider';
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
@@ -104,7 +106,7 @@ type BootedApp = {
 
 const bootStore = createBootStore<BootedApp>(mintWallSeed);
 
-async function createMembershipBilling(args: {
+export async function createMembershipBilling(args: {
   readonly env: ApiWorkerEnv;
   readonly secretStore: ReturnType<typeof createApiSecretStore>;
   readonly now: () => number;
@@ -127,6 +129,7 @@ async function createMembershipBilling(args: {
           readBillingProviderBinding(args.env),
           configured
         ),
+      log: args.log,
     });
   } catch (error) {
     if (
@@ -135,6 +138,8 @@ async function createMembershipBilling(args: {
     ) {
       args.log.error('Invalid billing configuration. Purchases are disabled.', {
         kind: error.name,
+        message: error.message,
+        configuredProvider: readBillingProviderBinding(args.env),
       });
       return null;
     }
@@ -184,6 +189,7 @@ function buildServerEnv(args: {
     serverUrl,
     databaseUrlOverride,
   } = args;
+  const usageLimitsJson = readUsageLimitsJson(env);
   return {
     clock: wallClock,
     timers: wallTimers,
@@ -210,6 +216,7 @@ function buildServerEnv(args: {
     moderation: shippedModerationRules(),
     protection: readDeploymentProtection(env),
     adminAccountIds: readAdminAccountIds(env),
+    ...(usageLimitsJson === undefined ? {} : { usageLimitsJson }),
     featureFlags: readFeatureFlagOverrides(env),
     serverUrl,
     ...telemetryEndpointOptions(env),
@@ -257,7 +264,9 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     serverUrl,
     databaseUrlOverride,
   });
-  const rooms = createRoomService(env.ROOM);
+  const rooms = createRoomService(env.ROOM, {
+    authorityIndex: createRoomAuthorityIndex(env.PUBSUB_HUB),
+  });
   const hosts = createServerHosts();
   const mounted = mountProductApp({
     serverEnv,

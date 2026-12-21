@@ -223,7 +223,7 @@ test('unversioned files cannot enter the immutable archive', async () => {
 });
 
 test('a slow archive lookup does not block the next available upload slot', async () => {
-  const files = Array.from({ length: 33 }, (_, i) => [
+  const files = Array.from({ length: 65 }, (_, i) => [
     'board-' + String(i) + '-12345678.js',
     'board',
   ]);
@@ -247,6 +247,6 @@ test('a slow archive lookup does not block the next available upload slot', asyn
       throw new Error('A retained asset was overwritten');
     },
   });
-  expect(peak).toBe(16);
+  expect(peak).toBe(32);
   expect(seen.size).toBe(files.length);
 });

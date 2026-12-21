@@ -5,14 +5,12 @@ import {
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
-import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
   Narrative,
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Allowance } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -43,8 +41,7 @@ type FindProps = MultiplayerPlaceFrame & {
   readonly goal?: string | undefined;
   readonly find: MultiplayerFindChoice;
   /**
-   * Searching is refused for now (a guest's daily games are used up): the
-   * notice says why and how to go on, and the command waits, held back.
+   * Searching is held back (offline or device pending).
    */
   readonly findRefused?: boolean | undefined;
   /**
@@ -52,20 +49,6 @@ type FindProps = MultiplayerPlaceFrame & {
    * command it explains, never in a card that can be dismissed.
    */
   readonly offline?: boolean | undefined;
-  /**
-   * The way past a refusal (Sign in, once a guest's games are used): it
-   * takes the dock's place, the one filled command, instead of a Find
-   * that cannot be pressed.
-   */
-  readonly forward?:
-    | { readonly label: string; readonly onPress: () => void }
-    | undefined;
-  /**
-   * Why searching is refused (a guest's daily games are used), said right
-   * over the dock's command that answers it, never a screen away.
-   */
-  readonly watchAd?: DenialView['action'];
-  readonly denial?: DenialView | undefined;
   readonly retry?: boolean;
   readonly ratings: readonly MultiplayerRatingView[];
   readonly onChooseTimeControl: (timeControl: string) => void;
@@ -79,49 +62,7 @@ type FindProps = MultiplayerPlaceFrame & {
   /** Goes back to that game's board. */
   readonly onReturn?: (() => void) | undefined;
   readonly onReview?: (() => void) | undefined;
-  /**
-   * How many matched games are left today, said only once few are, with the
-   * way to play unlimited (its unlock's label and action).
-   */
-  readonly gamesLeft?: MatchedGamesLeftView | undefined;
 };
-
-export type MatchedGamesLeftView = {
-  readonly left: number;
-  readonly action?:
-    | { readonly label: string; readonly onPress: () => void }
-    | undefined;
-};
-
-function GamesLeftNotice(props: {
-  readonly gamesLeft: MatchedGamesLeftView;
-}): JSX.Element {
-  const left = () => props.gamesLeft.left;
-  return (
-    <Allowance
-      title={
-        <Plural
-          value={left()}
-          one="# free game left today"
-          other="# free games left today"
-        />
-      }
-      body={<Trans>Plus members play unlimited matched games.</Trans>}
-      action={
-        props.gamesLeft.action === undefined
-          ? undefined
-          : {
-              label: <>{props.gamesLeft.action.label}</>,
-              onClick: () => props.gamesLeft.action?.onPress(),
-            }
-      }
-      dataSet={{
-        testid: 'multiplayer-games-left',
-        left: String(left()),
-      }}
-    />
-  );
-}
 
 function PlayersNeeded(props: {
   readonly find: MultiplayerFindChoice;
@@ -172,32 +113,6 @@ function MatchNotes(props: {
         </Show>
       </Phrase>
     </Narrative>
-  );
-}
-
-function DockDenial(props: { readonly denial: DenialView }): JSX.Element {
-  const body = () => props.denial.body;
-  return (
-    <>
-      <Narrative
-        purpose="conclusion"
-        update="event"
-        dataSet={body() === undefined ? props.denial.dataSet : undefined}
-      >
-        {props.denial.title}
-      </Narrative>
-      <Show when={body()}>
-        {(text) => (
-          <Narrative
-            purpose="guidance"
-            meaning="inactive"
-            dataSet={props.denial.dataSet}
-          >
-            {text()}
-          </Narrative>
-        )}
-      </Show>
-    </>
   );
 }
 
@@ -254,44 +169,12 @@ function FindDock(props: { readonly match: FindProps }): JSX.Element {
     <PreparationStep
       task="search"
       progress={
-        <>
-          <Show when={props.match.denial}>
-            {(denial) => <DockDenial denial={denial()} />}
-          </Show>
-          <Show when={props.match.offline === true}>
-            <DockOfflineLine players={props.match.find.players} />
-          </Show>
-        </>
+        <Show when={props.match.offline === true}>
+          <DockOfflineLine players={props.match.find.players} />
+        </Show>
       }
     >
-      <Show when={props.match.watchAd} keyed>
-        {(watch) => (
-          <Action
-            scope="step"
-            label={watch.label}
-            run={watch.onPress}
-            dataSet={{ testid: 'multiplayer-watch-ad' }}
-          />
-        )}
-      </Show>
-      <Show when={props.match.forward} keyed>
-        {(forward) => (
-          <Action
-            scope="step"
-            purpose={props.match.watchAd === undefined ? 'primary' : 'support'}
-            label={forward.label}
-            run={() => forward.onPress()}
-            dataSet={{ testid: 'multiplayer-find-forward' }}
-          />
-        )}
-      </Show>
-      <Show
-        when={
-          props.match.forward === undefined && props.match.watchAd === undefined
-        }
-      >
-        <DockFindButton match={props.match} />
-      </Show>
+      <DockFindButton match={props.match} />
     </PreparationStep>
   );
 }
@@ -411,9 +294,6 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
             </Trans>
           </Phrase>
         </Narrative>
-      </Show>
-      <Show when={props.returnTo === undefined ? props.gamesLeft : undefined}>
-        {(gamesLeft) => <GamesLeftNotice gamesLeft={gamesLeft()} />}
       </Show>
       <MatchDetails match={props} />
     </MultiplayerLobbyPlace>

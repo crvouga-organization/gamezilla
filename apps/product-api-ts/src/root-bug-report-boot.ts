@@ -6,6 +6,7 @@ import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
 import { workerEnvToSecretRecord } from '@libs/app-root-shared-ts/env';
 import { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
 import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
+import { bugReportDailyLimitForTrust } from '@libs/permissions-server-ts/bug-reporter-trust';
 import {
   monotonicClock,
   wallClock,
@@ -21,8 +22,6 @@ import {
 } from '@pkgs/feedback-server-ts/github-bug-report-records';
 import { objectStoreBugReportAttachments } from '@pkgs/feedback-server-ts/object-store-bug-reports';
 import {
-  DAILY_BUG_REPORT_LIMIT,
-  DAILY_BUG_REPORT_LIMITS,
   type DailyBugReportLimit,
   readBugReporterTrust,
 } from '@pkgs/feedback-shared-ts/bug-report';
@@ -181,7 +180,7 @@ async function askDailyLimit(
   const authorization = request.headers.get('Authorization');
   const deviceId = request.headers.get(ANON_ID_HEADER);
   if (!authorization?.startsWith('Bearer ') || !deviceId)
-    return DAILY_BUG_REPORT_LIMIT;
+    return bugReportDailyLimitForTrust('guest');
   const product = await import('./product-server');
   const response = await product.default.fetch(
     new Request(new URL(BUG_REPORTER_TRUST_PATH, request.url), {
@@ -195,7 +194,7 @@ async function askDailyLimit(
     return 'unknown';
   }
   const trust = readBugReporterTrust(await response.json());
-  return trust === null ? 'unknown' : DAILY_BUG_REPORT_LIMITS[trust];
+  return trust === null ? 'unknown' : bugReportDailyLimitForTrust(trust);
 }
 
 function dailyLimitFor(env: ApiWorkerEnv, ctx: ExecutionContext) {

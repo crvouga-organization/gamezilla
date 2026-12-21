@@ -20,7 +20,44 @@ type RunnerDb = {
   ) => Promise<readonly Record<string, unknown>[]>;
 };
 
-type SpaceAuthorityReader = Pick<RoomServicePort, 'hasAuthority'>;
+const AUTHORITY_WAVE_SIZE = 6;
+
+type SpaceAuthorityReader = Pick<
+  RoomServicePort,
+  'hasAuthority' | 'onlineAuthorities'
+>;
+
+function chunkTopics(
+  topics: readonly string[],
+  size: number
+): readonly (readonly string[])[] {
+  return Array.from({ length: Math.ceil(topics.length / size) }, (_, index) =>
+    topics.slice(index * size, (index + 1) * size)
+  );
+}
+
+async function resolveOnlineTopics(
+  rooms: SpaceAuthorityReader,
+  topics: readonly string[]
+): Promise<ReadonlySet<string>> {
+  if (topics.length === 0) return new Set();
+  if (rooms.onlineAuthorities !== undefined) {
+    return rooms.onlineAuthorities(topics);
+  }
+  const online = new Set<string>();
+  for (const batch of chunkTopics(topics, AUTHORITY_WAVE_SIZE)) {
+    const checks = await Promise.all(
+      batch.map(async (topic) => ({
+        topic,
+        online: await rooms.hasAuthority(topic),
+      }))
+    );
+    for (const entry of checks) {
+      if (entry.online) online.add(entry.topic);
+    }
+  }
+  return online;
+}
 
 const HOST_CONNECT_GRACE_MS = 3_000;
 
@@ -179,15 +216,16 @@ export function createOnlineSpaceHostsRunner(rooms: SpaceAuthorityReader) {
               ];
         });
       if (authorized.length === 0) return { spaceIds: [] };
-      const checks = await Promise.all(
-        authorized.map(async ({ id, connecting }) => ({
-          id,
-          online: connecting || (await rooms.hasAuthority(spaceRoomTopic(id))),
-        }))
-      );
+      const toProbe = authorized
+        .filter((entry) => !entry.connecting)
+        .map((entry) => spaceRoomTopic(entry.id));
+      const onlineTopics = await resolveOnlineTopics(rooms, toProbe);
       return {
-        spaceIds: checks
-          .filter((entry) => entry.online)
+        spaceIds: authorized
+          .filter(
+            ({ id, connecting }) =>
+              connecting || onlineTopics.has(spaceRoomTopic(id))
+          )
           .map((entry) => entry.id),
       };
     },

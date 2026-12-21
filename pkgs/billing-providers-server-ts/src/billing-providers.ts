@@ -30,6 +30,13 @@ export function membershipSecretReader(
   };
 }
 
+export type MembershipProviderInitLogger = {
+  readonly error: (
+    message: string,
+    meta?: Readonly<Record<string, unknown>>
+  ) => void;
+};
+
 export class MembershipProviderConfigError extends Error {
   constructor(provider: string, cause: unknown) {
     super(
@@ -39,24 +46,61 @@ export class MembershipProviderConfigError extends Error {
   }
 }
 
+function logProviderInitError(
+  log: MembershipProviderInitLogger | undefined,
+  provider: string,
+  error: MembershipProviderConfigError
+): void {
+  const message = `Skipping billing provider ${provider} due to configuration error: ${error.message}`;
+  if (log !== undefined) {
+    log.error(message, { provider, error: error.message });
+    return;
+  }
+  console.error(message);
+}
+
+async function buildProviderModule(
+  module: MembershipProviderModule,
+  env: MembershipProviderEnv,
+  log: MembershipProviderInitLogger | undefined,
+  failures: Map<string, MembershipProviderConfigError>
+) {
+  try {
+    return await module.create(env);
+  } catch (error) {
+    const configError = new MembershipProviderConfigError(
+      module.provider,
+      error
+    );
+    failures.set(module.provider, configError);
+    logProviderInitError(log, module.provider, configError);
+    return null;
+  }
+}
+
 export async function createConfiguredMembershipProviders(args: {
   readonly env: MembershipProviderEnv;
   readonly chooseCheckout: (configured: readonly string[]) => string | null;
   readonly modules?: readonly MembershipProviderModule[];
+  readonly log?: MembershipProviderInitLogger;
 }): Promise<MembershipProviders | null> {
   const modules = args.modules ?? MEMBERSHIP_PROVIDER_MODULES;
+  const failures = new Map<string, MembershipProviderConfigError>();
   const built = await Promise.all(
-    modules.map(async (module) => {
-      try {
-        return await module.create(args.env);
-      } catch (error) {
-        throw new MembershipProviderConfigError(module.provider, error);
-      }
-    })
+    modules.map((module) =>
+      buildProviderModule(module, args.env, args.log, failures)
+    )
   );
   const configured = built.filter((billing) => billing !== null);
   const checkout = args.chooseCheckout(configured.map((b) => b.provider));
-  return checkout === null
-    ? null
-    : createMembershipProviders({ all: configured, checkout });
+  if (checkout === null) {
+    if (configured.length === 0 && failures.size > 0) {
+      const [firstFailure] = failures.values();
+      if (firstFailure !== undefined) throw firstFailure;
+    }
+    return null;
+  }
+  const checkoutFailure = failures.get(checkout);
+  if (checkoutFailure !== undefined) throw checkoutFailure;
+  return createMembershipProviders({ all: configured, checkout });
 }

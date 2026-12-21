@@ -311,7 +311,11 @@ test('the auth providers route answers without opening a database connection', a
   expect(opens).toBe(0);
 });
 
-function sessionConfigApp(db: SqlClientImplBunSqlite, statements: string[]) {
+function sessionConfigApp(
+  db: SqlClientImplBunSqlite,
+  statements: string[],
+  onQueryRoute?: () => void
+) {
   return new Hono()
     .use(
       '*',
@@ -353,6 +357,10 @@ function sessionConfigApp(db: SqlClientImplBunSqlite, statements: string[]) {
     )
     .get('/api/auth/session', (c) => c.json({ ok: true }))
     .post('/api/identity/anon/ensure', (c) => c.json({ ok: true }))
+    .post('/api/query', (c) => {
+      onQueryRoute?.();
+      return c.json({ responses: [] });
+    })
     .get('/api/pubsub', (c) => c.json({ ok: true }));
 }
 
@@ -376,6 +384,45 @@ test('cold auth and identity requests skip client_config materialization until a
       true
     );
   } finally {
+    await db.disconnect();
+  }
+});
+
+test('cold POST /api/query defers client_config materialization into waitUntil', async () => {
+  const db = SqlClientImplBunSqlite.open(':memory:');
+  await db.connect();
+  const background: Promise<unknown>[] = [];
+  try {
+    await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
+    const statements: string[] = [];
+    let statementsDuringRoute: string[] = [];
+    const app = sessionConfigApp(db, statements, () => {
+      statementsDuringRoute = [...statements];
+    });
+    const response = await app.fetch(
+      new Request('https://api.example.test/api/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ queries: [] }),
+      }),
+      {},
+      {
+        waitUntil: (work: Promise<unknown>) => {
+          background.push(work);
+        },
+        passThroughOnException: () => undefined,
+        props: {},
+      }
+    );
+    expect(response.status).toBe(200);
+    expect(statementsDuringRoute).toEqual([]);
+    expect(background.length).toBeGreaterThan(0);
+    await Promise.all(background);
+    expect(statements.some((stmt) => stmt.includes('client_config'))).toBe(
+      true
+    );
+  } finally {
+    await Promise.allSettled(background);
     await db.disconnect();
   }
 });
