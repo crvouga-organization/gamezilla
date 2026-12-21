@@ -18,6 +18,15 @@ type Request = {
   width: number;
 };
 
+function criticalCapacity(
+  cpus = availableParallelism(),
+  memory = memoryBudget()
+): number {
+  if (!Number.isSafeInteger(cpus) || cpus < 1)
+    throw new Error('Invalid critical worker budget');
+  return Math.max(1, Math.min(cpus, memoryWorkerCeiling(memory)));
+}
+
 export function workerBudget(
   cpus = availableParallelism(),
   memory = memoryBudget(),
@@ -28,26 +37,45 @@ export function workerBudget(
   return testConcurrency(env, Math.min(cpus, memoryWorkerCeiling(memory)));
 }
 
+function resolveSchedule(
+  jobs: number,
+  hasInstrument: boolean,
+  capacity?: number
+): { readonly width: number; readonly resolved: number } {
+  const resolved =
+    capacity ?? (hasInstrument ? criticalCapacity() : workerBudget());
+  if (
+    ![jobs, resolved].every((value) => Number.isSafeInteger(value) && value > 0)
+  )
+    throw new Error('Invalid critical worker budget');
+  const baselineJobs =
+    capacity === undefined && hasInstrument && jobs === 1 && resolved >= 4
+      ? 2
+      : jobs;
+  const width = Math.min(
+    baselineJobs,
+    hasInstrument ? Math.max(1, resolved - 1) : resolved
+  );
+  return { width, resolved };
+}
+
 export function scheduleCoverage<T, U>(
   jobs: number,
   baseline: (width: number) => Promise<T>,
   instrument: ((width: number) => Promise<U>) | undefined,
-  capacity = workerBudget()
+  capacity?: number
 ) {
-  if (
-    ![jobs, capacity].every((value) => Number.isSafeInteger(value) && value > 0)
-  )
-    throw new Error('Invalid critical worker budget');
-  const width = Math.min(
+  const { width, resolved } = resolveSchedule(
     jobs,
-    instrument ? Math.max(1, capacity - 1) : capacity
+    instrument !== undefined,
+    capacity
   );
   const normal = baseline(width);
   const measured =
     instrument &&
-    (capacity === 1
+    (resolved === 1
       ? normal.then(() => instrument(1))
-      : instrument(Math.min(2, capacity - width)));
+      : instrument(Math.min(2, resolved - width)));
   return Promise.allSettled([normal, measured] as const);
 }
 
@@ -157,6 +185,23 @@ async function runShard(
   return { output, xml };
 }
 
+const CRITICAL_WEIGHTS: Readonly<Record<string, number>> = {
+  'libs/connect-four-shared-ts': 180,
+  'libs/chess-rules-shared-ts': 170,
+  'libs/numberlink-shared-ts': 155,
+  'libs/game-puzzle-shared-ts': 140,
+  'libs/quoridor-shared-ts': 100,
+  'libs/sokoban-shared-ts': 80,
+  'libs/game-session-shared-ts': 80,
+  'libs/battleship-shared-ts': 55,
+  'libs/light-cycles-shared-ts': 50,
+  'libs/game-matchmaking-shared-ts': 50,
+  'libs/hearts-shared-ts': 45,
+  'libs/permissions-shared-ts': 45,
+  'libs/word-tiles-shared-ts': 45,
+  'libs/pong-shared-ts': 40,
+};
+
 export async function measureShards(request: Request) {
   const groups = distribute(request.packages, request.width, (pkg) => {
     const tests = join(request.root, pkg, 'tests');
@@ -169,7 +214,10 @@ export async function measureShards(request: Request) {
     const mutants = existsSync(script)
       ? Math.ceil(statSync(script).size / 256)
       : 0;
-    return Math.max(1, files.length) + mutants;
+    return Math.max(
+      CRITICAL_WEIGHTS[pkg] ?? 0,
+      Math.max(1, files.length) + mutants
+    );
   });
   const results = await Promise.allSettled(
     groups.map((group, i) => runShard(request, group, i))

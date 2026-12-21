@@ -4,6 +4,10 @@ const BIT_COLUMNS = 7;
 const BIT_ROWS = 6;
 const BIT_STRIDE = 7;
 const LO_BITS = 28;
+const LO_MASK = 0x0fffffff;
+const HI_MASK = 0x001fffff;
+const BOARD_LO = 0x07efdfbf;
+const BOARD_HI = 0x000fdfbf;
 
 export type BitboardState = {
   curLo: number;
@@ -84,14 +88,12 @@ export function bitboardFromGame(game: ConnectFour): BitboardState {
   return state;
 }
 
-export function playBitMove(state: BitboardState, column: number): boolean {
+export function pushBitMove(state: BitboardState, column: number): void {
   const row = state.heights[column] ?? BIT_ROWS;
-  if (row >= BIT_ROWS) return false;
   const idx = column * BIT_STRIDE + row;
   const nextCurLo = idx < LO_BITS ? state.curLo | (1 << idx) : state.curLo;
   const nextCurHi =
     idx >= LO_BITS ? state.curHi | (1 << (idx - LO_BITS)) : state.curHi;
-  const won = boardHasFour(nextCurLo, nextCurHi);
   state.heights[column] = row + 1;
   state.discs++;
   state.curLo = state.oppLo;
@@ -99,7 +101,58 @@ export function playBitMove(state: BitboardState, column: number): boolean {
   state.oppLo = nextCurLo;
   state.oppHi = nextCurHi;
   state.turn = state.turn === 1 ? 2 : 1;
-  return won;
+}
+
+export function playBitMove(state: BitboardState, column: number): boolean {
+  const row = state.heights[column] ?? BIT_ROWS;
+  if (row >= BIT_ROWS) return false;
+  pushBitMove(state, column);
+  return boardHasFour(state.oppLo, state.oppHi);
+}
+
+function addDirectionThreats(
+  lo: number,
+  hi: number,
+  d: number,
+  out: Int32Array
+): void {
+  const d2 = d * 2;
+  const d3 = d * 3;
+  const s1Lo = (lo << d) & LO_MASK;
+  const s1Hi = ((hi << d) | (lo >>> (LO_BITS - d))) & HI_MASK;
+  const s2Lo = (lo << d2) & LO_MASK;
+  const s2Hi = ((hi << d2) | (lo >>> (LO_BITS - d2))) & HI_MASK;
+  const s3Lo = (lo << d3) & LO_MASK;
+  const s3Hi = ((hi << d3) | (lo >>> (LO_BITS - d3))) & HI_MASK;
+  const r1Lo = (lo >>> d) | ((hi << (LO_BITS - d)) & LO_MASK);
+  const r1Hi = hi >>> d;
+  const r2Lo = (lo >>> d2) | ((hi << (LO_BITS - d2)) & LO_MASK);
+  const r2Hi = hi >>> d2;
+  const r3Lo = (lo >>> d3) | ((hi << (LO_BITS - d3)) & LO_MASK);
+  const r3Hi = hi >>> d3;
+  out[0] =
+    (out[0] ?? 0) |
+    (s1Lo & s2Lo & (s3Lo | r1Lo)) |
+    (r1Lo & r2Lo & (r3Lo | s1Lo));
+  out[1] =
+    (out[1] ?? 0) |
+    (s1Hi & s2Hi & (s3Hi | r1Hi)) |
+    (r1Hi & r2Hi & (r3Hi | s1Hi));
+}
+
+export function writeWinningMask(
+  lo: number,
+  hi: number,
+  out: Int32Array
+): void {
+  out[0] = 0;
+  out[1] = 0;
+  addDirectionThreats(lo, hi, 1, out);
+  addDirectionThreats(lo, hi, 7, out);
+  addDirectionThreats(lo, hi, 6, out);
+  addDirectionThreats(lo, hi, 8, out);
+  out[0] = (out[0] ?? 0) & BOARD_LO;
+  out[1] = (out[1] ?? 0) & BOARD_HI;
 }
 
 export function undoBitMove(state: BitboardState, column: number): void {

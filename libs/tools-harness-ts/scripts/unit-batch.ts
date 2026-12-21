@@ -45,10 +45,18 @@ function repeatedDomSetup(item: Member): boolean {
   return false;
 }
 
+const SOLO_PACKAGES: ReadonlySet<string> = new Set([
+  'libs/runtime-server-ts',
+  'libs/numberlink-shared-ts',
+  'libs/sokoban-shared-ts',
+]);
+
 function standardPackage(directory: string): boolean {
   if (
     !MEMBER.test(directory) ||
-    existsSync(join(ROOT, directory, 'bunfig.toml'))
+    SOLO_PACKAGES.has(directory) ||
+    existsSync(join(ROOT, directory, 'bunfig.toml')) ||
+    existsSync(join(ROOT, directory, 'tests/mutation.test.ts'))
   )
     return false;
   return (

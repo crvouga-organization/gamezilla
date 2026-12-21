@@ -2,6 +2,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 
 export type Mutant = {
@@ -96,6 +97,36 @@ export function baselinePassed(status: number | null, log: string): boolean {
   return cleanRun(status, log) && !/^Injected /m.test(log);
 }
 
+type BatchJob = {
+  readonly testFile: string;
+  readonly mutantId: string;
+};
+
+type BatchRequest = {
+  readonly cwd: string;
+  readonly preload: string;
+  readonly flags: readonly string[];
+  readonly jobs: readonly BatchJob[];
+};
+
+type BatchOutcome = {
+  readonly status: number | null;
+  readonly signal: string | null;
+  readonly stderr: string;
+};
+
+function childEnv(mutantId: string): NodeJS.ProcessEnv {
+  return {
+    ...process.env,
+    NO_COLOR: '1',
+    FORCE_COLOR: '0',
+    TEST_MUTANT: mutantId,
+    FC_SEED: '424242',
+    PBT_NUM_RUNS: '40',
+    PBT_RANDOM: '0',
+  };
+}
+
 function bunTest(campaign: Campaign, testFile: string, mutant?: Mutant): void {
   const result = spawnSync(
     process.execPath,
@@ -110,15 +141,7 @@ function bunTest(campaign: Campaign, testFile: string, mutant?: Mutant): void {
       cwd: join(campaign.entry.dirname, '..'),
       timeout: 600_000,
       encoding: 'utf8',
-      env: {
-        ...process.env,
-        NO_COLOR: '1',
-        FORCE_COLOR: '0',
-        TEST_MUTANT: mutant?.id ?? '',
-        FC_SEED: '424242',
-        PBT_NUM_RUNS: '40',
-        PBT_RANDOM: '0',
-      },
+      env: childEnv(mutant?.id ?? ''),
     }
   );
   const log = result.stderr ?? '';
@@ -128,6 +151,167 @@ function bunTest(campaign: Campaign, testFile: string, mutant?: Mutant): void {
       testFile + ' terminated with ' + result.signal + '\n' + log.slice(-3000)
     );
   verifyEvidence(result.status, log, testFile, mutant);
+}
+
+async function runSingleAsync(
+  request: BatchRequest,
+  job: BatchJob
+): Promise<BatchOutcome> {
+  const proc = Bun.spawn(
+    [
+      process.execPath,
+      'test',
+      '--preload',
+      request.preload,
+      ...request.flags,
+      job.testFile,
+    ],
+    {
+      cwd: request.cwd,
+      stdout: 'ignore',
+      stderr: 'pipe',
+      env: childEnv(job.mutantId),
+    }
+  );
+  const [status, stderr] = await Promise.all([
+    proc.exited,
+    new Response(proc.stderr).text(),
+  ]);
+  return {
+    status,
+    signal: proc.signalCode == null ? null : String(proc.signalCode),
+    stderr,
+  };
+}
+
+function isObjectRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function stringList(value: unknown): readonly string[] {
+  if (!Array.isArray(value) || !value.every((v) => typeof v === 'string'))
+    throw new Error('Invalid string array');
+  return value;
+}
+
+function parseBatchJob(value: unknown): BatchJob {
+  if (
+    !isObjectRecord(value) ||
+    typeof value['testFile'] !== 'string' ||
+    typeof value['mutantId'] !== 'string'
+  )
+    throw new Error('Invalid mutation batch job');
+  return { testFile: value['testFile'], mutantId: value['mutantId'] };
+}
+
+function parseBatchRequest(raw: string): BatchRequest {
+  const parsed: unknown = JSON.parse(raw);
+  if (
+    !isObjectRecord(parsed) ||
+    typeof parsed['cwd'] !== 'string' ||
+    typeof parsed['preload'] !== 'string' ||
+    !Array.isArray(parsed['jobs'])
+  )
+    throw new Error('Invalid mutation batch request');
+  return {
+    cwd: parsed['cwd'],
+    preload: parsed['preload'],
+    flags: stringList(parsed['flags']),
+    jobs: parsed['jobs'].map(parseBatchJob),
+  };
+}
+
+function parseBatchOutcome(value: unknown): BatchOutcome {
+  if (
+    !isObjectRecord(value) ||
+    (value['status'] !== null && typeof value['status'] !== 'number') ||
+    (value['signal'] !== null && typeof value['signal'] !== 'string') ||
+    typeof value['stderr'] !== 'string'
+  )
+    throw new Error('Invalid mutation batch outcome');
+  return {
+    status: value['status'],
+    signal: value['signal'],
+    stderr: value['stderr'],
+  };
+}
+
+function parseBatchOutcomes(raw: string): readonly BatchOutcome[] {
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed)) throw new Error('Invalid mutation batch result');
+  return parsed.map(parseBatchOutcome);
+}
+
+async function runBatchWorker(): Promise<void> {
+  const raw = process.env['MUTATION_BATCH_REQUEST'];
+  if (!raw) throw new Error('Missing MUTATION_BATCH_REQUEST');
+  const request = parseBatchRequest(raw);
+  const width = Math.max(
+    1,
+    Math.min(request.jobs.length, 4, availableParallelism())
+  );
+  const outcomes: BatchOutcome[] = Array.from({ length: request.jobs.length });
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    for (let step = 0; step < request.jobs.length; step++) {
+      const index = next;
+      if (index >= request.jobs.length) return;
+      next = index + 1;
+      const job = request.jobs[index];
+      if (!job) return;
+      outcomes[index] = await runSingleAsync(request, job);
+    }
+  };
+  await Promise.all(Array.from({ length: width }, () => worker()));
+  process.stdout.write(JSON.stringify(outcomes));
+}
+
+function runBatchSync(
+  campaign: Campaign,
+  jobs: readonly BatchJob[]
+): readonly BatchOutcome[] {
+  const request: BatchRequest = {
+    cwd: join(campaign.entry.dirname, '..'),
+    preload: campaign.entry.path,
+    flags: campaign.flags ?? [],
+    jobs,
+  };
+  const result = spawnSync(
+    process.execPath,
+    [import.meta.filename, '--batch'],
+    {
+      cwd: REPO,
+      timeout: 600_000,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+      env: { ...process.env, MUTATION_BATCH_REQUEST: JSON.stringify(request) },
+    }
+  );
+  if (result.error) throw result.error;
+  if (result.status !== 0)
+    throw new Error(
+      'Mutation batch runner failed (' +
+        String(result.status) +
+        ')\n' +
+        (result.stderr ?? '').slice(-3000)
+    );
+  return parseBatchOutcomes(result.stdout);
+}
+
+function checkOutcome(
+  outcome: BatchOutcome,
+  testFile: string,
+  mutant?: Mutant
+): void {
+  if (outcome.signal)
+    throw new Error(
+      testFile +
+        ' terminated with ' +
+        outcome.signal +
+        '\n' +
+        outcome.stderr.slice(-3000)
+    );
+  verifyEvidence(outcome.status, outcome.stderr, testFile, mutant);
 }
 
 function verifyEvidence(
@@ -171,17 +355,56 @@ function validateMutants(mutants: readonly Mutant[]): void {
   }
 }
 
-export function verifyMutations(campaign: Campaign): ReadonlySet<string> {
-  const { mutants } = campaign;
-  validateMutants(mutants);
-  const killed = new Set<string>();
-  for (const file of new Set(mutants.map((item) => item.test)))
-    bunTest(campaign, file);
+function verifyBatchResults(
+  campaign: Campaign,
+  baselines: readonly string[],
+  mutants: readonly Mutant[],
+  killed: Set<string>
+): void {
+  const jobs: BatchJob[] = [
+    ...baselines.map((testFile) => ({ testFile, mutantId: '' })),
+    ...mutants.map((mutant) => ({
+      testFile: mutant.test,
+      mutantId: mutant.id,
+    })),
+  ];
+  const outcomes = runBatchSync(campaign, jobs);
+  for (const [i, file] of baselines.entries()) {
+    const outcome = outcomes[i];
+    if (!outcome) throw new Error('Missing baseline outcome');
+    checkOutcome(outcome, file);
+  }
+  for (const [i, mutant] of mutants.entries()) {
+    const outcome = outcomes[baselines.length + i];
+    if (!outcome) throw new Error('Missing mutant outcome');
+    checkOutcome(outcome, mutant.test, mutant);
+    killed.add(mutant.id);
+    process.stdout.write('killed  ' + mutant.id + '\n');
+  }
+}
+
+function verifySerialResults(
+  campaign: Campaign,
+  baselines: readonly string[],
+  mutants: readonly Mutant[],
+  killed: Set<string>
+): void {
+  for (const file of baselines) bunTest(campaign, file);
   for (const mutant of mutants) {
     bunTest(campaign, mutant.test, mutant);
     killed.add(mutant.id);
     process.stdout.write('killed  ' + mutant.id + '\n');
   }
+}
+
+export function verifyMutations(campaign: Campaign): ReadonlySet<string> {
+  const { mutants } = campaign;
+  validateMutants(mutants);
+  const killed = new Set<string>();
+  const baselines = [...new Set(mutants.map((item) => item.test))];
+  if (baselines.length + mutants.length <= 2)
+    verifySerialResults(campaign, baselines, mutants, killed);
+  else verifyBatchResults(campaign, baselines, mutants, killed);
   const root = new URL('../../../', import.meta.url).href;
   if (!campaign.entry.url.startsWith(root))
     throw new Error('Unexpected campaign outside repository');
@@ -201,4 +424,8 @@ export function runMutations(campaign: Campaign): void {
   }
   const selected = process.env['TEST_MUTANT'];
   if (selected) installMutation(selected, campaign.mutants);
+}
+
+if (import.meta.main && process.argv[2] === '--batch') {
+  await runBatchWorker();
 }

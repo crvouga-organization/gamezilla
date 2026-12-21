@@ -4,9 +4,10 @@ import {
   type BitboardState,
   bitboardFromGame,
   bitMoveWins,
-  playBitMove,
   positionHash,
+  pushBitMove,
   undoBitMove,
+  writeWinningMask,
 } from './connect-four-bitboard';
 
 import {
@@ -70,39 +71,51 @@ function columnDiscScore(state: BitboardState, column: number): number {
   return score;
 }
 
-function sideColumnThreats(
-  lo: number,
-  hi: number,
-  column: number,
-  height: number
-): { readonly score: number; readonly firstRow: number } {
+const OWN_THREAT_SCRATCH = new Int32Array(2);
+const OPP_THREAT_SCRATCH = new Int32Array(2);
+
+function columnMask(lo: number, hi: number, column: number): number {
+  return column < 4
+    ? (lo >>> (column * 7)) & 0x3f
+    : (hi >>> ((column - 4) * 7)) & 0x3f;
+}
+
+function scoreMaskAbove(mask: number, height: number): number {
   let score = 0;
   let prev = false;
-  let firstRow = -1;
   for (let row = height; row < BIT_ROWS; row++) {
-    const wins = bitMoveWins(lo, hi, column, row);
+    const wins = (mask & (1 << row)) !== 0;
     if (wins) {
       score += row === height ? 44 : 18;
-      if (firstRow === -1) firstRow = row;
       if (prev) score += 65;
     }
     prev = wins;
   }
-  return { score, firstRow };
+  return score;
+}
+
+function firstRowAbove(mask: number, height: number): number {
+  for (let row = height; row < BIT_ROWS; row++) {
+    if ((mask & (1 << row)) !== 0) return row;
+  }
+  return -1;
 }
 
 function columnThreatScore(
-  state: BitboardState,
-  column: number,
+  height: number,
+  ownMask: number,
+  oppMask: number,
   ownParity: number
 ): number {
-  const height = state.heights[column] ?? 0;
-  const own = sideColumnThreats(state.curLo, state.curHi, column, height);
-  const opp = sideColumnThreats(state.oppLo, state.oppHi, column, height);
+  const ownAbove = ownMask >>> height;
+  const oppAbove = oppMask >>> height;
+  if ((ownAbove | oppAbove) === 0) return 0;
+  const ownScore = ownAbove === 0 ? 0 : scoreMaskAbove(ownMask, height);
+  const oppScore = oppAbove === 0 ? 0 : scoreMaskAbove(oppMask, height);
+  const firstOwn = ownAbove === 0 ? -1 : firstRowAbove(ownMask, height);
+  const firstOpp = oppAbove === 0 ? -1 : firstRowAbove(oppMask, height);
   return (
-    own.score -
-    opp.score +
-    parityBonus(height, ownParity, own.firstRow, opp.firstRow)
+    ownScore - oppScore + parityBonus(height, ownParity, firstOwn, firstOpp)
   );
 }
 
@@ -130,10 +143,21 @@ function parityBonus(
 
 function evaluatePosition(state: BitboardState): number {
   const ownParity = state.turn === 1 ? 0 : 1;
+  writeWinningMask(state.curLo, state.curHi, OWN_THREAT_SCRATCH);
+  writeWinningMask(state.oppLo, state.oppHi, OPP_THREAT_SCRATCH);
+  const ownLo = OWN_THREAT_SCRATCH[0] ?? 0;
+  const ownHi = OWN_THREAT_SCRATCH[1] ?? 0;
+  const oppLo = OPP_THREAT_SCRATCH[0] ?? 0;
+  const oppHi = OPP_THREAT_SCRATCH[1] ?? 0;
   let score = 0;
   for (let column = 0; column < BIT_COLUMNS; column++) {
     score += columnDiscScore(state, column);
-    score += columnThreatScore(state, column, ownParity);
+    score += columnThreatScore(
+      state.heights[column] ?? 0,
+      columnMask(ownLo, ownHi, column),
+      columnMask(oppLo, oppHi, column),
+      ownParity
+    );
   }
   return score;
 }
@@ -273,7 +297,7 @@ function searchRoot(
     }
     const column = present(frame.moves[frame.nextIndex], 'frame.moves[next]');
     frame.nextIndex++;
-    playBitMove(ctx.state, column);
+    pushBitMove(ctx.state, column);
     frame.pendingColumn = column;
     const child = openFrame(ctx, frame.depth - 1, -frame.beta, -frame.alpha);
     if (typeof child === 'number') returned = child;
@@ -330,7 +354,7 @@ function evaluateSingleColumn(
       nodes: 0,
       aborted: false,
     };
-    playBitMove(state, column);
+    pushBitMove(state, column);
     const child = -searchRoot(ctx, depth - 1, -Infinity, Infinity);
     undoBitMove(state, column);
     totalNodes += ctx.nodes;
@@ -403,7 +427,7 @@ function searchDepthIteration(
       nodes: 0,
       aborted: false,
     };
-    playBitMove(state, column);
+    pushBitMove(state, column);
     const child = -searchRoot(ctx, depth - 1, -Infinity, -alpha);
     undoBitMove(state, column);
     nodes += ctx.nodes;

@@ -107,6 +107,13 @@ const TASK_COST_FLOORS: Readonly<Record<string, number>> = {
   '@apps/product-ts#verify:bundle-budget': 25,
   '@apps/product-ts#verify:worker-bundle': 25,
   '@apps/product-ts#verify:worker-retirement': 25,
+  '@libs/runtime-server-ts#test': 45,
+  '@libs/game-puzzle-shared-ts#test': 28,
+  '@libs/connect-four-shared-ts#test': 24,
+  '@libs/chess-rules-shared-ts#test': 24,
+  '@libs/numberlink-shared-ts#test': 24,
+  '@libs/quoridor-shared-ts#test': 20,
+  '@libs/battleship-shared-ts#test': 15,
 };
 
 function largeTypeCheck(taskId: string): boolean {
@@ -218,7 +225,10 @@ export function partitionPrTasks(
     });
   const loads = Array.from({ length: shard.total }, () => 0);
   const buckets: DryRunTask[][] = Array.from({ length: shard.total }, () => []);
-  const preflightWork = Math.min(32, (2 * tasks.length) / shard.total);
+  const preflightWork =
+    shard.total >= 8 && tasks.length >= 200
+      ? Math.min(950, (10 * tasks.length) / shard.total)
+      : Math.min(32, (2 * tasks.length) / shard.total);
   if (shard.total >= 4) loads[0] = preflightWork;
   const chooseRunner = balancedRunner(loads);
   for (const task of ordered) {
