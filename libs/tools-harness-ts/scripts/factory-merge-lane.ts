@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 export type { Gh, LaneCheck, LanePull } from './factory-lane-input';
 
 import {
+  FactoryPauseError,
   type Gh,
   type LaneCheck,
   type LanePull,
@@ -252,20 +253,26 @@ function armBehind(
   return pulls.filter((pull) => !refused.has(pull.number));
 }
 
+function confirmEligibility(repo: string, io: LaneIo, pull: LanePull) {
+  const [fresh] = readPulls(repo, io.gh, pull.number).pulls;
+  const now = io.now();
+  if (
+    !fresh ||
+    fresh.number !== pull.number ||
+    fresh.id !== pull.id ||
+    fresh.head !== pull.head ||
+    (pull.armed && !fresh.armed) ||
+    laneState(fresh, now) !== laneState(pull, now)
+  )
+    throw new Error('PR eligibility changed');
+}
+
 function guardedAction(repo: string, io: LaneIo, errors: string[]) {
   const act = (pull: LanePull, args: readonly string[]): boolean => {
     try {
-      const [fresh] = readPulls(repo, io.gh, pull.number).pulls;
-      if (
-        !fresh ||
-        fresh.number !== pull.number ||
-        fresh.id !== pull.id ||
-        fresh.head !== pull.head ||
-        (pull.armed && !fresh.armed) ||
-        laneState(fresh, io.now()) !== laneState(pull, io.now())
-      )
-        throw new Error('PR eligibility changed');
+      confirmEligibility(repo, io, pull);
     } catch (error) {
+      if (error instanceof FactoryPauseError) throw error;
       errors.push(`#${pull.number}: ${String(error)}`);
       return false;
     }
