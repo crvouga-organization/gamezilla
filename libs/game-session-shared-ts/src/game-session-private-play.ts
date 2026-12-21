@@ -19,7 +19,6 @@ import {
 import type { GameSession } from './game-session-state';
 import {
   GameSessionsAttr,
-  gameSessionAwaitingSetup,
   gameSessionPersonSide,
   gameSessionSetupReadySides,
 } from './game-session-state';
@@ -50,8 +49,8 @@ function chooseSetup(
   choice: Extract<GameSessionChoice, { operation: 'setup' }>
 ): HandleResult {
   const { game, ctx } = decision;
-  if (game.status !== 'active' || game.setupReady === undefined)
-    return refuseGameSession('not started');
+  if (game.setupReady === undefined)
+    return refuseGameSession('your setup is already chosen');
   const side = gameSessionPersonSide(game, ctx.identity);
   if (side === null) return refuseGameSession('not a participant');
   const ready = gameSessionSetupReadySides(game);
@@ -124,8 +123,6 @@ function move(
   const { game, ctx, rules, state } = decision;
   const setup = gameSessionSetupRules(game, rules);
   if (game.status !== 'active') return refuseGameSession('move is illegal');
-  if (gameSessionAwaitingSetup(game))
-    return refuseGameSession('every side chooses a setup first');
   const allowed =
     setup?.canPropose !== undefined
       ? setup.canPropose(game.fen, choice.uci)

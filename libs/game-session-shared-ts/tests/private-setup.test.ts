@@ -156,6 +156,27 @@ test('starting a game enters the active setup phase before moves can be played',
       )
     )
   ).toBe('every side chooses a setup first');
+  expect(
+    reason(handle(ROOM, state, 'alice', command(state, { operation: 'offer' })))
+  ).toBe('every side chooses a setup first');
+  const { setupReady: _legacy, ...legacyGame } = current(state);
+  const legacyState: RoomState = {
+    ...state,
+    ...GameSessionsAttr({
+      ...GameSessionsAttr.from(state),
+      current: legacyGame,
+    }),
+  };
+  expect(
+    reason(
+      handle(
+        ROOM,
+        legacyState,
+        'alice',
+        command(legacyState, { operation: 'setup', setup: 'n3' })
+      )
+    )
+  ).toBe('your setup is already chosen');
 });
 
 test('a setup is chosen during the opening play phase and is read by its person alone', () => {
