@@ -484,3 +484,24 @@ test('a new bug report asks the issue tracker whether it was received and how ma
   expect((await sendFor(app, clock)(1)).status).toBe(201);
   expect(countedWhileFinding).toBe(true);
 });
+
+test('concurrent reports from different devices cannot share a successful receipt', async () => {
+  const { issues, send } = backend();
+  const responses = await Promise.all([send(1), send(1, { reporterId: BOB })]);
+  expect(responses.map((response) => response.status).sort()).toEqual([
+    201, 409,
+  ]);
+  expect(issues).toHaveLength(1);
+});
+
+test('a rate-limited sender does not reserve a report id against a second device', async () => {
+  const { issues, send } = backend();
+  for (let n = 1; n <= 20; n++) expect((await send(n)).status).toBe(201);
+  const [limited, accepted] = await Promise.all([
+    send(21),
+    send(21, { reporterId: BOB }),
+  ]);
+  expect(limited.status).toBe(429);
+  expect(accepted.status).toBe(201);
+  expect(issues.at(-1)?.reporterId).toBe(BOB);
+});
