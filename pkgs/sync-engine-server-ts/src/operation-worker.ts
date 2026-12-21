@@ -61,8 +61,14 @@ export type OperationWorkerDeps = {
   readonly limit?: number;
 };
 
+export type OperationRunDueOptions = {
+  readonly maintenance?: boolean;
+};
+
 export type OperationWorker = {
-  readonly runDue: () => Promise<{ readonly processed: number }>;
+  readonly runDue: (
+    options?: OperationRunDueOptions
+  ) => Promise<{ readonly processed: number }>;
 };
 
 class AttemptTimedOut extends Error {
@@ -311,8 +317,9 @@ export function createOperationWorker(
   deps: OperationWorkerDeps
 ): OperationWorker {
   return {
-    async runDue() {
-      await scrubExpiredActions(deps.db, deps.now());
+    async runDue(options) {
+      const maintenance = options?.maintenance ?? true;
+      if (maintenance) await scrubExpiredActions(deps.db, deps.now());
       const token = `${deps.workerId}:${deps.createId()}`;
       const claimed = await claimDueOperations(deps.db, {
         nowMs: deps.now(),
@@ -321,7 +328,7 @@ export function createOperationWorker(
         limit: deps.limit ?? 8,
       });
       await Promise.all(claimed.map((row) => runOne(deps, row, token)));
-      if (deps.blobs !== undefined)
+      if (maintenance && deps.blobs !== undefined)
         await pruneBlobs({ db: deps.db, store: deps.blobs, now: deps.now });
       return { processed: claimed.length };
     },

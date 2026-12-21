@@ -68,6 +68,7 @@ function settledReceipts(args: {
              a.created_at
         FROM sync_engine_mutations_applied a
        WHERE a.deleted_at IS NULL
+         AND a.created_at >= ${args.after.at}
          AND a.created_at <= ${args.settledAt}
          AND (a.created_at > ${args.after.at}
            OR (a.created_at = ${args.after.at} AND a.id > ${args.after.id}))

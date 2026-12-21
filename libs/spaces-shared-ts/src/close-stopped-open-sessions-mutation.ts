@@ -9,7 +9,8 @@ export const closeStoppedOpenSessionsMutation = defineMutation({
     await tx.run(sql`
       UPDATE spaces_open_sessions
       SET deleted_at = ${env.now().toISOString()}
-      WHERE deleted_at IS NULL
+      WHERE device_id = ${env.deviceId}
+        AND deleted_at IS NULL
         AND EXISTS (
           SELECT 1
           FROM spaces s
