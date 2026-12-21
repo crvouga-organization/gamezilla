@@ -1,4 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+import { ClientConfigKey } from '@libs/app-config-shared-ts/client-config-keys';
+import { accessFactsChangeAtMs } from '@libs/permissions-shared-ts/access-facts';
+import { evaluateQuota } from '@libs/permissions-shared-ts/evaluate-quota';
+import { parsePermissionPolicy } from '@libs/permissions-shared-ts/parse-permission-policy';
 import {
   ACTION,
   LIMIT,
@@ -177,4 +181,79 @@ describe('parseUsageLimitsConfig', () => {
       expect(() => parseUsageLimitsConfig(input)).toThrow();
     }
   });
+});
+
+test('accessFactsChangeAtMs and parsePermissionPolicy handle lapse and malformed JSON', () => {
+  const nowMs = Date.parse('2026-09-19T12:00:00.000Z');
+  const periodEndMs = Date.parse('2026-10-01T00:00:00.000Z');
+  expect(
+    accessFactsChangeAtMs({
+      signedIn: false,
+      subscription: null,
+      billingEnabled: true,
+      nowMs,
+      graceMs: 0,
+      confirmedAtMs: nowMs,
+    })
+  ).toBeNull();
+  expect(
+    accessFactsChangeAtMs({
+      signedIn: true,
+      subscription: {
+        status: 'ended',
+        currentPeriodEndMs: periodEndMs,
+        cancelAtPeriodEnd: true,
+        verifiedAtMs: nowMs,
+      },
+      billingEnabled: true,
+      nowMs,
+      graceMs: 0,
+      confirmedAtMs: nowMs,
+    })
+  ).toBe(nowMs + 1);
+  expect(parsePermissionPolicy('{not-json')).toEqual(DEFAULT_PERMISSION_POLICY);
+});
+
+test('evaluateQuota re-queries ledger when quota window starts before today', async () => {
+  const guestRole = DEFAULT_PERMISSION_POLICY.roles[ROLE.planGuest];
+  if (guestRole === undefined) throw new Error('missing planGuest');
+  const weeklyPolicy = {
+    ...DEFAULT_PERMISSION_POLICY,
+    roles: {
+      ...DEFAULT_PERMISSION_POLICY.roles,
+      [ROLE.planGuest]: {
+        ...guestRole,
+        quotas: {
+          ...guestRole.quotas,
+          [ACTION.puzzleHintUse]: { limit: 10, window: 'week' as const },
+        },
+      },
+    },
+  };
+  const nowMs = Date.parse('2026-09-19T12:00:00.000Z');
+  let ledgerQueries = 0;
+  const db = {
+    query: async (q: { readonly sql: string }) => {
+      if (q.sql.includes('client_config')) {
+        return [
+          {
+            id: ClientConfigKey.permissionPolicy,
+            value: JSON.stringify(weeklyPolicy),
+            deleted_at: null,
+          },
+        ];
+      }
+      ledgerQueries += 1;
+      return [];
+    },
+  };
+  const decision = await evaluateQuota(db, {
+    identity: { actorId: 'anon-week', accountId: null, isAnon: true },
+    quota: ACTION.puzzleHintUse,
+    nowMs,
+    clientAtMs: nowMs,
+    amount: 1,
+  });
+  expect(decision.allowed).toBe(true);
+  expect(ledgerQueries).toBe(2);
 });

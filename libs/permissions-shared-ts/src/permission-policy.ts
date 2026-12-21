@@ -9,17 +9,19 @@ import type {
   AppPermission,
   AppPolicyKey,
   AppQuota,
+  PlanUsageLimits,
+  UsageLimitsConfig,
 } from './permission-catalog';
-import { ACTION, LIMIT, PERMISSION, ROLE } from './permission-catalog';
-import { buildPolicyUnlockRefs } from './permission-policy-unlocks';
-import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
 import {
+  ACTION,
+  buildPolicyUnlockRefs,
   DEFAULT_USAGE_LIMITS,
-  type PlanUsageLimits,
+  LIMIT,
+  PERMISSION,
   parseUsageLimitsConfig,
-  resolveUsageLimits,
-  type UsageLimitsConfig,
-} from './usage-limits-config';
+  ROLE,
+} from './permission-catalog';
+import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
 
 export {
   DEFAULT_USAGE_LIMITS,
@@ -367,6 +369,22 @@ export type BuildPermissionPolicyOptions = {
   readonly adminAccountIds?: readonly string[];
   readonly usageLimits?: Partial<UsageLimitsConfig>;
 };
+
+function resolveUsageLimits(
+  overrides?: Partial<UsageLimitsConfig>
+): UsageLimitsConfig {
+  if (overrides === undefined) return DEFAULT_USAGE_LIMITS;
+  return {
+    matchedGames: overrides.matchedGames ?? DEFAULT_USAGE_LIMITS.matchedGames,
+    onlineGames: overrides.onlineGames ?? DEFAULT_USAGE_LIMITS.onlineGames,
+    puzzlesPlayed:
+      overrides.puzzlesPlayed ?? DEFAULT_USAGE_LIMITS.puzzlesPlayed,
+    ratedPuzzles: overrides.ratedPuzzles ?? DEFAULT_USAGE_LIMITS.ratedPuzzles,
+    puzzleHints: overrides.puzzleHints ?? DEFAULT_USAGE_LIMITS.puzzleHints,
+    hostedSpaces: overrides.hostedSpaces ?? DEFAULT_USAGE_LIMITS.hostedSpaces,
+    bugReports: overrides.bugReports ?? DEFAULT_USAGE_LIMITS.bugReports,
+  };
+}
 
 export function buildPermissionPolicy(
   options?: BuildPermissionPolicyOptions
