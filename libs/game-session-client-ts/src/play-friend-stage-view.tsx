@@ -188,10 +188,14 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
       <Show
         when={commandsOffered(props.session) || bar.spent()}
         fallback={
-          <Perspective
-            viewer="player"
-            reversible={props.session.canFlip === true}
-          />
+          props.session.viewerSide === null ? (
+            <Perspective viewer="spectator" />
+          ) : (
+            <Perspective
+              viewer="player"
+              reversible={props.session.canFlip === true}
+            />
+          )
         }
       >
         <FrameGameMenu session={props.session} facts={bar.facts()} />
