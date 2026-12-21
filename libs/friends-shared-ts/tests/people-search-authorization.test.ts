@@ -1,6 +1,7 @@
 // regression: people-search-unenforced
 import { describe, expect, test } from 'bun:test';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
+import { FRIENDS_QUERIES } from '@libs/friends-shared-ts/queries';
 import { searchProfiles } from '@libs/friends-shared-ts/search-profiles-query';
 import { CASE_NOW_MS, identityFor } from '@libs/permissions-shared-ts/people';
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
@@ -31,5 +32,11 @@ describe('people search at the server', () => {
 
   test('a signed-in account is answered', async () => {
     expect(await authorized('free account')).toBe(true);
+  });
+
+  test('friends query catalog exports searchPeople alongside searchProfiles', () => {
+    const names = FRIENDS_QUERIES.map((query) => query.name);
+    expect(names).toContain('searchPeople');
+    expect(names).toContain('searchProfiles');
   });
 });
