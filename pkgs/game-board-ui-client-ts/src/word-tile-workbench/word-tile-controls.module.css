@@ -1,0 +1,79 @@
+.workbench {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: var(--ui-space-1);
+}
+.workbench button,
+.workbench [role="status"] {
+  scroll-margin-block-start: calc(var(--ui-control-size-lg) * 2);
+  scroll-margin-block-end: var(--ui-space-4);
+}
+.workbench [role="status"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.workbench [data-panel-id="more"] {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 calc(100% + var(--ui-space-1));
+  max-height: min(70vh, 24rem);
+  overflow-y: auto;
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-color-surface-overlay);
+  box-shadow: var(--ui-shadow-float);
+}
+.workbench [data-panel-id="more"] [role="group"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--ui-space-2);
+}
+.workbench [data-panel-id="more"] [role="group"] > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.workbench [data-panel-id="more"] :global(.btn) {
+  width: 100%;
+  padding-inline: var(--ui-space-2);
+  white-space: nowrap;
+}
+
+.letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+}
+.letters button {
+  padding-inline: var(--ui-space-1);
+  min-width: var(--ui-control-size-md);
+  min-height: var(--ui-control-size-md);
+}
+
+.letters button::before {
+  inset: 0;
+}
+
+@media (max-height: 30rem) {
+  [data-component="ScrollView"]:has(.letters) {
+    scrollbar-gutter: auto;
+  }
+  [data-component="ScrollViewContent"]:has(.letters) {
+    padding-inline: var(--ui-space-2);
+    padding-bottom: var(--ui-space-1);
+  }
+}
+
+[data-component="WordTileWorkspace"][data-layout="wide"]
+  .workbench
+  [data-panel-id="more"] {
+  inset-inline-start: auto;
+  min-width: 22rem;
+}
+
+[data-component="WordTileWorkspace"][data-layout="wide"]
+  .workbench
+  [data-action="exchange-confirm"] {
+  padding-inline: var(--ui-space-2);
+}

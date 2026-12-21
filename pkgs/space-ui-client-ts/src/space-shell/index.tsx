@@ -635,7 +635,9 @@ export function SpaceBar(props: SpaceBarProps): JSX.Element {
           testId={props.testIds?.back}
         />
         {notifications()}
-        <span class={styles['statusPlace']}>{globalStatus()}</span>
+        <span class={styles['statusPlace']} data-space-status="">
+          {globalStatus()}
+        </span>
         <Where {...props} />
         <Show when={mode() !== 'wide'}>
           <SpaceNameSettings {...props} />

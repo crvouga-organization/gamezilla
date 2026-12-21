@@ -58,13 +58,6 @@ export const MaximumBoard: Story = {
   args: { definition: MAXIMUM_BOARD, state: maximumStart.state },
 };
 
-async function pressRestart(canvasElement: HTMLElement): Promise<void> {
-  const canvas = within(canvasElement);
-  if (canvas.queryByRole('button', { name: 'Restart' }) === null)
-    await userEvent.click(await canvas.findByRole('button', { name: 'More' }));
-  await userEvent.click(await canvas.findByRole('button', { name: 'Restart' }));
-}
-
 const denseStart = sokobanPuzzleContent.rules.initial(DENSE_MAXIMUM_BOARD);
 if (!denseStart.accepted) throw new Error('Invalid dense board fixture');
 
@@ -337,7 +330,7 @@ export const LetterKeyRecovery: Story = {
     await expect(canvas.getByTestId('sokoban-solved')).toBeVisible();
     advanceStoryTime(canvasElement, 600);
     await userEvent.click(await canvas.findByTestId('game-result-close'));
-    await pressRestart(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Restart' }));
     await expect(canvas.getByTestId('sokoban-counts')).toHaveAttribute(
       'data-moves',
       '0'
@@ -419,7 +412,10 @@ export const CornerRecovery: Story = {
     );
     advanceStoryTime(canvasElement, 600);
     await userEvent.click(await canvas.findByTestId('game-result-close'));
-    await pressRestart(canvasElement);
+    if (!canvas.queryByRole('button', { name: 'Restart' })) {
+      await userEvent.click(canvas.getByRole('button', { name: 'More' }));
+    }
+    await userEvent.click(canvas.getByRole('button', { name: 'Restart' }));
     await expect(canvas.getByTestId('sokoban-counts')).toHaveAttribute(
       'data-moves',
       '0'
@@ -427,6 +423,9 @@ export const CornerRecovery: Story = {
     await expect(
       canvas.queryByTestId('sokoban-solved')
     ).not.toBeInTheDocument();
+    if (!canvas.queryByRole('button', { name: 'Progress' })) {
+      await userEvent.click(canvas.getByRole('button', { name: 'More' }));
+    }
     await userEvent.click(canvas.getByTestId('content-open-progress'));
     await expect(canvas.queryByText('Completion saved')).toBeNull();
     await expect(

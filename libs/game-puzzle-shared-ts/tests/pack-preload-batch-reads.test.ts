@@ -1,11 +1,18 @@
 import { expect, test } from 'bun:test';
 import { BUNDLED_OWNER_ID } from '@libs/game-puzzle-shared-ts/bundled-content';
-import { puzzleContentEditions } from '@libs/game-puzzle-shared-ts/content-detail-queries';
+import {
+  puzzleContentEditions,
+  puzzleContentPackItems,
+} from '@libs/game-puzzle-shared-ts/content-detail-queries';
 import { CONTENT_QUERIES } from '@libs/game-puzzle-shared-ts/content-query-registry';
 import {
   puzzleContentPublications,
   puzzleContentRevisions,
 } from '@libs/game-puzzle-shared-ts/content-tables';
+import {
+  puzzleContentTopic,
+  puzzlePlatformContentTopic,
+} from '@libs/game-puzzle-shared-ts/content-topic-map';
 import { MANAGED_IMPLICIT_COLUMN_NAMES } from '@pkgs/db-schema-root-shared-ts/types';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import sql, { bulk, retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
@@ -302,3 +309,26 @@ test('puzzleContentEditions chunks oversized Postgres IN batches in parallel wit
     expect(smallPg).toEqual(smallSingle);
   });
 }, 30_000);
+
+test('bundled puzzleContentEditions and puzzleContentPackItems cache under puzzlePlatformContentTopic', () => {
+  expect(
+    puzzleContentEditions.sharedCacheTopicFor?.({
+      ids: ['bundled:garden:p1:aaa', 'bundled:garden:p2:bbb'],
+    })
+  ).toBe(puzzlePlatformContentTopic);
+  expect(
+    puzzleContentEditions.sharedCacheTopicFor?.({
+      ids: ['bundled:garden:p1:aaa', 'user-edition-1'],
+    })
+  ).toBe(puzzleContentTopic);
+  expect(
+    puzzleContentPackItems.sharedCacheTopicFor?.({
+      revisionId: 'bundled:garden:pack-1:aaa',
+    })
+  ).toBe(puzzlePlatformContentTopic);
+  expect(
+    puzzleContentPackItems.sharedCacheTopicFor?.({
+      revisionId: 'user-pack-1',
+    })
+  ).toBe(puzzleContentTopic);
+});

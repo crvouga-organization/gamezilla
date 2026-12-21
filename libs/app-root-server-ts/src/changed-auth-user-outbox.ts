@@ -1,5 +1,8 @@
 import { requireRequestStore } from '@libs/app-root-shared-ts/request-scope';
-import { recordChangedAuthUser } from '@libs/auth-server-ts/changed-auth-user-consumer';
+import {
+  changedAuthUser,
+  recordChangedAuthUser,
+} from '@libs/auth-server-ts/changed-auth-user-consumer';
 import type { AfterUserChangeCommitted } from '@pkgs/auth-root-shared-ts/auth-provider-module';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
@@ -26,7 +29,7 @@ export function changedAuthUserOutbox(ports: {
   ): Promise<AfterUserChangeCommitted> => {
     const eventId = await recordChangedAuthUser(tx, ports, externalUserId);
     return async () => {
-      await prepareOutboxConsumers();
+      await prepareOutboxConsumers([changedAuthUser.type]);
       const store = requireRequestStore();
       await drainAndNotifyOutbox({
         db: store.sqlClient,

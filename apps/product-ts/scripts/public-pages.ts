@@ -6,7 +6,7 @@ const requirements = {
   'privacy.html': ['Information we use', 'Retention and your choices'],
   'terms.html': ['Paid membership and cancellation'],
   'delete-account.html': [
-    'Delete my account',
+    'Confirm permanent deletion',
     'href="/more/account"',
     'Retention and your choices',
   ],

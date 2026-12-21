@@ -87,7 +87,7 @@ test('People sheet combines the people list and Add person + Share link action b
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <TaskContext viewport={{ width: 390, height: 844 }}>
+      <TaskContext viewport={{ width: 359, height: 844 }}>
         <SharingExample
           onClose={() => undefined}
           onShare={() => Promise.resolve()}
@@ -118,6 +118,14 @@ test('People sheet combines the people list and Add person + Share link action b
   expect(screen.queryAllByRole('tab')).toHaveLength(0);
   expect(screen.getByTestId(Handles.spaceMemberRow(AVERY.id))).toBeDefined();
   expect(screen.getByTestId(Handles.spaceMemberRow(JORDAN.id))).toBeDefined();
+  const actions = screen.getByRole('group', { name: 'Share this space' });
+  expect(actions.getAttribute('data-component')).toBe('StackVertical');
+  expect(actions.contains(screen.getByTestId(Handles.spaceAddTrigger))).toBe(
+    true
+  );
+  expect(actions.contains(screen.getByTestId(Handles.spaceCopyLink))).toBe(
+    true
+  );
   expect(screen.getByTestId(Handles.spaceAddTrigger).textContent).toContain(
     'Add person'
   );

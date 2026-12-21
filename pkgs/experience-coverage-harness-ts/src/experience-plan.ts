@@ -97,6 +97,11 @@ function representatives<T>(
 }
 
 export const regressions = [
+  'screens-games-quoridor-four--opening@320x568-light-none',
+  'screens-games-word-tiles-board--opening@600x360-dark-iphone',
+  'screens-game-sessions-stage-board-priority--four-players-desktop@600x360-dark-iphone',
+  'screens-games-connect-four-variants--pop-out-win@599x360-light-iphone',
+  'screens-game-home-how-to-play--skill-check-hint@390x480-light-none',
   'product-bug-report-surface--element-picker-active@915x560-dark-iphone',
   'product-bug-report-surface--markup-studio-active@430x932-light-iphone',
   'screens-games-hearts-variants--guaranteed-claim@390x480-light-iphone',

@@ -147,7 +147,7 @@
         max-width: none;
         padding-inline: max(
           0px,
-          (100% - max(var(--grid-width), var(--board-height))) /
+          (min(100%, 100cqb) - max(var(--grid-width), var(--board-height))) /
           2
         );
       }
