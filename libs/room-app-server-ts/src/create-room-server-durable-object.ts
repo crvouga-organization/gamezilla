@@ -13,13 +13,20 @@ import {
   createTurnGames,
   prepareTurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import {
+  type RoomAuthorityHubNamespace,
+  reportRoomAuthority,
+} from './room-authority-hub';
 
 const TURN_GAMES = createTurnGames(
   PLAYABLE_GAME_DEFINITIONS.map((game) => game.registration)
 );
 
 export function createRoomServerDurableObject<
-  WorkerEnv extends { readonly ROOM?: Parameters<typeof createRoomService>[0] },
+  WorkerEnv extends {
+    readonly ROOM?: Parameters<typeof createRoomService>[0];
+    readonly PUBSUB_HUB?: RoomAuthorityHubNamespace;
+  },
 >(
   env: RoomServerEnv,
   telemetry: (workerEnv: WorkerEnv) => DurableObjectTelemetry
@@ -39,5 +46,7 @@ export function createRoomServerDurableObject<
     createId: env.createId,
     telemetry,
     serviceIdentity: ROOM_SERVICE_IDENTITY,
+    onAuthorityChange: (workerEnv, topic, online) =>
+      reportRoomAuthority(workerEnv.PUBSUB_HUB, topic, online),
   });
 }

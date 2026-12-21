@@ -1,4 +1,3 @@
-import type { ReportReason } from '@libs/friends-shared-ts/block-user-mutation';
 import type { FriendshipStatus } from '@libs/friends-shared-ts/friends-types';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
@@ -8,7 +7,8 @@ import { type Accessor, createMemo } from 'solid-js';
 type FriendOptions = {
   readonly status: Accessor<FriendshipStatus>;
   readonly onRemove: () => void;
-  readonly onBlock: (reason?: ReportReason) => void;
+  readonly onBlock: () => void;
+  readonly onReport: () => void;
   readonly username: Accessor<string>;
   readonly onShare: Accessor<(() => void) | undefined>;
 };
@@ -17,6 +17,7 @@ export function useFriendOptions({
   status,
   onRemove,
   onBlock,
+  onReport,
   username,
   onShare,
 }: FriendOptions) {
@@ -24,27 +25,21 @@ export function useFriendOptions({
 
   return createMemo((): Option[] => {
     const user = username();
+    if (status() === 'blocked_by_me' || status() === 'blocked_by_them') {
+      return [];
+    }
     const block: Option = {
       task: 'block',
       label: t`Block`,
       run: () => onBlock(),
       dataSet: { testid: Handles.friendBlock(user) },
     };
-    if (status() === 'blocked_by_me' || status() === 'blocked_by_them') {
-      return [];
-    }
-    const report = (reason: ReportReason, label: string): Option => ({
-      task: 'block',
-      reportReason: reason,
-      label,
-      run: () => onBlock(reason),
-      dataSet: { testid: Handles.friendReport(user, reason) },
-    });
-    const reports = [
-      report('content', t`Report offensive content and block`),
-      report('harassment', t`Report harassment and block`),
-      report('spam', t`Report spam and block`),
-    ];
+    const report: Option = {
+      task: 'report',
+      label: t`Report and block`,
+      run: () => onReport(),
+      dataSet: { testid: Handles.friendReport(user) },
+    };
     const share = onShare();
     const sharing: Option[] =
       share === undefined
@@ -57,7 +52,7 @@ export function useFriendOptions({
               dataSet: { testid: 'friend-profile-share-menu' },
             },
           ];
-    if (status() !== 'friends') return [...sharing, block, ...reports];
+    if (status() !== 'friends') return [...sharing, block, report];
     return [
       ...sharing,
       {
@@ -67,7 +62,7 @@ export function useFriendOptions({
         dataSet: { testid: Handles.friendRemove(user) },
       },
       block,
-      ...reports,
+      report,
     ];
   });
 }

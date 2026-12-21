@@ -1,5 +1,6 @@
 import { expect, mock, test } from 'bun:test';
 import { createRatedStartGate } from '@libs/game-puzzle-client-ts/use-rated-start-gate';
+import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { createRoot, createSignal, flush } from 'solid-js';
@@ -119,4 +120,38 @@ test('keeps a consume denial through a loading cycle when the permission stays a
   setLoading(false);
   flush();
   expect(gate.denial()).toBe(DENIED);
+});
+
+test('denies starting a puzzle when puzzlePlayStart is exhausted even if puzzleRatedSolve is allowed', async () => {
+  const playDenied: Decision = {
+    allowed: false,
+    reason: 'quota_exhausted',
+    policyVersion: 'test',
+    unlockRef: ACTION.puzzlePlayStart,
+  };
+  const [playDecision, setPlayDecision] = createSignal<Decision>(playDenied);
+  const consume = mock(async () => ALLOWED);
+  using fixture = createRoot((dispose) => ({
+    gate: createRatedStartGate(
+      {
+        can: (action) =>
+          action === ACTION.puzzlePlayStart ? playDecision() : ALLOWED,
+        isLoading: () => false,
+        consume,
+      },
+      createHarnessClock()
+    ),
+    [Symbol.dispose]: dispose,
+  }));
+  flush();
+
+  expect(await fixture.gate.start('puzzle-1')).toBe(false);
+  expect(consume).not.toHaveBeenCalled();
+  expect(fixture.gate.denial()).toBe(playDenied);
+
+  setPlayDecision(ALLOWED);
+  flush();
+  expect(fixture.gate.denial()).toBeNull();
+  expect(await fixture.gate.start('puzzle-1')).toBe(true);
+  expect(consume).toHaveBeenCalledTimes(1);
 });

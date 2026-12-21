@@ -1,6 +1,7 @@
 import { requireInMutation } from '@libs/permissions-shared-ts/mutation-permission';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import {
   type MutationCtx,
   type MutationDb,
@@ -14,23 +15,39 @@ export type AttemptWithSourceRow = ContentAttempt & {
   readonly source_definition: string | null;
 };
 
+function isAttemptWithSourceRows(
+  value: unknown
+): value is AttemptWithSourceRow[] {
+  return Array.isArray(value);
+}
+
+function isContentAttemptRows(value: unknown): value is ContentAttempt[] {
+  return Array.isArray(value);
+}
+
 export function readAttemptWithSourceFromTx(
   tx: MutationDb,
   attemptId: string
 ): Promise<AttemptWithSourceRow[]> {
-  return tx.query(sql<AttemptWithSourceRow>`
-    SELECT a.id, a.owner_id, a.puzzle_id, a.source_id, a.game_id, a.mode,
-           a.pack_revision_id, a.current_position_id, a.activity_order,
-           a.rules_version, a.deleted_at, a.updated_at,
-           CASE WHEN a.mode = 'playtest' THEN d.document_id ELSE r.document_id END AS source_document_id,
-           CASE WHEN a.mode = 'playtest' THEN d.definition ELSE r.definition END AS source_definition
-      FROM puzzle_content_attempts a
-      LEFT JOIN puzzle_content_drafts d
-        ON a.mode = 'playtest' AND d.id = a.source_id AND d.deleted_at IS NULL
-      LEFT JOIN puzzle_content_revisions r
-        ON a.mode <> 'playtest' AND r.id = a.source_id AND r.deleted_at IS NULL
-     WHERE a.id = ${attemptId} AND a.deleted_at IS NULL
-  `);
+  return rememberRead(
+    tx,
+    `puzzle-attempt-with-source:${attemptId}`,
+    () =>
+      tx.query(sql<AttemptWithSourceRow>`
+        SELECT a.id, a.owner_id, a.puzzle_id, a.source_id, a.game_id, a.mode,
+               a.pack_revision_id, a.current_position_id, a.activity_order,
+               a.rules_version, a.deleted_at, a.updated_at,
+               CASE WHEN a.mode = 'playtest' THEN d.document_id ELSE r.document_id END AS source_document_id,
+               CASE WHEN a.mode = 'playtest' THEN d.definition ELSE r.definition END AS source_definition
+          FROM puzzle_content_attempts a
+          LEFT JOIN puzzle_content_drafts d
+            ON a.mode = 'playtest' AND d.id = a.source_id AND d.deleted_at IS NULL
+          LEFT JOIN puzzle_content_revisions r
+            ON a.mode <> 'playtest' AND r.id = a.source_id AND r.deleted_at IS NULL
+         WHERE a.id = ${attemptId} AND a.deleted_at IS NULL
+      `),
+    isAttemptWithSourceRows
+  );
 }
 
 export function readAttemptWithSource(
@@ -66,13 +83,16 @@ export async function readContentAttempt(
   tx: MutationDb,
   id: string
 ): Promise<ContentAttempt | null> {
-  return (
-    (
-      await tx.query(
+  const rows = await rememberRead(
+    tx,
+    `puzzle-content-attempt:${id}`,
+    () =>
+      tx.query(
         sql<ContentAttempt>`SELECT * FROM puzzle_content_attempts WHERE id = ${id} AND deleted_at IS NULL`
-      )
-    )[0] ?? null
+      ),
+    isContentAttemptRows
   );
+  return rows[0] ?? null;
 }
 
 export async function requireAttemptPlayer(

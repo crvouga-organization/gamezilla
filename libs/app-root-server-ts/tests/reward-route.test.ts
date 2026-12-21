@@ -290,3 +290,111 @@ VALUES (${String(i)},${String(i)},${ACCOUNT_ID},'bob','draw',${at},${at})`);
   expect((await start()).status).toBe(409);
   expect((await start('ios')).status).toBe(200);
 }
+
+test('web ad configuration falls back to ADS_ENABLED when ADSENSE_H5_ENABLED is omitted and honors explicit false', async () => {
+  await withTicketFixture(async ({ store }) => {
+    const db = store.sqlClient;
+    await reconcileSqliteSchema(
+      db,
+      registerTables([
+        ...CLIENT_CONFIG_TABLES,
+        billingSubscriptions,
+        ...PERMISSIONS_TABLES,
+        multiplayerGames,
+      ])
+    );
+    const at = new Date(store.clock.now()).toISOString();
+    for (let i = 0; i < 15; i++)
+      await db.run(sql`INSERT INTO chess_multiplayer_games
+        (id,match_id,white_id,black_id,outcome,created_at,updated_at)
+        VALUES (${String(i)},${String(i)},${ACCOUNT_ID},'bob','draw',${at},${at})`);
+    const app = createRewardApp();
+    const startWeb = () =>
+      app.request('/rewards/start?platform=web', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + SESSION_BEARER },
+      });
+
+    await apiRequestAsyncLocalStorage.run(
+      {
+        ...store,
+        secretStore: new RecordSecretStore({
+          ADSENSE_CLIENT_ID: settings.ADSENSE_CLIENT_ID,
+          ADS_ENABLED: 'true',
+          ADMOB_ANDROID_UNIT: settings.ADMOB_ANDROID_UNIT,
+          ADMOB_IOS_UNIT: settings.ADMOB_IOS_UNIT,
+        }),
+      },
+      async () => {
+        const res = await startWeb();
+        expect(res.status).toBe(200);
+        expect((await res.json()).placement).toBe(settings.ADSENSE_CLIENT_ID);
+      }
+    );
+
+    await apiRequestAsyncLocalStorage.run(
+      {
+        ...store,
+        secretStore: new RecordSecretStore({
+          ADSENSE_CLIENT_ID: settings.ADSENSE_CLIENT_ID,
+          ADSENSE_H5_ENABLED: 'false',
+          ADS_ENABLED: 'true',
+          ADMOB_ANDROID_UNIT: settings.ADMOB_ANDROID_UNIT,
+          ADMOB_IOS_UNIT: settings.ADMOB_IOS_UNIT,
+        }),
+      },
+      async () => {
+        expect((await startWeb()).status).toBe(503);
+      }
+    );
+  });
+});
+
+test('reward ticket issuance and completion run inside sqlClient.transaction', async () => {
+  await withTicketFixture(async ({ store }) => {
+    const db = store.sqlClient;
+    await reconcileSqliteSchema(
+      db,
+      registerTables([
+        ...CLIENT_CONFIG_TABLES,
+        billingSubscriptions,
+        ...PERMISSIONS_TABLES,
+        multiplayerGames,
+      ])
+    );
+    const at = new Date(store.clock.now()).toISOString();
+    for (let i = 0; i < 15; i++)
+      await db.run(sql`INSERT INTO chess_multiplayer_games
+        (id,match_id,white_id,black_id,outcome,created_at,updated_at)
+        VALUES (${String(i)},${String(i)},${ACCOUNT_ID},'bob','draw',${at},${at})`);
+    let txCount = 0;
+    const trackedDb: typeof db = {
+      ...db,
+      transaction: (fn, mode) => {
+        txCount += 1;
+        return db.transaction(fn, mode);
+      },
+    };
+    const app = createRewardApp();
+    await apiRequestAsyncLocalStorage.run(
+      { ...store, sqlClient: trackedDb, secretStore },
+      async () => {
+        const startRes = await app.request('/rewards/start?platform=web', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + SESSION_BEARER },
+        });
+        expect(startRes.status).toBe(200);
+        const { ticket: issued } = await startRes.json();
+        expect(txCount).toBe(1);
+
+        const webRes = await app.request('/rewards/web', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + SESSION_BEARER },
+          body: issued,
+        });
+        expect(webRes.status).toBe(204);
+        expect(txCount).toBe(2);
+      }
+    );
+  });
+});

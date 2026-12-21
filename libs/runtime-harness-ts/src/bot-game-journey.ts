@@ -15,13 +15,15 @@ type BotGame = {
   readonly family?: string;
   readonly seats: 2 | 3 | 4;
   readonly readyControl: string;
+  readonly boardId?: string;
 };
 
 const CHOICES: Readonly<Record<string, BotGame>> = {
   Battleship: {
     id: 'battleship',
     seats: 2,
-    readyControl: 'game-session-board-view-panels',
+    readyControl: 'game-session-setup-choose',
+    boardId: 'game-session-setup',
   },
   'Classic Quoridor': {
     id: 'quoridor',
@@ -90,14 +92,6 @@ export async function startBotGameJourney(
     }
     await tap(ui, Handles.gameMenu(game.id));
     await tap(ui, Handles.gameChoice('vs-bot'));
-    if (game.id === 'battleship') {
-      await ui
-        .get('game-session-setup')
-        .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
-      await ui
-        .get('game-session-start')
-        .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
-    }
     await tap(ui, 'game-session-start');
   });
 }
@@ -109,7 +103,7 @@ async function observeStartedGame(ui: Driver, game: BotGame): Promise<void> {
   await ui
     .get('game-session-content')
     .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
-  const board = ui.get('game-session-board');
+  const board = ui.get(game.boardId ?? 'game-session-board');
   await board.expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
   const box = await board.layout();
   check(

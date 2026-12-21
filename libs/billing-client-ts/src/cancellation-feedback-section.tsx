@@ -7,10 +7,12 @@ import { governingRow } from '@libs/billing-shared-ts/governing-row';
 import { shareCancellationFeedbackMutation } from '@libs/billing-shared-ts/share-cancellation-feedback-mutation';
 import { useCan } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { CancellationFeedbackForm } from './cancellation-feedback-form';
@@ -39,6 +41,7 @@ function canceledGoverning(
 
 /** Reads only the acting person's canceled membership and optional answer. */
 export function CancellationFeedbackSection(): JSX.Element {
+  const { t } = useLingui();
   const myId = useMyId();
   const canManage = useCan(PERMISSION.billingManage);
   const engine = useSyncEngine();
@@ -77,8 +80,8 @@ export function CancellationFeedbackSection(): JSX.Element {
       ...answer,
     });
     if (!result.ok)
-      throw new Error(
-        result.failures[0]?.message ?? 'Feedback could not be saved'
+      throw explained(
+        result.failures[0]?.message ?? t`Feedback could not be saved`
       );
   };
   return (

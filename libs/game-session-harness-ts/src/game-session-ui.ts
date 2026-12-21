@@ -91,7 +91,7 @@ export async function withKnownSetup(
   actor: string,
   input: GameSessionInput
 ): Promise<GameSessionInput> {
-  if (input.operation !== 'ready' || input.setup !== undefined) return input;
+  if (input.operation !== 'setup' || input.setup !== '') return input;
   const probe = await readGameSessionProbe(s, actor);
   if (probe?.current == null || probe.mySide === null) return input;
   const setup = keepsOwnPrivateSetup(s, actor)

@@ -3,8 +3,11 @@ import { resourceFromAttributes } from '@opentelemetry/resources';
 import {
   AlwaysOnSampler,
   BatchSpanProcessor,
+  ParentBasedSampler,
+  type Sampler,
   type SpanExporter,
   type SpanProcessor,
+  TraceIdRatioBasedSampler,
   type TracerConfig,
 } from '@opentelemetry/sdk-trace-base';
 
@@ -29,10 +32,19 @@ export function createProviderConfig(
     ...(options.idGenerator === undefined
       ? {}
       : { idGenerator: options.idGenerator }),
-    sampler: options.sampler ?? new AlwaysOnSampler(),
+    sampler: resolveSampler(options),
     resource: traceResource(options),
     spanProcessors: processors,
   };
+}
+
+function resolveSampler(options: TelemetryOptions): Sampler {
+  if (options.sampler !== undefined) return options.sampler;
+  const ratio = options.traceSampleRatio ?? 1;
+  if (ratio >= 1) return new AlwaysOnSampler();
+  return new ParentBasedSampler({
+    root: new TraceIdRatioBasedSampler(Math.max(0, ratio)),
+  });
 }
 
 function spanProcessors(

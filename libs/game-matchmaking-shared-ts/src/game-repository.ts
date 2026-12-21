@@ -128,7 +128,9 @@ export class MultiplayerGameRepository {
     }>`
       SELECT white_id, black_id, red_id, blue_id, outcome FROM chess_multiplayer_games
       WHERE (white_id IN (${join(owners)}) OR black_id IN (${join(owners)})
-        OR red_id IN (${join(owners)}) OR blue_id IN (${join(owners)})) AND deleted_at IS NULL`);
+        OR red_id IN (${join(owners)}) OR blue_id IN (${join(owners)})) AND deleted_at IS NULL
+      ORDER BY updated_at DESC, id DESC
+      LIMIT 500`);
     for (const row of rows) {
       for (const [ownerId, fact] of facts) {
         if (

@@ -233,11 +233,12 @@ export function runWatchdog(options: {
   readonly repo: string;
   readonly nowSeconds: number;
   readonly checkedOutWorkflows: ReadonlySet<string>;
+  readonly requestingRetry?: number | undefined;
 }): WatchdogResult {
   const { gh, repo, nowSeconds, budgets, checkedOutWorkflows } = options;
   const { breaches, unbudgeted } = findBreaches(
     budgets,
-    activeRuns(gh, repo),
+    activeRuns(gh, repo).filter((run) => run.id !== options.requestingRetry),
     nowSeconds
   );
   const observed = breaches.map((breach): Observed => {
@@ -349,61 +350,89 @@ function checkedOutWorkflows(): ReadonlySet<string> {
   return new Set(result.stdout.split('\0').filter(Boolean));
 }
 
-function recoverPromotion(reports: string[], repo: string, nowMs: number) {
+function recoveryMode(sweeping: boolean) {
+  if (sweeping || process.env['GITHUB_REF'] !== 'refs/heads/main') return;
   const event = process.env['GITHUB_EVENT_NAME'];
-  const scheduled = event === 'schedule';
-  const requested =
-    event === 'workflow_dispatch' &&
-    process.env['RECOVER_PROMOTION'] === 'true';
+  if (event === 'schedule') return 'scheduled';
   if (
-    process.env['GITHUB_REF'] !== 'refs/heads/main' ||
-    !(scheduled || requested)
+    event === 'workflow_dispatch' &&
+    process.env['RECOVER_PROMOTION'] === 'true'
   )
-    return true;
+    return 'immediate';
+  return undefined;
+}
+
+function recoverPromotion(reports: string[], repo: string) {
+  let requestingRetry: number | undefined;
+  const nowMs = Date.now();
+  const deadline = nowMs + 20_000;
   try {
     const retry = retryPromotion({
-      gh: ghCommand,
+      gh: (args) =>
+        ghCommand(args, (command) => {
+          const timeout = deadline - Date.now();
+          if (timeout <= 0) throw new Error('Promotion recovery timed out');
+          return spawnSync('gh', [...command], { encoding: 'utf8', timeout });
+        }),
       repo,
       nowMs,
       head: process.env['GITHUB_SHA'] ?? '',
+      onRequest: (run) => {
+        requestingRetry = run;
+      },
     });
-    if (retry) reports.push(retry);
-    return true;
+    reports.push(retry ?? 'No eligible pre-traffic promotion retry.');
+    return { requestingRetry, failed: false };
   } catch {
     reports.push(
       'Promotion recovery could not be confirmed. No repeat write attempted.'
     );
-    return false;
+    return { requestingRetry, failed: true };
   }
 }
 
-function main(): number {
-  const repo = process.env['GITHUB_REPOSITORY'];
-  if (repo === undefined || repo === '')
-    throw new Error('GITHUB_REPOSITORY is required');
-  const budgets = parseCiBudgets(
-    readFileSync(new URL('../ci-budgets.json', import.meta.url), 'utf8')
-  );
-  const nowMs = Date.now();
-  const result = runWatchdog({
-    budgets,
-    gh: ghCommand,
-    checkedOutWorkflows: checkedOutWorkflows(),
-    repo,
-    nowSeconds: Math.floor(nowMs / 1000),
-  });
-  const sweeping = process.argv.includes('--sweep');
-  const reports = [result.report];
-  let failed = result.failed && !sweeping;
-  if (!sweeping) {
-    reports.push(dispatchOverdueHealth({ gh: ghCommand, repo, nowMs }));
-    if (!failed) failed = !recoverPromotion(reports, repo, nowMs);
-  }
+function publishReport(reports: readonly string[]) {
   const report = reports.join('\n\n');
   printLine(report);
   const summary = process.env['GITHUB_STEP_SUMMARY'];
   if (summary !== undefined && summary !== '')
     appendFileSync(summary, `${report}\n`);
+}
+
+function repository() {
+  const repo = process.env['GITHUB_REPOSITORY'];
+  if (repo === undefined || repo === '')
+    throw new Error('GITHUB_REPOSITORY is required');
+  return repo;
+}
+
+function main(): number {
+  const repo = repository();
+  const budgets = parseCiBudgets(
+    readFileSync(new URL('../ci-budgets.json', import.meta.url), 'utf8')
+  );
+  const nowMs = Date.now();
+  const sweeping = process.argv.includes('--sweep');
+  const mode = recoveryMode(sweeping);
+  const reports: string[] = [];
+  const immediate =
+    mode === 'immediate' ? recoverPromotion(reports, repo) : undefined;
+  const result = runWatchdog({
+    budgets,
+    gh: ghCommand,
+    requestingRetry: immediate?.requestingRetry,
+    checkedOutWorkflows: checkedOutWorkflows(),
+    repo,
+    nowSeconds: Math.floor(nowMs / 1000),
+  });
+  reports.push(result.report);
+  let failed = immediate?.failed === true || (result.failed && !sweeping);
+  if (!sweeping) {
+    reports.push(dispatchOverdueHealth({ gh: ghCommand, repo, nowMs }));
+    if (!failed && mode === 'scheduled')
+      failed = recoverPromotion(reports, repo).failed;
+  }
+  publishReport(reports);
   return failed ? 1 : 0;
 }
 

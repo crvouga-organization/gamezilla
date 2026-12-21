@@ -206,7 +206,7 @@ test('incident closure requires positive monitoring results even when evidence c
     .map((id) => 'steps.' + id + ".outcome == 'success'")
     .join(' && ');
   expect(valueAt(sync, 'env', 'SLO_RECOVERY_CONFIRMED')).toBe(
-    '${{ ' + conditions + ' }}'
+    `\${{ inputs.spec == '' && needs.health-prd.result == 'success' && ${conditions} }}`
   );
 });
 

@@ -34,6 +34,12 @@ function turnLabel(mode?: string) {
       return t`Salvo`;
     case 'salvo-arcade':
       return t`Arcade · Salvo`;
+    case 'drops':
+      return t`Drops · one round per turn`;
+    case 'streak-drops':
+      return t`Drops · play again on a hit`;
+    case 'salvo-drops':
+      return t`Drops · Salvo`;
     default:
       return t`Classic`;
   }

@@ -11,3 +11,5 @@ export const LAST_LOCAL_ACCOUNT_ID_KEY = 'lastLocalAccountId';
 export const SIGN_IN_PENDING_KEY = 'signInPending';
 
 export const SIGNED_OUT_NOTICE_KEY = 'signedOutNotice';
+
+export const SESSION_REFRESHED_AT_KEY = 'auth_session_refreshed_at';

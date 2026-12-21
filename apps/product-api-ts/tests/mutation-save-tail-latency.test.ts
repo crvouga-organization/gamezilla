@@ -385,7 +385,7 @@ test('real guest saves prefetch account privacy once in wave 1 and skip populati
   ).toEqual([]);
 });
 
-test('cold-isolate POST /api/mutations reuses materialized client_config and POST /api/query skips privacy prefetch', async () => {
+test('cold-isolate POST /api/mutations skips client_config for public no-policy saves, reads it once for policy-checked saves, and POST /api/query skips privacy prefetch', async () => {
   const coldMetrics: SaveMetrics = { statements: [], waves: 0 };
   const coldServer = await bootServer(coldMetrics);
   const coldRes = await postMutations(coldServer, {
@@ -394,6 +394,22 @@ test('cold-isolate POST /api/mutations reuses materialized client_config and POS
     mutations: [{ name: 'ensureDevice', args: DEVICE_ARGS }],
   });
   expect(coldRes.verdicts.map((v) => v.status)).toEqual(['applied']);
+  expect(
+    coldMetrics.statements.filter((s) => s.sql.includes('FROM client_config'))
+  ).toHaveLength(0);
+
+  resetMetrics(coldMetrics);
+  const policyRes = await postMutations(coldServer, {
+    deviceId: SIGNED_IN_DEVICE_ID,
+    bearerToken: SESSION_TOKEN,
+    mutations: [
+      {
+        name: 'startSpace',
+        args: { spaceId: '99999999-9999-4999-8999-999999999902' },
+      },
+    ],
+  });
+  expect(policyRes.verdicts.map((v) => v.status)).toEqual(['applied']);
   expect(
     coldMetrics.statements.filter((s) => s.sql.includes('FROM client_config'))
   ).toHaveLength(1);

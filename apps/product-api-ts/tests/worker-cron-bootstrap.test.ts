@@ -82,18 +82,18 @@ test('a deployed cron runs its round inside a placed fetch of the same Worker', 
   expectScheduledMetrics(arrayField(result, 'metrics'));
 }, 60_000);
 
-test('each cron tick touches the live-update hub before it can be evicted', async () => {
+test('cron ticks do not wake the live-update hub', async () => {
   const { result } = await runWorker('--hub', '--self-binding');
-  expect(result).toMatchObject({ hubPublishes: 2 });
+  expect(result).toMatchObject({ hubPublishes: 0 });
 }, 60_000);
 
 // regression: sign-in-request-waits-for-the-whole-app-to-boot
-test('a preflight starts the app without holding its own answer', async () => {
+test('a preflight answers without booting the app', async () => {
   const { result } = await runWorker('--preflight');
   expect(result).toEqual({
     status: 204,
     composedWhenAnswered: 0,
-    composed: 1,
+    composed: 0,
     opened: 0,
   });
 }, 60_000);

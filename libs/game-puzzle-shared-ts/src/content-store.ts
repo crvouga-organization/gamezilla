@@ -1,5 +1,6 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type {
   MutationCtx,
   MutationDb,
@@ -114,19 +115,36 @@ export type EditionWithStatus = ContentRevision & {
   readonly document_status: string | null;
 };
 
+function isEditionWithStatusRows(value: unknown): value is EditionWithStatus[] {
+  return Array.isArray(value);
+}
+
+export function readEditionWithStatusRows(
+  tx: MutationDb,
+  id: string
+): Promise<EditionWithStatus[]> {
+  return rememberRead(
+    tx,
+    `puzzle-edition-with-status:${id}`,
+    () =>
+      tx.query(sql<EditionWithStatus>`
+        SELECT r.*, COALESCE(d.status, p.status) AS document_status
+          FROM puzzle_content_revisions r
+          LEFT JOIN puzzle_content_documents d
+            ON d.id = r.document_id AND d.deleted_at IS NULL
+          LEFT JOIN puzzle_content_publications p
+            ON p.id = r.document_id AND p.deleted_at IS NULL
+         WHERE r.id = ${id} AND r.deleted_at IS NULL
+      `),
+    isEditionWithStatusRows
+  );
+}
+
 export async function readEditionWithStatus(
   ctx: ContentMutationCtx,
   id: string
 ): Promise<EditionWithStatus | null> {
-  const rows = await ctx.tx.query(sql<EditionWithStatus>`
-    SELECT r.*, COALESCE(d.status, p.status) AS document_status
-      FROM puzzle_content_revisions r
-      LEFT JOIN puzzle_content_documents d
-        ON d.id = r.document_id AND d.deleted_at IS NULL
-      LEFT JOIN puzzle_content_publications p
-        ON p.id = r.document_id AND p.deleted_at IS NULL
-     WHERE r.id = ${id} AND r.deleted_at IS NULL
-  `);
+  const rows = await readEditionWithStatusRows(ctx.tx, id);
   const stored = rows[0];
   if (stored !== undefined) return stored;
   const local = localEditions(ctx, id);
