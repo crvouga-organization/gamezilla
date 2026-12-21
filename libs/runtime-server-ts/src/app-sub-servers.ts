@@ -10,6 +10,7 @@ import {
 } from './app-sub-servers-core';
 
 export type { AppSubServerDeps } from './app-sub-servers-core';
+export { TURN_GAMES };
 
 export function gameAppSubServers(
   deps: AppSubServerDeps

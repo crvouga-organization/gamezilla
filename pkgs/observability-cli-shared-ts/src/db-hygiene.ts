@@ -356,6 +356,8 @@ export async function resolvePgStatStatementsRelation(
   return 'pg_stat_statements';
 }
 
+const PROVIDER_CONTROL_PLANE_ROLE = 'pscale_admin';
+
 export function statementHygieneQuery(
   relation: string
 ): Sql<StatementHygieneRow> {
@@ -373,6 +375,9 @@ export function statementHygieneQuery(
     FROM ${raw(relation)} s
     JOIN current_db d ON d.oid = s.dbid
     WHERE s.query NOT LIKE '%pg_stat_statements%'
+      AND s.userid NOT IN (
+        SELECT oid FROM pg_roles WHERE rolname = ${PROVIDER_CONTROL_PLANE_ROLE}
+      )
     ORDER BY s.total_exec_time DESC
     LIMIT 200
   `;
