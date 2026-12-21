@@ -1,7 +1,13 @@
 import { expect, test } from 'bun:test';
-import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
+import {
+  createCachedRoomAuthority,
+  createRoomService,
+} from '@libs/room-app-shared-ts/create-room-service';
 import { localRoomService } from '@libs/room-app-shared-ts/local-room-service';
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
+import {
+  createMessageNamespace,
+  isPlainRecord,
+} from '@pkgs/message-shared-ts/message';
 import type { RoomServiceReceipt } from '@pkgs/room-root-shared-ts/room-service';
 import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
 
@@ -165,4 +171,66 @@ test('room authority queries send the authority operation and parse boolean resp
     { operation: 'authority' },
     { operation: 'authority' },
   ]);
+});
+
+test('cached room authority coalesces concurrent probes, caches within TTL, and invalidates on room changes', async () => {
+  let nowMs = 1_000;
+  let probes = 0;
+  let authority = false;
+  let releaseFirst: (() => void) | undefined;
+  const firstPending = new Promise<void>((resolve) => {
+    releaseFirst = resolve;
+  });
+
+  const base = createRoomService({
+    idFromName: () => ({}),
+    get: () => ({
+      fetch: async (request) => {
+        const body: unknown = await request.json();
+        if (isPlainRecord(body) && body['operation'] === 'authority') {
+          probes += 1;
+          if (probes === 1) await firstPending;
+          return Response.json({ authority });
+        }
+        return new Response(null, { status: 204 });
+      },
+    }),
+  });
+
+  const { rooms, invalidate } = createCachedRoomAuthority(base, {
+    now: () => nowMs,
+    falseTtlMs: 2_000,
+    trueTtlMs: 1_000,
+  });
+
+  const concurrent = Promise.all([
+    rooms.hasAuthority('space:s1'),
+    rooms.hasAuthority('space:s1'),
+  ]);
+  releaseFirst?.();
+  expect(await concurrent).toEqual([false, false]);
+  expect(probes).toBe(1);
+
+  nowMs += 1_000;
+  expect(await rooms.hasAuthority('space:s1')).toBe(false);
+  expect(probes).toBe(1);
+
+  authority = true;
+  invalidate('space:s1');
+  expect(await rooms.hasAuthority('space:s1')).toBe(true);
+  expect(probes).toBe(2);
+
+  nowMs += 500;
+  expect(await rooms.hasAuthority('space:s1')).toBe(true);
+  expect(probes).toBe(2);
+
+  authority = false;
+  await rooms.disconnect('space:s1', 'host-1');
+  expect(await rooms.hasAuthority('space:s1')).toBe(false);
+  expect(probes).toBe(3);
+
+  nowMs += 2_500;
+  authority = true;
+  expect(await rooms.hasAuthority('space:s1')).toBe(true);
+  expect(probes).toBe(4);
 });

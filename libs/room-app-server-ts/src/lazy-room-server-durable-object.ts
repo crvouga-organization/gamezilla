@@ -11,6 +11,52 @@ export type {
   DurableObjectInstanceState,
 };
 
+const COLD_MODULE_RE = /^[a-z][a-z0-9-]*$/;
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function coldServiceModule(request: Request): string | null {
+  if (request.method !== 'POST') return null;
+  const url = new URL(request.url);
+  if (url.pathname !== '/room-service') return null;
+  const moduleName = url.searchParams.get('module')?.trim() ?? '';
+  const topic = url.searchParams.get('topic')?.trim() ?? '';
+  return COLD_MODULE_RE.test(moduleName) && topic.length > 0
+    ? moduleName
+    : null;
+}
+
+function coldServiceResponse(body: unknown): Response | null {
+  if (!isPlainRecord(body)) return null;
+  if (body['operation'] === 'authority') {
+    return Response.json({ authority: false });
+  }
+  if (body['operation'] === 'disconnect') {
+    const identity = body['identity'];
+    if (identity === null || typeof identity === 'string') {
+      return new Response(null, { status: 204 });
+    }
+  }
+  return null;
+}
+
+async function tryColdRoomServiceFastPath(
+  request: Request,
+  ctx: DurableObjectInstanceState
+): Promise<Response | null> {
+  const moduleName = coldServiceModule(request);
+  if (moduleName === null || ctx.getWebSockets(moduleName).length > 0) {
+    return null;
+  }
+  const body: unknown = await request
+    .clone()
+    .json()
+    .catch(() => null);
+  return coldServiceResponse(body);
+}
+
 export function createLazyRoomServerDurableObject<Env>(
   load: () => Promise<DurableObjectClass<Env>>
 ): DurableObjectClass<Env> {
@@ -44,6 +90,10 @@ export function createLazyRoomServerDurableObject<Env>(
     }
 
     async fetch(request: Request): Promise<Response> {
+      if (this.innerPromise === undefined) {
+        const fast = await tryColdRoomServiceFastPath(request, this.ctx);
+        if (fast !== null) return fast;
+      }
       return (await this.getInner()).fetch(request);
     }
 

@@ -7,6 +7,8 @@ import type {
 import type { RoomError, RoomState } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_ERROR_TYPES } from '@pkgs/room-root-shared-ts/types';
 
+export { createCachedRoomAuthority } from './cached-room-authority';
+
 const ROOM_ERROR_TYPE_NAMES: readonly string[] = [...ROOM_ERROR_TYPES];
 
 function isRoomErrorValue(value: unknown): value is RoomError {
