@@ -278,3 +278,43 @@ test('a suspended daily skips missed dates and restores today’s pick after res
   await screen.findByText('c');
   expect(picks).toEqual(['a', 'b', 'c']);
 });
+
+// regression: daily-puzzle-shifts-setup-controls
+test('daily puzzle renders after practice choices and feed settings so late hydration cannot push them down', () => {
+  const [available, setAvailable] = createSignal(false);
+  mountSetup({
+    onSprint: () => undefined,
+    get daily() {
+      return (
+        <DailyAction
+          id="a"
+          pendingPuzzle={null}
+          result="new"
+          available={available()}
+          onStart={() => undefined}
+        />
+      );
+    },
+  });
+  const sprint = screen.getByText('Puzzle sprint');
+  const themes = screen.getByTestId('puzzle-theme-settings');
+  const daily = screen.getByTestId('chess-puzzle-daily');
+  expect(
+    Boolean(
+      sprint.compareDocumentPosition(daily) & Node.DOCUMENT_POSITION_FOLLOWING
+    )
+  ).toBe(true);
+  expect(
+    Boolean(
+      themes.compareDocumentPosition(daily) & Node.DOCUMENT_POSITION_FOLLOWING
+    )
+  ).toBe(true);
+  setAvailable(true);
+  flush();
+  expect(
+    Boolean(
+      themes.compareDocumentPosition(screen.getByTestId('chess-puzzle-daily')) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    )
+  ).toBe(true);
+});
