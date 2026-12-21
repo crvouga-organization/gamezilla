@@ -12,7 +12,18 @@ function run(
   return { created_at, display_title, status };
 }
 
+type Incidents = {
+  readonly openIncidents: number;
+  readonly releases: readonly string[];
+};
+
+const QUIET: Incidents = { openIncidents: 0, releases: [] };
+
 function sweep(...runs: ReturnType<typeof run>[]) {
+  return sweepWith(QUIET, ...runs);
+}
+
+function sweepWith(world: Incidents, ...runs: ReturnType<typeof run>[]) {
   const calls: (readonly string[])[] = [];
   const report = dispatchOverdueHealth({
     gh: (args) => {
@@ -20,8 +31,18 @@ function sweep(...runs: ReturnType<typeof run>[]) {
       if (!args.includes('GET')) return '';
       const filter = args[args.indexOf('--jq') + 1];
       if (!filter) throw new Error('missing jq filter');
+      const path = args.find((arg) => arg.startsWith('repos/')) ?? '';
+      const body = path.endsWith('/issues')
+        ? Array.from({ length: world.openIncidents }, (_, index) => ({
+            number: index + 1,
+          }))
+        : {
+            workflow_runs: path.includes('deploy.yml')
+              ? world.releases.map((updated_at) => ({ updated_at }))
+              : runs,
+          };
       const result = spawnSync('jq', ['-r', filter], {
-        input: JSON.stringify({ workflow_runs: runs }),
+        input: JSON.stringify(body),
         encoding: 'utf8',
       });
       if (result.status !== 0) throw new Error(result.stderr);
@@ -94,3 +115,56 @@ test.each(['invalid', '', null, undefined])(
     expect(() => sweep(run(time))).toThrow('timestamp');
   }
 );
+
+describe('open SLO incidents waiting for Health to verify a repair', () => {
+  const repaired = { openIncidents: 12, releases: ['2026-12-14T08:30:00Z'] };
+
+  // regression: slo-incidents-wait-a-day-for-health
+  test('get a full Health run once a newer release is live', () => {
+    const swept = sweepWith(repaired, run('2026-12-14T07:00:00Z'));
+    expect(swept.dispatched).toHaveLength(1);
+    expect(swept.report).toContain('SLO incidents');
+  });
+
+  test('wait out the recheck interval so releases cannot run Health back to back', () => {
+    expect(sweepWith(repaired, run('2026-12-14T07:00:01Z')).dispatched).toEqual(
+      []
+    );
+  });
+
+  test('do not repeat Health on a release it already measured', () => {
+    const measured = { ...repaired, releases: ['2026-12-14T06:59:59Z'] };
+    expect(sweepWith(measured, run('2026-12-14T07:00:00Z')).dispatched).toEqual(
+      []
+    );
+    expect(
+      sweepWith({ ...repaired, releases: [] }, run('2026-12-14T07:00:00Z'))
+        .dispatched
+    ).toEqual([]);
+  });
+
+  test('need an open incident', () => {
+    expect(
+      sweepWith({ ...repaired, openIncidents: 0 }, run('2026-12-14T07:00:00Z'))
+        .dispatched
+    ).toEqual([]);
+  });
+
+  test('never start a second run beside an active one', () => {
+    expect(
+      sweepWith(
+        repaired,
+        run('2026-12-14T06:00:00Z', 'Health · manual', 'in_progress')
+      ).dispatched
+    ).toEqual([]);
+  });
+
+  test('a malformed release time cannot justify a dispatch', () => {
+    expect(() =>
+      sweepWith(
+        { ...repaired, releases: ['soon'] },
+        run('2026-12-14T07:00:00Z')
+      )
+    ).toThrow('release timestamp');
+  });
+});
