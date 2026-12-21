@@ -43,7 +43,7 @@ const FAILED: JobSnapshot = {
   name: 'verify:shards (1/2)',
   status: 'completed',
   conclusion: 'failure',
-  completedAt: '2026-12-01T10:01:57Z',
+  completedAt: '2026-12-01T10:04:57Z',
 };
 
 const QUEUED_VERDICT: JobSnapshot = {
@@ -56,7 +56,7 @@ const QUEUED_VERDICT: JobSnapshot = {
 const LATE_VERDICT: JobSnapshot = {
   ...RUNNING,
   name: 'verify:end',
-  startedAt: '2026-12-01T10:02:08Z',
+  startedAt: '2026-12-01T10:05:08Z',
 };
 
 function breachOf(run: Partial<RunSnapshot>, elapsed: number): Breach {
@@ -68,7 +68,7 @@ function breachOf(run: Partial<RunSnapshot>, elapsed: number): Breach {
 
 // regression: ci-watchdog-cancels-a-run-already-stopping-itself
 describe('a run that already failed at its own deadline', () => {
-  const young = breachOf({}, 130);
+  const young = breachOf({}, 310);
 
   test.each([
     ['queued', QUEUED_VERDICT],
@@ -87,7 +87,7 @@ describe('a run that already failed at its own deadline', () => {
 
   test('is force-cancelled once it outlives the grace period', () => {
     expect(
-      decideAction(BUDGETS, breachOf({}, 241), [FAILED, QUEUED_VERDICT])
+      decideAction(BUDGETS, breachOf({}, 421), [FAILED, QUEUED_VERDICT])
     ).toBe('force-cancel');
   });
 
@@ -118,10 +118,10 @@ describe('a run that already failed at its own deadline', () => {
       },
       repo: 'o/r',
       checkedOutWorkflows: new Set(),
-      nowSeconds: START + 130,
+      nowSeconds: START + 310,
     });
     expect(result.failed).toBe(false);
-    expect(result.report).toContain('pr exceeded its 120s ceiling');
+    expect(result.report).toContain('pr exceeded its 300s ceiling');
     expect(result.report).toContain('Action: stopping');
     expect(calls.some((call) => call.includes('/cancel'))).toBe(false);
   });
