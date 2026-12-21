@@ -227,10 +227,21 @@ export function PreparationStep(
   return (
     <GameLobbyDock
       status={'progress' in props ? props.progress : undefined}
-      statusLines={2}
+      statusLines={props.task === 'opening' ? 2 : undefined}
     >
       {props.children}
     </GameLobbyDock>
+  );
+}
+
+/** Leave room for the seat badges to wrap as a live player name arrives. */
+export function SetupSeatIdentity(props: {
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <div class="flex flex-wrap items-center content-start gap-ui-sm holdsLines2">
+      {props.children}
+    </div>
   );
 }
 

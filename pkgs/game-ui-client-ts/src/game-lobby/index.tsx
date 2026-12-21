@@ -187,7 +187,7 @@ export function GameLobbyDock(props: GameLobbyDockProps): JSX.Element {
       class={styles['dockColumn']}
       {...dataAttrs({ component: 'GameLobbyDock', ...props.dataSet })}
     >
-      <Show when={status.present()}>
+      <Show when={props.statusLines !== undefined || status.present()}>
         <div
           class={styles['dockStatus']}
           data-lines={String(props.statusLines ?? 2)}
