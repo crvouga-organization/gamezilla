@@ -245,12 +245,12 @@ export function PuzzleSetupView(props: PuzzleSetupViewProps): JSX.Element {
         >
           <Section purpose="directory">
             <Show when={!intent.requested()}>
-              {props.daily}
               <PracticeChoices onSprint={props.onSprint} />
             </Show>
             <StatusState setup={props} />
 
             <PuzzleFeedSettingsView feed={props.feed} />
+            <Show when={!intent.requested()}>{props.daily}</Show>
           </Section>
         </Show>
       </Preparation>

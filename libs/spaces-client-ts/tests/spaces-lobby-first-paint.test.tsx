@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
+import { LobbyAccountActionView } from '@libs/spaces-client-ts/lobby-account-action';
 import {
   preloadSpacesList,
   SpacesScreenView,
@@ -12,10 +13,16 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { SpaceCardTestIds } from '@pkgs/collab-ui-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, screen } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
-function mount(hostedCount: number, spaces: typeof LOBBY_SPACES): void {
+function mount(
+  hostedCount: number,
+  spaces: typeof LOBBY_SPACES,
+  accountAction?: () => JSX.Element
+): void {
   const time = createHarnessClock();
   const size = { width: 390, height: 844 };
   renderWithI18n(() => (
@@ -25,6 +32,8 @@ function mount(hostedCount: number, spaces: typeof LOBBY_SPACES): void {
           status="ready"
           hostedCount={hostedCount}
           spaces={spaces}
+          showDiscover
+          accountAction={accountAction?.()}
           onStartSpace={() => Promise.resolve()}
           onOpenSpace={() => undefined}
           cardActions={{ onCopyLink: () => undefined }}
@@ -52,4 +61,54 @@ test('a counted space whose card is still loading is never called no spaces', ()
     'Hosting 1 space'
   );
   expect(screen.queryByText('No spaces yet')).toBeNull();
+});
+
+test('lobby account prompt stays inside the active panel below empty and listed content', async () => {
+  const [canUseFriends, setCanUseFriends] = createSignal<boolean | null>(false);
+  mount(0, [], () => (
+    <LobbyAccountActionView
+      canUseFriends={canUseFriends()}
+      needsName={false}
+      signIn={() => undefined}
+      chooseName={() => undefined}
+    />
+  ));
+  const ready = screen.getByTestId(Handles.spacesListReady);
+  const emptyTitle = screen.getByText('No spaces yet');
+  const prompt = screen.getByTestId('lobby-sign-in');
+  expect(ready.contains(prompt)).toBe(true);
+  expect(
+    Boolean(
+      emptyTitle.compareDocumentPosition(prompt) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    )
+  ).toBe(true);
+
+  setCanUseFriends(true);
+  flush();
+  expect(screen.queryByTestId('lobby-sign-in')).toBeNull();
+  expect(screen.getByTestId(Handles.spacesListReady)).toBe(ready);
+
+  cleanup();
+  await preloadSpacesList();
+  const space = present(LOBBY_SPACES[0], 'a space to list');
+  mount(1, [space], () => (
+    <LobbyAccountActionView
+      canUseFriends={false}
+      needsName={false}
+      signIn={() => undefined}
+      chooseName={() => undefined}
+    />
+  ));
+  const card = await screen.findByTestId(Handles.spaceLobbyCard(space.spaceId));
+  const listedPrompt = screen.getByTestId('lobby-sign-in');
+  expect(
+    screen.getByTestId(Handles.spacesListReady).contains(listedPrompt)
+  ).toBe(true);
+  expect(
+    Boolean(
+      card.compareDocumentPosition(listedPrompt) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    )
+  ).toBe(true);
 });
