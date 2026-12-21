@@ -6,6 +6,7 @@ import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { expect, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { DenialSurface } from './denial-surface';
 import { unlockCopy } from './unlock-copy';
 
 const TOPICS = [
@@ -45,9 +46,14 @@ function RefusalWords(): JSX.Element {
 const meta = {
   id: 'components-permissions-refusal-words',
   title: 'Molecules/Permissions/Refusal words',
-  component: RefusalWords,
+  component: DenialSurface,
   tags: ['autodocs'],
-} satisfies Meta<typeof RefusalWords>;
+  parameters: { controls: { disable: true } },
+  args: {
+    decision: { allowed: false, reason: 'not_granted', policyVersion: 'story' },
+  },
+  render: () => <RefusalWords />,
+} satisfies Meta<typeof DenialSurface>;
 export default meta;
 
 /** Every refusal says why and what to do next, and none reveals a block. */
