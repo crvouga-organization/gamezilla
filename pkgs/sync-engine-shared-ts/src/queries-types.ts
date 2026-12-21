@@ -41,6 +41,13 @@ type QueryRunMany<P> = {
   ): Promise<readonly QueryTables[]>;
 }['bivarianceHack'];
 
+type QueryPrefetch<P> = {
+  bivarianceHack(
+    db: QueryCtx['db'],
+    params: readonly P[]
+  ): Promise<void> | void;
+}['bivarianceHack'];
+
 type QueryEntryChannel<P> = {
   bivarianceHack(params: P, ctx: QueryChannelsCtx): Topic[];
 }['bivarianceHack'];
@@ -58,6 +65,7 @@ export type QueryDef<
   readonly name: string;
   readonly run: QueryRun<P>;
   readonly runMany?: QueryRunMany<P>;
+  readonly prefetch?: QueryPrefetch<P>;
   readonly limit?: number;
   readonly limitIsDefault?: boolean;
   readonly params?: StandardSchemaV1<unknown, P>;

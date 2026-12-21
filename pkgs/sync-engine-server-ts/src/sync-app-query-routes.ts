@@ -3,19 +3,26 @@ import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import {
   getRequestReadScope,
+  propagateRequestMeta,
   requestReadSharing,
   withScopedRequestCache,
 } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { ResultRunnerRegistry } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import { RetryableQueryError } from '@pkgs/sync-engine-shared-ts/define-query';
-import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
+import type {
+  QueryContract,
+  QueryRegistry,
+} from '@pkgs/sync-engine-shared-ts/queries-types';
 import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
+import { parseParamsSync } from '@pkgs/sync-engine-shared-ts/standard-schema';
 
 import type { AuthErrorBody } from '@pkgs/sync-engine-shared-ts/v2';
 import { MAX_QUERY_BODY_BYTES } from '@pkgs/sync-engine-shared-ts/v2';
 import type { Hono } from 'hono';
 import { isAuthErrorBody } from './auth-error';
 import { syncBodyCap } from './body-cap';
+import { toRowQuery } from './enforce-query-sql';
 import type { QueryBatchItem } from './parse-batch-body';
 import { parseQueryBatchBody } from './parse-batch-body';
 import type { SyncSqlVariables } from './resolve-request-sql';
@@ -242,6 +249,73 @@ function startWave1TopicSeqPrefetch(
   return state;
 }
 
+function tryParsePrefetchParams(
+  def: QueryContract | undefined,
+  rawParams: unknown
+): { readonly ok: true; readonly value: unknown } | { readonly ok: false } {
+  if (def === undefined || isResultQuery(def) || def.prefetch === undefined) {
+    return { ok: false };
+  }
+  try {
+    return { ok: true, value: parseParamsSync(def, rawParams) };
+  } catch {
+    return { ok: false };
+  }
+}
+
+function collectPrefetchGroups(
+  queries: MountQueryRoutesDeps['queries'],
+  items: readonly QueryBatchItem[]
+): Map<string, unknown[]> {
+  const byName = new Map<string, unknown[]>();
+  for (const item of items) {
+    const parsed = tryParsePrefetchParams(queries[item.name], item.params);
+    if (!parsed.ok) continue;
+    const bucket = byName.get(item.name);
+    if (bucket === undefined) byName.set(item.name, [parsed.value]);
+    else bucket.push(parsed.value);
+  }
+  return byName;
+}
+
+function runOnePrefetch(
+  def: QueryContract | undefined,
+  authDb: SqlClient,
+  paramsList: readonly unknown[]
+): Promise<unknown> | undefined {
+  if (def === undefined || isResultQuery(def) || def.prefetch === undefined) {
+    return undefined;
+  }
+  const db = propagateRequestMeta(authDb, {
+    query: (query: Sql<unknown>) => authDb.query(toRowQuery(query)),
+  });
+  try {
+    const work = def.prefetch(db, paramsList);
+    return work === undefined
+      ? undefined
+      : Promise.resolve(work).catch(() => undefined);
+  } catch {
+    return undefined;
+  }
+}
+
+function startWave1QueryPrefetches(
+  deps: MountQueryRoutesDeps,
+  authDb: SqlClient,
+  parsed: ReturnType<typeof parseQueryBatchBody>
+): readonly Promise<unknown>[] {
+  if (parsed === null || parsed.queries.length === 0) return [];
+  const pending: Promise<unknown>[] = [];
+  for (const [name, paramsList] of collectPrefetchGroups(
+    deps.queries,
+    parsed.queries
+  )) {
+    const work = runOnePrefetch(deps.queries[name], authDb, paramsList);
+    if (work !== undefined) pending.push(work);
+  }
+  return pending;
+}
+
 function batchQueryNamesOf(
   parsed: ReturnType<typeof parseQueryBatchBody>
 ): ReadonlySet<string> | undefined {
@@ -274,10 +348,15 @@ export function mountQueryRoutes(
       authDb,
       batchQueryNames
     );
+    const wave1Prefetches = startWave1QueryPrefetches(deps, authDb, parsed);
     const auth = await deps.resolveAuth(c.req.raw, authDb);
     if (isAuthErrorBody(auth)) {
+      const settling: Promise<unknown>[] = [...wave1Prefetches];
       if (topicSeqState !== undefined) {
-        await Promise.allSettled(topicSeqState.batchTopicSeqPromises.values());
+        settling.push(...topicSeqState.batchTopicSeqPromises.values());
+      }
+      if (settling.length > 0) {
+        await Promise.allSettled(settling);
       }
       return c.json(auth, 401);
     }
