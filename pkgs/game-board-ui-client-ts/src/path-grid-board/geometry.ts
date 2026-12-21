@@ -198,10 +198,17 @@ export function runs(
 
 export function watchTraceBounds(root: HTMLElement, invalidate: () => void) {
   const view = root.ownerDocument.defaultView;
+  let observed = false;
   const observer =
     typeof ResizeObserver === 'undefined'
       ? undefined
-      : new ResizeObserver(invalidate);
+      : new ResizeObserver(() => {
+          if (!observed) {
+            observed = true;
+            return;
+          }
+          invalidate();
+        });
   observer?.observe(root);
   view?.addEventListener('scroll', invalidate, true);
   view?.addEventListener('resize', invalidate);

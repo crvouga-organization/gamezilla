@@ -19,7 +19,7 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { createNumberlinkDrawing } from './create-numberlink-drawing';
 import {
   finishAtEndPreference,
@@ -63,13 +63,13 @@ function Drawing(props: {
     state: () => props.state,
     disabled: () => props.disabled,
     sharing: () => !!props.pathPreview,
+    showCutPaths,
     finishAtEnd,
     onAction: (action) => props.onAction(JSON.stringify(action)),
-  });
-  createEffect(drawing.gesture, (action) => {
-    props.pathPreview?.show(
-      action === null ? null : () => JSON.stringify(action)
-    );
+    onPreview: (action) =>
+      props.pathPreview?.show(
+        action === null ? null : () => JSON.stringify(action)
+      ),
   });
   const remote = createRemoteDrawing(props);
   const drawingPair = createMemo(() => remote()?.pairId ?? drawing.scenePair());
