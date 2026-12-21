@@ -69,6 +69,7 @@ function useLinkRequests(args: {
     onSuccess: args.onRequested,
   });
   const resend = useOperation({
+    inlineError: true,
     get labels() {
       return {
         idle: t`Send a new link`,

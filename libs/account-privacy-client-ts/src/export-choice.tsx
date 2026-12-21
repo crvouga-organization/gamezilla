@@ -138,9 +138,7 @@ function ExportRequestControl(props: {
 export function ExportChoice(props: ExportChoiceProps): JSX.Element {
   const { t } = useLingui();
   const label = (): string =>
-    props.row?.export_status
-      ? t`Request a new export`
-      : t`Request personal-data export`;
+    props.row?.export_status ? t`Request a new export` : t`Request data export`;
   const request = useOperation({
     operation: () => props.onRequest(),
     get labels() {

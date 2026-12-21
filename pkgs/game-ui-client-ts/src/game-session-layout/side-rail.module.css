@@ -200,7 +200,7 @@
     grid-template-rows: var(--game-side-head, 0px) minmax(0, auto) minmax(
         0,
         auto
-      ) minmax(3rem, 1fr) auto auto;
+      ) minmax(var(--game-information-room, 3rem), 1fr) auto auto;
     column-gap: var(--ui-space-4);
     padding-bottom: var(--ui-space-3);
     &::before {
@@ -219,6 +219,7 @@
       block-size: 8.5rem;
       &:has([data-companion-figures]) {
         block-size: clamp(10rem, 43cqb, 26rem);
+        max-block-size: 100%;
         justify-content: flex-start;
         overflow: auto;
       }
@@ -250,7 +251,7 @@
         overflow: hidden auto;
         & > [data-component="GameMoveList"] {
           flex: 1 1 0;
-          min-height: 0;
+          min-height: 2.5rem;
         }
         & > section {
           flex-direction: column;
@@ -434,10 +435,6 @@
     ):nth-child(n) {
     block-size: var(--game-side-head, 2.5rem);
     padding-block: 0;
-    /* The puzzle title has its own row beside the board, even on phones. */
-    &:has(+ .railed[data-puzzle-attempt]) {
-      clip-path: none;
-    }
     flex-flow: row;
     & > [data-game-facts] {
       row-gap: var(--ui-space-1);

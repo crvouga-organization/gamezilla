@@ -395,16 +395,18 @@ function SpaceJoinConditions(props: {
   readonly joining: SpaceJoinScreenViewProps;
 }): JSX.Element {
   return (
-    <Alerts scope="page" lifetime="condition">
+    <>
       <Show when={props.joining.status === 'live' && props.joining.joinPending}>
-        <Alert
-          severity="warning"
-          dataSet={{ testid: Handles.spaceJoinNotConfirmed }}
-        >
-          <Trans>
-            We haven't heard back about your join. Check if you're in.
-          </Trans>
-        </Alert>
+        <Alerts scope="page" lifetime="condition">
+          <Alert
+            severity="warning"
+            dataSet={{ testid: Handles.spaceJoinNotConfirmed }}
+          >
+            <Trans>
+              We haven't heard back about your join. Check if you're in.
+            </Trans>
+          </Alert>
+        </Alerts>
       </Show>
       <Show
         when={
@@ -421,7 +423,7 @@ function SpaceJoinConditions(props: {
       >
         <SpaceHostOfflineNotice />
       </Show>
-    </Alerts>
+    </>
   );
 }
 

@@ -57,6 +57,7 @@ import {
   XIcon,
 } from '@pkgs/ui-root-client-ts/icons';
 import { getLayoutMode } from '@pkgs/ui-root-client-ts/layout-props';
+import { explanationOf } from '@pkgs/ui-root-client-ts/mutation-outcome-unknown-error';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
 import {
   type UiCueChoice,
@@ -91,6 +92,7 @@ export type Operation = Pick<
   UseMutationButtonResult,
   'phase' | 'error' | 'run' | 'reset'
 > & {
+  readonly failureMessage: () => string | undefined;
   readonly [binding]: UseMutationButtonResult['buttonProps'];
 };
 
@@ -98,20 +100,14 @@ import type { OperationOutcome } from './action-policy';
 
 export type { OperationOutcome } from './action-policy';
 
-type OperationRequest = Pick<
+type OperationRequest = Omit<
   UseMutationButtonParams,
-  | 'operation'
-  | 'labels'
-  | 'onSuccess'
-  | 'onError'
-  | 'onPhaseChange'
-  | 'disabled'
+  'successCue' | 'errorCue'
 > & { outcome?: OperationOutcome | undefined };
 export function useOperation(params: OperationRequest): Operation {
   const lifecycle = useMutationButton({
-    get operation() {
-      return params.operation;
-    },
+    inlineError: params.inlineError,
+    operation: (allowDeparture) => params.operation(allowDeparture),
     get labels() {
       return params.labels;
     },
@@ -134,6 +130,10 @@ export function useOperation(params: OperationRequest): Operation {
   return {
     phase: lifecycle.phase,
     error: lifecycle.error,
+    failureMessage: () =>
+      lifecycle.phase() === 'error'
+        ? (explanationOf(lifecycle.error()) ?? params.labels.error)
+        : undefined,
     run: lifecycle.run,
     reset: lifecycle.reset,
     [binding]: lifecycle.buttonProps,

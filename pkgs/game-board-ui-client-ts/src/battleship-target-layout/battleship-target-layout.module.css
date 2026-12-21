@@ -164,10 +164,14 @@
   gap: var(--whole-gap);
   width: 100%;
   --whole-board-room: 18rem;
+  --whole-board-min: calc(10 * 24px + var(--ui-space-5) + var(--ui-space-1));
   max-inline-size: min(
     100%,
     48rem,
-    var(--whole-board-fit, calc(100dvh - var(--whole-board-room)))
+    var(
+      --whole-board-fit,
+      max(var(--whole-board-min), calc(100dvh - var(--whole-board-room)))
+    )
   );
   margin-inline: auto;
 }
@@ -204,7 +208,6 @@
 }
 @media (max-width: 639px) {
   .whole {
-    --whole-board-min: calc(10 * 24px + var(--ui-space-5) + var(--ui-space-1));
     --whole-gap: calc(var(--ui-space-1) / 2);
     gap: var(--whole-gap);
     max-inline-size: min(
@@ -250,5 +253,144 @@
 @media (min-width: 1024px) {
   :global([data-place="private-setup"]) .whole {
     --whole-board-room: 26rem;
+  }
+}
+
+@media (min-width: 550px) and (max-height: 439px) {
+  [data-component="SpaceShell"][data-layout="compact"]:has(
+    [data-paired-panels] .whole
+  ) {
+    --fleet-bar-height: calc(var(--ui-space-12) + var(--ui-space-3));
+    & > :first-child {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      width: clamp(16rem, 32cqi, var(--ui-max-width-panel));
+      overflow-x: clip;
+      z-index: 2;
+      & > [data-component="SpaceBar"] {
+        width: calc(100% / 0.75);
+        transform: scale(0.75);
+        transform-origin: top left;
+      }
+    }
+    & [data-game-fixed] {
+      --game-side-head: calc(var(--fleet-bar-height) + var(--ui-space-10));
+    }
+    & [data-game-heading]:first-child {
+      margin-block-start: var(--fleet-bar-height);
+    }
+  }
+}
+@container game-column (width < 550px) and (height < 650px) {
+  [data-game-fixed]:has([data-paired-panels] .whole) {
+    overflow-y: auto;
+    grid-template-rows: max-content max-content max-content minmax(380px, 1fr) var(
+        --controls-room
+      );
+  }
+}
+@container game-column (width < 550px) and (height < 480px) {
+  [data-game-fixed]:has([data-paired-panels] .whole) {
+    grid-template-rows: max-content minmax(370px, 1fr) max-content max-content var(
+        --controls-room
+      );
+    & [data-game-board-stage] > [data-game-players] {
+      grid-row: 1;
+    }
+    & [data-game-board-stage] > [data-game-board] {
+      grid-row: 2;
+    }
+    & > [data-game-slot="companion"] {
+      grid-row: 3;
+    }
+    & [data-game-board-stage] > [data-game-information] {
+      grid-row: 4;
+    }
+  }
+}
+
+@container arena-room (height < 430px) {
+  [data-game-board-content] > :has([data-paired-panels] .whole) {
+    max-block-size: 100cqb;
+    overflow-y: auto;
+    --fleet-line: 18px;
+    --fleet-control: 26px;
+    --fleet-gutter: var(--ui-space-3);
+    --fleet-cell: 32px;
+    --fleet-gap: var(--ui-space-1);
+    @container arena-room (height < 380px) {
+      --fleet-line: var(--ui-space-4);
+      --fleet-control: var(--ui-space-6);
+      --fleet-gap: 0px;
+      --fleet-gutter: 0px;
+    }
+    --fleet-grid-room: calc(
+      100cqb -
+      var(--fleet-line) -
+      var(--fleet-control) -
+      var(--fleet-gap)
+    );
+    &:has([data-battleship-rounds]) {
+      --fleet-grid-room: calc(100cqb - 9rem);
+      --fleet-cell: 24px;
+    }
+  }
+  [data-paired-panels]:has(.whole) {
+    & [data-switch-placement="below"][data-has-actions] {
+      row-gap: var(--fleet-gap);
+    }
+    & [data-switch-placement="below"][data-has-actions] > div {
+      position: static;
+      padding-inline: 0;
+      gap: var(--ui-space-1);
+      & > div:has([data-component="SegmentedControl"]) {
+        flex-basis: 9rem;
+      }
+    }
+    & [data-component="GameActions"],
+    & button:is([data-component="Button"], [data-component="Segment"]) {
+      min-height: var(--fleet-control);
+    }
+    & button:is([data-component="Button"], [data-component="Segment"]) {
+      padding: 0 var(--ui-space-1);
+      height: var(--fleet-control);
+      & p {
+        line-height: var(--ui-space-4);
+      }
+    }
+    & [data-component="SegmentedControl"] {
+      padding-block: 0;
+    }
+    & [data-component="SegmentIndicator"] {
+      inset-block: 0;
+    }
+    & .whole {
+      --whole-gap: 0px;
+      max-inline-size: min(
+        100%,
+        max(calc(10 * 32px + var(--ui-space-3)), var(--fleet-grid-room))
+      );
+    }
+    @container arena-room (height < 380px) {
+      & [data-component="WarshipBadge"][data-size] {
+        height: 10px;
+      }
+      & .confirmationSlot p {
+        font-size: var(--ui-font-size-xs);
+        line-height: 1;
+      }
+    }
+    & [data-component="BattleshipFleetRoster"],
+    & .confirmationSlot {
+      min-block-size: var(--fleet-line);
+    }
+    & .confirmationSlot {
+      block-size: var(--fleet-line);
+      margin-block-start: calc(-1 * var(--fleet-line));
+      & > * {
+        padding-block-start: 0;
+      }
+    }
   }
 }

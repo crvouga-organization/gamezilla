@@ -98,6 +98,7 @@
     top: calc(var(--ui-space-6) + 56px);
     transform: none;
   }
+  .host[data-placement="bottom"]:has([data-bottom-chrome="bar"]),
   .host[data-placement="bottom"]:has(
     [data-placement="above-commands"][data-bottom-actions]
   ) {

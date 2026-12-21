@@ -9,7 +9,7 @@ import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
-import { createSignal, Match, Switch } from 'solid-js';
+import { createSignal, Match, Show, Switch } from 'solid-js';
 import {
   addressLooksValid,
   type EmailSignInForm as EmailSignInFormState,
@@ -109,9 +109,20 @@ function EmailLinkRecovery(props: { form: EmailSignInFormState }): JSX.Element {
   const { t } = useLingui();
   return (
     <Section purpose="unit">
-      <Narrative purpose="annotation">
-        <Trans>No email after a minute? Check spam, or:</Trans>
-      </Narrative>
+      <Show
+        when={props.form.resend.failureMessage()}
+        fallback={
+          <Narrative purpose="annotation">
+            <Trans>No email after a minute? Check spam, or:</Trans>
+          </Narrative>
+        }
+      >
+        {(failure) => (
+          <Narrative purpose="annotation" meaning="failure" update="urgent">
+            {failure()}
+          </Narrative>
+        )}
+      </Show>
       <Action
         purpose="support"
         operation={props.form.resend}

@@ -36,9 +36,13 @@ export async function expectBoardFirst(
     );
   }
   const box = board.getBoundingClientRect();
-  await expect(box.width).toBeGreaterThan(
-    view.innerWidth < 880 ? 320 : Math.max(319, view.innerHeight - 384)
-  );
+  if (view.innerWidth <= 320) {
+    await expect(box.width).toBe(view.innerWidth);
+  } else {
+    await expect(box.width).toBeGreaterThan(
+      view.innerWidth < 880 ? 320 : Math.max(319, view.innerHeight - 384)
+    );
+  }
   await expect(box.left).toBeGreaterThanOrEqual(0);
   await expect(box.right).toBeLessThanOrEqual(view.innerWidth);
   await expect(box.top).toBeLessThan(

@@ -1,5 +1,6 @@
 import { onSettled } from 'solid-js';
 import './board.css';
+import './compact.css';
 import './deal-motion.css';
 import './moon-choice.css';
 

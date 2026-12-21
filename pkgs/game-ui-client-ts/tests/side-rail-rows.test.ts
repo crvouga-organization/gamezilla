@@ -17,11 +17,23 @@ const css = await sheet('side-rail');
 
 // regression: side-rail-seats-cover-status-on-short-desktops
 test('a short desktop side rail takes room from the seats, not the status or the actions', () => {
-  expect(css).toMatch(/minmax\(3rem,\s*1fr\)\s+auto auto/);
+  expect(css).toMatch(
+    /minmax\(var\(--game-information-room, 3rem\),\s*1fr\)\s+auto auto/
+  );
   expect(css).toMatch(
     /\[data-game-players\]\s*\{\s*grid-area: 3 \/ 2;[^}]*overflow: auto/
   );
   expect(css).toContain('grid-area: 6 / 2');
+});
+
+test('move review reserves both the position and a full move row', async () => {
+  const layout = await sheet('game-session-layout');
+  const review = layout.split(':has([data-move-steps]):has(')[1]?.split('}')[0];
+  expect(review).toContain('[data-game-information][data-has-status="true"]');
+  expect(review).toContain('[data-component="GameMoveList"]');
+  expect(review).toContain(
+    '--game-information-room: calc(var(--ui-control-size-md) + 2.5rem)'
+  );
 });
 
 test('puzzle and watcher headings draw inside the same space the rail reserves', () => {

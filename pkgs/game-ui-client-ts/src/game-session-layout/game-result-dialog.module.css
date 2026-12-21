@@ -135,8 +135,7 @@
     [data-component="GameResultDialog"]
     [data-modal-placement="center"] {
     --result-alert-room: calc(
-      var(--ui-control-size-md) +
-      var(--ui-space-8) +
+      7rem +
       var(--ui-safe-area-bottom, env(safe-area-inset-bottom, 0px))
     );
     max-block-size: calc(100% - var(--result-alert-room));

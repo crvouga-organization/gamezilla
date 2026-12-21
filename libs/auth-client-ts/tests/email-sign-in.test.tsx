@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
 import { EmailSignInSurface } from '@libs/auth-client-ts/email-sign-in-surface';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { EmailLinkRefusedError } from '@pkgs/auth-root-client-ts/email-link-refused-error';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -12,7 +13,7 @@ import { authClientPortDouble } from './auth-client-port-double';
 
 afterEach(cleanup);
 
-function mountEmail() {
+function mountEmail(resend?: () => Promise<void>) {
   const time = createHarnessClock();
   const [visible, setVisible] = createSignal(true);
   const sent: string[] = [];
@@ -28,7 +29,7 @@ function mountEmail() {
     }),
     requestEmailLink: (address: string) => {
       sent.push(address);
-      return pending.promise;
+      return sent.length > 1 && resend ? resend() : pending.promise;
     },
   };
   renderWithI18n(() => (
@@ -83,4 +84,25 @@ test('an earlier email request cannot advance a reopened form', async () => {
   await waitFor(() =>
     expect(screen.getByText(/If sam@example.com/)).toBeTruthy()
   );
+});
+
+test('a refused resend stays beside the action and keeps the pasted link for retry', async () => {
+  let refused = true;
+  const form = mountEmail(async () => {
+    if (refused) throw new EmailLinkRefusedError('throttled', 'try_later');
+  });
+  form.enter('alex@example.com');
+  form.pending.resolve();
+  const link = await screen.findByRole('textbox', { name: 'Sign-in link' });
+  fireEvent.input(link, { target: { value: 'pasted link' } });
+  const send = screen.getByTestId(Handles.authEmailResendLink);
+  fireEvent.click(send);
+  const reason = await screen.findByText('Too many attempts. Try again later.');
+  expect(send.parentElement?.contains(reason)).toBe(true);
+  expect(link).toHaveValue('pasted link');
+  refused = false;
+  fireEvent.click(send);
+  await waitFor(() => expect(screen.getByText('New link sent')).toBeTruthy());
+  expect(reason.isConnected).toBe(false);
+  expect(link).toHaveValue('pasted link');
 });

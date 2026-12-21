@@ -236,6 +236,9 @@
   @media (max-width: 359px) {
     margin-inline: var(--ui-space-1);
   }
+  @container arena-room (max-width: 359px) {
+    margin-inline: var(--ui-space-1);
+  }
 }
 .layout[data-fill="true"][data-layout="stacked"] .board {
   flex: 1 1 0;
@@ -346,6 +349,10 @@
       justify-content: safe center;
       gap: var(--ui-space-2);
     }
+    & .actions > *,
+    & .workbench [data-action="exchange-confirm"] {
+      padding-inline: var(--ui-space-1);
+    }
     & .tray > * {
       flex: none;
     }
@@ -409,7 +416,44 @@
   }
 }
 
-@media (max-width: 359px) and (max-height: 620px) {
+@media (min-width: 33rem) and (max-width: 639px) and (max-height: 30rem) {
+  [data-space-session][data-layout="compact"]:has(
+    .layout[data-task="puzzle"]:not([data-fill])
+  ) {
+    gap: 0;
+    & > :first-child {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+  }
+  [data-component="StackVertical"]:has(
+    > .layout[data-task="puzzle"]:not([data-fill])
+  ) {
+    display: grid;
+    --board-span: calc(7 * var(--ui-control-size-md));
+    grid-template-columns: minmax(var(--board-span), 1fr) minmax(0, 16rem);
+    grid-template-rows: auto 1fr;
+    & > .layout {
+      display: contents;
+    }
+    & > :first-child,
+    & .tray {
+      grid-column: 2;
+      align-self: start;
+    }
+    & .actions > * {
+      padding-inline: var(--ui-space-1);
+    }
+    & .board {
+      grid-area: 1 / 1 / -1;
+    }
+    & .board [role="region"][data-enlarged="true"] {
+      height: var(--board-span);
+      min-height: var(--board-span);
+    }
+  }
+}
+
+@media (max-width: 549px) and (max-height: 45rem) {
   [data-game-column]:has(.layout[data-task="match"][data-has-rack="true"]) {
     overflow-y: auto;
     & > [data-game-heading]:first-child {
