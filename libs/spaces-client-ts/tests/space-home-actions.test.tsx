@@ -366,7 +366,7 @@ test('space home shows one Quick action per game and launches it directly', asyn
   const kv = new KvImplInMemory();
   const { room } = await mountMenu({ kv });
 
-  expect(screen.getByText('Quick actions')).toBeTruthy();
+  expect(screen.getByText('Play now')).toBeTruthy();
   expect(
     screen.getByRole('button', { name: 'Board Tactics Vs bots' })
   ).toBeTruthy();
@@ -406,7 +406,7 @@ test('a visited game action is recommended again after a remount', async () => {
   fireEvent.click(screen.getByTestId('dummy-back-to-games'));
 
   await waitFor(() => {
-    expect(screen.getByText('Quick actions')).toBeTruthy();
+    expect(screen.getByText('Play now')).toBeTruthy();
   });
 
   first.unmount();
@@ -457,7 +457,7 @@ test('a game tapped before the room syncs opens at once and reaches the room onc
   expect(screen.getByTestId('dummy-open-puzzles')).toBeTruthy();
 });
 
-test('a guest does not see host Quick actions', () => {
+test('a guest does not see the host Play now section', () => {
   const time = createHarnessClock();
   const onSelectGame = mock();
   renderWithI18n(() => (
@@ -480,7 +480,7 @@ test('a guest does not see host Quick actions', () => {
     </ClockProvider>
   ));
 
-  expect(screen.queryByText('Quick actions')).toBeNull();
+  expect(screen.queryByText('Play now')).toBeNull();
 });
 
 test('opening and closing an already synced game skips offline storage writes', async () => {
