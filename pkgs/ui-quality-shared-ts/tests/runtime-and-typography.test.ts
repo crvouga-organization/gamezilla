@@ -36,6 +36,7 @@ describe('runtime visual hygiene', () => {
         'Failed to load resource: net::ERR_FAILED',
         'Uncaught render mismatch',
       ],
+      consoleWarnings: [],
       failedRequests: [
         {
           url: 'http://127.0.0.1/assets/missing.png',
@@ -81,6 +82,30 @@ describe('runtime visual hygiene', () => {
       violations.filter((v) => v.rule === 'runtime-console-error')
     ).toHaveLength(1);
   });
+});
+
+test('runtime visual hygiene flags browser console warnings as blocking violations', () => {
+  const violations = evaluateRuntimeHygiene({
+    pageErrors: [],
+    consoleErrors: [],
+    consoleWarnings: [
+      '[STRICT_READ_UNTRACKED] Reactive value read directly in an effect callback',
+    ],
+    failedRequests: [],
+    brokenImages: [],
+    brokenSvgs: [],
+    unloadedFonts: [],
+    visibleTextChunks: [],
+  });
+  expect(violations).toEqual([
+    {
+      category: 'runtime',
+      rule: 'runtime-console-warning',
+      target: 'console',
+      detail:
+        '[STRICT_READ_UNTRACKED] Reactive value read directly in an effect callback',
+    },
+  ]);
 });
 
 describe('typography wrapping', () => {
