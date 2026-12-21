@@ -62,6 +62,8 @@ const TASK_COST_FLOORS: Readonly<Record<string, number>> = {
   '@libs/numberlink-shared-ts#test': 24,
   '@libs/quoridor-shared-ts#test': 20,
   '@libs/battleship-shared-ts#test': 15,
+  '@pkgs/ui-root-client-ts#lint': 32,
+  '@pkgs/sync-engine-harness-ts#lint': 25,
 };
 
 const UNMEASURED_TASK_COSTS: Readonly<Record<string, number>> = {

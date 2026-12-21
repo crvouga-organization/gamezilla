@@ -8,6 +8,9 @@ const LO_MASK = 0x0fffffff;
 const HI_MASK = 0x001fffff;
 const BOARD_LO = 0x07efdfbf;
 const BOARD_HI = 0x000fdfbf;
+const BOTTOM_LO = 0x00204081;
+const BOTTOM_HI = 0x00004081;
+const WIN_SCRATCH = new Int32Array(2);
 
 export type BitboardState = {
   curLo: number;
@@ -153,6 +156,17 @@ export function writeWinningMask(
   addDirectionThreats(lo, hi, 8, out);
   out[0] = (out[0] ?? 0) & BOARD_LO;
   out[1] = (out[1] ?? 0) & BOARD_HI;
+}
+
+export function hasImmediateWin(state: BitboardState): boolean {
+  writeWinningMask(state.curLo, state.curHi, WIN_SCRATCH);
+  const playableLo = ((state.curLo | state.oppLo) + BOTTOM_LO) & BOARD_LO;
+  const playableHi = ((state.curHi | state.oppHi) + BOTTOM_HI) & BOARD_HI;
+  return (
+    (((WIN_SCRATCH[0] ?? 0) & playableLo) |
+      ((WIN_SCRATCH[1] ?? 0) & playableHi)) !==
+    0
+  );
 }
 
 export function undoBitMove(state: BitboardState, column: number): void {
