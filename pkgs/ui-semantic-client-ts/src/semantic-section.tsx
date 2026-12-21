@@ -223,6 +223,10 @@ export function Related(
   props: Content & { relationship: Relationship }
 ): JSX.Element {
   const plan = () => relatedPlan(props.relationship);
+  const gridDataSet = () =>
+    props.relationship === 'settings' || props.relationship === 'attributes'
+      ? { ...props.dataSet, related: props.relationship }
+      : props.dataSet;
   return (
     <Show
       when={plan().fit}
@@ -232,7 +236,7 @@ export function Related(
           align={plan().align}
           gap={plan().gap}
           testId={props.testId}
-          dataSet={props.dataSet}
+          dataSet={gridDataSet()}
         >
           {props.children}
         </Grid>
@@ -294,6 +298,8 @@ const segments = {
   results: { group: 'sequence', relationship: 'supplement' },
   attribute: { group: 'unit', relationship: 'record' },
   participants: { group: null, relationship: 'supplement' },
+  traits: { group: null, relationship: 'supplement' },
+  seed: { group: null, relationship: 'supplement' },
 } as const;
 
 export function Supplementary(props: {
