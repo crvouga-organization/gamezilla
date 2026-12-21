@@ -30,6 +30,11 @@ export function memoryProgress(initial: readonly string[] = []): {
         saved.add(id);
         setVersion((n) => n + 1);
       },
+      reset: () => {
+        saved.clear();
+        recent.clear();
+        setVersion((n) => n + 1);
+      },
     },
   };
 }

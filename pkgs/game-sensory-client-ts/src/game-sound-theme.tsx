@@ -520,7 +520,6 @@ export function GameSensoryProvider(
       engine?.().playEvent(`game.${cue}`, { variantSlot });
     },
     haptics: guardedHaptics,
-    startMusic: (sound) => engine?.().startMusic(sound) ?? (() => undefined),
   });
   onCleanup(() => port.dispose?.());
   return (

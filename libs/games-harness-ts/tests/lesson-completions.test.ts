@@ -5,6 +5,7 @@ import {
   lessonCompletions,
   lessonCompletionTopic,
   myLessonCompletions,
+  resetGameLessonProgress,
 } from '@libs/game-session-sub-shared-ts/lesson-completions';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
@@ -160,6 +161,42 @@ test('lesson completions are tracked per user, survive idempotent retries, and r
         }
       )
     ).toEqual(['user:alice']);
+  } finally {
+    await handle.stop();
+  }
+});
+
+test('resetGameLessonProgress clears only the caller and game, is idempotent, and allows re-completing lessons', async () => {
+  const handle = await openCompletionStore();
+  const now = tickingNow();
+  const alice = completionEnv('alice', now);
+  const bob = completionEnv('bob', now);
+  try {
+    await finishLesson(handle, alice, 'chess', 'advance-a-pawn');
+    await finishLesson(handle, alice, 'chess', 'fork-two-pieces');
+    await finishLesson(handle, alice, 'hearts', 'dump-the-queen');
+    await finishLesson(handle, bob, 'chess', 'advance-a-pawn');
+
+    await resetGameLessonProgress.run(
+      { env: alice, tx: lessonTx(handle) },
+      { game: 'chess' }
+    );
+    await resetGameLessonProgress.run(
+      { env: alice, tx: lessonTx(handle) },
+      { game: 'chess' }
+    );
+
+    expect(completionPairs(await activeLessons(handle, 'alice'))).toEqual([
+      'hearts:dump-the-queen',
+    ]);
+    expect(completionPairs(await activeLessons(handle, 'bob'))).toEqual([
+      'chess:advance-a-pawn',
+    ]);
+
+    await finishLesson(handle, alice, 'chess', 'advance-a-pawn');
+    expect(
+      completionPairs(await activeLessons(handle, 'alice')).sort()
+    ).toEqual(['chess:advance-a-pawn', 'hearts:dump-the-queen']);
   } finally {
     await handle.stop();
   }

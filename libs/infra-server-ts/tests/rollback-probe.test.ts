@@ -104,7 +104,7 @@ test('data and index release steps reuse their materialized identity and promote
   expect(promoteMise?.with?.['cache_save_post']).toBe(true);
 });
 
-test('serialized release jobs install only their required workspace slice and defer mise cache saves', () => {
+test('serialized release jobs install frozen workspace dependencies and defer mise cache saves', () => {
   const jobs = workflowJobs('deploy.yml');
   for (const id of ['release-integrity', 'release-data', 'release-indexes']) {
     const steps = jobs[id]?.steps ?? [];
@@ -118,9 +118,8 @@ test('serialized release jobs install only their required workspace slice and de
     const install = steps.find((step) =>
       step.run?.startsWith('bun install --frozen-lockfile --ignore-scripts')
     );
-    expect(install?.run, id).toContain('--filter ');
-    if (id === 'release-integrity') {
-      expect(install?.run, id).toContain('--production');
-    }
+    expect(install?.run, id).toBe(
+      'bun install --frozen-lockfile --ignore-scripts'
+    );
   }
 });

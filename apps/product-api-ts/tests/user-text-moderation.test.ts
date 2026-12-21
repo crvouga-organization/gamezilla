@@ -56,6 +56,7 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
   'catalog keys, masked where the activity feed shows them': [
     'completeGameLesson game',
     'completeGameLesson lesson',
+    'resetGameLessonProgress game',
   ],
   'request key checked against the actor’s pending search, never displayed': [
     'stopFindingChessOpponent pendingFind',

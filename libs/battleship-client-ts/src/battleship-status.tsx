@@ -16,13 +16,31 @@ import {
   shotTimeline,
 } from '@libs/battleship-shared-ts/battleship-review';
 import { t } from '@lingui/core/macro';
+import type { BoardView } from '@pkgs/battleship-board-client-ts/encounter';
+import {
+  createTimedValue,
+  useClock,
+  useTimers,
+} from '@pkgs/clock-client-ts/solid';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  Show,
+  untrack,
+} from 'solid-js';
 import { assessTargets } from './battleship-companion';
-import { shotSentence, sideName, turnSentence } from './battleship-copy';
+import {
+  powerName,
+  shotSentence,
+  sideName,
+  turnSentence,
+} from './battleship-copy';
 
 function ownTurn(again: boolean): string {
   return again ? t`Go again.` : t`Your turn.`;
@@ -34,6 +52,33 @@ function otherTurn(
   const name = nameOf(turn);
   if (name !== null) return t`${name} to fire.`;
   return turn === 'white' ? t`Blue to fire.` : t`Red to fire.`;
+}
+
+function pickupSuffix(
+  earned: Parameters<typeof powerName>[0] | undefined,
+  actor: string | null
+): string {
+  if (earned === undefined) return '';
+  const name = powerName(earned);
+  return actor === null
+    ? ` ${t`Collected ${name}!`}`
+    : ` ${t`${actor} collected ${name}.`}`;
+}
+
+function roundStatus(
+  shots: readonly Shot[],
+  actor: string | null,
+  collected: string,
+  next: string
+): string {
+  const { hits, total, sunk } = shotBreakdown(shots);
+  const result =
+    actor === null
+      ? t`You hit ${hits}/${total}`
+      : t`${actor} hit ${hits}/${total}`;
+  return sunk.length
+    ? `${t`${result} · ${sunk.length} sunk.`}${collected} ${next}`
+    : `${t`${result}.`}${collected} ${next}`;
 }
 
 export function statusText(
@@ -54,17 +99,10 @@ export function statusText(
     return `${fired} ${turnSentence({ turn, winner, viewer, nameOf: named })}`;
   const next =
     viewer === turn ? ownTurn(round.shooter === turn) : otherTurn(turn, nameOf);
-  if (round.round !== 'single') {
-    const { hits, total, sunk } = shotBreakdown(round.shots);
-    const result =
-      actor === null
-        ? t`You hit ${hits}/${total}`
-        : t`${actor} hit ${hits}/${total}`;
-    return sunk.length
-      ? t`${result} · ${sunk.length} sunk. ${next}`
-      : t`${result}. ${next}`;
-  }
-  return `${fired} ${next}`;
+  const collected = pickupSuffix(round.earned, actor);
+  if (round.round !== 'single')
+    return roundStatus(round.shots, actor, collected, next);
+  return `${fired}${collected} ${next}`;
 }
 
 function recapStats(side: BattleshipSide, shots: readonly Shot[]) {
@@ -226,4 +264,282 @@ function ReplayControls(props: {
       <Show when={open()}>{props.steps()}</Show>
     </>
   );
+}
+
+export const LOCK_ON_MS = 900;
+export const TURN_TRANSITION_MS = 1200;
+
+const LOCK_ON_TICK_MS = 50;
+
+export type TurnPause = 'to-own' | 'to-target' | null;
+
+export type TurnFocusSource = {
+  readonly outgoing: () => number;
+  readonly incoming: () => number;
+  readonly interactive: () => boolean;
+  readonly rivalTurn: () => boolean;
+  readonly won: () => boolean;
+  readonly finished: () => boolean;
+  readonly seatedLive: () => boolean;
+};
+
+type TurnSnapshot = {
+  readonly outgoing: number;
+  readonly incoming: number;
+  readonly interactive: boolean;
+  readonly won: boolean;
+  readonly finished: boolean;
+  readonly seatedLive: boolean;
+};
+
+type FocusActions = {
+  readonly cancelPause: () => void;
+  readonly setView: (next: BoardView) => void;
+  readonly scheduleToOwn: () => void;
+  readonly scheduleToTarget: () => void;
+  readonly view: () => BoardView;
+  readonly pause: () => TurnPause;
+  readonly rivalTurn: () => boolean;
+};
+
+function createCountdownTimer(timers: ReturnType<typeof useTimers>) {
+  let handle: unknown = null;
+  const stop = (): void => {
+    if (handle !== null) timers.clearTimeout(handle);
+    handle = null;
+  };
+  onCleanup(stop);
+  return {
+    stop,
+    start: (delayMs: number, onFire: () => void): void => {
+      stop();
+      handle = timers.setTimeout(() => {
+        handle = null;
+        onFire();
+      }, delayMs);
+    },
+  };
+}
+
+function reconcileFinished(
+  curr: TurnSnapshot,
+  prev: TurnSnapshot,
+  actions: FocusActions
+): void {
+  actions.cancelPause();
+  if (curr.won) actions.setView('target');
+  else if (curr.seatedLive && !prev.finished && curr.incoming > prev.incoming)
+    actions.setView('own');
+}
+
+function outgoingEndedTurn(
+  curr: TurnSnapshot,
+  prev: TurnSnapshot,
+  rivalTurn: () => boolean
+): boolean {
+  if (curr.outgoing <= prev.outgoing) return false;
+  if (!curr.interactive) return rivalTurn();
+  return curr.incoming > prev.incoming;
+}
+
+function reconcileIncomingTurn(actions: FocusActions): void {
+  if (actions.pause() === 'to-own') return;
+  if (actions.view() === 'own') actions.scheduleToTarget();
+  else actions.cancelPause();
+}
+
+function reconcileLiveTurn(
+  curr: TurnSnapshot,
+  prev: TurnSnapshot,
+  actions: FocusActions
+): void {
+  if (curr.outgoing < prev.outgoing || curr.incoming < prev.incoming) {
+    actions.cancelPause();
+    actions.setView(curr.interactive ? 'target' : 'own');
+    return;
+  }
+  if (outgoingEndedTurn(curr, prev, actions.rivalTurn)) {
+    if (actions.view() === 'target') actions.scheduleToOwn();
+    else actions.cancelPause();
+    return;
+  }
+  if (curr.incoming > prev.incoming && curr.interactive) {
+    reconcileIncomingTurn(actions);
+    return;
+  }
+  if (curr.interactive && !prev.interactive) {
+    actions.cancelPause();
+    actions.setView('target');
+  }
+}
+
+function reconcileTurnFocus(
+  curr: TurnSnapshot,
+  prev: TurnSnapshot,
+  actions: FocusActions
+): void {
+  if (curr.finished) {
+    reconcileFinished(curr, prev, actions);
+    return;
+  }
+  if (!curr.seatedLive) {
+    actions.cancelPause();
+    if (curr.interactive || curr.won) actions.setView('target');
+    return;
+  }
+  reconcileLiveTurn(curr, prev, actions);
+}
+
+function readSnapshot(source: TurnFocusSource): TurnSnapshot {
+  return {
+    outgoing: source.outgoing(),
+    incoming: source.incoming(),
+    interactive: source.interactive(),
+    won: source.won(),
+    finished: source.finished(),
+    seatedLive: source.seatedLive(),
+  };
+}
+
+function createFocusScheduler(
+  source: TurnFocusSource,
+  setViewRaw: (next: BoardView) => void
+) {
+  const [pause, setPause] = createSignal<TurnPause>(null);
+  const timer = createCountdownTimer(useTimers());
+  const cancelPause = (): void => {
+    timer.stop();
+    setPause(null);
+  };
+  const scheduleToTarget = (): void => {
+    setPause('to-target');
+    timer.start(TURN_TRANSITION_MS, () =>
+      untrack(() => {
+        setPause(null);
+        setViewRaw('target');
+      })
+    );
+  };
+  const scheduleToOwn = (): void => {
+    setPause('to-own');
+    timer.start(TURN_TRANSITION_MS, () =>
+      untrack(() => {
+        setViewRaw('own');
+        if (source.interactive() && !source.finished()) scheduleToTarget();
+        else setPause(null);
+      })
+    );
+  };
+  return { pause, cancelPause, scheduleToOwn, scheduleToTarget };
+}
+
+export function createTurnFocus(source: TurnFocusSource) {
+  const [view, setViewRaw] = createSignal<BoardView>(
+    untrack(() => (source.interactive() || source.won() ? 'target' : 'own'))
+  );
+  const scheduler = createFocusScheduler(source, setViewRaw);
+  const selectView = (next: BoardView): void => {
+    scheduler.cancelPause();
+    setViewRaw(next);
+  };
+  const holdTarget = (): void => {
+    if (scheduler.pause() === 'to-own') scheduler.cancelPause();
+  };
+  const actions: FocusActions = {
+    cancelPause: scheduler.cancelPause,
+    setView: setViewRaw,
+    scheduleToOwn: scheduler.scheduleToOwn,
+    scheduleToTarget: scheduler.scheduleToTarget,
+    view,
+    pause: scheduler.pause,
+    rivalTurn: source.rivalTurn,
+  };
+  createEffect(
+    () => readSnapshot(source),
+    (curr, prev) =>
+      untrack(() => {
+        if (prev !== undefined) reconcileTurnFocus(curr, prev, actions);
+      })
+  );
+  return { view, pause: scheduler.pause, selectView, holdTarget };
+}
+
+function createLockCountdown(deadline: () => number | null) {
+  return createTimedValue(
+    (now) => {
+      const until = deadline();
+      return until === null
+        ? 0
+        : Math.min(1, Math.max(0, (until - now) / LOCK_ON_MS));
+    },
+    (left, now) => (left > 0 ? now + LOCK_ON_TICK_MS : null)
+  );
+}
+
+type TargetLockOnOptions = {
+  readonly syncKey: () => string;
+  readonly canFire: () => boolean;
+  readonly fire: (cell: string) => void;
+  readonly onLock: () => void;
+  readonly onDeselect: () => void;
+};
+
+type LockEntry = {
+  readonly cell: string;
+  readonly deadline: number;
+};
+
+export function createTargetLockOn(options: TargetLockOnOptions) {
+  const clock = useClock();
+  const timer = createCountdownTimer(useTimers());
+  const sync = createMemo(options.syncKey);
+  let lockedAtSync: string | null = null;
+  const [lock, setLock] = createSignal<LockEntry | null>(() => {
+    sync();
+    return null;
+  });
+  const locked = (): string | null => lock()?.cell ?? null;
+  const remaining = createLockCountdown(() => lock()?.deadline ?? null);
+  const release = (): void => {
+    timer.stop();
+    lockedAtSync = null;
+    setLock(null);
+  };
+  createEffect(sync, (value, previous) => {
+    if (previous !== undefined && value !== previous && lockedAtSync !== value)
+      timer.stop();
+  });
+  createEffect(options.canFire, (live) => {
+    if (!live) release();
+  });
+  const lockOn = (cell: string): void => {
+    lockedAtSync = untrack(sync);
+    setLock({ cell, deadline: clock.now() + LOCK_ON_MS });
+    options.onLock();
+    timer.start(LOCK_ON_MS, () =>
+      untrack(() => {
+        if (locked() === cell && options.canFire()) {
+          lockedAtSync = null;
+          setLock(null);
+          options.fire(cell);
+        }
+      })
+    );
+  };
+  const toggle = (cell: string): void => {
+    if (!options.canFire()) return;
+    if (locked() === cell) {
+      options.onDeselect();
+      release();
+    } else lockOn(cell);
+  };
+  return {
+    locked,
+    remaining,
+    release,
+    lockOn: (cell: string): void => {
+      if (options.canFire()) lockOn(cell);
+    },
+    toggle,
+  };
 }

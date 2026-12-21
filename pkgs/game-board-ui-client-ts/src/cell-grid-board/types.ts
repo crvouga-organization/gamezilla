@@ -18,6 +18,7 @@ export type CellGridGoalDirection =
 export type CellGridCell = {
   readonly id: string;
   readonly arrivingShot?: boolean | undefined;
+  readonly powerDrop?: boolean | undefined;
   readonly goal?: boolean | undefined;
   readonly goalDirection?: CellGridGoalDirection | undefined;
   readonly art?: () => JSX.Element;

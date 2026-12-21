@@ -53,11 +53,27 @@ async function readReviews(kv: Kv): Promise<Review[]> {
   return saved ? (codec.decode(saved)?.filter(isReview) ?? []) : [];
 }
 
+function matchesScope(row: Review, owner: string, game: string): boolean {
+  return row.owner === owner && row.game === game;
+}
+
+function scopeKey(owner: string, game: string): string {
+  return `${owner}\0${game}`;
+}
+
 function createReviews(kv?: Kv) {
   const [rows, setRows] = createSignal<Review[]>([]);
+  const clearedScopes = new Set<string>();
   if (kv) {
     void readReviews(kv)
-      .then((saved) => setRows((local) => local.reduce(replaceReview, saved)))
+      .then((saved) =>
+        setRows((local) => {
+          const kept = saved.filter(
+            (row) => !clearedScopes.has(scopeKey(row.owner, row.game))
+          );
+          return local.reduce(replaceReview, kept);
+        })
+      )
       .catch(() => undefined);
   }
 
@@ -84,7 +100,29 @@ function createReviews(kv?: Kv) {
     }
     pending = pending.filter((row) => !batch.includes(row));
   }
-  return { rows, record };
+
+  async function clear(owner: string, game: string) {
+    clearedScopes.add(scopeKey(owner, game));
+    setRows((previous) =>
+      previous.filter((row) => !matchesScope(row, owner, game))
+    );
+    pending = pending.filter((row) => !matchesScope(row, owner, game));
+    if (!kv) return;
+    try {
+      await kv.tx(async (tx) => {
+        const valid = await readReviews(tx);
+        const remaining = valid.filter(
+          (row) => !matchesScope(row, owner, game)
+        );
+        const newer = pending.filter((row) => matchesScope(row, owner, game));
+        await tx.put(key, codec.encode(newer.reduce(replaceReview, remaining)));
+      });
+    } catch {
+      return;
+    }
+  }
+
+  return { rows, record, clear };
 }
 
 const devices = new WeakMap<Kv, ReturnType<typeof createReviews>>();
@@ -112,6 +150,12 @@ export function useLessonReview(
       const review = { owner: owner(), game: game(), id, status };
       if (!isReview(review)) return;
       void reviews.record(review);
+    },
+    clearReviews: () => {
+      const actor = owner();
+      const current = game();
+      if (!hasId(actor) || !hasId(current)) return Promise.resolve();
+      return reviews.clear(actor, current);
     },
   };
 }
