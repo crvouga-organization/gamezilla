@@ -74,8 +74,7 @@ const attemptColumns = sql`
   attempts.pack_revision_id AS attempts_pack_revision_id,
   attempts.current_position_id AS attempts_current_position_id,
   attempts.activity_order AS attempts_activity_order,
-  attempts.rules_version AS attempts_rules_version,
-  attempts._attempt_ord AS attempts_ord
+  attempts.rules_version AS attempts_rules_version
 `;
 
 const positionColumns = sql`
@@ -143,17 +142,56 @@ function projectPrefixedRows(
   );
 }
 
+function compareNullableDesc<T>(
+  a: T | null,
+  b: T | null,
+  compare: (left: T, right: T) => number
+): number {
+  if (a === null && b === null) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return compare(b, a);
+}
+
+function nullableNumber(value: unknown): number | null {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (typeof value === 'bigint') return Number(value);
+  if (typeof value === 'string' && value.length > 0) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+function nullableTimestampKey(value: unknown): string | null {
+  if (value instanceof Date) return value.toISOString();
+  return typeof value === 'string' && value.length > 0 ? value : null;
+}
+
+function compareAttemptRecency(a: QueryRow, b: QueryRow): number {
+  const byOrder = compareNullableDesc(
+    nullableNumber(a['activity_order']),
+    nullableNumber(b['activity_order']),
+    (left, right) => left - right
+  );
+  if (byOrder !== 0) return byOrder;
+  const byUpdated = compareNullableDesc(
+    nullableTimestampKey(a['updated_at']),
+    nullableTimestampKey(b['updated_at']),
+    (left, right) => (left < right ? -1 : left > right ? 1 : 0)
+  );
+  if (byUpdated !== 0) return byUpdated;
+  const ia = String(a['id'] ?? '');
+  const ib = String(b['id'] ?? '');
+  return ia < ib ? 1 : ia > ib ? -1 : 0;
+}
+
 function splitAttemptBundleRows(rows: readonly QueryRow[]) {
-  const orderedAttempts = rows
-    .filter((row) => typeof row['attempts_id'] === 'string')
-    .sort(
-      (a, b) => Number(a['attempts_ord'] ?? 0) - Number(b['attempts_ord'] ?? 0)
-    )
-    .map((row) =>
-      Object.fromEntries(
-        ATTEMPT_COLUMNS.map((column) => [column, row[`attempts_${column}`]])
-      )
-    );
+  const orderedAttempts = projectPrefixedRows(
+    rows,
+    'attempts',
+    ATTEMPT_COLUMNS
+  ).sort(compareAttemptRecency);
   return {
     puzzle_content_attempts: orderedAttempts,
     puzzle_content_positions: projectPrefixedRows(
@@ -336,10 +374,7 @@ async function attemptsOwned(ctx: QueryCtx, params: AttemptParams) {
       WITH attempts AS (
         SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id,
           source_id, game_id, mode, pack_revision_id, current_position_id,
-          activity_order, rules_version,
-          ROW_NUMBER() OVER (
-            ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-          ) AS _attempt_ord
+          activity_order, rules_version
         FROM puzzle_content_attempts
         WHERE owner_id = ${actor} AND game_id = ${params.gameId}
           AND ${selected} AND ${source} AND ${pack} AND ${unfinished}
@@ -426,10 +461,7 @@ async function unfinishedPackAttempts(
       WITH attempts AS (
         SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id,
           source_id, game_id, mode, pack_revision_id, current_position_id,
-          activity_order, rules_version,
-          ROW_NUMBER() OVER (
-            ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-          ) AS _attempt_ord
+          activity_order, rules_version
         FROM puzzle_content_attempts
         WHERE owner_id = ${actor} AND game_id IN (${contentIds(games)})
           AND ${olderThan(FIRST_PAGE)} AND pack_revision_id IN (${contentIds(packs)}) AND ${unfinishedBy(actor)}
