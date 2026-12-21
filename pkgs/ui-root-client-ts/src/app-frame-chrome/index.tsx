@@ -11,6 +11,7 @@ import {
   createSignal,
   onCleanup,
   onSettled,
+  Show,
   useContext,
 } from 'solid-js';
 import barStyles from '../app-bar/bar-surface.module.css';
@@ -34,6 +35,16 @@ export type BarProps = {
   as?: 'header' | 'nav' | 'div' | undefined;
   /** Names a `nav` landmark. */
   label?: string | undefined;
+  /**
+   * Shared top-bar shell frame:
+   * - `'wide'`: wide floating bar surface (`AppBar`, `OpeningDirectory`).
+   * - `'responsive'`: wide floating bar surface on wide layouts and full-bleed
+   *   surface strip with bottom hairline on compact layouts (`SpaceBar`).
+   * Omit for an unframed flat bar row (`BottomTabBar`).
+   */
+  frame?: 'wide' | 'responsive' | undefined;
+  /** Optional class added to the outer frame element (e.g. for container queries). */
+  frameClass?: string | undefined;
   children: JSX.Element;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
@@ -41,18 +52,19 @@ export type BarProps = {
 
 /**
  * `Bar` -- one row across the top or the bottom of the app, at the bar
- * height. It is flat: its controls sit straight on the page, with no
- * surface, edge or shadow of its own. `AppBar`, `SpaceBar` and
- * `BottomTabBar` are made of it.
+ * height. When `frame` is set, wraps the row in the single shared top-bar
+ * frame so `AppBar`, `SpaceBar`, and `OpeningDirectory` share one surface,
+ * geometry, and width constraint without competing chrome implementations.
  *
  * @example
  * ```tsx
- * <Bar as="header">…</Bar>
+ * <Bar as="header" frame="wide">…</Bar>
  * ```
  */
 export function Bar(props: BarProps): JSX.Element {
+  const mode = useLayoutMode();
   const Host = dynamic(() => props.as ?? 'div');
-  return (
+  const renderRow = (): JSX.Element => (
     <Host
       class={barStyles['bar']}
       data-bar=""
@@ -61,6 +73,19 @@ export function Bar(props: BarProps): JSX.Element {
     >
       {props.children}
     </Host>
+  );
+  return (
+    <Show when={props.frame} fallback={renderRow()}>
+      {(frame) => (
+        <div
+          class={[barStyles['barFrame'], props.frameClass]}
+          data-bar-frame=""
+          data-layout={frame() === 'wide' ? 'wide' : mode()}
+        >
+          {renderRow()}
+        </div>
+      )}
+    </Show>
   );
 }
 
