@@ -274,8 +274,9 @@ jobs:
           install_args: bun gitleaks
           cache_key_prefix: mise-integrity-v1
           cache_save_post: true
-      - name: Install frozen integrity dependencies
-        run: bun install --frozen-lockfile --ignore-scripts --production --filter @libs/secrets-server-ts --filter @libs/runtime-shared-ts --filter @libs/infra-server-ts
+      - &install-workspace
+        name: Install frozen workspace dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
       - &inject-identity
         name: Inject public build identity
         env:
@@ -436,6 +437,7 @@ jobs:
       - *check-order
       - *reserve-production
       - name: Switch traffic to the built version if it is newer than production
+        id: promote
         if: steps.order.outputs.superseded != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -446,12 +448,15 @@ jobs:
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
         run: |
           remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
-          (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) || exit 1
-          if (( remaining < PROMOTION_WINDOW_SECONDS )); then
+          if (( remaining < PROMOTION_WINDOW_SECONDS || remaining < RELEASE_MINIMUM_BEFORE_PRODUCTION )); then
+            echo "window_expired=true" >> "$GITHUB_OUTPUT"
             echo "::error::Insufficient time for canary, smoke check and recovery"
             exit 1
           fi
           timeout --kill-after=5 "$remaining" node libs/infra-server-ts/scripts/promote.ts
+      - name: Confirm promotion stopped before traffic for insufficient time
+        if: failure() && steps.promote.outputs.window_expired == 'true'
+        run: echo "No traffic change was attempted."
       - &opening-experience
         name: Verify the deployed compact and wide opening screens
         if: steps.order.outputs.superseded != 'true'
@@ -564,8 +569,8 @@ jobs:
           cache_key_prefix: mise-bun-v1
           cache_save_post: true
       - if: steps.order.outputs.superseded != 'true'
-        name: Install frozen data dependencies
-        run: bun install --frozen-lockfile --ignore-scripts --filter ./ --filter @libs/secrets-server-ts --filter @libs/runtime-server-ts --filter @libs/billing-server-ts --filter @libs/chess-puzzle-server-ts --filter @apps/product-api-ts
+        name: Install frozen workspace dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
       - if: steps.order.outputs.superseded != 'true'
         name: Inject public build identity
         env:
@@ -713,8 +718,7 @@ jobs:
           install_args: bun
           cache_key_prefix: mise-bun-v1
           cache_save_post: true
-      - name: Install frozen index dependencies
-        run: bun install --frozen-lockfile --ignore-scripts --filter ./ --filter @libs/secrets-server-ts --filter @libs/runtime-server-ts
+      - *install-workspace
       - *inject-identity
       - *materialize-identity
       - *reserve-production
