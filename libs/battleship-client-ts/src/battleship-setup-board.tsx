@@ -3,7 +3,6 @@ import {
   Deployment,
   type PlacementFeedback,
 } from '@pkgs/battleship-board-client-ts/deployment';
-import { useGameAmbience } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameSetupBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
@@ -19,7 +18,6 @@ import { createSetupController } from './battleship-setup-controller';
  * its own word on the setup.
  */
 export function BattleshipSetupBoard(props: GameSetupBoardProps): JSX.Element {
-  useGameAmbience(() => (props.locked ? null : 'battleship-ocean'));
   return (
     <Deployment
       locked={props.locked}

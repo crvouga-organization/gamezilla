@@ -230,6 +230,7 @@ const MUTATION_NAMES = [
   'renameSpace',
   'replaySyntheticUser',
   'requestPersonalDataExport',
+  'resetGameLessonProgress',
   'resignMultiplayer',
   'restartPuzzleAttempt',
   'reviewReport',

@@ -1,6 +1,11 @@
 import { expect, test } from 'bun:test';
 import { BattleshipSetupBoard } from '@libs/battleship-client-ts/battleship-setup-board';
 import { acceptFleet } from '@libs/battleship-shared-ts/battleship-fleet';
+import {
+  type GameCuePort,
+  GameCuePortProvider,
+} from '@pkgs/turn-game-client-ts/game-cue-port';
+import type { GameAmbienceTheme } from '@pkgs/turn-game-shared-ts/game-cue';
 import { fireEvent } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal } from 'solid-js';
@@ -246,4 +251,29 @@ test('centered setup guidance and refusal swap their text run instead of shiftin
   expect(refusal.textContent).toContain('overlap');
   expect(refusal.firstElementChild).toBeTruthy();
   expect(refusal.firstElementChild).not.toBe(firstRefusalRun);
+});
+
+test('fleet setup does not start game music', () => {
+  const ambiences: GameAmbienceTheme[] = [];
+  const port: GameCuePort = {
+    play: () => undefined,
+    ambience: (theme) => {
+      ambiences.push(theme);
+      return () => undefined;
+    },
+  };
+  const rendered = renderBoard(() => (
+    <GameCuePortProvider port={port}>
+      <BattleshipSetupBoard
+        setup=""
+        side="white"
+        locked={false}
+        testId="setup-no-music"
+        onChange={() => undefined}
+      />
+    </GameCuePortProvider>
+  ));
+  expect(ambiences).toEqual([]);
+  rendered.unmount();
+  expect(ambiences).toEqual([]);
 });
