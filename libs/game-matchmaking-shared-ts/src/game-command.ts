@@ -9,6 +9,7 @@ import type {
   MutationReadAheadAuth,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import {
   requireTurnGames,
   type TurnGames,
@@ -35,6 +36,15 @@ import {
 } from './multiplayer-space-access';
 import { prefetchMultiplayerTopics } from './multiplayer-topics';
 
+export const gameCommandArgs = z.object({
+  spaceId: z.string().min(1),
+  gameId: z.string().min(1),
+  requestId: z.string().min(1),
+  spaceControl: multiplayerSpaceControl.optional(),
+});
+
+export type GameCommandArgs = z.infer<typeof gameCommandArgs>;
+
 export function readGameCommandAhead(
   tx: MutationDb,
   args: Pick<GameCommandArgs, 'spaceId' | 'gameId' | 'requestId'>,
@@ -50,14 +60,26 @@ export function readGameCommandAhead(
   void readMultiplayerCommandReceipt(tx, auth.actorId, args.requestId);
 }
 
-export const gameCommandArgs = z.object({
-  spaceId: z.string().min(1),
-  gameId: z.string().min(1),
-  requestId: z.string().min(1),
-  spaceControl: multiplayerSpaceControl.optional(),
-});
-
-export type GameCommandArgs = z.infer<typeof gameCommandArgs>;
+export function gameCommandPrefetchTopics(
+  args: Pick<GameCommandArgs, 'gameId'>,
+  auth: MutationReadAheadAuth
+) {
+  return [
+    {
+      table: 'chess_multiplayer_games',
+      row: { id: args.gameId },
+      dependsOnTables: ['spaces', 'chess_multiplayer_players'],
+      match: (row: Readonly<Record<string, unknown>>) =>
+        row['id'] === args.gameId,
+    },
+    {
+      table: 'chess_multiplayer_commands',
+      row: { owner_id: auth.actorId },
+      match: (row: Readonly<Record<string, unknown>>) =>
+        row['owner_id'] === auth.actorId,
+    },
+  ] as const;
+}
 export type GameCommandInput = GameCommandArgs &
   (
     | { readonly kind: 'move'; readonly revision: number; readonly uci: string }
@@ -188,6 +210,42 @@ async function assertDeviceControl(
   if (!result.ok) throw result.error;
 }
 
+async function persistGameCommand(args: {
+  readonly ctx: MutationCtx;
+  readonly command: GameCommandInput;
+  readonly repository: MultiplayerGameRepository;
+  readonly stored: MultiplayerGame;
+  readonly decided: MultiplayerGame;
+  readonly nowMs: number;
+  readonly rules: TurnGames;
+}): Promise<void> {
+  const { ctx, command, repository, stored, decided, nowMs, rules } = args;
+  const ended = stored.outcome === 'ongoing' && decided.outcome !== 'ongoing';
+  const turnTime =
+    command.kind === 'move' && rules.turnsForPosition(stored.fen)
+      ? encodeTurnTime(stored, decided)
+      : undefined;
+  const writes = Promise.all([
+    repository.save(stored, decided, nowMs, {
+      server: true,
+      publish: ctx.env,
+      turnTime,
+    }),
+    repository.remember(
+      ctx.env.actorId,
+      command.requestId,
+      command.gameId,
+      command.kind
+    ),
+    ...(ended
+      ? [prefetchMultiplayerTopics(ctx.tx, multiplayerPeople(stored))]
+      : []),
+  ]);
+  await (!ended && decided.outcome === 'ongoing'
+    ? finishWriteWave(ctx.tx, writes)
+    : writes);
+}
+
 export async function runGameCommand(
   ctx: MutationCtx,
   args: GameCommandInput,
@@ -219,22 +277,13 @@ export async function runGameCommand(
     rules,
     decide,
   });
-  const turnTime =
-    args.kind === 'move' && rules.turnsForPosition(stored.fen)
-      ? encodeTurnTime(stored, decided)
-      : undefined;
-  await Promise.all([
-    repository.save(stored, decided, nowMs, {
-      server: true,
-      publish: ctx.env,
-      turnTime,
-    }),
-    repository.remember(
-      ctx.env.actorId,
-      args.requestId,
-      args.gameId,
-      args.kind
-    ),
-    prefetchMultiplayerTopics(ctx.tx, multiplayerPeople(stored)),
-  ]);
+  await persistGameCommand({
+    ctx,
+    command: args,
+    repository,
+    stored,
+    decided,
+    nowMs,
+    rules,
+  });
 }

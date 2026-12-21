@@ -47,6 +47,7 @@ export type CreateSyncAppDeps = MutationLifecycle & {
     request: Request,
     sql?: SqlClient
   ) => Promise<SyncAppAuth | AuthErrorBody>;
+  readonly resolveAuthHint?: (request: Request) => SyncAppAuth | undefined;
   readonly getSql: () => SqlClient;
   readonly queries: QueryRegistry;
   readonly queryRunners?: ResultRunnerRegistry;
@@ -101,6 +102,9 @@ function queryRoutesDeps(
 ): MountQueryRoutesDeps {
   return {
     resolveAuth: deps.resolveAuth,
+    ...(deps.resolveAuthHint === undefined
+      ? {}
+      : { resolveAuthHint: deps.resolveAuthHint }),
     getSql: deps.getSql,
     queries: registries.queries,
     runners: registries.queryRunners,
@@ -165,6 +169,9 @@ function mutationsRouteDeps(
   const topicMap = withFrameworkTopicMap(deps.topicMap);
   return {
     resolveAuth: deps.resolveAuth,
+    ...(deps.resolveAuthHint === undefined
+      ? {}
+      : { resolveAuthHint: deps.resolveAuthHint }),
     getSql: deps.getSql,
     mutations: registries.mutations,
     now: deps.now,
