@@ -216,9 +216,11 @@ export function Preparation(
 }
 type Step =
   | {
-      task: 'start' | 'search';
+      task: 'start';
+      reserveStart?: boolean | undefined;
       progress: JSX.Element;
     }
+  | { task: 'search'; progress: JSX.Element }
   | { task: 'opening' | 'return' | 'stop-search' | 'practice' };
 /** Explain one requirement in the preparation sequence. */
 export function PreparationStep(
@@ -227,10 +229,25 @@ export function PreparationStep(
   return (
     <GameLobbyDock
       status={'progress' in props ? props.progress : undefined}
-      statusLines={2}
+      reserveStart={
+        props.task === 'opening' ||
+        (props.task === 'start' && props.reserveStart)
+      }
+      statusLines={props.task === 'opening' ? 2 : undefined}
     >
       {props.children}
     </GameLobbyDock>
+  );
+}
+
+/** Leave room for the seat badges to wrap as a live player name arrives. */
+export function SetupSeatIdentity(props: {
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <div class="flex flex-wrap items-center content-start gap-ui-sm holdsLines2">
+      {props.children}
+    </div>
   );
 }
 

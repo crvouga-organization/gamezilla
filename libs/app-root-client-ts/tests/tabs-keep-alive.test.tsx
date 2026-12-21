@@ -14,6 +14,10 @@ import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
 import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { Journey } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
+import {
+  BrowserOpening,
+  OpeningContent,
+} from '@pkgs/ui-shell-client-ts/opening';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -42,6 +46,7 @@ function createTestTabs(preloadSearch?: () => Promise<unknown>) {
 
   const sub = defineSubClient({
     name: 'test-tabs',
+    tabsDockPlace: () => <Observation testId="tab-dock">Dock</Observation>,
     routes: [
       { path: '/', tab: true, component: HomeTab },
       {
@@ -63,6 +68,7 @@ function createTestTabs(preloadSearch?: () => Promise<unknown>) {
 
 function mountKeepAliveTabs(options?: {
   readonly persistent?: boolean;
+  readonly wrap?: (renderDeck: () => JSX.Element) => JSX.Element;
   readonly prewarmReady?: () => boolean;
   readonly preloadSearch?: () => Promise<unknown>;
 }) {
@@ -79,7 +85,7 @@ function mountKeepAliveTabs(options?: {
     },
   });
 
-  render(() => (
+  const content = () => (
     <I18nProvider i18n={i18n}>
       <ClockProvider clock={harness.clock} timers={harness.timers}>
         <TaskSession scope="content" collection={{ width: 1280, height: 800 }}>
@@ -113,7 +119,8 @@ function mountKeepAliveTabs(options?: {
         </TaskSession>
       </ClockProvider>
     </I18nProvider>
-  ));
+  );
+  render(() => (options?.wrap ? options.wrap(content) : content()));
 
   return {
     open: (path: string) => history.set({ value: path }),
@@ -246,4 +253,49 @@ test('PersistentTabDeck does not eagerly mount /more before the user visits Sett
   app.advance(1000);
   flush();
   expect(paneActive('/more')).toBeNull();
+});
+
+test('after the cold shell reveals, the first route paints before the tab dock mounts', async () => {
+  const shell = document.createElement('div');
+  shell.dataset['startupShell'] = '';
+  const root = document.createElement('div');
+  document.body.append(shell, root);
+  const time = createHarnessClock();
+  const frames: (() => void)[] = [];
+  const [active, activate] = createSignal(false);
+  const settle = async () => {
+    for (let turn = 0; turn < 4; turn++) {
+      flush();
+      time.clock.advance(0);
+      await Promise.resolve();
+    }
+  };
+  try {
+    const app = mountKeepAliveTabs({
+      persistent: true,
+      wrap: (deck) => (
+        <BrowserOpening
+          root={root}
+          timers={time.timers}
+          frames={{ request: (paint) => frames.push(() => paint(0)) }}
+        >
+          <OpeningContent>{active() ? deck() : null}</OpeningContent>
+        </BrowserOpening>
+      ),
+    });
+    await settle();
+    expect(shell.isConnected).toBe(false);
+    activate(true);
+    await settle();
+    expect(app.mounts().home).toBe(1);
+    const dock = () => document.querySelector('[data-testid="tab-dock"]');
+    expect(dock()).toBeNull();
+    for (const paint of frames.splice(0)) paint();
+    await settle();
+    expect(dock()).toBeTruthy();
+    expect(app.mounts().home).toBe(1);
+  } finally {
+    root.remove();
+    shell.remove();
+  }
 });
