@@ -49,7 +49,7 @@ type RunQueryAuth = {
   readonly authenticatedAtMs?: number;
 };
 
-type SharedQueryCacheEntry = {
+export type SharedQueryCacheEntry = {
   readonly seq: string;
   readonly hash: string;
   readonly tables: QueryTables;

@@ -134,6 +134,14 @@ export function traceVariants(
   return registry().variants?.(model) ?? null;
 }
 
+export function bindQuintModel<W>(binding: QuintBinding<W>): void {
+  const bindings = registry().bindings;
+  if (bindings.has(binding.model)) {
+    throw new Error(`quint: model ${binding.model} is bound twice`);
+  }
+  bindings.set(binding.model, binding);
+}
+
 export function findQuintBinding(
   model: string
 ): QuintBinding<unknown> | undefined {
