@@ -64,6 +64,71 @@
 .invite > button {
   margin-block: calc(var(--ui-space-2) * -1);
 }
+.presenceSection {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--ui-max-width-space);
+  margin-inline: auto;
+}
+.presenceList,
+.presenceButton {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
+  max-width: 100%;
+}
+.presenceButton {
+  min-height: var(--ui-control-size-md);
+  padding: var(--ui-space-1);
+  border: 0;
+  border-radius: var(--ui-radius-card);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.presenceButton:focus-visible {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: 2px;
+}
+.personChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  max-width: 100%;
+  padding: var(--ui-space-1) var(--ui-space-3);
+  border: var(--ui-space-hairline) solid transparent;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-surface);
+  background-image: var(--ui-finish-surface);
+  box-shadow: var(--ui-elev-card);
+  color: var(--ui-color-text);
+  transition:
+    border-color var(--ui-duration-fast) var(--ui-easing-standard),
+    transform var(--ui-duration-fast) var(--ui-easing-standard);
+}
+@media (hover: hover) {
+  .presenceButton:not(:disabled):hover .personChip {
+    border-color: var(--ui-color-outline);
+  }
+}
+.personName {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.personState,
+.personOverflow {
+  color: var(--ui-color-text-secondary);
+  white-space: nowrap;
+}
+.personOverflow {
+  padding-inline: var(--ui-space-1);
+}
 .games {
   display: flex;
   flex-direction: column;
@@ -320,7 +385,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .tile,
-  .actionCard {
+  .actionCard,
+  .personChip {
     transition: none;
   }
   .tile:not([aria-disabled="true"]):hover,

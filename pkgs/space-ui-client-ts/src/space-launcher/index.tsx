@@ -20,7 +20,10 @@ import {
   spaceGameFitDimmed,
   spaceGameFitWithBots,
 } from '../space-game-fit';
-
+import {
+  type SpaceLauncherPerson,
+  SpaceLauncherPresenceSection,
+} from '../space-people-row/space-person-badges';
 import type { SpaceGame, SpaceViewerCan } from '../space-types';
 import styles from './space-launcher.module.css';
 
@@ -38,6 +41,8 @@ export type SpaceLauncherAction = {
   readonly testId?: string | undefined;
 };
 
+export type { SpaceLauncherPerson } from '../space-people-row/space-person-badges';
+
 export type SpaceLauncherProps = {
   /** The host already painted its navigation before mounting the launcher. */
   controlsPainted?: boolean;
@@ -47,6 +52,10 @@ export type SpaceLauncherProps = {
   hostName: string;
   /** How many people are in the space, for each game's fit. */
   present: number;
+  /** People currently in the space and whether each is active or idle. */
+  people?: readonly SpaceLauncherPerson[] | undefined;
+  /** Opens the full People sheet for the space. */
+  onMembers?: (() => void) | undefined;
   /** Every game, one tile each, in the order given. */
   games: readonly SpaceLauncherGame[];
   /** A guest sees the tile the host is on (its `key`). */
@@ -72,6 +81,7 @@ export type SpaceLauncherProps = {
   testIds?:
     | {
         status?: string | undefined;
+        presence?: string | undefined;
         quickActions?: string | undefined;
       }
     | undefined;
@@ -87,10 +97,7 @@ function useCopy(props: SpaceLauncherProps) {
     props.hostName === ''
       ? t`The host is choosing a game`
       : t`${props.hostName} is choosing a game`;
-  const picking = () =>
-    props.present === 1
-      ? t`Pick a game`
-      : t`Pick a game for ${props.present} players`;
+  const picking = () => t`Pick a game`;
   const guestHint = () =>
     suggests()
       ? t`You'll join as soon as it starts. Tap a game to suggest it.`
@@ -113,6 +120,10 @@ function useCopy(props: SpaceLauncherProps) {
         return t`The game will appear here when it starts.`;
       return guestHint();
     },
+    showPresence: () =>
+      session?.paused !== true &&
+      props.invite === undefined &&
+      (props.people?.length ?? 0) > 0,
     showActions: host,
     section: () => (host() || !suggests() ? t`Games` : t`Suggest a game`),
     quickActions: () => t`Quick actions`,
@@ -185,30 +196,14 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
       data-layout={mode()}
       {...dataAttrs({ component: 'SpaceLauncher', ...props.dataSet })}
     >
-      <section
-        class={styles['status']}
-        data-chooses={String(props.can.chooseGame)}
-      >
-        <h2
-          class={`text textTitle ${props.can.chooseGame ? '' : styles['namedTitle']}`}
-          data-testid={props.testIds?.status}
-        >
-          <SwapText>{copy.status()}</SwapText>
-        </h2>
-        <Show when={copy.hint()} keyed>
-          {(hint) => (
-            <p class={`text textBody ${styles['muted']} ${styles['hint']}`}>
-              <Show when={!props.can.chooseGame}>
-                <Spinner size="sm" decorative />
-              </Show>
-              <span>{hint}</span>
-            </p>
-          )}
-        </Show>
-        <Show when={props.invite} keyed>
-          {(invite) => <InviteLine invite={invite} />}
-        </Show>
-      </section>
+      <LauncherStatus launcher={props} copy={copy} />
+      <Show when={copy.showPresence()}>
+        <SpaceLauncherPresenceSection
+          people={props.people ?? []}
+          onMembers={props.onMembers}
+          testId={props.testIds?.presence}
+        />
+      </Show>
       <Actions />
       <Show when={props.controlsPainted === true || artwork()}>
         <SpaceLauncherGamesSection
@@ -219,6 +214,38 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
         />
       </Show>
     </div>
+  );
+}
+
+function LauncherStatus(props: {
+  readonly launcher: SpaceLauncherProps;
+  readonly copy: ReturnType<typeof useCopy>;
+}): JSX.Element {
+  return (
+    <section
+      class={styles['status']}
+      data-chooses={String(props.launcher.can.chooseGame)}
+    >
+      <h2
+        class={`text textTitle ${props.launcher.can.chooseGame ? '' : styles['namedTitle']}`}
+        data-testid={props.launcher.testIds?.status}
+      >
+        <SwapText>{props.copy.status()}</SwapText>
+      </h2>
+      <Show when={props.copy.hint()} keyed>
+        {(hint) => (
+          <p class={`text textBody ${styles['muted']} ${styles['hint']}`}>
+            <Show when={!props.launcher.can.chooseGame}>
+              <Spinner size="sm" decorative />
+            </Show>
+            <span>{hint}</span>
+          </p>
+        )}
+      </Show>
+      <Show when={props.launcher.invite} keyed>
+        {(invite) => <InviteLine invite={invite} />}
+      </Show>
+    </section>
   );
 }
 

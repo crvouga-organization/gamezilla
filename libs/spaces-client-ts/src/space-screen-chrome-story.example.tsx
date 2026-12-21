@@ -5,6 +5,7 @@ import {
   spaceStoryViewpointId,
 } from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
 import type {
+  SpacePresencePerson,
   SpacePerson as SpaceShellPerson,
   SpaceUpdate,
 } from '@pkgs/space-ui-client-ts/visit';
@@ -30,6 +31,18 @@ import {
   MORGAN,
 } from './spaces-story.example';
 import { StopSpaceConfirmModal } from './stop-space-confirm-modal';
+
+function toPresentPeople(
+  people: readonly SpaceShellPerson[]
+): readonly SpacePresencePerson[] {
+  return people.map((person) => ({
+    id: person.id,
+    name: person.name,
+    you: person.you,
+    host: person.host,
+    active: person.status !== 'away',
+  }));
+}
 
 export const STORY_SPACE_CHROME: SpaceScreenChromeValue = {
   spaceId: HOSTED_SPACE.spaceId,
@@ -204,6 +217,9 @@ export function StorySpaceFrame(props: StoryFrameProps): JSX.Element {
     spaceName: props.spaceName ?? STORY_SPACE_CHROME.spaceName,
     title: props.title ?? STORY_SPACE_CHROME.title,
     onMinimize: props.onMinimize ?? STORY_SPACE_CHROME.onMinimize,
+    get presentPeople() {
+      return toPresentPeople(props.people ?? storyViewerPeople(viewpoint()));
+    },
     get people() {
       return props.people ?? storyViewerPeople(viewpoint());
     },

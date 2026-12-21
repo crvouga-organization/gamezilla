@@ -87,7 +87,7 @@ function homeHeading(viewpoint: SpaceStoryViewpoint): RegExp {
   if (viewpoint.paused) return /^Waiting to reconnect$/;
   if (viewpoint.following && viewpoint.can.chooseGame)
     return /^Watching game selection$/;
-  return viewpoint.can.chooseGame ? /^Pick a game/ : /is choosing a game$/;
+  return viewpoint.can.chooseGame ? /^Pick a game$/ : /is choosing a game$/;
 }
 
 function ReturnToGameOffer() {
