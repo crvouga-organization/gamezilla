@@ -190,6 +190,12 @@ test('only the merge lane updates PRs that are behind main (regression: factory-
   if (config === null) return;
   const { managerPrompt } = config;
   expect(managerPrompt).toContain('scripts/factory-merge-lane.ts');
+  const inputDigest = createHash('sha256')
+    .update(readFileSync(join(import.meta.dirname, 'factory-lane-input.ts')))
+    .digest('hex');
+  expect(managerPrompt).toContain(
+    `echo "${inputDigest}  $d/factory-lane-input.ts" | shasum -a 256 -c - >/dev/null;`
+  );
   const digest = createHash('sha256')
     .update(readFileSync(join(import.meta.dirname, 'factory-merge-lane.ts')))
     .digest('hex');

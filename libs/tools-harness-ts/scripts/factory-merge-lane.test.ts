@@ -131,8 +131,12 @@ function fakeGitHub(
     if (args.includes('--paginate'))
       return { ok: pages !== null, text: JSON.stringify(pages) };
     if (args.some((arg) => arg.startsWith('query=query'))) {
-      const pulls = reads[Math.min(read, reads.length - 1)];
-      read += 1;
+      const refresh = args.find((a) => a.startsWith('number='));
+      const pulls = refresh
+        ? reads[Math.max(0, Math.min(read - 1, reads.length - 1))]?.filter(
+            (p) => p.number === Number(refresh.slice(7))
+          )
+        : reads[Math.min(read++, reads.length - 1)];
       return {
         ok: true,
         text: JSON.stringify(
@@ -299,7 +303,7 @@ test('refusing to arm a changed head skips its update and preserves the next tur
   expect(actions).toHaveLength(1);
 });
 
-test('excluded PRs remain visible for repair and count against the open limit', async () => {
+test('incomplete holds suppress dispatch and count against the open limit', async () => {
   const { io, actions } = fakeGitHub(
     [[pull(1), pull(2, { labels: ['DO-NOT-MERGE'] })]],
     false,
@@ -307,9 +311,64 @@ test('excluded PRs remain visible for repair and count against the open limit', 
   );
   const report = await runLane('owner/repo', io);
   expect(report.openCount).toBe(1);
-  expect(report.held).toEqual([2]);
-  expect(
-    report.needsWorker.map(({ number, state }) => [number, state])
-  ).toEqual([[1, 'blocked']]);
+  expect(report.held).toEqual([1, 2]);
+  expect(report.needsWorker).toEqual([]);
   expect(actions).toEqual([]);
+});
+
+test('null rollup stays visible and cannot hide a hold', async () => {
+  const { io, actions } = fakeGitHub(
+    [[pull(1), pull(2, { labels: ['DO-NOT-MERGE'] }), pull(3)]],
+    false,
+    {
+      1: { checks: null, checkCount: null },
+      2: { checks: null, checkCount: null },
+    }
+  );
+  const report = await runLane('owner/repo', io);
+  expect(report.openCount).toBe(2);
+  expect(report.held).toEqual([2]);
+  expect(report.needsWorker.map((p) => p.number)).toEqual([1]);
+  expect(report.updated).toBe(3);
+  expect(actions).toHaveLength(1);
+});
+
+test('refresh before each write catches same-head metadata changes', async () => {
+  for (const change of [
+    { labels: ['do-not-merge'], labelCount: 1 },
+    { closingIssuesReferences: links([slo]) },
+    { body: 'Fixes #7' },
+  ]) {
+    for (const scenario of [
+      pull(1),
+      pull(1, { armed: false }),
+      pull(1, { mergeState: 'CLEAN' }),
+    ]) {
+      const { io, actions } = fakeGitHub([[scenario]], false, {}, [[slo]]);
+      const gh: Gh = (args) => {
+        const read = io.gh(args);
+        if (!args.includes('number=1')) return read;
+        return {
+          ok: true,
+          text: JSON.stringify([{ ...JSON.parse(read.text)[0], ...change }]),
+        };
+      };
+      const report = await runLane('owner/repo', { ...io, gh });
+      expect(report.errors.length).toBeGreaterThan(0);
+      expect(actions).toEqual([]);
+    }
+  }
+});
+
+test('only a definitive update refusal yields the next turn', async () => {
+  for (const refusal of ['rejected (HTTP 422)', 'connection lost']) {
+    const { io, actions } = fakeGitHub([[pull(1), pull(2)]]);
+    const gh: Gh = (args) =>
+      args.includes('expected_head_sha=head-1')
+        ? { ok: false, text: refusal }
+        : io.gh(args);
+    const result = await runLane('owner/repo', { ...io, gh });
+    expect(result.updated).toBe(refusal.includes('422') ? 2 : null);
+    expect(actions.length).toBe(refusal.includes('422') ? 1 : 0);
+  }
 });
