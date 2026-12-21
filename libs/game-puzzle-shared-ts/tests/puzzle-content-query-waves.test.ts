@@ -32,14 +32,45 @@ function createMockWaveCtx(
   return { ctx, getWaves: () => waves };
 }
 
-test('puzzleContentOwned reads documents, publications, drafts and revisions in one wave', async () => {
-  const tracker = createMockWaveCtx(() => []);
+test('puzzleContentOwned runs follow-up queries concurrently in 2 waves', async () => {
+  const tracker = createMockWaveCtx((q) => {
+    if (q.sql.includes('FROM puzzle_content_documents')) {
+      return [
+        {
+          id: 'doc-1',
+          working_draft_id: 'draft-1',
+          published_revision_id: 'rev-1',
+        },
+      ];
+    }
+    return [];
+  });
   await puzzleContentOwned.run(tracker.ctx, { gameId: 'game', afterId: '' });
-  expect(tracker.getWaves()).toBe(1);
+  expect(tracker.getWaves()).toBe(2);
 });
 
-test('puzzleContentAttemptsOwned reads attempts and details in one wave', async () => {
-  const tracker = createMockWaveCtx(() => []);
+test('puzzleContentAttemptsOwned runs detail queries concurrently in 2 waves', async () => {
+  const tracker = createMockWaveCtx((q) => {
+    if (q.sql.includes('FROM puzzle_content_attempts')) {
+      return [
+        {
+          id: 'att-1',
+          current_position_id: 'pos-1',
+          mode: 'ordinary',
+          source_id: 'rev-1',
+          pack_revision_id: 'pack-1',
+        },
+        {
+          id: 'att-2',
+          current_position_id: 'pos-2',
+          mode: 'playtest',
+          source_id: 'draft-1',
+          pack_revision_id: null,
+        },
+      ];
+    }
+    return [];
+  });
   await puzzleContentAttemptsOwned.run(tracker.ctx, {
     gameId: 'game',
     beforeOrder: Number.MAX_SAFE_INTEGER,
@@ -47,65 +78,11 @@ test('puzzleContentAttemptsOwned reads attempts and details in one wave', async 
     beforeId: '',
     unfinishedOnly: false,
   });
-  expect(tracker.getWaves()).toBe(1);
+  expect(tracker.getWaves()).toBe(2);
 });
 
 test('puzzleContentDocumentsById reads documents, publications, drafts and revisions in one wave', async () => {
   const tracker = createMockWaveCtx(() => []);
   await puzzleContentDocumentsById.run(tracker.ctx, { ids: ['doc-1'] });
   expect(tracker.getWaves()).toBe(1);
-});
-
-test('puzzleContentAttemptsOwned orders mixed activity_order, Date/string timestamps, and null ties descending', async () => {
-  const rows = [
-    { a_id: 'null-order', a_activity_order: null, a_updated_at: null },
-    {
-      a_id: 'tie-a',
-      a_activity_order: 2,
-      a_updated_at: new Date('2026-12-09T01:00:00.000Z'),
-    },
-    {
-      a_id: 'tie-b',
-      a_activity_order: '2',
-      a_updated_at: '2026-12-09T01:00:00.000Z',
-    },
-    {
-      a_id: 'newer-ts',
-      a_activity_order: 2,
-      a_updated_at: new Date('2026-12-09T02:00:00.000Z'),
-    },
-    { a_id: 'null-ts', a_activity_order: 2, a_updated_at: null },
-    { a_id: 'top', a_activity_order: 5n, a_updated_at: null },
-  ];
-  const tracker = createMockWaveCtx(() => rows);
-  const result = await puzzleContentAttemptsOwned.run(tracker.ctx, {
-    gameId: 'game',
-    beforeOrder: Number.MAX_SAFE_INTEGER,
-    beforeAt: '9999-12-31T23:59:59.999Z',
-    beforeId: '',
-    unfinishedOnly: false,
-  });
-  expect(result['puzzle_content_attempts']?.map((row) => row['id'])).toEqual([
-    'top',
-    'newer-ts',
-    'tie-b',
-    'tie-a',
-    'null-ts',
-    'null-order',
-  ]);
-});
-
-test('puzzleContentAttemptsOwned rethrows unexpected database errors', async () => {
-  const tracker = createMockWaveCtx(() => {
-    throw new Error('connection lost');
-  });
-  await expect(
-    puzzleContentAttemptsOwned.run(tracker.ctx, {
-      gameId: 'game',
-      beforeOrder: Number.MAX_SAFE_INTEGER,
-      beforeAt: '9999-12-31T23:59:59.999Z',
-      beforeId: '',
-      unfinishedOnly: false,
-    })
-  ).rejects.toThrow('connection lost');
 });

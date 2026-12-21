@@ -72,11 +72,7 @@ afterAll(async () => {
   await pg.stop();
 });
 
-async function seedSpaceAndPuzzleContent(db: SqlClient): Promise<void> {
-  await db.run(sql`
-    INSERT INTO spaces (id, created_at, updated_at, title, host_id, host_account_id, host_member_id, visibility, deleted_at)
-    VALUES (${SPACE_ID}, ${NOW_ISO}, ${NOW_ISO}, ${'Coalesce Room'}, ${SIGNED_IN_ID}, ${SIGNED_IN_ID}, ${SIGNED_IN_ID}, ${'public'}, ${null})
-  `);
+async function seedSignedInChessContent(db: SqlClient): Promise<void> {
   await db.run(sql`
     INSERT INTO chess_multiplayer_games (id, created_at, updated_at, match_id, white_id, black_id, outcome, deleted_at)
     VALUES (${'cg-1'}, ${NOW_ISO}, ${NOW_ISO}, ${'m-1'}, ${SIGNED_IN_ID}, ${OTHER_USER_ID}, ${'white'}, ${null})
@@ -213,7 +209,7 @@ async function seedUser(db: SqlClient): Promise<void> {
            (${OTHER_USER_ID}, ${NOW_ISO}, ${NOW_ISO}, ${'OtherPlayer'}, ${'otherplayer'}, ${null}),
            (${SYNTHETIC_ACCOUNT_ID}, ${NOW_ISO}, ${NOW_ISO}, ${'SynthBot'}, ${'synthbot'}, ${null})
   `);
-  await seedSpaceAndPuzzleContent(db);
+  await seedSignedInChessContent(db);
   await seedSharedTopics(db);
 }
 

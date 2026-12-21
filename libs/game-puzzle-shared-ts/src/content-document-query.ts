@@ -15,50 +15,156 @@ import {
 } from './content-tables';
 import { puzzleContentTopic } from './content-topic-map';
 
-type Row = Record<string, unknown>;
-
-const documentColumns = sql`d.id AS d_id,d.created_at AS d_created_at,d.updated_at AS d_updated_at,d.deleted_at AS d_deleted_at,d.owner_id AS d_owner_id,d.game_id AS d_game_id,d.kind AS d_kind,d.working_draft_id AS d_working_draft_id,d.published_revision_id AS d_published_revision_id,d.publication_count AS d_publication_count,d.status AS d_status`;
-
-const publicationColumns = sql`p.id AS p_id,p.created_at AS p_created_at,p.updated_at AS p_updated_at,p.deleted_at AS p_deleted_at,p.owner_id AS p_owner_id,p.game_id AS p_game_id,p.kind AS p_kind,p.published_revision_id AS p_published_revision_id,p.publication_count AS p_publication_count,p.status AS p_status,p.published_at AS p_published_at,p.synthetic_at AS p_synthetic_at`;
-
-export const draftColumns = sql`f.id AS f_id,f.created_at AS f_created_at,f.updated_at AS f_updated_at,f.deleted_at AS f_deleted_at,f.document_id AS f_document_id,f.owner_id AS f_owner_id,f.parent_id AS f_parent_id,f.title AS f_title,f.description AS f_description,f.difficulty AS f_difficulty,f.definition AS f_definition,f.conflicted AS f_conflicted,f.validation_status AS f_validation_status,f.validation_issues AS f_validation_issues,f.validation_solution AS f_validation_solution`;
-
-export const revisionColumns = sql`r.id AS r_id,r.created_at AS r_created_at,r.updated_at AS r_updated_at,r.deleted_at AS r_deleted_at,r.document_id AS r_document_id,r.owner_id AS r_owner_id,r.game_id AS r_game_id,r.kind AS r_kind,r.edition AS r_edition,r.title AS r_title,r.description AS r_description,r.difficulty AS r_difficulty,r.definition AS r_definition,r.rules_version AS r_rules_version`;
-
-export const CONTENT_DOCUMENT_PROJECTION = sql`${documentColumns},${publicationColumns},${draftColumns},${revisionColumns}`;
-
-export function extractPrefixedRows(
-  rows: readonly Row[],
-  prefix: string
-): Row[] {
-  const idKey = `${prefix}id`;
-  const len = prefix.length;
-  const out: Row[] = [];
-  for (const row of rows) {
-    if (typeof row[idKey] !== 'string') continue;
-    const item: Row = {};
-    for (const [key, value] of Object.entries(row)) {
-      if (key.startsWith(prefix)) item[key.slice(len)] = value;
-    }
-    out.push(item);
-  }
-  return out;
-}
-
-const sources = [
-  ['d_', puzzleContentDocuments.name],
-  ['p_', puzzleContentPublications.name],
-  ['f_', puzzleContentDrafts.name],
-  ['r_', puzzleContentRevisions.name],
+const DOCUMENT_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'deleted_at',
+  'owner_id',
+  'game_id',
+  'kind',
+  'working_draft_id',
+  'published_revision_id',
+  'publication_count',
+  'status',
 ] as const;
 
-export function splitDocumentContentRows(
-  rows: readonly Row[]
-): Record<string, Row[]> {
-  return Object.fromEntries(
-    sources.map(([prefix, table]) => [table, extractPrefixedRows(rows, prefix)])
-  );
-}
+const PUBLICATION_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'deleted_at',
+  'owner_id',
+  'game_id',
+  'kind',
+  'published_revision_id',
+  'publication_count',
+  'status',
+  'published_at',
+  'synthetic_at',
+] as const;
+
+const DRAFT_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'deleted_at',
+  'document_id',
+  'owner_id',
+  'parent_id',
+  'title',
+  'description',
+  'difficulty',
+  'definition',
+  'conflicted',
+  'validation_status',
+  'validation_issues',
+  'validation_solution',
+] as const;
+
+const REVISION_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'deleted_at',
+  'document_id',
+  'owner_id',
+  'game_id',
+  'kind',
+  'edition',
+  'title',
+  'description',
+  'difficulty',
+  'definition',
+  'rules_version',
+] as const;
+
+const documentColumns = sql`
+  documents.id AS documents_id,
+  documents.created_at AS documents_created_at,
+  documents.updated_at AS documents_updated_at,
+  documents.deleted_at AS documents_deleted_at,
+  documents.owner_id AS documents_owner_id,
+  documents.game_id AS documents_game_id,
+  documents.kind AS documents_kind,
+  documents.working_draft_id AS documents_working_draft_id,
+  documents.published_revision_id AS documents_published_revision_id,
+  documents.publication_count AS documents_publication_count,
+  documents.status AS documents_status
+`;
+
+const publicationColumns = sql`
+  publications.id AS publications_id,
+  publications.created_at AS publications_created_at,
+  publications.updated_at AS publications_updated_at,
+  publications.deleted_at AS publications_deleted_at,
+  publications.owner_id AS publications_owner_id,
+  publications.game_id AS publications_game_id,
+  publications.kind AS publications_kind,
+  publications.published_revision_id AS publications_published_revision_id,
+  publications.publication_count AS publications_publication_count,
+  publications.status AS publications_status,
+  publications.published_at AS publications_published_at,
+  publications.synthetic_at AS publications_synthetic_at
+`;
+
+const draftColumns = sql`
+  drafts.id AS drafts_id,
+  drafts.created_at AS drafts_created_at,
+  drafts.updated_at AS drafts_updated_at,
+  drafts.deleted_at AS drafts_deleted_at,
+  drafts.document_id AS drafts_document_id,
+  drafts.owner_id AS drafts_owner_id,
+  drafts.parent_id AS drafts_parent_id,
+  drafts.title AS drafts_title,
+  drafts.description AS drafts_description,
+  drafts.difficulty AS drafts_difficulty,
+  drafts.definition AS drafts_definition,
+  drafts.conflicted AS drafts_conflicted,
+  drafts.validation_status AS drafts_validation_status,
+  drafts.validation_issues AS drafts_validation_issues,
+  drafts.validation_solution AS drafts_validation_solution
+`;
+
+const revisionColumns = sql`
+  revisions.id AS revisions_id,
+  revisions.created_at AS revisions_created_at,
+  revisions.updated_at AS revisions_updated_at,
+  revisions.deleted_at AS revisions_deleted_at,
+  revisions.document_id AS revisions_document_id,
+  revisions.owner_id AS revisions_owner_id,
+  revisions.game_id AS revisions_game_id,
+  revisions.kind AS revisions_kind,
+  revisions.edition AS revisions_edition,
+  revisions.title AS revisions_title,
+  revisions.description AS revisions_description,
+  revisions.difficulty AS revisions_difficulty,
+  revisions.definition AS revisions_definition,
+  revisions.rules_version AS revisions_rules_version
+`;
+
+const sources = [
+  {
+    alias: 'documents',
+    table: puzzleContentDocuments.name,
+    columns: DOCUMENT_COLUMNS,
+  },
+  {
+    alias: 'publications',
+    table: puzzleContentPublications.name,
+    columns: PUBLICATION_COLUMNS,
+  },
+  {
+    alias: 'drafts',
+    table: puzzleContentDrafts.name,
+    columns: DRAFT_COLUMNS,
+  },
+  {
+    alias: 'revisions',
+    table: puzzleContentRevisions.name,
+    columns: REVISION_COLUMNS,
+  },
+] as const;
 
 export const puzzleContentDocumentsById = defineQuery({
   name: 'puzzleContentDocumentsById',
@@ -70,9 +176,49 @@ export const puzzleContentDocumentsById = defineQuery({
   async run(ctx, { ids }) {
     const actor = ctx.env.actorId;
     const requestedIds = contentIds(ids);
-    const rows = await ctx.db.query(
-      sql`WITH d AS (SELECT * FROM puzzle_content_documents WHERE owner_id=${actor} AND id IN (${requestedIds})),p AS (SELECT * FROM puzzle_content_publications WHERE id IN (${requestedIds})),f AS (SELECT * FROM puzzle_content_drafts WHERE owner_id=${actor} AND id IN (SELECT COALESCE(working_draft_id,${String(null)}) FROM d)),r AS (SELECT * FROM puzzle_content_revisions WHERE id IN (SELECT published_revision_id FROM d UNION SELECT published_revision_id FROM p)),m AS (SELECT id FROM d UNION SELECT id FROM p UNION SELECT id FROM f UNION SELECT id FROM r),mc AS (SELECT m.id,${CONTENT_DOCUMENT_PROJECTION} FROM m LEFT JOIN d ON d.id=m.id LEFT JOIN p ON p.id=m.id LEFT JOIN f ON f.id=m.id LEFT JOIN r ON r.id=m.id) SELECT * FROM mc ORDER BY id`
+    const rows = await ctx.db.query(sql`
+      WITH documents AS (
+        SELECT * FROM puzzle_content_documents WHERE owner_id = ${actor} AND id IN (${requestedIds})
+      ), publications AS (
+        SELECT * FROM puzzle_content_publications WHERE id IN (${requestedIds})
+      ), drafts AS (
+        SELECT * FROM puzzle_content_drafts WHERE owner_id = ${actor} AND id IN (
+          SELECT COALESCE(working_draft_id, ${String(null)}) FROM documents
+        )
+      ), revisions AS (
+        SELECT * FROM puzzle_content_revisions WHERE id IN (
+          SELECT published_revision_id FROM documents
+          UNION
+          SELECT published_revision_id FROM publications
+        )
+      ), matching_ids AS (
+        SELECT id FROM documents
+        UNION SELECT id FROM publications
+        UNION SELECT id FROM drafts
+        UNION SELECT id FROM revisions
+      ), matching_content AS (
+        SELECT matching_ids.id, ${documentColumns}, ${publicationColumns}, ${draftColumns}, ${revisionColumns}
+        FROM matching_ids
+        LEFT JOIN documents ON documents.id = matching_ids.id
+        LEFT JOIN publications ON publications.id = matching_ids.id
+        LEFT JOIN drafts ON drafts.id = matching_ids.id
+        LEFT JOIN revisions ON revisions.id = matching_ids.id
+      )
+      SELECT * FROM matching_content ORDER BY id
+    `);
+    return Object.fromEntries(
+      sources.map(({ alias, table, columns }) => [
+        table,
+        rows.flatMap((row) =>
+          typeof row[`${alias}_id`] === 'string'
+            ? [
+                Object.fromEntries(
+                  columns.map((column) => [column, row[`${alias}_${column}`]])
+                ),
+              ]
+            : []
+        ),
+      ])
     );
-    return splitDocumentContentRows(rows);
   },
 });
