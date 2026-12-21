@@ -576,7 +576,7 @@ jobs:
           version: 2026.9.13
           install_args: bun
           cache_key_prefix: mise-bun-v1
-          cache_save_post: true
+          cache_save: false
       - if: steps.order.outputs.superseded != 'true'
         name: Install frozen workspace dependencies
         run: bun install --frozen-lockfile --ignore-scripts
