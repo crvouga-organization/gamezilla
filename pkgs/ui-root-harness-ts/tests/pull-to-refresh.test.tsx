@@ -17,8 +17,10 @@ import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
 import { VirtualList } from '@pkgs/ui-root-client-ts/virtual-list';
 import { Directory, Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Profile } from '@pkgs/ui-semantic-client-ts/semantic-profile';
+import { Topics } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal } from 'solid-js';
 import { cssOf, mustQuery, renderUi } from './render';
 
 type PullOptions = {
@@ -391,6 +393,85 @@ test('Semantic Directory and Profile pull to refresh via ScreenRefreshProvider',
   pullDown(screen.getByTestId('profile-body'), 180);
   expect(ambient).toHaveBeenCalledTimes(2);
   prof.unmount();
+});
+
+function expectTabPanelOwnsPull(
+  body: Element,
+  entry: { readonly key: string; readonly label: string },
+  ambient: ReturnType<typeof mock>,
+  expectedCalls: number
+): void {
+  fireEvent.click(screen.getByRole('tab', { name: entry.label }));
+  const scroller = mustQuery('[data-component="ScreenBodyScrollView"]');
+  const panelItem = screen.getByTestId(`panel-${entry.key}`);
+
+  expect(body.className).not.toContain('pullRefreshHost');
+  expect(scroller.className).toContain('pullRefreshHost');
+  expect(scroller.parentElement?.getAttribute('style')).toContain(
+    '--ui-flush-edge-x: 16px'
+  );
+  expect(scroller.parentElement?.getAttribute('style')).toContain(
+    '--ui-flush-edge-b: 16px'
+  );
+
+  fireEvent.pointerDown(panelItem, touchPointer(160, 200));
+  fireEvent.pointerMove(panelItem, touchPointer(160, 380));
+  expect(scroller).toHaveAttribute('data-pull-refresh-phase', 'pulling');
+  expect(body).not.toHaveAttribute('data-pull-refresh-phase');
+  const indicator = mustQuery('[data-component="PullToRefreshIndicator"]');
+  expect(scroller.contains(indicator)).toBe(true);
+
+  fireEvent.pointerUp(panelItem, touchPointer(160, 380));
+  expect(ambient).toHaveBeenCalledTimes(expectedCalls);
+}
+
+test('Semantic Directory delegates pull-to-refresh and flush edge padding into each Topics tab panel', () => {
+  const ambient = mock(() => Promise.resolve());
+  const [tab, setTab] = createSignal<'active' | 'discover' | 'stopped'>(
+    'active'
+  );
+
+  renderUi(
+    () => (
+      <ScreenRefreshProvider value={ambient}>
+        <Directory route="spaces" trail={[{ name: 'Spaces' }]}>
+          <Topics
+            purpose="directory"
+            label="Spaces filter"
+            topics={[
+              { value: 'active', label: 'Active' },
+              { value: 'discover', label: 'Discover' },
+              { value: 'stopped', label: 'Stopped' },
+            ]}
+            current={tab()}
+            choose={setTab}
+          >
+            {(current) => (
+              <div data-testid={`panel-${current}`}>{`Panel ${current}`}</div>
+            )}
+          </Topics>
+        </Directory>
+      </ScreenRefreshProvider>
+    ),
+    { width: 414, height: 714 }
+  );
+
+  const body = mustQuery('[data-component="CollectionBody"]');
+  const tabs = screen.getByRole('tablist', { name: 'Spaces filter' });
+  expect(body.className).not.toContain('pullRefreshHost');
+
+  pullDown(tabs, 180);
+  expect(body).not.toHaveAttribute('data-pull-refresh-phase');
+  expect(ambient).not.toHaveBeenCalled();
+
+  const expectedTabs = [
+    { key: 'active', label: 'Active' },
+    { key: 'discover', label: 'Discover' },
+    { key: 'stopped', label: 'Stopped' },
+  ] as const;
+  for (const [index, entry] of expectedTabs.entries()) {
+    expectTabPanelOwnsPull(body, entry, ambient, index + 1);
+  }
 });
 
 test('Semantic Page and Activity respect purpose policy and explicit opt-outs', () => {
