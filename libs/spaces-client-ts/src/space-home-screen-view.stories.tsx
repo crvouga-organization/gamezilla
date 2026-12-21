@@ -1,4 +1,5 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { ResumeGame } from '@pkgs/game-ui-client-ts/return-to-game';
 import {
   expectSpaceBarActions,
@@ -9,7 +10,9 @@ import {
   spaceStoryViewpointOf,
 } from '@pkgs/space-ui-client-ts/testing/examples/space-story-viewpoint';
 import type { SpacePerson as SpaceShellPerson } from '@pkgs/space-ui-client-ts/visit';
+import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import type { ComponentProps } from 'solid-js';
+import { createSignal, onCleanup } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
@@ -291,4 +294,37 @@ export const WithReturnToGame: Story = {
       {home(args, context)}
     </SpaceOfferProvider>
   ),
+};
+
+export const FirstGuestVisits: Story = {
+  globals: HOST,
+  render: (args, context) => {
+    const timers = useTimers();
+    const [people, setPeople] = createSignal(HOST_ONLY);
+    const join = timers.setTimeout(() => setPeople(FULL_ROOM.slice(0, 2)), 600);
+    const leave = timers.setTimeout(() => setPeople(HOST_ONLY), 1200);
+    onCleanup(() => {
+      timers.clearTimeout(join);
+      timers.clearTimeout(leave);
+    });
+    return home(args, context, {
+      get people() {
+        return people();
+      },
+    });
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const invite = () => canvas.findByTestId(SPACE_HOME_INVITE_TEST_ID);
+    await expect(await invite()).toBeVisible();
+    const top = async () =>
+      (await canvas.findByText('Play now')).getBoundingClientRect().top;
+    const before = await top();
+    advanceStoryTime(canvasElement, 600);
+    await expect(await canvas.findByText(JORDAN.name)).toBeVisible();
+    await expect(await top()).toBe(before);
+    advanceStoryTime(canvasElement, 600);
+    await expect(await invite()).toBeVisible();
+    await expect(await top()).toBe(before);
+  },
 };
