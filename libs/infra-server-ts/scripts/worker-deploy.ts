@@ -277,8 +277,16 @@ async function writeRenderedWranglerConfig(
 export async function prepareWorkerConfig(
   appDir: string,
   resources: WorkerResources = {}
-): Promise<string> {
-  return writeRenderedWranglerConfig(appDir, resources);
+): Promise<{
+  readonly config: string;
+  readonly previousVersion: string | undefined;
+}> {
+  const env = activeEnvFile();
+  const [config, previousVersion] = await Promise.all([
+    writeRenderedWranglerConfig(appDir, resources),
+    currentVersionId(releasePorts(env.cloudflare.account_id), env.worker.name),
+  ]);
+  return { config, previousVersion };
 }
 
 function releasePorts(accountId: string): ReleasePorts {
@@ -414,10 +422,16 @@ export async function uploadPrebuilt(
 }
 
 export async function uploadAppWorker(
-  options: ReleaseOptions & { readonly manifest: string }
+  options: ReleaseOptions & {
+    readonly manifest: string;
+    readonly previousVersion?: string | undefined;
+  }
 ): Promise<Upload> {
   return withRequest(options, async (ports, request) => {
-    const previous = await currentVersionId(ports, request.workerName);
+    const previous =
+      'previousVersion' in options
+        ? options.previousVersion
+        : await currentVersionId(ports, request.workerName);
     if (!previous || options.handover)
       throw new Error('Worker handover requires a verified migration plan');
     const { materials } = buildEvidence(ROOT);

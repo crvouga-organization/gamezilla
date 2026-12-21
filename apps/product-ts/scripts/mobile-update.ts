@@ -1,12 +1,10 @@
 // @io-wall-ok filesystem environment process
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   chmodSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
-  rmSync,
   utimesSync,
   writeFileSync,
 } from 'node:fs';
@@ -16,12 +14,17 @@ import { version } from '@apps/product-client-ts/package.json';
 import { webOrigin } from '@libs/product-identity-shared-ts/brand-hosts';
 import { runAsync, runCapture } from '@libs/secrets-server-ts/subprocess';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import {
   artifactDigest,
   artifactManifest,
 } from '@pkgs/vite-workspace-resolver-server-ts/artifact-protection';
 import { assertDistBuiltFor } from './dist-commit';
+
+export type PreparedMobileUpdate = {
+  readonly commit: string;
+  readonly checksum: string;
+  readonly bytes: Buffer;
+};
 
 function stageArchive(bundle: string, commit: string, stage: string) {
   const files = assertDistBuiltFor(bundle, commit).filter(
@@ -47,18 +50,65 @@ function stageArchive(bundle: string, commit: string, stage: string) {
   return names;
 }
 
-function zipBundle(bundle: string, commit: string, archive: string) {
+async function zipBundle(bundle: string, commit: string, archive: string) {
   const stage = mkdtempSync(join(tmpdir(), 'mobile-update-'));
   try {
     const files = stageArchive(bundle, commit, stage);
-    execFileSync('zip', ['-q', '-X', resolve(archive), '-@'], {
+    const proc = Bun.spawn(['zip', '-q', '-X', resolve(archive), '-@'], {
       cwd: stage,
-      input: files.join('\n') + '\n',
+      stdin: new TextEncoder().encode(files.join('\n') + '\n'),
+      stdout: 'ignore',
+      stderr: 'pipe',
       env: { PATH: process.env['PATH'], TZ: 'UTC' },
     });
+    const [stderr, exitCode] = await Promise.all([
+      new Response(proc.stderr).text(),
+      proc.exited,
+    ]);
+    if (exitCode !== 0) {
+      throw new Error(`zip exited ${String(exitCode)}: ${stderr.trim()}`);
+    }
   } finally {
     removeTree(stage);
   }
+}
+
+export async function prepareMobileUpdate(
+  bundle: string,
+  commit: string
+): Promise<PreparedMobileUpdate> {
+  const outDir = mkdtempSync(join(tmpdir(), 'mobile-update-archive-'));
+  try {
+    const archive = join(outDir, 'bundle.zip');
+    await zipBundle(bundle, commit, archive);
+    const bytes = readFileSync(archive);
+    const checksum = createHash('sha256').update(bytes).digest('hex');
+    return { commit, checksum, bytes };
+  } finally {
+    removeTree(outDir);
+  }
+}
+
+export function installMobileUpdate(
+  prepared: PreparedMobileUpdate,
+  dist: string
+) {
+  mkdirSync(join(dist, 'assets'), { recursive: true });
+  mkdirSync(join(dist, 'mobile-update'), { recursive: true });
+  const name = 'mobile-' + prepared.checksum + '.zip';
+  writeFileSync(join(dist, 'assets', name), prepared.bytes);
+  const description = JSON.stringify({
+    version: version + '+' + prepared.commit,
+    url: webOrigin() + '/assets/' + name,
+    checksum: prepared.checksum,
+  });
+  const descriptor = 'mobile-update/' + version + '.json';
+  writeFileSync(join(dist, descriptor), description);
+  return {
+    commit: prepared.commit,
+    archive: { path: 'assets/' + name, sha256: prepared.checksum },
+    descriptor: { path: descriptor, sha256: artifactDigest(description) },
+  };
 }
 
 export async function packageMobileUpdate(
@@ -66,28 +116,7 @@ export async function packageMobileUpdate(
   dist: string,
   commit: string
 ) {
-  const directory = join(dist, 'mobile-update');
-  mkdirSync(directory, { recursive: true });
-  const archive = join(directory, 'bundle.zip');
-  rmSync(archive, { force: true });
-  zipBundle(bundle, commit, archive);
-  const checksum = createHash('sha256')
-    .update(readFileSync(archive))
-    .digest('hex');
-  const name = 'mobile-' + checksum + '.zip';
-  renameReplacing(archive, join(dist, 'assets', name));
-  const description = JSON.stringify({
-    version: version + '+' + commit,
-    url: webOrigin() + '/assets/' + name,
-    checksum,
-  });
-  const descriptor = 'mobile-update/' + version + '.json';
-  writeFileSync(join(dist, descriptor), description);
-  return {
-    commit,
-    archive: { path: 'assets/' + name, sha256: checksum },
-    descriptor: { path: descriptor, sha256: artifactDigest(description) },
-  };
+  return installMobileUpdate(await prepareMobileUpdate(bundle, commit), dist);
 }
 
 export async function buildMobileBundle(
