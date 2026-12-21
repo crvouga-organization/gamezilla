@@ -1,6 +1,8 @@
 {
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "src": {
       "dependsOn": [
@@ -9,6 +11,7 @@
         "@libs/how-to-play-client-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/async-root-client-ts#src",
+        "@pkgs/clock-client-ts#src",
         "@pkgs/game-ui-client-ts#src",
         "@pkgs/hearts-board-client-ts#src",
         "@pkgs/keyword-shared-ts#src",
