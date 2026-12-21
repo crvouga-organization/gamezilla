@@ -1,10 +1,12 @@
 import {
+  COMMIT_SHA,
   type CommitRelation,
   isRollbackMessage,
+  type LiveRelease,
   liveRelease,
   type RecordedDeployment,
 } from './promotion.ts';
-import { bool, type Guard, shape, text } from './wire-shape.ts';
+import { bool, type Guard, nonEmptyText, shape, text } from './wire-shape.ts';
 
 export type MainHead = {
   readonly sha: string;
@@ -18,15 +20,21 @@ export type ReleaseRun = {
   readonly rollback: boolean;
 };
 
+const commit: Guard<string> = (value): value is string =>
+  text(value) && COMMIT_SHA.test(value);
+
+const timestamp: Guard<string> = (value): value is string =>
+  text(value) && Number.isFinite(Date.parse(value));
+
 export const isMainHead: Guard<MainHead> = shape({
-  sha: text,
-  committedAt: text,
+  sha: commit,
+  committedAt: timestamp,
 });
 
 export const isReleaseRun: Guard<ReleaseRun> = shape({
-  headSha: text,
-  status: text,
-  createdAt: text,
+  headSha: commit,
+  status: nonEmptyText,
+  createdAt: timestamp,
   rollback: bool,
 });
 
@@ -108,10 +116,48 @@ function holdReason(observation: CatchUpObservation): string | undefined {
   );
 }
 
+function checkEvidence(
+  observation: Omit<CatchUpObservation, 'relation'>
+): CatchUpDecision | undefined {
+  if (
+    !Number.isFinite(observation.nowMs) ||
+    !isMainHead(observation.head) ||
+    !observation.runs.every(isReleaseRun)
+  )
+    return {
+      kind: 'refuse',
+      reason: 'invalid release clock, main commit or workflow run',
+    };
+  const latest = [...observation.deployments].sort(
+    (a, b) => Date.parse(b.created_on) - Date.parse(a.created_on)
+  )[0];
+  if (latest && latest.versions.length !== 1) {
+    if (observation.runs.some((run) => run.status !== 'completed'))
+      return {
+        kind: 'hold',
+        reason: 'traffic is split during an active Release',
+      };
+    return {
+      kind: 'refuse',
+      reason: 'production has an unresolved traffic split',
+    };
+  }
+  return undefined;
+}
+
 export function decideCatchUp(
   observation: CatchUpObservation
 ): CatchUpDecision {
-  const live = liveRelease(observation.deployments);
+  return (
+    checkEvidence(observation) ??
+    decideValidated(observation, liveRelease(observation.deployments))
+  );
+}
+
+function decideValidated(
+  observation: CatchUpObservation,
+  live: LiveRelease
+): CatchUpDecision {
   if (live.commit === undefined)
     return {
       kind: 'refuse',
@@ -128,6 +174,17 @@ export function decideCatchUp(
     };
   const held = holdReason(observation);
   if (held !== undefined) return { kind: 'hold', reason: held };
+  const attempts = observation.runs.filter(
+    (run) =>
+      run.headSha === observation.head.sha &&
+      !run.rollback &&
+      run.status === 'completed'
+  );
+  if (attempts.length >= 3)
+    return {
+      kind: 'refuse',
+      reason: `Release of ${observation.head.sha} did not converge after ${String(attempts.length)} attempts. Automatic catch-up is quarantined for this head.`,
+    };
   return { kind: 'dispatch', liveCommit: live.commit };
 }
 
@@ -160,20 +217,37 @@ export async function reconcileProduction(
       ? Promise.resolve(false)
       : ports.factoryPaused(),
   ]);
-  const liveCommit = liveRelease(deployments).commit;
+  const observation = {
+    deployments,
+    head,
+    runs,
+    nowMs: ports.nowMs,
+    factoryPaused,
+  };
+  const blocked = checkEvidence(observation);
+  if (blocked) return { head, decision: blocked };
+  const live = liveRelease(deployments);
+  const liveCommit = live.commit;
   const relation =
     liveCommit === undefined || liveCommit === head.sha
       ? undefined
       : await ports.relation(liveCommit, head.sha);
-  const decision = decideCatchUp({
-    deployments,
-    head,
-    relation,
-    runs,
-    nowMs: ports.nowMs,
-    factoryPaused,
-  });
-  if (decision.kind === 'dispatch') await ports.dispatchRelease();
+  const decision = decideValidated({ ...observation, relation }, live);
+  if (decision.kind === 'dispatch') {
+    const [target, paused] = await Promise.all([
+      ports.mainHead(),
+      ports.factoryPaused?.(),
+    ]);
+    if (paused || target.sha !== head.sha)
+      return {
+        head,
+        decision: {
+          kind: 'hold',
+          reason: 'factory paused or main changed during catch-up',
+        },
+      };
+    await ports.dispatchRelease();
+  }
   return { head, decision };
 }
 
