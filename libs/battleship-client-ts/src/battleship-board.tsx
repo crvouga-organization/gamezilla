@@ -1,6 +1,5 @@
 import { boardFor } from '@libs/battleship-shared-ts/battleship-board';
 import { parseFleet } from '@libs/battleship-shared-ts/battleship-fleet';
-import type { Shot } from '@libs/battleship-shared-ts/battleship-position';
 import {
   BATTLESHIP_PREFIX,
   decodeBattleshipPosition,
@@ -75,16 +74,15 @@ function BattleshipPreviewWaters(props: {
   readonly battle: Pick<GameBoardProps, 'position' | 'orientation' | 'testId'>;
 }): JSX.Element {
   const aids = useBoardAids();
-  const shots = createMemo(
-    () =>
-      playBattle(props.battle.position).shots[
-        otherSide(requireTwoPlayerSide(props.battle.orientation))
-      ]
-  );
+  const state = createMemo(() => playBattle(props.battle.position));
+  const attacker = () =>
+    otherSide(requireTwoPlayerSide(props.battle.orientation));
+  const shots = createMemo(() => state().shots[attacker()]);
   const cells = createMemo(() =>
     shotGridCells({
       shots: shots(),
-      mode: playBattle(props.battle.position).mode,
+      mode: state().mode,
+      drop: state().drops?.[attacker()],
       interactive: false,
       aiming: null,
     })
@@ -231,8 +229,8 @@ function createPlayTargeting(
   battle: () => PlayBattle,
   interactive: () => boolean
 ) {
-  const { round, spent, setSelected } = createRoundSelection(props, battle);
-  const tactics = createTactics(props, battle, interactive, spent);
+  const { round, powers, setSelected } = createRoundSelection(props, battle);
+  const tactics = createTactics(props, battle, interactive, powers);
   const salvo = createSalvoStaging(
     props,
     battle,
@@ -248,7 +246,7 @@ function createPlayTargeting(
   const patterns = createRoundAim({
     enabled: () =>
       hasPowers(battle().mode) && !salvo.active() && !tactics.armed(),
-    spent,
+    powers,
     sync: () => targetingKey(props, interactive()),
     reset: () => {
       lock.release();
@@ -290,20 +288,24 @@ type PlayTargeting = ReturnType<typeof createPlayTargeting>;
 
 function createOwnGrids(
   fleet: () => ReturnType<typeof parseFleet> | null,
-  incoming: () => readonly Shot[],
+  side: () => 'white' | 'black',
   animate: () => boolean,
   battle: () => PlayBattle
 ) {
+  const rival = () => otherSide(side());
+  const incoming = () => battle().shots[rival()];
+  const ownDrop = () => battle().drops?.[rival()];
   const own = useShotHistory(() => {
     const mine = fleet();
     return mine === null
       ? shotGridCells({
           mode: battle().mode,
+          drop: ownDrop(),
           shots: incoming(),
           interactive: false,
           aiming: null,
         })
-      : fleetGridCells(mine, incoming(), battle().mode);
+      : fleetGridCells(mine, incoming(), battle().mode, ownDrop());
   }, animate);
   const ownShips = createMemo(() => {
     const mine = fleet();
@@ -386,6 +388,7 @@ function createTargetGrids(
     shotGridCells({
       shots: outgoing(),
       mode: battle().mode,
+      drop: battle().drops?.[side()],
       cleared: clearedHaloForShots(outgoing(), battle().mode),
       interactive:
         (interactive() || targeting.queueable()) &&
@@ -416,13 +419,12 @@ function createPlayGrids(
       : parseFleet(props.setup, boardFor(battle().mode))
   );
   const viewer = () => (props.setup === null ? null : props.orientation);
-  const incoming = () => battle().shots[otherSide(side())];
   const labels = createMemo(() =>
     panelLabels(viewer(), props.orientation, props.seats)
   );
   const target = createTargetGrids(props, interactive, targeting, review);
   return {
-    ...createOwnGrids(fleet, incoming, target.playback, battle),
+    ...createOwnGrids(fleet, side, target.playback, battle),
     labels,
     ...target,
   };

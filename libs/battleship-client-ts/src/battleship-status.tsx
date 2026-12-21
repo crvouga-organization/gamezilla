@@ -22,7 +22,12 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { assessTargets } from './battleship-companion';
-import { shotSentence, sideName, turnSentence } from './battleship-copy';
+import {
+  powerName,
+  shotSentence,
+  sideName,
+  turnSentence,
+} from './battleship-copy';
 
 function ownTurn(again: boolean): string {
   return again ? t`Go again.` : t`Your turn.`;
@@ -34,6 +39,33 @@ function otherTurn(
   const name = nameOf(turn);
   if (name !== null) return t`${name} to fire.`;
   return turn === 'white' ? t`Blue to fire.` : t`Red to fire.`;
+}
+
+function pickupSuffix(
+  earned: Parameters<typeof powerName>[0] | undefined,
+  actor: string | null
+): string {
+  if (earned === undefined) return '';
+  const name = powerName(earned);
+  return actor === null
+    ? ` ${t`Collected ${name}!`}`
+    : ` ${t`${actor} collected ${name}.`}`;
+}
+
+function roundStatus(
+  shots: readonly Shot[],
+  actor: string | null,
+  collected: string,
+  next: string
+): string {
+  const { hits, total, sunk } = shotBreakdown(shots);
+  const result =
+    actor === null
+      ? t`You hit ${hits}/${total}`
+      : t`${actor} hit ${hits}/${total}`;
+  return sunk.length
+    ? `${t`${result} · ${sunk.length} sunk.`}${collected} ${next}`
+    : `${t`${result}.`}${collected} ${next}`;
 }
 
 export function statusText(
@@ -54,17 +86,10 @@ export function statusText(
     return `${fired} ${turnSentence({ turn, winner, viewer, nameOf: named })}`;
   const next =
     viewer === turn ? ownTurn(round.shooter === turn) : otherTurn(turn, nameOf);
-  if (round.round !== 'single') {
-    const { hits, total, sunk } = shotBreakdown(round.shots);
-    const result =
-      actor === null
-        ? t`You hit ${hits}/${total}`
-        : t`${actor} hit ${hits}/${total}`;
-    return sunk.length
-      ? t`${result} · ${sunk.length} sunk. ${next}`
-      : t`${result}. ${next}`;
-  }
-  return `${fired} ${next}`;
+  const collected = pickupSuffix(round.earned, actor);
+  if (round.round !== 'single')
+    return roundStatus(round.shots, actor, collected, next);
+  return `${fired}${collected} ${next}`;
 }
 
 function recapStats(side: BattleshipSide, shots: readonly Shot[]) {
