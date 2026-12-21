@@ -3,7 +3,10 @@ import {
   extendNumberlinkDrawing,
   startNumberlinkDrawing,
 } from '@libs/numberlink-shared-ts/numberlink-drawing';
-import { applyNumberlinkAction } from '@libs/numberlink-shared-ts/numberlink-state';
+import {
+  applyNumberlinkAction,
+  createNumberlinkPreview,
+} from '@libs/numberlink-shared-ts/numberlink-state';
 import type {
   Cell,
   NumberlinkDefinition,
@@ -131,4 +134,99 @@ test('a stroke sampled at opposite ends of a row fills every cell', () => {
   const start = { pairId: 'row-0', cells: [{ x: 0, y: 0 }] };
   const move = extendNumberlinkDrawing(BOARD, start, { x: 4, y: 0 });
   expect(move.drawing.cells).toEqual([0, 1, 2, 3, 4].map((x) => ({ x, y: 0 })));
+});
+
+test('preview preserves untouched paths, slices crossed paths, and clears empty strokes', () => {
+  const untouched = {
+    pairId: 'row-2',
+    cells: [0, 1, 2].map((x) => ({ x, y: 2 })),
+  };
+  const state: NumberlinkState = {
+    paths: [
+      { pairId: 'row-1', cells: [0, 1, 2, 3, 4].map((x) => ({ x, y: 1 })) },
+      untouched,
+    ],
+  };
+  const preview = createNumberlinkPreview(state, BOARD);
+  const open = preview({
+    pairId: 'row-0',
+    cells: [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+    ],
+  });
+  expect(open.paths[1]).toBe(untouched);
+  const cut = preview({
+    pairId: 'row-0',
+    cells: [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 2, y: 0 },
+      { x: 2, y: 1 },
+    ],
+  });
+  expect(cut.paths.find((path) => path.pairId === 'row-1')?.cells).toEqual([
+    { x: 0, y: 1 },
+    { x: 1, y: 1 },
+  ]);
+  expect(cut.paths.find((path) => path.pairId === 'row-2')).toBe(untouched);
+  const cleared = preview({ pairId: 'row-1', cells: [] });
+  expect(cleared.paths).toEqual([untouched]);
+});
+
+test('preview on a bridge board crosses perpendicular lanes and cuts shared cells', () => {
+  const bridged: NumberlinkDefinition = {
+    ...BOARD,
+    width: 3,
+    height: 3,
+    bridges: [{ x: 1, y: 1 }],
+    pairs: [
+      {
+        id: 'horiz',
+        label: '1',
+        color: 'red',
+        endpoints: [
+          { x: 0, y: 1 },
+          { x: 2, y: 1 },
+        ],
+      },
+      {
+        id: 'vert',
+        label: '2',
+        color: 'blue',
+        endpoints: [
+          { x: 1, y: 0 },
+          { x: 1, y: 2 },
+        ],
+      },
+    ],
+  };
+  const horizontal = {
+    pairId: 'horiz',
+    cells: [
+      { x: 0, y: 1 },
+      { x: 1, y: 1 },
+      { x: 2, y: 1 },
+    ],
+  };
+  const preview = createNumberlinkPreview({ paths: [horizontal] }, bridged);
+  const crossed = preview({
+    pairId: 'vert',
+    cells: [
+      { x: 1, y: 0 },
+      { x: 1, y: 1 },
+      { x: 1, y: 2 },
+    ],
+  });
+  expect(crossed.paths).toHaveLength(2);
+  const colliding = preview({
+    pairId: 'vert',
+    cells: [
+      { x: 1, y: 0 },
+      { x: 0, y: 0 },
+      { x: 0, y: 1 },
+    ],
+  });
+  expect(colliding.paths).toHaveLength(1);
+  expect(colliding.paths[0]?.pairId).toBe('vert');
 });
