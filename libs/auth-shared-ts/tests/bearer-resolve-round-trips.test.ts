@@ -405,3 +405,63 @@ test('ensureDeviceMutation skips UPDATE when fields are unchanged and last_seen_
     await db.disconnect();
   }
 });
+
+test('resolveAccountId warms the account cache and buildAppAuthContext upgrades it with population', async () => {
+  clearBearerAccountCache();
+  const db = await openSeededBearerDb();
+  try {
+    const counted = countingRoundTrips(db);
+    const time = { clock: { now: () => 1_000 }, createId: () => 'unused' };
+    const resolver = new BearerAuthResolver(counted.client, authServer, time);
+
+    expect(await resolver.resolveAccountId('token', DEVICE_ID)).toBe('account');
+    expect(counted.statements()).toBe(1);
+
+    const upgraded = await resolver.buildAppAuthContext('token', DEVICE_ID);
+    expect(upgraded).toMatchObject({
+      'auth/account-id': 'account',
+      'auth/telemetry-population': 'real',
+    });
+    expect(counted.statements()).toBe(2);
+
+    const cached = await resolver.buildAppAuthContext('token', DEVICE_ID);
+    expect(cached).toMatchObject({
+      'auth/account-id': 'account',
+      'auth/telemetry-population': 'real',
+    });
+    expect(counted.statements()).toBe(2);
+  } finally {
+    clearBearerAccountCache();
+    await db.disconnect();
+  }
+});
+
+test('external account with empty user_id invalidates external user cache and resolves to null', async () => {
+  clearBearerAccountCache();
+  const db = await openSeededBearerDb();
+  try {
+    await db.run(
+      sql`INSERT INTO auth_external_accounts (id, user_id, provider, external_id)
+          VALUES (${'orphan'}, ${''}, ${'idp'}, ${'external-orphan'})`
+    );
+    const orphanServer: AuthServerPort = {
+      ...authServer,
+      verifySessionToken: async () => ({
+        externalUserId: 'external-orphan',
+        accountId: null,
+        email: null,
+        expiresAt: null,
+        authenticatedAt: null,
+        synthetic: false,
+      }),
+    };
+    const resolver = new BearerAuthResolver(db, orphanServer, {
+      clock: { now: () => 1_000 },
+      createId: () => 'unused',
+    });
+    expect(await resolver.buildAppAuthContext('token', DEVICE_ID)).toBeNull();
+  } finally {
+    clearBearerAccountCache();
+    await db.disconnect();
+  }
+});

@@ -9,6 +9,7 @@ import {
   defaultGameCostContract,
   FORBIDDEN_GAME_PLUGIN_IMPORTS,
   GAME_COST_PROFILE,
+  type GameCostException,
   HIDDEN_INFORMATION_COST_EXCEPTIONS,
   hasHiddenGameState,
 } from '@libs/games-shared-ts/game-cost-contract';
@@ -268,6 +269,61 @@ describe('game cost contract: inherited zero-cost budgets', () => {
     const spoofed = syntheticPublicGame(firstException.gameId);
     expect(() => defaultGameCostContract(spoofed)).toThrow(
       'claims a hidden-state exception without private setup or hands'
+    );
+  });
+});
+
+describe('game cost contract: exception validation', () => {
+  test('hidden-state exception metadata, budget, duplicate, and stale checks reject invalid entries', () => {
+    const hiddenGame = GAME_DEFINITIONS.find(hasHiddenGameState);
+    expect(hiddenGame).toBeDefined();
+    if (hiddenGame === undefined) return;
+    const valid: GameCostException = {
+      gameId: hiddenGame.id,
+      reason: 'Private state persistence pending sealing migration.',
+      owner: 'game-platform',
+      budget: {
+        ...GAME_COST_PROFILE,
+        liveMultiplayerMoveMaxPlanetScaleQueries: 2,
+      },
+      reviewBy: '2026-09-30',
+    };
+
+    expect(() =>
+      defaultGameCostContract(hiddenGame, [{ ...valid, reason: 'too short' }])
+    ).toThrow('must state a concrete reason');
+    expect(() =>
+      defaultGameCostContract(hiddenGame, [{ ...valid, owner: '   ' }])
+    ).toThrow('must name an owner');
+    expect(() =>
+      defaultGameCostContract(hiddenGame, [
+        { ...valid, reviewBy: '2026/09/30' },
+      ])
+    ).toThrow('must set reviewBy as YYYY-MM-DD');
+    expect(() =>
+      defaultGameCostContract(hiddenGame, [
+        {
+          ...valid,
+          budget: { ...valid.budget, localMoveMaxWorkerInvocations: 1 },
+        },
+      ])
+    ).toThrow('must keep zero local-move cost');
+    expect(() =>
+      defaultGameCostContract(hiddenGame, [
+        {
+          ...valid,
+          budget: {
+            ...valid.budget,
+            liveMultiplayerMoveMaxPlanetScaleQueries: 0,
+          },
+        },
+      ])
+    ).toThrow('liveMultiplayerMoveMaxPlanetScaleQueries must be 1..2');
+    expect(() =>
+      assertCompleteCostExceptions([hiddenGame], [valid, valid])
+    ).toThrow('duplicate gameId in HIDDEN_INFORMATION_COST_EXCEPTIONS');
+    expect(() => assertCompleteCostExceptions([], [valid])).toThrow(
+      `stale hidden-state exception for unregistered game "${hiddenGame.id}"`
     );
   });
 });

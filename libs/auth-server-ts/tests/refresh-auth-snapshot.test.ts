@@ -342,4 +342,41 @@ describe('AuthSnapshotRefresher device write throttling', () => {
     await refresher.refresh({ ...REFRESH_INPUTS, now: () => nowMs });
     expect(deviceUpdates).toHaveLength(1);
   });
+
+  test('updates auth_devices when attributes change or first_seen_at/last_seen_at are missing', async () => {
+    let nowMs = Date.UTC(2026, 0, 1, 0, 0, 0);
+    const { client, deviceUpdates } = countingDeviceSqlClient(sqlClient);
+    const refresher = new AuthSnapshotRefresher(client, AUTH_SERVER);
+    await refresher.refresh({ ...REFRESH_INPUTS, now: () => nowMs });
+
+    nowMs += 10_000;
+    await refresher.refresh({
+      ...REFRESH_INPUTS,
+      deviceAttributes: { ...DEVICE_ATTRS, app_version: '2.0.0' },
+      now: () => nowMs,
+    });
+    expect(deviceUpdates).toHaveLength(1);
+
+    await sqlClient.run(
+      sql`UPDATE auth_devices SET first_seen_at = ${null} WHERE id = ${DEVICE_ID}`
+    );
+    nowMs += 10_000;
+    await refresher.refresh({
+      ...REFRESH_INPUTS,
+      deviceAttributes: { ...DEVICE_ATTRS, app_version: '2.0.0' },
+      now: () => nowMs,
+    });
+    expect(deviceUpdates).toHaveLength(2);
+
+    await sqlClient.run(
+      sql`UPDATE auth_devices SET last_seen_at = ${null} WHERE id = ${DEVICE_ID}`
+    );
+    nowMs += 10_000;
+    await refresher.refresh({
+      ...REFRESH_INPUTS,
+      deviceAttributes: { ...DEVICE_ATTRS, app_version: '2.0.0' },
+      now: () => nowMs,
+    });
+    expect(deviceUpdates).toHaveLength(3);
+  });
 });

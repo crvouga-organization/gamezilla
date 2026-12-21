@@ -17,8 +17,10 @@ import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identit
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import {
   createTurnGames,
+  type GamePositionRules,
   type GameRules,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 
 const accepted: MatchRoomGame = {
   id: 'accepted-match',
@@ -112,7 +114,7 @@ test('identity erasure refreshes a finished room without reopening the game', as
   );
 });
 
-test('compact PGN delta encoding and MatchMoveApplied reduce reconstruct exact PGN across formats', async () => {
+test('compact PGN delta encoding and application reconstruct exact PGN across formats', () => {
   expect(computePgnDelta('', '1. e4')).toBe('1. e4');
   expect(computePgnDelta('1. e4', '1. e4 e5')).toBe('e5');
   expect(applyPgnDelta('1. e4', 'e5')).toBe('1. e4 e5');
@@ -132,7 +134,40 @@ test('compact PGN delta encoding and MatchMoveApplied reduce reconstruct exact P
   const replaced = encodePgnDelta('abc', 'xyz');
   expect(replaced).toEqual({ pgnDelta: 'xyz', pgnMode: 'replace' });
   expect(applyPgnDelta('abc', replaced.pgnDelta, replaced.pgnMode)).toBe('xyz');
+  expect(applyPgnDelta(' *', '1. e4 *', 'trim-star')).toBe('1. e4 *');
+  expect(applyPgnDelta('1. e4 *', '', 'trim-star')).toBe('1. e4');
+  expect(applyPgnDelta('', '1. e4')).toBe('1. e4');
+  expect(applyPgnDelta('1. e4', '')).toBe('1. e4');
+});
 
+test('MatchMoveApplied ignores missing, mismatched, and unknown events', async () => {
+  const initial = (await deliver({}, { ...accepted, revision: 0, pgn: '' }))
+    .state;
+  const moveDelta = {
+    id: accepted.id,
+    revision: 1,
+    fen: 'pos-1',
+    pgnDelta: '1. e4',
+    turn: 'bob',
+    outcome: 'ongoing' as const,
+    reason: null,
+  };
+  expect(matchRoomModule.reduce({}, MatchMoveApplied(moveDelta))).toEqual({});
+  expect(
+    matchRoomModule.reduce(
+      initial,
+      MatchMoveApplied({ ...moveDelta, id: 'other-match' })
+    )
+  ).toBe(initial);
+  expect(
+    matchRoomModule.reduce(
+      initial,
+      SubmitMatchMove({ gameId: accepted.id, revision: 0, uci: 'e2e4' })
+    )
+  ).toBe(initial);
+});
+
+test('MatchMoveApplied reduce updates state and optional fields while resisting stale snapshots', async () => {
   const initial = (await deliver({}, { ...accepted, revision: 0, pgn: '' }))
     .state;
   const afterOne = matchRoomModule.reduce(
@@ -146,6 +181,11 @@ test('compact PGN delta encoding and MatchMoveApplied reduce reconstruct exact P
       outcome: 'ongoing',
       reason: null,
       white_ms: 299_000,
+      red_ms: 100_000,
+      blue_ms: 100_000,
+      clock_at_ms: 500,
+      draw_offer_by: 'alice',
+      draw_votes: 'white',
     })
   );
   const afterTwo = matchRoomModule.reduce(
@@ -168,6 +208,11 @@ test('compact PGN delta encoding and MatchMoveApplied reduce reconstruct exact P
     turn: 'alice',
     white_ms: 299_000,
     black_ms: 298_000,
+    red_ms: 100_000,
+    blue_ms: 100_000,
+    clock_at_ms: 500,
+    draw_offer_by: 'alice',
+    draw_votes: 'white',
   });
   const stale = await deliver(afterTwo, { ...accepted, revision: 1 });
   expect(matchRoomGame(stale.state)?.revision).toBe(2);
@@ -198,10 +243,60 @@ const HAND_TURN_RULES: GameRules = {
   },
 };
 
-test('isDoAuthoritativeTurnGame excludes setup and hidden-hand games while admitting open turn games', async () => {
+const SETUP_TURN_RULES: GameRules = {
+  ...OPEN_TURN_RULES,
+  id: 'setup-turn',
+  recognizes: (fen) => fen.startsWith('setup:'),
+  initial: () => 'setup:0',
+  setup: {
+    accept: (value) => value,
+    random: () => 'ok',
+    resolve: (_position, proposal) => proposal,
+  },
+};
+
+const SIM_POSITION_RULES: GamePositionRules = {
+  id: 'sim-game',
+  recognizes: (fen) => fen.startsWith('sim:'),
+  initial: () => 'sim:0',
+};
+
+const STUB_SIMULATION = defineSimulation<number, number>(
+  {
+    initialize: () => 0,
+    step: (state) => state,
+    parseInput: (value) => (typeof value === 'number' ? value : null),
+    result: () => null,
+  },
+  {
+    encode: (state) => String(state),
+    decode: (encoded) => Number(encoded),
+  },
+  {
+    tickRate: 30,
+    snapshotRate: 15,
+    maxCatchUpTicks: 4,
+    maxQueuedInputs: 16,
+    maxInputLeadTicks: 4,
+  },
+  {
+    presentation: {
+      interpolate: (_previous, current) => current,
+      settle: (_state, _shown, corrected) => corrected,
+    },
+  }
+);
+
+test('isDoAuthoritativeTurnGame excludes setup, simulation, non-turn, and hidden-hand games while admitting open turn games', () => {
   const rules = createTurnGames([
     { rules: OPEN_TURN_RULES, capabilities: {} },
     { rules: HAND_TURN_RULES, capabilities: {} },
+    { rules: SETUP_TURN_RULES, capabilities: {} },
+    {
+      rules: SIM_POSITION_RULES,
+      simulation: STUB_SIMULATION,
+      capabilities: {},
+    },
   ]);
   expect(
     isDoAuthoritativeTurnGame({ fen: 'open:0', setup_ready: null }, rules)
@@ -212,7 +307,21 @@ test('isDoAuthoritativeTurnGame excludes setup and hidden-hand games while admit
   expect(
     isDoAuthoritativeTurnGame({ fen: 'hand:0', setup_ready: null }, rules)
   ).toBe(false);
+  expect(
+    isDoAuthoritativeTurnGame({ fen: 'setup:0', setup_ready: null }, rules)
+  ).toBe(false);
+  expect(
+    isDoAuthoritativeTurnGame({ fen: 'sim:0', setup_ready: null }, rules)
+  ).toBe(false);
+  expect(
+    isDoAuthoritativeTurnGame(
+      { fen: 'open:0', setup_ready: null },
+      { ...rules, turnsForPosition: () => undefined }
+    )
+  ).toBe(false);
+});
 
+test('SubmitMatchMove validates the active turn in matchRoomModule.decide', async () => {
   const initial = (await deliver({}, accepted)).state;
   const okClient = await matchRoomModule.decide(
     initial,

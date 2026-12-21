@@ -1,9 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
+import { registerAccountDeletionConsumers } from '@libs/auth-shared-ts/account-deletion-consumers';
 import { accountMutationEnv } from '@libs/auth-shared-ts/account-mutation-env';
 import {
   AUTH_PRIVACY,
   AUTH_REVOCATION_EVENT_TYPE,
   AUTH_REVOCATION_TOPIC,
+  bearerAccountCache,
+  deletedIdentity,
   isAuthRevocationEvent,
   publishAuthRevocation,
   registerAuthRevocationPublisher,
@@ -23,6 +26,9 @@ import { syntheticPopulationUsers } from '@libs/synthetic-population-shared-ts/t
 import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
+import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
+import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
@@ -263,6 +269,182 @@ test('invalidation during an in-flight lookup prevents stale repopulation and pu
     invalidateBearerAccountCache(ACCOUNT_ID);
     await resolve();
     expect(delayed.count()).toBe(4);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('registerAccountDeletionConsumers deletes external identity and invalidates bearer cache', async () => {
+  const db = await openSeededDb();
+  try {
+    const ports = createHarnessAdapters({ seed: 4, startMs: 40_000 });
+    const time = { clock: ports.clock, createId: ports.createId };
+    const deleted: string[] = [];
+    const port: AuthServerPort = {
+      ...authServer,
+      erasableTables: ['custom_auth_sessions'],
+      deleteUser: async (externalId) => {
+        deleted.push(externalId);
+      },
+    };
+    const resolver = new BearerAuthResolver(db, port, time);
+    expect(await resolver.buildAppAuthContext('tok', DEVICE_ID)).toMatchObject({
+      'auth/account-id': ACCOUNT_ID,
+    });
+
+    await db.run(
+      sql`UPDATE auth_users SET deleted_at = ${'2026-01-01T00:00:00.000Z'} WHERE id = ${ACCOUNT_ID}`
+    );
+
+    const registry = new OutboxConsumerRegistry();
+    registerAccountDeletionConsumers(registry, port);
+    const plainRegistry = new OutboxConsumerRegistry();
+    registerAccountDeletionConsumers(plainRegistry, authServer);
+
+    const env = {
+      ...accountMutationEnv(ACCOUNT_ID, ports),
+      deviceId: DEVICE_ID,
+    };
+    await new Outbox({ tx: db, env }).send({
+      id: ports.createId(),
+      message: deletedIdentity({ externalId: 'ext-alice' }),
+    });
+    await drainOutbox({
+      db,
+      clock: ports.clock,
+      createId: ports.createId,
+      registry,
+    });
+
+    expect(deleted).toEqual(['ext-alice']);
+    expect(await resolver.buildAppAuthContext('tok', DEVICE_ID)).toBeNull();
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('GET requests reuse bearer cache while non-POST mutations perform authoritative DB checks', async () => {
+  const db = await openSeededDb();
+  try {
+    const ports = createHarnessAdapters({ seed: 5, startMs: 50_000 });
+    const time = { clock: ports.clock, createId: ports.createId };
+    const counted = countingClient(db);
+    const sessionAuth = new SessionAuth(authServer, time);
+    const headers = {
+      Authorization: 'Bearer tok',
+      [ANON_ID_HEADER]: DEVICE_ID,
+    };
+
+    const get1 = await sessionAuth.resolveAuthContext(
+      counted.client,
+      new Request('http://api.test/api/queries', { method: 'GET', headers })
+    );
+    expect(get1).toMatchObject({ 'auth/account-id': ACCOUNT_ID });
+    expect(counted.statements()).toBe(1);
+
+    const get2 = await sessionAuth.resolveAuthContext(
+      counted.client,
+      new Request('http://api.test/api/queries', { method: 'GET', headers })
+    );
+    expect(get2).toMatchObject({ 'auth/account-id': ACCOUNT_ID });
+    expect(counted.statements()).toBe(1);
+
+    await db.run(
+      sql`UPDATE auth_users SET deleted_at = ${'2026-01-01T00:00:00.000Z'} WHERE id = ${ACCOUNT_ID}`
+    );
+
+    const del = await sessionAuth.resolveAuthContext(
+      counted.client,
+      new Request('http://api.test/api/items/1', { method: 'DELETE', headers })
+    );
+    expect(del).toEqual({});
+    expect(counted.statements()).toBe(3);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('bearer cache guards empty IDs, evicts local external users, and validates revocation events', async () => {
+  const db = await openSeededDb();
+  try {
+    const now = () => 1_000;
+    expect(isAuthRevocationEvent(null)).toBe(false);
+    expect(isAuthRevocationEvent('invalid')).toBe(false);
+    expect(
+      await publishAuthRevocation({ accountId: '', reason: 'signed_out' })
+    ).toBe(false);
+
+    invalidateBearerAccountCache('');
+    invalidateBearerExternalUserCache('');
+
+    const binding = bearerAccountCache.bindingFor(
+      db,
+      'idp',
+      'ext-alice',
+      'alice@example.test'
+    );
+    const entry = {
+      accountId: ACCOUNT_ID,
+      externalUserId: 'ext-alice',
+      populationAddress: false,
+      readSeq: bearerAccountCache.currentSeq(),
+    };
+    bearerAccountCache.write(binding.cache, binding.key, entry, now);
+    bearerAccountCache.write(
+      binding.cache,
+      binding.key,
+      { ...entry, populationAddress: true },
+      now
+    );
+    expect(
+      bearerAccountCache.read(binding.cache, binding.key, now)
+    ).not.toBeNull();
+
+    invalidateBearerExternalUserCache('ext-alice', db);
+    expect(binding.cache.has(binding.key)).toBe(false);
+
+    const seqBeforeClear = bearerAccountCache.currentSeq();
+    bearerAccountCache.write(
+      binding.cache,
+      binding.key,
+      { ...entry, readSeq: seqBeforeClear },
+      now
+    );
+    clearBearerAccountCache();
+    expect(bearerAccountCache.read(binding.cache, binding.key, now)).toBeNull();
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('bearer cache enforces entry and invalidation capacity bounds', async () => {
+  const db = await openSeededDb();
+  try {
+    const now = () => 1_000;
+    const binding = bearerAccountCache.bindingFor(db, 'idp', 'ext-0', null);
+    const freshSeq = bearerAccountCache.currentSeq();
+    for (let i = 0; i <= 2_048; i++) {
+      bearerAccountCache.write(
+        binding.cache,
+        `idp\0ext-${i}\0`,
+        {
+          accountId: `acct-${i}`,
+          externalUserId: `ext-${i}`,
+          populationAddress: false,
+          readSeq: freshSeq,
+        },
+        now
+      );
+    }
+    expect(binding.cache.size).toBe(2_048);
+    expect(binding.cache.has('idp\0ext-0\0')).toBe(false);
+
+    for (let i = 0; i <= 2_048; i++) {
+      invalidateBearerAccountCache(`evict-${i}`);
+    }
+    expect(
+      bearerAccountCache.read(binding.cache, 'idp\0ext-2048\0', now)
+    ).toBeNull();
   } finally {
     await db.disconnect();
   }

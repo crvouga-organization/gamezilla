@@ -123,6 +123,14 @@ const EXCEPTIONS_BY_GAME_ID: ReadonlyMap<string, GameCostException> = new Map(
   HIDDEN_INFORMATION_COST_EXCEPTIONS.map((entry) => [entry.gameId, entry])
 );
 
+function indexExceptions(
+  exceptions: readonly GameCostException[]
+): ReadonlyMap<string, GameCostException> {
+  if (exceptions === HIDDEN_INFORMATION_COST_EXCEPTIONS)
+    return EXCEPTIONS_BY_GAME_ID;
+  return new Map(exceptions.map((entry) => [entry.gameId, entry]));
+}
+
 export function hasHiddenGameState(plugin: AnyGameRegistration): boolean {
   if (!isGameRegistration(plugin)) return false;
   const rules = plugin.registration.rules;
@@ -169,9 +177,10 @@ function assertExceptionBudget(exception: GameCostException): void {
 }
 
 export function defaultGameCostContract(
-  plugin: AnyGameRegistration
+  plugin: AnyGameRegistration,
+  exceptions: readonly GameCostException[] = HIDDEN_INFORMATION_COST_EXCEPTIONS
 ): GameCostProfile {
-  const exception = EXCEPTIONS_BY_GAME_ID.get(plugin.id);
+  const exception = indexExceptions(exceptions).get(plugin.id);
   if (exception === undefined) {
     return {
       gameId: plugin.id,
@@ -195,20 +204,25 @@ export function defaultGameCostContract(
 }
 
 export function assertGameCostContracts(
-  definitions: readonly AnyGameRegistration[]
+  definitions: readonly AnyGameRegistration[],
+  exceptions: readonly GameCostException[] = HIDDEN_INFORMATION_COST_EXCEPTIONS
 ): readonly GameCostProfile[] {
-  return definitions.map(defaultGameCostContract);
+  return definitions.map((plugin) =>
+    defaultGameCostContract(plugin, exceptions)
+  );
 }
 
 export function assertCompleteCostExceptions(
-  definitions: readonly AnyGameRegistration[]
+  definitions: readonly AnyGameRegistration[],
+  exceptions: readonly GameCostException[] = HIDDEN_INFORMATION_COST_EXCEPTIONS
 ): void {
-  if (EXCEPTIONS_BY_GAME_ID.size !== HIDDEN_INFORMATION_COST_EXCEPTIONS.length)
+  const byGameId = indexExceptions(exceptions);
+  if (byGameId.size !== exceptions.length)
     throw new Error(
       'game cost contract: duplicate gameId in HIDDEN_INFORMATION_COST_EXCEPTIONS'
     );
   const registered = new Set(definitions.map((plugin) => plugin.id));
-  for (const exception of HIDDEN_INFORMATION_COST_EXCEPTIONS) {
+  for (const exception of exceptions) {
     if (!registered.has(exception.gameId))
       throw new Error(
         `game cost contract: stale hidden-state exception for unregistered game "${exception.gameId}"`
