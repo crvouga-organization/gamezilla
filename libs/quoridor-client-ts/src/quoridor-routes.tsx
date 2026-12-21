@@ -27,6 +27,7 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
+import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { quoridorBoardCells, quoridorBoundary } from './quoridor-board-cells';
 import type {
@@ -70,6 +71,7 @@ export function createRoutes(
 }
 
 export function RouteControls(props: {
+  review?: JSX.Element;
   board: BoardViewProps;
   routes: ReturnType<typeof createRoutes>;
   selected: boolean;
@@ -108,6 +110,7 @@ export function RouteControls(props: {
             )}
           </For>
         </Show>
+        {props.review}
         <Show when={canUndo()}>
           <Action
             scope="item"

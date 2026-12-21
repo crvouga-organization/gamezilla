@@ -9,7 +9,10 @@ test('journey diagnostics report Battleship counts without exposing fleet cells'
     html: '<button data-testid="multiplayer-board-own-c3" data-tone="occupied" aria-label="C3: your carrier">■</button><div data-private="fleet:carrier@c3h"></div>',
     visible: ['multiplayer-board'],
     captions: { 'multiplayer-board-own-grid': 'Your fleet' },
-    texts: { 'multiplayer-board-status': 'You sank the whole fleet. You win.' },
+    texts: {
+      'multiplayer-board-view-own': 'Your fleet',
+      'multiplayer-board-status': 'You sank the whole fleet. You win.',
+    },
   });
   const failure = await battleshipFleetsSeenBeyondShots({
     act: async (_name, action) => action(ui),
@@ -36,7 +39,7 @@ test('journey diagnostics distinguish an unavailable snapshot from an absent fle
     html: null,
     visible: ['multiplayer-board'],
     captions: {},
-    texts: {},
+    texts: { 'multiplayer-board-view-own': 'Your fleet' },
   });
   const message = String(
     await battleshipFleetsSeenBeyondShots({

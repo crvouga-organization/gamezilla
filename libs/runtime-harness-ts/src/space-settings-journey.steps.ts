@@ -8,6 +8,16 @@ const { When, Then } = stepsFor<JourneyWorld>();
 const tab = (section: 'general' | 'people'): string =>
   `${Handles.spaceManagementTabs}-${section}`;
 
+function copySpaceLink(w: JourneyWorld) {
+  return w.journey.act('showPeopleSharing', async (ui) => {
+    await tap(ui, Handles.spaceCopyLink);
+    await ui.get('toast').expect.text('Link copied', {
+      timeoutMs: JOURNEY_WAIT_MS,
+      exact: false,
+    });
+  });
+}
+
 When(
   'Alice shares the space link from the list of people in her space',
   async (w) => {
@@ -17,13 +27,7 @@ When(
       await expectVisible(ui, Handles.spaceCopyLink);
     });
     const space = await w.journey.spaceLink();
-    await w.journey.act('showPeopleSharing', async (ui) => {
-      await tap(ui, Handles.spaceCopyLink);
-      await ui.get('toast').expect.text('Link copied', {
-        timeoutMs: JOURNEY_WAIT_MS,
-        exact: false,
-      });
-    });
+    await copySpaceLink(w);
     if ((await w.journey.copiedSpaceLink()) !== space)
       throw new Error('Alice copied a different space');
   }
@@ -59,11 +63,9 @@ Then(
       await expectVisible(ui, Handles.spaceRemoveSuccess);
       await tap(ui, Handles.spaceMutationDismiss);
       await ui.get(remove).expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
-      await tap(ui, Handles.spaceCopyLink);
-      await ui.get('toast').expect.text('Link copied', {
-        timeoutMs: JOURNEY_WAIT_MS,
-        exact: false,
-      });
+    });
+    await copySpaceLink(w);
+    await w.journey.act('renameSpace', async (ui) => {
       await tap(ui, tab('general'));
       await tap(ui, Handles.spaceRename);
       await expectVisible(ui, Handles.spaceRenameInput);

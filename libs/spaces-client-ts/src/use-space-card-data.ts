@@ -10,7 +10,6 @@ import { useIsSpaceOpenLocally } from './use-open-space-session-ids';
 import { useSpaceAccess } from './use-space-can';
 import { SpaceField } from './use-space-column';
 import { useSpaceIdentity } from './use-space-display-title';
-import { useSpaceHostUsername } from './use-space-host-username';
 import { useSpacePeople, useSpacePerson } from './use-space-people';
 
 export type SpaceCardRead = SpaceCardData & {
@@ -73,11 +72,10 @@ function useSpaceCardCapabilities(
 export function useSpaceCardData(
   spaceId: Accessor<string>
 ): Accessor<SpaceCardRead> {
-  const { title, host, space } = useSpaceIdentity(spaceId);
+  const { title, host, space, hostRow } = useSpaceIdentity(spaceId);
   const stoppedAt = space.column(SpaceField.stoppedAt);
   const createdAt = space.column(SpaceField.createdAt);
-  const hostPerson = useSpacePerson(() => host()?.profileId ?? null);
-  const hostUsername = useSpaceHostUsername(spaceId);
+  const hostPerson = useSpacePerson(() => host()?.profileId ?? null, hostRow);
   const isOpen = useIsSpaceOpenLocally(spaceId);
   const { presence, can } = useSpaceAccess(spaceId);
   const people = useSpaceCardPeople(
@@ -98,7 +96,7 @@ export function useSpaceCardData(
       spaceId: spaceId(),
       title: title(),
       host: hostPerson(),
-      hostUsername: storedText(hostUsername.username()),
+      hostUsername: storedText(hostRow.row()?.username),
       badge: stopped ? 'none' : isOpen() ? 'current' : 'live',
       active: currentPresence.status === 'active',
       hostedByViewer,
@@ -112,7 +110,6 @@ export function useSpaceCardData(
       stopped,
       loading:
         space.isLoading() ||
-        hostUsername.isLoading() ||
         (host() !== null && hostPerson() === null) ||
         people.isLoading(),
     };

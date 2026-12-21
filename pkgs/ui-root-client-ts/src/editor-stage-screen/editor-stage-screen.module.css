@@ -25,7 +25,6 @@
   border-bottom: 1px solid var(--ui-color-border);
 }
 .heading {
-  container: editor-heading / inline-size;
   display: grid;
   flex: 1 1 auto;
   gap: var(--ui-space-1);
@@ -46,7 +45,11 @@
 }
 
 .status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-1);
   min-width: 0;
+  min-block-size: 2lh;
   color: var(--ui-color-text-secondary);
   & > span:last-child:not(:only-child) {
     display: inline-block;
@@ -68,6 +71,20 @@
   .status {
     min-block-size: 3lh;
   }
+  .status > :last-child:not(:only-child) {
+    flex: 0 0 100%;
+  }
+}
+
+@media (max-width: 359px) {
+  .status {
+    min-block-size: 3lh;
+  }
+}
+
+.status > :first-child {
+  flex-shrink: 0;
+  max-width: 50%;
 }
 
 .stage {

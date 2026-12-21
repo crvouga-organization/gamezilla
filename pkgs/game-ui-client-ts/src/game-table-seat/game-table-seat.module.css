@@ -101,6 +101,12 @@
   }
 }
 
+@container card-table (min-width: 0px) {
+  .tags {
+    min-block-size: var(--ui-space-6);
+  }
+}
+
 @container card-table (max-width: 30rem) {
   .avatar {
     display: none;
@@ -131,7 +137,6 @@
     white-space: nowrap;
   }
   .tags {
-    min-block-size: var(--ui-space-6);
     justify-content: center;
   }
 }

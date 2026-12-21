@@ -63,6 +63,19 @@ function scriptsOf(text: string): Record<string, string> {
   return out;
 }
 
+test('collecting independent failures preserves release coverage and budgets', () => {
+  const release = activeProfile({});
+  for (const name of ['', 'release']) {
+    expect(
+      activeProfile({ VERIFY_PROFILE: name, VERIFY_KEEP_GOING: '1' })
+    ).toEqual({
+      ...release,
+      continueAfterFailure: true,
+    });
+  }
+  expect(activeProfile({ VERIFY_KEEP_GOING: '0' })).toEqual(release);
+});
+
 describe('verification profiles', () => {
   test('an unnamed profile is the whole gate, and an unknown one is refused', () => {
     expect(activeProfile({}).name).toBe('release');

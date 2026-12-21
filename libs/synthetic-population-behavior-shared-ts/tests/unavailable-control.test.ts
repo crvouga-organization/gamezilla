@@ -12,7 +12,8 @@ const WAITING: OpponentDemand = {
 
 async function activityOn(
   visible: Set<string>,
-  waiting: readonly OpponentDemand[]
+  waiting: readonly OpponentDemand[],
+  nextScreen?: () => void
 ): Promise<ApplicationEvent[]> {
   const events: ApplicationEvent[] = [];
   const application = new SyntheticUserApplication(
@@ -27,18 +28,32 @@ async function activityOn(
   );
   application.authenticated();
   try {
-    await application.tick({
-      paused: false,
-      draining: false,
-      elapsedMs: 0,
-      sessionMs: 60_000,
-      waitingOpponents: waiting,
-    });
+    const tick = () =>
+      application.tick({
+        paused: false,
+        draining: false,
+        elapsedMs: 0,
+        sessionMs: 60_000,
+        waitingOpponents: waiting,
+      });
+    await tick();
+    if (nextScreen) {
+      nextScreen();
+      await tick();
+    }
   } finally {
     application.close();
   }
   return events;
 }
+
+test('a transition with no controls does not start a browsing pause', async () => {
+  const visible = new Set<string>();
+  const events = await activityOn(visible, [], () =>
+    visible.add('multiplayer-find')
+  );
+  expect(events.at(-1)?.name).toBe('EnteredMatchmaking');
+});
 
 // regression: synthetic-user-stuck-screen-reports-opened-spaces
 test('a Synthetic User on a screen with none of its controls says which one it lacked, and for what', async () => {

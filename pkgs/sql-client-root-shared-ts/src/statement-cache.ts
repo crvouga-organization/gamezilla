@@ -170,8 +170,10 @@ export const requestReadSharing = {
   },
 } as const;
 
-export function withScopedRequestCache(db: SqlClient): SqlClient {
-  const scope = createRequestReadScope();
+export function withScopedRequestCache(
+  db: SqlClient,
+  scope: RequestReadScope = createRequestReadScope()
+): SqlClient {
   const scoped: SqlClient = propagateRequestMeta(db, {
     ...('dbScope' in db && db.dbScope !== undefined
       ? { dbScope: db.dbScope }

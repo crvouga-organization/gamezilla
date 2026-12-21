@@ -22,10 +22,14 @@ type ScheduledRoundArgs = Omit<
 };
 
 const SCHEDULED_DELIVERIES_PER_BATCH = 6;
-const SCHEDULED_BATCHES_PER_DRAIN = 40;
+const SCHEDULED_DELIVERIES_PER_DRAIN = 240;
 const SCHEDULED_ROUND_BUDGET_MS = 40_000;
 const SCHEDULED_LATER_SWEEPS_AT_MS = [15_000, 30_000] as const;
 const LIVE_ONLINE_CUTOFF_MS = 40_000;
+
+function drainPassLimit(limit: number): number {
+  return Math.ceil(SCHEDULED_DELIVERIES_PER_DRAIN / Math.max(1, limit));
+}
 
 function isMissingTable(error: unknown): boolean {
   if (
@@ -79,6 +83,7 @@ export async function runScheduledOutboxRound(
   const deadlineMs = startedMs + SCHEDULED_ROUND_BUDGET_MS;
   const shouldYield = (): boolean =>
     args.clock.now() >= deadlineMs || (args.shouldYield?.() ?? false);
+  const limit = args.limit ?? SCHEDULED_DELIVERIES_PER_BATCH;
   const reportReadyAge = args.reportReadyAge ?? longestReadyAgeReporter();
   const round = await runOutboxDrainRound(
     { ...args, registry },
@@ -98,8 +103,8 @@ export async function runScheduledOutboxRound(
           reconcileSinceMs,
           shouldYield,
           reportReadyAge,
-          limit: args.limit ?? SCHEDULED_DELIVERIES_PER_BATCH,
-          maxPasses: SCHEDULED_BATCHES_PER_DRAIN,
+          limit,
+          maxPasses: drainPassLimit(limit),
         });
       const sweep = async (): Promise<number> => {
         const processed = await deliver();

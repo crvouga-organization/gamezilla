@@ -56,6 +56,7 @@ export const openTabAs = scenarioAction({
       await pressKey(s, actorId, 'enter');
     }
     const ui = await actorUi(s, actorId);
+    await ui.get(handle).expect.visible({ timeoutMs: WAIT_MS });
     await ui.get(Handles.bootLoading).expect.hidden({ timeoutMs: WAIT_MS });
   },
 });

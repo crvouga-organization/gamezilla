@@ -1,5 +1,5 @@
 import {
-  analyzeSokobanDeadlock,
+  createDeadlockAnalyzer,
   type SokobanDeadlockReport,
 } from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
 import type {
@@ -45,6 +45,7 @@ export function sokobanCues(
 }
 
 export type SokobanDeadlockReview = {
+  readonly analyze: ReturnType<typeof createDeadlockAnalyzer>;
   readonly board: SokobanBoard;
   readonly position: SokobanPosition;
   readonly report: SokobanDeadlockReport;
@@ -97,6 +98,7 @@ export function reviewSokobanDeadlock(
   previous?: SokobanDeadlockReview
 ): SokobanDeadlockReview {
   const last = previous?.board === board ? previous : undefined;
+  const analyze = last?.analyze ?? createDeadlockAnalyzer(board);
   const report =
     last &&
     last.position.crates.length === position.crates.length &&
@@ -105,10 +107,11 @@ export function reviewSokobanDeadlock(
       return current && sameCell(crate, current);
     })
       ? last.report
-      : analyzeSokobanDeadlock(board, position);
+      : analyze(position);
   return {
     board,
     position,
+    analyze,
     report,
     push: last && report.deadlocked ? pushToUndo(last, position) : null,
   };

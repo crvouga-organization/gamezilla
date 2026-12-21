@@ -16,6 +16,7 @@ import {
 } from '@libs/notifications-shared-ts/notification-id';
 import { inboxListSql } from '@libs/notifications-shared-ts/notifications-queries';
 import { clientRowToInteraction } from '@libs/notifications-shared-ts/row-mapper';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { multiplayerFixture } from './multiplayer-fixtures-core';
 import { present } from './present-value';
@@ -104,6 +105,9 @@ export async function shownMultiplayerNotices(
 ): Promise<readonly ShownMultiplayerNotice[]> {
   await Promise.resolve(openInbox.act(s, actor));
   const ui = await actorUi(s, actor);
+  await ui
+    .get(Handles.notificationsFilterAll)
+    .expect.visible({ timeoutMs: 10_000 });
   const shown: ShownMultiplayerNotice[] = [];
   for (const notice of await inboxNotices(s, actor)) {
     const card = ui.get(notificationCardTestId(sourceOf(notice)));

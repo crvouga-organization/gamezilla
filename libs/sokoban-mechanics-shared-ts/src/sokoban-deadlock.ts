@@ -281,22 +281,39 @@ export function computeDeadSquares(board: DeadlockBoard): readonly boolean[] {
   return buildDeadlockGrid(board).dead;
 }
 
+type DeadlockPosition = {
+  readonly worker: DeadlockCell;
+  readonly crates: readonly DeadlockCell[];
+};
+
 export function analyzeSokobanDeadlock(
   board: DeadlockBoard,
-  position: {
-    readonly worker: DeadlockCell;
-    readonly crates: readonly DeadlockCell[];
-  }
+  position: DeadlockPosition
 ): SokobanDeadlockReport {
-  if (
-    position.crates.length === 0 ||
-    position.crates.every(
-      (crate) => board.squares[crate.y * board.width + crate.x] === 'goal'
-    )
-  )
-    return { deadlocked: false, crates: [], kind: null };
+  return createDeadlockAnalyzer(board)(position);
+}
 
-  const grid = buildDeadlockGrid(board);
+export function createDeadlockAnalyzer(board: DeadlockBoard) {
+  let grid: DeadlockGrid | undefined;
+  return (position: DeadlockPosition): SokobanDeadlockReport => {
+    if (
+      position.crates.length === 0 ||
+      position.crates.every(
+        (crate) => board.squares[crate.y * board.width + crate.x] === 'goal'
+      )
+    )
+      return { deadlocked: false, crates: [], kind: null };
+
+    grid ??= buildDeadlockGrid(board);
+    return classifyPosition(board, position, grid);
+  };
+}
+
+function classifyPosition(
+  board: DeadlockBoard,
+  position: DeadlockPosition,
+  grid: DeadlockGrid
+): SokobanDeadlockReport {
   const crateIndices = position.crates.map(
     (crate) => crate.y * board.width + crate.x
   );

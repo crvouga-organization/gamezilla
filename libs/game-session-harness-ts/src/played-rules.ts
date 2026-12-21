@@ -92,7 +92,7 @@ export function scriptedRandom(draws: readonly number[]): () => number {
 
 export function playedRulesOf(
   game: KnownGame,
-  mode: 'session' | 'matched' = 'session'
+  mode: 'session' | 'matched' | 'review' = 'session'
 ): GameRules {
   const base = game.shared.turnGame.rules;
   const rules =
@@ -113,7 +113,12 @@ export function playedRulesOf(
     throw new Error(
       `${game.label}: a game with private setups names two known setups (fixtures.setups)`
     );
-  return playedRules(rules, setups);
+  return resolving(
+    rules,
+    rules.setup,
+    setups,
+    mode === 'session' ? undefined : 'reveal-on-victory'
+  );
 }
 
 function recordedSetupMove(

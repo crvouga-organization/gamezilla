@@ -27,7 +27,7 @@ export type SpaceSharingPanelProps = {
   readonly youHost?: boolean | undefined;
 };
 
-/** The action bar (Add person + Share) shown under the space's people list. */
+/** The action bar (Add person + Share) above the space's live people list. */
 export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
   const { t } = useLingui();
   const nativeShare = () => props.shareMode === 'native';

@@ -172,7 +172,10 @@ export async function requireSearchRole(
   requireSearchScope(permissions, await multiplayerSpaceScope(ctx, spaceId));
 }
 
-function readSearchGates(ctx: MutationCtx, input: SearchInput) {
+export function readSearchGates(
+  ctx: MutationCtx,
+  input: Pick<SearchInput, 'requestId' | 'spaceId'>
+) {
   const gates = {
     permissions: readMutationPermissionSnapshot(ctx),
     replayed: replayOpponentSearchReceipt(ctx, input.requestId, 'begin'),
@@ -186,11 +189,14 @@ function readSearchGates(ctx: MutationCtx, input: SearchInput) {
   return Promise.allSettled(Object.values(gates)).then(() => gates);
 }
 
+type SearchGates = Awaited<ReturnType<typeof readSearchGates>>;
+
 export async function beginOpponentSearch(
   ctx: MutationCtx,
-  input: SearchInput
+  input: SearchInput,
+  preloadedGates?: SearchGates
 ): Promise<void> {
-  const gates = await readSearchGates(ctx, input);
+  const gates = preloadedGates ?? (await readSearchGates(ctx, input));
   const permissions = await gates.permissions;
   requireInMutationSnapshot(permissions, PERMISSION.matchmakingUse);
   if (await gates.replayed) return;

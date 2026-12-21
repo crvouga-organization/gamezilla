@@ -70,7 +70,7 @@ export function ShotReview(props: {
 }) {
   const [open, setOpen] = createSignal(false);
   return (
-    <Section purpose="playDetails">
+    <>
       <Action
         task="review"
         purpose="alternative"
@@ -100,6 +100,6 @@ export function ShotReview(props: {
           </Narrative>
         </Section>
       </Surface>
-    </Section>
+    </>
   );
 }

@@ -95,10 +95,6 @@ function stakes(state: PongState): string {
   return t`Rally ${variant.rally} · Best ${variant.best}`;
 }
 
-function sameRallyStats(a: PongState, b: PongState): boolean {
-  return a.stats?.rally === b.stats?.rally && a.stats?.best === b.stats?.best;
-}
-
 function sameDisplay(a: PongState, b: PongState): boolean {
   if (
     a.phase !== b.phase ||
@@ -113,6 +109,14 @@ function sameDisplay(a: PongState, b: PongState): boolean {
     a.score.right === b.score.right &&
     a.targetScore === b.targetScore &&
     sameRally(a.variant, b.variant)
+  );
+}
+
+function sameRallyStats(a: PongState, b: PongState): boolean {
+  return (
+    a.stats?.rally === b.stats?.rally &&
+    a.stats?.best === b.stats?.best &&
+    a.variant?.arcade === b.variant?.arcade
   );
 }
 

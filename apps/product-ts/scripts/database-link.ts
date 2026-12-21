@@ -221,11 +221,11 @@ class LinkConnection {
   private writer(): boolean {
     if (!this.args.options.emulatesSingleWriter) return false;
     const first = this.outbox[0];
-    return (
-      !!first &&
-      /^(?:BEGIN\b[^;]*\bSERIALIZABLE|INSERT|DELETE|UPDATE|WITH\b[^;]*\b(?:UPDATE|DELETE|INSERT)|TRUNCATE)/i.test(
-        (statementOf(first) ?? '').trim()
-      )
+    if (!first) return false;
+    const text = (statementOf(first) ?? '').trim();
+    if (/^BEGIN\b/i.test(text)) return !/\bREAD\s+ONLY\b/i.test(text);
+    return /^(?:INSERT|DELETE|UPDATE|WITH\b[^;]*\b(?:UPDATE|DELETE|INSERT)|TRUNCATE)/i.test(
+      text
     );
   }
 
