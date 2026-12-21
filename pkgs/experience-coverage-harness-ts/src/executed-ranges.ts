@@ -12,7 +12,6 @@ const BASE64 =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 const DIGITS = new Map([...BASE64].map((letter, value) => [letter, value]));
 
-/** Marks the characters V8 reports as run. An inner range overrides the range around it. */
 export function markExecuted(
   executed: Uint8Array,
   functions: readonly CoveredFunction[]
@@ -23,8 +22,7 @@ export function markExecuted(
     .sort((a, b) => a.startOffset - b.startOffset || b.endOffset - a.endOffset);
   for (const range of ranges)
     take.fill(range.count > 0 ? 1 : 0, range.startOffset, range.endOffset);
-  for (let at = 0; at < take.length; at++)
-    if (take[at] === 1) executed[at] = 1;
+  for (let at = 0; at < take.length; at++) if (take[at] === 1) executed[at] = 1;
 }
 
 function decodeSegment(segment: string): number[] {
@@ -43,7 +41,7 @@ function decodeSegment(segment: string): number[] {
     value = 0;
     shift = 0;
   }
-  assert(shift === 0, 'a source map segment must end on a complete value');
+  assert.ok(shift === 0, 'a source map segment must end on a complete value');
   return values;
 }
 
@@ -54,7 +52,6 @@ export type SourceMapping = {
   readonly column: number;
 };
 
-/** Reads source map `mappings` into generated character offsets. Lines and columns are one-based. */
 export function decodeMappings(
   mappings: string,
   code: string
