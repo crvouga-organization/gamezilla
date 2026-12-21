@@ -269,31 +269,23 @@ function classifyAst(ast: AstNode): ClassifiedStatement {
   return { kind: 'other', reason: `unsupported_${type || 'unknown'}` };
 }
 
+type CachedAstEntry = {
+  readonly ast: AstNode;
+  classified?: ClassifiedStatement;
+};
+
 const AST_CACHE_MAX = 512;
 const MAX_AST_TABLE_WALK_DEPTH = 64;
 const MAX_AST_CTE_VISITS = 1_000_000;
-const astCache = new Map<string, AstNode>();
-const classifiedCache = new Map<string, ClassifiedStatement>();
+const astCache = new Map<string, CachedAstEntry>();
 
-function touchCache(text: string, node: AstNode): void {
+function touchCache(text: string, entry: CachedAstEntry): void {
   if (astCache.has(text)) astCache.delete(text);
   else if (astCache.size >= AST_CACHE_MAX) {
     const oldest = astCache.keys().next().value;
     if (oldest !== undefined) astCache.delete(oldest);
   }
-  astCache.set(text, node);
-}
-
-function touchClassifiedCache(
-  text: string,
-  classified: ClassifiedStatement
-): void {
-  if (classifiedCache.has(text)) classifiedCache.delete(text);
-  else if (classifiedCache.size >= AST_CACHE_MAX) {
-    const oldest = classifiedCache.keys().next().value;
-    if (oldest !== undefined) classifiedCache.delete(oldest);
-  }
-  classifiedCache.set(text, classified);
+  astCache.set(text, entry);
 }
 
 export function parseSqlAst(query: Sql<unknown>): AstNode | undefined {
@@ -301,14 +293,14 @@ export function parseSqlAst(query: Sql<unknown>): AstNode | undefined {
   const hit = astCache.get(text);
   if (hit !== undefined) {
     touchCache(text, hit);
-    return hit;
+    return hit.ast;
   }
   try {
     const ast = sqlParser().astify(text, { database: 'PostgreSQL' });
     const first = asArray(ast)[0];
     const node = asNode(first);
     if (node === undefined) return undefined;
-    touchCache(text, node);
+    touchCache(text, { ast: node });
     return node;
   } catch {
     return undefined;
@@ -320,17 +312,11 @@ export function classify(
   _dialect: SqlAstDialect = 'postgresql'
 ): ClassifiedStatement {
   const text = sqlTextForAst(query);
-  const cachedClassified = classifiedCache.get(text);
-  if (cachedClassified !== undefined) {
-    touchClassifiedCache(text, cachedClassified);
-    return cachedClassified;
-  }
   const cached = astCache.get(text);
   if (cached !== undefined) {
     touchCache(text, cached);
-    const result = classifyAst(cached);
-    touchClassifiedCache(text, result);
-    return result;
+    cached.classified ??= classifyAst(cached.ast);
+    return cached.classified;
   }
   try {
     const ast = sqlParser().astify(text, { database: 'PostgreSQL' });
@@ -339,10 +325,9 @@ export function classify(
     if (node === undefined) {
       return { kind: 'other', reason: 'empty_ast' };
     }
-    touchCache(text, node);
-    const result = classifyAst(node);
-    touchClassifiedCache(text, result);
-    return result;
+    const classified = classifyAst(node);
+    touchCache(text, { ast: node, classified });
+    return classified;
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     return { kind: 'other', reason: `parse_error:${message}` };

@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { classify, sqlTextForAst } from '@pkgs/sync-engine-shared-ts/classify';
+import {
+  classify,
+  parseSqlAst,
+  sqlTextForAst,
+} from '@pkgs/sync-engine-shared-ts/classify';
 
 test('bound page limits remain read statements in both supported dialects', () => {
   // regression: bound-page-limit-not-classified-as-read
@@ -37,4 +41,13 @@ test('an order on the first union arm does not order the combined read', () => {
   expect(classified.kind).toBe('read');
   if (classified.kind !== 'read') return;
   expect(classified.hasOrderBy).toBe(false);
+});
+
+test('classify reuses cached classification across repeat calls and after parseSqlAst', () => {
+  const first = sql`SELECT id, deleted_at FROM cached_reads WHERE owner_id = ${'u-1'}`;
+  const second = sql`SELECT id, deleted_at FROM cached_reads WHERE owner_id = ${'u-2'}`;
+  expect(parseSqlAst(first)).toBeDefined();
+  const c1 = classify(first);
+  const c2 = classify(second);
+  expect(c2).toBe(c1);
 });
