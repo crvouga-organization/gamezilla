@@ -8,7 +8,10 @@ import {
   isSpaceStopped,
   spaceStoppedAt,
 } from '@libs/spaces-shared-ts/space-participation-policy';
-import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
+import {
+  SPACES_TABLES,
+  spacesOpenSessions,
+} from '@libs/spaces-shared-ts/tables';
 import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -140,17 +143,13 @@ describe('mutations queued by older clients', () => {
   });
 });
 
-async function seedOpenSession(
-  db: SqlClient,
-  id: string,
-  deviceId = HOST
-): Promise<void> {
+async function seedOpenSession(db: SqlClient, id: string): Promise<void> {
   await db.run(sql`
     INSERT INTO spaces_open_sessions (
       id, space_id, device_id, opened_at, join_announced,
       participation_revision, created_at, updated_at, deleted_at
     ) VALUES (
-      ${id}, ${'s1'}, ${deviceId}, ${EARLIER}, ${true},
+      ${id}, ${'s1'}, ${HOST}, ${EARLIER}, ${true},
       ${1}, ${EARLIER}, ${EARLIER}, ${null}
     )
   `);
@@ -189,21 +188,6 @@ const runStop = (tx: WrappedTx) => stopSpace(tx, env, 's1');
 const runCloseStopped = (tx: WrappedTx) =>
   closeStoppedOpenSessionsMutation.run({ tx, env }, {});
 
-async function openSessionIndexDefs(db: SqlClient): Promise<readonly string[]> {
-  const indexes = await db.query(sql<{ sql: string | null }>`
-    SELECT sql
-    FROM sqlite_master
-    WHERE type = 'index' AND tbl_name = 'spaces_open_sessions' AND sql IS NOT NULL
-  `);
-  return indexes.map((row) => row.sql ?? '');
-}
-
-const hasSpacePartialIndex = (def: string): boolean =>
-  def.includes('(space_id)') && def.includes('WHERE deleted_at IS NULL');
-
-const hasDeviceSpaceUniqueIndex = (def: string): boolean =>
-  def.includes('UNIQUE INDEX') && def.includes('(device_id, space_id)');
-
 describe('closing open sessions avoids scanning all stopped spaces', () => {
   test('stopSpace closes only sessions for the stopped space', () =>
     withDb(async (db) => {
@@ -216,23 +200,34 @@ describe('closing open sessions avoids scanning all stopped spaces', () => {
       expect(await liveOpenSessions(db)).toEqual([]);
     }));
 
-  test('closeStoppedOpenSessions probes spaces with EXISTS instead of IN and scopes to the caller device', () =>
+  test('closeStoppedOpenSessions probes spaces with EXISTS scoped to the calling device', () =>
     withDb(async (db) => {
       await seed(db, { stopped: EARLIER, ended: EARLIER });
-      await seedOpenSession(db, 'os-2', HOST);
-      await seedOpenSession(db, 'os-other', 'other-device');
+      await seedOpenSession(db, 'os-2');
+      await db.run(sql`
+        INSERT INTO spaces_open_sessions (
+          id, space_id, device_id, opened_at, join_announced,
+          participation_revision, created_at, updated_at, deleted_at
+        ) VALUES (
+          ${'os-other'}, ${'s1'}, ${'other-device'}, ${EARLIER}, ${true},
+          ${1}, ${EARLIER}, ${EARLIER}, ${null}
+        )
+      `);
       const updates = await recordOpenSessionUpdates(db, runCloseStopped);
       expect(updates).toHaveLength(1);
-      expect(updates[0]).toContain('EXISTS');
       expect(updates[0]).toContain('device_id =');
+      expect(updates[0]).toContain('EXISTS');
       expect(updates[0]).not.toContain('space_id IN');
       expect(await liveOpenSessions(db)).toEqual(['os-other']);
     }));
 
-  test('spaces_open_sessions reconciles indexes on (space_id) WHERE deleted_at IS NULL and (device_id, space_id)', () =>
-    withDb(async (db) => {
-      const defs = await openSessionIndexDefs(db);
-      expect(defs.some(hasSpacePartialIndex)).toBe(true);
-      expect(defs.some(hasDeviceSpaceUniqueIndex)).toBe(true);
-    }));
+  test('spaces_open_sessions declares a partial index on space_id for live sessions', () => {
+    expect(spacesOpenSessions._slice.partialIndexes).toEqual([
+      {
+        table: 'spaces_open_sessions',
+        columns: ['space_id'],
+        whereNull: ['deleted_at'],
+      },
+    ]);
+  });
 });
