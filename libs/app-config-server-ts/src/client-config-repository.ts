@@ -18,6 +18,7 @@ export class ClientConfigRepository {
     return this.tx.query(sql<ClientConfigStoredRow>`
       SELECT id, value, deleted_at
       FROM client_config
+      ORDER BY id
     `);
   }
 
