@@ -4,12 +4,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { BRAND_ARTIFACTS } from '@libs/product-brand-shared-ts/brand-artifacts';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import {
-  BRAND_VISUALS,
-  renderBrandImage,
-} from '@libs/ui-identity-harness-ts/artwork';
+import { BRAND_VISUALS } from '@libs/ui-identity-harness-ts/artwork';
 import { BRAND_IMAGE_ARTIFACTS } from './brand-image-catalog';
-import { generateMobileArtwork } from './mobile-artwork';
+import {
+  createBrandImageRenderer,
+  generateMobileArtwork,
+} from './mobile-artwork';
 
 const ROOT = join(import.meta.dirname, '../../..');
 
@@ -24,17 +24,19 @@ for (const artifact of BRAND_ARTIFACTS) {
   line(`wrote ${artifact.path}`);
 }
 
-const renderedImages = await Promise.all(
-  BRAND_IMAGE_ARTIFACTS.map(async (artifact) => ({
-    artifact,
-    buffer: await renderBrandImage(artifact, PRODUCT),
-  }))
-);
+const render = createBrandImageRenderer();
+const [renderedImages] = await Promise.all([
+  Promise.all(
+    BRAND_IMAGE_ARTIFACTS.map(async (artifact) => ({
+      artifact,
+      buffer: await render(artifact, PRODUCT),
+    }))
+  ),
+  generateMobileArtwork(PRODUCT, render),
+]);
 for (const { artifact, buffer } of renderedImages) {
   const path = join(ROOT, artifact.path);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, buffer);
   line(`wrote ${artifact.path}`);
 }
-
-await generateMobileArtwork(PRODUCT);

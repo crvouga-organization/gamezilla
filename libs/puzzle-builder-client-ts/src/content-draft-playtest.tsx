@@ -13,6 +13,7 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
+import { contentDraftPlayable } from './content-draft-playable';
 
 type DraftPlaytestProps = {
   documentId: string;
@@ -77,8 +78,7 @@ function usePlaytestStart(props: DraftPlaytestProps) {
     get disabled() {
       return (
         props.disabled ||
-        game.client.authoring?.readable?.(props.writer.body().definition) ===
-          false
+        !contentDraftPlayable(game.client, props.writer.body().definition)
       );
     },
   });

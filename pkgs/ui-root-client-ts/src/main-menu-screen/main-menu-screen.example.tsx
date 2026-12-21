@@ -1,10 +1,17 @@
 import { Button } from '@pkgs/ui-root-client-ts/button';
-import { MainMenuScreen } from '@pkgs/ui-root-client-ts/main-menu-screen';
+import {
+  MainMenuScreen,
+  type MainMenuScreenProps,
+} from '@pkgs/ui-root-client-ts/main-menu-screen';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { ScreenExampleFrame } from '../../storybook/fixtures/screen-example-frame';
 
-export default function MainMenuScreenExample(): JSX.Element {
+const MODES = ['Game session', 'Matchmaking', 'Puzzles', 'History', 'Settings'];
+
+export default function MainMenuScreenExample(
+  props: Pick<MainMenuScreenProps, 'wideLayout'>
+): JSX.Element {
   const [game, setGame] = createSignal<string | null>(null);
   const [mode, setMode] = createSignal<string | null>(null);
   const back = (): void => {
@@ -15,6 +22,7 @@ export default function MainMenuScreenExample(): JSX.Element {
     <ScreenExampleFrame>
       <MainMenuScreen
         screenId="example-main-menu"
+        wideLayout={props.wideLayout}
         title={game() ?? 'Choose a game'}
         subtitle={mode() ?? 'Choose how you want to play.'}
         items={
@@ -36,13 +44,7 @@ export default function MainMenuScreenExample(): JSX.Element {
                   onClick: () => undefined,
                 },
               ]
-            : [
-                'Game session',
-                'Matchmaking',
-                'Puzzles',
-                'History',
-                'Settings',
-              ].map((title) => ({
+            : MODES.map((title) => ({
                 key: title,
                 title,
                 selected: mode() === title,

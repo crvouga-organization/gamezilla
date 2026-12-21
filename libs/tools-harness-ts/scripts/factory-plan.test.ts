@@ -208,3 +208,21 @@ test('a fork cannot suppress a report by choosing an issue branch name', () => {
     )
   ).toMatchObject({ issues: [{ number: 12 }] });
 });
+
+test('release recovery survives PR coverage and requires the incident label and title', () => {
+  const title = 'Release is failing on main';
+  const incident = { ...issue(12, 'ci-failure'), title };
+  expect(plan(snapshot([pr(1)], [incident]))).toMatchObject({
+    releaseIncident: true,
+    issues: [],
+  });
+  for (const other of [
+    { ...issue(12), title },
+    { ...incident, title: title + ' extra' },
+    { ...issue(12, 'ci-failure', 'do-not-merge'), title },
+  ]) {
+    expect(plan(snapshot([], [other]))).toMatchObject({
+      releaseIncident: false,
+    });
+  }
+});

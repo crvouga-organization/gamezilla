@@ -14,7 +14,7 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createSignal, For, Show } from 'solid-js';
+import { createSignal, createUniqueId, For, Show } from 'solid-js';
 import { GameTile, useGameMotif } from '../game-tile/index';
 import styles from './game-lobby.module.css';
 
@@ -78,13 +78,9 @@ export function GameModeCard(props: GameModeCardProps): JSX.Element {
           </h1>
         </div>
       </div>
-      <div class={styles['modeWords']}>
-        <Show when={summary.present()}>
-          <p class={`text textBody ${styles['summary']}`}>
-            {summary.content()}
-          </p>
-        </Show>
-      </div>
+      <Show when={summary.present()}>
+        <p class={`text textBody ${styles['summary']}`}>{summary.content()}</p>
+      </Show>
       <Show when={(props.facts?.length ?? 0) > 0}>
         <dl class={styles['facts']}>
           <For each={props.facts}>
@@ -141,11 +137,9 @@ export type GameOpponentCardProps = {
 export function GameOpponentCard(props: GameOpponentCardProps): JSX.Element {
   const caption = createScreenSlot(() => props.caption);
   const choices = createScreenSlot(() => props.children);
+  const speech = () => props.line?.trim();
   const identity = (): JSX.Element => (
-    <div
-      class={styles['opponentWords']}
-      data-inline={String(props.line !== undefined)}
-    >
+    <div class={styles['opponentWords']} data-inline={String(!!speech())}>
       <div class="text textLabel min-w-0 break-words">{props.name}</div>
       <Show when={caption.present()}>
         <div class={`text textCaption ${styles['opponentCaption']}`}>
@@ -161,11 +155,11 @@ export function GameOpponentCard(props: GameOpponentCardProps): JSX.Element {
     >
       <div class={styles['opponentHead']}>
         <div class={styles['opponentFace']}>{props.avatar}</div>
-        <Show when={props.line} fallback={identity()}>
+        <Show when={speech()} fallback={identity()}>
           {(line) => <SpeechBubble text={line()} numberOfLines={1} />}
         </Show>
       </div>
-      <Show when={props.line !== undefined}>{identity()}</Show>
+      <Show when={speech()}>{identity()}</Show>
       <Show when={choices.present()}>{choices.content()}</Show>
     </section>
   );
@@ -261,7 +255,10 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
     aside: createScreenSlot(() => props.aside),
     exit: createScreenSlot(() => props.exit),
   };
-  const split = (): boolean => props.columns === 'two' && mode() === 'wide';
+  const split = (): boolean =>
+    props.columns === 'two' &&
+    mode() === 'wide' &&
+    (slots.aside.present() || slots.dock.present() || slots.exit.present());
   let root: HTMLDivElement | undefined;
   useScreenFocus(
     () => root,
@@ -350,11 +347,13 @@ export function GameSetupDetails(props: {
 }): JSX.Element {
   const cue = useUiCue();
   const [open, setOpen] = createSignal(false);
+  const id = createUniqueId();
   return (
     <>
       <SdkButton
         type="button"
         class={`${styles['details']} clickable clickableTint text textLabel`}
+        aria-controls={open() ? id : undefined}
         aria-expanded={open() ? 'true' : 'false'}
         data-testid={open() ? `${props.testId}-close` : props.testId}
         onClick={() => {
@@ -367,7 +366,9 @@ export function GameSetupDetails(props: {
         <ChevronRightIcon size="md" />
       </SdkButton>
       <Show when={open()}>
-        <StackVertical gap="md">{props.children}</StackVertical>
+        <StackVertical id={id} gap="md">
+          {props.children}
+        </StackVertical>
       </Show>
     </>
   );

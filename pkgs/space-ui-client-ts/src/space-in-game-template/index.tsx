@@ -100,6 +100,7 @@ function InGameStage(props: SpaceInGameTemplateProps): JSX.Element {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
   const play = () => props.game.play;
+  const paused = () => session?.paused === true;
   return (
     <div
       class={styles['stage']}
@@ -121,9 +122,13 @@ function InGameStage(props: SpaceInGameTemplateProps): JSX.Element {
         {play().board}
       </div>
       <SpaceActionBar
-        actions={props.result?.actions ?? play().actions}
+        actions={paused() ? [] : (props.result?.actions ?? play().actions)}
         waiting={
-          props.result === undefined ? play().waiting : t`The game is over`
+          paused()
+            ? t`Paused`
+            : props.result === undefined
+              ? play().waiting
+              : t`The game is over`
         }
         moreTestId={props.moreTestId}
       />

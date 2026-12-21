@@ -162,12 +162,6 @@
     }
   }
 }
-@container game-column (width < 880px) or (height < 540px) {
-  .railed {
-    --game-guidance-room: 0px;
-  }
-}
-
 @container game-column (width >= 880px) or (
   (width >= 550px) and (height < 440px)
 ) {
@@ -206,7 +200,7 @@
     grid-template-rows: var(--game-side-head, 0px) minmax(0, auto) minmax(
         0,
         auto
-      ) minmax(3rem, 1fr) auto auto;
+      ) minmax(var(--game-information-room, 3rem), 1fr) auto auto;
     column-gap: var(--ui-space-4);
     padding-bottom: var(--ui-space-3);
     &::before {
@@ -225,6 +219,7 @@
       block-size: 8.5rem;
       &:has([data-companion-figures]) {
         block-size: clamp(10rem, 43cqb, 26rem);
+        max-block-size: 100%;
         justify-content: flex-start;
         overflow: auto;
       }
@@ -256,7 +251,7 @@
         overflow: hidden auto;
         & > [data-component="GameMoveList"] {
           flex: 1 1 0;
-          min-height: 0;
+          min-height: 2.5rem;
         }
         & > section {
           flex-direction: column;
@@ -371,6 +366,9 @@
     > :is([data-game-heading], [data-screen-intro]):first-child:not(.railed) {
     flex-basis: 1.75rem;
     align-items: center;
+    &[data-screen-intro]:has([data-screen-intro-words] > p) {
+      flex-basis: auto;
+    }
   }
   [data-game-column]:has(
       > .railed > [data-game-slot="companion"],
@@ -418,16 +416,31 @@
     }
   }
 }
-@container game-column (width >= 550px) and (height < 540px) {
+@container game-column ((width >= 550px) and (height < 440px)) or (
+  (width >= 880px) and (height < 540px)
+) {
   [data-game-column] > * + .railed {
     --game-side-head: 2.5rem;
+  }
+  [data-game-column]:has(
+      > :is([data-game-heading], [data-screen-intro]) + .railed
+    ):has(
+      > .railed[data-puzzle-attempt],
+      > [data-game-heading] [data-component="GameWatcherCount"]
+    )
+    > :is(.railed, [data-game-heading], [data-screen-intro]) {
+    --game-side-head: 3.5rem;
   }
   [data-game-column]:has(> .railed)
     > :is([data-game-heading], [data-screen-intro]):first-child:not(
       .railed
     ):nth-child(n) {
-    block-size: 2.5rem;
+    block-size: var(--game-side-head, 2.5rem);
+    padding-block: 0;
     flex-flow: row;
+    & > [data-game-facts] {
+      row-gap: var(--ui-space-1);
+    }
     & > :is([data-game-facts], [data-screen-intro-actions]) {
       min-width: 0;
       overflow: hidden;
@@ -486,7 +499,9 @@
       }
     }
   }
-  .railed [data-game-slot="history"] > :global(.btn) {
+  .railed:not([data-puzzle-attempt])
+    [data-game-slot="history"]
+    > :global(.btn) {
     display: none;
   }
 }

@@ -6,9 +6,9 @@ import { pairId } from './pair-id';
 export class FriendshipRepository {
   constructor(private readonly tx: SqlTx) {}
 
-  async exists(userA: string, userB: string): Promise<boolean> {
+  async findId(userA: string, userB: string): Promise<string | null> {
     const { userLow, userHigh } = canonicalUserPair(userA, userB);
-    const rows = await this.tx.query(sql<Record<string, unknown>>`
+    const rows = await this.tx.query(sql<{ readonly id: string }>`
       SELECT id
       FROM friends_friendships
       WHERE user_low = ${userLow}
@@ -16,7 +16,11 @@ export class FriendshipRepository {
         AND deleted_at IS NULL
       LIMIT 1
     `);
-    return rows.length > 0;
+    return rows[0]?.id ?? null;
+  }
+
+  async exists(userA: string, userB: string): Promise<boolean> {
+    return (await this.findId(userA, userB)) !== null;
   }
 
   async insert(args: {
@@ -40,6 +44,15 @@ export class FriendshipRepository {
         deleted_at = NULL,
         created_at = excluded.created_at,
         source_request_id = excluded.source_request_id
+    `);
+  }
+
+  async softDeleteById(id: string, now: string): Promise<void> {
+    await this.tx.run(sql<void>`
+      UPDATE friends_friendships
+      SET deleted_at = ${now}
+      WHERE id = ${id}
+        AND deleted_at IS NULL
     `);
   }
 

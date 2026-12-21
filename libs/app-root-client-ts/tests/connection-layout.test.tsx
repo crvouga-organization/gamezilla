@@ -43,3 +43,27 @@ test('a longer status uses the same leading edge in the value column', () => {
 
   expect(screen.getByText('Dec 6, 2026, 10:24 AM')).toBe(label);
 });
+
+test('a connection check updates one polite status without reading every possible explanation', () => {
+  const [cause, setCause] = createSignal<ConnectionCause>('checking');
+  renderChrome(() => (
+    <ConnectionScreenView
+      cause={cause()}
+      lastSyncedAtMs={null}
+      perfEnabled={false}
+      onCheckAgain={() => undefined}
+      onNavigate={() => undefined}
+    />
+  ));
+  const status = screen.getByText('Checking…', { selector: '[role="status"]' });
+  expect(status.getAttribute('aria-live')).toBe('polite');
+  expect(status.getAttribute('aria-atomic')).toBe('true');
+  for (const next of ['deviceOffline', 'connected'] as const) {
+    setCause(next);
+    flush();
+    expect(status.isConnected).toBe(true);
+    expect(status.textContent).toBe(
+      next === 'connected' ? 'Connected' : 'This device is offline'
+    );
+  }
+});

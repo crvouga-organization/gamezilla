@@ -165,3 +165,19 @@ for (const mode of ['classic', 'hill'] as const) {
     view.unmount();
   });
 }
+
+test('a second finger landing on the board cannot choose a wall during a pinch', () => {
+  const { board, contact, view, tap } = mount('classic');
+  const second = {
+    ...contact(148, 200),
+    pointerType: 'touch',
+    isPrimary: false,
+    pointerId: 2,
+  };
+  fireEvent.pointerDown(board, second);
+  fireEvent.pointerUp(board, second);
+  expect(view.queryByTestId('direct-wall-commit')).toBeNull();
+  tap(148, 200);
+  expect(view.getByTestId('direct-wall-commit')).toBeTruthy();
+  view.unmount();
+});

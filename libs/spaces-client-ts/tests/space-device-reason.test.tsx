@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { SpaceControlSession } from '@libs/spaces-client-ts/space-device-control-bar';
+import { useConfirmedHostAbsence } from '@libs/spaces-client-ts/use-confirmed-host-absence';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -7,6 +8,8 @@ import { GameVisit } from '@pkgs/space-ui-client-ts/testing';
 import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, screen } from '@solidjs/testing-library';
+
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -74,4 +77,53 @@ test('the device in control, and a wide screen with the status in its bar, add n
   renderDevice({ width: 1440 });
   expect(screen.getByText('Spectating')).toBeTruthy();
   expect(screen.queryByTestId('space-device-reason')).toBeNull();
+});
+
+test('each missing host check holds play immediately and waits two seconds before naming the host', () => {
+  const [absent, setAbsent] = createSignal(false);
+  function Guest() {
+    const confirmed = useConfirmedHostAbsence(absent);
+    return (
+      <SpaceControlSession
+        online
+        following={false}
+        hostName="Alice"
+        checking={absent() && !confirmed()}
+        hostOffline={absent() && confirmed()}
+        onTakeControl={() => {}}
+      >
+        <GameVisit members={() => {}} back={() => {}} leave={() => {}}>
+          <SampleAction>Move</SampleAction>
+        </GameVisit>
+      </SpaceControlSession>
+    );
+  }
+  const { clock, timers } = createHarnessClock();
+  renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <Guest />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const stage = screen.getByText('Move').closest('fieldset');
+  for (const duration of [1999, 2000, 1999]) {
+    setAbsent(true);
+    flush();
+    expect(stage?.disabled).toBe(true);
+    expect(screen.getByTestId('space-sync-indicator')).toBeTruthy();
+    clock.advance(duration);
+    flush();
+    const notice = screen.queryByTestId('space-host-offline');
+    if (duration < 2000) expect(notice).toBeNull();
+    else {
+      expect(notice?.textContent).toContain('Alice is offline');
+      expect(notice?.textContent).toContain('Reconnecting automatically');
+    }
+    expect(stage?.disabled).toBe(true);
+    setAbsent(false);
+    flush();
+    expect(stage?.disabled).toBe(false);
+    expect(screen.queryByTestId('space-host-offline')).toBeNull();
+  }
 });

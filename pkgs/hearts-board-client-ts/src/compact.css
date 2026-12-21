@@ -1,0 +1,136 @@
+@container arena-room (height < 26rem) {
+  [data-game-fixed="true"] [data-hearts-table]:has([data-trick="true"]) {
+    & section:is([data-position="top"], [data-position="bottom"]) {
+      min-block-size: 0;
+      & > [data-seat-facts] {
+        min-block-size: 0;
+      }
+    }
+    & [data-component="GameTableSeat"] span:last-child:empty {
+      display: none;
+    }
+    & div:has(> p[aria-live] + button) > button {
+      padding-inline: var(--ui-space-1);
+    }
+    & [data-confirm-slot] {
+      inset-inline: calc(-1 * var(--ui-space-1));
+      width: auto;
+    }
+  }
+}
+@container arena-room (width < 31.5rem) and (height < 26rem) {
+  [data-game-fixed="true"] [data-hearts-table]:has([data-trick="true"]) {
+    gap: var(--ui-space-1);
+    padding-block: 0;
+    & > :nth-child(2) {
+      --guide-h: 1.25rem;
+      min-height: 0;
+    }
+    & [role="toolbar"] {
+      --hand-row-gap: var(--ui-space-2);
+      min-height: 0;
+    }
+    & [data-table-felt][role="group"] {
+      min-height: 12rem;
+      --card-w: 36px;
+    }
+  }
+}
+
+@container arena-room (width < 31.5rem) and (height < 23rem) {
+  [data-game-fixed="true"] [data-hearts-table] {
+    gap: var(--ui-space-1);
+    padding-block: 0;
+
+    & > :nth-child(2) {
+      min-height: 0;
+      gap: var(--ui-space-1);
+    }
+    & [role="toolbar"] {
+      --hand-gap: calc(var(--ui-space-1) / 2);
+      min-height: 0;
+      padding-block: var(--ui-space-1);
+      @container card-table (width < 20.5rem) {
+        padding-inline: 0;
+      }
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--ui-space-1) var(--hand-gap);
+      &::before {
+        content: none;
+      }
+      & > button[data-card] {
+        --card-w: clamp(44px, (100cqw - 6 * var(--hand-gap)) / 7, 52px);
+        height: 44px;
+        top: 0;
+        translate: none;
+      }
+    }
+    &
+      [data-component="GameTableSeat"]
+      [aria-hidden="true"]:has(> [data-component="Avatar"]) {
+      display: none;
+    }
+    &
+      section[data-position]:is(
+        [data-position="left"],
+        [data-position="right"]
+      ) {
+      padding-block: 0;
+    }
+    & [data-table-felt][role="group"]:has([data-trick="true"]) {
+      --card-w: 32px;
+      min-height: 0;
+      padding-block: 0;
+      row-gap: var(--ui-space-1);
+      & > div[data-trick] {
+        row-gap: 0;
+      }
+      & [data-confirm-slot] {
+        inset: 50% auto auto 50%;
+        translate: -50% -50%;
+        width: 44px;
+        height: 44px;
+      }
+    }
+  }
+
+  [data-game-fixed="true"] [data-hearts-table]:has([data-pass-tray]) {
+    & [data-table-felt][role="group"] {
+      grid-template-areas:
+        "top pass right"
+        "left pass bottom";
+      grid-template-rows: auto auto;
+      min-height: 0;
+      --card-w: 44px;
+      gap: var(--ui-space-1);
+    }
+    & section[data-position][data-player] {
+      flex-direction: column;
+      padding: 0;
+      min-block-size: 0;
+      max-width: 100%;
+      & > * {
+        flex: none;
+      }
+      & > [data-seat-facts] {
+        min-block-size: 0;
+      }
+    }
+    & [data-component="GameTableSeat"] span:last-child:empty {
+      display: none;
+    }
+    & div:has(> p[aria-live] + button) {
+      flex-direction: row;
+      align-items: center;
+      & > p {
+        flex: 0 0 45%;
+      }
+      & > button {
+        flex: 1;
+        padding-inline: var(--ui-space-1);
+      }
+    }
+  }
+}

@@ -172,6 +172,9 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
           servers: this.servers,
           wsMeta: this.wsMeta,
           serviceIdentity: this.config.serviceIdentity,
+          hasAuthorityGrants: (grants) =>
+            this.config.modulesByName.get(name)?.connections.view?.(grants)
+              .mode === 'authority',
           ensureRestored: () => this.ensureRestored(),
           getOrCreateServer: (t, m) => this.getOrCreateServer(t, m),
         });

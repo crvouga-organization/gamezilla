@@ -11,6 +11,7 @@ import { joinFromLink } from '@libs/runtime-harness-ts/space-gestures';
 import { Handles as H } from '@libs/test-ids-shared-ts/handles';
 import type { Director, Player } from '@libs/walkthrough-harness-ts/director';
 import { expect } from '@playwright/test';
+import { checkmate } from './chess-line';
 export async function host(p: Player) {
   await hostSpace(p.ui);
   await p.see(H.gameMenu('chess'));
@@ -207,11 +208,16 @@ export async function formMatch(d: Director, opponent: string, watch = false) {
       await c.verify('Opposite playing colours', async () => {
         const first = await a.loc('multiplayer-colour').innerText(),
           second = await c.loc('multiplayer-colour').innerText();
-        expect(first.includes('White')).not.toBe(second.includes('White'));
+        expect(first).toMatch(/\b(White|Black)\b/);
+        expect(second).toContain(first.includes('White') ? 'Black' : 'White');
         return first + ' / ' + second;
       });
       if (watch) {
         await d.actor('B').absent('multiplayer-resign');
+        await d
+          .actor('B')
+          .attribute('multiplayer-game', 'data-can-move', 'false');
+        await d.actor('B').absent('multiplayer-watching-search');
         await d.actor('D').absent('multiplayer-game');
         await d.actor('D').see(H.notificationsFilterAll);
       }
@@ -229,50 +235,6 @@ export async function pair(d: Director, opponent: string, watch = false) {
   const { ids, white, black } = await formMatch(d, opponent, watch);
   if (watch) return checkmate(d, ids, white, black);
   await resign(d, opponent, white, black);
-}
-async function checkmate(
-  d: Director,
-  ids: string,
-  white: Player,
-  black: Player
-) {
-  const a = d.actor('A');
-  const line: [Player, number, number, number, number, string][] = [
-    [white, 5, 6, 5, 5, 'f3'],
-    [black, 3, 6, 3, 4, 'e5'],
-    [white, 6, 6, 6, 4, 'g4'],
-    [black, 4, 7, 0, 3, 'Qh4'],
-  ];
-  for (const [i, [p, x, y, u, v, san]] of line.entries()) {
-    await d.step(
-      ['ply-' + (i + 1), 'Blitz', p.id],
-      'Play ' + san + (i === 3 ? ' for checkmate' : ''),
-      'All three boards receive ' + san,
-      async () => {
-        const board = p.ui.get('multiplayer-board');
-        await board.tapAt({ xRatio: (x + 0.5) / 8, yRatio: (y + 0.5) / 8 });
-        await board.tapAt({ xRatio: (u + 0.5) / 8, yRatio: (v + 0.5) / 8 });
-        await d.together(ids, (q) => q.see('multiplayer-move-' + (i + 1), san));
-      }
-    );
-  }
-  await d.step(
-    ['result', 'Blitz', ids],
-    'Review checkmate',
-    'Black wins and the spectator sees the same completed game',
-    async () => {
-      await black.see('multiplayer-announcement', 'You won');
-      await white.see('multiplayer-announcement', 'You lost');
-      await d.actor('B').see('multiplayer-announcement');
-      await d.actor('B').verify('Game ended for the spectator', async () => {
-        const board = d.actor('B').loc('multiplayer-game');
-        await expect(board).not.toHaveAttribute('data-outcome', 'ongoing');
-        return (await board.getAttribute('data-outcome')) ?? 'Board closed';
-      });
-      await d.actor('D').absent('multiplayer-game');
-      await d.actor('D').absent(H.notificationsFriendRequestCard(a.handle));
-    }
-  );
 }
 async function resign(
   d: Director,
@@ -372,7 +334,12 @@ async function inSpace(d: Director, a: Player, b: Player) {
     'Follow the host’s search',
     'Basil sees the host search and remains a space guest',
     async () => {
-      await b.see('multiplayer-waiting', '5+0');
+      await a.see('multiplayer-waiting', '5+0');
+      await b.see(
+        'multiplayer-watching-search',
+        'Watching the host search for a chess match'
+      );
+      await b.absent('multiplayer-stop');
       await b.see(H.spaceLeave);
       await b.absent(H.spaceStop);
     }
@@ -384,8 +351,15 @@ async function inSpace(d: Director, a: Player, b: Player) {
     'The guest sees the closure. Clara retains her space.',
     async () => {
       await stopActiveSpace(a.ui);
-      await b.see(H.spaceStopped);
+      await d.together('AB', async (p) => {
+        await p.see(H.spaceStopped);
+        await p.absent('multiplayer-game');
+      });
       await d.actor('C').see(H.spaceStop);
+      await d
+        .actor('C')
+        .attribute('multiplayer-game', 'data-reason', 'checkmate');
+      await d.actor('D').see(H.notificationsFilterAll);
     }
   );
 }

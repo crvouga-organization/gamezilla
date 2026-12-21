@@ -5,8 +5,8 @@ import {
   isDeployed,
   localMetricsCollector,
   ROOM_SERVICE_NAME,
-  traceBugReportRequest,
-} from '@apps/product-api-ts/worker-telemetry';
+} from '@apps/product-api-ts/telemetry-config';
+import { traceBugReportRequest } from '@apps/product-api-ts/worker-telemetry';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
 
 const METRICS_URL = 'https://metrics.example/v1/metrics';

@@ -135,20 +135,29 @@ export async function recordGameTransition(
     ...(input.synthetic === undefined ? {} : { synthetic: input.synthetic }),
   };
   const attributes = participantAttributes(after);
+  const writes: Promise<unknown>[] = [];
   const ready = SETUP_READINESS.find((sides) => sides === after.setup_ready);
   if (ready !== undefined && before.setup_ready !== after.setup_ready)
-    await gameSetupReadyEvent.outbox.enqueue(ctx, {
-      envelope: { ...envelope, id: `${after.id}:${ready}` },
-      attributes: { ...attributes, 'game.setup_ready': ready },
-    });
+    writes.push(
+      gameSetupReadyEvent.outbox.enqueue(ctx, {
+        envelope: { ...envelope, id: `${after.id}:${ready}` },
+        attributes: { ...attributes, 'game.setup_ready': ready },
+      })
+    );
   if (!bothHaveMoved(before) && bothHaveMoved(after))
-    await gameStartedEvent.outbox.enqueue(ctx, { envelope, attributes });
-  if (before.outcome !== 'ongoing' || after.outcome === 'ongoing') return;
-  if (after.outcome === 'aborted')
-    await gameAbortedEvent.outbox.enqueue(ctx, { envelope, attributes });
-  else
-    await gameCompletedEvent.outbox.enqueue(ctx, {
-      envelope,
-      attributes: { ...attributes, 'game.outcome': after.outcome },
-    });
+    writes.push(gameStartedEvent.outbox.enqueue(ctx, { envelope, attributes }));
+  if (before.outcome === 'ongoing' && after.outcome !== 'ongoing') {
+    if (after.outcome === 'aborted')
+      writes.push(
+        gameAbortedEvent.outbox.enqueue(ctx, { envelope, attributes })
+      );
+    else
+      writes.push(
+        gameCompletedEvent.outbox.enqueue(ctx, {
+          envelope,
+          attributes: { ...attributes, 'game.outcome': after.outcome },
+        })
+      );
+  }
+  await Promise.all(writes);
 }

@@ -127,3 +127,34 @@ test('a row with room for every command has no More button', async () => {
   );
   expect(behindMore()).toEqual([]);
 });
+
+test('keyboard users can enter the expanded commands and Escape returns to More', async () => {
+  commandRow();
+  phoneRow(300);
+  const more = await screen.findByTestId('game-command-more');
+  more.focus();
+  fireEvent.click(more);
+  flush();
+  const first = document.querySelector('[data-bar-overflow="true"]');
+  expect(document.activeElement).toBe(first);
+  if (!first) throw new Error('Expected overflow commands');
+  fireEvent.keyDown(first, { key: 'Escape' });
+  flush();
+  expect(document.activeElement).toBe(more);
+  expect(more.getAttribute('aria-expanded')).toBe('false');
+});
+
+test('a very narrow row never promotes the first destructive command over the primary action', async () => {
+  commandRow();
+  phoneRow(100);
+  await screen.findByTestId('game-command-more');
+  expect(behindMore()).toContain('Resign');
+  expect(behindMore()).toHaveLength(6);
+});
+
+test('with room for one command and More, the highest priority command stays visible', async () => {
+  commandRow();
+  phoneRow(140);
+  await screen.findByTestId('game-command-more');
+  expect(behindMore()).toEqual(['Resign', 'Hint', 'Undo', 'Rotate', 'Moves']);
+});

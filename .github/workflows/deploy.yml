@@ -269,9 +269,9 @@ jobs:
           version: 2026.9.13
           install_args: bun gitleaks
           cache_key_prefix: mise-integrity-v1
-      - &install-workspace
-        name: Install frozen workspace dependencies
-        run: bun install --frozen-lockfile --ignore-scripts
+          cache_save_post: true
+      - name: Install frozen integrity dependencies
+        run: bun install --frozen-lockfile --ignore-scripts --production --filter @libs/secrets-server-ts --filter @libs/runtime-shared-ts --filter @libs/infra-server-ts
       - &inject-identity
         name: Inject public build identity
         env:
@@ -294,15 +294,19 @@ jobs:
       - name: Check readiness, secrets, and schema evolution
         run: |
           set -euo pipefail
-          check_integrity() {
-            local remaining
-            remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
-            (( remaining > 0 )) || exit 1
-            timeout --kill-after=5 "$remaining" bun run "$1"
-          }
-          check_integrity libs/tools-harness-ts/scripts/factory-readiness.ts
-          check_integrity libs/tools-harness-ts/scripts/verify-secrets.ts
-          check_integrity libs/runtime-server-ts/scripts/verify-schema-evolution.ts
+          remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
+          (( remaining > 0 )) || exit 1
+          timeout --kill-after=5 "$remaining" bun run libs/tools-harness-ts/scripts/factory-readiness.ts &
+          pid_readiness=$!
+          timeout --kill-after=5 "$remaining" bun run libs/tools-harness-ts/scripts/verify-secrets.ts &
+          pid_secrets=$!
+          timeout --kill-after=5 "$remaining" bun run libs/runtime-server-ts/scripts/verify-schema-evolution.ts &
+          pid_schema=$!
+          status=0
+          wait "$pid_readiness" || status=$?
+          wait "$pid_secrets" || status=$?
+          wait "$pid_schema" || status=$?
+          exit "$status"
       - name: Fetch the build record for independent verification
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -406,6 +410,7 @@ jobs:
           version: 2026.9.13
           install_args: node
           cache_key_prefix: mise-rollback-v1
+          cache_save_post: true
       - &reserve-production
         name: Reserve time for the production operation
         run: |
@@ -423,6 +428,7 @@ jobs:
       - *check-order
       - *reserve-production
       - name: Switch traffic to the built version if it is newer than production
+        id: promote
         if: steps.order.outputs.superseded != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -433,12 +439,41 @@ jobs:
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
         run: |
           remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
-          (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) || exit 1
-          if (( remaining < PROMOTION_WINDOW_SECONDS )); then
+          if (( remaining < PROMOTION_WINDOW_SECONDS || remaining < RELEASE_MINIMUM_BEFORE_PRODUCTION )); then
+            echo "window_expired=true" >> "$GITHUB_OUTPUT"
             echo "::error::Insufficient time for canary, smoke check and recovery"
             exit 1
           fi
           timeout --kill-after=5 "$remaining" node libs/infra-server-ts/scripts/promote.ts
+      - name: Confirm promotion stopped before traffic for insufficient time
+        if: failure() && steps.promote.outputs.window_expired == 'true'
+        run: echo "No traffic change was attempted."
+      - &opening-experience
+        name: Verify the deployed compact and wide opening screens
+        if: steps.order.outputs.superseded != 'true'
+        env:
+          PRODUCT_DOMAIN: ${{ fromJSON(vars.PRODUCT_IDENTITY_JSON).brand.domain }}
+        run: |
+          set -euo pipefail
+          [[ "$PRODUCT_DOMAIN" =~ ^[a-z0-9.-]+$ ]]
+          remaining=$(( RELEASE_DEADLINE - $(date +%s) - 1 ))
+          (( remaining > 0 ))
+          # Inspect the public response as data. Never execute deployed scripts on the release runner.
+          opening=$(mktemp)
+          trap 'rm -f "$opening"' EXIT
+          timeout "$remaining" curl --fail --silent --show-error --max-time 6 --retry 1 --max-filesize 4194304 "https://www.$PRODUCT_DOMAIN/" > "$opening"
+          node -e '
+            const html = require("node:fs").readFileSync(process.argv[1], "utf8");
+            for (const layout of ["compact", "wide"]) {
+              const start = "<template id=\"fresh-landing-" + layout + "\">";
+              const body = html.split(start)[1]?.split("</template>")[0];
+              if (!body || !/<button\b/.test(body) || !/<nav\b/.test(body)) {
+                throw new Error("Missing opening controls for " + layout);
+              }
+            }
+            if (!/<script\b[^>]*type="module"[^>]*src="[^"]+"/.test(html))
+              throw new Error("Missing application module");
+          ' "$opening"
 
   release-promote-migration:
     name: Promote release with Durable Object migration
@@ -476,6 +511,7 @@ jobs:
         if: steps.order.outputs.superseded != 'true'
         env: *worker-operation
         run: timeout --kill-after=5 "$(remaining=$(( RELEASE_DEADLINE - $(date +%s) )); (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) && echo "$remaining")" bun run deploy:local full
+      - *opening-experience
 
   release-data:
     name: Publish release data
@@ -520,11 +556,12 @@ jobs:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         with:
           version: 2026.9.13
-          install_args: bun node
-          cache_key_prefix: mise-small-v1
+          install_args: bun
+          cache_key_prefix: mise-bun-v1
+          cache_save_post: true
       - if: steps.order.outputs.superseded != 'true'
-        name: Install frozen workspace dependencies
-        run: bun install --frozen-lockfile --ignore-scripts
+        name: Install frozen data dependencies
+        run: bun install --frozen-lockfile --ignore-scripts --filter ./ --filter @libs/secrets-server-ts --filter @libs/runtime-server-ts --filter @libs/billing-server-ts --filter @libs/chess-puzzle-server-ts --filter @apps/product-api-ts
       - if: steps.order.outputs.superseded != 'true'
         name: Inject public build identity
         env:
@@ -546,6 +583,7 @@ jobs:
         name: Publish the schema and data this commit owns, unless a newer commit already did
         id: data
         env:
+          PRODUCT_IDENTITY_PREPARED: configured
           TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
@@ -668,9 +706,11 @@ jobs:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         with:
           version: 2026.9.13
-          install_args: bun node
-          cache_key_prefix: mise-small-v1
-      - *install-workspace
+          install_args: bun
+          cache_key_prefix: mise-bun-v1
+          cache_save_post: true
+      - name: Install frozen index dependencies
+        run: bun install --frozen-lockfile --ignore-scripts --filter ./ --filter @libs/secrets-server-ts --filter @libs/runtime-server-ts
       - *inject-identity
       - *materialize-identity
       - *reserve-production
@@ -678,6 +718,7 @@ jobs:
       - name: Reconcile the workload indexes
         if: steps.order.outputs.superseded != 'true'
         env:
+          PRODUCT_IDENTITY_PREPARED: configured
           TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |

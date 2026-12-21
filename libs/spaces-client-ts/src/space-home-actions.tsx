@@ -70,9 +70,8 @@ export function useSpaceActionCopy(): SpaceActionCopy {
 function toLauncherAction(
   game: SpaceActionGame,
   action: GameClientAction,
-  copy: SpaceActionCopy,
-  testId: string
-): GameShortcut | null {
+  copy: SpaceActionCopy
+): GameShortcut {
   const words = copy(game.mode?.game ?? game.title, action.kind);
   return {
     key: encodeSpaceActionKey(game.id, action.screen),
@@ -80,7 +79,7 @@ function toLauncherAction(
     screen: action.screen,
     title: words.title,
     caption: words.caption,
-    testId,
+    testId: spaceQuickActionTestId(game.id, action.screen),
   };
 }
 
@@ -182,23 +181,16 @@ export function spaceQuickActions(
       if (taken >= limit || picked.size >= MAX_QUICK_ACTIONS) return;
       const family = game.family ?? game.id;
       if (picked.has(family)) continue;
-      const built = toLauncherAction(
-        game,
-        action,
-        copy,
-        spaceQuickActionTestId(game.id, action.screen)
-      );
-      if (built === null) continue;
-      picked.set(family, built);
+      picked.set(family, toLauncherAction(game, action, copy));
       taken += 1;
     }
   };
   if (present === 1) {
     const playable = ({ action }: Candidate) =>
-      action.kind === 'puzzle-packs' ||
-      (action.kind === 'vs-bot' && !action.requiresConnection);
+      !action.requiresConnection &&
+      (action.kind === 'puzzle-packs' || action.kind === 'vs-bot');
     pick(recent.filter(playable), MAX_RECENT_PICKS);
-    pick(offering(primaries, 'puzzle-packs'), 2);
+    pick(offering(primaries, 'puzzle-packs').filter(playable), 2);
     pick(offering(primaries, 'vs-bot').filter(playable), MAX_QUICK_ACTIONS);
     return [...picked.values()];
   }

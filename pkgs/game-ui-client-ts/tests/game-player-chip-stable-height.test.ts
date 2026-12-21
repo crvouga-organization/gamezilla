@@ -36,10 +36,10 @@ test("a chip's facts keep one line, no sliver of the next", () => {
   expect(facts).not.toContain('overflow: hidden;');
 });
 
-test('compact tablet and short-phone chipFrame rules reserve avatar border-box height when timed hides avatars', () => {
+test('compact seats keep the minimum control height even with small type and no avatar', () => {
   const sheet = read(SHEET);
   const compactMatches = sheet.match(
-    /min-height:\s*calc\(2rem \+ 2 \* var\(--ui-space-hairline\)\);/g
+    /min-height:\s*var\(--ui-control-size-md\);/g
   );
   expect(compactMatches).toHaveLength(2);
 });

@@ -1,12 +1,7 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
-  Details,
-  Diagnostic,
-  Narrative,
-} from '@pkgs/ui-semantic-client-ts/semantic-content';
-import {
-  Region,
   Section,
   Supplementary,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
@@ -15,6 +10,7 @@ import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { CrashCopyButton } from './crash-copy-button';
+import { ErrorDetails, ReportBugAction } from './recovery-support';
 
 export type CrashScreenViewProps = {
   readonly recovery: 'retry' | 'reload';
@@ -34,19 +30,6 @@ export type CrashScreenViewProps = {
   readonly onReportBug: () => void;
 };
 
-function CrashDetails(props: { readonly message: string }): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Details purpose="diagnostics" title={t`Error details`}>
-      <Section purpose="diagnostics">
-        <Region purpose="diagnostics" name={t`Error message`}>
-          <Diagnostic context="details">{props.message}</Diagnostic>
-        </Region>
-      </Section>
-    </Details>
-  );
-}
-
 export function useCrashTitle(): (
   recovery: CrashScreenViewProps['recovery']
 ) => string {
@@ -57,19 +40,8 @@ export function useCrashTitle(): (
       : t`Something went wrong`;
 }
 
-type CrashIncident = Pick<
-  CrashScreenViewProps,
-  | 'recovery'
-  | 'message'
-  | 'reference'
-  | 'copying'
-  | 'onReload'
-  | 'onCopy'
-  | 'onReportBug'
->;
-
 function CrashOtherWaysOut(props: {
-  readonly incident: CrashIncident;
+  readonly incident: CrashScreenViewProps;
 }): JSX.Element {
   const { t } = useLingui();
   return (
@@ -82,18 +54,13 @@ function CrashOtherWaysOut(props: {
           run={() => props.incident.onReload()}
         />
       </Show>
-      <Action
-        purpose="support"
-        label={t`Send feedback`}
-        task="report"
-        run={() => props.incident.onReportBug()}
-      />
+      <ReportBugAction onReportBug={props.incident.onReportBug} />
     </Section>
   );
 }
 
 function CrashEvidence(props: {
-  readonly incident: CrashIncident;
+  readonly incident: CrashScreenViewProps;
 }): JSX.Element {
   return (
     <Supplementary subject="evidence">
@@ -111,7 +78,7 @@ function CrashEvidence(props: {
             onCopy={props.incident.onCopy}
           />
         </Section>
-        <CrashDetails message={props.incident.message} />
+        <ErrorDetails message={props.incident.message} />
       </Section>
     </Supplementary>
   );

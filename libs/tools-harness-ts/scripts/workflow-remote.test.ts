@@ -23,9 +23,7 @@ import {
 
 const WORKFLOWS = join(import.meta.dirname, '../../../.github/workflows');
 
-function deployWorkflow(): Fixture {
-  return readYamlFixture(join(WORKFLOWS, 'deploy.yml'));
-}
+const deployWorkflow = () => readYamlFixture(join(WORKFLOWS, 'deploy.yml'));
 
 function stepsOf(workflow: Fixture, job: string): Fixture[] {
   const steps = valueAt(workflow, 'jobs', job, 'steps');
@@ -363,6 +361,7 @@ test('run the independent merge evidence rejection suite as a required CI contra
         '--reporter-outfile=' + report,
         './factory-merge-evidence.test.ts',
         './factory-ui-evidence.test.ts',
+        '../../../pkgs/ui-quality-harness-ts/tests/experience-ci.test.ts',
         './critical-preload.test.ts',
       ],
       {
@@ -382,14 +381,15 @@ test('run the independent merge evidence rejection suite as a required CI contra
       'a full audit binds the PR head and tested merge result or exact queue revision',
       'same-name manual reports, other repositories and stale attempts cannot qualify',
       'missing, duplicate, skipped and mixed-attempt UI evidence is rejected',
+      'automatic UI events require smoke or a reproducible seeded sweep',
+      'the UI report rejects missing, stale, reclassified or tampered experience evidence',
       'instrumentation requires the original manifest and source bytes for every measured import',
       'execution counters are attributed only to the original source positions and counter identities',
       'the exact critical manifest cannot conceal extra commands or lifecycle hooks',
     ]) {
-      expect(
-        cases.filter((item) => item.name === name).map((item) => item.status),
-        name
-      ).toEqual(['passed']);
+      const matches = cases.filter((item) => item.name === name);
+      const statuses = matches.map((item) => item.status);
+      expect(statuses, name).toEqual(['passed']);
     }
   } finally {
     removeTree(dir);

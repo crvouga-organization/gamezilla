@@ -2,7 +2,6 @@ import {
   type CompanionMood,
   Guidance,
 } from '@pkgs/game-companion-client-ts/guidance';
-import { Audience } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
@@ -45,9 +44,6 @@ function StatusLineTrailing(props: {
         />
       </Show>
       <PuzzleClockLabel elapsedMs={props.attempt.elapsedMs} />
-      <Show when={props.attempt.spectator}>
-        <Audience subject="puzzle" />
-      </Show>
     </>
   );
 }

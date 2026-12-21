@@ -61,7 +61,19 @@ export const LiveNoGuests: Story = {
 export const CheckingHost: Story = { args: { connection: 'loading' } };
 
 /** An earlier join was not confirmed: Join offers to check again. */
-export const JoinNotConfirmed: Story = { args: { joinPending: true } };
+export const JoinNotConfirmed: Story = {
+  args: { joinPending: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const title = await canvas.findByRole('heading', {
+      name: JOINED_SPACE.title,
+    });
+    const action = canvas.getByTestId(Handles.spaceJoin);
+    await expect(title.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      action.getBoundingClientRect().top
+    );
+  },
+};
 
 /** Joining was tried without a connection: said plainly above the space. */
 export const JoinNeedsConnection: Story = {

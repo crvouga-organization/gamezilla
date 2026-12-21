@@ -1,5 +1,7 @@
 #!/usr/bin/env bun
-// @io-wall-ok process environment
+// @io-wall-ok filesystem process environment
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { requireReleaseWorkflow } from '@libs/infra-server-ts/release-context';
 import {
@@ -31,7 +33,11 @@ import { COMMIT_HASH_HEX_REGEX } from '@pkgs/git-shared-ts/git';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { retainedAssetStore } from '../src/retained-asset-store';
 import { assertDistBuiltFor, sealReleaseDist } from './dist-commit';
-import { buildMobileBundle, packageMobileUpdate } from './mobile-update';
+import {
+  buildMobileBundle,
+  installMobileUpdate,
+  prepareMobileUpdate,
+} from './mobile-update';
 import { assertPublicPages } from './public-pages';
 import { writeDistHeaders } from './release-headers';
 import {
@@ -111,12 +117,6 @@ async function handoverPending(): Promise<boolean> {
   );
 }
 
-const [rawSecrets, before, handover] = await Promise.all([
-  workerSecrets(),
-  state.namespaces(),
-  handoverPending(),
-]);
-const secrets = { ...rawSecrets, BUILD_SHA: commitHash };
 const route = {
   check: async (): Promise<void> => {
     const moving = domainsToMove(env, await state.domains());
@@ -135,17 +135,24 @@ const route = {
       ok('Custom domain', `${domain.hostname} → ${env.worker.name}`);
   },
 };
-const release = {
-  appDir: productDir,
-  secrets,
-  resources: {
-    hyperdriveId: hyperdriveId(),
-    roomMigrations: roomMigrations(env, before),
-  },
-  message: commitHash,
-  handover,
-  route,
-};
+
+function releaseConfig(
+  rawSecrets: Readonly<Record<string, string>>,
+  before: Awaited<ReturnType<typeof state.namespaces>>,
+  handover: boolean
+) {
+  return {
+    appDir: productDir,
+    secrets: { ...rawSecrets, BUILD_SHA: commitHash },
+    resources: {
+      hyperdriveId: hyperdriveId(),
+      roomMigrations: roomMigrations(env, before),
+    },
+    message: commitHash,
+    handover,
+    route,
+  };
+}
 
 async function deleteRetiredWorker(): Promise<void> {
   const retired = await retiredWorkerLeft();
@@ -159,29 +166,62 @@ async function deleteRetiredWorker(): Promise<void> {
   ok('Previous Worker', `deleted ${retired}`);
 }
 
+async function buildReleaseArtifacts(buildWeb: boolean, apiUrl: string) {
+  const linguiCacheDir = mkdtempSync(join(tmpdir(), 'lingui-macro-cache-'));
+  const buildEnv: NodeJS.ProcessEnv = {
+    ...process.env,
+    LINGUI_MACRO_CACHE_DIR: linguiCacheDir,
+  };
+  try {
+    const webBuild = buildWeb
+      ? runAsync('bun', ['run', 'build'], {
+          cwd: productDir,
+          env: buildEnv,
+          label: 'product-worker: web build',
+        })
+      : Promise.resolve();
+    const preparedMobile = buildMobileBundle(productDir, commitHash, apiUrl, {
+      LINGUI_MACRO_CACHE_DIR: linguiCacheDir,
+    }).then((bundle) => prepareMobileUpdate(bundle, commitHash));
+    const assetStore = retainedAssetStore(
+      process.env,
+      createGlobalHttpClient(),
+      RELEASE_STORE_ATTEMPTS
+    );
+    const preflight = Promise.all([
+      workerSecrets(),
+      state.namespaces(),
+      handoverPending(),
+    ]);
+    const workerConfig = preflight.then(([, before]) =>
+      prepareWorkerConfig(productDir, {
+        hyperdriveId: hyperdriveId(),
+        roomMigrations: roomMigrations(env, before),
+      })
+    );
+    const checkedWeb = webBuild.then(() => checkBuiltWeb(commitHash));
+    return await Promise.all([
+      checkedWeb,
+      preparedMobile,
+      assetStore,
+      workerConfig,
+      preflight,
+    ]);
+  } finally {
+    removeTree(linguiCacheDir);
+  }
+}
+
 async function buildAndUploadVersion(buildWeb: boolean) {
   const apiUrl = `https://${env.hosts.api}`;
-  const webBuild = buildWeb
-    ? runAsync('bun', ['run', 'build'], {
-        cwd: productDir,
-        label: 'product-worker: web build',
-      })
-    : Promise.resolve();
-  const mobileBuild = buildMobileBundle(productDir, commitHash, apiUrl);
-  const workerConfig = prepareWorkerConfig(productDir, release.resources);
-  const assetStore = retainedAssetStore(
-    process.env,
-    createGlobalHttpClient(),
-    RELEASE_STORE_ATTEMPTS
-  );
-  const checkedWeb = webBuild.then(() => checkBuiltWeb(commitHash));
-  const [{ original, generated }, mobileBundle, assets, prebuiltConfig] =
-    await Promise.all([checkedWeb, mobileBuild, assetStore, workerConfig]);
-  const mobile = await packageMobileUpdate(
-    mobileBundle,
-    join(productDir, 'dist'),
-    commitHash
-  );
+  const [
+    { original, generated },
+    mobileUpdate,
+    assets,
+    { config: prebuiltConfig, previousVersion },
+    [rawSecrets, before, handover],
+  ] = await buildReleaseArtifacts(buildWeb, apiUrl);
+  const mobile = installMobileUpdate(mobileUpdate, join(productDir, 'dist'));
   const manifest = sealReleaseDist(join(productDir, 'dist'), commitHash, {
     original,
     generated,
@@ -189,8 +229,14 @@ async function buildAndUploadVersion(buildWeb: boolean) {
   });
   if (assets === null)
     throw new Error('Release asset storage requires S3 credentials');
-  await retainReleaseAssets(join(productDir, 'dist'), assets);
-  return uploadAppWorker({ ...release, manifest, prebuiltConfig });
+  const release = releaseConfig(rawSecrets, before, handover);
+  const [retained, uploaded] = await Promise.allSettled([
+    retainReleaseAssets(join(productDir, 'dist'), assets),
+    uploadAppWorker({ ...release, manifest, prebuiltConfig, previousVersion }),
+  ]);
+  if (retained.status === 'rejected') throw retained.reason;
+  if (uploaded.status === 'rejected') throw uploaded.reason;
+  return uploaded.value;
 }
 
 if (phase === 'upload' || phase === 'build-and-upload') {
@@ -209,6 +255,12 @@ if (phase === 'upload' || phase === 'build-and-upload') {
       : 'carries a Durable Object migration; ships at go-live'
   );
 } else {
+  const [rawSecrets, before, handover] = await Promise.all([
+    workerSecrets(),
+    state.namespaces(),
+    handoverPending(),
+  ]);
+  const release = releaseConfig(rawSecrets, before, handover);
   try {
     const result = await goLiveAppWorker(release);
     ok('Application Worker', `version ${result.versionId}`);

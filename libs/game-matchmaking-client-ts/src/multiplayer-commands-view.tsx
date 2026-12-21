@@ -16,14 +16,13 @@ import type {
 } from './multiplayer-game-view';
 import type { MultiplayerPlaceFrame } from './multiplayer-place-frame';
 
-type CommandsProps = MultiplayerPlaceFrame & {
+type CommandsProps = Pick<MultiplayerPlaceFrame, 'stage'> & {
   readonly game: MultiplayerGameView;
   readonly commands: MultiplayerGameCommands;
   readonly onMoves: () => void;
   /** Closes the sheet, back to the game. */
   readonly onClose: () => void;
-  /** No connection: draw, resign and abort stay held back. */
-  readonly offline?: boolean | undefined;
+  readonly canCommand: boolean;
   readonly visible?: boolean | undefined;
 };
 
@@ -41,7 +40,7 @@ function useSending(onAccepted: () => void) {
 
 function LeaveRows(
   props: {
-    readonly match: Pick<CommandsProps, 'game' | 'offline' | 'commands'>;
+    readonly match: Pick<CommandsProps, 'game' | 'canCommand' | 'commands'>;
   } & { readonly busy: boolean }
 ): JSX.Element {
   return (
@@ -57,7 +56,7 @@ function LeaveRows(
                 title={<Trans>Abort the multiplayer game</Trans>}
                 description={<Trans>No result and no rating change.</Trans>}
                 consequence="destructive"
-                disabled={props.busy || props.match.offline === true}
+                disabled={props.busy || !props.match.canCommand}
                 run={() => props.match.commands.ask('abort')}
                 dataSet={{ testid: 'multiplayer-abort' }}
               />
@@ -69,7 +68,7 @@ function LeaveRows(
               title={<Trans>Resign multiplayer game</Trans>}
               description={<Trans>Ends the game now.</Trans>}
               consequence="destructive"
-              disabled={props.busy || props.match.offline === true}
+              disabled={props.busy || !props.match.canCommand}
               run={() => props.match.commands.ask('resign')}
               dataSet={{ testid: 'multiplayer-resign' }}
             />
@@ -129,7 +128,7 @@ function BoardRows(
 
 function DrawRows(
   props: {
-    readonly match: Pick<CommandsProps, 'game' | 'offline' | 'commands'>;
+    readonly match: Pick<CommandsProps, 'game' | 'canCommand' | 'commands'>;
   } & { readonly draw: ReturnType<typeof useSending> }
 ): JSX.Element {
   return (
@@ -144,7 +143,7 @@ function DrawRows(
               <Loading scope="operation" label={t`Sending`} />
             ) : undefined
           }
-          disabled={props.draw.sending() || props.match.offline === true}
+          disabled={props.draw.sending() || !props.match.canCommand}
           run={() => props.draw.send(props.match.commands.offerDraw)}
           dataSet={{ testid: 'multiplayer-offer-draw' }}
         />

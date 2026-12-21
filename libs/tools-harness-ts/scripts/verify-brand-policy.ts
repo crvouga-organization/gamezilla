@@ -10,6 +10,7 @@ import {
   brandTokens,
   brandViolations,
   type GeneratedArtifact,
+  IDENTITY_DIR,
   renderViolation,
   type ScannedFile,
   verifiedArtifacts,
@@ -47,11 +48,15 @@ function listFiles(): string[] {
     .filter((path) => path.length > 0 && existsSync(join(ROOT, path)));
 }
 
-function read(path: string): ScannedFile {
+function read(path: string, exempt: ReadonlySet<string>): ScannedFile {
+  if (path.startsWith(IDENTITY_DIR) || exempt.has(path)) {
+    return { path, text: null };
+  }
   const full = join(ROOT, path);
-  if (!existsSync(full)) return { path, text: null };
-  const stat = statSync(full);
-  if (!stat.isFile() || stat.size > MAX_TEXT_BYTES) return { path, text: null };
+  const stat = statSync(full, { throwIfNoEntry: false });
+  if (!stat?.isFile() || stat.size > MAX_TEXT_BYTES) {
+    return { path, text: null };
+  }
   const bytes = readFileSync(full);
   const sniff = bytes.subarray(0, 8192);
   return { path, text: sniff.includes(0) ? null : bytes.toString('utf8') };
@@ -96,7 +101,7 @@ export function collectBrandPolicyErrors(
         ? readFileSync(join(ROOT, path), 'utf8')
         : null
   );
-  const files = targetPaths.map(read);
+  const files = targetPaths.map((path) => read(path, exempt));
   const tokens = configuredIdentity
     ? brandTokens(PRODUCT, identityInput(configuredIdentity))
     : brandTokens(PRODUCT);

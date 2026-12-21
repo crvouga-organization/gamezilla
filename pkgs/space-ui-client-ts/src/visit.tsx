@@ -1,3 +1,4 @@
+import { useShownChoice } from '@pkgs/clock-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { ActivityRegion } from '@pkgs/ui-root-client-ts/activity-region';
 import {
@@ -5,6 +6,7 @@ import {
   useScreenActive,
 } from '@pkgs/ui-root-client-ts/screen-focus';
 import { useActivityNavigation } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
@@ -179,8 +181,6 @@ type Gathering = Room & {
   invite?: SpaceLauncherInvite | undefined;
   prepare?: (key: string) => void;
   choose: (key: string) => void;
-  /** The tile or shortcut tapped and on its way open (its `key`). */
-  opening?: string | undefined;
   open: (action: SpaceLauncherAction) => void;
   references: {
     waiting: string;
@@ -190,46 +190,63 @@ type Gathering = Room & {
   };
 };
 
-function GatherBody(props: {
-  readonly gathering: Gathering;
-  readonly controlsReady: Accessor<boolean>;
-  readonly active: Accessor<boolean>;
-}): JSX.Element {
+function GatherBody(props: Gathering): JSX.Element {
+  const active = useScreenActive();
+  const session = useSpaceSessionStatus();
+  const { opening, openAfterShowing } = useShownChoice();
+  const canChoose = () =>
+    active() &&
+    props.roleKnown &&
+    props.permissions.chooseGame &&
+    !session?.readOnly;
+
+  const choose = (key: string) =>
+    openAfterShowing(key, () =>
+      untrack(() => {
+        if (canChoose() && props.games.some((game) => game.key === key))
+          props.choose(key);
+      })
+    );
+  const open = (action: SpaceLauncherAction) =>
+    openAfterShowing(action.key, () =>
+      untrack(() => {
+        if (!canChoose()) return;
+        const current = props.quickActions.find(
+          (item) => item.key === action.key
+        );
+        if (current) props.open(current);
+      })
+    );
   return (
     <Show
-      when={props.gathering.roleKnown}
+      when={props.roleKnown}
       fallback={
-        <Loading
-          scope="page"
-          dataSet={{ testid: props.gathering.references.loading }}
-        />
+        <Loading scope="page" dataSet={{ testid: props.references.loading }} />
       }
     >
-      {props.gathering.offer}
-      <Show when={props.controlsReady()}>
-        <SpaceLauncher
-          controlsPainted
-          can={props.gathering.permissions}
-          hostName={props.gathering.visit.hostName}
-          present={props.gathering.present}
-          people={props.gathering.people}
-          onMembers={props.gathering.visit.onMembers}
-          games={props.gathering.games}
-          quickActions={props.gathering.quickActions}
-          invite={props.gathering.invite}
-          onPrepare={props.gathering.prepare}
-          onChoose={props.gathering.choose}
-          opening={props.gathering.opening}
-          onAction={props.gathering.open}
-          testIds={{
-            status: props.gathering.permissions.chooseGame
-              ? undefined
-              : props.gathering.references.waiting,
-            presence: props.gathering.references.presence,
-            quickActions: props.gathering.references.shortcuts,
-          }}
-        />
-      </Show>
+      {props.offer}
+      <SpaceLauncher
+        controlsPainted
+        can={props.permissions}
+        hostName={props.visit.hostName}
+        present={props.present}
+        people={props.people}
+        onMembers={props.visit.onMembers}
+        games={props.games}
+        quickActions={props.quickActions}
+        invite={props.invite}
+        onPrepare={canChoose() ? props.prepare : undefined}
+        onChoose={canChoose() ? choose : undefined}
+        opening={opening()}
+        onAction={canChoose() ? open : undefined}
+        testIds={{
+          status: props.permissions.chooseGame
+            ? undefined
+            : props.references.waiting,
+          presence: props.references.presence,
+          quickActions: props.references.shortcuts,
+        }}
+      />
     </Show>
   );
 }
@@ -257,13 +274,7 @@ function VisitGather(props: {
       return next.host.claim(() => next.override);
     }
   );
-  return (
-    <GatherBody
-      gathering={props.gathering}
-      controlsReady={() => true}
-      active={screenActive}
-    />
-  );
+  return <GatherBody {...props.gathering} />;
 }
 
 function StandaloneGather(props: Gathering): JSX.Element {
@@ -288,11 +299,7 @@ function StandaloneGather(props: Gathering): JSX.Element {
       notice={props.notice}
       testIds={props.visit.testIds}
     >
-      <GatherBody
-        gathering={props}
-        controlsReady={() => true}
-        active={() => true}
-      />
+      <GatherBody {...props} />
     </SpaceStageTemplate>
   );
 }

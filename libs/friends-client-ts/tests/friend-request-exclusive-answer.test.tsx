@@ -40,7 +40,8 @@ const router = {
 };
 function renderAnswers(
   kind: 'pills' | 'modal',
-  perform: (answer: string) => Promise<void>
+  perform: (answer: string) => Promise<void>,
+  interaction: Notification = REQUEST
 ) {
   let closes = 0;
   let navigations = 0;
@@ -68,7 +69,7 @@ function renderAnswers(
             ) : (
               <FriendRequestDecisionModal
                 visible
-                interaction={REQUEST}
+                interaction={interaction}
                 actions={{
                   performAction: (_id, action) => perform(action),
                   markRead: async () => {},
@@ -136,3 +137,23 @@ for (const answer of ['Accept', 'Decline']) {
     expect(probe.closes()).toBe(1);
   });
 }
+
+test('a request without a profile link offers only the available decisions', () => {
+  const { deepLink: _link, ...request } = REQUEST;
+  renderAnswers('modal', async () => undefined, request);
+  expect(screen.queryByRole('button', { name: 'View profile' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Accept' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Decline' })).toBeEnabled();
+});
+
+test('the modal respects a disabled published answer', () => {
+  renderAnswers('modal', async () => undefined, {
+    ...REQUEST,
+    actions: REQUEST.actions.map((action) => ({
+      ...action,
+      disabled: action.id === 'accept',
+    })),
+  });
+  expect(screen.getByRole('button', { name: 'Accept' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Decline' })).toBeEnabled();
+});

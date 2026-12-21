@@ -130,7 +130,7 @@ export function MultiplayerSearchingView(props: SearchingProps): JSX.Element {
           <WaitingDescriptionSlot search={props.search} offline={offline()} />
         }
         outlook={
-          <Show when={!offline()}>
+          <Show when={!offline() && !props.search.watching}>
             <MultiplayerSearchOutlook players={props.search.players} />
           </Show>
         }

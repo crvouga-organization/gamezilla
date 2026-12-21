@@ -15,28 +15,6 @@
 .shell[data-layout="compact"] {
   gap: var(--ui-space-xs);
 }
-.shell[data-layout="compact"] > :first-child {
-  padding: calc(var(--ui-space-xs) + env(safe-area-inset-top, 0px))
-    calc(var(--ui-space-sm) + env(safe-area-inset-right, 0px))
-    var(--ui-space-none)
-    calc(var(--ui-space-sm) + env(safe-area-inset-left, 0px));
-}
-.shell[data-layout="compact"] > :first-child > * {
-  min-height: calc(var(--ui-control-size-md) + 2 * var(--ui-space-xs));
-}
-@container (width < 21rem) {
-  .shell[data-layout="compact"] > .spaceBarFrame {
-    padding-inline: calc(var(--ui-space-xs) + env(safe-area-inset-left, 0px))
-      calc(var(--ui-space-xs) + env(safe-area-inset-right, 0px));
-  }
-}
-
-@container (max-width: 340px) {
-  .shell[data-layout="compact"] > .spaceBarFrame:first-child {
-    padding-left: calc(var(--ui-space-xs) + env(safe-area-inset-left, 0px));
-    padding-right: calc(var(--ui-space-xs) + env(safe-area-inset-right, 0px));
-  }
-}
 @container space-bar (max-width: 340px) {
   .spaceBarFrame > [data-component="SpaceBar"],
   .spaceBarContext {
@@ -125,13 +103,6 @@
 
 .spaceBarFrame {
   container: space-bar / inline-size;
-  width: 100%;
-  max-width: var(--ui-max-width-wide);
-  margin-inline: auto;
-}
-.shell[data-layout="wide"] > .spaceBarFrame {
-  border-bottom: var(--ui-space-hairline) solid var(--ui-color-border);
-  padding-bottom: var(--ui-space-xs);
 }
 
 .spaceBarContext {
@@ -237,6 +208,19 @@
   padding-inline: var(--ui-space-sm);
 }
 @container space-bar (width < 22rem) {
+  .shell[data-layout="compact"]
+    [data-space-row="actions"]:has(.statusPlace [role="status"]) {
+    flex-wrap: wrap;
+    & .spaceBarContext {
+      display: contents;
+    }
+    & .statusPlace {
+      display: flex;
+      flex-basis: 100%;
+      order: 1;
+      justify-content: center;
+    }
+  }
   .placeButton {
     justify-content: center;
     padding-inline: var(--ui-space-none);
@@ -262,32 +246,6 @@
   [data-component="SpaceBar"] {
     gap: var(--ui-space-none);
   }
-}
-
-.activity {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 1 auto;
-  min-width: var(--ui-control-size-md);
-  min-height: var(--ui-control-size-md);
-  padding: var(--ui-space-sm);
-  border: 0;
-  border-radius: var(--ui-radius-full);
-  background-color: transparent;
-  color: var(--ui-color-text);
-  font-family: var(--ui-font-sans);
-  font-weight: var(--ui-font-weight-semibold);
-  font-size: var(--ui-font-size-sm);
-  line-height: var(--ui-leading-sm);
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.activity:focus-visible {
-  outline: 2px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
 }
 
 .activityPlace {

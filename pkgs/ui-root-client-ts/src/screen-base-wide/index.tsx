@@ -200,7 +200,7 @@ function WideShell(
   const titleInContent = () => props.titlePlacement === 'content';
   const shellNavigation = usePublishScreenNavigation(
     () => props.breadcrumbs,
-    titleInContent() ? undefined : titleId,
+    () => (titleInContent() ? undefined : titleId),
     () => barActions()
   );
   const trailInBar = () => shellNavigation() && props.breadcrumbs.length > 1;

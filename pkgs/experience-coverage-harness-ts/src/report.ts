@@ -9,7 +9,6 @@ import {
   percentile,
   type ScreenTimings,
   type ShardProfile,
-  sumScreenTimings,
 } from '@pkgs/ui-quality-shared-ts/profiling';
 import type {
   DefectCalibrationMap,
@@ -22,15 +21,9 @@ import type {
   VlmCritique,
 } from '@pkgs/ui-quality-shared-ts/types';
 
-export {
-  type AggregateProfile,
-  buildShardProfile,
-  type ScreenTimings,
-  type ShardProfile,
-  sumScreenTimings,
-};
+export { buildShardProfile, type ScreenTimings, type ShardProfile };
 
-export const UICLIP_PASS_THRESHOLD = 0.5;
+const UICLIP_PASS_THRESHOLD = 0.5;
 
 export type ScreenScoreRecord = {
   readonly key: string;
@@ -95,14 +88,14 @@ export type RankedScreen = ScreenScoreRecord & {
   readonly rawDelta?: number;
 };
 
-export type AreaStats = {
+type AreaStats = {
   readonly area: string;
   readonly count: number;
   readonly meanScore: number;
   readonly minScore: number;
 };
 
-export type RecurringDefectStat = {
+type RecurringDefectStat = {
   readonly tag: string;
   readonly category: string;
   readonly tip: string;
@@ -111,7 +104,7 @@ export type RecurringDefectStat = {
   readonly meanZScore: number;
 };
 
-export type ViolationBreakdown = Readonly<Record<ViolationCategory, number>>;
+type ViolationBreakdown = Readonly<Record<ViolationCategory, number>>;
 
 export type UiQualitySummary = {
   readonly generatedAt: string;

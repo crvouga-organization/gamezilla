@@ -2,7 +2,7 @@ name: CI Failure Issues
 run-name: "CI Failure Issues · completed"
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
-    workflows: [Verify Full, Verify Nightly, Release, Infra, Health, SLO Watch, CI Watchdog, Security Alerts]
+    workflows: [Verify Full, Verify Nightly, Release, Infra, Health, SLO Watch, CI Watchdog, Security Alerts, UI Quality]
     branches: [main]
     types: [completed]
 permissions:
@@ -17,6 +17,7 @@ jobs:
     if: >-
       github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow.name != 'UI Quality' || github.event.workflow_run.event == 'schedule') &&
       (
         github.event.workflow_run.conclusion == 'failure' ||
         github.event.workflow_run.conclusion == 'timed_out' ||
@@ -36,6 +37,9 @@ jobs:
           script: |
             const run = context.payload.workflow_run;
             const repo = context.repo;
+            const ui = context.payload.workflow.name === 'UI Quality';
+            if (ui && (run.event !== 'schedule' || run.path !== '.github/workflows/ui-quality.yml' ||
+                run.head_branch !== 'main' || run.head_repository.full_name !== `${repo.owner}/${repo.repo}`)) return;
             const isDeployOrInfraPaused = async () => {
               if (!['Release', 'Infra'].includes(context.payload.workflow.name)) return false;
               const pausedIssues = (await github.paginate(github.rest.issues.listForRepo, {
@@ -63,6 +67,15 @@ jobs:
               '',
               ...failed.map(job => `- [${job.name}](${job.html_url}): ${job.conclusion}`),
               '',
+              ...(ui ? [
+                'Reproduce the scheduled sweep at this commit with ' +
+                  '`bun run experience:coverage --policy sweep --seed ' + run.run_number + '`.',
+                'Download `ui-quality-report-' + run.id + '-' + run.run_attempt + '` from the linked run. ' +
+                  'In `experience-coverage/report.json`, inspect failed rows for the scenario key, viewport, globals, rule, target and observed detail. ' +
+                  'Match each image digest to `experience-coverage/images/<digest>.png`. Individual shard artifacts retain partial evidence.',
+                'Required screens must pass with screenshots. Treat missing evidence or infrastructure errors as incomplete verification and confirm a product defect before changing the UI.',
+                ''
+              ] : []),
               'Read the linked job logs, fix the root cause in a pull request, and add regression coverage. Close this issue after verifying recovery.',
               '',
               marker

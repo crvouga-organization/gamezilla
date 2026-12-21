@@ -364,6 +364,9 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.guidance:not(:has(:focus-visible)) [data-slot="collapsible-trigger"] {
+  inline-size: max-content;
+}
 .guidance:has(:focus-visible) {
   position: absolute;
   z-index: 5;

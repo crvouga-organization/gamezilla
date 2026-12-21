@@ -145,11 +145,21 @@ function queue(repo: Row) {
       return { ...pull(data), rank };
     })
     .sort((a, b) => a.rank - b.rank || a.number - b.number);
-  return { raw, pulls, issues: open.filter((i) => !covered.has(i.number)) };
+  const releaseIncident = open.some(
+    (i) =>
+      i.priority === priority.indexOf('ci-failure') &&
+      i.title === 'Release is failing on main'
+  );
+  return {
+    raw,
+    pulls,
+    releaseIncident,
+    issues: open.filter((i) => !covered.has(i.number)),
+  };
 }
 
 function factoryPlan(repo: Row) {
-  const { raw, pulls, issues } = queue(repo);
+  const { raw, pulls, issues, releaseIncident } = queue(repo);
   const eligible = pulls.filter((p) => p.eligible);
   const ready = eligible.find((p) => p.clean && p.state === 'CLEAN' && p.armed);
   const next = eligible.find(
@@ -158,6 +168,7 @@ function factoryPlan(repo: Row) {
   const active = raw.filter((p) => p['isDraft'] !== true).length;
   return {
     paused: false,
+    releaseIncident,
     open: active,
     issues,
     repair: eligible.filter(

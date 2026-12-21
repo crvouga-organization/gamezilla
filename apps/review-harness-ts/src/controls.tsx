@@ -52,11 +52,13 @@ export function Badge({ value }: { value: string }) {
       size="sm"
       variant="soft"
       color={
-        ['human-approved', 'verified'].includes(value)
+        ['human-approved', 'verified', 'pass'].includes(value)
           ? 'success'
-          : value === 'failed' || value === 'changes requested'
+          : ['failed', 'fail', 'changes requested'].includes(value)
             ? 'danger'
-            : ['missing', 'stale'].includes(value)
+            : ['missing', 'stale', 'unverified', 'infrastructure'].includes(
+                  value
+                )
               ? 'warning'
               : 'default'
       }

@@ -18,8 +18,14 @@ import {
   artifactManifest,
   materializedFiles,
 } from '@pkgs/vite-workspace-resolver-server-ts/artifact-protection';
+import type { Plugin } from 'vite';
+import { cachedLinguiMacro } from './cached-lingui-macro';
 import { assertDistBuiltFor, sealReleaseDist } from './dist-commit';
-import { packageMobileUpdate } from './mobile-update';
+import {
+  installMobileUpdate,
+  packageMobileUpdate,
+  prepareMobileUpdate,
+} from './mobile-update';
 import { assertPublicPages } from './public-pages';
 import { writeDistHeaders } from './release-headers';
 
@@ -74,6 +80,22 @@ test('a mobile update identifies the native release and checksums the exact arch
       checksum,
     });
     expect(await zip.exists()).toBe(true);
+    const prepared = await prepareMobileUpdate(mobile, COMMIT);
+    const stagedWeb = dist(COMMIT);
+    try {
+      const installed = installMobileUpdate(prepared, stagedWeb);
+      expect(installed.archive.sha256).toBe(checksum);
+      expect(readFileSync(join(stagedWeb, installed.archive.path))).toEqual(
+        readFileSync(join(web, 'assets', 'mobile-' + checksum + '.zip'))
+      );
+      expect(
+        readFileSync(join(stagedWeb, installed.descriptor.path), 'utf8')
+      ).toBe(
+        readFileSync(join(web, 'mobile-update', version + '.json'), 'utf8')
+      );
+    } finally {
+      removeTree(stagedWeb);
+    }
     const entries = await new Bun.Archive(await zip.bytes()).files();
     const payload = ['assets/root.js', 'index.html', 'sw.js'];
     expect([...entries.keys()].sort()).toEqual(
@@ -235,5 +257,76 @@ test('release additions cannot overwrite existing bundle files', () => {
     expect(readFileSync(path, 'utf8')).toBe('pre-existing');
   } finally {
     removeTree(built);
+  }
+});
+
+function linguiHandlerOf(
+  plugin: Plugin
+): (
+  code: string,
+  id: string
+) => Promise<{ code: string; map: unknown } | null> {
+  const hook: unknown = plugin.transform;
+  if (
+    typeof hook !== 'object' ||
+    hook === null ||
+    !('handler' in hook) ||
+    typeof hook.handler !== 'function'
+  ) {
+    throw new Error('Expected object transform hook');
+  }
+  const fn = hook.handler;
+  return (code, id) =>
+    Promise.resolve(Reflect.apply(fn, undefined, [code, id]));
+}
+
+function resolveViteConfig(
+  plugin: Plugin,
+  command: 'build' | 'serve',
+  sourcemap: boolean
+): void {
+  const hook: unknown = plugin.configResolved;
+  if (typeof hook === 'function') {
+    Reflect.apply(hook, undefined, [{ command, build: { sourcemap } }]);
+  }
+}
+
+test('cachedLinguiMacro reuses transformed output across no-sourcemap builds and skips cache in serve mode', async () => {
+  const cacheDir = mkdtempSync(join(tmpdir(), 'cached-lingui-test-'));
+  const sampleMap = { version: 3, mappings: '', sources: [], names: [] };
+  try {
+    let calls = 0;
+    const base: Plugin = {
+      name: 'lingui-macro',
+      transform: {
+        handler(code: string) {
+          calls++;
+          return Promise.resolve({
+            code: `compiled:${code}`,
+            map: sampleMap,
+          });
+        },
+      },
+    };
+    const first = cachedLinguiMacro(base, cacheDir);
+    resolveViteConfig(first, 'build', false);
+    const out1 = await linguiHandlerOf(first)('hello', '/repo/a.tsx?v=1');
+    expect(out1?.code).toBe('compiled:hello');
+    expect(calls).toBe(1);
+    expect(readdirSync(cacheDir)).toHaveLength(1);
+
+    const second = cachedLinguiMacro(base, cacheDir);
+    resolveViteConfig(second, 'build', false);
+    const out2 = await linguiHandlerOf(second)('hello', '/repo/a.tsx?v=2');
+    expect(out2).toEqual({ code: 'compiled:hello', map: null });
+    expect(calls).toBe(1);
+
+    const dev = cachedLinguiMacro(base, cacheDir);
+    resolveViteConfig(dev, 'serve', false);
+    const devOut = await linguiHandlerOf(dev)('hello', '/repo/a.tsx');
+    expect(devOut?.map).toEqual(sampleMap);
+    expect(calls).toBe(2);
+  } finally {
+    removeTree(cacheDir);
   }
 });

@@ -1,11 +1,13 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type {
   MutationDb,
   MutationEnv,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import * as z from 'zod';
 import {
   resolveSpaceMemberId,
@@ -38,14 +40,31 @@ export function memberId(env: MutationEnv): string {
   return resolveSpaceMemberId(spaceActorId(env));
 }
 
+function isSpaceHostRows(value: unknown): value is SpaceHostRow[] {
+  return Array.isArray(value);
+}
+
+function readSpaceHostRows(
+  tx: MutationDb,
+  spaceId: string
+): Promise<SpaceHostRow[]> {
+  return rememberRead(
+    tx,
+    `spaces:host:${spaceId}`,
+    () =>
+      tx.query(sql<SpaceHostRow>`
+        SELECT host_id, host_member_id, host_account_id, stopped_at, ended_at, visibility, deleted_at
+        FROM spaces WHERE id = ${spaceId} LIMIT 1
+      `),
+    isSpaceHostRows
+  );
+}
+
 export async function getSpaceHost(
   tx: MutationDb,
   spaceId: string
 ): Promise<SpaceHostRow> {
-  const rows = await tx.query(sql<SpaceHostRow>`
-    SELECT host_id, host_member_id, host_account_id, stopped_at, ended_at, visibility, deleted_at
-    FROM spaces WHERE id = ${spaceId} LIMIT 1
-  `);
+  const rows = await readSpaceHostRows(tx, spaceId);
   const row = rows[0];
   if (row === undefined || row.host_id === null || row.host_id.length === 0) {
     throw new MutationError('SPACE_NOT_FOUND', 'Space not found.');
@@ -167,13 +186,15 @@ export async function stopSpace(
           SET deleted_at = ${now}
           WHERE space_id = ${spaceId} AND deleted_at IS NULL
         `);
-  await settleAll([
-    announced,
-    tx.run(sql`
+  await finishWriteWave(
+    tx,
+    settleAll([
+      announced,
+      tx.run(sql`
     UPDATE spaces SET stopped_at = ended_at
     WHERE id = ${spaceId} AND stopped_at IS NULL AND ended_at IS NOT NULL
   `),
-    tx.run(sql`
+      tx.run(sql`
     UPDATE spaces
     SET stopped_at = ${now},
         ended_at = ${now},
@@ -182,6 +203,7 @@ export async function stopSpace(
         host_account_id = ${env.accountId}
     WHERE id = ${spaceId} AND (stopped_at IS NULL AND ended_at IS NULL)
   `),
-    closeSessions,
-  ]);
+      closeSessions,
+    ])
+  );
 }

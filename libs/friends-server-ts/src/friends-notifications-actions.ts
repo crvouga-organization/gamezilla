@@ -89,9 +89,11 @@ export class FriendsNotificationsActionHandler {
   ) {}
 
   private mutationEnv(args: FriendsNotificationsActionArgs): MutationEnv {
+    const now = () => new Date(this.time.clock.now());
     return {
       ...accountSyncActor({ accountId: args.actorId, deviceId: args.deviceId }),
-      now: () => new Date(this.time.clock.now()),
+      now,
+      serverNow: now,
       createId: this.time.createId,
     };
   }

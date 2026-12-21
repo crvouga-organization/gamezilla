@@ -1,5 +1,5 @@
 import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import { LOCK_ON_MS } from './battleship-board';
 
 export function outlastLockOn(root: HTMLElement): void {
@@ -46,4 +46,24 @@ export async function assertTargetViewport(
       viewport.innerHeight
     );
   }
+}
+
+export async function correctAim(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  await assertWholeBoardAim(canvasElement);
+  await userEvent.click(aimCell(canvasElement, 'b1'));
+  await expect(
+    canvas.getByTestId('game-session-board-lock-on')
+  ).toHaveTextContent('Locking on B1');
+  const targetBounds = aimCell(canvasElement, 'j10').getBoundingClientRect();
+  await expect(targetBounds.width).toBeGreaterThanOrEqual(32);
+  await expect(targetBounds.height).toBeGreaterThanOrEqual(32);
+  await userEvent.pointer([
+    { keys: '[TouchA]', target: aimCell(canvasElement, 'j9') },
+  ]);
+  await expect(aimCell(canvasElement, 'j9')).toHaveAccessibleName('Fire at J9');
+  await userEvent.pointer([
+    { keys: '[TouchA]', target: aimCell(canvasElement, 'j10') },
+  ]);
+  await assertWholeBoardAim(canvasElement, true);
 }

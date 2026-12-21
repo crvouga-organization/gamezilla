@@ -1,11 +1,11 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { OpeningContent } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { BootLoadingShell } from './boot-loading-shell';
+import { ReportBugAction } from './recovery-support';
 
 export type IdentityBootScreenViewProps = {
   /** `pending` while the local identity binds; `stuck` past its deadline. */
@@ -28,27 +28,24 @@ export function IdentityBootScreenView(
   return (
     <Show when={props.status === 'stuck'} fallback={<BootLoadingShell />}>
       <OpeningContent>
-        <Failure
-          scope="page"
-          title={<Trans>Couldn’t load your account</Trans>}
-          body={
-            <Trans>
-              Check your connection, then reload. Everything saved on this
-              device is kept.
-            </Trans>
-          }
-          retry={{ label: t`Reload app`, onClick: () => props.onReload() }}
-          details={
-            <Section purpose="prompt">
-              <Action
-                purpose="support"
-                label={t`Send feedback`}
-                task="report"
-                run={() => props.onReportBug()}
-              />
-            </Section>
-          }
-        />
+        <Region purpose="recovery">
+          <Failure
+            scope="page"
+            title={<Trans>Couldn’t load your account</Trans>}
+            body={
+              <Trans>
+                Check your connection, then reload. Everything saved on this
+                device is kept.
+              </Trans>
+            }
+            retry={{ label: t`Reload app`, onClick: () => props.onReload() }}
+            details={
+              <Section purpose="prompt">
+                <ReportBugAction onReportBug={props.onReportBug} />
+              </Section>
+            }
+          />
+        </Region>
       </OpeningContent>
     </Show>
   );

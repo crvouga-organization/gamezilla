@@ -3,7 +3,10 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import { SettledConnection } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import type { JSX } from '@solidjs/web';
-import type { ConnectionCause } from './connection-cause';
+import {
+  type ConnectionCause,
+  connectionAvailability,
+} from './connection-cause';
 import { useConnectionNoticeLabel } from './connection-copy';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { OfflinePreferenceProvider } from './offline-preference';
@@ -35,16 +38,8 @@ export function storyConnectionCause(
   return offline ? 'deviceOffline' : 'connected';
 }
 
-const MENU_STATUS: Readonly<Record<ConnectionCause, Availability>> = {
-  connected: 'online',
-  checking: 'pending',
-  workingOffline: 'offline',
-  deviceOffline: 'offline',
-  unreachable: 'warning',
-};
-
 export function storyConnectivityStatus(cause: ConnectionCause): Availability {
-  return MENU_STATUS[cause];
+  return connectionAvailability[cause];
 }
 
 function fixedOfflineChoice(offline: boolean): OfflineNetworkController {

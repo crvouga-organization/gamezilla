@@ -189,14 +189,15 @@ export class EnsureClientConfigMaterialized {
     try {
       await this.db.transaction(async (tx) => {
         const repo = new ClientConfigRepository(tx, this.clock);
-        for (const row of desiredRows) {
-          await repo.upsert({ id: row.id, value: row.value });
-        }
+        const writes: Promise<unknown>[] = desiredRows.map((row) =>
+          repo.upsert({ id: row.id, value: row.value })
+        );
         for (const row of stored) {
           if (known.has(row.id)) continue;
           if (row.deleted_at !== null) continue;
-          await repo.softDelete(row.id);
+          writes.push(repo.softDelete(row.id));
         }
+        await Promise.all(writes);
       });
     } finally {
       bumpRequestReadVersion(this.db, 'access');

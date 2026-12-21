@@ -50,9 +50,9 @@ import {
   type ReleaseRoute,
   type Upload,
   uploadVersion,
-  type WranglerResult,
 } from '../src/worker-release';
 import { writeLine } from './stdout-line';
+import { runWrangler } from './wrangler-cli';
 
 const ROOT = resolve(import.meta.dir, '../../..');
 
@@ -277,67 +277,21 @@ async function writeRenderedWranglerConfig(
 export async function prepareWorkerConfig(
   appDir: string,
   resources: WorkerResources = {}
-): Promise<string> {
-  return writeRenderedWranglerConfig(appDir, resources);
-}
-
-function wranglerEnv(accountId: string): Record<string, string | undefined> {
-  return {
-    PATH: process.env['PATH'],
-    HOME: process.env['HOME'],
-    TMPDIR: process.env['TMPDIR'],
-    CI: process.env['CI'],
-    CLOUDFLARE_API_TOKEN: process.env['CLOUDFLARE_API_TOKEN'],
-    CLOUDFLARE_ACCOUNT_ID: accountId,
-    WRANGLER_SEND_METRICS: 'false',
-  };
-}
-
-function readOutput(path: string): WranglerResult['output'] {
-  let content = '';
-  try {
-    content = readFileSync(path, 'utf8');
-  } catch {
-    return [];
-  }
-  return content
-    .split('\n')
-    .filter((line) => line.trim().length > 0)
-    .map((line) =>
-      parseShape(isJsonRecord, JSON.parse(line), 'wrangler output line')
-    );
+): Promise<{
+  readonly config: string;
+  readonly previousVersion: string | undefined;
+}> {
+  const env = activeEnvFile();
+  const [config, previousVersion] = await Promise.all([
+    writeRenderedWranglerConfig(appDir, resources),
+    currentVersionId(releasePorts(env.cloudflare.account_id), env.worker.name),
+  ]);
+  return { config, previousVersion };
 }
 
 function releasePorts(accountId: string): ReleasePorts {
-  const cacheDir = resolve(import.meta.dir, '../../..', '.cache', 'wrangler');
-  mkdirSync(cacheDir, { recursive: true });
   return {
-    wrangler: async (args) => {
-      const outputFile = join(
-        cacheDir,
-        `wrangler-output.${process.pid}.ndjson`
-      );
-      rmSync(outputFile, { force: true });
-      const proc = Bun.spawn(['wrangler', ...args], {
-        cwd: cacheDir,
-        env: {
-          ...wranglerEnv(accountId),
-          WRANGLER_OUTPUT_FILE_PATH: outputFile,
-        },
-        stdout: 'pipe',
-        stderr: 'pipe',
-      });
-      const [stdout, stderr, exitCode] = await Promise.all([
-        new Response(proc.stdout).text(),
-        new Response(proc.stderr).text(),
-        proc.exited,
-      ]);
-      if (!args.includes('--json')) process.stdout.write(stdout);
-      process.stderr.write(stderr);
-      const output = readOutput(outputFile);
-      rmSync(outputFile, { force: true });
-      return { exitCode, stdout, stderr, output };
-    },
+    wrangler: (args) => runWrangler(accountId, args),
     probe: async (url, timeoutMs) => {
       try {
         const startedAtMs = wallClock.now();
@@ -468,10 +422,16 @@ export async function uploadPrebuilt(
 }
 
 export async function uploadAppWorker(
-  options: ReleaseOptions & { readonly manifest: string }
+  options: ReleaseOptions & {
+    readonly manifest: string;
+    readonly previousVersion?: string | undefined;
+  }
 ): Promise<Upload> {
   return withRequest(options, async (ports, request) => {
-    const previous = await currentVersionId(ports, request.workerName);
+    const previous =
+      'previousVersion' in options
+        ? options.previousVersion
+        : await currentVersionId(ports, request.workerName);
     if (!previous || options.handover)
       throw new Error('Worker handover requires a verified migration plan');
     const { materials } = buildEvidence(ROOT);

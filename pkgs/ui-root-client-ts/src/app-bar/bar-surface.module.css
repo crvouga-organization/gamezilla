@@ -1,12 +1,11 @@
 .topBar {
-  background-color: transparent;
+  background-color: var(--ui-color-surface);
   transition:
     background-color var(--ui-duration-fast) var(--ui-easing-standard),
     border-color var(--ui-duration-fast) var(--ui-easing-standard);
 }
 
 .topBar[data-component="ScreenBaseHeader"][data-scrolled="false"] {
-  background-color: var(--ui-color-surface);
   border-bottom-color: var(--ui-color-border);
 }
 
@@ -28,6 +27,7 @@
 .bar[data-component="AppBar"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  container: app-bar / inline-size;
 }
 
 .appBarBrand {
@@ -72,6 +72,10 @@
   max-width: 55cqi;
 }
 
+.bar:has(.livePill) .appBarNav {
+  max-width: clamp(40cqi, 100cqi - 12 * var(--ui-control-size-md), 55cqi);
+}
+
 .appBarItem {
   display: inline-flex;
   align-items: center;
@@ -79,7 +83,7 @@
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
-  min-height: var(--ui-control-size-sm);
+  min-height: var(--ui-control-size-md);
   padding-inline: var(--ui-space-sm) var(--ui-space-md);
   border: 0;
   border-radius: var(--ui-radius-control);
@@ -161,8 +165,13 @@
 }
 
 @container app-bar (max-width: 880px) {
+  .appBarNav:has(.appBarItem) {
+    min-width: min-content;
+  }
   .appBarItem {
-    padding-inline: var(--ui-space-sm);
+    justify-content: center;
+    min-width: var(--ui-control-size-md);
+    padding-inline: 0;
   }
   .appBarItemLabel {
     position: absolute;
@@ -173,20 +182,47 @@
   }
 }
 
-.appBarFrame {
-  contain: layout style;
+.barFrame {
   width: 100%;
   max-width: var(--ui-max-width-wide);
   margin-inline: auto;
+}
+
+.barFrame[data-layout="wide"] {
+  contain: layout style;
   padding-block: var(--ui-space-xs);
   border-radius: var(--ui-radius-bar);
   background-color: var(--ui-color-surface);
   box-shadow: var(--ui-elev-inset), var(--ui-elev-card);
 }
 
-.appBarFrame > .bar {
-  container: app-bar / inline-size;
+.barFrame[data-layout="wide"] > .bar {
   padding-inline: var(--ui-space-md);
+}
+
+.barFrame[data-layout="compact"] {
+  --bar-px: var(--ui-space-sm);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-inline: calc(var(--bar-px) + env(safe-area-inset-left, 0px))
+    calc(var(--bar-px) + env(safe-area-inset-right, 0px));
+  background-color: var(--ui-color-surface);
+  border-bottom: var(--ui-space-hairline) solid var(--ui-color-border);
+}
+
+.barFrame[data-layout="compact"] > .bar {
+  min-height: calc(var(--ui-control-size-md) + 2 * var(--ui-space-xs));
+}
+
+@media (orientation: landscape) and (max-height: 30rem) {
+  .barFrame[data-layout="compact"] > .bar {
+    min-height: var(--ui-control-size-md);
+  }
+}
+
+@container (max-width: 340px) {
+  .barFrame[data-layout="compact"] {
+    --bar-px: var(--ui-space-xs);
+  }
 }
 
 .livePill {
@@ -260,7 +296,8 @@
 }
 
 .pillDetail {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   color: var(--ui-color-text-secondary);
 }
 
@@ -270,11 +307,8 @@
   color: var(--ui-color-text-secondary);
 }
 
-.livePill[data-placement="bar"] {
-  min-height: var(--ui-control-size-sm);
-}
-.livePill[data-placement="bar"] .pillTitle {
-  min-width: var(--ui-space-2xl);
+.pillTitle {
+  min-width: min(50%, var(--ui-space-2xl));
 }
 
 .livePill[data-placement="dock"] {
@@ -353,10 +387,6 @@
   background-color: var(--ui-color-surface-elevated);
 }
 
-[data-component="BottomTabBarItem"]:active .tabBarIndicator {
-  transform: var(--ui-motion-nudge);
-}
-
 .tabBarItems {
   display: flex;
   align-items: stretch;
@@ -397,8 +427,30 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .tabBarItems > :active .tabBarIndicator {
+    transform: var(--ui-motion-nudge);
+  }
   .tabBarIndicator[data-current="true"] {
     animation: tab-settle var(--ui-duration-normal) var(--ui-easing-spring);
+  }
+}
+
+[data-reduced-motion="true"] .appBarItem[aria-current="page"]:active,
+[data-reduced-motion="true"] .livePill:is(:hover, :active),
+[data-reduced-motion="true"] .tabBarItems > :active .tabBarIndicator {
+  transform: none;
+}
+
+@media (forced-colors: active) {
+  .appBarItem[aria-current="page"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .tabBarIndicator[data-current="true"] {
+    outline: var(--ui-ring-focus) solid Highlight;
+    outline-offset: calc(-1 * var(--ui-ring-focus));
   }
 }
 

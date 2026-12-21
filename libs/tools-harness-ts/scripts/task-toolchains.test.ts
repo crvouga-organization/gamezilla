@@ -28,6 +28,7 @@ test('every toolchain directory pins its tools', () => {
 });
 
 test.each([
+  ['@pkgs/experience-coverage-harness-ts#test', ['http:chrome-for-testing']],
   ['@pkgs/sync-engine-harness-ts#test', ['http:lean', 'http:apalache', 'java']],
   ['@pkgs/sync-engine-harness-ts#formal-nightly', ['http:apalache', 'java']],
   ['@pkgs/quint-server-ts#test', ['http:apalache', 'java']],

@@ -16,7 +16,7 @@ export function CrashCopyButton(props: {
       purpose="support"
       label={t`Copy error`}
       task="copy"
-      disabled={props.copying}
+      pending={props.copying}
       run={() => props.onCopy()}
     />
   );

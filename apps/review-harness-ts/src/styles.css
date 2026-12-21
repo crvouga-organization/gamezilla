@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 @import "@heroui/styles";
 @import "@heroui-pro/react/css";
+@import "./screens.css";
 @source "./*.tsx";
 
 :root.dark {

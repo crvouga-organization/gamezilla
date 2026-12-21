@@ -70,6 +70,7 @@ runs:
         version: 2026.9.13
         cache: ${{ inputs.tools != '' && inputs.tools != 'bun node gitleaks actionlint zizmor ast-grep' }}
         cache_key_prefix: mise-small-v1
+        cache_save_post: true
         install_args: ${{ inputs.tools || '--include-lazy' }}
 
     - name: Restore the last good toolchain (download outage)
@@ -156,7 +157,7 @@ runs:
       run: bun install --frozen-lockfile --ignore-scripts
 
     - name: Mark the start of PR generation
-      if: github.event_name == 'pull_request' && inputs.workspace == 'true' && startsWith(env.VERIFY_PR_SHARD, '1/')
+      if: inputs.workspace == 'true' && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && startsWith(env.VERIFY_PR_SHARD, '1/')))
       shell: bash
       run: touch "$RUNNER_TEMP/generation-start"
 
@@ -169,22 +170,64 @@ runs:
         TURBO_TOKEN: ''
         SETUP_GENERATE: ${{ inputs.generate }}
       run: |
-        if [[ "$SETUP_GENERATE" == 'runtime' ]]; then
-          exec bunx turbo run --framework-inference=false //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile @libs/tools-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo
+        summary=()
+        if [[ -f "$RUNNER_TEMP/generation-start" ]]; then
+          rm -rf .turbo/runs
+          summary=(--summarize=true)
         fi
-        exec bun run generate
+        if [[ "$SETUP_GENERATE" == 'runtime' ]]; then
+          exec bunx turbo run --framework-inference=false ${summary[@]+"${summary[@]}"} //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile @libs/tools-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo
+        fi
+        exec bun run generate ${summary[@]+-- "${summary[@]}"}
 
     - name: Detect new PR generation artifacts
       id: pr-generation
-      if: github.event_name == 'pull_request' && inputs.workspace == 'true' && startsWith(env.VERIFY_PR_SHARD, '1/')
+      if: inputs.workspace == 'true' && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && startsWith(env.VERIFY_PR_SHARD, '1/')))
       shell: bash
       run: |
+        changed=false
         if [[ -n "$(find .cache/setup-generation -name '*.tar.zst' -newer "$RUNNER_TEMP/generation-start" -print -quit)" ]]; then
+          changed=true
+        fi
+        pruned="$(bun -e '
+          import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
+          import { join } from "node:path";
+          const runsDir = ".turbo/runs";
+          const cacheDir = ".cache/setup-generation";
+          const keep = new Set<string>();
+          if (existsSync(runsDir)) {
+            for (const entry of readdirSync(runsDir)) {
+              if (!entry.endsWith(".json")) continue;
+              const parsed = JSON.parse(readFileSync(join(runsDir, entry), "utf8"));
+              for (const task of parsed.tasks ?? []) {
+                if (typeof task?.hash === "string" && /^[a-f0-9]+$/i.test(task.hash)) {
+                  keep.add(task.hash);
+                }
+              }
+            }
+            rmSync(runsDir, { recursive: true, force: true });
+          }
+          let removed = 0;
+          if (keep.size > 0 && existsSync(cacheDir)) {
+            for (const entry of readdirSync(cacheDir)) {
+              const match = /^([a-f0-9]+)(?:-meta|-manifest)?\.(?:tar\.zst|json)$/i.exec(entry);
+              if (match && !keep.has(match[1])) {
+                rmSync(join(cacheDir, entry), { force: true });
+                removed++;
+              }
+            }
+          }
+          if (removed > 0) console.log(String(removed));
+        ')"
+        if [[ -n "$pruned" ]]; then
+          changed=true
+        fi
+        if [[ "$changed" == 'true' ]]; then
           echo "changed=true" >> "$GITHUB_OUTPUT"
         fi
 
     - name: Save generation artifacts
-      if: inputs.workspace == 'true' && (github.ref == 'refs/heads/main' || steps.pr-generation.outputs.changed == 'true') && steps.generation.outputs.cache-hit != 'true'
+      if: inputs.workspace == 'true' && (steps.pr-generation.outputs.changed == 'true' || (github.ref == 'refs/heads/main' && steps.generation.outputs.cache-matched-key == '')) && steps.generation.outputs.cache-hit != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .cache/setup-generation

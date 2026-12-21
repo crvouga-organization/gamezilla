@@ -17,6 +17,9 @@ const NO_ROOMS: RoomsArg = {
   setAvailability: async () => {
     throw new Error('unused');
   },
+  hasAuthority: async () => {
+    throw new Error('unused');
+  },
   send: async () => {
     throw new Error('unused');
   },

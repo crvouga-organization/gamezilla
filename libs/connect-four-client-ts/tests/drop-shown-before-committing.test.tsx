@@ -156,3 +156,16 @@ test('Connect Four drops at once where no frame port is synchronized with paint'
 
   expect(board.drops).toEqual([4]);
 });
+
+test('a rack without a poppable bottom disc plays the drop offered by the column', async () => {
+  const board = await mountPaintedBoard();
+  board.setPosition('c4:2:p71:0');
+  board.setPop(true);
+  flush();
+  expect(board.column(2)).toHaveAccessibleName(/Drop/);
+  board.column(2).click();
+  flush();
+  board.paintThenRun();
+  expect(board.drops).toEqual([1]);
+  expect(board.pops).toEqual([]);
+});

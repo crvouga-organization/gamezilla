@@ -3,6 +3,7 @@ import {
   InboxChoiceRefused,
   inboxChoiceFailure,
 } from '@libs/notifications-client-ts/inbox-choice-failure';
+import { reportingActions } from '@libs/notifications-client-ts/notifications-screen';
 import { createNotificationsActions } from '@libs/notifications-client-ts/use-notifications-actions';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
@@ -157,4 +158,23 @@ describe('performing a notification action', () => {
     expect(error).toBeInstanceOf(Error);
     expect(inboxChoiceFailure(error, true)).toBe('failed');
   });
+});
+
+test('the retryable answer owns offline feedback even when marking read settles late', async () => {
+  const { actions } = mountActions({ mutate: () => OFFLINE });
+  const reports: (string | null)[] = [];
+  const inbox = reportingActions(
+    actions,
+    (failure) => reports.push(failure),
+    () => false,
+    () => undefined
+  );
+  await inbox.markRead('n1');
+  expect(reports).toEqual(['connection-missing']);
+  const reading = inbox.markRead('n1');
+  const answer = await failureOf(inbox.performAction('n1', 'accept'));
+  await reading;
+  expect(inboxChoiceFailure(answer, false)).toBe('connection-missing');
+  expect(answer).toBeInstanceOf(InboxChoiceRefused);
+  expect(reports).toEqual(['connection-missing', null]);
 });

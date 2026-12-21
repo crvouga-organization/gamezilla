@@ -40,21 +40,15 @@ Impact follows resolved static workspace and relative imports including types, r
 
 ## Fast and structural search
 
-Use plain rg for a known, narrow lookup. The wrapper bounds broad output. Git ignores and .ignore skip caches, generated files, the lock and large audit assets. Inspect an excluded file explicitly, e.g. `rg -n -m 3 '"zod"' bun.lock`. Keep .ignore to simple names, suffix globs and directories for the CLI inventory.
+Use `rg` for known names. For structural matches use `bun agent search --ast 'function $F($$$ARGS) { $$$BODY }' --path libs`. Preview matches before editing. Lint is authoritative for import and platform rules.
 
-```sh
-bun agent search otherPongSide --path libs/pong-client-ts
-bun agent search --ast 'function $F($$$ARGS) { $$$BODY }' --path libs/pong-shared-ts
-bun agent search --ast 'class $C { $$$BODY }' --path pkgs
-bun agent search --ast 'import { $$$ITEMS } from $M' --path libs/pong-shared-ts
-bun agent search --ast 'export const $NAME = $VALUE' --path libs/pong-shared-ts
-bun agent search --ast 'otherPongSide($SIDE)'
-bun agent search --ast 'require($MODULE)' --path libs
-bun agent search --ast 'Math.random()' --path libs/pong-shared-ts
-ast-grep run -l ts -p 'oldApi($A)' -r 'newApi($A)' libs/pong-shared-ts
-```
+## UI and Experience Coverage
 
-The last command previews a rewrite. Inspect matches before adding `--interactive`. Use lint for authoritative platform, private import and nondeterminism diagnostics. Search for actual legacy API names before migrating.
+Use `@pkgs/ui-semantic-client-ts` and [shared tokens](../pkgs/ui-root-shared-ts/src/design-tokens.json) for type, gaps, contrast, elevation and motion. Compose `Page`, `Directory` or `Edit` with one title, one primary action and a scrolling body. Confirm destructive work. Label fields, retain drafts and expose recovery inline. Dialogs contain Tab and return focus on close. Respect reduced motion.
+
+Use `GameScreen` or `PuzzleScreen` with `GameBoardStage`. Fit both axes. Keep commands clear of cells and aim for 44 px targets. Pair colors with labels. Support keyboard play and announce turns once. Spectators can inspect without submitting.
+
+Add a production story per distinct state with behavior checks. Run `bun run experience:coverage --policy full` with configured identity. Use `bun pkgs/ui-quality-harness-ts/scripts/experience.ts --help` for inventory, single-key replay and pinned comparisons. Inspect Screens in `bun run walkthrough review`.
 
 ## Validation and output
 
@@ -70,7 +64,7 @@ Defaults are 30 rows, 8,192 UTF-8 bytes, three graph hops and 120,000 ms per chi
 
 ## Integration and measurements
 
-Serena already provides TypeScript navigation for configured clients. Prefer a warm server for repeated queries. Use Storybook MCP only with local Storybook on port 6006 for UI work. `bun run agents:sync` maintains existing client configurations. Clients without automatic discovery can read the root guide and the two workspace skills directly. No duplicate server, memory store, RTK installation or shell rewrite hook is required.
+Use Storybook MCP only with local Storybook on port 6006 for UI work. `bun run agents:sync` maintains existing client configurations. Clients without automatic discovery can read the root guide and the two workspace skills directly. No duplicate server, memory store, RTK installation or shell rewrite hook is required.
 
 `stats` refreshes .cache/agent-imports.json. Source hashes, extractor code, Bun, TypeScript, root configs and lock data invalidate syntax entries. Paths, manifests and resolution are read live. Corrupt JSON rebuilds automatically. A local cold scan took 5.09 s and a warm scan 0.82 s. Warm scans still read sources. Use `bun agent inspect Name` when you need a signature, references and direct callers together. It builds one import graph and TypeScript program for all three. Each invocation sees fresh files and exits without a daemon.
 

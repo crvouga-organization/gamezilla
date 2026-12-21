@@ -1,0 +1,64 @@
+@media (max-height: 30rem) {
+  [data-component="WordTileBlankContext"]:has(.neighbors) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--ui-space-1);
+    align-items: center;
+    & .context-copy,
+    & .neighbors {
+      margin-bottom: 0;
+    }
+    & .neighbors {
+      grid-column: 1 / -1;
+      gap: calc(var(--ui-space-1) / 2);
+    }
+    & .neighbor {
+      min-height: var(--ui-space-5);
+    }
+  }
+}
+.context-copy {
+  margin: 0 0 var(--ui-space-2);
+  font-size: var(--ui-font-size-sm);
+  color: var(--ui-color-text);
+}
+.neighbors {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--ui-space-1);
+  margin-bottom: var(--ui-space-2);
+}
+.neighbor {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  min-height: var(--ui-space-6);
+  font-size: var(--ui-font-size-xs);
+  background: var(--ui-color-game-word-tiles-canvas);
+  color: var(--ui-color-game-word-tiles-ink);
+  border: 1px solid var(--ui-color-game-word-tiles-muted);
+}
+.neighbor:is(
+  [data-square="DL"],
+  [data-square="TL"],
+  [data-square="DW"],
+  [data-square="TW"],
+  [data-square="start"]
+) {
+  background: var(--ui-finish-slot) var(--ui-color-game-word-tiles-surface);
+  color: var(--ui-color-board-card-ink);
+}
+.neighbor[data-square="TL"] {
+  background: var(--ui-finish-slot) var(--ui-color-game-word-tiles-two);
+}
+.neighbor:is([data-square="DW"], [data-square="start"]) {
+  background: var(--ui-finish-slot) var(--ui-color-game-word-tiles-bonus-dw);
+}
+.neighbor[data-square="TW"] {
+  background: var(--ui-finish-slot) var(--ui-color-game-word-tiles-one);
+}
+.neighbor[data-blank="true"] {
+  outline: 2px solid var(--ui-color-focus-ring);
+  background: var(--ui-color-board-card-face);
+  color: var(--ui-color-board-card-ink);
+}

@@ -372,7 +372,10 @@ function deferredScreenTransition(
   operation: GameSessionInput['operation']
 ): boolean {
   return (
-    operation === 'create' || operation === 'start' || operation === 'rematch'
+    operation === 'create' ||
+    operation === 'ready' ||
+    operation === 'start' ||
+    operation === 'rematch'
   );
 }
 

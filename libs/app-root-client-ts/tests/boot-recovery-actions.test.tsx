@@ -153,3 +153,21 @@ test('a stuck startup offers reloading without a way to reset this device', () =
     screen.queryByRole('button', { name: 'Reloading didn’t help?' })
   ).toBeNull();
 });
+
+test('startup recovery keeps reload and the last resort in one keyboard-scrollable area', () => {
+  mount(
+    () => undefined,
+    () => Promise.resolve(),
+    { kind: 'failed', message: 'Local storage is busy' }
+  );
+  const reload = screen.getByRole('button', { name: 'Reload app' });
+  const recovery = reload.closest('[data-component="ScrollView"]');
+  expect(recovery?.getAttribute('tabindex')).toBe('0');
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Reloading didn’t help?' })
+  );
+  const lastResort = screen.getByRole('button', {
+    name: 'Reset data on this device',
+  });
+  expect(recovery?.contains(lastResort)).toBe(true);
+});

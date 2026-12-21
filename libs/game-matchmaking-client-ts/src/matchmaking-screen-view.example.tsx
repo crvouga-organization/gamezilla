@@ -396,6 +396,7 @@ export function StoryPlaces(
       watchAd={props.watchAd}
       error={props.error}
       online={props.online}
+      devicePending={props.devicePending === true}
       onFind={props.onFind}
       returnTo={props.returnTo}
       onReturn={props.onReturn}

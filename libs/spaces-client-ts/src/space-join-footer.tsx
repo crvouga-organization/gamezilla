@@ -40,7 +40,11 @@ function SpaceJoinButton(props: {
   });
   return (
     <Action
-      scope="turn"
+      scope={
+        props.space.joinPending || props.space.needsConnection
+          ? 'command'
+          : 'turn'
+      }
       operation={join}
       dataSet={{ testid: Handles.spaceJoin }}
     />
@@ -58,7 +62,7 @@ function JoinPromptFooter(props: {
           <>
             <Show when={props.space.joinPending || props.space.needsConnection}>
               <Action
-                scope="turn"
+                scope="command"
                 purpose="alternative"
                 cue="back"
                 label={<Trans>Back to Spaces</Trans>}

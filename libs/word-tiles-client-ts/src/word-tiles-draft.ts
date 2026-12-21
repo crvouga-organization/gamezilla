@@ -6,6 +6,11 @@ import {
 } from '@libs/word-tiles-shared-ts/word-tiles-position';
 import { challengeMode } from '@libs/word-tiles-shared-ts/word-tiles-settings';
 import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
+import {
   type GameCuePort,
   useGameCuePort,
 } from '@pkgs/turn-game-client-ts/game-cue-port';
@@ -15,6 +20,8 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  onCleanup,
+  untrack,
 } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import { type Candidate, newCandidate, rebase } from './word-tiles-candidate';
@@ -29,6 +36,8 @@ export type WordTilesDraft = {
   readonly cursor: Accessor<TypingCursor | null>;
   readonly setCursor: (cursor: TypingCursor | null) => void;
   readonly update: (change: (candidate: Candidate) => Candidate) => void;
+  readonly submit: (action: string) => void;
+  readonly submitting: Accessor<boolean>;
   readonly editable: Accessor<boolean>;
   readonly preview: Accessor<WordTilesPreview | null>;
   readonly lexicon: {
@@ -97,6 +106,45 @@ function createBenchmark(
   });
 }
 
+function useDeferredSubmit(source: GameBoardProps) {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  const resetKey = createMemo(
+    () => [source.position, source.syncKey, source.interactive] as const
+  );
+  const [submitting, setSubmitting] = createSignal(() => {
+    resetKey();
+    return false;
+  });
+  let generation = 0;
+  let stopSubmit = (): void => undefined;
+  const cancelSubmit = (): void => {
+    generation += 1;
+    stopSubmit();
+    stopSubmit = () => undefined;
+  };
+  onCleanup(cancelSubmit);
+  createEffect(resetKey, cancelSubmit);
+  const deliver = (action: string): void => {
+    source.onAction(action);
+  };
+  const submit = (action: string): void => {
+    if (untrack(submitting)) return;
+    if (!frame?.synchronizedWithPaint || timers === undefined) {
+      deliver(action);
+      return;
+    }
+    setSubmitting(true);
+    cancelSubmit();
+    const expected = generation;
+    stopSubmit = afterPaint(frame, timers, () => {
+      stopSubmit = () => undefined;
+      if (generation === expected) deliver(action);
+    });
+  };
+  return { submit, submitting };
+}
+
 export function createWordTilesDraft(
   props: GameBoardProps,
   lexicon: WordTilesDraft['lexicon']
@@ -110,6 +158,7 @@ export function createWordTilesDraft(
       ? rebase(previous, props.position, props.hand)
       : newCandidate(props.position, props.hand);
   });
+  const { submit, submitting } = useDeferredSubmit(props);
   const [cursor, setCursor] = createSignal<TypingCursor | null>(null);
   createEffect(
     () => props.position,
@@ -138,6 +187,8 @@ export function createWordTilesDraft(
         notifyDraftPlacementChange(previous, next, cues);
         return next;
       }),
+    submit,
+    submitting,
     editable: () =>
       props.hand !== null && position()?.ended === null && !position()?.pending,
     preview,

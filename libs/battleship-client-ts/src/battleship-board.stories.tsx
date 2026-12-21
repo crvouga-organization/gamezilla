@@ -27,6 +27,7 @@ import {
   aimCell,
   assertTargetViewport,
   assertWholeBoardAim,
+  correctAim,
   outlastLockOn,
 } from './battleship-targeting.example';
 
@@ -318,28 +319,15 @@ export const SinkTheFleet: Story = {
   ),
 };
 
+export const CorrectedAim: Story = {
+  play: async ({ canvasElement }) => correctAim(canvasElement),
+};
+
 export const CorrectTargetBeforeFiring: Story = {
   ...shotJourney([], 'j10', 'J10: miss, latest shot'),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await assertWholeBoardAim(canvasElement);
-    await userEvent.click(aimCell(canvasElement, 'b1'));
-    await expect(
-      canvas.getByTestId('game-session-board-lock-on')
-    ).toHaveTextContent('Locking on B1');
-    const targetBounds = aimCell(canvasElement, 'j10').getBoundingClientRect();
-    await expect(targetBounds.width).toBeGreaterThanOrEqual(32);
-    await expect(targetBounds.height).toBeGreaterThanOrEqual(32);
-    await userEvent.pointer([
-      { keys: '[TouchA]', target: aimCell(canvasElement, 'j9') },
-    ]);
-    await expect(aimCell(canvasElement, 'j9')).toHaveAccessibleName(
-      'Fire at J9'
-    );
-    await userEvent.pointer([
-      { keys: '[TouchA]', target: aimCell(canvasElement, 'j10') },
-    ]);
-    await assertWholeBoardAim(canvasElement, true);
+    await correctAim(canvasElement);
     await userEvent.click(aimCell(canvasElement, 'j10'));
     await expect(
       canvas.getByTestId('game-session-board-hint')

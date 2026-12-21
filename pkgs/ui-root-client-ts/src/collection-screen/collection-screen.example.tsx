@@ -40,7 +40,11 @@ export default function CollectionScreenExample(): JSX.Element {
             <For
               each={people()}
               fallback={
-                <EmptyState title="No people found" body="Try another name." />
+                <EmptyState
+                  role="status"
+                  title="No people found"
+                  body="Try another name."
+                />
               }
             >
               {(name) => <MenuRow title={name} caption="Available to play" />}

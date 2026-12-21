@@ -10,7 +10,7 @@ import {
 import {
   type CompanionQuery,
   CompanionVoiceProvider,
-} from '@pkgs/ui-semantic-client-ts/semantic-surface';
+} from '@pkgs/ui-semantic-client-ts/semantic-identity';
 import { useOpening } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
 import { onCleanup } from 'solid-js';

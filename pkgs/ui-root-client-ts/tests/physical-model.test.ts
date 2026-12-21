@@ -84,3 +84,40 @@ test('primary button and floating action tints preserve white labels across both
     }
   }
 });
+
+function fieldContrast(ink: string, surface: string): number {
+  const foreground = parseColor(ink);
+  const background = parseColor(surface);
+  if (!foreground || !background) throw new Error('Invalid field colors');
+  return contrastRatio(foreground, background);
+}
+
+test('field edges and focus remain distinct against each supported neutral surface', async () => {
+  const hosts = await read('src/hosts.css');
+  const input = hosts.split('  .input {')[1]?.split('}')[0];
+  expect(input).toContain(
+    'border: var(--ui-ring-hairline) solid var(--ui-color-outline);'
+  );
+  for (const colors of Object.values(COLOR_PALETTES)) {
+    for (const surface of [
+      colors.background,
+      colors.surface,
+      colors.surfaceMuted,
+      colors.surfaceElevated,
+      colors.surfaceOverlay,
+    ]) {
+      for (const [ink, minimum] of [
+        [colors.outline, 3],
+        [colors.focusRing, 3],
+        [colors.text, 4.5],
+        [colors.textSecondary, 4.5],
+        [colors.destructive, 4.5],
+      ] as const) {
+        expect(
+          fieldContrast(ink, surface),
+          `${ink} on ${surface}`
+        ).toBeGreaterThanOrEqual(minimum);
+      }
+    }
+  }
+});

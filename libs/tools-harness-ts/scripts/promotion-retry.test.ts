@@ -1,0 +1,228 @@
+import { expect, test } from 'bun:test';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { retryPromotion } from './promotion-retry';
+import { fieldOf, listItems } from './workflow-yaml';
+import { readYamlFixture, valueAt } from './yaml-fixture';
+
+const head = 'a'.repeat(40);
+const nowMs = Date.parse('2026-12-21T10:00:00Z');
+const run = {
+  id: 17,
+  head_sha: head,
+  head_branch: 'main',
+  path: '.github/workflows/deploy.yml',
+  event: 'push',
+  status: 'completed',
+  conclusion: 'failure',
+  run_attempt: 1,
+  created_at: '2026-12-21T09:55:00Z',
+  head_repository: { full_name: 'o/r' },
+};
+const admission = 'Reserve time for the production operation';
+const traffic =
+  'Switch traffic to the built version if it is newer than production';
+const jobs = [
+  'Build and upload release',
+  'Check release integrity',
+  'Publish release data',
+  'Recover production',
+  'Promote release',
+].map((name, index) => ({
+  name,
+  id: 20 + index,
+  run_id: 17,
+  head_sha: head,
+  status: 'completed',
+  conclusion: index === 4 ? 'failure' : 'success',
+  steps:
+    index === 4
+      ? [
+          { name: admission, conclusion: 'failure' },
+          { name: traffic, conclusion: 'skipped' },
+        ]
+      : [],
+}));
+
+function replay(
+  options: {
+    latest?: unknown;
+    evidence?: unknown;
+    current?: string;
+    recheck?: unknown;
+    fail?: boolean;
+  } = {}
+) {
+  const writes: string[] = [];
+  let reads = 0;
+  const first = options.latest ?? run;
+  const second = options.recheck ?? run;
+  const snapshot = options.evidence ?? { total_count: jobs.length, jobs };
+  const gh = (args: readonly string[]) => {
+    const path = args[3] ?? '';
+    if (args.includes('POST')) {
+      writes.push(path);
+      if (options.fail) throw new Error('lost response');
+      return '';
+    }
+    if (path.includes('/workflows/'))
+      return JSON.stringify({
+        workflow_runs: [++reads === 1 ? first : second],
+      });
+    if (path.endsWith('/jobs')) return JSON.stringify(snapshot);
+    if (path.endsWith('/commits/main')) return options.current ?? head;
+    throw new Error('unexpected API path');
+  };
+  return {
+    writes,
+    execute: () => retryPromotion({ gh, repo: 'o/r', nowMs, head }),
+  };
+}
+
+test('only retries the exact admission failure and never repeats an ambiguous write', () => {
+  const ok = replay();
+  ok.execute();
+  expect(ok.writes).toEqual(['repos/o/r/actions/jobs/24/rerun']);
+  const lost = replay({ fail: true });
+  expect(lost.execute).toThrow('lost response');
+  expect(lost.writes).toEqual(ok.writes);
+});
+
+test('refuses stale, superseded, manual, foreign and repeated attempts', () => {
+  for (const change of [
+    { run_attempt: 2 },
+    { event: 'workflow_dispatch' },
+    { head_sha: 'b'.repeat(40) },
+    { head_branch: 'topic' },
+    { path: 'other' },
+    { head_repository: { full_name: 'foreign/r' } },
+    { created_at: 'invalid' },
+    { created_at: '2026-12-21T08:00:00Z' },
+    { conclusion: 'success' },
+    { status: 'queued' },
+  ]) {
+    const trial = replay({ latest: { ...run, ...change } });
+    trial.execute();
+    expect(trial.writes).toEqual([]);
+  }
+  for (const trial of [
+    replay({ current: 'b'.repeat(40) }),
+    replay({ recheck: { ...run, id: 18 } }),
+    replay({ recheck: { ...run, run_attempt: 2 } }),
+  ]) {
+    trial.execute();
+    expect(trial.writes).toEqual([]);
+  }
+});
+
+test('never repeats exposure or accepts incomplete prerequisite or recovery evidence', () => {
+  for (const change of [
+    { steps: [{ name: traffic, conclusion: 'failure' }] },
+    {
+      steps: [
+        { name: admission, conclusion: 'failure' },
+        { name: traffic, conclusion: 'success' },
+      ],
+    },
+    { steps: [] },
+    { run_id: 99 },
+    { head_sha: 'b'.repeat(40) },
+    { id: -1 },
+  ]) {
+    const trial = replay({
+      evidence: {
+        total_count: 5,
+        jobs: jobs.map((job, i) => (i === 4 ? { ...job, ...change } : job)),
+      },
+    });
+    trial.execute();
+    expect(trial.writes).toEqual([]);
+  }
+  for (const evidence of [
+    { total_count: 6, jobs },
+    { total_count: 4, jobs: jobs.slice(1) },
+    {
+      total_count: 5,
+      jobs: jobs.map((j) =>
+        j.name === 'Recover production' ? { ...j, conclusion: 'failure' } : j
+      ),
+    },
+  ]) {
+    const trial = replay({ evidence });
+    trial.execute();
+    expect(trial.writes).toEqual([]);
+  }
+});
+
+test('a late deadline failure needs affirmative evidence that traffic was never touched', () => {
+  for (const conclusion of ['skipped', 'success']) {
+    const steps = [
+      { name: traffic, conclusion: 'failure' },
+      {
+        name: 'Confirm promotion stopped before traffic for insufficient time',
+        conclusion,
+      },
+    ];
+    const trial = replay({
+      evidence: {
+        total_count: jobs.length,
+        jobs: jobs.map((job) =>
+          job.name === 'Promote release' ? { ...job, steps } : job
+        ),
+      },
+    });
+    trial.execute();
+    expect(trial.writes).toHaveLength(conclusion === 'success' ? 1 : 0);
+  }
+});
+
+test('only pre-traffic deadline failures signal a promotion retry', () => {
+  const workflow = readYamlFixture(
+    join(import.meta.dirname, '../../../.github/workflows/deploy.yml')
+  );
+  const steps = listItems(
+    valueAt(workflow, 'jobs', 'release-promote', 'steps'),
+    'promotion'
+  );
+  const promote = steps.find((step) => fieldOf(step, 'id') === 'promote');
+  const command = fieldOf(promote, 'run');
+  const minimum = fieldOf(fieldOf(promote, 'env'), 'PROMOTION_WINDOW_SECONDS');
+  if (typeof command !== 'string' || typeof minimum !== 'string')
+    throw new Error('Missing promotion guard');
+  const dir = mkdtempSync(join(tmpdir(), 'promotion-admission-'));
+  try {
+    const output = join(dir, 'output');
+    for (const remaining of [29, 143, 144, 145]) {
+      writeFileSync(output, '');
+      const result = spawnSync(
+        'bash',
+        [
+          '-ec',
+          `date() { echo 1000; }
+timeout() { echo invoked; return 17; }
+${command}`,
+        ],
+        {
+          encoding: 'utf8',
+          env: {
+            GITHUB_OUTPUT: output,
+            RELEASE_DEADLINE: String(1000 + remaining),
+            RELEASE_MINIMUM_BEFORE_PRODUCTION: '30',
+            PROMOTION_WINDOW_SECONDS: minimum,
+          },
+        }
+      );
+      const admitted = remaining >= 144;
+      expect(result.status).toBe(admitted ? 17 : 1);
+      expect(result.stdout.includes('invoked')).toBe(admitted);
+      expect(readFileSync(output, 'utf8')).toBe(
+        admitted ? '' : 'window_expired=true\n'
+      );
+    }
+  } finally {
+    removeTree(dir);
+  }
+});

@@ -46,6 +46,18 @@ test('a limitation cannot conceal a recording or point at an obsolete file', () 
   }
 });
 
+test('watcher recovery and local review have distinct checkpoints across two spaces', () => {
+  for (const [file, step] of [
+    ['matched-game-watchers', 'caught-up'],
+    ['matched-game-review', 'review'],
+  ] as const) {
+    const source = 'specs/games/' + file + '.feature';
+    const row = specifications.find((r) => r.source === source);
+    expect(row?.focus).toMatchObject({ scenario: 'watchers', step });
+    expect(row?.related).toContain('watchers');
+  }
+});
+
 test('only product changes invalidate product recordings', () => {
   expect(productPath('libs/harness-ts/src/stack-billing.ts')).toBe(false);
   expect(

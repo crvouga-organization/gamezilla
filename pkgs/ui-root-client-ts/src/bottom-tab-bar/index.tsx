@@ -2,13 +2,13 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { dynamicComponent, For, Show } from 'solid-js';
+import { createMemo, dynamicComponent, For, Show } from 'solid-js';
 import styles from '../app-bar/bar-surface.module.css';
 import { Bar } from '../app-frame-chrome/index';
 import { Badge } from '../badge/index';
 import type { IconComponent } from '../create-icon/index';
 import { LinkHost } from '../link-host';
-import { useUiCue } from '../theme-context/index';
+import { useOptionalReducedMotion, useUiCue } from '../theme-context/index';
 
 export type BottomTabBarItem = {
   readonly id: string;
@@ -106,81 +106,66 @@ function BottomTabBarItemFace(props: { item: BottomTabBarItem }): JSX.Element {
   );
 }
 
-function scrollActiveTabPaneToTop(): void {
-  if (typeof document === 'undefined') return;
-  const panes = document.querySelectorAll<HTMLElement>(
-    '[data-tab-active="true"]'
+function scrollActiveTabPaneToTop(target: HTMLElement, reduced: boolean): void {
+  const frame =
+    target.closest('[data-component="AppFrame"]') ?? target.ownerDocument;
+  const scrollers = frame.querySelectorAll<HTMLElement>(
+    '[data-tab-active="true"]:not([data-tab-pane="__tabs__"]) :is(.scroll, [data-component="VirtualList"])'
   );
-  for (const pane of panes) {
-    if (pane.dataset['tabPane'] === '__tabs__') continue;
-    const scrollers = pane.querySelectorAll<HTMLElement>(
-      '.scroll, [data-component="VirtualList"]'
-    );
-    for (const scroller of scrollers) {
-      if (scroller.scrollTop <= 0) continue;
-      const host: { scrollTo?: HTMLElement['scrollTo'] } = scroller;
-      if (host.scrollTo !== undefined)
-        scroller.scrollTo({ top: 0, behavior: 'smooth' });
-      else scroller.scrollTop = 0;
-    }
+  for (const scroller of scrollers) {
+    if (
+      scroller.scrollTop <= 0 ||
+      scroller.closest('[hidden], [inert], [data-tab-active="false"]')
+    )
+      continue;
+    if (typeof scroller.scrollTo === 'function')
+      scroller.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
+    else scroller.scrollTop = 0;
   }
 }
 
-function BottomTabBarLink(props: {
-  item: BottomTabBarItem;
-  href: string;
-}): JSX.Element {
+function Destination(props: { item: BottomTabBarItem }): JSX.Element {
   const cue = useUiCue();
-  const onClick = (event: MouseEvent): void => {
-    if (isModifiedClick(event)) return;
-    if (props.item.current) scrollActiveTabPaneToTop();
+  const reduced = useOptionalReducedMotion();
+  const label = createMemo(() =>
+    [props.item.badge, props.item.accessibleLabel ?? props.item.label]
+      .filter(Boolean)
+      .join(' ')
+  );
+  const activate: JSX.EventHandler<HTMLElement, MouseEvent> = (event) => {
+    const link = !!props.item.href;
+    if (link && isModifiedClick(event)) return;
+    if (props.item.current)
+      scrollActiveTabPaneToTop(event.currentTarget, reduced?.() === true);
     else cue('tab');
     const press = props.item.onPress;
     if (press === undefined) return;
-    event.preventDefault();
+    if (link) event.preventDefault();
     press();
   };
+  const attrs = () => ({
+    ...dataAttrs({ component: 'BottomTabBarItem', ...props.item.dataSet }),
+    class: ITEM_CLASS,
+    'aria-label': label(),
+    'aria-current': props.item.current ? ('page' as const) : undefined,
+    title: label(),
+    onClick: activate,
+  });
   return (
-    <LinkHost
-      class={ITEM_CLASS}
-      {...dataAttrs({ component: 'BottomTabBarItem', ...props.item.dataSet })}
-      href={props.href}
-      aria-label={[
-        props.item.badge,
-        props.item.accessibleLabel ?? props.item.label,
-      ]
-        .filter(Boolean)
-        .join(' ')}
-      aria-current={props.item.current ? 'page' : undefined}
-      onClick={onClick}
+    <Show
+      when={props.item.href}
+      fallback={
+        <SdkButton type="button" {...attrs()}>
+          <BottomTabBarItemFace item={props.item} />
+        </SdkButton>
+      }
     >
-      <BottomTabBarItemFace item={props.item} />
-    </LinkHost>
-  );
-}
-
-function BottomTabBarButton(props: { item: BottomTabBarItem }): JSX.Element {
-  const cue = useUiCue();
-  return (
-    <SdkButton
-      class={ITEM_CLASS}
-      {...dataAttrs({ component: 'BottomTabBarItem', ...props.item.dataSet })}
-      type="button"
-      aria-label={[
-        props.item.badge,
-        props.item.accessibleLabel ?? props.item.label,
-      ]
-        .filter(Boolean)
-        .join(' ')}
-      aria-current={props.item.current ? 'page' : undefined}
-      onClick={() => {
-        if (props.item.current) scrollActiveTabPaneToTop();
-        else cue('tab');
-        props.item.onPress?.();
-      }}
-    >
-      <BottomTabBarItemFace item={props.item} />
-    </SdkButton>
+      {(href) => (
+        <LinkHost href={href()} {...attrs()}>
+          <BottomTabBarItemFace item={props.item} />
+        </LinkHost>
+      )}
+    </Show>
   );
 }
 
@@ -224,16 +209,8 @@ export function BottomTabBar(props: BottomTabBarProps): JSX.Element {
       >
         <Bar as="nav" label={props['aria-label']}>
           <div class={styles['tabBarItems']}>
-            <For each={props.items}>
-              {(item) => (
-                <Show
-                  when={item.href}
-                  fallback={<BottomTabBarButton item={item} />}
-                  keyed
-                >
-                  {(href) => <BottomTabBarLink item={item} href={href} />}
-                </Show>
-              )}
+            <For each={props.items} keyed={(item) => item.id}>
+              {(item) => <Destination item={item()} />}
             </For>
           </div>
         </Bar>

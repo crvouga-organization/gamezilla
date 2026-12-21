@@ -87,6 +87,22 @@ export const SearchingForPlayers: Story = {
   },
 };
 
+/** A guest follows the host's search without being assigned a seat. */
+export const Watching: Story = {
+  args: {
+    search: { ...meta.args.search, watching: true },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('multiplayer-watching-search')
+    ).toBeVisible();
+    await expect(canvas.queryByTestId('multiplayer-stop')).toBeNull();
+    await expect(canvas.queryByTestId('multiplayer-search-seat')).toBeNull();
+    await expect(canvas.queryByText(/until you stop it/)).toBeNull();
+  },
+};
+
 /** Offline: the search holds still until the connection returns. */
 export const Offline: Story = { args: { online: false } };
 

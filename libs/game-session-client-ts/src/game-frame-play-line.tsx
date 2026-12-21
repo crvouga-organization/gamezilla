@@ -1,0 +1,120 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import type { JSX } from '@solidjs/web';
+import { Match, Show, Switch } from 'solid-js';
+import {
+  FrameDrawOfferLine,
+  FrameStageConditionLine,
+  FrameStatusView,
+  frameStageHeldUp,
+} from './game-frame-status-view';
+import { FrameUndoRequestLine } from './game-frame-undo-view';
+import type { FrameTable } from './game-frame-view-types';
+import type { FramePlayProps } from './game-session-screen-view';
+
+export function moverName(table: FrameTable): string | null {
+  const deciding = [table.near, ...table.others].filter(
+    (seat) => seat?.deciding
+  );
+  return deciding.length === 1 ? (deciding[0]?.plainName ?? null) : null;
+}
+
+function sharesBoard(session: FramePlayProps): boolean {
+  return (
+    session.record?.turns !== false &&
+    [session.table.near, ...session.table.others].some(
+      (seat) => seat?.holder.kind === 'local'
+    )
+  );
+}
+
+function playStatus(session: FramePlayProps): FramePlayProps['status'] {
+  const line = session.status;
+  if (!line?.plainTurn || sharesBoard(session)) return line;
+  if (line.actor === 'viewer') return { ...line, description: t`Your turn.` };
+  if (session.mode === 'vs-bot')
+    return { ...line, description: t`Bot to move.` };
+  const name = moverName(session.table);
+  return name === null ? line : { ...line, description: t`${name} to move.` };
+}
+
+function WatchingLine(props: { session: FramePlayProps }): JSX.Element {
+  const name = () =>
+    props.session.status?.plainTurn && !sharesBoard(props.session)
+      ? moverName(props.session.table)
+      : null;
+  return (
+    <Narrative
+      purpose="guidance"
+      meaning="inactive"
+      update="event"
+      testId="game-session-watching"
+    >
+      <Switch
+        fallback={
+          <Trans>You're watching. Moves appear as they're played.</Trans>
+        }
+      >
+        <Match when={name()}>
+          {(player) => <Trans>You're watching. {player()} to move.</Trans>}
+        </Match>
+        <Match when={props.session.status?.description}>
+          {(description) => (
+            <Show
+              when={props.session.status?.plainTurn}
+              fallback={description()}
+            >
+              <Trans>You're watching. {description()}</Trans>
+            </Show>
+          )}
+        </Match>
+      </Switch>
+    </Narrative>
+  );
+}
+
+/** Watchers follow play without receiving decisions addressed to a player. */
+export function FramePlayLine(props: { session: FramePlayProps }): JSX.Element {
+  const pendingUndo = () => {
+    const undo = props.session.play.undo;
+    return undo?.action === 'request' ? null : undo;
+  };
+  return (
+    <Switch
+      fallback={
+        <FrameStatusView
+          status={playStatus(props.session)}
+          context={props.session.record?.turns === false ? 'real-time' : 'play'}
+        />
+      }
+    >
+      <Match
+        when={
+          props.session.phase === 'active' &&
+          props.session.viewerSide === null &&
+          (props.session.mode !== 'vs-bot' || !frameStageHeldUp(props.session))
+        }
+      >
+        <WatchingLine session={props.session} />
+      </Match>
+      <Match when={frameStageHeldUp(props.session)}>
+        <FrameStageConditionLine
+          stopped={props.session.stopped}
+          connection={props.session.connection}
+          play={props.session.play}
+          people={props.session.people}
+        />
+      </Match>
+      <Match when={pendingUndo()}>
+        {(undo) => <FrameUndoRequestLine undo={undo()} />}
+      </Match>
+      <Match when={props.session.play.drawOffered}>
+        <FrameDrawOfferLine
+          play={props.session.play}
+          people={props.session.people}
+        />
+      </Match>
+    </Switch>
+  );
+}

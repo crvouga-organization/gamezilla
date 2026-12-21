@@ -71,17 +71,21 @@ export class BoardContacts {
     );
   }
 
+  private pressedWall(e: PointerEvent): string | null {
+    return this.input.interactive && this.input.direct
+      ? this.wallAt(point(e))
+      : null;
+  }
+
   down(e: PointerEvent): void {
     if (e.button !== 0 || !(e.target instanceof Element)) return;
     const cell = e.target.closest<HTMLElement>('[data-cell]');
     this.leave();
     this.points.add(e.pointerId);
-    if (this.points.size === 1) {
+    const secondaryTouch = e.pointerType === 'touch' && !e.isPrimary;
+    if (this.points.size === 1 && !secondaryTouch) {
       this.suppressClick = false;
-      const wall =
-        this.input.interactive && this.input.direct
-          ? this.wallAt(point(e))
-          : null;
+      const wall = this.pressedWall(e);
       this.grip = {
         origin: point(e),
         cell,

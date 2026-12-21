@@ -415,7 +415,13 @@ const regions = {
   log: { grow: true, kind: 'canvas', paddingX: 'sm' },
   topics: { grow: true, padding: 'md' },
   results: { maxHeight: 'md' },
-  notebook: { grow: true, kind: 'canvas', gap: 'md', padding: 'sm' },
+  notebook: {
+    grow: true,
+    kind: 'canvas',
+    gap: 'md',
+    padding: 'sm',
+    flushEdge: false,
+  },
   schema: { maxHeight: 'sm', gap: 'sm', paddingEnd: 'sm' },
 } as const satisfies Record<string, ScrollViewProps>;
 

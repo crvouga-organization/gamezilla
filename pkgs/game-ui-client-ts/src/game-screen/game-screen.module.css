@@ -73,4 +73,42 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
+  @container game-column ((width >= 550px) and (height < 440px)) or (
+    (width >= 880px) and (height < 540px)
+  ) {
+    &:has(+ [data-game-fixed]:not([data-game-replay], [data-puzzle-attempt])) {
+      flex-wrap: wrap;
+      gap: 0 var(--ui-space-2);
+      padding-inline: var(--ui-space-2);
+      text-align: center;
+      & > [data-game-facts],
+      & [data-component="GameFacts"] {
+        display: contents;
+      }
+      & [data-wrap="true"] {
+        flex-basis: 100%;
+        text-wrap: balance;
+        &::before {
+          content: none;
+        }
+        @container game-column (width >= 880px) {
+          font-size: var(--ui-font-size-xs);
+          line-height: 1.25;
+        }
+      }
+      @container game-column (width < 880px) {
+        &:not(
+            :has(
+              + [data-seats-3plus="true"],
+              + [data-game-fixed] > [data-game-slot="companion"]
+            )
+          ) {
+          &,
+          & + [data-game-fixed] {
+            --game-side-head: 4rem;
+          }
+        }
+      }
+    }
+  }
 }

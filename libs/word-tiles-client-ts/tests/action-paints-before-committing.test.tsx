@@ -1,0 +1,141 @@
+import { afterEach, expect, test } from 'bun:test';
+import { WordTilesBoard } from '@libs/word-tiles-client-ts/word-tiles-board';
+import {
+  encodePosition,
+  newPosition,
+} from '@libs/word-tiles-shared-ts/word-tiles-position';
+import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
+import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { VisitSession } from '@pkgs/space-ui-client-ts/testing';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import { IdProvider } from '@pkgs/uuid-client-ts/solid';
+import { fireEvent } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
+
+const START = encodePosition(newPosition(2, 'enable1.90ef7a729517'));
+
+function paintedScreen() {
+  const waiting = new Map<number, (at: number) => void>();
+  let requested = 0;
+  const port: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => {
+      requested += 1;
+      waiting.set(requested, callback);
+      return requested;
+    },
+    cancel: (handle) => {
+      waiting.delete(handle);
+    },
+  };
+  return {
+    port,
+    paint: (): void => {
+      const due = [...waiting.values()];
+      waiting.clear();
+      for (const callback of due) callback(0);
+    },
+  };
+}
+
+const cleanups: (() => void)[] = [];
+afterEach(() => {
+  for (const stop of cleanups.splice(0)) stop();
+});
+
+function mountBoard(options: { readonly synchronized?: boolean } = {}) {
+  const { clock, timers } = createHarnessClock();
+  const screen = paintedScreen();
+  const [syncKey, setSyncKey] = createSignal(0);
+  const actions: string[] = [];
+  const frame = options.synchronized === false ? undefined : screen.port;
+  const view = render(() => (
+    <ClockProvider clock={clock} timers={timers} frame={frame}>
+      <IdProvider createId={() => 'id'} random={() => 0.5}>
+        <TaskContext>
+          <VisitSession access="active">
+            <WordTilesBoard
+              position={START}
+              orientation="white"
+              interactive={true}
+              sound={false}
+              syncKey={syncKey()}
+              testId="wt"
+              setup={null}
+              hand="11,0,82,98,25,77,69"
+              committed={[]}
+              commitment={null}
+              onAction={(action) => actions.push(action)}
+            />
+          </VisitSession>
+        </TaskContext>
+      </IdProvider>
+    </ClockProvider>
+  ));
+  cleanups.push(view.unmount);
+  flush();
+
+  const paintThenRun = () => {
+    screen.paint();
+    clock.advance(0);
+    flush();
+  };
+
+  return {
+    view,
+    actions,
+    paintThenRun,
+    bumpSyncKey: () => {
+      setSyncKey((k) => k + 1);
+      flush();
+    },
+  };
+}
+
+test('passing a Word Tiles turn paints the closed menu and disabled controls before committing', () => {
+  const board = mountBoard();
+  fireEvent.click(board.view.getByTestId('wt-more'));
+  fireEvent.click(board.view.getByTestId('wt-pass'));
+  flush();
+
+  expect(board.actions).toEqual([]);
+  expect(board.view.getByTestId('wt-more').getAttribute('aria-expanded')).toBe(
+    'false'
+  );
+
+  board.paintThenRun();
+  expect(board.actions).toEqual(['pass']);
+});
+
+test('playing a Word Tiles word paints before committing and cancels if syncKey advances first', () => {
+  const board = mountBoard();
+  for (const [tile, cell] of [
+    ['11', 'g8'],
+    ['0', 'h8'],
+    ['82', 'i8'],
+  ] as const) {
+    fireEvent.click(board.view.getByTestId(`wt-rack-${tile}`));
+    fireEvent.click(board.view.getByTestId(`wt-cell-${cell}`));
+  }
+  fireEvent.click(board.view.getByTestId('wt-submit'));
+  flush();
+
+  expect(board.actions).toEqual([]);
+  expect(board.view.getByTestId('wt-submit').hasAttribute('disabled')).toBe(
+    true
+  );
+
+  board.bumpSyncKey();
+  board.paintThenRun();
+  expect(board.actions).toEqual([]);
+});
+
+test('Word Tiles commits at once where no frame port is synchronized with paint', () => {
+  const board = mountBoard({ synchronized: false });
+  fireEvent.click(board.view.getByTestId('wt-more'));
+  fireEvent.click(board.view.getByTestId('wt-pass'));
+  flush();
+
+  expect(board.actions).toEqual(['pass']);
+});

@@ -93,3 +93,43 @@ test('priming asks the load route for permission with the headers a load will ca
   expect(load?.url).toBe(prime?.url);
   expect(prime?.headers).toEqual(load?.headers ?? []);
 });
+
+function expiredJwtAt(expSeconds: number): string {
+  const encode = (value: object): string =>
+    btoa(JSON.stringify(value))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+  return `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ exp: expSeconds })}.sig`;
+}
+
+test('priming sends OPTIONS immediately without waiting on token renewal for an expired session', async () => {
+  const sent: Sent[] = [];
+  let freshTokenCalls = 0;
+  const { clock, timers } = createHarnessClock({ startMs: 1_000_000 });
+  const client = createSyncHttpClient({
+    getBaseUrl: () => 'https://api.test',
+    fetchFn: recordingFetch(sent),
+    auth: {
+      getAccountId: () => 'account-1',
+      getDeviceId: () => 'device-1',
+      getSessionToken: () => expiredJwtAt(1),
+    },
+    getFreshAuthToken: () => {
+      freshTokenCalls += 1;
+      return new Promise(() => undefined);
+    },
+    now: clock.now,
+    timers,
+  });
+
+  await client.primeReads();
+  await client.primeWrites();
+
+  expect(freshTokenCalls).toBe(0);
+  expect(sent.map((request) => `${request.method} ${request.url}`)).toEqual([
+    'OPTIONS https://api.test/api/query',
+    'OPTIONS https://api.test/api/mutations',
+  ]);
+  expect(sent[0]?.headers).toContain('authorization');
+});

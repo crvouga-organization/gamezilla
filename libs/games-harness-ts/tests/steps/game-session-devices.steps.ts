@@ -19,6 +19,7 @@ import type { Actor } from '@libs/harness-ts/parameter-types';
 import { otherDevice } from '@libs/harness-ts/platform';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import { joinViaLink } from '@libs/spaces-harness-ts/space-actions';
+import { deviceControlStatus } from '@libs/spaces-harness-ts/space-device-control-ui';
 import { current, identityOf, race } from './game-session-set-up-world';
 import { gameOf, sideOf, spaceLinkOf, turnGameOf } from './game-world';
 
@@ -48,12 +49,13 @@ async function bothDevices(
 ) {
   const shown = [];
   for (const device of [actor, otherDevice(actor)])
-    shown.push(
-      await w.s.until((s) => gameSessionView(s, device), {
+    shown.push({
+      device,
+      seen: await w.s.until((s) => gameSessionView(s, device), {
         pred,
         maxMs: CAUGHT_UP_MS,
-      })
-    );
+      }),
+    });
   return shown;
 }
 
@@ -118,14 +120,27 @@ Then(
   async (w, mover: Actor, actor: Actor) => {
     const turn = await sideOf(w, mover);
     const own = await sideOf(w, actor);
-    for (const seen of await bothDevices(
+    const identity = await identityOf(w, actor);
+    const roles = [];
+    for (const { device, seen } of await bothDevices(
       w,
       actor,
       (view) => view.current?.turn === turn
     )) {
+      const role = await w.s.read(deviceControlStatus, device);
+      roles.push(role);
       expect(seen.current?.turn).toBe(turn);
-      expect(seen.mySide).toBe(own);
+      expect(seen.myId).toBe(identity);
+      expect(seen.current?.[own].person).toBe(identity);
+      expect(seen.mySide).toBe(role === 'controlling' ? own : null);
+      if (role === 'following') {
+        expect(seen.gates['move']).toBe(false);
+        expect(seen.gates['play']).toBe(false);
+        expect(seen.ownHand).toBeNull();
+        expect(seen.ownCommitment).toBeNull();
+      }
     }
+    expect(roles.sort()).toEqual(['controlling', 'following']);
   }
 );
 Then(
@@ -159,7 +174,7 @@ Then(
   "both of {actor}'s devices show her victory by resignation",
   async (w, actor: Actor) => {
     const outcome = `${await sideOf(w, actor)} wins by resignation`;
-    for (const seen of await bothDevices(
+    for (const { seen } of await bothDevices(
       w,
       actor,
       (view) => view.current?.status === 'completed'

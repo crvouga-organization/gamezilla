@@ -65,7 +65,21 @@ export class Director {
         try {
           await act(this.actor(id));
         } catch (e) {
-          throw Error(id + ' · ' + redact(String(e)), { cause: e });
+          const observed = redact(String(e));
+          const step = this.result.timeline.at(-1);
+          if (
+            step &&
+            !step.end &&
+            !step.checks.some((c) => c.actor === id && !c.passed)
+          )
+            step.checks.push({
+              actor: id,
+              expected: step.expected,
+              observed,
+              passed: false,
+              at: this.time(),
+            });
+          throw Error(id + ' · ' + observed, { cause: e });
         }
       })
     );
@@ -147,8 +161,10 @@ export class Director {
       if (!s.checks.length) throw Error('Step needs an observable assertion');
       s.passed = s.checks.every((c) => c.passed);
     } catch (e) {
-      const actor = s.checks.find((c) => !c.passed)?.actor ?? active;
-      this.report('assertion', actor, String(e));
+      const failures = s.checks.filter((c) => !c.passed);
+      if (!failures.length) this.report('assertion', active, String(e));
+      for (const failure of failures)
+        this.report('assertion', failure.actor, failure.observed);
       throw e;
     } finally {
       if (this.options.pace) await pause(this.options.pace * 0.45);
@@ -164,7 +180,13 @@ export const elapsed = () => performance.now();
 export const calendar = () => new Date().toISOString();
 export async function slate(page: Page, colour: 'magenta' | 'cyan') {
   await page.goto('about:blank');
+  await page.screenshot({ timeout: 6000 });
   await page.addStyleTag({ content: 'html { background: ' + colour + ' }' });
-  await page.evaluate(() => new Promise(requestAnimationFrame));
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      )
+  );
   return elapsed();
 }

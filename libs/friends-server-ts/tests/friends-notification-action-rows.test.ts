@@ -68,6 +68,12 @@ test('accepting a friend request via notifications returns row images for reques
       'alice',
       'bob',
     ]);
+    const outbox = await db.query(
+      sql<{ readonly id: string }>`SELECT id FROM outbox_events`
+    );
+    expect(outbox.map((row) => row.id)).toEqual([
+      'friends.outbox/request-accepted:req-1',
+    ]);
   } finally {
     await db.disconnect();
   }
@@ -90,6 +96,12 @@ test('declining a friend request via notifications returns row images for friend
     expect(result.tables).toEqual(['friends_requests']);
     expect(Object.keys(result.rows ?? {})).toEqual(['friends_requests']);
     expect(result.rows?.['friends_requests']?.[0]?.['status']).toBe('declined');
+    const outbox = await db.query(
+      sql<{ readonly id: string }>`SELECT id FROM outbox_events`
+    );
+    expect(outbox.map((row) => row.id)).toEqual([
+      'friends.outbox/request-closed:req-1',
+    ]);
   } finally {
     await db.disconnect();
   }
