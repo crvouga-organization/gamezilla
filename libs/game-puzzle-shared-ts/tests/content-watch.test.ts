@@ -114,6 +114,62 @@ test('host publishes, updates, deduplicates, and clears the watched attempt', ()
   expect(ContentWatchAttr.active.from(cleared.state)).toBeNull();
 });
 
+test('deduplicates and diffs watched attempts by value across board, outcome, and pack fields', () => {
+  const initial = run(
+    {},
+    'host',
+    PublishContentAttempt({ attempt: SAMPLE_ATTEMPT })
+  );
+  const clone: WatchedContentAttempt = {
+    ...SAMPLE_ATTEMPT,
+    pack: SAMPLE_ATTEMPT.pack ? { ...SAMPLE_ATTEMPT.pack } : null,
+  };
+  expect(
+    run(initial.state, 'host', PublishContentAttempt({ attempt: clone })).events
+  ).toEqual([]);
+
+  const boardChange: WatchedContentAttempt = {
+    ...clone,
+    state:
+      '{"worker":{"x":1,"y":1},"crates":[{"x":2,"y":1}],"moves":1,"pushes":0}',
+  };
+  const afterBoard = run(
+    initial.state,
+    'host',
+    PublishContentAttempt({ attempt: boardChange })
+  );
+  expect(afterBoard.events).toHaveLength(1);
+
+  const packPositionChange: WatchedContentAttempt = {
+    ...boardChange,
+    pack: { title: 'Warehouse basics', position: 2, total: 4 },
+  };
+  const afterPackPosition = run(
+    afterBoard.state,
+    'host',
+    PublishContentAttempt({ attempt: packPositionChange })
+  );
+  expect(afterPackPosition.events).toHaveLength(1);
+
+  const standalone: WatchedContentAttempt = {
+    ...packPositionChange,
+    pack: null,
+  };
+  const afterStandalone = run(
+    afterPackPosition.state,
+    'host',
+    PublishContentAttempt({ attempt: standalone })
+  );
+  expect(afterStandalone.events).toHaveLength(1);
+  expect(
+    run(
+      afterStandalone.state,
+      'host',
+      PublishContentAttempt({ attempt: { ...standalone } })
+    ).events
+  ).toEqual([]);
+});
+
 test('only the host is authorized to publish or clear a watched attempt', async () => {
   const publish = PublishContentAttempt({ attempt: SAMPLE_ATTEMPT });
   const clear = ClearContentAttempt({ game: 'pack-game' });
