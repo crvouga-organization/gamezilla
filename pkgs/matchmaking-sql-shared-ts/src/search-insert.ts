@@ -43,10 +43,3 @@ export function queueInsertSearchWrites(
       WHERE id = ${args.input.ownerId}`),
   ];
 }
-
-export async function insertSearch(
-  tx: SqlTx,
-  args: InsertSearch
-): Promise<void> {
-  await Promise.all(queueInsertSearchWrites(tx, args));
-}

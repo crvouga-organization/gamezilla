@@ -8,7 +8,7 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { packPractice } from './content-pack-practice';
 import type { PuzzlePacksHomeScreenViewProps } from './puzzle-packs-home-screen-view';
 import type { ContentPlay } from './use-content-play';
@@ -18,9 +18,6 @@ type PracticeSource = {
   readonly day: number | null;
   readonly dailyId: string | undefined;
 };
-
-type PracticeProps = Pick<PuzzlePacksHomeScreenViewProps, 'renderPreview'> &
-  PracticeSource;
 
 export type PackPracticeReview = NonNullable<ReturnType<typeof packPractice>>;
 
@@ -105,20 +102,5 @@ export function ContentPackPracticeRow(
         />
       </Section>
     </Section>
-  );
-}
-
-export function ContentPackPractice(props: PracticeProps): JSX.Element {
-  const practice = usePackPractice(props);
-  return (
-    <Show when={practice()}>
-      {(review) => (
-        <ContentPackPracticeRow
-          review={review()}
-          player={props.player}
-          renderPreview={props.renderPreview}
-        />
-      )}
-    </Show>
   );
 }

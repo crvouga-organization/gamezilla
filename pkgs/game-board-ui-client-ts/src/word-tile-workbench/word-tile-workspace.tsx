@@ -16,21 +16,112 @@ import styles from './word-tile-workbench.module.css';
 
 const WIDE_REM = 38;
 
+const MAX_DOM_WALK = 256;
+
+function px(value: string): number {
+  return Number.parseFloat(value) || 0;
+}
+
+function isOutOfFlow(style: CSSStyleDeclaration): boolean {
+  return (
+    style.display === 'none' ||
+    style.position === 'absolute' ||
+    style.position === 'fixed'
+  );
+}
+
+function flowChildren(
+  container: HTMLElement,
+  view: Window
+): readonly HTMLElement[] {
+  const items: HTMLElement[] = [];
+  const stack: Element[] = Array.from(container.children).reverse();
+  for (let steps = 0; steps < MAX_DOM_WALK && stack.length > 0; steps++) {
+    const child = stack.pop();
+    if (!(child instanceof HTMLElement)) continue;
+    const style = view.getComputedStyle(child);
+    if (isOutOfFlow(style)) continue;
+    if (style.display === 'contents')
+      stack.push(...Array.from(child.children).reverse());
+    else items.push(child);
+  }
+  return items;
+}
+
+function layoutParentOf(
+  node: HTMLElement,
+  stopAt: HTMLElement,
+  view: Window
+): HTMLElement | null {
+  let parent: HTMLElement | null = node.parentElement;
+  for (let depth = 0; depth < MAX_DOM_WALK && parent !== null; depth++) {
+    if (
+      parent === stopAt ||
+      view.getComputedStyle(parent).display !== 'contents'
+    )
+      return parent;
+    parent = parent.parentElement;
+  }
+  return parent;
+}
+
+function outerHeight(item: HTMLElement, view: Window): number {
+  const style = view.getComputedStyle(item);
+  return item.offsetHeight + px(style.marginTop) + px(style.marginBottom);
+}
+
+function verticalSiblingsHeight(
+  parent: HTMLElement,
+  current: HTMLElement,
+  style: CSSStyleDeclaration,
+  view: Window
+): number {
+  if (style.display.includes('flex') && style.flexDirection.startsWith('row'))
+    return 0;
+  const items = flowChildren(parent, view);
+  let total = Math.max(0, items.length - 1) * px(style.rowGap);
+  for (const item of items) {
+    if (item !== current) total += outerHeight(item, view);
+  }
+  return total;
+}
+
+function verticalChrome(style: CSSStyleDeclaration): number {
+  return (
+    px(style.paddingTop) +
+    px(style.paddingBottom) +
+    px(style.borderTopWidth) +
+    px(style.borderBottomWidth)
+  );
+}
+
 function heldRoom(element: HTMLElement): number | undefined {
   const region = element.closest<HTMLElement>('[data-game-board]');
   const view = element.ownerDocument.defaultView;
   if (!region || !view) return undefined;
   if (region.closest('[data-game-fixed]'))
-    return region.clientHeight - heightBeside(element);
+    return Math.max(0, region.clientHeight - heightBeside(element, view));
   const scrolls = view.getComputedStyle(region).overflowY;
   return scrolls === 'auto' || scrolls === 'scroll'
     ? region.clientHeight
     : undefined;
 }
 
-function heightBeside(element: HTMLElement): number {
+function heightBeside(element: HTMLElement, view: Window): number {
   const content = element.closest<HTMLElement>('[data-game-board-content]');
-  return content ? content.offsetHeight - element.offsetHeight : 0;
+  if (!content) return 0;
+  let total = 0;
+  let current: HTMLElement = element;
+  for (let depth = 0; depth < MAX_DOM_WALK && current !== content; depth++) {
+    const parent = layoutParentOf(current, content, view);
+    if (parent === null) break;
+    const style = view.getComputedStyle(parent);
+    total +=
+      verticalSiblingsHeight(parent, current, style, view) +
+      verticalChrome(style);
+    current = parent;
+  }
+  return total;
 }
 
 function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
@@ -59,16 +150,19 @@ function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
     }
     const cancelSettle = settleBeforePaint(view, read);
     const stops = [
-      element,
-      element.closest('[data-game-board]'),
-      element.closest('[data-game-board-content]'),
-    ]
-      .filter((target) => target !== null)
-      .map((target) =>
-        observeElementResize(target, () => {
-          read();
-        })
-      );
+      ...new Set(
+        [
+          element,
+          element.parentElement,
+          element.closest('[data-game-board]'),
+          element.closest('[data-game-board-content]'),
+        ].filter((target): target is Element => target !== null)
+      ),
+    ].map((target) =>
+      observeElementResize(target, () => {
+        read();
+      })
+    );
     return () => {
       cancelSettle();
       for (const stop of stops) stop();

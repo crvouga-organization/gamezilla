@@ -32,6 +32,7 @@ export type ComboboxController<T extends ComboboxValue> = {
   setQuery: (query: string) => void;
   filtered: Accessor<ComboboxOption<T>[]>;
   highlightedIndex: Accessor<number>;
+  setHighlightedIndex: (index: number) => void;
   multiValues: Accessor<readonly T[]>;
   singleValue: Accessor<T | null>;
   selectedSingle: Accessor<ComboboxOption<T> | undefined>;
@@ -255,6 +256,7 @@ export function useComboboxController<T extends ComboboxValue>(
     setQuery,
     filtered,
     highlightedIndex,
+    setHighlightedIndex: (index) => setHighlightedIndex(() => index),
     openSurface,
     handleClose,
     handlePick,
