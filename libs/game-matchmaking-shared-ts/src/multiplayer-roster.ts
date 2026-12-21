@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { MultiplayerGame } from './game-state';
 
@@ -110,16 +111,21 @@ export function rotatedSeatOwners(
   game: MultiplayerRoster,
   seats: readonly GameSide[]
 ): MultiplayerSeatOwners {
+  const seatCount = seats.length;
   return multiplayerSeatOwners(
     seats,
-    seats.map((_side, index) =>
-      multiplayerOwner(
+    seats.map((_side, index) => {
+      assert.positiveInteger(
+        seatCount,
+        'rotatedSeatOwners requires at least one seat'
+      );
+      return multiplayerOwner(
         game,
         present(
-          seats[(index + seats.length - 1) % seats.length],
-          'seats[(index + seats.length - 1) % seats.length]'
+          seats[(index + seatCount - 1) % seatCount],
+          'seats[(index + seatCount - 1) % seatCount]'
         )
-      )
-    )
+      );
+    })
   );
 }

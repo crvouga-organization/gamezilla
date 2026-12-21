@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   TtsProvider,
   TtsSynthesizeInput,
@@ -9,6 +10,12 @@ const SILENT_PCM_SAMPLE = 0x80;
 function buildSilentWav(sampleCount: number): Uint8Array {
   const dataLen = Math.max(1, sampleCount);
   const totalLen = 44 + dataLen;
+  assert.inRange(
+    totalLen,
+    45,
+    10_000_000,
+    'silent wav buffer length must be bounded'
+  );
   const buf = new Uint8Array(totalLen);
   const dv = new DataView(buf.buffer);
 
@@ -36,7 +43,14 @@ function buildSilentWav(sampleCount: number): Uint8Array {
 
 function buildFakeMp3(text: string): Uint8Array {
   const bytes = new TextEncoder().encode(`__fake_mp3__:${text}`);
-  const out = new Uint8Array(bytes.byteLength + 4);
+  const outLen = bytes.byteLength + 4;
+  assert.inRange(
+    outLen,
+    4,
+    10_000_000,
+    'fake mp3 buffer length must be bounded'
+  );
+  const out = new Uint8Array(outLen);
   out.set([0xff, 0xfb, 0x90, 0x00], 0);
   out.set(bytes, 4);
   return out;
@@ -52,10 +66,16 @@ export class InMemoryTtsProvider implements TtsProvider {
   lastInput: TtsSynthesizeInput | null = null;
 
   constructor(options: InMemoryTtsProviderOptions = {}) {
-    this.id = options.id ?? 'in-memory';
+    const id = options.id ?? 'in-memory';
+    assert.nonEmptyString(id, 'in-memory TTS provider id must be non-empty');
+    this.id = id;
   }
 
   synthesize(input: TtsSynthesizeInput): Promise<TtsSynthesizeOutput> {
+    assert.nonNegativeInteger(
+      this.callCount,
+      'TTS provider callCount must be a non-negative integer'
+    );
     this.callCount += 1;
     this.lastInput = input;
     if (input.format === 'wav') {

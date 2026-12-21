@@ -10,7 +10,7 @@ const [stage, rail, moves] = await Promise.all([
   read('game-move-list', 'game-move-list.module.css'),
 ]);
 
-test('a phone status line takes the room its words need and leaves the rest to the latest move', () => {
+test('a phone reserves the same room for every turn pill beside the latest move', () => {
   for (const css of [stage, rail]) {
     const status =
       /\[data-has-history="true"\][^{]*\{[\s\S]*?& > \.status \{([^}]*)\}/.exec(
@@ -19,6 +19,9 @@ test('a phone status line takes the room its words need and leaves the rest to t
     expect(status?.[1]).toContain('flex: 0 1 auto');
     expect(status?.[1]).toContain('max-width: 50%');
   }
+  expect(stage).toMatch(
+    /& > \.status:has\(\[data-turn-pill\]\) \{\s*width: 50%;/
+  );
 });
 
 test('a status sentence outside a turn pill gets the room to end', () => {

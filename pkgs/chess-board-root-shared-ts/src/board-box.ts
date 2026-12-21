@@ -94,6 +94,7 @@ export function cellAt(
   if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
   if (x < 0 || y < 0 || x >= box.size || y >= box.size) return null;
   const cell = box.size / 8;
+  if (cell <= 0) return null;
   return { col: Math.floor(x / cell), row: Math.floor(y / cell) };
 }
 

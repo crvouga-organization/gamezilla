@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   BRIDGE_INF,
   cellFromIndex,
@@ -22,6 +23,7 @@ import {
 export { isHardBlockedCell, matchingEndpoint };
 
 const MAX_BRIDGE_DISTANCE = 16;
+const MAX_BOARD_CELLS = 1024;
 const STEP_COST = 10;
 const TURN_PENALTY = 2;
 const CUT_PENALTY = 25;
@@ -114,7 +116,9 @@ function buildCellFlags(
   to: Cell,
   state: NumberlinkState | undefined
 ): Uint8Array {
-  const flags = new Uint8Array(definition.width * definition.height);
+  const size = definition.width * definition.height;
+  assert.inRange(size, 1, MAX_BOARD_CELLS, 'numberlink board cell count');
+  const flags = new Uint8Array(size);
   markStaticBlocks(definition, drawing.pairId, flags);
   markDrawingBlocks(definition, drawing, to, flags);
   if (!definition.bridges?.length)
@@ -200,7 +204,9 @@ function stateOf(graph: BridgeGraph, cellIdx: number, dir: number): number {
 }
 
 function cellIndexOf(graph: BridgeGraph, stateId: number): number {
-  return graph.hasBridges ? Math.floor(stateId / graph.stride) : stateId;
+  if (!graph.hasBridges) return stateId;
+  assert.positive(graph.stride, 'bridge graph stride');
+  return Math.floor(stateId / graph.stride);
 }
 
 function exceedsStepBudget(

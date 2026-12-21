@@ -1,5 +1,6 @@
 // @io-wall-ok environment
 import { describe, test } from 'bun:test';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Layer } from '@pkgs/conformance-shared-ts/evidence';
 import type { StepOutcome } from '@pkgs/gherkin-shared-ts/failure';
 import {
@@ -235,7 +236,19 @@ export function runFeature(
   const selected = tagFilter(options.tags ?? process.env['SPEC_TAGS']);
   const skipped = new Set(options.skip ?? []);
   const slice = options.slice ?? { index: 0, count: 1 };
+  assert.positiveInteger(
+    slice.count,
+    'feature slice count must be a positive integer'
+  );
+  assert.nonNegativeInteger(
+    slice.index,
+    'feature slice index must be a non-negative integer'
+  );
   describe(feature.name, () => {
+    assert.positiveInteger(
+      slice.count,
+      'feature slice count must be a positive integer'
+    );
     for (const [ordinal, scenario] of feature.scenarios.entries()) {
       if (ordinal % slice.count !== slice.index) continue;
       if (!selected(scenario.tags) || skipped.has(scenario.name)) continue;

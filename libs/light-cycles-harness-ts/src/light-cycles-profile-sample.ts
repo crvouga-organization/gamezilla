@@ -1,6 +1,7 @@
 import { simulationDeviceRoom } from '@libs/game-session-harness-ts/simulation-device-room';
 import { SubmitSimulationInput } from '@libs/game-simulation-shared-ts/simulation-messages';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { RoomHarnessRuntime } from '@pkgs/room-root-harness-ts/api';
 import {
@@ -34,6 +35,10 @@ const round3 = (value: number) => Math.round(value * 1000) / 1000;
 export function distribution(values: readonly number[]) {
   if (values.length === 0) return { count: 0, mean: 0, p95: 0, max: 0 };
   const sorted = [...values].sort((a, b) => a - b);
+  assert.positiveInteger(
+    sorted.length,
+    'non-empty distribution must have positive length'
+  );
   return {
     count: sorted.length,
     mean: round3(sorted.reduce((sum, value) => sum + value, 0) / sorted.length),
@@ -47,10 +52,13 @@ export function distribution(values: readonly number[]) {
   };
 }
 
-const perSecond = (tally: WireTally, seconds: number) => ({
-  bytesPerSecond: Math.round(tally.bytes / seconds),
-  messagesPerSecond: round3(tally.frames / seconds),
-});
+const perSecond = (tally: WireTally, seconds: number) => {
+  assert.positive(seconds, 'profile sample window seconds must be positive');
+  return {
+    bytesPerSecond: Math.round(tally.bytes / seconds),
+    messagesPerSecond: round3(tally.frames / seconds),
+  };
+};
 
 export function refusedCommandBatch(profile: Source): void {
   const latest = profile.tap.latest();

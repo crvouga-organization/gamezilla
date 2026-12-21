@@ -35,7 +35,7 @@ export function squareOfTransform(
 function paintedAt(run: Running, now: number): string {
   const from = cellOf(run.from);
   const to = cellOf(run.to);
-  if (from === null || to === null) return run.to;
+  if (from === null || to === null || run.durationMs <= 0) return run.to;
   const t = Math.min(1, Math.max(0, (now - run.start) / run.durationMs));
   const x = (from.x + (to.x - from.x) * t) * 12.5;
   const y = (from.y + (to.y - from.y) * t) * 12.5;

@@ -1,8 +1,10 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { BlobTransport } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
 
 export class UploadHalted extends Error {
-  constructor() {
-    super('The upload was halted.');
+  constructor(message = 'The upload was halted.') {
+    assert.nonEmptyString(message, 'UploadHalted requires a non-empty message');
+    super(message);
     this.name = 'UploadHalted';
   }
 }

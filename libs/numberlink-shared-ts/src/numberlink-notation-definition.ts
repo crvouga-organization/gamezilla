@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   type NotationPair,
   type NumberlinkNotation,
@@ -102,15 +103,21 @@ export function definitionOfNotation(
       coverage: notation.records.some((record) => record.kind === 'cover')
         ? 'pairs'
         : 'all',
-      pairs: notation.pairs.map((pair, index) => ({
-        id: pair.letter,
-        label: String(index + 1),
-        color: present(
-          PAIR_COLORS[index % PAIR_COLORS.length],
-          'PAIR_COLORS[index % PAIR_COLORS.length]'
-        ),
-        endpoints: [pair.endpoints[0], pair.endpoints[1]],
-      })),
+      pairs: notation.pairs.map((pair, index) => {
+        assert.positiveInteger(
+          PAIR_COLORS.length,
+          'pair colors palette must be non-empty'
+        );
+        return {
+          id: pair.letter,
+          label: String(index + 1),
+          color: present(
+            PAIR_COLORS[index % PAIR_COLORS.length],
+            'PAIR_COLORS[index % PAIR_COLORS.length]'
+          ),
+          endpoints: [pair.endpoints[0], pair.endpoints[1]],
+        };
+      }),
     },
   };
 }

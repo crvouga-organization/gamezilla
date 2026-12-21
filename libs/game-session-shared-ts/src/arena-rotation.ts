@@ -1,7 +1,10 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 function duel(size: number, game: number) {
+  assert.inRange(size, 2, 8, 'arena duel roster size must be between 2 and 8');
   const cycle = (size * (size - 1)) / 2;
+  assert.positiveInteger(cycle, 'arena duel cycle length must be positive');
   const rematch = Math.floor(game / cycle) % 2 === 1;
   const index = game % cycle;
   if (size % 2) {
@@ -12,9 +15,12 @@ function duel(size: number, game: number) {
   }
 
   const ring = size - 1;
+  const halfSize = size / 2;
+  assert.positiveInteger(ring, 'arena duel ring size must be positive');
+  assert.positiveInteger(halfSize, 'arena duel half-size must be positive');
   const firstRound = rematch ? ring - 1 : 0;
-  const round = (firstRound + Math.floor(index / (size / 2))) % ring;
-  const offset = index % (size / 2);
+  const round = (firstRound + Math.floor(index / halfSize)) % ring;
+  const offset = index % halfSize;
   const left = offset ? 1 + ((round + ring - offset) % ring) : 0;
   const right = 1 + ((round + offset) % ring);
   const swap = offset ? offset % 2 === 0 : round % 2 === 1;

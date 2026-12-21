@@ -74,5 +74,6 @@ export function numberlinkSymmetryKey(notation: NumberlinkNotation): string {
     );
     return JSON.stringify([width, height, ends, records]);
   });
-  return present(keys.sort()[0], 'keys.sort()[0]');
+  const sorted = [...keys].sort();
+  return present(sorted[0], 'canonical symmetry key');
 }

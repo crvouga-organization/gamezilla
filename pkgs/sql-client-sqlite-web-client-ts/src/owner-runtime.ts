@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type {
@@ -160,6 +161,10 @@ class OwnerRuntimeImpl implements OwnerRuntime {
   private txGate: Promise<void> | null = null;
 
   constructor(args: CreateOwnerRuntimeArgs) {
+    assert.nonEmptyString(
+      args.dbName,
+      'owner runtime dbName must be non-empty'
+    );
     this.dbName = args.dbName;
     this.timers = args.timers;
     this.logger = args.logger;
@@ -198,6 +203,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
   }
 
   private async abortActiveTx(error: Error): Promise<void> {
+    assert.instanceOf(error, Error, 'abortActiveTx requires an Error reason');
     const tx = this.activeTx;
     if (tx === null) return;
     if (tx.idleTimerId !== null) {
@@ -236,6 +242,10 @@ class OwnerRuntimeImpl implements OwnerRuntime {
   }
 
   private async ensureOpen(): Promise<SqlClient> {
+    assert.nonEmptyString(
+      this.dbName,
+      'owner runtime dbName must be non-empty before opening'
+    );
     if (this.client !== null) return this.client;
     if (this.openPromise === null) {
       const controller = new AbortController();
@@ -259,6 +269,10 @@ class OwnerRuntimeImpl implements OwnerRuntime {
   }
 
   private deps(): OwnerHandlerDeps {
+    assert.nonEmptyString(
+      this.dbName,
+      'owner runtime dbName must be non-empty'
+    );
     return {
       timers: this.timers,
       runExclusive: this.runExclusive,
@@ -298,6 +312,10 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     this.stmts.clear();
     this.client = null;
     this.openPromise = null;
+    assert.ok(
+      this.client === null && this.activeTx === null && this.stmts.size === 0,
+      'close must clear client, active transaction, and prepared statements'
+    );
     await this.owner.close();
   }
 
@@ -316,6 +334,10 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     this.stmts.clear();
     this.client = null;
     this.openPromise = null;
+    assert.ok(
+      this.client === null && this.activeTx === null && this.stmts.size === 0,
+      'release must clear client, active transaction, and prepared statements'
+    );
     this.owner.release();
   }
 
@@ -346,6 +368,10 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     this.stmts.clear();
     this.client = null;
     this.openPromise = null;
+    assert.ok(
+      this.client === null && this.activeTx === null && this.stmts.size === 0,
+      'resetDatabase must clear client, active transaction, and statements'
+    );
     await this.runExclusive(async () => {
       await this.owner.close();
       await this.owner.resetStore();

@@ -1,4 +1,5 @@
 // @io-wall-ok filesystem process
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createIsolatedBrowserProcess } from '@pkgs/ui-testing-bun-webview-server-ts/wall-io';
 export type ActorBrowserStorage = {
   reopenPath?: string;
@@ -28,6 +29,7 @@ export async function createActorBrowserStorage(
 
 const DEVICE_FILES = /file ?system/i;
 const MAX_DAMAGE_DIRECTORIES = 10_000;
+const MAX_DAMAGE_FILE_BYTES = 128 * 1024 * 1024;
 
 type PendingDirectory = {
   readonly directory: string;
@@ -55,6 +57,12 @@ export async function damageActorBrowserStorage(
         pending.push({ directory: path, inside: within });
       } else if (within && entry.isFile()) {
         const size = Math.max((await stat(path)).size, 4096);
+        assert.inRange(
+          size,
+          4096,
+          MAX_DAMAGE_FILE_BYTES,
+          'damaged storage file size exceeds bound'
+        );
         await writeFile(path, new Uint8Array(size).fill(0xa5));
         damaged += 1;
       }

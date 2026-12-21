@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { lockOwner } from './numberlink-special-tiles';
 import { hasCell } from './numberlink-terrain';
 import {
@@ -24,6 +25,7 @@ export function cellIndex(width: number, cell: Cell): number {
 }
 
 export function cellFromIndex(width: number, index: number): Cell {
+  assert.positive(width, 'numberlink board width');
   return { x: index % width, y: Math.floor(index / width) };
 }
 

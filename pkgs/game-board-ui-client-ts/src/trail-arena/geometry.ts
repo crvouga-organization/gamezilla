@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { TrailHeading } from './types';
 
 export type TrailShape = { readonly d: string; readonly count: number };
@@ -51,6 +52,10 @@ export function withoutGlidingHeads(
     readonly height?: number;
   }
 ): string {
+  assert.positiveInteger(
+    board.width,
+    'trail arena width must be a positive integer'
+  );
   const height = board.height ?? Math.floor(cells.length / board.width);
   let masked = cells;
   for (const rider of board.riders) {

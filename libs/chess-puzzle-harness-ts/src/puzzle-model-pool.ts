@@ -10,7 +10,9 @@ const POOL = [
   '002X3,6k1/2q2p1p/4pPp1/4P3/p1pP1P2/RrP5/6QP/4B1K1 b - - 0 33,b3a3 g2a8 c7b8 a8b8,1505,75,95,400,mate mateIn2,,',
   '007mr,5k2/p2r3p/1p4pP/3r1q2/3Rp3/2P5/PP3PQ1/K3R3 w - - 0 33,d4e4 d5d1 e1d1 d7d1,1550,75,95,400,mate mateIn2,,',
 ];
-const poolIds = POOL.slice(1).map((row) => row.slice(0, row.indexOf(',')));
+export const PUZZLE_MODEL_POOL_IDS: readonly string[] = POOL.slice(1).map(
+  (row) => row.slice(0, row.indexOf(','))
+);
 
 export const preparePuzzleModelPool = scenarioAction({
   name: 'preparePuzzleModelPool',
@@ -19,9 +21,9 @@ export const preparePuzzleModelPool = scenarioAction({
     await writeServerFixture(s, GAME_PUZZLE_SUB.topicMap, (db) =>
       db.transaction(async (tx) => {
         await tx.run(sql`UPDATE chess_puzzles SET deleted_at = NULL
-          WHERE id IN (${join(poolIds)}) AND deleted_at IS NOT NULL`);
+          WHERE id IN (${join(PUZZLE_MODEL_POOL_IDS)}) AND deleted_at IS NOT NULL`);
         await tx.run(sql`UPDATE chess_puzzles SET deleted_at = ${new Date(s.harness.clock.now()).toISOString()}
-          WHERE id NOT IN (${join(poolIds)}) AND deleted_at IS NULL`);
+          WHERE id NOT IN (${join(PUZZLE_MODEL_POOL_IDS)}) AND deleted_at IS NULL`);
       })
     );
   },

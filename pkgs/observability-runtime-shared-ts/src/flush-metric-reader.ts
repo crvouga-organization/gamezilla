@@ -2,11 +2,13 @@ import {
   MetricReader,
   type PushMetricExporter,
 } from '@opentelemetry/sdk-metrics';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 export class FlushMetricReader extends MetricReader {
   readonly #exporter: PushMetricExporter;
 
   constructor(exporter: PushMetricExporter) {
+    assert.defined(exporter, 'flush metric reader requires an exporter');
     super({
       ...(exporter.selectAggregationTemporality === undefined
         ? {}

@@ -26,6 +26,7 @@ import type {
   NumberlinkState,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { sameCell } from '@libs/numberlink-shared-ts/numberlink-types';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   LiveStroke,
   PathInterruption,
@@ -50,6 +51,7 @@ type DrawingPorts = {
 };
 
 function cellAt(index: number, width: number): Cell {
+  assert.positiveInteger(width, 'board width must be a positive integer');
   return { x: index % width, y: Math.floor(index / width) };
 }
 

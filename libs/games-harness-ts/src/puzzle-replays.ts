@@ -10,6 +10,7 @@ import {
   sokobanComplete,
 } from '@libs/sokoban-shared-ts/sokoban-position';
 import type { Validation } from '@libs/sokoban-shared-ts/sokoban-types';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 export const videoPuzzles = numberlinkCatalogPacks
   .filter((pack) =>
     ['numberlink-garden-plots', 'numberlink-slow-turns'].includes(pack.id)
@@ -39,6 +40,10 @@ export function warehouseReplay(day: number) {
   const puzzles = sokobanWarehousePacks
     .flatMap((p) => p.puzzles)
     .filter((p) => p.witness.length <= 18);
+  assert.positiveInteger(
+    puzzles.length,
+    'warehouse replay requires at least one eligible sokoban puzzle'
+  );
   const puzzle = puzzles[day % puzzles.length];
   if (!puzzle) throw Error('No warehouse puzzle');
   const board = value(decodeSokobanBoard(puzzle.definition));

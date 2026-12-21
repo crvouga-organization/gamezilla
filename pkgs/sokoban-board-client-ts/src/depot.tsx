@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   TileBoard,
   type TileBoardPiece,
@@ -92,14 +93,18 @@ function pieces(board: Depot, frame: Frame, seat: number): TileBoardPiece[] {
     at: number,
     key: string,
     tone: TileBoardPiece['tone']
-  ) => ({
-    id,
-    column: at % board.width,
-    row: Math.floor(at / board.width),
-    tone,
-    glyph: key,
-    art: artOf(key),
-  });
+  ) => {
+    const width = board.width;
+    assert.positiveInteger(width, 'depot board width must be positive');
+    return {
+      id,
+      column: at % width,
+      row: Math.floor(at / width),
+      tone,
+      glyph: key,
+      art: artOf(key),
+    };
+  };
   return [
     ...(frame.rooms ?? []).map((at, i) => ({
       ...piece('room' + String(i), at, i ? 'P' : 'O', 'object'),
@@ -144,6 +149,8 @@ function tiles(
   names: Record<string, string>,
   on: boolean
 ): TileBoardTile[] {
+  const width = board.width;
+  assert.positiveInteger(width, 'depot board width must be positive');
   const occupants = new Map(
     frame.boxes.map((at, i) => [at, board.cargo[i]?.symbol])
   );
@@ -152,25 +159,27 @@ function tiles(
   const used = new Set(frame.used);
   const latched =
     frame.used.filter((at) => board.floor[at] === 'T').length % 2 === 1;
-  return board.floor.split('').map((tile, i) => {
+  const out: TileBoardTile[] = [];
+  for (let i = 0; i < board.floor.length; i += 1) {
+    const tile = board.floor[i] ?? ' ';
     const key = floorAt(tile, used.has(i), tile === 'G' ? latched : on);
     const art = artOf(frame.portals?.includes(key) ? 'warp' + key : key);
     const occupant = occupants.get(i);
     const label = [
-      String.fromCharCode(65 + (i % board.width)) +
-        String(Math.floor(i / board.width) + 1),
+      String.fromCharCode(65 + (i % width)) + String(Math.floor(i / width) + 1),
       names[key],
       occupant && names[occupant],
     ]
       .filter(Boolean)
       .join(' ');
-    return {
+    out.push({
       label,
       terrain: tile === '#' || key === 'pit' ? 'solid' : 'open',
       marked: !!art,
       ...(art ? { markArt: art } : {}),
-    };
-  });
+    });
+  }
+  return out;
 }
 
 function useSeatFeedback(props: Relay) {
@@ -194,26 +203,34 @@ function camera(board: Depot, frame: Frame, seat: number) {
   if (!frame.rooms) return;
   const positions = seat < 0 ? frame.bots : frame.bots.slice(seat, seat + 1);
   const width = board.width;
+  const floorLen = board.floor.length;
+  assert.positiveInteger(width, 'depot board width must be positive');
+  assert.positiveInteger(floorLen, 'depot board floor must be non-empty');
   for (const marker of ['o', 'p']) {
     const center = board.floor.indexOf(marker);
     if (center < 0) continue;
     const x = center % width;
     const y = Math.floor(center / width);
-    if (
-      positions.some(
-        (at) =>
-          Math.abs((at % width) - x) <= 1 &&
-          Math.abs(Math.floor(at / width) - y) <= 1
-      )
-    )
+    const near = positions.some((at) => {
+      assert.positiveInteger(width, 'depot board width must be positive');
+      return (
+        Math.abs((at % width) - x) <= 1 &&
+        Math.abs(Math.floor(at / width) - y) <= 1
+      );
+    });
+    if (near)
       return {
         '--room-x': String((100 * (x + 0.5)) / width) + '%',
-        '--room-y':
-          String((100 * (y + 0.5) * width) / board.floor.length) + '%',
+        '--room-y': String((100 * (y + 0.5) * width) / floorLen) + '%',
         '--room-scale': '1.35',
       };
   }
   return;
+}
+
+function depotRows(board: Depot): number {
+  assert.positiveInteger(board.width, 'depot board width must be positive');
+  return board.floor.length / board.width;
 }
 
 /** Join a free robot or move the current one in a shared warehouse. */
@@ -223,6 +240,7 @@ export function RelayFloor(props: Relay) {
 
   const board = () => props.board;
   const frame = () => props.frame;
+  const rows = () => depotRows(board());
   const seat = () =>
     props.disabled ? -1 : props.players.indexOf(props.identity);
   useSeatFeedback(props);
@@ -235,7 +253,7 @@ export function RelayFloor(props: Relay) {
     puzzle: board,
     revision: () => props.revision,
     columns: () => board().width,
-    rows: () => board().floor.length / board().width,
+    rows,
     step,
     tap,
   });
@@ -254,7 +272,7 @@ export function RelayFloor(props: Relay) {
         size="fill"
         disabled={props.disabled}
         columns={board().width}
-        rows={board().floor.length / board().width}
+        rows={rows()}
         tiles={cells()}
         pieces={actors()}
         bindPointerInput={gestures.bind}
@@ -263,7 +281,7 @@ export function RelayFloor(props: Relay) {
         boardTool={
           <WarehouseTargets
             columns={board().width}
-            rows={board().floor.length / board().width}
+            rows={rows()}
             targets={targets()}
             tap={tap}
           />
@@ -277,6 +295,33 @@ export function RelayFloor(props: Relay) {
     </div>
   );
 }
+
+function relayMoveTargets(
+  width: number,
+  frame: Frame,
+  currentTiles: readonly TileBoardTile[],
+  at: number
+): Target[] {
+  assert.positiveInteger(width, 'depot board width must be positive');
+  const moves: Target[] = [];
+  for (const index of [at - width, at + width, at - 1, at + 1]) {
+    const tile = currentTiles[index];
+    if (
+      tile?.terrain !== 'open' ||
+      frame.bots.includes(index) ||
+      (Math.abs(index - at) !== width &&
+        Math.floor(index / width) !== Math.floor(at / width))
+    )
+      continue;
+    moves.push({
+      index,
+      label: tile.label,
+      kind: frame.boxes.includes(index) ? 'push' : 'walk',
+    });
+  }
+  return moves;
+}
+
 function useRelayTargets(props: Relay, cells: () => TileBoardTile[]) {
   const { t } = useLingui();
   const board = () => props.board;
@@ -284,33 +329,17 @@ function useRelayTargets(props: Relay, cells: () => TileBoardTile[]) {
   const seat = () => props.players.indexOf(props.identity);
   return createMemo(() => {
     if (props.disabled) return [];
-    const robots = frame().bots.flatMap<Target>((index, i) => {
-      return props.players[i]
+    const currentFrame = frame();
+    const robots = currentFrame.bots.flatMap<Target>((index, i) =>
+      props.players[i]
         ? []
-        : [{ index, label: t`Take robot ${i + 1}`, kind: 'join' as const }];
-    });
-    const at = frame().bots[seat()];
+        : [{ index, label: t`Take robot ${i + 1}`, kind: 'join' as const }]
+    );
+    const at = currentFrame.bots[seat()];
     if (at === undefined || !props.walkEnabled || props.solved) return robots;
-    const width = board().width;
-    const moves = [at - width, at + width, at - 1, at + 1].flatMap((index) => {
-      const tile = cells()[index];
-      if (
-        tile?.terrain !== 'open' ||
-        frame().bots.includes(index) ||
-        (Math.abs(index - at) !== width &&
-          Math.floor(index / width) !== Math.floor(at / width))
-      )
-        return [];
-      return [
-        {
-          index,
-          label: tile.label,
-          kind: frame().boxes.includes(index)
-            ? ('push' as const)
-            : ('walk' as const),
-        },
-      ];
-    });
-    return [...robots, ...moves];
+    return [
+      ...robots,
+      ...relayMoveTargets(board().width, currentFrame, cells(), at),
+    ];
   });
 }

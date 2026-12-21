@@ -11,7 +11,13 @@ const linguiConfig = getConfig({
   configPath: resolve(import.meta.dirname, '../../../lingui.solid.config.ts'),
 });
 
-type Handler = (code: string, id: string) => Promise<{ code: string } | null>;
+type Handler = (
+  code: string,
+  id: string
+) =>
+  | Promise<{ code: string; map?: unknown } | null>
+  | { code: string; map?: unknown }
+  | null;
 
 type TransformHook = {
   readonly filter: {
@@ -127,4 +133,31 @@ test('after a transform, objects that only inherit from Error still capture stac
   const inheritsFromError: object = Object.create(new Error('prototype error'));
   expect(() => Error.captureStackTrace(inheritsFromError)).not.toThrow();
   expect(await import('vite')).toHaveProperty('createServer');
+});
+
+test('omits sourcemaps in production builds when Vite sourcemaps are disabled', async () => {
+  const plugin = linguiMacro({ descriptorFields: 'all', linguiConfig });
+  const resolveHook: unknown = plugin.configResolved;
+  if (typeof resolveHook !== 'function')
+    throw new Error('linguiMacro exposes no configResolved hook');
+  const sample =
+    "import { t } from '@lingui/core/macro';\nexport const a = t`A`;";
+  Reflect.apply(resolveHook, undefined, [
+    { command: 'build', build: { sourcemap: false } },
+  ]);
+  const prod = await transformHook(plugin).handler(
+    sample,
+    '/repo/libs/x/src/a.tsx'
+  );
+  expect(prod?.code).toContain('message: "A"');
+  expect(prod?.map).toBeNull();
+
+  Reflect.apply(resolveHook, undefined, [
+    { command: 'serve', build: { sourcemap: false } },
+  ]);
+  const dev = await transformHook(plugin).handler(
+    sample,
+    '/repo/libs/x/src/a.tsx'
+  );
+  expect(dev?.map).not.toBeNull();
 });

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import {
@@ -67,6 +68,7 @@ export const PAYLOAD_KINDS: readonly PayloadKind[] = [
 ];
 
 export function payloadOf(kind: PayloadKind, tag: number): Message {
+  assert.positiveInteger(PEOPLE.length, 'people list must be non-empty');
   switch (kind) {
     case 'add':
       return AddOne({});
@@ -125,6 +127,10 @@ export class AdversarialWorld {
   }
 
   freshId(): string {
+    assert.nonNegativeInteger(
+      this.freshCounter,
+      'fresh command counter must be non-negative'
+    );
     this.freshCounter += 1;
     return `cmd-${String(this.freshCounter)}`;
   }
@@ -235,6 +241,7 @@ export class AdversarialWorld {
   }
 
   async advance(ms: number): Promise<void> {
+    assert.nonNegative(ms, 'advance duration must be non-negative');
     this.time.clock.advance(ms);
     const pending = this.wakes;
     this.wakes = [];

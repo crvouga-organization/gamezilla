@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { evaluatePosition, PIECE_WORTH } from './engine-evaluate';
 import {
   BOUND,
@@ -88,6 +89,8 @@ export class EngineSearch {
   private rootDepth = 0;
 
   constructor(fen: string, table = new EngineMemory()) {
+    assert.nonEmptyString(fen, 'engine search requires a non-empty FEN');
+    assert.defined(table, 'engine search requires a transposition table');
     this.position = new EnginePosition(fen);
     this.table = table;
   }
@@ -101,6 +104,14 @@ export class EngineSearch {
   }
 
   *search(limits: SearchLimits): Slices<EngineRun | null> {
+    assert.positiveInteger(
+      limits.depth,
+      'search depth must be a positive integer'
+    );
+    assert.positiveInteger(
+      limits.nodes,
+      'search node budget must be a positive integer'
+    );
     this.nodes = 0;
     let found: EngineRun | null = null;
     let hint = 0;
@@ -128,6 +139,10 @@ export class EngineSearch {
   }
 
   private *run(limits: SearchLimits, hint: number): Slices<EngineRun | null> {
+    assert.positiveInteger(
+      limits.depth,
+      'search run depth must be a positive integer'
+    );
     this.ply = 0;
     this.rootDepth = limits.depth;
     this.expand(limits.depth, { alpha: -INFINITE, beta: INFINITE }, hint);
@@ -144,6 +159,10 @@ export class EngineSearch {
   }
 
   private abandon(): null {
+    assert.nonNegativeInteger(
+      this.ply,
+      'search ply must be non-negative before abandon'
+    );
     for (let left = this.ply; left > 0; left--) this.position.unmake();
     this.ply = 0;
     return null;
@@ -154,6 +173,12 @@ export class EngineSearch {
   }
 
   private advance(): boolean {
+    assert.inRange(
+      this.ply,
+      0,
+      MAX_LINE - 1,
+      'search ply must be within frame stack bounds'
+    );
     const frame = this.frame(this.ply);
     const move = this.take(frame);
     if (move === 0) {
@@ -175,6 +200,7 @@ export class EngineSearch {
   }
 
   private retreat(score: number): void {
+    assert.ok(this.ply > 0, 'search retreat requires positive ply');
     this.ply -= 1;
     this.position.unmake();
     const frame = this.frame(this.ply);
@@ -222,6 +248,12 @@ export class EngineSearch {
   }
 
   private enter(depth: number, window: Window): number | null {
+    assert.inRange(
+      this.ply,
+      0,
+      MAX_LINE - 1,
+      'search ply must be within frame stack bounds'
+    );
     this.nodes += 1;
     if (this.position.repeats()) return 0;
     if (this.ply >= DEEPEST) return evaluatePosition(this.position);
