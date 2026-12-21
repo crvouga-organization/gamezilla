@@ -65,6 +65,7 @@ export function PackPuzzleGrid(props: {
             ? status(item.status)
             : t`Completed, ${item.stars} of 3 stars`,
         completed: item.status === 'completed',
+        started: item.status === 'in-progress',
       }))}
       resume={props.next?.revisionId}
       open={props.onOpen}
