@@ -206,3 +206,159 @@ test('a conditional update that sees zero changes still inserts the row', async 
     await raw.disconnect();
   }
 });
+
+function roundTripCountingDb(inner: SqlClient) {
+  const waves: string[][] = [];
+  let inFlight = 0;
+  let currentWave: string[] | null = null;
+  const record = async <T>(
+    sqlText: string,
+    exec: () => Promise<T>
+  ): Promise<T> => {
+    if (inFlight === 0) {
+      currentWave = [];
+      waves.push(currentWave);
+    }
+    currentWave?.push(sqlText);
+    inFlight += 1;
+    await new Promise((resolve) => setImmediate(resolve));
+    try {
+      return await exec();
+    } finally {
+      inFlight -= 1;
+    }
+  };
+  const wrapTx = (tx: SqlClient): SqlClient => {
+    const wrapped: SqlClient = {
+      connect: () => tx.connect(),
+      disconnect: () => tx.disconnect(),
+      prepare: (q) => tx.prepare(q),
+      query: (q) => record(q.sql, () => tx.query(q)),
+      run: (q) => record(q.sql, () => tx.run(q)),
+      runBatch: (statements) =>
+        record(
+          statements.map((statement) => statement.sql).join('\n'),
+          async () => {
+            for (const statement of statements) await tx.run(statement);
+          }
+        ),
+      transaction: (fn) => fn(wrapped),
+    };
+    attachPipelinedCommit(wrapped, () => {
+      currentWave?.push('COMMIT');
+    });
+    return wrapped;
+  };
+  const db: SqlClient = {
+    connect: () => inner.connect(),
+    disconnect: () => inner.disconnect(),
+    prepare: (q) => inner.prepare(q),
+    query: (q) => inner.query(q),
+    run: (q) => inner.run(q),
+    transaction: (fn) => inner.transaction((tx) => fn(wrapTx(tx))),
+  };
+  return {
+    db,
+    waves: () => waves.map((wave) => [...wave]),
+    reset: () => {
+      waves.length = 0;
+    },
+  };
+}
+
+test('a pending-ux local write overlaps reobserve with its first read wave and finishes in two turns', async () => {
+  const { raw, env, createId } = await openFixture();
+  await prefetchMutationCapture();
+  const counted = roundTripCountingDb(raw);
+  try {
+    const savePendingNote = defineMutation({
+      name: 'savePendingNoteRoundTrip',
+      pendingUx: 'pending',
+      args: noteArgsSchema(),
+      async run({ tx }, args) {
+        const existing = await tx.query(sql<{ body: string }>`
+          SELECT body FROM budget_notes WHERE id = ${args.id}
+        `);
+        if (existing[0]?.body === args.body) return;
+        await tx.run(sql`
+          INSERT INTO budget_notes (id, body)
+          VALUES (${args.id}, ${args.body})
+          ON CONFLICT (id) DO UPDATE SET body = excluded.body
+        `);
+      },
+    });
+    const client = createMutationClient({
+      db: counted.db,
+      env,
+      ids: { clientId: 'device-1' },
+      connectivity: { isOnline: () => true },
+      createId,
+    });
+
+    const first = await client.mutate(savePendingNote, {
+      id: 'n1',
+      body: 'first',
+    });
+    expect(first.ok).toBe(true);
+    const firstWaves = counted.waves();
+    expect(firstWaves).toHaveLength(2);
+    expect(
+      firstWaves[0]?.some((text) => text.includes('sync_engine_mutations'))
+    ).toBe(true);
+    expect(firstWaves[0]?.some((text) => text.includes('budget_notes'))).toBe(
+      true
+    );
+    expect(firstWaves[1]?.at(-1)).toBe('COMMIT');
+
+    counted.reset();
+    const reobserved = await client.mutate(savePendingNote, {
+      id: 'n1',
+      body: 'first',
+    });
+    expect(reobserved).toEqual(first);
+    const reobservedSql = counted.waves().flat().join('\n');
+    expect(reobservedSql).not.toContain('INSERT INTO sync_engine_mutations');
+    expect(reobservedSql).not.toContain('INSERT INTO budget_notes');
+  } finally {
+    await raw.disconnect();
+  }
+});
+
+test('a reobserved pending-ux choice returns its queued id even when the body would refuse a duplicate', async () => {
+  const { raw, env, createId } = await openFixture();
+  await prefetchMutationCapture();
+  let calls = 0;
+  try {
+    const saveOnce = defineMutation({
+      name: 'savePendingNoteOnce',
+      pendingUx: 'pending',
+      args: noteArgsSchema(),
+      async run({ tx }, args) {
+        calls += 1;
+        const rows = await tx.query(sql<{ id: string }>`
+          SELECT id FROM budget_notes WHERE id = ${args.id}
+        `);
+        if (rows.length > 0) throw new Error('already written');
+        await tx.run(sql`
+          INSERT INTO budget_notes (id, body)
+          VALUES (${args.id}, ${args.body})
+        `);
+      },
+    });
+    const client = createMutationClient({
+      db: raw,
+      env,
+      ids: { clientId: 'device-1' },
+      connectivity: { isOnline: () => true },
+      createId,
+    });
+
+    const first = await client.mutate(saveOnce, { id: 'n1', body: 'only' });
+    expect(first.ok).toBe(true);
+    const second = await client.mutate(saveOnce, { id: 'n1', body: 'only' });
+    expect(second).toEqual(first);
+    expect(calls).toBe(2);
+  } finally {
+    await raw.disconnect();
+  }
+});

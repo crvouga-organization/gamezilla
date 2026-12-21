@@ -3,7 +3,10 @@ import {
   OPPONENT_SEARCH_SCHEMA,
   opponentSearchId,
 } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { requireInMutation } from '@libs/permissions-shared-ts/mutation-permission';
+import {
+  readMutationPermissionSnapshot,
+  requireInMutationSnapshot,
+} from '@libs/permissions-shared-ts/mutation-permission-snapshot';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { writeReceipt } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
@@ -28,12 +31,15 @@ function noSearch() {
   );
 }
 
-async function requireLocalSearch(ctx: MutationCtx, searchId: string) {
+async function hasLocalSearch(
+  ctx: MutationCtx,
+  searchId: string
+): Promise<boolean> {
   const waits = await ctx.tx.query(sql<{ id: string }>`
     SELECT id FROM chess_opponent_searches
     WHERE owner_id = ${ctx.env.actorId} AND search_id = ${searchId}
       AND standing = 'waiting' AND deleted_at IS NULL`);
-  if (waits.length === 0) throw noSearch();
+  return waits.length > 0;
 }
 
 async function preventLateFind(
@@ -55,6 +61,58 @@ async function preventLateFind(
   });
 }
 
+function assertValidPendingFind(
+  actorId: string,
+  args: {
+    readonly requestId: string;
+    readonly searchId: string;
+    readonly pendingFind?: string | undefined;
+  }
+): void {
+  if (args.pendingFind === undefined) return;
+  if (
+    args.pendingFind === args.requestId ||
+    opponentSearchId(actorId, args.pendingFind) !== args.searchId
+  ) {
+    throw noSearch();
+  }
+}
+
+async function stopServerSearch(
+  ctx: MutationCtx,
+  args: {
+    readonly requestId: string;
+    readonly searchId: string;
+    readonly pendingFind?: string | undefined;
+    readonly spaceId?: string | undefined;
+    readonly spaceControl?: z.infer<typeof multiplayerSpaceControl> | undefined;
+  }
+): Promise<void> {
+  const now = () => present(ctx.env.serverNow, 'ctx.env.serverNow')().getTime();
+  await requireOwnedMultiplayerDeviceControl(ctx, args);
+  const result = await new SearchCommands(ctx.tx, {
+    now,
+    schema: OPPONENT_SEARCH_SCHEMA,
+  }).stop({
+    ownerId: ctx.env.actorId,
+    requestId: args.requestId,
+    participantId: args.searchId,
+  });
+  if (!result.removed) {
+    const iso = new Date(now()).toISOString();
+    const repaired = await ctx.tx.run(sql`
+      UPDATE chess_opponent_searches SET standing = 'ended', updated_at = ${iso}
+      WHERE owner_id = ${ctx.env.actorId} AND search_id = ${args.searchId}
+        AND standing = 'waiting' AND deleted_at IS NULL`);
+    if (repaired.changes === 0) {
+      if (args.pendingFind === undefined) throw noSearch();
+      await preventLateFind(ctx, args.pendingFind, iso);
+      return;
+    }
+  }
+  await projectOpponentSearch(ctx.tx, ctx.env.actorId, now());
+}
+
 export const stopFindingOpponentMutation = defineMutation({
   name: 'stopFindingChessOpponent',
   requiresOnline: true,
@@ -67,42 +125,22 @@ export const stopFindingOpponentMutation = defineMutation({
     spaceControl: multiplayerSpaceControl.optional(),
   }),
   async run(ctx, args) {
-    await requireInMutation(ctx, PERMISSION.matchmakingStop);
-    if (
-      args.pendingFind !== undefined &&
-      (args.pendingFind === args.requestId ||
-        opponentSearchId(ctx.env.actorId, args.pendingFind) !== args.searchId)
-    )
-      throw noSearch();
-    if (await replayOpponentSearchReceipt(ctx, args.requestId, 'stop')) return;
+    const checkLocalSearch =
+      ctx.env.serverNow === undefined && args.pendingFind === undefined;
+    const [permissions, replayed, localSearch] = await Promise.all([
+      readMutationPermissionSnapshot(ctx),
+      replayOpponentSearchReceipt(ctx, args.requestId, 'stop'),
+      checkLocalSearch
+        ? hasLocalSearch(ctx, args.searchId)
+        : Promise.resolve(true),
+    ]);
+    requireInMutationSnapshot(permissions, PERMISSION.matchmakingStop);
+    assertValidPendingFind(ctx.env.actorId, args);
+    if (replayed) return;
     if (ctx.env.serverNow === undefined) {
-      if (args.pendingFind === undefined)
-        await requireLocalSearch(ctx, args.searchId);
+      if (!localSearch) throw noSearch();
       return;
     }
-    const now = () =>
-      present(ctx.env.serverNow, 'ctx.env.serverNow')().getTime();
-    await requireOwnedMultiplayerDeviceControl(ctx, args);
-    const result = await new SearchCommands(ctx.tx, {
-      now,
-      schema: OPPONENT_SEARCH_SCHEMA,
-    }).stop({
-      ownerId: ctx.env.actorId,
-      requestId: args.requestId,
-      participantId: args.searchId,
-    });
-    if (!result.removed) {
-      const iso = new Date(now()).toISOString();
-      const repaired = await ctx.tx.run(sql`
-        UPDATE chess_opponent_searches SET standing = 'ended', updated_at = ${iso}
-        WHERE owner_id = ${ctx.env.actorId} AND search_id = ${args.searchId}
-          AND standing = 'waiting' AND deleted_at IS NULL`);
-      if (repaired.changes === 0) {
-        if (args.pendingFind === undefined) throw noSearch();
-        await preventLateFind(ctx, args.pendingFind, iso);
-        return;
-      }
-    }
-    await projectOpponentSearch(ctx.tx, ctx.env.actorId, now());
+    await stopServerSearch(ctx, args);
   },
 });
