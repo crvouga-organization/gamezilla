@@ -84,7 +84,11 @@ function candidateSpacesCtes(viewerId: string, spaceIds: readonly string[]) {
         AND s.deleted_at IS NULL
         AND NOT EXISTS (
           SELECT 1 FROM blocked_users AS bu
-          WHERE bu.user_id = s.host_account_id OR bu.user_id = s.host_member_id
+          WHERE bu.user_id = s.host_account_id
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM blocked_users AS bu
+          WHERE bu.user_id = s.host_member_id
         )
     )
   `;
