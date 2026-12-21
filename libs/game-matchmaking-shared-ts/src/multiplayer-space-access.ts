@@ -6,13 +6,40 @@ import {
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { storedSpacePresence } from '@libs/spaces-shared-ts/stored-space-presence';
 import sql, { idents } from '@pkgs/sql-root-shared-ts/sql';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import type {
+  MutationCtx,
+  MutationDb,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MULTIPLAYER_GAME_COLUMNS, type MultiplayerGame } from './game-state';
 
 const QUALIFIED_GAME_COLUMNS = idents(
   MULTIPLAYER_GAME_COLUMNS.map((column) => `g.${column}`)
 );
+
+function isMultiplayerGameRows(value: unknown): value is MultiplayerGame[] {
+  return Array.isArray(value);
+}
+
+export function readParticipantGameRow(
+  tx: MutationDb,
+  spaceId: string,
+  gameId: string
+): Promise<MultiplayerGame[]> {
+  return rememberRead(
+    tx,
+    `multiplayer-participant-game:${spaceId}:${gameId}`,
+    () =>
+      tx.query(sql<MultiplayerGame>`
+        SELECT ${QUALIFIED_GAME_COLUMNS} FROM chess_multiplayer_games AS g
+        JOIN chess_multiplayer_players AS p ON p.game_id = g.id
+        JOIN spaces AS s ON s.host_member_id = p.owner_id
+        WHERE g.id = ${gameId} AND s.id = ${spaceId}
+          AND (s.stopped_at IS NULL AND s.ended_at IS NULL) AND s.deleted_at IS NULL AND g.deleted_at IS NULL AND p.deleted_at IS NULL`),
+    isMultiplayerGameRows
+  );
+}
 
 export async function multiplayerSpaceScope(ctx: MutationCtx, spaceId: string) {
   return {
@@ -135,12 +162,7 @@ export async function requireMultiplayerParticipantGame(
     existingPermissions === undefined
       ? readMutationPermissionSnapshot(ctx)
       : Promise.resolve(existingPermissions),
-    ctx.tx.query(sql<MultiplayerGame>`
-      SELECT ${QUALIFIED_GAME_COLUMNS} FROM chess_multiplayer_games AS g
-      JOIN chess_multiplayer_players AS p ON p.game_id = g.id
-      JOIN spaces AS s ON s.host_member_id = p.owner_id
-      WHERE g.id = ${args.gameId} AND s.id = ${args.spaceId}
-        AND (s.stopped_at IS NULL AND s.ended_at IS NULL) AND s.deleted_at IS NULL AND g.deleted_at IS NULL AND p.deleted_at IS NULL`),
+    readParticipantGameRow(ctx.tx, args.spaceId, args.gameId),
   ]);
   const watch = decideInMutationSnapshot(
     permissions,

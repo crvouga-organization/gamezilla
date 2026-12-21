@@ -13,5 +13,13 @@ export const findOpponentMutation = defineMutation({
     requestId: z.string().min(1),
     timeControl: z.string().min(1).max(32),
   }),
+  prefetchTopics: (_args, auth) => [
+    {
+      table: 'chess_opponent_searches',
+      row: { owner_id: auth.actorId },
+      dependsOnTables: ['spaces'],
+      match: (row) => row['owner_id'] === auth.actorId,
+    },
+  ],
   run: (ctx, args) => beginOpponentSearch(ctx, args),
 });

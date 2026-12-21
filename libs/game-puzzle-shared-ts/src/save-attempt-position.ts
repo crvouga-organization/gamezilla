@@ -3,6 +3,7 @@ import {
   type MutationCtx,
   MutationError,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import type { AttemptPosition, ContentAttempt } from './attempt-types';
 
 type SaveAttemptPositionArgs = {
@@ -104,7 +105,10 @@ export async function saveAttemptPosition(
     throw continuationChangedError();
   }
   const { writes, updateAttempt } = buildPositionWrites(ctx, args, existing);
-  await Promise.all(writes);
+  const pending = Promise.all(writes);
+  await (args.onConflict === 'keep'
+    ? finishWriteWave(ctx.tx, pending)
+    : pending);
   if (!refuseStale || ctx.env.serverNow === undefined) return;
   if ((await updateAttempt).changes === 0) throw continuationChangedError();
 }

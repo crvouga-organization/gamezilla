@@ -1,12 +1,18 @@
 import { resolveReplayUsername } from '@libs/auth-shared-ts/replay-username';
 import { contentRulesIn } from '@libs/moderation-shared-ts/mutation-content';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import {
+  defineMutation,
+  rememberRead,
+} from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type {
   ContentRules,
   MutationCtx,
+  MutationDb,
+  MutationReadAheadAuth,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import * as z from 'zod';
 import { applyPreferredUsernameIfAvailable } from './apply-preferred-username';
 import { assignUniqueUsernameIfEmpty } from './assign-unique-username';
@@ -49,6 +55,28 @@ function seedUsernameCandidates(
   );
 }
 
+function isExistingProfileRows(value: unknown): value is ExistingProfileRow[] {
+  return Array.isArray(value);
+}
+
+function readExistingProfile(
+  tx: MutationDb,
+  profileId: string
+): Promise<ExistingProfileRow[]> {
+  return rememberRead(
+    tx,
+    `ensure-profile:existing:${profileId}`,
+    () =>
+      tx.query(sql<ExistingProfileRow>`
+        SELECT username, username_changed_at
+        FROM profile
+        WHERE id = ${profileId}
+        LIMIT 1
+      `),
+    isExistingProfileRows
+  );
+}
+
 function readEnsureProfileState(
   ctx: MutationCtx,
   lookupNorms: readonly string[],
@@ -57,12 +85,7 @@ function readEnsureProfileState(
   const { tx, env } = ctx;
   const profileId = env.actorId;
   return Promise.all([
-    tx.query(sql<ExistingProfileRow>`
-      SELECT username, username_changed_at
-      FROM profile
-      WHERE id = ${profileId}
-      LIMIT 1
-    `),
+    readExistingProfile(tx, profileId),
     tx.query(sql<TakenUsernameRow>`
       SELECT id, username_norm
       FROM profile
@@ -124,18 +147,52 @@ async function updateExistingProfile(
   ) {
     return;
   }
-  await tx.run(sql`
-    UPDATE profile
-    SET username = ${preferred},
-        username_norm = ${preferred}, username_changed_at = ${(env.serverNow ?? env.now)().toISOString()}
-    WHERE id = ${env.actorId}
-      AND username_changed_at IS NULL
-  `);
+  await finishWriteWave(
+    tx,
+    tx.run(sql`
+      UPDATE profile
+      SET username = ${preferred},
+          username_norm = ${preferred}, username_changed_at = ${(env.serverNow ?? env.now)().toISOString()}
+      WHERE id = ${env.actorId}
+        AND username_changed_at IS NULL
+    `)
+  );
+}
+
+function readEnsureProfileAhead(
+  tx: MutationDb,
+  _args: unknown,
+  auth?: MutationReadAheadAuth
+): void {
+  if (auth === undefined) return;
+  void readExistingProfile(tx, auth.actorId);
+}
+
+function ensureProfilePrefetchTopics(
+  _args: unknown,
+  auth: MutationReadAheadAuth
+) {
+  return [
+    {
+      table: 'profile',
+      row: { id: auth.actorId },
+      dependsOnTables: [
+        'spaces',
+        'spaces_users',
+        'friends_friendships',
+        'chess_multiplayer_players',
+        'chess_multiplayer_games',
+      ],
+      match: (row: Readonly<Record<string, unknown>>) =>
+        row['id'] === auth.actorId,
+    },
+  ] as const;
 }
 
 export const ensureProfileMutation = defineMutation({
   name: 'ensureProfile',
   startedByApp: true,
+  sealsAtWrite: true,
   args: z.object({
     avatarConfig: avatarConfigArg.optional(),
     username: z.string().optional(),
@@ -143,6 +200,8 @@ export const ensureProfileMutation = defineMutation({
   constraintErrors: {
     [USERNAME_NORM_UNIQUE_INDEX]: USERNAME_TAKEN_CONSTRAINT_ERROR,
   },
+  readAhead: readEnsureProfileAhead,
+  prefetchTopics: ensureProfilePrefetchTopics,
   async run(ctx, { avatarConfig, username }) {
     const { tx, env } = ctx;
     const profileId = env.actorId;
@@ -189,7 +248,9 @@ export const ensureProfileMutation = defineMutation({
       avatarConfig === undefined
         ? serializeDefaultAvatarConfig(profileId)
         : await avatarConfigJson(avatarConfig, rules, profileId);
-    await tx.run(sql`
+    await finishWriteWave(
+      tx,
+      tx.run(sql`
       INSERT INTO profile (id, created_at, username, username_norm, username_changed_at, avatar_config)
       VALUES (
         ${profileId},
@@ -200,6 +261,7 @@ export const ensureProfileMutation = defineMutation({
         ${avatar}
       )
       ON CONFLICT (id) DO NOTHING
-    `);
+    `)
+    );
   },
 });
