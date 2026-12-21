@@ -192,7 +192,7 @@ test('while the game is played the reason never lies over the board: it waits in
     expect(why.closest('[data-game-fixed="true"]')).toBeNull();
     expect(why.textContent).toContain('still under way');
     expect(screen.queryByTestId('game-session-resign')).not.toBeNull();
-    expect(screen.queryByTestId('game-session-cancel')).not.toBeNull();
+    expect(screen.queryByTestId('game-session-cancel')).toBeNull();
     const notice = why.closest('[data-component="Notice"]');
     expect(notice?.querySelectorAll('button')).toHaveLength(1);
     cleanup();

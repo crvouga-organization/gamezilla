@@ -259,13 +259,16 @@ function reserved(facts: SessionFacts) {
     Number(play.canResign && !play.canAnswerDraw)
   );
 }
+function cancelOffered(play: SessionFacts['play']) {
+  return play.canCancel && !play.canResign && !play.heldResign;
+}
 export function sessionPlan(facts: SessionFacts, capacity: number) {
   const play = facts.play;
   const choices = [
     ...(facts.record !== 'none' ? ['moves'] : []),
     ...(facts.history ? ['history'] : []),
     ...(play.canAnswerDraw && play.canResign ? ['resign'] : []),
-    ...(play.canCancel ? ['cancel'] : []),
+    ...(cancelOffered(play) ? ['cancel'] : []),
   ];
   const room = capacity - reserved(facts);
   const menu =
