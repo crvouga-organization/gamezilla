@@ -4,6 +4,7 @@ import {
   evaluateReleaseTelemetry,
   formatReleaseTelemetryReport,
   isRevertCommitSubject,
+  parseReleasePages,
   summarizeCommitHistory,
   summarizeDeployRuns,
 } from './release-telemetry';
@@ -100,4 +101,39 @@ test('formatReleaseTelemetryReport produces concise readable output', () => {
     'Deploys: 1 releases (0 failed, 0 canary failed), 0 rollbacks (0.0%)'
   );
   expect(formatted).toContain('Status: OK');
+});
+
+const observed = {
+  id: 50895486912,
+  head_branch: 'main',
+  path: '.github/workflows/deploy.yml',
+  status: 'completed',
+  event: 'push',
+  display_title: 'Release · push',
+  run_attempt: 1,
+  conclusion: 'success',
+};
+
+function page(runs: readonly unknown[], total = runs.length) {
+  return JSON.stringify({ total_count: total, workflow_runs: runs });
+}
+
+test('completed Release history preserves reruns and cannot infer canary results', () => {
+  const first = page([observed, { ...observed, id: 2, run_attempt: 2 }], 4);
+  const second = page([
+    { ...observed, id: 3, conclusion: 'failure' },
+    { ...observed, id: 4, display_title: 'Release · rollback', event: 'workflow_dispatch' }
+  ], 4);
+  const summary = summarizeDeployRuns(parseReleasePages(first + '\n' + second));
+  expect(summary).toMatchObject({ releaseCount: 3, releaseFailures: 1, rollbackCount: 1, retriedReleases: 1, canaryFailures: null });
+  expect(formatReleaseTelemetryReport(summarizeCommitHistory([]),summary,evaluateReleaseTelemetry(summarizeCommitHistory([]), summary))).toContain('canary failures unavailable');
+});
+
+test('unavailable, truncated, duplicated and ambiguous Release histories fail closed', () => {
+  for (const raw of ['', page([observed], 2), page([observed, observed]),
+    page([{ ...observed, head_branch:'other' }]),page([{ ...observed, event:'workflow_dispatch' }]),
+    page([{ ...observed, conclusion:null }]),page([{ ...observed, run_attempt:0 }])]) {
+    expect(() => parseReleasePages(raw)).toThrow();
+  }
+  expect(parseReleasePages(page([]))).toEqual([]);
 });
