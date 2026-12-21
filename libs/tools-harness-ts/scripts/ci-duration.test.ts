@@ -49,7 +49,7 @@ test('duration ceilings come from the budget file and a high p95 warns before a 
   expect(WORKFLOW_DURATION_SECONDS['Verify PR']).toEqual([
     'verify-pr.yml',
     60,
-    120,
+    300,
   ]);
   expect(WORKFLOW_DURATION_SECONDS['Release']).toEqual([
     'deploy.yml',
@@ -58,25 +58,25 @@ test('duration ceilings come from the budget file and a high p95 warns before a 
   ]);
   const { lines, missed } = durationReport(
     'Verify PR',
-    [run('success', 110), run('success', 115)],
+    [run('success', 260), run('success', 290)],
     new Date(Date.UTC(2026, 10, 30, 0, 3, 0))
   );
   const output = lines.join('\n');
   expect(missed).toBe(0);
-  expect(output).toContain('successful max: 115s (n=2)');
+  expect(output).toContain('successful max: 290s (n=2)');
   expect(output).toContain(
-    '::warning::Verify PR p95 115s is above 80% of its 120s ceiling'
+    '::warning::Verify PR p95 290s is above 80% of its 300s ceiling'
   );
 });
 
 test('a run over its ceiling is listed and fails the report', () => {
   const { lines, missed } = durationReport(
     'Verify PR',
-    [run('success', 130)],
+    [run('success', 310)],
     new Date(Date.UTC(2026, 10, 30, 0, 3, 0))
   );
   expect(missed).toBe(1);
-  expect(lines.at(-1)).toBe('https://example.test/run (130s, success)');
+  expect(lines.at(-1)).toBe('https://example.test/run (310s, success)');
 });
 
 test('a rerun is timed from its own attempt, not from the run creation', () => {
@@ -172,7 +172,7 @@ test('a diagnostic cannot substitute for the scheduled Nightly and all-red histo
 test('a PR killed at its command deadline is a missed verdict', () => {
   const report = durationReport(
     'Verify PR',
-    [run('failure', 115), run('failure', 116)],
+    [run('failure', 295), run('failure', 296)],
     now
   );
   expect(report.lines.join('\n')).toContain('50.00% (1/2');
