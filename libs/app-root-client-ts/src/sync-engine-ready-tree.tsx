@@ -83,7 +83,7 @@ function SessionSubProviders(props: {
     <SyncLocalDataActions>
       <DeviceEntityBootstrap>
         <subs.Session>
-          <OpeningStep>{props.children}</OpeningStep>
+          <OpeningStep afterReveal>{props.children}</OpeningStep>
         </subs.Session>
       </DeviceEntityBootstrap>
     </SyncLocalDataActions>
@@ -123,7 +123,7 @@ export default function ReadyEngineTree(
                         signOutModal={DeferredSignOutConfirmationModal}
                       >
                         <SignedOutNoticeBannerGate />
-                        <OpeningStep>
+                        <OpeningStep afterReveal>
                           <SessionSubProviders>
                             {props.children}
                           </SessionSubProviders>

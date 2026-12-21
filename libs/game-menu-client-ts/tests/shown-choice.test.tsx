@@ -144,6 +144,22 @@ test('only the last choice tapped before the frame opens', () => {
   view.unmount();
 });
 
+test('tapping the same pending choice before paint keeps its scheduled frame', () => {
+  const { view, opened, tap, busy, paintThenRun } = menu();
+
+  tap('vs-bot');
+  expect(busy('vs-bot')).toBe('true');
+
+  tap('vs-bot');
+  expect(busy('vs-bot')).toBe('true');
+  expect(opened).toEqual([]);
+
+  paintThenRun();
+  expect(opened).toEqual(['vs-bot']);
+  expect(busy('vs-bot')).toBeNull();
+  view.unmount();
+});
+
 test('How to play and Study mark busy and paint before opening', () => {
   const { view, places, tap, busy, paintThenRun } = menu();
 

@@ -6290,6 +6290,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/async-root-shared-ts": "workspace:*",
       },
       "devDependencies": {
         "@pkgs/a11y-shared-ts": "workspace:*",

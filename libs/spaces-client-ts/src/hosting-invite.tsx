@@ -1,3 +1,4 @@
+import { useLocalDbReady } from '@libs/app-env-client-ts/local-db-ready-context';
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
@@ -100,6 +101,7 @@ function useDismissedHostingInvite() {
 export function HostingAccount(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
+  const dbReady = useLocalDbReady();
   const persistence = useDismissedHostingInvite();
   const [decision, setDecision] = createSignal<Decision | null>(null);
   const [showing, setShowing] = createSignal(false);
@@ -134,7 +136,9 @@ export function HostingAccount(props: {
 
   return (
     <HostingInviteContext value={api}>
-      <HostingCollapse note={note} />
+      <Show when={dbReady()}>
+        <HostingCollapse note={note} />
+      </Show>
       <Show when={decision()}>
         {(shown) => (
           <DenialModal

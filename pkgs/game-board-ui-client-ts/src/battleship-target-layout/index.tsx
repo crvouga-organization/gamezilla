@@ -1,5 +1,6 @@
 import {
   createFitObserver,
+  scheduleFitSettle,
   settleBeforePaint,
 } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import {
@@ -391,10 +392,14 @@ function watchWholeBoard(
   const observer = createFitObserver(view, read);
   observer?.observe(whole);
   const cancelSettle = settleBeforePaint(view, read);
-  view.addEventListener('resize', read);
+  const onResize = (event: Event): void => {
+    if (event.isTrusted && observer !== undefined) scheduleFitSettle(view);
+    else read();
+  };
+  view.addEventListener('resize', onResize);
   return () => {
     cancelSettle();
     observer?.disconnect();
-    view.removeEventListener('resize', read);
+    view.removeEventListener('resize', onResize);
   };
 }

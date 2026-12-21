@@ -97,7 +97,8 @@ const config: StorybookConfig = {
       ...config.server,
       watch: workspaceWatchOptions(),
     };
-    if (checks) config.build = { ...config.build, sourcemap: 'hidden' };
+    if (checks || process.env['STORYBOOK_SOURCEMAP'] === '1')
+      config.build = { ...config.build, sourcemap: 'hidden' };
     config.define = {
       ...config.define,
       'import.meta.env.VITE_TEST_HOOKS': JSON.stringify('1'),

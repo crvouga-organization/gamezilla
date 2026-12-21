@@ -1,6 +1,7 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { boundedWalk } from '@pkgs/async-root-shared-ts/bounded-iteration';
 import ts from 'typescript';
 
-/** One place in product source that draws a design-system component. */
 export type RenderSite = {
   readonly path: string;
   readonly line: number;
@@ -33,17 +34,27 @@ function declaredName(node: ts.Node): string | undefined {
   return undefined;
 }
 
+const MAX_DEPTH = 512;
+const MAX_NODES = 1_000_000;
+
 function ownerOf(node: ts.Node): string {
   let owner = 'module';
   let current: ts.Node | undefined = node.parent;
-  while (current !== undefined) {
+  for (let depth = 0; depth < MAX_DEPTH && current !== undefined; depth++) {
     owner = declaredName(current) ?? owner;
     current = current.parent;
   }
   return owner;
 }
 
-/** Every JSX tag in `text` whose component comes from a design-system package. */
+function childrenOf(node: ts.Node): readonly ts.Node[] {
+  const children: ts.Node[] = [];
+  ts.forEachChild(node, (child) => {
+    children.push(child);
+  });
+  return children;
+}
+
 export function renderSites(path: string, text: string): readonly RenderSite[] {
   const file = ts.createSourceFile(
     path,
@@ -69,8 +80,8 @@ export function renderSites(path: string, text: string): readonly RenderSite[] {
         owner: ownerOf(node),
       });
     }
-    ts.forEachChild(node, visit);
   };
-  visit(file);
+  const walked = boundedWalk([file], childrenOf, visit, MAX_NODES);
+  assert.ok(walked.complete, 'a source file must fit the render site walk');
   return sites;
 }

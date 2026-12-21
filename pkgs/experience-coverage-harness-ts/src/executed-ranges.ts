@@ -12,7 +12,6 @@ const BASE64 =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 const DIGITS = new Map([...BASE64].map((letter, value) => [letter, value]));
 
-/** Marks the characters V8 reports as run. An inner range overrides the range around it. */
 export function markExecuted(
   executed: Uint8Array,
   functions: readonly CoveredFunction[]
@@ -53,7 +52,6 @@ export type SourceMapping = {
   readonly column: number;
 };
 
-/** Reads source map `mappings` into generated character offsets. Lines and columns are one-based. */
 export function decodeMappings(
   mappings: string,
   code: string

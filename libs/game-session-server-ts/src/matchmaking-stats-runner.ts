@@ -8,6 +8,10 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { wireCount } from '@pkgs/sync-engine-results-shared-ts/result-values';
 import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type {
+  LazyMatchRulesSource,
+  MatchControlCatalog,
+} from './match-control-catalog';
 
 const ONLINE_WINDOW_MS = 40_000;
 const RECENT_MATCH_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -69,8 +73,13 @@ type StatsAccumulator = {
   readonly gameWaits: number[];
 };
 
+type StatsClassifier = {
+  readonly gameIdOfControl: (control: string | null) => string | null;
+  readonly gameIdOfFen: (fen: string | null) => string | null;
+};
+
 type StatsTarget = {
-  readonly rules: TurnGames;
+  readonly classifier: StatsClassifier;
   readonly gameId: string;
   readonly timeControl: string | null;
 };
@@ -81,7 +90,7 @@ function recordSearchRow(
   target: StatsTarget
 ): void {
   const control = asText(row['time_control']);
-  if (gameIdOfControl(target.rules, control) !== target.gameId) return;
+  if (target.classifier.gameIdOfControl(control) !== target.gameId) return;
   const standing = asText(row['standing']);
   if (standing === 'waiting') {
     acc.searchingInGame += 1;
@@ -114,8 +123,8 @@ function summarizeStatsRows(
       acc.onlinePlayers = wireCount(asInt(row['online_players']));
     } else if (kind === 'game') {
       const id =
-        gameIdOfControl(target.rules, asText(row['time_control'])) ??
-        gameIdOfFen(target.rules, asText(row['fen']));
+        target.classifier.gameIdOfControl(asText(row['time_control'])) ??
+        target.classifier.gameIdOfFen(asText(row['fen']));
       if (id === target.gameId) acc.activeGames += 1;
     } else if (kind === 'search') {
       recordSearchRow(acc, row, target);
@@ -129,6 +138,32 @@ function summarizeStatsRows(
       acc.poolWaits.length > 0 ? acc.poolWaits : acc.gameWaits
     ),
   };
+}
+
+function classifierFromRules(rules: TurnGames): StatsClassifier {
+  return {
+    gameIdOfControl: (control) => gameIdOfControl(rules, control),
+    gameIdOfFen: (fen) => gameIdOfFen(rules, fen),
+  };
+}
+
+function classifierFromCatalog(catalog: MatchControlCatalog): StatsClassifier {
+  return {
+    gameIdOfControl: catalog.gameIdForControl,
+    gameIdOfFen: () => null,
+  };
+}
+
+function needsFenFallback(
+  rows: readonly StatsRow[],
+  catalog: MatchControlCatalog
+): boolean {
+  return rows.some(
+    (row) =>
+      asText(row['row_kind']) === 'game' &&
+      catalog.gameIdForControl(asText(row['time_control'])) === null &&
+      asText(row['fen']) !== null
+  );
 }
 
 const authorizeMatchmakingStats = queryRequires(PERMISSION.matchmakingView);
@@ -171,6 +206,7 @@ function matchmakingStatsSql(onlineCutoff: string, recentSinceMs: number) {
 }
 
 export function matchmakingStatsRunner(rules: TurnGames) {
+  const classifier = classifierFromRules(rules);
   return implementQuery(matchmakingStats, {
     singleStatement: true,
     authorize: authorizeMatchmakingStats,
@@ -181,7 +217,27 @@ export function matchmakingStatsRunner(rules: TurnGames) {
       const rows = await db.query(
         matchmakingStatsSql(onlineCutoff, recentSinceMs)
       );
-      return summarizeStatsRows(rows, { rules, gameId, timeControl });
+      return summarizeStatsRows(rows, { classifier, gameId, timeControl });
+    },
+  });
+}
+
+export function lazyMatchmakingStatsRunner(source: LazyMatchRulesSource) {
+  const fastClassifier = classifierFromCatalog(source.catalog);
+  return implementQuery(matchmakingStats, {
+    singleStatement: true,
+    authorize: authorizeMatchmakingStats,
+    async run({ db, env }, { gameId, timeControl }) {
+      const nowMs = env.now().getTime();
+      const onlineCutoff = new Date(nowMs - ONLINE_WINDOW_MS).toISOString();
+      const recentSinceMs = nowMs - RECENT_MATCH_WINDOW_MS;
+      const rows = await db.query(
+        matchmakingStatsSql(onlineCutoff, recentSinceMs)
+      );
+      const classifier = needsFenFallback(rows, source.catalog)
+        ? classifierFromRules(await source.loadRules())
+        : fastClassifier;
+      return summarizeStatsRows(rows, { classifier, gameId, timeControl });
     },
   });
 }

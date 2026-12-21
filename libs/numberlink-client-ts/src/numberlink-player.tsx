@@ -130,6 +130,7 @@ function Drawing(props: {
       disabled={props.disabled}
       begin={drawing.begin}
       extend={drawing.extend}
+      extendSegment={drawing.extendSegment}
       finish={drawing.finish}
       interrupt={drawing.release}
       onActivate={drawing.activate}
