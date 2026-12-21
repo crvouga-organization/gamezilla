@@ -38,7 +38,7 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'libs/tools-harness-ts/scripts/coverage-thresholds.ts':
       '4b507694326cc55679b1603c1ab156b3a537e6cfa4a2fd05c44d94c6542f1359',
     'libs/tools-harness-ts/scripts/verify-coverage.ts':
-      'a0414cc33be26cd58830e88b48c0d580b107c9789a065b4f62ef6fa4986c8e47',
+      'ea2ad7b1c803d0af05207901a823467be0696820615000586d25451774ba0062',
   })
 );
 

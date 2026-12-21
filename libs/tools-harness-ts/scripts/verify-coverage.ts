@@ -212,6 +212,14 @@ function checkBatchReports(
   );
 }
 
+function sharedBatchArgs(batch: readonly RunSpec[], report: string): string[] {
+  const args = batchArguments(batch, report);
+  const first = batch[0];
+  return first && criticalPackage(first.plan.name)
+    ? args.filter((arg) => arg !== '--isolate')
+    : args;
+}
+
 async function runSpec(
   batch: readonly RunSpec[],
   env: NodeJS.ProcessEnv
@@ -231,7 +239,7 @@ async function runSpec(
   const cwd = shared ? REPO_ROOT : spec.plan.dir;
   mkdirSync(coverageDir, { recursive: true });
   const argv = shared
-    ? [process.execPath, ...batchArguments(batch, report), ...flags]
+    ? [process.execPath, ...sharedBatchArgs(batch, report), ...flags]
     : scriptShellArgv(
         spec.command +
           ' --coverage --coverage-reporter=lcov --coverage-dir=' +

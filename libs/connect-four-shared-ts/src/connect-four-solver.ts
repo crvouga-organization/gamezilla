@@ -4,6 +4,7 @@ import {
   type BitboardState,
   bitboardFromGame,
   bitMoveWins,
+  hasImmediateWin,
   positionHash,
   pushBitMove,
   undoBitMove,
@@ -162,15 +163,6 @@ function adjustMateForParent(score: number): number {
   return score;
 }
 
-function immediateWinColumn(state: BitboardState): number {
-  for (const column of COLUMN_ORDER) {
-    const row = state.heights[column] ?? BIT_ROWS;
-    if (row < BIT_ROWS && bitMoveWins(state.curLo, state.curHi, column, row))
-      return column;
-  }
-  return -1;
-}
-
 function orderedLegalMoves(
   state: BitboardState,
   ttMove: number
@@ -198,7 +190,7 @@ function openFrame(
     return evaluatePosition(state);
   }
   ctx.nodes++;
-  if (immediateWinColumn(state) !== -1) return SOLVER_WIN + MAX_PLIES;
+  if (hasImmediateWin(state)) return SOLVER_WIN + MAX_PLIES;
   const maxPossible = SOLVER_WIN + MAX_PLIES - 2;
   const cappedBeta = Math.min(beta, maxPossible);
   if (alpha >= cappedBeta) return cappedBeta;
