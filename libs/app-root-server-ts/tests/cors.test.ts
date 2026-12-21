@@ -150,6 +150,36 @@ async function recreatedResponseLosesBody(): Promise<void> {
   expect(wiped.status).toBe(200);
 }
 
+async function guestPreflightWarmsSignedInAndTracedSaveHeaders(): Promise<void> {
+  const res = preflightResponse(
+    new Request('https://api.example.app/api/mutations', {
+      method: 'OPTIONS',
+      headers: {
+        origin: 'https://www.example.app',
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers':
+          'content-type, x-anon-id, x-sync-protocol',
+      },
+    })
+  );
+  expect(res.status).toBe(204);
+  const allowed = new Set(
+    (res.headers.get('Access-Control-Allow-Headers') ?? '')
+      .split(',')
+      .map((header) => header.trim().toLowerCase())
+  );
+  for (const required of [
+    'authorization',
+    'content-type',
+    'traceparent',
+    'tracestate',
+    'x-anon-id',
+    'x-sync-protocol',
+  ]) {
+    expect(allowed.has(required)).toBe(true);
+  }
+}
+
 describe('apiCors', () => {
   test('preserves JSON body and reflects Origin on POST', reflectsOriginOnPost);
   test(
@@ -164,6 +194,10 @@ describe('apiCors', () => {
   test(
     'lets browsers reuse a preflight instead of repeating it per load',
     letsBrowsersReuseThePreflight
+  );
+  test(
+    'a guest preflight warms authorization and traceparent headers for later signed-in and traced saves',
+    guestPreflightWarmsSignedInAndTracedSaveHeaders
   );
   test(
     'document: recreating Response with undefined body empties JSON (RN/Hono)',
