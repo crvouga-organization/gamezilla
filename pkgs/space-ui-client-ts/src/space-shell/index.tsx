@@ -631,7 +631,12 @@ export function SpaceBar(props: SpaceBarProps): JSX.Element {
         <Show when={mode() !== 'wide'}>
           <SpaceNameSettings {...props} />
         </Show>
-        {session?.toolbar}
+        <span
+          class={styles['sessionStatus']}
+          data-has-session={session === null ? undefined : 'true'}
+        >
+          {session?.toolbar}
+        </span>
         <Show when={session?.readOnly && mode() === 'wide'}>
           <div class={styles['barViewActions']}>
             <BoardViewActions canFlip focus size="sm" />
