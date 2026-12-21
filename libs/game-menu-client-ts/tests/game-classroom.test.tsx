@@ -85,6 +85,7 @@ type SharedClassroomOptions = {
   readonly completed?: (id: string) => boolean;
   readonly reviewStatus?: Classroom['reviewStatus'];
   readonly onFinish?: (id: string) => void;
+  readonly onReset?: () => Promise<void> | void;
   readonly saveFailed?: () => boolean;
   readonly cues?: GameCues;
   readonly onCue?: (cue: GameCue) => void;
@@ -100,6 +101,7 @@ function mountSharedClassroom(options: SharedClassroomOptions) {
     completed: options.completed ?? (() => false),
     reviewStatus: options.reviewStatus,
     finish: options.onFinish ?? (() => undefined),
+    reset: options.onReset,
     saveFailed: options.saveFailed,
   };
   const requests: CompanionQuery[] = [];
@@ -496,6 +498,90 @@ test('lessons show concept explanations, play game cues, and celebrate completio
     view.getByTestId('practice-details-close').click();
     view.getByTestId('game-show-result').click();
     expect(view.getByRole('dialog')).toBeTruthy();
+  } finally {
+    view.unmount();
+  }
+});
+
+test('course settings lets a learner reset completed progress with confirmation and handles reset errors', async () => {
+  const [completed, setCompleted] = createSignal(
+    new Set(['guided-opening', 'skill-check-tactic'])
+  );
+  const [review, setReview] = createSignal<SkillResult | undefined>('assisted');
+  let failOnce = true;
+  const view = mountSharedClassroom({
+    watching: false,
+    board: () => null,
+    completed: (id) => completed().has(id),
+    reviewStatus: () => review(),
+    onReset: async () => {
+      if (failOnce) {
+        failOnce = false;
+        throw new Error('network down');
+      }
+      setCompleted(new Set());
+      setReview(undefined);
+    },
+  });
+  const body = () => document.body;
+  const query = (id: string) =>
+    body().querySelector<HTMLElement>(`[data-testid="${id}"]`);
+
+  try {
+    expect(view.getByTestId('practice-course-complete')).toBeTruthy();
+    view.getByTestId('practice-settings').click();
+    flush();
+    expect(query('practice-settings-surface')).toBeTruthy();
+    expect(query('practice-settings-progress')?.textContent).toContain('2 / 2');
+
+    query('practice-reset-progress')?.click();
+    flush();
+    query('practice-reset-cancel')?.click();
+    flush();
+    expect(completed().size).toBe(2);
+
+    query('practice-reset-progress')?.click();
+    flush();
+    query('practice-reset-confirm')?.click();
+    await Promise.resolve();
+    await Promise.resolve();
+    flush();
+    expect(body().textContent).toContain('Couldn’t reset progress');
+    expect(completed().size).toBe(2);
+
+    query('practice-reset-confirm')?.click();
+    await Promise.resolve();
+    await Promise.resolve();
+    flush();
+    expect(body().textContent).toContain('Course progress reset');
+    query('practice-reset-dismiss')?.click();
+    flush();
+
+    expect(query('practice-settings-surface')).toBeNull();
+    expect(view.queryByTestId('practice-course-complete')).toBeNull();
+    expect(view.getByTestId('practice-progress-count').textContent).toContain(
+      '0 of 2 lessons complete'
+    );
+    expect(view.getByTestId('practice-continue').textContent).toContain(
+      'Start course'
+    );
+
+    view.getByTestId('practice-settings').click();
+    flush();
+    expect(query('practice-reset-progress')).toHaveAttribute('disabled');
+  } finally {
+    view.unmount();
+  }
+});
+
+test('spectators do not see course settings on the syllabus', () => {
+  const view = mountSharedClassroom({
+    watching: true,
+    board: () => null,
+    onReset: () => undefined,
+  });
+  try {
+    expect(view.queryByTestId('practice-settings')).toBeNull();
   } finally {
     view.unmount();
   }

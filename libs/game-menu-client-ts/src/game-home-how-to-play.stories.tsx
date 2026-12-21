@@ -187,12 +187,19 @@ function savedProgress(
   done: number,
   extra: Partial<ClassroomProgress> = {}
 ): ClassroomProgress {
-  const ids = new Set(
-    storyLesson(game)
-      .slice(0, done)
-      .map((step) => step.id)
+  const [ids, setIds] = createSignal(
+    new Set(
+      storyLesson(game)
+        .slice(0, done)
+        .map((step) => step.id)
+    )
   );
-  return { completed: (id) => ids.has(id), finish: fn(), ...extra };
+  return {
+    completed: (id) => ids().has(id),
+    finish: (id) => setIds((prev) => new Set(prev).add(id)),
+    reset: () => setIds(new Set()),
+    ...extra,
+  };
 }
 
 function syllabus(
@@ -228,6 +235,29 @@ export const SyllabusCourseComplete: Story = {
       args,
       context
     ),
+};
+
+/** Course settings opened from a completed syllabus: resets progress after confirmation. */
+export const SyllabusCourseSettings: Story = {
+  render: (args, context) =>
+    syllabus((game) => savedProgress(game, storyLesson(game).length))(
+      args,
+      context
+    ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await canvas.findByTestId('practice-settings'));
+    await expect(
+      await body.findByTestId('practice-settings-surface')
+    ).toBeVisible();
+    await userEvent.click(await body.findByTestId('practice-reset-progress'));
+    await userEvent.click(await body.findByTestId('practice-reset-confirm'));
+    await userEvent.click(await body.findByTestId('practice-reset-dismiss'));
+    await expect(
+      await canvas.findByTestId('practice-continue')
+    ).toHaveTextContent('Start course');
+  },
 };
 
 /** Skill checks solved with help: each says Review again, a filter finds them, and one retry is offered. */

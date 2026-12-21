@@ -45,6 +45,18 @@ export const completeGameLesson = defineMutation({
   },
 });
 
+export const resetGameLessonProgress = defineMutation({
+  name: 'resetGameLessonProgress',
+  args: z.object({ game: catalogKey }),
+  async run({ env, tx }, { game }) {
+    const owner = env.actorId;
+    const iso = env.now().toISOString();
+    await tx.run(sql`UPDATE game_lesson_completions
+      SET updated_at = ${iso}, deleted_at = ${iso}
+      WHERE owner_id = ${owner} AND game_id = ${game} AND deleted_at IS NULL`);
+  },
+});
+
 export const myLessonCompletions = defineQuery({
   name: 'myLessonCompletions',
   async run({ db, env }) {

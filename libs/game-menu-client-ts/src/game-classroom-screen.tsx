@@ -2,6 +2,7 @@ import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import {
   completeGameLesson,
   type GameLessonCompletionRow,
+  resetGameLessonProgress,
 } from '@libs/game-session-sub-shared-ts/lesson-completions';
 import type {
   Classroom,
@@ -62,12 +63,15 @@ export function useMyLessonProgress(
   });
   const completed = (lessonId: string): boolean =>
     saved().has(lessonId) || optimistic().has(lessonId);
+  let resetGeneration = 0;
   const finish = (lessonId: string): void => {
     const game = gameId();
     const actor = myId();
+    const generation = resetGeneration;
     if (saved().has(lessonId)) return;
     const reportFailure = () => {
-      if (game !== gameId() || actor !== myId()) return;
+      if (generation !== resetGeneration || game !== gameId() || actor !== myId())
+        return;
       setOptimistic(
         (prev) => new Set([...prev].filter((id) => id !== lessonId))
       );
@@ -87,10 +91,23 @@ export function useMyLessonProgress(
       })
       .catch(reportFailure);
   };
+  const reset = async (): Promise<void> => {
+    const game = gameId();
+    const actor = myId();
+    const result = await mutations.mutate(resetGameLessonProgress, { game });
+    if (!result.ok) throw new Error('Could not reset lesson progress');
+    resetGeneration += 1;
+    await review.clearReviews();
+    if (game !== gameId() || actor !== myId()) return;
+    setOptimistic(new Set<string>());
+    setFailed(new Set<string>());
+  };
   return {
     completed,
     finish,
-    ...review,
+    reset,
+    reviewStatus: review.reviewStatus,
+    recordReview: review.recordReview,
     saveFailed: (id) => failed().has(id),
     ready,
   };
@@ -146,6 +163,7 @@ function useSharedClassroom(props: {
     finish: (lessonId) => {
       if (!watching()) progress.finish(lessonId);
     },
+    reset: () => (watching() ? undefined : progress.reset?.()),
     saveFailed: progress.saveFailed,
     ready: progress.ready,
   };

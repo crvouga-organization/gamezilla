@@ -16,6 +16,7 @@ export type ClassroomProgress = {
     | undefined;
   readonly completed: (id: string) => boolean;
   readonly finish: (id: string) => void;
+  readonly reset?: (() => Promise<void> | void) | undefined;
   readonly saveFailed?: ((id: string) => boolean) | undefined;
   readonly ready?: (() => boolean) | undefined;
 };
@@ -61,6 +62,11 @@ export function localClassroom(source: LocalCourse): Classroom {
       const progress = saved();
       if (progress) progress.finish(id);
       else setCompleted((ids) => (ids.includes(id) ? ids : [...ids, id]));
+    },
+    get reset() {
+      const progress = saved();
+      if (!progress) return () => setCompleted([]);
+      return progress.reset;
     },
     saveFailed: (id) => saved()?.saveFailed?.(id) ?? false,
     ready: () => saved()?.ready?.() ?? true,
