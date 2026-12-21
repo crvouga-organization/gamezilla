@@ -8,7 +8,7 @@ import type { JSX } from '@solidjs/web';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { AppHost } from './app-host';
-import { seedPeople } from './app-people.example';
+import { seedPeople } from './app-seeds.example';
 import { AppStory, type AppStoryProps } from './app-story.example';
 import { APP_SUB_CLIENTS } from './app-sub-clients';
 
@@ -30,7 +30,7 @@ const meta = {
   id: 'screens-app-shell',
   title: 'Screens/App/Shell',
   component: AppHost,
-  render: (args) => <AppStory {...args} />,
+  render: (args) => <AppStory scene={args} />,
   parameters: { liveAudio: true },
   args: { path: '/more', withSession: true, data: [seedPeople] },
 } satisfies Meta<AppStoryProps>;

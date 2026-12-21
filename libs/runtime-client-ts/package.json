@@ -38,7 +38,6 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@libs/app-root-shared-ts": "workspace:*",
     "@libs/auth-client-ts": "workspace:*",
     "@libs/auth-shared-ts": "workspace:*",
     "@libs/friends-shared-ts": "workspace:*",
@@ -48,7 +47,6 @@
     "@libs/spaces-shared-ts": "workspace:*",
     "@libs/sub-shared-ts": "workspace:*",
     "@libs/test-ids-shared-ts": "workspace:*",
-    "@pkgs/auth-inhouse-client-ts": "workspace:*",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
@@ -67,7 +65,6 @@
     "@pkgs/sql-client-sqlite-root-shared-ts": "workspace:*",
     "@pkgs/sql-root-shared-ts": "workspace:*",
     "@pkgs/sync-engine-client-ts": "workspace:*",
-    "@pkgs/ui-semantic-client-ts": "workspace:*",
     "@pkgs/uuid-shared-ts": "workspace:*",
     "@solidjs/router": "catalog:",
     "@solidjs/testing-library": "catalog:",

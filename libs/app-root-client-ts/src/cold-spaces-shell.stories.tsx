@@ -33,7 +33,9 @@ const meta = {
   id: 'screens-shell-cold-spaces',
   title: 'Screens/Shell/Cold spaces',
   component: ColdSpacesShell,
-  render: (args) => <ColdStart {...args} />,
+  render: (args) => (
+    <ColdStart onUsable={args.onUsable} onIntent={args.onIntent} />
+  ),
   parameters: { liveAudio: true },
   args: { onUsable: fn(), onIntent: fn() },
 } satisfies Meta<ColdStartProps>;

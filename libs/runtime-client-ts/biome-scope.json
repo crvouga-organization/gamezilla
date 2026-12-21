@@ -1,8 +1,0 @@
-{
-  "plugin:./libs/tools-harness-ts/biome-plugins/no-access-state-vocabulary.grit": [
-    "!**/libs/runtime-client-ts/src/app-people.example.tsx"
-  ],
-  "plugin:./libs/tools-harness-ts/biome-plugins/import-auth-vendor.grit": [
-    "!**/libs/runtime-client-ts/src/app-env.example.tsx"
-  ]
-}

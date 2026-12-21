@@ -299,30 +299,50 @@ async function openWallSqlClient(
   );
 }
 
+export type InhouseAuthFactoryArgs = {
+  readonly serverUrl: string;
+  readonly clock: ClientEnv['clock'];
+  readonly timers: ClientEnv['timers'];
+  readonly secureStorage: ClientEnv['secureStorage'];
+  readonly openAuthSession: OpenAuthSession;
+  readonly callbackUrl: string;
+};
+
+export function inhouseAuthClientFactory(
+  args: InhouseAuthFactoryArgs
+): ClientEnv['createAuthClient'] {
+  return (http) =>
+    createInhouseAuthClient({
+      baseURL: args.serverUrl,
+      clock: args.clock,
+      timers: args.timers,
+      fetch: http,
+      bearerStore: createAppBearerTokenStore(
+        createSecureStoreAuthClientStorage(args.secureStorage)
+      ),
+      openAuthSession: args.openAuthSession,
+      callbackUrl: args.callbackUrl,
+    });
+}
+
 function wallAuthClientFactory(
   args: WallClientEnvArgs,
   serverUrl: string,
   secureStorage: ClientEnv['secureStorage']
 ): ClientEnv['createAuthClient'] {
-  const openAuthSession = wallOpenAuthSession(args);
-  const callbackUrl =
-    args.platform?.callbackUrl ??
-    oauthClientCallbackUrl(
-      readBrowserOrigin(),
-      PRODUCT.external.deepLinkScheme
-    );
-  return (http) =>
-    createInhouseAuthClient({
-      baseURL: serverUrl,
-      clock: wallClock,
-      timers: wallTimers,
-      fetch: http,
-      bearerStore: createAppBearerTokenStore(
-        createSecureStoreAuthClientStorage(secureStorage)
+  return inhouseAuthClientFactory({
+    serverUrl,
+    clock: wallClock,
+    timers: wallTimers,
+    secureStorage,
+    openAuthSession: wallOpenAuthSession(args),
+    callbackUrl:
+      args.platform?.callbackUrl ??
+      oauthClientCallbackUrl(
+        readBrowserOrigin(),
+        PRODUCT.external.deepLinkScheme
       ),
-      openAuthSession,
-      callbackUrl,
-    });
+  });
 }
 
 async function resetWallLocalStorage(

@@ -25,9 +25,8 @@ import {
   WIRE_VERSION,
 } from '@pkgs/room-root-shared-ts/wire';
 import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
-import type { ExampleSpace } from './app-people.example';
+import type { ExampleSpace } from './app-seeds.example';
 
-/** A space whose room is running, and what the host already did in it. */
 export type ExampleRoom = {
   readonly space: ExampleSpace;
   readonly events?: readonly Message[] | undefined;
@@ -99,92 +98,121 @@ function openingEvents(room: ExampleRoom): readonly Message[] {
   ];
 }
 
-function openExampleRoom(
-  room: ExampleRoom,
-  ports: RoomPorts
-): LoopbackRoomHost {
-  const { space } = room;
-  const module = composeSpaceRoomModule(LOADED_GAME_PLUGINS.games, {
-    now: ports.clock.now,
-    random: ports.random,
-    authority: true,
-  });
-  const peers = new Map<string, RoomAttachment>();
-  const others = phoneActors(space);
-  const log: LogEntry[] = [];
-  let state = module.initial();
+type RoomModule = ReturnType<typeof composeSpaceRoomModule>;
 
-  const commit = (events: readonly Message[], actor?: RoomActor) => {
-    const entries = events.map((event): LogEntry => {
-      state = module.reduce(state, event);
-      const entry = { seq: log.length + 1, event, ts: ports.clock.now() };
-      return actor === undefined ? entry : { ...entry, actor };
-    });
-    log.push(...entries);
-    return entries;
-  };
-  const broadcast = (frame: ServerToClientWire): void =>
-    sendTo(peers.values(), [frame]);
-  const roster = (): readonly RoomActor[] => rosterOf(peers, others);
-  const observePresence = (): void => {
-    const clients = roster();
-    const payload = module.connections.presenceCommand?.(
-      state,
-      clients.map(({ id }) => id),
-      clients,
-      [space.host.id]
-    );
-    if (payload === null || payload === undefined) return;
-    const result = module.decide(
-      state,
-      { id: ports.createId(), ts: ports.clock.now(), payload },
-      ROOM_PRESENCE_IDENTITY
-    );
-    if (result.ok) broadcast(committedFrame(commit(result.events)));
-  };
-  const answer = (peer: RoomAttachment, raw: unknown): void => {
-    const wire = parseClientToServerWire(raw);
-    if (wire === null) return;
-    if (wire.kind === ROOM_WIRE_KIND.ping)
-      return peer.send({ v: WIRE_VERSION, kind: ROOM_WIRE_KIND.pong });
-    if (wire.kind === ROOM_WIRE_KIND.sync)
-      return sendTo([peer], syncFrames(log, wire.fromSeq, roster()));
-    if (wire.kind !== ROOM_WIRE_KIND.command) return;
-    if (!isMessageEnvelope(wire.payload)) return;
-    const result = module.decide(
-      state,
-      {
-        id: wire.id,
-        ts: ports.clock.now(),
-        payload: wire.payload,
-        clientId: peer.actor.clientId,
-      },
-      peer.actor.id
-    );
-    if (result.ok)
-      return broadcast(
-        committedFrame(commit(result.events, peer.actor), wire.id)
-      );
+type RoomCore = {
+  readonly room: ExampleRoom;
+  readonly ports: RoomPorts;
+  readonly module: RoomModule;
+  readonly peers: Map<string, RoomAttachment>;
+  readonly others: readonly RoomActor[];
+  readonly log: LogEntry[];
+  state: ReturnType<RoomModule['initial']>;
+};
+
+function commit(
+  core: RoomCore,
+  events: readonly Message[],
+  actor?: RoomActor
+): LogEntry[] {
+  const entries = events.map((event): LogEntry => {
+    core.state = core.module.reduce(core.state, event);
+    const entry = {
+      seq: core.log.length + 1,
+      event,
+      ts: core.ports.clock.now(),
+    };
+    return actor === undefined ? entry : { ...entry, actor };
+  });
+  core.log.push(...entries);
+  return entries;
+}
+
+function observePresence(core: RoomCore): void {
+  const clients = rosterOf(core.peers, core.others);
+  const payload = core.module.connections.presenceCommand?.(
+    core.state,
+    clients.map(({ id }) => id),
+    clients,
+    [core.room.space.host.id]
+  );
+  if (payload === null || payload === undefined) return;
+  const result = core.module.decide(
+    core.state,
+    { id: core.ports.createId(), ts: core.ports.clock.now(), payload },
+    ROOM_PRESENCE_IDENTITY
+  );
+  if (result.ok)
+    sendTo(core.peers.values(), [committedFrame(commit(core, result.events))]);
+}
+
+function answer(core: RoomCore, peer: RoomAttachment, raw: unknown): void {
+  const wire = parseClientToServerWire(raw);
+  if (wire === null) return;
+  if (wire.kind === ROOM_WIRE_KIND.ping) {
+    peer.send({ v: WIRE_VERSION, kind: ROOM_WIRE_KIND.pong });
+    return;
+  }
+  if (wire.kind === ROOM_WIRE_KIND.sync) {
+    const clients = rosterOf(core.peers, core.others);
+    sendTo([peer], syncFrames(core.log, wire.fromSeq, clients));
+    return;
+  }
+  if (wire.kind !== ROOM_WIRE_KIND.command) return;
+  if (!isMessageEnvelope(wire.payload)) return;
+  const result = core.module.decide(
+    core.state,
+    {
+      id: wire.id,
+      ts: core.ports.clock.now(),
+      payload: wire.payload,
+      clientId: peer.actor.clientId,
+    },
+    peer.actor.id
+  );
+  if (!result.ok) {
     peer.send({
       v: WIRE_VERSION,
       kind: ROOM_WIRE_KIND.rejected,
       commandId: wire.id,
       error: result.error,
     });
-  };
+    return;
+  }
+  const entries = commit(core, result.events, peer.actor);
+  sendTo(core.peers.values(), [committedFrame(entries, wire.id)]);
+}
 
-  commit(openingEvents(room));
+function openExampleRoom(
+  room: ExampleRoom,
+  ports: RoomPorts
+): LoopbackRoomHost {
+  const module = composeSpaceRoomModule(LOADED_GAME_PLUGINS.games, {
+    now: ports.clock.now,
+    random: ports.random,
+    authority: true,
+  });
+  const core: RoomCore = {
+    room,
+    ports,
+    module,
+    peers: new Map(),
+    others: phoneActors(room.space),
+    log: [],
+    state: module.initial(),
+  };
+  commit(core, openingEvents(room));
   return {
     attach(peer) {
-      peers.set(peer.id, peer);
-      observePresence();
+      core.peers.set(peer.id, peer);
+      observePresence(core);
       return {
         receive: (raw) => {
-          answer(peer, raw);
+          answer(core, peer, raw);
           return Promise.resolve();
         },
         close: () => {
-          if (peers.delete(peer.id)) observePresence();
+          if (core.peers.delete(peer.id)) observePresence(core);
         },
       };
     },
@@ -195,7 +223,6 @@ const UNREACHABLE_ROOM: LoopbackRoomHost = {
   attach: () => ({ receive: () => Promise.resolve(), close: () => undefined }),
 };
 
-/** The live rooms of a story; any other room never answers. */
 export function exampleRoomTransport(
   rooms: readonly ExampleRoom[],
   ports: RoomPorts

@@ -16,11 +16,11 @@ import { createSeededCreateId } from '@pkgs/uuid-shared-ts/seeded-create-id';
 import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 import { memoryHistory } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
-import { createSignal, onCleanup, onSettled, Show } from 'solid-js';
+import { createSignal, onCleanup, onSettled, Show, untrack } from 'solid-js';
 import { appExampleEnv } from './app-env.example';
 import { AppHost } from './app-host';
-import { type Seed, signInAsAvery } from './app-people.example';
 import { type ExampleRoom, exampleRoomTransport } from './app-room.example';
+import { type Seed, signInAsAvery } from './app-seeds.example';
 import {
   createHarnessServerFetch,
   type ServerAnswers,
@@ -30,14 +30,10 @@ import { APP_SUB_CLIENTS } from './app-sub-clients';
 const SERVER_URL = 'https://example-api.invalid';
 
 export type AppStoryProps = {
-  /** The address the app opens at. */
   readonly path: string;
-  /** Avery's session is on this device; otherwise it is a first visit. */
   readonly withSession?: boolean | undefined;
-  /** What this device has already synced. */
   readonly data?: readonly Seed[] | undefined;
   readonly answers?: ServerAnswers | undefined;
-  /** The spaces whose rooms are running. */
   readonly rooms?: readonly ExampleRoom[] | undefined;
   readonly env?: ((env: ClientEnv) => Partial<ClientEnv>) | undefined;
   readonly subs?: readonly SubClient[] | undefined;
@@ -64,8 +60,10 @@ function syncedData(seeds: readonly Seed[]): SubClient {
   });
 }
 
-/** The whole product on one in-memory device, at the screen a person is on. */
-export function AppStory(props: AppStoryProps): JSX.Element {
+export function AppStory(props: {
+  readonly scene: AppStoryProps;
+}): JSX.Element {
+  const scene = untrack(() => props.scene);
   const clock = useClock();
   const timers = useTimers();
   const random = createSeededRng(1n).random;
@@ -76,25 +74,25 @@ export function AppStory(props: AppStoryProps): JSX.Element {
     createId: createSeededCreateId(random),
     seed: 1n,
     serverUrl: SERVER_URL,
-    server: createHarnessServerFetch(SERVER_URL, props.answers).fetch,
+    server: createHarnessServerFetch(SERVER_URL, scene.answers).fetch,
   });
   const env = {
     ...device.env,
-    room: exampleRoomTransport(props.rooms ?? [], device.env),
-    ...props.env?.(device.env),
+    room: exampleRoomTransport(scene.rooms ?? [], device.env),
+    ...scene.env?.(device.env),
   };
   const history = memoryHistory();
   const [client, setClient] = createSignal<Client | null>(null);
   let opened: Client | null = null;
   onSettled(() => {
     void (async () => {
-      if (props.withSession === true)
+      if (scene.withSession === true)
         await signInAsAvery(env.secureStorage, clock.now());
-      history.set({ value: props.path });
+      history.set({ value: scene.path });
       opened = createClient(env, {
         subs: [
-          syncedData(props.data ?? []),
-          ...(props.subs ?? APP_SUB_CLIENTS),
+          syncedData(scene.data ?? []),
+          ...(scene.subs ?? APP_SUB_CLIENTS),
         ],
         loadApp: () => Promise.resolve(APP),
       });
@@ -107,7 +105,7 @@ export function AppStory(props: AppStoryProps): JSX.Element {
   return (
     <ClockProvider clock={clock} timers={timers} frame={env.frame}>
       <Show when={client()} keyed>
-        {(app) => <AppHost app={app} history={history} host={props.host} />}
+        {(app) => <AppHost app={app} history={history} host={scene.host} />}
       </Show>
     </ClockProvider>
   );

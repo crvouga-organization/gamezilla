@@ -1,12 +1,8 @@
 import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
 import { createInMemoryClientPorts } from '@libs/app-root-client-ts/in-memory-client-ports';
-import {
-  createAppBearerTokenStore,
-  createSecureStoreAuthClientStorage,
-} from '@libs/app-root-shared-ts/auth-client-storage';
+import { inhouseAuthClientFactory } from '@libs/app-root-client-ts/wall-client-env';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import type { ServerHttp } from '@libs/sub-shared-ts/sync';
-import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import { createInMemoryPubSub } from '@pkgs/pubsub-root-shared-ts/in-memory';
@@ -43,30 +39,10 @@ function createExampleSqlClientOpener(
   };
 }
 
-function createExampleAuthClientFactory(
-  serverUrl: string,
-  ports: Pick<ClientEnv, 'clock' | 'timers'>,
-  secureStorage: ClientEnv['secureStorage']
-): ClientEnv['createAuthClient'] {
-  return (http) =>
-    createInhouseAuthClient({
-      baseURL: serverUrl,
-      clock: ports.clock,
-      timers: ports.timers,
-      fetch: http,
-      bearerStore: createAppBearerTokenStore(
-        createSecureStoreAuthClientStorage(secureStorage)
-      ),
-      openAuthSession: () => Promise.resolve({ type: 'cancel' }),
-      callbackUrl: `${serverUrl}/sso-callback`,
-    });
-}
-
 function unavailableRoom(): never {
   throw new Error('appExampleEnv: no room transport in this environment');
 }
 
-/** A whole device in memory: its own database, storage and network. */
 export function appExampleEnv(host: AppExampleHost): AppExampleEnv {
   const { clock, timers, serverUrl } = host;
   const secureStorage = createSecureStorageStore(createInMemorySecureStorage());
@@ -86,11 +62,14 @@ export function appExampleEnv(host: AppExampleHost): AppExampleEnv {
     room: unavailableRoom,
     ...createInMemoryClientPorts({ clock, timers, origin: serverUrl }),
     serverUrl,
-    createAuthClient: createExampleAuthClientFactory(
+    createAuthClient: inhouseAuthClientFactory({
       serverUrl,
-      { clock, timers },
-      secureStorage
-    ),
+      clock,
+      timers,
+      secureStorage,
+      openAuthSession: () => Promise.resolve({ type: 'cancel' }),
+      callbackUrl: `${serverUrl}/sso-callback`,
+    }),
     openExternalUrl: () => Promise.resolve(),
     resolveDatabaseName: ({ userId }) => `harness_client_${userId}`,
     moderation: shippedModerationRules(),

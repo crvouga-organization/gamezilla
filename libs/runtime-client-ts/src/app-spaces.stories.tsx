@@ -4,18 +4,17 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { AppHost } from './app-host';
+import { JORDAN, MORGAN } from './app-people.example';
 import {
   type ExampleSpace,
   GAME_NIGHT,
-  JORDAN,
-  MORGAN,
   MY_SPACE,
   ROBINS_SPACE,
   seedFriends,
   seedOpenSession,
   seedPeople,
   seedSpace,
-} from './app-people.example';
+} from './app-seeds.example';
 import { AppStory, type AppStoryProps } from './app-story.example';
 
 const LOADED = { timeout: 15_000 };
@@ -54,7 +53,7 @@ const meta = {
   id: 'screens-app-spaces',
   title: 'Screens/App/Spaces',
   component: AppHost,
-  render: (args) => <AppStory {...args} />,
+  render: (args) => <AppStory scene={args} />,
   parameters: { liveAudio: true },
   args: { path: '/', withSession: true, data: [seedPeople] },
 } satisfies Meta<AppStoryProps>;

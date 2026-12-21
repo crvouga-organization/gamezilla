@@ -1,20 +1,15 @@
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { AppHost } from './app-host';
+import { AVERY, CASEY, JORDAN, MORGAN, ROBIN, SAM } from './app-people.example';
 import {
-  AVERY,
-  CASEY,
   GAME_NIGHT,
-  JORDAN,
-  MORGAN,
-  ROBIN,
   ROBINS_SPACE,
-  SAM,
   seedFriends,
   seedPeople,
   seedRequest,
   seedSpace,
-} from './app-people.example';
+} from './app-seeds.example';
 import { AppStory, type AppStoryProps } from './app-story.example';
 
 const FRIENDS = [
@@ -30,7 +25,7 @@ const meta = {
   id: 'screens-app-friends',
   title: 'Screens/App/Friends',
   component: AppHost,
-  render: (args) => <AppStory {...args} />,
+  render: (args) => <AppStory scene={args} />,
   parameters: { liveAudio: true },
   args: {
     path: '/profile/friends',

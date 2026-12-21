@@ -38,7 +38,6 @@ function anonEnsureResponse(init: RequestInit | undefined): Response {
   });
 }
 
-/** What the server says to a named query; every other one is unchanged. */
 export type ServerAnswers = Readonly<Record<string, unknown>>;
 
 function queryBatchResponse(
