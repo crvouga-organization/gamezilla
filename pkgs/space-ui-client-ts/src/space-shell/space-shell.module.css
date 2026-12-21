@@ -207,6 +207,14 @@
 .place > .placeName {
   padding-inline: var(--ui-space-sm);
 }
+.sessionStatus {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.shell[data-layout="compact"] .sessionStatus[data-has-session="true"] {
+  min-inline-size: var(--ui-space-4);
+}
 @container space-bar (width < 22rem) {
   .shell[data-layout="compact"]
     [data-space-row="actions"]:has(.statusPlace [role="status"]) {

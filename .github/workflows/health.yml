@@ -1,6 +1,6 @@
 name: Health
 
-run-name: "Health · ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}"
+run-name: "Health · ${{ github.event_name == 'schedule' && 'schedule' || inputs.spec && 'diagnostic' || 'manual' }}"
 
 permissions:
   contents: read
@@ -402,7 +402,7 @@ jobs:
       - name: Queue failing objectives as factory issues
         if: ${{ !cancelled() }}
         env:
-          SLO_RECOVERY_CONFIRMED: ${{ steps.hygiene.outcome == 'success' && steps.objectives.outcome == 'success' && steps.evidence.outcome == 'success' && steps.alerts.outcome == 'success' }}
+          SLO_RECOVERY_CONFIRMED: ${{ inputs.spec == '' && needs.health-prd.result == 'success' && steps.hygiene.outcome == 'success' && steps.objectives.outcome == 'success' && steps.evidence.outcome == 'success' && steps.alerts.outcome == 'success' }}
           GH_TOKEN: ${{ github.token }}
           CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
         run: bun run libs/observability-server-ts/scripts/slo-failure-issues.ts
@@ -432,6 +432,7 @@ jobs:
       issues: write # open, update or close the Health issue
     env:
       CI_WORKFLOW: Health
+      HEALTH_SCOPE: ${{ inputs.spec && 'diagnostic' || needs.health-idle.outputs.idle == 'true' && 'full' || needs.health-idle.outputs.idle == 'false' && 'deferred' || 'unknown' }}
       CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
       GH_TOKEN: ${{ github.token }}
       NEEDS: ${{ toJSON(needs) }}
@@ -453,7 +454,7 @@ jobs:
         id: verdict
         run: bun run libs/tools-harness-ts/scripts/ci-workflow-alert.ts
       - name: Record the verdict in Grafana
-        if: ${{ needs.health-idle.outputs.idle == 'true' }}
+        if: ${{ needs.health-idle.outputs.idle == 'true' && steps.verdict.outputs.passed != '' }}
         env:
           PASSED: ${{ steps.verdict.outputs.passed }}
         run: >-
