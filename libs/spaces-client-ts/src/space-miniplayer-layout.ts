@@ -1,8 +1,9 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 export function isSpaceMiniplayerHidden(args: {
-  activeSpaceCount: number;
+  readonly activeSpaceCount: number;
+  readonly pathname?: string | undefined;
 }): boolean {
-  return args.activeSpaceCount === 0;
+  return args.activeSpaceCount === 0 || args.pathname === '/';
 }
 
 export type MiniplayerMode =
@@ -19,9 +20,15 @@ export type MiniplayerMode =
     };
 
 export function resolveMiniplayerMode(
-  spaceIds: readonly string[]
+  spaceIds: readonly string[],
+  options?: { readonly pathname?: string | undefined }
 ): MiniplayerMode {
-  if (spaceIds.length === 0) {
+  if (
+    isSpaceMiniplayerHidden({
+      activeSpaceCount: spaceIds.length,
+      pathname: options?.pathname,
+    })
+  ) {
     return { mode: 'hidden', spaceIds: [] };
   }
   const primarySpaceId = present(spaceIds[0], 'spaceIds[0]');
