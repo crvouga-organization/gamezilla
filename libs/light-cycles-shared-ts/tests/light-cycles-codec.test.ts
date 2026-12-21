@@ -9,6 +9,10 @@ import {
   lightCyclesPositionCodec,
 } from '@libs/light-cycles-shared-ts/light-cycles-position';
 import {
+  decodeTrailRuns,
+  encodeTrailRuns,
+} from '@libs/light-cycles-shared-ts/light-cycles-rle';
+import {
   initialLightCyclesState,
   type LightCyclesState,
 } from '@libs/light-cycles-shared-ts/light-cycles-state';
@@ -195,6 +199,12 @@ test('decodeLightCyclesPosition caches two adjacent frames for cue and board rea
   expect(decodeLightCyclesPosition(firstPos)).toBe(first);
   expect(decodeLightCyclesPosition(secondPos)).toBe(second);
   expect(decodeLightCyclesPosition(firstPos)).toBe(first);
+  expect(decodeLightCyclesPosition('no-prefix')).toBeNull();
   expect(decodeLightCyclesPosition('lc:not-a-position')).toBeNull();
   expect(decodeLightCyclesPosition(secondPos)).toBe(second);
+  expect(encodeTrailRuns('')).toBe('');
+  expect(() => encodeTrailRuns('?')).toThrow('unknown Light Cycles trail cell');
+  expect(decodeTrailRuns('', 0)).toBe('');
+  expect(decodeTrailRuns('0.', 1)).toBeNull();
+  expect(decodeTrailRuns('2', 2)).toBeNull();
 });

@@ -13,8 +13,7 @@ const TOKEN_CELLS: Readonly<Record<string, string>> = {
   d: '3',
 };
 
-function formatRun(cell: string, count: number): string {
-  const token = CELL_TOKENS[cell] ?? '';
+function formatRun(token: string, count: number): string {
   return count === 1 ? token : `${count}${token}`;
 }
 
@@ -22,21 +21,20 @@ export function encodeTrailRuns(trails: string): string {
   const length = trails.length;
   if (length === 0) return '';
   const out: string[] = [];
-  let runCell = trails[0] ?? '';
+  let runToken = '';
   let runLength = 0;
   for (let index = 0; index < length; index++) {
-    const cell = trails[index] ?? '';
-    if (CELL_TOKENS[cell] === undefined)
-      throw new Error('unknown Light Cycles trail cell');
-    if (cell === runCell) {
+    const token = CELL_TOKENS[trails.charAt(index)];
+    if (token === undefined) throw new Error('unknown Light Cycles trail cell');
+    if (token === runToken) {
       runLength++;
       continue;
     }
-    out.push(formatRun(runCell, runLength));
-    runCell = cell;
+    if (runLength > 0) out.push(formatRun(runToken, runLength));
+    runToken = token;
     runLength = 1;
   }
-  out.push(formatRun(runCell, runLength));
+  out.push(formatRun(runToken, runLength));
   return out.join('');
 }
 
@@ -59,8 +57,7 @@ function parseRunCount(
     }
   }
   const count = Number(encoded.slice(start, end));
-  if (count < 2 || !Number.isSafeInteger(count) || end >= encoded.length)
-    return null;
+  if (count < 2 || end >= encoded.length) return null;
   return [count, end];
 }
 
@@ -75,7 +72,7 @@ export function decodeTrailRuns(encoded: string, cells: number): string | null {
     const parsed = parseRunCount(encoded, index);
     if (parsed === null) return null;
     const [count, cellIndex] = parsed;
-    const cell = TOKEN_CELLS[encoded[cellIndex] ?? ''];
+    const cell = TOKEN_CELLS[encoded.charAt(cellIndex)];
     if (cell === undefined || cell === previous) return null;
     total += count;
     if (total > cells) return null;
@@ -83,5 +80,5 @@ export function decodeTrailRuns(encoded: string, cells: number): string | null {
     previous = cell;
     index = cellIndex + 1;
   }
-  return total === cells && index === length ? runs.join('') : null;
+  return total === cells ? runs.join('') : null;
 }
