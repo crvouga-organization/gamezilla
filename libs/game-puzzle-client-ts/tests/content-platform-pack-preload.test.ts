@@ -246,3 +246,55 @@ test('an incomplete platform pack keeps its edition batches while another pack l
   expect(contentPreloadPlan(opened)).toContainEqual(editions);
   expect(contentSubscriptionPlan(opened)).toContainEqual(editions);
 });
+
+test('large platform pack catalogs preload progressively within bounded edition waves and advance as packs hydrate', () => {
+  const makePack = (packIndex: number, size: number) => {
+    const id = `bundled:garden:pack-${String(packIndex).padStart(2, '0')}:aaaaaaaa`;
+    const items = Array.from({ length: size }, (_, itemIndex) => {
+      const revisionId = `bundled:garden:p-${packIndex}-${itemIndex}:bbbbbbbb`;
+      return {
+        puzzleId: `bundled:garden:p-${packIndex}-${itemIndex}`,
+        revisionId,
+      };
+    });
+    return {
+      pack: revision(id, 'pack', JSON.stringify({ items })),
+      puzzles: items.map((item) => revision(item.revisionId, 'puzzle', '')),
+    };
+  };
+  const catalog = Array.from({ length: 18 }, (_, index) => makePack(index, 64));
+  const baseRevisions = catalog.map((entry) => entry.pack);
+
+  const wave1 = contentPreloadPlan({
+    gameId: GAME_ID,
+    subject: { kind: 'library' },
+    content: { documents: [], drafts: [], revisions: baseRevisions },
+    play: { attempts: [], completions: [], positions: [] },
+    pages: noPages,
+  });
+  const wave1EditionIds = wave1
+    .filter((req) => req.name === 'puzzleContentEditions')
+    .flatMap((req) => {
+      const ids = req.params['ids'];
+      return Array.isArray(ids) ? ids : [];
+    });
+  expect(wave1EditionIds.length).toBeGreaterThan(0);
+  expect(wave1EditionIds.length).toBeLessThanOrEqual(80);
+  expect(
+    wave1.filter((req) => req.name === 'puzzleContentPackItems')
+  ).toHaveLength(1);
+
+  const wave2 = contentPreloadPlan({
+    gameId: GAME_ID,
+    subject: { kind: 'library' },
+    content: {
+      documents: [],
+      drafts: [],
+      revisions: [...baseRevisions, ...present(catalog[0], 'pack 0').puzzles],
+    },
+    play: { attempts: [], completions: [], positions: [] },
+    pages: noPages,
+  });
+  expect(JSON.stringify(wave2)).not.toContain('bundled:garden:pack-00:');
+  expect(JSON.stringify(wave2)).toContain('bundled:garden:pack-01:');
+});
