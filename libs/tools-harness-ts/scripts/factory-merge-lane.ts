@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 export type { Gh, LaneCheck, LanePull } from './factory-lane-input';
 
 import {
+  FactoryPauseError,
   type Gh,
   type LaneCheck,
   type LanePull,
@@ -266,6 +267,7 @@ function guardedAction(repo: string, io: LaneIo, errors: string[]) {
       )
         throw new Error('PR eligibility changed');
     } catch (error) {
+      if (error instanceof FactoryPauseError) throw error;
       errors.push(`#${pull.number}: ${String(error)}`);
       return false;
     }

@@ -38,12 +38,14 @@ tip:commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){totalCoun
 ... on CheckRun{name conclusion startedAt checkSuite{workflowRun{workflow{name}}}}
 ... on StatusContext{context state createdAt}}}}}}}
 `;
-const QUERY = `query($owner:String!,$name:String!){repository(owner:$owner,name:$name){
+const PAUSE =
+  'pauses:issues(states:OPEN,labels:["factory-paused"],first:1){totalCount}';
+const QUERY = `query($owner:String!,$name:String!){repository(owner:$owner,name:$name){${PAUSE}
 pullRequests(states:OPEN,baseRefName:"main",first:50,orderBy:{field:CREATED_AT,direction:ASC}){nodes{${FIELDS}}}}}`;
-const REFRESH = `query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){
+const REFRESH = `query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){${PAUSE}
 pullRequest(number:$number){${FIELDS}}}}`;
 
-const SHAPE = `[.data.repository | (.pullRequests.nodes // [.pullRequest])[] | select(.state=="OPEN" and .baseRefName=="main") | {
+const SHAPE = `.data.repository | {pauseCount:.pauses.totalCount,pulls:[ (.pullRequests.nodes // [.pullRequest])[] | select(.state=="OPEN" and .baseRefName=="main") | {
 id, number, title, body, autoMergeRequest, closingIssuesReferences,
 labelCount: .labels.totalCount, checkCount: .tip.nodes[0].commit.statusCheckRollup.contexts.totalCount,
 branch: .headRefName, head: .headRefOid, draft: .isDraft,
@@ -53,7 +55,7 @@ commits: [.history.nodes[]?.commit | {at: .committedDate, headline: .messageHead
 checks: (.tip.nodes[0].commit.statusCheckRollup.contexts.nodes | if type == "array" then [.[] | {
 name: (if .context then .context elif .name then "\\(.checkSuite.workflowRun.workflow.name // "")/\\(.name)" else null end),
 result: (if .context then (if .state == "PENDING" or .state == "EXPECTED" then null else .state end) else .conclusion end),
-startedAt: (.startedAt // .createdAt // "")}] else null end)}]`;
+startedAt: (.startedAt // .createdAt // "")}] else null end)}]}`;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -227,8 +229,15 @@ function validatePull(
   return row;
 }
 
+export class FactoryPauseError extends Error {}
+
 function parsePulls(text: string, repo: string, gh: Gh) {
-  const value: unknown = JSON.parse(text);
+  const result: unknown = JSON.parse(text);
+  if (!isRecord(result) || result['pauseCount'] !== 0)
+    throw new FactoryPauseError(
+      'Cannot confirm absence of factory-paused issues'
+    );
+  const value = result['pulls'];
   if (!Array.isArray(value))
     throw new Error('GitHub returned pull requests in an unknown shape.');
   const pulls: LanePull[] = [];

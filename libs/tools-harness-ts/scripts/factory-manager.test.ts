@@ -301,3 +301,14 @@ test('both issue and PR workers leave SLO closure to verified recovery', () => {
     expect(message).not.toContain('close it if not');
   }
 });
+
+test('factory pause discovery is independent of the bounded work list', () => {
+  const prompt =
+    managerConfig(JSON.parse(readFileSync(FILE, 'utf8')))?.managerPrompt ?? '';
+  const pause = prompt.indexOf(
+    'gh issue list --repo "$REPO" --state open --label factory-paused --limit 1 --json number'
+  );
+  expect(pause).toBeGreaterThan(0);
+  expect(pause).toBeLessThan(prompt.indexOf('gh pr list'));
+  expect(prompt).toContain('successful empty array');
+});

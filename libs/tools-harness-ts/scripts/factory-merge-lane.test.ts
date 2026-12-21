@@ -139,8 +139,9 @@ function fakeGitHub(
         : reads[Math.min(read++, reads.length - 1)];
       return {
         ok: true,
-        text: JSON.stringify(
-          pulls?.map((pull) => ({
+        text: JSON.stringify({
+          pauseCount: 0,
+          pulls: pulls?.map((pull) => ({
             ...pull,
             labelCount: pull.labels.length,
             checkCount: pull.checks.length,
@@ -150,8 +151,8 @@ function fakeGitHub(
               ? { commitHeadline: null, commitBody: null }
               : null,
             ...metadata[pull.number],
-          }))
-        ),
+          })),
+        }),
       };
     }
     actions.push(args.join(' '));
@@ -350,7 +351,10 @@ test('refresh before each write catches same-head metadata changes', async () =>
         if (!args.includes('number=1')) return read;
         return {
           ok: true,
-          text: JSON.stringify([{ ...JSON.parse(read.text)[0], ...change }]),
+          text: JSON.stringify({
+            pauseCount: 0,
+            pulls: [{ ...JSON.parse(read.text).pulls[0], ...change }],
+          }),
         };
       };
       const report = await runLane('owner/repo', { ...io, gh });
@@ -371,5 +375,29 @@ test('only a definitive update refusal yields the next turn', async () => {
     const result = await runLane('owner/repo', { ...io, gh });
     expect(result.updated).toBe(refusal.includes('422') ? 3 : null);
     expect(actions.length).toBe(refusal.includes('422') ? 1 : 0);
+  }
+});
+
+test('pause evidence is required on discovery and every pre-write refresh', async () => {
+  for (const atRefresh of [false, true]) {
+    for (const pauseCount of [1, null, undefined, '0']) {
+      const { io, actions } = fakeGitHub([[pull(1), pull(2)]]);
+      const gh: Gh = (args) => {
+        const read = io.gh(args);
+        if (!args.some((arg) => arg.startsWith('query=query'))) return read;
+        expect(args.join(' ')).toContain(
+          'issues(states:OPEN,labels:["factory-paused"],first:1)'
+        );
+        if (args.includes('number=1') !== atRefresh) return read;
+        return {
+          ok: true,
+          text: JSON.stringify({ ...JSON.parse(read.text), pauseCount }),
+        };
+      };
+      await expect(runLane('owner/repo', { ...io, gh })).rejects.toThrow(
+        'factory-paused'
+      );
+      expect(actions).toEqual([]);
+    }
   }
 });
