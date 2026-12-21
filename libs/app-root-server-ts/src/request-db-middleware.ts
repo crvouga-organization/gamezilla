@@ -235,23 +235,26 @@ function skipsClientConfigMaterialization(pathname: string): boolean {
   );
 }
 
+const SINGLE_CONNECTION_PATHS: ReadonlySet<string> = new Set([
+  READINESS_PATH,
+  MUTATIONS_PATH,
+  AUTH_SESSION_PATH,
+  IDENTITY_ANON_ENSURE_PATH,
+  BUG_REPORTER_TRUST_PATH,
+]);
+
 async function requestConnections(
   request: Request,
   clientConfigMaterialized: boolean
 ): Promise<RequestConnections | undefined> {
   const { pathname } = new URL(request.url);
-  if (pathname === READINESS_PATH) return { connections: 1 };
+  if (SINGLE_CONNECTION_PATHS.has(pathname)) {
+    return { connections: 1 };
+  }
   if (pathname === PUBSUB_PATH) {
     return clientConfigMaterialized
       ? { connections: 2, expectedReads: 1 }
       : { connections: 1 };
-  }
-  if (
-    pathname === AUTH_SESSION_PATH ||
-    pathname === IDENTITY_ANON_ENSURE_PATH ||
-    pathname === BUG_REPORTER_TRUST_PATH
-  ) {
-    return { connections: 1 };
   }
   if (pathname === IDENTITY_REFRESH_PATH) {
     return { connections: 2, expectedReads: 1 };

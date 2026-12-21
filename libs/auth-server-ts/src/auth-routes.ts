@@ -49,6 +49,25 @@ export const IDENTITY_CHANGED_TABLES: readonly string[] = [
 
 const DEVICE_SNAPSHOT_COLUMNS = new Set<string>(DEVICE_ATTRIBUTE_COLUMNS);
 
+function resolvedSessionSynthetic(session: {
+  readonly synthetic?: boolean;
+  readonly linkedAccount?: { readonly populationAddress?: boolean } | null;
+}): boolean | undefined {
+  const linked = session.linkedAccount;
+  if (session.synthetic === true || linked?.populationAddress === true) {
+    return true;
+  }
+  if (
+    linked !== undefined &&
+    linked !== null &&
+    session.synthetic === false &&
+    linked.populationAddress === false
+  ) {
+    return false;
+  }
+  return undefined;
+}
+
 function isRecord(raw: unknown): raw is Record<string, unknown> {
   return raw !== null && typeof raw === 'object';
 }
@@ -105,7 +124,37 @@ function requireBearerToken(header: string | null): string {
   return bearerToken;
 }
 
+export type ResolvedIdentityAuth = {
+  readonly actorId: string;
+  readonly accountId: string | null;
+  readonly deviceId: string;
+  readonly isAnon: boolean;
+  readonly synthetic?: boolean;
+};
+
+export type AuthApiRoutesOptions = {
+  readonly revocationPublisher?: AuthRevocationPublisher | null;
+  readonly onAuthResolved?: (
+    request: Request,
+    auth: ResolvedIdentityAuth
+  ) => void;
+};
+
+function isRevocationPublisher(
+  value: AuthRevocationPublisher | AuthApiRoutesOptions | null | undefined
+): value is AuthRevocationPublisher {
+  return value !== null && value !== undefined && 'publish' in value;
+}
+
 export class AuthApiRoutes {
+  private readonly revocationPublisher:
+    | AuthRevocationPublisher
+    | null
+    | undefined;
+  private readonly onAuthResolved:
+    | ((request: Request, auth: ResolvedIdentityAuth) => void)
+    | undefined;
+
   constructor(
     private readonly clock: Clock,
     private readonly createId: CreateId,
@@ -114,8 +163,15 @@ export class AuthApiRoutes {
       tables: readonly string[],
       readRows?: IdentityPushRowsReader
     ) => void | Promise<void>,
-    private readonly revocationPublisher?: AuthRevocationPublisher | null
-  ) {}
+    options?: AuthRevocationPublisher | null | AuthApiRoutesOptions
+  ) {
+    if (isRevocationPublisher(options)) {
+      this.revocationPublisher = options;
+    } else {
+      this.revocationPublisher = options?.revocationPublisher;
+      this.onAuthResolved = options?.onAuthResolved;
+    }
+  }
 
   build() {
     return new Hono<ApiHonoEnv<AuthContext>>()
@@ -178,6 +234,13 @@ export class AuthApiRoutes {
       );
     }
 
+    this.onAuthResolved?.(c.req.raw, {
+      actorId: result.userId,
+      accountId: result.userId,
+      deviceId,
+      isAnon: true,
+    });
+
     return c.json(
       { userId: result.userId, accountId: result.userId, isAnon: true },
       200
@@ -235,7 +298,31 @@ export class AuthApiRoutes {
         : undefined
     );
 
+    this.notifyRefreshedAuth(c.req.raw, { accountId, deviceId, session });
     return c.json({ accountId, userId: accountId, isAnon: false }, 200);
+  }
+
+  private notifyRefreshedAuth(
+    request: Request,
+    input: {
+      readonly accountId: string;
+      readonly deviceId: string;
+      readonly session: {
+        readonly synthetic?: boolean;
+        readonly linkedAccount?: {
+          readonly populationAddress?: boolean;
+        } | null;
+      };
+    }
+  ): void {
+    const synthetic = resolvedSessionSynthetic(input.session);
+    this.onAuthResolved?.(request, {
+      actorId: input.accountId,
+      accountId: input.accountId,
+      deviceId: input.deviceId,
+      isAnon: false,
+      ...(synthetic === undefined ? {} : { synthetic }),
+    });
   }
 
   private async markSyntheticDevice(c: AuthRouteContext) {
@@ -256,6 +343,13 @@ export class AuthApiRoutes {
     await this.userDomainWritten([userId], () =>
       readSyntheticDevicePushRows(sql, userId)
     );
+    this.onAuthResolved?.(c.req.raw, {
+      actorId: userId,
+      accountId: userId,
+      deviceId,
+      isAnon: true,
+      synthetic: true,
+    });
     return c.json({ userId }, 200);
   }
 }

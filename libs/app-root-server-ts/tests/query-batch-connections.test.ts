@@ -78,8 +78,11 @@ test('the database is told how many reads a load is about to make as it opens', 
   ).toEqual([{ connections: 3, expectedReads: 30 }]);
 });
 
-test('other requests and unreadable batches open the database as before', async () => {
-  expect(await openedFor('/api/mutations', batch(30))).toEqual([undefined]);
+test('mutations pin one connection and other requests or unreadable batches open the database as before', async () => {
+  expect(await openedFor('/api/mutations', batch(30))).toEqual([
+    { connections: 1 },
+  ]);
+  expect(await openedFor('/api/other', batch(30))).toEqual([undefined]);
   expect(await openedFor('/api/query', 'not json')).toEqual([
     { connections: 3 },
   ]);
