@@ -47,7 +47,8 @@ test('a space that offers no activity has no button for it', () => {
   expect(view.queryByRole('button', { name: 'Space activity' })).toBeNull();
 });
 
-test('the button grows into a pill that says what just happened, and folds back', () => {
+// regression: space-activity-told-covers-title
+test('what just happened is said inside the bar, never over the screen below, and folds back', () => {
   const open = mock();
   const [pill, setPill] = createSignal<SpaceUpdate | null>(null);
   const { container } = renderUi(
@@ -66,17 +67,23 @@ test('the button grows into a pill that says what just happened, and folds back'
     ),
     { width: 390 }
   );
-  const view = within(within(container).getByRole('banner'));
+  const banner = within(container).getByRole('banner');
+  const view = within(banner);
   const button = view.getByRole('button', { name: 'Space activity' });
+  const told = () => banner.querySelector('[data-space-row="told"]');
   expect(button.getAttribute('data-open')).toBe('false');
+  expect(told()).toBeNull();
   expect(view.getByRole('status').textContent).toBe('');
 
   setPill({ id: '7:0', text: 'Bob joined', event: 'arrived' });
   flush();
   expect(button.getAttribute('data-open')).toBe('true');
   expect(button.getAttribute('data-tone')).toBe('arrival');
-  expect(button.textContent).toContain('Bob joined');
   expect(button.getAttribute('aria-label')).toBe('Space activity: Bob joined');
+  expect(told()?.getAttribute('data-open')).toBe('true');
+  expect(told()?.textContent).toContain('Bob joined');
+  expect(told()?.getAttribute('aria-hidden')).toBe('true');
+  expect(told()?.closest('[data-space-row="stage"]')).toBeNull();
   expect(view.getByRole('status').textContent).toBe('Bob joined');
 
   fireEvent.click(button);

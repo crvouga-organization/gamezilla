@@ -4,15 +4,22 @@ import type {
   NotificationSection,
 } from '@libs/notifications-shared-ts/notification';
 import { NEEDS_YOU_SECTION_KEY } from '@libs/notifications-shared-ts/notifications-sections';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Entries } from '@pkgs/ui-records-client-ts/listing';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { NotificationsEmptyState } from './notifications-empty-state';
+
+export type MarkAllRead = {
+  readonly pending: boolean;
+  readonly run: () => void;
+};
 
 type NotificationsListProps = {
   readonly sections: readonly NotificationSection[];
@@ -20,6 +27,11 @@ type NotificationsListProps = {
   readonly filter: NotificationFilter;
   /** One card per notification: drawn by the sub it came from, or the default. */
   readonly renderCard: (interaction: Notification) => JSX.Element;
+  /**
+   * Set while anything is unread: Mark all read sits at the end of the
+   * list's first heading, beside the notifications it clears.
+   */
+  readonly markAllRead?: MarkAllRead | undefined;
 };
 
 export type ListRow =
@@ -99,13 +111,14 @@ export function notificationRows(
   return out;
 }
 
-function GroupHeading(props: {
+type HeadingRow = Extract<ListRow, { kind: 'group' | 'header' }>;
+
+function GroupWords(props: {
   readonly title: JSX.Element;
   readonly count: number | null;
-  readonly leading: boolean;
 }): JSX.Element {
   return (
-    <Section purpose="stepTitle" first={props.leading}>
+    <>
       <Heading purpose="section">{props.title}</Heading>
       <Show when={props.count}>
         {(count) => (
@@ -114,45 +127,102 @@ function GroupHeading(props: {
           </Section>
         )}
       </Show>
-    </Section>
+    </>
   );
 }
 
-function DayHeading(props: {
+function DayWords(props: {
   readonly title: JSX.Element;
-  readonly leading: boolean;
   readonly nested: boolean;
 }): JSX.Element {
   return (
-    <Section purpose="groupTitle" first={props.leading}>
-      <Show
-        when={props.nested}
-        fallback={<Heading purpose="section">{props.title}</Heading>}
-      >
-        <Heading purpose="subgroup">{props.title}</Heading>
-      </Show>
-    </Section>
+    <Show
+      when={props.nested}
+      fallback={<Heading purpose="section">{props.title}</Heading>}
+    >
+      <Heading purpose="subgroup">{props.title}</Heading>
+    </Show>
+  );
+}
+
+function HeadingWords(props: { readonly row: HeadingRow }): JSX.Element {
+  return (
+    <Show
+      when={props.row.kind === 'group' ? props.row : undefined}
+      keyed
+      fallback={
+        <Show when={props.row.kind === 'header' ? props.row : undefined} keyed>
+          {(day) => <DayWords title={day.title} nested={day.nested} />}
+        </Show>
+      }
+    >
+      {(group) => <GroupWords title={group.title} count={group.count} />}
+    </Show>
+  );
+}
+
+function ListHeading(props: { readonly row: HeadingRow }): JSX.Element {
+  return (
+    <Show
+      when={props.row.kind === 'group'}
+      fallback={
+        <Section purpose="groupTitle" first={props.row.leading}>
+          <HeadingWords row={props.row} />
+        </Section>
+      }
+    >
+      <Section purpose="stepTitle" first={props.row.leading}>
+        <HeadingWords row={props.row} />
+      </Section>
+    </Show>
+  );
+}
+
+function MarkAllReadAction(props: {
+  readonly markAllRead: MarkAllRead;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Action
+      scope="item"
+      purpose="support"
+      label={t`Mark all read`}
+      pending={props.markAllRead.pending}
+      run={() => props.markAllRead.run()}
+      dataSet={{ testid: Handles.notificationsMarkAllRead }}
+    />
   );
 }
 
 function renderListRow(
   row: ListRow,
-  renderCard: NotificationsListProps['renderCard']
+  list: Pick<NotificationsListProps, 'renderCard' | 'markAllRead'>,
+  first: boolean
 ): JSX.Element {
-  if (row.kind === 'group') {
-    return (
-      <GroupHeading title={row.title} count={row.count} leading={row.leading} />
-    );
-  }
-  if (row.kind === 'header') {
-    return (
-      <DayHeading title={row.title} leading={row.leading} nested={row.nested} />
-    );
-  }
   if (row.kind === 'loading') {
     return <Loading scope="item" />;
   }
-  return <Section purpose="contained">{renderCard(row.interaction)}</Section>;
+  if (row.kind === 'item') {
+    return (
+      <Section purpose="contained">{list.renderCard(row.interaction)}</Section>
+    );
+  }
+  return (
+    <Show
+      when={first ? list.markAllRead : undefined}
+      keyed
+      fallback={<ListHeading row={row} />}
+    >
+      {(markAllRead) => (
+        <Section purpose="collectionTitle">
+          <Section purpose="heading">
+            <HeadingWords row={row} />
+          </Section>
+          <MarkAllReadAction markAllRead={markAllRead} />
+        </Section>
+      )}
+    </Show>
+  );
 }
 
 /** The inbox's day sections, a trailing loader while more load, or its empty state. */
@@ -170,25 +240,24 @@ export function NotificationsList(props: NotificationsListProps): JSX.Element {
   });
 
   return (
-    <Switch
+    <Show
+      when={!noItems()}
       fallback={
-        <Entries
-          purpose="inbox"
-          items={rows()}
-          identify={(row) => row.key}
-          describe={(row) => renderListRow(row, props.renderCard)}
-          isRecord={(row) => row.kind === 'item'}
-        />
+        <Section purpose="directoryPanel">
+          <NotificationsEmptyState
+            filter={props.filter}
+            loading={props.isLoading}
+          />
+        </Section>
       }
     >
-      <Match when={noItems() && props.isLoading}>
-        <Loading scope="page" />
-      </Match>
-      <Match when={noItems()}>
-        <Section purpose="directoryPanel">
-          <NotificationsEmptyState filter={props.filter} />
-        </Section>
-      </Match>
-    </Switch>
+      <Entries
+        purpose="inbox"
+        items={rows()}
+        identify={(row) => row.key}
+        describe={(row) => renderListRow(row, props, row === rows()[0])}
+        isRecord={(row) => row.kind === 'item'}
+      />
+    </Show>
   );
 }

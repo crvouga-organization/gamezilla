@@ -48,12 +48,12 @@ export const Edited: Story = {
   },
 };
 
-/** The preview's shuffle action requests a new look without saving the draft. */
+/** Shuffle, under the preview, requests a new look without saving the draft. */
 export const Randomize: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Randomize' })
+      await canvas.findByRole('button', { name: 'Shuffle for a new look' })
     );
     await expect(args.onRandomizeSeed).toHaveBeenCalledOnce();
     await expect(args.onSave).not.toHaveBeenCalled();
@@ -65,7 +65,7 @@ export const BlankSeed: Story = {
   args: { draft: { ...SAVED, seed: '' }, canSave: true },
 };
 
-/** Leaving with unsaved changes asks before throwing them away. */
+/** Leaving with unsaved changes asks first: Discard changes or Keep editing. */
 export const ConfirmDiscard: Story = {
   args: {
     draft: { ...SAVED, seed: 'lucky-otter-42' },

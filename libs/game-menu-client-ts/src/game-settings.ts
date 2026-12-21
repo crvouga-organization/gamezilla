@@ -171,6 +171,7 @@ export function gameSettingsNodeShown(
   const chain = gameSettingsChain(tree, place);
   let shown = tree.root;
   for (const node of chain) {
+    if (node.opens.kind !== 'group') break;
     if (node.row !== null && !rowShown(node.row, can)) break;
     shown = node;
   }

@@ -3,7 +3,7 @@ import {
   SETTINGS_FRAME_HTML as FRAME_HTML,
   SPACES_FRAME_HTML,
 } from '@pkgs/ui-devtools-client-ts/testing/examples';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { LiveWatchScreenView } from './live-watch-screen-view';
 import {
@@ -42,8 +42,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Watching a person live: only identity, location in the app and activity are visible. */
-export const Watching: Story = {};
+/**
+ * Watching a person live: whose session it is, what they are doing and
+ * where, and Stop watching. A person's screen is never shown.
+ */
+export const Watching: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const stop = await canvas.findByRole('button', { name: 'Stop watching' });
+    await userEvent.click(stop);
+    await expect(args.onBack).toHaveBeenCalled();
+  },
+};
 
 /** Watching a Synthetic User: its screen as it browses Spaces, and its control panel. */
 export const WatchingSyntheticUser: Story = {
@@ -55,6 +65,29 @@ export const ViewOnly: Story = {
   args: {
     canControl: false,
     state: { kind: 'watching', entry: LENA, frame: SPACES_FRAME },
+  },
+};
+
+/**
+ * Their pictures stopped arriving (their app is in the background or lost
+ * its connection): the last one stays, marked "Not updating" with its age
+ * instead of "Live".
+ */
+export const ScreenStoppedUpdating: Story = {
+  args: {
+    state: {
+      kind: 'watching',
+      entry: LENA,
+      frame: {
+        html: SPACES_FRAME_HTML,
+        capturedAtMs: SPACES_FRAME.capturedAtMs - 180_000,
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const stalled = await canvas.findByText('Not updating');
+    await expect(stalled).toBeVisible();
   },
 };
 
@@ -74,7 +107,10 @@ export const UserWentOffline: Story = {
   args: { state: { kind: 'offline', username: 'nightowl_88' } },
 };
 
-/** Watching a paused Synthetic User: its header says it is paused. */
+/**
+ * Watching a paused Synthetic User: its panel says it is paused and what
+ * that means for what the screen will show.
+ */
 export const WatchingPausedSyntheticUser: Story = {
   args: {
     state: {
@@ -118,7 +154,8 @@ export const Denied: Story = {
     canControl: false,
     denial: {
       subject: 'permission',
-      title: 'Not available',
+      title: 'This page is for our team',
+      body: 'Everything else in the app is still open to you.',
       dataSet: {
         testid: 'observatory-watch-denied',
         reason: 'not_granted',

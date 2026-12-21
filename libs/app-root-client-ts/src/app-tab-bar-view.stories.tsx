@@ -3,7 +3,11 @@ import { ExampleContext } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { AppTabBarView } from './app-tab-bar-view';
-import { STORY_APP_TABS, STORY_LONG_APP_TABS } from './app-tabs-story.example';
+import {
+  STORY_APP_TABS,
+  STORY_LONG_APP_TABS,
+  storyAppTabsWithUnread,
+} from './app-tabs-story.example';
 
 const meta = {
   id: 'screens-shell-tab-bar',
@@ -60,8 +64,56 @@ export const NotificationsCurrent: Story = {
 /** A nested route keeps its tab current (a profile sub-screen → Profile). */
 export const ProfileCurrent: Story = { args: { pathname: '/profile/friends' } };
 
-/** A route outside every tab (an open space) marks no tab current. */
-export const NoTabCurrent: Story = { args: { pathname: '/space/abc' } };
+/** A route outside every tab (a missing page) marks no tab current. */
+export const NoTabCurrent: Story = {
+  args: { pathname: '/no-such-page' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const name of ['Spaces', 'Search', 'Notifications', 'Profile']) {
+      await expect(canvas.getByRole('button', { name })).not.toHaveAttribute(
+        'aria-current'
+      );
+    }
+  },
+};
+
+/** An open space belongs to Spaces, so Spaces stays current inside it. */
+export const SpaceKeepsSpacesCurrent: Story = {
+  args: { pathname: '/space/abc' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('button', { name: 'Spaces' })
+    ).toHaveAttribute('aria-current', 'page');
+  },
+};
+
+/**
+ * Unread notifications: the count sits on the bell, and the tab's name says
+ * it too, so it is never carried by sight alone.
+ */
+export const UnreadNotifications: Story = {
+  args: { tabs: storyAppTabsWithUnread(3) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tab = canvas.getByRole('button', {
+      name: '3 Notifications, unread',
+    });
+    await expect(tab).toHaveTextContent('3');
+  },
+};
+
+/** More unread than fits: the count stops at 99+ and stays inside its tab. */
+export const ManyUnreadNotifications: Story = {
+  args: { tabs: storyAppTabsWithUnread(128), pathname: '/notifications' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tab = canvas.getByRole('button', {
+      name: '99+ Notifications, unread',
+    });
+    await expect(tab).toHaveAttribute('aria-current', 'page');
+  },
+};
 
 /** Long localized labels truncate within their tab. */
 export const LongLabels: Story = { args: { tabs: STORY_LONG_APP_TABS } };

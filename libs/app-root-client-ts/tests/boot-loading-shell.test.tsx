@@ -122,6 +122,7 @@ test('a failed identity hands the opening document to recovery', () => {
     <IdentityBootScreenView
       status={stuck() ? 'stuck' : 'pending'}
       onReload={() => {}}
+      onReportBug={() => {}}
     />
   ));
   try {

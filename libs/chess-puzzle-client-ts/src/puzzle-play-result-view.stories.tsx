@@ -156,7 +156,14 @@ export const RetryAndShare: Story = {
       await canvas.findByTestId('chess-puzzle-action-retry')
     );
     await expect(args.onRetry).toHaveBeenCalled();
-    await userEvent.click(await canvas.findByTestId('chess-puzzle-share-link'));
+    const page = within(canvasElement.ownerDocument.body);
+    const more = canvas.queryByTestId('game-session-commands');
+    if (
+      more !== null &&
+      canvas.queryByTestId('chess-puzzle-share-link') === null
+    )
+      await userEvent.click(more);
+    await userEvent.click(await page.findByTestId('chess-puzzle-share-link'));
     await expect(args.share?.onShare).toHaveBeenCalled();
   },
 };

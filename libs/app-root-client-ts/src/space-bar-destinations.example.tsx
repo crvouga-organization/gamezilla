@@ -58,7 +58,7 @@ export function StorySpaceBarDestinations(props: {
 }
 
 export function SpaceBarDestinationsExample(props: {
-  readonly unread?: number;
+  readonly unread?: number | undefined;
   onNavigate: (href: unknown) => void;
 }): JSX.Element {
   return (

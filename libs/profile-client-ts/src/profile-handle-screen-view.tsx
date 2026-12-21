@@ -1,7 +1,9 @@
 import { useModeration } from '@libs/moderation-client-ts/moderation-context';
 import {
+  USERNAME_CHANGE_COOLDOWN_MS,
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
+  validateUsername,
 } from '@libs/profile-shared-ts/username';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
@@ -34,31 +36,47 @@ export type ProfileHandleScreenViewProps = {
   readonly onCancel: () => void;
 };
 
-function useUsernameHints(props: ProfileHandleScreenViewProps) {
+const COOLDOWN_HOURS = USERNAME_CHANGE_COOLDOWN_MS / (60 * 60 * 1000);
+
+const DRAFT_REFUSAL_CODES = {
+  too_long: 'USERNAME_TOO_LONG',
+  invalid_format: 'USERNAME_INVALID_FORMAT',
+} as const;
+
+function useDraftRefusal(props: ProfileHandleScreenViewProps) {
   const { t } = useLingui();
   const moderation = useModeration();
   const errorText = useUsernameErrorText();
+  return createMemo(() => {
+    const problem = validateUsername(props.value.toLowerCase(), moderation());
+    if (problem === 'too_long' || problem === 'invalid_format')
+      return errorText({ code: DRAFT_REFUSAL_CODES[problem] });
+    if (problem !== 'blocked') return undefined;
+    const alias = props.standInName;
+    return alias === null
+      ? t`That username is not allowed`
+      : t`That username is not allowed. Other people see you as ${alias} until you choose a new username`;
+  });
+}
+
+function useUsernameHints(props: ProfileHandleScreenViewProps) {
+  const { t } = useLingui();
+  const errorText = useUsernameErrorText();
+  const draftRefusal = useDraftRefusal(props);
   const helperText = createMemo(() => {
     const alias = props.standInName;
     if (alias === null) return undefined;
     return t`Other people see you as ${alias} until you choose a new username`;
   });
   const error = createMemo(() => {
-    if (
-      moderation().checkWrite('username', props.value.trim().toLowerCase())
-        .allowed
-    ) {
-      const refusal =
-        props.saveError ??
-        (props.usernameChange?.status === 'rejected'
-          ? props.usernameChange
-          : null);
-      return refusal ? errorText(refusal) : undefined;
-    }
-    const alias = props.standInName;
-    return alias === null
-      ? t`That username is not allowed`
-      : t`That username is not allowed. Other people see you as ${alias} until you choose a new username`;
+    const refused = draftRefusal();
+    if (refused !== undefined) return refused;
+    const refusal =
+      props.saveError ??
+      (props.usernameChange?.status === 'rejected'
+        ? props.usernameChange
+        : null);
+    return refusal ? errorText(refusal) : undefined;
   });
   return { error, helperText };
 }
@@ -100,6 +118,12 @@ function UsernameCard(props: UsernameCardProps): JSX.Element {
             underscores (_). Saved in lowercase.
           </Trans>
         </Narrative>
+        <Narrative purpose="annotation" testId="profile-username-change-limit">
+          <Trans>
+            You can change your username once every {COOLDOWN_HOURS} hours. Your
+            friends and your profile link stay the same.
+          </Trans>
+        </Narrative>
       </Section>
       <UsernameChangeFeedbackView change={props.usernameChange} />
     </Task>
@@ -107,8 +131,10 @@ function UsernameCard(props: UsernameCardProps): JSX.Element {
 }
 
 /**
- * `/profile/handle`, presentational: the username field with its rules,
- * as-you-type moderation, Save / Cancel and the last change's outcome.
+ * `/profile/handle`, presentational: the username field with its rules and
+ * how often it can change stated before any error, as-you-type refusals for
+ * characters, length and names that are not allowed, Save / Cancel and the
+ * last change's outcome.
  * `ProfileHandleScreen` wires the draft and the save mutation.
  */
 export function ProfileHandleScreenView(

@@ -144,3 +144,45 @@ export const NarrowActions: StoryObj = {
     );
   },
 };
+
+/**
+ * Two compact decisions beside a name in a phone row. Pressing one starts
+ * its work: the spinner lies over the button's own face, so neither button
+ * grows and the row never reflows. A busy label wider than the button is
+ * still its accessible name.
+ */
+export const CompactDecisionsBusy: StoryObj = {
+  parameters: { layout: 'padded' },
+  render: () => {
+    const [accepting, setAccepting] = createSignal(false);
+    return (
+      <div class="box flex-row items-center gap-2 w-80 max-w-full">
+        <span class="text textBody flex-1 min-w-0 truncate">maria_k</span>
+        <Button
+          title="Accept"
+          size="sm"
+          loadingLabel="Accepting…"
+          loading={accepting()}
+          onClick={() => setAccepting(true)}
+        />
+        <Button
+          title="Decline"
+          size="sm"
+          intent="neutral"
+          variant="outline"
+          loadingLabel="Declining…"
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const accept = canvas.getByRole('button', { name: 'Accept' });
+    const width = accept.getBoundingClientRect().width;
+    await userEvent.click(accept);
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Accepting…' })).toBe(accept)
+    );
+    await expect(accept.getBoundingClientRect().width).toBe(width);
+  },
+};

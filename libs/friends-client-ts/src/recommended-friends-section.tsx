@@ -50,7 +50,11 @@ function useReasonLabel(): (reason: FriendRecommendationReason) => string {
   };
 }
 
-/** One suggested person: their own avatar, name, why, and Add friend. */
+/**
+ * One suggested person: their own avatar, name, the strongest reason they
+ * were suggested (one, so it reads whole beside Add friend on a phone), and
+ * Add friend.
+ */
 export function RecommendedFriendCard(props: {
   readonly person: RecommendedFriend;
   readonly sent: boolean;
@@ -63,7 +67,7 @@ export function RecommendedFriendCard(props: {
   const name = () =>
     usernameLabel(moderation(), props.person.username, props.person.userId);
   const why = (): string =>
-    props.person.reasons.map(label).filter(Boolean).join(' · ');
+    props.person.reasons.map(label).find((reason) => reason !== '') ?? '';
   return (
     <Entry
       behavior="perform"
@@ -104,7 +108,7 @@ export function RecommendedFriendCard(props: {
 
 /**
  * "People you may know" on the person's own Friends tab, presentational:
- * one row per suggestion with why it was suggested and Add friend (Request
+ * one row per suggestion with its strongest reason and Add friend (Request
  * sent once sent). Nothing while there is nobody to suggest.
  */
 export function RecommendedFriendsView(props: {

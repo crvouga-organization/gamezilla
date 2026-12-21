@@ -35,7 +35,7 @@ test('in the app bar the trigger is the face alone, named as the account menu', 
   );
 });
 
-test('the account menu mutes and unmutes sound effects in place', () => {
+test('the account menu mutes and unmutes sound in place', () => {
   const navigate = mock();
   renderChrome(() => (
     <AppHeaderGlobalMenuView
@@ -45,16 +45,50 @@ test('the account menu mutes and unmutes sound effects in place', () => {
     />
   ));
   const trigger = screen.getByRole('button', { name: 'Account menu' });
-  for (const action of ['Mute sound effects', 'Unmute sound effects']) {
+  for (const action of ['Mute sound', 'Unmute sound']) {
     fireEvent.click(trigger);
     fireEvent.click(screen.getByRole('menuitem', { name: action }));
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
   }
   fireEvent.click(trigger);
-  expect(
-    screen.getByRole('menuitem', { name: 'Mute sound effects' })
-  ).toBeTruthy();
+  expect(screen.getByRole('menuitem', { name: 'Mute sound' })).toBeTruthy();
   expect(navigate).not.toHaveBeenCalled();
+});
+
+test('a guest is told so and offered Sign in where an account has Account', () => {
+  const navigate = mock();
+  renderChrome(() => (
+    <AppHeaderGlobalMenuView
+      identity={{ usernameLabel: '@QuietOtter482', email: null, avatar: null }}
+      connectivity="online"
+      onNavigate={navigate}
+    />
+  ));
+  fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+  expect(screen.getByText('Guest on this device')).toBeTruthy();
+  expect(screen.queryByRole('menuitem', { name: 'Account' })).toBeNull();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Sign in' }));
+  expect(navigate).toHaveBeenCalledWith('/more/account');
+});
+
+test('a signed-in account opens Account from its menu', () => {
+  const navigate = mock();
+  renderChrome(() => (
+    <AppHeaderGlobalMenuView
+      identity={{
+        usernameLabel: '@avery',
+        email: 'avery@example.test',
+        avatar: null,
+      }}
+      connectivity="online"
+      onNavigate={navigate}
+    />
+  ));
+  fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+  expect(screen.queryByText('Guest on this device')).toBeNull();
+  expect(screen.queryByRole('menuitem', { name: 'Sign in' })).toBeNull();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Account' }));
+  expect(navigate).toHaveBeenCalledWith('/more/account');
 });
 
 function mountGlobalMenu(): void {

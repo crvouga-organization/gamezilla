@@ -3,13 +3,17 @@ import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { coordsToMicros } from '@libs/profile-shared-ts/social-types';
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import {
   type ProfileDetailsDraft,
   ProfileDetailsScreenView,
 } from './profile-details-screen-view';
-import { useOwnProfileDetails } from './use-social-profile';
+import {
+  useOwnPrivacySettings,
+  useOwnProfileDetails,
+} from './use-social-profile';
 
 const EMPTY_DRAFT: ProfileDetailsDraft = {
   city: '',
@@ -124,11 +128,15 @@ export function ProfileDetailsEditor(props: {
   readonly geolocation: GeolocationPort | undefined;
 }): JSX.Element {
   const state = useProfileDetailsDraft(() => props.geolocation);
+  const router = useRouter();
+  const { settings } = useOwnPrivacySettings();
   return (
     <ProfileDetailsScreenView
       draft={state.draft()}
       geolocationSupported={props.geolocation !== undefined}
       loading={state.isLoading()}
+      privacy={settings()}
+      onOpenPrivacy={() => router.push('/profile/social-privacy')}
       onPatch={state.patch}
       onCaptureLocation={state.capture}
       onSave={state.save}

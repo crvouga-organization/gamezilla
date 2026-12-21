@@ -38,7 +38,9 @@ test.each([390, 1440])(
       ),
       { width, height: 844 }
     );
-    const button = screen.getByRole('button', { name: '99+ Notifications' });
+    const button = screen.getByRole('button', {
+      name: '99+ Notifications, unread',
+    });
     expect(button.textContent).toContain('99+');
     expect(screen.getByTestId('tab-notifications-space-bar')).toBe(button);
   }

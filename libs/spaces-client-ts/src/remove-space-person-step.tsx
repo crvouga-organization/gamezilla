@@ -39,12 +39,14 @@ export function RemoveSpacePersonStep(
           <Trans>{props.name} removed</Trans>
         </Phrase>
       }
-      successBody={
+      successBody={<Trans>They can rejoin with the link.</Trans>}
+      errorTitle={<Trans>Couldn't remove person</Trans>}
+      errorBody={
         <Trans>
-          The space stays open. They can join again through its link.
+          {props.name} is still in the space. Check your connection and try
+          again.
         </Trans>
       }
-      errorTitle={<Trans>Couldn't remove person</Trans>}
       submitDataSet={{ testid: Handles.spaceRemoveConfirm }}
       dismissDataSet={{ testid: Handles.spaceMutationDismiss }}
       onClose={props.onClose}

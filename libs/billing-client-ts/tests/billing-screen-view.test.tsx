@@ -32,14 +32,24 @@ const NO_ACTIONS: BillingActions = {
   checkAgain: () => undefined,
 };
 
+const STILL_ROUTER: AppRouter = {
+  push: () => undefined,
+  replace: () => undefined,
+  back: () => undefined,
+  canGoBack: () => false,
+};
+
 function renderView(view: BillingView, actions: BillingActions = NO_ACTIONS) {
   const harness = createHarnessClock();
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
   return render(() => (
     <I18nProvider i18n={i18n}>
       <ClockProvider clock={harness.clock} timers={harness.timers}>
-        <TaskContext viewport={{ width: 1024, height: 768 }}>
-          <BillingScreenBody
+        <TaskContext
+          viewport={{ width: 1024, height: 768 }}
+          destination={STILL_ROUTER}
+        >
+          <BillingScreenView
             view={view}
             offer={PLUS_MEMBERSHIP_OFFER}
             locale="en-US"
@@ -151,13 +161,6 @@ describe('billing screen: actions', () => {
     cleanup();
   });
 });
-
-const STILL_ROUTER: AppRouter = {
-  push: () => undefined,
-  replace: () => undefined,
-  back: () => undefined,
-  canGoBack: () => false,
-};
 
 describe('billing screen layout', () => {
   test('the whole body scrolls, so a short phone never clips the plans', () => {

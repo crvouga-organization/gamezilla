@@ -14,6 +14,7 @@ const meta = {
     perfEnabled: false,
     onNavigate: fn(),
     onCheckAgain: fn(),
+    onWorkOnline: fn(),
   },
 } satisfies Meta<typeof ConnectionScreenView>;
 export default meta;
@@ -25,7 +26,7 @@ export const Connected: Story = {};
 /** Reachability is being probed; the dot is pending. */
 export const Checking: Story = { args: { cause: 'checking' } };
 
-/** The person chose Work offline; "Check again" is disabled until they stop. */
+/** The person chose Work offline: the way back, "Work online", replaces "Check again". */
 export const WorkingOffline: Story = { args: { cause: 'workingOffline' } };
 
 /** The device has no network: check Wi-Fi or mobile data. */
@@ -47,6 +48,17 @@ export const CheckAgain: Story = {
     const target = await canvas.findByRole('button', { name: 'Check again' });
     await userEvent.click(target);
     await expect(args.onCheckAgain).toHaveBeenCalledOnce();
+  },
+};
+
+/** "Work online" ends the choice to work offline from where it is explained. */
+export const WorkOnline: Story = {
+  args: { cause: 'workingOffline' },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const target = await canvas.findByRole('button', { name: 'Work online' });
+    await userEvent.click(target);
+    await expect(args.onWorkOnline).toHaveBeenCalledOnce();
   },
 };
 

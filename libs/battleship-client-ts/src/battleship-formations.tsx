@@ -14,7 +14,7 @@ import { createKvState } from '@pkgs/kv-root-client-ts/solid';
 import { jsonKvCodec, kvKeyword } from '@pkgs/kv-root-shared-ts/kv-state-codec';
 import type { GameSetupBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { createMemo, createSignal } from 'solid-js';
+import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import { encodeDraft, parseDraft, placeInDraft } from './battleship-draft';
 
 type FormationProps = Pick<
@@ -63,6 +63,32 @@ export function reflectFleet(
   return encodeDraft(result);
 }
 
+const UNDO_DEPTH = 50;
+
+function useUndo(props: FormationProps) {
+  const [earlier, setEarlier] = createSignal<readonly string[]>([]);
+  let restoring: string | null = null;
+  createEffect(
+    () => props.setup,
+    (now, before) => {
+      if (before === undefined || before === now) return;
+      const restored = now === restoring;
+      restoring = null;
+      if (!restored) setEarlier((past) => [...past, before].slice(-UNDO_DEPTH));
+    }
+  );
+  return {
+    available: () => !props.locked && earlier().length > 0,
+    undo: () => {
+      const last = earlier().at(-1);
+      if (props.locked || last === undefined) return;
+      restoring = last;
+      setEarlier((past) => past.slice(0, -1));
+      props.onChange(last);
+    },
+  };
+}
+
 function useFormation(props: FormationProps) {
   const [favorite, save] = createKvState<string>({
     key: kvKeyword('ui.prefs/battleship-formation'),
@@ -74,16 +100,13 @@ function useFormation(props: FormationProps) {
   });
   const current = createMemo(() => acceptFleet(props.setup, props.position));
   const saved = createMemo(() => acceptFleet(favorite(), props.position));
-  const [previous, setPrevious] = createSignal<string | null>(null);
   function change(next: string | null) {
     if (props.locked || next === null || next === props.setup) return;
-    setPrevious(props.setup);
     props.onChange(next);
   }
   return {
     current,
     saved,
-    previous,
     change,
     save: () => {
       const fleet = current();
@@ -111,61 +134,89 @@ function usePreset(
     preset,
     label: () =>
       setupBoard(props.position) === CLASSIC
-        ? t`Preset · ${names()[index()]}`
-        : t`Formation ${index() + 1}`,
+        ? t`${names()[index()]} fleet`
+        : t`Layout ${index() + 1}`,
   };
 }
-export function FormationTools(props: FormationProps) {
-  const tools = useFormation(props);
-  const { label, preset } = usePreset(props, tools.change);
-  const empty = () => !props.setup;
+
+function SavedFleetTools(props: { tools: ReturnType<typeof useFormation> }) {
+  const unchanged = () =>
+    props.tools.current() !== null &&
+    props.tools.current() === props.tools.saved();
   return (
     <>
-      <Action purpose="alternative" label={label()} run={preset} />
       <Action
         purpose="alternative"
-        label={t`Mirror`}
-        disabled={empty()}
-        run={() =>
-          tools.change(reflectFleet(props.setup, 'horizontal', props.position))
-        }
-      />
-      <Action
-        purpose="alternative"
-        label={t`Flip`}
-        disabled={empty()}
-        run={() =>
-          tools.change(reflectFleet(props.setup, 'vertical', props.position))
-        }
-      />
-      <Action
-        purpose="alternative"
-        label={
-          tools.current() && tools.current() === tools.saved()
-            ? t`Saved`
-            : t`Save fleet`
-        }
-        disabled={!tools.current() || tools.current() === tools.saved()}
-        run={tools.save}
+        label={unchanged() ? t`Saved` : t`Save fleet`}
+        disabled={!props.tools.current() || unchanged()}
+        run={props.tools.save}
       />
       <Action
         purpose="alternative"
         label={t`Load fleet`}
-        disabled={!tools.saved() || tools.current() === tools.saved()}
-        run={() => tools.change(tools.saved())}
+        disabled={!props.tools.saved() || unchanged()}
+        run={() => props.tools.change(props.tools.saved())}
+      />
+    </>
+  );
+}
+
+/**
+ * The tools for a whole fleet. The ones a mistake needs come first: take
+ * back the last change, or clear the board. Ready-made layouts, turning a
+ * layout over and keeping a favourite are a press away under More tools.
+ */
+export function FormationTools(props: FormationProps) {
+  const tools = useFormation(props);
+  const history = useUndo(props);
+  const { label, preset } = usePreset(props, tools.change);
+  const [more, setMore] = createSignal(false);
+  const empty = () => !props.setup;
+  return (
+    <>
+      <Action
+        purpose="alternative"
+        task="undo"
+        label={t`Undo`}
+        disabled={!history.available()}
+        run={history.undo}
       />
       <Action
         purpose="alternative"
+        task="clear"
         label={t`Clear fleet`}
         disabled={empty()}
         run={() => tools.change('')}
       />
       <Action
-        purpose="alternative"
-        label={t`Undo layout`}
-        disabled={tools.previous() === null}
-        run={() => tools.change(tools.previous())}
+        purpose="support"
+        task="more"
+        label={more() ? t`Fewer tools` : t`More tools`}
+        expanded={more()}
+        run={() => setMore(!more())}
       />
+      <Show when={more()}>
+        <Action purpose="alternative" label={label()} run={preset} />
+        <Action
+          purpose="alternative"
+          label={t`Mirror sideways`}
+          disabled={empty()}
+          run={() =>
+            tools.change(
+              reflectFleet(props.setup, 'horizontal', props.position)
+            )
+          }
+        />
+        <Action
+          purpose="alternative"
+          label={t`Flip upside down`}
+          disabled={empty()}
+          run={() =>
+            tools.change(reflectFleet(props.setup, 'vertical', props.position))
+          }
+        />
+        <SavedFleetTools tools={tools} />
+      </Show>
     </>
   );
 }

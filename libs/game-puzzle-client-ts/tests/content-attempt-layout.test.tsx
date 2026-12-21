@@ -403,7 +403,7 @@ test('a position that cannot be opened points at Progress for another one', () =
   mount(390, 'attempt', { unopenable: true });
   expect(screen.queryByTestId('player')).toBeNull();
   expect(
-    screen.getByText(/Choose another kept continuation under Progress/)
+    screen.getByText(/Open Progress to choose another saved position/)
   ).toBeDefined();
   cleanup();
   mount(390, 'attempt', { unopenable: true, unreadable: true });
@@ -428,7 +428,7 @@ for (const width of [390, 1440]) {
       '3 of 4'
     );
     const line = screen.getByTestId('puzzle-attempt-status-figures');
-    expect(line.textContent).toBe('Moves 12 · Pushes 3');
+    expect(line.textContent).toBe('12 moves, 3 pushes');
     const player = screen.getByTestId('player');
     expect(follows(line, player)).toBe(true);
     expect(follows(player, screen.getByTestId('controls'))).toBe(true);

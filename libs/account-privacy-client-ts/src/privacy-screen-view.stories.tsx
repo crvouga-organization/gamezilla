@@ -86,13 +86,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No export yet: what deletion means, the export request and Delete. */
+/** No export yet: the export request, Delete, then what deletion changes in three short groups. */
 export const NoExport: Story = {};
 
 /** The privacy row is still being read; the export area waits. */
 export const Loading: Story = { args: { status: 'loading', row: null } };
 
-/** An export was asked for: it is being prepared, with its ready-by time. */
+/** An export was asked for: it is being prepared, with its ready-by time; asking again steps back. */
 export const Preparing: Story = {
   args: { row: PREPARING, exportPhase: 'preparing' },
 };
@@ -121,11 +121,11 @@ export const RequestingExport: Story = {
   },
 };
 
-/** The request failed: the button says why, and asking again is one press. */
+/** The request failed: a toast says so, and asking again is one press. */
 export const ExportRequestFailed: Story = {
   args: {
     onRequestExport: fn(async () => {
-      throw new Error("Couldn't reach the server. Try again in a moment.");
+      throw new Error('fetch failed: 503');
     }),
   },
   play: async ({ canvasElement }) => {
@@ -133,7 +133,7 @@ export const ExportRequestFailed: Story = {
     await userEvent.click(await canvas.findByTestId('privacy-export-request'));
     await expect(
       await within(canvasElement.ownerDocument.body).findByText(
-        "Couldn't reach the server. Try again in a moment."
+        "Couldn't request the export"
       )
     ).toBeVisible();
   },
@@ -148,7 +148,7 @@ export const ReadyAwaitingDownload: Story = {
   },
 };
 
-/** The export is ready: both downloads, and asking again is confirm-first. */
+/** The export is ready: both downloads lead, each says what the file is and the day they stop; asking again is confirm-first. */
 export const ReadyToDownload: Story = {
   args: {
     row: READY,
@@ -241,16 +241,14 @@ export const DeletionFailed: Story = {
   args: {
     deletionConfirming: true,
     onConfirmDelete: fn(async () => {
-      throw new Error(
-        "Couldn't reach the server. Your account was not deleted."
-      );
+      throw new Error('500 upstream unavailable');
     }),
   },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(await body.findByTestId('privacy-delete-confirm'));
     await expect(await body.findByRole('alert')).toHaveTextContent(
-      "Couldn't reach the server. Your account was not deleted."
+      'Nothing was deleted. Check your connection and try again.'
     );
   },
 };

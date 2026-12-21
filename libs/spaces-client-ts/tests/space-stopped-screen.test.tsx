@@ -135,8 +135,21 @@ test('the stopped screen shows the game it was on and its activity, newest first
   expect(screen.getByTestId(Handles.spaceStoppedBack)).toBeDefined();
 });
 
+test('activity kept on this device is offered by name beside the way back', () => {
+  mount(createSpaceFeed()(LOG), null);
+  fireEvent.click(screen.getByRole('button', { name: 'See activity' }));
+  flush();
+  expect(screen.getByRole('dialog', { name: 'Space activity' })).toBeDefined();
+  expect(
+    screen
+      .getByTestId(Handles.spaceActivityList)
+      .querySelectorAll('[data-component="TimelineEntry"]')
+  ).toHaveLength(3);
+});
+
 test('with nothing kept on this device the stopped screen is just the notice', () => {
   mount([], null);
+  expect(screen.queryByRole('button', { name: 'See activity' })).toBeNull();
   expect(screen.queryByTestId(Handles.spaceStoppedLastGame)).toBeNull();
   expect(screen.queryByTestId(Handles.spaceActivityList)).toBeNull();
   expect(screen.getByTestId(Handles.spaceStoppedBack)).toBeDefined();

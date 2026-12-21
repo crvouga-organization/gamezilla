@@ -153,12 +153,15 @@ test('bounded comments expose the limit and incident reports expand with their c
   expect(responsePlan.report.rows).toBeGreaterThan(responsePlan.comment.rows);
 });
 
-test('a prerequisite remains in flow only on a phone', () => {
+test('a prerequisite remains in flow only on a phone; a page condition joins the flow on a wide layout and floats above the compact footer', () => {
   for (const point of ['mobile', 'desktop', 'tablet', undefined] as const) {
     expect(alertPolicy('prerequisite', 'condition', point).inline).toBe(
       point === 'mobile'
     );
-    expect(alertPolicy('page', 'condition', point).inline).toBe(false);
+    expect(alertPolicy('page', 'condition', point).inline).toBe(
+      point === 'desktop' || point === undefined
+    );
+    expect(alertPolicy('page', 'event', point).inline).toBe(false);
   }
 });
 

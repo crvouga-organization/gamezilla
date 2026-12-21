@@ -12,6 +12,7 @@ import {
   useOutcome,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
 
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import { createSignal } from 'solid-js';
 
@@ -44,7 +45,7 @@ function usePackChange(props: PackEditProps) {
     operation: async (_context, edit: PackEdit) => {
       await props.writer.save();
       if (props.writer.dirty())
-        throw new Error(t`Save the current changes before changing the pack.`);
+        throw explained(t`Save the current changes before changing the pack.`);
       const draftId = createId();
       const result = await mutations.mutate(editPuzzlePackMutation, {
         documentId: props.documentId,
@@ -53,7 +54,7 @@ function usePackChange(props: PackEditProps) {
         edit,
       });
       if (!result.ok)
-        throw new Error(
+        throw explained(
           result.failures[0]?.message ??
             t`The pack change was not saved. Try again.`
         );
@@ -72,7 +73,7 @@ function usePackCreate(props: PackEditProps, setCreated: (id: string) => void) {
       await props.writer.save();
       const definition = game.client.authoring?.initialDefinition();
       if (props.writer.dirty() || definition === undefined)
-        throw new Error(
+        throw explained(
           t`Save the pack and choose a game with a puzzle editor.`
         );
       const puzzleId = createId();
@@ -94,7 +95,7 @@ function usePackCreate(props: PackEditProps, setCreated: (id: string) => void) {
         }
       );
       if (!result.ok)
-        throw new Error(
+        throw explained(
           result.failures[0]?.message ??
             t`The new puzzle could not be kept in this pack. Try again.`
         );

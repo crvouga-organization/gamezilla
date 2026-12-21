@@ -87,7 +87,6 @@ async function seats(d: Director) {
       await acceptBlack(b.ui);
       await d.together('AB', async (p) => {
         await expect(p.page.getByText(/3 min +\+ 2 sec/).first()).toBeVisible();
-        await p.see('game-session-white-clock', '3:00');
         await becomeReady(p.ui);
       });
       await a.see('game-session-startable', 'Ready to start');

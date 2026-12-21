@@ -67,6 +67,7 @@ export function SessionStory(input: {
       >
         <SpaceHomeScreenView
           games={LAUNCHER_GAMES}
+          offline={!args.online}
           can={viewpoint().can}
           onSelectGame={() => undefined}
         />

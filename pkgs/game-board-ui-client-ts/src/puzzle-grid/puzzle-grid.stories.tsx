@@ -34,3 +34,21 @@ export const Finished: Story = {
     tiles: sequenceTiles(12, 12),
   },
 };
+
+/** Part way through: the next tile filled, two started ones outlined with "Started", and the pack's final puzzle tagged "Final". */
+export const Started: Story = {
+  parameters: { layout: 'padded' },
+  args: {
+    label: 'Puzzles in Warehouse basics',
+    tiles: sequenceTiles(8, 2, () => undefined, [5, 8]),
+  },
+};
+
+/** Nothing started past the next one: the final puzzle carries its "Final" tag. */
+export const FinalPuzzle: Story = {
+  parameters: { layout: 'padded' },
+  args: {
+    label: 'Puzzles in Warehouse basics',
+    tiles: sequenceTiles(6, 1),
+  },
+};

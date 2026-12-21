@@ -73,6 +73,11 @@ test('a failed check offers the details and the board, where it is fixed', () =>
   );
   const finding = screen.getByTestId('content-validation-finding');
   expect(finding.textContent).toContain('The target must be a number');
+  expect(
+    finding.compareDocumentPosition(
+      screen.getByTestId('content-publication-steps')
+    ) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
   fireEvent.click(screen.getByTestId('content-fix-details'));
   fireEvent.click(screen.getByTestId('content-fix-board'));
   expect(fixed).toEqual(['details', 'board']);

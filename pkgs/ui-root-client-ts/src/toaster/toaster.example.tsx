@@ -28,6 +28,18 @@ export default function ToasterExample(): JSX.Element {
           }
         />
         <Button
+          title="Failure with a reason"
+          intent="neutral"
+          variant="outline"
+          onClick={() =>
+            toast.error("Couldn't start the playtest", {
+              reason:
+                'Complete the required details and start the playtest again.',
+              retry: { onClick: () => undefined },
+            })
+          }
+        />
+        <Button
           title="Info"
           intent="neutral"
           variant="outline"

@@ -7,6 +7,7 @@ import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { createMemo, createSignal } from 'solid-js';
 import { privacyDenial } from './privacy-denial';
 
@@ -33,7 +34,7 @@ export function useAccountDeletion() {
   const refuse = (decision: Decision): never => {
     setDenial(decision);
     setConfirming(false);
-    throw new Error(
+    throw explained(
       t`Account deletion was not confirmed. Nothing was deleted.`
     );
   };
@@ -59,7 +60,7 @@ export function useAccountDeletion() {
         const failure = result.failures[0];
         const refused = privacyDenial(failure, PERMISSION.profileDeleteAccount);
         if (refused !== null) refuse(refused);
-        throw new Error(
+        throw explained(
           failure?.code === 'account_deleted'
             ? t`This account was already deleted. Sign in again to start a new account.`
             : t`Account deletion did not go through. Nothing was deleted. Try again.`

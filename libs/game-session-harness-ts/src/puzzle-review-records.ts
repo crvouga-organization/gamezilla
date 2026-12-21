@@ -6,7 +6,12 @@ import {
   moveChipText,
   readPuzzleHighlightedMove,
 } from './puzzle-screen-observations';
-import { POLL_MS, stripProbe, WAIT_MS } from './puzzle-screen-shared';
+import {
+  POLL_MS,
+  reachPuzzleCommand,
+  stripProbe,
+  WAIT_MS,
+} from './puzzle-screen-shared';
 import { openPuzzleStatsPlace, readListedRows } from './puzzle-stats-records';
 
 export type PuzzleReviewProbe = {
@@ -93,9 +98,11 @@ export const useReviewControl = scenarioAction({
   name: 'useReviewControl',
   act: async (s, actorId: string, control: ReviewControl) => {
     const ui = await actorUi(s, actorId);
-    await ui.get(Handles.chessPuzzleMoveNav(control)).tap({
-      timeoutMs: WAIT_MS,
-    });
+    const target = await reachPuzzleCommand(
+      ui,
+      Handles.chessPuzzleMoveNav(control)
+    );
+    await target.tap({ timeoutMs: WAIT_MS });
     await s.session.waitForIdle();
   },
 });

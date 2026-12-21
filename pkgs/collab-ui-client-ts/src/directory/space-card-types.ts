@@ -46,19 +46,22 @@ export type SpaceCardDetailsData = {
   readonly canRename?: boolean | undefined;
 };
 
+export const SpaceCardTestIds = {
+  game: (spaceId: string) => `space-lobby-game-${spaceId}`,
+  startedAt: (spaceId: string) => `space-lobby-started-at-${spaceId}`,
+  menu: (spaceId: string) => `space-lobby-menu-${spaceId}`,
+  stop: (spaceId: string) => `space-lobby-stop-${spaceId}`,
+  leave: (spaceId: string) => `space-lobby-leave-${spaceId}`,
+  rename: (spaceId: string) => `space-lobby-rename-${spaceId}`,
+  copyLink: (spaceId: string) => `space-lobby-copy-link-${spaceId}`,
+} as const;
+
 export function nonEmptyCardFact(
   value: string | null | undefined
 ): string | null {
   if (value === undefined || value === null) return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
-}
-
-export function hasSpaceCardFacts(space: SpaceCardDetailsData): boolean {
-  return (
-    nonEmptyCardFact(space.gameTitle) !== null ||
-    nonEmptyCardFact(space.startedAt) !== null
-  );
 }
 
 export type SpaceAccess = 'open' | 'join';

@@ -125,7 +125,7 @@ async function inlineCommandsPreventDoubleSubmission() {
   expect(button.textContent).toContain('Join round');
   const toast = screen.getByTestId('toast');
   expect(toast.getAttribute('data-tone')).toBe('error');
-  expect(toast.textContent).toContain("Couldn't do that");
+  expect(toast.textContent).toContain("Couldn't take the seat.");
   clock.advance(5000);
   expect(screen.queryByTestId('toast')).not.toBeNull();
   fireEvent.click(screen.getByTestId('toast-retry'));

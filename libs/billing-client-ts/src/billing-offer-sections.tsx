@@ -58,10 +58,45 @@ function PriceTerms(props: {
   );
 }
 
+function PriceMark(props: {
+  readonly price: PriceSummary;
+  readonly held: boolean;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.held}
+      fallback={
+        <Show when={props.price.savingsPercent}>
+          {(percent) => (
+            <Status
+              meaning="success"
+              label={
+                <Phrase purpose="citation" testId={Handles.billingPriceSaving}>
+                  <Trans>Save {percent()}%</Trans>
+                </Phrase>
+              }
+            />
+          )}
+        </Show>
+      }
+    >
+      <Status
+        meaning="current"
+        label={
+          <Phrase purpose="citation">
+            <Trans>Your plan</Trans>
+          </Phrase>
+        }
+      />
+    </Show>
+  );
+}
+
 function PriceRow(props: {
   readonly price: PriceSummary;
   readonly locale: string;
   readonly current: boolean;
+  readonly held: boolean;
   readonly displayPriceOverride?: string | undefined;
 }): JSX.Element {
   const amount = (): string =>
@@ -86,21 +121,7 @@ function PriceRow(props: {
       }
       control={
         <Section purpose="item">
-          <Show when={props.price.savingsPercent}>
-            {(percent) => (
-              <Status
-                meaning="success"
-                label={
-                  <Phrase
-                    purpose="citation"
-                    testId={Handles.billingPriceSaving}
-                  >
-                    <Trans>Save {percent()}%</Trans>
-                  </Phrase>
-                }
-              />
-            )}
-          </Show>
+          <PriceMark price={props.price} held={props.held} />
           <Phrase purpose="price" testId={Handles.billingPriceAmount}>
             {amount()}
           </Phrase>
@@ -113,23 +134,44 @@ function PriceRow(props: {
   );
 }
 
+function PricingNote(props: {
+  readonly trialDays: number;
+  readonly member: boolean;
+}): JSX.Element {
+  return (
+    <Switch>
+      <Match when={props.member}>
+        <Trans>
+          Switch between monthly and yearly or cancel anytime from Manage
+          subscription.
+        </Trans>
+      </Match>
+      <Match when={props.trialDays > 0}>
+        <Trans>
+          Every plan starts with a {props.trialDays}-day free trial. Switch
+          between monthly and yearly or cancel anytime.
+        </Trans>
+      </Match>
+    </Switch>
+  );
+}
+
 export function BillingPricing(props: {
   readonly prices: readonly PriceSummary[];
   readonly locale: string;
   readonly currentPriceKey: string | null;
   readonly trialDays: number;
+  /** A live membership: its plan is named and the trial is not offered again. */
+  readonly member: boolean;
   readonly storePrices?: Readonly<Record<string, string>> | undefined;
 }): JSX.Element {
   return (
     <Collection
       scope="topic"
-      title={<Trans>Pricing</Trans>}
+      title={<Trans>Plans</Trans>}
       note={
-        props.trialDays > 0 ? (
-          <Trans>
-            Every plan starts with a {props.trialDays}-day free trial. Switch
-            between monthly and yearly or cancel anytime.
-          </Trans>
+        props.member || props.trialDays > 0 ? (
+          <PricingNote trialDays={props.trialDays} member={props.member} />
         ) : undefined
       }
       dataSet={{ testid: Handles.billingPricing }}
@@ -140,6 +182,7 @@ export function BillingPricing(props: {
             price={price}
             locale={props.locale}
             current={price.key === props.currentPriceKey}
+            held={props.member && price.key === props.currentPriceKey}
             displayPriceOverride={props.storePrices?.[price.key]}
           />
         )}

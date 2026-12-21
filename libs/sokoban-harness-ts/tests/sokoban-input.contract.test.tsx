@@ -404,12 +404,12 @@ test('the player shows no counts, hints or solved text, only the board', () => {
   const { view, board } = player();
   const words = (): string => view.container.textContent ?? '';
   expect(words()).not.toMatch(
-    /Moves \d|Pushes \d|Swipe, tap|arrow keys, W A S D|Solved:|Saving your move/
+    /\d moves?|\d push|Swipe, tap|arrow keys, W A S D|Solved:|Saving your move/
   );
   fireEvent.keyDown(board, { key: 'ArrowRight' });
   fireEvent.keyDown(board, { key: 'ArrowRight' });
   expect(words()).not.toMatch(
-    /Moves \d|Pushes \d|Swipe, tap|arrow keys, W A S D|Solved:|Saving your move/
+    /\d moves?|\d push|Swipe, tap|arrow keys, W A S D|Solved:|Saving your move/
   );
   expect(view.queryByRole('button', { name: 'More puzzles' })).toBeNull();
 });

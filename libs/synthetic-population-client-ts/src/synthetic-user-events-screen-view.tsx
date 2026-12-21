@@ -24,6 +24,8 @@ export type SyntheticUserEventsScreenViewProps = {
   readonly user: SyntheticUserName | undefined;
   /** The events last read; kept in view while the next read runs. */
   readonly events: readonly SyntheticPopulationEventView[] | undefined;
+  /** The read returned as many events as it may: older ones exist unseen. */
+  readonly capped?: boolean | undefined;
   readonly loading: boolean;
   readonly failed: boolean;
   readonly onRefresh: () => void;
@@ -44,6 +46,8 @@ function EventsScreen(props: {
     >
       <SyntheticPopulationEventsTable
         events={props.population.events}
+        subject="user"
+        capped={props.population.capped}
         loading={props.population.loading}
         failed={props.population.failed}
         onRetry={() => props.population.onRefresh()}
@@ -54,9 +58,11 @@ function EventsScreen(props: {
 
 /**
  * `/admin/observatory/synthetic-users/:id/events`, presentational: what one
- * Synthetic User recorded, as a searchable table newest first; a row opens
- * its context read-only. Its loading, refreshing, failed, empty and denied
- * states are distinct. `SyntheticUserEventsScreen` wires it.
+ * Synthetic User recorded, newest first and timed to the second, each with
+ * the worker it ran on. The count says whether older events exist unseen; a
+ * row opens what the event recorded. Its loading, refreshing, failed (first
+ * read, or a later one that keeps the rows and says they may be out of
+ * date), empty and denied states are distinct. `SyntheticUserEventsScreen` wires it.
  */
 export function SyntheticUserEventsScreenView(
   props: SyntheticUserEventsScreenViewProps

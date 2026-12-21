@@ -181,7 +181,7 @@ export const KingOfTheHill: Story = {
         onSelect: fn(),
       }}
     >
-      <FrameStory session={args} />
+      <FrameStory session={args} gameId="quoridor-hill" />
     </GameSetupModeContext>
   ),
   play: async ({ canvasElement }) => {

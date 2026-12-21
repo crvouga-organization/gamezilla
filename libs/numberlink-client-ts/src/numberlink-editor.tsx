@@ -1,5 +1,4 @@
 import type { PuzzleEditorProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
-import { canGenerate } from '@libs/numberlink-shared-ts/numberlink-generate';
 import type {
   EndpointPair,
   NumberlinkDefinition,
@@ -17,6 +16,7 @@ import { Confirmation } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { useCreateId, useRandom } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
+import { NumberlinkBoardOptions } from './numberlink-board-options';
 import { NumberlinkPlacementTarget } from './numberlink-placement-target';
 import { TerrainTools } from './numberlink-terrain-tools';
 import {
@@ -71,73 +71,50 @@ function PairTools(props: {
   );
 }
 
-function RemoveEndpoints(props: {
+function RemovalConfirmation(props: {
   editor: Editor;
-  disabled: boolean;
+  all: boolean;
+  close: () => void;
 }): JSX.Element {
-  const [all, setAll] = createSignal(false);
-  const close = () => {
-    setAll(false);
-    props.editor.setRemoving(null);
-  };
   return (
-    <>
-      <Action
-        scope="turn"
-        purpose="alternative"
-        task="clear"
-        label={<Trans>Clear endpoints</Trans>}
-        disabled={props.disabled || props.editor.board()?.pairs.length === 0}
-        run={() => setAll(true)}
-      />
-      <Confirmation
-        consequence="destructive"
-        visible={all() || props.editor.removing() !== null}
-        onCancel={close}
-        title={
-          all() ? (
-            <Trans>Clear every endpoint?</Trans>
-          ) : (
-            <Trans>Remove this pair?</Trans>
-          )
-        }
-        message={
-          <Trans>
-            This changes your working draft. Published editions keep their
-            endpoints.
-          </Trans>
-        }
-        confirmLabel={
-          all() ? <Trans>Clear endpoints</Trans> : <Trans>Remove pair</Trans>
-        }
-        onConfirm={() => {
-          const id = props.editor.removing();
-          if (all()) props.editor.clear();
-          else if (id !== null) props.editor.remove(id);
-          close();
-        }}
-      />
-    </>
+    <Confirmation
+      consequence="destructive"
+      visible={props.all || props.editor.removing() !== null}
+      onCancel={props.close}
+      title={
+        props.all ? (
+          <Trans>Clear every endpoint?</Trans>
+        ) : (
+          <Trans>Remove this pair?</Trans>
+        )
+      }
+      message={
+        <Trans>
+          This changes your working draft. Published editions keep their
+          endpoints.
+        </Trans>
+      }
+      confirmLabel={
+        props.all ? <Trans>Clear endpoints</Trans> : <Trans>Remove pair</Trans>
+      }
+      onConfirm={() => {
+        const id = props.editor.removing();
+        if (props.all) props.editor.clear();
+        else if (id !== null) props.editor.remove(id);
+        props.close();
+      }}
+    />
   );
 }
 
-function BoardSettings(props: {
+function BoardSize(props: {
   editor: Editor;
   board: NumberlinkDefinition;
   disabled: boolean;
 }): JSX.Element {
   const { t } = useLingui();
-  const random = useRandom();
   return (
     <>
-      <Show when={canGenerate(props.board)}>
-        <Action
-          purpose="alternative"
-          label={t`Generate random puzzle`}
-          disabled={props.disabled}
-          run={() => props.editor.generate(random)}
-        />
-      </Show>
       <Quantity
         meaning="count"
         label={t`Columns`}
@@ -246,11 +223,38 @@ function EditorCanvas(props: {
   );
 }
 
+function SelectedPair(props: {
+  editor: Editor;
+  disabled: boolean;
+}): JSX.Element {
+  return (
+    <Show when={props.editor.tools.tool() === 'pair'}>
+      <Show when={props.editor.pair()}>
+        {(pair) => (
+          <>
+            <NumberlinkPlacementTarget
+              pair={pair()}
+              endpoint={props.editor.endpoint()}
+            />
+            <PairTools
+              editor={props.editor}
+              pair={pair()}
+              disabled={props.disabled}
+            />
+          </>
+        )}
+      </Show>
+    </Show>
+  );
+}
+
 function EditorTools(props: {
   editor: Editor;
   board: NumberlinkDefinition;
   disabled: boolean;
 }): JSX.Element {
+  const random = useRandom();
+  const [clearing, setClearing] = createSignal(false);
   return (
     <>
       <TerrainTools
@@ -259,28 +263,27 @@ function EditorTools(props: {
         selectedLabel={props.editor.pair()?.label}
         disabled={props.disabled}
       />
-      <Show when={props.editor.tools.tool() === 'pair'}>
-        <Show when={props.editor.pair()}>
-          {(pair) => (
-            <>
-              <NumberlinkPlacementTarget
-                pair={pair()}
-                endpoint={props.editor.endpoint()}
-              />
-              <PairTools
-                editor={props.editor}
-                pair={pair()}
-                disabled={props.disabled}
-              />
-            </>
-          )}
-        </Show>
-      </Show>
-      <RemoveEndpoints editor={props.editor} disabled={props.disabled} />
-      <BoardSettings
+      <SelectedPair editor={props.editor} disabled={props.disabled} />
+      <BoardSize
         editor={props.editor}
         board={props.board}
         disabled={props.disabled}
+      />
+      <NumberlinkBoardOptions
+        board={props.board}
+        disabled={props.disabled}
+        chooseCells={props.editor.tools.shape}
+        chooseEdges={props.editor.tools.wrap}
+        generate={() => props.editor.generate(random)}
+        clear={() => setClearing(true)}
+      />
+      <RemovalConfirmation
+        editor={props.editor}
+        all={clearing()}
+        close={() => {
+          setClearing(false);
+          props.editor.setRemoving(null);
+        }}
       />
     </>
   );

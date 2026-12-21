@@ -17,7 +17,7 @@ test('PerformanceSettingsScreenView describes the monitor in plain user language
   ));
   expect(
     screen.getByText(
-      'Shows frame rate and responsiveness at the top of the screen. Off by default.'
+      'Shows frame rate and responsiveness at the top of the screen.'
     )
   ).toBeTruthy();
   expect(screen.queryByText(/FPS|INP|jank/)).toBeNull();

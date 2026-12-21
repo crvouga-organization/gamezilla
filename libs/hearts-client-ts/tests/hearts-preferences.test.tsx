@@ -123,13 +123,13 @@ test('turning penalty points off leaves the cards unmarked', async () => {
 
 test('deal points are shown at each seat unless turned off', async () => {
   await board({}, { position: LEADING });
-  expect(byTestId('hearts-seat-blue').textContent).toContain('Deal points 0');
+  expect(byTestId('hearts-seat-blue').textContent).toContain('This deal +0');
 });
 
 test('turning deal points off hides them from every seat', async () => {
   await board({ dealPoints: false }, { position: LEADING });
   expect(byTestId('hearts-seat-blue').textContent).toContain('Score 40');
-  expect(byTestId('hearts-seat-blue').textContent).not.toContain('Deal points');
+  expect(byTestId('hearts-seat-blue').textContent).not.toContain('This deal');
 });
 
 test('cards that cannot be played go to the end of the hand unless turned off', async () => {

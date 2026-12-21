@@ -85,12 +85,15 @@ export function StoryPackOrder(props: {
   );
 }
 
-export function StoryPackCreate(props: { disabled?: boolean }): JSX.Element {
+export function StoryPackCreate(props: {
+  disabled?: boolean;
+  first?: boolean;
+}): JSX.Element {
   return (
     <Section purpose="unit">
       <Action
         scope="step"
-        purpose="alternative"
+        purpose={props.first === true ? 'primary' : 'alternative'}
         task="create"
         run={() => undefined}
         label="Create puzzle in this pack"

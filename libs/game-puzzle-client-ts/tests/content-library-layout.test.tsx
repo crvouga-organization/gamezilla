@@ -161,7 +161,7 @@ test('History keeps unfinished and solved apart; playtests are their own list', 
   cleanup();
   renderPlace('playtests');
   const playtest = screen.getByTestId('content-attempt-playtest-1');
-  expect(section(playtest)?.textContent).toContain('Playtests of your drafts');
+  expect(section(playtest)?.textContent).toContain('1 practice run');
   expect(section(playtest)?.textContent).toContain(
     "Practice runs don't count toward your progress."
   );

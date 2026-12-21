@@ -36,3 +36,11 @@ export const STORY_APP_TABS: readonly AppTabSpec[] = [
 export const STORY_LONG_APP_TABS: readonly AppTabSpec[] = STORY_APP_TABS.map(
   (tab) => ({ ...tab, label: `${tab.label} and everything else` })
 );
+
+export function storyAppTabsWithUnread(unread: number): readonly AppTabSpec[] {
+  return STORY_APP_TABS.map((tab) =>
+    typeof tab.destination === 'object'
+      ? { ...tab, destination: { inbox: () => () => unread } }
+      : tab
+  );
+}

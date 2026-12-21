@@ -3,6 +3,7 @@ import { createPuzzleContentMutation } from '@libs/game-puzzle-shared-ts/create-
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
 import { type Accessor, createSignal } from 'solid-js';
 
@@ -32,7 +33,7 @@ function useCreateDraft(): (kind: ContentKind) => Promise<string> {
         ? '{"items":[]}'
         : game.client.authoring?.initialDefinition();
     if (definition === undefined)
-      throw new Error(t`Choose a game with a puzzle editor.`);
+      throw explained(t`Choose a game with a puzzle editor.`);
     const result = await mutations.mutate(
       createPuzzleContentMutation(game.catalog),
       {
@@ -49,7 +50,7 @@ function useCreateDraft(): (kind: ContentKind) => Promise<string> {
       }
     );
     if (!result.ok)
-      throw new Error(
+      throw explained(
         result.failures[0]?.message ??
           t`The draft could not be created. Try again.`
       );

@@ -17,6 +17,7 @@ import {
   isPuzzleLimitShown,
   isPuzzleOfflineNoticeShown,
 } from './puzzle-screen-observations';
+import { reachPuzzleCommand } from './puzzle-screen-shared';
 
 const WAIT_MS = 15_000;
 const POLL_MS = 100;
@@ -55,7 +56,8 @@ export const sharePuzzleLink = scenarioAction({
     const clipboard = clipboardOf(s, actorId);
     const before = (await clipboard.clipboardWrites()).length;
     const ui = await actorUi(s, actorId);
-    await ui.get(Handles.chessPuzzleShareLink).tap({ timeoutMs: WAIT_MS });
+    const share = await reachPuzzleCommand(ui, Handles.chessPuzzleShareLink);
+    await share.tap({ timeoutMs: WAIT_MS });
     await pollUntil(
       s,
       async () =>

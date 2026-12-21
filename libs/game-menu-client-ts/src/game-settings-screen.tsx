@@ -8,10 +8,18 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { useScreenPlace } from '@pkgs/turn-game-client-ts/use-screen-place';
 import { useNavigationState } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, dynamicComponent, untrack } from 'solid-js';
+import {
+  type Accessor,
+  createMemo,
+  dynamicComponent,
+  Show,
+  untrack,
+} from 'solid-js';
+import type { GamePreference } from './game-preferences';
 import {
   type GameSettings,
   type GameSettingsNode,
+  type GameSettingsRow,
   type GameSettingsTree,
   gameSettingsBehind,
   gameSettingsChild,
@@ -21,10 +29,15 @@ import {
   gameSettingsRows,
   gameSettingsTree,
 } from './game-settings';
-import { GamePreferenceRows } from './game-settings-controls';
+import {
+  GamePreferenceRows,
+  type GamePreferenceStates,
+  useGamePreferencesReset,
+} from './game-settings-controls';
 import {
   type GameSettingsRowView,
   GameSettingsScreenView,
+  type GameSettingsSectionView,
 } from './game-settings-screen-view';
 
 function useSettingsPermissions(
@@ -43,43 +56,80 @@ function SettingsTitle(): JSX.Element {
   return <Trans>Settings</Trans>;
 }
 
-function settingsControls(
-  gameId: string,
-  node: GameSettingsNode
-): JSX.Element | undefined {
-  const opens = node.opens;
-  if (opens.kind === 'preferences')
-    return (
-      <GamePreferenceRows
-        gameId={gameId}
-        place={node.place}
-        preferences={opens.preferences}
-      />
-    );
-  return undefined;
+function DeviceOnly(): JSX.Element {
+  return <Trans>These settings apply on this device only.</Trans>;
 }
 
-function GameSettingsGroup(props: {
-  gameId: string;
-  node: GameSettingsNode;
-  can: (permission: AppGrantKey) => boolean;
-  onOpen: (place: { readonly screen: string }) => void;
-}): JSX.Element {
-  const rows = createMemo((): GameSettingsRowView[] =>
-    gameSettingsRows(props.node, props.can).map((row) => {
+function settingsSections(
+  gameId: string,
+  node: GameSettingsNode,
+  rows: readonly GameSettingsRow[],
+  states: GamePreferenceStates
+): GameSettingsSectionView[] {
+  return rows.flatMap((row) => {
+    const opens = row.opens;
+    if (opens.kind !== 'preferences') return [];
+    const Title = row.title;
+    const Summary = opens.subtitle;
+    return [
+      {
+        key: row.key,
+        title: <Title />,
+        summary: Summary === undefined ? undefined : <Summary />,
+        controls: (
+          <GamePreferenceRows
+            gameId={gameId}
+            place={gameSettingsChild(node.place, row.key)}
+            preferences={opens.preferences}
+            states={states}
+          />
+        ),
+      },
+    ];
+  });
+}
+
+function onwardRows(
+  gameId: string,
+  node: GameSettingsNode,
+  rows: readonly GameSettingsRow[]
+): GameSettingsRowView[] {
+  return rows
+    .filter((row) => row.opens.kind === 'group')
+    .map((row) => {
       const Title = row.title;
       const Caption = row.caption;
       return {
         key: row.key,
         title: <Title />,
         caption: Caption === undefined ? undefined : <Caption />,
-        testId: gameSettingsHandle(props.gameId, props.node.place, row.key),
-        opens: gameSettingsChild(props.node.place, row.key),
+        testId: gameSettingsHandle(gameId, node.place, row.key),
+        opens: gameSettingsChild(node.place, row.key),
       };
-    })
+    });
+}
+
+function shownPreferences(
+  rows: readonly GameSettingsRow[]
+): readonly GamePreference[] {
+  return rows.flatMap((row) =>
+    row.opens.kind === 'preferences' ? row.opens.preferences : []
+  );
+}
+
+function GameSettingsGroup(props: {
+  gameId: string;
+  node: GameSettingsNode;
+  rows: readonly GameSettingsRow[];
+  onOpen: (place: { readonly screen: string }) => void;
+  onBack: () => void;
+}): JSX.Element {
+  const defaults = untrack(() =>
+    useGamePreferencesReset(shownPreferences(props.rows))
   );
   const subtitle = (): (() => JSX.Element) | undefined =>
-    props.node.opens.subtitle;
+    props.node.opens.subtitle ??
+    (props.node.parent === null ? DeviceOnly : undefined);
   const Title = dynamicComponent(() => props.node.row?.title ?? SettingsTitle);
   const Subtitle = dynamicComponent(subtitle);
   return (
@@ -87,18 +137,27 @@ function GameSettingsGroup(props: {
       place={props.node.place}
       title={<Title />}
       subtitle={subtitle() === undefined ? undefined : <Subtitle />}
-      rows={rows()}
-      controls={settingsControls(props.gameId, props.node)}
+      sections={settingsSections(
+        props.gameId,
+        props.node,
+        props.rows,
+        defaults.states
+      )}
+      rows={onwardRows(props.gameId, props.node, props.rows)}
+      onReset={defaults.changed() ? defaults.reset : undefined}
       onOpen={props.onOpen}
+      onBack={props.onBack}
     />
   );
 }
 
 /**
- * A game's settings in a space: the platform draws the tree of rows the
- * game declared (`GameClient.settings`). Which group
- * shows is this device's own place; Back walks up the tree and, from the
- * root, returns to the game's menu.
+ * A game's settings in a space: the platform draws the tree the game
+ * declared (`GameClient.settings`). A row that holds preferences is a
+ * section of its group's page, so every setting is one screen away; only a
+ * group of groups opens a screen of its own. Which group shows is this
+ * device's own place; Back walks up the tree and, from the root, returns to
+ * the game's menu.
  */
 export function GameSettingsScreen(props: {
   gameId: string;
@@ -114,26 +173,29 @@ export function GameSettingsScreen(props: {
   const can = useSettingsPermissions(tree);
   const choices = useGameChoicesName();
   const node = createMemo(() => gameSettingsNodeShown(tree, nav.place(), can));
-  const back = (): boolean => {
+  const rows = createMemo(() => gameSettingsRows(node(), can));
+  const back = (): void => {
     const behind = gameSettingsBehind(tree, node().place);
-    if (behind === null) return false;
-    nav.open(behind);
-    return true;
+    if (behind === null) props.onBack();
+    else nav.open(behind);
   };
   return (
     <>
       <DefineBackButton
-        onPress={() => {
-          if (!back()) props.onBack();
-        }}
+        onPress={back}
         label={node().parent === null ? choices() : undefined}
       />
-      <GameSettingsGroup
-        gameId={props.gameId}
-        node={node()}
-        can={can}
-        onOpen={nav.open}
-      />
+      <Show when={rows()} keyed>
+        {(shown) => (
+          <GameSettingsGroup
+            gameId={props.gameId}
+            node={node()}
+            rows={shown}
+            onOpen={nav.open}
+            onBack={back}
+          />
+        )}
+      </Show>
     </>
   );
 }

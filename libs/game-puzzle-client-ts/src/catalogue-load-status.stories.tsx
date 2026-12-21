@@ -21,6 +21,7 @@ const meta = {
     denial: {
       subject: 'permission',
       title: 'Only the puzzle team can load puzzles',
+      body: 'Ask an administrator for puzzle team access.',
       dataSet: { testid: 'permission-denial', reason: 'not_granted' },
     },
   },

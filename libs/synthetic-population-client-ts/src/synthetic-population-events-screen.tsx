@@ -1,22 +1,33 @@
+import { syntheticUserPath } from '@libs/observatory-shared-ts/observatory-routes';
 import { DecisionGate } from '@libs/permissions-client-ts/decision-gate';
 import { useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { POPULATION_EVENTS_LIMIT } from '@libs/synthetic-population-shared-ts/population-views';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { SyntheticPopulationEventsScreenView } from './synthetic-population-events-screen-view';
-import { useSyntheticPopulationOverview } from './use-synthetic-population-overview';
+import {
+  timelineEvents,
+  useSyntheticPopulationOverview,
+} from './use-synthetic-population-overview';
 
 function EventsContent(): JSX.Element {
   const population = useSyntheticPopulationOverview();
+  const router = useRouter();
+  const timeline = () => {
+    const overview = population.shown();
+    return overview === undefined ? undefined : timelineEvents(overview.events);
+  };
   return (
     <SyntheticPopulationEventsScreenView
-      events={population
-        .shown()
-        ?.events.filter((event) => event.event !== 'UiDriverAction')}
+      events={timeline()}
+      capped={population.shown()?.events.length === POPULATION_EVENTS_LIMIT}
       loading={population.loading()}
       failed={population.failed()}
       onRefresh={() => {
         void population.reread();
       }}
+      onOpenUser={(id) => router.push(syntheticUserPath(id))}
     />
   );
 }

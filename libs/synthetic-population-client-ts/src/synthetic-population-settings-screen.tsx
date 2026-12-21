@@ -4,6 +4,7 @@ import { useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { DEFAULT_SYNTHETIC_POPULATION_CONFIG } from '@libs/synthetic-population-shared-ts/config';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createEffect } from 'solid-js';
@@ -42,7 +43,7 @@ function SettingsContent(): JSX.Element {
       onSave={async () => {
         const value = candidate();
         if (value === null)
-          throw new Error(t`Enter a valid desired synthetic population.`);
+          throw explained(t`Enter a valid desired synthetic population.`);
         await operations.configure(value);
       }}
       onCancel={() => router.push(SYNTHETIC_USERS_PATH)}

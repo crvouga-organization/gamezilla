@@ -18,6 +18,7 @@ export function SnapshotChromeModals(props: {
         }
         message="Permanently remove the selected snapshots from ObjectStore. This cannot be undone."
         submitLabel="Delete"
+        errorBody="Nothing was changed as far as this page knows. Check that the local stack is running and try again."
         operation={props.state.runDelete}
         successTitle="Deleted"
         successBody="Selected snapshots were removed."
@@ -31,6 +32,7 @@ export function SnapshotChromeModals(props: {
         title="Purge incompatible?"
         message="Delete every snapshot whose schema no longer matches this app. Compatible snapshots are kept."
         submitLabel="Purge incompatible"
+        errorBody="Nothing was changed as far as this page knows. Check that the local stack is running and try again."
         operation={props.state.runPurge}
         successTitle="Purged"
         successBody="Outdated snapshots were removed."

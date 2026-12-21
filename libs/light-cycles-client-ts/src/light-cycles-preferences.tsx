@@ -5,9 +5,11 @@ const lightCycles = gamePreferences('light-cycles');
 
 export const lightCyclesCameraPreference = lightCycles.choice('camera', {
   title: () => t`Starting view`,
-  caption: () => t`What the arena shows when a round starts.`,
-  default: 'follow',
+  caption: () =>
+    t`What the arena shows when a round starts. Automatic follows your rider on a phone and shows the whole arena on a larger screen.`,
+  default: 'automatic',
   options: [
+    { key: 'automatic', label: () => t`Automatic` },
     { key: 'follow', label: () => t`Follow rider` },
     { key: 'arena', label: () => t`Whole arena` },
   ],

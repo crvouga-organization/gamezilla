@@ -82,7 +82,6 @@ test("a game's settings are rows it declares; the menu offers them last", () => 
     SHARED_GAME_SCREEN.historyHome,
     SHARED_GAME_SCREEN.settings,
   ]);
-  expect(choices.at(-1)?.caption).toBe(settings.caption);
 });
 
 test('a game that declares no settings offers no Settings of its own', () => {

@@ -1,6 +1,7 @@
 import {
   StoryPackAttempt,
   type StoryPackPuzzle,
+  storyFigures,
 } from '@libs/game-puzzle-client-ts/content-attempt-story.example';
 import type { PuzzlePlayerProps } from '@libs/game-puzzle-client-ts/puzzle-content-client';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
@@ -39,13 +40,13 @@ function played(puzzle: ShippedPuzzle, solved: boolean): string {
   return change.state;
 }
 
+const FIGURE_SOURCE = {
+  content: numberlinkPuzzleContent,
+  client: { frame: numberlinkContentFrame },
+};
+
 function figures(definition: string, state: string) {
-  const values = numberlinkPuzzleContent.statistics?.(definition, state) ?? {};
-  return Object.entries(numberlinkContentFrame.stats).map(([key, label]) => ({
-    key,
-    label: label(),
-    value: String(values[key] ?? 0),
-  }));
+  return storyFigures(FIGURE_SOURCE, definition, state);
 }
 
 function CatalogAttempt(

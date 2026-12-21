@@ -1,4 +1,4 @@
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { ClipboardCopy } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 
@@ -19,11 +19,32 @@ export type AccountDeviceDetailScreenViewProps = {
   readonly device: AccountDeviceView | null;
   /** Writes the device id to the clipboard. */
   readonly copy: ClipboardCopy;
+  /** Opens the list of devices, the way on from a device that is not here. */
+  readonly onOpenDevices: () => void;
 };
 
+function DeviceMissing(props: {
+  readonly body: JSX.Element;
+  readonly onOpenDevices: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Empty
+      scope="page"
+      subject="device"
+      title={<Trans>Device not found</Trans>}
+      body={props.body}
+      action={{
+        label: t`See your devices`,
+        onClick: () => props.onOpenDevices(),
+      }}
+    />
+  );
+}
+
 /**
- * `/more/account/device/:deviceId`, presentational: one device's details,
- * sessions and id, or why it cannot be shown. `AccountDeviceDetailScreen`
+ * `/more/account/device/:deviceId`, presentational: what one device is,
+ * when it was used and its id, or why it cannot be shown and the way back. `AccountDeviceDetailScreen`
  * reads the device from sync.
  */
 export function AccountDeviceDetailScreenView(
@@ -40,16 +61,15 @@ export function AccountDeviceDetailScreenView(
           name: <Trans>Account</Trans>,
           href: '/more/account',
         },
+        { name: <Trans>Devices</Trans>, href: '/more/account/devices' },
         { name: <Trans>Device</Trans> },
       ]}
     >
       <Switch>
         <Match when={props.status === 'missingId'}>
-          <Empty
-            scope="page"
-            subject="device"
-            title={<Trans>Device not found</Trans>}
-            body={<Trans>This link is missing a device id.</Trans>}
+          <DeviceMissing
+            body={<Trans>This link does not name a device.</Trans>}
+            onOpenDevices={props.onOpenDevices}
           />
         </Match>
         <Match when={props.status === 'loading'}>
@@ -64,15 +84,13 @@ export function AccountDeviceDetailScreenView(
           )}
         </Match>
         <Match when={true}>
-          <Empty
-            scope="page"
-            subject="device"
-            title={<Trans>Device not found</Trans>}
+          <DeviceMissing
             body={
               <Trans>
                 It may have signed out, or it hasn't synced to this device yet.
               </Trans>
             }
+            onOpenDevices={props.onOpenDevices}
           />
         </Match>
       </Switch>

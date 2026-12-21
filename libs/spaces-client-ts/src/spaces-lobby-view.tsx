@@ -83,7 +83,10 @@ function SpacesEmptyState(): JSX.Element {
       subject="games"
       title={<Trans>No spaces yet</Trans>}
       body={
-        <Trans>Start a space for puzzles, bots or a game with friends.</Trans>
+        <Trans>
+          Start a space for puzzles, bots or a game with friends. Spaces that
+          friends share with you show up here too.
+        </Trans>
       }
     />
   );

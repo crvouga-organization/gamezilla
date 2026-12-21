@@ -265,6 +265,8 @@ const operations = {
   'undo-round': UndoIcon,
   'take-control': ArrowLeftRightIcon,
   'edit-move': XIcon,
+  'shuffle-rack': ShuffleIcon,
+  'recall-tiles': UndoIcon,
   'more-moves': EllipsisIcon,
   'remove-attachment': XIcon,
   'save-snapshot': SaveIcon,
@@ -395,7 +397,6 @@ export function Activate(props: Activation): JSX.Element {
   const describeContent = () =>
     props.intent === 'inspect-performance' ||
     props.intent === 'visit-space' ||
-    props.intent === 'open-space' ||
     props.intent === 'browse-friends' ||
     props.intent === 'resume-space';
   const selected = () =>

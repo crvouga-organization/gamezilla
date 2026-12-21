@@ -42,20 +42,42 @@ export function connectivityMenuAction(row: {
   };
 }
 
+function hasUsernameWithoutAccountAddress(
+  identity: GlobalMenuIdentity
+): boolean {
+  const { usernameLabel, email } = identity;
+  return (
+    usernameLabel !== null &&
+    usernameLabel.length > 0 &&
+    (email === null || email.length === 0)
+  );
+}
+
+function useAccountAction(
+  props: AppHeaderGlobalMenuViewProps
+): Accessor<Option> {
+  const { t } = useLingui();
+  return createMemo(() => {
+    const signedOut = hasUsernameWithoutAccountAddress(props.identity);
+    return {
+      task: signedOut ? 'sign-in' : 'account',
+      label: signedOut ? t`Sign in` : t`Account`,
+      run: () => props.onNavigate('/more/account'),
+      dataSet: { testid: Handles.globalMenuAccount },
+    };
+  });
+}
+
 function useGlobalMenuActions(
   props: AppHeaderGlobalMenuViewProps
 ): Accessor<readonly Option[]> {
   const { t } = useLingui();
   const connectivityStatusLabel = useConnectivityStatusLabel();
   const preferences = usePreferenceTasks();
+  const account = useAccountAction(props);
   const go = (href: string) => () => props.onNavigate(href);
   return createMemo(() => [
-    {
-      task: 'account',
-      label: t`Account`,
-      run: go('/more/account'),
-      dataSet: { testid: Handles.globalMenuAccount },
-    },
+    account(),
     {
       task: 'settings',
       label: t`Settings`,
@@ -91,6 +113,13 @@ function useGlobalMenuHeader(props: AppHeaderGlobalMenuViewProps): Accessor<{
     const current = props.identity;
     const { usernameLabel, email } = current;
     const portrait = accountFace(current, 'owner');
+    if (hasUsernameWithoutAccountAddress(current)) {
+      return {
+        title: usernameLabel ?? '',
+        description: t`Guest on this device`,
+        portrait,
+      };
+    }
     if (usernameLabel !== null && usernameLabel.length > 0) {
       return {
         title: usernameLabel,
@@ -105,7 +134,10 @@ function useGlobalMenuHeader(props: AppHeaderGlobalMenuViewProps): Accessor<{
   });
 }
 
-/** The account face opens account navigation and device controls. */
+/**
+ * The account face opens account navigation and device controls. Without a
+ * sign-in the menu says so under the username and leads with Sign in.
+ */
 export function AppHeaderGlobalMenuView(
   props: AppHeaderGlobalMenuViewProps
 ): JSX.Element {

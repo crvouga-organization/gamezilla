@@ -81,6 +81,12 @@
   overflow: auto;
 }
 
+[data-hearts-shell]:has(> [data-hearts-table] ~ [data-hearts-guide])
+  [data-hearts-table]
+  > :nth-child(2) {
+  min-height: 0;
+}
+
 [data-hearts-guide]:not([open]) > div {
   display: none;
 }

@@ -39,7 +39,7 @@ function carriesGameInfo(seat: FramePlaySeat): boolean {
   );
 }
 
-function showPlayers(session: FramePlaceProps): boolean {
+export function showPlayers(session: FramePlaceProps): boolean {
   const { near, others } = session.table;
   const opponent = others[0];
   if (session.mode !== 'vs-bot' || others.length !== 1 || !near || !opponent)

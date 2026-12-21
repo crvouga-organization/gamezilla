@@ -208,7 +208,8 @@ export const pongFrame: GameFrame<JSX.Element> = {
   turnStatus: (position, viewer) => {
     const state = readPosition(position);
     if (state === null) return t`This game can't be shown on this device.`;
-    if (state.phase === 'completed') return pongStatus(state, undefined);
+    if (state.phase === 'completed')
+      return pongStatus(state, undefined).split('\n', 1)[0] ?? '';
     if (viewer === null) return t`Watching the rally.`;
     return viewer === 'white'
       ? t`You play the left paddle.`

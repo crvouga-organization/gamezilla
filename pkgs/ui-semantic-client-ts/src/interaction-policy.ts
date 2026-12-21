@@ -159,6 +159,7 @@ const COMMAND_CUES: Readonly<Partial<Record<CommandIntent, UiCueChoice>>> = {
   'copy-seed': 'copy',
   'undo-wall': 'back',
   'undo-round': 'back',
+  'recall-tiles': 'cancel',
   'reload-snapshot': 'retry',
   'move-earlier': 'step-up',
   'move-later': 'step-down',

@@ -155,7 +155,7 @@ test('storybook integration: a stack route keeps its header without bottom tabs'
 }) => {
   await open(page, 'screens-settings-index--default', 390);
   await expect(
-    page.getByRole('switch', { name: 'Sound effects' })
+    page.getByRole('switch', { name: 'Sound', exact: true })
   ).toBeVisible();
   await expect(page.locator('[data-component="AppTabBar"]')).toHaveCount(0);
 });
@@ -180,49 +180,65 @@ test('storybook integration: a focused Minimize button keeps the choosing headin
   expect(bubble.y + bubble.height).toBeLessThanOrEqual(heading.y);
 });
 
-const hostActions = [
-  'Space settings',
-  'People in this space',
-  'Space activity',
-  'Minimize space',
-  'Stop space',
-];
-const guestActions = [
-  'Space settings',
-  'People in this space',
-  'Space activity',
-  'Minimize space',
-  'Leave space',
-];
+type ActionName = string | RegExp;
+
+function spaceActions(width: number, end: string): readonly ActionName[] {
+  return [
+    ...(width >= 1024 ? ['Space settings'] : []),
+    /^People(?:, \d+)? in this space/,
+    'Space activity',
+    'Minimize space',
+    end,
+  ];
+}
+
+async function expectTarget(
+  width: number,
+  button: ReturnType<Page['locator']>,
+  backMiddle: number
+): Promise<{ x: number; width: number }> {
+  await expect(button).toBeInViewport({ ratio: 1 });
+  const box = await button.boundingBox();
+  if (!box) throw new Error('Missing space bar button');
+  const target = width >= 1024 ? 36 : 44;
+  expect(box.width).toBeGreaterThanOrEqual(target);
+  expect(box.height).toBeGreaterThanOrEqual(target);
+  expect(Math.abs(box.y + box.height / 2 - backMiddle)).toBeLessThan(2);
+  return box;
+}
 
 async function expectSpaceActions(
   page: Page,
   width: number,
   story: string,
-  names: readonly string[]
+  end: string
 ): Promise<void> {
   await open(page, `screens-space-home--${story}`, width);
+  const names = spaceActions(width, end);
   const bar = page.locator('[data-space-row="actions"]');
   const buttons = bar.locator('[data-space-row="tools"] button');
   await expect(buttons).toHaveCount(names.length);
   const back = await bar.getByRole('button').first().boundingBox();
   if (!back) throw new Error('Missing Back button');
+  const backMiddle = back.y + back.height / 2;
   let previousRight = back.x + back.width;
-  for (const [index, name] of names.entries()) {
-    const button = buttons.nth(index);
-    await expect(button).toHaveAccessibleName(name);
-    await expect(button).toBeInViewport({ ratio: 1 });
-    const box = await button.boundingBox();
-    if (!box) throw new Error(`Missing button: ${name}`);
-    const target = width >= 1024 ? 36 : 44;
-    expect(box.width).toBeGreaterThanOrEqual(target);
-    expect(box.height).toBeGreaterThanOrEqual(target);
-    expect(
-      Math.abs(box.y + box.height / 2 - (back.y + back.height / 2))
-    ).toBeLessThan(2);
+  if (width < 1024) {
+    const place = bar.locator('[data-space-row="place"] button');
+    await expect(place).toHaveAccessibleName(/space settings$/);
+    const box = await expectTarget(width, place, backMiddle);
     expect(box.x).toBeGreaterThanOrEqual(previousRight);
     previousRight = box.x + box.width;
   }
+  for (const [index, name] of names.entries()) {
+    const button = buttons.nth(index);
+    await expect(button).toHaveAccessibleName(name);
+    const box = await expectTarget(width, button, backMiddle);
+    expect(box.x).toBeGreaterThanOrEqual(previousRight);
+    previousRight = box.x + box.width;
+  }
+  await expect(
+    bar.locator('[data-space-row="tools"] [data-space-row="divider"]')
+  ).toHaveCount(1);
   await expect(bar.getByTestId('space-title')).toHaveCount(1);
 }
 
@@ -230,14 +246,14 @@ async function expectSpaceActions(
 test('storybook integration: every host space action fits at 320px with a long title', async ({
   page,
 }) => {
-  await expectSpaceActions(page, 320, 'long-name', hostActions);
+  await expectSpaceActions(page, 320, 'long-name', 'Stop space');
 });
 
 for (const width of [390, 1440]) {
   test(`storybook integration: every host space action fits at ${width}px with a long title`, async ({
     page,
   }) => {
-    await expectSpaceActions(page, width, 'long-name', hostActions);
+    await expectSpaceActions(page, width, 'long-name', 'Stop space');
   });
 }
 
@@ -245,7 +261,7 @@ for (const width of [320, 390, 1440]) {
   test(`storybook integration: every guest space action fits at ${width}px`, async ({
     page,
   }) => {
-    await expectSpaceActions(page, width, 'guest-waiting', guestActions);
+    await expectSpaceActions(page, width, 'guest-waiting', 'Leave space');
   });
 }
 

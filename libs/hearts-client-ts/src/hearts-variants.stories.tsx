@@ -65,8 +65,8 @@ export const HouseRules: Story = {
   },
 };
 
-function sweepStory(sun: boolean): Story {
-  const position = encodeHearts({
+function sweepPosition(sun: boolean): string {
+  return encodeHearts({
     ...INITIAL_HEARTS,
     phase: 'moon',
     lead: 0,
@@ -80,6 +80,10 @@ function sweepStory(sun: boolean): Story {
     },
     plays: RANKS.flatMap((rank) => SUITS.map((suit): Card => `${rank}${suit}`)),
   });
+}
+
+function sweepStory(sun: boolean): Story {
+  const position = sweepPosition(sun);
   return {
     args: { position, hand: '' },
     render: (args, context) => {
@@ -103,8 +107,20 @@ function sweepStory(sun: boolean): Story {
     },
   };
 }
+/** The person took every point: the table stays full size and the choice sits under it. */
 export const MoonDecision: Story = { ...sweepStory(false) };
+/** The person took every trick where the sun is in play: the same choice at double the points. */
 export const SunDecision: Story = { ...sweepStory(true) };
+
+/** Another player shot the moon: the table says who is choosing, and nothing is offered here. */
+export const OpponentChoosingMoon: Story = {
+  args: {
+    position: sweepPosition(false),
+    hand: '',
+    orientation: 'black',
+    interactive: false,
+  },
+};
 
 export const TableGuide: Story = {
   args: {

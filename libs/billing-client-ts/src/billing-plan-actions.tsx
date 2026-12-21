@@ -1,17 +1,22 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Action,
   type Operation,
   useOperation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { PaymentHandoff } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { Match, Show, Switch } from 'solid-js';
 
 import { billingFailureIn } from './billing-request-error';
-import type { BillingView } from './billing-view-model';
+import type {
+  BillingView,
+  MembershipState,
+  OfferedPrice,
+} from './billing-view-model';
 
 export type BillingActions = {
   readonly subscribe: (allowDeparture: () => void) => Promise<void>;
@@ -141,13 +146,14 @@ function Restoring(props: {
 function ManageButton(props: {
   readonly view: BillingView;
   readonly actions: BillingActions;
+  readonly scope?: 'step' | 'workflow';
 }): JSX.Element {
   const manage = useManageButton(props);
   const delinquent = (): boolean => props.view.state === 'delinquent';
   return (
     <>
       <Action
-        scope="step"
+        scope={props.scope ?? 'step'}
         purpose={delinquent() ? 'primary' : 'alternative'}
         operation={manage}
         task="billing"
@@ -158,17 +164,55 @@ function ManageButton(props: {
   );
 }
 
+const LIVE_MEMBERSHIP: ReadonlySet<MembershipState> = new Set<MembershipState>([
+  'trialing',
+  'active',
+  'canceling',
+]);
+
+function managesFromPageFoot(view: BillingView): boolean {
+  return view.manage && LIVE_MEMBERSHIP.has(view.state);
+}
+
 /**
- * The way to the billing portal, at the page's foot. A customer record can
- * arrive after the page does; down here it pushes nothing.
+ * The way to the billing portal for someone without a live membership, at
+ * the content's foot. A customer record can arrive after the page does; down
+ * here it pushes nothing.
  */
 export function BillingManagement(props: {
   readonly view: BillingView;
   readonly actions: BillingActions;
 }): JSX.Element {
   return (
-    <Show when={props.view.manage && props.view.state !== 'delinquent'}>
+    <Show
+      when={
+        props.view.manage &&
+        props.view.state !== 'delinquent' &&
+        !managesFromPageFoot(props.view)
+      }
+    >
       <ManageButton view={props.view} actions={props.actions} />
+    </Show>
+  );
+}
+
+/**
+ * A live membership's one action, held at the page's foot: in reach and in
+ * view without scrolling, and its arrival moves nothing.
+ */
+export function BillingManagementDecision(props: {
+  readonly view: BillingView;
+  readonly actions: BillingActions;
+}): JSX.Element {
+  return (
+    <Show when={managesFromPageFoot(props.view)}>
+      <Section purpose="request">
+        <ManageButton
+          view={props.view}
+          actions={props.actions}
+          scope="workflow"
+        />
+      </Section>
     </Show>
   );
 }
@@ -188,44 +232,124 @@ export function CheckAgainButton(props: {
   );
 }
 
+function SubscribeTerms(props: {
+  readonly price: OfferedPrice;
+  readonly trialDays: number;
+}): JSX.Element {
+  const amount = (): string => props.price.amount;
+  const yearly = (): boolean => props.price.interval === 'year';
+  const trial = (): boolean => props.trialDays > 0;
+  return (
+    <Narrative purpose="guidance" testId={Handles.billingSubscribeTerms}>
+      <Switch>
+        <Match when={trial() && yearly()}>
+          <Trans>Then {amount()} per year. Cancel anytime.</Trans>
+        </Match>
+        <Match when={trial()}>
+          <Trans>Then {amount()} per month. Cancel anytime.</Trans>
+        </Match>
+        <Match when={yearly()}>
+          <Trans>{amount()} per year. Cancel anytime.</Trans>
+        </Match>
+        <Match when={true}>
+          <Trans>{amount()} per month. Cancel anytime.</Trans>
+        </Match>
+      </Switch>
+    </Narrative>
+  );
+}
+
+function SubscribeOffer(props: {
+  readonly view: BillingView;
+  readonly trialDays: number;
+  readonly subscribe: Operation;
+  readonly price: OfferedPrice | null;
+}): JSX.Element {
+  return (
+    <Show when={props.view.primary === 'subscribe'}>
+      <Action
+        scope="step"
+        purpose={
+          props.view.notice === 'unconfirmed' ? 'alternative' : 'primary'
+        }
+        operation={props.subscribe}
+        dataSet={{ testid: Handles.billingSubscribe }}
+      />
+      <Show when={props.price}>
+        {(price) => (
+          <SubscribeTerms price={price()} trialDays={props.trialDays} />
+        )}
+      </Show>
+    </Show>
+  );
+}
+
 export function BillingPlanActions(props: {
   readonly view: BillingView;
   readonly trialDays: number;
   readonly actions: BillingActions;
+  /** What the subscribe button starts, said beside it. */
+  readonly price: OfferedPrice | null;
 }): JSX.Element {
   const subscribe = useSubscribeButton(props);
   return (
     <>
-      <Section purpose="actions">
-        <Show
-          when={props.view.checkAgain && props.view.notice !== 'unconfirmed'}
-        >
-          <CheckAgainButton actions={props.actions} />
-        </Show>
-        <Show when={props.view.primary === 'subscribe'}>
-          <Action
-            scope="step"
-            operation={subscribe}
-            dataSet={{ testid: Handles.billingSubscribe }}
-          />
-        </Show>
-        <Restoring view={props.view} actions={props.actions} />
-        <Show when={props.view.primary === 'unlock' && props.view.unlockLabel}>
-          {(label) => (
-            <Action
-              scope="step"
-              label={label()}
-              task="unlock"
-              run={() => props.actions.unlock()}
-              dataSet={{ testid: Handles.billingUnlock }}
-            />
-          )}
-        </Show>
-        <Show when={props.view.manage && props.view.state === 'delinquent'}>
-          <ManageButton view={props.view} actions={props.actions} />
-        </Show>
-      </Section>
+      <Show when={offersAction(props.view, props.actions)}>
+        <PlanActionList
+          view={props.view}
+          trialDays={props.trialDays}
+          actions={props.actions}
+          price={props.price}
+          subscribe={subscribe}
+        />
+      </Show>
       <PaymentHandoff operation={subscribe} />
     </>
+  );
+}
+
+function offersAction(view: BillingView, actions: BillingActions): boolean {
+  return (
+    (view.checkAgain && view.notice !== 'unconfirmed') ||
+    view.primary !== 'none' ||
+    (actions.restore !== undefined && view.tier === 'free') ||
+    (view.manage && view.state === 'delinquent')
+  );
+}
+
+function PlanActionList(props: {
+  readonly view: BillingView;
+  readonly trialDays: number;
+  readonly actions: BillingActions;
+  readonly price: OfferedPrice | null;
+  readonly subscribe: Operation;
+}): JSX.Element {
+  return (
+    <Section purpose="actions">
+      <Show when={props.view.checkAgain && props.view.notice !== 'unconfirmed'}>
+        <CheckAgainButton actions={props.actions} />
+      </Show>
+      <SubscribeOffer
+        view={props.view}
+        trialDays={props.trialDays}
+        subscribe={props.subscribe}
+        price={props.price}
+      />
+      <Restoring view={props.view} actions={props.actions} />
+      <Show when={props.view.primary === 'unlock' && props.view.unlockLabel}>
+        {(label) => (
+          <Action
+            scope="step"
+            label={label()}
+            task="unlock"
+            run={() => props.actions.unlock()}
+            dataSet={{ testid: Handles.billingUnlock }}
+          />
+        )}
+      </Show>
+      <Show when={props.view.manage && props.view.state === 'delinquent'}>
+        <ManageButton view={props.view} actions={props.actions} />
+      </Show>
+    </Section>
   );
 }

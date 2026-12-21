@@ -32,12 +32,10 @@ export const Empty: Story = { args: { value: '' } };
 /** A name the policy refuses: said as typed, Save is off. */
 export const Refused: Story = { args: { value: 'Not allowed', refused: true } };
 
-/** The rename was refused by the server: why, with a retry in place. */
+/** The rename did not go through: the name is unchanged, with a retry in place. */
 export const SaveFailed: Story = {
   args: {
-    operation: fn(() =>
-      Promise.reject(new Error('You are offline. Try again when connected.'))
-    ),
+    operation: fn(() => Promise.reject(new Error('fetch failed: 503'))),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -48,7 +46,9 @@ export const SaveFailed: Story = {
       await canvas.findByText("Couldn't rename space")
     ).toBeVisible();
     await expect(
-      canvas.getByText('You are offline. Try again when connected.')
+      canvas.getByText(
+        "The name hasn't changed. Check your connection and try again."
+      )
     ).toBeVisible();
   },
 };

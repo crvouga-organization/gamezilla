@@ -8,9 +8,13 @@ import {
   assertGameSettings,
   type GameSettingsPlace,
   type GameSettingsRow,
+  gameSettingsNodeShown,
   gameSettingsTree,
 } from '@libs/game-menu-client-ts/game-settings';
-import { GamePreferenceRows } from '@libs/game-menu-client-ts/game-settings-controls';
+import {
+  GamePreferenceRows,
+  useGamePreferencesReset,
+} from '@libs/game-menu-client-ts/game-settings-controls';
 import { GameSettingsScreenView } from '@libs/game-menu-client-ts/game-settings-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
@@ -38,6 +42,7 @@ const pieces = race.choice('pieces', {
   ],
 });
 const VALUE = asKeyword('ui.prefs/value');
+const ROOT: GameSettingsPlace = { screen: 'settings' };
 const BOARD: GameSettingsPlace = { screen: 'settings/board' };
 
 function row(key: string, preferences: readonly GamePreference[]) {
@@ -84,22 +89,35 @@ function inDevice(kv: Kv, view: () => JSX.Element) {
   ));
 }
 
-function boardSettings(kv: Kv) {
-  return inDevice(kv, () => (
+function BoardSettings(): JSX.Element {
+  const defaults = useGamePreferencesReset([coordinates, pieces]);
+  return (
     <GameSettingsScreenView
-      place={BOARD}
-      title="Board"
+      place={ROOT}
+      title="Settings"
       rows={[]}
       onOpen={() => undefined}
-      controls={
-        <GamePreferenceRows
-          gameId="race"
-          place={BOARD}
-          preferences={[coordinates, pieces]}
-        />
-      }
+      onReset={defaults.changed() ? defaults.reset : undefined}
+      sections={[
+        {
+          key: 'board',
+          title: 'Board',
+          controls: (
+            <GamePreferenceRows
+              gameId="race"
+              place={BOARD}
+              preferences={[coordinates, pieces]}
+              states={defaults.states}
+            />
+          ),
+        },
+      ]}
     />
-  ));
+  );
+}
+
+function boardSettings(kv: Kv) {
+  return inDevice(kv, () => <BoardSettings />);
 }
 
 describe('declaring a preference', () => {
@@ -205,6 +223,11 @@ describe("a game's settings with preferences", () => {
       [...tree.nodes.values()].map((node) => node.opens.kind).sort()
     ).toEqual(['group', 'preferences']);
   });
+
+  test('show a group of preferences on the page of the group it belongs to', () => {
+    const tree = gameSettingsTree(declared([row('board', [coordinates])]));
+    expect(gameSettingsNodeShown(tree, BOARD, () => true)).toBe(tree.root);
+  });
 });
 
 describe('the controls of preferences', () => {
@@ -225,6 +248,64 @@ describe('the controls of preferences', () => {
     expect(saved.get(asKeyword('ui.prefs/game-race-pieces'))).toEqual({
       [VALUE]: 'bold',
     });
+    view.unmount();
+  });
+
+  test('sit on the settings page under the name of their group', () => {
+    const { kv } = memoryKv();
+    const view = boardSettings(kv);
+    const section = view.getByTestId('game-settings-section-board');
+    expect(section.textContent).toContain('Board');
+    expect(section.contains(view.getByTestId('race-board-coordinates'))).toBe(
+      true
+    );
+    expect(section.contains(view.getByTestId('race-board-pieces'))).toBe(true);
+    view.unmount();
+  });
+});
+
+describe('resetting preferences', () => {
+  test('is offered only while a setting is away from its default', () => {
+    const { kv } = memoryKv();
+    const view = boardSettings(kv);
+    expect(view.queryByTestId('game-settings-reset')).toBeNull();
+    view.getByTestId('race-board-coordinates-switch').click();
+    expect(view.getByTestId('game-settings-reset').textContent).toContain(
+      'Reset to defaults'
+    );
+    view.getByTestId('race-board-coordinates-switch').click();
+    expect(view.queryByTestId('game-settings-reset')).toBeNull();
+    view.unmount();
+  });
+
+  test('puts every setting shown back as the game ships it and keeps that', async () => {
+    const { kv, saved } = memoryKv(
+      new Map<Keyword, KvRecord>([
+        [asKeyword('ui.prefs/game-race-coordinates'), { [VALUE]: false }],
+        [asKeyword('ui.prefs/game-race-pieces'), { [VALUE]: 'bold' }],
+      ])
+    );
+    const view = boardSettings(kv);
+    await Promise.resolve();
+    await Promise.resolve();
+    view.getByTestId('game-settings-reset').click();
+    expect(
+      view
+        .getByTestId('race-board-coordinates-switch')
+        .getAttribute('aria-checked')
+    ).toBe('true');
+    expect(
+      view
+        .getByTestId('race-board-pieces-control-classic')
+        .getAttribute('aria-checked')
+    ).toBe('true');
+    expect(saved.get(asKeyword('ui.prefs/game-race-coordinates'))).toEqual({
+      [VALUE]: true,
+    });
+    expect(saved.get(asKeyword('ui.prefs/game-race-pieces'))).toEqual({
+      [VALUE]: 'classic',
+    });
+    expect(view.queryByTestId('game-settings-reset')).toBeNull();
     view.unmount();
   });
 });

@@ -33,7 +33,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A live space with guests: what it is playing, who hosts, who is there, and Join. */
+/**
+ * A live space with guests: what it is playing, who hosts, who is there,
+ * what joining leads to, and Join.
+ */
 export const Live: Story = {
   args: {
     space: { ...JOINED_SPACE, gameTitle: 'Chess', gameId: games.chess },
@@ -75,7 +78,8 @@ export const JoinNeedsConnection: Story = {
 
 /**
  * The device has nothing on this space and cannot ask the server: Try again
- * asks it, filled on the right, as in every recovery pair.
+ * asks it, filled on the right, as in every recovery pair, and neither
+ * label wraps on a phone.
  */
 export const Offline: Story = {
   args: {
@@ -96,12 +100,18 @@ export const Offline: Story = {
   },
 };
 
-/** The host is away: a person on the list may still leave it. */
+/**
+ * The host is away: the card says they can return when the host is back,
+ * and a person on the list may still leave it.
+ */
 export const HostOffline: Story = {
   args: { connection: 'host-offline', canLeave: true },
 };
 
-/** The host is away and the viewer is not on its list: nothing to press. */
+/**
+ * The host is away and the viewer is not on its list: the card says when
+ * they can join, and the only way on is back to Spaces.
+ */
 export const HostOfflineNotOnList: Story = {
   args: { connection: 'host-offline', canLeave: false },
 };

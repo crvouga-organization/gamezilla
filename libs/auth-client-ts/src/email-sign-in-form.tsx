@@ -34,9 +34,16 @@ function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
   const { t } = useLingui();
   return (
     <>
+      <Narrative purpose="explanation">
+        <Trans>
+          We'll email you a link that signs you in. There is no password to
+          remember.
+        </Trans>
+      </Narrative>
       <Field
         meaning="email"
         label={t`Email address`}
+        placeholder={t`you@example.com`}
         value={props.form.address()}
         onEdit={props.form.setAddress}
         onSubmit={() => {
@@ -54,19 +61,20 @@ function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
 
 function EmailLinkStep(props: { form: EmailSignInFormState }): JSX.Element {
   const { t } = useLingui();
-  const checkYourEmail = (): string => {
+  const linkOnItsWay = (): string => {
     const address = props.form.address().trim();
-    return t`If ${address} can sign in here, a sign-in link is on its way. Paste it below.`;
+    return t`If ${address} can sign in here, a sign-in link is on its way.`;
   };
   return (
     <>
       <Heading purpose="section">
         <Trans>Check your email</Trans>
       </Heading>
-      <Narrative purpose="explanation">{checkYourEmail()}</Narrative>
+      <Narrative purpose="explanation">{linkOnItsWay()}</Narrative>
       <Field
         meaning="link"
         label={t`Sign-in link`}
+        help={t`Copy the link from the email and paste it here. It works once and stops working 10 minutes after you asked for it.`}
         value={props.form.link()}
         onEdit={props.form.setLink}
         onSubmit={props.form.signIn}
@@ -78,12 +86,29 @@ function EmailLinkStep(props: { form: EmailSignInFormState }): JSX.Element {
         run={props.form.signIn}
         dataSet={{ testid: Handles.authEmailSignIn }}
       />
+      <EmailLinkRecovery form={props.form} />
+    </>
+  );
+}
+
+function EmailLinkRecovery(props: { form: EmailSignInFormState }): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Section purpose="unit">
+      <Narrative purpose="annotation">
+        <Trans>No email after a minute? Check spam, or:</Trans>
+      </Narrative>
+      <Action
+        purpose="support"
+        operation={props.form.resend}
+        dataSet={{ testid: Handles.authEmailResendLink }}
+      />
       <Action
         purpose="support"
         label={t`Use a different email address`}
         run={props.form.changeAddress}
         dataSet={{ testid: Handles.authEmailChangeAddress }}
       />
-    </>
+    </Section>
   );
 }

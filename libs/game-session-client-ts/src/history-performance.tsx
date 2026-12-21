@@ -265,13 +265,16 @@ export function Performance(props: {
   history: GameHistoryScreenViewProps;
   rows: readonly GameHistoryRow[];
   records: (rows: readonly GameHistoryRow[]) => JSX.Element;
+  help: JSX.Element;
   explore: JSX.Element;
+  filters: JSX.Element;
   children: JSX.Element;
 }): JSX.Element {
   const view = () => props.history.controls.performance;
   return (
     <>
       <Section purpose="quickActions">
+        {props.help}
         <Show
           when={
             view() ||
@@ -295,6 +298,7 @@ export function Performance(props: {
         </Show>
         <Show when={!view()}>{props.explore}</Show>
       </Section>
+      {props.filters}
       <Show when={view()} fallback={props.children}>
         {(current) => (
           <Breakdown

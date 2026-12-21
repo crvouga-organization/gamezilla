@@ -114,6 +114,7 @@ function DeviceNoticeDetail(props: {
   readonly device: DeviceControlProps;
   readonly detail: () => string;
   readonly change: () => string;
+  readonly reason: () => string;
 }): JSX.Element {
   return (
     <Section purpose="status">
@@ -145,6 +146,15 @@ function DeviceNoticeDetail(props: {
             {props.change()}
           </Phrase>
         </Show>
+        <Show when={props.reason()}>
+          <Phrase
+            purpose="annotation"
+            meaning="inactive"
+            dataSet={{ testid: 'space-device-reason' }}
+          >
+            {props.reason()}
+          </Phrase>
+        </Show>
         <Show when={!waiting(props.device) && props.device.offlineGuests}>
           <Phrase purpose="annotation" meaning="warning">
             <Trans>Disconnected: {props.device.offlineGuests}</Trans>
@@ -161,8 +171,17 @@ function DeviceNotice(props: ControlStatusProps): JSX.Element {
   const copy = useControlCopy(() => props.device);
   const change = useControlChange(() => props.device);
   const statusHere = () => props.plan().status === 'notice';
+  const { t } = useLingui();
+  const reason = (): string =>
+    statusHere() &&
+    props.device.following &&
+    !waiting(props.device) &&
+    !copy.detail() &&
+    !change()
+      ? t`Another of your devices is in control.`
+      : '';
   const explained = (): boolean =>
-    !!(copy.detail() || change() || props.device.offlineGuests);
+    !!(copy.detail() || change() || reason() || props.device.offlineGuests);
   const noticeBucket = (): 'session' | 'update' | undefined =>
     relevant() && (statusHere() || explained())
       ? waiting(props.device) || props.device.following
@@ -184,6 +203,7 @@ function DeviceNotice(props: ControlStatusProps): JSX.Element {
             device={props.device}
             detail={copy.detail}
             change={change}
+            reason={reason}
           />
         </Show>
       </Section>

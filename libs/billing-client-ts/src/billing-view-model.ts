@@ -312,6 +312,27 @@ export function summarizeOffer(
   });
 }
 
+export type OfferedPrice = {
+  readonly amount: string;
+  readonly interval: OfferPriceSpec['interval'];
+};
+
+export function offeredPrice(
+  prices: readonly PriceSummary[],
+  priceKey: string,
+  locale: string,
+  storePrices: Readonly<Record<string, string>> | undefined
+): OfferedPrice | null {
+  const price = prices.find((candidate) => candidate.key === priceKey);
+  if (price === undefined) return null;
+  return {
+    amount:
+      storePrices?.[price.key] ??
+      formatMinorUnits(price.unitAmount, price.currency, locale),
+    interval: price.interval,
+  };
+}
+
 export function formatMinorUnits(
   amount: number,
   currency: string,

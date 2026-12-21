@@ -187,3 +187,32 @@ export function StoryFriendsPlaying(): JSX.Element {
     </Collection>
   );
 }
+
+const STORY_STANDINGS = [
+  { name: 'jordan_plays', wins: 31 },
+  { name: 'priya_k', wins: 22 },
+  { name: 'sam', wins: 9 },
+].map((standing) => ({ ...standing, friend: storyFriend(standing.name) }));
+
+export function StoryStandings(): JSX.Element {
+  return (
+    <Collection scope="topic" title="Standings">
+      <For each={STORY_STANDINGS}>
+        {(standing, place) => (
+          <Entry
+            behavior="read"
+            identity={
+              <StoryFace
+                name={standing.friend.name}
+                id={standing.friend.id}
+                purpose="directory"
+              />
+            }
+            title={`#${String(place() + 1)} ${standing.friend.name}`}
+            description={`${String(standing.wins)} wins`}
+          />
+        )}
+      </For>
+    </Collection>
+  );
+}

@@ -1,8 +1,15 @@
 import type { JSX } from '@solidjs/web';
-import { children, dynamicComponent, Show } from 'solid-js';
+import {
+  children,
+  createEffect,
+  createSignal,
+  dynamicComponent,
+  Show,
+} from 'solid-js';
 import type { ButtonPhase } from '../button-face';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
+import { observeElementResize } from '../observe-element-resize';
 import { Spinner } from '../spinner/index';
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -126,52 +133,64 @@ function reserveText(label: JSX.Element): string | undefined {
   return typeof label === 'string' ? label : undefined;
 }
 
+function labelFits(face: HTMLElement): boolean {
+  const mark = face.firstElementChild;
+  const label = face.lastElementChild;
+  if (!(mark instanceof HTMLElement) || !(label instanceof HTMLElement))
+    return true;
+  const gap = Number.parseFloat(getComputedStyle(face).columnGap) || 0;
+  return mark.offsetWidth + gap + label.scrollWidth <= face.clientWidth + 0.5;
+}
+
+function BusyFace(props: {
+  label: JSX.Element;
+  size: ButtonSizeSpec;
+}): JSX.Element {
+  const [face, setFace] = createSignal<HTMLElement>();
+  const [fits, setFits] = createSignal(true);
+  createEffect(face, (element) => {
+    if (element === undefined) return undefined;
+    const read = (): void => {
+      setFits(labelFits(element));
+    };
+    read();
+    return observeElementResize(element, read);
+  });
+  return (
+    <span
+      ref={setFace}
+      class={`busyFace text textLabel ${props.size.gapClass}`}
+    >
+      <span>
+        <Spinner decorative color="current" size="sm" />
+      </span>
+      <span class={fits() ? undefined : 'sr-only'}>{props.label}</span>
+    </span>
+  );
+}
+
 /**
- * Both rows occupy the same grid cell from the first paint. The same CSS
- * lays out the active and reserved rows, even when a toolbar stacks icons.
- * A spinner without a label keeps the idle row as the accessible name.
+ * Both faces occupy the idle face's footprint from the first paint, so the
+ * button never changes size when work starts. A spinner without a label
+ * keeps the idle row as the accessible name.
  */
 export function ButtonContent(props: ButtonContentProps): JSX.Element {
   const pending = () => props.phase === 'loading';
   const label = children(() => props.labels.loadingLabel);
-  const reserve = () => (pending() ? undefined : reserveText(label()));
   return (
-    <span
-      class={[
-        'flex-auto min-w-0 items-center justify-center',
-        props.labels.loadingLabel == null ? 'box' : 'controlFaces',
-      ]}
-    >
+    <span class="box flex-auto min-w-0 items-center justify-center">
       <ButtonIdleContent {...props} />
-      <Show
-        when={label() != null}
-        fallback={
-          <Show when={pending()}>
+      <Show when={pending()}>
+        <Show
+          when={label() != null}
+          fallback={
             <span class="box absolute inset-0 items-center justify-center pointer-events-none">
               <Spinner decorative color="current" size="sm" />
             </span>
-          </Show>
-        }
-      >
-        <div
-          class={[FACE, props.size.gapClass, { invisible: !pending() }]}
-          aria-hidden={pending() ? undefined : 'true'}
+          }
         >
-          <span class="box size-4">
-            <Show when={pending()}>
-              <Spinner decorative color="current" size="sm" />
-            </Show>
-          </span>
-          <p
-            class={[
-              'text textLabel controlLabel text-center',
-              { controlReserve: !pending() },
-            ]}
-            data-reserve={reserve()}
-          >
-            {reserve() === undefined ? label() : null}
-          </p>
-        </div>
+          <BusyFace label={label()} size={props.size} />
+        </Show>
       </Show>
     </span>
   );

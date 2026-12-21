@@ -40,6 +40,12 @@ const meta = {
   args: {
     draft: FILLED,
     geolocationSupported: true,
+    privacy: {
+      accountPrivate: false,
+      profileVisibility: 'everyone',
+      locationVisibility: 'city',
+    },
+    onOpenPrivacy: fn(),
     onPatch: fn(),
     onCaptureLocation: fn(() => Promise.resolve()),
     onSave: fn(() => Promise.resolve()),
@@ -49,18 +55,84 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * The person's saved details: city, region and country; coordinates marked
- * private; play style; and Save details at the end.
+ * The person's saved details: city, region and country with who sees them
+ * on the profile and the way to change that; whether this device's location
+ * is used to match nearby players (off here); play style; and Save details
+ * at the end.
  */
-export const Filled: Story = {};
+export const Filled: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('profile-location-audience')
+    ).toHaveTextContent(
+      'Everyone sees your city, region and country on your profile.'
+    );
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Change who sees it' })
+    );
+    await expect(args.onOpenPrivacy).toHaveBeenCalledOnce();
+  },
+};
 
 /** Nothing saved yet (or still loading): every field shows its example placeholder. */
 export const Empty: Story = { args: { draft: EMPTY } };
 
-/** Coordinates were captured: Clear coordinates appears beside Use current location. */
+/** The default privacy hides the location: the screen says only the person sees it. */
+export const LocationHidden: Story = {
+  args: {
+    privacy: {
+      accountPrivate: false,
+      profileVisibility: 'everyone',
+      locationVisibility: 'nobody',
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('profile-location-audience')
+    ).toHaveTextContent('Only you see this.');
+  },
+};
+
+/** A private account shows its country to friends only, and the screen says so. */
+export const LocationForFriends: Story = {
+  args: {
+    privacy: {
+      accountPrivate: true,
+      profileVisibility: 'everyone',
+      locationVisibility: 'country',
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('profile-location-audience')
+    ).toHaveTextContent('Your friends see only your country on your profile.');
+  },
+};
+
+/**
+ * This device's location is in use for nearby players: the group says On,
+ * offers Update location, and Stop using my location turns it off.
+ */
 export const WithCoordinates: Story = {
   args: {
     draft: { ...FILLED, latMicros: 45_517_000, lngMicros: -122_650_000 },
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('profile-nearby-status')
+    ).toHaveTextContent(/^On\./);
+    await expect(
+      canvas.getByRole('button', { name: 'Update location' })
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Stop using my location' })
+    );
+    await expect(args.onPatch).toHaveBeenCalledWith({
+      latMicros: null,
+      lngMicros: null,
+    });
   },
 };
 
@@ -92,7 +164,7 @@ export const DetectingLocation: Story = {
   },
 };
 
-/** The device answered: a toast says the coordinates are kept private. */
+/** The device answered: a toast says the location was added and still needs saving. */
 export const LocationCaptured: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -102,7 +174,7 @@ export const LocationCaptured: Story = {
     await expect(args.onCaptureLocation).toHaveBeenCalledOnce();
     await expect(
       await within(canvasElement.ownerDocument.body).findByText(
-        'Coordinates captured privately for nearby recommendations.'
+        'Location added. Save details to keep it.'
       )
     ).toBeVisible();
   },
@@ -126,22 +198,17 @@ export const LocationDenied: Story = {
   },
 };
 
-/** A device that cannot tell where it is says so. */
+/** A device that cannot tell where it is says so instead of offering a capture that must fail. */
 export const LocationUnsupported: Story = {
-  args: {
-    geolocationSupported: false,
-    onCaptureLocation: fn(() => Promise.reject(new Error('no geolocation'))),
-  },
+  args: { geolocationSupported: false },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Use current location' })
-    );
     await expect(
-      await within(canvasElement.ownerDocument.body).findByText(
-        'Geolocation is not supported on this device.'
-      )
-    ).toBeVisible();
+      await canvas.findByTestId('profile-nearby-unsupported')
+    ).toHaveTextContent('This device cannot share its location.');
+    await expect(
+      canvas.queryByRole('button', { name: 'Use current location' })
+    ).toBeNull();
   },
 };
 

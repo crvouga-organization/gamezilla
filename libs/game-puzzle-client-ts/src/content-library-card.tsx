@@ -4,6 +4,7 @@ import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { ProgressSegmentState } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { packSolvedLine } from './pack-solved-line';
 
 export type ContentLibraryProgress = {
   readonly completed: number;
@@ -27,7 +28,11 @@ export function ContentProgressLine(props: {
   const { t } = useLingui();
   const count = () =>
     t`${props.progress.completed}\u00a0of\u00a0${props.progress.total}`;
-  const solved = () => t`${count()}\u00a0solved`;
+  const solved = () =>
+    packSolvedLine(props.progress.completed, props.progress.total).replaceAll(
+      ' ',
+      '\u00a0'
+    );
   return (
     <Phrase purpose="citation" testId="content-progress">
       <Show when={props.pack} fallback={solved()}>

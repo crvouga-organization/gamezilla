@@ -10,11 +10,10 @@ import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
   Empty,
   Failure,
-  Loading,
   Restriction,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { FriendUserRow } from './friend-user-row';
 
 export type FriendsListStatus = 'loading' | 'failed' | 'ready';
@@ -64,11 +63,27 @@ const BREADCRUMBS = () => [
   { name: <Trans>Friends</Trans> },
 ];
 
-function FriendsEmptyState(props: { onFindFriends: () => void }): JSX.Element {
+function NoFriendsListed(
+  props: Pick<
+    FriendsListScreenViewProps,
+    'status' | 'onFindFriends' | 'onRetry'
+  >
+): JSX.Element {
   const { t } = useLingui();
   return (
     <Empty
       scope="page"
+      read={{
+        pending: props.status === 'loading',
+        failure:
+          props.status === 'failed'
+            ? {
+                title: <Trans>Your friends could not be loaded</Trans>,
+                retry: () => props.onRetry(),
+                dataSet: { testid: 'friends-load-error' },
+              }
+            : undefined,
+      }}
       subject="friends"
       title={<Trans>No friends yet</Trans>}
       body={
@@ -174,32 +189,6 @@ function GroupHeading(props: {
   );
 }
 
-function FriendsListPlaceholder(
-  props: Pick<
-    FriendsListScreenViewProps,
-    'status' | 'onFindFriends' | 'onRetry'
-  >
-): JSX.Element {
-  return (
-    <Switch
-      fallback={<FriendsEmptyState onFindFriends={props.onFindFriends} />}
-    >
-      <Match when={props.status === 'loading'}>
-        <Loading scope="page" />
-      </Match>
-      <Match when={props.status === 'failed'}>
-        <Failure
-          scope="page"
-          title={<Trans>Your friends could not be loaded</Trans>}
-          body={<Trans>Check your connection and try again.</Trans>}
-          retry={{ onClick: () => props.onRetry() }}
-          dataSet={{ testid: 'friends-load-error' }}
-        />
-      </Match>
-    </Switch>
-  );
-}
-
 function useFindFriendsAction(
   props: Pick<FriendsListScreenViewProps, 'friends' | 'onFindFriends'>
 ) {
@@ -259,7 +248,9 @@ function DeniedFriendsScreen(props: { denial: DenialView }): JSX.Element {
  * one room side by side, as the container orders them, over "Everyone
  * else"), a desktop column of friend requests (on a phone, an entry
  * to them at the top of the list instead), and its loading,
- * failed, empty and permission-denied states. Data and navigation arrive as props;
+ * failed, empty and permission-denied states. A list kept from an earlier
+ * visit stays up while its refresh fails, under a notice that says so and
+ * offers the retry. Data and navigation arrive as props;
  * `FriendsListScreen` wires them to the sync engine.
  */
 export function FriendsListScreenView(
@@ -280,13 +271,25 @@ export function FriendsListScreenView(
           actions={headerActions()}
           actionsMayChange
           context={props.aside}
-          tools={<>{props.notice}</>}
+          tools={
+            <>
+              {props.notice}
+              <Show when={props.status === 'failed' && items().length > 0}>
+                <Failure
+                  read="outdated"
+                  scope="section"
+                  retry={() => props.onRetry()}
+                  dataSet={{ testid: 'friends-stale' }}
+                />
+              </Show>
+            </>
+          }
           pendingRequests={props.requests}
         >
           <Show
             when={items().length > 0}
             fallback={
-              <FriendsListPlaceholder
+              <NoFriendsListed
                 status={props.status}
                 onFindFriends={props.onFindFriends}
                 onRetry={props.onRetry}

@@ -48,6 +48,22 @@
   min-block-size: 2lh;
   gap: var(--ui-space-2);
 }
+.hint > span {
+  text-align: start;
+}
+.status[data-chooses="true"] {
+  min-block-size: 4rem;
+}
+.invite {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--ui-space-2);
+}
+.invite > button {
+  margin-block: calc(var(--ui-space-2) * -1);
+}
 .presenceSection {
   display: flex;
   justify-content: center;
@@ -237,9 +253,14 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.foot {
+.gamesHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+}
+.note {
   color: var(--ui-color-text-secondary);
-  text-align: center;
+  text-align: start;
 }
 .actionsSection {
   container-type: inline-size;

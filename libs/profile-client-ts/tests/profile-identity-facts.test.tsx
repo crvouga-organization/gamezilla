@@ -122,7 +122,6 @@ function mountProfile(
               ) : undefined
             }
             onOpenFriends={social?.onOpenFriends}
-            onOpenPrivacy={() => undefined}
             onShareProfile={() => undefined}
             onChangeAvatar={onChangeAvatar}
             onEditProfile={() => undefined}
@@ -200,10 +199,35 @@ test('the numbers replace their placeholders instead of rewriting them', async (
     </TaskContext>
   ));
   const placeholders = screen.getAllByText(NO_MATCHES_YET);
-  setView(SOCIAL_VIEW);
-  await waitFor(() => expect(screen.getAllByText('0')).toHaveLength(2));
+  setView({ ...SOCIAL_VIEW, matchesCount: 4, winsCount: 4 });
+  await waitFor(() => expect(screen.getAllByText('4')).toHaveLength(2));
   for (const placeholder of placeholders)
     expect(placeholder.isConnected).toBe(false);
+});
+
+test('a record that has not started is named instead of counted as zeros', () => {
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={PHONE} destination={router}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <ProfileBioMetaView view={SOCIAL_VIEW} reserveStats hideFriendsCount />
+      </ModerationProvider>
+    </TaskContext>
+  ));
+  const record = screen.getByTestId('profile-record-not-started');
+  expect(record.textContent).toContain('No matches yet');
+  expect(screen.queryByText('Win rate')).toBeNull();
+});
+
+test("another person's profile still counts their matches from zero", () => {
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={PHONE} destination={router}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <ProfileBioMetaView view={SOCIAL_VIEW} reserveStats />
+      </ModerationProvider>
+    </TaskContext>
+  ));
+  expect(screen.queryByTestId('profile-record-not-started')).toBeNull();
+  expect(screen.getByText('Matches')).toBeDefined();
 });
 
 // regression: profile-phone-avatar-echoes-header
@@ -244,16 +268,22 @@ test('the picture itself is the change-avatar control, with no separate button t
 
 test('the mobile profile action row fills its available width and wraps', () => {
   mountProfile(true, undefined, PHONE, {});
-  const share = screen.getByRole('button', { name: 'Share' });
+  const share = screen.getByRole('button', { name: 'Share profile' });
   const row = share.closest('[data-component="StackHorizontal"]');
   expect(row?.classList.contains('w-full')).toBe(true);
   expect(row?.classList.contains('flex-wrap')).toBe(true);
-  expect(row?.contains(screen.getByRole('button', { name: 'Privacy' }))).toBe(
-    true
-  );
   expect(
     row?.contains(screen.getByRole('button', { name: 'Edit profile' }))
   ).toBe(true);
+});
+
+test('the identity offers Edit profile and Share, and leaves privacy to the edit menu', () => {
+  mountProfile(true, undefined, PHONE, {});
+  const row = screen
+    .getByRole('button', { name: 'Edit profile' })
+    .closest('[data-component="StackHorizontal"]');
+  expect(row?.querySelectorAll('button')).toHaveLength(2);
+  expect(screen.queryByRole('button', { name: 'Privacy' })).toBeNull();
 });
 
 test('the mobile tabbed profile omits the redundant destinations below the tabs', () => {

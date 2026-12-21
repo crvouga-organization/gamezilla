@@ -118,11 +118,18 @@
       :has([data-record-outline])
     ) {
     & > .status {
-      flex-grow: 3;
+      flex: 0 1 auto;
+      max-width: 50%;
+    }
+    & > .status:not(:has([data-turn-pill])) {
+      max-width: max(64%, 14rem);
     }
     & > [data-game-slot="history"] {
-      flex-grow: 2;
+      flex: 1 1 0;
       min-width: 9rem;
+    }
+    & > .status:not(:has([data-turn-pill])) ~ [data-game-slot="history"] {
+      min-width: var(--ui-control-size-md);
     }
     & [data-turn-pill-words] > [data-turn-pill-line] {
       flex: none;
@@ -157,13 +164,6 @@
 @container game-column (width < 880px) or (height < 540px) {
   .railed {
     --game-guidance-room: 0px;
-  }
-  .railed [data-board-guidance]:not(:focus-within) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 }
 

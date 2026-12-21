@@ -4,6 +4,10 @@ import type {
 } from '@libs/game-puzzle-shared-ts/content-types';
 import type { ContentBuilderPlace } from '@libs/puzzle-draft-client-ts/content-places';
 import type { ContentBuilderStanding } from '@libs/puzzle-publication-client-ts/content-builder-standing';
+import {
+  ContentDenied,
+  ContentUnavailable,
+} from '@libs/puzzle-publication-client-ts/content-unavailable';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Authoring } from '@pkgs/ui-records-client-ts/authoring';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -15,12 +19,14 @@ import {
   Alerts,
   Failure,
   Loading,
-  Restriction,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
-import { ContentAuthorActions } from './content-author-actions';
+import {
+  ContentAuthorNext,
+  ContentAuthorTools,
+} from './content-author-actions';
 import {
   ContentAuthorBoardView,
   ContentAuthorCopiesView,
@@ -94,21 +100,29 @@ export type ContentAuthorScreenViewProps = {
   readonly onLeave: () => void;
 };
 
+function useSaveLine(): (save: ContentDraftSave) => string {
+  const { t } = useLingui();
+  return (save) => {
+    if (save.saving) return t`Saving…`;
+    if (save.error !== null) return t`Not saved`;
+    return save.dirty ? t`Unsaved changes` : t`Saved on this device.`;
+  };
+}
+
 function SaveLine(props: {
   readonly workspace: Pick<ContentAuthorScreenViewProps, 'save'>;
 }): JSX.Element {
-  const { t } = useLingui();
+  const line = useSaveLine();
+  const failed = () =>
+    !props.workspace.save.saving && props.workspace.save.error !== null;
   return (
     <Phrase
       purpose="citation"
+      meaning={failed() ? 'failure' : undefined}
       update="event"
       testId="content-draft-save-status"
     >
-      {props.workspace.save.saving
-        ? t`Saving…`
-        : props.workspace.save.dirty
-          ? t`Unsaved changes`
-          : t`Saved on this device.`}
+      {line(props.workspace.save)}
     </Phrase>
   );
 }
@@ -287,58 +301,17 @@ function AuthorShell(
         title={<AuthorTitle title={props.draft.body.title} />}
         state={<AuthorStatus workspace={props.draft} />}
         issues={<AuthorNotices workspace={props.draft} />}
-        changes={
+        tools={
           <>
             {props.draft.history}
-            <ContentAuthorActions view={props.draft} />
+            <ContentAuthorTools view={props.draft} />
           </>
         }
+        next={<ContentAuthorNext view={props.draft} />}
       >
         <AuthorPlace workspace={props.draft} />
       </Authoring>
     </>
-  );
-}
-
-function ReturnToPuzzles(props: {
-  onReturnToLibrary: () => void;
-}): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Action
-      purpose="alternative"
-      label={t`Return to puzzles`}
-      run={() => props.onReturnToLibrary()}
-      dataSet={{ testid: 'content-author-return' }}
-    />
-  );
-}
-
-function AuthorDenied(props: {
-  denial: DenialView;
-  onReturnToLibrary: () => void;
-}): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Show
-      when={props.denial.action === undefined}
-      fallback={
-        <Section purpose="denial">
-          <Restriction denial={props.denial} />
-          <ReturnToPuzzles onReturnToLibrary={props.onReturnToLibrary} />
-        </Section>
-      }
-    >
-      <Restriction
-        denial={{
-          ...props.denial,
-          action: {
-            label: t`Return to puzzles`,
-            onPress: () => props.onReturnToLibrary(),
-          },
-        }}
-      />
-    </Show>
   );
 }
 
@@ -348,22 +321,14 @@ function AuthorUnavailable(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Failure
-      scope="page"
+    <ContentUnavailable
+      cause={props.gone ? 'gone' : 'missing'}
       title={
         props.gone
           ? t`This draft is no longer here`
-          : t`This draft is not available on this device`
+          : t`This draft has not reached this device`
       }
-      body={
-        props.gone
-          ? t`It was removed, or it belongs to another account. Return to your puzzles to open another.`
-          : t`Return to your library, reconnect and open it again. Your saved work stays kept.`
-      }
-      secondary={{
-        label: t`Return to puzzles`,
-        onClick: () => props.onReturnToLibrary(),
-      }}
+      onReturnToLibrary={props.onReturnToLibrary}
     />
   );
 }
@@ -393,7 +358,7 @@ export function ContentAuthorScreenView(
       </Match>
       <Match when={props.denial}>
         {(denial) => (
-          <AuthorDenied
+          <ContentDenied
             denial={denial()}
             onReturnToLibrary={props.onReturnToLibrary}
           />

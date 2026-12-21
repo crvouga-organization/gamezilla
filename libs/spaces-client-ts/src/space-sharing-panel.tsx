@@ -27,7 +27,7 @@ export type SpaceSharingPanelProps = {
   readonly youHost?: boolean | undefined;
 };
 
-/** The action bar (Add person + Share) above the space's live people list. */
+/** The action bar (Add person + the space link) above the space's live people list. */
 export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
   const { t } = useLingui();
   const nativeShare = () => props.shareMode === 'native';
@@ -39,12 +39,12 @@ export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
     get labels() {
       return nativeShare()
         ? {
-            idle: t`Share`,
+            idle: t`Share link`,
             loading: t`Sharing…`,
             error: t`Couldn't share`,
           }
         : {
-            idle: t`Share`,
+            idle: t`Copy link`,
             loading: t`Copying…`,
             success: t`Link copied`,
             error: t`Couldn't copy`,
@@ -59,7 +59,7 @@ export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
           scope="choice"
           purpose="primary"
           operation={shareButton}
-          task="share"
+          task={nativeShare() ? 'share' : 'copy'}
           dataSet={{ testid: Handles.spaceCopyLink }}
         />
       </Section>
@@ -73,7 +73,10 @@ export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
             </Trans>
           }
         >
-          <Trans>Anyone with the link can join while you're online.</Trans>
+          <Trans>
+            Anyone with the link can join while you're online. Stopping the
+            space turns the link off.
+          </Trans>
         </Show>
       </Narrative>
     </Section>

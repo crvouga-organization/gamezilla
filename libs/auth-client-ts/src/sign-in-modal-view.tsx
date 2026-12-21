@@ -8,7 +8,7 @@ import { Prompt, Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
-import { authFlowErrorMessage } from './auth-flow-messages';
+import { authFlowReason } from './auth-flow-messages';
 import { SignInLinkRequiredContent } from './sign-in-link-required';
 import { SignInModalBody } from './sign-in-modal-body';
 import type { SignInPhase } from './use-sign-in-modal-lifecycle';
@@ -60,6 +60,7 @@ export function SignInModalView(props: SignInModalViewProps): JSX.Element {
     >
       <SignInPhaseContent
         face={face()}
+        unavailable={props.signInUnavailableReason !== null}
         error={() => props.error}
         onClose={props.onClose}
         onRetry={props.onRetry}
@@ -82,6 +83,7 @@ export function SignInModalView(props: SignInModalViewProps): JSX.Element {
 
 function SignInPhaseContent(props: {
   face: SignInFace;
+  unavailable: boolean;
   error: () => Error | null;
   onClose: () => void;
   onRetry: () => void;
@@ -94,7 +96,11 @@ function SignInPhaseContent(props: {
   return (
     <Switch>
       <Match when={props.face === 'idle'}>
-        <Prompt outcome="cancel" label={t`Close`} leave={props.onClose}>
+        <Prompt
+          outcome="cancel"
+          label={props.unavailable ? t`Close` : t`Not now`}
+          leave={props.onClose}
+        >
           {props.idleBody}
         </Prompt>
       </Match>
@@ -168,10 +174,6 @@ function SignInErrorContent(props: {
   onRetry: () => void;
 }): JSX.Element {
   const { i18n, t } = useLingui();
-  const message = (): string | null => {
-    const error = props.error();
-    return error === null ? null : authFlowErrorMessage(i18n(), error);
-  };
   return (
     <Section purpose="unit" testId={Handles.authSignInFailed}>
       <Prompt outcome="cancel" label={t`Close`} leave={props.onClose}>
@@ -179,7 +181,10 @@ function SignInErrorContent(props: {
           <Failure
             scope="page"
             title={t`Sign-in failed`}
-            body={message() ?? t`Sign-in was cancelled or didn't finish.`}
+            body={
+              authFlowReason(i18n(), props.error()) ??
+              t`Sign-in was cancelled or didn't finish.`
+            }
             retry={{ label: t`Try again`, onClick: props.onRetry }}
           />
         </StateArea>

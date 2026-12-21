@@ -35,7 +35,7 @@ export const Syncing: Story = {
   args: { ...LIBRARY_STORY_EMPTY, syncing: true },
 };
 
-/** Someone signed out: creating and their own content are behind sign-in. */
+/** Someone signed out: creating and their own content are behind the same sign-in, asked for once. */
 export const Denied: Story = {
   args: {
     drafts: [],

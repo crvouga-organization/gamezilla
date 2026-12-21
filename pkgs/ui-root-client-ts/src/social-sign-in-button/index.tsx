@@ -137,7 +137,7 @@ export function SocialSignInButton(
   return (
     <SdkButton
       class={[
-        'clickable clickableOpacity max-w-full flex-row items-center justify-center',
+        'clickable clickableOpacity hitTarget max-w-full flex-row items-center justify-center',
         { 'opacity-disabled': isDisabled() },
       ]}
       {...dataAttrs({

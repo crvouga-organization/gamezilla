@@ -3,9 +3,13 @@ import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 
 type DangerProps = {
+  /** The stored username, for the dialogs' handles. */
   username: string;
+  /** The person as the screen names them, for the dialogs' words. */
+  name: string;
   removeOpen: boolean;
   blockOpen: boolean;
   reporting?: boolean;
@@ -14,22 +18,33 @@ type DangerProps = {
   onRemove: () => Promise<void>;
   onBlock: () => Promise<void>;
 };
+
 function RemoveFriendDialog(
   props: Pick<
     DangerProps,
-    'username' | 'removeOpen' | 'onCloseRemove' | 'onRemove'
+    'username' | 'name' | 'removeOpen' | 'onCloseRemove' | 'onRemove'
   >
 ) {
   return (
     <Change
       consequence="delete"
       visible={props.removeOpen}
-      title={<Trans>Remove friend?</Trans>}
-      message={<Trans>They will be removed from your friends list.</Trans>}
+      title={<Trans>Remove {props.name} from your friends?</Trans>}
+      message={
+        <Trans>
+          You stop seeing each other in your friends lists. You can send a new
+          friend request later.
+        </Trans>
+      }
       submitLabel={<Trans>Remove</Trans>}
       loadingLabel={<Trans>Removing friend…</Trans>}
       successTitle={<Trans>Friend removed</Trans>}
-      errorTitle={<Trans>This friend could not be removed. Try again.</Trans>}
+      errorTitle={<Trans>Couldn't remove {props.name}</Trans>}
+      errorBody={
+        <Trans>
+          You're still friends. Check your connection and try again.
+        </Trans>
+      }
       submitDataSet={{ testid: Handles.friendRemoveConfirm(props.username) }}
       cancelDataSet={{ testid: Handles.friendRemoveCancel(props.username) }}
       successDataSet={{ testid: Handles.friendRemoveSuccess(props.username) }}
@@ -40,10 +55,24 @@ function RemoveFriendDialog(
   );
 }
 
+function BlockFailureTitle(props: {
+  name: string;
+  reporting: boolean | undefined;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.reporting}
+      fallback={<Trans>Couldn't block {props.name}</Trans>}
+    >
+      <Trans>Couldn't report and block {props.name}</Trans>
+    </Show>
+  );
+}
+
 function BlockUserDialog(
   props: Pick<
     DangerProps,
-    'username' | 'blockOpen' | 'reporting' | 'onCloseBlock' | 'onBlock'
+    'username' | 'name' | 'blockOpen' | 'reporting' | 'onCloseBlock' | 'onBlock'
   >
 ) {
   return (
@@ -52,9 +81,9 @@ function BlockUserDialog(
       visible={props.blockOpen}
       title={
         props.reporting ? (
-          <Trans>Report and block this player?</Trans>
+          <Trans>Report and block {props.name}?</Trans>
         ) : (
-          <Trans>Block this user?</Trans>
+          <Trans>Block {props.name}?</Trans>
         )
       }
       message={
@@ -71,24 +100,24 @@ function BlockUserDialog(
         props.reporting ? (
           <Trans>Queuing report and block request…</Trans>
         ) : (
-          <Trans>Blocking user…</Trans>
+          <Trans>Blocking…</Trans>
         )
       }
       successTitle={
         props.reporting ? (
           <Trans>Report and block request queued</Trans>
         ) : (
-          <Trans>User blocked</Trans>
+          <Trans>{props.name} is blocked</Trans>
         )
       }
       errorTitle={
+        <BlockFailureTitle name={props.name} reporting={props.reporting} />
+      }
+      errorBody={
         props.reporting ? (
-          <Trans>
-            Could not queue your request. Try again or block the player without
-            reporting.
-          </Trans>
+          <Trans>Try again, or block them without reporting.</Trans>
         ) : (
-          <Trans>This user could not be blocked. Try again.</Trans>
+          <Trans>Check your connection and try again.</Trans>
         )
       }
       submitDataSet={{ testid: Handles.friendBlockConfirm(props.username) }}
@@ -105,12 +134,14 @@ export function FriendUserDangerModals(props: DangerProps): JSX.Element {
     <>
       <RemoveFriendDialog
         username={props.username}
+        name={props.name}
         removeOpen={props.removeOpen}
         onCloseRemove={props.onCloseRemove}
         onRemove={props.onRemove}
       />
       <BlockUserDialog
         username={props.username}
+        name={props.name}
         blockOpen={props.blockOpen}
         reporting={props.reporting ?? false}
         onCloseBlock={props.onCloseBlock}
