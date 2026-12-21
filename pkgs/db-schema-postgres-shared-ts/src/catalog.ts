@@ -36,15 +36,18 @@ async function readPrimaryKeySet(
     table_name: string;
     column_name: string;
   }>(sql`
-    SELECT tc.table_name, kcu.column_name
-    FROM information_schema.table_constraints tc
-    JOIN information_schema.key_column_usage kcu
-      ON tc.constraint_name = kcu.constraint_name
-     AND tc.table_schema = kcu.table_schema
-     AND tc.table_name = kcu.table_name
-    WHERE tc.table_schema = ${schemaName}
-      AND tc.constraint_type = 'PRIMARY KEY'
-      AND tc.table_name IN (${join([...declaredSet])})
+    SELECT t.relname AS table_name, a.attname AS column_name
+    FROM pg_constraint con
+    JOIN pg_class t ON t.oid = con.conrelid
+    JOIN pg_namespace n ON n.oid = t.relnamespace
+    JOIN pg_attribute a
+      ON a.attrelid = t.oid
+     AND a.attnum = ANY(con.conkey)
+    WHERE n.nspname = ${schemaName}
+      AND con.contype = 'p'
+      AND t.relname IN (${join([...declaredSet])})
+      AND a.attnum > 0
+      AND NOT a.attisdropped
   `);
   return new Set(pkRows.map((r) => `${r.table_name}.${r.column_name}`));
 }
@@ -88,11 +91,26 @@ async function readDeclaredPostgresTables(
   if (declaredSet.size === 0) return tables;
 
   const colRows = await client.query<ColumnRow>(sql`
-    SELECT table_name, column_name, data_type, udt_name, is_nullable, column_default
-    FROM information_schema.columns
-    WHERE table_schema = ${schemaName}
-      AND table_name IN (${join([...declaredSet])})
-    ORDER BY table_name, ordinal_position
+    SELECT
+      c.relname AS table_name,
+      a.attname AS column_name,
+      format_type(a.atttypid, a.atttypmod) AS data_type,
+      t.typname AS udt_name,
+      CASE WHEN a.attnotnull THEN 'NO' ELSE 'YES' END AS is_nullable,
+      pg_get_expr(ad.adbin, ad.adrelid) AS column_default
+    FROM pg_attribute a
+    JOIN pg_class c ON c.oid = a.attrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    JOIN pg_type t ON t.oid = a.atttypid
+    LEFT JOIN pg_attrdef ad
+      ON ad.adrelid = a.attrelid
+     AND ad.adnum = a.attnum
+    WHERE n.nspname = ${schemaName}
+      AND c.relkind IN ('r', 'p')
+      AND c.relname IN (${join([...declaredSet])})
+      AND a.attnum > 0
+      AND NOT a.attisdropped
+    ORDER BY c.relname, a.attnum
   `);
 
   const pkSet = await readPrimaryKeySet(client, schemaName, declaredSet);
