@@ -535,7 +535,6 @@ function SpaceTools(
         shortLabel={t`Settings`}
         icon={SettingsIcon}
         onPress={props.onSettings}
-        disabled={props.following}
         testId={props.testIds?.settings}
       />
       <BarButton

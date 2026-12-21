@@ -110,7 +110,7 @@ export function SpaceManagementView(
       closeDataSet={{ testid: Handles.spaceMembersClose }}
     >
       <Show
-        when={settings() && !props.presenceOnly}
+        when={settings()}
         fallback={<Section purpose="members">{props.people}</Section>}
       >
         <Topics

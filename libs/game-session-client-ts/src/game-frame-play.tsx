@@ -125,10 +125,10 @@ function frameBoardOwnProps(
       return model.simulation.active() ? null : livePlayerSide(model, review);
     },
     get viewer() {
+      const side = model.mySide();
+      if (side === null) return null;
       const game = model.current();
-      return live() && game
-        ? gameSessionPlayingSide(game, model.myId())
-        : model.mySide();
+      return live() && game ? gameSessionPlayingSide(game, model.myId()) : side;
     },
   };
 }

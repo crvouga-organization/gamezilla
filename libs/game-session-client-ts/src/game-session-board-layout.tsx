@@ -89,6 +89,7 @@ type SessionPlay = {
 export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
   const session = useSpaceSessionStatus();
   const active = () => !session?.readOnly;
+  const watching = () => !session?.paused && props.session.viewerSide === null;
   return (
     <GameActivity
       activity="play"
@@ -106,15 +107,21 @@ export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
         }
         status={
           <Show
-            when={active()}
+            when={active() || watching()}
             fallback={<ReadOnlyLine session={props.session} />}
           >
             {props.statusLine}
           </Show>
         }
-        turnExplained={props.turnExplained === true}
+        turnExplained={active() && props.turnExplained === true}
         companion={
-          <Show when={hasStarted(props.session.phase) && !session?.paused}>
+          <Show
+            when={
+              hasStarted(props.session.phase) &&
+              !session?.paused &&
+              !session?.following
+            }
+          >
             <SessionCompanion session={props.session} />
           </Show>
         }
