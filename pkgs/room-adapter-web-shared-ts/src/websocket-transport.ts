@@ -257,7 +257,6 @@ export class WebSocketRoomTransport implements ClientTransport {
 
   private onHeartbeatMissed(generation: number): void {
     if (this.destroyed || generation !== this.openGeneration) return;
-    this.clearConnectTimeout();
     clearHeartbeat(this.heartbeat, this.timers);
     this.releaseSocket('heartbeat missed');
     for (const h of this.handlerSets) {
