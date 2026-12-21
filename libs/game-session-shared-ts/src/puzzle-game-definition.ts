@@ -1,4 +1,9 @@
-import type { GameDefinition, GameOwnRoom } from '@libs/spaces-shared-ts/game';
+import { CONTENT_TRAILS } from '@libs/game-puzzle-shared-ts/content-trail-selection';
+import type {
+  GameDefinition,
+  GameOwnRoom,
+  SharedGameModule,
+} from '@libs/spaces-shared-ts/game';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 
@@ -13,6 +18,7 @@ export class DefinedPuzzleGame implements GameDefinition {
   readonly #defined = true;
   readonly id: string;
   readonly puzzleContent: PuzzleContent;
+  readonly sharedModules: readonly SharedGameModule[] = [CONTENT_TRAILS];
   readonly commandRouters: GameOwnRoom['commandRouters'];
   readonly eventRouters: GameOwnRoom['eventRouters'];
   readonly recoverEffects = () => [];
