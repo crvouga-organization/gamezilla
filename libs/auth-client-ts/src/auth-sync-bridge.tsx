@@ -7,6 +7,7 @@ import {
   nextPushReconnectState,
   triggerImmediateSessionRevalidation,
 } from './session-invalidation';
+import { useCurrentAccountId } from './use-current-account-id';
 import { useFreshAuthToken } from './use-fresh-auth-token';
 
 /**
@@ -16,6 +17,7 @@ import { useFreshAuthToken } from './use-fresh-auth-token';
  */
 export function AuthSyncBridge(props: ParentProps): JSX.Element {
   const token = useFreshAuthToken();
+  const accountId = useCurrentAccountId();
   const engine = useSyncEngineInstance();
   const log = useLogger('auth-sync');
   createEffect(
@@ -38,7 +40,11 @@ export function AuthSyncBridge(props: ParentProps): JSX.Element {
         const next = nextPushReconnectState(reconnect, status);
         reconnect = next.state;
         if (!next.revalidate) return;
-        triggerImmediateSessionRevalidation({ reason: 'push_reconnect' });
+        const id = accountId();
+        triggerImmediateSessionRevalidation({
+          reason: 'push_reconnect',
+          ...(id === null ? {} : { accountId: id }),
+        });
       });
     }
   );

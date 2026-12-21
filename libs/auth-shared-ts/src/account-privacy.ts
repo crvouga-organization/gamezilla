@@ -21,8 +21,7 @@ type AccountCacheEntry = {
 
 type AccountCache = Map<string, AccountCacheEntry>;
 
-const accountIdCaches = new WeakMap<SqlClient, AccountCache>();
-const scopedAccountCache: AccountCache = new Map();
+const accountIdCaches = new WeakMap<object, AccountCache>();
 const accountInvalidationSeq = new Map<string, number>();
 const externalUserInvalidationSeq = new Map<string, number>();
 const cacheEpoch = { invalidationSeq: 0, clearedSeq: 0 };
@@ -53,19 +52,20 @@ function isEntryStale(
   return false;
 }
 
-function dbScopeSchema(db: SqlClient): string | null {
-  if (!('dbScope' in db)) return null;
-  const scope: unknown = Reflect.get(db, 'dbScope');
-  if (
-    typeof scope === 'object' &&
-    scope !== null &&
-    'schema' in scope &&
-    typeof scope.schema === 'string' &&
-    scope.schema.length > 0
-  ) {
-    return scope.schema;
+function cacheOwnerFor(db: SqlClient): object {
+  if ('dbScope' in db) {
+    const scope: unknown = Reflect.get(db, 'dbScope');
+    if (
+      typeof scope === 'object' &&
+      scope !== null &&
+      'schema' in scope &&
+      typeof scope.schema === 'string' &&
+      scope.schema.length > 0
+    ) {
+      return scope;
+    }
   }
-  return null;
+  return db;
 }
 
 function currentBearerCacheSeq(): number {
@@ -78,22 +78,15 @@ function cacheBindingFor(
   externalUserId: string,
   email: string | null
 ): { readonly cache: AccountCache; readonly key: string } {
-  const scope = dbScopeSchema(db);
-  const emailPart = email ?? '';
-  if (scope !== null) {
-    return {
-      cache: scopedAccountCache,
-      key: `${scope}\0${provider}\0${externalUserId}\0${emailPart}`,
-    };
-  }
-  let cache = accountIdCaches.get(db);
+  const owner = cacheOwnerFor(db);
+  let cache = accountIdCaches.get(owner);
   if (cache === undefined) {
     cache = new Map();
-    accountIdCaches.set(db, cache);
+    accountIdCaches.set(owner, cache);
   }
   return {
     cache,
-    key: `${provider}\0${externalUserId}\0${emailPart}`,
+    key: `${provider}\0${externalUserId}\0${email ?? ''}`,
   };
 }
 
@@ -110,7 +103,6 @@ function evictExternalUser(cache: AccountCache, externalUserId: string): void {
 }
 
 function clearBearerAccountCache(): void {
-  scopedAccountCache.clear();
   cacheEpoch.invalidationSeq += 1;
   cacheEpoch.clearedSeq = cacheEpoch.invalidationSeq;
   accountInvalidationSeq.clear();
@@ -119,9 +111,8 @@ function clearBearerAccountCache(): void {
 
 function invalidateBearerAccountCache(accountId: string, db?: SqlClient): void {
   recordInvalidation(accountInvalidationSeq, accountId);
-  evictAccount(scopedAccountCache, accountId);
   if (db === undefined) return;
-  const local = accountIdCaches.get(db);
+  const local = accountIdCaches.get(cacheOwnerFor(db));
   if (local !== undefined) evictAccount(local, accountId);
 }
 
@@ -130,9 +121,8 @@ function invalidateBearerExternalUserCache(
   db?: SqlClient
 ): void {
   recordInvalidation(externalUserInvalidationSeq, externalUserId);
-  evictExternalUser(scopedAccountCache, externalUserId);
   if (db === undefined) return;
-  const local = accountIdCaches.get(db);
+  const local = accountIdCaches.get(cacheOwnerFor(db));
   if (local !== undefined) evictExternalUser(local, externalUserId);
 }
 

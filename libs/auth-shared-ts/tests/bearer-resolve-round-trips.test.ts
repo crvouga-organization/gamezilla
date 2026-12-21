@@ -317,6 +317,18 @@ test('scoped bearer resolution hits cache across distinct request SqlClients wit
     });
     expect(req2.statements).toBe(0);
 
+    const isolatedCounted = countingRoundTrips(db);
+    const isolatedClient = Object.assign(
+      Object.create(isolatedCounted.client),
+      { dbScope: createPostgresDbScope('bearer_cache_test') }
+    );
+    await new BearerAuthResolver(
+      isolatedClient,
+      authServer,
+      time
+    ).buildAppAuthContext('token', DEVICE_ID);
+    expect(isolatedCounted.statements()).toBe(1);
+
     invalidateBearerAccountCache('account');
     expect((await resolveFreshClient()).statements).toBe(1);
 
