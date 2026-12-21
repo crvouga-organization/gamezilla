@@ -1,12 +1,47 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import {
+  Collection,
+  Entry,
+} from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { useEventTime } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
-import { SpacesList } from './spaces-list';
+import { For, Show } from 'solid-js';
 import { useStoppedSpacesState } from './use-stopped-spaces';
+
+function startedAtOf(space: SpaceCardData): string | null {
+  const value = space.startedAt?.trim();
+  return value !== undefined && value.length > 0 ? value : null;
+}
+
+function StoppedSpaceStarted(props: { readonly at: string }): JSX.Element {
+  const { t } = useLingui();
+  const ago = useEventTime(() => props.at);
+  return <>{t`Started ${ago()}`}</>;
+}
+
+function StoppedSpaceRow(props: {
+  readonly space: SpaceCardData;
+  readonly onOpenSpace: (spaceId: string) => void;
+}): JSX.Element {
+  return (
+    <Entry
+      behavior="open"
+      title={props.space.title}
+      value={
+        <Show when={startedAtOf(props.space)} keyed>
+          {(at) => <StoppedSpaceStarted at={at} />}
+        </Show>
+      }
+      valueKind="timestamp"
+      dataSet={{ testid: Handles.spaceLobbyCard(props.space.spaceId) }}
+      run={() => props.onOpenSpace(props.space.spaceId)}
+    />
+  );
+}
 
 export function StoppedSpacesView(props: {
   readonly spaces: readonly SpaceCardData[];
@@ -32,7 +67,16 @@ export function StoppedSpacesView(props: {
           />
         }
       >
-        <SpacesList spaces={props.spaces} onOpenSpace={props.onOpenSpace} />
+        <Collection scope="topic">
+          <For each={props.spaces} keyed={(space) => space.spaceId}>
+            {(space) => (
+              <StoppedSpaceRow
+                space={space()}
+                onOpenSpace={props.onOpenSpace}
+              />
+            )}
+          </For>
+        </Collection>
       </Show>
     </Section>
   );

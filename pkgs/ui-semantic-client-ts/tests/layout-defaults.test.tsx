@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { flush } from 'solid-js';
 import { Related } from '../src/semantic-section';
@@ -36,3 +38,38 @@ test.each(['statistics', 'totals'] as const)(
     }
   }
 );
+
+test('settings keeps a sticky preview aside and attributes reflow into a multi-column grid', () => {
+  const css = readFileSync(
+    join(import.meta.dirname, '../src/private-layout.css'),
+    'utf8'
+  );
+  expect(css).toContain('[data-related="attributes"]');
+  expect(css).toContain('repeat(auto-fit');
+  expect(css).toContain('[data-related="settings"] > :first-child');
+  expect(css).toContain('position: sticky');
+
+  const view = renderWithI18n(() => (
+    <TaskContext scope="content" viewport={{ width: 1440, height: 900 }}>
+      <Related relationship="settings" testId="studio">
+        <div>Preview</div>
+        <Related relationship="attributes" testId="traits">
+          <div>Eyes</div>
+          <div>Hair</div>
+          <div>Mouth</div>
+        </Related>
+      </Related>
+    </TaskContext>
+  ));
+  try {
+    flush();
+    expect(view.getByTestId('studio').getAttribute('data-related')).toBe(
+      'settings'
+    );
+    expect(view.getByTestId('traits').getAttribute('data-related')).toBe(
+      'attributes'
+    );
+  } finally {
+    view.unmount();
+  }
+});
