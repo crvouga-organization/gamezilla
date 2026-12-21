@@ -56,25 +56,9 @@ function recorded(position: string): readonly string[] {
 }
 
 const VOLLEYS = ['f10', 'a2', 'g10', 'b9', 'f2', 'a1', 'g2', 'c4'];
-const RED_CELLS = [
-  'f2',
-  'g2',
-  'h2',
-  'i2',
-  'j2',
-  'f4',
-  'g4',
-  'h4',
-  'i4',
-  'f6',
-  'g6',
-  'h6',
-  'f8',
-  'g8',
-  'h8',
-  'f10',
-  'g10',
-];
+const RED_CELLS = 'f2 g2 h2 i2 j2 f4 g4 h4 i4 f6 g6 h6 f8 g8 h8 f10 g10'.split(
+  ' '
+);
 const RED_MISSES = 'a2 b2 c2 d2 e2 f2 g2 h2 i2 j2 a4 b4 c4 d4 e4 f4'.split(' ');
 const BLUE_VICTORY = RED_CELLS.flatMap((cell, i) => {
   const reply = RED_MISSES[i];
@@ -479,6 +463,55 @@ export const Arcade: Story = {
 export const NoTouch: Story = {
   ...Salvo,
   args: { position: encodeBattleshipPosition([], 'salvo-notouch') },
+};
+
+/** Mid-game against a bot with the live companion banner visible above the board. */
+export const VsBot: Story = {
+  render: (args, context) => {
+    const [moves, setMoves] = createSignal([...VOLLEYS]);
+    const [fired, setFired] = createSignal(false);
+    const board = merge(args, {
+      get position() {
+        return after(moves());
+      },
+      get interactive() {
+        return !fired();
+      },
+      onAction: (cell: string) => {
+        if (fired()) return;
+        setMoves([...moves(), cell]);
+        setFired(true);
+      },
+    });
+    return renderGameTable(
+      { gameId: 'battleship', presentation: battleshipPresentation },
+      TWO_PLAYER_SIDES,
+      board,
+      {
+        parameters: {
+          ...context.parameters,
+          table: {
+            mode: 'vs-bot',
+            companion: {
+              line: {
+                message:
+                  'The shortest ship left needs 2 squares in a row. Skip smaller gaps.',
+                mood: 'thinking',
+              },
+              canHint: true,
+              onHint: () => undefined,
+            },
+            get turn() {
+              return fired() ? 'black' : 'white';
+            },
+            get moves() {
+              return recorded(after(moves()));
+            },
+          } satisfies GameTableStory,
+        },
+      }
+    );
+  },
 };
 
 export const Radar: Story = {

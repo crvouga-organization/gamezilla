@@ -197,6 +197,7 @@ function TargetBoardPanel(props: {
   inspect: boolean;
   finished: boolean;
   reserveConfirmation?: boolean | undefined;
+  confirmationActive?: boolean | undefined;
   confirmation: () => JSX.Element;
 }): JSX.Element {
   return (
@@ -228,6 +229,7 @@ function TargetBoardPanel(props: {
       }
       confirmation={props.confirmation}
       reserveConfirmation={props.reserveConfirmation}
+      confirmationActive={props.confirmationActive}
     />
   );
 }
@@ -293,6 +295,7 @@ function SalvoControls(props: {
 type PanelProps = {
   review?: JSX.Element;
   guide?: JSX.Element;
+  density?: ((showTarget: () => void) => JSX.Element) | undefined;
   testId: string;
   labels: Record<BoardView, string>;
   preferences: Aids;
@@ -330,6 +333,18 @@ function RivalWaters(args: {
     !props.interactive && !props.queueing && props.firing === null;
   const confirming = () =>
     !inspect() && (args.view() === 'target' || props.queued !== null);
+  const confirmationActive = () =>
+    confirming() &&
+    !QUIET_STAGES.has(
+      lockOnStage({
+        locked: props.locked,
+        remaining: props.remaining,
+        firing: props.firing,
+        queueing: props.queueing,
+        queued: props.queued,
+        testId: props.testId,
+      })
+    );
   return (
     <TargetBoardPanel
       preferences={props.preferences}
@@ -344,6 +359,7 @@ function RivalWaters(args: {
       inspect={inspect()}
       finished={props.finished}
       reserveConfirmation={props.seated}
+      confirmationActive={confirmationActive()}
       confirmation={() => (
         <Show when={confirming()}>
           <LockOnStatus
@@ -357,6 +373,22 @@ function RivalWaters(args: {
         </Show>
       )}
     />
+  );
+}
+function EncounterActions(args: {
+  battle: PanelProps;
+  view: () => BoardView;
+  showTarget: () => void;
+}): JSX.Element {
+  const props = untrack(() => args.battle);
+  return (
+    <GameActions sizing="content" reserve={props.seated}>
+      <Show when={!props.finished}>{props.density?.(args.showTarget)}</Show>
+      <Show when={!props.finished && args.view() === 'target'}>
+        {props.guide}
+      </Show>
+      {props.review}
+    </GameActions>
   );
 }
 export function FleetEncounter(props: PanelProps): JSX.Element {
@@ -389,6 +421,13 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
         titled
         sideBySide="wide"
         switchPlacement="below"
+        actions={
+          <EncounterActions
+            battle={props}
+            view={view}
+            showTarget={() => setView('target')}
+          />
+        }
         first={
           <OwnBoardPanel
             preferences={props.preferences}
@@ -403,10 +442,6 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
         }
         second={<RivalWaters battle={props} view={view} />}
       />
-      <GameActions sizing="content" reserve={props.seated}>
-        <Show when={!props.finished && view() === 'target'}>{props.guide}</Show>
-        {props.review}
-      </GameActions>
       <Show when={props.interactive && !props.finished && props.salvo}>
         {(salvo) => <SalvoControls salvo={salvo()} testId={props.testId} />}
       </Show>

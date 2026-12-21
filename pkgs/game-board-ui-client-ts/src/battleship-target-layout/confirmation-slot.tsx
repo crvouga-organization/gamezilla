@@ -9,12 +9,17 @@ import styles from './battleship-target-layout.module.css';
  */
 export function BattleshipConfirmationSlot(props: {
   children: JSX.Element;
+  /** Paint the slot's surface only while visible feedback covers the roster. */
+  active?: boolean | undefined;
 }): JSX.Element {
   const slot = createScreenSlot(() => props.children);
   return (
     <div
       class={styles['confirmationSlot']}
       data-empty={slot.present() ? undefined : 'true'}
+      data-active={
+        slot.present() && props.active !== false ? 'true' : undefined
+      }
       {...dataAttrs({ component: 'BattleshipConfirmationSlot' })}
     >
       {slot.content()}
