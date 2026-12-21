@@ -119,7 +119,8 @@ function NavItem(props: { item: AppNavItem }): JSX.Element {
  * Destinations are buttons in a `navigation` landmark (not ARIA tabs), in
  * the `banner` landmark; Tab moves through them in order. An item's `name`
  * is its accessible name when that says more than the label, such as a count
- * its icon only shows ("Notifications, 3 unread"); it contains the label.
+ * its icon shows ("3 Notifications, unread"). It must contain the visible
+ * words in the order drawn, the count first.
  */
 export function AppBar(props: AppBarProps): JSX.Element {
   const { t } = useLingui();

@@ -122,7 +122,7 @@ describe('People says how many are here', () => {
     (width) => {
       const bar = banner({ ...chrome('guest'), presentCount: 3 }, width);
       const people = within(bar).getByRole('button', {
-        name: 'People in this space, 3 here',
+        name: 'People, 3 in this space',
       });
       expect(people.textContent).toContain('3');
     }
@@ -143,7 +143,7 @@ describe('People says how many are here', () => {
     );
     expect(
       within(container).getByRole('button', {
-        name: 'People in this space, 2 here',
+        name: 'People, 2 in this space',
       })
     ).toBeTruthy();
   });

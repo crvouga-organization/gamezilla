@@ -97,7 +97,6 @@ function CopyRow(props: {
           <Phrase purpose="navigation">{t`Use copy`}</Phrase>
         </Show>
       }
-      name={props.current ? undefined : t`Use copy: ${title()}`}
       disabled={props.disabled && !props.current}
       whenAvailable={
         props.current ? undefined : () => props.onSelect(props.copy.id)

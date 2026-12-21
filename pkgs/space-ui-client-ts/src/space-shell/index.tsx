@@ -503,7 +503,7 @@ function SpaceTools(
   const people = (): string =>
     props.presentCount === undefined || props.presentCount < 1
       ? t`People in this space`
-      : t`People in this space, ${props.presentCount} here`;
+      : t`People, ${props.presentCount} in this space`;
   return (
     <div class={styles['spaceBarTools']} data-space-row="tools">
       <Show when={mode() === 'wide'}>

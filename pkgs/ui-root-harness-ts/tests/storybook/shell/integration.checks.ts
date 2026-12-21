@@ -185,7 +185,7 @@ type ActionName = string | RegExp;
 function spaceActions(width: number, end: string): readonly ActionName[] {
   return [
     ...(width >= 1024 ? ['Space settings'] : []),
-    /^People in this space/,
+    /^People(?:, \d+)? in this space/,
     'Space activity',
     'Minimize space',
     end,

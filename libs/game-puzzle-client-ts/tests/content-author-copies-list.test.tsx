@@ -51,7 +51,7 @@ test('what choosing does comes first; each copy says where it was saved, its che
     'Untitled draftSaved on another device · passed its checkUse copy'
   );
   expect(
-    screen.getByRole('button', { name: 'Use copy: Untitled draft' })
+    screen.getByRole('button', { name: /^Untitled draft.*Use copy$/ })
   ).toBeDefined();
   fireEvent.click(screen.getByTestId('content-use-copy-b'));
   expect(chosen).toEqual(['b']);

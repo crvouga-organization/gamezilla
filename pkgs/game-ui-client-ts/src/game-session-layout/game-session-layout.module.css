@@ -125,7 +125,7 @@
       flex: 0 1 auto;
       align-self: center;
       min-height: var(--ui-space-8);
-      padding-inline: var(--ui-space-3);
+      padding: var(--ui-space-1) var(--ui-space-3);
       background: var(--ui-color-tint-subtle);
       box-shadow: inset 0 0 0 var(--ui-ring-hairline) var(--ui-color-tint);
     }
@@ -136,6 +136,9 @@
       overflow: hidden;
       font-size: var(--ui-text-caption-size);
       line-height: 1.3;
+    }
+    & [data-turn-pill][data-emphasis="yours"] [data-turn-pill-line] {
+      line-height: 1.15;
     }
     & [data-turn-pill-words] > [data-turn-pill-line][data-tight] {
       -webkit-line-clamp: 3;

@@ -260,7 +260,7 @@ function useUnreadName(): (label: string, count: number) => string {
   const { t } = useLingui();
   return (label, count) => {
     const shown = inboxBadge(count);
-    return shown === undefined ? label : t`${label}, ${shown} unread`;
+    return shown === undefined ? label : t`${shown} ${label}, unread`;
   };
 }
 

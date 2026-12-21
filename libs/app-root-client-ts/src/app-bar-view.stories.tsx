@@ -112,7 +112,7 @@ export const UnreadNotifications: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole('button', { name: 'Notifications, 3 unread' })
+      canvas.getByRole('button', { name: '3 Notifications, unread' })
     ).toBeVisible();
   },
 };

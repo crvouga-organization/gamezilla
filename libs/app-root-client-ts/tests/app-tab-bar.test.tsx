@@ -95,7 +95,7 @@ describe('app tab bar', () => {
   test('the notifications tab says how many are unread, which its badge only shows', () => {
     renderTabBar([...TABS, inboxTab(3)]);
     expect(
-      screen.getByRole('button', { name: 'Notifications, 3 unread' })
+      screen.getByRole('button', { name: '3 Notifications, unread' })
     ).toBeTruthy();
     expect(screen.getByTestId('tab-notifications').textContent).toContain('3');
   });
@@ -103,7 +103,7 @@ describe('app tab bar', () => {
   test('past ninety-nine the count is capped in both the badge and the name', () => {
     renderTabBar([...TABS, inboxTab(128)]);
     expect(
-      screen.getByRole('button', { name: 'Notifications, 99+ unread' })
+      screen.getByRole('button', { name: '99+ Notifications, unread' })
     ).toBeTruthy();
   });
 

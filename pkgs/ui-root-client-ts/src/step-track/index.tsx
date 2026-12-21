@@ -155,11 +155,11 @@ function ProgressionRowContent(props: {
         </Show>
       </span>
       <span class={styles['railTrail']}>
-        <Show when={props.item.stateName}>
-          {(name) => <span class="sr-only">{name()}</span>}
-        </Show>
         <Show when={props.item.badge}>
           {(badge) => <span class={styles['railBadge']}>{badge()}</span>}
+        </Show>
+        <Show when={props.item.stateName}>
+          {(name) => <span class="sr-only">{name()}</span>}
         </Show>
         <Show when={props.interactive}>
           <ChevronRightIcon size="sm" tone="inherit" />
@@ -233,7 +233,8 @@ function ProgressionRow(props: {
  * vertical progression rail, showing completed checks, the highlighted active
  * step, and upcoming items in one calm panel. A step's marker is decorative:
  * a state the marker alone shows is said in words by its `stateName`, read
- * after the step without drawing a tag, or by a visible `badge`.
+ * after the step and any `badge` without drawing a tag, so the words a person
+ * sees stay together in the row's name.
  */
 export function ProgressionList(props: ProgressionListProps): JSX.Element {
   return (

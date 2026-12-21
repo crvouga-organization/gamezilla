@@ -97,7 +97,7 @@ export const UnreadNotifications: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const tab = canvas.getByRole('button', {
-      name: 'Notifications, 3 unread',
+      name: '3 Notifications, unread',
     });
     await expect(tab).toHaveTextContent('3');
   },
@@ -109,7 +109,7 @@ export const ManyUnreadNotifications: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const tab = canvas.getByRole('button', {
-      name: 'Notifications, 99+ unread',
+      name: '99+ Notifications, unread',
     });
     await expect(tab).toHaveAttribute('aria-current', 'page');
   },
