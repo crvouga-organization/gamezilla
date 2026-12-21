@@ -66,6 +66,8 @@ export type SpacesLobbyViewProps = {
   readonly stopped?: JSX.Element | undefined;
   /** Recommended spaces, shown on the `Discover` tab. */
   readonly recommended?: JSX.Element | undefined;
+  /** Sign-in or profile-completion prompt, shown at the foot of the `Active` tab. */
+  readonly accountAction?: JSX.Element | undefined;
   readonly onOpenSpace: (spaceId: string) => void;
   /** Quick actions shown on each space card (Stop, Leave, Rename, Copy link). */
   readonly cardActions?: SpaceCardQuickActions | undefined;
@@ -184,15 +186,19 @@ function ActiveSpacesPanel(props: {
   readonly shared: readonly SpaceCardData[];
   readonly onOpenSpace: (spaceId: string) => void;
   readonly cardActions?: SpaceCardQuickActions | undefined;
+  readonly accountAction?: JSX.Element | undefined;
 }): JSX.Element {
   return (
     <Show
       when={props.spaces.length > 0}
       fallback={
-        <EmptyLobbyBody
-          hostedCount={props.hostedCount}
-          onOpenSpace={props.onOpenSpace}
-        />
+        <>
+          <EmptyLobbyBody
+            hostedCount={props.hostedCount}
+            onOpenSpace={props.onOpenSpace}
+          />
+          {props.accountAction}
+        </>
       }
     >
       <Section purpose="directory">
@@ -210,6 +216,7 @@ function ActiveSpacesPanel(props: {
             cardActions={props.cardActions}
           />
         </Show>
+        {props.accountAction}
       </Section>
     </Show>
   );
@@ -282,6 +289,7 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
         shared={shared()}
         onOpenSpace={props.onOpenSpace}
         cardActions={props.cardActions}
+        accountAction={props.accountAction}
       />
     );
   };
