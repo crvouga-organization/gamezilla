@@ -12,7 +12,7 @@
     "@pkgs/a11y-shared-ts": "workspace:*",
     "@pkgs/experience-harness-ts": "workspace:*",
     "@pkgs/ui-quality-shared-ts": "workspace:*",
-    "@pkgs/ui-testing-bun-webview-server-ts": "workspace:*",
+    "@pkgs/ui-testing-bun-webview-shared-ts": "workspace:*",
     "@playwright/test": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

@@ -1,39 +1,24 @@
 {
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
-  "extends": [
-    "//"
-  ],
+  "extends": ["//"],
   "tasks": {
     "experience:coverage": {
-      "dependsOn": [
-        "@pkgs/ui-root-harness-ts#storybook:build"
-      ],
+      "dependsOn": ["@pkgs/ui-root-harness-ts#storybook:build"],
       "cache": false,
-      "passThroughEnv": [
-        "BUN_CHROME_PATH",
-        "UI_QUALITY_VLM_*"
-      ]
+      "passThroughEnv": ["BUN_CHROME_PATH", "UI_QUALITY_VLM_*"]
     },
     "ui-quality": {
-      "dependsOn": [
-        "@pkgs/ui-root-harness-ts#storybook:build"
-      ],
+      "dependsOn": ["@pkgs/ui-root-harness-ts#storybook:build"],
       "cache": false,
-      "passThroughEnv": [
-        "BUN_CHROME_PATH"
-      ]
+      "passThroughEnv": ["BUN_CHROME_PATH"]
     },
     "ui-quality:prepare": {
-      "dependsOn": [
-        "@pkgs/ui-root-harness-ts#storybook:build"
-      ],
+      "dependsOn": ["@pkgs/ui-root-harness-ts#storybook:build"],
       "cache": false
     },
     "ui-quality:shard": {
       "cache": false,
-      "passThroughEnv": [
-        "BUN_CHROME_PATH"
-      ]
+      "passThroughEnv": ["BUN_CHROME_PATH"]
     },
     "ui-quality:report": {
       "cache": false

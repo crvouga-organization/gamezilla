@@ -1,5 +1,8 @@
 import { pushEscapeDismissHandler } from '@pkgs/ui-root-shared-ts/escape-dismiss-stack';
-import { nextTabStop } from '@pkgs/ui-root-shared-ts/focus-trap-logic';
+import {
+  collectTabbable,
+  nextTabStop,
+} from '@pkgs/ui-root-shared-ts/focus-trap-logic';
 import type { JSX } from '@solidjs/web';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
@@ -11,7 +14,6 @@ import {
   untrack,
 } from 'solid-js';
 import { moveFocus } from '../move-focus';
-import { tabStops } from '../tab-stops';
 
 const focusDialog = definePrimitive({
   name: 'dialog',
@@ -101,7 +103,7 @@ function useTrapLifecycle(props: FocusTrapProps, host: () => HTMLElement) {
 
       const onKeyDown = (ev: KeyboardEvent) => {
         if (ev.key !== 'Tab' || ev.defaultPrevented) return;
-        const stops = tabStops(el);
+        const stops = collectTabbable(el);
         const target =
           stops.length === 0
             ? el

@@ -1,5 +1,6 @@
 import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
 import { pushEscapeDismissHandler } from '@pkgs/ui-root-shared-ts/escape-dismiss-stack';
+import { collectTabbable } from '@pkgs/ui-root-shared-ts/focus-trap-logic';
 import type { JSX } from '@solidjs/web';
 import { PopoverContent, Popover as SdkPopover } from '@ui-sdk/solid/popover';
 import {
@@ -22,7 +23,6 @@ import {
   SurfaceStackSlot,
   useSurfaceStackHostFrame,
 } from '../surface-stack/index';
-import { tabStops } from '../tab-stops';
 import { useThemeLayout } from '../theme-context/index';
 
 export type PopoverTriggerProps = {
@@ -76,7 +76,7 @@ function usePopoverLifecycle(args: {
   createEffect(args.panel, (panel) => {
     if (panel === undefined) return undefined;
     if (!panel.contains(document.activeElement))
-      (tabStops(panel)[0] ?? panel).focus();
+      (collectTabbable(panel)[0] ?? panel).focus();
     const onPointerDown = (event: PointerEvent): void => {
       if (!panel.isConnected) return;
       if (contains(panel, event.target)) return;
@@ -275,7 +275,7 @@ function createPopoverPresence(args: {
     const el = args.anchor();
     if (!args.open() || el === undefined) return null;
     return windowRectToHostLocal(
-      measureHostFrame(tabStops(el)[0] ?? el),
+      measureHostFrame(collectTabbable(el)[0] ?? el),
       args.hostFrame()
     );
   });
@@ -344,7 +344,7 @@ export function Popover(props: PopoverProps): JSX.Element {
     setOpen(false);
     const el = anchor();
     if (reason !== 'outside' && el !== undefined) {
-      (tabStops(el)[0] ?? el).focus();
+      (collectTabbable(el)[0] ?? el).focus();
     }
   };
   const { presence, shownRect } = createPopoverPresence({

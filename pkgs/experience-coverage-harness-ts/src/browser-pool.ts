@@ -20,8 +20,8 @@ import {
 import type { RuntimeSignals } from '@pkgs/ui-quality-shared-ts/types';
 import {
   CHROME_FOR_TESTING_TOOL,
-  chromeForTestingBinary,
-} from '@pkgs/ui-testing-bun-webview-server-ts/chrome-for-testing';
+  chromeArchivePath,
+} from '@pkgs/ui-testing-bun-webview-shared-ts/chrome-for-testing';
 import {
   type Browser,
   type BrowserContext,
@@ -90,7 +90,7 @@ export function resolveChromeBinary(overridePath?: string): string | undefined {
   });
   const directory = selected.stdout?.trim();
   if (selected.status !== 0 || !directory) return undefined;
-  const executable = chromeForTestingBinary(directory);
+  const executable = resolve(directory, chromeArchivePath(process.platform));
   return existsSync(executable) ? executable : undefined;
 }
 
