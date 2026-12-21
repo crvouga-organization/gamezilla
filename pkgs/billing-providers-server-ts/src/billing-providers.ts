@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { PADDLE_MEMBERSHIP_PROVIDER } from '@pkgs/billing-paddle-shared-ts/provider-module';
 import type {
   MembershipProviderEnv,
@@ -39,6 +40,10 @@ export type MembershipProviderInitLogger = {
 
 export class MembershipProviderConfigError extends Error {
   constructor(provider: string, cause: unknown) {
+    assert.nonEmptyString(
+      provider,
+      'MembershipProviderConfigError: provider must be a non-empty string'
+    );
     super(
       `billing provider ${provider}: ${cause instanceof Error ? cause.message : String(cause)}`
     );

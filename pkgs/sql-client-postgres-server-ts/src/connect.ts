@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { SqlClientImplPg } from '@pkgs/sql-client-postgres-shared-ts/impl-pg';
 import { SqlClientImplPgClient } from '@pkgs/sql-client-postgres-shared-ts/impl-pg-client';
 import type { PgExecutor } from '@pkgs/sql-client-postgres-shared-ts/impl-pg-shared';
@@ -116,7 +117,14 @@ export type PgConnectionRole = 'primary' | 'read-lane';
 
 type OpenPgConnection = (role: PgConnectionRole) => Promise<OpenPgClientResult>;
 
+const MAX_READ_LANES = 256;
+
 function openLanesAhead(open: OpenPgConnection, count: number) {
+  assert.nonNegativeInteger(
+    count,
+    'read lane count must be a non-negative integer'
+  );
+  assert.inRange(count, 0, MAX_READ_LANES, 'read lane count exceeds bound');
   return Array.from({ length: count }, () => {
     const lane = open('read-lane');
     lane.catch(() => undefined);

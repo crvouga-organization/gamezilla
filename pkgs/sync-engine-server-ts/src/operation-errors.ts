@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export type OperationRetryReason = 'rate_limited' | 'provider_unavailable';
 
 export type OperationFailure =
@@ -19,6 +21,10 @@ export class OperationFault extends Error {
     readonly failure: OperationFailure,
     message: string
   ) {
+    assert.nonEmptyString(
+      message,
+      'OperationFault: message must be a non-empty string'
+    );
     super(message);
     this.name = 'OperationFault';
   }

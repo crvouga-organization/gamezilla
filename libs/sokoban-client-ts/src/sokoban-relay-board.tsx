@@ -13,6 +13,7 @@ import {
   stepRelay,
 } from '@libs/sokoban-shared-ts/relay-rules';
 import type { SokobanDirection } from '@libs/sokoban-shared-ts/sokoban-types';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { RelayFloor } from '@pkgs/sokoban-board-client-ts/warehouse';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 
@@ -31,6 +32,10 @@ function nearby(
   target: number,
   width: number
 ): SokobanDirection | undefined {
+  assert.positiveInteger(
+    width,
+    'sokoban relay board width must be a positive integer'
+  );
   if (target === at - width) return 'up';
   if (target === at + width) return 'down';
   if (Math.floor(at / width) !== Math.floor(target / width)) return;

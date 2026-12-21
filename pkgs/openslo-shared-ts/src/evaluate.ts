@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Objective, Operator, Sli, Slo } from './model';
 import type { WindowBounds } from './window';
 import { parseDuration, windowBounds, withinBounds } from './window';
@@ -96,6 +97,10 @@ export function evaluateObjective(input: EvaluateInput): Evaluation {
       noEvidence: true,
     };
   }
+  assert.positive(
+    counted.total,
+    'evaluated objective total count must be positive'
+  );
   const observed = counted.good / counted.total;
   const met = observed + EPSILON >= objective.target;
   return {
@@ -270,6 +275,7 @@ function unreportedSlices(
   bounds: WindowBounds,
   sliceMs: number
 ): number {
+  assert.positive(sliceMs, 'unreportedSlices slice duration must be positive');
   const first = Math.ceil(bounds.startMs / sliceMs);
   const end = Math.floor(bounds.endMs / sliceMs);
   const whole = reported.filter((index) => index >= first && index < end);
@@ -283,6 +289,7 @@ function bucketSlices(
   sliceMs: number,
   bounds: WindowBounds
 ): Map<number, SliceTally> {
+  assert.positive(sliceMs, 'bucketSlices slice duration must be positive');
   const newest = Math.ceil(bounds.endMs / sliceMs) - 1;
   const slices = new Map<number, SliceTally>();
   for (const outcome of outcomes) {
@@ -338,10 +345,16 @@ function countSlices(
     schedule?.[0] === 'every-slice'
       ? slices.size + unreportedSlices([...slices.keys()], bounds, sliceMs)
       : slices.size;
-  const kept = [...slices.values()].filter(
-    (slice) => slice.good / slice.total + EPSILON >= sliceTarget
-  );
-  const spoiled = [...slices.values()].filter((slice) => !kept.includes(slice));
+  const kept: SliceTally[] = [];
+  const spoiled: SliceTally[] = [];
+  for (const slice of slices.values()) {
+    assert.positive(
+      slice.total,
+      'bucketed time slice must contain at least one event'
+    );
+    if (slice.good / slice.total + EPSILON >= sliceTarget) kept.push(slice);
+    else spoiled.push(slice);
+  }
   return {
     good: kept.length,
     total,

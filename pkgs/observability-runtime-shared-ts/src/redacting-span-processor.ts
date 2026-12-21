@@ -4,6 +4,7 @@ import type {
   Span as SdkSpan,
   SpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import type { AttributeRedactor } from '@pkgs/observability-root-shared-ts/redaction';
 
@@ -11,6 +12,10 @@ export class RedactingSpanProcessor implements SpanProcessor {
   readonly #redact: AttributeRedactor;
 
   constructor(redact: AttributeRedactor) {
+    assert.ok(
+      typeof redact === 'function',
+      'redacting span processor requires a redact function'
+    );
     this.#redact = redact;
   }
 

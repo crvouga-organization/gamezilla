@@ -1,4 +1,7 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 const encoder = new TextEncoder();
+const MAX_ONNX_BUFFER_BYTES = 512 * 1024 * 1024;
 
 export const ONNX_DTYPE_FLOAT = 1;
 export const ONNX_DTYPE_INT64 = 7;
@@ -68,6 +71,12 @@ function varintBytes(value: number | bigint): Uint8Array {
 function concatBytes(parts: readonly Uint8Array[]): Uint8Array {
   let total = 0;
   for (const part of parts) total += part.byteLength;
+  assert.inRange(
+    total,
+    0,
+    MAX_ONNX_BUFFER_BYTES,
+    'onnx protobuf payload exceeds maximum byte size'
+  );
   const out = new Uint8Array(total);
   let offset = 0;
   for (const part of parts) {

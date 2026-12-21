@@ -1,4 +1,5 @@
 // @io-wall-ok network platform
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type {
   OwnerRuntime,
@@ -75,6 +76,14 @@ class LeaderTransportImpl implements LeaderTransport {
     readonly tabId: string;
     readonly createOwnerRuntime: TransportOwnerRuntimeFactory;
   }) {
+    assert.nonEmptyString(
+      args.dbName,
+      'leader transport dbName must be non-empty'
+    );
+    assert.nonEmptyString(
+      args.tabId,
+      'leader transport tabId must be non-empty'
+    );
     this.dbName = args.dbName;
     this.timers = args.timers;
     this.tabId = args.tabId;
@@ -85,6 +94,10 @@ class LeaderTransportImpl implements LeaderTransport {
   private async tryAcquireOwnership(
     generation = this.generation
   ): Promise<'owner' | 'proxy'> {
+    assert.nonNegativeInteger(
+      generation,
+      'leader ownership generation must be a non-negative integer'
+    );
     const locks = navigator.locks;
     if (locks === undefined) return 'owner';
     return new Promise<'owner' | 'proxy'>((resolve) => {
@@ -107,6 +120,10 @@ class LeaderTransportImpl implements LeaderTransport {
 
   private async becomeOwner(): Promise<void> {
     const generation = this.generation;
+    assert.nonNegativeInteger(
+      generation,
+      'leader generation must be a non-negative integer'
+    );
     this.ownerRuntime = this.createFn({
       dbName: this.dbName,
       timers: this.timers,
@@ -137,6 +154,10 @@ class LeaderTransportImpl implements LeaderTransport {
       this.releaseLock = null;
     }
     this.role = null;
+    assert.ok(
+      this.ownerRuntime === null && this.role === null,
+      'teardownOwner must clear owner runtime and role'
+    );
   }
 
   private async onRpcMessage(message: BrokerToTabMessage): Promise<void> {
@@ -153,6 +174,10 @@ class LeaderTransportImpl implements LeaderTransport {
   }
 
   private ensureChannels(): void {
+    assert.nonEmptyString(
+      this.dbName,
+      'leader transport dbName must be non-empty before opening channels'
+    );
     if (typeof BroadcastChannel === 'undefined') return;
     if (this.rpcChannel === null) {
       this.rpcChannel = new BroadcastChannel(`db-rpc:${this.dbName}`);
@@ -171,6 +196,10 @@ class LeaderTransportImpl implements LeaderTransport {
   }
 
   async connect(): Promise<ConnectResult> {
+    assert.nonNegativeInteger(
+      this.generation,
+      'leader generation must be a non-negative integer'
+    );
     if (this.pageReleased) throw new Error('SQLite page released');
     if (this.connected && this.role !== null) return { role: this.role };
     const generation = this.generation;
@@ -186,6 +215,7 @@ class LeaderTransportImpl implements LeaderTransport {
   }
 
   private startHeartbeat(): void {
+    assert.ok(this.connected, 'leader heartbeat requires an active connection');
     this.heartbeatTimer = this.timers.setInterval(
       () => undefined,
       HEARTBEAT_INTERVAL_MS
@@ -193,12 +223,20 @@ class LeaderTransportImpl implements LeaderTransport {
   }
 
   private stopHeartbeat(): void {
+    assert.nonNegativeInteger(
+      this.generation,
+      'leader generation must remain valid when stopping heartbeat'
+    );
     if (this.heartbeatTimer === null) return;
     this.timers.clearInterval(this.heartbeatTimer);
     this.heartbeatTimer = null;
   }
 
   async disconnect(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.generation,
+      'leader generation must remain valid before disconnect'
+    );
     if (!this.connected) {
       this.cancelConnection();
       return;
@@ -276,6 +314,7 @@ class LeaderTransportImpl implements LeaderTransport {
     payload: RpcRequest<O>['payload'],
     opts?: { timeoutMs?: number }
   ): Promise<RequestResult<O>> {
+    assert.nonEmptyString(op, 'leader RPC operation must be non-empty');
     if (this.pageReleased) throw new Error('SQLite page released');
     const generation = this.generation;
     try {
@@ -305,11 +344,19 @@ class LeaderTransportImpl implements LeaderTransport {
   }
 
   leaveOnUnload(): void {
+    assert.nonNegativeInteger(
+      this.generation,
+      'leader generation must be valid before unload'
+    );
     this.pageReleased = true;
     this.cancelConnection();
   }
 
   private cancelConnection(): void {
+    assert.nonNegativeInteger(
+      this.generation,
+      'leader generation must be a non-negative integer before cancel'
+    );
     this.generation += 1;
     this.connected = false;
     this.stopHeartbeat();

@@ -23,6 +23,7 @@
     "@libs/sub-client-ts": "workspace:*",
     "@libs/synthetic-population-shared-ts": "workspace:*",
     "@lingui/core": "catalog:",
+    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/async-root-client-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",

@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export const GLICKO2_DEFAULT_RATING = 1500;
 export const GLICKO2_DEFAULT_RD = 350;
 export const GLICKO2_DEFAULT_VOLATILITY = 0.06;
@@ -7,6 +9,7 @@ export const GLICKO2_SCALE = 173.7178;
 
 const MAX_BRACKET_STEPS = 100;
 const MAX_ILLINOIS_STEPS = 100;
+const PI_SQUARED = Math.PI * Math.PI;
 
 export type Glicko2Rating = {
   readonly rating: number;
@@ -45,7 +48,9 @@ function toScaled(rating: Glicko2Rating): Scaled {
 }
 
 function gOf(phi: number): number {
-  return 1 / Math.sqrt(1 + (3 * phi * phi) / (Math.PI * Math.PI));
+  const denominator = Math.sqrt(1 + (3 * phi * phi) / PI_SQUARED);
+  assert.positive(denominator, 'glicko2 g(phi) denominator must be positive');
+  return 1 / denominator;
 }
 
 function expectedScore(mu: number, opponent: Scaled): number {
@@ -80,6 +85,7 @@ function accumulate(
     inverseV += g * g * e * (1 - e);
     sum += g * (result.score - e);
   }
+  assert.positive(inverseV, 'glicko2 inverse variance must be positive');
   return { v: 1 / inverseV, sum };
 }
 
@@ -98,10 +104,14 @@ function volatilityF(args: VolatilityArgs, x: number): number {
   const phiSq = phi * phi;
   const deltaSq = delta * delta;
   const denominator = 2 * (phiSq + v + ex) * (phiSq + v + ex);
-  const a = Math.log(volatility * volatility);
-  return (
-    (ex * (deltaSq - phiSq - v - ex)) / denominator - (x - a) / (tau * tau)
+  const tauSq = tau * tau;
+  assert.positive(
+    denominator,
+    'glicko2 volatility denominator must be positive'
   );
+  assert.positive(tauSq, 'glicko2 tau squared must be positive');
+  const a = Math.log(volatility * volatility);
+  return (ex * (deltaSq - phiSq - v - ex)) / denominator - (x - a) / tauSq;
 }
 
 function lowerBound(args: VolatilityArgs, a: number): number {
@@ -126,7 +136,9 @@ function solveVolatility(args: VolatilityArgs): number {
   let fHi = volatilityF(args, hi);
   for (let steps = 0; steps < MAX_ILLINOIS_STEPS; steps += 1) {
     if (Math.abs(hi - lo) <= args.epsilon) break;
-    const mid = lo + ((lo - hi) * fLo) / (fHi - fLo);
+    const fDelta = fHi - fLo;
+    assert.ok(fDelta !== 0, 'glicko2 Illinois bracket values must differ');
+    const mid = lo + ((lo - hi) * fLo) / fDelta;
     const fMid = volatilityF(args, mid);
     if (fMid * fHi <= 0) {
       lo = hi;
@@ -181,7 +193,12 @@ export function glicko2Update(
     epsilon,
   });
   const phiStar = Math.sqrt(phi * phi + volatility * volatility);
-  const phiPrime = 1 / Math.sqrt(1 / (phiStar * phiStar) + 1 / v);
+  const phiStarSq = phiStar * phiStar;
+  assert.positive(phiStarSq, 'glicko2 phiStar squared must be positive');
+  assert.positive(v, 'glicko2 variance v must be positive');
+  const invPhiPrime = Math.sqrt(1 / phiStarSq + 1 / v);
+  assert.positive(invPhiPrime, 'glicko2 inverse phiPrime must be positive');
+  const phiPrime = 1 / invPhiPrime;
   const muPrime = mu + phiPrime * phiPrime * sum;
   return {
     rating: muPrime * GLICKO2_SCALE + GLICKO2_DEFAULT_RATING,

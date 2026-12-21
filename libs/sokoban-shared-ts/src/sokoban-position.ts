@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import * as z from 'zod';
 import { sokobanCorrections } from './sokoban-definition';
 import {
@@ -180,6 +181,7 @@ export function walkingRoute(
   target: number,
   open: (index: number) => boolean
 ): SokobanDirection[] {
+  assert.positiveInteger(width, 'walking route board width must be positive');
   const queue: { at: number; path: SokobanDirection[] }[] = [
     { at: start, path: [] },
   ];

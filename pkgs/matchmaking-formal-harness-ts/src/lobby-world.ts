@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { MatchmakingHarnessBackend } from '@pkgs/matchmaking-root-harness-ts/api';
 import fc from 'fast-check';
 import {
@@ -72,6 +73,10 @@ type Model = {
 export type Violation = { readonly property: string; readonly detail: unknown };
 
 function replicaAt(lobby: Lobby, at: number) {
+  assert.positiveInteger(
+    lobby.replicas.length,
+    'lobby must contain at least one replica'
+  );
   const found = lobby.replicas[at % lobby.replicas.length];
   if (found === undefined) throw new Error('no replica');
   return found;

@@ -1,4 +1,5 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   gameSides,
   type TurnGames,
@@ -79,6 +80,10 @@ export function multiplayerMoves(
   const seats = gameSides(gameRules).length;
   const turns = rules.turnsForPosition(game.fen);
   return (turns?.moves(game.fen, game.pgn, []) ?? []).map((move, index) => {
+    assert.positiveInteger(
+      seats,
+      'multiplayer move formatting requires at least one seat'
+    );
     const round = Math.floor(index / seats) + 1;
     const seat = index % seats;
     const ordinal =

@@ -6,6 +6,7 @@ import type {
   SharedGameModule,
 } from '@libs/spaces-shared-ts/game';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import type {
   ContinuousAutomation,
@@ -103,6 +104,11 @@ class DefinedGame<C extends TurnGameCapabilities = TurnGameCapabilities>
   readonly recoverEffects = () => [];
 
   constructor(game: Game<C>, registration: RegisteredGame) {
+    assert.nonEmptyString(
+      game.rules.id,
+      'DefinedGame requires a non-empty game id'
+    );
+    assert.defined(registration, 'DefinedGame requires a game registration');
     this.id = game.rules.id;
     this.capabilities = game.capabilities;
     this.registration = registration;

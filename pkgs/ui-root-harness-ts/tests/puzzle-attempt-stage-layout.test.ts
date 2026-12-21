@@ -42,4 +42,11 @@ test('the bottom command bar stays in view when a result dialog opens', () => {
   expect(FIXED_STAGE).not.toMatch(
     /\.commands\[data-empty="true"\]\s*\{[^}]*border-color:\s*transparent;/
   );
+  const inertRule = /\.commands\[inert\]\s*\{([^}]*)\}/.exec(FIXED_STAGE);
+  expect(inertRule).not.toBeNull();
+  const body = inertRule?.[1] ?? '';
+  expect(body).toContain('pointer-events: none;');
+  expect(body).not.toMatch(/visibility:\s*hidden\b/);
+  expect(body).not.toMatch(/display:\s*none\b/);
+  expect(body).not.toMatch(/opacity:\s*0(?:\.0+)?\s*;/);
 });
