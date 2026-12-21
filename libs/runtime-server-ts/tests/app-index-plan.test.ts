@@ -188,3 +188,13 @@ test('published puzzle browsing has a (game_id, published_at, id) workload index
   );
   expect(pubIndex.map(describe)).toHaveLength(1);
 });
+
+test('matchmaking_waiting declares a live-rows partial index on joined_at where deleted_at IS NULL', () => {
+  const waitingIndex = indexes.filter(
+    (index) =>
+      index.table === 'matchmaking_waiting' &&
+      index.columns.join(',') === 'joined_at' &&
+      index.predicate === 'deleted_at IS NULL'
+  );
+  expect(waitingIndex).toHaveLength(1);
+});

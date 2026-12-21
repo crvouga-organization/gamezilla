@@ -127,11 +127,11 @@ test('rolling back to the live version or to nothing changes nothing', async () 
   expect(posts).toHaveLength(0);
 });
 
-test('rollback checks the apex and API hosts used by forward deployment', () => {
+test('rollback checks the canonical web and API hosts used by forward deployment', () => {
   const targets = productTargets(
     JSON.stringify({
       worker: { name: '{namespace}-prod' },
-      hosts: { apex: '{domain}', api: 'api.{domain}' },
+      hosts: { apex: '{domain}', web: 'www.{domain}', api: 'api.{domain}' },
     }),
     JSON.stringify({
       brand: { domain: 'example.app' },
@@ -141,7 +141,7 @@ test('rollback checks the apex and API hosts used by forward deployment', () => 
   expect(targets).toEqual({
     workerName: 'example-prod',
     healthUrls: [
-      'https://example.app/api/health/ready',
+      'https://www.example.app/api/health/ready',
       'https://api.example.app/api/health/ready',
     ],
   });

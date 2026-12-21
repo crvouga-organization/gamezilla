@@ -23,7 +23,7 @@ const ADVICE: Readonly<Record<StateRule, string>> = {
     'use <Empty subject="private">, which owns the words for private content',
 };
 
-export const STATE_CONTRACT_EXCEPTIONS: Readonly<
+const STATE_CONTRACT_EXCEPTIONS: Readonly<
   Record<string, Readonly<Partial<Record<StateRule, string>>>>
 > = {
   'libs/friends-client-ts/src/friend-user-screen-content.tsx': {

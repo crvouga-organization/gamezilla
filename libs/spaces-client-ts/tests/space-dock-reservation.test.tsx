@@ -12,11 +12,16 @@ import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import { Resume } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import {
   Application,
   Navigation,
 } from '@pkgs/ui-semantic-client-ts/semantic-page';
-import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+import {
+  NavigationSession,
+  TaskContext,
+} from '@pkgs/ui-semantic-client-ts/testing';
+import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush, Show } from 'solid-js';
@@ -29,6 +34,7 @@ const VALUE = asKeyword('spaces.prefs/value');
 type Controls = {
   report: (count: number) => void;
   showPill: (shown: boolean) => void;
+  navigate: (href: string) => void;
 };
 
 function Dock(props: { readonly controls: Controls }): JSX.Element {
@@ -50,41 +56,75 @@ function Dock(props: { readonly controls: Controls }): JSX.Element {
   );
 }
 
+function DockReservationShell(props: {
+  readonly controls: Controls;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  function Reporter(): JSX.Element {
+    const router = useRouter();
+    props.controls.report = useReportLiveSpaces();
+    props.controls.navigate = (href) => router.replace(href);
+    return null;
+  }
+  return (
+    <NavigationSession history="memory">
+      <SpaceDockReservationProvider>
+        <Reporter />
+        <Application
+          navigation={null}
+          status={null}
+          account={null}
+          notifications={null}
+        >
+          <Navigation
+            scope="workspace"
+            routes={[]}
+            current={() => false}
+            open={() => undefined}
+            ongoing={<Dock controls={props.controls} />}
+          />
+        </Application>
+        {props.children}
+      </SpaceDockReservationProvider>
+    </NavigationSession>
+  );
+}
+
 async function open(
-  options: { readonly remembered: boolean },
+  options: {
+    readonly remembered: boolean;
+    readonly pathname?: string;
+  },
   kv = new KvImplInMemory()
 ) {
   const controls: Controls = {
     report: () => undefined,
     showPill: () => undefined,
+    navigate: () => undefined,
   };
-  function Reporter(): JSX.Element {
-    controls.report = useReportLiveSpaces();
-    return null;
-  }
   const time = createHarnessClock();
+  const history = memoryHistory();
+  history.set({ value: options.pathname ?? '/profile' });
+  const Router = createRouter({
+    history,
+    routes: [
+      { path: '/', component: () => null },
+      { path: '/profile', component: () => null },
+      { path: '/search', component: () => null },
+    ],
+  });
   if (options.remembered) await kv.put(KEY, { [VALUE]: true });
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <KvProvider value={kv}>
         <TaskContext viewport={{ width: 390, height: 844 }}>
-          <SpaceDockReservationProvider>
-            <Reporter />
-            <Application
-              navigation={null}
-              status={null}
-              account={null}
-              notifications={null}
-            >
-              <Navigation
-                scope="workspace"
-                routes={[]}
-                current={() => false}
-                open={() => undefined}
-                ongoing={<Dock controls={controls} />}
-              />
-            </Application>
-          </SpaceDockReservationProvider>
+          <Router>
+            {(route) => (
+              <DockReservationShell controls={controls}>
+                {route.children}
+              </DockReservationShell>
+            )}
+          </Router>
         </TaskContext>
       </KvProvider>
     </ClockProvider>
@@ -175,5 +215,39 @@ describe('a docked pill row whose live space changes', () => {
     await waitFor(async () => expect((await get(KEY))?.[VALUE]).toBe(false));
     expect(held()).toBeNull();
     read.mockRestore();
+  });
+});
+
+describe('the docked pill row on the Spaces lobby', () => {
+  test('does not reserve a pill row on the Spaces lobby route even when a live space is remembered or reported', async () => {
+    const { controls } = await open({ remembered: true, pathname: '/' });
+    flush();
+    expect(held()).toBeNull();
+    controls.report(1);
+    flush();
+    expect(held()).toBeNull();
+  });
+
+  test('releases the reservation on Spaces and restores it on other tabs', async () => {
+    const { controls } = await open({ remembered: true, pathname: '/profile' });
+    await waitFor(() => expect(held()).not.toBeNull());
+    controls.navigate('/');
+    flush();
+    await waitFor(() => expect(held()).toBeNull());
+    controls.navigate('/search');
+    flush();
+    await waitFor(() => expect(held()).not.toBeNull());
+  });
+
+  test('a space stopped while on Spaces does not leave a phantom reservation on another tab', async () => {
+    const { kv, controls } = await open({ remembered: false, pathname: '/' });
+    controls.report(1);
+    await waitFor(async () => expect((await kv.get(KEY))?.[VALUE]).toBe(true));
+    expect(held()).toBeNull();
+    controls.report(0);
+    await waitFor(async () => expect((await kv.get(KEY))?.[VALUE]).toBe(false));
+    controls.navigate('/profile');
+    flush();
+    expect(held()).toBeNull();
   });
 });

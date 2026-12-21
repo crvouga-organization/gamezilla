@@ -213,10 +213,17 @@ async function mapSpecifiers(
   importer: string,
   lookupSpec: (spec: string, importer: string) => Promise<string | null>
 ): Promise<ReadonlyMap<string, string>> {
+  const list = [...specs];
+  const resolved = await Promise.all(
+    list.map((spec) => lookupSpec(spec, importer))
+  );
   const mapped = new Map<string, string>();
-  for (const spec of specs) {
-    const hit = await lookupSpec(spec, importer);
-    if (hit !== null) mapped.set(spec, hit);
+  for (let index = 0; index < list.length; index += 1) {
+    const spec = list[index];
+    const hit = resolved[index];
+    if (spec !== undefined && hit !== null && hit !== undefined) {
+      mapped.set(spec, hit);
+    }
   }
   return mapped;
 }
@@ -269,7 +276,7 @@ async function analyzeOneModule(args: {
 }
 
 async function analyzeModuleDemands(args: {
-  readonly ids: readonly string[];
+  readonly roots: readonly string[];
   readonly getModuleInfo: (
     id: string
   ) => { readonly code: string | null; readonly importedIds: string[] } | null;
@@ -281,28 +288,37 @@ async function analyzeModuleDemands(args: {
   readonly usedImportsOf: UsedImportsOf;
   readonly pureBarrels: ReadonlySet<string>;
 }> {
+  const reachable = [
+    ...staticModuleClosure(
+      args.roots,
+      (id) => args.getModuleInfo(id)?.importedIds ?? []
+    ),
+  ];
   const cache = new Map<string, ModuleDemandEntry>();
   const pureBarrels = new Set<string>();
-  const specCache = new Map<string, string | null>();
-  const lookupSpec = async (spec: string, importer: string) => {
+  const specCache = new Map<string, Promise<string | null>>();
+  const lookupSpec = (spec: string, importer: string) => {
     const key = `${importer}\0${spec}`;
-    if (specCache.has(key)) return specCache.get(key) ?? null;
-    const resolved = await args.resolveSpec(spec, importer);
-    specCache.set(key, resolved);
-    return resolved;
+    const existing = specCache.get(key);
+    if (existing !== undefined) return existing;
+    const pending = args.resolveSpec(spec, importer);
+    specCache.set(key, pending);
+    return pending;
   };
-  for (const id of args.ids) {
-    const info = args.getModuleInfo(id);
-    if (info === null) continue;
-    const entry = await analyzeOneModule({
-      id,
-      code: info.code,
-      importedIds: info.importedIds,
-      lookupSpec,
-    });
-    if (entry.barrel !== null) pureBarrels.add(id);
-    cache.set(id, entry);
-  }
+  await Promise.all(
+    reachable.map(async (id) => {
+      const info = args.getModuleInfo(id);
+      if (info === null) return;
+      const entry = await analyzeOneModule({
+        id,
+        code: info.code,
+        importedIds: info.importedIds,
+        lookupSpec,
+      });
+      if (entry.barrel !== null) pureBarrels.add(id);
+      cache.set(id, entry);
+    })
+  );
   return {
     usedImportsOf: (id, needed) => demandForModule(cache.get(id), needed),
     pureBarrels,
@@ -369,7 +385,7 @@ export function openingChunks(args: {
       const opening = find(args.opening);
       if (startup === undefined || opening === undefined) return;
       const { usedImportsOf, pureBarrels } = await analyzeModuleDemands({
-        ids,
+        roots: [startup, opening],
         getModuleInfo: (id) => this.getModuleInfo(id),
         resolveSpec: async (spec, importer) =>
           (await this.resolve(spec, importer))?.id ?? null,

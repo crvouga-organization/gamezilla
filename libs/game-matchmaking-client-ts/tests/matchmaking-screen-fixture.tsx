@@ -102,6 +102,23 @@ function base(): Omit<MatchmakingScreenViewProps, 'stage'> {
   };
 }
 
+function fixtureBoard(slots: {
+  setup?: JSX.Element;
+  feedback?: JSX.Element;
+}): JSX.Element {
+  return (
+    <Playfield
+      source="match"
+      participants={2}
+      players={null}
+      feedback={slots.feedback}
+    >
+      {slots.setup}
+      <Observation testId="slot-board">board</Observation>
+    </Playfield>
+  );
+}
+
 function Screen(props: {
   readonly screen: Omit<MatchmakingScreenViewProps, 'stage'>;
   readonly stage: MultiplayerStage;
@@ -123,6 +140,8 @@ function Screen(props: {
       onReturn={props.screen.onReturn}
       gamesLeft={props.screen.gamesLeft}
       search={props.screen.search}
+      searchBoard={props.screen.searchBoard}
+      searchStats={props.screen.searchStats}
       onStop={props.screen.onStop}
       you={props.screen.you}
       ratings={props.screen.ratings}
@@ -140,17 +159,7 @@ function Screen(props: {
         timeControl: props.chosen ?? props.screen.find.timeControl,
       }}
       onChooseTimeControl={props.setChosen}
-      board={(slots) => (
-        <Playfield
-          source="match"
-          participants={2}
-          players={null}
-          feedback={slots.feedback}
-        >
-          {slots.setup}
-          <Observation testId="slot-board">board</Observation>
-        </Playfield>
-      )}
+      board={fixtureBoard}
       status={<Observation testId="slot-status">status</Observation>}
       setup={{
         get pending() {

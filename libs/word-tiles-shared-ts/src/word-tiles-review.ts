@@ -18,7 +18,7 @@ export type ScoringPlay = {
   readonly score: PlacementScore;
 };
 
-export function replayWordTiles(
+function replayWordTiles(
   seats: WordTilesSeatCount,
   actions: readonly string[],
   ply: number,

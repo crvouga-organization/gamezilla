@@ -1,5 +1,6 @@
 export const LIFECYCLE_CUES = [
   'searching',
+  'search-stopped',
   'match-found',
   'game-start',
   'your-turn',

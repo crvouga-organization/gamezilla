@@ -122,3 +122,111 @@ test('an arcade board reserves the measured edges and 24 pixels per target', () 
     smallestWholeBoard({ boardWidth: 400, cellWidth: 37.2, compact: true })
   ).toBe(269);
 });
+
+test('two vertically stacked boards split vertical overflow and spare room equally', () => {
+  expect(
+    wholeBoardFit({
+      boardWidth: 445.5,
+      contentHeight: 1085,
+      roomHeight: 1083,
+      stacked: 2,
+    })
+  ).toBe(444);
+  expect(
+    wholeBoardFit({
+      boardWidth: 400,
+      contentHeight: 994,
+      roomHeight: 1083,
+      stacked: 2,
+    })
+  ).toBe(444);
+  expect(
+    wholeBoardFit({
+      boardWidth: 444,
+      contentHeight: 1082,
+      roomHeight: 1083,
+      stacked: 2,
+    })
+  ).toBe(444);
+});
+
+function stackedFixedStage() {
+  const cell = document.createElement('div');
+  const stage = document.createElement('div');
+  const region = document.createElement('div');
+  const content = document.createElement('div');
+  const pair = document.createElement('div');
+  const firstPanel = document.createElement('section');
+  const secondPanel = document.createElement('section');
+  const firstWhole = document.createElement('div');
+  const secondWhole = document.createElement('div');
+  stage.setAttribute('data-game-board-stage', '');
+  region.setAttribute('data-game-board', '');
+  content.setAttribute('data-game-board-content', '');
+  pair.setAttribute('data-side-by-side', 'wide');
+  firstPanel.setAttribute('data-panel', 'own');
+  secondPanel.setAttribute('data-panel', 'target');
+  firstWhole.setAttribute('data-board-fits', 'itself');
+  secondWhole.setAttribute('data-board-fits', 'itself');
+  cell.style.setProperty('--game-stage-room', '1');
+  firstPanel.append(firstWhole);
+  secondPanel.append(secondWhole);
+  pair.append(firstPanel, secondPanel);
+  content.append(pair);
+  region.append(content);
+  stage.append(region);
+  cell.append(stage);
+  Object.defineProperty(region, 'clientHeight', { value: 1083 });
+  region.getBoundingClientRect = () => box(776, 1083);
+  const currentFit = (el: HTMLElement) =>
+    Number.parseFloat(el.style.getPropertyValue('--whole-board-fit')) ||
+    Number.parseFloat(pair.style.getPropertyValue('--whole-board-fit')) ||
+    445;
+  const panelChrome = 64;
+  const actionsChrome = 60;
+  firstPanel.getBoundingClientRect = () =>
+    new DOMRect(0, 0, 776, currentFit(firstWhole) + panelChrome);
+  secondPanel.getBoundingClientRect = () =>
+    new DOMRect(
+      0,
+      currentFit(firstWhole) + panelChrome + 12,
+      776,
+      currentFit(secondWhole) + panelChrome
+    );
+  firstWhole.getBoundingClientRect = () =>
+    box(currentFit(firstWhole), currentFit(firstWhole));
+  secondWhole.getBoundingClientRect = () =>
+    box(currentFit(secondWhole), currentFit(secondWhole));
+  const drawn = () =>
+    currentFit(firstWhole) +
+    currentFit(secondWhole) +
+    panelChrome * 2 +
+    12 +
+    actionsChrome;
+  content.getBoundingClientRect = () => box(776, drawn());
+  Object.defineProperty(content, 'scrollHeight', {
+    get: () => Math.ceil(drawn()),
+  });
+  document.body.append(cell);
+  return { cell, pair, firstWhole, secondWhole, drawn };
+}
+
+test('vertically stacked paired boards share one equal fit that fills a tall fixed stage', async () => {
+  const { cell, pair, firstWhole, secondWhole, drawn } = stackedFixedStage();
+  const owned = createRoot((dispose) => ({
+    dispose,
+    first: createWholeBoardFit(() => firstWhole),
+    second: createWholeBoardFit(() => secondWhole),
+  }));
+  try {
+    flush();
+    await Promise.resolve();
+    expect(owned.first()).toBe(441);
+    expect(owned.second()).toBe(441);
+    expect(pair.style.getPropertyValue('--whole-board-fit')).toBe('441px');
+    expect(drawn()).toBeLessThanOrEqual(1083);
+  } finally {
+    owned.dispose();
+    cell.remove();
+  }
+});

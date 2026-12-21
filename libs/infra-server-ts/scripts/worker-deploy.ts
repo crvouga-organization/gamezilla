@@ -166,19 +166,29 @@ function component(key: string, value: unknown) {
   };
 }
 
+function sbomSerialNumber(digest: string): string {
+  const variant = (
+    8 +
+    (Number.parseInt(digest.slice(16, 17), 16) % 4)
+  ).toString(16);
+  return `urn:uuid:${digest.slice(0, 8)}-${digest.slice(8, 12)}-8${digest.slice(13, 16)}-${variant}${digest.slice(17, 20)}-${digest.slice(20, 32)}`;
+}
+
 export function releaseSbom(lock: string): string {
   const packages = fieldOf(Bun.JSONC.parse(lock), 'packages');
   if (!isJsonRecord(packages) || !Object.keys(packages).length)
     throw new Error('Missing locked packages');
+  const lockDigest = sha256(lock);
   return JSON.stringify({
     bomFormat: 'CycloneDX',
     specVersion: '1.5',
+    serialNumber: sbomSerialNumber(lockDigest),
     version: 1,
     metadata: {
       component: {
         type: 'application',
         name: 'product',
-        version: sha256(lock),
+        version: lockDigest,
         description: 'Full build dependency inventory from bun.lock',
       },
     },
@@ -262,6 +272,13 @@ async function writeRenderedWranglerConfig(
   if ((await builder.exited) !== 0)
     throw new Error('Worker module build failed');
   return writeConfig(appDir, env.env, config);
+}
+
+export async function prepareWorkerConfig(
+  appDir: string,
+  resources: WorkerResources = {}
+): Promise<string> {
+  return writeRenderedWranglerConfig(appDir, resources);
 }
 
 function wranglerEnv(accountId: string): Record<string, string | undefined> {
@@ -349,7 +366,7 @@ function releasePorts(accountId: string): ReleasePorts {
 }
 
 function healthUrls(env: EnvFile): readonly string[] {
-  return [env.hosts.apex, env.hosts.api].map(
+  return [env.hosts.web, env.hosts.api].map(
     (host) => `https://${host}/api/health/ready`
   );
 }
@@ -388,6 +405,7 @@ type ReleaseOptions = {
   readonly appDir: string;
   readonly secrets: Readonly<Record<string, string>>;
   readonly resources?: WorkerResources;
+  readonly prebuiltConfig?: string;
   readonly message: string;
   readonly handover?: boolean;
   readonly route?: ReleaseRoute;
@@ -399,10 +417,9 @@ async function withRequest<T>(
 ): Promise<T> {
   requireConfiguredIdentity(process.env['PRODUCT_IDENTITY_JSON'], PRODUCT);
   const env = activeEnvFile();
-  const config = await writeRenderedWranglerConfig(
-    options.appDir,
-    options.resources
-  );
+  const config =
+    options.prebuiltConfig ??
+    (await writeRenderedWranglerConfig(options.appDir, options.resources));
   const secretsDir = mkdtempSync(join(tmpdir(), 'worker-secrets-'));
   const secretsFile = join(secretsDir, 'bindings.json');
   try {

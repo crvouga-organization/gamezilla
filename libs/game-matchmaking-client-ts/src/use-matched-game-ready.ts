@@ -8,34 +8,60 @@ import { createEffect } from 'solid-js';
 export type MatchedGameSeen = {
   readonly seeking: boolean;
   readonly waiting: boolean;
+  readonly matched?: boolean | undefined;
   readonly settled: boolean;
   readonly gameId: string | null;
   readonly playable: boolean;
 };
 
-function createSearchHeard(cues: GameCuePort): (seen: MatchedGameSeen) => void {
+function stoppedWithoutMatch(
+  seen: MatchedGameSeen,
+  searchingFrom: string | null | undefined
+): boolean {
+  return (
+    !seen.waiting &&
+    seen.matched !== true &&
+    (seen.gameId === null || seen.gameId === searchingFrom)
+  );
+}
+
+function createSearchHeard(
+  cues: GameCuePort
+): (seen: MatchedGameSeen, searchingFrom: string | null | undefined) => void {
   let waiting: boolean | null = null;
-  return (seen) => {
+  return (seen, searchingFrom) => {
     if (!seen.seeking || !seen.settled) return;
     if (waiting === false && seen.waiting) cues.play('searching');
+    else if (waiting === true && stoppedWithoutMatch(seen, searchingFrom))
+      cues.play('search-stopped');
     waiting = seen.waiting;
   };
+}
+
+function nextSearchingFrom(
+  current: string | null | undefined,
+  wasWaiting: boolean,
+  seen: MatchedGameSeen
+): string | null | undefined {
+  if (!seen.seeking || !seen.waiting) return current;
+  return current === undefined || !wasWaiting ? seen.gameId : current;
 }
 
 export function createMatchedGameReady(
   cues: GameCuePort
 ): (seen: MatchedGameSeen) => void {
   let searchingFrom: string | null | undefined;
+  let wasWaiting = false;
   const searchHeard = createSearchHeard(cues);
   let pairing: {
     readonly gameId: string;
     readonly finish: (ok: boolean) => void;
   } | null = null;
   return (seen) => {
-    searchHeard(seen);
+    searchingFrom = nextSearchingFrom(searchingFrom, wasWaiting, seen);
+    wasWaiting = seen.seeking && seen.waiting;
+    searchHeard(seen, searchingFrom);
     if (!seen.seeking) return;
-    if (seen.waiting && searchingFrom === undefined)
-      searchingFrom = seen.gameId;
     if (searchingFrom === undefined || seen.gameId === null) return;
     if (seen.gameId === searchingFrom) return;
     if (pairing?.gameId !== seen.gameId) {
