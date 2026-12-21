@@ -199,9 +199,7 @@ export async function resolveRemoteHits(
 export function artifactUrl(api: string, team: string, hash?: string): string {
   const param = team.startsWith('team_') ? 'teamId' : 'slug';
   const suffix = hash ? `/${hash}` : '';
-  let base = api;
-  while (base.endsWith('/')) base = base.slice(0, -1);
-  return `${base}/v8/artifacts${suffix}?${param}=${encodeURIComponent(team)}`;
+  return `${api.replace(/\/+$/, '')}/v8/artifacts${suffix}?${param}=${encodeURIComponent(team)}`;
 }
 
 const REMOTE_LOOKUP_TIMEOUT_MS = 10_000;
