@@ -35,6 +35,7 @@ import {
 import { requireReleaseWorkflow } from '../src/release-context.ts';
 import {
   candidateHealthUrls,
+  confirmationDeployments,
   type HealthPorts,
   PROMOTION_SMOKE_POLICY,
   RECOVERY_SMOKE_POLICY,
@@ -94,10 +95,13 @@ type ReleaseSnapshot = LiveRelease & {
 
 async function readLive(
   ports: PromotePorts,
-  request: PromoteRequest
+  request: PromoteRequest,
+  expected?: Deployment
 ): Promise<ReleaseSnapshot> {
-  const history = deploymentsOf(
-    await ports.call('GET', deploymentsPath(request))
+  const history = await confirmationDeployments(
+    () => ports.call('GET', deploymentsPath(request)),
+    ports,
+    expected
   );
   const latest = latestDeployment(history);
   if (latest && latest.versions.length !== 1)
@@ -349,7 +353,8 @@ async function promoteToFull(
       });
     throw error;
   }
-  await verifyFullTraffic(ports, request, await readLive(ports, request));
+  const active = await readLive(ports, request, expected);
+  await verifyFullTraffic(ports, request, active);
   return { kind: 'promoted', from: request.previous };
 }
 
