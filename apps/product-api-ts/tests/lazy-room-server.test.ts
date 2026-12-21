@@ -1,10 +1,16 @@
 import { expect, test } from 'bun:test';
+import { needsTurnGameRulesForService } from '@libs/room-app-server-ts/create-room-server-durable-object';
 import {
   createLazyRoomServerDurableObject,
   type DurableObjectClass,
   type DurableObjectInstance,
   type DurableObjectInstanceState,
 } from '@libs/room-app-server-ts/lazy-room-server-durable-object';
+import {
+  ApplySpaceMembership,
+  ApplySpaceRestrictions,
+  ObserveSpacePresence,
+} from '@libs/spaces-shared-ts/space-service-command';
 
 function fakeState(
   socketsByTag: Readonly<Record<string, readonly WebSocket[]>> = {}
@@ -189,4 +195,48 @@ test('cold lazy RoomServer delegates authority checks when a hibernated socket i
   expect(await response.json()).toEqual({ authority: true });
   expect(loads).toBe(1);
   expect(calls).toEqual(['fetch:/room-service']);
+});
+
+test('needsTurnGameRulesForService skips eager turn-game lexicon loading for space service and match room commands', () => {
+  expect(
+    needsTurnGameRulesForService({
+      moduleName: 'space',
+      operation: 'send',
+      commandType: ApplySpaceMembership.type,
+    })
+  ).toBe(false);
+  expect(
+    needsTurnGameRulesForService({
+      moduleName: 'space',
+      operation: 'send',
+      commandType: ApplySpaceRestrictions.type,
+    })
+  ).toBe(false);
+  expect(
+    needsTurnGameRulesForService({
+      moduleName: 'space',
+      operation: 'send',
+      commandType: ObserveSpacePresence.type,
+    })
+  ).toBe(false);
+  expect(
+    needsTurnGameRulesForService({
+      moduleName: 'chess-match',
+      operation: 'send',
+      commandType: 'chess-match/game-changed',
+    })
+  ).toBe(false);
+  expect(
+    needsTurnGameRulesForService({
+      moduleName: 'space',
+      operation: 'read',
+    })
+  ).toBe(false);
+  expect(
+    needsTurnGameRulesForService({
+      moduleName: 'space',
+      operation: 'send',
+      commandType: 'game-session/play-turn',
+    })
+  ).toBe(true);
 });

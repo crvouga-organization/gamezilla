@@ -15,6 +15,12 @@ import type {
   DurableObjectTelemetry,
 } from './types';
 
+export type RoomServiceReadyContext = {
+  readonly moduleName: RoomModuleName;
+  readonly operation: string;
+  readonly commandType?: string;
+};
+
 export type ResolvedAdapterConfig<
   S extends RoomState,
   C extends RoomCommandPayload,
@@ -41,6 +47,7 @@ export type ResolvedAdapterConfig<
   serviceIdentity: Identity | null;
   readRoom: ((env: Env, topic: string) => Promise<RoomState>) | undefined;
   ready: () => Promise<void>;
+  readyForService: (context: RoomServiceReadyContext) => boolean;
   onAuthorityChange:
     | ((env: Env, topic: string, online: boolean) => Promise<void>)
     | undefined;
