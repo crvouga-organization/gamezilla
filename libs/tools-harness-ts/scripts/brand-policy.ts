@@ -44,6 +44,15 @@ export function brandTokens(
     .sort((a, b) => b.length - a.length || a.localeCompare(b));
 }
 
+function escapeRegExp(value: string): string {
+  return value.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function tokenPattern(tokens: readonly string[]): RegExp | null {
+  if (tokens.length === 0) return null;
+  return new RegExp(tokens.map(escapeRegExp).join('|'), 'i');
+}
+
 function firstToken(
   text: string,
   tokens: readonly string[]
@@ -52,24 +61,54 @@ function firstToken(
   return tokens.find((token) => lower.includes(token));
 }
 
+type BrandMatcher = {
+  readonly tokens: readonly string[];
+  readonly anyToken: RegExp;
+  readonly exempt: ReadonlySet<string>;
+};
+
+function scanContentLines(
+  file: ScannedFile,
+  matcher: BrandMatcher,
+  out: BrandViolation[]
+): void {
+  if (file.text === null || !matcher.anyToken.test(file.text)) return;
+  const lines = file.text.split('\n');
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] ?? '';
+    if (!matcher.anyToken.test(line)) continue;
+    const token = firstToken(line, matcher.tokens);
+    if (token !== undefined)
+      out.push({ path: file.path, line: index + 1, token });
+  }
+}
+
+function scanFileViolations(
+  file: ScannedFile,
+  matcher: BrandMatcher,
+  out: BrandViolation[]
+): void {
+  if (file.path.startsWith(IDENTITY_DIR)) return;
+  if (matcher.anyToken.test(file.path)) {
+    const inPath = firstToken(file.path, matcher.tokens);
+    if (inPath !== undefined)
+      out.push({ path: file.path, line: 0, token: inPath });
+  }
+  if (matcher.exempt.has(file.path)) return;
+  scanContentLines(file, matcher, out);
+}
+
 export function brandViolations(
   files: readonly ScannedFile[],
   tokens: readonly string[],
   exempt: ReadonlySet<string>
 ): BrandViolation[] {
+  const anyToken = tokenPattern(tokens);
+  if (anyToken === null) return [];
+  const matcher: BrandMatcher = { tokens, anyToken, exempt };
   const out: BrandViolation[] = [];
   for (const file of files) {
-    if (file.path.startsWith(IDENTITY_DIR)) continue;
-    const inPath = firstToken(file.path, tokens);
-    if (inPath !== undefined)
-      out.push({ path: file.path, line: 0, token: inPath });
-    if (file.text === null || exempt.has(file.path)) continue;
-    const lines = file.text.split('\n');
-    for (let index = 0; index < lines.length; index += 1) {
-      const token = firstToken(lines[index] ?? '', tokens);
-      if (token !== undefined)
-        out.push({ path: file.path, line: index + 1, token });
-    }
+    scanFileViolations(file, matcher, out);
   }
   return out;
 }
