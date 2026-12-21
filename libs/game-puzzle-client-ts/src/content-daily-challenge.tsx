@@ -9,8 +9,9 @@ import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { isTurnRules } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Publication } from '@pkgs/ui-records-client-ts/library';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Failure, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
@@ -20,7 +21,11 @@ import {
   dailyPackProgress,
   dailyPackPuzzle,
 } from './content-daily-puzzle';
-import { ContentPackPractice } from './content-pack-practice-view';
+import {
+  ContentPackPracticeRow,
+  type PackPracticeReview,
+  usePackPractice,
+} from './content-pack-practice-view';
 import type { PuzzlePacksHomeScreenViewProps } from './puzzle-packs-home-screen-view';
 import type { ContentPlay } from './use-content-play';
 import { useDailyCountdown } from './use-visible-utc-day';
@@ -71,6 +76,44 @@ function useDailyRules(allowed: () => boolean) {
   };
 }
 
+function ChallengeRows(
+  props: Preview & {
+    readonly daily: DailyPuzzle | null;
+    readonly practice: PackPracticeReview | null;
+    readonly minutesLeft: number | null;
+    readonly player: ContentPlay;
+  }
+): JSX.Element {
+  return (
+    <Show when={props.daily !== null || props.practice !== null}>
+      <Collection
+        scope="sequence"
+        dataSet={{ testid: 'content-pack-challenges' }}
+      >
+        <Show when={props.daily}>
+          {(pick) => (
+            <DailyCard
+              pick={pick()}
+              minutesLeft={props.minutesLeft}
+              player={props.player}
+              renderPreview={props.renderPreview}
+            />
+          )}
+        </Show>
+        <Show when={props.practice}>
+          {(review) => (
+            <ContentPackPracticeRow
+              review={review()}
+              player={props.player}
+              renderPreview={props.renderPreview}
+            />
+          )}
+        </Show>
+      </Collection>
+    </Show>
+  );
+}
+
 export function ContentPackChallenges(
   props: Preview & { children?: JSX.Element; packs?: JSX.Element }
 ): JSX.Element {
@@ -90,44 +133,38 @@ export function ContentPackChallenges(
       ? dailyPackPuzzle(data.content(), game.id, game.content, today * DAY_MS)
       : null;
   });
+  const practice = usePackPractice({
+    player,
+    get day() {
+      return readyDay();
+    },
+    get dailyId() {
+      return daily()?.puzzle.id;
+    },
+  });
   return (
-    <>
-      <Show
-        when={daily()}
-        fallback={
-          <Show when={rules.status() === 'failed'}>
-            <Failure
-              scope="section"
-              title={t`Daily challenge unavailable`}
-              body={t`The game could not finish loading. Try again.`}
-              retry={{ onClick: rules.retry }}
-            />
-          </Show>
-        }
-      >
-        {(pick) => (
-          <DailyCard
-            pick={pick()}
-            minutesLeft={minutesLeft()}
-            player={player}
-            renderPreview={props.renderPreview}
-          />
-        )}
-      </Show>
-      <Show
-        when={rules.status() !== 'loading'}
-        fallback={<Loading scope="section" />}
-      >
-        {props.children}
-        <ContentPackPractice
-          player={player}
-          day={readyDay()}
-          dailyId={daily()?.puzzle.id}
-          renderPreview={props.renderPreview}
+    <Show
+      when={rules.status() !== 'loading'}
+      fallback={<Loading scope="section" />}
+    >
+      {props.children}
+      <Show when={rules.status() === 'failed'}>
+        <Failure
+          scope="section"
+          title={t`Daily challenge unavailable`}
+          body={t`The game could not finish loading. Try again.`}
+          retry={{ onClick: rules.retry }}
         />
-        {props.packs}
       </Show>
-    </>
+      <ChallengeRows
+        daily={daily()}
+        practice={practice()}
+        minutesLeft={minutesLeft()}
+        player={player}
+        renderPreview={props.renderPreview}
+      />
+      {props.packs}
+    </Show>
   );
 }
 
@@ -137,19 +174,17 @@ type DailyCardProps = Preview & {
   readonly player: ContentPlay;
 };
 
-function NextChallenge(props: { minutesLeft: number | null }) {
+function useNextChallengeLabel() {
   const { t } = useLingui();
-  const label = () => {
-    const left = props.minutesLeft;
-    if (left === null) return null;
-    const hours = Math.floor(left / 60);
-    const minutes = left % 60;
-    if (left === 1) return t`Next puzzle within 1 min · 00:00 UTC`;
+  return (minutesLeft: number | null): string | null => {
+    if (minutesLeft === null) return null;
+    const hours = Math.floor(minutesLeft / 60);
+    const minutes = minutesLeft % 60;
+    if (minutesLeft === 1) return t`Next puzzle within 1 min · 00:00 UTC`;
     if (!hours) return t`Next puzzle in ${minutes} min · 00:00 UTC`;
     if (!minutes) return t`Next puzzle in ${hours} h · 00:00 UTC`;
     return t`Next puzzle in ${hours} h ${minutes} min · 00:00 UTC`;
   };
-  return <Phrase purpose="metadata">{label()}</Phrase>;
 }
 
 function DailyProgress(props: {
@@ -164,7 +199,11 @@ function DailyProgress(props: {
     return resume ? t`In progress` : t`Not started`;
   };
   return (
-    <Phrase purpose="record" update="event">
+    <Phrase
+      purpose="metadata"
+      meaning={props.progress.solved ? 'success' : undefined}
+      update="event"
+    >
       {props.title} · {status()}
     </Phrase>
   );
@@ -175,54 +214,58 @@ function DailyCard(props: DailyCardProps): JSX.Element {
   const text = useContentText();
   const game = useContentGame();
   const data = useContentLibraryState();
+  const nextChallenge = useNextChallengeLabel();
   const progress = createMemo(() =>
     dailyPackProgress(props.pick, data.content(), data.play(), game.content)
   );
+  const details = () =>
+    [
+      text.title(props.pick.pack),
+      props.pick.puzzle.difficulty,
+      nextChallenge(props.minutesLeft),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  const label = () => {
+    const state = progress();
+    if (state.resume) return t`Continue daily challenge`;
+    return state.solved ? t`Play again` : t`Play daily challenge`;
+  };
   return (
-    <Task
-      complete={progress().solved}
-      dataSet={{ testid: 'content-daily-challenge' }}
-    >
-      <Section purpose="item">
-        <Publication
-          kind="puzzle"
-          purpose="edition"
-          preview={props.pick.puzzle.definition}
-          renderPreview={props.renderPreview}
-        />
-        <Section purpose="overview">
-          <Heading purpose="topic">
-            <Trans>Daily challenge</Trans>
-          </Heading>
-          <DailyProgress
-            title={text.title(props.pick.puzzle)}
-            progress={progress()}
+    <Section purpose="preview" dataSet={{ testid: 'content-daily-challenge' }}>
+      <Section purpose="setting">
+        <Section purpose="record">
+          <Publication
+            kind="puzzle"
+            purpose="candidate"
+            preview={props.pick.puzzle.definition}
+            renderPreview={props.renderPreview}
           />
-          <Phrase purpose="description">
-            {text.title(props.pick.pack)}
-            <Show when={props.pick.puzzle.difficulty}>
-              {' '}
-              · {props.pick.puzzle.difficulty}
-            </Show>
-          </Phrase>
-          <NextChallenge minutesLeft={props.minutesLeft} />
+          <Section purpose="details">
+            <Section purpose="heading">
+              <Phrase purpose="listing">
+                <Trans>Daily challenge</Trans>
+              </Phrase>
+              <DailyProgress
+                title={text.title(props.pick.puzzle)}
+                progress={progress()}
+              />
+            </Section>
+            <Phrase purpose="metadata">{details()}</Phrase>
+          </Section>
         </Section>
+        <Action
+          scope="item"
+          purpose="alternative"
+          task="play"
+          disabled={props.player.starting() !== null}
+          label={label()}
+          run={() =>
+            props.player.play(props.pick.puzzle.id, props.pick.pack.id)
+          }
+          dataSet={{ testid: 'content-daily-play' }}
+        />
       </Section>
-      <Action
-        scope="step"
-        purpose="alternative"
-        task="play"
-        disabled={props.player.starting() !== null}
-        label={
-          progress().resume
-            ? t`Continue daily challenge`
-            : progress().solved
-              ? t`Play again`
-              : t`Play daily challenge`
-        }
-        run={() => props.player.play(props.pick.puzzle.id, props.pick.pack.id)}
-        dataSet={{ testid: 'content-daily-play' }}
-      />
-    </Task>
+    </Section>
   );
 }
