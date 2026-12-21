@@ -211,7 +211,7 @@ test('reuses only identical screenshots, scenario evidence and provider settings
     { ...input, key: 'other' },
   ];
   await withProvider(
-    Array<string>(variants.length + 3).fill(reply()),
+    Array<string>(variants.length + 4).fill(reply()),
     async (requests) => {
       await critiqueExperience(input);
       await critiqueExperience({ ...input });
@@ -221,7 +221,9 @@ test('reuses only identical screenshots, scenario evidence and provider settings
       await critiqueExperience(input);
       process.env['UI_QUALITY_VLM_BASE_URL'] = 'https://changed.invalid/v1';
       await critiqueExperience(input);
-      expect(requests).toHaveLength(variants.length + 3);
+      process.env['UI_QUALITY_VLM_API_KEY'] = 'rotated';
+      await critiqueExperience(input);
+      expect(requests).toHaveLength(variants.length + 4);
     }
   );
 });

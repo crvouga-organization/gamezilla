@@ -93,7 +93,16 @@ export function buildVlmRubricPrompt(screen: RankedScreen): string {
   return reviewPrompt(rankedFrame(screen), 'primary');
 }
 
-const processReviews = new Map<string, VlmCritique>();
+let activeProvider: string | undefined;
+let reviews = new Map<string, VlmCritique>();
+
+function providerReviews(apiKey: string | undefined) {
+  if (activeProvider !== apiKey) {
+    activeProvider = apiKey;
+    reviews = new Map();
+  }
+  return reviews;
+}
 
 function validateInput(
   config: VlmCritiqueConfig,
@@ -122,13 +131,13 @@ async function reviewScreen(
   png: Buffer
 ): Promise<VlmCritique> {
   validateInput(config, frame, png);
+  const processReviews = providerReviews(config.apiKey);
   const primary = reviewPrompt(frame, 'primary');
   const independent = reviewPrompt(frame, 'independent');
   const key = createHash('sha256')
     .update(
       JSON.stringify([
         config.baseUrl,
-        config.apiKey,
         config.model,
         systemMessage,
         requestSettings,
