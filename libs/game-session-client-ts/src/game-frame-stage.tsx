@@ -27,7 +27,7 @@ function stageTable(props: Props): FrameTable {
   };
 }
 
-function carriesGameInfo(seat: FramePlaySeat, setup: boolean): boolean {
+function carriesGameInfo(seat: FramePlaySeat): boolean {
   return (
     seat.stat !== null ||
     seat.clock !== null ||
@@ -35,7 +35,7 @@ function carriesGameInfo(seat: FramePlaySeat, setup: boolean): boolean {
     seat.facts.length > 0 ||
     seat.standIn ||
     seat.reclaim ||
-    (!setup && seat.committed)
+    seat.committed
   );
 }
 
@@ -44,13 +44,12 @@ export function showPlayers(session: FramePlaceProps): boolean {
   const opponent = others[0];
   if (session.mode !== 'vs-bot' || others.length !== 1 || !near || !opponent)
     return true;
-  const setup = session.playSetup !== null && session.playSetup !== undefined;
   return (
     near.side !== session.viewerSide ||
     near.holder.kind !== 'person' ||
     opponent.holder.kind !== 'bot' ||
-    carriesGameInfo(near, setup) ||
-    carriesGameInfo(opponent, setup)
+    carriesGameInfo(near) ||
+    carriesGameInfo(opponent)
   );
 }
 
