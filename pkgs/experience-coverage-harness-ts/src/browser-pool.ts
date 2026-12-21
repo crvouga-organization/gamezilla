@@ -25,6 +25,7 @@ import {
   type Page,
 } from '@playwright/test';
 import { resolveChromeBinary } from './chrome';
+import type { collectUxStructure } from './ux-probe';
 
 const READY_TIMEOUT_MS = 15_000;
 const PAGE_RECYCLE_INTERVAL = 150;
@@ -83,7 +84,6 @@ export async function buildAuditTreeInitScript(): Promise<string> {
   return output.text();
 }
 
-export { resolveChromeBinary } from './chrome';
 export { startStaticStorybook } from './static-storybook';
 export async function launchPinnedBrowser(
   overridePath?: string
@@ -434,26 +434,25 @@ export type CapturedStoryFrame = {
   readonly screenshotMs: number;
 };
 
-function runStructureInPage(page: Page): Promise<UxStructure> {
-  return page.evaluate(() => {
+function runStructureInPage(
+  page: Page,
+  viewport: Parameters<typeof collectUxStructure>[0]
+): Promise<UxStructure> {
+  return page.evaluate((size) => {
     const collect: unknown = Reflect.get(window, '__uiQualityStructure__');
     if (typeof collect !== 'function')
       throw new Error('This page was opened without the audit script');
-    return collect();
-  });
+    return collect(size);
+  }, viewport);
 }
 
-async function emulateTouch(
-  cdp: CDPSession | null,
-  phone: boolean
-): Promise<void> {
-  if (!cdp) return;
-  await cdp.send('Emulation.setTouchEmulationEnabled', {
+const emulateTouch = async (cdp: CDPSession | null, phone: boolean) => {
+  await cdp?.send('Emulation.setTouchEmulationEnabled', {
     enabled: phone,
     ...(phone ? { maxTouchPoints: 5 } : {}),
   });
-  await cdp.send('Emulation.setScrollbarsHidden', { hidden: phone });
-}
+  await cdp?.send('Emulation.setScrollbarsHidden', { hidden: phone });
+};
 
 async function prepareCapture(options: CaptureStoryOptions): Promise<void> {
   const { handle, width, height } = options;
@@ -499,7 +498,7 @@ export async function captureStoryFrame(
     buildStage1DomProbeScript(width, height)
   );
   const a11yFailures = await runAuditTreeInPage(handle.page);
-  const structure = await runStructureInPage(handle.page);
+  const structure = await runStructureInPage(handle.page, { width, height });
   const domMs = now() - tDom;
   const tGeom = now();
   const geometry = await collectGeometryInPage(handle.page);

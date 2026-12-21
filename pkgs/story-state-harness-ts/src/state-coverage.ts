@@ -1,6 +1,6 @@
 import { posix } from 'node:path';
-import { decodeMappings } from './executed-ranges';
-import type { RenderSite } from './render-sites';
+import { decodeMappings } from '@pkgs/experience-coverage-harness-ts/executed-ranges';
+import type { RenderSite } from '@pkgs/experience-coverage-harness-ts/render-sites';
 
 export type ExecutedChunk = {
   readonly path: string;

@@ -5,7 +5,6 @@ import type {
   UxText,
 } from '@pkgs/ui-quality-shared-ts/ux-structure';
 
-
 const BOARD =
   '[data-game-board-stage], [data-component="ChessBoard"], [data-board-theme], canvas, [role="grid"], [data-component="PuzzleBoard"]';
 const REPEATED =
@@ -18,6 +17,7 @@ const CONTROLS =
 const COLUMN_EDGES =
   '[data-component="ScreenColumn"] > * > *, [data-component="ScreenColumn"] section, [data-component="ScreenColumn"] h2, [data-component="ScreenColumn"] h3';
 const MAX_TEXTS = 400;
+const MAX_NODES = 20000;
 
 function squash(text: string | null): string {
   return (text ?? '').replace(/\s+/g, ' ').trim();
@@ -122,8 +122,10 @@ function textOf(node: Node): UxText | null {
 function textsIn(root: Element): UxText[] {
   const out: UxText[] = [];
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode() && out.length < MAX_TEXTS) {
-    const text = textOf(walker.currentNode);
+  for (let seen = 0; seen < MAX_NODES && out.length < MAX_TEXTS; seen++) {
+    const node = walker.nextNode();
+    if (!node) break;
+    const text = textOf(node);
     if (text) out.push(text);
   }
   return out;
@@ -139,7 +141,9 @@ function edgesOf(columns: readonly Element[]): UxStructure['edges'] {
   return [...edges].map(([left, target]) => ({ left, target }));
 }
 
-export function collectUxStructure(): UxStructure {
+export function collectUxStructure(
+  viewport: UxStructure['viewport']
+): UxStructure {
   const modal = [
     ...document.querySelectorAll('[aria-modal="true"], dialog[open]'),
   ]
@@ -156,7 +160,7 @@ export function collectUxStructure(): UxStructure {
     actions: (modal ?? el).querySelectorAll('button, a[href]').length,
   });
   return {
-    viewport: { width: innerWidth, height: innerHeight },
+    viewport,
     dialog: modal !== undefined,
     screen: root.querySelector('[data-screen]') !== null,
     named: modal?.hasAttribute('aria-label') === true,

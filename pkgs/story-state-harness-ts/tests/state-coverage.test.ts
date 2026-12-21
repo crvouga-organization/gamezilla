@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { markExecuted } from '../src/executed-ranges';
-import { renderSites } from '../src/render-sites';
+import { markExecuted } from '@pkgs/experience-coverage-harness-ts/executed-ranges';
+import { renderSites } from '@pkgs/experience-coverage-harness-ts/render-sites';
 import { stateCoverage } from '../src/state-coverage';
 
 const path = 'libs/demo-client-ts/src/screen.tsx';

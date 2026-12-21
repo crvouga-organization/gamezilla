@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { PixelBox } from './types';
 
 export type UxControl = {
@@ -32,16 +33,18 @@ export type UxState = {
   readonly actions: number;
 };
 
+export type UxHeading = {
+  readonly level: number;
+  readonly text: string;
+  readonly truncated: boolean;
+};
+
 export type UxStructure = {
   readonly viewport: { readonly width: number; readonly height: number };
   readonly dialog: boolean;
   readonly screen: boolean;
   readonly named: boolean;
-  readonly headings: readonly {
-    readonly level: number;
-    readonly text: string;
-    readonly truncated: boolean;
-  }[];
+  readonly headings: readonly UxHeading[];
   readonly controls: readonly UxControl[];
   readonly texts: readonly UxText[];
   readonly states: readonly UxState[];
@@ -117,6 +120,25 @@ function within(rect: PixelBox, height: number): boolean {
   return rect.y < height && rect.y + rect.height > 0;
 }
 
+function controlFindings(control: UxControl): UxFinding[] {
+  const out: UxFinding[] = [];
+  if (control.truncated && control.name.length <= MAX_OWN_LABEL)
+    out.push({
+      rule: 'action-label-truncated',
+      target: control.target,
+      detail: `"${control.name}" is cut short`,
+      weight: 6,
+    });
+  if (control.primary && control.disabled && !control.explained)
+    out.push({
+      rule: 'disabled-without-reason',
+      target: control.target,
+      detail: `"${control.name}" is unavailable without a reason beside it`,
+      weight: 3,
+    });
+  return out;
+}
+
 function actionFindings(page: UxStructure): UxFinding[] {
   const out: UxFinding[] = [];
   const primary = page.controls.filter(
@@ -140,22 +162,7 @@ function actionFindings(page: UxStructure): UxFinding[] {
       detail: `"${first.name}" starts at ${Math.round(first.rect.y)}px of a ${page.viewport.height}px screen`,
       weight: 4,
     });
-  for (const control of page.controls) {
-    if (control.truncated && control.name.length <= MAX_OWN_LABEL)
-      out.push({
-        rule: 'action-label-truncated',
-        target: control.target,
-        detail: `"${control.name}" is cut short`,
-        weight: 6,
-      });
-    if (control.primary && control.disabled && !control.explained)
-      out.push({
-        rule: 'disabled-without-reason',
-        target: control.target,
-        detail: `"${control.name}" is unavailable without a reason beside it`,
-        weight: 3,
-      });
-  }
+  for (const control of page.controls) out.push(...controlFindings(control));
   return out;
 }
 
@@ -192,6 +199,29 @@ function choiceFindings(page: UxStructure): UxFinding[] {
   return out;
 }
 
+function headingOrderFindings(
+  heading: UxHeading,
+  before: UxHeading | undefined,
+  index: number
+): UxFinding[] {
+  const out: UxFinding[] = [];
+  if (before && heading.level > before.level + 1)
+    out.push({
+      rule: 'heading-level-skipped',
+      target: `h${heading.level}`,
+      detail: `"${heading.text}" (h${heading.level}) follows "${before.text}" (h${before.level})`,
+      weight: 3,
+    });
+  if (heading.truncated && index === 0)
+    out.push({
+      rule: 'title-truncated',
+      target: `h${heading.level}`,
+      detail: `"${heading.text}" is cut short`,
+      weight: 5,
+    });
+  return out;
+}
+
 function headingFindings(page: UxStructure): UxFinding[] {
   const out: UxFinding[] = [];
   const [first] = page.headings;
@@ -202,23 +232,8 @@ function headingFindings(page: UxStructure): UxFinding[] {
       detail: 'nothing names this place',
       weight: 6,
     });
-  for (const [index, heading] of page.headings.entries()) {
-    const before = page.headings[index - 1];
-    if (before && heading.level > before.level + 1)
-      out.push({
-        rule: 'heading-level-skipped',
-        target: `h${heading.level}`,
-        detail: `"${heading.text}" (h${heading.level}) follows "${before.text}" (h${before.level})`,
-        weight: 3,
-      });
-    if (heading.truncated && index === 0)
-      out.push({
-        rule: 'title-truncated',
-        target: `h${heading.level}`,
-        detail: `"${heading.text}" is cut short`,
-        weight: 5,
-      });
-  }
+  for (const [index, heading] of page.headings.entries())
+    out.push(...headingOrderFindings(heading, page.headings[index - 1], index));
   return out;
 }
 
@@ -319,6 +334,7 @@ export function uxPriority(findings: readonly UxFinding[]): number {
   let total = 0;
   for (const finding of findings) {
     const count = (seen.get(finding.rule) ?? 0) + 1;
+    assert.positive(count, 'a rule seen once counts at least one');
     seen.set(finding.rule, count);
     total += finding.weight / count;
   }
