@@ -132,20 +132,40 @@ export async function leaveToLobby(
 const OWN_SPACE_WAIT_MS = 15_000;
 const OWN_SPACE_POLL_MS = 250;
 
+function firstTestId(html: string, pattern: RegExp): string | null {
+  for (const match of html.matchAll(pattern)) {
+    const id = match[1];
+    if (id !== undefined && id.length > 0) return id;
+  }
+  return null;
+}
+
+function soleTestId(html: string, pattern: RegExp): string | null {
+  const matches = [...html.matchAll(pattern)];
+  if (matches.length !== 1) return null;
+  return matches[0]?.[1] ?? null;
+}
+
+function ownSpaceCardFromHtml(html: string): string | null {
+  const hosting = html.includes(`data-testid="${Handles.spacesHostingCount}"`);
+  if (hosting) {
+    return (
+      firstTestId(html, /data-testid="(space-card-[^"]+)"/g) ??
+      firstTestId(html, /data-testid="(space-lobby-card-[^"]+)"/g)
+    );
+  }
+  return (
+    soleTestId(html, /data-testid="(space-card-[^"]+)"/g) ??
+    soleTestId(html, /data-testid="(space-miniplayer-open-[^"]+)"/g)
+  );
+}
+
 export async function ownSpaceCard(
   s: ProductHarness,
   actorId: string
 ): Promise<string | null> {
   await showSpacesTab(s, actorId);
-  const html = await actorHtml(s, actorId);
-  const cards = [
-    ...(html ?? '').matchAll(/data-testid="(space-card-[^"]+)"/g),
-  ].map((match) => match[1] ?? '');
-  if (cards.length === 1) return cards[0] ?? null;
-  const saved = [
-    ...(html ?? '').matchAll(/data-testid="(space-miniplayer-open-[^"]+)"/g),
-  ].map((match) => match[1] ?? '');
-  return saved.length === 1 ? (saved[0] ?? null) : null;
+  return ownSpaceCardFromHtml((await actorHtml(s, actorId)) ?? '');
 }
 
 export async function liveSpacePillShown(
