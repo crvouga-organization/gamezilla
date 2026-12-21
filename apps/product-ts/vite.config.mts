@@ -132,7 +132,11 @@ function devPlugins(): PluginOption[] {
       sqlWorkersDir: resolve(publicDir, 'sql-workers'),
     }),
     compileDesignSystem(),
-    linguiMacro({ descriptorFields: 'all', linguiConfig }),
+    linguiMacro({
+      descriptorFields: 'all',
+      linguiConfig,
+      cacheDir: process.env['LINGUI_MACRO_CACHE_DIR'],
+    }),
     solid(),
     freshLandingHtml({
       repoRoot,
@@ -211,5 +215,6 @@ export default defineConfig(({ mode }) => ({
     sourcemap: false,
     cssCodeSplit: true,
     assetsInlineLimit: 0,
+    reportCompressedSize: false,
   },
 }));

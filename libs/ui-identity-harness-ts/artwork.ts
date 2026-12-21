@@ -69,6 +69,40 @@ function canvasBackground(
     : identity.brand.backgroundColor;
 }
 
+type RawMark = {
+  readonly data: Buffer;
+  readonly width: number;
+  readonly height: number;
+  readonly channels: 1 | 2 | 3 | 4;
+};
+
+const MAX_MARK_CACHE_ENTRIES = 256;
+const markCache = new Map<string, Promise<RawMark>>();
+
+function rasterizeMark(svg: string, markSize: number): Promise<RawMark> {
+  const key = `${String(markSize)}:${svg}`;
+  const cached = markCache.get(key);
+  if (cached !== undefined) return cached;
+  if (markCache.size >= MAX_MARK_CACHE_ENTRIES) markCache.clear();
+  const pending = sharp(Buffer.from(svg), {
+    svg: {
+      stylesheet: markSize <= 16 ? '.fine-detail { display: none }' : undefined,
+    },
+  })
+    .resize(markSize, markSize)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+    .then(({ data, info }) => ({
+      data,
+      width: info.width,
+      height: info.height,
+      channels: info.channels,
+    }));
+  markCache.set(key, pending);
+  return pending;
+}
+
 export async function renderBrandImage(
   artifact: BrandImageArtifact,
   identity: ProductIdentity
@@ -86,14 +120,10 @@ export async function renderBrandImage(
             : 0.8,
       };
   const markSize = Math.max(1, Math.round(side * scale));
-  const mark = await sharp(Buffer.from(svg), {
-    svg: {
-      stylesheet: markSize <= 16 ? '.fine-detail { display: none }' : undefined,
-    },
-  })
-    .resize(markSize, markSize)
-    .png()
-    .toBuffer();
+  const mark =
+    artifact.backgroundOnly && !shared
+      ? null
+      : await rasterizeMark(svg, markSize);
   const composite = sharp({
     create: {
       width: artifact.width,
@@ -102,9 +132,19 @@ export async function renderBrandImage(
       background: canvasBackground(artifact, identity),
     },
   }).composite(
-    artifact.backgroundOnly && !shared
+    mark === null
       ? []
-      : [{ input: mark, gravity: 'centre' }]
+      : [
+          {
+            input: mark.data,
+            raw: {
+              width: mark.width,
+              height: mark.height,
+              channels: mark.channels,
+            },
+            gravity: 'centre',
+          },
+        ]
   );
   const png = await (artifact.transparent ? composite : composite.removeAlpha())
     .png({ compressionLevel: 6, adaptiveFiltering: false })
@@ -112,6 +152,34 @@ export async function renderBrandImage(
   return artifact.path.endsWith('.ico')
     ? iconContainer(png, artifact.width)
     : png;
+}
+
+export function createBrandImageRenderer(): (
+  artifact: BrandImageArtifact,
+  identity: ProductIdentity
+) => Promise<Buffer> {
+  const rendered = new Map<string, Promise<Buffer>>();
+  return (artifact, identity) => {
+    const key = JSON.stringify([
+      artifact.width,
+      artifact.height,
+      artifact.splash,
+      Boolean(artifact.foregroundOnly),
+      Boolean(artifact.backgroundOnly),
+      Boolean(artifact.transparent),
+      Boolean(artifact.androidSplash),
+      artifact.scheme ?? 'dark',
+      artifact.path.endsWith('.ico'),
+      identity.brand.backgroundColor,
+      identity.brand.markSvg,
+    ]);
+    let pending = rendered.get(key);
+    if (pending === undefined) {
+      pending = renderBrandImage(artifact, identity);
+      rendered.set(key, pending);
+    }
+    return pending;
+  };
 }
 export const videoPalette = {
   board: '#090a1c',

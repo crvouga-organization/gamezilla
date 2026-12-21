@@ -73,7 +73,11 @@ function productPlugins(
       sqlWorkersDir: resolve(clientDir, 'public/sql-workers'),
     }),
     compileDesignSystem(),
-    linguiMacro({ descriptorFields: 'all', linguiConfig }),
+    linguiMacro({
+      descriptorFields: 'all',
+      linguiConfig,
+      cacheDir: process.env['LINGUI_MACRO_CACHE_DIR'],
+    }),
     solid(),
   ];
   if (analyze) {
@@ -170,6 +174,7 @@ export default defineConfig(({ mode }) => {
       sourcemap: false,
       cssCodeSplit: true,
       assetsInlineLimit: 0,
+      reportCompressedSize: false,
       chunkSizeWarningLimit: 2600,
     },
   };

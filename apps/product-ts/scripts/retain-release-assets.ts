@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import { retainedAssetKey } from '../src/retained-assets';
 
-const UPLOAD_CONCURRENCY = 16;
+const UPLOAD_CONCURRENCY = 32;
 export const RELEASE_STORE_ATTEMPTS = 5;
 
 export async function retainReleaseAssets(

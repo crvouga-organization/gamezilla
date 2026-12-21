@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
-import { resolve } from 'node:path';
+import { mkdtempSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { getConfig } from '@lingui/conf';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
   linguiMacro,
   linguiMacroPackages,
@@ -11,7 +14,10 @@ const linguiConfig = getConfig({
   configPath: resolve(import.meta.dirname, '../../../lingui.solid.config.ts'),
 });
 
-type Handler = (code: string, id: string) => Promise<{ code: string } | null>;
+type Handler = (
+  code: string,
+  id: string
+) => Promise<{ code: string; map: unknown } | null>;
 
 type TransformHook = {
   readonly filter: {
@@ -127,4 +133,71 @@ test('after a transform, objects that only inherit from Error still capture stac
   const inheritsFromError: object = Object.create(new Error('prototype error'));
   expect(() => Error.captureStackTrace(inheritsFromError)).not.toThrow();
   expect(await import('vite')).toHaveProperty('createServer');
+});
+
+function resolveBuildConfig(
+  plugin: Plugin,
+  command: 'build' | 'serve',
+  sourcemap: boolean
+): void {
+  const hook = plugin.configResolved;
+  if (typeof hook !== 'function')
+    throw new Error('linguiMacro exposes no configResolved hook');
+  Reflect.apply(hook, undefined, [{ command, build: { sourcemap } }]);
+}
+
+test('omits Babel source maps during no-sourcemap builds and reuses shared cacheDir entries across builds', async () => {
+  const cacheDir = mkdtempSync(join(tmpdir(), 'lingui-macro-test-'));
+  try {
+    const source = [
+      "import { t } from '@lingui/core/macro';",
+      'export const Greeting = () => <p>{t`Hello world`}</p>;',
+    ].join('\n');
+    const first = linguiMacro({
+      descriptorFields: 'all',
+      linguiConfig,
+      cacheDir,
+    });
+    resolveBuildConfig(first, 'build', false);
+    const out1 = await transformHook(first).handler(
+      source,
+      '/repo/libs/x/src/greeting.tsx'
+    );
+    expect(out1?.map).toBeNull();
+    expect(out1?.code).toContain('message: "Hello world"');
+    expect(readdirSync(cacheDir)).toHaveLength(1);
+
+    const second = linguiMacro({
+      descriptorFields: 'all',
+      linguiConfig,
+      cacheDir,
+    });
+    resolveBuildConfig(second, 'build', false);
+    const out2 = await transformHook(second).handler(
+      source,
+      '/repo/libs/x/src/greeting.tsx'
+    );
+    expect(out2).toEqual(out1);
+
+    const updated = await transformHook(second).handler(
+      source.replace('Hello world', 'Goodbye world'),
+      '/repo/libs/x/src/greeting.tsx'
+    );
+    expect(updated?.code).toContain('message: "Goodbye world"');
+    expect(readdirSync(cacheDir)).toHaveLength(2);
+
+    const withMaps = linguiMacro({
+      descriptorFields: 'all',
+      linguiConfig,
+      cacheDir,
+    });
+    resolveBuildConfig(withMaps, 'serve', false);
+    const devOut = await transformHook(withMaps).handler(
+      source,
+      '/repo/libs/x/src/greeting.tsx'
+    );
+    expect(devOut?.map).not.toBeNull();
+  } finally {
+    removeTree(cacheDir);
+  }
 });

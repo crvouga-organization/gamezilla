@@ -10,6 +10,7 @@ import { syntheticIdentity } from '@libs/product-brand-shared-ts/synthetic-ident
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import {
   BRAND_VISUALS,
+  createBrandImageRenderer,
   renderBrandImage,
 } from '@libs/ui-identity-harness-ts/artwork';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
@@ -98,6 +99,30 @@ test('the tests regenerate the artwork they compare under the current identity',
   expect(
     readTurboTasks(ROOT)['@libs/tools-harness-ts#test']?.dependsOn
   ).toContain('generate:brand-artifacts');
+});
+
+test('createBrandImageRenderer deduplicates identical image specs with byte-identical output', async () => {
+  const render = createBrandImageRenderer();
+  const a = {
+    path: 'apps/product-ts/public/pwa/apple-icon-180.png',
+    width: 180,
+    height: 180,
+    splash: false,
+  };
+  const b = {
+    path: 'apps/product-client-ts/public/pwa/apple-icon-180.png',
+    width: 180,
+    height: 180,
+    splash: false,
+  };
+  const first = render(a, PRODUCT);
+  const second = render(b, PRODUCT);
+  expect(second).toBe(first);
+  const [cached, direct] = await Promise.all([
+    first,
+    renderBrandImage(a, PRODUCT),
+  ]);
+  expect(cached.equals(direct)).toBe(true);
 });
 
 describe('configured brand artwork', () => {

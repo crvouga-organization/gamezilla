@@ -318,11 +318,20 @@ test('setup installs with no secret in the environment, restoring generation fro
 
 test('only main and the first PR shard publish newly generated archives', () => {
   const steps = setupSteps(readFileSync(join(root, SETUP_ACTION), 'utf8'));
+  const mise = steps.find((step) =>
+    text(step, 'uses').startsWith('jdx/mise-action@')
+  );
+  expect(jsonField(withOf(mise), 'cache_save_post')).toBe(true);
+  const generate = steps.find(
+    (step) => text(step, 'name') === 'Restore generated workspace outputs'
+  );
+  expect(text(generate, 'run')).toContain('--summarize=true');
   const writer = steps.find((step) => text(step, 'id') === 'pr-generation');
   expect(text(writer, 'if')).toBe(
     "inputs.workspace == 'true' && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && startsWith(env.VERIFY_PR_SHARD, '1/')))"
   );
   expect(text(writer, 'run')).toContain("-name '*.tar.zst' -newer");
+  expect(text(writer, 'run')).toContain('.turbo/runs');
   expect(text(writer, 'run')).toContain('changed=true');
 });
 
