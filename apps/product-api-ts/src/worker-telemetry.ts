@@ -79,7 +79,7 @@ type RoomTelemetryEnv = Pick<
   | 'PUBSUB_HUB'
 >;
 
-const PRODUCTION_TRACE_SAMPLE_RATIO = 0.01;
+const PRODUCTION_TRACE_SAMPLE_RATIO = 0.001;
 
 export function traceSampleRatioForEnv(
   env: Pick<ApiWorkerEnv, 'DEPLOYMENT_ENVIRONMENT'>
