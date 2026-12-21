@@ -10,7 +10,6 @@ import { syntheticIdentity } from '@libs/product-brand-shared-ts/synthetic-ident
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import {
   BRAND_VISUALS,
-  createBrandImageRenderer,
   renderBrandImage,
 } from '@libs/ui-identity-harness-ts/artwork';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
@@ -22,7 +21,11 @@ import {
 import fc from 'fast-check';
 import sharp from 'sharp';
 import { BRAND_IMAGE_ARTIFACTS } from './brand-image-catalog';
-import { launchCanvasColorset, mobileImages } from './mobile-artwork';
+import {
+  createBrandImageRenderer,
+  launchCanvasColorset,
+  mobileImages,
+} from './mobile-artwork';
 import { readTurboTasks } from './turbo-config';
 
 const ROOT = join(import.meta.dirname, '../../..');

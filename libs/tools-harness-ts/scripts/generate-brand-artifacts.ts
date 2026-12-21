@@ -4,12 +4,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { BRAND_ARTIFACTS } from '@libs/product-brand-shared-ts/brand-artifacts';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import {
-  BRAND_VISUALS,
-  createBrandImageRenderer,
-} from '@libs/ui-identity-harness-ts/artwork';
+import { BRAND_VISUALS } from '@libs/ui-identity-harness-ts/artwork';
 import { BRAND_IMAGE_ARTIFACTS } from './brand-image-catalog';
-import { generateMobileArtwork } from './mobile-artwork';
+import {
+  createBrandImageRenderer,
+  generateMobileArtwork,
+} from './mobile-artwork';
 
 const ROOT = join(import.meta.dirname, '../../..');
 

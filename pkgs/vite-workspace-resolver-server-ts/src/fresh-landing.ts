@@ -1,5 +1,5 @@
 // @io-wall-ok filesystem process
-import { spawn } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -262,7 +262,7 @@ function parseDocuments(parsed: object): Record<string, string> {
   return documents;
 }
 
-async function renderFreshLandingMarkup(args: {
+function renderFreshLandingMarkup(args: {
   readonly repoRoot: string;
   readonly preload: string;
   readonly entry: string;
@@ -270,48 +270,31 @@ async function renderFreshLandingMarkup(args: {
   readonly cssModules: Readonly<
     Record<string, Readonly<Record<string, string>>>
   >;
-}): Promise<PrerenderedSite> {
+}): PrerenderedSite {
   const dir = mkdtempSync(join(tmpdir(), 'fresh-landing-css-'));
   const mapPath = join(dir, 'css-modules.json');
   try {
     writeFileSync(mapPath, JSON.stringify(args.cssModules));
-    const result = await new Promise<{
-      readonly status: number | null;
-      readonly stdout: string;
-      readonly stderr: string;
-    }>((resolvePromise, rejectPromise) => {
-      const child = spawn(
-        'bun',
-        [
-          '--tsconfig-override',
-          resolve(args.repoRoot, 'tsconfig.json'),
-          '--conditions=browser',
-          '--conditions=development',
-          '--preload',
-          args.preload,
-          '--preload',
-          '@pkgs/bun-test-solid-client-ts/register',
-          args.entry,
-        ],
-        {
-          cwd: args.repoRoot,
-          env: { ...args.env, FRESH_LANDING_CSS_MODULES: mapPath },
-          stdio: ['ignore', 'pipe', 'pipe'],
-        }
-      );
-      const stdoutChunks: Buffer[] = [];
-      const stderrChunks: Buffer[] = [];
-      child.stdout.on('data', (chunk: Buffer) => stdoutChunks.push(chunk));
-      child.stderr.on('data', (chunk: Buffer) => stderrChunks.push(chunk));
-      child.on('error', rejectPromise);
-      child.on('close', (status) => {
-        resolvePromise({
-          status,
-          stdout: Buffer.concat(stdoutChunks).toString('utf8'),
-          stderr: Buffer.concat(stderrChunks).toString('utf8'),
-        });
-      });
-    });
+    const result = spawnSync(
+      'bun',
+      [
+        '--tsconfig-override',
+        resolve(args.repoRoot, 'tsconfig.json'),
+        '--conditions=browser',
+        '--conditions=development',
+        '--preload',
+        args.preload,
+        '--preload',
+        '@pkgs/bun-test-solid-client-ts/register',
+        args.entry,
+      ],
+      {
+        cwd: args.repoRoot,
+        encoding: 'utf8',
+        maxBuffer: 16 * 1024 * 1024,
+        env: { ...args.env, FRESH_LANDING_CSS_MODULES: mapPath },
+      }
+    );
     if (result.status !== 0) {
       throw new Error(
         `fresh-landing prerender failed (${String(result.status)}): ${result.stderr}`
@@ -348,8 +331,8 @@ export function freshLandingHtml(options: {
       }
       return null;
     },
-    async renderStart() {
-      rendered = await renderFreshLandingMarkup({ ...options, cssModules });
+    renderStart() {
+      rendered = renderFreshLandingMarkup({ ...options, cssModules });
       for (const [fileName, source] of Object.entries(rendered.documents))
         this.emitFile({ type: 'asset', fileName, source });
     },

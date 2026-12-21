@@ -33,6 +33,7 @@ import { stageDynamicEntry } from '@pkgs/vite-workspace-resolver-server-ts/stage
 import { workspaceWatchOptions } from '@pkgs/vite-workspace-resolver-server-ts/workspace-watch';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, type Plugin, type PluginOption } from 'vite';
+import { cachedLinguiMacro } from './scripts/cached-lingui-macro.ts';
 
 const consoleDir = import.meta.dirname;
 const repoRoot = resolve(consoleDir, '../..');
@@ -132,11 +133,10 @@ function devPlugins(): PluginOption[] {
       sqlWorkersDir: resolve(publicDir, 'sql-workers'),
     }),
     compileDesignSystem(),
-    linguiMacro({
-      descriptorFields: 'all',
-      linguiConfig,
-      cacheDir: process.env['LINGUI_MACRO_CACHE_DIR'],
-    }),
+    cachedLinguiMacro(
+      linguiMacro({ descriptorFields: 'all', linguiConfig }),
+      process.env['LINGUI_MACRO_CACHE_DIR']
+    ),
     solid(),
     freshLandingHtml({
       repoRoot,

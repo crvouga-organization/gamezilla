@@ -96,6 +96,34 @@ async function write(path: string, data: string | Buffer) {
   await writeFile(file, data);
 }
 
+export function createBrandImageRenderer(): (
+  artifact: BrandImageArtifact,
+  identity: ProductIdentity
+) => Promise<Buffer> {
+  const rendered = new Map<string, Promise<Buffer>>();
+  return (artifact, identity) => {
+    const key = JSON.stringify([
+      artifact.width,
+      artifact.height,
+      artifact.splash,
+      Boolean(artifact.foregroundOnly),
+      Boolean(artifact.backgroundOnly),
+      Boolean(artifact.transparent),
+      Boolean(artifact.androidSplash),
+      artifact.scheme ?? 'dark',
+      artifact.path.endsWith('.ico'),
+      identity.brand.backgroundColor,
+      identity.brand.markSvg,
+    ]);
+    let pending = rendered.get(key);
+    if (pending === undefined) {
+      pending = renderBrandImage(artifact, identity);
+      rendered.set(key, pending);
+    }
+    return pending;
+  };
+}
+
 export async function generateMobileArtwork(
   identity: ProductIdentity,
   render: (
