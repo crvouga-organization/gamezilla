@@ -29,8 +29,12 @@
   text-align: center;
   pointer-events: none;
 }
+.feedback {
+  --feedback-overhang: 0.375rem;
+  inset-block-end: calc(var(--feedback-inset, 0px) - var(--feedback-overhang));
+}
 .feedback[data-edge="top"] {
-  inset-block: calc(var(--feedback-inset, 0px) + var(--ui-space-2)) auto;
+  inset-block: calc(var(--feedback-inset, 0px) - var(--feedback-overhang)) auto;
 }
 :is(.feedback, .refusal)[data-board-refusal] {
   color: var(--ui-color-destructive);

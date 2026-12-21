@@ -147,8 +147,17 @@ async function expectBoardNotice(canvasElement: HTMLElement, words: string) {
   const bounds = notice.getBoundingClientRect();
   const frame = board.getBoundingClientRect();
   await expect(bounds.height).toBeGreaterThan(0);
-  await expect(bounds.top).toBeGreaterThanOrEqual(frame.top);
-  await expect(bounds.bottom).toBeLessThanOrEqual(frame.bottom);
+  await expect(bounds.top).toBeLessThan(frame.bottom);
+  await expect(bounds.bottom).toBeGreaterThan(frame.top);
+  const squares = [
+    ...board.querySelectorAll(`[data-testid^="${BOARD}-action-"]`),
+  ].map((square) => square.getBoundingClientRect());
+  await expect(squares.length).toBeGreaterThan(0);
+  const hidden = squares.filter((square) => {
+    const middle = square.top + square.height / 2;
+    return bounds.top < middle && bounds.bottom > middle;
+  });
+  await expect(hidden).toHaveLength(0);
   await expect(bounds.left).toBeGreaterThanOrEqual(frame.left);
   await expect(bounds.right).toBeLessThanOrEqual(frame.right);
 }
