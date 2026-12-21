@@ -23,6 +23,11 @@ import { radarArea } from '@libs/battleship-shared-ts/battleship-spacing';
 import { t } from '@lingui/core/macro';
 import type { SalvoState } from '@pkgs/battleship-board-client-ts/encounter';
 import type { Water } from '@pkgs/battleship-board-client-ts/waters';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -33,6 +38,7 @@ import {
   createMemo,
   createSignal,
   For,
+  onCleanup,
   Show,
   untrack,
 } from 'solid-js';
@@ -186,23 +192,54 @@ export function markSalvo(
   });
 }
 
+function useDeferredAction(source: GameBoardProps) {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  let generation = 0;
+  let stopCommit = (): void => undefined;
+  const cancel = (): void => {
+    generation += 1;
+    stopCommit();
+    stopCommit = () => undefined;
+  };
+  onCleanup(cancel);
+  createEffect(() => [source.position, source.syncKey] as const, cancel);
+  const deliver = (proposal: string): void => {
+    source.onAction(proposal);
+  };
+  return (proposal: string): void => {
+    if (!frame?.synchronizedWithPaint || timers === undefined) {
+      deliver(proposal);
+      return;
+    }
+    cancel();
+    const expected = generation;
+    stopCommit = afterPaint(frame, timers, () => {
+      stopCommit = () => undefined;
+      if (generation === expected) deliver(proposal);
+    });
+  };
+}
+
 function createSalvoFiring(props: GameBoardProps) {
+  const commitAction = useDeferredAction(props);
   const [firingState, setFiringState] = createSignal<{
     readonly position: string;
     readonly syncKey: number;
   } | null>(null);
+  const firing = (): boolean => {
+    const state = firingState();
+    return (
+      state !== null &&
+      state.position === props.position &&
+      state.syncKey === props.syncKey
+    );
+  };
   return {
-    firing: (): boolean => {
-      const state = firingState();
-      return (
-        state !== null &&
-        state.position === props.position &&
-        state.syncKey === props.syncKey
-      );
-    },
+    firing,
     start: (targets: readonly string[]): void => {
       setFiringState({ position: props.position, syncKey: props.syncKey });
-      props.onAction(salvoProposal(targets));
+      commitAction(salvoProposal(targets));
     },
   };
 }
@@ -300,23 +337,25 @@ export function createSalvoStaging(
 }
 
 export function createAim(props: GameBoardProps, round: () => AimRound) {
+  const commitAction = useDeferredAction(props);
   const [pending, setPending] = createSignal<{
     readonly cell: string;
     readonly position: string;
     readonly syncKey: number;
   } | null>(null);
+  const aiming = (): string | null => {
+    const current = pending();
+    return current !== null &&
+      current.position === props.position &&
+      current.syncKey === props.syncKey
+      ? current.cell
+      : null;
+  };
   return {
-    aiming: (): string | null => {
-      const current = pending();
-      return current !== null &&
-        current.position === props.position &&
-        current.syncKey === props.syncKey
-        ? current.cell
-        : null;
-    },
+    aiming,
     fire: (cell: string): void => {
       setPending({ cell, position: props.position, syncKey: props.syncKey });
-      props.onAction(roundProposal(round(), cell));
+      commitAction(roundProposal(round(), cell));
     },
   };
 }

@@ -11,6 +11,7 @@ import { createRecordSecretStore } from '@pkgs/secret-store-shared-ts/record-sec
 
 export const noRooms: Parameters<typeof appSubServers>[0]['rooms'] = {
   read: () => Promise.reject(new Error('no rooms in this test')),
+  hasAuthority: () => Promise.reject(new Error('no rooms in this test')),
   setAvailability: () => Promise.reject(new Error('no rooms in this test')),
   send: () => Promise.reject(new Error('no rooms in this test')),
   disconnect: () => Promise.reject(new Error('no rooms in this test')),

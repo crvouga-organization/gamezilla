@@ -31,6 +31,7 @@ import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statemen
 import { queryBatchSize } from '@pkgs/sync-engine-server-ts/parse-batch-body';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import type { MiddlewareHandler } from 'hono';
+import { BUG_REPORTER_TRUST_PATH } from './bug-reporter-trust-path';
 import { notifyClientConfigChannels } from './notify-client-config-channels';
 
 const DB_URL_CACHE_TTL_MS = 60_000;
@@ -218,6 +219,7 @@ async function disconnectRequestSqlClient(sqlClient: SqlClient): Promise<void> {
 
 export const READINESS_PATH = '/api/health/ready';
 const QUERY_PATH = '/api/query';
+const MUTATIONS_PATH = '/api/mutations';
 const PUBSUB_PATH = '/api/pubsub';
 const AUTH_SESSION_PATH = '/api/auth/session';
 const IDENTITY_ANON_ENSURE_PATH = '/api/identity/anon/ensure';
@@ -226,6 +228,7 @@ const IDENTITY_REFRESH_PATH = '/api/identity/refresh';
 function skipsClientConfigMaterialization(pathname: string): boolean {
   return (
     pathname === READINESS_PATH ||
+    pathname === MUTATIONS_PATH ||
     pathname.startsWith('/api/auth/') ||
     pathname.startsWith('/api/identity/')
   );
@@ -244,7 +247,8 @@ async function requestConnections(
   }
   if (
     pathname === AUTH_SESSION_PATH ||
-    pathname === IDENTITY_ANON_ENSURE_PATH
+    pathname === IDENTITY_ANON_ENSURE_PATH ||
+    pathname === BUG_REPORTER_TRUST_PATH
   ) {
     return { connections: 1 };
   }
@@ -297,6 +301,31 @@ async function releaseRequestSqlClient(
   waitUntil(closing);
 }
 
+function deferClientConfigIfNeeded(args: {
+  readonly pathname: string;
+  readonly waitUntil: WaitUntil | undefined;
+  readonly sqlClient: SqlClient;
+  readonly options: RequestDbMiddlewareOptions;
+  readonly clientConfigLatch: ClientConfigLatch;
+  readonly followOns: ReturnType<typeof afterResponseWork>;
+}): void {
+  if (
+    args.pathname !== MUTATIONS_PATH ||
+    args.waitUntil === undefined ||
+    args.clientConfigLatch.done ||
+    args.options.desiredClientConfig === null
+  ) {
+    return;
+  }
+  args.followOns.start(() =>
+    materializeClientConfigIfNeeded(
+      args.sqlClient,
+      args.options,
+      args.clientConfigLatch
+    )
+  );
+}
+
 async function attachRequestDatabase(
   args: AttachRequestDatabaseArgs
 ): Promise<Response | void> {
@@ -341,7 +370,16 @@ async function attachRequestDatabase(
             clientConfigLatch
           );
         }
-        return await next();
+        const response = await next();
+        deferClientConfigIfNeeded({
+          pathname,
+          waitUntil,
+          sqlClient,
+          options,
+          clientConfigLatch,
+          followOns,
+        });
+        return response;
       } finally {
         await releaseRequestSqlClient(waitUntil, sqlClient, followOns);
       }

@@ -11,8 +11,10 @@ import {
   recommendedSpaces,
   type SpaceRecommendationReason,
 } from '@libs/spaces-shared-ts/recommended-spaces-query';
+import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
 import type { PolicyVersion } from '@pkgs/permissions-shared-ts/policy';
 import { policyAt } from '@pkgs/permissions-shared-ts/policy';
+import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
@@ -218,18 +220,38 @@ function viewerMayJoin(
   });
 }
 
-export const recommendedSpacesRunner = implementQuery(recommendedSpaces, {
-  singleStatement: true,
-  authorize: async (ctx) => ctx.env.actorId.length > 0,
-  async run({ db, env }, { limit }) {
-    const candidates = await queryCandidateSpaces(db, env.actorId);
-    const policy = policyAt(DEFAULT_PERMISSION_POLICY, env.now().getTime());
-    const spaces = candidates
-      .filter((row) => viewerMayJoin(policy, row))
-      .map(scoreSpace)
-      .filter((item): item is RecommendedSpace => item !== null)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, limit);
-    return { spaces };
-  },
-});
+async function filterOnlineHosts(
+  spaces: readonly RecommendedSpace[],
+  rooms: Pick<RoomServicePort, 'hasAuthority'> | undefined
+): Promise<readonly RecommendedSpace[]> {
+  if (rooms === undefined || spaces.length === 0) return spaces;
+  const checks = await Promise.all(
+    spaces.map(async (space) => ({
+      space,
+      online: await rooms.hasAuthority(spaceRoomTopic(space.spaceId)),
+    }))
+  );
+  return checks.filter((entry) => entry.online).map((entry) => entry.space);
+}
+
+export function createRecommendedSpacesRunner(
+  rooms?: Pick<RoomServicePort, 'hasAuthority'>
+) {
+  return implementQuery(recommendedSpaces, {
+    singleStatement: true,
+    authorize: async (ctx) => ctx.env.actorId.length > 0,
+    async run({ db, env }, { limit }) {
+      const candidates = await queryCandidateSpaces(db, env.actorId);
+      const policy = policyAt(DEFAULT_PERMISSION_POLICY, env.now().getTime());
+      const ranked = candidates
+        .filter((row) => viewerMayJoin(policy, row))
+        .map(scoreSpace)
+        .filter((item): item is RecommendedSpace => item !== null)
+        .sort((a, b) => b.score - a.score);
+      const online = await filterOnlineHosts(ranked, rooms);
+      return { spaces: online.slice(0, limit) };
+    },
+  });
+}
+
+export const recommendedSpacesRunner = createRecommendedSpacesRunner();

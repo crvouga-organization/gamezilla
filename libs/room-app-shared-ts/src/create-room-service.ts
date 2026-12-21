@@ -112,6 +112,12 @@ export function roomServiceClient(
       ).json();
       return requireRoomState(body);
     },
+    async hasAuthority(topic): Promise<boolean> {
+      const body: unknown = await (
+        await call(topic, { operation: 'authority' })
+      ).json();
+      return isPlainRecord(body) && body['authority'] === true;
+    },
     async send(topic, commandId, payload: Message) {
       const response = await call(topic, {
         operation: 'send',

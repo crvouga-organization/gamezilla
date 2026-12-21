@@ -131,6 +131,7 @@ function sessionRouteApp(opened: Parameters<OpenSqlClient>[0][]) {
     .get('/api/auth/session', (c) => c.json({ ok: true }))
     .post('/api/identity/anon/ensure', (c) => c.json({ ok: true }))
     .post('/api/identity/refresh', (c) => c.json({ ok: true }))
+    .get('/api/feedback/bug-reporter-trust', (c) => c.json({ ok: true }))
     .get('/api/pubsub', (c) => c.json({ ok: true }));
 }
 
@@ -147,6 +148,9 @@ test('session routes size database connections for cold and warm handshakes', as
   ).toBe(200);
   expect((await app.request('/api/pubsub')).status).toBe(200);
   expect((await app.request('/api/pubsub')).status).toBe(200);
+  expect((await app.request('/api/feedback/bug-reporter-trust')).status).toBe(
+    200
+  );
 
   expect(opened).toEqual([
     { connections: 1 },
@@ -154,5 +158,6 @@ test('session routes size database connections for cold and warm handshakes', as
     { connections: 2, expectedReads: 1 },
     { connections: 1 },
     { connections: 2, expectedReads: 1 },
+    { connections: 1 },
   ]);
 });

@@ -265,7 +265,13 @@ for (const width of [320, 390, 1440]) {
   });
 }
 
-type ShellBox = { x: number; width: number };
+type ShellBox = { x: number; y: number; width: number; height: number };
+
+type BarChromeStyle = {
+  backgroundColor: string;
+  borderRadius: string;
+  boxShadow: string;
+};
 
 async function expectInsideBar(
   page: Page,
@@ -287,10 +293,27 @@ async function expectInsideBar(
   return box;
 }
 
+async function readBarChrome(
+  barFrame: ReturnType<Page['locator']>
+): Promise<BarChromeStyle> {
+  return barFrame.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      backgroundColor: style.backgroundColor,
+      borderRadius: style.borderRadius,
+      boxShadow: style.boxShadow,
+    };
+  });
+}
+
 async function measureShellStoryLayout(
   page: Page,
   id: string
-): Promise<{ columnBox: ShellBox; barBox: ShellBox }> {
+): Promise<{
+  columnBox: ShellBox;
+  barBox: ShellBox;
+  barChrome: BarChromeStyle;
+}> {
   await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:dark`);
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
@@ -300,15 +323,16 @@ async function measureShellStoryLayout(
     .locator('[data-region="column"]')
     .first()
     .boundingBox();
-  const barBox = await page
+  const barFrame = page
     .locator(
-      'div:has(> :is([data-component="AppBar"], [data-component="SpaceBar"]))'
+      '[data-bar-frame]:has(> :is([data-component="AppBar"], [data-component="SpaceBar"]))'
     )
-    .first()
-    .boundingBox();
+    .first();
+  const barBox = await barFrame.boundingBox();
   if (!columnBox || !barBox) {
     throw new Error(`${id}: missing column or bar`);
   }
+  const barChrome = await readBarChrome(barFrame);
   const contentBox = await expectInsideBar(
     page,
     id,
@@ -334,7 +358,7 @@ async function measureShellStoryLayout(
     );
     expect(overflowX, `${id}: horizontal overflow`).toBeLessThanOrEqual(1);
   }
-  return { columnBox, barBox };
+  return { columnBox, barBox, barChrome };
 }
 
 test('storybook integration: top bar and all content maintain exact invariant max width across app, space, and board screens', async ({
@@ -342,7 +366,10 @@ test('storybook integration: top bar and all content maintain exact invariant ma
 }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   const barWidths: number[] = [];
+  const barHeights: number[] = [];
   const barXs: number[] = [];
+  const barYs: number[] = [];
+  const barChromes: BarChromeStyle[] = [];
   const columnWidths: number[] = [];
   const columnXs: number[] = [];
   for (const id of [
@@ -352,11 +379,17 @@ test('storybook integration: top bar and all content maintain exact invariant ma
     'screens-games-numberlink-puzzle--in-progress',
     'screens-games-sokoban-puzzle--maximum-board',
   ]) {
-    const { columnBox, barBox } = await measureShellStoryLayout(page, id);
+    const { columnBox, barBox, barChrome } = await measureShellStoryLayout(
+      page,
+      id
+    );
     columnWidths.push(columnBox.width);
     columnXs.push(columnBox.x);
     barWidths.push(barBox.width);
+    barHeights.push(barBox.height);
     barXs.push(barBox.x);
+    barYs.push(barBox.y);
+    barChromes.push(barChrome);
   }
   expect(columnWidths[0]).toBeGreaterThanOrEqual(1198);
   expect(columnWidths[0]).toBeLessThanOrEqual(1202);
@@ -373,7 +406,14 @@ test('storybook integration: top bar and all content maintain exact invariant ma
   expect(Math.max(...barWidths) - Math.min(...barWidths)).toBeLessThanOrEqual(
     1
   );
+  expect(Math.max(...barHeights) - Math.min(...barHeights)).toBeLessThanOrEqual(
+    1
+  );
   expect(Math.max(...barXs) - Math.min(...barXs)).toBeLessThanOrEqual(1);
+  expect(Math.max(...barYs) - Math.min(...barYs)).toBeLessThanOrEqual(1);
+  for (const chrome of barChromes) {
+    expect(chrome).toEqual(barChromes[0]);
+  }
 });
 
 test('storybook integration: profile edit identity right-aligns with avatar and Numberlink SpeechBubble adapts to dark mode', async ({

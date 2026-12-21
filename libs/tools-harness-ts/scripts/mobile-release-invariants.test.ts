@@ -128,10 +128,16 @@ test('no competing cross-platform UI or third-party subscription SaaS frameworks
 });
 
 test('compact SpaceShell clears the top safe area inset on edge-to-edge mobile devices', () => {
-  const spaceShellCss = readText(
-    'pkgs/space-ui-client-ts/src/space-shell/space-shell.module.css'
+  const spaceShell = readText(
+    'pkgs/space-ui-client-ts/src/space-shell/index.tsx'
   );
-  expect(spaceShellCss).toContain('env(safe-area-inset-top');
+  const barCss = readText(
+    'pkgs/ui-root-client-ts/src/app-bar/bar-surface.module.css'
+  );
+  expect(spaceShell).toContain('frame="responsive"');
+  expect(barCss).toMatch(
+    /\.barFrame\[data-layout="compact"\]\s*\{[^}]*env\(safe-area-inset-top/
+  );
 });
 
 test('mobile release infrastructure is declared in OpenTofu with draft-app Play fallback', () => {
