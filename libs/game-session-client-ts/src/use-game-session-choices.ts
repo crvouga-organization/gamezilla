@@ -11,6 +11,11 @@ import {
   gameSessionStartable,
   gameSessionTerminal,
 } from '@libs/game-session-shared-ts/game-session-state';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, createSignal, onCleanup } from 'solid-js';
 import type { useGameSessionPrivateSetup } from './use-game-session-private-setup';
@@ -124,10 +129,43 @@ function botStartInputs(
   return inputs;
 }
 
+type RunAfterPaint = (run: () => Promise<void>) => Promise<void>;
+
+function usePaintGate(): RunAfterPaint {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  const waiting = new Set<() => void>();
+  let disposed = false;
+  onCleanup(() => {
+    disposed = true;
+    for (const cancel of waiting) cancel();
+    waiting.clear();
+  });
+  return (run) => {
+    if (!frame?.synchronizedWithPaint || timers === undefined) return run();
+    return new Promise<void>((resolve, reject) => {
+      const stop = afterPaint(frame, timers, () => {
+        waiting.delete(cancel);
+        if (disposed) {
+          resolve();
+          return;
+        }
+        run().then(resolve, reject);
+      });
+      const cancel = () => {
+        stop();
+        resolve();
+      };
+      waiting.add(cancel);
+    });
+  };
+}
+
 function useBotStart(
   options: ChoiceOptions,
   send: Send,
-  create: (mode: PlayMode) => Promise<string | null>
+  create: (mode: PlayMode) => Promise<string | null>,
+  afterNextPaint: RunAfterPaint
 ) {
   const { configuring, setUp } = useBotTable(options, create);
   const entryPreview = () => {
@@ -164,7 +202,7 @@ function useBotStart(
     if (starting !== null) return starting;
     const shown = options.current();
     setStartingFromEntry(shown === null || gameSessionTerminal(shown));
-    starting = run(level, changes).finally(() => {
+    starting = afterNextPaint(() => run(level, changes)).finally(() => {
       starting = null;
       if (!left) setStartingFromEntry(false);
     });
@@ -212,12 +250,16 @@ async function startOnOneDevice(
   if (ready?.ready.includes(own)) await send({ operation: 'start' }, ready);
 }
 
-function useFriendChallenge(
-  options: ChoiceOptions,
-  send: Send,
-  create: (mode: PlayMode) => Promise<string | null>,
-  rememberTable: (id: string) => void
-) {
+type ChallengePorts = {
+  readonly options: ChoiceOptions;
+  readonly send: Send;
+  readonly create: (mode: PlayMode) => Promise<string | null>;
+  readonly rememberTable: (id: string) => void;
+  readonly afterNextPaint: RunAfterPaint;
+};
+
+function useFriendChallenge(ports: ChallengePorts) {
+  const { options, send, create, rememberTable, afterNextPaint } = ports;
   const configuring = useConfiguring(options.latest);
   const run = async (
     person?: string,
@@ -251,7 +293,7 @@ function useFriendChallenge(
   };
   let challenging: Promise<void> | null = null;
   return (person?: string, settings?: FriendSettings): Promise<void> => {
-    challenging ??= run(person, settings).finally(() => {
+    challenging ??= afterNextPaint(() => run(person, settings)).finally(() => {
       challenging = null;
     });
     return challenging;
@@ -261,16 +303,18 @@ function useFriendChallenge(
 function useOpenTable(
   options: ChoiceOptions,
   sendFor: Send,
-  create: (mode: PlayMode) => Promise<string | null>
+  create: (mode: PlayMode) => Promise<string | null>,
+  afterNextPaint: RunAfterPaint
 ) {
   const [openTableId, setOpenTableId] = createSignal<string | null>(null);
   const configuring = useConfiguring(options.latest);
-  const challenge = useFriendChallenge(
+  const challenge = useFriendChallenge({
     options,
-    sendFor,
+    send: sendFor,
     create,
-    setOpenTableId
-  );
+    rememberTable: setOpenTableId,
+    afterNextPaint,
+  });
   const startTable = async (id: string) => {
     const game = configuring(id);
     if (!game || options.current()?.id !== game.id) return;
@@ -291,13 +335,22 @@ function useOpenTable(
     startTable: () => {
       const id = openTableId();
       return id !== null && id === options.current()?.id
-        ? () => startTable(id)
+        ? () => afterNextPaint(() => startTable(id))
         : undefined;
     },
   };
 }
 
+function deferredScreenTransition(
+  operation: GameSessionInput['operation']
+): boolean {
+  return (
+    operation === 'create' || operation === 'start' || operation === 'rematch'
+  );
+}
+
 export function useGameSessionChoices(options: ChoiceOptions) {
+  const afterNextPaint = usePaintGate();
   const sendFor: Send = (input, game) =>
     options.send({
       ...input,
@@ -330,9 +383,13 @@ export function useGameSessionChoices(options: ChoiceOptions) {
     }
   };
   const choose = async (input: GameSessionInput): Promise<void> => {
-    if (input.operation === 'create')
-      await create(input.mode, input.difficulty);
-    else await send(input);
+    const submit = async (): Promise<void> => {
+      if (input.operation === 'create')
+        await create(input.mode, input.difficulty);
+      else await send(input);
+    };
+    if (deferredScreenTransition(input.operation)) await afterNextPaint(submit);
+    else await submit();
   };
   const resignCurrent = async (gameId: string): Promise<boolean> => {
     const game = options.latest();
@@ -346,9 +403,9 @@ export function useGameSessionChoices(options: ChoiceOptions) {
   };
   return {
     choose,
-    ...useOpenTable(options, sendFor, create),
+    ...useOpenTable(options, sendFor, create, afterNextPaint),
     resignCurrent,
     ready,
-    ...useBotStart(options, sendFor, create),
+    ...useBotStart(options, sendFor, create, afterNextPaint),
   };
 }
