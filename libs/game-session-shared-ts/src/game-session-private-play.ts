@@ -98,18 +98,23 @@ function start(
   );
 }
 
-export function publicGameSessionMove(
-  state: RoomState,
-  game: GameSession,
-  proposal: string,
-  rules: TurnGames
-): string | null {
+export function publicGameSessionMove(args: {
+  readonly state: RoomState;
+  readonly game: GameSession;
+  readonly proposal: string;
+  readonly rules: TurnGames;
+  readonly random?: () => number;
+}): string | null {
+  const { state, game, proposal, rules, random } = args;
   const setup = gameSessionSetupRules(game, rules);
   if (setup === undefined) return proposal;
   const setups = gameSessionSetups(state, game);
   return setups === null
     ? null
-    : setup.resolve(game.fen, proposal, setups, 'reveal-on-victory');
+    : setup.resolve(game.fen, proposal, setups, {
+        review: 'reveal-on-victory',
+        ...(random === undefined ? {} : { random }),
+      });
 }
 
 function move(
@@ -132,7 +137,13 @@ function move(
     return refuseGameSession(reason ?? 'move is illegal');
   }
   if (!ctx.authority) return { ok: true, events: [] };
-  const action = publicGameSessionMove(state, game, choice.uci, rules);
+  const action = publicGameSessionMove({
+    state,
+    game,
+    proposal: choice.uci,
+    rules,
+    random: ctx.random,
+  });
   if (action === null) return refuseGameSession('move is illegal');
   const next = playGameSessionMove(game, action, ctx.ts, rules);
   return next === null

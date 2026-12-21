@@ -369,3 +369,20 @@ test('time control, preset, and increment inputs render directly without card pa
   expect(preset.getAttribute('aria-pressed')).toBe('true');
   expect(selected.getAttribute('aria-pressed')).toBe('false');
 });
+
+test('holding search while the space room syncs disables Find without flashing the offline dock line', () => {
+  const view = mountScreen({
+    stage: 'idle',
+    width: 390,
+    props: { online: true, devicePending: true },
+  });
+  const dock = view.container.querySelector('[data-component="GameLobbyDock"]');
+  expect(screen.getByTestId('multiplayer-find')).toBeDisabled();
+  expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
+  expect(dock?.textContent).toBe('Find an opponent');
+
+  view.set({ devicePending: false });
+  expect(screen.getByTestId('multiplayer-find')).toBeEnabled();
+  expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
+  expect(dock?.textContent).toBe('Find an opponent');
+});

@@ -1,4 +1,6 @@
+import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { isViewingSpaceClient } from '@libs/spaces-device-shared-ts/space-presence-client-id';
+import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Show } from 'solid-js';
@@ -16,6 +18,7 @@ import { spaceStageLoading } from './space-stage-loading';
 import { useAnnounceJoinedOnSync } from './use-announce-joined-on-sync';
 import { useNoteSpaceActivity } from './use-note-space-activity';
 import { type StoredBrowse, useStoredBrowse } from './use-offline-game-browse';
+import { useSpaceCan } from './use-space-can';
 import { SpaceQuietHost } from './use-space-device-quiet';
 import { useSpaceHostConnection } from './use-space-host-connection';
 import { useSpaceRoomStatusField } from './use-space-room-selector';
@@ -63,6 +66,32 @@ function useStartedHere(
   };
 }
 
+export const HOST_SYNC_GRACE_MS = 5_000;
+
+function useHostLocalReady(args: {
+  readonly spaceId: () => string;
+  readonly waiting: () => boolean;
+  readonly synced: () => boolean;
+}): () => boolean {
+  const runsRoom = useSpaceCan(args.spaceId, PERMISSION.spacesRunRoom);
+  const timers = useTimers();
+  const [readyFor, setReadyFor] = createSignal<string | null>(null);
+  createEffect(args.synced, (synced) => {
+    if (synced) setReadyFor(null);
+  });
+  createEffect(
+    () => (runsRoom() && args.waiting() ? args.spaceId() : null),
+    (id) => {
+      if (id === null) return;
+      const timer = timers.setTimeout(() => {
+        setReadyFor(id);
+      }, HOST_SYNC_GRACE_MS);
+      return () => timers.clearTimeout(timer);
+    }
+  );
+  return () => runsRoom() && readyFor() === args.spaceId();
+}
+
 function useSpaceStageStatus(
   props: ActiveSpaceBodyProps,
   browse: StoredBrowse
@@ -75,20 +104,40 @@ function useSpaceStageStatus(
   const [shownRoom, setShownRoom] = createSignal<
     SpaceOpenRoomEntry['room'] | null
   >(null);
-  const status = (): 'loading' | 'ready' => {
+  const roomHydrated = (): boolean => {
     const current = entry();
+    return current !== null && current.admitted;
+  };
+  const roomCurrent = (): boolean => {
+    const current = entry();
+    return (
+      current !== null &&
+      (isViewingSpaceClient(current.clientId) ||
+        isSynced() ||
+        shownRoom() === current.room)
+    );
+  };
+  const hostLocalReady = useHostLocalReady({
+    spaceId: () => props.spaceId,
+    synced: hasSyncedState,
+    waiting: () =>
+      props.live &&
+      roomHydrated() &&
+      browse.ready() &&
+      engine.status().online &&
+      !startedHere() &&
+      (!hasSyncedState() || !roomCurrent()),
+  });
+  const status = (): 'loading' | 'ready' => {
     const loading = spaceStageLoading({
       live: props.live,
-      roomHydrated: current !== null && current.admitted,
-      roomCurrent:
-        current !== null &&
-        (isViewingSpaceClient(current.clientId) ||
-          isSynced() ||
-          shownRoom() === current.room),
+      roomHydrated: roomHydrated(),
+      roomCurrent: roomCurrent(),
       online: engine.status().online,
       hasSyncedState: hasSyncedState(),
       startedHere: startedHere(),
       browseReady: browse.ready(),
+      hostLocalReady: hostLocalReady(),
     });
     return loading ? 'loading' : 'ready';
   };

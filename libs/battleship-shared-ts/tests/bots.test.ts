@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  BATTLESHIP_BOT_DELAY_MS,
   battleshipBots,
   chooseBattleshipShot,
 } from '@libs/battleship-shared-ts/battleship-bot';
@@ -56,8 +57,10 @@ const botsFinish = fc.property(
 );
 
 describe('battleship bots', () => {
-  test('offers three strengths', () => {
+  test('offers three strengths and pauses long enough for board focus transitions', () => {
     expect(battleshipBots.difficulties).toEqual(['easy', 'medium', 'hard']);
+    expect(battleshipBots.delayMs).toBe(BATTLESHIP_BOT_DELAY_MS);
+    expect(BATTLESHIP_BOT_DELAY_MS).toBeGreaterThanOrEqual(1500);
   });
   test('two bots play only legal, fresh cells and finish within 199 shots', () =>
     assertProperty('bots finish', botsFinish));

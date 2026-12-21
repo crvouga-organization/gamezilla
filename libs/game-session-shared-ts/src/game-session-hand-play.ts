@@ -31,15 +31,23 @@ export type DecidedGameSessionMove =
   | { readonly action: string; readonly privately: readonly Message[] }
   | { readonly refusal: string };
 
-export function decideGameSessionMove(
-  state: RoomState,
-  game: GameSession,
-  proposal: string,
-  rules: TurnGames
-): DecidedGameSessionMove {
+export function decideGameSessionMove(args: {
+  readonly state: RoomState;
+  readonly game: GameSession;
+  readonly proposal: string;
+  readonly rules: TurnGames;
+  readonly random?: () => number;
+}): DecidedGameSessionMove {
+  const { state, game, proposal, rules, random } = args;
   const hands = gameSessionHandsRules(game, rules);
   if (hands === undefined) {
-    const action = publicGameSessionMove(state, game, proposal, rules);
+    const action = publicGameSessionMove({
+      state,
+      game,
+      proposal,
+      rules,
+      ...(random === undefined ? {} : { random }),
+    });
     return action === null
       ? { refusal: 'move is illegal' }
       : { action, privately: [] };
@@ -94,7 +102,13 @@ function move(
   const { game, ctx, rules, state } = decision;
   if (game.status !== 'active') return refuseGameSession('move is illegal');
   if (!ctx.authority) return { ok: true, events: [] };
-  const decided = decideGameSessionMove(state, game, choice.uci, rules);
+  const decided = decideGameSessionMove({
+    state,
+    game,
+    proposal: choice.uci,
+    rules,
+    random: ctx.random,
+  });
   if ('refusal' in decided) return refuseGameSession(decided.refusal);
   const next = playGameSessionMove(game, decided.action, ctx.ts, rules);
   return next === null

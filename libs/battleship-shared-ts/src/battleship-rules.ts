@@ -3,6 +3,7 @@ import type {
   GameSetups,
   PlayedPosition,
   PrivateSetupRules,
+  ResolveSetupOptions,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { boardFor } from './battleship-board';
 import {
@@ -14,6 +15,7 @@ import {
 } from './battleship-fleet';
 import {
   advanceBattleshipPosition,
+  availablePowers,
   availableRound,
   BATTLESHIP_REASON,
   type BattleshipPosition,
@@ -26,19 +28,21 @@ import {
   shotAction,
   untargetedCells,
 } from './battleship-position';
-import { revealOnVictory } from './battleship-reveal';
+import { resolveDropOutcome, revealOnVictory } from './battleship-reveal';
 import {
   actionMode,
+  type BattleMode,
   changeMode,
   hasPowers,
   isSalvo,
   keepsTurn,
-  POWERS,
+  type POWERS,
   parseProposal,
+  type Round,
   roundCells,
   roundProposal,
 } from './battleship-rounds';
-import { salvoProposal, salvoShotCount } from './battleship-salvo';
+import { hasDrops, salvoProposal, salvoShotCount } from './battleship-salvo';
 import { isNoTouch, radarContacts } from './battleship-spacing';
 import { blockedTargetCells, clearedHaloForShots } from './position-helpers';
 
@@ -80,22 +84,63 @@ export function canProposeBattleshipShot(
 
 function publishesWrecks(mode: NonNullable<BattleshipPosition['mode']>) {
   return (
-    mode === 'classic' || isSalvo(mode) || isNoTouch(mode) || mode.includes('!')
+    mode === 'classic' ||
+    isSalvo(mode) ||
+    isNoTouch(mode) ||
+    hasDrops(mode) ||
+    mode.includes('!')
   );
 }
+
+function resolveDropSuffix(args: {
+  readonly battle: BattleshipPosition;
+  readonly mode: BattleMode;
+  readonly round: Round;
+  readonly shotBody: string;
+  readonly fleet: Fleet;
+  readonly seed: string;
+  readonly random?: () => number;
+}): string {
+  const { battle, mode, round, shotBody, fleet, seed, random } = args;
+  if (!hasDrops(mode)) return '';
+  const parsed = parseRound(`${mode}/${round}/${shotBody}`);
+  if (!parsed) return '';
+  const priorHits = battle.shots[battle.turn].filter(
+    (shot) => shot.outcome !== 'miss'
+  ).length;
+  const newHits = parsed.shots.filter((shot) => shot.outcome !== 'miss').length;
+  return resolveDropOutcome({
+    battle,
+    mode,
+    round,
+    shots: parsed.shots,
+    hit: newHits > 0,
+    won: priorHits + newHits === fleet.reduce((n, ship) => n + ship.length, 0),
+    seed,
+    ...(random === undefined ? {} : { random }),
+  });
+}
+
+function unpackResolveOptions(options?: ResolveSetupOptions) {
+  return {
+    review: typeof options === 'string' ? options : options?.review,
+    random: typeof options === 'object' ? options.random : undefined,
+  };
+}
+
 export function resolveBattleshipShot(
   position: string,
   proposal: string,
   setups: GameSetups,
-  review?: 'reveal-on-victory'
+  options?: ResolveSetupOptions
 ): string | null {
   const battle = readBattleshipPosition(position);
-  if (!battle) return null;
-  const planned = proposedCells(battle, proposal);
-  if (!planned) return null;
+  const planned = battle ? proposedCells(battle, proposal) : null;
+  if (!battle || !planned) return null;
   const mode = battle.mode ?? 'classic';
   const fleet = parseFleet(setups[otherSide(battle.turn)], boardFor(mode));
   if (!fleet) return null;
+  const { review, random } = unpackResolveOptions(options);
   const revealSunkCells = publishesWrecks(mode);
   const outcomes = roundOutcomes(
     fleet,
@@ -103,10 +148,21 @@ export function resolveBattleshipShot(
     battle.shots[battle.turn],
     revealSunkCells
   );
-  const body =
+  const shotBody =
     planned.round === 'radar'
       ? outcomes + '@' + radarContacts(fleet, proposal.slice('radar/'.length))
       : outcomes;
+  const body =
+    shotBody +
+    resolveDropSuffix({
+      battle,
+      mode,
+      round: planned.round,
+      shotBody,
+      fleet,
+      seed: `${position}|${proposal}`,
+      ...(random === undefined ? {} : { random }),
+    });
   const action = mode === 'classic' ? body : `${mode}/${planned.round}/${body}`;
   return review ? resolveReview(action, battle, setups) : action;
 }
@@ -273,9 +329,9 @@ export const battleshipRules: GameRules = {
     const cells = untargetedCells(battle);
     if (cells.length === 0) return [];
     const powerProposals = hasPowers(battle.mode)
-      ? POWERS.filter(
-          (round) => !battle.spent?.[battle.turn].includes(round)
-        ).flatMap((round) => cells.map((cell) => roundProposal(round, cell)))
+      ? availablePowers(battle, battle.turn).flatMap((round) =>
+          cells.map((cell) => roundProposal(round, cell))
+        )
       : [];
     if (isSalvo(battle.mode)) {
       const count = salvoShotCount(battle, cells.length);

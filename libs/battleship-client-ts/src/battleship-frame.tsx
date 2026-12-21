@@ -7,8 +7,10 @@ import {
   otherSide,
   readBattleshipPosition,
 } from '@libs/battleship-shared-ts/battleship-position';
-import { hasPowers } from '@libs/battleship-shared-ts/battleship-rounds';
-import { turnRuleOf } from '@libs/battleship-shared-ts/battleship-salvo';
+import {
+  powerRuleOf,
+  turnRuleOf,
+} from '@libs/battleship-shared-ts/battleship-salvo';
 import { isNoTouch } from '@libs/battleship-shared-ts/battleship-spacing';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
@@ -109,9 +111,13 @@ export const battleshipFrame: GameFrame<JSX.Element> = {
       options: [
         { value: 'powers-off', label: () => t`Off` },
         { value: 'powers-on', label: () => t`Arcade · one of each` },
+        { value: 'powers-drops', label: () => t`Drops · shoot ? to earn` },
       ],
-      read: (position) =>
-        hasPowers(battle(position).mode) ? 'powers-on' : 'powers-off',
+      read: (position) => {
+        const rule = powerRuleOf(battle(position).mode);
+        if (rule === 'drops') return 'powers-drops';
+        return rule === 'arcade' ? 'powers-on' : 'powers-off';
+      },
       encode: (value) => value,
     },
     {
