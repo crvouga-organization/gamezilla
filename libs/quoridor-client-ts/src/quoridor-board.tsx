@@ -1,5 +1,4 @@
 import {
-  decodeQuoridor,
   type Quoridor,
   quoridorCellName,
   quoridorMustPass,
@@ -45,7 +44,10 @@ import {
   createBoardSelection,
   type QuoridorProps,
 } from './quoridor-selection';
-import { createQuoridorTransition } from './quoridor-transition';
+import {
+  createOptimisticQuoridor,
+  createQuoridorTransition,
+} from './quoridor-transition';
 
 const TOOLS: readonly QuoridorTool[] = ['move', 'h', 'v'];
 function toolLabel(tool: QuoridorTool): string {
@@ -333,8 +335,8 @@ function PracticeBoard(
   return (
     <QuoridorBoardView
       position={props.position}
-      interactive={props.interactive}
-      onAction={props.onAction}
+      interactive={state.interactive()}
+      onAction={state.commitAction}
       testId={props.testId}
       syncKey={0}
       state={state}
@@ -403,9 +405,14 @@ function QuoridorBoardView(
 }
 
 function createPlayingState(
-  props: Pick<QuoridorProps, 'position' | 'interactive' | 'onAction'>
-): BoardViewProps['state'] {
-  const game = createMemo(() => decodeQuoridor(props.position));
+  props: Pick<QuoridorProps, 'position' | 'interactive' | 'onAction'> & {
+    readonly syncKey?: number | undefined;
+  }
+): BoardViewProps['state'] & {
+  readonly commitAction: (action: string) => void;
+  readonly interactive: () => boolean;
+} {
+  const { game, interactive, commitAction } = createOptimisticQuoridor(props);
   const [tool, setTool] = createSignal((): QuoridorTool => {
     game();
     return 'move';
@@ -415,7 +422,7 @@ function createPlayingState(
     return '';
   });
   const mustPass = createMemo(() => quoridorMustPass(game()));
-  const live = (): boolean => props.interactive && game().winner === null;
+  const live = (): boolean => interactive() && game().winner === null;
   const toolActions = (): readonly GameFrameAction[] =>
     TOOLS.map((each) => ({
       id: `mode-${each}`,
@@ -438,8 +445,8 @@ function createPlayingState(
     id: 'action-pass',
     label: t`No legal move or wall — pass turn`,
     intent: 'pass',
-    enabled: props.interactive,
-    run: () => props.onAction('pass'),
+    enabled: interactive(),
+    run: () => commitAction('pass'),
   });
   return {
     game,
@@ -449,6 +456,8 @@ function createPlayingState(
     setTool,
     mustPass,
     actions: () => (mustPass() ? [pass()] : toolActions()),
+    commitAction,
+    interactive,
   };
 }
 export function createQuoridorBoard(
@@ -459,9 +468,9 @@ export function createQuoridorBoard(
     Board: () => (
       <QuoridorBoardView
         position={props.position}
-        interactive={props.interactive}
+        interactive={state.interactive()}
         syncKey={props.syncKey}
-        onAction={props.onAction}
+        onAction={state.commitAction}
         testId={props.testId}
         training={props.training}
         review={<BoardReview board={props} game={state.game()} />}
