@@ -173,6 +173,11 @@ test('prior receipt lookup uses LAG over each queue instead of a quadratic b.seq
     expect(receiptQuery).toBeDefined();
     expect(receiptQuery).toContain('LAG(b.created_at)');
     expect(receiptQuery).not.toContain('b.seq < a.seq');
+
+    queries.length = 0;
+    expect(await pass(tracked, SETTLED + 60_000)).toEqual([]);
+    expect(queries).toHaveLength(1);
+    expect(queries[0]).toContain('LEFT JOIN sync_engine_receipt_checks');
   } finally {
     await db.disconnect();
   }

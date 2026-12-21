@@ -149,3 +149,22 @@ test('document IDs return full allowed rows and both revision references', async
     expect(truncations).toEqual([]);
   });
 });
+
+test('puzzleContentPublished uses the declared (game_id, published_at) index instead of scanning all publications', async () => {
+  await withContentQueryFixture(async (fixture) => {
+    await seedLargeContentCatalogue(fixture);
+    const plan = await fixture.db.query(sql<{ detail: string }>`
+      EXPLAIN QUERY PLAN
+      SELECT * FROM puzzle_content_publications
+      WHERE game_id = ${'pile'} AND published_revision_id IS NOT NULL
+        AND owner_id <> ${'system:bundled'}
+        AND published_at < ${'9999-12-31T23:59:59.999Z'}
+      ORDER BY published_at DESC, id DESC
+    `);
+    const detail = plan.map((row) => row.detail).join(' | ');
+    expect(detail).toMatch(
+      /SEARCH puzzle_content_publications USING (COVERING )?INDEX/
+    );
+    expect(detail).not.toContain('SCAN puzzle_content_publications');
+  });
+});

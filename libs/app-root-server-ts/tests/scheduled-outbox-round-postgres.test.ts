@@ -385,3 +385,57 @@ test('a busy round releases unstarted deliveries for the next round in order', a
     await h.db.disconnect();
   }
 });
+
+test('an idle scheduled round runs receipt reconciliation and operation maintenance once per round instead of on every sweep', async () => {
+  const h = await openScheduledOutbox();
+  try {
+    const queries: string[] = [];
+    const tracked: SqlClient = {
+      ...h.db,
+      query: (query) => {
+        queries.push(query.sql);
+        return h.db.query(query);
+      },
+    };
+    const maintenanceFlags: (boolean | undefined)[] = [];
+    const hosts = {
+      operations: {
+        current: () => ({
+          runDue: async (
+            _db: SqlClient,
+            _objects: ObjectStoreImplInMemory,
+            options?: { readonly maintenance?: boolean }
+          ) => {
+            maintenanceFlags.push(options?.maintenance);
+            return 0;
+          },
+          runWithinBudget: async () => undefined,
+        }),
+        install: () => undefined,
+      },
+      externalEvents: {
+        current: () => ({ drain: async () => 0 }),
+        install: () => undefined,
+      },
+    };
+    await runScheduledOutboxRound({
+      db: tracked,
+      hosts,
+      clock: { now: () => h.env.now().getTime() },
+      createId: h.env.createId,
+      consumerRegistry: pingRegistry(h.seen),
+      objectStore: new ObjectStoreImplInMemory(),
+      pubsub: null,
+      pause: async (ms) => {
+        h.advance(ms);
+      },
+    });
+    const receiptScans = queries.filter((q) =>
+      q.includes('sync_engine_receipt_checks')
+    );
+    expect(receiptScans).toHaveLength(1);
+    expect(maintenanceFlags).toEqual([true, false, false]);
+  } finally {
+    await h.db.disconnect();
+  }
+});

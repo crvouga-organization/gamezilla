@@ -41,3 +41,82 @@ test('username underscores are literal in the server query and shared prefix pat
     await db.disconnect();
   }
 });
+
+test('searchProfiles narrows alphanumeric prefixes with btree range bounds while keeping underscore and edge prefixes exact', async () => {
+  const db = await openConformanceDb([...FRIENDS_TABLES, ...PROFILE_TABLES]);
+  try {
+    const names = [
+      '_lead',
+      '9_nine',
+      '9z_end',
+      'a_b',
+      'abc',
+      'az_1',
+      'b_first',
+      'z_tail',
+    ];
+    for (const name of names) {
+      await db.run(sql`INSERT INTO profile (id, username, username_norm, created_at, updated_at)
+        VALUES (${name}, ${name}, ${name}, ${STAMP}, ${STAMP})`);
+    }
+    const statements: string[] = [];
+    const trackedDb = {
+      ...db,
+      query: <T extends Record<string, unknown>>(
+        query: Parameters<typeof db.query<T>>[0]
+      ) => {
+        statements.push(query.sql);
+        return db.query(query);
+      },
+    };
+    const runSearch = (query: string) =>
+      searchProfiles.run(
+        queryCtxOver(trackedDb, {
+          actorId: 'viewer',
+          accountId: 'viewer',
+          deviceId: 'device',
+          isAnon: false,
+          now: () => new Date(STAMP),
+        }),
+        { query }
+      );
+
+    expect(
+      (await runSearch('a'))['profile']?.map((row) => row['username'])
+    ).toEqual(['a_b', 'abc', 'az_1']);
+    expect(statements.at(-1)).toContain('p.username_norm >=');
+    expect(statements.at(-1)).toContain('p.username_norm <');
+    expect(statements.at(-1)).toContain('ORDER BY p.username_norm ASC');
+    expect(statements.at(-1)).not.toContain('ORDER BY p.username_norm ASC,');
+
+    expect(
+      (await runSearch('9'))['profile']?.map((row) => row['username'])
+    ).toEqual(['9_nine', '9z_end']);
+    expect(
+      (await runSearch('az'))['profile']?.map((row) => row['username'])
+    ).toEqual(['az_1']);
+    expect(
+      (await runSearch('z'))['profile']?.map((row) => row['username'])
+    ).toEqual(['z_tail']);
+    expect(statements.at(-1)).toContain('p.username_norm >=');
+    expect(statements.at(-1)).not.toContain('p.username_norm <');
+
+    expect(
+      (await runSearch('_'))['profile']?.map((row) => row['username'])
+    ).toEqual(['_lead']);
+    expect(statements.at(-1)).not.toContain('p.username_norm >=');
+
+    const plan = await db.query(sql<{ detail: string }>`
+      EXPLAIN QUERY PLAN
+      SELECT id FROM profile
+      WHERE username_norm >= ${'a'} AND username_norm < ${'b'}
+        AND username_norm LIKE ${'a%'} ESCAPE '!'
+      ORDER BY username_norm ASC
+    `);
+    const detail = plan.map((row) => row.detail).join(' | ');
+    expect(detail).toMatch(/SEARCH profile USING (COVERING )?INDEX/);
+    expect(detail).not.toContain('SCAN profile');
+  } finally {
+    await db.disconnect();
+  }
+});

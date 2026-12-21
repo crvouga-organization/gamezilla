@@ -37,27 +37,8 @@ function receiptProblems(row: ReceiptRow): readonly ReceiptProblem[] {
   return problems;
 }
 
-async function readMark(
-  db: Pick<SqlClient, 'query'>
-): Promise<{ readonly at: string; readonly id: string } | null> {
-  const rows = await db.query(sql<{
-    checked_through_at: string;
-    checked_through_id: string;
-  }>`
-    SELECT checked_through_at, checked_through_id FROM sync_engine_receipt_checks
-     WHERE id = ${MARK_ID}
-  `);
-  const row = rows[0];
-  return row === undefined
-    ? null
-    : {
-        at: new Date(row.checked_through_at).toISOString(),
-        id: row.checked_through_id,
-      };
-}
-
 function settledReceipts(args: {
-  readonly after: { readonly at: string; readonly id: string };
+  readonly fallbackAfterAt: string;
   readonly settledAt: string;
   readonly limit: number;
 }) {
@@ -67,10 +48,12 @@ function settledReceipts(args: {
       SELECT a.id, a.mutation_id, a.client_id, a.queue_id, a.seq, a.status,
              a.created_at
         FROM sync_engine_mutations_applied a
+        LEFT JOIN sync_engine_receipt_checks m ON m.id = ${MARK_ID}
        WHERE a.deleted_at IS NULL
          AND a.created_at <= ${args.settledAt}
-         AND (a.created_at > ${args.after.at}
-           OR (a.created_at = ${args.after.at} AND a.id > ${args.after.id}))
+         AND (a.created_at > COALESCE(m.checked_through_at, ${args.fallbackAfterAt})
+           OR (a.created_at = COALESCE(m.checked_through_at, ${args.fallbackAfterAt})
+             AND a.id > COALESCE(m.checked_through_id, ${''})))
        ORDER BY a.created_at, a.id
        LIMIT ${args.limit}
     ),
@@ -125,13 +108,11 @@ export async function reconcileMutationReceipts(
 ): Promise<readonly ReceiptVerdict[]> {
   const nowMs = deps.now();
   const settledMs = nowMs - RECEIPT_SETTLE_MS;
-  const after = (await readMark(db)) ?? {
-    at: new Date(settledMs - RECEIPT_FIRST_LOOKBACK_MS).toISOString(),
-    id: '',
-  };
   const rows = await db.query(
     settledReceipts({
-      after,
+      fallbackAfterAt: new Date(
+        settledMs - RECEIPT_FIRST_LOOKBACK_MS
+      ).toISOString(),
       settledAt: new Date(settledMs).toISOString(),
       limit: deps.limit ?? RECEIPT_CHECK_LIMIT,
     })

@@ -197,14 +197,38 @@ describe('closing open sessions avoids scanning all stopped spaces', () => {
       expect(await liveOpenSessions(db)).toEqual([]);
     }));
 
-  test('closeStoppedOpenSessions probes spaces with EXISTS instead of IN', () =>
+  test('closeStoppedOpenSessions probes spaces with EXISTS scoped to the calling device', () =>
     withDb(async (db) => {
       await seed(db, { stopped: EARLIER, ended: EARLIER });
       await seedOpenSession(db, 'os-2');
+      await db.run(sql`
+        INSERT INTO spaces_open_sessions (
+          id, space_id, device_id, opened_at, join_announced,
+          participation_revision, created_at, updated_at, deleted_at
+        ) VALUES (
+          ${'os-other'}, ${'s1'}, ${'other-device'}, ${EARLIER}, ${true},
+          ${1}, ${EARLIER}, ${EARLIER}, ${null}
+        )
+      `);
       const updates = await recordOpenSessionUpdates(db, runCloseStopped);
       expect(updates).toHaveLength(1);
+      expect(updates[0]).toContain('device_id =');
       expect(updates[0]).toContain('EXISTS');
       expect(updates[0]).not.toContain('space_id IN');
-      expect(await liveOpenSessions(db)).toEqual([]);
+      expect(await liveOpenSessions(db)).toEqual(['os-other']);
+    }));
+
+  test('spaces_open_sessions indexes live sessions by space_id for stopSpace updates', () =>
+    withDb(async (db) => {
+      const plan = await db.query(sql<{ detail: string }>`
+        EXPLAIN QUERY PLAN
+        SELECT id FROM spaces_open_sessions
+        WHERE space_id = ${'s1'} AND deleted_at IS NULL
+      `);
+      const detail = plan.map((row) => row.detail).join(' | ');
+      expect(detail).toMatch(
+        /SEARCH spaces_open_sessions USING (COVERING )?INDEX/
+      );
+      expect(detail).not.toContain('SCAN spaces_open_sessions');
     }));
 });

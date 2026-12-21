@@ -237,6 +237,45 @@ test('coalesces reads separated by authorize and prepareQuery microtask hops int
   ).toBe(true);
 });
 
+test('dispatches large bulk-parameter queries directly instead of wrapping them into jsonb_agg statements', async () => {
+  const seen: string[] = [];
+  const rawClient = createMockPgClient(async (text) => {
+    seen.push(text);
+    const count = (text.match(/AS _r\d+/g) ?? []).length;
+    if (count === 0) return [{ id: 'bulk' }];
+    const row: Record<string, unknown> = {};
+    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
+    return [row];
+  });
+  const db = withPostgresReadBatching(rawClient, { lanes: 1 });
+  const ids = Array.from({ length: 80 }, (_, i) => `rev-${String(i)}`);
+  const placeholders = ids.map((_, i) => (i === 0 ? '?' : ', ?')).join('');
+  const bulkRead = sql<{ id: string }>`SELECT id FROM revisions WHERE id IN (${ids[0]})`;
+  const manyValues = Object.assign(
+    Object.create(Object.getPrototypeOf(bulkRead)),
+    {
+      strings: [`SELECT id FROM revisions WHERE id IN (${placeholders})`],
+      values: ids,
+    }
+  ) as typeof bulkRead;
+
+  expect(isCoalescableRead(manyValues)).toBe(false);
+
+  const [bulkResult, smallA, smallB] = await Promise.all([
+    db.query(manyValues),
+    db.query(sql<{ id: number }>`SELECT id FROM small_a`),
+    db.query(sql<{ id: number }>`SELECT id FROM small_b`),
+  ]);
+
+  expect(bulkResult).toEqual([{ id: 'bulk' }]);
+  expect(smallA).toEqual([{ id: 0 }]);
+  expect(smallB).toEqual([{ id: 1 }]);
+  expect(seen).toHaveLength(2);
+  expect(seen[0]).toContain('FROM revisions WHERE id IN');
+  expect(seen[0]).not.toContain('WITH _b0 AS MATERIALIZED');
+  expect(seen[1]?.startsWith('WITH _b0 AS MATERIALIZED')).toBe(true);
+});
+
 test('coalesces a follow-up wave into available lanes while earlier statements are still in flight', async () => {
   const seen: string[] = [];
   const releaseBlockers: (() => void)[] = [];
@@ -353,4 +392,43 @@ test('keeps deeper resolved-promise microtask chains inside the same 5-lane wave
   expect(
     seen.every((text) => text.startsWith('WITH _b0 AS MATERIALIZED'))
   ).toBe(true);
+});
+
+test('dispatches large bulk-parameter queries directly instead of wrapping them into jsonb_agg statements', async () => {
+  const seen: string[] = [];
+  const rawClient = createMockPgClient(async (text) => {
+    seen.push(text);
+    const count = (text.match(/AS _r\d+/g) ?? []).length;
+    if (count === 0) return [{ id: 'bulk' }];
+    const row: Record<string, unknown> = {};
+    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
+    return [row];
+  });
+  const db = withPostgresReadBatching(rawClient, { lanes: 1 });
+  const ids = Array.from({ length: 80 }, (_, i) => `rev-${String(i)}`);
+  const placeholders = ids.map((_, i) => (i === 0 ? '?' : ', ?')).join('');
+  const bulkRead = sql<{ id: string }>`SELECT id FROM revisions WHERE id IN (${ids[0]})`;
+  const manyValues = Object.assign(
+    Object.create(Object.getPrototypeOf(bulkRead)),
+    {
+      strings: [`SELECT id FROM revisions WHERE id IN (${placeholders})`],
+      values: ids,
+    }
+  ) as typeof bulkRead;
+
+  expect(isCoalescableRead(manyValues)).toBe(false);
+
+  const [bulkResult, smallA, smallB] = await Promise.all([
+    db.query(manyValues),
+    db.query(sql<{ id: number }>`SELECT id FROM small_a`),
+    db.query(sql<{ id: number }>`SELECT id FROM small_b`),
+  ]);
+
+  expect(bulkResult).toEqual([{ id: 'bulk' }]);
+  expect(smallA).toEqual([{ id: 0 }]);
+  expect(smallB).toEqual([{ id: 1 }]);
+  expect(seen).toHaveLength(2);
+  expect(seen[0]).toContain('FROM revisions WHERE id IN');
+  expect(seen[0]).not.toContain('WITH _b0 AS MATERIALIZED');
+  expect(seen[1]?.startsWith('WITH _b0 AS MATERIALIZED')).toBe(true);
 });
