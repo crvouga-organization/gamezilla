@@ -112,6 +112,17 @@ test('reports running motion, new horizontal overflow, unreachable controls and 
   );
 });
 
+test('preexisting horizontal scroll cannot mask overflow after a resize or at 200% text', async () => {
+  await withStory('<div style="width:520px">Content</div>', async (page) => {
+    const { findings } = await probeExperience(page);
+    expect(findings.map((f) => f.rule)).toEqual([
+      'text-size-overflow',
+      'resize-overflow',
+      'restore-overflow',
+    ]);
+  });
+});
+
 test('reports hidden keyboard focus and a layout that fails to recover on restore', async () => {
   await withStory(
     `

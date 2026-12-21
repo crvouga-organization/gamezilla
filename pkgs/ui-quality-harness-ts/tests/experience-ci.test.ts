@@ -77,8 +77,11 @@ function fixtureRows(
           modalSurfaces: 0,
           domElements: 16,
           tabPresses: 3,
+          focusedStops: 1,
           dialogChecks: 0,
-          resizeWidth: 1024,
+          resizeWidth: state.width === 1024 ? 1440 : 1024,
+          resizeOverflowPx: 0,
+          restoredOverflowPx: 0,
           textScale: 2,
           textOverflowPx: 0,
           reducedMotionTargets: 0,
@@ -142,6 +145,35 @@ async function fixture(root: string) {
   }
   return { publish, rows, file, outDir, score };
 }
+
+test('a passing label cannot override failing or incomplete probe measurements', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'experience-ci-'));
+  try {
+    const { publish, rows } = await fixture(root);
+    publish();
+    for (const change of [
+      { domElements: 5001 },
+      { tabPresses: 1 },
+      { focusedStops: undefined },
+      { dialogChecks: 1 },
+      { reducedMotionTargets: 1 },
+      { resizeOverflowPx: 12 },
+      { restoredOverflowPx: undefined },
+      { textOverflowPx: 10 },
+      { changedPixels: 1 },
+    ])
+      expect(() =>
+        publish({
+          rows: rows.map((row) => ({
+            ...row,
+            metrics: { ...row.metrics, ...change },
+          })),
+        })
+      ).toThrow();
+  } finally {
+    removeTree(root);
+  }
+});
 
 test('the UI report rejects missing, stale, reclassified or tampered experience evidence', async () => {
   const root = mkdtempSync(join(tmpdir(), 'experience-ci-'));

@@ -6,6 +6,11 @@ import {
   screenReport,
 } from '@pkgs/experience-harness-ts/screen-report';
 import type { Observation } from './experience-capture';
+import {
+  DOM_ELEMENT_BUDGET,
+  fitsViewport,
+  resizeTarget,
+} from './experience-probe';
 import type { ScreenScenarioSpec } from './scoring';
 import { decodePixels } from './screen-frame';
 
@@ -53,23 +58,35 @@ function substantiated(row: Observation) {
     ) &&
     Number.isFinite(row.metrics['readyMs']) &&
     (row.metrics['readyMs'] ?? -1) >= 0 &&
+    (row.metrics['changedPixels'] ?? 0) === 0 &&
     (row.metrics['ink'] ?? 0) > 0
   );
 }
-function probed({ metrics }: Observation) {
+function keyboardEvidence(metrics: Observation['metrics']) {
+  const checks = metrics['dialogChecks'];
+  const presses = metrics['tabPresses'] ?? -1;
+  const stops = metrics['focusedStops'] ?? -1;
   return (
-    [
-      'domElements',
-      'tabPresses',
-      'dialogChecks',
-      'resizeWidth',
-      'textScale',
-      'textOverflowPx',
-      'reducedMotionTargets',
-    ].every((k) => Number.isFinite(metrics[k])) &&
+    Number.isInteger(stops) &&
+    stops >= 0 &&
+    stops <= presses &&
+    (checks === 0 ? presses === 3 : checks === 2 && [2, 3, 4].includes(presses))
+  );
+}
+
+function probed({ metrics, width }: Observation) {
+  const count = metrics['domElements'] ?? -1;
+  return (
+    Number.isSafeInteger(count) &&
+    count >= 0 &&
+    count <= DOM_ELEMENT_BUDGET &&
+    keyboardEvidence(metrics) &&
     (metrics['textScale'] ?? 0) >= 1.99 &&
-    (metrics['resizeWidth'] ?? 0) > 0 &&
-    (metrics['tabPresses'] ?? 0) > 0
+    metrics['resizeWidth'] === resizeTarget(width).width &&
+    metrics['reducedMotionTargets'] === 0 &&
+    ['textOverflowPx', 'resizeOverflowPx', 'restoredOverflowPx'].every((key) =>
+      fitsViewport(metrics[key])
+    )
   );
 }
 

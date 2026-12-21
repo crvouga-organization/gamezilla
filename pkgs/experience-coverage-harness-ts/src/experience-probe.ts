@@ -13,7 +13,7 @@ type Experience = {
   findings: Finding[];
 };
 
-const DOM_ELEMENT_BUDGET = 5_000;
+export const DOM_ELEMENT_BUDGET = 5_000;
 
 function rememberPage() {
   const focused = document.activeElement;
@@ -221,8 +221,11 @@ async function checkKeyboard(page: Page, findings: Finding[]) {
   }
 }
 
+export function fitsViewport(overflow: number | undefined) {
+  return overflow === 0 || overflow === 1;
+}
+
 async function checkTextSize(page: Page, findings: Finding[]) {
-  const initial = await page.evaluate(afterLayout);
   const fontSize = () =>
     parseFloat(getComputedStyle(document.documentElement).fontSize);
   const size = await page.evaluate(fontSize);
@@ -234,12 +237,12 @@ async function checkTextSize(page: Page, findings: Finding[]) {
     const textScale = (await page.evaluate(fontSize)) / size;
     if (!Number.isFinite(textScale) || textScale < 1.99)
       throw new Error('Unable to apply 200% root text size');
-    if (textOverflowPx > initial + 1)
+    if (!fitsViewport(textOverflowPx))
       findings.push({
         category: 'responsive',
         rule: 'text-size-overflow',
         target: 'document',
-        detail: `Horizontal overflow grew from ${initial}px to ${textOverflowPx}px at 200% text size`,
+        detail: `Horizontal overflow of ${textOverflowPx}px at 200% text size`,
       });
     return { textScale, textOverflowPx };
   } finally {
@@ -251,13 +254,17 @@ async function checkTextSize(page: Page, findings: Finding[]) {
   }
 }
 
+export function resizeTarget(initialWidth: number) {
+  const width = initialWidth >= 1024 ? 1024 : 320;
+  const size = { width, height: width === 320 ? 568 : 768 };
+  if (initialWidth === width) size.width = width === 320 ? 390 : 1440;
+  return size;
+}
+
 async function checkResize(page: Page, findings: Finding[]) {
   const initial = page.viewportSize();
   if (!initial) throw new Error('Experience probe requires a managed viewport');
-  const width = initial.width >= 1024 ? 1024 : 320;
-  const size = { width, height: width === 320 ? 568 : 768 };
-  if (initial.width === width) size.width = width === 320 ? 390 : 1440;
-  const baseline = await page.evaluate(afterLayout);
+  const size = resizeTarget(initial.width);
   let resizeOverflowPx: number;
   try {
     await page.setViewportSize(size);
@@ -270,12 +277,12 @@ async function checkResize(page: Page, findings: Finding[]) {
     ['resize', resizeOverflowPx],
     ['restore', restoredOverflowPx],
   ] as const) {
-    if (overflow > baseline + 1)
+    if (!fitsViewport(overflow))
       findings.push({
         category: 'responsive',
         rule: phase + '-overflow',
         target: 'document',
-        detail: `Horizontal overflow grew from ${baseline}px to ${overflow}px after ${phase}`,
+        detail: `Horizontal overflow of ${overflow}px after ${phase}`,
       });
   }
   return { resizeWidth: size.width, resizeOverflowPx, restoredOverflowPx };
