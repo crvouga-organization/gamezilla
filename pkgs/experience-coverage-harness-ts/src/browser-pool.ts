@@ -51,9 +51,8 @@ export type WorkerPageHandle = {
   readonly pageErrors: string[];
   readonly consoleErrors: string[];
   readonly failedRequests: FailedRequestEntry[];
-  loaded: boolean;
+  readonly visited: Set<string>;
   fontsReady: boolean;
-  currentStoryId: string | null;
   handled: number;
 };
 
@@ -192,9 +191,8 @@ export async function openWorkerPage(
     pageErrors,
     consoleErrors,
     failedRequests,
-    loaded: false,
+    visited: new Set(),
     fontsReady: false,
-    currentStoryId: null,
     handled: 0,
   };
 }
@@ -306,11 +304,9 @@ async function collectGeometryInPage(page: Page) {
 function emitStorySwitchInPage({
   id,
   mergedGlobals,
-  forceRemount,
 }: {
   readonly id: string;
   readonly mergedGlobals: Record<string, string>;
-  readonly forceRemount: boolean;
 }): boolean {
   const readObj = (target: unknown, key: string): object | null => {
     if (typeof target !== 'object' || target === null) return null;
@@ -335,10 +331,9 @@ function emitStorySwitchInPage({
     root.removeAttribute('data-story-error');
   }
   Reflect.apply(update, userGlobals, [mergedGlobals]);
-  const event = forceRemount ? 'forceRemount' : 'setCurrentStory';
   Reflect.apply(emit, channel, [
-    event,
-    forceRemount ? { storyId: id } : { storyId: id, viewMode: 'story' },
+    'setCurrentStory',
+    { storyId: id, viewMode: 'story' },
   ]);
   return true;
 }
@@ -347,13 +342,13 @@ async function loadStoryIntoHandle(
   options: CaptureStoryOptions
 ): Promise<void> {
   const { handle, url, storyId, globals } = options;
-  const switched = handle.loaded
-    ? await handle.page.evaluate(emitStorySwitchInPage, {
-        id: storyId,
-        mergedGlobals: { ...BASE_STORY_GLOBALS, ...globals },
-        forceRemount: handle.currentStoryId === storyId,
-      })
-    : false;
+  const switched =
+    handle.visited.size > 0 && !handle.visited.has(storyId)
+      ? await handle.page.evaluate(emitStorySwitchInPage, {
+          id: storyId,
+          mergedGlobals: { ...BASE_STORY_GLOBALS, ...globals },
+        })
+      : false;
   if (!switched) {
     const response = await handle.page.goto(url, {
       waitUntil: 'domcontentloaded',
@@ -361,7 +356,7 @@ async function loadStoryIntoHandle(
     if (response && !response.ok()) {
       throw new Error(`HTTP ${String(response.status())} loading ${url}`);
     }
-    handle.loaded = true;
+    handle.visited.clear();
     handle.fontsReady = false;
   }
 }
@@ -429,7 +424,7 @@ export async function captureStoryFrame(
   const navMs = now() - tNav;
   const tReady = now();
   await waitForStoryReady(handle.page, storyId);
-  handle.currentStoryId = storyId;
+  handle.visited.add(storyId);
   const readyMs = now() - tReady;
   const tFonts = now();
   if (!handle.fontsReady) {
