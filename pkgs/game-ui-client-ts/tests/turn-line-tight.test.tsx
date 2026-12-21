@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { markTight } from '../src/game-turn-pill/tight-line';
+import { markTight } from '../src/game-turn-pill';
 
 const stage = await Bun.file(
   join(
@@ -8,7 +8,7 @@ const stage = await Bun.file(
     '..',
     'src',
     'game-session-layout',
-    'stage-glance.module.css'
+    'game-session-layout.module.css'
   )
 ).text();
 

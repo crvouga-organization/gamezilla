@@ -2,11 +2,33 @@ import { SwapText } from '@pkgs/ui-root-client-ts/text';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, onCleanup, Show } from 'solid-js';
 import { type Participant, Side } from '../game-seat-swatch/index';
-import glance from '../game-session-layout/stage-glance.module.css';
+import glance from '../game-session-layout/game-session-layout.module.css';
 import styles from '../game-ui.module.css';
-import { createLineFit } from './tight-line';
+
+export function markTight(line: HTMLElement): void {
+  line.removeAttribute('data-tight');
+  line.toggleAttribute('data-tight', line.scrollHeight > line.clientHeight + 1);
+}
+
+export function createLineFit(): (line: HTMLElement) => void {
+  if (typeof ResizeObserver === 'undefined') return () => undefined;
+  const widths = new WeakMap<Element, number>();
+  const observer = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (!(target instanceof HTMLElement)) continue;
+      if (widths.get(target) === target.clientWidth) continue;
+      widths.set(target, target.clientWidth);
+      markTight(target);
+    }
+  });
+  onCleanup(() => observer.disconnect());
+  return (line) => {
+    observer.disconnect();
+    observer.observe(line);
+  };
+}
 
 export type GameTurnPillTone = 'neutral' | 'success' | 'warning';
 

@@ -14,7 +14,6 @@
     "./game-activity": "./src/game-activity.tsx",
     "./game-board-stage": "./src/game-board-stage/index.tsx",
     "./game-board-stage/board-presentation": "./src/game-board-stage/board-presentation.ts",
-    "./game-board-stage/board-refusal": "./src/game-board-stage/board-refusal.tsx",
     "./game-board-stage/room-fit": "./src/game-board-stage/room-fit.ts",
     "./game-choice-grid": "./src/game-choice-grid/index.tsx",
     "./game-clock": "./src/game-clock/index.tsx",

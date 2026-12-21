@@ -15,7 +15,7 @@ const rail = await Bun.file(
     '..',
     'src',
     'game-session-layout',
-    'stage-glance.module.css'
+    'game-session-layout.module.css'
   )
 ).text();
 
