@@ -1,12 +1,12 @@
 import { msg } from '@lingui/core/macro';
 
-export const TERMS_DATE = msg`Effective December 19, 2026`;
+export const TERMS_DATE = msg`Effective December 20, 2026`;
 
 export const TERMS_OF_SERVICE = [
   {
     heading: msg`Using the app`,
     paragraphs: [
-      msg`Chris Vouga operates this app. These terms govern your use of the app, including guest use. By using it, you agree to these terms. If you do not agree, stop using the app. You must be legally able to enter this agreement, or use the app with the permission of a parent or guardian where permitted by law. Players of any age can play chess and puzzles on this device with a parent or guardian’s permission where required. Online play, guest accounts and paid features are currently for adults aged 18 or older. Local age restrictions may also apply.`,
+      msg`Chris Vouga operates this app. These terms govern your use of the app, including guest use. By using it, you agree to these terms. If you do not agree, stop using the app. You must be legally able to enter this agreement, or use the app with the permission of a parent or guardian where permitted by law. The app is not directed to children under 13. Local age restrictions may also apply.`,
       msg`You may use the app for lawful personal play and its related features. These terms grant a limited right to use the service, not ownership of its software, artwork or other intellectual property. They do not grant a source-code license or authorize copying or redistributing the software.`,
     ],
   },

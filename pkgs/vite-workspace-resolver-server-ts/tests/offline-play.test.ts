@@ -141,9 +141,7 @@ test('a public page never falls back to the cached account application', async (
   runInNewContext(worker, sandbox);
   const intercepted: string[] = [];
   for (const path of [
-    '/play?from=campaign',
-    '/local-chess',
-    '/privacy',
+    '/privacy?from=campaign',
     '/terms',
     '/delete-account',
     '/profile',

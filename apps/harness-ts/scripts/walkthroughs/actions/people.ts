@@ -24,7 +24,7 @@ import { host, presence } from './play';
 export async function open(d: Director) {
   await d.step(
     ['open', 'Welcome', d.all],
-    'Open fresh devices and choose online play as adults',
+    'Open fresh devices',
     'The guest shell offers spaces and a profile',
     () =>
       d.together(d.all, async (p) => {

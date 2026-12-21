@@ -19,7 +19,6 @@ import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid
 import { type MemoryHistoryAdapter, memoryHistory } from '@solidjs/router';
 import { createSignal } from 'solid-js';
 import type { ActorBrowserStorage } from './actor-browser-storage';
-import { adultJourneyEntry } from './adult-journey-entry';
 import { createBrowserNavigation } from './browser-navigation';
 import type { Harness } from './create-harness';
 import { inProcessDevice, webviewDevice } from './device-probes';
@@ -254,26 +253,10 @@ async function startWebviewPage(
       });
     }
     await page.appBuild.apply();
-    await page.view.evaluate(adultJourneyEntry(args.ui.webOrigin));
   } catch (error) {
     await closeResources();
     throw error;
   }
-}
-
-function actorBrowser(view: WebviewView, webOrigin: string) {
-  return {
-    ...createBrowserNavigation({
-      readUrl: view.loadedUrl,
-      clock: wallClock,
-      timers: wallTimers,
-    }),
-    enterOnlineAsAdult: async () => {
-      await view.evaluate(adultJourneyEntry(webOrigin));
-    },
-    readyDocument: view.readyDocument,
-    documentControls: view.documentControls,
-  };
 }
 
 async function launchWebview(args: WebviewLaunchArgs) {
@@ -311,7 +294,15 @@ async function launchWebview(args: WebviewLaunchArgs) {
   return {
     raw,
     localSql: () => pageSql,
-    browser: actorBrowser(view, webOrigin),
+    browser: {
+      ...createBrowserNavigation({
+        readUrl: view.loadedUrl,
+        clock: wallClock,
+        timers: wallTimers,
+      }),
+      readyDocument: view.readyDocument,
+      documentControls: view.documentControls,
+    },
     externalPage: webviewExternalPagePort(view, webOrigin, openLink),
     checkpoint: webviewCheckpoint(view, openLink),
     executeStatements: webviewSqlStatements(view),
