@@ -48,6 +48,9 @@ test('measures each in-app issue once through merge and first validated producti
     const report = collectFactoryMetrics(root);
     expect(report.feedback).toEqual({
       issues: 3,
+      mergedWithoutProductionEvidence: 0,
+      reportToIssueMs: { samples: 2, p50: 5, p95: 15 },
+      mergeToProductionMs: { samples: 2, p50: 30, p95: 30 },
       reportToProductionMs: { samples: 2, p50: 55, p95: 55 },
       issueToMergeMs: { samples: 2, p50: 10, p95: 20 },
       issueToProductionMs: { samples: 2, p50: 40, p95: 50 },
@@ -81,6 +84,8 @@ test('keeps merge timing independent of failed, skipped, unvalidated or unrelate
       p95: null,
     });
     expect(result.issueToMergeMs.samples).toBe(2);
+    expect(result.mergedWithoutProductionEvidence).toBe(2);
+    expect(result.mergeToProductionMs.samples).toBe(0);
   }
 });
 
@@ -138,4 +143,24 @@ test('extracts a client timestamp without retaining customer text or foreign PRs
   expect(row.reportedAtMs).toBe(row.createdAtMs - 2000);
   expect(row.mergedRevision).toBeUndefined();
   expect(JSON.stringify(row)).not.toContain('private');
+});
+
+test('counts intake before merge and keeps missing release evidence visible', () => {
+  const pending = {
+    id: 'open',
+    labels: issue.labels,
+    reportedAtMs: 1,
+    createdAtMs: 11,
+  };
+  const result = feedbackMetrics({
+    ...feedback,
+    issues: [pending, issue],
+    releases: [],
+  });
+  expect(result.reportToIssueMs).toEqual({ samples: 2, p50: 5, p95: 10 });
+  expect(result.mergedWithoutProductionEvidence).toBe(1);
+  expect(result.reportToProductionMs.samples).toBe(0);
+  expect(() =>
+    feedbackMetrics({ ...feedback, issues: [{ ...pending, reportedAtMs: 12 }] })
+  ).toThrow('Report timestamp');
 });

@@ -39,11 +39,22 @@ export function feedbackMetrics(value: unknown) {
   const issues = uniqueRecords(source['issues']).filter((issue) =>
     list(issue['labels']).includes('bug-report')
   );
+  const intake: number[] = [];
+  const promotion: number[] = [];
   const merges: number[] = [];
   const deliveries: number[] = [];
   const reported: number[] = [];
   for (const issue of issues) {
     const created = inWindow(issue['createdAtMs'], window);
+    const submitted =
+      issue['reportedAtMs'] === undefined
+        ? undefined
+        : inWindow(issue['reportedAtMs'], window);
+    if (submitted !== undefined) {
+      if (submitted > created)
+        throw new Error('Report timestamp follows issue creation');
+      intake.push(created - submitted);
+    }
     if (
       issue['mergedAtMs'] === undefined &&
       issue['mergedRevision'] === undefined
@@ -56,15 +67,14 @@ export function feedbackMetrics(value: unknown) {
     if (validated < merged)
       throw new Error('Production validation precedes merge');
     deliveries.push(validated - created);
-    if (issue['reportedAtMs'] !== undefined) {
-      const submitted = inWindow(issue['reportedAtMs'], window);
-      if (submitted > created)
-        throw new Error('Report timestamp follows issue creation');
-      reported.push(validated - submitted);
-    }
+    promotion.push(validated - merged);
+    if (submitted !== undefined) reported.push(validated - submitted);
   }
   return {
     issues: issues.length,
+    mergedWithoutProductionEvidence: merges.length - deliveries.length,
+    reportToIssueMs: distribution(intake),
+    mergeToProductionMs: distribution(promotion),
     issueToMergeMs: distribution(merges),
     issueToProductionMs: distribution(deliveries),
     reportToProductionMs: distribution(reported),

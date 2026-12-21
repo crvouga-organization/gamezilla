@@ -118,17 +118,39 @@ function coverageRows(
   ];
 }
 
+function latencyRows(
+  label: string,
+  times: { p50: number | null; p95: number | null } | undefined
+) {
+  return [
+    `| ${label} p50 (ms) | ${times?.p50 ?? 'Unavailable'} |`,
+    `| ${label} p95 (ms) | ${times?.p95 ?? 'Unavailable'} |`,
+  ];
+}
+
 function feedbackRows(
   feedback: ReturnType<typeof collectFactoryMetrics>['feedback']
 ) {
   return [
+    `| Merged reports without production evidence | ${feedback?.mergedWithoutProductionEvidence ?? 'Unavailable'} |`,
+    ...latencyRows(
+      'Client-reported submission to issue',
+      feedback?.reportToIssueMs
+    ),
+    ...latencyRows(
+      'In-app feedback merge to production',
+      feedback?.mergeToProductionMs
+    ),
     `| Client-reported submission to production samples | ${feedback?.reportToProductionMs.samples ?? 'Unavailable'} |`,
-    `| Client-reported submission to production p50 (ms) | ${feedback?.reportToProductionMs.p50 ?? 'Unavailable'} |`,
-    `| Client-reported submission to production p95 (ms) | ${feedback?.reportToProductionMs.p95 ?? 'Unavailable'} |`,
-    `| In-app feedback issue to merge p50 (ms) | ${feedback?.issueToMergeMs.p50 ?? 'Unavailable'} |`,
-    `| In-app feedback issue to merge p95 (ms) | ${feedback?.issueToMergeMs.p95 ?? 'Unavailable'} |`,
-    `| In-app feedback issue to production p50 (ms) | ${feedback?.issueToProductionMs.p50 ?? 'Unavailable'} |`,
-    `| In-app feedback issue to production p95 (ms) | ${feedback?.issueToProductionMs.p95 ?? 'Unavailable'} |`,
+    ...latencyRows(
+      'Client-reported submission to production',
+      feedback?.reportToProductionMs
+    ),
+    ...latencyRows('In-app feedback issue to merge', feedback?.issueToMergeMs),
+    ...latencyRows(
+      'In-app feedback issue to production',
+      feedback?.issueToProductionMs
+    ),
   ];
 }
 
