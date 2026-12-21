@@ -6,6 +6,10 @@ import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
 import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
 import { Select } from '@pkgs/ui-root-client-ts/select';
 import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
+import {
+  ProgressionList,
+  type ProgressionListItem,
+} from '@pkgs/ui-root-client-ts/step-track';
 import { P } from '@pkgs/ui-root-client-ts/text';
 import type {
   SelectOption,
@@ -23,6 +27,25 @@ import {
   type Value,
 } from './interaction-policy';
 import type { Tracking } from './structure-policy';
+
+export type { ProgressionListItem };
+
+/** An ordered sequence of progression steps rendered along a connected vertical rail. */
+export function ProgressionSteps(props: {
+  readonly title?: JSX.Element | undefined;
+  readonly summary?: JSX.Element | undefined;
+  readonly items: readonly ProgressionListItem[];
+  readonly dataSet?: Tracking | undefined;
+}): JSX.Element {
+  return (
+    <ProgressionList
+      title={props.title}
+      summary={props.summary}
+      items={props.items}
+      dataSet={props.dataSet}
+    />
+  );
+}
 
 type RecordDetails = {
   name: string;

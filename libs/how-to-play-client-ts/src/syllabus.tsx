@@ -2,16 +2,16 @@ import { Audience } from '@pkgs/game-ui-client-ts/game-activity';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
-  type ProgressionListItem,
-  ProgressionSteps,
-} from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import {
   Heading,
   Narrative,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section, Task } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import {
+  Choice,
+  type ProgressionListItem,
+  ProgressionSteps,
+} from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import {
   Activity,
   Progress,
