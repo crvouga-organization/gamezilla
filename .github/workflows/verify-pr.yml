@@ -328,6 +328,16 @@ jobs:
             libs/*-client-ts/.cache/tc.tsbuildinfo
           key: tc-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.PR_BASE }}
           restore-keys: tc-v1-${{ runner.os }}-${{ runner.arch }}-
+      - &turbo-restore
+        name: Restore this pull request's Turbo results
+        if: env.VERIFY_PR_SHARD != '' && steps.scope.outputs.docs != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/setup-generation
+          key: turbo-pr-v1-${{ github.event.pull_request.number }}-${{ strategy.job-index || 0 }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            turbo-pr-v1-${{ github.event.pull_request.number }}-${{ strategy.job-index || 0 }}-
+            turbo-pr-v1-${{ github.event.pull_request.number }}-
       - &preflight
         name: Run pull request preflight checks
         if: startsWith(env.VERIFY_PR_SHARD, '1/')
@@ -372,6 +382,13 @@ jobs:
           fi
           trap 'bun libs/harness-ts/scripts/factory-metrics.ts' EXIT
           bun run libs/secrets-server-ts/scripts/secrets-run.ts --fixture -- bun run libs/tools-harness-ts/scripts/turbo-ci-run.ts verify:ci
+      - &turbo-save
+        name: Keep finished Turbo results for the next attempt
+        if: always() && env.VERIFY_PR_SHARD != '' && steps.scope.outputs.docs == 'false'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/setup-generation
+          key: turbo-pr-v1-${{ github.event.pull_request.number }}-${{ strategy.job-index || 0 }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Confirm completion within the workflow deadline
         run: 'true'
 
@@ -410,10 +427,12 @@ jobs:
       - *contracts
       - *metrics
       - *reports
+      - *turbo-restore
       - name: Run the complete gate on this runner
         if: env.VERIFY_PR_SHARD == '1/1'
         env: *gate-env
         run: *gate
+      - *turbo-save
       - name: Confirm completion within the workflow deadline
         if: env.VERIFY_PR_SHARD == '1/1'
         run: 'true'
