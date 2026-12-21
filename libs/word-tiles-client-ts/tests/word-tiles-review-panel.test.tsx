@@ -265,7 +265,7 @@ test('search the score list by word and jump straight to that board', async () =
   ]);
   fireEvent.click(view.getByTestId('wt-review-scoring'));
   fireEvent.click(
-    view.getByRole('button', { name: 'Plays by score, highest first' })
+    view.getByRole('button', { name: /^Plays by score, highest first / })
   );
   fireEvent.input(view.getByRole('searchbox'), { target: { value: 'cats' } });
   fireEvent.click(view.getByRole('option'));

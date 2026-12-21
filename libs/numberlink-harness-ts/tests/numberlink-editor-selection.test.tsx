@@ -117,7 +117,7 @@ test('editor taps place once while dragging from a blank and Escape leave the dr
 test('the editor rotates a gate and binds a waypoint to the chosen pair', () => {
   const f = editorFixture();
   const tool = (name: string) => {
-    fireEvent.click(f.view.getByRole('button', { name: 'Board tool' }));
+    fireEvent.click(f.view.getByRole('button', { name: /^Board tool / }));
     fireEvent.click(f.view.getAllByText(name).at(-1) ?? f.view.getByText(name));
   };
   const tap = (i: number) =>

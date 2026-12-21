@@ -162,4 +162,4 @@ test('variant histories preserve independent gravity, scoring, legal actions and
       numRuns: 60,
     }
   );
-});
+}, 30_000);

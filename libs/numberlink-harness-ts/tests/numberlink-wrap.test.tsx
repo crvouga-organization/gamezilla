@@ -137,7 +137,7 @@ test('editor lets authors toggle wrap-around edges cleanly', () => {
     />
   ));
   try {
-    fireEvent.click(view.getByRole('button', { name: 'Wrap edges' }));
+    fireEvent.click(view.getByRole('button', { name: /^Wrap edges / }));
     fireEvent.click(
       view.getAllByText('All edges (torus)').at(-1) ??
         view.getByText('All edges (torus)')
