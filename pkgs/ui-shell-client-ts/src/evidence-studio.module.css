@@ -302,6 +302,7 @@
   flex-wrap: nowrap;
   gap: var(--ui-space-2);
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .categoryButton {
@@ -334,6 +335,7 @@
   flex-wrap: nowrap;
   gap: var(--ui-space-2);
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .shotCard {
@@ -415,4 +417,5 @@
   align-items: center;
   gap: var(--ui-space-2);
   overflow-x: auto;
+  overflow-y: hidden;
 }
