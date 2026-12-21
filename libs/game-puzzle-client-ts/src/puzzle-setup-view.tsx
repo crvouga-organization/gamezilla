@@ -12,7 +12,7 @@ import {
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Empty, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
@@ -92,9 +92,6 @@ function StatusState(props: {
           dataSet={{ testid: 'chess-puzzle-offline' }}
         />
       </Match>
-      <Match when={props.setup.stage === 'limited' && props.setup.denial} keyed>
-        {(denial) => <Restriction denial={denial} />}
-      </Match>
       <Match when={props.setup.stage === 'empty'}>
         <ExhaustedState setup={props.setup} />
       </Match>
@@ -162,7 +159,9 @@ function StartButton(props: {
           task="play"
           pending={props.setup.stage === 'loading'}
           disabled={
-            props.setup.stage !== 'ready' && props.setup.stage !== 'offline'
+            props.setup.stage !== 'ready' &&
+            props.setup.stage !== 'offline' &&
+            props.setup.stage !== 'limited'
           }
           run={props.intent.start}
           dataSet={{ testid: Handles.chessPuzzleStart }}

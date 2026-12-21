@@ -20,7 +20,10 @@ import { registerAccountDeletionConsumers } from '@libs/auth-shared-ts/account-d
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
 import type { AuthContext } from '@libs/auth-shared-ts/types';
 import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
-import { permissionPolicyForAdmins } from '@libs/permissions-shared-ts/permission-policy';
+import {
+  parseUsageLimitsConfig,
+  permissionPolicyForAdmins,
+} from '@libs/permissions-shared-ts/permission-policy';
 import { setServerPubSub } from '@libs/pubsub-server-ts/server-pubsub';
 import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
 import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
@@ -163,11 +166,16 @@ function buildDesiredClientConfig(args: {
   readonly auth: AuthProvider;
   readonly billingConfigured: boolean;
   readonly adminAccountIds: readonly string[];
+  readonly usageLimitsJson?: string;
   readonly featureFlags: FeatureFlagOverrides;
   readonly hasPublisher: boolean;
 }): DesiredClientConfig {
   const { auth } = args;
   const pubsubUrl = pubsubUrlForClientConfig(args.hasPublisher);
+  const usageLimits =
+    args.usageLimitsJson !== undefined && args.usageLimitsJson.trim() !== ''
+      ? parseUsageLimitsConfig(args.usageLimitsJson)
+      : undefined;
   return {
     google: auth.signInMethods.includes('google'),
     apple: auth.signInMethods.includes('apple'),
@@ -176,7 +184,10 @@ function buildDesiredClientConfig(args: {
     googleWebClientId: null,
     pubsubUrl,
     kind: 'complete',
-    permissionPolicy: permissionPolicyForAdmins(args.adminAccountIds),
+    permissionPolicy: permissionPolicyForAdmins(
+      args.adminAccountIds,
+      usageLimits
+    ),
     billingGracePeriodMs: DEFAULT_BILLING_GRACE_PERIOD_MS,
     featureFlags: args.featureFlags,
   };
@@ -399,6 +410,9 @@ function resolveDesiredClientConfig(
     auth: modules.auth,
     billingConfigured: env.billing !== null,
     adminAccountIds: env.adminAccountIds ?? [],
+    ...(env.usageLimitsJson === undefined
+      ? {}
+      : { usageLimitsJson: env.usageLimitsJson }),
     featureFlags: env.featureFlags ?? {},
     hasPublisher: env.events !== null,
   });

@@ -1,3 +1,7 @@
+export function sqlWindowStartIso(startMs: number): string {
+  return new Date(startMs).toISOString().replace('T', ' ');
+}
+
 export function ledgerTimeMs(value: unknown): number {
   if (value instanceof Date) return value.getTime();
   if (typeof value === 'number') return value;

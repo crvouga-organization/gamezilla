@@ -1,5 +1,6 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { PlusMembershipOffer } from '@pkgs/billing-root-shared-ts/offer';
+import { currencyForLocale } from '@pkgs/billing-root-shared-ts/regional-pricing';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
@@ -10,7 +11,7 @@ import { Related, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 
 import { BillingBenefits, BillingPricing } from './billing-offer-sections';
 import type { BillingActions } from './billing-plan-actions';
@@ -49,6 +50,10 @@ export type BillingScreenViewProps = {
   readonly onRefresh?: ScreenRefreshHandler | undefined;
   /** Store-localized display prices keyed by offer priceKey on native platforms. */
   readonly storePrices?: Readonly<Record<string, string>> | undefined;
+  /** True when native store prices failed to load. */
+  readonly storePricesError?: boolean | undefined;
+  /** Retry loading native store prices. */
+  readonly onRetryStorePrices?: (() => void) | undefined;
 };
 
 const HELD_PLAN: ReadonlySet<MembershipState> = new Set<MembershipState>([
@@ -60,32 +65,59 @@ const HELD_PLAN: ReadonlySet<MembershipState> = new Set<MembershipState>([
 
 type BillingOffer = {
   readonly prices: () => readonly PriceSummary[];
+  readonly selectedPriceKey: () => string;
+  readonly selectPrice: (priceKey: string) => void;
+  readonly selectedCurrency: () => string | undefined;
   readonly trialDays: () => number;
   readonly creditAmount: () => string | null;
   readonly subscribePrice: () => OfferedPrice | null;
 };
 
 function useBillingOffer(props: BillingScreenViewProps): BillingOffer {
-  const prices = createMemo(() => summarizeOffer(props.offer));
+  const [chosenKey, setChosenKey] = createSignal(props.offer.defaultPriceKey);
+  const selectedPriceKey = (): string => {
+    const key = chosenKey();
+    return Object.hasOwn(props.offer.prices, key)
+      ? key
+      : props.offer.defaultPriceKey;
+  };
+  const preferredCurrency = (): string | undefined =>
+    props.storePrices !== undefined
+      ? undefined
+      : currencyForLocale(props.locale, props.offer);
+  const prices = createMemo(() =>
+    summarizeOffer(props.offer, preferredCurrency())
+  );
   const defaultPrice = () => props.offer.prices[props.offer.defaultPriceKey];
+  const selectedSpec = () =>
+    props.offer.prices[selectedPriceKey()] ?? defaultPrice();
   return {
     prices,
-    trialDays: () => defaultPrice()?.trialPeriodDays ?? 0,
+    selectedPriceKey,
+    selectPrice: setChosenKey,
+    selectedCurrency: () =>
+      props.storePrices !== undefined
+        ? undefined
+        : (prices().find((price) => price.key === selectedPriceKey())
+            ?.currency ?? preferredCurrency()),
+    trialDays: () => selectedSpec()?.trialPeriodDays ?? 0,
     creditAmount: () =>
       props.view.creditCents <= 0
         ? null
         : formatMinorUnits(
             props.view.creditCents,
-            defaultPrice()?.currency ?? 'usd',
+            props.view.currency ?? defaultPrice()?.currency ?? 'usd',
             props.locale
           ),
     subscribePrice: () =>
-      offeredPrice(
-        prices(),
-        props.offer.defaultPriceKey,
-        props.locale,
-        props.storePrices
-      ),
+      props.storePricesError === true
+        ? null
+        : offeredPrice(
+            prices(),
+            selectedPriceKey(),
+            props.locale,
+            props.storePrices
+          ),
   };
 }
 
@@ -104,6 +136,9 @@ function BillingPlan(props: {
   readonly billing: BillingScreenViewProps;
   readonly offer: BillingOffer;
 }): JSX.Element {
+  const member = (): boolean => HELD_PLAN.has(props.billing.view.state);
+  const canChoosePlan = (): boolean =>
+    !member() && props.billing.view.primary === 'subscribe';
   return (
     <Section purpose="document">
       <BillingPlanCard
@@ -113,15 +148,24 @@ function BillingPlan(props: {
         actions={props.billing.actions}
         creditAmount={props.offer.creditAmount()}
         price={props.offer.subscribePrice()}
+        selectedPriceKey={props.offer.selectedPriceKey()}
+        selectedCurrency={props.offer.selectedCurrency()}
+        storePricesError={props.billing.storePricesError}
       />
       <Show when={props.billing.view.showPricing}>
         <BillingPricing
           prices={props.offer.prices()}
           locale={props.billing.locale}
           currentPriceKey={props.billing.view.priceKey}
+          selectedPriceKey={
+            canChoosePlan() ? props.offer.selectedPriceKey() : undefined
+          }
+          onSelectPrice={canChoosePlan() ? props.offer.selectPrice : undefined}
           trialDays={props.offer.trialDays()}
-          member={HELD_PLAN.has(props.billing.view.state)}
+          member={member()}
           storePrices={props.billing.storePrices}
+          storePricesError={props.billing.storePricesError}
+          onRetryStorePrices={props.billing.onRetryStorePrices}
         />
       </Show>
       <BillingManagement
@@ -194,6 +238,8 @@ export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
         formatDate={props.formatDate}
         actions={props.actions}
         storePrices={props.storePrices}
+        storePricesError={props.storePricesError}
+        onRetryStorePrices={props.onRetryStorePrices}
         cancellationFeedback={props.cancellationFeedback}
       />
       {props.welcome}
