@@ -4,6 +4,11 @@ import type {
   RoomGrantsCtx,
   SessionAdmissionCtx,
 } from '@libs/sub-shared-ts/server';
+import {
+  getLockedPopulationOwnership,
+  shareLockedPopulationOwnership,
+  takeLinkedPopulationOwnershipLock,
+} from '@pkgs/auth-root-shared-ts/population-ownership-prefetch';
 import type {
   SqlClient,
   SqlTx,
@@ -39,6 +44,28 @@ const prefetchedOwnershipCaches = new WeakMap<
   RequestReadScope,
   PrefetchedOwnershipEntry
 >();
+
+function nullableString(value: unknown): string | null {
+  return typeof value === 'string' ? value : null;
+}
+
+function nullableTimestamp(value: unknown): string | null {
+  if (typeof value === 'string') return value;
+  if (value instanceof Date) return value.toISOString();
+  return null;
+}
+
+function ownershipRowOf(
+  row: Record<string, unknown> | undefined
+): OwnershipRow | null {
+  if (row === undefined || typeof row['id'] !== 'string') return null;
+  return {
+    id: row['id'],
+    device_id: nullableString(row['device_id']),
+    worker_id: nullableString(row['worker_id']),
+    lease_until: nullableTimestamp(row['lease_until']),
+  };
+}
 
 export function prefetchLinkedPopulationOwnership(
   tx: Pick<SqlClient, 'query'>,
@@ -94,6 +121,24 @@ async function readPrefetchedOwnership(
   return match ?? null;
 }
 
+function ownershipRows(
+  db: SqlTx,
+  accountId: string
+): Promise<readonly OwnershipRow[]> {
+  return db.query(
+    sql<OwnershipRow>`SELECT id, device_id, worker_id, lease_until FROM population_users WHERE account_id = ${accountId} AND deleted_at IS NULL`
+  );
+}
+
+function lockOwnershipRows(
+  db: SqlTx,
+  accountId: string
+): Promise<readonly OwnershipRow[]> {
+  return db.query(
+    sql<OwnershipRow>`UPDATE population_users SET updated_at = updated_at WHERE account_id = ${accountId} AND deleted_at IS NULL RETURNING id, device_id, worker_id, lease_until`
+  );
+}
+
 async function ownership(
   db: SqlTx,
   accountId: string | null
@@ -101,9 +146,7 @@ async function ownership(
   if (accountId === null) return null;
   const prefetched = await readPrefetchedOwnership(db, accountId);
   if (prefetched !== undefined) return prefetched;
-  const rows = await db.query(
-    sql<OwnershipRow>`SELECT id, device_id, worker_id, lease_until FROM population_users WHERE account_id = ${accountId} AND deleted_at IS NULL`
-  );
+  const rows = await ownershipRows(db, accountId);
   return rows[0] ?? null;
 }
 
@@ -119,23 +162,51 @@ function admitted(row: OwnershipRow, deviceId: string, nowMs: number): boolean {
     leaseUntilMs(row.lease_until) > nowMs
   );
 }
+
 export async function authorizeSyntheticPopulationSession(
   ctx: SessionAdmissionCtx
 ): Promise<void> {
   if (ctx.accountId === null || ctx.synthetic === false) return;
-  const row = await ownership(ctx.db, ctx.accountId);
+  const accountId = ctx.accountId;
+  const prefetchedLock = takeLinkedPopulationOwnershipLock(ctx.db);
+  let row: OwnershipRow | null;
+  if (prefetchedLock !== undefined) {
+    const rows = await shareLockedPopulationOwnership(
+      ctx.db,
+      accountId,
+      () => prefetchedLock
+    );
+    row = ownershipRowOf(rows[0]);
+  } else {
+    const locked = getLockedPopulationOwnership(ctx.db, accountId);
+    if (locked !== undefined) {
+      row = ownershipRowOf((await locked)[0]);
+    } else {
+      const prefetchedRead = await readPrefetchedOwnership(ctx.db, accountId);
+      row =
+        prefetchedRead !== undefined
+          ? prefetchedRead
+          : ownershipRowOf((await ownershipRows(ctx.db, accountId))[0]);
+    }
+  }
   if (row !== null && !admitted(row, ctx.deviceId, ctx.nowMs))
     throw new UnauthorizedError('Session ownership expired');
 }
+
 export async function authorizeSyntheticPopulationMutation(
   ctx: MutationAuthorizeCtx
 ): Promise<void> {
   const accountId = sessionAccountId(ctx.env);
   if (accountId === null || ctx.env.synthetic === false) return;
-  const rows = await ctx.tx.query(
-    sql<OwnershipRow>`UPDATE population_users SET updated_at = updated_at WHERE account_id = ${accountId} AND deleted_at IS NULL RETURNING id, device_id, worker_id, lease_until`
+  const prefetched = takeLinkedPopulationOwnershipLock(ctx.tx);
+  const rows = await shareLockedPopulationOwnership(
+    ctx.tx,
+    accountId,
+    prefetched !== undefined
+      ? () => prefetched
+      : () => lockOwnershipRows(ctx.tx, accountId)
   );
-  const row = rows[0] ?? null;
+  const row = ownershipRowOf(rows[0]);
   if (
     row !== null &&
     !admitted(row, ctx.env.deviceId, ctx.serverNow().getTime())

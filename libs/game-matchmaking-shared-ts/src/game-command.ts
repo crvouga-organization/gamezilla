@@ -1,15 +1,23 @@
 import { requireInMutationSnapshot } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
 import type { AppGrantKey } from '@libs/permissions-shared-ts/permission-catalog';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { readSpaceMembership } from '@libs/spaces-shared-ts/stored-space-presence';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type {
+  MutationCtx,
+  MutationDb,
+  MutationReadAheadAuth,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import {
   requireTurnGames,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import * as z from 'zod';
-import { MultiplayerGameRepository } from './game-repository';
+import {
+  MultiplayerGameRepository,
+  readMultiplayerCommandReceipt,
+} from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { runLiveMatchCommand } from './live-match-command';
 import { isMatchIntentKind, type MatchDecision } from './match-intent';
@@ -21,10 +29,26 @@ import {
 import { multiplayerPeople } from './multiplayer-roster';
 import { readMultiplayerSetups } from './multiplayer-setup';
 import {
+  readParticipantGameRow,
   requireMultiplayerParticipant,
   requireMultiplayerParticipantGame,
 } from './multiplayer-space-access';
 import { prefetchMultiplayerTopics } from './multiplayer-topics';
+
+export function readGameCommandAhead(
+  tx: MutationDb,
+  args: Pick<GameCommandArgs, 'spaceId' | 'gameId' | 'requestId'>,
+  auth: MutationReadAheadAuth | undefined
+): void {
+  void readParticipantGameRow(tx, args.spaceId, args.gameId);
+  if (auth === undefined) return;
+  void readSpaceMembership(tx, args.spaceId, {
+    memberId: auth.actorId,
+    accountId: auth.accountId,
+    deviceId: auth.deviceId,
+  });
+  void readMultiplayerCommandReceipt(tx, auth.actorId, args.requestId);
+}
 
 export const gameCommandArgs = z.object({
   spaceId: z.string().min(1),
@@ -134,6 +158,36 @@ async function decideCommand(
   );
 }
 
+type DeviceControlCheck = Promise<
+  { readonly ok: true } | { readonly ok: false; readonly error: unknown }
+>;
+
+function startDeviceControlCheck(
+  ctx: MutationCtx,
+  args: GameCommandInput,
+  receiptP: Promise<unknown>
+): DeviceControlCheck | undefined {
+  if (args.kind === 'settle') return undefined;
+  return receiptP.then(
+    (receipt) =>
+      receipt !== undefined
+        ? { ok: true as const }
+        : requireMultiplayerDeviceControl(ctx, args).then(
+            () => ({ ok: true as const }),
+            (error: unknown) => ({ ok: false as const, error })
+          ),
+    () => ({ ok: true as const })
+  );
+}
+
+async function assertDeviceControl(
+  check: DeviceControlCheck | undefined
+): Promise<void> {
+  if (check === undefined) return;
+  const result = await check;
+  if (!result.ok) throw result.error;
+}
+
 export async function runGameCommand(
   ctx: MutationCtx,
   args: GameCommandInput,
@@ -148,13 +202,15 @@ export async function runGameCommand(
   }
   const nowMs = serverNow().getTime();
   const repository = new MultiplayerGameRepository(ctx.tx);
+  const receiptP = repository.readReceipt(ctx.env.actorId, args.requestId);
+  const deviceControlP = startDeviceControlCheck(ctx, args, receiptP);
   const [{ permissions, game: stored }, receipt] = await Promise.all([
     requireMultiplayerParticipantGame(ctx, args),
-    repository.readReceipt(ctx.env.actorId, args.requestId),
+    receiptP,
   ]);
   requireInMutationSnapshot(permissions, permission);
   if (repository.checkReceipt(receipt, args.gameId, args.kind)) return;
-  if (args.kind !== 'settle') await requireMultiplayerDeviceControl(ctx, args);
+  await assertDeviceControl(deviceControlP);
   if (args.kind === 'settle' && stored.outcome !== 'ongoing') return;
   requireGameNotPaused(stored);
   const rules = requireTurnGames(ctx.env);
@@ -163,14 +219,15 @@ export async function runGameCommand(
     rules,
     decide,
   });
+  const turnTime =
+    args.kind === 'move' && rules.turnsForPosition(stored.fen)
+      ? encodeTurnTime(stored, decided)
+      : undefined;
   await Promise.all([
     repository.save(stored, decided, nowMs, {
       server: true,
       publish: ctx.env,
-      turnTime:
-        args.kind === 'move' && rules.turnsForPosition(stored.fen)
-          ? encodeTurnTime(stored, decided)
-          : undefined,
+      turnTime,
     }),
     repository.remember(
       ctx.env.actorId,
