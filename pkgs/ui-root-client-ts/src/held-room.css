@@ -132,6 +132,7 @@
   }
 }
 
-.box.flex-row > .box.flex-1:has(> .btn) {
+.box.flex-row > .box.flex-1:has(> .btn):has(+ .box.flex-1 > .btn),
+.box.flex-row > .box.flex-1:has(> .btn) + .box.flex-1:has(> .btn) {
   min-inline-size: fit-content;
 }
