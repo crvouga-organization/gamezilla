@@ -258,7 +258,6 @@
 }
 .commands[inert] {
   pointer-events: none;
-  visibility: hidden;
 }
 
 .companion {

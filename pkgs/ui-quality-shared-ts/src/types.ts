@@ -62,6 +62,7 @@ export type BrokenSvgSample = {
 export type RuntimeSignals = {
   readonly pageErrors: readonly string[];
   readonly consoleErrors: readonly string[];
+  readonly consoleWarnings: readonly string[];
   readonly failedRequests: readonly {
     readonly url: string;
     readonly status: number;
