@@ -170,7 +170,17 @@ export class SessionRuntime {
     });
   }
   private observeUiAction(action: UiAction): void {
-    this.actions = [...this.actions.slice(-(ACTION_HISTORY_LIMIT - 1)), action];
+    const next = this.actions.slice();
+    const pendingIndex =
+      action.outcome === 'started'
+        ? -1
+        : next.findLastIndex(
+            (entry) =>
+              entry.action === action.action && entry.outcome === 'started'
+          );
+    if (pendingIndex >= 0) next[pendingIndex] = action;
+    else next.push(action);
+    this.actions = next.slice(-ACTION_HISTORY_LIMIT);
     const startedAt = this.uiStarted.get(action.action);
     if (action.outcome === 'started')
       this.uiStarted.set(action.action, action.atMs);
