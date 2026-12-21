@@ -17,7 +17,7 @@ import type { AppPermission } from '@libs/permissions-shared-ts/permission-catal
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSyncedProfiles } from '@libs/profile-client-ts/use-synced-profiles';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
-import { useShownInMode } from '@libs/spaces-client-ts/use-mode-visit';
+import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
 import { useSpaceDecision } from '@libs/spaces-client-ts/use-space-decision';
 import { useSpacePeople } from '@libs/spaces-client-ts/use-space-people';
 import {
@@ -105,14 +105,22 @@ export function followsSessionResult(
 function useShownGameSessions(
   visible: Accessor<GameSessions>,
   myId: Accessor<string>
-): Accessor<GameSessions> {
-  const current = useShownInMode(
-    () => visible().current,
-    (game) => game.id,
-    gameSessionTerminal,
-    (game) => followsSessionResult(game, myId())
-  );
-  return createMemo(() => ({ ...visible(), current: current() }));
+): {
+  readonly shown: Accessor<GameSessions>;
+  readonly dismiss: (id: string) => void;
+} {
+  const visit = useModeVisit();
+  const current = createMemo(() => {
+    const value = visible().current;
+    if (value === null) return null;
+    const finished = gameSessionTerminal(value);
+    if (finished && followsSessionResult(value, myId())) return value;
+    return visit.shows(value.id, finished) ? value : null;
+  });
+  return {
+    shown: createMemo(() => ({ ...visible(), current: current() })),
+    dismiss: visit.dismiss,
+  };
 }
 
 function useGameSessionSelection(
@@ -122,13 +130,10 @@ function useGameSessionSelection(
 ) {
   const roomGames = useSpaceRoomSelector(GameSessionsAttr.from);
   const visible = useVisibleGameSessions(roomGames);
-  const games = useSelectedGameSessions(
-    useShownGameSessions(visible, myId),
-    gameId,
-    mode
-  );
+  const { shown, dismiss } = useShownGameSessions(visible, myId);
+  const games = useSelectedGameSessions(shown, gameId, mode);
   const current = createMemo(() => games().current);
-  return { roomGames, visible, games, current };
+  return { roomGames, visible, games, current, dismiss };
 }
 
 function useCanSubmit(
@@ -356,11 +361,8 @@ export function useGameSessionScreen(
 ) {
   const myId = useMyId();
   const scope = useGameSessionScope();
-  const { roomGames, visible, games, current } = useGameSessionSelection(
-    gameId,
-    mode,
-    myId
-  );
+  const { roomGames, visible, games, current, dismiss } =
+    useGameSessionSelection(gameId, mode, myId);
   const presence = useGameSessionPresence(current);
   const { away, connected } = presence;
   const permissions = useGameSessionPermissions(scope, current, myId);
@@ -380,6 +382,7 @@ export function useGameSessionScreen(
     games,
     visible,
     current,
+    dismiss,
     ...useGameSessionOverview({ gameId, current, games, myId, away }),
     ...presence,
     canSubmit,

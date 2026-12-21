@@ -140,6 +140,9 @@ const isBot = (seat: FrameSetupSeat): boolean => seat.holder.kind === 'bot';
 export function BotTable(props: { readonly session: Props }): JSX.Element {
   const bots = () => props.session.setup.seats.filter(isBot);
   const people = () => props.session.setup.seats.filter((seat) => !isBot(seat));
+  const soloYou = () => people().length === 1 && people()[0]?.own === true;
+  const showPeople = () =>
+    people().length > 0 && !(props.session.phase === 'none' && soloYou());
   return (
     <Section purpose="chapter" testId="play-bots-setup-seats">
       <For keyed={false} each={bots()}>
@@ -151,14 +154,11 @@ export function BotTable(props: { readonly session: Props }): JSX.Element {
           />
         )}
       </For>
-      <Show when={people().length > 0}>
+      <Show when={showPeople()}>
         <Collection
           scope="topic"
           title={
-            <Show
-              when={people().length === 1 && people()[0]?.own === true}
-              fallback={<Trans>Players</Trans>}
-            >
+            <Show when={soloYou()} fallback={<Trans>Players</Trans>}>
               <Trans>You</Trans>
             </Show>
           }
