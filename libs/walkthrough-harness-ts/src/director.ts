@@ -18,7 +18,11 @@ export type Stack = {
   billing: string;
   idp: { google: string; apple: string };
 };
-export type Plan = { spec: Scenario; perform: (d: Director) => Promise<void> };
+export type Plan = {
+  spec: Scenario;
+  perform: (d: Director) => Promise<void>;
+  readonly env?: Readonly<Record<string, string>>;
+};
 
 export async function barrier<T>(tasks: Promise<T>[]) {
   const results = await Promise.allSettled(tasks);

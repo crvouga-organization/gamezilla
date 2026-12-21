@@ -53,7 +53,7 @@ export default {
     const result = serveAsset(request, env.ASSETS, (fallbackRequest) =>
       serveRetainedFallback(fallbackRequest, env)
     );
-    if (env.ADSENSE_H5_ENABLED !== 'true' || !webSeller(env.ADSENSE_CLIENT_ID))
+    if (!isAdsenseH5Enabled(env) || !webSeller(env.ADSENSE_CLIENT_ID))
       return result;
     return result.then((response) => {
       const policy = response.headers.get('content-security-policy');
@@ -79,6 +79,13 @@ export default {
   },
   scheduled: api.scheduled,
 } satisfies ExportedHandler<AppWorkerEnv>;
+
+function isAdsenseH5Enabled(env: AppWorkerEnv): boolean {
+  if (env.ADSENSE_H5_ENABLED !== undefined) {
+    return env.ADSENSE_H5_ENABLED === 'true';
+  }
+  return env.ADS_ENABLED === 'true';
+}
 
 async function serveRetainedFallback(
   request: Request,

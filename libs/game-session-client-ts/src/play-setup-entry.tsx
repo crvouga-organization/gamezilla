@@ -136,18 +136,15 @@ function FriendEntryRules(props: {
       ? { ...options, clock: null }
       : null;
   };
-  const promoted = () =>
-    props.session.quickStart ? primaryRuleOption(entryRules()) : null;
+  const promoted = () => primaryRuleOption(entryRules());
   return (
     <Show when={props.session.canCreate ? entryRules() : null}>
       {(options) => (
         <>
-          <Show when={props.session.quickStart}>
-            <FramePrimaryOption
-              options={options()}
-              onChoose={props.session.onChoose}
-            />
-          </Show>
+          <FramePrimaryOption
+            options={options()}
+            onChoose={props.session.onChoose}
+          />
           <FrameAgreedSections
             options={options()}
             excludeOptionId={promoted()?.id}

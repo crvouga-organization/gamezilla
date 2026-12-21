@@ -1,4 +1,5 @@
 import { resolveSessionReplayAuth } from '@libs/app-root-shared-ts/query-auth';
+import { prefetchSignedInAccountSubscriptions } from '@libs/auth-server-ts/prefetch-account-subscriptions';
 import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
 import {
   readAccessConfig,
@@ -9,10 +10,15 @@ import {
   rememberPrefetchedAccountPrivacy,
   takeLinkedAccountPrivacyRead,
 } from '@pkgs/auth-root-shared-ts/linked-account-privacy-prefetch';
-import { takeLinkedSubscriptionRead } from '@pkgs/auth-root-shared-ts/linked-subscription-prefetch';
+import {
+  skipLinkedSubscriptionPrefetch,
+  takeLinkedSubscriptionRead,
+} from '@pkgs/auth-root-shared-ts/linked-subscription-prefetch';
 import {
   enableLinkedPopulationOwnershipPrefetch,
   rememberPrefetchedPopulationOwnership,
+  shareLockedPopulationOwnership,
+  skipLinkedPopulationOwnershipPrefetch,
   takeLinkedPopulationOwnershipLock,
 } from '@pkgs/auth-root-shared-ts/population-ownership-prefetch';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -26,7 +32,21 @@ export type ResolveSaveAuthOptions = {
   readonly prefetchAccountPrivacy?: boolean;
   readonly prefetchPopulationOwnership?: boolean;
   readonly authHintCache?: SaveAuthHintCache;
+  readonly mutationNames?: readonly string[];
 };
+
+const NO_ACCESS_CONFIG_MUTATIONS: ReadonlySet<string> = new Set([
+  'acknowledgeWriteRejection',
+  'applyEnsuredUsername',
+  'closeEndedOpenSessions',
+  'closeStoppedOpenSessions',
+  'completeGameLesson',
+  'ensureDevice',
+  'ensureProfile',
+  'markSpaceJoinAnnounced',
+  'noteGameSessionSeats',
+  'resetGameLessonProgress',
+]);
 
 const AUTH_HINT_TTL_MS = 5 * 60_000;
 const AUTH_HINT_MAX = 256;
@@ -114,6 +134,32 @@ function hasBearerToken(request: Request): boolean {
   return bearerTokenOf(request) !== null;
 }
 
+function batchNeedsAccessConfig(
+  mutationNames: readonly string[] | undefined
+): boolean {
+  if (mutationNames === undefined || mutationNames.length === 0) return true;
+  return mutationNames.some((name) => !NO_ACCESS_CONFIG_MUTATIONS.has(name));
+}
+
+type DirectPrefetch<T = readonly Record<string, unknown>[]> = {
+  readonly id: string;
+  readonly read: Promise<T>;
+};
+
+function startHintedAccountPrivacyPrefetch(
+  db: SqlClient,
+  actorId: string
+): DirectPrefetch {
+  const read = db.query(sql<Record<string, unknown>>`
+    SELECT deletion_at
+    FROM profile_account_privacy
+    WHERE owner_id = ${actorId}
+    LIMIT 1
+  `);
+  void read.catch(() => undefined);
+  return { id: actorId, read };
+}
+
 function startGuestAccountPrivacyPrefetch(
   db: SqlClient,
   request: Request
@@ -135,36 +181,141 @@ function startGuestAccountPrivacyPrefetch(
 function prepareAccountPrivacyPrefetch(
   request: Request,
   db: SqlClient | undefined,
-  options: ResolveSaveAuthOptions | undefined
-): Promise<readonly Record<string, unknown>[]> | undefined {
+  options: ResolveSaveAuthOptions | undefined,
+  authHint: SyncAppAuth | undefined
+): {
+  readonly hinted?: DirectPrefetch;
+  readonly guest?: Promise<readonly Record<string, unknown>[]>;
+} {
   if (
     options?.prefetchAccountPrivacy !== true ||
     db === undefined ||
     !isMutationsSaveRequest(request)
   ) {
-    return undefined;
+    return {};
+  }
+  if (authHint !== undefined) {
+    return { hinted: startHintedAccountPrivacyPrefetch(db, authHint.actorId) };
   }
   if (hasBearerToken(request)) {
     enableLinkedAccountPrivacyPrefetch(db);
+    return {};
+  }
+  const guest = startGuestAccountPrivacyPrefetch(db, request);
+  return guest === undefined ? {} : { guest };
+}
+
+function prepareSubscriptionPrefetch(
+  request: Request,
+  db: SqlClient | undefined,
+  needsConfig: boolean,
+  authHint: SyncAppAuth | undefined
+): DirectPrefetch | undefined {
+  if (
+    db === undefined ||
+    !isMutationsSaveRequest(request) ||
+    !hasBearerToken(request)
+  ) {
     return undefined;
   }
-  return startGuestAccountPrivacyPrefetch(db, request);
+  if (!needsConfig) {
+    skipLinkedSubscriptionPrefetch(db);
+    return undefined;
+  }
+  if (authHint !== undefined) {
+    const prefetched = prefetchSignedInAccountSubscriptions(db, authHint);
+    if (prefetched !== undefined) {
+      skipLinkedSubscriptionPrefetch(db);
+      return prefetched;
+    }
+  }
+  return undefined;
 }
 
 function preparePopulationOwnershipPrefetch(
   request: Request,
   db: SqlClient | undefined,
-  options: ResolveSaveAuthOptions | undefined
-): void {
+  options: ResolveSaveAuthOptions | undefined,
+  authHint: SyncAppAuth | undefined
+): DirectPrefetch | undefined {
   if (
     options?.prefetchPopulationOwnership !== true ||
     db === undefined ||
     !isMutationsSaveRequest(request) ||
     !hasBearerToken(request)
   ) {
-    return;
+    return undefined;
+  }
+  if (authHint !== undefined && authHint.synthetic === false) {
+    skipLinkedPopulationOwnershipPrefetch(db);
+    return undefined;
+  }
+  if (
+    authHint !== undefined &&
+    authHint.synthetic === true &&
+    authHint.accountId !== null
+  ) {
+    skipLinkedPopulationOwnershipPrefetch(db);
+    const read = db.query(sql<Record<string, unknown>>`
+      UPDATE population_users
+      SET updated_at = updated_at
+      WHERE account_id = ${authHint.accountId}
+        AND deleted_at IS NULL
+      RETURNING id, device_id, worker_id, lease_until
+    `);
+    void read.catch(() => undefined);
+    void shareLockedPopulationOwnership(db, authHint.accountId, () => read);
+    return { id: authHint.accountId, read };
   }
   enableLinkedPopulationOwnershipPrefetch(db);
+  return undefined;
+}
+
+function matchingPrefetch(
+  prefetch: DirectPrefetch | undefined,
+  actualId: string | null
+): Promise<readonly Record<string, unknown>[]> | undefined {
+  return prefetch !== undefined && prefetch.id === actualId
+    ? prefetch.read
+    : undefined;
+}
+
+type SaveAuthPrefetches = {
+  readonly privacy: ReturnType<typeof prepareAccountPrivacyPrefetch>;
+  readonly hintedSubscriptions: DirectPrefetch | undefined;
+  readonly hintedPopulationLock: DirectPrefetch | undefined;
+};
+
+function rememberResolvedPrefetches(
+  db: SqlClient | undefined,
+  auth: SyncAppAuth | AuthErrorBody,
+  prefetches: SaveAuthPrefetches
+): void {
+  if (db === undefined) return;
+  const linkedPrivacy = takeLinkedAccountPrivacyRead(db);
+  const unclaimedPopulationLock = takeLinkedPopulationOwnershipLock(db);
+  const linkedSubscriptions = takeLinkedSubscriptionRead(db);
+  if (isAuthErrorBody(auth)) return;
+  const subscriptions =
+    matchingPrefetch(prefetches.hintedSubscriptions, auth.accountId) ??
+    linkedSubscriptions;
+  if (subscriptions !== undefined) {
+    rememberSignedInAccountSubscriptions(db, auth, subscriptions);
+  }
+  const matchedPrivacy = matchingPrefetch(
+    prefetches.privacy.hinted,
+    auth.actorId
+  );
+  rememberPrefetchedAccountPrivacy(db, auth, {
+    linked: matchedPrivacy ?? linkedPrivacy,
+    guest: matchedPrivacy ?? prefetches.privacy.guest,
+  });
+  rememberPrefetchedPopulationOwnership(
+    db,
+    auth,
+    matchingPrefetch(prefetches.hintedPopulationLock, auth.accountId) ??
+      unclaimedPopulationLock
+  );
 }
 
 export async function resolveSaveAuth(
@@ -172,26 +323,30 @@ export async function resolveSaveAuth(
   db?: SqlClient,
   options?: ResolveSaveAuthOptions
 ): Promise<SyncAppAuth | AuthErrorBody> {
-  const config = db === undefined ? undefined : readAccessConfig(db);
-  const guestPrivacy = prepareAccountPrivacyPrefetch(request, db, options);
-  preparePopulationOwnershipPrefetch(request, db, options);
+  const authHint = options?.authHintCache?.read(request);
+  const needsConfig =
+    !isMutationsSaveRequest(request) ||
+    batchNeedsAccessConfig(options?.mutationNames);
+  const config =
+    db === undefined || !needsConfig ? undefined : readAccessConfig(db);
+  const prefetches: SaveAuthPrefetches = {
+    privacy: prepareAccountPrivacyPrefetch(request, db, options, authHint),
+    hintedSubscriptions: prepareSubscriptionPrefetch(
+      request,
+      db,
+      needsConfig,
+      authHint
+    ),
+    hintedPopulationLock: preparePopulationOwnershipPrefetch(
+      request,
+      db,
+      options,
+      authHint
+    ),
+  };
   const auth = await resolveSessionReplayAuth(request, db);
   if (config !== undefined) await config;
-  const linkedPrivacy =
-    db === undefined ? undefined : takeLinkedAccountPrivacyRead(db);
-  const unclaimedPopulationLock =
-    db === undefined ? undefined : takeLinkedPopulationOwnershipLock(db);
-  if (db !== undefined && !isAuthErrorBody(auth)) {
-    const subscriptions = takeLinkedSubscriptionRead(db);
-    if (subscriptions !== undefined) {
-      rememberSignedInAccountSubscriptions(db, auth, subscriptions);
-    }
-    rememberPrefetchedAccountPrivacy(db, auth, {
-      linked: linkedPrivacy,
-      guest: guestPrivacy,
-    });
-    rememberPrefetchedPopulationOwnership(db, auth, unclaimedPopulationLock);
-  }
+  rememberResolvedPrefetches(db, auth, prefetches);
   options?.authHintCache?.remember(request, auth);
   return auth;
 }

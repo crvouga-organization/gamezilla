@@ -93,7 +93,10 @@ export function paddlePriceBody(
       trial_period:
         trialDays > 0 ? { interval: 'day', frequency: trialDays } : null,
       unit_price_overrides: overrides,
-      custom_data: { [PADDLE_CUSTOM_DATA.catalogPriceId]: spec.catalogPriceId },
+      custom_data: {
+        [PADDLE_CUSTOM_DATA.catalogPriceId]: spec.catalogPriceId,
+        [PADDLE_CUSTOM_DATA.priceVersion]: spec.version ?? '1',
+      },
     },
     unpriced,
   };
@@ -193,6 +196,15 @@ function catalogPrice(
   return live;
 }
 
+function requiresPriceReplacement(live: PaddlePrice, body: PriceBody): boolean {
+  const current = livePriceBody(live);
+  return (
+    !sameJson(current.billing_cycle, body.billing_cycle) ||
+    !sameJson(current.unit_price, body.unit_price) ||
+    !sameJson(current.unit_price_overrides, body.unit_price_overrides)
+  );
+}
+
 async function reconcilePrice(args: {
   readonly api: PaddleApi;
   readonly productId: string;
@@ -203,16 +215,15 @@ async function reconcilePrice(args: {
   const { api, body, log } = args;
   const catalogPriceId = body.custom_data[PADDLE_CUSTOM_DATA.catalogPriceId];
   const live = catalogPrice(args.live, args.productId, catalogPriceId);
-  const cycleChanged =
-    live !== undefined &&
-    !sameJson(livePriceBody(live).billing_cycle, body.billing_cycle);
-  if (live !== undefined && cycleChanged) {
+  const needsReplace =
+    live !== undefined && requiresPriceReplacement(live, body);
+  if (live !== undefined && needsReplace) {
     await api.send('PATCH', `/prices/${live.id}`, {
       status: 'archived',
     });
-    log.info(`[${TAG}] archived price ${live.id} (billing cycle changed)`);
+    log.info(`[${TAG}] archived price ${live.id} (price terms changed)`);
   }
-  if (live === undefined || cycleChanged) {
+  if (live === undefined || needsReplace) {
     const created = await api.data('POST', '/prices', isPaddlePrice, {
       ...body,
       product_id: args.productId,

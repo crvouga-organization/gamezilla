@@ -1,4 +1,5 @@
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import type {
   MutationDb,
   MutationEnv,
@@ -61,20 +62,55 @@ function hasChargeInLedger(
   );
 }
 
+function prefixUpperBound(prefix: string): string {
+  const last = prefix.charCodeAt(prefix.length - 1);
+  return prefix.slice(0, -1) + String.fromCharCode(last + 1);
+}
+
+async function hasStoredKeyPrefixCharge(
+  tx: MutationDb,
+  args: {
+    readonly ownerId: string;
+    readonly quota: AppQuota;
+    readonly keyPrefix: string;
+  }
+): Promise<boolean> {
+  if (args.keyPrefix.length === 0) return false;
+  const rows = await tx.query(sql<{ readonly idempotency_key: string }>`
+    SELECT idempotency_key
+    FROM permissions_quota_ledger
+    WHERE owner_id = ${args.ownerId}
+      AND quota = ${args.quota}
+      AND idempotency_key >= ${args.keyPrefix}
+      AND idempotency_key < ${prefixUpperBound(args.keyPrefix)}
+      AND deleted_at IS NULL
+    ORDER BY id
+    LIMIT 1
+  `);
+  return rows.length > 0;
+}
+
 export async function requireChargedInMutation(
   ctx: MutationCtx,
   args: { readonly quota: AppQuota; readonly keyPrefix: string }
 ): Promise<void> {
   const nowMs = (ctx.env.serverNow ?? ctx.env.now)().getTime();
-  const { decision, ledger } = await evaluateQuotaWithLedger(ctx.tx, {
-    identity: ctx.env,
-    quota: args.quota,
-    nowMs,
-    clientAtMs: Math.min(ctx.env.now().getTime(), nowMs),
-    amount: 1,
-  });
+  const [{ decision, ledger }, chargedBefore] = await Promise.all([
+    evaluateQuotaWithLedger(ctx.tx, {
+      identity: ctx.env,
+      quota: args.quota,
+      nowMs,
+      clientAtMs: Math.min(ctx.env.now().getTime(), nowMs),
+      amount: 1,
+    }),
+    hasStoredKeyPrefixCharge(ctx.tx, {
+      ownerId: ctx.env.actorId,
+      quota: args.quota,
+      keyPrefix: args.keyPrefix,
+    }),
+  ]);
   if (decision.allowed && decision.limit === undefined) return;
-  if (hasChargeInLedger(ledger, args.keyPrefix)) return;
+  if (chargedBefore || hasChargeInLedger(ledger, args.keyPrefix)) return;
   if (!decision.allowed) {
     throw new MutationError(
       decision.reason ?? 'not_granted',

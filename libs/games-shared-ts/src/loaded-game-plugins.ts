@@ -10,6 +10,7 @@ import {
   createTurnGames,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import { assertGameCostContracts } from './game-cost-contract';
 import { assertGameNamespaceOwner } from './game-namespace-owner';
 
 function definitionOf(game: AnyGameRegistration): GameDefinition {
@@ -107,6 +108,7 @@ export function sealLoadedGameDefinitions(
 } {
   assertGameRegistry(definitions);
   assertGameDefinitions('GAME_DEFINITIONS', definitions);
+  assertGameCostContracts(definitions);
   const playable = definitions.flatMap((game) =>
     isGameRegistration(game) ? [game] : []
   );

@@ -1,5 +1,6 @@
 // @io-wall-ok timers
 import { expect, test } from 'bun:test';
+import { createFitObserver } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { createRoot, flush } from 'solid-js';
 import { createStageRoomFit } from '../src/game-board-stage/room-fit';
 import { createCompositeFit } from '../src/game-board-stage/viewport-fit';
@@ -262,5 +263,64 @@ test('a board that overflows again at full size keeps the scale that fitted', as
     expect(stage.content.style.zoom).toBe(settled);
   } finally {
     stage.close();
+  }
+});
+
+test('attribute, SVG and sr-only frame updates inside a self-fitting stage do not trigger sibling fit reads', async () => {
+  const cell = document.createElement('div');
+  const stage = document.createElement('div');
+  const box = document.createElement('div');
+  const surface = document.createElement('div');
+  const board = document.createElement('div');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const ball = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  const sr = document.createElement('p');
+  sr.className = 'sr-only';
+  board.setAttribute('data-board-fits', 'itself');
+  svg.append(ball);
+  board.append(svg, sr);
+  surface.append(board);
+  box.append(surface);
+  stage.append(box);
+  cell.append(stage);
+  document.body.append(cell);
+
+  let siblingReads = 0;
+  const siblingObserver = createFitObserver(window, () => {
+    siblingReads++;
+    return 1;
+  });
+  const dispose = createRoot((stop) => {
+    createStageRoomFit(
+      () => stage,
+      () => box,
+      () => surface
+    );
+    return stop;
+  });
+  const painted = async () => {
+    await Promise.resolve();
+    await new Promise((resolve) => window.requestAnimationFrame(resolve));
+  };
+  try {
+    flush();
+    await painted();
+    siblingReads = 0;
+
+    stage.setAttribute('data-state', 'playing');
+    stage.setAttribute('data-fen', 'pong:frame-2');
+    board.setAttribute('data-ball-x', '412');
+    ball.setAttribute('cx', '412');
+    sr.textContent = 'Ball moved';
+    await painted();
+    expect(siblingReads).toBe(0);
+
+    board.removeAttribute('data-board-fits');
+    await painted();
+    expect(siblingReads).toBeGreaterThan(0);
+  } finally {
+    dispose();
+    siblingObserver?.disconnect();
+    cell.remove();
   }
 });

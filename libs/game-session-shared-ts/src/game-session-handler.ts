@@ -51,6 +51,7 @@ import { changedGameSessions, refuseGameSession } from './game-session-result';
 import type { GameSession, GameSessions } from './game-session-state';
 import {
   GameSessionsAttr,
+  gameSessionAwaitingSetup,
   gameSessionBotPlays,
   gameSessionPersonSide,
   gameSessionTerminal,
@@ -316,6 +317,7 @@ function currentWake(
   return (
     game !== null &&
     game.status === 'active' &&
+    !gameSessionAwaitingSetup(game) &&
     game.id === wake.gameId &&
     game.moves.length === wake.ply &&
     (!game.rewound || wake.revision === game.revision) &&

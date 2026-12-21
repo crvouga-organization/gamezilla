@@ -8,6 +8,7 @@ import type {
   OfferPriceSpec,
   PlusMembershipOffer,
 } from '@pkgs/billing-root-shared-ts/offer';
+import { resolveOfferPrice } from '@pkgs/billing-root-shared-ts/regional-pricing';
 import type Stripe from 'stripe';
 import {
   liveStripeSubscription,
@@ -29,10 +30,14 @@ async function createStripeCustomer(
   return created.id;
 }
 
-function defaultOfferPrice(offer: PlusMembershipOffer): OfferPriceSpec {
-  const spec = offer.prices[offer.defaultPriceKey];
+function resolveOfferPriceSpec(
+  offer: PlusMembershipOffer,
+  priceKey: string | undefined
+): OfferPriceSpec {
+  const resolvedKey = priceKey ?? offer.defaultPriceKey;
+  const spec = offer.prices[resolvedKey];
   if (spec === undefined)
-    throw new Error(`stripe: no offer price for key ${offer.defaultPriceKey}`);
+    throw new Error(`stripe: no offer price for key ${resolvedKey}`);
   return spec;
 }
 
@@ -53,6 +58,27 @@ async function activePriceId(
   return price.id;
 }
 
+function promotionParams(
+  promotionCode: string | undefined
+): Partial<Stripe.Checkout.SessionCreateParams> {
+  const trimmed = promotionCode?.trim();
+  if (trimmed !== undefined && trimmed.length > 0) {
+    return { discounts: [{ promotion_code: trimmed }] };
+  }
+  return { allow_promotion_codes: true };
+}
+
+function taxParams(
+  spec: OfferPriceSpec
+): Partial<Stripe.Checkout.SessionCreateParams> {
+  const automaticTax =
+    spec.taxBehavior === 'exclusive' || spec.taxBehavior === 'inclusive';
+  return {
+    customer_update: { address: 'auto' },
+    ...(automaticTax ? { automatic_tax: { enabled: true } } : {}),
+  };
+}
+
 async function createSubscriptionSession(
   stripe: Stripe,
   args: {
@@ -60,7 +86,10 @@ async function createSubscriptionSession(
     readonly accountId: string;
     readonly returnUrl: string;
     readonly priceId: string;
+    readonly spec: OfferPriceSpec;
     readonly trialPeriodDays: number | undefined;
+    readonly promotionCode: string | undefined;
+    readonly currency: string | undefined;
     readonly generation: string;
   }
 ): Promise<string> {
@@ -70,6 +99,9 @@ async function createSubscriptionSession(
       mode: 'subscription',
       customer: args.customer,
       client_reference_id: args.accountId,
+      ...promotionParams(args.promotionCode),
+      ...taxParams(args.spec),
+      ...(args.currency === undefined ? {} : { currency: args.currency }),
       subscription_data: {
         metadata: { [STRIPE_ACCOUNT_METADATA_KEY]: args.accountId },
         ...(trialDays > 0 ? { trial_period_days: trialDays } : {}),
@@ -108,13 +140,22 @@ export async function startStripeCheckout(args: {
   });
   if (checkout.url !== null)
     return { kind: 'checkout', customerId: customer, url: checkout.url };
-  const spec = defaultOfferPrice(offer);
+  const spec = resolveOfferPriceSpec(offer, input.priceKey);
+  const currency =
+    input.currency === undefined
+      ? undefined
+      : resolveOfferPrice(spec, input.currency).currency;
+  const trialPeriodDays =
+    input.trialEligible === false ? undefined : spec.trialPeriodDays;
   const url = await createSubscriptionSession(stripe, {
     customer,
     accountId: input.accountId,
     returnUrl: input.returnUrl,
     priceId: await activePriceId(stripe, spec),
-    trialPeriodDays: spec.trialPeriodDays,
+    spec,
+    trialPeriodDays,
+    promotionCode: input.promotionCode,
+    currency,
     generation: checkout.generation,
   });
   return { kind: 'checkout', customerId: customer, url };

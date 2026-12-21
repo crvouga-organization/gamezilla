@@ -45,7 +45,8 @@ import { mountQueryRoutes } from './sync-app-query-routes';
 export type CreateSyncAppDeps = MutationLifecycle & {
   readonly resolveAuth: (
     request: Request,
-    sql?: SqlClient
+    sql?: SqlClient,
+    mutationNames?: readonly string[]
   ) => Promise<SyncAppAuth | AuthErrorBody>;
   readonly resolveAuthHint?: (request: Request) => SyncAppAuth | undefined;
   readonly getSql: () => SqlClient;

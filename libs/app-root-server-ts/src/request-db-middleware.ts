@@ -219,6 +219,7 @@ async function disconnectRequestSqlClient(sqlClient: SqlClient): Promise<void> {
 
 export const READINESS_PATH = '/api/health/ready';
 const QUERY_PATH = '/api/query';
+const QUERY_BATCH_DATABASE_CONNECTIONS = 3;
 const MUTATIONS_PATH = '/api/mutations';
 const BLOBS_PATH = '/api/blobs';
 const PUBSUB_PATH = '/api/pubsub';
@@ -255,30 +256,35 @@ function skipsClientConfigMaterialization(
   );
 }
 
+const SINGLE_CONNECTION_PATHS: ReadonlySet<string> = new Set([
+  READINESS_PATH,
+  MUTATIONS_PATH,
+  AUTH_SESSION_PATH,
+  IDENTITY_ANON_ENSURE_PATH,
+  BUG_REPORTER_TRUST_PATH,
+]);
+
 async function requestConnections(
   request: Request,
   clientConfigMaterialized: boolean
 ): Promise<RequestConnections | undefined> {
   const { pathname } = new URL(request.url);
-  if (pathname === READINESS_PATH) return { connections: 1 };
+  if (SINGLE_CONNECTION_PATHS.has(pathname)) {
+    return { connections: 1 };
+  }
   if (pathname === PUBSUB_PATH) {
     return clientConfigMaterialized
       ? { connections: 2, expectedReads: 1 }
       : { connections: 1 };
-  }
-  if (
-    pathname === AUTH_SESSION_PATH ||
-    pathname === IDENTITY_ANON_ENSURE_PATH ||
-    pathname === BUG_REPORTER_TRUST_PATH
-  ) {
-    return { connections: 1 };
   }
   if (pathname === IDENTITY_REFRESH_PATH) {
     return { connections: 2, expectedReads: 1 };
   }
   if (pathname !== QUERY_PATH) return undefined;
   const expectedReads = await queryBatchSize(request);
-  return expectedReads === undefined ? undefined : { expectedReads };
+  return expectedReads === undefined
+    ? { connections: QUERY_BATCH_DATABASE_CONNECTIONS }
+    : { connections: QUERY_BATCH_DATABASE_CONNECTIONS, expectedReads };
 }
 
 type WaitUntil = (work: Promise<unknown>) => void;

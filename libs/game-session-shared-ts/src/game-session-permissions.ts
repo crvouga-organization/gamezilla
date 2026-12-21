@@ -35,6 +35,7 @@ const GAME_SESSION_OPERATION_PERMISSION: Record<
   release: PERMISSION.gameSessionJoin,
   ready: PERMISSION.gameSessionJoin,
   unready: PERMISSION.gameSessionJoin,
+  setup: PERMISSION.gameSessionPlay,
   move: PERMISSION.gameSessionPlay,
   commit: PERMISSION.gameSessionPlay,
   reclaim: PERMISSION.gameSessionPlay,
