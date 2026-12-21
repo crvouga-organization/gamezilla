@@ -302,6 +302,45 @@ test('accepting a pair pipelines reads and writes into two waves and stamps the 
   }
 });
 
+test('accepting a daily pair stamps multiplayer-notices with live serverNow rather than pre-read nowMs', async () => {
+  const pass = await recordingTx([]);
+  try {
+    let clockMs = ports.nowMs;
+    const tracked = createWaveTrackedTx(pass.db, () => {
+      clockMs += 40;
+    });
+    let ids = 0;
+    await acceptGameMatch(
+      tracked.tx,
+      {
+        matchId: 'daily-pair',
+        participants: ['alice', 'bob'].map((ownerId) => ({
+          id: ownerId,
+          ownerId,
+          joinedAtMs: ports.nowMs,
+          data: { 'chess/time-control': '1d' },
+          metadata: null,
+        })),
+      },
+      {
+        nowMs: ports.nowMs,
+        serverNow: () => new Date(clockMs),
+        tieBreak: () => true,
+        createId: () => `id-${++ids}`,
+      },
+      rules
+    );
+    const notices = await pass.db.query(sql<{ available_at: string }>`
+      SELECT available_at FROM outbox_events WHERE type = ${'chess.outbox/multiplayer-notices'}`);
+    expect(notices).toHaveLength(1);
+    expect(Date.parse(notices[0]?.available_at ?? '')).toBeGreaterThan(
+      ports.nowMs
+    );
+  } finally {
+    await pass.db.disconnect();
+  }
+});
+
 test('only opted-in clocks offer whole-second increments on realtime bases', () => {
   const ids = new Map(
     offeredMatchChoices(rules).map((choice) => [choice.id, choice.ratingPool])

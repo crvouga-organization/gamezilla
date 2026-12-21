@@ -146,7 +146,8 @@ export async function scheduleMultiplayerNotices(
     readonly before: NoticeFields | null;
     readonly after: MultiplayerGame;
   },
-  nowMs: number
+  nowMs: number,
+  serverNow?: () => Date
 ): Promise<void> {
   const { before, after } = change;
   if (!isDailyTimeControl(after.time_control)) return;
@@ -163,6 +164,7 @@ export async function scheduleMultiplayerNotices(
       id: `chess.multiplayer-notices:${JSON.stringify(after.setup_ready === null ? state : [...state, after.setup_ready])}`,
       message: MultiplayerNoticesDue({ gameId: after.id }),
       nowIso: new Date(nowMs).toISOString(),
+      ...(serverNow === undefined ? {} : { serverNow }),
     }),
     scheduleTurnReminder(tx, after, nowMs),
   ]);

@@ -99,12 +99,16 @@ async function reconcileDuplicate(
 
 export async function insertOutboxEvent(
   tx: SqlTx,
-  input: OutboxSendInput & { readonly nowIso: string }
+  input: OutboxSendInput & {
+    readonly nowIso: string;
+    readonly serverNow?: () => Date;
+  }
 ): Promise<void> {
   await new Outbox({
     tx,
     env: {
       now: () => new Date(input.nowIso),
+      ...(input.serverNow === undefined ? {} : { serverNow: input.serverNow }),
       createId: () => input.id,
     },
   }).send(input);
