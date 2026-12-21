@@ -23,6 +23,11 @@ import { radarArea } from '@libs/battleship-shared-ts/battleship-spacing';
 import { t } from '@lingui/core/macro';
 import type { SalvoState } from '@pkgs/battleship-board-client-ts/encounter';
 import type { Water } from '@pkgs/battleship-board-client-ts/waters';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { requireTwoPlayerSide } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -33,6 +38,7 @@ import {
   createMemo,
   createSignal,
   For,
+  onCleanup,
   Show,
   untrack,
 } from 'solid-js';
@@ -186,23 +192,50 @@ export function markSalvo(
   });
 }
 
-function createSalvoFiring(props: GameBoardProps) {
+function createSalvoFiring(board: GameBoardProps) {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
   const [firingState, setFiringState] = createSignal<{
     readonly position: string;
     readonly syncKey: number;
   } | null>(null);
+  let generation = 0;
+  let stop = (): void => undefined;
+  const cancel = (): void => {
+    generation += 1;
+    stop();
+    stop = () => undefined;
+  };
+  onCleanup(cancel);
+  createEffect(
+    () => `${board.position}\0${board.syncKey}`,
+    (next, previous) => {
+      if (previous !== undefined && next !== previous) cancel();
+    }
+  );
   return {
     firing: (): boolean => {
       const state = firingState();
       return (
         state !== null &&
-        state.position === props.position &&
-        state.syncKey === props.syncKey
+        state.position === board.position &&
+        state.syncKey === board.syncKey
       );
     },
     start: (targets: readonly string[]): void => {
-      setFiringState({ position: props.position, syncKey: props.syncKey });
-      props.onAction(salvoProposal(targets));
+      const state = { position: board.position, syncKey: board.syncKey };
+      const proposal = salvoProposal(targets);
+      setFiringState(state);
+      cancel();
+      if (!frame?.synchronizedWithPaint || timers === undefined) {
+        board.onAction(proposal);
+        return;
+      }
+      const expected = generation;
+      stop = afterPaint(frame, timers, () => {
+        stop = () => undefined;
+        if (generation === expected) board.onAction(proposal);
+      });
     },
   };
 }
@@ -299,24 +332,51 @@ export function createSalvoStaging(
   };
 }
 
-export function createAim(props: GameBoardProps, round: () => AimRound) {
+export function createAim(board: GameBoardProps, round: () => AimRound) {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
   const [pending, setPending] = createSignal<{
     readonly cell: string;
     readonly position: string;
     readonly syncKey: number;
   } | null>(null);
+  let generation = 0;
+  let stop = (): void => undefined;
+  const cancel = (): void => {
+    generation += 1;
+    stop();
+    stop = () => undefined;
+  };
+  onCleanup(cancel);
+  createEffect(
+    () => `${board.position}\0${board.syncKey}`,
+    (next, previous) => {
+      if (previous !== undefined && next !== previous) cancel();
+    }
+  );
   return {
     aiming: (): string | null => {
       const current = pending();
       return current !== null &&
-        current.position === props.position &&
-        current.syncKey === props.syncKey
+        current.position === board.position &&
+        current.syncKey === board.syncKey
         ? current.cell
         : null;
     },
     fire: (cell: string): void => {
-      setPending({ cell, position: props.position, syncKey: props.syncKey });
-      props.onAction(roundProposal(round(), cell));
+      const state = { cell, position: board.position, syncKey: board.syncKey };
+      const proposal = roundProposal(round(), cell);
+      setPending(state);
+      cancel();
+      if (!frame?.synchronizedWithPaint || timers === undefined) {
+        board.onAction(proposal);
+        return;
+      }
+      const expected = generation;
+      stop = afterPaint(frame, timers, () => {
+        stop = () => undefined;
+        if (generation === expected) board.onAction(proposal);
+      });
     },
   };
 }
