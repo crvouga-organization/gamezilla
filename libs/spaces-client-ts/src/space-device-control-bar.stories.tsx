@@ -109,12 +109,19 @@ export const HostReturns: Story = {
         /avery is offline/
       )
     ).toBeVisible();
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('button', { name: 'People in this space' })
+    ).toBeVisible();
     advanceStoryTime(canvasElement, 600);
     await expect(
       await within(canvasElement.ownerDocument.body).findByText(
         'Reconnected to the space.'
       )
     ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'People, 3 in this space' })
+    ).toHaveTextContent(/3/);
   },
 };
 

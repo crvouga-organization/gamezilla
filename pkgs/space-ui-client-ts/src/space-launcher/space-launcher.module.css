@@ -64,6 +64,20 @@
 .invite > button {
   margin-block: calc(var(--ui-space-2) * -1);
 }
+.presenceSlot {
+  display: contents;
+}
+.presenceSlot[data-guest="true"] {
+  display: block;
+  flex: none;
+  block-size: var(--ui-control-size-md);
+  overflow: auto;
+}
+@container (max-width: 600px) {
+  .presenceSlot[data-guest="true"] {
+    block-size: calc(2 * var(--ui-control-size-md));
+  }
+}
 .presenceSection {
   display: flex;
   justify-content: center;
