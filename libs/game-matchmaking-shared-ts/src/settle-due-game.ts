@@ -16,7 +16,12 @@ import { synchronizeLockedLiveMatch } from './synchronize-live-match-mutation';
 
 async function projectLiveMatch(
   tx: SqlTx,
-  deadline: { stored: MultiplayerGame; nowMs: number; createId: () => string },
+  deadline: {
+    stored: MultiplayerGame;
+    nowMs: number;
+    serverNow?: () => Date;
+    createId: () => string;
+  },
   rules: TurnGames,
   rooms: RoomServicePort | undefined
 ): Promise<void> {
@@ -25,7 +30,7 @@ async function projectLiveMatch(
   const env: MutationEnv = {
     ...serviceSyncActor(ROOM_SERVICE_IDENTITY),
     now: () => new Date(deadline.nowMs),
-    serverNow: () => new Date(deadline.nowMs),
+    serverNow: deadline.serverNow ?? (() => new Date(deadline.nowMs)),
     createId: deadline.createId,
     turnGames: rules,
     rooms,
@@ -38,13 +43,25 @@ async function projectLiveMatch(
   );
 }
 
+function deadlinePublish(
+  createId: () => string,
+  serverNow: (() => Date) | undefined
+) {
+  return serverNow === undefined ? { createId } : { createId, serverNow };
+}
+
 export async function settleDueGame(
   tx: SqlTx,
-  deadline: { gameId: string; nowMs: number; createId: () => string },
+  deadline: {
+    gameId: string;
+    nowMs: number;
+    serverNow?: () => Date;
+    createId: () => string;
+  },
   rules: TurnGames,
   rooms?: RoomServicePort
 ): Promise<readonly string[]> {
-  const { gameId, nowMs, createId } = deadline;
+  const { gameId, nowMs, serverNow, createId } = deadline;
   const repository = new MultiplayerGameRepository(tx);
   const found = await repository.byId(gameId);
   if (found === null || found.outcome !== 'ongoing') return [];
@@ -54,15 +71,13 @@ export async function settleDueGame(
   if (!simulated && (due === null || due > nowMs)) return [];
   const stored = await repository.owned(gameId, found.white_id, nowMs);
   if (stored.outcome !== 'ongoing') return [];
+  const publish = deadlinePublish(createId, serverNow);
   if (rules.simulation(rules.forPosition(stored.fen).id) !== undefined) {
-    await projectLiveMatch(tx, { stored, nowMs, createId }, rules, rooms);
+    await projectLiveMatch(tx, { stored, nowMs, ...publish }, rules, rooms);
     return multiplayerPeople(stored);
   }
   const settled = settleMultiplayerClock(stored, nowMs, rules);
   if (settled === stored) return [];
-  await repository.save(stored, settled, nowMs, {
-    server: true,
-    publish: { createId },
-  });
+  await repository.save(stored, settled, nowMs, { server: true, publish });
   return multiplayerPeople(stored);
 }

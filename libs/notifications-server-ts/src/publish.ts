@@ -14,7 +14,6 @@ import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import {
   findById,
   findBySource,
-  resurfaceNotificationSql,
   upsertNotificationSql,
 } from './publish-helpers';
 
@@ -26,7 +25,6 @@ export async function publishNotification(
 ): Promise<Notification> {
   const id = buildNotificationId(input.source, input.userId);
   await db.run(upsertNotificationSql(input, now, createId));
-  if (input.resurface === true) await db.run(resurfaceNotificationSql(id));
 
   const row = await findById(db, id);
   if (row === null) {

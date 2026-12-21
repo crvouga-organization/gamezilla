@@ -24,6 +24,7 @@ import {
   settleRememberedPassOns,
 } from './remembered-pass-on';
 import {
+  dispatchPostCommitObservers,
   EXHAUSTED_DELIVERY_RETRY_INTERVAL_MS,
   loadOutboxEvent,
   lockAndLoadClaim,
@@ -31,7 +32,14 @@ import {
   rescheduleConflict,
   runPostCommitObservers,
 } from './reschedule-conflict';
-import { type DeliveryResult, runDelivery, sideBySide } from './run-delivery';
+import {
+  type DeliveryInfo,
+  type DeliveryResult,
+  deliveryInfo,
+  type ObserveDelivery,
+  observeDelivery,
+  sideBySide,
+} from './run-delivery';
 import type {
   OutboxAfterCommit,
   OutboxConsumerDef,
@@ -63,6 +71,7 @@ export type DrainOutboxDeps = {
   readonly observeOldestReady?: (eligibleAtMs: number | null) => void;
   readonly observeClaimed?: (eligibleAtMs: readonly number[]) => void;
   readonly afterDelivery?: (result: DrainOutboxResult) => Promise<void>;
+  readonly scheduleAfterCommit?: (run: () => Promise<void>) => void;
   readonly wrapConsumerTx?: (tx: SqlTx, consumer: OutboxConsumerDef) => SqlTx;
   readonly objectStore?: ObjectStore;
 };
@@ -157,6 +166,32 @@ function deliveryOutcome<T>(delivery: PromiseSettledResult<T>): T {
   return delivery.value;
 }
 
+async function finishCommittedClaim(args: {
+  readonly deps: DrainOutboxDeps;
+  readonly claim: ClaimRow;
+  readonly log: ReturnType<typeof createLogger>;
+  readonly committed: { processed: number; exhausted: number };
+  readonly deliveryUsers: Set<string>;
+  readonly notifyUserIds: Set<string>;
+  readonly afterCommit: OutboxAfterCommit[];
+}): Promise<void> {
+  for (const id of args.deliveryUsers) args.notifyUserIds.add(id);
+  try {
+    await args.deps.afterDelivery?.({
+      ...args.committed,
+      notifyUserIds: [...args.deliveryUsers].sort(),
+    });
+  } finally {
+    await dispatchPostCommitObservers({
+      observers: args.afterCommit,
+      db: args.deps.db,
+      log: args.log,
+      consumerId: args.claim.consumer_id,
+      schedule: args.deps.scheduleAfterCommit,
+    });
+  }
+}
+
 async function deliverClaim(args: {
   readonly deps: DrainOutboxDeps;
   readonly claim: ClaimRow;
@@ -181,20 +216,15 @@ async function deliverClaim(args: {
     });
   } finally {
     if (committed !== undefined) {
-      for (const id of deliveryUsers) notifyUserIds.add(id);
-      try {
-        await deps.afterDelivery?.({
-          ...committed,
-          notifyUserIds: [...deliveryUsers].sort(),
-        });
-      } finally {
-        await runPostCommitObservers(
-          afterCommit,
-          deps.db,
-          log,
-          claim.consumer_id
-        );
-      }
+      await finishCommittedClaim({
+        deps,
+        claim,
+        log,
+        committed,
+        deliveryUsers,
+        notifyUserIds,
+        afterCommit,
+      });
     }
   }
 }
@@ -479,45 +509,5 @@ function addNotifyUserIds(target: Set<string>, ids: readonly string[]): void {
   }
 }
 
-export type { DeliveryResult };
-
-export type DeliveryInfo = {
-  readonly consumerId: string;
-  readonly eventType: string;
-  readonly eventId: string;
-  readonly attempt: number;
-  readonly dueAtMs: number | null;
-};
-
-export type ObserveDelivery = (
-  info: DeliveryInfo,
-  run: () => Promise<DeliveryResult>
-) => Promise<DeliveryResult>;
-
-function observeDelivery(
-  args: Parameters<typeof runDelivery>[0],
-  observe: ObserveDelivery | undefined
-): Promise<DeliveryResult> {
-  const run = () => runDelivery(args);
-  if (observe === undefined) return run();
-  return observe(deliveryInfo(args.consumer, args.event, args.claim), run);
-}
-
-function deliveryInfo(
-  consumer: OutboxConsumerDef,
-  event: PendingEventRow,
-  claim: ClaimRow
-): DeliveryInfo {
-  return {
-    consumerId: consumer.id,
-    eventType: event.type,
-    eventId: claim.event_id,
-    attempt: claim.attempts + 1,
-    dueAtMs:
-      event.available_at === null
-        ? null
-        : new Date(event.available_at).getTime(),
-  };
-}
-
+export type { DeliveryInfo, DeliveryResult, ObserveDelivery };
 export { EXHAUSTED_DELIVERY_RETRY_INTERVAL_MS, kickRememberedPassOns };

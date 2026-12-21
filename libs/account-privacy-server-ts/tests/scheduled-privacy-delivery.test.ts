@@ -29,7 +29,7 @@ test('a privacy deadline and a prepared export are scheduled work', () => {
   );
   expect(deliveryOf(registry, 'profile-prepare-export')).toBe('background');
   expect(deliveryOf(registry, 'profile-expire-export')).toBe('background');
+  expect(deliveryOf(registry, 'profile-erase-account')).toBe('background');
   expect(deliveryOf(registry, 'profile-withdrawal-status')).toBeUndefined();
   expect(deliveryOf(registry, 'profile-withdraw-account')).toBeUndefined();
-  expect(deliveryOf(registry, 'profile-erase-account')).toBeUndefined();
 });
