@@ -128,12 +128,19 @@ export type ConsumeClock = {
   readonly clientAtMs: number;
 };
 
-export async function applyConsume(
+export type PreparedConsume = {
+  readonly ownerId: string;
+  readonly args: ConsumeQuotaArgs;
+  readonly clock: ConsumeClock;
+  readonly policyVersion: string;
+};
+
+export async function prepareConsume(
   tx: MutationDb,
   identity: AccessIdentity,
   args: ConsumeQuotaArgs,
   clock: ConsumeClock
-): Promise<void> {
+): Promise<PreparedConsume | null> {
   const ownerId = identity.actorId;
   const recorded = readRecordedCharge(tx, ownerId, args.idempotencyKey);
   if (recorded !== undefined) {
@@ -143,7 +150,7 @@ export async function applyConsume(
         'Quota key does not match an active charge.'
       );
     }
-    return;
+    return null;
   }
   const [keyRows, decision] = await Promise.all([
     readKeyRows(tx, ownerId, args.idempotencyKey),
@@ -155,7 +162,7 @@ export async function applyConsume(
       amount: args.amount,
     }),
   ]);
-  if (checkKeyRows(keyRows, args)) return;
+  if (checkKeyRows(keyRows, args)) return null;
   if (!decision.allowed) {
     const meta: QuotaDenialMeta = { decision };
     throw new MutationError(
@@ -164,21 +171,39 @@ export async function applyConsume(
       meta
     );
   }
-  await finishWriteWave(
-    tx,
-    tx.run(sql`
-      INSERT INTO permissions_quota_ledger (
-        id, owner_id, quota, idempotency_key, amount, consumed_at,
-        policy_version
-      )
-      VALUES (
-        ${args.id}, ${ownerId}, ${args.quota}, ${args.idempotencyKey},
-        ${args.amount}, ${new Date(clock.nowMs).toISOString()},
-        ${decision.policyVersion}
-      )
-    `)
-  );
-  recordAppliedCharge(tx, ownerId, args);
+  return { ownerId, args, clock, policyVersion: decision.policyVersion };
+}
+
+export function writeConsumeCharge(
+  tx: MutationDb,
+  prepared: PreparedConsume
+): Promise<void> {
+  const pending = tx.run(sql`
+    INSERT INTO permissions_quota_ledger (
+      id, owner_id, quota, idempotency_key, amount, consumed_at,
+      policy_version
+    )
+    VALUES (
+      ${prepared.args.id}, ${prepared.ownerId}, ${prepared.args.quota},
+      ${prepared.args.idempotencyKey}, ${prepared.args.amount},
+      ${new Date(prepared.clock.nowMs).toISOString()},
+      ${prepared.policyVersion}
+    )
+  `);
+  return pending.then(() => {
+    recordAppliedCharge(tx, prepared.ownerId, prepared.args);
+  });
+}
+
+export async function applyConsume(
+  tx: MutationDb,
+  identity: AccessIdentity,
+  args: ConsumeQuotaArgs,
+  clock: ConsumeClock
+): Promise<void> {
+  const prepared = await prepareConsume(tx, identity, args, clock);
+  if (prepared === null) return;
+  await writeConsumeCharge(tx, prepared);
 }
 
 function readConsumeQuotaAhead(
@@ -201,9 +226,11 @@ export const consumeQuotaMutation = defineMutation({
   readAhead: readConsumeQuotaAhead,
   async run({ tx, env }, args) {
     const nowMs = (env.serverNow ?? env.now)().getTime();
-    await applyConsume(tx, env, args, {
+    const prepared = await prepareConsume(tx, env, args, {
       nowMs,
       clientAtMs: Math.min(env.now().getTime(), nowMs),
     });
+    if (prepared === null) return;
+    await finishWriteWave(tx, writeConsumeCharge(tx, prepared));
   },
 });
