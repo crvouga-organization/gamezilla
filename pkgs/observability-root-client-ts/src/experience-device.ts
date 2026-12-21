@@ -231,6 +231,39 @@ function createVisit(window: BrowserWindow) {
   };
 }
 
+function bindDeviceListeners(
+  window: BrowserWindow,
+  handlers: {
+    readonly visibility: () => void;
+    readonly ended: () => void;
+    readonly blurred: () => void;
+    readonly shown: (event: PageTransitionEvent) => void;
+    readonly failed: (event: Event) => void;
+  }
+): () => void {
+  const { document } = window;
+  document.addEventListener('visibilitychange', handlers.visibility);
+  document.addEventListener('freeze', handlers.ended);
+  window.addEventListener('blur', handlers.blurred);
+  window.addEventListener('pagehide', handlers.ended, true);
+  window.addEventListener('pageshow', handlers.shown);
+  window.addEventListener('error', handlers.failed);
+  window.addEventListener('unhandledrejection', handlers.failed);
+  window.addEventListener('vite:preloadError', handlers.failed);
+  document.addEventListener('product-crash', handlers.failed);
+  return () => {
+    document.removeEventListener('visibilitychange', handlers.visibility);
+    document.removeEventListener('freeze', handlers.ended);
+    window.removeEventListener('blur', handlers.blurred);
+    window.removeEventListener('pagehide', handlers.ended, true);
+    window.removeEventListener('pageshow', handlers.shown);
+    window.removeEventListener('error', handlers.failed);
+    window.removeEventListener('unhandledrejection', handlers.failed);
+    window.removeEventListener('vite:preloadError', handlers.failed);
+    document.removeEventListener('product-crash', handlers.failed);
+  };
+}
+
 export function installDeviceExperience(args: {
   readonly window: BrowserWindow;
   readonly now: () => number;
@@ -252,6 +285,9 @@ export function installDeviceExperience(args: {
     launch.ended();
     inputs?.tally();
   };
+  const blurred = (): void => {
+    paintedInputs?.hidden();
+  };
   const visibility = (): void => {
     if (document.visibilityState === 'hidden') ended();
     else visit.begin(false);
@@ -264,13 +300,13 @@ export function installDeviceExperience(args: {
   const failed = (event: Event): void => {
     if (!benign(event) && visit.failed()) args.send();
   };
-  window.addEventListener('visibilitychange', visibility, true);
-  window.addEventListener('pagehide', ended, true);
-  window.addEventListener('pageshow', shown);
-  window.addEventListener('error', failed);
-  window.addEventListener('unhandledrejection', failed);
-  window.addEventListener('vite:preloadError', failed);
-  document.addEventListener('product-crash', failed);
+  const unbind = bindDeviceListeners(window, {
+    visibility,
+    ended,
+    blurred,
+    shown,
+    failed,
+  });
   const releaseIdle = installIdleExperience({ ...args });
   const releaseResize = installResizeExperience({ ...args });
   return () => {
@@ -279,12 +315,6 @@ export function installDeviceExperience(args: {
     inputs?.release();
     paintedInputs?.release();
     launch.release();
-    window.removeEventListener('visibilitychange', visibility, true);
-    window.removeEventListener('pagehide', ended, true);
-    window.removeEventListener('pageshow', shown);
-    window.removeEventListener('error', failed);
-    window.removeEventListener('unhandledrejection', failed);
-    window.removeEventListener('vite:preloadError', failed);
-    document.removeEventListener('product-crash', failed);
+    unbind();
   };
 }

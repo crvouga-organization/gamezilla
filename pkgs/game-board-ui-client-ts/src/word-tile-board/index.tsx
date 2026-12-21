@@ -145,6 +145,25 @@ function boardKeyboard(
   };
 }
 
+type GutterCache = { x: number | undefined; y: number | undefined };
+
+function syncViewportGutters(
+  element: HTMLDivElement,
+  first: boolean,
+  cache: GutterCache
+): void {
+  const x = element.offsetWidth - element.clientWidth;
+  if (x !== cache.x && (!first || x !== 0)) {
+    cache.x = x;
+    element.parentElement?.style.setProperty('--word-tile-gutter-x', `${x}px`);
+  }
+  const y = element.offsetHeight - element.clientHeight;
+  if (y !== cache.y && (!first || y !== 0)) {
+    cache.y = y;
+    element.style.setProperty('--word-tile-gutter-y', `${y}px`);
+  }
+}
+
 function watchPrecisionViewport(
   element: HTMLDivElement,
   center: () => void
@@ -152,6 +171,7 @@ function watchPrecisionViewport(
   let disposed = false;
   let first = true;
   let userMoved = false;
+  const gutters: GutterCache = { x: undefined, y: undefined };
   const movedByUser = () => {
     userMoved = true;
   };
@@ -160,29 +180,22 @@ function watchPrecisionViewport(
   element.addEventListener('keydown', movedByUser);
   const fit = () => {
     if (disposed || !element.isConnected) return;
-    const x = element.offsetWidth - element.clientWidth;
-    const y = element.offsetHeight - element.clientHeight;
-    if (!first || x)
-      element.parentElement?.style.setProperty(
-        '--word-tile-gutter-x',
-        `${x}px`
-      );
-    if (!first || y)
-      element.style.setProperty('--word-tile-gutter-y', `${y}px`);
+    syncViewportGutters(element, first, gutters);
     if (element.clientWidth > 0 && element.clientHeight > 0) {
       if (!userMoved) untrack(center);
       first = false;
     }
   };
-  fit();
-  queueMicrotask(fit);
   const stopListeners = () => {
     disposed = true;
     element.removeEventListener('pointerdown', movedByUser);
     element.removeEventListener('wheel', movedByUser);
     element.removeEventListener('keydown', movedByUser);
   };
-  if (typeof ResizeObserver === 'undefined') return stopListeners;
+  if (typeof ResizeObserver === 'undefined') {
+    queueMicrotask(fit);
+    return stopListeners;
+  }
   const observer = new ResizeObserver(fit);
   observer.observe(element);
   return () => {

@@ -40,7 +40,6 @@ function paintedScreen() {
 }
 
 const cleanups: (() => void)[] = [];
-
 afterEach(() => {
   for (const stop of cleanups.splice(0)) stop();
 });
@@ -88,54 +87,55 @@ function mountBoard(options: { readonly synchronized?: boolean } = {}) {
     actions,
     paintThenRun,
     bumpSyncKey: () => {
-      setSyncKey((key) => key + 1);
+      setSyncKey((k) => k + 1);
       flush();
     },
   };
 }
 
-test('playing a word paints the disabled submit control before committing to the room', () => {
-  const { view, actions, paintThenRun } = mountBoard();
+test('passing a Word Tiles turn paints the closed menu and disabled controls before committing', () => {
+  const board = mountBoard();
+  fireEvent.click(board.view.getByTestId('wt-more'));
+  fireEvent.click(board.view.getByTestId('wt-pass'));
+  flush();
+
+  expect(board.actions).toEqual([]);
+  expect(board.view.getByTestId('wt-more').getAttribute('aria-expanded')).toBe(
+    'false'
+  );
+
+  board.paintThenRun();
+  expect(board.actions).toEqual(['pass']);
+});
+
+test('playing a Word Tiles word paints before committing and cancels if syncKey advances first', () => {
+  const board = mountBoard();
   for (const [tile, cell] of [
     ['11', 'g8'],
     ['0', 'h8'],
     ['82', 'i8'],
   ] as const) {
-    fireEvent.click(view.getByTestId(`wt-rack-${tile}`));
-    fireEvent.click(view.getByTestId(`wt-cell-${cell}`));
+    fireEvent.click(board.view.getByTestId(`wt-rack-${tile}`));
+    fireEvent.click(board.view.getByTestId(`wt-cell-${cell}`));
   }
+  fireEvent.click(board.view.getByTestId('wt-submit'));
   flush();
 
-  fireEvent.click(view.getByTestId('wt-submit'));
-  flush();
+  expect(board.actions).toEqual([]);
+  expect(board.view.getByTestId('wt-submit').hasAttribute('disabled')).toBe(
+    true
+  );
 
-  expect(view.getByTestId('wt-submit').hasAttribute('disabled')).toBe(true);
-  expect(actions).toEqual([]);
-
-  paintThenRun();
-
-  expect(actions).toEqual(['play:g8=11.h8=0.i8=82']);
-});
-
-test('advancing syncKey before paint cancels an uncommitted Word Tiles submission', () => {
-  const { view, actions, paintThenRun, bumpSyncKey } = mountBoard();
-  fireEvent.click(view.getByTestId('wt-more'));
-  fireEvent.click(view.getByTestId('wt-pass'));
-  flush();
-
-  expect(actions).toEqual([]);
-
-  bumpSyncKey();
-  paintThenRun();
-
-  expect(actions).toEqual([]);
+  board.bumpSyncKey();
+  board.paintThenRun();
+  expect(board.actions).toEqual([]);
 });
 
 test('Word Tiles commits at once where no frame port is synchronized with paint', () => {
-  const { view, actions } = mountBoard({ synchronized: false });
-  fireEvent.click(view.getByTestId('wt-more'));
-  fireEvent.click(view.getByTestId('wt-pass'));
+  const board = mountBoard({ synchronized: false });
+  fireEvent.click(board.view.getByTestId('wt-more'));
+  fireEvent.click(board.view.getByTestId('wt-pass'));
   flush();
 
-  expect(actions).toEqual(['pass']);
+  expect(board.actions).toEqual(['pass']);
 });

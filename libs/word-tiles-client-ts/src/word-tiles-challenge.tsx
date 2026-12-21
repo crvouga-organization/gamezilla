@@ -7,7 +7,9 @@ import type { JSX } from '@solidjs/web';
 import type { WordTilesDraft } from './word-tiles-draft';
 
 function answersPlay(draft: WordTilesDraft): boolean {
-  return draft.props.interactive && draft.props.hand !== null;
+  return (
+    draft.props.interactive && draft.props.hand !== null && !draft.submitting()
+  );
 }
 
 function challengeRisk(ruleset: string, answering: boolean): string {

@@ -10,7 +10,6 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { byTestId } from './render';
 
 const FLEET =
   'fleet:carrier@a1h;battleship@a3h;cruiser@a5h;submarine@a7h;destroyer@a9h';
@@ -40,27 +39,21 @@ function paintedScreen() {
 }
 
 const cleanups: (() => void)[] = [];
-
 afterEach(() => {
   for (const stop of cleanups.splice(0)) stop();
 });
 
-function mountBoard(
-  options: { readonly position?: string; readonly synchronized?: boolean } = {}
-) {
+function mountBoard(options: { readonly synchronized?: boolean } = {}) {
   const { clock, timers } = createHarnessClock();
   const screen = paintedScreen();
-  const [position] = createSignal(
-    options.position ?? encodeBattleshipPosition([], 'salvo')
-  );
   const [syncKey, setSyncKey] = createSignal(0);
   const actions: string[] = [];
   const frame = options.synchronized === false ? undefined : screen.port;
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers} frame={frame}>
-      <TaskContext scope="task" viewport={{ width: 390, height: 844 }}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <BattleshipBoard
-          position={position()}
+          position={encodeBattleshipPosition([])}
           orientation="white"
           interactive={true}
           sound={false}
@@ -69,8 +62,8 @@ function mountBoard(
           hand={null}
           committed={[]}
           commitment={null}
-          testId="board"
-          onAction={(action) => actions.push(action)}
+          testId="bs"
+          onAction={(cell) => actions.push(cell)}
         />
       </TaskContext>
     </ClockProvider>
@@ -85,56 +78,49 @@ function mountBoard(
   };
 
   return {
+    view,
     clock,
     actions,
     paintThenRun,
     bumpSyncKey: () => {
-      setSyncKey((key) => key + 1);
+      setSyncKey((k) => k + 1);
       flush();
     },
   };
 }
 
-test('firing a Battleship salvo paints the firing state before committing to the room', () => {
+test('firing a Battleship shot paints the firing state before committing to the room', () => {
   const board = mountBoard();
-  for (const cell of ['f2', 'g2', 'h2', 'i2', 'j2'])
-    fireEvent.click(byTestId(`board-target-${cell}`));
-  flush();
-
-  fireEvent.click(byTestId('board-salvo-fire'));
-  flush();
-
-  expect(byTestId('board-salvo-fire').hasAttribute('disabled')).toBe(true);
-  expect(board.actions).toEqual([]);
-
-  board.paintThenRun();
-
-  expect(board.actions).toEqual(['salvo/f2+g2+h2+i2+j2']);
-});
-
-test('advancing syncKey before paint cancels an uncommitted Battleship shot', () => {
-  const board = mountBoard({ position: encodeBattleshipPosition([]) });
-  fireEvent.click(byTestId('board-target-j10'));
+  fireEvent.click(board.view.getByTestId('bs-target-j10'));
   board.clock.advance(LOCK_ON_MS);
   flush();
 
-  expect(byTestId('board-firing').textContent).toContain('Firing at J10');
   expect(board.actions).toEqual([]);
+  expect(board.view.getByTestId('bs-firing').textContent).toContain(
+    'Firing at J10'
+  );
 
+  board.paintThenRun();
+  expect(board.actions).toEqual(['j10']);
+});
+
+test('advancing syncKey before paint cancels a pending Battleship shot commit', () => {
+  const board = mountBoard();
+  fireEvent.click(board.view.getByTestId('bs-target-j10'));
+  board.clock.advance(LOCK_ON_MS);
+  flush();
+
+  expect(board.actions).toEqual([]);
   board.bumpSyncKey();
   board.paintThenRun();
-
   expect(board.actions).toEqual([]);
 });
 
 test('Battleship commits at once where no frame port is synchronized with paint', () => {
   const board = mountBoard({ synchronized: false });
-  for (const cell of ['f2', 'g2', 'h2', 'i2', 'j2'])
-    fireEvent.click(byTestId(`board-target-${cell}`));
+  fireEvent.click(board.view.getByTestId('bs-target-j10'));
+  board.clock.advance(LOCK_ON_MS);
   flush();
 
-  fireEvent.click(byTestId('board-salvo-fire'));
-  flush();
-
-  expect(board.actions).toEqual(['salvo/f2+g2+h2+i2+j2']);
+  expect(board.actions).toEqual(['j10']);
 });

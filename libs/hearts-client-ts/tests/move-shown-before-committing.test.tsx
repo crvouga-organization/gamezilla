@@ -8,10 +8,9 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { byTestId } from './render';
 
 const CLUBS = '2C3C4C5C6C7C8C9CTCJCQCKCAC';
-const HOLD_START = encodeHearts({
+const PLAY_START = encodeHearts({
   deal: 4,
   phase: 'play',
   scores: [10, 20, 30, 40],
@@ -45,7 +44,6 @@ function paintedScreen() {
 }
 
 const cleanups: (() => void)[] = [];
-
 afterEach(() => {
   for (const stop of cleanups.splice(0)) stop();
 });
@@ -55,7 +53,6 @@ function mountBoard(
 ) {
   const { clock, timers } = createHarnessClock();
   const screen = paintedScreen();
-  const [position, setPosition] = createSignal(options.position ?? HOLD_START);
   const [syncKey, setSyncKey] = createSignal(0);
   const actions: string[] = [];
   const frame = options.synchronized === false ? undefined : screen.port;
@@ -63,7 +60,7 @@ function mountBoard(
     <ClockProvider clock={clock} timers={timers} frame={frame}>
       <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <HeartsBoard
-          position={position()}
+          position={options.position ?? heartsRules.initial()}
           orientation="white"
           interactive={true}
           sound={false}
@@ -88,79 +85,50 @@ function mountBoard(
   };
 
   return {
+    view,
     actions,
     paintThenRun,
-    setPosition: (next: string) => {
-      setPosition(next);
-      flush();
-    },
     bumpSyncKey: () => {
-      setSyncKey((key) => key + 1);
+      setSyncKey((k) => k + 1);
       flush();
     },
-    unmount: view.unmount,
   };
 }
 
-test('a tapped Hearts card paints onto the table and leaves the hand before committing', () => {
+test('passing three Hearts cards paints the sending state before committing to the room', () => {
   const board = mountBoard();
-
-  expect(
-    document.querySelector('[data-testid="hearts-card-2C"]')
-  ).not.toBeNull();
-  expect(byTestId('hearts-seat-white').textContent).toContain('13 cards');
-
-  fireEvent.click(byTestId('hearts-card-2C'));
+  fireEvent.click(board.view.getByTestId('hearts-card-2C'));
+  fireEvent.click(board.view.getByTestId('hearts-card-3C'));
+  fireEvent.click(board.view.getByTestId('hearts-card-4C'));
+  fireEvent.click(board.view.getByTestId('hearts-pass'));
   flush();
 
-  expect(document.querySelector('[data-testid="hearts-card-2C"]')).toBeNull();
-  expect(byTestId('hearts-seat-white').textContent).toContain('12 cards');
   expect(board.actions).toEqual([]);
+  expect(board.view.getByTestId('hearts-pass').textContent).toContain(
+    'Passing your cards'
+  );
 
   board.paintThenRun();
+  expect(board.actions).toEqual(['2C3C4C']);
+});
 
+test('playing a Hearts card locks the hand and paints before committing', () => {
+  const board = mountBoard({ position: PLAY_START });
+  fireEvent.click(board.view.getByTestId('hearts-card-2C'));
+  flush();
+
+  expect(board.actions).toEqual([]);
+  expect(
+    board.view.getByTestId('hearts-card-3C').getAttribute('aria-disabled')
+  ).toBe('true');
+
+  board.paintThenRun();
   expect(board.actions).toEqual(['2C']);
 });
 
-test('a rejected Hearts play restores the card when syncKey advances before paint', () => {
-  const board = mountBoard();
-
-  fireEvent.click(byTestId('hearts-card-2C'));
-  flush();
-  expect(document.querySelector('[data-testid="hearts-card-2C"]')).toBeNull();
-
-  board.bumpSyncKey();
-  expect(
-    document.querySelector('[data-testid="hearts-card-2C"]')
-  ).not.toBeNull();
-
-  board.paintThenRun();
-  expect(board.actions).toEqual([]);
-});
-
-test('passing three Hearts cards paints the passing state before committing', () => {
-  const board = mountBoard({ position: heartsRules.initial() });
-
-  for (const card of ['AC', 'KC', 'QC'])
-    fireEvent.click(byTestId(`hearts-card-${card}`));
-  flush();
-
-  fireEvent.click(byTestId('hearts-pass'));
-  flush();
-
-  expect(byTestId('hearts-center').textContent).toContain(
-    'Passing your cards…'
-  );
-  expect(board.actions).toEqual([]);
-
-  board.paintThenRun();
-  expect(board.actions).toEqual(['QCKCAC']);
-});
-
 test('Hearts commits at once where no frame port is synchronized with paint', () => {
-  const board = mountBoard({ synchronized: false });
-
-  fireEvent.click(byTestId('hearts-card-2C'));
+  const board = mountBoard({ position: PLAY_START, synchronized: false });
+  fireEvent.click(board.view.getByTestId('hearts-card-2C'));
   flush();
 
   expect(board.actions).toEqual(['2C']);

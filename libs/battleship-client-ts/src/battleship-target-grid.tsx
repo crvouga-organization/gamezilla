@@ -192,50 +192,54 @@ export function markSalvo(
   });
 }
 
-function createSalvoFiring(board: GameBoardProps) {
+function useDeferredAction(source: GameBoardProps) {
   const frame = useOptionalFramePort();
   const timers = useOptionalTimers();
+  let generation = 0;
+  let stopCommit = (): void => undefined;
+  const cancel = (): void => {
+    generation += 1;
+    stopCommit();
+    stopCommit = () => undefined;
+  };
+  onCleanup(cancel);
+  createEffect(() => [source.position, source.syncKey] as const, cancel);
+  const deliver = (proposal: string): void => {
+    source.onAction(proposal);
+  };
+  return (proposal: string): void => {
+    if (!frame?.synchronizedWithPaint || timers === undefined) {
+      deliver(proposal);
+      return;
+    }
+    cancel();
+    const expected = generation;
+    stopCommit = afterPaint(frame, timers, () => {
+      stopCommit = () => undefined;
+      if (generation === expected) deliver(proposal);
+    });
+  };
+}
+
+function createSalvoFiring(props: GameBoardProps) {
+  const commitAction = useDeferredAction(props);
   const [firingState, setFiringState] = createSignal<{
     readonly position: string;
     readonly syncKey: number;
   } | null>(null);
-  let generation = 0;
-  let stop = (): void => undefined;
-  const cancel = (): void => {
-    generation += 1;
-    stop();
-    stop = () => undefined;
+  const firing = (): boolean => {
+    const state = firingState();
+    return (
+      state !== null &&
+      state.position === props.position &&
+      state.syncKey === props.syncKey
+    );
   };
-  onCleanup(cancel);
-  createEffect(
-    () => `${board.position}\0${board.syncKey}`,
-    (next, previous) => {
-      if (previous !== undefined && next !== previous) cancel();
-    }
-  );
   return {
-    firing: (): boolean => {
-      const state = firingState();
-      return (
-        state !== null &&
-        state.position === board.position &&
-        state.syncKey === board.syncKey
-      );
-    },
+    firing,
     start: (targets: readonly string[]): void => {
-      const state = { position: board.position, syncKey: board.syncKey };
-      const proposal = salvoProposal(targets);
-      setFiringState(state);
-      cancel();
-      if (!frame?.synchronizedWithPaint || timers === undefined) {
-        board.onAction(proposal);
-        return;
-      }
-      const expected = generation;
-      stop = afterPaint(frame, timers, () => {
-        stop = () => undefined;
-        if (generation === expected) board.onAction(proposal);
-      });
+      setFiringState({ position: props.position, syncKey: props.syncKey });
+      commitAction(salvoProposal(targets));
     },
   };
 }
@@ -332,51 +336,26 @@ export function createSalvoStaging(
   };
 }
 
-export function createAim(board: GameBoardProps, round: () => AimRound) {
-  const frame = useOptionalFramePort();
-  const timers = useOptionalTimers();
+export function createAim(props: GameBoardProps, round: () => AimRound) {
+  const commitAction = useDeferredAction(props);
   const [pending, setPending] = createSignal<{
     readonly cell: string;
     readonly position: string;
     readonly syncKey: number;
   } | null>(null);
-  let generation = 0;
-  let stop = (): void => undefined;
-  const cancel = (): void => {
-    generation += 1;
-    stop();
-    stop = () => undefined;
+  const aiming = (): string | null => {
+    const current = pending();
+    return current !== null &&
+      current.position === props.position &&
+      current.syncKey === props.syncKey
+      ? current.cell
+      : null;
   };
-  onCleanup(cancel);
-  createEffect(
-    () => `${board.position}\0${board.syncKey}`,
-    (next, previous) => {
-      if (previous !== undefined && next !== previous) cancel();
-    }
-  );
   return {
-    aiming: (): string | null => {
-      const current = pending();
-      return current !== null &&
-        current.position === board.position &&
-        current.syncKey === board.syncKey
-        ? current.cell
-        : null;
-    },
+    aiming,
     fire: (cell: string): void => {
-      const state = { cell, position: board.position, syncKey: board.syncKey };
-      const proposal = roundProposal(round(), cell);
-      setPending(state);
-      cancel();
-      if (!frame?.synchronizedWithPaint || timers === undefined) {
-        board.onAction(proposal);
-        return;
-      }
-      const expected = generation;
-      stop = afterPaint(frame, timers, () => {
-        stop = () => undefined;
-        if (generation === expected) board.onAction(proposal);
-      });
+      setPending({ cell, position: props.position, syncKey: props.syncKey });
+      commitAction(roundProposal(round(), cell));
     },
   };
 }
