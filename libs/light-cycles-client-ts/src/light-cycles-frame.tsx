@@ -132,13 +132,13 @@ function arenaOption(readPosition: PositionReader) {
     label: () => t`Arena`,
     default: 'open',
     options: [
-      { value: 'open', label: () => t`Open grid` },
-      { value: 'circuit', label: () => t`Circuit · rotating barriers` },
-      { value: 'labyrinth', label: () => t`Labyrinth · corridors & chambers` },
-      { value: 'portals', label: () => t`Warp portals · paired jump pads` },
-      { value: 'speedway', label: () => t`Speedway · boost strips` },
-      { value: 'storm', label: () => t`Storm zone · closing walls` },
-      { value: 'tour', label: () => t`Grand tour · every arena` },
+      { value: 'open', label: () => t`Open` },
+      { value: 'circuit', label: () => t`Circuit` },
+      { value: 'labyrinth', label: () => t`Labyrinth` },
+      { value: 'portals', label: () => t`Portals` },
+      { value: 'speedway', label: () => t`Speedway` },
+      { value: 'storm', label: () => t`Storm` },
+      { value: 'tour', label: () => t`Grand tour` },
     ],
     read: (position: string) => {
       const state = readPosition(position);
@@ -155,9 +155,9 @@ function edgesOption(readPosition: PositionReader) {
     label: () => t`Edges`,
     default: 'walls',
     options: [
-      { value: 'walls', label: () => t`Solid walls` },
-      { value: 'gates', label: () => t`Gates · cross to opposite edge` },
-      { value: 'torus', label: () => t`Torus · wrap around every edge` },
+      { value: 'walls', label: () => t`Walls` },
+      { value: 'gates', label: () => t`Gates` },
+      { value: 'torus', label: () => t`Torus` },
     ],
     read: (position: string) => {
       const state = readPosition(position);
@@ -174,9 +174,9 @@ function speedOption(readPosition: PositionReader) {
     label: () => t`Speed`,
     default: 'classic',
     options: [
-      { value: 'chill', label: () => t`Chill · tactical pace` },
-      { value: 'classic', label: () => t`Classic · 10 steps/s` },
-      { value: 'hyper', label: () => t`Hyper · 15 steps/s` },
+      { value: 'chill', label: () => t`Chill` },
+      { value: 'classic', label: () => t`Classic` },
+      { value: 'hyper', label: () => t`Hyper` },
     ],
     read: (position: string) => readPosition(position)?.speed ?? 'classic',
     encode: String,
@@ -190,8 +190,8 @@ function trailsOption(readPosition: PositionReader) {
     label: () => t`Trails`,
     default: 'infinite',
     options: [
-      { value: 'infinite', label: () => t`Infinite · classic walls` },
-      { value: 'finite', label: () => t`Decaying · 24-cell tails` },
+      { value: 'infinite', label: () => t`Infinite` },
+      { value: 'finite', label: () => t`Decaying` },
     ],
     read: (position: string) =>
       readPosition(position)?.trailLimit === undefined ? 'infinite' : 'finite',
@@ -206,9 +206,9 @@ function sizeOption(readPosition: PositionReader) {
     label: () => t`Arena size`,
     default: 'standard-size',
     options: [
-      { value: 'compact', label: () => t`Compact · 28×20` },
-      { value: 'standard-size', label: () => t`Standard · 40×28` },
-      { value: 'grand', label: () => t`Grand · 52×36` },
+      { value: 'compact', label: () => t`Compact` },
+      { value: 'standard-size', label: () => t`Standard` },
+      { value: 'grand', label: () => t`Grand` },
     ],
     read: (position: string) => {
       const state = readPosition(position);
@@ -265,11 +265,11 @@ function lightCyclesOptions(
         { value: 'powers-off', label: () => t`Off` },
         {
           value: 'powers-standard',
-          label: () => t`Standard · pickups and boost`,
+          label: () => t`Standard`,
         },
         {
           value: 'powers-overdrive',
-          label: () => t`Overdrive · faster pickup rotation`,
+          label: () => t`Overdrive`,
         },
       ],
       read: (position) => 'powers-' + (readPosition(position)?.powers ?? 'off'),

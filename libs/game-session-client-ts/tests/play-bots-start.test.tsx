@@ -218,7 +218,6 @@ function soloBotSetupPart2(): void {
       { operation: 'difficulty', side: 'black', difficulty: 'hard' },
     ]);
     expect(filled()).toEqual(['game-session-start']);
-    fireEvent.click(screen.getByTestId('game-session-options'));
     expect(screen.getByTestId('game-session-minutes')).not.toBeNull();
   });
 }

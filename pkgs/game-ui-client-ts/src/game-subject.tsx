@@ -1,6 +1,5 @@
 import { createMemo } from 'solid-js';
 import { type GameChoice, GameChoiceGrid } from './game-choice-grid';
-import { GameSetupDetails } from './game-lobby/index';
 import { CurrentGame, gameMotif } from './game-tile/index';
 
 export {
@@ -23,6 +22,7 @@ export function GameSubject(props: {
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { FadeSwitch } from '@pkgs/ui-root-client-ts/fade-switch';
 import { KeepAlivePane } from '@pkgs/ui-root-client-ts/screen-focus';
+import { StackHorizontal, StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { Signal } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import {
   type Accessor,
@@ -371,21 +371,23 @@ export function MatchSettings(props: {
   children: JSX.Element;
 }): JSX.Element {
   return (
-    <GameSetupDetails
-      testId="game-session-options"
-      title={<Trans>Game settings</Trans>}
-      value={
+    <StackVertical gap="sm" dataSet={{ testid: 'game-session-options' }}>
+      <StackHorizontal gap="sm" align="center" justify="between">
+        <h2 class="text textLabel">
+          <Trans>Game settings</Trans>
+        </h2>
         <Show when={props.clock}>
           {(clock) => (
-            <ClockTerms
-              minutes={clock().minutes}
-              increment={clock().increment}
-            />
+            <span class="text textCaption">
+              <ClockTerms
+                minutes={clock().minutes}
+                increment={clock().increment}
+              />
+            </span>
           )}
         </Show>
-      }
-    >
+      </StackHorizontal>
       {props.children}
-    </GameSetupDetails>
+    </StackVertical>
   );
 }

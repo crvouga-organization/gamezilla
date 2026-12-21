@@ -42,12 +42,7 @@ async function privateTable(d: Director, hearts: boolean, single = false) {
         );
       await a.hit('game-session-create');
       await a.see('game-session-black-choices');
-      if (single)
-        await a.hit(
-          'game-session-options',
-          'game-session-option-format-single',
-          'game-session-options-close'
-        );
+      if (single) await a.hit('game-session-option-format-single');
       await d.together(d.all.slice(1), (v) => v.see('game-session-take-seat'));
     }
   );

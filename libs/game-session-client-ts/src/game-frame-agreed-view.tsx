@@ -6,7 +6,7 @@ import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show, untrack } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import { ClockTimeFields, validClock } from './clock-time-fields';
 import {
   createFrameChoices,
@@ -26,23 +26,13 @@ function FrameOptionsSection(props: {
   return (
     <GameInformation topic="rules">
       <Section purpose="form">
-        <Narrative purpose="metadata">
-          <Show
-            when={props.options.editable}
-            fallback={<Trans>The host chooses these.</Trans>}
-          >
-            <Trans>Each change is saved as you make it.</Trans>
-          </Show>
-        </Narrative>
+        <Show when={!props.options.editable}>
+          <Narrative purpose="metadata">
+            <Trans>The host chooses these.</Trans>
+          </Narrative>
+        </Show>
         <Show when={props.options.players}>
-          {(players) => (
-            <Section purpose="unit">
-              <GameRule kind="seats" players={players()} />
-              <Narrative purpose="metadata">
-                <Trans>Players are set by the seats in setup.</Trans>
-              </Narrative>
-            </Section>
-          )}
+          {(players) => <GameRule kind="seats" players={players()} />}
         </Show>
         <GameFrameOptions
           options={props.options.groups}
@@ -124,11 +114,11 @@ function FrameClockSection(props: {
   readonly clock: FrameClock;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
-  const [minutes, setMinutes] = createSignal(
-    untrack(() => String(props.clock.minutes || 5))
-  );
-  const [increment, setIncrement] = createSignal(
-    untrack(() => String(props.clock.increment))
+  const savedMinutes = createMemo(() => props.clock.minutes);
+  const savedIncrement = createMemo(() => props.clock.increment);
+  const [minutes, setMinutes] = createSignal(() => String(savedMinutes() || 5));
+  const [increment, setIncrement] = createSignal(() =>
+    String(savedIncrement())
   );
   const choices = createFrameChoices();
   const edited = (): boolean =>

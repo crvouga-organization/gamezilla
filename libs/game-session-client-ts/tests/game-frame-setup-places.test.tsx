@@ -122,7 +122,7 @@ function theLobbyPart4(): void {
 }
 
 function theLobbyPart5(): void {
-  test('settings expand in place alongside the private board', () => {
+  test('game settings are on setup alongside the private board', () => {
     mountFrame(() =>
       setupProps({
         setup: hostSetup({
@@ -148,16 +148,12 @@ function theLobbyPart5(): void {
         }),
       })
     );
-    expect(shown('game-session-setup-options')).toBe(false);
-    fireEvent.click(screen.getByTestId('game-session-options'));
-    expect(shown('game-session-setup-options')).toBe(true);
     expect(
       screen
         .getByTestId('game-session-minutes')
         .closest('[data-testid="game-session-content"]')
     ).not.toBeNull();
     expect(shown('game-session-minutes')).toBe(true);
-    fireEvent.click(screen.getByTestId('game-session-options-close'));
     expect(screen.getByTestId('game-session-setup-status').textContent).toBe(
       'Your private setup is incomplete.'
     );
@@ -185,7 +181,6 @@ function theLobbyPart6(): void {
         }),
       })
     );
-    fireEvent.click(screen.getByTestId('game-session-options'));
     const minutes = present(
       screen
         .getByTestId('game-session-minutes')
@@ -196,6 +191,34 @@ function theLobbyPart6(): void {
     fireEvent.change(minutes, { target: { value: '10' } });
     await Promise.resolve();
     expect(chosen).toEqual([{ operation: 'clock', minutes: 10, increment: 3 }]);
+  });
+}
+
+function theClockFollowsTheTable(): void {
+  test('the clock fields follow a clock saved after setup is shown', async () => {
+    const [minutes, setMinutes] = createSignal(5);
+    mountFrame(() =>
+      setupProps({
+        setup: hostSetup({
+          options: {
+            players: null,
+            groups: [],
+            position: 'fixture',
+            editable: true,
+            clock: { minutes: minutes(), increment: 3 },
+          },
+        }),
+      })
+    );
+    setMinutes(7);
+    await Promise.resolve();
+    const field = present(
+      screen
+        .getByTestId('game-session-minutes')
+        .querySelector<HTMLInputElement>('input'),
+      'the minutes input'
+    );
+    expect(field.value).toBe('7');
   });
 }
 
@@ -308,6 +331,7 @@ describe('the lobby', () => {
   theLobbyPart4();
   theLobbyPart5();
   theLobbyPart6();
+  theClockFollowsTheTable();
   theLobbyPart7();
   theLobbyPart8();
   theLobbyPart9();
@@ -466,7 +490,6 @@ test.each([0, 5])(
         }),
       390
     );
-    fireEvent.click(screen.getByTestId('game-session-options'));
     const edit = (id: string, value: string) => {
       const input = present(
         screen.getByTestId('game-session-' + id).querySelector('input'),
