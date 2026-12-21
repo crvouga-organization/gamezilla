@@ -74,6 +74,10 @@ function useTabDeckPerfAssertions(args: {
   );
 }
 
+/**
+ * The bar mounts with the route so the footer above it never moves; only the
+ * resumable-space docks wait for the first paint after the cold shell reveals.
+ */
 function TabDeckDocks(props: { readonly shown: boolean }): JSX.Element {
   const pathname = usePathname();
   const router = useRouter();
@@ -98,7 +102,7 @@ function TabDeckDocks(props: { readonly shown: boolean }): JSX.Element {
   return (
     <AppTabBar
       pathname={pathname()}
-      ongoing={docks()}
+      ongoing={<OpeningStep afterReveal>{docks()}</OpeningStep>}
       onSelect={(tab) => {
         if (pathname() !== tab.href) router.push(tab.href);
       }}
@@ -127,7 +131,7 @@ function TabDeckSurface(props: {
       )}
       fallback={props.fallbackChildren?.()}
       navigation={
-        <OpeningStep afterReveal>
+        <OpeningStep>
           <TabDeckDocks shown={routes.active() !== undefined} />
         </OpeningStep>
       }

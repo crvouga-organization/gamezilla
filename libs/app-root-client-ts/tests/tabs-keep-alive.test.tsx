@@ -255,7 +255,7 @@ test('PersistentTabDeck does not eagerly mount /more before the user visits Sett
   expect(paneActive('/more')).toBeNull();
 });
 
-test('after the cold shell reveals, the first route paints before the tab dock mounts', async () => {
+test('after the cold shell reveals, the first route and tab bar paint together before the tab dock mounts', async () => {
   const shell = document.createElement('div');
   shell.dataset['startupShell'] = '';
   const root = document.createElement('div');
@@ -290,6 +290,7 @@ test('after the cold shell reveals, the first route paints before the tab dock m
     expect(app.mounts().home).toBe(1);
     const dock = () => document.querySelector('[data-testid="tab-dock"]');
     expect(dock()).toBeNull();
+    expect(document.querySelector('[data-component="AppTabBar"]')).toBeTruthy();
     for (const paint of frames.splice(0)) paint();
     await settle();
     expect(dock()).toBeTruthy();
