@@ -1,0 +1,54 @@
+# live
+# Reliability and cost efficiency are judged from observed outcomes; missing evidence is not a pass.
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: cost-efficiency-slos-passing
+  displayName: Cost-efficiency SLO checks within infrastructure budgets
+spec:
+  description: >-
+    Of the scheduled infrastructure cost-efficiency checks, the share in which
+    variable cost per MAU (< $0.01), cost per completed multiplayer game
+    (< $0.001), idle connected presence (< $0.0001/hr), zero-cost local
+    gameplay, and Durable Object hibernation invariants all pass.
+  ratioMetric:
+    counter: false
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every scheduled cost-efficiency verification run whose financial,
+            resource-consumption, and architectural cost invariants pass.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every scheduled cost-efficiency verification run.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: infrastructure-cost-efficiency
+  displayName: Infrastructure cost stays too cheap to meter
+  labels:
+    evidence-schedule: daily
+    tier: "1"
+spec:
+  description: >-
+    The app keeps steady-state variable infrastructure cost below $0.0004 per
+    MAU, below $0.00005 per completed multiplayer game, below $0.000005 per idle
+    connected hour, zero PlanetScale queries per live multiplayer move, and zero
+    marginal server cost for purely local gameplay.
+  service: runtime
+  indicatorRef: cost-efficiency-slos-passing
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Timeslices
+  objectives:
+    - displayName: Every cost-efficiency check passes
+      target: 1
+      timeSliceTarget: 1
+      timeSliceWindow: 1h
