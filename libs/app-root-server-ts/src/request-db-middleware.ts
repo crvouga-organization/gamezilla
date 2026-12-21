@@ -218,12 +218,39 @@ async function disconnectRequestSqlClient(sqlClient: SqlClient): Promise<void> {
 
 export const READINESS_PATH = '/api/health/ready';
 const QUERY_PATH = '/api/query';
+const PUBSUB_PATH = '/api/pubsub';
+const AUTH_SESSION_PATH = '/api/auth/session';
+const IDENTITY_ANON_ENSURE_PATH = '/api/identity/anon/ensure';
+const IDENTITY_REFRESH_PATH = '/api/identity/refresh';
+
+function skipsClientConfigMaterialization(pathname: string): boolean {
+  return (
+    pathname === READINESS_PATH ||
+    pathname.startsWith('/api/auth/') ||
+    pathname.startsWith('/api/identity/')
+  );
+}
 
 async function requestConnections(
-  request: Request
+  request: Request,
+  clientConfigMaterialized: boolean
 ): Promise<RequestConnections | undefined> {
   const { pathname } = new URL(request.url);
   if (pathname === READINESS_PATH) return { connections: 1 };
+  if (pathname === PUBSUB_PATH) {
+    return clientConfigMaterialized
+      ? { connections: 2, expectedReads: 1 }
+      : { connections: 1 };
+  }
+  if (
+    pathname === AUTH_SESSION_PATH ||
+    pathname === IDENTITY_ANON_ENSURE_PATH
+  ) {
+    return { connections: 1 };
+  }
+  if (pathname === IDENTITY_REFRESH_PATH) {
+    return { connections: 2, expectedReads: 1 };
+  }
   if (pathname !== QUERY_PATH) return undefined;
   const expectedReads = await queryBatchSize(request);
   return expectedReads === undefined ? undefined : { expectedReads };
@@ -274,11 +301,15 @@ async function attachRequestDatabase(
   args: AttachRequestDatabaseArgs
 ): Promise<Response | void> {
   const { c, next, options, secretStore, clientConfigLatch } = args;
-  const isReadinessProbe = new URL(c.req.url).pathname === READINESS_PATH;
+  const { pathname } = new URL(c.req.url);
+  const skipConfigMaterialization = skipsClientConfigMaterialization(pathname);
   const { authServer, clock, timers, createId } = options;
   const sqlClient = await openRequestSqlClient(
     options,
-    await requestConnections(c.req.raw)
+    await requestConnections(
+      c.req.raw,
+      clientConfigLatch.done || options.desiredClientConfig === null
+    )
   );
   const kv = new KvImplPostgres(sqlClient, clock.now);
   const sessionAuth = createSessionAuth(options);
@@ -303,7 +334,7 @@ async function attachRequestDatabase(
       c.set('sessionAuth', sessionAuth);
       c.set('authServer', authServer);
       try {
-        if (!isReadinessProbe) {
+        if (!skipConfigMaterialization) {
           await materializeClientConfigIfNeeded(
             sqlClient,
             options,
@@ -331,6 +362,7 @@ export function createRequestDbMiddleware(
     if (
       path === '/api/health' ||
       path === '/api/pubsub/health' ||
+      (path === '/api/auth/providers' && c.req.method === 'GET') ||
       /^\/api\/observability\/v1\/(traces|logs|metrics)$/.test(path)
     ) {
       return next();
