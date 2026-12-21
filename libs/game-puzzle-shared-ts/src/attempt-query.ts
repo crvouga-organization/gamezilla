@@ -1,7 +1,7 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import sql, { type SqlFragment } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import {
   DEFAULT_QUERY_LIMIT,
@@ -11,96 +11,15 @@ import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 import * as z from 'zod';
 import { bundledIdPattern } from './bundled-content';
 import {
-  DRAFT_COLUMNS,
   draftColumns,
-  REVISION_COLUMNS,
+  extractPrefixedRows,
   revisionColumns,
 } from './content-document-query';
 import { CONTENT_PAGE_SIZE, contentIds } from './content-query-scope';
 import { contentId } from './content-types';
 import { savedStars } from './puzzle-stars';
 
-const ATTEMPT_COLUMNS = [
-  'id',
-  'created_at',
-  'updated_at',
-  'deleted_at',
-  'owner_id',
-  'puzzle_id',
-  'source_id',
-  'game_id',
-  'mode',
-  'pack_revision_id',
-  'current_position_id',
-  'activity_order',
-  'rules_version',
-] as const;
-
-const POSITION_COLUMNS = [
-  'id',
-  'created_at',
-  'updated_at',
-  'deleted_at',
-  'owner_id',
-  'attempt_id',
-  'parent_id',
-  'history',
-  'conflicted',
-] as const;
-
-const COMPLETION_COLUMNS = [
-  'id',
-  'created_at',
-  'updated_at',
-  'deleted_at',
-  'owner_id',
-  'puzzle_id',
-  'puzzle_revision_id',
-  'attempt_id',
-  'position_id',
-  'statistics',
-] as const;
-
-const attemptColumns = sql`
-  attempts.id AS attempts_id,
-  attempts.created_at AS attempts_created_at,
-  attempts.updated_at AS attempts_updated_at,
-  attempts.deleted_at AS attempts_deleted_at,
-  attempts.owner_id AS attempts_owner_id,
-  attempts.puzzle_id AS attempts_puzzle_id,
-  attempts.source_id AS attempts_source_id,
-  attempts.game_id AS attempts_game_id,
-  attempts.mode AS attempts_mode,
-  attempts.pack_revision_id AS attempts_pack_revision_id,
-  attempts.current_position_id AS attempts_current_position_id,
-  attempts.activity_order AS attempts_activity_order,
-  attempts.rules_version AS attempts_rules_version
-`;
-
-const positionColumns = sql`
-  positions.id AS positions_id,
-  positions.created_at AS positions_created_at,
-  positions.updated_at AS positions_updated_at,
-  positions.deleted_at AS positions_deleted_at,
-  positions.owner_id AS positions_owner_id,
-  positions.attempt_id AS positions_attempt_id,
-  positions.parent_id AS positions_parent_id,
-  positions.history AS positions_history,
-  positions.conflicted AS positions_conflicted
-`;
-
-const completionColumns = sql`
-  completions.id AS completions_id,
-  completions.created_at AS completions_created_at,
-  completions.updated_at AS completions_updated_at,
-  completions.deleted_at AS completions_deleted_at,
-  completions.owner_id AS completions_owner_id,
-  completions.puzzle_id AS completions_puzzle_id,
-  completions.puzzle_revision_id AS completions_puzzle_revision_id,
-  completions.attempt_id AS completions_attempt_id,
-  completions.position_id AS completions_position_id,
-  completions.statistics AS completions_statistics
-`;
+const ATTEMPT_PROJECTION = sql`a.id AS a_id,a.created_at AS a_created_at,a.updated_at AS a_updated_at,a.deleted_at AS a_deleted_at,a.owner_id AS a_owner_id,a.puzzle_id AS a_puzzle_id,a.source_id AS a_source_id,a.game_id AS a_game_id,a.mode AS a_mode,a.pack_revision_id AS a_pack_revision_id,a.current_position_id AS a_current_position_id,a.activity_order AS a_activity_order,a.rules_version AS a_rules_version,q.id AS q_id,q.created_at AS q_created_at,q.updated_at AS q_updated_at,q.deleted_at AS q_deleted_at,q.owner_id AS q_owner_id,q.attempt_id AS q_attempt_id,q.parent_id AS q_parent_id,q.history AS q_history,q.conflicted AS q_conflicted,c.id AS c_id,c.created_at AS c_created_at,c.updated_at AS c_updated_at,c.deleted_at AS c_deleted_at,c.owner_id AS c_owner_id,c.puzzle_id AS c_puzzle_id,c.puzzle_revision_id AS c_puzzle_revision_id,c.attempt_id AS c_attempt_id,c.position_id AS c_position_id,c.statistics AS c_statistics,${revisionColumns},${draftColumns}`;
 
 type AttemptDetailIds = {
   readonly positions: readonly string[];
@@ -124,22 +43,6 @@ function attemptDetailIds(attempts: readonly QueryRow[]): AttemptDetailIds {
       row['mode'] === 'playtest' ? [String(row['source_id'])] : []
     ),
   };
-}
-
-function projectPrefixedRows(
-  rows: readonly QueryRow[],
-  alias: string,
-  columns: readonly string[]
-): QueryRow[] {
-  return rows.flatMap((row) =>
-    typeof row[`${alias}_id`] === 'string'
-      ? [
-          Object.fromEntries(
-            columns.map((column) => [column, row[`${alias}_${column}`]])
-          ),
-        ]
-      : []
-  );
 }
 
 function compareNullableDesc<T>(
@@ -187,29 +90,14 @@ function compareAttemptRecency(a: QueryRow, b: QueryRow): number {
 }
 
 function splitAttemptBundleRows(rows: readonly QueryRow[]) {
-  const orderedAttempts = projectPrefixedRows(
-    rows,
-    'attempts',
-    ATTEMPT_COLUMNS
-  ).sort(compareAttemptRecency);
   return {
-    puzzle_content_attempts: orderedAttempts,
-    puzzle_content_positions: projectPrefixedRows(
-      rows,
-      'positions',
-      POSITION_COLUMNS
+    puzzle_content_attempts: extractPrefixedRows(rows, 'a_').sort(
+      compareAttemptRecency
     ),
-    puzzle_content_completions: projectPrefixedRows(
-      rows,
-      'completions',
-      COMPLETION_COLUMNS
-    ),
-    puzzle_content_revisions: projectPrefixedRows(
-      rows,
-      'revisions',
-      REVISION_COLUMNS
-    ),
-    puzzle_content_drafts: projectPrefixedRows(rows, 'drafts', DRAFT_COLUMNS),
+    puzzle_content_positions: extractPrefixedRows(rows, 'q_'),
+    puzzle_content_completions: extractPrefixedRows(rows, 'c_'),
+    puzzle_content_revisions: extractPrefixedRows(rows, 'r_'),
+    puzzle_content_drafts: extractPrefixedRows(rows, 'f_'),
   };
 }
 
@@ -246,53 +134,14 @@ async function readAttemptDetails(
 }
 
 function attemptBundleDetailCtes(actor: string) {
-  return sql`
-    positions AS (
-      SELECT * FROM puzzle_content_positions
-      WHERE owner_id = ${actor}
-        AND id IN (SELECT current_position_id FROM attempts WHERE current_position_id IS NOT NULL)
-    ), completions AS (
-      SELECT * FROM puzzle_content_completions
-      WHERE owner_id = ${actor}
-        AND puzzle_revision_id IN (SELECT source_id FROM attempts WHERE mode = 'ordinary')
-    ), revisions AS (
-      SELECT * FROM puzzle_content_revisions
-      WHERE id IN (
-        SELECT source_id FROM attempts WHERE mode = 'ordinary'
-        UNION
-        SELECT pack_revision_id FROM attempts WHERE pack_revision_id IS NOT NULL
-      )
-    ), drafts AS (
-      SELECT * FROM puzzle_content_drafts
-      WHERE owner_id = ${actor}
-        AND id IN (SELECT source_id FROM attempts WHERE mode = 'playtest')
-    ), matching_ids AS (
-      SELECT id FROM attempts
-      UNION SELECT id FROM positions
-      UNION SELECT id FROM completions
-      UNION SELECT id FROM revisions
-      UNION SELECT id FROM drafts
-    ), matching_content AS (
-      SELECT matching_ids.id, ${attemptColumns}, ${positionColumns}, ${completionColumns}, ${revisionColumns}, ${draftColumns}
-      FROM matching_ids
-      LEFT JOIN attempts ON attempts.id = matching_ids.id
-      LEFT JOIN positions ON positions.id = matching_ids.id
-      LEFT JOIN completions ON completions.id = matching_ids.id
-      LEFT JOIN revisions ON revisions.id = matching_ids.id
-      LEFT JOIN drafts ON drafts.id = matching_ids.id
-    )
-    SELECT * FROM matching_content ORDER BY id
-  `;
+  return sql`q AS (SELECT * FROM puzzle_content_positions WHERE owner_id=${actor} AND id IN (SELECT current_position_id FROM a WHERE current_position_id IS NOT NULL)),c AS (SELECT * FROM puzzle_content_completions WHERE owner_id=${actor} AND puzzle_revision_id IN (SELECT source_id FROM a WHERE mode='ordinary')),r AS (SELECT * FROM puzzle_content_revisions WHERE id IN (SELECT source_id FROM a WHERE mode='ordinary' UNION SELECT pack_revision_id FROM a WHERE pack_revision_id IS NOT NULL)),f AS (SELECT * FROM puzzle_content_drafts WHERE owner_id=${actor} AND id IN (SELECT source_id FROM a WHERE mode='playtest')),m AS (SELECT id FROM a UNION SELECT id FROM q UNION SELECT id FROM c UNION SELECT id FROM r UNION SELECT id FROM f),mc AS (SELECT m.id,${ATTEMPT_PROJECTION} FROM m LEFT JOIN a ON a.id=m.id LEFT JOIN q ON q.id=m.id LEFT JOIN c ON c.id=m.id LEFT JOIN r ON r.id=m.id LEFT JOIN f ON f.id=m.id) SELECT * FROM mc ORDER BY id`;
 }
 
 async function runAttemptBundleOrFallback(
   ctx: QueryCtx,
   actor: string,
-  bundleQuery: SqlFragment,
-  fallback: {
-    readonly sql: SqlFragment;
-    readonly limit?: number;
-  }
+  bundleQuery: Sql<unknown>,
+  fallback: { readonly sql: Sql<unknown>; readonly limit?: number }
 ) {
   try {
     return splitAttemptBundleRows(await ctx.db.query(sql`${bundleQuery}`));
@@ -352,6 +201,8 @@ function unfinishedBy(actor: string) {
   return sql`NOT EXISTS (SELECT c.id FROM puzzle_content_completions c WHERE c.owner_id = ${actor} AND c.puzzle_revision_id = puzzle_content_attempts.source_id)`;
 }
 
+const ATTEMPT_ORDER = sql`ORDER BY activity_order DESC NULLS LAST,updated_at DESC NULLS LAST,id DESC`;
+
 async function attemptsOwned(ctx: QueryCtx, params: AttemptParams) {
   const actor = ctx.env.actorId;
   const selected =
@@ -367,28 +218,12 @@ async function attemptsOwned(ctx: QueryCtx, params: AttemptParams) {
       ? sql`1 = 1`
       : sql`pack_revision_id = ${params.packRevisionId}`;
   const unfinished = params.unfinishedOnly ? unfinishedBy(actor) : sql`1 = 1`;
+  const base = sql`SELECT * FROM puzzle_content_attempts WHERE owner_id=${actor} AND game_id=${params.gameId} AND ${selected} AND ${source} AND ${pack} AND ${unfinished} ${ATTEMPT_ORDER}`;
   return runAttemptBundleOrFallback(
     ctx,
     actor,
-    sql`
-      WITH attempts AS (
-        SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id,
-          source_id, game_id, mode, pack_revision_id, current_position_id,
-          activity_order, rules_version
-        FROM puzzle_content_attempts
-        WHERE owner_id = ${actor} AND game_id = ${params.gameId}
-          AND ${selected} AND ${source} AND ${pack} AND ${unfinished}
-        ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-        LIMIT 32
-      ), ${attemptBundleDetailCtes(actor)}
-    `,
-    {
-      sql: sql`
-        SELECT * FROM puzzle_content_attempts WHERE owner_id = ${actor} AND game_id = ${params.gameId}
-          AND ${selected} AND ${source} AND ${pack} AND ${unfinished} ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-      `,
-      limit: CONTENT_PAGE_SIZE,
-    }
+    sql`WITH a AS (${base} LIMIT 32),${attemptBundleDetailCtes(actor)}`,
+    { sql: base, limit: CONTENT_PAGE_SIZE }
   );
 }
 
@@ -454,27 +289,12 @@ async function unfinishedPackAttempts(
   const actor = ctx.env.actorId;
   const games = [...new Set(requests.map((request) => request.gameId))];
   const packs = [...new Set(requests.map((request) => request.packRevisionId))];
+  const base = sql`SELECT * FROM puzzle_content_attempts WHERE owner_id=${actor} AND game_id IN (${contentIds(games)}) AND ${olderThan(FIRST_PAGE)} AND pack_revision_id IN (${contentIds(packs)}) AND ${unfinishedBy(actor)} ${ATTEMPT_ORDER}`;
   const read = await runAttemptBundleOrFallback(
     ctx,
     actor,
-    sql`
-      WITH attempts AS (
-        SELECT id, created_at, updated_at, deleted_at, owner_id, puzzle_id,
-          source_id, game_id, mode, pack_revision_id, current_position_id,
-          activity_order, rules_version
-        FROM puzzle_content_attempts
-        WHERE owner_id = ${actor} AND game_id IN (${contentIds(games)})
-          AND ${olderThan(FIRST_PAGE)} AND pack_revision_id IN (${contentIds(packs)}) AND ${unfinishedBy(actor)}
-        ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-      ), ${attemptBundleDetailCtes(actor)}
-    `,
-    {
-      sql: sql`
-        SELECT * FROM puzzle_content_attempts WHERE owner_id = ${actor} AND game_id IN (${contentIds(games)})
-          AND ${olderThan(FIRST_PAGE)} AND pack_revision_id IN (${contentIds(packs)}) AND ${unfinishedBy(actor)}
-        ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-      `,
-    }
+    sql`WITH a AS (${base}),${attemptBundleDetailCtes(actor)}`,
+    { sql: base }
   );
   return requests.map((request) =>
     sliceAttemptDetailsForPack(

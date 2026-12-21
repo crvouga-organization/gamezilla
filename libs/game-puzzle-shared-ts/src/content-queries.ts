@@ -86,41 +86,9 @@ export const puzzleContentOwned = defineQuery({
   authorize: queryRequires(PERMISSION.puzzlesReadOwnContent),
   async run(ctx, params) {
     const actor = ctx.env.actorId;
-    const rows = await ctx.db.query(sql`
-      WITH documents AS (
-        SELECT * FROM puzzle_content_documents
-        WHERE owner_id = ${actor} AND game_id = ${params.gameId}
-          AND ${contentPageCondition(params)}
-        ORDER BY id
-        LIMIT 32
-      ), publications AS (
-        SELECT * FROM puzzle_content_publications
-        WHERE owner_id = ${actor} AND id IN (SELECT id FROM documents)
-      ), drafts AS (
-        SELECT * FROM puzzle_content_drafts
-        WHERE owner_id = ${actor} AND id IN (
-          SELECT working_draft_id FROM documents WHERE working_draft_id IS NOT NULL
-        )
-      ), revisions AS (
-        SELECT * FROM puzzle_content_revisions
-        WHERE owner_id = ${actor} AND id IN (
-          SELECT published_revision_id FROM documents WHERE published_revision_id IS NOT NULL
-        )
-      ), matching_ids AS (
-        SELECT id FROM documents
-        UNION SELECT id FROM publications
-        UNION SELECT id FROM drafts
-        UNION SELECT id FROM revisions
-      ), matching_content AS (
-        SELECT matching_ids.id, ${CONTENT_DOCUMENT_PROJECTION}
-        FROM matching_ids
-        LEFT JOIN documents ON documents.id = matching_ids.id
-        LEFT JOIN publications ON publications.id = matching_ids.id
-        LEFT JOIN drafts ON drafts.id = matching_ids.id
-        LEFT JOIN revisions ON revisions.id = matching_ids.id
-      )
-      SELECT * FROM matching_content ORDER BY id
-    `);
+    const rows = await ctx.db.query(
+      sql`WITH d AS (SELECT * FROM puzzle_content_documents WHERE owner_id=${actor} AND game_id=${params.gameId} AND ${contentPageCondition(params)} ORDER BY id LIMIT 32),p AS (SELECT * FROM puzzle_content_publications WHERE owner_id=${actor} AND id IN (SELECT id FROM d)),f AS (SELECT * FROM puzzle_content_drafts WHERE owner_id=${actor} AND id IN (SELECT working_draft_id FROM d WHERE working_draft_id IS NOT NULL)),r AS (SELECT * FROM puzzle_content_revisions WHERE owner_id=${actor} AND id IN (SELECT published_revision_id FROM d WHERE published_revision_id IS NOT NULL)),m AS (SELECT id FROM d UNION SELECT id FROM p UNION SELECT id FROM f UNION SELECT id FROM r),mc AS (SELECT m.id,${CONTENT_DOCUMENT_PROJECTION} FROM m LEFT JOIN d ON d.id=m.id LEFT JOIN p ON p.id=m.id LEFT JOIN f ON f.id=m.id LEFT JOIN r ON r.id=m.id) SELECT * FROM mc ORDER BY id`
+    );
     return splitDocumentContentRows(rows);
   },
 });
