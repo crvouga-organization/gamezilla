@@ -39,6 +39,7 @@ export type PuzzlePlayScreenModel = {
   includeAllPuzzles: () => void;
   testLoadingStatus: Accessor<PuzzleTestLoadingStatusProps>;
   startDenial: Accessor<Decision | null>;
+  dismissStartDenial: () => void;
 };
 
 function createTestLoadingStatus(args: {
@@ -177,5 +178,6 @@ export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
       alreadyRated,
     }),
     startDenial: gate.denial,
+    dismissStartDenial: gate.dismiss,
   };
 }

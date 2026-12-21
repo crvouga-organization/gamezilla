@@ -90,17 +90,19 @@ async function hitMatchedLimit(d: Director): Promise<void> {
   const a = d.actor('A');
   await d.step(
     ['matched-limit', 'Matchmaking', 'A'],
-    'Open Matchmaking and try to find an opponent past the daily matched-games limit',
-    'The matchmaking limit alert appears on screen',
+    'Dismiss the puzzle limit modal, open Matchmaking, and try to find an opponent past the daily matched-games limit',
+    'The matchmaking limit modal appears with a link to Usage',
     async () => {
+      await a.hit('chess-puzzle-limit-dismiss');
       await a.hit(H.navBack);
       await a.hit(H.gameChoice('multiplayer'));
       await a.see('multiplayer-find');
       await a.hit('multiplayer-find');
-      await a.see('multiplayer-command-denial', 'midnight UTC');
-      await expect(
-        a.page.getByText("You've used today's free games")
-      ).toBeVisible();
+      await a.see(
+        'multiplayer-command-denial',
+        "You've used today's free games"
+      );
+      await a.see('multiplayer-command-denial-action', 'View usage & recharge');
     }
   );
 }
@@ -109,9 +111,10 @@ async function hitHostingLimit(d: Director): Promise<void> {
   const a = d.actor('A');
   await d.step(
     ['hosting-limit', 'Hosting', 'A'],
-    'Return to the lobby and try to start a second space',
+    'Dismiss the matchmaking limit modal, return to the lobby, and try to start a second space',
     'The hosting limit modal appears offering Plus',
     async () => {
+      await a.hit('multiplayer-command-denial-dismiss');
       await a.hit(H.spaceClose);
       await a.see(H.spaceStart);
       await a.hit(H.spaceStart);
