@@ -65,7 +65,7 @@ test('cold OPTIONS preflight answers before loading product-server and warms it 
       'content-type',
       'traceparent',
       'x-anon-id',
-      'x-sync-protocol-version',
+      'x-sync-protocol',
     ])
   );
 }, 60_000);

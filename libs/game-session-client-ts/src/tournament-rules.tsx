@@ -1,10 +1,13 @@
 import type { Tournament } from '@libs/game-session-shared-ts/space-tournament';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Details,
+  Narrative,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { createSignal, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import { TournamentVariant } from './tournament-options';
 
 function ClockLabel(props: { timed: boolean; entry?: Tournament | undefined }) {
@@ -54,7 +57,11 @@ export function FormatChoice(props: {
   );
 }
 
-function FormatRules(props: { arena: boolean; swiss: boolean; seats: number }) {
+export function FormatRules(props: {
+  arena: boolean;
+  swiss: boolean;
+  seats: number;
+}) {
   return (
     <Narrative purpose="metadata">
       {props.arena
@@ -66,33 +73,36 @@ function FormatRules(props: { arena: boolean; swiss: boolean; seats: number }) {
   );
 }
 
-export function TournamentRules(props: {
+export function TournamentSummary(props: {
   arena: boolean;
   swiss: boolean;
   seats: number;
-  entry?: Tournament | undefined;
+  entry: Tournament;
   timed: boolean;
 }) {
-  const [expanded, setExpanded] = createSignal(false);
   return (
-    <>
+    <Section purpose="introduction">
       <ClockLabel timed={props.timed} entry={props.entry} />
-      <Show when={props.entry?.options && props.entry}>
-        {(entry) => <TournamentVariant entry={entry()} />}
+      <Show when={props.entry.options}>
+        <TournamentVariant entry={props.entry} />
       </Show>
       <FormatRules
         seats={props.seats}
         arena={props.arena}
         swiss={props.swiss}
       />
-      <Action
-        purpose="support"
-        scope="item"
-        label={expanded() ? t`Hide tournament rules` : t`Scoring and rules`}
-        run={() => setExpanded(!expanded())}
-        dataSet={{ testid: 'tournament-rules' }}
-      />
-      <Show when={expanded()}>
+    </Section>
+  );
+}
+
+export function TournamentRules(props: { arena: boolean; seats: number }) {
+  return (
+    <Details
+      purpose="alternatives"
+      title={t`Scoring and rules`}
+      toggleTestId="tournament-rules"
+    >
+      <Section purpose="description">
         <Narrative purpose="metadata">
           <Trans>
             Win 3 · Shared win 2 · Draw 1 · Loss 0. Equal scores share a rank.
@@ -121,8 +131,8 @@ export function TournamentRules(props: {
             removes a player, the game does not count.
           </Trans>
         </Narrative>
-      </Show>
-    </>
+      </Section>
+    </Details>
   );
 }
 

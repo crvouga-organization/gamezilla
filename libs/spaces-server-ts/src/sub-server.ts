@@ -9,6 +9,11 @@ import { registerSpaceRestrictions } from './space-restrictions';
 import { spaceRoomGrants } from './space-room-grants';
 import { registerSpaceWithdrawal } from './space-withdrawal-consumer';
 
+export {
+  prefetchSpaceMemberships,
+  serverSpaceByLink,
+} from './prefetch-space-memberships';
+
 export function createSpacesServer(
   rooms: RoomServicePort,
   blocks: SpaceBlockRelation | null = null

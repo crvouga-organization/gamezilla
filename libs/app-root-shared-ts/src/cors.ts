@@ -10,28 +10,24 @@ const STANDARD_ALLOW_HEADERS = [
   'Pragma',
   'traceparent',
   'x-anon-id',
-  'x-sync-protocol-version',
+  'x-sync-protocol',
 ] as const;
 const DEFAULT_ALLOW_HEADERS = STANDARD_ALLOW_HEADERS.join(', ');
 const PREFLIGHT_MAX_AGE_SECONDS = 86_400;
 
-function allowHeadersForPreflight(
-  requestHeaders: string | null | undefined
-): string {
-  const requested = requestHeaders?.trim() ?? '';
-  if (requested.length === 0) return DEFAULT_ALLOW_HEADERS;
-  const merged: string[] = [];
+function mergeAllowedHeaders(requestHeaders: string): string {
   const seen = new Set<string>();
-  const add = (header: string): void => {
-    const trimmed = header.trim();
+  const merged: string[] = [];
+  const push = (name: string): void => {
+    const trimmed = name.trim();
     if (trimmed.length === 0) return;
     const key = trimmed.toLowerCase();
     if (seen.has(key)) return;
     seen.add(key);
     merged.push(trimmed);
   };
-  for (const header of requested.split(',')) add(header);
-  for (const header of STANDARD_ALLOW_HEADERS) add(header);
+  for (const name of STANDARD_ALLOW_HEADERS) push(name);
+  for (const name of requestHeaders.split(',')) push(name);
   return merged.join(', ');
 }
 
@@ -174,12 +170,11 @@ export function buildPreflightResponse(
   headers.set('Access-Control-Allow-Methods', ALLOW_METHODS);
   headers.set('Access-Control-Max-Age', String(PREFLIGHT_MAX_AGE_SECONDS));
   const requested = requestHeaders?.trim() ?? '';
-  headers.set(
-    'Access-Control-Allow-Headers',
-    allowHeadersForPreflight(requestHeaders)
-  );
   if (requested.length > 0) {
+    headers.set('Access-Control-Allow-Headers', mergeAllowedHeaders(requested));
     headers.append('Vary', 'Access-Control-Request-Headers');
+  } else {
+    headers.set('Access-Control-Allow-Headers', DEFAULT_ALLOW_HEADERS);
   }
   return new Response(null, { status: 204, headers });
 }

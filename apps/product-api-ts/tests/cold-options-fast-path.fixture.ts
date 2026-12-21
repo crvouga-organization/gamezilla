@@ -65,7 +65,7 @@ const allowed = await worker.fetch(
       Origin: 'https://www.example.app',
       'Access-Control-Request-Method': 'POST',
       'Access-Control-Request-Headers':
-        'content-type,x-anon-id,x-sync-protocol-version',
+        'content-type,x-anon-id,x-sync-protocol',
     },
   }),
   env,
