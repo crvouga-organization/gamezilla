@@ -5,6 +5,7 @@ import {
 } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { idents, join } from '@pkgs/sql-root-shared-ts/sql';
+import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { MultiplayerGame } from './game-state';
 import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
@@ -22,6 +23,40 @@ export type MultiplayerOwnerFacts = {
   readonly unfinished: number;
   readonly colourBalance: number;
 };
+
+type MultiplayerCommandReceipt = {
+  readonly game_id: string;
+  readonly kind: string;
+};
+
+function isMultiplayerCommandReceipt(
+  value: unknown
+): value is MultiplayerCommandReceipt | undefined {
+  return (
+    value === undefined ||
+    (typeof value === 'object' &&
+      value !== null &&
+      'game_id' in value &&
+      'kind' in value)
+  );
+}
+
+export function readMultiplayerCommandReceipt(
+  tx: SqlTx,
+  ownerId: string,
+  requestId: string
+): Promise<MultiplayerCommandReceipt | undefined> {
+  return rememberRead(
+    tx,
+    `multiplayer-command-receipt:${ownerId}:${requestId}`,
+    async () => {
+      const rows = await tx.query(sql<MultiplayerCommandReceipt>`
+        SELECT game_id, kind FROM chess_multiplayer_commands WHERE owner_id = ${ownerId} AND request_id = ${requestId}`);
+      return rows[0];
+    },
+    isMultiplayerCommandReceipt
+  );
+}
 
 function endsGame(before: MultiplayerGame, after: MultiplayerGame): boolean {
   return before.outcome === 'ongoing' && after.outcome !== 'ongoing';
@@ -251,10 +286,8 @@ export class MultiplayerGameRepository {
   async readReceipt(
     ownerId: string,
     requestId: string
-  ): Promise<{ readonly game_id: string; readonly kind: string } | undefined> {
-    const rows = await this.tx.query(sql<{ game_id: string; kind: string }>`
-      SELECT game_id, kind FROM chess_multiplayer_commands WHERE owner_id = ${ownerId} AND request_id = ${requestId}`);
-    return rows[0];
+  ): Promise<MultiplayerCommandReceipt | undefined> {
+    return readMultiplayerCommandReceipt(this.tx, ownerId, requestId);
   }
 
   checkReceipt(

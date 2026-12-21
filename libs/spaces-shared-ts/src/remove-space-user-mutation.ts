@@ -1,27 +1,31 @@
+import { decideInMutationSnapshot } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import * as z from 'zod';
 import { spaceUserEntityId } from './participation-ids';
-import {
-  getSpaceHost,
-  hostMemberId,
-  memberId,
-  spaceIdArgs,
-} from './space-mutation-helpers';
-import { requireSpacePermission } from './space-permission';
+import { memberId, spaceIdArgs } from './space-mutation-helpers';
+import { readSpacePermissionState } from './space-permission';
 import { removeSpaceRoomMember } from './space-withdrawal';
+
 export const removeSpaceUserMutation = defineMutation({
   name: 'removeSpaceUser',
   args: spaceIdArgs.extend({ userId: z.string().min(1) }),
   async run({ tx, env }, { spaceId, userId }) {
-    await requireSpacePermission(tx, env, {
-      spaceId,
-      permission: PERMISSION.spacesManageMembers,
-      message: 'Only the host can manage space users.',
-    });
-    if (userId === hostMemberId(await getSpaceHost(tx, spaceId))) {
+    const spaceState = await readSpacePermissionState(tx, env, spaceId);
+    const decision = decideInMutationSnapshot(
+      spaceState.permissions,
+      PERMISSION.spacesManageMembers,
+      { spacePresence: spaceState.presence }
+    );
+    if (!decision.allowed) {
+      throw new MutationError(
+        'SPACE_PERMISSION_DENIED',
+        'Only the host can manage space users.'
+      );
+    }
+    if (userId === spaceState.hostMemberId) {
       throw new MutationError(
         'SPACE_INVALID_INPUT',
         'Use Leave to stop your space.'
