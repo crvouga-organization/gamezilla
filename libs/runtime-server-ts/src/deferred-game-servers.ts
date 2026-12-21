@@ -1,3 +1,9 @@
+import { MultiplayerAvailability } from '@libs/game-matchmaking-shared-ts/multiplayer-availability';
+import {
+  MultiplayerNoticesDue,
+  MultiplayerTurnReminderDue,
+} from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
+import { OpponentRequested } from '@libs/game-matchmaking-shared-ts/opponent-requested';
 import {
   catalogueSource,
   uploadCatalogueSource,
@@ -12,6 +18,7 @@ import {
   type LazyMatchRulesSource,
 } from '@libs/game-session-server-ts/match-control-catalog';
 import { lazyMatchmakingStatsRunner } from '@libs/game-session-server-ts/matchmaking-stats-runner';
+import { registerMatchRoomConsumers } from '@libs/game-session-server-ts/multiplayer-room-server';
 import { lazyProfileMatchRunners } from '@libs/game-session-server-ts/profile-match-runners';
 import { GAME_SERVER_MUTATIONS_BEFORE_ACCEPT } from '@libs/runtime-shared-ts/app-subs-boot';
 import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
@@ -22,13 +29,20 @@ import {
   type SubServer,
 } from '@libs/sub-shared-ts/server';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { MutationExecutor } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import type { ResultQueryRunner } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import type { MutationAuthorizeCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { AppSubServerDeps } from './app-sub-servers-core';
 import { SHIPPED_MATCH_CONTROLS } from './shipped-match-controls';
+
+export const DEFERRED_FOREGROUND_OUTBOX_TYPES: ReadonlySet<string> = new Set([
+  MultiplayerNoticesDue.type,
+  MultiplayerTurnReminderDue.type,
+  MultiplayerAvailability.type,
+  OpponentRequested.type,
+]);
 
 type Ready = (servers: readonly SubServer[]) => void;
 
@@ -47,6 +61,7 @@ type LoadState = {
   onReady: Ready | null;
   pending: Promise<LoadedGameBundle> | null;
   sealed: boolean;
+  readonly eagerConsumerIds: Set<string>;
   readonly deps: AppSubServerDeps;
   readonly loadModule: GameServersLoader;
 };
@@ -99,6 +114,7 @@ function uploadExecutor(
 }
 
 function deferredResultServer(
+  state: LoadState,
   matchRules: LazyMatchRulesSource,
   loadRunner: (name: string) => Promise<ResultQueryRunner>,
   loadExecutor: (name: string) => Promise<MutationExecutor>
@@ -116,7 +132,29 @@ function deferredResultServer(
       composedRunner(catalogueSource, loadRunner),
     ],
     mutationExecutors: [uploadExecutor(loadExecutor)],
+    registerOutbox(registry) {
+      const before = new Set(registry.all().map((consumer) => consumer.id));
+      registerMatchRoomConsumers(registry, state.deps.rooms);
+      for (const consumer of registry.all()) {
+        if (!before.has(consumer.id)) state.eagerConsumerIds.add(consumer.id);
+      }
+    },
   });
+}
+
+function registerDeferredOutboxConsumers(
+  registry: OutboxConsumerRegistry,
+  eagerConsumerIds: ReadonlySet<string>,
+  servers: readonly SubServer[]
+): void {
+  const staged = new OutboxConsumerRegistry();
+  for (const server of servers) {
+    server.register?.();
+    server.registerOutbox?.(staged);
+  }
+  for (const consumer of staged.all()) {
+    if (!eagerConsumerIds.has(consumer.id)) registry.register(consumer);
+  }
 }
 
 function loadGameBundle(state: LoadState): Promise<LoadedGameBundle> {
@@ -132,10 +170,11 @@ function loadGameBundle(state: LoadState): Promise<LoadedGameBundle> {
       'prepareGameServers'
     );
     state.sealed = true;
-    for (const server of servers) {
-      server.register?.();
-      server.registerOutbox?.(state.registry);
-    }
+    registerDeferredOutboxConsumers(
+      state.registry,
+      state.eagerConsumerIds,
+      servers
+    );
     state.onReady?.(servers);
     return { servers, turnGames: loaded.TURN_GAMES };
   })();
@@ -222,12 +261,19 @@ function wrapWithGameServers(
   };
 }
 
+function needsGameOutboxConsumers(
+  eventTypes: readonly string[] | undefined
+): boolean {
+  if (eventTypes === undefined) return true;
+  return eventTypes.some((type) => DEFERRED_FOREGROUND_OUTBOX_TYPES.has(type));
+}
+
 export function createDeferredGameServers(
   deps: AppSubServerDeps,
   options?: { readonly loadModule?: GameServersLoader }
 ): {
   readonly server: SubServer;
-  readonly prepare: () => Promise<void>;
+  readonly prepare: (eventTypes?: readonly string[]) => Promise<void>;
   attach(registry: OutboxConsumerRegistry, onReady: Ready): void;
   wrap(core: ComposedSubServers): ComposedSubServers;
 } {
@@ -236,6 +282,7 @@ export function createDeferredGameServers(
     onReady: null,
     pending: null,
     sealed: false,
+    eagerConsumerIds: new Set(),
     deps,
     loadModule: options?.loadModule ?? (() => import('./app-sub-servers')),
   };
@@ -245,11 +292,15 @@ export function createDeferredGameServers(
   };
   return {
     server: deferredResultServer(
+      state,
       matchRules,
       (name) => runnerNamed(state, name),
       (name) => executorNamed(state, name)
     ),
-    prepare: () => loadGameServers(state).then(() => undefined),
+    prepare: (eventTypes) =>
+      needsGameOutboxConsumers(eventTypes)
+        ? loadGameServers(state).then(() => undefined)
+        : Promise.resolve(),
     attach(next, ready) {
       state.registry = next;
       state.onReady = ready;

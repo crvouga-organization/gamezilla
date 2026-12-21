@@ -325,6 +325,9 @@ export const StudyBot: Story = {
     const canvas = within(canvasElement.ownerDocument.body);
     const press = async (name: string) =>
       userEvent.click(await canvas.findByRole('button', { name }));
+    if (!canvas.queryByRole('button', { name: 'Play from here' })) {
+      await press('More');
+    }
     await press('Play from here');
     await press('Play as White');
     const pawn = await canvas.findByRole('button', { name: /^e2, White pawn/ });
