@@ -5,6 +5,10 @@ import {
   lightCyclesConfig,
 } from '@libs/light-cycles-shared-ts/light-cycles-config';
 import {
+  decodeLightCyclesPosition,
+  lightCyclesPositionCodec,
+} from '@libs/light-cycles-shared-ts/light-cycles-position';
+import {
   initialLightCyclesState,
   type LightCyclesState,
 } from '@libs/light-cycles-shared-ts/light-cycles-state';
@@ -176,4 +180,21 @@ test('a crowded four-rider arena stays a few hundred characters', () => {
   expect(crowded.trails.replaceAll('.', '').length).toBeGreaterThan(250);
   expect(encoded.length).toBeLessThan(512);
   expect(fourCodec.decode(encoded)).toEqual(crowded);
+});
+
+test('decodeLightCyclesPosition caches two adjacent frames for cue and board readers', () => {
+  const positionCodec = lightCyclesPositionCodec(2);
+  const start = initialLightCyclesState(config, LIGHT_CYCLES_SEATS[2]);
+  const next = { ...start, phaseTick: start.phaseTick + 1 };
+  const firstPos = positionCodec.encode(start);
+  const secondPos = positionCodec.encode(next);
+  const first = decodeLightCyclesPosition(firstPos);
+  const second = decodeLightCyclesPosition(secondPos);
+  expect(first).toEqual(start);
+  expect(second).toEqual(next);
+  expect(decodeLightCyclesPosition(firstPos)).toBe(first);
+  expect(decodeLightCyclesPosition(secondPos)).toBe(second);
+  expect(decodeLightCyclesPosition(firstPos)).toBe(first);
+  expect(decodeLightCyclesPosition('lc:not-a-position')).toBeNull();
+  expect(decodeLightCyclesPosition(secondPos)).toBe(second);
 });

@@ -1,5 +1,3 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
-
 const CELL_TOKENS: Readonly<Record<string, string>> = {
   '.': '.',
   '0': 'a',
@@ -15,47 +13,75 @@ const TOKEN_CELLS: Readonly<Record<string, string>> = {
   d: '3',
 };
 
-const TRAIL_RUN = /([\s\S])\1*/g;
-const TRAIL_TOKEN = /([0-9]+)?([.a-d])/g;
-
-function encodeRun(run: RegExpMatchArray): string {
-  const cell = present(run[1], 'run[1]');
-  const token = CELL_TOKENS[cell];
-  if (token === undefined) throw new Error('unknown Light Cycles trail cell');
-  const length = run[0].length;
-  return length === 1 ? token : `${length}${token}`;
+function formatRun(cell: string, count: number): string {
+  const token = CELL_TOKENS[cell] ?? '';
+  return count === 1 ? token : `${count}${token}`;
 }
 
 export function encodeTrailRuns(trails: string): string {
-  return [...trails.matchAll(TRAIL_RUN)].map(encodeRun).join('');
+  const length = trails.length;
+  if (length === 0) return '';
+  const out: string[] = [];
+  let runCell = trails[0] ?? '';
+  let runLength = 0;
+  for (let index = 0; index < length; index++) {
+    const cell = trails[index] ?? '';
+    if (CELL_TOKENS[cell] === undefined)
+      throw new Error('unknown Light Cycles trail cell');
+    if (cell === runCell) {
+      runLength++;
+      continue;
+    }
+    out.push(formatRun(runCell, runLength));
+    runCell = cell;
+    runLength = 1;
+  }
+  out.push(formatRun(runCell, runLength));
+  return out.join('');
 }
 
-type TrailRun = { readonly count: number; readonly cell: string };
+function isDigit(code: number): boolean {
+  return code >= 48 && code <= 57;
+}
 
-function trailRunOf(token: RegExpMatchArray): TrailRun | null {
-  const cell = present(
-    TOKEN_CELLS[present(token[2], 'token[2]')],
-    'TOKEN_CELLS[token[2]]'
-  );
-  const digits = token[1];
-  if (digits === undefined) return { count: 1, cell };
-  const count = Number(digits);
-  return count < 2 || digits.startsWith('0') ? null : { count, cell };
+function parseRunCount(
+  encoded: string,
+  start: number
+): readonly [count: number, next: number] | null {
+  const first = encoded.charCodeAt(start);
+  if (!isDigit(first)) return [1, start];
+  if (first === 48) return null;
+  let end = encoded.length;
+  for (let pos = start + 1; pos < encoded.length; pos++) {
+    if (!isDigit(encoded.charCodeAt(pos))) {
+      end = pos;
+      break;
+    }
+  }
+  const count = Number(encoded.slice(start, end));
+  if (count < 2 || !Number.isSafeInteger(count) || end >= encoded.length)
+    return null;
+  return [count, end];
 }
 
 export function decodeTrailRuns(encoded: string, cells: number): string | null {
-  const tokens = [...encoded.matchAll(TRAIL_TOKEN)];
-  if (tokens.map((token) => token[0]).join('') !== encoded) return null;
+  const length = encoded.length;
   const runs: string[] = [];
   let total = 0;
   let previous = '';
-  for (const token of tokens) {
-    const run = trailRunOf(token);
-    if (run === null || run.cell === previous) return null;
-    total += run.count;
+  let index = 0;
+  for (let step = 0; step < length; step++) {
+    if (index >= length) break;
+    const parsed = parseRunCount(encoded, index);
+    if (parsed === null) return null;
+    const [count, cellIndex] = parsed;
+    const cell = TOKEN_CELLS[encoded[cellIndex] ?? ''];
+    if (cell === undefined || cell === previous) return null;
+    total += count;
     if (total > cells) return null;
-    runs.push(run.cell.repeat(run.count));
-    previous = run.cell;
+    runs.push(cell.repeat(count));
+    previous = cell;
+    index = cellIndex + 1;
   }
-  return total === cells ? runs.join('') : null;
+  return total === cells && index === length ? runs.join('') : null;
 }
