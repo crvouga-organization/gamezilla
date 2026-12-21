@@ -14,19 +14,13 @@ import {
   UndoIcon,
   XIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { createFrameResizeObserver } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
 import styles from '../game-session-layout/command-bar.module.css';
-import {
-  bindRowOverflow,
-  isDestructiveCommand,
-  MORE_COMMANDS,
-} from './row-overflow';
-
-export { fitCommands } from './row-overflow';
 
 export type GameActionIconName =
   | 'check'
@@ -115,10 +109,18 @@ function ActionButton(props: {
   );
 }
 
+function destructive(node: unknown): boolean {
+  return (
+    node instanceof Element &&
+    (node.matches('[data-intent="danger"]') ||
+      node.querySelector('[data-intent="danger"]') !== null)
+  );
+}
+
 function destructiveLast<T>(nodes: readonly T[]): T[] {
   return [
-    ...nodes.filter((node) => !isDestructiveCommand(node)),
-    ...nodes.filter(isDestructiveCommand),
+    ...nodes.filter((node) => !destructive(node)),
+    ...nodes.filter(destructive),
   ];
 }
 
@@ -171,6 +173,179 @@ export function GameActionBar(props: GameActionBarProps): JSX.Element {
       </div>
     </Show>
   );
+}
+
+export function fitCommands<Id>(
+  ids: readonly Id[],
+  slots: number,
+  rankOf: (id: Id) => number
+): { direct: Id[]; more: Id[] } {
+  if (ids.length <= slots) return { direct: [...ids], more: [] };
+  return fitWithMore(ids, slots - 1, rankOf, () => 1);
+}
+
+function fitWithMore<Id>(
+  ids: readonly Id[],
+  available: number,
+  rankOf: (id: Id) => number,
+  costOf: (id: Id) => number
+) {
+  const kept = new Set<Id>();
+  let room = available;
+  for (const rank of [...new Set(ids.map(rankOf))].sort((a, b) => a - b)) {
+    const tier = ids.filter((id) => rankOf(id) === rank);
+    const cost = tier.reduce((sum, id) => sum + costOf(id), 0);
+    if (cost > room) break;
+    for (const id of tier) kept.add(id);
+    room -= cost;
+  }
+  return {
+    direct: ids.filter((id) => kept.has(id)),
+    more: ids.filter((id) => !kept.has(id)),
+  };
+}
+
+const MORE_COMMANDS = 'game-command-more';
+const COMMAND_MIN_WIDTH = 60;
+const COMPACT_ROW_MAX_HEIGHT = 560;
+const RANK = { menu: 0, step: 10, command: 100, destructive: 1000 } as const;
+
+type RowCache = {
+  readonly commands: readonly HTMLElement[];
+  readonly widths: ReadonlyMap<HTMLElement, number>;
+  readonly ranks: ReadonlyMap<HTMLElement, number>;
+  readonly compactHeight: boolean;
+  readonly gap: number;
+};
+
+function commandRank(command: HTMLElement, at: number): number {
+  const given = Number(command.dataset['barRank'] ?? Number.NaN);
+  if (!Number.isNaN(given)) return given;
+  if (destructive(command)) return RANK.destructive + at;
+  if (command.matches('[aria-haspopup]')) return RANK.menu;
+  return command.matches('[data-variant="solid"][data-intent="primary"]')
+    ? RANK.step + at
+    : RANK.command + at;
+}
+
+function clearRowOverflow(row: HTMLElement): void {
+  for (const cmd of row.querySelectorAll<HTMLElement>('[data-bar-overflow]'))
+    cmd.removeAttribute('data-bar-overflow');
+}
+
+function measureRowCache(
+  row: HTMLElement,
+  compactHeight: boolean,
+  gap: number
+): RowCache | null {
+  const commands = [...row.querySelectorAll<HTMLElement>('.btn')].filter(
+    (cmd) => cmd.dataset['testid'] !== MORE_COMMANDS
+  );
+  if (commands.length < 2) return null;
+  clearRowOverflow(row);
+  row.dataset['measuring'] = 'true';
+  const widths = new Map(commands.map((each) => [each, each.offsetWidth]));
+  row.removeAttribute('data-measuring');
+  const ranks = new Map(
+    commands.map((each, at) => [each, commandRank(each, at)])
+  );
+  return { commands, widths, ranks, compactHeight, gap };
+}
+
+function applyRowOverflow(cache: RowCache, width: number): boolean {
+  const cost = (cmd: HTMLElement) => (cache.widths.get(cmd) ?? 0) + cache.gap;
+  const total = cache.commands.reduce(
+    (sum, cmd) => sum + cost(cmd),
+    -cache.gap
+  );
+  const over =
+    total <= width
+      ? []
+      : fitWithMore(
+          cache.commands,
+          width - COMMAND_MIN_WIDTH,
+          (each) => cache.ranks.get(each) ?? 0,
+          cost
+        ).more;
+  const hidden = new Set(over);
+  for (const cmd of cache.commands) {
+    const hide = hidden.has(cmd);
+    if (hide && cmd.dataset['barOverflow'] !== 'true')
+      cmd.dataset['barOverflow'] = 'true';
+    else if (!hide && cmd.dataset['barOverflow'] === 'true')
+      cmd.removeAttribute('data-bar-overflow');
+  }
+  return over.length > 0;
+}
+
+function resolveRowCache(
+  element: HTMLElement,
+  cache: RowCache | null | undefined,
+  compact: boolean,
+  gap: number
+): RowCache | null {
+  if (cache === undefined) return measureRowCache(element, compact, gap);
+  if (cache === null) return null;
+  if (cache.compactHeight === compact && cache.gap === gap) return cache;
+  return measureRowCache(element, compact, gap);
+}
+
+function rowWraps(element: HTMLElement, style: CSSStyleDeclaration): boolean {
+  return (
+    element.clientWidth === 0 ||
+    (style.flexWrap !== 'nowrap' && style.flexWrap !== 'wrap-reverse')
+  );
+}
+
+function bindRowOverflow(
+  element: HTMLElement,
+  setMore: (value: boolean) => void,
+  setOpen: (value: boolean) => void
+): () => void {
+  const view = element.ownerDocument.defaultView;
+  let cache: RowCache | null | undefined;
+  const reset = (): void => {
+    clearRowOverflow(element);
+    setMore(false);
+    setOpen(false);
+  };
+  const fit = (invalidate: boolean): void => {
+    if (invalidate) cache = undefined;
+    const style = view
+      ? view.getComputedStyle(element)
+      : getComputedStyle(element);
+    if (rowWraps(element, style)) {
+      reset();
+      return;
+    }
+    const gap = Number.parseFloat(style.columnGap) || 0;
+    const compact = (view?.innerHeight ?? 0) <= COMPACT_ROW_MAX_HEIGHT;
+    const resolved = resolveRowCache(element, cache, compact, gap);
+    cache = resolved;
+    if (resolved === null) {
+      reset();
+      return;
+    }
+    const hasMore = applyRowOverflow(resolved, element.clientWidth);
+    setMore(hasMore);
+    if (!hasMore) setOpen(false);
+  };
+  fit(true);
+  const resized =
+    view !== null
+      ? createFrameResizeObserver(view, () => fit(false))
+      : new ResizeObserver(() => fit(false));
+  const changed = new MutationObserver(() => fit(true));
+  resized?.observe(element);
+  changed.observe(element, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+  return () => {
+    resized?.disconnect();
+    changed.disconnect();
+  };
 }
 
 function MoreCommands(props: {
