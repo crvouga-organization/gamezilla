@@ -6,7 +6,10 @@ import {
 import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
 import { ApplySpaceRestrictions } from '@libs/spaces-shared-ts/space-service-command';
 import type { MessageTag } from '@pkgs/message-shared-ts/message';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+import {
+  defineOutboxPassOn,
+  type OutboxConsumerRegistry,
+} from '@pkgs/outbox-shared-ts/define-consumer';
 import type {
   RoomServicePort,
   RoomServiceReceipt,
@@ -91,19 +94,28 @@ export function registerSpaceRestrictions(
   rooms: RoomServicePort,
   relation: SpaceBlockRelation
 ): void {
-  registry.register({
-    id: 'spaces-room-restrictions',
-    on: relation.changed,
-    handler: async (ctx, payload) => {
-      const people = [payload.blockerId, payload.blockedId];
-      for (const spaceId of await liveSpacesOf(ctx.tx, people))
-        await refreshSpaceRestrictions({
-          tx: ctx.tx,
-          rooms,
-          relation,
-          spaceId,
-          commandId: `space-restrictions:${ctx.createId()}`,
-        });
-    },
-  });
+  registry.register(
+    defineOutboxPassOn({
+      id: 'spaces-room-restrictions',
+      on: relation.changed,
+      passOn: async (ctx, payload) => {
+        const people = [payload.blockerId, payload.blockedId];
+        const spaces = await liveSpacesOf(ctx.db, people);
+        await Promise.all(
+          spaces.map((spaceId) =>
+            refreshSpaceRestrictions({
+              tx: ctx.db,
+              rooms,
+              relation,
+              spaceId,
+              commandId:
+                ctx.eventId === undefined
+                  ? `space-restrictions:${ctx.createId()}`
+                  : `space-restrictions:${ctx.eventId}:${spaceId}`,
+            })
+          )
+        );
+      },
+    })
+  );
 }

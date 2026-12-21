@@ -1,0 +1,4 @@
+{
+  "summary": "The deployed split API Worker ballooned to 11 MiB (2.56 MiB gzip across 122 modules), pushing cold isolate /api/health/ready probes past the 0.5 s the-app-opens-quickly promise. Three regressions compounded: avatar option validation imported @dicebear/collection/async (bundling 33 SVG art chunks, 2.34 MiB), worker-module-plugins resolved bare packages via Node CJS require.resolve (re-introducing all 40+ zod locales and CJS builds of AWS SDK, Hono, and OTel), and split-worker emitted unminified modules. Avatar validation now checks a static schema choice table, split-worker lets esbuild resolve ESM/workerd exports natively, and worker modules are minified.",
+  "regressionTest": "apps/product-ts/tests/cold-worker-modules.test.ts"
+}

@@ -262,6 +262,9 @@ test('multiplayer-notices consumer reads each player profile once and skips noti
   expect(
     statements.filter((text) => text.includes('FROM profile'))
   ).toHaveLength(2);
+  expect(
+    statements.filter((text) => text.includes('SET read_at = NULL'))
+  ).toEqual([]);
   expect(result?.notifyUserIds).toEqual(['alice', 'bob']);
 
   const emptyResult = await consumer.handler(
@@ -273,6 +276,59 @@ test('multiplayer-notices consumer reads each player profile once and skips noti
     MultiplayerNoticesDue({ gameId: 'game-1' }).payload
   );
   expect(emptyResult?.notifyUserIds ?? []).toEqual([]);
+});
+
+test('multiplayer-notices consumer reconciles players concurrently and folds resurface into upsert', async () => {
+  const consumer = createMultiplayerNoticesConsumer(GAMES);
+  const runs: string[] = [];
+  let inFlight = 0;
+  let peakInFlight = 0;
+  const delay = () => new Promise<void>((resolve) => setImmediate(resolve));
+  const trackedTx: SqlTx = {
+    query: async <T extends Record<string, unknown>>(q: {
+      readonly sql: string;
+      readonly values: readonly unknown[];
+    }): Promise<T[]> => {
+      inFlight += 1;
+      peakInFlight = Math.max(peakInFlight, inFlight);
+      await delay();
+      try {
+        const rows = noticeFixtureRows(q.sql.trim(), q.values, true);
+        if (!isRowRecords<T>(rows)) throw new TypeError('fake rows');
+        return rows;
+      } finally {
+        inFlight -= 1;
+      }
+    },
+    run: async (q) => {
+      inFlight += 1;
+      peakInFlight = Math.max(peakInFlight, inFlight);
+      runs.push(q.sql.trim());
+      await delay();
+      try {
+        return { changes: 1, lastInsertRowid: 0 };
+      } finally {
+        inFlight -= 1;
+      }
+    },
+  };
+  let id = 0;
+  const result = await consumer.handler(
+    {
+      tx: trackedTx,
+      clock: { now: () => 2_000 },
+      createId: () => `id-${++id}`,
+    },
+    MultiplayerNoticesDue({ gameId: 'game-1' }).payload
+  );
+  expect(result?.notifyUserIds).toEqual(['alice', 'bob']);
+  expect(peakInFlight).toBeGreaterThanOrEqual(2);
+  expect(
+    runs.some((text) =>
+      text.startsWith('UPDATE notifications\n       SET read_at')
+    )
+  ).toBe(false);
+  expect(runs.some((text) => text.includes('read_at = NULL'))).toBe(true);
 });
 
 function createDismissNoticeDb(

@@ -23,6 +23,45 @@ import type {
   OutboxRetryPolicy,
 } from './types';
 
+export type DeliveryInfo = {
+  readonly consumerId: string;
+  readonly eventType: string;
+  readonly eventId: string;
+  readonly attempt: number;
+  readonly dueAtMs: number | null;
+};
+
+export type ObserveDelivery = (
+  info: DeliveryInfo,
+  run: () => Promise<DeliveryResult>
+) => Promise<DeliveryResult>;
+
+export function deliveryInfo(
+  consumer: OutboxConsumerDef,
+  event: PendingEventRow,
+  claim: ClaimRow
+): DeliveryInfo {
+  return {
+    consumerId: consumer.id,
+    eventType: event.type,
+    eventId: claim.event_id,
+    attempt: claim.attempts + 1,
+    dueAtMs:
+      event.available_at === null
+        ? null
+        : new Date(event.available_at).getTime(),
+  };
+}
+
+export function observeDelivery(
+  args: DeliveryArgs,
+  observe: ObserveDelivery | undefined
+): Promise<DeliveryResult> {
+  const run = () => runDelivery(args);
+  if (observe === undefined) return run();
+  return observe(deliveryInfo(args.consumer, args.event, args.claim), run);
+}
+
 export type DeliveryResult = {
   readonly ok: boolean;
   readonly parked: boolean;
