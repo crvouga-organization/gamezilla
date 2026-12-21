@@ -1,4 +1,5 @@
 import { afterAll, expect, test } from 'bun:test';
+import { createHash } from 'node:crypto';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -20,6 +21,8 @@ import { createRecordSecretStore } from '@pkgs/secret-store-shared-ts/record-sec
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
+import { topicRowId } from '@pkgs/sync-engine-shared-ts/tables';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
@@ -45,8 +48,14 @@ function parseQueryResponseBody(value: unknown): {
 }
 
 const ACTOR_ID = '11111111-1111-4111-8111-111111111111';
+const SIGNED_IN_ID = '33333333-3333-4333-8333-333333333333';
+const OTHER_USER_ID = '44444444-4444-4444-8444-444444444444';
+const IDP_USER_ID = '55555555-5555-4555-8555-555555555555';
 const DEVICE_ID = '22222222-2222-4222-8222-222222222222';
+const AUTH_SECRET = 'a'.repeat(48);
+const SESSION_TOKEN = 'signed-in-coalesce-token-1234567890';
 const NOW_ISO = '2026-12-18T12:34:56.789Z';
+const EXPIRES_ISO = '2026-12-25T12:34:56.789Z';
 
 const pg = await startEmulatesPostgres({
   port: await freePostgresPort(),
@@ -60,20 +69,49 @@ afterAll(async () => {
 async function seedUser(db: SqlClient): Promise<void> {
   await db.run(sql`
     INSERT INTO auth_users (id, created_at, updated_at, is_anon, deleted_at)
-    VALUES (${ACTOR_ID}, ${NOW_ISO}, ${NOW_ISO}, ${true}, ${null})
+    VALUES (${ACTOR_ID}, ${NOW_ISO}, ${NOW_ISO}, ${true}, ${null}),
+           (${SIGNED_IN_ID}, ${NOW_ISO}, ${NOW_ISO}, ${false}, ${null}),
+           (${OTHER_USER_ID}, ${NOW_ISO}, ${NOW_ISO}, ${false}, ${null})
   `);
   await db.run(sql`
     INSERT INTO auth_devices (id, created_at, updated_at, user_id, platform, device_model_name, last_seen_at, deleted_at)
     VALUES (${DEVICE_ID}, ${NOW_ISO}, ${NOW_ISO}, ${ACTOR_ID}, ${'web'}, ${'browser'}, ${NOW_ISO}, ${null})
   `);
   await db.run(sql`
+    INSERT INTO idp_users (id, created_at, updated_at, email, name, deleted_at)
+    VALUES (${IDP_USER_ID}, ${NOW_ISO}, ${NOW_ISO}, ${'signedin@example.test'}, ${'SignedIn'}, ${null})
+  `);
+  const tokenHash = createHash('sha256')
+    .update(`${AUTH_SECRET}\0${SESSION_TOKEN}`)
+    .digest('hex');
+  await db.run(sql`
+    INSERT INTO idp_sessions (id, created_at, updated_at, user_id, token_hash, expires_at, deleted_at)
+    VALUES (${'sess-1'}, ${NOW_ISO}, ${NOW_ISO}, ${IDP_USER_ID}, ${tokenHash}, ${EXPIRES_ISO}, ${null})
+  `);
+  await db.run(sql`
     INSERT INTO auth_external_accounts (id, created_at, updated_at, user_id, provider, external_id, metadata, deleted_at)
-    VALUES (${'ea-1'}, ${NOW_ISO}, ${NOW_ISO}, ${ACTOR_ID}, ${'google'}, ${'ext-1'}, ${JSON.stringify({ verified: true })}, ${null})
+    VALUES (${'ea-1'}, ${NOW_ISO}, ${NOW_ISO}, ${ACTOR_ID}, ${'google'}, ${'ext-1'}, ${JSON.stringify({ verified: true })}, ${null}),
+           (${'ea-2'}, ${NOW_ISO}, ${NOW_ISO}, ${SIGNED_IN_ID}, ${'idp'}, ${IDP_USER_ID}, ${JSON.stringify({ verified: true })}, ${null})
   `);
   await db.run(sql`
     INSERT INTO profile (id, created_at, updated_at, username, username_norm, deleted_at)
-    VALUES (${ACTOR_ID}, ${NOW_ISO}, ${NOW_ISO}, ${'CoalescePlayer'}, ${'coalesceplayer'}, ${null})
+    VALUES (${ACTOR_ID}, ${NOW_ISO}, ${NOW_ISO}, ${'CoalescePlayer'}, ${'coalesceplayer'}, ${null}),
+           (${SIGNED_IN_ID}, ${NOW_ISO}, ${NOW_ISO}, ${'SignedPlayer'}, ${'signedplayer'}, ${null}),
+           (${OTHER_USER_ID}, ${NOW_ISO}, ${NOW_ISO}, ${'OtherPlayer'}, ${'otherplayer'}, ${null})
   `);
+  const sharedTopics = new Set<string>();
+  for (const def of Object.values(APP.queries)) {
+    if (!isResultQuery(def) && def.sharedCacheTopic !== undefined) {
+      sharedTopics.add(def.sharedCacheTopic);
+    }
+  }
+  for (const topic of sharedTopics) {
+    await db.run(sql`
+      INSERT INTO sync_engine_topic_seq (id, created_at, updated_at, n, deleted_at)
+      VALUES (${topicRowId(topic)}, ${NOW_ISO}, ${NOW_ISO}, ${1}, ${null})
+      ON CONFLICT (id) DO NOTHING
+    `);
+  }
   await db.run(sql`
     INSERT INTO chess_puzzle_profiles (id, created_at, updated_at, owner_id, rating, rating_deviation, volatility_micros, last_interaction_at, deleted_at)
     VALUES (${'pp-1'}, ${NOW_ISO}, ${NOW_ISO}, ${ACTOR_ID}, ${1525}, ${120}, ${60000}, ${NOW_ISO}, ${null})
@@ -156,13 +194,17 @@ async function postQuery(
   queries: readonly {
     readonly name: string;
     readonly params: Record<string, unknown>;
-  }[]
+  }[],
+  options?: { readonly bearerToken?: string }
 ) {
   const res = await server.request('https://api.example.test/api/query', {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       'x-anon-id': DEVICE_ID,
+      ...(options?.bearerToken === undefined
+        ? {}
+        : { authorization: `Bearer ${options.bearerToken}` }),
       [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
     },
     body: JSON.stringify({ queries }),
@@ -257,4 +299,74 @@ test('startup POST /api/query coalesces Postgres reads into two database waves w
   expect(extended.responses).toHaveLength(EXTENDED_QUERIES.length);
   expect(metrics.waves).toBeLessThanOrEqual(2);
   expect(metrics.statements.length).toBeLessThanOrEqual(7);
+});
+
+async function measureSignedInBatch(
+  server: Awaited<ReturnType<typeof bootServer>>,
+  metrics: QueryMetrics,
+  queries: readonly {
+    readonly name: string;
+    readonly params: Record<string, unknown>;
+  }[]
+) {
+  metrics.statements.length = 0;
+  metrics.waves = 0;
+  const body = await postQuery(server, queries, { bearerToken: SESSION_TOKEN });
+  return {
+    statuses: body.responses.map((r) => r['status']),
+    waves: metrics.waves,
+    statements: [...metrics.statements],
+  };
+}
+
+test('signed-in POST /api/query coalesces Wave-1 auth/prefetch and serves social, puzzle pool, and puzzle content batches in <=2 waves (1 wave warm)', async () => {
+  const metrics: QueryMetrics = { statements: [], waves: 0 };
+  const server = await bootServer(metrics);
+  await postQuery(server, [{ name: 'ownUser', params: {} }], {
+    bearerToken: SESSION_TOKEN,
+  });
+
+  const rec = await measureSignedInBatch(server, metrics, [
+    { name: 'recommendedFriends', params: { limit: 8 } },
+  ]);
+  expect(rec.statuses).toEqual(['ok']);
+  expect(rec.waves).toBe(2);
+  expect(rec.statements).toHaveLength(2);
+  expect(rec.statements[0]?.startsWith('WITH _b0 AS MATERIALIZED')).toBe(true);
+
+  const otherSocial = await measureSignedInBatch(server, metrics, [
+    { name: 'userProfileView', params: { userId: OTHER_USER_ID } },
+    { name: 'userActivityFeed', params: { userId: OTHER_USER_ID } },
+    { name: 'userFriendsList', params: { userId: OTHER_USER_ID } },
+  ]);
+  expect(otherSocial.statuses).toEqual(['ok', 'ok', 'ok']);
+  expect(otherSocial.waves).toBe(2);
+  expect(otherSocial.statements).toHaveLength(4);
+
+  const puzzlePoolBatch = [
+    {
+      name: 'chessPuzzlePool',
+      params: { ratingMin: 1200, ratingMax: 1599, namespace: '' },
+    },
+    { name: 'chessPuzzleNearest', params: { rating: 1400, namespace: '' } },
+  ] as const;
+  const poolCold = await measureSignedInBatch(server, metrics, puzzlePoolBatch);
+  expect(poolCold.statuses).toEqual(['ok', 'ok']);
+  expect(poolCold.waves).toBe(2);
+  const poolWarm = await measureSignedInBatch(server, metrics, puzzlePoolBatch);
+  expect(poolWarm.statuses).toEqual(['ok', 'ok']);
+  expect(poolWarm.waves).toBe(1);
+  expect(poolWarm.statements).toHaveLength(1);
+
+  const contentBatch = [
+    { name: 'puzzleContentEditions', params: { ids: ['ed-1'] } },
+    { name: 'puzzleContentPackItems', params: { revisionId: 'rev-1' } },
+  ] as const;
+  const contentCold = await measureSignedInBatch(server, metrics, contentBatch);
+  expect(contentCold.statuses).toEqual(['ok', 'ok']);
+  expect(contentCold.waves).toBe(2);
+  const contentWarm = await measureSignedInBatch(server, metrics, contentBatch);
+  expect(contentWarm.statuses).toEqual(['ok', 'ok']);
+  expect(contentWarm.waves).toBe(1);
+  expect(contentWarm.statements).toHaveLength(1);
 });
