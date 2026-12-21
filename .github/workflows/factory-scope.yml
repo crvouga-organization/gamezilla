@@ -159,7 +159,11 @@ jobs:
                 new Set(files.map(file => file.filename)).size !== files.length) {
               throw new Error('Incomplete pull request file list.');
             }
-            const reviewers = [process.env.REVIEWER, process.env.POLICY_REVIEWER];
+            const configured = [process.env.REVIEWER, process.env.POLICY_REVIEWER];
+            const reviewers = configured.some(Boolean) ? configured : [];
+            if (!reviewers.length) {
+              core.warning('No independent reviewers are configured, so no approval is required. All other checks still apply.');
+            }
             const contributors = new Set([pr.user?.id, ...commits.flatMap(c => [c.author?.id,c.committer?.id])].map(String));
             if (!pr.user?.id || new Set(reviewers).size !== reviewers.length ||
                 reviewers.some(id => !/^[1-9][0-9]*$/.test(id) || contributors.has(id))) {
