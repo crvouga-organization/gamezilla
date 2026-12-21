@@ -16,7 +16,7 @@ import {
   governanceInvariantViolations,
   reviewedFiles,
 } from './governance-violations';
-import { ownedDiagnostics } from './owned-diagnostics';
+import { isRecord } from './json-narrow';
 import {
   BLOCKING_WORKFLOWS,
   biomeViolations,
@@ -289,8 +289,51 @@ test('every indexed TypeScript input is present and is a regular file', () => {
   expect(missing).toEqual([]);
 });
 
-function diagnostics(paths: readonly string[]) {
-  return ownedDiagnostics(paths, read('tsconfig.base.json'), ROOT);
+const cachedLibFiles = new Map<string, ts.SourceFile>();
+
+function cachedHost(options: ts.CompilerOptions): ts.CompilerHost {
+  const host = ts.createCompilerHost(options);
+  const readSource = host.getSourceFile.bind(host);
+  host.getSourceFile = (file, version, onError, fresh) => {
+    if (!fresh && file.includes('/node_modules/')) {
+      const hit = cachedLibFiles.get(file);
+      if (hit) return hit;
+      const loaded = readSource(file, version, onError, fresh);
+      if (loaded) cachedLibFiles.set(file, loaded);
+      return loaded;
+    }
+    return readSource(file, version, onError, fresh);
+  };
+  return host;
+}
+
+function diagnostics(paths: readonly string[]): string[] {
+  const base: unknown = JSON.parse(read('tsconfig.base.json'));
+  if (!isRecord(base) || !isRecord(base['compilerOptions']))
+    throw new Error('Missing base options');
+  const parsed = ts.convertCompilerOptionsFromJson(
+    base['compilerOptions'],
+    ROOT
+  );
+  if (parsed.errors.length) throw new Error('Invalid compiler options');
+  const opts = { ...parsed.options, skipLibCheck: false, noCheck: false };
+  const program = ts.createProgram([...paths], opts, cachedHost(opts));
+  const fmt = (d: ts.Diagnostic) =>
+    `TS${String(d.code)} ${ts.flattenDiagnosticMessageText(d.messageText, '\n')}`;
+  const global = [
+    ...program.getOptionsDiagnostics(),
+    ...program.getGlobalDiagnostics(),
+  ].map(fmt);
+  return global.concat(
+    paths.flatMap((path) => {
+      const input = program.getSourceFile(path);
+      if (!input) throw new Error('Missing TypeScript input ' + path);
+      return [
+        ...program.getSyntacticDiagnostics(input),
+        ...program.getSemanticDiagnostics(input),
+      ].map((d) => `${path} ${fmt(d)}`);
+    })
+  );
 }
 
 test('root tools, configuration and audit scripts receive strict TypeScript checks', () => {

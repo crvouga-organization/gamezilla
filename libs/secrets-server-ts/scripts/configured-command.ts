@@ -62,7 +62,7 @@ const tasks =
 if (input.prepareIdentity) {
   const configured = spawnSync(
     process.execPath,
-    ['x', 'turbo', 'run', '--framework-inference=false', ...tasks],
+    ['x', 'turbo', 'run', ...tasks],
     { cwd: root, env: configuredEnv, stdio: 'inherit' }
   );
   if (configured.status !== 0) process.exit(configured.status ?? 1);

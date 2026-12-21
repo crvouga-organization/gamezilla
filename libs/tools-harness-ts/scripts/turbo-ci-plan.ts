@@ -45,32 +45,24 @@ export function parsePrShard(spec: string | undefined): PrShard | null {
 function reserveRunner(
   assigned: Set<number>,
   index: number,
-  total: number,
-  skipFirst = false
+  total: number
 ): void {
   assigned.add(index);
-  const targetSize = skipFirst ? total - 1 : total;
-  if (assigned.size >= targetSize) {
-    assigned.clear();
-    if (skipFirst) assigned.add(0);
-  }
+  if (assigned.size === total) assigned.clear();
 }
 
 function lightestBucketIndex(
   loads: readonly number[],
-  assigned?: Set<number>,
-  skipFirst = false
+  assigned?: Set<number>
 ): number {
-  let best = -1;
+  let best = 0;
   let minimum = Infinity;
   for (const [index, load] of loads.entries()) {
-    if (skipFirst && index === 0) continue;
     if (load >= minimum || assigned?.has(index)) continue;
     best = index;
     minimum = load;
   }
-  if (best === -1) best = 0;
-  if (assigned) reserveRunner(assigned, best, loads.length, skipFirst);
+  if (assigned) reserveRunner(assigned, best, loads.length);
   return best;
 }
 
@@ -115,13 +107,6 @@ const TASK_COST_FLOORS: Readonly<Record<string, number>> = {
   '@apps/product-ts#verify:bundle-budget': 25,
   '@apps/product-ts#verify:worker-bundle': 25,
   '@apps/product-ts#verify:worker-retirement': 25,
-  '@libs/runtime-server-ts#test': 45,
-  '@libs/game-puzzle-shared-ts#test': 28,
-  '@libs/connect-four-shared-ts#test': 24,
-  '@libs/chess-rules-shared-ts#test': 24,
-  '@libs/numberlink-shared-ts#test': 24,
-  '@libs/quoridor-shared-ts#test': 20,
-  '@libs/battleship-shared-ts#test': 15,
 };
 
 function largeTypeCheck(taskId: string): boolean {
@@ -164,17 +149,13 @@ function usesWebBuild(task: DryRunTask): boolean {
 
 function runnerForTask(loads: readonly number[]) {
   const paired = new Map<string, number>();
-  return (
-    task: DryRunTask,
-    assigned?: Set<number>,
-    skipFirst = false
-  ): number => {
+  return (task: DryRunTask, assigned?: Set<number>): number => {
     const [pkg, kind] = task.taskId.split('#');
     if (!pkg || (kind !== 'tc' && kind !== 'test'))
-      return lightestBucketIndex(loads, assigned, skipFirst);
+      return lightestBucketIndex(loads, assigned);
     const sibling = paired.get(pkg);
     const weights = loads.map((load, i) => (i === sibling ? load + 30 : load));
-    const runner = lightestBucketIndex(weights, assigned, skipFirst);
+    const runner = lightestBucketIndex(weights, assigned);
     paired.set(pkg, runner);
     return runner;
   };
@@ -184,18 +165,11 @@ function reservesSuiteSlot(task: DryRunTask): boolean {
   return task.taskId === '@apps/product-ts#tc' || usesWebBuild(task);
 }
 
-function isFirstDeferred(
-  loads: readonly number[],
-  skipFirst: boolean
-): boolean {
-  return skipFirst && (loads[0] ?? 0) > Math.max(...loads.slice(1));
-}
-
-function balancedRunner(loads: readonly number[], skipFirst = false) {
-  const typeChecks = new Set<number>(skipFirst ? [0] : []);
-  const clientChecks = new Set<number>(skipFirst ? [0] : []);
-  const longTests = new Set<number>(skipFirst ? [0] : []);
-  const lints = new Set<number>(skipFirst ? [0] : []);
+function balancedRunner(loads: readonly number[]) {
+  const typeChecks = new Set<number>();
+  const clientChecks = new Set<number>();
+  const longTests = new Set<number>();
+  const lints = new Set<number>();
   const chooseRunner = runnerForTask(loads);
   return (task: DryRunTask, cost: number): number => {
     let assigned: Set<number> | undefined;
@@ -203,10 +177,9 @@ function balancedRunner(loads: readonly number[], skipFirst = false) {
     else if (largeTypeCheck(task.taskId)) assigned = typeChecks;
     else if (task.taskId.endsWith('-client-ts#tc')) assigned = clientChecks;
     else if (task.taskId.endsWith('#test') && cost >= 30) assigned = longTests;
-    const deferFirst = isFirstDeferred(loads, skipFirst);
-    const target = chooseRunner(task, assigned, deferFirst);
+    const target = chooseRunner(task, assigned);
     if (loads.length >= 4 && reservesSuiteSlot(task))
-      reserveRunner(longTests, target, loads.length, deferFirst);
+      reserveRunner(longTests, target, loads.length);
     return target;
   };
 }
@@ -245,12 +218,9 @@ export function partitionPrTasks(
     });
   const loads = Array.from({ length: shard.total }, () => 0);
   const buckets: DryRunTask[][] = Array.from({ length: shard.total }, () => []);
-  const heavyPreflight = shard.total >= 8 && tasks.length >= 200;
-  const preflightWork = heavyPreflight
-    ? Math.min(1400, (15 * tasks.length) / shard.total)
-    : Math.min(32, (2 * tasks.length) / shard.total);
+  const preflightWork = Math.min(32, (2 * tasks.length) / shard.total);
   if (shard.total >= 4) loads[0] = preflightWork;
-  const chooseRunner = balancedRunner(loads, heavyPreflight);
+  const chooseRunner = balancedRunner(loads);
   for (const task of ordered) {
     const cost = priority(task);
     const target = chooseRunner(task, cost);

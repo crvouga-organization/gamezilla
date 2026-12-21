@@ -21,28 +21,13 @@ function profile(item: TestPackage): 'plain' | 'solid' | null {
   return item.command === SOLID ? 'solid' : null;
 }
 
-const SOLO_COVERAGE_WEIGHTS: Readonly<Record<string, number>> = {
-  'libs/connect-four-shared-ts': 10,
-  'libs/chess-rules-shared-ts': 9,
-  'libs/numberlink-shared-ts': 8,
-  'libs/game-puzzle-shared-ts': 7,
-  'libs/quoridor-shared-ts': 5,
-  'libs/game-session-shared-ts': 4,
-  'libs/sokoban-shared-ts': 4,
-};
-
 export function testBatches<T extends TestPackage>(
   items: readonly T[],
   coverage = false
 ): T[][] {
-  const heavy: T[] = [];
   const groups: T[][] = [];
   const byProfile = new Map<string, T[]>();
   for (const item of items) {
-    if (coverage && (SOLO_COVERAGE_WEIGHTS[item.directory] ?? 0) > 0) {
-      heavy.push(item);
-      continue;
-    }
     const key = profile(item);
     if (key === null || (coverage && key === 'solid')) {
       groups.push([item]);
@@ -56,12 +41,7 @@ export function testBatches<T extends TestPackage>(
     }
     group.push(item);
   }
-  heavy.sort(
-    (a, b) =>
-      (SOLO_COVERAGE_WEIGHTS[b.directory] ?? 0) -
-      (SOLO_COVERAGE_WEIGHTS[a.directory] ?? 0)
-  );
-  return [...heavy.map((item) => [item]), ...groups];
+  return groups;
 }
 
 export function batchArguments(

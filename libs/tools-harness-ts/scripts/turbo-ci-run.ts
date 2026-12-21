@@ -1,6 +1,10 @@
 // @io-wall-ok clock environment process
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
+import {
+  batchableUnitTasks,
+  planSharded,
+} from '@libs/harness-ts/pr-shard-balance';
 import { TURBO_API, TURBO_TEAM } from '@libs/secrets-shared-ts/turbo-token';
 import { killOrphanEsbuildServices } from '@pkgs/dev-owner-server-ts/kill-orphan-esbuild';
 import { memoryBudget } from '@pkgs/os-server-ts/memory-budget';
@@ -20,7 +24,29 @@ import { SECRETS_RANGE_ENV, secretsScanRange } from './secrets-scan-range';
 import { solverSlots } from './solver-slots';
 import { installTaskToolchains } from './task-toolchains';
 import { finalExitCode } from './turbo-ci-budget';
+import { MAIN_VERIFY_TASKS } from './turbo-ci-catalog';
+import { planOrNull } from './turbo-ci-plan';
+import { inGithubActions, runTurbo, startHeartbeat } from './turbo-ci-process';
 import {
+  applyPrThreadBudget,
+  formatDurations,
+  REPLAY_BUDGET_ENV,
+  type RunMode,
+  resolveCacheFlag,
+  resolveRunMode,
+  resolveUi,
+  runModeFlags,
+} from './turbo-ci-threads';
+import { writePlatformCacheKey } from './turbo-platform-key';
+import {
+  prefetchRemoteHits,
+  type RunPlan,
+  restoreEveryHit,
+} from './turbo-preflight';
+import { configureBatches, unitAssignments } from './unit-batch';
+import { readTaskCosts } from './verify-task-costs';
+
+export {
   MAIN_VERIFY_TASKS,
   RELEASE_JOURNEY_PARTS,
   RELEASE_JOURNEY_TASKS,
@@ -29,10 +55,7 @@ import {
   STORYBOOK_PARTS,
   STORYBOOK_TASKS,
 } from './turbo-ci-catalog';
-import { planOrNull } from './turbo-ci-plan';
-import { inGithubActions, runTurbo, startHeartbeat } from './turbo-ci-process';
-import {
-  applyPrThreadBudget,
+export {
   formatDurations,
   type PhaseDurations,
   REPLAY_BUDGET_ENV,
@@ -42,29 +65,7 @@ import {
   resolveUi,
   runModeFlags,
 } from './turbo-ci-threads';
-import { writePlatformCacheKey } from './turbo-platform-key';
-import { configureBatches, unitAssignments } from './unit-batch';
 
-export {
-  formatDurations,
-  MAIN_VERIFY_TASKS,
-  type PhaseDurations,
-  RELEASE_JOURNEY_PARTS,
-  RELEASE_JOURNEY_TASKS,
-  REPLAY_BUDGET_ENV,
-  type RunMode,
-  resolveCacheFlag,
-  resolveRunMode,
-  resolveUi,
-  runModeFlags,
-  STORYBOOK_GENERAL_PARTS,
-  STORYBOOK_JOURNEY_PARTS,
-  STORYBOOK_PARTS,
-  STORYBOOK_TASKS,
-};
-
-import type { RunPlan } from './turbo-preflight';
-import { prefetchRemoteHits, restoreEveryHit } from './turbo-preflight';
 import {
   RUN_DEADLINE_ENV,
   resolveRunDeadlineSeconds,
@@ -82,13 +83,10 @@ const REPO_ROOT = join(import.meta.dirname, '../../..');
 
 const CACHE_WORKERS = 16;
 
-function inCi(): boolean {
-  return inGithubActions() || process.env['CI'] === 'true';
-}
+const inCi = (): boolean => inGithubActions() || process.env['CI'] === 'true';
 
 export function hasRemoteCreds(env: NodeJS.ProcessEnv): boolean {
-  const token = env['TURBO_TOKEN']?.trim();
-  return token !== undefined && token.length > 0;
+  return (env['TURBO_TOKEN']?.trim().length ?? 0) > 0;
 }
 
 export function defaultVerifyConcurrency(
@@ -228,9 +226,8 @@ function checkCacheAccess(env: NodeJS.ProcessEnv, remote: boolean): void {
 const STARTED = process.hrtime.bigint();
 const phases: [phase: string, ms: number][] = [];
 
-function msSince(start: bigint): number {
-  return Number((process.hrtime.bigint() - start) / 1_000_000n);
-}
+const msSince = (start: bigint): number =>
+  Number((process.hrtime.bigint() - start) / 1_000_000n);
 
 async function timed<T>(phase: string, run: () => T | Promise<T>): Promise<T> {
   const start = process.hrtime.bigint();
@@ -389,20 +386,16 @@ async function main(): Promise<void> {
   const logOrder =
     process.env['TURBO_LOG_ORDER']?.trim() || (inCi() ? 'grouped' : 'auto');
   const ui = resolveUi(process.env);
-
   const restore = process.argv.includes(RESTORE_OUTPUTS_FLAG);
   const rawTaskArgs = cliTaskArgs();
-
   const mode = resolveRunMode(rawTaskArgs);
   const taskArgs = prepareTaskArgs(rawTaskArgs);
   env[SECRETS_RANGE_ENV] = secretsScanRange(env);
   const changes = pullRequestChanges(rawTaskArgs, env);
-
   const ci = inCi();
   const slowRunner = slowCiRunner(ci, availableParallelism());
   const deadlineSeconds = deadlineFor(rawTaskArgs, mode, slowRunner, ci);
   announceRun({ cache, logOrder, ui, deadlineSeconds, remote, env });
-
   const fullRunArgs = [
     'run',
     ...taskArgs,
@@ -410,13 +403,11 @@ async function main(): Promise<void> {
     ...runModeFlags(mode),
   ];
   const planned = await timed('plan', () =>
-    planOrNull({
-      runArgs: fullRunArgs,
-      cache,
-      env,
-      changes,
-      root: REPO_ROOT,
-    })
+    planSharded(
+      planOrNull,
+      { runArgs: fullRunArgs, cache, env, changes, root: REPO_ROOT },
+      readTaskCosts()
+    )
   );
   if (process.argv.includes(PLAN_FLAG)) exitWithDurations(0, deadlineSeconds);
   const plan = restore && planned ? restoreEveryHit(planned) : planned;
@@ -498,7 +489,9 @@ function turboRunArgs(
 ): string[] {
   if (restoreOutputs) return [...fullRunArgs, '--continue'];
   if (plan === null) return [...fullRunArgs];
-  const { ids, slots } = unitAssignments(plan.tasks);
+  const { ids, slots } = unitAssignments(
+    batchableUnitTasks(plan.tasks, REPO_ROOT)
+  );
   if (slots.length)
     process.stdout.write(
       `turbo-ci-run: shared Bun batches for ${ids.size} suites across ${slots.length} Turbo tasks\n`
@@ -538,6 +531,4 @@ export function rootExcludeFiltersFor(taskArgs: readonly string[]): string[] {
   return filters;
 }
 
-if (import.meta.main) {
-  await main();
-}
+if (import.meta.main) await main();
