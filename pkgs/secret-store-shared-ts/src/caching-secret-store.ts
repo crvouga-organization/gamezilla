@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { SecretString } from '@pkgs/secret-string-shared-ts/secret-string';
 import type {
   SecretStore,
@@ -29,6 +30,15 @@ export class CachingSecretStore implements SecretStore {
   private currentBatch: PendingBatch | null = null;
 
   constructor(inner: SecretStore, options: CachingSecretStoreOptions) {
+    assert.defined(inner, 'caching secret store requires inner store');
+    assert.nonNegative(
+      options.ttlMs,
+      'caching secret store ttlMs must be non-negative'
+    );
+    assert.ok(
+      typeof options.now === 'function',
+      'caching secret store requires clock function'
+    );
     this.inner = inner;
     this.ttlMs = options.ttlMs;
     this.now = options.now;
@@ -55,6 +65,7 @@ export class CachingSecretStore implements SecretStore {
   }
 
   private getOrStartBatch(signal: AbortSignal | undefined): PendingBatch {
+    assert.defined(this.inner, 'caching secret store requires inner store');
     if (this.currentBatch !== null) {
       return this.currentBatch;
     }

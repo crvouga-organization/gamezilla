@@ -4,6 +4,7 @@ import {
   type SecretsEnv,
   secretsEnv,
 } from '@libs/infra-shared-ts/envs';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 export type SecretInput = {
   readonly env: SecretsEnv;
@@ -29,6 +30,11 @@ export class Secret {
   readonly validate: (input: SecretInput) => Promise<void>;
 
   constructor(config: SecretConfig) {
+    assert.nonEmptyString(config.name, 'secret name must be non-empty');
+    assert.ok(
+      typeof config.validate === 'function',
+      'secret validate callback must be a function'
+    );
     this.name = config.name;
     this.hint = config.hint;
     this.optional = config.optional === true;

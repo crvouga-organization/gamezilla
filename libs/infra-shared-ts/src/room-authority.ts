@@ -8,6 +8,7 @@ function hashTopic(topic: string): number {
 }
 
 export function roomAuthority<T>(nodes: readonly T[], topic: string): T {
+  if (nodes.length === 0) throw new Error('No server for room topic');
   const node = nodes[hashTopic(topic) % nodes.length];
   if (node === undefined) throw new Error('No server for room topic');
   return node;
