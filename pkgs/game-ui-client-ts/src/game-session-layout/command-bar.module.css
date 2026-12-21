@@ -240,7 +240,15 @@
   }
 }
 
-.row [data-component="GameActionBar"] > [data-component="StackVertical"] {
+.row [data-component="GameActionBar"] > [data-component="StackVertical"],
+.row [data-component="GameActionBar"] > :global(div.box:not(.flex-row)),
+.row [data-component="GameActionBar"] > [data-component="MenuSection"],
+.row
+  [data-component="GameActionBar"]:not([data-move-steps])
+  > :global(.btn):last-child:nth-child(odd),
+.row
+  [data-component="GameActionBar"]:not([data-move-steps])
+  > :global(.btn):nth-child(odd):has(+ :global(div.box:not(.flex-row))) {
   grid-column: 1 / -1;
 }
 
