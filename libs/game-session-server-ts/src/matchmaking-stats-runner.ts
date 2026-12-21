@@ -87,7 +87,6 @@ function recordSearchRow(
     acc.searchingInGame += 1;
     return;
   }
-  if (standing !== 'matched') return;
   const joined = asInt(row['joined_at_ms']);
   const matched = asInt(row['observed_at_ms']);
   if (joined <= 0 || matched < joined) return;

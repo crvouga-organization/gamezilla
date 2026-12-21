@@ -200,3 +200,47 @@ test('matchmakingStats returns null typicalWaitSeconds when no recent matches ex
     await db.disconnect();
   }
 });
+
+test('matchmakingStats resolves games by FEN fallback and ignores unknown controls or invalid match timestamps', async () => {
+  const strictRules = createTurnGames([
+    {
+      rules: gameBRules,
+      capabilities: {
+        matchmaking: { namespace: 'game-b/', notice },
+        history: { record: () => '' },
+      },
+    } satisfies RegisteredGame,
+  ]);
+  const { db, ctx } = await open();
+  const strictRunner = matchmakingStatsRunner(strictRules);
+  try {
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+      (id, fen, time_control, outcome, deleted_at)
+      VALUES
+      ('g-fen', 'game-b:start', NULL, 'ongoing', NULL),
+      ('g-unknown-fen', 'unknown:pos', NULL, 'ongoing', NULL),
+      ('g-empty', NULL, NULL, 'ongoing', NULL),
+      ('g-bad-ctrl', 'unknown:pos', 'unknown/5+0', 'ongoing', NULL)`);
+
+    await db.run(sql`INSERT INTO chess_opponent_searches
+      (id, owner_id, search_id, standing, time_control, joined_at_ms, observed_at_ms, deleted_at)
+      VALUES
+      ('s-bad-ctrl', 'p1', 's-bad-ctrl', 'waiting', 'unknown/5+0', ${NOW_MS - 5_000}, ${NOW_MS - 5_000}, NULL),
+      ('s-bad-wait', 'p2', 's-bad-wait', 'matched', 'game-b/match', ${NOW_MS - 1_000}, ${NOW_MS - 5_000}, NULL),
+      ('s-zero-join', 'p3', 's-zero-join', 'matched', 'game-b/match', 0, ${NOW_MS - 2_000}, NULL),
+      ('s-good-wait', 'p4', 's-good-wait', 'matched', 'game-b/match', ${NOW_MS - 15_000}, ${NOW_MS - 5_000}, NULL)`);
+
+    const stats = await strictRunner.run(ctx, {
+      gameId: 'game-b',
+      timeControl: 'game-b/match',
+    });
+    expect(stats).toEqual({
+      onlinePlayers: 0,
+      searchingInGame: 0,
+      activeGames: 1,
+      typicalWaitSeconds: 10,
+    });
+  } finally {
+    await db.disconnect();
+  }
+});
