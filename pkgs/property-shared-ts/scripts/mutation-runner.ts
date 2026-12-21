@@ -100,6 +100,7 @@ export function baselinePassed(status: number | null, log: string): boolean {
 type BatchJob = {
   readonly testFile: string;
   readonly mutantId: string;
+  readonly pattern?: string;
 };
 
 type BatchRequest = {
@@ -164,6 +165,7 @@ async function runSingleAsync(
       '--preload',
       request.preload,
       ...request.flags,
+      ...(job.pattern ? ['--test-name-pattern', job.pattern] : []),
       job.testFile,
     ],
     {
@@ -198,10 +200,15 @@ function parseBatchJob(value: unknown): BatchJob {
   if (
     !isObjectRecord(value) ||
     typeof value['testFile'] !== 'string' ||
-    typeof value['mutantId'] !== 'string'
+    typeof value['mutantId'] !== 'string' ||
+    (value['pattern'] !== undefined && typeof value['pattern'] !== 'string')
   )
     throw new Error('Invalid mutation batch job');
-  return { testFile: value['testFile'], mutantId: value['mutantId'] };
+  return {
+    testFile: value['testFile'],
+    mutantId: value['mutantId'],
+    ...(value['pattern'] === undefined ? {} : { pattern: value['pattern'] }),
+  };
 }
 
 function parseBatchRequest(raw: string): BatchRequest {
@@ -360,18 +367,44 @@ function validateMutants(mutants: readonly Mutant[]): void {
   }
 }
 
+function evidencePattern(
+  evidence: RegExp,
+  flags: readonly string[]
+): string | undefined {
+  if (
+    flags.some(
+      (flag) =>
+        flag === '--test-name-pattern' ||
+        flag === '-t' ||
+        flag.startsWith('--test-name-pattern=')
+    )
+  )
+    return undefined;
+  const match =
+    /^\\\(fail\\\)\s*(?:\.\*(?:\s*>\s*)?)?([^\\()[\]{}|^$*+?]+)$/.exec(
+      evidence.source
+    );
+  const text = match?.[1]?.trim();
+  return text && text.length >= 4 ? text : undefined;
+}
+
 function verifyBatchResults(
   campaign: Campaign,
   baselines: readonly string[],
   mutants: readonly Mutant[],
   killed: Set<string>
 ): void {
+  const flags = campaign.flags ?? [];
   const jobs: BatchJob[] = [
     ...baselines.map((testFile) => ({ testFile, mutantId: '' })),
-    ...mutants.map((mutant) => ({
-      testFile: mutant.test,
-      mutantId: mutant.id,
-    })),
+    ...mutants.map((mutant) => {
+      const pattern = evidencePattern(mutant.evidence, flags);
+      return {
+        testFile: mutant.test,
+        mutantId: mutant.id,
+        ...(pattern === undefined ? {} : { pattern }),
+      };
+    }),
   ];
   const outcomes = runBatchSync(campaign, jobs);
   for (const [i, file] of baselines.entries()) {
@@ -380,9 +413,16 @@ function verifyBatchResults(
     checkOutcome(outcome, file);
   }
   for (const [i, mutant] of mutants.entries()) {
+    const job = jobs[baselines.length + i];
     const outcome = outcomes[baselines.length + i];
     if (!outcome) throw new Error('Missing mutant outcome');
-    checkOutcome(outcome, mutant.test, mutant);
+    if (
+      job?.pattern !== undefined &&
+      (outcome.signal !== null ||
+        !detected(outcome.status, outcome.stderr, mutant))
+    )
+      bunTest(campaign, mutant.test, mutant);
+    else checkOutcome(outcome, mutant.test, mutant);
     killed.add(mutant.id);
     process.stdout.write('killed  ' + mutant.id + '\n');
   }

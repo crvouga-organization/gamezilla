@@ -47,9 +47,34 @@ type StandardLine = {
   readonly pgn: string;
 };
 
+type LastPlay = {
+  readonly action: string;
+  readonly prevPgn: string;
+  readonly played: PlayedPosition;
+};
+
 const MAX_LINES = 8;
 const MAX_PLIES = 512;
 const recent = new Map<string, StandardLine>();
+const recentPlays = new Map<string, LastPlay>();
+
+function cachedPlay(
+  position: string,
+  action: string,
+  history: string,
+  actions: readonly string[]
+): PlayedPosition | null {
+  if (history === '' || actions.length > 0) return null;
+  const hit = recentPlays.get(position);
+  if (hit && hit.action === action && hit.prevPgn === history)
+    return { ...hit.played };
+  return null;
+}
+
+function recordPlay(position: string, entry: LastPlay): void {
+  recentPlays.clear();
+  recentPlays.set(position, entry);
+}
 
 function remember(position: string, line: StandardLine): void {
   if (line.moves.length > MAX_PLIES) return;
@@ -217,10 +242,13 @@ export const playChess: GameRules['play'] = (
   history,
   actions
 ) => {
+  const cached = cachedPlay(position, action, history, actions);
+  if (cached !== null) return cached;
   try {
     const line = checkedLine(position, history, actions);
     const { board, repetitions } = line;
     if (repetitions.threefold || board.isGameOver()) return null;
+    const prevPgn = line.moves === null ? '' : line.pgn;
     if (recent.get(position) === line) recent.delete(position);
     const move = board.move(chessMoveInput(action));
     if (move.lan !== action) return null;
@@ -236,6 +264,7 @@ export const playChess: GameRules['play'] = (
     if (line.moves !== null) {
       line.moves.push(recorded(move));
       remember(move.after, { board, moves: line.moves, repetitions, pgn });
+      recordPlay(position, { action, prevPgn, played });
     }
     return played;
   } catch {
