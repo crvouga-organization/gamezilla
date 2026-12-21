@@ -134,7 +134,7 @@ export const leaveSpaceMutation = defineMutation({
       );
     }
     if (mayStop) {
-      await stopSpace(tx, env, spaceId);
+      await stopSpace(tx, env, spaceId, { seal: true });
       return;
     }
     await departSpaceSeat(tx, env, spaceId);

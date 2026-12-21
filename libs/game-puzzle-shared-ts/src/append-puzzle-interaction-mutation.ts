@@ -1,4 +1,8 @@
-import { applyConsume } from '@libs/permissions-shared-ts/consume-quota-mutation';
+import {
+  type PreparedConsume,
+  prepareConsume,
+  writeConsumeCharge,
+} from '@libs/permissions-shared-ts/consume-quota-mutation';
 import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
@@ -39,14 +43,14 @@ function correctFlag(correct: boolean | null | undefined): 0 | 1 | null {
   return correct ? 1 : 0;
 }
 
-async function consumeHintQuota(
+async function prepareHintQuota(
   tx: MutationDb,
   env: MutationEnv,
   interactionId: string
-): Promise<void> {
+): Promise<PreparedConsume | null> {
   const nowMs = (env.serverNow ?? env.now)().getTime();
   const key = `${ACTION.puzzleHintUse}:${interactionId}`;
-  await applyConsume(
+  return prepareConsume(
     tx,
     env,
     {
@@ -73,9 +77,10 @@ export const appendPuzzleInteractionMutation = defineMutation({
         'You can only update your own puzzle activity.'
       );
     }
-    if (args.kind === PUZZLE_INTERACTION_KIND.usedHint) {
-      await consumeHintQuota(tx, env, args.interactionId);
-    }
+    const preparedHintQuota =
+      args.kind === PUZZLE_INTERACTION_KIND.usedHint
+        ? await prepareHintQuota(tx, env, args.interactionId)
+        : null;
     const event =
       args.kind === PUZZLE_INTERACTION_KIND.started ||
       args.kind === PUZZLE_INTERACTION_KIND.solved
@@ -84,6 +89,9 @@ export const appendPuzzleInteractionMutation = defineMutation({
     await finishWriteWave(
       tx,
       Promise.all([
+        preparedHintQuota === null
+          ? Promise.resolve()
+          : writeConsumeCharge(tx, preparedHintQuota),
         tx.run(sql`
         INSERT INTO chess_puzzle_interactions (
           id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, uci, correct,

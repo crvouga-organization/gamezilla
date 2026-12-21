@@ -114,12 +114,15 @@ export async function createContentAttempt(
   ctx: ContentMutationCtx,
   args: AttemptStart,
   source: AttemptSource,
-  preloadedExisting?: ContentAttempt | null
+  options?: {
+    readonly existing?: ContentAttempt | null;
+    readonly extraWrites?: () => readonly Promise<unknown>[];
+  }
 ): Promise<void> {
   const existing =
-    preloadedExisting === undefined
+    options?.existing === undefined
       ? await readContentAttempt(ctx.tx, args.attemptId)
-      : preloadedExisting;
+      : options.existing;
   if (existing !== null)
     return reopenContentAttempt(ctx, args, existing, source);
   const game = contentGame(ctx.puzzleContents, source.gameId);
@@ -145,6 +148,7 @@ export async function createContentAttempt(
         state: initial.state,
         hintsUsed: 0,
       }),
+      ...(options?.extraWrites?.() ?? []),
     ])
   );
 }
