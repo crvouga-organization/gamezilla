@@ -1,3 +1,4 @@
+import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type {
   TopicMap,
@@ -7,6 +8,7 @@ import {
   multiplayerTopics,
   multiplayerTopicsByRow,
   multiplayerTopicsForGameId,
+  multiplayerTopicsForGameIds,
   profileMatchPeerTopicsByRow,
 } from './multiplayer-topics';
 
@@ -23,6 +25,44 @@ function gameTopics(row: Readonly<Record<string, unknown>>, db?: MutationDb) {
   return owners.length === 0 && typeof row['id'] === 'string'
     ? multiplayerTopicsForGameId(row['id'], db)
     : multiplayerTopics(owners, db);
+}
+
+async function gameTopicsByRow(
+  rows: readonly Readonly<Record<string, unknown>>[],
+  db?: MutationDb
+): Promise<readonly (readonly Topic[])[]> {
+  if (rows.length === 1 && rows[0] !== undefined) {
+    return [await gameTopics(rows[0], db)];
+  }
+  const ownersByRow = rows.map(rowOwners);
+  const missingGameIds = rows.flatMap((row, index) => {
+    const owners = ownersByRow[index];
+    return owners !== undefined &&
+      owners.length === 0 &&
+      typeof row['id'] === 'string' &&
+      row['id'].length > 0
+      ? [row['id']]
+      : [];
+  });
+  if (missingGameIds.length === 0) {
+    return multiplayerTopicsByRow(ownersByRow, db);
+  }
+  const [byOwners, byGameId] = await Promise.all([
+    multiplayerTopicsByRow(ownersByRow, db),
+    multiplayerTopicsForGameIds(missingGameIds, db),
+  ]);
+  return rows.map((row, index) => {
+    const owners = ownersByRow[index];
+    if (
+      owners !== undefined &&
+      owners.length === 0 &&
+      typeof row['id'] === 'string' &&
+      row['id'].length > 0
+    ) {
+      return byGameId.get(row['id']) ?? [];
+    }
+    return byOwners[index] ?? [];
+  });
 }
 
 const ownerTopic = (
@@ -43,10 +83,7 @@ const ownedRows: TopicMapEntry = {
 export const MULTIPLAYER_TOPIC_MAP = {
   chess_multiplayer_games: {
     topics: (row, _ctx, db) => gameTopics(row, db),
-    topicsByRow: (rows, _ctx, db) =>
-      rows.length === 1 && rows[0] !== undefined
-        ? gameTopics(rows[0], db).then((topics) => [topics])
-        : multiplayerTopicsByRow(rows.map(rowOwners), db),
+    topicsByRow: (rows, _ctx, db) => gameTopicsByRow(rows, db),
   },
   chess_multiplayer_players: ownedRows,
   chess_opponent_searches: ownedRows,
