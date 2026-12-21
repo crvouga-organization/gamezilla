@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 
 export class RetrySchedule {
@@ -9,6 +10,7 @@ export class RetrySchedule {
   ) {}
 
   arm(delayMs: number): void {
+    assert.nonNegative(delayMs, 'retry schedule delay must be non-negative');
     if (this.pending !== null) return;
     this.pending = this.timers.setTimeout(() => {
       this.pending = null;
@@ -19,5 +21,10 @@ export class RetrySchedule {
   cancel(): void {
     this.timers.clearTimeout(this.pending);
     this.pending = null;
+    assert.equals(
+      this.pending,
+      null,
+      'retry schedule timer must be cleared on cancel'
+    );
   }
 }

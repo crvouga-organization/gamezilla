@@ -11,6 +11,7 @@ import {
 import { createPongStep } from '@libs/pong-shared-ts/pong-step';
 import { freshVariant } from '@libs/pong-shared-ts/pong-variant';
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 
 const PongBoard = deferredComponent(() => import('./pong-board'), 'PongBoard');
@@ -40,6 +41,7 @@ function returnBall(position: string, action: string) {
   let court = pongPositionCodec.decode(position);
   const input = parsePongInput(JSON.parse(action));
   if (!court || !input) return null;
+  assert.positive(config.tickRate, 'pong tick rate must be positive');
   const deltaMs = 1000 / config.tickRate;
   for (let tick = 1; tick <= 36; tick++) {
     court = step(
@@ -68,6 +70,7 @@ function bendUp(position: string, action: string) {
   if (!returned) return null;
   let state = pongPositionCodec.decode(returned);
   if (!state || (state.variant?.curve ?? 0) >= 0) return null;
+  assert.positive(config.tickRate, 'pong tick rate must be positive');
   const deltaMs = 1000 / config.tickRate;
   for (let tick = 11; tick <= 35; tick++) {
     state = step(state, [], {

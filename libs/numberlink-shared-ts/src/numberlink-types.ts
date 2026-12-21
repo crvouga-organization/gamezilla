@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export type Cell = { readonly x: number; readonly y: number };
 
 export const PAIR_COLORS = [
@@ -104,6 +106,7 @@ export function wrapsY(board: Pick<NumberlinkDefinition, 'wrap'>): boolean {
 
 function wrapCoord(value: number, limit: number, wrap: boolean): number {
   if (!wrap) return value;
+  assert.positiveInteger(limit, 'wrap coordinate limit must be positive');
   return ((value % limit) + limit) % limit;
 }
 

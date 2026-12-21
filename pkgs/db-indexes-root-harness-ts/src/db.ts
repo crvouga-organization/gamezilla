@@ -115,6 +115,8 @@ export class HarnessDb implements DbPort {
   }
 
   async holdReconcileLease(owner: string, ttlMs: number): Promise<boolean> {
+    assert.nonEmptyString(owner, 'reconcile lease owner must be non-empty');
+    assert.nonNegative(ttlMs, 'reconcile lease ttlMs must be nonnegative');
     const now = this.clock.now();
     const held = this.lease;
     if (held !== null && held.owner !== owner && held.expiresAt >= now) {
@@ -125,19 +127,27 @@ export class HarnessDb implements DbPort {
   }
 
   async releaseReconcileLease(owner: string): Promise<void> {
+    assert.nonEmptyString(owner, 'reconcile lease owner must be non-empty');
     if (this.lease?.owner === owner) this.lease = null;
   }
 
   seizeLease(owner: string, expiresAt: number): void {
+    assert.nonEmptyString(owner, 'seized lease owner must be non-empty');
+    assert.number(expiresAt, 'seized lease expiry must be finite');
     this.lease = { owner, expiresAt };
   }
 
   resetStats(): void {
+    assert.nonEmptyString(
+      this.statsEpoch,
+      'harness stats epoch must be non-empty'
+    );
     for (const name of this.scans.keys()) this.scans.set(name, 0);
     this.statsEpoch = `${this.statsEpoch}+reset`;
   }
 
   private async applyFault(phase: string): Promise<void> {
+    assert.nonEmptyString(phase, 'harness fault phase must be non-empty');
     this.callCount += 1;
     const fault = this.faults.find(
       (f) => f.onCall === undefined || f.onCall === this.callCount
@@ -305,6 +315,7 @@ export class HarnessDb implements DbPort {
   }
 
   externalDropIndex(name: string): void {
+    assert.nonEmptyString(name, 'dropped index name must be non-empty');
     this.indexes = this.indexes.filter((i) => i.name !== name);
     this.externalMutations.push(`drop:${name}`);
   }

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   compositeMauUsage,
   REPRESENTATIVE_MAU_MIX,
@@ -230,9 +231,17 @@ export function buildCostAttributionWaterfall(): CostAttributionWaterfall {
   ];
   const baselineUsdPerMau = STATIC_ATTRIBUTION_STEPS[0].beforeUsdPerMau;
   const totalSavingsUsdPerMau = baselineUsdPerMau - finalUsd;
+  assert.positive(
+    totalSavingsUsdPerMau,
+    'total savings per MAU must be positive'
+  );
   let resourceReductionSavingsUsdPerMau = 0;
   let pricingCorrectionSavingsUsdPerMau = 0;
   const steps: CostAttributionStep[] = rawSteps.map((raw) => {
+    assert.positive(
+      totalSavingsUsdPerMau,
+      'total savings per MAU must be positive'
+    );
     const deltaUsdPerMau = raw.beforeUsdPerMau - raw.afterUsdPerMau;
     if (raw.category === 'resource-reduction') {
       resourceReductionSavingsUsdPerMau += deltaUsdPerMau;

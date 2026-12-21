@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { DebugBuffer } from '@pkgs/feedback-shared-ts/debug-buffer';
 import { collectDiagnostics } from '@pkgs/feedback-shared-ts/diagnostics';
@@ -139,6 +140,10 @@ export class DraftSaveDebounce {
   ) {}
 
   schedule(): void {
+    assert.nonNegative(
+      this.delayMs,
+      'draft save debounce delay must be non-negative'
+    );
     this.dirty = true;
     this.clearTimer();
     this.timer = this.timers.setTimeout(() => {
@@ -149,6 +154,11 @@ export class DraftSaveDebounce {
 
   flush(): void {
     this.clearTimer();
+    assert.equals(
+      this.timer,
+      null,
+      'draft save timer must be cleared before flush'
+    );
     if (!this.dirty) return;
     this.dirty = false;
     this.onFlush();
@@ -157,12 +167,17 @@ export class DraftSaveDebounce {
   cancel(): void {
     this.clearTimer();
     this.dirty = false;
+    assert.ok(
+      this.timer === null && !this.dirty,
+      'draft save debounce must be idle after cancel'
+    );
   }
 
   private clearTimer(): void {
     if (this.timer === null) return;
     this.timers.clearTimeout(this.timer);
     this.timer = null;
+    assert.equals(this.timer, null, 'draft save timer must be cleared');
   }
 }
 
@@ -176,10 +191,10 @@ function mergeEvents(
 }
 
 export function untilLimitStartsAgain(nowMs: number): number {
-  const dayMs = 24 * 60 * 60_000;
-  const hourMs = 60 * 60_000;
-  const sinceMidnight = nowMs % dayMs;
-  return sinceMidnight < hourMs ? hourMs : dayMs - sinceMidnight;
+  const DAY_MS = 24 * 60 * 60_000;
+  const HOUR_MS = 60 * 60_000;
+  const sinceMidnight = nowMs % DAY_MS;
+  return sinceMidnight < HOUR_MS ? HOUR_MS : DAY_MS - sinceMidnight;
 }
 
 export async function flushWaitingReports(args: {

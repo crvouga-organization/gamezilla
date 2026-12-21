@@ -33,7 +33,7 @@ export type FriendRequestScope = {
   readonly toUserId: string;
 };
 
-export type SpaceAdmission = {
+type SpaceAdmission = {
   readonly visibility: string;
   readonly listed: boolean;
   readonly friendOfHost: boolean;

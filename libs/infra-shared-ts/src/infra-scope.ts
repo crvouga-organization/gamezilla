@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { drainWorklist } from './bounded-worklist';
 import type { Block, Body, Expr } from './hcl-ast';
 import { literalString } from './hcl-ast';
@@ -139,12 +140,24 @@ function eachKeys(collection: Value): { key: string; value: Value }[] | null {
   return null;
 }
 
+const MAX_COUNT_INSTANCES = 4096;
+
 function expandBody(body: Body, env: Env): Expanded {
   const countExpr = body.attributes.get('count');
   const forEachExpr = body.attributes.get('for_each');
   if (countExpr !== undefined) {
     const n = evaluate(countExpr, env);
     if (typeof n !== 'number') return unknownExpansion();
+    assert.nonNegativeInteger(
+      n,
+      'HCL count attribute must be a non-negative integer'
+    );
+    assert.inRange(
+      n,
+      0,
+      MAX_COUNT_INSTANCES,
+      'HCL count attribute exceeds bound'
+    );
     const instances = Array.from({ length: n }, (_, index) => ({
       key: index,
       attrs: attrsObject(body, withNames(env, { count: { index } })),

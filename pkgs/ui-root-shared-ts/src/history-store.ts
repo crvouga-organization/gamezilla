@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
@@ -40,9 +41,14 @@ export class HistoryStore {
   private readonly listeners = new Set<HistoryListener>();
 
   constructor(options: HistoryStoreOptions = {}) {
+    const limit = options.limit ?? COMMAND_HISTORY_DEFAULT_LIMIT;
+    assert.nonNegativeInteger(
+      limit,
+      'history store limit must be a non-negative integer'
+    );
     this.kv = options.kv ?? null;
     this.storageKey = options.storageKey ?? COMMAND_HISTORY_DEFAULT_KEY;
-    this.limit = options.limit ?? COMMAND_HISTORY_DEFAULT_LIMIT;
+    this.limit = limit;
     this.onPersistError = options.onPersistError ?? warnPersistError;
   }
 
@@ -62,6 +68,10 @@ export class HistoryStore {
   }
 
   async hydrate(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.limit,
+      'history store limit must be a non-negative integer'
+    );
     if (this.kv === null || this.hydrated) {
       this.hydrated = true;
       return;
@@ -84,6 +94,11 @@ export class HistoryStore {
   }
 
   touch(id: string): void {
+    assert.string(id, 'history item id must be a string');
+    assert.nonNegativeInteger(
+      this.limit,
+      'history store limit must be a non-negative integer'
+    );
     const next = this.ids.filter((x) => x !== id);
     next.unshift(id);
     this.ids = next.slice(0, this.limit);

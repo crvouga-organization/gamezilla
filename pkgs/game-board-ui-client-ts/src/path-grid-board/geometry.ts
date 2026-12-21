@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   type PathTone,
   pathPoints,
@@ -42,6 +43,10 @@ function gridSize(columns: number, rows: number, hex: boolean) {
     : { width: columns, height: rows };
 }
 export function center(grid: Grid, index: number): Point {
+  assert.positiveInteger(
+    grid.columns,
+    'path grid columns must be a positive integer'
+  );
   const row = Math.floor(index / grid.columns);
   return grid.terrain?.hex
     ? {
@@ -53,6 +58,8 @@ export function center(grid: Grid, index: number): Point {
 export function cellBox(grid: Grid, index: number) {
   if (!grid.terrain?.hex) return {};
   const { width, height } = extent(grid);
+  assert.positive(width, 'path grid extent width must be positive');
+  assert.positive(height, 'path grid extent height must be positive');
   const p = center(grid, index);
   const inscribedHeight = 50 / PITCH;
   return {
@@ -63,6 +70,11 @@ export function cellBox(grid: Grid, index: number) {
   };
 }
 export function hexAt(grid: Grid, p: Point): number | null {
+  assert.positiveInteger(
+    grid.columns,
+    'hex grid columns must be a positive integer'
+  );
+  assert.positiveInteger(grid.rows, 'hex grid rows must be a positive integer');
   const { width, height } = extent(grid);
   const x = (p.x * width) / grid.columns,
     y = (p.y * height) / grid.rows;
@@ -88,9 +100,15 @@ export function hexSegment(
   to: Point,
   last: number
 ): number[] {
+  assert.positiveInteger(
+    grid.columns,
+    'hex grid columns must be a positive integer'
+  );
+  assert.positiveInteger(grid.rows, 'hex grid rows must be a positive integer');
   const { width, height } = extent(grid);
   const delta = { x: to.x - from.x, y: to.y - from.y };
   const count = Math.ceil(Math.hypot(delta.x, delta.y) * 6);
+  if (count <= 0) return [];
   const cells: number[] = [];
   let accepted = last;
   for (let i = 1; i <= count; i++) {
@@ -110,11 +128,17 @@ export function hexSegment(
   return cells;
 }
 function wrapIndex(value: number, limit: number, wrap: boolean): number {
-  return wrap ? ((value % limit) + limit) % limit : value;
+  if (!wrap) return value;
+  assert.positiveInteger(limit, 'wrap limit must be a positive integer');
+  return ((value % limit) + limit) % limit;
 }
 
 export function hexKey(grid: Grid, index: number, key: string): number | null {
   if (!['q', 'e', 'z', 'c'].includes(key)) return null;
+  assert.positiveInteger(
+    grid.columns,
+    'hex grid columns must be a positive integer'
+  );
   const row = Math.floor(index / grid.columns);
   const col = index % grid.columns;
   const x = wrapIndex(
@@ -132,15 +156,31 @@ export function hexKey(grid: Grid, index: number, key: string): number | null {
     : index;
 }
 function corners(cells: readonly number[], columns: number) {
-  return cells.filter((cell, index) => {
+  assert.positiveInteger(
+    columns,
+    'path grid columns must be a positive integer'
+  );
+  const out: number[] = [];
+  for (let index = 0; index < cells.length; index++) {
+    const cell = cells[index];
+    if (cell === undefined) continue;
     const before = cells[index - 1];
     const after = cells[index + 1];
-    if (before === undefined || after === undefined) return true;
+    if (before === undefined || after === undefined) {
+      out.push(cell);
+      continue;
+    }
     const step = cell - before;
-    if (step !== after - cell) return true;
-    if (Math.abs(step) === columns) return false;
-    return Math.floor(before / columns) !== Math.floor(after / columns);
-  });
+    if (step !== after - cell) {
+      out.push(cell);
+      continue;
+    }
+    if (Math.abs(step) === columns) continue;
+    if (Math.floor(before / columns) !== Math.floor(after / columns)) {
+      out.push(cell);
+    }
+  }
+  return out;
 }
 
 function isPortalHop(grid: Grid, a: number, b: number): boolean {
@@ -252,17 +292,18 @@ type Axis = {
 
 function axisWalk(from: number, to: number): Axis {
   const delta = to - from;
+  const absDelta = Math.abs(delta);
   const cell = Math.floor(from);
   const direction = Math.sign(delta);
   return {
     cell,
     end: Math.floor(to),
     direction,
-    step: delta === 0 ? Infinity : Math.abs(1 / delta),
+    step: absDelta === 0 ? Infinity : 1 / absDelta,
     cross:
-      delta === 0
+      absDelta === 0
         ? Infinity
-        : (direction > 0 ? cell + 1 - from : from - cell) / Math.abs(delta),
+        : (direction > 0 ? cell + 1 - from : from - cell) / absDelta,
   };
 }
 

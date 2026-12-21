@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { PongConfig } from './pong-config';
 import type { PongState } from './pong-state';
@@ -14,6 +15,7 @@ export function createPongPredictionError(config: PongConfig) {
     )
       return null;
     const paddle = side === 'white' ? 'left' : 'right';
+    assert.positive(config.height, 'pong court height must be positive');
     return (
       Math.abs(predicted.paddles[paddle].y - authoritative.paddles[paddle].y) /
       config.height

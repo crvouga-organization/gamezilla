@@ -15,6 +15,7 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/matchmaking-root-harness-ts": "workspace:*",
     "@pkgs/matchmaking-root-shared-ts": "workspace:*",
     "@pkgs/matchmaking-sql-server-ts": "workspace:*",

@@ -1,3 +1,4 @@
+import { AssertCrashError } from '@pkgs/assert-root-shared-ts/assert-crash-error';
 import { encodePayload } from '@pkgs/pubsub-root-shared-ts/payload';
 import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import { assertValidTopic } from '@pkgs/pubsub-root-shared-ts/topic';
@@ -89,7 +90,8 @@ export async function readHubPublishBatch(
       items.push({ topic: item.topic, data: item.data });
     }
     return items;
-  } catch {
+  } catch (error) {
+    if (error instanceof AssertCrashError) throw error;
     return null;
   }
 }
@@ -102,7 +104,8 @@ export async function readHubPublish(
     if (!isRawPublishBody(body)) return null;
     assertValidTopic(body.topic);
     return { topic: body.topic, data: body.data };
-  } catch {
+  } catch (error) {
+    if (error instanceof AssertCrashError) throw error;
     return null;
   }
 }

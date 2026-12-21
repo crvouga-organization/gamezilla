@@ -3,7 +3,10 @@
   "extends": ["//"],
   "tasks": {
     "src": {
-      "dependsOn": ["@pkgs/billing-paddle-shared-ts#src"]
+      "dependsOn": [
+        "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/billing-paddle-shared-ts#src"
+      ]
     }
   }
 }

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { arenaExcluded, arenaPaused, withinArena } from './arena-membership';
 import { createArenaRotation } from './arena-rotation';
@@ -191,9 +192,16 @@ function pairings(players: readonly string[], size: number): Fixture[] {
 }
 
 function balancedSeats(players: readonly string[], group: string[]) {
-  const distance = (person: string, first: string) =>
-    (players.indexOf(person) - players.indexOf(first) + players.length) %
-    players.length;
+  const distance = (person: string, first: string) => {
+    assert.positiveInteger(
+      players.length,
+      'balancedSeats requires a non-empty player roster'
+    );
+    return (
+      (players.indexOf(person) - players.indexOf(first) + players.length) %
+      players.length
+    );
+  };
   const rotation = group.map((first, i) => {
     const order = [...group.slice(i), ...group.slice(0, i)];
     return { order, key: order.map((p) => distance(p, first)).join(',') };
@@ -346,6 +354,10 @@ function standingsSummary(
   table: Map<string, Player>,
   rounds: SwissRound[]
 ) {
+  assert.positiveInteger(
+    tournament.seats,
+    'tournament standings summary requires a positive seat count'
+  );
   const swiss = tournament.format === 'swiss';
   return {
     fixtures,

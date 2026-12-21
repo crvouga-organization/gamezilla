@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { expandingRadius } from './compatibility';
 import type { CurrentSearch, SearchRequest } from './identity';
 import type { Matchmaking } from './matchmaking';
@@ -50,12 +51,17 @@ export class MatchmakingDevice {
   }
 
   async setConnected(online: boolean): Promise<void> {
+    assert.boolean(online, 'matchmaking device online state must be a boolean');
     this.online = online;
     this.readVersion++;
     await this.refresh();
   }
 
   async refresh(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.readVersion,
+      'matchmaking device readVersion must be a non-negative integer'
+    );
     if (!this.online) return;
     const version = ++this.readVersion;
     const current = await this.ports.matchmaking().current(this.ownerId);

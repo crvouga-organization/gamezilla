@@ -91,12 +91,13 @@ test('a parameterized statement on a socket without cork is several protocol wri
   expect(stream.packets().length).toBeGreaterThan(1);
 });
 
-test('a request session sends that statement as one socket write with the same bytes', () => {
+test('a request session sends that statement as one socket write with the same bytes', async () => {
   const split = recordingStream();
   submit(split);
   const batched = recordingStream();
   sessionOver(batched);
   submit(batched);
+  await Promise.resolve();
   const packets = batched.packets();
   expect(packets).toHaveLength(1);
   const combined = packets[0];
@@ -109,12 +110,51 @@ test('a request session sends that statement as one socket write with the same b
   ).toBe(true);
 });
 
-test('back-to-back statements stay separate writes', () => {
+test('pipelined statements and uncorked writes in the same microtask coalesce into one socket write', async () => {
+  const split = recordingStream();
+  submit(split);
+  submit(split);
+  split.write('Q\0\0\0\x0bCOMMIT\0');
+
   const stream = recordingStream();
   sessionOver(stream);
   submit(stream);
   submit(stream);
+  stream.write('Q\0\0\0\x0bCOMMIT\0');
+  await Promise.resolve();
+  const packets = stream.packets();
+  expect(packets).toHaveLength(1);
+  expect(
+    Buffer.concat(split.packets()).equals(Buffer.from(packets[0] ?? []))
+  ).toBe(true);
+});
+
+test('back-to-back statements in separate turns stay separate writes', async () => {
+  const stream = recordingStream();
+  sessionOver(stream);
+  submit(stream);
+  await Promise.resolve();
+  submit(stream);
+  await Promise.resolve();
   expect(stream.packets()).toHaveLength(2);
+});
+
+test('stream.end flushes pending coalesced writes synchronously before closing', () => {
+  const events: string[] = [];
+  const stream: CoalescedWriteStream = {
+    write(data: Uint8Array | string) {
+      events.push(`write:${String(data)}`);
+      return true;
+    },
+    end() {
+      events.push('end');
+      return stream;
+    },
+  };
+  coalesceSocketWrites(stream);
+  stream.write('X');
+  stream.end?.();
+  expect(events).toEqual(['write:X', 'end']);
 });
 
 test('a socket that already batches writes keeps that batching', () => {

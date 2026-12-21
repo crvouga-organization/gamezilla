@@ -15,6 +15,7 @@
         "@libs/auth-shared-ts#src",
         "@libs/permissions-client-ts#src",
         "@libs/permissions-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/auth-root-shared-ts#src",
         "@pkgs/clock-client-ts#src",
         "@pkgs/clock-shared-ts#src",

@@ -137,7 +137,6 @@
     var(--ui-space-1) +
     var(--ui-text-caption-leading)
   );
-  justify-content: flex-end;
   text-align: center;
 }
 .dockStatus[data-lines="1"] {
@@ -150,10 +149,20 @@
   min-width: 0;
   min-block-size: var(--ui-control-size-lg);
 }
+.dockActions[data-reserve-start] {
+  min-block-size: calc(2 * var(--ui-control-size-lg) + var(--ui-space-2));
+  justify-content: flex-end;
+}
 .dockActions > * {
   align-self: stretch;
   width: 100%;
   max-width: none;
+}
+.dockActions
+  > [data-component="Button"]
+  :has(> :global(.controlLabel):only-child),
+.dockActions > [data-component="Button"] :global(.controlLabel):only-child {
+  width: 100%;
 }
 .dockActions :global([data-component="MenuSection"]) > * {
   background: var(--ui-color-surface-elevated);

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   CellGridBoard,
   type CellGridCell,
@@ -144,24 +145,34 @@ function Draft(props: { plan: Plan }) {
   const { t } = useLingui();
   const names = useLegend();
   const width = () => props.plan.rows[0]?.length ?? 0;
-  const columns = () =>
-    Array.from({ length: width() }, (_, i) => String.fromCharCode(65 + i));
-  const cells = createMemo((): CellGridCell[] =>
-    props.plan.rows
-      .join('')
-      .split('')
-      .map((symbol, i) => ({
+  const columns = () => {
+    const cols = width();
+    assert.inRange(cols, 0, 128, 'depot draft width must be bounded');
+    return Array.from({ length: cols }, (_, i) => String.fromCharCode(65 + i));
+  };
+  const cells = createMemo((): CellGridCell[] => {
+    const cols = width();
+    if (cols <= 0) return [];
+    const colLabels = columns();
+    const legend = names();
+    const flat = props.plan.rows.join('');
+    const out: CellGridCell[] = [];
+    for (let i = 0; i < flat.length; i += 1) {
+      const symbol = flat[i] ?? ' ';
+      out.push({
         ...swatch(symbol),
         id: String(i),
         glyph: '',
         enabled: true,
         label:
-          (columns()[i % width()] ?? '') +
-          String(1 + Math.floor(i / width())) +
+          (colLabels[i % cols] ?? '') +
+          String(1 + Math.floor(i / cols)) +
           ' ' +
-          (names()[symbol] ?? ''),
-      }))
-  );
+          (legend[symbol] ?? ''),
+      });
+    }
+    return out;
+  });
   return (
     <WarehouseCanvas>
       <CellGridBoard

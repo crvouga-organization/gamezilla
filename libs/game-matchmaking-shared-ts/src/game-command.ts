@@ -20,8 +20,15 @@ import {
   readMultiplayerCommandReceipt,
 } from './game-repository';
 import type { MultiplayerGame } from './game-state';
-import { runLiveMatchCommand } from './live-match-command';
-import { isMatchIntentKind, type MatchDecision } from './match-intent';
+import {
+  runLiveMatchCommand,
+  tryRunLiveMatchCommand,
+} from './live-match-command';
+import {
+  isDoAuthoritativeTurnGame,
+  isMatchIntentKind,
+  type MatchDecision,
+} from './match-intent';
 import { encodeTurnTime, settleMultiplayerClock } from './multiplayer-clock';
 import {
   multiplayerSpaceControl,
@@ -129,14 +136,26 @@ function commandKind(args: GameCommandInput): string {
   return args.kind === 'settle' ? 'sync' : args.kind;
 }
 
-function isLiveCommand(
+function isSimulationCommand(
   stored: MultiplayerGame,
   rules: TurnGames,
   kind: string
 ): boolean {
   return (
-    rules.simulation(rules.forPosition(stored.fen).id) !== undefined &&
-    isMatchIntentKind(kind)
+    isMatchIntentKind(kind) &&
+    rules.simulation(rules.forPosition(stored.fen).id) !== undefined
+  );
+}
+
+function isDoTurnCommand(
+  stored: MultiplayerGame,
+  rules: TurnGames,
+  kind: string
+): boolean {
+  return (
+    isMatchIntentKind(kind) &&
+    stored.outcome === 'ongoing' &&
+    isDoAuthoritativeTurnGame(stored, rules)
   );
 }
 
@@ -159,25 +178,35 @@ async function decideCommand(
   }
 ): Promise<MultiplayerGame> {
   const { nowMs, rules, decide } = deciding;
-  if (!isLiveCommand(stored, rules, commandKind(args))) {
-    const game = settleMultiplayerClock(stored, nowMs, rules);
-    if (
-      game !== stored &&
-      game.outcome !== 'ongoing' &&
-      (args.kind === 'abort' || args.kind === 'resign')
-    )
-      return game;
-    return decide(game, ctx.env.actorId, nowMs, ctx.tx);
+  const kind = commandKind(args);
+  if (isSimulationCommand(stored, rules, kind)) {
+    const rooms = ctx.env.rooms;
+    if (rooms === undefined)
+      throw new Error('live matches require the injected room service');
+    return runLiveMatchCommand(
+      rooms,
+      stored,
+      await liveIntent(ctx, args, stored),
+      args.requestId
+    );
   }
-  const rooms = ctx.env.rooms;
-  if (rooms === undefined)
-    throw new Error('live matches require the injected room service');
-  return runLiveMatchCommand(
-    rooms,
-    stored,
-    await liveIntent(ctx, args, stored),
-    args.requestId
-  );
+  if (ctx.env.rooms !== undefined && isDoTurnCommand(stored, rules, kind)) {
+    const decided = await tryRunLiveMatchCommand(
+      ctx.env.rooms,
+      stored,
+      await liveIntent(ctx, args, stored),
+      args.requestId
+    );
+    if (decided !== null) return decided;
+  }
+  const game = settleMultiplayerClock(stored, nowMs, rules);
+  if (
+    game !== stored &&
+    game.outcome !== 'ongoing' &&
+    (args.kind === 'abort' || args.kind === 'resign')
+  )
+    return game;
+  return decide(game, ctx.env.actorId, nowMs, ctx.tx);
 }
 
 type DeviceControlCheck = Promise<

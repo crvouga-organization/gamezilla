@@ -14,6 +14,7 @@
         "@libs/permissions-shared-ts#src",
         "@libs/spaces-harness-ts#src",
         "@libs/test-ids-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/gherkin-shared-ts#src",
         "@pkgs/matchmaking-sql-shared-ts#src",
         "@pkgs/permissions-shared-ts#src",

@@ -179,6 +179,16 @@
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-game-rules.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/package-manifest.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/bounded-walk.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-analyze.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-ast-helpers.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-check-calls.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-check-flow.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-check-state.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-expr-helpers.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-lint.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-program.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-rules.ts",
+        "$TURBO_ROOT$/libs/tools-harness-ts/scripts/dbc-type-check.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-loop-bounds.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-syntax.ts",
         "$TURBO_ROOT$/libs/tools-harness-ts/scripts/p10-syntax-bans.ts",
@@ -1741,6 +1751,9 @@
       "cache": false,
       "passThroughEnv": ["*"]
     },
+    "//#task:dbc:coverage": {
+      "cache": false
+    },
     "//#task:deps:cycles": {
       "cache": false
     },
@@ -1927,10 +1940,12 @@
         "pkgs/ui-root-client-ts/src/**/*.{ts,tsx}",
         "pkgs/ui-semantic-client-ts/src/**/*.{ts,tsx}",
         "lingui.config.ts",
+        "libs/tools-harness-ts/catalog/fast-lingui-extractor.ts",
         "libs/tools-harness-ts/catalog/lingui-scope.ts",
         "libs/tools-harness-ts/scripts/ensure-trailing-newline.ts",
         "package.json"
       ],
+      "passThroughEnv": ["LINGUI_EXTRACT_CACHE_DIR"],
       "outputs": [
         "libs/app-root-shared-ts/locales/*/messages.po",
         "libs/app-root-shared-ts/locales/*/messages.ts"

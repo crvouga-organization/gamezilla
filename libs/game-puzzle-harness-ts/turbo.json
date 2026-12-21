@@ -29,6 +29,7 @@
         "@libs/permissions-shared-ts#src",
         "@libs/spaces-client-ts#src",
         "@libs/test-ids-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/auth-root-shared-ts#src",
         "@pkgs/bun-test-solid-client-ts#src",
         "@pkgs/clock-client-ts#src",

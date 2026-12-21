@@ -198,3 +198,13 @@ test('matchmaking_waiting declares a live-rows partial index on joined_at where 
   );
   expect(waitingIndex).toHaveLength(1);
 });
+
+test('outbox_deliveries declares a live-rows partial index on (consumer_id, available_at) where processed_at and deleted_at are NULL', () => {
+  const deliveryIndex = indexes.filter(
+    (index) =>
+      index.table === 'outbox_deliveries' &&
+      index.columns.join(',') === 'consumer_id,available_at' &&
+      index.predicate === 'deleted_at IS NULL AND processed_at IS NULL'
+  );
+  expect(deliveryIndex).toHaveLength(1);
+});
