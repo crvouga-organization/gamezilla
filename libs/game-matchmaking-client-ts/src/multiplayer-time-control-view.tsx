@@ -8,11 +8,11 @@ import {
 } from '@libs/game-matchmaking-shared-ts/time-control';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Quantity } from '@pkgs/ui-semantic-client-ts/semantic-field';
-import { Related } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { ChoiceOption } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Pace } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -34,7 +34,7 @@ function SpeedSection(props: {
 }): JSX.Element {
   return (
     <Collection
-      scope="topic"
+      scope="directory"
       title={
         <Pace subject="clock" speed={props.speed}>
           <SpeedName speed={props.speed} />
@@ -44,10 +44,10 @@ function SpeedSection(props: {
         props.speed === 'daily' ? <Trans>Max time per move</Trans> : undefined
       }
     >
-      <Related relationship="statistics">
+      <Section purpose="commands">
         <For each={TIME_CONTROLS.filter((c) => c.speed === props.speed)}>
           {(control) => (
-            <Action
+            <ChoiceOption
               label={timeControlChoiceText(control.id)}
               name={controlName(control.id)}
               selected={props.timeControl === control.id}
@@ -58,7 +58,7 @@ function SpeedSection(props: {
             />
           )}
         </For>
-      </Related>
+      </Section>
     </Collection>
   );
 }
@@ -108,7 +108,7 @@ function PresetSection(props: {
 }): JSX.Element {
   return (
     <Collection
-      scope="topic"
+      scope="directory"
       title={<Trans>Game presets</Trans>}
       note={
         <Trans>
@@ -117,10 +117,10 @@ function PresetSection(props: {
         </Trans>
       }
     >
-      <Related relationship="statistics">
+      <Section purpose="commands">
         <For each={props.presets}>
           {(preset) => (
-            <Action
+            <ChoiceOption
               label={`${preset.name} · ${timeControlChoiceText(preset.id)}`}
               name={`${preset.name} · ${controlName(preset.id)}`}
               selected={props.timeControl === preset.id}
@@ -131,7 +131,7 @@ function PresetSection(props: {
             />
           )}
         </For>
-      </Related>
+      </Section>
     </Collection>
   );
 }
@@ -195,7 +195,7 @@ function IncrementChoice(props: {
   const clock = () => timeControlOf(props.timeControl);
   return (
     <Collection
-      scope="topic"
+      scope="directory"
       title={timeControlWords(props.timeControl)}
       note={<SpeedName speed={clock()?.speed ?? ''} />}
     >

@@ -268,3 +268,49 @@ test('the combined clock budget follows the selected pace and player count', () 
   view.set({ find: { players: 4, timed: false, timeControl: '2+1' } });
   expect(screen.queryByTestId('multiplayer-clock-budget')).toBeNull();
 });
+
+test('time control, preset, and increment inputs render directly without card panels or competing solid buttons', () => {
+  const { container } = mountScreen({
+    stage: 'idle',
+    props: {
+      find: {
+        players: 2,
+        timed: true,
+        customIncrement: true,
+        presets: [
+          { id: 'quick/3+2', name: 'Quick 8×8' },
+          { id: 'salvo/5+3', name: 'Salvo 10×10' },
+        ],
+        timeControl: '5+0',
+      },
+    },
+  });
+  const selected = screen.getByTestId('multiplayer-time-control-5-0');
+  const unselected = screen.getByTestId('multiplayer-time-control-3-2');
+  const preset = screen.getByTestId('multiplayer-preset-salvo');
+  const increment = screen.getByTestId('chess-increment');
+
+  for (const control of [selected, unselected, preset]) {
+    expect(control.getAttribute('data-component')).toBe('Chip');
+    expect(control.closest('[data-component="MenuList"]')).toBeNull();
+    expect(control.closest('.panel')).toBeNull();
+  }
+  expect(increment.closest('[data-component="MenuList"]')).toBeNull();
+  expect(increment.closest('.panel')).toBeNull();
+
+  expect(selected.getAttribute('aria-pressed')).toBe('true');
+  expect(unselected.getAttribute('aria-pressed')).toBe('false');
+  expect(preset.getAttribute('aria-pressed')).toBe('false');
+  expect(
+    screen.getByRole('button', { name: 'Salvo 10×10 · 5+3 · 5 min + 3 sec' })
+  ).toBe(preset);
+
+  const filled = [
+    ...container.querySelectorAll('button[data-variant="solid"]'),
+  ].map((button) => button.getAttribute('data-testid'));
+  expect(filled).toEqual(['multiplayer-find']);
+
+  preset.click();
+  expect(preset.getAttribute('aria-pressed')).toBe('true');
+  expect(selected.getAttribute('aria-pressed')).toBe('false');
+});

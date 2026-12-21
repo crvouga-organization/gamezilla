@@ -1,5 +1,6 @@
 import type { LocalizedString } from '@pkgs/i18n-shared-ts/localized-string';
 import { Checkbox } from '@pkgs/ui-root-client-ts/checkbox';
+import { Chip } from '@pkgs/ui-root-client-ts/chip';
 import { ChipGroup } from '@pkgs/ui-root-client-ts/chip-group';
 import { CheckIcon } from '@pkgs/ui-root-client-ts/icons';
 import { Pressable } from '@pkgs/ui-root-client-ts/pressable';
@@ -147,6 +148,29 @@ export function Choice<K extends string>(
         dataSet={props.dataSet}
       />
     </Show>
+  );
+}
+
+type ChoiceOptionProps = {
+  readonly label: JSX.Element;
+  readonly name?: string | undefined;
+  readonly selected: boolean;
+  readonly run: () => void;
+  readonly disabled?: boolean | undefined;
+  readonly dataSet?: Tracking | undefined;
+};
+
+/** One toggleable alternative within a choice that spans multiple groups. */
+export function ChoiceOption(props: ChoiceOptionProps): JSX.Element {
+  return (
+    <Chip
+      label={props.label}
+      aria-label={props.name}
+      selected={props.selected}
+      onClick={props.run}
+      disabled={props.disabled}
+      dataSet={props.dataSet}
+    />
   );
 }
 
