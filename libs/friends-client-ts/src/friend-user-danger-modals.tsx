@@ -1,9 +1,16 @@
+import type { ReportReason } from '@libs/friends-shared-ts/block-user-mutation';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  type Alternative,
+  Choice,
+} from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createEffect, createMemo, createSignal } from 'solid-js';
 
 type DangerProps = {
   /** The stored username, for the dialogs' handles. */
@@ -12,11 +19,13 @@ type DangerProps = {
   name: string;
   removeOpen: boolean;
   blockOpen: boolean;
-  reporting?: boolean;
+  reportOpen: boolean;
   onCloseRemove: () => void;
   onCloseBlock: () => void;
+  onCloseReport: () => void;
   onRemove: () => Promise<void>;
   onBlock: () => Promise<void>;
+  onReport: (reason: ReportReason) => Promise<void>;
 };
 
 function RemoveFriendDialog(
@@ -55,37 +64,17 @@ function RemoveFriendDialog(
   );
 }
 
-function BlockFailureTitle(props: {
-  name: string;
-  reporting: boolean | undefined;
-}): JSX.Element {
-  return (
-    <Show
-      when={props.reporting}
-      fallback={<Trans>Couldn't block {props.name}</Trans>}
-    >
-      <Trans>Couldn't report and block {props.name}</Trans>
-    </Show>
-  );
-}
-
 function BlockUserDialog(
   props: Pick<
     DangerProps,
-    'username' | 'name' | 'blockOpen' | 'reporting' | 'onCloseBlock' | 'onBlock'
+    'username' | 'name' | 'blockOpen' | 'onCloseBlock' | 'onBlock'
   >
 ) {
   return (
     <Change
       consequence="destructive"
       visible={props.blockOpen}
-      title={
-        props.reporting ? (
-          <Trans>Report and block {props.name}?</Trans>
-        ) : (
-          <Trans>Block {props.name}?</Trans>
-        )
-      }
+      title={<Trans>Block {props.name}?</Trans>}
       message={
         <Trans>
           Blocking ends any friendship or friend request between you. They won't
@@ -93,39 +82,111 @@ function BlockUserDialog(
           from their profile later.
         </Trans>
       }
-      submitLabel={
-        props.reporting ? <Trans>Report and block</Trans> : <Trans>Block</Trans>
-      }
-      loadingLabel={
-        props.reporting ? (
-          <Trans>Queuing report and block request…</Trans>
-        ) : (
-          <Trans>Blocking…</Trans>
-        )
-      }
-      successTitle={
-        props.reporting ? (
-          <Trans>Report and block request queued</Trans>
-        ) : (
-          <Trans>{props.name} is blocked</Trans>
-        )
-      }
-      errorTitle={
-        <BlockFailureTitle name={props.name} reporting={props.reporting} />
-      }
-      errorBody={
-        props.reporting ? (
-          <Trans>Try again, or block them without reporting.</Trans>
-        ) : (
-          <Trans>Check your connection and try again.</Trans>
-        )
-      }
+      submitLabel={<Trans>Block</Trans>}
+      loadingLabel={<Trans>Blocking…</Trans>}
+      successTitle={<Trans>{props.name} is blocked</Trans>}
+      errorTitle={<Trans>Couldn't block {props.name}</Trans>}
+      errorBody={<Trans>Check your connection and try again.</Trans>}
       submitDataSet={{ testid: Handles.friendBlockConfirm(props.username) }}
       successDataSet={{ testid: Handles.friendBlockSuccess(props.username) }}
       dismissDataSet={{ testid: Handles.friendBlockDone(props.username) }}
       operation={() => props.onBlock()}
       onClose={() => props.onCloseBlock()}
     />
+  );
+}
+
+function useReportReasonOptions() {
+  const { t } = useLingui();
+  return createMemo(
+    (): readonly Alternative<ReportReason>[] => [
+      {
+        key: 'content',
+        label: t`Offensive content`,
+        testid: Handles.friendReportReason('content'),
+      },
+      {
+        key: 'harassment',
+        label: t`Harassment`,
+        testid: Handles.friendReportReason('harassment'),
+      },
+      {
+        key: 'spam',
+        label: t`Spam`,
+        testid: Handles.friendReportReason('spam'),
+      },
+    ]
+  );
+}
+
+function ReportUserForm(props: {
+  reason: ReportReason | null;
+  onSelect: (reason: ReportReason) => void;
+}): JSX.Element {
+  const options = useReportReasonOptions();
+  return (
+    <Section purpose="form">
+      <Choice<ReportReason | ''>
+        purpose="classification"
+        label={<Trans>Reason</Trans>}
+        options={options()}
+        value={props.reason ?? ''}
+        change={(next) => {
+          if (next !== '') props.onSelect(next);
+        }}
+      />
+      <Narrative purpose="explanation">
+        <Trans>
+          Blocking ends any friendship or friend request between you. They won't
+          be able to find you or send you friend requests. You can unblock them
+          from their profile later.
+        </Trans>
+      </Narrative>
+    </Section>
+  );
+}
+
+function ReportUserDialog(
+  props: Pick<
+    DangerProps,
+    'username' | 'name' | 'reportOpen' | 'onCloseReport' | 'onReport'
+  >
+) {
+  const [reason, setReason] = createSignal<ReportReason | null>(null);
+  createEffect(
+    () => props.reportOpen,
+    (open) => {
+      if (!open) setReason(null);
+    }
+  );
+  const submit = (): Promise<void> => {
+    const selected = reason();
+    if (selected === null)
+      return Promise.reject(new Error('Choose a reason to report'));
+    return props.onReport(selected);
+  };
+  return (
+    <Change
+      consequence="destructive"
+      visible={props.reportOpen}
+      title={<Trans>Report and block {props.name}?</Trans>}
+      submitLabel={<Trans>Report and block</Trans>}
+      submitDisabled={reason() === null}
+      loadingLabel={<Trans>Queuing report and block request…</Trans>}
+      successTitle={<Trans>Report and block request queued</Trans>}
+      errorTitle={<Trans>Couldn't report and block {props.name}</Trans>}
+      errorBody={<Trans>Try again, or block them without reporting.</Trans>}
+      submitDataSet={{ testid: Handles.friendBlockConfirm(props.username) }}
+      successDataSet={{ testid: Handles.friendBlockSuccess(props.username) }}
+      dismissDataSet={{ testid: Handles.friendBlockDone(props.username) }}
+      operation={submit}
+      onClose={() => {
+        setReason(null);
+        props.onCloseReport();
+      }}
+    >
+      <ReportUserForm reason={reason()} onSelect={setReason} />
+    </Change>
   );
 }
 
@@ -143,9 +204,15 @@ export function FriendUserDangerModals(props: DangerProps): JSX.Element {
         username={props.username}
         name={props.name}
         blockOpen={props.blockOpen}
-        reporting={props.reporting ?? false}
         onCloseBlock={props.onCloseBlock}
         onBlock={props.onBlock}
+      />
+      <ReportUserDialog
+        username={props.username}
+        name={props.name}
+        reportOpen={props.reportOpen}
+        onCloseReport={props.onCloseReport}
+        onReport={props.onReport}
       />
     </>
   );

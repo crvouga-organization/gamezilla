@@ -33,7 +33,7 @@ import {
 import { useFriendOptions } from './use-friend-options';
 import { friendUserBreadcrumbName } from './use-friend-user-profile';
 
-export type FriendUserConfirming = 'remove' | 'block' | ReportReason | null;
+export type FriendUserConfirming = 'remove' | 'block' | 'report' | null;
 
 export type FriendUserScreenViewProps = {
   readonly presence: FriendUserPresence;
@@ -63,12 +63,15 @@ export type FriendUserScreenViewProps = {
   /** A pill's mutation succeeded: refresh what the profile shows. */
   readonly onChanged: () => void;
   readonly onRequestRemove: () => void;
-  readonly onRequestBlock: (reason?: ReportReason) => void;
+  readonly onRequestBlock: () => void;
+  readonly onRequestReport: () => void;
   readonly onCancelConfirm: () => void;
   /** Removes the friend; the dialog shows dismissible success or a retryable error. */
   readonly onRemove: () => Promise<void>;
   /** Blocks the person; the dialog shows dismissible success or a retryable error. */
   readonly onBlock: () => Promise<void>;
+  /** Reports and blocks the person for the chosen reason. */
+  readonly onReport: (reason: ReportReason) => Promise<void>;
 };
 
 function useMenuActions(props: {
@@ -77,7 +80,8 @@ function useMenuActions(props: {
   return useFriendOptions({
     status: () => props.relationship.status,
     onRemove: () => props.relationship.onRequestRemove(),
-    onBlock: (reason) => props.relationship.onRequestBlock(reason),
+    onBlock: () => props.relationship.onRequestBlock(),
+    onReport: () => props.relationship.onRequestReport(),
     username: () => storedText(props.relationship.profile.username),
     onShare: () => props.relationship.onShareProfile,
   });
@@ -229,13 +233,6 @@ function FriendUserShownView(props: {
   const { t } = useLingui();
   const options = useMenuActions(props);
   const share = useProfileShare(props);
-  const blockOpen = createMemo(() => {
-    const choice = props.relationship.confirming;
-    return choice !== null && choice !== 'remove';
-  });
-  const reporting = createMemo(
-    () => blockOpen() && props.relationship.confirming !== 'block'
-  );
   const breadcrumbs = useFriendUserBreadcrumbs(props);
   const name = useShownName(props);
   return (
@@ -273,12 +270,14 @@ function FriendUserShownView(props: {
         username={storedText(props.relationship.profile.username)}
         name={name()}
         removeOpen={props.relationship.confirming === 'remove'}
-        blockOpen={blockOpen()}
-        reporting={reporting()}
+        blockOpen={props.relationship.confirming === 'block'}
+        reportOpen={props.relationship.confirming === 'report'}
         onCloseRemove={() => props.relationship.onCancelConfirm()}
         onCloseBlock={() => props.relationship.onCancelConfirm()}
+        onCloseReport={() => props.relationship.onCancelConfirm()}
         onRemove={() => props.relationship.onRemove()}
         onBlock={() => props.relationship.onBlock()}
+        onReport={(reason) => props.relationship.onReport(reason)}
       />
     </Profile>
   );
