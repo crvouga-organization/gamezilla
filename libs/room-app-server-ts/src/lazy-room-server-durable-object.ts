@@ -4,7 +4,6 @@ import type {
   DurableObjectInstance,
   DurableObjectInstanceState,
 } from '@pkgs/room-adapter-durable-object-shared-ts/types';
-import type { AuthorityIndexState } from './authority-index-do';
 
 export type {
   DurableObjectClass,
@@ -12,290 +11,214 @@ export type {
   DurableObjectInstanceState,
 };
 
-export type LazyRoomServerOptions<Env> = {
-  readonly isKnownModule?: (moduleName: string) => boolean;
+export type LazyRoomColdOptions<Env> = {
   readonly hasAuthorityGrants?: (
     moduleName: string,
     grants: readonly string[]
-  ) => boolean;
+  ) => boolean | undefined;
   readonly onAuthorityChange?: (
     env: Env,
     topic: string,
     online: boolean
-  ) => Promise<void> | void;
+  ) => Promise<void>;
 };
 
-const AUTHORITY_INDEX_PATH = '/room-authority-index';
-
-type HibernatableSocket = WebSocket & {
-  deserializeAttachment(): unknown;
+type ColdAttachment = {
+  readonly moduleName: string;
+  readonly topic: string;
+  readonly grants: readonly string[];
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function isHibernatableSocket(ws: WebSocket): ws is HibernatableSocket {
+type HibernatableWebSocket = WebSocket & {
+  deserializeAttachment(): unknown;
+};
+
+function isHibernatableWebSocket(ws: WebSocket): ws is HibernatableWebSocket {
   return (
     'deserializeAttachment' in ws &&
     typeof ws.deserializeAttachment === 'function'
   );
 }
 
-function readSocketMeta(ws: WebSocket): {
-  readonly topic: string | null;
-  readonly moduleName: string | null;
-  readonly grants: readonly string[];
-} {
-  if (!isHibernatableSocket(ws)) {
-    return { topic: null, moduleName: null, grants: [] };
-  }
+function readColdAttachment(ws: WebSocket): ColdAttachment | null {
+  if (!isHibernatableWebSocket(ws)) return null;
   const raw: unknown = ws.deserializeAttachment();
-  if (!isRecord(raw)) return { topic: null, moduleName: null, grants: [] };
-  const topic =
-    typeof raw['topic'] === 'string' && raw['topic'].length > 0
-      ? raw['topic']
-      : null;
-  const moduleName =
-    typeof raw['moduleName'] === 'string' && raw['moduleName'].length > 0
-      ? raw['moduleName']
-      : null;
+  if (!isRecord(raw)) return null;
+  const moduleName = raw['moduleName'];
+  const topic = raw['topic'];
+  if (typeof moduleName !== 'string' || moduleName.length === 0) return null;
+  if (typeof topic !== 'string' || topic.length === 0) return null;
   const rawGrants = raw['grants'];
   const grants = Array.isArray(rawGrants)
     ? rawGrants.filter((entry): entry is string => typeof entry === 'string')
     : [];
-  return { topic, moduleName, grants };
+  return { moduleName, topic, grants };
 }
 
-function hasHibernatedAuthority(
-  ctx: DurableObjectInstanceState,
-  moduleName: string,
-  hasAuthorityGrants: (
-    moduleName: string,
-    grants: readonly string[]
-  ) => boolean,
-  excluding?: WebSocket
-): boolean {
-  for (const socket of ctx.getWebSockets(moduleName)) {
-    if (socket === excluding) continue;
-    if (hasAuthorityGrants(moduleName, readSocketMeta(socket).grants)) {
+function isAuthorityProbeBody(body: unknown): boolean {
+  return isRecord(body) && body['operation'] === 'authority';
+}
+
+function hasOtherAuthoritySocket(args: {
+  readonly ctx: DurableObjectInstanceState;
+  readonly moduleName: string;
+  readonly exclude?: WebSocket;
+  readonly hasAuthorityGrants: NonNullable<
+    LazyRoomColdOptions<unknown>['hasAuthorityGrants']
+  >;
+}): boolean {
+  for (const socket of args.ctx.getWebSockets(args.moduleName)) {
+    if (socket === args.exclude) continue;
+    const attached = readColdAttachment(socket);
+    if (
+      attached !== null &&
+      args.hasAuthorityGrants(args.moduleName, attached.grants) === true
+    ) {
       return true;
     }
   }
   return false;
 }
 
-function serviceModuleForFastPath<Env>(
+async function tryColdAuthorityFetch<Env>(
+  ctx: DurableObjectInstanceState,
   request: Request,
-  url: URL,
-  options: LazyRoomServerOptions<Env> | undefined
-): string | null {
-  if (request.method !== 'POST' || url.pathname !== '/room-service') {
+  coldOptions: LazyRoomColdOptions<Env> | undefined
+): Promise<Response | null> {
+  const hasAuthorityGrants = coldOptions?.hasAuthorityGrants;
+  if (hasAuthorityGrants === undefined || request.method !== 'POST') {
     return null;
   }
+  const url = new URL(request.url);
+  if (url.pathname !== '/room-service') return null;
   const moduleName = url.searchParams.get('module')?.trim() ?? '';
   const topic = url.searchParams.get('topic')?.trim() ?? '';
   if (moduleName.length === 0 || topic.length === 0) return null;
-  if (
-    options?.isKnownModule !== undefined &&
-    !options.isKnownModule(moduleName)
-  ) {
-    return null;
-  }
-  return moduleName;
-}
-
-async function tryColdServiceFastPath<Env>(
-  ctx: DurableObjectInstanceState,
-  request: Request,
-  url: URL,
-  options: LazyRoomServerOptions<Env> | undefined
-): Promise<Response | null> {
-  const moduleName = serviceModuleForFastPath(request, url, options);
-  if (moduleName === null) return null;
+  if (hasAuthorityGrants(moduleName, []) === undefined) return null;
   const body: unknown = await request
     .clone()
     .json()
     .catch(() => null);
-  if (!isRecord(body)) return null;
-  if (body['operation'] === 'authority') {
-    const sockets = ctx.getWebSockets(moduleName);
-    if (sockets.length === 0) return Response.json({ authority: false });
-    if (options?.hasAuthorityGrants === undefined) return null;
-    return Response.json({
-      authority: hasHibernatedAuthority(
-        ctx,
-        moduleName,
-        options.hasAuthorityGrants
-      ),
-    });
-  }
-  const identity = body['identity'];
-  if (
-    body['operation'] === 'disconnect' &&
-    (identity === null || typeof identity === 'string') &&
-    ctx.getWebSockets(moduleName).length === 0
-  ) {
-    return new Response(null, { status: 204 });
-  }
-  return null;
+  if (!isAuthorityProbeBody(body)) return null;
+  const authority = hasOtherAuthoritySocket({
+    ctx,
+    moduleName,
+    hasAuthorityGrants,
+  });
+  return Response.json({ authority });
 }
 
-function notifyHibernatedClose<Env>(
+function notifyColdAuthorityClose<Env>(
   ctx: DurableObjectInstanceState,
   env: Env,
   ws: WebSocket,
-  options: LazyRoomServerOptions<Env> | undefined
+  coldOptions: LazyRoomColdOptions<Env> | undefined
 ): void {
-  if (
-    options?.onAuthorityChange === undefined ||
-    options.hasAuthorityGrants === undefined
-  ) {
+  const onAuthorityChange = coldOptions?.onAuthorityChange;
+  const hasAuthorityGrants = coldOptions?.hasAuthorityGrants;
+  if (onAuthorityChange === undefined || hasAuthorityGrants === undefined) {
     return;
   }
-  const { topic, moduleName, grants } = readSocketMeta(ws);
+  const attached = readColdAttachment(ws);
+  if (attached === null) return;
+  if (hasAuthorityGrants(attached.moduleName, attached.grants) !== true) {
+    return;
+  }
   if (
-    topic === null ||
-    moduleName === null ||
-    !options.hasAuthorityGrants(moduleName, grants) ||
-    hasHibernatedAuthority(ctx, moduleName, options.hasAuthorityGrants, ws)
+    hasOtherAuthoritySocket({
+      ctx,
+      moduleName: attached.moduleName,
+      exclude: ws,
+      hasAuthorityGrants,
+    })
   ) {
     return;
   }
   ctx.waitUntil(
-    Promise.resolve()
-      .then(() => options.onAuthorityChange?.(env, topic, false))
-      .catch(() => undefined)
+    onAuthorityChange(env, attached.topic, false).catch(() => undefined)
   );
 }
 
-function createRetryingLoader<T>(load: () => Promise<T>): () => Promise<T> {
-  let promise: Promise<T> | undefined;
+function createCtorLoader<Env>(
+  load: () => Promise<DurableObjectClass<Env>>
+): () => Promise<DurableObjectClass<Env>> {
+  let ctorPromise: Promise<DurableObjectClass<Env>> | undefined;
   return () => {
-    promise ??= load().catch((error: unknown) => {
-      promise = undefined;
+    ctorPromise ??= load().catch((error: unknown) => {
+      ctorPromise = undefined;
       throw error;
     });
-    return promise;
-  };
-}
-
-async function dispatchLazyFetch<Env>(args: {
-  readonly ctx: DurableObjectInstanceState;
-  readonly request: Request;
-  readonly hasInner: boolean;
-  readonly getInner: () => Promise<DurableObjectInstance>;
-  readonly getIndex: () => Promise<{
-    readonly mod: typeof import('./authority-index-do');
-    readonly state: AuthorityIndexState;
-  }>;
-  readonly options: LazyRoomServerOptions<Env> | undefined;
-}): Promise<Response> {
-  const url = new URL(args.request.url);
-  if (url.pathname === AUTHORITY_INDEX_PATH && args.request.method === 'POST') {
-    const { mod, state } = await args.getIndex();
-    return mod.handleAuthorityIndexRequest(args.ctx, state, args.request);
-  }
-  if (!args.hasInner) {
-    const fast = await tryColdServiceFastPath(
-      args.ctx,
-      args.request,
-      url,
-      args.options
-    );
-    if (fast !== null) return fast;
-  }
-  return (await args.getInner()).fetch(args.request);
-}
-
-function createLazyInstanceRuntime<Env>(args: {
-  readonly ctx: DurableObjectInstanceState;
-  readonly env: Env;
-  readonly loadCtor: () => Promise<DurableObjectClass<Env>>;
-  readonly loadIndexMod: () => Promise<typeof import('./authority-index-do')>;
-  readonly options: LazyRoomServerOptions<Env> | undefined;
-}) {
-  const { ctx, env, loadCtor, loadIndexMod, options } = args;
-  let innerPromise: Promise<DurableObjectInstance> | undefined;
-  let indexState: AuthorityIndexState | undefined;
-  const getInner = (): Promise<DurableObjectInstance> => {
-    innerPromise ??= loadCtor()
-      .then((Ctor) => new Ctor(ctx, env))
-      .catch((error: unknown) => {
-        innerPromise = undefined;
-        throw error;
-      });
-    return innerPromise;
-  };
-  const getIndex = async () => {
-    const mod = await loadIndexMod();
-    indexState ??= mod.createAuthorityIndexState();
-    return { mod, state: indexState };
-  };
-  return {
-    getInner,
-    fetch: (request: Request) =>
-      dispatchLazyFetch({
-        ctx,
-        request,
-        hasInner: innerPromise !== undefined,
-        getInner,
-        getIndex,
-        options,
-      }),
-    close: async (ws: WebSocket, code: number, reason: string) => {
-      if (innerPromise === undefined) {
-        notifyHibernatedClose(ctx, env, ws, options);
-        return;
-      }
-      await (await innerPromise).webSocketClose?.(ws, code, reason);
-    },
+    return ctorPromise;
   };
 }
 
 export function createLazyRoomServerDurableObject<Env>(
   load: () => Promise<DurableObjectClass<Env>>,
-  options?: LazyRoomServerOptions<Env>
+  coldOptions?: LazyRoomColdOptions<Env>
 ): DurableObjectClass<Env> {
-  const loadCtor = createRetryingLoader(load);
-  const loadIndexMod = createRetryingLoader(
-    () => import('./authority-index-do')
-  );
+  const loadCtor = createCtorLoader(load);
   return class LazyRoomServerDurableObject implements DurableObjectInstance {
-    private readonly runtime: ReturnType<typeof createLazyInstanceRuntime<Env>>;
+    private readonly ctx: DurableObjectInstanceState;
+    private readonly env: Env;
+    private innerPromise: Promise<DurableObjectInstance> | undefined;
 
     constructor(ctx: DurableObjectInstanceState, env: Env) {
+      this.ctx = ctx;
+      this.env = env;
       installPingAutoResponse(ctx);
-      this.runtime = createLazyInstanceRuntime({
-        ctx,
-        env,
-        loadCtor,
-        loadIndexMod,
-        options,
-      });
     }
 
-    fetch(request: Request): Promise<Response> {
-      return this.runtime.fetch(request);
+    private getInner(): Promise<DurableObjectInstance> {
+      this.innerPromise ??= loadCtor()
+        .then((Ctor) => new Ctor(this.ctx, this.env))
+        .catch((error: unknown) => {
+          this.innerPromise = undefined;
+          throw error;
+        });
+      return this.innerPromise;
+    }
+
+    async fetch(request: Request): Promise<Response> {
+      if (this.innerPromise === undefined) {
+        const fast = await tryColdAuthorityFetch(
+          this.ctx,
+          request,
+          coldOptions
+        );
+        if (fast !== null) return fast;
+      }
+      return (await this.getInner()).fetch(request);
     }
 
     async alarm(): Promise<void> {
-      await (await this.runtime.getInner()).alarm?.();
+      await (await this.getInner()).alarm?.();
     }
 
     async webSocketMessage(
       ws: WebSocket,
       message: string | ArrayBuffer
     ): Promise<void> {
-      await (await this.runtime.getInner()).webSocketMessage?.(ws, message);
+      await (await this.getInner()).webSocketMessage?.(ws, message);
     }
 
     async webSocketError(ws: WebSocket, error: unknown): Promise<void> {
-      await (await this.runtime.getInner()).webSocketError?.(ws, error);
+      await (await this.getInner()).webSocketError?.(ws, error);
     }
 
-    webSocketClose(ws: WebSocket, code: number, reason: string): Promise<void> {
-      return this.runtime.close(ws, code, reason);
+    async webSocketClose(
+      ws: WebSocket,
+      code: number,
+      reason: string
+    ): Promise<void> {
+      if (this.innerPromise === undefined) {
+        notifyColdAuthorityClose(this.ctx, this.env, ws, coldOptions);
+        return;
+      }
+      await (await this.innerPromise).webSocketClose?.(ws, code, reason);
     }
   };
 }

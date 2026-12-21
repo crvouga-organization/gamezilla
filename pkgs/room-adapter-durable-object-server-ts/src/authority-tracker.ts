@@ -1,64 +1,72 @@
+import type { ResolvedAdapterConfig } from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
 import type { DurableObjectInstanceState } from '@pkgs/room-adapter-durable-object-shared-ts/types';
+import type { RoomServer } from '@pkgs/room-root-server-ts/room-server';
+import type {
+  RoomCommandPayload,
+  RoomEvent,
+  RoomModuleName,
+  RoomState,
+} from '@pkgs/room-root-shared-ts/types';
 
-export type AuthorityChangeHook<Env> = (
-  env: Env,
-  topic: string,
-  online: boolean
-) => Promise<void> | void;
+type Config<S extends RoomState, Env> = ResolvedAdapterConfig<
+  S,
+  RoomCommandPayload,
+  RoomEvent,
+  string,
+  Env
+>;
 
-export type AuthorityTracker = {
-  syncAfterUpgrade(
-    topic: string,
-    hadAuthority: boolean,
-    hasAuthority: boolean
-  ): Promise<void>;
-  markOffline(topic: string): void;
-  markOfflineIfLost(
-    topic: string,
-    hadAuthority: boolean,
-    hasAuthority: boolean
-  ): void;
-  ensureConfirmed(topic: string, hasAuthority: boolean): void;
-};
+type Server<S extends RoomState> = RoomServer<
+  S,
+  RoomCommandPayload,
+  RoomEvent,
+  string
+>;
 
-export function createAuthorityTracker<Env>(
+export function createAuthorityTracker<S extends RoomState, Env>(
   ctx: DurableObjectInstanceState,
-  env: Env,
-  hook: AuthorityChangeHook<Env> | undefined
-): AuthorityTracker {
-  const confirmed = new Set<string>();
-  const report = (
-    topic: string,
-    online: boolean,
-    wait: boolean
-  ): Promise<void> => {
-    if (hook === undefined) return Promise.resolve();
-    if (online) confirmed.add(topic);
-    else confirmed.delete(topic);
-    const work = Promise.resolve()
-      .then(() => hook(env, topic, online))
-      .catch(() => undefined);
-    if (wait) return work;
-    ctx.waitUntil(work);
-    return Promise.resolve();
+  config: Config<S, Env>,
+  env: Env
+) {
+  const hasGrants = (
+    moduleName: RoomModuleName,
+    grants: readonly string[]
+  ): boolean =>
+    config.modulesByName.get(moduleName)?.connections.view?.(grants).mode ===
+    'authority';
+
+  const notify = (topic: string, online: boolean): Promise<void> => {
+    const handler = config.onAuthorityChange;
+    if (handler === undefined) return Promise.resolve();
+    return handler(env, topic, online).catch(() => undefined);
   };
+
   return {
-    syncAfterUpgrade: (topic, hadAuthority, hasAuthority) => {
-      if (hasAuthority && !hadAuthority) return report(topic, true, true);
-      if (hasAuthority && !confirmed.has(topic)) {
-        void report(topic, true, false);
+    hasGrants,
+    lost: (topic: string): void => {
+      ctx.waitUntil(notify(topic, false));
+    },
+    upgraded: async (
+      moduleName: RoomModuleName,
+      topic: string,
+      grants: readonly string[]
+    ): Promise<void> => {
+      if (hasGrants(moduleName, grants)) await notify(topic, true);
+    },
+    detach: (
+      server: Server<S> | undefined,
+      connId: string,
+      topic: string
+    ): void => {
+      const hadAuthority = server?.hasAuthority() === true;
+      server?.detach(connId);
+      if (hadAuthority && server !== undefined && !server.hasAuthority()) {
+        ctx.waitUntil(notify(topic, false));
       }
-      return Promise.resolve();
     },
-    markOffline: (topic) => {
-      void report(topic, false, false);
-    },
-    markOfflineIfLost: (topic, hadAuthority, hasAuthority) => {
-      if (hadAuthority && !hasAuthority) void report(topic, false, false);
-    },
-    ensureConfirmed: (topic, hasAuthority) => {
-      if (hasAuthority && !confirmed.has(topic)) {
-        void report(topic, true, false);
+    restored: (servers: Iterable<Server<S>>): void => {
+      for (const server of servers) {
+        if (server.hasAuthority()) ctx.waitUntil(notify(server.topic, true));
       }
     },
   };

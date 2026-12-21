@@ -1,13 +1,7 @@
 import { expect, test } from 'bun:test';
 import {
-  parseAuthorityIndexQueryResponse,
-  parseAuthorityIndexRequest,
-  ROOM_AUTHORITY_INDEX_PATH,
-  ROOM_AUTHORITY_INDEX_TOPIC,
-} from '@libs/room-app-shared-ts/authority-index';
-import {
   createRoomService,
-  notifyRoomAuthority,
+  type RoomAuthorityIndex,
 } from '@libs/room-app-shared-ts/create-room-service';
 import { localRoomService } from '@libs/room-app-shared-ts/local-room-service';
 import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
@@ -176,254 +170,107 @@ test('room authority queries send the authority operation and parse boolean resp
   ]);
 });
 
-function namedNamespace(
-  handle: (target: string, request: Request) => Promise<Response>
-) {
-  const names = new WeakMap<object, string>();
-  return {
-    idFromName(name: string): object {
-      const token = {};
-      names.set(token, name);
-      return token;
+function createIndexFixture() {
+  const online = new Set<string>();
+  let queries = 0;
+  const index: RoomAuthorityIndex = {
+    queryOnline: async (topics) => {
+      queries += 1;
+      return topics.filter((topic) => online.has(topic));
     },
-    get(id: object) {
-      const target = names.get(id) ?? '';
-      return { fetch: (request: Request) => handle(target, request) };
+    markOffline: async (topic) => {
+      online.delete(topic);
     },
   };
+  return { index, online, queryCount: () => queries };
 }
 
-function bodyOperation(body: unknown): string | undefined {
-  if (typeof body !== 'object' || body === null || !('operation' in body)) {
-    return undefined;
-  }
-  const op = Reflect.get(body, 'operation');
-  return typeof op === 'string' ? op : undefined;
-}
-
-test('hasAuthorities queries the authority index once and verifies only active rooms', async () => {
-  const indexCalls: unknown[] = [];
-  const probedRooms: string[] = [];
-  const onlineRooms = new Set(['space:s-3', 'space:s-27']);
+test('onlineAuthorities avoids per-room DO fan-out when the authority index reports offline spaces and self-heals stale entries', async () => {
+  const { index, online, queryCount } = createIndexFixture();
+  const roomProbes: string[] = [];
+  const liveRooms = new Set(['space:live-1']);
   const service = createRoomService(
-    namedNamespace(async (target, request) => {
-      const url = new URL(request.url);
-      const body: unknown = await request.json();
-      if (
-        target === ROOM_AUTHORITY_INDEX_TOPIC &&
-        url.pathname === ROOM_AUTHORITY_INDEX_PATH
-      ) {
-        indexCalls.push(body);
-        return Response.json({
-          initialized: true,
-          active: ['space:s-3', 'space:s-27', 'space:s-stale'],
-        });
-      }
-      probedRooms.push(target);
-      return Response.json({ authority: onlineRooms.has(target) });
-    })
-  );
-  const topics = Array.from({ length: 40 }, (_, i) => `space:s-${i}`);
-  topics.push('space:s-stale');
-
-  const online = await service.hasAuthorities?.(topics);
-  expect([...(online ?? [])].sort()).toEqual(['space:s-27', 'space:s-3']);
-  expect(probedRooms.sort()).toEqual([
-    'space:s-27',
-    'space:s-3',
-    'space:s-stale',
-  ]);
-  expect(indexCalls).toEqual([
-    { operation: 'query', topics },
-    { operation: 'set', topic: 'space:s-stale', online: false },
-  ]);
-});
-
-test('hasAuthorities returns immediately with zero room probes when the index reports no active topics', async () => {
-  let roomProbes = 0;
-  const service = createRoomService(
-    namedNamespace(async (target, request) => {
-      if (target === ROOM_AUTHORITY_INDEX_TOPIC) {
-        await request.body?.cancel();
-        return Response.json({ initialized: true, active: [] });
-      }
-      roomProbes += 1;
-      return Response.json({ authority: false });
-    })
-  );
-  const topics = Array.from({ length: 40 }, (_, i) => `space:offline-${i}`);
-  const online = await service.hasAuthorities?.(topics);
-  expect([...(online ?? [])]).toEqual([]);
-  expect(roomProbes).toBe(0);
-});
-
-test('hasAuthorities seeds an uninitialized index and falls back when the index route is unavailable', async () => {
-  const seeded: unknown[] = [];
-  const uninitialized = createRoomService(
-    namedNamespace(async (target, request) => {
-      const body: unknown = await request.json();
-      if (target === ROOM_AUTHORITY_INDEX_TOPIC) {
-        if (bodyOperation(body) === 'query') {
-          return Response.json({ initialized: false, active: [] });
-        }
-        seeded.push(body);
-        return new Response(null, { status: 204 });
-      }
-      return Response.json({ authority: target === 'space:live' });
-    })
-  );
-  const seededOnline = await uninitialized.hasAuthorities?.([
-    'space:live',
-    'space:dead',
-  ]);
-  expect([...(seededOnline ?? [])]).toEqual(['space:live']);
-  expect(seeded).toEqual([{ operation: 'seed', active: ['space:live'] }]);
-
-  const fallback = createRoomService(
-    namedNamespace(async (target, request) => {
-      await request.body?.cancel();
-      if (target === ROOM_AUTHORITY_INDEX_TOPIC) {
-        return new Response(null, { status: 404 });
-      }
-      return Response.json({ authority: target === 'space:live' });
-    })
-  );
-  const fallbackOnline = await fallback.hasAuthorities?.([
-    'space:live',
-    'space:dead',
-  ]);
-  expect([...(fallbackOnline ?? [])]).toEqual(['space:live']);
-});
-
-test('authority index request and response parsers validate every operation and reject malformed payloads', () => {
-  expect(parseAuthorityIndexRequest(null)).toBeNull();
-  expect(parseAuthorityIndexRequest([])).toBeNull();
-  expect(parseAuthorityIndexRequest({ operation: 'unknown' })).toBeNull();
-  expect(
-    parseAuthorityIndexRequest({ operation: 'query', topics: ['space:a'] })
-  ).toEqual({ operation: 'query', topics: ['space:a'] });
-  expect(
-    parseAuthorityIndexRequest({ operation: 'query', topics: [123] })
-  ).toBeNull();
-  expect(
-    parseAuthorityIndexRequest({
-      operation: 'set',
-      topic: 'space:a',
-      online: true,
-    })
-  ).toEqual({ operation: 'set', topic: 'space:a', online: true });
-  expect(
-    parseAuthorityIndexRequest({ operation: 'set', topic: '', online: true })
-  ).toBeNull();
-  expect(
-    parseAuthorityIndexRequest({
-      operation: 'set',
-      topic: 'space:a',
-      online: 'yes',
-    })
-  ).toBeNull();
-  expect(
-    parseAuthorityIndexRequest({ operation: 'seed', active: ['space:a'] })
-  ).toEqual({ operation: 'seed', active: ['space:a'] });
-  expect(
-    parseAuthorityIndexRequest({ operation: 'seed', active: 'space:a' })
-  ).toBeNull();
-
-  expect(parseAuthorityIndexQueryResponse(null)).toBeNull();
-  expect(
-    parseAuthorityIndexQueryResponse({ initialized: 'yes', active: [] })
-  ).toBeNull();
-  expect(
-    parseAuthorityIndexQueryResponse({ initialized: true, active: [1] })
-  ).toBeNull();
-  expect(
-    parseAuthorityIndexQueryResponse({
-      initialized: true,
-      active: ['space:a'],
-    })
-  ).toEqual({ initialized: true, active: ['space:a'] });
-});
-
-test('notifyRoomAuthority handles empty inputs, missing bindings, and transport failures', async () => {
-  expect(await notifyRoomAuthority(undefined, 'space:a', true)).toBe(false);
-  expect(
-    await notifyRoomAuthority(
-      namedNamespace(async () => new Response(null, { status: 204 })),
-      '',
-      true
-    )
-  ).toBe(false);
-  expect(
-    await notifyRoomAuthority(
-      namedNamespace(async () => new Response(null, { status: 204 })),
-      ROOM_AUTHORITY_INDEX_TOPIC,
-      true
-    )
-  ).toBe(false);
-  expect(
-    await notifyRoomAuthority(
-      namedNamespace(async () => new Response(null, { status: 204 })),
-      'space:a',
-      true
-    )
-  ).toBe(true);
-  expect(
-    await notifyRoomAuthority(
-      namedNamespace(async () => {
-        throw new Error('index offline');
+    {
+      idFromName: (topic: string) => ({ topic }),
+      get: () => ({
+        fetch: async (request: Request) => {
+          const topic = new URL(request.url).searchParams.get('topic') ?? '';
+          roomProbes.push(topic);
+          return Response.json({ authority: liveRooms.has(topic) });
+        },
       }),
-      'space:a',
-      false
-    )
-  ).toBe(false);
+    },
+    { authorityIndex: index }
+  );
+
+  const fortyTopics = Array.from(
+    { length: 40 },
+    (_, offset) => `space:s-${String(offset)}`
+  );
+  expect(await service.onlineAuthorities?.(fortyTopics, { limit: 6 })).toEqual(
+    new Set()
+  );
+  expect(queryCount()).toBe(1);
+  expect(roomProbes).toEqual([]);
+
+  online.add('space:live-1');
+  online.add('space:stale-crash');
+
+  const confirmed = await service.onlineAuthorities?.([
+    'space:stale-crash',
+    'space:live-1',
+    ...fortyTopics,
+  ]);
+  expect(confirmed).toEqual(new Set(['space:live-1']));
+  expect(roomProbes).toEqual(['space:stale-crash', 'space:live-1']);
+
+  roomProbes.length = 0;
+  const second = await service.onlineAuthorities?.([
+    'space:stale-crash',
+    'space:live-1',
+  ]);
+  expect(second).toEqual(new Set(['space:live-1']));
+  expect(roomProbes).toEqual(['space:live-1']);
 });
 
-test('hasAuthorities handles empty inputs, missing bindings, malformed index JSON, and index transport failures', async () => {
-  const missingService = createRoomService(undefined);
-  expect([...((await missingService.hasAuthorities?.([''])) ?? [])]).toEqual(
-    []
+test('onlineAuthorities bounds concurrency and stops early on limit when index is unavailable', async () => {
+  let inFlight = 0;
+  let peakInFlight = 0;
+  const probed: string[] = [];
+  const service = createRoomService(
+    {
+      idFromName: (topic: string) => ({ topic }),
+      get: () => ({
+        fetch: async (request: Request) => {
+          inFlight += 1;
+          peakInFlight = Math.max(peakInFlight, inFlight);
+          await Promise.resolve();
+          const topic = new URL(request.url).searchParams.get('topic') ?? '';
+          probed.push(topic);
+          inFlight -= 1;
+          return Response.json({ authority: true });
+        },
+      }),
+    },
+    {
+      authorityIndex: {
+        queryOnline: async () => null,
+        markOffline: async () => undefined,
+      },
+    }
   );
-  await expect(missingService.hasAuthorities?.(['space:a'])).rejects.toThrow(
-    'Room service binding is missing'
+  const topics = Array.from(
+    { length: 20 },
+    (_, index) => `space:t-${String(index)}`
   );
+  const limited = await service.onlineAuthorities?.(topics, { limit: 4 });
+  expect(limited).toEqual(new Set(topics.slice(0, 4)));
+  expect(probed).toHaveLength(4);
+  expect(peakInFlight).toBeLessThanOrEqual(6);
 
-  const malformedJson = createRoomService(
-    namedNamespace(async (target) => {
-      if (target === ROOM_AUTHORITY_INDEX_TOPIC) {
-        return new Response('not-json', { status: 200 });
-      }
-      return Response.json({ authority: target === 'space:live' });
-    })
-  );
-  expect([
-    ...((await malformedJson.hasAuthorities?.(['space:live'])) ?? []),
-  ]).toEqual(['space:live']);
-
-  const throwingIndex = createRoomService(
-    namedNamespace(async (target) => {
-      if (target === ROOM_AUTHORITY_INDEX_TOPIC) {
-        throw new Error('network error');
-      }
-      return Response.json({ authority: target === 'space:live' });
-    })
-  );
-  expect([
-    ...((await throwingIndex.hasAuthorities?.(['space:live'])) ?? []),
-  ]).toEqual(['space:live']);
-
-  const failingSeed = createRoomService(
-    namedNamespace(async (target, request) => {
-      const body: unknown = await request.json();
-      if (target === ROOM_AUTHORITY_INDEX_TOPIC) {
-        if (bodyOperation(body) === 'query') {
-          return Response.json({ initialized: false, active: [] });
-        }
-        throw new Error('seed failed');
-      }
-      return Response.json({ authority: target === 'space:live' });
-    })
-  );
-  expect([
-    ...((await failingSeed.hasAuthorities?.(['space:live'])) ?? []),
-  ]).toEqual(['space:live']);
+  probed.length = 0;
+  peakInFlight = 0;
+  const all = await service.onlineAuthorities?.(topics);
+  expect(all?.size).toBe(20);
+  expect(peakInFlight).toBeLessThanOrEqual(6);
 });

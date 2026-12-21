@@ -179,20 +179,17 @@ test('title ownership follows the available task', () => {
   }
 });
 
-test('report actions stay distinct from a plain block in keyed menus', () => {
-  const block = {
-    task: 'block',
-    label: 'Block',
-    run: () => undefined,
-  } as const;
-  const rows = [
-    optionPolicy(block, undefined),
-    ...['content', 'harassment', 'spam'].map((reportReason) =>
-      optionPolicy({ ...block, reportReason }, undefined)
-    ),
-  ];
-  expect(rows[0]?.id).toBe('block');
-  expect(new Set(rows.map((row) => row.id)).size).toBe(rows.length);
-  const [plain, ...reports] = rows;
-  for (const report of reports) expect(report.icon).not.toBe(plain?.icon);
+test('report action stays distinct from a plain block in keyed menus', () => {
+  const block = optionPolicy(
+    { task: 'block', label: 'Block', run: () => undefined },
+    undefined
+  );
+  const report = optionPolicy(
+    { task: 'report', label: 'Report and block', run: () => undefined },
+    undefined
+  );
+  expect(block.id).toBe('block');
+  expect(report.id).toBe('report');
+  expect(report.icon).not.toBe(block.icon);
+  expect(report.tone).toBe('destructive');
 });

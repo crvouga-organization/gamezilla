@@ -1,10 +1,11 @@
+import type { ReportReason } from '@libs/friends-shared-ts/block-user-mutation';
 import { createSignal } from 'solid-js';
 import {
   FriendUserScreenView,
   type FriendUserScreenViewProps,
 } from './friend-user-screen-view';
 
-export function FriendUserScenario(input: {
+function useScenarioDecisions(input: {
   person: FriendUserScreenViewProps;
   answersConfirm: boolean;
 }) {
@@ -12,22 +13,38 @@ export function FriendUserScenario(input: {
   const [confirming, setConfirming] = createSignal(
     () => input.person.confirming
   );
-  const remove = async () => {
-    await input.person.onRemove();
-    setStatus('none');
-  };
-  const block = async () => {
-    await input.person.onBlock();
+  const finishBlock = async (run: () => Promise<void>) => {
+    await run();
     setStatus('blocked_by_me');
   };
-  const relationship = () =>
-    input.answersConfirm ? status() : input.person.status;
-  const decision = () =>
-    input.answersConfirm ? confirming() : input.person.confirming;
-  const removeFriend = () =>
-    input.answersConfirm ? remove() : input.person.onRemove();
-  const blockFriend = () =>
-    input.answersConfirm ? block() : input.person.onBlock();
+  return {
+    status: () => (input.answersConfirm ? status() : input.person.status),
+    confirming: () =>
+      input.answersConfirm ? confirming() : input.person.confirming,
+    onRemove: async () => {
+      await input.person.onRemove();
+      if (input.answersConfirm) setStatus('none');
+    },
+    onBlock: () =>
+      input.answersConfirm
+        ? finishBlock(input.person.onBlock)
+        : input.person.onBlock(),
+    onReport: (reason: ReportReason) =>
+      input.answersConfirm
+        ? finishBlock(() => input.person.onReport(reason))
+        : input.person.onReport(reason),
+    onCancelConfirm: () => {
+      input.person.onCancelConfirm();
+      if (input.answersConfirm) setConfirming(null);
+    },
+  };
+}
+
+export function FriendUserScenario(input: {
+  person: FriendUserScreenViewProps;
+  answersConfirm: boolean;
+}) {
+  const decisions = useScenarioDecisions(input);
   return (
     <FriendUserScreenView
       presence={input.person.presence}
@@ -47,14 +64,13 @@ export function FriendUserScenario(input: {
       onChanged={input.person.onChanged}
       onRequestRemove={input.person.onRequestRemove}
       onRequestBlock={input.person.onRequestBlock}
-      status={relationship()}
-      confirming={decision()}
-      onRemove={removeFriend}
-      onBlock={blockFriend}
-      onCancelConfirm={() => {
-        input.person.onCancelConfirm();
-        if (input.answersConfirm) setConfirming(null);
-      }}
+      onRequestReport={input.person.onRequestReport}
+      status={decisions.status()}
+      confirming={decisions.confirming()}
+      onRemove={decisions.onRemove}
+      onBlock={decisions.onBlock}
+      onReport={decisions.onReport}
+      onCancelConfirm={decisions.onCancelConfirm}
     />
   );
 }

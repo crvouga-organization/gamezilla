@@ -64,7 +64,7 @@ export type CreateDurableObjectAdapterOptions<
     env: Env,
     topic: string,
     online: boolean
-  ) => Promise<void> | void;
+  ) => Promise<void>;
 };
 
 function defaultParseIdentity(raw: string): string | null {

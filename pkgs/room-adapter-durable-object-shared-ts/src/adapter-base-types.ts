@@ -42,6 +42,6 @@ export type ResolvedAdapterConfig<
   readRoom: ((env: Env, topic: string) => Promise<RoomState>) | undefined;
   ready: () => Promise<void>;
   onAuthorityChange:
-    | ((env: Env, topic: string, online: boolean) => Promise<void> | void)
+    | ((env: Env, topic: string, online: boolean) => Promise<void>)
     | undefined;
 };

@@ -20,10 +20,44 @@ type RunnerDb = {
   ) => Promise<readonly Record<string, unknown>[]>;
 };
 
+const AUTHORITY_WAVE_SIZE = 6;
+
 type SpaceAuthorityReader = Pick<
   RoomServicePort,
-  'hasAuthority' | 'hasAuthorities'
+  'hasAuthority' | 'onlineAuthorities'
 >;
+
+function chunkTopics(
+  topics: readonly string[],
+  size: number
+): readonly (readonly string[])[] {
+  return Array.from({ length: Math.ceil(topics.length / size) }, (_, index) =>
+    topics.slice(index * size, (index + 1) * size)
+  );
+}
+
+async function resolveOnlineTopics(
+  rooms: SpaceAuthorityReader,
+  topics: readonly string[]
+): Promise<ReadonlySet<string>> {
+  if (topics.length === 0) return new Set();
+  if (rooms.onlineAuthorities !== undefined) {
+    return rooms.onlineAuthorities(topics);
+  }
+  const online = new Set<string>();
+  for (const batch of chunkTopics(topics, AUTHORITY_WAVE_SIZE)) {
+    const checks = await Promise.all(
+      batch.map(async (topic) => ({
+        topic,
+        online: await rooms.hasAuthority(topic),
+      }))
+    );
+    for (const entry of checks) {
+      if (entry.online) online.add(entry.topic);
+    }
+  }
+  return online;
+}
 
 const HOST_CONNECT_GRACE_MS = 3_000;
 
@@ -154,38 +188,6 @@ function viewerMayEnter(
   });
 }
 
-async function resolveOnlineSpaceIds(
-  authorized: readonly { readonly id: string; readonly connecting: boolean }[],
-  rooms: SpaceAuthorityReader
-): Promise<readonly string[]> {
-  const onlineIds: string[] = [];
-  const toProbe: string[] = [];
-  for (const entry of authorized) {
-    if (entry.connecting) onlineIds.push(entry.id);
-    else toProbe.push(entry.id);
-  }
-  if (toProbe.length === 0) return onlineIds;
-  if (rooms.hasAuthorities !== undefined) {
-    const onlineTopics = await rooms.hasAuthorities(
-      toProbe.map((id) => spaceRoomTopic(id))
-    );
-    for (const id of toProbe) {
-      if (onlineTopics.has(spaceRoomTopic(id))) onlineIds.push(id);
-    }
-    return onlineIds;
-  }
-  const checks = await Promise.all(
-    toProbe.map(async (id) => ({
-      id,
-      online: await rooms.hasAuthority(spaceRoomTopic(id)),
-    }))
-  );
-  for (const entry of checks) {
-    if (entry.online) onlineIds.push(entry.id);
-  }
-  return onlineIds;
-}
-
 export function createOnlineSpaceHostsRunner(rooms: SpaceAuthorityReader) {
   return implementQuery(onlineSpaceHosts, {
     singleStatement: true,
@@ -214,7 +216,18 @@ export function createOnlineSpaceHostsRunner(rooms: SpaceAuthorityReader) {
               ];
         });
       if (authorized.length === 0) return { spaceIds: [] };
-      return { spaceIds: await resolveOnlineSpaceIds(authorized, rooms) };
+      const toProbe = authorized
+        .filter((entry) => !entry.connecting)
+        .map((entry) => spaceRoomTopic(entry.id));
+      const onlineTopics = await resolveOnlineTopics(rooms, toProbe);
+      return {
+        spaceIds: authorized
+          .filter(
+            ({ id, connecting }) =>
+              connecting || onlineTopics.has(spaceRoomTopic(id))
+          )
+          .map((entry) => entry.id),
+      };
     },
   });
 }

@@ -11,6 +11,7 @@ import {
   Show,
   untrack,
 } from 'solid-js';
+import { useEnsureGamesLoaded } from './game-registry-source';
 import { spaceMembershipUploadPending } from './space-membership-upload';
 import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
 import {
@@ -108,13 +109,16 @@ export function useSpaceReach(spaceId: Accessor<string>): SpaceReach {
   const engine = useSyncEngine();
   const logger = useLogger('space-room');
   const askAdmission = useSpaceRoomAdmission(spaceId);
+  const ensureGamesLoaded = useEnsureGamesLoaded();
   const synced = useSpaceRoomStatusField('isSynced');
   const entry = useSpaceOpenRoomEntry(spaceId);
   const [unreachable, setUnreachable] = createSignal(false);
   const [attempt, setAttempt] = createSignal(0);
 
   const nudgeRoom = (): void => {
-    untrack(entry)?.room.reconnect();
+    const current = untrack(entry);
+    if (current !== null) current.room.reconnect();
+    else ensureGamesLoaded();
   };
 
   const ask = async (asks: number): Promise<AskOutcome> => {
