@@ -1,6 +1,7 @@
 import type { ApplicationEvent } from '@libs/synthetic-population-shared-ts/application-events';
 import type { Activity } from '@libs/synthetic-population-shared-ts/config';
 import type { Counter, Histogram } from '@opentelemetry/api';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { SessionInput, SessionOutput } from './session-messages';
 import type { SessionWorker } from './session-worker';
@@ -26,9 +27,12 @@ class RealmObserver {
     private readonly ports: RealmMeasurementPorts,
     private readonly state: RealmMeasurements
   ) {
+    assert.defined(ports.clock, 'realm observer requires clock');
+    assert.defined(state, 'realm observer requires state');
     this.authenticatingAt = ports.clock.now();
   }
   input(value: SessionInput): void {
+    assert.defined(value, 'realm observer input must be defined');
     if (value.type === 'start') this.authenticatingAt = this.ports.clock.now();
     if (value.type === 'activate') this.state.online = true;
   }
@@ -51,6 +55,7 @@ class RealmObserver {
     if (event.name === 'UiDriverAction') this.recordUiAction(event);
   }
   private recordLifecycle(name: ApplicationEvent['name']): void {
+    assert.nonEmptyString(name, 'realm lifecycle event name must be non-empty');
     const instruments = this.ports.instruments;
     if (name === 'AuthenticationFailed')
       instruments.authenticationFailures?.add(1);

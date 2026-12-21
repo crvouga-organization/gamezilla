@@ -1,4 +1,5 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { ChessBoardFlows } from '@pkgs/chess-board-core-shared-ts/flows';
 import {
   isSquare,
@@ -64,6 +65,8 @@ async function squarePosition(
   const board = await ui.get(Handles.chessPuzzleBoard).layout();
   const box = await ui.get(squareId(square)).layout();
   check(board !== null && box !== null, `${square} is not on the board`);
+  assert.positive(board.width, 'chess puzzle board width must be positive');
+  assert.positive(board.height, 'chess puzzle board height must be positive');
   return {
     xRatio: (box.x + box.width / 2 - board.x) / board.width,
     yRatio: (box.y + box.height / 2 - board.y) / board.height,

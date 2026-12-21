@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import type {
   SessionIdentity,
@@ -73,5 +74,15 @@ export class SpaceOpenSessionStore {
       void session.then((value) => value.release());
     this.#sessions.clear();
     this.#clientIdByKey.clear();
+    assert.equals(
+      this.#sessions.size,
+      0,
+      'disposed session store must clear pending sessions'
+    );
+    assert.equals(
+      this.#clientIdByKey.size,
+      0,
+      'disposed session store must clear cached client ids'
+    );
   }
 }

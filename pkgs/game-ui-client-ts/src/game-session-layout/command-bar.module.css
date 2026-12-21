@@ -139,7 +139,8 @@
   }
   &
     :global(.btn):not([data-intent="danger"])
-    + :global(.btn[data-intent="danger"]) {
+    + :global(.btn[data-intent="danger"]),
+  & [data-answering="true"] > :global(.btn) + :global(.btn):last-child {
     margin-inline-start: var(--ui-space-4);
     @media (max-height: 440px) {
       margin-inline-start: var(--ui-space-1);

@@ -3,6 +3,7 @@ import {
   SimulationStateChanged,
   SubmitSimulationInput,
 } from '@libs/game-simulation-shared-ts/simulation-messages';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { ROOM_SERVER_ENDPOINT } from '@pkgs/room-root-harness-ts/network';
 import {
   type ClientToServerWire,
@@ -74,6 +75,11 @@ export class PongRoomTraffic {
     this.snapshotPublications = empty();
     this.inputs = empty();
     this.encoded = new WeakMap();
+    assert.equals(
+      this.uplink.frames + this.downlink.frames,
+      0,
+      'pong room traffic counters must be zero after reset'
+    );
   }
 
   read() {

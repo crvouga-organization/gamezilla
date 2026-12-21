@@ -33,7 +33,7 @@ export function coerceSqliteDbBytes(input: unknown): Uint8Array {
   if (input instanceof Uint8Array) {
     view = input;
   } else if (input instanceof ArrayBuffer) {
-    view = new Uint8Array(input);
+    view = new Uint8Array(input, 0, input.byteLength);
   } else if (ArrayBuffer.isView(input)) {
     const v = input;
     view = new Uint8Array(v.buffer, v.byteOffset, v.byteLength);

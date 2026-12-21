@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 const WINDOW = 32;
 const STALE_MS = 1000;
 
@@ -10,11 +12,13 @@ export class SimulationAuthorityClock {
   private arrivedAt = Number.NaN;
 
   constructor(tickRate: number) {
-    if (!(tickRate > 0)) throw new Error('authority clock needs a tick rate');
+    assert.positive(tickRate, 'authority clock tick rate must be positive');
     this.intervalMs = 1000 / tickRate;
   }
 
   arrive(tick: number, atMs: number): void {
+    assert.nonNegative(tick, 'authority clock tick must be nonnegative');
+    assert.number(atMs, 'authority clock arrival timestamp must be finite');
     if (atMs - this.arrivedAt > STALE_MS) this.restart();
     this.arrivedAt = atMs;
     this.offsets[this.next] = atMs - tick * this.intervalMs;
@@ -31,15 +35,24 @@ export class SimulationAuthorityClock {
   }
 
   tick(nowMs: number): number {
+    assert.positive(
+      this.intervalMs,
+      'authority clock interval must be positive'
+    );
     return (nowMs - this.baseMs) / this.intervalMs;
   }
 
   reset(): void {
     this.restart();
     this.arrivedAt = Number.NaN;
+    assert.equals(this.count, 0, 'authority clock count must reset to zero');
   }
 
   private restart(): void {
+    assert.positive(
+      this.intervalMs,
+      'authority clock interval must remain positive'
+    );
     this.count = 0;
     this.next = 0;
   }

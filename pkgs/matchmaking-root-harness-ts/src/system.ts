@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
@@ -27,6 +28,16 @@ export type MatchmakingArgs = {
 export const MATCHMAKING_START_MS = 1_700_000_000_000;
 
 function range(n: number): number[] {
+  assert.nonNegativeInteger(
+    n,
+    'matchmaking replica count must be a non-negative integer'
+  );
+  assert.inRange(
+    n,
+    0,
+    64,
+    'matchmaking replica count must be within harness limit'
+  );
   return Array.from({ length: n }, (_, i) => i);
 }
 

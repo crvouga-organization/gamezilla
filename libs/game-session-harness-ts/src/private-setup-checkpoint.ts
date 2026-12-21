@@ -62,14 +62,12 @@ export async function privateSetupCheckpoint(
     const env = await s.harness.client(actor);
     const installId = env.secureStorage.getValue(DEVICE_ID_KEY);
     if (installId === null) throw new Error(`${actor} has no install identity`);
+    const deviceControl = await multiplayerDeviceControl(s, actor, spaceId);
     identities.push({
       actor,
       identity: await readGameSessionIdentity(s, actor),
       installId,
-      control: present(
-        await multiplayerDeviceControl(s, actor, spaceId),
-        `${actor} has no controlling device`
-      ),
+      control: present(deviceControl, `${actor} has no controlling device`),
     });
   }
   return {

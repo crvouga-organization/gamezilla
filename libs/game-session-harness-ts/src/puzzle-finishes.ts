@@ -168,10 +168,8 @@ export const finishGamePuzzleAsAppCloses = scenarioAction({
     const state = await s.harness.roomNode.services.read(`space:${spaceId}`);
     const commands = finishCommands(s, { gameId, puzzleId, state }, finish);
     const frames: unknown[] = [];
-    const control = present(
-      await multiplayerDeviceControl(s, actor, spaceId),
-      `${actor} controlling device`
-    );
+    const deviceControl = await multiplayerDeviceControl(s, actor, spaceId);
+    const control = present(deviceControl, `${actor} controlling device`);
     const transport = await puzzleClosingTransport(s, actor, spaceId, {
       identity,
       clientId: control.clientId,

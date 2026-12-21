@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process environment
-import { mkdtempSync } from 'node:fs';
+import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { requireReleaseWorkflow } from '@libs/infra-server-ts/release-context';
@@ -167,7 +167,12 @@ async function deleteRetiredWorker(): Promise<void> {
 }
 
 async function buildReleaseArtifacts(buildWeb: boolean, apiUrl: string) {
-  const linguiCacheDir = mkdtempSync(join(tmpdir(), 'lingui-macro-cache-'));
+  const configuredCacheDir = process.env['LINGUI_MACRO_CACHE_DIR']?.trim();
+  const ownsCacheDir = !configuredCacheDir;
+  const linguiCacheDir = ownsCacheDir
+    ? mkdtempSync(join(tmpdir(), 'lingui-macro-cache-'))
+    : configuredCacheDir;
+  if (!ownsCacheDir) mkdirSync(linguiCacheDir, { recursive: true });
   const buildEnv: NodeJS.ProcessEnv = {
     ...process.env,
     LINGUI_MACRO_CACHE_DIR: linguiCacheDir,
@@ -208,7 +213,7 @@ async function buildReleaseArtifacts(buildWeb: boolean, apiUrl: string) {
       preflight,
     ]);
   } finally {
-    removeTree(linguiCacheDir);
+    if (ownsCacheDir) removeTree(linguiCacheDir);
   }
 }
 

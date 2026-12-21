@@ -116,3 +116,44 @@ test('after Alice resigns, a failed winner read identifies each device, the disp
   ])
     expect(failure).toContain(detail);
 });
+
+test('sameBoards agrees on ongoing room moves once both screens display the room revision', async () => {
+  const roomOngoing = {
+    ...ongoing,
+    revision: 1,
+    fen: 'live-position-after-e4',
+    pgn: '1. e4',
+    draw_offer_by: 'alice',
+  };
+  const liveDevice = (name: string) => ({
+    ...device(name, ongoing),
+    ui: {
+      get: () => ({ layout: async () => null }),
+      snapshotHtml: async () =>
+        '<div data-testid="multiplayer-game" data-game-id="match" data-outcome="ongoing" data-revision="1"></div>',
+    },
+  });
+  const harness = partialProductHarness({
+    actors: new Map([
+      ['alice', liveDevice('alice')],
+      ['bob', liveDevice('bob')],
+    ]),
+    harness: {
+      client: async () => ({}),
+      roomNode: {
+        services: { read: async () => ({ [MATCH_GAME_KEY]: roomOngoing }) },
+      },
+    },
+  });
+  const world = worldOver(harness, new Map([['multiplayer:game', ongoing]]));
+  const agreed = await sameBoards(
+    world,
+    'alice',
+    'bob',
+    (g) =>
+      g.revision === 1 && g.outcome === 'ongoing' && g.draw_offer_by === 'alice'
+  );
+  expect(agreed.revision).toBe(1);
+  expect(agreed.fen).toBe('live-position-after-e4');
+  expect(agreed.draw_offer_by).toBe('alice');
+});

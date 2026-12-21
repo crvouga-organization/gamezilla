@@ -1,6 +1,8 @@
 import { defineConfig } from '@lingui/cli';
+import { babelExtractor } from '@lingui/cli/api/extractors/babel';
 import { formatter } from '@lingui/format-po';
 
+import { createFastLinguiExtractor } from './libs/tools-harness-ts/catalog/fast-lingui-extractor';
 import { LINGUI_CATALOG_SOURCES } from './libs/tools-harness-ts/catalog/lingui-scope';
 
 export const LINGUI_CATALOG_INCLUDE = LINGUI_CATALOG_SOURCES.map(
@@ -11,11 +13,17 @@ export const LINGUI_JSX_MACRO_PACKAGES = [
   '@pkgs/lingui-solid-client-ts/macro',
 ] as const;
 
+const fastBabelExtractor =
+  'extract' in babelExtractor
+    ? createFastLinguiExtractor(babelExtractor)
+    : babelExtractor;
+
 export default defineConfig({
   sourceLocale: 'en',
   locales: ['en'],
   compileNamespace: 'ts',
   format: formatter({ origins: true, lineNumbers: false }),
+  extractors: [fastBabelExtractor],
   macro: {
     jsxPackage: [...LINGUI_JSX_MACRO_PACKAGES],
   },

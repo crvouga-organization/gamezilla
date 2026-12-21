@@ -38,6 +38,7 @@
   },
   "dependencies": {
     "@lingui/core": "catalog:",
+    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/intl-format-client-ts": "workspace:*",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
     "@pkgs/ui-semantic-client-ts": "workspace:*",

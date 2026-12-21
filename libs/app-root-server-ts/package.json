@@ -15,7 +15,6 @@
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/notification-adapter-shared-ts": "workspace:*",
     "@libs/app-config-server-ts": "workspace:*",
     "@libs/app-config-shared-ts": "workspace:*",
     "@libs/app-root-shared-ts": "workspace:*",
@@ -36,6 +35,7 @@
     "@pkgs/http-client-shared-ts": "workspace:*",
     "@pkgs/kv-postgres-shared-ts": "workspace:*",
     "@pkgs/logger-shared-ts": "workspace:*",
+    "@pkgs/notification-adapter-shared-ts": "workspace:*",
     "@pkgs/object-store-root-shared-ts": "workspace:*",
     "@pkgs/object-store-s3-server-ts": "workspace:*",
     "@pkgs/object-store-s3-shared-ts": "workspace:*",

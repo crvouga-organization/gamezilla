@@ -9,6 +9,7 @@ import {
   suddenDeathTarget,
 } from '@libs/pong-shared-ts/pong-variant';
 import { plural, t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { nextPointWins, variantTip } from './pong-variant';
 
@@ -47,6 +48,7 @@ export function pongStatus(
 }
 
 function serveStatus(state: PongState, viewer: PongServeViewer): string {
+  assert.positive(config.tickRate, 'pong tick rate must be positive');
   const { name, own, banner } = viewer;
   if (banner === 'count')
     return t`Serve in ${Math.ceil(state.countdown / config.tickRate)}`;
@@ -109,8 +111,9 @@ function decidingRally(state: PongState): string | undefined {
 function competitiveStats(state: PongState): string | undefined {
   const { stats, feedback } = state;
   const rallies = feedback.points;
-  if (!stats || !rallies) return undefined;
+  if (!stats || rallies <= 0) return undefined;
   const attempts = feedback.paddles + rallies;
+  assert.positive(attempts, 'competitive stats attempts must be positive');
   const saves = Math.round((100 * feedback.paddles) / attempts);
   const serves = Math.round((100 * stats.serveWins) / rallies);
   return [

@@ -1,6 +1,5 @@
+import { AssertCrashError } from './assert-crash-error';
 import type { CrashHandler } from './crash-handler';
-
-const UNCATCHABLE_ERROR = { __assertion_failure: true };
 
 export class FallbackCrashHandler implements CrashHandler {
   readonly priority = Number.MAX_SAFE_INTEGER;
@@ -9,8 +8,7 @@ export class FallbackCrashHandler implements CrashHandler {
     return true;
   }
 
-  crash(message: string, context?: Record<string, unknown>): void {
-    const { stack } = new Error(message);
-    throw { ...UNCATCHABLE_ERROR, message, context, stack };
+  crash(message: string, context?: Record<string, unknown>): never {
+    throw new AssertCrashError(message, context);
   }
 }

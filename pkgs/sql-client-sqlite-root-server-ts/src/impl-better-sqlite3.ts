@@ -47,10 +47,22 @@ export class SqlClientImplBetterSqlite implements SqlClient {
   }
 
   serializeBytes(): Uint8Array {
-    return new Uint8Array(this.db.serialize());
+    const serialized = this.db.serialize();
+    const size = serialized.byteLength;
+    assert.nonNegativeInteger(
+      size,
+      'serialized SQLite byte length must be a nonnegative integer'
+    );
+    const copy = new Uint8Array(size);
+    copy.set(serialized);
+    return copy;
   }
 
   importBytes(bytes: Uint8Array): void {
+    assert.nonNegativeInteger(
+      bytes.byteLength,
+      'imported SQLite byte length must be a nonnegative integer'
+    );
     this.db.close();
     this.db = new BetterSqlite3(Buffer.from(bytes));
   }

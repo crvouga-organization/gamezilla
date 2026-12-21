@@ -12,23 +12,16 @@ import {
   matchRoomTopic,
 } from './match-room';
 
-export async function runLiveMatchCommand(
+async function sendMatchDecision(
   rooms: RoomServicePort,
-  game: MultiplayerGame,
+  gameId: string,
   intent: MatchDecision & { readonly actorId: string },
   requestId: string
 ): Promise<MultiplayerGame> {
-  const topic = matchRoomTopic(game.id);
-  const seeded = await rooms.send(
-    topic,
-    `match:${game.id}:initial`,
-    MultiplayerGameChanged(game)
-  );
-  if (!seeded.ok) throw new Error('could not initialize the matched room');
   const receipt = await rooms.send(
-    topic,
+    matchRoomTopic(gameId),
     `match-command:${JSON.stringify([intent.actorId, requestId])}`,
-    DecideMultiplayerGame({ ...intent, gameId: game.id })
+    DecideMultiplayerGame({ ...intent, gameId })
   );
   if (!receipt.ok) {
     const error = receipt.error;
@@ -42,7 +35,38 @@ export async function runLiveMatchCommand(
     );
   }
   const accepted = matchRoomGame(receipt.state);
-  if (accepted === null || accepted.id !== game.id)
+  if (accepted === null || accepted.id !== gameId)
     throw new Error('missing authoritative match receipt');
   return multiplayerGameFromRoom(accepted);
+}
+
+async function seedMatchRoom(rooms: RoomServicePort, game: MultiplayerGame) {
+  const seeded = await rooms.send(
+    matchRoomTopic(game.id),
+    `match:${game.id}:initial`,
+    MultiplayerGameChanged(game)
+  );
+  if (!seeded.ok) throw new Error('could not initialize the matched room');
+  return seeded.state;
+}
+
+export async function runLiveMatchCommand(
+  rooms: RoomServicePort,
+  game: MultiplayerGame,
+  intent: MatchDecision & { readonly actorId: string },
+  requestId: string
+): Promise<MultiplayerGame> {
+  await seedMatchRoom(rooms, game);
+  return sendMatchDecision(rooms, game.id, intent, requestId);
+}
+
+export async function tryRunLiveMatchCommand(
+  rooms: RoomServicePort,
+  game: MultiplayerGame,
+  intent: MatchDecision & { readonly actorId: string },
+  requestId: string
+): Promise<MultiplayerGame | null> {
+  const current = matchRoomGame(await seedMatchRoom(rooms, game));
+  if (current === null || current.id !== game.id) return null;
+  return sendMatchDecision(rooms, game.id, intent, requestId);
 }

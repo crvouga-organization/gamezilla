@@ -119,11 +119,12 @@ export function useClockCountdown(args: {
       return now + (mod === 0 ? 1000 : mod);
     }
   );
-  const key = createMemo(() => tick().key);
-  createEffect(key, (currentKey, beforeKey) => {
-    if (currentKey === '' || currentKey === beforeKey) return;
-    const sec = tick().sec;
-    const cue = sec === null ? null : clockCountdownCue(sec);
+  const shown = createMemo(tick, {
+    equals: (before, after) => before.key === after.key,
+  });
+  createEffect(shown, (current, before) => {
+    if (current.key === '' || current.key === before?.key) return;
+    const cue = current.sec === null ? null : clockCountdownCue(current.sec);
     if (cue !== null) untrack(() => cues.play(cue));
   });
 }

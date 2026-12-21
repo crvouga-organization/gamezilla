@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
@@ -68,6 +69,10 @@ export class ChessPuzzleValidationJob {
     ports: ChessPuzzleValidationJobPorts,
     stores: ChessPuzzleValidationJobStores
   ) {
+    assert.nonEmptyString(
+      cli.cacheDir,
+      'puzzle validation cacheDir must be non-empty'
+    );
     this.#cli = cli;
     this.#ports = ports;
     this.#stores = stores;

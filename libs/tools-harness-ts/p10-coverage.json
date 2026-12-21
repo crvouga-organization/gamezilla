@@ -13,6 +13,10 @@
         {
           "existing": "biome.json",
           "check": "nursery/useExhaustiveSwitchCases and suspicious/noImportCycles at error"
+        },
+        {
+          "existing": "libs/tools-harness-ts/scripts/dbc-type-check.ts",
+          "check": "DBC-10-EXHAUSTIVE-UNION rejects silent default branches on closed unions via TypeScript TypeChecker"
         }
       ],
       "gaps": [
@@ -123,6 +127,10 @@
         {
           "existing": "pkgs/assert-root-shared-ts/src/hot-asserts.ts",
           "check": "production-retained assertions"
+        },
+        {
+          "existing": "libs/tools-harness-ts/scripts/dbc-rules.ts",
+          "check": "DBC-1 through DBC-11 enforce canonical assertions, purity, ordering, postcondition path coverage, numeric/allocation bounds, stateful class invariants, and contract regression detection"
         }
       ],
       "gaps": [

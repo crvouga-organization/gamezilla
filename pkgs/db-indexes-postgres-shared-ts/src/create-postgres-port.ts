@@ -280,6 +280,8 @@ async function evaluateOne(
     matched?.sql ??
     `SELECT 1 FROM "${cand.definition.table}" WHERE false`;
   let createdHypo = false;
+  let baselineCost: number;
+  let withCost: number;
   try {
     const baselineRows = await client.query(
       unsafe<{ ['QUERY PLAN']: unknown }>(`EXPLAIN (FORMAT JSON) ${explainSql}`)
@@ -302,23 +304,24 @@ async function evaluateOne(
       unsafe(`SELECT ${hypopgFn(hypopgSchema, 'hypopg_reset')}()`)
     );
     createdHypo = false;
-    const baselineCost = extractTotalCost(baselineRows);
-    const withCost = extractTotalCost(withRows);
-    const improvement = baselineCost / withCost;
-    if (!Number.isFinite(improvement)) return lowConfidenceEval(cand);
-    return {
-      candidateName: cand.name,
-      improvement,
-      baselineCost,
-      withIndexCost: withCost,
-      lowConfidence: false,
-    };
+    baselineCost = extractTotalCost(baselineRows);
+    withCost = extractTotalCost(withRows);
   } catch {
     if (createdHypo) {
       await resetHypopg(client, hypopgSchema);
     }
     return lowConfidenceEval(cand);
   }
+  assert.positive(withCost, 'EXPLAIN hypothetical index cost must be positive');
+  const improvement = baselineCost / withCost;
+  if (!Number.isFinite(improvement)) return lowConfidenceEval(cand);
+  return {
+    candidateName: cand.name,
+    improvement,
+    baselineCost,
+    withIndexCost: withCost,
+    lowConfidence: false,
+  };
 }
 
 async function evaluateCandidates(

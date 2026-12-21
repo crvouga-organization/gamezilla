@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { RoomServerConfig } from '@pkgs/room-root-shared-ts/room-server-types';
 import type {
   LiveRoomPorts,
@@ -73,6 +74,7 @@ export class RoomServerRuntime<
   ) {}
 
   private createSession(): void {
+    assert.defined(this.config.clock, 'room runtime requires a clock');
     if (this.disposed) return;
     const live = this.config.module.live;
     if (this.session === null && live !== undefined) {
@@ -98,12 +100,14 @@ export class RoomServerRuntime<
   }
 
   reset(): void {
+    assert.defined(this.config, 'room runtime requires a configuration');
     this.session?.dispose();
     this.session = null;
     this.ready = false;
   }
 
   start(state: S): void {
+    assert.defined(state, 'room runtime start requires a state');
     this.ready = true;
     this.update(state);
   }
@@ -132,11 +136,16 @@ export class RoomServerRuntime<
   }
 
   presence(actors: readonly RoomActor[]): void {
+    assert.array(actors, 'room runtime presence actors must be an array');
     this.actors = actors;
     this.session?.presenceChanged?.(actors);
   }
 
   dispose(): void {
+    assert.defined(
+      this.config,
+      'room runtime requires a configuration on dispose'
+    );
     this.disposed = true;
     this.session?.dispose();
     this.session = null;

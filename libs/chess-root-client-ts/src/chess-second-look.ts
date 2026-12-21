@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   ChessGameReviewer,
   type ChessReviewMove,
@@ -18,6 +19,10 @@ export class ChessSecondLook {
     private readonly moves: readonly ChessReviewMove[],
     private ply: number
   ) {
+    assert.nonNegativeInteger(
+      ply,
+      'chess second look starting ply must be a non-negative integer'
+    );
     this.glance = new ChessGameReviewer(moves, {
       from: ply,
       nodes: GLANCE_NODES,
@@ -34,6 +39,10 @@ export class ChessSecondLook {
   }
 
   next(): ChessVerdict | null {
+    assert.nonNegativeInteger(
+      this.ply,
+      'chess second look ply must be a non-negative integer'
+    );
     if (this.sure === null && this.again === null)
       this.weigh(this.glance.next());
     const verdict = this.again?.next() ?? this.sure?.verdict ?? null;
@@ -43,6 +52,10 @@ export class ChessSecondLook {
   }
 
   private weigh(verdict: ChessVerdict | null): void {
+    assert.nonNegativeInteger(
+      this.ply,
+      'chess second look ply must be a non-negative integer'
+    );
     const from = this.ply;
     this.ply += 1;
     if (verdict === null || !isRegretted(verdict.grade))

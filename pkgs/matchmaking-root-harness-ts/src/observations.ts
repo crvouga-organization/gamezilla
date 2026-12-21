@@ -1,3 +1,4 @@
+import { AssertCrashError } from '@pkgs/assert-root-shared-ts/assert-crash-error';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import {
@@ -113,6 +114,7 @@ export async function agreementViolations(
     await assertReplicaAgreement(s);
     return [];
   } catch (e) {
+    if (e instanceof AssertCrashError) throw e;
     return [e instanceof Error ? e.message : String(e)];
   }
 }

@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "src": {
-      "dependsOn": ["@pkgs/object-store-root-shared-ts#src"]
+      "dependsOn": []
     }
   }
 }

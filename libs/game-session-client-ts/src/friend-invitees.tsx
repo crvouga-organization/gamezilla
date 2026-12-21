@@ -37,7 +37,8 @@ export function FriendInvitees(props: InviteeListProps) {
   createEffect(
     () => props.listed,
     (players) => {
-      if (players.length < 5 && !untrack(results).length) setQuery(undefined);
+      if (untrack(() => players.length < 5 && results().length === 0))
+        setQuery(undefined);
     }
   );
   return (
