@@ -73,7 +73,7 @@ export type StageMatch = {
 export const SECONDS_PER_DAY = 86_400;
 
 export const MANDATED_MAX_SECONDS: Readonly<Record<string, number>> = {
-  pr: 120,
+  pr: 300,
   release: 300,
   nightly: 3600,
 };

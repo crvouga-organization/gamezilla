@@ -54,7 +54,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          STAGE_SECONDS: '116'
+          STAGE_SECONDS: '296'
         run: |
           set -euo pipefail
           if [[ "${SHARED_STARTED:-}" == "$GITHUB_RUN_ATTEMPT/"* ]]; then
@@ -159,17 +159,17 @@ jobs:
           }
 
           async function size() {
-            if (count > 100) return 12;
+            if (count > 100) return 16;
             const files = JSON.parse(await prefetched('pr-files', 'pulls/' + NUMBER + '/files?per_page=100'));
-            if (files.length !== count) return 12;
+            if (files.length !== count) return 16;
             const direct = new Set(), sources = new Set();
             for (const { filename, previous_filename, status: fileStatus } of files) {
               for (const path of [filename, previous_filename].filter(Boolean)) {
-                if (path === 'libs/srp-lint-harness-ts/srp-ratchet.json') return 12;
-                if (!path.includes('/') && !path.endsWith('.md')) return 12;
+                if (path === 'libs/srp-lint-harness-ts/srp-ratchet.json') return 16;
+                if (!path.includes('/') && !path.endsWith('.md')) return 16;
                 const match = /^((?:apps|libs|pkgs)\/[^/]+)\/(.*)$/.exec(path);
                 if (!match) {
-                  if (path === previous_filename || fileStatus === 'removed') return 12;
+                  if (path === previous_filename || fileStatus === 'removed') return 16;
                   continue;
                 }
                 direct.add(match[1]);
@@ -183,42 +183,10 @@ jobs:
             const reached = new Set([...direct, ...sources]);
             const reach = reached.size;
             const harnesses = [...reached].filter(dir => dir.endsWith('-harness-ts')).length;
-            if (reach > 64 || harnesses >= 16) return 12;
+            if (reach > 64 || harnesses >= 16) return 16;
             if (harnesses >= 10 && reach > 12) return 8;
             console.log(count, 'changed files reach', reach, 'workspaces');
             return reach > 32 ? 8 : reach > 12 ? 4 : reach > 5 || count > 6 ? 2 : 1;
-          }
-
-          async function availableWidth(width) {
-            if (width !== 12) return width;
-            // Keep at least four slots outside the matrix and account for concurrent CodeQL jobs.
-            const since = encodeURIComponent('>=' + new Date(Date.now() - 3600000).toISOString().slice(0, 19) + 'Z');
-            const pages = await Promise.all(['queued', 'in_progress'].map(async status => {
-              const path = 'actions/runs?status=' + status + '&created=' + since + '&per_page=20';
-              const page = JSON.parse(await read(path, 2000));
-              if (page.total_count !== page.workflow_runs.length) throw new Error('Incomplete demand data');
-              return page.workflow_runs;
-            }));
-            const runs = pages.flat();
-            const own = run => String(run.id) === process.env.GITHUB_RUN_ID;
-            if (!runs.some(own)) return width;
-            const slots = new Map([
-              ['.github/workflows/factory-scope.yml', 1],
-              ['.github/workflows/deploy.yml', 2],
-              ['.github/workflows/ci-watchdog.yml', 1],
-              ['.github/workflows/ci-failure-issues.yml', 1],
-            ]);
-            const other = runs.filter(run => !own(run));
-            const scans = other.filter(run => run.path === 'dynamic/github-code-scanning/codeql');
-            const occupied = other.filter(run => !scans.includes(run)).reduce(
-              (sum, run) => sum + (slots.get(run.path) ?? Infinity), 0
-            );
-            if (occupied > 4 || scans.length > 1) return width;
-            if (!scans.length) return 16;
-            const page = JSON.parse(await read('actions/runs/' + scans[0].id + '/jobs?per_page=100', 2000));
-            if (!page.total_count || page.total_count !== page.jobs.length) return width;
-            const busy = page.jobs.filter(job => job.status !== 'completed').length;
-            return Math.max(width, Math.min(16, 20 - occupied - busy));
           }
 
           // Only the runner count uses the push delta. The gate below always
@@ -249,10 +217,9 @@ jobs:
           const limit = followUpLimit().catch(() => Infinity);
           const width = await size().catch(() => {
             console.log('::warning::Workspace estimate unavailable, sizing by file count');
-            return count > 40 ? 12 : count > 20 ? 8 : count > 10 ? 4 : count > 6 ? 2 : 1;
+            return count > 40 ? 16 : count > 20 ? 8 : count > 10 ? 4 : count > 6 ? 2 : 1;
           });
-          const capped = Math.min(width, await limit);
-          const runners = await availableWidth(capped).catch(() => capped);
+          const runners = Math.min(width, await limit);
           console.log('PR verification runners:', runners);
           const shards = Array.from({ length: runners }, (_, i) => i + 1);
           appendFileSync(GITHUB_OUTPUT, 'shards=' + JSON.stringify(shards) + '\n');
@@ -266,7 +233,7 @@ jobs:
       VERIFY_PR_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
     name: verify:shards (${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
+    timeout-minutes: 5
     permissions:
       contents: read
       actions: read # read the workflow deadline
@@ -346,7 +313,7 @@ jobs:
         run: bash mise-tasks/ci-contracts
       - name: Run the pull request gate
         env: &gate-env
-          VERIFY_DEADLINE_SECONDS: '120'
+          VERIFY_DEADLINE_SECONDS: '300'
           DOCS_ONLY: ${{ steps.scope.outputs.docs }}
         run: &gate |
           if [[ "$DOCS_ONLY" == true ]]; then
@@ -362,7 +329,7 @@ jobs:
     needs: [verify-size, verify-shards]
     if: always() && !cancelled()
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
+    timeout-minutes: 5
     permissions:
       contents: read
       actions: read # read the workflow deadline

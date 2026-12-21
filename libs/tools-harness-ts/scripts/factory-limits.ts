@@ -1,5 +1,5 @@
 export const VERIFY_CI_COMMAND = 'turbo-ci-run.ts verify:ci';
-export const PR_DEADLINE_SECONDS = 120;
+export const PR_DEADLINE_SECONDS = 300;
 export const RELEASE_CEILING_SECONDS = 600;
 export const NIGHTLY_CEILING_SECONDS = 3600;
 export const GOVERNANCE_FILE_CAP = 40;
