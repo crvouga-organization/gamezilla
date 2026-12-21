@@ -27,4 +27,5 @@ Then('the Battleship bot is ready with a complete fleet', async (w) => {
   const game = (await sees(w, 'alice')).screen.current;
   expect(game?.status).toBe('active');
   expect(game?.black.kind).toBe('bot');
+  expect(game?.setupReady).toContain('black');
 });

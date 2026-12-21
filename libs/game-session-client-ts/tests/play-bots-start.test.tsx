@@ -87,53 +87,37 @@ function playBotsStartPart2(): void {
 }
 
 function botBoardPreparation(): void {
-  test('the first bot screen lets you shuffle and start without opening a table first', () => {
+  test('the bot setup screen never shows a private setup board before starting', () => {
     const calls: string[] = [];
     mountBots(() =>
       entryProps({
         quickStart: false,
-        previewComplete: true,
         setupBoard: 'Your fleet',
         onStartBots: async () => {
           calls.push('start');
-        },
-        onRandomSetup: async () => {
-          calls.push('shuffle');
         },
         onChoose: async (choice) => {
           calls.push(choice.operation);
         },
       })
     );
-    expect(screen.getByText('Your fleet')).toBeDefined();
+    expect(screen.queryByText('Your fleet')).toBeNull();
+    expect(shown('game-session-setup-random')).toBe(false);
     // regression: bot-board-setup-omitted-play-bots-mode
     expect(screen.getByTestId('play-bots-mode').textContent).toContain(
       'Play against bots'
     );
     expect(filled()).toEqual(['game-session-start']);
-    expect(calls).toEqual([]);
-    fireEvent.click(screen.getByTestId('game-session-setup-random'));
     fireEvent.click(screen.getByTestId('game-session-start'));
-    expect(calls).toEqual(['shuffle', 'start']);
+    expect(calls).toEqual(['start']);
   });
-  test('the setup board sits in the lobby as a private setup, which gives it the wide measure', () => {
-    mountBots(() =>
-      entryProps({ quickStart: false, setupBoard: 'Your fleet' })
-    );
-    const place = screen
-      .getByText('Your fleet')
-      .closest('[data-place="private-setup"]');
-    expect(place?.closest('[data-component="GameLobbyScreen"]')).not.toBeNull();
-  });
-  test('removing a ship disables start without hiding the board', () => {
+  test('an offline bot game that needs a connection disables Start game', () => {
     mountBots(() =>
       entryProps({
         quickStart: false,
-        previewComplete: false,
-        setupBoard: 'Your fleet',
+        connection: 'needed',
       })
     );
-    expect(screen.getByText('Your fleet')).toBeDefined();
     expect(
       screen.getByTestId('game-session-start').hasAttribute('disabled')
     ).toBe(true);
@@ -252,30 +236,6 @@ function soloBotSetupPart3(): void {
     expect(shown('game-session-ready')).toBe(false);
     fireEvent.click(screen.getByTestId('game-session-start'));
     expect(starts).toBe(1);
-  });
-
-  test('a ready player with a private setup can still take readiness back to rearrange it', () => {
-    mountBots(() =>
-      setupProps({
-        setup: hostSetup({ privateSetup: { complete: true, locked: true } }),
-      })
-    );
-    expect(screen.getByTestId('game-session-ready').textContent).toBe(
-      "I'm not ready"
-    );
-  });
-
-  test('an incomplete private setup is still arranged first', () => {
-    mountBots(() =>
-      soloSetup({
-        setup: hostSetup({
-          privateSetup: { complete: false, locked: false },
-          start: { ...UNREADY, readiness: { ready: false, blocked: true } },
-        }),
-      })
-    );
-    expect(shown('game-session-setup-random')).toBe(true);
-    expect(shown('game-session-start')).toBe(false);
   });
 }
 
