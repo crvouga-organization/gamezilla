@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   emitServerOperation,
   FORBIDDEN_SERVER_DDL,
+  pgStatStatementsExtensionSql,
 } from '@pkgs/db-schema-postgres-shared-ts/emit';
 import {
   asSchemaIdent,
@@ -176,5 +177,11 @@ test('partial indexes emit structured WHERE ... IS NULL predicates safely', () =
   expect(concurrentSql).not.toMatch(FORBIDDEN_SERVER_DDL);
   expect(emitServerOperation(partial, { concurrently: false }).sql).toContain(
     'WHERE deleted_at IS NULL AND archived_at IS NULL'
+  );
+});
+
+test('pgStatStatementsExtensionSql enables pg_stat_statements in public schema', () => {
+  expect(pgStatStatementsExtensionSql().sql).toBe(
+    'CREATE EXTENSION IF NOT EXISTS pg_stat_statements SCHEMA public'
   );
 });
