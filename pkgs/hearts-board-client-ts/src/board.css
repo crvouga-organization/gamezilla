@@ -1,3 +1,7 @@
+[data-hearts-table] {
+  contain: layout style;
+}
+
 [data-game-fixed="true"] [data-game-board-content]:has([data-hearts-table]) {
   margin-block-start: 0;
 }
