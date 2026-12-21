@@ -70,6 +70,10 @@ const batch = (size: number) =>
   });
 
 test('the database is told how many reads a load is about to make as it opens', async () => {
+  expect(await openedFor('/api/query', batch(1))).toEqual([{ connections: 1 }]);
+  expect(await openedFor('/api/query', batch(4))).toEqual([
+    { connections: 2, expectedReads: 1 },
+  ]);
   expect(await openedFor('/api/query', batch(30))).toEqual([
     { connections: 3, expectedReads: 30 },
   ]);
