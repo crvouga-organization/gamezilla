@@ -45,8 +45,10 @@ export function ComboboxSearch(props: ComboboxSearchProps): JSX.Element {
         aria-controls={props.listboxId}
         aria-activedescendant={props.activeDescendantId}
         aria-autocomplete="list"
+        autocomplete="off"
         autocorrect="off"
         autocapitalize="none"
+        spellcheck="false"
         startAdornment={<SearchIcon size="md" />}
         onKeyDown={(ev) => props.onKeyDown(ev)}
         dataSet={{ component: 'ComboboxSearch', ...props.dataSet }}

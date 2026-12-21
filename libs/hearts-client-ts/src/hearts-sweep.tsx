@@ -8,10 +8,47 @@ import {
 import { moonShot } from '@libs/hearts-shared-ts/hearts-tricks';
 import { JACK_OF_DIAMONDS_BONUS } from '@libs/hearts-shared-ts/hearts-variants';
 import { t } from '@lingui/core/macro';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
 import type { MoonChoicePrompt } from '@pkgs/hearts-board-client-ts/deal';
 import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
+import { createEffect, onCleanup } from 'solid-js';
 import { heartsSeatName } from './hearts-copy';
+
+export function useDeferredHeartsAction(args: {
+  readonly reset: () => readonly unknown[];
+  readonly onSending: () => void;
+  readonly deliver: (action: string) => void;
+}): (action: string) => void {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  let generation = 0;
+  let stopCommit = (): void => undefined;
+  const cancel = (): void => {
+    generation += 1;
+    stopCommit();
+    stopCommit = () => undefined;
+  };
+  onCleanup(cancel);
+  createEffect(args.reset, cancel);
+  return (action: string): void => {
+    if (!frame?.synchronizedWithPaint || timers === undefined) {
+      args.deliver(action);
+      return;
+    }
+    args.onSending();
+    cancel();
+    const expected = generation;
+    stopCommit = afterPaint(frame, timers, () => {
+      stopCommit = () => undefined;
+      if (generation === expected) args.deliver(action);
+    });
+  };
+}
 
 export function moonPrompt(
   board: GameBoardProps

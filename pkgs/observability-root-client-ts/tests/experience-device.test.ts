@@ -151,12 +151,16 @@ function fakeWindow(
     hide() {
       document.visibilityState = 'hidden';
       document.fire('visibilitychange', 0);
-      events.fire('visibilitychange', 0);
     },
     show() {
       document.visibilityState = 'visible';
       document.fire('visibilitychange', 0);
-      events.fire('visibilitychange', 0);
+    },
+    blur() {
+      events.fire('blur', 0);
+    },
+    freeze() {
+      document.fire('freeze', 0);
     },
   };
 }
@@ -292,6 +296,40 @@ describe('inputs interrupted by hiding a browser without Event Timing', () => {
     page.fire('click', 1_005);
     clock.advanceTo(31_000);
     page.show();
+    painted.drawFrame();
+    expect(counted.filter((c) => c.startsWith('input-'))).toEqual([]);
+  });
+});
+
+describe('inputs interrupted by blurring or freezing a browser without Event Timing', () => {
+  test('an input interrupted by window blur while still visible is not timed across the unfocused spell', () => {
+    const { clock, counted, page, painted } = install(WEBKIT);
+    clock.advanceTo(1_000);
+    page.fire('pointerdown', 1_000);
+    page.fire('pointerup', 1_002);
+    page.fire('click', 1_004);
+    clock.advanceTo(1_008);
+    page.blur();
+    clock.advanceTo(15_000);
+    painted.drawFrame();
+    expect(counted.filter((c) => c.startsWith('input-'))).toEqual([]);
+
+    page.fire('click', 15_010);
+    clock.advanceTo(15_026);
+    painted.drawFrame();
+    expect(counted.filter((c) => c.startsWith('input-'))).toEqual([
+      'input-fast:good',
+      'input-tail:good',
+    ]);
+  });
+
+  test('an input interrupted by freezing the page is not timed on resume', () => {
+    const { clock, counted, page, painted } = install(WEBKIT);
+    clock.advanceTo(1_000);
+    page.fire('click', 1_000);
+    clock.advanceTo(1_006);
+    page.freeze();
+    clock.advanceTo(45_000);
     painted.drawFrame();
     expect(counted.filter((c) => c.startsWith('input-'))).toEqual([]);
   });

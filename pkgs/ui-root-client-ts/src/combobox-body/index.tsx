@@ -24,6 +24,7 @@ export type ComboboxBodyProps<T extends ComboboxValue> = {
   value: T | null;
   values: ReadonlySet<T> | undefined;
   highlightedIndex: number;
+  onHighlight?: ((index: number) => void) | undefined;
   listboxId: string;
   listboxLabel: string | undefined;
   multiple: boolean;
@@ -80,6 +81,7 @@ function ComboboxOptions<T extends ComboboxValue>(
             value={props.value}
             values={props.values}
             highlightedIndex={props.highlightedIndex}
+            onHighlight={props.onHighlight}
             listboxId={props.listboxId}
             multiple={props.multiple}
             label={props.listboxLabel}
