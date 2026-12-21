@@ -170,6 +170,8 @@ export type GameLobbyDockProps = {
   status?: JSX.Element | undefined;
   /** How many lines the status keeps room for, so a word that comes or goes moves nothing. */
   statusLines?: 1 | 2 | undefined;
+  /** Keep the readiness command in place when Start appears above it. */
+  reserveStart?: boolean | undefined;
   /** The one thing to do next, then at most one quiet alternative. */
   children: JSX.Element;
   dataSet?: ComponentDataSet | undefined;
@@ -187,7 +189,7 @@ export function GameLobbyDock(props: GameLobbyDockProps): JSX.Element {
       class={styles['dockColumn']}
       {...dataAttrs({ component: 'GameLobbyDock', ...props.dataSet })}
     >
-      <Show when={status.present()}>
+      <Show when={props.statusLines !== undefined || status.present()}>
         <div
           class={styles['dockStatus']}
           data-lines={String(props.statusLines ?? 2)}
@@ -195,7 +197,12 @@ export function GameLobbyDock(props: GameLobbyDockProps): JSX.Element {
           {status.content()}
         </div>
       </Show>
-      <div class={styles['dockActions']}>{props.children}</div>
+      <div
+        class={styles['dockActions']}
+        data-reserve-start={props.reserveStart ? '' : undefined}
+      >
+        {props.children}
+      </div>
     </div>
   );
 }
