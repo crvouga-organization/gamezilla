@@ -49,11 +49,13 @@ export const SYNTHETIC_CHECKS = [
 export const RESTORE_DRILL_CHECK = 'runtime.restoring-a-copy';
 
 const DATABASE_HYGIENE_CHECK = 'runtime.database-hygiene';
+const COST_EFFICIENCY_CHECK = 'runtime.cost-efficiency';
 
 export const RECORDED_CHECKS = [
   ...SYNTHETIC_CHECKS,
   RESTORE_DRILL_CHECK,
   DATABASE_HYGIENE_CHECK,
+  COST_EFFICIENCY_CHECK,
 ] as const;
 export type RecordedCheck = (typeof RECORDED_CHECKS)[number];
 

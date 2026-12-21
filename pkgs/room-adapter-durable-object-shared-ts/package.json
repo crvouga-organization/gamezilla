@@ -5,6 +5,7 @@
   "exports": {
     "./adapter-base-types": "./src/adapter-base-types.ts",
     "./do-schedule": "./src/do-schedule.ts",
+    "./move-receipt": "./src/move-receipt.ts",
     "./socket-attachment": "./src/socket-attachment.ts",
     "./storage": "./src/storage.ts",
     "./storage-keys": "./src/storage-keys.ts",

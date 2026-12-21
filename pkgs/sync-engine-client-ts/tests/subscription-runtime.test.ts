@@ -1,11 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SubscriptionRuntime } from '@pkgs/sync-engine-client-ts/subscription-runtime';
+import {
+  FOREGROUND_RECONCILE_FRESH_MS,
+  SubscriptionRuntime,
+} from '@pkgs/sync-engine-client-ts/subscription-runtime';
 import type {
   AppLifecycle,
   AppLifecycleEvent,
 } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
+import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
 import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
 import { emptySql, mergeDepsDouble } from './engine-doubles';
 
@@ -200,6 +204,60 @@ test('a return to the app whose event was lost is noticed by the next reconcile 
     clock.advance(30_000);
     for (let turn = 0; turn < 5; turn++) await Promise.resolve();
     expect(requests).toBeGreaterThan(0);
+  } finally {
+    await runtime.stopAndDrain();
+  }
+});
+
+test('foreground skips waking all scopes when push is connected and sync happened within 30s', async () => {
+  const { clock, timers } = createHarnessClock();
+  const control = createControllableLifecycle({ foreground: true });
+  let requests = 0;
+  let pushConnected = true;
+  const runtime = new SubscriptionRuntime({
+    actorId: () => 'actor',
+    db: emptyDb,
+    postQueries: async (batch) => {
+      requests += 1;
+      return batch.map(() => ({ status: 'not_modified' as const }));
+    },
+    getMergeDeps: () => mergeDeps,
+    onError: (error) => {
+      throw error;
+    },
+    onSynced: () => undefined,
+    timers,
+    now: clock.now,
+    lifecycle: control.lifecycle,
+    coalesceMs: 0,
+    reconcileIntervalMs: 0,
+  });
+  runtime.setPushCovers(() => pushConnected);
+  const sub = runtime.subscribe({ name: 'rows', params: {} });
+  runtime.start();
+  try {
+    await sub.waitForFirstSync();
+    for (let turn = 0; turn < 50; turn++) await Promise.resolve();
+    expect(requests).toBe(1);
+
+    control.setForeground(false);
+    clock.advance(FOREGROUND_RECONCILE_FRESH_MS - 1_000);
+    control.setForeground(true);
+    for (let turn = 0; turn < 50; turn++) await Promise.resolve();
+    expect(requests).toBe(1);
+
+    pushConnected = false;
+    control.setForeground(false);
+    control.setForeground(true);
+    for (let turn = 0; turn < 50; turn++) await Promise.resolve();
+    expect(requests).toBe(2);
+
+    pushConnected = true;
+    control.setForeground(false);
+    clock.advance(FOREGROUND_RECONCILE_FRESH_MS);
+    control.setForeground(true);
+    for (let turn = 0; turn < 50; turn++) await Promise.resolve();
+    expect(requests).toBe(3);
   } finally {
     await runtime.stopAndDrain();
   }
