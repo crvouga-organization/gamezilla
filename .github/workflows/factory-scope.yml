@@ -34,6 +34,32 @@ jobs:
               const match = (text || '').match(skipCiPattern);
               return match ? match[0].trim() : null;
             };
+            const local = (repo.owner + '/' + repo.repo).toLowerCase();
+            function checkLabels(labels) {
+              for (const label of labels) {
+                if (typeof label.name !== 'string' || !label.name) throw new Error('Invalid issue label.');
+                if (label.name.toLowerCase() === 'slo-failure')
+                  throw new Error('Use Refs instead of closing an SLO incident. Health must verify recovery.');
+              }
+            }
+            async function checkMessages(messages, checked = new Set()) {
+              const targets = new Set();
+              const directive = /\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?):?\s+(?:(?:https?:\/\/github\.com\/)?([\w.-]+\/[\w.-]+))?(?:#|\/issues\/)(\d+)\b/gi;
+              for (const message of messages) {
+                for (const [, project, number] of (message ?? '').matchAll(directive)) {
+                  if (project && project.toLowerCase() !== local) continue;
+                  const id = Number(number);
+                  if (!Number.isSafeInteger(id) || id < 1) throw new Error('Invalid closing reference.');
+                  if (!checked.has(id)) targets.add(id);
+                }
+              }
+              if (targets.size > 50) throw new Error('Too many additional closing references.');
+              for (const issue_number of targets) {
+                checkLabels(await github.paginate(github.rest.issues.listLabelsOnIssue, {
+                  ...repo, issue_number, per_page: 100
+                }));
+              }
+            }
             if (context.eventName === 'merge_group') {
               const mg = context.payload.merge_group;
               const commits = [];
@@ -60,6 +86,7 @@ jobs:
                 core.setFailed(`Merge queue contains forbidden CI-skip directive "${skipHit}".`);
                 return;
               }
+              await checkMessages([mg.head_commit?.message, ...commits.map(entry => entry.commit.message)]);
               core.info('Merge queue scope check passed.');
               return;
             }
@@ -278,8 +305,36 @@ jobs:
               core.setFailed(violations.join('\n'));
               return;
             }
+            const links = await github.graphql(`
+              query($owner: String!, $repo: String!, $number: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  pullRequest(number: $number) {
+                    headRefOid
+                    closingIssuesReferences(first: 50) {
+                      totalCount
+                      nodes { number repository { nameWithOwner } labels(first: 100) { totalCount nodes { name } } }
+                    }
+                  }
+                }
+              }`, { ...repo, number: prNumber });
+            const linked = links.repository.pullRequest;
+            if (linked.headRefOid !== pr.head.sha) throw new Error('Stale issue links.');
+            const complete = connection => {
+              if (!Array.isArray(connection?.nodes) || connection.nodes.length !== connection.totalCount)
+                throw new Error('Incomplete closing issue metadata.');
+              return connection.nodes;
+            };
+            const checked = new Set();
+            for (const issue of complete(linked.closingIssuesReferences)) {
+              checkLabels(complete(issue.labels));
+              if (issue.repository.nameWithOwner.toLowerCase() === local) checked.add(issue.number);
+            }
+            await checkMessages([pr.title, pr.body, pr.auto_merge?.commit_title, pr.auto_merge?.commit_message], checked);
             const { data: current } = await github.rest.pulls.get({ ...repo, pull_number: prNumber });
-            if (current.head.sha !== pr.head.sha || current.base.sha !== pr.base.sha) {
+            if (current.head.sha !== pr.head.sha || current.base.sha !== pr.base.sha ||
+                current.title !== pr.title || current.body !== pr.body ||
+                current.auto_merge?.commit_title !== pr.auto_merge?.commit_title ||
+                current.auto_merge?.commit_message !== pr.auto_merge?.commit_message) {
               throw new Error('Pull request moved during review.');
             }
             core.info('Governance invariants hold.');
