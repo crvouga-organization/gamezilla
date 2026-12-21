@@ -172,17 +172,6 @@ function freshLandingBodyTags(
   ];
 }
 
-function deferAccountScripts(tags: HtmlTagDescriptor[]): HtmlTagDescriptor[] {
-  return tags.map((tag) =>
-    tag.tag === 'script' && typeof tag.children === 'string'
-      ? {
-          ...tag,
-          children: `document.addEventListener("online-play",function(){${tag.children}},{once:true});`,
-        }
-      : tag
-  );
-}
-
 export function transformFreshLandingDocument(
   html: string,
   rendered: FreshLandingMarkup,
@@ -219,15 +208,14 @@ export function transformFreshLandingDocument(
     },
     injectTo: 'head',
   }));
-  const tags = [
-    styleTag,
-    ...fontTags,
-    ...freshLandingBodyTags(rendered),
-    ...appPreloadTagsAfterStylesheets(extracted.html, appPreloads),
-  ];
   return {
     html: extracted.html,
-    tags: html.includes('data-play-choice') ? deferAccountScripts(tags) : tags,
+    tags: [
+      styleTag,
+      ...fontTags,
+      ...freshLandingBodyTags(rendered),
+      ...appPreloadTagsAfterStylesheets(extracted.html, appPreloads),
+    ],
   };
 }
 

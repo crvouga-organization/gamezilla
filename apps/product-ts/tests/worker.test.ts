@@ -498,9 +498,7 @@ test('only approved H5 documents allow the Google script and keep isolation', as
       context
     );
   for (const path of [
-    '/play?utm_source=instagram',
-    '/local-chess',
-    '/privacy',
+    '/privacy?utm_source=instagram',
     '/terms/',
     '/delete-account.html',
   ]) {
