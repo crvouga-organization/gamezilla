@@ -1,7 +1,8 @@
+import { readMutationPermissionSnapshot } from '@libs/permissions-shared-ts/mutation-permission-snapshot';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import * as z from 'zod';
-import { friendsActor } from './friends-actor';
+import { requireFriendsUseInSnapshot } from './friends-actor';
 import { FRIENDS_NOT_FOUND, FRIENDS_SELF } from './friends-mutation-codes';
 import { FriendshipRepository } from './friendship-repository';
 
@@ -9,17 +10,20 @@ export const removeFriendMutation = defineMutation({
   name: 'removeFriend',
   args: z.object({ userId: z.string().min(1) }),
   async run({ tx, env }, { userId }) {
-    const actor = await friendsActor(tx, env);
+    const repo = new FriendshipRepository(tx);
+    const [permissions, friendshipId] = await Promise.all([
+      readMutationPermissionSnapshot({ tx, env }),
+      env.actorId === userId
+        ? Promise.resolve<string | null>(null)
+        : repo.findId(env.actorId, userId),
+    ]);
+    const actor = requireFriendsUseInSnapshot(permissions, env);
     if (actor === userId) {
       throw new MutationError(FRIENDS_SELF, 'Cannot remove yourself.');
     }
-    if (!(await new FriendshipRepository(tx).exists(actor, userId))) {
+    if (friendshipId === null) {
       throw new MutationError(FRIENDS_NOT_FOUND, 'Friendship not found.');
     }
-    await new FriendshipRepository(tx).softDelete(
-      actor,
-      userId,
-      env.now().toISOString()
-    );
+    await repo.softDeleteById(friendshipId, env.now().toISOString());
   },
 });

@@ -3,6 +3,7 @@ import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
 } from '@libs/moderation-shared-ts/policy';
+import { claimUsernameMutation } from '@libs/profile-shared-ts/claim-username-mutation';
 import { ensureProfileMutation } from '@libs/profile-shared-ts/ensure-profile-mutation';
 import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
@@ -136,6 +137,70 @@ test('ensureProfile applies a preferred username on creation in 2 waves', async 
     expect(row).toEqual({
       username: 'bobplayer',
       username_norm: 'bobplayer',
+    });
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('claimUsername completes in at most 2 waves for both existing and new profiles without AST fallback', async () => {
+  const db = SqlClientImplEmulatesSqlite.open();
+  await db.connect();
+  try {
+    await reconcileSqliteSchema(db, registerTables(PROFILE_TABLES));
+    const aliceEnv = {
+      actorId: 'alice',
+      accountId: 'alice',
+      deviceId: 'dev-1',
+      isAnon: false,
+      now: () => new Date('2026-12-18T00:00:00.000Z'),
+      createId: () => 'id-1',
+      contentRules: MODERATION,
+    };
+
+    const first = waveTrackingTx(db);
+    let firstAst = false;
+    const wrappedFirst = wrapMutationDbWithFallback(first.tx, aliceEnv, () => {
+      firstAst = true;
+      return Promise.reject(new Error('unexpected AST fallback'));
+    });
+    await claimUsernameMutation.run(
+      { tx: wrappedFirst.tx, env: aliceEnv },
+      { username: 'AliceFirst' }
+    );
+    expect(first.waveCount()).toBeLessThanOrEqual(2);
+    expect(firstAst).toBe(false);
+
+    const laterEnv = {
+      ...aliceEnv,
+      now: () => new Date('2027-02-01T00:00:00.000Z'),
+    };
+    const second = waveTrackingTx(db);
+    let secondAst = false;
+    const wrappedSecond = wrapMutationDbWithFallback(
+      second.tx,
+      laterEnv,
+      () => {
+        secondAst = true;
+        return Promise.reject(new Error('unexpected AST fallback'));
+      }
+    );
+    await claimUsernameMutation.run(
+      { tx: wrappedSecond.tx, env: laterEnv },
+      { username: 'AliceNext' }
+    );
+    expect(second.waveCount()).toBeLessThanOrEqual(2);
+    expect(secondAst).toBe(false);
+
+    const [row] = await db.query(
+      sql<{
+        username: string;
+        username_norm: string;
+      }>`SELECT username, username_norm FROM profile WHERE id = ${'alice'}`
+    );
+    expect(row).toEqual({
+      username: 'alicenext',
+      username_norm: 'alicenext',
     });
   } finally {
     await db.disconnect();

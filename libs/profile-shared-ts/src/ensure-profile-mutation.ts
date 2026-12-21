@@ -77,6 +77,29 @@ function readExistingProfile(
   );
 }
 
+function isTakenUsernameRows(value: unknown): value is TakenUsernameRow[] {
+  return Array.isArray(value);
+}
+
+function readTakenUsernames(
+  tx: MutationDb,
+  lookupNorms: readonly string[]
+): Promise<TakenUsernameRow[]> {
+  const key = `ensure-profile:taken:${[...lookupNorms].sort().join(',')}`;
+  return rememberRead(
+    tx,
+    key,
+    () =>
+      tx.query(sql<TakenUsernameRow>`
+        SELECT id, username_norm
+        FROM profile
+        WHERE username_norm IN (${join(lookupNorms)})
+          AND username_norm <> ''
+      `),
+    isTakenUsernameRows
+  );
+}
+
 function readEnsureProfileState(
   ctx: MutationCtx,
   lookupNorms: readonly string[],
@@ -86,12 +109,7 @@ function readEnsureProfileState(
   const profileId = env.actorId;
   return Promise.all([
     readExistingProfile(tx, profileId),
-    tx.query(sql<TakenUsernameRow>`
-      SELECT id, username_norm
-      FROM profile
-      WHERE username_norm IN (${join(lookupNorms)})
-        AND username_norm <> ''
-    `),
+    readTakenUsernames(tx, lookupNorms),
     validPreferred === undefined || env.serverNow === undefined
       ? Promise.resolve(validPreferred)
       : resolveReplayUsername(tx, profileId, validPreferred),
@@ -159,13 +177,32 @@ async function updateExistingProfile(
   );
 }
 
+const PERMISSIVE_READ_AHEAD_RULES: ContentRules = {
+  checkWrite: () => ({ allowed: true }),
+};
+
 function readEnsureProfileAhead(
   tx: MutationDb,
-  _args: unknown,
+  args: { readonly username?: string | undefined },
   auth?: MutationReadAheadAuth
 ): void {
   if (auth === undefined) return;
   void readExistingProfile(tx, auth.actorId);
+  const validPreferred = validPreferredOf(
+    args.username,
+    PERMISSIVE_READ_AHEAD_RULES
+  );
+  const seedCandidates = seedUsernameCandidates(
+    auth.actorId,
+    PERMISSIVE_READ_AHEAD_RULES
+  );
+  const lookupNorms = [
+    ...new Set([
+      ...seedCandidates.map((c) => c.toLowerCase()),
+      ...(validPreferred === undefined ? [] : [validPreferred]),
+    ]),
+  ];
+  void readTakenUsernames(tx, lookupNorms);
 }
 
 function ensureProfilePrefetchTopics(

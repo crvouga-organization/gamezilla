@@ -78,6 +78,27 @@ export class UserBlockRepository {
     `);
   }
 
+  async findId(blockerId: string, blockedId: string): Promise<string | null> {
+    const rows = await this.tx.query(sql<{ readonly id: string }>`
+      SELECT id
+      FROM friends_blocks
+      WHERE blocker_id = ${blockerId}
+        AND blocked_id = ${blockedId}
+        AND deleted_at IS NULL
+      LIMIT 1
+    `);
+    return rows[0]?.id ?? null;
+  }
+
+  async softDeleteById(id: string, now: string): Promise<void> {
+    await this.tx.run(sql<void>`
+      UPDATE friends_blocks
+      SET deleted_at = ${now}
+      WHERE id = ${id}
+        AND deleted_at IS NULL
+    `);
+  }
+
   async softDelete(
     blockerId: string,
     blockedId: string,
