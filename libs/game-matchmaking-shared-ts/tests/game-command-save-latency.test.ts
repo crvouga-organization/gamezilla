@@ -2,6 +2,11 @@ import { expect, test } from 'bun:test';
 import { abortMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/abort-multiplayer-mutation';
 import { chooseMultiplayerSetupMutation } from '@libs/game-matchmaking-shared-ts/choose-multiplayer-setup-mutation';
 import {
+  MATCH_GAME_KEY,
+  type MatchRoomGame,
+  MultiplayerGameChanged,
+} from '@libs/game-matchmaking-shared-ts/match-room';
+import {
   acceptMultiplayerDrawMutation,
   declineMultiplayerDrawMutation,
   offerMultiplayerDrawMutation,
@@ -20,6 +25,7 @@ import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
 import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
@@ -27,6 +33,7 @@ import {
   createTurnGames,
   type GameRules,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
 
 const billingSubscriptions = defineTable({
@@ -200,12 +207,13 @@ test('Abort exactly at the opening deadline commits the missed move and frees bo
 });
 
 function stubRooms(
-  read: () => Promise<Record<string, unknown>>
+  read: (topic?: string) => Promise<Record<string, unknown>>,
+  send?: RoomServicePort['send']
 ): RoomServicePort {
   return {
     read,
     hasAuthority: async () => false,
-    send: async () => ({ ok: true, state: {} }),
+    send: send ?? (async () => ({ ok: true, state: {} })),
     setAvailability: async () => {},
     disconnect: async () => {},
     sendAndDisconnect: async () => ({ ok: true, state: {} }),
@@ -350,6 +358,141 @@ test('playMultiplayerMove skips room device-control check when reading the recei
       )
     ).rejects.toThrow('receipt read failed');
     expect(roomReadCalls).toBe(0);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+function liveRoomGameFor(actorId: string): MatchRoomGame {
+  return {
+    id: 'game-1',
+    white_id: actorId,
+    black_id: 'bob',
+    red_id: null,
+    blue_id: null,
+    fen: 'stub:2',
+    pgn: '1. e4 e5',
+    revision: 2,
+    turn: actorId,
+    outcome: 'ongoing',
+    reason: null,
+    time_control: '1d',
+    white_ms: 86_400_000,
+    black_ms: 86_400_000,
+    red_ms: null,
+    blue_ms: null,
+    clock_at_ms: CASE_NOW_MS,
+    paused_at_ms: null,
+    draw_offer_by: '',
+    rematch_offer_by: '',
+    rematch_of: null,
+    setup_ready: null,
+    draw_votes: null,
+    rematch_votes: null,
+  };
+}
+
+test('resignMultiplayer routes ongoing DO-authoritative turn games through the live match room', async () => {
+  const { db, env } = await openServerMoveFixture();
+  try {
+    const liveRoomGame = liveRoomGameFor(env.actorId);
+    const sent: unknown[] = [];
+    const readTopics: string[] = [];
+    const rooms = stubRooms(
+      async (topic) => {
+        if (topic !== undefined) readTopics.push(topic);
+        return {};
+      },
+      async (_topic, _id, payload) => {
+        sent.push(payload);
+        const stateGame = MultiplayerGameChanged.is(payload)
+          ? liveRoomGame
+          : { ...liveRoomGame, outcome: 'black', reason: 'resignation' };
+        return { ok: true, state: { [MATCH_GAME_KEY]: stateGame } };
+      }
+    );
+
+    await resignMultiplayerMutation.run(
+      { tx: db, env: { ...env, rooms } },
+      { spaceId: 'space-1', gameId: 'game-1', requestId: 'req-resign-do' }
+    );
+
+    expect(readTopics).toEqual(['space:space-1']);
+    expect(sent).toHaveLength(2);
+    expect(
+      await db.query(
+        sql<{
+          revision: number;
+          outcome: string;
+          reason: string | null;
+        }>`SELECT revision, outcome, reason FROM chess_multiplayer_games WHERE id = ${'game-1'}`
+      )
+    ).toEqual([{ revision: 2, outcome: 'black', reason: 'resignation' }]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+const STUB_SIMULATION = defineSimulation<number, number>(
+  {
+    initialize: () => 0,
+    step: (state) => state,
+    parseInput: (value) => (typeof value === 'number' ? value : null),
+    result: () => null,
+  },
+  {
+    encode: (state) => String(state),
+    decode: (encoded) => Number(encoded),
+  },
+  {
+    tickRate: 30,
+    snapshotRate: 15,
+    maxCatchUpTicks: 4,
+    maxQueuedInputs: 16,
+    maxInputLeadTicks: 4,
+  },
+  {
+    presentation: {
+      interpolate: (_previous, current) => current,
+      settle: (_state, _shown, corrected) => corrected,
+    },
+  }
+);
+
+test('resignMultiplayer surfaces room initialization failures and missing room services for simulation games', async () => {
+  const { db, env } = await openServerMoveFixture();
+  try {
+    const failingRooms = stubRooms(
+      async () => ({}),
+      async () => ({
+        ok: false,
+        error: { type: ROOM_ERROR_TYPE.internal, reason: 'room down' },
+      })
+    );
+    await expect(
+      resignMultiplayerMutation.run(
+        { tx: db, env: { ...env, rooms: failingRooms } },
+        { spaceId: 'space-1', gameId: 'game-1', requestId: 'req-seed-fail' }
+      )
+    ).rejects.toThrow('could not initialize the matched room');
+
+    const simRules = createTurnGames([
+      {
+        rules: {
+          id: 'stub-turn',
+          recognizes: stubRules.recognizes,
+          initial: stubRules.initial,
+        },
+        simulation: STUB_SIMULATION,
+        capabilities: {},
+      },
+    ]);
+    await expect(
+      resignMultiplayerMutation.run(
+        { tx: db, env: { ...env, turnGames: simRules } },
+        { spaceId: 'space-1', gameId: 'game-1', requestId: 'req-no-rooms' }
+      )
+    ).rejects.toThrow('live matches require the injected room service');
   } finally {
     await db.disconnect();
   }
