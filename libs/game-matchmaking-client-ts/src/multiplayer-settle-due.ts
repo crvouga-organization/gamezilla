@@ -1,7 +1,7 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 
-export function unrecordedLiveResult(
+function unrecordedLiveResult(
   shown: MultiplayerGame | null,
   stored: MultiplayerGame | null
 ): string | null {

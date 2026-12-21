@@ -192,3 +192,18 @@ test('Knip rejects replacement, relocation and duplicates at unchanged totals', 
   ).toEqual([]);
   expect(() => compareKnip({}, before)).toThrow();
 });
+
+test('knip config skips executing review-harness vite config when HeroUI Pro is absent', () => {
+  expect(
+    JSON.parse(
+      readFileSync(join(import.meta.dir, '../../../knip.json'), 'utf8')
+    )
+  ).toMatchObject({
+    workspaces: {
+      'apps/review-harness-ts': {
+        vite: false,
+        entry: ['src/main.tsx', 'vite.config.mts', 'types/*.d.ts'],
+      },
+    },
+  });
+});
