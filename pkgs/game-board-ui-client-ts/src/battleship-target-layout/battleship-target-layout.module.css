@@ -311,7 +311,8 @@
 }
 
 @container arena-room (height < 430px) {
-  [data-game-board-content] > :has([data-paired-panels] .whole) {
+  [data-game-board-content]
+    > [data-component="StackVertical"]:has([data-paired-panels] .whole) {
     max-block-size: 100cqb;
     overflow-y: auto;
     --fleet-line: 18px;

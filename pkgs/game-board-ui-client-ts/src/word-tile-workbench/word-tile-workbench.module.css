@@ -44,7 +44,9 @@
   inset-inline-start: auto;
   min-width: 22rem;
 }
-.layout[data-layout="wide"] .actions:has(.workbench) > * {
+.layout[data-layout="wide"]
+  .actions
+  > [data-component="StackVertical"]:has(> .workbench) {
   padding-inline: 0;
 }
 .layout[data-layout="wide"] .workbench [data-action="exchange-confirm"] {

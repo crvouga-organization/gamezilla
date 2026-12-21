@@ -422,7 +422,9 @@
   [data-game-column] > * + .railed {
     --game-side-head: 2.5rem;
   }
-  [data-game-column]:has(> * + .railed):has(
+  [data-game-column]:has(
+      > :is([data-game-heading], [data-screen-intro]) + .railed
+    ):has(
       > .railed[data-puzzle-attempt],
       > [data-game-heading] [data-component="GameWatcherCount"]
     )

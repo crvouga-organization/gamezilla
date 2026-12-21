@@ -298,7 +298,7 @@
         gap: var(--ui-space-1);
         min-height: var(--ui-space-6);
         padding-inline: var(--ui-space-1);
-        & > :has([data-component="Avatar"]) {
+        & > [aria-hidden="true"]:has([data-component="Avatar"]) {
           display: none;
         }
       }
@@ -416,7 +416,7 @@
       --quoridor-gap: calc(var(--ui-space-1) / 2);
       grid-auto-rows: minmax(auto, 1fr);
       padding-inline: calc((100% - var(--grid-width)) / 2);
-      & > :has(> [data-preview-edge-right="true"]) {
+      & > span:has(> [data-preview-edge-right="true"]) {
         min-height: var(--ui-space-8);
       }
     }
