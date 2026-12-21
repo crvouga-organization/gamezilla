@@ -232,6 +232,17 @@
     align-self: stretch;
   }
 }
+@container arena-room (min-width: 24rem) and (min-height: 58rem) and (
+  max-aspect-ratio: 0.85
+) {
+  [data-side-by-side="wide"] .whole {
+    max-inline-size: min(
+      100%,
+      48rem,
+      var(--whole-board-fit, calc((100cqb - 12rem) / 2))
+    );
+  }
+}
 @media (min-width: 1024px) {
   :global([data-place="private-setup"]) .whole {
     --whole-board-room: 26rem;
