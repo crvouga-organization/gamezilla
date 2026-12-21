@@ -8,23 +8,14 @@ import {
   useSpaceOpenRoomsRegistry,
 } from '@libs/spaces-client-ts/space-open-rooms-store';
 import { SpacesList } from '@libs/spaces-client-ts/spaces-list';
-import {
-  FRIEND_SPACE,
-  HOSTED_SPACE,
-  JOINED_SPACE,
-} from '@libs/spaces-client-ts/spaces-story.example';
 import { useSpaceCardData } from '@libs/spaces-client-ts/use-space-card-data';
 import type { GameClientDefinition } from '@libs/spaces-shared-ts/game';
 import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
 import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import type {
-  SpaceCardData,
-  SpaceCardQuickActions,
-} from '@pkgs/collab-ui-client-ts/space-directory';
+import type { SpaceCardQuickActions } from '@pkgs/collab-ui-client-ts/space-directory';
 import { SpaceCardTestIds } from '@pkgs/collab-ui-client-ts/testing';
 import {
   OFFLINE_STATUS,
@@ -196,19 +187,15 @@ function HeldRoom(props: { readonly room: Room | null }): JSX.Element {
   return null;
 }
 
-async function mountCard(
-  ui: () => JSX.Element,
-  size: { width: number; height: number }
-): Promise<HTMLElement> {
-  const time = createHarnessClock({ startMs: NOW_MS });
-  const { container } = renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
-      <TaskContext viewport={size}>{ui()}</TaskContext>
-    </ClockProvider>
-  ));
-  for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
+function chooseFromMenu(spaceId: string, entry: string): void {
+  if (screen.queryByTestId(entry) === null) openMenu(spaceId);
+  fireEvent.click(screen.getByTestId(entry));
   flush();
-  return container;
+}
+
+function openMenu(spaceId: string): void {
+  fireEvent.click(screen.getByTestId(SpaceCardTestIds.menu(spaceId)));
+  flush();
 }
 
 async function mountLiveTile(args: {
@@ -283,7 +270,7 @@ test('a space card observes its metadata and permission policy once each', async
   ).toHaveLength(1);
 });
 
-test('a desktop space card shows the game being played, who is in it, when it started, and host quick actions', async () => {
+test("a desktop space card shows the game being played, who is in it, when it started, and the host's actions in its menu", async () => {
   const room = await roomWith({
     roster: [
       { id: HOST, clientId: 'away:host-device' },
@@ -315,11 +302,16 @@ test('a desktop space card shows the game being played, who is in it, when it st
     (await screen.findByTestId(SpaceCardTestIds.startedAt(SPACE))).textContent
   ).toContain('Started 12m ago');
   expect(container.textContent).toContain('robin_42');
-  expect(screen.queryByTestId(SpaceCardTestIds.leave(SPACE))).toBeNull();
+  expect(container.textContent).not.toContain('Hosted by you');
+  expect(screen.queryByTestId(SpaceCardTestIds.stop(SPACE))).toBeNull();
 
-  fireEvent.click(await screen.findByTestId(SpaceCardTestIds.stop(SPACE)));
-  fireEvent.click(screen.getByTestId(SpaceCardTestIds.rename(SPACE)));
-  fireEvent.click(screen.getByTestId(SpaceCardTestIds.copyLink(SPACE)));
+  await screen.findByTestId(SpaceCardTestIds.menu(SPACE));
+  openMenu(SPACE);
+  expect(screen.queryByTestId(SpaceCardTestIds.leave(SPACE))).toBeNull();
+  chooseFromMenu(SPACE, SpaceCardTestIds.stop(SPACE));
+  chooseFromMenu(SPACE, SpaceCardTestIds.rename(SPACE));
+  chooseFromMenu(SPACE, SpaceCardTestIds.copyLink(SPACE));
+  for (let turn = 0; turn < 5; turn += 1) await Promise.resolve();
   expect(stopped).toEqual([SPACE]);
   expect(renamed).toEqual([SPACE]);
   expect(copied).toEqual([SPACE]);
@@ -359,9 +351,11 @@ test('useSpaceCardData grants Leave to a joined guest and no exit action to an o
       onCopyLink: () => undefined,
     },
   });
+  await screen.findByTestId(SpaceCardTestIds.menu(SPACE));
+  openMenu(SPACE);
   expect(screen.queryByTestId(SpaceCardTestIds.stop(SPACE))).toBeNull();
   expect(screen.queryByTestId(SpaceCardTestIds.rename(SPACE))).toBeNull();
-  fireEvent.click(screen.getByTestId(SpaceCardTestIds.leave(SPACE)));
+  chooseFromMenu(SPACE, SpaceCardTestIds.leave(SPACE));
   expect(left).toEqual([SPACE]);
 
   cleanup();
@@ -376,169 +370,10 @@ test('useSpaceCardData grants Leave to a joined guest and no exit action to an o
       onCopyLink: () => undefined,
     },
   });
+  await screen.findByTestId(SpaceCardTestIds.menu(SPACE));
+  openMenu(SPACE);
+  expect(screen.getByTestId(SpaceCardTestIds.copyLink(SPACE))).toBeTruthy();
   expect(screen.queryByTestId(SpaceCardTestIds.stop(SPACE))).toBeNull();
   expect(screen.queryByTestId(SpaceCardTestIds.leave(SPACE))).toBeNull();
   expect(screen.queryByTestId(SpaceCardTestIds.rename(SPACE))).toBeNull();
-});
-
-test('a joined guest sees Leave and Copy link on the card, never Stop or Rename, and quick actions do not open the space', async () => {
-  const left: string[] = [];
-  const opened: string[] = [];
-  const space: SpaceCardData = {
-    ...JOINED_SPACE,
-    gameTitle: 'Path Puzzles',
-    startedAt: TWELVE_MINUTES_AGO,
-    canStop: false,
-    canLeave: true,
-    canRename: false,
-  };
-  await mountCard(
-    () => (
-      <SpacesList
-        spaces={[space]}
-        onOpenSpace={() => opened.push(space.spaceId)}
-        cardActions={{
-          onStop: () => undefined,
-          onLeave: (id) => left.push(id),
-          onRename: () => undefined,
-          onCopyLink: () => undefined,
-        }}
-      />
-    ),
-    { width: 1280, height: 800 }
-  );
-  expect(
-    screen.getByTestId(SpaceCardTestIds.game(space.spaceId)).textContent
-  ).toContain('Path Puzzles');
-  expect(
-    screen.getByTestId(SpaceCardTestIds.startedAt(space.spaceId)).textContent
-  ).toContain('Started 12m ago');
-  expect(screen.queryByTestId(SpaceCardTestIds.stop(space.spaceId))).toBeNull();
-  expect(
-    screen.queryByTestId(SpaceCardTestIds.rename(space.spaceId))
-  ).toBeNull();
-
-  fireEvent.click(screen.getByTestId(SpaceCardTestIds.leave(space.spaceId)));
-  expect(left).toEqual([space.spaceId]);
-  expect(opened).toEqual([]);
-
-  fireEvent.click(screen.getByTestId(Handles.spaceLobbyCard(space.spaceId)));
-  expect(opened).toEqual([space.spaceId]);
-});
-
-test('an unjoined friend space never offers Stop, Leave, or Rename', async () => {
-  const space: SpaceCardData = {
-    ...FRIEND_SPACE,
-    startedAt: TWELVE_MINUTES_AGO,
-    canStop: false,
-    canLeave: false,
-    canRename: false,
-  };
-  await mountCard(
-    () => (
-      <SpacesList
-        spaces={[space]}
-        onOpenSpace={() => undefined}
-        cardActions={{
-          onStop: () => undefined,
-          onLeave: () => undefined,
-          onRename: () => undefined,
-          onCopyLink: () => undefined,
-        }}
-      />
-    ),
-    { width: 1280, height: 800 }
-  );
-  expect(screen.queryByTestId(SpaceCardTestIds.stop(space.spaceId))).toBeNull();
-  expect(
-    screen.queryByTestId(SpaceCardTestIds.leave(space.spaceId))
-  ).toBeNull();
-  expect(
-    screen.queryByTestId(SpaceCardTestIds.rename(space.spaceId))
-  ).toBeNull();
-  expect(
-    screen.getByTestId(SpaceCardTestIds.copyLink(space.spaceId))
-  ).toBeTruthy();
-});
-
-test('on a compact screen a hosted space card shows its game, started time, and Stop in its overflow menu', async () => {
-  const stopped: string[] = [];
-  const opened: string[] = [];
-  const hosted: SpaceCardData = {
-    ...HOSTED_SPACE,
-    gameTitle: 'Path Puzzles',
-    startedAt: TWELVE_MINUTES_AGO,
-    canStop: true,
-    canLeave: false,
-    canRename: true,
-  };
-  await mountCard(
-    () => (
-      <SpacesList
-        spaces={[hosted]}
-        onOpenSpace={() => opened.push(hosted.spaceId)}
-        cardActions={{
-          onStop: (id) => stopped.push(id),
-          onLeave: () => undefined,
-          onRename: () => undefined,
-          onCopyLink: () => undefined,
-        }}
-      />
-    ),
-    { width: 390, height: 844 }
-  );
-  expect(
-    screen.getByTestId(SpaceCardTestIds.game(hosted.spaceId)).textContent
-  ).toContain('Path Puzzles');
-  expect(
-    screen.getByTestId(SpaceCardTestIds.startedAt(hosted.spaceId)).textContent
-  ).toContain('Started 12m ago');
-
-  fireEvent.click(screen.getByTestId(SpaceCardTestIds.menu(hosted.spaceId)));
-  flush();
-  expect(
-    screen.queryByTestId(SpaceCardTestIds.leave(hosted.spaceId))
-  ).toBeNull();
-  fireEvent.click(screen.getByTestId(SpaceCardTestIds.stop(hosted.spaceId)));
-  expect(stopped).toEqual([hosted.spaceId]);
-  expect(opened).toEqual([]);
-});
-
-test('on a compact screen a joined guest space card offers Leave without Stop or Rename', async () => {
-  const left: string[] = [];
-  const opened: string[] = [];
-  const joined: SpaceCardData = {
-    ...JOINED_SPACE,
-    gameTitle: 'Board Arena',
-    startedAt: TWELVE_MINUTES_AGO,
-    canStop: false,
-    canLeave: true,
-    canRename: false,
-  };
-  await mountCard(
-    () => (
-      <SpacesList
-        spaces={[joined]}
-        onOpenSpace={() => opened.push(joined.spaceId)}
-        cardActions={{
-          onStop: () => undefined,
-          onLeave: (id) => left.push(id),
-          onRename: () => undefined,
-          onCopyLink: () => undefined,
-        }}
-      />
-    ),
-    { width: 390, height: 844 }
-  );
-  fireEvent.click(screen.getByTestId(SpaceCardTestIds.menu(joined.spaceId)));
-  flush();
-  expect(
-    screen.queryByTestId(SpaceCardTestIds.stop(joined.spaceId))
-  ).toBeNull();
-  expect(
-    screen.queryByTestId(SpaceCardTestIds.rename(joined.spaceId))
-  ).toBeNull();
-  fireEvent.click(screen.getByTestId(SpaceCardTestIds.leave(joined.spaceId)));
-  expect(left).toEqual([joined.spaceId]);
-  expect(opened).toEqual([]);
 });

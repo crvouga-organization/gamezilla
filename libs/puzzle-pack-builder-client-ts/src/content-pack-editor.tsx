@@ -20,6 +20,8 @@ type PackEditorProps = {
   writer: ReturnType<typeof useContentDraftSave>;
   disabled: boolean;
   tools: ReturnType<typeof useContentPackEdit>;
+  onChooseCopy: (() => void) | undefined;
+  onReturnToLibrary: () => void;
   /** Asks to take a puzzle out; the builder's shell confirms first. */
   onRemove: (puzzleId: string) => void;
 };
@@ -33,15 +35,10 @@ function previewRenderer(
     : (definition: string) => <Preview definition={definition} />;
 }
 
-export function ContentPackEditor(props: PackEditorProps): JSX.Element {
-  const { t } = useLingui();
+function usePackContents(writer: PackEditorProps['writer']) {
   const game = useContentGame();
   const data = useContentLibraryState();
-  const text = useContentText();
-  const tools = untrack(() => props.tools);
-  const pack = createMemo(() =>
-    decodePackDefinition(props.writer.body().definition)
-  );
+  const pack = createMemo(() => decodePackDefinition(writer.body().definition));
   const available = createMemo(() =>
     discoverContent(data.content(), game.id).filter(
       (entry) =>
@@ -53,10 +50,24 @@ export function ContentPackEditor(props: PackEditorProps): JSX.Element {
   const ids = createMemo(
     () => pack()?.items.map((item) => item.puzzleId) ?? []
   );
+  return { readable: () => pack() !== null, available, ids };
+}
+
+export function ContentPackEditor(props: PackEditorProps): JSX.Element {
+  const { t } = useLingui();
+  const game = useContentGame();
+  const data = useContentLibraryState();
+  const text = useContentText();
+  const tools = untrack(() => props.tools);
+  const { readable, available, ids } = usePackContents(
+    untrack(() => props.writer)
+  );
   const busy = (): boolean => props.disabled || tools.change.loading();
   return (
     <ContentPackEditorView
-      readable={pack() !== null}
+      readable={readable()}
+      onChooseCopy={props.onChooseCopy}
+      onReturnToLibrary={props.onReturnToLibrary}
       count={ids().length}
       order={
         <ContentPackItems
@@ -87,7 +98,13 @@ export function ContentPackEditor(props: PackEditorProps): JSX.Element {
           label={t`Load more published puzzles`}
         />
       }
-      create={<CreateInPack tools={tools} disabled={busy()} />}
+      create={
+        <CreateInPack
+          tools={tools}
+          disabled={busy()}
+          first={ids().length === 0}
+        />
+      }
     />
   );
 }
@@ -95,6 +112,7 @@ export function ContentPackEditor(props: PackEditorProps): JSX.Element {
 function CreateInPack(props: {
   tools: ReturnType<typeof useContentPackEdit>;
   disabled: boolean;
+  first: boolean;
 }): JSX.Element {
   const { t } = useLingui();
   const game = useContentGame();
@@ -103,7 +121,7 @@ function CreateInPack(props: {
       <Section purpose="actions">
         <Action
           scope="step"
-          purpose="alternative"
+          purpose={props.first ? 'primary' : 'alternative'}
           operation={props.tools.create}
           task="create"
           dataSet={{ testid: 'content-create-in-pack' }}

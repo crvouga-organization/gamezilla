@@ -1,0 +1,4 @@
+{
+  "summary": "A phone game bar with more commands than fit scrolled sideways with no scrollbar, so the last ones, Resign among them, could not be found. Commands that do not fit now go behind a More button.",
+  "regressionTest": "pkgs/game-ui-client-ts/tests/command-row-overflow.test.tsx"
+}

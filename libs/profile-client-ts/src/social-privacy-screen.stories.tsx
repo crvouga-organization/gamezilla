@@ -26,7 +26,8 @@ export const Default: Story = {};
 /**
  * Everything locked down: a private account hidden from search and
  * suggestions, every section visible only to its owner, location hidden,
- * and nobody may send requests or invites.
+ * and nobody may send requests or invites. The private account says how it
+ * narrows "Everyone".
  */
 export const LockedDown: Story = {
   args: {
@@ -63,6 +64,21 @@ export const FriendsOnly: Story = {
   },
 };
 
+/**
+ * A private account with every part left at Everyone: the group says those
+ * parts are shown to friends only.
+ */
+export const PrivateAccount: Story = {
+  args: { settings: { ...DEFAULT_SOCIAL_PRIVACY, accountPrivate: true } },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByText(
+        /anything set to Everyone is shown to your friends only/
+      )
+    ).toBeVisible();
+  },
+};
+
 /** A change saves at once and a toast confirms it. */
 export const Saved: Story = {
   play: async ({ args, canvasElement }) => {
@@ -79,7 +95,7 @@ export const Saved: Story = {
   },
 };
 
-/** A change the server did not take is told in an error toast. */
+/** A change the server did not take is told in an error toast that offers Try again. */
 export const SaveFailed: Story = {
   args: { onPatch: fn(() => Promise.reject(new Error('offline'))) },
   play: async ({ canvasElement }) => {

@@ -52,6 +52,7 @@ function LineBoard(
       hand={null}
       committed={[]}
       commitment={null}
+      replay
     />
   );
 }

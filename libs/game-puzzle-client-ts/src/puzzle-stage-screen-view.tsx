@@ -5,6 +5,7 @@ import { PuzzleBoardFrame } from './puzzle-board-frame';
 import { PuzzleLineMoves } from './puzzle-play-line-view';
 import {
   PuzzleResultInfo,
+  PuzzleResultStanding,
   PuzzleResultSummary,
 } from './puzzle-play-result-view';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
@@ -30,6 +31,11 @@ export function PuzzleStageScreenView(
       <PuzzleBoardFrame
         screenId="puzzle-stage"
         view={props}
+        standing={
+          <Show when={puzzleShowsResult(props)}>
+            <PuzzleResultStanding attempt={props} />
+          </Show>
+        }
         lead={<PuzzleAllowance label={props.allowanceLabel} />}
         positionNotice={<EarlierPosition attempt={props} />}
         info={

@@ -14,6 +14,19 @@ export function riderList(sides: readonly GameSide[]): string {
   return t`${first} and ${second}`;
 }
 
+export function ownCrashText(crash: LightCyclesCrash): string {
+  switch (crash.cause) {
+    case 'wall':
+      return t`You hit a wall.`;
+    case 'trail':
+      return t`You hit a trail.`;
+    case 'contested':
+      return t`You tried to enter the same cell as another rider.`;
+    case 'retired':
+      return t`You retired.`;
+  }
+}
+
 export function crashText(crash: LightCyclesCrash): string {
   const name = riderName(crash.seat);
   switch (crash.cause) {

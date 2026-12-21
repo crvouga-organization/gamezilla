@@ -127,7 +127,7 @@ export function MutationModalStateExample(props: {
     props.onOperation(attempt);
     const shouldFail = props.outcome === 'retry' && attempt === 1;
     await delay(900);
-    if (shouldFail) throw new Error('Connection interrupted. Try again.');
+    if (shouldFail) throw new Error('503 upstream unavailable');
   };
   return (
     <ExampleRoot bounded>

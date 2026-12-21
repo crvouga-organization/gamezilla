@@ -37,13 +37,22 @@ export const Refreshing: Story = { args: { loading: true } };
 /** The first read failed: the retry reads again. */
 export const Failed: Story = { args: { events: undefined, failed: true } };
 
-/** A later read failed: the last events read stay under the retry. */
+/**
+ * A later read failed: the last events read stay, under a notice that the
+ * timeline may be out of date.
+ */
 export const FailedKeepsRows: Story = { args: { failed: true } };
 
 /** A Synthetic User that has recorded nothing yet. */
 export const Empty: Story = { args: { events: [] } };
 
-/** An event opened: its correlation and context, read-only. */
+/** The read returned as many events as it may: the count says older ones exist. */
+export const OlderEventsNotShown: Story = { args: { capped: true } };
+
+/**
+ * An event opened: when it was recorded, the worker, version and
+ * correlation it belongs to, and what it recorded, read-only.
+ */
 export const EventOpened: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -61,7 +70,8 @@ export const Denied: Story = {
     events: undefined,
     denial: {
       subject: 'permission',
-      title: 'Not available',
+      title: 'This page is for our team',
+      body: 'Everything else in the app is still open to you.',
       dataSet: {
         testid: 'synthetic-population-inspect-denied',
         reason: 'not_granted',

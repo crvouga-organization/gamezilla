@@ -304,6 +304,7 @@
 }
 
 .board {
+  position: relative;
   container-type: inline-size;
 }
 .cell {

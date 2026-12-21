@@ -6,6 +6,7 @@ import {
   resolveSignInReturnHref,
   SignInPendingStore,
 } from '@libs/auth-shared-ts/sign-in-pending-parse';
+import { AuthFlowError } from '@pkgs/auth-root-client-ts/auth-flow-error';
 import type { AuthSessionState } from '@pkgs/auth-root-shared-ts/auth-session-state';
 import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
 import { useSecureStorageStore } from '@pkgs/secure-storage-root-client-ts/solid';
@@ -57,7 +58,7 @@ function useResumePendingEffect(args: {
         if (!args.awaitingCallback()) return;
         void new SignInPendingStore(args.store).clear();
         args.setAwaitingCallback(false);
-        args.setError(new Error('Sign-in timed out. Please try again.'));
+        args.setError(new AuthFlowError('expired'));
         args.setPhase('error');
       }, RESUME_PENDING_TIMEOUT_MS);
       return () => timers.clearTimeout(timer);

@@ -332,3 +332,49 @@ export const FRAME_OVER: Partial<GameSessionScreenViewProps> = {
     standings: STANDINGS,
   },
 };
+
+export const FRAME_SCORES: Partial<GameSessionScreenViewProps> = {
+  table: {
+    shape: 'strip',
+    near: playSeat(AVERY, {
+      deciding: true,
+      stat: { label: 'Points', value: '7' },
+    }),
+    others: [playSeat(JORDAN, { stat: { label: 'Points', value: '12' } })],
+  },
+};
+
+export const FRAME_WORDY_MOVES: Partial<GameSessionScreenViewProps> = {
+  record: {
+    ...record([
+      'E5 miss',
+      'G10 hit',
+      'A1 miss',
+      'G9 hit',
+      'B7 miss',
+      'G8 sunk',
+    ]),
+    moveHeading: 'Shot',
+  },
+};
+
+export const FRAME_TIMED_LONG_NAMES: Partial<GameSessionScreenViewProps> = {
+  status: status({ minutes: 10, increment: 0 }),
+  table: {
+    shape: 'strip',
+    near: playSeat(
+      seat('white', person('avery'), 'avery', { value: '10:00', active: true }),
+      { deciding: true }
+    ),
+    others: [
+      playSeat(
+        seat(
+          'black',
+          person('jordan'),
+          'jordan_plays_every_single_evening_online',
+          { value: '10:00', active: false }
+        )
+      ),
+    ],
+  },
+};

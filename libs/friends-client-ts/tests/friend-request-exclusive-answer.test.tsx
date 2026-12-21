@@ -105,11 +105,9 @@ for (const kind of ['pills', 'modal'] as const) {
       expect(calls).toEqual([first.toLowerCase()]);
       pending.reject(new Error('Connection unavailable'));
       await waitFor(() => expect(other.hasAttribute('disabled')).toBe(false));
-      const told =
-        kind === 'modal' && first === 'Accept'
-          ? 'Connection unavailable'
-          : `Couldn't ${first.toLowerCase()}`;
-      expect((await screen.findByTestId('toast')).textContent).toContain(told);
+      const told = (await screen.findByTestId('toast')).textContent;
+      expect(told).toContain(`Couldn't ${first.toLowerCase()}`);
+      expect(told).not.toContain('Connection unavailable');
       fireEvent.click(other);
       expect(calls).toEqual([first.toLowerCase(), opposite.toLowerCase()]);
     });

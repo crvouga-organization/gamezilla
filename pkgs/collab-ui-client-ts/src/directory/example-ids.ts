@@ -1,1 +1,1 @@
-export { SpaceCardTestIds } from './space-card-actions';
+export { SpaceCardTestIds } from './space-card-types';

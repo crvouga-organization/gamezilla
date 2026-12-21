@@ -176,6 +176,13 @@ export const STANDINGS: readonly [
     'content-open-waiting',
     'Finish Count to nine',
   ],
+  [{ kind: 'empty' }, 'Add a puzzle to this pack first', null, null],
+  [
+    { kind: 'unreadable' },
+    'Nothing to publish until the pack opens',
+    null,
+    null,
+  ],
   [{ kind: 'fix' }, 'Fix the board, then playtest', null, null],
   [
     { kind: 'playtest' },

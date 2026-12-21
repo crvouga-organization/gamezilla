@@ -102,7 +102,14 @@ for (const sample of [
       await expect(
         panel.getByRole('button', { name, exact: true })
       ).toBeVisible();
-    expect(await containedItems(panel, 'button')).toEqual([]);
+    const surface = sample.story.includes('quoridor')
+      ? panel
+      : page.locator('[data-word-tile-workspace]');
+    const commands = sample.story.includes('quoridor')
+      ? 'button'
+      : '[data-panel-id="word-moves"] button';
+    await expect(surface).toHaveCount(1);
+    expect(await containedItems(surface, commands)).toEqual([]);
   });
 }
 

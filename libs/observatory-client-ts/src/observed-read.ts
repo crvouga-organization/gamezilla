@@ -7,6 +7,7 @@ export type ObservedRead<T> = {
   readonly value: T | undefined;
   readonly loading: boolean;
   readonly failed: boolean;
+  readonly asOfMs?: number;
 };
 
 function isWorking(sync: SyncState): boolean {
@@ -38,6 +39,7 @@ export function observedRead<T>(state: QueryState<T>): ObservedRead<T> {
         value: state.value,
         loading: state.sync.kind === 'refreshing',
         failed: lastReadFailed(state.sync),
+        asOfMs: state.freshness.validatedAtMs,
       };
   }
 }

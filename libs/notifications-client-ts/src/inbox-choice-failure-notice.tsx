@@ -11,7 +11,8 @@ export function useInboxChoiceFailureText(): (
 ) => string {
   const { t } = useLingui();
   return (failure) => {
-    if (failure === 'connection-missing') return t`The connection is missing.`;
+    if (failure === 'connection-missing')
+      return t`That change needs a connection. Try again when you're back online.`;
     if (failure === 'refused')
       return t`That change wasn't made. The item may no longer be in your inbox.`;
     return t`That change wasn't made. Try again in a moment.`;

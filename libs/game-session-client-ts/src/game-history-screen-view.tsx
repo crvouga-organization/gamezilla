@@ -7,15 +7,10 @@ import {
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section, Topics } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import {
-  Empty,
-  Loading,
-  Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Empty, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
   Status,
   useEventTime,
@@ -41,6 +36,7 @@ import {
 import { type GameType, useGameType } from './history-game-type';
 import { Performance, type PerformanceView } from './history-performance';
 import { type RatingSample, ratingText, validDelta } from './history-ratings';
+import { HistorySearch, SearchTipsAction } from './history-search-field';
 import { useHistorySearch } from './use-history-search';
 
 export type GameHistoryPlayer = {
@@ -159,7 +155,7 @@ export function createHistoryControls(): HistoryControls {
 
 type HistoryFilter = 'all' | 'won' | 'lost' | 'draw' | 'team';
 
-const SEPARATOR = ' ·\u00a0';
+const SEPARATOR = '\u00a0· ';
 
 const FILTER_FROM = 6;
 
@@ -295,9 +291,11 @@ function ResultFilter(props: {
 
 function NoHistory(props: {
   readonly onPlay: GameHistoryScreenViewProps['onPlay'];
+  readonly pending: boolean;
 }): JSX.Element {
   return (
     <Empty
+      read={{ pending: props.pending }}
       scope="section"
       subject="history"
       title={<Trans>No finished games yet</Trans>}
@@ -343,19 +341,20 @@ function HistoryRecords(props: {
         </Collection>
       }
     >
-      <Match when={props.history.records.length === 0 && props.history.loading}>
-        <Loading scope="section" dataSet={{ testid: 'game-history-loading' }} />
-      </Match>
       <Match
         when={
           props.history.records.length === 0 &&
+          !props.history.loading &&
           props.history.bookmarks?.active()
         }
       >
         <NoSavedGames />
       </Match>
       <Match when={props.history.records.length === 0}>
-        <NoHistory onPlay={props.history.onPlay} />
+        <NoHistory
+          onPlay={props.history.onPlay}
+          pending={props.history.loading}
+        />
       </Match>
       <Match when={props.shown.length === 0 && props.searching}>
         <Empty
@@ -375,79 +374,6 @@ function HistoryRecords(props: {
         />
       </Match>
     </Switch>
-  );
-}
-
-function HistorySearch(props: {
-  history: GameHistoryScreenViewProps;
-}): JSX.Element {
-  const [help, setHelp] = createSignal(false);
-  return (
-    <Show
-      when={props.history.records.length > 0 || props.history.controls.query}
-    >
-      <Field
-        meaning="search"
-        name="game-history-search"
-        accessibleName={t`Search game history`}
-        placeholder={
-          props.history.records.some((row) => row.clock)
-            ? t`Player, moves, clock or ending`
-            : t`Player, move sequence or ending`
-        }
-        value={props.history.controls.query}
-        onEdit={props.history.controls.onQuery}
-        dataSet={{ testid: 'game-history-search', sensitive: 'true' }}
-      />
-      <Action
-        scope="item"
-        purpose="support"
-        label={help() ? t`Hide search tips` : t`Search tips`}
-        run={() => setHelp((shown) => !shown)}
-        dataSet={{ testid: 'history-search-tips' }}
-      />
-      <Show when={help()}>
-        <HistorySearchTips records={props.history.records} />
-      </Show>
-    </Show>
-  );
-}
-
-function HistorySearchTips(props: { records: readonly GameHistoryRow[] }) {
-  return (
-    <Narrative purpose="metadata" update="event">
-      <Trans>Use @ before a name to search players only.</Trans>{' '}
-      <Show when={props.records.some((row) => row.endedAt)}>
-        <Trans>
-          Start with a local date (YYYY-MM-DD), month (YYYY-MM) or range
-          (2026-01..2026-03).
-        </Trans>{' '}
-      </Show>
-      <Show
-        when={props.records.some(
-          (row) =>
-            row.outcome !== null && row.players.some((player) => player.rating)
-        )}
-      >
-        <Trans>
-          Find opponents rated 1600 or higher with 1600+, or 1600 or lower with
-          1600-. Use 1400..1600 for a range. Add a move sequence or @name after
-          the rating to narrow your search.
-        </Trans>{' '}
-      </Show>
-      <Show when={props.records.some((row) => row.notation?.length)}>
-        <Trans>
-          Enter consecutive moves to open the replay at the last matching move.
-        </Trans>{' '}
-        <Show when={props.records.some((row) => row.numbered)}>
-          <Trans>
-            Include move numbers to match a specific turn, as in 1. e4 e5 2.Nf3
-            or 1... e5. Paste an annotated line to search the main moves only.
-            Comments, symbols and side lines are ignored.
-          </Trans>
-        </Show>
-      </Show>
-    </Narrative>
   );
 }
 
@@ -492,9 +418,7 @@ export function GameHistoryScreenView(
           description={
             props.bookmarks?.active() ? (
               <Trans>Games bookmarked on this device.</Trans>
-            ) : (
-              <Trans>Finished games by latest activity.</Trans>
-            )
+            ) : undefined
           }
           dataSet={{ component: 'GameHistoryScreen' }}
         >
@@ -544,48 +468,78 @@ function HistoryBrowser(props: {
   const records = (rows: readonly GameHistoryRow[]) => (
     <HistoryRecords history={props.history} shown={rows} searching />
   );
+  const [tips, setTips] = createSignal(false);
   return (
     <>
-      <HistorySearch history={props.history} />
-      {type.control()}
-      <OlderGames
-        loading={props.history.loading}
-        onLoadMore={props.history.onLoadMore}
-      />
+      <HistorySearch history={props.history} tips={tips()} />
       <Performance
         history={props.history}
         rows={matches()}
         records={records}
+        help={
+          <SearchTipsAction
+            history={props.history}
+            shown={tips()}
+            toggle={() => setTips((shown) => !shown)}
+          />
+        }
         explore={
           <ExplorerAction
             controls={props.history.controls}
             matches={matches()}
           />
         }
-      >
-        <Show
-          when={props.history.controls.line}
-          fallback={
-            <HistoryResults
-              history={props.history}
-              matches={matches()}
-              totals={totals()}
-              searching={searching()}
+        filters={
+          <>
+            {type.control()}
+            <OlderGames
+              loading={props.history.loading}
+              onLoadMore={props.history.onLoadMore}
             />
-          }
-        >
-          {(current) => (
-            <HistoryExplorer
-              line={current()}
-              change={props.history.controls.onLine}
-              records={matches()}
-            >
-              {records}
-            </HistoryExplorer>
-          )}
-        </Show>
+          </>
+        }
+      >
+        <HistoryGames
+          history={props.history}
+          matches={matches()}
+          totals={totals()}
+          searching={searching()}
+          records={records}
+        />
       </Performance>
     </>
+  );
+}
+
+function HistoryGames(props: {
+  history: GameHistoryScreenViewProps;
+  matches: readonly GameHistoryRow[];
+  totals: GameHistoryScreenViewProps['statistics'];
+  searching: boolean;
+  records: (rows: readonly GameHistoryRow[]) => JSX.Element;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.history.controls.line}
+      fallback={
+        <HistoryResults
+          history={props.history}
+          matches={props.matches}
+          totals={props.totals}
+          searching={props.searching}
+        />
+      }
+    >
+      {(current) => (
+        <HistoryExplorer
+          line={current()}
+          change={props.history.controls.onLine}
+          records={props.matches}
+        >
+          {props.records}
+        </HistoryExplorer>
+      )}
+    </Show>
   );
 }
 

@@ -139,6 +139,10 @@
   white-space: nowrap;
 }
 @container card-table not (min-width: 26rem) {
+  .seat[data-position="bottom"] > .gain {
+    left: var(--ui-space-3);
+    translate: none;
+  }
   span[data-won="true"]:has(> .won) {
     margin-block-end: calc(
       1.4 *

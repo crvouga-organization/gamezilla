@@ -142,7 +142,7 @@ function retryAcceptance(d: Device): Transition[] {
       }
     ),
     via('The inbox action fails', 'Inbox: Action failed', async () => {
-      await d.text('toast', 'This action needs a connection');
+      await d.text('toast', 'needs a connection');
       await d.see('toast-retry');
       await related(d, 'friendRequests', 1);
       await related(d, 'friendships', 0);

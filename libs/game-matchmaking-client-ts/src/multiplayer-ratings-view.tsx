@@ -15,9 +15,10 @@ import {
   type MultiplayerRatingView,
 } from './multiplayer-ratings';
 /**
- * The person's own multiplayer rating in every pool the game rates, inline
- * on the setup: one row per speed, or the game's one rating, each the
- * number over how many rated games stand behind it.
+ * The person's own rating for a game with no clock to choose, inline on
+ * the setup: the game's one rating, the number over how many rated games
+ * stand behind it. A game with clock choices says each speed's rating
+ * beside that speed instead.
  */
 export function MultiplayerRatingsView(props: {
   readonly ratings: readonly MultiplayerRatingView[];
@@ -30,11 +31,6 @@ export function MultiplayerRatingsView(props: {
         <Show when={props.modeName} fallback={<Trans>Your ratings</Trans>}>
           {(mode) => <Trans>Your ratings · {mode()}</Trans>}
         </Show>
-      }
-      note={
-        <Trans>
-          Every matched game is rated. A rating moves once when its game ends.
-        </Trans>
       }
     >
       <For each={props.ratings}>

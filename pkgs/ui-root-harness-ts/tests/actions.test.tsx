@@ -258,7 +258,7 @@ test('Google sign-in uses the vendor light button in light mode', () => {
   expect(button.querySelector('p')?.style.color).toBe('#1F1F1F');
 });
 
-test('a translated pending label reserves space outside the idle button text', () => {
+test('a pending label never sizes the button: it lies over the idle face only while busy', () => {
   const [busy, setBusy] = createSignal(false);
   renderUi(() => (
     <Button
@@ -273,11 +273,14 @@ test('a translated pending label reserves space outside the idle button text', (
   ));
   const button = screen.getByRole('button', { name: 'Start game' });
   expect(button.textContent).toBe('Start game');
-  expect(button.querySelector('[data-reserve="Working…"]')).toBeTruthy();
+  expect(button.querySelector('[data-reserve]')).toBeNull();
+  expect(button.querySelector('.busyFace')).toBeNull();
   setBusy(true);
   flush();
   expect(screen.getByRole('button', { name: 'Working…' })).toBe(button);
+  expect(button.querySelector('.busyFace')?.textContent).toBe('Working…');
   setBusy(false);
   flush();
   expect(button.textContent).toBe('Start game');
+  expect(button.querySelector('.busyFace')).toBeNull();
 });

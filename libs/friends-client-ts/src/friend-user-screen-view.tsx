@@ -23,6 +23,7 @@ import {
   FriendRequestFeedbackView,
   type FriendRequestOutcome,
 } from './friend-request-feedback-view';
+import { FriendUserBlockedNote } from './friend-user-blocked-note';
 import { FriendUserDangerModals } from './friend-user-danger-modals';
 import type { FriendUserPresence } from './friend-user-screen-content';
 import {
@@ -84,6 +85,29 @@ function useMenuActions(props: {
 
 function isBlocked(status: FriendshipStatus): boolean {
   return status === 'blocked_by_me' || status === 'blocked_by_them';
+}
+
+function useShownName(props: {
+  readonly relationship: FriendUserScreenViewProps;
+}): () => string {
+  const moderation = useModeration();
+  return () =>
+    friendUserBreadcrumbName(
+      moderation(),
+      props.relationship.profile,
+      props.relationship.profile.userId
+    );
+}
+
+function FriendUserBlockedState(props: {
+  readonly relationship: FriendUserScreenViewProps;
+  readonly name: string;
+}): JSX.Element {
+  return (
+    <Show when={props.relationship.status === 'blocked_by_me'}>
+      <FriendUserBlockedNote name={props.name} />
+    </Show>
+  );
 }
 
 function isSettled(status: FriendshipStatus): boolean {
@@ -213,6 +237,7 @@ function FriendUserShownView(props: {
     () => blockOpen() && props.relationship.confirming !== 'block'
   );
   const breadcrumbs = useFriendUserBreadcrumbs(props);
+  const name = useShownName(props);
   return (
     <Profile
       subject="member"
@@ -242,9 +267,11 @@ function FriendUserShownView(props: {
         />
         {props.relationship.tabsContent}
       </Show>
+      <FriendUserBlockedState relationship={props.relationship} name={name()} />
       {props.relationship.notice}
       <FriendUserDangerModals
         username={storedText(props.relationship.profile.username)}
+        name={name()}
         removeOpen={props.relationship.confirming === 'remove'}
         blockOpen={blockOpen()}
         reporting={reporting()}

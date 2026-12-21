@@ -190,6 +190,7 @@
 }
 
 .livePill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-sm);
@@ -271,9 +272,6 @@
 
 .livePill[data-placement="bar"] {
   min-height: var(--ui-control-size-sm);
-}
-.livePill[data-placement="bar"] .pillExpand {
-  display: none;
 }
 .livePill[data-placement="bar"] .pillTitle {
   min-width: var(--ui-space-2xl);

@@ -20,15 +20,25 @@ type Story = StoryObj<typeof meta>;
 /** The person's figures, then what they left unfinished and what they solved. */
 export const Populated: Story = {};
 
-/** Nothing played yet: the figures at zero and what will appear here. */
+/** Nothing played yet: what will appear here, and the way to the puzzles. */
 export const Empty: Story = { args: LIBRARY_STORY_EMPTY };
+
+/** The empty state's button opens Play puzzles. */
+export const PlayFromEmpty: Story = {
+  args: LIBRARY_STORY_EMPTY,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('content-history-play'));
+    await expect(args.onOpen).toHaveBeenCalledWith({ screen: 'packs' });
+  },
+};
 
 /** Earlier attempts wait on a further page: the figures say there are more. */
 export const MorePages: Story = {
   args: { more: { owned: false, attempts: true, published: false } },
 };
 
-/** Attempts are still arriving and none is here yet: a spinner, not the empty art. */
+/** Attempts are still arriving and none is here yet: one spinner, never figures at zero or the empty art. */
 export const Syncing: Story = {
   args: { ...LIBRARY_STORY_EMPTY, syncing: true },
 };

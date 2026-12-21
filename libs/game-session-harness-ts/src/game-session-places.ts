@@ -5,7 +5,6 @@ const SHEET_CLOSERS = [
   'game-session-resume',
   'game-session-back-to-live',
   'game-session-options-close',
-  'game-session-seat-close',
 ];
 
 export async function gameSessionScreen(

@@ -49,10 +49,13 @@ function SpaceMemberBadges(props: {
   readonly member: SpaceMemberRow;
   readonly onRemove?: ((person: SpacePerson) => void) | undefined;
 }): JSX.Element {
+  const { t } = useLingui();
   const removable = (): SpacePerson | null =>
     props.onRemove !== undefined && !props.member.isHost && !props.member.isYou
       ? props.member.person
       : null;
+  const named = (person: SpacePerson): string =>
+    person.name.trim() === '' ? t`Guest` : person.name;
   return (
     <Section purpose="attribute">
       <Show when={props.member.isHost}>
@@ -62,8 +65,10 @@ function SpaceMemberBadges(props: {
         {(person) => (
           <Action
             scope="item"
-            purpose="request-removal"
+            purpose="alternative"
             label={<Trans>Remove</Trans>}
+            name={t`Remove ${named(person)}`}
+            opens="dialog"
             run={() => props.onRemove?.(person)}
             dataSet={{ testid: Handles.spaceRemovePerson(person.id) }}
           />
@@ -115,6 +120,10 @@ function DeviceRoles(props: { readonly devices: MemberDevices }): JSX.Element {
   );
 }
 
+function tellsDevices(devices: MemberDevices): boolean {
+  return devices.count > 1 || devices.controller === 'absent';
+}
+
 function MemberPresence(props: {
   readonly member: SpaceMemberRow;
 }): JSX.Element {
@@ -142,7 +151,7 @@ function MemberPresence(props: {
             <Trans>Idle</Trans>
           </Phrase>
         </Show>
-        <Show when={!props.member.person?.bot}>
+        <Show when={!props.member.person?.bot && tellsDevices(devices)}>
           {' · '}
           <Show
             when={devices.here && devices.count === 1}
@@ -209,7 +218,7 @@ function RosterEmpty(props: {
       }
       body={
         canInvite() ? (
-          <Trans>Share the space link to invite people.</Trans>
+          <Trans>Send the space link to invite people.</Trans>
         ) : (
           <Trans>Waiting for the space to reconnect.</Trans>
         )
@@ -217,7 +226,7 @@ function RosterEmpty(props: {
       action={
         props.hasActions || props.onShare === undefined
           ? undefined
-          : { label: <Trans>Share</Trans>, onClick: props.onShare }
+          : { label: <Trans>Invite people</Trans>, onClick: props.onShare }
       }
     />
   );

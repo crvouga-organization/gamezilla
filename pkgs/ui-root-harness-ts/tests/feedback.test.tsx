@@ -334,7 +334,7 @@ describe('State blocks: mixed states', () => {
 });
 
 describe('State blocks: mutation error', () => {
-  test('MutationError keeps a wrapping message in its fixed band and the retry in the footer', () => {
+  test('MutationError lets a wrapping message grow its band and keeps the retry in the footer', () => {
     const message = wrappingErrorMessage();
     renderUi(() => (
       <MutationError
@@ -351,10 +351,11 @@ describe('State blocks: mutation error', () => {
           successTitle: 'Saved',
           successBody: 'Done',
           errorTitle: 'Could not save',
+          errorBody: message,
           dismissLabel: 'Done',
           retryLabel: 'Try again',
         }}
-        error={new Error(message)}
+        error={new Error('ECONNRESET')}
         onRetry={() => undefined}
         onClose={() => undefined}
       />
@@ -365,9 +366,11 @@ describe('State blocks: mutation error', () => {
     const alert = screen.getByRole('alert');
     expect(alert.contains(retry)).toBe(false);
     expect(alert.textContent).toContain(message.trim());
+    expect(alert.textContent).not.toContain('ECONNRESET');
     const area = mustParent(alert);
-    expect(area.style.height.endsWith('px')).toBe(true);
-    expect(area.classList.contains('overflow-hidden')).toBe(true);
+    expect(area.style.minHeight.endsWith('px')).toBe(true);
+    expect(area.style.height).toBe('');
+    expect(area.classList.contains('overflow-hidden')).toBe(false);
   });
 });
 

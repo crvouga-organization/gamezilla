@@ -25,6 +25,7 @@ type ToastRetry = {
 };
 
 type ToastOptions = {
+  readonly reason?: string | undefined;
   readonly retry?: ToastRetry | undefined;
   readonly cue?: UiCueChoice | undefined;
   readonly dataSet?: ComponentDataSet | undefined;
@@ -74,6 +75,13 @@ function ToastCard(props: {
     >
       <div class="box gap-2 items-start">
         <p class="text textCaption text-text">{props.toast.message}</p>
+        <Show when={props.toast.options.reason}>
+          {(reason) => (
+            <p class="text textCaption text-text" data-testid="toast-reason">
+              {reason()}
+            </p>
+          )}
+        </Show>
         <Show when={retry()}>
           {(action) => (
             <Button

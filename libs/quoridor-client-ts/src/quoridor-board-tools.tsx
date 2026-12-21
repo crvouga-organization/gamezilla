@@ -13,8 +13,12 @@ import { Action, Activate } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import { type QuoridorTool, quoridorBoundary } from './quoridor-board-cells';
+import type {
+  BoardViewProps,
+  createBoardSelection,
+} from './quoridor-selection';
 
 function taskFor(action: GameFrameAction): ActionTask {
   if (action.intent === 'pass') return 'skip';
@@ -113,6 +117,118 @@ export function QuoridorTargetPicker(props: {
         intent="finish-coordinates"
         name={t`Done`}
         run={props.onClose}
+      />
+    </QuoridorInteraction>
+  );
+}
+
+export type BoardControls = {
+  board: BoardViewProps;
+  selection: ReturnType<typeof createBoardSelection>;
+  setPrecise: (precise: boolean) => void;
+  continuation: Continuation;
+};
+
+export function playable(board: BoardViewProps): boolean {
+  return (
+    board.interactive &&
+    board.state.game().winner === null &&
+    !board.state.mustPass()
+  );
+}
+
+/**
+ * A turn is spent on the pawn or on a wall: the choice stays in sight under
+ * the board, and gives way to the pending wall's decision.
+ */
+export function TurnChoice(props: {
+  readonly game: BoardControls;
+}): JSX.Element {
+  const state = () => props.game.board.state;
+  const walls = (): number => {
+    const game = state().game();
+    return game.remaining[game.turn] ?? 0;
+  };
+  const choose = (tool: 'move' | 'h'): void => {
+    props.game.selection.cancel();
+    state().setTool(tool);
+    state().setRefusal('');
+  };
+  return (
+    <QuoridorInteraction task="turn">
+      <Show when={playable(props.game.board)}>
+        <Show
+          when={props.game.selection.selected() === null}
+          fallback={<WallDecision game={props.game} precise={false} />}
+        >
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={t`Move pawn`}
+            selected={state().tool() === 'move'}
+            dataSet={{ testid: `${props.game.board.testId}-turn-move` }}
+            run={() => choose('move')}
+          />
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={walls() > 0 ? t`Place wall` : t`No walls left`}
+            disabled={walls() === 0}
+            selected={state().tool() !== 'move'}
+            dataSet={{ testid: `${props.game.board.testId}-turn-wall` }}
+            run={() => {
+              if (state().tool() === 'move') choose('h');
+            }}
+          />
+        </Show>
+      </Show>
+    </QuoridorInteraction>
+  );
+}
+
+/** Nothing is spent until the previewed wall is placed; it can be turned or dropped first. */
+export function WallDecision(props: {
+  readonly game: BoardControls;
+  readonly precise: boolean;
+}): JSX.Element {
+  const testId = () => props.game.board.testId;
+  const refocus = (): void => {
+    if (props.precise) props.game.continuation.resume();
+  };
+  return (
+    <QuoridorInteraction
+      task="wall"
+      input={props.precise ? 'coordinate' : 'board'}
+    >
+      <Show when={!props.precise}>
+        <Action
+          scope="item"
+          purpose="support"
+          label={t`Rotate`}
+          name={t`Rotate wall`}
+          dataSet={{ testid: `${testId()}-wall-rotate` }}
+          run={props.game.selection.rotate}
+        />
+      </Show>
+      <Action
+        scope="item"
+        purpose="support"
+        label={t`Cancel`}
+        dataSet={{ testid: `${testId()}-wall-cancel` }}
+        run={() => {
+          props.game.selection.cancel();
+          refocus();
+        }}
+      />
+      <Action
+        scope="item"
+        label={t`Place wall`}
+        disabled={props.game.selection.selectedRefusal() !== null}
+        dataSet={{ testid: `${testId()}-wall-commit` }}
+        run={() => {
+          props.game.selection.commit();
+          refocus();
+        }}
       />
     </QuoridorInteraction>
   );

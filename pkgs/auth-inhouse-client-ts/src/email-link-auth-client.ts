@@ -1,4 +1,5 @@
 import { AUTH_CALLBACK_PARAM } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
+import { EmailLinkRefusedError } from '@pkgs/auth-root-client-ts/email-link-refused-error';
 import type { SignInOptions } from '@pkgs/auth-root-shared-ts/auth-client-port';
 import { apiUrl, postJson } from './auth-client-http';
 import type { SignInCtx } from './auth-client-oauth';
@@ -33,13 +34,22 @@ async function refusal(res: Response): Promise<Error> {
     return outcome.error;
   }
   if (res.status === HTTP_NOT_FOUND) {
-    return new Error(AUTH_EMAIL_LINK_UNAVAILABLE_ERROR);
+    return new EmailLinkRefusedError(
+      'unavailable',
+      AUTH_EMAIL_LINK_UNAVAILABLE_ERROR
+    );
   }
   if (res.status === HTTP_TOO_MANY_REQUESTS) {
-    return new Error(AUTH_EMAIL_LINK_THROTTLED_ERROR);
+    return new EmailLinkRefusedError(
+      'throttled',
+      AUTH_EMAIL_LINK_THROTTLED_ERROR
+    );
   }
   if (params.get('error') === 'invalid_email') {
-    return new Error(AUTH_EMAIL_LINK_INVALID_ADDRESS_ERROR);
+    return new EmailLinkRefusedError(
+      'invalid_address',
+      AUTH_EMAIL_LINK_INVALID_ADDRESS_ERROR
+    );
   }
   return new Error(AUTH_EMAIL_LINK_FAILED_ERROR);
 }

@@ -324,8 +324,12 @@ test('only a full column puts its words over the board', () => {
   fireEvent.pointerMove(view.getByRole('button', { name: 'Column 2' }));
   expect(prompt).toHaveAttribute('data-notice', 'false');
   fireEvent.pointerMove(view.getByRole('button', { name: 'Column 1' }));
-  expect(prompt).toHaveAttribute('data-notice', 'true');
-  expect(prompt.textContent).toBe('Column 1 is full');
+  expect(prompt).toHaveAttribute('data-notice', 'refused');
+  const refusal = view.getByTestId('bare-board-refusal');
+  expect(refusal.textContent).toBe('Column 1 is full');
+  expect(refusal).toHaveAttribute('role', 'status');
+  fireEvent.pointerMove(view.getByRole('button', { name: 'Column 2' }));
+  expect(view.queryByTestId('bare-board-refusal')).toBeNull();
   view.unmount();
 });
 

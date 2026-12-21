@@ -21,6 +21,7 @@ import {
   quoridorHillGameClient,
 } from './quoridor-game-client';
 import { quoridorJourney } from './quoridor-journey.example';
+import { playQuoridorWallChoice } from './quoridor-wall-preview.example';
 
 function four(actions: string, size: 5 | 7 | 9 = 9, walls = 5): string {
   return encodeQuoridor(
@@ -70,6 +71,19 @@ const renderFourJourney: NonNullable<Story['render']> = quoridorJourney({
 /** Standard 4-Player Quoridor opening: four pawns on edge midpoints, five walls each. */
 export const Opening: Story = {
   render: renderFourJourney,
+};
+
+const renderFourWallJourney: NonNullable<Story['render']> = quoridorJourney({
+  presentation: quoridorFourGameClient.presentation,
+  sides: GAME_SIDES,
+  reason: 'opposite edge reached',
+  seat: 'turn',
+});
+
+/** Place wall is chosen under the board, a press snaps to the nearest gap, and the wall is turned before it is placed. */
+export const ChooseWallThenPlace: Story = {
+  render: renderFourWallJourney,
+  play: ({ canvasElement }) => playQuoridorWallChoice(canvasElement),
 };
 
 /** West's turn: goal chevrons point east across the board toward column i. */

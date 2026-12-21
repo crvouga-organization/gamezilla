@@ -14,8 +14,14 @@ import { inspectedGame } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
 import { type GameName, GameNamesProvider } from './game-names';
 
-export const OBSERVED_AT = '2026-03-14T12:00:00.000Z';
-const OBSERVED_AT_MS = Date.parse(OBSERVED_AT);
+const STORYBOOK_CLOCK_START_MS = 1_700_000_000_000;
+export const OBSERVED_AT_MS = STORYBOOK_CLOCK_START_MS;
+const SECOND_MS = 1_000;
+const MINUTE_MS = 60 * SECOND_MS;
+
+export function before(ms: number): string {
+  return new Date(OBSERVED_AT_MS - ms).toISOString();
+}
 
 export const CONFIG: SyntheticPopulationConfig = {
   desired: 24,
@@ -45,7 +51,7 @@ function checkpoint(
     pendingOperationId: null,
     policySeed: 'b6410d2b-f0d0-471d-a514-893d59222cef',
     decisions: 42,
-    startedAtMs: Date.parse('2026-03-14T11:30:00.000Z'),
+    startedAtMs: OBSERVED_AT_MS - 30 * MINUTE_MS,
   };
 }
 
@@ -120,7 +126,7 @@ export function userRow(
     paused: false,
     worker_id: WORKER_BERLIN,
     generation: 3,
-    lease_until: '2026-03-14T12:01:00.000Z',
+    lease_until: before(-MINUTE_MS),
     activity: 'playing',
     checkpoint: checkpoint('playing', `/space/${SPACE_ID}`),
     application_version: '2026.03.14-1',
@@ -128,8 +134,8 @@ export function userRow(
     last_error: null,
     inspection_requested_at: null,
     persona,
-    created_at: '2026-03-01T09:00:00.000Z',
-    updated_at: '2026-03-14T11:59:30.000Z',
+    created_at: before(13 * 24 * 60 * MINUTE_MS),
+    updated_at: before(30 * SECOND_MS),
     ...overrides,
   };
 }
@@ -215,7 +221,7 @@ function event(
     correlation_id: '36873bc0-5bf2-44fd-ae3f-7d9eadd927e1',
     event: name,
     context,
-    created_at: `2026-03-14T11:${50 + index}:00.000Z`,
+    created_at: before((10 - index) * MINUTE_MS),
   };
 }
 
@@ -247,7 +253,7 @@ export function worker(id: string, overrides: Partial<Worker> = {}): Worker {
     application_version: '2026.03.14-1',
     capacity: 8,
     draining: false,
-    heartbeat_at: '2026-03-14T11:59:40.000Z',
+    heartbeat_at: before(20 * SECOND_MS),
     memory_bytes: 536_870_912,
     cpu_milliseconds: 84_215.4,
     lease_failures: 0,
@@ -268,7 +274,7 @@ export const OVERVIEW: SyntheticPopulationOverview = {
       application_version: '2026.03.13-4',
     }),
     worker(WORKER_UNREACHABLE, {
-      heartbeat_at: '2026-03-14T11:50:00.000Z',
+      heartbeat_at: before(10 * MINUTE_MS),
       memory_bytes: null,
       cpu_milliseconds: null,
       lease_failures: 3,
@@ -300,7 +306,7 @@ export const PAGE: SyntheticPopulationDirectoryPage = {
 };
 
 export const SNAPSHOT: Inspection = {
-  capturedAtMs: Date.parse('2026-03-14T11:59:50.000Z'),
+  capturedAtMs: OBSERVED_AT_MS - 10 * SECOND_MS,
   generation: 3,
   route: `/space/${SPACE_ID}`,
   html: inspectedGame(),
@@ -321,12 +327,12 @@ export const SNAPSHOT: Inspection = {
   ],
   actions: [
     {
-      atMs: Date.parse('2026-03-14T11:59:41.000Z'),
+      atMs: OBSERVED_AT_MS - 19 * SECOND_MS,
       action: 'testId("game-session-board-column-3"): tap',
       outcome: 'completed',
     },
     {
-      atMs: Date.parse('2026-03-14T11:59:49.000Z'),
+      atMs: OBSERVED_AT_MS - 11 * SECOND_MS,
       action: 'testId("game-session-board-column-4"): tap',
       outcome: 'started',
     },
@@ -349,7 +355,7 @@ export const REPLAY: SyntheticUserReplayResult = {
   decisions: [
     {
       eventId: EVENT_IDS[3] ?? '',
-      createdAt: '2026-03-14T11:53:00.000Z',
+      createdAt: before(7 * MINUTE_MS),
       version: '2026.03.14-1',
       result: {
         selected: {
@@ -361,7 +367,7 @@ export const REPLAY: SyntheticUserReplayResult = {
     },
     {
       eventId: EVENT_IDS[5] ?? '',
-      createdAt: '2026-03-14T11:55:00.000Z',
+      createdAt: before(5 * MINUTE_MS),
       version: '2026.03.14-1',
       result: {
         selected: { activity: 'browsing', targetControlId: null },
@@ -370,7 +376,7 @@ export const REPLAY: SyntheticUserReplayResult = {
     },
     {
       eventId: EVENT_IDS[6] ?? '',
-      createdAt: '2026-03-14T11:56:00.000Z',
+      createdAt: before(4 * MINUTE_MS),
       version: null,
       result: null,
     },

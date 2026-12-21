@@ -8,6 +8,7 @@ import {
 } from '@libs/numberlink-shared-ts/numberlink-drawing';
 import {
   applyNumberlinkAction,
+  connectedPairs,
   createNumberlinkPreview,
 } from '@libs/numberlink-shared-ts/numberlink-state';
 import { hasCell } from '@libs/numberlink-shared-ts/numberlink-terrain';
@@ -15,6 +16,7 @@ import type {
   Cell,
   NumberlinkAction,
   NumberlinkDefinition,
+  NumberlinkPath,
   NumberlinkState,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { sameCell } from '@libs/numberlink-shared-ts/numberlink-types';
@@ -35,8 +37,10 @@ type DrawingPorts = {
   readonly state: Accessor<NumberlinkState>;
   readonly disabled: Accessor<boolean>;
   readonly sharing?: Accessor<boolean>;
+  readonly showCutPaths?: Accessor<boolean>;
   readonly finishAtEnd: Accessor<boolean>;
   readonly onAction: (action: NumberlinkAction) => void;
+  readonly onPreview?: (action: NumberlinkAction | null) => void;
 };
 
 function cellAt(index: number, width: number): Cell {
@@ -151,61 +155,158 @@ function needsFrame(ports: DrawingPorts, stroke: LiveStroke) {
   return !stroke.deferLabels || ports.sharing?.();
 }
 
+type GestureSnapshot = ReturnType<ReturnType<typeof createSnapshot>>;
+
+function sameSeveredEntry(
+  left: NumberlinkPath | undefined,
+  right: NumberlinkPath | undefined
+): boolean {
+  if (!left || !right) return false;
+  if (left.pairId !== right.pairId || left.cells.length !== right.cells.length)
+    return false;
+  const l0 = left.cells[0];
+  const r0 = right.cells[0];
+  return l0 !== undefined && r0 !== undefined && sameCell(l0, r0);
+}
+
+function sameSevered(
+  a: readonly NumberlinkPath[],
+  b: readonly NumberlinkPath[]
+): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (!sameSeveredEntry(a[i], b[i])) return false;
+  }
+  return true;
+}
+
+function computeConnectedSet(
+  saved: ReadonlySet<string>,
+  snap: GestureSnapshot,
+  matched: boolean
+): ReadonlySet<string> {
+  const changed =
+    matched !== saved.has(snap.action.pairId) ||
+    snap.severed.some((path) => saved.has(path.pairId));
+  if (!changed) return saved;
+  const next = new Set(saved);
+  for (const path of snap.severed) next.delete(path.pairId);
+  if (matched) next.add(snap.action.pairId);
+  else next.delete(snap.action.pairId);
+  return next;
+}
+
+function createCanvasPainter(ports: DrawingPorts, liveStroke: LiveStroke) {
+  const pairStyles = createMemo(() => {
+    const board = ports.definition();
+    return new Map(
+      board.pairs.map((pair, index) => [
+        pair.id,
+        {
+          tone: pair.color,
+          stitch: index % 6,
+          endpoints: pair.endpoints.map((c) => c.y * board.width + c.x),
+        },
+      ])
+    );
+  });
+  const baseConnected = createMemo(
+    () => new Set(connectedPairs(ports.definition(), ports.state()))
+  );
+  return (snap: GestureSnapshot): boolean => {
+    if (!liveStroke.pointer || !liveStroke.paintFrame) return false;
+    const matched = drawingReachedMatch(ports.definition(), snap.action);
+    return liveStroke.paintFrame({
+      pairId: snap.action.pairId,
+      active: snap.action.cells,
+      paths: snap.preview.paths,
+      severed: snap.severed,
+      connected: computeConnectedSet(baseConnected(), snap, matched),
+      styles: pairStyles(),
+      showSevered: ports.showCutPaths?.() ?? true,
+    });
+  };
+}
+
+function canDirectPaint(
+  ports: DrawingPorts,
+  liveStroke: LiveStroke,
+  previous: GestureSnapshot | null,
+  next: GestureSnapshot
+): boolean {
+  if (previous === null || !sameSevered(previous.severed, next.severed))
+    return false;
+  if (drawingReachedMatch(ports.definition(), next.action)) return false;
+  return liveStroke.paint?.(next.action.pairId, next.action.cells) === true;
+}
+
+function createGestureViews(
+  ports: DrawingPorts,
+  frame: Accessor<GestureSnapshot | null>,
+  scene: Accessor<GestureSnapshot | null>
+) {
+  const shown = createMemo(() => frame()?.action ?? null);
+  const preview = createMemo(() => scene()?.preview ?? ports.state());
+  const severed = createMemo(() => scene()?.severed ?? []);
+  return {
+    scenePair: () => scene()?.action.pairId,
+    labelState: () => frame()?.preview ?? ports.state(),
+    shown,
+    preview,
+    severed,
+  };
+}
+
 function createGesture(ports: DrawingPorts) {
   const liveStroke: LiveStroke = {};
   const snapshot = createSnapshot(ports);
+  const paintCanvas = createCanvasPainter(ports, liveStroke);
   const position = createMemo(
     () => [ports.definition(), ports.state(), ports.disabled()] as const
   );
   let startedOn: ReturnType<typeof position> | null = null;
-  let current: ReturnType<typeof snapshot> | null = null;
-  const [frame, setFrame] = createSignal<ReturnType<typeof snapshot> | null>(
-    null
-  );
-  const [scene, setScene] = createSignal<ReturnType<typeof snapshot> | null>(
-    null
-  );
+  let current: GestureSnapshot | null = null;
+  const [frame, setFrame] = createSignal<GestureSnapshot | null>(null);
+  const [scene, setScene] = createSignal<GestureSnapshot | null>(null);
   liveStroke.syncLabels = () => setFrame(current);
   liveStroke.restore = () => {
     setScene(current);
     setFrame(current);
   };
   const paint = (action: NumberlinkAction | null, move: boolean): void => {
-    const before = current?.severed.length;
+    const previous = current;
     current = action === null ? null : snapshot(action);
-    if (
-      !move ||
-      !action ||
-      before ||
-      current?.severed.length ||
-      drawingReachedMatch(ports.definition(), action) ||
-      !liveStroke.paint?.(action.pairId, action.cells)
-    ) {
-      setScene(openStroke(ports, liveStroke, action, move) ? null : current);
-    } else if (!needsFrame(ports, liveStroke)) {
+    if (current === null) {
+      liveStroke.clearFrame?.();
+      openStroke(ports, liveStroke, null, false);
+      setScene(null);
+      setFrame(null);
       return;
     }
+    if (move && paintCanvas(current)) {
+      ports.onPreview?.(action);
+      return;
+    }
+    if (!move || !canDirectPaint(ports, liveStroke, previous, current)) {
+      setScene(
+        openStroke(ports, liveStroke, current.action, move) ? null : current
+      );
+      if (!move) paintCanvas(current);
+    } else if (!needsFrame(ports, liveStroke)) return;
     setFrame(current);
   };
   const set = (action: NumberlinkAction | null, move = false): void => {
     if (!move) startedOn = action === null ? null : position();
     paint(action, move);
   };
-  const shown = createMemo(() => frame()?.action ?? null);
-  const preview = createMemo(() => scene()?.preview ?? ports.state());
-  const severed = createMemo(() => scene()?.severed ?? []);
   createEffect(position, (next) => {
     if (startedOn !== next) set(null);
   });
   return {
     current: () => current?.action ?? null,
     liveStroke,
-    scenePair: () => scene()?.action.pairId,
-    labelState: () => frame()?.preview ?? ports.state(),
-    shown,
     set,
-    preview,
-    severed,
+    ...createGestureViews(ports, frame, scene),
   };
 }
 

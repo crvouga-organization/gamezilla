@@ -9,7 +9,11 @@ import type { Ancestor } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Profile } from '@pkgs/ui-semantic-client-ts/semantic-profile';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import { Failure, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import {
+  Empty,
+  Failure,
+  Loading,
+} from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { SyntheticPopulationDenial } from './synthetic-population-denial';
@@ -29,7 +33,11 @@ import {
 import { SyntheticUserPersona } from './synthetic-user-persona';
 import { SyntheticUserStatechart } from './synthetic-user-statechart';
 
-export type SyntheticUserDestination = 'events' | 'replay' | 'inspector';
+export type SyntheticUserDestination =
+  | 'events'
+  | 'replay'
+  | 'inspector'
+  | 'directory';
 
 export type SyntheticUserScreenViewProps = {
   /**
@@ -39,6 +47,8 @@ export type SyntheticUserScreenViewProps = {
   readonly loading: boolean;
   /** The last read failed; its retry and the header's Refresh read again. */
   readonly failed: boolean;
+  /** The read succeeded and found no such Synthetic User. */
+  readonly missing?: boolean | undefined;
   /** The Synthetic User last read, if any. */
   readonly user: SyntheticUserDetail | undefined;
   /** The live DOM capture for the user's current generation, if any. */
@@ -59,14 +69,52 @@ type ScreenFrame = {
   readonly breadcrumbs: readonly Ancestor[];
 };
 
-function ReadFailed(props: { onRetry: () => void }): JSX.Element {
+function UserGone(props: { onLeave: () => void }): JSX.Element {
   return (
-    <Failure
-      scope="section"
-      title={<Trans>Synthetic User could not be loaded.</Trans>}
-      body={<Trans>Check your connection and try again.</Trans>}
-      retry={{ onClick: () => props.onRetry() }}
+    <Empty
+      scope="page"
+      title={<Trans>This Synthetic User no longer exists</Trans>}
+      body={
+        <Trans>
+          It is no longer part of the Synthetic Population. The list shows the
+          ones that are.
+        </Trans>
+      }
+      action={{
+        label: <Trans>Back to Synthetic Users</Trans>,
+        onClick: () => props.onLeave(),
+      }}
+      dataSet={{ testid: 'synthetic-user-missing' }}
     />
+  );
+}
+
+function UserWait(
+  props: Pick<
+    SyntheticUserScreenViewProps,
+    'missing' | 'failed' | 'loading' | 'onRefresh' | 'onOpen'
+  >
+): JSX.Element {
+  return (
+    <Show
+      when={props.missing !== true}
+      fallback={<UserGone onLeave={() => props.onOpen('directory')} />}
+    >
+      <Show when={props.failed}>
+        <Failure
+          read="absent"
+          scope="section"
+          title={<Trans>This Synthetic User could not be loaded</Trans>}
+          retry={props.onRefresh}
+        />
+      </Show>
+      <Show when={props.loading}>
+        <Loading
+          scope="section"
+          caption={<Trans>Reading Synthetic User…</Trans>}
+        />
+      </Show>
+    </Show>
   );
 }
 
@@ -123,22 +171,23 @@ function SyntheticUserProfile(
       }}
       portrait={<SyntheticUserAvatar user={props.user} purpose="automation" />}
       identity={<SyntheticUserIdentity user={props.user} />}
-      related={
+      summary={
         <>
+          <Show when={props.failed}>
+            <Failure read="outdated" scope="section" retry={props.onRefresh} />
+          </Show>
           <SyntheticUserStatus user={props.user} />
-          <SyntheticUserDiagnostics user={props.user} />
         </>
       }
+      related={<SyntheticUserDiagnostics user={props.user} />}
     >
-      <Show when={props.failed}>
-        <ReadFailed onRetry={props.onRefresh} />
-      </Show>
       <SyntheticUserControls
         canControl={props.canControl}
+        paused={props.user.paused}
         command={props.onCommand}
       />
-      <SyntheticUserPersona persona={props.user.persona} />
       <SyntheticUserRecords canReplay={props.canReplay} onOpen={props.onOpen} />
+      <SyntheticUserPersona persona={props.user.persona} />
       <SyntheticUserStatechart
         activity={props.user.activity}
         snapshot={props.snapshot}
@@ -164,15 +213,13 @@ function SyntheticUserInspector(props: {
           trail={breadcrumbs()}
           actions={actions()}
         >
-          <Show when={props.population.failed}>
-            <ReadFailed onRetry={props.population.onRefresh} />
-          </Show>
-          <Show when={props.population.loading}>
-            <Loading
-              scope="section"
-              caption={<Trans>Reading Synthetic User…</Trans>}
-            />
-          </Show>
+          <UserWait
+            missing={props.population.missing}
+            failed={props.population.failed}
+            loading={props.population.loading}
+            onRefresh={props.population.onRefresh}
+            onOpen={props.population.onOpen}
+          />
         </Page>
       }
     >
@@ -202,13 +249,18 @@ function SyntheticUserInspector(props: {
 /**
  * `/admin/observatory/synthetic-users/:id`, presentational: one Synthetic
  * User's control panel. It leads with who the Synthetic User is (its face,
- * name, Bot tag, whether it is paused and what it is doing), then pause,
- * resume and restart (each confirmed in a dialog that reports its
- * outcome), its persona, the ways to its event timeline, decision replay
- * and UI inspector (each a screen of its own) and its behavior statechart;
- * its status and diagnostics sit beside them on a desktop and after them
- * on a phone. Its loading, failed and denied states replace it.
- * `SyntheticUserScreen` wires it.
+ * name, Bot tag, whether it is paused and what it is doing) and its status
+ * (state, activity, recent failure, session), so its condition is read
+ * before anything is done to it. Then the command that applies (Pause or
+ * Resume) beside Restart, each confirmed in a dialog that reports its
+ * outcome; the ways to its event timeline, decision replay and UI
+ * inspector (each a screen of its own); its persona and its behavior
+ * statechart. On a desktop the status and diagnostics are the second
+ * column; on a phone the status comes right under the identity and the
+ * diagnostics last. Its loading and denied states replace it; a failed
+ * first read offers a retry, a later one keeps the panel and says above
+ * the status that it may be out of date; a Synthetic User that no longer exists says so and
+ * leads back to the list. `SyntheticUserScreen` wires it.
  */
 export function SyntheticUserScreenView(
   props: SyntheticUserScreenViewProps

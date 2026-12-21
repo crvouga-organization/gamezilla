@@ -120,63 +120,94 @@ export function profileWinRate(
   return `${String(Math.round((winsCount / matchesCount) * 100))}%`;
 }
 
-function ProfileStatTiles(props: {
+function RecordNotStarted(): JSX.Element {
+  return (
+    <Section purpose="results" testId="profile-record-not-started">
+      <Section purpose="fact">
+        <Narrative purpose="byline" meaning="inactive">
+          <Trans>No matches yet</Trans>
+        </Narrative>
+        <Narrative purpose="metadata">
+          <Trans>Your record starts with your first match.</Trans>
+        </Narrative>
+      </Section>
+    </Section>
+  );
+}
+
+type StatTilesProps = {
   readonly view: UserProfileViewResult | null;
   readonly hideFriendsCount?: boolean | undefined;
   readonly onSelectTab?: ((tab: ProfileStatTab) => void) | undefined;
-}): JSX.Element {
+};
+
+function StatTileRow(props: StatTilesProps): JSX.Element {
   const friends = () =>
     props.hideFriendsCount === true ? null : (props.view?.friendsCount ?? null);
   const wins = () =>
     props.hideFriendsCount === true ? props.view?.winsCount : null;
   const winRate = () => profileWinRate(props.view);
   return (
-    <Show
-      when={
-        friends() !== null ||
-        props.view?.matchesCount !== null ||
-        winRate() !== null
-      }
-    >
-      <Section purpose="results">
-        <Related relationship="statistics">
-          <Show when={friends() !== null}>
-            <StatTile
-              label={<Trans>Friends</Trans>}
-              value={String(friends() ?? 0)}
-              onPress={() => props.onSelectTab?.('friends')}
-            />
-          </Show>
-          <Show when={props.view?.matchesCount !== null}>
-            <StatTile
-              label={<Trans>Matches</Trans>}
-              value={String(props.view?.matchesCount ?? NO_MATCHES_YET)}
-              onPress={() => props.onSelectTab?.('matches')}
-            />
-          </Show>
-          <Show when={wins() !== null}>
-            <StatTile
-              label={<Trans>Wins</Trans>}
-              value={String(wins() ?? NO_MATCHES_YET)}
-              onPress={() => props.onSelectTab?.('stats')}
-            />
-          </Show>
-          <Show when={!props.view || winRate() !== null}>
-            <StatTile
-              label={<Trans>Win rate</Trans>}
-              value={winRate() ?? NO_MATCHES_YET}
-              onPress={() => props.onSelectTab?.('stats')}
-            />
-          </Show>
-        </Related>
-      </Section>
+    <Section purpose="results">
+      <Related relationship="statistics">
+        <Show when={friends() !== null}>
+          <StatTile
+            label={<Trans>Friends</Trans>}
+            value={String(friends() ?? 0)}
+            onPress={() => props.onSelectTab?.('friends')}
+          />
+        </Show>
+        <Show when={props.view?.matchesCount !== null}>
+          <StatTile
+            label={<Trans>Matches</Trans>}
+            value={String(props.view?.matchesCount ?? NO_MATCHES_YET)}
+            onPress={() => props.onSelectTab?.('matches')}
+          />
+        </Show>
+        <Show when={wins() !== null}>
+          <StatTile
+            label={<Trans>Wins</Trans>}
+            value={String(wins() ?? NO_MATCHES_YET)}
+            onPress={() => props.onSelectTab?.('stats')}
+          />
+        </Show>
+        <Show when={!props.view || winRate() !== null}>
+          <StatTile
+            label={<Trans>Win rate</Trans>}
+            value={winRate() ?? NO_MATCHES_YET}
+            onPress={() => props.onSelectTab?.('stats')}
+          />
+        </Show>
+      </Related>
+    </Section>
+  );
+}
+
+function ProfileStatTiles(props: StatTilesProps): JSX.Element {
+  const hasFigures = () =>
+    (props.hideFriendsCount !== true &&
+      (props.view?.friendsCount ?? null) !== null) ||
+    props.view?.matchesCount !== null ||
+    profileWinRate(props.view) !== null;
+  const ownRecordNotStarted = () =>
+    props.hideFriendsCount === true && props.view?.matchesCount === 0;
+  return (
+    <Show when={hasFigures()}>
+      <Show when={!ownRecordNotStarted()} fallback={<RecordNotStarted />}>
+        <StatTileRow
+          view={props.view}
+          hideFriendsCount={props.hideFriendsCount}
+          onSelectTab={props.onSelectTab}
+        />
+      </Show>
     </Show>
   );
 }
 
 /**
  * What a person shares about themselves (place and play style), then their
- * numbers as tiles that open the tab each counts.
+ * numbers as tiles that open the tab each counts. The person's own profile
+ * names the record that has not started yet instead of counting zeros.
  */
 export function ProfileBioMetaView(props: {
   readonly view: UserProfileViewResult | null;

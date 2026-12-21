@@ -87,7 +87,7 @@ function CompanionLineHeader(props: {
  *
  * @example
  * ```tsx
- * <CompanionLine message="That wins the knight for free." move={{ label: 'Nxe5', grade: 'best', score: '+3.1' }} />
+ * <CompanionLine message="That wins the knight for free." move={{ label: 'Nxe5', grade: 'best', score: 'White winning' }} />
  * ```
  */
 export function CompanionLine(props: CompanionLineProps): JSX.Element {

@@ -120,7 +120,11 @@ function SearchNeedsConnection(props: {
       body={
         <Show
           when={props.failed}
-          fallback={<Trans>Connect to search for people.</Trans>}
+          fallback={
+            <Trans>
+              You're offline. Your search will run when the connection returns.
+            </Trans>
+          }
         >
           <Trans>
             We couldn't reach the server. Search again once you're back online.
@@ -137,14 +141,10 @@ function SearchFailed(props: {
 }): JSX.Element {
   return (
     <Failure
+      read="absent"
       scope="page"
-      cause="failure"
       title={<Trans>Search could not be completed</Trans>}
-      body={<Trans>Check your connection and try again.</Trans>}
-      retry={{
-        label: <Trans>Try again</Trans>,
-        onClick: () => props.onRetry?.(),
-      }}
+      retry={() => props.onRetry?.()}
       dataSet={{ testid: 'search-failed' }}
     />
   );

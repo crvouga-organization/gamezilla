@@ -27,7 +27,6 @@ const copy = {
   subscription: { variant: 'inherit', capitalize: true },
   navigation: { variant: 'caption', tone: 'secondary', wrap: 'nowrap' },
   annotation: { variant: 'caption' },
-  refusedMove: { variant: 'caption' },
   metadata: { variant: 'caption', tone: 'secondary' },
   summary: { variant: 'caption', lines: 2 },
   description: { variant: 'caption', tone: 'secondary', lines: 2 },
@@ -110,8 +109,7 @@ export function significancePolicy(
   update?: 'event' | 'urgent'
 ): ColorTone | undefined {
   if (meaning) return significance[meaning];
-  if (update && (purpose === 'annotation' || purpose === 'refusedMove'))
-    return 'default';
+  if (update && purpose === 'annotation') return 'default';
   return copyPolicy(purpose).tone;
 }
 
@@ -268,7 +266,9 @@ export function alertPolicy(
   const layout = getLayoutMode(viewport ?? 'desktop');
   const reserve = scope === 'initial-blocker' && layout === 'compact';
   return {
-    inline: scope === 'prerequisite' && viewport === 'mobile',
+    inline:
+      (scope === 'prerequisite' && viewport === 'mobile') ||
+      (scope === 'page' && lifetime === 'condition' && layout === 'wide'),
     placement: reserve ? 'top' : placement[scope],
     persistent: lifetime === 'condition',
     reserve,

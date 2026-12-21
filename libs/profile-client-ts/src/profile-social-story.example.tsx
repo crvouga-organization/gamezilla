@@ -154,6 +154,12 @@ export type StoryFriendsTab = {
   readonly data?: UserFriendsListResult | null;
 };
 
+function shownActivity(
+  feed: StoryFeed | undefined
+): readonly ActivityFeedItem[] {
+  return feed?.items ?? (feed?.loading ? [] : storyActivity());
+}
+
 export function StorySocialTabs(props: {
   readonly activeTab: ProfileTabKey;
   readonly onTabChange: (tab: ProfileTabKey) => void;
@@ -184,7 +190,7 @@ export function StorySocialTabs(props: {
           restricted={props.feed?.restricted ?? false}
           notDownloaded={props.feed?.notDownloaded}
           onRetry={props.onRetry}
-          items={props.feed?.items ?? storyActivity()}
+          items={shownActivity(props.feed)}
           art={STORY_ACTIVITY_ART}
         />
       }

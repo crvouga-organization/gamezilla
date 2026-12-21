@@ -23,6 +23,12 @@ export type ProfileScreenLayoutProps = Pick<
   identity: JSX.Element;
   identityActions?: JSX.Element | undefined;
   identityBanner?: boolean | undefined;
+  /**
+   * What the profile says at a glance (about, numbers). Under the identity
+   * and over the main sections on a phone or tablet; on a desktop it heads
+   * the second column, beside the main sections, over any `rail`.
+   */
+  summary?: JSX.Element | undefined;
   /** The main sections: what is happening now. */
   children?: JSX.Element | undefined;
   /**
@@ -92,8 +98,9 @@ export function ProfileScreenLayout(
 ): JSX.Element {
   const sections = createScreenSlot(() => props.children);
   const rail = createScreenSlot(() => props.rail);
+  const summary = createScreenSlot(() => props.summary);
   const arrangement = (): ProfileArrangement => {
-    if (rail.present()) return 'rail';
+    if (rail.present() || summary.present()) return 'rail';
     return sections.present() && props.identityBanner !== true
       ? 'split'
       : 'stack';
@@ -114,6 +121,7 @@ export function ProfileScreenLayout(
           data-waits-in-order
           data-split={arrangement() === 'split' ? 'true' : 'false'}
           data-rail={arrangement() === 'rail' ? 'true' : 'false'}
+          data-summary={summary.present() ? 'true' : 'false'}
           data-identity-banner={
             props.identityBanner === true || arrangement() === 'rail'
               ? 'true'
@@ -127,6 +135,9 @@ export function ProfileScreenLayout(
               actions={props.identityActions}
             />
           </div>
+          <Show when={summary.present()}>
+            <div class={styles['profileSummary']}>{summary.content()}</div>
+          </Show>
           <div class={styles['profileSections']} data-waits-in-order>
             {sections.content()}
           </div>

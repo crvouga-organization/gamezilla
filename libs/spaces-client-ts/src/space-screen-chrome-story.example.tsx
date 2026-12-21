@@ -13,6 +13,7 @@ import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-sess
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { fn } from 'storybook/test';
+import { LeaveSpaceConfirmModal } from './leave-space-confirm-modal';
 import { SpaceControlSession } from './space-device-control-bar';
 import { PeopleExample } from './space-management.example';
 import type { SpaceMemberRow } from './space-member-roster-view';
@@ -29,6 +30,7 @@ import {
   MEMBERS,
   MORGAN,
 } from './spaces-story.example';
+import { StopSpaceConfirmModal } from './stop-space-confirm-modal';
 
 function toPresentPeople(
   people: readonly SpaceShellPerson[]
@@ -53,10 +55,12 @@ export const STORY_SPACE_CHROME: SpaceScreenChromeValue = {
     { id: JORDAN.id, kind: 'person', name: JORDAN.name },
     { id: MORGAN.id, kind: 'person', name: MORGAN.name, status: 'away' },
   ],
+  presentCount: 3,
   hostOffline: false,
   status: 'ready',
   onBack: fn(),
   backLabel: undefined,
+  onShare: fn(),
   onMembers: fn(),
   onActivity: fn(),
   activity: null,
@@ -166,9 +170,33 @@ export function storyViewerMembers(
   return storyMembers({ viewpoint, children: null }, viewpoint.following);
 }
 
+function StoryEndConfirm(props: {
+  readonly ending: 'leave' | 'stop' | null;
+  readonly spaceName: string;
+  readonly onClose: () => void;
+}): JSX.Element {
+  return (
+    <>
+      <LeaveSpaceConfirmModal
+        visible={props.ending === 'leave'}
+        onClose={props.onClose}
+        operation={() => Promise.resolve()}
+        spaceName={props.spaceName}
+      />
+      <StopSpaceConfirmModal
+        visible={props.ending === 'stop'}
+        onClose={props.onClose}
+        operation={() => Promise.resolve()}
+        spaceName={props.spaceName}
+      />
+    </>
+  );
+}
+
 export function StorySpaceFrame(props: StoryFrameProps): JSX.Element {
   const session = useSpaceSessionStatus();
   const [peopleOpen, setPeopleOpen] = createSignal(false);
+  const [ending, setEnding] = createSignal<'leave' | 'stop' | null>(null);
   const viewpoint = () => frameViewpoint(props);
   const guest = () => viewpoint().seat === 'guest';
   const value: SpaceScreenChromeValue = {
@@ -176,6 +204,14 @@ export function StorySpaceFrame(props: StoryFrameProps): JSX.Element {
     onMembers: () => {
       STORY_SPACE_CHROME.onMembers();
       setPeopleOpen(true);
+    },
+    onLeave: () => {
+      STORY_SPACE_CHROME.onLeave?.();
+      setEnding('leave');
+    },
+    onStop: () => {
+      STORY_SPACE_CHROME.onStop?.();
+      setEnding('stop');
     },
     ...(guest() ? { runsRoom: false, onStop: undefined } : {}),
     spaceName: props.spaceName ?? STORY_SPACE_CHROME.spaceName,
@@ -186,6 +222,9 @@ export function StorySpaceFrame(props: StoryFrameProps): JSX.Element {
     },
     get people() {
       return props.people ?? storyViewerPeople(viewpoint());
+    },
+    get presentCount() {
+      return (props.people ?? storyViewerPeople(viewpoint())).length;
     },
     hostOffline: props.hostOffline ?? STORY_SPACE_CHROME.hostOffline,
     status: props.status ?? STORY_SPACE_CHROME.status,
@@ -204,6 +243,11 @@ export function StorySpaceFrame(props: StoryFrameProps): JSX.Element {
           onClose={() => setPeopleOpen(false)}
         />
       </Show>
+      <StoryEndConfirm
+        ending={ending()}
+        spaceName={value.spaceName}
+        onClose={() => setEnding(null)}
+      />
     </SpaceScreenChromeValueProvider>
   );
 }

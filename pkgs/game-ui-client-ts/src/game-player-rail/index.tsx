@@ -171,6 +171,29 @@ function ChipSwatch(props: {
   );
 }
 
+function ChipNameLine(props: {
+  readonly chip: GamePlayerChipProps;
+  readonly slots: ChipSlots;
+}): JSX.Element {
+  return (
+    <span
+      class={`box flex-row items-center gap-1 min-w-0 max-w-full ${styles['chipNameLine']}`}
+    >
+      <ChipSwatch chip={props.chip} />
+      <span
+        class={[
+          `text textLabel min-w-0 max-w-full ${styles['chipName']}`,
+          { 'text-on-primary-soft': props.chip.active === true },
+        ]}
+        title={props.chip.name === '' ? undefined : props.chip.name}
+      >
+        {props.chip.nameContent ?? props.chip.name}
+      </span>
+      {props.slots.nameTag.content()}
+    </span>
+  );
+}
+
 function ChipFace(props: {
   readonly chip: GamePlayerChipProps;
   readonly slots: ChipSlots;
@@ -181,21 +204,7 @@ function ChipFace(props: {
     <>
       <ChipAvatar avatar={props.chip.avatar} out={out()} />
       <span class={`box flex-1 min-w-0 items-start ${styles['chipLines']}`}>
-        <span
-          class={`box flex-row items-center gap-1 min-w-0 max-w-full ${styles['chipNameLine']}`}
-        >
-          <ChipSwatch chip={props.chip} />
-          <span
-            class={[
-              `text textLabel min-w-0 max-w-full ${styles['chipName']}`,
-              { 'text-on-primary-soft': props.chip.active === true },
-            ]}
-            title={props.chip.name === '' ? undefined : props.chip.name}
-          >
-            {props.chip.nameContent ?? props.chip.name}
-          </span>
-          {props.slots.nameTag.content()}
-        </span>
+        <ChipNameLine chip={props.chip} slots={props.slots} />
         <span
           class={`box flex-row flex-wrap items-center gap-1 min-w-0 ${styles['chipFacts']}`}
           ref={scroll.ref}

@@ -1,6 +1,10 @@
 import { solveStars } from '@libs/game-puzzle-shared-ts/puzzle-stars';
 import type { ContentAttemptPlace } from '@libs/puzzle-draft-client-ts/content-places';
 import type { PuzzleContentFrame } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
+import {
+  ContentDenied,
+  ContentUnavailable,
+} from '@libs/puzzle-publication-client-ts/content-unavailable';
 import { PuzzleScore } from '@pkgs/game-board-ui-client-ts/composition';
 import {
   type CompanionPrompt,
@@ -24,6 +28,7 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
   Activity,
+  type ProgressSegmentState,
   useSpaceSessionStatus,
 } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
@@ -32,7 +37,6 @@ import {
   Alerts,
   Failure,
   Loading,
-  Restriction,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
@@ -40,6 +44,7 @@ import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
 import type { useAttemptBookmarks } from './attempt-bookmarks';
 import { AttemptCompanion } from './content-attempt-companion';
+import { attemptStatusLine } from './content-attempt-figures';
 import {
   ContentAttemptProgressView,
   ContentAttemptSaveStatus,
@@ -61,6 +66,8 @@ export type ContentAttemptPack = {
   readonly title: string;
   readonly position: number;
   readonly total: number;
+  readonly solved?: number | undefined;
+  readonly segments?: readonly ProgressSegmentState[] | undefined;
 };
 
 export type AttemptFigure = {
@@ -126,8 +133,8 @@ export type PuzzlePackStageScreenViewProps = {
   readonly keptPositions?: JSX.Element;
   readonly report?: JSX.Element;
   /**
-   * The game's own figures for where the attempt stands, by its labels
-   * (`Connected pairs 2`, `Moves 12`); empty when it gives none.
+   * The game's own figures for where the attempt stands, shown as one
+   * sentence (`2 of 5 pairs joined, 52% filled`); empty when it gives none.
    */
   readonly figures?: readonly AttemptFigure[] | undefined;
   readonly figuresPlacement?: PuzzleContentFrame['figuresPlacement'];
@@ -195,12 +202,6 @@ function AttemptAlerts(props: {
   );
 }
 
-function figuresText(props: PuzzlePackStageScreenViewProps): string {
-  return (props.figures ?? [])
-    .map((figure) => `${figure.label} ${figure.value}`)
-    .join(' · ');
-}
-
 function AttemptFacts(props: {
   readonly attempt: PuzzlePackStageScreenViewProps;
 }): JSX.Element {
@@ -219,10 +220,12 @@ function AttemptFacts(props: {
           />
         )}
       </Show>
-      <Show when={figuresText(props.attempt) !== ''}>
-        <Phrase purpose="sequence" testId="puzzle-attempt-status-figures">
-          {figuresText(props.attempt)}
-        </Phrase>
+      <Show when={attemptStatusLine(props.attempt.figures ?? [])}>
+        {(standing) => (
+          <Phrase purpose="sequence" testId="puzzle-attempt-status-figures">
+            {standing()}
+          </Phrase>
+        )}
       </Show>
       <ContentAttemptSaveStatus
         saving={props.attempt.saving}
@@ -310,15 +313,15 @@ function Unopenable(props: {
         when={props.attempt.unreadable === true}
         fallback={
           <Trans>
-            This saved position cannot be opened. Choose another kept
-            continuation under Progress, or restart. Your earlier attempt stays
-            saved.
+            This saved position cannot be opened. Open Progress to choose
+            another saved position, or restart the puzzle. What you played
+            before stays saved.
           </Trans>
         }
       >
         <Trans>
-          This puzzle cannot be opened. Your attempt stays saved. Return to the
-          library to choose another puzzle.
+          This puzzle cannot be opened. Your progress stays saved. Go back to
+          choose another puzzle.
         </Trans>
       </Show>
     </Alert>
@@ -493,7 +496,7 @@ function AttemptProgress(props: {
       purpose="report"
       route="puzzle-pack-stage-progress"
       title={props.attempt.attempt.title}
-      description={t`Where this attempt stands`}
+      description={t`Your progress`}
       dataSet={attemptDataSet(props.attempt)}
     >
       <AttemptAlerts attempt={props.attempt} />
@@ -508,22 +511,14 @@ function AttemptUnavailable(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Failure
-      scope="page"
+    <ContentUnavailable
+      cause={props.gone ? 'gone' : 'missing'}
       title={
         props.gone
           ? t`This attempt is no longer here`
           : t`This puzzle has not reached this device`
       }
-      body={
-        props.gone
-          ? t`It was removed, or it belongs to another account. Return to puzzles to continue another.`
-          : t`Return to puzzles, reconnect and open the attempt again. Your progress stays saved.`
-      }
-      secondary={{
-        label: t`Return to puzzles`,
-        onClick: () => props.onReturnToLibrary(),
-      }}
+      onReturnToLibrary={props.onReturnToLibrary}
     />
   );
 }
@@ -551,32 +546,16 @@ function useSolvedDialogMemory(props: PuzzlePackStageScreenViewProps) {
   return [dismissed, setDismissed] as const;
 }
 
-function AttemptDenied(props: {
-  denial: DenialView;
-  onReturnToLibrary: () => void;
-}): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Restriction
-      denial={{
-        ...props.denial,
-        action: props.denial.action ?? {
-          label: t`Return to puzzles`,
-          onPress: () => props.onReturnToLibrary(),
-        },
-      }}
-    />
-  );
-}
-
 /**
  * A saved attempt at a published puzzle or a private playtest,
  * presentational, as two small screens. `attempt` is the stage: the
  * puzzle's title and difficulty, what it asks, the game's player on the
  * saved position, the save status as its one status line, undo, redo and
  * restart, and one control onward. `progress` is where the attempt stands:
- * its place in its pack and the next puzzle, the game's figures, the save
- * status, the completion, and the kept positions. A change that was not
+ * its place in its pack (each puzzle solved, this one or not yet, and how
+ * many are solved) and the next puzzle, or more puzzles once a puzzle on
+ * its own is solved, the game's figures, the save status, the completion,
+ * and the kept positions. A change that was not
  * saved and rules this app lacks are said on both — or loading, denied,
  * gone and not-on-this-device states. Player, commands and dialogs arrive as slots.
  */
@@ -591,7 +570,7 @@ export function PuzzlePackStageScreenView(
       </Match>
       <Match when={props.denial}>
         {(denial) => (
-          <AttemptDenied
+          <ContentDenied
             denial={denial()}
             onReturnToLibrary={props.onReturnToLibrary}
           />

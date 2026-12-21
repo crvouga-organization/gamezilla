@@ -61,7 +61,7 @@ export default function CompanionExample(): JSX.Element {
           {(grade) => (
             <CompanionLine
               message={COMMENTS[grade]}
-              move={{ label: 'Qg6', grade, score: '+0.8' }}
+              move={{ label: 'Qg6', grade, score: 'White better' }}
               speak={false}
               numberOfLines={1}
             />

@@ -144,7 +144,8 @@ export function FriendsPlayingNowView(props: {
 /**
  * What a friend is doing, under their name in the friends list: the
  * room's tile, then the online dot and the words ("Hosting Friday chess",
- * "In morgan's space"), so the same room reads the same on every row.
+ * "In morgan's space"), so the same room reads the same on every row. A
+ * long room name ends in an ellipsis before the row's Join.
  */
 export function FriendRoomStatusView(props: {
   readonly room: PlayingRoom;
@@ -159,10 +160,12 @@ export function FriendRoomStatusView(props: {
         spaceId={props.room.spaceId}
         use="presence"
       />
-      <FriendLiveSpaceStatusView
-        hosting={props.hosting}
-        title={props.room.title}
-      />
+      <Section purpose="name">
+        <FriendLiveSpaceStatusView
+          hosting={props.hosting}
+          title={props.room.title}
+        />
+      </Section>
     </Section>
   );
 }

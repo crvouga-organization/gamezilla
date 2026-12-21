@@ -260,6 +260,8 @@ type AttemptProps = {
   readonly supportsMoveBrowsing: boolean;
   readonly task: 'attempt' | 'correction' | 'result';
   readonly title: JSX.Element;
+  /** What the attempt made of the solver's standing, on the title's line. */
+  readonly standing?: JSX.Element;
   readonly context: JSX.Element;
   readonly status?: JSX.Element;
   readonly legend?: JSX.Element;
@@ -276,6 +278,7 @@ export function Attempt(props: AttemptProps): JSX.Element {
       screenId={props.route}
       boardSizing={plan().measure}
       title={props.title}
+      facts={props.standing}
       dataSet={{ testid: 'chess-puzzle-play-layout' }}
       header={props.context}
       info={props.status ?? true}

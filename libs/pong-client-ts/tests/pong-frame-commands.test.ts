@@ -93,3 +93,21 @@ test("Pong's line on a shared device speaks to each player", () => {
     'Reconnecting. The paddles move again when the game returns.'
   );
 });
+
+test("a finished game's line is the final score alone: the recap stays on the court", () => {
+  const state = initialPongState(pongConfig(), () => 0);
+  const position = pongPositionCodec.encode({
+    ...state,
+    phase: 'completed',
+    countdown: 0,
+    targetScore: 5,
+    score: { left: 4, right: 7 },
+    feedback: { ...state.feedback, points: 7, paddles: 14, serves: 7 },
+    variant: { scoring: 'rally', spin: false, curve: 0, rally: 4, best: 6 },
+    winner: 'right',
+  });
+  for (const viewer of ['white', 'black', null] as const)
+    expect(pongFrame.turnStatus(position, viewer, [], () => null)).toBe(
+      'Final score 4–7'
+    );
+});

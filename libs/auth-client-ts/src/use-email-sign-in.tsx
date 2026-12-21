@@ -8,7 +8,7 @@ import {
 
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
-import { authFlowErrorMessage } from './auth-flow-messages';
+import { explainingAuthFailure } from './auth-flow-messages';
 
 export type EmailSignInStep = 'address' | 'link';
 
@@ -31,48 +31,70 @@ function addressLooksValid(address: string): boolean {
   return /^\S+@\S+$/.test(address.trim());
 }
 
-async function requestEmailLinkWithMessage(
-  request: EmailLinkRequest
-): Promise<void> {
+function requestEmailLink(request: EmailLinkRequest): Promise<void> {
   const options =
     request.pendingLink === null ? {} : { pendingLink: request.pendingLink };
-  try {
-    await request.port.requestEmailLink(request.address, options);
-  } catch (error) {
-    const err = error instanceof Error ? error : new Error(String(error));
-    throw new Error(authFlowErrorMessage(request.i18n(), err));
-  }
+  return explainingAuthFailure(request.i18n(), () =>
+    request.port.requestEmailLink(request.address, options)
+  );
 }
 
-export function useEmailSignIn(params: EmailSignInParams) {
+function useLinkRequests(args: {
+  readonly address: Accessor<string>;
+  readonly pendingLink: Accessor<string | null>;
+  readonly onRequested: () => void;
+}): { readonly request: Operation; readonly resend: Operation } {
   const { i18n, t } = useLingui();
   const port = useAuthClientPort();
-  const [step, setStep] = createSignal<EmailSignInStep>('address');
-  const [address, setAddress] = createSignal('');
-  const [link, setLink] = createSignal('');
-  const request: Operation = useOperation({
+  const send = () =>
+    requestEmailLink({
+      port,
+      i18n,
+      address: args.address().trim(),
+      pendingLink: args.pendingLink(),
+    });
+  const request = useOperation({
     get labels() {
       return {
         idle: t`Email me a link`,
         loading: t`Sending…`,
-        error: request.error()?.message ?? t`Couldn't send the link`,
+        error: t`Couldn't send the link`,
       };
     },
     get disabled() {
-      return !addressLooksValid(address());
+      return !addressLooksValid(args.address());
     },
-    operation: () =>
-      requestEmailLinkWithMessage({
-        port,
-        i18n,
-        address: address().trim(),
-        pendingLink: params.pendingLink(),
-      }),
-    onSuccess: () => setStep('link'),
+    operation: send,
+    onSuccess: args.onRequested,
+  });
+  const resend = useOperation({
+    get labels() {
+      return {
+        idle: t`Send a new link`,
+        loading: t`Sending…`,
+        success: t`New link sent`,
+        error: t`Couldn't send the link`,
+      };
+    },
+    operation: send,
+  });
+  return { request, resend };
+}
+
+export function useEmailSignIn(params: EmailSignInParams) {
+  const port = useAuthClientPort();
+  const [step, setStep] = createSignal<EmailSignInStep>('address');
+  const [address, setAddress] = createSignal('');
+  const [link, setLink] = createSignal('');
+  const { request, resend } = useLinkRequests({
+    address,
+    pendingLink: params.pendingLink,
+    onRequested: () => setStep('link'),
   });
   const changeAddress = () => {
     setLink('');
     request.reset();
+    resend.reset();
     setStep('address');
   };
   createEffect(
@@ -96,6 +118,7 @@ export function useEmailSignIn(params: EmailSignInParams) {
     link,
     setLink,
     request,
+    resend,
     linkPresent: () => link().trim().length > 0,
     changeAddress,
     signIn,

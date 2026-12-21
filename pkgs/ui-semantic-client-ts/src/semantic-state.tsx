@@ -1,6 +1,10 @@
-import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
-import { ActionNotice } from '@pkgs/ui-root-client-ts/action-notice';
-import type { IconProps } from '@pkgs/ui-root-client-ts/create-icon';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import {
+  ActionNotice,
+  OutdatedNotice,
+  type OutdatedNoticeProps,
+} from '@pkgs/ui-root-client-ts/action-notice';
+import { useOptionalRouter } from '@pkgs/ui-root-client-ts/app-router';
 import {
   EmptyState,
   type EmptyStateAction,
@@ -9,23 +13,20 @@ import {
 import {
   ErrorState,
   type ErrorStateProps,
-  type ErrorStateRecovery,
+  type ErrorStateRetry,
+  type ErrorStateSecondary,
+  ReadError,
+  type ReadErrorProps,
 } from '@pkgs/ui-root-client-ts/error-state';
-import {
-  CircleAlertIcon,
-  ClockIcon,
-  HouseIcon,
-  InfoIcon,
-  KeyRoundIcon,
-  LockIcon,
-  WifiOffIcon,
-  XIcon,
-} from '@pkgs/ui-root-client-ts/icons';
+import { ClockIcon, WifiOffIcon, XIcon } from '@pkgs/ui-root-client-ts/icons';
 import { GamesArt } from '@pkgs/ui-root-client-ts/illustration-nav';
 import { Main } from '@pkgs/ui-root-client-ts/landmarks';
 import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
+import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
+import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
 import { Notice, type NoticeTone } from '@pkgs/ui-root-client-ts/notice';
 import { PendingActivity } from '@pkgs/ui-root-client-ts/spinner';
+import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import {
   StateBlock,
   StateBlockActions,
@@ -33,14 +34,17 @@ import {
 } from '@pkgs/ui-root-client-ts/state-block';
 import { useOptionalBreakpoint } from '@pkgs/ui-root-client-ts/theme-context';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
-import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
+import { changeDestination } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
+import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  type Component,
   createSignal,
   dynamicComponent,
+  For,
+  Match,
   Show,
+  Switch,
 } from 'solid-js';
 import {
   type AlertLifetime,
@@ -50,7 +54,9 @@ import {
   statePolicy,
 } from './content-policy';
 import { Heading, Narrative } from './semantic-content';
+import { topics } from './semantic-identity';
 import { Region, Section } from './semantic-section';
+import './private-layout.css';
 import type { Tracking } from './structure-policy';
 
 type AlertsProps = {
@@ -64,14 +70,7 @@ type AlertsProps = {
 /** Group simultaneous events so that they share dismissal and never displace the task. */
 export function Alerts(props: AlertsProps): JSX.Element {
   const breakpoint = useOptionalBreakpoint();
-  const policy = () =>
-    alertPolicy(
-      props.scope,
-      props.lifetime,
-      props.scope === 'initial-blocker' || props.scope === 'prerequisite'
-        ? breakpoint?.()
-        : undefined
-    );
+  const policy = () => alertPolicy(props.scope, props.lifetime, breakpoint?.());
   return (
     <Show when={!policy().inline} fallback={props.children}>
       <ToastStack
@@ -125,7 +124,11 @@ type ScopedState = {
   dataSet?: Tracking | undefined;
 };
 
-type Wait = ScopedState & { caption?: JSX.Element };
+type Wait = ScopedState & {
+  caption?: JSX.Element;
+  /** What is coming, so the wait already has its layout: a list of rows. */
+  awaiting?: 'list' | undefined;
+};
 type Activity = {
   scope: 'operation' | 'identity' | 'preview' | 'sync';
   dataSet?: Tracking | undefined;
@@ -143,22 +146,63 @@ function isActivity(state: Wait | Activity): state is Activity {
   );
 }
 
-export function Loading(props: Wait | Activity): JSX.Element {
-  const activity = () => (isActivity(props) ? props : undefined);
-  const wait = () => (isActivity(props) ? undefined : props);
-  const plan = () => statePolicy(wait()?.scope ?? 'page');
+const ARRIVING_ROWS = [0, 1, 2, 3] as const;
+
+function ArrivingRows(props: {
+  caption: JSX.Element | undefined;
+  dataSet: Tracking | undefined;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <StackVertical
+      role="status"
+      aria-busy
+      dataSet={{ component: 'LoadingState', ...props.dataSet }}
+    >
+      <VisuallyHidden>{props.caption ?? t`Loading…`}</VisuallyHidden>
+      <StackVertical aria-hidden>
+        <MenuSection title={<span data-placeholder="short" />}>
+          <For each={ARRIVING_ROWS}>
+            {() => (
+              <MenuRow
+                title={<span data-placeholder="long" />}
+                caption={<span data-placeholder="medium" />}
+              />
+            )}
+          </For>
+        </MenuSection>
+      </StackVertical>
+    </StackVertical>
+  );
+}
+
+const PAGE_WAIT: Wait = { scope: 'page' };
+
+function Waiting(props: { wait: Wait }): JSX.Element {
+  const plan = () => statePolicy(props.wait.scope);
   return (
     <Show
-      when={activity()}
+      when={props.wait.awaiting === 'list'}
       fallback={
         <LoadingState
-          caption={wait()?.caption}
+          caption={props.wait.caption}
           size={plan().size}
           variant={plan().variant}
-          dataSet={props.dataSet}
+          dataSet={props.wait.dataSet}
         />
       }
     >
+      <ArrivingRows caption={props.wait.caption} dataSet={props.wait.dataSet} />
+    </Show>
+  );
+}
+
+/** A wait in the shape of what is coming when that is known, otherwise a spinner. */
+export function Loading(props: Wait | Activity): JSX.Element {
+  const activity = () => (isActivity(props) ? props : undefined);
+  const wait = () => (isActivity(props) ? PAGE_WAIT : props);
+  return (
+    <Show when={activity()} fallback={<Waiting wait={wait()} />}>
       {(item) => (
         <PendingActivity
           scope={item().scope}
@@ -171,10 +215,29 @@ export function Loading(props: Wait | Activity): JSX.Element {
   );
 }
 
+type EmptyWords =
+  | {
+      subject?: StateSubject | undefined;
+      title: JSX.Element;
+      body: JSX.Element;
+    }
+  | {
+      /** Someone keeps this private. The explanation is always the same. */
+      subject: 'private';
+      title: JSX.Element;
+      body?: never;
+    };
+
 type EmptyProps = ScopedState &
-  Pick<EmptyStateProps, 'title' | 'body'> & {
-    subject?: StateSubject | undefined;
+  EmptyWords & {
     announce?: boolean;
+    /**
+     * The read behind the records. While it runs the wait has the shape of a
+     * list, and a failed read says so, so neither looks like "nothing here".
+     */
+    read?:
+      | { pending: boolean; failure?: Omit<FailedRead, 'scope'> | undefined }
+      | undefined;
   } & (
     | {
         action: EmptyStateAction;
@@ -183,7 +246,13 @@ type EmptyProps = ScopedState &
     | { action?: undefined; secondaryAction?: never }
   );
 
-export function Empty(props: EmptyProps): JSX.Element {
+type NothingHereProps = ScopedState &
+  Pick<EmptyStateProps, 'title' | 'body' | 'action' | 'secondaryAction'> & {
+    subject?: keyof typeof topics | undefined;
+    announce?: boolean | undefined;
+  };
+
+function NothingHere(props: NothingHereProps): JSX.Element {
   return (
     <EmptyState
       anchored={props.scope === 'page'}
@@ -200,15 +269,117 @@ export function Empty(props: EmptyProps): JSX.Element {
   );
 }
 
-type FailureProps = (ScopedState | { scope: 'application'; dataSet?: never }) &
-  ErrorStateRecovery &
+/** Stands in for records that are not there: still arriving, failed to load, private, or none yet. */
+export function Empty(props: EmptyProps): JSX.Element {
+  const { t } = useLingui();
+  const body = () =>
+    props.subject === 'private' ? t`They choose who can see this.` : props.body;
+  return (
+    <Show
+      when={!props.read?.pending}
+      fallback={<Loading scope={props.scope} awaiting="list" />}
+    >
+      <Show
+        when={props.read?.failure}
+        fallback={<NothingHere {...props} body={body()} />}
+      >
+        {(failure) => <ReadFailure {...failure()} scope={props.scope} />}
+      </Show>
+    </Show>
+  );
+}
+
+type FailedRead = ScopedState &
+  Pick<ReadErrorProps, 'title' | 'retry' | 'offline'>;
+
+type ReadFailureProps =
+  | ({ read: 'absent' } & FailedRead)
+  | ({ read: 'outdated'; title?: never } & ScopedState &
+      Pick<OutdatedNoticeProps, 'retry' | 'asOf'>);
+
+function ReadFailure(props: FailedRead): JSX.Element {
+  return (
+    <ReadError
+      anchored={props.scope === 'page'}
+      variant={statePolicy(props.scope).variant}
+      title={props.title}
+      offline={props.offline}
+      retry={props.retry}
+      dataSet={props.dataSet}
+    />
+  );
+}
+
+type FailureRecovery =
+  | {
+      /** The primary recovery: try the same thing again. */
+      retry: ErrorStateRetry;
+      /** Another way forward, drawn as an outline beside the retry. */
+      secondary?: ErrorStateSecondary | undefined;
+      next?: never;
+    }
+  | {
+      retry?: never;
+      /** The way out when retrying cannot help, drawn as the primary action. */
+      next: ErrorStateSecondary;
+      secondary?: ErrorStateSecondary | undefined;
+    };
+
+type OtherFailureProps = (
+  | ScopedState
+  | { scope: 'application'; dataSet?: never }
+) &
+  FailureRecovery &
   Pick<ErrorStateProps, 'title' | 'body' | 'details'> & {
     cause?: 'offline' | 'failure';
   };
 
+function primaryRecovery(props: FailureRecovery): ErrorStateRetry {
+  if (props.retry !== undefined) return props.retry;
+  return {
+    label: props.next.label,
+    onClick: () => props.next.onClick(),
+    cue: 'none',
+    ...(props.next.dataSet === undefined
+      ? {}
+      : { dataSet: props.next.dataSet }),
+  };
+}
+
+type FailureProps = ReadFailureProps | (OtherFailureProps & { read?: never });
+
+/**
+ * A failure always offers a primary way forward. For a failed read, say what
+ * it left: `absent` when there is nothing to show, `outdated` when earlier
+ * content stays on screen. The advice, icon and retry are then the same
+ * everywhere. Any other failure offers its own retry or the next place to go.
+ */
 export function Failure(props: FailureProps): JSX.Element {
+  return (
+    <Switch>
+      <Match when={props.read === undefined ? props : undefined}>
+        {(other) => <OtherFailure {...other()} />}
+      </Match>
+      <Match when={props.read === 'absent' ? props : undefined}>
+        {(failed) => <ReadFailure {...failed()} />}
+      </Match>
+      <Match when={props.read === 'outdated' ? props : undefined}>
+        {(stale) => (
+          <OutdatedNotice
+            asOf={stale().asOf}
+            retry={stale().retry}
+            dataSet={stale().dataSet}
+          />
+        )}
+      </Match>
+    </Switch>
+  );
+}
+
+function OtherFailure(props: OtherFailureProps): JSX.Element {
   const failure = () => (
     <ErrorState
+      anchored={props.scope === 'page'}
       variant={
         statePolicy(props.scope === 'application' ? 'page' : props.scope)
           .variant
@@ -217,20 +388,8 @@ export function Failure(props: FailureProps): JSX.Element {
       icon={props.cause === undefined ? undefined : topics[props.cause]}
       body={props.body}
       details={props.details}
-      {...(props.retry === undefined
-        ? {
-            get secondary() {
-              return props.secondary;
-            },
-          }
-        : {
-            get retry() {
-              return props.retry;
-            },
-            get secondary() {
-              return props.secondary;
-            },
-          })}
+      retry={primaryRecovery(props)}
+      secondary={props.secondary}
       dataSet={props.dataSet}
     />
   );
@@ -255,20 +414,38 @@ export type DenialView = {
   readonly dataSet: Tracking;
 };
 
-/** Explains why a page or task is unavailable and offers the next permitted action. */
+function useWayBack(): EmptyStateAction | undefined {
+  const { t } = useLingui();
+  const router = useOptionalRouter();
+  if (router === undefined) return undefined;
+  return {
+    get label() {
+      return t`Go back`;
+    },
+    onClick: () => changeDestination(router, { returnTo: '/' }),
+  };
+}
+
+/**
+ * Explains why a page or task is unavailable and offers the next permitted
+ * action. A page with no permitted action still offers the way back, so a
+ * denial is never a dead end.
+ */
 export function Restriction(props: {
   denial: DenialView;
   scope?: 'page' | 'task' | undefined;
 }): JSX.Element {
+  const back = useWayBack();
   const action = () => {
     const forward = props.denial.action;
-    return forward && { label: <>{forward.label}</>, onClick: forward.onPress };
+    if (forward === undefined) return props.scope === 'task' ? undefined : back;
+    return { label: <>{forward.label}</>, onClick: forward.onPress };
   };
   return (
     <Show
       when={props.scope === 'task'}
       fallback={
-        <Empty
+        <NothingHere
           scope="page"
           title={props.denial.title}
           body={props.denial.body}
@@ -306,89 +483,7 @@ export function Allowance(props: {
   );
 }
 
-type IllustrationProps = Pick<IconProps, 'size' | 'dataSet'>;
-type IllustrationComponent = Component<IllustrationProps>;
-
-function IllustrationPlaceholder(props: IllustrationProps): JSX.Element {
-  const edge = (): number =>
-    typeof props.size === 'number' ? props.size : iconSize[props.size ?? 'xl'];
-  return (
-    <svg width={edge()} height={edge()} class="shrink-0" aria-hidden="true" />
-  );
-}
-
-function deferredArt(
-  load: () => Promise<IllustrationComponent>
-): IllustrationComponent {
-  let cached: IllustrationComponent | undefined;
-  let pending: Promise<IllustrationComponent> | undefined;
-  return function DeferredArt(props: IllustrationProps): JSX.Element {
-    const [loaded, setLoaded] = createSignal<{
-      readonly component: IllustrationComponent;
-    } | null>(cached === undefined ? null : { component: cached });
-    if (cached === undefined) {
-      pending ??= load().then((component) => {
-        cached = component;
-        return component;
-      });
-      void pending.then((component) => {
-        setLoaded({ component });
-      });
-    }
-    const Mark = dynamicComponent(
-      () => loaded()?.component ?? IllustrationPlaceholder
-    );
-    return <Mark {...props} />;
-  };
-}
-
-type IllustrationModule = typeof import('@pkgs/ui-root-client-ts/illustration');
-type IllustrationName = {
-  [K in keyof IllustrationModule]: IllustrationModule[K] extends IllustrationComponent
-    ? K
-    : never;
-}[keyof IllustrationModule];
-
-const ILLUSTRATION_MODULE = deferredModule(
-  () => import('@pkgs/ui-root-client-ts/illustration')
-);
-
-const art = (name: IllustrationName): IllustrationComponent =>
-  deferredArt(() => ILLUSTRATION_MODULE.load().then((m) => m[name]));
-
-const SearchArt = art('SearchArt');
-
-const topics = {
-  home: HouseIcon,
-  friends: art('FriendsArt'),
-  games: GamesArt,
-  device: art('DeviceArt'),
-  history: art('HistoryArt'),
-  profile: art('ProfileArt'),
-  search: SearchArt,
-  matchmaking: art('MatchmakingArt'),
-  stats: art('StatsArt'),
-  archive: art('ArchiveArt'),
-  notifications: art('NotificationsArt'),
-  books: art('BooksArt'),
-  puzzle: art('PuzzleArt'),
-  tournaments: art('TournamentsArt'),
-  automation: art('AutomationArt'),
-  rewards: art('RewardsArt'),
-  victory: art('VictoryArt'),
-  settings: art('SettingsArt'),
-  theme: art('ThemeArt'),
-  rules: art('RulesArt'),
-  'time-control': art('TimeControlArt'),
-  locked: LockIcon,
-  offline: WifiOffIcon,
-  information: InfoIcon,
-  permission: KeyRoundIcon,
-  quota: ClockIcon,
-  failure: CircleAlertIcon,
-} as const;
-
-export type StateSubject = keyof typeof topics;
+export type StateSubject = Exclude<keyof typeof topics, 'private'>;
 
 /** Identify a subject at its point of use. The subject has no independent interaction or accessibility label. */
 export function Subject(props: {
@@ -437,7 +532,7 @@ function Opening() {
 }
 
 const recoverySymbols = {
-  'unknown-route': SearchArt,
+  'unknown-route': topics.search,
   unavailable: GamesArt,
   missing: GamesArt,
   offline: WifiOffIcon,

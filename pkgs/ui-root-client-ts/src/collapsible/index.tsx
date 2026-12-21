@@ -38,7 +38,7 @@ export function Collapsible(props: CollapsibleProps): JSX.Element {
       {...dataAttrs({ component: 'Collapsible', ...props.dataSet })}
     >
       <CollapsibleTrigger
-        class="clickable clickableTint flex-row items-center gap-2 py-2"
+        class="clickable clickableTint hitTarget flex-row items-center gap-2 py-2"
         type="button"
       >
         <Show

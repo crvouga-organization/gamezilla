@@ -218,12 +218,33 @@ function toggleSalvoTarget(
   return [...current, cell];
 }
 
+function createSalvoTargets(needed: () => number, resetKey: () => string) {
+  const cues = useGameCuePort();
+  const [staged, setStaged] = createSignal<readonly string[]>(() => {
+    resetKey();
+    return [];
+  });
+  const [full, setFull] = createSignal(() => {
+    staged();
+    return false;
+  });
+  const toggle = (cell: string): void => {
+    setFull(staged().length >= needed() && !staged().includes(cell));
+    setStaged(toggleSalvoTarget(staged(), cell, needed(), cues));
+  };
+  const clear = (): void => {
+    if (staged().length === 0) return;
+    setStaged([]);
+    cues.feel?.('deselect');
+  };
+  return { staged, full, toggle, clear };
+}
+
 export function createSalvoStaging(
   props: GameBoardProps,
   battle: () => BattleshipPosition,
   interactive: () => boolean
 ) {
-  const cues = useGameCuePort();
   const needed = createMemo(() => {
     const game = battle();
     return isSalvo(game.mode) && game.winner === null
@@ -236,19 +257,12 @@ export function createSalvoStaging(
   const resetKey = createMemo(
     () => `${props.position}\0${props.syncKey}\0${props.orientation}`
   );
-  const [staged, setStaged] = createSignal<readonly string[]>(() => {
-    resetKey();
-    return [];
-  });
+  const targets = createSalvoTargets(needed, resetKey);
+  const { staged } = targets;
   const submission = createSalvoFiring(props);
   const toggle = (cell: string): void => {
     if (!active() || submission.firing()) return;
-    setStaged(toggleSalvoTarget(staged(), cell, needed(), cues));
-  };
-  const clear = (): void => {
-    if (staged().length === 0) return;
-    setStaged([]);
-    cues.feel?.('deselect');
+    targets.toggle(cell);
   };
   const fire = (): void => {
     if (!active() || submission.firing() || staged().length !== needed())
@@ -261,8 +275,9 @@ export function createSalvoStaging(
           needed: needed(),
           staged: staged(),
           firing: submission.firing(),
+          full: targets.full(),
           fire,
-          clear,
+          clear: targets.clear,
         }
       : undefined
   );
@@ -272,7 +287,7 @@ export function createSalvoStaging(
     staged,
     firing: submission.firing,
     toggle,
-    clear,
+    clear: targets.clear,
     state,
   };
 }
@@ -369,7 +384,7 @@ export function createTactics(
             purpose="guidance"
             update="event"
             liveValue
-          >{t`Radar at ${shot().cell.toUpperCase()} · Occupied cells ${shot().contacts} of ${radarArea(shot().cell, battle().mode).length}`}</Narrative>
+          >{t`Radar at ${shot().cell.toUpperCase()} · Ships in ${shot().contacts} of ${radarArea(shot().cell, battle().mode).length}`}</Narrative>
         )}
       </Show>
     </>

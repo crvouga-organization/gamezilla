@@ -7,7 +7,10 @@ import { Button } from '../button/index';
 import type { ButtonIntent } from '../button-face';
 import { ValidationMessage } from '../form-field/index';
 import type { MutationCompletion } from '../mutation-lifecycle';
-import { MutationOutcomeUnknownError } from '../mutation-outcome-unknown-error';
+import {
+  explanationOf,
+  MutationOutcomeUnknownError,
+} from '../mutation-outcome-unknown-error';
 import { useLayoutMode } from '../use-layout-mode';
 import {
   type UseMutationButtonResult,
@@ -125,7 +128,9 @@ function FormSaveError(props: {
     >
       <div role="alert">
         <ValidationMessage>
-          {props.submit.errorLabel ?? t`Couldn't save`}
+          {explanationOf(props.mutation.error()) ??
+            props.submit.errorLabel ??
+            t`Couldn't save`}
         </ValidationMessage>
       </div>
     </Show>

@@ -8,6 +8,7 @@ import { useSignInModal } from './auth-modals-context';
 import { useAccountDevices } from './use-account-devices';
 import { useMyAccountId } from './use-current-user';
 import { useFirstSyncFailed } from './use-first-sync-failed';
+import { useSignOutEverywhere } from './use-sign-out-everywhere';
 
 /** `/more/account/devices`: wires `AccountDevicesScreenView` to sync. */
 export function AccountDevicesScreen(): JSX.Element {
@@ -17,6 +18,7 @@ export function AccountDevicesScreen(): JSX.Element {
   const signIn = useSignInModal();
   const clipboard = useClipboard();
   const syncFailed = useFirstSyncFailed();
+  const everywhere = useSignOutEverywhere();
   const scopedAccountId = createMemo(() => (signedIn() ? accountId() : null));
   const devices = useAccountDevices(scopedAccountId);
   const status = () => {
@@ -34,6 +36,10 @@ export function AccountDevicesScreen(): JSX.Element {
         router.push(`/more/account/device/${deviceId}`)
       }
       copy={(text) => clipboard.writeText(text)}
+      signingOutEverywhere={everywhere.confirming()}
+      onSignOutEverywhere={everywhere.open}
+      onCancelSignOutEverywhere={everywhere.close}
+      onConfirmSignOutEverywhere={everywhere.confirm}
     />
   );
 }

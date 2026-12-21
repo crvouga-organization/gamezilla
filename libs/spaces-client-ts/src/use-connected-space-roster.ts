@@ -5,6 +5,7 @@ import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messa
 import { useNamedRoomRoster } from '@pkgs/room-root-client-ts/room-clients-context';
 import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
 import { type Accessor, createMemo } from 'solid-js';
+import { idsThroughDrops } from './ids-through-drops';
 import {
   useHasSpaceRoomSession,
   useSpaceRoomClientId,
@@ -44,6 +45,11 @@ export function useConnectedSpaceRoster(): Accessor<readonly RoomActor[]> {
         (actor.id === hostId || Object.hasOwn(seats(), actor.id))
     );
   });
-  useSyncedProfiles(() => people().map((person) => person.id));
+  useSyncedProfiles(
+    idsThroughDrops(
+      () => people().map((person) => person.id),
+      () => connected() && synced()
+    )
+  );
   return people;
 }

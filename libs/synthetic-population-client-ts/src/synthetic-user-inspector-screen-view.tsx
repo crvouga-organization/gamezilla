@@ -22,6 +22,8 @@ export type SyntheticUserInspectorScreenViewProps = {
   readonly user: SyntheticUserName | undefined;
   /** The live DOM capture for its current session, if one is current. */
   readonly snapshot: Inspection | null;
+  /** When a capture was last asked for, if one was. */
+  readonly requestedAt?: string | null | undefined;
   readonly loading: boolean;
   /** The last read failed; its retry reads again. */
   readonly failed: boolean;
@@ -45,15 +47,28 @@ function InspectorScreen(props: {
     >
       <Section purpose="directory">
         <Show when={props.population.failed}>
-          <Failure
-            scope="section"
-            title={<Trans>Synthetic User could not be loaded.</Trans>}
-            body={<Trans>Check your connection and try again.</Trans>}
-            retry={{ onClick: () => props.population.onRefresh() }}
-          />
+          <Show
+            when={props.population.user === undefined}
+            fallback={
+              <Failure
+                read="outdated"
+                scope="section"
+                retry={() => props.population.onRefresh()}
+              />
+            }
+          >
+            <Failure
+              read="absent"
+              scope="section"
+              title={<Trans>This Synthetic User could not be loaded</Trans>}
+              retry={() => props.population.onRefresh()}
+            />
+          </Show>
         </Show>
         <SyntheticUserDom
           snapshot={props.population.snapshot}
+          requestedAt={props.population.requestedAt ?? null}
+          known={props.population.user !== undefined}
           inspect={() => props.population.onInspect()}
         />
       </Section>
@@ -63,9 +78,12 @@ function InspectorScreen(props: {
 
 /**
  * `/admin/observatory/synthetic-users/:id/inspector`, presentational: one
- * Synthetic User's in-process UI inspector — a request for a live DOM
- * capture and, once one is current, its route, controls, recent actions
- * and sanitized markup. A failed read offers a retry; its denied state
+ * Synthetic User's in-process UI inspector. It leads with how old the
+ * capture is, and whether a newer one has been asked for, beside the
+ * request for one; then, once a capture is current, where the Synthetic
+ * User is, what it just did (newest first), what it can press, and the
+ * sanitized markup last. A failed first read offers a retry; a later one
+ * keeps the capture and says it may be out of date; its denied state
  * replaces it. `SyntheticUserInspectorScreen` wires it.
  */
 export function SyntheticUserInspectorScreenView(

@@ -139,7 +139,7 @@ function MoveButton(props: {
           props.onSelect(props.move.ply);
         }}
       >
-        {props.move.label}
+        <span class={styles['moveLabel']}>{props.move.label}</span>
         <Show when={props.move.grade}>
           {(grade) => <MoveGradeMark grade={grade()} size="sm" />}
         </Show>

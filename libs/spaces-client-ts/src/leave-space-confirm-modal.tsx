@@ -34,6 +34,7 @@ type LeaveSpaceCopy = Pick<
   | 'successTitle'
   | 'successBody'
   | 'errorTitle'
+  | 'errorBody'
 >;
 
 function LeaveSpaceTitle(props: {
@@ -63,8 +64,8 @@ function memberLeaveCopy(): LeaveSpaceCopy {
   return {
     message: (
       <Trans>
-        You'll leave on all your devices. You can join again while the space is
-        live.
+        The space keeps going for everyone else. You'll leave on all your
+        devices and can join again while it's live.
       </Trans>
     ),
     submitLabel: <Trans>Leave space</Trans>,
@@ -75,6 +76,11 @@ function memberLeaveCopy(): LeaveSpaceCopy {
       <Trans>You can join again from Spaces or the link while it's live.</Trans>
     ),
     errorTitle: <Trans>Couldn't leave space</Trans>,
+    errorBody: (
+      <Trans>
+        You're still in the space. Check your connection and try again.
+      </Trans>
+    ),
   };
 }
 
@@ -83,7 +89,8 @@ function hostEndCopy(): LeaveSpaceCopy {
     message: (
       <Trans>
         Everyone in it leaves and the space stops. It stays under Stopped
-        spaces, but nobody can join it again.
+        spaces, but nobody can join it again. To step away and keep it going,
+        minimize it instead.
       </Trans>
     ),
     submitLabel: <Trans>Stop space</Trans>,
@@ -92,6 +99,11 @@ function hostEndCopy(): LeaveSpaceCopy {
     successTitle: <Trans>Space stopped</Trans>,
     successBody: <Trans>Everyone in it is back in Spaces.</Trans>,
     errorTitle: <Trans>Couldn't stop space</Trans>,
+    errorBody: (
+      <Trans>
+        The space is still going. Check your connection and try again.
+      </Trans>
+    ),
   };
 }
 
@@ -131,6 +143,7 @@ export function LeaveSpaceConfirmModal(
       successTitle={copy().successTitle}
       successBody={copy().successBody}
       errorTitle={copy().errorTitle}
+      errorBody={copy().errorBody}
       taskId="leave-space-confirm"
       submitDataSet={{ testid: Handles.spaceLeaveConfirm }}
       dismissDataSet={{ testid: Handles.spaceMutationDismiss }}

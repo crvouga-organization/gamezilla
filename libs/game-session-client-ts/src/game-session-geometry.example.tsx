@@ -132,3 +132,34 @@ export async function expectFourSeatRail(seats: HTMLElement[]) {
     await expectLabelsOnOneLine(seat);
   }
 }
+
+function latestTurn(list: HTMLElement): HTMLElement {
+  const turn = list.querySelector<HTMLElement>('li[data-current-turn="true"]');
+  if (turn === null) throw new Error('The record needs a latest move');
+  return turn;
+}
+
+export async function expectLatestMoveWhole(canvasElement: HTMLElement) {
+  const record = await within(canvasElement).findByTestId(
+    'game-session-record'
+  );
+  const list = record.querySelector<HTMLElement>(
+    '[data-component="GameMoveList"]'
+  );
+  if (list === null) throw new Error('The record needs its move list');
+  const turn = latestTurn(list);
+  await waitFor(() => {
+    const frame = list.getBoundingClientRect();
+    const chip = turn.getBoundingClientRect();
+    if (chip.left < frame.left || chip.right > frame.right)
+      throw new Error('The latest move reaches past its move list');
+  });
+  const chip = turn.getBoundingClientRect();
+  for (const part of turn.children) {
+    const box = part.getBoundingClientRect();
+    if (box.width === 0 || box.top >= chip.bottom) continue;
+    await expect(box.left).toBeGreaterThanOrEqual(chip.left);
+    await expect(box.right).toBeLessThanOrEqual(chip.right);
+    await expect(part.scrollWidth).toBeLessThanOrEqual(part.clientWidth + 1);
+  }
+}

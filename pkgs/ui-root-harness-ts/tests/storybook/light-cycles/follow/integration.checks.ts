@@ -141,11 +141,12 @@ for (const phone of [true, false]) {
       await openFollowStory(page, phone, player, reduced);
       const arena = page.getByTestId('game-session-board-arena');
       const rider = arena.getByTestId('game-session-board-arena-rider-0');
+      const follows = player && phone;
       await expect(arena).toHaveAttribute(
         'data-follow',
-        player ? '0' : 'arena'
+        follows ? '0' : 'arena'
       );
-      await expect(rider).toHaveAttribute('aria-pressed', String(player));
+      await expect(rider).toHaveAttribute('aria-pressed', String(follows));
       await selectView(arena, 'arena');
       await capture(arena, info, 'full-arena');
       await selectView(arena, '0');

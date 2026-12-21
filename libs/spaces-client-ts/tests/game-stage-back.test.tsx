@@ -86,7 +86,10 @@ test('an unanswered resignation stays on the board, a refusal retries there, and
   expect(submissions).toBe(1);
   expect(returns).toBe(0);
   pending.reject(new Error('Connection needed'));
-  await screen.findByText('Connection needed');
+  await screen.findByText(
+    'The game is still going. Check your connection and try again.'
+  );
+  expect(screen.queryByText('Connection needed')).toBeNull();
   expect(returns).toBe(0);
   confirm();
   await Promise.resolve();

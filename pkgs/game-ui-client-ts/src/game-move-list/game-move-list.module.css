@@ -121,6 +121,11 @@
   cursor: pointer;
   transition: background-color var(--ui-duration-fast) var(--ui-easing-standard);
 }
+.moveLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .list[data-layout="table"] .moveButton {
   min-width: 0;
   padding-block: var(--ui-space-1);
@@ -221,7 +226,33 @@
     max-height: none;
     overflow: auto hidden;
     scrollbar-width: none;
-    padding-inline: var(--ui-space-2);
+    padding-inline: var(--ui-space-1);
+    container: move-strip / inline-size;
+  }
+  [data-game-fixed="true"]
+    [data-game-slot="history"]
+    .list[data-layout="table"]
+    .turn[data-current-turn="true"] {
+    flex-flow: row-reverse wrap;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    max-inline-size: 100cqi;
+    padding-inline: var(--ui-space-1);
+    block-size: calc(var(--ui-space-8) + 2px);
+    overflow: clip;
+    overflow-clip-margin: var(--ui-space-1);
+    & > .number {
+      order: var(--move-columns);
+    }
+    & > .move {
+      order: calc(var(--move-columns) + 1 - var(--move-column));
+      flex-shrink: 0;
+      max-inline-size: 100%;
+    }
+    & .moveButton {
+      max-inline-size: 100%;
+      white-space: nowrap;
+    }
   }
   [data-game-fixed="true"]
     [data-game-slot="history"]

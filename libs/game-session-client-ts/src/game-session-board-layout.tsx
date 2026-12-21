@@ -22,11 +22,13 @@ import { SessionCompanion } from './session-companion';
 
 /** The title-row facts and exact watcher count. */
 export function FrameFacts(
-  props: Pick<FramePlaceProps, 'status' | 'watchers'>
+  props: Pick<FramePlaceProps, 'status' | 'watchers'> & {
+    readonly opponent?: string | null | undefined;
+  }
 ): JSX.Element {
   return (
     <>
-      <SessionTerms status={props.status} />
+      <SessionTerms status={props.status} opponent={props.opponent} />
       <Audience subject="viewers" count={props.watchers} />
     </>
   );

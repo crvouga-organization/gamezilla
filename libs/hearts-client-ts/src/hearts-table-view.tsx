@@ -80,7 +80,8 @@ function seatFacts(held: number, score: number, taken?: number): string[] {
     plural(held, { one: '# card', other: '# cards' }),
     t`Score ${score}`,
   ];
-  if (taken !== undefined) facts.push(t`Deal points ${taken}`);
+  if (taken !== undefined)
+    facts.push(taken < 0 ? t`This deal ${taken}` : t`This deal +${taken}`);
   return facts;
 }
 
@@ -112,7 +113,10 @@ export function tableSeats(
   const near = seatOfSide(board.orientation);
   const trick = currentTrick(position);
   const priorTricks = (position.plays.length - (trick?.cards.length ?? 0)) / 4;
-  const points = view.dealPoints ? takenPoints(position) : undefined;
+  const points =
+    view.dealPoints && position.phase !== 'pass'
+      ? takenPoints(position)
+      : undefined;
   const deciding = seatToPlay(position);
   const taker = trick?.cards.length === 4 ? trickWinner(trick) : null;
   return ([0, 1, 2, 3] as const).map((offset) => {
@@ -301,7 +305,7 @@ function leadCenter(
     deciding !== null && sideOfSeat(deciding) === view.viewer
       ? t`Your turn.`
       : t`${next} to play.`;
-  return `${summary} ${turn} ${broken}`.trim();
+  return [turn, broken, summary].filter(Boolean).join(' ');
 }
 
 function playCenter(
@@ -369,6 +373,17 @@ function penaltyValue(card: Card, rules: HeartsRulesConfig) {
   };
 }
 
+function refusalText(
+  position: HeartsPosition,
+  reason: string
+): string | undefined {
+  const led = currentTrick(position)?.cards[0];
+  if (reason !== 'follow suit' || led === undefined)
+    return heartsRefusal(reason);
+  const suit = suitName(suitOf(led));
+  return t`You must follow suit: ${suit} were led.`;
+}
+
 function highFirst(a: Card, b: Card): number {
   return (
     SUITS.indexOf(suitOf(a)) - SUITS.indexOf(suitOf(b)) || rankOf(b) - rankOf(a)
@@ -402,7 +417,7 @@ export function handCards(
   const refusal = (card: Card): string | undefined => {
     if (!myTurn) return undefined;
     const reason = cardRefusal(position, seat, held, card);
-    return reason === null ? undefined : heartsRefusal(reason);
+    return reason === null ? undefined : refusalText(position, reason);
   };
   const selecting = passing || view.confirmPlay;
   const rules =

@@ -27,15 +27,10 @@ export function QuoridorTurn(props: {
 
 type Interaction = { readonly children: JSX.Element } & (
   | { readonly task: 'access' }
+  | { readonly task: 'turn' }
   | { readonly task: 'target' }
   | { readonly task: 'choices'; readonly testId: string }
-  | { readonly task: 'wall'; readonly input: 'coordinate' }
-  | {
-      readonly task: 'wall';
-      readonly input: 'board';
-      /** The board edge farthest from the pending wall. */
-      readonly edge: 'top' | 'bottom';
-    }
+  | { readonly task: 'wall'; readonly input: 'coordinate' | 'board' }
 );
 
 /** The selected input determines when the pending wall decision must be revealed. */
@@ -47,6 +42,7 @@ export function QuoridorInteraction(props: Interaction): JSX.Element {
         <StackHorizontal
           dataSet={availability(props)}
           align={props.task === 'access' ? undefined : 'center'}
+          justify={props.task === 'turn' ? 'center' : undefined}
           gap={props.task === 'access' ? undefined : 'xs'}
           wrap={props.task === 'choices'}
           testId={props.task === 'choices' ? props.testId : undefined}
@@ -62,6 +58,7 @@ export function QuoridorInteraction(props: Interaction): JSX.Element {
 
 function availability(props: Interaction): Record<string, string> | undefined {
   if (props.task === 'access') return { 'quoridor-access': '' };
+  if (props.task === 'turn') return { 'quoridor-turn': '' };
   if (props.task === 'target')
     return { 'quoridor-coordinates': 'true', 'board-input': '' };
   if (props.task === 'choices') return { 'quoridor-tools': 'true' };
@@ -90,9 +87,6 @@ function WallDecision(props: {
       dataSet={{
         component: 'QuoridorWallConfirmation',
         'quoridor-confirmation': 'true',
-        ...(props.wall.input === 'board'
-          ? { 'quoridor-edge': props.wall.edge }
-          : {}),
       }}
     >
       {props.children}

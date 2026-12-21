@@ -5,6 +5,7 @@ import {
   Entry,
   PreferenceToggle,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
 
 import type { JSX } from '@solidjs/web';
@@ -12,36 +13,51 @@ import { Show } from 'solid-js';
 
 function LiveMetrics(props: { readonly snap: PerfSnapshot }): JSX.Element {
   const { t } = useLingui();
-  const inp = (): string => {
+  const measuring = (): string => t`Measuring…`;
+  const frameRate = (): string =>
+    props.snap.fps === 0 ? measuring() : String(props.snap.fps);
+  const response = (): string => {
     const ms = props.snap.inpMs;
-    return ms === null ? '—' : `${String(ms)} ms`;
+    return ms === null ? measuring() : t`${ms} ms`;
   };
 
   return (
     <Collection
       scope="topic"
       title={<Trans>Live metrics</Trans>}
-      note={<Trans>Sampled while the monitor is on.</Trans>}
+      note={
+        <Trans>
+          About 60 frames per second looks smooth. A response under 200 ms feels
+          instant.
+        </Trans>
+      }
       dataSet={{ testid: 'perf-live-metrics' }}
     >
       <Entry
         behavior="read"
         title={t`Frames per second`}
-        value={String(props.snap.fps)}
+        description={t`How smoothly the screen is drawn`}
+        value={frameRate()}
       />
       <Entry
         behavior="read"
-        title={t`Interaction to next paint`}
-        value={inp()}
+        title={t`Slowest response`}
+        description={t`From a tap or key press to the screen updating`}
+        value={response()}
       />
       <Entry
         behavior="read"
-        title={t`Long tasks`}
+        title={t`Long pauses`}
+        description={t`Times the app was busy for over 50 ms`}
         value={String(props.snap.longTaskCount)}
       />
       <Show when={props.snap.longestScript}>
         {(script) => (
-          <Entry behavior="read" title={t`Slowest script`} value={script()} />
+          <Entry
+            behavior="read"
+            title={t`Slowest script`}
+            description={<Phrase purpose="diagnostic">{script()}</Phrase>}
+          />
         )}
       </Show>
     </Collection>
@@ -85,14 +101,12 @@ export function PerformanceSettingsScreenView(
         title={<Trans>Monitor</Trans>}
         note={
           <Trans>
-            Shows frame rate and responsiveness at the top of the screen. Off by
-            default.
+            Shows frame rate and responsiveness at the top of the screen.
           </Trans>
         }
       >
         <PreferenceToggle
           title={t`Performance monitor`}
-          description={props.enabled ? t`On` : t`Off`}
           topic="monitor"
           value={props.enabled}
           change={props.onEnabledChange}

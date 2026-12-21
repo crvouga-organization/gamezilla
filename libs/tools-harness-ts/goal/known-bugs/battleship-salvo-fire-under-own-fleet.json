@@ -1,0 +1,4 @@
+{
+  "summary": "On wide screens the Salvo status, Fire salvo and Clear targets controls sat under the player's own fleet, away from the Targeting board they act on. They now render inside the Targeting panel, directly under the rival's waters.",
+  "regressionTest": "libs/battleship-client-ts/tests/salvo-board.test.tsx"
+}

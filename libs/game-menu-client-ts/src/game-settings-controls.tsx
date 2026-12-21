@@ -7,7 +7,7 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show, untrack } from 'solid-js';
+import { type Accessor, createMemo, For, Show, untrack } from 'solid-js';
 import {
   type ChoicePreference,
   type GamePreference,
@@ -16,13 +16,26 @@ import {
 } from './game-preferences';
 import { type GameSettingsPlace, gameSettingsHandle } from './game-settings';
 
+type PreferenceState = ReturnType<typeof usePreferenceState>;
+
+export type GamePreferenceStates = ReadonlyMap<GamePreference, PreferenceState>;
+
 type RowProps<Preference extends GamePreference> = {
   readonly preference: Preference;
+  readonly states: GamePreferenceStates | undefined;
   readonly testId: string;
 };
 
+function rowState(props: RowProps<GamePreference>): PreferenceState {
+  return untrack(
+    () =>
+      props.states?.get(props.preference) ??
+      usePreferenceState(props.preference)
+  );
+}
+
 function ToggleRow(props: RowProps<TogglePreference>): JSX.Element {
-  const [value, setValue] = untrack(() => usePreferenceState(props.preference));
+  const [value, setValue] = rowState(props);
   return (
     <PreferenceToggle
       title={props.preference.title()}
@@ -36,7 +49,7 @@ function ToggleRow(props: RowProps<TogglePreference>): JSX.Element {
 }
 
 function ChoiceRow(props: RowProps<ChoicePreference<string>>): JSX.Element {
-  const [value, setValue] = untrack(() => usePreferenceState(props.preference));
+  const [value, setValue] = rowState(props);
   const segments = createMemo(() =>
     props.preference.options.map((option) => ({
       key: option.key,
@@ -83,6 +96,7 @@ export function GamePreferenceRows(props: {
   readonly gameId: string;
   readonly place: GameSettingsPlace;
   readonly preferences: readonly GamePreference[];
+  readonly states?: GamePreferenceStates | undefined;
 }): JSX.Element {
   return (
     <For each={props.preferences}>
@@ -92,6 +106,7 @@ export function GamePreferenceRows(props: {
             {(toggle) => (
               <ToggleRow
                 preference={toggle}
+                states={props.states}
                 testId={gameSettingsHandle(
                   props.gameId,
                   props.place,
@@ -104,6 +119,7 @@ export function GamePreferenceRows(props: {
             {(choice) => (
               <ChoiceRow
                 preference={choice}
+                states={props.states}
                 testId={gameSettingsHandle(
                   props.gameId,
                   props.place,
@@ -116,4 +132,30 @@ export function GamePreferenceRows(props: {
       )}
     </For>
   );
+}
+
+export function useGamePreferencesReset(
+  preferences: readonly GamePreference[]
+): {
+  readonly states: GamePreferenceStates;
+  readonly changed: Accessor<boolean>;
+  readonly reset: () => void;
+} {
+  const states: GamePreferenceStates = new Map(
+    preferences.map((preference) => {
+      const state = usePreferenceState(preference);
+      return [preference, state];
+    })
+  );
+  const changed = createMemo(() =>
+    [...states].some(([preference, [value]]) => value() !== preference.default)
+  );
+  return {
+    states,
+    changed,
+    reset: () => {
+      for (const [preference, [, setValue]] of states)
+        setValue(preference.default);
+    },
+  };
 }

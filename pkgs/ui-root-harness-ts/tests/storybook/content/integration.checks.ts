@@ -42,7 +42,7 @@ async function expectNothingToSave(page: Page, state: 'loading' | 'failed') {
     page.getByText(
       state === 'loading'
         ? 'Reading population settings…'
-        : 'Population settings could not be loaded.',
+        : 'Population settings could not be loaded',
       { exact: true }
     )
   ).toBeVisible();
@@ -91,7 +91,10 @@ for (const width of [390, 768, 1440]) {
     page,
   }) => {
     await open(page, 'screens-matchmaking-home--find-fails', width);
-    const retry = await expectReadableRetryToast(page, "Couldn't do that");
+    const retry = await expectReadableRetryToast(
+      page,
+      "Couldn't start the search."
+    );
     await expect(retry).toBeEnabled();
   });
 
@@ -369,8 +372,8 @@ test('storybook integration: a deleted profile has a readable heading and direct
   ).toBeVisible();
   await expect(page.getByText(/morgan|5a1e0000/i)).toHaveCount(0);
   await expect(
-    page.getByRole('link', { name: 'Return to Friends' })
-  ).toHaveAttribute('href', '/profile/friends');
+    page.getByRole('button', { name: 'Back to friends' })
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add friend' })).toHaveCount(0);
 });
 

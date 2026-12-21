@@ -274,7 +274,7 @@ test.each([false, true])(
         props: { error: f.state.error(), onStop: stop },
       });
       expect(screen.getByTestId('multiplayer-error').textContent).toContain(
-        'Press Stop to try again'
+        'Press Stop searching to try again'
       );
       expect(screen.getByTestId('multiplayer-stop')).toBeEnabled();
       expect(screen.queryByTestId('multiplayer-find')).toBeNull();

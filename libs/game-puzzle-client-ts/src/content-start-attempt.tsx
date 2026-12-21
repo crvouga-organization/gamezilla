@@ -12,6 +12,7 @@ import {
   type OperationLabels,
   useOperation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
@@ -19,17 +20,17 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { useContentPackChoiceReady } from './use-content-pack-choice-ready';
 
-function useStartLabels(): OperationLabels {
+function useStartLabels(resuming: () => boolean): OperationLabels {
   const { t } = useLingui();
   return {
     get idle() {
-      return t`Start a new attempt`;
+      return resuming() ? t`Start over` : t`Play`;
     },
     get loading() {
       return t`Starting…`;
     },
     get error() {
-      return t`Couldn't start an attempt`;
+      return t`Couldn't start the puzzle`;
     },
   };
 }
@@ -43,6 +44,7 @@ type StartAttemptProps = {
 function useStartAttempt(
   props: StartAttemptProps,
   choiceReady: ReturnType<typeof useContentPackChoiceReady>,
+  saved: () => string | undefined,
   onStarted: (attemptId: string) => void
 ) {
   const { t } = useLingui();
@@ -62,13 +64,13 @@ function useStartAttempt(
         }
       );
       if (!result.ok)
-        throw new Error(
+        throw explained(
           result.failures[0]?.message ??
             t`The attempt could not be saved. Try starting again.`
         );
       onStarted(attemptId);
     },
-    labels: useStartLabels(),
+    labels: useStartLabels(() => saved() !== undefined),
     get disabled() {
       return props.disabled || !choiceReady();
     },
@@ -102,7 +104,7 @@ function ContinueAttemptButton(props: {
       {(id) => (
         <Action
           scope="step"
-          label={t`Continue saved attempt`}
+          label={t`Continue`}
           task="play"
           run={() => game.open({ kind: 'attempt', attemptId: id() })}
           dataSet={{ testid: 'content-continue-attempt' }}
@@ -113,8 +115,9 @@ function ContinueAttemptButton(props: {
 }
 
 /**
- * Continue the saved attempt at a published puzzle, or start a new one;
- * whichever comes first for the person is the one filled command.
+ * Continue the saved attempt at a published puzzle, or play it from the
+ * start; whichever comes first for the person is the one filled command.
+ * With a saved attempt the second command says what it does: start over.
  */
 export function ContentStartAttempt(props: StartAttemptProps): JSX.Element {
   const decision = useDecision(PERMISSION.puzzlesPlay);
@@ -125,7 +128,7 @@ export function ContentStartAttempt(props: StartAttemptProps): JSX.Element {
   const [created, setCreated] = createSignal<string | null>(null);
   const resumable = useResumableAttempt(props);
   const selected = () => created() ?? resumable();
-  const start = useStartAttempt(props, choiceReady, setCreated);
+  const start = useStartAttempt(props, choiceReady, selected, setCreated);
   return (
     <Show
       when={decision().allowed}
@@ -136,6 +139,7 @@ export function ContentStartAttempt(props: StartAttemptProps): JSX.Element {
         <Action
           scope="step"
           purpose={selected() === undefined ? 'primary' : 'alternative'}
+          task={selected() === undefined ? 'play' : undefined}
           operation={start}
           dataSet={{ testid: 'content-start-attempt' }}
         />

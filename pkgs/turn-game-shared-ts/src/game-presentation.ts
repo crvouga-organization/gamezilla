@@ -15,7 +15,21 @@ export type GameArrival = {
   readonly before: string;
   readonly after: string;
 };
+export type GameBoardSeat = {
+  readonly side: GameSide;
+  readonly name?: string | undefined;
+};
 export type GameBoardProps = {
+  /**
+   * Who sits at each side, so a board names a player rather than their
+   * colour; absent or nameless where the names are not known.
+   */
+  readonly seats?: readonly GameBoardSeat[] | undefined;
+  /**
+   * The board shows a recorded game, not a live table: nothing on it can be
+   * played and nothing on it is waiting on another player.
+   */
+  readonly replay?: boolean | undefined;
   readonly privateChoices?:
     | readonly {
         readonly side: GameSide;

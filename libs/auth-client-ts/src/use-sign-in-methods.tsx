@@ -1,5 +1,3 @@
-import type { I18n } from '@lingui/core';
-import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
 import type {
   OauthProviderId,
   SignInMethodId,
@@ -14,7 +12,7 @@ import {
   createSignal,
 } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
-import { authFlowErrorMessage } from './auth-flow-messages';
+import { explainingAuthFailure } from './auth-flow-messages';
 import type { SignInCapabilities } from './sign-in-capabilities-context';
 import { useSignInCapabilities } from './sign-in-capabilities-context';
 import type { SignInMethodsView } from './sign-in-methods-section';
@@ -22,8 +20,6 @@ import { useFirstSyncFailed } from './use-first-sync-failed';
 import { useIdentityRefresh } from './use-identity-refresh';
 import type { LinkedIdentity } from './use-linked-identities';
 import { useLinkedIdentities } from './use-linked-identities';
-
-type LinguiI18n = Accessor<I18n>;
 
 function asError(error: unknown): Error {
   return error instanceof Error ? error : new Error(String(error));
@@ -42,18 +38,6 @@ function signInProviderOptions(
     .filter(isOauthProviderId)
     .filter((provider) => !enabled.includes(provider));
   return [...enabled, ...extra];
-}
-
-async function linkProviderWithMessage(
-  port: AuthClientPort,
-  i18n: LinguiI18n,
-  provider: OauthProviderId
-): Promise<void> {
-  try {
-    await port.linkProvider(provider);
-  } catch (error) {
-    throw new Error(authFlowErrorMessage(i18n(), asError(error)));
-  }
 }
 
 export type SignInMethods = {
@@ -87,11 +71,7 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   const unlink = async (): Promise<void> => {
     const provider = removing();
     if (provider === null) return;
-    try {
-      await port.unlinkProvider(provider);
-    } catch (error) {
-      throw new Error(authFlowErrorMessage(i18n(), asError(error)));
-    }
+    await explainingAuthFailure(i18n(), () => port.unlinkProvider(provider));
     await refresh();
   };
   const arriving = () =>
@@ -107,7 +87,8 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   return {
     view,
     removing,
-    connect: (provider) => linkProviderWithMessage(port, i18n, provider),
+    connect: (provider) =>
+      explainingAuthFailure(i18n(), () => port.linkProvider(provider)),
     remove: setRemoving,
     cancelRemove: () => setRemoving(null),
     confirmRemove: async () => {

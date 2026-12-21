@@ -161,6 +161,8 @@ function lessonOpen(
 export function GameClassroomScreen(props: {
   readonly gameId: string;
   readonly title: string;
+  /** One line saying what the game is, shown over the list of lessons. */
+  readonly summary?: JSX.Element | undefined;
   readonly lesson: GameLesson;
   readonly cues?: GameCues | undefined;
   readonly onBack: () => void;
@@ -182,6 +184,7 @@ export function GameClassroomScreen(props: {
       />
       <ClassroomView
         title={props.title}
+        summary={props.summary}
         lesson={props.lesson}
         cues={props.cues}
         onCue={cuePort.play}

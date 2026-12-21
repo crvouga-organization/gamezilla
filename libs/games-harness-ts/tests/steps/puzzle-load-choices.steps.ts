@@ -105,7 +105,7 @@ Then(
   async (w, actor: Actor) => {
     expect(await w.s.read(readStopPuzzleChoice, actor)).toMatchObject({
       failed: true,
-      text: expect.stringContaining('Unknown operation'),
+      text: expect.stringContaining('It may still be running'),
     });
   }
 );

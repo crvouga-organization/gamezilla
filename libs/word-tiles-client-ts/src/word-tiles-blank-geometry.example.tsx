@@ -25,7 +25,7 @@ export async function expectBlankTargets(
   await expect(context).toHaveTextContent(
     testId === 'word-tiles-puzzle'
       ? 'Target: 20 points'
-      : 'Scores: Amber 0, Teal 0'
+      : 'Scores: avery 0, jordan_plays 0'
   );
   await expect(context).toHaveTextContent(
     testId === 'word-tiles-puzzle' ? 'Blank at j8' : 'Blank at h8'

@@ -137,7 +137,10 @@ export const Results: Story = {
 /** Nobody matched: a short heading and a next step, with the query still editable. */
 export const NoResults: Story = { args: { query: 'zzz' } };
 
-/** Offline with nobody on this device: search needs a connection. */
+/**
+ * Offline with nobody on this device: search needs a connection, and says
+ * the search will run once the connection returns.
+ */
 export const Offline: Story = {
   args: { query: 'jor', search: { ...IDLE, needsConnection: true } },
 };
@@ -230,8 +233,9 @@ export const RateLimitedWithLocalResults: Story = {
 
 /**
  * Nothing typed while people have asked to be friends: the requests waiting
- * sit in the desktop column over how finding people works, and as the
- * Friend requests entry under the field on a phone.
+ * sit in the desktop column over how finding people works (each with
+ * Accept on its row), and as the Friend requests entry under the field on
+ * a phone.
  */
 export const IdleWithFriendRequests: Story = {
   args: { recentQueries: ['jordan', 'morgan'] },

@@ -121,6 +121,11 @@ function RecordBoard(props: {
       }
       playedMoves={playedThrough(moves(), props.review.ply())}
       replayMoves={moves()}
+      replay
+      seats={props.record.participants.map((participant, index) => ({
+        side: participant.side,
+        name: props.review.players()[index]?.plainName,
+      }))}
       privateChoices={props.record.privateChoices}
       lastAction={props.record.moves[props.review.ply() - 1]?.action ?? null}
       orientation={props.review.side()}
