@@ -67,6 +67,7 @@ import {
   type UseMutationButtonResult,
   useMutationButton,
 } from '@pkgs/ui-root-client-ts/use-mutation-button';
+import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, untrack } from 'solid-js';
 import {
@@ -393,17 +394,19 @@ function activationLabel(props: Activation): JSX.Element {
 
 /** Activate a record or game target. Toggle and disclosure state are required for their respective behaviors. */
 export function Activate(props: Activation): JSX.Element {
-  const behavior = () =>
-    activationPolicy(
-      props.intent,
-      props.intent === 'review-move' ? props.selected : undefined
-    );
+  const describeContent = () =>
+    props.intent === 'inspect-performance' ||
+    props.intent === 'visit-space' ||
+    props.intent === 'browse-friends' ||
+    props.intent === 'resume-space';
+  const selected = () =>
+    props.intent === 'review-move' ? props.selected : undefined;
   return (
     <Pressable
-      {...behavior()}
+      {...activationPolicy(props.intent, selected())}
       onPress={props.run}
       disabled={props.disabled}
-      aria-label={props.name}
+      aria-label={describeContent() ? undefined : props.name}
       aria-expanded={
         props.intent === 'inspect-performance' ? props.expanded : undefined
       }
@@ -415,6 +418,7 @@ export function Activate(props: Activation): JSX.Element {
       testId={props.testId}
       dataSet={props.dataSet}
     >
+      {describeContent() ? <VisuallyHidden>{props.name}</VisuallyHidden> : null}
       {activationLabel(props)}
     </Pressable>
   );

@@ -87,7 +87,43 @@ test('the recorded sequence starts at zero and follows the newest claim', async 
 
 test('only a positive integer run number is a release sequence', () => {
   expect(parseSequence(' 42 ')).toBe(42);
-  for (const raw of [undefined, '', '0', '-1', '1.5', 'abc']) {
+  for (const raw of [
+    undefined,
+    '',
+    '0',
+    '-1',
+    '1.5',
+    'abc',
+    '1e3',
+    '0x10',
+    '9007199254740992',
+  ]) {
     expect(() => parseSequence(raw)).toThrow('positive integer');
   }
+});
+
+test('an invalid claim or damaged sequence cannot reset the release order', async () => {
+  const store = memoryStore();
+  await claimDataRelease(store, 9);
+  for (const sequence of [
+    0,
+    -1,
+    1.2,
+    Number.NaN,
+    Number.MAX_SAFE_INTEGER + 1,
+  ]) {
+    await expect(claimDataRelease(store, sequence)).rejects.toThrow(
+      'positive integer'
+    );
+  }
+  expect(await recordedSequence(store)).toBe(9);
+  const damaged: SequenceStore = {
+    get: async () => ({}),
+    put: async () => {
+      throw new Error('unexpected write');
+    },
+  };
+  await expect(claimDataRelease(damaged, 1)).rejects.toThrow(
+    'invalid stored release sequence'
+  );
 });

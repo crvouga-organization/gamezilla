@@ -24,6 +24,7 @@ export async function migrateHarnessPostgres(args: {
     sqlClient: args.sqlClient,
     logger,
     dbScope,
+    clock: { now: args.now },
     skipAdvisoryLock: true,
     skipSqliteCompat: true,
   });

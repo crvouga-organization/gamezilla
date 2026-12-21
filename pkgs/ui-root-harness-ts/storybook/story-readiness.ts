@@ -9,15 +9,20 @@ import {
 type Phase = { storyId: string; newPhase: string };
 type ReadinessState = { playing: boolean; inFlight: number };
 
-function clearReadiness(canvas: HTMLElement): void {
+function clearCompletion(canvas: HTMLElement): void {
   canvas.removeAttribute('data-story-ready');
+  canvas.removeAttribute('data-story-completed-id');
+}
+
+function clearReadiness(canvas: HTMLElement): void {
+  clearCompletion(canvas);
   canvas.removeAttribute('data-story-status');
   canvas.removeAttribute('data-story-error');
 }
 
 function markErrored(canvas: HTMLElement): void {
   canvas.setAttribute('data-story-status', 'error');
-  canvas.removeAttribute('data-story-ready');
+  clearCompletion(canvas);
 }
 
 function recordPhase(
@@ -27,7 +32,7 @@ function recordPhase(
 ): void {
   if (phase === 'loading') {
     state.inFlight += 1;
-    canvas.removeAttribute('data-story-ready');
+    clearCompletion(canvas);
   }
   if (phase === 'playing') state.playing = true;
   if (phase === 'played') state.playing = false;
@@ -54,7 +59,7 @@ function recordFinished(
   event: StoryFinishedPayload
 ): void {
   state.inFlight = Math.max(0, state.inFlight - 1);
-  if (event.status === 'error') {
+  if (event.status !== 'success' || canvas.hasAttribute('data-story-error')) {
     recordReporterFailure(canvas, event);
     markErrored(canvas);
     return;
@@ -66,6 +71,7 @@ function recordFinished(
   )
     return;
   canvas.setAttribute('data-story-status', 'success');
+  canvas.setAttribute('data-story-completed-id', event.storyId);
   canvas.setAttribute('data-story-ready', 'true');
 }
 
@@ -92,6 +98,8 @@ export function trackStoryReadiness(
   channel.on(STORY_RENDER_PHASE_CHANGED, phase);
   channel.on(STORY_FINISHED, finished);
   return () => {
+    if (canvas.getAttribute('data-story-completed-id') === storyId)
+      clearCompletion(canvas);
     channel.off(PLAY_FUNCTION_THREW_EXCEPTION, playError);
     channel.off(STORY_RENDER_PHASE_CHANGED, phase);
     channel.off(STORY_FINISHED, finished);

@@ -86,7 +86,9 @@ describe('Table', () => {
     expect(document.activeElement).toBe(ada);
     await user.tab();
     expect(document.activeElement).toBe(
-      screen.getByRole('row', { name: 'Open game against Grace' })
+      screen.getByRole('row', {
+        name: 'Open game against Grace',
+      })
     );
     await user.keyboard('{Enter}');
     await user.keyboard(' ');
@@ -125,7 +127,9 @@ describe('Table compact list', () => {
     expect(
       nth(items, 0).querySelector('[data-component="Icon"], svg')
     ).not.toBeNull();
-    const row = screen.getByRole('button', { name: 'Open game against Grace' });
+    const row = screen.getByRole('button', {
+      name: 'Open game against Grace Grace · 51 moves',
+    });
     row.focus();
     await user.keyboard('{Enter}');
     expect(onRowPress).toHaveBeenCalledWith('g2');
@@ -188,8 +192,8 @@ describe('Table compact sort', () => {
       { width: 390 }
     );
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
-    expect(screen.getByText('Sort by')).toBeVisible();
-    expect(screen.getAllByLabelText('Sort by').length).toBeGreaterThan(0);
+    expect(screen.getByText('Sort by', { ignore: '[hidden]' })).toBeVisible();
+    expect(screen.getAllByLabelText(/^Sort by/).length).toBeGreaterThan(0);
     const list = screen.getByRole('list', { name: 'Games' });
     expect(nth(within(list).getAllByRole('listitem'), 0)).not.toHaveAttribute(
       'data-pressable'

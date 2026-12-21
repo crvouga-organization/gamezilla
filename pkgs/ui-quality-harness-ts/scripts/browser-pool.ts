@@ -63,22 +63,24 @@ export type WorkerPageHandle = {
 };
 
 export async function buildAuditTreeInitScript(): Promise<string> {
-  const auditEntry = resolve(
-    import.meta.dirname,
-    '../../a11y-shared-ts/src/audit.ts'
-  );
+  const auditEntry = resolve(import.meta.dirname, 'browser-audit.ts');
   const built = await Bun.build({
     entrypoints: [auditEntry],
+    files: {
+      [auditEntry]: `
+        import { auditTree } from '@pkgs/a11y-shared-ts/audit';
+        Object.defineProperty(window, '__uiQualityAuditTree__', { value: auditTree });
+      `,
+    },
     target: 'browser',
-    format: 'esm',
+    format: 'iife',
     minify: true,
   });
   const output = built.outputs[0];
   if (!built.success || !output) {
     throw new Error('Failed to bundle @pkgs/a11y-shared-ts/audit');
   }
-  const code = (await output.text()).replace(/\bexport\s*\{[^}]*\};?\s*$/, '');
-  return `(function(){${code}window.__uiQualityAuditTree__=function(root){try{return auditTree(root);}catch(_){return [];}};})();`;
+  return output.text();
 }
 
 export function resolveChromeBinary(overridePath?: string): string | undefined {
@@ -275,50 +277,59 @@ export async function ensureFreshPage(
   return openWorkerPage(browser, auditInitScript);
 }
 
-export async function waitForStoryReady(page: Page): Promise<void> {
-  const handle = await page.waitForFunction(
-    () => {
-      const err = document.querySelector('.sb-errordisplay');
-      if (
-        err instanceof HTMLElement &&
-        getComputedStyle(err).display !== 'none'
-      ) {
-        return {
-          error:
-            err.textContent?.trim().slice(0, 200) ||
-            'Storybook error display visible',
-        };
-      }
-      const root = document.getElementById('storybook-root');
-      if (root?.getAttribute('data-story-status') === 'error') {
-        return {
-          error:
-            root.getAttribute('data-story-error') ??
-            'Storybook reported a render error',
-        };
-      }
-      return (
-        root?.getAttribute('data-story-ready') === 'true' && { error: null }
-      );
-    },
-    undefined,
-    { timeout: READY_TIMEOUT_MS }
-  );
-  const outcome: unknown = await handle.jsonValue();
+type StoryReadiness = false | { error: string | null };
+
+export function storyReadinessInPage(storyId: string): StoryReadiness {
+  const err = document.querySelector('.sb-errordisplay');
+  if (err instanceof HTMLElement && getComputedStyle(err).display !== 'none')
+    return {
+      error: `Storybook error display visible: ${err.innerText.trim().slice(0, 200)}`,
+    };
+  const root = document.getElementById('storybook-root');
+  if (root?.getAttribute('data-story-status') === 'error')
+    return {
+      error:
+        root.getAttribute('data-story-error') ||
+        'Storybook reported a render error',
+    };
+  if (root?.getAttribute('data-story-ready') !== 'true') return false;
+  const completed = root.getAttribute('data-story-completed-id');
   if (
-    typeof outcome === 'object' &&
-    outcome !== null &&
-    'error' in outcome &&
-    typeof outcome.error === 'string'
-  ) {
-    throw new Error(outcome.error);
+    completed !== storyId ||
+    root.getAttribute('data-story-status') !== 'success'
+  )
+    return {
+      error: `Expected ${storyId}, got incomplete or different story: ${String(completed)}`,
+    };
+  if (!root.childElementCount && !root.textContent?.trim())
+    return { error: `Empty Storybook root for ${storyId}` };
+  return { error: null };
+}
+
+function requireReady(outcome: StoryReadiness): void {
+  if (!outcome) throw new Error('Story changed during capture');
+  if (outcome.error !== null) throw new Error(outcome.error);
+}
+
+export async function waitForStoryReady(
+  page: Page,
+  storyId: string
+): Promise<void> {
+  const handle = await page.waitForFunction(storyReadinessInPage, storyId, {
+    timeout: READY_TIMEOUT_MS,
+  });
+  try {
+    requireReady(await handle.jsonValue());
+  } finally {
+    await handle.dispose();
   }
 }
 
 async function runAuditTreeInPage(page: Page): Promise<readonly ActFailure[]> {
   const raw = await page.evaluate<unknown>(() => {
     const fn: unknown = Reflect.get(window, '__uiQualityAuditTree__');
-    if (typeof fn !== 'function') return [];
+    if (typeof fn !== 'function')
+      throw new Error('The accessibility audit did not initialize');
     const modals = Array.from(
       document.body.querySelectorAll('[aria-modal="true"], dialog[open]')
     ).filter((el) => {
@@ -329,8 +340,7 @@ async function runAuditTreeInPage(page: Page): Promise<readonly ActFailure[]> {
       modals.at(-1) ??
       document.getElementById('storybook-root') ??
       document.body;
-    const out: unknown = Reflect.apply(fn, window, [target]);
-    return Array.isArray(out) ? out : [];
+    return Reflect.apply(fn, window, [target]);
   });
   return parseActFailures(raw);
 }
@@ -374,6 +384,7 @@ function emitStorySwitchInPage({
   const root = document.getElementById('storybook-root');
   if (root) {
     root.removeAttribute('data-story-ready');
+    root.removeAttribute('data-story-completed-id');
     root.removeAttribute('data-story-status');
     root.removeAttribute('data-story-error');
   }
@@ -386,12 +397,9 @@ function emitStorySwitchInPage({
   return true;
 }
 
-async function loadStoryIntoHandle(options: {
-  readonly handle: WorkerPageHandle;
-  readonly url: string;
-  readonly storyId: string;
-  readonly globals: Readonly<Record<string, string>>;
-}): Promise<void> {
+async function loadStoryIntoHandle(
+  options: CaptureStoryOptions
+): Promise<void> {
   const { handle, url, storyId, globals } = options;
   const switched = handle.loaded
     ? await handle.page.evaluate(emitStorySwitchInPage, {
@@ -410,7 +418,6 @@ async function loadStoryIntoHandle(options: {
     handle.loaded = true;
     handle.fontsReady = false;
   }
-  handle.currentStoryId = storyId;
 }
 
 async function capturePng(handle: WorkerPageHandle): Promise<Buffer> {
@@ -454,10 +461,8 @@ export type CapturedStoryFrame = {
   readonly screenshotMs: number;
 };
 
-export async function captureStoryFrame(
-  options: CaptureStoryOptions
-): Promise<CapturedStoryFrame> {
-  const { handle, url, storyId, globals, width, height, now } = options;
+async function prepareCapture(options: CaptureStoryOptions): Promise<void> {
+  const { handle, width, height } = options;
   handle.pageErrors.length = 0;
   handle.consoleErrors.length = 0;
   handle.failedRequests.length = 0;
@@ -466,11 +471,19 @@ export async function captureStoryFrame(
     handle.viewport.width = width;
     handle.viewport.height = height;
   }
+}
+
+export async function captureStoryFrame(
+  options: CaptureStoryOptions
+): Promise<CapturedStoryFrame> {
+  const { handle, storyId, width, height, now } = options;
+  await prepareCapture(options);
   const tNav = now();
-  await loadStoryIntoHandle({ handle, url, storyId, globals });
+  await loadStoryIntoHandle(options);
   const navMs = now() - tNav;
   const tReady = now();
-  await waitForStoryReady(handle.page);
+  await waitForStoryReady(handle.page, storyId);
+  handle.currentStoryId = storyId;
   const readyMs = now() - tReady;
   const tFonts = now();
   if (!handle.fontsReady) {
@@ -489,6 +502,7 @@ export async function captureStoryFrame(
   const geometryMs = now() - tGeom;
   const tShot = now();
   const png = await capturePng(handle);
+  requireReady(await handle.page.evaluate(storyReadinessInPage, storyId));
   return {
     png,
     domBundle,

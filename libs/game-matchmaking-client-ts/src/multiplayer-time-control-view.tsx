@@ -55,6 +55,14 @@ function SpeedRating(props: {
   );
 }
 
+function controlName(id: string): string {
+  const label = timeControlChoiceText(id);
+  const words = timeControlWords(id);
+  return words.includes(label)
+    ? words
+    : [label, words].filter(Boolean).join(' · ');
+}
+
 function SpeedSection(props: {
   readonly speed: ClockSpeed;
   readonly rating: MultiplayerRatingView | undefined;
@@ -88,7 +96,7 @@ function SpeedSection(props: {
           {(control) => (
             <Action
               label={timeControlChoiceText(control.id)}
-              name={timeControlWords(control.id)}
+              name={controlName(control.id)}
               selected={props.timeControl === control.id}
               run={() => props.onChoose(control.id)}
               dataSet={{
@@ -162,7 +170,7 @@ function PresetSection(props: {
           {(preset) => (
             <Action
               label={`${preset.name} · ${timeControlChoiceText(preset.id)}`}
-              name={`${preset.name} · ${timeControlWords(preset.id)}`}
+              name={`${preset.name} · ${controlName(preset.id)}`}
               selected={props.timeControl === preset.id}
               run={() => props.onChoose(preset.id)}
               dataSet={{

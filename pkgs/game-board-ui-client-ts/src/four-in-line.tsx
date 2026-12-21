@@ -291,7 +291,11 @@ export function FourInLine(props: TurnProps): JSX.Element {
   );
 }
 
-/** Shows the board with a rating for each supplied column, hiding the chart when no choices remain. */
+/**
+ * Shows move estimates alongside the turn status supplied as children.
+ * Each choice pairs a short column label with a 0–100 meter that announces
+ * the full label and result. An empty list shows only the turn status.
+ */
 export function ColumnRatings(props: {
   children: JSX.Element;
   choices: readonly {

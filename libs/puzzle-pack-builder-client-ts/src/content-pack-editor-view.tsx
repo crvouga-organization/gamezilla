@@ -151,6 +151,11 @@ function CandidateRow(
   > & { id: string; candidate: ContentPackCandidate | undefined }
 ) {
   const { t } = useLingui();
+  const [previewLabel, setPreviewLabel] = createSignal<string>();
+  const details = () =>
+    [previewLabel(), props.candidate?.title, props.candidate?.caption]
+      .filter(Boolean)
+      .join(' ');
   return (
     <Entry
       behavior="perform"
@@ -159,13 +164,14 @@ function CandidateRow(
         <Publication
           kind="puzzle"
           purpose="candidate"
+          onPreviewLabel={setPreviewLabel}
           preview={props.candidate?.preview}
           renderPreview={props.renderPreview}
         />
       }
       title={props.candidate?.title}
       description={props.candidate?.caption || undefined}
-      name={t`Add ${props.candidate?.title ?? ''} to the pack`}
+      name={t`Add ${details()} to the pack`}
       control={<EntryOperation operation="create" />}
       disabled={props.addDisabled}
       run={() => props.onAdd(props.id)}

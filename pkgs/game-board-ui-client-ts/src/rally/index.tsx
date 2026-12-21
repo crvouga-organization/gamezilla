@@ -12,7 +12,14 @@ import { Heading, Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createUniqueId, Match, Show, Switch } from 'solid-js';
+import {
+  createMemo,
+  createSignal,
+  createUniqueId,
+  Match,
+  Show,
+  Switch,
+} from 'solid-js';
 import {
   type CourtObstacles,
   type CourtSide,
@@ -136,15 +143,15 @@ function PaddleSlider(props: {
   const label = createMemo(() =>
     props.side === 'white' ? t`Left paddle` : t`Right paddle`
   );
+  const visible = createMemo(
+    () => mode() !== 'wide' && props.controls?.sides.includes(props.side)
+  );
+  const [target, setTarget] = createSignal(() =>
+    visible() && props.enabled ? paddle() : undefined
+  );
 
   return (
-    <Show
-      when={
-        mode() !== 'wide' && props.controls?.sides.includes(props.side)
-          ? props.controls
-          : undefined
-      }
-    >
+    <Show when={visible() ? props.controls : undefined}>
       {(controls) => (
         <RangeControl
           cue="none"
@@ -155,12 +162,14 @@ function PaddleSlider(props: {
           min={0}
           max={1000}
           step={paddleStep}
-          value={paddle()}
+          value={target() ?? paddle()}
           disabled={!props.enabled}
-          onInput={(target) => {
+          onInput={(value) => {
+            if (!props.enabled) return;
+            setTarget(value);
             controls().onInput(props.side, {
               kind: 'target',
-              target: target / 1000,
+              target: value / 1000,
             });
           }}
           dataSet={{ testid: `${props.testId}-${props.side}-control` }}

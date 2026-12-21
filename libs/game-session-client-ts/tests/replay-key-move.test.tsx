@@ -94,5 +94,5 @@ test('Next key move goes to each one in turn and stops after the last', () => {
 test('a game whose moves are not graded has no key move control', () => {
   mount([]);
   expect(screen.queryByRole('button', { name: 'Next key move' })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Next move' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /Next move/ })).toBeTruthy();
 });

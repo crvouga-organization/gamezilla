@@ -138,7 +138,7 @@ test('editor lets authors toggle wrap-around edges cleanly', () => {
   ));
   try {
     fireEvent.click(view.getByTestId('numberlink-options-toggle'));
-    fireEvent.click(view.getByRole('button', { name: 'Wrap edges' }));
+    fireEvent.click(view.getByRole('button', { name: /^Wrap edges / }));
     fireEvent.click(
       view.getAllByText('All edges (torus)').at(-1) ??
         view.getByText('All edges (torus)')
@@ -159,7 +159,7 @@ test('gates announce direction and waypoints announce pair and sequence', () => 
       'One-way gate pointing west'
     );
     expect(f.cell(7).getAttribute('aria-label')).toContain(
-      'Waypoint 2 for pair 2'
+      'Waypoint 22: stop 2 for pair 2'
     );
     expect(f.board.querySelectorAll('[data-lock]').length).toBe(3);
     fireEvent.click(f.cell(4), { detail: 0 });

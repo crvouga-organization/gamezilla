@@ -51,7 +51,7 @@ export default function SpacesSession(props: {
   createEffect(
     () => engine.paintReady() && dbReady(),
     (ready) => {
-      if (ready && !effectsReady()) setEffectsReady(true);
+      if (ready) setEffectsReady(true);
     }
   );
   return (

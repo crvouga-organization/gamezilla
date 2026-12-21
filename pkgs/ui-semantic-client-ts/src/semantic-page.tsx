@@ -388,7 +388,7 @@ export function Navigation<T extends Route>(
       return {
         id: route.name,
         label: route.label,
-        get name() {
+        get accessibleLabel() {
           return named(route.label, inboxCount.at(route.destination));
         },
         icon: navigationArt(route.destination),

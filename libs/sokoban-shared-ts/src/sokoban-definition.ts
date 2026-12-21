@@ -32,8 +32,6 @@ const definitionSchema = z
   .strict();
 
 export function encodeSokobanBoard(board: SokobanBoard): string {
-  if (board.squares.length !== board.width * board.height)
-    throw new Error('A board has one square per column and row');
   return JSON.stringify({ format: 1, rows: sokobanBoardRows(board) });
 }
 

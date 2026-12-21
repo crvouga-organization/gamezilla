@@ -28,6 +28,43 @@ function holdTable(scores: readonly number[]) {
   return newTable(SUITS_DEAL, holdDealStart(scores));
 }
 
+const passes = {
+  white: '2C3C4C',
+  black: '2D3D4D',
+  red: '2S3S4S',
+  blue: '2H3H4H',
+};
+
+test.each([
+  ['missing a card', SUITS_DEAL.replace('AC|', '|')],
+  ['uneven despite containing all 52 cards', SUITS_DEAL.replace('AC|', '|AC')],
+] as const)('a restored deal %s cannot resolve passes', (_, hidden) => {
+  const initial = heartsRules.initial();
+  expect(() => commit.resolve(initial, passes, hidden)).toThrow(
+    'thirteen cards per hand'
+  );
+  for (const side of ['white', 'black'] as const) {
+    const hand = hands.hand(hidden, side);
+    if (hand.length === 26) continue;
+    expect(hands.proposals(initial, hand)).toEqual([]);
+    expect(commit.accept(initial, side, hand, passes[side])).toEqual({
+      refusal: 'no passing now',
+    });
+  }
+});
+
+test('restored pass commitments must still belong to the corresponding hidden hands', () => {
+  const initial = heartsRules.initial();
+  const stale = { ...passes, white: '5S6S7S' };
+  expect(() => commit.resolve(initial, stale, SUITS_DEAL)).toThrow(
+    'white cannot pass cards outside its hand'
+  );
+  const resolved = commit.resolve(initial, passes, SUITS_DEAL);
+  expect(resolved.action).toBe('pass:black');
+  expect(hands.hand(resolved.hidden, 'black')).toContain('2C3C4C');
+  expect(hands.hand(resolved.hidden, 'red')).toContain('5S6S7S');
+});
+
 describe('passing', () => {
   test('passing repeats left, right, across and hold by deal', () => {
     expect([1, 2, 3, 4, 5, 6, 7, 8].map(passDirection)).toEqual([

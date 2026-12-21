@@ -71,10 +71,6 @@ function daily(game: Pick<MultiplayerGame, 'time_control'>): boolean {
   return isDailyTimeControl(game.time_control);
 }
 
-function firstMoveMs(game: Pick<MultiplayerGame, 'time_control'>): number {
-  return daily(game) ? startingMs(game.time_control) : FIRST_MOVE_MS;
-}
-
 function setupMs(game: Pick<MultiplayerGame, 'time_control'>): number {
   return daily(game) ? startingMs(game.time_control) : SETUP_MS;
 }
@@ -104,7 +100,38 @@ export function clockLeftMs(
   )
     return stored;
   const at = game.paused_at_ms ?? nowMs;
-  return Math.max(0, stored - (at - (game.clock_at_ms ?? at)));
+  const elapsed = Math.max(0, at - (game.clock_at_ms ?? at));
+  return Math.max(0, stored - elapsed);
+}
+
+export function pauseMultiplayerClock(
+  game: MultiplayerGame,
+  nowMs: number
+): MultiplayerGame {
+  if (game.paused_at_ms !== null) return game;
+  return { ...game, paused_at_ms: Math.max(nowMs, game.clock_at_ms ?? nowMs) };
+}
+
+export function resumeMultiplayerClock(
+  game: MultiplayerGame,
+  nowMs: number
+): MultiplayerGame {
+  const paused = game.paused_at_ms;
+  if (paused === null) return game;
+  const anchor = game.clock_at_ms;
+  const at = Math.max(nowMs, anchor ?? nowMs);
+  const resumed = { ...game, paused_at_ms: null };
+  if (anchor === null) return resumed;
+  if (!clockRunning(resumed)) {
+    const pausedFor = Math.max(0, at - Math.max(anchor, paused));
+    return { ...resumed, clock_at_ms: anchor + pausedFor };
+  }
+  const side = sideToMove(game);
+  const remaining = clockLeftMs(game, side, paused);
+  return {
+    ...withMultiplayerClock(resumed, side, remaining),
+    clock_at_ms: Math.max(at, paused),
+  };
 }
 
 export function multiplayerDeadlineMs(game: ClockFields): number | null {
@@ -112,7 +139,7 @@ export function multiplayerDeadlineMs(game: ClockFields): number | null {
     return null;
   const startedAt = game.clock_at_ms ?? 0;
   if (awaitingSetups(game)) return startedAt + setupMs(game);
-  if (!bothHaveMoved(game)) return startedAt + firstMoveMs(game);
+  if (!bothHaveMoved(game) && !daily(game)) return startedAt + FIRST_MOVE_MS;
   const side = sideToMove(game);
   return startedAt + multiplayerStoredClock(game, side);
 }
@@ -234,20 +261,21 @@ export function spendMultiplayerClock(
   nowMs: number
 ): MultiplayerGame {
   if (!timed(game)) return game;
+  const nextStart = Math.max(nowMs, game.clock_at_ms ?? nowMs);
   if (daily(game)) {
     const full = startingMs(game.time_control);
     const reset = multiplayerSides(game).reduce(
       (current, side) => withMultiplayerClock(current, side, full),
       game
     );
-    return { ...reset, clock_at_ms: nowMs };
+    return { ...reset, clock_at_ms: nextStart };
   }
-  if (!bothHaveMoved(game)) return { ...game, clock_at_ms: nowMs };
+  if (!bothHaveMoved(game)) return { ...game, clock_at_ms: nextStart };
   const side = sideToMove(game);
   const left = clockLeftMs(game, side, nowMs) + incrementMs(game.time_control);
   return {
     ...withMultiplayerClock(game, side, left),
-    clock_at_ms: nowMs,
+    clock_at_ms: nextStart,
   };
 }
 

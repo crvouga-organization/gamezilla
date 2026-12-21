@@ -21,7 +21,14 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, Match, Show, Switch } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  Match,
+  onCleanup,
+  Show,
+  Switch,
+} from 'solid-js';
 import { createNumberlinkDrawing } from './create-numberlink-drawing';
 import {
   finishAtEndPreference,
@@ -50,6 +57,26 @@ function createRemoteDrawing(props: {
   });
 }
 
+function shareDrawing(
+  props: Pick<PuzzlePlayerProps, 'pathPreview'>,
+  drawing: ReturnType<typeof createNumberlinkDrawing>
+) {
+  let clear: (() => void) | undefined;
+  createEffect(
+    () => ({ show: props.pathPreview?.show, action: drawing.gesture() }),
+    ({ show, action }, previous) => {
+      clear = action && show ? () => show(null) : undefined;
+      if (previous && previous.show !== show) {
+        previous.show?.(null);
+        if (action !== null) drawing.cancel();
+        return;
+      }
+      show?.(action === null ? null : () => JSON.stringify(action));
+    }
+  );
+  onCleanup(() => clear?.());
+}
+
 function Drawing(props: {
   definition: NumberlinkDefinition;
   state: NumberlinkState;
@@ -68,11 +95,7 @@ function Drawing(props: {
     finishAtEnd,
     onAction: (action) => props.onAction(JSON.stringify(action)),
   });
-  createEffect(drawing.gesture, (action) => {
-    props.pathPreview?.show(
-      action === null ? null : () => JSON.stringify(action)
-    );
-  });
+  shareDrawing(props, drawing);
   const remote = createRemoteDrawing(props);
   const drawingPair = createMemo(() => remote()?.pairId ?? drawing.scenePair());
   const state = () => remote()?.state ?? drawing.preview();

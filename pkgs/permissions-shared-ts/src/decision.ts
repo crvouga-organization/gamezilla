@@ -116,6 +116,10 @@ export type QuotaUsage = {
   readonly amount?: number;
 };
 
+function validCount(value: number): boolean {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+
 export function decideQuota(
   policy: PolicyVersion,
   subject: Subject,
@@ -127,13 +131,16 @@ export function decideQuota(
   const grant = quotasOf(policy, subject).get(quota);
   if (grant === undefined) return notGranted(policy, quota);
   const version = policyVersionOf(policy);
+  const { amount = 1 } = usage;
+  if (!validCount(usage.used) || !validCount(amount)) {
+    return { ...deny(policy, quota, 'quota_exhausted'), remaining: 0 };
+  }
   if (grant.limit === null) return { allowed: true, policyVersion: version };
   const bounds = quotaWindowBounds({
     grant,
     nowMs: usage.nowMs,
     timeZone: usage.timeZone ?? null,
   });
-  const amount = usage.amount ?? 1;
   const allowed = usage.used + amount <= grant.limit;
   const remaining = Math.max(
     0,
@@ -166,6 +173,7 @@ export function decideLimit(
 ): Decision {
   const cap = limitsOf(policy, subject).get(limit);
   const version = policyVersionOf(policy);
+  if (!validCount(used)) return deny(policy, limit, 'limit_reached');
   if (cap === undefined || cap === null) {
     return { allowed: true, policyVersion: version };
   }

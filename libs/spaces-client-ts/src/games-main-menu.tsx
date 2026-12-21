@@ -155,7 +155,9 @@ function SelectedGameMenu(
       <GameSetupModeContext
         value={{
           gameName: props.game.mode?.game,
-          segments: gameModes(props.games, props.game),
+          get segments() {
+            return gameModes(props.games, props.game);
+          },
           selected: props.game.id,
           get onSelect() {
             return props.canSelectGame ? props.chooseGame : undefined;

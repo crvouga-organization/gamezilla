@@ -162,7 +162,7 @@ function mountLeaderboard(
 
 async function chooseSpeed(speed: string) {
   fireEvent.click(
-    screen.getByRole('button', { name: 'Choose leaderboard speed' })
+    screen.getByRole('button', { name: /^Choose leaderboard speed(?: .+)?$/ })
   );
   fireEvent.click(screen.getByRole('option', { name: speed }));
   await settle();
@@ -229,7 +229,9 @@ test('same-name modes have distinct leaderboard choices, speed requests and rati
     expect(view.getByText('Your ratings · Fleet · 3 players')).toBeVisible();
     for (const { id, players } of games) {
       fireEvent.click(
-        screen.getByRole('button', { name: 'Choose leaderboard game' })
+        screen.getByRole('button', {
+          name: /^Choose leaderboard game(?: .+)?$/,
+        })
       );
       const name =
         players === 5 ? 'Fleet Classic' : `Fleet · ${players} players`;

@@ -488,3 +488,20 @@ describe('security.txt', () => {
     expect(new Date(expires).toISOString()).toBe(expires);
   });
 });
+
+test('the Worker receives only the feedback credential and cannot fall back to the administrator', () => {
+  const values = Object.fromEntries(
+    getApiWorkerSecrets().map((entry) => [entry.name, 'fixture-value'])
+  );
+  values['GITHUB_ADMIN_TOKEN'] = 'administration-only';
+  values['FEEDBACK_GITHUB_TOKEN'] = 'issues-only';
+  for (const env of Object.values(ENV_FILES)) {
+    const payload = workerSecretPayload(env, values);
+    expect(payload['GITHUB_ADMIN_TOKEN']).toBeUndefined();
+    expect(Object.values(payload)).not.toContain('administration-only');
+    expect(payload['FEEDBACK_GITHUB_TOKEN']).toBe('issues-only');
+    expect(() =>
+      workerSecretPayload(env, { ...values, FEEDBACK_GITHUB_TOKEN: '' })
+    ).toThrow('FEEDBACK_GITHUB_TOKEN');
+  }
+});

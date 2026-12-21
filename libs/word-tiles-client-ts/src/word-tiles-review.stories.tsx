@@ -27,6 +27,11 @@ import { STORY_LEXICON } from './word-tiles-board-view.example';
 import { wordTilesCompanion } from './word-tiles-review';
 import { renderWordTilesTable } from './word-tiles-table.example';
 
+function recorded(actions: readonly string[]) {
+  const rules = WORD_TILES_RULES[2];
+  return rules.moves(rules.replay(actions, actions.length), '', actions);
+}
+
 const REVIEW_ACTIONS = [
   'play:g8Z.h8O.i8O',
   'play:i9N.i10E',
@@ -34,7 +39,7 @@ const REVIEW_ACTIONS = [
 ] as const;
 
 const REVIEW_MOVES = WORD_TILES_RULES[2].moves(
-  WORD_TILES_RULES[2].initial(),
+  WORD_TILES_RULES[2].replay(REVIEW_ACTIONS, REVIEW_ACTIONS.length),
   REVIEW_ACTIONS.join(' '),
   REVIEW_ACTIONS
 );
@@ -206,10 +211,7 @@ export const MissedBingo: StoryObj<CompanionReviewStoryArgs> = {
               privateHand: '1,2|0|RETAINS',
             }),
         },
-        moves: WORD_TILES_RULES[2].moves(START_POSITION, '', [
-          'play:g8R.h8A.i8T',
-          'pass',
-        ]),
+        moves: recorded(['play:g8R.h8A.i8T', 'pass']),
       },
       args
     ),

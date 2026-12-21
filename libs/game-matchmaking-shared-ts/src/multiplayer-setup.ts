@@ -65,7 +65,7 @@ export function chooseSetup(
       setup_ready: sides.join(','),
       clock_at_ms:
         sides.length === multiplayerSides(game).length
-          ? input.nowMs
+          ? Math.max(input.nowMs, game.clock_at_ms ?? input.nowMs)
           : game.clock_at_ms,
     },
   };

@@ -28,7 +28,9 @@ export default meta;
 export const HostRemovesGuest: StoryObj<Args> = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const cell = canvas.getByRole('button', { name: /^bob/ });
+    const cell = canvas.getByRole('button', {
+      name: 'B bob, Guest, Not ready',
+    });
     await userEvent.click(cell);
     await expect(cell).toHaveAttribute('aria-expanded', 'true');
     await userEvent.click(
@@ -64,7 +66,10 @@ export const Viewpoint: StoryObj<Args> = {
   ),
   play: async ({ canvasElement, globals }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: /^bob/ }));
+    const seat = spaceStoryViewpointOf(globals).seat;
+    const name =
+      seat === 'host' ? 'B bob, Guest, Not ready' : 'B bob, Host, Not ready';
+    await userEvent.click(canvas.getByRole('button', { name }));
     const remove = canvas.queryByRole('menuitem', {
       name: 'Remove from space',
     });

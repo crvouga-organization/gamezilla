@@ -186,7 +186,11 @@ function BarriersLayer(props: {
   );
 }
 
-/** Draws the current obstacle layout in court coordinates. */
+/**
+ * Draws the court's vortex, bumpers, portals and barriers in SVG court
+ * coordinates. The court height sets the length of the barrier tracks.
+ * Omit obstacles for a clear court.
+ */
 export function CourtObstaclesLayer(props: {
   readonly obstacles?: CourtObstacles | undefined;
   readonly height: number;

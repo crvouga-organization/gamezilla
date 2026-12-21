@@ -348,7 +348,7 @@ const SCENARIOS: readonly Scenario[] = [
       </SurfaceStackProvider>
     ),
     act: () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Fruit' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Fruit Apple' }));
       fireEvent.click(screen.getByRole('option', { name: 'Banana' }));
     },
     cues: ['picker-open', 'picker-select'],

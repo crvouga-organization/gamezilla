@@ -22,10 +22,12 @@ import {
   waiting,
 } from './device-policy';
 
+type ControlChange = 'here' | 'away' | 'reconnected';
+
 function useControlChange(device: () => DeviceControlProps) {
   const { t } = useLingui();
   const timers = useTimers();
-  const [message, setMessage] = createSignal('');
+  const [change, setChange] = createSignal<ControlChange | null>(null);
   let previous: boolean | undefined;
   let disconnected = false;
   createEffect(
@@ -36,27 +38,33 @@ function useControlChange(device: () => DeviceControlProps) {
       offline: !device().online || device().hostOffline,
     }),
     ({ following, checking, offline, runsRoom }) => {
-      setMessage('');
+      setChange(null);
       if (checking) return;
       if (offline) {
         disconnected = true;
         return;
       }
       if (previous !== undefined && previous !== following) {
-        setMessage(
-          following
-            ? t`Control moved to another device.`
-            : t`Control moved here.`
-        );
-      } else if (disconnected && !runsRoom)
-        setMessage(t`Reconnected to the space.`);
+        setChange(following ? 'away' : 'here');
+      } else if (disconnected && !runsRoom) setChange('reconnected');
       previous = following;
       disconnected = false;
-      const timer = timers.setTimeout(() => setMessage(''), 5000);
+      const timer = timers.setTimeout(() => setChange(null), 5000);
       return () => timers.clearTimeout(timer);
     }
   );
-  return message;
+  return createMemo(() => {
+    switch (change()) {
+      case 'away':
+        return t`Control moved to another device.`;
+      case 'here':
+        return t`Control moved here.`;
+      case 'reconnected':
+        return t`Reconnected to the space.`;
+      case null:
+        return '';
+    }
+  });
 }
 
 function useControlCopy(device: () => DeviceControlProps) {

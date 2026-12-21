@@ -18,11 +18,12 @@ import {
 import type { TableBodyProps } from './table-wide';
 
 function CompactContent<R>(props: {
+  id?: string;
   table: TableBodyProps<R>;
   row: R;
 }): JSX.Element {
   return (
-    <div class="box flex-row items-center gap-ui-sm">
+    <div id={props.id} class="box flex-row items-center gap-ui-sm">
       <div class="box flex-1 min-w-0 text-start">
         {props.table.compactRow(props.row)}
       </div>
@@ -38,6 +39,8 @@ function CompactRow<R>(props: {
   row: R;
 }): JSX.Element {
   const cue = useUiCue();
+  const actionId = createUniqueId();
+  const contentId = createUniqueId();
   const press = (): void => {
     cue('press');
     props.table.onRowPress?.(props.row);
@@ -60,10 +63,14 @@ function CompactRow<R>(props: {
       >
         <SdkButton
           class={spaced(['box px-ui-lg py-ui-md min-h-11', PRESSABLE_ROW])}
+          id={actionId}
           aria-label={props.table.rowLabel?.(props.row)}
+          aria-labelledby={
+            props.table.rowLabel ? `${actionId} ${contentId}` : undefined
+          }
           onClick={press}
         >
-          <CompactContent table={props.table} row={props.row} />
+          <CompactContent id={contentId} table={props.table} row={props.row} />
         </SdkButton>
       </Show>
     </li>

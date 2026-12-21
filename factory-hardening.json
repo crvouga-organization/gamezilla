@@ -1,0 +1,1287 @@
+{
+  "version": 1,
+  "base": "d042c5e2cad94de5f9f464c254a6774504005ef5",
+  "scope": "Local worktree. Evidence paths identify tests or inspected controls. No hosted authorization.",
+  "productionReady": false,
+  "commands": {
+    "setup": "bun install --frozen-lockfile",
+    "focus": "mise run check -- @libs/game-simulation-shared-ts",
+    "contracts": "mise run ci-contracts",
+    "coverage": "bun libs/tools-harness-ts/scripts/verify-coverage.ts --critical",
+    "pr": "mise run verify-pr",
+    "release": "mise run verify",
+    "policy": "bun libs/infra-server-ts/scripts/verify-repository-policy.ts",
+    "impact": "bun libs/tools-harness-ts/scripts/verify-pr-preflight.ts --impact libs/auth-shared-ts/src/sign-in-pending-parse.ts",
+    "metrics": "bun libs/harness-ts/scripts/factory-metrics.ts",
+    "uiEvidence": "bun libs/harness-ts/scripts/factory-ui-evidence.ts candidate.json run.json jobs.json",
+    "authorization": "bun libs/permissions-shared-ts/tests/scripted-mutants.ts",
+    "gameContracts": "cd libs/games-harness-ts && bun run test:contract:0",
+    "nativeRestore": "bun run pkgs/db-schema-postgres-server-ts/tests/native-postgres-drill.ts",
+    "sqlContracts": "bash pkgs/sql-client-contract-harness-ts/verify-postgres.sh",
+    "coverageInventory": "bun libs/harness-ts/scripts/factory-coverage-inventory.ts accepted-coverage.json",
+    "mergeEvidence": "bun libs/harness-ts/scripts/factory-merge-evidence.ts target.json evidence.json accepted-coverage.json",
+    "uiCatalog": "bun run generate:runtime && bun run storybook:build && bun pkgs/ui-root-harness-ts/scripts/storybook-coverage.ts",
+    "uiSweep": "bun pkgs/ui-quality-harness-ts/scripts/run.ts --scope all",
+    "chessMutations": "bun libs/chess-rules-shared-ts/tests/scripted-mutants.ts",
+    "puzzleMutations": "bun libs/game-puzzle-shared-ts/tests/scripted-mutants.ts",
+    "swiftClock": "cd pkgs/clock-shared-swift && bun run tc && bun run test",
+    "verifyApi": "bun run --filter @apps/product-api-ts verify:api",
+    "runtimeScenarios": "cd libs/runtime-harness-ts && bun run test:spec"
+  },
+  "externalDependencies": {
+    "FACTORY_REVIEWER_ID": "Separate qualified GitHub reviewer account. Supersedes the zero-approval workaround recorded in repository-ruleset-solo-approval. The last pusher and change contributors cannot supply the independent review.",
+    "FACTORY_POLICY_REVIEWER_ID": "Separate policy reviewer user ID",
+    "FACTORY_ATTESTOR_APP_ID": "Independent GitHub App. For factory/merge, verify the constituent reviews, heads, bases, queue membership, full UI audit and independently executed checks. For factory/production, verify the exact main SHA and production prerequisites before build. For factory/artifact, verify the signed upload record and SBOM, recovery plan and matching build, then set external_id to sha256:<lowercase record digest>. For late verdicts rerun failed jobs on the same revision while the original evidence is valid.",
+    "TF_VAR_factory_attestor_app_id": "Same numeric ID for bootstrap plan, apply and drift",
+    "FEEDBACK_GITHUB_TOKEN": "Separate Issues-only credential for Worker feedback. Provision before rollout and retire any previous Worker admin credential.",
+    "SLO_REPAIR_PUBLIC_KEY": "Trusted independent signer public key in base64 Ed25519 SPKI format",
+    "SLO_REPAIR_RECEIPT": "Signed per-run receipt after measurement, bound to incident, repaired commit, red and green test, gates and deployment. Closure stays held until provisioned."
+  },
+  "measurements": {
+    "coverage": {
+      "packages": 59,
+      "lines": [66529, 72729],
+      "functions": [7416, 8065],
+      "filesReached": [862, 1016],
+      "branches": [19513, 24816],
+      "statements": [30046, 35493],
+      "changedStatements": [1529, 1529],
+      "requiredMutationTests": [16, 16],
+      "durationMs": 162765,
+      "snapshot": {
+        "head": "d042c5e2cad94de5f9f464c254a6774504005ef5",
+        "range": "HEAD",
+        "digest": "346f9540011b057fb8283e3a8c9f65b44bec176135e0ce4df95acd634954d336"
+      },
+      "failedRuns": 0,
+      "violations": 0,
+      "minimumChangedStatementPercentPerPackage": 95,
+      "detectedMutants": [157, 157],
+      "campaigns": 12,
+      "scope": "Two local fixture runs of the critical coverage command on identical unpublished inputs. The reference for hosted acceptance still needs independent approval."
+    },
+    "coldPr": {
+      "outcome": "deadline",
+      "seconds": 120,
+      "completedTasks": 408,
+      "concurrency": 3,
+      "scope": "Earlier local revision"
+    },
+    "targeted": {
+      "releaseTestsPassed": 225,
+      "repositoryPolicyTestsPassed": 42,
+      "gameMutantsKilledOfTotal": [13, 13],
+      "databaseAndSyncMutantsKilledOfTotal": [8, 8],
+      "harnessTestsPassed": 2807,
+      "typecheckCommandsInspected": 393,
+      "secretsTestsPassed": 33,
+      "ciContractsPassed": 234,
+      "gameSessionFormalPassed": 36,
+      "databaseIndexFormalPassed": 23,
+      "schemaMutantsKilledOfTotal": [8, 8],
+      "matchmakingMutantsKilledOfTotal": [7, 7],
+      "roomMutantsKilledOfTotal": [10, 10],
+      "syntheticWorkerPassedAcrossTwoRuns": 32,
+      "runtimeHarnessPassed": 145,
+      "uiHarnessPassedAfterStorybookBuild": 1579,
+      "outboxFormalPassed": 56,
+      "roomFormalPassed": 55,
+      "syncEnginePassed": 268,
+      "gamesHarnessPassed": 280,
+      "matchmakingClientPassed": 145,
+      "boardUiPassed": 75,
+      "scope": "Earlier local verification checkpoints, not current-tree full runs."
+    },
+    "warmPr": {
+      "outcome": "passed",
+      "localCacheHitsAtPlan": 898,
+      "planned": 1091,
+      "turboPhaseSeconds": 27.2,
+      "deferredToNightly": 19,
+      "scope": "Earlier local revision before expanded critical coverage, reviewer and rollout changes. No hosted result.",
+      "admissionWaitSeconds": 193
+    },
+    "deferred": {
+      "selected": 19,
+      "scope": "All 19 exercised under local fixtures. Failures addressed across reruns. Synthetic worker split in two, schema and matchmaking mutation tests rerun separately. No hosted nightly result.",
+      "restoredMatchRegression": "libs/game-matchmaking-client-ts/tests/multiplayer-room-game.test.ts",
+      "knownLimits": "One heavy slot. Several admission attempts exhausted 900 seconds. Runtime scenario diagnostics do not substitute for browser checks."
+    },
+    "postFixAttempts": {
+      "scope": "Earlier diagnostics before the expanded critical gate",
+      "preflight": "passed",
+      "contractsPassed": 234,
+      "criticalCoverage": "passed",
+      "planHitsBeforeDeadline": [503, 656, 767, 839],
+      "deadlineSeconds": 120,
+      "queueTimeoutSeconds": 900,
+      "resume": "mise run verify-pr"
+    },
+    "followUp": {
+      "scope": "Local focused runs. Counts overlap and must not be summed.",
+      "toolsAndWorkflowReviewPassed": 171,
+      "uiAndPolicyReviewPassed": 21,
+      "runtimePassed": 18,
+      "databasePassed": 37,
+      "matchmakingPassed": 148,
+      "sessionHarnessPassed": 32,
+      "accessibilityAndUiPassed": 209,
+      "interactionPassed": 68,
+      "metricsPassed": 15,
+      "authAndBillingMutants": [8, 8],
+      "clockAndRatingMutants": [11, 11],
+      "concurrentSessionMutants": [5, 5],
+      "workerBuildsMatched": 2,
+      "workerModules": 91,
+      "sbomComponents": 1663,
+      "workerModuleDigest": "1d53da911273e3150136d93433bb46f88b07c7f3b862a7779bb474d504ebd0a6",
+      "provider": "fixture",
+      "changedTypescriptFiles": 611,
+      "changedWorkspaces": 102,
+      "policyTestsPassed": 42,
+      "cacheHygienePackages": 397,
+      "offlineWorkflowFindings": 0,
+      "ignoredWorkflowFindings": 106,
+      "uiScriptInvalidInputsRejected": 8,
+      "uiObserverCasesRejectedPerEvent": 12,
+      "invalidObjectiveReportsRejected": 5,
+      "incidentClosureHolds": 5,
+      "simulatedSuccessfulClosure": 1,
+      "coverageRangeRejections": 7,
+      "domChecks": "Happy DOM opening stages and legacy pending sign-in fixtures passed",
+      "artifactAuthorizationInvalidInputsRejected": 8,
+      "materialsRejectedAfterWorkflowEdit": true,
+      "materialsSubstitutionsRejected": 9,
+      "authorizationMutants": [14, 14],
+      "sharedGameChecksPerSeed": 129,
+      "registeredGameVariants": 13,
+      "gameSeeds": [424242, 20261219],
+      "gameCheckScope": "Direct rule and simulation law calls for the product catalog. Excludes reference games and browser journeys.",
+      "coverageCountsRepeated": true,
+      "indexRetirementMutants": [11, 11],
+      "criticalWorkflowDefectsRejected": 39,
+      "releaseTestsPassed": 130,
+      "repackedFiles": 580,
+      "releaseRepackDigest": "6eef8880a50a11ace91b3d774313127af814bb1d4ae7ae98500b0135ae01ef5b",
+      "releaseReplayScope": "Two fixture builds before extraction of release headers and mobile associations. The source snapshots for a fresh comparison require a shared runner. No hosted signing or deployment.",
+      "gameVariantTestsPassed": 17,
+      "puzzleTestsPassed": 8,
+      "nativeSqlContractTestsPassed": 101,
+      "databaseRecoveryAndContractTestsPassed": 56,
+      "postgresRestore": {
+        "version": "18.7",
+        "rows": 1027,
+        "clusters": 2,
+        "lockTimeoutMs": 100,
+        "oversizedRewriteRejected": 10001,
+        "scope": "Local concurrent backup and transactional restore, interrupted backfill, indexed lookups and truncated archive rollback",
+        "pointInTimeRows": 1028,
+        "restorePoint": "before_rounds_deletion",
+        "fullReplayReproducedLoss": true,
+        "rejected": ["missing backup_manifest", "missing WAL segment"],
+        "applicationIndexOperations": {
+          "declared": 75,
+          "workload": 30,
+          "retired": 26,
+          "secondRun": 0,
+          "connection": "one PostgreSQL backend per run",
+          "backendIdentityPreserved": true,
+          "originalTimeoutsRestored": true,
+          "cancelledCreateMs": 2003,
+          "cancelledStatementMs": 154,
+          "cancelledDropMs": 128,
+          "validIndexIdentitiesPreserved": true
+        }
+      },
+      "lintedWorkspaces": 106,
+      "roomAndPermissionTestsPassed": 76,
+      "heartsMutants": [19, 19],
+      "coverageCounterTests": 3,
+      "criticalCoverageSequentialMs": 97804,
+      "criticalCoverageConcurrentMs": [62670, 60185],
+      "signedRepairTestsPassed": 35,
+      "loaderTestsPassed": 28,
+      "holdTestsPassed": 18,
+      "postgresIndexTestsPassed": 32,
+      "releaseDeadlineTestsPassed": 16,
+      "scopePaths": 640,
+      "governancePaths": 40,
+      "battleshipMutants": 25,
+      "battleshipTestsPassed": 110,
+      "billingPackageTestsPassed": 45,
+      "billingHarnessTestsPassed": 160,
+      "billingRegressionsReproduced": 11,
+      "coverageInventoriesMatched": 2,
+      "independentMergeEvidenceTestsPassed": 7,
+      "historyTestsPassed": 4,
+      "mergeCliSimulation": "Synthetic CLI inputs accepted a single PR and two-member queue with 18 UI shards each. Rejected 40 independently aged jobs, 16 skipped gates, missing approval and reordered membership.",
+      "billingRecheck": "Local Paddle and Stripe fixtures. No live transactions.",
+      "requiredWorkflowSuites": 27,
+      "mandatorySuiteMutationsRejected": 81,
+      "metadataPermissionMutationsRejected": 8,
+      "standaloneTypeScriptInputs": 7,
+      "oxlintRuntimeOutputMatched": true,
+      "quoridorMutants": 28,
+      "quoridorTestsPassed": 13,
+      "quoridorWallProbes": 640,
+      "accountLifecycle": {
+        "focusedTests": 20,
+        "newTests": 12,
+        "reproduced": 4,
+        "limit": "Legacy synchronized row IDs still contain provider identifiers. Re-keying needs a compatible migration.",
+        "packageTests": 46
+      },
+      "sqlClient": {
+        "packageTests": 75,
+        "existingDriverContracts": 49,
+        "postgresAdapterTests": 54,
+        "postgresSnapshotRows": 201,
+        "native": "Private PostgreSQL 18.7, direct and pooled transactions, rollback, large identifier precision, foreign keys and partial restores."
+      },
+      "syncAndStorage": {
+        "storageTests": 17,
+        "webAdapterTests": 6,
+        "syncFocus": 22,
+        "evidence": "SQLite probe and retained recording client cases for two concurrent checkpoint races. Cross-tab storage order verified using deferred reads."
+      },
+      "billingEvidence": {
+        "sharedTests": 41,
+        "serverReportTests": 1,
+        "defectsReproduced": 3,
+        "scope": "Local provider and SQLite fixtures"
+      },
+      "uiRunnerSizing": {
+        "packageTests": 25,
+        "shellFixtures": ["normal", "malformed", "unavailable"],
+        "mode": "Filter demand metadata before checkout. A missing snapshot uses the existing two-slot fallback."
+      },
+      "lintScope": "Package lint in each workspace with changed files.",
+      "priorSequentialScope": "Earlier critical revision. Timings refer to the last completed direct critical runs before the 51-package inventory.",
+      "integrityNotes": "Direct critical runs are local and unsigned. The timing samples exclude the full pull request gate. The offline workflow scanner excludes its configured ignored results.",
+      "workspaceDiagnostics": {
+        "workspaces": 393,
+        "files": 12076,
+        "errors": 0,
+        "scope": "Owned TypeScript inputs, project options, globals, syntax and semantics via the compiler API. Matched workspace source hashes after rechecking edits."
+      },
+      "indexReconciliation": {
+        "plannerTests": 56,
+        "propertyAndModelTests": 6,
+        "migrationDeadlineTests": 5,
+        "schemaTests": 27,
+        "schemaContracts": 8,
+        "postgresWireContracts": 5,
+        "native": "PostgreSQL 18.7 invalid build residue, repair refusal and retry, lease release on planning failure, unique replacement preserved and no second-pass changes."
+      },
+      "chessPuzzle": {
+        "tests": 73,
+        "sharedPuzzleTests": 34,
+        "castlingTranspositions": 12,
+        "openingPairs": 400,
+        "scope": "Legal move pairs, invalid FEN, castling, game termination, hints, replays, retries and scoring via the completion API"
+      },
+      "paddle": {
+        "packageTests": 37,
+        "harnessTests": 81,
+        "scope": "Provider fixtures only. Verify cross-page subscription priority and transaction ownership. Require matching grand and line totals before partial refunds."
+      },
+      "numberlinkTestsPassed": 139,
+      "gatewayTestsPassed": 2,
+      "releaseTests": {
+        "infra": 267,
+        "vite": 64,
+        "product": 65,
+        "focus": "Local release, build and packaging fixtures. Focused suites rerun after review.",
+        "sameRound": "Three failing controls reproduced alternating target success. A complete probe round is required on promotion and recovery. Local fixtures only.",
+        "recovery": "Local provider faults include lost write responses, interrupted confirmations, reruns and intervening deployments. Verify target, annotation and immediate predecessor before accepting recovery.",
+        "appRootServer": 151,
+        "apiWithLocalWorker": 89,
+        "readinessAccepted": 2,
+        "readinessRejected": 12,
+        "readiness": "Checked cold Worker and database opener outputs against the production consumer using local dependency fixtures. Provider errors, transport exceptions and private URL components stay out of release diagnostics.",
+        "packagingAndHeaders": 10,
+        "productAllShards": 317,
+        "productTestFiles": 54,
+        "headerReplay": "Two copies of prior release bundles. Independently checked web, unregister and mobile CSP, both association documents and 465 retained assets. Repeated retention performed no new writes. This did not seal or upload a release."
+      },
+      "releaseCache": {
+        "reads": false,
+        "writes": false,
+        "method": "Turbo dry run of release:prepare with the build-phase cache arguments. Checked the release:upload Android association input."
+      },
+      "releaseReplay": {
+        "buildsMatched": 2,
+        "releaseFiles": 491,
+        "workerModules": 91,
+        "mobileBuildFiles": 640,
+        "archiveEntries": 639,
+        "digest": "88f14db2145a9d918a3fa4cc346891167fbd1156e75af03a515ce2a83878029a",
+        "inputs": {
+          "worker": "f82b2a6d6b52251c43f92d8f9a960800477dbf2a7dcf95bde99981a3273fcb11",
+          "assets": "308f002644300f82f98d2883dffbc66164710e2f0ef361c61a5dd66913e9dc78",
+          "configuration": "f037da4c4a2676aaac69c3e5367a7602e998c0c8d1b236ac4c80221db1c48e70",
+          "manifest": "70314cdebb548f9c77be57ae095d8682903f3f4fb06202605a1870ec5c7c25e2"
+        }
+      },
+      "identityAndCapture": {
+        "modelMaterialSubstitutionsRejected": 6,
+        "workflowOmissionsRejected": 4,
+        "soundSettingsJourneys": 6,
+        "soundSettingsTests": 4,
+        "commandPaletteTests": 11,
+        "sokobanHarnessTests": 68,
+        "matchmakingControls": 9,
+        "puzzleImport": 37,
+        "svgAndNameChecks": 65,
+        "uiInventoryAndModelTests": 26,
+        "storyIndexTests": 8,
+        "readinessAndPageErrorTests": 11,
+        "localStorySelection": {
+          "packages": 46,
+          "stories": 1864,
+          "tests": 3
+        },
+        "scope": "Separate focused checks, some overlapping. Local package selection compared against normalized paths from the generated index.",
+        "reportAndCatalogTests": 25,
+        "orderedUiAndMergeTests": 8,
+        "oldPilotMissingGlobalsRejected": true,
+        "readinessModelAndBrowserTests": 11,
+        "chessCompanionTests": 22,
+        "uiAndMergeContracts": 13,
+        "currentWorkflowFocusedTests": 37,
+        "transfer": "Two local preparations. Preserved manifest bytes and hidden assets across separate shard directories. Matching captures passed. Mismatched revision, mixed and stale captures failed without publishing summaries or baselines. Changed Storybook files also failed.",
+        "harnessTests": 38,
+        "sharedTests": 27
+      },
+      "uiSweep": {
+        "diagnostic": {
+          "expected": 3636,
+          "shards": 18,
+          "scored": 3634,
+          "errors": 2,
+          "blockedScreens": 1990,
+          "blockingFindings": {
+            "2ee8b8": 3427,
+            "content-unreachable": 277,
+            "control-unreachable": 274,
+            "low-text-contrast": 215,
+            "ff89c9": 31,
+            "bc4a75": 28,
+            "e086e5": 1
+          }
+        },
+        "initialScope": "Local exploratory sweep. Analyzer changed during the run. Successive runs must use a fresh Storybook build and a stable analyzer.",
+        "browser": "Linux arm64 with local Playwright Chromium. Hosted browser and assistive technology validation remain unverified.",
+        "firstSubset": {
+          "expected": 170,
+          "shards": 1,
+          "scored": 167,
+          "errors": 3,
+          "blockedScreens": 30,
+          "blockingFindings": {
+            "2ee8b8": 171,
+            "touch-target-too-small": 75
+          }
+        },
+        "firstSubsetScope": "Selected failures and editor stories after the first rebuild. Failed. Further component, label and runner changes require a fresh build and full rerun.",
+        "rerun": "The 414-case pilot missed invalid saved chess lines. A full run withheld the baseline on 38 errors. Rebuilt Storybook with replayed positions and verified all 38 affected cases. No capture or hard failures. Five visual scores below the diagnostic target. The corrected full sweep still needs execution.",
+        "followUpPilot": {
+          "expected": 414,
+          "shards": 1,
+          "scored": 414,
+          "errors": 0,
+          "blockedScreens": 0,
+          "blockingFindings": {},
+          "inventory": "5f3cae9041932def4c06d92588625748d63aa5a39058d2ca379ea9b356eaefc2"
+        },
+        "priorFullRun": {
+          "expected": 3636,
+          "shards": 18,
+          "scored": 3598,
+          "errors": 38,
+          "blockedScreens": 0,
+          "blockingFindings": {},
+          "inventory": "9bbdf624dc36b85edaef319200404ba3f073b2be14ecdc70351d159d5b517ddf"
+        },
+        "chessRerun": {
+          "expected": 38,
+          "shards": 1,
+          "scored": 38,
+          "errors": 0,
+          "blockedScreens": 0,
+          "blockingFindings": {},
+          "inventory": "50d75665d718b5ff3f20b1db32e7fc14d6f4802cfa39ee286306d84b94b48bb2",
+          "bundle": "07be6ff4f69ab59369eb396f37b41d327837b4ff14c55104b9b2ac76c72fc7ac",
+          "manifest": "72c158e9a511e6c27a18a1728fd558b06b6e70469c829cdf7476f7d607eec38d",
+          "sumShardMs": 21746,
+          "allPreviousErrorKeysMatched": true,
+          "visualPassing": 33
+        },
+        "preparedCatalog": {
+          "exports": 1560,
+          "storyFiles": 355,
+          "violations": 0,
+          "scenarios": 3636,
+          "plannedShards": 18,
+          "inventory": "ab4d773988f53f693c0afa5eadc9e0fcf06f5b15cb116a92ee8c9c005d13bee4"
+        }
+      },
+      "criticalTestHistory": {
+        "scope": "Compared file, suite, name, line and outcome across both passes. Earlier attempts rejected 67 shifted lines, ambiguous suite identities and changed inputs.",
+        "repeatedCases": 3690,
+        "mixed": 0,
+        "skipped": 0,
+        "missing": 0,
+        "ambiguous": 0,
+        "changedStatements": [1529, 1529],
+        "focusedFactoryAndTelemetryChecks": 123,
+        "earlierIncomplete": 1,
+        "earlierFloorViolations": 4,
+        "rejectedEvidenceChanges": 984,
+        "review": "One run refused the renamed chess mutation witness and changes to files in use. The corrected witness preserved both timeout outcomes. All twelve chess mutations failed as expected."
+      },
+      "chessReplay": {
+        "tests": 80,
+        "generatedSeeds": 8,
+        "specialPositions": 5,
+        "scope": "Five generated lines through terminal positions, including runs beyond the companion undo limit. Count repetition by legal en passant rights. Reject play after draws. Twelve named mutations detected.",
+        "deepReplayPlies": 623,
+        "changed": [118, 118]
+      },
+      "runnerAdmission": {
+        "capacity": 1,
+        "waitLimitSeconds": 900,
+        "timedOutBeforeExecution": [
+          "PR contracts after preflight",
+          "UI harness package",
+          "UI shared package",
+          "Browser rebuild",
+          "Browser rebuild retry",
+          "Browser rebuild after workflow and game changes",
+          "Browser rebuild after PostgreSQL, rollback and coverage updates",
+          "Release seal and headers",
+          "Combined scenario failures",
+          "Paired fixture builds",
+          "Corrected full UI sweep",
+          "PR gate after UI changes",
+          "UI package suites",
+          "Diagnostics and release-header checks",
+          "Four game packages",
+          "Source snapshots after fixture identity checks"
+        ],
+        "scope": "One shared slot. Admission delays are separate from execution. A timed-out request ran no checks during that queue window.",
+        "admittedWaitSeconds": {
+          "targetedBrowser": 165,
+          "initialSweep": 75,
+          "postgres": 43,
+          "firstBuild": 90
+        },
+        "database": "First launch lacked PostgreSQL on PATH. Retried with the extracted PostgreSQL 18.7 binaries and checked server shutdown."
+      },
+      "workflowAndTiming": {
+        "contractTests": 270,
+        "contractSuites": 27,
+        "policyAndRunnerTests": 87,
+        "scope": "Local contract suites run separately from critical coverage. Includes reviewed workflow digests, shard and docs substitutions, shortened remaining runtime, all-cache elapsed checks and rejected planning-only PR runs.",
+        "rejectedCliInvocations": 8,
+        "coverageRegressionsRejected": 354,
+        "coverageScope": "Tested all 59 packages against lower values and equivalent ratios, including newly added branches. No thresholds lowered.",
+        "boundaryControlsAccepted": 354
+      },
+      "mutationRecheck": {
+        "cases": 16,
+        "campaigns": 12,
+        "killed": [157, 157],
+        "invalidEvidenceRejected": 48,
+        "scope": "Ran each required mutation suite independently. Removed, repeated, reassigned and substituted evidence rejected for every campaign.",
+        "junitCasesRejected": 64
+      },
+      "ordering": {
+        "matchedRoom": 31,
+        "puzzleRating": 57,
+        "secureStorage": 20,
+        "scope": "Earlier focused subsets for loopback, virtual time, SQLite and in-memory persistence. See puzzleRatingRaces for the subsequent native checks."
+      },
+      "puzzleRatingRaces": {
+        "packageTests": 368,
+        "focusedTests": 22,
+        "changed": [37, 37],
+        "mutantsDetected": 16,
+        "postgresRaces": 7,
+        "scope": "SQLite interleavings and separate local PostgreSQL sessions. Observe blocking, reject stale profiles and conflicting keys, preserve the winner for equal timestamps, and retry serializable failures without duplicate ratings."
+      },
+      "coverageScheduling": {
+        "measuredPackages": 59,
+        "workspacesInDigest": 145,
+        "budgetCombinations": 15,
+        "localWorkers": 1,
+        "scope": "Shared CPU, memory and configured process limit. Local 8 GiB permits serial execution only. Earlier timings predate this scheduler.",
+        "tooling": "Also fingerprint harness source, runner scripts and manifests.",
+        "durationMs": [168863, 162765]
+      },
+      "formalHarnessDependencies": {
+        "matchmaking": [6, 7],
+        "room": [11, 12],
+        "scope": "Compared the previous explicit Turbo source lists against workspace dependencies. Both retain all prior entries and include the shared property testing package."
+      },
+      "coverageRatchet": {
+        "rounds": [
+          {
+            "metricsRaised": 39,
+            "packages": 10
+          },
+          {
+            "metricsRaised": 15,
+            "packages": 4
+          },
+          {
+            "metricsRaised": 15,
+            "packages": 4
+          },
+          {
+            "metricsRaised": 14,
+            "packages": 3
+          },
+          {
+            "metricsRaised": 89,
+            "packages": 23
+          },
+          {
+            "metricsRaised": 7,
+            "packages": 3
+          }
+        ],
+        "scope": "Raised floors on matching observations. Added eight independently measured packages. Exact integer products distinguish near-equal ratios.",
+        "secondRound": {
+          "@libs/auth-shared-ts": {
+            "lines": [1347, 1449],
+            "functions": [141, 151]
+          },
+          "@pkgs/sql-client-root-shared-ts": {
+            "lines": [1363, 1375],
+            "functions": [269, 281]
+          },
+          "@pkgs/sync-engine-results-shared-ts": {
+            "lines": [548, 548],
+            "functions": [68, 68]
+          },
+          "@pkgs/sync-engine-shared-ts": {
+            "lines": [2481, 2899],
+            "functions": [267, 333]
+          }
+        }
+      },
+      "workerActions": {
+        "tests": 106,
+        "sharedResultsTests": 56,
+        "billingOperations": 21,
+        "serverMutationHarness": 28,
+        "scope": "An executor claiming a required action must provide a result and a string URL. HTTP uploads with a malformed action remain unresolved even when the outer object passes the ordinary result schema."
+      },
+      "swiftClock": {
+        "compiler": "Swift 6.4 Linux arm64",
+        "tests": 8,
+        "scope": "Built and tested separately. The Apple app and semantic UI targets require macOS. The runtime disabled backtracing on this host."
+      },
+      "apiLifecycle": {
+        "tests": 7,
+        "scope": "The first broad API run failed one test without the local server. The launcher left a detached Worker after interruption. Rechecked against an owned local Worker, then interrupted the queued integration command. Failure propagated and the socket closed. The queued wrapper did not complete."
+      },
+      "policyInputs": {
+        "pinned": 13,
+        "accepted": 14,
+        "rejected": 18,
+        "loaderForms": 14,
+        "scope": "Checked candidate content with local and simulated base checks. Changed each pin, removed three deployment prerequisites individually and paused each recovery path. The named complexity cap is checked independently of other numeric options."
+      },
+      "gameOracles": {
+        "heartsMatches": 12,
+        "connectFourConfigurations": 18,
+        "connectFourClientTests": 28,
+        "scope": "Check every Hearts seat against independent draw predictions. Trace returns, scoring and moving contacts at all integer rates from 30 to 240 Hz, following misses to the expected goal tick. Chess tests cover mating material and export of supplied outcomes separately.",
+        "battleshipMatches": 16,
+        "wordTilesTests": 94,
+        "wordTilesFeatureScenarios": 30,
+        "wordTilesHarnessTests": 3,
+        "wordTilesClientTests": 57,
+        "quoridorMatches": 8,
+        "pongMatches": 32,
+        "pongTickRates": [30, 60, 120, 240],
+        "battleshipScenarios": 59,
+        "quoridorScenarios": 50,
+        "pongScenarios": 42,
+        "clockIsolation": "With equal puzzle and start IDs, the second space inherited three seconds. Verified independent elapsed times through multiple space switches.",
+        "heartsTests": 114,
+        "heartsDealControlsRejected": 4,
+        "pongReturnTests": 138,
+        "pongRallies": 72,
+        "pongEdgeCases": 1688,
+        "pongCollisionControlsRejected": 5,
+        "pongReturnRates": [30, 59, 60, 120, 144, 240],
+        "chessRulesTests": 83,
+        "missedShotsThroughGoal": 844
+      },
+      "taskSelection": {
+        "eligible": 1091,
+        "deferred": 19,
+        "plans": 136,
+        "release": {
+          "inputTasks": 1430,
+          "unitMembers": 185,
+          "unitBatches": 4,
+          "scheduled": 1249,
+          "rejected": 21
+        },
+        "nightly": {
+          "inputTasks": 1445,
+          "unitMembers": 185,
+          "unitBatches": 4,
+          "scheduled": 1264,
+          "rejected": 21
+        },
+        "scope": "Local Turbo dry runs. Reversed discovery between repeated PR plans at widths one through sixteen. Expanded batches and checked coverage of all selected and deferred tasks in six-shard cold release and nightly plans. Rejected missing, duplicate and altered assignments per nonempty stage or shard. No runtime verdict."
+      },
+      "sessionAndRecovery": {
+        "postgresShared": 76,
+        "postgresServer": 66,
+        "wireContracts": 10,
+        "runtime": 57,
+        "native": "Local PostgreSQL 18.7 confirmed direct and pinned client isolation during rollback. Fifteen valid writes survived one rejected amount. Prior drill restored 1,027 rows and replayed archived WAL.",
+        "emulated": "Read commands and game revision in one snapshot. Restored 514 rows in six writes. A failure in batch two committed zero commands. Retry restored all 129.",
+        "runtimeHarness": 147,
+        "scenarioChecks": 14
+      },
+      "permissionChecks": {
+        "application": 97,
+        "engine": 87,
+        "gameScenarios": 317,
+        "spaceScenarios": 16
+      },
+      "roomDelivery": {
+        "gameClient": 146,
+        "gameServer": 35,
+        "outbox": 66,
+        "scope": "Six publications at one move number retained distinct IDs. Redelivery after a lost response reused the IDs. Client rejects lost readiness at equal revision."
+      },
+      "scenarioIsolation": {
+        "features": 48,
+        "scenarios": 188,
+        "concurrentFocused": [27, 14],
+        "spacesHarness": 68,
+        "scope": "The same 188 cases passed with the diagnostic guard. One repeat overlapped edits. Verified stable runtime files across the final run. Earlier cold sound and Profile timeouts were addressed by readiness checks."
+      },
+      "reactivity": {
+        "spaces": 268,
+        "ui": 189,
+        "semantic": 81,
+        "tracedScenarios": 18,
+        "scope": "Runtime features fail on Solid warnings and errors through teardown. Injected a diagnostic into an accessibility scenario and confirmed rejection. Fixed profile hydration and capture, delayed notebook edits, duplicate navigation, puzzle previews, dropped inputs and stale spectator state. Counts overlap other measurements.",
+        "gameSession": 256,
+        "gameUi": 95,
+        "gameFeedback": 20,
+        "appRoot": 290,
+        "puzzles": 396,
+        "gameTrace": 7,
+        "navigationTrace": 18,
+        "scenarioDiagnostics": 0,
+        "negativeScenarioRejected": true,
+        "packageSuites": 15,
+        "packageTests": 2028,
+        "cause": "A direct probe reproduced losing the underlying exception during opening and disposal. After the fix, both combined errors retained the original cause, both constituent errors and a clean next scenario."
+      },
+      "currentPrGate": "Preflight passed. CI contract test admission expired after 900 seconds. No full verdict.",
+      "workspaceReview": {
+        "packages": 7,
+        "uncachedTasks": 23,
+        "passedTests": 739,
+        "scope": "Type checking, lint and all unit partitions across two UI packages, four game packages and the product app. Includes overlapping coverage and release checks."
+      },
+      "currentReleaseGate": "First admitted full release run (Dec 20). Found and fixed two real failures: connect-four spec wording violated the glossary (reworded, spec:inputs regenerated, specs ok across 3351 scenarios), and push-delivery-order used a 500-tick settle budget that the bounded-retry change exceeded for bursts of 8 (budget raised to 5000, assertions unchanged, passes at FC_SEED=424242). Third run stopped at 38 of 59 tasks: 7 chess-board browser contract tests cannot launch Chrome because this host sets kernel.apparmor_restrict_unprivileged_userns=1 and Bun.WebView passes no --no-sandbox. Host constraint, not a code defect; no sandbox change was made. Remaining 21 tasks have no verdict.",
+      "harnessReview": {
+        "passedByPackage": {
+          "runtime-harness-ts": 147,
+          "infra-server-ts": 267,
+          "harness-ts": 214,
+          "bun-test-solid-client-ts": 14,
+          "ui-root-harness-ts": 1592,
+          "vite-workspace-resolver-server-ts": 64
+        },
+        "tasks": 24,
+        "cachedOnFinalRun": 21,
+        "scope": "After correcting two sound checks for the selected picker value and querying the focused report for failed specs. Final check included cached tasks. Counts overlap other reviews."
+      }
+    },
+    "currentPr": {
+      "preflight": "passed",
+      "docsOnlyCleanInstallFreeFixture": "passed",
+      "scope": "Successive unpublished local revisions including work in progress. Cancelled runs report only tasks counted before termination. Earlier formatting failures occurred while editing the UI harness.",
+      "attempts": [
+        {
+          "planned": 1091,
+          "cacheHitsAtPlanning": 103,
+          "successful": 312,
+          "reportedTotal": 355,
+          "deadlineSeconds": 120,
+          "result": "deadline"
+        },
+        {
+          "planned": 1091,
+          "cacheHitsAtPlanning": 406,
+          "successful": 234,
+          "reportedTotal": 253,
+          "deadlineSeconds": 120,
+          "result": "deadline"
+        },
+        {
+          "planned": 1091,
+          "cacheHitsAtPlanning": 621,
+          "successful": 17,
+          "reportedTotal": 34,
+          "deadlineSeconds": 120,
+          "result": "failed",
+          "reason": "formatter"
+        },
+        {
+          "planned": 1091,
+          "cacheHitsAtPlanning": 540,
+          "successful": 20,
+          "reportedTotal": 26,
+          "deadlineSeconds": 120,
+          "result": "failed",
+          "reason": "formatter"
+        }
+      ],
+      "resume": "mise run verify-pr",
+      "focusedWorkflowTests": "270 mandatory tests in 27 suites passed separately from critical coverage. Focused checks overlap."
+    },
+    "localHistory": {
+      "basis": "Completed Turbo records, including earlier revisions. Recovery measures a subsequent passing task.",
+      "runs": 21,
+      "successful": 15,
+      "firstTaskFailureP50Ms": 28291,
+      "failureToPassingTaskP50Ms": 91205,
+      "wallP95Ms": 120263,
+      "mixedOutcomeRate": null
+    },
+    "historyInputs": "Optional .cache/factory-metrics/merges.json and quality.json use bounded observation windows. Field contracts and negative examples live in libs/harness-ts/scripts/factory-history.test.ts."
+  },
+  "requirements": [
+    {
+      "id": 1,
+      "requirement": "Mission",
+      "status": "blocked",
+      "severity": "critical",
+      "implementation": "PR, policy and release checks",
+      "gap": "Hosted lifecycle unproven",
+      "remediation": "Exercise a sandbox PR through recovery",
+      "enforcement": "App-bound verdicts",
+      "evidence": "libs/tools-harness-ts/scripts/factory-readiness.test.ts",
+      "limitations": "No live activation"
+    },
+    {
+      "id": 2,
+      "requirement": "Non-negotiable principles",
+      "status": "partial",
+      "severity": "critical",
+      "implementation": "Explicit success-only verdicts",
+      "gap": "Provider cancellation semantics",
+      "remediation": "Exercise cancellation in sandbox",
+      "enforcement": "Chained admission",
+      "evidence": "libs/tools-harness-ts/scripts/factory-readiness.test.ts",
+      "limitations": "No external audit log"
+    },
+    {
+      "id": 3,
+      "requirement": "Audit the entire software factory",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Workspace and workflow inventories",
+      "gap": "No live settings inventory",
+      "remediation": "Compare effective grants and deployment rules",
+      "enforcement": "Cache graph validation",
+      "evidence": "libs/tools-harness-ts/scripts/cache-hygiene.test.ts",
+      "limitations": "Local sources only"
+    },
+    {
+      "id": 4,
+      "requirement": "Establish strict TypeScript correctness",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Strict flags, project membership and owned input diagnostics in 393 workspaces, declaration checks and seven standalone inputs. Corrected header and Numberlink tuple types and Oxlint rule maps.",
+      "gap": "Verify platform and native toolchains, dependencies and project checks in clean hosted environments.",
+      "remediation": "Confirm compiler targets on independent runners and review exceptions.",
+      "enforcement": "Reject missing and non-regular TypeScript inputs, invalid compiler options, global errors, omitted project inputs and root tool diagnostics. Negative fixtures cover TS2304, TS2322 and missing files.",
+      "evidence": "libs/tools-harness-ts/scripts/p10-config-policy.test.ts",
+      "limitations": "TypeScript API checks exclude external declaration bodies under skipLibCheck. Native and platform builds remain separate checks."
+    },
+    {
+      "id": 5,
+      "requirement": "Enforce exceptional code quality",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Check complexity, lint scope and exact suppressions. Removed the direction pad suppression. Typed PostgreSQL queries and callbacks replace internal uses of the broad compatibility export.",
+      "gap": "Existing bounded exceptions",
+      "remediation": "Remove exceptions or independently renew them before 2027-03-19 UTC",
+      "enforcement": "Check named complexity options, lint scope, additional directives and expiry. Protect the lint configuration and implementation with reviewed digests.",
+      "evidence": "libs/tools-harness-ts/scripts/p10-config-policy.test.ts",
+      "limitations": "The unused PgQueryFn export retains its exact exception. Its separately tested removal needs coordinated policy and digest changes beyond the 40-path review limit."
+    },
+    {
+      "id": 6,
+      "requirement": "Enforce architectural boundaries",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Static dependency graph, strict JSON reads and validated harness discovery",
+      "gap": "Runtime paths require explicit review",
+      "remediation": "Resolve generated imports in platform builds",
+      "enforcement": "Reject computed loader arguments and captured require, resolve, glob and createRequire references, including casts and literal keys. Check the four reviewed dynamic imports and discovered modules.",
+      "evidence": "libs/tools-harness-ts/scripts/p10-config-policy.test.ts",
+      "limitations": "Alias and data flow analysis remain incomplete. Vite resolved 16 journey modules with other dependencies externalized. Bun matched all 52 parameters in order."
+    },
+    {
+      "id": 7,
+      "requirement": "Build an exhaustive automated testing strategy",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Unit, property, formal and journey suites",
+      "gap": "No full platform run",
+      "remediation": "Run release and nightly profiles",
+      "enforcement": "Stage catalog and batch inventory",
+      "evidence": "libs/tools-harness-ts/scripts/bun-test-batches.test.ts",
+      "limitations": "Mobile and browser evidence outstanding"
+    },
+    {
+      "id": 8,
+      "requirement": "Establish rigorous coverage requirements",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Enforce exact line, function, file, statement and branch floors in 59 packages, including account privacy, authentication, billing and game sessions. Raised thresholds in five rounds after matching measurements.",
+      "gap": "The measured set does not cover all workspaces. Independent baseline acceptance is outstanding.",
+      "remediation": "Measure additional packages and maintain stable per-package floors across runners",
+      "enforcement": "Require 95% changed statements per package, literal test commands, equivalent passing cases and checked counters. Bind workspace dependencies, tooling, patches and source files into the input digest.",
+      "evidence": "libs/tools-harness-ts/scripts/coverage-thresholds.ts",
+      "limitations": "Cross-process coverage is unattributed. Trusted review is required because local test processes can write counts."
+    },
+    {
+      "id": 9,
+      "requirement": "Use mutation testing to validate the tests themselves",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Twelve campaigns include permissions, billing, data retention, chess and puzzle scoring with 16 puzzle rating, outcome and persistence mutations.",
+      "gap": "Selected operators and domains",
+      "remediation": "Compare live transport and provider results against the local mutation campaigns. Tournament capability is unsupported by the game contract.",
+      "enforcement": "Require named kills in their originating batch, clean controls, injection proof, assertion witnesses and sixteen JUnit cases including four weak controls.",
+      "evidence": "libs/tools-harness-ts/scripts/verify-coverage.ts",
+      "limitations": "A killed mutant does not establish general correctness"
+    },
+    {
+      "id": 10,
+      "requirement": "Harden the product's game correctness",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "13 registered variants at two seeds. Oracles include 8,902 chess opening leaves, 775 Light Cycles cases, 640 Quoridor wall probes, all Battleship cells, 36 Numberlink endpoint pairs and 512 Sokoban layouts. Reject malformed Quoridor positions and reused Battleship hits.",
+      "gap": "Independent oracles remain incomplete",
+      "remediation": "Extend the independent models to remaining games and exercise deployed transport faults.",
+      "enforcement": "Check chess replay, Connect Four bitboards, Hearts deals and scoring, Battleship fleet transcripts, Quoridor paths and Word Tiles hands. Test Pong return timing, contact, scoring and replay. Verify puzzle clocks, cold starts and preview isolation.",
+      "evidence": "libs/chess-rules-shared-ts/tests/engine-differential.test.ts",
+      "limitations": "Pong return oracle uses the standard court without spin or power-ups. Hearts starts from supplied random draws. Public histories cannot prove the private origin of each tile or ship."
+    },
+    {
+      "id": 11,
+      "requirement": "Harden distributed and real-time behavior",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Fence restarts, serialize alarms, retry bounded checkpoint conflicts and ignore stale reads. Use each durable outbox event ID for immediate and retried room publications. Preserve committed setup readiness.",
+      "gap": "Regional failures untested",
+      "remediation": "Exercise the deployed transport in an isolated region",
+      "enforcement": "Room replay, partitions, fencing and rating retries. Verify isolated notebook writes, rebuilt simulation links, attempt-specific puzzle previews and rejection of stale game restoration.",
+      "evidence": "libs/game-session-harness-ts/tests/concurrent-live-rooms.test.ts",
+      "limitations": "The 250 ms read deadline cannot cancel upstream work. Distinct IDs do not guarantee delivery order. Virtual rooms and loopback do not establish production latency."
+    },
+    {
+      "id": 12,
+      "requirement": "Harden every external trust boundary",
+      "status": "partial",
+      "severity": "critical",
+      "implementation": "Action, resource, proof, quota, navigation and release checks. Reconciled Stripe offer and portal identities and tightened Paddle transaction, membership, refund and pagination validation.",
+      "gap": "External boundary coverage incomplete",
+      "remediation": "Complete provider and wire inventories",
+      "enforcement": "Refuse invalid quota counts and conflicting or cancelled charge retries. Reject cross-account payments, ambiguous catalogs, invalid totals and incomplete pages. Verify emulator requests and checkout identities.",
+      "evidence": "libs/auth-shared-ts/tests/sign-in-return.test.ts",
+      "limitations": "Provider tests use local transports. Paddle excludes zero-value payments and requires a valid capture time for completed positive totals. Unrecognized refund states and inconsistent adjustment items block writes. Provider responses and rounding remain unverified live. Untagged legacy customers and unreconciled line totals require reconciliation."
+    },
+    {
+      "id": 13,
+      "requirement": "Establish security-by-default",
+      "status": "partial",
+      "severity": "critical",
+      "implementation": "Step-scoped PR timing and sizing credentials. UI demand is fetched before checkout. UI issue comments require dispatch from main. Isolated cache, deployment and Worker access.",
+      "gap": "Hosted credential grants unknown",
+      "remediation": "Provision scoped credentials and retire legacy Worker admin access",
+      "enforcement": "Inspect parsed review workflow permissions and token locations plus the metadata-only scope gate. Mobile signing is restricted to protected jobs. Public readiness and release probe failures use bounded diagnostics.",
+      "evidence": "libs/tools-harness-ts/scripts/factory-readiness.test.ts",
+      "limitations": "Hosted permissions and runner isolation are external. Existing account IDs need a coordinated privacy migration. Built-in action access still depends on platform enforcement."
+    },
+    {
+      "id": 14,
+      "requirement": "Harden the software supply chain",
+      "status": "partial",
+      "severity": "critical",
+      "implementation": "Frozen dependencies and actions, generated CycloneDX inventory, pinned source, model, tokenizer and release build digests.",
+      "gap": "No hosted attestation verified",
+      "remediation": "Verify provenance and SBOM in an isolated hosted release",
+      "enforcement": "Verify signer, source commit and reconstructed release identity before promotion",
+      "evidence": "libs/infra-server-ts/tests/release-handover.test.ts",
+      "limitations": "Local file and provider fixtures. The model and tokenizer substitution tests use the actual cached materials."
+    },
+    {
+      "id": 15,
+      "requirement": "Make the CI pipeline authoritative",
+      "status": "partial",
+      "severity": "critical",
+      "implementation": "PR preflight, required suites, critical coverage and UI inventory. Pin PR, queue and UI workflow digests. PR verification rejects filters, disabled time limits and execution substitutes.",
+      "gap": "PR gate hit its deadline with a partial cache. Clean hosted timing, UI and independent checks unconfirmed.",
+      "remediation": "Profile clean sharded runners",
+      "enforcement": "Require all 27 named CI suites exactly once, successful merge queue coverage, and complete current verdicts. Reject missing inputs, substituted steps and stale results.",
+      "evidence": "libs/tools-harness-ts/scripts/verify-pr-preflight.test.ts",
+      "limitations": "PR clock excludes the UI stage (1140s stop, 1200s ceiling) and external app. Full queue workflow also needs trusted cache and Actions permissions."
+    },
+    {
+      "id": 16,
+      "requirement": "Make quality gates tamper-resistant",
+      "status": "blocked",
+      "severity": "critical",
+      "implementation": "Ruleset and plan checks bind factory/merge to an app. Preflight verifies three workflow and ten policy digests. The base workflow checks proposed changes.",
+      "gap": "Admin and ordinary agents may share control",
+      "remediation": "Isolate app and admin credentials outside repository",
+      "enforcement": "Reject substituted app IDs, missing or changed digests, altered shard and scope decisions, missing job prerequisites and suppressed failures.",
+      "evidence": "libs/infra-shared-ts/policy/git-hygiene-test.rego",
+      "limitations": "Not applied. Digest rotations need a coordinated independent review."
+    },
+    {
+      "id": 17,
+      "requirement": "Establish autonomous code review",
+      "status": "blocked",
+      "severity": "critical",
+      "implementation": "Separate reviewer IDs and structured approvals for the current base and head",
+      "gap": "Trusted review services unavailable",
+      "remediation": "Provision both identities and independently revalidate every queued PR",
+      "enforcement": "Verify current identities, commit, roles, review order, latest run, complete UI job times, required steps and checks. Reject conflicting authors and stale or future completions.",
+      "evidence": "libs/tools-harness-ts/scripts/verify-pr-preflight.test.ts",
+      "limitations": "Schema checks cannot assess review quality or prove a repair"
+    },
+    {
+      "id": 18,
+      "requirement": "Establish autonomous merge eligibility",
+      "status": "blocked",
+      "severity": "critical",
+      "implementation": "App and UI status issuers plus offline validation of PR and queue membership, latest review and run identities, integration SHA, gate outcomes, UI shards and critical coverage against a trusted reference.",
+      "gap": "Hosted ruleset, reviewer identities and organization queue unverified",
+      "remediation": "Provision protections and demonstrate an exact integration merge",
+      "enforcement": "Rego denies missing, duplicate or substituted required checks. The verifier rejects failed or incomplete references, skipped critical packages and inconsistent tier or aggregate coverage in either report.",
+      "evidence": "libs/harness-ts/scripts/factory-merge-evidence.test.ts",
+      "limitations": "Local evidence verification cannot authenticate the collector, publish checks or prove hosted enforcement. Personal owners lack a native queue."
+    },
+    {
+      "id": 19,
+      "requirement": "Harden database and schema evolution",
+      "status": "partial",
+      "severity": "critical",
+      "implementation": "Dedicated migration connections, bounded DDL, SQLite savepoints, PostgreSQL restore and WAL recovery. Check index identity and leases. Serialize schema pins, verify commits and reject malformed queries before dispatch.",
+      "gap": "Managed backups, pooler behavior and scale unproven",
+      "remediation": "Rehearse point-in-time restore and connection pooling on a protected provider",
+      "enforcement": "Test restore, WAL replay, cancellation, index drift and rating races. Share the physical session across request adapters. Await BEGIN before issuing writes, discard failed rollbacks and drain on close.",
+      "evidence": "pkgs/db-schema-postgres-server-ts/tests/native-postgres-drill.ts",
+      "limitations": "Local PostgreSQL 18.7. Awaiting BEGIN costs a pipeline round trip. Catalog reads cannot exclude later DDL. Unsafe lastInsertRowid values return 0. Hosted recovery and pooling remain unverified."
+    },
+    {
+      "id": 20,
+      "requirement": "Build immutable, reproducible release artifacts",
+      "status": "partial",
+      "severity": "critical",
+      "implementation": "Verify built web and mobile files against a revision-bound manifest. Normalize mobile archive inputs. Check generated descriptors and headers, preserve the sealed digest through upload and compare the whole release before and after upload.",
+      "gap": "Hosted signing and full reproducibility unproven",
+      "remediation": "Compare independent full builds with hosted attestations",
+      "enforcement": "Verify web and mobile bundle contents, generated headers and associations, Worker modules, configuration and SBOM. Reject mismatched additions and name collisions. Require an external artifact verdict before promotion.",
+      "evidence": "libs/infra-server-ts/tests/release-handover.test.ts",
+      "limitations": "Earlier paired builds used synthetic inputs and shared dependencies. Current packaging was tested separately. A fresh independent build and hosted attestation remain outstanding."
+    },
+    {
+      "id": 21,
+      "requirement": "Establish autonomous production deployment",
+      "status": "blocked",
+      "severity": "critical",
+      "implementation": "Separate commit and artifact approvals, step-scoped credentials, serialized traffic writers, pause and freshness checks",
+      "gap": "No independent production or artifact attestor deployed",
+      "remediation": "Provision app and verify controlled rollout on the actual target",
+      "enforcement": "Verify app verdicts and immutable materials, then compare the active Worker version with the approved predecessor before promotion",
+      "evidence": "libs/tools-harness-ts/scripts/factory-readiness.test.ts",
+      "limitations": "No live traffic changed. Direct go-live, handovers and unverified migration paths stay blocked. Emergency rollback shares the traffic queue."
+    },
+    {
+      "id": 22,
+      "requirement": "Establish production health gates",
+      "status": "partial",
+      "severity": "critical",
+      "implementation": "Readiness, screen-download SLI, canary error and latency checks and rejection of missing or malformed objective reports",
+      "gap": "Short sample window",
+      "remediation": "Validate external SLO and synthetic signals",
+      "enforcement": "Require all targets in one round and the expected manifest. Verify fresh PostgreSQL and PubSub measurements, response metadata and elapsed time before promotion and after recovery.",
+      "evidence": "libs/infra-server-ts/tests/promote.test.ts",
+      "limitations": "Two seconds of allowed clock skew. Local fixtures cannot establish live provider timing or long-term health."
+    },
+    {
+      "id": 23,
+      "requirement": "Establish automatic rollback and recovery",
+      "status": "partial",
+      "severity": "critical",
+      "implementation": "Queued traffic writers and deadline reserves. Reconcile a missing rollback response with one readback and no repeated write. Exclude failed versions from retained provider history. Check versioned recovery copies against schema, object key, complete contents and a separately saved receipt. Keep retired fields out of new backups.",
+      "gap": "Provider timing and external writers untested",
+      "remediation": "Rehearse rollback against the configured provider",
+      "enforcement": "Require full traffic, matching rollback annotation, the expected immediate predecessor and healthy targets. Reject implicit rollback reruns.",
+      "evidence": "libs/infra-server-ts/tests/worker-release-recovery.test.ts",
+      "limitations": "The 29-second budget excludes queue and startup. Readback cannot prevent external writers. Snapshots merge by ID in memory. A trusted external receipt is necessary to detect whole-object replacement. Test receipts last only for the fixture lifetime."
+    },
+    {
+      "id": 24,
+      "requirement": "Establish autonomous incident remediation",
+      "status": "blocked",
+      "severity": "critical",
+      "implementation": "Signed repair receipts bind issue state, failed and repaired commits, matching failing and passing regression, verification, deployment and exact monitoring run.",
+      "gap": "No independently controlled repair loop",
+      "remediation": "Provision independent receipt production and validate the deployment against the actual provider.",
+      "enforcement": "Require conclusive monitoring and a fresh signed receipt. Recheck the Git revision, test bytes and issue immediately before closure.",
+      "evidence": "libs/observability-server-ts/tests/slo-failure-issues-cli.test.ts",
+      "limitations": "Offline drill uses real red and green assertions with fixture Git and issue ports. Hosted issue recheck and close are separate calls. A newer main revision holds closure."
+    },
+    {
+      "id": 25,
+      "requirement": "Harden performance and scalability",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Performance budgets, concurrent rooms, bounded migrations and application recovery batches of up to 128 rows.",
+      "gap": "No production-scale baseline",
+      "remediation": "Capture representative production percentiles and saturation behavior",
+      "enforcement": "Interrupt the second batch, verify atomic rollback and retry. Require at most six writes for a game and 513 commands.",
+      "evidence": "libs/runtime-server-ts/tests/app-recovery.test.ts",
+      "limitations": "Emulation cannot establish service capacity"
+    },
+    {
+      "id": 26,
+      "requirement": "Make accessibility a mandatory quality gate",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Check the Storybook catalog and bind each capture to the commit, bundle, model, manifest, viewport, globals and story. Enforce accessibility, layout, contrast and page errors. Verify inventory before publishing results.",
+      "gap": "Fresh local full sweep, hosted browser fleet and assistive technology validation pending.",
+      "remediation": "Run the complete browser fleet on each candidate and verify event identity",
+      "enforcement": "Verify workflow steps, order, artifact transfer and tested revision. Reject absent or altered inventory and incompatible baselines. Preserve diagnostics and publish a baseline only after acceptance.",
+      "evidence": "pkgs/ui-quality-harness-ts/tests/accessibility-report.test.ts",
+      "limitations": "Prepared all 3,636 cases and verified all prior error cases in local Chromium. Full execution on the rebuilt bundle, hosted browsers and assistive technologies remain unverified."
+    },
+    {
+      "id": 27,
+      "requirement": "Eliminate flaky and unreliable verification",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Compare file, suite, case and declaration line before and after instrumentation. Group by digest and runner settings. Preserve incomplete and mixed outcomes. Validate UI readiness and results.",
+      "gap": "Longitudinal flake baseline absent",
+      "remediation": "Collect distinct historical run evidence",
+      "enforcement": "Separate focused traces from canonical reports. Verify a failed case remains queryable by name. Reserve suite partitions. Wait for app readiness and fail on Solid warnings or errors through disposal. Preserve underlying exceptions.",
+      "evidence": "libs/runtime-harness-ts/tests/checked-scenario.ts",
+      "limitations": "Scoped to the development runtime scenario runner. Abrupt termination can leave a reservation. A long-term hosted reliability baseline remains outstanding."
+    },
+    {
+      "id": 28,
+      "requirement": "Make local verification and CI consistent",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Shared PR preflight, dependency-free docs checks and isolated fixtures. Turbo planning, preparation and cached verdicts count toward the run deadline.",
+      "gap": "Cold runner parity unverified",
+      "remediation": "Compare hosted planning inputs, assignments and actual results with the local replay.",
+      "enforcement": "Verify disjoint PR assignments and compare full-stage batch identities and hashes against task discovery.",
+      "evidence": "libs/tools-harness-ts/scripts/workflow-pr-sizing.test.ts",
+      "limitations": "Planning uses local toolchains and fixtures. Hosted runner capacity, task execution, timings and cache identity remain unverified."
+    },
+    {
+      "id": 29,
+      "requirement": "Optimize CI throughput without weakening quality",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Share CPU and memory limits across baseline and instrumented jobs. Run serially at capacity one. Partition tests by package and campaign cost when capacity permits.",
+      "gap": "Local three-worker PR run missed the 120-second limit starting with 103 cached tasks out of 1091.",
+      "remediation": "Measure cache isolation cost and redistribute work",
+      "enforcement": "Check every worker assignment and compare the complete case sets. Mark failed instrumented validation incomplete. Preserve deadlines, cache checks and coverage floors.",
+      "evidence": "libs/tools-harness-ts/scripts/ci-duration.test.ts",
+      "limitations": "Actual multi-worker throughput and the 120-second hosted budget remain unverified."
+    },
+    {
+      "id": 30,
+      "requirement": "Optimize the repository for autonomous agents",
+      "status": "partial",
+      "severity": "medium",
+      "implementation": "TypeScript export locations, direct package ownership, downstream package discovery, tests and commands",
+      "gap": "Static impact cannot see every runtime edge",
+      "remediation": "Compare discovery results with full gate outcomes",
+      "enforcement": "Cycle-safe import traversal with focused test discovery",
+      "evidence": "libs/tools-harness-ts/scripts/p10-config-policy.test.ts",
+      "limitations": "Discovery never reduces the verification set"
+    },
+    {
+      "id": 31,
+      "requirement": "Swarm aggressively to harden the factory",
+      "status": "partial",
+      "severity": "medium",
+      "implementation": "Parallel domain owners with independent follow-up on release health, storage ordering, matched-room recovery, chess, puzzle ratings and PR policy. Integrated diagnostics, reruns and adversarial fixtures.",
+      "gap": "No persistent assignment service",
+      "remediation": "Connect external queue with non-overlapping scope",
+      "enforcement": "Regression tests for independent review findings",
+      "evidence": "libs/game-matchmaking-shared-ts/tests/multiplayer-clock.property.test.ts",
+      "limitations": "Agents shared a checkout with explicit file ownership"
+    },
+    {
+      "id": 32,
+      "requirement": "Establish risk-based verification",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Two reviewers for all changes and computed policy evidence for old and new paths",
+      "gap": "Semantic risk can exceed path classification",
+      "remediation": "Bind external review to actual consumers and rollout scope",
+      "enforcement": "Nine impact categories including unknown and broad changes. Rename fixture preserves original risk.",
+      "evidence": "libs/tools-harness-ts/scripts/verify-pr-preflight.test.ts",
+      "limitations": "Classifier supplements mandatory verification"
+    },
+    {
+      "id": 33,
+      "requirement": "Establish enforceable engineering policies",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Executable workflow, type, quality and plan policies. Verify reviewed digests of compiler, lint and coverage controls.",
+      "gap": "Policy source can still change",
+      "remediation": "Independently evaluate trusted policy revision",
+      "enforcement": "Simulated base workflow and local checks rejected 39 critical workflow regressions and 81 suite removals, substitutions and duplicates. Metadata simulation accepted 40 governance paths and refused 41.",
+      "evidence": "libs/tools-harness-ts/scripts/p10-config-policy.test.ts",
+      "limitations": "Protected workflow steps use exact text. Intentional formatting changes require synchronized policy review. Hosted policy ownership remains unverified."
+    },
+    {
+      "id": 34,
+      "requirement": "Prohibit all forms of corner cutting",
+      "status": "partial",
+      "severity": "critical",
+      "implementation": "Incomplete, skipped and stale evidence checks. Active release ceiling is 300 seconds. Historical 600-second and PR cache-secret exports serve only as rejection fixtures.",
+      "gap": "Editable workflows and exception paths",
+      "remediation": "Audit cancellations, discovery and exceptions outside repo",
+      "enforcement": "Scope, holdouts and admission",
+      "evidence": "libs/tools-harness-ts/scripts/factory-readiness.test.ts",
+      "limitations": "No claim of tamper resistance on hosted service"
+    },
+    {
+      "id": 35,
+      "requirement": "Measure software factory effectiveness",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Turbo, weighted coverage, mutation outcomes, CI, exact revision merge eligibility, automated merge and deployment outcomes, recovery, production probe completeness, escaped defects and findings by severity.",
+      "gap": "Independent merge, production, quality and agent observations unavailable",
+      "remediation": "Supply authenticated histories and reconcile observation windows with provider data.",
+      "enforcement": "Aggregate validation, run timing, mixed task hashes and per-case outcomes. Report ambiguous, skipped, missing and failed cases separately.",
+      "evidence": "libs/harness-ts/scripts/factory-metrics.test.ts",
+      "limitations": "Absent inputs remain unavailable. PR workflow duration excludes UI and independent verification. Resolved automatic merge outcomes exclude pending and cancelled attempts, reported separately."
+    },
+    {
+      "id": 36,
+      "requirement": "Maintain a compact hardening ledger",
+      "status": "partial",
+      "severity": "medium",
+      "implementation": "One 39-row ledger, current measurements and reproducible commands",
+      "gap": "Historical observations are local",
+      "remediation": "Refresh measurements on each independently verified revision",
+      "enforcement": "Schema, file and status checks plus critical input fingerprint",
+      "evidence": "libs/tools-harness-ts/scripts/factory-readiness.test.ts",
+      "limitations": "Unsigned local snapshot for the critical package trees and measurement tools. Build trials use the base commit label with unpublished worktree edits. They have no hosted provenance."
+    },
+    {
+      "id": 37,
+      "requirement": "Test the software factory itself",
+      "status": "partial",
+      "severity": "critical",
+      "implementation": "Negative controls reject suspect approvals, queue errors, substituted suites, weak permissions, stale leases, blocked DDL, altered build inputs, archive and manifest substitution and unhealthy rollouts.",
+      "gap": "No hosted adversarial exercise",
+      "remediation": "Rehearse actual hosted identities and deployment faults in isolation",
+      "enforcement": "Reject missing suites, substituted workflows, skipped shards, altered inventories, fabricated evidence and stale release inputs. Local controls also caught four Hearts and five Pong defects plus a runtime warning.",
+      "evidence": "libs/infra-server-ts/tests/promote.test.ts",
+      "limitations": "Local ports do not exercise live credentials"
+    },
+    {
+      "id": 38,
+      "requirement": "Execute continuously",
+      "status": "partial",
+      "severity": "high",
+      "implementation": "Scheduled verification and resumable ledger",
+      "gap": "No persistent independent execution service",
+      "remediation": "Resume with isolated acceptance environment",
+      "enforcement": "Scheduled and local verification entry points",
+      "evidence": ".github/workflows/verify-nightly.yml",
+      "limitations": "External schedule unverified"
+    },
+    {
+      "id": 39,
+      "requirement": "Strict definition of done",
+      "status": "blocked",
+      "severity": "critical",
+      "implementation": "Local gate and recovery demonstrations",
+      "gap": "No independently verified complete lifecycle",
+      "remediation": "Verify representative change, defect and rollback in isolated deployment",
+      "enforcement": "Require external verdict before release",
+      "evidence": "libs/tools-harness-ts/scripts/factory-readiness.test.ts",
+      "limitations": "Production readiness withheld"
+    }
+  ],
+  "reviewContract": {
+    "source": "Current GitHub approval body as JSON per configured identity. Review the exact diff and all applicable acceptance criteria. Include concrete evidence per area, with rationale for inapplicable checks.",
+    "schema": 1,
+    "role": ["general", "policy"],
+    "base": "PR base SHA",
+    "head": "PR head SHA",
+    "checks": [
+      "correctness",
+      "requirements",
+      "security",
+      "maintainability",
+      "architecture",
+      "tests",
+      "regression",
+      "performance",
+      "accessibility",
+      "integrity",
+      "complexity",
+      "scope",
+      "sideEffects"
+    ],
+    "findings": "Array of unique {id, severity, action, resolution, status}. Severity is critical, high, medium or low. Every finding must be resolved before approval.",
+    "impacts": [
+      "governance",
+      "data",
+      "identity",
+      "competition",
+      "interface",
+      "compatibility",
+      "recovery",
+      "blastRadius",
+      "unknown"
+    ]
+  },
+  "uiEvidenceContract": {
+    "source": "The independent app must select the current run and latest attempt from trusted platform data and execute a separately pinned verifier. Never use candidate-supplied records for authorization.",
+    "candidate": "repositoryId, workflowId, runId, attempt, event, head, revision and observedAt in Unix seconds. Bind the PR head to its tested merge revision or use the same queue SHA for both.",
+    "run": "Workflow run JSON from the same repository and workflow",
+    "jobs": "Latest attempt with all required steps and a UTC completed_at on each required job. Jobs and the observation must be under 30 minutes old. No job may finish after observation.",
+    "scope": "Evidence validation only. The verifier cannot mint an authorization or authenticate JSON files."
+  },
+  "mergeEvidenceContract": {
+    "source": "Run pinned tools under an independent identity. Authenticate all inputs, reconstruct the complete candidate and ordered membership, independently execute every gate and refresh target after collection. Local JSON validation confers no authority.",
+    "target": "Current repositoryId, event, head, revision, base, branch, paused, observedAt in Unix seconds, reviewerId, policyReviewerId, attestorAppId, UI workflow and latest run identity, complete latest gate receipts with issuer, runId, attempt, status, conclusion, completion time and revision identity. Each member supplies number, head, author, pusher, contributors, required impacts and current general and policy reviewIds.",
+    "coverage": "Pin an independently accepted critical report. Rebuild the inventory on the exact clean integration checkout with the event, SHA and PR endpoints set. Use its head, range, digest and per-package denominators as target.coverage.",
+    "evidence": "Bind all receipts to the same repository, event, base, head and revision. Include chronological complete review pages, UI run and jobs, critical report, and fresh scope, integrity, security, compatibility, migration, deployment, verification and coverage results. See factory-merge-evidence.test.ts for the schema.",
+    "limit": "Independent execution must precede privileged queue work. The app cannot use a downstream job gated on its own verdict as evidence.",
+    "workflowReview": "For PR, queue and UI workflows, review the proposed bytes and negative tests first. Add their SHA-256 to approvedWorkflows in factory-scope.yml and governance-violations.ts alongside the current digest by separate policy change. After that policy lands, submit the workflow and retire the prior digest. Independent policy authority is still required."
+  }
+}

@@ -1,3 +1,11 @@
 {
-  "extends": "./tsconfig.json"
+  "extends": "../../tsconfig.base.json",
+  "include": [
+    "src",
+    "tests",
+    "../../pkgs/ts-reset-shared-ts/src/ts-reset.ts",
+    "../../pkgs/ui-root-client-ts/src/*.d.ts",
+    "../../pkgs/ui-root-client-ts/src/lingui-augmentation.ts",
+    "../../libs/app-root-shared-ts/src/vite-env.d.ts"
+  ]
 }

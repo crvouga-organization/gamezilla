@@ -4,9 +4,11 @@ import {
   type BitboardState,
   bitboardFromGame,
   bitMoveWins,
-  playBitMove,
+  hasImmediateWin,
   positionHash,
+  pushBitMove,
   undoBitMove,
+  writeWinningMask,
 } from './connect-four-bitboard';
 
 import {
@@ -49,60 +51,64 @@ type SearchFrame = {
   pendingColumn: number;
 };
 
-function isCurrentDisc(
-  state: BitboardState,
-  column: number,
-  row: number
-): boolean {
-  const idx = column * 7 + row;
-  return idx < 28
-    ? (state.curLo & (1 << idx)) !== 0
-    : (state.curHi & (1 << (idx - 28))) !== 0;
-}
+const POP6 = new Int8Array(64);
+const THREAT_SCORE = new Int16Array(7 * 64);
+const FIRST_ROW = new Int8Array(7 * 64);
 
-function columnDiscScore(state: BitboardState, column: number): number {
-  const height = state.heights[column] ?? 0;
-  const weight = present(COLUMN_WEIGHT[column], 'COLUMN_WEIGHT[column]');
-  let score = 0;
-  for (let row = 0; row < height; row++) {
-    score += isCurrentDisc(state, column, row) ? weight : -weight;
-  }
-  return score;
-}
-
-function sideColumnThreats(
-  lo: number,
-  hi: number,
-  column: number,
-  height: number
-): { readonly score: number; readonly firstRow: number } {
+function fillThreatCell(mask: number, height: number): void {
   let score = 0;
   let prev = false;
-  let firstRow = -1;
+  let first = -1;
   for (let row = height; row < BIT_ROWS; row++) {
-    const wins = bitMoveWins(lo, hi, column, row);
+    const wins = (mask & (1 << row)) !== 0;
     if (wins) {
+      if (first === -1) first = row;
       score += row === height ? 44 : 18;
-      if (firstRow === -1) firstRow = row;
       if (prev) score += 65;
     }
     prev = wins;
   }
-  return { score, firstRow };
+  THREAT_SCORE[height * 64 + mask] = score;
+  FIRST_ROW[height * 64 + mask] = first;
+}
+
+function initThreatTables(): void {
+  for (let mask = 0; mask < 64; mask++) {
+    let bits = 0;
+    for (let row = 0; row < BIT_ROWS; row++) {
+      if ((mask & (1 << row)) !== 0) bits++;
+    }
+    POP6[mask] = bits;
+    for (let height = 0; height <= BIT_ROWS; height++)
+      fillThreatCell(mask, height);
+  }
+}
+
+initThreatTables();
+
+const OWN_THREAT_SCRATCH = new Int32Array(2);
+const OPP_THREAT_SCRATCH = new Int32Array(2);
+
+function columnMask(lo: number, hi: number, column: number): number {
+  return column < 4
+    ? (lo >>> (column * 7)) & 0x3f
+    : (hi >>> ((column - 4) * 7)) & 0x3f;
 }
 
 function columnThreatScore(
-  state: BitboardState,
-  column: number,
+  height: number,
+  ownMask: number,
+  oppMask: number,
   ownParity: number
 ): number {
-  const height = state.heights[column] ?? 0;
-  const own = sideColumnThreats(state.curLo, state.curHi, column, height);
-  const opp = sideColumnThreats(state.oppLo, state.oppHi, column, height);
+  const base = height * 64;
+  const ownScore = THREAT_SCORE[base + ownMask] ?? 0;
+  const oppScore = THREAT_SCORE[base + oppMask] ?? 0;
+  if (ownScore === 0 && oppScore === 0) return 0;
+  const firstOwn = FIRST_ROW[base + ownMask] ?? -1;
+  const firstOpp = FIRST_ROW[base + oppMask] ?? -1;
   return (
-    own.score -
-    opp.score +
-    parityBonus(height, ownParity, own.firstRow, opp.firstRow)
+    ownScore - oppScore + parityBonus(height, ownParity, firstOwn, firstOpp)
   );
 }
 
@@ -130,10 +136,23 @@ function parityBonus(
 
 function evaluatePosition(state: BitboardState): number {
   const ownParity = state.turn === 1 ? 0 : 1;
+  writeWinningMask(state.curLo, state.curHi, OWN_THREAT_SCRATCH);
+  writeWinningMask(state.oppLo, state.oppHi, OPP_THREAT_SCRATCH);
+  const ownLo = OWN_THREAT_SCRATCH[0] ?? 0;
+  const ownHi = OWN_THREAT_SCRATCH[1] ?? 0;
+  const oppLo = OPP_THREAT_SCRATCH[0] ?? 0;
+  const oppHi = OPP_THREAT_SCRATCH[1] ?? 0;
   let score = 0;
   for (let column = 0; column < BIT_COLUMNS; column++) {
-    score += columnDiscScore(state, column);
-    score += columnThreatScore(state, column, ownParity);
+    const height = state.heights[column] ?? 0;
+    const curCol = columnMask(state.curLo, state.curHi, column);
+    score += (COLUMN_WEIGHT[column] ?? 0) * (2 * (POP6[curCol] ?? 0) - height);
+    score += columnThreatScore(
+      height,
+      columnMask(ownLo, ownHi, column),
+      columnMask(oppLo, oppHi, column),
+      ownParity
+    );
   }
   return score;
 }
@@ -142,15 +161,6 @@ function adjustMateForParent(score: number): number {
   if (score > MATE_THRESHOLD) return score - 1;
   if (score < -MATE_THRESHOLD) return score + 1;
   return score;
-}
-
-function immediateWinColumn(state: BitboardState): number {
-  for (const column of COLUMN_ORDER) {
-    const row = state.heights[column] ?? BIT_ROWS;
-    if (row < BIT_ROWS && bitMoveWins(state.curLo, state.curHi, column, row))
-      return column;
-  }
-  return -1;
 }
 
 function orderedLegalMoves(
@@ -180,7 +190,7 @@ function openFrame(
     return evaluatePosition(state);
   }
   ctx.nodes++;
-  if (immediateWinColumn(state) !== -1) return SOLVER_WIN + MAX_PLIES;
+  if (hasImmediateWin(state)) return SOLVER_WIN + MAX_PLIES;
   const maxPossible = SOLVER_WIN + MAX_PLIES - 2;
   const cappedBeta = Math.min(beta, maxPossible);
   if (alpha >= cappedBeta) return cappedBeta;
@@ -273,7 +283,7 @@ function searchRoot(
     }
     const column = present(frame.moves[frame.nextIndex], 'frame.moves[next]');
     frame.nextIndex++;
-    playBitMove(ctx.state, column);
+    pushBitMove(ctx.state, column);
     frame.pendingColumn = column;
     const child = openFrame(ctx, frame.depth - 1, -frame.beta, -frame.alpha);
     if (typeof child === 'number') returned = child;
@@ -330,7 +340,7 @@ function evaluateSingleColumn(
       nodes: 0,
       aborted: false,
     };
-    playBitMove(state, column);
+    pushBitMove(state, column);
     const child = -searchRoot(ctx, depth - 1, -Infinity, Infinity);
     undoBitMove(state, column);
     totalNodes += ctx.nodes;
@@ -403,7 +413,7 @@ function searchDepthIteration(
       nodes: 0,
       aborted: false,
     };
-    playBitMove(state, column);
+    pushBitMove(state, column);
     const child = -searchRoot(ctx, depth - 1, -Infinity, -alpha);
     undoBitMove(state, column);
     nodes += ctx.nodes;

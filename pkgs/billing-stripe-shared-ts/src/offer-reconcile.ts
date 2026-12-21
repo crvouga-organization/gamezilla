@@ -67,7 +67,10 @@ function toLiveSnapshot(price: Stripe.Price): LivePriceSnapshot {
   return {
     unitAmount: price.unit_amount,
     currency: price.currency,
-    interval: price.recurring?.interval ?? null,
+    interval:
+      (price.recurring?.interval_count ?? 1) === 1
+        ? (price.recurring?.interval ?? null)
+        : null,
     trialPeriodDays: price.recurring?.trial_period_days ?? null,
     active: price.active,
     product: price.product,
@@ -147,7 +150,12 @@ async function archiveOrphanPricesForLookup(
   });
   for (const p of listed.data) {
     const pid = priceProductId(p.product);
-    if (pid === null || pid === canonicalProductId) continue;
+    if (
+      p.lookup_key !== catalogPriceId ||
+      pid === null ||
+      pid === canonicalProductId
+    )
+      continue;
     await stripe.prices.update(p.id, { active: false });
     log.info(
       `[${TAG}] archived orphan price ${p.id} (${catalogPriceId} on ${pid}, canonical product is ${canonicalProductId})`
@@ -178,6 +186,14 @@ async function findLivePriceForLookup(
   const liveDetail = await stripe.prices.retrieve(live.id, {
     expand: ['currency_options'],
   });
+  if (
+    liveDetail.id !== live.id ||
+    liveDetail.lookup_key !== catalogPriceId ||
+    priceProductId(liveDetail.product) !== productId
+  )
+    throw new Error(
+      'stripe: price identity changed during offer reconciliation'
+    );
   return { live, liveDetail };
 }
 
@@ -190,17 +206,17 @@ async function reconcileOnePrice(args: {
 }): Promise<string> {
   const { stripe, priceKey, spec, productId, log } = args;
 
+  const { live, liveDetail } = await findLivePriceForLookup(
+    stripe,
+    spec.catalogPriceId,
+    productId
+  );
+
   await archiveOrphanPricesForLookup(
     stripe,
     spec.catalogPriceId,
     productId,
     log
-  );
-
-  const { live, liveDetail } = await findLivePriceForLookup(
-    stripe,
-    spec.catalogPriceId,
-    productId
   );
 
   const liveSnap = liveDetail === null ? null : toLiveSnapshot(liveDetail);
@@ -305,13 +321,19 @@ function stringList(value: unknown): readonly string[] {
   return value.filter((item): item is string => typeof item === 'string');
 }
 
-function firstProductPrices(value: unknown): readonly string[] {
-  if (!Array.isArray(value)) return [];
-  const first: unknown = value[0];
-  if (typeof first !== 'object' || first === null || !('prices' in first)) {
-    return [];
-  }
-  return stringList(first.prices);
+function portalProductsMatch(
+  live: LivePortalFeatures['subscription_update']['products'],
+  wanted: SubscriptionUpdateParam['products']
+): boolean {
+  if (!Array.isArray(wanted)) return !live?.length;
+  if (!Array.isArray(live) || live.length !== 1 || wanted.length !== 1)
+    return false;
+  const [actual] = live;
+  const [expected] = wanted;
+  return (
+    actual?.product === expected?.product &&
+    sameStringSet(stringList(actual?.prices), stringList(expected?.prices))
+  );
 }
 
 function trialUpdateBehaviorOf(subscriptionUpdate: object): unknown {
@@ -364,10 +386,7 @@ function subscriptionUpdateMatches(
       stringList(liveUpdate.default_allowed_updates),
       stringList(wantedUpdate?.default_allowed_updates)
     ) &&
-    sameStringSet(
-      firstProductPrices(liveUpdate.products),
-      firstProductPrices(wantedUpdate?.products)
-    )
+    portalProductsMatch(liveUpdate.products, wantedUpdate?.products)
   );
 }
 

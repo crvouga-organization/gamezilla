@@ -5,7 +5,7 @@ import {
 } from '@libs/sokoban-shared-ts/relay-room';
 import { sokobanGameShared } from '@libs/sokoban-shared-ts/sokoban-game';
 import { gameRoomFixture } from '@libs/spaces-shared-ts/game-room.example';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -204,20 +204,29 @@ export const Watching: StoryObj<typeof meta> = {
 
 import { shifts } from '@libs/sokoban-shared-ts/relay-rules';
 import { RelayEditor } from './sokoban-relay-editor';
+
+function scrollableEditorExample(rows: readonly string[]) {
+  return (
+    <Region purpose="workspace">
+      <RelayEditor
+        initial={[...rows]}
+        disabled={false}
+        cancel={fn()}
+        save={fn()}
+      />
+    </Region>
+  );
+}
+
 export const VerifyDelivery: StoryObj<typeof meta> = {
-  render: () => (
-    <RelayEditor
-      initial={[...shifts[3]]}
-      disabled={false}
-      cancel={fn()}
-      save={fn()}
-    />
-  ),
+  render: () => scrollableEditorExample(shifts[3]),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Check solution' })
-    );
+    const check = canvas.getByRole('button', { name: 'Check solution' });
+    const scroller = check.closest('[data-component="ScrollView"]');
+    await expect(scroller).toHaveAttribute('tabindex', '0');
+    check.scrollIntoView({ block: 'center', behavior: 'instant' });
+    await userEvent.click(check);
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Show finish' })
     );
@@ -229,65 +238,39 @@ export const VerifyDelivery: StoryObj<typeof meta> = {
 };
 
 export const SignalYard: StoryObj<typeof meta> = {
-  render: () => (
-    <RelayEditor
-      initial={[...shifts[10]]}
-      disabled={false}
-      cancel={fn()}
-      save={fn()}
-    />
-  ),
+  render: () => scrollableEditorExample(shifts[10]),
 };
 export const ThroughFreight: StoryObj<typeof meta> = {
-  render: () => (
-    <RelayEditor
-      initial={[...shifts[11]]}
-      disabled={false}
-      cancel={fn()}
-      save={fn()}
-    />
-  ),
+  render: () => scrollableEditorExample(shifts[11]),
 };
 export const CarryInside: StoryObj<typeof meta> = {
-  render: () => (
-    <RelayEditor
-      initial={[...shifts[12]]}
-      disabled={false}
-      cancel={fn()}
-      save={fn()}
-    />
-  ),
+  render: () => scrollableEditorExample(shifts[12]),
 };
 export const LowerTheLift: StoryObj<typeof meta> = {
-  render: () => (
-    <RelayEditor
-      initial={[...shifts[13]]}
-      disabled={false}
-      cancel={fn()}
-      save={fn()}
-    />
-  ),
+  render: () => scrollableEditorExample(shifts[13]),
 };
 export const DoubleHull: StoryObj<typeof meta> = {
-  render: () => (
-    <RelayEditor
-      initial={[...shifts[14]]}
-      disabled={false}
-      cancel={fn()}
-      save={fn()}
-    />
-  ),
+  render: () => scrollableEditorExample(shifts[14]),
+  play: async ({ canvasElement }) => {
+    const board = within(canvasElement).getByTestId('relay-draft');
+    const cells = within(board).getAllByRole('button');
+    const boxes = cells.map((cell) => cell.getBoundingClientRect());
+    await expect(
+      Math.min(...boxes.map((b) => Math.min(b.width, b.height)))
+    ).toBeGreaterThanOrEqual(24);
+    const start = within(board).getByTestId('relay-cell-0');
+    start.focus();
+    await userEvent.keyboard('{End}');
+    await expect(
+      within(board).getByTestId(
+        'relay-cell-' + String(shifts[14][0].length - 1)
+      )
+    ).toHaveFocus();
+  },
 };
 
 export const ClosingTime: StoryObj<typeof meta> = {
-  render: () => (
-    <RelayEditor
-      initial={[...shifts[9]]}
-      disabled={false}
-      cancel={fn()}
-      save={fn()}
-    />
-  ),
+  render: () => scrollableEditorExample(shifts[9]),
 };
 
 /** A draft with a robot missing: the reason in a warning, saving held back. */

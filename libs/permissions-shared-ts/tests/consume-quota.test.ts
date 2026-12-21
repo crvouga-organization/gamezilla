@@ -331,3 +331,61 @@ describe('consumeQuota', () => {
     ).rejects.toMatchObject({ code: 'undeclared_action' });
   });
 });
+
+test('a retry may change its row id but cannot change its charge or reuse a cancelled receipt', async () => {
+  const db = await openDb();
+  const device = env({ actorId: 'anon', clientMs: DAY0 });
+  const { tx } = wrapMutationDb(db, device);
+  const run = (amount: number) =>
+    consumeQuota.run(
+      { tx, env: device },
+      {
+        id: mintRowId(),
+        quota: ACTION.puzzleRatedSolve,
+        idempotencyKey: 'same',
+        amount,
+      }
+    );
+  try {
+    await run(1);
+    await run(1);
+    await expect(run(2)).rejects.toMatchObject({
+      code: 'idempotency_conflict',
+    });
+    await db.run(sql`UPDATE permissions_quota_ledger SET quota = 'another'`);
+    await expect(run(1)).rejects.toMatchObject({
+      code: 'idempotency_conflict',
+    });
+    await db.run(
+      sql`UPDATE permissions_quota_ledger SET quota = ${ACTION.puzzleRatedSolve},deleted_at = ${new Date(DAY0).toISOString()}`
+    );
+    await expect(run(1)).rejects.toMatchObject({
+      code: 'idempotency_conflict',
+    });
+    expect(await ledgerCount(db, 'anon')).toBe(1);
+    expect(
+      await consume(db, env({ actorId: 'other', clientMs: DAY0 }), 'same')
+    ).toBe('allowed');
+  } finally {
+    await db.disconnect();
+  }
+});
+test('a malformed synchronized charge cannot create spare units', async () => {
+  const db = await openDb();
+  const device = env({ actorId: 'anon', clientMs: DAY0 });
+  try {
+    expect(await consume(db, device, 'first')).toBe('allowed');
+    expect(await consume(db, device, 'second')).toBe('allowed');
+    await db.run(
+      sql`UPDATE permissions_quota_ledger SET amount=-1 WHERE idempotency_key='first'`
+    );
+    expect(await consume(db, device, 'invalid')).toBe('quota_exhausted');
+    await db.run(
+      sql`UPDATE permissions_quota_ledger SET amount=1,consumed_at='invalid' WHERE idempotency_key='first'`
+    );
+    expect(await consume(db, device, 'unknown-time')).toBe('quota_exhausted');
+    expect(await ledgerCount(db, 'anon')).toBe(2);
+  } finally {
+    await db.disconnect();
+  }
+});

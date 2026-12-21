@@ -16,7 +16,7 @@ export function decideUnfinishedGames(
   limitDecision: Decision,
   gameSessions: number
 ): Decision {
-  if (!limitDecision.allowed || gameSessions < 1) return limitDecision;
+  if (!limitDecision.allowed || gameSessions === 0) return limitDecision;
   return {
     allowed: false,
     reason: 'restricted',

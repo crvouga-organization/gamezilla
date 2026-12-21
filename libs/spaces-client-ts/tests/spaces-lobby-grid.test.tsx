@@ -95,3 +95,11 @@ test('a live space update or a new active badge keeps existing cards mounted', (
     screen.getByTestId(Handles.spaceLobbyCard(FRIEND_SPACE.spaceId))
   ).toBeTruthy();
 });
+
+test('wide space cards announce the host and visible action with the destination', () => {
+  mountWide([FRIEND_SPACE], 0);
+  const card = screen.getByRole('button', { name: /^Join space robin_42/ });
+  expect(card).toHaveAccessibleName(
+    'Join space robin_42’s space R robin_42’s space Join Hosted by robin_42 No one else here'
+  );
+});

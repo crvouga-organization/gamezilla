@@ -63,12 +63,12 @@ describe('monogram paints', () => {
   });
 });
 
-test('the tile draws the first letter, hidden from assistive tech', () => {
+test('the tile exposes its visible first letter to surrounding controls', () => {
   renderUi(() => (
     <MonogramTile name="Friday game night" seed="space-1" size="lg" />
   ));
   const tile = mustQuery('[data-component="MonogramTile"]');
   expect(tile.textContent).toBe('F');
-  expect(tile.getAttribute('aria-hidden')).toBe('true');
+  expect(tile.hasAttribute('aria-hidden')).toBe(false);
   expect(tile.getAttribute('data-paint')).toBe(monogramPaint('space-1'));
 });

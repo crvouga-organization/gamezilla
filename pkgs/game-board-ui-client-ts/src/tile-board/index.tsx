@@ -247,9 +247,13 @@ function useFocusBoardOnEntry(
   board: () => HTMLDivElement | undefined,
   shouldFocus: () => boolean | undefined
 ): void {
-  createEffect(board, (element) => {
-    if (shouldFocus()) element?.focus({ preventScroll: true });
-  });
+  createEffect(
+    () => ({ element: board(), focus: shouldFocus() }),
+    ({ element, focus }, previous) => {
+      if (focus && element && element !== previous?.element)
+        element.focus({ preventScroll: true });
+    }
+  );
 }
 
 /**

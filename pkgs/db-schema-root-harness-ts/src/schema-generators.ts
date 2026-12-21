@@ -266,6 +266,7 @@ export function catalogOf(
       const col = present(spec.columns[u], 'unique column').name;
       indexes.push({
         name: fingerprintForIndexDef([spec.name, col], true),
+        fullUniqueKey: true,
         table: spec.name,
         columns: [col],
       });

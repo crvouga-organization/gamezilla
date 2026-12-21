@@ -17,6 +17,12 @@ test('a game with clock choices shows every clock inline, the chosen one pressed
       .getByTestId('multiplayer-time-control-5-0')
       .getAttribute('aria-pressed')
   ).toBe('true');
+  expect(screen.getByRole('button', { name: '5+0 · 5 min' })).toBe(
+    screen.getByTestId('multiplayer-time-control-5-0')
+  );
+  expect(screen.getByRole('button', { name: '3+2 · 3 min + 2 sec' })).toBe(
+    screen.getByTestId('multiplayer-time-control-3-2')
+  );
   screen.getByTestId('multiplayer-time-control-10-0').click();
   expect(
     screen

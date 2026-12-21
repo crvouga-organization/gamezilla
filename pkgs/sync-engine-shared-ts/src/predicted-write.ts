@@ -73,6 +73,11 @@ export function predictedWriteRows<T extends QueryRow = QueryRow>(
 ): T[] {
   const empty: T[] = [];
   return new Proxy(empty, {
+    has(target, prop) {
+      if (slot.real !== null) return Reflect.has(slot.real, prop);
+      if (rejectsPredictedRead(prop)) throw new LocalWriteReplay();
+      return Reflect.has(target, prop);
+    },
     get(target, prop, receiver) {
       if (prop === PREDICTED_SLOT) return slot;
       if (slot.real !== null) return Reflect.get(slot.real, prop, receiver);

@@ -1,5 +1,6 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
+import { IndexTimeoutResetError } from '@pkgs/db-indexes-postgres-shared-ts/index-timeout';
 import {
   MIGRATE_RECONCILE_CONFIG,
   resolveConfig,
@@ -11,6 +12,7 @@ import type {
   WorkloadManifest,
 } from '@pkgs/db-indexes-root-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
+import { remainingMigrationMs } from './index-deadline';
 
 export const MAX_MIGRATE_RECONCILE_ROUNDS = 64;
 
@@ -21,6 +23,7 @@ export type RunMigrateIndexReconcileArgs = {
   readonly logger: Logger;
   readonly leaseOwner: string;
   readonly deadlineMs?: number;
+  readonly deadlineAt?: number;
   readonly maxRounds?: number;
 };
 
@@ -98,13 +101,57 @@ function assertUnfinished(maxRounds: number, progress: RoundProgress): never {
   );
 }
 
+function guardedPort(db: DbPort, deadline: number): DbPort {
+  let fatal: IndexTimeoutResetError | undefined;
+  return {
+    introspectIndexes: () => db.introspectIndexes(),
+    introspectTables: () => db.introspectTables(),
+    readIndexUsage: () => db.readIndexUsage(),
+    readOwnedMeta: () => db.readOwnedMeta(),
+    writeOwnedMeta: (m) => db.writeOwnedMeta(m),
+    evaluateCandidates: (statements, candidates) =>
+      db.evaluateCandidates(statements, candidates),
+    parseStatement: (statement) => db.parseStatement(statement),
+    holdReconcileLease: (owner, ttlMs) => db.holdReconcileLease(owner, ttlMs),
+    async releaseReconcileLease(owner) {
+      try {
+        await db.releaseReconcileLease(owner);
+      } catch (error) {
+        throw fatal ?? error;
+      }
+    },
+    async execute(action, roundDeadline) {
+      const result = await db.execute(
+        action,
+        Math.min(roundDeadline, deadline)
+      );
+      if (result.status === 'crashed') {
+        const reason = result.reason?.replace(
+          /^session timeout reset failed: /,
+          ''
+        );
+        fatal = new IndexTimeoutResetError([
+          reason ?? 'index connection cannot be reused',
+        ]);
+        throw fatal;
+      }
+      return result;
+    },
+  };
+}
+
 export async function runMigrateIndexReconcile(
   args: RunMigrateIndexReconcileArgs
 ): Promise<void> {
   assertArgs(args);
   const migrateConfig = resolveConfig(MIGRATE_RECONCILE_CONFIG);
   const deadlineMs = args.deadlineMs ?? migrateConfig.defaultDeadlineMs;
-  assert.ok(deadlineMs > 0, 'deadlineMs > 0');
+  assert.ok(Number.isFinite(deadlineMs) && deadlineMs > 0, 'deadlineMs > 0');
+  const deadline = Math.min(
+    args.clock.now() + deadlineMs,
+    args.deadlineAt ?? Infinity
+  );
+  const db = guardedPort(args.db, deadline);
   const maxRounds = args.maxRounds ?? MAX_MIGRATE_RECONCILE_ROUNDS;
   assert.ok(maxRounds >= 1, 'maxRounds >= 1');
 
@@ -113,11 +160,12 @@ export async function runMigrateIndexReconcile(
     const report = await reconcileIndexes({
       leaseOwner: args.leaseOwner,
       manifest: args.manifest,
-      db: args.db,
+      db,
       clock: args.clock,
       config: MIGRATE_RECONCILE_CONFIG,
-      deadlineMs,
+      deadlineMs: remainingMigrationMs(args.clock, deadline),
     });
+    remainingMigrationMs(args.clock, deadline);
     progress = progressOf(report);
     assertNoFailures(report);
     if (isSettled(report)) {

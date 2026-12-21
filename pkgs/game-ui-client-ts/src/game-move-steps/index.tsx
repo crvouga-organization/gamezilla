@@ -2,7 +2,7 @@ import {
   useOptionalTimers,
   useOptionalVisibilityPort,
 } from '@pkgs/clock-client-ts/solid';
-import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import {
   ChevronLeftIcon,
@@ -57,7 +57,7 @@ export type GameMoveStepsProps = {
 type StepButtonProps = {
   readonly step: GameMoveStep;
   readonly source: GameMoveStepsProps;
-  readonly title: JSX.Element;
+  readonly title: string;
   readonly icon: typeof ChevronLeftIcon;
   readonly cue: UiCue;
   readonly disabled: boolean;
@@ -75,7 +75,7 @@ function StepButton(props: StepButtonProps): JSX.Element {
   return (
     <Button
       title={props.title}
-      aria-label={props.source.labels[props.step]}
+      aria-label={`${props.title} · ${props.source.labels[props.step]}`}
       aria-keyshortcuts={props.source.shortcuts?.[props.step]}
       icon={props.icon}
       variant="outline"
@@ -97,6 +97,7 @@ function StepButton(props: StepButtonProps): JSX.Element {
  * newest position.
  */
 export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
+  const { t } = useLingui();
   const atStart = (): boolean => props.shown <= 0;
   const atLast = (): boolean => props.atLast ?? props.shown >= props.last;
   const toLast = (): void => {
@@ -112,7 +113,7 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
       <StepButton
         step="first"
         source={props}
-        title={<Trans>Start</Trans>}
+        title={t`Start`}
         icon={ChevronsLeftIcon}
         cue="page-back"
         disabled={atStart()}
@@ -121,7 +122,7 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
       <StepButton
         step="back"
         source={props}
-        title={<Trans>Back</Trans>}
+        title={t`Back`}
         icon={ChevronLeftIcon}
         cue="page-back"
         disabled={atStart()}
@@ -131,7 +132,7 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
       <StepButton
         step="forward"
         source={props}
-        title={<Trans>Next</Trans>}
+        title={t`Next`}
         icon={ChevronRightIcon}
         cue="page-forward"
         disabled={props.shown >= props.last}
@@ -141,7 +142,7 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
       <StepButton
         step="last"
         source={props}
-        title={<Trans>End</Trans>}
+        title={t`End`}
         icon={ChevronsRightIcon}
         cue="page-forward"
         disabled={atLast()}
@@ -384,11 +385,12 @@ function ReplaySpeedButton(props: {
 }): JSX.Element {
   const status = useSpaceSessionStatus();
   const { t } = useLingui();
+  const mark = () => (props.speed === 0.5 ? '½×' : `${props.speed}×`);
   return (
     <Button
       title={t`Speed`}
-      startIcon={props.speed === 0.5 ? '½×' : `${props.speed}×`}
-      aria-label={t`Change replay speed, currently ${props.speed}×`}
+      startIcon={mark()}
+      aria-label={t`${mark()} Speed · change replay speed`}
       disabled={status?.readOnly}
       variant="outline"
       intent="neutral"

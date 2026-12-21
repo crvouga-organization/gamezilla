@@ -59,14 +59,22 @@ export const PLANETSCALE_SERVICE_TOKEN = new Secret({
 
 export const GITHUB_ADMIN_TOKEN = new Secret({
   name: 'GITHUB_ADMIN_TOKEN',
-  hint: [
-    'GitHub token with repository admin rights: the bootstrap stack manages the',
-    'repository, branch protection and Actions variables (libs/infra-shared-ts/tofu/modules/repository),',
-    `and the API Worker opens bug report issues in ${GITHUB_REPOSITORY} with it.`,
-  ].join('\n'),
+  hint: 'Repository administration for OpenTofu bootstrap and policy. Never deployed to the API Worker.',
+  validate: (input) => validateMinLength(input, 'GITHUB_ADMIN_TOKEN', 20),
+});
+
+export const FEEDBACK_GITHUB_TOKEN = new Secret({
+  name: 'FEEDBACK_GITHUB_TOKEN',
+  hint:
+    'Dedicated token for bug reports with Issues write permission only on ' +
+    GITHUB_REPOSITORY +
+    '.',
   pushToApiWorker: true,
   validate: async (input) => {
-    await validateMinLength(input, 'GITHUB_ADMIN_TOKEN', 20);
-    await probeIssueWrite(input.secretValue.trim(), GITHUB_REPOSITORY);
+    await validateMinLength(input, 'FEEDBACK_GITHUB_TOKEN', 20);
+    const token = input.secretValue.trim();
+    if (token === input.secrets.get('GITHUB_ADMIN_TOKEN')?.trim())
+      throw new Error('Feedback requires a separate issue-only credential');
+    await probeIssueWrite(token, GITHUB_REPOSITORY);
   },
 });

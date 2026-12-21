@@ -90,7 +90,9 @@ test('a saved arrow replaces a matching continuation until the markings are clea
   const choose = (name: string) =>
     fireEvent.click(view.getByRole('radio', { name }));
   const square = (field: string, name: string) => {
-    fireEvent.click(view.getByRole('button', { name: field }));
+    fireEvent.click(
+      view.getByRole('button', { name: new RegExp(`^${field} `) })
+    );
     fireEvent.click(view.getByRole('option', { name }));
   };
   try {

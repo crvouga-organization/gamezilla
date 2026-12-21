@@ -27,6 +27,7 @@ import type {
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
+import { untrack } from 'solid-js';
 import {
   prepareSpaceDeviceCommand,
   spaceDeviceCanControl,
@@ -66,11 +67,13 @@ export class SpaceRoomFactory {
     params: CreateSpaceRoomParams
   ): Promise<RoomClient<RoomState, RoomCommandPayload, RoomEvent, string>> {
     const { spaceId, kv, hostsSpace, module, myId } = params;
+    const readPresenceId = params.clientId;
+    const clientId = readPresenceId && (() => untrack(readPresenceId));
     const topic = `space:${spaceId}`;
     const clientStorage = await createSpaceRoomStorage(
       kv,
       spaceId,
-      params.clientId?.()
+      clientId?.()
     );
 
     let stopSchedules = (): void => {};
@@ -79,17 +82,17 @@ export class SpaceRoomFactory {
       payload: RoomCommandPayload,
       status: RoomStatus
     ) =>
-      params.clientId === undefined
+      clientId === undefined
         ? payload
         : prepareSpaceDeviceCommand(state, payload, {
             memberId: myId,
-            clientId: params.clientId(),
+            clientId: clientId(),
             status,
           });
     const room = await RoomClient.open({
       onClose: () => stopSchedules(),
       topic,
-      module: this.seatedModule(params),
+      module: this.seatedModule(params, clientId),
       storage: clientStorage,
       transport: params.transport,
       identity: myId,
@@ -114,26 +117,28 @@ export class SpaceRoomFactory {
         createId: this.createId,
         topic,
         canControl: () =>
-          params.clientId === undefined ||
-          spaceDeviceCanControl(room.state.read(), myId, params.clientId()),
+          clientId === undefined ||
+          spaceDeviceCanControl(room.state.read(), myId, clientId()),
       });
     return room;
   }
 
-  private seatedModule(params: CreateSpaceRoomParams): SpaceRoomModule {
+  private seatedModule(
+    params: CreateSpaceRoomParams,
+    clientId: (() => string) | undefined
+  ): SpaceRoomModule {
     const { module, hostsSpace, myId } = params;
     return {
       ...module,
-      initial: () =>
-        initialDeviceState(module.initial(), myId, params.clientId?.()),
+      initial: () => initialDeviceState(module.initial(), myId, clientId?.()),
       decide: (state, command, identity) => {
         const result = module.decide(
           hostsSpace ? withHostSeat(state, myId, this.clock) : state,
-          params.clientId === undefined
+          clientId === undefined
             ? command
             : {
                 ...command,
-                clientId: issuingDeviceId(command, params.clientId()),
+                clientId: issuingDeviceId(command, clientId()),
               },
           identity
         );

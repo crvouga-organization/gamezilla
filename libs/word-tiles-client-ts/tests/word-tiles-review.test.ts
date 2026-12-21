@@ -41,7 +41,11 @@ describe('wordTilesCompanion post-game review', () => {
       'play:d10T.e10R.f10A.g10I.h10N.j10E.k10S',
     ];
     const rules = WORD_TILES_RULES[2];
-    const moves = rules.moves(rules.initial(), actions.join(' '), actions);
+    const moves = rules.moves(
+      rules.replay(actions, actions.length),
+      actions.join(' '),
+      actions
+    );
     const reviewer = wordTilesCompanion.review({ moves, viewer: 'white' });
     const verdicts = moves.flatMap(() => reviewer.next() ?? []);
 
@@ -107,7 +111,7 @@ describe('live word strength meter', () => {
 test('only the owner can see a missed bingo from their private rack', () => {
   const rules = WORD_TILES_RULES[3];
   const actions = ['play:g8R.h8A.i8T', 'pass', 'pass'];
-  const moves = rules.moves(rules.initial(), '', actions);
+  const moves = rules.moves(rules.replay(actions, actions.length), '', actions);
   const request = { moves, privateHand: '1,2|0|RETAINS' };
   const first = wordTilesCompanion
     .review({ ...request, viewer: 'white' })
@@ -124,7 +128,7 @@ test('only the owner can see a missed bingo from their private rack', () => {
 
 test('review continues after adjudication', () => {
   const rules = WORD_TILES_RULES[2];
-  const moves = rules.moves(rules.initial(), '', [
+  const moves = recorded(rules, [
     'r1.double~play:g8C.h8A.i8T',
     'r1.double~overruled',
     'r1.double~pass',
@@ -137,18 +141,17 @@ test('review continues after adjudication', () => {
 
 test('word history keeps earlier forms and drops successfully challenged plays', () => {
   const rules = WORD_TILES_RULES[2];
-  const moves = rules.moves(rules.initial(), '', [
-    'play:g8C.h8A.i8T',
-    'play:j8S',
-  ]);
+  const moves = recorded(rules, ['play:g8C.h8A.i8T', 'play:j8S']);
   expect(playedWords(moves).map((w) => w.word)).toEqual(['CAT', 'CATS']);
   expect(playedWords(moves)[0]?.points).toBe(10);
   expect(
-    playedWords(
-      rules.moves(rules.initial(), '', [
-        'r1.double~play:g8W.h8N',
-        'r1.double~upheld',
-      ])
-    )
+    playedWords(recorded(rules, ['r1.double~play:g8W.h8N', 'r1.double~upheld']))
   ).toEqual([]);
 });
+
+function recorded(
+  rules: (typeof WORD_TILES_RULES)[2],
+  actions: readonly string[]
+) {
+  return rules.moves(rules.replay(actions, actions.length), '', actions);
+}

@@ -1,6 +1,11 @@
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { PreparedStatement, RunResult, SqlClient } from './interface';
+import type {
+  PreparedStatement,
+  RunResult,
+  SqlClient,
+  SqlTransactionMode,
+} from './interface';
 import { classifyLocalStorageFailure } from './local-storage-failure';
 
 export type FailoverTimers = {
@@ -43,23 +48,19 @@ function timeoutError(ms: number): Error {
   return error;
 }
 
-function isObject(value: unknown): value is object {
-  return typeof value === 'object' && value !== null;
-}
-
 type ErrorOrigins = {
-  readonly fromClient: WeakSet<object>;
-  readonly fromCaller: WeakSet<object>;
+  readonly fromClient: Set<unknown>;
+  readonly fromCaller: Set<unknown>;
 };
 
 async function tagClientError<T>(
   origins: ErrorOrigins,
-  work: Promise<T>
+  work: () => Promise<T>
 ): Promise<T> {
   try {
-    return await work;
+    return await work();
   } catch (error) {
-    if (isObject(error)) origins.fromClient.add(error);
+    origins.fromClient.add(error);
     throw error;
   }
 }
@@ -68,9 +69,21 @@ function trackedTransaction(origins: ErrorOrigins, tx: SqlClient): SqlClient {
   const tracked: SqlClient = {
     connect: () => tx.connect(),
     disconnect: () => tx.disconnect(),
-    query: (query) => tagClientError(origins, tx.query(query)),
-    run: (query) => tagClientError(origins, tx.run(query)),
-    prepare: (query) => tx.prepare(query),
+    query: (query) => tagClientError(origins, () => tx.query(query)),
+    run: (query) => tagClientError(origins, () => tx.run(query)),
+    prepare(query) {
+      try {
+        const statement = tx.prepare(query);
+        return {
+          query: (params) =>
+            tagClientError(origins, () => statement.query(params)),
+          run: (params) => tagClientError(origins, () => statement.run(params)),
+        };
+      } catch (error) {
+        origins.fromClient.add(error);
+        throw error;
+      }
+    },
     transaction: (inner) => inner(tracked),
   };
   return tracked;
@@ -84,7 +97,7 @@ async function runCallerBody<T>(
   try {
     return await body(trackedTransaction(origins, tx));
   } catch (error) {
-    if (isObject(error) && !origins.fromClient.has(error)) {
+    if (!origins.fromClient.has(error)) {
       origins.fromCaller.add(error);
     }
     throw error;
@@ -95,10 +108,7 @@ class Failover {
   private current: Backend;
   private generation = 0;
   private closing: Promise<void> | undefined;
-  private readonly origins: ErrorOrigins = {
-    fromClient: new WeakSet(),
-    fromCaller: new WeakSet(),
-  };
+  private prepareVersion = 0;
 
   constructor(private readonly options: FailoverSqlClientOptions) {
     this.current = {
@@ -188,7 +198,10 @@ class Failover {
     }
   }
 
-  guarded = async <T>(work: (client: SqlClient) => Promise<T>): Promise<T> => {
+  guarded = async <T>(
+    work: (client: SqlClient) => Promise<T>,
+    callerErrors?: ReadonlySet<unknown>
+  ): Promise<T> => {
     const backend = this.current;
     this.requireOpen(backend.generation);
     if (backend.fallback) return work(backend.client);
@@ -196,7 +209,7 @@ class Failover {
       return await this.within(work(backend.client));
     } catch (error) {
       this.requireOpen(backend.generation);
-      if (isObject(error) && this.origins.fromCaller.has(error)) throw error;
+      if (callerErrors?.has(error)) throw error;
       if (!(await this.storageLost(backend, error))) throw error;
       await this.failOver(backend, error);
       this.requireOpen(backend.generation);
@@ -238,19 +251,39 @@ class Failover {
     return this.closing;
   };
 
-  transaction = <T>(body: (tx: SqlClient) => Promise<T>): Promise<T> =>
-    this.guarded((client) =>
-      client.transaction((tx) => runCallerBody(this.origins, tx, body))
+  transaction = <T>(
+    body: (tx: SqlClient) => Promise<T>,
+    mode?: SqlTransactionMode
+  ): Promise<T> => {
+    const origins: ErrorOrigins = {
+      fromClient: new Set(),
+      fromCaller: new Set(),
+    };
+    return this.guarded(
+      (client) =>
+        client.transaction((tx) => runCallerBody(origins, tx, body), mode),
+      origins.fromCaller
     );
+  };
 
   prepare = <T extends Record<string, unknown>>(
     query: Sql<T>
   ): PreparedStatement<T> => {
-    let bound: { backend: Backend; statement: PreparedStatement<T> } | null =
-      null;
+    let bound: {
+      backend: Backend;
+      version: number;
+      statement: PreparedStatement<T>;
+    } | null = null;
     const statementFor = (client: SqlClient): PreparedStatement<T> => {
-      if (bound?.backend !== this.current) {
-        bound = { backend: this.current, statement: client.prepare(query) };
+      if (
+        bound?.backend !== this.current ||
+        bound.version !== this.prepareVersion
+      ) {
+        bound = {
+          backend: this.current,
+          version: this.prepareVersion,
+          statement: client.prepare(query),
+        };
       }
       return bound.statement;
     };
@@ -277,6 +310,7 @@ class Failover {
       await this.within(
         this.options.primary.resetDatabase?.() ?? Promise.resolve()
       );
+      this.prepareVersion++;
     } catch (error) {
       if (backend.fallback) throw error;
       await this.failOver(backend, error);

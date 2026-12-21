@@ -270,9 +270,12 @@ export type ProfileDetailsScreenViewProps = {
   readonly privacy?: LocationPrivacy | undefined;
   /** Opens the privacy settings where that audience is chosen. */
   readonly onOpenPrivacy?: (() => void) | undefined;
+  readonly loading?: boolean;
   readonly onPatch: (patch: Partial<ProfileDetailsDraft>) => void;
   /** Reads this device's position into the draft; rejects when it cannot. */
-  readonly onCaptureLocation: () => Promise<void>;
+  readonly onCaptureLocation: () =>
+    | Promise<void>
+    | Promise<'handled' | undefined>;
   /** Saves the draft; rejects when the save failed. */
   readonly onSave: () => Promise<void>;
 };
@@ -287,9 +290,15 @@ function useCaptureButton(props: ProfileDetailsScreenViewProps): Operation {
       get idle() {
         return sharing() ? t`Update location` : t`Use current location`;
       },
-      loading: t`Detecting location…`,
-      success: t`Location added. Save details to keep it.`,
-      error: t`Could not access your location. Check location permissions.`,
+      get loading() {
+        return t`Detecting location…`;
+      },
+      get success() {
+        return t`Location added. Save details to keep it.`;
+      },
+      get error() {
+        return t`Could not access your location. Check location permissions.`;
+      },
     },
   });
 }
@@ -298,11 +307,22 @@ function useSaveButton(props: ProfileDetailsScreenViewProps): Operation {
   const { t } = useLingui();
   return useOperation({
     operation: () => props.onSave(),
+    get disabled() {
+      return props.loading === true;
+    },
     labels: {
-      idle: t`Save details`,
-      loading: t`Saving…`,
-      success: t`Profile details saved`,
-      error: t`Couldn't save your details`,
+      get idle() {
+        return t`Save details`;
+      },
+      get loading() {
+        return t`Saving…`;
+      },
+      get success() {
+        return t`Profile details saved`;
+      },
+      get error() {
+        return t`Couldn't save your details`;
+      },
     },
   });
 }

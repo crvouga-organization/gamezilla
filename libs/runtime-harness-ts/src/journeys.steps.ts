@@ -1,6 +1,15 @@
 // @io-wall-ok filesystem dynamic
+import {
+  bundledRegistrations,
+  ownedRegistrations,
+} from '@libs/harness-ts/owned-registrations';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { hostLimit, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
+import {
+  hostLimit,
+  type StepDefinition,
+  stepDefinitions,
+  stepsFor,
+} from '@pkgs/gherkin-shared-ts/registry';
 import {
   expectAvatarSeed,
   expectNoSearchResults,
@@ -35,10 +44,57 @@ import {
 
 const { Given, When, Then, Step } = stepsFor<JourneyWorld>();
 
-const journeyModules = new Bun.Glob('*-journey.steps.ts').scanSync(
-  import.meta.dir
-);
-for (const file of [...journeyModules].sort()) await import(`./${file}`);
+async function journeyRegistrations() {
+  if (typeof Bun === 'undefined')
+    return bundledRegistrations(
+      'journey',
+      import.meta.glob('./*-journey.steps.ts')
+    );
+  const journeyModules = new Bun.Glob('*-journey.steps.ts').scanSync(
+    import.meta.dir
+  );
+  const files = await ownedRegistrations(
+    'journey',
+    import.meta.dir,
+    journeyModules
+  );
+  return files.map((file) => ({ file, load: () => import(`./${file}`) }));
+}
+
+export function validateJourneySteps(
+  file: string,
+  prior: number,
+  steps: readonly Pick<StepDefinition, 'text' | 'location' | 'body'>[]
+) {
+  const cached = prior === steps.length;
+  const registrations = cached
+    ? steps.filter((step) =>
+        step.location.replaceAll('\\', '/').includes('/' + file + ':')
+      )
+    : steps.slice(prior);
+  if (!registrations.length)
+    throw new Error(file + ' registered no journey steps');
+  const seen = new Set(
+    cached ? [] : steps.slice(0, prior).map((step) => step.text)
+  );
+  for (const step of registrations) {
+    if (
+      typeof step.text !== 'string' ||
+      !step.text.trim() ||
+      typeof step.body !== 'function'
+    )
+      throw new Error(file + ' registered a malformed step');
+    if (seen.has(step.text))
+      throw new Error(file + ' registered duplicate step ' + step.text);
+    seen.add(step.text);
+  }
+}
+
+for (const { file, load } of await journeyRegistrations()) {
+  const prior = stepDefinitions().length;
+  await load();
+  validateJourneySteps(file, prior, stepDefinitions());
+}
 
 function avatarSeed(w: JourneyWorld): string {
   return `synthetic-${w.journey.runId}`;

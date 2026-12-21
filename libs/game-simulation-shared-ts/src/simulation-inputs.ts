@@ -61,14 +61,18 @@ export class SimulationInputs<I> {
 
   commit(tick: number, inputs: readonly SimulationInput<I>[]): void {
     if (!this.pending.length) return;
-    let kept = 0;
-    for (const input of this.pending) {
-      if (input.tick > tick) this.pending[kept++] = input;
-    }
-    this.pending.length = kept;
     if (inputs.length) this.ackView = undefined;
     for (const input of inputs)
       this.acknowledged.set(input.playerId, input.sequence);
+    let kept = 0;
+    for (const input of this.pending) {
+      if (
+        input.tick > tick &&
+        input.sequence > (this.acknowledged.get(input.playerId) ?? 0)
+      )
+        this.pending[kept++] = input;
+    }
+    this.pending.length = kept;
   }
 
   seen(playerId: string, sequence: number): boolean {

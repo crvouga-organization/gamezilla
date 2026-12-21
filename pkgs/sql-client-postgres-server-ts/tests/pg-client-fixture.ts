@@ -9,15 +9,9 @@ export function openConnection() {
     on: (event: 'error', listener: (error: Error) => void) =>
       events.on(event, listener),
     connect: async () => undefined,
-    query: (
-      _text: string,
-      callback?: (error: unknown, result: unknown) => void
-    ) => {
+    query: async () => {
       queries += 1;
-      const result = { rows: [{ value: 1 }], rowCount: 1 };
-      if (callback === undefined) return Promise.resolve(result);
-      queueMicrotask(() => callback(undefined, result));
-      return undefined;
+      return { rows: [{ value: 1 }], rowCount: 1 };
     },
     end: async () => {
       ended = true;

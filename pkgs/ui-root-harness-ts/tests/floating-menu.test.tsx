@@ -1,4 +1,8 @@
 import { describe, expect, mock, test } from 'bun:test';
+import {
+  requiredContext,
+  requiredOwned,
+} from '@pkgs/a11y-shared-ts/aria-rules';
 import { auditTree, formatFailure } from '@pkgs/a11y-shared-ts/audit';
 import { labelInName } from '@pkgs/a11y-shared-ts/name-rules';
 import { ActionBar } from '@pkgs/ui-root-client-ts/action-bar';
@@ -100,9 +104,11 @@ function registerFloatingMenu16Part1(): void {
     expect(
       screen.getByRole('menuitem', { name: 'Disabled' }).className
     ).toMatch(/\bopacity-disabled\b/);
-    expect(menu.className).toMatch(/\bshadow-float\b/);
-    expect(menu.className).toMatch(/\brounded-card\b/);
-    expect(menu.className).toMatch(/\bborder-border\b/);
+    const card = mustQuery('[data-component="FloatingMenuCard"]');
+    expect(card.contains(menu)).toBe(true);
+    expect(card.className).toMatch(/\bshadow-float\b/);
+    expect(card.className).toMatch(/\brounded-card\b/);
+    expect(card.className).toMatch(/\bborder-border\b/);
     expect(screen.getByRole('menuitem', { name: 'Disabled' })).toBeDisabled();
     expect(screen.getByRole('separator')).toBeInTheDocument();
     expect(screen.getByText('ada@example.com')).toBeInTheDocument();
@@ -113,6 +119,23 @@ function registerFloatingMenu16Part1(): void {
     expect(css).toContain(`width:${FLOATING_MENU_DEFAULT_WIDTH}px`);
   });
 }
+
+test('a menu describes its actions with the account header outside its items', () => {
+  renderUi(() => (
+    <Harness onSettings={() => {}} onSignOut={() => {}} initialOpen />
+  ));
+  const menu = screen.getByRole('menu', { name: 'Account' });
+  const header = mustQuery('[data-component="FloatingMenuHeader"]');
+  expect(
+    auditTree(menu, [requiredOwned, requiredContext]).map(formatFailure)
+  ).toEqual([]);
+  expect(menu.contains(header)).toBe(false);
+  expect(menu).toHaveAttribute('aria-describedby', header.id);
+  expect(header.textContent).toContain('ada@example.com');
+  for (const item of screen.getAllByRole('menuitem')) {
+    expect(menu.contains(item)).toBe(true);
+  }
+});
 
 function registerFloatingMenu16Part2(): void {
   test('empty label falls back to aria-label / id; subtitle stays on one line', () => {

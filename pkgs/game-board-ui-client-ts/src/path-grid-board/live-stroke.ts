@@ -36,8 +36,10 @@ function restoreStroke(
   tip.setAttribute('cy', y);
 }
 
+type StrokeGrid = Pick<PathGridBoardProps, 'columns' | 'rows' | 'terrain'>;
+
 function strokeSender(
-  board: PathGridBoardProps,
+  board: StrokeGrid,
   root: Element,
   path: SVGPolylineElement,
   outline: Element
@@ -65,7 +67,7 @@ function restorePreview(root: Element, port: LiveStroke) {
 }
 
 function strokeBuffer(
-  board: PathGridBoardProps,
+  board: StrokeGrid,
   path: SVGPolylineElement,
   tip: SVGCircleElement,
   {
@@ -140,7 +142,7 @@ export type LiveStroke = {
 };
 
 function renderer(
-  board: PathGridBoardProps,
+  board: StrokeGrid,
   group: SVGGElement,
   line: PathGridLine,
   port: LiveStroke
@@ -191,7 +193,7 @@ function renderer(
 }
 
 function reserveStroke(
-  grid: PathGridBoardProps,
+  grid: StrokeGrid,
   node: SVGGElement,
   line: PathGridLine,
   port: LiveStroke
@@ -223,15 +225,38 @@ function reserveStroke(
   };
 }
 
+function reconcileStroke(
+  node: SVGGElement,
+  grid: StrokeGrid,
+  line: PathGridLine
+) {
+  const path = node.querySelector<SVGPolylineElement>('[data-direct]');
+  if (!path) return;
+  path.removeAttribute('data-direct');
+  const [points] = runs(grid, line.cells, line.provisional);
+  if (points !== undefined) path.setAttribute('points', points);
+  const last = line.cells.at(-1);
+  const tip = node.querySelector<SVGCircleElement>('[data-loose-end]');
+  if (!tip || last === undefined) return;
+  const { x, y } = center(grid, last);
+  tip.setAttribute('cx', String(x));
+  tip.setAttribute('cy', String(y));
+}
+
 export function createStrokeRef(props: {
   board: PathGridBoardProps;
   line: PathGridLine;
 }) {
   let node: SVGGElement | undefined;
   createEffect(
-    () => [props.board, props.board.liveStroke, props.line] as const,
+    () => {
+      const { columns, rows, terrain, liveStroke } = props.board;
+      return [{ columns, rows, terrain }, liveStroke, props.line] as const;
+    },
     ([grid, port, line]) => {
-      if (!port || !node || line.connected || line.ghost) return undefined;
+      if (!node) return undefined;
+      reconcileStroke(node, grid, line);
+      if (!port || line.connected || line.ghost) return undefined;
       if (line.reserved) return reserveStroke(grid, node, line, port);
       if (!line.provisional) return undefined;
       const stroke = renderer(grid, node, line, port);

@@ -7,7 +7,11 @@ import styles from './trail-arena.module.css';
 import type { TrailArenaProps } from './types';
 
 type Props = { board: TrailArenaProps };
-/** Shows player positions relative to the full arena while the camera follows a rider. */
+
+/**
+ * Maps the board's trail cells into a miniature view in the upper right
+ * of the arena. Dots mark the centers of living riders' cells.
+ */
 export function Radar(props: Props) {
   const shapes = createMemo(() =>
     trailShapes(props.board.cells, props.board.width, props.board.height)
@@ -42,7 +46,12 @@ export function Radar(props: Props) {
     </g>
   );
 }
-/** Projects arcade pickups and hazards onto the arena grid. */
+
+/**
+ * Places pickup symbols and sparks at cell centers on the arena SVG.
+ * Each pad supplies its own symbol and title through the board's optional
+ * arcade state.
+ */
 export function ArcadeMarkers(props: Props) {
   return (
     <>
@@ -73,7 +82,12 @@ export function ArcadeMarkers(props: Props) {
     </>
   );
 }
-/** Exposes the active rider’s arcade controls on touch devices. */
+
+/**
+ * Shows each arcade driver's energy and calls their activation handler
+ * for Boost or Brake. Enabled drivers need at least four energy units
+ * to boost or three to brake.
+ */
 export function DriveControls(props: Props) {
   const cue = useUiCue();
   return (

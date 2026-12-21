@@ -8,7 +8,7 @@ import type {
   PuzzleInteractionRow,
   PuzzleOutcomeKind,
 } from './interaction-entities';
-import { isOutcomeKind } from './interaction-entities';
+import { isOutcomeKind, PUZZLE_INTERACTION_KIND } from './interaction-entities';
 import { type PuzzleStars, solveStars } from './puzzle-stars';
 import { PUZZLE_RATING_DEFAULT } from './rating';
 import type { PuzzleRatingEvent } from './rating-event';
@@ -28,13 +28,16 @@ export type PuzzleCompletion = {
 
 function isFirstOutcome(
   interactions: readonly PuzzleInteractionRow[],
-  puzzleId: string,
-  terminal: PuzzleInteractionRow
+  puzzleId: string
 ): boolean {
-  const first = interactions.find(
-    (r) => r.puzzleId === puzzleId && isOutcomeKind(r.kind)
+  const firstOutcome = interactions.findIndex(
+    (row) => row.puzzleId === puzzleId && isOutcomeKind(row.kind)
   );
-  return first === terminal;
+  const currentStart = interactions.findLastIndex(
+    (row) =>
+      row.puzzleId === puzzleId && row.kind === PUZZLE_INTERACTION_KIND.started
+  );
+  return firstOutcome > currentStart;
 }
 
 export type PuzzleCompletionInput = {
@@ -53,7 +56,7 @@ export function derivePuzzleCompletion(
   if (terminal === null) return null;
 
   const event = args.ratingEvents.find((e) => e.puzzleId === args.puzzleId);
-  const first = isFirstOutcome(args.interactions, args.puzzleId, terminal);
+  const first = isFirstOutcome(args.interactions, args.puzzleId);
   const rated = event !== undefined && first;
   const rating =
     args.profileRating > 0 ? args.profileRating : PUZZLE_RATING_DEFAULT;

@@ -13,7 +13,13 @@ import {
   collectBlobRefs,
   isBlobRef,
 } from '@pkgs/sync-engine-results-shared-ts/blob-ref';
-import { BLOB_CHUNK_BYTES } from '@pkgs/sync-engine-results-shared-ts/blob-wire';
+import {
+  BLOB_CHUNK_BYTES,
+  chunkCountOf,
+  chunkLengthOf,
+  MAX_BLOB_BYTES,
+  MAX_BLOB_CHUNKS,
+} from '@pkgs/sync-engine-results-shared-ts/blob-wire';
 
 const ref = {
   id: 'blob-1',
@@ -23,6 +29,34 @@ const ref = {
 };
 
 const check = blobField({ maxBytes: 100, contentTypes: ['text/csv'] });
+
+test('chunk lengths cover the exact upload size without a trailing empty chunk', () => {
+  const full = BLOB_CHUNK_BYTES;
+  for (const lengths of [
+    [],
+    [1],
+    [full - 1],
+    [full],
+    [full, 1],
+    [full, full],
+    [full, full, 17],
+  ]) {
+    const size = lengths.reduce((total, length) => total + length, 0);
+    const count = chunkCountOf(size);
+    expect(count).toBe(lengths.length);
+    expect(
+      Array.from({ length: count }, (_, index) => chunkLengthOf(size, index))
+    ).toEqual(lengths);
+  }
+});
+
+test('the last chunk of a maximum upload keeps its full width across the 2 GiB boundary', () => {
+  expect(chunkCountOf(MAX_BLOB_BYTES)).toBe(MAX_BLOB_CHUNKS);
+  const last = MAX_BLOB_CHUNKS - 1;
+  expect(chunkLengthOf(MAX_BLOB_BYTES, last)).toBe(BLOB_CHUNK_BYTES);
+  expect(chunkCountOf(MAX_BLOB_BYTES - 1)).toBe(MAX_BLOB_CHUNKS);
+  expect(chunkLengthOf(MAX_BLOB_BYTES - 1, last)).toBe(BLOB_CHUNK_BYTES - 1);
+});
 
 function messages(value: unknown): string[] {
   const issues: string[] = [];
