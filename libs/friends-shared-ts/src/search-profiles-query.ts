@@ -127,11 +127,10 @@ export const searchProfiles = defineQuery({
         AND ${rangePredicate}
         AND p.username_norm LIKE ${likeQuery} ESCAPE '!'
         AND block.id IS NULL
-        AND (
-          COALESCE(ps.discoverable_in_search, TRUE) = TRUE
-          OR ff_low.id IS NOT NULL
-          OR ff_high.id IS NOT NULL
-        )
+        AND CASE
+          WHEN COALESCE(ff_low.id, ff_high.id) IS NOT NULL THEN TRUE
+          ELSE COALESCE(ps.discoverable_in_search, TRUE)
+        END = TRUE
       ORDER BY p.username_norm ASC
     `);
     return { profile: rows };
