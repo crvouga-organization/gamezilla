@@ -200,6 +200,8 @@ export function contentSubscriptionPlan(selection: Selection): Plan {
   ];
 }
 
+const MAX_PRELOAD_EDITION_IDS = 80;
+
 export function contentPreloadPlan(selection: Selection): Plan {
   const { content, gameId } = selection;
   const loaded = new Set(content.revisions.map((edition) => edition.id));
@@ -207,18 +209,30 @@ export function contentPreloadPlan(selection: Selection): Plan {
     (edition) => edition.kind === 'pack' && isBundledContent(edition.id)
   );
   if (packs.length === 0) return [];
-  return [
+  const requests: Plan = [
     { name: 'puzzleContentPackProgress', params: { gameId } },
-    ...packs.flatMap((pack) => {
-      const items = decodePackDefinition(pack.definition)?.items ?? [];
-      const hydrated =
-        items.length > 0 &&
-        items.every(
-          (item) => item.revisionId !== null && loaded.has(item.revisionId)
-        );
-      return hydrated
-        ? []
-        : [...editionRequests([pack.id], items), ...packItemsRequest(pack.id)];
-    }),
   ];
+  let plannedEditionIds = 0;
+  for (const pack of packs) {
+    const items = decodePackDefinition(pack.definition)?.items ?? [];
+    const hydrated =
+      items.length > 0 &&
+      items.every(
+        (item) => item.revisionId !== null && loaded.has(item.revisionId)
+      );
+    if (hydrated) continue;
+    const packEditionIds = new Set(editionIdsOf([pack.id], items)).size;
+    if (
+      plannedEditionIds > 0 &&
+      plannedEditionIds + packEditionIds > MAX_PRELOAD_EDITION_IDS
+    ) {
+      break;
+    }
+    plannedEditionIds += packEditionIds;
+    requests.push(
+      ...editionRequests([pack.id], items),
+      ...packItemsRequest(pack.id)
+    );
+  }
+  return requests;
 }

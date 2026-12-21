@@ -155,6 +155,29 @@ function hasCachedAccessConfig(db: AccessReader): boolean {
   );
 }
 
+function hasCachedAccountSubscriptions(
+  db: AccessReader,
+  accountId: string
+): boolean {
+  const scope = getRequestReadScope(db);
+  if (scope === undefined) return false;
+  const cached = subscriptionReadCaches.get(scope);
+  if (cached === undefined) return false;
+  if (cached.version !== requestReadVersion(scope, ACCESS_CACHE_KEY)) {
+    return false;
+  }
+  return cached.byAccount.has(accountId);
+}
+
+export function hasCachedAccess(
+  db: AccessReader,
+  identity: AccessIdentity
+): boolean {
+  if (!hasCachedAccessConfig(db)) return false;
+  if (identity.isAnon || identity.accountId === null) return true;
+  return hasCachedAccountSubscriptions(db, identity.accountId);
+}
+
 export async function readAccessConfig(
   db: AccessReader
 ): Promise<readonly ClientConfigDbRow[]> {
@@ -263,7 +286,7 @@ function subscriptionBucketFor(
   return fresh.byAccount;
 }
 
-export function rememberAccountSubscriptionRows(
+function rememberAccountSubscriptionRows(
   db: object,
   accountId: string,
   promise: Promise<readonly Row[]>
