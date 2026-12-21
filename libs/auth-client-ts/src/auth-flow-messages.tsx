@@ -7,6 +7,7 @@ import {
 } from '@pkgs/auth-root-client-ts/email-link-refused-error';
 import type { AuthErrorCode } from '@pkgs/auth-root-shared-ts/auth-error-code';
 import type { SignInMethodId } from '@pkgs/auth-root-shared-ts/sign-in-method';
+import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
 import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 const MESSAGES = {
@@ -25,6 +26,8 @@ const EMAIL_LINK_MESSAGES = {
   unavailable: msg`Signing in by email isn't available.`,
 } as const satisfies Record<EmailLinkRefusal, unknown>;
 
+const NEEDS_CONNECTION = msg`This needs a connection. Check yours, or work online if you chose to work offline.`;
+
 const PROVIDER_NAMES = {
   google: msg`Google`,
   apple: msg`Apple`,
@@ -40,6 +43,7 @@ export function authFlowReason(i18n: I18n, error: unknown): string | null {
   if (error instanceof EmailLinkRefusedError) {
     return i18n._(EMAIL_LINK_MESSAGES[error.refusal]);
   }
+  if (error instanceof HttpNetworkError) return i18n._(NEEDS_CONNECTION);
   return null;
 }
 

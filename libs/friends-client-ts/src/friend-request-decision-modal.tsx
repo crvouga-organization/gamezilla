@@ -20,7 +20,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 import { profileFromFriendRequestNotification } from './friend-request-notification-profile';
-import { useAcceptFromInbox } from './use-accept-friend-request';
+import { useAnswerFromInbox } from './use-accept-friend-request';
 import { useFriendRequestDecision } from './use-friend-request-decision';
 
 type FriendRequestDecision = ReturnType<typeof useFriendRequestDecision>;
@@ -54,9 +54,9 @@ function AcceptButton(props: {
   const { t } = useLingui();
   const accept = createMemo(() => findAction(props.interaction, 'accept'));
   const username = createMemo(() => usernameFrom(props.interaction));
-  const acceptRequest = useAcceptFromInbox();
+  const answer = useAnswerFromInbox();
   const onAnswer = async (): Promise<void> => {
-    await acceptRequest(props.actions, props.interaction.id);
+    await answer(props.actions, props.interaction.id, 'accept');
     props.onDone();
   };
   const mutation = useOperation({
@@ -98,8 +98,9 @@ function DeclineButton(props: {
   const { t } = useLingui();
   const decline = createMemo(() => findAction(props.interaction, 'decline'));
   const username = createMemo(() => usernameFrom(props.interaction));
+  const answer = useAnswerFromInbox();
   const onAnswer = async (): Promise<void> => {
-    await props.actions.performAction(props.interaction.id, 'decline');
+    await answer(props.actions, props.interaction.id, 'decline');
     props.onDone();
   };
   const mutation = useOperation({

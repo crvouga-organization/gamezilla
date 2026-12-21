@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
   useAcceptFriendRequest,
-  useAcceptFromInbox,
+  useAnswerFromInbox,
 } from '@libs/friends-client-ts/use-accept-friend-request';
 import { InboxChoiceRefused } from '@libs/notifications-client-ts/inbox-choice-failure';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
@@ -56,14 +56,15 @@ const fromRequests: Accept = (code, message) =>
 
 const fromInbox: Accept = (code, message) =>
   refusalOf(
-    rendered(refusingClient(code, message), useAcceptFromInbox)(
+    rendered(refusingClient(code, message), useAnswerFromInbox)(
       {
         markRead: async () => undefined,
         archive: async () => undefined,
         performAction: () =>
           Promise.reject(new InboxChoiceRefused(code, message)),
       },
-      'notification-1'
+      'notification-1',
+      'accept'
     )
   );
 
@@ -94,3 +95,12 @@ test.each([
     });
   }
 );
+
+test('answering in the inbox without a connection says it needs one', async () => {
+  const refusal = await fromInbox('OFFLINE', 'raw');
+  expect(refusal).toMatchObject({
+    name: explained('').name,
+    message:
+      "That change needs a connection. Try again when you're back online.",
+  });
+});
