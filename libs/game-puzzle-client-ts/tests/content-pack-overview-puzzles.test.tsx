@@ -149,6 +149,6 @@ test('pack progress totals stars separately from puzzle completions', () => {
     '4 of 9 stars'
   );
   expect(screen.getByTestId('content-pack-progress').textContent).toBe(
-    '2 of 3 puzzles completed'
+    '2 of 3 solved'
   );
 });

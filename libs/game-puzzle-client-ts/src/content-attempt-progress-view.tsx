@@ -22,6 +22,7 @@ import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import { packSolvedLine } from './pack-solved-line';
 import type {
   ContentAttemptPack,
   PuzzlePackStageScreenViewProps,
@@ -114,7 +115,7 @@ function PackTrack(props: { pack: ContentAttemptPack }): JSX.Element {
       />
       <Show when={props.pack.solved !== undefined}>
         <Narrative purpose="metadata" testId="puzzle-attempt-pack-solved">
-          {t`${props.pack.solved ?? 0} of ${props.pack.total} puzzles completed`}
+          {packSolvedLine(props.pack.solved ?? 0, props.pack.total)}
         </Narrative>
       </Show>
     </>

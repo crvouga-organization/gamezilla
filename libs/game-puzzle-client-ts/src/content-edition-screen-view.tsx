@@ -1,4 +1,5 @@
 import type { ContentKind } from '@libs/game-puzzle-shared-ts/content-types';
+import { ContentUnavailable } from '@libs/puzzle-publication-client-ts/content-unavailable';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Collection,
@@ -7,11 +8,7 @@ import {
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Activity } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
-import {
-  Alert,
-  Failure,
-  Restriction,
-} from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Alert, Restriction } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -144,14 +141,10 @@ export function ContentEditionScreenView(
 function UnavailableEdition(props: { onReturn: () => void }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Failure
-      scope="page"
+    <ContentUnavailable
+      cause="missing"
       title={t`This has not reached this device`}
-      body={t`Return to puzzles, reconnect and open it again. What you already started stays saved.`}
-      next={{
-        label: t`Return to puzzles`,
-        onClick: () => props.onReturn(),
-      }}
+      onReturnToLibrary={props.onReturn}
     />
   );
 }

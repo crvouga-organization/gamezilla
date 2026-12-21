@@ -94,6 +94,7 @@ export function publicationView(state: ContentPublicationControlsViewProps) {
       validationMessage={state.validationMessage}
       proven={state.proven}
       waitingOn={state.waitingOn}
+      packGap={state.packGap}
       pending={state.pending}
       copyState={state.copyState}
       publishDenial={state.publishDenial}

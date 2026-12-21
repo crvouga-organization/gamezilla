@@ -8,6 +8,7 @@ import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-c
 import { type Accessor, createMemo } from 'solid-js';
 import { contentBuilderStanding } from './content-builder-standing';
 import { useContentPublicationStatus } from './content-publication-status';
+import type { PackGap } from './content-publication-steps';
 import { useContentPublication } from './use-content-publication';
 import { useContentPublicationCopyState } from './use-content-publication-copy-state';
 
@@ -33,6 +34,7 @@ export function useContentAuthorPublication(
     playable?: () => boolean;
     proof?: () => ContentProof | null;
     waiting?: () => readonly { id: string; title: string }[];
+    packGap?: () => PackGap | null;
   }
 ) {
   const game = useContentGame();
@@ -47,6 +49,7 @@ export function useContentAuthorPublication(
   const status = useContentPublicationStatus(() => document().id);
   const withdraw = useWithdraw(() => document().id);
   const playable = checks.playable ?? (() => true);
+  const packGap = checks.packGap ?? (() => null);
   const waitingOn = () => checks.waiting?.().map((item) => item.title) ?? [];
   const standing = createMemo(() =>
     contentBuilderStanding({
@@ -56,6 +59,7 @@ export function useContentAuthorPublication(
       waitingOn: waitingOn(),
       copyState: copyState(),
       playable: playable(),
+      packGap: packGap(),
     })
   );
   return {
@@ -66,6 +70,7 @@ export function useContentAuthorPublication(
     playable,
     standing,
     waitingOn,
+    packGap,
     openWaiting: (): void => {
       const documentId = checks.waiting?.()[0]?.id;
       if (documentId !== undefined) game.open({ kind: 'builder', documentId });

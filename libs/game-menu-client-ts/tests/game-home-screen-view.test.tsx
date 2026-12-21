@@ -32,19 +32,16 @@ const PLAY_CHOICES: readonly GameMenuChoiceView[] = [
   {
     screen: 'vs-human',
     title: 'Play with friends',
-    caption: 'Play the people in this space',
   },
   {
     screen: 'history',
     title: 'History and stats',
-    caption: 'Review your games, wins and draws',
   },
 ];
 
 const FIND_AN_OPPONENT: GameMenuChoiceView = {
   screen: 'multiplayer',
   title: 'Find opponents',
-  caption: 'Meet another Connect Four player',
 };
 
 function menu(options: {
@@ -135,12 +132,10 @@ test('play and puzzle statistics remain peers in the supplied catalog order', ()
   const puzzle: GameMenuChoiceView = {
     screen: 'puzzle',
     title: 'Solve puzzles',
-    caption: 'Solve rated puzzles and climb the ladder',
   };
   const stats: GameMenuChoiceView = {
     screen: 'stats',
     title: 'History and stats',
-    caption: 'Puzzle rating trend and game log',
   };
   const destinations = (choices: readonly GameMenuChoiceView[]): string[] => {
     const view = menu({
@@ -248,7 +243,7 @@ test('the heading says how many play, and stays quiet for a game played alone', 
   expect(fact(undefined)).toBeNull();
 });
 
-test('the other ways to play are full-width rows with their captions', () => {
+test('the other ways to play are full-width rows', () => {
   const view = menu({
     width: 390,
     lesson: LESSON,
@@ -273,7 +268,7 @@ test.each([390, 1440])(
       choices: [
         FIND_AN_OPPONENT,
         ...PLAY_CHOICES,
-        { screen: 'settings', title: 'Settings', caption: 'Board and pieces' },
+        { screen: 'settings', title: 'Settings' },
       ],
     });
     expect(
@@ -374,7 +369,6 @@ test('both puzzle destinations show the puzzle-piece artwork', () => {
     choices: ['puzzle', 'puzzle-library'].map((screen) => ({
       screen,
       title: 'Solve puzzles',
-      caption: undefined,
     })),
   });
   for (const screen of ['puzzle', 'puzzle-library']) {

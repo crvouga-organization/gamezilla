@@ -14,6 +14,15 @@ import { ContentStatusChip } from './content-chips';
 
 export type PublicationStep = 'puzzles' | 'playtest' | 'validate' | 'publish';
 
+export type FixPlace = 'details' | 'board' | 'copies';
+
+export type PackGap = 'empty' | 'unreadable';
+
+const GAP_PLACE: Readonly<Record<PackGap, FixPlace>> = {
+  empty: 'board',
+  unreadable: 'copies',
+};
+
 export type PublicationActionPlace = 'lead' | 'done' | 'locked';
 
 export type PublicationStepsProps = {
@@ -22,6 +31,8 @@ export type PublicationStepsProps = {
   readonly proven: boolean;
   /** A pack's puzzles that are still drafts, by title. */
   readonly waitingOn: readonly string[];
+  /** Why a pack has nothing to check yet: no puzzle in it, or it does not open. */
+  readonly packGap?: PackGap | null | undefined;
   readonly next: PublicationStep;
   readonly progress:
     | {
@@ -48,9 +59,9 @@ export type PublicationStepsProps = {
    * Opens the place that corrects the draft: the board while the game
    * cannot play it, or where a failed check points (`fixTarget`).
    */
-  readonly onFix?: ((where: 'details' | 'board') => void) | undefined;
+  readonly onFix?: ((where: FixPlace) => void) | undefined;
   /** Where the failed check's finding is corrected, when it says. */
-  readonly fixTarget?: 'details' | 'board' | undefined;
+  readonly fixTarget?: FixPlace | undefined;
   /**
    * Why this person cannot publish, said under the Publish step in place
    * of its action (a compact permission denial).
@@ -94,16 +105,29 @@ function stateOf(
   return ORDER.indexOf(step) < ORDER.indexOf(next) ? 'done' : 'upcoming';
 }
 
+function usePuzzlesLine(
+  publication: Pick<PublicationStepsProps, 'waitingOn' | 'packGap'>
+): () => string {
+  const { t } = useLingui();
+  return () => {
+    const count = publication.waitingOn.length;
+    if (publication.packGap === 'empty')
+      return t`Next: put at least one puzzle in the pack.`;
+    if (publication.packGap === 'unreadable')
+      return t`Next: go back to a copy of this pack that opens.`;
+    return count === 1
+      ? t`1 puzzle is still a draft. Publish it, then the pack.`
+      : t`${count} puzzles are still drafts. Publish them, then the pack.`;
+  };
+}
+
 function NextLine(props: {
   readonly publication: PublicationStepsProps;
 }): JSX.Element {
   const { t } = useLingui();
+  const puzzlesLine = usePuzzlesLine(props.publication);
   const line = (): string => {
-    const count = props.publication.waitingOn.length;
-    if (props.publication.next === 'puzzles')
-      return count === 1
-        ? t`1 puzzle is still a draft. Publish it, then the pack.`
-        : t`${count} puzzles are still drafts. Publish them, then the pack.`;
+    if (props.publication.next === 'puzzles') return puzzlesLine();
     if (correctionFirst(props.publication))
       return t`Next: fix the draft as the editor says, then playtest.`;
     if (props.publication.next === 'playtest')
@@ -170,12 +194,16 @@ function heldStateName(
   names: { fix: string; held: string; next: string }
 ): string {
   if (correctionFirst(props)) return names.fix;
-  if (fixLead(props) === null) return names.next;
+  if (fixLead(props) === null || props.packGap === 'empty') return names.next;
   return props.next === 'publish' ? names.held : names.fix;
 }
 
-function fixLead(props: PublicationStepsProps): 'details' | 'board' | null {
-  if (props.onFix === undefined) return null;
+function fixLead(props: PublicationStepsProps): FixPlace | null {
+  return props.onFix === undefined ? null : correctionPlace(props);
+}
+
+function correctionPlace(props: PublicationStepsProps): FixPlace | null {
+  if (props.packGap) return GAP_PLACE[props.packGap];
   if (correctionFirst(props)) return 'board';
   if (props.next === 'validate' && props.validation === 'invalid')
     return props.fixTarget ?? null;
@@ -185,14 +213,17 @@ function fixLead(props: PublicationStepsProps): 'details' | 'board' | null {
 }
 
 function FixLead(props: {
-  where: 'details' | 'board';
+  where: FixPlace;
   kind: ContentKind;
   unplayable: boolean;
-  onFix: (where: 'details' | 'board') => void;
+  empty: boolean;
+  onFix: (where: FixPlace) => void;
 }): JSX.Element {
   const { t } = useLingui();
   const title = () => {
     if (props.where === 'details') return t`Edit details`;
+    if (props.where === 'copies') return t`Choose a copy`;
+    if (props.empty) return t`Add a puzzle`;
     if (props.kind === 'pack') return t`Edit puzzles`;
     return props.unplayable ? t`Fix the board` : t`Edit board`;
   };
@@ -213,9 +244,11 @@ function useLead(
   const lead = createMemo(() => `${next()}:${fixLead(props) ?? ''}`);
   return createMemo(() => {
     const [step, where] = lead().split(':');
-    const fix = where === 'details' || where === 'board' ? where : null;
+    const fix =
+      where === 'details' || where === 'board' || where === 'copies'
+        ? where
+        : null;
     return untrack((): JSX.Element => {
-      if (step === 'puzzles') return <OpenWaiting publication={props} />;
       const onFix = props.onFix;
       if (fix !== null && onFix !== undefined)
         return (
@@ -223,9 +256,11 @@ function useLead(
             where={fix}
             kind={props.kind}
             unplayable={correctionFirst(props)}
+            empty={props.packGap === 'empty'}
             onFix={onFix}
           />
         );
+      if (step === 'puzzles') return <OpenWaiting publication={props} />;
       if (step === 'playtest') return props.playtest(true);
       return step === 'validate'
         ? props.validate('lead')
@@ -391,7 +426,7 @@ export function PublicationSteps(props: PublicationStepsProps): JSX.Element {
   const actions = useTrackActions(props, next);
   const labels: StepLabels = {
     get puzzles() {
-      return t`Publish puzzles`;
+      return props.packGap === 'empty' ? t`Add puzzles` : t`Publish puzzles`;
     },
     get playtest() {
       return t`Playtest`;

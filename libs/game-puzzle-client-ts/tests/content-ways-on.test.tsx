@@ -169,7 +169,7 @@ test('Progress says how much of the pack is completed', () => {
     { complete: false }
   );
   expect(screen.getByTestId('puzzle-attempt-pack-solved').textContent).toBe(
-    '1 of 4 puzzles completed'
+    '1 of 4 solved'
   );
   const bar = screen
     .getByTestId('puzzle-attempt-pack-track')

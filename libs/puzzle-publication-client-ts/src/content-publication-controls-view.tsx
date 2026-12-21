@@ -19,6 +19,8 @@ import {
 } from './content-publication-copy-view';
 import { useRefusalReason } from './content-publication-refusal';
 import {
+  type FixPlace,
+  type PackGap,
   type PublicationActionPlace,
   PublicationSteps,
 } from './content-publication-steps';
@@ -35,6 +37,7 @@ export type ContentPublicationControlsViewProps = {
   readonly proven: boolean;
   /** A pack's puzzles that are still drafts, by title: published first. */
   readonly waitingOn?: readonly string[] | undefined;
+  readonly packGap?: PackGap | null | undefined;
   readonly pending: ContentPublicationPending;
   /** Identity-derived state of the exact current working copy. */
   readonly copyState: ContentPublicationCopyState;
@@ -59,12 +62,12 @@ export type ContentPublicationControlsViewProps = {
   readonly onOpenWaiting?: (() => void) | undefined;
   /** `false` while the game cannot play the draft: correct it first. */
   readonly playable?: boolean | undefined;
-  /** Opens the details or the board, to correct what blocks publishing. */
-  readonly onFix?: ((where: 'details' | 'board') => void) | undefined;
+  /** Opens the place that corrects what blocks publishing. */
+  readonly onFix?: ((where: FixPlace) => void) | undefined;
   /** The server refused the last publication; its notice says why. */
   readonly refused?: boolean | undefined;
   /** Where the failed check's (or refusal's) finding is corrected. */
-  readonly fixTarget?: 'details' | 'board' | undefined;
+  readonly fixTarget?: FixPlace | undefined;
   /** The refusal's first finding, by its code, said in local words. */
   readonly refusalIssue?: string | null | undefined;
 };
@@ -112,9 +115,7 @@ function PublicationPending(props: {
   );
 }
 
-function FixRoutes(props: {
-  onFix: (where: 'details' | 'board') => void;
-}): JSX.Element {
+function FixRoutes(props: { onFix: (where: FixPlace) => void }): JSX.Element {
   const { t } = useLingui();
   return (
     <Section purpose="commands">
@@ -239,6 +240,7 @@ function usePublicationActions(props: ContentPublicationControlsViewProps) {
       validation: props.validation,
       proven: props.proven,
       waitingOn: props.waitingOn ?? [],
+      packGap: props.packGap,
       copyState: props.copyState,
     });
   return { validate, publish, next };
@@ -385,6 +387,7 @@ export function ContentPublicationControlsView(
         validation={props.validation}
         proven={props.proven}
         waitingOn={props.waitingOn ?? []}
+        packGap={props.packGap}
         next={actions.next()}
         progress={publicationProgress(props, actions)}
         playtest={(lead) => props.before?.(() => lead)}

@@ -11,12 +11,8 @@ import type {
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import {
-  type GameCapability,
-  gameSides,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameCapability } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
 import { GameClassroomScreen } from './game-classroom-screen';
 import type { GameClient } from './game-client';
 import { GameHistoryHomeScreen } from './game-history-home-screen';
@@ -53,7 +49,6 @@ export type SharedScreen = {
 export type GameChoiceItem = {
   readonly screen: string;
   readonly title: () => JSX.Element;
-  readonly caption: () => JSX.Element;
   readonly status?: (() => JSX.Element) | undefined;
 };
 
@@ -329,7 +324,6 @@ function historyChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
       {
         screen: SHARED_GAME_SCREEN.historyHome,
         title: () => <Trans>History and stats</Trans>,
-        caption: () => <Trans>Your games and puzzle stats</Trans>,
       },
     ];
   const choices: GameChoiceItem[] = [];
@@ -338,7 +332,6 @@ function historyChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
     choices.push({
       screen: SHARED_GAME_SCREEN.historyHome,
       title: () => <Trans>History and stats</Trans>,
-      caption: () => <Trans>Review your games, wins and draws</Trans>,
     });
   if (contentHistory(game))
     choices.push({
@@ -349,57 +342,34 @@ function historyChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
         ) : (
           <Trans>History and stats</Trans>
         ),
-      caption: () => <Trans>Puzzles you solved and left unfinished</Trans>,
     });
   if (game.puzzles !== undefined)
     choices.push({
       screen: SHARED_GAME_SCREEN.puzzleStats,
       title: () => <Trans>History and stats</Trans>,
-      caption: () => <Trans>Puzzle rating trend and game log</Trans>,
     });
   return choices;
 }
 
-function matchmakingChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
+function matchmakingChoice(offers: Offers): GameChoiceItem[] {
   if (!offers('matchmaking')) return [];
-  const name = game.title;
-  const playerCount =
-    game.shared.registration === undefined
-      ? 1
-      : gameSides(game.shared.registration.rules).length;
   return [
     {
       screen: SHARED_GAME_SCREEN.matchmakingHome,
       title: () => <Trans>Find rated match</Trans>,
-      caption: () => (
-        <Show
-          when={game.mode === undefined}
-          fallback={<Trans>Find players for your chosen mode</Trans>}
-        >
-          <Show
-            when={playerCount > 2}
-            fallback={<Trans>Meet another {name} player</Trans>}
-          >
-            <Trans>
-              Meet {playerCount - 1} other {name} players
-            </Trans>
-          </Show>
-        </Show>
-      ),
       status: () => <FindOpponentOffer>{undefined}</FindOpponentOffer>,
     },
   ];
 }
 
-function playChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
+function playChoices(offers: Offers): GameChoiceItem[] {
   return [
-    ...matchmakingChoice(game, offers),
+    ...matchmakingChoice(offers),
     ...(offers('vs-human')
       ? [
           {
             screen: SHARED_GAME_SCREEN.vsHuman,
             title: () => <Trans>Play with friends</Trans>,
-            caption: () => <Trans>Play the people in this space</Trans>,
           },
         ]
       : []),
@@ -408,7 +378,6 @@ function playChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
           {
             screen: SHARED_GAME_SCREEN.vsBot,
             title: () => <Trans>Play against bots</Trans>,
-            caption: () => <Trans>Play on your own, against a bot</Trans>,
           },
         ]
       : []),
@@ -417,9 +386,6 @@ function playChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
           {
             screen: SHARED_GAME_SCREEN.tournaments,
             title: () => <Trans>Tournaments</Trans>,
-            caption: () => (
-              <Trans>Play a round robin or Swiss in this space</Trans>
-            ),
           },
         ]
       : []),
@@ -434,12 +400,10 @@ function puzzleChoices(game: GameClient): GameChoiceItem[] {
           {
             screen: SHARED_GAME_SCREEN.puzzlePacksHome,
             title: () => <Trans>Solve puzzles</Trans>,
-            caption: () => <Trans>Choose a puzzle pack</Trans>,
           },
           {
             screen: SHARED_GAME_SCREEN.puzzleBuildHome,
             title: () => <Trans>Create puzzles</Trans>,
-            caption: () => <Trans>Make your own puzzles and packs</Trans>,
           },
         ]),
     ...(game.puzzles === undefined
@@ -448,9 +412,6 @@ function puzzleChoices(game: GameClient): GameChoiceItem[] {
           {
             screen: SHARED_GAME_SCREEN.puzzlesHome,
             title: () => <Trans>Solve rated puzzles</Trans>,
-            caption: () => (
-              <Trans>Solve rated puzzles and climb the ladder</Trans>
-            ),
           },
         ]),
   ];
@@ -458,7 +419,7 @@ function puzzleChoices(game: GameClient): GameChoiceItem[] {
 
 function sharedChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
   return [
-    ...playChoices(game, offers),
+    ...playChoices(offers),
     ...puzzleChoices(game),
     ...historyChoice(game, offers),
   ];
@@ -476,7 +437,6 @@ export function gameChoices(
           {
             screen: SHARED_GAME_SCREEN.settings,
             title: () => <Trans>Settings</Trans>,
-            caption: game.settings.caption,
           },
         ]),
   ];

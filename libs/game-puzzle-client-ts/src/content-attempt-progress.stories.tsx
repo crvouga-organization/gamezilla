@@ -150,7 +150,7 @@ export const LongPack: Story = {
     const canvas = within(canvasElement);
     await expect(
       await canvas.findByTestId('puzzle-attempt-pack-solved')
-    ).toHaveTextContent('11 of 32 puzzles completed');
+    ).toHaveTextContent('11 of 32 solved');
   },
 };
 

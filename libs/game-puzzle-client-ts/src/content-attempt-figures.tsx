@@ -1,5 +1,5 @@
 import type { PuzzleContentFrame } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import type {
   PuzzleContent,
   PuzzleRules,
@@ -37,4 +37,35 @@ export function attemptFigures(
       },
     ];
   });
+}
+
+type FigureValues = Readonly<Record<string, string | undefined>>;
+
+const FIGURE_PHRASES: Readonly<
+  Record<string, (value: string, values: FigureValues) => string>
+> = {
+  connectedPairs: (value) => t`${value} pairs joined`,
+  coveredCells: (value, { fillPercent }) =>
+    fillPercent === undefined ? t`${value} cells filled` : '',
+  fillPercent: (value) => t`${value}% filled`,
+  moves: (value) => plural(Number(value), { one: '# move', other: '# moves' }),
+  pushes: (value) =>
+    plural(Number(value), { one: '# push', other: '# pushes' }),
+  score: (value, { target }) =>
+    target === undefined ? t`${value} points` : t`${value} of ${target} points`,
+  target: (value, { score }) =>
+    score === undefined ? t`${value} points to reach` : '',
+};
+
+export function attemptStatusLine(figures: readonly AttemptFigure[]): string {
+  const values: FigureValues = Object.fromEntries(
+    figures.map((figure) => [figure.key, figure.value])
+  );
+  return figures
+    .map(({ key, label, value }) => {
+      const phrase = FIGURE_PHRASES[key];
+      return phrase === undefined ? `${label} ${value}` : phrase(value, values);
+    })
+    .filter((phrase) => phrase !== '')
+    .join(', ');
 }

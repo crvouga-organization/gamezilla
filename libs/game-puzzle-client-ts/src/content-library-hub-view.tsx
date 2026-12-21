@@ -31,6 +31,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { ContentPackChallenges } from './content-daily-challenge';
 import type { ContentLibraryProgress } from './content-library-card';
+import { packSolvedLine } from './pack-solved-line';
 import type {
   ContentLibraryEdition,
   PuzzlePacksHomeScreenViewProps,
@@ -54,13 +55,12 @@ function PackSolved(props: {
   progress: ContentLibraryProgress;
   scope: 'item' | 'sequence';
 }): JSX.Element {
-  const { t } = useLingui();
   const started = () =>
     props.progress.completed > 0 ||
     props.progress.segments?.includes('current') === true;
   const label = () =>
     started()
-      ? t`${props.progress.completed} of ${props.progress.total} solved`
+      ? packSolvedLine(props.progress.completed, props.progress.total)
       : plural(props.progress.total, { one: '# puzzle', other: '# puzzles' });
   return (
     <Section purpose="sequence">

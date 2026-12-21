@@ -206,7 +206,7 @@ test('loading, denied, gone and missing are states of their own, each with a way
   let returned = 0;
   for (const [status, title] of [
     ['gone', 'This draft is no longer here'],
-    ['missing', 'This draft is not available on this device'],
+    ['missing', 'This draft has not reached this device'],
   ] as const) {
     mount(() =>
       builder({

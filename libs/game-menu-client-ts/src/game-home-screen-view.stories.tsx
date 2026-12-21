@@ -11,46 +11,24 @@ import {
 } from './game-home-screen-view';
 import { storyGame } from './game-menu-catalog.example';
 
-function sharedChoices(name: string): readonly GameMenuChoiceView[] {
-  return [
-    {
-      screen: 'multiplayer',
-      title: 'Find rated match',
-      caption: `Meet another ${name} player`,
-    },
-    {
-      screen: 'vs-human',
-      title: 'Play with friends',
-      caption: 'Play the people in this space',
-    },
-    {
-      screen: 'vs-bot',
-      title: 'Play against bots',
-      caption: 'Play on your own, against a bot',
-    },
-    {
-      screen: 'history',
-      title: 'History and stats',
-      caption: 'Review your games, wins and draws',
-    },
-  ];
-}
-
-const CHOICES = sharedChoices('Connect Four');
+const CHOICES: readonly GameMenuChoiceView[] = [
+  { screen: 'multiplayer', title: 'Find rated match' },
+  { screen: 'vs-human', title: 'Play with friends' },
+  { screen: 'vs-bot', title: 'Play against bots' },
+  { screen: 'history', title: 'History and stats' },
+];
 
 const PUZZLE_CHOICES: readonly GameMenuChoiceView[] = [
-  ...sharedChoices('Chess').slice(0, 2),
+  ...CHOICES.slice(0, 2),
   {
     screen: 'puzzle',
     title: 'Solve rated puzzles',
-    caption: 'Solve rated puzzles and climb the ladder',
   },
   {
     screen: 'history',
     title: 'History and stats',
-    caption: 'Your games and puzzle stats',
   },
-  { screen: 'settings', title: 'Settings', caption: 'Board and pieces' },
+  { screen: 'settings', title: 'Settings' },
 ];
 
 const meta = {
@@ -144,11 +122,10 @@ export const EveryChoice: Story = {
     subtitle: 'The classic game of kings',
     Study: NoStudy,
     choices: [
-      ...sharedChoices('Chess').slice(0, 3),
+      ...CHOICES.slice(0, 3),
       {
         screen: 'tournaments',
         title: 'Tournaments',
-        caption: 'Play a round robin or Swiss in this space',
       },
       ...PUZZLE_CHOICES.slice(2),
     ],
@@ -165,7 +142,6 @@ export const LiveStatus: Story = {
       {
         screen: 'multiplayer',
         title: 'Find rated match',
-        caption: 'Meet another Connect Four player',
         status: 'Searching for an opponent…',
       },
       ...CHOICES.slice(1),
@@ -201,7 +177,6 @@ export const GameUnderWay: Story = {
       {
         screen: 'multiplayer',
         title: 'Find rated match',
-        caption: 'Meet another Connect Four player',
         status: 'Finish your game first',
       },
       ...CHOICES.slice(1),
@@ -238,17 +213,14 @@ export const ManyPlayers: Story = {
       {
         screen: 'multiplayer',
         title: 'Find rated match',
-        caption: 'Meet 3 other Hearts players',
       },
       {
         screen: 'vs-human',
         title: 'Play with friends',
-        caption: 'Play the people in this space',
       },
       {
         screen: 'vs-bot',
         title: 'Play against bots',
-        caption: 'Play on your own, against bots',
       },
     ],
   },
@@ -265,23 +237,20 @@ export const OwnChoicesOnly: Story = {
       {
         screen: 'puzzle-library',
         title: 'Solve puzzles',
-        caption: 'Continue or start the next puzzle',
       },
       {
         screen: 'puzzle-build',
         title: 'Create puzzles',
-        caption: 'Make your own puzzles and packs',
       },
       {
         screen: 'puzzle-history',
         title: 'History and stats',
-        caption: 'Puzzles you solved and left unfinished',
       },
     ],
   },
 };
 
-/** Long names and captions wrap inside the primary control and the rows. */
+/** Long names wrap inside the primary control and the rows. */
 export const LongContent: Story = {
   args: {
     title: 'Connect Four: the extended tournament edition',
@@ -289,8 +258,6 @@ export const LongContent: Story = {
       {
         screen: 'multiplayer',
         title: 'Find an opponent among friends, family and bots of every level',
-        caption:
-          'With the people in this space, or bots, then agree the clock and the rules before anyone moves',
       },
       ...CHOICES.slice(1),
     ],
@@ -371,7 +338,6 @@ export const ClassicQuoridor: Story = {
       {
         screen: 'multiplayer',
         title: 'Find rated match',
-        caption: 'Find players for your chosen mode',
       },
       ...CHOICES.filter((choice) => choice.screen !== 'multiplayer'),
     ],

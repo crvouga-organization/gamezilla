@@ -11,25 +11,32 @@ import type { ContentAuthorScreenViewProps } from './content-author-screen-view'
 
 type View = ContentAuthorScreenViewProps;
 
+type SettledKind = 'empty' | 'unreadable' | 'fix' | 'playtest' | 'publish';
+
 function useStandingValue(): (standing: ContentBuilderStanding) => string {
   const { t } = useLingui();
+  const settled: Readonly<Record<SettledKind, () => string>> = {
+    empty: () => t`Add a puzzle to this pack first`,
+    unreadable: () => t`Nothing to publish until the pack opens`,
+    fix: () => t`Fix the board, then playtest`,
+    playtest: () => t`Playtest next, then validate`,
+    publish: () => t`Ready to publish`,
+  };
   return (standing) => {
     if (standing.kind === 'puzzles')
       return standing.waiting.length === 1
         ? t`1 puzzle in the pack is still a draft`
         : t`${standing.waiting.length} puzzles in the pack are still drafts`;
-    if (standing.kind === 'fix') return t`Fix the board, then playtest`;
-    if (standing.kind === 'playtest') return t`Playtest next, then validate`;
     if (standing.kind === 'validate')
       return standing.invalid
         ? t`Validation found something to fix`
         : t`Validate next, then publish`;
-    if (standing.kind === 'publish') return t`Ready to publish`;
     if (standing.kind === 'reading')
       return publicationCopyLabel({ kind: 'reading' });
-    return standing.kind === 'pending'
-      ? publicationCopyLabel(standing)
-      : publicationCopyLabel({ kind: 'edition', current: standing.current });
+    if (standing.kind === 'pending') return publicationCopyLabel(standing);
+    return standing.kind === 'published'
+      ? publicationCopyLabel({ kind: 'edition', current: standing.current })
+      : settled[standing.kind]();
   };
 }
 

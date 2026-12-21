@@ -154,9 +154,9 @@ async function startGame(page: Page, game: 'bot' | 'puzzle') {
     await capture(page, 'bot-reply');
   } else {
     await page.getByTestId('space-quick-action-sokoban-puzzle-library').click();
-    await expect(page.getByText(/Moves 0 · Pushes 0/).first()).toBeVisible();
+    await expect(page.getByText(/0 moves, 0 pushes/).first()).toBeVisible();
     await page.keyboard.press('ArrowRight');
-    await expect(page.getByText(/Moves 1 · Pushes 0/).first()).toBeVisible();
+    await expect(page.getByText(/1 move, 0 pushes/).first()).toBeVisible();
     await capture(page, 'first-step');
   }
 }
@@ -185,7 +185,7 @@ async function resumeGame(resumed: Page, game: 'bot' | 'puzzle') {
     await board(resumed, 2);
     await capture(resumed, 'bot-resumed');
   } else {
-    await expect(resumed.getByText(/Moves 1 · Pushes 0/).first()).toBeVisible();
+    await expect(resumed.getByText(/1 move, 0 pushes/).first()).toBeVisible();
     await resumed.waitForTimeout(900);
     await resumed.keyboard.press('ArrowRight');
     await expect(exact(resumed, 'Next puzzle')).toBeVisible();

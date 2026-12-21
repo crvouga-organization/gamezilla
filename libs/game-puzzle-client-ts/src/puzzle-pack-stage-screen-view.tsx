@@ -1,6 +1,10 @@
 import { solveStars } from '@libs/game-puzzle-shared-ts/puzzle-stars';
 import type { ContentAttemptPlace } from '@libs/puzzle-draft-client-ts/content-places';
 import type { PuzzleContentFrame } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
+import {
+  ContentDenied,
+  ContentUnavailable,
+} from '@libs/puzzle-publication-client-ts/content-unavailable';
 import { PuzzleScore } from '@pkgs/game-board-ui-client-ts/composition';
 import {
   type CompanionPrompt,
@@ -29,13 +33,13 @@ import {
   Alerts,
   Failure,
   Loading,
-  Restriction,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
 import type { useAttemptBookmarks } from './attempt-bookmarks';
+import { attemptStatusLine } from './content-attempt-figures';
 import {
   ContentAttemptProgressView,
   ContentAttemptSaveStatus,
@@ -124,8 +128,8 @@ export type PuzzlePackStageScreenViewProps = {
   readonly keptPositions?: JSX.Element;
   readonly report?: JSX.Element;
   /**
-   * The game's own figures for where the attempt stands, by its labels
-   * (`Connected pairs 2`, `Moves 12`); empty when it gives none.
+   * The game's own figures for where the attempt stands, shown as one
+   * sentence (`2 of 5 pairs joined, 52% filled`); empty when it gives none.
    */
   readonly figures?: readonly AttemptFigure[] | undefined;
   readonly figuresPlacement?: PuzzleContentFrame['figuresPlacement'];
@@ -191,12 +195,6 @@ function AttemptAlerts(props: {
   );
 }
 
-function figuresText(props: PuzzlePackStageScreenViewProps): string {
-  return (props.figures ?? [])
-    .map((figure) => `${figure.label} ${figure.value}`)
-    .join(' · ');
-}
-
 function AttemptFacts(props: {
   readonly attempt: PuzzlePackStageScreenViewProps;
 }): JSX.Element {
@@ -212,10 +210,12 @@ function AttemptFacts(props: {
           />
         )}
       </Show>
-      <Show when={figuresText(props.attempt) !== ''}>
-        <Phrase purpose="sequence" testId="puzzle-attempt-status-figures">
-          {figuresText(props.attempt)}
-        </Phrase>
+      <Show when={attemptStatusLine(props.attempt.figures ?? [])}>
+        {(standing) => (
+          <Phrase purpose="sequence" testId="puzzle-attempt-status-figures">
+            {standing()}
+          </Phrase>
+        )}
       </Show>
       <ContentAttemptSaveStatus
         saving={props.attempt.saving}
@@ -541,22 +541,14 @@ function AttemptUnavailable(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Failure
-      scope="page"
+    <ContentUnavailable
+      cause={props.gone ? 'gone' : 'missing'}
       title={
         props.gone
           ? t`This attempt is no longer here`
           : t`This puzzle has not reached this device`
       }
-      body={
-        props.gone
-          ? t`It was removed, or it belongs to another account. Return to puzzles to continue another.`
-          : t`Return to puzzles, reconnect and open the attempt again. Your progress stays saved.`
-      }
-      next={{
-        label: t`Return to puzzles`,
-        onClick: () => props.onReturnToLibrary(),
-      }}
+      onReturnToLibrary={props.onReturnToLibrary}
     />
   );
 }
@@ -584,24 +576,6 @@ function useSolvedDialogMemory(props: PuzzlePackStageScreenViewProps) {
   return [dismissed, setDismissed] as const;
 }
 
-function AttemptDenied(props: {
-  denial: DenialView;
-  onReturnToLibrary: () => void;
-}): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Restriction
-      denial={{
-        ...props.denial,
-        action: props.denial.action ?? {
-          label: t`Return to puzzles`,
-          onPress: () => props.onReturnToLibrary(),
-        },
-      }}
-    />
-  );
-}
-
 /**
  * A saved attempt at a published puzzle or a private playtest,
  * presentational, as two small screens. `attempt` is the stage: the
@@ -626,7 +600,7 @@ export function PuzzlePackStageScreenView(
       </Match>
       <Match when={props.denial}>
         {(denial) => (
-          <AttemptDenied
+          <ContentDenied
             denial={denial()}
             onReturnToLibrary={props.onReturnToLibrary}
           />

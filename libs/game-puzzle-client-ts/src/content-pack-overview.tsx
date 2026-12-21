@@ -8,6 +8,7 @@ import {
 } from '@libs/moderation-client-ts/use-content-text';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
+import { ContentUnavailable } from '@libs/puzzle-publication-client-ts/content-unavailable';
 import { Challenges } from '@pkgs/game-board-ui-client-ts/composition';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -20,7 +21,6 @@ import { Progress } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import {
   Alert,
   Empty,
-  Failure,
   Loading,
   Subject,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
@@ -30,6 +30,7 @@ import { createMemo, Show } from 'solid-js';
 import { useNextPack } from './content-attempt-next';
 import { packSegments } from './content-packs';
 import { PackPlayFailure } from './pack-play-failure';
+import { packSolvedLine } from './pack-solved-line';
 import { useContentPlay } from './use-content-play';
 
 function useStatusWord(): (value: PackPuzzleProgress['status']) => string {
@@ -195,7 +196,7 @@ function PackStanding(props: {
             update="event"
             dataSet={{ testid: 'content-pack-progress' }}
           >
-            {t`${props.pack.completedCount} of ${props.pack.total} puzzles completed`}
+            {packSolvedLine(props.pack.completedCount, props.pack.total)}
           </Narrative>
           <Show when={earned() > 0}>
             <Narrative purpose="metadata" testId="content-pack-stars">
@@ -269,15 +270,12 @@ function PackUnavailable(props: {
       }
     >
       {(onReturn) => (
-        <Failure
+        <ContentUnavailable
+          cause="missing"
           scope="section"
           title={t`This pack has not reached this device`}
-          body={t`Return to puzzles, reconnect and open it again. Your progress stays saved.`}
-          next={{
-            label: t`Return to puzzles`,
-            onClick: () => onReturn()(),
-          }}
-          dataSet={{ testid: 'content-pack-unavailable' }}
+          onReturnToLibrary={onReturn()}
+          testId="content-pack-unavailable"
         />
       )}
     </Show>

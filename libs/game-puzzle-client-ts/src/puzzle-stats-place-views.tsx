@@ -17,8 +17,9 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { PuzzleGameLog } from './puzzle-game-log';
+import { PuzzleLogOutcome } from './puzzle-log-outcome';
 import { PuzzleRatingCard } from './puzzle-rating-card';
 import { PuzzleRatingHistory } from './puzzle-rating-history';
 import { PuzzleStatsCards } from './puzzle-stats-cards';
@@ -29,26 +30,6 @@ function titleOf(
   title: () => JSX.Element
 ): JSX.Element | undefined {
   return props.titled === false ? undefined : title();
-}
-
-function LatestPuzzle(props: { entry: PuzzleGameLogEntry }): JSX.Element {
-  return (
-    <Phrase
-      purpose="citation"
-      testId="chess-stats-latest"
-      dataSet={{ puzzle: props.entry.puzzleId }}
-    >
-      <Switch fallback={<Trans>Abandoned</Trans>}>
-        <Match when={props.entry.outcome === 'solved'}>
-          <Trans>Solved</Trans>
-        </Match>
-        <Match when={props.entry.outcome === 'failed'}>
-          <Trans>Failed</Trans>
-        </Match>
-      </Switch>{' '}
-      {props.entry.puzzleRating}
-    </Phrase>
-  );
 }
 
 function filteredPuzzles(
@@ -176,7 +157,7 @@ function StatsRows(props: StatsRowsProps): JSX.Element {
         behavior="open"
         identity={<Subject subject="history" />}
         title={<Trans>Game log</Trans>}
-        value={
+        description={
           <Show
             when={props.stats.gameLog[0]}
             keyed
@@ -186,7 +167,9 @@ function StatsRows(props: StatsRowsProps): JSX.Element {
               </Phrase>
             }
           >
-            {(latest) => <LatestPuzzle entry={latest} />}
+            {(latest) => (
+              <PuzzleLogOutcome entry={latest} testId="chess-stats-latest" />
+            )}
           </Show>
         }
         run={() => props.stats.onOpen({ screen: 'log' })}

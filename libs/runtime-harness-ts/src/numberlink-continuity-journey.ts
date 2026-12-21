@@ -66,7 +66,7 @@ async function finishAndContinue(
   await contentTap(device, 'content-return-pack');
   await device.ui
     .get('content-pack-progress')
-    .expect.text('1 of 2 puzzles completed', device);
+    .expect.text('1 of 2 solved', device);
   await device.ui
     .get('content-pack-next')
     .expect.text(

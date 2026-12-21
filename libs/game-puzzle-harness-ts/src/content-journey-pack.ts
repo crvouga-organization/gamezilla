@@ -66,8 +66,5 @@ export async function observeJourneyPack(
   }
   await device.ui
     .get('content-pack-progress')
-    .expect.text(
-      `${completed} of ${pack.items.length} puzzles completed`,
-      device
-    );
+    .expect.text(`${completed} of ${pack.items.length} solved`, device);
 }

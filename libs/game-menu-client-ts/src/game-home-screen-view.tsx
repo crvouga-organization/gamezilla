@@ -22,7 +22,6 @@ export const HOW_TO_PLAY_CHOICE = 'how-to-play';
 export type GameMenuChoiceView = {
   readonly screen: string;
   readonly title: JSX.Element;
-  readonly caption: JSX.Element;
   readonly status?: JSX.Element | undefined;
 };
 
@@ -76,7 +75,6 @@ function menuChoice(
   return {
     key: choice.screen,
     title: choice.title,
-    caption: choice.caption,
     status: choice.status,
     destination: destination[choice.screen] ?? 'play',
     dataSet: { testid: Handles.gameChoice(choice.screen) },
@@ -110,7 +108,6 @@ function ownChoices(
         {
           screen: 'study',
           title: <Trans>Practice and analysis</Trans>,
-          caption: undefined,
         },
         () => game.onOpen({ screen: 'study' })
       )
@@ -121,7 +118,6 @@ function ownChoices(
         {
           screen: HOW_TO_PLAY_CHOICE,
           title: <Trans>How to play</Trans>,
-          caption: undefined,
           status: lessonStanding,
         },
         () => game.onOpen({ screen: 'how-to-play' })

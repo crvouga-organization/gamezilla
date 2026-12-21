@@ -110,7 +110,7 @@ test('summary: the rating, played, solved and accuracy together, and the rows on
     '2 rated'
   );
   const latest = screen.getByTestId('chess-stats-latest');
-  expect(latest.textContent).toBe('Failed 1474');
+  expect(latest.textContent).toBe('Failed · Puzzle\u00a0rating\u00a01474');
   expect(latest.getAttribute('data-puzzle')).toBe('chess:b');
   expect(shown('chess-stats-rating-history-0')).toBe(false);
   expect(shown('chess-game-log-row-chess:a')).toBe(false);
@@ -184,7 +184,7 @@ test('log: every puzzle played, and a row asks for its review', () => {
   );
   expect(
     screen.getByTestId('chess-game-log-row-chess:a-title').textContent
-  ).toBe('Solved 1437');
+  ).toBe('Solved · Puzzle\u00a0rating\u00a01437');
   expect(
     screen.getByTestId('chess-game-log-row-chess:b-change').textContent
   ).toBe('-12');

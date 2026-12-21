@@ -275,3 +275,17 @@ export const PackWaitingOnSeveral: Story = {
       },
     }),
 };
+
+/** A pack with no puzzle in it: adding one is the next step, not validating. */
+export const EmptyPack: Story = {
+  args: AUTHOR_STORY_PACK,
+  render: (args) =>
+    renderAuthorStory(args, { publication: { packGap: 'empty' } }),
+};
+
+/** A pack that does not open: an earlier copy is the way back to building. */
+export const UnreadablePack: Story = {
+  args: AUTHOR_STORY_PACK,
+  render: (args) =>
+    renderAuthorStory(args, { publication: { packGap: 'unreadable' } }),
+};

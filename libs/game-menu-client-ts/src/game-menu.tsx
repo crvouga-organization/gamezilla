@@ -104,12 +104,10 @@ function useGameChoiceModel(props: {
   const choices = createMemo(() =>
     gameChoices(props.game, props.offers).map((choice) => {
       const Title = choice.title;
-      const Caption = choice.caption;
       const Status = choice.status;
       return {
         screen: choice.screen,
         title: <Title />,
-        caption: <Caption />,
         status: Status === undefined ? undefined : <Status />,
       };
     })

@@ -189,7 +189,7 @@ export const PackWithFigures: Story = {
     ).toHaveTextContent('4 of 12');
     await expect(
       await canvas.findByTestId('puzzle-attempt-status-figures')
-    ).toHaveTextContent('Moves 12 · Pushes 3');
+    ).toHaveTextContent('12 moves, 3 pushes');
   },
 };
 
