@@ -28,6 +28,7 @@ import { frameActionItems, useDeviceBoardProps } from './game-frame-play';
 import { frameArgs, PEOPLE, record } from './game-frame-story.example';
 import type {
   FrameClock,
+  FrameCompanion,
   FrameConnection,
   FramePhase,
   FramePlay,
@@ -68,6 +69,8 @@ export const BOARD_CONTROLS_EXCLUDE = [
 
 export type GameTableStory = {
   readonly title?: string;
+  readonly mode?: 'vs-human' | 'vs-bot' | undefined;
+  readonly companion?: FrameCompanion | undefined;
   readonly error?: string;
   readonly viewer?: GameSide | null;
   readonly turn?: GameSide | null;
@@ -362,6 +365,9 @@ function tableDetails(props: TableProps) {
     get connection() {
       return props.table.connection ?? 'online';
     },
+    get companion() {
+      return props.table.companion;
+    },
   };
 }
 function GameFrameTable(props: TableProps): JSX.Element {
@@ -375,6 +381,7 @@ function GameFrameTable(props: TableProps): JSX.Element {
   return (
     <FrameStory
       session={frameArgs()}
+      mode={props.table.mode}
       stage={tableDetails(props)}
       changes={{
         get phase() {
