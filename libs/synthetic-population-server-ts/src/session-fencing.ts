@@ -1,3 +1,4 @@
+import { sessionAccountId } from '@libs/auth-shared-ts/auth-context';
 import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
 import type {
   RoomGrantsCtx,
@@ -45,9 +46,10 @@ export async function authorizeSyntheticPopulationSession(
 export async function authorizeSyntheticPopulationMutation(
   ctx: MutationAuthorizeCtx
 ): Promise<void> {
-  if (ctx.env.accountId === null || ctx.env.synthetic === false) return;
+  const accountId = sessionAccountId(ctx.env);
+  if (accountId === null || ctx.env.synthetic === false) return;
   const rows = await ctx.tx.query(
-    sql<OwnershipRow>`UPDATE population_users SET updated_at = updated_at WHERE account_id = ${ctx.env.accountId} AND deleted_at IS NULL RETURNING id, device_id, worker_id, lease_until`
+    sql<OwnershipRow>`UPDATE population_users SET updated_at = updated_at WHERE account_id = ${accountId} AND deleted_at IS NULL RETURNING id, device_id, worker_id, lease_until`
   );
   const row = rows[0] ?? null;
   if (

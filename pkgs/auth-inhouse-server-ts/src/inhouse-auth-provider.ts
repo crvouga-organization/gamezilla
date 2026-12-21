@@ -8,7 +8,10 @@ import type {
 import { OAUTH_PROVIDER_IDS } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { Hono } from 'hono';
 import { createAuthApp } from './create-auth-app';
-import { createAuthServerAdapter } from './create-auth-server-adapter';
+import {
+  createAuthServerAdapter,
+  type LinkedSessionPrefetchHook,
+} from './create-auth-server-adapter';
 import type { EmailLinkDelivery } from './email-link-delivery';
 import type { InhouseAuthConfig } from './inhouse-auth-config';
 import { readInhouseAuthConfig } from './inhouse-auth-config';
@@ -23,6 +26,7 @@ export type InhouseAuthProviderOptions = {
     env: AuthProviderEnv
   ) => EmailLinkDelivery | Promise<EmailLinkDelivery>;
   readonly linkAppAccount?: boolean;
+  readonly onLinkedSessionPrefetch?: LinkedSessionPrefetchHook;
 };
 
 function authAppFor(
@@ -93,6 +97,9 @@ async function createInhouseAuthProvider(
         ? {}
         : { syntheticMonitor: config.syntheticMonitor }),
       ...(options.linkAppAccount === true ? { linkAppAccount: true } : {}),
+      ...(options.onLinkedSessionPrefetch === undefined
+        ? {}
+        : { onLinkedSessionPrefetch: options.onLinkedSessionPrefetch }),
     }),
     signInMethods: signInMethodsFor(config, emailLinks),
     handler: {
