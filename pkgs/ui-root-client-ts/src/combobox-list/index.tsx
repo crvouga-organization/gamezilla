@@ -15,7 +15,8 @@ import { CheckIcon } from '../icons';
 import { VirtualList } from '../virtual-list/index';
 
 export const COMBOBOX_OPTION_MIN_HEIGHT = 44;
-export const COMBOBOX_OPTION_ESTIMATE = 50;
+export const COMBOBOX_OPTION_ESTIMATE = 52;
+const COMBOBOX_OPTION_GAP = 4;
 
 export function comboboxOptionId(listboxId: string, index: number): string {
   return `${listboxId}-opt-${index}`;
@@ -26,6 +27,7 @@ export type ComboboxListProps<T extends ComboboxValue> = {
   value: T | null;
   values: ReadonlySet<T> | undefined;
   highlightedIndex: number;
+  onHighlight?: ((index: number) => void) | undefined;
   listboxId: string;
   multiple: boolean;
   label: string | undefined;
@@ -40,11 +42,12 @@ function DefaultOptionRow<T extends ComboboxValue>(props: {
   highlighted: boolean;
   id: string;
   onPick: () => void;
+  onHover: () => void;
 }): JSX.Element {
   return (
     <SdkButton
       class={[
-        'clickable clickableTint w-full flex-row items-center gap-3 py-3 px-4 text-left',
+        'clickable clickableTint w-full flex-row items-center gap-3 p-3 rounded-control text-left',
         { 'bg-tint-subtle': props.highlighted },
       ]}
       {...dataAttrs({ component: 'ComboboxOption', ...props.option.dataSet })}
@@ -54,6 +57,7 @@ function DefaultOptionRow<T extends ComboboxValue>(props: {
       role="option"
       aria-selected={ariaBoolean(props.selected)}
       onClick={() => props.onPick()}
+      onMouseEnter={() => props.onHover()}
     >
       <Show when={props.option.preview}>
         {(preview) => <div class="box shrink-0">{preview()}</div>}
@@ -84,6 +88,7 @@ function ComboboxRow<T extends ComboboxValue>(props: {
   list: ComboboxListProps<T>;
   option: ComboboxOption<T>;
   index: number;
+  onHover: (index: number) => void;
 }): JSX.Element {
   const selected = (): boolean =>
     isValueSelected(props.list.value, props.list.values, props.option.value);
@@ -91,6 +96,7 @@ function ComboboxRow<T extends ComboboxValue>(props: {
     props.list.highlightedIndex === props.index;
   const id = (): string => comboboxOptionId(props.list.listboxId, props.index);
   const onPick = (): void => props.list.onPick(props.option.value);
+  const onHover = (): void => props.onHover(props.index);
   return (
     <Show
       when={props.list.renderOption}
@@ -101,12 +107,16 @@ function ComboboxRow<T extends ComboboxValue>(props: {
           selected={selected()}
           highlighted={highlighted()}
           onPick={onPick}
+          onHover={onHover}
         />
       }
     >
       {(render) => (
         <div
-          class={['box', { 'bg-tint-subtle': highlighted() }]}
+          class={[
+            'box rounded-control overflow-hidden',
+            { 'bg-tint-subtle': highlighted() },
+          ]}
           {...dataAttrs({
             component: 'ComboboxOption',
             ...props.option.dataSet,
@@ -114,6 +124,8 @@ function ComboboxRow<T extends ComboboxValue>(props: {
           id={id()}
           role="option"
           aria-selected={ariaBoolean(selected())}
+          tabindex={-1}
+          onMouseEnter={onHover}
         >
           {render()(props.option, selected(), onPick)}
         </div>
@@ -125,12 +137,18 @@ function ComboboxRow<T extends ComboboxValue>(props: {
 /**
  * Option list for {@link Combobox}: a windowed {@link VirtualList} exposed as
  * `role="listbox"` whose rows are `role="option"` buttons with
- * `aria-selected`. The highlighted row (keyboard) is tinted and kept in view.
+ * `aria-selected`. The highlighted row (keyboard or pointer) is tinted and
+ * kept in view.
  */
 export function ComboboxList<T extends ComboboxValue>(
   props: ComboboxListProps<T>
 ): JSX.Element {
   let scroller: HTMLDivElement | undefined;
+  let hoveredIndex: number | null = null;
+  const onHover = (index: number): void => {
+    hoveredIndex = index;
+    props.onHighlight?.(index);
+  };
   createEffect(
     () => {
       const index = props.highlightedIndex;
@@ -142,12 +160,17 @@ export function ComboboxList<T extends ComboboxValue>(
     },
     (highlight) => {
       if (highlight.empty) return;
+      if (hoveredIndex === highlight.index) {
+        hoveredIndex = null;
+        return;
+      }
+      hoveredIndex = null;
       scrollHighlightedIntoView(scroller, highlight.rowId, highlight.index);
     },
     { defer: true }
   );
   const renderRow = (option: ComboboxOption<T>, index: number): JSX.Element => (
-    <ComboboxRow list={props} option={option} index={index} />
+    <ComboboxRow list={props} option={option} index={index} onHover={onHover} />
   );
   return (
     <VirtualList
@@ -162,9 +185,9 @@ export function ComboboxList<T extends ComboboxValue>(
       keyExtractor={(option) => String(option.value)}
       renderItem={renderRow}
       estimateSize={COMBOBOX_OPTION_ESTIMATE}
+      gap={COMBOBOX_OPTION_GAP}
       fixedViewport={props.viewport}
       grow
-      maxHeight="md"
       dataSet={{ component: 'ComboboxList' }}
     />
   );

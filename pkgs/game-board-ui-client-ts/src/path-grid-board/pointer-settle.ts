@@ -1,7 +1,7 @@
 export type GridPoint = { readonly x: number; readonly y: number };
 export type GridBounds = { readonly columns: number; readonly rows: number };
 
-export const SETTLE_MARGIN = 0.2;
+const SETTLE_MARGIN = 0.2;
 const MAX_SETTLE_PX = 3;
 export const EDGE = 1e-6;
 
@@ -39,7 +39,7 @@ export function pathGridSettle(
   };
 }
 
-export function rawGridPoint(
+function rawGridPoint(
   event: PointerEvent,
   box: DOMRect | undefined,
   grid: GridBounds
