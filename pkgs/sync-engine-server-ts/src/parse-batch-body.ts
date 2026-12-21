@@ -177,28 +177,39 @@ async function readBoundedText(
   return new TextDecoder().decode(combined);
 }
 
-export async function queryBatchSize(
-  request: Request
-): Promise<number | undefined> {
+export type QueryBatchSummary = {
+  readonly size: number;
+  readonly names: readonly string[];
+};
+
+async function readQueryBatchJson(request: Request): Promise<unknown> {
   const contentLength = request.headers.get('content-length');
   if (contentLength !== null) {
     const declared = Number(contentLength);
-    if (!(declared > 0 && declared <= MAX_QUERY_BODY_BYTES)) return undefined;
-    const body: unknown = await request
+    if (!(declared > 0 && declared <= MAX_QUERY_BODY_BYTES)) return null;
+    return request
       .clone()
       .json()
       .catch(() => null);
-    return parseQueryBatchBody(body)?.queries.length;
   }
   const text = await readBoundedText(request.clone(), MAX_QUERY_BODY_BYTES);
-  if (text === null) return undefined;
-  let body: unknown;
+  if (text === null) return null;
   try {
-    body = JSON.parse(text);
+    return JSON.parse(text);
   } catch {
-    return undefined;
+    return null;
   }
-  return parseQueryBatchBody(body)?.queries.length;
+}
+
+export async function queryBatchSummary(
+  request: Request
+): Promise<QueryBatchSummary | undefined> {
+  const parsed = parseQueryBatchBody(await readQueryBatchJson(request));
+  if (parsed === null) return undefined;
+  return {
+    size: parsed.queries.length,
+    names: parsed.queries.map((item) => item.name),
+  };
 }
 
 function optionalToken(value: unknown): Optional<string> {

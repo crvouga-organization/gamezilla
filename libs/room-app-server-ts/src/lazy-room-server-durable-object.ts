@@ -11,6 +11,60 @@ export type {
   DurableObjectInstanceState,
 };
 
+const ROOM_MODULE_NAME_RE = /^[a-z]+(?:-[a-z]+)*$/;
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isValidDisconnectIdentity(value: unknown): boolean {
+  return (
+    value === null || (typeof value === 'string' && value.trim().length > 0)
+  );
+}
+
+function emptyServiceModuleName(request: Request): string | null {
+  if (request.method !== 'POST') return null;
+  const url = new URL(request.url);
+  if (url.pathname !== '/room-service') return null;
+  const moduleName = url.searchParams.get('module')?.trim() ?? '';
+  const topic = url.searchParams.get('topic') ?? '';
+  return ROOM_MODULE_NAME_RE.test(moduleName) && topic.length > 0
+    ? moduleName
+    : null;
+}
+
+function emptyServiceAnswer(body: unknown): Response | null {
+  if (!isPlainRecord(body)) return null;
+  if (body['operation'] === 'authority') {
+    return Response.json({ authority: false });
+  }
+  if (
+    body['operation'] === 'disconnect' &&
+    isValidDisconnectIdentity(body['identity'])
+  ) {
+    return new Response(null, { status: 204 });
+  }
+  return null;
+}
+
+async function coldEmptyServiceResponse(
+  ctx: DurableObjectInstanceState,
+  request: Request
+): Promise<Response | null> {
+  const moduleName = emptyServiceModuleName(request);
+  if (moduleName === null || ctx.getWebSockets(moduleName).length > 0) {
+    return null;
+  }
+  const body: unknown = await request
+    .clone()
+    .json()
+    .catch(() => null);
+  const answer = emptyServiceAnswer(body);
+  if (answer !== null) await request.body?.cancel().catch(() => undefined);
+  return answer;
+}
+
 export function createLazyRoomServerDurableObject<Env>(
   load: () => Promise<DurableObjectClass<Env>>
 ): DurableObjectClass<Env> {
@@ -44,6 +98,10 @@ export function createLazyRoomServerDurableObject<Env>(
     }
 
     async fetch(request: Request): Promise<Response> {
+      if (this.innerPromise === undefined) {
+        const fast = await coldEmptyServiceResponse(this.ctx, request);
+        if (fast !== null) return fast;
+      }
       return (await this.getInner()).fetch(request);
     }
 

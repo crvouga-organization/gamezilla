@@ -413,6 +413,18 @@ function buildScheduledMetrics(
   };
 }
 
+export function observeRoomAuthority<T>(work: () => Promise<T>): Promise<T> {
+  return withSpan(
+    'room.service.authority',
+    work,
+    {
+      [ATTR.CODE_FILE_PATH]: 'apps/product-api-ts/src/boot-dependencies.ts',
+      [ATTR.CODE_FUNCTION_NAME]: 'hasAuthority',
+    },
+    { kind: SpanKind.CLIENT }
+  );
+}
+
 export function traceBugReportRequest(
   request: Request,
   run: () => Promise<Response>

@@ -1,5 +1,9 @@
 import { drainOutboxOnCron } from '@libs/app-root-server-ts/outbox-cron';
-import { createBootStore, openSqlClientForBoot } from './boot-dependencies';
+import {
+  createBootStore,
+  createWorkerRoomService,
+  openSqlClientForBoot,
+} from './boot-dependencies';
 import { mountProductApp } from './product-server-mount';
 import { recordTopLevelServerCrash } from './top-level-crash-metrics';
 import { toHonoExecutionContext } from './worker-execution-context';
@@ -16,6 +20,7 @@ import {
 import {
   businessEventDeliveryOptions,
   ensureWorkerTelemetry,
+  observeRoomAuthority,
   recordScheduledHeartbeat,
   telemetryEndpointOptions,
   type WorkerTelemetryRuntime,
@@ -53,7 +58,6 @@ import type {
 import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
-import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
 import { APP_AUTH_PROVIDER } from '@libs/runtime-server-ts/app-auth-provider';
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
 import { ThrowingCrashHandler } from '@pkgs/assert-root-shared-ts/crash-handler-throwing';
@@ -257,7 +261,12 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     serverUrl,
     databaseUrlOverride,
   });
-  const rooms = createRoomService(env.ROOM);
+  const rooms = createWorkerRoomService({
+    namespace: env.ROOM,
+    now: wallClock.now,
+    timers: wallTimers,
+    observeAuthority: observeRoomAuthority,
+  });
   const hosts = createServerHosts();
   const mounted = mountProductApp({
     serverEnv,

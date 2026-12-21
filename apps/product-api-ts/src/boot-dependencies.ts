@@ -4,8 +4,12 @@ import { postgresConnectionString } from '@libs/app-root-shared-ts/env';
 import { ApiSecretName } from '@libs/app-root-shared-ts/secret-names';
 import type { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
 import type { appPostgresDbScope } from '@libs/db-shared-ts/scope';
+import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
+import type { Timers } from '@pkgs/clock-shared-ts/types';
 
 const REQUEST_DATABASE_CONNECTIONS = 5;
+const ROOM_AUTHORITY_TIMEOUT_MS = 200;
+const ROOM_AUTHORITY_CACHE_TTL_MS = 2_500;
 
 type BootState<TBooted> =
   | { readonly kind: 'pending' }
@@ -70,4 +74,21 @@ export async function openSqlClientForBoot(args: {
     }
   );
   return opened.sqlClient;
+}
+
+export function createWorkerRoomService(args: {
+  readonly namespace: ApiWorkerEnv['ROOM'];
+  readonly now: () => number;
+  readonly timers: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
+  readonly observeAuthority?: (
+    work: () => Promise<boolean>
+  ) => Promise<boolean>;
+}): ReturnType<typeof createRoomService> {
+  return createRoomService(args.namespace, {
+    authorityTimeoutMs: ROOM_AUTHORITY_TIMEOUT_MS,
+    authorityCacheTtlMs: ROOM_AUTHORITY_CACHE_TTL_MS,
+    now: args.now,
+    timers: args.timers,
+    observeAuthority: args.observeAuthority,
+  });
 }
