@@ -66,7 +66,7 @@ export const LastResortOpen: Story = {
     const reset = await canvas.findByRole('button', {
       name: 'Reset data on this device',
     });
-    await expect(reset).toBeVisible();
+    await waitFor(() => expect(reset).toBeVisible());
   },
 };
 
