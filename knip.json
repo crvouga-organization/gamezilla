@@ -8,18 +8,38 @@
     "apps/harness-ts": {
       "entry": ["tests/walkthroughs/*-smoke.ts"]
     },
+    "apps/product-api-ts": {
+      "entry": ["tests/cold-pubsub-game-plugins.fixture.ts"]
+    },
     "apps/product-ts": {
       "entry": [
         "scripts/check-local-play.ts",
-        "scripts/isolated-browser-stack.ts"
+        "scripts/isolated-browser-stack.ts",
+        "tests/steps/index.ts",
+        "tests/steps/release-index.ts"
       ]
     },
     "apps/review-harness-ts": {
       "vite": false,
       "entry": ["src/main.tsx", "vite.config.mts", "types/*.d.ts"]
     },
+    "libs/game-puzzle-shared-ts": {
+      "entry": ["tests/native-rating-drill.ts"]
+    },
+    "libs/harness-ts": {
+      "entry": [
+        "scripts/critical-preload.ts",
+        "scripts/factory-coverage-inventory.ts"
+      ]
+    },
     "libs/observatory-harness-ts": {
       "entry": ["tests/steps/*.steps.ts"]
+    },
+    "libs/runtime-server-ts": {
+      "entry": ["tests/native-index-deadline.ts"]
+    },
+    "pkgs/db-schema-postgres-server-ts": {
+      "entry": ["tests/native-postgres-drill.ts"]
     },
     "pkgs/ui-root-harness-ts": {
       "playwright": false,

@@ -1,5 +1,5 @@
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
-export const EM_DASH = '\u2014';
+const EM_DASH = '\u2014';
 
 export function parseTrimmedStringAttr(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;

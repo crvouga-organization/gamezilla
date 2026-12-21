@@ -37,7 +37,7 @@ export type DataTableFailure = {
   readonly asOf?: string | undefined;
 };
 
-export type DataTableEmptyAction = {
+type DataTableEmptyAction = {
   readonly label: string;
   readonly onPress: () => void;
 };

@@ -113,7 +113,7 @@ function PuzzleMoveNav(props: {
 }
 
 /** Provide navigation through the decisions in a puzzle attempt. */
-export function ReviewDecisions(props: {
+function ReviewDecisions(props: {
   nav: PuzzleMoveNavProps;
 }): JSX.Element {
   const actions = useReviewActions(() => props.nav);

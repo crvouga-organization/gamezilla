@@ -20,9 +20,6 @@ export type Query = DataTableSearch;
 export type Scope<K extends string> = DataTableFilter<K>;
 export type Pages = DataTablePaging;
 
-import type { Fact } from './summary';
-
-export type { Fact };
 export type NoResults = DataTableEmpty;
 export type BatchTask = {
   readonly task: 'pause' | 'resume';
