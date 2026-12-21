@@ -5,6 +5,7 @@ import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { assertUuid } from '@pkgs/uuid-shared-ts/uuid';
+import { bearerAccountCache } from './account-privacy';
 import { AnonUserService } from './anon-user-service';
 import type { AppAuthContext } from './auth-context';
 import { buildAppAuthContext } from './auth-context';
@@ -12,54 +13,27 @@ import { assertDeviceId } from './device-id';
 import { EnsureInternalAccountUseCase } from './ensure-internal-account-use-case';
 import { sessionTelemetryPopulation } from './session-telemetry-population';
 
-const ACCOUNT_CACHE_TTL_MS = 60_000;
-const ACCOUNT_CACHE_MAX = 128;
-type AccountCacheEntry = { readonly accountId: string; readonly exp: number };
-type AccountCache = Map<string, AccountCacheEntry>;
-const accountIdCaches = new WeakMap<SqlClient, AccountCache>();
-
-function cacheFor(db: SqlClient): AccountCache {
-  let cache = accountIdCaches.get(db);
-  if (cache === undefined) {
-    cache = new Map();
-    accountIdCaches.set(db, cache);
-  }
-  return cache;
+export function clearBearerAccountCache(): void {
+  bearerAccountCache.clear();
 }
 
-function accountCacheKey(deviceId: string, externalUserId: string): string {
-  return `${deviceId}\0${externalUserId}`;
-}
-
-function readCachedAccountId(
-  cache: AccountCache,
-  key: string,
-  now: () => number
-): string | null {
-  const hit = cache.get(key);
-  if (hit === undefined) return null;
-  if (hit.exp <= now()) {
-    cache.delete(key);
-    return null;
-  }
-  return hit.accountId;
-}
-
-function writeCachedAccountId(
-  cache: AccountCache,
-  key: string,
+export function invalidateBearerAccountCache(
   accountId: string,
-  now: () => number
+  db?: SqlClient
 ): void {
-  if (cache.size >= ACCOUNT_CACHE_MAX) {
-    const oldest = cache.keys().next().value;
-    if (oldest !== undefined) cache.delete(oldest);
-  }
-  cache.set(key, {
-    accountId,
-    exp: now() + ACCOUNT_CACHE_TTL_MS,
-  });
+  bearerAccountCache.invalidateAccount(accountId, db);
 }
+
+export function invalidateBearerExternalUserCache(
+  externalUserId: string,
+  db?: SqlClient
+): void {
+  bearerAccountCache.invalidateExternalUser(externalUserId, db);
+}
+
+export type BearerResolveOptions = {
+  readonly bypassCache?: boolean;
+};
 
 type ExistingAccountRow = {
   readonly user_id: string;
@@ -137,7 +111,7 @@ export class BearerAuthResolver {
     reportsPopulation: boolean
   ): Promise<
     | { readonly kind: 'missing' }
-    | { readonly kind: 'deleted' }
+    | { readonly kind: 'deleted'; readonly accountId: string | null }
     | {
         readonly kind: 'live';
         readonly accountId: string;
@@ -148,7 +122,10 @@ export class BearerAuthResolver {
     const row = rows[0];
     if (row === undefined) return { kind: 'missing' };
     if (row.user_deleted_at !== null || row.user_id.length === 0) {
-      return { kind: 'deleted' };
+      return {
+        kind: 'deleted',
+        accountId: row.user_id.length > 0 ? row.user_id : null,
+      };
     }
     return {
       kind: 'live',
@@ -168,34 +145,72 @@ export class BearerAuthResolver {
 
   private async cachedAccount(
     session: VerifiedSession,
-    deviceId: string,
     reportsPopulation: boolean
-  ): Promise<ResolvedAccount | null | undefined> {
-    const cached = readCachedAccountId(
-      cacheFor(this.sql),
-      accountCacheKey(deviceId, session.externalUserId),
+  ): Promise<ResolvedAccount | undefined> {
+    const binding = bearerAccountCache.bindingFor(
+      this.sql,
+      this.authServer.provider,
+      session.externalUserId,
+      session.email
+    );
+    const cached = bearerAccountCache.read(
+      binding.cache,
+      binding.key,
       this.time.clock.now
     );
     if (cached === null) return undefined;
-    const [live, synthetic] = await Promise.all([
-      this.isLiveUser(cached),
-      reportsPopulation
-        ? sessionTelemetryPopulation(this.sql, session)
-        : session.synthetic,
-    ]);
-    return live ? { accountId: cached, synthetic } : null;
+    if (
+      !reportsPopulation ||
+      session.synthetic === true ||
+      session.email === null
+    ) {
+      return { accountId: cached.accountId, synthetic: session.synthetic };
+    }
+    if (cached.populationAddress !== undefined) {
+      return {
+        accountId: cached.accountId,
+        synthetic: cached.populationAddress ? true : session.synthetic,
+      };
+    }
+    const synthetic = await sessionTelemetryPopulation(this.sql, session);
+    const populationAddress = synthetic === true;
+    bearerAccountCache.write(
+      binding.cache,
+      binding.key,
+      {
+        accountId: cached.accountId,
+        externalUserId: session.externalUserId,
+        populationAddress,
+        readSeq: cached.seq,
+      },
+      this.time.clock.now
+    );
+    return { accountId: cached.accountId, synthetic };
   }
 
-  private remember(
-    session: VerifiedSession,
-    deviceId: string,
-    accountId: string,
-    synthetic: boolean | undefined
-  ): ResolvedAccount {
-    writeCachedAccountId(
-      cacheFor(this.sql),
-      accountCacheKey(deviceId, session.externalUserId),
-      accountId,
+  private remember(args: {
+    readonly session: VerifiedSession;
+    readonly accountId: string;
+    readonly synthetic: boolean | undefined;
+    readonly populationAddress: boolean | undefined;
+    readonly readSeq: number;
+  }): ResolvedAccount {
+    const { session, accountId, synthetic, populationAddress, readSeq } = args;
+    const binding = bearerAccountCache.bindingFor(
+      this.sql,
+      this.authServer.provider,
+      session.externalUserId,
+      session.email
+    );
+    bearerAccountCache.write(
+      binding.cache,
+      binding.key,
+      {
+        accountId,
+        externalUserId: session.externalUserId,
+        populationAddress,
+        readSeq,
+      },
       this.time.clock.now
     );
     return { accountId, synthetic };
@@ -205,6 +220,7 @@ export class BearerAuthResolver {
     session: VerifiedSession,
     deviceId: string
   ): Promise<ResolvedAccount | null> {
+    const readSeq = bearerAccountCache.currentSeq();
     const [upgradeUserId, synthetic] = await Promise.all([
       new AnonUserService(this.sql, this.time).findUserIdByDeviceId(deviceId),
       sessionTelemetryPopulation(this.sql, session),
@@ -219,45 +235,78 @@ export class BearerAuthResolver {
       upgradeUserId,
     });
     if (accountId === null || !(await this.isLiveUser(accountId))) return null;
-    return this.remember(session, deviceId, accountId, synthetic);
+    return this.remember({
+      session,
+      accountId,
+      synthetic,
+      populationAddress:
+        session.synthetic === true || session.email === null
+          ? undefined
+          : synthetic === true,
+      readSeq,
+    });
+  }
+
+  private async resolveExistingAccount(
+    session: VerifiedSession,
+    reportsPopulation: boolean,
+    bypassCache: boolean
+  ): Promise<ResolvedAccount | null | undefined> {
+    if (!bypassCache) {
+      const cached = await this.cachedAccount(session, reportsPopulation);
+      if (cached !== undefined) return cached;
+    }
+    const readSeq = bearerAccountCache.currentSeq();
+    const existing = await this.lookupExistingAccount(
+      session,
+      reportsPopulation
+    );
+    if (existing.kind === 'deleted') {
+      if (existing.accountId !== null) {
+        invalidateBearerAccountCache(existing.accountId, this.sql);
+      } else {
+        invalidateBearerExternalUserCache(session.externalUserId, this.sql);
+      }
+      return null;
+    }
+    if (existing.kind === 'missing') return undefined;
+    const checksPopulation =
+      reportsPopulation && session.synthetic !== true && session.email !== null;
+    return this.remember({
+      session,
+      accountId: existing.accountId,
+      synthetic: existing.populationAddress ? true : session.synthetic,
+      populationAddress: checksPopulation
+        ? existing.populationAddress
+        : undefined,
+      readSeq,
+    });
   }
 
   private async resolveOrProvision(
     session: VerifiedSession,
     deviceId: string,
-    reportsPopulation: boolean
+    reportsPopulation: boolean,
+    options?: BearerResolveOptions
   ): Promise<ResolvedAccount | null> {
     const joined = joinedAccount(session, reportsPopulation);
     if (joined !== undefined) return joined;
 
     if (session.linkedAccount === undefined) {
-      const cached = await this.cachedAccount(
+      const existing = await this.resolveExistingAccount(
         session,
-        deviceId,
-        reportsPopulation
+        reportsPopulation,
+        options?.bypassCache === true
       );
-      if (cached !== undefined) return cached;
-    }
-
-    const existing =
-      session.linkedAccount === undefined
-        ? await this.lookupExistingAccount(session, reportsPopulation)
-        : { kind: 'missing' as const };
-    if (existing.kind === 'deleted') return null;
-    if (existing.kind === 'live') {
-      return this.remember(
-        session,
-        deviceId,
-        existing.accountId,
-        existing.populationAddress ? true : session.synthetic
-      );
+      if (existing !== undefined) return existing;
     }
     return this.provisionAccount(session, deviceId);
   }
 
   async resolveAccountId(
     bearerToken: string,
-    deviceId: string
+    deviceId: string,
+    options?: BearerResolveOptions
   ): Promise<string | null> {
     assertUuid(deviceId, 'deviceId must be a valid UUID');
     const trimmed = bearerToken.trim();
@@ -266,24 +315,26 @@ export class BearerAuthResolver {
     const session = await this.authServer.verifySessionToken(trimmed);
     if (session === null) return null;
 
-    return this.resolveSessionAccountId(session, deviceId);
+    return this.resolveSessionAccountId(session, deviceId, options);
   }
 
   async resolveSessionAccountId(
     session: VerifiedSession,
-    deviceId: string
+    deviceId: string,
+    options?: BearerResolveOptions
   ): Promise<string | null> {
     assertUuid(deviceId, 'deviceId must be a valid UUID');
     return (
-      (await this.resolveOrProvision(session, deviceId, false))?.accountId ??
-      null
+      (await this.resolveOrProvision(session, deviceId, false, options))
+        ?.accountId ?? null
     );
   }
 
   async buildAppAuthContext(
     bearerToken: string,
     deviceId: string,
-    prefetch = false
+    prefetch = false,
+    options?: BearerResolveOptions
   ): Promise<AppAuthContext | null> {
     assertUuid(deviceId, 'deviceId must be a valid UUID');
     const trimmed = bearerToken.trim();
@@ -295,7 +346,12 @@ export class BearerAuthResolver {
     );
     if (session === null) return null;
 
-    const resolved = await this.resolveOrProvision(session, deviceId, true);
+    const resolved = await this.resolveOrProvision(
+      session,
+      deviceId,
+      true,
+      options
+    );
     if (resolved === null) return null;
     const { accountId, synthetic } = resolved;
 

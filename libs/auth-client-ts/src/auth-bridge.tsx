@@ -14,7 +14,7 @@ import {
 } from '@libs/auth-shared-ts/session-snapshot';
 import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
 import type { AuthSessionState } from '@pkgs/auth-root-shared-ts/auth-session-state';
-import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
 import { useAppLifecycle } from '@pkgs/device-client-ts/solid';
 import { onAppResume } from '@pkgs/device-shared-ts/web-app-lifecycle';
 import {
@@ -43,10 +43,26 @@ import { AuthBridgeRefresh } from './auth-bridge-refresh';
 import { useAuthClientPort } from './auth-client-provider';
 import { useConfigService } from './config-service-context';
 import { SessionBearerTokenResolver } from './resolve-session-bearer-token';
-import { originRevalidate } from './session-revalidate-on-origin';
+import {
+  type AuthRevocationSubscriber,
+  useAuthRevocationChannel,
+  useRevalidateSession,
+  useRevalidateSessionWhenOriginReturns,
+} from './session-invalidation';
 import { SignOutIntentContext, signOutIntentOf } from './sign-out-intent';
 import { useDeviceId } from './use-device-id';
 import { useFreshAuthToken } from './use-fresh-auth-token';
+
+export {
+  type AuthRevocationSubscriber,
+  notifyAuthHttpStatus,
+  SESSION_REVALIDATE_MS,
+  type SessionRevalidationReason,
+  type SessionRevalidationTrigger,
+  subscribeAuthRevocationChannel,
+  triggerImmediateSessionRevalidation,
+  useAuthRevocationChannel,
+} from './session-invalidation';
 
 function normalizeExpiresAt(raw: unknown): string | null {
   if (raw instanceof Date) return raw.toISOString();
@@ -87,6 +103,9 @@ function useClearStaleAccountOnExternalUserChange(args: {
         return;
       }
       deps.lastSyncedTokenRef.current = null;
+      if (deps.lastSyncedAtRef !== undefined) {
+        deps.lastSyncedAtRef.current = null;
+      }
       void writeSecureStorageItem(deps.store, LAST_LOCAL_ACCOUNT_ID_KEY, null);
     }
   );
@@ -222,6 +241,37 @@ function useReconcileAuthSession(args: {
   );
 }
 
+export const FOREGROUND_REFRESH_THROTTLE_MS = 15 * 60 * 1000;
+
+const TOKEN_EXPIRY_BUFFER_MS = 60_000;
+
+function isTokenExpiredOrNearExpiry(
+  expiresAt: string | null,
+  nowMs: number
+): boolean {
+  if (expiresAt === null) return false;
+  const parsed = Date.parse(expiresAt);
+  if (!Number.isFinite(parsed)) return false;
+  return parsed - nowMs <= TOKEN_EXPIRY_BUFFER_MS;
+}
+
+function shouldSkipForegroundRefresh(args: {
+  readonly deps: AuthBridgeRefreshDeps;
+  readonly expiresAt: string | null;
+}): boolean {
+  if (args.deps.now === undefined) return false;
+  const nowMs = args.deps.now();
+  const lastSyncedAt = args.deps.lastSyncedAtRef?.current ?? null;
+  const recentlyRefreshed =
+    args.deps.lastSyncedTokenRef.current !== null &&
+    lastSyncedAt !== null &&
+    nowMs >= lastSyncedAt &&
+    nowMs - lastSyncedAt < FOREGROUND_REFRESH_THROTTLE_MS;
+  return (
+    recentlyRefreshed && !isTokenExpiredOrNearExpiry(args.expiresAt, nowMs)
+  );
+}
+
 function useRefreshOnAppForeground(args: {
   enabled: Accessor<boolean>;
   port: AuthClientPort;
@@ -237,13 +287,15 @@ function useRefreshOnAppForeground(args: {
       return onAppResume(lifecycle, () => {
         void (async () => {
           const deps = args.deps();
+          const expiresAt = args.expiresAt();
+          if (shouldSkipForegroundRefresh({ deps, expiresAt })) return;
           const token = await new SessionBearerTokenResolver(
             deps.timers
           ).resolve(args.port);
           if (token === null) return;
           await new AuthBridgeRefresh(deps).runRefresh({
             token,
-            expiresAt: args.expiresAt(),
+            expiresAt,
             externalUserId: args.externalUserId(),
             force: true,
           });
@@ -253,74 +305,11 @@ function useRefreshOnAppForeground(args: {
   );
 }
 
-export const SESSION_REVALIDATE_MS = 60_000;
-
-function useRevalidateSession(args: {
-  enabled: Accessor<boolean>;
-  port: AuthClientPort;
-}): void {
-  const timers = useTimers();
-  const origin = useOptionalOriginAvailability();
-  createEffect(
-    () => args.enabled(),
-    (enabled) => {
-      if (!enabled) return;
-      const boot = new AbortController();
-      if (!args.port.session.getSnapshot().isHydrated) {
-        void hydrateSessionWhenReachable(args.port, origin, boot.signal);
-      }
-      const id = timers.setInterval(() => {
-        void args.port.session.refresh();
-      }, SESSION_REVALIDATE_MS);
-      return () => {
-        boot.abort();
-        timers.clearInterval(id);
-      };
-    }
-  );
-}
-
-async function hydrateSessionWhenReachable(
-  port: AuthClientPort,
-  origin: ReturnType<typeof useOptionalOriginAvailability>,
-  signal: AbortSignal
-): Promise<void> {
-  try {
-    await origin?.waitUntilAvailable(signal);
-  } catch {
-    return;
-  }
-  if (signal.aborted || port.session.getSnapshot().isHydrated) return;
-  await port.session.refresh().catch(() => undefined);
-}
-
-function useRevalidateSessionWhenOriginReturns(args: {
-  enabled: Accessor<boolean>;
-  port: AuthClientPort;
-  origin: ReturnType<typeof useOptionalOriginAvailability>;
-}): void {
-  createEffect(
-    () => args.enabled(),
-    (enabled) => {
-      const origin = args.origin;
-      if (!enabled || origin === undefined || origin.kind !== 'health') {
-        return;
-      }
-      let sawUnavailable = false;
-      return origin.subscribe(() => {
-        const next = originRevalidate(
-          sawUnavailable,
-          origin.getSnapshot().phase
-        );
-        sawUnavailable = next.sawUnavailable;
-        if (!next.revalidate) return;
-        void args.port.session.refresh();
-      });
-    }
-  );
-}
-
 type CountUnshared = (accountId: string) => Promise<number | null>;
+
+type RevocationChannelProp =
+  | AuthRevocationSubscriber
+  | Accessor<AuthRevocationSubscriber | null | undefined>;
 
 type BridgeRefs = Pick<
   AuthBridgeRefreshDeps,
@@ -329,11 +318,14 @@ type BridgeRefs = Pick<
   | 'pendingTokenRef'
   | 'signingInTokenRef'
   | 'signOutIntentRef'
->;
+> & {
+  lastSyncedAtRef: { current: number | null };
+};
 
 function createBridgeRefs(): BridgeRefs {
   return {
     lastSyncedTokenRef: { current: null },
+    lastSyncedAtRef: { current: null },
     inFlightRef: { current: false },
     pendingTokenRef: { current: null },
     signingInTokenRef: { current: null },
@@ -354,6 +346,7 @@ function useBridgeEnvironment() {
     accountItem: createSecureStorageItem(LAST_LOCAL_ACCOUNT_ID_KEY),
     expiresItem: createSecureStorageItem(SESSION_EXPIRES_AT_KEY),
     log: useLogger('auth-bridge'),
+    clock: useClock(),
     timers: useTimers(),
     createId: useCreateId(),
   };
@@ -397,6 +390,7 @@ function createBridgeDeps(args: {
     fetchFn: env.fetchFn,
     store: env.store,
     log: env.log,
+    now: env.clock.now,
     timers: env.timers,
     createId: env.createId,
     ...refs,
@@ -412,12 +406,14 @@ function createBridgeDeps(args: {
 
 function useBridgeLifecycles(args: {
   env: BridgeEnvironment;
+  refs: BridgeRefs;
   authState: Accessor<AuthSessionState>;
   deps: Accessor<AuthBridgeRefreshDeps>;
   expiresAt: Accessor<string | null>;
   externalUserId: Accessor<string | null>;
+  revocationChannel?: Accessor<AuthRevocationSubscriber | null | undefined>;
 }): void {
-  const { env, authState, deps } = args;
+  const { env, refs, authState, deps } = args;
   useStorageFirstBoot({
     deps,
     tokenHydrated: env.tokenItem.isHydrated,
@@ -426,6 +422,11 @@ function useBridgeLifecycles(args: {
   useClearStaleAccountOnExternalUserChange({ authState, deps });
   useReconcileAuthSession({ authState, port: env.port, deps });
   const refreshEnabled = createMemo(() => env.authToken() !== null);
+  const accountId = createMemo(() => {
+    const stored = env.accountItem.value();
+    if (typeof stored === 'string' && stored.length > 0) return stored;
+    return authState().session?.accountId ?? null;
+  });
   useRefreshOnAppForeground({
     enabled: refreshEnabled,
     port: env.port,
@@ -433,12 +434,26 @@ function useBridgeLifecycles(args: {
     externalUserId: args.externalUserId,
     deps,
   });
-  useRevalidateSession({ enabled: refreshEnabled, port: env.port });
+  useRevalidateSession({
+    enabled: refreshEnabled,
+    port: env.port,
+    origin: env.originAvailability,
+    accountId,
+    onImmediateInvalidation: () => {
+      refs.lastSyncedAtRef.current = null;
+    },
+  });
   useRevalidateSessionWhenOriginReturns({
     enabled: refreshEnabled,
     port: env.port,
     origin: env.originAvailability,
   });
+  if (args.revocationChannel !== undefined) {
+    useAuthRevocationChannel({
+      pubsub: args.revocationChannel,
+      accountId: () => (refreshEnabled() ? accountId() : null),
+    });
+  }
 }
 
 /**
@@ -450,6 +465,7 @@ export function AuthBridge(
   props: ParentProps<{
     /** See {@link AuthBridgeRefreshDeps.countUnshared}. */
     readonly countUnshared?: CountUnshared;
+    readonly revocationChannel?: RevocationChannelProp | undefined;
   }>
 ): JSX.Element {
   const env = useBridgeEnvironment();
@@ -461,7 +477,19 @@ export function AuthBridge(
     expiresItem: env.expiresItem,
   });
   const deps = createBridgeDeps({ env, refs, props });
-  useBridgeLifecycles({ env, authState, deps, expiresAt, externalUserId });
+  const revocationChannel = () =>
+    typeof props.revocationChannel === 'function'
+      ? props.revocationChannel()
+      : props.revocationChannel;
+  useBridgeLifecycles({
+    env,
+    refs,
+    authState,
+    deps,
+    expiresAt,
+    externalUserId,
+    revocationChannel,
+  });
 
   return (
     <SignOutIntentContext value={signOutIntentOf(deps)}>

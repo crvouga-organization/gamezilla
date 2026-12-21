@@ -2,6 +2,11 @@ import { useLogger } from '@pkgs/logger-client-ts/solid';
 import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { JSX } from '@solidjs/web';
 import { createEffect, type ParentProps } from 'solid-js';
+import {
+  initialPushReconnectState,
+  nextPushReconnectState,
+  triggerImmediateSessionRevalidation,
+} from './session-invalidation';
 import { useFreshAuthToken } from './use-fresh-auth-token';
 
 /**
@@ -23,6 +28,19 @@ export function AuthSyncBridge(props: ParentProps): JSX.Element {
       );
     },
     { defer: true }
+  );
+  createEffect(
+    () => token() !== null,
+    (signedIn) => {
+      if (!signedIn) return;
+      let reconnect = initialPushReconnectState(engine.status.getSnapshot());
+      return engine.status.subscribe((status) => {
+        const next = nextPushReconnectState(reconnect, status);
+        reconnect = next.state;
+        if (!next.revalidate) return;
+        triggerImmediateSessionRevalidation({ reason: 'push_reconnect' });
+      });
+    }
   );
   return <>{props.children}</>;
 }

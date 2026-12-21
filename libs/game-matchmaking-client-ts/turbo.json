@@ -1,6 +1,8 @@
 {
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "src": {
       "dependsOn": [
@@ -21,6 +23,7 @@
         "@libs/sub-client-ts#src",
         "@pkgs/async-root-client-ts#src",
         "@pkgs/clock-client-ts#src",
+        "@pkgs/clock-shared-ts#src",
         "@pkgs/collab-ui-client-ts#src",
         "@pkgs/device-client-ts#src",
         "@pkgs/game-ui-client-ts#src",

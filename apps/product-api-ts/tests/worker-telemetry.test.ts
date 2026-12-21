@@ -6,7 +6,11 @@ import {
   localMetricsCollector,
   ROOM_SERVICE_NAME,
 } from '@apps/product-api-ts/telemetry-config';
-import { traceBugReportRequest } from '@apps/product-api-ts/worker-telemetry';
+import {
+  telemetryEndpointOptions,
+  traceBugReportRequest,
+  traceSampleRatioForEnv,
+} from '@apps/product-api-ts/worker-telemetry';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
 
 const METRICS_URL = 'https://metrics.example/v1/metrics';
@@ -68,4 +72,59 @@ test('traceBugReportRequest executes handler and returns response', async () => 
     async () => new Response(null, { status: 503 })
   );
   expect(err.status).toBe(503);
+});
+
+test('traceSampleRatioForEnv samples 1% in production and 100% elsewhere', () => {
+  expect(traceSampleRatioForEnv({ DEPLOYMENT_ENVIRONMENT: 'production' })).toBe(
+    0.01
+  );
+  expect(traceSampleRatioForEnv({ DEPLOYMENT_ENVIRONMENT: 'staging' })).toBe(1);
+  expect(traceSampleRatioForEnv({})).toBe(1);
+});
+
+test('ingestBrowserMetrics skips DO fetch when there are zero metric points', async () => {
+  let fetches = 0;
+  const hub = {
+    idFromName: () => ({}),
+    get: () => ({
+      fetch: async () => {
+        fetches += 1;
+        return new Response(null, { status: 204 });
+      },
+    }),
+  };
+  const { ingestBrowserMetrics } = telemetryEndpointOptions({
+    DEPLOYMENT_PROTECTION: 'production',
+    OBSERVABILITY_METRICS_URL: METRICS_URL,
+    PUBSUB_HUB: hub,
+  });
+  expect(ingestBrowserMetrics).toBeDefined();
+  const encoder = new TextEncoder();
+  const emptyPayload = encoder.encode(
+    JSON.stringify({
+      resourceMetrics: [
+        {
+          scopeMetrics: [{ metrics: [{ name: 'x', sum: { dataPoints: [] } }] }],
+        },
+      ],
+    })
+  ).buffer;
+  const emptyRes = await ingestBrowserMetrics?.(emptyPayload);
+  expect(emptyRes?.status).toBe(204);
+  expect(fetches).toBe(0);
+
+  const nonEmptyPayload = encoder.encode(
+    JSON.stringify({
+      resourceMetrics: [
+        {
+          scopeMetrics: [
+            { metrics: [{ name: 'x', sum: { dataPoints: [{ asInt: 1 }] } }] },
+          ],
+        },
+      ],
+    })
+  ).buffer;
+  const nonEmptyRes = await ingestBrowserMetrics?.(nonEmptyPayload);
+  expect(nonEmptyRes?.status).toBe(204);
+  expect(fetches).toBe(1);
 });

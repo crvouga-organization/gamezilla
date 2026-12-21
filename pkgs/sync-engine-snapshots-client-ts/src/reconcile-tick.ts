@@ -1,13 +1,15 @@
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
 
-const RECONCILE_MAX_TICKS = 8;
+const RECONCILE_MAX_TICKS_PUSHED = 60;
+const RECONCILE_MAX_TICKS_UNPUSHED = 8;
 
 type QuietScope = {
   hash: string | null;
   every: number;
   waited: number;
   probing: boolean;
+  wasPushed: boolean;
 };
 
 type Backoff = {
@@ -17,13 +19,13 @@ type Backoff = {
   readonly reset: () => void;
 };
 
+export type PushCovers = (scope: string) => boolean;
+
 export type ReconcileTick = Omit<Backoff, 'due'> & {
   readonly start: () => void;
   readonly stop: () => void;
   readonly setPushCovers: (covers: PushCovers | null) => void;
 };
-
-type PushCovers = (scope: string) => boolean;
 
 type ReconcileTickOptions = {
   readonly timers: Timers;
@@ -51,7 +53,13 @@ function createBackoff(): Backoff {
   const stateOf = (scope: string): QuietScope => {
     let state = scopes.get(scope);
     if (state === undefined) {
-      state = { hash: null, every: 1, waited: 0, probing: false };
+      state = {
+        hash: null,
+        every: 1,
+        waited: 0,
+        probing: false,
+        wasPushed: false,
+      };
       scopes.set(scope, state);
     }
     return state;
@@ -59,10 +67,13 @@ function createBackoff(): Backoff {
   return {
     due: (scope, pushed) => {
       const state = stateOf(scope);
-      if (!pushed) {
+      if (state.wasPushed && !pushed) {
         restart(state);
+        state.wasPushed = false;
+        state.probing = true;
         return true;
       }
+      state.wasPushed = pushed;
       state.waited += 1;
       if (state.waited < state.every) return false;
       state.waited = 0;
@@ -72,8 +83,12 @@ function createBackoff(): Backoff {
     answered: (scope, response) => {
       const state = stateOf(scope);
       if (!isUnchanged(state, response)) restart(state);
-      else if (state.probing)
-        state.every = Math.min(state.every * 2, RECONCILE_MAX_TICKS);
+      else if (state.probing) {
+        const cap = state.wasPushed
+          ? RECONCILE_MAX_TICKS_PUSHED
+          : RECONCILE_MAX_TICKS_UNPUSHED;
+        state.every = Math.min(state.every * 2, cap);
+      }
       state.probing = false;
     },
     forget: (scope) => {
@@ -83,6 +98,27 @@ function createBackoff(): Backoff {
       for (const state of scopes.values()) restart(state);
     },
   };
+}
+
+export const FOREGROUND_RECONCILE_FRESH_MS = 300_000;
+
+export function isForegroundSyncFresh(args: {
+  readonly pushCovers: PushCovers | null;
+  readonly lastSyncedAtMs: number | null;
+  readonly now: (() => number) | undefined;
+  readonly activeScopes: readonly string[];
+}): boolean {
+  if (
+    args.pushCovers === null ||
+    args.lastSyncedAtMs === null ||
+    args.now === undefined
+  ) {
+    return false;
+  }
+  const elapsed = args.now() - args.lastSyncedAtMs;
+  if (elapsed < 0 || elapsed >= FOREGROUND_RECONCILE_FRESH_MS) return false;
+  if (args.activeScopes.length === 0) return true;
+  return args.activeScopes.every((scope) => args.pushCovers?.(scope) === true);
 }
 
 export function createReconcileTick(

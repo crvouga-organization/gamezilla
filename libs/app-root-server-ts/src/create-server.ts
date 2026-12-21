@@ -17,6 +17,7 @@ import {
   registerProviderTokenRevocationConsumer,
 } from '@libs/auth-server-ts/provider-token-revocation';
 import { registerAccountDeletionConsumers } from '@libs/auth-shared-ts/account-deletion-consumers';
+import { registerAuthRevocationPublisher } from '@libs/auth-shared-ts/account-privacy';
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
 import type { AuthContext } from '@libs/auth-shared-ts/types';
 import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
@@ -334,10 +335,13 @@ export type CreateServerArgs = {
 
 function registerAuthConsumers(
   servers: ComposedSubServers,
-  auth: AuthProvider
+  auth: AuthProvider,
+  revocationPublisher?: ServerEnv['events']
 ): void {
   registerAccountDeletionConsumers(servers.outboxConsumers, auth.server);
-  registerChangedAuthUserConsumer(servers.outboxConsumers, auth.server);
+  registerChangedAuthUserConsumer(servers.outboxConsumers, auth.server, {
+    revocationPublisher: revocationPublisher ?? null,
+  });
   registerProviderTokenRevocationConsumer(servers.outboxConsumers, auth);
 }
 
@@ -346,6 +350,7 @@ function installServerHosts(
   args: CreateServerArgs
 ): ServerHosts {
   setServerPubSub(env.events ?? undefined);
+  registerAuthRevocationPublisher(env.events ?? null);
   const hosts = args.hosts ?? createServerHosts();
   hosts.externalEvents.install(
     createExternalEventHost({
@@ -422,7 +427,7 @@ export async function createServer(env: ServerEnv, args: CreateServerArgs) {
     nextCheckpoint
   );
 
-  registerAuthConsumers(args.servers, auth);
+  registerAuthConsumers(args.servers, auth, env.events);
   const desiredClientConfig = resolveDesiredClientConfig(env, args, {
     auth,
   });

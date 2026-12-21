@@ -1,3 +1,7 @@
+import {
+  type AuthRevocationPublisher,
+  publishAuthRevocation,
+} from '@libs/auth-shared-ts/account-privacy';
 import { AnonUserService } from '@libs/auth-shared-ts/anon-user-service';
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
 import { BearerAuthResolver } from '@libs/auth-shared-ts/bearer-resolve';
@@ -10,6 +14,7 @@ import {
 import type { AuthContext } from '@libs/auth-shared-ts/types';
 import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 import type { Context } from 'hono';
@@ -108,7 +113,8 @@ export class AuthApiRoutes {
       userIds: readonly string[],
       tables: readonly string[],
       readRows?: IdentityPushRowsReader
-    ) => void | Promise<void>
+    ) => void | Promise<void>,
+    private readonly revocationPublisher?: AuthRevocationPublisher | null
   ) {}
 
   build() {
@@ -129,6 +135,23 @@ export class AuthApiRoutes {
     await this.onUserDomainWrite?.(userIds, IDENTITY_CHANGED_TABLES, readRows);
   }
 
+  private async revokeLeftAccounts(
+    sql: SqlClient,
+    accountIds: readonly string[]
+  ): Promise<void> {
+    await Promise.all(
+      accountIds.map((accountId) =>
+        publishAuthRevocation({
+          publisher: this.revocationPublisher,
+          accountId,
+          reason: 'signed_out',
+          now: this.clock.now,
+          db: sql,
+        })
+      )
+    );
+  }
+
   private async ensureAnonUser(c: AuthRouteContext) {
     const sql = c.get('sqlClient');
     const deviceId = requireDeviceId(c.req.header(ANON_ID_HEADER));
@@ -141,6 +164,10 @@ export class AuthApiRoutes {
       forceNew: body.forceNew,
       ...(body.userId !== undefined ? { userId: body.userId } : {}),
     });
+
+    if (result.leftAccountIds.length > 0) {
+      await this.revokeLeftAccounts(sql, result.leftAccountIds);
+    }
 
     if (result.changed) {
       await this.userDomainWritten(
@@ -174,7 +201,7 @@ export class AuthApiRoutes {
         sql,
         authServer,
         this.resolved
-      ).resolveSessionAccountId(session, deviceId),
+      ).resolveSessionAccountId(session, deviceId, { bypassCache: true }),
       authServer.getUser(session.externalUserId).catch(() => null),
     ]);
     if (accountId === null) {
@@ -196,6 +223,10 @@ export class AuthApiRoutes {
       now: this.resolved.clock.now,
       createId: this.resolved.createId,
     });
+
+    if (leftAccountIds.length > 0) {
+      await this.revokeLeftAccounts(sql, leftAccountIds);
+    }
 
     await this.userDomainWritten(
       [accountId, ...leftAccountIds],

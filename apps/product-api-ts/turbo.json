@@ -1,6 +1,8 @@
 {
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "contract:write": {
       "cache": false
@@ -9,17 +11,28 @@
       "outputs": []
     },
     "dev": {
-      "dependsOn": ["kill", "install:deps", "setup"],
+      "dependsOn": [
+        "kill",
+        "install:deps",
+        "setup"
+      ],
       "persistent": true,
       "cache": false
     },
     "publish:permission-policy": {
       "cache": false,
-      "dependsOn": ["@libs/runtime-server-ts#migrate:schema"],
-      "passThroughEnv": ["*"]
+      "dependsOn": [
+        "@libs/runtime-server-ts#migrate:schema"
+      ],
+      "passThroughEnv": [
+        "*"
+      ]
     },
     "migrate": {
-      "dependsOn": ["kill", "setup"],
+      "dependsOn": [
+        "kill",
+        "setup"
+      ],
       "cache": false
     },
     "src": {
@@ -59,6 +72,7 @@
         "@pkgs/http-client-shared-ts#src",
         "@pkgs/logger-shared-ts#src",
         "@pkgs/object-store-node-fs-server-ts#src",
+        "@pkgs/object-store-root-shared-ts#src",
         "@pkgs/observability-root-server-ts#src",
         "@pkgs/observability-root-shared-ts#src",
         "@pkgs/postgres-emulates-server-ts#src",

@@ -6,11 +6,13 @@ import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identit
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
 import * as z from 'zod';
+import { applyPgnDelta } from './match-intent';
 import { simulationExecutionSchema } from './simulation-execution';
 
 export const MATCH_GAME_KEY = asKeyword('chess-match/game');
 
 export const MATCH_ROOM_MODULE = 'chess-match';
+const matchRoomMessages = createMessageNamespace(MATCH_ROOM_MODULE);
 export const matchRoomTopic = (gameId: string): string =>
   `${MATCH_ROOM_MODULE}:${gameId}`;
 export const matchRoomGameSchema = z.object({
@@ -57,10 +59,46 @@ export const matchRoomGameSchema = z.object({
   execution: simulationExecutionSchema.optional(),
 });
 export type MatchRoomGame = z.infer<typeof matchRoomGameSchema>;
-export const MultiplayerGameChanged = createMessageNamespace('chess-match')(
+export const MultiplayerGameChanged = matchRoomMessages(
   'game-changed',
   (value): value is MatchRoomGame =>
     matchRoomGameSchema.safeParse(value).success
+);
+
+const submitMatchMoveSchema = z.object({
+  gameId: z.string().min(1),
+  revision: z.number().int().nonnegative(),
+  uci: z.string().min(1).max(256),
+});
+export type SubmitMatchMovePayload = z.infer<typeof submitMatchMoveSchema>;
+export const SubmitMatchMove = matchRoomMessages(
+  'submit-move',
+  (value): value is SubmitMatchMovePayload =>
+    submitMatchMoveSchema.safeParse(value).success
+);
+
+const matchMoveAppliedSchema = z.object({
+  id: z.string().min(1),
+  revision: z.number().int().nonnegative(),
+  fen: z.string(),
+  pgnDelta: z.string(),
+  pgnMode: z.enum(['space', 'concat', 'trim-star', 'replace']).optional(),
+  turn: z.string(),
+  outcome: matchRoomGameSchema.shape.outcome,
+  reason: z.string().nullable(),
+  white_ms: z.number().nullable().optional(),
+  black_ms: z.number().nullable().optional(),
+  red_ms: z.number().nullable().optional(),
+  blue_ms: z.number().nullable().optional(),
+  clock_at_ms: z.number().nullable().optional(),
+  draw_offer_by: z.string().nullable().optional(),
+  draw_votes: z.string().nullable().optional(),
+});
+export type MatchMoveAppliedPayload = z.infer<typeof matchMoveAppliedSchema>;
+export const MatchMoveApplied = matchRoomMessages(
+  'move-applied',
+  (value): value is MatchMoveAppliedPayload =>
+    matchMoveAppliedSchema.safeParse(value).success
 );
 
 export function matchRoomGame(state: RoomState): MatchRoomGame | null {
@@ -109,10 +147,65 @@ function keepDeletedPeople(
   };
 }
 
+function applyMatchMoveDelta(
+  state: RoomState,
+  delta: MatchMoveAppliedPayload
+): RoomState {
+  const current = matchRoomGame(state);
+  if (current === null || current.id !== delta.id) return state;
+  const next: MatchRoomGame = {
+    ...current,
+    revision: delta.revision,
+    fen: delta.fen,
+    pgn: applyPgnDelta(current.pgn, delta.pgnDelta, delta.pgnMode),
+    turn: delta.turn,
+    outcome: delta.outcome,
+    reason: delta.reason,
+    ...(delta.white_ms === undefined ? {} : { white_ms: delta.white_ms }),
+    ...(delta.black_ms === undefined ? {} : { black_ms: delta.black_ms }),
+    ...(delta.red_ms === undefined ? {} : { red_ms: delta.red_ms }),
+    ...(delta.blue_ms === undefined ? {} : { blue_ms: delta.blue_ms }),
+    ...(delta.clock_at_ms === undefined
+      ? {}
+      : { clock_at_ms: delta.clock_at_ms }),
+    ...(delta.draw_offer_by === undefined
+      ? {}
+      : { draw_offer_by: delta.draw_offer_by }),
+    ...(delta.draw_votes === undefined ? {} : { draw_votes: delta.draw_votes }),
+  };
+  return { ...state, [MATCH_GAME_KEY]: next };
+}
+
+function decideClientMove(
+  state: RoomState,
+  payload: SubmitMatchMovePayload,
+  identity: string
+) {
+  const current = matchRoomGame(state);
+  if (
+    current === null ||
+    current.id !== payload.gameId ||
+    current.outcome !== 'ongoing' ||
+    current.paused_at_ms !== null ||
+    current.revision !== payload.revision ||
+    current.turn !== identity
+  )
+    return {
+      ok: false as const,
+      error: {
+        type: ROOM_ERROR_TYPE.conflict,
+        reason: 'move is not valid for the current match state',
+      },
+    };
+  return { ok: true as const, events: [] };
+}
+
 export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
   name: MATCH_ROOM_MODULE,
   initial: () => ({}),
   decide(state, command, identity) {
+    if (SubmitMatchMove.is(command.payload))
+      return decideClientMove(state, command.payload.payload, identity);
     if (
       identity !== ROOM_SERVICE_IDENTITY ||
       !MultiplayerGameChanged.is(command.payload)
@@ -133,8 +226,10 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
     return { ok: true, events: [MultiplayerGameChanged(published)] };
   },
   reduce(state, event) {
-    return MultiplayerGameChanged.is(event)
-      ? { ...state, [MATCH_GAME_KEY]: event.payload }
-      : state;
+    if (MultiplayerGameChanged.is(event))
+      return { ...state, [MATCH_GAME_KEY]: event.payload };
+    if (MatchMoveApplied.is(event))
+      return applyMatchMoveDelta(state, event.payload);
+    return state;
   },
 });

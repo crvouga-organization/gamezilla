@@ -413,7 +413,10 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       effectHandlers: [schedule.handler, ...this.config.effectHandlers],
     });
     await server.ready;
-    await this.ctx.storage.put(roomDoKeyNs(moduleName).topic, topic);
+    const topicKey = roomDoKeyNs(moduleName).topic;
+    if ((await this.ctx.storage.get<string>(topicKey)) !== topic) {
+      await this.ctx.storage.put(topicKey, topic);
+    }
     this.servers.set(moduleName, server);
     this.scheduleFire.set(moduleName, schedule.fireDue);
     return server;

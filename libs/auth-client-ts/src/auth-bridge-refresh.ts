@@ -17,6 +17,7 @@ import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/sec
 import { writeSecureStorageItem } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import { collectDeviceSnapshot } from './collect-device-snapshot';
+import { triggerImmediateSessionRevalidation } from './session-invalidation';
 
 export type AuthBridgeLogger = {
   info: (msg: string, meta?: Record<string, unknown>) => void;
@@ -33,6 +34,8 @@ export type AuthBridgeRefreshDeps = {
   timers: Timers;
   createId: CreateId;
   lastSyncedTokenRef: { current: string | null };
+  lastSyncedAtRef?: { current: number | null };
+  now?: () => number;
   inFlightRef: { current: boolean };
   pendingTokenRef: { current: string | null };
   signingInTokenRef: { current: string | null };
@@ -99,6 +102,12 @@ export class AuthBridgeRefresh {
       return;
     }
     this.deps.lastSyncedTokenRef.current = token;
+    if (
+      this.deps.lastSyncedAtRef !== undefined &&
+      this.deps.now !== undefined
+    ) {
+      this.deps.lastSyncedAtRef.current = this.deps.now();
+    }
     this.deps.signOutIntentRef.current = false;
     await clearSignedOutNotice(this.deps.store);
   }
@@ -153,6 +162,9 @@ export class AuthBridgeRefresh {
       await this.noteSignedOutElsewhere();
     }
     this.deps.lastSyncedTokenRef.current = null;
+    if (this.deps.lastSyncedAtRef !== undefined) {
+      this.deps.lastSyncedAtRef.current = null;
+    }
     this.deps.pendingTokenRef.current = null;
     this.deps.signingInTokenRef.current = null;
     try {
@@ -257,6 +269,7 @@ export class AuthBridgeRefresh {
       this.deps.log.warn('auth/refresh unauthorized; rotating to anon', {
         error: errorMessage(error),
       });
+      triggerImmediateSessionRevalidation({ reason: 'auth_error_401' });
       await this.handleSignedOut({
         rotateAccount: true,
         endedElsewhere: this.session().readToken() === token,

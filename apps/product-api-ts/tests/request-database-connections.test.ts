@@ -9,7 +9,8 @@ import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
 import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
-const WORKER_SIMULTANEOUS_CONNECTIONS = 6;
+const DEFAULT_REQUEST_CONNECTIONS = 1;
+const QUERY_BATCH_CONNECTIONS = 3;
 const MAX_BATCHES = 200;
 
 const sessions = new Set<number>();
@@ -25,8 +26,7 @@ afterAll(async () => {
   await pg.stop();
 });
 
-// regression: full-load-queued-behind-four-database-sessions
-test('a request spreads its reads over every Worker connection but the one kept for a fetch', async () => {
+test('a simple request defaults to a single database connection', async () => {
   const db = await openSqlClientForBoot({
     env: {},
     secretStore: createApiSecretStore({}, () => 0),
@@ -35,30 +35,25 @@ test('a request spreads its reads over every Worker connection but the one kept 
     now: () => 0,
   });
   try {
-    for (
-      let batch = 0;
-      batch < MAX_BATCHES &&
-      sessions.size < WORKER_SIMULTANEOUS_CONNECTIONS - 1;
-      batch += 1
-    ) {
-      await Promise.all(
-        Array.from({ length: 30 }, (_, row) =>
-          db.query(sql<{ load_row: number }>`SELECT ${row} AS load_row`)
-        )
-      );
-    }
-    expect(sessions.size).toBe(WORKER_SIMULTANEOUS_CONNECTIONS - 1);
+    await Promise.all(
+      Array.from({ length: 10 }, (_, row) =>
+        db.query(sql<{ load_row: number }>`SELECT ${row} AS load_row`)
+      )
+    );
+    expect(sessions.size).toBe(DEFAULT_REQUEST_CONNECTIONS);
   } finally {
     await db.disconnect();
   }
 });
 
-test('a load told of its size opens its connections before it reads anything', async () => {
+// regression: full-load-queued-behind-four-database-sessions
+test('a batched query request opens its read-lane connections before reading', async () => {
   const db = await openSqlClientForBoot({
     env: {},
     secretStore: createApiSecretStore({}, () => 0),
     databaseUrlOverride: pg.url,
     dbScope: appPostgresDbScope(),
+    connections: QUERY_BATCH_CONNECTIONS,
     expectedReads: 30,
     now: () => 0,
   });
@@ -66,7 +61,7 @@ test('a load told of its size opens its connections before it reads anything', a
     let open = 0;
     for (
       let ask = 0;
-      ask < MAX_BATCHES && open < WORKER_SIMULTANEOUS_CONNECTIONS - 1;
+      ask < MAX_BATCHES && open < QUERY_BATCH_CONNECTIONS;
       ask += 1
     ) {
       const [row] = await db.query(
@@ -76,7 +71,7 @@ test('a load told of its size opens its connections before it reads anything', a
       );
       open = row?.open ?? 0;
     }
-    expect(open).toBe(WORKER_SIMULTANEOUS_CONNECTIONS - 1);
+    expect(open).toBe(QUERY_BATCH_CONNECTIONS);
   } finally {
     await db.disconnect();
   }

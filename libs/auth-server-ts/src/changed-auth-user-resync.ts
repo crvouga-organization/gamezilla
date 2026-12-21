@@ -1,4 +1,8 @@
 import { AccountDeviceMembership } from '@libs/auth-shared-ts/account-device-membership';
+import {
+  type AuthRevocationPublisher,
+  publishAuthRevocation,
+} from '@libs/auth-shared-ts/account-privacy';
 import { ExternalAccountRepository } from '@libs/auth-shared-ts/external-account-repository';
 import type { AuthServerPort } from '@pkgs/auth-root-shared-ts/auth-server-port';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -12,7 +16,8 @@ export class ChangedAuthUserResync {
     private readonly time: {
       readonly now: () => number;
       readonly createId: CreateId;
-    }
+    },
+    private readonly revocationPublisher?: AuthRevocationPublisher | null
   ) {}
 
   async resync(externalUserId: string): Promise<string | null> {
@@ -28,6 +33,19 @@ export class ChangedAuthUserResync {
     );
     if (user.identities.length === 0) {
       await new AccountDeviceMembership(this.tx, this.time).endAll(accountId);
+      await publishAuthRevocation({
+        publisher: this.revocationPublisher,
+        accountId,
+        reason: 'session_revoked',
+        now: this.time.now,
+      });
+    } else {
+      await publishAuthRevocation({
+        publisher: this.revocationPublisher,
+        accountId,
+        reason: 'identity_unlinked',
+        now: this.time.now,
+      });
     }
     return accountId;
   }
