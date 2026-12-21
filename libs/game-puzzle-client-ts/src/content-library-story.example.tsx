@@ -1,4 +1,5 @@
 import { StoryCountingPreview } from '@libs/puzzle-workspace-client-ts/content-story.example';
+import { createMemo } from 'solid-js';
 import { fn } from 'storybook/test';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
 import type { useAttemptBookmarks } from './attempt-bookmarks';
@@ -230,9 +231,8 @@ export function storyBookmarks(state: {
   return {
     available: true,
     has: (id) => saved.includes(id),
-    ids: () => saved,
-    ready: () => true,
-    loadFailed: () => state.loadFailed === true,
+    ready: createMemo(() => true),
+    loadFailed: createMemo(() => state.loadFailed === true),
     retry: fn(),
     failed: (id) => state.refused !== undefined && state.refused === id,
     toggle: fn(),

@@ -1,5 +1,8 @@
 import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { markWritten } from '@libs/moderation-shared-ts/user-written';
+import {
+  markWritten,
+  storedText,
+} from '@libs/moderation-shared-ts/user-written';
 import type { ContentBuilderPlace } from '@libs/puzzle-draft-client-ts/content-places';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -51,7 +54,7 @@ const keepCopies: StoryWrite = (name, args, update) => {
             parent_id: source.id,
             title: markWritten(
               'puzzleTitle',
-              textOf(written, 'title') || source.title
+              textOf(written, 'title') || storedText(source.title)
             ),
             definition: textOf(written, 'definition') || source.definition,
           },
@@ -103,7 +106,8 @@ const PACK_ARGS = {
 const meta = {
   id: 'screens-puzzle-packs-builder-session',
   title: 'Screens/Space/Puzzle packs/Builder session',
-  component: AuthorStory,
+  component: ContentAuthorScreen,
+  render: (args) => <AuthorStory {...args} />,
   parameters: { appViewport: true, controls: { disable: true } },
   args: {
     documentId: 'my-count',
@@ -114,9 +118,9 @@ const meta = {
     place: { screen: 'board' },
     onOpen: fn(),
   },
-} satisfies Meta<typeof AuthorStory>;
+} satisfies Meta<AuthorStoryProps>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 /** The author changed the target: the edit is kept, and Undo can take it back. */
 export const EditedBoard: Story = {

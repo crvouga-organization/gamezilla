@@ -63,12 +63,13 @@ function ReviewStory(props: ReviewStoryProps) {
 const meta = {
   id: 'screens-puzzles-review-session',
   title: 'Screens/Space/Puzzles/Review session',
-  component: ReviewStory,
+  component: PuzzleReviewScreen,
+  render: (args) => <ReviewStory {...args} />,
   parameters: { appViewport: true, controls: { disable: true } },
   args: { solveIdx: 1 },
-} satisfies Meta<typeof ReviewStory>;
+} satisfies Meta<ReviewStoryProps>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 /** The start of a missed puzzle: predict the move, save it or practice again. */
 export const AtTheStart: Story = {

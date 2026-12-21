@@ -88,12 +88,13 @@ function ExperienceStory(props: ExperienceStoryProps) {
 const meta = {
   id: 'screens-puzzle-packs-in-a-space',
   title: 'Screens/Space/Puzzle packs/In a space',
-  component: ExperienceStory,
+  component: ContentExperience,
+  render: (args) => <ExperienceStory {...args} />,
   parameters: { appViewport: true, controls: { disable: true } },
   args: { role: 'guest', section: 'play' },
-} satisfies Meta<typeof ExperienceStory>;
+} satisfies Meta<ExperienceStoryProps>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 const stillReading: StoryTables = {
   puzzle_content_documents: () => null,

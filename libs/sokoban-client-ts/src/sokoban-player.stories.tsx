@@ -225,6 +225,7 @@ export const UnreadableOnItsOwn: Story = {
         <SokobanPlayerView
           definition="{}"
           state={args.state}
+          onAction={args.onAction}
           disabled={false}
           context={{ kind: 'single', shellOffersWayOn: false }}
           onReturnToLibrary={openLibrary}

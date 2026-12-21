@@ -45,6 +45,12 @@ function still<T>(value: T) {
 
 type RoomState = ReturnType<SpaceRoom['state']['read']>;
 
+/** The parts of a room the screens read; the rest of the client is not drawn. */
+type RoomSurface = Pick<
+  SpaceRoom,
+  'state' | 'status' | 'history' | 'roster' | 'command'
+>;
+
 function storyRoom(state: RoomState): SpaceRoom {
   const status = {
     isConnected: true,
@@ -54,7 +60,7 @@ function storyRoom(state: RoomState): SpaceRoom {
     closed: false,
     lastError: null,
   };
-  return {
+  const surface: RoomSurface = {
     state: still(state),
     status: still(status),
     history: still([]),
@@ -65,6 +71,7 @@ function storyRoom(state: RoomState): SpaceRoom {
       wait: async () => ({ kind: 'committed', entries: [], throughSeq: 0 }),
     }),
   };
+  return surface as SpaceRoom;
 }
 
 function OpenRoom(props: { readonly room: SpaceRoom }): JSX.Element {

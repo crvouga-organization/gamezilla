@@ -11,6 +11,7 @@ import {
   studyPage,
   unreadableStudyKv,
 } from './chess-study.example';
+import { StudyTools } from './study-tools';
 
 const EN_PASSANT =
   'rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3';
@@ -36,7 +37,7 @@ const CHESS960_GAME = `[Variant "Chess960"]
 const meta = {
   id: 'screens-games-chess-study-tools',
   title: 'Screens/Space/Boards/Chess/Study tools',
-  component: StoryStudy,
+  component: StudyTools,
   decorators: [withScreenFrame, withChessPuzzleBoardContext],
   render: () => <StoryStudy kv={studyKv(STORY_REPERTOIRE)} position={START} />,
   parameters: { appRouter: true, controls: { disable: true } },

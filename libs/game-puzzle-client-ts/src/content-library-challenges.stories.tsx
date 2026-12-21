@@ -1,6 +1,9 @@
 import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
 import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@pkgs/turn-game-shared-ts/game-rules';
 import { Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -21,21 +24,18 @@ type ChallengeStoryProps = {
 };
 
 function rulesLoading(prepare: () => Promise<void>) {
-  return createTurnGames([
-    {
-      rules: {
-        id: COUNTING,
-        recognizes: () => false,
-        initial: () => '0',
-        play: () => null,
-        replay: () => null,
-        legal: () => [],
-        canWin: () => false,
-        moves: () => [],
-        prepare,
-      },
-    },
-  ]);
+  const rules: GameRules = {
+    id: COUNTING,
+    recognizes: () => false,
+    initial: () => '0',
+    play: () => null,
+    replay: () => '0',
+    legal: () => [],
+    canWin: () => false,
+    moves: () => [],
+    prepare,
+  };
+  return createTurnGames([{ rules, capabilities: {} }]);
 }
 
 function ChallengeStory(props: ChallengeStoryProps) {
@@ -67,12 +67,13 @@ const PACK = shippedEdition('First counts').id;
 const meta = {
   id: 'screens-puzzle-packs-home-challenges',
   title: 'Screens/Space/Puzzle packs/Home challenges',
-  component: ChallengeStory,
+  component: ContentLibraryScreen,
+  render: (args) => <ChallengeStory {...args} />,
   parameters: { appViewport: true, controls: { disable: true } },
   args: { play: NOTHING_PLAYED, onOpen: fn() },
-} satisfies Meta<typeof ChallengeStory>;
+} satisfies Meta<ChallengeStoryProps>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 /** Today's puzzle waits above the packs, with the time until the next one. */
 export const DailyNotStarted: Story = {

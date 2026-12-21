@@ -46,16 +46,17 @@ const PACK = shippedEdition('First counts').id;
 const meta = {
   id: 'screens-puzzle-packs-play',
   title: 'Screens/Space/Puzzle packs/Play',
-  component: PlayStory,
+  component: ContentAttemptScreen,
+  render: (args) => <PlayStory {...args} />,
   parameters: { appViewport: true, controls: { disable: true } },
   args: {
     attemptId: attemptIdOf(FIVE),
     play: playedPuzzles([{ source: FIVE, pack: PACK, counts: [0, 2] }]),
     onOpen: fn(),
   },
-} satisfies Meta<typeof PlayStory>;
+} satisfies Meta<PlayStoryProps>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<typeof meta, 'component'>>;
 
 /** Partway through a pack puzzle: Undo, a hint and Restart under the board. */
 export const Playing: Story = {
