@@ -3,10 +3,12 @@ import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
 import { AuthApiRoutes } from '@libs/auth-server-ts/auth-routes';
 import { settleAfterResponse } from './after-response';
 import { notifyUserChannels } from './notify-user-channels';
+import type { SaveAuthHintCache } from './resolve-save-auth';
 
 export function buildAuthApiRoutes(
   env: Pick<ServerEnv, 'clock' | 'createId' | 'events'>,
-  nextCheckpoint: () => string
+  nextCheckpoint: () => string,
+  authHintCache?: SaveAuthHintCache
 ) {
   return new AuthApiRoutes(
     env.clock,
@@ -29,6 +31,11 @@ export function buildAuthApiRoutes(
           });
         }
       });
-    }
+    },
+    authHintCache === undefined
+      ? undefined
+      : (request, auth) => {
+          authHintCache.remember(request, auth);
+        }
   ).build();
 }

@@ -351,3 +351,74 @@ test('SqlClientImplPgClient preserves 40001 from a pipelined COMMIT when an in-f
   expect(errorCodeOf(caught)).toBe('40001');
   expect(executed).not.toContain('ROLLBACK');
 });
+
+test('SqlClientImplPgClient pipelines BEGIN with Wave 1 and COMMIT with the final wave in serializable-pipelined-begin mode', async () => {
+  const tracker = createWaveTrackingPgClient({ pipeline: true });
+  const db = new SqlClientImplPgClient(
+    tracker.client,
+    createPostgresDbScope('public'),
+    false
+  );
+
+  await db.transaction(async (tx) => {
+    await tx.query(sql<{ n: number }>`SELECT 1 AS n`);
+    const write = tx.run(sql`SELECT 2 AS n`);
+    expect(schedulePipelinedCommit(tx)).toBe(true);
+    await write;
+  }, 'serializable-pipelined-begin');
+
+  expect(tracker.executed).toEqual([
+    'BEGIN ISOLATION LEVEL SERIALIZABLE',
+    'SELECT 1 AS n',
+    'SELECT 2 AS n',
+    'COMMIT',
+  ]);
+  expect(tracker.waves()).toBe(2);
+  expect(tracker.phases).toEqual([1, 1, 2, 2]);
+});
+
+test('SqlClientImplPgClient surfaces BEGIN failure without ROLLBACK in serializable-pipelined-begin mode', async () => {
+  const tracker = createWaveTrackingPgClient({
+    pipeline: true,
+    failOn: 'BEGIN',
+  });
+  const db = new SqlClientImplPgClient(
+    tracker.client,
+    createPostgresDbScope('public'),
+    false
+  );
+
+  await expect(
+    db.transaction(async (tx) => {
+      const pending = tx.query(sql<{ n: number }>`SELECT 1 AS n`);
+      expect(schedulePipelinedCommit(tx)).toBe(true);
+      await pending;
+    }, 'serializable-pipelined-begin')
+  ).rejects.toThrow('boom:BEGIN');
+
+  expect(tracker.executed).not.toContain('ROLLBACK');
+});
+
+test('SqlClientImplPgClient rolls back cleanly when a body query fails in serializable-pipelined-begin mode', async () => {
+  const tracker = createWaveTrackingPgClient({
+    pipeline: true,
+    failOn: 'SELECT fail',
+  });
+  const db = new SqlClientImplPgClient(
+    tracker.client,
+    createPostgresDbScope('public'),
+    false
+  );
+
+  await expect(
+    db.transaction(async (tx) => {
+      await tx.query(sql<{ n: number }>`SELECT fail`);
+    }, 'serializable-pipelined-begin')
+  ).rejects.toThrow('boom:SELECT fail');
+
+  expect(tracker.executed).toEqual([
+    'BEGIN ISOLATION LEVEL SERIALIZABLE',
+    'SELECT fail',
+    'ROLLBACK',
+  ]);
+});

@@ -44,6 +44,25 @@ export const IDENTITY_CHANGED_TABLES: readonly string[] = [
 
 const DEVICE_SNAPSHOT_COLUMNS = new Set<string>(DEVICE_ATTRIBUTE_COLUMNS);
 
+function resolvedSessionSynthetic(session: {
+  readonly synthetic?: boolean;
+  readonly linkedAccount?: { readonly populationAddress?: boolean } | null;
+}): boolean | undefined {
+  const linked = session.linkedAccount;
+  if (session.synthetic === true || linked?.populationAddress === true) {
+    return true;
+  }
+  if (
+    linked !== undefined &&
+    linked !== null &&
+    session.synthetic === false &&
+    linked.populationAddress === false
+  ) {
+    return false;
+  }
+  return undefined;
+}
+
 function isRecord(raw: unknown): raw is Record<string, unknown> {
   return raw !== null && typeof raw === 'object';
 }
@@ -100,6 +119,14 @@ function requireBearerToken(header: string | null): string {
   return bearerToken;
 }
 
+export type ResolvedIdentityAuth = {
+  readonly actorId: string;
+  readonly accountId: string | null;
+  readonly deviceId: string;
+  readonly isAnon: boolean;
+  readonly synthetic?: boolean;
+};
+
 export class AuthApiRoutes {
   constructor(
     private readonly clock: Clock,
@@ -108,7 +135,11 @@ export class AuthApiRoutes {
       userIds: readonly string[],
       tables: readonly string[],
       readRows?: IdentityPushRowsReader
-    ) => void | Promise<void>
+    ) => void | Promise<void>,
+    private readonly onAuthResolved?: (
+      request: Request,
+      auth: ResolvedIdentityAuth
+    ) => void
   ) {}
 
   build() {
@@ -150,6 +181,13 @@ export class AuthApiRoutes {
           : undefined
       );
     }
+
+    this.onAuthResolved?.(c.req.raw, {
+      actorId: result.userId,
+      accountId: result.userId,
+      deviceId,
+      isAnon: true,
+    });
 
     return c.json(
       { userId: result.userId, accountId: result.userId, isAnon: true },
@@ -204,6 +242,15 @@ export class AuthApiRoutes {
         : undefined
     );
 
+    const synthetic = resolvedSessionSynthetic(session);
+    this.onAuthResolved?.(c.req.raw, {
+      actorId: accountId,
+      accountId,
+      deviceId,
+      isAnon: false,
+      ...(synthetic === undefined ? {} : { synthetic }),
+    });
+
     return c.json({ accountId, userId: accountId, isAnon: false }, 200);
   }
 
@@ -225,6 +272,13 @@ export class AuthApiRoutes {
     await this.userDomainWritten([userId], () =>
       readSyntheticDevicePushRows(sql, userId)
     );
+    this.onAuthResolved?.(c.req.raw, {
+      actorId: userId,
+      accountId: userId,
+      deviceId,
+      isAnon: true,
+      synthetic: true,
+    });
     return c.json({ userId }, 200);
   }
 }

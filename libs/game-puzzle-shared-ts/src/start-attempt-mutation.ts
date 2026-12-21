@@ -9,7 +9,10 @@ import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-cont
 import { readContentAttempt } from './attempt-store';
 import { decodePackDefinition } from './content-pack';
 import type { ContentMutationCtx, EditionWithStatus } from './content-store';
-import { readEditionWithStatus } from './content-store';
+import {
+  readEditionWithStatus,
+  readEditionWithStatusRows,
+} from './content-store';
 import { type ContentRevision, contentId } from './content-types';
 import { attemptStartSchema, createContentAttempt } from './create-attempt';
 
@@ -42,6 +45,13 @@ export const startPuzzleAttemptMutation = (
     args: attemptStartSchema
       .extend({ revisionId: contentId, packRevisionId: contentId.nullable() })
       .strict(),
+    readAhead(tx, args) {
+      void readEditionWithStatusRows(tx, args.revisionId);
+      if (args.packRevisionId !== null) {
+        void readEditionWithStatusRows(tx, args.packRevisionId);
+      }
+      void readContentAttempt(tx, args.attemptId);
+    },
     async run(baseCtx, args) {
       const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
       const [permissions, revision, pack, existingAttempt] = await Promise.all([

@@ -15,6 +15,7 @@ function populationOwnershipSlot(accountId: string): string {
 }
 
 const REQUESTED = new WeakSet<object>();
+const SKIPPED = new WeakSet<object>();
 const LOCKS = new WeakMap<
   object,
   Promise<readonly Record<string, unknown>[]>
@@ -25,7 +26,24 @@ function scopeKey(target: object): object {
 }
 
 export function enableLinkedPopulationOwnershipPrefetch(sql: SessionTx): void {
-  REQUESTED.add(scopeKey(sql));
+  const key = scopeKey(sql);
+  SKIPPED.delete(key);
+  REQUESTED.add(key);
+}
+
+export function skipLinkedPopulationOwnershipPrefetch(sql: SessionTx): void {
+  const key = scopeKey(sql);
+  REQUESTED.delete(key);
+  SKIPPED.add(key);
+}
+
+export function skipsLinkedPopulationOwnershipPrefetch(
+  sql: SessionTx
+): boolean {
+  const key = scopeKey(sql);
+  if (!SKIPPED.has(key)) return false;
+  SKIPPED.delete(key);
+  return true;
 }
 
 export function wantsLinkedPopulationOwnershipPrefetch(
@@ -49,6 +67,7 @@ export function takeLinkedPopulationOwnershipLock(
 ): Promise<readonly Record<string, unknown>[]> | undefined {
   const key = scopeKey(target);
   REQUESTED.delete(key);
+  SKIPPED.delete(key);
   const lock = LOCKS.get(key);
   if (lock === undefined) return undefined;
   LOCKS.delete(key);
