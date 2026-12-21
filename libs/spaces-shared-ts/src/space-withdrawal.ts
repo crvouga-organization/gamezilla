@@ -52,6 +52,7 @@ async function sendMembershipChange(
   eventId?: string
 ): Promise<string> {
   const id = eventId ?? ctx.env.createId();
+  if (ctx.env.serverNow === undefined) return id;
   await new Outbox(ctx).send({
     id,
     message: spaceRoomMembershipChanged({ id, ...change }),
@@ -66,6 +67,7 @@ async function sendJoin(
   eventId?: string
 ): Promise<string> {
   const id = eventId ?? ctx.env.createId();
+  if (ctx.env.serverNow === undefined) return id;
   await new Outbox(ctx).send({
     id,
     message: spaceRoomJoined({ id, spaceId, memberId }),
@@ -78,6 +80,7 @@ export async function foundSpaceRoom(
   spaceId: string,
   memberId: string
 ): Promise<void> {
+  if (ctx.env.serverNow === undefined) return;
   const id = ctx.env.createId();
   await new Outbox(ctx).send({
     id,

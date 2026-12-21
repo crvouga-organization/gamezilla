@@ -7,7 +7,14 @@ import type { FeatureFlagOverrides } from '@libs/app-config-shared-ts/feature-fl
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { isEqual } from '@pkgs/equal-shared-ts/is-equal';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { ClientConfigRepository } from './client-config-repository';
+import {
+  bumpRequestReadVersion,
+  requestReadSharing,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import {
+  ClientConfigRepository,
+  type ClientConfigStoredRow,
+} from './client-config-repository';
 
 type ProductSettings = {
   readonly google: boolean;
@@ -107,6 +114,28 @@ function isRetryableConflict(cause: unknown): boolean {
   return code === '40001' || code === '40P01';
 }
 
+function storedRowsOf(
+  rows: readonly Record<string, unknown>[]
+): readonly ClientConfigStoredRow[] {
+  return rows.flatMap((row) => {
+    const id = row['id'];
+    if (typeof id !== 'string') return [];
+    const deletedAt = row['deleted_at'];
+    return [
+      {
+        id,
+        value: row['value'],
+        deleted_at:
+          deletedAt instanceof Date
+            ? deletedAt.toISOString()
+            : typeof deletedAt === 'string'
+              ? deletedAt
+              : null,
+      },
+    ];
+  });
+}
+
 function liveStoredSnapshot(
   rows: readonly { id: string; value: unknown; deleted_at: string | null }[]
 ): Record<string, unknown> {
@@ -136,7 +165,14 @@ export class EnsureClientConfigMaterialized {
     desired: DesiredClientConfig
   ): Promise<{ readonly updated: boolean }> {
     const desiredRows = buildDesiredRows(desired);
-    const all = await new ClientConfigRepository(this.db, this.clock).listAll();
+    const all = storedRowsOf(
+      await requestReadSharing.shareRows(
+        this.db,
+        'access',
+        'client_config:all',
+        () => new ClientConfigRepository(this.db, this.clock).listAll()
+      )
+    );
     const stored = all.filter((row) => {
       if (desired.kind === 'admin')
         return row.id === ClientConfigKey.permissionPolicy;
@@ -150,17 +186,21 @@ export class EnsureClientConfigMaterialized {
 
     const known = new Set<string>(CLIENT_CONFIG_KEYS);
 
-    await this.db.transaction(async (tx) => {
-      const repo = new ClientConfigRepository(tx, this.clock);
-      for (const row of desiredRows) {
-        await repo.upsert({ id: row.id, value: row.value });
-      }
-      for (const row of stored) {
-        if (known.has(row.id)) continue;
-        if (row.deleted_at !== null) continue;
-        await repo.softDelete(row.id);
-      }
-    });
+    try {
+      await this.db.transaction(async (tx) => {
+        const repo = new ClientConfigRepository(tx, this.clock);
+        for (const row of desiredRows) {
+          await repo.upsert({ id: row.id, value: row.value });
+        }
+        for (const row of stored) {
+          if (known.has(row.id)) continue;
+          if (row.deleted_at !== null) continue;
+          await repo.softDelete(row.id);
+        }
+      });
+    } finally {
+      bumpRequestReadVersion(this.db, 'access');
+    }
 
     return { updated: true };
   }

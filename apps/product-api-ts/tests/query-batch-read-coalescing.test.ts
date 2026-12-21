@@ -370,3 +370,23 @@ test('signed-in POST /api/query coalesces Wave-1 auth/prefetch and serves social
   expect(contentWarm.waves).toBe(1);
   expect(contentWarm.statements).toHaveLength(1);
 });
+
+test('cold boot POST /api/query shares materialized client_config without rereading it', async () => {
+  const warmupMetrics: QueryMetrics = { statements: [], waves: 0 };
+  const warmupServer = await bootServer(warmupMetrics);
+  await postQuery(warmupServer, [{ name: 'ownUser', params: {} }]);
+
+  const coldMetrics: QueryMetrics = { statements: [], waves: 0 };
+  const coldServer = await bootServer(coldMetrics);
+  const res = await postQuery(coldServer, [
+    { name: 'clientConfig', params: {} },
+    { name: 'puzzleContentPlatformPacks', params: { gameId: 'chess' } },
+    { name: 'puzzleContentPublished', params: { gameId: 'chess' } },
+  ]);
+  expect(res.responses).toHaveLength(3);
+  expect(res.responses.every((item) => item['status'] === 'ok')).toBe(true);
+  const clientConfigReads = coldMetrics.statements.filter((stmt) =>
+    stmt.includes('client_config')
+  );
+  expect(clientConfigReads).toHaveLength(1);
+});

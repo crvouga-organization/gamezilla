@@ -2,6 +2,7 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import {
+  getRequestReadScope,
   requestReadSharing,
   withScopedRequestCache,
 } from '@pkgs/sql-client-root-shared-ts/statement-cache';
@@ -254,7 +255,11 @@ export function mountQueryRoutes(
 ): void {
   const now = (): Date => new Date(deps.now());
   app.post('/query', syncBodyCap(MAX_QUERY_BODY_BYTES), async (c) => {
-    const scopedDb = withScopedRequestCache(resolveRequestSql(c, deps.getSql));
+    const requestSql = resolveRequestSql(c, deps.getSql);
+    const scopedDb = withScopedRequestCache(
+      requestSql,
+      getRequestReadScope(requestSql)
+    );
     const protocolErr = assertSyncProtocol(c.req.raw);
     if (protocolErr !== null) return c.json(protocolErr, 401);
     const body = await c.req.json().catch(() => null);

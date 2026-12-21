@@ -110,22 +110,31 @@ export function bundledEdition(
   return localEditions(ctx, id)?.revisions.find((row) => row.id === id) ?? null;
 }
 
-export async function readEdition(
-  ctx: ContentMutationCtx,
-  id: string
-): Promise<ContentRevision | null> {
-  return (await readContentRevision(ctx.tx, id)) ?? bundledEdition(ctx, id);
-}
+export type EditionWithStatus = ContentRevision & {
+  readonly document_status: string | null;
+};
 
-export async function readEditionDocument(
+export async function readEditionWithStatus(
   ctx: ContentMutationCtx,
   id: string
-): Promise<ContentDocument | null> {
-  return (
-    (await readContentDocument(ctx.tx, id)) ??
-    localEditions(ctx, id)?.documents.find((row) => row.id === id) ??
-    null
-  );
+): Promise<EditionWithStatus | null> {
+  const rows = await ctx.tx.query(sql<EditionWithStatus>`
+    SELECT r.*, COALESCE(d.status, p.status) AS document_status
+      FROM puzzle_content_revisions r
+      LEFT JOIN puzzle_content_documents d
+        ON d.id = r.document_id AND d.deleted_at IS NULL
+      LEFT JOIN puzzle_content_publications p
+        ON p.id = r.document_id AND p.deleted_at IS NULL
+     WHERE r.id = ${id} AND r.deleted_at IS NULL
+  `);
+  const stored = rows[0];
+  if (stored !== undefined) return stored;
+  const local = localEditions(ctx, id);
+  const revision = local?.revisions.find((row) => row.id === id) ?? null;
+  if (revision === null) return null;
+  const doc =
+    local?.documents.find((row) => row.id === revision.document_id) ?? null;
+  return { ...revision, document_status: doc?.status ?? null };
 }
 
 export function requireDraftOf(
