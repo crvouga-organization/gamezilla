@@ -38,17 +38,17 @@ function CellContent(props: {
   board: WordTileBoardProps;
   cell: () => WordTileBoardCell | undefined;
 }): JSX.Element {
-  const squareText = () => {
-    const square = props.cell()?.square;
-    return square ? props.board.squareText(square) : '';
-  };
   return (
     <Show
       when={props.cell()?.letter}
       fallback={
-        <span class={styles['square']} aria-hidden="true">
-          {squareText()}
-        </span>
+        <Show when={props.cell()?.square}>
+          {(square) => (
+            <span class={styles['square']} aria-hidden="true">
+              {props.board.squareText(square())}
+            </span>
+          )}
+        </Show>
       }
     >
       <span

@@ -1,6 +1,7 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { SpaceDeviceControlAttr } from '@libs/spaces-device-shared-ts/space-device-state';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
 import {
   useSpaceRoomClientId,
   useSpaceRoomSessionId,
@@ -24,11 +25,24 @@ export function useSpaceMutationControl() {
   const memberId = useMyId();
   const clientId = useSpaceRoomClientId();
   const spaceId = useSpaceRoomSessionId();
+  const entry = useSpaceOpenRoomEntry(() => spaceId() ?? '');
   const state = useSpaceRoomSelector((room) => room);
-  return <A>(args: A): A => {
-    const control = mutationControl(state(), memberId(), clientId());
+  return async <A>(args: A, online: boolean): Promise<A> => {
+    const space = spaceId();
+    const actor = memberId();
+    const device = clientId();
+    const active = entry();
+    const sameSession = () =>
+      space === spaceId() && actor === memberId() && device === clientId();
+    let control = mutationControl(state(), actor, device);
+    if (online && active && control === undefined && device !== null) {
+      await active.room.whenReady({ timeoutMs: 10000 });
+      if (!active.isCurrent() || !sameSession())
+        throw new Error('Use this device before changing the game.');
+      control = mutationControl(active.room.state.read(), actor, device);
+    }
     return {
-      ...(spaceId() === null ? {} : { spaceId: spaceId() }),
+      ...(space === null ? {} : { spaceId: space }),
       ...args,
       ...(control === undefined
         ? {}

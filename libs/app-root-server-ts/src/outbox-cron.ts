@@ -21,7 +21,10 @@ import { retryingConflicts } from '@pkgs/sql-client-root-shared-ts/conflict-retr
 import { createApiObjectStore } from './object-store';
 import { openRequestDb } from './open-request-db-postgres';
 import type { drainAndNotifyOutbox } from './outbox-drain';
-import { withRoundConnection } from './round-connection';
+import {
+  ROUND_DELIVERY_BATCH_SIZE,
+  withRoundConnection,
+} from './round-connection';
 import { runScheduledOutboxRound } from './scheduled-outbox-round';
 import type { ServerHosts } from './server-hosts';
 
@@ -62,6 +65,18 @@ export async function openRoundDb(
   };
 }
 
+const ROUND_STATEMENT_BUDGET = 48;
+
+function statementBudget(limit: number) {
+  let statements = 0;
+  return {
+    count: (): void => {
+      statements += 1;
+    },
+    spent: (): boolean => statements >= limit,
+  };
+}
+
 export async function drainOutboxOnCron(
   env: ApiWorkerEnv,
   ports: {
@@ -84,23 +99,16 @@ export async function drainOutboxOnCron(
     clock.now
   );
   const dbUrl = await resolveCronDbUrl(env, secretStore, secretsEnv);
-  let statements = 0;
-  const countStatement = () => {
-    statements += 1;
-  };
+  const budget = statementBudget(ROUND_STATEMENT_BUDGET);
   return withRoundConnection(
     {
       open: () =>
-        openRoundDb(
-          postgresConnectionString(env, dbUrl),
-          clock,
-          countStatement
-        ),
+        openRoundDb(postgresConnectionString(env, dbUrl), clock, budget.count),
       dbScope: appPostgresDbScope(),
       wait: backoff.wait,
       now: clock.now,
     },
-    async (connected, pause) =>
+    async (connected, pause, afterBatch) =>
       runScheduledOutboxRound({
         ...ports.consumers,
         ...(hosts === undefined ? {} : { hosts }),
@@ -118,7 +126,9 @@ export async function drainOutboxOnCron(
         clock,
         createId,
         pause,
-        shouldYield: () => statements >= 48,
+        afterBatch,
+        limit: ROUND_DELIVERY_BATCH_SIZE,
+        shouldYield: budget.spent,
       })
   );
 }

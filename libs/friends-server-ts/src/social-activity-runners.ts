@@ -3,11 +3,15 @@ import {
   type PersonScope,
   readPersonScope,
 } from '@libs/permissions-shared-ts/access-scope';
-import { scopedDeciderForActor } from '@libs/permissions-shared-ts/decide-for-actor';
+import {
+  type ScopedDecider,
+  scopedDeciderForActor,
+} from '@libs/permissions-shared-ts/decide-for-actor';
 import {
   type AppGrantKey,
   PERMISSION,
 } from '@libs/permissions-shared-ts/permission-catalog';
+import { readAccess } from '@libs/permissions-shared-ts/read-access';
 import {
   type ActivityFeedItem,
   USER_ACTIVITY_FEED_LIMIT,
@@ -32,6 +36,12 @@ import {
   userMatchesSql,
   userPuzzlesSql,
 } from './social-activity-sql';
+import {
+  otherActivityFeedWithScopeSql,
+  otherFriendListWithScopeSql,
+  parseActivityScopeRow,
+  parseFriendsScopeRow,
+} from './social-scope-sql';
 
 type QueryDb = QueryCtx['db'];
 
@@ -332,6 +342,51 @@ type ActivitySourcesResult = {
   readonly reactions: readonly Record<string, unknown>[] | null;
 };
 
+function splitActivityRows(
+  rows: readonly Record<string, unknown>[],
+  flags: ActivityFlags
+): ActivitySourcesResult {
+  const reactionRows = rows
+    .filter((row) => row['activity_source'] === 'reaction')
+    .map((row) => ({
+      target_key: row['id'],
+      user_id: row['related_id'],
+      emoji: row['src'],
+    }));
+  const coreRows = rows.filter((row) => {
+    if (row['activity_source'] !== 'core') return false;
+    const src = row['src'];
+    if (src === 'friendship' && !flags.canFriends) return false;
+    if ((src === 'space' || src === 'space_joined') && !flags.canPresence) {
+      return false;
+    }
+    return true;
+  });
+  return {
+    coreRows,
+    lessons: rows.filter((row) => row['activity_source'] === 'lesson'),
+    puzzles: rows.filter((row) => row['activity_source'] === 'puzzle'),
+    matches: flags.canMatches
+      ? rows.filter((row) => row['activity_source'] === 'match')
+      : [],
+    reactions: reactionRows,
+  };
+}
+
+async function fetchActivitySourcesFallback(
+  db: QueryDb,
+  userId: string,
+  flags: ActivityFlags
+): Promise<ActivitySourcesResult> {
+  const [coreRows, lessons, puzzles, matches] = await Promise.all([
+    db.query(coreSocialActivitySql(userId, flags)),
+    rowsOrEmpty(db, userLessonsSql(userId)),
+    rowsOrEmpty(db, userPuzzlesSql(userId)),
+    flags.canMatches ? rowsOrEmpty(db, userMatchesSql(userId)) : [],
+  ]);
+  return { coreRows, lessons, puzzles, matches, reactions: null };
+}
+
 async function fetchActivitySources(
   db: QueryDb,
   userId: string,
@@ -339,29 +394,10 @@ async function fetchActivitySources(
 ): Promise<ActivitySourcesResult> {
   try {
     const rows = await db.query(activityFeedSql(userId, flags));
-    const reactionRows = rows
-      .filter((row) => row['activity_source'] === 'reaction')
-      .map((row) => ({
-        target_key: row['id'],
-        user_id: row['related_id'],
-        emoji: row['src'],
-      }));
-    return {
-      coreRows: rows.filter((row) => row['activity_source'] === 'core'),
-      lessons: rows.filter((row) => row['activity_source'] === 'lesson'),
-      puzzles: rows.filter((row) => row['activity_source'] === 'puzzle'),
-      matches: rows.filter((row) => row['activity_source'] === 'match'),
-      reactions: reactionRows,
-    };
+    return splitActivityRows(rows, flags);
   } catch (err) {
     if (!isMissingRelation(err)) throw err;
-    const [coreRows, lessons, puzzles, matches] = await Promise.all([
-      db.query(coreSocialActivitySql(userId, flags)),
-      rowsOrEmpty(db, userLessonsSql(userId)),
-      rowsOrEmpty(db, userPuzzlesSql(userId)),
-      flags.canMatches ? rowsOrEmpty(db, userMatchesSql(userId)) : [],
-    ]);
-    return { coreRows, lessons, puzzles, matches, reactions: null };
+    return fetchActivitySourcesFallback(db, userId, flags);
   }
 }
 
@@ -371,71 +407,110 @@ function compareDescIso(a: ActivityFeedItem, b: ActivityFeedItem): number {
   return 0;
 }
 
-async function activityAccess(
+function makeAccessChecker(decide: ScopedDecider, person: PersonScope) {
+  return (key: AppGrantKey, sections?: PersonScope['sections']) =>
+    decide(key, {
+      person: { ...person, sections: { ...person.sections, ...sections } },
+    }).allowed;
+}
+
+async function authorizeReadAccess({ db, env }: QueryCtx): Promise<boolean> {
+  if (env.actorId.length === 0) return false;
+  await readAccess(db, env, env.now().getTime());
+  return true;
+}
+
+async function buildFeedResponse(
+  db: QueryDb,
+  viewerId: string,
+  userId: string,
+  sources: ActivitySourcesResult
+) {
+  const combined = [
+    ...mapCoreSocialToFeed(sources.coreRows),
+    ...mapMatchesToFeed(userId, sources.matches),
+    ...mapLessonsToFeed(sources.lessons),
+    ...mapPuzzlesToFeed(sources.puzzles),
+  ]
+    .sort(compareDescIso)
+    .slice(0, USER_ACTIVITY_FEED_LIMIT);
+  const items =
+    sources.reactions !== null
+      ? applyReactionsToItems(combined, viewerId, sources.reactions)
+      : await attachReactions(db, viewerId, combined);
+  return { restricted: false, items };
+}
+
+async function runSelfActivityFeed(
   ctx: Pick<QueryCtx, 'db' | 'env'>,
   userId: string
 ) {
   const nowMs = ctx.env.now().getTime();
-  const [person, decide] = await Promise.all([
-    ctx.env.actorId === userId
-      ? Promise.resolve<PersonScope>({
-          relation: 'self',
-          friendInCommon: false,
-        })
-      : readPersonScope(ctx.db, {
-          viewerId: ctx.env.actorId,
-          targetId: userId,
-        }),
+  const decide = await scopedDeciderForActor(ctx.db, {
+    identity: ctx.env,
+    nowMs,
+    clientAtMs: nowMs,
+  });
+  const can = makeAccessChecker(decide, {
+    relation: 'self',
+    friendInCommon: false,
+  });
+  if (!can(PERMISSION.profileViewActivity)) {
+    return { restricted: true, items: [] };
+  }
+  const sources = await fetchActivitySources(ctx.db, userId, {
+    canMatches: can(PERMISSION.profileViewMatches),
+    canFriends: can(PERMISSION.profileViewFriends),
+    canPresence: can(PERMISSION.profileViewPresence),
+  });
+  return buildFeedResponse(ctx.db, ctx.env.actorId, userId, sources);
+}
+
+async function runOtherActivityFeed(
+  ctx: Pick<QueryCtx, 'db' | 'env'>,
+  userId: string
+) {
+  const viewerId = ctx.env.actorId;
+  const nowMs = ctx.env.now().getTime();
+  const [combinedResult, decide] = await Promise.all([
+    ctx.db.query(otherActivityFeedWithScopeSql(viewerId, userId)).then(
+      (rows) => ({ ok: true as const, rows }),
+      (err: unknown) => {
+        if (!isMissingRelation(err)) throw err;
+        return { ok: false as const };
+      }
+    ),
     scopedDeciderForActor(ctx.db, {
       identity: ctx.env,
       nowMs,
       clientAtMs: nowMs,
     }),
   ]);
-  const can = (key: AppGrantKey, sections?: PersonScope['sections']) =>
-    decide(key, {
-      person: { ...person, sections: { ...person.sections, ...sections } },
-    }).allowed;
-  return { can };
-}
-
-async function warmActivityAccess(
-  ctx: QueryCtx,
-  { userId }: { readonly userId: string }
-): Promise<boolean> {
-  if (ctx.env.actorId.length === 0) return false;
-  await activityAccess(ctx, userId);
-  return true;
+  const person = combinedResult.ok
+    ? parseActivityScopeRow(combinedResult.rows)
+    : await readPersonScope(ctx.db, { viewerId, targetId: userId });
+  const can = makeAccessChecker(decide, person);
+  if (!can(PERMISSION.profileViewActivity)) {
+    return { restricted: true, items: [] };
+  }
+  const flags: ActivityFlags = {
+    canMatches: can(PERMISSION.profileViewMatches),
+    canFriends: can(PERMISSION.profileViewFriends),
+    canPresence: can(PERMISSION.profileViewPresence),
+  };
+  const sources = combinedResult.ok
+    ? splitActivityRows(combinedResult.rows, flags)
+    : await fetchActivitySourcesFallback(ctx.db, userId, flags);
+  return buildFeedResponse(ctx.db, viewerId, userId, sources);
 }
 
 export const userActivityFeedRunner = implementQuery(userActivityFeed, {
   singleStatement: true,
-  authorize: warmActivityAccess,
-  async run({ db, env }, { userId }) {
-    const viewerId = env.actorId;
-    const access = await activityAccess({ db, env }, userId);
-    if (!access.can(PERMISSION.profileViewActivity)) {
-      return { restricted: true, items: [] };
-    }
-    const { coreRows, lessons, puzzles, matches, reactions } =
-      await fetchActivitySources(db, userId, {
-        canMatches: access.can(PERMISSION.profileViewMatches),
-        canFriends: access.can(PERMISSION.profileViewFriends),
-        canPresence: access.can(PERMISSION.profileViewPresence),
-      });
-    const combined = [
-      ...mapCoreSocialToFeed(coreRows),
-      ...mapMatchesToFeed(userId, matches),
-      ...mapLessonsToFeed(lessons),
-      ...mapPuzzlesToFeed(puzzles),
-    ]
-      .sort(compareDescIso)
-      .slice(0, USER_ACTIVITY_FEED_LIMIT);
-    const items =
-      reactions !== null
-        ? applyReactionsToItems(combined, viewerId, reactions)
-        : await attachReactions(db, viewerId, combined);
-    return { restricted: false, items };
+  authorize: authorizeReadAccess,
+  run(ctx, { userId }) {
+    return ctx.env.actorId === userId
+      ? runSelfActivityFeed(ctx, userId)
+      : runOtherActivityFeed(ctx, userId);
   },
 });
 
@@ -566,21 +641,12 @@ function friendListSql(userId: string, viewerId: string) {
   `;
 }
 
-function friendListRows(db: QueryDb, userId: string, viewerId: string) {
-  return db.query(friendListSql(userId, viewerId));
-}
-
-export const userFriendsListRunner = implementQuery(userFriendsList, {
-  singleStatement: true,
-  authorize: warmActivityAccess,
-  async run({ db, env }, { userId }) {
-    const viewerId = env.actorId;
-    const access = await activityAccess({ db, env }, userId);
-    if (!access.can(PERMISSION.profileViewFriends)) {
-      return { restricted: true, total: 0, friends: [] };
-    }
-    const friendRows = await friendListRows(db, userId, viewerId);
-    const friends: UserFriendEntry[] = friendRows.map((row) => {
+function mapFriendEntries(
+  rows: readonly Record<string, unknown>[]
+): UserFriendEntry[] {
+  return rows
+    .filter((row) => row['fid'] !== '__scope__')
+    .map((row) => {
       const relation = friendRelation(row['relation']);
       return {
         userId: String(row['fid'] ?? ''),
@@ -592,6 +658,50 @@ export const userFriendsListRunner = implementQuery(userFriendsList, {
         liveSpaceTitle: null,
       };
     });
+}
+
+function friendListRows(db: QueryDb, userId: string, viewerId: string) {
+  return db.query(friendListSql(userId, viewerId));
+}
+
+export const userFriendsListRunner = implementQuery(userFriendsList, {
+  singleStatement: true,
+  authorize: authorizeReadAccess,
+  async run({ db, env }, { userId }) {
+    const viewerId = env.actorId;
+    const nowMs = env.now().getTime();
+    if (viewerId === userId) {
+      const decide = await scopedDeciderForActor(db, {
+        identity: env,
+        nowMs,
+        clientAtMs: nowMs,
+      });
+      const can = makeAccessChecker(decide, {
+        relation: 'self',
+        friendInCommon: false,
+      });
+      if (!can(PERMISSION.profileViewFriends)) {
+        return { restricted: true, total: 0, friends: [] };
+      }
+      const friends = mapFriendEntries(
+        await friendListRows(db, userId, viewerId)
+      );
+      return { restricted: false, total: friends.length, friends };
+    }
+    const [rows, decide] = await Promise.all([
+      db.query(otherFriendListWithScopeSql(userId, viewerId)),
+      scopedDeciderForActor(db, {
+        identity: env,
+        nowMs,
+        clientAtMs: nowMs,
+      }),
+    ]);
+    const person = parseFriendsScopeRow(rows);
+    const can = makeAccessChecker(decide, person);
+    if (!can(PERMISSION.profileViewFriends)) {
+      return { restricted: true, total: 0, friends: [] };
+    }
+    const friends = mapFriendEntries(rows);
     return { restricted: false, total: friends.length, friends };
   },
 });

@@ -10,6 +10,10 @@ import { present } from '../present-value';
 const PREFIX = 'pick:';
 const NUMBERS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 
+export const SECRET_PICK_SETUPS = NUMBERS.slice(1).map(
+  (n) => `private-pick-${n}`
+);
+
 type Guess = { readonly n: number; readonly outcome: string };
 
 function parse(action: string): Guess | null {
@@ -94,13 +98,17 @@ export const SECRET_PICK_RULES: GameRules = {
     }));
   },
   setup: {
-    accept: (setup) => (/^n[2-9]$/.test(setup) ? setup : null),
-    random: (random) => `n${String(2 + Math.floor(random() * 8))}`,
+    accept: (setup) => (SECRET_PICK_SETUPS.includes(setup) ? setup : null),
+    random: (random) =>
+      present(
+        SECRET_PICK_SETUPS[Math.floor(random() * SECRET_PICK_SETUPS.length)],
+        'private pick'
+      ),
     resolve: (position, proposal, setups) => {
       const actions = actionsOf(position);
       if (actions === null || !legal(position).includes(proposal)) return null;
       const defender = moverAt(actions.length) === 'white' ? 'black' : 'white';
-      const hidden = Number(setups[defender].slice(1));
+      const hidden = Number(setups[defender].at(-1));
       const n = Number(proposal.slice(1));
       if (n === hidden) return `${proposal}:found`;
       return `${proposal}:${hidden > n ? 'higher' : 'lower'}`;

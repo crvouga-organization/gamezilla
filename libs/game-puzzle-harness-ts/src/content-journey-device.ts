@@ -173,6 +173,13 @@ async function showHub(
       }
       await home.wait('visible', {
         ...device,
+        visibleOr: [PLACES.progress.mark, 'game-result-close'],
+      });
+      if (await home.isVisible()) return;
+      if (await ui.get(PLACES.progress.mark).isVisible())
+        await ui.get(Handles.navBack).tap(device);
+      await home.wait('visible', {
+        ...device,
         visibleOr: ['game-result-close'],
       });
       if (await ui.get('game-result-close').isVisible()) {

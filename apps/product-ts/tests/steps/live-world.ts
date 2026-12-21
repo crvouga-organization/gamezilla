@@ -61,7 +61,10 @@ import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
 import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { journeyNavigation } from './live-journey-navigation';
+import {
+  journeyNavigation,
+  withClipboardPermission,
+} from './live-journey-navigation';
 import { liveJourneyPeerDevice } from './live-peer-device';
 import { wallWait } from './wall-wait';
 
@@ -191,7 +194,10 @@ function journeyActions(
   return {
     act: async (name, gestures) => {
       const current = await ensureHost(target, devices);
-      await timedAct(devices, current, gestures, name);
+      const act = () => timedAct(devices, current, gestures, name);
+      if (name === 'showPeopleSharing')
+        await withClipboardPermission(target, current, 'clipboard-write', act);
+      else await act();
       await captureBoard?.(current.view, name);
     },
     actAsGuest: async (name, gestures) => {
@@ -329,6 +335,9 @@ async function closeBrowsing(
   cleanups: Map<string, JourneyGestures>,
   failureFlag: FailureFlag
 ): Promise<void> {
+  const previous = await Promise.allSettled(
+    devices.previousPeers.map((device) => device.close())
+  );
   let failure: unknown = null;
   try {
     const host = devices.host;
@@ -341,11 +350,8 @@ async function closeBrowsing(
       await host.close();
     }
   } finally {
-    const peers = [...devices.previousPeers, devices.guest];
-    const closed = await Promise.allSettled(
-      peers.map((device) => device?.close())
-    );
-    for (const result of closed)
+    const closed = await Promise.allSettled([devices.guest?.close()]);
+    for (const result of [...previous, ...closed])
       if (result.status === 'rejected') failure ??= result.reason;
   }
   if (failure === null) return;

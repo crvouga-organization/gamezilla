@@ -84,7 +84,7 @@ export function noteTarget(lib: Library, data: unknown) {
   if (images !== note.image) throw Error('Unknown image');
   return { m, note };
 }
-export function saveNote(lib: Library, data: unknown) {
+function saveNote(lib: Library, data: unknown) {
   const { m, note } = noteTarget(lib, data);
   const path = join(storage, m.run, 'feedback.json');
 

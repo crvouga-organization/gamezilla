@@ -200,9 +200,7 @@ function usePublicationActions(props: ContentPublicationControlsViewProps) {
     operation: () => props.onValidate(),
     labels: {
       get idle() {
-        return props.validation === 'unchecked' || props.validation === null
-          ? t`Validate`
-          : t`Validate again`;
+        return props.validation !== 'invalid' ? t`Validate` : t`Validate again`;
       },
       get loading() {
         return t`Checking…`;

@@ -156,7 +156,7 @@ class BrowserNode {
     };
   }
 }
-export function browserDriver(page: Page, origin: string): Driver {
+function browserDriver(page: Page, origin: string): Driver {
   return {
     kind: 'playwright',
     launch: async () => {

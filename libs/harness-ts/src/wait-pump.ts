@@ -14,7 +14,7 @@ async function flushMicrotasks(): Promise<void> {
   for (let i = 0; i < 32; i += 1) await Promise.resolve();
 }
 
-export function yieldEventLoop(): Promise<void> {
+function yieldEventLoop(): Promise<void> {
   return new Promise((resolve) => {
     const g = globalThis;
     if (typeof g.setImmediate === 'function') {

@@ -84,6 +84,10 @@
   display: flex;
   align-self: center;
   justify-content: flex-end;
+  min-inline-size: 7.5rem;
+}
+.action > :only-child {
+  flex: 1;
 }
 .state {
   color: var(--ui-color-text-secondary);

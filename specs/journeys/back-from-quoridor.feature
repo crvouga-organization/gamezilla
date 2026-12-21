@@ -1,6 +1,6 @@
 @domain:journeys
 Feature: Going back from a Classic Quoridor game
-  Alice can keep playing when she changes her mind about resigning. Once she resigns a quick game she returns to the game's choices.
+  Alice can keep playing when she changes her mind about resigning. Once she resigns she can start another game with bots or go back to the game's choices.
 
   Rule: Going back only ends play when the player confirms
 

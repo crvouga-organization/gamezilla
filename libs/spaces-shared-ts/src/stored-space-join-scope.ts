@@ -1,9 +1,8 @@
 import type { AccessScope } from '@libs/permissions-shared-ts/access-scope';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { spaceUserEntityId } from './participation-ids';
 import type { SpaceActor } from './stored-space-presence';
-import { storedSpacePresence } from './stored-space-presence';
+import { membershipRole, readSpaceMembership } from './stored-space-presence';
 
 export async function areSpaceFriends(
   tx: Pick<SqlClient, 'query'>,
@@ -44,44 +43,18 @@ export async function areSpaceFriends(
   return rows.length > 0;
 }
 
-type LiveSpaceRow = {
-  readonly visibility: string | null;
-  readonly host_member_id: string | null;
-  readonly host_account_id: string | null;
-};
-
-async function isListed(
-  db: Pick<SqlClient, 'query'>,
-  spaceId: string,
-  actor: SpaceActor
-): Promise<boolean> {
-  const rows = await db.query(sql<{ readonly id: string }>`
-    SELECT id FROM spaces_users
-    WHERE id = ${spaceUserEntityId(spaceId, actor.memberId)}
-      AND deleted_at IS NULL
-    LIMIT 1
-  `);
-  return rows.length > 0;
-}
-
 export async function storedSpaceJoinScope(
   db: Pick<SqlClient, 'query'>,
   spaceId: string,
   actor: SpaceActor
 ): Promise<AccessScope | null> {
-  const rows = await db.query(sql<LiveSpaceRow>`
-    SELECT visibility, host_member_id, host_account_id
-    FROM spaces WHERE id = ${spaceId}
-      AND deleted_at IS NULL AND (stopped_at IS NULL AND ended_at IS NULL)
-    LIMIT 1
-  `);
-  const row = rows[0];
+  const row = await readSpaceMembership(db, spaceId, actor);
   if (row === undefined) return null;
   return {
-    spacePresence: await storedSpacePresence(db, spaceId, actor),
+    spacePresence: membershipRole(row, actor),
     spaceAdmission: {
       visibility: row.visibility ?? 'private',
-      listed: await isListed(db, spaceId, actor),
+      listed: row.listed_id != null,
       friendOfHost: await areSpaceFriends(db, {
         viewerMemberId: actor.memberId,
         hostAccountId: row.host_account_id,

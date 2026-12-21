@@ -14,7 +14,7 @@ import {
   SECRET_PICK_GAME,
   SECRET_PICK_TURN_GAME,
 } from './secret-pick-game';
-import { SECRET_PICK_RULES } from './secret-pick-rules';
+import { SECRET_PICK_RULES, SECRET_PICK_SETUPS } from './secret-pick-rules';
 
 const setup = present(SECRET_PICK_RULES.setup, 'SECRET_PICK_RULES.setup');
 
@@ -58,26 +58,15 @@ test('a game whose answers spell out the hidden setup is refused', () => {
   const rules = { ...SECRET_PICK_RULES, setup: telling };
   const lenient = faulty({
     setup: telling,
-    play: (position, action, history, actions) =>
-      SECRET_PICK_RULES.play(
-        position,
-        action.replace(/:n[1-9]$/, ''),
-        history,
-        actions
-      ) === null
-        ? null
-        : {
-            ...present(
-              SECRET_PICK_RULES.play(
-                position,
-                action.replace(/:n[1-9]$/, ''),
-                history,
-                actions
-              ),
-              "SECRET_PICK_RULES.play( position, action.replace(/:n[1-9]$/, ''), history, actio"
-            ),
-            label: action,
-          },
+    play: (position, action, history, actions) => {
+      const suffix = SECRET_PICK_SETUPS.find((value) =>
+        action.endsWith(`:${value}`)
+      );
+      const answer =
+        suffix === undefined ? action : action.slice(0, -suffix.length - 1);
+      const played = SECRET_PICK_RULES.play(position, answer, history, actions);
+      return played === null ? null : { ...played, label: action };
+    },
     legal: rules.legal,
   });
   expect(

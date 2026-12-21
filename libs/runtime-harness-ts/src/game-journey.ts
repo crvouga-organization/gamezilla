@@ -1,5 +1,5 @@
 import type { PlayableGame } from '@libs/game-session-harness-ts/harness-game';
-import { playedRules } from '@libs/game-session-harness-ts/played-rules';
+import { playedRulesOf } from '@libs/game-session-harness-ts/played-rules';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
 import {
@@ -148,7 +148,8 @@ async function playEndingMove(
 
 export async function playGameJourney(
   host: JourneyHost,
-  game: PlayableGame
+  game: PlayableGame,
+  beforeMove?: () => Promise<void>
 ): Promise<boolean> {
   const id = game.shared.id;
   await host.open('signed-in');
@@ -171,6 +172,7 @@ export async function playGameJourney(
     : [host.actAsGuest, host.act];
   const victory = game.fixtures.firstSideVictory;
   for (const [index, action] of victory.entries()) {
+    await beforeMove?.();
     const play =
       index === victory.length - 1 ? playEndingMove : playJourneyMove;
     await (index % 2 === 0 ? mover : opponent)('playJourneyMove', (ui) =>
@@ -188,13 +190,11 @@ export async function observeGameJourney(
   const [winner, loser] = first
     ? [host.act, host.actAsGuest]
     : [host.actAsGuest, host.act];
-  const { setups, firstSideVictory: victory } = game.fixtures;
-  const rules = game.shared.turnGame.rules;
-  const finished = (
-    setups === undefined
-      ? rules
-      : playedRules(rules, setups, 'reveal-on-victory')
-  ).replay(victory, victory.length);
+  const victory = game.fixtures.firstSideVictory;
+  const finished = playedRulesOf(game, 'matched').replay(
+    victory,
+    victory.length
+  );
   const sameGame = async (ui: Driver) => {
     check(
       (await ui.get('multiplayer-game').attribute('data-fen')) === finished,

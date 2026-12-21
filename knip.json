@@ -1,8 +1,26 @@
 {
   "ignoreIssues": {
-    "**/*.stories.{ts,tsx}": ["exports"]
+    "**/*.stories.{ts,tsx}": ["exports"],
+    "apps/review-harness-ts/types/*.d.ts": ["exports"],
+    "apps/review-harness-ts/vite.config.mts": ["exports"]
   },
   "workspaces": {
+    "apps/harness-ts": {
+      "entry": ["tests/walkthroughs/*-smoke.ts"]
+    },
+    "apps/product-ts": {
+      "entry": [
+        "scripts/check-local-play.ts",
+        "scripts/isolated-browser-stack.ts"
+      ]
+    },
+    "apps/review-harness-ts": {
+      "vite": false,
+      "entry": ["src/main.tsx", "vite.config.mts", "types/*.d.ts"]
+    },
+    "libs/observatory-harness-ts": {
+      "entry": ["tests/steps/*.steps.ts"]
+    },
     "pkgs/ui-root-harness-ts": {
       "playwright": false,
       "entry": [

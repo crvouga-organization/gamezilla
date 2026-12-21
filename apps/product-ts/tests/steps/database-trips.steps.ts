@@ -11,7 +11,7 @@ import { eventually, Then } from './define';
 import { requireSecret } from './live-world';
 import { wallWait } from './wall-wait';
 
-export const REACH_DATABASE_MS_LIMIT = 60;
+const REACH_DATABASE_MS_LIMIT = 60;
 const PROBES = 3;
 const TRACE_WAIT_MS = 3 * 60 * 1000;
 const RETRY_MS = 10_000;
