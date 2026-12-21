@@ -21,6 +21,7 @@ import type {
   FramePeople,
   FramePhase,
   FramePlay,
+  FramePlaySetup,
   FrameRecord,
   FrameResult,
   FrameSetup,
@@ -65,8 +66,6 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
   /** May create a game (before there is one). */
   readonly canCreate: boolean;
   readonly quickStart: boolean;
-  /** Whether the local board can be submitted with a new bot game. */
-  readonly previewComplete?: boolean | undefined;
   readonly onShare?: (() => void) | undefined;
   readonly entry?:
     | {
@@ -87,6 +86,8 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
   /** The seats around the board once the game is played. */
   readonly table: FrameTable;
   readonly play: FramePlay;
+  /** Private setup during the opening phase of play; `null` once play moves on. */
+  readonly playSetup?: FramePlaySetup | null | undefined;
   /** Once the game is over. */
   readonly result: FrameResult | null;
   readonly next: FrameNext;
@@ -122,6 +123,7 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
     settings?: FriendSettings
   ) => Promise<void>;
   readonly onRandomSetup: () => Promise<void>;
+  readonly onChooseSetup?: (() => Promise<void>) | undefined;
   /** Put the finished game away: the result's way out when no next game starts. */
   readonly onBack: () => void;
   /** Resigning and cancelling, asked from outside the view too. */

@@ -71,8 +71,7 @@ function useFrameStart(
         side !== null && model.canJoin()
           ? {
               ready: game.ready.includes(side),
-              blocked:
-                model.privateSetup.has() && !model.privateSetup.complete(),
+              blocked: false,
             }
           : null,
       canStart: model.canStart(),
@@ -100,7 +99,6 @@ export function useExpiredArenaSetup(
         choices: null,
         invitation: null,
       })),
-      privateSetup: null,
       options: null,
       start: {
         reason: { kind: 'arena-expired' },
@@ -124,8 +122,6 @@ export function useFrameSetup(
     const game = model.current();
     const begin = start();
     if (game === null || begin === null) return null;
-    const side = model.mySide();
-    const ready = side !== null && game.ready.includes(side);
     return {
       viewerNotice: frameViewerNotice(
         viewer.role(),
@@ -135,13 +131,6 @@ export function useFrameSetup(
       takeSeat:
         viewer.role() === 'member' ? (viewer.openSides()[0] ?? null) : null,
       seats: seats(),
-      privateSetup:
-        model.privateSetup.has() && side !== null
-          ? {
-              complete: model.privateSetup.complete(),
-              locked: ready || !model.connected(),
-            }
-          : null,
       options: options(),
       start: begin,
     };

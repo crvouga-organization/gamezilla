@@ -2,7 +2,6 @@ import {
   GameSetupMode,
   useSetupGameName,
 } from '@libs/spaces-client-ts/game-setup-mode';
-import { GameLobbySetupBoard } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
@@ -90,11 +89,6 @@ function setupBody(
             when={bots()}
             fallback={<FriendTerms session={props.session} choices={friend} />}
           >
-            <Show when={!props.session.quickStart}>
-              <GameLobbySetupBoard>
-                {props.session.setupBoard}
-              </GameLobbySetupBoard>
-            </Show>
             {bot.difficulty()}
           </Show>
         </Show>
