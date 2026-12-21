@@ -419,7 +419,9 @@ function useWayBack(): EmptyStateAction | undefined {
   const router = useOptionalRouter();
   if (router === undefined) return undefined;
   return {
-    label: t`Go back`,
+    get label() {
+      return t`Go back`;
+    },
     onClick: () => changeDestination(router, { returnTo: '/' }),
   };
 }
