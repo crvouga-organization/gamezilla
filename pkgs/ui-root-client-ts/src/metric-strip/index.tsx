@@ -1,7 +1,33 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import { createMemo, For } from 'solid-js';
+
+const METRIC_MAX_ACROSS = 6;
+
+type MetricRows = {
+  readonly units: number;
+  readonly span: (index: number) => number;
+};
+
+function lcm(a: number, b: number): number {
+  for (let times = 1; times < b; times += 1) {
+    if ((a * times) % b === 0) return a * times;
+  }
+  return a * b;
+}
+
+export function metricRows(count: number, across: number): MetricRows {
+  if (count <= 0) return { units: 1, span: () => 1 };
+  const rows = Math.ceil(count / Math.max(1, Math.min(across, count)));
+  const perRow = Math.ceil(count / rows);
+  const last = count - perRow * (rows - 1);
+  const units = lcm(perRow, last);
+  return {
+    units,
+    span: (index) => (index >= count - last ? units / last : units / perRow),
+  };
+}
 
 export type SummaryMetric = {
   readonly label: JSX.Element;
@@ -18,37 +44,67 @@ export type MetricStripProps = {
   readonly tileMinWidth?: 'sm' | 'md' | undefined;
 };
 
-const TILE_MIN_WIDTH = { sm: '104px', md: '152px' } as const;
+const ACROSS = Array.from({ length: METRIC_MAX_ACROSS }, (_, i) => i + 1);
+
+function layoutStyle(
+  plans: readonly MetricRows[],
+  pick: (plan: MetricRows) => number,
+  name: 'units' | 'span'
+): JSX.CSSProperties {
+  return Object.fromEntries(
+    plans.map((plan, i) => [`--${name}-${i + 1}`, String(pick(plan))])
+  );
+}
 
 /**
- * A row of equal stat tiles, wrapping when they no longer fit: a caption,
- * the number in the `stat` role, and an optional footnote. Values retain their units and never imply a verdict;
- * a count that can pass 1,000 is passed compact (`formatCompactNumber`).
+ * A row of stat tiles, wrapping when they no longer fit: a caption, the
+ * number in the `stat` role, and an optional footnote. Rows are balanced
+ * and the last one stretches across the strip, so an odd count never
+ * leaves an empty cell (five tiles on a phone are three and two). Values
+ * retain their units and never imply a verdict; a count that can pass
+ * 1,000 is passed compact (`formatCompactNumber`).
  */
 export function MetricStrip(props: MetricStripProps): JSX.Element {
+  const plans = createMemo(() =>
+    ACROSS.map((across) => metricRows(props.metrics.length, across))
+  );
   return (
-    <dl
-      aria-label={props['aria-label']}
-      class="grid m-0 gap-2"
-      style={{
-        'grid-template-columns': `repeat(auto-fit, minmax(${TILE_MIN_WIDTH[props.tileMinWidth ?? 'sm']}, 1fr))`,
-      }}
-      {...dataAttrs({ component: 'MetricStrip', ...props.dataSet })}
+    <div class="metricStrip" data-tile={props.tileMinWidth ?? 'sm'}>
+      <dl
+        aria-label={props['aria-label']}
+        class="grid m-0 gap-2 metricGrid"
+        style={layoutStyle(plans(), (plan) => plan.units, 'units')}
+        {...dataAttrs({ component: 'MetricStrip', ...props.dataSet })}
+      >
+        <For each={props.metrics}>
+          {(metric, index) => (
+            <MetricTile
+              metric={metric}
+              style={layoutStyle(plans(), (plan) => plan.span(index()), 'span')}
+            />
+          )}
+        </For>
+      </dl>
+    </div>
+  );
+}
+
+function MetricTile(props: {
+  metric: SummaryMetric;
+  style: JSX.CSSProperties;
+}): JSX.Element {
+  const metric = () => props.metric;
+  return (
+    <div
+      class="grid grid-rows-subgrid row-span-3 gap-1 min-w-0 rounded-card bg-surface px-3 py-3 metricTile"
+      style={props.style}
+      data-testid={metric().testId}
     >
-      <For each={props.metrics}>
-        {(metric) => (
-          <div
-            class="grid grid-rows-subgrid row-span-3 gap-1 min-w-0 rounded-card bg-surface px-3 py-3"
-            data-testid={metric.testId}
-          >
-            <dt class="text textCaption line-clamp-2">{metric.label}</dt>
-            <dd class="text textStat m-0" data-testid={metric.valueTestId}>
-              {metric.value}
-            </dd>
-            <dd class="text textCaption m-0">{metric.detail}</dd>
-          </div>
-        )}
-      </For>
-    </dl>
+      <dt class="text textCaption line-clamp-2">{metric().label}</dt>
+      <dd class="text textStat m-0" data-testid={metric().valueTestId}>
+        {metric().value}
+      </dd>
+      <dd class="text textCaption m-0">{metric().detail}</dd>
+    </div>
   );
 }

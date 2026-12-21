@@ -36,6 +36,25 @@ function Strips(): JSX.Element {
   );
 }
 
+export function MetricStripOddCountExample(): JSX.Element {
+  return (
+    <ExampleRoot>
+      <ExampleSection title="MetricStrip: five figures fill every row">
+        <MetricStrip
+          aria-label="Puzzle record"
+          metrics={[
+            { label: 'Played', value: 6 },
+            { label: 'Solved', value: 3 },
+            { label: 'Missed', value: 3 },
+            { label: 'Accuracy', value: '50%' },
+            { label: 'Streak', value: 1, detail: 'Best 2' },
+          ]}
+        />
+      </ExampleSection>
+    </ExampleRoot>
+  );
+}
+
 export default function MetricStripExample(): JSX.Element {
   return (
     <ExampleRoot>

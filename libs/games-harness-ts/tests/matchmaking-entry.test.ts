@@ -29,6 +29,12 @@ const enterTwice = scenarioAction({
         for (const node of record.addedNodes) {
           if (node.textContent?.includes('Not available'))
             refusals.push('Not available');
+          if (
+            node instanceof HTMLElement &&
+            (node.dataset['testid'] === 'multiplayer-access-denial' ||
+              node.querySelector('[data-testid="multiplayer-access-denial"]'))
+          )
+            refusals.push('multiplayer-access-denial');
         }
       }
     });

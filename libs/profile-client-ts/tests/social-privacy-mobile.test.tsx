@@ -87,7 +87,7 @@ test('each dropdown stacks under its title inside a settings row, as the Appeara
   mountSocialPrivacy(PHONE);
   const selects = [
     'Profile details',
-    'Location visibility',
+    'Location detail',
     'Activity feed',
     'Friends list',
     'Match history',
@@ -98,7 +98,7 @@ test('each dropdown stacks under its title inside a settings row, as the Appeara
   ];
 
   for (const label of selects) {
-    const value = label === 'Location visibility' ? 'Hidden' : 'Everyone';
+    const value = label === 'Location detail' ? 'Hidden' : 'Everyone';
     const trigger = screen.getByRole('button', { name: `${label} ${value}` });
     expect(trigger.getAttribute('aria-label')).toBe(label);
     expect(trigger.getAttribute('aria-haspopup')).toBe('listbox');
@@ -116,9 +116,9 @@ test('the page is a settings page: groups are labelled above their rows, never t
     (heading) => heading.textContent
   );
   expect(labels).toEqual([
-    'Account & discoverability',
-    'Profile & info visibility',
-    'Interactions',
-    'Account data',
+    'Your account',
+    'What people see',
+    'Who can reach you',
+    'Your data',
   ]);
 });

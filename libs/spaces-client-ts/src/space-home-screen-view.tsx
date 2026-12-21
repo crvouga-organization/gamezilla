@@ -8,9 +8,11 @@ import {
   type SpacePerson,
   type SpaceViewerCan,
 } from '@pkgs/space-ui-client-ts/visit';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import {
+  SPACE_HOME_INVITE_TEST_ID,
   SPACE_QUICK_ACTIONS_TEST_ID,
   spaceQuickActions,
   useSpaceActionCopy,
@@ -81,6 +83,15 @@ function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
   );
   const presentPeople = createMemo(() => chrome.presentPeople ?? []);
   const games = createMemo(() => spaceLauncherGames(props.games));
+  const session = useSpaceSessionStatus();
+  const invite = createMemo(() => {
+    const share = chrome.onShare;
+    const alone =
+      presentCount() === 1 && !props.offline && session?.readOnly !== true;
+    return props.can.chooseGame && alone && share !== undefined
+      ? { onPress: share, testId: SPACE_HOME_INVITE_TEST_ID }
+      : undefined;
+  });
   const quickActions = createMemo(() =>
     props.can.chooseGame
       ? spaceQuickActions(
@@ -113,6 +124,7 @@ function useSpaceHomeModel(props: SpaceHomeScreenViewProps) {
     presentPeople,
     games,
     quickActions,
+    invite,
     opening,
     onAction,
     onChoose,
@@ -135,6 +147,7 @@ export function SpaceHomeScreenView(
       people={model.presentPeople()}
       games={model.games()}
       quickActions={model.quickActions()}
+      invite={model.invite()}
       prepare={(key) => {
         if (!props.can.chooseGame || props.offline) return;
         const game = props.games.find((candidate) => candidate.id === key);

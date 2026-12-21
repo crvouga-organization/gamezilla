@@ -1,6 +1,7 @@
 import { useResultReveal } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
+  explained,
   Narrative,
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
@@ -143,9 +144,33 @@ function useConfirmation(props: ConfirmationRequest) {
     const reason = unavailable();
     return reason === null
       ? props.match.onConfirm()
-      : Promise.reject(new Error(reason));
+      : Promise.reject(explained(reason));
   };
   return { ended, unavailable, confirm };
+}
+
+function ConfirmQuestion(props: { readonly abort: boolean }): JSX.Element {
+  return (
+    <Show when={props.abort} fallback={<Trans>Resign this game?</Trans>}>
+      <Trans>Abort this game?</Trans>
+    </Show>
+  );
+}
+
+function ConfirmCommand(props: { readonly abort: boolean }): JSX.Element {
+  return (
+    <Show when={props.abort} fallback={<Trans>Resign</Trans>}>
+      <Trans>Abort game</Trans>
+    </Show>
+  );
+}
+
+function ConfirmFailure(props: { readonly abort: boolean }): JSX.Element {
+  return (
+    <Show when={props.abort} fallback={<Trans>Couldn't resign the game</Trans>}>
+      <Trans>Couldn't abort the game</Trans>
+    </Show>
+  );
 }
 
 /** The resign and abort confirmation, which outlives the screen under it. */
@@ -159,14 +184,7 @@ export function MatchmakingConfirmView(
       consequence="destructive"
       visible={visible()}
       onClose={() => props.match.onCloseConfirm()}
-      title={
-        <Show
-          when={props.match.confirming === 'abort'}
-          fallback={<Trans>Resign multiplayer game?</Trans>}
-        >
-          <Trans>Abort the multiplayer game?</Trans>
-        </Show>
-      }
+      title={<ConfirmQuestion abort={props.match.confirming === 'abort'} />}
       message={
         <Switch fallback={<Trans>Your opponent will win this game.</Trans>}>
           <Match when={unavailable()}>
@@ -185,8 +203,16 @@ export function MatchmakingConfirmView(
         </Switch>
       }
       submitDisabled={unavailable() !== null}
+      errorTitle={<ConfirmFailure abort={props.match.confirming === 'abort'} />}
+      errorBody={
+        <Trans>
+          The game may still be going. Check your connection and try again.
+        </Trans>
+      }
       operation={confirm}
-      submitLabel={<Trans>Confirm</Trans>}
+      submitLabel={
+        <ConfirmCommand abort={props.match.confirming === 'abort'} />
+      }
       cancelLabel={
         <Show when={ended()} fallback={<Trans>Keep playing</Trans>}>
           <Trans>View result</Trans>

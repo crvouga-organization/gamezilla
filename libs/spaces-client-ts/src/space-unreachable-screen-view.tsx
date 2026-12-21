@@ -35,18 +35,18 @@ export function SpaceUnreachableScreenView(
       <Recovery
         cause="unreachable"
         title={t`Can't reach this space right now`}
-        body={t`${props.title} didn't answer. Check your connection and try again, or go back to Spaces.`}
+        body={t`${props.title} didn't answer. Check your connection, then try again.`}
         testId={Handles.spaceUnreachable}
       >
         <Action
-          scope="choice"
+          scope="turn"
           purpose="alternative"
           label={<Trans>Back to Spaces</Trans>}
           run={() => props.onBackToSpaces()}
           dataSet={{ testid: Handles.spaceUnreachableBack }}
         />
         <Action
-          scope="choice"
+          scope="turn"
           label={<Trans>Try again</Trans>}
           run={() => props.onRetry()}
           dataSet={{ testid: Handles.spaceUnreachableRetry }}

@@ -14,7 +14,7 @@ import {
   Related,
   Section,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Alert, Empty } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Empty, Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
@@ -127,6 +127,9 @@ export function ContentPackItemRow(
 export type ContentPackEditorViewProps = {
   /** The working pack could be read; otherwise a kept copy is the way on. */
   readonly readable: boolean;
+  /** Opens the kept copies; left out when no other copy is kept. */
+  readonly onChooseCopy?: (() => void) | undefined;
+  readonly onReturnToLibrary: () => void;
   /** How many puzzles the pack holds. */
   readonly count: number;
   /** One `ContentPackItemRow` per puzzle, in the pack's order. */
@@ -272,38 +275,75 @@ export function ContentPackEditorView(
   );
 }
 
+function UnreadablePack(
+  props: Pick<ContentPackEditorViewProps, 'onChooseCopy' | 'onReturnToLibrary'>
+): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Failure
+      scope="section"
+      title={t`This copy of the pack does not open`}
+      body={
+        props.onChooseCopy === undefined
+          ? t`No earlier copy is kept. Your puzzles themselves are not affected.`
+          : t`Your puzzles are not affected. Go back to an earlier copy to keep building.`
+      }
+      next={
+        props.onChooseCopy === undefined
+          ? {
+              label: t`Return to puzzles`,
+              onClick: () => props.onReturnToLibrary(),
+            }
+          : {
+              label: t`Choose a copy`,
+              onClick: props.onChooseCopy,
+              dataSet: { testid: 'content-pack-choose-copy' },
+            }
+      }
+    />
+  );
+}
+
 function PackOrder(props: {
   readonly pack: Pick<
     ContentPackEditorViewProps,
-    'readable' | 'count' | 'order'
+    'readable' | 'count' | 'order' | 'onChooseCopy' | 'onReturnToLibrary'
   >;
 }): JSX.Element {
   return (
     <Show
       when={props.pack.readable}
       fallback={
-        <Alert severity="error">
-          <Trans>
-            This pack cannot be read. Choose one of its draft copies to
-            continue.
-          </Trans>
-        </Alert>
+        <UnreadablePack
+          onChooseCopy={props.pack.onChooseCopy}
+          onReturnToLibrary={props.pack.onReturnToLibrary}
+        />
       }
     >
       <Collection
         scope="topic"
         title={<Trans>Puzzles in this pack</Trans>}
         dataSet={{ testid: 'content-pack-order' }}
-        note={<Trans>Use the row menu to reorder or remove a puzzle.</Trans>}
+        note={
+          <Show when={props.pack.count > 0}>
+            <Trans>
+              Solvers play them in this order. Open a puzzle to edit it; use its
+              menu to move or remove it.
+            </Trans>
+          </Show>
+        }
       >
         <Show
           when={props.pack.count > 0}
           fallback={
-            <Entry
-              behavior="read"
+            <Empty
+              scope="section"
+              subject="puzzle"
               title={<Trans>No puzzles yet</Trans>}
-              description={
-                <Trans>Add a published puzzle or create a new draft.</Trans>
+              body={
+                <Trans>
+                  Create a new puzzle, or add a published one from the list.
+                </Trans>
               }
             />
           }

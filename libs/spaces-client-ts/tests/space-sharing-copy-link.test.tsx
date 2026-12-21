@@ -43,11 +43,11 @@ async function triggerShare(
   flush();
 }
 
-test('Share copies the link with a toast when no built-in share API is available', async () => {
+test('Copy link copies the link with a toast when no built-in share API is available', async () => {
   await triggerShare(() => Promise.resolve(), 'copy');
   expect(screen.getByTestId('toast').textContent).toContain('Link copied');
   expect(screen.getByTestId(Handles.spaceCopyLink).textContent).toContain(
-    'Share'
+    'Copy link'
   );
   expect(screen.queryByTestId('toast-retry')).toBeNull();
 });
@@ -60,17 +60,17 @@ test('a link that could not be copied is a toast with a way to try again', async
   expect(screen.getByTestId('toast').textContent).toContain("Couldn't copy");
   expect(screen.getByTestId('toast-retry')).toBeTruthy();
   expect(screen.getByTestId(Handles.spaceCopyLink).textContent).toContain(
-    'Share'
+    'Copy link'
   );
 });
 
-test('Share uses the built-in share API without showing a Link copied toast', async () => {
+test('Share link uses the built-in share API without showing a Link copied toast', async () => {
   const onShare = mock(() => Promise.resolve());
   await triggerShare(onShare, 'native');
   expect(onShare).toHaveBeenCalledTimes(1);
   expect(screen.queryByTestId('toast')).toBeNull();
   expect(screen.getByTestId(Handles.spaceCopyLink).textContent).toContain(
-    'Share'
+    'Share link'
   );
 });
 
@@ -83,7 +83,7 @@ test('a built-in share failure reports Couldn’t share with a retry action', as
   expect(screen.getByTestId('toast-retry')).toBeTruthy();
 });
 
-test('People sheet combines the people list and Add person + Share action bar with no tabs', () => {
+test('People sheet combines the people list and Add person + Share link action bar with no tabs', () => {
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
@@ -122,6 +122,6 @@ test('People sheet combines the people list and Add person + Share action bar wi
     'Add person'
   );
   expect(screen.getByTestId(Handles.spaceCopyLink).textContent).toContain(
-    'Share'
+    'Share link'
   );
 });

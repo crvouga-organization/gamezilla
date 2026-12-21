@@ -5,12 +5,14 @@ import { ConnectionDiagnostics } from '@pkgs/ui-shell-client-ts/tasks';
 import type { JSX } from '@solidjs/web';
 import { createConnectionCause } from './connection-copy';
 import { ConnectionScreenView } from './connection-screen-view';
+import { useOfflinePreference } from './offline-preference';
 import { usePerfHudPreference } from './perf-hud-preference';
 import { useSyncStatus } from './sync-status-context';
 
 export default function MoreTroubleshootingScreen(): JSX.Element {
   const router = useRouter();
   const { enabled } = usePerfHudPreference();
+  const { setOffline } = useOfflinePreference();
   const sync = useSyncStatus();
   const availability = useOptionalOriginAvailability();
   const engine = useSyncEngine();
@@ -39,6 +41,7 @@ export default function MoreTroubleshootingScreen(): JSX.Element {
         onCheckAgain={() => {
           void availability?.refresh();
         }}
+        onWorkOnline={() => setOffline(false)}
         onRefresh={refresh}
       />
     </ConnectionDiagnostics>

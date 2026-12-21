@@ -263,6 +263,7 @@ function FindDock(props: { readonly match: FindProps }): JSX.Element {
         {(forward) => (
           <Action
             scope="step"
+            purpose={props.match.watchAd === undefined ? 'primary' : 'support'}
             label={forward.label}
             run={() => forward.onPress()}
             dataSet={{ testid: 'multiplayer-find-forward' }}
@@ -298,24 +299,60 @@ function PreviousMatch(props: {
   );
 }
 
+function ModeRatingsLine(props: {
+  readonly modeName: string | undefined;
+}): JSX.Element {
+  return (
+    <Show when={props.modeName}>
+      {(mode) => (
+        <Narrative purpose="metadata">
+          <Trans>Your ratings · {mode()}</Trans>
+        </Narrative>
+      )}
+    </Show>
+  );
+}
+
+function ClockChoice(props: { readonly match: FindProps }): JSX.Element {
+  return (
+    <Show
+      when={props.match.find.timed}
+      fallback={
+        <MultiplayerRatingsView
+          ratings={props.match.ratings}
+          modeName={props.match.find.modeName}
+        />
+      }
+    >
+      <ModeRatingsLine modeName={props.match.find.modeName} />
+      <MultiplayerTimeControlView
+        players={props.match.find.players}
+        customIncrement={props.match.find.customIncrement}
+        presets={props.match.find.presets}
+        timeControl={props.match.find.timeControl}
+        ratings={props.match.ratings}
+        onChoose={props.match.onChooseTimeControl}
+      />
+    </Show>
+  );
+}
+
 function MatchDetails(props: { readonly match: FindProps }): JSX.Element {
   return (
     <>
       <MatchNotes match={props.match} />
       <PreviousMatch onReview={props.match.onReview} />
-      <MultiplayerRatingsView
-        ratings={props.match.ratings}
-        modeName={props.match.find.modeName}
-      />
       <MultiplayerGuideView />
     </>
   );
 }
 
 /**
- * The setup of finding an opponent: what will be played, the clock inline,
- * the person's ratings and how a search works, and the search's one command
- * in a dock (or, while the person has an unfinished game, the way back).
+ * The setup of finding an opponent: what will be played, then the clock
+ * inline with the person's rating at each speed (or the game's one rating
+ * when there is no clock to choose), then where the game opens and how a
+ * search works, and the search's one command in a dock (or, while the
+ * person has an unfinished game, the way back).
  */
 export function MatchmakingHomeView(props: FindProps): JSX.Element {
   const gameName = useSetupGameName();
@@ -350,15 +387,7 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
       <Show when={props.returnTo === undefined}>
         <GameSetupMode activity="matchmaking" />
       </Show>
-      <Show when={props.find.timed}>
-        <MultiplayerTimeControlView
-          players={props.find.players}
-          customIncrement={props.find.customIncrement}
-          presets={props.find.presets}
-          timeControl={props.find.timeControl}
-          onChoose={props.onChooseTimeControl}
-        />
-      </Show>
+      <ClockChoice match={props} />
       <Show when={props.find.fresh === true}>
         <Narrative purpose="metadata" testId="multiplayer-unavailable">
           <Phrase purpose="citation" update="event">

@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone the space's bar was seven unlabelled icons and never said which space you were in: the name was only read out to assistive technology. The name is now the visible settings control, so it says where you are and replaces the bare gear.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/space-bar-chrome.test.tsx"
+}

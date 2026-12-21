@@ -180,6 +180,76 @@
   margin-inline: var(--ui-space-xs);
   background: var(--ui-color-border);
 }
+.shell[data-layout="compact"] .toolsDivider {
+  margin-inline: var(--ui-space-none);
+}
+.statusPlace {
+  display: contents;
+}
+.shell[data-layout="compact"] .spaceBarFrame > [data-space-row="actions"],
+.shell[data-layout="compact"] .spaceBarContext {
+  gap: var(--ui-space-none);
+}
+.shell[data-layout="compact"] .statusPlace:not(:has([role="status"])) {
+  display: none;
+}
+
+.place {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+}
+.placeButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-xs);
+  min-width: var(--ui-control-size-md);
+  max-width: 100%;
+  min-height: var(--ui-control-size-md);
+  padding-inline: var(--ui-space-xs);
+  border: 0;
+  border-radius: var(--ui-radius-full);
+  background-color: transparent;
+  color: var(--ui-color-text);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.placeButton:hover:not(:disabled) {
+  background-color: var(--ui-color-interactive-hover);
+}
+.placeButton:focus-visible {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: 2px;
+}
+.placeButton:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.placeButton > svg {
+  flex: none;
+}
+.placeName {
+  min-width: 0;
+}
+.place > .placeName {
+  padding-inline: var(--ui-space-sm);
+}
+@container space-bar (width < 22rem) {
+  .placeButton {
+    justify-content: center;
+    padding-inline: var(--ui-space-none);
+  }
+  .placeButton > .placeName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 
 @container space-bar (max-width: 600px) {
   .spaceBarTools {
@@ -228,14 +298,17 @@
 
 .activityTold {
   position: absolute;
-  inset-block-start: calc(100% + var(--ui-space-xs));
+  inset-block-start: 50%;
   inset-inline-end: 0;
+  translate: 0 -50%;
+  max-width: min(24rem, 50cqw);
   z-index: var(--ui-layer-overlay);
   display: none;
   align-items: center;
   gap: var(--ui-space-xs);
   width: max-content;
   min-width: 100%;
+  min-height: var(--ui-control-size-md);
   padding: var(--ui-space-xs) var(--ui-space-md) var(--ui-space-xs)
     var(--ui-space-sm);
   border: var(--ui-space-hairline) solid var(--ui-color-border);
@@ -267,9 +340,12 @@
   color: var(--ui-color-primary-glow);
 }
 
+.shell[data-layout="compact"] .activityTold {
+  max-width: calc(100cqw - 3 * var(--ui-control-size-md) - var(--ui-space-sm));
+}
+
 .activityText {
   min-width: 0;
-  max-width: min(16rem, 40cqw);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

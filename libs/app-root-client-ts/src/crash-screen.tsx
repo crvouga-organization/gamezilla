@@ -110,6 +110,7 @@ export function CrashScreen(props: CrashScreenProps): JSX.Element {
   const copier = useCrashCopy((text) => props.copyError(text));
   const message = (): string =>
     props.error.message.trim() || String(props.error);
+  const recovery = () => crashRecovery(props.error);
   const onReload = (): void => {
     const performReload = (): void => {
       if (env !== undefined) env.hardReload('/');
@@ -119,7 +120,7 @@ export function CrashScreen(props: CrashScreenProps): JSX.Element {
   };
   return (
     <CrashScreenView
-      recovery={crashRecovery(props.error)}
+      recovery={recovery()}
       message={message()}
       reference={traceId()}
       copying={copier.copying()}
@@ -130,7 +131,7 @@ export function CrashScreen(props: CrashScreenProps): JSX.Element {
       onCopy={() => {
         void copier.copy(
           crashCopyText({
-            title: title(),
+            title: title(recovery()),
             message: message(),
             reference: traceId(),
           })

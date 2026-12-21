@@ -37,6 +37,7 @@ import {
   type CompanionReview,
   CompanionReviewPanel,
   notableGrade,
+  reviewMoments,
 } from './companion-review-view';
 import { FramePersonAvatar } from './game-frame-people';
 import { OwnSeatMark } from './game-frame-seat-tags';
@@ -369,11 +370,10 @@ function ReplaySubtitle(props: {
   });
   return (
     <>
-      <Show
-        when={props.replay.outcome === null}
-        fallback={<Trans>Your game</Trans>}
-      >
-        <Trans>Watched</Trans>
+      <Trans>Replay</Trans>
+      {' · '}
+      <Show when={props.replay.outcome} fallback={<Trans>Watched</Trans>}>
+        {(outcome) => <ReplayOutcome outcome={outcome()} />}
       </Show>
       <Show when={ago()} keyed>
         {(label) => <> · {label()}</>}
@@ -419,6 +419,7 @@ export function GameReplayScreenView(
       pace={props.pace}
       board={props.board}
       moves={moves()}
+      moments={reviewMoments(props.review)}
       moveHeading={props.moveHeading}
       ply={props.ply}
       onSeek={props.onSeek}

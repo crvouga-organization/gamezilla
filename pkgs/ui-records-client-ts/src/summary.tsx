@@ -10,6 +10,7 @@ export type Fact = {
 type Figure = Omit<Fact, 'label' | 'value'> & {
   readonly label: JSX.Element;
   readonly value: string | number;
+  readonly detail?: JSX.Element;
   readonly valueTestId?: string;
 };
 type SummaryProps = { readonly label: string; readonly testId?: string } & (

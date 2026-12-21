@@ -1,3 +1,7 @@
+import {
+  BoardRefusal,
+  type BoardRefusalProps,
+} from '@pkgs/game-ui-client-ts/game-board-stage';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import {
@@ -33,7 +37,8 @@ export type TileBoardProps = {
    * its ring only when the person tabbed to it.
    */
   readonly focusOnEntry?: boolean | undefined;
-  readonly feedback?: JSX.Element;
+  /** Why the last step or push changed nothing, while that still stands. */
+  readonly refusal?: BoardRefusalProps | undefined;
   readonly boardTool?: JSX.Element;
   readonly inputDescription?: string;
   readonly boardTheme?: 'warehouse';
@@ -238,38 +243,6 @@ function createTabFocus() {
   };
 }
 
-function hasRefusedMove(element: HTMLElement): boolean {
-  for (const child of element.children)
-    if (child.hasAttribute('data-refused-move')) return true;
-  return false;
-}
-
-function useRefusedFeedback(feedback: () => unknown) {
-  const [feedbackEl, setFeedbackEl] = createSignal<HTMLDivElement>();
-  const [refused, setRefused] = createSignal(false);
-  createEffect(
-    () => (feedback() ? feedbackEl() : undefined),
-    (element) => {
-      if (!element) {
-        setRefused(false);
-        return;
-      }
-      const sync = () => setRefused(hasRefusedMove(element));
-      sync();
-      if (typeof MutationObserver !== 'function') return;
-      const observer = new MutationObserver(sync);
-      observer.observe(element, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['data-refused-move'],
-      });
-      return () => observer.disconnect();
-    }
-  );
-  return { refused, feedbackRef: setFeedbackEl };
-}
-
 function useFocusBoardOnEntry(
   board: () => HTMLDivElement | undefined,
   shouldFocus: () => boolean | undefined
@@ -294,7 +267,6 @@ export function TileBoard(props: TileBoardProps): JSX.Element {
   const input = createTileBoardInput(props);
   const actions = useTileBoardActions(props);
   const [board, setBoard] = createSignal<HTMLDivElement>();
-  const { refused, feedbackRef } = useRefusedFeedback(() => props.feedback);
   const focusProps = createTabFocus();
   useFocusBoardOnEntry(board, () => props.focusOnEntry && input.interactive());
   return (
@@ -320,7 +292,7 @@ export function TileBoard(props: TileBoardProps): JSX.Element {
       data-disabled={String(props.disabled === true)}
       data-interactive={String(input.interactive())}
       data-board-theme={props.boardTheme}
-      data-refused={refused() ? 'true' : undefined}
+      data-refused={props.refusal === undefined ? undefined : 'true'}
       data-size={props.size ?? 'compact'}
       {...dataAttrs({ component: 'TileBoard' })}
       style={{
@@ -337,10 +309,8 @@ export function TileBoard(props: TileBoardProps): JSX.Element {
       <TerrainLayer tiles={props.tiles} testId={props.testId} />
       <PieceLayer pieces={props.pieces} />
       {props.boardTool}
-      <Show when={props.feedback}>
-        <div ref={feedbackRef} class={styles['feedback']} data-board-feedback>
-          {props.feedback}
-        </div>
+      <Show when={props.refusal}>
+        {(refusal) => <BoardRefusal {...refusal()} />}
       </Show>
     </div>
   );

@@ -175,7 +175,9 @@ function expectSpectatorSyllabus(
 
   expect(guest.queryByTestId('practice-continue')).toBeNull();
   expect(guest.getByText('Spectating')).toBeTruthy();
-  expect(guest.getByText('Watching the host choose a lesson')).toBeTruthy();
+  expect(
+    guest.getByText('The host chooses the lesson for everyone in this space.')
+  ).toBeTruthy();
   expect(guest.getByTestId('practice-lesson-1').textContent).not.toContain(
     'Completed'
   );

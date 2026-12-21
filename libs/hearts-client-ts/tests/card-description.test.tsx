@@ -33,7 +33,7 @@ test('the refused four of diamonds describes why it cannot follow the two of clu
   expect(id).toBeTruthy();
   expect(
     view.container.ownerDocument.getElementById(id ?? '')?.textContent
-  ).toBe('You must follow suit with a card of the suit led.');
+  ).toBe('You must follow suit: clubs were led.');
   expect(byTestId('hearts-card-3C').hasAttribute('aria-describedby')).toBe(
     false
   );

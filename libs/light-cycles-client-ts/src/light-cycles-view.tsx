@@ -12,7 +12,12 @@ import { t } from '@lingui/core/macro';
 import type { GameSimulationControls } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { courseModifiers, LAYOUT_LABEL } from './light-cycles-course-label';
-import { crashText, riderList, riderName } from './light-cycles-rider-copy';
+import {
+  crashText,
+  ownCrashText,
+  riderList,
+  riderName,
+} from './light-cycles-rider-copy';
 
 export { riderName } from './light-cycles-rider-copy';
 
@@ -50,7 +55,7 @@ const RIGHT_OF: Readonly<Record<LightCyclesHeading, LightCyclesHeading>> = {
   left: 'up',
 };
 
-export function roundLabel(state: LightCyclesState) {
+function roundLabel(state: LightCyclesState) {
   const parts = [t`Round ${state.round}`];
   const name = courseLayout(state)?.name;
   if (name !== undefined) parts.push(LAYOUT_LABEL[name]());
@@ -60,13 +65,29 @@ export function roundLabel(state: LightCyclesState) {
   )
     parts.push(t`Overtime`);
   parts.push(...courseModifiers(state));
-  return withElimination(state, parts);
+  return parts.join(' · ');
 }
 
-function withElimination(state: LightCyclesState, parts: string[]) {
+function soleRider(
+  controls: GameSimulationControls | undefined
+): GameSide | undefined {
+  const sides = controls?.sides ?? [];
+  return sides.length === 1 ? sides[0] : undefined;
+}
+
+function lastCrashText(
+  state: LightCyclesState,
+  own: GameSide | undefined
+): string | undefined {
   const last = state.crashes.at(-1);
-  if (last && state.phase === 'running') parts.push(crashText(last));
-  return parts.join(' · ');
+  if (last === undefined || state.phase !== 'running') return undefined;
+  return last.seat === own ? ownCrashText(last) : crashText(last);
+}
+
+export function roundStatus(state: LightCyclesState): string {
+  return [roundLabel(state), lastCrashText(state, undefined)]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 export function clearCells(
@@ -261,7 +282,11 @@ export function steeringText(
   }
 }
 
-function steeringBrief(steering: LightCyclesSteering, name: string): string {
+function steeringBrief(
+  steering: LightCyclesSteering,
+  name: string,
+  sole = false
+): string {
   switch (steering) {
     case 'watching':
       return t`You're watching.`;
@@ -274,7 +299,9 @@ function steeringBrief(steering: LightCyclesSteering, name: string): string {
     case 'round-over':
       return t`The next round starts soon.`;
     case 'crashed':
-      return t`${name} is out until the next round.`;
+      return sole
+        ? t`You're out until the next round.`
+        : t`${name} is out until the next round.`;
     case 'countdown':
       return t`Get ready to ride ${name}.`;
     case 'riding':
@@ -290,7 +317,11 @@ function steeringPhrase(
   if (sides.length <= 1) {
     const own = sides[0] ?? controls?.elsewhere?.[0];
     const name = own === undefined ? '' : riderName(own);
-    return steeringBrief(steeringOf(state, controls, own), name);
+    return steeringBrief(
+      steeringOf(state, controls, own),
+      name,
+      sides.length === 1
+    );
   }
   const kinds = sides.map((side) => steeringOf(state, controls, side));
   const [kind] = kinds;
@@ -318,5 +349,11 @@ export function steeringLine(
       ? null
       : [result.title, result.detail].filter(Boolean).join(' ');
   }
-  return `${roundLabel(state)} · ${steeringPhrase(state, controls)}`;
+  const now = [
+    lastCrashText(state, soleRider(controls)),
+    steeringPhrase(state, controls),
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return `${roundLabel(state)} · ${now}`;
 }

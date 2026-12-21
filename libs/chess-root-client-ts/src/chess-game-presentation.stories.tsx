@@ -217,7 +217,7 @@ export const WaitingForOpponent: Story = {
   parameters: { table: { turn: 'white', moves: ITALIAN_MOVES } },
 };
 
-/** Black to move out of check from the bishop. */
+/** Black to move out of check from the bishop: the king is marked and the turn line says so. */
 export const InCheck: Story = {
   args: { position: CHECK, lastAction: 'f1b5', orientation: 'black' },
   parameters: {
@@ -227,6 +227,7 @@ export const InCheck: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/Black pieces at the bottom/)).toBeVisible();
     await expect(canvas.getByText(/Black is in check/)).toBeVisible();
+    await expect(canvas.getByText('You are in check.')).toBeVisible();
     await userEvent.click(canvas.getByText('Keyboard controls'));
     await expect(canvas.getByText(/Escape to cancel/)).toBeVisible();
   },

@@ -160,16 +160,16 @@ export async function readStopPuzzleChoice(
   const text = visible
     ? ((await ui.get('puzzle-load-stop-modal').text()) ?? '')
     : '';
+  const failed = visible && /Couldn['’]t stop (loading|uploading)/.test(text);
   const submit = ui.get('puzzle-load-stop-confirm');
   return {
     visible,
-    confirming:
-      (await submit.isVisible()) && !text.includes('Something went wrong'),
+    confirming: (await submit.isVisible()) && !failed,
     confirmEnabled:
       (await submit.isVisible()) &&
       (await submit.attribute('disabled')) === null,
     stopping: visible && text.includes('Working'),
-    failed: visible && text.includes('Something went wrong'),
+    failed,
     succeeded: await ui.get('puzzle-load-stop-success').isVisible(),
     text,
   };

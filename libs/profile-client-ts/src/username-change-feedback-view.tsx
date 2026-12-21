@@ -69,7 +69,7 @@ export function UsernameChangeFeedbackView(props: {
             scope="section"
             title={errorText(rejected())}
             body={<Trans>Your username hasn’t changed.</Trans>}
-            retry={{
+            next={{
               label: <Trans>Choose a username</Trans>,
               onClick: () => props.onChoose?.(),
             }}

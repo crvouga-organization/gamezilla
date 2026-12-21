@@ -2,8 +2,9 @@ import type { OnlineNowEntry } from '@libs/observatory-shared-ts/online-now-quer
 import { fn } from 'storybook/test';
 import type { OnlineNowScreenViewProps } from './online-now-screen-view';
 
-export const OBSERVED_AT = '2026-03-14T12:00:00.000Z';
-const OBSERVED_AT_MS = Date.parse(OBSERVED_AT);
+const STORYBOOK_CLOCK_START_MS = 1_700_000_000_000;
+export const OBSERVED_AT = new Date(STORYBOOK_CLOCK_START_MS).toISOString();
+const OBSERVED_AT_MS = STORYBOOK_CLOCK_START_MS;
 
 export function face(style: string, seed: string): string {
   return JSON.stringify({ style, seed, options: {} });
@@ -133,6 +134,7 @@ export const ONLINE_NOW_SCREEN: OnlineNowScreenViewProps = {
   entries: ONLINE_NOW,
   loading: false,
   failed: false,
+  asOfMs: OBSERVED_AT_MS,
   canWatch: true,
   onFilterChange: fn().mockName('onFilterChange'),
   onSearchChange: fn().mockName('onSearchChange'),

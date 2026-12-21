@@ -46,6 +46,12 @@ export type MutationStepProps = {
   successBody?: JSX.Element | undefined;
   /** Defaults to a generic localized failure title. */
   errorTitle?: JSX.Element | undefined;
+  /**
+   * What happened and what to do next, in plain words, under `errorTitle`.
+   * An `explainedError` says its own reason instead. Any other thrown message
+   * goes only to `onError`; without this a general sentence is shown.
+   */
+  errorBody?: JSX.Element | undefined;
   /** Success dismiss button label. Defaults to "Done". */
   dismissLabel?: JSX.Element | undefined;
   /** Error retry button label. Defaults to "Try again". */
@@ -114,6 +120,9 @@ function stepLabels(props: MutationStepProps): MutationModalLabels {
     },
     get errorTitle() {
       return props.errorTitle;
+    },
+    get errorBody() {
+      return props.errorBody;
     },
     get dismissLabel() {
       return props.dismissLabel;

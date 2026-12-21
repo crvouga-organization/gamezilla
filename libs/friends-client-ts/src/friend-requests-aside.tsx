@@ -1,4 +1,7 @@
-import type { FriendProfile } from '@libs/friends-shared-ts/friends-types';
+import type {
+  FriendProfile,
+  FriendRequest,
+} from '@libs/friends-shared-ts/friends-types';
 import { useModeration } from '@libs/moderation-client-ts/moderation-context';
 import { usernameLabel } from '@libs/moderation-shared-ts/display';
 import {
@@ -6,6 +9,7 @@ import {
   storedText,
 } from '@libs/moderation-shared-ts/user-written';
 import { useProfileRow } from '@libs/profile-client-ts/public-use-profile-row';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Plural, Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Collection,
@@ -15,15 +19,23 @@ import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
+import { SingleActionPill } from './friend-action-pill-buttons';
 import { FriendProfileAvatar } from './friend-profile-avatar';
+import { useAcceptFriendRequest } from './use-accept-friend-request';
 import { useFriendRequests } from './use-friend-requests';
 
 export const REQUESTS_SHOWN = 4;
 
-/** One person who asked to be friends; the row opens their profile. */
+/**
+ * One person who asked to be friends: the row opens their profile (where
+ * the request can be declined too) and ends in Accept, the usual answer,
+ * so a request is settled where it is listed. A narrow column has room for
+ * the one control beside a name, not for two.
+ */
 export function FriendRequestRow(props: {
   readonly profile: FriendProfile;
   readonly onOpen: () => void;
+  readonly accept?: JSX.Element | undefined;
 }): JSX.Element {
   const { t } = useLingui();
   const moderation = useModeration();
@@ -41,17 +53,41 @@ export function FriendRequestRow(props: {
         />
       }
       title={name()}
-      description={t`Wants to be friends`}
+      description={t`Asked you`}
+      secondaryAction={props.accept}
       run={() => props.onOpen()}
+    />
+  );
+}
+
+/** Accept at a requester row's end, with its own progress and failure. */
+export function AcceptRequestPill(props: {
+  readonly username: string;
+  readonly onAccept: () => Promise<void>;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <SingleActionPill
+      compact
+      operation={() => props.onAccept()}
+      idle={<Trans>Accept</Trans>}
+      loading={t`Accepting…`}
+      error={t`Couldn't accept`}
+      outcome="friend-request-accepted"
+      testID={
+        props.username.length > 0
+          ? Handles.friendConfirm(props.username)
+          : undefined
+      }
     />
   );
 }
 
 /**
  * Friend requests in a desktop column, presentational: who asked to be
- * friends (each row opens their profile, where it is answered, as in the
- * inbox), and how many the person sent are still waiting. Nothing while
- * there are none.
+ * friends (each row accepts in place and opens their profile, where it
+ * can be declined), and how many the person sent are still waiting.
+ * Nothing while there are none.
  */
 export function FriendRequestsAsideView(props: {
   /** Who asked to be friends, by account id, newest first. */
@@ -103,21 +139,48 @@ function useRequester(userId: () => string): () => FriendProfile {
   });
 }
 
-/** One person who asked to be friends, as a row that opens them. */
-export function IncomingRequest(props: {
-  readonly userId: string;
+function IncomingRequest(props: {
+  readonly request: FriendRequest;
   readonly onOpen: (profile: FriendProfile) => void;
 }): JSX.Element {
-  const profile = useRequester(() => props.userId);
+  const profile = useRequester(() => props.request.fromUserId);
+  const accept = useAcceptFriendRequest();
   return (
     <FriendRequestRow
       profile={profile()}
       onOpen={() => props.onOpen(profile())}
+      accept={
+        <AcceptRequestPill
+          username={storedText(profile().username)}
+          onAccept={() => accept(props.request.id)}
+        />
+      }
     />
   );
 }
 
-export function useOpenRequester(): (profile: FriendProfile) => void {
+export function useIncomingRequestRows(): {
+  readonly incomingIds: () => readonly string[];
+  readonly request: (userId: string) => JSX.Element;
+  readonly outgoingCount: () => number;
+} {
+  const requests = useFriendRequests();
+  const open = useOpenRequester();
+  const byAsker = createMemo(
+    () => new Map(requests.incoming().map((entry) => [entry.fromUserId, entry]))
+  );
+  return {
+    incomingIds: () => requests.incoming().map((entry) => entry.fromUserId),
+    request: (userId) => (
+      <Show when={byAsker().get(userId)} keyed>
+        {(entry) => <IncomingRequest request={entry} onOpen={open} />}
+      </Show>
+    ),
+    outgoingCount: () => requests.outgoing().length,
+  };
+}
+
+function useOpenRequester(): (profile: FriendProfile) => void {
   const router = useRouter();
   return (profile) =>
     router.push({
@@ -135,13 +198,12 @@ export function useOpenRequester(): (profile: FriendProfile) => void {
  * friends list), from synced requests. Nothing while there are none.
  */
 export function FriendRequestsAside(): JSX.Element {
-  const requests = useFriendRequests();
-  const open = useOpenRequester();
+  const rows = useIncomingRequestRows();
   return (
     <FriendRequestsAsideView
-      incomingIds={requests.incoming().map((request) => request.fromUserId)}
-      outgoingCount={requests.outgoing().length}
-      request={(userId) => <IncomingRequest userId={userId} onOpen={open} />}
+      incomingIds={rows.incomingIds()}
+      outgoingCount={rows.outgoingCount()}
+      request={rows.request}
     />
   );
 }

@@ -13,6 +13,7 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { FrameGameMenu, useBarFacts } from './game-frame-commands-view';
+import { showPlayers } from './game-frame-stage';
 import {
   FrameStageConditionLine,
   FrameStatusView,
@@ -67,7 +68,7 @@ function PlayLine(props: { readonly session: Props }): JSX.Element {
                 <Trans>You're watching. Moves appear as they're played.</Trans>
               }
             >
-              {(description) => description()}
+              {props.session.status?.description}
             </Show>
           }
         >
@@ -199,6 +200,7 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
         ]}
       >
         <ClaimWinAction session={props.session} />
+        <PlayMenuOrPerspective session={props.session} bar={bar} />
         <GameResponse
           facts={bar.facts()}
           spent={bar.spent()}
@@ -213,10 +215,15 @@ function PlayActions(props: { readonly session: Props }): JSX.Element {
             dataSet={{ testid: 'play-bots-resign-held' }}
           />
         </Show>
-        <PlayMenuOrPerspective session={props.session} bar={bar} />
       </TurnActions>
     </Show>
   );
+}
+
+function unseatedBot(session: Props): string | null {
+  if (showPlayers(session)) return null;
+  const bot = session.table.others.find((seat) => seat.holder.kind === 'bot');
+  return bot?.plainName ?? null;
 }
 
 /**
@@ -232,6 +239,7 @@ export function PlayBotsStagePlace(props: {
         <FrameFacts
           status={props.session.status}
           watchers={props.session.watchers}
+          opponent={unseatedBot(props.session)}
         />
       }
       turnExplained={companionExplainsTurn(props.session)}

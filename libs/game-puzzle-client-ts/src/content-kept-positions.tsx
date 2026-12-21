@@ -10,6 +10,7 @@ import {
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
@@ -35,7 +36,7 @@ export function useContentPositionChoice(attempt: Accessor<ContentAttempt>) {
       ...selected,
     });
     if (!result.ok)
-      throw new Error(
+      throw explained(
         result.failures[0]?.message ??
           t`The continuation was not chosen. Review your kept positions and try again.`
       );
@@ -81,7 +82,8 @@ export function ContentKeptPositions(props: {
         title={<Trans>Saved positions</Trans>}
         note={
           <Trans>
-            Choose a saved position to continue. Your other positions stay kept.
+            This puzzle was continued in more than one place, so each position
+            was saved. Choose one to carry on from; the others stay saved.
           </Trans>
         }
       >
@@ -92,8 +94,8 @@ export function ContentKeptPositions(props: {
               title={t`Saved position ${index + 1}`}
               value={
                 position().id === props.attempt.current_position_id
-                  ? t`Current`
-                  : t`Kept`
+                  ? t`On the board`
+                  : undefined
               }
               disabled={
                 props.disabled ||
@@ -123,10 +125,17 @@ export function ContentPositionConfirm(props: {
       consequence="change"
       visible={props.choice.visible()}
       onClose={() => props.choice.close()}
-      title={<Trans>Continue this kept position?</Trans>}
-      message={<Trans>Your other continuations stay saved.</Trans>}
-      submitLabel={<Trans>Choose continuation</Trans>}
-      successTitle={<Trans>Continuation chosen</Trans>}
+      title={<Trans>Continue from this saved position?</Trans>}
+      message={<Trans>Your other saved positions stay saved.</Trans>}
+      submitLabel={<Trans>Continue from here</Trans>}
+      successTitle={<Trans>Position chosen</Trans>}
+      errorTitle={<Trans>Couldn't switch to this position</Trans>}
+      errorBody={
+        <Trans>
+          You're still on the position you had. Check your connection and try
+          again.
+        </Trans>
+      }
       operation={props.choice.choose}
       submitDataSet={{ testid: 'content-position-confirm' }}
       dismissDataSet={{ testid: 'content-position-dismiss' }}

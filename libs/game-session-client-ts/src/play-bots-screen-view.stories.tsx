@@ -10,6 +10,7 @@ import {
   FRAME_PLAYING as PLAYING,
   playSeat,
   record,
+  status,
   YOUR_TURN_MOVES,
   YOUR_TURN_RECORD,
 } from './game-frame-story.example';
@@ -58,6 +59,11 @@ export const BotThinking: Story = {
       others: [playSeat(BOT, { deciding: true })],
     },
     record: record(MID_GAME_RECORD),
+    status: status({
+      lineup: 'Red circle: avery. Yellow diamond: Bot (medium).',
+      description: 'Yellow diamond to move.',
+      actor: 'opponent',
+    }),
   },
   render: (args) => onBoard(OPPONENT_TURN_MOVES)(args),
 };

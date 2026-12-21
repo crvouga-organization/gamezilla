@@ -1,3 +1,4 @@
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -7,11 +8,13 @@ import {
   type EmptyStateAction,
   emptyStateActionDataSet,
 } from '../empty-state/index';
-import { Notice } from '../notice/index';
+import { Notice, type NoticeTone } from '../notice/index';
 
 export type ActionNoticeProps = {
   readonly title: JSX.Element;
   readonly body?: JSX.Element;
+  /** Defaults to `neutral`. */
+  readonly tone?: NoticeTone | undefined;
   readonly icon?: IconComponent | undefined;
   readonly action?: EmptyStateAction | undefined;
   readonly dataSet?: ComponentDataSet | undefined;
@@ -21,6 +24,7 @@ export type ActionNoticeProps = {
 export function ActionNotice(props: ActionNoticeProps): JSX.Element {
   return (
     <Notice
+      tone={props.tone}
       icon={props.icon}
       dataSet={{ component: 'ActionNotice', ...props.dataSet }}
     >
@@ -47,5 +51,30 @@ export function ActionNotice(props: ActionNoticeProps): JSX.Element {
         </Show>
       </div>
     </Notice>
+  );
+}
+
+export type OutdatedNoticeProps = {
+  readonly retry: () => void;
+  /** When the content still on screen was read. */
+  readonly asOf?: string | undefined;
+  readonly dataSet?: ComponentDataSet | undefined;
+};
+
+/** A refresh failed and earlier content stays on screen: the same notice wherever that happens. */
+export function OutdatedNotice(props: OutdatedNoticeProps): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <ActionNotice
+      tone="warning"
+      title={t`This may be out of date`}
+      body={
+        props.asOf === undefined
+          ? t`The latest could not be loaded. Check your connection and try again.`
+          : t`This is from ${props.asOf}. Check your connection and try again.`
+      }
+      action={{ label: t`Try again`, onClick: () => props.retry() }}
+      dataSet={props.dataSet}
+    />
   );
 }

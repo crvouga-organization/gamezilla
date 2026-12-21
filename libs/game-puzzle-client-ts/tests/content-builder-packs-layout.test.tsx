@@ -23,6 +23,7 @@ test("a pack's puzzles are listed in order, each with its tools and no play cont
     <TaskSession>
       <ContentPackEditorView
         readable
+        onReturnToLibrary={() => undefined}
         count={2}
         order={
           <>
@@ -57,7 +58,7 @@ test("a pack's puzzles are listed in order, each with its tools and no play cont
   expect(screen.getByTestId('content-pack-up').hasAttribute('disabled')).toBe(
     true
   );
-  expect(screen.queryByText(/puzzles completed/)).toBeNull();
+  expect(screen.queryByText(/of \d+ solved/)).toBeNull();
   expect(screen.queryByText(/^Continue /)).toBeNull();
 });
 
@@ -70,6 +71,7 @@ test('a pack row opens on a tap anywhere, its status a chip, the rest in one men
       <TaskSession>
         <ContentPackEditorView
           readable
+          onReturnToLibrary={() => undefined}
           count={2}
           order={
             <>
@@ -177,6 +179,7 @@ test('filtering the catalogue keeps the ordered list in place and adds the selec
   mount(() => (
     <ContentPackEditorView
       readable
+      onReturnToLibrary={() => undefined}
       count={1}
       order={<Observation testId="kept-row">First</Observation>}
       candidates={[
@@ -204,6 +207,35 @@ test('filtering the catalogue keeps the ordered list in place and adds the selec
   expect(screen.getByTestId('content-add-puzzle-valley')).toBeDefined();
 });
 
+test('a pack that does not open leads back to a kept copy, or out when there is none', () => {
+  let chosen = 0;
+  let left = 0;
+  const unreadable = (onChooseCopy: (() => void) | undefined) =>
+    mount(() => (
+      <ContentPackEditorView
+        readable={false}
+        count={0}
+        order={null}
+        candidates={[]}
+        addDisabled={false}
+        onAdd={() => undefined}
+        onChooseCopy={onChooseCopy}
+        onReturnToLibrary={() => {
+          left += 1;
+        }}
+      />
+    ));
+  unreadable(() => {
+    chosen += 1;
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Choose a copy' }));
+  expect([chosen, left]).toEqual([1, 0]);
+  cleanup();
+  unreadable(undefined);
+  fireEvent.click(screen.getByRole('button', { name: 'Return to puzzles' }));
+  expect([chosen, left]).toEqual([1, 1]);
+});
+
 test('the add action names the entire visible puzzle title and difficulty', () => {
   const added: string[] = [];
   const [showBoard, setShowBoard] = createSignal(true);
@@ -227,6 +259,7 @@ test('the add action names the entire visible puzzle title and difficulty', () =
       }
       onAdd={(id) => added.push(id)}
       addDisabled={false}
+      onReturnToLibrary={() => undefined}
     />
   ));
   const add = screen.getByTestId('content-add-puzzle-revision-13');

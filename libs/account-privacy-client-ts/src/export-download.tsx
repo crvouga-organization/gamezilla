@@ -1,4 +1,5 @@
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui as useLinguiRuntime } from '@pkgs/lingui-solid-client-ts/runtime';
 import {
   Destination,
   Narrative,
@@ -11,37 +12,81 @@ import {
   Restriction,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { Match, Switch } from 'solid-js';
+import { Match, Show, Switch } from 'solid-js';
+import {
+  EXPORT_DOWNLOADABLE_MS,
+  formatPrivacyMoment,
+  timestampMs,
+} from './privacy-dates';
 import type { ExportDownloadState } from './privacy-export-state';
+
+function ExportFile(props: {
+  readonly href: string;
+  readonly file: string;
+  readonly testId: string;
+  readonly name: JSX.Element;
+  readonly contents: JSX.Element;
+}): JSX.Element {
+  return (
+    <Section purpose="unit">
+      <Destination
+        purpose="download"
+        href={props.href}
+        testId={props.testId}
+        file={props.file}
+      >
+        {props.name}
+      </Destination>
+      <Narrative purpose="metadata">{props.contents}</Narrative>
+    </Section>
+  );
+}
 
 function ExportReady(props: {
   readonly summary: string;
   readonly detail: string;
+  readonly readyAt: string | null | undefined;
 }): JSX.Element {
+  const { t } = useLingui();
+  const { i18n } = useLinguiRuntime();
+  const until = (): string | null => {
+    const ms = timestampMs(props.readyAt);
+    return ms === null
+      ? null
+      : formatPrivacyMoment(ms + EXPORT_DOWNLOADABLE_MS, i18n().locale);
+  };
   return (
     <Section purpose="description" testId="privacy-export-ready">
-      <Narrative purpose="body">
-        <Trans>
-          Your export is ready. Downloads are private to your recently proven
-          account and expire 7 days after becoming ready.
-        </Trans>
+      <Narrative purpose="label" meaning="success">
+        <Trans>Your export is ready</Trans>
       </Narrative>
-      <Destination
-        purpose="download"
+      <ExportFile
         href={`data:text/plain;charset=utf-8,${encodeURIComponent(props.summary)}`}
         testId="privacy-export-summary"
         file="personal-data-summary.txt"
-      >
-        <Trans>Download readable summary</Trans>
-      </Destination>
-      <Destination
-        purpose="download"
+        name={<Trans>Download readable summary</Trans>}
+        contents={<Trans>A text file to read yourself.</Trans>}
+      />
+      <ExportFile
         href={`data:application/json;charset=utf-8,${encodeURIComponent(props.detail)}`}
         testId="privacy-export-detail"
         file="personal-data.json"
-      >
-        <Trans>Download reusable detail</Trans>
-      </Destination>
+        name={<Trans>Download reusable detail</Trans>}
+        contents={<Trans>A JSON file other tools can read.</Trans>}
+      />
+      <Narrative purpose="explanation">
+        <Trans>
+          Downloads are private to your recently proven account and expire 7
+          days after becoming ready.
+        </Trans>
+      </Narrative>
+      <Show when={until()}>
+        {(moment) => (
+          <Narrative purpose="explanation" testId="privacy-export-until">
+            {t`Available until ${moment()}`}
+          </Narrative>
+        )}
+      </Show>
     </Section>
   );
 }
@@ -60,6 +105,8 @@ function ExportArriving(): JSX.Element {
 /** The export's download area: its links, or why there are none. */
 export function ExportDownload(props: {
   readonly state: ExportDownloadState;
+  /** When the export became ready, for the day its downloads stop. */
+  readonly readyAt?: string | null | undefined;
 }): JSX.Element {
   return (
     <Switch>
@@ -88,7 +135,11 @@ export function ExportDownload(props: {
       </Match>
       <Match when={props.state.kind === 'ready' ? props.state : undefined}>
         {(ready) => (
-          <ExportReady summary={ready().summary} detail={ready().detail} />
+          <ExportReady
+            summary={ready().summary}
+            detail={ready().detail}
+            readyAt={props.readyAt}
+          />
         )}
       </Match>
     </Switch>

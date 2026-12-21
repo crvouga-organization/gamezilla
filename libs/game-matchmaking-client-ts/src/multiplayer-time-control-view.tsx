@@ -1,3 +1,4 @@
+import { MULTIPLAYER_SETTLED_GAMES } from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
 import {
   type ClockSpeed,
   MAX_INCREMENT_SECONDS,
@@ -7,17 +8,52 @@ import {
   timeControlOf,
 } from '@libs/game-matchmaking-shared-ts/time-control';
 import { t } from '@lingui/core/macro';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Quantity } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Related } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Pace } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
+import {
+  anyProvisional,
+  MultiplayerRatingFigure,
+  MultiplayerRatingGameCount,
+  type MultiplayerRatingView,
+} from './multiplayer-ratings';
 import { SpeedName } from './speed-name';
 import { timeControlChoiceText, timeControlWords } from './time-control-name';
+
+function Separator(): JSX.Element {
+  return (
+    <Phrase purpose="citation" meaning="inactive">
+      ·
+    </Phrase>
+  );
+}
+
+function SpeedRating(props: {
+  readonly rating: MultiplayerRatingView;
+}): JSX.Element {
+  return (
+    <>
+      <Separator />
+      <Phrase
+        purpose="reference"
+        testId={`multiplayer-rating-${props.rating.pool}-value`}
+      >
+        <MultiplayerRatingFigure rating={props.rating} />
+      </Phrase>
+      <Separator />
+      <MultiplayerRatingGameCount rating={props.rating} />
+    </>
+  );
+}
 
 function controlName(id: string): string {
   const label = timeControlChoiceText(id);
@@ -29,6 +65,7 @@ function controlName(id: string): string {
 
 function SpeedSection(props: {
   readonly speed: ClockSpeed;
+  readonly rating: MultiplayerRatingView | undefined;
   readonly timeControl: string;
   readonly onChoose: (timeControl: string) => void;
 }): JSX.Element {
@@ -37,11 +74,21 @@ function SpeedSection(props: {
       scope="topic"
       title={
         <Pace subject="clock" speed={props.speed}>
-          <SpeedName speed={props.speed} />
+          <Phrase purpose="citation">
+            <SpeedName speed={props.speed} />
+          </Phrase>
+          <Show when={props.rating}>
+            {(rating) => <SpeedRating rating={rating()} />}
+          </Show>
         </Pace>
       }
       note={
         props.speed === 'daily' ? <Trans>Max time per move</Trans> : undefined
+      }
+      dataSet={
+        props.rating === undefined
+          ? undefined
+          : { testid: `multiplayer-rating-${props.rating.pool}` }
       }
     >
       <Related relationship="statistics">
@@ -70,10 +117,11 @@ function ClockBudget(props: {
   return (
     <Show when={timeControlOf(props.timeControl)} keyed>
       {(clock) => {
-        const base = () => clock.minutes * props.players;
         const seconds = clock.incrementSeconds;
         const estimate = () =>
-          Math.round(base() + (40 * seconds * props.players) / 60);
+          Math.round(
+            clock.minutes * props.players + (40 * seconds * props.players) / 60
+          );
         return (
           <Narrative
             purpose="metadata"
@@ -81,17 +129,17 @@ function ClockBudget(props: {
             testId="multiplayer-clock-budget"
           >
             {clock.daysPerMove > 0 ? (
-              <Trans>
-                Your clock resets each turn. You can leave and come back.
-              </Trans>
+              <Plural
+                value={clock.daysPerMove}
+                one="Up to # day for each move. You can leave and come back."
+                other="Up to # days for each move. You can leave and come back."
+              />
             ) : seconds === 0 ? (
-              <Trans>
-                {base()} min on all clocks combined. No time added per move.
-              </Trans>
+              <Trans>{clock.minutes} min each. No time added per move.</Trans>
             ) : (
               <Trans>
-                +{seconds} sec per move. About {estimate()} min total at 40
-                timed moves each.
+                {clock.minutes} min each, plus {seconds} sec per move. About{' '}
+                {estimate()} min in total.
               </Trans>
             )}
           </Narrative>
@@ -112,8 +160,8 @@ function PresetSection(props: {
       title={<Trans>Game presets</Trans>}
       note={
         <Trans>
-          Each preset has its own queue. Choose a clock below for standard
-          rules.
+          Each preset is matched separately. Choose a clock below to play the
+          standard rules.
         </Trans>
       }
     >
@@ -136,17 +184,57 @@ function PresetSection(props: {
   );
 }
 
-/**
- * The clock a search is for, inline on the setup: every offered time
- * control, grouped by its speed, the chosen one marked.
- */
-export function MultiplayerTimeControlView(props: {
+function StillSettling(props: {
+  readonly ratings: readonly MultiplayerRatingView[];
+}): JSX.Element {
+  return (
+    <Show when={anyProvisional(props.ratings)}>
+      <Narrative purpose="metadata" testId="multiplayer-rating-settles">
+        <Trans>
+          A “?” marks a rating that is still settling. It goes after{' '}
+          {MULTIPLAYER_SETTLED_GAMES} rated games.
+        </Trans>
+      </Narrative>
+    </Show>
+  );
+}
+
+type TimeControlProps = {
   readonly players: number;
   readonly customIncrement?: boolean | undefined;
   readonly presets?: readonly { id: string; name: string }[] | undefined;
   readonly timeControl: string;
+  /** The person's rating at each speed, shown beside the speed it belongs to. */
+  readonly ratings: readonly MultiplayerRatingView[];
   readonly onChoose: (timeControl: string) => void;
+};
+
+function SpeedChoices(props: {
+  readonly speeds: readonly ClockSpeed[];
+  readonly clock: TimeControlProps;
 }): JSX.Element {
+  return (
+    <For each={props.speeds}>
+      {(speed) => (
+        <SpeedSection
+          speed={speed}
+          rating={props.clock.ratings.find((rating) => rating.pool === speed)}
+          timeControl={props.clock.timeControl}
+          onChoose={props.clock.onChoose}
+        />
+      )}
+    </For>
+  );
+}
+
+/**
+ * The clock a search is for, inline on the setup: what the chosen clock
+ * means in plain words, then every offered time control grouped by its
+ * speed, each speed under the person's rating at it, the chosen one marked.
+ */
+export function MultiplayerTimeControlView(
+  props: TimeControlProps
+): JSX.Element {
   return (
     <>
       <ClockBudget players={props.players} timeControl={props.timeControl} />
@@ -159,15 +247,10 @@ export function MultiplayerTimeControlView(props: {
           />
         )}
       </Show>
-      <For each={MULTIPLAYER_SPEEDS.filter((speed) => speed !== 'daily')}>
-        {(speed) => (
-          <SpeedSection
-            speed={speed}
-            timeControl={props.timeControl}
-            onChoose={props.onChoose}
-          />
-        )}
-      </For>
+      <SpeedChoices
+        speeds={MULTIPLAYER_SPEEDS.filter((speed) => speed !== 'daily')}
+        clock={props}
+      />
       <Show
         when={
           props.customIncrement &&
@@ -179,11 +262,8 @@ export function MultiplayerTimeControlView(props: {
           onChoose={props.onChoose}
         />
       </Show>
-      <SpeedSection
-        speed="daily"
-        timeControl={props.timeControl}
-        onChoose={props.onChoose}
-      />
+      <SpeedChoices speeds={['daily']} clock={props} />
+      <StillSettling ratings={props.ratings} />
     </>
   );
 }

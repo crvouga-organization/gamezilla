@@ -50,6 +50,7 @@ function Join(props: {
   connection: SpaceJoinConnection;
   needsConnection: boolean;
   joinPending?: boolean;
+  canLeave?: boolean;
 }) {
   return (
     <SpaceJoinScreenView
@@ -58,7 +59,7 @@ function Join(props: {
       connection={props.connection}
       needsConnection={props.needsConnection}
       space={JOINED_SPACE}
-      canLeave={false}
+      canLeave={props.canLeave === true}
       joinPending={props.joinPending === true}
       joinDisabled={false}
       onJoin={() => Promise.resolve()}
@@ -84,6 +85,46 @@ test('checking a host explains the wait, then offers Join when ready (regression
   flush();
   expect(screen.queryByText('Checking the host’s connection…')).toBeNull();
   expect(screen.getByTestId(Handles.spaceJoin)).toBeTruthy();
+});
+
+test('a live invitation says what joining leads to, except while a join is being checked', () => {
+  const [pending, setPending] = createSignal(false);
+  mount(() => (
+    <Join
+      status="live"
+      connection="ready"
+      needsConnection={false}
+      joinPending={pending()}
+    />
+  ));
+  expect(screen.getByTestId('space-join-what-next').textContent).toBe(
+    'The host chooses what everyone plays. You can leave any time.'
+  );
+  setPending(true);
+  flush();
+  expect(screen.queryByTestId('space-join-what-next')).toBeNull();
+});
+
+test('a space whose host is away says on its card when a person can join it, or return to it', () => {
+  const [onList, setOnList] = createSignal(false);
+  mount(() => (
+    <Join
+      status="live"
+      connection="host-offline"
+      needsConnection={false}
+      canLeave={onList()}
+    />
+  ));
+  expect(screen.getByTestId('space-join-host-away').textContent).toBe(
+    'You can join when the host is back online.'
+  );
+  expect(screen.queryByTestId('space-join-what-next')).toBeNull();
+  expect(screen.queryByTestId(Handles.spaceJoin)).toBeNull();
+  setOnList(true);
+  flush();
+  expect(screen.getByTestId('space-join-host-away').textContent).toBe(
+    'You can return when the host is back online.'
+  );
 });
 
 test('an offline invitation explains the connection requirement once (regression: space-offline-notice-duplicated)', () => {

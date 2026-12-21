@@ -16,6 +16,7 @@ export function FrameStory(props: {
   readonly mode?: Opponent | undefined;
   readonly stage?: Partial<GameSessionScreenViewProps>;
   readonly changes?: Partial<GameSessionScreenViewProps>;
+  readonly gameId?: string | undefined;
 }): JSX.Element {
   const session = merge(
     () => props.session,
@@ -23,7 +24,7 @@ export function FrameStory(props: {
     () => props.changes ?? {}
   );
   return (
-    <GameSubject gameId={games.connectFour}>
+    <GameSubject gameId={props.gameId ?? games.connectFour}>
       <SessionScreenView session={session} mode={props.mode ?? 'vs-human'} />
     </GameSubject>
   );

@@ -1,5 +1,7 @@
 export type Point = { x: number; y: number };
 
+export type WallReach = 'groove' | 'board';
+
 type Span = { first: DOMRect; last: DOMRect };
 type Axis = { line: number; gap: number };
 
@@ -42,7 +44,8 @@ function wallName(column: Axis, row: Axis, size: number): string {
 export function wallAtPoint(
   board: HTMLElement,
   point: Point,
-  size = 9
+  size = 9,
+  reach: WallReach = 'groove'
 ): string | null {
   const span = gridSpan(board, size);
   if (!span || !insideSpan(point, span)) return null;
@@ -63,6 +66,7 @@ export function wallAtPoint(
     (pitch - first.width) / 2,
     Math.min(8, pitch * 0.17)
   );
-  if (Math.min(column.gap, row.gap) * pitch > tolerance) return null;
+  if (reach === 'groove' && Math.min(column.gap, row.gap) * pitch > tolerance)
+    return null;
   return wallName(column, row, size);
 }

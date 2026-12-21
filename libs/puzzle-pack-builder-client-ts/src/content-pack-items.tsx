@@ -67,6 +67,12 @@ export function ContentPackRemoval(props: {
       }
       submitLabel={<Trans>Remove from pack</Trans>}
       successTitle={<Trans>Puzzle removed from the working pack</Trans>}
+      errorTitle={<Trans>Couldn't remove this puzzle</Trans>}
+      errorBody={
+        <Trans>
+          It's still in the pack. Check your connection and try again.
+        </Trans>
+      }
       operation={removePuzzle}
     />
   );

@@ -61,6 +61,15 @@
   flex: none;
   min-width: max-content;
 }
+.chipFacts > [data-component="Badge"]:last-child {
+  flex: 0 1 auto;
+  min-width: var(--ui-space-8);
+  & > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 
 .playerRail .chipFrame {
   display: grid;
@@ -93,7 +102,15 @@
 }
 .chipTrailing [data-component="GameClock"] {
   min-width: 0;
+  min-height: calc(var(--ui-space-6) + var(--ui-space-1));
   padding: 0 var(--ui-space-2);
+}
+.chipTrailing [data-component="GameClock"][data-active="true"] {
+  & [data-component="GameClockValue"] {
+    font-size: var(--ui-font-size-xl);
+    font-weight: var(--ui-font-weight-bold);
+    line-height: 1;
+  }
 }
 @container game-column (width < 550px) and (height < 36rem) {
   .playerRail:has(.chipFrame .chipTrailing) {

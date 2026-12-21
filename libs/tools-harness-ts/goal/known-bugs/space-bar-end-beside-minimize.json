@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone Stop (host) and Leave (guest) sat directly beside Minimize with nothing between them, so the way out that affects everyone looked like the routine one. The end action is now always last and set apart by a rule at every width.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/space-bar-chrome.test.tsx"
+}

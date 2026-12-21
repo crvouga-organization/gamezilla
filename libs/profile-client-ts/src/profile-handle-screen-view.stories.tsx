@@ -28,16 +28,21 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The saved username in the field, the rules beneath it, Save ready. */
+/**
+ * The saved username in the field with the rules beneath it and, before any
+ * error, how often it can change and what a change keeps. Save ready.
+ */
 export const Ready: Story = {
   play: async ({ canvasElement }) => {
-    const field = await within(canvasElement).findByRole('textbox', {
-      name: 'Username',
-    });
+    const canvas = within(canvasElement);
+    const field = await canvas.findByRole('textbox', { name: 'Username' });
     await expect(field).toHaveValue('avery');
     await expect(field).toHaveAccessibleDescription(
       /3 to 32 letters, numbers, or underscores/
     );
+    await expect(
+      canvas.getByTestId('profile-username-change-limit')
+    ).toHaveTextContent('once every 24 hours');
   },
 };
 
@@ -70,9 +75,48 @@ export const ChangeRefused: Story = {
   args: { usernameChange: { status: 'rejected', code: 'USERNAME_COOLDOWN' } },
 };
 
-/** Long drafts stay inside the field. */
+/** A draft past the limit stays inside the field and is told at once. */
 export const LongDraft: Story = {
   args: { value: 'a_really_long_username_that_keeps_going_and_going' },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole('alert')
+    ).toHaveTextContent('Username can have at most 32 characters');
+  },
+};
+
+/** A character the rules refuse is told while typing, before Save. */
+export const InvalidCharacters: Story = {
+  args: { value: 'avery woods!' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'Username can only use letters, numbers, and _'
+    );
+    await expect(
+      canvas.getByRole('textbox', { name: 'Username' })
+    ).toHaveAttribute('aria-invalid', 'true');
+  },
+};
+
+/** A draft that is still too short is not nagged while it is being typed. */
+export const TooShortWhileTyping: Story = {
+  args: { value: 'av' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('textbox', { name: 'Username' });
+    await expect(canvas.queryByRole('alert')).toBeNull();
+  },
+};
+
+/** Save refused a name that is too short: the field says how many it needs. */
+export const TooShort: Story = {
+  args: { value: 'av', saveError: { code: 'USERNAME_TOO_SHORT' } },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole('alert')
+    ).toHaveTextContent('Username needs at least 3 characters');
+  },
 };
 
 /** Save is in flight: the button says so and cannot be pressed again. */

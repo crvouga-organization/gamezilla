@@ -4,8 +4,10 @@ import {
 } from '@pkgs/async-root-client-ts/deferred-component';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useRelativeTimeLabel } from '@pkgs/ui-root-client-ts/relative-time';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -15,17 +17,13 @@ import {
   Show,
 } from 'solid-js';
 import {
-  hasSpaceCardFacts,
   nonEmptyCardFact,
   type SpaceCardDetailsData,
   type SpaceCardQuickActions,
+  SpaceCardTestIds,
 } from './space-card-types';
 
-export {
-  hasSpaceCardFacts,
-  type SpaceCardDetailsData,
-  type SpaceCardQuickActions,
-};
+export type { SpaceCardDetailsData, SpaceCardQuickActions };
 
 const SPACE_CARD_ACTIONS = deferredModule(() => import('./space-card-actions'));
 const loadSpaceCardActions = SPACE_CARD_ACTIONS.load;
@@ -41,37 +39,41 @@ function SpaceStartedFact(props: {
   return (
     <Narrative
       purpose="byline"
-      testId={`space-lobby-started-at-${props.spaceId}`}
+      testId={SpaceCardTestIds.startedAt(props.spaceId)}
     >
       {t`Started ${ago()}`}
     </Narrative>
   );
 }
 
-/** Render a space card's deferred game title and start timestamp facts. */
-export function DeferredSpaceCardFacts(props: {
+/**
+ * When the space started, in words that keep counting ("Started 12m ago").
+ * The last thing a card says: it only tells two similar spaces apart.
+ */
+export function SpaceCardStarted(props: {
   readonly space: SpaceCardDetailsData;
 }): JSX.Element {
-  const game = (): string | null => nonEmptyCardFact(props.space.gameTitle);
-  const startedAt = (): string | null =>
-    nonEmptyCardFact(props.space.startedAt);
   return (
-    <Show when={game() !== null || startedAt() !== null}>
-      <Section purpose="identity">
-        <Show when={startedAt()} keyed>
-          {(at) => <SpaceStartedFact spaceId={props.space.spaceId} at={at} />}
-        </Show>
-        <Show when={game()} keyed>
-          {(title) => (
-            <Narrative
-              purpose="byline"
-              testId={`space-lobby-game-${props.space.spaceId}`}
-            >
-              {title}
-            </Narrative>
-          )}
-        </Show>
-      </Section>
+    <Show when={nonEmptyCardFact(props.space.startedAt)} keyed>
+      {(at) => <SpaceStartedFact spaceId={props.space.spaceId} at={at} />}
+    </Show>
+  );
+}
+
+/** The game being played in the space, as part of the card's context line. */
+export function SpaceCardGame(props: {
+  readonly space: SpaceCardDetailsData;
+}): JSX.Element {
+  return (
+    <Show when={nonEmptyCardFact(props.space.gameTitle)} keyed>
+      {(title) => (
+        <Phrase
+          purpose="citation"
+          testId={SpaceCardTestIds.game(props.space.spaceId)}
+        >
+          {title}
+        </Phrase>
+      )}
     </Show>
   );
 }
@@ -112,13 +114,6 @@ export function useSpaceCardsComplete(
   });
   return complete;
 }
-
-export const DeferredSpaceCardActionsBar = createCardSlot(
-  deferredComponent(loadSpaceCardActions, 'SpaceCardActionsBar', {
-    fallback: () => null,
-  }),
-  (mod) => mod.SpaceCardActionsBar
-);
 
 export const DeferredSpaceCardActionsMenu = createCardSlot(
   deferredComponent(loadSpaceCardActions, 'SpaceCardActionsMenu', {

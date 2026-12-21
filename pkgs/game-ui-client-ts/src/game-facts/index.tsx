@@ -83,13 +83,28 @@ function TimeControlFact(props: { readonly status: Terms }): JSX.Element {
   );
 }
 
+/**
+ * A table game's terms under its title (`Unrated · Untimed`). `opponent`
+ * names who the viewer plays when no seat on the stage says it (a bot and
+ * its level: `Against Bot (hard)`), so who is across the table is never
+ * left out.
+ */
 export function SessionTerms(props: {
   readonly status: Terms | null;
+  readonly opponent?: string | null | undefined;
 }): JSX.Element {
   return (
     <Show when={props.status}>
       {(status) => (
         <GameFacts>
+          <Show when={props.opponent}>
+            {(opponent) => (
+              <GameFact
+                label={<Trans>Against {opponent()}</Trans>}
+                testId="game-session-opponent"
+              />
+            )}
+          </Show>
           <GameFact
             label={<Trans>Unrated</Trans>}
             testId="game-session-unrated"

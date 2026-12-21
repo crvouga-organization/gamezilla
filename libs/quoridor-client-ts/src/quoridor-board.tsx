@@ -16,10 +16,8 @@ import type {
   GameFrameBoardSession,
 } from '@pkgs/turn-game-shared-ts/game-frame';
 import {
-  Action,
   Activate,
   Command,
-  type Continuation,
   useContinuation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
@@ -29,8 +27,12 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import type { QuoridorTool } from './quoridor-board-cells';
 import {
+  type BoardControls,
+  playable,
   QuoridorBoardTools,
   QuoridorTargetPicker,
+  TurnChoice,
+  WallDecision,
 } from './quoridor-board-tools';
 import {
   quoridorAnimateMoves,
@@ -89,6 +91,7 @@ function PlayingSurface(props: SurfaceProps): JSX.Element {
       dimension={game().size}
       tool={tool()}
       direct={!props.precise}
+      reach={!props.precise && tool() !== 'move' ? 'board' : 'groove'}
       lastMove={transition().move}
       onWallPreview={props.selection.setDirectPreview}
       onWall={props.selection.chooseWall}
@@ -109,21 +112,10 @@ function PlayingSurface(props: SurfaceProps): JSX.Element {
       onRotate={props.selection.rotate}
       onUndo={props.selection.undo}
       onCancel={props.selection.cancel}
-      overlay={
-        <Show when={!props.precise && props.selection.selected() !== null}>
-          <BoardWallConfirmation game={props} precise={false} />
-        </Show>
-      }
+      refusal={props.selection.refusal()}
     />
   );
 }
-
-type BoardControls = {
-  board: BoardViewProps;
-  selection: ReturnType<typeof createBoardSelection>;
-  setPrecise: (precise: boolean) => void;
-  continuation: Continuation;
-};
 
 function PreciseControls(props: { readonly game: BoardControls }): JSX.Element {
   return (
@@ -192,14 +184,6 @@ function UndoWall(props: { readonly game: BoardControls }) {
   );
 }
 
-function playable(board: BoardViewProps): boolean {
-  return (
-    board.interactive &&
-    board.state.game().winner === null &&
-    !board.state.mustPass()
-  );
-}
-
 function BoardReview(props: {
   board: QuoridorProps;
   game: Quoridor;
@@ -233,9 +217,12 @@ function BoardFooter(props: BoardControls & { precise: boolean }): JSX.Element {
   return (
     <Switch
       fallback={
-        <QuoridorInteraction task="access">
-          <CoordinatesButton game={props} />
-        </QuoridorInteraction>
+        <>
+          <TurnChoice game={props} />
+          <QuoridorInteraction task="access">
+            <CoordinatesButton game={props} />
+          </QuoridorInteraction>
+        </>
       }
     >
       <Match when={reviewing(props.board)}>{null}</Match>
@@ -248,50 +235,36 @@ function BoardFooter(props: BoardControls & { precise: boolean }): JSX.Element {
       <Match when={props.precise && playable(props.board)}>
         <PreciseControls game={props} />
         <Show when={props.selection.selected() !== null}>
-          <BoardWallConfirmation game={props} precise />
+          <WallDecision game={props} precise />
         </Show>
       </Match>
     </Switch>
   );
 }
 
-function BoardWallConfirmation(
-  props: { readonly game: BoardControls } & { precise: boolean }
-): JSX.Element {
-  const selected = (): string => props.game.selection.selected() ?? '';
-  const refocus = (): void => {
-    if (props.precise) props.game.continuation.resume();
-  };
-  const edge = () =>
-    Number(selected()[1]) > Math.floor(props.game.board.state.game().size / 2)
-      ? 'bottom'
-      : 'top';
-  return (
-    <WallConfirmation
-      edge={edge()}
-      testId={props.game.board.testId}
-      enabled={props.game.selection.selectedRefusal() === null}
-      precise={props.precise}
-      cancel={() => {
-        props.game.selection.cancel();
-        refocus();
-      }}
-      commit={() => {
-        props.game.selection.commit();
-        refocus();
-      }}
-    />
-  );
+function restingGuidance(
+  board: BoardViewProps,
+  precise: boolean,
+  marked: boolean
+): string {
+  const tool = board.state.tool();
+  if (precise) return toolGuidance(tool, marked);
+  if (tool !== 'move')
+    return t`Tap the board where the wall should go. Nothing is placed until you choose Place wall.`;
+  return marked
+    ? t`Tap a marked square to move. Choose Place wall to add a wall. Tab to Coordinates for keyboard play.`
+    : t`Tap a reachable square to move. Choose Place wall to add a wall. Tab to Coordinates for keyboard play.`;
 }
 
 function BoardNotes(props: BoardControls & { precise: boolean }): JSX.Element {
   const legalMoves = quoridorLegalMoves.use();
-  const refusal = (): string => props.selection.refusal();
   const guidance = () => {
     if (props.selection.previewAction()) return props.selection.message();
     if (!props.board.state.game().remaining[props.board.state.game().turn])
       return props.selection.message();
-    return t`Press a gap to preview a wall.`;
+    return props.board.state.tool() === 'move'
+      ? t`Press a gap to preview a wall.`
+      : t`Tap the board where the wall should go.`;
   };
   return (
     <>
@@ -301,13 +274,13 @@ function BoardNotes(props: BoardControls & { precise: boolean }): JSX.Element {
         testId={`${props.board.testId}-wall-status`}
       >
         {props.selection.message() ||
-          (props.precise || props.board.state.tool() !== 'move'
-            ? toolGuidance(props.board.state.tool(), legalMoves())
-            : legalMoves()
-              ? t`Tap a marked square to move. Hold a gap to preview a wall. Tab to Coordinates for keyboard play.`
-              : t`Tap a reachable square to move. Hold a gap to preview a wall. Tab to Coordinates for keyboard play.`)}
+          restingGuidance(props.board, props.precise, legalMoves())}
       </Supplement>
-      <Show when={!props.precise && playable(props.board) && !refusal()}>
+      <Show
+        when={
+          !props.precise && playable(props.board) && !props.selection.refusal()
+        }
+      >
         <Show when={guidance()} keyed>
           {(note) => (
             <Narrative purpose="distance" meaning="inactive" repeated>
@@ -315,11 +288,6 @@ function BoardNotes(props: BoardControls & { precise: boolean }): JSX.Element {
             </Narrative>
           )}
         </Show>
-      </Show>
-      <Show when={refusal() !== ''}>
-        <Narrative purpose="distance" meaning="failure" repeated>
-          {refusal()}
-        </Narrative>
       </Show>
     </>
   );
@@ -485,38 +453,6 @@ export function createQuoridorBoard(
 /** The board with its adjacent tools and precise coordinate picker. */
 export function QuoridorBoard(props: QuoridorProps): JSX.Element {
   return createQuoridorBoard(props).Board();
-}
-
-function WallConfirmation(props: {
-  testId: string;
-  enabled: boolean;
-  precise: boolean;
-  edge: 'top' | 'bottom';
-  cancel: () => void;
-  commit: () => void;
-}): JSX.Element {
-  return (
-    <QuoridorInteraction
-      task="wall"
-      input={props.precise ? 'coordinate' : 'board'}
-      edge={props.edge}
-    >
-      <Action
-        scope="item"
-        purpose="support"
-        label={t`Cancel`}
-        dataSet={{ testid: `${props.testId}-wall-cancel` }}
-        run={props.cancel}
-      />
-      <Action
-        scope="item"
-        label={t`Place wall`}
-        disabled={!props.enabled}
-        dataSet={{ testid: `${props.testId}-wall-commit` }}
-        run={props.commit}
-      />
-    </QuoridorInteraction>
-  );
 }
 
 function toolGuidance(tool: QuoridorTool, marked: boolean): string {

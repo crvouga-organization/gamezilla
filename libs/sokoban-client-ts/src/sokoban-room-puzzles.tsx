@@ -9,6 +9,7 @@ import {
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
 } from '@libs/spaces-client-ts/use-space-room-selector';
+import { plural } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
@@ -246,6 +247,48 @@ function PuzzleEditor(props: RelayProps & { close: () => void }) {
   );
 }
 
+function useTurn(props: RelayProps) {
+  const { t } = useLingui();
+  return () => {
+    const turn = props.run.frame.turn;
+    if (turn === undefined) return undefined;
+    const seat = props.run.players.indexOf(props.identity);
+    if (seat === turn) return t`Your turn`;
+    if (seat < 0) return t`Mover ${turn + 1}’s turn`;
+    return props.run.players.includes(null)
+      ? t`Mover ${turn + 1}’s turn. Switch mover to play it.`
+      : t`Partner’s turn`;
+  };
+}
+
+function useStatus(
+  props: RelayProps,
+  board: { count: () => number; blocked: () => boolean; keyed: () => boolean }
+) {
+  const { t } = useLingui();
+  const turn = useTurn(props);
+  const work = () => {
+    const { moves, pushes } = props.run.frame;
+    const walked = plural(moves, { one: '# move', other: '# moves' });
+    const pushed = plural(pushes, { one: '# push', other: '# pushes' });
+    return t`${walked} · ${pushed}`;
+  };
+  const tally = () => {
+    const { boxes, keys } = props.run.frame;
+    const progress = t`${board.count()} of ${boxes.length} delivered · ${work()}`;
+    if (!board.keyed() && keys === 0) return progress;
+    const held = plural(keys, { one: '# key', other: '# keys' });
+    return t`${progress} · ${held}`;
+  };
+  return () => {
+    if (board.blocked()) return t`Blocked. Check the path.`;
+    if (board.count() === props.run.frame.boxes.length)
+      return t`Solved in ${work()}`;
+    const mine = turn();
+    return mine === undefined ? tally() : t`${mine} · ${tally()}`;
+  };
+}
+
 function useProgress(props: RelayProps, blocked: () => number) {
   const { t } = useLingui();
   const titles = useShifts(props);
@@ -258,6 +301,11 @@ function useProgress(props: RelayProps, blocked: () => number) {
     if (!before || before.pushes === frame().pushes) return undefined;
     return count() > delivered(depot(), before) ? 'crate-home' : 'push';
   };
+  const status = useStatus(props, {
+    count,
+    blocked: () => blocked() === props.run.revision,
+    keyed: () => /[kD]/.test(depot().floor),
+  });
   const items = createMemo(() => [
     ...titles().map(([title, hint], id) => ({ id, title, hint })),
     ...(props.run.custom
@@ -285,12 +333,7 @@ function useProgress(props: RelayProps, blocked: () => number) {
       return count() === frame().boxes.length;
     },
     get status() {
-      const turn = frame().turn;
-      if (turn !== undefined)
-        return t`Mover ${turn + 1} to play · Moves ${frame().moves} · Pushes ${frame().pushes}`;
-      return blocked() === props.run.revision
-        ? t`Blocked. Check the path.`
-        : t`${count()} / ${frame().boxes.length} delivered · ${frame().moves} moves · ${frame().pushes} pushes · ${frame().keys} keys`;
+      return status();
     },
   };
 }

@@ -38,7 +38,7 @@ export type Race = {
 };
 
 export type RacePreferences = {
-  readonly camera: 'arena' | 'follow';
+  readonly camera: 'automatic' | 'arena' | 'follow';
   readonly riderSize: 'automatic' | 'regular' | 'large';
   readonly turnPreview: boolean;
 };
@@ -108,6 +108,15 @@ export function racePlan(
         : preference,
   };
 }
+
+export function raceCamera(
+  mode: LayoutMode,
+  preference: RacePreferences['camera']
+): 'arena' | 'follow' {
+  if (preference !== 'automatic') return preference;
+  return mode === 'wide' ? 'arena' : 'follow';
+}
+
 function riderIndex(index: number): TrailRiderIndex {
   if (index === 0 || index === 1 || index === 2 || index === 3) return index;
   throw new RangeError(

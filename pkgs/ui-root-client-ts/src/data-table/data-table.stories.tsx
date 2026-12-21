@@ -15,7 +15,7 @@ const meta = {
   tags: ['autodocs', 'viewport-responsive'],
   parameters: {
     layout: 'padded',
-    controls: { exclude: ['columns', 'rowKey', 'rowLabel'] },
+    controls: { exclude: ['columns', 'rowKey', 'rowLabel', 'compactRow'] },
   },
   args: {
     ...PLAYER_TABLE,
@@ -48,8 +48,7 @@ export const Failed: Story = {
     count: undefined,
     facts: [],
     failure: {
-      title: 'Players could not be loaded.',
-      body: 'Check your connection and try again.',
+      title: 'Players could not be loaded',
       onRetry: fn().mockName('onRetry'),
     },
   },
@@ -59,14 +58,14 @@ export const Failed: Story = {
 export const FailedKeepsRows: Story = {
   args: {
     failure: {
-      title: 'Players could not be refreshed.',
-      body: 'Showing the last list read. Check your connection and try again.',
+      title: 'Players could not be loaded',
+      asOf: '10:42',
       onRetry: fn().mockName('onRetry'),
     },
   },
 };
 
-/** Nothing to show: the empty state says what will fill it. */
+/** Nothing to show: the empty state says what will fill it and offers the next step. */
 export const Empty: Story = {
   args: { rows: [], count: '0 players', facts: [] },
 };

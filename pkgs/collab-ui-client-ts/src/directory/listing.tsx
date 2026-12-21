@@ -11,14 +11,15 @@ import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import {
   DeferredSpaceCardActionsMenu,
-  DeferredSpaceCardFacts,
-  hasSpaceCardFacts,
+  SpaceCardGame,
+  SpaceCardStarted,
 } from './space-card-details';
-import type {
-  Listing,
-  SpaceAccess,
-  SpaceCardData,
-  SpacePerson,
+import {
+  type Listing,
+  nonEmptyCardFact,
+  type SpaceAccess,
+  type SpaceCardData,
+  type SpacePerson,
 } from './space-card-types';
 import { SpaceCardMark } from './subject';
 export function spaceCardOthers(space: SpaceCardData): readonly SpacePerson[] {
@@ -27,12 +28,7 @@ export function spaceCardOthers(space: SpaceCardData): readonly SpacePerson[] {
     : space.guests.filter((guest) => guest.id !== space.viewerId);
 }
 
-/**
- * Who hosts the space: "Hosted by you", or the host's name. `oneLine` is
- * for a one-line clamp: the name is plain words, so the line ends in an
- * ellipsis instead of breaking at the name's `_`, `.` or `-`.
- */
-export function SpaceHostPhrase(props: {
+function SpaceHostPhrase(props: {
   readonly space: SpaceCardData;
   readonly oneLine?: boolean | undefined;
 }): JSX.Element {
@@ -59,17 +55,11 @@ export function SpaceHostPhrase(props: {
   );
 }
 
-export function spaceCardKnowsWhoIsHere(space: SpaceCardData): boolean {
+function spaceCardKnowsWhoIsHere(space: SpaceCardData): boolean {
   return space.hostHere || spaceCardOthers(space).length > 0;
 }
 
-/**
- * Who else is in the space, in words that never break mid-list: "No one
- * else here", one or two names, or the first name and how many others
- * ("avery and 6 others"). A long name ends the line in an ellipsis; the
- * count is part of the sentence, never a separate "+5 more".
- */
-export function SpaceGuestsPhrase(props: {
+function SpaceGuestsPhrase(props: {
   readonly guests: readonly SpacePerson[];
 }): JSX.Element {
   const { t } = useLingui();
@@ -93,45 +83,112 @@ export function SpaceGuestsPhrase(props: {
   );
 }
 
-function SpaceCardGuests(props: Listing): JSX.Element {
-  const others = (): readonly SpacePerson[] => spaceCardOthers(props.space);
-  return (
-    <Switch>
-      <Match when={others().length > 0}>
-        <People
-          audience="space-summary"
-          people={others()}
-          member={(person, purpose) => props.directory.member(person, purpose)}
-        />
-      </Match>
-      <Match when={props.space.hostHere}>
-        <Narrative purpose="byline">
-          <Trans>No one else here</Trans>
-        </Narrative>
-      </Match>
-    </Switch>
-  );
+function namesHost(space: SpaceCardData): boolean {
+  return !space.hostedByViewer && space.host !== null;
 }
 
-function SpaceCardMetaLine(props: Listing): JSX.Element {
+function spaceCardHasContext(space: SpaceCardData): boolean {
+  return namesHost(space) || nonEmptyCardFact(space.gameTitle) !== null;
+}
+
+function SpaceCardContext(props: {
+  readonly space: SpaceCardData;
+}): JSX.Element {
+  const playing = (): boolean =>
+    nonEmptyCardFact(props.space.gameTitle) !== null;
   return (
-    <Section purpose="guests">
-      <Section purpose="name">
-        <Narrative purpose="byline">
+    <Section purpose="name">
+      <Narrative purpose="byline">
+        <Show when={namesHost(props.space)}>
           <SpaceHostPhrase space={props.space} oneLine />
-        </Narrative>
-      </Section>
-      <SpaceCardGuests directory={props.directory} space={props.space} />
+          <Show when={playing()}>{' · '}</Show>
+        </Show>
+        <SpaceCardGame space={props.space} />
+      </Narrative>
     </Section>
   );
 }
 
-/**
- * The card's trailing word for what a press does: it names the card's one
- * action. The whole card is the control, so this is a label,
- * not a second button.
- */
-export function SpaceCardActionLabel(props: {
+function spaceCardHasPresence(space: SpaceCardData): boolean {
+  return (
+    spaceCardKnowsWhoIsHere(space) || nonEmptyCardFact(space.startedAt) !== null
+  );
+}
+
+type Card = Listing & {
+  /**
+   * A desktop card has room to name who is there beside their faces and
+   * wears a larger mark; a phone row keeps to the faces.
+   */
+  readonly roomy?: boolean | undefined;
+};
+
+function SpaceCardFaces(props: Listing): JSX.Element {
+  return (
+    <People
+      audience="space-summary"
+      people={spaceCardOthers(props.space)}
+      member={(person, purpose) => props.directory.member(person, purpose)}
+    />
+  );
+}
+
+function SpaceCardGuests(props: Card): JSX.Element {
+  const others = (): readonly SpacePerson[] => spaceCardOthers(props.space);
+  return (
+    <Show
+      when={props.roomy === true}
+      fallback={
+        <Switch>
+          <Match when={others().length > 0}>
+            <SpaceCardFaces directory={props.directory} space={props.space} />
+          </Match>
+          <Match when={props.space.hostHere}>
+            <Narrative purpose="byline">
+              <Trans>No one else here</Trans>
+            </Narrative>
+          </Match>
+        </Switch>
+      }
+    >
+      <Show when={spaceCardKnowsWhoIsHere(props.space)}>
+        <Section purpose="heading">
+          <Show when={others().length > 0}>
+            <SpaceCardFaces directory={props.directory} space={props.space} />
+          </Show>
+          <Section purpose="name">
+            <Narrative purpose="byline">
+              <SpaceGuestsPhrase guests={others()} />
+            </Narrative>
+          </Section>
+        </Section>
+      </Show>
+    </Show>
+  );
+}
+
+function SpaceCardPresenceLine(props: Card): JSX.Element {
+  const wordsFillTheLine = (): boolean =>
+    props.roomy !== true &&
+    props.space.hostHere &&
+    spaceCardOthers(props.space).length === 0;
+  return (
+    <Show when={spaceCardHasPresence(props.space)}>
+      <Section purpose="guests">
+        <SpaceCardGuests
+          directory={props.directory}
+          space={props.space}
+          roomy={props.roomy}
+        />
+        <Show when={!wordsFillTheLine()}>
+          <SpaceCardStarted space={props.space} />
+        </Show>
+      </Section>
+    </Show>
+  );
+}
+
+function SpaceCardActionLabel(props: {
   readonly action: SpaceAccess;
 }): JSX.Element {
   return (
@@ -143,7 +200,7 @@ export function SpaceCardActionLabel(props: {
   );
 }
 
-export function useSpaceCardLabel(props: Listing): () => string {
+function useSpaceCardLabel(props: Listing): () => string {
   const { t } = useLingui();
   return () => {
     const action = props.directory.access(props.space);
@@ -152,7 +209,20 @@ export function useSpaceCardLabel(props: Listing): () => string {
   };
 }
 
-export function SpaceCardView(props: Listing): JSX.Element {
+/**
+ * A space in the lobby, the same on a phone row and a desktop card: its
+ * mark, its name with the word for what pressing it does, whose it is and
+ * what is being played ("Hosted by sam · Connect Four"), then who is there
+ * and since when. Everything but the "more" menu is one control that goes
+ * into the space, so the trailing word is a label, not a second button.
+ *
+ * A space the viewer hosts never says "Hosted by you": it already sits
+ * under the lobby's "Hosting" heading. A long host name ends its line in an
+ * ellipsis and the faces keep theirs. A phone row has no room for both "No
+ * one else here" and the start time, so there the words stand alone and
+ * the row stays three lines.
+ */
+export function SpaceCardView(props: Card): JSX.Element {
   const label = useSpaceCardLabel(props);
 
   return (
@@ -167,7 +237,10 @@ export function SpaceCardView(props: Listing): JSX.Element {
           purpose="resourceIdentity"
           testId={props.directory.recordId(props.space.spaceId)}
         >
-          <SpaceCardMark space={props.space} size="md" />
+          <SpaceCardMark
+            space={props.space}
+            size={props.roomy === true ? 'lg' : 'md'}
+          />
           <Section purpose="details">
             <Section purpose="accessory">
               <Section purpose="name">
@@ -179,15 +252,14 @@ export function SpaceCardView(props: Listing): JSX.Element {
                 />
               </Section>
             </Section>
-            <Show when={!props.space.stopped || !props.space.hostedByViewer}>
-              <SpaceCardMetaLine
-                directory={props.directory}
-                space={props.space}
-              />
+            <Show when={spaceCardHasContext(props.space)}>
+              <SpaceCardContext space={props.space} />
             </Show>
-            <Show when={hasSpaceCardFacts(props.space)}>
-              <DeferredSpaceCardFacts space={props.space} />
-            </Show>
+            <SpaceCardPresenceLine
+              directory={props.directory}
+              space={props.space}
+              roomy={props.roomy}
+            />
           </Section>
         </Section>
       </Activate>

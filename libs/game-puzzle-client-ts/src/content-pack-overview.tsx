@@ -8,6 +8,7 @@ import {
 } from '@libs/moderation-client-ts/use-content-text';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
+import { ContentUnavailable } from '@libs/puzzle-publication-client-ts/content-unavailable';
 import { Challenges } from '@pkgs/game-board-ui-client-ts/composition';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -29,6 +30,7 @@ import { createMemo, Show } from 'solid-js';
 import { useNextPack } from './content-attempt-next';
 import { packSegments } from './content-packs';
 import { PackPlayFailure } from './pack-play-failure';
+import { packSolvedLine } from './pack-solved-line';
 import { useContentPlay } from './use-content-play';
 
 function useStatusWord(): (value: PackPuzzleProgress['status']) => string {
@@ -64,6 +66,7 @@ export function PackPuzzleGrid(props: {
             ? status(item.status)
             : t`Completed, ${item.stars} of 3 stars`,
         completed: item.status === 'completed',
+        started: item.status === 'in-progress',
       }))}
       resume={props.next?.revisionId}
       open={props.onOpen}
@@ -128,9 +131,45 @@ function PackNextButton(props: {
   );
 }
 
+function PackWayOn(props: {
+  nextPack: ContentNextPack | null;
+  onReturn: (() => void) | undefined;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Show
+      when={props.nextPack}
+      fallback={
+        <Show when={props.onReturn}>
+          {(onReturn) => (
+            <Action
+              scope="step"
+              label={t`More puzzles`}
+              task="advance"
+              run={() => onReturn()()}
+              dataSet={{ testid: 'content-pack-more-puzzles' }}
+            />
+          )}
+        </Show>
+      }
+    >
+      {(next) => (
+        <Action
+          scope="step"
+          label={t`Next pack: ${next().title}`}
+          task="advance"
+          run={() => next().onOpen()}
+          dataSet={{ testid: 'content-pack-next-pack' }}
+        />
+      )}
+    </Show>
+  );
+}
+
 function PackStanding(props: {
   pack: ContentPackProgress;
   nextPack: ContentNextPack | null;
+  onReturn: (() => void) | undefined;
   open: (revisionId: string) => void;
 }): JSX.Element {
   const { t } = useLingui();
@@ -157,7 +196,7 @@ function PackStanding(props: {
             update="event"
             dataSet={{ testid: 'content-pack-progress' }}
           >
-            {t`${props.pack.completedCount} of ${props.pack.total} puzzles completed`}
+            {packSolvedLine(props.pack.completedCount, props.pack.total)}
           </Narrative>
           <Show when={earned() > 0}>
             <Narrative purpose="metadata" testId="content-pack-stars">
@@ -174,18 +213,72 @@ function PackStanding(props: {
         </Section>
       </Section>
       <PackNextButton next={props.pack.next} onOpen={props.open} />
-      <Show when={props.pack.complete ? props.nextPack : null}>
-        {(next) => (
-          <Action
-            scope="step"
-            label={t`Next pack: ${next().title}`}
-            task="advance"
-            run={() => next().onOpen()}
-            dataSet={{ testid: 'content-pack-next-pack' }}
-          />
-        )}
+      <Show when={props.pack.complete}>
+        <PackWayOn nextPack={props.nextPack} onReturn={props.onReturn} />
       </Show>
     </Task>
+  );
+}
+
+function EmptyPack(props: { onReturn: (() => void) | undefined }): JSX.Element {
+  const { t } = useLingui();
+  const title = () => t`This pack has no puzzles yet`;
+  return (
+    <Show
+      when={props.onReturn}
+      fallback={
+        <Empty
+          scope="section"
+          subject="puzzle"
+          title={title()}
+          body={t`Its author has not added a puzzle. Go back and choose another pack.`}
+          dataSet={{ testid: 'content-pack-empty' }}
+        />
+      }
+    >
+      {(onReturn) => (
+        <Empty
+          scope="section"
+          subject="puzzle"
+          title={title()}
+          body={t`Its author has not added a puzzle.`}
+          action={{
+            label: t`Return to puzzles`,
+            onClick: () => onReturn()(),
+          }}
+          dataSet={{ testid: 'content-pack-empty' }}
+        />
+      )}
+    </Show>
+  );
+}
+
+function PackUnavailable(props: {
+  onReturn: (() => void) | undefined;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Show
+      when={props.onReturn}
+      fallback={
+        <Alert severity="error">
+          <Trans>
+            This pack is not available on this device. Reconnect and open it
+            again.
+          </Trans>
+        </Alert>
+      }
+    >
+      {(onReturn) => (
+        <ContentUnavailable
+          cause="missing"
+          scope="section"
+          title={t`This pack has not reached this device`}
+          onReturnToLibrary={onReturn()}
+          testId="content-pack-unavailable"
+        />
+      )}
+    </Show>
   );
 }
 
@@ -193,16 +286,17 @@ function PackBody(props: {
   pack: ContentPackProgress;
   failure: string | null;
   nextPack: ContentNextPack | null;
+  onReturn: (() => void) | undefined;
   onRetry: () => void;
   open: (revisionId: string) => void;
 }): JSX.Element {
-  const { t } = useLingui();
   return (
     <Section purpose="chapter">
       <Show when={props.pack.total > 0}>
         <PackStanding
           pack={props.pack}
           nextPack={props.nextPack}
+          onReturn={props.onReturn}
           open={props.open}
         />
       </Show>
@@ -217,15 +311,7 @@ function PackBody(props: {
       <PackPlayFailure failure={props.failure} onRetry={props.onRetry} />
       <Show
         when={props.pack.total > 0}
-        fallback={
-          <Empty
-            scope="section"
-            subject="puzzle"
-            title={t`This pack has no puzzles yet`}
-            body={t`Its author has not added a puzzle. Go back and choose another pack.`}
-            dataSet={{ testid: 'content-pack-empty' }}
-          />
-        }
+        fallback={<EmptyPack onReturn={props.onReturn} />}
       >
         <PackPuzzleGrid
           items={props.pack.items}
@@ -247,14 +333,21 @@ export type ContentPackOverviewViewProps = {
   /** Why the last puzzle opened from here did not start, if it did not. */
   readonly failure: string | null;
   readonly onRetry: () => void;
+  /**
+   * The way back to the puzzles, offered where the pack gives nothing to
+   * play: not on this device, empty, or finished with no next pack.
+   */
+  readonly onReturnToLibrary?: (() => void) | undefined;
   /** Starts or continues the puzzle `revisionId` inside this pack. */
   readonly onOpen: (revisionId: string) => void;
 };
 
 /**
  * A published pack's body, presentational: how many of its puzzles are
- * done, the next one to play (or, all done, the next pack), its puzzles as numbered tiles — or loading,
- * not-on-this-device, partly-arrived, empty and failed-to-start states.
+ * done, the next one to play (or, all done, the next pack or the way back
+ * to more puzzles), its puzzles as numbered tiles — or loading,
+ * not-on-this-device, partly-arrived, empty and failed-to-start states,
+ * each with a way on.
  */
 export function ContentPackOverviewView(
   props: ContentPackOverviewViewProps
@@ -263,19 +356,13 @@ export function ContentPackOverviewView(
     <Show when={!props.loading} fallback={<Loading scope="page" />}>
       <Show
         when={props.pack}
-        fallback={
-          <Alert severity="error">
-            <Trans>
-              This pack is not available on this device. Reconnect and open it
-              again.
-            </Trans>
-          </Alert>
-        }
+        fallback={<PackUnavailable onReturn={props.onReturnToLibrary} />}
       >
         {(pack) => (
           <PackBody
             pack={pack()}
             nextPack={props.nextPack ?? null}
+            onReturn={props.onReturnToLibrary}
             failure={props.failure}
             onRetry={props.onRetry}
             open={props.onOpen}
@@ -331,6 +418,7 @@ export function ContentPackOverview(props: {
       loading={!available() && data.isFetching()}
       failure={player.failure()?.message ?? null}
       onRetry={player.retry}
+      onReturnToLibrary={() => game.open({ kind: 'library' })}
       onOpen={(revisionId) => player.play(revisionId, props.revisionId)}
     />
   );

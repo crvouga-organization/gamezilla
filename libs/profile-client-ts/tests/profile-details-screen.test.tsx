@@ -192,7 +192,7 @@ test('rehydrates coordinates-only profile details and preserves them on save', a
 
   await waitFor(() => {
     expect(
-      screen.getByRole('button', { name: 'Clear coordinates' })
+      screen.getByRole('button', { name: 'Stop using my location' })
     ).toBeDefined();
   });
 
@@ -279,7 +279,9 @@ test('a late profile snapshot fills untouched fields and keeps local edits', asy
 });
 
 test('changing language updates both profile actions without remounting', async () => {
-  const { i18n } = await mountDetailsScreen(blank);
+  const { i18n } = await mountDetailsScreen(blank, true, {
+    getCurrentPosition: () => Promise.reject(new Error('unused')),
+  });
   expect(screen.getByRole('button', { name: 'Save details' })).toBeTruthy();
   i18n.loadAndActivate({
     locale: 'fr',
@@ -298,7 +300,7 @@ test('a partial draft cannot erase unseen values while the profile is loading', 
   publish({ ...blank, latitude_micros: 1200000, longitude_micros: 3400000 });
   await waitFor(() =>
     expect(
-      screen.getByRole('button', { name: 'Clear coordinates' })
+      screen.getByRole('button', { name: 'Stop using my location' })
     ).toBeTruthy()
   );
   screen.getByTestId('profile-details-save').click();
@@ -328,13 +330,15 @@ test.each([true, false])(
     flush();
     publish({ ...initial, timezone: 'Pacific/Auckland' });
     if (clear)
-      screen.getByRole('button', { name: 'Clear coordinates' }).click();
+      screen.getByRole('button', { name: 'Stop using my location' }).click();
     position.resolve({ latitude: 1, longitude: 2 });
     await position.promise;
     flush();
     await waitFor(() =>
       expect(
-        screen.getByRole('button', { name: 'Use current location' })
+        screen.getByRole('button', {
+          name: clear ? 'Use current location' : 'Update location',
+        })
       ).toBeTruthy()
     );
     screen.getByTestId('profile-details-save').click();

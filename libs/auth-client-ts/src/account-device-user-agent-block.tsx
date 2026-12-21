@@ -1,19 +1,14 @@
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
 
 export type AccountDeviceUserAgentBlockProps = {
-  readonly userAgent: string | null;
+  readonly userAgent: string;
 };
 
-/** Web user-agent string when present, as a section footer run. */
+/** The browser's own description of itself, selectable for a support request. */
 export function AccountDeviceUserAgentBlock(
   props: AccountDeviceUserAgentBlockProps
 ): JSX.Element {
-  return (
-    <Show when={props.userAgent}>
-      {(ua) => <Phrase purpose="agent">{ua()}</Phrase>}
-    </Show>
-  );
+  return <Phrase purpose="agent">{props.userAgent}</Phrase>;
 }

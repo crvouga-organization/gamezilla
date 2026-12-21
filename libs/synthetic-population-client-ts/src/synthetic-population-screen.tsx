@@ -13,6 +13,10 @@ import {
   type SyntheticPopulationDestination,
   SyntheticPopulationScreenView,
 } from './synthetic-population-screen-view';
+import {
+  timelineEvents,
+  useSyntheticPopulationOverview,
+} from './use-synthetic-population-overview';
 
 const DESTINATIONS: Readonly<Record<SyntheticPopulationDestination, string>> = {
   directory: SYNTHETIC_USER_DIRECTORY_PATH,
@@ -24,8 +28,21 @@ const DESTINATIONS: Readonly<Record<SyntheticPopulationDestination, string>> = {
 function SyntheticPopulationContent(): JSX.Element {
   const router = useRouter();
   const configure = useCan(PERMISSION.syntheticPopulationConfigure);
+  const population = useSyntheticPopulationOverview();
+  const overview = () => {
+    const shown = population.shown();
+    return shown === undefined
+      ? undefined
+      : { ...shown, events: timelineEvents(shown.events) };
+  };
   return (
     <SyntheticPopulationScreenView
+      overview={overview()}
+      loading={population.loading()}
+      failed={population.failed()}
+      onRefresh={() => {
+        void population.reread();
+      }}
       canConfigure={configure()}
       onOpen={(destination) => router.push(DESTINATIONS[destination])}
     />
@@ -42,6 +59,10 @@ export function SyntheticPopulationScreen(): JSX.Element {
       denied={(denial) => (
         <SyntheticPopulationScreenView
           denial={denial}
+          overview={undefined}
+          loading={false}
+          failed={false}
+          onRefresh={() => undefined}
           canConfigure={false}
           onOpen={() => undefined}
         />

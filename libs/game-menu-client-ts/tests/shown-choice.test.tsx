@@ -15,8 +15,8 @@ import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { flush } from 'solid-js';
 
 const CHOICES: readonly GameMenuChoiceView[] = [
-  { screen: 'vs-bot', title: 'Play a bot', caption: 'Practise' },
-  { screen: 'history', title: 'History', caption: 'Your games' },
+  { screen: 'vs-bot', title: 'Play a bot' },
+  { screen: 'history', title: 'History' },
 ];
 
 function paintedScreen() {

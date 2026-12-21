@@ -68,11 +68,9 @@ export function ReportContent(props: {
         submitLabel={<Trans>Report and block</Trans>}
         loadingLabel={<Trans>Queuing report and block request…</Trans>}
         successTitle={<Trans>Report and block request queued</Trans>}
-        errorTitle={
-          <Trans>
-            Could not queue your request. Try again or block the player from
-            their profile.
-          </Trans>
+        errorTitle={<Trans>Couldn't report this content</Trans>}
+        errorBody={
+          <Trans>Try again, or block the player from their profile.</Trans>
         }
         operation={submit}
         onClose={() => setSelected(null)}

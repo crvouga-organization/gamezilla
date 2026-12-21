@@ -39,6 +39,7 @@ function OnlineNowRows(props: OnlineNowRowsProps): JSX.Element {
       entries={list.entries()}
       loading={list.loading()}
       failed={list.failed()}
+      asOfMs={list.asOfMs()}
       canWatch={props.canWatch}
       onFilterChange={props.onFilterChange}
       onSearchChange={props.onSearchChange}

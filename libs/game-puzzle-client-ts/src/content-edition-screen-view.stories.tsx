@@ -127,6 +127,7 @@ function render(
             nextPack={body.nextPack ?? null}
             failure={body.failure ?? null}
             onRetry={fn()}
+            onReturnToLibrary={args.onReturnToLibrary}
             onOpen={fn()}
           />
         ) : (
@@ -160,13 +161,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A published puzzle: its preview and a new attempt to start. */
+/** A published puzzle: what it is, its preview and Play. */
 export const Puzzle: Story = {};
 
-/** Its author also sees the way back into the working draft. */
+/** Its author, partway through it: Continue leads, Start over beside it, then the way back into the working draft. */
 export const Owner: Story = { args: { canEdit: true } };
 
-/** Withdrawn: no new attempts, saved ones continue from the library. */
+/** Withdrawn: said in place above the start it disables; what was started stays in history. */
 export const Withdrawn: Story = { args: { available: false } };
 
 /** A pack: its puzzles as numbered tiles and the person's progress through them. */
@@ -187,10 +188,17 @@ export const PackCompleted: Story = {
     }),
 };
 
-/** The last unfinished pack is solved: celebrated, with no next pack to offer. */
+/** The last unfinished pack is solved: celebrated, and the way on is back to more puzzles. */
 export const LastPackCompleted: Story = {
   args: { edition: PACK },
   render: (args) => render(args, { pack: DONE_PACK }),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId('content-pack-more-puzzles')
+    );
+    await expect(args.onReturnToLibrary).toHaveBeenCalled();
+  },
 };
 
 /** A pack nobody has started: an empty bar and Play on its first puzzle. */
@@ -219,7 +227,7 @@ export const PackPartlyArrived: Story = {
     }),
 };
 
-/** A pack published with no puzzles in it: nothing to play, and the way back. */
+/** A pack published with no puzzles in it: nothing to play, and a button back to the puzzles. */
 export const PackEmpty: Story = {
   args: { edition: PACK },
   render: (args) => render(args, { pack: packOf([], null) }),
@@ -231,10 +239,17 @@ export const PackLoading: Story = {
   render: (args) => render(args, { loading: true }),
 };
 
-/** The pack itself cannot be read on this device: reconnect and open it again. */
+/** The pack itself cannot be read on this device: what to do, and a button back to the puzzles. */
 export const PackUnavailable: Story = {
   args: { edition: PACK },
   render: (args) => render(args, { pack: null }),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Return to puzzles' })
+    );
+    await expect(args.onReturnToLibrary).toHaveBeenCalled();
+  },
 };
 
 /** A puzzle opened from the pack did not start: the reason, with its retry. */

@@ -35,7 +35,7 @@ function EntryCommands(props: {
       <Show when={!props.session.quickStart}>
         <GameCommand
           intent="randomize"
-          label={<Trans>Shuffle</Trans>}
+          label={<Trans>Random setup</Trans>}
           run={props.session.onRandomSetup}
           dataSet={{ testid: 'game-session-setup-random' }}
         />

@@ -8,7 +8,7 @@ import {
   GameMenuScreen,
 } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { GameHubDeck } from '@pkgs/game-ui-client-ts/game-subject';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { GameStudyProps } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -22,7 +22,7 @@ export const HOW_TO_PLAY_CHOICE = 'how-to-play';
 export type GameMenuChoiceView = {
   readonly screen: string;
   readonly title: JSX.Element;
-  readonly caption: JSX.Element;
+  readonly status?: JSX.Element | undefined;
 };
 
 const destination: Readonly<Record<string, GameMenuChoice['destination']>> = {
@@ -50,6 +50,8 @@ export type GameHomeScreenViewProps = {
   readonly speaker?: CompanionSpeaker | undefined;
   /** One line under the name: what the game is. */
   readonly subtitle: JSX.Element;
+  /** How many people one game seats; left out for a game played alone. */
+  readonly players?: number | undefined;
   /** Practice steps offered behind this device's How to play row. */
   readonly lesson?: GameLesson | undefined;
   /** Sound cues for the game's board transitions during lessons. */
@@ -73,44 +75,68 @@ function menuChoice(
   return {
     key: choice.screen,
     title: choice.title,
-    caption: choice.caption,
+    status: choice.status,
     destination: destination[choice.screen] ?? 'play',
     dataSet: { testid: Handles.gameChoice(choice.screen) },
     onClick,
   };
 }
 
+function useLessonStanding(
+  game: () => GameHomeScreenViewProps
+): () => string | undefined {
+  const { t } = useLingui();
+  return () => {
+    const { progress, lesson } = game();
+    if (!lesson || !progress || progress.ready?.() === false) return undefined;
+    const done = lesson.filter((step) => progress.completed(step.id)).length;
+    if (done === 0) return undefined;
+    return done === lesson.length
+      ? t`Course complete`
+      : t`${done} of ${lesson.length} lessons complete`;
+  };
+}
+
+function ownChoices(
+  game: GameHomeScreenViewProps,
+  lessonStanding: string | undefined
+): GameMenuChoice[] {
+  const rows: GameMenuChoice[] = [];
+  if (game.Study)
+    rows.push(
+      menuChoice(
+        {
+          screen: 'study',
+          title: <Trans>Practice and analysis</Trans>,
+        },
+        () => game.onOpen({ screen: 'study' })
+      )
+    );
+  if (game.lesson !== undefined)
+    rows.push(
+      menuChoice(
+        {
+          screen: HOW_TO_PLAY_CHOICE,
+          title: <Trans>How to play</Trans>,
+          status: lessonStanding,
+        },
+        () => game.onOpen({ screen: 'how-to-play' })
+      )
+    );
+  return rows;
+}
+
 function GameMenuHub(props: {
   readonly game: GameHomeScreenViewProps;
 }): JSX.Element {
+  const lessonStanding = useLessonStanding(() => props.game);
   const choices = createMemo((): GameMenuChoice[] => {
     const rows = props.game.choices.map((choice) =>
       menuChoice(choice, () => props.game.onChoose(choice.screen))
     );
     const settings =
       rows.at(-1)?.key === SHARED_GAME_SCREEN.settings ? rows.pop() : undefined;
-    if (props.game.Study)
-      rows.push(
-        menuChoice(
-          {
-            screen: 'study',
-            title: <Trans>Practice and analysis</Trans>,
-            caption: undefined,
-          },
-          () => props.game.onOpen({ screen: 'study' })
-        )
-      );
-    if (props.game.lesson !== undefined)
-      rows.push(
-        menuChoice(
-          {
-            screen: HOW_TO_PLAY_CHOICE,
-            title: <Trans>How to play</Trans>,
-            caption: undefined,
-          },
-          () => props.game.onOpen({ screen: 'how-to-play' })
-        )
-      );
+    rows.push(...ownChoices(props.game, lessonStanding()));
     if (settings) rows.push(settings);
     return rows;
   });
@@ -121,6 +147,7 @@ function GameMenuHub(props: {
       title={props.game.title}
       gameId={props.game.gameId}
       subtitle={props.game.subtitle}
+      players={props.game.players}
       choices={choices()}
       opening={props.game.opening}
     />
@@ -166,6 +193,7 @@ export function GameHomeScreenView(
               {({ lesson, gameId }) => (
                 <GameHowToPlayView
                   title={props.title}
+                  summary={props.subtitle}
                   lesson={lesson}
                   gameId={gameId}
                   speaker={props.speaker}

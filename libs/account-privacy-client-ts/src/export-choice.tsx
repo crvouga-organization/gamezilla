@@ -61,6 +61,8 @@ function ExportStatus(props: {
 }
 
 export type ExportChoiceProps = {
+  /** The export's download area, shown between its status and asking again. */
+  readonly children?: JSX.Element;
   readonly access: PrivacyActionAccess;
   readonly row: AccountPrivacyRow | null;
   readonly phase: ExportPhase;
@@ -68,17 +70,22 @@ export type ExportChoiceProps = {
   readonly denial?: DenialView | undefined;
   /** The replace-your-ready-export confirmation is open. */
   readonly replacing: boolean;
-  /** Asks for a new export; rejects with the message the button shows. */
+  /** Asks for a new export; rejects with `explained` when it knows why not. */
   readonly onRequest: () => Promise<void>;
   readonly onReviewReplace: () => void;
   readonly onCancelReplace: () => void;
 };
 
+const UNDERWAY: ReadonlySet<ExportPhase> = new Set<ExportPhase>([
+  'preparing',
+  'readyToReplace',
+]);
+
 function ExportRequestControl(props: {
   readonly choice: ExportChoiceProps;
   readonly request: ReturnType<typeof useOperation>;
+  readonly label: string;
 }): JSX.Element {
-  const { t } = useLingui();
   return (
     <>
       <Show
@@ -87,22 +94,29 @@ function ExportRequestControl(props: {
           props.request.phase() !== 'idle'
         }
       >
-        <Show
-          when={props.choice.phase === 'readyToReplace'}
-          fallback={
+        <Section purpose="request">
+          <Show
+            when={props.choice.phase === 'readyToReplace'}
+            fallback={
+              <Action
+                scope="workflow"
+                purpose={
+                  UNDERWAY.has(props.choice.phase) ? 'alternative' : 'primary'
+                }
+                operation={props.request}
+                dataSet={{ testid: 'privacy-export-request' }}
+              />
+            }
+          >
             <Action
-              operation={props.request}
+              scope="workflow"
+              purpose="alternative"
+              label={props.label}
+              run={() => props.choice.onReviewReplace()}
               dataSet={{ testid: 'privacy-export-request' }}
             />
-          }
-        >
-          <Action
-            purpose="alternative"
-            label={t`Request personal-data export`}
-            run={() => props.choice.onReviewReplace()}
-            dataSet={{ testid: 'privacy-export-request' }}
-          />
-        </Show>
+          </Show>
+        </Section>
       </Show>
       <Show
         when={
@@ -119,24 +133,29 @@ function ExportRequestControl(props: {
 
 export function ExportChoice(props: ExportChoiceProps): JSX.Element {
   const { t } = useLingui();
-  const request: ReturnType<typeof useOperation> = useOperation({
+  const label = (): string =>
+    props.row?.export_status
+      ? t`Request a new export`
+      : t`Request personal-data export`;
+  const request = useOperation({
     operation: () => props.onRequest(),
     get labels() {
       return {
-        idle: t`Request personal-data export`,
+        idle: label(),
         loading: t`Requesting…`,
         success: t`Export requested`,
-        error: request.error()?.message ?? t`Couldn't request the export`,
+        error: t`Couldn't request the export`,
       };
     },
   });
   return (
     <Section purpose="form">
-      <ExportRequestControl choice={props} request={request} />
+      <ExportStatus row={props.row} phase={props.phase} />
+      {props.children}
+      <ExportRequestControl choice={props} request={request} label={label()} />
       <Show when={props.denial}>
         {(denial) => <Restriction denial={denial()} scope="task" />}
       </Show>
-      <ExportStatus row={props.row} phase={props.phase} />
       <Change
         consequence="change"
         visible={props.replacing}
@@ -147,6 +166,7 @@ export function ExportChoice(props: ExportChoiceProps): JSX.Element {
         submitLabel={t`Ask for a new export`}
         loadingLabel={t`Requesting…`}
         errorTitle={t`Couldn't ask for a new export`}
+        errorBody={t`The export that is ready now is unchanged. Check your connection and try again.`}
         successTitle={t`New export requested`}
         successBody={t`It will be ready within 24 hours.`}
         submitDataSet={{ testid: 'privacy-export-replace-confirm' }}

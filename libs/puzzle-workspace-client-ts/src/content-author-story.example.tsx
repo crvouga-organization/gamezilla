@@ -157,6 +157,7 @@ function storyPublication(
       validationMessage={publication.validationMessage}
       proven={publication.proven}
       waitingOn={publication.waitingOn}
+      packGap={publication.packGap}
       pending={publication.pending}
       copyState={publication.copyState}
       publishDenial={publication.publishDenial}

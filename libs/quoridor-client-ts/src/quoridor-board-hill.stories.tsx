@@ -34,6 +34,7 @@ import {
 import {
   expectQuoridorSpatialArea,
   expectQuoridorWallPreview,
+  playQuoridorWallChoice,
 } from './quoridor-wall-preview.example';
 
 function hill(actions: readonly string[]): string {
@@ -174,6 +175,12 @@ export const PreciseWallPreview: Story = {
   play: ({ canvasElement }) => playHillWallPreview(canvasElement),
 };
 
+/** With four seats around it, the board still leaves room for the pawn-or-wall choice and the wall decision. */
+export const ChooseWallThenPlace: Story = {
+  render: renderHillJourney,
+  play: ({ canvasElement }) => playQuoridorWallChoice(canvasElement),
+};
+
 /** The four-player board offers the same keyboard proposal cancellation. */
 export const KeyboardWallCancellation: Story = {
   render: renderHillJourney,
@@ -276,7 +283,7 @@ export const FourPlayerRound: Story = {
       const view = move.ownerDocument.defaultView;
       if (!view) throw new Error('Missing record window');
       const text = move.ownerDocument.createRange();
-      text.selectNodeContents(move);
+      text.selectNodeContents(move.firstElementChild ?? move);
       await expect(text.getClientRects()).toHaveLength(1);
       await expect(text.getBoundingClientRect().width).toBeLessThanOrEqual(
         move.clientWidth

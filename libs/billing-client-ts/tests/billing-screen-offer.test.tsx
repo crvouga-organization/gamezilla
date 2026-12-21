@@ -1,0 +1,211 @@
+import { afterEach, describe, expect, test } from 'bun:test';
+import type { BillingActions } from '@libs/billing-client-ts/billing-plan-actions';
+import {
+  BillingScreenBody,
+  BillingScreenView,
+} from '@libs/billing-client-ts/billing-screen-view';
+import type {
+  BillingView,
+  BillingViewInput,
+} from '@libs/billing-client-ts/billing-view-model';
+import {
+  buildBillingView,
+  CHECKOUT_CONFIRMING_MS,
+} from '@libs/billing-client-ts/billing-view-model';
+import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { setupI18n } from '@lingui/core';
+import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
+
+import { cleanup, render, screen } from '@solidjs/testing-library';
+import { DAY, inputFor, NOW, PAST_END, row } from './billing-matrix';
+
+const NO_ACTIONS: BillingActions = {
+  subscribe: () => Promise.resolve(),
+  manage: () => Promise.resolve(),
+  unlock: () => undefined,
+  checkAgain: () => undefined,
+};
+
+const STILL_ROUTER: AppRouter = {
+  push: () => undefined,
+  replace: () => undefined,
+  back: () => undefined,
+  canGoBack: () => false,
+};
+
+type Rendering = {
+  readonly whole?: boolean;
+  readonly storePrices?: Readonly<Record<string, string>>;
+};
+
+function renderView(view: BillingView, rendering: Rendering = {}) {
+  const harness = createHarnessClock();
+  const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
+  const Screen =
+    rendering.whole === false ? BillingScreenBody : BillingScreenView;
+  return render(() => (
+    <I18nProvider i18n={i18n}>
+      <ClockProvider clock={harness.clock} timers={harness.timers}>
+        <TaskContext
+          viewport={{ width: 390, height: 844 }}
+          destination={STILL_ROUTER}
+        >
+          <Screen
+            view={view}
+            offer={PLUS_MEMBERSHIP_OFFER}
+            locale="en-US"
+            formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
+            actions={NO_ACTIONS}
+            storePrices={rendering.storePrices}
+          />
+        </TaskContext>
+      </ClockProvider>
+    </I18nProvider>
+  ));
+}
+
+function account(patch: Partial<BillingViewInput>): BillingViewInput {
+  return { ...inputFor('account', 'none', true, true), ...patch };
+}
+
+function textOf(testId: string): string {
+  return screen.getByTestId(testId).textContent ?? '';
+}
+
+function priceRow(key: string): HTMLElement {
+  return screen.getByTestId(Handles.billingPrice(key));
+}
+
+afterEach(() => {
+  cleanup();
+});
+
+describe('billing screen: what subscribing costs, beside the button', () => {
+  test('the trial button says what is charged after the trial and how often', () => {
+    renderView(buildBillingView(account({})));
+    expect(textOf(Handles.billingSubscribe)).toContain('7-day free trial');
+    expect(textOf(Handles.billingSubscribeTerms)).toBe(
+      'Then $7.00 per month. Cancel anytime.'
+    );
+  });
+
+  test('a store price replaces the catalog price in the terms', () => {
+    renderView(buildBillingView(account({})), {
+      storePrices: { subscription_monthly: '£5.99' },
+    });
+    expect(textOf(Handles.billingSubscribeTerms)).toBe(
+      'Then £5.99 per month. Cancel anytime.'
+    );
+  });
+
+  test('someone who cannot subscribe here is not quoted a price', () => {
+    renderView(buildBillingView(inputFor('guest', 'none', true, false)));
+    expect(screen.queryByTestId(Handles.billingSubscribeTerms)).toBeNull();
+  });
+
+  test('a payment that may have gone through does not lead with paying again', () => {
+    const view = buildBillingView(
+      account({ checkoutReturnedAtMs: NOW - CHECKOUT_CONFIRMING_MS })
+    );
+    renderView(view);
+    expect(textOf(Handles.billingStatus)).toBe('Payment not confirmed yet');
+    expect(
+      screen.getByTestId(Handles.billingSubscribe).getAttribute('data-variant')
+    ).not.toBe('solid');
+    expect(
+      screen.getByTestId(Handles.billingCheckAgain).getAttribute('data-variant')
+    ).toBe('solid');
+  });
+
+  test('while a payment is being confirmed the status says so', () => {
+    renderView(buildBillingView(account({ checkoutReturnedAtMs: NOW })));
+    expect(textOf(Handles.billingStatus)).toBe('Confirming your payment…');
+  });
+});
+
+describe('billing screen: which plan is held', () => {
+  test('a live membership names its plan in words, not by colour alone', () => {
+    renderView(buildBillingView(account({ row: row('active') })));
+    expect(priceRow('subscription_monthly').textContent).toContain('Your plan');
+    expect(priceRow('subscription_yearly').textContent).not.toContain(
+      'Your plan'
+    );
+    expect(priceRow('subscription_yearly').textContent).toContain('Save');
+  });
+
+  test('a member is not pitched the free trial again', () => {
+    renderView(buildBillingView(account({ row: row('active') })));
+    const pricing = textOf(Handles.billingPricing);
+    expect(pricing).not.toContain('free trial');
+    expect(pricing).toContain('cancel anytime from Manage subscription');
+  });
+
+  test('an ended membership holds no plan and is offered the trial terms', () => {
+    renderView(
+      buildBillingView(account({ row: row('ended', false, PAST_END) }))
+    );
+    expect(textOf(Handles.billingPricing)).not.toContain('Your plan');
+    expect(textOf(Handles.billingPricing)).toContain('7-day free trial');
+  });
+});
+
+describe('billing screen: where the membership is managed', () => {
+  test('a live membership is managed from the page foot, outside the scrolling body', () => {
+    renderView(buildBillingView(account({ row: row('active') })));
+    const manage = screen.getByTestId(Handles.billingManage);
+    expect(manage.textContent).toContain('Manage subscription');
+    expect(screen.getByTestId(Handles.billingScreen).contains(manage)).toBe(
+      false
+    );
+  });
+
+  test('a canceled membership keeps the same way back to the portal', () => {
+    renderView(buildBillingView(account({ row: row('active', true) })));
+    expect(textOf(Handles.billingStatus)).toContain('Canceled');
+    expect(
+      screen
+        .getByTestId(Handles.billingScreen)
+        .contains(screen.getByTestId(Handles.billingManage))
+    ).toBe(false);
+  });
+
+  test('a failed payment is fixed from the plan card itself', () => {
+    renderView(buildBillingView(account({ row: row('delinquent') })));
+    const manage = screen.getByTestId(Handles.billingManage);
+    expect(manage.textContent).toContain('Update payment method');
+    expect(manage.getAttribute('data-variant')).toBe('solid');
+    expect(screen.getByTestId(Handles.billingScreen).contains(manage)).toBe(
+      true
+    );
+  });
+
+  test('a former member reaches billing history from the body', () => {
+    renderView(
+      buildBillingView(account({ row: row('ended', false, PAST_END) })),
+      { whole: false }
+    );
+    expect(screen.getByTestId(Handles.billingManage)).toBeTruthy();
+  });
+});
+
+describe('billing screen: a membership that cannot be confirmed', () => {
+  test('past grace the plan is named as paused, not as never held', () => {
+    const view = buildBillingView(
+      account({
+        graceMs: 2 * DAY,
+        row: { ...row('active', false, PAST_END), confirmed_at: PAST_END },
+      })
+    );
+    expect(view.tier).toBe('free');
+    renderView(view);
+    expect(screen.getByText('Plus paused')).toBeTruthy();
+    expect(screen.queryByText('Free plan')).toBeNull();
+    expect(textOf(Handles.billingTier)).toBe('Free');
+    expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
+  });
+});

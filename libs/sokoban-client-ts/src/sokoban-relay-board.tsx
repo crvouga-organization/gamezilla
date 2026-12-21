@@ -85,8 +85,14 @@ function useRelayInput(
   const frame = () => props.run.frame;
   const count = () => delivered(board(), frame());
   const solved = () => count() === frame().boxes.length;
+  const waiting = () =>
+    !props.disabled &&
+    !solved() &&
+    props.run.players.includes(props.identity) &&
+    seat() < 0;
   function step(direction: SokobanDirection, repeated = false) {
     const index = seat();
+    if (waiting() && !repeated) cue.play('refused');
     if ((index !== 0 && index !== 1) || solved() || (repeated && !props.repeat))
       return;
     if (!stepRelay(board(), frame(), index, direction)) {

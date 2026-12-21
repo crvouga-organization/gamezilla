@@ -9,10 +9,10 @@ import {
   ChevronRightIcon,
   ChevronsLeftIcon,
   ChevronsRightIcon,
+  FlagIcon,
   PauseIcon,
   PlayIcon,
 } from '@pkgs/ui-root-client-ts/icons';
-import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
 import { useSurfaceStackOptional } from '@pkgs/ui-root-client-ts/surface-stack';
 import type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
@@ -29,17 +29,14 @@ import {
   untrack,
 } from 'solid-js';
 import { GameActionBar } from '../game-action-bar/index';
-import { GameBoardStage } from '../game-board-stage/index';
-import { MoveRecord, type RecordedMove } from '../game-command/index';
-import styles from '../game-screen/game-screen.module.css';
-import { GameScreen, useReplayHost } from '../game-screen/index';
-import { FixedGameSession } from '../game-session-layout/fixed-game-session';
 
 export type GameMoveStep = 'first' | 'back' | 'forward' | 'last';
 
 export type GameMoveStepsProps = {
   readonly playback?: JSX.Element;
   readonly speed?: JSX.Element;
+  /** A step to the next move worth a second look. */
+  readonly highlight?: JSX.Element;
   readonly shortcuts?: Readonly<Record<GameMoveStep, string>> | undefined;
   /** Moves shown on the board now: 0 is the starting position. */
   readonly shown: number;
@@ -67,6 +64,13 @@ type StepButtonProps = {
   readonly onPress: () => void;
 };
 
+const STEP_RANK: Readonly<Record<GameMoveStep, string>> = {
+  back: '0',
+  forward: '0',
+  first: '4',
+  last: '4',
+};
+
 function StepButton(props: StepButtonProps): JSX.Element {
   return (
     <Button
@@ -79,7 +83,10 @@ function StepButton(props: StepButtonProps): JSX.Element {
       cue={props.cue}
       disabled={props.disabled}
       onClick={() => props.onPress()}
-      dataSet={{ testid: props.source.testIds[props.step] }}
+      dataSet={{
+        testid: props.source.testIds[props.step],
+        'bar-rank': STEP_RANK[props.step],
+      }}
     />
   );
 }
@@ -131,6 +138,7 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
         disabled={props.shown >= props.last}
         onPress={() => props.onSeek(props.shown + 1)}
       />
+      {props.highlight}
       <StepButton
         step="last"
         source={props}
@@ -145,7 +153,7 @@ export function GameMoveSteps(props: GameMoveStepsProps): JSX.Element {
   );
 }
 
-type Position = {
+export type Position = {
   readonly ply: number;
   readonly onSeek: (ply: number) => void;
 };
@@ -266,9 +274,14 @@ export type ReplayPace = {
   readonly change: (speed: ReplaySpeed) => void;
 };
 
-type WithPace = { readonly pace?: ReplayPace | undefined };
+export type WithMoments = {
+  /** Moves worth stopping at, by ply, when the game's moves are graded. */
+  readonly moments?: readonly number[] | undefined;
+};
 
-function createPlayback() {
+export type WithPace = { readonly pace?: ReplayPace | undefined };
+
+export function createPlayback() {
   const [expected, setExpected] = createSignal<{
     ply: number;
     total: number;
@@ -278,7 +291,7 @@ function createPlayback() {
   return { expected, setExpected, covered, pause: () => setExpected(null) };
 }
 
-type Playback = ReturnType<typeof createPlayback>;
+export type Playback = ReturnType<typeof createPlayback>;
 
 type PlaybackProps = ReviewNavigation & {
   readonly speed: ReplaySpeed;
@@ -361,7 +374,7 @@ function ReplayPlayback(props: PlaybackProps): JSX.Element {
       variant="outline"
       intent="neutral"
       onClick={toggle}
-      dataSet={{ testid: 'game-history-review-play' }}
+      dataSet={{ testid: 'game-history-review-play', 'bar-rank': '1' }}
     />
   );
 }
@@ -387,8 +400,36 @@ function ReplaySpeedButton(props: {
       dataSet={{
         testid: 'game-history-review-speed',
         'playback-speed': '',
+        'bar-rank': '5',
       }}
     />
+  );
+}
+
+function NextMoment(props: {
+  readonly ply: number;
+  readonly moments: readonly number[] | undefined;
+  readonly seek: (ply: number) => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  const next = () => props.moments?.find((moment) => moment > props.ply);
+  return (
+    <Show when={props.moments?.length}>
+      <Button
+        title={t`Key move`}
+        aria-label={t`Next key move`}
+        icon={FlagIcon}
+        variant="outline"
+        intent="neutral"
+        cue="page-forward"
+        disabled={next() === undefined}
+        onClick={() => {
+          const moment = next();
+          if (moment !== undefined) props.seek(moment);
+        }}
+        dataSet={{ testid: 'game-review-next-moment', 'bar-rank': '2' }}
+      />
+    </Show>
   );
 }
 
@@ -409,7 +450,9 @@ function stepIds(live: boolean): GameMoveStepsProps['testIds'] {
 }
 
 export function ReviewMoves(
-  props: ReviewNavigation & WithPace & { readonly playback?: Playback }
+  props: ReviewNavigation &
+    WithPace &
+    WithMoments & { readonly playback?: Playback }
 ): JSX.Element {
   const { t } = useLingui();
   const playback = untrack(() => props.playback) ?? createPlayback();
@@ -419,6 +462,8 @@ export function ReviewMoves(
   const speed = () => props.pace?.speed() ?? current();
   const change = (value: ReplaySpeed) =>
     (props.pace?.change ?? setSpeed)(value);
+  const step = (ply: number) =>
+    props.source === 'live' ? props.onSeek(ply) : seek(ply);
   const canPlay = () =>
     props.source === 'replay' && timers() !== undefined && props.total > 0;
   return (
@@ -433,6 +478,9 @@ export function ReviewMoves(
           <ReplaySpeedButton speed={speed()} change={change} />
         </Show>
       }
+      highlight={
+        <NextMoment ply={props.ply} moments={props.moments} seek={step} />
+      }
       aria-label={t`Moves`}
       testId={
         props.source === 'live'
@@ -443,7 +491,7 @@ export function ReviewMoves(
       last={props.total}
       atLast={props.source === 'live' ? props.following : undefined}
       onLast={props.source === 'live' ? props.returnLive : undefined}
-      onSeek={props.source === 'live' ? props.onSeek : seek}
+      onSeek={step}
       labels={{
         first: t`Go to the start`,
         back: t`Previous move`,
@@ -456,109 +504,5 @@ export function ReviewMoves(
       shortcuts={props.source === 'replay' ? replayKeys : undefined}
       testIds={stepIds(props.source === 'live')}
     />
-  );
-}
-
-type ReplayProps = Position &
-  WithPace & {
-    readonly title: JSX.Element;
-    readonly description: JSX.Element;
-    readonly players: JSX.Element;
-    readonly board: JSX.Element;
-    readonly moves: readonly RecordedMove[];
-    readonly moveHeading: string;
-    readonly actions: JSX.Element;
-    readonly progress: JSX.Element;
-    readonly guidance: (seek: Position['onSeek']) => JSX.Element;
-    readonly analysis?: (seek: Position['onSeek']) => JSX.Element;
-    readonly hasReview: boolean;
-  };
-
-function SharedControls(props: { children: JSX.Element }): JSX.Element {
-  const session = useSpaceSessionStatus();
-  return (
-    <Show when={session} keyed fallback={props.children}>
-      {(current) => (
-        <fieldset class={styles['sharedControls']} disabled={current.readOnly}>
-          {props.children}
-        </fieldset>
-      )}
-    </Show>
-  );
-}
-
-function ReplayParticipants(props: { children: JSX.Element }): JSX.Element {
-  const players = createScreenSlot(() => props.children);
-  return (
-    <Show when={players.present()}>
-      <SharedControls>{players.content()}</SharedControls>
-    </Show>
-  );
-}
-
-function createPausedSeek(props: Position, playback: Playback) {
-  return (ply: number) => {
-    playback.pause();
-    props.onSeek(ply);
-  };
-}
-
-export function Replay(props: ReplayProps): JSX.Element {
-  useReplayHost();
-  const playback = createPlayback();
-  const pausedSeek = createPausedSeek(props, playback);
-  return (
-    <GameScreen
-      screenId="game-replay"
-      title={props.title}
-      subtitle={props.description}
-      actions={<SharedControls>{props.actions}</SharedControls>}
-    >
-      <FixedGameSession
-        dataSet={{ 'game-replay': 'true' }}
-        status={props.progress}
-        statusSpokenOnly={props.hasReview}
-        companion={
-          <SharedControls>{props.guidance(pausedSeek)}</SharedControls>
-        }
-        actions={
-          <Show when={props.moves.length > 0}>
-            <SharedControls>
-              <ReviewMoves
-                playback={playback}
-                pace={props.pace}
-                source="replay"
-                ply={props.ply}
-                total={props.moves.length}
-                onSeek={props.onSeek}
-              />
-              {props.analysis?.(pausedSeek)}
-            </SharedControls>
-          </Show>
-        }
-        history={
-          <Show when={props.moves.length > 0}>
-            <MoveRecord
-              source="replay"
-              current={props.ply}
-              moves={props.moves}
-              onSelect={pausedSeek}
-              heading={props.moveHeading || undefined}
-              ended
-              dataSet={{ testid: 'game-history-review-moves' }}
-            />
-          </Show>
-        }
-      >
-        {(information) => (
-          <GameBoardStage
-            information={information}
-            players={<ReplayParticipants>{props.players}</ReplayParticipants>}
-          >
-            <SharedControls>{props.board}</SharedControls>
-          </GameBoardStage>
-        )}
-      </FixedGameSession>
-    </GameScreen>
   );
 }

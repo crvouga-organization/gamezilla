@@ -11,7 +11,7 @@ export function UnlinkMethodModal(props: {
   /** The method being removed; the dialog is open while it is set. */
   readonly provider: SignInMethodId | null;
   readonly onClose: () => void;
-  /** Removes the method; rejects with the message the dialog shows. */
+  /** Removes the method; rejects with `explained` when it knows why not. */
   readonly onConfirm: () => Promise<void>;
 }): JSX.Element {
   const { i18n } = useLingui();
@@ -35,6 +35,12 @@ export function UnlinkMethodModal(props: {
       successTitle={<Trans>Removed</Trans>}
       successBody={<Trans>{name()} no longer signs in to this account.</Trans>}
       errorTitle={<Trans>Couldn't remove it</Trans>}
+      errorBody={
+        <Trans>
+          {name()} still signs in to this account. Check your connection and try
+          again.
+        </Trans>
+      }
       submitDataSet={{ testid: Handles.accountUnlinkConfirm }}
       dismissDataSet={{ testid: Handles.accountUnlinkDone }}
     />

@@ -1,6 +1,7 @@
-import type {
-  PuzzlePlayerProps,
-  PuzzlePreviewProps,
+import {
+  type PuzzlePlayerProps,
+  type PuzzlePreviewProps,
+  usePuzzleLibraryNavigation,
 } from '@libs/game-puzzle-client-ts/puzzle-content-client';
 import { parseNumberlinkAction } from '@libs/numberlink-shared-ts/numberlink-action';
 import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
@@ -15,11 +16,19 @@ import type {
   NumberlinkState,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { PathPuzzle } from '@pkgs/game-board-ui-client-ts/paths';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, onCleanup, Show } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  Match,
+  onCleanup,
+  Show,
+  Switch,
+} from 'solid-js';
 import { createNumberlinkDrawing } from './create-numberlink-drawing';
 import {
   finishAtEndPreference,
@@ -131,6 +140,42 @@ function Drawing(props: {
   );
 }
 
+function MorePuzzles(): JSX.Element {
+  const { t } = useLingui();
+  const openLibrary = usePuzzleLibraryNavigation();
+  return (
+    <Action label={t`More puzzles`} task="coordinates" run={openLibrary} />
+  );
+}
+
+function UnopenableNotice(props: {
+  readonly context: PuzzlePlayerProps['context'];
+}): JSX.Element {
+  return (
+    <Alert severity="error" dataSet={{ testid: 'numberlink-unreadable' }}>
+      <Switch
+        fallback={
+          <Trans>This puzzle cannot be opened. Choose another puzzle.</Trans>
+        }
+      >
+        <Match when={props.context?.kind === 'pack'}>
+          <Trans>
+            This puzzle cannot be opened. Choose another from Pack overview.
+          </Trans>
+        </Match>
+        <Match when={props.context?.kind === 'playtest'}>
+          <Trans>
+            This draft cannot be opened. Go back to the builder to fix it.
+          </Trans>
+        </Match>
+      </Switch>
+      <Show when={props.context?.shellOffersWayOn === false}>
+        <MorePuzzles />
+      </Show>
+    </Alert>
+  );
+}
+
 /** Join matching numbered endpoints while filling the board with paths. */
 export function NumberlinkPlayer(props: PuzzlePlayerProps): JSX.Element {
   const device = useSpaceSessionStatus();
@@ -143,14 +188,7 @@ export function NumberlinkPlayer(props: PuzzlePlayerProps): JSX.Element {
   return (
     <Show
       when={input()}
-      fallback={
-        <Alert severity="error">
-          <Trans>
-            This puzzle cannot be opened. Return to its overview and choose a
-            saved edition.
-          </Trans>
-        </Alert>
-      }
+      fallback={<UnopenableNotice context={props.context} />}
     >
       {(value) => (
         <Drawing

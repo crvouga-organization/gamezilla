@@ -20,6 +20,7 @@ import {
   webRenderer,
 } from './semantic-platform';
 import { walkSyntaxTree } from './source-imports';
+import { stateContractViolations } from './state-contract';
 
 const SEMANTIC =
   /^@pkgs\/(?:game-sensory-client-ts\/(?:feedback|live-position)|space-ui-client-ts\/visit|ui-root-shared-ts\/document-build|ui-tools-server-ts\/(?:setup|documents)|ui-evidence-shared-ts\/(?:identity-sample|documents)|device-capacitor-client-ts\/wall-capacitor|sokoban-board-client-ts\/warehouse|battleship-board-client-ts\/(?:waters|encounter|deployment)|hearts-board-client-ts\/deal|quoridor-board-client-ts\/position|chess-board-root-client-ts\/(?:position|match)|ui-catalog-client-ts\/catalog|ui-devtools-client-ts\/(?:inspector|notebook|observation)|ui-records-client-ts\/(?:authoring|history|library|listing|register|summary)|design-system-client-ts\/(?:application-host|preferences|feedback-evidence|design-system-commands)|collab-ui-client-ts\/(?:presence|session-control|space-directory)|game-board-ui-client-ts\/(?:diagrams|composition|four-in-line|letters|paths|race|rally|rally\/instructions)|game-ui-client-ts\/(?:participants|game-command|game-menu-screen|game-activity|game-subject|return-to-game|game-result\/completion)|game-companion-client-ts\/(?:analysis|puzzle-tasks|guidance|review)|ui-recovery-client-ts\/(?:recovery|opening)|ui-shell-client-ts\/(?:opening|evidence|evidence-draft|external-session|browser-entry|notification-session|subject|tasks|workspace-entry)|ui-semantic-client-ts\/semantic-(?:action|navigation|page|content|collection|profile|section|session|identity|field|selection|state|status|surface))$/;
@@ -530,5 +531,5 @@ export function contractViolations(
         );
     }
   }
-  return errors;
+  return [...errors, ...stateContractViolations(pkg, files)];
 }

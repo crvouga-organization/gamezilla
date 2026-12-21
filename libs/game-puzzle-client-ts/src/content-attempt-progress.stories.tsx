@@ -80,7 +80,7 @@ export const ChangeFailed: Story = {
   },
 };
 
-/** The puzzle is solved: the completion is saved. */
+/** A puzzle on its own, solved: the completion is saved and More puzzles leads on. */
 export const Completed: Story = {
   args: { complete: true, figures: SOLVED_FIGURES },
 };
@@ -104,9 +104,15 @@ export const PlaytestSolved: Story = {
   args: { playtest: true, complete: true, figures: SOLVED_FIGURES },
 };
 
-const PACK = { title: 'Counting basics', position: 2, total: 4 };
+const PACK = {
+  title: 'Counting basics',
+  position: 2,
+  total: 4,
+  solved: 1,
+  segments: ['done', 'current', 'open', 'open'],
+} as const;
 
-/** A pack puzzle partway: its place in the pack and the pack's overview. */
+/** A pack puzzle partway: its place in the pack, each puzzle solved, this one or not yet, and the pack's overview. */
 export const PackInProgress: Story = {
   args: { pack: PACK },
   render: (args) => render({ ...args, wayOn: <StoryPackActions /> }),
@@ -114,12 +120,48 @@ export const PackInProgress: Story = {
 
 /** The same pack puzzle solved: its next puzzle is the filled command. */
 export const PackCompleted: Story = {
-  args: { pack: PACK, complete: true, figures: SOLVED_FIGURES },
+  args: {
+    pack: { ...PACK, solved: 2, segments: ['done', 'done', 'open', 'open'] },
+    complete: true,
+    figures: SOLVED_FIGURES,
+  },
   render: (args) =>
     render({
       ...args,
       wayOn: <StoryPackActions next={{ title: 'Count to nine', open: fn() }} />,
     }),
+};
+
+const LONG_PACK = {
+  title: 'Dock',
+  position: 14,
+  total: 32,
+  solved: 11,
+  segments: Array.from({ length: 32 }, (_, index) =>
+    index === 13 ? 'current' : index < 11 || index === 20 ? 'done' : 'open'
+  ),
+} as const;
+
+/** A long pack played out of order: the bar still shows each puzzle and where this one sits. */
+export const LongPack: Story = {
+  args: { pack: LONG_PACK },
+  render: (args) => render({ ...args, wayOn: <StoryPackActions /> }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('puzzle-attempt-pack-solved')
+    ).toHaveTextContent('11 of 32 solved');
+  },
+};
+
+/** A solved puzzle on its own leads back to the puzzles to choose another. */
+export const MorePuzzles: Story = {
+  args: { complete: true, figures: SOLVED_FIGURES },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('content-more-puzzles'));
+    await expect(args.onReturnToLibrary).toHaveBeenCalled();
+  },
 };
 
 /** Published under rules this app version lacks: said here too. */

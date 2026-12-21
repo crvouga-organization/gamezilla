@@ -47,6 +47,8 @@ export function EverySyntheticUserDialogs(props: {
         operation={() => props.command('pause-all')}
         submitLabel={t`Pause all`}
         successTitle={t`Every Synthetic User is paused`}
+        errorTitle={t`Couldn't pause every Synthetic User`}
+        errorBody={t`Refresh to see which ones changed, then try again.`}
         submitDataSet={{ testid: 'synthetic-population-pause-all-confirm' }}
         successDataSet={{ testid: 'synthetic-population-every-done' }}
         dismissDataSet={{ testid: 'synthetic-population-every-dismiss' }}
@@ -60,6 +62,8 @@ export function EverySyntheticUserDialogs(props: {
         operation={() => props.command('resume-all')}
         submitLabel={t`Resume all`}
         successTitle={t`Every Synthetic User is resumed`}
+        errorTitle={t`Couldn't resume every Synthetic User`}
+        errorBody={t`Refresh to see which ones changed, then try again.`}
         submitDataSet={{ testid: 'synthetic-population-resume-all-confirm' }}
         successDataSet={{ testid: 'synthetic-population-every-done' }}
         dismissDataSet={{ testid: 'synthetic-population-every-dismiss' }}

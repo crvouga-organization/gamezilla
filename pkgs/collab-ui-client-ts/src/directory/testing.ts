@@ -1,2 +1,2 @@
-export { SpaceCardTestIds } from './space-card-actions';
 export { preloadSpaceCards } from './space-card-details';
+export { SpaceCardTestIds } from './space-card-types';

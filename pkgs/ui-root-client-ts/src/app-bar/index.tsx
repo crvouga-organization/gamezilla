@@ -117,7 +117,10 @@ function NavItem(props: { item: AppNavItem }): JSX.Element {
  * a phone navigates from the `BottomTabBar`.
  *
  * Destinations are buttons in a `navigation` landmark (not ARIA tabs), in
- * the `banner` landmark; Tab moves through them in order.
+ * the `banner` landmark; Tab moves through them in order. An item's `name`
+ * is its accessible name when that says more than the label, such as a count
+ * its icon shows ("3 Notifications, unread"). It must contain the visible
+ * words in the order drawn, the count first.
  */
 export function AppBar(props: AppBarProps): JSX.Element {
   const { t } = useLingui();
@@ -201,8 +204,9 @@ export type LiveSpacePillProps = {
  * `LiveSpacePill` -- a minimized space, still running: a return control with
  * a status light, what is running and where it stands ("Chess · your turn").
  * In the app bar (`bar`) it sits inside the bar's own height; docked on a
- * phone (`dock`) it takes its own row above the tab bar, with an expand
- * glyph, so it never covers the screen's last controls. Pressing it reopens
+ * phone (`dock`) it takes its own row above the tab bar, so it never covers
+ * the screen's last controls. Both end in the expand glyph that says it
+ * leads back into the space, and both press as a 44px target. Pressing it reopens
  * the space at once, without a transition.
  *
  * @example
@@ -259,7 +263,7 @@ function LiveSpacePillButton(props: LiveSpacePillProps): JSX.Element {
             : 'false'
       }
       aria-controls={props['aria-controls']}
-      class={styles['livePill']}
+      class={`${styles['livePill']} hitTarget`}
       data-status={props.status ?? 'live'}
       data-placement={props.placement ?? 'bar'}
       data-testid={props.testId}
@@ -281,7 +285,10 @@ function LiveSpacePillButton(props: LiveSpacePillProps): JSX.Element {
         </Show>
       </span>
       <span class={styles['pillExpand']} aria-hidden="true">
-        <Maximize2Icon size={iconPixels(20)} tone="inherit" />
+        <Maximize2Icon
+          size={iconPixels(props.placement === 'dock' ? 20 : 16)}
+          tone="inherit"
+        />
       </span>
     </button>
   );

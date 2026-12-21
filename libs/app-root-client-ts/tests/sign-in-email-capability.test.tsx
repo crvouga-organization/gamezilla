@@ -103,9 +103,9 @@ describe('a person choosing how to sign in', () => {
     );
   });
 
-  test('sees the caption, Google and Apple, and no email', () => {
+  test('sees what signing in keeps, Google and Apple, and no email', () => {
     renderWith(PERSON, signInBody(['google', 'apple']));
-    expect(screen.getByText('Choose a sign-in method')).toBeTruthy();
+    expect(screen.getByText(/Your guest progress is kept/)).toBeTruthy();
     expect(screen.getByTestId(Handles.authMethodGoogle)).toBeTruthy();
     expect(screen.getByTestId(Handles.authMethodApple)).toBeTruthy();
     expect(screen.queryByTestId(Handles.authMethodEmail)).toBeNull();
@@ -115,7 +115,7 @@ describe('a person choosing how to sign in', () => {
   test('is told sign-in is not available when no provider is enabled', () => {
     renderWith({ ...PERSON, google: false, apple: false }, signInBody([]));
     expect(screen.getByText('Sign-in is not available.')).toBeTruthy();
-    expect(screen.queryByText('Choose a sign-in method')).toBeNull();
+    expect(screen.queryByText(/Your guest progress is kept/)).toBeNull();
     expect(screen.queryByTestId(Handles.authMethodEmail)).toBeNull();
   });
 

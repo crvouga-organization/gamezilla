@@ -20,7 +20,11 @@ import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { CompanionReviewCommands } from './companion-review-commands';
-import { CompanionReviewPanel, notableGrade } from './companion-review-view';
+import {
+  CompanionReviewPanel,
+  notableGrade,
+  reviewMoments,
+} from './companion-review-view';
 import { FrameNoticesView } from './game-frame-shell';
 import { FrameStage } from './game-frame-stage';
 import { FrameErrorView, FrameStatusView } from './game-frame-status-view';
@@ -204,7 +208,10 @@ export function FrameMovesCard(props: {
 }
 
 function RecordSteps(props: {
-  readonly session: Pick<RecordProps, 'record' | 'onSeek' | 'onReturnLive'>;
+  readonly session: Pick<
+    RecordProps,
+    'record' | 'onSeek' | 'onReturnLive' | 'phase' | 'companionReview'
+  >;
 }): JSX.Element {
   return (
     <ReviewMoves
@@ -212,6 +219,11 @@ function RecordSteps(props: {
       ply={props.session.record.displayedPly}
       total={props.session.record.moves.length}
       following={!recordReviewing(props.session.record)}
+      moments={
+        gameOver(props.session.phase)
+          ? reviewMoments(props.session.companionReview)
+          : undefined
+      }
       onSeek={(ply) => props.session.onSeek(ply)}
       returnLive={() => props.session.onReturnLive()}
     />

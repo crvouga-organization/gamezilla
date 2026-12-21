@@ -7,7 +7,10 @@ import {
   FRAME_BOT_CONFIGURING as BOT_CONFIGURING,
   BOT_SEAT,
   FRAME_CONFIGURING as CONFIGURING,
+  FRAME_FOUR_SEATS,
   FRAME_GUEST,
+  FRAME_TIMED,
+  FRAME_TIMED_GUEST,
   FRAME_WITH_OPTIONS,
   HOST_CHOICES,
   HOST_CLOCK_ONLY,
@@ -212,44 +215,21 @@ export const AllSeatsTaken: Story = {
   },
 };
 
-/** A timed game while set up: each seat shows its full clock. */
+/** A timed game while set up: the host reads the time once, under Game settings. */
 export const TimedSetup: Story = {
-  args: {
-    status: status({
-      lineup: 'Red circle: avery. Yellow diamond: jordan_plays.',
-      description: 'Ready to start.',
-      actor: 'none',
-      ready: true,
-      minutes: 10,
-      increment: 5,
-    }),
-    setup: setup(
-      [
-        setupSeat(
-          seat('white', person('avery'), 'avery', {
-            value: '10:00',
-            active: false,
-          }),
-          { host: true, own: true, ready: true, choices: HOST_CHOICES }
-        ),
-        setupSeat(
-          seat('black', person('jordan'), 'jordan_plays', {
-            value: '10:00',
-            active: false,
-          }),
-          { ready: true, choices: HOST_CHOICES }
-        ),
-      ],
-      {
-        options: {
-          players: null,
-          groups: [],
-          position: 'fixture',
-          editable: true,
-          clock: { minutes: 10, increment: 5 },
-        },
-      }
-    ),
+  args: FRAME_TIMED,
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByTestId('game-session-white-clock')).toBeNull();
+    await expect(canvas.getByTestId('game-session-options')).toBeVisible();
+  },
+};
+
+/** A guest cannot open the settings, so the heading says how much time each player has. */
+export const TimedGuest: Story = {
+  args: FRAME_TIMED_GUEST,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/10 min \+ 5 sec/)).toBeVisible();
+    await expect(canvas.queryByTestId('game-session-black-clock')).toBeNull();
   },
 };
 
@@ -295,6 +275,9 @@ export const LocalAndClosedSeats: Story = {
     ),
   },
 };
+
+/** Four seats part-way there: who is ready, who is not and which seat is open, with Start in view beside them. */
+export const FourSeats: Story = { args: FRAME_FOUR_SEATS };
 
 /** Offline while setting up: the notice says changes need the connection. */
 export const ConnectionNeeded: Story = { args: { connection: 'needed' } };

@@ -11,7 +11,10 @@ import {
   Collection,
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
@@ -25,6 +28,19 @@ export type ContentAuthorCopy = {
   readonly conflicted: boolean;
   readonly validation: ContentDraft['validation_status'];
 };
+
+function CopyOrigin(props: { copy: ContentAuthorCopy }): JSX.Element {
+  const { t } = useLingui();
+  const here = () => t`Saved on this device`;
+  const elsewhere = () => t`Saved on another device`;
+  return (
+    <Show when={props.copy.conflicted} fallback={here()}>
+      <Phrase purpose="citation" meaning="warning">
+        {elsewhere()}
+      </Phrase>
+    </Show>
+  );
+}
 
 function CopyCaption(props: {
   copy: ContentAuthorCopy;
@@ -44,9 +60,7 @@ function CopyCaption(props: {
           </Phrase>
           {' · '}
         </Show>
-        {props.copy.conflicted
-          ? t`Kept from another device`
-          : t`Kept on this device`}
+        <CopyOrigin copy={props.copy} />
         {' · '}
         {
           {
@@ -63,10 +77,41 @@ function CopyCaption(props: {
   );
 }
 
+function CopyRow(props: {
+  copy: ContentAuthorCopy;
+  current: boolean;
+  disabled: boolean;
+  onSelect: (draftId: string) => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  const title = () => props.copy.title || t`Untitled draft`;
+  return (
+    <Entry
+      behavior="open"
+      topic={props.current ? 'currentDraft' : 'draftCopy'}
+      title={title()}
+      description={<CopyCaption copy={props.copy} current={props.current} />}
+      selected={props.current}
+      control={
+        <Show when={!props.current}>
+          <Phrase purpose="navigation">{t`Use copy`}</Phrase>
+        </Show>
+      }
+      disabled={props.disabled && !props.current}
+      whenAvailable={
+        props.current ? undefined : () => props.onSelect(props.copy.id)
+      }
+      dataSet={{ testid: `content-use-copy-${props.copy.id}` }}
+    />
+  );
+}
+
 /**
- * The draft's kept copies, presentational: each by its title, then where
- * it was kept, whether it passed its check and its details, so copies can
- * be told apart before one is chosen; the one being edited is marked.
+ * The draft's kept copies, presentational. What choosing does and that
+ * nothing is deleted is said before the list. Each copy reads by its
+ * title, then where it was saved, whether it passed its check and its
+ * details, so copies can be told apart before one is chosen; the one
+ * being edited is marked, and a copy from another device is called out.
  */
 export function ContentAuthorCopiesListView(props: {
   copies: readonly ContentAuthorCopy[];
@@ -77,41 +122,33 @@ export function ContentAuthorCopiesListView(props: {
   /** More copies to read, a page at a time. */
   more?: JSX.Element;
 }): JSX.Element {
-  const { t } = useLingui();
   return (
     <>
-      <Collection
-        scope="topic"
-        title={<Trans>Draft copies</Trans>}
-        note={
+      <Narrative purpose="metadata" testId="content-copies-explanation">
+        <Show
+          when={props.copies.length > 1}
+          fallback={
+            <Trans>
+              This is the only copy so far. Every save keeps a copy you can
+              return to here, and nothing is deleted.
+            </Trans>
+          }
+        >
           <Trans>
-            Each save keeps a copy of this draft. Choose one to keep working
-            from it; the others stay saved, and published editions do not
-            change.
+            Every save keeps a copy. Choose one to keep working from it. Nothing
+            is deleted: the other copies stay here, and published editions do
+            not change.
           </Trans>
-        }
-      >
+        </Show>
+      </Narrative>
+      <Collection scope="topic">
         <For each={props.copies}>
           {(copy) => (
-            <Entry
-              behavior="open"
-              topic={copy.id === props.currentId ? 'currentDraft' : 'draftCopy'}
-              title={copy.title || t`Untitled draft`}
-              description={
-                <CopyCaption
-                  copy={copy}
-                  current={copy.id === props.currentId}
-                />
-              }
-              selected={copy.id === props.currentId}
-              value={copy.id === props.currentId ? undefined : t`Use copy`}
-              disabled={props.disabled && copy.id !== props.currentId}
-              whenAvailable={
-                copy.id === props.currentId
-                  ? undefined
-                  : () => props.onSelect(copy.id)
-              }
-              dataSet={{ testid: `content-use-copy-${copy.id}` }}
+            <CopyRow
+              copy={copy}
+              current={copy.id === props.currentId}
+              disabled={props.disabled}
+              onSelect={props.onSelect}
             />
           )}
         </For>
@@ -204,6 +241,13 @@ export function ContentCopyConfirm(props: {
         <Trans>
           Your draft will continue from this copy. The copy you are editing now
           and your other draft copies stay saved.
+        </Trans>
+      }
+      errorTitle={<Trans>Couldn't switch to this copy</Trans>}
+      errorBody={
+        <Trans>
+          You're still on the copy you had, and every copy is saved. Check your
+          connection and try again.
         </Trans>
       }
       operation={() => props.onChoose()}

@@ -144,3 +144,123 @@ test('closing board controls makes the full stage available again without a wind
     fixed.remove();
   }
 });
+
+function selfFittingStage(height: () => number, fits: 'itself' | null) {
+  const fixed = document.createElement('div');
+  fixed.setAttribute('data-game-fixed', 'true');
+  const box = document.createElement('div');
+  const content = document.createElement('div');
+  const board = document.createElement('div');
+  if (fits !== null) board.setAttribute('data-board-fits', fits);
+  content.append(board);
+  box.append(content);
+  fixed.append(box);
+  document.body.append(fixed);
+  const drawn = () => Math.round(height() * Number(content.style.zoom || 1));
+  Object.defineProperties(box, {
+    clientWidth: { value: 390 },
+    clientHeight: { value: 548 },
+    scrollWidth: { value: 390 },
+    scrollHeight: { get: () => Math.max(548, drawn()) },
+  });
+  Object.defineProperties(content, {
+    scrollWidth: { value: 390 },
+    scrollHeight: {
+      get: () => Math.max(height(), 548 / Number(content.style.zoom || 1)),
+    },
+  });
+  Object.defineProperties(board, {
+    offsetHeight: { get: height },
+    scrollHeight: { get: height },
+  });
+  const dispose = createRoot((stop) => {
+    createCompositeFit(
+      () => box,
+      () => content
+    );
+    return stop;
+  });
+  return {
+    content,
+    refit: async () => {
+      board.setAttribute('data-layout', String(height()));
+      await Promise.resolve();
+      await new Promise((resolve) => window.requestAnimationFrame(resolve));
+      await new Promise((resolve) => window.requestAnimationFrame(resolve));
+    },
+    close: () => {
+      dispose();
+      fixed.remove();
+    },
+  };
+}
+
+// regression: battleship-radar-board-shrunk-on-a-phone
+test('a board that fits itself gets its room back once it has, instead of staying zoomed out', async () => {
+  let height = 623;
+  const stage = selfFittingStage(() => height, 'itself');
+  try {
+    flush();
+    await stage.refit();
+    expect(Number(stage.content.style.zoom)).toBeCloseTo(547 / 623);
+    height = 520;
+    await stage.refit();
+    expect(stage.content.style.zoom).toBe('');
+  } finally {
+    stage.close();
+  }
+});
+
+test('a self-fitting board whose rows wrap again at full size settles instead of flickering', async () => {
+  let shrunk = 554;
+  const zoomed = () => Number(stage.content.style.zoom || 1) < 0.95;
+  const stage = selfFittingStage(() => (zoomed() ? shrunk : 623), 'itself');
+  try {
+    flush();
+    await stage.refit();
+    const settled = stage.content.style.zoom;
+    expect(Number(settled)).toBeCloseTo(547 / 623);
+    await stage.refit();
+    expect(stage.content.style.zoom).toBe(settled);
+    shrunk = 540;
+    await stage.refit();
+    expect(Number(stage.content.style.zoom)).toBeCloseTo(547 / 623);
+  } finally {
+    stage.close();
+  }
+});
+
+// regression: quoridor-board-stays-small-after-a-pass
+test('a board that got shorter grows back every time, whatever kind of board it is', async () => {
+  let height = 520;
+  const stage = selfFittingStage(() => height, null);
+  try {
+    flush();
+    for (let round = 0; round < 3; round++) {
+      height = 623;
+      await stage.refit();
+      expect(Number(stage.content.style.zoom)).toBeCloseTo(547 / 623);
+      height = 520;
+      await stage.refit();
+      expect(stage.content.style.zoom).toBe('');
+    }
+  } finally {
+    stage.close();
+  }
+});
+
+test('a board that overflows again at full size keeps the scale that fitted', async () => {
+  const zoomed = () => Number(stage.content.style.zoom || 1) < 0.95;
+  const stage = selfFittingStage(() => (zoomed() ? 554 : 623), null);
+  try {
+    flush();
+    await stage.refit();
+    const settled = stage.content.style.zoom;
+    expect(Number(settled)).toBeCloseTo(547 / 623);
+    await stage.refit();
+    await stage.refit();
+    expect(stage.content.style.zoom).toBe(settled);
+  } finally {
+    stage.close();
+  }
+});

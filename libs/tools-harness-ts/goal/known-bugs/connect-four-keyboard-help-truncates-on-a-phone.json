@@ -1,0 +1,4 @@
+{
+  "summary": "With confirm-before-dropping on, the Connect Four keyboard help ('Left/Right to choose · Press Enter or Space twice to confirm') was a single nowrap line with an ellipsis, so on a 390px phone it ended mid-instruction. The help now wraps onto a balanced second line and drops the redundant 'Press'.",
+  "regressionTest": "pkgs/game-board-ui-client-ts/tests/disc-drop-help-wraps.test.ts"
+}

@@ -34,22 +34,32 @@ export type ContentPackPreviewed = {
   readonly board: JSX.Element;
 };
 
+function EmptyPackPreview(props: { onAddPuzzles: () => void }): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Empty
+      scope="page"
+      subject="puzzle"
+      title={t`This pack has no puzzles yet`}
+      body={t`Add a published puzzle or create a new one to see it as a solver will.`}
+      action={{
+        label: t`Add a puzzle`,
+        onClick: () => props.onAddPuzzles(),
+      }}
+    />
+  );
+}
+
 function PackPreviewList(props: {
   items: readonly ContentPackPreviewItem[];
   onSelect: (puzzleId: string) => void;
+  onAddPuzzles: () => void;
 }): JSX.Element {
   const { t } = useLingui();
   return (
     <Show
       when={props.items.length > 0}
-      fallback={
-        <Empty
-          scope="page"
-          subject="puzzle"
-          title={t`This pack has no puzzles yet`}
-          body={t`Open Puzzles to add a published puzzle or create a new draft.`}
-        />
-      }
+      fallback={<EmptyPackPreview onAddPuzzles={props.onAddPuzzles} />}
     >
       <Collection
         scope="topic"
@@ -103,6 +113,7 @@ export function ContentPackPreviewView(props: {
   items: readonly ContentPackPreviewItem[];
   previewed: ContentPackPreviewed | null;
   onSelect: (puzzleId: string) => void;
+  onAddPuzzles: () => void;
   /** Returns from a previewed puzzle to the pack's list. */
   onBack: () => void;
 }): JSX.Element {
@@ -112,7 +123,11 @@ export function ContentPackPreviewView(props: {
       <Show
         when={props.previewed}
         fallback={
-          <PackPreviewList items={props.items} onSelect={props.onSelect} />
+          <PackPreviewList
+            items={props.items}
+            onSelect={props.onSelect}
+            onAddPuzzles={props.onAddPuzzles}
+          />
         }
       >
         {(puzzle) => (
@@ -153,6 +168,7 @@ export function ContentPackPreview(props: {
   /** The puzzle previewed; `null` shows the pack's list. */
   puzzleId: string | null;
   onSelect: (puzzleId: string) => void;
+  onAddPuzzles: () => void;
   /** Returns to the pack's list. */
   onBack: () => void;
 }): JSX.Element {
@@ -195,6 +211,7 @@ export function ContentPackPreview(props: {
       items={items()}
       previewed={previewed()}
       onSelect={props.onSelect}
+      onAddPuzzles={props.onAddPuzzles}
       onBack={props.onBack}
     />
   );

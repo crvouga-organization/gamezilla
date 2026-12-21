@@ -45,11 +45,12 @@ function syntheticUser(id: string, username: string): SyntheticUserDetail {
 
 const CEDAR = syntheticUser('7d3f0a10-0000-4000-8000-000000000001', 'Cedar');
 const MAPLE = syntheticUser('7d3f0a10-0000-4000-8000-000000000002', 'Maple');
+const PAUSED_CEDAR: SyntheticUserDetail = { ...CEDAR, paused: true };
 
-function mountControlPanel() {
+function mountControlPanel(first: SyntheticUserDetail) {
   const harness = createHarnessClock();
   const command = Promise.withResolvers<void>();
-  const [record, setRecord] = createSignal<SyntheticUserDetail>(CEDAR);
+  const [record, setRecord] = createSignal<SyntheticUserDetail>(first);
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
       <TaskContext viewport={{ width: 390, height: 844 }} destination={router}>
@@ -85,7 +86,9 @@ function mountControlPanel() {
 test.each(['pause', 'resume', 'restart'] as const)(
   "a %s's outcome stays with the Synthetic User it was for",
   async (command) => {
-    const panel = mountControlPanel();
+    const panel = mountControlPanel(
+      command === 'resume' ? PAUSED_CEDAR : CEDAR
+    );
     fireEvent.click(screen.getByTestId(`synthetic-population-${command}`));
     fireEvent.click(
       screen.getByTestId(`synthetic-population-${command}-confirm`)
@@ -105,3 +108,16 @@ test.each(['pause', 'resume', 'restart'] as const)(
     ).toBeNull();
   }
 );
+
+test('only the command that applies is offered beside Restart', () => {
+  const panel = mountControlPanel(CEDAR);
+  expect(screen.queryByTestId('synthetic-population-pause')).not.toBeNull();
+  expect(screen.queryByTestId('synthetic-population-resume')).toBeNull();
+  expect(screen.queryByTestId('synthetic-population-restart')).not.toBeNull();
+
+  panel.open(PAUSED_CEDAR);
+
+  expect(screen.queryByTestId('synthetic-population-pause')).toBeNull();
+  expect(screen.queryByTestId('synthetic-population-resume')).not.toBeNull();
+  expect(screen.queryByTestId('synthetic-population-restart')).not.toBeNull();
+});
