@@ -91,32 +91,27 @@ export const noteGameSessionSeatsMutation = defineMutation({
   async run(ctx, args) {
     const iso = ctx.env.now().toISOString();
     if (!args.underWay) {
-      await ctx.tx.run(sql`UPDATE chess_game_session_seats
-        SET under_way = ${false}, updated_at = ${iso}
-        WHERE space_id = ${args.spaceId} AND game_session_id = ${args.gameSessionId}
-          AND under_way = ${true}`);
+      await ctx.tx.run(
+        sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${args.spaceId} AND game_session_id=${args.gameSessionId} AND under_way=${true}`
+      );
       return;
     }
-    const clearOthers = ctx.tx.run(sql`UPDATE chess_game_session_seats
-      SET under_way = ${false}, updated_at = ${iso}
-      WHERE space_id = ${args.spaceId} AND game_session_id <> ${args.gameSessionId}
-        AND under_way = ${true}`);
+    const clearOthers = ctx.tx.run(
+      sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${args.spaceId} AND game_session_id<>${args.gameSessionId} AND under_way=${true}`
+    );
     const people = [...new Set(args.people)];
     if (people.length === 0) {
       await clearOthers;
       return;
     }
-    const upsertSeats = ctx.tx.run(sql`INSERT INTO chess_game_session_seats
-      (id, owner_id, space_id, game_session_id, under_way, created_at, updated_at, deleted_at)
-      VALUES ${join(
+    const upsertSeats = ctx.tx.run(
+      sql`INSERT INTO chess_game_session_seats(id,owner_id,space_id,game_session_id,under_way,created_at,updated_at,deleted_at)VALUES ${join(
         people.map(
           (person) =>
-            sql`(${`${person}:${args.spaceId}`}, ${person}, ${args.spaceId}, ${args.gameSessionId}, ${true}, ${iso}, ${iso}, ${null})`
+            sql`(${`${person}:${args.spaceId}`},${person},${args.spaceId},${args.gameSessionId},${true},${iso},${iso},${null})`
         )
-      )}
-      ON CONFLICT (id) DO UPDATE SET game_session_id = excluded.game_session_id,
-        under_way = excluded.under_way, updated_at = excluded.updated_at,
-        deleted_at = excluded.deleted_at`);
+      )} ON CONFLICT(id)DO UPDATE SET game_session_id=excluded.game_session_id,under_way=excluded.under_way,updated_at=excluded.updated_at,deleted_at=excluded.deleted_at`
+    );
     await Promise.all([clearOthers, upsertSeats]);
   },
 });

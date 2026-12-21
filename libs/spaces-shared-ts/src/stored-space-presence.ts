@@ -70,20 +70,11 @@ export async function readSpaceMembership(
   }
   return rememberRead(
     db,
-    `space-membership:${spaceId}:${actor.memberId}`,
+    `sm:${spaceId}:${actor.memberId}`,
     async () => {
-      const rows = await db.query(sql<SpacePresenceRow>`
-        SELECT s.host_id, s.host_member_id, s.host_account_id, s.visibility,
-          su.id AS listed_id, CASE WHEN su.joined = ${true} THEN su.id END AS joined_id
-        FROM spaces AS s
-        LEFT JOIN spaces_users AS su
-          ON su.id = ${spaceUserEntityId(spaceId, actor.memberId)}
-          AND su.deleted_at IS NULL
-        WHERE s.id = ${spaceId}
-          AND s.deleted_at IS NULL
-          AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
-        LIMIT 1
-      `);
+      const rows = await db.query(
+        sql<SpacePresenceRow>`SELECT s.host_id,s.host_member_id,s.host_account_id,s.visibility,su.id AS listed_id,CASE WHEN su.joined=${true} THEN su.id END AS joined_id FROM spaces AS s LEFT JOIN spaces_users AS su ON su.id=${spaceUserEntityId(spaceId, actor.memberId)} AND su.deleted_at IS NULL WHERE s.id=${spaceId} AND s.deleted_at IS NULL AND s.stopped_at IS NULL AND s.ended_at IS NULL LIMIT 1`
+      );
       return rows[0];
     },
     isSpacePresenceRow
