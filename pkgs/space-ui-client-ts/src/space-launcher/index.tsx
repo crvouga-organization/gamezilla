@@ -126,7 +126,7 @@ function useCopy(props: SpaceLauncherProps) {
       (props.people?.length ?? 0) > 0,
     showActions: host,
     section: () => (host() || !suggests() ? t`Games` : t`Suggest a game`),
-    quickActions: () => t`Quick actions`,
+    quickActions: () => t`Play now`,
     note: () => (host() ? '' : guestNote()),
   };
 }
@@ -388,7 +388,7 @@ function GamesHead(props: {
 }): JSX.Element {
   return (
     <div class={styles['gamesHead']}>
-      <h3 class={`text textHeading ${styles['actionsHeader']}`}>
+      <h3 class={`text textSectionLabel ${styles['actionsHeader']}`}>
         {props.label}
       </h3>
       <Show when={props.note !== ''}>

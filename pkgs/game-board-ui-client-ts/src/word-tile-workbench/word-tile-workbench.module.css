@@ -184,6 +184,16 @@
   box-sizing: border-box;
   height: var(--word-tile-room);
 }
+:global([data-game-fixed])
+  :not([data-game-board-content]):has(> .layout[data-task="puzzle"]) {
+  max-width: none;
+  padding: 0;
+}
+:global([data-game-fixed] [data-board-workspace])
+  :not([data-game-board-content]):has(> .layout[data-task="puzzle"]) {
+  flex: 1 1 0;
+  min-height: 0;
+}
 :global([data-game-fixed] [data-board-workspace]) .layout[data-fill="true"] {
   flex: 1 1 0;
   min-height: 0;
@@ -196,6 +206,7 @@
 .layout[data-fill="true"] .board > * {
   --word-tile-enlarged-height: calc(100cqb - var(--ui-space-5));
   --word-tile-enlarged-least: calc(var(--ui-control-size-md) * 3);
+  padding-inline: 0;
 }
 
 .layout[data-fill="true"][data-layout="stacked"] {

@@ -116,7 +116,7 @@ function destructive(node: unknown): boolean {
   );
 }
 
-export function destructiveLast<T>(nodes: readonly T[]): T[] {
+function destructiveLast<T>(nodes: readonly T[]): T[] {
   return [
     ...nodes.filter((node) => !destructive(node)),
     ...nodes.filter(destructive),

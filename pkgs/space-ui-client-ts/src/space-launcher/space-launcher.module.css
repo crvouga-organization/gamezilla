@@ -150,7 +150,7 @@
 }
 @container (min-width: 720px) {
   .grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
@@ -191,10 +191,10 @@
 }
 .art {
   display: flex;
-  width: min(100%, 5rem);
+  width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: var(--ui-radius-card);
+  border-radius: 22.5%;
   min-width: 0;
   box-shadow: var(--ui-elev-button);
   transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);
