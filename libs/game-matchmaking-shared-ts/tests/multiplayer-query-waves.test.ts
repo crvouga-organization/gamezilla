@@ -167,3 +167,66 @@ test('chessMultiplayerSession returns all five owner tables from one combined st
     await db.disconnect();
   }
 });
+
+function makeScopedSpaceCtx(allowPresence: boolean) {
+  let playerReads = 0;
+  const db: QueryCtx['db'] = attachRequestReadScope({
+    query: async (q: Sql<unknown>) => {
+      if (q.sql.includes('FROM spaces')) {
+        return allowPresence
+          ? [
+              {
+                host_id: 'alice',
+                host_member_id: 'alice',
+                host_account_id: 'alice',
+                joined_id: 'space-1:alice',
+              },
+            ]
+          : [];
+      }
+      if (q.sql.includes('SELECT p.* FROM chess_multiplayer_players')) {
+        playerReads += 1;
+        return [{ id: 'player-1' }];
+      }
+      return [];
+    },
+  });
+  const ctx: QueryCtx = {
+    db,
+    env: {
+      actorId: 'alice',
+      accountId: 'alice',
+      deviceId: 'device-1',
+      isAnon: false,
+      now: () => new Date('2026-12-09T00:00:00.000Z'),
+    },
+  };
+  return { ctx, getPlayerReads: () => playerReads };
+}
+
+test('chessMultiplayerSpace prefetches space tables on request read scope and reuses or discards by permission', async () => {
+  const allowedCase = makeScopedSpaceCtx(true);
+  expect(
+    await multiplayerSpaceQuery.authorize?.(allowedCase.ctx, {
+      spaceId: 'space-1',
+    })
+  ).toBe(true);
+  expect(allowedCase.getPlayerReads()).toBe(1);
+  const firstRun = await multiplayerSpaceQuery.run(allowedCase.ctx, {
+    spaceId: 'space-1',
+  });
+  expect(firstRun['chess_multiplayer_players']).toMatchObject([
+    { id: 'player-1' },
+  ]);
+  expect(allowedCase.getPlayerReads()).toBe(1);
+
+  const deniedCase = makeScopedSpaceCtx(false);
+  expect(
+    await multiplayerSpaceQuery.authorize?.(deniedCase.ctx, {
+      spaceId: 'space-2',
+    })
+  ).toBe(false);
+  expect(deniedCase.getPlayerReads()).toBe(1);
+  await multiplayerSpaceQuery.run(deniedCase.ctx, { spaceId: 'space-2' });
+  expect(deniedCase.getPlayerReads()).toBe(2);
+});

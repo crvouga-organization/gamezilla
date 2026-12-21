@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { multiplayerSessionQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-space-query';
 import { profileMatchRunners } from '@libs/game-session-server-ts/profile-match-runners';
+import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 
@@ -134,4 +135,27 @@ test('profile match runners and multiplayerSpaceQuery pipeline authorize reads i
   expect(
     spaceAuthTracker.queries.filter((q) => q.includes('spaces'))
   ).toHaveLength(1);
+});
+
+test('profile match runners prefetch finished games in parallel for non-self viewers on a request read scope', async () => {
+  const matchRunner = profileMatchRunners(createTurnGames([]))[0];
+  expect(matchRunner?.authorize).toBeDefined();
+  const tracker = trackAuthorizeWave();
+  const scopedDb = attachRequestReadScope(tracker.db);
+  await matchRunner?.authorize?.(
+    {
+      db: scopedDb,
+      env: {
+        actorId: 'alice',
+        deviceId: 'dev-1',
+        accountId: 'alice',
+        isAnon: false,
+        now: () => new Date(0),
+      },
+    },
+    { userId: 'bob' }
+  );
+  expect(
+    tracker.queries.some((q) => q.includes('chess_multiplayer_games'))
+  ).toBe(true);
 });
