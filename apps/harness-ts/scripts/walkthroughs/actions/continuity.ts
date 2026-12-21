@@ -99,7 +99,7 @@ async function queueReturn(d: Director) {
     'Her search stays open and she cannot stop it while offline',
     async () => {
       await a.page.context().setOffline(true);
-      await a.see('multiplayer-waiting-offline', 'still open');
+      await a.see('multiplayer-waiting-offline', 'still find a match offline');
       await a.verify('Stop is disabled', async () => {
         await expect(a.loc('multiplayer-stop')).toBeDisabled();
         return 'Disabled';
