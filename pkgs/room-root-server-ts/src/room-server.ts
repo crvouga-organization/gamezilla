@@ -56,7 +56,7 @@ import { broadcastFrame, sendCommitted, viewOf } from './room-server-fanout';
 import { loadRoomSnapshot } from './room-server-hydrate';
 import { processInjectedCommand } from './room-server-inject';
 import { routeRoomMessage } from './room-server-message';
-import { RoomPresenceSync } from './room-server-presence';
+import { authorityActorIds, RoomPresenceSync } from './room-server-presence';
 import { restoreRoomLiveState } from './room-server-recovery';
 import { RoomServerRuntime, roomRuntimePorts } from './room-server-runtime';
 import { publishRoomSignal, receiveRoomSignal } from './room-server-signals';
@@ -128,10 +128,7 @@ export class RoomServer<
       module: this.dispatch.connections,
       state: () => this.committedState,
       roster: () => this.getRoster(),
-      authorities: () =>
-        [...this.connections.values()]
-          .filter((connection) => connection.view.mode === 'authority')
-          .map((connection) => connection.actor.id),
+      authorities: () => authorityActorIds(this.connections),
       now: () => this.clock.now(),
       identity: ROOM_PRESENCE_IDENTITY,
       enqueue: (work) => this.enqueue(work),
@@ -301,6 +298,10 @@ export class RoomServer<
 
   getRoster(): readonly RoomActor[] {
     return participatingRoster(this.connections);
+  }
+
+  hasAuthority(): boolean {
+    return hasAuthority(this.connections);
   }
 
   dispose(): void {

@@ -44,6 +44,7 @@ const forbidRooms = (): never => {
 
 const rooms: RoomsPort = {
   read: forbidRooms,
+  hasAuthority: forbidRooms,
   setAvailability: forbidRooms,
   send: forbidRooms,
   disconnect: forbidRooms,
