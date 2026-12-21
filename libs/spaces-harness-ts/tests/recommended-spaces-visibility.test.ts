@@ -1,7 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
 import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
-import { recommendedSpacesRunner } from '@libs/spaces-server-ts/recommended-spaces-runner';
+import { createOnlineSpaceHostsRunner } from '@libs/spaces-server-ts/online-space-hosts-runner';
+import {
+  createRecommendedSpacesRunner,
+  recommendedSpacesRunner,
+} from '@libs/spaces-server-ts/recommended-spaces-runner';
 import { spaceUserEntityId } from '@libs/spaces-shared-ts/participation-ids';
 import type { RecommendedSpace } from '@libs/spaces-shared-ts/recommended-spaces-query';
 import { SPACES_TABLES } from '@libs/spaces-shared-ts/tables';
@@ -9,7 +13,7 @@ import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { retypeSql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { retypeSql, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { isComputedResult } from '@pkgs/sync-engine-shared-ts/result-query';
 
 const NOW = '2026-12-11T08:00:00.000Z';
@@ -237,4 +241,84 @@ describe('recommended spaces name the host by account, not by device', () => {
     await seedSpace(db, { id: 'friends', host: FRIEND, visibility: 'public' });
     expect(await recommendedIds(db)).toEqual(['friends']);
   });
+});
+
+function queryCtx(db: SqlClient, nowMs = Date.parse(NOW)) {
+  return {
+    db: {
+      query: (statement: Sql<unknown>) =>
+        db.query(retypeSql<Record<string, unknown>>(statement)),
+    },
+    env: {
+      actorId: VIEWER,
+      deviceId: 'viewer-device',
+      accountId: VIEWER,
+      isAnon: false,
+      now: () => new Date(nowMs),
+    },
+  };
+}
+
+test('recommended spaces exclude spaces whose host is offline', async () => {
+  const db = await openWorld();
+  await seedSpace(db, { id: 'online', host: FRIEND, visibility: 'public' });
+  await seedSpace(db, { id: 'offline', host: STRANGER, visibility: 'public' });
+  const runner = createRecommendedSpacesRunner({
+    hasAuthority: async (topic) => topic === 'space:online',
+  });
+  const result = await runner.run(queryCtx(db), { limit: 10 });
+  const { spaces } = isComputedResult(result) ? result.value : result;
+  expect(spaces.map((space) => space.spaceId)).toEqual(['online']);
+});
+
+test('onlineSpaceHosts returns only open, joinable spaces with an online host', async () => {
+  const db = await openWorld();
+  await seedSpace(db, {
+    id: 'friend-online',
+    host: FRIEND,
+    visibility: 'private',
+  });
+  await seedSpace(db, {
+    id: 'friend-offline',
+    host: FRIEND,
+    visibility: 'public',
+  });
+  await seedSpace(db, {
+    id: 'stranger-private-online',
+    host: STRANGER,
+    visibility: 'private',
+  });
+  await seedSpace(db, {
+    id: 'stranger-public-online',
+    host: STRANGER,
+    visibility: 'public',
+  });
+  await seedSpace(db, {
+    id: 'own-online',
+    host: VIEWER,
+    visibility: 'private',
+  });
+  const probed: string[] = [];
+  const runner = createOnlineSpaceHostsRunner({
+    hasAuthority: async (topic) => {
+      probed.push(topic);
+      return topic !== 'space:friend-offline';
+    },
+  });
+  const result = await runner.run(queryCtx(db, Date.parse(NOW) + 10_000), {
+    spaceIds: [
+      'friend-online',
+      'friend-offline',
+      'stranger-private-online',
+      'stranger-public-online',
+      'own-online',
+    ],
+  });
+  const { spaceIds } = isComputedResult(result) ? result.value : result;
+  expect([...spaceIds].sort()).toEqual([
+    'friend-online',
+    'own-online',
+    'stranger-public-online',
+  ]);
+  expect(probed).not.toContain('space:stranger-private-online');
 });

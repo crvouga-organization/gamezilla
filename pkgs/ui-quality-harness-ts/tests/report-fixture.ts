@@ -1,4 +1,7 @@
-import type { ScreenScoreRecord, ShardOutput } from '../src/report';
+import type {
+  ScreenScoreRecord,
+  ShardOutput,
+} from '@pkgs/experience-coverage-harness-ts/report';
 
 export function fixtureScore(
   overrides: Partial<ScreenScoreRecord> = {}

@@ -40,6 +40,8 @@ test('removal requires confirmation and submits the displayed report version wit
   await screen.findByText('Old title');
   screen.getByText('Clear space name').click();
   expect(device.mutated).toEqual([]);
+  const dialog = await screen.findByRole('dialog');
+  expect(dialog.textContent).toContain('Reported account bob');
   (await screen.findByText('Confirm decision')).click();
   await waitFor(() => expect(device.refreshed()).toBe(1));
   expect(device.mutated).toEqual([

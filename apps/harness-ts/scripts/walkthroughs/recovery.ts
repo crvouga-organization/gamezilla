@@ -272,9 +272,6 @@ export const recovery: Plan[] = [
 
 export async function startBotChess(a: Player) {
   await startGameSessionAgainstBot(a.ui);
-  const start = a.loc('game-session-start');
-  await start.or(a.loc('game-session-board')).first().waitFor();
-  if (await start.isVisible()) await a.hit('game-session-start');
   await expectGameSessionReady(a.ui);
   await a.see('game-session-board');
 }

@@ -179,3 +179,4 @@ export type Library = {
   problems: string[];
   feedback: Feedback[];
 };
+export { type ScreenReport, screenReport } from './screen-report';

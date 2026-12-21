@@ -6,19 +6,23 @@ import {
   CollectionContext,
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import {
   Page,
   type ScreenRefreshHandler,
 } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import {
   Indicator,
   ValueExplanation,
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { type ConnectionCause, connectionStateOf } from './connection-cause';
+import {
+  type ConnectionCause,
+  connectionAvailability,
+  connectionStateOf,
+} from './connection-cause';
 import {
   useConnectionExplanation,
   useConnectionStatusLabel,
@@ -50,13 +54,6 @@ function ConnectionExplanation(props: {
   );
 }
 
-function dotOf(cause: ConnectionCause): Availability {
-  if (cause === 'connected') return 'online';
-  if (cause === 'checking') return 'pending';
-  if (cause === 'unreachable') return 'warning';
-  return 'offline';
-}
-
 export type ConnectionScreenViewProps = DiagnosticsSectionProps & {
   readonly cause: ConnectionCause;
   readonly lastSyncedAtMs: number | null;
@@ -84,12 +81,16 @@ function StatusSection(props: {
       <Entry
         behavior="read"
         topic={topicOf(props.connection.cause)}
-        title={statusLabel(props.connection.cause)}
+        title={
+          <Phrase purpose="name" update="event">
+            {statusLabel(props.connection.cause)}
+          </Phrase>
+        }
         description={<ConnectionExplanation cause={props.connection.cause} />}
         control={
           <Indicator
             subject="connection"
-            state={dotOf(props.connection.cause)}
+            state={connectionAvailability[props.connection.cause]}
           />
         }
         dataSet={{

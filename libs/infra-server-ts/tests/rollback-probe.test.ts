@@ -81,3 +81,25 @@ test('integrity, data, and index release jobs skip workspace generation on the s
     ).toBe(true);
   }
 });
+
+test('data and index release steps reuse their materialized identity and promote defers mise cache saves', () => {
+  const jobs = workflowJobs('deploy.yml');
+  for (const id of ['release-data', 'release-indexes']) {
+    const steps = jobs[id]?.steps ?? [];
+    const materializeIdx = steps.findIndex((step) =>
+      step.run?.includes('materialize-product-identity.ts')
+    );
+    const deployIdx = steps.findIndex((step) =>
+      step.run?.includes('bun run deploy:local')
+    );
+    expect(materializeIdx, id).toBeGreaterThan(-1);
+    expect(deployIdx, id).toBeGreaterThan(materializeIdx);
+    expect(steps[deployIdx]?.env?.['PRODUCT_IDENTITY_PREPARED'], id).toBe(
+      'configured'
+    );
+  }
+  const promoteMise = jobs['release-promote']?.steps.find((step) =>
+    step.uses?.startsWith('jdx/mise-action@')
+  );
+  expect(promoteMise?.with?.['cache_save_post']).toBe(true);
+});

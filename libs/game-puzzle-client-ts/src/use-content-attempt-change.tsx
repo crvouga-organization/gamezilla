@@ -9,11 +9,16 @@ import { changePuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/change-
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
 import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-context';
 import { boundedAttemptsAsync } from '@pkgs/async-root-shared-ts/bounded-iteration';
+import {
+  afterPaint,
+  useOptionalFramePort,
+  useOptionalTimers,
+} from '@pkgs/clock-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { usePendingOperation } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
 
 type QueuedChange = {
   readonly command: AttemptCommand;
@@ -46,6 +51,35 @@ function createLatest<T>(initial: T): Latest<T> & { readonly latest: () => T } {
   };
 }
 
+function createPaintStart(start: () => void) {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  let scheduled = false;
+  let stop = (): void => undefined;
+  const cancel = (): void => {
+    stop();
+    stop = () => undefined;
+    scheduled = false;
+  };
+  onCleanup(cancel);
+  return {
+    cancel,
+    schedule(): void {
+      if (scheduled) return;
+      if (!frame?.synchronizedWithPaint || timers === undefined) {
+        start();
+        return;
+      }
+      scheduled = true;
+      stop = afterPaint(frame, timers, () => {
+        scheduled = false;
+        stop = () => undefined;
+        start();
+      });
+    },
+  };
+}
+
 function createChangeSender(ports: {
   readonly attempt: Accessor<ContentAttempt>;
   readonly onRefused: (message: string, command: AttemptCommand) => void;
@@ -58,10 +92,6 @@ function createChangeSender(ports: {
   let generation = 0;
   const unsaved = () =>
     t`The change was not saved. Your previous position is still kept. Try again.`;
-  const drop = (): void => {
-    generation += 1;
-    queue.length = 0;
-  };
   const sendHead = async (run: number): Promise<boolean> => {
     const next = queue[0];
     if (next === undefined) return false;
@@ -94,13 +124,19 @@ function createChangeSender(ports: {
       sending.set(false);
     });
   };
+  const deferred = createPaintStart(start);
+  const drop = (): void => {
+    generation += 1;
+    deferred.cancel();
+    queue.length = 0;
+  };
   return {
     sending: sending.shown,
     idle: () => queue.length === 0 && !sending.latest(),
     drop,
     push(change: QueuedChange): void {
       queue.push(change);
-      start();
+      if (!sending.latest()) deferred.schedule();
     },
   };
 }

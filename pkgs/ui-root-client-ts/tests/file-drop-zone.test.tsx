@@ -50,12 +50,16 @@ function mounted(
 
 test('files dragged over the zone show where to drop them, and dragging away stops it', async () => {
   const { view, zone } = mounted();
+  const add = view.getByRole('button', { name: 'Add files' });
   expect(view.queryByText('Drop to add')).toBeNull();
   fireEvent.dragEnter(zone, carrying([VIDEO]));
   expect(await view.findByText('Drop to add')).toBeVisible();
+  expect(view.getByRole('status')).toHaveTextContent('Drop to add');
+  expect(add).toBeVisible();
   expect(zone).toHaveAttribute('data-dragging');
   fireEvent.dragLeave(zone, carrying([VIDEO]));
   expect(view.queryByText('Drop to add')).toBeNull();
+  expect(add).toBeVisible();
 });
 
 test('every file dropped, of any type, reaches the screen once in the order given', () => {

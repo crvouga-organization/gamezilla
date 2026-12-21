@@ -8,6 +8,7 @@ import {
   type CardTableProps,
   type CardTableSeat,
 } from '@pkgs/game-board-ui-client-ts/card-table';
+import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import './guide.css';
 import { createMemo, For, Show } from 'solid-js';
@@ -197,9 +198,13 @@ function Guide(props: Pick<Deal, 'guide'>) {
     <Show when={props.guide?.notes.length}>
       <details data-hearts-guide="">
         <summary>{props.guide?.label}</summary>
-        <div>
+        <ScrollView
+          role="region"
+          aria-label={props.guide?.label}
+          flushEdge={false}
+        >
           <For each={props.guide?.notes}>{(note) => <p>{note}</p>}</For>
-        </div>
+        </ScrollView>
       </details>
     </Show>
   );
@@ -221,7 +226,7 @@ function Progress(props: { readonly book: Scorebook }) {
   return (
     <details data-hearts-guide="">
       <summary>{props.book.label}</summary>
-      <div>
+      <ScrollView role="region" aria-label={props.book.label} flushEdge={false}>
         <table>
           <thead>
             <tr>
@@ -259,7 +264,7 @@ function Progress(props: { readonly book: Scorebook }) {
             </For>
           </tbody>
         </table>
-      </div>
+      </ScrollView>
     </details>
   );
 }

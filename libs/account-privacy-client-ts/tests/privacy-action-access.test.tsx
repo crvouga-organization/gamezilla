@@ -156,5 +156,6 @@ test('a live denial does not erase an earlier refusal notice or preparing export
   expect(screen.getByTestId('privacy-export-preparing').textContent).toContain(
     'being prepared'
   );
+  expect(screen.queryByTestId('privacy-export-deadline')).toBeNull();
   expect(screen.getByTestId('privacy-export-access')).toBeDefined();
 });

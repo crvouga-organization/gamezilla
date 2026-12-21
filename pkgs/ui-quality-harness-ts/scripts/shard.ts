@@ -2,17 +2,6 @@
 import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import type { Browser } from '@playwright/test';
-import * as ort from 'onnxruntime-node';
-import type { DefectEmbeddingBank } from '../src/feedback';
-import { decodeDefectBank, decodePromptBank } from '../src/feedback';
-import {
-  type DecodedPromptBank,
-  type ManifestScenario,
-  storyIframeUrl,
-} from '../src/manifest';
-import type { ScreenScoreRecord, ShardOutput } from '../src/report';
-import { partitionBalanced } from '../src/scoring';
 import {
   buildAuditTreeInitScript,
   captureStoryFrame,
@@ -21,7 +10,21 @@ import {
   launchPinnedBrowser,
   openWorkerPage,
   startStaticStorybook,
-} from './browser-pool';
+} from '@pkgs/experience-coverage-harness-ts/browser-pool';
+import {
+  type DecodedPromptBank,
+  type ManifestScenario,
+  storyIframeUrl,
+} from '@pkgs/experience-coverage-harness-ts/manifest';
+import type {
+  ScreenScoreRecord,
+  ShardOutput,
+} from '@pkgs/experience-coverage-harness-ts/report';
+import { partitionBalanced } from '@pkgs/experience-coverage-harness-ts/scoring';
+import type { Browser } from '@playwright/test';
+import * as ort from 'onnxruntime-node';
+import type { DefectEmbeddingBank } from '../src/feedback';
+import { decodeDefectBank, decodePromptBank } from '../src/feedback';
 import { readPrepared, verifyCapture } from './ci-size';
 import {
   buildScoredOutcome,
@@ -32,6 +35,7 @@ import {
   toScreenTimings,
   writeRawScreenshot,
 } from './crops';
+import { captureExperience, experienceRun } from './experience-ci';
 import { ensureUiClipModels } from './model-store';
 import { persistShardArtifacts } from './report-cli';
 import {
@@ -441,4 +445,12 @@ if (import.meta.main) {
   process.stdout.write(
     `Shard ${output.shard}: ${String(output.results.length)} screens, ${String(output.errors.length)} errors, ${(output.durationMs / 1000).toFixed(1)}s wall, ${(output.inferenceMs / 1000).toFixed(1)}s inference (${output.profile.screensPerSec.toFixed(1)} screens/s, ${String(output.profile.peakRssMb)} MB RSS)\n`
   );
+  const run = experienceRun();
+  if (run)
+    captureExperience(
+      run,
+      values.shard,
+      resolve(values['storybook-dir']),
+      resolve(values.out)
+    );
 }

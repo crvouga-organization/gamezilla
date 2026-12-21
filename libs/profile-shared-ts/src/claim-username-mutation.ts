@@ -7,7 +7,6 @@ import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import * as z from 'zod';
 
 import { serializeDefaultAvatarConfig } from './avatar-config';
-import { seedProfile } from './seed-profile';
 import {
   canChangeUsername,
   normalizeUsername,
@@ -54,21 +53,45 @@ function usernameFailure(error: ReturnType<typeof validateUsername>): never {
   }
 }
 
-async function getUsernameRow(
+async function readUsernameRow(
   tx: MutationDb,
   profileId: string
-): Promise<UsernameRow> {
+): Promise<UsernameRow | undefined> {
   const rows = await tx.query(sql<UsernameRow>`
     SELECT username, username_changed_at
     FROM profile
     WHERE id = ${profileId}
     LIMIT 1
   `);
-  const row = rows[0];
-  if (row === undefined) {
-    throw new MutationError('PROFILE_NOT_FOUND', 'Profile not found.');
+  return rows[0];
+}
+
+async function writeClaimedUsername(
+  tx: MutationDb,
+  args: {
+    readonly actorId: string;
+    readonly username: string;
+    readonly now: string;
+    readonly createdAt: string;
   }
-  return row;
+): Promise<void> {
+  await tx.run(sql`
+    INSERT INTO profile (
+      id, created_at, username, username_norm, username_changed_at, avatar_config
+    )
+    VALUES (
+      ${args.actorId},
+      ${args.createdAt},
+      ${args.username},
+      ${args.username},
+      ${args.now},
+      ${serializeDefaultAvatarConfig(args.actorId)}
+    )
+    ON CONFLICT (id) DO UPDATE SET
+      username = excluded.username,
+      username_norm = excluded.username_norm,
+      username_changed_at = excluded.username_changed_at
+  `);
 }
 
 export const claimUsernameMutation = defineMutation({
@@ -85,10 +108,20 @@ export const claimUsernameMutation = defineMutation({
     if (validationError !== null) usernameFailure(validationError);
     const authoritativeNow = (env.serverNow ?? env.now)();
     const now = authoritativeNow.toISOString();
-    await seedProfile(tx, env, serializeDefaultAvatarConfig(env.actorId));
-    const row = await getUsernameRow(tx, env.actorId);
-    if (row.username === username && row.username_changed_at !== null) return;
+    const [row, taken] = await Promise.all([
+      readUsernameRow(tx, env.actorId),
+      tx.query(sql<{ one: number }>`
+        SELECT 1 AS one
+        FROM profile
+        WHERE username_norm = ${username}
+          AND id <> ${env.actorId}
+          AND username <> ''
+        LIMIT 1
+      `),
+    ]);
+    if (row?.username === username && row.username_changed_at !== null) return;
     if (
+      row !== undefined &&
       !canChangeUsername(row.username_changed_at, authoritativeNow.getTime())
     ) {
       throw new MutationError(
@@ -96,23 +129,14 @@ export const claimUsernameMutation = defineMutation({
         'Username was changed recently.'
       );
     }
-    const taken = await tx.query(sql<{ one: number }>`
-      SELECT 1 AS one
-      FROM profile
-      WHERE username_norm = ${username}
-        AND id <> ${env.actorId}
-        AND username <> ''
-      LIMIT 1
-    `);
     if (taken.length > 0) {
       throw new MutationError('USERNAME_TAKEN', 'Username is taken.');
     }
-    await tx.run(sql`
-      UPDATE profile
-      SET username = ${username},
-          username_norm = ${username},
-          username_changed_at = ${now}
-      WHERE id = ${env.actorId}
-    `);
+    await writeClaimedUsername(tx, {
+      actorId: env.actorId,
+      username,
+      now,
+      createdAt: env.now().toISOString(),
+    });
   },
 });

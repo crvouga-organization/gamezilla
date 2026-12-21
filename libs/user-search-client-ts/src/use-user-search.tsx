@@ -204,19 +204,22 @@ export type UserSearchStateInputs = {
 };
 
 export function createUserSearchState(input: UserSearchStateInputs) {
+  const current = createMemo(() => {
+    const query = input.query().trim();
+    return (
+      input.canSearch() && query.length > 0 && query === input.debouncedQuery()
+    );
+  });
   const failed = createMemo(() => {
     const error = input.lastError();
     return (
-      input.canSearch() &&
-      input.awaitingSync() &&
-      error !== null &&
-      error.length > 0
+      current() && input.awaitingSync() && error !== null && error.length > 0
     );
   });
 
   return {
     get results() {
-      return input.results();
+      return current() ? input.results() : [];
     },
     get searching() {
       const trimmed = input.query().trim();
@@ -231,10 +234,10 @@ export function createUserSearchState(input: UserSearchStateInputs) {
       );
     },
     get rateLimited() {
-      return input.rateLimited();
+      return current() && input.rateLimited();
     },
     get needsConnection() {
-      return input.canSearch() && input.awaitingSync() && !input.online();
+      return current() && input.awaitingSync() && !input.online();
     },
     get failed() {
       return failed();

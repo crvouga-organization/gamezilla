@@ -421,9 +421,7 @@ export function ThemeProvider(props: ThemeProviderProps): JSX.Element {
                     ? undefined
                     : colorScheme()
                 }
-                data-reduced-motion={
-                  props.reducedMotion === true ? 'true' : undefined
-                }
+                data-reduced-motion={reducedMotion() ? 'true' : undefined}
                 data-component="ThemeProvider"
               >
                 {props.children}

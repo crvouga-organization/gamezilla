@@ -1,6 +1,7 @@
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
   EXPORT_DOWNLOADABLE_MS,
+  exportDownloadable,
   exportReadyByMs,
   timestampMs,
 } from './privacy-dates';
@@ -27,12 +28,7 @@ export function exportPhaseAt(
   const readyBy = exportReadyByMs(row?.requested_at);
   if (row?.export_status === 'Preparing')
     return readyBy !== null && nowMs >= readyBy ? 'overdue' : 'preparing';
-  const readyAt = timestampMs(row?.ready_at);
-  if (
-    row?.export_status === 'Ready' &&
-    readyAt !== null &&
-    nowMs - readyAt < EXPORT_DOWNLOADABLE_MS
-  )
+  if (row?.export_status === 'Ready' && exportDownloadable(row.ready_at, nowMs))
     return 'readyToReplace';
   return 'none';
 }

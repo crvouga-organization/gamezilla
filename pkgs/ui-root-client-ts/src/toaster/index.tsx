@@ -5,8 +5,8 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
+  createEffect,
   createSignal,
-  onCleanup,
   Show,
   useContext,
 } from 'solid-js';
@@ -66,40 +66,58 @@ function ToastCard(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const retry = (): ToastRetry | undefined => props.toast.options.retry;
+  const timers = useTimers();
+  const [hovering, setHovering] = createSignal(false);
+  const [focused, setFocused] = createSignal(false);
+  createEffect(
+    () => !retry() && !hovering() && !focused(),
+    (timed) => {
+      if (!timed) return undefined;
+      const timer = timers.setTimeout(props.onDismiss, TOAST_DURATION_MS);
+      return () => timers.clearTimeout(timer);
+    }
+  );
   return (
-    <Notice
-      tone={props.toast.tone}
-      cue={props.toast.options.cue}
-      onDismiss={props.onDismiss}
-      dataSet={{ testid: 'toast', ...props.toast.options.dataSet }}
+    <div
+      onPointerEnter={(event) => setHovering(event.pointerType !== 'touch')}
+      onPointerLeave={() => setHovering(false)}
+      onFocusIn={() => setFocused(true)}
+      onFocusOut={() => setFocused(false)}
     >
-      <div class="box gap-2 items-start">
-        <p class="text textCaption text-text">{props.toast.message}</p>
-        <Show when={props.toast.options.reason}>
-          {(reason) => (
-            <p class="text textCaption text-text" data-testid="toast-reason">
-              {reason()}
-            </p>
-          )}
-        </Show>
-        <Show when={retry()}>
-          {(action) => (
-            <Button
-              title={action().label ?? t`Try again`}
-              intent="neutral"
-              variant="outline"
-              size="sm"
-              cue="retry"
-              onClick={() => {
-                props.onDismiss();
-                action().onClick();
-              }}
-              dataSet={{ testid: 'toast-retry' }}
-            />
-          )}
-        </Show>
-      </div>
-    </Notice>
+      <Notice
+        tone={props.toast.tone}
+        cue={props.toast.options.cue}
+        onDismiss={props.onDismiss}
+        dataSet={{ testid: 'toast', ...props.toast.options.dataSet }}
+      >
+        <div class="box gap-2 items-start">
+          <p class="text textRowTitle text-text">{props.toast.message}</p>
+          <Show when={props.toast.options.reason}>
+            {(reason) => (
+              <p class="text textCaption" data-testid="toast-reason">
+                {reason()}
+              </p>
+            )}
+          </Show>
+          <Show when={retry()}>
+            {(action) => (
+              <Button
+                title={action().label ?? t`Try again`}
+                intent="neutral"
+                variant="outline"
+                size="sm"
+                cue="retry"
+                onClick={() => {
+                  props.onDismiss();
+                  action().onClick();
+                }}
+                dataSet={{ testid: 'toast-retry' }}
+              />
+            )}
+          </Show>
+        </div>
+      </Notice>
+    </div>
   );
 }
 
@@ -114,28 +132,15 @@ type ToastSlot = {
 };
 
 function useToastSlot(): ToastSlot {
-  const timers = useTimers();
   const [current, setCurrent] = createSignal<Toast | null>(null);
   let latest = 0;
-  let timer: unknown = null;
-  const stopTimer = (): void => {
-    if (timer !== null) timers.clearTimeout(timer);
-    timer = null;
-  };
-  onCleanup(stopTimer);
   const dismiss = (id: number): void => {
-    if (id !== latest) return;
-    stopTimer();
-    setCurrent(null);
+    if (id === latest) setCurrent(null);
   };
   const show: ToastSlot['show'] = (tone, message, options) => {
-    stopTimer();
     latest += 1;
     const id = latest;
     setCurrent({ id, tone, message, options });
-    if (options.retry === undefined) {
-      timer = timers.setTimeout(() => dismiss(id), TOAST_DURATION_MS);
-    }
     return () => dismiss(id);
   };
   return { current, show, dismiss };

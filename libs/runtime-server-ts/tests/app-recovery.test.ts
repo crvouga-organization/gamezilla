@@ -70,6 +70,7 @@ async function fixture() {
     ...ports,
     rooms: {
       read: unused,
+      hasAuthority: unused,
       setAvailability: unused,
       send: unused,
       disconnect: unused,

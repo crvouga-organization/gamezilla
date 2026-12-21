@@ -122,6 +122,10 @@ export type MatchmakingScreenViewProps = {
 
 type Props = MatchmakingScreenViewProps;
 
+function canCommand(match: Pick<Props, 'online' | 'devicePending'>): boolean {
+  return match.online && !match.devicePending;
+}
+
 type ConfirmationRequest = {
   readonly match: Pick<
     Props,
@@ -131,6 +135,7 @@ type ConfirmationRequest = {
     | 'onConfirm'
     | 'game'
     | 'online'
+    | 'devicePending'
     | 'stage'
   >;
 };
@@ -142,6 +147,8 @@ function useConfirmation(props: ConfirmationRequest) {
   const unavailable = () => {
     if (ended()) return t`This game has ended.`;
     if (!props.match.online) return t`Offline. Reconnect to confirm.`;
+    if (props.match.devicePending)
+      return t`This device needs control of the space to confirm.`;
     if (props.match.game?.leave !== props.match.confirming)
       return t`This action is no longer available.`;
     return null;
@@ -289,9 +296,7 @@ function FindPlace(props: { readonly match: Props }): JSX.Element {
         props.match.returnTo === undefined ? props.match.watchAd : undefined
       }
       findRefused={
-        props.match.commandDenial !== undefined ||
-        props.match.devicePending === true ||
-        !props.match.online
+        props.match.commandDenial !== undefined || !canCommand(props.match)
       }
       offline={!props.match.online}
       forward={
@@ -348,14 +353,11 @@ function GameSheets(props: {
       <MultiplayerCommandsView
         visible={props.sheet === 'commands'}
         stage={props.match.stage}
-        clock={props.match.game?.timeControl}
-        target={props.match.game?.target}
-        notices={<MatchNotices match={props.match} />}
         game={props.game}
         commands={props.match.commands}
         onMoves={() => props.onSheet('moves')}
         onClose={() => props.onSheet(null)}
-        offline={!props.match.online}
+        canCommand={canCommand(props.match) && !props.game.newOpponent}
       />
       <MultiplayerMovesView
         visible={props.sheet === 'moves'}
@@ -448,8 +450,7 @@ function PlayPlace(
         commands={props.match.commands}
         onMenu={() => setSheet('commands')}
         onMoves={() => setSheet('moves')}
-        offline={!props.match.online}
-        over={finalPosition()}
+        canCommand={canCommand(props.match) && !finalPosition()}
       />
       <GameSheets
         match={props.match}
@@ -481,7 +482,7 @@ function ResultPlace(
         }
         game={props.game}
         commands={props.match.commands}
-        online={props.match.online}
+        canCommand={canCommand(props.match)}
         onMoves={() => setSheet('moves')}
         movesOpen={sheet() === 'moves'}
       />

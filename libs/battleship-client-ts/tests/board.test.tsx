@@ -230,6 +230,8 @@ test('the other side sees its own fleet and shots from its orientation', () => {
 
 test('a watcher sees two public shot boards named by side, with no ships', () => {
   board({ setup: null });
+  expect(byTestId('board-view-own')).toHaveAccessibleName('Blue fleet');
+  expect(byTestId('board-view-target')).toHaveAccessibleName('Red fleet');
   expect(byTestId('board-own-grid').getAttribute('aria-label')).toBe(
     'Blue fleet waters'
   );
@@ -252,6 +254,8 @@ test('a watcher sees each board named for the player whose waters it is', () => 
       { side: 'black', name: 'avery' },
     ],
   });
+  expect(byTestId('board-view-own')).toHaveAccessibleName('jordan');
+  expect(byTestId('board-view-target')).toHaveAccessibleName('avery');
   expect(byTestId('board-own-grid').getAttribute('aria-label')).toBe(
     'jordan’s waters'
   );

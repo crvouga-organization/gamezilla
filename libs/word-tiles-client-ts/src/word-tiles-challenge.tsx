@@ -7,7 +7,9 @@ import type { JSX } from '@solidjs/web';
 import type { WordTilesDraft } from './word-tiles-draft';
 
 function answersPlay(draft: WordTilesDraft): boolean {
-  return draft.props.interactive && draft.props.hand !== null;
+  return (
+    draft.props.interactive && draft.props.hand !== null && !draft.submitting()
+  );
 }
 
 function challengeRisk(ruleset: string, answering: boolean): string {
@@ -58,14 +60,14 @@ function ChallengeAnswers(props: { draft: WordTilesDraft }) {
             scope="step"
             label={t`Accept play`}
             dataSet={{ testid: props.draft.props.testId + '-accept' }}
-            run={() => props.draft.props.onAction('accept')}
+            run={() => props.draft.submit('accept')}
           />
         </Section>
         <Action
           purpose="alternative"
           label={t`Challenge words`}
           dataSet={{ testid: props.draft.props.testId + '-challenge' }}
-          run={() => props.draft.props.onAction('challenge')}
+          run={() => props.draft.submit('challenge')}
         />
       </Section>
     </Section>

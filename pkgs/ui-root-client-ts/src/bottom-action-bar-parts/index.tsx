@@ -111,7 +111,7 @@ export function BottomActionBarButton(props: {
     <div
       class="box items-stretch justify-center min-w-0"
       data-component="BottomActionBarButton"
-      style={{ flex: props.item.flex ?? 1 }}
+      style={{ 'flex-grow': props.item.flex ?? 1, 'flex-shrink': 1 }}
     >
       <Button
         title={props.item.title}

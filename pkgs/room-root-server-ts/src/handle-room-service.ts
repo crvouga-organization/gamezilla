@@ -33,6 +33,10 @@ export async function parseRoomServiceRequest(
   return { ok: true, body: input };
 }
 
+export function isAuthorityServiceRequest(body: ServiceBody): boolean {
+  return body['operation'] === 'authority';
+}
+
 export function disconnectServiceIdentity(
   body: ServiceBody
 ):
@@ -86,6 +90,8 @@ async function dispatchServiceOperation<
   control: ServiceControl<Identity>
 ): Promise<Response | null> {
   switch (input['operation']) {
+    case 'authority':
+      return Response.json({ authority: server.hasAuthority() });
     case 'availability':
       return availabilityOperation(input, server);
     case 'read':

@@ -11,9 +11,10 @@ import {
 } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import type { VlmCritique } from '@pkgs/ui-quality-shared-ts/types';
-import { formatMarkdownReport, formatPrComment } from '../src/format-report';
-import { parseBaselineSnapshot, parseShardOutput } from '../src/manifest';
+import {
+  parseBaselineSnapshot,
+  parseShardOutput,
+} from '@pkgs/experience-coverage-harness-ts/manifest';
 import {
   buildBaselineSnapshot,
   buildShardProfile,
@@ -22,10 +23,17 @@ import {
   type ShardOutput,
   summarizeShards,
   type UiQualitySummary,
-} from '../src/report';
+} from '@pkgs/experience-coverage-harness-ts/report';
+import type { VlmCritique } from '@pkgs/ui-quality-shared-ts/types';
+import { formatMarkdownReport, formatPrComment } from '../src/format-report';
 import { scenarioInventory } from './ci-size';
 import { stageComparisons } from './comparisons';
 import { type HighlightCandidate, writeHighlightOverlays } from './crops';
+import {
+  type ExperienceRun,
+  experienceRun,
+  mergeExperience,
+} from './experience-ci';
 import type { TraceEvent, VisionBatcherStats } from './vision-batcher';
 
 type CollectedArtifacts = {
@@ -269,9 +277,10 @@ function publishBaseline(options: {
 
 export { stageComparisons };
 
-export function generateUiQualityReport(options: {
+type ReportOptions = {
   readonly shardsDir: string;
   readonly expectedInventory: string;
+  readonly experience?: ExperienceRun | undefined;
   readonly outDir: string;
   readonly baselinePath?: string;
   readonly regressionThreshold?: number;
@@ -280,7 +289,11 @@ export function generateUiQualityReport(options: {
   readonly summaryFile?: string;
   readonly prCommentOut?: string;
   readonly critiques?: ReadonlyMap<string, VlmCritique>;
-}): UiQualitySummary {
+};
+
+export function generateUiQualityReport(
+  options: ReportOptions
+): UiQualitySummary {
   const output = prepareBaselineOutput(options.outDir, options.baselinePath);
   const { artifacts, shards, first } = loadCapture(
     options.shardsDir,
@@ -300,7 +313,18 @@ export function generateUiQualityReport(options: {
     generatedAt,
   });
   const summary = attachCritiques(rawSummary, options.critiques);
-  if (scenarioInventory(first, summary.results) !== options.expectedInventory)
+  const experience =
+    options.experience &&
+    mergeExperience(
+      options.experience,
+      first.commit,
+      artifacts.shardFiles,
+      options
+    );
+  if (
+    scenarioInventory(first, summary.results, experience) !==
+    options.expectedInventory
+  )
     throw new Error('UI report does not match the prepared scenario inventory');
   writeReportArtifacts({
     outDir: options.outDir,
@@ -422,6 +446,7 @@ if (import.meta.main) {
   const summary = generateUiQualityReport({
     shardsDir: resolve(values['shards-dir']),
     expectedInventory: values['expected-inventory'] ?? '',
+    experience: experienceRun(),
     outDir: resolve(values['out-dir']),
     ...(values.baseline ? { baselinePath: resolve(values.baseline) } : {}),
     regressionThreshold: Number(values['regression-threshold']),

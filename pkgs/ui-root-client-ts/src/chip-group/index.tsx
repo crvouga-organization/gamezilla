@@ -201,6 +201,7 @@ export function ChipGroup<K extends string = string>(
             role="group"
             aria-label={props['aria-label']}
             aria-labelledby={labelledBy()}
+            aria-describedby={field?.describedBy}
             aria-disabled={props.disabled === true ? 'true' : undefined}
           >
             <MultipleChips group={group()} />

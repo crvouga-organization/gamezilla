@@ -339,6 +339,10 @@ function createRoomServices(state: RoomNodeState): RoomServerApp['services'] {
       await entry.ready;
       return entry.server.readCommittedState();
     },
+    async hasAuthority(topic) {
+      const entry = state.topics.get(topic);
+      return entry !== undefined && entry.server.hasAuthority();
+    },
     async send(topic, commandId, payload) {
       const entry = getOrCreate(topic);
       await entry.ready;

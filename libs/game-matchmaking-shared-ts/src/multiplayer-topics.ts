@@ -1,4 +1,3 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import { rememberRead } from '@pkgs/sync-engine-shared-ts/define-mutation';
@@ -19,11 +18,11 @@ function readHostedSpacesForOwners(
   const sorted: readonly string[] = [...ids].sort();
   return rememberRead(
     db,
-    `multiplayer-topics:spaces:${sorted.join(',')}`,
+    `mp:spaces:${sorted.join(',')}`,
     () =>
-      db.query(sql<HostedSpaceRow>`
-        SELECT id, host_member_id FROM spaces WHERE host_member_id IN (${join(sorted)})
-        AND (stopped_at IS NULL AND ended_at IS NULL) AND deleted_at IS NULL`),
+      db.query(
+        sql<HostedSpaceRow>`SELECT id,host_member_id FROM spaces WHERE host_member_id IN (${join(sorted)}) AND stopped_at IS NULL AND ended_at IS NULL AND deleted_at IS NULL`
+      ),
     isHostedSpaceRows
   );
 }
@@ -33,8 +32,9 @@ export function prefetchMultiplayerTopics(
   owners: readonly string[]
 ): Promise<HostedSpaceRow[]> {
   const ids = [...new Set(owners.filter((id) => id.length > 0))];
-  if (ids.length === 0) return Promise.resolve([]);
-  return readHostedSpacesForOwners(db, ids);
+  return ids.length === 0
+    ? Promise.resolve([])
+    : readHostedSpacesForOwners(db, ids);
 }
 
 type ActiveMatchPeersRow = {
@@ -45,14 +45,32 @@ type ActiveMatchPeersRow = {
   readonly blue_id: string | null;
 };
 
+type GamePlayerSpaceRow = {
+  readonly owner_id: string;
+  readonly space_id: string | null;
+};
+
+export async function multiplayerTopicsForGameId(
+  gameId: string,
+  db?: MutationDb
+): Promise<readonly Topic[]> {
+  if (db === undefined || gameId.length === 0) return [];
+  const rows = await db.query(
+    sql<GamePlayerSpaceRow>`SELECT p.owner_id,s.id AS space_id FROM chess_multiplayer_players AS p LEFT JOIN spaces AS s ON s.host_member_id=p.owner_id AND s.stopped_at IS NULL AND s.ended_at IS NULL AND s.deleted_at IS NULL WHERE p.game_id=${gameId} AND p.deleted_at IS NULL`
+  );
+  const topics = new Set<Topic>();
+  for (const row of rows) {
+    if (row.owner_id) topics.add(`user:${row.owner_id}`);
+    if (row.space_id) topics.add(`room:${row.space_id}`);
+  }
+  return [...topics];
+}
+
 export async function multiplayerTopics(
   owners: readonly string[],
   db?: MutationDb
 ): Promise<readonly Topic[]> {
-  return present(
-    (await multiplayerTopicsByRow([owners], db))[0],
-    '(await multiplayerTopicsByRow([owners], db))[0]'
-  );
+  return (await multiplayerTopicsByRow([owners], db))[0] ?? [];
 }
 
 export async function multiplayerTopicsByRow(
@@ -96,14 +114,9 @@ export async function profileMatchPeerTopicsByRow(
     ...new Set(rowIds.filter((id) => id.length > 0)),
   ];
   if (ids.length === 0) return rows.map(() => []);
-  const matches = await db.query(sql<ActiveMatchPeersRow>`
-    SELECT p.owner_id, g.white_id, g.black_id, g.red_id, g.blue_id
-    FROM chess_multiplayer_players AS p
-    INNER JOIN chess_multiplayer_games AS g ON g.id = p.game_id
-    WHERE p.deleted_at IS NULL
-      AND g.deleted_at IS NULL
-      AND p.owner_id IN (${join(ids)})
-  `);
+  const matches = await db.query(
+    sql<ActiveMatchPeersRow>`SELECT p.owner_id,g.white_id,g.black_id,g.red_id,g.blue_id FROM chess_multiplayer_players AS p INNER JOIN chess_multiplayer_games AS g ON g.id=p.game_id WHERE p.deleted_at IS NULL AND g.deleted_at IS NULL AND p.owner_id IN (${join(ids)})`
+  );
   const byUser = new Map<string, Set<Topic>>();
   for (const match of matches) {
     let topics = byUser.get(match.owner_id);

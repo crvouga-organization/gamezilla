@@ -83,24 +83,23 @@ export function turnSentence(args: {
     : t`${turn} is firing.`;
 }
 
-function watersOf(
-  side: GameSide,
-  seats: readonly GameFrameSeat[] | undefined
-): string {
-  const name = seats?.find((seat) => seat.side === side)?.name?.trim();
-  if (name === undefined || name === '') {
-    const fleet = sideName(side);
-    return t`${fleet} waters`;
-  }
-  return t`${name}’s waters`;
-}
-
 export function panelLabels(
   viewer: GameSide | null,
   orientation: GameSide,
   seats: readonly GameFrameSeat[] | undefined
 ) {
   if (viewer !== null) return { own: t`Your fleet`, target: t`Targeting` };
-  const rival = otherSide(requireTwoPlayerSide(orientation));
-  return { own: watersOf(orientation, seats), target: watersOf(rival, seats) };
+  const owner = (side: GameSide) => {
+    const name = seats?.find((seat) => seat.side === side)?.name?.trim();
+    if (name) return { label: name, grid: t`${name}’s waters` };
+    const fleet = sideName(side);
+    return { label: fleet, grid: t`${fleet} waters` };
+  };
+  const own = owner(orientation);
+  const target = owner(otherSide(requireTwoPlayerSide(orientation)));
+  return {
+    own: own.grid,
+    target: target.grid,
+    views: { own: own.label, target: target.label },
+  };
 }

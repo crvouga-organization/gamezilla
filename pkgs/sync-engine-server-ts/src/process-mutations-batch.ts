@@ -53,6 +53,7 @@ export type ProcessMutationsBatchDeps = {
   readonly transaction: SqlClient;
   readonly registry: MutationRegistry;
   readonly auth: ReplayAuth | Promise<ReplayAuth>;
+  readonly authHint?: ReplayAuth | undefined;
   readonly mutations: readonly MutationRow[];
   readonly now: () => number;
   readonly createId: CreateId;
@@ -168,6 +169,7 @@ function replayDeps(
     holdRecord: held.hold,
     registry: deps.registry,
     auth: deps.auth,
+    ...(deps.authHint === undefined ? {} : { authHint: deps.authHint }),
     sealWrites: held.final,
     now: deps.now,
     createId: deps.createId,

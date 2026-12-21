@@ -1,6 +1,16 @@
 import { additionalPoints, type Point, point } from './focus';
 export const checkpoints: Readonly<Record<string, Point>> = {
   ...additionalPoints,
+  'games/matched-game-watchers': point(
+    'watchers',
+    'caught-up',
+    'A guest misses Black’s reply while offline. Both players and both guests show the same game, two moves and position after reconnection.'
+  ),
+  'games/matched-game-review': point(
+    'watchers',
+    'review',
+    'One guest reviews e4 while the other three boards stay on e5. The live position remains the same on every device.'
+  ),
   'battleship/battleship-accessibility': point(
     'fleets',
     'shot-1',

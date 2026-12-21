@@ -7,6 +7,7 @@ import { BILLING_PRIVACY } from '@libs/billing-shared-ts/account-privacy';
 import { FRIENDS_SERVER } from '@libs/friends-server-ts/sub-server';
 import { FRIENDS_PRIVACY } from '@libs/friends-shared-ts/account-privacy';
 import { FRIENDS_BLOCK_RELATION } from '@libs/friends-shared-ts/block-relation';
+import { multiplayerSpaceQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-space-query';
 import { PUZZLE_PRIVACY } from '@libs/game-puzzle-shared-ts/puzzle-account-privacy';
 import { GAME_SESSION_PRIVACY } from '@libs/game-session-sub-shared-ts/account-privacy';
 import { NOTIFICATIONS_SERVER } from '@libs/notifications-server-ts/sub-server';
@@ -16,7 +17,11 @@ import { createLiveReportingServer } from '@libs/observatory-server-ts/sub-serve
 import { OBSERVATORY_PRIVACY } from '@libs/observatory-shared-ts/account-privacy';
 import { PERMISSIONS_PRIVACY } from '@libs/permissions-shared-ts/account-privacy';
 import { PROFILE_PRIVACY } from '@libs/profile-shared-ts/profile-privacy';
-import { createSpacesServer } from '@libs/spaces-server-ts/sub-server';
+import {
+  createSpacesServer,
+  prefetchSpaceMemberships,
+  serverSpaceByLink,
+} from '@libs/spaces-server-ts/sub-server';
 import { SPACES_PRIVACY } from '@libs/spaces-shared-ts/account-privacy';
 import type { AccountPrivacyContribution } from '@libs/sub-shared-ts/account-privacy';
 import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
@@ -26,6 +31,15 @@ import { syntheticPopulationForObservatory } from '@libs/synthetic-population-se
 import { SYNTHETIC_POPULATION_SERVER } from '@libs/synthetic-population-server-ts/sub-server';
 import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
+import type {
+  QueryContract,
+  QueryRegistry,
+} from '@pkgs/sync-engine-shared-ts/queries-types';
+import {
+  serverPuzzleContentAttemptsOwned,
+  serverPuzzleContentOwned,
+  serverPuzzleContentPackProgress,
+} from './puzzle-server-queries';
 
 export type AppSubServerDeps = {
   readonly rooms: RoomServicePort;
@@ -46,9 +60,38 @@ export const APP_ACCOUNT_PRIVACY: readonly AccountPrivacyContribution[] = [
   OBSERVATORY_PRIVACY,
 ];
 
+function withServerQueryOptimizations(queries: QueryRegistry): QueryRegistry {
+  const next: Record<string, QueryContract> = { ...queries };
+  if ('puzzleContentOwned' in next) {
+    next['puzzleContentOwned'] = serverPuzzleContentOwned;
+  }
+  if ('puzzleContentAttemptsOwned' in next) {
+    next['puzzleContentAttemptsOwned'] = serverPuzzleContentAttemptsOwned;
+  }
+  if ('puzzleContentPackProgress' in next) {
+    next['puzzleContentPackProgress'] = serverPuzzleContentPackProgress;
+  }
+  if ('spaceByLink' in next) {
+    next['spaceByLink'] = serverSpaceByLink;
+  }
+  if ('chessMultiplayerSpace' in next) {
+    const spaceQuery: typeof multiplayerSpaceQuery = {
+      ...multiplayerSpaceQuery,
+      prefetch: (db, requests) =>
+        prefetchSpaceMemberships(
+          db,
+          requests.map((entry) => entry.spaceId)
+        ),
+    };
+    next['chessMultiplayerSpace'] = spaceQuery;
+  }
+  return next;
+}
+
 export function productServerApp<T extends ComposedSubs>(boot: T): T {
   return {
     ...boot,
+    queries: withServerQueryOptimizations(boot.queries),
     accountPrivacy: APP_ACCOUNT_PRIVACY,
     authorizeMutation: accountPrivacyGuard(APP_ACCOUNT_PRIVACY),
   };

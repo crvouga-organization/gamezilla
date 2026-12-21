@@ -39,6 +39,7 @@ function noRooms(): never {
 }
 const rooms: Parameters<typeof AUTH_PRIVACY.snapshot>[1] = {
   read: noRooms,
+  hasAuthority: noRooms,
   setAvailability: noRooms,
   send: noRooms,
   disconnect: noRooms,

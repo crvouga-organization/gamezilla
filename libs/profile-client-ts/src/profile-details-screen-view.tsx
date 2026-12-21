@@ -141,6 +141,7 @@ function LocationGroup(props: {
 }
 
 function NearbyActions(props: {
+  readonly supported: boolean;
   readonly sharing: boolean;
   readonly capture: Operation;
   readonly onStop: () => void;
@@ -148,12 +149,14 @@ function NearbyActions(props: {
   const { t } = useLingui();
   return (
     <Section purpose="identity">
-      <Action
-        purpose="alternative"
-        operation={props.capture}
-        task="move"
-        dataSet={{ testid: 'profile-use-geolocation' }}
-      />
+      <Show when={props.supported}>
+        <Action
+          purpose="alternative"
+          operation={props.capture}
+          task="move"
+          dataSet={{ testid: 'profile-use-geolocation' }}
+        />
+      </Show>
       <Show when={props.sharing}>
         <Action
           purpose="support"
@@ -208,6 +211,7 @@ function NearbyGroup(props: {
             }
           >
             <NearbyActions
+              supported={props.supported}
               sharing={props.sharing}
               capture={props.capture}
               onStop={props.onStop}

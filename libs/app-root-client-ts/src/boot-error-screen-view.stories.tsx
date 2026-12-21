@@ -148,3 +148,43 @@ export const FailedResetAndReload: Story = {
     await expect(args.onReset).toHaveBeenCalledOnce();
   },
 };
+
+/** Cancelling the last resort preserves local progress and leaves reload available. */
+export const CancelReset: Story = {
+  play: async ({ args, canvasElement }) => {
+    await askToReset(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    const cancel = await page.findByRole('button', { name: 'Cancel' });
+    await userEvent.click(cancel);
+    await waitFor(() =>
+      expect(
+        page.queryByRole('button', { name: 'Reset and reload' })
+      ).toBeNull()
+    );
+    await expect(args.onReset).not.toHaveBeenCalled();
+    await expect(
+      page.getByRole('button', { name: 'Reload app' })
+    ).toBeEnabled();
+  },
+};
+
+/** A storage error offers a retry within the original confirmation. */
+export const ResetRefused: Story = {
+  args: {
+    onReset: fn(async () => {
+      throw new Error('Local storage is still busy');
+    }),
+  },
+  play: async ({ args, canvasElement }) => {
+    await askToReset(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    const reset = await page.findByRole('button', { name: 'Reset and reload' });
+    await userEvent.click(reset);
+    const failure = await page.findByText(
+      'Couldn’t reset the data on this device'
+    );
+    await expect(failure).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeEnabled();
+    await expect(args.onReset).toHaveBeenCalledOnce();
+  },
+};

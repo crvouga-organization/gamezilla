@@ -19,7 +19,11 @@ import {
   materializedFiles,
 } from '@pkgs/vite-workspace-resolver-server-ts/artifact-protection';
 import { assertDistBuiltFor, sealReleaseDist } from './dist-commit';
-import { packageMobileUpdate } from './mobile-update';
+import {
+  installMobileUpdate,
+  packageMobileUpdate,
+  prepareMobileUpdate,
+} from './mobile-update';
 import { assertPublicPages } from './public-pages';
 import { writeDistHeaders } from './release-headers';
 
@@ -74,6 +78,22 @@ test('a mobile update identifies the native release and checksums the exact arch
       checksum,
     });
     expect(await zip.exists()).toBe(true);
+    const prepared = await prepareMobileUpdate(mobile, COMMIT);
+    const stagedWeb = dist(COMMIT);
+    try {
+      const installed = installMobileUpdate(prepared, stagedWeb);
+      expect(installed.archive.sha256).toBe(checksum);
+      expect(readFileSync(join(stagedWeb, installed.archive.path))).toEqual(
+        readFileSync(join(web, 'assets', 'mobile-' + checksum + '.zip'))
+      );
+      expect(
+        readFileSync(join(stagedWeb, installed.descriptor.path), 'utf8')
+      ).toBe(
+        readFileSync(join(web, 'mobile-update', version + '.json'), 'utf8')
+      );
+    } finally {
+      removeTree(stagedWeb);
+    }
     const entries = await new Bun.Archive(await zip.bytes()).files();
     const payload = ['assets/root.js', 'index.html', 'sw.js'];
     expect([...entries.keys()].sort()).toEqual(

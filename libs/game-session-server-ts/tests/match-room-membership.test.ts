@@ -91,6 +91,7 @@ function recordingDisconnectRooms(calls: DisconnectCall[]): RoomServicePort {
       calls.push({ topic, identity });
     },
     sendAndDisconnect: async () => ({ ok: true, state: {} }),
+    hasAuthority: async () => false,
     setAvailability: async () => undefined,
     eraseIdentity: async () => undefined,
   };

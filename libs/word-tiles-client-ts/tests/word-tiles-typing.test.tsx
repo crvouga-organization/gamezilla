@@ -144,6 +144,10 @@ test('board accepts direct keyboard typing with directional cursor, backspace, a
   fireEvent.keyDown(g8, { key: ' ' });
   expect(g8.getAttribute('data-cursor')).toBe('across');
 
+  fireEvent.keyDown(g8, { key: ' ', repeat: true });
+  expect(g8.getAttribute('data-cursor')).toBe('across');
+  fireEvent.keyDown(g8, { key: 'c', isComposing: true });
+  expect(g8.getAttribute('data-state')).toBe('empty');
   fireEvent.keyDown(g8, { key: 'c' });
   fireEvent.keyDown(view.getByTestId('wt-cell-h8'), { key: 'a' });
   fireEvent.keyDown(view.getByTestId('wt-cell-i8'), { key: 't' });
@@ -161,5 +165,9 @@ test('board accepts direct keyboard typing with directional cursor, backspace, a
 
   fireEvent.keyDown(view.getByTestId('wt-cell-i8'), { key: 't' });
   fireEvent.keyDown(view.getByTestId('wt-cell-j8'), { key: 'Enter' });
+  fireEvent.keyDown(view.getByTestId('wt-cell-j8'), {
+    key: 'Enter',
+    repeat: true,
+  });
   expect(submitted).toEqual(['play:g8=11.h8=0.i8=82']);
 });

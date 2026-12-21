@@ -140,13 +140,15 @@ function SearchFailed(props: {
   readonly onRetry?: (() => void) | undefined;
 }): JSX.Element {
   return (
-    <Failure
-      read="absent"
-      scope="page"
-      title={<Trans>Search could not be completed</Trans>}
-      retry={() => props.onRetry?.()}
-      dataSet={{ testid: 'search-failed' }}
-    />
+    <Records purpose="search">
+      <Failure
+        read="absent"
+        scope="section"
+        title={<Trans>Search could not be completed</Trans>}
+        retry={() => props.onRetry?.()}
+        dataSet={{ testid: 'search-failed' }}
+      />
+    </Records>
   );
 }
 
@@ -163,6 +165,21 @@ function SearchResultsBody(
         >
           <Trans>Showing saved results. Connect to search everyone.</Trans>
         </Alert>
+      </Show>
+      <Show
+        when={
+          props.search.failed &&
+          !props.search.needsConnection &&
+          !props.search.rateLimited &&
+          !props.searching
+        }
+      >
+        <Failure
+          read="outdated"
+          scope="section"
+          retry={() => props.onRetry?.()}
+          dataSet={{ testid: 'search-stale' }}
+        />
       </Show>
       <Show when={props.searching}>
         <Loading
@@ -241,6 +258,7 @@ function SearchPhaseContent(props: SearchResultsProps): JSX.Element {
           query={props.query}
           search={props.search}
           renderUserRow={props.renderUserRow}
+          onRetry={phaseState().onRetry}
         />
       </Match>
     </Switch>

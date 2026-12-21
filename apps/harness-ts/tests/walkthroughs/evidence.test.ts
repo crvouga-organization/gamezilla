@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { Director } from '@libs/walkthrough-harness-ts/director';
 import { flagship } from '@pkgs/experience-harness-ts/catalog';
 import {
   type Feedback,
@@ -73,6 +74,28 @@ const note: Feedback = {
   status: 'changes requested',
   date: m.started,
 };
+test('simultaneous actor failures retain separate checks and diagnostics', async () => {
+  const run = manifest.parse({ ...m, timeline: [] });
+  const director = new Director(
+    run,
+    '',
+    { web: '', api: '', billing: '', idp: { google: '', apple: '' } },
+    { pace: 0, saveResult: () => undefined }
+  );
+  await expect(
+    director.step(['join', 'Spaces', 'AB'], 'Join', 'Both enter', () =>
+      director.together('AB', (p) => p.see('space-leave'))
+    )
+  ).rejects.toThrow('Unknown actor A');
+  expect(run.diagnostics.map((d) => [d.actor, d.step])).toEqual([
+    ['A', 'join'],
+    ['B', 'join'],
+  ]);
+  expect(director.current.checks.map((c) => [c.actor, c.passed])).toEqual([
+    ['A', false],
+    ['B', false],
+  ]);
+});
 test('review observations address one execution, step, actor and capture', () => {
   expect(noteTarget(lib, note).note).toEqual(note);
   for (const delta of [

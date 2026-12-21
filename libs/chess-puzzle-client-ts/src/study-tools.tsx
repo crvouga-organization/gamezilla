@@ -10,7 +10,7 @@ import type { ChessLine } from '@pkgs/chess-rules-shared-ts/notation';
 import type { Variant } from '@pkgs/chess-rules-shared-ts/variant';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
+import { Field } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 
@@ -88,6 +88,7 @@ export function StudyTools(props: Tools) {
       <Action
         scope="item"
         purpose="alternative"
+        expanded={engine()}
         label={engine() ? t`Hide engine` : t`Show engine`}
         run={() => toggleEngine((v) => !v)}
       />
@@ -142,12 +143,13 @@ function FischerRandom(props: Tools) {
     <Section purpose="actions">
       <Action
         purpose="alternative"
+        expanded={show()}
         label={show() ? t`Hide Chess960 setup` : t`Set up Chess960`}
         run={() => toggle((v) => !v)}
       />
       <Show when={show()}>
-        <ResponseField
-          meaning="description"
+        <Field
+          meaning="digits"
           label={t`Chess960 position`}
           help={t`Choose 0–959. Position 518 has the standard layout.`}
           value={seed()}

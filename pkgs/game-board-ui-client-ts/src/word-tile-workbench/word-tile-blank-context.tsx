@@ -6,7 +6,7 @@ import type {
   WordTileBoardCell,
   WordTileSquare,
 } from '../word-tile-board/index';
-import styles from './word-tile-workbench.module.css';
+import styles from './word-tile-blank-context.module.css';
 
 /** Read-only neighboring squares keep a blank's location visible during assignment. */
 export function WordTileBlankContext(props: {

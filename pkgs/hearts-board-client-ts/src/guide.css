@@ -10,7 +10,11 @@
   cursor: pointer;
   font-weight: var(--ui-font-weight-semibold);
 }
-[data-hearts-guide] div {
+[data-hearts-guide] [role="region"]:focus-visible {
+  outline: var(--ui-ring-focus) solid var(--ui-color-focus-ring);
+  outline-offset: var(--ui-space-1);
+}
+[data-hearts-guide] [role="region"] {
   max-height: 7rem;
   overflow: auto;
 }

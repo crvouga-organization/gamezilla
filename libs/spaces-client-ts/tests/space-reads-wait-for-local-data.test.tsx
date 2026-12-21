@@ -14,6 +14,7 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
+import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
@@ -31,9 +32,80 @@ const FRIEND = 'friend-1';
 
 type Row = Record<string, unknown>;
 
-function localDatabase(rows: readonly Row[]) {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function hasResultValidator(def: unknown): def is {
+  readonly storage: 'result';
+  readonly result: {
+    readonly '~standard': { readonly validate: (value: unknown) => unknown };
+  };
+} {
+  if (!isRecord(def) || def['storage'] !== 'result') return false;
+  const result = def['result'];
+  if (!isRecord(result)) return false;
+  const standard = result['~standard'];
+  return isRecord(standard) && typeof standard['validate'] === 'function';
+}
+
+function isResultValue<V>(def: unknown, value: unknown): value is V {
+  if (!hasResultValidator(def)) return false;
+  const parsed = def.result['~standard'].validate(value);
+  return (
+    isRecord(parsed) &&
+    !(parsed instanceof Promise) &&
+    parsed['issues'] === undefined
+  );
+}
+
+function resultWatch<V>(
+  def: unknown,
+  hydrated: () => boolean,
+  onlineSpaceIds: readonly string[],
+  listeners: Set<() => void>
+) {
+  return {
+    getSnapshot: () => {
+      if (!hydrated()) return { availability: 'reading' as const };
+      const value: unknown = { spaceIds: [...onlineSpaceIds] };
+      if (!isResultValue<V>(def, value))
+        return { availability: 'denied' as const };
+      return {
+        availability: 'available' as const,
+        value,
+        freshness: {
+          validatedAtMs: 1,
+          ageMs: 0,
+          sourceAsOfMs: null,
+          status: 'fresh' as const,
+        },
+        sync: { kind: 'synced' as const },
+        pendingWrites: 0,
+      };
+    },
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+function onlineHostsQuery(
+  hydrated: () => boolean,
+  onlineSpaceIds: readonly string[],
+  listeners: Set<() => void>
+): SyncEngine['openQuery'] {
+  return (def) => resultWatch(def, hydrated, onlineSpaceIds, listeners);
+}
+
+function localDatabase(
+  rows: readonly Row[],
+  onlineSpaceIds: readonly string[] = [SPACE]
+) {
   let hydrated = false;
   const listeners = new Set<() => void>();
+  const queryListeners = new Set<() => void>();
   const engine = syncEngineDouble({
     watch: watchRows(() => ({
       rows: () => (hydrated ? rows : []),
@@ -43,6 +115,7 @@ function localDatabase(rows: readonly Row[]) {
         return () => listeners.delete(listener);
       },
     })),
+    openQuery: onlineHostsQuery(() => hydrated, onlineSpaceIds, queryListeners),
     status: {
       getSnapshot: () => ({
         ...INITIAL_SYNC_STATUS,
@@ -57,13 +130,18 @@ function localDatabase(rows: readonly Row[]) {
     answer: (): void => {
       hydrated = true;
       for (const listener of listeners) listener();
+      for (const listener of queryListeners) listener();
       flush();
     },
   };
 }
 
-function mount(rows: readonly Row[], probe: () => JSX.Element) {
-  const db = localDatabase(rows);
+function mount(
+  rows: readonly Row[],
+  probe: () => JSX.Element,
+  onlineSpaceIds: readonly string[] = [SPACE]
+) {
+  const db = localDatabase(rows, onlineSpaceIds);
   renderWithI18n(() => (
     <SyncEngineProvider value={db.engine}>
       <ModerationProvider rules={shippedModerationRules()}>
@@ -229,5 +307,63 @@ describe('a friend row trailing control', () => {
     expect(screen.queryByTestId('chevron')).toBeNull();
     db.answer();
     expect(screen.queryByTestId('chevron')).not.toBeNull();
+  });
+
+  test('does not advertise a friend space when its host is offline', () => {
+    const time = createHarnessClock();
+    const db = mount(
+      [{ id: SPACE, host_account_id: FRIEND, host_member_id: null }],
+      () => (
+        <ClockProvider clock={time.clock} timers={time.timers}>
+          <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+            <FriendLiveSpaceJoin
+              hostAccountId={FRIEND}
+              fallback={<Observation testId="chevron" />}
+            />
+          </TaskContext>
+        </ClockProvider>
+      ),
+      []
+    );
+    db.answer();
+    expect(screen.queryByTestId('chevron')).not.toBeNull();
+    expect(screen.queryByText('Join')).toBeNull();
+  });
+});
+
+describe('host offline filtering on friend space reads', () => {
+  test('picks an older online space when the newest space has an offline host', () => {
+    const db = mount(
+      [
+        { id: 'space-offline', host_account_id: FRIEND, host_member_id: null },
+        { id: 'space-online', host_account_id: FRIEND, host_member_id: null },
+      ],
+      FriendLiveSpaceProbe,
+      ['space-online']
+    );
+    db.answer();
+    expect(text('loading')).toBe('false');
+    expect(text('value')).toBe(
+      JSON.stringify({ spaceId: 'space-online', hosting: true })
+    );
+  });
+
+  test('hides live spaces by person when their host is offline', () => {
+    const db = mount(
+      [
+        {
+          id: SPACE,
+          host_account_id: HOST,
+          host_member_id: null,
+          space_id: SPACE,
+          user_id: FRIEND,
+        },
+      ],
+      LiveSpacesProbe,
+      []
+    );
+    db.answer();
+    expect(text('loading')).toBe('false');
+    expect(text('value')).toBe('[]');
   });
 });

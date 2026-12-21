@@ -67,7 +67,7 @@ export function percentile(sortedAsc: readonly number[], p: number): number {
   return sortedAsc[idx] ?? 0;
 }
 
-export function sumScreenTimings(
+function sumScreenTimings(
   results: readonly { readonly timings: ScreenTimings }[],
   onnxComputeMs: number
 ): ScreenTimings & { readonly onnxComputeMs: number } {

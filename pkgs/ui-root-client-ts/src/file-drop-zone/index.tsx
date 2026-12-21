@@ -43,12 +43,13 @@ function DropOverlay(props: {
 }): JSX.Element {
   return (
     <div
-      class="box absolute inset-0 z-1 flex items-center justify-center p-4 rounded-control bg-surface-overlay shadow-float pointer-events-none"
+      class="box absolute inset-0 z-1 items-center justify-center p-2 pointer-events-none"
+      role="status"
       data-slot="drop-overlay"
     >
       <span
         class={[
-          'text textLabel text-center',
+          'text textLabel text-center rounded-control bg-surface-overlay shadow-float px-4 py-2',
           props.reject ? 'text-destructive' : 'text-text',
         ]}
       >

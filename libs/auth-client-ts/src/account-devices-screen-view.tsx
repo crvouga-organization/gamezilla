@@ -87,9 +87,7 @@ function AccountDevicesList(props: {
   return (
     <Section purpose="directory">
       <AccountSyncErrorNotice failed={props.account.syncFailed}>
-        <Trans>
-          Couldn't reach the server yet, so only this device is listed.
-        </Trans>
+        <Trans>Couldn't reach the server. Some devices may be missing.</Trans>
       </AccountSyncErrorNotice>
       <Collection
         scope="topic"
@@ -137,7 +135,10 @@ const DEVICES_TRAIL = () => [
 ];
 
 function DevicesPlaceholder(props: {
-  readonly account: Pick<AccountDevicesScreenViewProps, 'status' | 'onSignIn'>;
+  readonly account: Pick<
+    AccountDevicesScreenViewProps,
+    'status' | 'onSignIn' | 'syncFailed'
+  >;
 }): JSX.Element {
   return (
     <Show
@@ -148,11 +149,21 @@ function DevicesPlaceholder(props: {
         scope="page"
         read={{ pending: props.account.status === 'loading' }}
         subject="device"
-        title={<Trans>No devices to show yet</Trans>}
+        title={
+          props.account.syncFailed ? (
+            <Trans>Couldn't reach the server</Trans>
+          ) : (
+            <Trans>No devices to show yet</Trans>
+          )
+        }
         body={
-          <Trans>
-            This list fills in once this device has finished syncing.
-          </Trans>
+          props.account.syncFailed ? (
+            <Trans>Check your connection to see your signed-in devices.</Trans>
+          ) : (
+            <Trans>
+              This list fills in once this device has finished syncing.
+            </Trans>
+          )
         }
       />
     </Show>

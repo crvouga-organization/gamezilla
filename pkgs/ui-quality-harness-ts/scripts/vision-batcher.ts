@@ -1,6 +1,7 @@
 // @io-wall-ok timers
+
+import { averageAndNormalizeEmbeddings } from '@pkgs/experience-coverage-harness-ts/scoring';
 import * as ort from 'onnxruntime-node';
-import { averageAndNormalizeEmbeddings } from '../src/scoring';
 import { CLIP_DIMS } from '../src/transformer-ops';
 
 const CROP_FLOATS = 3 * CLIP_DIMS.imageSize * CLIP_DIMS.imageSize;

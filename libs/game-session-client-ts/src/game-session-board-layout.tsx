@@ -11,6 +11,7 @@ import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-sess
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { FrameMovesCard } from './game-frame-moves-view';
+import { moverName } from './game-frame-play-line';
 import { FrameStage } from './game-frame-stage';
 import { FrameStatusView } from './game-frame-status-view';
 
@@ -47,16 +48,10 @@ function allMovesOf(props: FramePlayProps): (() => void) | undefined {
 function ReadOnlyTurn(props: {
   readonly session: Pick<FramePlaceProps, 'table'>;
 }): JSX.Element {
-  const deciding = () =>
-    [props.session.table.near, ...props.session.table.others].filter(
-      (seat) => seat?.deciding
-    );
-  const name = () =>
-    deciding().length === 1 ? deciding()[0]?.plainName : null;
   return (
-    <Show when={name()}>
+    <Show when={moverName(props.session.table)}>
       {(player) => (
-        <Narrative purpose="guidance">
+        <Narrative purpose="guidance" update="event">
           <Trans>{player()} to move.</Trans>
         </Narrative>
       )}
@@ -85,7 +80,6 @@ type SessionPlay = {
   readonly session: FramePlayProps;
   readonly facts: JSX.Element;
   readonly statusLine: JSX.Element;
-  readonly turnExplained?: boolean | undefined;
   readonly actions: JSX.Element;
 };
 export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
@@ -115,7 +109,6 @@ export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
             {props.statusLine}
           </Show>
         }
-        turnExplained={active() && props.turnExplained === true}
         companion={
           <Show
             when={

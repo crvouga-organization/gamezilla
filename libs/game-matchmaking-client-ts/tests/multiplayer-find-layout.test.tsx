@@ -169,7 +169,7 @@ test('a first visit says quietly there is no game here yet, above the search it 
 });
 
 test('a bigger game says how many players it finds, and names its command so', () => {
-  mountScreen({
+  const view = mountScreen({
     stage: 'idle',
     props: { find: { players: 4, timed: false, timeControl: '5+0' } },
   });
@@ -181,6 +181,14 @@ test('a bigger game says how many players it finds, and names its command so', (
   expect(screen.getByTestId('multiplayer-find').textContent).toContain(
     'Find players'
   );
+  expect(screen.getByTestId('multiplayer-find-space')).toHaveTextContent(
+    'Other players'
+  );
+  view.set({ online: false });
+  expect(screen.getByTestId('multiplayer-offline')).toHaveTextContent(
+    'Connect to find players.'
+  );
+  expect(screen.getByTestId('multiplayer-find')).toBeDisabled();
 });
 
 // regression: chess-shows-another-games-search

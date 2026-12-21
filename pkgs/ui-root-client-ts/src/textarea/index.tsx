@@ -118,7 +118,9 @@ export function Textarea(props: TextareaProps): JSX.Element {
         required={props.required === true || field?.required === true}
         data-testid={props.testId}
         aria-label={props['aria-label']}
-        aria-describedby={describedBy()}
+        render={(part) => (
+          <textarea {...part} aria-describedby={describedBy()} />
+        )}
         aria-invalid={invalid() ? 'true' : undefined}
         onValueChange={(value) => props.onValueChange(value)}
       />

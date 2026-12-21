@@ -198,6 +198,39 @@ for (const [status, position] of [
   });
 }
 
+test('study tools announce disclosure state and accept only Chess960 numbers from 0 through 959', async () => {
+  const { view, details, click, button } = await workspace();
+  try {
+    await details();
+    for (const [open, close] of [
+      ['Share or import FEN', 'Hide FEN'],
+      ['Import or export PGN', 'Hide PGN'],
+      ['Show engine', 'Hide engine'],
+      ['Set up Chess960', 'Hide Chess960 setup'],
+    ] as const) {
+      expect(button(open)).toHaveAttribute('aria-expanded', 'false');
+      click(open);
+      expect(button(close)).toHaveAttribute('aria-expanded', 'true');
+      click(close);
+      expect(button(open)).toHaveAttribute('aria-expanded', 'false');
+    }
+    click('Set up Chess960');
+    const field = view.getByRole('textbox', { name: 'Chess960 position' });
+    expect(field).toHaveAttribute('inputmode', 'numeric');
+    const enter = (value: string) =>
+      fireEvent.input(field, { target: { value } });
+    enter('0');
+    expect(button('Start Chess960')).toBeEnabled();
+    enter('960');
+    expect(button('Start Chess960')).toBeDisabled();
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    enter('959');
+    expect(button('Start Chess960')).toBeEnabled();
+  } finally {
+    view.unmount();
+  }
+});
+
 test('a Chess960 game carries castling rights and the variant through analysis and PGN import', async () => {
   const { view, details, click, advance, field, writes } = await workspace();
   try {

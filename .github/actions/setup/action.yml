@@ -156,7 +156,7 @@ runs:
       run: bun install --frozen-lockfile --ignore-scripts
 
     - name: Mark the start of PR generation
-      if: github.event_name == 'pull_request' && inputs.workspace == 'true' && startsWith(env.VERIFY_PR_SHARD, '1/')
+      if: inputs.workspace == 'true' && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && startsWith(env.VERIFY_PR_SHARD, '1/')))
       shell: bash
       run: touch "$RUNNER_TEMP/generation-start"
 
@@ -176,7 +176,7 @@ runs:
 
     - name: Detect new PR generation artifacts
       id: pr-generation
-      if: github.event_name == 'pull_request' && inputs.workspace == 'true' && startsWith(env.VERIFY_PR_SHARD, '1/')
+      if: inputs.workspace == 'true' && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && startsWith(env.VERIFY_PR_SHARD, '1/')))
       shell: bash
       run: |
         if [[ -n "$(find .cache/setup-generation -name '*.tar.zst' -newer "$RUNNER_TEMP/generation-start" -print -quit)" ]]; then
@@ -184,7 +184,7 @@ runs:
         fi
 
     - name: Save generation artifacts
-      if: inputs.workspace == 'true' && (github.ref == 'refs/heads/main' || steps.pr-generation.outputs.changed == 'true') && steps.generation.outputs.cache-hit != 'true'
+      if: inputs.workspace == 'true' && (steps.pr-generation.outputs.changed == 'true' || (github.ref == 'refs/heads/main' && steps.generation.outputs.cache-matched-key == '')) && steps.generation.outputs.cache-hit != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .cache/setup-generation

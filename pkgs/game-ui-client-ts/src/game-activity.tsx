@@ -398,7 +398,6 @@ type Round =
       phase: string;
       canFlip: boolean;
       companion: JSX.Element;
-      turnExplained: boolean;
       review: (() => void) | undefined;
     }
   | {
@@ -498,7 +497,7 @@ export function PlaySession(props: Session): JSX.Element {
       activity={sessionActivity(props.task)}
       dataSet={sessionMark(props)}
       status={props.status}
-      statusSpokenOnly={'turnExplained' in props && props.turnExplained}
+      statusSpokenOnly={props.task === 'review' && props.turnExplained}
       notices={props.notices}
       history={historyContent(props, t`Go to move`)}
       allMoves={moveAccess(props)}

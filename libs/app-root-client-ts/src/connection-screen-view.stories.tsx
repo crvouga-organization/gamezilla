@@ -24,7 +24,19 @@ type Story = StoryObj<typeof meta>;
 export const Connected: Story = {};
 
 /** Reachability is being probed; the dot is pending. */
-export const Checking: Story = { args: { cause: 'checking' } };
+export const Checking: Story = {
+  args: { cause: 'checking' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = canvas.getByText('Checking…', {
+      selector: '[role="status"]',
+    });
+    await expect(status).toHaveAttribute('aria-live', 'polite');
+    const check = canvas.getByTestId('connection-check-again');
+    await expect(check).toHaveAttribute('aria-busy', 'true');
+    await expect(check).toBeDisabled();
+  },
+};
 
 /** The person chose Work offline: the way back, "Work online", replaces "Check again". */
 export const WorkingOffline: Story = { args: { cause: 'workingOffline' } };
@@ -67,5 +79,31 @@ export const OpenSync: Story = {
     const sync = await within(canvasElement).findByText('Sync');
     await userEvent.click(sync);
     await expect(args.onNavigate).toHaveBeenCalledWith('/more/sync');
+  },
+};
+
+/** A host without an online action cannot probe while working offline. */
+export const OfflineWithoutWorkOnline: Story = {
+  args: {
+    cause: 'workingOffline',
+    lastSyncedAtMs: null,
+  },
+  render: (args) => (
+    <ConnectionScreenView
+      cause={args.cause}
+      lastSyncedAtMs={args.lastSyncedAtMs}
+      perfEnabled={args.perfEnabled}
+      onNavigate={args.onNavigate}
+      onCheckAgain={args.onCheckAgain}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('button', { name: 'Check again' })
+    ).toBeDisabled();
+    await expect(
+      canvas.queryByRole('button', { name: 'Work online' })
+    ).toBeNull();
   },
 };

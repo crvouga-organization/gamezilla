@@ -71,6 +71,15 @@ export const Empty: Story = {
 /** Two ships placed; the next unplaced ship is chosen and the count says how far along. */
 export const Partial: Story = {
   args: { setup: 'fleet:carrier@a1h;battleship@a3v' },
+  play: async ({ canvasElement }) => {
+    const cell = within(canvasElement).getByTestId(
+      'game-session-setup-cell-a1'
+    );
+    const bounds = cell.getBoundingClientRect();
+    await expect(Math.min(bounds.width, bounds.height)).toBeGreaterThanOrEqual(
+      24
+    );
+  },
 };
 
 /** All five ships placed: the fleet is ready to be locked in. */

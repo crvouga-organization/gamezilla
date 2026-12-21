@@ -144,37 +144,34 @@ function CancellationFeedbackMessages(props: {
   readonly online: boolean;
 }): JSX.Element {
   return (
-    <>
-      <Show
-        when={
-          props.saved !== null && !props.dirty && props.delivery !== 'rejected'
-        }
-      >
-        <Narrative
-          purpose="body"
-          update="event"
-          testId="billing-feedback-saved"
+    <Show
+      when={
+        props.saved !== null && !props.dirty && props.delivery !== 'rejected'
+      }
+    >
+      <Narrative purpose="body" update="event" testId="billing-feedback-saved">
+        <Show
+          when={props.delivery === 'pending'}
+          fallback={
+            <Trans>Feedback saved. Thank you for helping us improve.</Trans>
+          }
         >
           <Show
-            when={props.delivery === 'pending'}
+            when={props.online}
             fallback={
-              <Trans>Feedback saved. Thank you for helping us improve.</Trans>
+              <Trans>
+                Feedback saved on this device. It will be shared when the
+                connection returns.
+              </Trans>
             }
           >
             <Trans>
               Feedback saved on this device. Waiting to share it with the team.
             </Trans>
           </Show>
-        </Narrative>
-      </Show>
-      <Show when={!props.online}>
-        <Narrative purpose="body" update="event">
-          <Trans>
-            Your saved feedback will be shared when the connection returns.
-          </Trans>
-        </Narrative>
-      </Show>
-    </>
+        </Show>
+      </Narrative>
+    </Show>
   );
 }
 

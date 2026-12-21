@@ -40,6 +40,7 @@ export type PerfReport = {
   readonly dist: string;
   readonly runs: number;
   readonly steps: readonly AggregatedStep[];
+  readonly retention: readonly { bytes: number; nodes: number }[];
 };
 
 function round1(n: number): number {
@@ -269,8 +270,26 @@ export function budgetFor(category: StepCategory, cpuRate: number): PerfBudget {
   return cpuRate >= 3 ? BUDGETS_4X[category] : BUDGETS_1X[category];
 }
 
-export function evaluatePerfBudgets(report: PerfReport): readonly string[] {
+function retentionFailures({ retention, runs }: PerfReport): string[] {
+  if (!retention || retention.length !== runs || runs < 1)
+    return ['Missing menu retention samples'];
   const failures: string[] = [];
+  for (const [index, { nodes, bytes }] of retention.entries()) {
+    const label = '20 menu round trips, run ' + String(index + 1);
+    if (!Number.isSafeInteger(nodes) || nodes > 512)
+      failures.push(
+        label + ' retained nodes: ' + String(nodes) + ' (limit 512)'
+      );
+    if (!Number.isSafeInteger(bytes) || bytes > 6 * 1024 * 1024)
+      failures.push(
+        label + ' retained heap bytes: ' + String(bytes) + ' (limit 6 MiB)'
+      );
+  }
+  return failures;
+}
+
+export function evaluatePerfBudgets(report: PerfReport): readonly string[] {
+  const failures = retentionFailures(report);
   for (const step of report.steps) {
     const budget = budgetFor(step.category, report.cpuRate);
     if (step.inpMedianMs > budget.inpMaxMs) {

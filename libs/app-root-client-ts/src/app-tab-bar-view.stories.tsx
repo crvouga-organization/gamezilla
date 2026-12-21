@@ -201,3 +201,23 @@ export const MultipleLiveSpaces: Story = {
     />
   ),
 };
+
+/** Tab and Enter activate a long destination without requiring a pointer. */
+export const KeyboardNavigation: Story = {
+  args: { tabs: STORY_LONG_APP_TABS },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const home = canvas.getByRole('button', {
+      name: 'Spaces and everything else',
+    });
+    const search = canvas.getByRole('button', {
+      name: 'Search and everything else',
+    });
+    home.focus();
+    await userEvent.tab();
+    await expect(search).toHaveFocus();
+    await expect(search).toHaveAttribute('title', 'Search and everything else');
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onSelect).toHaveBeenCalledWith(STORY_LONG_APP_TABS[1]);
+  },
+};

@@ -3,6 +3,7 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Switch as SdkSwitch, SwitchThumb } from '@ui-sdk/solid/switch';
 import { Show } from 'solid-js';
+import { useFormField } from '../form-field/index';
 import { useUiCue } from '../theme-context/index';
 
 export type SwitchProps = {
@@ -14,6 +15,9 @@ export type SwitchProps = {
   label?: JSX.Element | undefined;
   /** Prevent changing an unavailable setting while keeping it visible. */
   disabled?: boolean | undefined;
+  /** Link an external label and any supporting copy to the switch. */
+  id?: string | undefined;
+  'aria-describedby'?: string | undefined;
   /** Accessible name when no visible label is supplied. */
   'aria-label'?: string | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
@@ -40,6 +44,7 @@ export type SwitchProps = {
  */
 export function Switch(props: SwitchProps): JSX.Element {
   const cue = useUiCue();
+  const field = useFormField();
   return (
     <div class="box flex-row items-center shrink-0">
       <SdkSwitch
@@ -54,7 +59,9 @@ export function Switch(props: SwitchProps): JSX.Element {
         ]}
         {...dataAttrs({ component: 'Switch', ...props.dataSet })}
         checked={props.value}
+        id={props.id ?? (field?.group ? undefined : field?.id)}
         aria-label={props['aria-label']}
+        aria-describedby={props['aria-describedby']}
         disabled={props.disabled === true}
         onCheckedChange={(checked) => {
           cue(checked ? 'toggle-on' : 'toggle-off');

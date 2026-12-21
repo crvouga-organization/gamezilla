@@ -117,8 +117,8 @@ function WholeMessageToggle(props: {
       <SdkButton
         class={
           props.open
-            ? 'clickable absolute inset-0 rounded-b-card'
-            : 'clickable absolute -inset-x-3 top-0 bottom-0 rounded-b-card'
+            ? 'clickable absolute inset-0 min-h-6 rounded-b-card'
+            : 'clickable absolute -inset-x-3 top-0 bottom-0 min-h-6 rounded-b-card'
         }
         type="button"
         onClick={() => {

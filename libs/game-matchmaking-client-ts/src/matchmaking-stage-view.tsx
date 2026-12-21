@@ -10,7 +10,10 @@ import {
   TurnActions,
 } from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import {
+  Action,
+  useOperation,
+} from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
@@ -44,12 +47,7 @@ type PlayProps = MultiplayerPlaceFrame & {
   readonly onMoves: () => void;
   /** The moves sheet is open over the board, with its own list. */
   readonly movesOpen?: boolean | undefined;
-  /**
-   * No connection: offering a draw and resigning stay in their places, held
-   * back, as the game-session stage holds them, under the line that says why.
-   */
-  readonly offline?: boolean | undefined;
-  readonly over?: boolean | undefined;
+  readonly canCommand: boolean;
 };
 
 export function multiplayerHasCommands(
@@ -84,18 +82,15 @@ export function MultiplayerCommandsControl(props: {
   );
 }
 
-const heldBack = (match: Pick<PlayProps, 'offline' | 'over'>): boolean =>
-  match.offline === true || match.over === true;
-
 function DrawAcceptAction(props: {
-  readonly match: Pick<PlayProps, 'game' | 'commands' | 'offline' | 'over'>;
+  readonly match: Pick<PlayProps, 'game' | 'commands' | 'canCommand'>;
 }): JSX.Element {
   return (
     <Show when={props.match.game.draw === 'answer'}>
       <GameCommand
         intent="accept-draw"
         run={props.match.commands.acceptDraw}
-        disabled={heldBack(props.match)}
+        disabled={!props.match.canCommand}
         label={
           <Trans>
             Accept
@@ -109,14 +104,14 @@ function DrawAcceptAction(props: {
 }
 
 function DrawDeclineAction(props: {
-  readonly match: Pick<PlayProps, 'game' | 'commands' | 'offline' | 'over'>;
+  readonly match: Pick<PlayProps, 'game' | 'commands' | 'canCommand'>;
 }): JSX.Element {
   return (
     <Show when={props.match.game.draw === 'answer'}>
       <GameCommand
         intent="decline-draw"
         run={props.match.commands.declineDraw}
-        disabled={heldBack(props.match)}
+        disabled={!props.match.canCommand}
         label={
           <Trans>
             Decline
@@ -165,13 +160,28 @@ function OfferDrawAction(props: {
   readonly match: PlayProps;
   readonly more: boolean;
 }): JSX.Element {
+  const offer = useOperation({
+    operation: () => props.match.commands.offerDraw(),
+    get disabled() {
+      return !props.match.canCommand;
+    },
+    labels: {
+      get idle() {
+        return t`Offer a multiplayer draw`;
+      },
+      get loading() {
+        return t`Working…`;
+      },
+      get error() {
+        return t`Couldn't offer a draw.`;
+      },
+    },
+  });
   return (
     <Show when={props.match.game.draw === 'offer'}>
-      <GameCommand
-        intent="offer-draw"
-        run={props.match.commands.offerDraw}
-        label={<Trans>Offer a multiplayer draw</Trans>}
-        disabled={heldBack(props.match)}
+      <Action
+        purpose="alternative"
+        operation={offer}
         dataSet={{
           testid: props.more
             ? 'multiplayer-offer-draw-now'
@@ -190,9 +200,7 @@ function QuickCommands(props: QuickProps): JSX.Element {
       <Show when={props.response.leave}>
         {(leave) => (
           <Action
-            purpose={
-              props.match.offline === true ? 'alternative' : 'request-removal'
-            }
+            purpose={props.match.canCommand ? 'request-removal' : 'alternative'}
             label={
               <Show
                 when={leave() === 'abort'}
@@ -216,7 +224,7 @@ function QuickCommands(props: QuickProps): JSX.Element {
               </Show>
             }
             task={leave() === 'abort' ? 'cancel' : 'resign'}
-            disabled={heldBack(props.match)}
+            disabled={!props.match.canCommand}
             run={() => props.match.commands.ask(leave())}
             dataSet={{
               testid: props.response.more

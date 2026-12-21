@@ -23,33 +23,31 @@ export type NotificationsScreenProps = {
   readonly initialFilter?: NotificationFilter | undefined;
 };
 
-function reportingActions(
+export function reportingActions(
   raw: NotificationsActions,
   report: (failure: InboxChoiceFailure | null) => void,
   online: () => boolean,
   told: (mutationId: string) => void
 ): NotificationCardActions {
-  const settle = (run: () => Promise<void>): Promise<void> =>
-    run().then(
-      () => {
-        report(null);
-      },
-      (error: unknown) => {
-        report(inboxChoiceFailure(error, online()));
-      }
-    );
+  let latest = 0;
+  const settle = async (run: () => Promise<void>): Promise<void> => {
+    const choice = ++latest;
+    try {
+      await run();
+      if (choice === latest) report(null);
+    } catch (error) {
+      if (choice === latest) report(inboxChoiceFailure(error, online()));
+    }
+  };
   const performAction = (id: string, actionId: string): Promise<void> => {
+    latest++;
+    report(null);
     const before = raw.lastActionId();
-    return raw.performAction(id, actionId).then(
-      () => {
-        report(null);
-      },
-      (error: unknown) => {
-        const submitted = raw.lastActionId();
-        if (submitted !== null && submitted !== before) told(submitted);
-        throw error;
-      }
-    );
+    return raw.performAction(id, actionId).catch((error: unknown) => {
+      const submitted = raw.lastActionId();
+      if (submitted !== null && submitted !== before) told(submitted);
+      throw error;
+    });
   };
   return {
     markRead: (id) => settle(() => raw.markRead(id)),

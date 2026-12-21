@@ -1,5 +1,4 @@
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
-import sql from '@pkgs/sql-root-shared-ts/sql';
 import type {
   MutationDb,
   MutationEnv,
@@ -8,7 +7,7 @@ import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 
 import type { AccessScope } from './access-scope';
 import { decideForActor } from './decide-for-actor';
-import { evaluateQuota } from './evaluate-quota';
+import { evaluateQuotaWithLedger } from './evaluate-quota';
 import type { AppGrantKey, AppQuota } from './permission-catalog';
 
 type MutationCtx = { readonly tx: MutationDb; readonly env: MutationEnv };
@@ -51,22 +50,14 @@ export function requireGrantDecision(
 
 export const QUOTA_NOT_CHARGED = 'quota_not_charged';
 
-type KeyRow = { readonly idempotency_key: unknown };
-
-async function hasCharge(
-  ctx: MutationCtx,
-  args: { readonly quota: AppQuota; readonly keyPrefix: string }
-): Promise<boolean> {
-  const rows = await ctx.tx.query<KeyRow>(sql<KeyRow>`
-    SELECT idempotency_key FROM permissions_quota_ledger
-    WHERE owner_id = ${ctx.env.actorId}
-      AND quota = ${args.quota}
-      AND deleted_at IS NULL
-  `);
-  return rows.some(
+function hasChargeInLedger(
+  ledger: readonly { readonly idempotency_key: unknown }[],
+  keyPrefix: string
+): boolean {
+  return ledger.some(
     (row) =>
       typeof row.idempotency_key === 'string' &&
-      row.idempotency_key.startsWith(args.keyPrefix)
+      row.idempotency_key.startsWith(keyPrefix)
   );
 }
 
@@ -75,7 +66,7 @@ export async function requireChargedInMutation(
   args: { readonly quota: AppQuota; readonly keyPrefix: string }
 ): Promise<void> {
   const nowMs = (ctx.env.serverNow ?? ctx.env.now)().getTime();
-  const decision = await evaluateQuota(ctx.tx, {
+  const { decision, ledger } = await evaluateQuotaWithLedger(ctx.tx, {
     identity: ctx.env,
     quota: args.quota,
     nowMs,
@@ -83,7 +74,7 @@ export async function requireChargedInMutation(
     amount: 1,
   });
   if (decision.allowed && decision.limit === undefined) return;
-  if (await hasCharge(ctx, args)) return;
+  if (hasChargeInLedger(ledger, args.keyPrefix)) return;
   if (!decision.allowed) {
     throw new MutationError(
       decision.reason ?? 'not_granted',

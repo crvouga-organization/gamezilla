@@ -41,7 +41,11 @@ import { guideNotes } from './hearts-guide';
 import { heartsPreferences } from './hearts-preferences';
 import { useTrickReview } from './hearts-review';
 import { scorebook } from './hearts-scorebook';
-import { moonPrompt, sweepResult } from './hearts-sweep';
+import {
+  moonPrompt,
+  sweepResult,
+  useDeferredHeartsAction,
+} from './hearts-sweep';
 import {
   type HandView,
   handCards,
@@ -242,6 +246,11 @@ function usePassSelection(props: GameBoardProps, confirmPlay: () => boolean) {
     syncKey();
     return false;
   });
+  const commitAction = useDeferredHeartsAction({
+    reset: () => [position(), commitment(), syncKey()] as const,
+    onSending: () => setSending(true),
+    deliver: (action) => props.onAction(action),
+  });
   const [picked, setPicked] = createSignal<Card | null>(() => {
     position();
     return null;
@@ -255,7 +264,7 @@ function usePassSelection(props: GameBoardProps, confirmPlay: () => boolean) {
     if (!isPassing(props.position)) {
       if (!confirmPlay()) {
         cues.feel?.('card-play');
-        props.onAction(card);
+        commitAction(card);
       } else if (isCard(card)) setPicked((now) => (now === card ? null : card));
       return;
     }
@@ -266,10 +275,14 @@ function usePassSelection(props: GameBoardProps, confirmPlay: () => boolean) {
     const card = picked();
     if (card !== null && held().includes(card)) {
       cues.feel?.('card-play');
-      props.onAction(card);
+      commitAction(card);
     }
   };
-  return { chosen, choose, sending, setSending, picked, playPicked };
+  const send = (): void => {
+    setSending(true);
+    commitAction(writeCards(chosen()));
+  };
+  return { chosen, choose, sending, send, picked, playPicked };
 }
 
 function pickedCards(card: Card | null): readonly Card[] {
@@ -367,8 +380,7 @@ function claimControl(board: GameBoardProps): DealAction | undefined {
 
 function useTable(props: GameBoardProps) {
   const view = useHeartsViews();
-  const { chosen, choose, sending, setSending, picked, playPicked } =
-    usePassSelection(props, view.confirmPlay);
+  const pass = usePassSelection(props, view.confirmPlay);
   const players = useSeatPlayers();
   const nameOf = (side: GameSide) => players?.nameOf(side) ?? null;
   const review = useTrickReview(props, nameOf);
@@ -388,31 +400,30 @@ function useTable(props: GameBoardProps) {
   const hand = useHandCards(
     props,
     view.hand,
-    () => (isPassing(props.position) ? chosen() : pickedCards(picked())),
-    sending
+    () =>
+      isPassing(props.position) ? pass.chosen() : pickedCards(pass.picked()),
+    pass.sending
   );
   const awaitingHand = () => props.interactive && props.hand === null;
   const confirmAction = () =>
-    view.confirmPlay() ? playAction(props, picked(), playPicked) : undefined;
-  const send = () => {
-    setSending(true);
-    props.onAction(writeCards(chosen()));
-  };
+    view.confirmPlay()
+      ? playAction(props, pass.picked(), pass.playPicked)
+      : undefined;
   const action = () =>
     passControl(
       props,
       {
-        chosen: chosen(),
-        sending: sending(),
+        chosen: pass.chosen(),
+        sending: pass.sending(),
         recipient: recipientOf(props, players),
       },
-      send
+      pass.send
     );
   return {
     view,
-    chosen,
-    choose,
-    sending,
+    chosen: pass.chosen,
+    choose: pass.choose,
+    sending: pass.sending,
     players,
     nameOf,
     review,

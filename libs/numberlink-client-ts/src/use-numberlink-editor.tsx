@@ -4,6 +4,7 @@ import {
   canGenerate,
   generateNumberlink,
 } from '@libs/numberlink-shared-ts/numberlink-generate';
+import { reserved } from '@libs/numberlink-shared-ts/numberlink-terrain';
 import type {
   Cell,
   EndpointPair,
@@ -104,6 +105,10 @@ function createEndpointPlacement(
 ) {
   const { t } = useLingui();
   const cue = useFeedback();
+  const refusal = (current: NumberlinkDefinition, cell: Cell) =>
+    reserved(current, cell)
+      ? t`Choose an empty cell away from endpoints and other features.`
+      : t`This cell already has an endpoint. Choose an empty cell.`;
   return {
     place(index: number, source?: number): void {
       const current = board();
@@ -122,7 +127,7 @@ function createEndpointPlacement(
       };
       const moved = change(
         movedNumberlinkEndpoint(current, chosen, end, cell),
-        t`This cell already has an endpoint. Choose an empty cell.`
+        refusal(current, cell)
       );
       if (moved) {
         cue('placement-accepted');
@@ -152,7 +157,6 @@ function createAddition(
   };
 }
 export function useNumberlinkEditor(props: NumberlinkEditorInputs) {
-  const [error, setError] = createSignal<string | null>(null);
   const board = createMemo(() => {
     const parsed = decodeNumberlinkDraft(props.definition);
     return parsed.valid ? parsed.value : null;
@@ -180,6 +184,11 @@ export function useNumberlinkEditor(props: NumberlinkEditorInputs) {
     change,
     placePair: placement.place,
     add: createAddition(board, props, selection, change),
+  });
+  const [error, setError] = createSignal<string | null>(() => {
+    board();
+    tools.tool();
+    return null;
   });
   return {
     board,

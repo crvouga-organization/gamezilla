@@ -73,6 +73,10 @@ function handleLetterKey(ctx: BoardKeyContext): boolean {
   return true;
 }
 
+function isShortcutOrComposition(event: KeyboardEvent): boolean {
+  return event.ctrlKey || event.metaKey || event.altKey || event.isComposing;
+}
+
 function handleBoardKey(args: {
   readonly event: KeyboardEvent;
   readonly cellId: string;
@@ -81,7 +85,8 @@ function handleBoardKey(args: {
   readonly typing: TypingBindings;
 }): boolean {
   const { event, cellId, candidate, update, typing } = args;
-  if (event.ctrlKey || event.metaKey || event.altKey) return false;
+  if (isShortcutOrComposition(event)) return false;
+  if (event.repeat && (event.key === 'Enter' || event.key === ' ')) return true;
   const cell = parseCell(cellId, candidateSize(candidate()));
   if (cell === null) return false;
   const ctx: BoardKeyContext = {

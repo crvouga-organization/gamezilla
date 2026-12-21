@@ -249,3 +249,8 @@ test('a turn running out of time says so in the warning ink', () => {
   expect(document.querySelector('[data-inbox-urgency]')).toBeNull();
   expect(screen.getByText("It's your turn.")).toBeTruthy();
 });
+
+test('an archived card does not offer to archive it again', () => {
+  mountCard({ ...invite([]), isArchived: true, isUnread: false });
+  expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
+});

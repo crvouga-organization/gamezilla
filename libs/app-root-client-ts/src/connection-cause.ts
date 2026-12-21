@@ -1,4 +1,5 @@
 import type { OriginAvailabilityPhase } from '@pkgs/http-client-shared-ts/origin-availability';
+import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 export type ConnectionCause =
   | 'connected'
@@ -27,3 +28,13 @@ export function connectionStateOf(cause: ConnectionCause): ConnectionState {
   if (cause === 'checking') return 'checking';
   return 'missing';
 }
+
+export const connectionAvailability: Readonly<
+  Record<ConnectionCause, Availability>
+> = {
+  connected: 'online',
+  checking: 'pending',
+  workingOffline: 'offline',
+  deviceOffline: 'offline',
+  unreachable: 'warning',
+};

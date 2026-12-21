@@ -303,7 +303,7 @@ function reviewKey(
   e.preventDefault();
   e.stopPropagation();
   args.ctrl.cancelPress();
-  if (turn) args.ctrl.turn();
+  if (turn && !e.repeat) args.ctrl.turn();
   else if (direction) args.props.onBrowse(direction);
   return true;
 }
@@ -312,10 +312,11 @@ function boardKey(
   args: Pick<BoardBodyArgs, 'props' | 'ctrl'>,
   e: KeyboardEvent
 ) {
-  if (e.ctrlKey || e.metaKey || e.altKey || reviewKey(args, e)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  if (reviewKey(args, e)) return;
   if (
     (e.key === 'Enter' || e.key === ' ') &&
-    browseSquare(args, args.ctrl.cursor())
+    (e.repeat || browseSquare(args, args.ctrl.cursor()))
   ) {
     e.preventDefault();
     return;

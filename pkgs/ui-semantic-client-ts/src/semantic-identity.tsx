@@ -138,6 +138,10 @@ import { Avatar, avatarInitials } from '@pkgs/ui-root-client-ts/avatar';
 import { AvatarGroup } from '@pkgs/ui-root-client-ts/avatar-group';
 import { ShuffleIcon } from '@pkgs/ui-root-client-ts/icons-opening';
 
+export {
+  type CompanionQuery,
+  CompanionVoiceProvider,
+} from '@pkgs/ui-root-client-ts/companion-voice';
 export type { PortraitPurpose };
 
 type PortraitProps = { purpose: PortraitPurpose } & (
