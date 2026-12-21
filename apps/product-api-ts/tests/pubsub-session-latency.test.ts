@@ -1,0 +1,289 @@
+import { afterAll, expect, test } from 'bun:test';
+import { createHash } from 'node:crypto';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { mountProductApp } from '@apps/product-api-ts/product-server-mount';
+import { createServer } from '@libs/app-root-server-ts/create-server';
+import { openRequestDb } from '@libs/app-root-server-ts/open-request-db-postgres';
+import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
+import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
+import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+import { APP_AUTH_PROVIDER } from '@libs/runtime-server-ts/app-auth-provider';
+import { migrateHarnessPostgres } from '@libs/runtime-server-ts/migrate-harness-postgres';
+import type { OpenSqlClient } from '@libs/sub-shared-ts/sync';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
+import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
+import {
+  decodeHubGrants,
+  HUB_GRANTS_HEADER,
+} from '@pkgs/pubsub-websocket-server-ts/hub-http';
+import { createRecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import sql from '@pkgs/sql-root-shared-ts/sql';
+import { noRooms } from './mounted-api.fixture';
+
+const ANON_USER_ID = '11111111-1111-4111-8111-111111111111';
+const SIGNED_IN_ID = '33333333-3333-4333-8333-333333333333';
+const IDP_USER_ID = '55555555-5555-4555-8555-555555555555';
+const DEVICE_ID = '22222222-2222-4222-8222-222222222222';
+const AUTH_SECRET = 'a'.repeat(48);
+const SESSION_TOKEN = 'pubsub-session-latency-token-1234567890';
+const NOW_ISO = '2026-12-20T12:34:56.789Z';
+const EXPIRES_ISO = '2026-12-27T12:34:56.789Z';
+
+const pg = await startEmulatesPostgres({
+  port: await freePostgresPort(),
+  dataDir: mkdtempSync(join(tmpdir(), 'pg-pubsub-session-')),
+});
+
+afterAll(async () => {
+  await pg.stop();
+});
+
+async function migrateAndSeed(): Promise<void> {
+  const setup = await openRequestDb(pg.url, appPostgresDbScope(), {
+    now: () => Date.parse(NOW_ISO),
+    connections: 1,
+  });
+  try {
+    if (setup.kind !== 'postgres') {
+      throw new Error('expected postgres request db');
+    }
+    await migrateHarnessPostgres({
+      sqlClient: setup.sqlClient,
+      pool: setup.pool,
+      now: () => Date.parse(NOW_ISO),
+    });
+    const db = setup.sqlClient;
+    await db.run(sql`
+      INSERT INTO auth_users (id, created_at, updated_at, is_anon, deleted_at)
+      VALUES (${ANON_USER_ID}, ${NOW_ISO}, ${NOW_ISO}, ${true}, ${null}),
+             (${SIGNED_IN_ID}, ${NOW_ISO}, ${NOW_ISO}, ${false}, ${null})
+    `);
+    await db.run(sql`
+      INSERT INTO auth_devices (id, created_at, updated_at, user_id, platform, device_model_name, last_seen_at, deleted_at)
+      VALUES (${DEVICE_ID}, ${NOW_ISO}, ${NOW_ISO}, ${ANON_USER_ID}, ${'web'}, ${'browser'}, ${NOW_ISO}, ${null})
+    `);
+    await db.run(sql`
+      INSERT INTO idp_users (id, created_at, updated_at, email, name, deleted_at)
+      VALUES (${IDP_USER_ID}, ${NOW_ISO}, ${NOW_ISO}, ${'signedin@example.test'}, ${'SignedIn'}, ${null})
+    `);
+    const tokenHash = createHash('sha256')
+      .update(`${AUTH_SECRET}\0${SESSION_TOKEN}`)
+      .digest('hex');
+    await db.run(sql`
+      INSERT INTO idp_sessions (id, created_at, updated_at, user_id, token_hash, expires_at, deleted_at)
+      VALUES (${'sess-pubsub-1'}, ${NOW_ISO}, ${NOW_ISO}, ${IDP_USER_ID}, ${tokenHash}, ${EXPIRES_ISO}, ${null})
+    `);
+    await db.run(sql`
+      INSERT INTO auth_external_accounts (id, created_at, updated_at, user_id, provider, external_id, metadata, deleted_at)
+      VALUES (${'ea-pubsub-1'}, ${NOW_ISO}, ${NOW_ISO}, ${SIGNED_IN_ID}, ${'idp'}, ${IDP_USER_ID}, ${JSON.stringify({ verified: true })}, ${null})
+    `);
+  } finally {
+    await setup.sqlClient.disconnect();
+  }
+}
+
+type RequestMetrics = {
+  readonly statements: string[];
+  readonly openCalls: Parameters<OpenSqlClient>[0][];
+  waves: number;
+};
+
+function countingSqlClient(
+  inner: SqlClient,
+  metrics: RequestMetrics
+): SqlClient {
+  let inFlight = 0;
+  return propagateRequestMeta(inner, {
+    ...('dbScope' in inner && inner.dbScope !== undefined
+      ? { dbScope: inner.dbScope }
+      : {}),
+    connect: () => inner.connect(),
+    disconnect: () => inner.disconnect(),
+    query: (q) => {
+      if (inFlight === 0) metrics.waves += 1;
+      inFlight += 1;
+      metrics.statements.push(q.sql);
+      return inner.query(q).finally(() => {
+        inFlight -= 1;
+      });
+    },
+    run: (q) => inner.run(q),
+    prepare: (q) => inner.prepare(q),
+    transaction: (fn, mode) => inner.transaction(fn, mode),
+  });
+}
+
+async function bootServer(
+  metrics: RequestMetrics,
+  adminAccountIds: readonly string[] = []
+) {
+  const { clock, timers } = createHarnessClock({
+    startMs: Date.parse(NOW_ISO),
+  });
+  let ids = 0;
+  const dbScope = appPostgresDbScope();
+  const env: ServerEnv = {
+    clock,
+    timers,
+    createId: () => `id-${String(++ids)}`,
+    random: () => 0.5,
+    seed: 1n,
+    openSqlClient: async (opts) => {
+      metrics.openCalls.push(opts);
+      const opened = await openRequestDb(pg.url, dbScope, {
+        now: clock.now,
+        connections: opts?.connections ?? 5,
+        expectedReads: opts?.expectedReads,
+      });
+      return countingSqlClient(opened.sqlClient, metrics);
+    },
+    events: null,
+    kv: null,
+    blob: new ObjectStoreImplInMemory(),
+    billing: null,
+    secrets: createRecordSecretStore({
+      DATABASE_URL: pg.url,
+      API_URL: 'https://api.example.test',
+      AUTH_SECRET,
+    }),
+    auth: APP_AUTH_PROVIDER,
+    moderation: shippedModerationRules(),
+    protection: 'standard',
+    adminAccountIds,
+    serverUrl: 'https://api.example.test',
+    skipDatabaseUrlPolicy: true,
+    fetch: () => Promise.reject(new Error('no network in this test')),
+  };
+  const mounted = mountProductApp({
+    serverEnv: env,
+    billing: null,
+    rooms: noRooms,
+  });
+  return createServer(env, {
+    app: mounted.app,
+    servers: mounted.servers,
+  });
+}
+
+function captureHub(captured: { grants: readonly string[] | null }) {
+  return {
+    PUBSUB_HUB: {
+      idFromName: (name: string) => ({ name }),
+      get: () => ({
+        fetch: async (request: Request) => {
+          const raw = request.headers.get(HUB_GRANTS_HEADER);
+          captured.grants =
+            raw === null ? null : (decodeHubGrants(raw) ?? null);
+          return new Response(null, { status: 200 });
+        },
+      }),
+    },
+  };
+}
+
+function resetMetrics(metrics: RequestMetrics): void {
+  metrics.statements.length = 0;
+  metrics.openCalls.length = 0;
+  metrics.waves = 0;
+}
+
+async function openPubsub(
+  server: Awaited<ReturnType<typeof bootServer>>,
+  query: string
+) {
+  const captured: { grants: readonly string[] | null } = { grants: null };
+  const res = await server.request(
+    `https://api.example.test/api/pubsub?${query}`,
+    { headers: { upgrade: 'websocket' } },
+    captureHub(captured)
+  );
+  expect(res.status).toBe(200);
+  return captured.grants;
+}
+
+await migrateAndSeed();
+
+test('cold and warm /api/pubsub handshakes avoid billing_subscriptions and overlap warm config reads', async () => {
+  const warmupServer = await bootServer({
+    statements: [],
+    openCalls: [],
+    waves: 0,
+  });
+  await openPubsub(warmupServer, `anonId=${DEVICE_ID}`);
+
+  const metrics: RequestMetrics = { statements: [], openCalls: [], waves: 0 };
+  const server = await bootServer(metrics);
+
+  expect(await openPubsub(server, `anonId=${DEVICE_ID}`)).toEqual([
+    `user:${ANON_USER_ID}`,
+    'system:client_config',
+    'system:chess_puzzles',
+    'system:game-puzzle-content',
+    'system:game-puzzle-platform-content',
+  ]);
+  expect(
+    metrics.statements.filter((stmt) => stmt.includes('billing_subscriptions'))
+  ).toHaveLength(0);
+  expect(
+    metrics.statements.filter((stmt) => stmt.includes('client_config'))
+  ).toHaveLength(1);
+  expect(metrics.openCalls).toEqual([{ connections: 1 }]);
+
+  resetMetrics(metrics);
+  await openPubsub(server, `anonId=${DEVICE_ID}`);
+  expect(
+    metrics.statements.filter((stmt) => stmt.includes('billing_subscriptions'))
+  ).toHaveLength(0);
+  expect(metrics.openCalls).toEqual([{ connections: 2, expectedReads: 1 }]);
+  expect(metrics.waves).toBe(2);
+
+  resetMetrics(metrics);
+  expect(
+    await openPubsub(server, `anonId=${DEVICE_ID}&token=${SESSION_TOKEN}`)
+  ).toEqual([
+    `user:${SIGNED_IN_ID}`,
+    'system:client_config',
+    'system:chess_puzzles',
+    'system:game-puzzle-content',
+    'system:game-puzzle-platform-content',
+  ]);
+  expect(
+    metrics.statements.filter((stmt) => stmt.includes('billing_subscriptions'))
+  ).toHaveLength(0);
+  expect(metrics.openCalls).toEqual([{ connections: 2, expectedReads: 1 }]);
+  expect(metrics.waves).toBe(2);
+}, 30_000);
+
+test('cold signed-in admin /api/pubsub grants operator topics without querying billing_subscriptions', async () => {
+  const metrics: RequestMetrics = { statements: [], openCalls: [], waves: 0 };
+  const server = await bootServer(metrics, [SIGNED_IN_ID]);
+  const captured: { grants: readonly string[] | null } = { grants: null };
+
+  const res = await server.request(
+    `https://api.example.test/api/pubsub?anonId=${DEVICE_ID}&token=${SESSION_TOKEN}`,
+    {
+      headers: { upgrade: 'websocket' },
+    },
+    captureHub(captured)
+  );
+  expect(res.status).toBe(200);
+  expect(captured.grants).toEqual([
+    `user:${SIGNED_IN_ID}`,
+    'system:client_config',
+    'observatory:live',
+    'synthetic-population:administration',
+    'system:chess_puzzles',
+    'system:game-puzzle-content',
+    'system:game-puzzle-platform-content',
+  ]);
+  expect(
+    metrics.statements.filter((stmt) => stmt.includes('billing_subscriptions'))
+  ).toHaveLength(0);
+  expect(metrics.openCalls).toEqual([{ connections: 1 }]);
+}, 30_000);

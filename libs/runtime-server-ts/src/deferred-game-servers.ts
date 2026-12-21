@@ -7,12 +7,16 @@ import {
   catalogueSource,
   uploadCatalogueSource,
 } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-source-contracts';
+import {
+  puzzleContentTopic,
+  puzzlePlatformContentTopic,
+} from '@libs/game-puzzle-shared-ts/content-topic-map';
+import { puzzleCatalogueTopic } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
 import { GAME_SERVER_MUTATIONS_BEFORE_ACCEPT } from '@libs/runtime-shared-ts/app-subs-boot';
 import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
 import { flattenSubs } from '@libs/sub-shared-ts/flatten';
 import {
   defineSubServer,
-  type PubSubTopicCtx,
   type RoomGrantsCtx,
   type SubServer,
 } from '@libs/sub-shared-ts/server';
@@ -108,6 +112,11 @@ function deferredResultServer(
 ): SubServer {
   return defineSubServer({
     name: 'deferred-game-results',
+    pubsubTopics: async () => [
+      puzzleCatalogueTopic(),
+      puzzleContentTopic,
+      puzzlePlatformContentTopic,
+    ],
     queryRunners: [
       snapshotRunner(matchRecord, loadRunner),
       snapshotRunner(matchActivity, loadRunner),
@@ -191,18 +200,6 @@ async function gameRoomGrants(
   return unionSorted(granted);
 }
 
-async function gameTopics(
-  state: LoadState,
-  ctx: PubSubTopicCtx
-): Promise<readonly string[]> {
-  const granted = await Promise.all(
-    (await loadGameServers(state)).map((server) =>
-      server.pubsubTopics === undefined ? [] : server.pubsubTopics(ctx)
-    )
-  );
-  return unionSorted(granted);
-}
-
 function wrapWithGameServers(
   core: ComposedSubServers,
   state: LoadState
@@ -219,13 +216,6 @@ function wrapWithGameServers(
       const [granted, games] = await Promise.all([
         core.roomGrants(ctx),
         gameRoomGrants(state, ctx),
-      ]);
-      return unionSorted([granted, games]);
-    },
-    pubsubTopics: async (ctx) => {
-      const [granted, games] = await Promise.all([
-        core.pubsubTopics(ctx),
-        gameTopics(state, ctx),
       ]);
       return unionSorted([granted, games]);
     },
