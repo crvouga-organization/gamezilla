@@ -17,7 +17,6 @@ import { useContentLibraryState } from '@libs/puzzle-draft-client-ts/library-con
 import type { PuzzleMoveTarget } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { createMemo } from 'solid-js';
 import type {
-  AttemptFigure,
   ContentAttemptPack,
   ContentAttemptSummary,
 } from './puzzle-pack-stage-screen-view';
@@ -107,28 +106,6 @@ export function readable(
   source: Pick<ContentBody, 'definition'>
 ): boolean {
   return game.content.rules.validateDefinition(source.definition).valid;
-}
-
-export function attemptFigures(
-  game: ContentGame,
-  definition: string,
-  state: string | undefined
-): AttemptFigure[] {
-  if (state === undefined) return [];
-  const values = game.content.statistics?.(definition, state) ?? {};
-  return Object.entries(game.client.frame.stats).flatMap(([key, label]) => {
-    const value = values[key];
-    if (value === undefined) return [];
-    const totalKey = game.client.frame.statTotals?.[key];
-    const total = totalKey === undefined ? undefined : values[totalKey];
-    return [
-      {
-        key,
-        label: label(),
-        value: total === undefined ? String(value) : `${value}/${total}`,
-      },
-    ];
-  });
 }
 
 export function attemptMoveTarget(

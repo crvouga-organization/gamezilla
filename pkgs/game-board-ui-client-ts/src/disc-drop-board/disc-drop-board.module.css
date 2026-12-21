@@ -144,9 +144,7 @@
 }
 .keyboardHelp {
   visibility: hidden;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  text-wrap: balance;
 }
 .board[data-keyboard-help="true"] .keyboardHelp {
   visibility: visible;

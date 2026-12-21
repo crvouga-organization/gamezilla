@@ -9,7 +9,7 @@ import { For, Show } from 'solid-js';
 import styles from './puzzle-grid.module.css';
 import { StarRow } from './stars';
 
-export type PuzzleGridTileState = 'solved' | 'current' | 'open';
+export type PuzzleGridTileState = 'solved' | 'current' | 'started' | 'open';
 
 export type PuzzleGridTile = {
   readonly key: string;
@@ -30,16 +30,59 @@ export type PuzzleGridProps = {
   readonly dataSet?: ComponentDataSet | undefined;
 };
 
+function useTileTag() {
+  const { t } = useLingui();
+  return (tile: PuzzleGridTile): string | undefined => {
+    if (tile.state === 'current') return t`Next`;
+    if (tile.state === 'started') return t`Started`;
+    if (tile.state === 'open' && tile.capstone === true) return t`Final`;
+    return undefined;
+  };
+}
+
+function TileFace(props: {
+  readonly tile: PuzzleGridTile;
+  readonly tag: string | undefined;
+}): JSX.Element {
+  return (
+    <>
+      <Show when={props.tile.state === 'solved' && !props.tile.stars}>
+        <span class={styles['check']} aria-hidden="true">
+          <CheckIcon size="xs" tone="inherit" bold />
+        </span>
+      </Show>
+      <span class={styles['number']} aria-hidden="true">
+        {props.tile.number}
+      </span>
+      <Show when={props.tile.stars}>
+        {(stars) => (
+          <span class={styles['award']}>
+            <StarRow count={stars()} />
+          </span>
+        )}
+      </Show>
+      <Show when={props.tag}>
+        {(word) => (
+          <span class={styles['tag']} data-label={word()} aria-hidden="true" />
+        )}
+      </Show>
+    </>
+  );
+}
+
 /**
  * `PuzzleGrid` -- the puzzles of an ordered pack as numbered tiles, many to
  * a row, so a long pack reads at a glance instead of down one tall list. A
- * solved puzzle shows its stars or a completion check and the next one to play is
- * filled, so where the person stands is the first thing seen. Each tile is
- * one button named by its `label`; tiles wrap to the width they have.
+ * solved puzzle shows its stars or a completion check, the next one to play is
+ * filled, a started one is outlined and says so, and the pack's final puzzle
+ * says it is the final one, in words as well as colour. Each tile is one
+ * button named by its `label` (plus "final puzzle" on the capstone); tiles
+ * wrap to the width they have.
  */
 export function PuzzleGrid(props: PuzzleGridProps): JSX.Element {
   const { t } = useLingui();
   const cue = useUiCue();
+  const tag = useTileTag();
   return (
     <ul
       class={styles['grid']}
@@ -52,7 +95,11 @@ export function PuzzleGrid(props: PuzzleGridProps): JSX.Element {
             <SdkButton
               type="button"
               class={`clickable clickableTint ${styles['tile']}`}
-              aria-label={tile().label}
+              aria-label={
+                tile().capstone === true
+                  ? t`${tile().label}, final puzzle`
+                  : tile().label
+              }
               aria-current={tile().state === 'current' ? 'true' : undefined}
               onClick={() => {
                 cue('forward');
@@ -65,28 +112,7 @@ export function PuzzleGrid(props: PuzzleGridProps): JSX.Element {
                 ...tile().dataSet,
               })}
             >
-              <Show when={tile().state === 'solved' && !tile().stars}>
-                <span class={styles['check']} aria-hidden="true">
-                  <CheckIcon size="xs" tone="inherit" bold />
-                </span>
-              </Show>
-              <span class={styles['number']} aria-hidden="true">
-                {tile().number}
-              </span>
-              <Show when={tile().stars}>
-                {(stars) => (
-                  <span class={styles['award']}>
-                    <StarRow count={stars()} />
-                  </span>
-                )}
-              </Show>
-              <Show when={tile().state === 'current'}>
-                <span
-                  class={styles['nextTag']}
-                  data-label={t`Next`}
-                  aria-hidden="true"
-                />
-              </Show>
+              <TileFace tile={tile()} tag={tag(tile())} />
             </SdkButton>
           </li>
         )}

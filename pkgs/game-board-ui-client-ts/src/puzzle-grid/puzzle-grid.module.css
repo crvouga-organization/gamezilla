@@ -71,7 +71,13 @@
   color: var(--ui-color-on-primary);
 }
 
-.nextTag {
+.tile[data-state="started"] {
+  border-color: var(--ui-color-primary-glow);
+  border-style: dashed;
+  color: var(--ui-color-text);
+}
+
+.tag {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -85,7 +91,12 @@
   line-height: var(--ui-leading-xs);
 }
 
-.nextTag::before {
+.tile:not([data-state="current"]) .tag {
+  background: var(--ui-color-surface-muted);
+  color: var(--ui-color-text);
+}
+
+.tag::before {
   content: attr(data-label);
 }
 

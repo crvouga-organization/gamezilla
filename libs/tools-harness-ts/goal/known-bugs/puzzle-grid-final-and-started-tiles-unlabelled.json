@@ -1,0 +1,4 @@
+{
+  "summary": "A pack's puzzle grid coloured its last tile amber with no word or name to say why, and a puzzle the person had started but that was not the next one looked exactly like an unplayed one. The final tile now carries a 'Final' tag and 'final puzzle' in its name, and a started tile is outlined and tagged 'Started'.",
+  "regressionTest": "pkgs/game-board-ui-client-ts/tests/puzzle-grid-states.test.tsx"
+}

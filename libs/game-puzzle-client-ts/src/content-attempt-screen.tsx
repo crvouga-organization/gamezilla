@@ -28,6 +28,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, dynamicComponent, Show } from 'solid-js';
 import { useAttemptBookmarks } from './attempt-bookmarks';
 import { ContentAttemptControls } from './content-attempt-controls';
+import { attemptFigures } from './content-attempt-figures';
 import { useContentAttemptHint } from './content-attempt-hint';
 import {
   ContentAttemptNext,
@@ -39,7 +40,6 @@ import {
   useContentAttemptRestart,
 } from './content-attempt-restart';
 import {
-  attemptFigures,
   attemptMoveTarget,
   readable,
   savedCompletion,

@@ -62,3 +62,12 @@ test('stages numbered salvo targets, supports unstaging and clear, and fires ato
   fireEvent.click(fireButton());
   expect(actions).toEqual(['salvo/f2+g2+h2+i2+j2']);
 });
+
+// regression: battleship-salvo-fire-under-own-fleet
+test('salvo controls sit with the targeting board, not under the own fleet', () => {
+  salvoBoard();
+  const controls = byTestId('board-salvo-controls');
+  const panel = controls.closest('[data-panel]');
+  expect(panel?.getAttribute('data-panel')).toBe('target');
+  expect(panel?.contains(byTestId('board-salvo-fire'))).toBe(true);
+});

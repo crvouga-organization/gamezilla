@@ -13,7 +13,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
-import { PuzzleShareButton } from './puzzle-play-solve-view';
+import { puzzleShareRun } from './puzzle-play-solve-view';
 import { PuzzleRating } from './puzzle-rating';
 import { finishedAfterFailing } from './puzzle-status-line';
 import { PuzzleSummaryCard } from './puzzle-summary-card';
@@ -169,7 +169,7 @@ export function PuzzleResultSummary(props: {
             ? props.attempt.line.nav
             : undefined
         }
-        sharing={<PuzzleShareButton attempt={props.attempt} />}
+        onShare={puzzleShareRun(props.attempt)}
       />
     </Section>
   );

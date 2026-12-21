@@ -33,6 +33,7 @@ import {
   INTERACTIVE_MS,
   POLL_MS,
   PUZZLE_BOARD,
+  reachPuzzleCommand,
   WAIT_MS,
 } from './puzzle-screen-shared';
 
@@ -437,7 +438,11 @@ export const stepThroughPuzzleLine = scenarioAction({
   name: 'stepThroughPuzzleLine',
   act: async (s, actorId: string, direction: 'back' | 'forward') => {
     const ui = await actorUi(s, actorId);
-    await ui.get(Handles.chessPuzzleMoveNav(direction)).tap();
+    const step = await reachPuzzleCommand(
+      ui,
+      Handles.chessPuzzleMoveNav(direction)
+    );
+    await step.tap();
     await s.session.waitForIdle();
   },
 });
@@ -451,7 +456,8 @@ export const choosePuzzleLineMove = scenarioAction({
       move === 0
         ? Handles.chessPuzzleMoveNav('start')
         : Handles.chessPuzzleMovePly(move - 1);
-    await ui.get(target).tap({
+    const control = await reachPuzzleCommand(ui, target);
+    await control.tap({
       timeoutMs: WAIT_MS,
     });
     await s.session.waitForIdle();

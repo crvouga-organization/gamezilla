@@ -15,6 +15,16 @@ import { expect } from '@playwright/test';
 import { accounts, open } from './actions/people';
 import { hosting } from './actions/variants';
 
+const puzzleMore = 'game-session-commands';
+export async function reach(a: Player, handle: string) {
+  if (
+    !(await a.loc(handle).isVisible()) &&
+    (await a.loc(puzzleMore).isVisible())
+  )
+    await a.hit(puzzleMore);
+  await a.see(handle);
+}
+
 export async function start(d: Director) {
   await hosting(d, 'A');
   const a = d.actor('A');
@@ -56,6 +66,7 @@ async function copyLink(a: Player) {
     .grantPermissions(['clipboard-read', 'clipboard-write'], {
       origin: new URL(a.page.url()).origin,
     });
+  await reach(a, H.chessPuzzleShareLink);
   await a.hit(H.chessPuzzleShareLink);
   let path = '';
   await a.verify('Puzzle link copied', async () => {
@@ -181,7 +192,7 @@ async function review(d: Director) {
     async () => {
       await a.see(H.chessPuzzleBoard);
       await a.see(H.chessPuzzleMovePly(0));
-      await a.see(H.chessPuzzleMoveNav('start'));
+      await reach(a, H.chessPuzzleMoveNav('start'));
     }
   );
   await d.step(
@@ -199,6 +210,7 @@ async function review(d: Director) {
     'Jump to the final position',
     'The solved result survives review and there is no further move to play',
     async () => {
+      await reach(a, H.chessPuzzleMoveNav('end'));
       await a.hit(H.chessPuzzleMoveNav('end'));
       await a.attribute(H.chessPuzzleSummary, 'data-outcome', 'solved');
       await expect(a.loc(H.chessPuzzleMoveNav('forward'))).toBeDisabled();

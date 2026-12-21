@@ -1,0 +1,4 @@
+{
+  "summary": "A Numberlink puzzle that could not be opened still showed 'Pairs 0/5 · Cells 0/25 · Fill (%) 0' in its title line next to the 'cannot be opened' error, and totals read as raw fractions. Figures are now omitted when the definition is unreadable, and totals read '2 of 5'.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/content-attempt-figures.test.ts"
+}

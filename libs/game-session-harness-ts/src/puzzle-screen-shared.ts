@@ -1,4 +1,8 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import type {
+  Driver,
+  DriverNode,
+} from '@pkgs/ui-testing-root-shared-ts/driver';
 
 export const WAIT_MS = 15_000;
 export const POLL_MS = 250;
@@ -8,4 +12,16 @@ export const PUZZLE_BOARD = Handles.chessPuzzleBoard;
 
 export function stripProbe(text: string | null | undefined): string {
   return (text ?? '').replace(/​/g, '').trim();
+}
+
+const PUZZLE_MORE = 'game-session-commands';
+
+export async function reachPuzzleCommand(
+  ui: Driver,
+  handle: string
+): Promise<DriverNode> {
+  const target = ui.get(handle);
+  if (!(await target.isVisible()) && (await ui.get(PUZZLE_MORE).isVisible()))
+    await ui.get(PUZZLE_MORE).tap({ timeoutMs: WAIT_MS });
+  return target;
 }

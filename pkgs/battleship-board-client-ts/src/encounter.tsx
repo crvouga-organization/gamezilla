@@ -333,33 +333,38 @@ function RivalWaters(args: {
   const confirming = () =>
     !inspect() && (args.view() === 'target' || props.queued !== null);
   return (
-    <TargetBoardPanel
-      preferences={props.preferences}
-      label={props.labels.target}
-      testId={props.testId}
-      cells={props.target}
-      ships={props.targetShips}
-      roster={props.targetRoster}
-      activeTarget={props.activeTarget}
-      cancelAim={props.cancelAim}
-      onAim={props.onAim}
-      inspect={inspect()}
-      finished={props.finished}
-      reserveConfirmation={props.seated}
-      quietConfirmation={QUIET_STAGES.has(lockOnStage(props))}
-      confirmation={() => (
-        <Show when={confirming()}>
-          <LockOnStatus
-            locked={props.locked}
-            remaining={props.remaining}
-            firing={props.firing}
-            queueing={props.queueing}
-            queued={props.queued}
-            testId={props.testId}
-          />
-        </Show>
-      )}
-    />
+    <>
+      <TargetBoardPanel
+        preferences={props.preferences}
+        label={props.labels.target}
+        testId={props.testId}
+        cells={props.target}
+        ships={props.targetShips}
+        roster={props.targetRoster}
+        activeTarget={props.activeTarget}
+        cancelAim={props.cancelAim}
+        onAim={props.onAim}
+        inspect={inspect()}
+        finished={props.finished}
+        reserveConfirmation={props.seated}
+        quietConfirmation={QUIET_STAGES.has(lockOnStage(props))}
+        confirmation={() => (
+          <Show when={confirming()}>
+            <LockOnStatus
+              locked={props.locked}
+              remaining={props.remaining}
+              firing={props.firing}
+              queueing={props.queueing}
+              queued={props.queued}
+              testId={props.testId}
+            />
+          </Show>
+        )}
+      />
+      <Show when={props.interactive && !props.finished && props.salvo}>
+        {(salvo) => <SalvoControls salvo={salvo()} testId={props.testId} />}
+      </Show>
+    </>
   );
 }
 export function FleetEncounter(props: PanelProps): JSX.Element {
@@ -410,9 +415,6 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
         <Show when={!props.finished && view() === 'target'}>{props.guide}</Show>
         {props.review}
       </GameActions>
-      <Show when={props.interactive && !props.finished && props.salvo}>
-        {(salvo) => <SalvoControls salvo={salvo()} testId={props.testId} />}
-      </Show>
     </Section>
   );
 }

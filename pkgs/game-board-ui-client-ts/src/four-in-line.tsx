@@ -84,7 +84,7 @@ function keyboardHelpText(
 ): string {
   if (!playable) return t`Left/Right to inspect columns`;
   if (confirming)
-    return t`Left/Right to choose · Press Enter or Space twice to confirm`;
+    return t`Left/Right to choose · Enter or Space twice to confirm`;
   return popMode
     ? t`Left/Right to choose · Enter or Space pops`
     : t`Left/Right to choose · Enter or Space drops`;
