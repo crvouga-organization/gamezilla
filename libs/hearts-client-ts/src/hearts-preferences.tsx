@@ -35,7 +35,7 @@ export const heartsPreferences = {
     default: true,
   }),
   dealPoints: hearts.toggle('deal-points', {
-    title: () => t`Deal points at each seat`,
+    title: () => t`Points this deal at each seat`,
     caption: () => t`Show the points each player has taken this deal.`,
     default: true,
   }),

@@ -28,7 +28,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A released build: its commit, commit date and a copyable full hash. */
+/** A released build: its commit date and one copyable commit hash. */
 export const Production: Story = {};
 
 /** A local development build is labelled so, so reports can be told apart. */

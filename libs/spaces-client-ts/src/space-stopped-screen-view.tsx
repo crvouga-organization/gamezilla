@@ -23,10 +23,37 @@ export type SpaceStoppedScreenViewProps = Pick<
   readonly onBackToSpaces: () => void;
 };
 
+function SpaceStoppedActions(props: {
+  readonly activityKept: boolean;
+  readonly onActivity: () => void;
+  readonly onBackToSpaces: () => void;
+}): JSX.Element {
+  return (
+    <>
+      <Show when={props.activityKept}>
+        <Action
+          scope="turn"
+          purpose="alternative"
+          label={<Trans>See activity</Trans>}
+          run={() => props.onActivity()}
+          dataSet={{ testid: 'space-stopped-activity' }}
+        />
+      </Show>
+      <Action
+        scope="turn"
+        label={<Trans>Back to Spaces</Trans>}
+        run={() => props.onBackToSpaces()}
+        dataSet={{ testid: Handles.spaceStoppedBack }}
+      />
+    </>
+  );
+}
+
 /**
  * A space the host stopped: what it was and who hosted it, centred on the
- * page, with its activity a tap away in the top bar and one way back to
- * Spaces.
+ * page, with the way back to Spaces. When this device kept any of its
+ * activity, See activity sits beside the way back, since the top bar's
+ * icon alone does not say what it opens.
  */
 export function SpaceStoppedScreenView(
   props: SpaceStoppedScreenViewProps
@@ -69,11 +96,10 @@ export function SpaceStoppedScreenView(
             </Show>
           }
         >
-          <Action
-            scope="choice"
-            label={<Trans>Back to Spaces</Trans>}
-            run={() => props.onBackToSpaces()}
-            dataSet={{ testid: Handles.spaceStoppedBack }}
+          <SpaceStoppedActions
+            activityKept={props.items.length > 0}
+            onActivity={() => setActivityOpen(true)}
+            onBackToSpaces={() => props.onBackToSpaces()}
           />
         </Recovery>
       </ClosedSpace>

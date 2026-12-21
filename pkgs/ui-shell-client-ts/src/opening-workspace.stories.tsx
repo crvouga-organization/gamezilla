@@ -44,7 +44,8 @@ const meta = {
     currentTopic: 'active',
     onSelectTopic: fn(),
     emptyTitle: 'No spaces yet',
-    emptyBody: 'Start a space for puzzles, bots or a game with friends.',
+    emptyBody:
+      'Start a space for puzzles, bots or a game with friends. Spaces that friends share with you show up here too.',
     listReadyTestId: 'spaces-list-ready',
     routes: sampleRoutes,
     currentRoute: (route) => route.name === 'Spaces',

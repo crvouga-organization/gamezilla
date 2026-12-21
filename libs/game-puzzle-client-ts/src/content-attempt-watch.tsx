@@ -32,9 +32,9 @@ import {
   Switch,
   untrack,
 } from 'solid-js';
+import { attemptFigures } from './content-attempt-figures';
 import {
   type AttemptPack,
-  attemptFigures,
   attemptMoveTarget,
   summaryOf,
 } from './content-attempt-standing';

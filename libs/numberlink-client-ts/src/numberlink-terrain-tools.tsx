@@ -13,13 +13,10 @@ import {
   type WrapMode,
 } from '@libs/numberlink-shared-ts/numberlink-types';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import {
-  Choice,
-  Selection,
-} from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 
 type Tool =
   | 'new'
@@ -206,7 +203,9 @@ function needsAnchor(tool: Tool, first: number | undefined) {
   return first === undefined && ['new', 'wall', 'portal'].includes(tool);
 }
 function createToolSelection(board: () => NumberlinkDefinition | null) {
-  const [tool, setTool] = createSignal<Tool>('pair');
+  const [tool, setTool] = createSignal<Tool>(
+    untrack(board)?.pairs.length === 0 ? 'new' : 'pair'
+  );
   const [anchor, setAnchor] = createSignal<{
     board: NumberlinkDefinition;
     index: number;
@@ -315,6 +314,8 @@ function toolHint(props: {
       return t`Tap an open tile to place a one-way gate, or tap an existing gate to rotate its arrow.`;
     if (tool === 'erase')
       return t`Tap a number to remove its pair, or a tile to erase its features and adjoining walls.`;
+    if (props.board.pairs.length === 0)
+      return t`No pairs yet. Choose New pair, then tap two free tiles.`;
     return t`Drag a number or tap it, then tap a free tile to move it.`;
   };
   return () => {
@@ -332,53 +333,38 @@ export function TerrainTools(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const hint = toolHint(props);
+  const tools = (): readonly { key: Tool; label: string }[] => [
+    { key: 'pair', label: t`Move endpoints` },
+    { key: 'new', label: t`New pair` },
+    { key: 'wall', label: t`Wall` },
+    { key: 'hole', label: t`Cutout` },
+    { key: 'bridge', label: t`Bridge` },
+    { key: 'portal', label: t`Portal pair` },
+    { key: 'lock', label: t`Color waypoint` },
+    { key: 'gate', label: t`One-way gate` },
+    { key: 'erase', label: t`Erase` },
+  ];
   return (
     <>
       <Choice
-        purpose="preference"
-        accessibleName={t`Cell shape`}
-        options={[
-          { key: 'square' as const, label: t`Squares` },
-          { key: 'hex' as const, label: t`Hexagons` },
-        ]}
-        value={props.board.hex ? 'hex' : 'square'}
-        disabled={props.disabled}
-        change={props.controls.shape}
-      />
-      <Selection
-        purpose="answer"
-        label={t`Wrap edges`}
-        options={[
-          { value: 'none' as const, label: t`None` },
-          { value: 'x' as const, label: t`Left and right` },
-          { value: 'y' as const, label: t`Top and bottom` },
-          { value: 'xy' as const, label: t`All edges (torus)` },
-        ]}
-        value={props.board.wrap ?? 'none'}
-        disabled={props.disabled}
-        change={props.controls.wrap}
-      />
-      <Selection
-        purpose="answer"
-        label={t`Board tool`}
-        options={[
-          { value: 'pair', label: t`Endpoints` },
-          { value: 'new', label: t`New pair` },
-          { value: 'hole', label: t`Cutout` },
-          { value: 'bridge', label: t`Bridge` },
-          { value: 'portal', label: t`Portal pair` },
-          { value: 'wall', label: t`Wall` },
-          { value: 'lock', label: t`Color waypoint` },
-          { value: 'gate', label: t`One-way gate` },
-          { value: 'erase', label: t`Erase features` },
-        ]}
+        purpose="mode"
+        label={t`Tool`}
+        options={tools().map((tool) => ({
+          ...tool,
+          testid: `numberlink-tool-${tool.key}`,
+        }))}
         value={props.controls.tool()}
         disabled={props.disabled}
         change={props.controls.select}
+        dataSet={{ testid: 'numberlink-tools' }}
       />
-      <Show when={hint()}>
-        {(message) => <Alert severity="info">{message()}</Alert>}
-      </Show>
+      <Narrative
+        purpose="annotation"
+        update="event"
+        dataSet={{ testid: 'numberlink-tool-hint' }}
+      >
+        {hint()}
+      </Narrative>
     </>
   );
 }

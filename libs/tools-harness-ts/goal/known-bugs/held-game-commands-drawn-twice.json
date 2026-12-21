@@ -1,0 +1,4 @@
+{
+  "summary": "While a move waited to be sent or the connection was needed, the game bar on a phone drew the held Offer draw and Resign twice, six commands in place of four.",
+  "regressionTest": "libs/game-session-client-ts/tests/held-commands-once.test.tsx"
+}

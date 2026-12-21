@@ -21,49 +21,6 @@ import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import { type Replay, shorterWalk } from './sokoban-board-view';
-import { useSokobanWords } from './use-sokoban-words';
-
-export type SokobanFeedback =
-  | { readonly kind: 'overflow' }
-  | {
-      readonly kind: 'refusal';
-      readonly code: string;
-      readonly message: string;
-    }
-  | null;
-
-export function SokobanRefusal(props: {
-  readonly feedback: SokobanFeedback;
-}): JSX.Element {
-  const words = useSokobanWords();
-  return (
-    <Switch>
-      <Match when={props.feedback?.kind === 'overflow'}>
-        <Narrative
-          purpose="annotation"
-          update="event"
-          dataSet={{ testid: 'sokoban-saving', state: 'full' }}
-        >
-          <Trans>Not added: four moves waiting.</Trans>
-        </Narrative>
-      </Match>
-      <Match when={props.feedback?.kind === 'refusal' && props.feedback}>
-        {(refused) => (
-          <Narrative
-            purpose="refusedMove"
-            update="event"
-            dataSet={{
-              testid: 'sokoban-refusal',
-              code: refused().code,
-            }}
-          >
-            {words.refusal(refused().code, refused().message)}
-          </Narrative>
-        )}
-      </Match>
-    </Switch>
-  );
-}
 
 function deadlockGroups(report: SokobanDeadlockReport) {
   const groups = new Map<SokobanDeadlockKind, string[]>();

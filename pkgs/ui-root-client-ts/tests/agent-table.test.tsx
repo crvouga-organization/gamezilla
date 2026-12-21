@@ -12,6 +12,7 @@ test('an agent opens the named table row', async () => {
         rows={['Ada', 'Grace']}
         columns={[{ key: 'player', header: 'Player', render: (name) => name }]}
         rowKey={(name) => name}
+        compactRow={(name) => name}
         rowLabel={(name) => `View ${name}`}
         onRowPress={(name) => opened.push(name)}
       />

@@ -15,9 +15,10 @@ export type BadgedIconProps = {
 };
 
 /**
- * `BadgedIcon` -- an icon with a short count or mark over its top end (an
- * unread count on a bell). With a `badge` the box reserves room at its end,
- * so the mark never covers a label beside the icon.
+ * `BadgedIcon` -- an icon with a short count or mark at its top end (an
+ * unread count on a bell). The mark overlaps only the icon's top corner,
+ * however long it is ("99+"), and the box grows by the rest of its width,
+ * so it never covers the icon's middle or a label beside it.
  *
  * A number `badge` is a count: compact from 1,000 in the person's locale
  * (`12.4K`), and zero shows the bare icon. A string is shown as given (`99+`).
@@ -43,12 +44,12 @@ export function BadgedIcon(props: BadgedIconProps): JSX.Element {
   const hasBadge = (): boolean => text().length > 0;
   return (
     <span
-      class={['box relative shrink-0 w-fit', { 'pr-3': hasBadge() }]}
+      class="box flex-row items-start shrink-0 w-fit"
       data-component={componentId('BadgedIcon')}
     >
       {props.children}
       <Show when={hasBadge()}>
-        <span class="box absolute -top-1 right-0" aria-hidden="true">
+        <span class="box -ms-2 -mt-1" aria-hidden="true">
           <Badge
             label={text()}
             intent={props.intent ?? 'brand'}

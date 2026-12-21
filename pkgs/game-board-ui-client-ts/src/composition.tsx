@@ -56,6 +56,7 @@ export function Challenges(props: {
     id: string;
     title: string;
     completed: boolean;
+    started?: boolean | undefined;
     stars?: 1 | 2 | 3 | undefined;
     progress: string;
   }[];
@@ -74,7 +75,9 @@ export function Challenges(props: {
           ? 'solved'
           : item.id === props.resume
             ? 'current'
-            : 'open',
+            : item.started === true
+              ? 'started'
+              : 'open',
         capstone:
           props.entries.length >= 2 && index === props.entries.length - 1,
         onPress: () => props.open(item.id),

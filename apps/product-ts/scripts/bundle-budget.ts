@@ -12,6 +12,10 @@ export type BundleBudget = {
   readonly maxBytes: number;
   readonly releaseConfigurationBytes?: number;
   readonly measure: (files: readonly BundleFile[], html: string) => number;
+  readonly culprit?: (
+    files: readonly BundleFile[],
+    html: string
+  ) => string | undefined;
 };
 
 const REFERENCE = /(?:src|href)="\/([^"]+\.(?:js|css|woff2))"/g;
@@ -156,6 +160,21 @@ function totalBytes(
     .reduce((sum, file) => sum + file.bytes, 0);
 }
 
+function largestDeferredChunk(
+  files: readonly BundleFile[],
+  html: string
+): BundleFile | undefined {
+  const referenced = new Set(openingDocumentPaths(html));
+  return files
+    .filter(
+      (file) =>
+        /^assets\/.+\.js$/.test(file.path) &&
+        !referenced.has(file.path) &&
+        !APPLICATION_CHUNK.test(file.path)
+    )
+    .toSorted((a, b) => b.bytes - a.bytes)[0];
+}
+
 export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     name: 'opening document: decoded bytes of every script, stylesheet and font the first HTML references',
@@ -207,20 +226,8 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     name: 'any single deferred chunk',
     maxBytes: 600_000,
-    measure: (files, html) => {
-      const referenced = new Set(openingDocumentPaths(html));
-      return Math.max(
-        0,
-        ...files
-          .filter(
-            (file) =>
-              /^assets\/.+\.js$/.test(file.path) &&
-              !referenced.has(file.path) &&
-              !APPLICATION_CHUNK.test(file.path)
-          )
-          .map((file) => file.bytes)
-      );
-    },
+    measure: (files, html) => largestDeferredChunk(files, html)?.bytes ?? 0,
+    culprit: (files, html) => largestDeferredChunk(files, html)?.path,
   },
 ];
 
@@ -240,9 +247,11 @@ export function bundleBudgetViolations(
 ): readonly string[] {
   return budgets.flatMap((budget) => {
     const bytes = budget.measure(files, html);
+    const culprit = budget.culprit?.(files, html);
+    const subject = culprit ? `${budget.name} (${culprit})` : budget.name;
     return bytes > budget.maxBytes
       ? [
-          `${budget.name}: ${bytes} bytes exceeds the ${budget.maxBytes} byte budget by ${bytes - budget.maxBytes} — lazy-load what the opening screen does not need (deferredComponent / deferredModule) instead of raising the budget`,
+          `${subject}: ${bytes} bytes exceeds the ${budget.maxBytes} byte budget by ${bytes - budget.maxBytes} — lazy-load what the opening screen does not need (deferredComponent / deferredModule) instead of raising the budget`,
         ]
       : [];
   });

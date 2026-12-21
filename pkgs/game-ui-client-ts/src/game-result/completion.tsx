@@ -266,14 +266,50 @@ export function Career(props: {
   );
 }
 
+type RankedRow = {
+  readonly person: string;
+  readonly rank: number;
+  readonly wins: number;
+  readonly games: number;
+};
+
+function RankedEntry(props: {
+  readonly row: RankedRow;
+  readonly mine: boolean;
+  readonly name: (person: string) => JSX.Element;
+}): JSX.Element {
+  return (
+    <Entry
+      behavior="read"
+      current={props.mine}
+      selected={props.mine}
+      dataSet={{ testid: `profile-standing-${props.row.person}` }}
+      identity={
+        <Status
+          meaning={props.row.rank === 1 ? 'reward' : 'neutral'}
+          label={<Trans>#{props.row.rank}</Trans>}
+        />
+      }
+      title={
+        <Show when={!props.mine} fallback={<Trans>You</Trans>}>
+          {props.name(props.row.person)}
+        </Show>
+      }
+      description={
+        <Plural value={props.row.games} one="# match" other="# matches" />
+      }
+      value={
+        <Phrase purpose="value">
+          <Plural value={props.row.wins} one="# win" other="# wins" />
+        </Phrase>
+      }
+    />
+  );
+}
+
 export function WinRanking(props: {
   readonly pageSize: number;
-  readonly entries: readonly {
-    readonly person: string;
-    readonly rank: number;
-    readonly wins: number;
-    readonly games: number;
-  }[];
+  readonly entries: readonly RankedRow[];
   readonly myId: string;
   readonly name: (person: string) => JSX.Element;
 }): JSX.Element {
@@ -281,40 +317,21 @@ export function WinRanking(props: {
   const [limit, setLimit] = createSignal(untrack(() => props.pageSize));
   return (
     <Section purpose="sequence">
-      <OrderedList aria-label={t`Players ranked by wins`}>
-        <For each={props.entries.slice(0, limit())}>
-          {(row) => (
-            <ListEntry>
-              <Entry
-                behavior="read"
-                dataSet={{ testid: `profile-standing-${row.person}` }}
-                identity={
-                  <Status
-                    meaning={row.rank === 1 ? 'reward' : 'neutral'}
-                    label={<Trans>#{row.rank}</Trans>}
-                  />
-                }
-                title={
-                  <Show
-                    when={row.person !== props.myId}
-                    fallback={<Trans>You</Trans>}
-                  >
-                    {props.name(row.person)}
-                  </Show>
-                }
-                description={
-                  <Plural value={row.games} one="# match" other="# matches" />
-                }
-                value={
-                  <Phrase purpose="value">
-                    <Plural value={row.wins} one="# win" other="# wins" />
-                  </Phrase>
-                }
-              />
-            </ListEntry>
-          )}
-        </For>
-      </OrderedList>
+      <div class={styles['ranking']} data-win-ranking="">
+        <OrderedList aria-label={t`Players ranked by wins`}>
+          <For each={props.entries.slice(0, limit())}>
+            {(row) => (
+              <ListEntry>
+                <RankedEntry
+                  row={row}
+                  mine={row.person === props.myId}
+                  name={props.name}
+                />
+              </ListEntry>
+            )}
+          </For>
+        </OrderedList>
+      </div>
       <Show when={props.entries.length > limit()}>
         <Action
           scope="item"

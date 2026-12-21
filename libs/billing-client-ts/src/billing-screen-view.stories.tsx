@@ -83,7 +83,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No membership yet: the free plan, the trial offer, prices and benefits. */
+/** No membership yet: the trial offer with what it costs afterwards under the button, then prices and benefits. */
 export const FreePlan: Story = {};
 
 /** The membership row has not loaded: no plan is named and nothing is offered. */
@@ -122,7 +122,7 @@ export const ConfirmingPayment: Story = {
   args: { view: view({ checkoutReturnedAtMs: NOW - 30_000 }) },
 };
 
-/** Still nothing long after paying: check again before paying twice. */
+/** Still nothing long after paying: checking again leads, and starting another checkout steps back. */
 export const PaymentUnconfirmed: Story = {
   args: { view: view({ checkoutReturnedAtMs: NOW - 10 * 60_000 }) },
 };
@@ -130,7 +130,7 @@ export const PaymentUnconfirmed: Story = {
 /** On a free trial: the days left and its end date. */
 export const Trialing: Story = { args: { view: member('trialing') } };
 
-/** A paying member: renewal date, current plan marked, portal to manage it. */
+/** A paying member: renewal date, the held plan named in words, and the portal to manage or cancel it at the page's foot. */
 export const Active: Story = { args: { view: member('active') } };
 
 /** The payment provider could not confirm the membership past its period end: paid access lasts through grace while the app keeps checking. */
@@ -151,7 +151,7 @@ export const MembershipUnconfirmed: Story = {
   },
 };
 
-/** Grace ran out without a confirmation: paid access pauses, the membership is kept and nothing offers a second payment. */
+/** Grace ran out without a confirmation: the plan is named as paused, the membership is kept and nothing offers a second payment. */
 export const MembershipUnconfirmedPastGrace: Story = {
   args: {
     view: buildBillingView({
@@ -179,7 +179,7 @@ export const ActiveWithCredit: Story = {
   },
 };
 
-/** Canceled but still paid up: when it ends and when Plus access ends. */
+/** Canceled but still paid up: the last day of Plus access, with the portal still at the page's foot. */
 export const Canceling: Story = {
   render: (args) => (
     <BillingScreenView
@@ -420,5 +420,75 @@ export const OpeningBillingPortal: Story = {
     await userEvent.click(
       await within(canvasElement).findByTestId(Handles.billingManage)
     );
+  },
+};
+
+/** The billing portal cannot be reached: a toast says nothing was charged and offers another try. */
+export const BillingPortalUnavailable: Story = {
+  args: {
+    view: member('active'),
+    actions: {
+      subscribe: fn(async () => undefined),
+      manage: fn(async () => {
+        throw new BillingRequestError(
+          'provider_unavailable',
+          'billing portal failed (503)'
+        );
+      }),
+      unlock: fn(),
+      checkAgain: fn(),
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByTestId(Handles.billingManage)
+    );
+    await expect(args.actions.manage).toHaveBeenCalled();
+    await expect(
+      await within(canvasElement.ownerDocument.body).findByTestId('toast')
+    ).toHaveTextContent('Nothing was charged');
+  },
+};
+
+/** In the store-billed app the store's own prices are quoted, under the button and in the plans. */
+export const StorePrices: Story = {
+  args: {
+    storePrices: {
+      subscription_monthly: '£5.99',
+      subscription_yearly: '£50.99',
+    },
+    actions: {
+      subscribe: fn(async () => undefined),
+      manage: fn(async () => undefined),
+      unlock: fn(),
+      checkAgain: fn(),
+      restore: fn(async () => undefined),
+    },
+  },
+};
+
+/** The trial ends tomorrow: one day left, in the singular. */
+export const TrialLastDay: Story = {
+  args: {
+    view: member('trialing', {
+      current_period_end: new Date(NOW + DAY).toISOString(),
+    }),
+  },
+};
+
+/** The membership ended but its paid days are not used up: the last day of Plus access is told. */
+export const EndedWithAccess: Story = {
+  args: {
+    view: view({
+      hasCustomer: true,
+      graceMs: 7 * DAY,
+      row: {
+        status: 'ended',
+        price_key: 'subscription_monthly',
+        current_period_end: PAST_END,
+        cancel_at_period_end: 0,
+        confirmed_at: null,
+      },
+    }),
   },
 };

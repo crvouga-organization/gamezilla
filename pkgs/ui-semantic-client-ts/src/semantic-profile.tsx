@@ -30,6 +30,11 @@ type ProfileProps = {
   identity: JSX.Element;
   children: JSX.Element;
   related?: JSX.Element;
+  /**
+   * What the profile says at a glance (about, numbers): over the sections on
+   * a phone, heading the second column on a desktop.
+   */
+  summary?: JSX.Element | undefined;
   /** Override pull-to-refresh, or pass `false` to opt out. */
   onRefresh?: ScreenRefreshHandler | false | undefined;
 } & (
@@ -141,6 +146,7 @@ export function Profile(props: ProfileProps): JSX.Element {
       identity={props.identity}
       identityActions={profileTasks(props, wide)}
       identityBanner={props.subject !== 'automation'}
+      summary={props.summary}
       rail={props.related}
     >
       {props.children}
@@ -329,32 +335,42 @@ export function PortraitSeed(props: {
   seed: string;
   testId: string;
   onSeedChange: (seed: string) => void;
-  onRandomize: () => void;
+  /** Omitted where the page offers its own labelled way to a new look. */
+  onRandomize?: (() => void) | undefined;
   onCopy: () => void;
   disabled?: boolean | undefined;
 }): JSX.Element {
   const { t } = useLingui();
 
   return (
-    <PickerSection label={<Trans>Seed</Trans>}>
+    <PickerSection
+      label={<Trans>Seed</Trans>}
+      description={
+        <Trans>The code for this look. Paste one to get the same avatar.</Trans>
+      }
+    >
       <Section purpose="editor">
         <Section purpose="field">
           <Field
             meaning="seed"
             value={props.seed}
-            placeholder={t`Empty: your default look`}
+            placeholder={t`Your default look`}
             onEdit={props.onSeedChange}
             accessibleName={t`Seed`}
             disabled={props.disabled === true}
             dataSet={{ testid: props.testId }}
           />
         </Section>
-        <Command
-          intent="randomize-seed"
-          run={props.onRandomize}
-          disabled={props.disabled === true}
-          label={t`Randomize`}
-        />
+        <Show when={props.onRandomize}>
+          {(randomize) => (
+            <Command
+              intent="randomize-seed"
+              run={randomize()}
+              disabled={props.disabled === true}
+              label={t`Randomize`}
+            />
+          )}
+        </Show>
         <Command
           intent="copy-seed"
           run={() => props.onCopy()}

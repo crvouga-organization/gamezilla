@@ -36,11 +36,81 @@ function workspaceFillState(
   return workspace.hasAttribute('data-fill') ? 'filled' : 'pending';
 }
 
+const SMALLEST_RELAXATION = 0.01;
+
+function drawnHeight(content: HTMLElement): number {
+  let top = Number.POSITIVE_INFINITY;
+  let bottom = 0;
+  for (const child of content.children) {
+    if (!(child instanceof HTMLElement) || child.offsetHeight === 0) continue;
+    top = Math.min(top, child.offsetTop);
+    bottom = Math.max(
+      bottom,
+      child.offsetTop + Math.max(child.offsetHeight, child.scrollHeight)
+    );
+  }
+  return bottom > top ? bottom - top : content.scrollHeight;
+}
+
+function roomierScale(
+  box: HTMLElement,
+  content: HTMLElement,
+  scale: number
+): number {
+  if (scale === 1) return scale;
+  const next = compositeScale(
+    box.clientWidth,
+    box.clientHeight,
+    0,
+    drawnHeight(content)
+  );
+  return next - scale > SMALLEST_RELAXATION ? next : scale;
+}
+
+function createRelaxations(content: HTMLElement) {
+  let refused = Number.POSITIVE_INFINITY;
+  let trying: number | null = null;
+  const fitsItself = (): boolean =>
+    content.querySelector('[data-board-fits="itself"]') !== null;
+  return {
+    allowed: (): boolean => drawnHeight(content) < refused,
+    tried: (): void => {
+      trying = drawnHeight(content);
+      if (fitsItself()) refused = trying;
+    },
+    overflowed: (): void => {
+      if (trying !== null) refused = trying;
+      trying = null;
+    },
+    held: (): void => {
+      trying = null;
+    },
+    forget: (): void => {
+      refused = Number.POSITIVE_INFINITY;
+      trying = null;
+    },
+  };
+}
+
 function fitContents(box: HTMLElement, content: HTMLElement) {
   let width = 0;
   let height = 0;
   let scale = 1;
   let fills = false;
+  const relaxations = createRelaxations(content);
+  const zoom = (next: number): void => {
+    scale = next;
+    if (next === 1) content.style.removeProperty('zoom');
+    else content.style.zoom = String(next);
+  };
+  const relax = (): void => {
+    relaxations.held();
+    if (!relaxations.allowed()) return;
+    const next = roomierScale(box, content, scale);
+    if (next === scale) return;
+    relaxations.tried();
+    zoom(next);
+  };
   return (reset = false) => {
     const state = workspaceFillState(content);
     if (state === 'pending') return scale;
@@ -54,21 +124,22 @@ function fitContents(box: HTMLElement, content: HTMLElement) {
       fills = filling;
       width = box.clientWidth;
       height = box.clientHeight;
-      scale = 1;
-      content.style.removeProperty('zoom');
+      zoom(1);
+      relaxations.forget();
       return undefined;
     }
-    if (box.scrollHeight <= height && box.scrollWidth <= width) return scale;
+    if (box.scrollHeight <= height && box.scrollWidth <= width) {
+      relax();
+      return scale;
+    }
+    relaxations.overflowed();
     const next = compositeScale(
       width,
       height,
       content.scrollWidth,
       content.scrollHeight
     );
-    if (next > 0 && next < scale) {
-      scale = next;
-      content.style.zoom = String(next);
-    }
+    if (next > 0 && next < scale) zoom(next);
     return scale;
   };
 }

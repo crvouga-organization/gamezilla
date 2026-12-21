@@ -16,18 +16,19 @@ const meta = {
     status: 'ready',
     device: PHONE,
     copy: fn(async () => undefined),
+    onOpenDevices: fn(),
   },
 } satisfies Meta<typeof AccountDeviceDetailScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** This install: badge, its session and when that session expires. */
+/** This device: the badge, and how long its sign-in lasts. */
 export const CurrentDevice: Story = {};
 
-/** Another install: no session visible from here, its browser user agent. */
+/** Another device: what to do if it is not yours, and its browser string. */
 export const OtherDevice: Story = { args: { device: WEB } };
 
-/** A device that reported almost nothing: the id-based title and dashes. */
+/** A device that reported almost nothing: a plain title and no empty rows. */
 export const SparseDevice: Story = { args: { device: TABLET } };
 
 /** The link names no device at all. */

@@ -261,6 +261,16 @@
     color: var(--ui-color-tint);
   }
 
+  .btn[data-face="primary-ghost"]:is(:enabled:active, [data-pressed="true"]) {
+    color: var(--ui-color-tint-hover);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn[data-face="primary-ghost"]:enabled:hover {
+      color: var(--ui-color-tint-hover);
+    }
+  }
+
   .btn[data-face="reward-ghost"] {
     color: var(--ui-color-reward);
     --ui-on-fg: var(--ui-color-reward);

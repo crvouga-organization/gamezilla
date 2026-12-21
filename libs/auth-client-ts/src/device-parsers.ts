@@ -63,29 +63,24 @@ export function formatAppLine(
   return EM_DASH;
 }
 
-export function formatDeviceListTitle(args: {
-  deviceId: string;
+export function formatDay(value: string | null): string | null {
+  if (value === null) return null;
+  const ms = Date.parse(value);
+  if (Number.isNaN(ms)) return null;
+  return dateTimeFormat(undefined, { dateStyle: 'medium' }).format(ms);
+}
+
+export function deviceGivenName(args: {
   deviceName: string | null;
   deviceBrand: string | null;
   deviceModelName: string | null;
-}): string {
-  const { deviceId, deviceName, deviceBrand, deviceModelName } = args;
-  if (deviceName !== null && deviceName.trim().length > 0) {
-    return deviceName.trim();
-  }
-  const model = formatModelLine(deviceBrand, deviceModelName);
-  if (model !== EM_DASH) return model;
-  return `Device ${deviceId.slice(0, 8)}\u2026`;
+}): string | null {
+  const name = args.deviceName?.trim() ?? '';
+  if (name.length > 0) return name;
+  const model = formatModelLine(args.deviceBrand, args.deviceModelName);
+  return model === EM_DASH ? null : model;
 }
 
-export function formatDeviceListCaption(args: {
-  osName: string | null;
-  osVersion: string | null;
-  lastSeenAt: string | null;
-  createdAt: string | null;
-}): string {
-  const { osName, osVersion, lastSeenAt, createdAt } = args;
-  const last = formatTimestamp(lastSeenAt ?? createdAt);
-  if (osName === null) return `Last seen ${last}`;
-  return `${formatOsLine(osName, osVersion)}, last seen ${last}`;
+export function knownOrNull(line: string): string | null {
+  return line === EM_DASH ? null : line;
 }

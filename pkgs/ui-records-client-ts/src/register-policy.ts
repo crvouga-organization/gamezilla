@@ -21,8 +21,8 @@ export function attributePlan(kind: FactKind) {
 
 type Issue = {
   readonly title: string;
-  readonly body: string;
   readonly onRetry: () => void;
+  readonly asOf?: string | undefined;
 };
 export type Retrieval =
   | { readonly state: 'ready' }

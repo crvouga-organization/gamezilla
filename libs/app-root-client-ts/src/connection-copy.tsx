@@ -1,6 +1,8 @@
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import { createOriginAvailabilitySnapshot } from '@pkgs/http-client-client-ts/solid';
+import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { useLingui as useLinguiRuntime } from '@pkgs/lingui-solid-client-ts/runtime';
 import type { Availability } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { Accessor } from 'solid-js';
 import {
@@ -54,7 +56,7 @@ export function useConnectionExplanation(): (cause: ConnectionCause) => string {
     if (cause === 'checking')
       return t`Checking whether ${productName} can be reached.`;
     if (cause === 'workingOffline')
-      return t`You chose to work offline. Turn off Work offline in Settings to share what you do.`;
+      return t`You chose to work offline. What you do stays on this device until you work online again.`;
     if (cause === 'deviceOffline')
       return t`This device has no internet connection. Check Wi-Fi or mobile data. The app keeps trying on its own.`;
     return t`This device is online, but ${productName} can’t be reached right now. This isn’t something you did. The app keeps trying on its own.`;
@@ -69,4 +71,16 @@ export function useConnectivityStatusLabel(): (status: Availability) => string {
     if (status === 'pending') return t`Syncing`;
     return t`Sync issue`;
   };
+}
+
+export function useLastSyncedLabel(): (atMs: number | null) => string {
+  const { t } = useLingui();
+  const { i18n } = useLinguiRuntime();
+  return (atMs) =>
+    atMs === null
+      ? t`Not yet`
+      : dateTimeFormat(i18n().locale, {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }).format(new Date(atMs));
 }

@@ -24,6 +24,7 @@ const MAX_TOGETHER_PICKS = 2;
 const MAX_RECENT_PICKS = 2;
 
 export const SPACE_QUICK_ACTIONS_TEST_ID = 'space-quick-actions';
+export const SPACE_HOME_INVITE_TEST_ID = 'space-home-invite';
 
 export function spaceQuickActionTestId(gameId: string, screen: string): string {
   return `space-quick-action-${gameId}-${screen}`;

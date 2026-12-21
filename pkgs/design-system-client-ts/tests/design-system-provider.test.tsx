@@ -245,14 +245,14 @@ async function assertSynchronizedControls(): Promise<void> {
     );
   }
   mountDesignSystem(PairedControls);
-  const toggle = screen.getByRole('switch', { name: 'Sound effects' });
+  const toggle = screen.getByRole('switch', { name: 'Sound' });
   expect(toggle.getAttribute('aria-checked')).toBe('true');
   expect(await screen.findByRole('slider', { name: 'Volume' })).toBeTruthy();
   expect(screen.getByRole('switch', { name: 'Interface sounds' })).toBeTruthy();
   expect(screen.getByRole('switch', { name: 'Gameplay effects' })).toBeTruthy();
   expect(screen.getByRole('switch', { name: 'Companion voice' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Sound menu' }));
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Mute sound effects' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Mute sound' }));
   flush();
   expect(toggle.getAttribute('aria-checked')).toBe('false');
   expect(screen.queryByRole('slider', { name: 'Volume' })).toBeNull();
@@ -272,7 +272,7 @@ function assertMusicSwitchFollowsMute(): void {
   fireEvent.click(musicSwitch);
   flush();
   expect(musicSwitch.getAttribute('aria-checked')).toBe('false');
-  const effects = screen.getByRole('switch', { name: 'Sound effects' });
+  const effects = screen.getByRole('switch', { name: 'Sound' });
   fireEvent.click(effects);
   flush();
   expect(screen.queryByRole('switch', { name: 'Game music' })).toBeNull();
@@ -290,7 +290,7 @@ describe('DesignSystemProvider controls', () => {
     await assertSynchronizedControls();
   });
 
-  test('Game music switch keeps its choice and follows Sound effects mute', () => {
+  test('Game music switch keeps its choice and follows the Sound switch', () => {
     assertMusicSwitchFollowsMute();
   });
 

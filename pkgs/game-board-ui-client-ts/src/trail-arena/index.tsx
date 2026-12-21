@@ -240,7 +240,8 @@ function riderCamera(props: TrailArenaProps) {
     if (selected && selected.scope === local())
       return props.riders.find((r) => r.index === selected.target);
     if (props.camera === 'arena') return undefined;
-    return props.riders.find((r) => String(r.index) === local());
+    const own = props.riders.find((r) => String(r.index) === local());
+    return own?.alive ? own : undefined;
   });
   return {
     rider,

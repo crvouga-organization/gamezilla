@@ -5,6 +5,7 @@ import {
   StackHorizontal,
   StackVertical,
 } from '@pkgs/ui-root-client-ts/stack';
+import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { PublicationKind } from './library';
@@ -19,9 +20,37 @@ type Draft = {
   title: JSX.Element;
   state: JSX.Element;
   issues: JSX.Element;
-  changes: JSX.Element;
+  /** Editing tools ranked by use: history first, then looks at the draft. */
+  tools: JSX.Element;
+  /** Where the draft stands and the one next step toward publishing. */
+  next: JSX.Element;
   children: JSX.Element;
 };
+
+function AuthoringCommands(props: Pick<Draft, 'tools' | 'next'>) {
+  const layout = useLayoutMode();
+  const wide = () => layout() === 'wide';
+  return (
+    <Stack
+      direction={wide() ? 'horizontal' : 'vertical'}
+      align={wide() ? 'center' : 'stretch'}
+      gap="sm"
+      justify="between"
+    >
+      <StackHorizontal gap="sm" align="center" wrap>
+        {props.tools}
+      </StackHorizontal>
+      <Stack
+        direction={wide() ? 'horizontal' : 'vertical'}
+        align={wide() ? 'center' : 'stretch'}
+        gap="sm"
+        shrink
+      >
+        {props.next}
+      </Stack>
+    </Stack>
+  );
+}
 
 /** Present the draft for the current authoring step and expose its editing commands. */
 export function Authoring(props: Draft) {
@@ -58,13 +87,7 @@ export function Authoring(props: Draft) {
       commandsLabel={t`Building commands`}
       commands={
         <Show when={editing()}>
-          <Stack
-            direction={{ base: 'vertical', md: 'horizontal' }}
-            gap="sm"
-            justify="between"
-          >
-            {props.changes}
-          </Stack>
+          <AuthoringCommands tools={props.tools} next={props.next} />
         </Show>
       }
     >
@@ -90,6 +113,8 @@ export function Workflow(props: {
   milestones: readonly MilestoneTask[];
   next: JSX.Element;
   explanation: JSX.Element;
+  /** What blocks the next task and where to correct it, said before the steps. */
+  finding?: JSX.Element;
   testId: string;
 }) {
   const { t } = useLingui();
@@ -101,6 +126,7 @@ export function Workflow(props: {
           {props.explanation}
         </StackHorizontal>
       </StackVertical>
+      {props.finding}
       <StepTrack
         label={props.objective}
         stateNames={{

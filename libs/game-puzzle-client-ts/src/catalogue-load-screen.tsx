@@ -1,5 +1,6 @@
 import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
 import { DefineBackButton } from '@libs/spaces-client-ts/spaces-nav-context';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { placeBehind } from '@pkgs/turn-game-client-ts/screen-places';
 import {
   type ScreenPlaceNavigation,
@@ -17,6 +18,7 @@ import {
   Show,
   untrack,
 } from 'solid-js';
+import { denialWithWayForward } from './catalogue-denial';
 import type {
   CatalogueLoad,
   CatalogueLoadClient,
@@ -156,11 +158,17 @@ export function CatalogueLoadScreen(
     stage,
     useNavigationState('catalogue-load-place')
   );
-  const denial = useDenialView({
+  const { t } = useLingui();
+  const refusal = useDenialView({
     get decision() {
       return load.decision();
     },
   });
+  const denial = createMemo(() =>
+    denialWithWayForward(refusal(), {
+      body: t`Ask an administrator for puzzle team access.`,
+    })
+  );
   const file = useCatalogueSource(load, nav);
   const leaves = createMemo(
     () => placeBehind(CATALOGUE_LOAD_PLACES, stage(), nav.place()) === null

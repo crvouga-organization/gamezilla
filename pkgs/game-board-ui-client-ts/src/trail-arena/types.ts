@@ -119,6 +119,10 @@ export type TrailArenaProps = TrailControls & {
    * glance.
    */
   readonly heads?: 'regular' | 'large' | undefined;
+  /**
+   * `follow` keeps the person's own rider in view while it rides; once it
+   * is out the whole arena shows, so the rest of the round can be watched.
+   */
   readonly camera?: 'follow' | 'arena' | undefined;
 };
 

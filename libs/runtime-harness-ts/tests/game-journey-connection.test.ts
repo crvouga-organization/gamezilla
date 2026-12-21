@@ -108,7 +108,7 @@ test('a move waits for reconnection even after its opponent move is visible', as
     return {
       ...node,
       key: async (key) => {
-        if (!online) throw new Error('This action needs a connection.');
+        if (!online) throw new Error('needs a connection.');
         await node.key(key);
       },
       expect: {

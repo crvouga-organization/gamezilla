@@ -35,7 +35,7 @@ test('pressing a refused nine of diamonds shows its follow-suit reason once and 
   const status = view.getByTestId('availability-refusal');
   expect(status.textContent).toBe(reason);
   expect(status.getAttribute('role')).toBe('status');
-  expect(status.getAttribute('data-spoken-only')).toBe('true');
-  const visible = view.getByText(reason, { selector: 'span' });
-  expect(visible.parentElement?.getAttribute('data-emphasis')).toBe('true');
+  const guidance = view.container.querySelector('[data-reason]');
+  expect(guidance?.textContent).toBe(reason);
+  expect(guidance?.getAttribute('data-said')).toBe('true');
 });

@@ -34,7 +34,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Config has synced: sign-in, features, infrastructure and the raw snapshot. */
+/** Config has synced: every server setting in one list, then the raw snapshot. */
 export const Synced: Story = {};
 
 /** Local SQLite has not hydrated; an empty snapshot is not "all off". */
@@ -42,7 +42,7 @@ export const Loading: Story = {
   args: { status: 'loading', config: DEFAULT_CLIENT_RUNTIME_CONFIG, rows: [] },
 };
 
-/** Hydrated with no rows yet: every feature reads off, live updates not set. */
+/** Hydrated with no rows yet: the list says these are defaults, not server values. */
 export const NothingSynced: Story = {
   args: { config: DEFAULT_CLIENT_RUNTIME_CONFIG, rows: [] },
 };

@@ -9,6 +9,7 @@ import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 import type { ContentAuthorPublication } from './author-publication';
 import { ContentPublicationControlsView } from './content-publication-controls-view';
+import type { FixPlace } from './content-publication-steps';
 
 function validationMessage(draft: ContentDraft | undefined): string {
   if (draft?.validation_status !== 'invalid') return '';
@@ -63,8 +64,8 @@ export function ContentPublicationControls(props: {
   disabled: boolean;
   before?: ((next: Accessor<boolean>) => JSX.Element) | undefined;
   onWithdraw: () => void;
-  /** Opens the details or the board, to correct what blocks publishing. */
-  onFix: (where: 'details' | 'board') => void;
+  /** Opens the place that corrects what blocks publishing. */
+  onFix: (where: FixPlace) => void;
 }): JSX.Element {
   const decision = useDecision(PERMISSION.puzzlesPublishContent, () => ({
     puzzleOwnerId: props.document.owner_id,
@@ -86,6 +87,7 @@ export function ContentPublicationControls(props: {
       )}
       proven={tools().proven()}
       waitingOn={props.publication.waitingOn()}
+      packGap={props.publication.packGap()}
       pending={props.publication.status.pending()}
       copyState={props.publication.copyState()}
       publishDenial={publishDenial()}

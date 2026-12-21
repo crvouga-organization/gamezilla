@@ -68,17 +68,54 @@ function MatchActivityRow(props: {
   );
 }
 
-function MatchRecord(props: {
-  readonly state: Extract<MatchActivityState, { kind: 'ready' }>;
-}): JSX.Element {
+type ReadyActivity = Extract<MatchActivityState, { kind: 'ready' }>;
+
+function NoMatches(props: { readonly children?: JSX.Element }): JSX.Element {
+  return (
+    <Section purpose="results">
+      {props.children}
+      <Empty
+        scope="section"
+        subject="matchmaking"
+        title={<Trans>No matches yet</Trans>}
+        body={<Trans>Find an opponent in a space to play one.</Trans>}
+        dataSet={{ testid: 'profile-match-activity-empty' }}
+      />
+    </Section>
+  );
+}
+
+function MatchRecord(props: { readonly state: ReadyActivity }): JSX.Element {
   const { t } = useLingui();
+  return (
+    <Show
+      when={
+        props.state.values.finished > 0 || props.state.values.recent.length > 0
+      }
+      fallback={
+        <MatchSection title={<Trans>Match stats</Trans>}>
+          <NoMatches>
+            <SavedResultsCaption notice={props.state.notice} />
+          </NoMatches>
+        </MatchSection>
+      }
+    >
+      <MatchFigures state={props.state} label={t`Match stats`} />
+    </Show>
+  );
+}
+
+function MatchFigures(props: {
+  readonly state: ReadyActivity;
+  readonly label: string;
+}): JSX.Element {
   return (
     <Section purpose="directory">
       <MatchSection title={<Trans>Match stats</Trans>}>
         <SavedResultsCaption notice={props.state.notice} />
         <Summary
           state="ready"
-          label={t`Match stats`}
+          label={props.label}
           figures={[
             {
               label: <Trans>Finished</Trans>,
@@ -101,17 +138,7 @@ function MatchRecord(props: {
       <MatchSection title={<Trans>Recent match activity</Trans>}>
         <Show
           when={props.state.values.recent.length > 0}
-          fallback={
-            <Section purpose="results">
-              <Empty
-                scope="section"
-                subject="matchmaking"
-                title={<Trans>No finished matches yet</Trans>}
-                body={<Trans>Find an opponent in a space to play one.</Trans>}
-                dataSet={{ testid: 'profile-match-activity-empty' }}
-              />
-            </Section>
-          }
+          fallback={<NoMatches />}
         >
           <Collection
             scope="sequence"

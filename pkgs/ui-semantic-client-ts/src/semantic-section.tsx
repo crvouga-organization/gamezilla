@@ -8,6 +8,7 @@ import { ScreenBodyScrollView } from '@pkgs/ui-root-client-ts/screen-body-scroll
 import { KeepAlivePane } from '@pkgs/ui-root-client-ts/screen-focus';
 import { createScrollTarget } from '@pkgs/ui-root-client-ts/scroll';
 import { ScrollView } from '@pkgs/ui-root-client-ts/scroll-view';
+import { StackHorizontal } from '@pkgs/ui-root-client-ts/stack';
 import { Tabs } from '@pkgs/ui-root-client-ts/tabs';
 import { useOptionalBreakpoint } from '@pkgs/ui-root-client-ts/theme-context';
 import { normalizePath } from '@pkgs/ui-root-shared-ts/href';
@@ -25,6 +26,7 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
+import './private-layout.css';
 import type { Tracking } from './structure-policy';
 import {
   adaptiveSection,
@@ -46,7 +48,11 @@ type Content = {
   readonly dataSet?: Tracking | undefined;
   readonly testId?: string | undefined;
 };
-type NamedPurpose = 'portrait' | 'wordActions' | 'alternativeActions';
+type NamedPurpose =
+  | 'portrait'
+  | 'wordActions'
+  | 'alternativeActions'
+  | 'moreActions';
 type BoardPurpose = 'playArea' | 'promotion';
 type SectionProps = Content &
   (
@@ -208,21 +214,39 @@ export function Task(
   );
 }
 
-/** Related units retain their document order as available space changes. */
+/**
+ * Related units retain their document order as available space changes.
+ * Figures and peer choices share each row equally, never break a label, and
+ * move whole to the next row when they do not fit, so no row leaves a hole.
+ */
 export function Related(
   props: Content & { relationship: Relationship }
 ): JSX.Element {
   const plan = () => relatedPlan(props.relationship);
   return (
-    <Grid
-      columns={plan().columns}
-      align={plan().align}
-      gap={plan().gap}
-      testId={props.testId}
-      dataSet={props.dataSet}
+    <Show
+      when={plan().fit}
+      fallback={
+        <Grid
+          columns={plan().columns ?? 1}
+          align={plan().align}
+          gap={plan().gap}
+          testId={props.testId}
+          dataSet={props.dataSet}
+        >
+          {props.children}
+        </Grid>
+      }
     >
-      {props.children}
-    </Grid>
+      <StackHorizontal
+        wrap
+        gap={plan().gap}
+        testId={props.testId}
+        dataSet={{ ...props.dataSet, related: 'fit' }}
+      >
+        {props.children}
+      </StackHorizontal>
+    </Show>
   );
 }
 

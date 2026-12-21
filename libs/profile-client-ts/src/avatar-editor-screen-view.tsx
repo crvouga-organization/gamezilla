@@ -2,6 +2,7 @@ import type { AvatarConfig } from '@libs/profile-shared-ts/avatar-config';
 import { resolveAvatarSeed } from '@libs/profile-shared-ts/avatar-config';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Edit } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import type { Ancestor } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Page } from '@pkgs/ui-semantic-client-ts/semantic-page';
@@ -131,6 +132,7 @@ function StyleAndTraits(props: {
 function EditorContent(props: {
   readonly editor: AvatarEditorScreenViewProps;
 }): JSX.Element {
+  const { t } = useLingui();
   const heroConfig = createMemo<AvatarConfig>(() => ({
     style: avatarStyleKey(props.editor.draft),
     seed: resolveAvatarSeed(props.editor.draft, props.editor.seedFallback),
@@ -146,19 +148,27 @@ function EditorContent(props: {
             purpose="editor"
           />
         </PortraitPreview>
+        <Action
+          scope="step"
+          purpose="alternative"
+          label={t`Shuffle`}
+          name={t`Shuffle for a new look`}
+          task="shuffle"
+          run={() => props.editor.onRandomizeSeed()}
+          dataSet={{ testid: 'profile-avatar-shuffle' }}
+        />
         {props.editor.notice}
+      </Task>
+      <Section purpose="form">
+        <StyleAndTraits editor={props.editor} />
         <PortraitSeed
           testId={Handles.profileAvatarSeed}
           seed={props.editor.draft.seed}
           onSeedChange={(seed) =>
             props.editor.onDraftChange({ ...props.editor.draft, seed })
           }
-          onRandomize={() => props.editor.onRandomizeSeed()}
           onCopy={() => props.editor.onCopySeed()}
         />
-      </Task>
-      <Section purpose="form">
-        <StyleAndTraits editor={props.editor} />
       </Section>
     </Related>
   );
@@ -178,8 +188,9 @@ function avatarEditorBreadcrumbs(
 }
 
 /**
- * `/profile/avatar`, presentational: the avatar preview, seed, style, trait
- * and background pickers, Save / Cancel and the discard confirmation.
+ * `/profile/avatar`, presentational: the avatar preview with Shuffle for a
+ * new look under it, the style, trait and background pickers, the seed that
+ * names the look last, Save / Cancel and the discard confirmation.
  * `AvatarEditorScreen` owns the draft and the save mutation.
  */
 export function AvatarEditorScreenView(
@@ -199,8 +210,11 @@ export function AvatarEditorScreenView(
         consequence="destructive"
         visible={props.confirmingDiscard}
         title={<Trans>Discard changes?</Trans>}
-        message={<Trans>You have unsaved avatar changes.</Trans>}
-        confirmLabel={<Trans>Discard</Trans>}
+        message={
+          <Trans>Your avatar changes are not saved and will be lost.</Trans>
+        }
+        confirmLabel={<Trans>Discard changes</Trans>}
+        cancelLabel={<Trans>Keep editing</Trans>}
         onConfirm={() => props.onConfirmDiscard()}
         onCancel={() => props.onKeepEditing()}
         confirmDataSet={{ testid: Handles.profileAvatarDiscardConfirm }}

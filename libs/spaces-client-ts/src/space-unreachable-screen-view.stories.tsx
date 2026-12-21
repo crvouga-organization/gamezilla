@@ -18,7 +18,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The space did not answer with a connection: Try again or go back. */
+/**
+ * The space did not answer with a connection: what to check, then Try
+ * again or the way back, each label on one line.
+ */
 export const Unreachable: Story = {};
 
 /** Long titles truncate in the breadcrumb. */

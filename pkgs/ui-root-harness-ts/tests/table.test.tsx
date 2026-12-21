@@ -29,6 +29,8 @@ const COLUMNS: readonly TableColumn<Game>[] = [
   },
 ];
 
+const brief = (g: Game) => <span>{`${g.opponent} · ${g.moves} moves`}</span>;
+
 function withSortValue(column: TableColumn<Game>) {
   return {
     ...column,
@@ -44,6 +46,7 @@ describe('Table', () => {
         columns={COLUMNS}
         rows={GAMES}
         rowKey={(g) => g.id}
+        compactRow={brief}
         testId="games"
       />
     ));
@@ -72,6 +75,7 @@ describe('Table', () => {
         columns={COLUMNS}
         rows={GAMES}
         rowKey={(g) => g.id}
+        compactRow={brief}
         onRowPress={(g) => onRowPress(g.id)}
         rowLabel={(g) => `Open game against ${g.opponent}`}
       />
@@ -82,7 +86,9 @@ describe('Table', () => {
     expect(document.activeElement).toBe(ada);
     await user.tab();
     expect(document.activeElement).toBe(
-      screen.getByRole('row', { name: 'Open game against Grace' })
+      screen.getByRole('row', {
+        name: 'Open game against Grace',
+      })
     );
     await user.keyboard('{Enter}');
     await user.keyboard(' ');
@@ -91,7 +97,7 @@ describe('Table', () => {
 });
 
 describe('Table compact list', () => {
-  test('compact: each row is a list item of label / value pairs', async () => {
+  test('compact: each row is its summary, and a pressable one ends in a chevron', async () => {
     const user = userEvent.setup();
     const onRowPress = mock((_id: string) => undefined);
     renderUi(
@@ -101,6 +107,7 @@ describe('Table compact list', () => {
           columns={COLUMNS}
           rows={GAMES}
           rowKey={(g) => g.id}
+          compactRow={brief}
           onRowPress={(g) => onRowPress(g.id)}
           rowLabel={(g) => `Open game against ${g.opponent}`}
         />
@@ -115,10 +122,13 @@ describe('Table compact list', () => {
     const list = screen.getByRole('list', { name: 'Recent games' });
     const items = within(list).getAllByRole('listitem');
     expect(items).toHaveLength(2);
-    const terms = within(nth(items, 0)).getAllByRole('term');
-    expect(terms.map((t) => t.textContent)).toEqual(['Opponent', 'Moves']);
+    expect(within(nth(items, 0)).queryAllByRole('term')).toHaveLength(0);
+    expect(nth(items, 0).textContent).toBe('Ada · 34 moves');
+    expect(
+      nth(items, 0).querySelector('[data-component="Icon"], svg')
+    ).not.toBeNull();
     const row = screen.getByRole('button', {
-      name: 'Open game against Grace Opponent Grace Moves 51',
+      name: 'Open game against Grace Grace · 51 moves',
     });
     row.focus();
     await user.keyboard('{Enter}');
@@ -134,6 +144,7 @@ describe('Table sorting', () => {
         columns={COLUMNS.map(withSortValue)}
         rows={[...GAMES, { id: 'g3', opponent: 'Linus', moves: 40 }]}
         rowKey={(g) => g.id}
+        compactRow={brief}
         defaultSort={{ key: 'moves', direction: 'descending' }}
       />
     ));
@@ -156,8 +167,8 @@ describe('Table sorting', () => {
   });
 });
 
-describe('Table compact cards', () => {
-  test('compact: the primary column heads each card and sort is offered as chips', async () => {
+describe('Table compact sort', () => {
+  test('compact: the order is always a labelled Sort by select, never bare chips', async () => {
     const user = userEvent.setup();
     renderUi(
       () => (
@@ -173,57 +184,26 @@ describe('Table compact cards', () => {
           ]}
           rows={GAMES}
           rowKey={(g) => g.id}
+          compactRow={brief}
           defaultSort={{ key: 'opponent', direction: 'ascending' }}
           testId="games"
         />
       ),
       { width: 390 }
     );
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(screen.getByText('Sort by', { ignore: '[hidden]' })).toBeVisible();
+    expect(screen.getAllByLabelText(/^Sort by/).length).toBeGreaterThan(0);
     const list = screen.getByRole('list', { name: 'Games' });
-    const first = nth(within(list).getAllByRole('listitem'), 0);
-    expect(
-      within(first)
-        .getAllByRole('term')
-        .map((t) => t.textContent)
-    ).toEqual(['Moves']);
-    expect(first.textContent.startsWith('Ada')).toBe(true);
-    expect(first).not.toHaveAttribute('data-pressable');
-    await user.click(screen.getByRole('radio', { name: 'Moves' }));
+    expect(nth(within(list).getAllByRole('listitem'), 0)).not.toHaveAttribute(
+      'data-pressable'
+    );
     await user.click(screen.getByRole('button', { name: 'Sort descending' }));
     const items = within(list).getAllByRole('listitem');
     expect(items.map((item) => item.dataset['testid'])).toEqual([
       'games-g2',
       'games-g1',
     ]);
-  });
-});
-
-describe('Table compact sort for wide tables', () => {
-  test('compact: past four sortable columns, sort is one Sort by select instead of a wall of chips', () => {
-    const columns = ['a', 'b', 'c', 'd', 'e'].map((key, index) => ({
-      key,
-      header: `Column ${key}`,
-      primary: index === 0,
-      render: (g: Game) => g.opponent,
-      sortValue: (g: Game) => g.opponent,
-    }));
-    renderUi(
-      () => (
-        <Table
-          label="Games"
-          columns={columns}
-          rows={GAMES}
-          rowKey={(g) => g.id}
-          defaultSort={{ key: 'a', direction: 'ascending' }}
-        />
-      ),
-      { width: 390 }
-    );
-    expect(screen.queryAllByRole('radio')).toHaveLength(0);
-    expect(screen.getAllByLabelText('Sort by').length).toBeGreaterThan(0);
-    expect(
-      screen.getByRole('button', { name: 'Sort descending' })
-    ).toBeInTheDocument();
   });
 });
 
@@ -234,6 +214,7 @@ describe('Table rows and targets', () => {
         columns={COLUMNS}
         rows={GAMES}
         rowKey={(g) => g.id}
+        compactRow={brief}
         onRowPress={() => undefined}
         testId="games"
       />
@@ -243,19 +224,43 @@ describe('Table rows and targets', () => {
       'true'
     );
   });
+});
 
+describe('Table row cue', () => {
+  test('wide: a pressable row ends in a chevron cell, a static row does not', () => {
+    renderUi(() => (
+      <Table
+        columns={COLUMNS}
+        rows={GAMES}
+        rowKey={(g) => g.id}
+        compactRow={brief}
+        onRowPress={() => undefined}
+        testId="games"
+      />
+    ));
+    const pressable = screen.getByTestId('games-g1');
+    const end = pressable.lastElementChild;
+    expect(end?.getAttribute('aria-hidden')).toBe('true');
+    expect(end?.querySelector('svg')).not.toBeNull();
+    expect(within(pressable).getAllByRole('cell')).toHaveLength(2);
+  });
+});
+
+describe('Table targets', () => {
   // regression: table-sort-header-under-touch-minimum
-  test('wide: a sortable column heading is a target of at least 24px', () => {
+  test('wide: a sortable column heading presses as a 44px target', () => {
     renderUi(() => (
       <Table
         caption="Recent games"
         columns={[{ ...nth(COLUMNS, 0), sortValue: (g: Game) => g.opponent }]}
         rows={GAMES}
         rowKey={(g) => g.id}
+        compactRow={brief}
       />
     ));
     const heading = screen.getByRole('button', { name: 'Opponent' });
     expect(heading.className).toMatch(/\bmin-h-(6|7|8|9|10|11)\b/);
+    expect(heading.classList.contains('hitTarget')).toBe(true);
   });
 
   test('the empty slot replaces the rows', () => {
@@ -264,6 +269,7 @@ describe('Table rows and targets', () => {
         columns={COLUMNS}
         rows={[]}
         rowKey={(g) => g.id}
+        compactRow={brief}
         empty={<p>{'No games yet'}</p>}
       />
     ));

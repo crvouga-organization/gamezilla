@@ -6,12 +6,21 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show, untrack } from 'solid-js';
 import { fn } from 'storybook/test';
+import { attemptFigures, type FigureSource } from './content-attempt-figures';
 import {
   type AttemptFigure,
   type ContentAttemptPack,
   PuzzlePackStageScreenView,
   type PuzzlePackStageScreenViewProps,
 } from './puzzle-pack-stage-screen-view';
+
+export function storyFigures(
+  source: FigureSource,
+  definition: string,
+  state: string
+): readonly AttemptFigure[] {
+  return attemptFigures(source, definition, state);
+}
 
 export const ATTEMPT_STORY_ARGS = {
   status: 'ready',

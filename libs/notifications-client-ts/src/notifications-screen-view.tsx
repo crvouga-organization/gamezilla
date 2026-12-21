@@ -3,9 +3,7 @@ import type {
   NotificationFilter,
   NotificationSection,
 } from '@libs/notifications-shared-ts/notification';
-import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
-import type { PageAction } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Directory } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import {
@@ -19,7 +17,7 @@ import type { InboxChoiceFailure } from './inbox-choice-failure';
 import { InboxChoiceFailureNotice } from './inbox-choice-failure-notice';
 import { NotificationsFilterBar } from './notifications-filter-bar';
 
-import { NotificationsList } from './notifications-list';
+import { type MarkAllRead, NotificationsList } from './notifications-list';
 
 export type NotificationsScreenViewProps = {
   /** The inbox under the current filter, grouped by day. */
@@ -39,31 +37,6 @@ export type NotificationsScreenViewProps = {
   readonly onMarkAllRead: () => void;
 };
 
-function useMarkAllReadAction(
-  props: {
-    readonly notification: Pick<
-      NotificationsScreenViewProps,
-      'markingAllRead' | 'onMarkAllRead'
-    >;
-  },
-  hasUnread: () => boolean
-) {
-  const { t } = useLingui();
-  return createMemo((): readonly PageAction[] =>
-    hasUnread()
-      ? [
-          {
-            task: 'mark-read',
-            label: t`Mark all read`,
-            pending: props.notification.markingAllRead,
-            run: () => props.notification.onMarkAllRead(),
-            dataSet: { testid: Handles.notificationsMarkAllRead },
-          },
-        ]
-      : []
-  );
-}
-
 function InboxView(props: {
   readonly notification: NotificationsScreenViewProps;
 }): JSX.Element {
@@ -72,13 +45,18 @@ function InboxView(props: {
     props.notification.sections.some((section) =>
       section.items.some((item) => item.isUnread)
     );
-  const actions = useMarkAllReadAction(props, hasUnread);
+  const markAllRead = createMemo((): MarkAllRead | undefined =>
+    hasUnread()
+      ? {
+          pending: props.notification.markingAllRead,
+          run: () => props.notification.onMarkAllRead(),
+        }
+      : undefined
+  );
   return (
     <Directory
       route="notifications"
       trail={[{ name: t`Notifications` }]}
-      actions={actions()}
-      actionsMayChange
       tools={
         <Alerts scope="page" lifetime="event">
           <Show when={props.notification.failure} keyed>
@@ -97,6 +75,7 @@ function InboxView(props: {
             isLoading={props.notification.isLoading}
             filter={filter}
             renderCard={props.notification.renderCard}
+            markAllRead={markAllRead()}
           />
         )}
       </NotificationsFilterBar>
@@ -107,8 +86,9 @@ function InboxView(props: {
 /**
  * `/notifications`, presentational: the inbox under its filter tabs, day
  * sections, Mark all read, a failed choice's notice, and its loading, empty
- * and permission-denied states. Mark all read sits in the header beside the
- * title. On every size the inbox is one list: what needs the person first,
+ * and permission-denied states. Mark all read sits at the end of the list's
+ * first heading, with the notifications it clears, so the page title keeps
+ * its whole width on a phone. On every size the inbox is one list: what needs the person first,
  * then the Activity timeline under it, so the "All" filter shows all of it
  * in one place. A desktop gives it the content column every other page
  * has, from the breadcrumb's edge to the column's end, each card's answers

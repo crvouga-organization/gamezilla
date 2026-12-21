@@ -1,4 +1,6 @@
+import { ResumeGame } from '@pkgs/game-ui-client-ts/return-to-game';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
+import type { JSX } from '@solidjs/web';
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -9,46 +11,24 @@ import {
 } from './game-home-screen-view';
 import { storyGame } from './game-menu-catalog.example';
 
-function sharedChoices(name: string): readonly GameMenuChoiceView[] {
-  return [
-    {
-      screen: 'multiplayer',
-      title: 'Find rated match',
-      caption: `Meet another ${name} player`,
-    },
-    {
-      screen: 'vs-human',
-      title: 'Play with friends',
-      caption: 'Play the people in this space',
-    },
-    {
-      screen: 'vs-bot',
-      title: 'Play against bots',
-      caption: 'Play on your own, against a bot',
-    },
-    {
-      screen: 'history',
-      title: 'History and stats',
-      caption: 'Review your games, wins and draws',
-    },
-  ];
-}
-
-const CHOICES = sharedChoices('Connect Four');
+const CHOICES: readonly GameMenuChoiceView[] = [
+  { screen: 'multiplayer', title: 'Find rated match' },
+  { screen: 'vs-human', title: 'Play with friends' },
+  { screen: 'vs-bot', title: 'Play against bots' },
+  { screen: 'history', title: 'History and stats' },
+];
 
 const PUZZLE_CHOICES: readonly GameMenuChoiceView[] = [
-  ...sharedChoices('Chess').slice(0, 2),
+  ...CHOICES.slice(0, 2),
   {
     screen: 'puzzle',
     title: 'Solve rated puzzles',
-    caption: 'Solve rated puzzles and climb the ladder',
   },
   {
     screen: 'history',
     title: 'History and stats',
-    caption: 'Your games and puzzle stats',
   },
-  { screen: 'settings', title: 'Settings', caption: 'Board and pieces' },
+  { screen: 'settings', title: 'Settings' },
 ];
 
 const meta = {
@@ -67,10 +47,12 @@ const meta = {
       title={args.title}
       speaker={args.speaker}
       subtitle={args.subtitle}
+      players={args.players}
       cues={args.cues}
       progress={args.progress}
       choices={args.choices}
       onChoose={args.onChoose}
+      opening={args.opening}
       place={args.place}
       onOpen={args.onOpen}
       gameId={storyGame(context.loaded, { id: args.gameId }).id}
@@ -81,6 +63,7 @@ const meta = {
     title: 'Connect Four',
     gameId: games.connectFour,
     subtitle: 'Drop discs and line up four',
+    players: 2,
     choices: CHOICES,
     onChoose: fn(),
     place: { screen: 'home' },
@@ -90,7 +73,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Matchmaking leads as the primary control, game sessions is a row; history and how to play follow in order. */
+/**
+ * The game's name, what it is and how many play, over every way in as equal
+ * rows in the one order all games share: the ways to play, then looking
+ * back and learning.
+ */
 export const SharedChoices: Story = {
   parameters: {
     storyRoute: {
@@ -102,7 +89,7 @@ export const SharedChoices: Story = {
   },
 };
 
-/** A game offering puzzles and settings: matchmaking leads, puzzles stay a row, settings follow history. */
+/** A game offering puzzles and settings: puzzles follow the ways to play, settings close the list. */
 export const WithPuzzlesAndSettings: Story = {
   parameters: {
     storyRoute: {
@@ -120,27 +107,120 @@ export const WithPuzzlesAndSettings: Story = {
   },
 };
 
+function NoStudy(): JSX.Element {
+  return undefined;
+}
+
+/**
+ * The longest menu a game can have: every way to play, puzzles, the looks
+ * back, practice, lessons and settings, still one list of equal rows.
+ */
+export const EveryChoice: Story = {
+  args: {
+    title: 'Chess',
+    gameId: games.chess,
+    subtitle: 'The classic game of kings',
+    Study: NoStudy,
+    choices: [
+      ...CHOICES.slice(0, 3),
+      {
+        screen: 'tournaments',
+        title: 'Tournaments',
+      },
+      ...PUZZLE_CHOICES.slice(2),
+    ],
+  },
+};
+
+/**
+ * A row says what is happening behind it right now: a search under way,
+ * lessons already done. A row with nothing going on stays a bare title.
+ */
+export const LiveStatus: Story = {
+  args: {
+    choices: [
+      {
+        screen: 'multiplayer',
+        title: 'Find rated match',
+        status: 'Searching for an opponent…',
+      },
+      ...CHOICES.slice(1),
+    ],
+  },
+  render: (args, context) => {
+    const game = storyGame(context.loaded, { id: args.gameId });
+    const done = new Set(game.lesson?.slice(0, 2).map((step) => step.id));
+    return (
+      <GameHomeScreenView
+        title={args.title}
+        subtitle={args.subtitle}
+        players={args.players}
+        choices={args.choices}
+        onChoose={args.onChoose}
+        place={args.place}
+        onOpen={args.onOpen}
+        gameId={game.id}
+        lesson={game.lesson}
+        progress={{ completed: (id) => done.has(id), finish: fn() }}
+      />
+    );
+  },
+};
+
+/**
+ * A game already under way is offered above the menu, so returning to it
+ * comes before starting another; finding a new opponent says why it waits.
+ */
+export const GameUnderWay: Story = {
+  args: {
+    choices: [
+      {
+        screen: 'multiplayer',
+        title: 'Find rated match',
+        status: 'Finish your game first',
+      },
+      ...CHOICES.slice(1),
+    ],
+  },
+  decorators: [
+    (Story) => (
+      <>
+        <ResumeGame
+          scope="space"
+          required={false}
+          kind="custom"
+          onReturn={fn()}
+        />
+        <Story />
+      </>
+    ),
+  ],
+};
+
+/** The row just tapped is marked busy until the screen it names shows. */
+export const OpeningChoice: Story = {
+  args: { opening: 'vs-human' },
+};
+
 /** A bigger game finds players rather than one opponent; the lesson follows its ways to play. */
 export const ManyPlayers: Story = {
   args: {
     title: 'Hearts',
     gameId: games.hearts,
     subtitle: 'Avoid hearts and the queen of spades',
+    players: 4,
     choices: [
       {
         screen: 'multiplayer',
         title: 'Find rated match',
-        caption: 'Meet 3 other Hearts players',
       },
       {
         screen: 'vs-human',
         title: 'Play with friends',
-        caption: 'Play the people in this space',
       },
       {
         screen: 'vs-bot',
         title: 'Play against bots',
-        caption: 'Play on your own, against bots',
       },
     ],
   },
@@ -152,28 +232,25 @@ export const OwnChoicesOnly: Story = {
     title: 'Numberlink',
     gameId: games.numberlink,
     subtitle: 'Connect every pair of numbers',
-
+    players: 1,
     choices: [
       {
         screen: 'puzzle-library',
         title: 'Solve puzzles',
-        caption: 'Continue or start the next puzzle',
       },
       {
         screen: 'puzzle-build',
         title: 'Create puzzles',
-        caption: 'Make your own puzzles and packs',
       },
       {
         screen: 'puzzle-history',
         title: 'History and stats',
-        caption: 'Puzzles you solved and left unfinished',
       },
     ],
   },
 };
 
-/** Long names and captions wrap inside the primary control and the rows. */
+/** Long names wrap inside the primary control and the rows. */
 export const LongContent: Story = {
   args: {
     title: 'Connect Four: the extended tournament edition',
@@ -181,8 +258,6 @@ export const LongContent: Story = {
       {
         screen: 'multiplayer',
         title: 'Find an opponent among friends, family and bots of every level',
-        caption:
-          'With the people in this space, or bots, then agree the clock and the rules before anyone moves',
       },
       ...CHOICES.slice(1),
     ],
@@ -263,7 +338,6 @@ export const ClassicQuoridor: Story = {
       {
         screen: 'multiplayer',
         title: 'Find rated match',
-        caption: 'Find players for your chosen mode',
       },
       ...CHOICES.filter((choice) => choice.screen !== 'multiplayer'),
     ],

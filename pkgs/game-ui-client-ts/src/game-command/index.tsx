@@ -66,6 +66,50 @@ function gameCommandPolicy(request: Request): Plan {
   }
 }
 
+export function useCommandFailure(): (request: Request) => string {
+  const { t } = useLingui();
+  const plain = (intent: keyof typeof commands): string =>
+    (
+      ({
+        'find-rival': t`Couldn't start the search.`,
+        'stop-search': t`Couldn't stop the search.`,
+        'offer-draw': t`Couldn't offer a draw.`,
+        'accept-draw': t`Couldn't accept the draw.`,
+        'decline-draw': t`Couldn't decline the draw.`,
+        'choose-setup': t`Couldn't save your setup.`,
+        'request-rematch': t`Couldn't ask for a rematch.`,
+        'decline-rematch': t`Couldn't decline the rematch.`,
+        'accept-rematch': t`Couldn't accept the rematch.`,
+        randomize: t`Couldn't make a random setup.`,
+        start: t`Couldn't start the game.`,
+        'change-options': t`Couldn't change the game settings.`,
+        'claim-win': t`Couldn't claim the win.`,
+        'accept-invite': t`Couldn't accept the invitation.`,
+        'decline-invite': t`Couldn't decline the invitation.`,
+        'join-seat': t`Couldn't take the seat.`,
+        'open-table': t`Couldn't open the table.`,
+        reclaim: t`Couldn't take your seat back.`,
+        move: t`Couldn't make that move.`,
+      }) satisfies Record<keyof typeof commands, string>
+    )[intent];
+  return (request) => {
+    switch (request.intent) {
+      case 'find-opponent':
+        return t`Couldn't start the search.`;
+      case 'readiness':
+        return request.ready
+          ? t`Couldn't take back your ready.`
+          : t`Couldn't mark you ready.`;
+      case 'rematch':
+        return t`Couldn't start a rematch.`;
+      case 'new-game':
+        return t`Couldn't start a new game.`;
+      default:
+        return plain(request.intent);
+    }
+  };
+}
+
 type Command = Request & {
   label: JSX.Element;
   run: () => Promise<void>;
@@ -75,9 +119,9 @@ type Command = Request & {
   dataSet?: ComponentDataSet;
 };
 
-/** A move updates the board itself. A command with no visible outcome supplies an acknowledgement. */
+/** A command with no visible outcome supplies an acknowledgement; a failure names the command that did not happen. */
 export function GameCommand(props: Command): JSX.Element {
-  const { t } = useLingui();
+  const failure = useCommandFailure();
   const action = useOperation({
     operation: () => props.run(),
     labels: {
@@ -95,7 +139,7 @@ export function GameCommand(props: Command): JSX.Element {
         return props.acknowledgement;
       },
       get error() {
-        return t`Couldn't do that`;
+        return failure(props);
       },
     },
     get disabled() {

@@ -42,9 +42,15 @@ test('a missing account stops loading and gives a recovery action', () => {
   expect(view.queryByRole('alert')).toBeNull();
   view.time.clock.advance(1);
   expect(view.queryByTestId('boot-loading')).toBeNull();
+  expect(
+    view.getByRole('heading', { name: 'Couldn’t load your account' })
+  ).toBeInTheDocument();
   expect(view.getByRole('alert').textContent).toContain(
-    'Your account could not be loaded'
+    'Everything saved on this device is kept'
   );
+  expect(
+    view.getByRole('button', { name: 'Send feedback' })
+  ).toBeInTheDocument();
   expect(view.getByRole('button', { name: 'Reload app' })).toBeInTheDocument();
   view.bind();
   expect(view.queryByRole('alert')).toBeNull();

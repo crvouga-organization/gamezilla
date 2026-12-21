@@ -54,7 +54,7 @@ test('stale evidence is hidden after a failed refresh', async () => {
   const device = openQueue();
   await screen.findByText('Old title');
   device.answer(availableAnswer(response, { kind: 'failed', reason: 'error' }));
-  await screen.findByText('Reports unavailable. Refresh to retry.');
+  await screen.findByText('Reports could not be loaded');
   expect(screen.queryByText('Old title')).toBeNull();
   expect(device.mutated).toEqual([]);
 });

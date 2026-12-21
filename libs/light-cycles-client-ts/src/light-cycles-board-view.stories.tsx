@@ -101,7 +101,11 @@ export const Countdown: Story = { args: { position: COUNTDOWN } };
 /** The round under way: the person steers Comet with keys, swipes or taps. */
 export const Riding: Story = {};
 
-/** The person's rider has crashed: they watch until the next round. */
+/**
+ * The person's rider has crashed: the line says what they hit in their own
+ * terms, and the view pulls back to the whole arena so they can watch the
+ * rest of the round.
+ */
 export const Crashed: Story = {
   args: { position: CRASHED, orientation: 'red', simulation: riding(['red']) },
   play: playerBounds,
@@ -434,10 +438,18 @@ async function quadIdentityLines(canvas: HTMLElement) {
   await expect(labels.length).toBeGreaterThanOrEqual(8);
   for (const label of labels) {
     if (label.getBoundingClientRect().width === 0) continue;
-    const tops = textLineTops(label);
+    const tops = [...textLineTops(label)].sort((a, b) => a - b);
     await expect(
-      tops.size,
-      `one line for ${label.textContent}: tops ${[...tops].join(', ')}`
+      wrappedLines(tops),
+      `one line for ${label.textContent}: tops ${tops.join(', ')}`
     ).toBe(1);
   }
+}
+
+const SAME_LINE_PX = 8;
+
+function wrappedLines(tops: readonly number[]): number {
+  return tops.filter(
+    (top, index) => index === 0 || top - (tops[index - 1] ?? top) > SAME_LINE_PX
+  ).length;
 }

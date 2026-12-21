@@ -21,7 +21,10 @@ for (const [width, height] of [
     ).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page
-      .getByRole('button', { name: 'Reset local data', exact: true })
+      .getByRole('button', { name: 'Reloading didn’t help?', exact: true })
+      .click();
+    await page
+      .getByRole('button', { name: 'Reset data on this device', exact: true })
       .click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText('Changes that have not synced');

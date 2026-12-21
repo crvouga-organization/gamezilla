@@ -5,7 +5,7 @@ import {
   renderAuthorStory,
 } from '@libs/puzzle-workspace-client-ts/content-author-story.example';
 import { StoryCountingPlayer } from '@libs/puzzle-workspace-client-ts/content-story.example';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
   type ContentPackPreviewItem,
@@ -42,6 +42,7 @@ const meta = {
     items: PACK_ITEMS,
     previewed: null,
     onSelect: fn(),
+    onAddPuzzles: fn(),
     onBack: fn(),
   },
 } satisfies Meta<typeof ContentPackPreviewView>;
@@ -63,6 +64,7 @@ export const Pack: Story = {
             <ContentPackPreviewView
               items={args.items}
               onSelect={args.onSelect}
+              onAddPuzzles={args.onAddPuzzles}
               onBack={args.onBack}
               previewed={
                 args.previewed === null
@@ -101,6 +103,7 @@ export const PackPuzzle: Story = {
             <ContentPackPreviewView
               items={args.items}
               onSelect={args.onSelect}
+              onAddPuzzles={args.onAddPuzzles}
               onBack={args.onBack}
               previewed={
                 args.previewed === null
@@ -121,6 +124,13 @@ export const PackPuzzle: Story = {
 export const EmptyPack: Story = {
   ...Pack,
   args: { items: [] },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Add a puzzle' })
+    );
+    await expect(args.onAddPuzzles).toHaveBeenCalledOnce();
+  },
 };
 
 /** A draft puzzle with no title yet, opened from the pack: named as untitled. */
@@ -154,6 +164,7 @@ export const UntitledPuzzle: Story = {
             <ContentPackPreviewView
               items={args.items}
               onSelect={args.onSelect}
+              onAddPuzzles={args.onAddPuzzles}
               onBack={args.onBack}
               previewed={
                 args.previewed === null

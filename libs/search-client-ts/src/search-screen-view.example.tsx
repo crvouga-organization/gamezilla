@@ -148,8 +148,16 @@ function StoryRequesterRow(props: {
         />
       }
       title={`@${handle()}`}
-      description="Wants to be friends"
+      description="Asked you"
       run={() => undefined}
+      secondaryAction={
+        <Action
+          scope="item"
+          purpose="alternative"
+          label="Accept"
+          run={() => undefined}
+        />
+      }
     />
   );
 }

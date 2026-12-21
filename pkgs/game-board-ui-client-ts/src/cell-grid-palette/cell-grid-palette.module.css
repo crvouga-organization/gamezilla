@@ -76,7 +76,7 @@
   }
 }
 @container cell-grid-palette (max-width: 399px) {
-  .label {
+  .palette:not([data-label="always"]) > .label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -84,4 +84,7 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+.palette[data-label="always"] > .track {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
 }

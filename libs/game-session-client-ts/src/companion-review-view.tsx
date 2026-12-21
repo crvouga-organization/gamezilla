@@ -86,10 +86,16 @@ function ownSide(review: CompanionReview): CompanionReviewSide | undefined {
   return review.sides.find((side) => side.you);
 }
 
+export function reviewMoments(
+  review: CompanionReview | null | undefined
+): readonly number[] {
+  return review && reviewRead(review)
+    ? keyMoments(review.verdicts, ownSide(review)?.side)
+    : [];
+}
+
 function momentsLine(review: CompanionReview): string {
-  const count = reviewRead(review)
-    ? keyMoments(review.verdicts, ownSide(review)?.side).length
-    : 0;
+  const count = reviewMoments(review).length;
   if (count === 0) return t`Step through and I'll walk you through it.`;
   return plural(count, {
     one: 'Step through with me — there is # key moment.',

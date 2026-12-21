@@ -45,6 +45,8 @@ export const Denied: Story = {
     denial: {
       subject: 'permission',
       title: 'Only the puzzle team can load puzzles',
+      body: 'Ask an administrator for puzzle team access.',
+      action: { label: 'Back to Administration', onPress: fn() },
       dataSet: { testid: 'permission-denial', reason: 'not_granted' },
     },
   },

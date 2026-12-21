@@ -5,6 +5,7 @@ import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { DenialView } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { type Accessor, createSignal } from 'solid-js';
 import { privacyDenial } from './privacy-denial';
@@ -21,7 +22,7 @@ function useExportRequest(onDenied: (decision: Decision) => void) {
     const decision = permissions.can(PERMISSION.profileExportData);
     if (!decision.allowed) {
       onDenied(decision);
-      throw new Error(t`The export was not requested. Use the choice shown.`);
+      throw explained(t`The export was not requested. Use the choice shown.`);
     }
     const result = await client.mutate(requestPersonalDataExportMutation, {});
     if (result.ok) return;
@@ -31,9 +32,9 @@ function useExportRequest(onDenied: (decision: Decision) => void) {
     );
     if (refused !== null) {
       onDenied(refused);
-      throw new Error(t`The export was not requested. Use the choice shown.`);
+      throw explained(t`The export was not requested. Use the choice shown.`);
     }
-    throw new Error(t`The export could not be requested. Try again.`);
+    throw explained(t`The export could not be requested. Try again.`);
   };
 }
 

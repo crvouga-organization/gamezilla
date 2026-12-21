@@ -170,21 +170,58 @@ function SpaceJoinStatusTag(props: {
   );
 }
 
-function SpaceJoinInvitation(props: {
+type SpaceJoinInvitationProps = {
   readonly space: SpaceCardData;
   readonly host: SpaceJoinHost;
-}): JSX.Element {
+  /** The viewer is already on the space's list: they return, not join. */
+  readonly member?: boolean | undefined;
+  /** Says what joining leads to; off while a join is being checked. */
+  readonly explained?: boolean | undefined;
+};
+
+function SpaceJoinInvitation(props: SpaceJoinInvitationProps): JSX.Element {
   return (
-    <Task>
-      <SpaceJoinInvitationBody space={props.space} host={props.host} />
-    </Task>
+    <>
+      <Task>
+        <SpaceJoinInvitationBody
+          space={props.space}
+          host={props.host}
+          member={props.member}
+        />
+      </Task>
+      <Show
+        when={
+          props.explained === true &&
+          props.host === 'ready' &&
+          props.space.badge !== 'current'
+        }
+      >
+        <Narrative purpose="guidance" testId="space-join-what-next">
+          <Trans>
+            The host chooses what everyone plays. You can leave any time.
+          </Trans>
+        </Narrative>
+      </Show>
+    </>
   );
 }
 
-function SpaceJoinInvitationBody(props: {
-  readonly space: SpaceCardData;
-  readonly host: SpaceJoinHost;
-}): JSX.Element {
+function SpaceJoinHostAway(props: { readonly member: boolean }): JSX.Element {
+  return (
+    <Narrative purpose="guidance" testId="space-join-host-away">
+      <Show
+        when={props.member}
+        fallback={<Trans>You can join when the host is back online.</Trans>}
+      >
+        <Trans>You can return when the host is back online.</Trans>
+      </Show>
+    </Narrative>
+  );
+}
+
+function SpaceJoinInvitationBody(
+  props: Omit<SpaceJoinInvitationProps, 'explained'>
+): JSX.Element {
   const here = (): readonly SpacePerson[] =>
     spaceJoinPeopleHere(props.space, props.host);
   return (
@@ -222,6 +259,9 @@ function SpaceJoinInvitationBody(props: {
               <SpaceJoinStatusTag space={props.space} host={props.host} />
             </Section>
           </Show>
+          <Show when={props.host === 'offline'}>
+            <SpaceJoinHostAway member={props.member === true} />
+          </Show>
         </Section>
         <Show when={here().length > 0}>
           <Supplementary subject="participants">
@@ -237,6 +277,7 @@ function SpaceJoinLiveBody(props: {
   readonly space: SpaceCardData | null;
   readonly checkingHost: boolean;
   readonly needsConnection: boolean;
+  readonly joinPending: boolean;
 }): JSX.Element {
   return (
     <Show
@@ -254,6 +295,7 @@ function SpaceJoinLiveBody(props: {
           <SpaceJoinInvitation
             space={space()}
             host={props.needsConnection ? 'unknown' : 'ready'}
+            explained={!props.joinPending}
           />
         )}
       </Show>
@@ -329,6 +371,7 @@ function JoinPromptBody(props: {
         space={props.space.space}
         checkingHost={props.space.connection === 'loading'}
         needsConnection={props.space.needsConnection}
+        joinPending={props.space.joinPending}
       />
     </Show>
   );
@@ -348,10 +391,47 @@ function useSpaceJoinPageTitle(
   };
 }
 
+function SpaceJoinConditions(props: {
+  readonly joining: SpaceJoinScreenViewProps;
+}): JSX.Element {
+  return (
+    <Alerts scope="page" lifetime="condition">
+      <Show when={props.joining.status === 'live' && props.joining.joinPending}>
+        <Alert
+          severity="warning"
+          dataSet={{ testid: Handles.spaceJoinNotConfirmed }}
+        >
+          <Trans>
+            We haven't heard back about your join. Check if you're in.
+          </Trans>
+        </Alert>
+      </Show>
+      <Show
+        when={
+          props.joining.needsConnection && props.joining.status !== 'offline'
+        }
+      >
+        <SpacesNeedConnectionNotice />
+      </Show>
+      <Show
+        when={
+          props.joining.status === 'live' &&
+          props.joining.connection === 'host-offline'
+        }
+      >
+        <SpaceHostOfflineNotice />
+      </Show>
+    </Alerts>
+  );
+}
+
 /**
  * `/space/:id` for a space the viewer is not in, presentational: a live
- * space's summary with Join, or why it cannot be joined (not allowed, not
- * found, offline, host away). `SpaceJoinPrompt` wires it to the space.
+ * space's summary with Join and, under it, what joining leads to (the one
+ * thing a person coming from a link cannot see from the card), or why it
+ * cannot be joined (not allowed, not found, offline, host away). A space
+ * whose host is away says on its card when a person can join or return.
+ * `SpaceJoinPrompt` wires it to the space.
  */
 export function SpaceJoinScreenView(
   props: SpaceJoinScreenViewProps
@@ -374,28 +454,7 @@ export function SpaceJoinScreenView(
       }
     >
       <Section purpose="process">
-        <Alerts scope="page" lifetime="condition">
-          <Show when={props.status === 'live' && props.joinPending}>
-            <Alert
-              severity="warning"
-              dataSet={{ testid: Handles.spaceJoinNotConfirmed }}
-            >
-              <Trans>
-                We haven't heard back about your join. Check if you're in.
-              </Trans>
-            </Alert>
-          </Show>
-          <Show when={props.needsConnection && props.status !== 'offline'}>
-            <SpacesNeedConnectionNotice />
-          </Show>
-          <Show
-            when={
-              props.status === 'live' && props.connection === 'host-offline'
-            }
-          >
-            <SpaceHostOfflineNotice />
-          </Show>
-        </Alerts>
+        <SpaceJoinConditions joining={props} />
         <Show
           when={props.status === 'live' && props.connection === 'host-offline'}
           fallback={<JoinPromptBody space={props} />}
@@ -403,7 +462,11 @@ export function SpaceJoinScreenView(
           <Section purpose="chapter">
             <Show when={props.space}>
               {(space) => (
-                <SpaceJoinInvitation space={space()} host="offline" />
+                <SpaceJoinInvitation
+                  space={space()}
+                  host="offline"
+                  member={props.canLeave}
+                />
               )}
             </Show>
           </Section>

@@ -1,6 +1,7 @@
 import {
   StoryPackAttempt,
   type StoryPackPuzzle,
+  storyFigures,
 } from '@libs/game-puzzle-client-ts/content-attempt-story.example';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
 import {
@@ -51,18 +52,13 @@ function hasPaths(state: string): boolean {
   }
 }
 
+const FIGURE_SOURCE = {
+  content: numberlinkPuzzleContent,
+  client: { frame: numberlinkContentFrame },
+};
+
 function figures(definition: string, state: string) {
-  const values = numberlinkPuzzleContent.statistics?.(definition, state) ?? {};
-  return Object.entries(numberlinkContentFrame.stats).map(([key, label]) => {
-    const value = values[key] ?? 0;
-    const totalKey = numberlinkContentFrame.statTotals?.[key];
-    const total = totalKey === undefined ? undefined : values[totalKey];
-    return {
-      key,
-      label: label(),
-      value: total === undefined ? String(value) : `${value}/${total}`,
-    };
-  });
+  return storyFigures(FIGURE_SOURCE, definition, state);
 }
 
 const PUZZLE: StoryPackPuzzle = {
@@ -106,6 +102,7 @@ const meta = {
     state: progress([]),
     disabled: false,
     onAction: fn(),
+    context: { kind: 'pack', shellOffersWayOn: true },
   },
 } satisfies Meta<typeof NumberlinkPlayer>;
 export default meta;
@@ -221,8 +218,22 @@ export const Disabled: Story = {
   },
 };
 
-/** A puzzle this app cannot open points back to its overview. */
-export const Unreadable: Story = { args: { definition: '{}' } };
+/**
+ * A pack puzzle this app cannot open names the one way out the stage
+ * already offers: Pack overview, under Progress.
+ */
+export const Unreadable: Story = {
+  args: { definition: '{}' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTestId('numberlink-unreadable')).toHaveTextContent(
+      'This puzzle cannot be opened. Choose another from Pack overview.'
+    );
+    await expect(
+      canvas.queryByRole('button', { name: 'More puzzles' })
+    ).toBeNull();
+  },
+};
 
 function movementKey(
   previous: { x: number; y: number },

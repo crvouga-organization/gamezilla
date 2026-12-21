@@ -10,6 +10,8 @@ import { PuzzleStatusLine, puzzleShowsResult } from './puzzle-status-line';
 export type PuzzleBoardFrameProps = {
   readonly screenId: string;
   readonly view: PuzzleStageScreenViewProps;
+  /** On the title's line (what a finished puzzle did to the rating). */
+  readonly standing?: JSX.Element;
   /** Above the status line (a watcher's allowance). */
   readonly lead?: JSX.Element;
   readonly positionNotice?: JSX.Element;
@@ -42,6 +44,7 @@ export function PuzzleBoardFrame(props: PuzzleBoardFrameProps): JSX.Element {
         </PuzzleFinish>
       )}
       title={<Trans>Puzzles</Trans>}
+      standing={props.standing}
       context={
         <>
           {props.lead}

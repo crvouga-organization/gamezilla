@@ -125,3 +125,21 @@ export const WithHistory: Story = {
     );
   },
 };
+
+/**
+ * Activity kept on this device is offered by name beside the way back:
+ * See activity opens the same sheet as the top bar's icon.
+ */
+export const ActivityKept: Story = {
+  args: { ...WithHistory.args },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const see = await canvas.findByRole('button', { name: 'See activity' });
+    await expect(see).toHaveAttribute('data-variant', 'outline');
+    await expect(canvas.getByTestId(Handles.spaceStoppedBack)).toHaveAttribute(
+      'data-variant',
+      'solid'
+    );
+    await expect(canvas.queryByTestId(Handles.spaceActivityList)).toBeNull();
+  },
+};

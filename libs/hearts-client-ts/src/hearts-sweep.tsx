@@ -25,9 +25,12 @@ export function moonPrompt(
   const swing = dealPoints(rules) * (shot.kind === 'sun' ? 2 : 1);
   return {
     title: shot.kind === 'sun' ? t`You shot the sun!` : t`You shot the moon!`,
-    subtitle: t`Choose whether to add ${swing} points to every opponent or subtract ${swing} from your score.`,
-    addLabel: t`Add +${swing} to opponents`,
-    subLabel: t`Subtract −${swing} from your score`,
+    subtitle:
+      shot.kind === 'sun'
+        ? t`You took every trick this deal. Choose how it counts.`
+        : t`You took every point this deal. Choose how it counts.`,
+    addLabel: t`Add ${swing} to each opponent`,
+    subLabel: t`Subtract ${swing} from my score`,
     onAdd: () => board.onAction('moon:add'),
     onSub: () => board.onAction('moon:sub'),
     addTestId: `${board.testId}-moon-add`,

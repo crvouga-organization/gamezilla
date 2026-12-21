@@ -1,4 +1,5 @@
 import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import {
@@ -8,8 +9,8 @@ import {
   createSignal,
   Show,
 } from 'solid-js';
-import { type IconComponent, SmartphoneIcon } from '../create-icon/index';
-import { type UiCue, useUiCue } from '../theme-context';
+import { type IconComponent, WifiOffIcon } from '../create-icon/index';
+import { type UiCue, useOptionalBreakpoint, useUiCue } from '../theme-context';
 
 export type StatusIconSlotProps = {
   /** Whether the status holds; the slot stays either way. */
@@ -17,16 +18,28 @@ export type StatusIconSlotProps = {
   icon: IconComponent;
   /** What the status means, for assistive technology and the tooltip. */
   label: string;
+  /**
+   * The status in a word or two ("Offline"), said beside the glyph where
+   * the bar has room for it (a tablet or wider).
+   */
+  word?: string | undefined;
   /** Rendered as `data-testid` on the shown status. */
   testId?: string | undefined;
 };
+
+function useWide(): () => boolean {
+  const breakpoint = useOptionalBreakpoint();
+  return () => breakpoint !== undefined && breakpoint() !== 'mobile';
+}
 
 /**
  * `StatusIconSlot` -- a fixed 32px slot in a bar that shows a status glyph
  * while the status holds, and keeps its room (empty) while it does not, so
  * the bar never reflows when the status comes and goes. The glyph is a
  * `status` region named by `label` (also its tooltip); color never carries
- * the status alone.
+ * the status alone. Where the bar has room (a tablet or wider) the `word`
+ * follows the glyph, growing the slot toward the bar's empty middle, so
+ * nothing else in the bar moves.
  *
  * @example
  * ```tsx
@@ -34,19 +47,34 @@ export type StatusIconSlotProps = {
  * ```
  */
 export function StatusIconSlot(props: StatusIconSlotProps): JSX.Element {
+  const wide = useWide();
+  const word = () => (wide() ? props.word : undefined);
   return (
     <div
-      class="box h-8 w-8 shrink-0 items-center justify-center"
+      class={[
+        'box h-8 shrink-0 items-center justify-center',
+        word() === undefined ? 'w-8' : 'min-w-8',
+      ]}
       data-component={componentId('StatusIconSlot')}
     >
       <Show when={props.shown}>
         <span
-          class="box items-center justify-center"
+          class="box flex-row items-center justify-center gap-ui-xs"
           role="status"
           title={props.label}
           data-testid={props.testId}
         >
           <props.icon size="md" />
+          <Show when={word()}>
+            {(shown) => (
+              <span
+                class="text textCaption text-text-secondary whitespace-nowrap"
+                aria-hidden="true"
+              >
+                {shown()}
+              </span>
+            )}
+          </Show>
           <span class="sr-only">{props.label}</span>
         </span>
       </Show>
@@ -154,11 +182,13 @@ type Connection = {
   readonly testId: string;
 };
 export function SettledConnection(props: Connection) {
+  const { t } = useLingui();
   return (
     <StatusIconSlot
       shown={props.cause !== 'connected'}
-      icon={SmartphoneIcon}
+      icon={WifiOffIcon}
       label={props.describe(props.cause)}
+      word={props.cause === 'workingOffline' ? undefined : t`Offline`}
       testId={props.testId}
     />
   );

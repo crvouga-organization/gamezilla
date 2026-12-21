@@ -260,7 +260,7 @@ test('a host in the lobby sees the guest who is in their space, on the card and 
     joined: [FRIEND],
   });
   const card = await onDevice(HOST, room, () => <LobbyCard />);
-  expect(card.textContent).toContain('Hosted by you');
+  expect(card.textContent).not.toContain('Hosted by you');
   expect(saysAboutPeople(card)).toEqual([]);
   expect(faces(card)).toBe(1);
   cleanup();

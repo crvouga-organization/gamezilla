@@ -103,7 +103,7 @@ test('PuzzlePackStageScreenView in spectating mode shows spectator marker and hi
     '1 of 4'
   );
   expect(screen.getByTestId('puzzle-attempt-status-figures').textContent).toBe(
-    'Moves 1 · Pushes 0'
+    '1 move, 0 pushes'
   );
   expect(screen.getByTestId('player')).toBeDefined();
   expect(screen.queryByTestId('controls')).toBeNull();
@@ -154,7 +154,7 @@ test('SpectatedContentAttemptScreen passes readOnly and updates live as host mov
     '1|disabled=true|readOnly=true'
   );
   expect(screen.getByTestId('puzzle-attempt-status-figures').textContent).toBe(
-    'Moves 1'
+    '1 move'
   );
 
   setAttempt({ ...WATCHED, positionId: 'pos-2', state: '2', complete: true });
@@ -164,7 +164,7 @@ test('SpectatedContentAttemptScreen passes readOnly and updates live as host mov
     '2|disabled=true|readOnly=true'
   );
   expect(screen.getByTestId('puzzle-attempt-status-figures').textContent).toBe(
-    'Moves 2'
+    '2 moves'
   );
   expect(screen.queryByTestId('content-open-progress')).toBeNull();
 });

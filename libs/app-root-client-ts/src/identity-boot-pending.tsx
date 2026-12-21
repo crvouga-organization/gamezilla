@@ -1,6 +1,7 @@
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
 import { reloadApp } from '@libs/app-root-shared-ts/reload-app';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { requestBugReport } from '@pkgs/feedback-client-ts/request-bug-report';
 import { useLogger } from '@pkgs/logger-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onSettled } from 'solid-js';
@@ -25,6 +26,7 @@ export function IdentityBootPending(): JSX.Element {
     <IdentityBootScreenView
       status={stuck() ? 'stuck' : 'pending'}
       onReload={() => (env !== undefined ? env.hardReload('/') : reloadApp())}
+      onReportBug={() => requestBugReport()}
     />
   );
 }

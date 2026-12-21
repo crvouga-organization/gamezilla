@@ -4,6 +4,7 @@ import type { SpaceJoinSnapshot } from '@libs/spaces-shared-ts/resolve-space-joi
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { useReturn } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
@@ -39,7 +40,7 @@ function useJoinAction(spaceId: () => string, onOffline: () => void) {
     join: async (): Promise<void> => {
       if (persisted()?.status !== 'pending' && !(await checkConnection())) {
         onOffline();
-        throw new Error(t`Joining someone else's space needs a connection.`);
+        throw explained(t`Joining someone else's space needs a connection.`);
       }
       await joinSpace(spaceId());
     },
@@ -51,7 +52,7 @@ function useRetryConnection(): () => Promise<void> {
   const checkConnection = useCheckConnection();
   return async () => {
     if (!(await checkConnection()))
-      throw new Error(t`Connect to join this space.`);
+      throw explained(t`Connect to join this space.`);
   };
 }
 

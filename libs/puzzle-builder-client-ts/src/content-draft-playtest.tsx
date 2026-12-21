@@ -8,6 +8,7 @@ import {
   type OperationLabels,
   useOperation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import { useCreateId } from '@pkgs/uuid-client-ts/solid';
@@ -52,7 +53,7 @@ function usePlaytestStart(props: DraftPlaytestProps) {
     operation: async () => {
       await props.writer.save();
       if (props.writer.dirty())
-        throw new Error(
+        throw explained(
           t`Keep the current changes before playtesting. Try saving again.`
         );
       const id = createId();
@@ -66,7 +67,7 @@ function usePlaytestStart(props: DraftPlaytestProps) {
         }
       );
       if (!result.ok)
-        throw new Error(
+        throw explained(
           result.failures[0]?.message ??
             t`Complete the required details and start the playtest again.`
         );

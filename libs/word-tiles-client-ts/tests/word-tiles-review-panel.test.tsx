@@ -5,6 +5,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
@@ -76,6 +77,7 @@ async function board(
   const { moves, position, ply, seek, playedMoves, log, setHistory } = record;
   const [completed, setCompleted] = createSignal<boolean | undefined>(false);
   const [interactive, setInteractive] = createSignal(false);
+  const [names, setNames] = createSignal<GameBoardProps['seats']>();
   const Board = clients[seats].presentation.Board;
   const current = () => moves[ply() - 1];
   const sent: string[] = [];
@@ -89,6 +91,7 @@ async function board(
               position={current()?.after ?? moves[0]?.before ?? position}
               playedMoves={playedMoves()}
               completedReplay={completed() && ply() === moves.length}
+              seats={names()}
               lastAction={current()?.action ?? null}
               orientation="white"
               interactive={interactive()}
@@ -107,7 +110,16 @@ async function board(
   ));
   if (settled) await view.findByText('Final scoring');
   else await view.findByTestId('wt-cell-h8');
-  return { view, sent, seek, log, setCompleted, setHistory, setInteractive };
+  return {
+    view,
+    sent,
+    seek,
+    log,
+    setCompleted,
+    setHistory,
+    setInteractive,
+    setNames,
+  };
 }
 
 for (const seats of [2, 3, 4] as const)
@@ -286,6 +298,25 @@ test('seven tiles and a blank show the placement bonus separately from final sco
   expect(dialog.textContent).toContain('All seven tiles · +50');
   fireEvent.click(view.getByTestId('wt-review-close'));
   expect(view.getByText('Final scoring')).toBeDefined();
+});
+
+test('final scoring and the scoring plays name the players the table names, not their seat colours', async () => {
+  const { view, setNames } = await board(2, [
+    'play:g8C.h8A.i8T',
+    'play:h9X.i9I',
+  ]);
+  setNames([
+    { side: 'white', name: 'avery' },
+    { side: 'black', name: 'jordan_plays' },
+  ]);
+  flush();
+  expect(view.getByText(/^jordan_plays · /)).toBeDefined();
+  expect(view.queryByText(/^Teal · /)).toBeNull();
+  fireEvent.click(view.getByTestId('wt-review-scoring'));
+  flush();
+  expect(view.getByRole('dialog').textContent).toContain(
+    'Turn 2 · jordan_plays · 22 points'
+  );
 });
 
 test('missing public history still shows settlement without a review button', async () => {

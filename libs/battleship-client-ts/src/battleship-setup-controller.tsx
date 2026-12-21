@@ -147,14 +147,14 @@ function placementInstruction(
   if (selected === null)
     return {
       text: '',
-      hint: t`Tap a ship to rotate. Drag to move, or hold it and tap water.`,
+      hint: t`Tap a ship to rotate it. Drag it to move it, or hold it to pick it up.`,
     };
   const name = shipName(selected);
   const length = shipLength(selected);
   const direction = orientationName(orientation);
   return {
     text: t`${name}: ${length} cells ${direction}.`,
-    hint: t`Tap water to place. Tap the selected ship to rotate.`,
+    hint: t`Tap water to place it, or rotate it first.`,
   };
 }
 
@@ -171,8 +171,8 @@ function previewRefusal(
     text: refusalText(ship, outcome.refusal),
     hint:
       outcome.refusal.kind === 'overlap'
-        ? t`That spot is taken: choose another bow cell or rotate.`
-        : t`Choose another bow cell or rotate.`,
+        ? t`That spot is taken: choose another cell or rotate the ship.`
+        : t`Choose another cell or rotate the ship.`,
   };
 }
 
@@ -426,7 +426,7 @@ function guidance(
   if (ship && draft().has(ship))
     return {
       text: t`${shipName(ship)} selected.`,
-      hint: t`Tap water to move. Hold the ship again to return it to port.`,
+      hint: t`Tap water to move it, or rotate it. Hold the ship again to take it off the board.`,
     };
   return (
     (!drag && placing?.valid === false

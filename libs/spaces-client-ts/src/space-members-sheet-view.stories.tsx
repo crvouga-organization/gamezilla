@@ -64,7 +64,7 @@ export const Spectating: Story = {
     );
     await expect(dialog.getByText('This device · Spectating')).toBeVisible();
     await expect(dialog.getByText('Other device · In control')).toBeVisible();
-    await expect(dialog.queryByRole('button', { name: 'Remove' })).toBeNull();
+    await expect(dialog.queryByRole('button', { name: /^Remove / })).toBeNull();
     await expect(dialog.queryByRole('tab', { name: 'Sharing' })).toBeNull();
   },
 };
@@ -101,10 +101,10 @@ export const HostOffline: Story = {
   args: { members: [], presenceOnly: true },
 };
 
-/** Nobody connected yet: Share sits right under the invitation. */
+/** Nobody connected yet: Copy link sits right under the invitation. */
 export const Empty: Story = { args: { members: [] } };
 
-/** From the empty list, Share opens the space link in one press. */
+/** From the empty list, Copy link hands over the space link in one press. */
 export const ShareFromEmpty: Story = {
   args: { members: [] },
   play: async ({ args, canvasElement }) => {
@@ -112,7 +112,9 @@ export const ShareFromEmpty: Story = {
     const sheet = await body.findByRole('dialog', {
       name: 'People in this space',
     });
-    await userEvent.click(within(sheet).getByRole('button', { name: 'Share' }));
+    await userEvent.click(
+      within(sheet).getByRole('button', { name: 'Copy link' })
+    );
     await expect(args.onShare).toHaveBeenCalledTimes(1);
   },
 };
@@ -140,7 +142,9 @@ export const RemoveFromPeople: Story = {
     const sheet = await body.findByRole('dialog', {
       name: 'People in this space',
     });
-    const [remove] = within(sheet).getAllByRole('button', { name: 'Remove' });
+    const [remove] = within(sheet).getAllByRole('button', {
+      name: /^Remove /,
+    });
     await userEvent.click(present(remove, 'Remove button on a guest row'));
     await expect(args.onRemove).toHaveBeenCalledTimes(1);
   },
@@ -161,8 +165,10 @@ export const Settings: Story = {
     const height = frame.offsetHeight;
     await expect(height).toBeGreaterThan(0);
     await userEvent.click(dialog.getByRole('tab', { name: 'People' }));
-    await expect(dialog.getByText(/This device/)).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Share' })).toBeVisible();
+    await expect(dialog.getByText('You')).toBeVisible();
+    await expect(
+      dialog.getByRole('button', { name: 'Copy link' })
+    ).toBeVisible();
     await expect(dialog.queryByRole('tab', { name: 'Sharing' })).toBeNull();
     await expect(frame.offsetHeight).toBe(height);
     await userEvent.click(dialog.getByRole('tab', { name: 'Sound' }));

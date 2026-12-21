@@ -49,9 +49,7 @@ test('an abandoned callback still reaches its existing bounded recovery state', 
   flush();
   fixture.time.clock.advance(12_000);
   expect(fixture.lifecycle.phase()).toBe('error');
-  expect(fixture.lifecycle.error()?.message).toBe(
-    'Sign-in timed out. Please try again.'
-  );
+  expect(fixture.lifecycle.error()).toMatchObject({ code: 'expired' });
   expect(fixture.store.getValue(SIGN_IN_PENDING_KEY)).toBeNull();
 });
 

@@ -109,7 +109,7 @@ function SpaceJoinRetryButton(props: {
   });
   return (
     <Action
-      scope="choice"
+      scope="turn"
       operation={retry}
       dataSet={{ testid: Handles.spaceJoinRetry }}
     />
@@ -132,7 +132,7 @@ export function SpaceJoinRecoveryActions(props: {
   return (
     <>
       <Action
-        scope="choice"
+        scope="turn"
         purpose={offline() ? 'alternative' : undefined}
         cue="back"
         label={<Trans>Back to Spaces</Trans>}

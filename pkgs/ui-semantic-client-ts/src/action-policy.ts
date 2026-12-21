@@ -33,6 +33,18 @@ const commands = {
     background: 'surfaceElevated',
     tooltipFloating: true,
   },
+  'shuffle-rack': {
+    size: 'lg',
+    glyph: 'md',
+    background: 'surfaceElevated',
+    tooltipFloating: true,
+  },
+  'recall-tiles': {
+    size: 'lg',
+    glyph: 'md',
+    background: 'surfaceElevated',
+    tooltipFloating: true,
+  },
   'more-moves': {
     size: 'lg',
     glyph: 'md',
@@ -97,7 +109,7 @@ type Treatment = {
 const purposeTreatment = {
   primary: { intent: 'primary', variant: 'solid' },
   alternative: { intent: 'neutral', variant: 'outline' },
-  support: { intent: 'neutral', variant: 'ghost' },
+  support: { intent: 'primary', variant: 'ghost' },
   'request-removal': { intent: 'danger', variant: 'outline' },
   prerequisite: { intent: 'neutral', variant: 'ghost' },
 } as const satisfies Record<ActionPurpose, Treatment>;
@@ -177,7 +189,6 @@ const activations = {
     paddingY: 'md',
     paddingStart: 'lg',
   },
-  'open-space': { grow: true, shape: 'card' },
   'visit-space': { grow: true, width: 'full' },
   'insert-query': {
     direction: 'horizontal',
@@ -210,7 +221,9 @@ import {
   Columns2Icon,
   CopyIcon,
   EllipsisIcon,
+  FlagIcon,
   LockIcon,
+  LogInIcon,
   LogOutIcon,
   Maximize2Icon,
   MenuIcon,
@@ -261,6 +274,7 @@ const tasks = {
   unfriend: [XIcon, 'relationship'],
   block: [LockIcon, 'exit'],
   account: [UserIcon, 'navigation'],
+  'sign-in': [LogInIcon, 'navigation'],
   settings: [SettingsIcon, 'navigation'],
   connectivity: [EllipsisIcon, 'device'],
   dark: [MoonIcon, 'device'],
@@ -364,7 +378,7 @@ export function optionPolicy(
   const [icon, group] = tasks[option.task];
   return {
     id: identifier(option),
-    icon,
+    icon: option.task === 'block' && option.reportReason ? FlagIcon : icon,
     label: option.label,
     onClick: option.run,
     disabled: option.disabled,

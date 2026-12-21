@@ -32,6 +32,7 @@ export function ContentDraftMetadata(props: {
         meaning="text"
         label={t`Title`}
         placeholder={t`Name it`}
+        help={t`Solvers see this name. Needed to publish.`}
         value={props.body.title}
         limit={160}
         disabled={props.disabled}
@@ -43,6 +44,7 @@ export function ContentDraftMetadata(props: {
         meaning="description"
         value={props.body.description}
         placeholder={t`What it asks, in a sentence`}
+        help={t`Optional. Shown with the title.`}
         limit={4_000}
         disabled={props.disabled}
         onEdit={(description) => props.onChange({ ...props.body, description })}
