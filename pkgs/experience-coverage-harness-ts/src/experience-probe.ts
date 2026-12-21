@@ -1,4 +1,5 @@
 // @io-wall-ok platform timers
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Page } from '@playwright/test';
 
 type Finding = {
@@ -241,6 +242,7 @@ async function checkTextSize(page: Page, findings: Finding[]) {
   const fontSize = () =>
     parseFloat(getComputedStyle(document.documentElement).fontSize);
   const size = await page.evaluate(fontSize);
+  assert.positive(size, 'root font size must be positive');
   const sheet = await page.addStyleTag({
     content: `:root { font-size: ${size * 2}px !important; }`,
   });

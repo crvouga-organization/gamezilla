@@ -20,6 +20,7 @@
     "@libs/game-menu-client-ts": "workspace:*",
     "@libs/how-to-play-client-ts": "workspace:*",
     "@lingui/core": "catalog:",
+    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/chess-board-root-client-ts": "workspace:*",
     "@pkgs/chess-companion-shared-ts": "workspace:*",
     "@pkgs/lingui-solid-client-ts": "workspace:*",

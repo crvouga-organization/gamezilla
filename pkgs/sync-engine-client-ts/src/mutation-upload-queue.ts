@@ -213,6 +213,8 @@ export class MutationUploadQueue {
   private readonly waited: ReturnType<typeof createPendingChangeTiming>;
 
   constructor(private readonly options: MutationUploadQueueOptions) {
+    assert.defined(options.db, 'mutation upload queue requires db');
+    assert.defined(options.timers, 'mutation upload queue requires timers');
     this.retries = new MutationRetries(options);
     this.timers = options.timers;
     this.now = options.now;
@@ -221,6 +223,7 @@ export class MutationUploadQueue {
   }
 
   start(): void {
+    assert.defined(this.options.db, 'mutation upload queue requires db');
     if (this.running) return;
     this.running = true;
     this.availabilityAbort = new AbortController();
@@ -245,9 +248,11 @@ export class MutationUploadQueue {
     await this.loopPromise;
     await this.retries.withdrawStopped();
     this.loopPromise = null;
+    assert.ok(!this.running && this.loopPromise === null, 'queue stopped');
   }
 
   wake(): void {
+    assert.defined(this.timers, 'upload queue requires initialized timers');
     this.pendingWake = true;
     this.wakeWaiter?.();
   }
@@ -276,6 +281,7 @@ export class MutationUploadQueue {
   }
 
   private setOnline(value: boolean): void {
+    assert.boolean(value, 'online status must be boolean');
     if (this.online === value) return;
     this.online = value;
     this.errorAttempts = 0;
@@ -289,6 +295,7 @@ export class MutationUploadQueue {
   }
 
   private async waitForOnline(): Promise<void> {
+    assert.boolean(this.online, 'upload queue online state must be boolean');
     if (!this.running || this.online) return;
     await new Promise<void>((resolve) => {
       this.wakeWaiter = () => {
@@ -304,12 +311,14 @@ export class MutationUploadQueue {
   }
 
   private consumePendingWake(): boolean {
+    assert.boolean(this.pendingWake, 'pendingWake flag must be boolean');
     if (!this.pendingWake) return false;
     this.pendingWake = false;
     return true;
   }
 
   private async wait(ms: number): Promise<void> {
+    assert.nonNegative(ms, 'upload queue wait duration must be non-negative');
     if (!this.running) return;
     if (this.consumePendingWake()) return;
     await new Promise<void>((resolve) => {
@@ -424,6 +433,8 @@ export class MutationUploadQueue {
     wire: readonly MutationUploadRow[],
     signal: AbortSignal | null
   ): Promise<boolean> {
+    assert.nonEmptyArray(pending, 'flush requires pending mutations');
+    assert.equals(wire.length, pending.length, 'wire batch size mismatch');
     this.waited.sending(pending);
     const links = pending.flatMap((row) => {
       if (row.origin_traceparent === null) return [];
@@ -477,7 +488,7 @@ export class MutationUploadQueue {
 
   private async runTurn(): Promise<boolean> {
     if (!this.running) return false;
-    assert.ok(this.running, 'upload queue event loop');
+    assert.defined(this.options.onError, 'turn requires onError');
     if (!this.online) {
       await this.retries.withdrawStopped().catch(this.options.onError);
       await this.waitForOnline();
@@ -506,6 +517,7 @@ export class MutationUploadQueue {
   }
 
   private async recoverUploadError(error: unknown): Promise<boolean> {
+    assert.nonNegativeInteger(this.errorAttempts, 'non-negative attempts');
     if (!this.running) return false;
     if (!this.online) return true;
     this.options.onError(error);

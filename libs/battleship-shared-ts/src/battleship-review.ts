@@ -30,7 +30,7 @@ export function shotBreakdown(shots: readonly Shot[]) {
     hits,
     misses,
     sunk,
-    hitRate: total ? Math.round((hits / total) * 100) : null,
+    hitRate: total > 0 ? Math.round((hits / total) * 100) : null,
   };
 }
 
@@ -54,7 +54,7 @@ export function shotTimeline(battle: BattleshipPosition): readonly Launch[] {
 export function shotStats(shots: readonly Shot[]) {
   const { total, hits, misses, hitRate, sunk: ships } = shotBreakdown(shots);
   const sunk = ships.length;
-  const shotsPerSink = sunk ? Math.round((10 * total) / sunk) / 10 : null;
+  const shotsPerSink = sunk > 0 ? Math.round((10 * total) / sunk) / 10 : null;
   return {
     hits,
     misses,

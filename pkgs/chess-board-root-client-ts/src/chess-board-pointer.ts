@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { brushFromModifiers } from '@pkgs/chess-board-core-shared-ts/board-shapes';
 import type { BoardInteraction } from '@pkgs/chess-board-core-shared-ts/interaction';
 import type {
@@ -91,6 +92,7 @@ export class BoardPointer {
   constructor(private readonly args: BoardPointerArgs) {}
 
   attach(node: HTMLElement): () => void {
+    assert.defined(node, 'board pointer attach target must be defined');
     this.host = node;
     node.addEventListener('pointerdown', this.onDown);
     node.addEventListener('contextmenu', this.onContextMenu);
@@ -155,6 +157,10 @@ export class BoardPointer {
   }
 
   private downPrimary(e: PointerEvent): void {
+    assert.number(
+      e.pointerId,
+      'primary pointerdown event must have a finite pointerId'
+    );
     const touch = e.pointerType === 'touch';
     this.args.setTouch(touch);
     this.args.userShapes.clear();
@@ -198,6 +204,11 @@ export class BoardPointer {
   }
 
   private startPress(e: PointerEvent, press: Press): void {
+    assert.equals(
+      press.pointerId,
+      e.pointerId,
+      'press pointerId must match event pointerId'
+    );
     const host = this.host;
     if (host === null) return;
     this.press = press;
@@ -213,6 +224,7 @@ export class BoardPointer {
   }
 
   private endPress(): void {
+    assert.defined(this.boxes, 'board box cache must exist');
     const pointerId = this.press?.pointerId;
     const listeners = this.listeners;
     if (this.review && this.host) delete this.host.dataset['travel'];
@@ -229,6 +241,10 @@ export class BoardPointer {
   }
 
   private markDragCursor(press: Press): void {
+    assert.number(
+      press.pointerId,
+      'drag cursor press must have a finite pointerId'
+    );
     if (press.touch || this.dragCursorActive || !this.dragMoved()) return;
     this.dragCursorActive = true;
     this.host?.classList.add(this.args.dragActiveClass);
@@ -324,10 +340,12 @@ export class BoardPointer {
       return;
     }
     const cell = b.size / 8;
+    assert.positive(cell, 'chess board cell size must be positive');
     this.args.hover.show(Math.floor(x / cell), Math.floor(y / cell));
   }
 
   private releaseDrag(moved: boolean, box: BoardBox): void {
+    assert.nonNegative(box.size, 'board box size must be non-negative');
     if (this.args.drag.element() === null) return;
     const el = this.args.drag.end(box);
     this.args.hover.hide();

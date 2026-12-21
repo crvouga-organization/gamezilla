@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { CellGridBoard } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
@@ -30,6 +31,12 @@ function axisLabels(
   size: number,
   show: boolean
 ): { readonly columns: readonly string[]; readonly rows: readonly string[] } {
+  assert.inRange(
+    size,
+    0,
+    ALL_COLUMN_LABELS.length,
+    'quoridor board size must fit axis labels'
+  );
   if (!show) {
     const blank = Array.from({ length: size }, () => '');
     return { columns: blank, rows: blank };

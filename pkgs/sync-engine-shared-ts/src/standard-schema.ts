@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { blobRefusal, isBlobRefusalCode } from './failures';
 import type { MutationFailure } from './mutations-types';
@@ -76,6 +77,14 @@ export const emptyObjectSchema: StandardSchemaV1<
 
 export class InvalidQueryParams extends Error {
   constructor(queryName: string, detail: string) {
+    assert.nonEmptyString(
+      queryName,
+      'invalid query params error requires a query name'
+    );
+    assert.nonEmptyString(
+      detail,
+      'invalid query params error requires a detail message'
+    );
     super(`Query ${queryName}: invalid parameters — ${detail}`);
     this.name = 'InvalidQueryParams';
   }

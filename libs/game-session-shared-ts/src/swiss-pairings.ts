@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 export type SwissRound = { groups: string[][]; byes: string[] };
 
@@ -90,7 +91,9 @@ export function swissPairings(
     rounds.length >= 3
   )
     throw new RangeError('Invalid Swiss roster or round');
+  assert.inRange(seats, 2, 4, 'Swiss seat count must be between 2 and 4');
   const count = Math.floor(players.length / seats);
+  assert.inRange(count, 2, 4, 'Swiss table count must be between 2 and 4');
   if (
     !rounds.length &&
     new Set(players.map((p) => points.get(p) ?? 0)).size === 1

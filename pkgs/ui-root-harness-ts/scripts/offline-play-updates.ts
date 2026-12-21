@@ -1,5 +1,5 @@
 // @io-wall-ok platform storage
-import assert from 'node:assert/strict';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Page } from '@playwright/test';
 
 type Fixture = { release: 'current' | 'broken' | 'next' };
@@ -23,13 +23,13 @@ export async function rejectBrokenUpdate(first: Page, fixture: Fixture) {
     await rejected;
   });
   fixture.release = 'current';
-  assert.equal(
-    await first.evaluate(async () =>
-      (await caches.keys()).some((key) =>
-        key.startsWith('offline-play-broken-')
-      )
-    ),
-    false
+  const hasBrokenCache = await first.evaluate(async () =>
+    (await caches.keys()).some((key) => key.startsWith('offline-play-broken-'))
+  );
+  assert.equals(
+    hasBrokenCache,
+    false,
+    'broken service worker release must not persist cache'
   );
 }
 export async function verifyUpdate(page: Page, fixture: Fixture) {
@@ -43,7 +43,7 @@ export async function verifyUpdate(page: Page, fixture: Fixture) {
   const old = await page.evaluate(async () =>
     (await caches.keys()).filter((key) => key.startsWith('offline-play-'))
   );
-  assert.equal(
+  assert.equals(
     old.length,
     2,
     'Both releases must survive while the page is open'

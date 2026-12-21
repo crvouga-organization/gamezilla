@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
 import { legalQuoridorActions, playQuoridor } from './quoridor';
 import {
@@ -138,6 +139,10 @@ function counterplay(
   choice: QuoridorEvaluation,
   alpha: number
 ) {
+  assert.positiveInteger(
+    game.size,
+    'Quoridor board size must be a positive integer'
+  );
   const next = present(playQuoridor(game, choice.action), 'candidate');
   const cell = present(next.pawns[game.turn], 'runner');
   const x = cell % game.size;

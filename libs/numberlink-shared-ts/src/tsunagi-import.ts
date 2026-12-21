@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { replayPuzzleEvidence } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { witnessOf } from './numberlink-catalog-puzzle';
 import {
@@ -50,6 +51,7 @@ function relabel(
 }
 
 function rowsOf(text: string, size: number): string[] {
+  assert.inRange(size, 0, 1000, 'tsunagi board size out of bounds');
   return Array.from({ length: size }, (_, y) =>
     text.slice(y * size, (y + 1) * size)
   );
@@ -101,13 +103,16 @@ export function boardSymmetryKey(board: string): string | null {
 }
 
 export function spreadEvenly<T>(ranked: readonly T[], count: number): T[] {
+  if (count <= 0) return [];
   if (count >= ranked.length) return [...ranked];
-  return Array.from({ length: count }, (_, index) =>
-    present(
+  assert.inRange(count, 1, 100_000, 'spreadEvenly count out of bounds');
+  return Array.from({ length: count }, (_, index) => {
+    assert.positiveInteger(count, 'spreadEvenly count must be positive');
+    return present(
       ranked[Math.floor((index * ranked.length) / count)],
       'ranked[Math.floor((index * ranked.length) / count)]'
-    )
-  );
+    );
+  });
 }
 
 const BANNED_SPELLING =

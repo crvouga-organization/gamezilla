@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
 import type { RoomLiveState } from '@pkgs/room-root-shared-ts/live-state';
@@ -15,6 +16,11 @@ export class FaultyRoomStorage implements RoomStorage {
   private nextFault: CommitFault = 'none';
 
   armCommitFault(fault: CommitFault): void {
+    assert.oneOf(
+      fault,
+      ['none', 'before', 'after'] as const,
+      'commit fault kind must be valid'
+    );
     this.nextFault = fault;
   }
 
@@ -23,6 +29,8 @@ export class FaultyRoomStorage implements RoomStorage {
     commandId: string,
     entries: LogEntry[]
   ): Promise<void> {
+    assert.nonEmptyString(topic, 'commitCommand requires topic');
+    assert.nonEmptyString(commandId, 'commitCommand requires commandId');
     const fault = this.nextFault;
     this.nextFault = 'none';
     if (fault === 'before') throw new Error('storage failed before commit');

@@ -29,6 +29,22 @@ test('renames, quoted defaults and repeated dependencies survive expression rend
     );
 });
 
+test('parenthesized groups parse cleanly and unclosed groups fail', () => {
+  const grouped = parseBackfillExpression(
+    "((coalesce(old_label, 'x')) || (trim(suffix)))"
+  );
+  expect(backfillColumnReferences(grouped)).toEqual(['old_label', 'suffix']);
+  expect(printBackfillExpression(grouped, 'postgres')).toBe(
+    `(coalesce("old_label", 'x') || trim("suffix"))`
+  );
+  expect(printBackfillExpression(grouped, 'sqlite')).toBe(
+    `(coalesce("old_label", 'x') || trim("suffix"))`
+  );
+  expect(() => parseBackfillExpression('(old_label')).toThrow(
+    'backfill expression'
+  );
+});
+
 test('nullable flag backfills preserve dialect boolean and numeric literals', () => {
   for (const [value, pg, sqlite] of [
     ['true', 'TRUE', '1'],

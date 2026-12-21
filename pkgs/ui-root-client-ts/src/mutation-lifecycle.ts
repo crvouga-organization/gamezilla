@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { createSubscriptionSignal } from '@pkgs/solid-context-client-ts/subscription-signal';
 import { type Accessor, createEffect, onCleanup, untrack } from 'solid-js';
@@ -147,6 +148,10 @@ class MutationObservation {
   }
 
   private settle(result: 'success' | 'declined' | 'handled' | Error): void {
+    assert.ok(
+      this.pending,
+      'MutationObservation: settle requires a pending operation'
+    );
     this.pending = false;
     if (!this.disposed) {
       if (result instanceof Error) this.publish('error', result);
@@ -157,6 +162,10 @@ class MutationObservation {
 
   private finishObservation(): void {
     if (this.timer !== null) this.args.timers.clearTimeout(this.timer);
+    assert.defined(
+      this.args.timers,
+      'MutationObservation: timers required to clear observation'
+    );
     this.timer = null;
     const observation = this.observation;
     this.observation = null;
@@ -167,6 +176,11 @@ class MutationObservation {
     phase: MutationObservationSnapshot['phase'],
     error: Error | null
   ): void {
+    assert.oneOf(
+      phase,
+      ['idle', 'loading', 'success', 'error'] as const,
+      'MutationObservation: phase must be a valid MutationPhase'
+    );
     this.snapshot = { phase, error };
     for (const listener of this.listeners) listener();
     if (error !== null) this.args.onError?.(error);

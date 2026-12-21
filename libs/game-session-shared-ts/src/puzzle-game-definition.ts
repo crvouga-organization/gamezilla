@@ -4,6 +4,7 @@ import type {
   GameOwnRoom,
   SharedGameModule,
 } from '@libs/spaces-shared-ts/game';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 
@@ -28,6 +29,14 @@ export class DefinedPuzzleGame implements GameDefinition {
   declare readonly automation?: never;
 
   constructor(game: PuzzleOnlyGame) {
+    assert.nonEmptyString(
+      game.id,
+      'DefinedPuzzleGame requires a non-empty game id'
+    );
+    assert.defined(
+      game.puzzleContent,
+      'DefinedPuzzleGame requires puzzle content'
+    );
     this.id = game.id;
     this.puzzleContent = game.puzzleContent;
     this.commandRouters = game.own?.commandRouters ?? [];

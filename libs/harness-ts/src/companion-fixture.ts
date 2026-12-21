@@ -22,7 +22,7 @@ export async function seedCompanionAudio(blob: ObjectStore) {
     });
     await blob.put(
       `shared/tts-audio/elevenlabs/${hash}.mp3`,
-      new Uint8Array([255, 251, 144, 0]),
+      Uint8Array.from([255, 251, 144, 0]),
       'audio/mpeg'
     );
   }

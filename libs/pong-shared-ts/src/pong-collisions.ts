@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   PORTAL_WARP_COOLDOWN_TICKS,
   type PongArena,
@@ -59,6 +60,10 @@ function paddleContact(
   motion: PaddleMotion,
   timing: { elapsed: number; after: number; seconds: number; side: PongSide }
 ): boolean {
+  assert.positive(
+    timing.seconds,
+    'paddle contact step seconds must be positive'
+  );
   const progress = Math.min(
     1,
     (timing.elapsed + timing.after) / timing.seconds
@@ -151,16 +156,17 @@ function bounceFromPaddle(
   config: PongConfig,
   paddleY: number
 ): PongBall {
-  const offset = Math.max(
-    -1,
-    Math.min(1, (ball.y - paddleY) / (config.paddleHeight / 2))
-  );
+  const halfPaddle = config.paddleHeight / 2;
+  assert.positive(halfPaddle, 'paddle half-height must be positive');
+  const offset = Math.max(-1, Math.min(1, (ball.y - paddleY) / halfPaddle));
   const slope = offset * config.maxBounceSlope;
   const speed = Math.min(
     config.maxBallSpeed,
     Math.hypot(ball.vx, ball.vy) + config.hitAcceleration
   );
-  const horizontal = speed / Math.sqrt(1 + slope * slope);
+  const slopeNorm = Math.sqrt(1 + slope * slope);
+  assert.positive(slopeNorm, 'paddle bounce slope norm must be positive');
+  const horizontal = speed / slopeNorm;
   return {
     ...ball,
     vx: collision.side === 'left' ? horizontal : -horizontal,
@@ -317,8 +323,7 @@ function contactSpin(
 ): number {
   if (motion.curve === undefined) return 0;
   const displacement = motion.after[side].y - motion.before[side].y;
-  return Math.max(
-    -1,
-    Math.min(1, displacement / (seconds * config.paddleSpeed))
-  );
+  const maxDisplacement = seconds * config.paddleSpeed;
+  assert.positive(maxDisplacement, 'paddle max displacement must be positive');
+  return Math.max(-1, Math.min(1, displacement / maxDisplacement));
 }

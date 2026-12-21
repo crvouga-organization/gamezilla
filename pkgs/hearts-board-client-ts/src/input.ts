@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { onSettled } from 'solid-js';
 import './board.css';
 import './compact.css';
@@ -28,17 +29,23 @@ class TableContacts {
     return this.root.querySelector<HTMLElement>('[data-hearts-viewport]');
   }
   restore() {
+    assert.defined(this.root, 'hearts table root element must exist');
     this.pickup?.style.removeProperty('transform');
     this.pickup?.removeAttribute('data-picked-up');
     this.root.removeAttribute('data-dragging');
     this.pickup = undefined;
   }
   cancel() {
+    assert.defined(this.root, 'hearts table root element must exist');
     this.restore();
     this.contacts.clear();
     this.suppress = true;
   }
   down(e: PointerEvent) {
+    assert.number(
+      e.pointerId,
+      'pointerdown event must have a finite pointerId'
+    );
     if (e.button !== 0 || !(e.target instanceof Element)) return;
     const target = e.target;
     if (!this.contacts.size && !this.root.contains(target)) return;
@@ -61,6 +68,10 @@ class TableContacts {
     return card;
   }
   move(e: PointerEvent) {
+    assert.number(
+      e.pointerId,
+      'pointermove event must have a finite pointerId'
+    );
     const start = this.contacts.get(e.pointerId);
     if (!start) return;
     const at = point(e);

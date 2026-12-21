@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   type Cell,
   isStandable,
@@ -52,6 +53,10 @@ function pieceChar(square: SokobanSquare, piece: 'worker' | 'crate'): string {
 }
 
 export function sokobanBoardRows(board: SokobanBoard): string[] {
+  assert.nonNegativeInteger(
+    board.height,
+    'sokoban board height must be a non-negative integer'
+  );
   if (board.squares.length !== board.width * board.height)
     throw new Error('A board has one square per column and row');
   const grid = board.squares.map((square) => TERRAIN_CHARS[square]);
@@ -133,6 +138,7 @@ function enqueueStandableNeighbors(
   reached: Set<number>,
   queue: number[]
 ): void {
+  assert.positiveInteger(board.width, 'sokoban board width must be positive');
   const x = at % board.width;
   const y = Math.floor(at / board.width);
   for (const [dx, dy] of ORTHOGONAL) {
@@ -175,6 +181,7 @@ export function standableNeighborCount(
   reached: ReadonlySet<number>,
   index: number
 ): number {
+  assert.positiveInteger(grid.width, 'sokoban grid width must be positive');
   const x = index % grid.width;
   const y = Math.floor(index / grid.width);
   let count = 0;

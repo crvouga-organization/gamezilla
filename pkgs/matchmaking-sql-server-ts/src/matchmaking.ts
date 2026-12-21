@@ -55,6 +55,7 @@ export class MatchmakingImplSql implements Matchmaking {
   private bootPromise: Promise<void> | undefined;
 
   constructor(opts: MatchmakingImplSqlOptions) {
+    assert.defined(opts, 'MatchmakingImplSql options must be defined');
     const resolved = MatchmakingImplSql.resolveOptions(opts);
     MatchmakingImplSql.assertOptions(resolved);
     this.sqlClient = resolved.sqlClient;
@@ -174,6 +175,10 @@ export class MatchmakingImplSql implements Matchmaking {
         }
       });
     }
+    assert.defined(
+      this.bootPromise,
+      'MatchmakingImplSql bootPromise must be initialized'
+    );
     await this.bootPromise;
   }
 

@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export type AgnosticSqlBan = {
   readonly kind: string;
   readonly re: RegExp;
@@ -87,6 +89,11 @@ export class NonAgnosticSqlError extends Error {
   readonly sql: string;
 
   constructor(args: { readonly kind: string; readonly sql: string }) {
+    assert.nonEmptyString(
+      args.kind,
+      'NonAgnosticSqlError requires a non-empty ban kind'
+    );
+    assert.string(args.sql, 'NonAgnosticSqlError requires a SQL string');
     const snippet =
       args.sql.length > 160 ? `${args.sql.slice(0, 160)}…` : args.sql;
     super(`Non-agnostic SQL (${args.kind}): ${snippet}`);

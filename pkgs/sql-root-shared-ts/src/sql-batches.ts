@@ -8,8 +8,12 @@ export async function runSqlChunks<Item>(
   chunkSize: number,
   runChunk: (chunk: readonly Item[]) => Promise<void>
 ): Promise<void> {
+  assert.positiveInteger(
+    chunkSize,
+    `SQL chunkSize must be an integer >= ${String(MIN_SQL_CHUNK_SIZE)}`
+  );
   assert.ok(
-    Number.isInteger(chunkSize) && chunkSize >= MIN_SQL_CHUNK_SIZE,
+    chunkSize >= MIN_SQL_CHUNK_SIZE,
     `SQL chunkSize must be an integer >= ${String(MIN_SQL_CHUNK_SIZE)}`
   );
   const chunkCount = Math.ceil(items.length / chunkSize);
@@ -24,8 +28,12 @@ export async function querySqlChunks<Item, Row>(
   chunkSize: number,
   queryChunk: (chunk: readonly Item[]) => Promise<readonly Row[]>
 ): Promise<Row[]> {
+  assert.positiveInteger(
+    chunkSize,
+    `SQL chunkSize must be an integer >= ${String(MIN_SQL_CHUNK_SIZE)}`
+  );
   assert.ok(
-    Number.isInteger(chunkSize) && chunkSize >= MIN_SQL_CHUNK_SIZE,
+    chunkSize >= MIN_SQL_CHUNK_SIZE,
     `SQL chunkSize must be an integer >= ${String(MIN_SQL_CHUNK_SIZE)}`
   );
   const out: Row[] = [];
