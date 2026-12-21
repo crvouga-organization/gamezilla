@@ -205,7 +205,7 @@
     height: 2.75rem;
     & > .status {
       flex: 0 1 auto;
-      max-width: 60%;
+      max-width: 50%;
       height: 100%;
       font-size: var(--ui-text-caption-size);
     }

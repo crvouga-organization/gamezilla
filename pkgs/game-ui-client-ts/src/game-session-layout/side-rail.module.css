@@ -134,7 +134,7 @@
     ) {
     & > .status {
       flex: 0 1 auto;
-      max-width: 60%;
+      max-width: 50%;
     }
     & > [data-game-slot="history"] {
       flex: 1 1 0;

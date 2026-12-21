@@ -17,7 +17,7 @@ test('a phone status line takes the room its words need and leaves the rest to t
         css
       );
     expect(status?.[1]).toContain('flex: 0 1 auto');
-    expect(status?.[1]).toContain('max-width: 60%');
+    expect(status?.[1]).toContain('max-width: 50%');
   }
 });
 
@@ -31,4 +31,10 @@ test('the latest move drops its number whole before its words are cut', () => {
   expect(body).toContain('overflow: clip');
   expect(body).toMatch(/& > \.number \{\s*order: var\(--move-columns\);/);
   expect(moves).toContain('container: move-strip / inline-size');
+});
+
+test('a latest move too long for its chip ends in an ellipsis inside the button', () => {
+  const label = /\.moveLabel \{([^}]*)\}/.exec(moves)?.[1] ?? '';
+  expect(label).toContain('overflow: hidden');
+  expect(label).toContain('text-overflow: ellipsis');
 });
