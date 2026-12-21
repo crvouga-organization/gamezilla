@@ -2,6 +2,7 @@ import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { SetupDecision } from '@pkgs/game-ui-client-ts/game-subject';
 import { Side } from '@pkgs/game-ui-client-ts/participants';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   Collection,
   Entry,
@@ -16,9 +17,8 @@ import {
   SessionStatus,
   Status,
 } from '@pkgs/ui-semantic-client-ts/semantic-status';
-import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Match, Show, Switch } from 'solid-js';
+import { createEffect, createSignal, For, Match, Show, Switch } from 'solid-js';
 import { FramePlacement } from './game-frame-agreed-view';
 import {
   FrameHolderAvatar,
@@ -125,7 +125,6 @@ function seatOpens(seat: FrameSetupSeat): boolean {
     seat.choices !== null ||
     seat.canSit ||
     seat.canLeave ||
-    (!seat.reserved && seat.invitation?.canAnswer === true) ||
     seat.invitation?.canRevoke === true
   );
 }
@@ -161,52 +160,57 @@ function SeatIdentity(props: {
   );
 }
 function SeatRow(
-  props: { readonly session: Props } & { readonly seat: FrameSetupSeat }
+  props: { readonly session: Props } & {
+    readonly seat: FrameSetupSeat;
+    readonly open: boolean;
+    readonly onToggle: () => void;
+  }
 ): JSX.Element {
-  const [open, setOpen] = createSignal(false);
   const side = () => props.seat.side;
+  const identity = () => (
+    <FrameHolderAvatar
+      holder={props.seat.holder}
+      plainName={props.seat.plainName}
+      purpose="opponent"
+      setup
+      people={props.session.people}
+    />
+  );
+  const title = () => (
+    <SeatIdentity seat={props.seat} session={props.session} />
+  );
+  const description = () => (
+    <SeatFacts
+      seat={props.seat}
+      ownTime={seatsHaveOwnTimes(props.session.setup?.seats ?? [])}
+    />
+  );
+  const value = () => <SeatState seat={props.seat} />;
   return (
-    <>
-      <Entry
-        behavior="open"
-        whenAvailable={seatOpens(props.seat) ? () => setOpen(true) : undefined}
-        identity={
-          <FrameHolderAvatar
-            holder={props.seat.holder}
-            plainName={props.seat.plainName}
-            purpose="opponent"
-            setup
-            people={props.session.people}
-          />
-        }
-        title={<SeatIdentity seat={props.seat} session={props.session} />}
-        description={
-          <SeatFacts
-            seat={props.seat}
-            ownTime={seatsHaveOwnTimes(props.session.setup?.seats ?? [])}
-          />
-        }
-        value={<SeatState seat={props.seat} />}
-        dataSet={{
-          testid: seatOpens(props.seat)
-            ? `game-session-${side()}-choices`
-            : `game-session-${side()}`,
-        }}
-      />
-      <Surface
-        purpose="setup"
-        visible={open() && seatOpens(props.seat)}
-        closeDataSet={{ testid: 'game-session-seat-close' }}
-        title={props.seat.sideLabel}
-        onClose={() => setOpen(false)}
-      >
-        <FrameSeatSection
-          session={props.session}
-          seat={props.seat}
-          onClose={() => setOpen(false)}
+    <Show
+      when={seatOpens(props.seat)}
+      fallback={
+        <Entry
+          behavior="read"
+          identity={identity()}
+          title={title()}
+          description={description()}
+          value={value()}
+          dataSet={{ testid: `game-session-${side()}` }}
         />
-      </Surface>
-    </>
+      }
+    >
+      <Entry
+        behavior="disclose"
+        expanded={props.open}
+        run={props.onToggle}
+        identity={identity()}
+        title={title()}
+        description={description()}
+        value={value()}
+        dataSet={{ testid: `game-session-${side()}-choices` }}
+      />
+    </Show>
   );
 }
 
@@ -325,40 +329,105 @@ export function FriendStartDock(props: {
   );
 }
 
-function FriendSeatsSection(props: {
+function OpenSeatChoices(props: {
+  readonly session: FriendSetupProps;
+  readonly side: GameSide | null;
+  readonly onClose: () => void;
+}): JSX.Element {
+  return (
+    <Show when={props.side} keyed>
+      {(side) => {
+        const active = () =>
+          props.session.setup.seats.find((each) => each.side === side);
+        return (
+          <Show when={active()}>
+            {(seat) => (
+              <FrameSeatSection
+                session={props.session}
+                seat={seat()}
+                onClose={props.onClose}
+              />
+            )}
+          </Show>
+        );
+      }}
+    </Show>
+  );
+}
+
+function ShareTableRow(props: {
   readonly session: FriendSetupProps;
 }): JSX.Element {
   return (
-    <Collection
-      scope="topic"
-      title={
-        <Trans>
-          Players · {seatedCount(props.session.setup.seats)} of{' '}
-          {props.session.setup.seats.length}
-        </Trans>
+    <Show
+      when={
+        props.session.onShare &&
+        props.session.play.canCancel &&
+        props.session.setup.seats.some(
+          (seat) => !seat.reserved && seat.holder.kind === 'open'
+        )
       }
-      dataSet={{ testid: 'game-session-setup-seats' }}
     >
-      <For keyed={false} each={props.session.setup.seats}>
-        {(seat) => <SeatRow session={props.session} seat={seat()} />}
-      </For>
-      <Show
-        when={
-          props.session.onShare &&
-          props.session.play.canCancel &&
-          props.session.setup.seats.some(
-            (seat) => !seat.reserved && seat.holder.kind === 'open'
-          )
+      <Entry
+        behavior="open"
+        whenAvailable={props.session.onShare}
+        title={<Trans>Invite a friend</Trans>}
+        dataSet={{ testid: 'game-session-share-table' }}
+      />
+    </Show>
+  );
+}
+
+function FriendSeatsSection(props: {
+  readonly session: FriendSetupProps;
+}): JSX.Element {
+  const [openSide, setOpenSide] = createSignal<GameSide | null>(null);
+  const openSeat = () => {
+    const side = openSide();
+    if (side === null) return null;
+    const seat = props.session.setup.seats.find((each) => each.side === side);
+    return seat && seatOpens(seat) ? seat : null;
+  };
+  createEffect(
+    () => openSide() !== null && openSeat() === null,
+    (stale) => {
+      if (stale) setOpenSide(null);
+    }
+  );
+  return (
+    <>
+      <Collection
+        scope="topic"
+        title={
+          <Trans>
+            Players · {seatedCount(props.session.setup.seats)} of{' '}
+            {props.session.setup.seats.length}
+          </Trans>
         }
+        dataSet={{ testid: 'game-session-setup-seats' }}
       >
-        <Entry
-          behavior="open"
-          whenAvailable={props.session.onShare}
-          title={<Trans>Invite a friend</Trans>}
-          dataSet={{ testid: 'game-session-share-table' }}
-        />
-      </Show>
-    </Collection>
+        <For keyed={false} each={props.session.setup.seats}>
+          {(seat) => (
+            <SeatRow
+              session={props.session}
+              seat={seat()}
+              open={openSeat()?.side === seat().side}
+              onToggle={() =>
+                setOpenSide((current) =>
+                  current === seat().side ? null : seat().side
+                )
+              }
+            />
+          )}
+        </For>
+        <ShareTableRow session={props.session} />
+      </Collection>
+      <OpenSeatChoices
+        session={props.session}
+        side={openSeat()?.side ?? null}
+        onClose={() => setOpenSide(null)}
+      />
+    </>
   );
 }
 

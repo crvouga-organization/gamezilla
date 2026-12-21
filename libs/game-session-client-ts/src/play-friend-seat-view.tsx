@@ -52,7 +52,7 @@ function OwnSeatRows(props: SeatProps): JSX.Element {
         invitation()?.canRevoke === true
       }
     >
-      <Collection scope="topic">
+      <Collection scope="topic" title={props.seat.sideLabel}>
         <Show when={props.seat.canSit}>
           <FrameChoiceRow
             choices={props.choices}
