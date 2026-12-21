@@ -40,9 +40,27 @@ export function validatePermissionPolicy(raw: unknown) {
   });
 }
 
+const POLICY_CACHE_MAX = 16;
+const parsedPolicyCache = new Map<
+  string,
+  PermissionPolicy<AppPolicyKey, AppLimit>
+>();
+
 export function parsePermissionPolicy(
   raw: unknown
 ): PermissionPolicy<AppPolicyKey, AppLimit> {
+  if (typeof raw === 'string') {
+    const cached = parsedPolicyCache.get(raw);
+    if (cached !== undefined) return cached;
+  }
   const result = validatePermissionPolicy(raw);
-  return result.ok ? result.policy : DEFAULT_PERMISSION_POLICY;
+  const policy = result.ok ? result.policy : DEFAULT_PERMISSION_POLICY;
+  if (typeof raw === 'string') {
+    if (parsedPolicyCache.size >= POLICY_CACHE_MAX) {
+      const oldest = parsedPolicyCache.keys().next().value;
+      if (oldest !== undefined) parsedPolicyCache.delete(oldest);
+    }
+    parsedPolicyCache.set(raw, policy);
+  }
+  return policy;
 }

@@ -53,6 +53,7 @@ import type {
 import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+import { createCachedRoomAuthority } from '@libs/room-app-shared-ts/cached-room-authority';
 import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
 import { APP_AUTH_PROVIDER } from '@libs/runtime-server-ts/app-auth-provider';
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
@@ -257,7 +258,10 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     serverUrl,
     databaseUrlOverride,
   });
-  const rooms = createRoomService(env.ROOM);
+  const { rooms, invalidate: onRoomUpgrade } = createCachedRoomAuthority(
+    createRoomService(env.ROOM),
+    { now: wallClock.now }
+  );
   const hosts = createServerHosts();
   const mounted = mountProductApp({
     serverEnv,
@@ -267,6 +271,7 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
   });
   const app = await createServer(serverEnv, {
     rooms,
+    onRoomUpgrade,
     hosts,
     app: mounted.app,
     servers: mounted.servers,

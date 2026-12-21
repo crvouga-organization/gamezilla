@@ -41,7 +41,10 @@ type RoomActor = {
   readonly accountId: string | null;
 };
 
-export function createRoomApp(roomGrants: ComposedSubServers['roomGrants']) {
+export function createRoomApp(
+  roomGrants: ComposedSubServers['roomGrants'],
+  onRoomUpgrade?: (topic: string) => void
+) {
   return new Hono<ApiHonoEnv>()
     .post('/room/ticket', issueRoomTicket)
     .get('/room', async (c) => {
@@ -66,16 +69,18 @@ export function createRoomApp(roomGrants: ComposedSubServers['roomGrants']) {
         return c.json({ error: 'upgrade_required' }, 403);
       if (!isWebSocketUpgrade(request))
         return await answerAdmission(c, roomGrants, topic, ticket);
-      return await openRoom(c, roomGrants, topic, ticket);
+      return await openRoom({ c, roomGrants, topic, ticket, onRoomUpgrade });
     });
 }
 
-async function openRoom(
-  c: Context<ApiHonoEnv>,
-  roomGrants: ComposedSubServers['roomGrants'],
-  topic: string,
-  ticket: string | null
-): Promise<Response> {
+async function openRoom(args: {
+  readonly c: Context<ApiHonoEnv>;
+  readonly roomGrants: ComposedSubServers['roomGrants'];
+  readonly topic: string;
+  readonly ticket: string | null;
+  readonly onRoomUpgrade?: ((topic: string) => void) | undefined;
+}): Promise<Response> {
+  const { c, roomGrants, topic, ticket, onRoomUpgrade } = args;
   const ns = c.env?.ROOM;
   if (ns === undefined || ns === null) {
     return c.json({ error: 'ROOM binding not configured' }, 503);
@@ -103,6 +108,7 @@ async function openRoom(
   const url = new URL(c.req.raw.url);
   url.searchParams.delete('ticket');
   url.searchParams.delete('token');
+  onRoomUpgrade?.(topic);
   return stub.fetch(new Request(url, { headers }));
 }
 

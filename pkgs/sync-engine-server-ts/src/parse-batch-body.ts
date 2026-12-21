@@ -177,28 +177,63 @@ async function readBoundedText(
   return new TextDecoder().decode(combined);
 }
 
-export async function queryBatchSize(
+export type QueryBatchSummary = {
+  readonly count: number;
+  readonly includesClientConfig: boolean;
+};
+
+const parsedQueryBatchCache = new WeakMap<Request, QueryBatchBody>();
+
+export function takeParsedQueryBatch(
   request: Request
-): Promise<number | undefined> {
+): QueryBatchBody | undefined {
+  const cached = parsedQueryBatchCache.get(request);
+  if (cached !== undefined) parsedQueryBatchCache.delete(request);
+  return cached;
+}
+
+async function readQueryBatchBody(
+  request: Request
+): Promise<QueryBatchBody | null> {
   const contentLength = request.headers.get('content-length');
   if (contentLength !== null) {
     const declared = Number(contentLength);
-    if (!(declared > 0 && declared <= MAX_QUERY_BODY_BYTES)) return undefined;
+    if (!(declared > 0 && declared <= MAX_QUERY_BODY_BYTES)) return null;
     const body: unknown = await request
       .clone()
       .json()
       .catch(() => null);
-    return parseQueryBatchBody(body)?.queries.length;
+    return parseQueryBatchBody(body);
   }
   const text = await readBoundedText(request.clone(), MAX_QUERY_BODY_BYTES);
-  if (text === null) return undefined;
+  if (text === null) return null;
   let body: unknown;
   try {
     body = JSON.parse(text);
   } catch {
-    return undefined;
+    return null;
   }
-  return parseQueryBatchBody(body)?.queries.length;
+  return parseQueryBatchBody(body);
+}
+
+export async function inspectQueryBatch(
+  request: Request
+): Promise<QueryBatchSummary | undefined> {
+  const parsed = await readQueryBatchBody(request);
+  if (parsed === null) return undefined;
+  parsedQueryBatchCache.set(request, parsed);
+  return {
+    count: parsed.queries.length,
+    includesClientConfig: parsed.queries.some(
+      (item) => item.name === 'clientConfig'
+    ),
+  };
+}
+
+export async function queryBatchSize(
+  request: Request
+): Promise<number | undefined> {
+  return (await inspectQueryBatch(request))?.count;
 }
 
 function optionalToken(value: unknown): Optional<string> {

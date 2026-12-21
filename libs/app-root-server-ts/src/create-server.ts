@@ -247,16 +247,17 @@ function mountFeatureRouters(
     readonly servers: ComposedSubServers;
     readonly sync: Awaited<ReturnType<typeof createSyncApp>>;
     readonly nextCheckpoint: () => string;
+    readonly onRoomUpgrade?: (topic: string) => void;
   }
 ): void {
-  const { env, auth, servers, sync, nextCheckpoint } = args;
+  const { env, auth, servers, sync, nextCheckpoint, onRoomUpgrade } = args;
   mountBrowserTelemetryIngress(shell, { ...env, now: env.clock.now });
   mountAuthHandler(shell, auth);
   shell
     .route('/', buildAuthApiRoutes(env, nextCheckpoint))
     .route('/', sync)
     .route('/', createPubSubApp(servers, env.events ?? undefined))
-    .route('/', createRoomApp(servers.roomGrants))
+    .route('/', createRoomApp(servers.roomGrants, onRoomUpgrade))
     .route('/', createRewardApp())
     .route('/', createBugReporterTrustApp());
 }
@@ -269,6 +270,7 @@ function createServerRouter(args: {
   readonly sync: Awaited<ReturnType<typeof createSyncApp>>;
   readonly log: ReturnType<typeof createAppLogger>;
   readonly nextCheckpoint: () => string;
+  readonly onRoomUpgrade?: (topic: string) => void;
 }) {
   const { env, auth, desiredClientConfig, servers, sync, log } = args;
   const { secrets, protection } = env;
@@ -318,6 +320,9 @@ function createServerRouter(args: {
     servers,
     sync,
     nextCheckpoint: args.nextCheckpoint,
+    ...(args.onRoomUpgrade === undefined
+      ? {}
+      : { onRoomUpgrade: args.onRoomUpgrade }),
   });
 
   mountSubRouters(shell, { env, auth, servers });
@@ -328,6 +333,7 @@ export type CreateServerArgs = {
   readonly hosts?: ServerHosts;
   readonly clientConfigOwner?: 'this-server' | 'external';
   readonly rooms?: import('@pkgs/room-root-shared-ts/room-service').RoomServicePort;
+  readonly onRoomUpgrade?: (topic: string) => void;
   readonly app: ComposedSubs;
   readonly servers: ComposedSubServers;
 };
@@ -437,6 +443,9 @@ export async function createServer(env: ServerEnv, args: CreateServerArgs) {
       sync,
       log,
       nextCheckpoint,
+      ...(args.onRoomUpgrade === undefined
+        ? {}
+        : { onRoomUpgrade: args.onRoomUpgrade }),
     })
   );
 }

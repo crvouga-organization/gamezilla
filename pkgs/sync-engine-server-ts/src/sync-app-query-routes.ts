@@ -24,7 +24,7 @@ import { isAuthErrorBody } from './auth-error';
 import { syncBodyCap } from './body-cap';
 import { toRowQuery } from './enforce-query-sql';
 import type { QueryBatchItem } from './parse-batch-body';
-import { parseQueryBatchBody } from './parse-batch-body';
+import { parseQueryBatchBody, takeParsedQueryBatch } from './parse-batch-body';
 import type { SyncSqlVariables } from './resolve-request-sql';
 import { resolveRequestSql } from './resolve-request-sql';
 import {
@@ -336,8 +336,9 @@ export function mountQueryRoutes(
     );
     const protocolErr = assertSyncProtocol(c.req.raw);
     if (protocolErr !== null) return c.json(protocolErr, 401);
-    const body = await c.req.json().catch(() => null);
-    const parsed = parseQueryBatchBody(body);
+    const cached = takeParsedQueryBatch(c.req.raw);
+    const parsed =
+      cached ?? parseQueryBatchBody(await c.req.json().catch(() => null));
     const batchQueryNames = batchQueryNamesOf(parsed);
     if (batchQueryNames !== undefined) {
       requestReadSharing.setBatchQueryNames(scopedDb, batchQueryNames);
