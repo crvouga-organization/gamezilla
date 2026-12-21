@@ -1,8 +1,9 @@
 // @io-wall-ok environment
 
 import type { EnvFile } from '@libs/infra-shared-ts/env-file';
-import { apiWorkerVars } from '@libs/infra-shared-ts/env-file';
-import { envFile } from '@libs/infra-shared-ts/envs';
+import { apiWorkerVars, isProductionEnv } from '@libs/infra-shared-ts/env-file';
+import { envFile, secretsEnv } from '@libs/infra-shared-ts/envs';
+import { FEEDBACK_GITHUB_TOKEN } from '@libs/secrets-shared-ts/infra-secrets';
 import { activeSecretsEnv } from '@libs/secrets-shared-ts/secret';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { getApiWorkerSecrets } from './registry';
@@ -12,7 +13,29 @@ const WORKER_EXTRA_ENV_KEYS = ['OBSERVABILITY_ENABLED'] as const;
 
 export async function workerSecrets(): Promise<Record<string, string>> {
   await refreshSecretsIntoEnv();
-  return workerSecretPayload(envFile(activeSecretsEnv().env), process.env);
+  return releaseWorkerSecrets(envFile(activeSecretsEnv().env), process.env);
+}
+
+export async function releaseWorkerSecrets(
+  env: EnvFile,
+  values: Readonly<Record<string, string | undefined>>
+): Promise<Record<string, string>> {
+  const payload = workerSecretPayload(env, values);
+  if (isProductionEnv(env)) {
+    await FEEDBACK_GITHUB_TOKEN.validate({
+      env: secretsEnv(env.env),
+      secretValue: payload[FEEDBACK_GITHUB_TOKEN.name] ?? '',
+      secrets: new Map([
+        [
+          'GITHUB_ADMIN_TOKEN',
+          values['GITHUB_ADMIN_TOKEN']?.trim() ||
+            values['GH_ADMIN_TOKEN'] ||
+            '',
+        ],
+      ]),
+    });
+  }
+  return payload;
 }
 
 export function workerSecretPayload(
