@@ -11,6 +11,10 @@ import {
 import { runSqlStatements } from '@pkgs/sql-client-root-shared-ts/statements';
 import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { retrySqlBounded } from '@pkgs/sql-root-shared-ts/sql-batches';
+import {
+  markCoalescedLocalWrite,
+  unmarkCoalescedLocalWrite,
+} from '@pkgs/sync-engine-shared-ts/coalesced-local-write';
 import type {
   Mutation,
   MutationEnv,
@@ -446,19 +450,24 @@ async function writeCoalesced<A>(
   const coalesced = createCoalescedLocalWrite(attempt.tx, gate);
   propagateRequestMeta(attempt.tx, coalesced);
   bindTxToDb(coalesced, attempt.tx);
-  const wrapped = wrapMutationDbWithFallback(
-    coalesced,
-    attempt.args.env,
-    attempt.loadAst
-  );
-  await attempt.args.mutation.run(
-    { tx: wrapped.tx, env: attempt.args.env },
-    attempt.args.value
-  );
-  await linkMutationBlobs(coalesced, blobLink(attempt));
-  await runSqlStatements(coalesced, choiceSql(attempt, wrapped));
-  await coalesced.finish();
-  return outcome(attempt.mutationId, wrapped);
+  markCoalescedLocalWrite(coalesced);
+  try {
+    const wrapped = wrapMutationDbWithFallback(
+      coalesced,
+      attempt.args.env,
+      attempt.loadAst
+    );
+    await attempt.args.mutation.run(
+      { tx: wrapped.tx, env: attempt.args.env },
+      attempt.args.value
+    );
+    await linkMutationBlobs(coalesced, blobLink(attempt));
+    await runSqlStatements(coalesced, choiceSql(attempt, wrapped));
+    await coalesced.finish();
+    return outcome(attempt.mutationId, wrapped);
+  } finally {
+    unmarkCoalescedLocalWrite(coalesced);
+  }
 }
 
 async function writeDirect<A>(

@@ -1,8 +1,11 @@
 import { expect, test } from 'bun:test';
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
+import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
 import { SPACE_TABLES } from '@libs/spaces-harness-ts/space-decision-world';
+import { addSpaceUserMutation } from '@libs/spaces-shared-ts/add-space-user-mutation';
 import { joinSpaceMutation } from '@libs/spaces-shared-ts/join-space-mutation';
 import { leaveSpaceMutation } from '@libs/spaces-shared-ts/leave-space-mutation';
+import { removeSpaceUserMutation } from '@libs/spaces-shared-ts/remove-space-user-mutation';
 import { startSpaceMutation } from '@libs/spaces-shared-ts/start-space-mutation';
 import { stopSpaceMutation } from '@libs/spaces-shared-ts/stop-space-mutation';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
@@ -185,6 +188,47 @@ test('joinSpace still enforces private-space friendship restrictions', async () 
     await runCoalescedClientWrite(db, GUEST, (tx) =>
       joinSpaceMutation.run({ tx, env: envFor(GUEST) }, { spaceId: SPACE })
     );
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('client-side addSpaceUser and removeSpaceUser coalesce into at most 2 waves without LocalWriteReplay or outbox writes', async () => {
+  const db = await openConformanceDb([...SPACE_TABLES, ...PROFILE_TABLES]);
+  await reconcileOutbox(db);
+  const envFor = (actorId: string) => ({
+    actorId,
+    deviceId: actorId,
+    accountId: actorId,
+    isAnon: false,
+    now: () => new Date('2026-12-19T00:00:01.000Z'),
+    createId: () => 'local-space-id',
+  });
+  try {
+    await runCoalescedClientWrite(db, HOST, (tx) =>
+      startSpaceMutation.run({ tx, env: envFor(HOST) }, { spaceId: SPACE })
+    );
+
+    const added = await runCoalescedClientWrite(db, HOST, (tx) =>
+      addSpaceUserMutation.run(
+        { tx, env: envFor(HOST) },
+        { spaceId: SPACE, userId: GUEST }
+      )
+    );
+    expect(added.waves).toBeLessThanOrEqual(2);
+
+    const removed = await runCoalescedClientWrite(db, HOST, (tx) =>
+      removeSpaceUserMutation.run(
+        { tx, env: envFor(HOST) },
+        { spaceId: SPACE, userId: GUEST }
+      )
+    );
+    expect(removed.waves).toBeLessThanOrEqual(2);
+
+    const outbox = await db.query(
+      sql<{ id: string }>`SELECT id FROM outbox_events`
+    );
+    expect(outbox).toEqual([]);
   } finally {
     await db.disconnect();
   }

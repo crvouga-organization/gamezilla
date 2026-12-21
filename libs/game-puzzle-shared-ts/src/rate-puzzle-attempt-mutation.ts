@@ -1,6 +1,7 @@
 import { requireChargedInMutation } from '@libs/permissions-shared-ts/mutation-permission';
 import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { isCoalescedLocalWrite } from '@pkgs/sync-engine-shared-ts/coalesced-local-write';
 import {
   defineMutation,
   rememberRead,
@@ -16,13 +17,16 @@ import { PUZZLE_POOL_RATING_CEILING } from './feed-config';
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
 import { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
 import { puzzleGamesOf } from './puzzle-sessions';
+import {
+  applyNewRating,
+  insertOutcomeInteraction,
+  insertOutcomeInteractionSql,
+  orderAfterWinner,
+  writeLocalRatedAttempt,
+} from './rate-puzzle-attempt-writes';
 import { ratedStartKeyPrefix } from './rated-start-key';
 import type { PuzzleRatingState } from './rating';
-import {
-  applyPuzzleAttemptRating,
-  isPuzzleScorePermille,
-  readPuzzleRatingState,
-} from './rating';
+import { isPuzzleScorePermille, readPuzzleRatingState } from './rating';
 import { puzzleRatingEventId } from './rating-event';
 import { actionsSolvePuzzle, solverActions } from './solved-line';
 import { lineActions } from './step';
@@ -346,105 +350,6 @@ function assertOutcomeAvailable(
   return false;
 }
 
-async function insertOutcomeInteraction(
-  tx: MutationDb,
-  args: RatePuzzleAttemptArgs,
-  puzzleRating: number,
-  at: string
-): Promise<boolean> {
-  const id = `${args.ownerId}|${args.attemptKey}`;
-  const inserted = await tx.run(sql`
-    INSERT INTO chess_puzzle_interactions (
-      id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, "at", activity_order
-    ) VALUES (
-      ${id}, ${args.ownerId}, ${args.puzzleId}, ${puzzleRating},
-      ${args.outcome}, ${args.solveIdx}, ${at},
-      (SELECT COALESCE(MAX(activity_order), 0) + 1 FROM chess_puzzle_interactions WHERE owner_id = ${args.ownerId})
-    ) ON CONFLICT (id) DO NOTHING
-  `);
-  if (inserted.changes === 1) return true;
-
-  const [first] = await tx.query(sql<{ puzzle_id: string; kind: string }>`
-    SELECT puzzle_id, kind FROM chess_puzzle_interactions WHERE id = ${id}
-  `);
-  if (first?.puzzle_id !== args.puzzleId || first.kind !== args.outcome)
-    throw new MutationError(
-      'CHESS_ATTEMPT_ALREADY_FINISHED',
-      'The attempt already has its first result.'
-    );
-  return false;
-}
-
-async function insertRatingEvent(
-  tx: MutationDb,
-  args: RatePuzzleAttemptArgs,
-  puzzleRating: number,
-  change: { before: PuzzleRatingState; after: PuzzleRatingState; at: string }
-): Promise<boolean> {
-  const inserted = await tx.run(sql`
-    INSERT INTO chess_puzzle_rating_events (
-      id, owner_id, puzzle_id, puzzle_rating, outcome, score_permille,
-      rating_before, rating_after, rating_deviation_before,
-      rating_deviation_after, volatility_micros_after, "at"
-    )
-    VALUES (
-      ${puzzleRatingEventId(args.ownerId, args.puzzleId)},
-      ${args.ownerId}, ${args.puzzleId}, ${puzzleRating},
-      ${args.outcome}, ${args.scorePermille},
-      ${change.before.rating}, ${change.after.rating},
-      ${change.before.ratingDeviation}, ${change.after.ratingDeviation},
-      ${change.after.volatilityMicros}, ${change.at}
-    )
-    ON CONFLICT (id) DO NOTHING
-  `);
-  return inserted.changes === 1;
-}
-
-async function writeProfile(
-  tx: MutationDb,
-  profile: ProfileKey,
-  next: {
-    state: PuzzleRatingState;
-    before: PuzzleRatingState;
-    at: string;
-    exists: boolean;
-  }
-): Promise<void> {
-  if (next.exists) {
-    const written = await tx.query(sql<{ readonly id: string }>`
-      UPDATE chess_puzzle_profiles
-      SET rating = ${next.state.rating},
-          rating_deviation = ${next.state.ratingDeviation},
-          volatility_micros = ${next.state.volatilityMicros},
-          last_interaction_at = ${next.at}
-      WHERE id = ${profile.id}
-        AND deleted_at IS NULL
-        AND rating = ${next.before.rating}
-        AND rating_deviation = ${next.before.ratingDeviation}
-        AND volatility_micros = ${next.before.volatilityMicros}
-      RETURNING *
-    `);
-    if (written.length !== 1) {
-      throw new Error('Puzzle rating changed while this result was recorded.');
-    }
-    return;
-  }
-  const inserted = await tx.run(sql`
-    INSERT INTO chess_puzzle_profiles (
-      id, owner_id, rating, rating_deviation, volatility_micros,
-      last_interaction_at
-    )
-    VALUES (
-      ${profile.id}, ${profile.ownerId}, ${next.state.rating},
-      ${next.state.ratingDeviation}, ${next.state.volatilityMicros},
-      ${next.at}
-    )
-    ON CONFLICT (id) DO NOTHING
-  `);
-  if (inserted.changes !== 1)
-    throw new Error('Puzzle rating changed while this result was recorded.');
-}
-
 function isPuzzleAttemptScoreValid(
   args: Pick<RatePuzzleAttemptArgs, 'outcome' | 'scorePermille'>
 ): boolean {
@@ -452,60 +357,6 @@ function isPuzzleAttemptScoreValid(
   if (args.outcome === 'solved') return args.scorePermille !== 0;
   if (args.outcome === 'failed') return args.scorePermille !== 1000;
   return args.scorePermille === 0;
-}
-
-async function applyNewRating(
-  tx: MutationDb,
-  args: RatePuzzleAttemptArgs,
-  context: {
-    readonly catalogue: CatalogueLine;
-    readonly profile: {
-      readonly exists: boolean;
-      readonly state: PuzzleRatingState;
-    };
-    readonly at: string;
-  }
-): Promise<boolean> {
-  const { catalogue, profile, at } = context;
-  const key: ProfileKey = {
-    id: puzzleOwnerKey(puzzleNamespaceOf(args.puzzleId), args.ownerId),
-    ownerId: args.ownerId,
-  };
-  const after = applyPuzzleAttemptRating({
-    player: profile.state,
-    puzzleRating: catalogue.rating,
-    puzzleRatingDeviation: catalogue.ratingDeviation,
-    scorePermille: args.scorePermille,
-  });
-  const inserted = await insertRatingEvent(tx, args, catalogue.rating, {
-    before: profile.state,
-    after,
-    at,
-  });
-  if (!inserted) return false;
-  const written = writeProfile(tx, key, {
-    state: after,
-    before: profile.state,
-    at,
-    exists: profile.exists,
-  });
-  await (profile.exists ? written : finishWriteWave(tx, written));
-  return true;
-}
-
-async function orderAfterWinner(tx: MutationDb, args: RatePuzzleAttemptArgs) {
-  const id = args.ownerId + '|' + args.attemptKey;
-  const [updated] = await tx.query(sql<{ id: string }>`
-    UPDATE chess_puzzle_interactions
-    SET activity_order = (
-      SELECT COALESCE(MAX(activity_order), 0) + 1
-      FROM chess_puzzle_interactions
-      WHERE owner_id = ${args.ownerId}
-    )
-    WHERE id = ${id} AND owner_id = ${args.ownerId}
-    RETURNING *
-  `);
-  if (updated?.id !== id) throw new Error('Lost concurrent puzzle result.');
 }
 
 function readRateAttemptAhead(tx: MutationDb, args: RatePuzzleAttemptArgs) {
@@ -519,6 +370,50 @@ function readRateAttemptAhead(tx: MutationDb, args: RatePuzzleAttemptArgs) {
   void readRecordedMoveRows(tx, args.ownerId, args.puzzleId);
   void readOutcomeRows(tx, `${args.ownerId}|${args.attemptKey}`);
   void readProfileRows(tx, profileId);
+}
+
+async function persistRatedOutcome(
+  tx: MutationDb,
+  env: MutationEnv,
+  args: RatePuzzleAttemptArgs,
+  state: {
+    readonly rated: boolean;
+    readonly shouldInsertOutcome: boolean;
+    readonly catalogue: CatalogueLine;
+    readonly profile: {
+      readonly exists: boolean;
+      readonly state: PuzzleRatingState;
+    };
+  }
+): Promise<void> {
+  const { rated, shouldInsertOutcome, catalogue, profile } = state;
+  const at = env.now().toISOString();
+  const localCoalesced =
+    env.serverNow === undefined && isCoalescedLocalWrite(tx);
+  if (rated) {
+    if (!shouldInsertOutcome) return;
+    await finishWriteWave<unknown>(
+      tx,
+      localCoalesced
+        ? tx.run(insertOutcomeInteractionSql(args, catalogue.rating, at))
+        : insertOutcomeInteraction(tx, args, catalogue.rating, at)
+    );
+    return;
+  }
+  if (localCoalesced) {
+    await writeLocalRatedAttempt(tx, args, {
+      catalogue,
+      profile,
+      at,
+      shouldInsertOutcome,
+    });
+    return;
+  }
+  const created = shouldInsertOutcome
+    ? await insertOutcomeInteraction(tx, args, catalogue.rating, at)
+    : false;
+  const won = await applyNewRating(tx, args, { catalogue, profile, at });
+  if (created && !won) await orderAfterWinner(tx, args);
 }
 
 export const ratePuzzleAttemptMutation = defineMutation({
@@ -565,19 +460,11 @@ export const ratePuzzleAttemptMutation = defineMutation({
       await chargedP;
     }
     const shouldInsertOutcome = assertOutcomeAvailable(outcomeRows[0], args);
-    const at = env.now().toISOString();
-    if (rated) {
-      if (!shouldInsertOutcome) return;
-      await finishWriteWave(
-        tx,
-        insertOutcomeInteraction(tx, args, catalogue.rating, at)
-      );
-      return;
-    }
-    const created = shouldInsertOutcome
-      ? await insertOutcomeInteraction(tx, args, catalogue.rating, at)
-      : false;
-    const won = await applyNewRating(tx, args, { catalogue, profile, at });
-    if (created && !won) await orderAfterWinner(tx, args);
+    await persistRatedOutcome(tx, env, args, {
+      rated,
+      shouldInsertOutcome,
+      catalogue,
+      profile,
+    });
   },
 });

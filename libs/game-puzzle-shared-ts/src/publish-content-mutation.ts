@@ -1,6 +1,7 @@
 import { storedText } from '@libs/moderation-shared-ts/user-written';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { isCoalescedLocalWrite } from '@pkgs/sync-engine-shared-ts/coalesced-local-write';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import {
   type MutationDb,
@@ -8,6 +9,10 @@ import {
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 import * as z from 'zod';
+import {
+  requireAuthorOfDocument,
+  scopedMutationDecider,
+} from './content-author-access';
 import { resolvePackDraft, writePackReferences } from './content-pack';
 import {
   scheduleSyntheticPublicationExpiry,
@@ -20,12 +25,12 @@ import {
   readContentDocument,
   readContentDraft,
   readContentRevision,
-  requireContentAuthor,
   requireDraftOf,
 } from './content-store';
 import {
   type ContentDocument,
   type ContentDraft,
+  type ContentRevision,
   contentId,
 } from './content-types';
 import { validateContentDraft } from './content-validation';
@@ -33,10 +38,10 @@ import { validateContentDraft } from './content-validation';
 async function requirePublishableDraft(
   ctx: ContentMutationCtx,
   doc: ContentDocument,
-  draftId: string,
+  rawDraft: ContentDraft | null,
   playtestAttemptId: string | undefined
 ): Promise<ContentDraft> {
-  const draft = requireDraftOf(doc, await readContentDraft(ctx.tx, draftId));
+  const draft = requireDraftOf(doc, rawDraft);
   const { validation } = await validateContentDraft(
     ctx,
     doc,
@@ -108,12 +113,17 @@ async function claimPublicationEdition(
   draft: ContentDraft,
   edition: number
 ): Promise<boolean> {
-  const changed = await ctx.tx.run(sql`
+  const update = ctx.tx.run(sql`
     UPDATE puzzle_content_documents
     SET published_revision_id = ${draft.id}, publication_count = ${edition}, status = ${'published'}
     WHERE id = ${doc.id} AND working_draft_id = ${draft.id}
       AND publication_count = ${doc.publication_count} AND deleted_at IS NULL
   `);
+  if (ctx.env.serverNow === undefined && isCoalescedLocalWrite(ctx.tx)) {
+    await update;
+    return true;
+  }
+  const changed = await update;
   if (changed.changes > 0) return true;
   const latest = await readContentDocument(ctx.tx, doc.id);
   if (
@@ -140,9 +150,13 @@ async function writePublishedRecords(
   }
 ): Promise<void> {
   const { doc, draft, edition, definition } = publication;
-  await writeContentRevision(ctx.tx, publication);
-  if (doc.kind === 'pack') await writePackReferences(ctx.tx, doc, definition);
-  await writePublicHead(ctx, doc, draft.id, edition);
+  await Promise.all([
+    writeContentRevision(ctx.tx, publication),
+    doc.kind === 'pack'
+      ? writePackReferences(ctx.tx, doc, definition)
+      : Promise.resolve(),
+    writePublicHead(ctx, doc, draft.id, edition),
+  ]);
 }
 
 function assertPublishableWorkingDraft(
@@ -156,12 +170,10 @@ function assertPublishableWorkingDraft(
     );
 }
 
-async function draftAlreadyPublished(
-  ctx: ContentMutationCtx,
+function isDraftAlreadyPublished(
   doc: ContentDocument,
-  draftId: string
-): Promise<boolean> {
-  const existing = await readContentRevision(ctx.tx, draftId);
+  existing: ContentRevision | null
+): boolean {
   if (existing === null) return false;
   if (existing.document_id !== doc.id)
     throw new MutationError(
@@ -187,17 +199,24 @@ export const publishPuzzleContentMutation = (
       .strict(),
     async run(baseCtx, args) {
       const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };
-      const doc = await requireContentAuthor(
+      const [rawDoc, existingRevision, rawDraft, decider] = await Promise.all([
+        readContentDocument(ctx.tx, args.documentId),
+        readContentRevision(ctx.tx, args.draftId),
+        readContentDraft(ctx.tx, args.draftId),
+        scopedMutationDecider(ctx),
+      ]);
+      const doc = await requireAuthorOfDocument(
         ctx,
-        args.documentId,
-        PERMISSION.puzzlesPublishContent
+        rawDoc,
+        PERMISSION.puzzlesPublishContent,
+        decider
       );
-      if (await draftAlreadyPublished(ctx, doc, args.draftId)) return;
+      if (isDraftAlreadyPublished(doc, existingRevision)) return;
       assertPublishableWorkingDraft(doc, args.draftId);
       const draft = await requirePublishableDraft(
         ctx,
         doc,
-        args.draftId,
+        rawDraft,
         args.playtestAttemptId
       );
       const definition =
