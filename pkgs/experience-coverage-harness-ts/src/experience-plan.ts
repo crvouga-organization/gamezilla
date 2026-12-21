@@ -96,6 +96,8 @@ export const regressions = [
   'screens-games-hearts-variants--guaranteed-claim@390x480-light-iphone',
   'screens-games-hearts-board--passing@599x360-dark-none',
   'screens-games-battleship-board--correct-target-before-firing@600x360-light-iphone',
+  'screens-games-battleship-board--corrected-aim@600x360-light-iphone',
+  'screens-account-email-sign-in--resend-failed@844x390-dark-iphone',
   'screens-space-join--join-not-confirmed@844x390-dark-iphone',
   'screens-shell-app-bar--reconnecting-with-long-labels-1440@1279x800-light-none',
   'screens-games-hearts-board--pass-through-first-trick@915x560-light-none',

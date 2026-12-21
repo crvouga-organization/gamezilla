@@ -227,7 +227,6 @@ function SpaceJoinInvitationBody(
   return (
     <>
       <Section purpose="invitation">
-        <InvitationSubject space={props.space} />
         <Section purpose="setup">
           <Heading purpose="destination">{props.space.title}</Heading>
           <Section purpose="host">
@@ -263,6 +262,7 @@ function SpaceJoinInvitationBody(
             <SpaceJoinHostAway member={props.member === true} />
           </Show>
         </Section>
+        <InvitationSubject space={props.space} />
         <Show when={here().length > 0}>
           <Supplementary subject="participants">
             <SpaceJoinWhoIsHere people={here()} />

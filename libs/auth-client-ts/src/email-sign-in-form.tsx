@@ -74,16 +74,24 @@ function EmailAddressStep(props: { form: EmailSignInFormState }): JSX.Element {
 
 function EmailLinkStep(props: { form: EmailSignInFormState }): JSX.Element {
   const { t } = useLingui();
-  const linkOnItsWay = (): string => {
-    const address = props.form.address().trim();
-    return t`If ${address} can sign in here, a sign-in link is on its way.`;
-  };
+  const address = () => props.form.address().trim();
   return (
     <>
       <Heading purpose="section">
-        <Trans>Check your email</Trans>
+        <Show
+          when={props.form.resend.failureMessage()}
+          fallback={<Trans>Check your email</Trans>}
+        >
+          <Trans>Couldn't send a new link to {address()}</Trans>
+        </Show>
       </Heading>
-      <Narrative purpose="explanation">{linkOnItsWay()}</Narrative>
+      <Show when={!props.form.resend.failureMessage()}>
+        <Narrative purpose="explanation">
+          <Trans>
+            If {address()} can sign in here, a sign-in link is on its way.
+          </Trans>
+        </Narrative>
+      </Show>
       <Field
         meaning="link"
         label={t`Sign-in link`}

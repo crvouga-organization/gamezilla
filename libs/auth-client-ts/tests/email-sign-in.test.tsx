@@ -99,10 +99,15 @@ test('a refused resend stays beside the action and keeps the pasted link for ret
   fireEvent.click(send);
   const reason = await screen.findByText('Too many attempts. Try again later.');
   expect(send.parentElement?.contains(reason)).toBe(true);
+  expect(
+    screen.getByText("Couldn't send a new link to alex@example.com")
+  ).toBeTruthy();
+  expect(screen.queryByText(/a sign-in link is on its way/)).toBeNull();
   expect(link).toHaveValue('pasted link');
   refused = false;
   fireEvent.click(send);
   await waitFor(() => expect(screen.getByText('New link sent')).toBeTruthy());
   expect(reason.isConnected).toBe(false);
+  expect(screen.getByText(/a sign-in link is on its way/)).toBeTruthy();
   expect(link).toHaveValue('pasted link');
 });

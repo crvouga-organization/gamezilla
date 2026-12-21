@@ -141,6 +141,9 @@
     :global(.btn):not([data-intent="danger"])
     + :global(.btn[data-intent="danger"]) {
     margin-inline-start: var(--ui-space-4);
+    @media (max-height: 440px) {
+      margin-inline-start: var(--ui-space-1);
+    }
   }
   & :global(.btn) > span > div {
     flex-direction: column;
