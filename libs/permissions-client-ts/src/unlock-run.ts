@@ -9,6 +9,7 @@ import { usePermissionPolicy } from './use-permission-policy';
 
 const CTA_ROUTE: Readonly<Record<string, string>> = {
   billing: '/more/billing',
+  usage: '/more/usage',
 };
 
 function unlockCtaRoute(target: string): string | undefined {

@@ -44,8 +44,8 @@ function trackControlLayout(page: Page) {
   });
 }
 
-async function open(page: Page, id: string) {
-  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+async function open(page: Page, id: string, globals = '') {
+  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=${globals}`);
   const root = page.locator('#storybook-root');
   await expect(root).toHaveAttribute('data-story-ready', 'true');
   await expect(root).not.toHaveAttribute('data-story-status', 'error');
@@ -151,6 +151,33 @@ for (const story of [
       });
       await expectControlLabelsToFit(page);
     }
+  });
+}
+
+for (const theme of ['light', 'dark']) {
+  test(`storybook integration: player facts scroll separately from the player button in ${theme}`, async ({
+    page,
+  }) => {
+    await open(page, 'product-game-frame-play--states', `theme:${theme}`);
+    const chip = page
+      .locator('[data-component="GamePlayerChip"]')
+      .filter({ has: page.getByRole('button') })
+      .filter({ has: page.locator('[class*="chipFacts"][tabindex="0"]') })
+      .first();
+    const action = chip.getByRole('button');
+    await expect(action).toHaveAccessibleName(/Score/);
+    await action.click({ position: { x: 12, y: 12 } });
+    await expect(action).toBeFocused();
+    await page.keyboard.press('Tab');
+    const facts = chip.locator('[class*="chipFacts"]');
+    await expect(facts).toBeFocused();
+    await facts.click({ trial: true });
+    await page.keyboard.press('ArrowRight');
+    await expect
+      .poll(() => facts.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(0);
+    await page.keyboard.press('Shift+Tab');
+    await expect(action).toBeFocused();
   });
 }
 

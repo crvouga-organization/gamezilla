@@ -31,6 +31,12 @@ export const outboxDeliveries = defineTable({
     ['processed_at', 'available_at'],
     ['consumer_id', 'processed_at', 'available_at'],
   ],
+  partialIndexes: [
+    {
+      columns: ['consumer_id', 'available_at'],
+      whereNull: ['processed_at', 'deleted_at'],
+    },
+  ],
   uniqueIndexes: [['event_id', 'consumer_id']],
 });
 

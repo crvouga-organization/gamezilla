@@ -8,19 +8,24 @@ import {
 import {
   anotherCompleteSetup,
   changeGameSessionPrivateSetup,
+  chooseGameSessionPrivateSetup,
   gameSessionPrivateSetupShown,
 } from '@libs/game-session-harness-ts/game-session-private-setup';
 import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
 import {
   changeMatchedPrivateSetup,
+  chooseMatchedPrivateSetup,
   matchedSideReadinessShown,
   ownMatchedPrivateSetup,
   showMatchedGame,
 } from '@libs/game-session-harness-ts/matched-game-private-setup';
 import { privateSetupsReaching } from '@libs/game-session-harness-ts/private-setup-reach';
+import { gameSessionSetupReadySides } from '@libs/game-session-shared-ts/game-session-state';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { toldOf } from './game-session-set-up-world';
 import { turnGameOf } from './game-world';
+import { told } from './matched-game';
 import {
   arrangeKnownSetup,
   INCOMPLETE,
@@ -82,6 +87,23 @@ When('{actor} changes his/her private setup', async (w, actor: string) => {
   rememberSetup(w, actor, setup);
 });
 
+When('{actor} chooses his/her private setup', async (w, actor: string) => {
+  await w.s.apply(
+    inMatchedGame(w)
+      ? chooseMatchedPrivateSetup
+      : chooseGameSessionPrivateSetup,
+    actor
+  );
+});
+
+Then(
+  '{actor} is told his/her chosen private setup is final',
+  async (w, actor: string) => {
+    if (inMatchedGame(w)) await told(w, actor, 'CHESS_SETUP_CHOSEN');
+    else await toldOf(w, actor, 'your setup is already chosen');
+  }
+);
+
 Then(
   '{actor} is told his/her private setup is incomplete',
   async (w, actor: string) => {
@@ -139,7 +161,9 @@ async function seesReady(w: HarnessWorld, viewer: string, person: string) {
     return;
   }
   await w.s.until((s) => readGameSessionScreen(s, viewer), {
-    pred: (screen) => screen?.current?.ready.includes(side) === true,
+    pred: (screen) =>
+      screen?.current != null &&
+      gameSessionSetupReadySides(screen.current).includes(side),
   });
 }
 

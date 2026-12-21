@@ -109,16 +109,26 @@ test('looking at Play Bots and going back leaves no set-up for the next game', a
   expect(seen.history).toEqual([]);
 }, 120_000);
 
-test('a game with a fleet to arrange shows its fleet to shuffle before any game exists', async () => {
+test('a game with a fleet to arrange enters its placement phase in play after Start game', async () => {
   await using s = await openPlayBots('battleship');
   const ui = await s.read((world) => actorUi(world, 'alice'));
-  await ui.get('game-session-setup-random').expect.visible();
+  await ui.get('game-session-setup').expect.hidden();
+  await ui.get('game-session-setup-random').expect.hidden();
   await ui.get('game-session-start').expect.visible();
   await ui.get('game-session-create').expect.hidden();
-  await s.apply(tap, 'game-session-setup-random');
-  expect((await s.read(gameSessionView, 'alice')).current).toBeNull();
   await s.apply(tap, 'game-session-start');
-  expect((await underWay(s)).mode).toBe('vs-bot');
+  const started = await underWay(s);
+  expect(started.mode).toBe('vs-bot');
+  expect(started.setupReady).toEqual(['black']);
+  await ui.get('game-session-setup').expect.visible();
+  await ui.get('game-session-setup-random').expect.visible();
+  await s.apply(tap, 'game-session-setup-random');
+  await s.apply(tap, 'game-session-setup-choose');
+  const playing = await s.until((world) => gameSessionView(world, 'alice'), {
+    pred: (view) => view.current?.setupReady?.length === 2,
+  });
+  expect(playing.current?.setupReady).toEqual(['white', 'black']);
+  await ui.get('game-session-board').expect.visible();
 }, 120_000);
 
 function arenaOf(gameId: string, fen: string): unknown {

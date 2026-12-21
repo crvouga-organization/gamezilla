@@ -245,16 +245,19 @@ test('knip config registers standalone drill, preload, fixture and step entries 
   } = JSON.parse(readFileSync(join(root, 'knip.json'), 'utf8'));
   expect(config.workspaces).toMatchObject({
     'apps/product-api-ts': {
-      entry: expect.arrayContaining([
+      entry: [
         'tests/cold-options-fast-path.fixture.ts',
         'tests/cold-pubsub-game-plugins.fixture.ts',
-      ]),
+      ],
     },
     'apps/product-ts': {
       entry: expect.arrayContaining([
         'tests/steps/index.ts',
         'tests/steps/release-index.ts',
       ]),
+    },
+    'libs/friends-harness-ts': {
+      entry: ['tests/dmn/*.binding.ts'],
     },
     'libs/game-puzzle-shared-ts': {
       entry: ['tests/native-rating-drill.ts'],

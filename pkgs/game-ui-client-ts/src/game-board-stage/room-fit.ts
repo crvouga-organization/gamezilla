@@ -142,6 +142,21 @@ function createRoomProbe(stage: HTMLElement, surface: HTMLElement) {
   };
 }
 
+function roomFitMutationAffectsStage(
+  surface: HTMLElement,
+  record: MutationRecord
+): boolean {
+  if (record.type === 'childList') return true;
+  if (
+    record.type === 'attributes' &&
+    record.attributeName === 'data-board-fits'
+  )
+    return true;
+  if (surface.querySelector('[data-board-fits="itself"]') !== null)
+    return false;
+  return true;
+}
+
 export function createStageRoomFit(
   root: Accessor<HTMLElement | undefined>,
   region: Accessor<HTMLElement | undefined>,
@@ -168,7 +183,10 @@ export function createStageRoomFit(
         }
       );
       const cancelSettle = settleBeforePaint(view, read);
-      const observer = createFitObserver(view, read);
+      const observer = createFitObserver(view, read, {
+        mutationsFilter: (record) =>
+          roomFitMutationAffectsStage(surface, record),
+      });
       for (const target of [stage.parentElement, stage, box, surface])
         if (target !== null) observer?.observe(target);
       view.addEventListener('resize', read);

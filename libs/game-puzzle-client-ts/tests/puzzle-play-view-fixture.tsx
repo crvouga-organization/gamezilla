@@ -176,7 +176,6 @@ export function mountSetup(
         stage={state.stage}
         feed={state.feed}
         allowanceLabel={state.allowanceLabel}
-        denial={state.denial}
         onStart={state.onStart}
         onIncludeAllPuzzles={state.onIncludeAllPuzzles}
         daily={state.daily}

@@ -8,6 +8,10 @@ export type CancellationReason =
   | 'low_quality'
   | 'other';
 
+export type TaxBehavior = 'exclusive' | 'inclusive' | 'unspecified';
+
+export type PriceMigrationPolicy = 'keep_existing' | 'migrate_with_notice';
+
 export type OfferPriceSpec = {
   readonly key: string;
   readonly catalogPriceId: string;
@@ -15,6 +19,11 @@ export type OfferPriceSpec = {
   readonly currency: string;
   readonly interval: 'month' | 'year';
   readonly trialPeriodDays?: number;
+  readonly version?: string;
+  readonly effectiveFrom?: string;
+  readonly legacyCatalogPriceIds?: readonly string[];
+  readonly taxBehavior?: TaxBehavior;
+  readonly migrationPolicy?: PriceMigrationPolicy;
   readonly currencyOptions: Readonly<
     Record<string, { readonly unitAmount: number }>
   >;

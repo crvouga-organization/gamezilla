@@ -99,13 +99,37 @@ export class SqlClientImplPgClient implements PostgresSqlClient {
     };
   }
 
+  private async startPipelinedBegin(
+    mode: SqlTransactionMode | undefined
+  ): Promise<
+    ((commitPromise: Promise<unknown> | undefined) => Promise<void>) | undefined
+  > {
+    const beginSql = `BEGIN ${postgresTransactionClause(mode)}`;
+    if (mode !== 'serializable-pipelined-begin') {
+      await this.client.query(beginSql);
+      return undefined;
+    }
+    let beginFailed = false;
+    let beginError: unknown;
+    const beginPromise = this.client.query(beginSql).catch((error: unknown) => {
+      beginFailed = true;
+      beginError = error;
+    });
+    return async (commitPromise) => {
+      await beginPromise;
+      if (!beginFailed) return;
+      await commitPromise?.catch(() => undefined);
+      throw beginError;
+    };
+  }
+
   private async runPipelinedTransaction<T>(
-    beginSql: string,
+    mode: SqlTransactionMode | undefined,
     txControl: ReturnType<typeof createPgSessionTxControl>,
     txSql: SqlClient,
     fn: (tx: SqlClient) => Promise<T>
   ): Promise<T> {
-    await this.client.query(beginSql);
+    const verifyBegin = await this.startPipelinedBegin(mode);
     let commitPromise: Promise<unknown> | undefined;
     let commitError: unknown;
     attachPipelinedCommit(txSql, () => {
@@ -120,10 +144,12 @@ export class SqlClientImplPgClient implements PostgresSqlClient {
     try {
       const out = await fn(txSql);
       await txControl.closeAndDrain();
+      await verifyBegin?.(commitPromise);
       await (commitPromise ?? commitPgSession(this.client));
       return out;
     } catch (err) {
       await txControl.closeAndDrain();
+      await verifyBegin?.(commitPromise);
       if (commitPromise !== undefined) {
         await commitPromise.catch((error: unknown) => {
           commitError ??= error;
@@ -150,7 +176,7 @@ export class SqlClientImplPgClient implements PostgresSqlClient {
         createPgSessionClient(this.client, this.dbScope, txControl)
       );
       if (this.client.pipeline === true && !this.pinSearchPathEachQuery) {
-        return this.runPipelinedTransaction(beginSql, txControl, txSql, fn);
+        return this.runPipelinedTransaction(mode, txControl, txSql, fn);
       }
       await this.client.query(beginSql);
       try {

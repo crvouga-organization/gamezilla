@@ -359,6 +359,8 @@ function frozenPlayerModel(args: {
     onMove: controls.onMove,
     marks: visual.marks,
     onHint: controls.onHint,
+    hintDenial: controls.hintDenial,
+    dismissHintDenial: controls.dismissHintDenial,
     onSolution: controls.onSolution,
     onRetry: controls.onRetry,
     onSkip: controls.onSkip,

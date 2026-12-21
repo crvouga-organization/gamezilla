@@ -46,7 +46,10 @@ import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, dynamicComponent, Show } from 'solid-js';
 import { useMyLessonProgress } from './game-classroom-screen';
 import type { GameClient } from './game-client';
-import { GameHomeScreenView } from './game-home-screen-view';
+import {
+  GameHomeScreenView,
+  HOW_TO_PLAY_CHOICE,
+} from './game-home-screen-view';
 import { gameChoices, type Offers, sharedScreens } from './game-menu-choices';
 import { GAME_MENU_PLACES, type GameMenuPlace } from './game-menu-places';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
@@ -135,9 +138,16 @@ function useGameChoiceModel(props: {
   };
 }
 
+function choiceKeyForPlace(place: GameMenuPlace): string {
+  if (place.screen === 'study') return 'study';
+  if (place.screen === 'how-to-play') return HOW_TO_PLAY_CHOICE;
+  return `place:${place.screen}`;
+}
+
 function GameChoices(props: {
   active: boolean;
   onChoose: (screen: string) => void;
+  openAfterShowing: (choice: string, open: () => void) => void;
   game: GameClient;
   offers: Offers;
   navigation: VisitedGameScreen;
@@ -146,6 +156,8 @@ function GameChoices(props: {
 }): JSX.Element {
   const model = useGameChoiceModel(props);
   const Subtitle = model.Subtitle;
+  const onOpen = (place: GameMenuPlace): void =>
+    props.openAfterShowing(choiceKeyForPlace(place), () => model.open(place));
   return (
     <>
       <Show when={props.active}>
@@ -170,7 +182,7 @@ function GameChoices(props: {
         onChoose={props.onChoose}
         opening={props.opening}
         place={model.nav.place()}
-        onOpen={model.open}
+        onOpen={onOpen}
       />
     </>
   );
@@ -245,6 +257,7 @@ function GameMenuDeck(props: {
   readonly navigation: VisitedGameScreen;
   readonly activeScreen: () => (() => JSX.Element) | undefined;
   readonly onChoose: (screen: string) => void;
+  readonly openAfterShowing: (choice: string, open: () => void) => void;
   readonly onBackToGames: () => void;
   readonly opening: string | undefined;
 }): JSX.Element {
@@ -258,6 +271,7 @@ function GameMenuDeck(props: {
           <GameChoices
             active={atChoices()}
             onChoose={props.onChoose}
+            openAfterShowing={props.openAfterShowing}
             opening={props.opening}
             game={props.game}
             offers={props.offers}
@@ -309,6 +323,7 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
               navigation={navigation}
               activeScreen={activeScreen}
               onChoose={onChoose}
+              openAfterShowing={openAfterShowing}
               opening={opening()}
               onBackToGames={props.menu.onBackToGames}
             />

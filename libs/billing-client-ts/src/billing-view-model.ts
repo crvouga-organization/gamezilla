@@ -8,8 +8,14 @@ import type { MembershipRow } from '@libs/billing-shared-ts/membership-row';
 import type {
   OfferPriceSpec,
   PlusMembershipOffer,
+  TaxBehavior,
 } from '@pkgs/billing-root-shared-ts/offer';
 import { paidAccessEndsAtMs } from '@pkgs/billing-root-shared-ts/precedence';
+import {
+  computeSavingsPercent,
+  currencyMinorUnitExponent,
+  resolveOfferPrice,
+} from '@pkgs/billing-root-shared-ts/regional-pricing';
 import { numberFormat } from '@pkgs/intl-format-client-ts/intl-format';
 
 export type BillingTier = 'free' | 'paid';
@@ -57,6 +63,8 @@ export type BillingView = {
   readonly accessEndsMs: number | null;
   readonly daysLeft: number | null;
   readonly priceKey: string | null;
+  readonly currency: string | null;
+  readonly disputed: boolean;
   readonly primary: BillingPrimaryAction;
   readonly unlockLabel: string | null;
   readonly manage: boolean;
@@ -222,6 +230,8 @@ export function billingViewChangesAtMs(input: BillingViewInput): number | null {
   return changes.length === 0 ? null : Math.min(...changes);
 }
 
+const ISO_CURRENCY = /^[a-z]{3}$/;
+
 function loadingOf(
   input: BillingViewInput,
   row: MembershipRow | null
@@ -239,6 +249,20 @@ function priceKeyOf(
   row: MembershipRow | null
 ): string | null {
   return NO_PLAN.has(state) ? null : (row?.price_key ?? null);
+}
+
+function currencyOf(row: MembershipRow | null): string | null {
+  const raw = row?.currency?.trim().toLowerCase();
+  return raw !== undefined && ISO_CURRENCY.test(raw) ? raw : null;
+}
+
+function disputedOf(
+  state: MembershipState,
+  row: MembershipRow | null
+): boolean {
+  if (NO_PLAN.has(state)) return false;
+  const raw = row?.disputed_at;
+  return typeof raw === 'string' && raw.trim().length > 0;
 }
 
 function manageOf(input: BillingViewInput, loading: boolean): boolean {
@@ -261,6 +285,8 @@ export function buildBillingView(input: BillingViewInput): BillingView {
     accessEndsMs: accessEndsOf(input, state, periodEndMs),
     daysLeft: daysLeftOf(periodEndMs, input.nowMs),
     priceKey: priceKeyOf(state, row),
+    currency: currencyOf(row),
+    disputed: disputedOf(state, row),
     primary,
     unlockLabel: primary === 'unlock' ? input.subscribeUnlockLabel : null,
     manage: manageOf(input, loading),
@@ -280,34 +306,37 @@ export type PriceSummary = {
   readonly perMonthAmount: number;
   readonly savingsPercent: number | null;
   readonly trialDays: number;
+  readonly taxBehavior: TaxBehavior;
 };
 
 export function summarizeOffer(
-  offer: PlusMembershipOffer
+  offer: PlusMembershipOffer,
+  preferredCurrency?: string | null
 ): readonly PriceSummary[] {
-  const specs = offer.switchablePriceKeys.flatMap((key) => {
+  const resolved = offer.switchablePriceKeys.flatMap((key) => {
     const spec = offer.prices[key];
-    return spec === undefined ? [] : [spec];
+    return spec === undefined
+      ? []
+      : [{ spec, price: resolveOfferPrice(spec, preferredCurrency) }];
   });
-  const monthly = specs.find((spec) => spec.interval === 'month');
-  return specs.map((spec) => {
-    const months = spec.interval === 'year' ? 12 : 1;
-    const fullPrice =
-      monthly !== undefined && monthly.currency === spec.currency
-        ? monthly.unitAmount * months
+  const monthly = resolved.find((entry) => entry.price.interval === 'month');
+  return resolved.map(({ spec, price }) => {
+    const months = price.interval === 'year' ? 12 : 1;
+    const sameCurrency =
+      monthly !== undefined && monthly.price.currency === price.currency;
+    const savingsPercent =
+      price.interval === 'year' && sameCurrency
+        ? computeSavingsPercent(monthly.price.unitAmount, price.unitAmount)
         : null;
-    const savings =
-      fullPrice === null || fullPrice <= 0 || spec.interval === 'month'
-        ? null
-        : Math.round((1 - spec.unitAmount / fullPrice) * 100);
     return {
-      key: spec.key,
-      interval: spec.interval,
-      unitAmount: spec.unitAmount,
-      currency: spec.currency,
-      perMonthAmount: Math.floor(spec.unitAmount / months),
-      savingsPercent: savings !== null && savings > 0 ? savings : null,
+      key: price.key,
+      interval: price.interval,
+      unitAmount: price.unitAmount,
+      currency: price.currency,
+      perMonthAmount: Math.floor(price.unitAmount / months),
+      savingsPercent,
       trialDays: spec.trialPeriodDays ?? 0,
+      taxBehavior: price.taxBehavior,
     };
   });
 }
@@ -315,6 +344,7 @@ export function summarizeOffer(
 export type OfferedPrice = {
   readonly amount: string;
   readonly interval: OfferPriceSpec['interval'];
+  readonly taxBehavior: TaxBehavior;
 };
 
 export function offeredPrice(
@@ -330,6 +360,7 @@ export function offeredPrice(
       storePrices?.[price.key] ??
       formatMinorUnits(price.unitAmount, price.currency, locale),
     interval: price.interval,
+    taxBehavior: price.taxBehavior,
   };
 }
 
@@ -338,10 +369,15 @@ export function formatMinorUnits(
   currency: string,
   locale: string
 ): string {
+  const normalized = currency.trim().toLowerCase();
+  const safeCurrency = ISO_CURRENCY.test(normalized) ? normalized : 'usd';
+  const safeAmount = Number.isFinite(amount) ? amount : 0;
+  const exponent = currencyMinorUnitExponent(safeCurrency);
   const format = numberFormat(locale, {
     style: 'currency',
-    currency: currency.toUpperCase(),
+    currency: safeCurrency.toUpperCase(),
+    minimumFractionDigits: exponent,
+    maximumFractionDigits: exponent,
   });
-  const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
-  return format.format(amount / 10 ** digits);
+  return format.format(safeAmount / 10 ** exponent);
 }

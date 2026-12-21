@@ -1,9 +1,13 @@
+import type { PlayStyle } from '@libs/profile-shared-ts/social-types';
 import type { Written } from '@pkgs/moderation-shared-ts/written';
 
 export type UserSearchResult = {
   readonly userId: string;
   readonly username: Written<'username'>;
   readonly avatarConfig: string | null;
+  readonly displayName?: string | null | undefined;
+  readonly locationLabel?: Written<'placeName'> | null | undefined;
+  readonly playStyle?: PlayStyle | null | undefined;
 };
 
 export const USER_SEARCH_MAX_RESULTS = 20;

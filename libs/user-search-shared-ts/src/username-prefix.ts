@@ -1,3 +1,5 @@
+import { escapeLikePattern } from './user-search-match';
+
 export function usernamePrefix(query: string): string {
-  return `${query.trim().toLowerCase().replace(/[!%_]/g, '!$&')}%`;
+  return `${escapeLikePattern(query.trim().toLowerCase())}%`;
 }

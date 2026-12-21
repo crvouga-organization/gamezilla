@@ -31,7 +31,7 @@ import {
   configureGameSession,
   waitGameSessionSettled,
 } from './game-session-ui';
-import { harnessGameOf } from './harness-game-of';
+import { harnessGameOf, knownSetupAt } from './harness-game-of';
 import { splitCommittedProposal } from './played-rules';
 import { queueRoomDraws } from './room-draws';
 
@@ -47,6 +47,7 @@ export type GameSessionLineup = {
   readonly clock?: { readonly minutes: number; readonly increment: number };
   readonly ready?: boolean;
   readonly active?: boolean;
+  readonly chooseSetups?: boolean;
   readonly guests?: boolean;
   readonly configuration?: string;
   readonly moves?: readonly string[];
@@ -214,11 +215,23 @@ async function readyEveryPerson(
   if (current === null || current === undefined) throw new Error('No game');
   for (const side of current.sides) {
     if (!isPerson(seats[side])) continue;
-    const setup = lineup.setups?.[side];
-    await configureGameSession(s, seats[side], {
-      operation: 'ready',
-      ...(setup === undefined ? {} : { setup }),
-    });
+    await configureGameSession(s, seats[side], { operation: 'ready' });
+  }
+}
+
+async function chooseEverySetup(
+  s: ProductHarness,
+  seats: Record<GameSessionSide, GameSessionSeat>,
+  lineup: GameSessionLineup
+): Promise<void> {
+  const current = (await readGameSessionProbe(s, lineup.host ?? 'alice'))
+    ?.current;
+  if (current === null || current === undefined) throw new Error('No game');
+  for (const side of current.sides) {
+    if (!isPerson(seats[side])) continue;
+    const setup = lineup.setups?.[side] ?? knownSetupAt(s, current.fen, side);
+    if (setup === undefined) continue;
+    await configureGameSession(s, seats[side], { operation: 'setup', setup });
   }
 }
 
@@ -419,7 +432,14 @@ export const establishGameSession = scenarioAction({
     await seatLineup(s, host, { mode, seats, sides });
     await configureLineupOptions(s, host, lineup);
     if (lineup.ready !== false) await readyEveryPerson(s, seats, lineup);
-    if (lineup.active !== false) await startGameSession(s, host, lineup.draws);
+    if (lineup.active !== false) {
+      await startGameSession(s, host, lineup.draws);
+      if (
+        game.shared.registration.rules.setup !== undefined &&
+        lineup.chooseSetups !== false
+      )
+        await chooseEverySetup(s, seats, lineup);
+    }
     await replayLineupHistory(s, lineup, {
       label: game.label,
       host,

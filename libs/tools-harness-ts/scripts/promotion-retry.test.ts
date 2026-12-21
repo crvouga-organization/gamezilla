@@ -226,3 +226,109 @@ ${command}`,
     removeTree(dir);
   }
 });
+
+test('explicit recovery checks the release first and keeps routine duties on error', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'promotion-wake-'));
+  try {
+    const log = join(dir, 'calls');
+    writeFileSync(
+      join(dir, 'gh'),
+      `#!/bin/sh
+echo "$*" >> "$CALLS"
+case "$*" in
+  *deploy.yml/runs*) exit 1;;
+  *health.yml/runs*) date -u +%FT%TZ;;
+esac
+`,
+      { mode: 0o755 }
+    );
+    const result = spawnSync(
+      'bun',
+      [join(import.meta.dirname, 'ci-watchdog-cli.ts')],
+      {
+        encoding: 'utf8',
+        env: {
+          PATH: `${dir}:${process.env['PATH']}`,
+          GITHUB_REPOSITORY: 'o/r',
+          GITHUB_SHA: head,
+          GITHUB_REF: 'refs/heads/main',
+          GITHUB_EVENT_NAME: 'workflow_dispatch',
+          RECOVER_PROMOTION: 'true',
+          CALLS: log,
+        },
+      }
+    );
+    const calls = readFileSync(log, 'utf8').trim().split('\n');
+    expect(calls[0]).toContain('deploy.yml/runs');
+    expect(
+      calls.filter((line) => line.includes('deploy.yml/runs'))
+    ).toHaveLength(1);
+    expect(calls.join('\n')).toContain('status=queued');
+    expect(calls.at(-1)).toContain('health.yml/runs');
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain(
+      'Promotion recovery could not be confirmed'
+    );
+    expect(result.stdout).toContain('Health last ran');
+  } finally {
+    removeTree(dir);
+  }
+});
+
+test.each([0, 1])(
+  'a promotion request with exit %i cannot cancel itself during queue propagation',
+  (code) => {
+    const dir = mkdtempSync(join(tmpdir(), 'promotion-propagation-'));
+    try {
+      const log = join(dir, 'calls');
+      const createdAt = new Date(nowMs - 600_000).toISOString();
+      const clock = join(dir, 'clock.ts');
+      writeFileSync(clock, `Date.now = () => ${nowMs};`);
+      const queued = {
+        id: run.id,
+        path: run.path,
+        event: 'push',
+        displayTitle: 'Release · push',
+        status: 'queued',
+        createdAt,
+        url: 'https://example.com/run',
+      };
+      writeFileSync(
+        join(dir, 'gh'),
+        `#!/bin/sh
+echo "$*" >> "$CALLS"
+case "$*" in
+  *deploy.yml/runs*) echo '${JSON.stringify({ workflow_runs: [{ ...run, created_at: createdAt }] })}';;
+  */attempts/1/jobs*) echo '${JSON.stringify({ total_count: jobs.length, jobs })}';;
+  */commits/main*) echo "$GITHUB_SHA";;
+  */jobs/24/rerun*) exit ${code};;
+  *status=queued*) echo '${JSON.stringify(queued)}'; echo '${JSON.stringify({ ...queued, id: 18 })}';;
+  *health.yml/runs*) date -u +%FT%TZ;;
+esac
+`,
+        { mode: 0o755 }
+      );
+      spawnSync(
+        'bun',
+        ['--preload', clock, join(import.meta.dirname, 'ci-watchdog-cli.ts')],
+        {
+          env: {
+            PATH: `${dir}:${process.env['PATH']}`,
+            GITHUB_REPOSITORY: 'o/r',
+            GITHUB_SHA: head,
+            GITHUB_REF: 'refs/heads/main',
+            GITHUB_EVENT_NAME: 'workflow_dispatch',
+            RECOVER_PROMOTION: 'true',
+            CALLS: log,
+          },
+        }
+      );
+      const calls = readFileSync(log, 'utf8');
+      expect(calls.match(/jobs\/24\/rerun/g)).toHaveLength(1);
+      expect(calls).not.toContain('runs/17/force-cancel');
+      expect(calls).toContain('runs/18/force-cancel');
+    } finally {
+      removeTree(dir);
+    }
+  }
+);

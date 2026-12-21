@@ -10,7 +10,11 @@ import {
 } from '@libs/observatory-shared-ts/live-session';
 import { useMyProfileId } from '@libs/profile-client-ts/public-use-my-profile-id';
 import { useProfileRow } from '@libs/profile-client-ts/public-use-profile-row';
-import { useClock, useTimers } from '@pkgs/clock-client-ts/solid';
+import {
+  useClock,
+  useOptionalVisibilityPort,
+  useTimers,
+} from '@pkgs/clock-client-ts/solid';
 import { useHttpClient } from '@pkgs/http-client-client-ts/solid';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
@@ -65,6 +69,65 @@ function useLiveReportClient() {
   });
 }
 
+export function useLiveHeartbeatLoop(args: {
+  readonly report: Pick<
+    ReturnType<typeof createLiveReport>,
+    'heartbeat' | 'end'
+  >;
+  readonly activity: () => LiveHeartbeat | null;
+  readonly onWatched: (watched: boolean) => void;
+}): void {
+  const timers = useTimers();
+  const visibility = useOptionalVisibilityPort();
+  const [due, setDue] = createSignal<{ readonly doing: LiveHeartbeat } | null>(
+    null
+  );
+  let beat: unknown;
+  let generation = 0;
+  const isHidden = (): boolean =>
+    visibility !== undefined && !visibility.isVisible();
+  const clearBeat = (): void => {
+    timers.clearTimeout(beat);
+    beat = undefined;
+  };
+  const heartbeat = async (doing: LiveHeartbeat): Promise<void> => {
+    clearBeat();
+    generation += 1;
+    if (isHidden()) return;
+    const mine = generation;
+    const answer = await args.report.heartbeat(doing);
+    if (mine !== generation || isHidden()) return;
+    if (answer !== null) args.onWatched(answer.watched);
+    beat = timers.setTimeout(() => setDue({ doing }), LIVE_HEARTBEAT_MS);
+  };
+  createEffect(args.activity, (doing) => {
+    if (doing !== null) void heartbeat(doing);
+  });
+  createEffect(due, (next) => {
+    if (next !== null) void heartbeat(next.doing);
+  });
+  const stopVisibility = visibility?.subscribe(() => {
+    if (isHidden()) {
+      generation += 1;
+      clearBeat();
+      return;
+    }
+    const doing = untrack(args.activity);
+    if (doing !== null) void heartbeat(doing);
+  });
+  const leave = (): void => {
+    void args.report.end();
+  };
+  globalThis.addEventListener?.('pagehide', leave);
+  onCleanup(() => {
+    generation += 1;
+    clearBeat();
+    stopVisibility?.();
+    globalThis.removeEventListener?.('pagehide', leave);
+    leave();
+  });
+}
+
 function useLiveSessionReport(): void {
   const report = useLiveReportClient();
   const activity = useLiveActivity();
@@ -72,25 +135,10 @@ function useLiveSessionReport(): void {
   const timers = useTimers();
   const clock = useClock();
   const [watched, setWatched] = createSignal(false);
-  const [due, setDue] = createSignal<{ readonly doing: LiveHeartbeat } | null>(
-    null
-  );
-  let beat: unknown;
-  let generation = 0;
-  const heartbeat = async (doing: LiveHeartbeat) => {
-    timers.clearTimeout(beat);
-    generation += 1;
-    const mine = generation;
-    const answer = await report.heartbeat(doing);
-    if (mine !== generation) return;
-    if (answer !== null) setWatched(answer.watched);
-    beat = timers.setTimeout(() => setDue({ doing }), LIVE_HEARTBEAT_MS);
-  };
-  createEffect(activity, (doing) => {
-    if (doing !== null) void heartbeat(doing);
-  });
-  createEffect(due, (next) => {
-    if (next !== null) void heartbeat(next.doing);
+  useLiveHeartbeatLoop({
+    report,
+    activity,
+    onWatched: (next) => setWatched(next),
   });
   createEffect(watchedHere, (here) => {
     if (here === true) setWatched(true);
@@ -104,16 +152,6 @@ function useLiveSessionReport(): void {
     }, LIVE_FRAME_INTERVAL_MS);
     untrack(() => void report.frame(clock.now()));
     return () => timers.clearInterval(id);
-  });
-  const leave = () => {
-    void report.end();
-  };
-  globalThis.addEventListener?.('pagehide', leave);
-  onCleanup(() => {
-    generation += 1;
-    timers.clearTimeout(beat);
-    globalThis.removeEventListener?.('pagehide', leave);
-    leave();
   });
 }
 

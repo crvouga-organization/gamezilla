@@ -27,6 +27,7 @@
     "@libs/notifications-client-ts": "workspace:*",
     "@libs/observatory-client-ts": "workspace:*",
     "@libs/observatory-shared-ts": "workspace:*",
+    "@libs/permissions-client-ts": "workspace:*",
     "@libs/profile-client-ts": "workspace:*",
     "@libs/search-client-ts": "workspace:*",
     "@libs/spaces-client-ts": "workspace:*",

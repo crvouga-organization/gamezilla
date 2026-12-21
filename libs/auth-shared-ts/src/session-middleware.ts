@@ -93,7 +93,9 @@ export class SessionAuth {
       sql,
       this.authServer,
       this.time
-    ).buildAppAuthContext(session.token, session.deviceId, session.prefetch);
+    ).buildAppAuthContext(session.token, session.deviceId, session.prefetch, {
+      bypassCache: isAuthoritativeAuthRequest(request),
+    });
     if (ctx !== null) {
       const decoded = appAuth(ctx);
       if (decoded !== null) await this.admit?.(sql, decoded);
@@ -104,6 +106,19 @@ export class SessionAuth {
     }
     return this.resolveAnonymousContext(sql, session.deviceId);
   }
+}
+
+function isAuthoritativeAuthRequest(request: Request): boolean {
+  const method = request.method.toUpperCase();
+  if (method === 'GET' || method === 'HEAD') return false;
+  if (method !== 'POST') return true;
+  const pathname = new URL(request.url).pathname;
+  return (
+    pathname.endsWith('/mutations') ||
+    pathname.includes('/identity/') ||
+    pathname.includes('/privacy/') ||
+    pathname.includes('/auth/')
+  );
 }
 
 async function isAccountDeletedRequest(

@@ -9,9 +9,12 @@ import {
   ShowPuzzleSolution,
   SkipPuzzlePlay,
 } from '@libs/game-puzzle-shared-ts/play-messages';
+import { usePermissions } from '@libs/permissions-client-ts/use-permissions';
+import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSpaceRoomDispatch } from '@libs/spaces-client-ts/use-space-room-selector';
+import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
-import type { Accessor } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 
 export function isUnfinishedPuzzleStatus(
   status: PuzzlePlayStatus | 'loading'
@@ -45,18 +48,31 @@ type HandlersArgs = {
 function useHintSolutionHandlers(args: {
   hintStage: Accessor<HintStage>;
   appendUsedHint: () => Promise<void>;
-}): { onHint: () => void; onSolution: () => void } {
+}): {
+  onHint: () => void;
+  onSolution: () => void;
+  hintDenial: Accessor<Decision | null>;
+  dismissHintDenial: () => void;
+} {
   const dispatch = useSpaceRoomDispatch();
   const cues = useGameCuePort();
+  const permissions = usePermissions();
+  const [hintDenial, setHintDenial] = createSignal<Decision | null>(null);
 
   const onHint = (): void => {
     const hintStage = args.hintStage();
-    cues.play('puzzle-hint');
     if (hintStage === 'none') {
+      const decision = permissions.can(ACTION.puzzleHintUse);
+      if (!decision.allowed) {
+        setHintDenial(decision);
+        return;
+      }
+      cues.play('puzzle-hint');
       dispatch(RequestPuzzleHint({}));
       void args.appendUsedHint();
       return;
     }
+    cues.play('puzzle-hint');
     if (hintStage === 'highlight') {
       dispatch(RevealPuzzleSolution({}));
       return;
@@ -68,7 +84,12 @@ function useHintSolutionHandlers(args: {
     dispatch(ShowPuzzleSolution({}));
   };
 
-  return { onHint, onSolution };
+  return {
+    onHint,
+    onSolution,
+    hintDenial,
+    dismissHintDenial: () => setHintDenial(null),
+  };
 }
 
 export function usePuzzlePlayerHandlers(args: HandlersArgs): {
@@ -78,12 +99,15 @@ export function usePuzzlePlayerHandlers(args: HandlersArgs): {
   onRetry: () => void;
   onSkip: () => void;
   onNext: () => void;
+  hintDenial: Accessor<Decision | null>;
+  dismissHintDenial: () => void;
 } {
   const dispatch = useSpaceRoomDispatch();
-  const { onHint, onSolution } = useHintSolutionHandlers({
-    hintStage: args.hintStage,
-    appendUsedHint: args.appendUsedHint,
-  });
+  const { onHint, onSolution, hintDenial, dismissHintDenial } =
+    useHintSolutionHandlers({
+      hintStage: args.hintStage,
+      appendUsedHint: args.appendUsedHint,
+    });
 
   const onMove = (action: string): void => {
     args.setLastAction(action);
@@ -115,5 +139,7 @@ export function usePuzzlePlayerHandlers(args: HandlersArgs): {
     onRetry,
     onSkip,
     onNext,
+    hintDenial,
+    dismissHintDenial,
   };
 }

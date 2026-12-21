@@ -281,3 +281,163 @@ describe('AuthSnapshotRefresher device moves', () => {
     ]);
   });
 });
+
+describe('AuthSnapshotRefresher query efficiency', () => {
+  let sqlClient: SqlClient;
+
+  beforeEach(async () => {
+    sqlClient = await openAuthDb();
+  });
+
+  afterEach(async () => {
+    await sqlClient.disconnect();
+  });
+
+  test('reads auth_devices once and batches OAuth provider mirror lookups into a single query', async () => {
+    const queries: string[] = [];
+    const observeQuery = (inner: SqlClient): SqlClient => ({
+      ...inner,
+      query: (q) => {
+        queries.push(q.sql);
+        return inner.query(q);
+      },
+    });
+    const observed: SqlClient = {
+      ...observeQuery(sqlClient),
+      transaction: (fn, mode) =>
+        sqlClient.transaction((tx) => fn(observeQuery(tx)), mode),
+    };
+    const refresher = new AuthSnapshotRefresher(observed, AUTH_SERVER);
+
+    await refresher.refresh({
+      ...REFRESH_INPUTS,
+      user: {
+        ...AUTH_USER,
+        identities: [
+          {
+            provider: 'google',
+            providerUserId: 'google-sub-1',
+            email: 'alice@example.com',
+            emailVerified: true,
+            isPrivateEmail: false,
+            emailForwarding: false,
+            name: 'Alice',
+            linkedAt: '2026-01-01T00:00:00.000Z',
+            lastSignInAt: null,
+          },
+        ],
+      },
+    });
+
+    const deviceReads = queries.filter((text) =>
+      text.includes('FROM auth_devices')
+    );
+    const externalReads = queries.filter((text) =>
+      text.includes('FROM auth_external_accounts')
+    );
+    expect(deviceReads).toHaveLength(1);
+    expect(externalReads).toHaveLength(2);
+    expect(externalReads.some((text) => text.includes('provider IN ('))).toBe(
+      true
+    );
+  });
+});
+
+function countingDeviceSqlClient(db: SqlClient) {
+  const deviceSelects: string[] = [];
+  const deviceUpdates: string[] = [];
+  const recordQuery = (q: Parameters<SqlClient['query']>[0]) => {
+    if (q.sql.includes('FROM auth_devices')) deviceSelects.push(q.sql);
+  };
+  const recordRun = (q: Parameters<SqlClient['run']>[0]) => {
+    if (q.sql.includes('UPDATE auth_devices')) deviceUpdates.push(q.sql);
+  };
+  const wrapTx = (inner: SqlClient): SqlClient => ({
+    connect: () => inner.connect(),
+    disconnect: () => inner.disconnect(),
+    prepare: (q) => inner.prepare(q),
+    query: (q) => {
+      recordQuery(q);
+      return inner.query(q);
+    },
+    run: (q) => {
+      recordRun(q);
+      return inner.run(q);
+    },
+    transaction: (fn, mode) => inner.transaction(fn, mode),
+  });
+  const client: SqlClient = {
+    ...wrapTx(db),
+    transaction: (fn, mode) => db.transaction((tx) => fn(wrapTx(tx)), mode),
+  };
+  return { client, deviceSelects, deviceUpdates };
+}
+
+describe('AuthSnapshotRefresher device write throttling', () => {
+  let sqlClient: SqlClient;
+
+  beforeEach(async () => {
+    sqlClient = await openAuthDb();
+  });
+
+  afterEach(async () => {
+    await sqlClient.disconnect();
+  });
+
+  test('reads auth_devices once and skips UPDATE when owner and metadata are unchanged within 5 minutes', async () => {
+    let nowMs = Date.UTC(2026, 0, 1, 0, 0, 0);
+    const { client, deviceSelects, deviceUpdates } =
+      countingDeviceSqlClient(sqlClient);
+    const refresher = new AuthSnapshotRefresher(client, AUTH_SERVER);
+    await refresher.refresh({ ...REFRESH_INPUTS, now: () => nowMs });
+    expect(deviceSelects).toHaveLength(1);
+    expect(deviceUpdates).toHaveLength(0);
+
+    deviceSelects.length = 0;
+    nowMs += 60_000;
+    await refresher.refresh({ ...REFRESH_INPUTS, now: () => nowMs });
+    expect(deviceSelects).toHaveLength(1);
+    expect(deviceUpdates).toHaveLength(0);
+
+    nowMs += 4 * 60_000;
+    await refresher.refresh({ ...REFRESH_INPUTS, now: () => nowMs });
+    expect(deviceUpdates).toHaveLength(1);
+  });
+
+  test('updates auth_devices when attributes change or first_seen_at/last_seen_at are missing', async () => {
+    let nowMs = Date.UTC(2026, 0, 1, 0, 0, 0);
+    const { client, deviceUpdates } = countingDeviceSqlClient(sqlClient);
+    const refresher = new AuthSnapshotRefresher(client, AUTH_SERVER);
+    await refresher.refresh({ ...REFRESH_INPUTS, now: () => nowMs });
+
+    nowMs += 10_000;
+    await refresher.refresh({
+      ...REFRESH_INPUTS,
+      deviceAttributes: { ...DEVICE_ATTRS, app_version: '2.0.0' },
+      now: () => nowMs,
+    });
+    expect(deviceUpdates).toHaveLength(1);
+
+    await sqlClient.run(
+      sql`UPDATE auth_devices SET first_seen_at = ${null} WHERE id = ${DEVICE_ID}`
+    );
+    nowMs += 10_000;
+    await refresher.refresh({
+      ...REFRESH_INPUTS,
+      deviceAttributes: { ...DEVICE_ATTRS, app_version: '2.0.0' },
+      now: () => nowMs,
+    });
+    expect(deviceUpdates).toHaveLength(2);
+
+    await sqlClient.run(
+      sql`UPDATE auth_devices SET last_seen_at = ${null} WHERE id = ${DEVICE_ID}`
+    );
+    nowMs += 10_000;
+    await refresher.refresh({
+      ...REFRESH_INPUTS,
+      deviceAttributes: { ...DEVICE_ATTRS, app_version: '2.0.0' },
+      now: () => nowMs,
+    });
+    expect(deviceUpdates).toHaveLength(3);
+  });
+});

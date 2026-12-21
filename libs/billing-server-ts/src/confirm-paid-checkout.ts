@@ -2,6 +2,8 @@ import type { BillingRouteDeps } from '@libs/billing-shared-ts/billing-route-dep
 import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
 import type { MembershipBilling } from '@pkgs/billing-root-shared-ts/membership';
 import { isMembershipLive } from '@pkgs/billing-root-shared-ts/precedence';
+import { BILLING_LIFECYCLE_METRICS } from '@pkgs/observability-root-shared-ts/billing-metrics';
+import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import {
   applyCurrentMembership,
@@ -199,5 +201,6 @@ export async function confirmPaidCheckout(args: {
   if (linked !== 'ok') return { kind: linked };
   await applyAndNotify({ deps, sql, provider, accountId, paid, readAtMs });
   await provider.acknowledgePaidCheckout?.(sessionId);
+  createMetric(BILLING_LIFECYCLE_METRICS.checkoutConfirmed)(1, {});
   return { kind: 'confirmed' };
 }

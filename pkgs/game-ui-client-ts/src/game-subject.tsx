@@ -255,6 +255,7 @@ type Decision =
   | { task: 'cancel'; against: 'bots' | 'friends'; request: Op }
   | {
       task: 'commit';
+      scope?: 'match' | 'session' | undefined;
       offline: boolean;
       complete: boolean;
       randomize: Op;
@@ -293,25 +294,28 @@ function decisions(req: Decision): JSX.Element {
           }}
         />
       );
-    case 'commit':
+    case 'commit': {
+      const prefix =
+        req.scope === 'session' ? 'game-session-setup' : 'multiplayer-setup';
       return (
         <>
           <Action
             purpose="alternative"
             label={<Trans>Random setup</Trans>}
-            dataSet={{ testid: 'multiplayer-setup-random' }}
+            dataSet={{ testid: `${prefix}-random` }}
             disabled={req.offline}
             run={() => req.randomize()}
           />
           <GameCommand
             intent="choose-setup"
             label={<Trans>Choose this setup</Trans>}
-            dataSet={{ testid: 'multiplayer-setup-choose' }}
+            dataSet={{ testid: `${prefix}-choose` }}
             disabled={!req.complete || req.offline}
             run={() => req.choose()}
           />
         </>
       );
+    }
   }
 }
 /** Offer the choices for one game setup decision and report the selection. */

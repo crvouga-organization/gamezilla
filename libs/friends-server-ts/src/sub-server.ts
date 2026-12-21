@@ -9,6 +9,7 @@ import {
 import { HandleFriendsNotificationsActionUseCase } from './handle-friends-notifications-action-use-case';
 import { recommendedFriendsRunner } from './recommended-friends-runner';
 import { reportQueueRunner } from './report-queue-runner';
+import { searchPeopleRunner } from './search-people-runner';
 import {
   userActivityFeedRunner,
   userFriendsListRunner,
@@ -48,6 +49,7 @@ export const FRIENDS_SERVER = defineSubServer({
     userActivityFeedRunner,
     userFriendsListRunner,
     recommendedFriendsRunner,
+    searchPeopleRunner,
   ],
   register: registerFriendsInboxActions,
   registerOutbox: (registry) => {
