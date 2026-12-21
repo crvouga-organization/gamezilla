@@ -222,6 +222,9 @@ const FUNCTIONS: Readonly<Record<string, Fn>> = {
   coalesce: (args) => args.find((a) => a !== null && a !== '') ?? null,
   element: ([list, index]) => {
     const items = listOf(list);
+    if (items.length === 0) {
+      throw new Error('element: cannot select from an empty list');
+    }
     return itemAt(items, Number(index) % items.length);
   },
   max: (args) => Math.max(...args.map(Number)),

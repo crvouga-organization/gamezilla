@@ -49,6 +49,14 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+.chipAction {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.chipFacts[tabindex="0"] {
+  z-index: 2;
+}
 .chipLines {
   min-width: 0;
 }
@@ -70,6 +78,13 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+.chipFacts
+  > [data-component="GameSeatStat"]
+  + [data-component="Badge"]:last-child {
+  flex: none;
+  min-width: max-content;
 }
 
 .playerRail .chipFrame {

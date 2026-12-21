@@ -13,6 +13,7 @@ import {
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
+import { useCanViewBilling } from './billing-access-context';
 import { createConnectivity } from './use-connectivity';
 
 type MenuViewComponent =
@@ -37,6 +38,7 @@ export function AppHeaderGlobalMenu(): JSX.Element {
   const router = useRouter();
   const connectivity = createConnectivity();
   const menuIdentity = useGlobalMenuIdentity();
+  const canViewBilling = useCanViewBilling();
   const cachedView = GLOBAL_MENU_VIEW.peek()?.AppHeaderGlobalMenuView;
   const [loaded, setLoaded] = createSignal<{
     readonly component: MenuViewComponent;
@@ -84,6 +86,7 @@ export function AppHeaderGlobalMenu(): JSX.Element {
           identity={menuIdentity()}
           connectivity={connectivity.status()}
           onNavigate={(href) => router.push(href)}
+          canViewBilling={canViewBilling()}
           defaultOpen={wantOpen()}
         />
       )}

@@ -12,6 +12,13 @@ export function parseJsonOrNull(text: string): unknown {
   }
 }
 
+export function errorResponse(status: number, error: string): Response {
+  return new Response(JSON.stringify({ error }), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
 export function sendJson(ws: WebSocket, payload: unknown): void {
   try {
     ws.send(encodeServerFrame(payload));

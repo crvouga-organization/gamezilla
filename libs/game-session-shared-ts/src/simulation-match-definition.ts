@@ -1,21 +1,30 @@
-import type {
-  MultiplayerGame,
-  MultiplayerOutcome,
+import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
+import {
+  bothHaveMoved,
+  type MultiplayerGame,
+  type MultiplayerOutcome,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   DecideMultiplayerGame,
   decideMatchIntent,
+  encodePgnDelta,
+  isDoAuthoritativeTurnGame,
   multiplayerGameFromRoom,
 } from '@libs/game-matchmaking-shared-ts/match-intent';
 import {
   MATCH_GAME_KEY,
+  MatchMoveApplied,
+  type MatchMoveAppliedPayload,
   type MatchRoomGame,
   MultiplayerGameChanged,
   matchRoomGame,
   matchRoomModule,
+  SubmitMatchMove,
 } from '@libs/game-matchmaking-shared-ts/match-room';
+import { settleMultiplayerClock } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import {
   multiplayerOwner,
+  multiplayerSideOf,
   multiplayerSides,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { RequestSimulationSnapshot } from '@libs/game-simulation-shared-ts/simulation-messages';
@@ -53,6 +62,138 @@ import {
   simulationInputProcessingMeasures,
   simulationMeasures,
 } from './simulation-telemetry';
+
+function sameOptional<T>(
+  left: T | null | undefined,
+  right: T | null | undefined
+): boolean {
+  return (left ?? null) === (right ?? null);
+}
+
+function buildMoveApplied(
+  before: MatchRoomGame,
+  after: MultiplayerGame
+): MatchMoveAppliedPayload {
+  const { pgnDelta, pgnMode } = encodePgnDelta(before.pgn, after.pgn);
+  return {
+    id: after.id,
+    revision: after.revision,
+    fen: after.fen,
+    pgnDelta,
+    ...(pgnMode === undefined ? {} : { pgnMode }),
+    turn: after.turn,
+    outcome: after.outcome,
+    reason: after.reason,
+    ...(sameOptional(after.white_ms, before.white_ms)
+      ? {}
+      : { white_ms: after.white_ms }),
+    ...(sameOptional(after.black_ms, before.black_ms)
+      ? {}
+      : { black_ms: after.black_ms }),
+    ...(sameOptional(after.red_ms, before.red_ms)
+      ? {}
+      : { red_ms: after.red_ms }),
+    ...(sameOptional(after.blue_ms, before.blue_ms)
+      ? {}
+      : { blue_ms: after.blue_ms }),
+    ...(sameOptional(after.clock_at_ms, before.clock_at_ms)
+      ? {}
+      : { clock_at_ms: after.clock_at_ms }),
+    ...(sameOptional(after.draw_offer_by, before.draw_offer_by)
+      ? {}
+      : { draw_offer_by: after.draw_offer_by }),
+    ...(sameOptional(after.draw_votes, before.draw_votes)
+      ? {}
+      : { draw_votes: after.draw_votes }),
+  };
+}
+
+function submitDoTurnMove(
+  state: RoomState,
+  command: {
+    readonly payload: ReturnType<typeof SubmitMatchMove>;
+    readonly ts: number;
+  },
+  identity: string,
+  rules: TurnGames
+): HandleResult {
+  const current = matchRoomGame(state);
+  const { gameId, revision, uci } = command.payload.payload;
+  if (current === null || current.id !== gameId)
+    return refuseMatchSimulation(
+      'this game is unavailable',
+      'CHESS_GAME_UNAVAILABLE'
+    );
+  if (current.outcome !== 'ongoing')
+    return refuseMatchSimulation(
+      'The multiplayer game is over.',
+      'CHESS_GAME_OVER'
+    );
+  if (current.paused_at_ms !== null)
+    return refuseMatchSimulation(
+      'Multiplayer game is temporarily unavailable.',
+      'CHESS_PLAY_UNAVAILABLE'
+    );
+  if (!isDoAuthoritativeTurnGame(current, rules))
+    return refuseMatchSimulation('this game cannot run moves in the room');
+  const roster = multiplayerGameFromRoom(current);
+  if (multiplayerSideOf(roster, identity) === null)
+    return refuseMatchSimulation(
+      'Only matched people can play.',
+      'CHESS_MATCHED_ONLY'
+    );
+  try {
+    const moved = playMultiplayerMove(
+      roster,
+      {
+        actorId: identity,
+        revision,
+        uci,
+        nowMs: command.ts,
+        setups: null,
+        hidden: null,
+      },
+      rules
+    );
+    return {
+      ok: true,
+      events: [MatchMoveApplied(buildMoveApplied(current, moved.game))],
+    };
+  } catch (error) {
+    if (!(error instanceof MutationError)) throw error;
+    return refuseMatchSimulation(error.message, error.code);
+  }
+}
+
+function decideDoTurnMatch(
+  current: MatchRoomGame,
+  message: ReturnType<typeof DecideMultiplayerGame>,
+  rules: TurnGames,
+  nowMs: number
+): HandleResult {
+  const base = multiplayerGameFromRoom(current);
+  const settled = settleMultiplayerClock(base, nowMs, rules);
+  const intent =
+    settled.outcome === 'ongoing'
+      ? message.payload
+      : { ...message.payload, kind: 'sync' as const };
+  try {
+    const decided = decideMatchIntent(settled, intent, {
+      started: bothHaveMoved(settled),
+      nowMs,
+      rules,
+    });
+    if (intent.kind === 'move')
+      return {
+        ok: true,
+        events: [MatchMoveApplied(buildMoveApplied(current, decided))],
+      };
+    return { ok: true, events: [MultiplayerGameChanged(decided)] };
+  } catch (error) {
+    if (!(error instanceof MutationError)) throw error;
+    return refuseMatchSimulation(error.message, error.code);
+  }
+}
 
 function selectMatchSimulation(
   state: RoomState,
@@ -113,8 +254,13 @@ function decideLiveMatch(
   if (current === null)
     return refuseMatchSimulation('this game is unavailable');
   const simulation = rules.simulation(rules.forPosition(current.fen).id);
-  const decoded = simulation?.codec.decode(current.fen);
-  if (simulation === undefined || decoded == null)
+  if (simulation === undefined) {
+    if (isDoAuthoritativeTurnGame(current, rules))
+      return decideDoTurnMatch(current, message, rules, nowMs);
+    return refuseMatchSimulation('this game has no live controls');
+  }
+  const decoded = simulation.codec.decode(current.fen);
+  if (decoded == null)
     return refuseMatchSimulation('this game has no live controls');
   const result = simulation.result(decoded);
   try {
@@ -139,10 +285,44 @@ function decideLiveMatch(
   }
 }
 
+function preserveIncomingSnapshot(
+  current: MatchRoomGame,
+  incoming: MatchRoomGame,
+  rules: TurnGames
+): MatchRoomGame | null {
+  if (current.execution !== undefined)
+    return {
+      ...incoming,
+      fen: current.fen,
+      pgn: current.pgn,
+      revision: current.revision,
+      turn: current.turn,
+      outcome: current.outcome,
+      reason: current.reason,
+      draw_offer_by: current.draw_offer_by,
+      execution: current.execution,
+    };
+  if (
+    isDoAuthoritativeTurnGame(current, rules) &&
+    current.id === incoming.id &&
+    (current.revision > incoming.revision ||
+      (current.outcome !== 'ongoing' && incoming.outcome === 'ongoing'))
+  )
+    return current;
+  return null;
+}
+
 function simulationMatchDecision(
   rules: TurnGames
 ): typeof matchRoomModule.decide {
   return (state, command, identity) => {
+    if (SubmitMatchMove.is(command.payload))
+      return submitDoTurnMove(
+        state,
+        { payload: command.payload, ts: command.ts },
+        identity,
+        rules
+      );
     if (CheckpointSimulation.is(command.payload))
       return checkpointMatchSimulation(
         state,
@@ -164,29 +344,18 @@ function simulationMatchDecision(
             'only accepted mutations decide a multiplayer game'
           );
     const current = matchRoomGame(state);
-    if (
-      current?.execution !== undefined &&
-      MultiplayerGameChanged.is(command.payload)
-    ) {
-      const incoming = command.payload.payload;
-      return matchRoomModule.decide(
-        state,
-        {
-          ...command,
-          payload: MultiplayerGameChanged({
-            ...incoming,
-            fen: current.fen,
-            pgn: current.pgn,
-            revision: current.revision,
-            turn: current.turn,
-            outcome: current.outcome,
-            reason: current.reason,
-            draw_offer_by: current.draw_offer_by,
-            execution: current.execution,
-          }),
-        },
-        identity
+    if (current !== null && MultiplayerGameChanged.is(command.payload)) {
+      const preserved = preserveIncomingSnapshot(
+        current,
+        command.payload.payload,
+        rules
       );
+      if (preserved !== null)
+        return matchRoomModule.decide(
+          state,
+          { ...command, payload: MultiplayerGameChanged(preserved) },
+          identity
+        );
     }
     return matchRoomModule.decide(state, command, identity);
   };
@@ -195,16 +364,23 @@ function simulationMatchDecision(
 export function simulationMatchRoom(
   rules: TurnGames
 ): RoomModule<RoomState, Message, Message, string> {
-  if (!rules.games.some((game) => game.simulation !== undefined))
-    return matchRoomModule;
+  const hasSimulation = rules.games.some(
+    (game) => game.simulation !== undefined
+  );
   return {
     ...matchRoomModule,
-    effects: {
-      ...matchRoomModule.effects,
-      recover: (state) => simulationMatchEffects(matchRoomGame(state)),
-    },
     decide: simulationMatchDecision(rules),
-    live: { start: (ports) => createControlledMatchSession(ports, rules) },
+    ...(hasSimulation
+      ? {
+          effects: {
+            ...matchRoomModule.effects,
+            recover: (state) => simulationMatchEffects(matchRoomGame(state)),
+          },
+          live: {
+            start: (ports) => createControlledMatchSession(ports, rules),
+          },
+        }
+      : {}),
   };
 }
 

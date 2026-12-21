@@ -9,6 +9,7 @@ import { ClockProvider, type FramePort } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { render } from '@solidjs/testing-library';
 import { createMemo, flush } from 'solid-js';
+import { frameProps, mountFrame } from './frame-fixture';
 
 function paintedScreen() {
   const waiting = new Map<number, (at: number) => void>();
@@ -54,7 +55,6 @@ function mountChoices(options: { readonly synchronized?: boolean } = {}) {
       current: () => current,
       latest: () => current,
       privateSetup: {
-        preview: () => null,
         has: () => false,
         draft: createMemo(() => ''),
         complete: () => true,
@@ -162,4 +162,23 @@ test('marking ready waits for the button tap to paint before committing setup', 
   rig.paintThenRun();
   await readying;
   expect(rig.sent.map((choice) => choice.operation)).toEqual(['ready']);
+});
+
+test('live seats paint before the game board is built', () => {
+  const screen = paintedScreen();
+  const view = mountFrame(() => frameProps(), 390, 'vs-human', {
+    access: 'active',
+    frame: screen.port,
+  });
+  cleanups.push(view.unmount);
+  const paint = () => {
+    screen.paint();
+    view.clock.advance(0);
+    flush();
+  };
+  paint();
+  expect(view.getByTestId('game-session-seat-near')).toBeVisible();
+  expect(view.queryByTestId('story-board')).toBeNull();
+  paint();
+  expect(view.getByTestId('story-board')).toBeDefined();
 });

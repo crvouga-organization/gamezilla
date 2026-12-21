@@ -271,7 +271,7 @@ export const TURN_TRANSITION_MS = 1200;
 
 const LOCK_ON_TICK_MS = 50;
 
-export type TurnPause = 'to-own' | 'to-target' | null;
+type TurnPause = 'to-own' | 'to-target' | null;
 
 export type TurnFocusSource = {
   readonly outgoing: () => number;

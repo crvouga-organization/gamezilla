@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
 import type { FramePhase } from '@libs/game-session-client-ts/game-frame-view-types';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import {
@@ -71,6 +72,16 @@ function theLobbyPart2(): void {
   );
 }
 
+test('seat names have room to wrap and readiness has a stable column', () => {
+  mountFrame(() => setupProps(), 390);
+  for (const side of ['white', 'black']) {
+    const name = screen.getByTestId(`game-session-${side}-person`);
+    const row = screen.getByTestId(`game-session-${side}-choices`);
+    expect(name.closest('.holdsLines2')).not.toBeNull();
+    expect(row.querySelector('[class~="w-2/5"]')).not.toBeNull();
+  }
+});
+
 function theLobbyPart3(): void {
   test('a seat the viewer may change opens its choices from the lobby; one they may not only reads', () => {
     mountFrame(() =>
@@ -122,11 +133,10 @@ function theLobbyPart4(): void {
 }
 
 function theLobbyPart5(): void {
-  test('settings expand in place alongside the private board', () => {
+  test('settings expand in place in the lobby', () => {
     mountFrame(() =>
       setupProps({
         setup: hostSetup({
-          privateSetup: { complete: false, locked: false },
           options: {
             players: null,
             groups: [
@@ -158,11 +168,7 @@ function theLobbyPart5(): void {
     expect(minutes.closest('[role="dialog"]')).toBeNull();
     expect(shown('game-session-minutes')).toBe(true);
     fireEvent.click(screen.getByTestId('game-session-options-close'));
-    expect(screen.getByTestId('game-session-setup-status').textContent).toBe(
-      'Your private setup is incomplete.'
-    );
-    expect(shown('game-session-setup-random')).toBe(true);
-    expect(shown('game-session-setup-open')).toBe(false);
+    expect(shown('game-session-setup-options')).toBe(false);
   });
 }
 
@@ -229,24 +235,18 @@ function theLobbyPart7(): void {
 }
 
 function theLobbyPart8(): void {
-  test('an incomplete private setup is the next thing to do, in place of a readiness that cannot be given', () => {
+  test('the lobby never renders a private setup board', () => {
     mountFrame(() =>
       setupProps({
-        setup: hostSetup({
-          privateSetup: { complete: false, locked: false },
-          start: {
-            reason: { kind: 'unready', count: 1 },
-            hostStarts: false,
-            readiness: { ready: false, blocked: true },
-            canStart: true,
-          },
-        }),
+        setupBoard: (
+          <Section purpose="details" dataSet={{ testid: 'private-board' }}>
+            {null}
+          </Section>
+        ),
       })
     );
-    expect(
-      screen.getByTestId('game-session-ready').hasAttribute('disabled')
-    ).toBe(true);
-    expect(shown('game-session-setup-random')).toBe(true);
+    expect(shown('private-board')).toBe(false);
+    expect(shown('game-session-setup-random')).toBe(false);
   });
 }
 
@@ -293,6 +293,12 @@ function theLobbyPart9(): void {
     expect(
       screen.getByTestId('game-session-black-invitation').textContent
     ).toContain('avery invites you to play Second side.');
+    const roster = screen.getByTestId('game-session-setup-seats');
+    const invitation = screen.getByTestId('game-session-black-invitation');
+    expect(
+      roster.compareDocumentPosition(invitation) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     expect(filled().map((button) => button.dataset['testid'])).toEqual([
       'game-session-black-accept',
     ]);

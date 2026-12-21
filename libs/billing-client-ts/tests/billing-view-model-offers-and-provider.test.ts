@@ -111,6 +111,38 @@ describe('offer summary', () => {
     expect(formatMinorUnits(700, 'usd', 'en-US')).toBe('$7.00');
     expect(formatMinorUnits(1050, 'jpy', 'en-US')).toBe('¥1,050');
   });
+
+  test('regional offer summary resolves prices, taxBehavior, and savings within the active currency', () => {
+    const [monthly, yearly] = summarizeOffer(PLUS_MEMBERSHIP_OFFER, 'jpy');
+    expect(monthly).toMatchObject({
+      key: 'subscription_monthly',
+      unitAmount: 1050,
+      currency: 'jpy',
+      savingsPercent: null,
+      taxBehavior: 'exclusive',
+    });
+    expect(yearly).toMatchObject({
+      key: 'subscription_yearly',
+      unitAmount: 8990,
+      currency: 'jpy',
+      perMonthAmount: 749,
+      savingsPercent: 29,
+      taxBehavior: 'exclusive',
+    });
+  });
+
+  test('billing view reads row currency and disputed_at', () => {
+    const view = buildBillingView({
+      ...inputFor('account', 'active', true, true),
+      row: {
+        ...row('active'),
+        currency: 'EUR',
+        disputed_at: '2026-11-01T00:00:00.000Z',
+      },
+    });
+    expect(view.currency).toBe('eur');
+    expect(view.disputed).toBe(true);
+  });
 });
 
 describe('billing view: asking the payment provider', () => {

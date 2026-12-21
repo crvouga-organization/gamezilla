@@ -143,7 +143,7 @@ test('the app asks the API for permission to save while the device database is s
   expect(savePermission(sent)).toHaveLength(1);
 });
 
-test('save permission is asked again on a timer and when the app returns', async () => {
+test('save permission is warmed once on boot without periodic or foreground OPTIONS storms', async () => {
   const sent: Sent[] = [];
   const foreground = createControllableLifecycle();
   const start = startingEngine(sent, { lifecycle: foreground.lifecycle });
@@ -156,18 +156,18 @@ test('save permission is asked again on a timer and when the app returns', async
   expect(savePermission(sent)).toHaveLength(1);
 
   foreground.setForeground(true);
-  await settles(() => savePermission(sent).length === 2);
-  start.clock.clock.advance(WRITE_PERMISSION_REFRESH_MS);
-  await settles(() => savePermission(sent).length === 3);
+  await flush();
+  expect(savePermission(sent)).toHaveLength(1);
+
+  start.clock.clock.advance(WRITE_PERMISSION_REFRESH_MS * 3);
+  await flush();
+  expect(savePermission(sent)).toHaveLength(1);
 
   start.openDatabase();
   const started = await engine;
   engines.push(started);
   await started.disconnect();
   engines.length = 0;
-  start.clock.clock.advance(WRITE_PERMISSION_REFRESH_MS);
-  await flush();
-  expect(savePermission(sent)).toHaveLength(3);
 });
 
 test('a hidden app waits to ask for save permission until it is visible', async () => {
