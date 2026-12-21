@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   BattleshipBoard,
   LOCK_ON_MS,
+  TURN_TRANSITION_MS,
 } from '@libs/battleship-client-ts/battleship-board';
 import { battleshipFrame } from '@libs/battleship-client-ts/battleship-frame';
 import { encodeBattleshipPosition } from '@libs/battleship-shared-ts/battleship-position';
@@ -115,7 +116,11 @@ test('a ? power-up drop appears on both boards and shooting it earns an interact
     battleshipFrame.turnStatus(game.position(), 'white', [], () => null)
   ).toContain('Collected Pulse!');
 
+  game.clock.advance(TURN_TRANSITION_MS);
+  flush();
   game.playMove('j10', () => 0.9);
+  flush();
+  game.clock.advance(TURN_TRANSITION_MS);
   flush();
   const pulseButton = byTestId('board-power-pulse');
   expect(pulseButton.textContent).toBe('Pulse');
