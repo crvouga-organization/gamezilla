@@ -220,18 +220,24 @@ export function readSearchGates(
 
 type SearchGates = Awaited<ReturnType<typeof readSearchGates>>;
 
+function candidateMatchChoice(
+  rules: TurnGames | undefined,
+  timeControl: string
+): MatchChoice | null {
+  if (rules === undefined || !Array.isArray(rules.games)) return null;
+  return (
+    offeredMatchChoices(rules).find((offered) => offered.id === timeControl) ??
+    null
+  );
+}
+
 export async function beginOpponentSearch(
   ctx: MutationCtx,
   input: SearchInput,
   preloadedGates?: SearchGates
 ): Promise<void> {
   const rules = ctx.env.turnGames;
-  const candidateControl =
-    rules === undefined
-      ? null
-      : (offeredMatchChoices(rules).find(
-          (offered) => offered.id === input.timeControl
-        ) ?? null);
+  const candidateControl = candidateMatchChoice(rules, input.timeControl);
   const gates =
     preloadedGates ??
     (await readSearchGates(ctx, input, {
