@@ -9,10 +9,7 @@
       "entry": ["tests/walkthroughs/*-smoke.ts"]
     },
     "apps/product-ts": {
-      "entry": [
-        "scripts/check-local-play.ts",
-        "scripts/isolated-browser-stack.ts"
-      ]
+      "entry": ["scripts/isolated-browser-stack.ts"]
     },
     "apps/review-harness-ts": {
       "vite": false,
