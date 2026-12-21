@@ -53,11 +53,15 @@ describe('profile username uniqueness', () => {
 });
 
 describe('username content filter', () => {
-  test('refuses slurs and leetspeak disguises', () => {
+  test('refuses slurs, hate speech, and leetspeak disguises', () => {
     expect(validateUsername('fuck', moderation)).toBe('blocked');
     expect(validateUsername('FuCk3r', moderation)).toBe('blocked');
     expect(validateUsername('fuuuck', moderation)).toBe('blocked');
     expect(validateUsername('n1gga', moderation)).toBe('blocked');
+    expect(validateUsername('jewsareevil', moderation)).toBe('blocked');
+    expect(validateUsername('j3ws_4r3_3v1l', moderation)).toBe('blocked');
+    expect(validateUsername('hitlerwasright', moderation)).toBe('blocked');
+    expect(validateUsername('k1ll_y0urs3lf', moderation)).toBe('blocked');
   });
 
   test('accepts ordinary usernames', () => {

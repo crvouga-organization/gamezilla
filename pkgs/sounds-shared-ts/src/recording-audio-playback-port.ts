@@ -57,6 +57,12 @@ function createRecordedPlayer(
     set volume(value) {
       actual.volume = value;
     },
+    get playbackRate() {
+      return actual.playbackRate;
+    },
+    set playbackRate(value) {
+      actual.playbackRate = value;
+    },
     play: () => {
       const result = actual.play();
       played.push(heardSource(sources.get(player), actual.cue));

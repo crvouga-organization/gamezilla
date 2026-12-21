@@ -17,6 +17,16 @@
   background: var(--word-tray);
   color: var(--ui-color-text);
   container-type: inline-size;
+  --word-tile-cell-inline: calc(
+    (
+      100cqi -
+      var(--axis-size) -
+      var(--ui-space-1) -
+      (var(--word-tile-columns) - 1) *
+      var(--ui-space-hairline)
+    ) /
+    var(--word-tile-columns)
+  );
 }
 .tile {
   position: relative;
@@ -82,10 +92,6 @@
   touch-action: manipulation;
   line-height: 1;
 }
-.cell:not([data-state="empty"]),
-.cell:not([data-square="none"]) {
-  container-type: inline-size;
-}
 .cell[aria-disabled="true"] {
   cursor: default;
 }
@@ -117,7 +123,7 @@
   position: absolute;
   inset-inline-end: 6%;
   inset-block-start: 4%;
-  font-size: 32cqi;
+  font-size: calc(var(--word-tile-cell-inline) * 0.32);
   font-weight: var(--ui-font-weight-bold);
   line-height: 1;
   color: var(--ui-color-focus-ring);
@@ -137,19 +143,34 @@
 }
 .letter {
   font-weight: var(--ui-font-weight-bold);
-  font-size: 54cqi;
+  font-size: calc(var(--word-tile-cell-inline) * 0.54);
   translate: -4% -5%;
 }
 .points {
   position: absolute;
   right: 8%;
   bottom: 7%;
-  font-size: 24cqi;
+  font-size: calc(var(--word-tile-cell-inline) * 0.24);
   font-weight: var(--ui-font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
-@container (max-width: 1.55rem) {
-  .points {
+@container (max-width: 25.375rem) {
+  .board[data-enlarged="false"][data-columns="15"] .points {
+    display: none;
+  }
+}
+@container (max-width: 18.925rem) {
+  .board[data-enlarged="false"][data-columns="11"] .points {
+    display: none;
+  }
+}
+@container (max-width: 15.7rem) {
+  .board[data-enlarged="false"][data-columns="9"] .points {
+    display: none;
+  }
+}
+@container (max-width: 12.475rem) {
+  .board[data-enlarged="false"][data-columns="7"] .points {
     display: none;
   }
 }
@@ -191,6 +212,10 @@
   scroll-snap-type: both mandatory;
 }
 .board[data-enlarged="true"] {
+  --word-tile-cell-inline: var(
+    --word-tile-cell-size,
+    var(--ui-control-size-md)
+  );
   width: max-content;
   max-width: none;
   padding: 0;
@@ -228,11 +253,14 @@
 
 .square {
   font-weight: var(--ui-font-weight-bold);
-  font-size: min(40cqi, var(--ui-font-size-sm));
+  font-size: min(
+    calc(var(--word-tile-cell-inline) * 0.4),
+    var(--ui-font-size-sm)
+  );
   line-height: 1;
 }
 .cell[data-square="start"] .square {
-  font-size: 65cqi;
+  font-size: calc(var(--word-tile-cell-inline) * 0.65);
 }
 .board[data-measure="full"][data-enlarged="false"] {
   max-width: var(--ui-max-width-panel);

@@ -317,14 +317,20 @@ function resultRatings(
   );
 }
 
-export function createGameCuePort(args: {
+type GameCuePortBaseArgs = {
   readonly clock: Clock;
-  readonly play: (sound: SoundId, variantSlot?: number) => void;
-  readonly playCue?: (cue: GameCue, variantSlot?: number) => void;
+  readonly play: (sound: SoundId, slot?: number, playbackRate?: number) => void;
+  readonly playCue?: (
+    cue: GameCue,
+    slot?: number,
+    playbackRate?: number
+  ) => void;
   readonly haptics?: HapticsPort | undefined;
   readonly startMusic?: (sound: SoundId) => () => void;
   readonly theme?: () => SoundThemeId | undefined;
-}): GameCuePort {
+};
+
+export function createGameCuePort(args: GameCuePortBaseArgs): GameCuePort {
   const ladder = createSuccessLadder();
   const lastPlayed = new Map<GameCue, number>();
   const lastFelt = new Map<GameCue, number>();
@@ -343,12 +349,13 @@ export function createGameCuePort(args: {
   return {
     play: (cue) => {
       if (!shouldEmit(lastPlayed, cue)) return;
-      const slot = ladder.slotFor(cue);
+      const step = ladder.stepFor(cue);
       if (args.playCue !== undefined) {
-        untrack(() => args.playCue?.(cue, slot));
+        untrack(() => args.playCue?.(cue, step?.slot, step?.playbackRate));
       } else {
         const sound = gameCueSoundFor(cue, currentTheme());
-        if (sound !== null) untrack(() => args.play(sound, slot));
+        if (sound !== null)
+          untrack(() => args.play(sound, step?.slot, step?.playbackRate));
       }
       emitHaptic(cue);
     },
@@ -455,15 +462,9 @@ function createCueSequencer(
   return { dispatch, clear };
 }
 
-export function createArbitratedGameCuePort(args: {
-  readonly clock: Clock;
-  readonly timers?: Timers | undefined;
-  readonly play: (sound: SoundId, variantSlot?: number) => void;
-  readonly playCue?: (cue: GameCue, variantSlot?: number) => void;
-  readonly haptics?: HapticsPort | undefined;
-  readonly startMusic?: (sound: SoundId) => () => void;
-  readonly theme?: () => SoundThemeId | undefined;
-}): ArbitratedGameCuePort {
+export function createArbitratedGameCuePort(
+  args: GameCuePortBaseArgs & { readonly timers?: Timers | undefined }
+): ArbitratedGameCuePort {
   const base = createGameCuePort(args);
   const sequencer = createCueSequencer(base, args.timers);
   let pending: GameCue[] = [];
@@ -515,9 +516,10 @@ export function GameSensoryProvider(
     clock,
     timers,
     theme: () => colorScheme?.(),
-    play: (sound, variantSlot) => engine?.().play(sound, { variantSlot }),
-    playCue: (cue, variantSlot) => {
-      engine?.().playEvent(`game.${cue}`, { variantSlot });
+    play: (sound, variantSlot, playbackRate) =>
+      engine?.().play(sound, { variantSlot, playbackRate }),
+    playCue: (cue, variantSlot, playbackRate) => {
+      engine?.().playEvent(`game.${cue}`, { variantSlot, playbackRate });
     },
     haptics: guardedHaptics,
   });

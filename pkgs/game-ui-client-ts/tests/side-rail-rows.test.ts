@@ -81,3 +81,12 @@ test('a dialog alert leaves a scrollable result above the bottom safe area', asy
   );
   expect(alert).toContain('flex-shrink: 1');
 });
+
+test('the stage action bar stays visible when covered by a result modal', async () => {
+  const fixed = await sheet('fixed-stage');
+  const inert = /\.commands\[inert\]\s*\{([^}]*)\}/.exec(fixed)?.[1] ?? '';
+  expect(inert).toContain('pointer-events: none;');
+  expect(inert).not.toMatch(/visibility:\s*hidden\b/);
+  expect(inert).not.toMatch(/display:\s*none\b/);
+  expect(inert).not.toMatch(/opacity:\s*0(?:\.0+)?\s*;/);
+});

@@ -102,6 +102,13 @@ export function startBrowserObservability(
       paint: browserPaintSchedulers(window),
       send: () => void runtime.forceFlush().catch(() => undefined),
       initialFailed: hasEarlyCrash(),
+      foreground: {
+        isForeground: args.env.lifecycle.isForeground,
+        onBackground: (run) =>
+          args.env.lifecycle.subscribe((event) => {
+            if (event === 'background') run();
+          }),
+      },
     });
   attachRuntimeListeners({ obs: args, runtime, outbox });
 }
