@@ -178,7 +178,7 @@ test.each(['merge', 'production'])(
     const valid = verdict(stage);
     const yes = payload([valid]);
     expect(admit(stage, yes)).toBe(0);
-    expect(admit(stage, yes, '')).toBe(stage === 'production' ? 0 : 1);
+    expect(admit(stage, yes, '')).toBe(1);
     for (const app of ['15368', '41', '40.0'])
       expect(admit(stage, yes, app)).toBe(1);
     for (const raw of [

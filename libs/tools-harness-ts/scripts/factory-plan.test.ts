@@ -163,3 +163,48 @@ test('behind branches can refresh stale scope evidence without merging a failed 
     repair: [{ number: 4 }],
   });
 });
+
+function linked(number: number, issueNumber: number, state = 'CLEAN') {
+  return {
+    ...pr(number, state),
+    headRefName: 'topic',
+    closingIssuesReferences: connection([{ number: issueNumber, repository }]),
+  };
+}
+
+test('in-app reports keep their priority through repair, update and exact-head merge', () => {
+  const items = [
+    issue(25, 'bug'),
+    issue(35, 'bug-report'),
+    issue(29, 'bug-report'),
+    issue(40, 'ci-failure'),
+  ];
+  for (const state of ['CLEAN', 'BEHIND', 'DIRTY']) {
+    const pulls = [
+      linked(41, 25, state),
+      linked(42, 35, state),
+      linked(43, 29, state),
+    ];
+    const expected =
+      state === 'DIRTY'
+        ? { repair: [{ number: 43 }, { number: 42 }, { number: 41 }] }
+        : { [state === 'CLEAN' ? 'merge' : 'update']: { number: 43, head } };
+    expect(plan(snapshot(pulls, items))).toMatchObject(expected);
+  }
+  expect(plan(snapshot([linked(43, 29), linked(46, 40)], items))).toMatchObject(
+    { merge: { number: 46 } }
+  );
+  expect(plan(snapshot([], items))).toMatchObject({
+    issues: [{ number: 40 }, { number: 29 }, { number: 35 }, { number: 25 }],
+  });
+});
+test('a fork cannot suppress a report by choosing an issue branch name', () => {
+  expect(
+    plan(
+      snapshot(
+        [{ ...pr(4), isCrossRepository: true }],
+        [issue(12, 'bug-report')]
+      )
+    )
+  ).toMatchObject({ issues: [{ number: 12 }] });
+});

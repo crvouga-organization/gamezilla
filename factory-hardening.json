@@ -12,6 +12,7 @@
     "release": "mise run verify",
     "policy": "bun libs/infra-server-ts/scripts/verify-repository-policy.ts",
     "impact": "bun libs/tools-harness-ts/scripts/verify-pr-preflight.ts --impact libs/auth-shared-ts/src/sign-in-pending-parse.ts",
+    "feedback": "bun libs/harness-ts/scripts/factory-feedback-source.ts crvouga-organization/gamezilla",
     "metrics": "bun libs/harness-ts/scripts/factory-metrics.ts",
     "uiEvidence": "bun libs/harness-ts/scripts/factory-ui-evidence.ts candidate.json run.json jobs.json",
     "authorization": "bun libs/permissions-shared-ts/tests/scripted-mutants.ts",
@@ -763,6 +764,7 @@
       "wallP95Ms": 120263,
       "mixedOutcomeRate": null
     },
+    "feedbackInputs": "Run commands.feedback before commands.metrics to refresh the local feedback sample. Read the latest 50 bug-report issues and 50 main push releases. Inspect up to eight successful exact-merge releases for matching full-traffic smoke and promotion log records. The optional client timestamp is self-reported. Superseding releases require separate ancestry evidence. The sample is diagnostic only and cannot authorize delivery.",
     "historyInputs": "Optional .cache/factory-metrics/merges.json and quality.json use bounded observation windows. Field contracts and negative examples live in libs/harness-ts/scripts/factory-history.test.ts."
   },
   "requirements": [

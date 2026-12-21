@@ -1,0 +1,141 @@
+import { expect, test } from 'bun:test';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { feedbackMetrics } from './factory-feedback';
+import { feedbackIssue, promotionTime } from './factory-feedback-source';
+import { collectFactoryMetrics, metricsMarkdown } from './factory-metrics';
+
+const fix = 'a'.repeat(40);
+const release = 'b'.repeat(40);
+const issue = {
+  id: 'private-issue',
+  labels: ['bug-report'],
+  createdAtMs: 10,
+  reportedAtMs: 5,
+  mergedAtMs: 30,
+  mergedRevision: fix,
+};
+const production = {
+  id: 'later',
+  environment: 'production',
+  conclusion: 'success',
+  revision: release,
+  validatedRevision: release,
+  includedRevisions: [fix],
+  validatedAtMs: 90,
+};
+const feedback = {
+  fromMs: 0,
+  toMs: 100,
+  issues: [
+    issue,
+    { ...issue, id: 'second', createdAtMs: 20 },
+    { ...issue, id: 'other', labels: ['bug'] },
+    { id: 'open', createdAtMs: 12, labels: ['bug-report'] },
+  ],
+  releases: [production, { ...production, id: 'first', validatedAtMs: 60 }],
+};
+
+test('measures each in-app issue once through merge and first validated production delivery', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factory-feedback-'));
+  try {
+    expect(collectFactoryMetrics(root).feedback).toBeNull();
+    const dir = join(root, '.cache/factory-metrics');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'feedback.json'), JSON.stringify(feedback));
+    const report = collectFactoryMetrics(root);
+    expect(report.feedback).toEqual({
+      issues: 3,
+      reportToProductionMs: { samples: 2, p50: 55, p95: 55 },
+      issueToMergeMs: { samples: 2, p50: 10, p95: 20 },
+      issueToProductionMs: { samples: 2, p50: 40, p95: 50 },
+    });
+    expect(metricsMarkdown(report)).toContain(
+      'issue to production p95 (ms) | 50'
+    );
+    expect(metricsMarkdown(report)).toContain('issue to merge p50 (ms) | 10');
+    expect(JSON.stringify(report)).not.toContain('private-issue');
+  } finally {
+    removeTree(root, { whenLocked: 'leave' });
+  }
+});
+
+test('keeps merge timing independent of failed, skipped, unvalidated or unrelated releases', () => {
+  for (const change of [
+    { conclusion: 'failure' },
+    { conclusion: 'skipped' },
+    { environment: 'staging' },
+    { validatedRevision: undefined },
+    { validatedRevision: fix },
+    { includedRevisions: [] },
+  ]) {
+    const result = feedbackMetrics({
+      ...feedback,
+      releases: [{ ...production, ...change }],
+    });
+    expect(result.issueToProductionMs).toEqual({
+      samples: 0,
+      p50: null,
+      p95: null,
+    });
+    expect(result.issueToMergeMs.samples).toBe(2);
+  }
+});
+
+test('rejects duplicate issues, reversed chronology and out-of-window validation', () => {
+  expect(() =>
+    feedbackMetrics({ ...feedback, issues: [issue, issue] })
+  ).toThrow('Duplicate');
+  expect(() =>
+    feedbackMetrics({ ...feedback, issues: [{ ...issue, mergedAtMs: 9 }] })
+  ).toThrow();
+  for (const validatedAtMs of [29, 100]) {
+    expect(() =>
+      feedbackMetrics({
+        ...feedback,
+        releases: [{ ...production, validatedAtMs }],
+      })
+    ).toThrow();
+  }
+});
+
+test('only a matching chronological full traffic and promotion pair counts', () => {
+  const time = '2026-12-21T07:00:00.000Z';
+  const smoke = time + ' Version ab-11 has 100% of traffic; smoke-checking.';
+  const done =
+    time + ' Promoted ' + fix + ' on app: version ab-11 (previous 00).';
+  expect(promotionTime(smoke + '\n' + done, fix)).toBe(Date.parse(time));
+  for (const log of [
+    done,
+    done + '\n' + smoke,
+    smoke + '\n' + done.replace('ab-11', 'ab-12'),
+    smoke + '\n' + done.replace(fix, release),
+  ])
+    expect(promotionTime(log, fix)).toBeNull();
+});
+
+test('extracts a client timestamp without retaining customer text or foreign PRs', () => {
+  const data = {
+    body: 'private\nBug report `aaa` from reporter `bbb` at 2026-01-01T00:00:00Z.',
+    number: 1,
+    createdAt: '2026-01-01T00:00:02Z',
+    state: 'CLOSED',
+    timelineItems: {
+      nodes: [
+        {
+          closer: {
+            baseRefName: 'main',
+            repository: { nameWithOwner: 'foreign/repo' },
+            mergedAt: '2026-01-01T00:01:00Z',
+          },
+        },
+      ],
+    },
+  };
+  const row = feedbackIssue(data, 'my/repo');
+  expect(row.reportedAtMs).toBe(row.createdAtMs - 2000);
+  expect(row.mergedRevision).toBeUndefined();
+  expect(JSON.stringify(row)).not.toContain('private');
+});

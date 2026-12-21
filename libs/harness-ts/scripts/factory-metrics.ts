@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { criticalTestMetrics } from './critical-test-history';
+import { feedbackMetrics } from './factory-feedback';
 import {
   agentMetrics,
   ciHistoryMetrics,
@@ -86,6 +87,7 @@ export function collectFactoryMetrics(root: string) {
       join(observations, 'deployments.json'),
       deploymentMetrics
     ),
+    feedback: optional(join(observations, 'feedback.json'), feedbackMetrics),
     merges: optional(join(observations, 'merges.json'), mergeMetrics),
     quality: optional(join(observations, 'quality.json'), qualityMetrics),
     agentTasks: optional(join(observations, 'agent-tasks.json'), agentMetrics),
@@ -116,10 +118,25 @@ function coverageRows(
   ];
 }
 
+function feedbackRows(
+  feedback: ReturnType<typeof collectFactoryMetrics>['feedback']
+) {
+  return [
+    `| Client-reported submission to production samples | ${feedback?.reportToProductionMs.samples ?? 'Unavailable'} |`,
+    `| Client-reported submission to production p50 (ms) | ${feedback?.reportToProductionMs.p50 ?? 'Unavailable'} |`,
+    `| Client-reported submission to production p95 (ms) | ${feedback?.reportToProductionMs.p95 ?? 'Unavailable'} |`,
+    `| In-app feedback issue to merge p50 (ms) | ${feedback?.issueToMergeMs.p50 ?? 'Unavailable'} |`,
+    `| In-app feedback issue to merge p95 (ms) | ${feedback?.issueToMergeMs.p95 ?? 'Unavailable'} |`,
+    `| In-app feedback issue to production p50 (ms) | ${feedback?.issueToProductionMs.p50 ?? 'Unavailable'} |`,
+    `| In-app feedback issue to production p95 (ms) | ${feedback?.issueToProductionMs.p95 ?? 'Unavailable'} |`,
+  ];
+}
+
 function historyRows(result: ReturnType<typeof collectFactoryMetrics>) {
   return [
     `| Verified agent tasks | ${observed(result.agentTasks?.verified)} |`,
     `| Metered tokens per verified task, including failed attempts | ${result.agentTasks?.tokensPerVerifiedTask ?? 'Unavailable'} |`,
+    ...feedbackRows(result.feedback),
     `| Integration eligibility p95 (ms) | ${result.merges?.timeToEligibilityMs.p95 ?? 'Unavailable'} |`,
     `| Successful automated merges among resolved attempts | ${observed(result.merges?.automatedMergeSuccess)} |`,
     `| Pending automated merges | ${result.merges?.pending ?? 'Unavailable'} |`,

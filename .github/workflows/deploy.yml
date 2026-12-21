@@ -108,10 +108,6 @@ jobs:
           ATTESTOR: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
         run: |
           set -euo pipefail
-          if [[ -z "$ATTESTOR" ]]; then
-            echo "::warning::FACTORY_ATTESTOR_APP_ID is not configured; skipping independent production verification."
-            exit 0
-          fi
           if [[ ! "$ATTESTOR" =~ ^[1-9][0-9]{0,14}$ || "$ATTESTOR" == 15368 ]]; then
             echo "::error::Configure FACTORY_ATTESTOR_APP_ID for the independent production verifier."
             exit 1
@@ -342,10 +338,6 @@ jobs:
           set -euo pipefail
           [[ "$RECORD_SHA256" =~ ^[a-f0-9]{64}$ ]] || exit 1
           printf '%s  %s\n' "$RECORD_SHA256" "$RUNNER_TEMP/release-version/release-upload.json" | sha256sum --check --status -
-          if [[ -z "$ATTESTOR" ]]; then
-            echo "::warning::FACTORY_ATTESTOR_APP_ID is not configured; skipping independent artifact verification."
-            exit 0
-          fi
           if [[ ! "$ATTESTOR" =~ ^[1-9][0-9]{0,14}$ || "$ATTESTOR" == 15368 ]]; then
             echo "::error::Configure FACTORY_ATTESTOR_APP_ID for the independent artifact verifier."
             exit 1

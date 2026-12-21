@@ -105,39 +105,51 @@ function issue({ number, labels, data }: ReturnType<typeof item>) {
     : rank === 0 || rank === 1 || labels.includes('security-alert')
       ? 'diagnosis'
       : 'standard';
-  return { number, title, route, priority: rank < 0 ? 3 : Math.min(rank, 2) };
+  return { number, title, route, priority: rank < 0 ? priority.length : rank };
 }
 
-function coveredBy(pulls: readonly Row[]) {
-  const covered = new Set<number>();
-  for (const pr of pulls) {
-    for (const ref of nodes(pr['closingIssuesReferences'])) {
-      if (
-        row(ref['repository'])['nameWithOwner'] ===
-        row(pr['repository'])['nameWithOwner']
-      )
-        covered.add(Number(ref['number']));
-    }
-    const branch = /(?:^|\/)\b(?:fix-)?issue-(\d+)\b/.exec(
-      string(pr['headRefName'])
-    );
-    if (branch) covered.add(Number(branch[1]));
+function linkedIssues(pr: Row) {
+  const ids = new Set<number>();
+  if (pr['isCrossRepository'] !== false || pr['baseRefName'] !== 'main')
+    return ids;
+  for (const ref of nodes(pr['closingIssuesReferences'])) {
+    if (
+      string(row(ref['repository'])['nameWithOwner']) ===
+      string(row(pr['repository'])['nameWithOwner'])
+    )
+      ids.add(Number(ref['number']));
   }
-  return covered;
+  const branch = /(?:^|\/)(?:fix-)?issue-(\d+)\b/.exec(
+    string(pr['headRefName'])
+  );
+  if (branch) ids.add(Number(branch[1]));
+  return ids;
+}
+
+function queue(repo: Row) {
+  const open = nodes(repo['issues'])
+    .map(item)
+    .filter((i) => !i.labels.some((label) => excluded.has(label)))
+    .map(issue)
+    .sort((a, b) => a.priority - b.priority || a.number - b.number);
+  const order = new Map(open.map((entry, index) => [entry.number, index]));
+  const covered = new Set<number>();
+  const raw = nodes(repo['pullRequests']);
+  const pulls = raw
+    .map((data) => {
+      let rank = open.length;
+      for (const id of linkedIssues(data)) {
+        covered.add(id);
+        rank = Math.min(rank, order.get(id) ?? open.length);
+      }
+      return { ...pull(data), rank };
+    })
+    .sort((a, b) => a.rank - b.rank || a.number - b.number);
+  return { raw, pulls, issues: open.filter((i) => !covered.has(i.number)) };
 }
 
 function factoryPlan(repo: Row) {
-  const raw = nodes(repo['pullRequests']);
-  const pulls = raw.map(pull).sort((a, b) => a.number - b.number);
-  const covered = coveredBy(raw);
-  const issues = nodes(repo['issues'])
-    .map(item)
-    .filter(
-      (i) =>
-        !covered.has(i.number) && !i.labels.some((label) => excluded.has(label))
-    )
-    .map(issue)
-    .sort((a, b) => a.priority - b.priority || a.number - b.number);
+  const { raw, pulls, issues } = queue(repo);
   const eligible = pulls.filter((p) => p.eligible);
   const ready = eligible.find((p) => p.clean && p.state === 'CLEAN' && p.armed);
   const next = eligible.find(

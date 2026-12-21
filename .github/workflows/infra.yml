@@ -102,10 +102,6 @@ jobs:
           ATTESTOR: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
         run: |
           set -euo pipefail
-          if [[ -z "$ATTESTOR" ]]; then
-            echo "::warning::FACTORY_ATTESTOR_APP_ID is not configured; skipping independent production verification."
-            exit 0
-          fi
           if [[ ! "$ATTESTOR" =~ ^[1-9][0-9]{0,14}$ || "$ATTESTOR" == 15368 ]]; then
             echo "::error::Configure FACTORY_ATTESTOR_APP_ID for the independent production verifier."
             exit 1
