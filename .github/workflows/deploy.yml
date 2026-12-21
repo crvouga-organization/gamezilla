@@ -437,6 +437,7 @@ jobs:
       - *check-order
       - *reserve-production
       - name: Switch traffic to the built version if it is newer than production
+        id: promote
         if: steps.order.outputs.superseded != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -447,12 +448,15 @@ jobs:
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
         run: |
           remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
-          (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) || exit 1
-          if (( remaining < PROMOTION_WINDOW_SECONDS )); then
+          if (( remaining < PROMOTION_WINDOW_SECONDS || remaining < RELEASE_MINIMUM_BEFORE_PRODUCTION )); then
+            echo "window_expired=true" >> "$GITHUB_OUTPUT"
             echo "::error::Insufficient time for canary, smoke check and recovery"
             exit 1
           fi
           timeout --kill-after=5 "$remaining" node libs/infra-server-ts/scripts/promote.ts
+      - name: Confirm promotion stopped before traffic for insufficient time
+        if: failure() && steps.promote.outputs.window_expired == 'true'
+        run: echo "No traffic change was attempted."
       - &opening-experience
         name: Verify the deployed compact and wide opening screens
         if: steps.order.outputs.superseded != 'true'
