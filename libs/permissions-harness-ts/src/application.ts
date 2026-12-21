@@ -17,13 +17,17 @@ import {
 import type {
   AppLimit,
   AppPolicyKey,
+  AppQuota,
 } from '@libs/permissions-shared-ts/permission-catalog';
 import {
   ACTION,
   LIMIT,
   PERMISSION,
 } from '@libs/permissions-shared-ts/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
+import {
+  DEFAULT_PERMISSION_POLICY,
+  permissionPolicyForAdmins,
+} from '@libs/permissions-shared-ts/permission-policy';
 import { startedEntries } from '@libs/permissions-shared-ts/puzzle-ledger';
 import {
   ACCESS_REASONS,
@@ -226,6 +230,59 @@ export function scopedApplicationLayer(
       return {
         answer: 'no',
         reason: friend.allowed ? 'friends only' : 'hidden',
+      };
+    },
+  };
+}
+
+export function dailyPlanQuotaApplicationLayer(args: {
+  readonly quota: AppQuota;
+  readonly countInput: string;
+  readonly deniedReason: string;
+}): DecisionLayer {
+  return {
+    observes: ['answer', 'reason'],
+    decide: (input) => {
+      const policy = activePolicy(DEFAULT_PERMISSION_POLICY);
+      const subject = resolveSubject(policy, factsOf(input, CASE_NOW_MS));
+      const used = countInput(input, args.countInput);
+      const decision = decideQuota(policy, subject, args.quota, {
+        used,
+        nowMs: CASE_NOW_MS,
+      });
+      return {
+        answer: decision.allowed ? 'yes' : 'no',
+        reason: decision.allowed ? 'none' : args.deniedReason,
+      };
+    },
+  };
+}
+
+export function dailyBugReportLimitApplicationLayer(): DecisionLayer {
+  return {
+    observes: ['answer', 'reason'],
+    decide: (input) => {
+      const identity = identityFor(personOf(input));
+      const authorized = input['authorized for administration'] === 'yes';
+      const policy = activePolicy(
+        authorized && identity.accountId !== null
+          ? permissionPolicyForAdmins([identity.accountId])
+          : DEFAULT_PERMISSION_POLICY
+      );
+      const subject = resolveSubject(policy, {
+        ...factsOf(input, CASE_NOW_MS),
+        ...(identity.accountId === null
+          ? {}
+          : { accountId: identity.accountId }),
+      });
+      const used = countInput(input, 'bug reports submitted today');
+      const decision = decideQuota(policy, subject, ACTION.bugReportSubmit, {
+        used,
+        nowMs: CASE_NOW_MS,
+      });
+      return {
+        answer: decision.allowed ? 'yes' : 'no',
+        reason: decision.allowed ? 'none' : 'daily bug report limit reached',
       };
     },
   };

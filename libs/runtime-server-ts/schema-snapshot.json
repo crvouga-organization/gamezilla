@@ -1,5 +1,5 @@
 {
-  "release": 43,
+  "release": 44,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -81,12 +81,17 @@
         "canceled_at": "timestamp",
         "confirmed_at": "timestamp",
         "credit_cents": "integer",
+        "currency": "text",
         "current_period_end": "timestamp",
+        "disputed_at": "timestamp",
         "price_key": "text",
+        "price_version": "text",
         "provider": "text",
+        "provider_price_id": "text",
         "provider_subscription_id": "text",
         "read_at": "timestamp",
-        "status": "text"
+        "status": "text",
+        "unit_amount_minor": "integer"
       },
       "chess_game_session_seats": {
         "game_session_id": "text",
@@ -597,7 +602,7 @@
       ["billing_account_closures", "account_id"],
       ["billing_cancellation_feedback", "account_id"],
       ["billing_payment_evidence", "erase_by"],
-      ["billing_subscriptions", "account_id"],
+      ["billing_subscriptions", "account_id", "updated_at"],
       ["chess_multiplayer_games", "black_id"],
       ["chess_multiplayer_games", "blue_id"],
       ["chess_multiplayer_games", "red_id"],

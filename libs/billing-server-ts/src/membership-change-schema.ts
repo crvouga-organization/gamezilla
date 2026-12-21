@@ -19,6 +19,11 @@ export const membershipChangeShape = z.object({
     status: membershipStatus,
   }),
   creditCents: z.number().exactOptional(),
+  currency: z.string().nullable().exactOptional(),
+  unitAmountMinor: z.number().nullable().exactOptional(),
+  priceVersion: z.string().nullable().exactOptional(),
+  providerPriceId: z.string().nullable().exactOptional(),
+  disputedAtMs: z.number().nullable().exactOptional(),
   changedAtMs: z.number().exactOptional(),
 });
 
