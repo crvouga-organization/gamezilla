@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { HarnessClockBundle } from '@pkgs/clock-shared-ts/harness-clock';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
@@ -319,6 +320,10 @@ function createBlobTransport(
         blobLog.push(`chunk:${chunk.id}:${String(chunk.index)}`);
         if (blobFaults.corruptChunks > 0) {
           blobFaults.corruptChunks -= 1;
+          assert.nonNegativeInteger(
+            chunk.bytes.byteLength,
+            'corrupted chunk byte length must be non-negative'
+          );
           const damaged = new Uint8Array(chunk.bytes);
           damaged[0] = (damaged[0] ?? 0) ^ 0xff;
           await serverBlobs.putChunk({ ...chunk, bytes: damaged });

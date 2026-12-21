@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 import type { SimulationStep } from '@pkgs/turn-game-shared-ts/simulation';
@@ -12,6 +13,10 @@ export class SimulationRetirement {
     const disconnection = simulation.disconnection;
     if (disconnection?.policy !== 'continue')
       throw new Error('only a continuing simulation retires absent seats');
+    assert.positive(
+      simulation.timing.tickRate,
+      'simulation retirement requires a positive tick rate'
+    );
     this.retire = disconnection.retire;
     this.graceTicks = Math.ceil(
       (disconnection.graceMs * simulation.timing.tickRate) / 1000
@@ -19,6 +24,10 @@ export class SimulationRetirement {
   }
 
   absent(sides: readonly GameSide[], committedTick: number): void {
+    assert.nonNegativeInteger(
+      committedTick,
+      'simulation retirement committed tick must be a non-negative integer'
+    );
     for (const side of [...this.from.keys()])
       if (!sides.includes(side)) this.from.delete(side);
     for (const side of sides)

@@ -9,6 +9,7 @@ import {
   SpaceDeviceControlAttr,
 } from '@libs/spaces-shared-ts/space-device-control';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type { LiveRoomPorts } from '@pkgs/room-root-shared-ts/runtime';
 import {
@@ -88,6 +89,7 @@ export class LocalSimulationRelay {
   }
 
   update(state: RoomState): void {
+    assert.defined(state, 'local simulation relay update requires room state');
     const current = GameSessionsAttr.from(state).current;
     const simulation = simulationFor(current, this.rules);
     const next = runnableLocalGame(current, simulation, this.rules);
@@ -141,6 +143,14 @@ export class LocalSimulationRelay {
     identity: string,
     actor: RoomActor
   ): RoomError | null {
+    assert.defined(
+      game,
+      'local simulation relay share requires an active game'
+    );
+    assert.nonEmptyString(
+      identity,
+      'local simulation relay share requires a caller identity'
+    );
     if (
       !gameSessionCreatorCan(game, identity, PERMISSION.gameSessionRunLocal) ||
       !this.controls(actor) ||
@@ -168,6 +178,10 @@ export class LocalSimulationRelay {
   }
 
   presence(actors: readonly RoomActor[]): void {
+    assert.array(
+      actors,
+      'local simulation relay presence requires an actor list'
+    );
     const before = this.present();
     this.actors = actors;
     if (this.source !== null && !this.present()) {
@@ -179,6 +193,10 @@ export class LocalSimulationRelay {
   }
 
   dispose(): void {
+    assert.nonNegativeInteger(
+      this.revision,
+      'local simulation relay revision must be non-negative'
+    );
     this.game = null;
     this.latest = null;
     this.source = null;

@@ -8,6 +8,7 @@ import {
   isZstdFile,
   zstdDecoded,
 } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-zstd-stream';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { boundedAttemptsAsync } from '@pkgs/async-root-shared-ts/bounded-iteration';
 import type { PuzzleCatalogueSource } from '@pkgs/turn-game-shared-ts/game-puzzles';
 import { readCatalogueFile } from './catalogue-file-reading';
@@ -17,7 +18,12 @@ const MAX_HEADER_READS = MAX_RECORD_BYTES + 2;
 type HeaderSource = Pick<PuzzleCatalogueSource, 'name' | 'acceptsHeader'>;
 
 function joined(parts: readonly Uint8Array[]): Uint8Array {
-  const out = new Uint8Array(parts.reduce((n, part) => n + part.byteLength, 0));
+  const totalBytes = parts.reduce((n, part) => n + part.byteLength, 0);
+  assert.nonNegativeInteger(
+    totalBytes,
+    'joined catalogue byte length must be a non-negative integer'
+  );
+  const out = new Uint8Array(totalBytes);
   let offset = 0;
   for (const part of parts) {
     out.set(part, offset);

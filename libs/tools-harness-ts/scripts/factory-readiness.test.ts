@@ -510,6 +510,7 @@ test('the critical campaign rejects removed, duplicate and skipped mutation resu
     '<testcase file="libs/connect-four-shared-ts/tests/mutation.test.ts" name="a syntax-only replay suite cannot certify a scoring change"/>',
     '<testcase file="libs/game-simulation-shared-ts/tests/mutation.test.ts" name="authority input invariants detect every scripted mutation"/>',
     '<testcase file="libs/game-puzzle-shared-ts/tests/mutation.test.ts" name="puzzle outcome, rating and rollback invariants detect every scripted mutation"/>',
+    '<testcase file="pkgs/assert-root-shared-ts/tests/mutation.test.ts" name="assert package rejects every scripted mutation"/>',
   ];
   expect(mutationEvidenceFailures(cases)).toEqual([]);
   for (const item of cases) {

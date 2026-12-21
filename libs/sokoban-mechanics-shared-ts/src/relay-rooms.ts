@@ -1,7 +1,9 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Frame } from './relay-frame';
 
 type Plan = { width: number; floor: string; centers: number[] };
 function inner(width: number, center: number, at: number) {
+  if (width <= 0) return false;
   return (
     Math.abs((at % width) - (center % width)) <= 1 &&
     Math.abs(Math.floor(at / width) - Math.floor(center / width)) <= 1
@@ -9,6 +11,7 @@ function inner(width: number, center: number, at: number) {
 }
 function enclosed(rows: readonly string[], center: number) {
   const width = rows[0]?.length ?? 0;
+  if (width <= 0) return false;
   const x = center % width;
   const y = Math.floor(center / width);
   for (let d = -2; d <= 2; d++) {
@@ -49,6 +52,10 @@ export function roomsValid(rows: readonly string[]) {
 }
 
 function offset(board: Plan, at: number, dx: number) {
+  assert.positiveInteger(
+    board.width,
+    'sokoban relay board width must be a positive integer'
+  );
   const x = (at % board.width) + dx;
   return x < 0 || x >= board.width ? -1 : at + dx;
 }

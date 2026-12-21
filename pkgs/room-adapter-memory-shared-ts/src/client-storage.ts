@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type {
   ClientRoomStorage,
@@ -33,6 +34,11 @@ export class InMemoryClientStorage implements ClientRoomStorage {
   async resetCommitted(): Promise<void> {
     this.entries = [];
     this.liveState = null;
+    assert.equals(
+      this.entries.length,
+      0,
+      'committed entries must be empty after reset'
+    );
   }
 
   async loadQueued(): Promise<QueuedCommand[]> {
@@ -40,6 +46,7 @@ export class InMemoryClientStorage implements ClientRoomStorage {
   }
 
   async saveQueued(queue: readonly QueuedCommand[]): Promise<void> {
+    assert.array(queue, 'queued commands must be an array');
     this.queue = queue.slice();
   }
 
@@ -51,6 +58,10 @@ export class InMemoryClientStorage implements ClientRoomStorage {
     expectedSeq: number,
     payload: Message | null
   ): Promise<boolean> {
+    assert.nonNegativeInteger(
+      expectedSeq,
+      'expected sequence must be a non-negative integer'
+    );
     if ((this.entries.at(-1)?.seq ?? 0) !== expectedSeq) return false;
     this.liveState =
       payload === null ? null : roomLiveState(expectedSeq, payload);

@@ -1,6 +1,7 @@
 export { ArcadeEffects } from '../paddle-court/pong-effects';
 
 import { t } from '@lingui/core/macro';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   createMediaQuery,
@@ -120,6 +121,8 @@ function Scoreline(props: {
     </Section>
   );
 }
+const PADDLE_STEP = 20;
+
 function PaddleSlider(props: {
   side: PaddleSeat;
   fieldHeight: number;
@@ -129,16 +132,17 @@ function PaddleSlider(props: {
   testId: string;
 }): JSX.Element {
   const mode = useLayoutMode();
-  const paddleStep = 20;
-  const paddle = createMemo(
-    () =>
+  const paddle = createMemo(() => {
+    assert.positive(props.fieldHeight, 'rally fieldHeight must be positive');
+    return (
       Math.round(
         ((props.state.paddles[props.side === 'white' ? 'left' : 'right'].y /
           props.fieldHeight) *
           1000) /
-          paddleStep
-      ) * paddleStep
-  );
+          PADDLE_STEP
+      ) * PADDLE_STEP
+    );
+  });
   const { t } = useLingui();
   const label = createMemo(() =>
     props.side === 'white' ? t`Left paddle` : t`Right paddle`
@@ -161,7 +165,7 @@ function PaddleSlider(props: {
           label={label()}
           min={0}
           max={1000}
-          step={paddleStep}
+          step={PADDLE_STEP}
           value={target() ?? paddle()}
           disabled={!props.enabled}
           onInput={(value) => {

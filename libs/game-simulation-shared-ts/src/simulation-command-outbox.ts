@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   GAME_SIDES,
   type GameSide,
@@ -40,6 +41,10 @@ export class SimulationCommandOutbox {
     acknowledged: Readonly<Record<string, number>>,
     round: number | undefined
   ): void {
+    assert.ok(
+      round === undefined || Number.isFinite(round),
+      'command outbox round must be finite when present'
+    );
     const roundChanged = round !== this.round;
     this.round = round;
     for (const [side, seat] of this.seats) {
@@ -52,6 +57,10 @@ export class SimulationCommandOutbox {
   }
 
   reset(acknowledged: Readonly<Record<string, number>>): void {
+    assert.record(
+      acknowledged,
+      'command outbox reset acknowledgments must be a record'
+    );
     this.seats.clear();
     this.round = undefined;
     for (const [side, sequence] of Object.entries(acknowledged))

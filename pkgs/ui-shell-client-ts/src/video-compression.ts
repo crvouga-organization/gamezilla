@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { attachmentName } from '@pkgs/feedback-shared-ts/bug-report';
 
 export const VIDEO_COMPRESSION_LIMITS = {
@@ -66,6 +67,8 @@ function targetDimensions(
   width: number,
   height: number
 ): { readonly width: number; readonly height: number } {
+  assert.positive(width, 'video width must be positive');
+  assert.positive(height, 'video height must be positive');
   const landscape = width >= height;
   const maxWidth = landscape
     ? VIDEO_COMPRESSION_LIMITS.maxLongEdge
@@ -84,6 +87,10 @@ export function planVideoCompression(
   input: PlanInput
 ): VideoCompressionPlan | null {
   if (!isValidPlanInput(input)) return null;
+  assert.positive(
+    input.durationSeconds,
+    'video durationSeconds must be positive'
+  );
   const targetBitsPerSecond = Math.floor(
     (input.maxBytes * VIDEO_COMPRESSION_LIMITS.budgetRatio * 8) /
       input.durationSeconds

@@ -10,6 +10,7 @@ import { backToTabs } from '@libs/harness-ts/shell-actions';
 import { SyntheticUserApplication } from '@libs/synthetic-population-behavior-shared-ts/synthetic-user-application';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { syntheticGameAdapter } from './synthetic-game-actions';
 import { syntheticUserActor } from './synthetic-sign-in-actions';
 import { givenSyntheticUser } from './synthetic-user-fixtures';
@@ -29,6 +30,10 @@ function launcherGames(): readonly SyntheticGame[] {
 }
 function drawFor(selected: SyntheticGame, label: string): number {
   const offered = launcherGames();
+  assert.positiveInteger(
+    offered.length,
+    'synthetic launcher must offer at least one game'
+  );
   const index = offered.indexOf(selected);
   if (index < 0)
     throw new Error(`${label} is a mode chosen inside its game, not offered`);

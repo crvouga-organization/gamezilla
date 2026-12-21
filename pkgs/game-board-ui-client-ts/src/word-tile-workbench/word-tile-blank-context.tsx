@@ -64,6 +64,7 @@ export function WordTileBlankContext(props: {
 
 function nearbyCells(cells: readonly WordTileBoardCell[], index: number) {
   const size = Math.sqrt(cells.length);
+  if (size <= 0) return [];
   const left = Math.max(0, Math.min(size - 7, (index % size) - 3));
   const top = Math.max(0, Math.min(size - 3, Math.floor(index / size) - 1));
 

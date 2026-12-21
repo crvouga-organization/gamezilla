@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   formatAction,
   type PlacedLetter,
@@ -228,6 +229,10 @@ function respond(
     return refuse('accept or challenge the word');
   const offer = parseAction(position.pending ?? '');
   if (offer?.kind !== 'place') return refuse('missing placement');
+  assert.positiveInteger(
+    position.seats,
+    'word tiles position must have a positive seat count'
+  );
   const seat = (position.turn + position.seats - 1) % position.seats;
   const tiles = offeredTiles(hidden.racks[seat] ?? [], offer.placed);
   if (!tiles) return refuse('not your tiles');

@@ -25,6 +25,7 @@ export function dailyPackPuzzle(
   now: number
 ): DailyPuzzle | null {
   const choices = shippedPackItems(shippedPacks(content, gameId));
+  if (choices.length === 0) return null;
   const choice = choices[Math.floor(now / DAY_MS) % choices.length];
   if (!choice) return null;
   const { pack, item } = choice;

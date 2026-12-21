@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { changedAt } from '@pkgs/billing-root-shared-ts/changed-at';
 import type {
   CallbackResult,
@@ -163,6 +164,11 @@ export class StripeMembershipBilling implements MembershipBilling {
     readonly now: () => number;
     readonly provider?: string;
   }) {
+    assert.defined(options.stripe, 'Stripe client must be provided');
+    assert.ok(
+      typeof options.now === 'function',
+      'Stripe membership clock must be a function'
+    );
     this.stripe = options.stripe;
     this.offer = options.offer;
     this.webhookSecret = options.webhookSecret;
@@ -205,6 +211,10 @@ export class StripeMembershipBilling implements MembershipBilling {
   private portalConfigurationId: string | null = null;
 
   private async portalConfiguration(): Promise<string | null> {
+    assert.defined(
+      this.stripe,
+      'Stripe client must be initialized before reading portal configuration'
+    );
     if (this.portalConfigurationId !== null) return this.portalConfigurationId;
     const listed = await this.stripe.billingPortal.configurations.list({
       active: true,

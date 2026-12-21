@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   GLICKO2_DEFAULT_RATING,
   GLICKO2_DEFAULT_RD,
@@ -113,6 +114,10 @@ export type PuzzleAttemptRatingInput = {
 export function applyPuzzleAttemptRating(
   input: PuzzleAttemptRatingInput
 ): PuzzleRatingState {
+  assert.positive(
+    PUZZLE_SCORE_PERMILLE.win,
+    'puzzle win score permille must be positive'
+  );
   const next = glicko2Update(
     {
       rating: input.player.rating,

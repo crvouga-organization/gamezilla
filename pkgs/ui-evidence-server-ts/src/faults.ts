@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { escapeHtml } from './escape-html';
 
 type ProfileSummary = {
@@ -20,12 +21,14 @@ export function renderFaultEvidence(rows: readonly ProfileSummary[]): string {
   const h = 70 + rows.length * ROW + 30;
   const body = rows
     .map((r, i) => {
+      assert.positive(maxMoves, 'maxMoves must be positive');
       const y = 60 + i * ROW;
       const span = W - LEFT - 160;
+      const failureShare = r.runs > 0 ? r.failingSeeds.length / r.runs : 0;
       return [
         `<text x="${LEFT - 10}" y="${y + 12}" text-anchor="end">${escapeHtml(r.profile)}</text>`,
         bar(y, (r.moves / maxMoves) * span, '#3b6fd8'),
-        bar(y + 16, (r.failingSeeds.length / r.runs) * span, '#d8453b'),
+        bar(y + 16, failureShare * span, '#d8453b'),
         `<text x="${W - 150}" y="${y + 12}">${r.moves} faults</text>`,
         `<text x="${W - 150}" y="${y + 28}">${r.runs - r.failingSeeds.length}/${r.runs} runs pass</text>`,
       ].join('');

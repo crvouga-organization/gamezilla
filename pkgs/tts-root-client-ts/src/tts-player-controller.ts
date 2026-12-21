@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
@@ -134,12 +135,20 @@ class TtsPlayerControllerImpl implements TtsPlayerController {
   };
 
   private release(): void {
+    assert.nonNegativeInteger(
+      this.requestVersion,
+      'player requestVersion must be a non-negative integer'
+    );
     const settle = this.settleStart;
     this.settleStart = null;
     settle?.();
   }
 
   private notify(): void {
+    assert.nonNegativeInteger(
+      this.requestVersion,
+      'player requestVersion must be a non-negative integer'
+    );
     const duration = this.status?.duration ?? 0;
     this.snapshot = {
       isPlaying: (this.status?.playing ?? false) || this.playingLeadIn,
@@ -150,6 +159,10 @@ class TtsPlayerControllerImpl implements TtsPlayerController {
   }
 
   private ensurePlayer(): AudioPlayerHandle {
+    assert.nonNegativeInteger(
+      this.requestVersion,
+      'player requestVersion must be a non-negative integer'
+    );
     if (this.player !== null) return this.player;
     const player = this.audio.createPlayer(undefined, 'speech');
     player.volume = clampVolume(this.volume());
@@ -162,6 +175,7 @@ class TtsPlayerControllerImpl implements TtsPlayerController {
   }
 
   private onStatus(next: AudioPlayerStatus): void {
+    assert.defined(next, 'audio player status must be defined');
     this.status = next;
     if (next.playing) this.playingLeadIn = false;
     const url = this.requestedUrl;
@@ -178,6 +192,7 @@ class TtsPlayerControllerImpl implements TtsPlayerController {
   }
 
   private seekThenPlay(target: AudioPlayerHandle, url: string): void {
+    assert.nonEmptyString(url, 'seekThenPlay url must be non-empty');
     const version = this.requestVersion;
     this.seekingVersion = version;
     void target.seekTo(0).finally(() => {
@@ -189,6 +204,7 @@ class TtsPlayerControllerImpl implements TtsPlayerController {
   }
 
   private issuePlay(target: AudioPlayerHandle): void {
+    assert.defined(target, 'issuePlay target player must be defined');
     const level = clampVolume(this.volume());
     if (level <= 0) {
       this.release();

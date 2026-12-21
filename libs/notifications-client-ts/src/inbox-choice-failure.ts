@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/operation-outcome';
 
 export type InboxChoiceFailure = 'connection-missing' | 'refused' | 'failed';
@@ -8,6 +9,8 @@ export class InboxChoiceRefused extends Error {
   readonly code: string;
 
   constructor(code: string, message: string) {
+    assert.string(code, 'refusal code must be a string');
+    assert.string(message, 'refusal message must be a string');
     super(message);
     this.name = 'InboxChoiceRefused';
     this.code = code;

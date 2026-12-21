@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { BattleshipShipOverlayItem } from '@pkgs/game-board-ui-client-ts/battleship-ships';
 import {
   CellGridBoard,
@@ -84,12 +85,25 @@ function feedback(activity: Board['activity']) {
   return undefined;
 }
 
+const MAX_BATTLESHIP_GRID_SIZE = 12;
+
 function useCoordinates(props: Board) {
   const size = () => Math.sqrt(props.cells.length);
   const columns = createMemo(() => 'ABCDEFGHIJKL'.slice(0, size()).split(''));
-  const rows = createMemo(() =>
-    Array.from({ length: size() }, (_, i) => String(i + 1))
-  );
+  const rows = createMemo(() => {
+    const count = size();
+    assert.nonNegativeInteger(
+      count,
+      'battleship board dimension must be a non-negative integer'
+    );
+    assert.inRange(
+      count,
+      0,
+      MAX_BATTLESHIP_GRID_SIZE,
+      'battleship board dimension must be within grid limits'
+    );
+    return Array.from({ length: count }, (_, i) => String(i + 1));
+  });
   return { columns, rows };
 }
 /** A private fleet, a public shot history, or a player's current placement or aiming task. */

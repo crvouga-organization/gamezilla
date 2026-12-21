@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   GameRules,
   GameSide,
@@ -71,10 +72,13 @@ export function knownGamePositions(game: HarnessGame): readonly string[] {
   if (isTurnHarnessGame(game)) {
     const rules = playedRulesOf(game);
     const line = game.fixtures.firstSideVictory;
+    const stepCount = line.length + 1;
+    assert.positiveInteger(
+      stepCount,
+      'victory replay step count must be positive'
+    );
     positions.push(
-      ...Array.from({ length: line.length + 1 }, (_, ply) =>
-        rules.replay(line, ply)
-      )
+      ...Array.from({ length: stepCount }, (_, ply) => rules.replay(line, ply))
     );
   }
   for (const example of game.simulationFixtures?.examples ?? [])
@@ -115,6 +119,13 @@ export function walkLine(
 
 export function cycling(draws: readonly number[]): () => number {
   let next = 0;
-  return () => present(draws[next++ % draws.length], 'a drawn number');
+  return () => {
+    assert.positiveInteger(
+      draws.length,
+      'cycling draws requires at least one draw'
+    );
+    const index = next++ % draws.length;
+    return present(draws[index], 'a drawn number');
+  };
 }
 export const draws = fc.array(draw, { minLength: 1, maxLength: 12 });

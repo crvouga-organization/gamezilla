@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { FaultyRoomStorage } from './faulty-room-storage';
 
 export class CountingStorage extends FaultyRoomStorage {
@@ -11,6 +12,11 @@ export class CountingStorage extends FaultyRoomStorage {
   reset(): void {
     this.calls.clear();
     this.loadLimits = [];
+    assert.equals(
+      this.calls.size,
+      0,
+      'counting storage calls must be empty after reset'
+    );
   }
 
   callsTo(name: string): number {

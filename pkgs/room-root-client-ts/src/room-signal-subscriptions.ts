@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { MessageTag } from '@pkgs/message-shared-ts/message';
 import type { RoomSignalListener } from '@pkgs/room-root-shared-ts/signals';
 import type {
@@ -36,6 +37,10 @@ export class RoomSignalSubscriptions {
   private readonly listeners = new Set<RoomSignalListener>();
 
   private subscribe(listener: RoomSignalListener): () => void {
+    assert.defined(
+      listener,
+      'RoomSignalSubscriptions.subscribe requires a listener'
+    );
     if (!this.closed) this.listeners.add(listener);
     this.snapshot = undefined;
     return () => {
@@ -45,6 +50,10 @@ export class RoomSignalSubscriptions {
   }
 
   publish(payload: RoomCommandPayload): void {
+    assert.defined(
+      payload,
+      'RoomSignalSubscriptions.publish requires a payload'
+    );
     for (const listener of (this.snapshot ??= [...this.listeners]))
       if (this.listeners.has(listener)) listener(payload);
   }
@@ -54,5 +63,10 @@ export class RoomSignalSubscriptions {
     this.errors.clear();
     this.listeners.clear();
     this.snapshot = undefined;
+    assert.equals(
+      this.listeners.size,
+      0,
+      'RoomSignalSubscriptions.clear must remove all listeners'
+    );
   }
 }

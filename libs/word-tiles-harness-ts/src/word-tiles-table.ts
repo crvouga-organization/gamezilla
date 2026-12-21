@@ -40,6 +40,7 @@ import {
   tileSymbol,
 } from '@libs/word-tiles-shared-ts/word-tiles-tiles';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
@@ -174,7 +175,8 @@ function rackTiles(
   return [...letters].map((symbol) => {
     const at = rack.findIndex((id) => TILES[id]?.symbol === symbol);
     if (at < 0) return -1;
-    return present(rack.splice(at, 1)[0], 'rack.splice(at, 1)[0]');
+    const tileId = rack.splice(at, 1)[0];
+    return present(tileId, 'removed rack tile');
   });
 }
 
@@ -347,7 +349,10 @@ export function lettersBetween(
   const first = present(parseCell(from, size), 'parseCell(from)');
   const last = present(parseCell(to, size), 'parseCell(to)');
   const step = last - first >= size ? size : 1;
-
+  assert.positiveInteger(
+    step,
+    'word tiles span step must be a positive integer'
+  );
   const count = Math.floor((last - first) / step) + 1;
   let word = '';
   for (let n = 0; n < count; n++) word += board[first + n * step];

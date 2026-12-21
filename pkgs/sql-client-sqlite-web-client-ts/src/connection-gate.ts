@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { WebSqlTransport } from './shared-worker-transport';
@@ -68,6 +69,10 @@ class ConnectionGateImpl {
   private async returnToPage(): Promise<void> {
     await this.ensureConnected();
     if (this.hidden || !this.missedChanges) return;
+    assert.defined(
+      this.args.onReturned,
+      'returning to page requires onReturned callback'
+    );
     this.missedChanges = false;
     this.args.onReturned();
   }
@@ -81,10 +86,18 @@ class ConnectionGateImpl {
         if (this.connecting === attempt) this.connecting = null;
       });
     }
+    assert.ok(
+      !this.disconnected && this.connecting !== null,
+      'ensureConnected requires an active connection attempt'
+    );
     await this.connecting;
   }
 
   private async handOver(): Promise<void> {
+    assert.ok(
+      this.inUse === 0 && this.connecting === null,
+      'handOver requires an idle detached connection gate'
+    );
     const { transport, logger } = this.args;
     try {
       await transport.disconnect();
@@ -95,6 +108,10 @@ class ConnectionGateImpl {
   }
 
   private yieldIfIdle(): void {
+    assert.nonNegativeInteger(
+      this.inUse,
+      'in-use count must be a non-negative integer'
+    );
     if (!this.hidden || this.inUse > 0 || this.args.prepared.size > 0) return;
     if (this.connecting === null || this.disconnected) return;
     this.connecting = null;
@@ -103,6 +120,10 @@ class ConnectionGateImpl {
   }
 
   private yieldSoon(): void {
+    assert.ok(
+      this.hidden && this.inUse === 0,
+      'yieldSoon requires a hidden idle connection gate'
+    );
     const { timers } = this.args;
     timers.clearTimeout(this.idleTimer);
     this.idleTimer = timers.setTimeout(
@@ -112,17 +133,26 @@ class ConnectionGateImpl {
   }
 
   async use<T>(work: () => Promise<T>): Promise<T> {
+    assert.nonNegativeInteger(
+      this.inUse,
+      'in-use count must be a non-negative integer before acquiring'
+    );
     this.inUse += 1;
     try {
       await this.ensureConnected();
       return await work();
     } finally {
       this.inUse -= 1;
+      assert.nonNegativeInteger(
+        this.inUse,
+        'in-use count must not underflow after releasing'
+      );
       if (this.hidden && this.inUse === 0) this.yieldSoon();
     }
   }
 
   setHidden(hidden: boolean): void {
+    assert.boolean(hidden, 'hidden flag must be a boolean');
     const { timers, logger } = this.args;
     this.hidden = hidden;
     timers.clearTimeout(this.idleTimer);
@@ -137,11 +167,19 @@ class ConnectionGateImpl {
   }
 
   async forgetConnection(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.inUse,
+      'in-use count must be a non-negative integer when forgetting connection'
+    );
     await this.args.transport.disconnect();
     this.connecting = null;
   }
 
   async disconnect(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.inUse,
+      'in-use count must be a non-negative integer before disconnect'
+    );
     if (this.disconnected) return;
     this.disconnected = true;
     const { transport, prepared, logger } = this.args;

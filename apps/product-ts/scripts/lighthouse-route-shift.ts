@@ -32,11 +32,43 @@ async function look(tab: Tab, url: string, rate: number): Promise<void> {
   await tab.layout.settle();
 }
 
+const CONSOLE_PROBLEM = /^\[(error|warn|warning)\]\s/;
+
+export function consoleLineFailures(
+  lines: readonly string[]
+): readonly string[] {
+  return lines
+    .filter((line) => CONSOLE_PROBLEM.test(line))
+    .map((line) => `browser console ${line.slice(0, 220)}`);
+}
+
+function exceptionMessage(event: unknown): string {
+  const data: unknown =
+    typeof event === 'object' && event !== null
+      ? Reflect.get(event, 'data')
+      : undefined;
+  const details: unknown =
+    typeof data === 'object' && data !== null
+      ? Reflect.get(data, 'exceptionDetails')
+      : undefined;
+  const text: unknown =
+    typeof details === 'object' && details !== null
+      ? Reflect.get(details, 'text')
+      : undefined;
+  return typeof text === 'string' && text.length > 0
+    ? `uncaught page exception: ${text}`
+    : 'uncaught page exception';
+}
+
 async function visitShifts(
   origin: string,
   visit: Visit
 ): Promise<readonly string[]> {
   const tab = await openBrowserTab({ webOrigin: origin, apiOrigin: origin });
+  const exceptions: string[] = [];
+  tab.view.addEventListener('Runtime.exceptionThrown', (event) => {
+    exceptions.push(exceptionMessage(event));
+  });
   try {
     await tab.view.cdp('Emulation.setDeviceMetricsOverride', {
       ...visit.size,
@@ -46,12 +78,14 @@ async function visitShifts(
     for (const rate of RATES)
       await look(tab, new URL(visit.path, origin).href, rate);
     const { width, height } = visit.size;
-    return tab.layout
-      .problems()
-      .map(
-        (problem) =>
-          `${visit.path} at ${String(width)}x${String(height)}:\n${problem}`
-      );
+    return [
+      ...tab.layout.problems(),
+      ...consoleLineFailures(tab.console),
+      ...exceptions,
+    ].map(
+      (problem) =>
+        `${visit.path} at ${String(width)}x${String(height)}:\n${problem}`
+    );
   } finally {
     await tab.close();
   }

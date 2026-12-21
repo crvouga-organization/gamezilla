@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 import type { RollbackTimeline } from './rollback-timeline';
 
@@ -18,10 +19,18 @@ export class SimulationCorrection {
   constructor(private readonly simulation: RegisteredSimulation) {}
 
   mark(): void {
+    assert.defined(
+      this.simulation,
+      'simulation correction requires a registered simulation'
+    );
     this.corrected = true;
   }
 
   reset(): void {
+    assert.defined(
+      this.simulation,
+      'simulation correction requires a registered simulation'
+    );
     this.shown = null;
     this.settling = null;
     this.corrected = false;
@@ -33,6 +42,8 @@ export class SimulationCorrection {
     now: number,
     redraw: (tick: number) => unknown | null
   ): unknown {
+    assert.number(tick, 'correction tick must be finite');
+    assert.number(now, 'correction timestamp must be finite');
     const shown = this.shown;
     if (this.corrected && shown !== null) {
       const corrected = redraw(shown.tick);
@@ -46,6 +57,7 @@ export class SimulationCorrection {
   }
 
   private settled(state: unknown, now: number): unknown {
+    assert.number(now, 'correction settle timestamp must be finite');
     const settling = this.settling;
     if (settling === null) return state;
     const weight = 1 - (now - settling.at) / SETTLE_MS;

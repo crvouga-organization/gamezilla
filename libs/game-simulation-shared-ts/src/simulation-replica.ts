@@ -1,15 +1,11 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { simulationInputPolicy } from '@pkgs/turn-game-shared-ts/game-simulation';
 import type { RollbackTimeline } from './rollback-timeline';
 import { SimulationAuthorityClock } from './simulation-authority-clock';
-import { SimulationCommandOutbox } from './simulation-command-outbox';
+import type { SimulationCommandOutbox } from './simulation-command-outbox';
 import { redrawnAt, SimulationCorrection } from './simulation-correction';
-import {
-  networkInputLead,
-  onDeviceInputLead,
-  type SimulationInputLead,
-} from './simulation-input-lead';
+import type { SimulationInputLead } from './simulation-input-lead';
 import {
   heldInputCadence,
   SimulationInputTiming,
@@ -31,6 +27,10 @@ import {
 import {
   acceptedSnapshot,
   arrivalIntervalMs,
+  replicaAuthorityTick,
+  replicaCommandOutbox,
+  replicaInputLead,
+  replicaPresentationDelayMs,
   startsNewPlayback,
 } from './simulation-replica-snapshots';
 import { SimulationSpectatorPlayback } from './simulation-spectator-playback';
@@ -68,6 +68,7 @@ export class SimulationReplica {
 
   constructor(private readonly options: ReplicaOptions) {
     const timing = options.simulation.timing;
+    assert.positive(timing.tickRate, 'replica tickRate must be positive');
     this.spectator = new SimulationSpectatorPlayback(options.simulation);
     this.correction = new SimulationCorrection(options.simulation);
     this.pace = new SimulationPlayhead(timing.tickRate);
@@ -75,20 +76,12 @@ export class SimulationReplica {
     this.inputTiming = new SimulationInputTiming(
       Math.min(64, timing.maxQueuedInputs)
     );
-    this.lead =
-      options.onDevice === true
-        ? onDeviceInputLead()
-        : networkInputLead(timing);
-    const policy = simulationInputPolicy(options.simulation);
-    this.commands =
-      policy.mode === 'commands'
-        ? new SimulationCommandOutbox(
-            Math.min(64, 2 * policy.maxPendingPerPlayer)
-          )
-        : null;
+    this.lead = replicaInputLead(options);
+    this.commands = replicaCommandOutbox(options);
   }
 
   receive(message: Message, expectedEpoch: string): boolean {
+    assert.string(expectedEpoch, 'expected epoch must be a string');
     if (SimulationInputRelayed.is(message))
       return this.relayed(message.payload, expectedEpoch);
     const snapshot = acceptedSnapshot(message, expectedEpoch, this.latest);
@@ -156,6 +149,7 @@ export class SimulationReplica {
     previous: SimulationSnapshotPayload | null,
     snapshot: SimulationSnapshotPayload
   ): void {
+    assert.nonNegativeInteger(snapshot.tick, 'playback tick invalid');
     this.inputTiming.clear();
     this.stamped.clear();
     this.timeline = null;
@@ -178,6 +172,7 @@ export class SimulationReplica {
     snapshot: SimulationSnapshotPayload,
     state: unknown
   ): readonly number[] {
+    assert.nonNegativeInteger(snapshot.tick, 'reconcile tick invalid');
     const base = {
       tick: snapshot.tick,
       state,
@@ -341,9 +336,11 @@ export class SimulationReplica {
   ): number {
     if (this.playback.started())
       return Math.max(snapshot.tick, this.playback.tick(now));
-    const age = Math.max(0, now - this.receivedAt);
-    return (
-      snapshot.tick + (age * this.options.simulation.timing.tickRate) / 1000
+    return replicaAuthorityTick(
+      snapshot.tick,
+      this.receivedAt,
+      now,
+      this.options.simulation.timing.tickRate
     );
   }
 
@@ -378,6 +375,7 @@ export class SimulationReplica {
   }
 
   private watched(epoch: string, now: number): { state: unknown } | null {
+    assert.number(now, 'spectator sample timestamp must be finite');
     if (!this.options.watching()) return null;
     const watched = this.spectator.sample(now);
     if (watched !== null) this.rendered = { epoch, tick: watched.tick };
@@ -389,6 +387,7 @@ export class SimulationReplica {
     timeline: RollbackTimeline<unknown, unknown>,
     now: number
   ): unknown | null {
+    assert.number(now, 'predicted sample timestamp must be finite');
     const { simulation } = this.options;
     const target = this.presentTarget(snapshot, now);
     const at = Math.max(
@@ -419,6 +418,7 @@ export class SimulationReplica {
   }
 
   private measureIfDue(now: number): void {
+    assert.number(now, 'measurement timestamp must be finite');
     if (now - this.measuredAt < 1000) return;
     this.measuredAt = now;
     this.measure(false);
@@ -457,12 +457,14 @@ export class SimulationReplica {
   }
 
   reset(): void {
+    assert.defined(this.options.clock, 'replica clock must remain defined');
     this.forget();
     this.held.clear();
     this.heldOn = null;
   }
 
   resynchronize(): void {
+    assert.nonNegativeInteger(this.resynchronized, 'resync count invalid');
     this.resynchronized++;
     if (this.latest !== null)
       this.heldOn = { epoch: this.latest.epoch, paused: this.latest.paused };
@@ -470,6 +472,7 @@ export class SimulationReplica {
   }
 
   private forget(): void {
+    assert.defined(this.playback, 'replica playback clock must remain defined');
     this.latest = null;
     this.latestState = null;
     this.timeline = null;
@@ -489,6 +492,7 @@ export class SimulationReplica {
   }
 
   private drainInputRender(): readonly number[] {
+    assert.array(this.inputRenderMs, 'input render samples must be an array');
     if (this.inputRenderMs.length === 0) return [];
     const drained = this.inputRenderMs;
     this.inputRenderMs = [];
@@ -498,10 +502,10 @@ export class SimulationReplica {
   private presentationDelayMs(now: number): number | null {
     const snapshot = this.latest;
     if (snapshot === null || this.rendered === null) return null;
-    const ticks = this.authorityTick(snapshot, now) - this.rendered.tick;
-    return Math.max(
-      0,
-      (ticks * 1000) / this.options.simulation.timing.tickRate
+    return replicaPresentationDelayMs(
+      this.authorityTick(snapshot, now),
+      this.rendered.tick,
+      this.options.simulation.timing.tickRate
     );
   }
 
