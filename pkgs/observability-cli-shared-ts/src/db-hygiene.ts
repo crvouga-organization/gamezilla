@@ -101,7 +101,8 @@ const DEFAULT_DB_HYGIENE_THRESHOLDS: DbHygieneThresholds = {
 
 const CATALOG_QUERY_RE =
   /\b(?:pg_catalog|pg_indexes|pg_class|pg_index|pg_attribute|pg_namespace|pg_constraint|information_schema)\b/i;
-const HYGIENE_SELF_RE = /\b(?:pg_stat_user_indexes|pg_stat_user_tables)\b/i;
+const HYGIENE_SELF_RE =
+  /\b(?:pg_stat_user_indexes|pg_stat_user_tables)\b|\bWITH\s+index_cols\s+AS\b[\s\S]*\bindnkeyatts\b/i;
 const DDL_OR_CONTROL_RE =
   /^\s*(?:CREATE|ALTER|DROP|VACUUM|ANALYZE|REINDEX|CLUSTER|TRUNCATE|COPY|BEGIN|COMMIT|ROLLBACK|SET|SHOW|RESET|DISCARD|DEALLOCATE|CHECKPOINT|GRANT|REVOKE)\b/i;
 const LOCK_QUERY_RE = /\bpg_advisory_(?:xact_)?lock\b/i;
