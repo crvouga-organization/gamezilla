@@ -99,6 +99,7 @@ export async function readSpacePermissionState(
 ): Promise<{
   readonly permissions: MutationPermissionSnapshot;
   readonly presence: SpacePresenceRole | null;
+  readonly hostMemberId: string;
 }> {
   const actor = spaceActorOf(env);
   const [rows, permissions] = await Promise.all([
@@ -116,6 +117,8 @@ export async function readSpacePermissionState(
   return {
     permissions,
     presence: presenceOfSpaceRow(space, actor),
+    hostMemberId:
+      space.host_member_id ?? space.host_account_id ?? space.host_id,
   };
 }
 

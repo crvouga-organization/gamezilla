@@ -165,12 +165,17 @@ async function claimPublicationEdition(
   draft: ContentDraft,
   edition: number
 ): Promise<boolean> {
-  const changed = await ctx.tx.run(sql`
+  const update = ctx.tx.run(sql`
     UPDATE puzzle_content_documents
     SET published_revision_id = ${draft.id}, publication_count = ${edition}, status = ${'published'}
     WHERE id = ${doc.id} AND working_draft_id = ${draft.id}
       AND publication_count = ${doc.publication_count} AND deleted_at IS NULL
   `);
+  if (ctx.env.serverNow === undefined && ctx.env.coalescedLocalWrite === true) {
+    await update;
+    return true;
+  }
+  const changed = await update;
   if (changed.changes > 0) return true;
   const latest = await readContentDocument(ctx.tx, doc.id);
   if (

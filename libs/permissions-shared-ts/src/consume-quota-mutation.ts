@@ -189,7 +189,10 @@ function readConsumeQuotaAhead(
 ): void {
   if (auth === undefined) return;
   void readKeyRows(tx, auth.actorId, args.idempotencyKey);
-  void readQuotaLedgerRows(tx, auth.actorId, args.quota);
+  void readQuotaLedgerRows(tx, {
+    ownerId: auth.actorId,
+    quota: args.quota,
+  });
 }
 
 export const consumeQuotaMutation = defineMutation({

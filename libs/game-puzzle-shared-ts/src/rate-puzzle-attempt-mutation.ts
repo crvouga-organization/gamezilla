@@ -346,14 +346,19 @@ function assertOutcomeAvailable(
   return false;
 }
 
+function isCoalesced(env: MutationEnv): boolean {
+  return env.serverNow === undefined && env.coalescedLocalWrite === true;
+}
+
 async function insertOutcomeInteraction(
-  tx: MutationDb,
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
   args: RatePuzzleAttemptArgs,
   puzzleRating: number,
   at: string
 ): Promise<boolean> {
+  const { tx, env } = ctx;
   const id = `${args.ownerId}|${args.attemptKey}`;
-  const inserted = await tx.run(sql`
+  const pending = tx.run(sql`
     INSERT INTO chess_puzzle_interactions (
       id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, "at", activity_order
     ) VALUES (
@@ -362,7 +367,11 @@ async function insertOutcomeInteraction(
       (SELECT COALESCE(MAX(activity_order), 0) + 1 FROM chess_puzzle_interactions WHERE owner_id = ${args.ownerId})
     ) ON CONFLICT (id) DO NOTHING
   `);
-  if (inserted.changes === 1) return true;
+  if (isCoalesced(env)) {
+    await pending;
+    return true;
+  }
+  if ((await pending).changes === 1) return true;
 
   const [first] = await tx.query(sql<{ puzzle_id: string; kind: string }>`
     SELECT puzzle_id, kind FROM chess_puzzle_interactions WHERE id = ${id}
@@ -376,12 +385,12 @@ async function insertOutcomeInteraction(
 }
 
 async function insertRatingEvent(
-  tx: MutationDb,
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
   args: RatePuzzleAttemptArgs,
   puzzleRating: number,
   change: { before: PuzzleRatingState; after: PuzzleRatingState; at: string }
 ): Promise<boolean> {
-  const inserted = await tx.run(sql`
+  const pending = ctx.tx.run(sql`
     INSERT INTO chess_puzzle_rating_events (
       id, owner_id, puzzle_id, puzzle_rating, outcome, score_permille,
       rating_before, rating_after, rating_deviation_before,
@@ -397,11 +406,15 @@ async function insertRatingEvent(
     )
     ON CONFLICT (id) DO NOTHING
   `);
-  return inserted.changes === 1;
+  if (isCoalesced(ctx.env)) {
+    await pending;
+    return true;
+  }
+  return (await pending).changes === 1;
 }
 
 async function writeProfile(
-  tx: MutationDb,
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
   profile: ProfileKey,
   next: {
     state: PuzzleRatingState;
@@ -410,8 +423,10 @@ async function writeProfile(
     exists: boolean;
   }
 ): Promise<void> {
+  const { tx, env } = ctx;
+  const coalesced = isCoalesced(env);
   if (next.exists) {
-    const written = await tx.query(sql<{ readonly id: string }>`
+    const update = sql`
       UPDATE chess_puzzle_profiles
       SET rating = ${next.state.rating},
           rating_deviation = ${next.state.ratingDeviation},
@@ -422,14 +437,20 @@ async function writeProfile(
         AND rating = ${next.before.rating}
         AND rating_deviation = ${next.before.ratingDeviation}
         AND volatility_micros = ${next.before.volatilityMicros}
+    `;
+    if (coalesced) {
+      await tx.run(update);
+      return;
+    }
+    const written = await tx.query(sql<{ readonly id: string }>`
+      ${update}
       RETURNING *
     `);
-    if (written.length !== 1) {
+    if (written.length !== 1)
       throw new Error('Puzzle rating changed while this result was recorded.');
-    }
     return;
   }
-  const inserted = await tx.run(sql`
+  const pending = tx.run(sql`
     INSERT INTO chess_puzzle_profiles (
       id, owner_id, rating, rating_deviation, volatility_micros,
       last_interaction_at
@@ -441,6 +462,11 @@ async function writeProfile(
     )
     ON CONFLICT (id) DO NOTHING
   `);
+  if (coalesced) {
+    await pending;
+    return;
+  }
+  const inserted = await pending;
   if (inserted.changes !== 1)
     throw new Error('Puzzle rating changed while this result was recorded.');
 }
@@ -455,7 +481,7 @@ function isPuzzleAttemptScoreValid(
 }
 
 async function applyNewRating(
-  tx: MutationDb,
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
   args: RatePuzzleAttemptArgs,
   context: {
     readonly catalogue: CatalogueLine;
@@ -477,19 +503,21 @@ async function applyNewRating(
     puzzleRatingDeviation: catalogue.ratingDeviation,
     scorePermille: args.scorePermille,
   });
-  const inserted = await insertRatingEvent(tx, args, catalogue.rating, {
+  const inserted = await insertRatingEvent(ctx, args, catalogue.rating, {
     before: profile.state,
     after,
     at,
   });
   if (!inserted) return false;
-  const written = writeProfile(tx, key, {
+  const written = writeProfile(ctx, key, {
     state: after,
     before: profile.state,
     at,
     exists: profile.exists,
   });
-  await (profile.exists ? written : finishWriteWave(tx, written));
+  await (profile.exists && !isCoalesced(ctx.env)
+    ? written
+    : finishWriteWave(ctx.tx, written));
   return true;
 }
 
@@ -570,14 +598,18 @@ export const ratePuzzleAttemptMutation = defineMutation({
       if (!shouldInsertOutcome) return;
       await finishWriteWave(
         tx,
-        insertOutcomeInteraction(tx, args, catalogue.rating, at)
+        insertOutcomeInteraction({ tx, env }, args, catalogue.rating, at)
       );
       return;
     }
     const created = shouldInsertOutcome
-      ? await insertOutcomeInteraction(tx, args, catalogue.rating, at)
+      ? await insertOutcomeInteraction({ tx, env }, args, catalogue.rating, at)
       : false;
-    const won = await applyNewRating(tx, args, { catalogue, profile, at });
+    const won = await applyNewRating({ tx, env }, args, {
+      catalogue,
+      profile,
+      at,
+    });
     if (created && !won) await orderAfterWinner(tx, args);
   },
 });
