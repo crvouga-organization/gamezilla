@@ -239,7 +239,11 @@ const commit = {
   commit: { message: 'change' },
 };
 
-function runScope(changes: Record<string, unknown>, policyId = '3') {
+function runScope(
+  changes: Record<string, unknown>,
+  policyId = '3',
+  reviewerId = '2'
+) {
   if (typeof scope !== 'string') throw new Error('Missing scope check');
   const data = {
     pr,
@@ -254,7 +258,7 @@ function runScope(changes: Record<string, unknown>, policyId = '3') {
     const data = JSON.parse(process.env.INPUT);
     const context = {repo:{}, eventName:data.pages ? 'merge_group' : 'pull_request_target',
       payload:{pull_request:data.pr,merge_group:{head_sha:data.pr.head.sha,base_sha:'base'}}};
-    const core = {info:()=>{},setFailed:msg=>{throw Error(msg)}};
+    const core = {info:()=>{},warning:()=>{},setFailed:msg=>{throw Error(msg)}};
     let reads = 0;
     const github = {
       rest:{
@@ -270,7 +274,7 @@ function runScope(changes: Record<string, unknown>, policyId = '3') {
     encoding: 'utf8',
     env: {
       INPUT: JSON.stringify(data),
-      REVIEWER: '2',
+      REVIEWER: reviewerId,
       POLICY_REVIEWER: policyId,
     },
   });
@@ -325,6 +329,19 @@ test('metadata gate rejects stale, dismissed, self and missing reviews and incom
     { commits: [{ ...commit, commit: { message: '[skip ci]' } }] },
   ])
     expect(runScope(change)).toBe(1);
+});
+
+test('without configured reviewers no approval is needed and other checks still apply', () => {
+  const alone = (change: object) =>
+    runScope({ reviews: [], ...change }, '', '');
+  expect(alone({})).toBe(0);
+  expect([runScope({}, '3', ''), runScope({}, '', '2')]).toEqual([1, 1]);
+  for (const change of [
+    { files: [{ filename: 'turbo.json', status: 'removed' }] },
+    { commits: [{ ...commit, commit: { message: '[skip ci]' } }] },
+    { pr: { ...pr, changed_files: 2 } },
+  ])
+    expect(alone(change)).toBe(1);
 });
 
 test('policy, unknown paths and competitive logic require a distinct policy reviewer', () => {
