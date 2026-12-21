@@ -29,7 +29,7 @@
     "runtimeScenarios": "cd libs/runtime-harness-ts && bun run test:spec"
   },
   "externalDependencies": {
-    "FACTORY_REVIEWER_ID": "Optional while one person maintains the repository: with neither reviewer ID set, pull requests need no approval. Setting both restores the requirement. Separate qualified GitHub reviewer account. Supersedes the zero-approval workaround recorded in repository-ruleset-solo-approval. The last pusher and change contributors cannot supply the independent review.",
+    "FACTORY_REVIEWER_ID": "Required before rollout alongside FACTORY_POLICY_REVIEWER_ID. Use a separate qualified GitHub reviewer account. Supersedes the zero-approval workaround recorded in repository-ruleset-solo-approval. The last pusher and change contributors cannot supply the independent review.",
     "FACTORY_POLICY_REVIEWER_ID": "Separate policy reviewer user ID",
     "FACTORY_ATTESTOR_APP_ID": "Independent GitHub App. For factory/merge, verify the constituent reviews, heads, bases, queue membership, full UI audit and independently executed checks. For factory/production, verify the exact main SHA and production prerequisites before build. For factory/artifact, verify the signed upload record and SBOM, recovery plan and matching build, then set external_id to sha256:<lowercase record digest>. For late verdicts rerun failed jobs on the same revision while the original evidence is valid.",
     "TF_VAR_factory_attestor_app_id": "Same numeric ID for bootstrap plan, apply and drift",

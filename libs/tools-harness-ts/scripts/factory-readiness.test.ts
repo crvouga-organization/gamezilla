@@ -442,7 +442,7 @@ test('policy installation rejects missing identities and an invalid release reco
     'infra-repository-policy',
     'FACTORY_POLICY_REVIEWER_ID'
   );
-  expect(shell(reviewer, { REVIEWER: '', POLICY_REVIEWER: '' })).toBe(0);
+  expect(shell(reviewer, { REVIEWER: '', POLICY_REVIEWER: '' })).toBe(1);
   expect(shell(reviewer, { REVIEWER: '', POLICY_REVIEWER: '2' })).toBe(1);
   for (const id of ['', '1', '2', 'other'])
     expect(shell(reviewer, { REVIEWER: '1', POLICY_REVIEWER: id })).toBe(

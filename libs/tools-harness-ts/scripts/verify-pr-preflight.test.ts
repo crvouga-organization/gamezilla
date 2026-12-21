@@ -331,17 +331,15 @@ test('metadata gate rejects stale, dismissed, self and missing reviews and incom
     expect(runScope(change)).toBe(1);
 });
 
-test('without configured reviewers no approval is needed and other checks still apply', () => {
-  const alone = (change: object) =>
-    runScope({ reviews: [], ...change }, '', '');
-  expect(alone({})).toBe(0);
+test('missing reviewer identities cannot disable independent approval', () => {
+  expect(runScope({ reviews: [] }, '', '')).toBe(1);
   expect([runScope({}, '3', ''), runScope({}, '', '2')]).toEqual([1, 1]);
   for (const change of [
     { files: [{ filename: 'turbo.json', status: 'removed' }] },
     { commits: [{ ...commit, commit: { message: '[skip ci]' } }] },
     { pr: { ...pr, changed_files: 2 } },
   ])
-    expect(alone(change)).toBe(1);
+    expect(runScope(change)).toBe(1);
 });
 
 test('policy, unknown paths and competitive logic require a distinct policy reviewer', () => {

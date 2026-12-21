@@ -133,7 +133,7 @@ test_independent_current_approval_required if {
 	}
 }
 
-test_solo_maintainer_policy_allowed if {
+test_solo_maintainer_policy_denied if {
 	base := strict_ruleset.rules[0]
 	pr := object.union(base.pull_request[0], {"required_approving_review_count": 0, "require_last_push_approval": false})
 	checks := object.union(base.required_status_checks[0], {"required_check": [
@@ -141,7 +141,7 @@ test_solo_maintainer_policy_allowed if {
 		{"context": "factory-scope", "integration_id": 15368},
 	]})
 	solo := object.union(strict_ruleset, {"rules": [object.union(base, {"pull_request": [pr], "required_status_checks": [checks]})]})
-	valid_main(solo) with input as {"variables": {
+	not valid_main(solo) with input as {"variables": {
 		"require_independent_reviews": {"value": false},
 		"factory_attestor_app_id": {"value": null},
 		"github": {"value": {"owner_is_organization": false}},

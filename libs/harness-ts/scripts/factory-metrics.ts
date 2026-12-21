@@ -118,6 +118,8 @@ function coverageRows(
 
 function historyRows(result: ReturnType<typeof collectFactoryMetrics>) {
   return [
+    `| Verified agent tasks | ${observed(result.agentTasks?.verified)} |`,
+    `| Metered tokens per verified task, including failed attempts | ${result.agentTasks?.tokensPerVerifiedTask ?? 'Unavailable'} |`,
     `| Integration eligibility p95 (ms) | ${result.merges?.timeToEligibilityMs.p95 ?? 'Unavailable'} |`,
     `| Successful automated merges among resolved attempts | ${observed(result.merges?.automatedMergeSuccess)} |`,
     `| Pending automated merges | ${result.merges?.pending ?? 'Unavailable'} |`,

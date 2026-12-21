@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -37,7 +38,7 @@ function managerConfig(value: unknown): {
   return { intervalMs, managerPrompt: lines.join('\n') };
 }
 
-test('checked-in factory manager config prefers Grok, then the personal Claude account', () => {
+test('checked-in factory manager config keeps the subscription allowlist and routes by capability and availability', () => {
   const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
   expect(config).not.toBeNull();
   if (config === null) return;
@@ -50,7 +51,9 @@ test('checked-in factory manager config prefers Grok, then the personal Claude a
     '2. instanceId `claude_bjvouga`, model `claude-sonnet-5-5`'
   );
   expect(grok).toBeGreaterThanOrEqual(0);
-  expect(personal).toBeGreaterThan(grok);
+  expect(personal).toBeGreaterThanOrEqual(0);
+  expect(managerPrompt).toContain('For visual work require image support');
+  expect(managerPrompt).toContain('prefer fewer failed starts');
   expect(managerPrompt).toContain(
     'Do not pass `claudeAgent`, `codex`, or any model that is not one of the three candidates.'
   );
@@ -195,12 +198,12 @@ test('PRs that are only behind main update one at a time (regression: factory-me
     'If NO open PR currently has `Verify PR` in progress'
   );
   expect(managerPrompt).not.toContain('if BEHIND or DIRTY');
-  expect(
-    managerPrompt.split('if only BEHIND, do not merge main by hand').length
-  ).toBe(3);
+  expect(managerPrompt).toContain('expected_head_sha=<head>');
   expect(managerPrompt).toContain(
-    'still blocked is not the next PR, so it cannot hold up the others'
+    'If only BEHIND, leave updates to the manager'
   );
+  expect(managerPrompt).not.toContain('gh pr update-branch');
+  expect(managerPrompt.split('/update-branch').length).toBe(2);
 });
 
 test('a worker that gives up counts against the retry budget (regression: factory-gave-up-relaunch-loop)', () => {
@@ -223,7 +226,7 @@ test('a provider block ends on recovery or at the stated quota reset (regression
   expect(managerPrompt).toContain('(a) Recovery:');
   expect(managerPrompt).toContain('(b) Quota reset:');
   expect(managerPrompt).toContain(
-    'A stated reset never makes a block longer than 90 minutes.'
+    'Never probe before a stated reset, even beyond 90 minutes.'
   );
 });
 
@@ -243,7 +246,24 @@ test('a ready PR is merged directly when auto-merge does not fire (regression: f
   const { managerPrompt } = config;
   expect(managerPrompt).toContain('Merge what is ready first');
   expect(managerPrompt).toContain('headRefOid');
-  expect(managerPrompt.split('--squash --match-head-commit').length).toBe(4);
-  expect(managerPrompt.split('never `--admin`').length).toBe(3);
+  expect(managerPrompt.split('--squash --match-head-commit').length).toBe(2);
+  expect(managerPrompt).toContain('enablePullRequestAutoMerge');
+  expect(managerPrompt).toContain('expectedHeadOid');
+  expect(managerPrompt).not.toContain('--auto --squash');
+  expect(managerPrompt).not.toContain('full-access');
+  expect(managerPrompt).toContain('never `--admin`');
+  expect(managerPrompt).toContain(
+    'Never directly merge, approve or alter protections'
+  );
   expect(managerPrompt).toContain('never use `--admin`');
+});
+
+test('manager checks the exact planner before running it outside the checkout', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  const digest = createHash('sha256')
+    .update(readFileSync(join(import.meta.dirname, 'factory-plan.ts')))
+    .digest('hex');
+  expect(config?.managerPrompt).toContain(
+    `echo "${digest}  $d/plan.ts" | shasum -a 256 -c - >&2; bun "$d/plan.ts" "$REPO"`
+  );
 });

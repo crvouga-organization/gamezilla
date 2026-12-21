@@ -263,8 +263,7 @@ export function deploymentMetrics(value: unknown) {
   };
 }
 
-export function agentMetrics(value: unknown) {
-  const tasks = uniqueRecords(value);
+function taskRates(tasks: readonly Observation[]) {
   const verified = tasks.filter((task) => flag(task['verified']));
   const completed = tasks.filter((task) => flag(task['completed']));
   if (verified.some((task) => !task['completed']))
@@ -280,19 +279,44 @@ export function agentMetrics(value: unknown) {
     metered.reduce((n, task) => n + count(task['outputTokens']), 0)
   );
   const tokens = count(inputs + outputs);
+  const verifiedMetered = metered.filter((task) => task['verified']).length;
   return {
+    tokensPerVerifiedTask:
+      verifiedMetered && tokens ? tokens / verifiedMetered : null,
     completion: fraction(completed.length, tasks.length),
     verified: fraction(verified.length, tasks.length),
     meteredTasks: metered.length,
     inputTokens: metered.length ? inputs : null,
     outputTokens: metered.length ? outputs : null,
-    verifiedTasksPerToken: tokens
-      ? metered.filter((task) => task['verified']).length / tokens
-      : null,
+    verifiedTasksPerToken: tokens ? verifiedMetered / tokens : null,
   };
 }
 
 type Observation = ReturnType<typeof record>;
+
+export function agentMetrics(value: unknown) {
+  const tasks = uniqueRecords(value);
+  const groups = new Map<string, Observation[]>();
+  for (const task of tasks) {
+    if (task['model'] === undefined && task['stage'] === undefined) continue;
+    const model = text(task['model']);
+    const stage = text(task['stage']);
+    if (
+      !/^[a-zA-Z0-9._-]{1,100}$/.test(model) ||
+      !['implementation', 'review', 'diagnosis'].includes(stage)
+    )
+      throw new Error('Invalid model or execution stage');
+    const key = stage + '/' + model;
+    const group = groups.get(key) ?? [];
+    group.push(task);
+    groups.set(key, group);
+  }
+  const byStageAndModel = Object.fromEntries(
+    Array.from(groups, ([key, group]) => [key, taskRates(group)])
+  );
+  return { ...taskRates(tasks), byStageAndModel };
+}
+
 function observationWindow(source: Observation) {
   const from = count(source['fromMs']);
   const to = count(source['toMs']);

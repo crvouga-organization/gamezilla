@@ -71,7 +71,6 @@ jobs:
       SECRETS_ENV: prd
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TF_VAR_factory_attestor_app_id: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
-      TF_VAR_require_independent_reviews: ${{ (vars.FACTORY_REVIEWER_ID != '' || vars.FACTORY_POLICY_REVIEWER_ID != '') && 'true' || 'false' }}
       GITHUB_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
       GRAFANA_CLOUD_API_TOKEN: ${{ secrets.GRAFANA_CLOUD_API_TOKEN }}
       TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
@@ -137,10 +136,6 @@ jobs:
           REVIEWER: ${{ vars.FACTORY_REVIEWER_ID }}
           POLICY_REVIEWER: ${{ vars.FACTORY_POLICY_REVIEWER_ID }}
         run: |
-          if [[ -z "$REVIEWER" && -z "$POLICY_REVIEWER" ]]; then
-            echo "::warning::No independent reviewers are configured; applying solo-maintainer repository policy."
-            exit 0
-          fi
           [[ "$REVIEWER" =~ ^[1-9][0-9]*$ && "$POLICY_REVIEWER" =~ ^[1-9][0-9]*$ && "$REVIEWER" != "$POLICY_REVIEWER" ]] || {
             echo "::error::Set distinct FACTORY_REVIEWER_ID and FACTORY_POLICY_REVIEWER_ID before applying repository policy."
             exit 1
