@@ -65,7 +65,7 @@ export function Bar(props: BarProps): JSX.Element {
 }
 
 type ScreenNavigation = {
-  readonly titleId: string | undefined;
+  readonly titleId: Accessor<string | undefined>;
   readonly breadcrumbs: Accessor<readonly ScreenBaseBreadcrumb[]>;
   readonly actions: Accessor<JSX.Element | null>;
 };
@@ -193,7 +193,7 @@ export function useAppFrameDockedPill(): Accessor<boolean> {
 
 export function usePublishScreenNavigation(
   breadcrumbs: Accessor<readonly ScreenBaseBreadcrumb[]>,
-  titleId: string | undefined,
+  titleId: Accessor<string | undefined>,
   actions: Accessor<JSX.Element | null> = () => null
 ): Accessor<boolean> {
   const ctx = useContext(AppFrameChromeContext);
@@ -222,7 +222,7 @@ export function useAppFrameScreenActions(): Accessor<JSX.Element | null> {
 
 export function useAppFrameScreenTitleId(): Accessor<string | undefined> {
   const ctx = useContext(AppFrameChromeContext);
-  return () => ctx?.screen()?.titleId;
+  return () => ctx?.screen()?.titleId();
 }
 
 export function useAppFrameLiveSpace(): Accessor<JSX.Element | null> {

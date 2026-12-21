@@ -8,6 +8,10 @@ import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import {
+  RenameSpaceModal,
+  SpaceActivitySheet,
+} from './deferred-space-overlays';
+import {
   SPACE_SETTINGS_HOME,
   type SpaceManagementPage,
   useSpaceManagement,
@@ -20,18 +24,6 @@ import { useSpaceRoomDispatch } from './use-space-room-selector';
 const RemoveSpacePersonModal = deferredComponent(
   () => import('./remove-space-person-modal'),
   'RemoveSpacePersonModal',
-  { fallback: () => null }
-);
-
-const RenameSpaceModal = deferredComponent(
-  () => import('./rename-space-modal'),
-  'RenameSpaceModal',
-  { fallback: () => null }
-);
-
-const SpaceActivitySheet = deferredComponent(
-  () => import('./space-activity-sheet'),
-  'SpaceActivitySheet',
   { fallback: () => null }
 );
 

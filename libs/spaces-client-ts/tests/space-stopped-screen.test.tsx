@@ -107,7 +107,7 @@ function mount(items: readonly SpaceFeedItem[], lastGame: string | null) {
   ));
 }
 
-test('the stopped screen shows the game it was on and its activity, newest first', () => {
+test('the stopped screen shows the game it was on and its activity, newest first', async () => {
   mount(createSpaceFeed()(LOG), 'A Game');
   expect(
     screen.getByRole('heading', { level: 1, name: 'This space has stopped' })
@@ -120,7 +120,9 @@ test('the stopped screen shows the game it was on and its activity, newest first
   expect(activity.closest('[data-space-row="tools"]')).not.toBeNull();
   fireEvent.click(activity);
   flush();
-  expect(screen.getByRole('dialog', { name: 'Space activity' })).toBeDefined();
+  expect(
+    await screen.findByRole('dialog', { name: 'Space activity' })
+  ).toBeDefined();
   const rows = [
     ...screen
       .getByTestId(Handles.spaceActivityList)
@@ -135,11 +137,13 @@ test('the stopped screen shows the game it was on and its activity, newest first
   expect(screen.getByTestId(Handles.spaceStoppedBack)).toBeDefined();
 });
 
-test('activity kept on this device is offered by name beside the way back', () => {
+test('activity kept on this device is offered by name beside the way back', async () => {
   mount(createSpaceFeed()(LOG), null);
   fireEvent.click(screen.getByRole('button', { name: 'See activity' }));
   flush();
-  expect(screen.getByRole('dialog', { name: 'Space activity' })).toBeDefined();
+  expect(
+    await screen.findByRole('dialog', { name: 'Space activity' })
+  ).toBeDefined();
   expect(
     screen
       .getByTestId(Handles.spaceActivityList)

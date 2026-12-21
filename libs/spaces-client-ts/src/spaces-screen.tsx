@@ -7,6 +7,7 @@ import type { Creation } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
+import { RenameSpaceModal } from './deferred-space-overlays';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
 import { LobbyAccountAction } from './lobby-account-action';
 import { preloadSpaceRoomComposer } from './space-room-composer';
@@ -29,12 +30,6 @@ const StoppedSpacesSection = deferredComponent(
   () => import('./stopped-spaces-section'),
   'StoppedSpacesSection',
   { fallback: () => <Loading scope="page" /> }
-);
-
-const RenameSpaceModal = deferredComponent(
-  () => import('./rename-space-modal'),
-  'RenameSpaceModal',
-  { fallback: () => null }
 );
 
 const LobbyRefusedChangeNotice = deferredComponent(

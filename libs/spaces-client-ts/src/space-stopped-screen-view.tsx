@@ -8,10 +8,8 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Recovery } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
-import {
-  SpaceActivitySheet,
-  type SpaceActivitySheetProps,
-} from './space-activity-sheet';
+import { SpaceActivitySheet } from './deferred-space-overlays';
+import type { SpaceActivitySheetProps } from './space-activity-sheet';
 
 export type SpaceStoppedScreenViewProps = Pick<
   SpaceActivitySheetProps,
