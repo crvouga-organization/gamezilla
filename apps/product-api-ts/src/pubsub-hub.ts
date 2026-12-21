@@ -4,7 +4,7 @@ import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
 import type { createRoomAuthorityStore } from '@libs/room-app-server-ts/room-authority-hub';
 import { isRoomAuthorityPath } from '@libs/room-app-server-ts/room-authority-paths';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import { crash } from '@pkgs/assert-root-shared-ts/crash';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
@@ -38,12 +38,15 @@ export class PubSubHub {
   private roomAuthorityPromise: Promise<RoomAuthorityStore> | undefined;
 
   constructor(ctx: HubDurableObjectState, env: ApiWorkerEnv = {}) {
-    this.ctx = present(ctx, 'pubsub hub durable object state');
-    this.env = present(env, 'pubsub hub env');
+    crash(ctx !== null && ctx !== undefined, 'pubsub hub durable object state');
+    crash(env !== null && env !== undefined, 'pubsub hub env');
+    this.ctx = ctx;
+    this.env = env;
   }
 
   private getHubHost(): Promise<HubHost> {
-    const ctx = present(this.ctx, 'pubsub hub context');
+    crash(this.ctx !== null && this.ctx !== undefined, 'pubsub hub context');
+    const ctx = this.ctx;
     this.hubHostPromise ??= import(
       '@pkgs/pubsub-websocket-server-ts/durable-object-hub'
     )
@@ -62,10 +65,11 @@ export class PubSubHub {
   }
 
   private getRoomAuthority(): Promise<RoomAuthorityStore> {
-    const storage = present(
-      this.ctx.storage,
+    crash(
+      this.ctx.storage !== null && this.ctx.storage !== undefined,
       'pubsub hub storage for room authority'
     );
+    const storage = this.ctx.storage;
     this.roomAuthorityPromise ??= import(
       '@libs/room-app-server-ts/room-authority-hub'
     )
@@ -78,10 +82,11 @@ export class PubSubHub {
   }
 
   private getAggregator(): Promise<MetricsAggregator> {
-    const storage = present(
-      this.ctx.storage,
+    crash(
+      this.ctx.storage !== null && this.ctx.storage !== undefined,
       'pubsub hub storage for metrics aggregator'
     );
+    const storage = this.ctx.storage;
     this.metricsAggregatorPromise ??= import(
       '@pkgs/observability-root-server-ts/metrics-aggregate-handler'
     )
