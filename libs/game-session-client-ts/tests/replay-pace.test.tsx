@@ -83,7 +83,7 @@ test('replay remembers explicit speeds independently per game and player without
   expect(next.ply()).toBe(1);
   next.press('play');
   next.select('board-two');
-  expect(next.speed()).toContain('0.5×');
+  expect(next.speed()).toContain('½×');
   next.user('bob');
   expect(next.speed()).toContain('1×');
 });
