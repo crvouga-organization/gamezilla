@@ -109,6 +109,7 @@ async function readDeclaredPostgresTables(
     LEFT JOIN pg_attrdef ad ON ad.adrelid = a.attrelid AND ad.adnum = a.attnum
     LEFT JOIN pg_constraint con ON con.conrelid = c.oid AND con.contype = 'p'
     WHERE n.nspname = ${schemaName}
+      AND c.relkind IN ('r', 'p')
       AND c.relname IN (${join([...declaredSet])})
       AND a.attnum > 0
       AND NOT a.attisdropped

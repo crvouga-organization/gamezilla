@@ -363,12 +363,76 @@ test('an equivalent active index covers a retiring index regardless of its name'
   ]);
 });
 
-test('index hygiene query filters to current_schema before unnesting indkey and reads plain columns from pg_attribute', () => {
+test('index hygiene query filters to current_schema inside index_cols, reads plain columns from pg_attribute, and is ignored as self-inspection', () => {
   const queryText = indexHygieneQuery().sql;
-  const schemaFilterAt = queryText.indexOf('n.nspname = current_schema()');
-  const unnestAt = queryText.indexOf('unnest(');
-  expect(schemaFilterAt).toBeGreaterThan(-1);
-  expect(unnestAt).toBeGreaterThan(schemaFilterAt);
+  const cteEnd = queryText.indexOf('GROUP BY ix.indexrelid');
+  expect(cteEnd).toBeGreaterThan(-1);
+  expect(queryText.slice(0, cteEnd)).toContain('n.nspname = current_schema()');
   expect(queryText).toContain('quote_ident(a.attname)');
   expect(queryText).toContain('LEFT JOIN pg_attribute');
+  const report = evaluateDbHygiene({
+    ...healthySnapshot(),
+    statements: [
+      {
+        query_id: '100',
+        query: 'SELECT id FROM profile WHERE id = $1',
+        calls: 50_000,
+        total_exec_ms: 80_000,
+        mean_exec_ms: 1.6,
+        rows: 50_000,
+      },
+      {
+        query_id: '101',
+        query: queryText,
+        calls: 100,
+        total_exec_ms: 12_000,
+        mean_exec_ms: 120,
+        rows: 32_800,
+      },
+    ],
+  });
+  expect(report.ok).toBe(true);
+  expect(report.summary.catalogShare).toBe(0);
+  expect(report.findings).toEqual([]);
+});
+
+test('ignores db-hygiene own index catalog inspection when computing catalog query share', () => {
+  const report = evaluateDbHygiene({
+    ...healthySnapshot(),
+    statements: [
+      {
+        query_id: '100',
+        query: 'SELECT id FROM profile WHERE id = $1',
+        calls: 50_000,
+        total_exec_ms: 80_000,
+        mean_exec_ms: 1.6,
+        rows: 50_000,
+      },
+      {
+        query_id: '101',
+        query: `WITH index_cols AS (
+          SELECT ix.indexrelid,
+            jsonb_agg(pg_get_indexdef(ix.indexrelid, k.ord::int, true) ORDER BY k.ord)
+              FILTER (WHERE k.ord <= ix.indnkeyatts) AS keys
+          FROM pg_index ix
+          CROSS JOIN LATERAL unnest(ix.indkey) WITH ORDINALITY AS k(attnum, ord)
+          GROUP BY ix.indexrelid
+        )
+        SELECT t.relname AS table_name, i.relname AS index_name,
+          obj_description(i.oid, 'pg_class') AS index_comment
+        FROM pg_index ix
+        JOIN pg_class t ON t.oid = ix.indrelid
+        JOIN pg_class i ON i.oid = ix.indexrelid
+        JOIN pg_namespace n ON n.oid = t.relnamespace
+        LEFT JOIN index_cols ic ON ic.indexrelid = ix.indexrelid`,
+        calls: 100,
+        total_exec_ms: 12_000,
+        mean_exec_ms: 120,
+        rows: 32_800,
+      },
+    ],
+  });
+  expect(report.ok).toBe(true);
+  expect(report.summary.catalogShare).toBe(0);
+  expect(report.findings).toEqual([]);
 });

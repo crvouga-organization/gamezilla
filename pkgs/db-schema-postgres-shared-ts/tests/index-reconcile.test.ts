@@ -246,10 +246,19 @@ test('catalog distinguishes a valid full unique index from a partial, interrupte
     expect(emptyCatalog.indexes).toEqual([]);
     const catalog = await readPostgresCatalogForTables(client, ['notes']);
     expect(
-      client.calls.some((call) =>
+      client.calls.filter((call) =>
         /\b(information_schema|pg_indexes)\b/i.test(call.sql)
       )
-    ).toBe(false);
+    ).toEqual([]);
+    expect(
+      client.calls.some((call) => /FROM pg_attribute\b/i.test(call.sql))
+    ).toBe(true);
+    expect(
+      client.calls.some((call) => /JOIN pg_constraint\b/i.test(call.sql))
+    ).toBe(true);
+    expect(
+      client.calls.some((call) => /FROM pg_index i\b/i.test(call.sql))
+    ).toBe(true);
     expect(
       catalog.indexes.map((ix) => [
         ix.name,
