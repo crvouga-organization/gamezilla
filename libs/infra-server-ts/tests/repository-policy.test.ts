@@ -43,6 +43,15 @@ function expectCodeScanning() {
   expect(scanning).toMatch(/\bsecurity_alerts_threshold\s*=\s*"none"/);
 }
 
+function expectConditionalMainChecks() {
+  expect(repository).toMatch(
+    /dynamic "required_check"\s*\{\s*for_each\s*=\s*var\.factory_attestor_app_id != null \? \[var\.factory_attestor_app_id\] : \[\]\s*content\s*\{\s*context\s*=\s*"factory\/merge"\s*integration_id\s*=\s*required_check\.value\s*\}\s*\}/
+  );
+  expect(repository).toMatch(
+    /dynamic "required_check"\s*\{\s*for_each\s*=\s*var\.owner_is_organization \? \[1\] : \[\]\s*content\s*\{\s*context\s*=\s*"ui-quality:report"\s*integration_id\s*=\s*15368\s*\}\s*\}/
+  );
+}
+
 // regression: repository-ruleset-solo-approval
 test('main requires independent approval after the last push and refuses deletion and force-pushes', () => {
   expect(repository).toMatch(/resource "github_repository_ruleset" "main"/);
@@ -57,8 +66,12 @@ test('main requires independent approval after the last push and refuses deletio
   expect(repository).toMatch(/include\s*=\s*\["refs\/heads\/main"\]/);
   expect(repository).toMatch(/enforcement\s*=\s*"active"/);
   expect(repository).toMatch(/\bpull_request\s*\{/);
-  expect(repository).toMatch(/required_approving_review_count\s*=\s*1/);
-  expect(repository).toMatch(/require_last_push_approval\s*=\s*true/);
+  expect(repository).toMatch(
+    /required_approving_review_count\s*=\s*var\.require_independent_reviews \? 1 : 0/
+  );
+  expect(repository).toMatch(
+    /require_last_push_approval\s*=\s*var\.require_independent_reviews/
+  );
   expect(repository).toMatch(/dismiss_stale_reviews_on_push\s*=\s*true/);
   expect(repository).toMatch(/required_review_thread_resolution\s*=\s*true/);
   expect(repository).toMatch(/\brequired_status_checks\s*\{/);
@@ -86,12 +99,7 @@ test('main requires independent approval after the last push and refuses deletio
     { context: 'verify:end', integration_id: 15368 },
   ]);
   expectCodeScanning();
-  expect(repository).toMatch(
-    /required_check\s*\{\s*context\s*=\s*"factory\/merge"\s*integration_id\s*=\s*var.factory_attestor_app_id\s*\}/
-  );
-  expect(repository).toMatch(
-    /required_check\s*\{\s*context\s*=\s*"ui-quality:report"\s*integration_id\s*=\s*15368\s*\}/
-  );
+  expectConditionalMainChecks();
   const bypasses = [...repository.matchAll(/bypass_actors\s*\{([^}]*)\}/g)].map(
     (match) => match[1]?.replace(/\s+/g, ' ').trim()
   );

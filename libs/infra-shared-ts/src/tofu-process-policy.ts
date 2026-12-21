@@ -14,6 +14,16 @@ export function toolDeadline(operation: string) {
     : { timeout: 180_000, killSignal: 'SIGINT' as const };
 }
 
+export function toolProcessEnv(
+  base: Readonly<Record<string, string | undefined>>,
+  overrides: Readonly<Record<string, string>>
+): Record<string, string | undefined> {
+  const env: Record<string, string | undefined> = { ...base, ...overrides };
+  if (env['TF_VAR_factory_attestor_app_id']?.trim() === '')
+    delete env['TF_VAR_factory_attestor_app_id'];
+  return env;
+}
+
 const LOCK_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 

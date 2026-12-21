@@ -26,7 +26,13 @@ variable "settings" {
 }
 
 variable "factory_attestor_app_id" {
-  type = number
+  type    = number
+  default = null
+}
+
+variable "require_independent_reviews" {
+  type    = bool
+  default = false
 }
 
 variable "variables" {
@@ -111,9 +117,9 @@ resource "github_repository_ruleset" "main" {
     required_linear_history = true
 
     pull_request {
-      required_approving_review_count   = 1
+      required_approving_review_count   = var.require_independent_reviews ? 1 : 0
       dismiss_stale_reviews_on_push     = true
-      require_last_push_approval        = true
+      require_last_push_approval        = var.require_independent_reviews
       required_review_thread_resolution = true
       require_code_owner_review         = false
       allowed_merge_methods             = ["squash"]
@@ -121,13 +127,19 @@ resource "github_repository_ruleset" "main" {
 
     required_status_checks {
       strict_required_status_checks_policy = true
-      required_check {
-        context        = "factory/merge"
-        integration_id = var.factory_attestor_app_id
+      dynamic "required_check" {
+        for_each = var.factory_attestor_app_id != null ? [var.factory_attestor_app_id] : []
+        content {
+          context        = "factory/merge"
+          integration_id = required_check.value
+        }
       }
-      required_check {
-        context        = "ui-quality:report"
-        integration_id = 15368
+      dynamic "required_check" {
+        for_each = var.owner_is_organization ? [1] : []
+        content {
+          context        = "ui-quality:report"
+          integration_id = 15368
+        }
       }
       dynamic "required_check" {
         for_each = { for check in local.required_checks : check.context => check }

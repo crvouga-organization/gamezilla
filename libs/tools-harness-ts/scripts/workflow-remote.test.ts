@@ -230,7 +230,7 @@ test('the UI check has a separate time budget and accepts only current-attempt P
     /context\s*=\s*"ui-quality:report"\s+integration_id\s*=\s*15368\s*\}/
   );
   expect(repository).toMatch(
-    /context\s*=\s*"factory\/merge"\s+integration_id\s*=\s*var\.factory_attestor_app_id\s*\}/
+    /for_each\s*=\s*var\.factory_attestor_app_id != null \? \[var\.factory_attestor_app_id\] : \[\][\s\S]*?context\s*=\s*"factory\/merge"\s+integration_id\s*=\s*required_check\.value\s*\}/
   );
   expect(valueAt(ui, 'jobs', 'ui-quality-report', 'name')).toBe(
     'ui-quality:report'
@@ -283,10 +283,10 @@ test('the UI report verifies every prepared scenario for PRs and merge groups', 
 function artifactAdmission(
   root: string,
   digest: string,
-  patch: Record<string, unknown>
+  patch: Record<string, unknown>,
+  attestor = '40'
 ) {
-  const steps = stepsOf(deployWorkflow(), 'release-integrity');
-  const last = steps.at(-1);
+  const last = stepsOf(deployWorkflow(), 'release-integrity').at(-1);
   const script = jsonString(last?.['run']);
   if (!script || !script.includes('factory%2Fartifact'))
     throw new Error('Missing signed artifact admission');
@@ -308,20 +308,19 @@ function artifactAdmission(
  [[ "$1 $2 $3 $4" == "15 gh api repos/o/r/commits/$GITHUB_SHA/check-runs?check_name=factory%2Fartifact&filter=latest" ]] || return 1
  jq -cn --argjson run "$CHECK" '{total_count:1,check_runs:[({completed_at:(now | todateiso8601)} + $run)]}'
  }`;
+  const env = {
+    PATH: process.env['PATH'],
+    ATTESTOR: attestor,
+    CHECK: JSON.stringify(run),
+    GITHUB_REPOSITORY: 'o/r',
+    GITHUB_SHA: head,
+    RUNNER_TEMP: root,
+    RECORD_SHA256: digest,
+  };
   return spawnSync(
     'bash',
-    ['--noprofile', '--norc', '-c', mock + '\n' + script],
-    {
-      env: {
-        PATH: process.env['PATH'],
-        ATTESTOR: '40',
-        CHECK: JSON.stringify(run),
-        GITHUB_REPOSITORY: 'o/r',
-        GITHUB_SHA: head,
-        RUNNER_TEMP: root,
-        RECORD_SHA256: digest,
-      },
-    }
+    ['--noprofile', '--norc', '-c', `${mock}\n${script}`],
+    { env }
   ).status;
 }
 
@@ -332,8 +331,10 @@ test('a production verdict for the commit cannot approve a substituted build rec
     const file = join(root, 'release-version/release-upload.json');
     const body = '{"record":1}';
     const digest = createHash('sha256').update(body).digest('hex');
+    const check = (patch: Record<string, unknown>, attestor?: string) =>
+      artifactAdmission(root, digest, patch, attestor);
     writeFileSync(file, body);
-    expect(artifactAdmission(root, digest, {})).toBe(0);
+    expect([check({}), check({}, ''), check({}, '15368')]).toEqual([0, 0, 1]);
     for (const patch of [
       { name: 'factory/production' },
       { external_id: null },
@@ -342,9 +343,9 @@ test('a production verdict for the commit cannot approve a substituted build rec
       { conclusion: 'skipped' },
       { completed_at: '2000-01-01T00:00:00Z' },
     ])
-      expect(artifactAdmission(root, digest, patch)).toBe(1);
+      expect(check(patch)).toBe(1);
     writeFileSync(file, '{"record":2}');
-    expect(artifactAdmission(root, digest, {})).toBe(1);
+    expect([check({}), check({}, '')]).toEqual([1, 1]);
   } finally {
     removeTree(root);
   }
