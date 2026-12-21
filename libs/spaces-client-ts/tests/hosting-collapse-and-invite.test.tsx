@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
+import { LocalDbReadyProvider } from '@libs/app-env-client-ts/local-db-ready-context';
 import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
 import { AuthModalsProviderCore } from '@libs/auth-client-ts/auth-modals-context';
 import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
@@ -33,7 +34,7 @@ import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { syncEngineDouble, watchRows } from './sync-engine-double';
 
 afterEach(cleanup);
@@ -137,6 +138,7 @@ function renderHostingTree(args: {
   readonly db: ReturnType<typeof makeDb>;
   readonly Router: ReturnType<typeof createRouter>;
   readonly onInvite: (api: ReturnType<typeof useHostingInvite>) => void;
+  readonly localDbReady?: (() => boolean) | undefined;
 }) {
   const time = createHarnessClock({ startMs: NOW_MS });
   function Probe() {
@@ -161,10 +163,14 @@ function renderHostingTree(args: {
                           <args.Router>
                             {(page) => (
                               <Journey history="local">
-                                <HostingAccount>
-                                  <Probe />
-                                  {page.children}
-                                </HostingAccount>
+                                <LocalDbReadyProvider
+                                  value={args.localDbReady ?? (() => true)}
+                                >
+                                  <HostingAccount>
+                                    <Probe />
+                                    {page.children}
+                                  </HostingAccount>
+                                </LocalDbReadyProvider>
                               </Journey>
                             )}
                           </args.Router>
@@ -185,6 +191,7 @@ function renderHostingTree(args: {
 function mountHosting(args: {
   readonly kv: KvImplInMemory;
   readonly initialPath?: string;
+  readonly localDbReady?: (() => boolean) | undefined;
 }) {
   const db = makeDb();
   const history = memoryHistory();
@@ -201,6 +208,7 @@ function mountHosting(args: {
     kv: args.kv,
     db,
     Router,
+    localDbReady: args.localDbReady,
     onInvite: (api) => {
       inviteApi = api;
     },
@@ -300,5 +308,24 @@ test('HostingAccount persists dismissal in KV across reloads while honoring expl
     expect(
       screen.queryAllByTestId(Handles.spacesHostingLimit).length
     ).toBeGreaterThan(0)
+  );
+});
+
+test('HostingAccount defers HostingCollapse until the local database is ready', async () => {
+  const [dbReady, setDbReady] = createSignal(false);
+  const mounted = mountHosting({
+    kv: new KvImplInMemory(),
+    localDbReady: dbReady,
+  });
+  await settle();
+  expect(screen.queryByTestId(Handles.spacesHostedProbe)).toBeNull();
+  expect(mounted.db.stopped).toEqual([]);
+
+  setDbReady(true);
+  flush();
+  await waitFor(() =>
+    expect(screen.getByTestId(Handles.spacesHostedProbe).textContent).toContain(
+      'second-space'
+    )
   );
 });

@@ -433,3 +433,81 @@ test('an idle scheduled round runs receipt reconciliation and operation maintena
     await h.db.disconnect();
   }
 });
+
+const BackgroundBacklog = createMessageNamespace('outbox', 'scheduled-round')(
+  'background-backlog',
+  (value): value is { n: number; spawnForeground?: boolean } =>
+    isPlainRecord(value) && typeof value['n'] === 'number'
+);
+
+function prioritizedBacklogRegistry(order: string[]): OutboxConsumerRegistry {
+  const registry = new OutboxConsumerRegistry();
+  registry.register({
+    id: 'telemetry:slow-export:v1',
+    delivery: 'background',
+    on: BackgroundBacklog,
+    handler: async (ctx, event) => {
+      order.push(`bg-${event.n}`);
+      if (event.spawnForeground === true) {
+        await new Outbox({
+          tx: ctx.tx,
+          env: {
+            now: () => new Date(ctx.clock.now()),
+            createId: ctx.createId,
+          },
+        }).send({ id: `child-from-bg-${event.n}`, message: Ping({ n: 99 }) });
+      }
+    },
+  });
+  registry.register({
+    id: 'foreground-work',
+    on: Ping,
+    handler: async (_ctx, event) => {
+      order.push(`fg-${event.n}`);
+    },
+  });
+  return registry;
+}
+
+test('a scheduled round delivers foreground changes ahead of older background backlog and drains foreground children immediately', async () => {
+  const h = await openScheduledOutbox();
+  try {
+    const order: string[] = [];
+    const registry = prioritizedBacklogRegistry(order);
+    const sendBg = (id: string, n: number, spawnForeground?: boolean) =>
+      new Outbox({ tx: h.db, env: h.env }).send({
+        id,
+        message: BackgroundBacklog({
+          n,
+          ...(spawnForeground === undefined ? {} : { spawnForeground }),
+        }),
+      });
+    await sendBg('bg-1', 1, true);
+    h.advance(10);
+    await sendBg('bg-2', 2);
+    h.advance(10);
+    await sendBg('bg-3', 3);
+    h.advance(10);
+    await h.send(h.db, 'fg-newer', 1);
+
+    let yieldedAfterFirstBackground = false;
+    const processed = await runScheduledOutboxRound({
+      db: h.db,
+      clock: { now: () => h.env.now().getTime() },
+      createId: h.env.createId,
+      consumerRegistry: registry,
+      objectStore: new ObjectStoreImplInMemory(),
+      pubsub: null,
+      limit: 2,
+      shouldYield: () => {
+        if (order.includes('bg-1')) yieldedAfterFirstBackground = true;
+        return yieldedAfterFirstBackground;
+      },
+      pause: async () => {},
+    });
+    expect(processed).toBe(3);
+    expect(order).toEqual(['fg-1', 'bg-1', 'fg-99']);
+  } finally {
+    await h.db.disconnect();
+  }
+});
