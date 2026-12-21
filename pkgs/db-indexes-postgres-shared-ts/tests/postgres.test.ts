@@ -428,3 +428,50 @@ test('large deadlines remain representable and a late completion cannot report s
     "SET statement_timeout = '2147482647'",
   ]);
 });
+
+test('introspectIndexes preserves compound and bare partial predicates without calling pg_get_indexdef on plain columns', async () => {
+  const { client } = createStubClient({
+    query: (text) => {
+      if (!text.includes('FROM pg_index ix')) throw new Error(text);
+      return [
+        {
+          indexname: 'ix_compound_pred',
+          tablename: 'notes',
+          predicate: '(a = 1) AND (b = 2)',
+          key_columns: ['a', 'b'],
+          include_columns: [],
+          indisunique: false,
+          indisprimary: false,
+          indisvalid: true,
+        },
+        {
+          indexname: 'ix_bare_pred',
+          tablename: 'notes',
+          predicate: 'active = true',
+          key_columns: JSON.stringify(['active']),
+          include_columns: null,
+          indisunique: false,
+          indisprimary: false,
+          indisvalid: true,
+        },
+      ];
+    },
+  });
+  const indexes = await createPostgresPort(client, {
+    clock: FIXED_CLOCK,
+  }).introspectIndexes();
+  expect(indexes).toEqual([
+    expect.objectContaining({
+      name: 'ix_bare_pred',
+      columns: ['active'],
+      include: [],
+      predicate: 'active = true',
+    }),
+    expect.objectContaining({
+      name: 'ix_compound_pred',
+      columns: ['a', 'b'],
+      include: [],
+      predicate: '(a = 1) AND (b = 2)',
+    }),
+  ]);
+});

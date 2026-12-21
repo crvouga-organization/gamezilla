@@ -325,6 +325,10 @@
     outline-offset: var(--ui-ring-edge);
   }
 
+  .hitTarget {
+    contain: layout;
+  }
+
   .hitTarget::before {
     content: "";
     position: absolute;

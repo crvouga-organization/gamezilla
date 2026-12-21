@@ -1,8 +1,8 @@
 import {
-  applyConsume,
   consumeQuotaMutation,
+  prepareConsume,
+  writeConsumeCharge,
 } from '@libs/permissions-shared-ts/consume-quota-mutation';
-import { evaluateQuota } from '@libs/permissions-shared-ts/evaluate-quota';
 import {
   readMutationPermissionSnapshot,
   requireInMutationSnapshot,
@@ -68,24 +68,12 @@ async function startNewAttemptWithQuota(
   consumeArgs: ReturnType<typeof puzzlePlayConsumeArgs>
 ): Promise<void> {
   const clock = consumeClock(ctx);
-  const decision = await evaluateQuota(ctx.tx, {
-    identity: ctx.env,
-    quota: consumeArgs.quota,
-    nowMs: clock.nowMs,
-    clientAtMs: clock.clientAtMs,
-    amount: consumeArgs.amount,
+  const prepared = await prepareConsume(ctx.tx, ctx.env, consumeArgs, clock);
+  await createContentAttempt(ctx, args, source, {
+    existing: null,
+    extraWrites: () =>
+      prepared === null ? [] : [writeConsumeCharge(ctx.tx, prepared)],
   });
-  if (!decision.allowed) {
-    throw new MutationError(
-      decision.reason ?? 'not_granted',
-      `Quota ${consumeArgs.quota} denied.`,
-      { decision }
-    );
-  }
-  await Promise.all([
-    applyConsume(ctx.tx, ctx.env, consumeArgs, clock),
-    createContentAttempt(ctx, args, source, null),
-  ]);
 }
 
 export const startPuzzleAttemptMutation = (
@@ -139,7 +127,9 @@ export const startPuzzleAttemptMutation = (
         rulesVersion: revision.rules_version,
       };
       if (existingAttempt !== null) {
-        await createContentAttempt(ctx, args, source, existingAttempt);
+        await createContentAttempt(ctx, args, source, {
+          existing: existingAttempt,
+        });
         return;
       }
       await startNewAttemptWithQuota(ctx, args, source, consumeArgs);

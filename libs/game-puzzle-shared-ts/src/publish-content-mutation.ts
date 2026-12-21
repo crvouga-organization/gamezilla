@@ -16,7 +16,12 @@ import {
   requireAuthorOfDocument,
   scopedMutationDecider,
 } from './content-author-access';
-import { resolvePackDraft, writePackReferences } from './content-pack';
+import {
+  decodePackDefinition,
+  PACK_REFERENCE_CHUNK_SIZE,
+  resolvePackDraft,
+  writePackReferences,
+} from './content-pack';
 import {
   scheduleSyntheticPublicationExpiry,
   syntheticPublicationAt,
@@ -206,13 +211,16 @@ async function writePublishedRecords(
     writeContentRevision(ctx.tx, publication),
     writePublicHead(ctx, doc, draft.id, edition),
   ];
+  let sealsWrite = doc.owner_id === ctx.env.actorId;
   if (doc.kind === 'pack') {
     writes.push(writePackReferences(ctx.tx, doc, definition));
+    const pack = decodePackDefinition(definition);
+    if (pack !== null && pack.items.length > PACK_REFERENCE_CHUNK_SIZE) {
+      sealsWrite = false;
+    }
   }
   const pending = Promise.all(writes);
-  await (doc.owner_id === ctx.env.actorId
-    ? finishWriteWave(ctx.tx, pending)
-    : pending);
+  await (sealsWrite ? finishWriteWave(ctx.tx, pending) : pending);
 }
 
 function assertPublishableWorkingDraft(

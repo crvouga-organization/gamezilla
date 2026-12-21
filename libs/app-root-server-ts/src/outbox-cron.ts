@@ -65,18 +65,6 @@ export async function openRoundDb(
   };
 }
 
-const ROUND_STATEMENT_BUDGET = 48;
-
-function statementBudget(limit: number) {
-  let statements = 0;
-  return {
-    count: (): void => {
-      statements += 1;
-    },
-    spent: (): boolean => statements >= limit,
-  };
-}
-
 export async function drainOutboxOnCron(
   env: ApiWorkerEnv,
   ports: {
@@ -99,11 +87,10 @@ export async function drainOutboxOnCron(
     clock.now
   );
   const dbUrl = await resolveCronDbUrl(env, secretStore, secretsEnv);
-  const budget = statementBudget(ROUND_STATEMENT_BUDGET);
   return withRoundConnection(
     {
-      open: () =>
-        openRoundDb(postgresConnectionString(env, dbUrl), clock, budget.count),
+      open: (onStatement) =>
+        openRoundDb(postgresConnectionString(env, dbUrl), clock, onStatement),
       dbScope: appPostgresDbScope(),
       wait: backoff.wait,
       now: clock.now,
@@ -128,7 +115,6 @@ export async function drainOutboxOnCron(
         pause,
         afterBatch,
         limit: ROUND_DELIVERY_BATCH_SIZE,
-        shouldYield: budget.spent,
       })
   );
 }
