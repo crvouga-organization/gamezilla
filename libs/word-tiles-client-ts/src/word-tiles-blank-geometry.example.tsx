@@ -4,6 +4,19 @@ import {
   precisionBoardHeight,
 } from './word-tiles-geometry.example';
 
+async function expectBoardViewportFits(canvasElement: HTMLElement) {
+  const viewport = within(canvasElement).getByRole('region', {
+    name: 'Scrollable word board',
+  });
+  const bounds = viewport.getBoundingClientRect();
+  await expect(bounds.width).toBeGreaterThanOrEqual(308);
+  await expect(bounds.height).toBeGreaterThanOrEqual(
+    precisionBoardHeight(viewport.ownerDocument)
+  );
+  await expect(bounds.top).toBeGreaterThanOrEqual(0);
+  await expect(bounds.bottom).toBeLessThanOrEqual(window.innerHeight);
+}
+
 export async function expectBlankTargets(
   canvasElement: HTMLElement,
   testId: string
@@ -38,16 +51,7 @@ export async function expectBlankTargets(
   await assertClear(
     within(dialog).getByRole('button', { name: 'Cancel blank placement' })
   );
-  const viewport = canvas.getByRole('region', {
-    name: 'Scrollable word board',
-  });
-  const bounds = viewport.getBoundingClientRect();
-  await expect(bounds.width).toBeGreaterThanOrEqual(308);
-  await expect(bounds.height).toBeGreaterThanOrEqual(
-    precisionBoardHeight(viewport.ownerDocument)
-  );
-  await expect(bounds.top).toBeGreaterThanOrEqual(0);
-  await expect(bounds.bottom).toBeLessThanOrEqual(window.innerHeight);
+  await expectBoardViewportFits(canvasElement);
   const boxes: DOMRect[] = [];
   for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
     const button = canvas.getByTestId(`${testId}-blank-${letter}`);

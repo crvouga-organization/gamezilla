@@ -104,14 +104,19 @@ async function expectLabelsOnOneLine(seat: HTMLElement) {
   }
 }
 
+function seatsStackInRail(): boolean {
+  return (
+    window.innerWidth >= 1024 ||
+    (window.innerWidth >= 550 && window.innerHeight < 440)
+  );
+}
+
 export async function expectFourSeatRail(seats: HTMLElement[]) {
   const boxes = seats.map((seat) => seat.getBoundingClientRect());
   const [first, second, third, fourth] = boxes;
   if (!first || !second || !third || !fourth)
     throw new Error('Four seats are required');
-  const column =
-    window.innerWidth >= 1024 ||
-    (window.innerWidth >= 550 && window.innerHeight < 440);
+  const column = seatsStackInRail();
   const rowTops = new Set(boxes.map((box) => box.top));
   await expect(rowTops.size).toBeLessThanOrEqual(column ? 4 : 2);
   for (const [before, after] of [

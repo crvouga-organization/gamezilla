@@ -197,13 +197,10 @@
         32cqi,
         var(--ui-max-width-panel)
       );
-    grid-template-rows: var(--game-side-head, 0px) minmax(0, auto) minmax(
-        0,
-        auto
-      ) minmax(var(--game-information-room, 3rem), 1fr) minmax(
-        min-content,
-        auto
-      ) auto;
+    grid-template-rows:
+      var(--game-side-head, 0px) minmax(0, auto) minmax(0, auto)
+      minmax(var(--game-information-room, 3rem), 1fr) minmax(min-content, auto)
+      auto;
     column-gap: var(--ui-space-4);
     padding-bottom: var(--ui-space-3);
     &::before {
