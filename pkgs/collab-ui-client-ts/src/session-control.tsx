@@ -182,11 +182,13 @@ function DeviceNotice(props: ControlStatusProps): JSX.Element {
       : '';
   const explained = (): boolean =>
     !!(copy.detail() || change() || reason() || props.device.offlineGuests);
-  const noticeBucket = (): 'session' | 'update' | undefined =>
+  const noticeBucket = (): 'waiting' | 'session' | 'update' | undefined =>
     relevant() && (statusHere() || explained())
-      ? waiting(props.device) || props.device.following
-        ? 'session'
-        : 'update'
+      ? waiting(props.device)
+        ? 'waiting'
+        : props.device.following
+          ? 'session'
+          : 'update'
       : undefined;
   return (
     <Show when={noticeBucket()} keyed>
