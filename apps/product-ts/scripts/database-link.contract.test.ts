@@ -256,14 +256,13 @@ test('hanging up never waits for a session', async () => {
   expect(performance.now() - hungUpAt).toBeLessThan(1_000);
 });
 
-test('an emulated writer waits behind another writer while readers use other sessions', async () => {
+async function checkWriterQueue(begin: string): Promise<void> {
   const started = await link({ emulatesSingleWriter: true });
   const first = await connect(started);
   const second = await connect(started);
   const reader = await connect(started);
-  const begin = 'BEGIN ISOLATION LEVEL SERIALIZABLE';
   await first.send(begin);
-  second.sendWithoutWaiting(begin);
+  second.sendWithoutWaiting('BEGIN ISOLATION LEVEL SERIALIZABLE');
   await reader.send('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
   await reader.send('SELECT 1');
   await reader.send('COMMIT');
@@ -275,4 +274,12 @@ test('an emulated writer waits behind another writer while readers use other ses
   expect(peakSessions).toBe(2);
   expect(bills.map((bill) => bill.roundTrips)).toEqual([2, 2, 3]);
   expect(bills[1]?.waitedMs).toBeGreaterThan(0);
+}
+
+test('an emulated writer waits behind another writer while readers use other sessions', async () => {
+  await checkWriterQueue('BEGIN ISOLATION LEVEL SERIALIZABLE');
+});
+
+test('the emulated writer slot also covers read committed transactions', async () => {
+  await checkWriterQueue('BEGIN ISOLATION LEVEL READ COMMITTED');
 });

@@ -183,11 +183,16 @@ export async function requireSearchRole(
   requireSearchScope(permissions, await multiplayerSpaceScope(ctx, spaceId));
 }
 
-function readSearchGates(
+export function readSearchGates(
   ctx: MutationCtx,
-  input: SearchInput,
-  control: MatchChoice | null,
-  rules: TurnGames | undefined
+  input: Pick<SearchInput, 'requestId' | 'spaceId'> & {
+    readonly spaceControl?: SearchInput['spaceControl'];
+  },
+  prefetch?: {
+    readonly control: MatchChoice | null;
+    readonly rules: TurnGames | undefined;
+    readonly checkDeviceControl?: boolean;
+  }
 ) {
   const gates = {
     permissions: readMutationPermissionSnapshot(ctx),
@@ -198,18 +203,27 @@ function readSearchGates(
       ctx.env.serverNow === undefined
         ? Promise.resolve(undefined)
         : readOngoingGames(ctx),
-    deviceControl: requireMultiplayerDeviceControl(ctx, input),
+    deviceControl:
+      prefetch?.checkDeviceControl === true
+        ? requireMultiplayerDeviceControl(ctx, input)
+        : undefined,
     rating:
-      ctx.env.serverNow !== undefined && control !== null && rules !== undefined
-        ? searchedRatingFor(ctx, control, rules)
+      ctx.env.serverNow !== undefined &&
+      prefetch?.control !== undefined &&
+      prefetch.control !== null &&
+      prefetch.rules !== undefined
+        ? searchedRatingFor(ctx, prefetch.control, prefetch.rules)
         : undefined,
   };
   return Promise.allSettled(Object.values(gates)).then(() => gates);
 }
 
+type SearchGates = Awaited<ReturnType<typeof readSearchGates>>;
+
 export async function beginOpponentSearch(
   ctx: MutationCtx,
-  input: SearchInput
+  input: SearchInput,
+  preloadedGates?: SearchGates
 ): Promise<void> {
   const rules = ctx.env.turnGames;
   const candidateControl =
@@ -218,13 +232,20 @@ export async function beginOpponentSearch(
       : (offeredMatchChoices(rules).find(
           (offered) => offered.id === input.timeControl
         ) ?? null);
-  const gates = await readSearchGates(ctx, input, candidateControl, rules);
+  const gates =
+    preloadedGates ??
+    (await readSearchGates(ctx, input, {
+      control: candidateControl,
+      rules,
+      checkDeviceControl: true,
+    }));
   const permissions = await gates.permissions;
   requireInMutationSnapshot(permissions, PERMISSION.matchmakingUse);
   if (await gates.replayed) return;
   if (await gates.looking) throw alreadyLooking();
   requireSearchScope(permissions, await gates.space);
-  await gates.deviceControl;
+  if (gates.deviceControl !== undefined) await gates.deviceControl;
+  else await requireMultiplayerDeviceControl(ctx, input);
   const control =
     candidateControl ??
     requireOfferedMatchChoice(input.timeControl, requireTurnGames(ctx.env));

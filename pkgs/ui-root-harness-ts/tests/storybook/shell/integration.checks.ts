@@ -285,7 +285,9 @@ async function measureShellStoryLayout(
     .first()
     .boundingBox();
   const barBox = await page
-    .locator('[data-component="AppBar"], [data-component="SpaceBar"]')
+    .locator(
+      'div:has(> :is([data-component="AppBar"], [data-component="SpaceBar"]))'
+    )
     .first()
     .boundingBox();
   if (!columnBox || !barBox) {

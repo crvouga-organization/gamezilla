@@ -1,5 +1,12 @@
-import { decideInMutation } from '@libs/permissions-shared-ts/mutation-permission';
-import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import {
+  decideInMutationSnapshot,
+  type MutationPermissionSnapshot,
+  readMutationPermissionSnapshot,
+} from '@libs/permissions-shared-ts/mutation-permission-snapshot';
+import {
+  PERMISSION,
+  type SpacePresenceRole,
+} from '@libs/permissions-shared-ts/permission-catalog';
 import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
@@ -14,11 +21,18 @@ import {
   writeOpenSession,
 } from './space-mutation-helpers';
 import { isSpaceStopped } from './space-participation-policy';
-import { spaceActorOf } from './space-permission';
 import { announceSpaceRoomMembership } from './space-withdrawal';
+import { areSpaceFriends } from './stored-space-join-scope';
 import { playerJoinedEvent } from './telemetry';
 
 type SpaceHost = Awaited<ReturnType<typeof getSpaceHost>>;
+
+type ExistingSeat = {
+  readonly id: string;
+  readonly participation_revision: number;
+  readonly joined: boolean | number;
+  readonly deleted_at: string | null;
+};
 
 function assertSpaceNotStopped(row: SpaceHost): void {
   if (isSpaceStopped(row)) {
@@ -26,18 +40,60 @@ function assertSpaceNotStopped(row: SpaceHost): void {
   }
 }
 
-async function assertMayJoin(ctx: MutationCtx, spaceId: string): Promise<void> {
-  const { storedSpaceJoinScope } = await import('./stored-space-join-scope');
-  const scope = await storedSpaceJoinScope(
-    ctx.tx,
-    spaceId,
-    spaceActorOf(ctx.env)
-  );
+function joinPresence(
+  ctx: MutationCtx,
+  row: SpaceHost,
+  existing: ExistingSeat | undefined
+): SpacePresenceRole | null {
+  if (row.deleted_at !== null || isSpaceStopped(row)) return null;
+  if (isHost(ctx.env, row)) return 'host';
+  if (
+    existing !== undefined &&
+    existing.deleted_at === null &&
+    existing.joined
+  ) {
+    return 'guest';
+  }
+  return null;
+}
+
+async function assertMayJoin(
+  ctx: MutationCtx,
+  input: {
+    readonly row: SpaceHost;
+    readonly existing: ExistingSeat | undefined;
+    readonly actorMemberId: string;
+    readonly permissions: MutationPermissionSnapshot;
+  }
+): Promise<void> {
+  const { row, existing, actorMemberId, permissions } = input;
+  if (row.deleted_at !== null) {
+    throw new MutationError(
+      'SPACE_VISIBILITY_DENIED',
+      'Not allowed to join this space.'
+    );
+  }
+  const spacePresence = joinPresence(ctx, row, existing);
+  const visibility = row.visibility ?? 'private';
+  const listed = existing !== undefined && existing.deleted_at === null;
+  const decide = (friendOfHost: boolean) =>
+    decideInMutationSnapshot(permissions, PERMISSION.spacesJoin, {
+      spacePresence,
+      spaceAdmission: { visibility, listed, friendOfHost },
+    });
+  const withoutFriend = decide(false);
+  const withFriend = decide(true);
   const decision =
-    scope === null
-      ? null
-      : await decideInMutation(ctx, PERMISSION.spacesJoin, scope);
-  if (decision?.allowed !== true) {
+    withoutFriend.allowed === withFriend.allowed
+      ? withoutFriend
+      : decide(
+          await areSpaceFriends(ctx.tx, {
+            viewerMemberId: actorMemberId,
+            hostAccountId: row.host_account_id,
+            hostMemberId: row.host_member_id,
+          })
+        );
+  if (!decision.allowed) {
     throw new MutationError(
       'SPACE_VISIBILITY_DENIED',
       'Not allowed to join this space.'
@@ -94,33 +150,31 @@ export const joinSpaceMutation = defineMutation({
   pendingUx: 'pending',
   async run(ctx, { spaceId }) {
     const { tx, env } = ctx;
-    const row = await getSpaceHost(tx, spaceId);
-    assertSpaceNotStopped(row);
     const actorMemberId = memberId(env);
     const id = spaceUserEntityId(spaceId, actorMemberId);
-    const present = await tx.query(sql<{
-      readonly id: string;
-      readonly participation_revision: number;
-      readonly deleted_at: string | null;
-    }>`
-      SELECT id, participation_revision, deleted_at FROM spaces_users
-      WHERE id = ${id}
-      LIMIT 1
-    `);
+    const [row, present, permissions] = await Promise.all([
+      getSpaceHost(tx, spaceId),
+      tx.query(sql<ExistingSeat>`
+        SELECT id, participation_revision, joined, deleted_at FROM spaces_users
+        WHERE id = ${id}
+        LIMIT 1
+      `),
+      readMutationPermissionSnapshot(ctx),
+    ]);
+    assertSpaceNotStopped(row);
     const existing = present[0];
     const alreadyParticipant =
       existing !== undefined && existing.deleted_at === null;
     const participationRevision = existing?.participation_revision ?? 0;
-    await assertMayJoin(ctx, spaceId);
-    if (!alreadyParticipant) {
-      await registerParticipant(ctx, spaceId, id, actorMemberId);
-    }
-    await tx.run(
-      sql`UPDATE spaces_users SET joined = ${true} WHERE id = ${id} AND deleted_at IS NULL`
-    );
-    await transferHostIfHosting(ctx, row, spaceId, actorMemberId);
+    await assertMayJoin(ctx, { row, existing, actorMemberId, permissions });
     const membershipEventId = env.createId();
     const writes: Promise<unknown>[] = [
+      alreadyParticipant
+        ? tx.run(
+            sql`UPDATE spaces_users SET joined = ${true} WHERE id = ${id} AND deleted_at IS NULL`
+          )
+        : registerParticipant(ctx, spaceId, id, actorMemberId),
+      transferHostIfHosting(ctx, row, spaceId, actorMemberId),
       announceSpaceRoomMembership(
         { tx, env },
         {

@@ -216,7 +216,9 @@ test('a new move arc cancels stale pending move beats without interleaving or ca
   ]);
   port.play('checkmate');
   port.play('lose');
+  port.play('rating-loss');
   await Promise.resolve();
+  expect(heard).toHaveLength(4);
   clock.advance(50);
   port.play('rating-loss');
   await Promise.resolve();

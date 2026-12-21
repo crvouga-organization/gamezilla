@@ -172,6 +172,7 @@ type DrainAndNotifyArgs = {
   readonly maxPasses?: number;
   readonly limit?: number;
   readonly shouldYield?: () => boolean;
+  readonly afterBatch?: (processed: number) => Promise<void>;
   readonly service?: ServiceRecorder;
   readonly reportReadyAge?: (elapsedMs: number) => void;
 };
@@ -270,6 +271,7 @@ async function drainPasses(
   for (let pass = 0; pass < maxPasses; pass++) {
     const outcome = await drainPass(context, pass + 1 >= maxPasses);
     processed += outcome.processed;
+    await context.args.afterBatch?.(outcome.processed);
     if (!outcome.more) break;
   }
   return processed;

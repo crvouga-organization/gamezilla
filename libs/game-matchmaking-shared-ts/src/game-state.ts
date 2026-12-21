@@ -157,7 +157,7 @@ export function matchPhase(
   return started ? 'playing' : 'opening';
 }
 
-export type MatchPhase = ReturnType<typeof matchPhase>;
+type MatchPhase = ReturnType<typeof matchPhase>;
 type Exit = 'abort' | 'resign';
 type Transition = {
   readonly leave: Exit | null;

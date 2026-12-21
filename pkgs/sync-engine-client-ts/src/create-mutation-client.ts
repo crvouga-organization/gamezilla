@@ -177,26 +177,22 @@ async function runQueueAttempt<A>(
 ): Promise<QueuedMutationOutcome> {
   return args.db.transaction(async (txc) => {
     bindTxToDb(txc, args.db);
-    if (args.mutation.pendingUx === 'pending') {
-      const existing = await reobserveParsedPendingChoice({
-        db: txc,
-        clientId: args.clientId,
-        mutationName: args.mutation.name,
-        parsedValue: args.value,
-      });
-      if (existing !== null) {
-        return {
-          mutationId: existing,
-          capture: { tables: [], ids: {}, images: {} },
-          reobserved: true,
-        };
-      }
-    }
+    const pendingChoice =
+      args.mutation.pendingUx === 'pending'
+        ? reobserveParsedPendingChoice({
+            db: txc,
+            clientId: args.clientId,
+            mutationName: args.mutation.name,
+            parsedValue: args.value,
+          })
+        : undefined;
+    void pendingChoice?.catch(() => undefined);
     return writeQueuedMutation({
       tx: txc,
       args,
       attempt,
       loadAst: () => AST_MUTATION_SQL.load(),
+      ...(pendingChoice === undefined ? {} : { pendingChoice }),
     });
   });
 }

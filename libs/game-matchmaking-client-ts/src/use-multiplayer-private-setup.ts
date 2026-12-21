@@ -44,6 +44,41 @@ function choosingSetup(
   );
 }
 
+function useAcceptedSetup(
+  game: Accessor<MultiplayerGame | null>,
+  myId: Accessor<string>
+) {
+  const [accepted, setAccepted] = createSignal<
+    ArrangedSetup & { ownerId: string }
+  >();
+  const choose = async (
+    setup: string,
+    send: (value: string) => Promise<void>
+  ) => {
+    const gameId = game()?.id;
+    const ownerId = myId();
+    await send(setup);
+    if (gameId !== undefined && gameId === game()?.id && ownerId === myId())
+      setAccepted({ gameId, ownerId, setup });
+  };
+  const confirmed = () => {
+    const choice = accepted();
+    const current = game();
+    if (
+      !choice ||
+      !current ||
+      choice.gameId !== current.id ||
+      choice.ownerId !== myId()
+    )
+      return null;
+    const side = multiplayerSideOf(current, choice.ownerId);
+    return side !== null && setupReadySides(current).includes(side)
+      ? choice.setup
+      : null;
+  };
+  return { choose, confirmed };
+}
+
 export function useMultiplayerPrivateSetup(
   game: Accessor<MultiplayerGame | null>,
   myId: Accessor<string>
@@ -64,12 +99,14 @@ export function useMultiplayerPrivateSetup(
     return multiplayerSideOf(current, myId());
   });
   const { draft, arrangeFor } = useArrangedSetup(game);
+  const { choose, confirmed } = useAcceptedSetup(game, myId);
   const ownSetup = (): string | null =>
-    own.isLoading() ? null : (own.rows()[0]?.setup ?? null);
+    own.isLoading() ? null : (own.rows()[0]?.setup ?? confirmed());
   return {
     has: (): boolean => setupRules() !== undefined,
     side,
     own: ownSetup,
+    choose,
     isLoading: own.isLoading,
     draft,
     choosing: (): boolean => choosingSetup(game(), side(), own.isLoading()),

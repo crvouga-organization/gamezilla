@@ -45,12 +45,22 @@ function assertExistingPositionMatches(
     );
 }
 
-function saveAttemptPositionKeep(
+function continuationChangedError(): MutationError {
+  return new MutationError(
+    'PUZZLE_CONTINUATION_CHANGED',
+    'Your chosen continuation changed. Review the kept positions and choose again.'
+  );
+}
+
+function buildPositionWrites(
   ctx: MutationCtx,
   args: SaveAttemptPositionArgs,
-  existing: AttemptPosition | undefined,
-  activityOrderSql: ReturnType<typeof sql>
-): Promise<unknown> {
+  existing: AttemptPosition | undefined
+) {
+  const activityOrderSql =
+    args.activityOrder === undefined
+      ? sql`(SELECT COALESCE(MAX(activity_order), 0) + 1 FROM puzzle_content_attempts WHERE owner_id = ${args.attempt.owner_id})`
+      : sql`${args.activityOrder}`;
   const writes: Promise<unknown>[] = [];
   if (existing === undefined) {
     writes.push(
@@ -60,14 +70,13 @@ function saveAttemptPositionKeep(
       `)
     );
   }
-  writes.push(
-    ctx.tx.run(sql`
-      UPDATE puzzle_content_attempts SET current_position_id = ${args.positionId},
-        activity_order = ${activityOrderSql}
-      WHERE id = ${args.attempt.id} AND current_position_id = ${args.parentId} AND deleted_at IS NULL
-    `)
-  );
-  if (existing === undefined) {
+  const updateAttempt = ctx.tx.run(sql`
+    UPDATE puzzle_content_attempts SET current_position_id = ${args.positionId},
+      activity_order = ${activityOrderSql}
+    WHERE id = ${args.attempt.id} AND current_position_id = ${args.parentId} AND deleted_at IS NULL
+  `);
+  writes.push(updateAttempt);
+  if (args.onConflict === 'keep' && existing === undefined) {
     writes.push(
       ctx.tx.run(sql`
         UPDATE puzzle_content_positions SET conflicted = ${true}
@@ -82,7 +91,7 @@ function saveAttemptPositionKeep(
     );
   }
   if (args.afterWrite !== undefined) writes.push(args.afterWrite());
-  return finishWriteWave(ctx.tx, Promise.all(writes));
+  return { writes, updateAttempt };
 }
 
 export async function saveAttemptPosition(
@@ -91,31 +100,15 @@ export async function saveAttemptPosition(
 ): Promise<void> {
   const existing = await resolveExistingPosition(ctx, args);
   if (existing !== undefined) assertExistingPositionMatches(existing, args);
-  const activityOrderSql =
-    args.activityOrder === undefined
-      ? sql`(SELECT COALESCE(MAX(activity_order), 0) + 1 FROM puzzle_content_attempts WHERE owner_id = ${args.attempt.owner_id})`
-      : sql`${args.activityOrder}`;
-  if (args.onConflict === 'keep') {
-    await saveAttemptPositionKeep(ctx, args, existing, activityOrderSql);
-    return;
+  const refuseStale = args.onConflict === 'refuse' && existing === undefined;
+  if (refuseStale && args.attempt.current_position_id !== args.parentId) {
+    throw continuationChangedError();
   }
-  const [, changed] = await Promise.all([
-    existing === undefined
-      ? ctx.tx.run(sql`
-        INSERT INTO puzzle_content_positions (id, owner_id, attempt_id, parent_id, history, conflicted)
-        VALUES (${args.positionId}, ${args.attempt.owner_id}, ${args.attempt.id}, ${args.parentId}, ${args.history}, ${false})
-      `)
-      : Promise.resolve(),
-    ctx.tx.run(sql`
-      UPDATE puzzle_content_attempts SET current_position_id = ${args.positionId},
-        activity_order = ${activityOrderSql}
-      WHERE id = ${args.attempt.id} AND current_position_id = ${args.parentId} AND deleted_at IS NULL
-    `),
-    args.afterWrite?.() ?? Promise.resolve(),
-  ]);
-  if (changed.changes > 0 || existing !== undefined) return;
-  throw new MutationError(
-    'PUZZLE_CONTINUATION_CHANGED',
-    'Your chosen continuation changed. Review the kept positions and choose again.'
-  );
+  const { writes, updateAttempt } = buildPositionWrites(ctx, args, existing);
+  const pending = Promise.all(writes);
+  await (args.onConflict === 'keep'
+    ? finishWriteWave(ctx.tx, pending)
+    : pending);
+  if (!refuseStale || ctx.env.serverNow === undefined) return;
+  if ((await updateAttempt).changes === 0) throw continuationChangedError();
 }

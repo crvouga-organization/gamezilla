@@ -3,7 +3,6 @@ import { openGameHistory } from '@libs/game-session-harness-ts/game-history-acti
 import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
 import {
-  playedRules,
   playedRulesOf,
   publicPosition,
 } from '@libs/game-session-harness-ts/played-rules';
@@ -35,10 +34,10 @@ forEveryTurnGame(
       await result.expect.text('3 points', { exact: false });
       await result.tap();
       await ui.get('game-history-review-move').expect.visible();
-      const rules = setups
-        ? playedRules(game.shared.turnGame.rules, setups, 'reveal-on-victory')
-        : playedRulesOf(game);
-      const expected = rules.replay(firstSideVictory, firstSideVictory.length);
+      const expected = playedRulesOf(game, 'review').replay(
+        firstSideVictory,
+        firstSideVictory.length
+      );
       expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(
         publicPosition(expected)
       );

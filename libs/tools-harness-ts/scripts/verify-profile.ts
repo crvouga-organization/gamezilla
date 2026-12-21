@@ -126,12 +126,13 @@ function isSuiteName(value: string): value is NightlySuiteName {
 export function activeProfile(
   env: NodeJS.ProcessEnv = process.env
 ): VerifyProfile {
-  const name = env[PROFILE_ENV]?.trim() ?? '';
-  if (name === '') return PROFILES.release;
+  const name = env[PROFILE_ENV]?.trim() || 'release';
   if (!isProfileName(name))
     throw new Error(
       `${PROFILE_ENV}=${name} is not a verification profile (${Object.keys(PROFILES).join(', ')})`
     );
+  if (name === 'release' && env['VERIFY_KEEP_GOING'] === '1')
+    return { ...PROFILES.release, continueAfterFailure: true };
   return PROFILES[name];
 }
 

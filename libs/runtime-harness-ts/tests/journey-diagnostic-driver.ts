@@ -47,7 +47,14 @@ export function journeyDiagnosticDriver(input: {
           if (input.visible.includes(id))
             throw new Error('Timed out after 20000ms waiting for hidden');
         },
-        text: unused,
+        text: async (expected, options) => {
+          const value = input.texts[id];
+          const matches =
+            options?.exact === false
+              ? value?.includes(expected)
+              : value === expected;
+          if (!matches) throw new Error('Timed out waiting for expected text');
+        },
       },
     }),
   };

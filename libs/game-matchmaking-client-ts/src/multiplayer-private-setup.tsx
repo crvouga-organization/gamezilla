@@ -48,7 +48,7 @@ export function MultiplayerSetupActions(props: {
         offline={!sync.status().online}
         complete={props.setup.complete()}
         randomize={() => props.setup.random()}
-        choose={() => props.onChoose(props.setup.draft())}
+        choose={() => props.setup.choose(props.setup.draft(), props.onChoose)}
       />
     </Show>
   );

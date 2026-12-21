@@ -73,10 +73,9 @@ function expectRealmInspection(
 
 function boardStates(playing: Users) {
   return playing.map((user) => {
-    const doc = new DOMParser().parseFromString(
-      inspectionSchema.parse(user.inspection).html,
-      'text/html'
-    );
+    const snapshot = inspectionSchema.parse(user.inspection);
+    expect(snapshot.controls.length).toBeGreaterThan(0);
+    const doc = new DOMParser().parseFromString(snapshot.html, 'text/html');
     expect(
       doc.querySelector('[data-testid="multiplayer-board-probe"]')
     ).toBeNull();

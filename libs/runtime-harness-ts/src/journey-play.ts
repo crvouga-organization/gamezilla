@@ -3,6 +3,7 @@ import {
   readPuzzleOnBoard,
   readPuzzleState,
 } from '@libs/game-session-harness-ts/puzzle-probe';
+import { openGamePuzzles } from '@libs/game-session-harness-ts/puzzle-screen';
 import { JOURNEY_WAIT_MS } from '@libs/runtime-harness-ts/journey-gestures';
 import {
   expectMultiplayerWaiting,
@@ -22,11 +23,7 @@ export function openPuzzles(d: Device): Transition {
     'Opens chess puzzles',
     ['App: Puzzles'],
     async () => {
-      await d.hit(H.gameChoice('puzzle'));
-      await d.ui
-        .get(H.chessPuzzleStart)
-        .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
-      await d.hit(H.chessPuzzleStart);
+      await d.w.s.apply(openGamePuzzles, d.id, 'chess');
       await d.see(H.chessPuzzlePlayScreen);
     },
   ];

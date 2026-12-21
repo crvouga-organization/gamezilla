@@ -27,6 +27,7 @@ bindDecisions({
     'application decision': personApplicationLayer(() => 'profile'),
     'server enforcement': serverEnforcementLayer({
       tables: [
+        matchmakingOwners,
         ...FRIENDS_TABLES,
         matchmakingOwners,
         ...PROFILE_TABLES,
