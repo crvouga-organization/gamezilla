@@ -111,10 +111,17 @@ async function packItemTables(
 ) {
   const ids = [...new Set(requests.map((request) => request.revisionId))];
   const items = await ctx.db.query(sql`
-    SELECT i.* FROM puzzle_content_pack_items i
-    INNER JOIN puzzle_content_revisions r ON r.id = i.pack_revision_id
-    INNER JOIN puzzle_content_publications d ON d.id = r.document_id
-    WHERE r.id IN (${contentIds(ids)}) AND d.published_revision_id IS NOT NULL ORDER BY i.position ASC NULLS LAST, i.id ASC
+    WITH published_packs AS (
+      SELECT r.id
+      FROM puzzle_content_revisions r
+      INNER JOIN puzzle_content_publications d ON d.id = r.document_id
+      WHERE r.id IN (${contentIds(ids)}) AND d.published_revision_id IS NOT NULL
+      GROUP BY r.id
+    )
+    SELECT i.*
+    FROM published_packs p
+    INNER JOIN puzzle_content_pack_items i ON i.pack_revision_id = p.id
+    ORDER BY i.position ASC NULLS LAST, i.id ASC
   `);
   const itemsByPack = new Map<string, Row[]>();
   for (const row of items) {
