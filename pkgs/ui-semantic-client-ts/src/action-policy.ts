@@ -273,6 +273,7 @@ const tasks = {
   share: [ShareIcon, 'relationship'],
   unfriend: [XIcon, 'relationship'],
   block: [LockIcon, 'exit'],
+  report: [FlagIcon, 'exit'],
   account: [UserIcon, 'navigation'],
   'sign-in': [LogInIcon, 'navigation'],
   settings: [SettingsIcon, 'navigation'],
@@ -320,8 +321,7 @@ export type Option = {
       readonly description: string;
     }
   | { readonly task: 'open'; readonly panel: string }
-  | { readonly task: 'block'; readonly reportReason?: string }
-  | { readonly task: Exclude<OptionTask, 'connectivity' | 'open' | 'block'> }
+  | { readonly task: Exclude<OptionTask, 'connectivity' | 'open'> }
 );
 
 export function optionsPolicy(scope: OptionScope) {
@@ -366,8 +366,6 @@ const OPTION_IDS: Partial<Record<OptionTask, string>> = {
 
 function identifier(option: Option): string {
   if (option.task === 'open') return option.panel;
-  if (option.task === 'block' && option.reportReason)
-    return `block-report-${option.reportReason}`;
   return OPTION_IDS[option.task] ?? option.task;
 }
 
@@ -378,7 +376,7 @@ export function optionPolicy(
   const [icon, group] = tasks[option.task];
   return {
     id: identifier(option),
-    icon: option.task === 'block' && option.reportReason ? FlagIcon : icon,
+    icon,
     label: option.label,
     onClick: option.run,
     disabled: option.disabled,

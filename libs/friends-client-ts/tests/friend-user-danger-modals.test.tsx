@@ -1,5 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { FriendUserDangerModals } from '@libs/friends-client-ts/friend-user-danger-modals';
+import { useFriendOptions } from '@libs/friends-client-ts/use-friend-options';
+import type { ReportReason } from '@libs/friends-shared-ts/block-user-mutation';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
@@ -12,6 +14,7 @@ import {
   type UiCue,
 } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
+import { createSignal } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -24,9 +27,10 @@ const USERNAME = 'alex';
 function renderModals(input: {
   readonly removeOpen: boolean;
   readonly blockOpen: boolean;
-  readonly reporting?: boolean;
+  readonly reportOpen?: boolean;
   readonly onRemove: () => Promise<void>;
   readonly onBlock: () => Promise<void>;
+  readonly onReport?: (reason: ReportReason) => Promise<void>;
   readonly onClose: () => void;
   readonly cues?: UiCue[];
 }): ReturnType<typeof createHarnessClock> {
@@ -42,11 +46,13 @@ function renderModals(input: {
               name={`@${USERNAME}`}
               removeOpen={input.removeOpen}
               blockOpen={input.blockOpen}
-              reporting={input.reporting ?? false}
+              reportOpen={input.reportOpen ?? false}
               onCloseRemove={input.onClose}
               onCloseBlock={input.onClose}
+              onCloseReport={input.onClose}
               onRemove={input.onRemove}
               onBlock={input.onBlock}
+              onReport={input.onReport ?? (async () => {})}
             />
           </TaskSession>
         </FeedbackRecorder>
@@ -194,50 +200,138 @@ test('removing a friend is heard as a deletion and blocking is not', async () =>
   expect(blocked).not.toContain('delete');
 });
 
-test('report and block requires confirmation and only confirms queuing', async () => {
-  let sent = 0;
+test('report and block requires choosing a reason in the unified dialog and only confirms queuing', async () => {
+  const sent: ReportReason[] = [];
   const pending = Promise.withResolvers<void>();
   const harness = renderModals({
     removeOpen: false,
-    blockOpen: true,
-    reporting: true,
+    blockOpen: false,
+    reportOpen: true,
     onRemove: async () => {},
-    onBlock: async () => {
-      sent++;
+    onBlock: async () => {},
+    onReport: async (reason) => {
+      sent.push(reason);
       await pending.promise;
     },
     onClose: () => {},
   });
   await textShown('Report and block @alex?');
-  expect(sent).toBe(0);
-  fireEvent.click(screen.getByTestId(Handles.friendBlockConfirm(USERNAME)));
+  const submit = screen.getByTestId(Handles.friendBlockConfirm(USERNAME));
+  expect(submit).toBeDisabled();
+  expect(sent).toEqual([]);
+
+  fireEvent.click(screen.getByTestId(Handles.friendReportReason('harassment')));
+  expect(submit).not.toBeDisabled();
+
+  fireEvent.click(submit);
   reachPendingState(harness.clock);
   await textShown('Queuing report and block request…');
   expect(screen.queryByTestId(Handles.friendBlockSuccess(USERNAME))).toBeNull();
   pending.resolve();
   await textShown('Report and block request queued');
   expect(screen.queryByText(/is blocked/i)).toBeNull();
-  expect(sent).toBe(1);
+  expect(sent).toEqual(['harassment']);
 });
 
-test('a failed report offers standalone blocking and allows a retry', async () => {
-  let attempts = 0;
+test('a failed report offers standalone blocking and retries with the chosen reason', async () => {
+  const attempts: ReportReason[] = [];
   renderModals({
     removeOpen: false,
-    blockOpen: true,
-    reporting: true,
+    blockOpen: false,
+    reportOpen: true,
     onRemove: async () => {},
-    onBlock: async () => {
-      if (++attempts === 1) throw new Error('storage full');
+    onBlock: async () => {},
+    onReport: async (reason) => {
+      attempts.push(reason);
+      if (attempts.length === 1) throw new Error('storage full');
     },
     onClose: () => {},
   });
-  const retry = () =>
+  fireEvent.click(screen.getByTestId(Handles.friendReportReason('spam')));
+  const confirm = () =>
     fireEvent.click(screen.getByTestId(Handles.friendBlockConfirm(USERNAME)));
-  retry();
+  confirm();
   await textShown('Try again, or block them without reporting.');
   expect(screen.queryByTestId(Handles.friendBlockSuccess(USERNAME))).toBeNull();
-  retry();
+  confirm();
   await textShown('Report and block request queued');
-  expect(attempts).toBe(2);
+  expect(attempts).toEqual(['spam', 'spam']);
+});
+
+test('reopening the report dialog resets the previously chosen reason', async () => {
+  const harness = createHarnessClock();
+  let setOpen: ((open: boolean) => void) | undefined;
+  renderWithI18n(() => {
+    const [open, updateOpen] = createSignal(true);
+    setOpen = updateOpen;
+    return (
+      <ClockProvider clock={harness.clock} timers={harness.timers}>
+        <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+          <TaskSession>
+            <FriendUserDangerModals
+              username={USERNAME}
+              name={`@${USERNAME}`}
+              removeOpen={false}
+              blockOpen={false}
+              reportOpen={open()}
+              onCloseRemove={() => {}}
+              onCloseBlock={() => {}}
+              onCloseReport={() => updateOpen(false)}
+              onRemove={async () => {}}
+              onBlock={async () => {}}
+              onReport={async () => {}}
+            />
+          </TaskSession>
+        </TaskContext>
+      </ClockProvider>
+    );
+  });
+  fireEvent.click(screen.getByTestId(Handles.friendReportReason('content')));
+  expect(
+    screen.getByTestId(Handles.friendBlockConfirm(USERNAME))
+  ).not.toBeDisabled();
+
+  setOpen?.(false);
+  await waitFor(() =>
+    expect(
+      screen.queryByTestId(Handles.friendBlockConfirm(USERNAME))
+    ).toBeNull()
+  );
+
+  setOpen?.(true);
+  await textShown('Report and block @alex?');
+  expect(
+    screen.getByTestId(Handles.friendBlockConfirm(USERNAME))
+  ).toBeDisabled();
+});
+
+test('friend profile options expose a single unified Report and block entry', () => {
+  let reported = 0;
+  let captured: readonly { label: string; task: string }[] = [];
+  renderWithI18n(() => {
+    const options = useFriendOptions({
+      status: () => 'friends',
+      onRemove: () => {},
+      onBlock: () => {},
+      onReport: () => {
+        reported += 1;
+      },
+      username: () => USERNAME,
+      onShare: () => undefined,
+    });
+    captured = options().map((option) => ({
+      label: option.label,
+      task: option.task,
+    }));
+    options()
+      .find((option) => option.task === 'report')
+      ?.run();
+    return null;
+  });
+  expect(captured).toEqual([
+    { label: 'Remove friend', task: 'unfriend' },
+    { label: 'Block', task: 'block' },
+    { label: 'Report and block', task: 'report' },
+  ]);
+  expect(reported).toBe(1);
 });
