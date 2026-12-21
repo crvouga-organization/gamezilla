@@ -1,3 +1,4 @@
+import type { MutationDb } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type {
   TopicMap,
   TopicMapEntry,
@@ -5,72 +6,64 @@ import type {
 import {
   multiplayerTopics,
   multiplayerTopicsByRow,
+  multiplayerTopicsForGameId,
   profileMatchPeerTopicsByRow,
 } from './multiplayer-topics';
 
+const PLAYER_KEYS = ['white_id', 'black_id', 'red_id', 'blue_id'] as const;
+
+function rowOwners(row: Readonly<Record<string, unknown>>): string[] {
+  return PLAYER_KEYS.map((key) => String(row[key] ?? '')).filter(
+    (id) => id.length > 0
+  );
+}
+
+function gameTopics(row: Readonly<Record<string, unknown>>, db?: MutationDb) {
+  const owners = rowOwners(row);
+  return owners.length === 0 && typeof row['id'] === 'string'
+    ? multiplayerTopicsForGameId(row['id'], db)
+    : multiplayerTopics(owners, db);
+}
+
+const ownerTopic = (
+  row: Readonly<Record<string, unknown>>,
+  ctx: { readonly actorId: string }
+) => [`user:${String(row['owner_id'] ?? ctx.actorId)}`] as const;
+
 const ownedRows: TopicMapEntry = {
-  topics(row, ctx, db) {
-    return multiplayerTopics([String(row['owner_id'] ?? ctx.actorId)], db);
-  },
-  topicsByRow(rows, ctx, db) {
-    return multiplayerTopicsByRow(
+  topics: (row, ctx, db) =>
+    multiplayerTopics([String(row['owner_id'] ?? ctx.actorId)], db),
+  topicsByRow: (rows, ctx, db) =>
+    multiplayerTopicsByRow(
       rows.map((row) => [String(row['owner_id'] ?? ctx.actorId)]),
       db
-    );
-  },
+    ),
 };
 
 export const MULTIPLAYER_TOPIC_MAP = {
   chess_multiplayer_games: {
-    topics(row, _ctx, db) {
-      return multiplayerTopics(
-        ['white_id', 'black_id', 'red_id', 'blue_id'].map((key) =>
-          String(row[key] ?? '')
-        ),
-        db
-      );
-    },
-    topicsByRow(rows, _ctx, db) {
-      return multiplayerTopicsByRow(
-        rows.map((row) =>
-          ['white_id', 'black_id', 'red_id', 'blue_id'].map((key) =>
-            String(row[key] ?? '')
-          )
-        ),
-        db
-      );
-    },
+    topics: (row, _ctx, db) => gameTopics(row, db),
+    topicsByRow: (rows, _ctx, db) =>
+      rows.length === 1 && rows[0] !== undefined
+        ? gameTopics(rows[0], db).then((topics) => [topics])
+        : multiplayerTopicsByRow(rows.map(rowOwners), db),
   },
   chess_multiplayer_players: ownedRows,
   chess_opponent_searches: ownedRows,
-  chess_multiplayer_ratings: {
-    topics(row, ctx) {
-      return [`user:${String(row['owner_id'] ?? ctx.actorId)}`];
-    },
-  },
+  chess_multiplayer_ratings: { topics: ownerTopic },
   chess_multiplayer_setups: {
-    topics(row, ctx) {
-      return [`user:${String(row['owner_id'] ?? ctx.actorId)}`];
-    },
+    topics: ownerTopic,
     rowImage: { publish: () => false },
   },
   chess_multiplayer_hands: {
-    topics(row, ctx) {
-      return [`user:${String(row['owner_id'] ?? ctx.actorId)}`];
-    },
+    topics: ownerTopic,
     rowImage: { publish: () => false },
   },
   chess_multiplayer_hidden: {
-    topics() {
-      return [];
-    },
+    topics: () => [],
     rowImage: { publish: () => false },
   },
-  chess_multiplayer_commands: {
-    topics(row, ctx) {
-      return [`user:${String(row['owner_id'] ?? ctx.actorId)}`];
-    },
-  },
+  chess_multiplayer_commands: { topics: ownerTopic },
 } satisfies TopicMap;
 
 export const MULTIPLAYER_FOREIGN_TOPICS = {

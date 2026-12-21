@@ -432,7 +432,7 @@ function extractWrittenIds(query: Sql<unknown>): QueryRow[] | null {
   return null;
 }
 
-type Seal = (tx: object) => void;
+type Seal = (tx: object, pending?: Promise<unknown>) => void;
 type TableWrittenListener = (table: string) => void;
 
 const SEALS = new WeakMap<object, Seal>();
@@ -474,6 +474,6 @@ export function finishWriteWave<T>(
   pending: Promise<T>
 ): Promise<T> {
   const scope = getRequestReadScope(tx);
-  if (scope !== undefined) SEALS.get(scope)?.(tx);
+  if (scope !== undefined) SEALS.get(scope)?.(tx, pending);
   return pending;
 }
