@@ -21,6 +21,13 @@ test('a phone status line takes the room its words need and leaves the rest to t
   }
 });
 
+test('a status sentence outside a turn pill gets the room to end', () => {
+  for (const css of [stage, rail])
+    expect(css).toMatch(
+      /& > \.status:not\(:has\(\[data-turn-pill\]\)\) \{\s*max-width: max\(64%, 14rem\);/
+    );
+});
+
 test('the latest move drops its number whole before its words are cut', () => {
   const body =
     moves

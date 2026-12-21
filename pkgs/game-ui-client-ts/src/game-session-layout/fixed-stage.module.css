@@ -209,6 +209,9 @@
       height: 100%;
       font-size: var(--ui-text-caption-size);
     }
+    & > .status:not(:has([data-turn-pill])) {
+      max-width: max(64%, 14rem);
+    }
     & > .strip {
       flex: 1 1 0;
       min-width: var(--ui-control-size-md);
