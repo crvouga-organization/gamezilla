@@ -47,3 +47,45 @@ test('composing the chess screen without its preview names the missing annotatio
     })
   ).toThrow('chess preview annotation');
 });
+
+test.each(['light-cycles', 'chess', 'hearts', 'battleship', 'word-tiles'])(
+  'the %s guest sees who is offline and can leave while play is paused',
+  (spaceGame) => {
+    const { clock, timers } = createHarnessClock();
+    const view = renderWithI18n(() => (
+      <ClockProvider clock={clock} timers={timers}>
+        <ThemeProvider>
+          {space.render(space.args, {
+            globals: { spaceGame, spaceViewpoint: 'guestHostOffline' },
+            parameters,
+          })}
+        </ThemeProvider>
+      </ClockProvider>
+    ));
+    try {
+      const notice = document.querySelector(
+        '[data-testid="space-host-offline"]'
+      );
+      expect(notice?.textContent).toContain('bob is offline');
+      expect(notice?.textContent).toContain('Reconnecting automatically');
+      const actions = view.getByRole('group', { name: 'Game actions' });
+      expect(actions.closest('fieldset')?.disabled).toBe(true);
+      expect(actions.querySelector('button')).toBeNull();
+      expect(actions.textContent).toContain('Paused');
+      expect(
+        view
+          .getByRole('button', { name: 'Leave space' })
+          .hasAttribute('disabled')
+      ).toBe(false);
+      if (spaceGame === 'light-cycles') {
+        expect(
+          view
+            .getByTestId('space-light-cycles-arena')
+            .getAttribute('data-interactive')
+        ).toBe('false');
+      }
+    } finally {
+      view.unmount();
+    }
+  }
+);

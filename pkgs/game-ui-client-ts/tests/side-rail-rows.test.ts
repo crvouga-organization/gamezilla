@@ -14,6 +14,8 @@ function sheet(name: string) {
 }
 
 const css = await sheet('side-rail');
+const compactRail =
+  /@container game-column \(\(width >= 550px\) and \(height < 440px\)\) or \(\s*\(width >= 880px\) and \(height < 540px\)\s*\) \{/;
 
 // regression: side-rail-seats-cover-status-on-short-desktops
 test('a short desktop side rail takes room from the seats, not the status or the actions', () => {
@@ -48,12 +50,21 @@ test('puzzle and watcher headings draw inside the same space the rail reserves',
   );
 });
 
+test('compact session targets wrap below the title in space reserved by the rail', async () => {
+  const screen = await sheet('../game-screen/game-screen');
+  const compact = screen.split(compactRail)[1] ?? '';
+  expect(compact).toMatch(/flex-wrap: wrap;[\s\S]*display: contents;/);
+  expect(compact).toMatch(/\[data-wrap="true"\]\s*\{\s*flex-basis: 100%;/);
+  expect(compact).toMatch(
+    /&,\s*& \+ \[data-game-fixed\]\s*\{\s*--game-side-head: 4rem;/
+  );
+  expect(compact).toContain(':not([data-game-replay], [data-puzzle-attempt])');
+});
+
 test('tall puzzle commands only use the compact side rail range', async () => {
   const fixed = await sheet('fixed-stage');
-  const compact =
-    /@container game-column \(\(width >= 550px\) and \(height < 440px\)\) or \(\s*\(width >= 880px\) and \(height < 540px\)\s*\) \{/;
-  expect(css).toMatch(compact);
-  const group = fixed.split(compact)[1]?.split('\n}')[0];
+  expect(css).toMatch(compactRail);
+  const group = fixed.split(compactRail)[1]?.split('\n}')[0];
   expect(group).toContain('.fixed[data-puzzle-attempt] > .commands');
   expect(group).toContain('.fixed[data-puzzle-attempt] > .companion');
 });
