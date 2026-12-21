@@ -282,6 +282,67 @@ describe('AuthSnapshotRefresher device moves', () => {
   });
 });
 
+describe('AuthSnapshotRefresher query efficiency', () => {
+  let sqlClient: SqlClient;
+
+  beforeEach(async () => {
+    sqlClient = await openAuthDb();
+  });
+
+  afterEach(async () => {
+    await sqlClient.disconnect();
+  });
+
+  test('reads auth_devices once and batches OAuth provider mirror lookups into a single query', async () => {
+    const queries: string[] = [];
+    const observeQuery = (inner: SqlClient): SqlClient => ({
+      ...inner,
+      query: (q) => {
+        queries.push(q.sql);
+        return inner.query(q);
+      },
+    });
+    const observed: SqlClient = {
+      ...observeQuery(sqlClient),
+      transaction: (fn, mode) =>
+        sqlClient.transaction((tx) => fn(observeQuery(tx)), mode),
+    };
+    const refresher = new AuthSnapshotRefresher(observed, AUTH_SERVER);
+
+    await refresher.refresh({
+      ...REFRESH_INPUTS,
+      user: {
+        ...AUTH_USER,
+        identities: [
+          {
+            provider: 'google',
+            providerUserId: 'google-sub-1',
+            email: 'alice@example.com',
+            emailVerified: true,
+            isPrivateEmail: false,
+            emailForwarding: false,
+            name: 'Alice',
+            linkedAt: '2026-01-01T00:00:00.000Z',
+            lastSignInAt: null,
+          },
+        ],
+      },
+    });
+
+    const deviceReads = queries.filter((text) =>
+      text.includes('FROM auth_devices')
+    );
+    const externalReads = queries.filter((text) =>
+      text.includes('FROM auth_external_accounts')
+    );
+    expect(deviceReads).toHaveLength(1);
+    expect(externalReads).toHaveLength(2);
+    expect(externalReads.some((text) => text.includes('provider IN ('))).toBe(
+      true
+    );
+  });
+});
+
 function countingDeviceSqlClient(db: SqlClient) {
   const deviceSelects: string[] = [];
   const deviceUpdates: string[] = [];
