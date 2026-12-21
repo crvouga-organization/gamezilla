@@ -44,7 +44,7 @@ function optionValueLabel(
   };
 }
 
-export function rulesSummary(
+function rulesSummary(
   groups: readonly GameOptionGroup[],
   position: string
 ): string | undefined {

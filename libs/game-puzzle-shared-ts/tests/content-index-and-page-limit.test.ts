@@ -84,3 +84,58 @@ test('puzzleContentPublished and puzzleContentPlatformPacks cap publications ins
     );
   });
 });
+
+async function seedPackItems(
+  fixture: ContentFixture,
+  rows: readonly (readonly [string, string, string, number])[]
+): Promise<void> {
+  await insertRows(
+    fixture,
+    rows,
+    (chunk) => sql`
+      INSERT INTO puzzle_content_pack_items (
+        id, pack_revision_id, puzzle_id, position
+      ) VALUES ${bulk(chunk.map((row) => [row[0], row[1], row[2], row[3]]))}
+    `
+  );
+}
+
+test('puzzleContentPackItems resolves published packs in a CTE before joining pack items', async () => {
+  await withContentQueryFixture(async (fixture) => {
+    await seedLargeContentCatalogue(fixture);
+    await seedPackItems(fixture, [
+      ['item-2', 'p0001-edition', 'puzzle-2', 2],
+      ['item-0', 'p0001-edition', 'puzzle-0', 0],
+      ['item-1', 'p0001-edition', 'puzzle-1', 1],
+    ]);
+
+    const statements: string[] = [];
+    const baseQuery = fixture.db.query.bind(fixture.db);
+    fixture.db.query = (statement) => {
+      statements.push(statement.sql);
+      return baseQuery(statement);
+    };
+
+    const { run } = contentQueryRunner(fixture);
+    const result = await run('puzzleContentPackItems', {
+      revisionId: 'p0001-edition',
+    });
+    expect(result.status).toBe('ok');
+    expect(result.status === 'ok' && 'tables' in result).toBe(true);
+    if (result.status === 'ok' && 'tables' in result) {
+      const items = result.tables['puzzle_content_pack_items'] ?? [];
+      expect(items.map((row) => row['id'])).toEqual([
+        'item-0',
+        'item-1',
+        'item-2',
+      ]);
+    }
+    const itemsSql = statements.find((s) =>
+      s.includes('puzzle_content_pack_items')
+    );
+    expect(itemsSql).toBeDefined();
+    expect(itemsSql).toMatch(
+      /WITH\s+published_packs\s+AS\s*\([\s\S]*GROUP BY\s+r\.id[\s\S]*\)\s*SELECT\s+i\.\*[\s\S]*FROM\s+published_packs/i
+    );
+  });
+});

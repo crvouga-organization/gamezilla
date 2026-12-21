@@ -21,7 +21,7 @@ export function chessStoryMoves(actions: readonly string[]) {
   return rules.moves(finalPosition, '', actions);
 }
 
-export const REVIEWED_MOVES = chessStoryMoves([
+const REVIEWED_MOVES = chessStoryMoves([
   'e2e4',
   'e7e5',
   'g1f3',
@@ -60,7 +60,7 @@ const GAME = {
   ),
 };
 
-export const ACCOMPANIED_MOVES = REVIEWED_MOVES.slice(0, 8);
+const ACCOMPANIED_MOVES = REVIEWED_MOVES.slice(0, 8);
 
 export type AccompaniedArgs = AccompaniedGameStoryArgs & {
   readonly suggested: string | null;
@@ -97,7 +97,7 @@ export function ChessAccompaniedGameStory(props: AccompaniedArgs): JSX.Element {
   );
 }
 
-export const FOLLOWED_MOVES = chessStoryMoves([
+const FOLLOWED_MOVES = chessStoryMoves([
   'e2e4',
   'e7e5',
   'g1f3',

@@ -19,7 +19,7 @@ import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';
 import type { OnlineNowGlance } from './live-labels';
 
-export type ReportDecision = 'remove' | 'restrict' | 'dismiss';
+type ReportDecision = 'remove' | 'restrict' | 'dismiss';
 
 export type ReportReview = {
   readonly row: ReportRow;
