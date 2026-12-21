@@ -129,3 +129,16 @@ test('WordTileWorkspace directly inside a fixed match stage receives the full bo
   expect(workspace.dataset['layout']).toBe('wide');
   expect(workspace.style.getPropertyValue('--word-tile-room')).toBe('1083px');
 });
+
+test('short landscape matches reserve seven touch targets beside the rack', () => {
+  const landscape = workbenchCss().split(
+    '@media (37rem <= width <= 639px) and (21rem <= height < 440px)'
+  )[1];
+  expect(landscape).toContain(
+    '--board-span: calc(7 * var(--ui-control-size-md))'
+  );
+  expect(landscape).toContain(
+    'grid-template-columns: var(--board-span) minmax(0, 1fr)'
+  );
+  expect(landscape).toContain('height: calc(100dvh - var(--ui-space-5))');
+});

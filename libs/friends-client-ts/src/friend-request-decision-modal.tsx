@@ -8,6 +8,7 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   Action,
+  type Operation,
   useConfirmNavigation,
   useOperation,
 } from '@pkgs/ui-semantic-client-ts/semantic-action';
@@ -17,7 +18,7 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Prompt, Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show, untrack } from 'solid-js';
+import { createMemo, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 import { profileFromFriendRequestNotification } from './friend-request-notification-profile';
 import { useAnswerFromInbox } from './use-accept-friend-request';
@@ -26,7 +27,13 @@ import { useFriendRequestDecision } from './use-friend-request-decision';
 type FriendRequestDecision = ReturnType<typeof useFriendRequestDecision>;
 type RequestProfile = ReturnType<typeof profileFromFriendRequestNotification>;
 
+type AnswerAttempt = {
+  operation: Operation;
+  disabled: () => boolean;
+};
+
 function AnswerButton(props: {
+  onAttempt: (attempt: AnswerAttempt | undefined) => void;
   choice: 'accept' | 'decline';
   interaction: Notification;
   actions: NotificationCardActions;
@@ -40,14 +47,18 @@ function AnswerButton(props: {
     props.interaction.actions.find((item) => item.id === props.choice)
   );
   const answer = useAnswerFromInbox();
+  const disabled = () =>
+    props.decision.pending() || action()?.disabled === true;
   const onAnswer = async (): Promise<void> => {
+    props.onAttempt({ operation: mutation, disabled });
     await answer(props.actions, props.interaction.id, props.choice);
     props.onDone();
   };
-  const mutation = useOperation({
+  const mutation: Operation = useOperation({
+    inlineError: true,
     operation: () => props.decision.run(onAnswer),
     get disabled() {
-      return props.decision.pending() || action()?.disabled === true;
+      return disabled();
     },
     get labels() {
       return {
@@ -63,6 +74,7 @@ function AnswerButton(props: {
       );
     },
   });
+  onCleanup(() => props.onAttempt(undefined));
   const testId = () =>
     accepting()
       ? Handles.notificationsFriendRequestAccept(props.username)
@@ -119,15 +131,45 @@ function ViewProfileButton(props: {
 }
 
 function RequestSummary(props: {
+  attempt: AnswerAttempt | undefined;
   profile: RequestProfile;
-  title: string;
+  interaction: Notification;
 }): JSX.Element {
+  const moderation = useModeration();
+  const title = createMemo(
+    () => displayNotification(moderation(), props.interaction).title
+  );
   return (
     <Section purpose="setup">
-      <Show when={props.profile.userId.length > 0}>
+      <Show
+        when={
+          !props.attempt?.operation.failureMessage() &&
+          props.profile.userId.length > 0
+        }
+      >
         <FriendProfileAvatar profile={props.profile} purpose="invitation" />
       </Show>
-      <Narrative purpose="conclusion">{props.title}</Narrative>
+      <Narrative purpose="conclusion">{title()}</Narrative>
+      <Show when={props.attempt?.operation.failureMessage()}>
+        {(message) => (
+          <>
+            <Narrative purpose="annotation" meaning="failure" update="urgent">
+              {message()}
+            </Narrative>
+            <Action
+              scope="item"
+              purpose="alternative"
+              label={<Trans>Try again</Trans>}
+              disabled={props.attempt?.disabled()}
+              run={() => {
+                const attempt = props.attempt;
+                if (attempt && !attempt.disabled())
+                  void attempt.operation.run();
+              }}
+            />
+          </>
+        )}
+      </Show>
     </Section>
   );
 }
@@ -143,12 +185,9 @@ export function FriendRequestDecisionModal(
   props: FriendRequestDecisionModalProps
 ): JSX.Element {
   const decision = useFriendRequestDecision();
-  const moderation = useModeration();
+  const [attempt, setAttempt] = createSignal<AnswerAttempt>();
   const profile = createMemo(() =>
     profileFromFriendRequestNotification(props.interaction)
-  );
-  const title = createMemo(
-    () => displayNotification(moderation(), props.interaction).title
   );
 
   return (
@@ -166,6 +205,7 @@ export function FriendRequestDecisionModal(
         choices={
           <>
             <AnswerButton
+              onAttempt={setAttempt}
               choice="accept"
               username={storedText(profile().username)}
               interaction={props.interaction}
@@ -174,6 +214,7 @@ export function FriendRequestDecisionModal(
               decision={decision}
             />
             <AnswerButton
+              onAttempt={setAttempt}
               choice="decline"
               username={storedText(profile().username)}
               interaction={props.interaction}
@@ -192,7 +233,11 @@ export function FriendRequestDecisionModal(
           </>
         }
       >
-        <RequestSummary profile={profile()} title={title()} />
+        <RequestSummary
+          attempt={attempt()}
+          profile={profile()}
+          interaction={props.interaction}
+        />
       </Prompt>
     </Surface>
   );
