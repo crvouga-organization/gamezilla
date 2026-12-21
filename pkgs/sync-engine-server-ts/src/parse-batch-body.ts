@@ -177,11 +177,6 @@ async function readBoundedText(
   return new TextDecoder().decode(combined);
 }
 
-export type QueryBatchSummary = {
-  readonly count: number;
-  readonly includesClientConfig: boolean;
-};
-
 const parsedQueryBatchCache = new WeakMap<Request, QueryBatchBody>();
 
 export function takeParsedQueryBatch(
@@ -216,18 +211,13 @@ async function readQueryBatchBody(
   return parseQueryBatchBody(body);
 }
 
-export async function inspectQueryBatch(
+export async function queryBatchSize(
   request: Request
-): Promise<QueryBatchSummary | undefined> {
+): Promise<number | undefined> {
   const parsed = await readQueryBatchBody(request);
   if (parsed === null) return undefined;
   parsedQueryBatchCache.set(request, parsed);
-  return {
-    count: parsed.queries.length,
-    includesClientConfig: parsed.queries.some(
-      (item) => item.name === 'clientConfig'
-    ),
-  };
+  return parsed.queries.length;
 }
 
 function optionalToken(value: unknown): Optional<string> {

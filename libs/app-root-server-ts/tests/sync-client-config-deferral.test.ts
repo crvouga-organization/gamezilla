@@ -131,7 +131,7 @@ test('cold non-clientConfig POST /api/query defers client_config materialization
   }
 });
 
-test('cold /api/blobs defers client_config materialization while clientConfig batches materialize inline', async () => {
+test('cold /api/blobs defers client_config materialization while non-worker POST /api/query materializes inline', async () => {
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();
   try {
@@ -148,25 +148,26 @@ test('cold /api/blobs defers client_config materialization while clientConfig ba
       blobRun.statements.some((stmt) => stmt.includes('client_config'))
     ).toBe(true);
 
+    const startupStatements: string[] = [];
+    let beforeInline: readonly string[] = [];
+    const inlineApp = createSyncConfigApp(db, startupStatements, (seen) => {
+      beforeInline = seen;
+    });
     const startupBody = JSON.stringify({
       queries: [{ name: 'clientConfig', params: {} }],
     });
-    const startupRun = await runColdRequest({
-      db,
-      path: '/api/query',
-      init: {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'content-length': String(startupBody.length),
-        },
-        body: startupBody,
+    const inlineResponse = await inlineApp.request('/api/query', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'content-length': String(startupBody.length),
       },
+      body: startupBody,
     });
-    expect(startupRun.response.status).toBe(200);
-    expect(
-      startupRun.beforeHandler.some((stmt) => stmt.includes('client_config'))
-    ).toBe(true);
+    expect(inlineResponse.status).toBe(200);
+    expect(beforeInline.some((stmt) => stmt.includes('client_config'))).toBe(
+      true
+    );
   } finally {
     await db.disconnect();
   }

@@ -28,10 +28,7 @@ import {
 } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { attachRequestReadScope } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import {
-  inspectQueryBatch,
-  type QueryBatchSummary,
-} from '@pkgs/sync-engine-server-ts/parse-batch-body';
+import { queryBatchSize } from '@pkgs/sync-engine-server-ts/parse-batch-body';
 import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import type { MiddlewareHandler } from 'hono';
 import { BUG_REPORTER_TRUST_PATH } from './bug-reporter-trust-path';
@@ -233,19 +230,15 @@ function isBlobsPath(pathname: string): boolean {
   return pathname === BLOBS_PATH || pathname.startsWith(`${BLOBS_PATH}/`);
 }
 
-function defersClientConfigMaterialization(args: {
-  readonly pathname: string;
-  readonly waitUntil: WaitUntil | undefined;
-  readonly queryBatch: QueryBatchSummary | undefined;
-}): boolean {
-  if (args.waitUntil === undefined) return false;
-  if (args.pathname === MUTATIONS_PATH || isBlobsPath(args.pathname)) {
-    return true;
-  }
+function defersClientConfigMaterialization(
+  pathname: string,
+  waitUntil: WaitUntil | undefined
+): boolean {
+  if (waitUntil === undefined) return false;
   return (
-    args.pathname === QUERY_PATH &&
-    args.queryBatch !== undefined &&
-    !args.queryBatch.includesClientConfig
+    pathname === MUTATIONS_PATH ||
+    pathname === QUERY_PATH ||
+    isBlobsPath(pathname)
   );
 }
 
@@ -262,11 +255,11 @@ function skipsClientConfigMaterialization(
   );
 }
 
-function requestConnections(
-  pathname: string,
-  queryBatch: QueryBatchSummary | undefined,
+async function requestConnections(
+  request: Request,
   clientConfigMaterialized: boolean
-): RequestConnections | undefined {
+): Promise<RequestConnections | undefined> {
+  const { pathname } = new URL(request.url);
   if (pathname === READINESS_PATH) return { connections: 1 };
   if (pathname === PUBSUB_PATH) {
     return clientConfigMaterialized
@@ -284,9 +277,8 @@ function requestConnections(
     return { connections: 2, expectedReads: 1 };
   }
   if (pathname !== QUERY_PATH) return undefined;
-  return queryBatch === undefined
-    ? undefined
-    : { expectedReads: queryBatch.count };
+  const expectedReads = await queryBatchSize(request);
+  return expectedReads === undefined ? undefined : { expectedReads };
 }
 
 type WaitUntil = (work: Promise<unknown>) => void;
@@ -384,19 +376,12 @@ async function attachRequestDatabase(
   const { c, next, options, secretStore, clientConfigLatch } = args;
   const { pathname } = new URL(c.req.url);
   const waitUntil = requestWaitUntil(c);
-  const queryBatch =
-    pathname === QUERY_PATH ? await inspectQueryBatch(c.req.raw) : undefined;
-  const deferConfig = defersClientConfigMaterialization({
-    pathname,
-    waitUntil,
-    queryBatch,
-  });
+  const deferConfig = defersClientConfigMaterialization(pathname, waitUntil);
   const skipConfig = skipsClientConfigMaterialization(pathname, deferConfig);
   const sqlClient = await openRequestSqlClient(
     options,
-    requestConnections(
-      pathname,
-      queryBatch,
+    await requestConnections(
+      c.req.raw,
       clientConfigLatch.done || options.desiredClientConfig === null
     )
   );
