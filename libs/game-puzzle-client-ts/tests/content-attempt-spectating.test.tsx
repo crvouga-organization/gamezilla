@@ -4,7 +4,7 @@ import {
   SpectatedContentWaitingView,
 } from '@libs/game-puzzle-client-ts/content-attempt-watch';
 import type { PuzzlePackStageScreenViewProps } from '@libs/game-puzzle-client-ts/puzzle-pack-stage-screen-view';
-import type { WatchedContentAttempt } from '@libs/game-puzzle-shared-ts/content-watch';
+import type { WatchedContentAttempt } from '@libs/game-puzzle-shared-ts/content-trail-selection';
 import { ContentGameProvider } from '@libs/puzzle-draft-client-ts/game-context';
 import type { PuzzlePlayerProps } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';

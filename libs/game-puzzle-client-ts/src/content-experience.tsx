@@ -1,5 +1,5 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
-import { ContentWatchAttr } from '@libs/game-puzzle-shared-ts/content-watch';
+import { ContentWatchAttr } from '@libs/game-puzzle-shared-ts/content-trail-selection';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import {
   CONTENT_PLACES,

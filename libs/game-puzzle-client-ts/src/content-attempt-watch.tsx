@@ -1,15 +1,14 @@
 import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
-import type {
-  ContentDraft,
-  ContentRevision,
-} from '@libs/game-puzzle-shared-ts/content-types';
 import {
   ClearContentAttempt,
   ContentWatchAttr,
   PublishContentAttempt,
-  sameWatchedContentAttempt,
   type WatchedContentAttempt,
-} from '@libs/game-puzzle-shared-ts/content-watch';
+} from '@libs/game-puzzle-shared-ts/content-trail-selection';
+import type {
+  ContentDraft,
+  ContentRevision,
+} from '@libs/game-puzzle-shared-ts/content-types';
 import { useContentText } from '@libs/moderation-client-ts/use-content-text';
 import type { ContentSection } from '@libs/puzzle-draft-client-ts/content-places';
 import { useContentGame } from '@libs/puzzle-draft-client-ts/game-context';
@@ -109,7 +108,7 @@ export function usePublishContentAttempt(input: PublishInput): void {
       const resynced =
         prev !== undefined &&
         ((!prev.synced && isSynced) || (!prev.driver && driver));
-      if (!resynced && sameWatchedContentAttempt(last, attempt)) return;
+      if (!resynced && ContentWatchAttr.same(last, attempt)) return;
       last = attempt;
       untrack(() => dispatch(PublishContentAttempt({ attempt })));
     }

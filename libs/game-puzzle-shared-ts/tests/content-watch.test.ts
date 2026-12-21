@@ -1,14 +1,13 @@
 import { expect, test } from 'bun:test';
-import { CONTENT_TRAILS } from '@libs/game-puzzle-shared-ts/content-trail-selection';
 import {
   ClearContentAttempt,
+  CONTENT_TRAILS,
   ContentAttemptCleared,
   ContentAttemptPublished,
   ContentWatchAttr,
-  contentWatchCommandPermission,
   PublishContentAttempt,
   type WatchedContentAttempt,
-} from '@libs/game-puzzle-shared-ts/content-watch';
+} from '@libs/game-puzzle-shared-ts/content-trail-selection';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { Increment } from '@libs/spaces-shared-ts/counter';
 import type { GameCommandContext } from '@libs/spaces-shared-ts/game';
@@ -118,13 +117,13 @@ test('host publishes, updates, deduplicates, and clears the watched attempt', ()
 test('only the host is authorized to publish or clear a watched attempt', async () => {
   const publish = PublishContentAttempt({ attempt: SAMPLE_ATTEMPT });
   const clear = ClearContentAttempt({ game: 'pack-game' });
-  expect(contentWatchCommandPermission(publish)?.key).toBe(
+  expect(ContentWatchAttr.permissionForCommand(publish)?.key).toBe(
     PERMISSION.spacesLeadPuzzle
   );
-  expect(contentWatchCommandPermission(clear)?.key).toBe(
+  expect(ContentWatchAttr.permissionForCommand(clear)?.key).toBe(
     PERMISSION.spacesLeadPuzzle
   );
-  expect(contentWatchCommandPermission(Increment({}))).toBeNull();
+  expect(ContentWatchAttr.permissionForCommand(Increment({}))).toBeNull();
 
   const authorize = createSpaceRoomAuthorizer([
     {
