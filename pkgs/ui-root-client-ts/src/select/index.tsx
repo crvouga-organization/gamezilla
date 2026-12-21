@@ -48,6 +48,7 @@ type SelectBodyProps<T extends SelectValue> = SelectProps<T> & {
   onPick: (next: T) => void;
   listboxId: string;
   listboxLabel: string | undefined;
+  fill: boolean;
 };
 
 function SelectSearch(props: {
@@ -71,8 +72,10 @@ function SelectSearch(props: {
       placeholder={props.label}
       aria-label={props.label}
       aria-controls={props.listboxId}
+      autocomplete="off"
       autocorrect="off"
       autocapitalize="none"
+      spellcheck="false"
       startAdornment={<SearchIcon size="md" />}
       dataSet={{ component: 'SelectSearch' }}
     />
@@ -95,17 +98,24 @@ function SelectSurfaceBody<T extends SelectValue>(
       when={!props.loading}
       fallback={<LoadingState size="sm" variant="compact" />}
     >
-      <div class="box gap-2">
+      <div
+        class={[
+          'box gap-2',
+          { 'flex-1 min-h-0 shrink overflow-hidden': props.fill },
+        ]}
+      >
         <Show when={props.surfaceExtra != null}>
-          <div class="box mb-2">{props.surfaceExtra}</div>
+          <div class="box mb-2 shrink-0">{props.surfaceExtra}</div>
         </Show>
         <Show when={searchable()}>
-          <SelectSearch
-            query={query()}
-            onQuery={setQuery}
-            label={props.searchPlaceholder ?? t`Search…`}
-            listboxId={props.listboxId}
-          />
+          <div class="box shrink-0 pb-1">
+            <SelectSearch
+              query={query()}
+              onQuery={setQuery}
+              label={props.searchPlaceholder ?? t`Search…`}
+              listboxId={props.listboxId}
+            />
+          </div>
         </Show>
         <Show when={hasError()}>
           <Notice tone="error">
@@ -120,6 +130,7 @@ function SelectSurfaceBody<T extends SelectValue>(
           onPick={props.onPick}
           renderOption={props.renderOption}
           focusOnMount={!searchable()}
+          fill={props.fill}
         />
       </div>
     </Show>
@@ -173,6 +184,11 @@ function selectBody<T extends SelectValue>(
       onPick={chrome.onPick}
       listboxId={chrome.listboxId}
       listboxLabel={chrome.name}
+      fill={
+        chrome.props.searchable === true ||
+        chrome.props.surfaceExtra != null ||
+        chrome.props.surfaceTitle != null
+      }
     />
   );
 }

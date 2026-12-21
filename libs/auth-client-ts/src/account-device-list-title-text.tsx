@@ -9,7 +9,7 @@ export type AccountDeviceListTitleTextProps = {
   readonly context?: 'directory' | 'detail';
 };
 
-export function useDeviceTitle(): (device: AccountDeviceView) => string {
+function useDeviceTitle(): (device: AccountDeviceView) => string {
   const { t } = useLingui();
   return (device) => {
     const given = deviceGivenName(device);

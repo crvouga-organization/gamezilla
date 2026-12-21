@@ -37,7 +37,7 @@ export type ErrorStateSecondary = {
 
 export type ErrorStateCopy = (text: string) => Promise<void>;
 
-export type ErrorStateRecovery =
+type ErrorStateRecovery =
   | {
       /** The retry action: the primary recovery. Label defaults to "Retry". */
       retry: ErrorStateRetry;

@@ -63,6 +63,7 @@ export type ReplayMutationDeps = {
   readonly holdRecord?: (write: Promise<void>) => void;
   readonly registry: MutationRegistry;
   readonly auth: ReplayAuth | Promise<ReplayAuth>;
+  readonly authHint?: ReplayAuth | undefined;
   readonly sealWrites?: boolean;
   readonly now: () => number;
   readonly createId: CreateId;

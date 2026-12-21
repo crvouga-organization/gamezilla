@@ -147,6 +147,7 @@ function createGitHubRecords(
     reportBaseUrl: `${origin}${BUG_REPORT_PATH}/reports`,
     notes: agentNotes,
     labels: bugReportLabels,
+    historyScope: env,
   });
 }
 
@@ -220,9 +221,11 @@ export async function handleRootBugReport(
     const store = await openBugReportStore(env, http);
     const origin = new URL(request.url).origin;
     const github = createGitHubRecords(env, origin, http);
-    return await createBugReportHttpApp({
+    const response = createBugReportHttpApp({
+      requestScope: env,
       store: {
         records: {
+          readForSubmission: () => github.readForSubmission(),
           find: (id) => github.find(id),
           countOnDay: (day, reporterId) => github.countOnDay(day, reporterId),
           record: (report) => github.record(report),
@@ -235,6 +238,14 @@ export async function handleRootBugReport(
       dailyLimitFor: dailyLimitFor(env, ctx),
       onFailure: (error) => console.error('bug report not received', error),
     })(request);
+    if (request.method === 'POST')
+      ctx.waitUntil(
+        response.then(
+          () => undefined,
+          () => undefined
+        )
+      );
+    return await response;
   } catch (error) {
     return bugReportUnavailable(error, request, env);
   }

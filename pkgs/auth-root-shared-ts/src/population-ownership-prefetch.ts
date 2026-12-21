@@ -1,0 +1,100 @@
+import {
+  getRequestReadScope,
+  requestReadSharing,
+} from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import type { AuthServerPort } from './auth-server-port';
+
+type SessionTx = NonNullable<
+  Parameters<AuthServerPort['verifySessionToken']>[1]
+>;
+
+const POPULATION_OWNERSHIP_READ_CACHE_KEY = 'population-ownership';
+
+function populationOwnershipSlot(accountId: string): string {
+  return `ownership:${accountId}`;
+}
+
+const REQUESTED = new WeakSet<object>();
+const LOCKS = new WeakMap<
+  object,
+  Promise<readonly Record<string, unknown>[]>
+>();
+
+function scopeKey(target: object): object {
+  return getRequestReadScope(target) ?? target;
+}
+
+export function enableLinkedPopulationOwnershipPrefetch(sql: SessionTx): void {
+  REQUESTED.add(scopeKey(sql));
+}
+
+export function wantsLinkedPopulationOwnershipPrefetch(
+  sql: SessionTx
+): boolean {
+  const key = scopeKey(sql);
+  if (!REQUESTED.has(key)) return false;
+  REQUESTED.delete(key);
+  return true;
+}
+
+export function stashLinkedPopulationOwnershipLock(
+  sql: SessionTx,
+  lock: Promise<readonly Record<string, unknown>[]>
+): void {
+  LOCKS.set(scopeKey(sql), lock);
+}
+
+export function takeLinkedPopulationOwnershipLock(
+  target: object
+): Promise<readonly Record<string, unknown>[]> | undefined {
+  const key = scopeKey(target);
+  REQUESTED.delete(key);
+  const lock = LOCKS.get(key);
+  if (lock === undefined) return undefined;
+  LOCKS.delete(key);
+  return lock;
+}
+
+export function shareLockedPopulationOwnership(
+  db: object,
+  accountId: string,
+  load: () => Promise<readonly Record<string, unknown>[]>
+): Promise<readonly Record<string, unknown>[]> {
+  return requestReadSharing.shareRows(
+    db,
+    POPULATION_OWNERSHIP_READ_CACHE_KEY,
+    populationOwnershipSlot(accountId),
+    load
+  );
+}
+
+export function getLockedPopulationOwnership(
+  db: object,
+  accountId: string
+): Promise<readonly Record<string, unknown>[]> | undefined {
+  return requestReadSharing.getRows(
+    db,
+    POPULATION_OWNERSHIP_READ_CACHE_KEY,
+    populationOwnershipSlot(accountId)
+  );
+}
+
+export function rememberPrefetchedPopulationOwnership(
+  db: object,
+  identity: {
+    readonly accountId: string | null;
+    readonly isAnon: boolean;
+    readonly synthetic?: boolean;
+  },
+  lock: Promise<readonly Record<string, unknown>[]> | undefined
+): void {
+  if (
+    lock === undefined ||
+    identity.isAnon ||
+    identity.accountId === null ||
+    identity.synthetic === false
+  ) {
+    return;
+  }
+  void shareLockedPopulationOwnership(db, identity.accountId, () => lock);
+}

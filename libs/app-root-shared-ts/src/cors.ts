@@ -3,9 +3,34 @@ import { resolveWebClientOrigin } from './web-client-origin';
 
 const EXPOSE_HEADERS = 'set-auth-token, traceparent';
 const ALLOW_METHODS = 'GET, HEAD, PUT, POST, PATCH, DELETE, OPTIONS';
-const DEFAULT_ALLOW_HEADERS =
-  'Authorization, Cache-Control, Content-Type, Pragma, x-anon-id';
+const STANDARD_ALLOW_HEADERS = [
+  'Authorization',
+  'Cache-Control',
+  'Content-Type',
+  'Pragma',
+  'traceparent',
+  'tracestate',
+  'x-anon-id',
+  'x-sync-protocol',
+] as const;
+const DEFAULT_ALLOW_HEADERS = STANDARD_ALLOW_HEADERS.join(', ');
 const PREFLIGHT_MAX_AGE_SECONDS = 86_400;
+
+function mergeAllowedHeaders(requestHeaders: string): string {
+  const seen = new Set<string>();
+  const merged: string[] = [];
+  const push = (name: string): void => {
+    const trimmed = name.trim();
+    if (trimmed.length === 0) return;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    merged.push(trimmed);
+  };
+  for (const name of STANDARD_ALLOW_HEADERS) push(name);
+  for (const name of requestHeaders.split(',')) push(name);
+  return merged.join(', ');
+}
 
 export const MOBILE_APP_ORIGINS = [
   'capacitor://localhost',
@@ -147,7 +172,7 @@ export function buildPreflightResponse(
   headers.set('Access-Control-Max-Age', String(PREFLIGHT_MAX_AGE_SECONDS));
   const requested = requestHeaders?.trim() ?? '';
   if (requested.length > 0) {
-    headers.set('Access-Control-Allow-Headers', requested);
+    headers.set('Access-Control-Allow-Headers', mergeAllowedHeaders(requested));
     headers.append('Vary', 'Access-Control-Request-Headers');
   } else {
     headers.set('Access-Control-Allow-Headers', DEFAULT_ALLOW_HEADERS);

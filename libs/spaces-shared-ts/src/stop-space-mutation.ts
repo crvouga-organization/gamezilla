@@ -1,11 +1,61 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import type {
+  MutationDb,
+  MutationReadAheadAuth,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 
+import { resolveSpaceMemberId } from './participation-ids';
 import { spaceIdArgs, stopSpace } from './space-mutation-helpers';
-import { requireSpacePermission } from './space-permission';
+import { isSpaceRowStopped } from './space-participation-policy';
+import {
+  readSpacePermissionRows,
+  requireSpacePermission,
+} from './space-permission';
+
+function readStopSpaceAhead(
+  tx: MutationDb,
+  args: { readonly spaceId: string },
+  auth?: MutationReadAheadAuth
+): void {
+  if (auth === undefined) return;
+  const actorMemberId = resolveSpaceMemberId(auth.accountId ?? auth.actorId);
+  void readSpacePermissionRows(tx, args.spaceId, actorMemberId);
+}
+
+function stopSpacePrefetchTopics(
+  args: { readonly spaceId: string },
+  auth: MutationReadAheadAuth
+) {
+  const actorMemberId = resolveSpaceMemberId(auth.accountId ?? auth.actorId);
+  return [
+    {
+      table: 'spaces',
+      row: {
+        id: args.spaceId,
+        host_member_id: actorMemberId,
+        host_account_id: auth.accountId,
+        stopped_at: 'stopped',
+        ended_at: 'stopped',
+      },
+      dependsOnTables: ['friends_friendships', 'spaces_users'],
+      match: (row: Readonly<Record<string, unknown>>) =>
+        row['id'] === args.spaceId && isSpaceRowStopped(row),
+    },
+    {
+      table: 'spaces_open_sessions',
+      row: { space_id: args.spaceId, device_id: auth.deviceId },
+      match: () => true,
+    },
+  ] as const;
+}
+
 export const stopSpaceMutation = defineMutation({
   name: 'stopSpace',
+  sealsAtWrite: true,
   args: spaceIdArgs,
+  readAhead: readStopSpaceAhead,
+  prefetchTopics: stopSpacePrefetchTopics,
   async run({ tx, env }, { spaceId }) {
     await requireSpacePermission(tx, env, {
       spaceId,
@@ -18,6 +68,9 @@ export const stopSpaceMutation = defineMutation({
 
 export const endSpaceMutation = defineMutation({
   name: 'endSpace',
+  sealsAtWrite: true,
   args: stopSpaceMutation.args,
+  readAhead: readStopSpaceAhead,
+  prefetchTopics: stopSpacePrefetchTopics,
   run: stopSpaceMutation.run,
 });

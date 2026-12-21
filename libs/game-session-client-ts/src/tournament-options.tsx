@@ -183,12 +183,15 @@ function RuleFields(props: {
             </Narrative>
           </Show>
           <Show when={current().options.length || current().invalid}>
-            <Action
-              scope="item"
-              purpose="support"
-              label={t`Reset game rules`}
-              run={() => choice.change('fixed')}
-            />
+            <Section purpose="quickActions">
+              <Action
+                scope="item"
+                purpose="alternative"
+                task="restart"
+                label={t`Reset game rules`}
+                run={() => choice.change('fixed')}
+              />
+            </Section>
           </Show>
         </>
       )}
