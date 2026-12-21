@@ -1,6 +1,11 @@
 import type { OpponentSearchRange } from '@libs/game-matchmaking-search-shared-ts/search-config';
+import type { MatchmakingStatsResult } from '@libs/game-matchmaking-shared-ts/profile-match-queries';
+import { t } from '@lingui/core/macro';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
-import { OpponentSearch } from '@pkgs/game-ui-client-ts/game-subject';
+import {
+  type GameSearchStatItem,
+  OpponentSearch,
+} from '@pkgs/game-ui-client-ts/game-subject';
 import { MatchSeeker } from '@pkgs/game-ui-client-ts/participants';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -11,6 +16,8 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 import { timeControlWords } from './time-control-name';
+
+export type MultiplayerSearchStats = MatchmakingStatsResult;
 
 export type MultiplayerSearchView = {
   readonly watching?: boolean;
@@ -106,7 +113,7 @@ export type MultiplayerSearchYou = {
   readonly name: JSX.Element;
 };
 
-function SearchSeat(props: {
+export function SearchSeat(props: {
   readonly you: MultiplayerSearchYou;
   readonly timeControl: string | null;
   readonly rating?: string | undefined;
@@ -122,7 +129,7 @@ function SearchSeat(props: {
   );
 }
 
-function WaitingDescriptionSlot(props: {
+export function WaitingDescriptionSlot(props: {
   readonly search: MultiplayerSearchView;
   readonly offline: boolean;
 }): JSX.Element {
@@ -150,7 +157,7 @@ function WaitingDescriptionSlot(props: {
   );
 }
 
-function WaitingElapsed(props: {
+export function WaitingElapsed(props: {
   readonly search: MultiplayerSearchView;
   readonly offline: boolean;
 }): JSX.Element {
@@ -213,7 +220,7 @@ function ElapsedWords(props: {
   );
 }
 
-function WaitingRange(props: {
+export function WaitingRange(props: {
   readonly range: OpponentSearchRange;
 }): JSX.Element {
   const shown = createMemo(() => ({
@@ -235,6 +242,97 @@ function WaitingRange(props: {
       )}
     </Show>
   );
+}
+
+function TypicalWaitValue(props: {
+  readonly seconds: number | null | undefined;
+}): JSX.Element {
+  return (
+    <Switch fallback={<Trans>—</Trans>}>
+      <Match
+        when={
+          props.seconds !== null &&
+          props.seconds !== undefined &&
+          props.seconds < 5
+        }
+      >
+        <Trans>&lt; 5s</Trans>
+      </Match>
+      <Match
+        when={
+          props.seconds !== null &&
+          props.seconds !== undefined &&
+          props.seconds < 60
+        }
+      >
+        <Trans>~{props.seconds ?? 0}s</Trans>
+      </Match>
+      <Match
+        when={
+          props.seconds !== null &&
+          props.seconds !== undefined &&
+          props.seconds < 3_600
+        }
+      >
+        {(() => {
+          const total = props.seconds ?? 0;
+          const minutes = Math.floor(total / 60);
+          const rem = total % 60;
+          return rem === 0 ? (
+            <Trans>~{minutes}m</Trans>
+          ) : (
+            <Trans>
+              ~{minutes}m {String(rem).padStart(2, '0')}s
+            </Trans>
+          );
+        })()}
+      </Match>
+      <Match when={props.seconds !== null && props.seconds !== undefined}>
+        <Trans>~{Math.floor((props.seconds ?? 0) / 3_600)}h</Trans>
+      </Match>
+    </Switch>
+  );
+}
+
+export function offlineSeatLabel(): string {
+  return t`Waiting to reconnect`;
+}
+
+export function waitingSeatLabel(search: MultiplayerSearchView): string {
+  if (search.watching) return t`Finding players…`;
+  if (search.players > 2) {
+    const others = search.players - 1;
+    return t`Finding ${others} players…`;
+  }
+  return t`Finding opponent…`;
+}
+
+export function searchStatItems(
+  stats: MultiplayerSearchStats | null | undefined
+): readonly GameSearchStatItem[] | undefined {
+  if (stats === undefined) return undefined;
+  return [
+    {
+      label: <Trans>Players online</Trans>,
+      value: stats === null ? <Trans>—</Trans> : String(stats.onlinePlayers),
+      testId: 'multiplayer-stats-online',
+    },
+    {
+      label: <Trans>Typical wait</Trans>,
+      value: <TypicalWaitValue seconds={stats?.typicalWaitSeconds} />,
+      testId: 'multiplayer-stats-typical-wait',
+    },
+    {
+      label: <Trans>Searching now</Trans>,
+      value: stats === null ? <Trans>—</Trans> : String(stats.searchingInGame),
+      testId: 'multiplayer-stats-searching',
+    },
+    {
+      label: <Trans>Active games</Trans>,
+      value: stats === null ? <Trans>—</Trans> : String(stats.activeGames),
+      testId: 'multiplayer-stats-active-games',
+    },
+  ];
 }
 
 /**
