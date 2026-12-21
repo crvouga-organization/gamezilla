@@ -37,10 +37,10 @@ metadata:
     tier: "1"
 spec:
   description: >-
-    The app keeps steady-state variable infrastructure cost below $0.0004 per
-    MAU, below $0.00005 per completed multiplayer game, below $0.000005 per idle
-    connected hour, zero PlanetScale queries per live multiplayer move, and zero
-    marginal server cost for purely local gameplay.
+    The app keeps steady-state variable infrastructure cost below $0.0001 per
+    MAU, below $0.00001 per completed multiplayer game, below $0.000001 per
+    foreground idle connected hour, zero PlanetScale queries per live
+    multiplayer move, and zero marginal server cost for purely local gameplay.
   service: runtime
   indicatorRef: cost-efficiency-slos-passing
   timeWindow:
