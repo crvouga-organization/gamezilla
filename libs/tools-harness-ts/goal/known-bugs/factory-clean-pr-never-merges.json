@@ -1,0 +1,4 @@
+{
+  "summary": "GitHub auto-merge did not fire on PRs whose last requirement to finish was the code scanning result, so fully green PRs sat unmerged until another merge put them behind main and restarted their CI. The manager and the workers now merge an armed, clean PR directly, pinned to its head commit.",
+  "regressionTest": "libs/tools-harness-ts/scripts/factory-manager.test.ts"
+}

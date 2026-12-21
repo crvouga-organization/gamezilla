@@ -235,3 +235,15 @@ test('related issues share one worker and one PR', () => {
   expect(managerPrompt).toContain('code scanning alerts for the same file');
   expect(managerPrompt).toContain('a separate `Fixes #<N>` line for each');
 });
+
+test('a ready PR is merged directly when auto-merge does not fire (regression: factory-clean-pr-never-merges)', () => {
+  const config = managerConfig(JSON.parse(readFileSync(FILE, 'utf8')));
+  expect(config).not.toBeNull();
+  if (config === null) return;
+  const { managerPrompt } = config;
+  expect(managerPrompt).toContain('Merge what is ready first');
+  expect(managerPrompt).toContain('headRefOid');
+  expect(managerPrompt.split('--squash --match-head-commit').length).toBe(4);
+  expect(managerPrompt.split('never `--admin`').length).toBe(3);
+  expect(managerPrompt).toContain('never use `--admin`');
+});
