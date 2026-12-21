@@ -1,3 +1,4 @@
+// @io-wall-ok timers
 import { afterEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -157,4 +158,53 @@ test('with room for one command and More, the highest priority command stays vis
   phoneRow(140);
   await screen.findByTestId('game-command-more');
   expect(behindMore()).toEqual(['Resign', 'Hint', 'Undo', 'Rotate', 'Moves']);
+});
+
+test('coalesces burst mutations into one frame measurement and skips self-mutations for More', async () => {
+  const frames: FrameRequestCallback[] = [];
+  const originalRaf = window.requestAnimationFrame;
+  const originalCancel = window.cancelAnimationFrame;
+  window.requestAnimationFrame = (cb) => {
+    frames.push(cb);
+    return frames.length;
+  };
+  window.cancelAnimationFrame = () => undefined;
+  let reads = 0;
+  try {
+    commandRow();
+    const row = document.querySelector<HTMLElement>(
+      '[data-command-part="row"]'
+    );
+    if (row === null) throw new Error('Expected a command row');
+    row.style.flexWrap = 'nowrap';
+    row.style.columnGap = '4px';
+    Object.defineProperty(row, 'clientWidth', {
+      configurable: true,
+      value: 300,
+    });
+    for (const command of row.querySelectorAll('.btn')) {
+      Object.defineProperty(command, 'offsetWidth', {
+        configurable: true,
+        get() {
+          reads += 1;
+          return 70;
+        },
+      });
+    }
+    row.append('');
+    row.append('');
+    row.append('');
+    await Promise.resolve();
+    expect(reads).toBe(0);
+    for (const cb of frames.splice(0)) cb(16);
+    flush();
+    expect(screen.queryByTestId('game-command-more')).not.toBeNull();
+    expect(reads).toBe(6);
+    await Promise.resolve();
+    expect(frames).toHaveLength(0);
+    expect(reads).toBe(6);
+  } finally {
+    window.requestAnimationFrame = originalRaf;
+    window.cancelAnimationFrame = originalCancel;
+  }
 });
