@@ -175,11 +175,34 @@ export async function readAccessConfig(
   return promise;
 }
 
+type ParsedConfigSnapshot = {
+  readonly policy: PermissionPolicy<AppPolicyKey, AppLimit>;
+  readonly config: ReturnType<typeof parseClientConfigRows>;
+};
+
+const parsedConfigSnapshots = new WeakMap<
+  readonly ClientConfigDbRow[],
+  ParsedConfigSnapshot
+>();
+
+function parsedConfigOf(
+  rows: readonly ClientConfigDbRow[]
+): ParsedConfigSnapshot {
+  const cached = parsedConfigSnapshots.get(rows);
+  if (cached !== undefined) return cached;
+  const row = rows.find((r) => r.id === ClientConfigKey.permissionPolicy);
+  const parsed: ParsedConfigSnapshot = {
+    policy: parsePermissionPolicy(row === undefined ? null : row.value),
+    config: parseClientConfigRows(rows),
+  };
+  parsedConfigSnapshots.set(rows, parsed);
+  return parsed;
+}
+
 function policyOf(
   rows: readonly ClientConfigDbRow[]
 ): PermissionPolicy<AppPolicyKey, AppLimit> {
-  const row = rows.find((r) => r.id === ClientConfigKey.permissionPolicy);
-  return parsePermissionPolicy(row === undefined ? null : row.value);
+  return parsedConfigOf(rows).policy;
 }
 
 export async function readPermissionPolicy(
@@ -191,7 +214,7 @@ export async function readPermissionPolicy(
 export async function readBillingGracePeriodMs(
   db: AccessReader
 ): Promise<number> {
-  return parseClientConfigRows(await readAccessConfig(db))
+  return parsedConfigOf(await readAccessConfig(db)).config
     .billing_grace_period_ms;
 }
 
@@ -363,9 +386,9 @@ function accessSnapshotOf(args: {
   readonly confirmedAtMs?: number | null;
 }): AccessSnapshot {
   const signedIn = !args.identity.isAnon && args.identity.accountId !== null;
-  const config = parseClientConfigRows(args.configRows);
+  const { policy, config } = parsedConfigOf(args.configRows);
   return {
-    policy: policyOf(args.configRows),
+    policy,
     facts: resolveAccessFacts({
       signedIn,
       accountId: args.identity.accountId,
