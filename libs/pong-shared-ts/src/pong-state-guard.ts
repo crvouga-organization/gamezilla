@@ -1,9 +1,4 @@
-import {
-  type Arcade,
-  arcadeSchema,
-  paddleSize,
-  statsSchema,
-} from './pong-arcade';
+import { type Arcade, paddleSize, powers } from './pong-arcade';
 import { PORTAL_WARP_COOLDOWN_TICKS } from './pong-arena';
 import type { PongConfig } from './pong-config';
 import type { PongBall, PongInput, PongPaddle, PongState } from './pong-state';
@@ -296,25 +291,135 @@ function variantPaddleSize(value: Fields): unknown {
   return Object.getOwnPropertyDescriptor(variant, 'paddle')?.value;
 }
 
-const optionalArcade = arcadeSchema.optional();
+const POWER_SET: ReadonlySet<string> = new Set(powers);
+const STATS_KEYS = [
+  'peak',
+  'rally',
+  'best',
+  'collected',
+  'serveWins',
+  'freeze',
+  'impact',
+  'x',
+  'y',
+] as const;
+const ARCADE_KEYS = [
+  'frequency',
+  'clock',
+  'index',
+  'owner',
+  'pickup',
+  'active',
+  'remaining',
+  'beneficiary',
+  'held',
+  'extra',
+] as const;
+const PICKUP_KEYS = ['kind', 'x', 'y', 'ready'] as const;
+const EXTRA_KEYS = ['x', 'y', 'vx', 'vy', 'cooldown'] as const;
+
+function isPower(value: unknown): value is Arcade['active'] {
+  return typeof value === 'string' && POWER_SET.has(value);
+}
+
+function isStats(value: unknown): boolean {
+  if (!hasExactly(value, STATS_KEYS)) return false;
+  return (
+    count(value['peak'], 2000) &&
+    count(value['rally']) &&
+    count(value['best']) &&
+    count(value['collected']) &&
+    count(value['serveWins']) &&
+    count(value['freeze'], 3) &&
+    count(value['impact'], 30) &&
+    finiteIn(value['x'], -Infinity, Infinity) &&
+    finiteIn(value['y'], -Infinity, Infinity)
+  );
+}
+
+function isPickup(value: unknown): boolean {
+  if (value === null) return true;
+  if (!hasExactly(value, PICKUP_KEYS)) return false;
+  return (
+    isPower(value['kind']) &&
+    finiteIn(value['x'], 0, 1200) &&
+    finiteIn(value['y'], 0, 800) &&
+    count(value['ready'])
+  );
+}
+
+function isExtra(value: unknown): boolean {
+  if (value === null) return true;
+  if (!hasExactly(value, EXTRA_KEYS)) return false;
+  return (
+    finiteIn(value['x'], -10, 1210) &&
+    finiteIn(value['y'], 10, 790) &&
+    finiteIn(value['vx'], -Infinity, Infinity) &&
+    finiteIn(value['vy'], -Infinity, Infinity) &&
+    count(value['cooldown'], 60)
+  );
+}
+
+function isNullableSide(value: unknown): boolean {
+  return value === null || isSide(value);
+}
+
+function isNullablePower(value: unknown): boolean {
+  return value === null || isPower(value);
+}
+
+function hasArcadeScalars(value: Fields): boolean {
+  const freq = value['frequency'];
+  return (
+    (freq === 'standard' || freq === 'mayhem') &&
+    count(value['clock']) &&
+    count(value['index']) &&
+    isNullableSide(value['owner']) &&
+    isSide(value['beneficiary'])
+  );
+}
+
+function hasArcadeTimers(value: Fields): boolean {
+  const active = value['active'];
+  const remaining = value['remaining'];
+  const held = value['held'];
+  const extra = value['extra'];
+  if (!isNullablePower(active) || !count(remaining, 1440) || !count(held, 120))
+    return false;
+  return (
+    (active !== null) === Number(remaining) > 0 &&
+    (active === 'split') === (extra !== null) &&
+    (!held || active === 'magnet')
+  );
+}
+
+function isArcade(value: unknown): value is Arcade {
+  return (
+    hasExactly(value, ARCADE_KEYS) &&
+    hasArcadeScalars(value) &&
+    isPickup(value['pickup']) &&
+    isExtra(value['extra']) &&
+    hasArcadeTimers(value)
+  );
+}
+
+function variantArcade(value: Fields): Arcade | undefined | null {
+  const variant = value['variant'];
+  if (!variant) return undefined;
+  const raw = Object.getOwnPropertyDescriptor(variant, 'arcade')?.value;
+  if (raw === undefined) return undefined;
+  return isArcade(raw) ? raw : null;
+}
+
 export function isPongStateShape(
   value: unknown,
   config: PongConfig
 ): value is PongState {
   if (!hasAllowedKeys(value, STATE_KEYS, ['stats']) && !hasVariant(value))
     return false;
-  if (
-    value['stats'] !== undefined &&
-    !statsSchema.safeParse(value['stats']).success
-  )
-    return false;
-  const result = optionalArcade.safeParse(
-    value['variant']
-      ? Object.getOwnPropertyDescriptor(value['variant'], 'arcade')?.value
-      : undefined
-  );
-  if (!result.success) return false;
-  const arcade = result.data;
+  if (value['stats'] !== undefined && !isStats(value['stats'])) return false;
+  const arcade = variantArcade(value);
+  if (arcade === null) return false;
   const paddleHeight = paddleHeightFor(config, variantPaddleSize(value));
   return (
     hasScalars(value, config) &&
