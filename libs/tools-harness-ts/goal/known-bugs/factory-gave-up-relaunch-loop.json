@@ -1,0 +1,4 @@
+{
+  "summary": "A worker that finished without a pull request did not count as a failed attempt, so the manager relaunched the same blocked issue every five minutes for hours and it held a slot each time. These attempts now count toward the retry budget, and a relaunch carries the previous findings.",
+  "regressionTest": "libs/tools-harness-ts/scripts/factory-manager.test.ts"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "One failure blocked a provider for 90 minutes even after other workers ran on it again or its stated quota reset had passed, so the fleet could sit idle with usage available. The block now ends at recovery or at the stated reset.",
+  "regressionTest": "libs/tools-harness-ts/scripts/factory-manager.test.ts"
+}
