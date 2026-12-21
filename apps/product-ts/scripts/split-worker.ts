@@ -12,6 +12,26 @@ const fromHere = createRequire(import.meta.url);
 
 export const WORKER_MODULE_DIR = '.cache/worker-modules';
 
+type WorkerModuleImport = {
+  readonly path: string;
+  readonly kind: string;
+  readonly external?: boolean;
+};
+
+type WorkerModuleInput = {
+  readonly bytesInOutput: number;
+};
+
+export type WorkerModuleOutput = {
+  readonly bytes: number;
+  readonly imports: readonly WorkerModuleImport[];
+  readonly inputs: Readonly<Record<string, WorkerModuleInput>>;
+};
+
+export type WorkerModuleMetafile = {
+  readonly outputs: Readonly<Record<string, WorkerModuleOutput>>;
+};
+
 type Esbuild = {
   build(options: Readonly<Record<string, unknown>>): Promise<unknown>;
 };
@@ -22,11 +42,74 @@ export type SplitWorkerModules = {
   readonly absWorkingDir: string;
 };
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
 function isEsbuild(value: unknown): value is Esbuild {
-  if (typeof value !== 'object' || value === null || !('build' in value)) {
-    return false;
+  return isRecord(value) && typeof value['build'] === 'function';
+}
+
+function isWorkerModuleImport(value: unknown): value is WorkerModuleImport {
+  return (
+    isRecord(value) &&
+    typeof value['path'] === 'string' &&
+    typeof value['kind'] === 'string' &&
+    (value['external'] === undefined || typeof value['external'] === 'boolean')
+  );
+}
+
+function isWorkerModuleInput(value: unknown): value is WorkerModuleInput {
+  return isRecord(value) && typeof value['bytesInOutput'] === 'number';
+}
+
+function readInputs(
+  raw: Record<string, unknown>
+): Readonly<Record<string, WorkerModuleInput>> | undefined {
+  const inputs: Record<string, WorkerModuleInput> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (!isWorkerModuleInput(value)) return undefined;
+    inputs[key] = value;
   }
-  return typeof value.build === 'function';
+  return inputs;
+}
+
+function readWorkerModuleOutput(
+  value: unknown
+): WorkerModuleOutput | undefined {
+  if (
+    !isRecord(value) ||
+    typeof value['bytes'] !== 'number' ||
+    !Array.isArray(value['imports']) ||
+    !isRecord(value['inputs'])
+  ) {
+    return undefined;
+  }
+  const imports: WorkerModuleImport[] = [];
+  for (const item of value['imports']) {
+    if (!isWorkerModuleImport(item)) return undefined;
+    imports.push(item);
+  }
+  const inputs = readInputs(value['inputs']);
+  if (inputs === undefined) return undefined;
+  return { bytes: value['bytes'], imports, inputs };
+}
+
+function readMetafile(result: unknown): WorkerModuleMetafile {
+  const metafile = isRecord(result) ? result['metafile'] : undefined;
+  const rawOutputs = isRecord(metafile) ? metafile['outputs'] : undefined;
+  if (!isRecord(rawOutputs)) {
+    throw new Error('esbuild returned no usable metafile');
+  }
+  const outputs: Record<string, WorkerModuleOutput> = {};
+  for (const [key, value] of Object.entries(rawOutputs)) {
+    const output = readWorkerModuleOutput(value);
+    if (output === undefined) {
+      throw new Error(`esbuild returned invalid metafile output for ${key}`);
+    }
+    outputs[key] = output;
+  }
+  return { outputs };
 }
 
 function loadEsbuild(): Esbuild {
@@ -51,6 +134,8 @@ function buildOptions(
     supported: { using: true },
     conditions: ['workerd', 'worker', 'browser'],
     define: { 'process.env.NODE_ENV': '"production"' },
+    minify: true,
+    metafile: true,
     sourcemap: false,
     logLevel: 'silent',
     plugins: [hybridNodePlugin(), packageResolvePlugin()],
@@ -59,10 +144,10 @@ function buildOptions(
 
 export async function splitWorkerModules(
   options: SplitWorkerModules
-): Promise<void> {
+): Promise<WorkerModuleMetafile> {
   removeTree(options.outdir);
   mkdirSync(options.outdir, { recursive: true });
-  await loadEsbuild().build(buildOptions(options));
+  return readMetafile(await loadEsbuild().build(buildOptions(options)));
 }
 
 if (import.meta.main) {
