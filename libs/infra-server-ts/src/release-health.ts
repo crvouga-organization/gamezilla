@@ -185,7 +185,7 @@ export async function checkManifestResponse(
 ): Promise<'pass' | 'fail' | number> {
   const buffer = await response.arrayBuffer();
   if (buffer.byteLength > 10 * 1024 * 1024) {
-    throw new RangeError('manifest response exceeds maximum allowed size');
+    throw new Error('manifest response exceeds maximum allowed size');
   }
   const bytes = new Uint8Array(buffer, 0, buffer.byteLength);
   const observed = sha256(bytes);

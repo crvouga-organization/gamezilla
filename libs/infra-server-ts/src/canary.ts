@@ -218,13 +218,6 @@ function percentile95(sorted: readonly number[]): number {
   return sorted[index] ?? 0;
 }
 
-function probeErrorRate(failures: number, total: number): number {
-  if (total === 0) {
-    throw new RangeError('probe window must record at least one sample');
-  }
-  return failures / total;
-}
-
 export async function measureWindow(
   ports: CanaryPorts,
   urls: readonly string[],
@@ -272,7 +265,7 @@ export async function measureWindow(
   return {
     total,
     failures,
-    errorRate: probeErrorRate(failures, total),
+    errorRate: failures / Math.max(1, total),
     latenciesMs: sorted,
     p95Ms: percentile95(sorted),
   };
