@@ -12,6 +12,13 @@ test('a heading row lets its action move under a long sentence', () => {
   expect(sectionPlan('bar').wrap).toBeUndefined();
 });
 
+test('decision buttons move to their own line before a label wraps', () => {
+  // Equal-width choices side by side squeezed "Add person" onto two lines on a
+  // 360px sheet; a wrapping row lets a button take its full label first.
+  expect(sectionPlan('decisions').wrap).toBe(true);
+  expect(sectionPlan('navigation').wrap).toBe(true);
+});
+
 test.each(['statistics', 'totals'] as const)(
   'figures and peer choices fit their content instead of fixed columns (%s)',
   (relationship) => {

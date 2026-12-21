@@ -40,9 +40,7 @@ test.each([true, false])(
     expect(card.textContent).toContain(myTurn ? 'Your move' : 'Word Tiles');
     expect(card.textContent).toContain('Score 0 – 10');
     expect(card.textContent).toContain('Last move: AERIE h8 10');
-    fireEvent.click(
-      view.getByRole('button', { name: 'Return to your matched game' })
-    );
+    fireEvent.click(view.getByRole('button', { name: 'Return to your match' }));
     expect(open).toHaveBeenCalledTimes(1);
     view.unmount();
   }

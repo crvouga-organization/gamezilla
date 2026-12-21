@@ -71,6 +71,14 @@
       var(--toast-dock-lift)
     );
   }
+  /*
+   * A dialog covers the bottom chrome, so an alert raised from it drops to
+   * the bottom safe area instead of floating a bar's height up the dialog,
+   * where it would hide the dialog's own actions on a short screen.
+   */
+  :global(body):has([data-modal-placement]) .host[data-placement="bottom"] {
+    --toast-lift: calc(var(--toast-safe-bottom) + var(--ui-space-4));
+  }
 }
 @media (min-width: 768px) {
   .reserve {

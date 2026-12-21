@@ -233,7 +233,7 @@ export function PrivacyScreenView(props: PrivacyScreenViewProps): JSX.Element {
         title={t`Permanently delete account?`}
         message={t`This cannot be undone. Every device will be signed out. Your hosted spaces and future membership charges will end. If you have Plus, Plus ends at once: the remaining paid time and Plus credit are not refunded. Take an export first if you want a copy of your personal data.`}
         operation={() => props.onConfirmDelete()}
-        submitLabel={t`Confirm permanent deletion`}
+        submitLabel={t`Delete my account`}
         loadingLabel={t`Deleting…`}
         errorTitle={t`Couldn't delete your account`}
         errorBody={t`Nothing was deleted. Check your connection and try again.`}
