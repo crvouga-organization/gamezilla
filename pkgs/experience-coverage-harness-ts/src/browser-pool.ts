@@ -27,6 +27,7 @@ import { resolveChromeBinary } from './chrome';
 
 const READY_TIMEOUT_MS = 15_000;
 const PAGE_RECYCLE_INTERVAL = 150;
+const TOUCH_WIDTH = 480;
 const PLAY_INPUT_BINDING = '__playInput__';
 const BASE_STORY_GLOBALS: Readonly<Record<string, string>> = {
   theme: 'dark',
@@ -197,6 +198,7 @@ export async function openWorkerPage(
     }
   });
   const cdp = await context.newCDPSession(page).catch(() => null);
+  await emulateTouch(cdp, true);
   return {
     page,
     cdp,
@@ -427,6 +429,19 @@ export type CapturedStoryFrame = {
   readonly screenshotMs: number;
 };
 
+/** A phone has a coarse pointer and scrollbars that take no room from the page. */
+async function emulateTouch(
+  cdp: CDPSession | null,
+  phone: boolean
+): Promise<void> {
+  if (!cdp) return;
+  await cdp.send('Emulation.setTouchEmulationEnabled', {
+    enabled: phone,
+    ...(phone ? { maxTouchPoints: 5 } : {}),
+  });
+  await cdp.send('Emulation.setScrollbarsHidden', { hidden: phone });
+}
+
 async function prepareCapture(options: CaptureStoryOptions): Promise<void> {
   const { handle, width, height } = options;
   handle.pageErrors.length = 0;
@@ -434,10 +449,19 @@ async function prepareCapture(options: CaptureStoryOptions): Promise<void> {
   handle.consoleWarnings.length = 0;
   handle.failedRequests.length = 0;
   if (handle.viewport.width !== width || handle.viewport.height !== height) {
+    await emulateTouch(handle.cdp, width <= TOUCH_WIDTH);
     await handle.page.setViewportSize({ width, height });
     handle.viewport.width = width;
     handle.viewport.height = height;
   }
+}
+
+/** Renders a story and waits for its play function, without measuring it. */
+export async function showStory(options: CaptureStoryOptions): Promise<void> {
+  await prepareCapture(options);
+  await loadStoryIntoHandle(options);
+  await waitForStoryReady(options.handle.page, options.storyId);
+  options.handle.visited.add(options.storyId);
 }
 
 export async function captureStoryFrame(
