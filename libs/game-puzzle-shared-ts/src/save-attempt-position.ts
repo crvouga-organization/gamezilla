@@ -3,6 +3,7 @@ import {
   type MutationCtx,
   MutationError,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import type { AttemptPosition, ContentAttempt } from './attempt-types';
 
 type SaveAttemptPositionArgs = {
@@ -44,6 +45,46 @@ function assertExistingPositionMatches(
     );
 }
 
+function saveAttemptPositionKeep(
+  ctx: MutationCtx,
+  args: SaveAttemptPositionArgs,
+  existing: AttemptPosition | undefined,
+  activityOrderSql: ReturnType<typeof sql>
+): Promise<unknown> {
+  const writes: Promise<unknown>[] = [];
+  if (existing === undefined) {
+    writes.push(
+      ctx.tx.run(sql`
+        INSERT INTO puzzle_content_positions (id, owner_id, attempt_id, parent_id, history, conflicted)
+        VALUES (${args.positionId}, ${args.attempt.owner_id}, ${args.attempt.id}, ${args.parentId}, ${args.history}, ${false})
+      `)
+    );
+  }
+  writes.push(
+    ctx.tx.run(sql`
+      UPDATE puzzle_content_attempts SET current_position_id = ${args.positionId},
+        activity_order = ${activityOrderSql}
+      WHERE id = ${args.attempt.id} AND current_position_id = ${args.parentId} AND deleted_at IS NULL
+    `)
+  );
+  if (existing === undefined) {
+    writes.push(
+      ctx.tx.run(sql`
+        UPDATE puzzle_content_positions SET conflicted = ${true}
+        WHERE id = ${args.positionId}
+          AND NOT EXISTS (
+            SELECT 1 FROM puzzle_content_attempts
+            WHERE id = ${args.attempt.id}
+              AND current_position_id = ${args.positionId}
+              AND deleted_at IS NULL
+          )
+      `)
+    );
+  }
+  if (args.afterWrite !== undefined) writes.push(args.afterWrite());
+  return finishWriteWave(ctx.tx, Promise.all(writes));
+}
+
 export async function saveAttemptPosition(
   ctx: MutationCtx,
   args: SaveAttemptPositionArgs
@@ -54,6 +95,10 @@ export async function saveAttemptPosition(
     args.activityOrder === undefined
       ? sql`(SELECT COALESCE(MAX(activity_order), 0) + 1 FROM puzzle_content_attempts WHERE owner_id = ${args.attempt.owner_id})`
       : sql`${args.activityOrder}`;
+  if (args.onConflict === 'keep') {
+    await saveAttemptPositionKeep(ctx, args, existing, activityOrderSql);
+    return;
+  }
   const [, changed] = await Promise.all([
     existing === undefined
       ? ctx.tx.run(sql`
@@ -69,12 +114,8 @@ export async function saveAttemptPosition(
     args.afterWrite?.() ?? Promise.resolve(),
   ]);
   if (changed.changes > 0 || existing !== undefined) return;
-  if (args.onConflict === 'refuse')
-    throw new MutationError(
-      'PUZZLE_CONTINUATION_CHANGED',
-      'Your chosen continuation changed. Review the kept positions and choose again.'
-    );
-  await ctx.tx.run(sql`
-    UPDATE puzzle_content_positions SET conflicted = ${true} WHERE id = ${args.positionId}
-  `);
+  throw new MutationError(
+    'PUZZLE_CONTINUATION_CHANGED',
+    'Your chosen continuation changed. Review the kept positions and choose again.'
+  );
 }

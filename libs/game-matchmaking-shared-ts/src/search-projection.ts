@@ -27,6 +27,29 @@ export async function projectFormedOpponentSearches(
       time_control = excluded.time_control, updated_at = excluded.updated_at, deleted_at = excluded.deleted_at`);
 }
 
+export async function writeStartedOpponentSearchProjection(
+  tx: SqlTx,
+  args: {
+    readonly ownerId: string;
+    readonly participantId: string;
+    readonly joinedAtMs: number;
+    readonly observedAtMs: number;
+    readonly formulas: unknown;
+    readonly timeControl: string;
+  }
+): Promise<void> {
+  const iso = new Date(args.observedAtMs).toISOString();
+  await tx.run(sql`INSERT INTO chess_opponent_searches
+    (id, owner_id, search_id, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control, created_at, updated_at, deleted_at)
+    VALUES (${args.ownerId}, ${args.ownerId}, ${args.participantId}, ${'waiting'}, ${null},
+      ${args.joinedAtMs}, ${args.observedAtMs}, ${JSON.stringify(args.formulas)}, ${args.timeControl}, ${iso}, ${iso}, ${null})
+    ON CONFLICT (id) DO UPDATE SET search_id = excluded.search_id, standing = excluded.standing,
+      match_id = excluded.match_id, joined_at_ms = excluded.joined_at_ms,
+      observed_at_ms = excluded.observed_at_ms, formulas = excluded.formulas,
+      time_control = COALESCE(excluded.time_control, chess_opponent_searches.time_control),
+      updated_at = excluded.updated_at, deleted_at = excluded.deleted_at`);
+}
+
 export async function projectOpponentSearch(
   tx: SqlTx,
   ownerId: string,

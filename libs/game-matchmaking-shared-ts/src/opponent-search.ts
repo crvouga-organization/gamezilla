@@ -42,7 +42,10 @@ import {
 import { OpponentRequested } from './opponent-requested';
 import { publishMatchGame } from './publish-match-game';
 import { readOngoingGames, reconcileLiveGames } from './reconcile-live-games';
-import { projectOpponentSearch } from './search-projection';
+import {
+  projectOpponentSearch,
+  writeStartedOpponentSearchProjection,
+} from './search-projection';
 import { searchRating } from './synthetic-search-rating';
 
 type SearchInput = MultiplayerControlArgs & {
@@ -126,13 +129,20 @@ async function requireSearchLimits(
 
 async function queueSearch(
   ctx: MutationCtx,
-  input: SearchInput,
-  control: MatchChoice,
-  now: () => number
-): Promise<void> {
+  args: {
+    readonly input: SearchInput;
+    readonly control: MatchChoice;
+    readonly now: () => number;
+    readonly prefetchedRating?: Promise<number> | undefined;
+  }
+): Promise<string | null> {
+  const { input, control, now, prefetchedRating } = args;
   const rules = requireTurnGames(ctx.env);
   const games = new MultiplayerGameRepository(ctx.tx);
-  const searchedRating = await searchedRatingFor(ctx, control, rules);
+  const searchedRating =
+    prefetchedRating !== undefined
+      ? await prefetchedRating
+      : await searchedRatingFor(ctx, control, rules);
   const result = await new SearchCommands(ctx.tx, {
     now,
     schema: OPPONENT_SEARCH_SCHEMA,
@@ -150,6 +160,7 @@ async function queueSearch(
       'Multiplayer game is unavailable.'
     );
   if (result.outcome === 'already_waiting') throw alreadyLooking();
+  return result.participantId;
 }
 
 function requireSearchScope(
@@ -172,7 +183,12 @@ export async function requireSearchRole(
   requireSearchScope(permissions, await multiplayerSpaceScope(ctx, spaceId));
 }
 
-function readSearchGates(ctx: MutationCtx, input: SearchInput) {
+function readSearchGates(
+  ctx: MutationCtx,
+  input: SearchInput,
+  control: MatchChoice | null,
+  rules: TurnGames | undefined
+) {
   const gates = {
     permissions: readMutationPermissionSnapshot(ctx),
     replayed: replayOpponentSearchReceipt(ctx, input.requestId, 'begin'),
@@ -182,6 +198,11 @@ function readSearchGates(ctx: MutationCtx, input: SearchInput) {
       ctx.env.serverNow === undefined
         ? Promise.resolve(undefined)
         : readOngoingGames(ctx),
+    deviceControl: requireMultiplayerDeviceControl(ctx, input),
+    rating:
+      ctx.env.serverNow !== undefined && control !== null && rules !== undefined
+        ? searchedRatingFor(ctx, control, rules)
+        : undefined,
   };
   return Promise.allSettled(Object.values(gates)).then(() => gates);
 }
@@ -190,25 +211,46 @@ export async function beginOpponentSearch(
   ctx: MutationCtx,
   input: SearchInput
 ): Promise<void> {
-  const gates = await readSearchGates(ctx, input);
+  const rules = ctx.env.turnGames;
+  const candidateControl =
+    rules === undefined
+      ? null
+      : (offeredMatchChoices(rules).find(
+          (offered) => offered.id === input.timeControl
+        ) ?? null);
+  const gates = await readSearchGates(ctx, input, candidateControl, rules);
   const permissions = await gates.permissions;
   requireInMutationSnapshot(permissions, PERMISSION.matchmakingUse);
   if (await gates.replayed) return;
   if (await gates.looking) throw alreadyLooking();
   requireSearchScope(permissions, await gates.space);
-  await requireMultiplayerDeviceControl(ctx, input);
-  const control = requireOfferedMatchChoice(
-    input.timeControl,
-    requireTurnGames(ctx.env)
-  );
+  await gates.deviceControl;
+  const control =
+    candidateControl ??
+    requireOfferedMatchChoice(input.timeControl, requireTurnGames(ctx.env));
   await reconcileLiveGames(ctx, input.requestId, await gates.ongoing);
   const serverNow = ctx.env.serverNow;
   if (serverNow === undefined) return;
   const now = () => serverNow().getTime();
-  await queueSearch(ctx, input, control, now);
+  const participantId = await queueSearch(ctx, {
+    input,
+    control,
+    now,
+    prefetchedRating: gates.rating,
+  });
+  const startedAtMs = now();
   await Promise.all([
-    endRematchOffer(ctx, new Date(now()).toISOString()),
-    projectOpponentSearch(ctx.tx, ctx.env.actorId, now()),
+    endRematchOffer(ctx, new Date(startedAtMs).toISOString()),
+    participantId === null
+      ? projectOpponentSearch(ctx.tx, ctx.env.actorId, startedAtMs)
+      : writeStartedOpponentSearchProjection(ctx.tx, {
+          ownerId: ctx.env.actorId,
+          participantId,
+          joinedAtMs: startedAtMs,
+          observedAtMs: startedAtMs,
+          formulas: OPPONENT_SEARCH_FORMULAS,
+          timeControl: control.id,
+        }),
     new Outbox(ctx).send({
       id: `chess.opponent-requested:${JSON.stringify([ctx.env.actorId, input.requestId])}`,
       message: OpponentRequested({ ownerId: ctx.env.actorId }),
