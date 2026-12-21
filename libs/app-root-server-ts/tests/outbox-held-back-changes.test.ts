@@ -77,6 +77,7 @@ async function openMeasuredOutbox() {
 
 function trackingTransactions(db: SqlClient) {
   let open = 0;
+  let total = 0;
   const client: SqlClient = {
     connect: () => db.connect(),
     disconnect: () => db.disconnect(),
@@ -85,6 +86,7 @@ function trackingTransactions(db: SqlClient) {
     prepare: (query) => db.prepare(query),
     transaction: async (run, mode) => {
       open += 1;
+      total += 1;
       try {
         return await db.transaction(run, mode);
       } finally {
@@ -92,7 +94,7 @@ function trackingTransactions(db: SqlClient) {
       }
     },
   };
-  return { client, open: () => open };
+  return { client, open: () => open, total: () => total };
 }
 
 function conflictingOnce(db: SqlClient, armed: () => boolean): SqlClient {
@@ -183,36 +185,25 @@ test('a telemetry export runs outside a transaction and is not a change passed o
   try {
     const tracked = trackingTransactions(h.db);
     const openDuringExport: number[] = [];
-    const outbox = createEventOutbox(
-      defineEvent({
-        name: 'example.work.completed',
-        version: 1,
-        owner: 'example',
-        description: 'Work completed.',
-        delivery: 'reliable',
-        attributes: {},
-      })
-    );
+    let transactionsAtExport = 0;
+    const contract = defineEvent({
+      name: 'example.work.completed',
+      version: 1,
+      owner: 'example',
+      description: 'Work completed.',
+      delivery: 'reliable',
+      attributes: {},
+    });
+    const outbox = createEventOutbox(contract);
     registerTelemetryConsumers(
       {
         outboxConsumers: h.registry,
-        telemetryEvents: [
-          {
-            contract: defineEvent({
-              name: 'example.work.completed',
-              version: 1,
-              owner: 'example',
-              description: 'Work completed.',
-              delivery: 'reliable',
-              attributes: {},
-            }),
-            outbox,
-          },
-        ],
+        telemetryEvents: [{ contract, outbox }],
       },
       {
         deliverBusinessEvent: async () => {
           openDuringExport.push(tracked.open());
+          transactionsAtExport = tracked.total();
         },
       }
     );
@@ -226,8 +217,12 @@ test('a telemetry export runs outside a transaction and is not a change passed o
         envelope: { id: 'event-1', occurredAtMs: SERVER_MS - 45_000 },
       }
     );
+    expect(
+      h.registry.get('telemetry:example.work.completed:v1')?.writesNothing
+    ).toBe(true);
     expect(await h.drain(tracked.client)).toBe(1);
     expect(openDuringExport).toEqual([0]);
+    expect(tracked.total()).toBe(transactionsAtExport);
   } finally {
     await h.close();
   }

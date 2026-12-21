@@ -1,5 +1,5 @@
 import {
-  observeElementResize,
+  createFrameResizeObserver,
   settleBeforePaint,
 } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { createScreenSlot } from '@pkgs/ui-root-client-ts/screen-slot';
@@ -149,23 +149,21 @@ function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
       return undefined;
     }
     const cancelSettle = settleBeforePaint(view, read);
-    const stops = [
-      ...new Set(
-        [
-          element,
-          element.parentElement,
-          element.closest('[data-game-board]'),
-          element.closest('[data-game-board-content]'),
-        ].filter((target): target is Element => target !== null)
-      ),
-    ].map((target) =>
-      observeElementResize(target, () => {
-        read();
-      })
+    const observer = createFrameResizeObserver(view, () => {
+      read();
+    });
+    const targets = new Set(
+      [
+        element,
+        element.parentElement,
+        element.closest('[data-game-board]'),
+        element.closest('[data-game-board-content]'),
+      ].filter((target): target is Element => target !== null)
     );
+    for (const target of targets) observer?.observe(target);
     return () => {
       cancelSettle();
-      for (const stop of stops) stop();
+      observer?.disconnect();
     };
   });
   return { wide, room };

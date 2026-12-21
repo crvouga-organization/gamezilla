@@ -177,16 +177,30 @@ export function installResizeExperience(args: {
   const frames = createResizeFrames();
   const drawing = createResizeDrawing(window, frames);
   const resized = (): void => {
+    if (window.document.visibilityState === 'hidden') return;
     frames.resized(args.now());
     drawing.schedule();
+  };
+  const hidden = (): void => {
+    drawing.cancel();
+    frames.reset();
+  };
+  const visibility = (): void => {
+    if (window.document.visibilityState === 'hidden') hidden();
   };
   const orientation = window.screen?.orientation;
   window.addEventListener('resize', resized);
   orientation?.addEventListener('change', resized);
+  window.document.addEventListener('visibilitychange', visibility);
+  window.document.addEventListener('freeze', hidden);
+  window.addEventListener('pagehide', hidden, true);
   return () => {
     drawing.cancel();
     window.removeEventListener('resize', resized);
     orientation?.removeEventListener('change', resized);
+    window.document.removeEventListener('visibilitychange', visibility);
+    window.document.removeEventListener('freeze', hidden);
+    window.removeEventListener('pagehide', hidden, true);
   };
 }
 

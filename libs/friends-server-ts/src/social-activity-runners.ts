@@ -11,7 +11,10 @@ import {
   type AppGrantKey,
   PERMISSION,
 } from '@libs/permissions-shared-ts/permission-catalog';
-import { readAccess } from '@libs/permissions-shared-ts/read-access';
+import {
+  hasCachedAccess,
+  readAccess,
+} from '@libs/permissions-shared-ts/read-access';
 import {
   type ActivityFeedItem,
   USER_ACTIVITY_FEED_LIMIT,
@@ -416,7 +419,9 @@ function makeAccessChecker(decide: ScopedDecider, person: PersonScope) {
 
 async function authorizeReadAccess({ db, env }: QueryCtx): Promise<boolean> {
   if (env.actorId.length === 0) return false;
-  await readAccess(db, env, env.now().getTime());
+  if (!hasCachedAccess(db, env)) {
+    await readAccess(db, env, env.now().getTime());
+  }
   return true;
 }
 

@@ -63,16 +63,12 @@ function platformOf(data: unknown): string | undefined {
 }
 
 export function browserPaintSchedulers(window: BrowserWindow): PaintSchedulers {
-  const channel = new window.MessageChannel();
-  const queued: (() => void)[] = [];
-  channel.port1.onmessage = () => queued.shift()?.();
   return {
     frame: (run) => {
       window.requestAnimationFrame(() => run());
     },
     task: (run) => {
-      queued.push(run);
-      channel.port2.postMessage(null);
+      window.setTimeout(run, 0);
     },
   };
 }
@@ -180,10 +176,16 @@ function benign(event: Event): boolean {
   );
 }
 
+type ForegroundPort = {
+  readonly isForeground: () => boolean;
+  readonly onBackground: (run: () => void) => () => void;
+};
+
 function observeInputsToPaint(args: {
   readonly window: BrowserWindow;
   readonly paint: PaintSchedulers;
   readonly now: () => number;
+  readonly foreground?: ForegroundPort | undefined;
 }): InputsToPaint | null {
   if (supports(args.window, 'event')) return null;
   return installInputsToPaint({
@@ -191,7 +193,9 @@ function observeInputsToPaint(args: {
     paint: args.paint,
     now: args.now,
     record: (ms) => recordExperience('input', ms),
-    isHidden: () => args.window.document.visibilityState === 'hidden',
+    isHidden: () =>
+      args.window.document.visibilityState === 'hidden' ||
+      args.foreground?.isForeground() === false,
   });
 }
 
@@ -271,6 +275,7 @@ export function installDeviceExperience(args: {
   readonly paint: PaintSchedulers;
   readonly send: () => void;
   readonly initialFailed?: boolean | undefined;
+  readonly foreground?: ForegroundPort | undefined;
 }): () => void {
   const { window } = args;
   const document = window.document;
@@ -307,6 +312,7 @@ export function installDeviceExperience(args: {
     shown,
     failed,
   });
+  const unbindForeground = args.foreground?.onBackground(blurred);
   const releaseIdle = installIdleExperience({ ...args });
   const releaseResize = installResizeExperience({ ...args });
   return () => {
@@ -315,6 +321,7 @@ export function installDeviceExperience(args: {
     inputs?.release();
     paintedInputs?.release();
     launch.release();
+    unbindForeground?.();
     unbind();
   };
 }
