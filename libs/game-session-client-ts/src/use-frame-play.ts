@@ -141,6 +141,7 @@ export function useFramePlay(
     const person = away();
     const by = offerer();
     const twoSided = game.sides.length === 2;
+    const resign = frameResignFacts(model, game);
     return {
       ...drawFacts(
         model,
@@ -152,12 +153,13 @@ export function useFramePlay(
       away:
         person === null ? null : { person, plainName: awayName(), twoSided },
       canClaimWin: canClaimWin(),
-      ...frameResignFacts(model, game),
+      ...resign,
       undo: vote(),
       botTakeback: game.mode === 'vs-bot',
       canTakeBack:
         live() && model.canPlay() && undo() && !frameViewerHeld(model),
-      canCancel: frameCancelable(model, game),
+      canCancel:
+        !resign.canResign && !resign.heldResign && frameCancelable(model, game),
       ...actions,
     };
   });
