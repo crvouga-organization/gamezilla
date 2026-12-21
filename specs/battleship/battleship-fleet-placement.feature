@@ -77,7 +77,7 @@ Feature: Place a Battleship fleet
       And Alice's own board keeps every ship in its place
 
     Scenario: A ready player who goes offline cannot rotate a ship
-      Given Alice and Bob are ready for the game session with random fleets
+      Given Bob is ready for the game session with a random fleet
       And Bob is offline
       When Bob rotates his carrier
       Then Bob is told his fleet cannot change while he is ready

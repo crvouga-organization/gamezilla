@@ -13,6 +13,7 @@ import {
 import type { StoreBillingPort } from '@pkgs/billing-root-shared-ts/store-billing-port';
 import { createTimedValue, useClock } from '@pkgs/clock-client-ts/solid';
 import { dateTimeFormat } from '@pkgs/intl-format-client-ts/intl-format';
+import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useLingui as useLinguiRuntime } from '@pkgs/lingui-solid-client-ts/runtime';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
@@ -31,6 +32,7 @@ import {
   type Setter,
   untrack,
 } from 'solid-js';
+import type { SubscribeOptions } from './billing-plan-actions';
 import { BillingScreenView } from './billing-screen-view';
 import type { BillingView, BillingViewInput } from './billing-view-model';
 import { billingViewChangesAtMs, buildBillingView } from './billing-view-model';
@@ -164,7 +166,10 @@ function dateFormatterFor(readLocale: () => string): (ms: number) => string {
 }
 
 type CheckoutActions = {
-  readonly startCheckout: (allowDeparture: () => void) => Promise<void>;
+  readonly startCheckout: (
+    allowDeparture: () => void,
+    options?: SubscribeOptions
+  ) => Promise<void>;
   readonly manage: (allowDeparture: () => void) => Promise<void>;
   readonly checkAgain: () => void;
   readonly restore?: () => Promise<void>;
@@ -176,9 +181,10 @@ async function verifyStorePurchase(args: {
   readonly refresh: () => void;
   readonly setAwaitingPlus: Setter<boolean>;
   readonly accountId: string;
+  readonly priceKey: string;
 }): Promise<void> {
   const proof = await args.storeBilling.purchase({
-    priceKey: PLUS_MEMBERSHIP_OFFER.defaultPriceKey,
+    priceKey: args.priceKey,
     accountId: args.accountId,
   });
   if (proof === null) return;
@@ -207,19 +213,25 @@ async function restoreStorePurchases(args: {
 function runSubscribeAction(args: {
   readonly storeBilling: StoreBillingPort | undefined;
   readonly accountId: string;
+  readonly signInRequiredMessage: string;
   readonly origin: () => string;
   readonly confirm: (sessionId: string, provider?: string) => Promise<boolean>;
   readonly subscribe: (input: {
     readonly returnUrl: string;
+    readonly priceKey?: string | undefined;
+    readonly currency?: string | undefined;
   }) => Promise<string>;
   readonly openExternalUrl: (url: string) => Promise<void>;
   readonly refresh: () => void;
   readonly setAwaitingPlus: Setter<boolean>;
   readonly allowDeparture: () => void;
+  readonly options?: SubscribeOptions | undefined;
 }): Promise<void> {
+  const priceKey =
+    args.options?.priceKey ?? PLUS_MEMBERSHIP_OFFER.defaultPriceKey;
   if (args.storeBilling !== undefined) {
     if (args.accountId.length === 0) {
-      return Promise.reject(new Error('Sign in to subscribe'));
+      return Promise.reject(new Error(args.signInRequiredMessage));
     }
     return verifyStorePurchase({
       storeBilling: args.storeBilling,
@@ -227,13 +239,17 @@ function runSubscribeAction(args: {
       refresh: args.refresh,
       setAwaitingPlus: args.setAwaitingPlus,
       accountId: args.accountId,
+      priceKey,
     });
   }
+  const currency = args.options?.currency;
   return openCheckout({
     setAwaiting: args.setAwaitingPlus,
     start: () =>
       args.subscribe({
         returnUrl: `${args.origin()}${PLUS_MEMBERSHIP_OFFER.portal.defaultReturnUrlPath}`,
+        priceKey,
+        ...(currency !== undefined ? { currency } : {}),
       }),
     open: (url) => {
       args.allowDeparture();
@@ -248,6 +264,7 @@ function useCheckoutActions(
   checkoutReturn: CheckoutReturn,
   checkWithProvider: ReturnType<typeof useProviderMembershipCheck>
 ): CheckoutActions {
+  const { t } = useLingui();
   const env = useOptionalClientEnv();
   const storeBilling = env?.storeBilling;
   const currentUser = useCurrentUser();
@@ -261,10 +278,14 @@ function useCheckoutActions(
   const refresh = (): void => {
     void engine.refreshQueries();
   };
-  const startCheckout = (allowDeparture: () => void): Promise<void> =>
+  const startCheckout = (
+    allowDeparture: () => void,
+    options?: SubscribeOptions
+  ): Promise<void> =>
     runSubscribeAction({
       storeBilling,
       accountId: currentUser.id,
+      signInRequiredMessage: t`Sign in to subscribe`,
       origin: () => env?.origin() ?? '',
       confirm,
       subscribe,
@@ -272,6 +293,7 @@ function useCheckoutActions(
       refresh,
       setAwaitingPlus,
       allowDeparture,
+      options,
     });
   const manage = (allowDeparture: () => void): Promise<void> =>
     manageMembership({
@@ -298,20 +320,30 @@ function useCheckoutActions(
   };
 }
 
+type NativeStorePrices = {
+  readonly prices: Accessor<Readonly<Record<string, string>> | undefined>;
+  readonly error: Accessor<boolean>;
+  readonly retry: () => void;
+};
+
 function useNativeStorePrices(
   storeBilling: StoreBillingPort | undefined
-): Accessor<Readonly<Record<string, string>>> {
-  const [prices, setPrices] = createSignal<Readonly<Record<string, string>>>(
-    {}
-  );
+): NativeStorePrices {
+  const [prices, setPrices] = createSignal<
+    Readonly<Record<string, string>> | undefined
+  >(undefined);
+  const [error, setError] = createSignal(false);
+  const [attempt, setAttempt] = createSignal(0);
   createEffect(
-    () => storeBilling,
-    (billing) => {
+    () => [storeBilling, attempt()] as const,
+    ([billing]) => {
       if (billing === undefined) {
-        setPrices({});
+        setPrices(undefined);
+        setError(false);
         return;
       }
       let active = true;
+      setError(false);
       void billing
         .loadProducts(PLUS_MEMBERSHIP_OFFER.switchablePriceKeys)
         .then((offers) => {
@@ -321,14 +353,23 @@ function useNativeStorePrices(
             map[item.priceKey] = item.displayPrice;
           }
           setPrices(map);
+          setError(false);
         })
-        .catch(() => undefined);
+        .catch(() => {
+          if (!active) return;
+          setPrices(undefined);
+          setError(true);
+        });
       return () => {
         active = false;
       };
     }
   );
-  return prices;
+  return {
+    prices,
+    error,
+    retry: () => setAttempt((count) => count + 1),
+  };
 }
 
 export function BillingScreen(): JSX.Element {
@@ -369,7 +410,9 @@ export function BillingScreen(): JSX.Element {
       offer={PLUS_MEMBERSHIP_OFFER}
       locale={i18n().locale}
       formatDate={dateFormatterFor(() => i18n().locale)}
-      storePrices={storePrices()}
+      storePrices={storePrices.prices()}
+      storePricesError={storePrices.error()}
+      onRetryStorePrices={storePrices.retry}
       onRefresh={refresh}
       actions={{
         subscribe: startCheckout,

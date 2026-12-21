@@ -1,10 +1,12 @@
 @domain:friends
 Feature: People search
-  When a person wants to find someone, they want people search to find them
-  by the start of their username, in any letter case, and to always give an
-  answer, so they never wait forever on "Searching…".
+  When a person wants to find someone, they want people search to be forgiving
+  and find them by any public identifiable information — partial or closely
+  spelled usernames, user IDs, or visible profile details like location and
+  play style — in any letter case, and to always give an answer, so they never
+  wait forever on "Searching…".
 
-  Rule: People search finds other people by the start of their username regardless of letter case
+  Rule: People search finds other people forgivingly by username or public profile information regardless of letter case
 
     Background:
       Given Alice and Bob are signed in

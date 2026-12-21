@@ -202,6 +202,7 @@ function createRuntime(
     untilReachable: (signal) =>
       reachability.away() ? options.waitUntilAvailable?.(signal) : undefined,
     timers: options.timers,
+    now: options.now,
     reconcileIntervalMs: options.reconcileIntervalMs,
     getMergeDeps: () => mergeDeps(readState(stateRef)),
     onError: (error) => handleError(readState(stateRef), error),

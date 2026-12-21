@@ -5,6 +5,7 @@ import * as z from 'zod';
 import {
   type GameSession,
   GameSessionsAttr,
+  gameSessionAwaitingSetup,
   gameSessionCommitting,
   gameSessionSideSchema,
 } from './game-session-state';
@@ -34,17 +35,24 @@ function readTimes(value: unknown): Times {
 const ns = createAttrNamespace(GAME_PLATFORM_NAMESPACE, 'custom');
 export const GameSessionTimesAttr = ns.json('turn-times', readTimes);
 
+function turnTimestampsValid(before: GameSession, after: GameSession): boolean {
+  return (
+    before.turnStartedAt !== null &&
+    before.turnStartedAt >= (before.startedAt ?? 0) &&
+    after.turnStartedAt !== null &&
+    after.turnStartedAt >= before.turnStartedAt
+  );
+}
+
 function publicTurn(before: GameSession, after: GameSession) {
   return (
     before.status === 'active' &&
     before.minutes > 0 &&
     before.id === after.id &&
     !gameSessionCommitting(before) &&
+    !gameSessionAwaitingSetup(before) &&
     before.committed.length === 0 &&
-    before.turnStartedAt !== null &&
-    before.turnStartedAt >= (before.startedAt ?? 0) &&
-    after.turnStartedAt !== null &&
-    after.turnStartedAt >= before.turnStartedAt
+    turnTimestampsValid(before, after)
   );
 }
 
@@ -102,7 +110,8 @@ function saveBeforePause(
     before.turnStartedAt === null ||
     after.turnStartedAt !== null ||
     after.status !== 'active' ||
-    gameSessionCommitting(before)
+    gameSessionCommitting(before) ||
+    gameSessionAwaitingSetup(before)
   )
     return {};
   return pausedClock({

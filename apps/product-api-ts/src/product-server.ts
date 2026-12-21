@@ -1,6 +1,7 @@
 import { drainOutboxOnCron } from '@libs/app-root-server-ts/outbox-cron';
 import {
   createBootStore,
+  createLazyObjectStore,
   createWorkerRoomService,
   openSqlClientForBoot,
 } from './boot-dependencies';
@@ -32,7 +33,6 @@ import {
 import { createServer } from '@libs/app-root-server-ts/create-server';
 import { createApiObjectStore } from '@libs/app-root-server-ts/object-store';
 import { observeScheduledOutboxDrain } from '@libs/app-root-server-ts/outbox-health';
-import { PUBSUB_HEALTH_TOPIC } from '@libs/app-root-server-ts/pubsub-route';
 import type { ServerHosts } from '@libs/app-root-server-ts/server-hosts';
 import { createServerHosts } from '@libs/app-root-server-ts/server-hosts';
 import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
@@ -44,6 +44,7 @@ import {
   readDeploymentProtection,
   readOptionalApiUrlOverride,
   readOptionalDatabaseUrlOverride,
+  readUsageLimitsJson,
   resolveCheckoutProvider,
   workerEnvToSecretRecord,
 } from '@libs/app-root-shared-ts/env';
@@ -108,7 +109,7 @@ type BootedApp = {
 
 const bootStore = createBootStore<BootedApp>(mintWallSeed);
 
-async function createMembershipBilling(args: {
+export async function createMembershipBilling(args: {
   readonly env: ApiWorkerEnv;
   readonly secretStore: ReturnType<typeof createApiSecretStore>;
   readonly now: () => number;
@@ -131,6 +132,7 @@ async function createMembershipBilling(args: {
           readBillingProviderBinding(args.env),
           configured
         ),
+      log: args.log,
     });
   } catch (error) {
     if (
@@ -139,6 +141,8 @@ async function createMembershipBilling(args: {
     ) {
       args.log.error('Invalid billing configuration. Purchases are disabled.', {
         kind: error.name,
+        message: error.message,
+        configuredProvider: readBillingProviderBinding(args.env),
       });
       return null;
     }
@@ -188,6 +192,7 @@ function buildServerEnv(args: {
     serverUrl,
     databaseUrlOverride,
   } = args;
+  const usageLimitsJson = readUsageLimitsJson(env);
   return {
     clock: wallClock,
     timers: wallTimers,
@@ -214,6 +219,7 @@ function buildServerEnv(args: {
     moderation: shippedModerationRules(),
     protection: readDeploymentProtection(env),
     adminAccountIds: readAdminAccountIds(env),
+    ...(usageLimitsJson === undefined ? {} : { usageLimitsJson }),
     featureFlags: readFeatureFlagOverrides(env),
     serverUrl,
     ...telemetryEndpointOptions(env),
@@ -233,11 +239,13 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     workerEnvToSecretRecord(env),
     wallClock.now
   );
-  const objectStore = await createApiObjectStore(secretStore, {
-    secretsEnv,
-    now: wallClock.now,
-    http: workerHttp,
-  });
+  const objectStore = createLazyObjectStore(() =>
+    createApiObjectStore(secretStore, {
+      secretsEnv,
+      now: wallClock.now,
+      http: workerHttp,
+    })
+  );
   const dbScope = appPostgresDbScope();
   const serverUrl = readOptionalApiUrlOverride(env);
   const databaseUrlOverride = readOptionalDatabaseUrlOverride(env);
@@ -398,18 +406,6 @@ function observedExecutionContext(
   };
 }
 
-async function touchPubSubHub(
-  namespace: NonNullable<ApiWorkerEnv['PUBSUB_HUB']>
-): Promise<void> {
-  try {
-    await createHubPublisher(namespace).publish(PUBSUB_HEALTH_TOPIC, {
-      ok: true,
-    });
-  } catch (error: unknown) {
-    log.warn('pubsub hub touch failed', { error });
-  }
-}
-
 function handleFetchError(
   request: Request,
   env: ApiWorkerEnv,
@@ -474,8 +470,6 @@ const workerImplementation = {
       workerHttp
     );
     const scheduledMetrics = recordScheduledHeartbeat(env, workerHttp);
-    if (env.PUBSUB_HUB !== undefined)
-      ctx.waitUntil(touchPubSubHub(env.PUBSUB_HUB));
     try {
       await withSpan(
         'outbox.drain',

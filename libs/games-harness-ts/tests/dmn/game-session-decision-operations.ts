@@ -45,11 +45,12 @@ import { performSimulationControlDecision } from './game-session-decision-simula
 const PEER = 'another-participant';
 const RUN_ON_DEVICE = 'run a game session on their device';
 
-function readyFor(w: RoomWorld, side: GameSide): GameSessionInput {
-  const setup = isTurnHarnessGame(w.game)
-    ? w.game.fixtures.setups?.[side]
-    : undefined;
-  return { operation: 'ready', ...(setup === undefined ? {} : { setup }) };
+function readyFor(): GameSessionInput {
+  return { operation: 'ready' };
+}
+
+function setupFor(w: RoomWorld, side: GameSide): string | undefined {
+  return isTurnHarnessGame(w.game) ? w.game.fixtures.setups?.[side] : undefined;
 }
 
 function peerForSide(side: GameSide) {
@@ -65,7 +66,7 @@ async function fillExtraSides(w: RoomWorld) {
       ApplySpaceMembership({ memberId: person, change: 'joined' })
     );
     await choice(w, person, { operation: 'claim', side });
-    await choice(w, person, readyFor(w, side));
+    await choice(w, person, readyFor());
   }
 }
 async function joinMember(w: RoomWorld, memberId: string): Promise<void> {
@@ -91,12 +92,12 @@ function botSetupRequested(w: RoomWorld, capability: string): boolean {
 
 async function claimAndReadyPeerSides(w: RoomWorld): Promise<void> {
   await choice(w, PEER, { operation: 'claim', side: 'black' });
-  await choice(w, PEER, readyFor(w, 'black'));
+  await choice(w, PEER, readyFor());
   await fillExtraSides(w);
 }
 
 async function readyWhiteHost(w: RoomWorld): Promise<void> {
-  await choice(w, w.host, readyFor(w, 'white'));
+  await choice(w, w.host, readyFor());
 }
 
 async function playOpponents(w: RoomWorld, actor: string): Promise<void> {
@@ -107,9 +108,18 @@ async function playOpponents(w: RoomWorld, actor: string): Promise<void> {
   }
   await choice(w, PEER, { operation: 'claim', side: 'black' });
   await fillExtraSides(w);
-  await choice(w, PEER, readyFor(w, 'black'));
-  await choice(w, guest ? actor : w.host, readyFor(w, 'white'));
+  await choice(w, PEER, readyFor());
+  await choice(w, guest ? actor : w.host, readyFor());
   await choice(w, w.host, { operation: 'start' });
+  const whiteSetup = setupFor(w, 'white');
+  const blackSetup = setupFor(w, 'black');
+  if (whiteSetup !== undefined)
+    await choice(w, guest ? actor : w.host, {
+      operation: 'setup',
+      setup: whiteSetup,
+    });
+  if (blackSetup !== undefined)
+    await choice(w, PEER, { operation: 'setup', setup: blackSetup });
 }
 
 async function prepare(w: RoomWorld, capability: string): Promise<void> {
@@ -325,7 +335,7 @@ async function callOffAsParticipant(
     });
     await choice(w, actor, { operation: 'claim', side: 'black' });
     await fillExtraSides(w);
-    await choice(w, actor, readyFor(w, 'black'));
+    await choice(w, actor, readyFor());
     await readyWhiteHost(w);
     await choice(w, w.host, { operation: 'start' });
     await choice(w, actor, { operation: 'cancel' });

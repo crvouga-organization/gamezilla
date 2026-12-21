@@ -5,6 +5,7 @@ import {
 } from '@libs/billing-shared-ts/billing-operations';
 import { recordPendingCheckout } from '@libs/billing-shared-ts/checkout-settlement';
 import { CustomerLinks } from '@libs/billing-shared-ts/customer-links';
+import { PLUS_MEMBERSHIP_OFFER } from '@libs/billing-shared-ts/plus-membership-offer';
 import { decideForActor } from '@libs/permissions-shared-ts/decide-for-actor';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import type {
@@ -12,9 +13,14 @@ import type {
   StartCheckoutInput,
   StartCheckoutResult,
 } from '@pkgs/billing-root-shared-ts/membership';
+import { BILLING_LIFECYCLE_METRICS } from '@pkgs/observability-root-shared-ts/billing-metrics';
+import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { ExecuteCtx } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import { requireAction } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutation';
+import { rejectOperation } from '@pkgs/sync-engine-server-ts/operation-errors';
 import {
   applyCurrentMembership,
   transactWith,
@@ -32,6 +38,38 @@ import {
 } from './membership-change-schema';
 
 const REFUSALS = BILLING_OPERATION_REJECTIONS;
+const SWITCHABLE_PRICE_KEYS: ReadonlySet<string> = new Set(
+  PLUS_MEMBERSHIP_OFFER.switchablePriceKeys
+);
+
+function resolvePriceKey(priceKey: string | undefined): string {
+  if (priceKey === undefined) return PLUS_MEMBERSHIP_OFFER.defaultPriceKey;
+  if (!SWITCHABLE_PRICE_KEYS.has(priceKey))
+    throw rejectOperation(
+      'invalid_price_key',
+      'Requested billing plan is not available.'
+    );
+  return priceKey;
+}
+
+async function isTrialEligible(
+  db: SqlClient,
+  accountId: string
+): Promise<boolean> {
+  const [subscriptions, payments] = await Promise.all([
+    db.query(sql<{ readonly found: number }>`
+      SELECT 1 AS found FROM billing_subscriptions
+      WHERE account_id = ${accountId}
+      LIMIT 1
+    `),
+    db.query(sql<{ readonly found: number }>`
+      SELECT 1 AS found FROM billing_payment_evidence
+      WHERE account_id = ${accountId}
+      LIMIT 1
+    `),
+  ]);
+  return subscriptions.length === 0 && payments.length === 0;
+}
 
 async function projectLiveMembership(
   run: BillingRun,
@@ -124,24 +162,36 @@ async function linkFirstCustomer(
   return started;
 }
 
+type CheckoutRequestArgs = {
+  readonly returnUrl: string;
+  readonly priceKey: string;
+  readonly currency?: string | undefined;
+  readonly promotionCode?: string | undefined;
+};
+
 async function checkoutInput(
   run: BillingRun,
   provider: MembershipBilling,
-  returnUrl: string
+  args: CheckoutRequestArgs
 ): Promise<StartCheckoutInput & { readonly existing: string | null }> {
-  const sql = run.deps.getSqlClient();
-  const existing = await new CustomerLinks(sql).customerOf(
-    run.accountId,
-    provider.provider
-  );
+  const db = run.deps.getSqlClient();
+  const [existing, email, trialEligible] = await Promise.all([
+    new CustomerLinks(db).customerOf(run.accountId, provider.provider),
+    new ExternalAccountRepository(db).readAccountEmail(run.accountId),
+    isTrialEligible(db, run.accountId),
+  ]);
   return {
     accountId: run.accountId,
     customerId: existing,
     existing,
-    email: await new ExternalAccountRepository(sql).readAccountEmail(
-      run.accountId
-    ),
-    returnUrl,
+    email,
+    returnUrl: args.returnUrl,
+    priceKey: args.priceKey,
+    trialEligible,
+    ...(args.currency === undefined ? {} : { currency: args.currency }),
+    ...(args.promotionCode === undefined
+      ? {}
+      : { promotionCode: args.promotionCode }),
   };
 }
 
@@ -165,16 +215,18 @@ async function refuseUnlessSubscribable(
 
 export function checkoutExecutor(services: BillingServices) {
   return implementMutation(startCheckout, {
-    execute: async (ctx, { returnUrl }) => {
+    execute: async (ctx, args) => {
       const run = billingRun(services, ctx);
+      const priceKey = resolvePriceKey(args.priceKey);
       await refuseUnlessSubscribable(run, ctx);
       const provider = run.providers.checkout;
       await settleOtherProviders(run, provider);
-      const { existing, ...input } = await checkoutInput(
-        run,
-        provider,
-        returnUrl
-      );
+      const { existing, ...input } = await checkoutInput(run, provider, {
+        returnUrl: args.returnUrl,
+        priceKey,
+        currency: args.currency,
+        promotionCode: args.promotionCode,
+      });
       const reading = await providerReading(run, {
         key: 'checkout:start',
         provider: provider.provider,
@@ -203,6 +255,7 @@ export function checkoutExecutor(services: BillingServices) {
           { stage: 'grace', nowMs: startedAtMs }
         )
       );
+      createMetric(BILLING_LIFECYCLE_METRICS.checkoutStarted)(1, {});
       return requireAction(
         { provider: provider.provider },
         { url: checkout.url }

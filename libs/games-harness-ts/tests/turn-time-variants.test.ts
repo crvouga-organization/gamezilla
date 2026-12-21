@@ -43,7 +43,7 @@ function start(position: string) {
     position,
     sides: gameSides(games.forPosition(position)),
   });
-  return present(
+  const started = present(
     playGameSessionChoice(
       {
         ...game,
@@ -56,6 +56,9 @@ function start(position: string) {
     ),
     'timed start'
   );
+  return started.setupReady === undefined
+    ? started
+    : { ...started, setupReady: [...started.sides] };
 }
 
 const jsonGames = new Set([

@@ -7,10 +7,70 @@ import type { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { createRoomAuthorityIndex } from '@libs/room-app-server-ts/room-authority-hub';
 import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
+import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 
-const REQUEST_DATABASE_CONNECTIONS = 5;
+const REQUEST_DATABASE_CONNECTIONS = 1;
 const ROOM_AUTHORITY_TIMEOUT_MS = 200;
 const ROOM_AUTHORITY_CACHE_TTL_MS = 2_500;
+
+class LazyObjectStore implements ObjectStore {
+  constructor(
+    private readonly resolveRoot: () => Promise<ObjectStore>,
+    private readonly prefixes: readonly string[] = []
+  ) {}
+
+  private async target(): Promise<ObjectStore> {
+    let store = await this.resolveRoot();
+    for (const prefix of this.prefixes) store = store.withPrefix(prefix);
+    return store;
+  }
+
+  async get(key: string) {
+    return (await this.target()).get(key);
+  }
+
+  async put(key: string, bytes: Uint8Array, contentType: string) {
+    return (await this.target()).put(key, bytes, contentType);
+  }
+
+  async head(key: string) {
+    return (await this.target()).head(key);
+  }
+
+  async delete(key: string) {
+    return (await this.target()).delete(key);
+  }
+
+  async deleteMany(keys: readonly string[]) {
+    return (await this.target()).deleteMany(keys);
+  }
+
+  async getUri(key: string) {
+    return (await this.target()).getUri(key);
+  }
+
+  async listKeys(prefix?: string) {
+    return (await this.target()).listKeys(prefix);
+  }
+
+  withPrefix(prefix: string): ObjectStore {
+    return new LazyObjectStore(this.resolveRoot, [...this.prefixes, prefix]);
+  }
+}
+
+export function createLazyObjectStore(
+  load: () => Promise<ObjectStore>
+): ObjectStore {
+  let promise: Promise<ObjectStore> | undefined;
+  const resolveRoot = (): Promise<ObjectStore> => {
+    promise ??= load().catch((error: unknown) => {
+      promise = undefined;
+      throw error;
+    });
+    return promise;
+  };
+  return new LazyObjectStore(resolveRoot);
+}
 
 type BootState<TBooted> =
   | { readonly kind: 'pending' }

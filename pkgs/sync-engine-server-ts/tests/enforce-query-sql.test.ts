@@ -4,6 +4,10 @@ import {
   enforceEntitySql,
   enforceResultSql,
 } from '@pkgs/sync-engine-server-ts/enforce-query-sql';
+import {
+  fastAnalyzeEntityRead,
+  fastInferResultSources,
+} from '@pkgs/sync-engine-server-ts/fast-query-sql';
 
 describe('entity query enforcement keeps tombstone rules', () => {
   test('a deleted_at predicate is refused because tombstones must sync', () => {
@@ -64,4 +68,79 @@ describe('result query enforcement serves computed values', () => {
     );
     expect(enforced.sources).toEqual(['bans', 'games', 'users']);
   });
+});
+
+test('fastAnalyzeEntityRead handles CTEs, UNIONs, JOIN deleted_at, and outer WHERE/LIMIT rules', () => {
+  const cteWithLimit = sql`
+    WITH pubs AS (
+      SELECT * FROM puzzle_content_publications
+      WHERE game_id = ${'chess'} AND deleted_at IS NULL
+      ORDER BY published_at DESC, id DESC
+      LIMIT 32
+    )
+    SELECT d.* FROM pubs AS d
+    LEFT JOIN puzzle_content_revisions AS r
+      ON r.id = d.published_revision_id AND r.deleted_at IS NULL
+    ORDER BY d.published_at DESC
+  `;
+  expect(fastAnalyzeEntityRead(cteWithLimit.sql)).toEqual({
+    hasDeletedAtPredicate: false,
+    hasLimit: false,
+  });
+
+  const outerDeletedAt = sql`
+    SELECT id, deleted_at FROM notes
+    WHERE owner_id = ${'u1'} AND deleted_at IS NULL
+  `;
+  expect(fastAnalyzeEntityRead(outerDeletedAt.sql)).toEqual({
+    hasDeletedAtPredicate: true,
+    hasLimit: false,
+  });
+
+  const outerLimit = sql`
+    SELECT id, deleted_at FROM notes WHERE owner_id = ${'u1'}
+    UNION ALL
+    SELECT id, deleted_at FROM notes WHERE owner_id = ${'u2'}
+    ORDER BY id
+    LIMIT 10
+  `;
+  expect(fastAnalyzeEntityRead(outerLimit.sql)).toEqual({
+    hasDeletedAtPredicate: false,
+    hasLimit: true,
+  });
+});
+
+test('fastInferResultSources excludes CTEs, strips schemas, ignores EXTRACT(... FROM ...), and rejects writes', () => {
+  const complex = sql`
+    WITH viewer_friends AS (
+      SELECT user_high AS fid FROM public.friends_friendships WHERE user_low = ${'u1'}
+    ),
+    blocked AS (
+      SELECT blocked_id FROM friends_blocks WHERE blocker_id = ${'u1'}
+    )
+    SELECT p.id, EXTRACT(EPOCH FROM p.created_at) AS ts
+    FROM profile AS p
+    LEFT JOIN viewer_friends vf ON vf.fid = p.id
+    WHERE p.id NOT IN (SELECT blocked_id FROM blocked)
+      AND EXISTS (SELECT 1 FROM spaces_users su WHERE su.user_id = p.id)
+  `;
+  expect(fastInferResultSources(complex.sql)).toEqual([
+    'friends_blocks',
+    'friends_friendships',
+    'profile',
+    'spaces_users',
+  ]);
+
+  expect(
+    fastInferResultSources(sql`INSERT INTO games (id) VALUES (${'g'})`.sql)
+  ).toBeNull();
+  expect(
+    fastInferResultSources(sql`UPDATE games SET score = ${1}`.sql)
+  ).toBeNull();
+  expect(fastInferResultSources(sql`DELETE FROM games`.sql)).toBeNull();
+  expect(
+    fastInferResultSources(
+      'WITH x AS (DELETE FROM games RETURNING id) SELECT id FROM x'
+    )
+  ).toBeNull();
 });

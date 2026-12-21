@@ -10,26 +10,18 @@ import {
 } from '@libs/game-session-shared-ts/game-session-state';
 import { createMemo, createRoot, createSignal } from 'solid-js';
 
-// regression: battleship-bot-ready-empty-fleet
-test('Bot setup waits for an arranged fleet before confirming readiness', async () => {
-  const gameId = '2fd7f12e-9c66-437c-a3af-6d7259e5d9c0';
-  const fleet =
-    'fleet:carrier@a1h;battleship@a3h;cruiser@a5h;submarine@a7h;destroyer@a9h';
-  const reported = {
-    operation: 'ready',
-    setup: '',
-    gameId,
-    revision: 1,
-  } satisfies GameSessionChoice;
-  expect(gameSessionChoiceSchema.safeParse(reported).success).toBe(false);
-  const sent: GameSessionChoice[] = [];
+const GAME_ID = '2fd7f12e-9c66-437c-a3af-6d7259e5d9c0';
+const FLEET =
+  'fleet:carrier@a1h;battleship@a3h;cruiser@a5h;submarine@a7h;destroyer@a9h';
+
+function mountBotSetupChoices(sent: GameSessionChoice[]) {
   let current: GameSession | null = null;
-  const { choices, dispose, arrange } = createRoot((dispose) => {
+  return createRoot((dispose) => {
     const [arranged, setArranged] = createSignal('');
     const draft = createMemo(() => arranged());
     return {
       dispose,
-      arrange: () => setArranged(fleet),
+      arrange: () => setArranged(FLEET),
       choices: useGameSessionChoices({
         myId: () => 'alice',
         current: () => current,
@@ -38,34 +30,51 @@ test('Bot setup waits for an arranged fleet before confirming readiness', async 
         privateSetup: {
           has: () => true,
           draft,
-          complete: () => draft() === fleet,
+          complete: () => draft() === FLEET,
         },
         send: async (choice) => {
           sent.push(choice);
           if (choice.operation === 'create')
-            current = newGameSession({
-              id: gameId,
-              creator: 'alice',
-              position: 'initial',
-            });
-          return gameId;
+            current = {
+              ...newGameSession({
+                id: GAME_ID,
+                creator: 'alice',
+                position: 'initial',
+              }),
+              status: 'active',
+              setupReady: ['black'],
+            };
+          return GAME_ID;
         },
       }),
     };
   });
+}
+
+// regression: battleship-bot-ready-empty-fleet
+test('chooseSetup waits for an arranged fleet before sending a setup choice', async () => {
+  const reported = {
+    operation: 'setup',
+    setup: '',
+    gameId: GAME_ID,
+    revision: 0,
+  } satisfies GameSessionChoice;
+  expect(gameSessionChoiceSchema.safeParse(reported).success).toBe(false);
+  const sent: GameSessionChoice[] = [];
+  const { choices, dispose, arrange } = mountBotSetupChoices(sent);
   try {
     await choices.choose({ operation: 'create', mode: 'vs-bot' });
-    await choices.ready();
+    await choices.chooseSetup();
     expect(sent.map((choice) => choice.operation)).toEqual(['create']);
     arrange();
     await Promise.resolve();
-    await choices.ready();
-    expect(sent.find((choice) => choice.operation === 'ready')).toEqual({
+    await choices.chooseSetup();
+    expect(sent.find((choice) => choice.operation === 'setup')).toEqual({
       ...reported,
       revision: 0,
-      setup: fleet,
+      setup: FLEET,
     });
-    expect(sent.at(-1)?.operation).toBe('ready');
+    expect(sent.at(-1)?.operation).toBe('setup');
   } finally {
     dispose();
   }

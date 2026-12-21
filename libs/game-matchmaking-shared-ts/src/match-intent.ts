@@ -13,6 +13,8 @@ import {
 } from './game-decisions';
 import type { MultiplayerGame } from './game-state';
 import type { MatchRoomGame } from './match-room';
+import { multiplayerHandsRules } from './multiplayer-hands';
+import { multiplayerSideOf } from './multiplayer-roster';
 
 const simpleKinds = z.enum([
   'abort',
@@ -53,7 +55,7 @@ function requireIntentParticipant(
   game: MultiplayerGame,
   intent: MatchIntent
 ): void {
-  const isPlayer = [game.white_id, game.black_id].includes(intent.actorId);
+  const isPlayer = multiplayerSideOf(game, intent.actorId) !== null;
   const isRoomService =
     intent.kind === 'sync' && intent.actorId === ROOM_SERVICE_IDENTITY;
   if (game.id !== intent.gameId || (!isPlayer && !isRoomService))
@@ -131,4 +133,64 @@ export function multiplayerGameFromRoom(game: MatchRoomGame): MultiplayerGame {
     rematch_votes: nullIfAbsent(game.rematch_votes),
     setup_ready: nullIfAbsent(game.setup_ready),
   };
+}
+
+export type PgnDeltaMode = 'space' | 'concat' | 'trim-star' | 'replace';
+
+export function encodePgnDelta(
+  beforePgn: string,
+  afterPgn: string
+): {
+  readonly pgnDelta: string;
+  readonly pgnMode?: Exclude<PgnDeltaMode, 'space'>;
+} {
+  if (beforePgn === '') return { pgnDelta: afterPgn };
+  if (afterPgn.startsWith(`${beforePgn} `))
+    return { pgnDelta: afterPgn.slice(beforePgn.length + 1) };
+  if (
+    beforePgn.endsWith(' *') &&
+    afterPgn.startsWith(`${beforePgn.slice(0, -2)} `)
+  )
+    return {
+      pgnDelta: afterPgn.slice(beforePgn.length - 1),
+      pgnMode: 'trim-star',
+    };
+  if (afterPgn.startsWith(beforePgn))
+    return { pgnDelta: afterPgn.slice(beforePgn.length), pgnMode: 'concat' };
+  return { pgnDelta: afterPgn, pgnMode: 'replace' };
+}
+
+export function computePgnDelta(beforePgn: string, afterPgn: string): string {
+  return encodePgnDelta(beforePgn, afterPgn).pgnDelta;
+}
+
+export function applyPgnDelta(
+  beforePgn: string,
+  pgnDelta: string,
+  pgnMode: PgnDeltaMode = 'space'
+): string {
+  if (pgnMode === 'replace') return pgnDelta;
+  if (pgnMode === 'concat') return `${beforePgn}${pgnDelta}`;
+  if (pgnMode === 'trim-star') {
+    const base = beforePgn.endsWith(' *') ? beforePgn.slice(0, -2) : beforePgn;
+    if (base === '') return pgnDelta;
+    return pgnDelta === '' ? base : `${base} ${pgnDelta}`;
+  }
+  if (beforePgn === '') return pgnDelta;
+  return pgnDelta === '' ? beforePgn : `${beforePgn} ${pgnDelta}`;
+}
+
+export function isDoAuthoritativeTurnGame(
+  game: {
+    readonly fen: string;
+    readonly setup_ready?: string | null | undefined;
+  },
+  rules: TurnGames
+): boolean {
+  if ((game.setup_ready ?? null) !== null) return false;
+  const positionRules = rules.forPosition(game.fen);
+  if (positionRules.setup !== undefined) return false;
+  if (rules.simulation(positionRules.id) !== undefined) return false;
+  if (rules.turnsForPosition(game.fen) === undefined) return false;
+  return multiplayerHandsRules(game, rules) === undefined;
 }

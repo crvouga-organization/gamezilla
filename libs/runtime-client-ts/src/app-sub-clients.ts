@@ -16,6 +16,7 @@ import {
   ADMINISTRATION_PATH,
   PUZZLE_CATALOGUE_PATH,
 } from '@libs/observatory-shared-ts/observatory-routes';
+import { PERMISSIONS_CLIENT } from '@libs/permissions-client-ts/sub-client';
 import { PROFILE_CLIENT } from '@libs/profile-client-ts/sub-client';
 import { SEARCH_CLIENT } from '@libs/search-client-ts/sub-client';
 import { createDeferredSpacesClient } from '@libs/spaces-client-ts/deferred-sub-client';
@@ -102,6 +103,7 @@ export const APP_SUB_CLIENTS: readonly SubClient[] = [
   NOTIFICATIONS_CLIENT,
   SEARCH_CLIENT,
   BILLING_CLIENT,
+  PERMISSIONS_CLIENT,
   defineSubClient({
     name: 'observatory',
     routes: OBSERVATORY_CLIENT.routes,

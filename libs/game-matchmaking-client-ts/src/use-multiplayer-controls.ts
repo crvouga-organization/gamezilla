@@ -110,6 +110,7 @@ function useCommands(
         refusals.clearError();
         refusals.clearDenial();
       },
+      room: data.room,
       optimistic,
     };
   };
@@ -367,7 +368,6 @@ export function useMultiplayerControls(
     }),
     ...gameCommandsFor(data, commands),
     returnInstead: unfinished.returnInstead,
-    matchedGamesLeft: allowance.left,
     unfinishedLoading: unfinished.isLoading,
     loading: () => unfinished.isLoading() || allowance.isLoading(),
     settle: async (gameId: string) => {
@@ -379,6 +379,7 @@ export function useMultiplayerControls(
       });
     },
     denial: refusals.denial,
+    clearDenial: refusals.clearDenial,
     error: refusals.error,
     clearError: refusals.clearError,
   };
