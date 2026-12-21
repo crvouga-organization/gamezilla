@@ -72,9 +72,9 @@ export type SubServer = {
   readonly pubsubTopics?: (ctx: PubSubTopicCtx) => Promise<readonly Topic[]>;
   readonly roomGrants?: (ctx: RoomGrantsCtx) => Promise<readonly string[]>;
   readonly authorizeMutation?: MutationAuthorize;
-  readonly queryRunners?: readonly ResultQueryRunner<unknown, unknown>[];
+  readonly queryRunners?: readonly ResultQueryRunner[];
   readonly externalEventHandlers?: readonly ExternalEventHandlerDeclaration[];
-  readonly mutationExecutors?: readonly MutationExecutor<unknown, unknown>[];
+  readonly mutationExecutors?: readonly MutationExecutor[];
   readonly authorizeSession?: (ctx: SessionAdmissionCtx) => Promise<void>;
 };
 

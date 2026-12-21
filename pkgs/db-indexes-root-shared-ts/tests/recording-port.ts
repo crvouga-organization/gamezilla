@@ -118,8 +118,8 @@ export class RecordingPort implements DbPort {
   ): Promise<Eval[]> {
     return new Promise<Eval[]>((resolve) => {
       const out: Eval[] = [];
-      for (let i = 0; i < cands.length; i++) {
-        const c = present(cands[i], 'cands[i]');
+      for (const item of cands) {
+        const c = present(item, 'cands[i]');
         const canned = this.evals.get(c.name);
         if (canned !== undefined) {
           out.push(canned);

@@ -54,10 +54,13 @@ function sourceUi(check: SourceCheck) {
         return name === 'data-stage' ? 'ready' : null;
       },
       text: () => Promise.resolve('team-puzzles.csv'),
-      selectFile: async () => {
-        expect(check.place).toBe('source');
-        check.selected = true;
-      },
+      selectFile: () =>
+        new Promise<void>((resolve) => {
+          expect(check.place).toBe('source');
+          check.selected = true;
+
+          resolve();
+        }),
       tap: async () => sourceTap(check, id),
     }),
   };
@@ -95,10 +98,13 @@ test('saving waits for the source check before selecting and uploading', async (
     actors: new Map([['alice', { ui: sourceUi(check) }]]),
     session: {
       scheduler: { virtual: true, starvedAdvances: () => 0 },
-      advanceTime: async () => {
-        check.ready = true;
-      },
-      waitForIdle: async () => Promise.resolve(),
+      advanceTime: () =>
+        new Promise<void>((resolve) => {
+          check.ready = true;
+
+          resolve();
+        }),
+      waitForIdle: () => Promise.resolve(),
     },
   });
   usePuzzleFileGame(harness, {

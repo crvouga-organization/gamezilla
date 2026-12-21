@@ -15,7 +15,7 @@ import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
 export const TABLE_PHASE_LOCK_TIMEOUT_MS = 3000;
 export const TABLE_PHASE_LOCK_ATTEMPTS = 5;
 
-export function lockTimeoutSql(): Sql<void> {
+export function lockTimeoutSql(): Sql {
   return raw(
     `SET LOCAL lock_timeout = '${String(TABLE_PHASE_LOCK_TIMEOUT_MS)}ms'`
   );

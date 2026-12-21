@@ -107,12 +107,17 @@ export function createTournamentOptions(gameId: () => string) {
         : undefined
     );
   };
-  const apply = async (command: string) => {
-    const current = game();
-    setState((previous) =>
-      previous && previous.game === current ? edit(previous, command) : previous
-    );
-  };
+  const apply = (command: string) =>
+    new Promise<void>((resolve) => {
+      const current = game();
+      setState((previous) =>
+        previous && previous.game === current
+          ? edit(previous, command)
+          : previous
+      );
+
+      resolve();
+    });
   return { game, change, draft, apply, selection };
 }
 

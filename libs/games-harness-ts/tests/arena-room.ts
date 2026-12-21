@@ -29,8 +29,10 @@ export function arenaRoom(variant: HarnessGame, members: readonly string[]) {
   function playMove(ply: number, uci: string) {
     const game = current();
     const parts = splitCommittedProposal(uci);
-    if (!parts)
-      return play(game[game.turn].person, { operation: 'move', uci, ply });
+    if (!parts) {
+      play(game[game.turn].person, { operation: 'move', uci, ply });
+      return;
+    }
     for (const [index, side] of game.awaiting.entries()) {
       const commitment = present(parts[index], side);
       play(game[side].person, { operation: 'commit', commitment, ply });

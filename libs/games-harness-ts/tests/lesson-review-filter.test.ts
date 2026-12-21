@@ -89,42 +89,45 @@ test.each(registrations)(
 
 test.each(registrations)(
   '%s viewers see skill checks without personal filters or results',
-  async (_, game) => {
-    const { lesson, assisted, clean } = skills(game);
-    const { progress } = memoryProgress([assisted.step.id, clean.step.id]);
-    const review = present(progress.recordReview, 'record review');
-    review(assisted.step.id, 'assisted');
-    review(clean.step.id, 'clean');
-    const view = renderWithI18n(() =>
-      createComponent(ThemeProvider, {
-        fixedLayout: { width: 390, height: 844 },
-        get children() {
-          return createComponent(ClassroomView, {
-            title: game.title,
-            lesson,
-            room: {
-              ...progress,
-              board: () => null,
-              watching: () => true,
-              choose: () => {},
-              change: () => {},
-            },
-          });
-        },
-      })
-    );
-    try {
-      expect(view.getByTestId(assisted.row).textContent).not.toContain(
-        'Review again'
+  (_, game) =>
+    new Promise<void>((resolve) => {
+      const { lesson, assisted, clean } = skills(game);
+      const { progress } = memoryProgress([assisted.step.id, clean.step.id]);
+      const review = present(progress.recordReview, 'record review');
+      review(assisted.step.id, 'assisted');
+      review(clean.step.id, 'clean');
+      const view = renderWithI18n(() =>
+        createComponent(ThemeProvider, {
+          fixedLayout: { width: 390, height: 844 },
+          get children() {
+            return createComponent(ClassroomView, {
+              title: game.title,
+              lesson,
+              room: {
+                ...progress,
+                board: () => null,
+                watching: () => true,
+                choose: () => {},
+                change: () => {},
+              },
+            });
+          },
+        })
       );
-      expect(view.getByTestId(clean.row).textContent).not.toContain(
-        'Solved unaided'
-      );
-      expect(view.queryByTestId('practice-search')).toBeNull();
-      expect(view.queryByTestId('practice-review')).toBeNull();
-      expect(view.queryAllByRole('radio')).toHaveLength(0);
-    } finally {
-      view.unmount();
-    }
-  }
+      try {
+        expect(view.getByTestId(assisted.row).textContent).not.toContain(
+          'Review again'
+        );
+        expect(view.getByTestId(clean.row).textContent).not.toContain(
+          'Solved unaided'
+        );
+        expect(view.queryByTestId('practice-search')).toBeNull();
+        expect(view.queryByTestId('practice-review')).toBeNull();
+        expect(view.queryAllByRole('radio')).toHaveLength(0);
+      } finally {
+        view.unmount();
+      }
+
+      resolve();
+    })
 );

@@ -55,7 +55,10 @@ export class BoardContacts {
     )
       return;
     const wall = this.wallAt(point(e));
-    if (!wall) return this.leave();
+    if (!wall) {
+      this.leave();
+      return;
+    }
     this.hovering = true;
     this.input.onWallPreview(wall);
   }
@@ -114,7 +117,10 @@ export class BoardContacts {
 
   move(e: PointerEvent): void {
     assert.defined(e, 'board contact move requires a pointer event');
-    if (!this.points.size) return this.hover(e);
+    if (!this.points.size) {
+      this.hover(e);
+      return;
+    }
     if (!this.points.has(e.pointerId) || !this.grip) return;
     const next = point(e);
     if (!this.grip.dragged && distance(next, this.grip.origin) < 8) return;

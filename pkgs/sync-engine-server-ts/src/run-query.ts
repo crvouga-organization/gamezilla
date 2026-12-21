@@ -128,7 +128,7 @@ class QueryLimitExceeded extends Error {
   }
 }
 
-type QueryTables = Awaited<ReturnType<QueryDef<unknown>['run']>>;
+type QueryTables = Awaited<ReturnType<QueryDef['run']>>;
 
 export function runQuery(
   deps: RunQueryDeps,
@@ -181,7 +181,7 @@ function enforcedCtx(
 
 async function isAuthorized(
   deps: RunQueryDeps,
-  def: QueryDef<unknown>,
+  def: QueryDef,
   env: QueryCtx['env'],
   params: unknown
 ): Promise<boolean> {
@@ -203,7 +203,7 @@ async function isAuthorized(
 
 function enforceQueryLimit(
   deps: RunQueryDeps,
-  def: QueryDef<unknown>,
+  def: QueryDef,
   tables: QueryTables,
   limit: number
 ): boolean {
@@ -221,7 +221,7 @@ function enforceQueryLimit(
 
 function sharedCacheKey(
   deps: RunQueryDeps,
-  def: QueryDef<unknown>,
+  def: QueryDef,
   params: unknown
 ): string {
   const schema = deps.db.dbScope?.schema ?? 'default';
@@ -323,7 +323,7 @@ type SharedCacheResolution =
 
 async function resolveSharedCache(
   deps: RunQueryDeps,
-  def: QueryDef<unknown>,
+  def: QueryDef,
   params: unknown
 ): Promise<SharedCacheResolution | null> {
   const cache = deps.sharedQueryCache;
@@ -362,7 +362,7 @@ type Preparation =
 
 async function prepareQuery(
   deps: RunQueryDeps,
-  def: QueryDef<unknown>,
+  def: QueryDef,
   input: RunQueryInput
 ): Promise<Preparation> {
   const paramsSchema = def.params;
@@ -399,7 +399,7 @@ async function prepareQuery(
 
 async function finishQuery(
   deps: RunQueryDeps,
-  def: QueryDef<unknown>,
+  def: QueryDef,
   prepared: PreparedQuery,
   tables: QueryTables
 ): Promise<QueryResponse> {
@@ -422,7 +422,7 @@ async function finishQuery(
 
 function runPrepared(
   deps: RunQueryDeps,
-  def: QueryDef<unknown>,
+  def: QueryDef,
   prepared: PreparedQuery
 ): Promise<QueryTables> {
   const { env, limit, params } = prepared;
@@ -431,7 +431,7 @@ function runPrepared(
 
 async function runDefinedQuery(
   deps: RunQueryDeps,
-  def: QueryDef<unknown>,
+  def: QueryDef,
   input: RunQueryInput
 ): Promise<QueryResponse> {
   const preparation = await prepareQuery(deps, def, input);
@@ -443,7 +443,7 @@ async function runDefinedQuery(
 
 async function readTogetherUnlessClipped(
   deps: RunQueryDeps,
-  def: QueryDef<unknown>,
+  def: QueryDef,
   requests: readonly PreparedQuery[]
 ): Promise<readonly QueryTables[] | null> {
   const [first] = requests;
@@ -470,7 +470,7 @@ async function readTogetherUnlessClipped(
 
 export async function runGroupedQuery(
   deps: RunQueryDeps,
-  def: QueryDef<unknown>,
+  def: QueryDef,
   inputs: readonly RunQueryInput[]
 ): Promise<QueryResponse[]> {
   const preparations = await Promise.all(

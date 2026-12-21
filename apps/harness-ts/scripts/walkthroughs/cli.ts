@@ -217,11 +217,18 @@ async function record(plans: Plan[], specs: Scenario[]) {
     const { finalizeInterrupted } = await import('./capture');
     await finalizeInterrupted(run);
     report(specs);
-    return inspect(specs);
+    inspect(specs);
+    return;
   }
   const chosen = selection(specs);
-  if (v.list) return output(chosen.map((s) => (v.json ? s : s.id)));
-  if (!chosen.length) return output('No affected journeys');
+  if (v.list) {
+    output(chosen.map((s) => (v.json ? s : s.id)));
+    return;
+  }
+  if (!chosen.length) {
+    output('No affected journeys');
+    return;
+  }
   const failed = await execute(plans.filter((p) => chosen.includes(p.spec)));
   report(specs);
   if (failed) process.exitCode = 1;
@@ -232,7 +239,7 @@ async function main() {
     const { commands, sections } = await import(
       '@pkgs/experience-harness-ts/guide'
     );
-    return output({
+    output({
       schema: 1,
       setup: 'bun run walkthrough:setup',
       start: 'bun run walkthrough:all',
@@ -240,24 +247,33 @@ async function main() {
       commands,
       sections,
     });
+    return;
   }
   if (cmd === 'doctor' || cmd === 'setup') return check();
   const { plans } = await import('./plans');
   const specs = plans.map((p) => p.spec);
   switch (cmd) {
     case 'review':
-    case 'compare':
-      return serve(specs);
-    case 'clean':
-      return clean(
+    case 'compare': {
+      serve(specs);
+      return;
+    }
+    case 'clean': {
+      clean(
         readLibrary(specs),
         number(v.days, 30, 1, 36500),
         (await import('@libs/walkthrough-harness-ts/director')).calendar()
       );
-    case 'coverage':
-      return counts(specs);
-    case 'inspect':
-      return inspect(specs);
+      return;
+    }
+    case 'coverage': {
+      counts(specs);
+      return;
+    }
+    case 'inspect': {
+      inspect(specs);
+      return;
+    }
     default:
       return record(plans, specs);
   }

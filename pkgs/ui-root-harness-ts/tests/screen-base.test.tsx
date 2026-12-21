@@ -232,7 +232,7 @@ function hoistedLargeTitleHidesTheTopBarTitleUntilThe() {
 
 async function hoistedPrimaryActionRendersAFABThatRunsThe() {
   const user = userEvent.setup();
-  const operation = mock(async () => Promise.resolve());
+  const operation = mock(() => Promise.resolve());
   renderUi(
     () => (
       <Screen
@@ -391,7 +391,10 @@ function hoistedPrimaryActionRendersAsAHeaderButton() {
       <Screen
         primaryAction={{
           labels: { idle: 'Create' },
-          operation: async () => {},
+          operation: () =>
+            new Promise<void>((resolve) => {
+              resolve();
+            }),
         }}
       />
     ),

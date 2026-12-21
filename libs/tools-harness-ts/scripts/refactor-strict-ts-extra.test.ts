@@ -240,3 +240,159 @@ test('rewrites deprecated Zod v4 string validators to top-level helpers', () => 
   const again = transformAndTypecheck('zod.ts', res.text);
   expect(again.changed).toBe(false);
 });
+
+const ALIAS_DEFS_SRC = [
+  'export type Query<P = unknown, R = string> = { readonly p: P; readonly r: R };',
+  'export class Store<K, V = unknown> { get(k: K): V | undefined { void k; return undefined; } }',
+  'export function make<A, B = unknown>(a: A): { readonly a: A; readonly b?: B } { return { a }; }',
+  'export function pick<T = unknown>(x: T): T { return x; }',
+  'export interface FakeMap<K, V = unknown> { get(k: K): V | undefined; }',
+  'export interface FakeMapCtor { new <K, V>(): FakeMap<K, V>; }',
+  'export declare const FakeMap: FakeMapCtor;',
+  '',
+].join('\n');
+
+const ALIAS_USE_SRC = [
+  'import { FakeMap, type Query, Store, make, pick } from "./defs";',
+  'export type Q1 = Query<unknown, string>;',
+  'export type Q2 = Query<number, string>;',
+  'export const s = new Store<string, unknown>();',
+  'export const m = make<number, unknown>(1);',
+  'export const kept = pick<unknown>(1);',
+  'export const fm = new FakeMap<string, unknown>();',
+  '',
+].join('\n');
+
+const ALIAS_TS_OPTIONS: ts.CompilerOptions = {
+  target: ts.ScriptTarget.ESNext,
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  strict: true,
+  noEmit: true,
+  noLib: true,
+  types: [],
+  skipLibCheck: true,
+};
+
+function runAliasFixture() {
+  const cache = join(import.meta.dir, '../../../.cache');
+  mkdirSync(cache, { recursive: true });
+  const dir = mkdtempSync(join(cache, 'refactor-strict-alias-'));
+  try {
+    const libPath = join(dir, 'mini-lib.d.ts');
+    const typesPath = join(dir, 'defs.ts');
+    const filePath = join(dir, 'use.ts');
+    writeFileSync(libPath, MINI_LIB_DTS, 'utf8');
+    writeFileSync(typesPath, ALIAS_DEFS_SRC, 'utf8');
+    writeFileSync(filePath, ALIAS_USE_SRC, 'utf8');
+    const rootNames = [libPath, typesPath, filePath];
+    const program = ts.createProgram({ rootNames, options: ALIAS_TS_OPTIONS });
+    const sf = program.getSourceFile(filePath);
+    if (sf === undefined) throw new Error('missing use.ts');
+    const first = refactorStrictTsExtraSourceFile(sf, program.getTypeChecker());
+    writeFileSync(filePath, first.text, 'utf8');
+    const check = ts.createProgram({ rootNames, options: ALIAS_TS_OPTIONS });
+    const checkSf = check.getSourceFile(filePath);
+    if (checkSf === undefined) throw new Error('missing use.ts');
+    return {
+      text: first.text,
+      diagnostics: ts.getPreEmitDiagnostics(check),
+      secondChanged: refactorStrictTsExtraSourceFile(
+        checkSf,
+        check.getTypeChecker()
+      ).changed,
+    };
+  } finally {
+    removeTree(dir, { whenLocked: 'leave' });
+  }
+}
+
+test('strips trailing default type args across imported aliases and call/new expressions', () => {
+  const res = runAliasFixture();
+  expect(res.text).toContain('export type Q1 = Query;');
+  expect(res.text).toContain('export type Q2 = Query<number>;');
+  expect(res.text).toContain('export const s = new Store<string>();');
+  expect(res.text).toContain('export const m = make<number>(1);');
+  expect(res.text).toContain('export const kept = pick<unknown>(1);');
+  expect(res.text).toContain(
+    'export const fm = new FakeMap<string, unknown>();'
+  );
+  expect(res.diagnostics).toEqual([]);
+  expect(res.secondChanged).toBe(false);
+});
+
+test('rewrites return of void expression in void and async-void functions', () => {
+  const code = [
+    'declare function ping(): void;',
+    'declare function ready(): boolean;',
+    'export function trailing(): void {',
+    '  return ping();',
+    '}',
+    'export function early(): void {',
+    '  if (ready()) return ping();',
+    '  ping();',
+    '}',
+    'export function braced(): void {',
+    '  if (ready()) {',
+    '    return ping();',
+    '  }',
+    '  ping();',
+    '}',
+    'export async function asyncVoid(): Promise<void> {',
+    '  return ping();',
+    '}',
+    'export function valueReturn(): boolean {',
+    '  return ready();',
+    '}',
+    '',
+  ].join('\n');
+  const res = transformAndTypecheck('voidret.ts', code);
+  expect(res.diagnostics).toEqual([]);
+  expect(res.text).toContain('export function trailing(): void {\n  ping();');
+  expect(res.text).toContain('if (ready()) { ping(); return; }');
+  expect(res.text).toContain('if (ready()) {\n    ping(); return;\n  }');
+  expect(res.text).toContain(
+    'export async function asyncVoid(): Promise<void> {\n  ping();'
+  );
+  expect(res.text).toContain('return ready();');
+  const again = transformAndTypecheck('voidret.ts', res.text);
+  expect(again.changed).toBe(false);
+});
+
+test('rewrites inline indexed array reads to for-of with fresh var and skips unsafe loops', () => {
+  const code = [
+    'declare function visit(x: number): void;',
+    'export function inlineReads(items: readonly number[]): void {',
+    '  for (let i = 0; i < items.length; i++) {',
+    '    visit(items[i]);',
+    '    visit(items[i]);',
+    '  }',
+    '}',
+    'export function avoidShadow(items: readonly number[], item: number): void {',
+    '  visit(item);',
+    '  for (let i = 0; i < items.length; i++) {',
+    '    visit(items[i]);',
+    '  }',
+    '}',
+    'export function keepMutated(items: number[]): void {',
+    '  for (let i = 0; i < items.length; i++) {',
+    '    items[i] = 0;',
+    '  }',
+    '}',
+    'export function keepGuarded(items: readonly (number | undefined)[]): void {',
+    '  for (let i = 0; i < items.length; i++) {',
+    '    if (items[i] !== undefined) visit(items[i]);',
+    '  }',
+    '}',
+    '',
+  ].join('\n');
+  const res = transformAndTypecheck('inline-forof.ts', code);
+  expect(res.text).toContain(
+    'for (const item of items) {\n    visit(item);\n    visit(item);'
+  );
+  expect(res.text).toContain('for (const entry of items) {\n    visit(entry);');
+  expect(res.text).toContain('items[i] = 0;');
+  expect(res.text).toContain('if (items[i] !== undefined) visit(items[i]);');
+  const again = transformAndTypecheck('inline-forof.ts', res.text);
+  expect(again.changed).toBe(false);
+});

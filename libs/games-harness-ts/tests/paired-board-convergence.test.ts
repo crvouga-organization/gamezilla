@@ -30,9 +30,12 @@ async function receiveGame(alice: readonly View[], bob: readonly View[]) {
       ctx: { variant: { id: 'battleship' } },
       s: {
         read: () => Promise.resolve(ready),
-        apply: async (_open: unknown, actor: string) => {
-          snapshots = actor === 'alice' ? alice : bob;
-        },
+        apply: (_open: unknown, actor: string) =>
+          new Promise<void>((resolve) => {
+            snapshots = actor === 'alice' ? alice : bob;
+
+            resolve();
+          }),
         until: async (
           _observe: unknown,
           opts: { pred: (view: View) => boolean }

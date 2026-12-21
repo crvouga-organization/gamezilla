@@ -11,10 +11,13 @@ function makeStubOffline(initial: boolean): OfflineNetworkController {
     ready: () => Promise.resolve(),
     persisted: () => Promise.resolve(),
     isOffline: () => offline,
-    setOffline: async (next: boolean) => {
-      offline = next;
-      for (const listener of listeners) listener(next);
-    },
+    setOffline: (next: boolean) =>
+      new Promise<void>((resolve) => {
+        offline = next;
+        for (const listener of listeners) listener(next);
+
+        resolve();
+      }),
     subscribe(listener) {
       listeners.add(listener);
       return () => {

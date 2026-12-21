@@ -7,9 +7,12 @@ function quietTrail(arrivesAfterReads: number) {
   let elapsed = 0;
   return {
     probe: {
-      ask: async () => {
-        asked = true;
-      },
+      ask: () =>
+        new Promise<void>((resolve) => {
+          asked = true;
+
+          resolve();
+        }),
       read: async () => {
         reads += 1;
         const answered = asked && reads > arrivesAfterReads ? 1 : 0;
@@ -20,9 +23,12 @@ function quietTrail(arrivesAfterReads: number) {
       maxWaitMs: 100,
       retryMs: 10,
       now: () => elapsed,
-      sleep: async (ms: number) => {
-        elapsed += ms;
-      },
+      sleep: (ms: number) =>
+        new Promise<void>((resolve) => {
+          elapsed += ms;
+
+          resolve();
+        }),
     },
   };
 }

@@ -99,9 +99,12 @@ test('a second bishop on the same square color requires a missing pawn of its ow
 test('copy the selected move and open it as a new root with Black to move and en passant available', async () => {
   const writes: string[] = [];
   const { view, kv, click, lines, field, paste } = await workspace(
-    async (fen) => {
-      writes.push(fen);
-    }
+    (fen) =>
+      new Promise<void>((resolve) => {
+        writes.push(fen);
+
+        resolve();
+      })
   );
   try {
     click('3. e4');

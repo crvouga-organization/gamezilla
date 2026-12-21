@@ -59,9 +59,10 @@ export function createRequestTelemetryMiddleware(
         { kind: SpanKind.SERVER }
       );
     try {
-      return await (parent === undefined
+      await (parent === undefined
         ? withIdentityScope(run)
         : context.with(parent, () => withIdentityScope(run)));
+      return;
     } finally {
       record({
         method: c.req.method,

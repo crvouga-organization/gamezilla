@@ -11,7 +11,7 @@ test('continuous input automation registers without a turn decision or legal mov
   const continuous = {
     intervalMs: 100,
     choose: () => 3,
-    perform: async () => Promise.resolve(),
+    perform: () => Promise.resolve(),
   };
   const game: SimulationGame = {
     rules: continuousRaceGame.registration.rules,

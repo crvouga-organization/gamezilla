@@ -58,20 +58,20 @@ export function pathKeyColumns(path: AccessPath): readonly string[] {
   assert.ok(path !== undefined, 'path required');
   const cols: string[] = [];
   const seen = new Set<string>();
-  for (let i = 0; i < path.equality.length; i++) {
-    const c = present(path.equality[i], 'path.equality[i]');
+  for (const item of path.equality) {
+    const c = present(item, 'path.equality[i]');
     if (seen.has(c)) continue;
     seen.add(c);
     cols.push(c);
   }
-  for (let i = 0; i < path.range.length; i++) {
-    const c = present(path.range[i], 'path.range[i]');
+  for (const item of path.range) {
+    const c = present(item, 'path.range[i]');
     if (seen.has(c)) continue;
     seen.add(c);
     cols.push(c);
   }
-  for (let i = 0; i < path.orderBy.length; i++) {
-    const c = present(path.orderBy[i], 'path.orderBy[i]');
+  for (const item of path.orderBy) {
+    const c = present(item, 'path.orderBy[i]');
     if (!orderColumnExtendsIndex(c) || seen.has(c)) continue;
     seen.add(c);
     cols.push(c);

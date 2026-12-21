@@ -9,9 +9,12 @@ export function buildKitFacade(k: BootedHarnessKernel): SyncHarnessRuntime {
   const faultApi = kitFaultApi(k.faults);
   const netEffects = createNetEffectRegistry();
   const armCrashHook = createArmCrashHook(k, faultApi);
-  const crashServer = async () => {
-    k.unbindHttp();
-  };
+  const crashServer = () =>
+    new Promise<void>((resolve) => {
+      k.unbindHttp();
+
+      resolve();
+    });
 
   let disposed = false;
   const kitRef: { current: SyncHarnessRuntime | null } = { current: null };

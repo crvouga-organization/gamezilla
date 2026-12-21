@@ -45,7 +45,10 @@ export function useAdvanceTimer(
         return;
       const remaining = Math.max(0, MAX_HANDOFF_MS - now.delay);
       let handle = timers.setTimeout(() => {
-        if (now.delay === 0 || remaining === 0 || !busy()) return args.onNext();
+        if (now.delay === 0 || remaining === 0 || !busy()) {
+          args.onNext();
+          return;
+        }
         setWaiting(true);
         handle = timers.setTimeout(() => {
           if (!waiting()) return;

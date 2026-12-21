@@ -51,13 +51,16 @@ test('early applicationErrorEvent before feedback boot is buffered and recorded 
           );
         }),
     },
-    startApplication: async () => {
-      document.dispatchEvent(
-        new CustomEvent('product-crash', {
-          detail: new Error('SpaceModule is not loaded yet'),
-        })
-      );
-    },
+    startApplication: () =>
+      new Promise<void>((resolve) => {
+        document.dispatchEvent(
+          new CustomEvent('product-crash', {
+            detail: new Error('SpaceModule is not loaded yet'),
+          })
+        );
+
+        resolve();
+      }),
   });
 
   const reports = await waitForBugReports();

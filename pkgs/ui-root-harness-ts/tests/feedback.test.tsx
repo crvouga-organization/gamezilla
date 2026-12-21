@@ -266,7 +266,7 @@ describe('State blocks: loading and empty', () => {
 describe('State blocks: errors', () => {
   test('ErrorState is an alert, retries, and copies the message', async () => {
     const retry = mock();
-    const copy = mock(async (_text: string) => Promise.resolve());
+    const copy = mock((_text: string) => Promise.resolve());
     const { clock } = renderUi(() => (
       <ErrorState
         title="Failed to load"

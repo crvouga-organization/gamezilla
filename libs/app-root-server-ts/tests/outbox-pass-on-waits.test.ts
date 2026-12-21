@@ -166,7 +166,7 @@ test('a delivery that only passes a change on is marked without waiting for its 
 
 async function drainPassOns(
   ids: readonly string[],
-  passOn = async () => Promise.resolve()
+  passOn = () => Promise.resolve()
 ) {
   const registry = new OutboxConsumerRegistry();
   for (const id of ids)

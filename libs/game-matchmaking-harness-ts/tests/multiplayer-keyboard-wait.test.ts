@@ -14,10 +14,13 @@ test('keyboard activation waits for a delayed rematch control to become visible 
           visible = true;
         }
       },
-      key: async (key: string) => {
-        if (!visible) throw new Error(`${id} is not visible yet`);
-        events.push(`key:${id}:${key}`);
-      },
+      key: (key: string) =>
+        new Promise<void>((resolve) => {
+          if (!visible) throw new Error(`${id} is not visible yet`);
+          events.push(`key:${id}:${key}`);
+
+          resolve();
+        }),
     }),
   };
   const harness = partialProductHarness({

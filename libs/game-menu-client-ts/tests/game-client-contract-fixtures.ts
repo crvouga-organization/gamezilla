@@ -40,7 +40,7 @@ export const rules: GameRules = {
 };
 export const turnAutomation = {
   choose: () => 'step',
-  perform: async () => Promise.resolve(),
+  perform: () => Promise.resolve(),
 };
 export const history = { record: (position: string) => position };
 const puzzles: PuzzlesCapability = {

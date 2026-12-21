@@ -28,9 +28,12 @@ function createMemoryStorage() {
     list: async ({ prefix }) => {
       return new Map([...store].filter(([key]) => key.startsWith(prefix)));
     },
-    delete: async (keys) => {
-      for (const key of keys) store.delete(key);
-    },
+    delete: (keys) =>
+      new Promise<void>((resolve) => {
+        for (const key of keys) store.delete(key);
+
+        resolve();
+      }),
     get: async (key) => {
       return store.get(key);
     },

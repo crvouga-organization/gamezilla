@@ -13,7 +13,7 @@ import { playDiagram } from './play-navigation-diagram';
 const setup = { phase: 'setup' } as const;
 const search = {
   phase: 'searching',
-  stop: async () => Promise.resolve(),
+  stop: () => Promise.resolve(),
 } as const;
 const playing = {
   phase: 'playing',

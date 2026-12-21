@@ -24,9 +24,12 @@ function resultInOwnSpace(initial: 'summary' | 'result', taps: string[]) {
     isVisible: () => Promise.resolve(shows[screen].includes(handle)),
     layout: () => Promise.resolve(null),
     expect: {
-      hidden: async () => {
-        expect(shows[screen]).not.toContain(handle);
-      },
+      hidden: () =>
+        new Promise<void>((resolve) => {
+          expect(shows[screen]).not.toContain(handle);
+
+          resolve();
+        }),
     },
     tap: () => {
       taps.push(handle);

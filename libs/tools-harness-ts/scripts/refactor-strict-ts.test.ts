@@ -29,6 +29,7 @@ const MINI_LIB_DTS = [
   'declare const Error: ErrorConstructor;',
   'interface PromiseLike<T> { then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | undefined | null): PromiseLike<TResult1 | TResult2>; }',
   'interface Promise<T> extends PromiseLike<T> { catch<TResult = never>(onrejected?: ((reason: unknown) => TResult | PromiseLike<TResult>) | undefined | null): Promise<T | TResult>; finally(onfinally?: (() => void) | undefined | null): Promise<T>; }',
+  'type Awaited<T> = T extends PromiseLike<infer U> ? Awaited<U> : T;',
   'interface PromiseConstructor {',
   '  new <T>(executor: (resolve: (value: T | PromiseLike<T>) => void, reject: (reason?: unknown) => void) => void): Promise<T>;',
   '  resolve(): Promise<void>;',
@@ -380,4 +381,38 @@ test('skips exhaustive switch endings and circular self-referential interfaces',
   expect(res.text).toContain('export interface SelfRef extends Box<SelfRef>');
   expect(res.text).toContain('export async function route(');
   expect(res.text).not.toContain('}\n  return Promise.resolve();');
+});
+
+test('handles void-only untyped async blocks and strips async on pure Promise.resolve/reject arrows', () => {
+  const code = [
+    'declare function record(): void;',
+    'declare function wrap<T>(fn: () => Promise<T>): T;',
+    'export const handler = { onChoose: async () => { record(); } };',
+    'export const earlyVoid = async (ok: boolean) => { if (!ok) return; record(); };',
+    'export const resolvedEmpty = async () => Promise.resolve();',
+    'export const resolvedPure = async () => Promise.resolve(42);',
+    "export const rejectedPure = async () => Promise.reject(new Error('nope'));",
+    'export const genericCb = wrap(async () => { record(); });',
+    '',
+  ].join('\n');
+  const res = transformAndTypecheck('await-extra.ts', code);
+  expect(res.diagnostics).toEqual([]);
+  expect(res.text).toContain(
+    'onChoose: () => new Promise<void>((resolve) => { record();'
+  );
+  expect(res.text).toContain(
+    'earlyVoid = (ok: boolean) => new Promise<void>((resolve) => {'
+  );
+  expect(res.text).toContain(
+    'export const resolvedEmpty = () => Promise.resolve();'
+  );
+  expect(res.text).toContain(
+    'export const resolvedPure = () => Promise.resolve(42);'
+  );
+  expect(res.text).toContain(
+    "export const rejectedPure = () => Promise.reject(new Error('nope'));"
+  );
+  expect(res.text).toContain('wrap(async () => { record(); })');
+  const again = transformAndTypecheck('await-extra.ts', res.text);
+  expect(again.changed).toBe(false);
 });

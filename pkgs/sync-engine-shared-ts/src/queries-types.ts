@@ -93,22 +93,20 @@ export type ReadableQueryDef<
   Row extends Record<string, unknown> = Record<string, unknown>,
 > = QueryDef<P, Row> & { readonly read: QueryRead<P, Row> };
 
-export type QueryContract = QueryDef | ResultQueryDef<string, unknown, unknown>;
+export type QueryContract = QueryDef | ResultQueryDef;
 
 export type QueryRegistry = Readonly<Record<string, QueryContract>>;
 
-export function isResultQuery(
-  def: QueryContract
-): def is ResultQueryDef<string, unknown, unknown> {
+export function isResultQuery(def: QueryContract): def is ResultQueryDef {
   return def.storage === 'result';
 }
 
 export type ObservableQuery =
   | ReadableQueryDef<unknown, Record<string, unknown>>
-  | ResultQueryDef<string, unknown, unknown>;
+  | ResultQueryDef;
 
 export type QueryParams<D> =
-  D extends ResultQueryDef<string, infer P, unknown>
+  D extends ResultQueryDef<string, infer P>
     ? P
     : D extends ReadableQueryDef<infer P, Record<string, unknown>>
       ? P

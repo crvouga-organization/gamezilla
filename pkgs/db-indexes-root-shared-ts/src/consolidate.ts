@@ -88,8 +88,8 @@ export type ConsolidateResult = {
 
 function buildEvalMap(evals: readonly Eval[]): Map<string, Eval> {
   const evalMap = new Map<string, Eval>();
-  for (let i = 0; i < evals.length; i++) {
-    const e = present(evals[i], 'evals[i]');
+  for (const item of evals) {
+    const e = present(item, 'evals[i]');
     evalMap.set(e.candidateName, e);
   }
   return evalMap;
@@ -97,8 +97,8 @@ function buildEvalMap(evals: readonly Eval[]): Map<string, Eval> {
 
 function buildRowMap(tables: readonly TableInfo[]): Map<string, number> {
   const rowMap = new Map<string, number>();
-  for (let i = 0; i < tables.length; i++) {
-    const t = present(tables[i], 'tables[i]');
+  for (const item of tables) {
+    const t = present(item, 'tables[i]');
     rowMap.set(t.name, t.estimatedRows);
   }
   return rowMap;
@@ -112,8 +112,8 @@ function filterCandidates(
 ): { readonly filtered: Candidate[]; readonly skipped: SkippedItem[] } {
   const filtered: Candidate[] = [];
   const skipped: SkippedItem[] = [];
-  for (let i = 0; i < candidates.length; i++) {
-    const c = present(candidates[i], 'candidates[i]');
+  for (const item of candidates) {
+    const c = present(item, 'candidates[i]');
     const rows = rowMap.get(c.definition.table) ?? 0;
     const ev = evalMap.get(c.name);
     if (rows < config.minTableRows) {
@@ -173,8 +173,8 @@ function greedyByPrefix(
     return score(b, evalMap) - score(a, evalMap);
   });
   const byTable = new Map<string, Candidate[]>();
-  for (let i = 0; i < sorted.length; i++) {
-    const c = present(sorted[i], 'sorted[i]');
+  for (const item of sorted) {
+    const c = present(item, 'sorted[i]');
     let list = byTable.get(c.definition.table);
     if (list === undefined) {
       list = [];
@@ -269,8 +269,8 @@ export function consolidateCandidates(
   );
   kept.sort((a, b) => compareNames(a.name, b.name));
   const skipped = [...filterSkipped, ...budgetSkipped].sort(compareSkipped);
-  for (let i = 0; i < kept.length; i++) {
-    const c = present(kept[i], 'kept[i]');
+  for (const item of kept) {
+    const c = present(item, 'kept[i]');
     assert.ok(c.name.startsWith('autoidx_'), 'kept must be owned');
     assert.ok(
       c.name === ownedIndexName(c.definition),

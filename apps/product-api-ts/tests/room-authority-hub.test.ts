@@ -17,11 +17,14 @@ function createMemoryHubStorage() {
   const data = new Map<string, unknown>();
   return {
     get: async (key: string) => data.get(key),
-    put: async (entries: Record<string, unknown>) => {
-      for (const [key, value] of Object.entries(entries)) {
-        data.set(key, value);
-      }
-    },
+    put: (entries: Record<string, unknown>) =>
+      new Promise<void>((resolve) => {
+        for (const [key, value] of Object.entries(entries)) {
+          data.set(key, value);
+        }
+
+        resolve();
+      }),
     delete: async (keys: string[]) => {
       let removed = 0;
       for (const key of keys) {

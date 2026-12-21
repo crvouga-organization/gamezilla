@@ -180,9 +180,12 @@ describe('the room mints ids no client can send', () => {
         topic: 'room:1',
         clock: { now: () => 10 },
         now: 10,
-        injectCommand: async (command) => {
-          injected.push(command.id);
-        },
+        injectCommand: (command) =>
+          new Promise<void>((resolve) => {
+            injected.push(command.id);
+
+            resolve();
+          }),
       },
     });
     expect(injected).toEqual(['schedule:u-1']);

@@ -14,9 +14,9 @@ export type InvariantViolation = {
 };
 
 function usageScans(usage: readonly UsageInfo[], name: string): number {
-  for (let i = 0; i < usage.length; i++) {
-    if (present(usage[i], 'usage[i]').name === name)
-      return present(usage[i], 'usage[i]').scans;
+  for (const item of usage) {
+    if (present(item, 'usage[i]').name === name)
+      return present(item, 'usage[i]').scans;
   }
   return 0;
 }
@@ -24,8 +24,8 @@ function usageScans(usage: readonly UsageInfo[], name: string): number {
 function checkInvariants(db: HarnessDb): InvariantViolation[] {
   const violations: InvariantViolation[] = [];
   const indexes = db.getOwnedIndexNames();
-  for (let i = 0; i < indexes.length; i++) {
-    const name = present(indexes[i], 'indexes[i]');
+  for (const item of indexes) {
+    const name = present(item, 'indexes[i]');
     if (!isOwnedName(name)) {
       violations.push({
         id: 'I1_owned_name',
@@ -47,8 +47,8 @@ function assertOwnedIndexShape(
   violations: InvariantViolation[]
 ): Map<string, number> {
   const byTable = new Map<string, number>();
-  for (let i = 0; i < indexes.length; i++) {
-    const ix = present(indexes[i], 'indexes[i]');
+  for (const item of indexes) {
+    const ix = present(item, 'indexes[i]');
     if (!(ix.isOwned || isOwnedName(ix.name))) continue;
     if (ix.isUnique || ix.isPrimary) {
       violations.push({
@@ -82,8 +82,8 @@ function assertCompletedDrops(
   usage: readonly UsageInfo[],
   violations: InvariantViolation[]
 ): void {
-  for (let i = 0; i < lastCompleted.length; i++) {
-    const a = present(lastCompleted[i], 'lastCompleted[i]');
+  for (const item of lastCompleted) {
+    const a = present(item, 'lastCompleted[i]');
     if (a.kind !== 'drop') continue;
     const m = metas.find((x) => x.name === a.name);
     if (m?.deprecatedAt != null && m.usageAtDeprecation != null) {

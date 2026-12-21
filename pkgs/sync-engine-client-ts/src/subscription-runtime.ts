@@ -431,15 +431,16 @@ export class SubscriptionRuntime {
 
   private async flushPending(): Promise<void> {
     assert.boolean(this.inFlight, 'inFlight must be boolean');
-    if (!this.running || !this.foregrounded) return this.settleIdleFlush();
-    if (this.inFlight) return;
-    if (!this.lifecycle.isOnline()) return;
-    const pending = this.pending;
-    if (pending === null) return this.settleIdleFlush();
-    this.pending = null;
-    const active = this.sweepTargets(pending);
-    if (active.length === 0) return this.settleIdleFlush();
-    await this.runSweep(pending, active);
+    const activeRun = this.running && this.foregrounded;
+    if (activeRun && (this.inFlight || !this.lifecycle.isOnline())) return;
+    const pending = activeRun ? this.pending : null;
+    if (pending !== null) this.pending = null;
+    const active = pending === null ? [] : this.sweepTargets(pending);
+    if (pending !== null && active.length > 0) {
+      await this.runSweep(pending, active);
+      return;
+    }
+    this.settleIdleFlush();
   }
 
   private settleIdleFlush(): void {

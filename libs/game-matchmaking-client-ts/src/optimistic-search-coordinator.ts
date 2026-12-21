@@ -74,7 +74,10 @@ function failGoal(
   goal: SearchGoal,
   error: unknown
 ): void {
-  if (isSuperseded(queue, goal)) return finishSuperseded(goal, true);
+  if (isSuperseded(queue, goal)) {
+    finishSuperseded(goal, true);
+    return;
+  }
   const session = optimistic.searchSession;
   const active = liveActiveSession(session.active, goal.reads);
   const raw = goal.reads.rawSearch();
@@ -179,11 +182,17 @@ async function runStoppingStep(
 ): Promise<void> {
   const session = optimistic.searchSession;
   const resolved = await resolveStopTarget(session, queue, goal);
-  if (resolved === 'superseded') return finishSuperseded(goal, false);
+  if (resolved === 'superseded') {
+    finishSuperseded(goal, false);
+    return;
+  }
   if (resolved.searchId !== null) {
     await stopServerSearch(session, goal, resolved.searchId);
   }
-  if (isSuperseded(queue, goal)) return finishSuperseded(goal, false);
+  if (isSuperseded(queue, goal)) {
+    finishSuperseded(goal, false);
+    return;
+  }
   const stoppedSearchId = resolved.searchId ?? session.lastStoppedId;
   if (stoppedSearchId === null) optimistic.clearSearch(goal.token);
   else optimistic.finishSearchReconcile(goal.token, { stoppedSearchId });
@@ -288,9 +297,15 @@ async function runSearchingStep(
   const session = optimistic.searchSession;
   session.hadActivity = true;
   const preparation = await clearPriorSearchForBegin(optimistic, queue, goal);
-  if (preparation === 'superseded') return finishSuperseded(goal, false);
+  if (preparation === 'superseded') {
+    finishSuperseded(goal, false);
+    return;
+  }
   if (preparation === 'proceed' && searchReplaced(session, goal)) {
-    if (isSuperseded(queue, goal)) return finishSuperseded(goal, false);
+    if (isSuperseded(queue, goal)) {
+      finishSuperseded(goal, false);
+      return;
+    }
     session.active = null;
     optimistic.clearSearch(goal.token);
     queue.desired = null;
@@ -308,7 +323,10 @@ async function runSearchingStep(
     }
     session.active = goal.ticket;
   }
-  if (isSuperseded(queue, goal)) return finishSuperseded(goal, false);
+  if (isSuperseded(queue, goal)) {
+    finishSuperseded(goal, false);
+    return;
+  }
   optimistic.finishSearchReconcile(goal.token, {
     replacedSearchId: session.lastStoppedId,
   });

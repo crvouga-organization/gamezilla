@@ -20,9 +20,16 @@ test('every chunk is fetched at once and each is evaluated in its own task, in o
   const page = documentNaming('/vendor.js /opening.js');
   const time = createHarnessClock();
   const evaluated: string[] = [];
-  const done = evaluateOpeningStages(page, time.timers, async (url) => {
-    evaluated.push(url);
-  });
+  const done = evaluateOpeningStages(
+    page,
+    time.timers,
+    (url) =>
+      new Promise<void>((resolve) => {
+        evaluated.push(url);
+
+        resolve();
+      })
+  );
   expect(
     [...page.querySelectorAll('link[rel="modulepreload"]')].map((link) =>
       link.getAttribute('href')
@@ -43,9 +50,12 @@ test('a document that names no chunks has nothing to evaluate', async () => {
   await evaluateOpeningStages(
     page,
     createHarnessClock().timers,
-    async (url) => {
-      evaluated.push(url);
-    }
+    (url) =>
+      new Promise<void>((resolve) => {
+        evaluated.push(url);
+
+        resolve();
+      })
   );
   expect(evaluated).toEqual([]);
   expect(page.querySelector('link')).toBeNull();
@@ -58,9 +68,16 @@ test('navigation can share downloads with the opening without evaluating them ea
   expect(links.length).toBe(2);
   const evaluated: string[] = [];
   const time = createHarnessClock();
-  const done = evaluateOpeningStages(page, time.timers, async (url) => {
-    evaluated.push(url);
-  });
+  const done = evaluateOpeningStages(
+    page,
+    time.timers,
+    (url) =>
+      new Promise<void>((resolve) => {
+        evaluated.push(url);
+
+        resolve();
+      })
+  );
   await drain();
   time.clock.advance(0);
   await done;
@@ -92,9 +109,16 @@ test('chunks named together for a later load share a task', async () => {
   const page = documentNaming('/rules.js,/art.js /games.js');
   const time = createHarnessClock();
   const evaluated: string[] = [];
-  const done = evaluateOpeningStages(page, time.timers, async (url) => {
-    evaluated.push(url);
-  });
+  const done = evaluateOpeningStages(
+    page,
+    time.timers,
+    (url) =>
+      new Promise<void>((resolve) => {
+        evaluated.push(url);
+
+        resolve();
+      })
+  );
   await drain();
   expect(evaluated).toEqual(['/rules.js', '/art.js']);
   time.clock.advance(0);
@@ -108,9 +132,16 @@ test('staged styles start downloading with scripts without being imported as scr
   const page = documentNaming('/games.js,/games.css');
   const time = createHarnessClock();
   const evaluated: string[] = [];
-  const done = evaluateOpeningStages(page, time.timers, async (url) => {
-    evaluated.push(url);
-  });
+  const done = evaluateOpeningStages(
+    page,
+    time.timers,
+    (url) =>
+      new Promise<void>((resolve) => {
+        evaluated.push(url);
+
+        resolve();
+      })
+  );
   const style = page.querySelector<HTMLLinkElement>('link[rel="preload"]');
   expect(style?.as).toBe('style');
   expect(style?.getAttribute('href')).toBe('/games.css');

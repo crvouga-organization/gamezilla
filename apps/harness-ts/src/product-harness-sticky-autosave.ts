@@ -71,7 +71,7 @@ export function installProductHarnessStickyAutosave(
   const { session, timers, disposed } = args;
   const lifecycle: AutosaveLifecycle = { stopped: false };
   const runSave = createStickySaver(args, lifecycle);
-  let timer: ReturnType<Timers['setTimeout']> | null = null;
+  let timer: ReturnType<Timers['setTimeout']> = null;
 
   const clearTimer = (): void => {
     if (timer === null) return;

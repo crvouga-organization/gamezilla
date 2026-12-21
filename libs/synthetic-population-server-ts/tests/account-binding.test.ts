@@ -45,9 +45,12 @@ async function bindingFixture() {
       { accountId, externalId, leaseMs: assignment.config.leaseMs },
       state
     ),
-    notifyProfile: async (id: string, profileRow?: Record<string, unknown>) => {
-      notified.push({ id, profileRow });
-    },
+    notifyProfile: (id: string, profileRow?: Record<string, unknown>) =>
+      new Promise<void>((resolve) => {
+        notified.push({ id, profileRow });
+
+        resolve();
+      }),
   };
   return {
     ...f,

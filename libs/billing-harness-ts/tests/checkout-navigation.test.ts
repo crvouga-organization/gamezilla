@@ -27,33 +27,45 @@ function shownOnBilling(state: CheckoutState, id: string): boolean {
 function checkoutDriver(state: CheckoutState) {
   return {
     get: (id: string) => ({
-      wait: async (condition: string) => {
-        expect(condition).toBe('enabled');
-        expect(state.loaded).toBe(state.destination);
-        expect(state.loaded.startsWith(stripe + '/')).toBe(true);
-      },
-      tap: async () => {
-        state.destination =
-          id === Handles.billingSubscribe
-            ? stripe + '/c/pay/cs_test_person'
-            : app + '/more/billing';
-      },
-      input: async (value: string) => {
-        if (
-          state.loaded !== state.destination ||
-          !state.loaded.startsWith(stripe + '/')
-        ) {
-          throw new Error(
-            `node ${id} input: the checkout document is unavailable`
-          );
-        }
-        state.values.push(value);
-      },
-      expect: {
-        visible: async () => {
+      wait: (condition: string) =>
+        new Promise<void>((resolve) => {
+          expect(condition).toBe('enabled');
           expect(state.loaded).toBe(state.destination);
-        },
-        hidden: async () => Promise.resolve(),
+          expect(state.loaded.startsWith(stripe + '/')).toBe(true);
+
+          resolve();
+        }),
+      tap: () =>
+        new Promise<void>((resolve) => {
+          state.destination =
+            id === Handles.billingSubscribe
+              ? stripe + '/c/pay/cs_test_person'
+              : app + '/more/billing';
+
+          resolve();
+        }),
+      input: (value: string) =>
+        new Promise<void>((resolve) => {
+          if (
+            state.loaded !== state.destination ||
+            !state.loaded.startsWith(stripe + '/')
+          ) {
+            throw new Error(
+              `node ${id} input: the checkout document is unavailable`
+            );
+          }
+          state.values.push(value);
+
+          resolve();
+        }),
+      expect: {
+        visible: () =>
+          new Promise<void>((resolve) => {
+            expect(state.loaded).toBe(state.destination);
+
+            resolve();
+          }),
+        hidden: () => Promise.resolve(),
       },
       isVisible: async () => shownOnBilling(state, id),
       attribute: async (name: string) =>
@@ -89,11 +101,14 @@ function checkoutWorld(state: CheckoutState): ProductHarness {
         ui: { kind: 'bun-webview', webOrigin: app },
       },
       scheduler: { virtual: true, starvedAdvances: () => 0 },
-      advanceTime: async () => {
-        expect(state.loaded).toBe(app + '/more/billing');
-        state.membership = 'trialing';
-      },
-      waitForIdle: async () => Promise.resolve(),
+      advanceTime: () =>
+        new Promise<void>((resolve) => {
+          expect(state.loaded).toBe(app + '/more/billing');
+          state.membership = 'trialing';
+
+          resolve();
+        }),
+      waitForIdle: () => Promise.resolve(),
       network: { partitions: () => [] },
     },
     harness: { billing: { all: () => [] } },

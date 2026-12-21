@@ -140,6 +140,86 @@ type Progress = {
   previous?: Outcome;
 };
 
+function reportSprintOutcome(
+  feedback: ReturnType<typeof usePuzzleFeedback>,
+  outcome: Outcome
+): void {
+  if (outcome === 'solved') feedback.onSolved();
+  if (outcome === 'wrong') feedback.onWrongMove();
+}
+
+function applySprintOutcome(args: {
+  readonly mode: RunMode;
+  readonly outcome: Outcome;
+  readonly score: ReturnType<typeof createSprintScore>;
+  readonly current: SprintPuzzle;
+  readonly active: () => boolean;
+  readonly recordStreak: ((solved: number) => void) | undefined;
+}): { readonly action: 'ignore' | 'stop' | 'next'; readonly next?: Progress } {
+  const next = args.score.record(args.current, args.outcome);
+  if (!args.active()) return { action: 'ignore' };
+  const canSkip = args.mode === 'timed' || args.mode === 'practice';
+  if (!canSkip && args.outcome === 'wrong') return { action: 'stop' };
+  if (args.mode === 'survival' && args.outcome === 'solved')
+    args.recordStreak?.(next.solved);
+  return { action: 'next', next };
+}
+
+function createSprintActions(args: {
+  readonly mode: RunMode;
+  readonly bank: readonly SprintPuzzle[];
+  readonly game: ReturnType<typeof usePuzzleGame>['game'];
+  readonly feedback: ReturnType<typeof usePuzzleFeedback>;
+  readonly score: ReturnType<typeof createSprintScore>;
+  readonly state: {
+    readonly shown: () => SprintPuzzle | undefined;
+    readonly setShown: (next: SprintPuzzle | undefined) => void;
+    readonly current: () => SprintPuzzle | undefined;
+    readonly setCurrent: (next: SprintPuzzle | undefined) => void;
+    readonly setProgress: (next: Progress) => void;
+    readonly active: () => boolean;
+    readonly end: () => void;
+    readonly recordStreak: ((solved: number) => void) | undefined;
+  };
+}) {
+  const advance = (outcome: Outcome) => {
+    const shown = args.state.shown();
+    if (!shown || args.state.current() !== shown) return;
+    const step = applySprintOutcome({
+      mode: args.mode,
+      outcome,
+      score: args.score,
+      current: shown,
+      active: args.state.active,
+      recordStreak: args.state.recordStreak,
+    });
+    if (step.action === 'ignore') return;
+    if (step.action === 'stop' || step.next === undefined) {
+      args.state.end();
+      return;
+    }
+    args.state.setProgress(step.next);
+    const nextPuzzle = args.bank[step.next.number - 1];
+    args.state.setShown(nextPuzzle);
+    if (nextPuzzle) args.state.setCurrent(nextPuzzle);
+    else args.state.end();
+  };
+  const move = (puzzle: SprintPuzzle, action: string) => {
+    if (!args.state.active() || args.state.shown() !== puzzle) return;
+    const outcome = sprintMove(args.game, puzzle, action);
+    if (outcome === puzzle) return;
+    if (typeof outcome === 'object') {
+      args.state.setShown(outcome);
+      args.state.setCurrent(outcome);
+      args.feedback.onCorrectMove();
+      return;
+    }
+    advance(outcome);
+    reportSprintOutcome(args.feedback, outcome);
+  };
+  return { advance, move };
+}
+
 export function usePuzzleSprint(
   mode: RunMode,
   bank: readonly SprintPuzzle[],
@@ -160,32 +240,25 @@ export function usePuzzleSprint(
   const { active, remaining, end } =
     mode === 'timed' ? useCountdown(summarize) : useUntimed(summarize);
   const canSkip = mode === 'timed' || mode === 'practice';
-  const advance = (outcome: Outcome) => {
-    if (!shown || current() !== shown) return;
-    const next = score.record(shown, outcome);
-    if (!active()) return;
-    if (!canSkip && outcome === 'wrong') return end();
-    if (mode === 'survival' && outcome === 'solved')
-      recordStreak?.(next.solved);
-    setProgress(next);
-    shown = bank[next.number - 1];
-    if (shown) setCurrent(shown);
-    else end();
-  };
-  const move = (puzzle: SprintPuzzle, action: string) => {
-    if (!active() || shown !== puzzle) return;
-    const outcome = sprintMove(game, puzzle, action);
-    if (outcome === puzzle) return;
-    if (typeof outcome === 'object') {
-      shown = outcome;
-      setCurrent(shown);
-      feedback.onCorrectMove();
-      return;
-    }
-    advance(outcome);
-    if (outcome === 'solved') feedback.onSolved();
-    if (outcome === 'wrong') feedback.onWrongMove();
-  };
+  const { advance, move } = createSprintActions({
+    mode,
+    bank,
+    game,
+    feedback,
+    score,
+    state: {
+      shown: () => shown,
+      setShown: (next) => {
+        shown = next;
+      },
+      current,
+      setCurrent,
+      setProgress,
+      active,
+      end,
+      recordStreak,
+    },
+  });
   return {
     remaining,
     current,

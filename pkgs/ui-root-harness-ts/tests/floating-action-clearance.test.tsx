@@ -12,7 +12,10 @@ const WIDE = { width: 1280, height: 900 };
 
 const CREATE: ScreenBasePrimaryAction = {
   labels: { idle: 'New space' },
-  operation: async () => {},
+  operation: () =>
+    new Promise<void>((resolve) => {
+      resolve();
+    }),
 };
 
 const ROWS = Array.from({ length: 30 }, (_, i) => `row-${i}`);

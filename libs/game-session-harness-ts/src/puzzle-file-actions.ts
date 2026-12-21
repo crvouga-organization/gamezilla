@@ -151,10 +151,7 @@ export const finishSavingChosenPuzzleFile = scenarioAction({
   },
 });
 
-export async function readStopPuzzleChoice(
-  s: ProductHarness,
-  actor: string = 'alice'
-) {
+export async function readStopPuzzleChoice(s: ProductHarness, actor = 'alice') {
   const ui = await actorUi(s, actor);
   const visible = await ui.get('puzzle-load-stop-modal').isVisible();
   const text = visible

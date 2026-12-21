@@ -121,7 +121,7 @@ test.each(['popup sync', 'visibility'])(
           new Promise<void>((resolve) => {
             resolve(Promise.resolve());
           }),
-        click: async () => Promise.resolve(),
+        click: () => Promise.resolve(),
         screenshot: () =>
           new Promise((resolve) => {
             resolve(new Uint8Array());

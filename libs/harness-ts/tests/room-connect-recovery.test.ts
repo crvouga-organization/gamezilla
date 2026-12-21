@@ -19,11 +19,14 @@ test('a first admission refusal retries on the next heartbeat', async () => {
         get isConnected() {
           return connected;
         },
-        connect: async () => {
-          attempts++;
-          if (attempts === 1) throw new Error('membership not yet received');
-          connected = true;
-        },
+        connect: () =>
+          new Promise<void>((resolve) => {
+            attempts++;
+            if (attempts === 1) throw new Error('membership not yet received');
+            connected = true;
+
+            resolve();
+          }),
         sendJson: () => {},
         subscribe: () => () => {},
         onHandlers: () => () => {},

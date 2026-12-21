@@ -172,8 +172,12 @@ function controls() {
   const sent: TournamentRequest[] = [];
   const actions = {
     disabled,
-    async send(request: TournamentRequest) {
-      sent.push(request);
+    send(request: TournamentRequest) {
+      return new Promise<void>((resolve) => {
+        sent.push(request);
+
+        resolve();
+      });
     },
   };
   renderWithI18n(() => (

@@ -41,7 +41,7 @@ export async function insertGame(
 export function openResultApp(args: {
   readonly db: SqlClient;
   readonly contracts: readonly QueryContract[];
-  readonly runners: readonly ResultQueryRunner<unknown, unknown>[];
+  readonly runners: readonly ResultQueryRunner[];
   readonly actorId?: string;
   readonly now?: () => number;
 }) {

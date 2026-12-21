@@ -107,8 +107,8 @@ function gapsForPaths(
   catalogTables: ReadonlySet<string>
 ): IndexabilityGap[] {
   const gaps: IndexabilityGap[] = [];
-  for (let p = 0; p < parsed.paths.length; p++) {
-    const path = present(parsed.paths[p], 'parsed.paths[p]');
+  for (const entry of parsed.paths) {
+    const path = present(entry, 'parsed.paths[p]');
     assert.ok(path.table.length > 0, 'path.table required');
     const cover = pathCovered(path, schemaIndexes, catalogTables);
     if (cover.ok) continue;
@@ -185,8 +185,8 @@ function assertIndexabilityInputs(args: AnalyzeIndexabilityArgs): void {
 }
 
 function assertGapShape(gaps: readonly IndexabilityGap[]): void {
-  for (let g = 0; g < gaps.length; g++) {
-    const gap = present(gaps[g], 'gaps[g]');
+  for (const item of gaps) {
+    const gap = present(item, 'gaps[g]');
     assert.ok(gap.queryName.length > 0, 'gap.queryName required');
     assert.ok(
       Number.isFinite(gap.statementIndex) && gap.statementIndex >= 0,
@@ -207,10 +207,10 @@ export function analyzeIndexability(
   const ingested = ingestManifest(args.manifest);
   const gaps: IndexabilityGap[] = [];
 
-  for (let i = 0; i < ingested.statements.length; i++) {
+  for (const item of ingested.statements) {
     gaps.push(
       ...classifyIngestedStatement(
-        present(ingested.statements[i], 'ingested.statements[i]'),
+        present(item, 'ingested.statements[i]'),
         parse,
         args.schemaIndexes,
         args.catalogTables

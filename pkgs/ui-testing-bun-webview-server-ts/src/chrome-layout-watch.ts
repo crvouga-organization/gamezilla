@@ -53,7 +53,7 @@ async function readWithin(
   view: LayoutWatchedView,
   timers: Timers
 ): Promise<unknown> {
-  let timer: ReturnType<Timers['setTimeout']> | undefined;
+  let timer: ReturnType<Timers['setTimeout']>;
   const silent = new Promise<never>((_, reject) => {
     timer = timers.setTimeout(
       () => reject(new Error(`no answer after ${String(READ_LIMIT_MS)} ms`)),

@@ -19,7 +19,7 @@ const releaseDisconnect = Promise.withResolvers<undefined>();
 const mode = process.argv[2] ?? 'cold-untraced';
 
 const db = {
-  connect: async () => Promise.resolve(),
+  connect: () => Promise.resolve(),
   disconnect: async () => {
     if (mode === 'cold-untraced') {
       await releaseDisconnect.promise;
@@ -39,7 +39,7 @@ await mock.module('@apps/product-api-ts/product-server', () => {
   return {
     default: {
       fetch: async () => new Response('unexpected product server'),
-      scheduled: async () => Promise.resolve(),
+      scheduled: () => Promise.resolve(),
     },
   };
 });

@@ -51,6 +51,7 @@ const STRICT_KINDS: readonly CombinedStrictKind[] = [
   'no-inferrable-types',
   'prefer-for-of',
   'no-deprecated',
+  'no-confusing-void-expression',
 ];
 
 function addStrictCounts(

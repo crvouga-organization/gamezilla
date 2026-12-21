@@ -1,4 +1,9 @@
 import ts from 'typescript';
+import {
+  collectOwnNodes,
+  isPurePromiseSettledCall,
+  isTestCallbackArg,
+} from './refactor-with-resolvers';
 
 export type RequireAwaitEdit = {
   readonly start: number;
@@ -36,15 +41,6 @@ type BodyScan = {
   readonly returns: ts.ReturnStatement[];
   readonly identifiers: Set<string>;
 };
-
-const TEST_RUNNER_NAMES: ReadonlySet<string> = new Set([
-  'test',
-  'it',
-  'beforeEach',
-  'afterEach',
-  'beforeAll',
-  'afterAll',
-]);
 
 function isTypeReference(type: ts.Type): type is ts.TypeReference {
   return 'target' in type && type.target !== undefined;
@@ -181,35 +177,6 @@ function isVoidPromiseReturn(
   ctx: RequireAwaitContext
 ): boolean {
   return resolvePromiseTarget(node, ctx)?.isVoid === true;
-}
-
-function isTestCallbackArg(node: ts.Node): boolean {
-  const p = node.parent;
-  if (!ts.isCallExpression(p)) return false;
-  const c = p.expression;
-  if (ts.isIdentifier(c)) return TEST_RUNNER_NAMES.has(c.text);
-  return (
-    ts.isPropertyAccessExpression(c) &&
-    ts.isIdentifier(c.expression) &&
-    TEST_RUNNER_NAMES.has(c.expression.text)
-  );
-}
-
-function collectOwnNodes(
-  root: ts.Node,
-  onNode: (node: ts.Node) => boolean
-): boolean {
-  const stack: ts.Node[] = [root];
-  for (let steps = 0; steps < 50_000 && stack.length > 0; steps += 1) {
-    const node = stack.pop();
-    if (node === undefined) break;
-    if (node !== root && ts.isFunctionLike(node)) continue;
-    if (onNode(node)) return true;
-    ts.forEachChild(node, (child) => {
-      stack.push(child);
-    });
-  }
-  return false;
 }
 
 function isFinallyWithReturn(node: ts.Node): boolean {
@@ -464,13 +431,30 @@ function canWrapBlock(
   );
 }
 
+function resolveTargetOrVoid(
+  node: ts.FunctionLikeDeclaration,
+  scan: BodyScan,
+  ctx: RewriteCtx
+): PromiseTarget | undefined {
+  const direct = resolvePromiseTarget(node, ctx);
+  if (direct !== undefined) return direct;
+  if (
+    node.type === undefined &&
+    !isGenericCallArg(node, ctx.checker) &&
+    scan.returns.every((r) => r.expression === undefined)
+  ) {
+    return { typeArg: 'void', isVoid: true };
+  }
+  return undefined;
+}
+
 function rewritePromiseWrappedBlock(
   node: ts.FunctionLikeDeclaration,
   body: ts.Block,
   scan: BodyScan,
   ctx: RewriteCtx
 ): RequireAwaitEdit[] {
-  const target = resolvePromiseTarget(node, ctx);
+  const target = resolveTargetOrVoid(node, scan, ctx);
   if (target === undefined || !canWrapBlock(body, scan, target, ctx.sf))
     return [];
   const resolveName = pickResolveName(scan, body);
@@ -494,6 +478,16 @@ function rewriteExpressionArrow(
   body: ts.Expression,
   ctx: RewriteCtx
 ): RequireAwaitEdit[] {
+  if (
+    isPurePromiseSettledCall(
+      body,
+      ctx.checker,
+      ctx.pure.isPureExpr,
+      ctx.pure.isPureError
+    )
+  ) {
+    return [removeAsyncEdit(ctx.sf, ctx.asyncMod)];
+  }
   const bodyType = ctx.checker.getTypeAtLocation(body);
   const exprText = body.getText(ctx.sf);
   const isVoid = (bodyType.flags & ts.TypeFlags.Void) !== 0;

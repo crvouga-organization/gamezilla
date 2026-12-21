@@ -40,7 +40,7 @@ function remoteView(rpc: Rpc) {
     documentControls: (remainingMs: () => number) =>
       documentControls((call) => rpc(call, remainingMs())),
     readyDocument: (timeoutMs: number): Promise<BrowserDocument | null> =>
-      rpc<unknown>(
+      rpc(
         { target: 'view', path: [], method: 'readyDocument', args: [] },
         timeoutMs
       ).then(replyDocument),

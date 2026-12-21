@@ -15,10 +15,11 @@ function failingStep(
   name: string,
   failure: unknown
 ): () => Promise<never> {
-  return async () => {
-    calls.push(name);
-    throw failure;
-  };
+  return () =>
+    new Promise<never>(() => {
+      calls.push(name);
+      throw failure;
+    });
 }
 
 function nestedCleanup(

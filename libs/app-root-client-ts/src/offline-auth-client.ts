@@ -66,7 +66,7 @@ export function createOfflineAuthClient(
             if (offline.isOffline()) throw offlineNetworkError();
             if (!canConnect())
               await waitUntilConnectable().catch(() => undefined);
-            return await present(
+            await present(
               inner.completeHostedAuthRedirect,
               'inner.completeHostedAuthRedirect'
             )(href);

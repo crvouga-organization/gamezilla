@@ -206,9 +206,15 @@ test('copying an entire study restores every variation on another device without
   seed.close();
 
   let pasted = '';
-  const from = await importer(kv, async (text) => {
-    pasted = text;
-  });
+  const from = await importer(
+    kv,
+    (text) =>
+      new Promise<void>((resolve) => {
+        pasted = text;
+
+        resolve();
+      })
+  );
   try {
     from.click('Export entire study');
     from.click('Copy PGN');
@@ -422,9 +428,15 @@ test('named study transfer preserves notes and local practice progress without s
   const before = seed.book.entries();
   seed.close();
   let pasted = '';
-  const from = await importer(kv, async (text) => {
-    pasted = text;
-  });
+  const from = await importer(
+    kv,
+    (text) =>
+      new Promise<void>((resolve) => {
+        pasted = text;
+
+        resolve();
+      })
+  );
   try {
     from.click('Export entire study with line names');
     from.click('Copy PGN');

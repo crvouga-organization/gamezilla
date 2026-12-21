@@ -43,9 +43,12 @@ describe('removing a provider hands its token over for revocation in the same tr
   test('the removed provider token is released while the removal commits', async () => {
     const released: ReleasedProviderToken[] = [];
     const fixture = await emailLinkFixture({
-      onProviderTokenReleased: async (token) => {
-        released.push(token);
-      },
+      onProviderTokenReleased: (token) =>
+        new Promise<void>((resolve) => {
+          released.push(token);
+
+          resolve();
+        }),
     });
     try {
       const account = await aliceWithGoogle(fixture);

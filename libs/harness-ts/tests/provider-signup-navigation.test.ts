@@ -75,7 +75,7 @@ function providerSession(walk: Walk, rejection: string | undefined) {
     advanceTime: async () => {
       if (walk.phase === 'submitted' && !rejection) walk.phase = 'consent';
     },
-    waitForIdle: async () => Promise.resolve(),
+    waitForIdle: () => Promise.resolve(),
   };
 }
 

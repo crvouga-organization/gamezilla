@@ -57,7 +57,7 @@ function statusOf(error: unknown): number {
 function executorFor(
   name: BillingOperationName,
   services: Services
-): MutationExecutor<unknown, unknown> {
+): MutationExecutor {
   if (name === 'checkout') return checkoutExecutor(services);
   if (name === 'checkout/return') return confirmReturnExecutor(services);
   return refreshExecutor(services);

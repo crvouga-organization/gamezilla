@@ -55,9 +55,12 @@ export async function syntheticPopulationFixture(
   const ports = {
     clock,
     createId,
-    notify: async () => {
-      notifications += 1;
-    },
+    notify: () =>
+      new Promise<void>((resolve) => {
+        notifications += 1;
+
+        resolve();
+      }),
   };
   const admin = new SyntheticPopulationAdministration(db, ports);
   const controller = new SyntheticPopulationController(db, ports);

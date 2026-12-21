@@ -279,13 +279,18 @@ function AuthorShell(
 ): JSX.Element {
   const board = () => props.screen === 'board';
   const back = () => {
-    if (board()) return props.draft.onLeave();
+    if (board()) {
+      props.draft.onLeave();
+      return;
+    }
     if (
       props.draft.kind === 'pack' &&
       props.draft.place.screen === 'preview' &&
       props.draft.place.puzzleId !== null
-    )
-      return props.draft.onOpen({ screen: 'preview', puzzleId: null });
+    ) {
+      props.draft.onOpen({ screen: 'preview', puzzleId: null });
+      return;
+    }
     props.draft.onOpen({ screen: 'board' });
   };
   return (

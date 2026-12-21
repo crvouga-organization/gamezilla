@@ -114,17 +114,27 @@ export function prepareOfflinePlay(
 }
 
 export async function applyGameUpdate(reload: () => void): Promise<void> {
-  if (typeof navigator === 'undefined' || !navigator.serviceWorker?.controller)
-    return reload();
+  if (
+    typeof navigator === 'undefined' ||
+    !navigator.serviceWorker?.controller
+  ) {
+    reload();
+    return;
+  }
   const workers = navigator.serviceWorker;
   try {
     const registration = await workers.getRegistration();
-    if (!registration?.active?.scriptURL.endsWith('/offline-play.js'))
-      return reload();
+    if (!registration?.active?.scriptURL.endsWith('/offline-play.js')) {
+      reload();
+      return;
+    }
     if (!registration.waiting && !registration.installing)
       await registration.update();
     const next = registration.waiting ?? registration.installing;
-    if (!next) return reload();
+    if (!next) {
+      reload();
+      return;
+    }
     const activate = () => {
       if (next.state === 'installed') {
         workers.addEventListener('controllerchange', reload, { once: true });

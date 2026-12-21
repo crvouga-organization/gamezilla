@@ -56,10 +56,13 @@ test.each(['already open', 'opens at Back'])(
           if (id === multiplayer) place = 'search';
         },
         expect: {
-          hidden: async () => {
-            expect([id, result]).toEqual(['game-result-close', 'closing']);
-            result = 'closed';
-          },
+          hidden: () =>
+            new Promise<void>((resolve) => {
+              expect([id, result]).toEqual(['game-result-close', 'closing']);
+              result = 'closed';
+
+              resolve();
+            }),
         },
       }),
     };

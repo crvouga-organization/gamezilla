@@ -10,8 +10,8 @@ test('request pool checkouts preserve the owner and serialize pinned statements'
   };
   const owner = {
     query,
-    connect: async () => Promise.resolve(),
-    end: async () => Promise.resolve(),
+    connect: () => Promise.resolve(),
+    end: () => Promise.resolve(),
   };
   const pool = adaptPgClientAsPool(
     owner,

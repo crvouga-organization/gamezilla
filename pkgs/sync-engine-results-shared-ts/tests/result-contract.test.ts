@@ -23,7 +23,7 @@ const total = defineQuery({ name: 'total', result: numberSchema });
 
 function runnerFor<P, R>(
   contract: ResultQueryRunner<P, R>['contract']
-): ResultQueryRunner<unknown, unknown> {
+): ResultQueryRunner {
   return {
     contract,
     run: () => Promise.resolve(0),

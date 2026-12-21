@@ -19,13 +19,19 @@ test('the previous worker updates immediately and unregisters without handling r
       {
         self: {
           addEventListener: handlers.set.bind(handlers),
-          skipWaiting: async () => {
-            calls.push('skipWaiting');
-          },
+          skipWaiting: () =>
+            new Promise<void>((resolve) => {
+              calls.push('skipWaiting');
+
+              resolve();
+            }),
           registration: {
-            unregister: async () => {
-              calls.push('unregister');
-            },
+            unregister: () =>
+              new Promise<void>((resolve) => {
+                calls.push('unregister');
+
+                resolve();
+              }),
           },
         },
       }

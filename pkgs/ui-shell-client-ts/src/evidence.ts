@@ -88,7 +88,10 @@ function decodeWithImageElement(
       () => {
         const width = image.naturalWidth || image.width;
         const height = image.naturalHeight || image.height;
-        if (width <= 0 || height <= 0) return finish(null);
+        if (width <= 0 || height <= 0) {
+          finish(null);
+          return;
+        }
         finish({
           width,
           height,

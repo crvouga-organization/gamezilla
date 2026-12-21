@@ -43,8 +43,10 @@ function listen() {
   };
   const pointer = (event: PointerEvent | WheelEvent) => {
     if (!event.isTrusted) return;
-    if (event instanceof WheelEvent)
-      return point('wheel', event.clientX, event.clientY);
+    if (event instanceof WheelEvent) {
+      point('wheel', event.clientX, event.clientY);
+      return;
+    }
     const kinds: Record<string, string> = {
       pointerdown: event.pointerType === 'touch' ? 'tap' : 'press',
       pointerup: 'release',

@@ -17,10 +17,13 @@ test('a watcher opens Review when the result dialog covers the first move', asyn
         ),
       attribute: (name: string) =>
         Promise.resolve(name === 'data-stage' ? 'finished' : place),
-      tap: async () => {
-        expect(id).toBe('multiplayer-open-moves');
-        place = 'moves';
-      },
+      tap: () =>
+        new Promise<void>((resolve) => {
+          expect(id).toBe('multiplayer-open-moves');
+          place = 'moves';
+
+          resolve();
+        }),
     }),
   };
   const harness = partialProductHarness({
@@ -47,10 +50,13 @@ test('a visible stage history container does not replace opening the readable mo
         ),
       attribute: (name: string) =>
         Promise.resolve(name === 'data-stage' ? 'playing' : place),
-      tap: async () => {
-        presses.push(id);
-        place = 'moves';
-      },
+      tap: () =>
+        new Promise<void>((resolve) => {
+          presses.push(id);
+          place = 'moves';
+
+          resolve();
+        }),
     }),
   };
   const harness = partialProductHarness({

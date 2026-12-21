@@ -40,9 +40,12 @@ function wordTilesSpace(joined: boolean) {
   const ui = wordTilesUi(opened, taps, joined);
   const bob = {
     ui,
-    openLink: async (path: string) => {
-      opened.push(path);
-    },
+    openLink: (path: string) =>
+      new Promise<void>((resolve) => {
+        opened.push(path);
+
+        resolve();
+      }),
     browser: {
       currentUrl: () => Promise.resolve('https://game.test/space/alice'),
     },
@@ -56,8 +59,8 @@ function wordTilesSpace(joined: boolean) {
     session: {
       ports: { ui: { kind: 'solid-dom' } },
       scheduler: { virtual: true, starvedAdvances: () => 0 },
-      advanceTime: async () => Promise.resolve(),
-      waitForIdle: async () => Promise.resolve(),
+      advanceTime: () => Promise.resolve(),
+      waitForIdle: () => Promise.resolve(),
     },
   });
   return {

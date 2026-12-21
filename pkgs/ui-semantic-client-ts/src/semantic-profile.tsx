@@ -405,10 +405,7 @@ type Attribute =
   | ({ kind: 'style' } & StyleChoice)
   | ({ kind: 'trait' } & Trait);
 
-function portraitOption(
-  attribute: Attribute,
-  id: string
-): ComboboxOption<string> {
+function portraitOption(attribute: Attribute, id: string): ComboboxOption {
   const style = attribute.kind === 'style';
   const label = style ? attribute.describe(id) : id.replace(/^variant/i, '');
   return {
@@ -428,10 +425,7 @@ function portraitOption(
   };
 }
 
-function randomPortraitOption(
-  random: string,
-  key: string
-): ComboboxOption<string> {
+function randomPortraitOption(random: string, key: string): ComboboxOption {
   return {
     value: key,
     label: random,
@@ -447,7 +441,7 @@ function portraitOptions(
   random: string,
   key: string,
   opened: boolean
-): ComboboxOption<string>[] {
+): ComboboxOption[] {
   if (!opened) {
     if (attribute.kind === 'trait' && attribute.selection === null) {
       return [randomPortraitOption(random, key)];

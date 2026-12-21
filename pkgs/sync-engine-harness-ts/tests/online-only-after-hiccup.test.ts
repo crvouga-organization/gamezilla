@@ -57,10 +57,11 @@ async function createDeviceEngine(args: {
         if (failure !== undefined) throw failure();
         resolve(batch.map(() => ({ status: 'not_modified' as const })));
       }),
-    postMutations: async () => {
-      const failure = uploadFailures.shift();
-      throw (failure ?? (() => new HttpNetworkError('never answered')))();
-    },
+    postMutations: () =>
+      new Promise<never>(() => {
+        const failure = uploadFailures.shift();
+        throw (failure ?? (() => new HttpNetworkError('never answered')))();
+      }),
     isAuthRevoked: () => false,
     deleteDatabase: () => Promise.resolve(undefined),
     now: time.clock.now,

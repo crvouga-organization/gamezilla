@@ -129,12 +129,17 @@ async function hookRejectsBeforeBodyRuns() {
 async function hookSeesClientClockAndServerClock() {
   // regression: sync-server-clock-missing-from-body
   const seen: { readonly client: string; readonly server: number }[] = [];
-  const host = await openHost(async ({ env, serverNow }) => {
-    seen.push({
-      client: env.now().toISOString(),
-      server: serverNow().getTime(),
-    });
-  });
+  const host = await openHost(
+    ({ env, serverNow }) =>
+      new Promise<void>((resolve) => {
+        seen.push({
+          client: env.now().toISOString(),
+          server: serverNow().getTime(),
+        });
+
+        resolve();
+      })
+  );
   await host.send('ping', { n: 1 });
   expect(seen).toEqual([{ client: CLIENT_AT, server: SERVER_NOW }]);
   expect(host.ran[0]?.env.now().toISOString()).toBe(CLIENT_AT);
@@ -175,10 +180,13 @@ describe('createSyncApp authorizeMutation', () => {
 
   test('framework bookkeeping mutations skip the hook', async () => {
     const seen: string[] = [];
-    const host = await openHost(async ({ name }) => {
-      seen.push(name);
-      throw new MutationError('not_granted', 'deny everything');
-    });
+    const host = await openHost(
+      ({ name }) =>
+        new Promise<never>(() => {
+          seen.push(name);
+          throw new MutationError('not_granted', 'deny everything');
+        })
+    );
     const verdict = await host.send('acknowledgeWriteRejection', {
       mutationId: 'missing',
     });

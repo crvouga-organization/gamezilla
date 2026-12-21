@@ -129,7 +129,7 @@ test('interrupted Stop retains the active search and offers another attempt', as
 });
 
 test('Retry search waits for a click and submits the selected clock once', () => {
-  const onFind = mock(async (_clock: string | undefined) => Promise.resolve());
+  const onFind = mock((_clock: string | undefined) => Promise.resolve());
   const view = mountScreen({
     stage: 'idle',
     props: {
@@ -179,7 +179,7 @@ test('server permission decisions do not become transport errors or retry prompt
 });
 
 test('an offline retry waits for reconnection and another explicit click', () => {
-  const onFind = mock(async (_clock: string | undefined) => Promise.resolve());
+  const onFind = mock((_clock: string | undefined) => Promise.resolve());
   const view = mountScreen({
     stage: 'idle',
     props: { error: 'Connection lost', online: false, onFind },

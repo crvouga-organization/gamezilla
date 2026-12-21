@@ -33,9 +33,12 @@ function menuThatMovesOn(firstHandle: string, tapDurationMs: number) {
         clock: { now: () => now },
         starvedAdvances: () => 0,
       },
-      advanceTime: async (ms: number) => {
-        now += ms;
-      },
+      advanceTime: (ms: number) =>
+        new Promise<void>((resolve) => {
+          now += ms;
+
+          resolve();
+        }),
       waitForIdle: () => Promise.resolve(),
     },
   });

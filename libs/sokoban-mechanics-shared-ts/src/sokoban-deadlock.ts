@@ -104,8 +104,8 @@ function pullReachableFrom(
   const reached = grid.walkable.map(() => false);
   reached[goalIndex] = true;
   const queue = [goalIndex];
-  for (let head = 0; head < queue.length; head += 1) {
-    const at = present(queue[head], 'queue[head]');
+  for (const item of queue) {
+    const at = present(item, 'queue[head]');
     for (const direction of DIRECTIONS) {
       const opp = OPPOSITE[direction];
       const before = neighbour(grid, at, opp);

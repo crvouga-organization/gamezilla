@@ -70,8 +70,8 @@ function pushDistances(
   const distance = grid.walkable.map(() => Number.POSITIVE_INFINITY);
   const queue = [...goals];
   for (const goal of goals) distance[goal] = 0;
-  for (let head = 0; head < queue.length; head += 1) {
-    const at = present(queue[head], 'queue[head]');
+  for (const item of queue) {
+    const at = present(item, 'queue[head]');
     for (const direction of SOKOBAN_DIRECTIONS) {
       const opposite = OPPOSITE[direction];
       const before = neighbour(grid, at, opposite);

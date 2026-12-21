@@ -350,8 +350,8 @@ function remainingReachable(search: Search, start: number): boolean {
   return search.pairs.slice(start).every((pair) => {
     const pending = [pair.endpoints[0]];
     const seen = new Set<string>();
-    for (let index = 0; index < pending.length; index++) {
-      const cell = present(pending[index], 'pending[index]');
+    for (const item of pending) {
+      const cell = present(item, 'pending[index]');
       if (sameCell(cell, pair.endpoints[1])) return true;
       const exit = portalExit(search.definition, cell);
       const adjacent = neighbors(search.definition, cell).filter((next) =>

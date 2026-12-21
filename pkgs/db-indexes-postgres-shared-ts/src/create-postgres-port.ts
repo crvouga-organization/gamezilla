@@ -334,19 +334,14 @@ async function evaluateCandidates(
   const hypopgSchema = await ensureHypopg();
   const out: Eval[] = [];
   if (hypopgSchema === null) {
-    for (let i = 0; i < cands.length; i++) {
-      out.push(lowConfidenceEval(present(cands[i], 'cands[i]')));
+    for (const item of cands) {
+      out.push(lowConfidenceEval(present(item, 'cands[i]')));
     }
     return out;
   }
-  for (let i = 0; i < cands.length; i++) {
+  for (const item of cands) {
     out.push(
-      await evaluateOne(
-        client,
-        hypopgSchema,
-        present(cands[i], 'cands[i]'),
-        stmts
-      )
+      await evaluateOne(client, hypopgSchema, present(item, 'cands[i]'), stmts)
     );
   }
   return out;

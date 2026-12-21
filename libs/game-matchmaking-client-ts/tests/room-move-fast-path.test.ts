@@ -150,9 +150,12 @@ function createHarness(options: {
       rawSearch: () => null,
     };
     const commands: OptimisticCommandPort = {
-      send: async (mutation, args) => {
-        sent.push({ name: mutation.name, args });
-      },
+      send: (mutation, args) =>
+        new Promise<void>((resolve) => {
+          sent.push({ name: mutation.name, args });
+
+          resolve();
+        }),
       spaceId: () => 'space-1',
       requestId: () => `req-${++seq}`,
       online: () => true,

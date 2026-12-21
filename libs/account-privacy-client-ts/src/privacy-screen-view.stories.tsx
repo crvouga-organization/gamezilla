@@ -335,10 +335,14 @@ export const ConfirmThenReceipt: Story = {
         deletionAccess={access()}
         deletionConfirming={confirming()}
         deletionReceipt={receipt()}
-        onReviewDelete={async () => {
-          args.onReviewDelete();
-          setConfirming(true);
-        }}
+        onReviewDelete={() =>
+          new Promise<void>((resolve) => {
+            args.onReviewDelete();
+            setConfirming(true);
+
+            resolve();
+          })
+        }
         onCancelDelete={() => {
           args.onCancelDelete();
           setConfirming(false);

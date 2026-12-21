@@ -172,8 +172,8 @@ function pushDistancesTo(
   const dist = new Int32Array(grid.width * grid.height).fill(INF);
   dist[goalIndex] = 0;
   const queue = [goalIndex];
-  for (let head = 0; head < queue.length; head += 1) {
-    const at = present(queue[head], 'queue[head]');
+  for (const item of queue) {
+    const at = present(item, 'queue[head]');
     const nextDist = present(dist[at], 'dist[at]') + 1;
     for (const direction of SOKOBAN_DIRECTIONS) {
       const opp = OPPOSITE[direction];
@@ -301,8 +301,8 @@ function computeWalkDistances(
   walkDist.fill(-1);
   walkDist[worker] = 0;
   const queue = [worker];
-  for (let head = 0; head < queue.length; head += 1) {
-    const at = present(queue[head], 'queue[head]');
+  for (const item of queue) {
+    const at = present(item, 'queue[head]');
     const nextDist = present(walkDist[at], 'walkDist[at]') + 1;
     for (const direction of SOKOBAN_DIRECTIONS) {
       const next = neighbour(grid, at, direction);

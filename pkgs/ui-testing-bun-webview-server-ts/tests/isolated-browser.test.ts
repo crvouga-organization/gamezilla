@@ -116,8 +116,10 @@ test('a missing element in the browser process is still an ElementNotFoundError'
     return subscribe(listener);
   };
   child.process.post = (raw) => {
-    if (messageField(messageField(raw, 'call'), 'method') !== 'text')
-      return post(raw);
+    if (messageField(messageField(raw, 'call'), 'method') !== 'text') {
+      post(raw);
+      return;
+    }
     receive({
       id: messageField(raw, 'id'),
       error: 'Element not found: testId("game-session-debug")',

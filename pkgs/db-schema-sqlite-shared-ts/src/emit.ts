@@ -18,7 +18,7 @@ function sqliteTypeOf(col: {
   return col.physicalSqlite.toUpperCase();
 }
 
-function columnDdl(col: CreateTableColumn): Sql<void> {
+function columnDdl(col: CreateTableColumn): Sql {
   const typeSql = raw(sqliteTypeOf(col));
   if (col.isPrimaryKey) {
     return sql`${ident(col.name)} ${typeSql} PRIMARY KEY`;

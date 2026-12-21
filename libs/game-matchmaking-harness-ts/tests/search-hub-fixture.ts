@@ -2,12 +2,15 @@ export function searchHub(shows: (id: string) => boolean) {
   const pressed: string[] = [];
   const ui = {
     get: (id: string) => ({
-      wait: async () => Promise.resolve(),
+      wait: () => Promise.resolve(),
       attribute: (name: string) =>
         Promise.resolve(name === 'data-stage' ? 'idle' : null),
-      tap: async () => {
-        pressed.push(id);
-      },
+      tap: () =>
+        new Promise<void>((resolve) => {
+          pressed.push(id);
+
+          resolve();
+        }),
       isVisible: async () =>
         id === 'multiplayer-screen' ||
         id.startsWith('multiplayer-time-control-') ||

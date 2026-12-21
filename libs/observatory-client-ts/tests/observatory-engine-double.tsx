@@ -147,9 +147,12 @@ function queryScript(initial: QueryState<unknown>) {
   return {
     asked,
     openQuery,
-    refreshQueries: async () => {
-      refreshes += 1;
-    },
+    refreshQueries: () =>
+      new Promise<void>((resolve) => {
+        refreshes += 1;
+
+        resolve();
+      }),
     refreshed: () => refreshes,
     answer: (next: QueryState<unknown>) => {
       state = next;

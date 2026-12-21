@@ -66,7 +66,7 @@ function rowQueryOrThrow(query: Sql<unknown>): Sql<QueryRow> {
 
 async function idsOf(
   db: SqlClient,
-  query: QueryDef<unknown>,
+  query: QueryDef,
   params: Readonly<Record<string, unknown>>
 ): Promise<string[]> {
   const parsed = await query.params?.['~standard'].validate(params);

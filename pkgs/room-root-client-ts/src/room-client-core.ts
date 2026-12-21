@@ -81,8 +81,8 @@ function validateStateKeys(
     'Tiger: room module state must be a plain record'
   );
   const keys = Object.keys(state);
-  for (let i = 0; i < keys.length; i++) {
-    const k = present(keys[i], 'keys[i]');
+  for (const item of keys) {
+    const k = present(item, 'keys[i]');
     if (cache.has(k)) continue;
     a.ok(
       isNamespacedKeyword(k),
@@ -105,7 +105,7 @@ function queuedCommandModule<
 }
 
 function reduceAll<S extends RoomState, E extends RoomEvent>(
-  module: RoomModule<S, RoomCommandPayload, E, unknown>,
+  module: RoomModule<S, RoomCommandPayload, E>,
   state: S,
   events: readonly E[]
 ): S {
@@ -140,8 +140,8 @@ export function appendCommitted<
   const a: Assert = hotAssert();
   let state = core.committed;
   let lastSeq = core.lastSeq;
-  for (let i = 0; i < batch.length; i++) {
-    const e = present(batch[i], 'batch[i]');
+  for (const item of batch) {
+    const e = present(item, 'batch[i]');
     a.ok(
       e.seq === lastSeq + 1,
       'log entries must extend lastSeq contiguously',
@@ -190,8 +190,8 @@ export function rebase<
   optimistic.clear();
   effects?.clear();
   let display = core.committed;
-  for (let i = 0; i < queue.length; i++) {
-    const q = present(queue[i], 'queue[i]');
+  for (const item of queue) {
+    const q = present(item, 'queue[i]');
     const res = module.decide(display, q, core.identity);
     if (!res.ok) continue;
     optimistic.set(q.id, res.events);

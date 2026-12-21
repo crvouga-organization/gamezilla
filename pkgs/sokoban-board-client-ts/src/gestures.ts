@@ -126,7 +126,10 @@ function finishGesture(
   const dy = event.clientY - start.y;
   const direction = tileBoardSwipe(dx, dy);
   if (direction && draggedCrate(start, event, board, play)) return;
-  if (direction) return play.step(direction);
+  if (direction) {
+    play.step(direction);
+    return;
+  }
   if (!start.insideBoard || start.dragged || Math.hypot(dx, dy) >= 8) return;
   const at = start.square ?? squareUnder(board, play, event);
   if (at !== null) play.tap(at);

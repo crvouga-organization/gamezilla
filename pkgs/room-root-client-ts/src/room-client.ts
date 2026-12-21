@@ -383,8 +383,8 @@ export class RoomClient<
   private flushOutbound(): void {
     if (!this.transport.isConnected || !this.core.synced) return;
     const queue = this.core.queue;
-    for (let i = 0; i < queue.length; i++) {
-      this.transport.sendJson(commandFrame(present(queue[i], 'queue[i]')));
+    for (const item of queue) {
+      this.transport.sendJson(commandFrame(present(item, 'queue[i]')));
     }
   }
 
@@ -402,13 +402,17 @@ export class RoomClient<
         this.hasRoster = true;
         this.notify();
         return;
-      case ROOM_WIRE_KIND.welcome:
-        return this.onWelcomeWire(msg);
+      case ROOM_WIRE_KIND.welcome: {
+        this.onWelcomeWire(msg);
+        return;
+      }
       case ROOM_WIRE_KIND.committed:
         applyCommitted(this.env, msg);
         return;
-      case ROOM_WIRE_KIND.rejected:
-        return this.onRejectedWire(msg);
+      case ROOM_WIRE_KIND.rejected: {
+        this.onRejectedWire(msg);
+        return;
+      }
       default:
         return;
     }

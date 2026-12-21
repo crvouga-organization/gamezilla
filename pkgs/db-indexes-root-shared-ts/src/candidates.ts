@@ -21,20 +21,20 @@ function colAsc(name: string): IndexColumn {
 function buildKeyColumns(path: AccessPath): IndexColumn[] {
   const cols: IndexColumn[] = [];
   const seen = new Set<string>();
-  for (let i = 0; i < path.equality.length; i++) {
-    const c = present(path.equality[i], 'path.equality[i]');
+  for (const item of path.equality) {
+    const c = present(item, 'path.equality[i]');
     if (seen.has(c)) continue;
     seen.add(c);
     cols.push(colAsc(c));
   }
-  for (let i = 0; i < path.range.length; i++) {
-    const c = present(path.range[i], 'path.range[i]');
+  for (const item of path.range) {
+    const c = present(item, 'path.range[i]');
     if (seen.has(c)) continue;
     seen.add(c);
     cols.push(colAsc(c));
   }
-  for (let i = 0; i < path.orderBy.length; i++) {
-    const c = present(path.orderBy[i], 'path.orderBy[i]');
+  for (const item of path.orderBy) {
+    const c = present(item, 'path.orderBy[i]');
     if (!orderColumnExtendsIndex(c) || seen.has(c)) continue;
     seen.add(c);
     cols.push(colAsc(c));
@@ -50,8 +50,8 @@ function coveringInclude(
 ): string[] {
   const keySet = new Set(keyCols.map((c) => c.name));
   const include: string[] = [];
-  for (let i = 0; i < path.selectList.length; i++) {
-    const c = present(path.selectList[i], 'path.selectList[i]');
+  for (const item of path.selectList) {
+    const c = present(item, 'path.selectList[i]');
     if (keySet.has(c)) continue;
     if (c === '*') continue;
     include.push(c);
@@ -129,9 +129,9 @@ export function generateCandidates(
 
   const out: Candidate[] = [];
   const seen = new Set<string>();
-  for (let i = 0; i < parsed.paths.length; i++) {
+  for (const item of parsed.paths) {
     if (out.length >= LIMITS.maxCandidatesPerStatement) break;
-    const path = present(parsed.paths[i], 'parsed.paths[i]');
+    const path = present(item, 'parsed.paths[i]');
     assert.ok(path.table.length > 0, 'path.table required');
     const columns = buildKeyColumns(path);
     const cand = candidateFromPath(path, args);

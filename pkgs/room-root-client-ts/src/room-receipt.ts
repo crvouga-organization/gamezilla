@@ -69,7 +69,10 @@ function pendingReceipt(id: string, timers: Timers) {
         }
         const stop = observeResult(observers, finish);
         const stopAbort = listenForAbort(signal, abort);
-        if (signal?.aborted) return abort();
+        if (signal?.aborted) {
+          abort();
+          return;
+        }
         if (timeoutMs !== undefined)
           timer = timers.setTimeout(
             () => finish({ kind: 'unknown', reason: 'timeout' }),

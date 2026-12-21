@@ -123,7 +123,7 @@ test('the refusal of a command with no device writes is available while unrelate
   const command = {
     ...pendingNote,
     name: 'serverDecision',
-    run: async () => Promise.resolve(),
+    run: () => Promise.resolve(),
   };
   const client = createMutationClient({
     db,

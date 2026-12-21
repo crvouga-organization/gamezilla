@@ -13,7 +13,7 @@ import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 
 export async function computeLocalScopeHash(args: {
   readonly db: SqlClient;
-  readonly query: QueryDef<unknown>;
+  readonly query: QueryDef;
   readonly params: Readonly<Record<string, unknown>>;
   readonly env: MutationEnv;
 }): Promise<string | null> {

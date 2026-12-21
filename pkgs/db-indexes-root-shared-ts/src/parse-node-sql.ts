@@ -165,8 +165,8 @@ function selectListColumns(columns: unknown, scope: ColumnScope): string[] {
   if (columns === '*') return ['*'];
   if (!Array.isArray(columns)) return [];
   const names: string[] = [];
-  for (let i = 0; i < columns.length; i++) {
-    const col = asNode(columns[i]);
+  for (const item of columns) {
+    const col = asNode(item);
     if (col === undefined) continue;
     const expr = col['expr'];
     const name = scopedColumn(expr, scope);
@@ -178,8 +178,8 @@ function selectListColumns(columns: unknown, scope: ColumnScope): string[] {
 function orderByColumns(orderby: unknown, scope: ColumnScope): string[] {
   if (!Array.isArray(orderby)) return [];
   const names: string[] = [];
-  for (let i = 0; i < orderby.length; i++) {
-    const item = asNode(orderby[i]);
+  for (const entry of orderby) {
+    const item = asNode(entry);
     if (item === undefined) continue;
     const name = scopedColumn(item['expr'], scope);
     if (name !== undefined) names.push(name);

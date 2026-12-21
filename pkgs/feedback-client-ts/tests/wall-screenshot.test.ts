@@ -42,7 +42,7 @@ function mirrorBrowserSvgBackgroundCssom(target: Element, background: string) {
       rawBackgrounds.set(this, value);
       return;
     }
-    return originalSetProperty.call(this, property, value ?? '', priority);
+    originalSetProperty.call(this, property, value ?? '', priority);
   });
   const getPropSpy = spyOn(
     CSSStyleDeclaration.prototype,

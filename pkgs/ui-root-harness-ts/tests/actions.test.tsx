@@ -185,7 +185,7 @@ describe('SocialSignInButton', () => {
 
 describe('CopyToClipboardField', () => {
   test('copies via the injected sink and flips to the copied label', async () => {
-    const copy = mock(async (_text: string) => Promise.resolve());
+    const copy = mock((_text: string) => Promise.resolve());
     const { clock } = renderUi(() => (
       <CopyToClipboardField
         value="ABC-123"
@@ -211,7 +211,7 @@ describe('CopyToClipboardField', () => {
 
 describe('FormActionsFooter', () => {
   test('submit runs the operation and a toast says it saved; cancel fires', async () => {
-    const operation = mock(async () => Promise.resolve());
+    const operation = mock(() => Promise.resolve());
     const onCancel = mock();
     renderUi(() => (
       <FormActionsFooter

@@ -61,5 +61,5 @@ export function asError(value: unknown): Error {
 
 export const stillLayout = {
   problems: () => [],
-  settle: async () => Promise.resolve(),
+  settle: () => Promise.resolve(),
 };

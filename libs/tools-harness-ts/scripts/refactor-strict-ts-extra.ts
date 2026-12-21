@@ -1,11 +1,13 @@
 import ts from 'typescript';
 import { walkAst } from './p10-walk';
 import { applyEdits, type SpanEdit } from './refactor-shared';
+import { enclosingFunctionLike, inlineForOfEdits } from './refactor-strict-ts';
 import {
   collectSymbolRefs,
   dropOverlappingSpanEdits,
   isNullishGuard,
   isWriteTarget,
+  unnecessaryTypeArgsAnyEdit,
   withResolversVoidEdits,
 } from './refactor-with-resolvers';
 
@@ -15,7 +17,8 @@ export type StrictTsExtraKind =
   | 'no-unnecessary-type-conversion'
   | 'no-inferrable-types'
   | 'prefer-for-of'
-  | 'no-deprecated';
+  | 'no-deprecated'
+  | 'no-confusing-void-expression';
 
 export type StrictTsExtraEdit = SpanEdit & {
   readonly rule: StrictTsExtraKind;
@@ -26,17 +29,6 @@ export type StrictTsExtraResult = {
   readonly text: string;
   readonly counts: Readonly<Partial<Record<StrictTsExtraKind, number>>>;
 };
-
-const PRIMITIVE_DEFAULT_KINDS: ReadonlySet<ts.SyntaxKind> = new Set([
-  ts.SyntaxKind.UnknownKeyword,
-  ts.SyntaxKind.NeverKeyword,
-  ts.SyntaxKind.StringKeyword,
-  ts.SyntaxKind.NumberKeyword,
-  ts.SyntaxKind.BooleanKeyword,
-  ts.SyntaxKind.VoidKeyword,
-  ts.SyntaxKind.UndefinedKeyword,
-  ts.SyntaxKind.NullKeyword,
-]);
 
 const COMPOUND_EXPR_KINDS: ReadonlySet<ts.SyntaxKind> = new Set([
   ts.SyntaxKind.BinaryExpression,
@@ -55,74 +47,11 @@ const PRECEDENCE_PARENT_KINDS: ReadonlySet<ts.SyntaxKind> = new Set([
   ts.SyntaxKind.ConditionalExpression,
 ]);
 
-const ZOD_TOP_LEVEL_METHODS: ReadonlySet<string> = new Set([
-  'email',
-  'url',
-  'uuid',
-]);
-
 const CONVERSION_FLAGS: Readonly<Record<string, ts.TypeFlags>> = {
   String: ts.TypeFlags.StringLike,
   Number: ts.TypeFlags.NumberLike,
   Boolean: ts.TypeFlags.BooleanLike,
 };
-
-function declaredTypeParams(
-  node: ts.TypeReferenceNode,
-  checker: ts.TypeChecker
-): readonly ts.TypeParameterDeclaration[] | undefined {
-  const decl = checker.getSymbolAtLocation(node.typeName)?.declarations?.[0];
-  if (decl === undefined) return undefined;
-  return ts.isTypeAliasDeclaration(decl) ||
-    ts.isInterfaceDeclaration(decl) ||
-    ts.isClassDeclaration(decl)
-    ? decl.typeParameters
-    : undefined;
-}
-
-function countKeptTypeArgs(
-  args: ts.NodeArray<ts.TypeNode>,
-  params: readonly ts.TypeParameterDeclaration[]
-): number {
-  let keepCount = args.length;
-  for (let i = args.length - 1; i >= 0; i -= 1) {
-    const arg = args[i];
-    const def = params[i]?.default;
-    if (
-      arg === undefined ||
-      def === undefined ||
-      !PRIMITIVE_DEFAULT_KINDS.has(def.kind) ||
-      arg.kind !== def.kind
-    ) {
-      break;
-    }
-    keepCount = i;
-  }
-  return keepCount;
-}
-
-function unnecessaryTypeArgsEdit(
-  node: ts.TypeReferenceNode,
-  checker: ts.TypeChecker
-): StrictTsExtraEdit | undefined {
-  const args = node.typeArguments;
-  const params = declaredTypeParams(node, checker);
-  if (args === undefined || params === undefined || args.length === 0) {
-    return undefined;
-  }
-  const keepCount = countKeptTypeArgs(args, params);
-  if (keepCount === args.length) return undefined;
-  const start =
-    keepCount === 0
-      ? node.typeName.getEnd()
-      : (args[keepCount - 1]?.getEnd() ?? node.getEnd());
-  return {
-    start,
-    end: node.getEnd(),
-    replacement: keepCount === 0 ? '' : '>',
-    rule: 'no-unnecessary-type-arguments',
-  };
-}
 
 function matchesPurePrimitiveFlag(
   type: ts.Type,
@@ -274,32 +203,98 @@ function inferrableTypeEdit(
   };
 }
 
+function isPureVoidType(type: ts.Type): boolean {
+  return (
+    !type.isUnion() &&
+    (type.flags & ts.TypeFlags.Void) !== 0 &&
+    (type.flags &
+      (ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.Never)) ===
+      0
+  );
+}
+
+function isTypeRef(type: ts.Type): type is ts.TypeReference {
+  return 'target' in type && type.target !== undefined;
+}
+
+function returnsVoidOrAsyncVoid(
+  fn: ts.FunctionLikeDeclaration,
+  checker: ts.TypeChecker
+): boolean {
+  if (ts.isSetAccessorDeclaration(fn) || ts.isConstructorDeclaration(fn)) {
+    return true;
+  }
+  const ret = checker.getSignatureFromDeclaration(fn)?.getReturnType();
+  if (ret === undefined) return false;
+  if (isPureVoidType(ret)) return true;
+  const isAsync = (ts.getModifiers(fn) ?? []).some(
+    (m) => m.kind === ts.SyntaxKind.AsyncKeyword
+  );
+  if (!isAsync || !isTypeRef(ret)) return false;
+  const arg0 = checker.getTypeArguments(ret)[0];
+  return arg0 !== undefined && isPureVoidType(arg0);
+}
+
+function confusingVoidReturnEdit(
+  node: ts.ReturnStatement,
+  sf: ts.SourceFile,
+  checker: ts.TypeChecker
+): StrictTsExtraEdit | undefined {
+  if (node.expression === undefined) return undefined;
+  if (!isPureVoidType(checker.getTypeAtLocation(node.expression))) {
+    return undefined;
+  }
+  const fn = enclosingFunctionLike(node);
+  if (fn === undefined || !returnsVoidOrAsyncVoid(fn, checker)) {
+    return undefined;
+  }
+  const exprText = node.expression.getText(sf);
+  const isTrailing =
+    node.parent === fn.body &&
+    ts.isBlock(node.parent) &&
+    node.parent.statements.at(-1) === node;
+  const replacement = isTrailing
+    ? `${exprText};`
+    : ts.isBlock(node.parent)
+      ? `${exprText}; return;`
+      : `{ ${exprText}; return; }`;
+  return {
+    start: node.getStart(sf),
+    end: node.getEnd(),
+    replacement,
+    rule: 'no-confusing-void-expression',
+  };
+}
+
+const ZOD_METHODS: ReadonlySet<string> = new Set(['email', 'url', 'uuid']);
+
 function zodDeprecatedEdit(
   node: ts.CallExpression,
   sf: ts.SourceFile
 ): StrictTsExtraEdit | undefined {
   if (!ts.isPropertyAccessExpression(node.expression)) return undefined;
   const method = node.expression.name.text;
-  if (!ZOD_TOP_LEVEL_METHODS.has(method)) return undefined;
   const inner = node.expression.expression;
-  if (!ts.isCallExpression(inner) || inner.arguments.length !== 0) {
-    return undefined;
-  }
-  const innerExpr = inner.expression;
   if (
-    !ts.isPropertyAccessExpression(innerExpr) ||
-    innerExpr.name.text !== 'string' ||
-    !ts.isIdentifier(innerExpr.expression) ||
-    innerExpr.expression.text !== 'z'
-  ) {
+    !ZOD_METHODS.has(method) ||
+    !ts.isCallExpression(inner) ||
+    inner.arguments.length !== 0
+  )
     return undefined;
-  }
-  return {
-    start: inner.getStart(sf),
-    end: node.expression.getEnd(),
-    replacement: `z.${method}`,
-    rule: 'no-deprecated',
-  };
+  const ex = inner.expression;
+  const ok =
+    ts.isPropertyAccessExpression(ex) &&
+    ex.name.text === 'string' &&
+    ts.isIdentifier(ex.expression) &&
+    ex.expression.text === 'z';
+  return ok
+    ? {
+        start: inner.getStart(sf),
+        end: node.expression.getEnd(),
+        replacement: `z.${method}`,
+        rule: 'no-deprecated',
+      }
+    : undefined;
 }
 
 function readZeroInitIndex(stmt: ts.ForStatement): ts.Identifier | undefined {
@@ -361,7 +356,13 @@ function matchSimpleForHeader(
   stmt: ts.ForStatement,
   sf: ts.SourceFile,
   checker: ts.TypeChecker
-): { readonly indexId: ts.Identifier; readonly arrText: string } | undefined {
+):
+  | {
+      readonly indexId: ts.Identifier;
+      readonly arrText: string;
+      readonly arrNode: ts.Expression;
+    }
+  | undefined {
   const indexId = readZeroInitIndex(stmt);
   if (indexId === undefined) return undefined;
   if (!isSimpleIncrement(stmt.incrementor, indexId.text, sf)) return undefined;
@@ -369,7 +370,7 @@ function matchSimpleForHeader(
   if (arr === undefined) return undefined;
   const arrType = checker.getTypeAtLocation(arr);
   return checker.isArrayType(arrType) || checker.isTupleType(arrType)
-    ? { indexId, arrText: arr.getText(sf) }
+    ? { indexId, arrText: arr.getText(sf), arrNode: arr }
     : undefined;
 }
 
@@ -428,9 +429,11 @@ function preferForOfEdits(
     access === undefined
       ? undefined
       : firstConstItemDecl(stmt.statement, access);
-  const itemSym =
-    item === undefined ? undefined : checker.getSymbolAtLocation(item.name);
-  if (item === undefined || itemSym === undefined) return [];
+  if (item === undefined) {
+    return inlineForOfEdits(stmt, header, sf, checker);
+  }
+  const itemSym = checker.getSymbolAtLocation(item.name);
+  if (itemSym === undefined) return [];
   if (
     collectSymbolRefs(stmt.statement, itemSym, item.name, checker).some(
       isNullishGuard
@@ -465,10 +468,26 @@ function collectCallEdits(
     edits.push(...resolvers);
     return;
   }
+  const targs = unnecessaryTypeArgsAnyEdit(node, sf, checker);
+  if (targs !== undefined) edits.push(targs);
   const conv = unnecessaryConversionEdit(node, sf, checker);
   if (conv !== undefined) edits.push(conv);
   const zod = zodDeprecatedEdit(node, sf);
   if (zod !== undefined) edits.push(zod);
+}
+
+function singleNodeExtraEdit(
+  node: ts.Node,
+  sf: ts.SourceFile,
+  checker: ts.TypeChecker
+): StrictTsExtraEdit | undefined {
+  return ts.isTypeReferenceNode(node) || ts.isNewExpression(node)
+    ? unnecessaryTypeArgsAnyEdit(node, sf, checker)
+    : ts.isReturnStatement(node)
+      ? confusingVoidReturnEdit(node, sf, checker)
+      : ts.isParameter(node) || ts.isPropertyDeclaration(node)
+        ? inferrableTypeEdit(node)
+        : undefined;
 }
 
 function visitExtraNode(
@@ -481,19 +500,12 @@ function visitExtraNode(
     collectCallEdits(node, sf, checker, edits);
     return;
   }
-  if (ts.isTypeReferenceNode(node)) {
-    const edit = unnecessaryTypeArgsEdit(node, checker);
-    if (edit !== undefined) edits.push(edit);
-    return;
-  }
-  if (ts.isParameter(node) || ts.isPropertyDeclaration(node)) {
-    const edit = inferrableTypeEdit(node);
-    if (edit !== undefined) edits.push(edit);
-    return;
-  }
   if (ts.isForStatement(node)) {
     edits.push(...preferForOfEdits(node, sf, checker));
+    return;
   }
+  const edit = singleNodeExtraEdit(node, sf, checker);
+  if (edit !== undefined) edits.push(edit);
 }
 
 export function collectStrictTsExtraEdits(

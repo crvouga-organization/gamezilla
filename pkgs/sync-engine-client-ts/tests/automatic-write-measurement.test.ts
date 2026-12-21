@@ -60,9 +60,12 @@ test('only a change the person makes is timed as their own change', async () => 
       createId,
     },
   });
-  const slow = async () => {
-    now += 200;
-  };
+  const slow = () =>
+    new Promise<void>((resolve) => {
+      now += 200;
+
+      resolve();
+    });
   const registerDevice = defineMutation({
     name: 'registerDeviceAtOpening',
     startedByApp: true,

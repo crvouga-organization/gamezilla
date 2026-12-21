@@ -42,9 +42,12 @@ test('every startup module is re-fetched past the HTTP cache so a cached HTML co
   await refreshStartupModules({
     document,
     timers: createHarnessClock().timers,
-    fetch: async (url, init) => {
-      requests.push({ url, cache: init.cache });
-    },
+    fetch: (url, init) =>
+      new Promise<void>((resolve) => {
+        requests.push({ url, cache: init.cache });
+
+        resolve();
+      }),
   });
   expect(requests.map((request) => request.cache)).toEqual([
     'reload',

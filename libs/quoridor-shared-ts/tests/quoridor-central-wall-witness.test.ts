@@ -32,8 +32,8 @@ function floodComponent(
 ) {
   const queue = [start];
   labels[start] = start;
-  for (let head = 0; head < queue.length; head++) {
-    const cell = present(queue[head], 'queue[head]');
+  for (const item of queue) {
+    const cell = present(item, 'queue[head]');
     for (const [dx, dy] of QUORIDOR_DIRECTIONS) {
       const next = quoridorNeighbor(cell, dx, dy);
       if (

@@ -33,7 +33,7 @@ export function defineQuery<P = Record<string, never>>(
   q: QueryDefInput<P>
 ): QueryDef<P>;
 export function defineQuery(
-  q: QueryDefInput<unknown> | ResultQueryInput<string, unknown, unknown>
+  q: QueryDefInput | ResultQueryInput<string, unknown, unknown>
 ): QueryContract {
   if ('result' in q) return defineResultQuery(q);
   return defineEntityQuery(q);
@@ -52,8 +52,8 @@ function resultQueryOptionalFields(
 
 function defineResultQuery(
   q: ResultQueryInput<string, unknown, unknown>
-): ResultQueryDef<string, unknown, unknown> {
-  const def: ResultQueryDef<string, unknown, unknown> = {
+): ResultQueryDef {
+  const def: ResultQueryDef = {
     storage: 'result',
     authority: 'server',
     name: q.name,
@@ -71,7 +71,7 @@ function defineResultQuery(
   return def;
 }
 
-function defineEntityQuery(q: QueryDefInput<unknown>): QueryDef<unknown> {
+function defineEntityQuery(q: QueryDefInput): QueryDef {
   const limitIsDefault = q.limit === undefined;
   const limit = q.limit ?? DEFAULT_QUERY_LIMIT;
   assert.ok(
@@ -98,7 +98,7 @@ function defineEntityQuery(q: QueryDefInput<unknown>): QueryDef<unknown> {
   };
   const { runMany } = q;
 
-  const def: QueryDef<unknown> = {
+  const def: QueryDef = {
     ...q,
     ...(runMany === undefined
       ? {}
@@ -159,7 +159,7 @@ export async function resolveQueryStubParams(
 }
 
 export async function resolveQueryHydrates(
-  query: QueryDef<unknown>
+  query: QueryDef
 ): Promise<readonly string[]> {
   if (query.hydrates.length > 0) return query.hydrates;
   const resolved = await resolveQueryStubParams(query);

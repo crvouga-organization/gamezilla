@@ -11,14 +11,14 @@ import { PG_TYPE_SQL } from '@pkgs/db-schema-root-shared-ts/type-map';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql, { ident, join, raw } from '@pkgs/sql-root-shared-ts/sql';
 
-export function pgStatStatementsExtensionSql(): Sql<void> {
+export function pgStatStatementsExtensionSql(): Sql {
   return sql`CREATE EXTENSION IF NOT EXISTS pg_stat_statements SCHEMA public`;
 }
 
 function pgTypeOf(col: {
   type: keyof typeof PG_TYPE_SQL;
   physicalPostgres?: string;
-}): Sql<void> {
+}): Sql {
   if (col.physicalPostgres !== undefined) {
     assertPhysicalPostgres(col.physicalPostgres, 'physicalPostgres');
     return raw(col.physicalPostgres.toLowerCase());
@@ -26,7 +26,7 @@ function pgTypeOf(col: {
   return raw(PG_TYPE_SQL[col.type]);
 }
 
-function columnDdl(col: CreateTableColumn): Sql<void> {
+function columnDdl(col: CreateTableColumn): Sql {
   const typeSql = pgTypeOf(col);
   if (col.isPrimaryKey) {
     return sql`${ident(col.name)} ${typeSql} primary key`;

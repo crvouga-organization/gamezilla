@@ -8,7 +8,7 @@ type PresentRow = { readonly present: boolean | string };
 
 export type EnsurePgStatStatementsDb = {
   query(statement: Sql<PresentRow>): Promise<PresentRow[]>;
-  run(statement: Sql<void>): Promise<unknown>;
+  run(statement: Sql): Promise<unknown>;
 };
 
 export type EnsurePgStatStatementsDeps = {

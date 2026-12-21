@@ -66,10 +66,13 @@ function drawOfferMenu(answer: 'accepted' | 'refused') {
         if (id === 'game-session-resume') place = 'stage';
       },
       expect: {
-        hidden: async () => {
-          render();
-          expect(visible(id)).toBe(false);
-        },
+        hidden: () =>
+          new Promise<void>((resolve) => {
+            render();
+            expect(visible(id)).toBe(false);
+
+            resolve();
+          }),
       },
     }),
     snapshotHtml: () => Promise.resolve(null),

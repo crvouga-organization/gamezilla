@@ -202,7 +202,10 @@ function useGamePicker(report: (problem?: 'invalid') => void) {
   };
   const preview = (text: string) => {
     const items = parseGames(text);
-    if (!items) return report('invalid');
+    if (!items) {
+      report('invalid');
+      return;
+    }
     setGames(items);
     select(items);
   };

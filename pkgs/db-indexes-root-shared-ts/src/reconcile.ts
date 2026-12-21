@@ -75,8 +75,8 @@ async function refreshUsageHolds(
   const metas = await db.readOwnedMeta();
   const usage = await db.readIndexUsage();
   const indexes = await db.introspectIndexes();
-  for (let i = 0; i < metas.length; i++) {
-    const m = present(metas[i], 'metas[i]');
+  for (const item of metas) {
+    const m = present(item, 'metas[i]');
     if (m.deprecatedAt == null) continue;
     const ix = indexes.find((x) => x.name === m.name);
     if (!ix?.isValid || isOwnedCoveredByValidIndex(ix, indexes, desiredNames)) {
@@ -173,8 +173,8 @@ function withoutStaleDrops(
   notes: string[]
 ): PlanAction[] {
   const live: PlanAction[] = [];
-  for (let i = 0; i < actions.length; i++) {
-    const action = present(actions[i], 'actions[i]');
+  for (const item of actions) {
+    const action = present(item, 'actions[i]');
     if (action.kind === 'drop' && refreshed.has(action.name)) {
       notes.push(`drop cancelled ${action.name}: used during retirement`);
       continue;

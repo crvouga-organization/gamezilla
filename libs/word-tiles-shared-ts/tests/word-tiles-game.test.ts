@@ -219,8 +219,10 @@ describe('hidden information', () => {
             proposal,
             encodeHidden(other)
           );
-          if ('refusal' in a || 'refusal' in b)
-            return expect('refusal' in a).toBe('refusal' in b);
+          if ('refusal' in a || 'refusal' in b) {
+            expect('refusal' in a).toBe('refusal' in b);
+            return;
+          }
           if (!a.action.includes(';end:')) expect(b.action).toBe(a.action);
         }
       ),

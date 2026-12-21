@@ -266,16 +266,21 @@ function assertFirstSideVictory(
   const actions: string[] = [];
   for (const [index, action] of firstSideVictory.entries()) {
     const next = played.play(position, action, history, actions);
-    if (next === null) return fail(`victory move ${action} is refused`);
+    if (next === null) {
+      fail(`victory move ${action} is refused`);
+      return;
+    }
     const last = index === firstSideVictory.length - 1;
-    if (last !== (next.winner === 'white'))
-      return fail(
-        'the victory must be won by its last move, by the first side'
-      );
-    if (next.label !== firstSideVictoryLabels[index])
-      return fail(
+    if (last !== (next.winner === 'white')) {
+      fail('the victory must be won by its last move, by the first side');
+      return;
+    }
+    if (next.label !== firstSideVictoryLabels[index]) {
+      fail(
         `victory move ${action} is not written ${String(firstSideVictoryLabels[index])}`
       );
+      return;
+    }
     position = next.position;
     history = next.history;
     actions.push(action);

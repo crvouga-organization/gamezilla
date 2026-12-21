@@ -14,10 +14,10 @@ async function chooserRead(
 ) {
   const view = {
     evaluate,
-    click: async () => Promise.resolve(),
-    press: async () => Promise.resolve(),
+    click: () => Promise.resolve(),
+    press: () => Promise.resolve(),
     close: () => {},
-    navigate: async () => Promise.resolve(),
+    navigate: () => Promise.resolve(),
     screenshot: async () => new Uint8Array(),
   };
   const driver = new BunWebviewDriver({

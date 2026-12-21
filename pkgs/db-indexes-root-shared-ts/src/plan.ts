@@ -29,9 +29,9 @@ import type {
 import { asOwnedIndexName } from './types';
 
 function tableRowCount(tables: readonly TableInfo[], name: string): number {
-  for (let i = 0; i < tables.length; i++) {
-    if (present(tables[i], 'tables[i]').name === name)
-      return present(tables[i], 'tables[i]').estimatedRows;
+  for (const item of tables) {
+    if (present(item, 'tables[i]').name === name)
+      return present(item, 'tables[i]').estimatedRows;
   }
   return 0;
 }
@@ -63,8 +63,8 @@ function metaFor(
   metas: readonly OwnedMeta[],
   name: string
 ): OwnedMeta | undefined {
-  for (let i = 0; i < metas.length; i++) {
-    if (present(metas[i], 'metas[i]').name === name) return metas[i];
+  for (const item of metas) {
+    if (present(item, 'metas[i]').name === name) return item;
   }
   return undefined;
 }
@@ -103,8 +103,8 @@ function sortPlanActions(actions: PlanAction[]): void {
 
 function reservedIndexNames(indexes: readonly IndexInfo[]): Set<string> {
   const names = new Set<string>();
-  for (let i = 0; i < indexes.length; i++) {
-    const ix = present(indexes[i], 'indexes[i]');
+  for (const item of indexes) {
+    const ix = present(item, 'indexes[i]');
     if (ix.isUnique || ix.isPrimary) names.add(ix.name);
   }
   return names;
@@ -115,8 +115,8 @@ function pushRepairActions(
   actions: PlanAction[],
   config: Config
 ): void {
-  for (let i = 0; i < ownedActual.length; i++) {
-    const ix = present(ownedActual[i], 'ownedActual[i]');
+  for (const item of ownedActual) {
+    const ix = present(item, 'ownedActual[i]');
     if (!ix.isValid && isOwnedName(ix.name)) {
       actions.push({
         kind: 'repair_invalid',
@@ -140,8 +140,8 @@ function pushCreateActions(args: {
   readonly kept: string[];
   readonly config: Config;
 }): void {
-  for (let i = 0; i < args.desired.length; i++) {
-    const cand = present(args.desired[i], 'args.desired[i]');
+  for (const item of args.desired) {
+    const cand = present(item, 'args.desired[i]');
     if (args.reservedNames.has(cand.name)) continue;
     if (metaFor(args.metas, cand.name)?.deprecatedAt != null) {
       args.actions.push({
@@ -255,8 +255,8 @@ function pushDeprecateDropActions(args: {
 }): void {
   const windowMs = args.config.deprecationWindowDays * 24 * 60 * 60 * 1000;
   const desiredNames = new Set(args.desiredByName.keys());
-  for (let i = 0; i < args.ownedActual.length; i++) {
-    const ix = present(args.ownedActual[i], 'args.ownedActual[i]');
+  for (const item of args.ownedActual) {
+    const ix = present(item, 'args.ownedActual[i]');
     if (!ix.isValid || !isOwnedName(ix.name) || args.desiredByName.has(ix.name))
       continue;
     if (isOwnedCoveredByValidIndex(ix, args.indexes, desiredNames)) {
@@ -296,8 +296,8 @@ function assertActionsWithinInvariants(
   actions: readonly PlanAction[],
   reservedNames: ReadonlySet<string>
 ): void {
-  for (let i = 0; i < actions.length; i++) {
-    const a = present(actions[i], 'actions[i]');
+  for (const item of actions) {
+    const a = present(item, 'actions[i]');
     assertIsOwnedName(a.name);
     assert.ok(
       !a.name.startsWith('ix_') && !a.name.startsWith('ux_'),
@@ -323,10 +323,10 @@ export function diffOwnedIndexes(args: {
   assert.ok(Number.isFinite(now), 'now must be finite');
 
   const desiredByName = new Map<string, Candidate>();
-  for (let i = 0; i < desired.length; i++) {
+  for (const item of desired) {
     desiredByName.set(
-      present(desired[i], 'desired[i]').name,
-      present(desired[i], 'desired[i]')
+      present(item, 'desired[i]').name,
+      present(item, 'desired[i]')
     );
   }
 

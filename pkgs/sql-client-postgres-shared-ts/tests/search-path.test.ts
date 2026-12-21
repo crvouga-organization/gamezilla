@@ -284,7 +284,10 @@ test('callback checkout forwards an explicit client failure without replacing it
   const failure = new Error('client must not be reused');
   const notified = Promise.withResolvers<undefined>();
   pool.connect((error, lease, done) => {
-    if (!lease) return notified.reject(error);
+    if (!lease) {
+      notified.reject(error);
+      return;
+    }
     done(failure);
     lease.release();
     notified.resolve(undefined);

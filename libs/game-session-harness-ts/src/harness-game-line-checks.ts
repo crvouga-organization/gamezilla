@@ -34,10 +34,10 @@ function assertCannotWinLine(
   const actions: string[] = [];
   for (const action of line) {
     const played = rules.play(position, action, history, actions);
-    if (played === null || played.winner !== null)
-      return fail(
-        `the line where the second side cannot win stops at ${action}`
-      );
+    if (played === null || played.winner !== null) {
+      fail(`the line where the second side cannot win stops at ${action}`);
+      return;
+    }
     position = played.position;
     history = played.history;
     actions.push(action);
@@ -67,10 +67,10 @@ function assertVictoryLine(
   for (const [index, action] of line.entries()) {
     const played = rules.play(position, action, history, actions);
     const last = index === line.length - 1;
-    if (played === null || (played.winner !== null) !== last)
-      return fail(
-        `the known victory of ${winners.join(' and ')} stops at ${action}`
-      );
+    if (played === null || (played.winner !== null) !== last) {
+      fail(`the known victory of ${winners.join(' and ')} stops at ${action}`);
+      return;
+    }
     if (played.winner !== null) {
       if (mover !== sides[3])
         fail(
@@ -101,10 +101,12 @@ function assertDrawingLine(
   for (const [index, action] of line.entries()) {
     const played = rules.play(position, action, history, actions);
     const last = index === line.length - 1;
-    if (played === null || played.winner !== (last ? 'draw' : null))
-      return fail(
+    if (played === null || played.winner !== (last ? 'draw' : null)) {
+      fail(
         `the line its rules draw ${last ? 'does not draw' : 'stops'} at ${action}`
       );
+      return;
+    }
     position = played.position;
     history = played.history;
     actions.push(action);

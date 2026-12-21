@@ -309,7 +309,7 @@ export function join(
     { length: values.length, max: MAX_BOUND_VALUES }
   );
 
-  return new Sql<void>(
+  return new Sql(
     listGlueStrings(values.length, separator, prefix, suffix),
     values
   );
@@ -344,16 +344,13 @@ export function bulk(
       `Sql: bulk([${index}][]) column count mismatch`,
       { index, actual: item.length, expected: columnCount }
     );
-    return new Sql<void>(
+    return new Sql(
       listGlueStrings(item.length, separator, BULK_ROW_OPEN, BULK_ROW_CLOSE),
       item
     );
   });
 
-  return new Sql<void>(
-    listGlueStrings(rows.length, separator, prefix, suffix),
-    rows
-  );
+  return new Sql(listGlueStrings(rows.length, separator, prefix, suffix), rows);
 }
 
 function atRawRow(
@@ -391,7 +388,7 @@ function assertInterpolatedIdent(name: string, label: string): void {
 export function ident(name: string): SqlFragment {
   assert.string(name, 'Sql: ident() expects a string', { name });
   assertInterpolatedIdent(name, 'ident()');
-  return new Sql<void>([name], []);
+  return new Sql([name], []);
 }
 
 export function idents(names: readonly string[]): SqlFragment {
@@ -404,7 +401,7 @@ export function idents(names: readonly string[]): SqlFragment {
     assert.string(name, 'Sql: idents() expects strings', { name });
     assertInterpolatedIdent(name, 'idents()');
   }
-  return new Sql<void>([names.join(', ')], []);
+  return new Sql([names.join(', ')], []);
 }
 
 export function unsafe<T = void>(value: string): Sql<T> {

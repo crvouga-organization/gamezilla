@@ -52,7 +52,7 @@ const topicMap = defineTopicMap({
 
 // regression: mqtt-ended-space-rooms-never-granted
 test('a membership consults the held rows of other subscription tables', async () => {
-  const mySpaceUsers: QueryDef<unknown> = {
+  const mySpaceUsers: QueryDef = {
     storage: 'entities',
     authority: 'server',
     name: 'mySpaceUsers',

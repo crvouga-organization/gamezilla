@@ -23,10 +23,13 @@ test('only frozen browser tests build into their own stack directory', () => {
 test('the local client starts despite the retained database and API failing', async () => {
   const spawnObserved = new Error('web startup reached');
   let apiOrigin: string | null = null;
-  const start = createWebStarter(async (args) => {
-    apiOrigin = args.apiOrigin;
-    throw spawnObserved;
-  });
+  const start = createWebStarter(
+    (args) =>
+      new Promise<never>(() => {
+        apiOrigin = args.apiOrigin;
+        throw spawnObserved;
+      })
+  );
   const outcome = await start({
     plan: DEVELOPMENT_PLAN,
     repoRoot: '/workspace',

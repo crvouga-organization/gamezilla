@@ -418,7 +418,7 @@ async function attachRequestDatabase(
             clientConfigLatch
           );
         }
-        const response = await next();
+        await next();
         deferClientConfigIfNeeded({
           defer: deferConfig,
           sqlClient,
@@ -426,7 +426,7 @@ async function attachRequestDatabase(
           clientConfigLatch,
           followOns,
         });
-        return response;
+        return;
       } finally {
         await releaseRequestSqlClient(waitUntil, sqlClient, followOns);
       }

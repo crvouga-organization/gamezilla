@@ -13,10 +13,13 @@ function owner(pool: ReturnType<typeof session>['pool']) {
   const closed: string[] = [];
   const client = {
     query: pool.query,
-    connect: async () => Promise.resolve(),
-    end: async () => {
-      closed.push('closed');
-    },
+    connect: () => Promise.resolve(),
+    end: () =>
+      new Promise<void>((resolve) => {
+        closed.push('closed');
+
+        resolve();
+      }),
   };
   return {
     closed,
@@ -126,7 +129,10 @@ test('a callback checkout with early release discards its failed rollback before
   const notified = Promise.withResolvers<unknown>();
   const events: unknown[] = [];
   pool.connect((error, lease, done) => {
-    if (!lease) return notified.reject(error);
+    if (!lease) {
+      notified.reject(error);
+      return;
+    }
     const callback = (failure: unknown, result: unknown) => {
       events.push([result, f.calls.at(-1), [...f.releases]]);
       done();

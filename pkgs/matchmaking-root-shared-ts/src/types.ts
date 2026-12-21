@@ -57,12 +57,12 @@ type DistanceFormulaNumericTerm = {
 };
 
 type DistanceFormulaCategoricalTerm = {
-  readonly tag: AttributeTag<unknown>;
+  readonly tag: AttributeTag;
   readonly penalty: number;
 };
 
 type DistanceFormulaPartitionTerm = {
-  readonly tag: AttributeTag<unknown>;
+  readonly tag: AttributeTag;
 };
 
 export type DistanceFormula = {

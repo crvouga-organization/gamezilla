@@ -39,11 +39,14 @@ test('owned search cancellation reaches the server before its browser is dispose
     ]),
     session: {
       scheduler: { virtual: true, starvedAdvances: () => 0 },
-      advanceTime: async () => {
-        pending = 0;
-        events.push('acknowledged');
-      },
-      waitForIdle: async () => Promise.resolve(),
+      advanceTime: () =>
+        new Promise<void>((resolve) => {
+          pending = 0;
+          events.push('acknowledged');
+
+          resolve();
+        }),
+      waitForIdle: () => Promise.resolve(),
     },
   });
   await Promise.resolve(

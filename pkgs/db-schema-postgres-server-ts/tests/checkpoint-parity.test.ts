@@ -54,8 +54,12 @@ function nativeSqlite(): Replica {
         throw error;
       }
     },
-    async disconnect() {
-      db.close();
+    disconnect() {
+      return new Promise<void>((resolve) => {
+        db.close();
+
+        resolve();
+      });
     },
   });
   return {

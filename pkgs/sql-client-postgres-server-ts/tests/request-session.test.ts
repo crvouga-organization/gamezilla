@@ -16,7 +16,7 @@ function request(pinned = false) {
       const result = store.run(text.startsWith('BEGIN') ? 'BEGIN' : text);
       return { rowCount: result.changes };
     },
-    connect: async () => Promise.resolve(),
+    connect: () => Promise.resolve(),
     end: async () => store.close(),
   };
   const scope = createPostgresDbScope('billing');
@@ -87,7 +87,10 @@ test('callback discard prevents subsequent queries through either interface', as
   const discarded = Promise.withResolvers<undefined>();
   const failure = new Error('broken session');
   f.pool.connect((error, client, done) => {
-    if (!client) return discarded.reject(error);
+    if (!client) {
+      discarded.reject(error);
+      return;
+    }
     done(failure);
     discarded.resolve(undefined);
   });
@@ -107,10 +110,13 @@ test('closing a request waits for accepted writes, rejects new work and closes t
       events.push('settled');
       return { rowCount: 1 };
     },
-    connect: async () => Promise.resolve(),
-    end: async () => {
-      events.push('end');
-    },
+    connect: () => Promise.resolve(),
+    end: () =>
+      new Promise<void>((resolve) => {
+        events.push('end');
+
+        resolve();
+      }),
   };
   const scope = createPostgresDbScope('public');
   const pool = adaptPgClientAsPool(owner, scope, 'postgresql://test.local/app');

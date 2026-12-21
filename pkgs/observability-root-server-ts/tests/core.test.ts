@@ -35,7 +35,7 @@ afterEach(() => {
   propagation.disable();
 });
 
-const childSpanBody = async () => Promise.resolve();
+const childSpanBody = () => Promise.resolve();
 
 describe('OTel core', () => {
   test('span status descriptions cannot bypass exception redaction', async () => {

@@ -50,9 +50,12 @@ async function world() {
     createId: () => `id-${String(++ids)}`,
     clock: { now: () => now },
     log: createNoopLogger(),
-    notifyUser: async (accountId: string) => {
-      notified.push(accountId);
-    },
+    notifyUser: (accountId: string) =>
+      new Promise<void>((resolve) => {
+        notified.push(accountId);
+
+        resolve();
+      }),
   };
   const eventDeps = { db, now: () => now, createId: deps.createId };
   return {

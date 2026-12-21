@@ -12,17 +12,310 @@ export type VoidResolverEdit = SpanEdit & {
   readonly rule: 'no-invalid-void-type';
 };
 
+export type ExtraHelperEdit = SpanEdit & {
+  readonly rule:
+    | 'no-unnecessary-type-arguments'
+    | 'no-confusing-void-expression'
+    | 'prefer-for-of';
+};
+
+const PRIMITIVE_DEFAULT_KINDS: ReadonlySet<ts.SyntaxKind> = new Set([
+  ts.SyntaxKind.UnknownKeyword,
+  ts.SyntaxKind.NeverKeyword,
+  ts.SyntaxKind.StringKeyword,
+  ts.SyntaxKind.NumberKeyword,
+  ts.SyntaxKind.BooleanKeyword,
+  ts.SyntaxKind.VoidKeyword,
+  ts.SyntaxKind.UndefinedKeyword,
+  ts.SyntaxKind.NullKeyword,
+]);
+
+function unwrapAlias(
+  sym: ts.Symbol | undefined,
+  checker: ts.TypeChecker
+): ts.Symbol | undefined {
+  if (sym === undefined) return undefined;
+  return (sym.flags & ts.SymbolFlags.Alias) !== 0
+    ? checker.getAliasedSymbol(sym)
+    : sym;
+}
+
+function isGlobalPromiseSymbol(
+  expr: ts.Expression,
+  checker: ts.TypeChecker
+): boolean {
+  const sym = unwrapAlias(checker.getSymbolAtLocation(expr), checker);
+  const decls = sym?.declarations ?? [];
+  return (
+    decls.length > 0 && decls.every((d) => d.getSourceFile().isDeclarationFile)
+  );
+}
+
+function countKeptTypeArgs(
+  args: ts.NodeArray<ts.TypeNode>,
+  params: readonly ts.TypeParameterDeclaration[]
+): number {
+  let keepCount = args.length;
+  for (let i = args.length - 1; i >= 0; i -= 1) {
+    const arg = args[i];
+    const def = params[i]?.default;
+    if (
+      arg === undefined ||
+      def === undefined ||
+      !PRIMITIVE_DEFAULT_KINDS.has(def.kind) ||
+      arg.kind !== def.kind
+    ) {
+      break;
+    }
+    keepCount = i;
+  }
+  return keepCount;
+}
+
+function declTypeParams(
+  sym: ts.Symbol | undefined
+): readonly ts.TypeParameterDeclaration[] | undefined {
+  const decl = sym?.declarations?.[0];
+  if (decl === undefined) return undefined;
+  return ts.isTypeAliasDeclaration(decl) ||
+    ts.isInterfaceDeclaration(decl) ||
+    ts.isClassDeclaration(decl) ||
+    ts.isClassExpression(decl)
+    ? decl.typeParameters
+    : undefined;
+}
+
+function classTypeParams(
+  node: ts.NewExpression,
+  checker: ts.TypeChecker
+): readonly ts.TypeParameterDeclaration[] | undefined {
+  const decl = unwrapAlias(
+    checker.getSymbolAtLocation(node.expression),
+    checker
+  )?.declarations?.[0];
+  const isClass =
+    decl !== undefined &&
+    (ts.isClassDeclaration(decl) || ts.isClassExpression(decl));
+  return isClass && decl.typeParameters?.length
+    ? decl.typeParameters
+    : undefined;
+}
+
+function typeParamsForExprCall(
+  node: ts.CallExpression | ts.NewExpression,
+  checker: ts.TypeChecker
+): {
+  readonly params: readonly ts.TypeParameterDeclaration[];
+  readonly sigDecl: ts.SignatureDeclaration | undefined;
+} | null {
+  const sigDecl = checker.getResolvedSignature(node)?.getDeclaration();
+  const sigParams =
+    sigDecl !== undefined && 'typeParameters' in sigDecl
+      ? sigDecl.typeParameters
+      : undefined;
+  if (sigParams !== undefined && sigParams.length > 0) {
+    return { params: sigParams, sigDecl };
+  }
+  const canFallback =
+    ts.isNewExpression(node) &&
+    (sigDecl === undefined || ts.isConstructorDeclaration(sigDecl));
+  const params = canFallback ? classTypeParams(node, checker) : undefined;
+  return params === undefined ? null : { params, sigDecl };
+}
+
+function droppedParamsReferenced(
+  dropped: ReadonlySet<string>,
+  sigDecl: ts.SignatureDeclaration | undefined
+): boolean {
+  if (sigDecl === undefined) return true;
+  let found = false;
+  for (const param of sigDecl.parameters) {
+    if (param.type === undefined) continue;
+    walkAst(param.type, {
+      enter: (n) => {
+        if (ts.isIdentifier(n) && dropped.has(n.text)) found = true;
+      },
+      exit: () => undefined,
+    });
+    if (found) return true;
+  }
+  return false;
+}
+
+function stripTrailingTypeArgsEdit(
+  baseEnd: number,
+  nodeEnd: number,
+  args: ts.NodeArray<ts.TypeNode>,
+  keepCount: number
+): ExtraHelperEdit {
+  const start =
+    keepCount === 0 ? baseEnd : (args[keepCount - 1]?.getEnd() ?? nodeEnd);
+  return {
+    start,
+    end: nodeEnd,
+    replacement: keepCount === 0 ? '' : '>',
+    rule: 'no-unnecessary-type-arguments',
+  };
+}
+
+function closingAngleEnd(
+  args: ts.NodeArray<ts.TypeNode>,
+  sf: ts.SourceFile
+): number | undefined {
+  const last = args.at(-1);
+  if (last === undefined) return undefined;
+  const close = sf.text.indexOf('>', last.getEnd());
+  return close === -1 ? undefined : close + 1;
+}
+
+function typeRefTypeArgsEdit(
+  node: ts.TypeReferenceNode,
+  args: ts.NodeArray<ts.TypeNode>,
+  checker: ts.TypeChecker
+): ExtraHelperEdit | undefined {
+  const params = declTypeParams(
+    unwrapAlias(checker.getSymbolAtLocation(node.typeName), checker)
+  );
+  const keepCount =
+    params === undefined ? args.length : countKeptTypeArgs(args, params);
+  if (keepCount === args.length) return undefined;
+  return stripTrailingTypeArgsEdit(
+    node.typeName.getEnd(),
+    node.getEnd(),
+    args,
+    keepCount
+  );
+}
+
+function exprTypeArgsEdit(
+  node: ts.CallExpression | ts.NewExpression,
+  args: ts.NodeArray<ts.TypeNode>,
+  sf: ts.SourceFile,
+  checker: ts.TypeChecker
+): ExtraHelperEdit | undefined {
+  const info = typeParamsForExprCall(node, checker);
+  if (info === null) return undefined;
+  const keepCount = countKeptTypeArgs(args, info.params);
+  if (keepCount === args.length) return undefined;
+  if ((node.arguments?.length ?? 0) > 0) {
+    const dropped = new Set(
+      info.params.slice(keepCount).map((p) => p.name.text)
+    );
+    if (droppedParamsReferenced(dropped, info.sigDecl)) return undefined;
+  }
+  const closeEnd = closingAngleEnd(args, sf);
+  return closeEnd === undefined
+    ? undefined
+    : stripTrailingTypeArgsEdit(
+        node.expression.getEnd(),
+        closeEnd,
+        args,
+        keepCount
+      );
+}
+
+export function unnecessaryTypeArgsAnyEdit(
+  node: ts.TypeReferenceNode | ts.CallExpression | ts.NewExpression,
+  sf: ts.SourceFile,
+  checker: ts.TypeChecker
+): ExtraHelperEdit | undefined {
+  const args = node.typeArguments;
+  if (args === undefined || args.length === 0) return undefined;
+  return ts.isTypeReferenceNode(node)
+    ? typeRefTypeArgsEdit(node, args, checker)
+    : exprTypeArgsEdit(node, args, sf, checker);
+}
+
+const TEST_RUNNER_NAMES: ReadonlySet<string> = new Set([
+  'test',
+  'it',
+  'beforeEach',
+  'afterEach',
+  'beforeAll',
+  'afterAll',
+]);
+
+export function isTestCallbackArg(node: ts.Node): boolean {
+  const p = node.parent;
+  if (!ts.isCallExpression(p)) return false;
+  const c = p.expression;
+  if (ts.isIdentifier(c)) return TEST_RUNNER_NAMES.has(c.text);
+  return (
+    ts.isPropertyAccessExpression(c) &&
+    ts.isIdentifier(c.expression) &&
+    TEST_RUNNER_NAMES.has(c.expression.text)
+  );
+}
+
+export function collectOwnNodes(
+  root: ts.Node,
+  onNode: (node: ts.Node) => boolean
+): boolean {
+  const stack: ts.Node[] = [root];
+  for (let steps = 0; steps < 50_000 && stack.length > 0; steps += 1) {
+    const node = stack.pop();
+    if (node === undefined) break;
+    if (node !== root && ts.isFunctionLike(node)) continue;
+    if (onNode(node)) return true;
+    ts.forEachChild(node, (child) => {
+      stack.push(child);
+    });
+  }
+  return false;
+}
+
+function singleCallArg(body: ts.CallExpression): ts.Expression | undefined {
+  const arg0 = body.arguments[0];
+  return body.arguments.length === 1 &&
+    arg0 !== undefined &&
+    !ts.isSpreadElement(arg0)
+    ? arg0
+    : undefined;
+}
+
+function globalPromiseMethod(
+  body: ts.CallExpression,
+  checker: ts.TypeChecker
+): string | undefined {
+  if (!ts.isPropertyAccessExpression(body.expression)) return undefined;
+  const target = body.expression.expression;
+  const ok =
+    ts.isIdentifier(target) &&
+    target.text === 'Promise' &&
+    isGlobalPromiseSymbol(target, checker);
+  return ok ? body.expression.name.text : undefined;
+}
+
+export function isPurePromiseSettledCall(
+  body: ts.Expression,
+  checker: ts.TypeChecker,
+  isPureExpr: (expr: ts.Expression) => boolean,
+  isPureError: (expr: ts.Expression, checker: ts.TypeChecker) => boolean
+): boolean {
+  if (!ts.isCallExpression(body)) return false;
+  const method = globalPromiseMethod(body, checker);
+  const arg0 = singleCallArg(body);
+  if (method === 'resolve') {
+    return (
+      body.arguments.length === 0 || (arg0 !== undefined && isPureExpr(arg0))
+    );
+  }
+  return (
+    method === 'reject' && arg0 !== undefined && isPureError(arg0, checker)
+  );
+}
+
 function isPromiseWithResolversVoid(node: ts.Node): node is ts.CallExpression {
   if (!ts.isCallExpression(node) || node.arguments.length !== 0) return false;
-  const arg = node.typeArguments?.[0];
-  if (node.typeArguments?.length !== 1 || arg === undefined) return false;
-  if (arg.kind !== ts.SyntaxKind.VoidKeyword) return false;
-  const expr = node.expression;
+  const arg =
+    node.typeArguments?.length === 1 ? node.typeArguments[0] : undefined;
+  const e = node.expression;
   return (
-    ts.isPropertyAccessExpression(expr) &&
-    ts.isIdentifier(expr.expression) &&
-    expr.expression.text === 'Promise' &&
-    expr.name.text === 'withResolvers'
+    arg?.kind === ts.SyntaxKind.VoidKeyword &&
+    ts.isPropertyAccessExpression(e) &&
+    ts.isIdentifier(e.expression) &&
+    e.expression.text === 'Promise' &&
+    e.name.text === 'withResolvers'
   );
 }
 

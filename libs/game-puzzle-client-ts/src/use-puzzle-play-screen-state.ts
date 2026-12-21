@@ -144,7 +144,10 @@ export function usePuzzlePlayScreenState(): PuzzlePlayScreenModel {
   });
 
   const start = (): void => {
-    if (placement.isWaiting(feed())) return placement.pickUp();
+    if (placement.isWaiting(feed())) {
+      placement.pickUp();
+      return;
+    }
     if (roomPuzzleId() !== null) clearRoomPuzzle();
     placement.onRequestNext();
   };

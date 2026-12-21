@@ -10,7 +10,7 @@ async function answerOf<T>(
   timers: Timers,
   work: Promise<T>
 ): Promise<{ readonly value: T } | null> {
-  let timer: ReturnType<Timers['setTimeout']> | undefined;
+  let timer: ReturnType<Timers['setTimeout']>;
   const silent = new Promise<null>((resolve) => {
     timer = timers.setTimeout(() => resolve(null), POPUP_CALL_MS);
   });

@@ -75,7 +75,10 @@ function createPreviewSender(room: Room, scope: Scope, timers: Timers) {
 
   const show: ShowPath = (read) => {
     if (closed) return;
-    if (read === null) return clear();
+    if (read === null) {
+      clear();
+      return;
+    }
     staged = read;
     scheduled ??= timers.setTimeout(publish, UPDATE_INTERVAL_MS);
   };

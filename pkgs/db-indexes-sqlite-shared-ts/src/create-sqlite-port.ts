@@ -183,8 +183,8 @@ function readOwnedMeta(db: Database): Promise<OwnedMeta[]> {
       )
       .all();
     const out: OwnedMeta[] = [];
-    for (let i = 0; i < rows.length; i++) {
-      const r = present(rows[i], 'rows[i]');
+    for (const item of rows) {
+      const r = present(item, 'rows[i]');
       if (!isOwnedName(r.name)) continue;
       const fields = parseMetaFields(r.payload);
       out.push({
@@ -227,8 +227,8 @@ function evaluateCandidates(
 ): Promise<Eval[]> {
   return new Promise<Eval[]>((resolve) => {
     const out: Eval[] = [];
-    for (let i = 0; i < cands.length; i++) {
-      const cand = present(cands[i], 'cands[i]');
+    for (const item of cands) {
+      const cand = present(item, 'cands[i]');
       const explain = db
         .query(
           `EXPLAIN QUERY PLAN SELECT * FROM "${cand.definition.table}" WHERE "${cand.definition.columns[0]?.name ?? 'id'}" = ?`

@@ -70,8 +70,10 @@ function publicDocumentsDev(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
         const path = request.url?.split('?')[0];
-        if (!path || !/^\/(privacy|terms|delete-account)$/.test(path))
-          return next();
+        if (!path || !/^\/(privacy|terms|delete-account)$/.test(path)) {
+          next();
+          return;
+        }
         try {
           const mod = await server.ssrLoadModule(
             '@libs/app-root-client-ts/public-documents'

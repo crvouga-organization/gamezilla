@@ -4,16 +4,154 @@ import {
   collectRequireAwaitEdits,
   type RequireAwaitPredicates,
 } from './refactor-require-await';
+import {
+  collectSymbolRefs,
+  dropOverlappingSpanEdits,
+  type ExtraHelperEdit,
+  isNullishGuard,
+  isWriteTarget,
+} from './refactor-with-resolvers';
 
-const ERROR_CTOR_NAMES: ReadonlySet<string> = new Set([
-  'Error',
-  'TypeError',
-  'RangeError',
-  'SyntaxError',
-  'ReferenceError',
-  'URIError',
-  'EvalError',
-]);
+export function enclosingFunctionLike(
+  node: ts.Node
+): ts.FunctionLikeDeclaration | undefined {
+  let cur: ts.Node | undefined = node.parent;
+  for (let d = 0; d < 256 && cur !== undefined; d += 1) {
+    if (
+      ts.isFunctionDeclaration(cur) ||
+      ts.isMethodDeclaration(cur) ||
+      ts.isFunctionExpression(cur) ||
+      ts.isArrowFunction(cur) ||
+      ts.isGetAccessorDeclaration(cur) ||
+      ts.isSetAccessorDeclaration(cur) ||
+      ts.isConstructorDeclaration(cur)
+    )
+      return cur;
+    cur = cur.parent;
+  }
+  return undefined;
+}
+
+const FRESH_LOOP_VARS = ['item', 'entry', 'element', 'value'] as const;
+
+function hasNestedFn(node: ts.Node, root: ts.Node): boolean {
+  let cur: ts.Node | undefined = node.parent;
+  for (let d = 0; d < 256 && cur !== undefined && cur !== root; d += 1) {
+    if (ts.isFunctionLike(cur)) return true;
+    cur = cur.parent;
+  }
+  return false;
+}
+
+function isWriteToTarget(
+  n: ts.Node,
+  target: { readonly arrText: string; readonly rootSym: ts.Symbol | undefined },
+  sf: ts.SourceFile,
+  checker: ts.TypeChecker
+): boolean {
+  if (!isWriteTarget(n)) return false;
+  if (n.getText(sf) === target.arrText) return true;
+  return (
+    target.rootSym !== undefined &&
+    ts.isIdentifier(n) &&
+    checker.getSymbolAtLocation(n) === target.rootSym
+  );
+}
+
+function inspectLoopBody(
+  stmt: ts.ForStatement,
+  header: { readonly arrText: string; readonly arrNode: ts.Expression },
+  sf: ts.SourceFile,
+  checker: ts.TypeChecker
+): string | undefined {
+  if (!ts.isBlock(stmt.statement)) return undefined;
+  const rootSym = ts.isIdentifier(header.arrNode)
+    ? checker.getSymbolAtLocation(header.arrNode)
+    : undefined;
+  const target = { arrText: header.arrText, rootSym };
+  const used = new Set<string>([header.arrText.split('.')[0] ?? '']);
+  for (const p of enclosingFunctionLike(stmt)?.parameters ?? []) {
+    if (ts.isIdentifier(p.name)) used.add(p.name.text);
+  }
+  let mutated = false;
+  walkAst(stmt.statement, {
+    enter: (n) => {
+      if (ts.isIdentifier(n)) used.add(n.text);
+      if (isWriteToTarget(n, target, sf, checker)) mutated = true;
+    },
+    exit: () => undefined,
+  });
+  return mutated ? undefined : FRESH_LOOP_VARS.find((v) => !used.has(v));
+}
+
+function collectInlineAccesses(
+  body: ts.Block,
+  header: { readonly indexId: ts.Identifier; readonly arrText: string },
+  sf: ts.SourceFile,
+  checker: ts.TypeChecker
+): ts.ElementAccessExpression[] | undefined {
+  const sym = checker.getSymbolAtLocation(header.indexId);
+  const refs =
+    sym === undefined
+      ? []
+      : collectSymbolRefs(body, sym, header.indexId, checker);
+  if (refs.length === 0) return undefined;
+  const accesses: ts.ElementAccessExpression[] = [];
+  for (const ref of refs) {
+    const a = ref.parent;
+    const valid =
+      ts.isElementAccessExpression(a) &&
+      a.argumentExpression === ref &&
+      a.expression.getText(sf) === header.arrText &&
+      !isWriteTarget(a) &&
+      !isNullishGuard(a) &&
+      !hasNestedFn(a, body);
+    if (!valid) return undefined;
+    accesses.push(a);
+  }
+  return accesses;
+}
+
+export function inlineForOfEdits(
+  stmt: ts.ForStatement,
+  header: {
+    readonly indexId: ts.Identifier;
+    readonly arrText: string;
+    readonly arrNode: ts.Expression;
+  },
+  sf: ts.SourceFile,
+  checker: ts.TypeChecker
+): ExtraHelperEdit[] {
+  if (!ts.isBlock(stmt.statement)) return [];
+  const accesses = collectInlineAccesses(stmt.statement, header, sf, checker);
+  const name =
+    accesses === undefined
+      ? undefined
+      : inspectLoopBody(stmt, header, sf, checker);
+  if (accesses === undefined || name === undefined) return [];
+  return [
+    {
+      start: stmt.getStart(sf),
+      end: stmt.statement.getStart(sf) + 1,
+      replacement: `for (const ${name} of ${header.arrText}) {`,
+      rule: 'prefer-for-of',
+    },
+    ...accesses.map(
+      (a): ExtraHelperEdit => ({
+        start: a.getStart(sf),
+        end: a.getEnd(),
+        replacement: name,
+        rule: 'prefer-for-of',
+      })
+    ),
+  ];
+}
+
+const ERROR_CTOR_NAMES: ReadonlySet<string> = new Set(
+  'Error TypeError RangeError SyntaxError ReferenceError URIError EvalError'.split(
+    ' '
+  )
+);
 
 const PURE_LEAF_KINDS: ReadonlySet<ts.SyntaxKind> = new Set([
   ts.SyntaxKind.StringLiteral,
@@ -32,16 +170,15 @@ function pushPureCompoundChildren(
   node: ts.Expression,
   stack: ts.Expression[]
 ): boolean {
-  if (ts.isPrefixUnaryExpression(node)) {
-    stack.push(node.operand);
-    return true;
-  }
   if (
+    ts.isPrefixUnaryExpression(node) ||
     ts.isParenthesizedExpression(node) ||
     ts.isAsExpression(node) ||
     ts.isSatisfiesExpression(node)
   ) {
-    stack.push(node.expression);
+    stack.push(
+      ts.isPrefixUnaryExpression(node) ? node.operand : node.expression
+    );
     return true;
   }
   if (ts.isBinaryExpression(node)) {
@@ -350,18 +487,6 @@ function emptyArrowEdit(
   };
 }
 
-function dropOverlappingEdits(edits: readonly StrictTsEdit[]): StrictTsEdit[] {
-  const ordered = [...edits].sort((a, b) => a.start - b.start || b.end - a.end);
-  const kept: StrictTsEdit[] = [];
-  let lastEnd = -1;
-  for (const edit of ordered) {
-    if (edit.start < lastEnd) continue;
-    kept.push(edit);
-    lastEnd = edit.end;
-  }
-  return kept.sort((a, b) => b.start - a.start);
-}
-
 export function refactorStrictTsSourceFile(
   sf: ts.SourceFile,
   checker: ts.TypeChecker
@@ -399,7 +524,7 @@ export function refactorStrictTsSourceFile(
     },
     exit: () => undefined,
   });
-  const kept = dropOverlappingEdits(edits);
+  const kept = dropOverlappingSpanEdits(edits);
   if (kept.length === 0) return { changed: false, text: sf.text, counts: {} };
   const counts: Partial<Record<StrictTsKind, number>> = {};
   for (const edit of kept) counts[edit.rule] = (counts[edit.rule] ?? 0) + 1;

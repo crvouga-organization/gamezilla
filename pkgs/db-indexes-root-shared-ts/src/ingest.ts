@@ -67,8 +67,8 @@ function sortQueries(queries: readonly WorkloadQuery[]): WorkloadQuery[] {
   assertWithinLimit(queries.length, LIMITS.maxStatements, 'manifest.queries');
   const sorted = [...queries].sort((a, b) => compareNames(a.name, b.name));
   let totalStmts = 0;
-  for (let i = 0; i < sorted.length; i++) {
-    const q = present(sorted[i], 'sorted[i]');
+  for (const item of sorted) {
+    const q = present(item, 'sorted[i]');
     assert.ok(q.name.length > 0, 'query name required');
     assertWithinLimit(
       q.statements.length,
@@ -95,8 +95,8 @@ export function ingestManifest(manifest: WorkloadManifest): IngestResult {
   const skipped: SkippedItem[] = [];
   let write = 0;
 
-  for (let qi = 0; qi < queries.length; qi++) {
-    const q = present(queries[qi], 'queries[qi]');
+  for (const item of queries) {
+    const q = present(item, 'queries[qi]');
     if (q.statements.length === 0) {
       skipped.push({
         reason: 'zero_statements',

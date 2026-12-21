@@ -34,14 +34,17 @@ test('a trusted nested-target click remains acknowledged after its handler remov
       }),
     close: () => undefined,
     evaluate: async (script: string) => window.eval(script),
-    click: async () => {
-      const event = new window.MouseEvent('click', {
-        bubbles: true,
-        composed: true,
-      });
-      Object.defineProperty(event, 'isTrusted', { value: true });
-      label.dispatchEvent(event);
-    },
+    click: () =>
+      new Promise<void>((resolve) => {
+        const event = new window.MouseEvent('click', {
+          bubbles: true,
+          composed: true,
+        });
+        Object.defineProperty(event, 'isTrusted', { value: true });
+        label.dispatchEvent(event);
+
+        resolve();
+      }),
   };
   try {
     await nativeClick(
@@ -83,13 +86,10 @@ test('a press still queued in a busy page is awaited, not sent a second time', a
   const view: BunWebView = {
     navigate: () => Promise.resolve(undefined),
     press: () => Promise.resolve(undefined),
-    screenshot: () =>
-      new Promise((resolve) => {
-        resolve(new Uint8Array());
-      }),
+    screenshot: () => Promise.resolve(new Uint8Array()),
     close: () => undefined,
     evaluate: async (script: string) => window.eval(script),
-    click: async () => {
+    click: () => {
       sends++;
       window.setTimeout(() => {
         const under = window.document.body.firstElementChild;
@@ -102,6 +102,7 @@ test('a press still queued in a busy page is awaited, not sent a second time', a
         ])
           under.dispatchEvent(trusted(type));
       }, 150);
+      return Promise.resolve();
     },
   };
   try {

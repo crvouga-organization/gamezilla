@@ -83,10 +83,7 @@ const inspectExecutor = implementMutation(inspectSyntheticUser, {
   },
 });
 
-export function syntheticPopulationExecutors(): readonly MutationExecutor<
-  unknown,
-  unknown
->[] {
+export function syntheticPopulationExecutors(): readonly MutationExecutor[] {
   return [
     configureExecutor,
     commandExecutor,

@@ -70,9 +70,12 @@ test('browserFinished arriving just before appUrlOpen waits for grace window so 
 
   const handlers = createAuthNavigationHandlers(policy, state, {
     presentRoute: () => undefined,
-    closeBrowser: async () => {
-      closedBrowser = true;
-    },
+    closeBrowser: () =>
+      new Promise<void>((resolve) => {
+        closedBrowser = true;
+
+        resolve();
+      }),
     scheduleTimeout: (fn) => {
       scheduled = fn;
       return () => {

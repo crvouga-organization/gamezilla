@@ -8,7 +8,7 @@ export type ChannelGap = {
   readonly reason: string;
 };
 
-function entryChannelEmpty(query: QueryDef<unknown>): boolean {
+function entryChannelEmpty(query: QueryDef): boolean {
   if (query.entryChannel === false) return true;
   if (query.entryChannel === undefined) return false;
   return query.entryChannel({}, { actorId: 'actor_x' }).length === 0;
@@ -16,7 +16,7 @@ function entryChannelEmpty(query: QueryDef<unknown>): boolean {
 
 export async function findChannelExhaustivenessGaps(
   topicMap: TopicMap,
-  queries: readonly QueryDef<unknown>[],
+  queries: readonly QueryDef[],
   opts?: {
     readonly reconcileOnlyTables?: ReadonlySet<string>;
   }
@@ -50,7 +50,7 @@ export async function findChannelExhaustivenessGaps(
 
 export async function assertChannelExhaustiveness(
   topicMap: TopicMap,
-  queries: readonly QueryDef<unknown>[],
+  queries: readonly QueryDef[],
   opts?: {
     readonly reconcileOnlyTables?: ReadonlySet<string>;
   }

@@ -15,7 +15,7 @@ import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
 
 const TICK_MS = 30_000;
 
-function queryOn(name: string, topics: readonly string[]): QueryDef<unknown> {
+function queryOn(name: string, topics: readonly string[]): QueryDef {
   return {
     storage: 'entities',
     authority: 'server',

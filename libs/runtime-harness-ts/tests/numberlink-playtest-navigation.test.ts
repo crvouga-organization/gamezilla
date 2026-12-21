@@ -41,15 +41,21 @@ function openingPlaytest(appears: boolean) {
         screen = 'player';
       }
     },
-    key: async (key: string) => {
-      keys.push(`${screen}:${path.at(-1)}:${key}`);
-    },
+    key: (key: string) =>
+      new Promise<void>((resolve) => {
+        keys.push(`${screen}:${path.at(-1)}:${key}`);
+
+        resolve();
+      }),
     expect: {
       visible: unused,
       hidden: unused,
-      text: async () => {
-        saved.push(screen);
-      },
+      text: () =>
+        new Promise<void>((resolve) => {
+          saved.push(screen);
+
+          resolve();
+        }),
     },
   });
   const cell = (path: string[]): DriverNode => ({

@@ -34,9 +34,13 @@ function SettingsContent(): JSX.Element {
       ready={population.shown() !== undefined}
       loading={population.loading()}
       failed={population.failed()}
-      onRetry={async () => {
-        void population.reread();
-      }}
+      onRetry={() =>
+        new Promise<void>((resolve) => {
+          void population.reread();
+
+          resolve();
+        })
+      }
       fields={draft.fields()}
       canSave={candidate() !== null}
       onChangeField={draft.change}

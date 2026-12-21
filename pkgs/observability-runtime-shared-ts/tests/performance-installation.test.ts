@@ -27,8 +27,8 @@ const metricExporter = {
     _data: unknown,
     callback: (result: { readonly code: number }) => void
   ) => callback({ code: 0 }),
-  forceFlush: async () => Promise.resolve(),
-  shutdown: async () => Promise.resolve(),
+  forceFlush: () => Promise.resolve(),
+  shutdown: () => Promise.resolve(),
 };
 
 test('only a device runtime with metrics records what people experience', async () => {

@@ -15,9 +15,12 @@ function starter(overrides: {
     events,
     value: {
       load: overrides.load,
-      refreshAssets: async () => {
-        events.push('refresh');
-      },
+      refreshAssets: () =>
+        new Promise<void>((resolve) => {
+          events.push('refresh');
+
+          resolve();
+        }),
       recoveryAttempted: () => overrides.recoveryAttempted ?? false,
       markRecoveryAttempted: () => events.push('mark'),
       clearRecoveryAttempted: () => events.push('clear'),

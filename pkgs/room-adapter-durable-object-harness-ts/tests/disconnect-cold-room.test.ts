@@ -235,9 +235,12 @@ describe('room Durable Object: cold authority service requests', () => {
     const host = hibernatedSocket('alice', ['authority']);
     const { room, drainWaitUntil } = coldRoomObject(
       [host],
-      async (_env, topic, online) => {
-        events.push({ topic, online });
-      }
+      (_env, topic, online) =>
+        new Promise<void>((resolve) => {
+          events.push({ topic, online });
+
+          resolve();
+        })
     );
     const response = await room.fetch(disconnectRequest('alice'));
     expect(response.status).toBe(204);

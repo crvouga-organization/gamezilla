@@ -49,7 +49,7 @@ async function withDeadline<T>(
   work: Promise<T>,
   label: string
 ): Promise<T> {
-  let timer: ReturnType<Timers['setTimeout']> | undefined;
+  let timer: ReturnType<Timers['setTimeout']>;
   const deadline = new Promise<never>((_, reject) => {
     timer = timers.setTimeout(
       () =>

@@ -94,10 +94,10 @@ export class HarnessDb implements DbPort {
     );
     this.indexes = indexes.map((i) => ({ ...i.info }));
     this.scans = new Map();
-    for (let i = 0; i < indexes.length; i++) {
+    for (const item of indexes) {
       this.scans.set(
-        present(indexes[i], 'indexes[i]').info.name,
-        present(indexes[i], 'indexes[i]').scans
+        present(item, 'indexes[i]').info.name,
+        present(item, 'indexes[i]').scans
       );
     }
     this.metas = new Map();
@@ -220,8 +220,8 @@ export class HarnessDb implements DbPort {
       'eval candidates'
     );
     const out: Eval[] = [];
-    for (let i = 0; i < cands.length; i++) {
-      const c = present(cands[i], 'cands[i]');
+    for (const item of cands) {
+      const c = present(item, 'cands[i]');
       const table = this.tables.find((t) => t.name === c.definition.table);
       const rows = table?.estimatedRows ?? 0;
       const improvement =

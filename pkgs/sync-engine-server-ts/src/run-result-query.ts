@@ -96,7 +96,7 @@ function utf8Bytes(text: string): number {
 
 async function authorized(
   deps: ResultQueryDeps,
-  runner: ResultQueryRunner<unknown, unknown>,
+  runner: ResultQueryRunner,
   params: unknown
 ): Promise<boolean> {
   if (runner.authorize === undefined)
@@ -116,7 +116,7 @@ async function authorized(
 
 function snapshotCtx(
   deps: ResultQueryDeps,
-  def: ResultQueryRunner<unknown, unknown>['contract'],
+  def: ResultQueryRunner['contract'],
   sources: Set<string>,
   query: SnapshotDb['query']
 ): QueryCtx {
@@ -234,7 +234,7 @@ async function readComposed(
 }
 
 async function boundedValue(
-  runner: ResultQueryRunner<unknown, unknown>,
+  runner: ResultQueryRunner,
   value: unknown
 ): Promise<unknown> {
   const def = runner.contract;
@@ -266,7 +266,7 @@ function sourceAsOfIso(
 
 function periodKeyFor(
   deps: ResultQueryDeps,
-  def: ResultQueryRunner<unknown, unknown>['contract'],
+  def: ResultQueryRunner['contract'],
   input: ResultQueryInput
 ): string | null {
   const period = def.period?.(deps.auth.now().getTime()) ?? null;
@@ -285,7 +285,7 @@ function periodKeyFor(
 
 async function readOutput(
   deps: ResultQueryDeps,
-  runner: ResultQueryRunner<unknown, unknown>,
+  runner: ResultQueryRunner,
   params: unknown
 ) {
   return runner.compose === undefined
@@ -300,7 +300,7 @@ type ReadOutput = {
 };
 
 async function wireSnapshot(
-  runner: ResultQueryRunner<unknown, unknown>,
+  runner: ResultQueryRunner,
   read: ReadOutput,
   periodKey: string | null
 ): Promise<ResultSnapshotWire> {
@@ -344,7 +344,7 @@ function ensureRequestScope(deps: ResultQueryDeps): ResultQueryDeps {
 
 export async function runResultQuery(
   deps: ResultQueryDeps,
-  runner: ResultQueryRunner<unknown, unknown>,
+  runner: ResultQueryRunner,
   input: ResultQueryInput
 ): Promise<QueryResponse> {
   const scopedDeps = ensureRequestScope(deps);

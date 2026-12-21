@@ -36,7 +36,7 @@ function conflicting(failures: number) {
   };
 }
 
-const noWait = { wait: async () => Promise.resolve(), random: () => 0 };
+const noWait = { wait: () => Promise.resolve(), random: () => 0 };
 
 describe('withConflictRetry', () => {
   // regression: mutation-hot-topic-seq-conflict-500
@@ -106,10 +106,11 @@ function clientOver(onStatement: () => void = () => {}): SqlClient {
   const client: SqlClient = {
     connect: () => Promise.resolve(),
     disconnect: () => Promise.resolve(),
-    query: async () => {
-      onStatement();
-      throw serialization();
-    },
+    query: () =>
+      new Promise<never>(() => {
+        onStatement();
+        throw serialization();
+      }),
     run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
     prepare: () => {
       throw new Error('unused');

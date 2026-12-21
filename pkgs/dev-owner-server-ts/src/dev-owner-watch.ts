@@ -21,7 +21,10 @@ function watchUntilUnattended(
       recordOwned(root, rows);
       return !isAttended(rows);
     };
-    if (poll()) return resolve();
+    if (poll()) {
+      resolve();
+      return;
+    }
     const timer = setInterval(() => {
       if (!poll()) return;
       clearInterval(timer);

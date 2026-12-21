@@ -17,8 +17,8 @@ export function renderPlanMarkdown(
   lines.push('');
   if (plan.desired.length > 0) {
     lines.push('## Desired');
-    for (let i = 0; i < plan.desired.length; i++) {
-      const d = present(plan.desired[i], 'plan.desired[i]');
+    for (const item of plan.desired) {
+      const d = present(item, 'plan.desired[i]');
       const cols = d.definition.columns.map((c) => c.name).join(', ');
       const incl =
         d.definition.include.length > 0
@@ -35,8 +35,8 @@ export function renderPlanMarkdown(
   }
   if (plan.actions.length > 0) {
     lines.push('## Actions');
-    for (let i = 0; i < plan.actions.length; i++) {
-      const a = present(plan.actions[i], 'plan.actions[i]');
+    for (const item of plan.actions) {
+      const a = present(item, 'plan.actions[i]');
       lines.push(`- **${a.kind}** \`${a.name}\` (${a.table})`);
     }
     lines.push('');

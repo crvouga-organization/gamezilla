@@ -44,18 +44,25 @@ test('tab imports settle in separate turns and a failed tab does not block the r
   const events: string[] = [];
   await stageTabImports(
     [
-      async () => {
-        events.push('notifications');
-        throw new Error('offline');
-      },
-      async () => {
-        events.push('search');
-      },
+      () =>
+        new Promise<never>(() => {
+          events.push('notifications');
+          throw new Error('offline');
+        }),
+      () =>
+        new Promise<void>((resolve) => {
+          events.push('search');
+
+          resolve();
+        }),
     ],
     () => false,
-    async () => {
-      events.push('yield');
-    }
+    () =>
+      new Promise<void>((resolve) => {
+        events.push('yield');
+
+        resolve();
+      })
   );
   expect(events).toEqual(['yield', 'notifications', 'yield', 'search']);
 });
@@ -65,14 +72,20 @@ test('disposing the app while yielding cancels the next tab import', async () =>
   let loaded = false;
   await stageTabImports(
     [
-      async () => {
-        loaded = true;
-      },
+      () =>
+        new Promise<void>((resolve) => {
+          loaded = true;
+
+          resolve();
+        }),
     ],
     () => disposed,
-    async () => {
-      disposed = true;
-    }
+    () =>
+      new Promise<void>((resolve) => {
+        disposed = true;
+
+        resolve();
+      })
   );
   expect(loaded).toBe(false);
 });

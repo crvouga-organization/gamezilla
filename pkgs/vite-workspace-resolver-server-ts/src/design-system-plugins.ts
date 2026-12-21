@@ -22,7 +22,10 @@ function recoveryDocument(path: string, fileName: string): Plugin {
     name: 'standalone-recovery',
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
-        if (request.url?.split('?')[0] !== '/' + fileName) return next();
+        if (request.url?.split('?')[0] !== '/' + fileName) {
+          next();
+          return;
+        }
         response.setHeader('Content-Type', 'text/html; charset=utf-8');
         response.end(readFileSync(path));
       });

@@ -63,15 +63,15 @@ function renderSql(ast: StatementAst): string {
   if (ast.orBranches && ast.equality.length >= 2) {
     whereParts.push(`(${ast.equality[0]} = ? OR ${ast.equality[1]} = ?)`);
   } else {
-    for (let i = 0; i < ast.equality.length; i++) {
-      whereParts.push(`${ast.equality[i]} = ?`);
+    for (const item of ast.equality) {
+      whereParts.push(`${item} = ?`);
     }
   }
-  for (let i = 0; i < ast.range.length; i++) {
-    whereParts.push(`${ast.range[i]} > ?`);
+  for (const item of ast.range) {
+    whereParts.push(`${item} > ?`);
   }
-  for (let i = 0; i < ast.inCols.length; i++) {
-    whereParts.push(`${ast.inCols[i]} IN (?, ?)`);
+  for (const item of ast.inCols) {
+    whereParts.push(`${item} IN (?, ?)`);
   }
   if (ast.softDelete) {
     whereParts.push('deleted_at IS NULL');

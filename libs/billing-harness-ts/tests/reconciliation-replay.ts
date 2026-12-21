@@ -215,7 +215,7 @@ async function openWorld(world: ProviderWorld, time: { now: number }) {
       createId: () => 'unused',
       clock,
       log: createNoopLogger(),
-      notifyUser: async () => Promise.resolve(),
+      notifyUser: () => Promise.resolve(),
     },
   };
 }

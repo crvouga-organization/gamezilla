@@ -13,9 +13,12 @@ export function openConnection() {
       queries += 1;
       return { rows: [{ value: 1 }], rowCount: 1 };
     },
-    end: async () => {
-      ended = true;
-    },
+    end: () =>
+      new Promise<void>((resolve) => {
+        ended = true;
+
+        resolve();
+      }),
   };
   return {
     session: createPgClientSession(connection),

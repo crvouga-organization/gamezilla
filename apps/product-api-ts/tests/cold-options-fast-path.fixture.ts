@@ -9,12 +9,15 @@ const counts = {
 await mock.module('@apps/product-api-ts/product-server', () => {
   counts.productServerLoaded += 1;
   return {
-    warmProductApp: async () => {
-      counts.warmProductAppCalls += 1;
-    },
+    warmProductApp: () =>
+      new Promise<void>((resolve) => {
+        counts.warmProductAppCalls += 1;
+
+        resolve();
+      }),
     default: {
       fetch: async () => new Response('unexpected product server'),
-      scheduled: async () => Promise.resolve(),
+      scheduled: () => Promise.resolve(),
     },
   };
 });

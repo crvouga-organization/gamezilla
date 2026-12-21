@@ -59,8 +59,8 @@ export async function readOwnedMeta(client: SqlClient): Promise<OwnedMeta[]> {
     `)
   );
   const out: OwnedMeta[] = [];
-  for (let i = 0; i < rows.length; i++) {
-    const r = present(rows[i], 'rows[i]');
+  for (const item of rows) {
+    const r = present(item, 'rows[i]');
     if (!isOwnedName(r.indexname)) continue;
     const parsed = parseCommentMeta(r.description);
     if (parsed?.name === r.indexname) {

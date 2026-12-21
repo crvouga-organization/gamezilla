@@ -105,7 +105,10 @@ async function stageStream(
   try {
     for (let read = 0; read < MAX_STREAM_READS; read++) {
       const next = await reader.read();
-      if (next.done) return await flushTail(staging, fill);
+      if (next.done) {
+        await flushTail(staging, fill);
+        return;
+      }
       await absorb(staging, fill, next.value);
     }
     throw new BlobRefusedError('blob_too_large');

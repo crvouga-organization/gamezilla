@@ -81,14 +81,17 @@ test('course settings lets a learner reset completed progress with confirmation 
     watching: false,
     completed: (id) => completed().has(id),
     reviewStatus: () => review(),
-    onReset: async () => {
-      if (failOnce) {
-        failOnce = false;
-        throw new Error('network down');
-      }
-      setCompleted(new Set<string>());
-      setReview(undefined);
-    },
+    onReset: () =>
+      new Promise<void>((resolve) => {
+        if (failOnce) {
+          failOnce = false;
+          throw new Error('network down');
+        }
+        setCompleted(new Set<string>());
+        setReview(undefined);
+
+        resolve();
+      }),
   });
 
   try {

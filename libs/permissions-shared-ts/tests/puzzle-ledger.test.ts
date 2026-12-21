@@ -223,9 +223,10 @@ test('replay, scope, authorize, route, query, and composite server operations ex
 
 test('allOperations requires unanimous allow or refusal and rethrows unexpected errors', async () => {
   const okOp = () => Promise.resolve();
-  const denyOp = async () => {
-    throw new OperationRefused('no');
-  };
+  const denyOp = () =>
+    new Promise<never>(() => {
+      throw new OperationRefused('no');
+    });
   const boomOp = () => Promise.reject(new Error('boom'));
   const byMode: Readonly<Record<string, ServerOperation>> = {
     'all-ok': allOperations([okOp, okOp]),

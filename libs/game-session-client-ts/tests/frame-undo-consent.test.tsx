@@ -79,27 +79,30 @@ test.each([390, 1440] as const)(
 
 test.each([390, 1440] as const)(
   'at %ipx approving shows progress until play resumes and leaves the board usable',
-  async (width) => {
-    const { chosen, setUndo } = mountVote(vote('answer', 1), width);
-    const line = () => screen.getByTestId('game-session-undo-request');
-    expect(line().textContent).toContain('Undo last move?');
-    expect(line().textContent).toContain('All must agree');
-    expect(line().textContent).toContain('Moving cancels');
-    expect(shown('story-board')).toBe(true);
-    expect(shown('game-session-withdraw-undo')).toBe(false);
-    expect(shown('game-session-decline-undo')).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Approve takeback' }));
-    expect(chosen).toEqual([{ operation: 'approveUndo', ply: 4 }]);
-    setUndo(vote('waiting', 2));
-    flush();
-    expect(line().textContent).toContain('2/3 agreed');
-    expect(shown('game-session-approve-undo')).toBe(false);
-    expect(shown('game-session-decline-undo')).toBe(false);
-    expect(shown('story-board')).toBe(true);
-    fireEvent.click(screen.getByTestId('play-on'));
-    expect(shown('game-session-undo-request')).toBe(false);
-    expect(shown('game-session-status')).toBe(true);
-  }
+  (width) =>
+    new Promise<void>((resolve) => {
+      const { chosen, setUndo } = mountVote(vote('answer', 1), width);
+      const line = () => screen.getByTestId('game-session-undo-request');
+      expect(line().textContent).toContain('Undo last move?');
+      expect(line().textContent).toContain('All must agree');
+      expect(line().textContent).toContain('Moving cancels');
+      expect(shown('story-board')).toBe(true);
+      expect(shown('game-session-withdraw-undo')).toBe(false);
+      expect(shown('game-session-decline-undo')).toBe(true);
+      fireEvent.click(screen.getByRole('button', { name: 'Approve takeback' }));
+      expect(chosen).toEqual([{ operation: 'approveUndo', ply: 4 }]);
+      setUndo(vote('waiting', 2));
+      flush();
+      expect(line().textContent).toContain('2/3 agreed');
+      expect(shown('game-session-approve-undo')).toBe(false);
+      expect(shown('game-session-decline-undo')).toBe(false);
+      expect(shown('story-board')).toBe(true);
+      fireEvent.click(screen.getByTestId('play-on'));
+      expect(shown('game-session-undo-request')).toBe(false);
+      expect(shown('game-session-status')).toBe(true);
+
+      resolve();
+    })
 );
 
 test('declining answers the current request directly from the stage', () => {

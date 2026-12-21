@@ -7,9 +7,12 @@ function group() {
   return {
     exited: exit.promise,
     finish: exit.resolve,
-    stop: async () => {
-      stops += 1;
-    },
+    stop: () =>
+      new Promise<void>((resolve) => {
+        stops += 1;
+
+        resolve();
+      }),
     stops: () => stops,
   };
 }

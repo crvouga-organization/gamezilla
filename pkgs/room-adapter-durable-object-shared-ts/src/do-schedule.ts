@@ -106,7 +106,7 @@ async function loadPendingSchedules(
   moduleName: RoomModuleName
 ): Promise<PendingSchedule[]> {
   const ns = roomDoKeyNs(moduleName);
-  const listed = await storage.list<unknown>({ prefix: ns.schedulePrefix });
+  const listed = await storage.list({ prefix: ns.schedulePrefix });
   const out: PendingSchedule[] = [];
   for (const [key, value] of listed) {
     const id = key.slice(ns.schedulePrefix.length);

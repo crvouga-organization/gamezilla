@@ -160,10 +160,10 @@ function advance(
 function canReach(position: Position, start: Step, target: Cell, route: Route) {
   const pending: Step[] = [start];
   const seen = new Set<string>();
-  for (let index = 0; index < pending.length; index++) {
+  for (const item of pending) {
     if (position.remaining === 0) return null;
     position.remaining--;
-    const step = present(pending[index], 'current step');
+    const step = present(item, 'current step');
     for (const edge of position.routes(step)) {
       if (
         sameCell(edge.cell, target) &&

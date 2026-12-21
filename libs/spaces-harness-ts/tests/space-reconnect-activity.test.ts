@@ -40,7 +40,7 @@ function reconnectRig(previousAt: number, deliveryMs: number) {
         if (returnedAt !== undefined && clock.now() >= returnedAt + deliveryMs)
           activityAt = returnedAt;
       },
-      waitForIdle: async () => Promise.resolve(),
+      waitForIdle: () => Promise.resolve(),
       scheduler: { virtual: true, starvedAdvances: () => 0 },
     },
   });

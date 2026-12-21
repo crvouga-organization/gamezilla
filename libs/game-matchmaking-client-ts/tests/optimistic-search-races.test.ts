@@ -348,9 +348,12 @@ test('an older ended row cannot confirm Stop for a newer clock before its waitin
     await runOptimisticStop(h.reads, {
       ...h.commands,
       refresh: () => Promise.resolve(),
-      send: async (_mutation, args) => {
-        sent.push(args);
-      },
+      send: (_mutation, args) =>
+        new Promise<void>((resolve) => {
+          sent.push(args);
+
+          resolve();
+        }),
     });
     flush();
     expect(sent).toEqual([
@@ -375,10 +378,11 @@ test('a delayed old queue cannot silently abandon the current clock on a failed 
         {
           ...h.commands,
           refresh: () => Promise.resolve(),
-          send: async (mutation) => {
-            calls.push(mutation.name);
-            throw new Error('Disconnected');
-          },
+          send: (mutation) =>
+            new Promise<never>(() => {
+              calls.push(mutation.name);
+              throw new Error('Disconnected');
+            }),
         },
         { requestId: 'switch', timeControl: 'fixture/10+5' }
       )
@@ -426,9 +430,9 @@ test('a failed Find and withdrawal cannot satisfy a new Find on the same clock',
     gates: [firstResponse],
     onSend: () => sent.resolve(undefined),
   });
-  const withdrawPending = mock(async () =>
-    Promise.resolve()
-  ).mockRejectedValueOnce(new Error('Offline'));
+  const withdrawPending = mock(() => Promise.resolve()).mockRejectedValueOnce(
+    new Error('Offline')
+  );
   const commands = { ...h.commands, withdrawPending };
   try {
     const first = h.begin('first', 'fixture/5+0');

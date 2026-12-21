@@ -103,10 +103,15 @@ function spawnTree(
 
 function closed(child: Spawned): Promise<void> {
   return new Promise((resolve) => {
-    if (child.pid === undefined) return resolve();
+    if (child.pid === undefined) {
+      resolve();
+      return;
+    }
     if (child.exitCode !== null || child.signalCode !== null) {
-      if (child.stdout?.closed !== false && child.stderr?.closed !== false)
-        return resolve();
+      if (child.stdout?.closed !== false && child.stderr?.closed !== false) {
+        resolve();
+        return;
+      }
     }
     child.once('close', () => resolve());
     child.once('error', () => resolve());

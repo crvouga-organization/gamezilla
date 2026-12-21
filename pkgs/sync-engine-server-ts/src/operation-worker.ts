@@ -133,7 +133,7 @@ function backoffFor(deps: OperationWorkerDeps, attempts: number): number {
 async function revalidate(
   deps: OperationWorkerDeps,
   row: OperationRow,
-  executor: MutationExecutor<unknown, unknown>,
+  executor: MutationExecutor,
   args: unknown
 ): Promise<OperationFinish | null> {
   if (deps.now() >= Date.parse(row.expires_at))
@@ -164,7 +164,7 @@ async function revalidate(
 async function settledOutput(
   deps: OperationWorkerDeps,
   row: OperationRow,
-  executor: MutationExecutor<unknown, unknown>,
+  executor: MutationExecutor,
   output: unknown
 ): Promise<OperationFinish> {
   const contract = executor.contract;

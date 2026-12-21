@@ -33,9 +33,12 @@ test.each(['already visible', 'arrives at Leave'])(
           }
         },
         expect: {
-          hidden: async () => {
-            expect(id === 'game-result-close' ? result : prompt).toBe(false);
-          },
+          hidden: () =>
+            new Promise<void>((resolve) => {
+              expect(id === 'game-result-close' ? result : prompt).toBe(false);
+
+              resolve();
+            }),
         },
       }),
     };

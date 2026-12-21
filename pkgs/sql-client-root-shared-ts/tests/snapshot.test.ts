@@ -170,9 +170,12 @@ test('a failed savepoint rolls back only its own updates and rejects unsafe save
         await tx.run(sql`UPDATE accounts SET balance=99`);
         await tx.run(sql`UPDATE accounts SET balance=-1`);
       },
-      onRollback: async (error: unknown) => {
-        failures.push(error);
-      },
+      onRollback: (error: unknown) =>
+        new Promise<void>((resolve) => {
+          failures.push(error);
+
+          resolve();
+        }),
     };
     expect(await runWithSqlSavepoint(point)).toBe(false);
     await expect(

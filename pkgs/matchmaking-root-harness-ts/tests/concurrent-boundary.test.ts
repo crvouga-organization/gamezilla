@@ -70,9 +70,12 @@ async function competingFormation(
 ): Promise<void> {
   const handed: string[][] = [];
   await using lobby = await adapters(backend, {
-    onFormed: async (_tx, fact) => {
-      handed.push(fact.participants.map((p) => p.ownerId));
-    },
+    onFormed: (_tx, fact) =>
+      new Promise<void>((resolve) => {
+        handed.push(fact.participants.map((p) => p.ownerId));
+
+        resolve();
+      }),
   });
   for (const person of ['alice', 'bob', 'carol', 'dave'])
     await present(lobby.replicas[0], 'lobby.replicas[0]').join(

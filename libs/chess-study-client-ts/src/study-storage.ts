@@ -90,7 +90,10 @@ function useStudyPersistence(studyCodec: KvStateCodec<Book>) {
   };
   const finish = (exit: () => void, warn: () => void) => {
     const request = pending;
-    if (!request) return exit();
+    if (!request) {
+      exit();
+      return;
+    }
     void request.then((ok) => {
       if (!active() || request !== pending) return;
       if (ok) exit();

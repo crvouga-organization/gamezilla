@@ -89,9 +89,12 @@ function harness() {
     list: async ({ prefix }) => {
       return new Map([...stored].filter(([key]) => key.startsWith(prefix)));
     },
-    delete: async (keys) => {
-      for (const key of keys) stored.delete(key);
-    },
+    delete: (keys) =>
+      new Promise<void>((resolve) => {
+        for (const key of keys) stored.delete(key);
+
+        resolve();
+      }),
     get: async (key) => {
       return stored.get(key);
     },

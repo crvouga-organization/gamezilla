@@ -25,7 +25,7 @@ function pushFixture(subscribed: string[]) {
     onStatus: () => () => undefined,
     close: () => undefined,
   };
-  const rows: QueryDef<unknown> = {
+  const rows: QueryDef = {
     storage: 'entities',
     authority: 'server',
     name: 'rows',
@@ -139,7 +139,7 @@ async function createIncrementalTopicFixture() {
     onStatus: () => () => undefined,
     close: () => undefined,
   };
-  const makeQuery = (name: string, topic: string): QueryDef<unknown> => ({
+  const makeQuery = (name: string, topic: string): QueryDef => ({
     storage: 'entities',
     authority: 'server',
     name,
@@ -193,7 +193,7 @@ test('incremental push topic changes wake only scopes on newly added topics and 
 });
 
 function grantFixture() {
-  const membership: QueryDef<unknown> = {
+  const membership: QueryDef = {
     storage: 'entities',
     authority: 'server',
     name: 'membership',
@@ -201,7 +201,7 @@ function grantFixture() {
     hydrates: ['memberships'],
     entryChannel: () => ['user:actor'],
   };
-  const visible: QueryDef<unknown> = {
+  const visible: QueryDef = {
     storage: 'entities',
     authority: 'server',
     name: 'visible',

@@ -35,7 +35,7 @@ type AskDue = { readonly run: number; readonly asks: number };
 
 type AskChain = {
   run: number;
-  timer: ReturnType<Timers['setTimeout']> | null;
+  timer: ReturnType<Timers['setTimeout']>;
 };
 
 type AskOutcome = 'refused' | 'ask-again';

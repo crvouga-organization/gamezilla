@@ -113,12 +113,15 @@ function coldSpace(stuck: boolean) {
     get: (handle: string) => ({
       isVisible: () => Promise.resolve(visible(handle)),
       expect: {
-        hidden: async (options: { timeoutMs: number }) => {
-          expect(handle).toBe(Handles.bootLoading);
-          deadlines.push(options.timeoutMs);
-          if (stuck) throw new Error('space route did not load');
-          booted = true;
-        },
+        hidden: (options: { timeoutMs: number }) =>
+          new Promise<void>((resolve) => {
+            expect(handle).toBe(Handles.bootLoading);
+            deadlines.push(options.timeoutMs);
+            if (stuck) throw new Error('space route did not load');
+            booted = true;
+
+            resolve();
+          }),
       },
     }),
   };
@@ -126,11 +129,14 @@ function coldSpace(stuck: boolean) {
     actors: new Map([['bob', { ui }]]),
     session: {
       scheduler: { virtual: true, starvedAdvances: () => 0 },
-      advanceTime: async (ms: number) => {
-        if (elapsed > 0 && !booted)
-          throw new Error('advanced past a deferred route');
-        elapsed += ms;
-      },
+      advanceTime: (ms: number) =>
+        new Promise<void>((resolve) => {
+          if (elapsed > 0 && !booted)
+            throw new Error('advanced past a deferred route');
+          elapsed += ms;
+
+          resolve();
+        }),
       waitForIdle: () => Promise.resolve(),
     },
   });

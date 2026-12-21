@@ -29,11 +29,12 @@ function failingAttemptView(
       }
       return window.eval(script);
     },
-    click: async () => {
-      state.clicks++;
-      state.failed = true;
-      throw original;
-    },
+    click: () =>
+      new Promise<never>(() => {
+        state.clicks++;
+        state.failed = true;
+        throw original;
+      }),
   };
 }
 

@@ -61,9 +61,12 @@ function createWorkerHarness(mockFetch: () => Promise<Response>) {
   const stored = new Map<string, Response>();
   const cacheHandle = {
     addAll: () => Promise.resolve(undefined),
-    put: async (key: string, response: Response) => {
-      stored.set(key, response);
-    },
+    put: (key: string, response: Response) =>
+      new Promise<void>((resolve) => {
+        stored.set(key, response);
+
+        resolve();
+      }),
   };
   const sandbox = {
     self: {

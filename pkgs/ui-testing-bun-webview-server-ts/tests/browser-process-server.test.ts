@@ -58,13 +58,19 @@ test('Bob starts the invitation document in the foreground after using another t
   const documents: { url: string; foreground: boolean }[] = [];
   const browser = {
     ...device().value,
-    activateBeforeNavigate: async () => {
-      foreground = true;
-    },
+    activateBeforeNavigate: () =>
+      new Promise<void>((resolve) => {
+        foreground = true;
+
+        resolve();
+      }),
     view: {
-      navigate: async (url: string) => {
-        documents.push({ url, foreground });
-      },
+      navigate: (url: string) =>
+        new Promise<void>((resolve) => {
+          documents.push({ url, foreground });
+
+          resolve();
+        }),
     },
   };
   const handler = createBrowserRequestHandler(

@@ -54,18 +54,21 @@ async function tapReplacedButton(control: string, frames: boolean) {
       }
       return result;
     },
-    click: async (selector: string | number) => {
-      const target =
-        typeof selector === 'string'
-          ? window.document.querySelector(selector)
-          : null;
-      if (target === null)
-        throw new Error(
-          'the marked button was replaced before native dispatch'
-        );
-      trustedClick(window, target);
-      clicks += 1;
-    },
+    click: (selector: string | number) =>
+      new Promise<void>((resolve) => {
+        const target =
+          typeof selector === 'string'
+            ? window.document.querySelector(selector)
+            : null;
+        if (target === null)
+          throw new Error(
+            'the marked button was replaced before native dispatch'
+          );
+        trustedClick(window, target);
+        clicks += 1;
+
+        resolve();
+      }),
   };
   try {
     await new BunWebviewDriver({ view, timers: createHarnessClock().timers })
@@ -151,19 +154,22 @@ test('a late offline notice cannot redirect a draft creation tap', async () => {
       if (script.includes('document.elementFromPoint')) top += 160;
       return result;
     },
-    click: async (selectorOrX: string | number, y?: number) => {
-      const hit =
-        typeof selectorOrX === 'string'
-          ? window.document.querySelector(selectorOrX)
-          : window.document.elementFromPoint(
-              selectorOrX,
-              present(y, 'click y')
-            );
-      if (hit) trustedClick(window, hit);
-      if (hit === target) created += 1;
-      else unintended += 1;
-      clicks += 1;
-    },
+    click: (selectorOrX: string | number, y?: number) =>
+      new Promise<void>((resolve) => {
+        const hit =
+          typeof selectorOrX === 'string'
+            ? window.document.querySelector(selectorOrX)
+            : window.document.elementFromPoint(
+                selectorOrX,
+                present(y, 'click y')
+              );
+        if (hit) trustedClick(window, hit);
+        if (hit === target) created += 1;
+        else unintended += 1;
+        clicks += 1;
+
+        resolve();
+      }),
   };
   try {
     await assertSingleCreatedTap(view, window, () => ({

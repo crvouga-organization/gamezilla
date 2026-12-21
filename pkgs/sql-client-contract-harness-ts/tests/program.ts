@@ -16,7 +16,7 @@ function ddlType(dialect: SqlDialect, type: LogicalColumnType): string {
 export function renderCreateTable(
   dialect: SqlDialect,
   table: LogicalTable
-): Sql<void> {
+): Sql {
   const cols = table.columns.map((c) => {
     const typeSql = ddlType(dialect, c.type);
     if (c.name === 'id') {
@@ -61,7 +61,7 @@ export function boundRowValues(table: LogicalTable, row: RowValues): RowValues {
   return bound;
 }
 
-export function renderInsert(table: LogicalTable, row: RowValues): Sql<void> {
+export function renderInsert(table: LogicalTable, row: RowValues): Sql {
   const cols = table.columns.map((c) => c.name);
   const values = cols.map((name) => bindColumnValue(table, name, row[name]));
   const colFrags = cols.map((c) => ident(c));
@@ -83,7 +83,7 @@ export function renderUpdate(
   table: LogicalTable,
   id: string,
   patch: RowValues
-): Sql<void> {
+): Sql {
   const keys = Object.keys(patch);
   const sets = keys.map((key) => {
     const bind = bindColumnValue(table, key, patch[key]);
@@ -96,7 +96,7 @@ export function renderSoftDelete(
   table: LogicalTable,
   id: string,
   deletedAt: string
-): Sql<void> {
+): Sql {
   return sql`UPDATE ${ident(table.name)} SET ${ident('deleted_at')} = ${deletedAt} WHERE ${ident('id')} = ${id}`;
 }
 

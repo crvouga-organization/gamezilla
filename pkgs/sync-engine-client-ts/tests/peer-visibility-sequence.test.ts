@@ -74,7 +74,7 @@ const movesSchema = registerTables([
   }),
 ]);
 
-const movesQuery: QueryDef<unknown> = {
+const movesQuery: QueryDef = {
   storage: 'entities',
   authority: 'server',
   name: 'activeMoves',

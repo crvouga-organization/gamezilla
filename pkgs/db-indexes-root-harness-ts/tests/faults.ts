@@ -42,8 +42,8 @@ export function toHarnessFaults(
   schedule: readonly FaultScheduleItem[]
 ): HarnessFault[] {
   const out: HarnessFault[] = [];
-  for (let i = 0; i < schedule.length; i++) {
-    const s = present(schedule[i], 'schedule[i]');
+  for (const item of schedule) {
+    const s = present(item, 'schedule[i]');
     if (
       s.kind === 'external_add_non_owned' ||
       s.kind === 'external_add_owned_named' ||

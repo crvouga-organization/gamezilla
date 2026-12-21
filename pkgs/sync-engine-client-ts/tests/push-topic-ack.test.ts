@@ -58,7 +58,7 @@ function socketPubSub() {
   };
 }
 
-function topicQuery(name: string): QueryDef<unknown> {
+function topicQuery(name: string): QueryDef {
   return {
     storage: 'entities',
     authority: 'server',

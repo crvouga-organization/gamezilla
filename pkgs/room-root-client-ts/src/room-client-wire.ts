@@ -78,8 +78,8 @@ function unseenEntries(
   lastSeq: number
 ): LogEntry[] {
   const out: LogEntry[] = [];
-  for (let i = 0; i < entries.length; i++) {
-    const e = present(entries[i], 'entries[i]');
+  for (const item of entries) {
+    const e = present(item, 'entries[i]');
     if (e.seq > lastSeq) out.push(e);
   }
   return out;
@@ -145,8 +145,10 @@ function appendWelcome(
 }
 
 export function applyWelcome(env: AnyWireEnv, msg: Welcome): void {
-  if (msg.fromSeq > 0 && cacheWasInvalidated(msg.entries))
-    return invalidateCache(env);
+  if (msg.fromSeq > 0 && cacheWasInvalidated(msg.entries)) {
+    invalidateCache(env);
+    return;
+  }
   const lastSeq = env.core.lastSeq;
   const suffix = unseenEntries(msg.entries, lastSeq);
   switch (welcomeDisposition(msg, lastSeq, suffix)) {
@@ -156,10 +158,14 @@ export function applyWelcome(env: AnyWireEnv, msg: Welcome): void {
       return;
     case 'redundant':
       return;
-    case 'behind-without-entries':
-      return applyBehindWelcome(env, msg);
-    case 'append':
-      return appendWelcome(env, msg, suffix);
+    case 'behind-without-entries': {
+      applyBehindWelcome(env, msg);
+      return;
+    }
+    case 'append': {
+      appendWelcome(env, msg, suffix);
+      return;
+    }
   }
 }
 
@@ -190,7 +196,10 @@ function appendBatch(
 }
 
 export function applyCommitted(env: AnyWireEnv, msg: Committed): void {
-  if (cacheWasInvalidated(msg.entries)) return invalidateCache(env);
+  if (cacheWasInvalidated(msg.entries)) {
+    invalidateCache(env);
+    return;
+  }
   const core = env.core;
   const { commandId, entries } = msg;
   const suffix =
