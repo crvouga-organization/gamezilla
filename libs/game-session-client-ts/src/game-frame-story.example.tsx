@@ -195,7 +195,6 @@ export function setup(
     viewerNotice: null,
     takeSeat: null,
     seats,
-    privateSetup: null,
     options: null,
     start: {
       reason: null,
@@ -267,6 +266,7 @@ export function frameArgs(): GameSessionScreenViewProps {
     onStartBots: resolved(),
     onChallenge: resolved(),
     onRandomSetup: resolved(),
+    onChooseSetup: resolved(),
     onBack: fn(),
     onSeek: fn(),
     onReturnLive: fn(),

@@ -1,13 +1,18 @@
 import { PRODUCT_NAME } from '@libs/product-identity-shared-ts/product-identity';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
   Collection,
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 
-import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
@@ -61,12 +66,15 @@ function PriceTerms(props: {
 function PriceMark(props: {
   readonly price: PriceSummary;
   readonly held: boolean;
+  readonly hasDisplayOverride: boolean;
 }): JSX.Element {
   return (
     <Show
       when={props.held}
       fallback={
-        <Show when={props.price.savingsPercent}>
+        <Show
+          when={!props.hasDisplayOverride ? props.price.savingsPercent : null}
+        >
           {(percent) => (
             <Status
               meaning="success"
@@ -96,9 +104,12 @@ function PriceRow(props: {
   readonly price: PriceSummary;
   readonly locale: string;
   readonly current: boolean;
+  readonly selected: boolean;
   readonly held: boolean;
+  readonly onSelect?: (() => void) | undefined;
   readonly displayPriceOverride?: string | undefined;
 }): JSX.Element {
+  const hasOverride = (): boolean => props.displayPriceOverride !== undefined;
   const amount = (): string =>
     props.displayPriceOverride ??
     formatMinorUnits(
@@ -108,26 +119,31 @@ function PriceRow(props: {
     );
   return (
     <Entry
-      behavior="read"
+      behavior="choose"
+      whenAvailable={props.onSelect}
       title={<PriceInterval interval={props.price.interval} />}
       description={
         <Phrase purpose="citation" testId={Handles.billingPriceTerms}>
           <PriceTerms
             price={props.price}
             locale={props.locale}
-            hasDisplayOverride={props.displayPriceOverride !== undefined}
+            hasDisplayOverride={hasOverride()}
           />
         </Phrase>
       }
       control={
         <Section purpose="item">
-          <PriceMark price={props.price} held={props.held} />
+          <PriceMark
+            price={props.price}
+            held={props.held}
+            hasDisplayOverride={hasOverride()}
+          />
           <Phrase purpose="price" testId={Handles.billingPriceAmount}>
             {amount()}
           </Phrase>
         </Section>
       }
-      selected={props.current}
+      selected={props.current || props.selected}
       current={props.current}
       dataSet={{ testid: Handles.billingPrice(props.price.key) }}
     />
@@ -137,56 +153,120 @@ function PriceRow(props: {
 function PricingNote(props: {
   readonly trialDays: number;
   readonly member: boolean;
+  readonly exclusiveTax: boolean;
 }): JSX.Element {
   return (
-    <Switch>
-      <Match when={props.member}>
-        <Trans>
-          Switch between monthly and yearly or cancel anytime from Manage
-          subscription.
-        </Trans>
-      </Match>
-      <Match when={props.trialDays > 0}>
-        <Trans>
-          Every plan starts with a {props.trialDays}-day free trial. Switch
-          between monthly and yearly or cancel anytime.
-        </Trans>
-      </Match>
-    </Switch>
+    <>
+      <Switch>
+        <Match when={props.member}>
+          <Trans>
+            Switch between monthly and yearly or cancel anytime from Manage
+            subscription.
+          </Trans>
+        </Match>
+        <Match when={props.trialDays > 0}>
+          <Trans>
+            Every plan starts with a {props.trialDays}-day free trial. Switch
+            between monthly and yearly or cancel anytime.
+          </Trans>
+        </Match>
+      </Switch>
+      <Show when={props.exclusiveTax}>
+        {' '}
+        <Narrative purpose="annotation">
+          <Trans>Plus applicable tax.</Trans>
+        </Narrative>
+      </Show>
+    </>
   );
 }
 
-export function BillingPricing(props: {
+function StorePricesError(props: {
+  readonly onRetry?: (() => void) | undefined;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Section purpose="actions">
+      <Alert severity="error">
+        <Trans>
+          Store prices couldn't be loaded right now. Check your connection and
+          try again.
+        </Trans>
+      </Alert>
+      <Show when={props.onRetry}>
+        {(retry) => (
+          <Action
+            scope="step"
+            purpose="alternative"
+            label={t`Try again`}
+            task="refresh"
+            run={() => retry()()}
+          />
+        )}
+      </Show>
+    </Section>
+  );
+}
+
+type BillingPricingProps = {
   readonly prices: readonly PriceSummary[];
   readonly locale: string;
   readonly currentPriceKey: string | null;
+  readonly selectedPriceKey?: string | undefined;
+  readonly onSelectPrice?: ((priceKey: string) => void) | undefined;
   readonly trialDays: number;
   /** A live membership: its plan is named and the trial is not offered again. */
   readonly member: boolean;
   readonly storePrices?: Readonly<Record<string, string>> | undefined;
-}): JSX.Element {
+  readonly storePricesError?: boolean | undefined;
+  readonly onRetryStorePrices?: (() => void) | undefined;
+};
+
+export function BillingPricing(props: BillingPricingProps): JSX.Element {
+  const exclusiveTax = (): boolean =>
+    !props.storePricesError &&
+    props.storePrices === undefined &&
+    props.prices.some((price) => price.taxBehavior === 'exclusive');
+  const hasNote = (): boolean =>
+    !props.storePricesError &&
+    (props.member || props.trialDays > 0 || exclusiveTax());
   return (
     <Collection
       scope="topic"
       title={<Trans>Plans</Trans>}
       note={
-        props.member || props.trialDays > 0 ? (
-          <PricingNote trialDays={props.trialDays} member={props.member} />
+        hasNote() ? (
+          <PricingNote
+            trialDays={props.trialDays}
+            member={props.member}
+            exclusiveTax={exclusiveTax()}
+          />
         ) : undefined
       }
       dataSet={{ testid: Handles.billingPricing }}
     >
-      <For each={props.prices}>
-        {(price) => (
-          <PriceRow
-            price={price}
-            locale={props.locale}
-            current={price.key === props.currentPriceKey}
-            held={props.member && price.key === props.currentPriceKey}
-            displayPriceOverride={props.storePrices?.[price.key]}
-          />
-        )}
-      </For>
+      <Show
+        when={!props.storePricesError}
+        fallback={<StorePricesError onRetry={props.onRetryStorePrices} />}
+      >
+        <For each={props.prices}>
+          {(price) => (
+            <PriceRow
+              price={price}
+              locale={props.locale}
+              current={price.key === props.currentPriceKey}
+              selected={!props.member && price.key === props.selectedPriceKey}
+              held={props.member && price.key === props.currentPriceKey}
+              onSelect={
+                props.onSelectPrice !== undefined
+                  ? () => props.onSelectPrice?.(price.key)
+                  : undefined
+              }
+              displayPriceOverride={props.storePrices?.[price.key]}
+            />
+          )}
+        </For>
+      </Show>
     </Collection>
   );
 }

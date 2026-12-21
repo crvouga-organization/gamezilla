@@ -198,17 +198,22 @@ Then(
 );
 Then('{actor} is ready for the game session', async (w, actor: string) => {
   const side = await sideOf(w, actor);
-  expect((await sees(w, actor)).screen.current?.ready).toContain(side);
+  const game = (await sees(w, actor)).screen.current;
+  expect(game?.setupReady ?? []).toContain(side);
 });
 Then('{actor} is not ready for the game session', async (w, actor: string) => {
   const side = await sideOf(w, actor);
-  expect((await sees(w, actor)).screen.current?.ready).not.toContain(side);
+  const game = (await sees(w, actor)).screen.current;
+  expect(game?.setupReady ?? []).not.toContain(side);
 });
-Then('{actor} is told her fleet is incomplete', async (w, actor: string) => {
-  expect(await w.s.read(battleshipSetupStatus, actor)).toBe(
-    'Your private setup is incomplete.'
-  );
-});
+Then(
+  '{actor} is told her/his fleet is incomplete',
+  async (w, actor: string) => {
+    expect(await w.s.read(battleshipSetupStatus, actor)).toBe(
+      'Your private setup is incomplete.'
+    );
+  }
+);
 Then(
   '{actor} is told the game needs a connection',
   async (w, actor: string) => {

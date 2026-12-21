@@ -77,6 +77,8 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
   'addresses and provider names, never shown': [
     'confirmCheckoutReturn provider',
     'openBillingPortal returnUrl',
+    'startCheckout currency',
+    'startCheckout promotionCode',
     'startCheckout returnUrl',
   ],
 };

@@ -1,4 +1,58 @@
 import type { OfferPriceSpec } from '@pkgs/billing-root-shared-ts/offer';
+import type Stripe from 'stripe';
+
+export const STRIPE_CATALOG_PRICE_METADATA_KEY = 'catalog_price_id' as const;
+export const STRIPE_PRICE_VERSION_METADATA_KEY = 'price_version' as const;
+
+export function toLivePriceSnapshot(price: Stripe.Price): LivePriceSnapshot {
+  const snakeCo = normalizeSnakeCurrencyOptions(price.currency_options);
+  const currencyOptions: Record<string, { unitAmount?: number | null }> = {};
+  for (const [k, v] of Object.entries(snakeCo)) {
+    currencyOptions[k] = { unitAmount: v };
+  }
+  return {
+    unitAmount: price.unit_amount,
+    currency: price.currency,
+    interval:
+      (price.recurring?.interval_count ?? 1) === 1
+        ? (price.recurring?.interval ?? null)
+        : null,
+    trialPeriodDays: price.recurring?.trial_period_days ?? null,
+    active: price.active,
+    taxBehavior: price.tax_behavior ?? null,
+    product: price.product,
+    currencyOptions,
+  };
+}
+
+export function buildStripePriceCreateParams(args: {
+  readonly productId: string;
+  readonly spec: OfferPriceSpec;
+  readonly transferLookupKey: boolean;
+}): Stripe.PriceCreateParams {
+  const { productId, spec, transferLookupKey } = args;
+  return {
+    product: productId,
+    unit_amount: spec.unitAmount,
+    currency: spec.currency,
+    recurring: {
+      interval: spec.interval,
+      ...(spec.trialPeriodDays === undefined
+        ? {}
+        : { trial_period_days: spec.trialPeriodDays }),
+    },
+    lookup_key: spec.catalogPriceId,
+    transfer_lookup_key: transferLookupKey,
+    currency_options: currencyOptionsToSnake(spec.currencyOptions),
+    metadata: {
+      [STRIPE_CATALOG_PRICE_METADATA_KEY]: spec.catalogPriceId,
+      [STRIPE_PRICE_VERSION_METADATA_KEY]: spec.version ?? '1',
+    },
+    ...(spec.taxBehavior === undefined
+      ? {}
+      : { tax_behavior: spec.taxBehavior }),
+  };
+}
 
 export function normalizeCurrencyOptions(
   raw: Record<string, { unitAmount?: number | null }> | null | undefined
@@ -26,7 +80,7 @@ export function normalizeSnakeCurrencyOptions(
   return out;
 }
 
-export function currencyOptionsToSnake(
+function currencyOptionsToSnake(
   spec: Readonly<Record<string, { readonly unitAmount: number }>>
 ): Record<string, { unit_amount: number }> {
   const out: Record<string, { unit_amount: number }> = {};
@@ -72,6 +126,7 @@ export type LivePriceSnapshot = {
   readonly interval: string | null;
   readonly trialPeriodDays: number | null;
   readonly active: boolean;
+  readonly taxBehavior?: string | null;
   readonly product?: string | { id: string } | null;
   readonly currencyOptions?: Record<
     string,
@@ -87,7 +142,8 @@ function priceScalarsMatchSpec(
     live.unitAmount === spec.unitAmount &&
     live.currency?.toLowerCase() === spec.currency.toLowerCase() &&
     live.interval === spec.interval &&
-    (live.trialPeriodDays ?? null) === (spec.trialPeriodDays ?? null)
+    (live.trialPeriodDays ?? null) === (spec.trialPeriodDays ?? null) &&
+    (spec.taxBehavior === undefined || live.taxBehavior === spec.taxBehavior)
   );
 }
 

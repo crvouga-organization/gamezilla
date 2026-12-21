@@ -138,7 +138,6 @@ function Screen(props: {
       onFind={props.screen.onFind}
       returnTo={props.screen.returnTo}
       onReturn={props.screen.onReturn}
-      gamesLeft={props.screen.gamesLeft}
       search={props.screen.search}
       searchBoard={props.screen.searchBoard}
       searchStats={props.screen.searchStats}

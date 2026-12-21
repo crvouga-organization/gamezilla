@@ -25,7 +25,15 @@ export function withSimulationGameSessions(
   game: GameDefinition,
   rules: TurnGames
 ): GameDefinition {
-  if (!rules.games.some((entry) => entry.simulation !== undefined)) return game;
+  const withPermissions: GameDefinition = {
+    ...game,
+    permissionForCommand: (message, topic) =>
+      simulationCommandPermission(message, topic) ??
+      game.permissionForCommand?.(message, topic) ??
+      null,
+  };
+  if (!rules.games.some((entry) => entry.simulation !== undefined))
+    return withPermissions;
   const router = createMessageRouter<
     RoomState,
     GameCommandContext,
@@ -41,7 +49,7 @@ export function withSimulationGameSessions(
       expireRoomSimulation(state, ctx, message.payload, rules)
     );
   return {
-    ...game,
+    ...withPermissions,
     commandRouters: [
       ...game.commandRouters,
       { namespace: simulationSessionCmdNs, router },
@@ -50,10 +58,6 @@ export function withSimulationGameSessions(
       ...game.recoverEffects(state),
       ...simulationCustomEffects(GameSessionsAttr.from(state).current),
     ],
-    permissionForCommand: (message, topic) =>
-      simulationCommandPermission(message, topic) ??
-      game.permissionForCommand?.(message, topic) ??
-      null,
     createRuntime: (ports) => createRoomSimulationRuntime(ports, rules),
   };
 }

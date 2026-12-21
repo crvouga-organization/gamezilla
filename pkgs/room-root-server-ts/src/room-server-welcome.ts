@@ -1,6 +1,9 @@
+import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@pkgs/room-root-shared-ts/bounds';
 import type { RoomConnection } from '@pkgs/room-root-shared-ts/room-server-types';
 import type { RoomStorage } from '@pkgs/room-root-shared-ts/server-core-storage';
-import type { RoomActor } from '@pkgs/room-root-shared-ts/types';
+import type { LogEntry, RoomActor } from '@pkgs/room-root-shared-ts/types';
+import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
+import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
 import { hasAuthority, readsHistory } from './room-server-connections';
 import { sendConnectionWelcome } from './room-server-fanout';
 
@@ -34,11 +37,98 @@ export async function welcomeConnection(
   });
 }
 
+function sendRosterOnly(
+  dependents: readonly RoomConnection[],
+  ports: WelcomePorts,
+  roster: readonly RoomActor[]
+): void {
+  for (const conn of dependents) {
+    if (ports.connections.get(conn.id) !== conn) continue;
+    conn.send({
+      v: WIRE_VERSION,
+      kind: ROOM_WIRE_KIND.roster,
+      clients: roster,
+    });
+  }
+}
+
+function sendWelcomeRejected(
+  dependents: readonly RoomConnection[],
+  ports: WelcomePorts,
+  err: unknown
+): void {
+  const error = {
+    type: ROOM_ERROR_TYPE.internal,
+    reason: err instanceof Error ? err.message : String(err),
+  };
+  const authority = hasAuthority(ports.connections);
+  for (const conn of dependents) {
+    if (ports.connections.get(conn.id) !== conn) continue;
+    if (!readsHistory(conn, authority)) continue;
+    conn.send({
+      v: WIRE_VERSION,
+      kind: ROOM_WIRE_KIND.rejected,
+      commandId: '__welcome__',
+      error,
+    });
+  }
+}
+
+function fanOutWelcome(args: {
+  readonly dependents: readonly RoomConnection[];
+  readonly ports: WelcomePorts;
+  readonly entries: readonly LogEntry[];
+  readonly lastSeq: number;
+}): void {
+  const { dependents, ports, entries, lastSeq } = args;
+  const roster = ports.getRoster();
+  const authority = hasAuthority(ports.connections);
+  for (const conn of dependents) {
+    if (ports.connections.get(conn.id) !== conn) continue;
+    if (!readsHistory(conn, authority)) {
+      conn.send({
+        v: WIRE_VERSION,
+        kind: ROOM_WIRE_KIND.roster,
+        clients: roster,
+      });
+      continue;
+    }
+    conn.send({
+      v: WIRE_VERSION,
+      kind: ROOM_WIRE_KIND.welcome,
+      fromSeq: 0,
+      lastSeq,
+      entries: ports.view(conn)(entries),
+    });
+    conn.send({
+      v: WIRE_VERSION,
+      kind: ROOM_WIRE_KIND.roster,
+      clients: roster,
+    });
+  }
+}
+
 export async function welcomeDependentConnections(
-  connections: ReadonlyMap<string, RoomConnection>,
-  welcome: (connectionId: string) => Promise<void>
+  ports: WelcomePorts
 ): Promise<void> {
-  for (const conn of connections.values())
-    if (conn.view.mode === 'dependent' || conn.view.mode === 'dependent-read')
-      await welcome(conn.id);
+  const dependents = [...ports.connections.values()].filter(
+    (conn) =>
+      conn.view.mode === 'dependent' || conn.view.mode === 'dependent-read'
+  );
+  if (dependents.length === 0) return;
+  if (!hasAuthority(ports.connections)) {
+    sendRosterOnly(dependents, ports, ports.getRoster());
+    return;
+  }
+  try {
+    const entries = await ports.storage.loadEventsAfter(
+      ports.topic,
+      0,
+      MAX_WELCOME_ENTRIES_PER_FRAME
+    );
+    const lastSeq = await ports.tip();
+    fanOutWelcome({ dependents, ports, entries, lastSeq });
+  } catch (err: unknown) {
+    sendWelcomeRejected(dependents, ports, err);
+  }
 }

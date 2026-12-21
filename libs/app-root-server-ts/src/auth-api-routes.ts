@@ -32,10 +32,15 @@ export function buildAuthApiRoutes(
         }
       });
     },
-    authHintCache === undefined
-      ? undefined
-      : (request, auth) => {
-          authHintCache.remember(request, auth);
-        }
+    {
+      revocationPublisher: env.events ?? null,
+      ...(authHintCache === undefined
+        ? {}
+        : {
+            onAuthResolved: (request, auth) => {
+              authHintCache.remember(request, auth);
+            },
+          }),
+    }
   ).build();
 }

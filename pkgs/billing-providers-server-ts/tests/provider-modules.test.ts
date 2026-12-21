@@ -144,8 +144,62 @@ describe('createConfiguredMembershipProviders', () => {
       env: env({}),
       chooseCheckout: () => null,
       modules: [...MEMBERSHIP_PROVIDER_MODULES, misconfigured],
+      log: silentLog,
     });
     await expect(result).rejects.toBeInstanceOf(MembershipProviderConfigError);
     await expect(result).rejects.toThrow('billing provider broken');
+  });
+});
+
+describe('createConfiguredMembershipProviders error isolation', () => {
+  test('a broken secondary provider logs an error and does not disable Stripe', async () => {
+    const logged: Array<{
+      readonly message: string;
+      readonly meta: Readonly<Record<string, unknown>> | undefined;
+    }> = [];
+    const brokenApple: MembershipProviderModule = {
+      provider: 'apple',
+      secrets: [],
+      create: () =>
+        Promise.reject(new Error('missing APPLE_APP_STORE_PRIVATE_KEY')),
+    };
+    const providers = await createConfiguredMembershipProviders({
+      env: env(CONFIGURED['stripe'] ?? {}),
+      chooseCheckout: (configured) =>
+        configured.includes('stripe') ? 'stripe' : null,
+      modules: [
+        ...MEMBERSHIP_PROVIDER_MODULES.filter((m) => m.provider !== 'apple'),
+        brokenApple,
+      ],
+      log: {
+        error: (message, meta) => {
+          logged.push({ message, meta });
+        },
+      },
+    });
+    expect(providers?.checkout.provider).toBe('stripe');
+    expect([...(providers?.byId.keys() ?? [])]).toEqual(['stripe']);
+    expect(logged).toHaveLength(1);
+    expect(logged[0]?.message).toContain('apple');
+    expect(logged[0]?.message).toContain('APPLE_APP_STORE_PRIVATE_KEY');
+  });
+
+  test('still throws when the chosen checkout provider failed to initialize', async () => {
+    const brokenStripe: MembershipProviderModule = {
+      provider: 'stripe',
+      secrets: [],
+      create: () => Promise.reject(new Error('invalid stripe config')),
+    };
+    const result = createConfiguredMembershipProviders({
+      env: env(CONFIGURED['paddle'] ?? {}),
+      chooseCheckout: () => 'stripe',
+      modules: [
+        brokenStripe,
+        ...MEMBERSHIP_PROVIDER_MODULES.filter((m) => m.provider !== 'stripe'),
+      ],
+      log: silentLog,
+    });
+    await expect(result).rejects.toBeInstanceOf(MembershipProviderConfigError);
+    await expect(result).rejects.toThrow('billing provider stripe');
   });
 });

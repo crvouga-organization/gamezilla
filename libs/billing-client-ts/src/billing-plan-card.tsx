@@ -39,6 +39,9 @@ type PlanCardProps = {
   readonly creditAmount: string | null;
   /** The price subscribing starts at, or `null` when the offer has none. */
   readonly price: OfferedPrice | null;
+  readonly selectedPriceKey?: string | undefined;
+  readonly selectedCurrency?: string | undefined;
+  readonly storePricesError?: boolean | undefined;
 };
 
 const TIER_INTENT: Record<BillingTier, StatusMeaning> = {
@@ -181,6 +184,19 @@ function PlanNotice(props: { readonly view: BillingView }): JSX.Element {
   );
 }
 
+function DisputedNotice(props: { readonly disputed: boolean }): JSX.Element {
+  return (
+    <Show when={props.disputed}>
+      <Alert severity="error" dataSet={{ notice: 'disputed' }}>
+        <Trans>
+          There is an open payment dispute on your membership. Resolve it with
+          your payment provider or contact support.
+        </Trans>
+      </Alert>
+    </Show>
+  );
+}
+
 export function BillingPlanCard(props: PlanCardProps): JSX.Element {
   return (
     <Task>
@@ -209,6 +225,7 @@ export function BillingPlanCard(props: PlanCardProps): JSX.Element {
           <CreditLine cents={props.view.creditCents} amount={amount()} />
         )}
       </Show>
+      <DisputedNotice disputed={props.view.disputed} />
       <Show when={!passes(props.view)}>
         <PlanNotice view={props.view} />
       </Show>
@@ -218,6 +235,9 @@ export function BillingPlanCard(props: PlanCardProps): JSX.Element {
         trialDays={props.trialDays}
         actions={props.actions}
         price={props.price}
+        selectedPriceKey={props.selectedPriceKey}
+        selectedCurrency={props.selectedCurrency}
+        storePricesError={props.storePricesError}
       />
     </Task>
   );

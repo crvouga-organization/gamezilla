@@ -17,10 +17,14 @@ import {
   registerProviderTokenRevocationConsumer,
 } from '@libs/auth-server-ts/provider-token-revocation';
 import { registerAccountDeletionConsumers } from '@libs/auth-shared-ts/account-deletion-consumers';
+import { registerAuthRevocationPublisher } from '@libs/auth-shared-ts/account-privacy';
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
 import type { AuthContext } from '@libs/auth-shared-ts/types';
 import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
-import { permissionPolicyForAdmins } from '@libs/permissions-shared-ts/permission-policy';
+import {
+  parseUsageLimitsConfig,
+  permissionPolicyForAdmins,
+} from '@libs/permissions-shared-ts/permission-policy';
 import { setServerPubSub } from '@libs/pubsub-server-ts/server-pubsub';
 import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
 import type { ComposedSubServers } from '@libs/sub-shared-ts/compose-server';
@@ -167,11 +171,16 @@ function buildDesiredClientConfig(args: {
   readonly auth: AuthProvider;
   readonly billingConfigured: boolean;
   readonly adminAccountIds: readonly string[];
+  readonly usageLimitsJson?: string;
   readonly featureFlags: FeatureFlagOverrides;
   readonly hasPublisher: boolean;
 }): DesiredClientConfig {
   const { auth } = args;
   const pubsubUrl = pubsubUrlForClientConfig(args.hasPublisher);
+  const usageLimits =
+    args.usageLimitsJson !== undefined && args.usageLimitsJson.trim() !== ''
+      ? parseUsageLimitsConfig(args.usageLimitsJson)
+      : undefined;
   return {
     google: auth.signInMethods.includes('google'),
     apple: auth.signInMethods.includes('apple'),
@@ -180,7 +189,10 @@ function buildDesiredClientConfig(args: {
     googleWebClientId: null,
     pubsubUrl,
     kind: 'complete',
-    permissionPolicy: permissionPolicyForAdmins(args.adminAccountIds),
+    permissionPolicy: permissionPolicyForAdmins(
+      args.adminAccountIds,
+      usageLimits
+    ),
     billingGracePeriodMs: DEFAULT_BILLING_GRACE_PERIOD_MS,
     featureFlags: args.featureFlags,
   };
@@ -358,10 +370,13 @@ export type CreateServerArgs = {
 
 function registerAuthConsumers(
   servers: ComposedSubServers,
-  auth: AuthProvider
+  auth: AuthProvider,
+  revocationPublisher?: ServerEnv['events']
 ): void {
   registerAccountDeletionConsumers(servers.outboxConsumers, auth.server);
-  registerChangedAuthUserConsumer(servers.outboxConsumers, auth.server);
+  registerChangedAuthUserConsumer(servers.outboxConsumers, auth.server, {
+    revocationPublisher: revocationPublisher ?? null,
+  });
   registerProviderTokenRevocationConsumer(servers.outboxConsumers, auth);
 }
 
@@ -370,6 +385,7 @@ function installServerHosts(
   args: CreateServerArgs
 ): ServerHosts {
   setServerPubSub(env.events ?? undefined);
+  registerAuthRevocationPublisher(env.events ?? null);
   const hosts = args.hosts ?? createServerHosts();
   hosts.externalEvents.install(
     createExternalEventHost({
@@ -432,6 +448,9 @@ function resolveDesiredClientConfig(
     auth: modules.auth,
     billingConfigured: env.billing !== null,
     adminAccountIds: env.adminAccountIds ?? [],
+    ...(env.usageLimitsJson === undefined
+      ? {}
+      : { usageLimitsJson: env.usageLimitsJson }),
     featureFlags: env.featureFlags ?? {},
     hasPublisher: env.events !== null,
   });
@@ -457,7 +476,7 @@ export async function createServer(env: ServerEnv, args: CreateServerArgs) {
     authHintCache,
   });
 
-  registerAuthConsumers(args.servers, auth);
+  registerAuthConsumers(args.servers, auth, env.events);
   const desiredClientConfig = resolveDesiredClientConfig(env, args, {
     auth,
   });

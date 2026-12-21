@@ -86,14 +86,11 @@ function buildAuthApp(
     })
     .route(
       '/api',
-      new AuthApiRoutes(
-        ports.clock,
-        ports.createId,
-        undefined,
-        (_request, auth) => {
+      new AuthApiRoutes(ports.clock, ports.createId, undefined, {
+        onAuthResolved: (_request, auth) => {
           hints.push(auth);
-        }
-      ).build()
+        },
+      }).build()
     );
 }
 

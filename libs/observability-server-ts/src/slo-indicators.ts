@@ -22,6 +22,7 @@ import {
 } from './synthetic-checks';
 
 export const DATABASE_HYGIENE_CHECK: RecordedCheck = 'runtime.database-hygiene';
+const COST_EFFICIENCY_CHECK: RecordedCheck = 'runtime.cost-efficiency';
 
 import type { ProbeCheck } from './synthetic-monitoring';
 import {
@@ -429,6 +430,11 @@ export const INDICATORS: readonly Indicator[] = [
     sli: 'database-hygiene-passing',
     owner: 'runtime',
     checks: [DATABASE_HYGIENE_CHECK],
+  }),
+  healthChecks({
+    sli: 'cost-efficiency-slos-passing',
+    owner: 'runtime',
+    checks: [COST_EFFICIENCY_CHECK],
   }),
   {
     kind: 'counter-ratio',
