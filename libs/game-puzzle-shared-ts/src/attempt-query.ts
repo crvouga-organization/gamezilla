@@ -45,48 +45,30 @@ function attemptDetailIds(attempts: readonly QueryRow[]): AttemptDetailIds {
   };
 }
 
-function compareNullableDesc<T>(
-  a: T | null,
-  b: T | null,
-  compare: (left: T, right: T) => number
-): number {
-  if (a === null && b === null) return 0;
+function nullableDesc(a: number | string | null, b: number | string | null) {
+  if (a === b) return 0;
   if (a === null) return 1;
   if (b === null) return -1;
-  return compare(b, a);
-}
-
-function nullableNumber(value: unknown): number | null {
-  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
-  if (typeof value === 'bigint') return Number(value);
-  if (typeof value === 'string' && value.length > 0) {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
-}
-
-function nullableTimestampKey(value: unknown): string | null {
-  if (value instanceof Date) return value.toISOString();
-  return typeof value === 'string' && value.length > 0 ? value : null;
+  return a < b ? 1 : -1;
 }
 
 function compareAttemptRecency(a: QueryRow, b: QueryRow): number {
-  const byOrder = compareNullableDesc(
-    nullableNumber(a['activity_order']),
-    nullableNumber(b['activity_order']),
-    (left, right) => left - right
+  const num = (v: unknown) => {
+    const n =
+      typeof v === 'number' ||
+      typeof v === 'bigint' ||
+      (typeof v === 'string' && v)
+        ? Number(v)
+        : Number.NaN;
+    return Number.isFinite(n) ? n : null;
+  };
+  const ts = (v: unknown) =>
+    v instanceof Date ? v.toISOString() : typeof v === 'string' && v ? v : null;
+  return (
+    nullableDesc(num(a['activity_order']), num(b['activity_order'])) ||
+    nullableDesc(ts(a['updated_at']), ts(b['updated_at'])) ||
+    nullableDesc(String(a['id'] ?? ''), String(b['id'] ?? ''))
   );
-  if (byOrder !== 0) return byOrder;
-  const byUpdated = compareNullableDesc(
-    nullableTimestampKey(a['updated_at']),
-    nullableTimestampKey(b['updated_at']),
-    (left, right) => (left < right ? -1 : left > right ? 1 : 0)
-  );
-  if (byUpdated !== 0) return byUpdated;
-  const ia = String(a['id'] ?? '');
-  const ib = String(b['id'] ?? '');
-  return ia < ib ? 1 : ia > ib ? -1 : 0;
 }
 
 function splitAttemptBundleRows(rows: readonly QueryRow[]) {
@@ -355,10 +337,9 @@ export const puzzleContentPositionsOwned = defineQuery({
   async run(ctx, { attemptId, afterId }) {
     return {
       puzzle_content_positions: (
-        await ctx.db.query(sql`
-      SELECT * FROM puzzle_content_positions WHERE owner_id = ${ctx.env.actorId}
-        AND attempt_id = ${attemptId} AND id > ${afterId} ORDER BY id
-    `)
+        await ctx.db.query(
+          sql`SELECT * FROM puzzle_content_positions WHERE owner_id=${ctx.env.actorId} AND attempt_id=${attemptId} AND id>${afterId} ORDER BY id`
+        )
       ).slice(0, CONTENT_PAGE_SIZE),
     };
   },
@@ -393,22 +374,11 @@ export const puzzleContentPackProgress = defineQuery({
     const actor = ctx.env.actorId;
     const bundled = bundledIdPattern(gameId);
     const [boards, completions] = await Promise.all([
-      ctx.db.query(sql`
-        SELECT puzzle_content_attempts.* FROM puzzle_content_attempts
-        INNER JOIN (
-          SELECT id AS attempt_id, ROW_NUMBER() OVER (
-            PARTITION BY pack_revision_id, source_id
-            ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-          ) AS recency
-          FROM puzzle_content_attempts
-          WHERE owner_id = ${actor} AND game_id = ${gameId}
-            AND pack_revision_id LIKE ${bundled} AND mode = 'ordinary'
-        ) AS ranked ON ranked.attempt_id = puzzle_content_attempts.id
-        WHERE CAST(ranked.recency AS BIGINT) = 1 OR ${unfinishedBy(actor)}
-        ORDER BY activity_order DESC NULLS LAST, updated_at DESC NULLS LAST, id DESC
-      `),
       ctx.db.query(
-        sql`SELECT * FROM puzzle_content_completions WHERE owner_id = ${actor} AND puzzle_revision_id LIKE ${bundled} ORDER BY id`
+        sql`SELECT puzzle_content_attempts.* FROM puzzle_content_attempts INNER JOIN (SELECT id AS attempt_id,ROW_NUMBER() OVER (PARTITION BY pack_revision_id,source_id ORDER BY activity_order DESC NULLS LAST,updated_at DESC NULLS LAST,id DESC) AS recency FROM puzzle_content_attempts WHERE owner_id=${actor} AND game_id=${gameId} AND pack_revision_id LIKE ${bundled} AND mode='ordinary') AS ranked ON ranked.attempt_id=puzzle_content_attempts.id WHERE CAST(ranked.recency AS BIGINT)=1 OR ${unfinishedBy(actor)} ${ATTEMPT_ORDER}`
+      ),
+      ctx.db.query(
+        sql`SELECT * FROM puzzle_content_completions WHERE owner_id=${actor} AND puzzle_revision_id LIKE ${bundled} ORDER BY id`
       ),
     ]);
     const credits = new Map(

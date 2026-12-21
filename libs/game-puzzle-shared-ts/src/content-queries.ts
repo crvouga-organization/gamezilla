@@ -7,6 +7,7 @@ import { BUNDLED_OWNER_ID } from './bundled-content';
 import { compareCodeUnit } from './code-unit-compare';
 import {
   CONTENT_DOCUMENT_PROJECTION,
+  revisionColumns,
   splitDocumentContentRows,
 } from './content-document-query';
 import {
@@ -25,24 +26,7 @@ import { contentId } from './content-types';
 
 type Row = Record<string, unknown>;
 
-const REV_PREFIX = '__rev_';
-
-const REVISION_PROJECTION = sql`
-  r.id AS __rev_id,
-  r.created_at AS __rev_created_at,
-  r.updated_at AS __rev_updated_at,
-  r.deleted_at AS __rev_deleted_at,
-  r.owner_id AS __rev_owner_id,
-  r.document_id AS __rev_document_id,
-  r.game_id AS __rev_game_id,
-  r.kind AS __rev_kind,
-  r.edition AS __rev_edition,
-  r.title AS __rev_title,
-  r.description AS __rev_description,
-  r.difficulty AS __rev_difficulty,
-  r.definition AS __rev_definition,
-  r.rules_version AS __rev_rules_version
-`;
+const REV_PREFIX = 'r_';
 
 function splitPublicationAndRevisionRows(
   rows: readonly Row[],
@@ -102,20 +86,9 @@ export const puzzleContentPublished = defineQuery({
   entryChannel: () => [puzzleContentTopic],
   sharedCacheTopic: puzzleContentTopic,
   async run(ctx, params) {
-    const joined = await ctx.db.query(sql`
-      WITH pubs AS (
-        SELECT * FROM puzzle_content_publications
-        WHERE game_id = ${params.gameId} AND published_revision_id IS NOT NULL
-          AND owner_id <> ${BUNDLED_OWNER_ID}
-          AND ${contentPublishedCondition(params)}
-        ORDER BY published_at DESC, id DESC
-        LIMIT 32
-      )
-      SELECT d.*, ${REVISION_PROJECTION}
-      FROM pubs AS d
-      LEFT JOIN puzzle_content_revisions AS r ON r.id = d.published_revision_id
-      ORDER BY d.published_at DESC, d.id DESC
-    `);
+    const joined = await ctx.db.query(
+      sql`WITH pubs AS (SELECT * FROM puzzle_content_publications WHERE game_id=${params.gameId} AND published_revision_id IS NOT NULL AND owner_id<>${BUNDLED_OWNER_ID} AND ${contentPublishedCondition(params)} ORDER BY published_at DESC,id DESC LIMIT 32) SELECT d.*,${revisionColumns} FROM pubs AS d LEFT JOIN puzzle_content_revisions AS r ON r.id=d.published_revision_id ORDER BY d.published_at DESC,d.id DESC`
+    );
     return splitPublicationAndRevisionRows(joined, CONTENT_PAGE_SIZE);
   },
 });
@@ -131,19 +104,9 @@ export const puzzleContentPlatformPacks = defineQuery({
   entryChannel: () => [puzzlePlatformContentTopic],
   sharedCacheTopic: puzzlePlatformContentTopic,
   async run(ctx, params) {
-    const joined = await ctx.db.query(sql`
-      WITH pubs AS (
-        SELECT * FROM puzzle_content_publications
-        WHERE game_id = ${params.gameId} AND kind = 'pack'
-          AND owner_id = ${BUNDLED_OWNER_ID} AND published_revision_id IS NOT NULL
-        ORDER BY published_at ASC NULLS FIRST, id ASC
-        LIMIT 64
-      )
-      SELECT d.*, ${REVISION_PROJECTION}
-      FROM pubs AS d
-      LEFT JOIN puzzle_content_revisions AS r ON r.id = d.published_revision_id
-      ORDER BY d.published_at ASC NULLS FIRST, d.id ASC
-    `);
+    const joined = await ctx.db.query(
+      sql`WITH pubs AS (SELECT * FROM puzzle_content_publications WHERE game_id=${params.gameId} AND kind='pack' AND owner_id=${BUNDLED_OWNER_ID} AND published_revision_id IS NOT NULL ORDER BY published_at ASC NULLS FIRST,id ASC LIMIT 64) SELECT d.*,${revisionColumns} FROM pubs AS d LEFT JOIN puzzle_content_revisions AS r ON r.id=d.published_revision_id ORDER BY d.published_at ASC NULLS FIRST,d.id ASC`
+    );
     return splitPublicationAndRevisionRows(joined, PLATFORM_PACK_LIMIT);
   },
 });
