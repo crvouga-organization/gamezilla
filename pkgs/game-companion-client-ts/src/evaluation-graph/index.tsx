@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { useMoveGradeLabel } from '@pkgs/game-ui-client-ts/move-strip';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type {
@@ -27,10 +28,16 @@ function pointsOf(
   const last = Math.max(1, total);
   return [
     { x: 0, y: 50 },
-    ...verdicts.map((verdict) => ({
-      x: (verdict.ply / last) * 100,
-      y: 100 - verdict.firstSeatShare * 100,
-    })),
+    ...verdicts.map((verdict) => {
+      assert.positive(
+        last,
+        'evaluation graph move denominator must be positive'
+      );
+      return {
+        x: (verdict.ply / last) * 100,
+        y: 100 - verdict.firstSeatShare * 100,
+      };
+    }),
   ];
 }
 

@@ -1,4 +1,5 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import * as z from 'zod';
 import type { LightCyclesMoveOutcome } from './light-cycles-collision';
 import { courseLayout, inStorm, stepDestination } from './light-cycles-course';
@@ -47,6 +48,14 @@ export function pickups(state: State): Pickup[] {
   const pads: Pickup[] = [];
   const layout = courseLayout(state);
   const period = state.powers === 'overdrive' ? 90 : 180;
+  assert.positiveInteger(
+    period,
+    'arcade power pickup period must be a positive integer'
+  );
+  assert.positiveInteger(
+    powers.length,
+    'arcade power catalog must be non-empty'
+  );
   const wave = Math.floor(state.phaseTick / period);
   const starts = lightCyclesStarts(state);
   const sites = [

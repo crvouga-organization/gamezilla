@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import type { ContinuousAutomation } from '@pkgs/turn-game-shared-ts/game-automation';
 import type {
@@ -26,6 +27,10 @@ export class ContinuousInputPlayer {
   suspend(): void {
     this.interval = null;
     this.currentGame = null;
+    assert.ok(
+      this.interval === null && this.currentGame === null,
+      'suspended player must clear interval and current game'
+    );
   }
   async update(
     automation: ContinuousAutomation<Driver> | undefined,
@@ -47,6 +52,11 @@ export class ContinuousInputPlayer {
     gameId: string,
     position: string
   ): Promise<void> {
+    assert.positive(
+      automation.intervalMs,
+      'continuous automation interval must be positive'
+    );
+    assert.nonEmptyString(gameId, 'continuous play requires game id');
     const side = await this.side();
     if (side === null) {
       this.suspend();

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { present } from './present-value';
 export type TlaValue =
   | number
@@ -112,6 +113,10 @@ class Reader {
   }
 
   private take(expected?: string): string {
+    assert.nonNegativeInteger(
+      this.at,
+      'TLA reader cursor must be a non-negative integer'
+    );
     const token = this.tokens[this.at];
     if (token === undefined || (expected !== undefined && token !== expected))
       throw new Error(

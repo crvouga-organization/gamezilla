@@ -1,3 +1,5 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export class MatchmakingSchemaDriftError extends Error {
   readonly __matchmaking_schema_drift_error = true as const;
 
@@ -5,6 +7,14 @@ export class MatchmakingSchemaDriftError extends Error {
     public readonly expected: string,
     public readonly actual: string
   ) {
+    assert.nonEmptyString(
+      expected,
+      'expected schema fingerprint must be non-empty'
+    );
+    assert.nonEmptyString(
+      actual,
+      'actual schema fingerprint must be non-empty'
+    );
     super(
       `Matchmaking: schema drift detected. ` +
         `Configured fingerprint: ${expected}. ` +

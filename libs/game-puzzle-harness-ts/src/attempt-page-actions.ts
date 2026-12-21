@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import { contentClient, currentContentEditor } from './content-actions';
@@ -48,6 +49,10 @@ function watchListEnds(): {
     constructor(
       callback: (entries: readonly { isIntersecting: boolean }[]) => void
     ) {
+      assert.ok(
+        typeof callback === 'function',
+        'IntersectionObserver callback must be a function'
+      );
       this.watcher = {
         reach: () => callback([{ isIntersecting: true }]),
         disconnected: false,

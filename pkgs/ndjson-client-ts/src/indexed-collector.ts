@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   NdjsonErrorFrame,
   NdjsonFrame,
@@ -29,11 +30,19 @@ export class IndexedNdjsonCollector<T> {
         `IndexedNdjsonCollector: expected must be a non-negative integer (got ${String(expected)})`
       );
     }
+    assert.nonNegativeInteger(
+      expected,
+      'expected NDJSON result count must be a non-negative integer'
+    );
     this.results = new Array<T | undefined>(expected).fill(undefined);
     this.onErrorFrame = options?.onErrorFrame;
   }
 
   push(frame: NdjsonFrame<T>): void {
+    assert.nonNegativeInteger(
+      this.expected,
+      'collector expected count must remain non-negative'
+    );
     if (this.sawEnd) {
       throw new Error(
         `ndjson: frame received after end marker (frameKind=${frame.frame})`
@@ -56,6 +65,10 @@ export class IndexedNdjsonCollector<T> {
   }
 
   private recordError(frame: NdjsonErrorFrame): void {
+    assert.nonNegativeInteger(
+      this.expected,
+      'collector expected count must remain non-negative'
+    );
     if (this.onErrorFrame !== undefined) this.onErrorFrame(frame);
     if (this.firstError !== null) return;
     this.firstError = {
@@ -83,6 +96,10 @@ export class IndexedNdjsonCollector<T> {
         `ndjson: stream ended without \`end\` frame (truncated transport, expected=${this.expected})`
       );
     }
+    assert.nonNegativeInteger(
+      this.expected,
+      'collector expected count must be a non-negative integer'
+    );
     const out: T[] = new Array<T>(this.expected);
     for (let i = 0; i < this.expected; i++) {
       const r = this.results[i];

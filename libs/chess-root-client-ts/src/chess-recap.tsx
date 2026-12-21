@@ -17,6 +17,7 @@ function hashed(id: string): number {
 }
 
 function chosen(id: string, lines: Lines): string {
+  if (lines.length === 0) return '';
   return lines[hashed(id) % lines.length] ?? '';
 }
 

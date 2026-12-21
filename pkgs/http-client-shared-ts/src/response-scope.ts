@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { HttpClient } from './types';
 
 type PendingBody = {
@@ -25,6 +26,11 @@ export class HttpResponseScope implements HttpClient {
   #closed = false;
 
   constructor(private readonly inner: HttpClient) {
+    assert.defined(inner, 'HttpResponseScope requires an inner HttpClient');
+    assert.ok(
+      typeof inner.fetch === 'function',
+      'HttpResponseScope inner.fetch must be a function'
+    );
     this.#retrack = (response, label) => this.track(response, label);
   }
 
@@ -119,6 +125,10 @@ export class HttpResponseScope implements HttpClient {
   }
 
   async finish(forwarded?: Response): Promise<void> {
+    assert.nonNegativeInteger(
+      this.#requests,
+      'unfinished HTTP request count must be a non-negative integer'
+    );
     this.#closed = true;
     if (forwarded?.body !== null && forwarded?.body !== undefined)
       this.#bodies.delete(forwarded.body);

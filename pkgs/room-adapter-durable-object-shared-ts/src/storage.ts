@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import {
   parseRoomLiveState,
@@ -112,6 +113,7 @@ export class DurableObjectRoomStorage
     moduleName?: RoomModuleName,
     private readonly coalesce?: RoomStorageCoalesceOptions
   ) {
+    assert.defined(kv, 'DurableObjectRoomStorage kv must be defined');
     this.ns = roomDoKeyNs(moduleName);
   }
 
@@ -120,6 +122,7 @@ export class DurableObjectRoomStorage
   }
 
   async flush(): Promise<void> {
+    assert.defined(this.kv, 'storage flush requires kv');
     if (this.inflightFlush !== null) {
       await this.inflightFlush;
     }
@@ -136,6 +139,7 @@ export class DurableObjectRoomStorage
   }
 
   private async writePendingBatch(): Promise<void> {
+    assert.defined(this.kv, 'writePendingBatch requires kv');
     await this.ensureV3();
     const batch = this.pendingEntries;
     const lastEntry = batch.at(-1);
@@ -152,6 +156,10 @@ export class DurableObjectRoomStorage
   }
 
   private ensureV3(): Promise<void> | void {
+    assert.nonEmptyString(
+      this.ns.meta,
+      'room DO metadata key must be non-empty'
+    );
     if (this.migrated) return;
     if (this.migratePromise === null) {
       this.migratePromise = this.runMigrateIfNeeded();
@@ -160,12 +168,17 @@ export class DurableObjectRoomStorage
   }
 
   private async runMigrateIfNeeded(): Promise<void> {
+    assert.nonEmptyString(
+      this.ns.meta,
+      'room DO metadata key must be non-empty'
+    );
     const meta = await this.kv.get<RoomDoMeta>(this.ns.meta);
     if (meta === undefined) await migrateLegacyBlobToV3(this.kv, this.ns);
     this.migrated = true;
   }
 
   private async hydrateInlineDedup(): Promise<void> {
+    assert.nonEmptyString(this.ns.eventPrefix, 'eventPrefix non-empty');
     if (this.hydratedEventDedup) return;
     const listed = await this.kv.list<StoredEventRow>({
       prefix: this.ns.eventPrefix,
@@ -213,6 +226,7 @@ export class DurableObjectRoomStorage
     afterSeq: number,
     limit?: number
   ): Promise<LogEntry[]> {
+    assert.nonNegativeInteger(afterSeq, 'afterSeq must be non-negative');
     await this.ensureV3();
     if (limit !== undefined && limit <= 0) return [];
     const pendingBefore = [...this.pendingEntries];
@@ -252,6 +266,10 @@ export class DurableObjectRoomStorage
     payload: Message | null,
     revision?: number
   ): Promise<boolean> {
+    assert.nonNegativeInteger(
+      expectedSeq,
+      'replaceLiveState expectedSeq must be a non-negative integer'
+    );
     await this.ensureV3();
     await this.flush();
     const liveState =
@@ -279,6 +297,10 @@ export class DurableObjectRoomStorage
     erasure: RoomIdentityErasure,
     invalidation: { commandId: string; entry: LogEntry }
   ): Promise<void> {
+    assert.nonEmptyString(
+      invalidation.commandId,
+      'eraseIdentity invalidation commandId must be non-empty'
+    );
     await this.ensureV3();
     await this.flush();
     await this.kv.transaction(async (tx) => {
@@ -331,6 +353,7 @@ export class DurableObjectRoomStorage
     commandId: string,
     entry: LogEntry
   ): Promise<void> {
+    assert.nonEmptyString(commandId, 'deferred entry requires commandId');
     this.pendingEntries.push({ ...entry, _cid: commandId });
     this.lastSeq = entry.seq;
     this.dedupCache.set(commandId, {
@@ -384,6 +407,10 @@ export class DurableObjectRoomStorage
     commandId: string,
     newEntries: LogEntry[]
   ): Promise<void> {
+    assert.nonEmptyString(
+      commandId,
+      'commitCommand commandId must be non-empty'
+    );
     await this.ensureV3();
     if (this.inflightFlush !== null) {
       await this.inflightFlush;
@@ -476,6 +503,10 @@ export class DurableObjectRoomStorage
   }
 
   private async readLastSeq(): Promise<number> {
+    assert.nonEmptyString(
+      this.ns.meta,
+      'room DO metadata key must be non-empty'
+    );
     if (this.lastSeq !== null) return this.lastSeq;
     const persisted = await this.readLastSeqFrom(this.kv);
     if (this.pendingEntries.length > 0) {

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { exceedsClientFrameLimit } from '@pkgs/room-root-shared-ts/bounds';
 import type {
   RoomAttachment,
@@ -34,6 +35,13 @@ export class LoopbackRoomTransport implements ClientTransport {
   private readonly grants: readonly string[];
 
   constructor(args: LoopbackRoomTransportArgs) {
+    assert.defined(args.server, 'loopback transport requires server');
+    assert.nonEmptyString(
+      args.connectionId,
+      'loopback transport requires connection id'
+    );
+    assert.string(args.identity, 'loopback transport requires identity');
+    assert.string(args.clientId, 'loopback transport requires client id');
     this.server = args.server;
     this.connectionId = args.connectionId;
     this.identity = args.identity;
@@ -46,6 +54,7 @@ export class LoopbackRoomTransport implements ClientTransport {
   }
 
   async connect(): Promise<void> {
+    assert.defined(this.server, 'loopback transport requires server');
     if (isReservedRoomIdentity(this.identity)) {
       throw new Error('identity is reserved for the room itself');
     }
@@ -62,6 +71,7 @@ export class LoopbackRoomTransport implements ClientTransport {
   }
 
   sendJson(payload: unknown): void {
+    assert.defined(this.sendChain, 'loopback transport send chain missing');
     const raw = JSON.stringify(payload);
     if (typeof raw !== 'string') return;
     if (exceedsClientFrameLimit(raw)) {
@@ -115,6 +125,7 @@ export class LoopbackRoomTransport implements ClientTransport {
   }
 
   closeFromServer(): void {
+    assert.defined(this.handlerSets, 'loopback transport handler sets missing');
     if (!this.peer) return;
     const peer = this.peer;
     this.peer = null;
@@ -129,5 +140,9 @@ export class LoopbackRoomTransport implements ClientTransport {
     this.handlers.clear();
     this.handlerSets.length = 0;
     this.opened = false;
+    assert.ok(
+      this.peer === null && !this.opened,
+      'destroyed loopback transport must be disconnected'
+    );
   }
 }

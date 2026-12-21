@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   DefectCalibrationEntry,
   DefectCalibrationMap,
@@ -19,6 +20,10 @@ function medianOf(values: readonly number[]): number {
 
 function stdDevOf(values: readonly number[], center: number): number {
   if (values.length < 2) return 0;
+  assert.positiveInteger(
+    values.length,
+    'standard deviation requires a positive sample count'
+  );
   let sumSq = 0;
   for (const value of values) {
     const diff = value - center;
@@ -79,8 +84,9 @@ export function calibrateDefectFeedback(
         triggered: false,
       };
     }
-    const zScore =
-      (item.delta - entry.median) / Math.max(MIN_SCALE_FLOOR, entry.scale);
+    const scale = Math.max(MIN_SCALE_FLOOR, entry.scale);
+    assert.positive(scale, 'defect calibration scale must be positive');
+    const zScore = (item.delta - entry.median) / scale;
     return {
       ...item,
       zScore: Number(zScore.toFixed(3)),

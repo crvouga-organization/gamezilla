@@ -137,6 +137,7 @@ function focusAdjacentChoice(
   const choices = [
     ...panel.querySelectorAll<HTMLElement>('[data-promotion-choice]'),
   ];
+  if (choices.length === 0) return;
   const index = choices.findIndex((el) => el === target);
   const start = index < 0 && step < 0 ? 0 : index;
   choices[(start + step + choices.length) % choices.length]?.focus();

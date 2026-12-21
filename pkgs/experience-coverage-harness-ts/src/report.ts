@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   calibrateDefectFeedback,
   resolveCorpusCalibration,
@@ -157,12 +158,18 @@ function groupAreas(ranked: readonly RankedScreen[]): AreaStats[] {
     byArea.set(area, list);
   }
   return [...byArea.entries()]
-    .map(([area, values]) => ({
-      area,
-      count: values.length,
-      meanScore: values.reduce((sum, v) => sum + v, 0) / values.length,
-      minScore: Math.min(...values),
-    }))
+    .map(([area, values]) => {
+      assert.positiveInteger(
+        values.length,
+        'grouped area must contain at least one score'
+      );
+      return {
+        area,
+        count: values.length,
+        meanScore: values.reduce((sum, v) => sum + v, 0) / values.length,
+        minScore: Math.min(...values),
+      };
+    })
     .sort((left, right) => left.meanScore - right.meanScore);
 }
 
@@ -196,14 +203,20 @@ function summarizeRecurringDefects(
     }
   }
   return [...map.entries()]
-    .map(([tag, stat]) => ({
-      tag,
-      category: stat.category,
-      tip: stat.tip,
-      triggeredCount: stat.count,
-      meanDelta: stat.deltaSum / stat.count,
-      meanZScore: stat.zSum / stat.count,
-    }))
+    .map(([tag, stat]) => {
+      assert.positiveInteger(
+        stat.count,
+        'recurring defect stat count must be positive'
+      );
+      return {
+        tag,
+        category: stat.category,
+        tip: stat.tip,
+        triggeredCount: stat.count,
+        meanDelta: stat.deltaSum / stat.count,
+        meanZScore: stat.zSum / stat.count,
+      };
+    })
     .sort((left, right) => right.triggeredCount - left.triggeredCount);
 }
 

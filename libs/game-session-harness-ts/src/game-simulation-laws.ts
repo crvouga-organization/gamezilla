@@ -1,5 +1,6 @@
 import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 import fc from 'fast-check';
@@ -15,7 +16,13 @@ import {
 type Example = SimulationHarnessFixtures['examples'][number];
 
 function tickBatches(total: number, batch: number): readonly number[] {
-  return Array.from({ length: Math.ceil(total / batch) }, (_, index) =>
+  assert.positiveInteger(batch, 'tick batch size must be a positive integer');
+  const count = Math.ceil(total / batch);
+  assert.nonNegativeInteger(
+    count,
+    'tick batch count must be a non-negative integer'
+  );
+  return Array.from({ length: count }, (_, index) =>
     Math.min(total - index * batch, batch)
   );
 }

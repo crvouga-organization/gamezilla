@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { signPaddlePayload } from '@pkgs/billing-paddle-shared-ts/signature';
 import type {
   PaddleCustomer,
@@ -91,6 +92,7 @@ export class FakePaddle {
   ) {}
 
   private nextId(prefix: string): string {
+    assert.nonNegativeInteger(this.seq, 'paddle seq non-negative');
     this.seq += 1;
     return `${prefix}_${String(this.seq).padStart(26, '0')}`;
   }
@@ -496,13 +498,10 @@ export class FakePaddle {
 
   readonly fetch: FakePaddleFetch = async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : String(input));
-    if (this.down) {
-      return error(500, 'internal_error', 'Paddle unavailable');
-    }
+    if (this.down) return error(500, 'internal_error', 'Paddle unavailable');
     const headers = new Headers(init?.headers);
-    if (headers.get('authorization') !== `Bearer ${this.apiKey}`) {
+    if (headers.get('authorization') !== `Bearer ${this.apiKey}`)
       return error(403, 'forbidden', 'invalid API key');
-    }
     const raw = typeof init?.body === 'string' ? init.body : '';
     const parsed: unknown = raw.length > 0 ? JSON.parse(raw) : {};
     const body: Json = isJsonRecord(parsed) ? parsed : {};

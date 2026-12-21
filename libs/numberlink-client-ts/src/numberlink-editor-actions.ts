@@ -12,6 +12,7 @@ import {
   PAIR_COLORS,
   sameCell,
 } from '@libs/numberlink-shared-ts/numberlink-types';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 export function initialNumberlinkDefinition(): string {
   return JSON.stringify({
@@ -69,6 +70,10 @@ export function withNewNumberlinkPair(
   endpoints: readonly [Cell, Cell]
 ): NumberlinkDefinition {
   const label = String(firstFreeLabel(board.pairs));
+  assert.positiveInteger(
+    PAIR_COLORS.length,
+    'pair color palette must be non-empty'
+  );
   const color = PAIR_COLORS[board.pairs.length % PAIR_COLORS.length] ?? 'red';
   return {
     ...board,

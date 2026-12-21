@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   PreparedStatement,
   RunResult,
@@ -116,6 +117,12 @@ export class Oo1SqlClient implements SqliteWorkerDatabase {
   private readonly statementCache = new Map<string, PreparedWasmStatement>();
 
   constructor(args: Oo1SqlClientArgs) {
+    assert.defined(args.sqlite3, 'oo1 sql client requires sqlite3');
+    assert.defined(args.db, 'oo1 sql client requires db');
+    assert.ok(
+      typeof args.reopenFromBytes === 'function',
+      'oo1 sql client requires reopenFromBytes'
+    );
     this.sqlite3 = args.sqlite3;
     this.db = args.db;
     this.reopenFromBytes = args.reopenFromBytes;
@@ -223,6 +230,11 @@ export class Oo1SqlClient implements SqliteWorkerDatabase {
   }
 
   async importDatabaseBytes(bytes: Uint8Array): Promise<void> {
+    assert.instanceOf(
+      bytes,
+      Uint8Array,
+      'importDatabaseBytes requires Uint8Array'
+    );
     this.clearStatementCache();
     if (this.db.isOpen()) this.db.close();
     this.db = await this.reopenFromBytes(bytes);

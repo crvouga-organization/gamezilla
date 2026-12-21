@@ -127,7 +127,7 @@ function TabDeckSurface(props: {
       )}
       fallback={props.fallbackChildren?.()}
       navigation={
-        <OpeningStep>
+        <OpeningStep afterReveal>
           <TabDeckDocks shown={routes.active() !== undefined} />
         </OpeningStep>
       }

@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import type {
   CommandDedupOutcome,
@@ -36,6 +37,12 @@ function entry(seq: number): LogEntry {
 }
 
 function entries(from: number, count: number): LogEntry[] {
+  assert.inRange(
+    count,
+    0,
+    10_000,
+    'storage conformance entry count out of bounds'
+  );
   return Array.from({ length: count }, (_, index) => entry(from + index));
 }
 

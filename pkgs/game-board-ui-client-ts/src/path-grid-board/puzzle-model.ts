@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createProjection } from 'solid-js';
 import type { PathGridEndpoint, PathGridLine, PathGridTone } from './index';
 
@@ -34,14 +35,31 @@ type LabelBuffers = {
   readonly pairJoined: Uint8Array;
 };
 
+const MAX_LABEL_CELLS = 4096;
+
 function createLabelBuffers(board: BoardLike): LabelBuffers {
   const { width, height, pairs } = board;
-  const size = width * height;
-  const coords = Array.from(
-    { length: size },
-    (_, index) =>
-      `${String.fromCharCode(65 + (index % width))}${Math.floor(index / width) + 1}`
+  assert.positiveInteger(
+    width,
+    'puzzle board width must be a positive integer'
   );
+  const size = width * height;
+  assert.nonNegativeInteger(
+    size,
+    'puzzle board cell count must be a non-negative integer'
+  );
+  assert.inRange(
+    size,
+    0,
+    MAX_LABEL_CELLS,
+    'puzzle board cell count exceeds bound'
+  );
+  const coords: string[] = [];
+  for (let index = 0; index < size; index++) {
+    coords.push(
+      `${String.fromCharCode(65 + (index % width))}${Math.floor(index / width) + 1}`
+    );
+  }
   const pairIndexById = new Map<string, number>();
   const endpointOwner = new Int16Array(size).fill(-1);
   for (const [index, pair] of pairs.entries()) {

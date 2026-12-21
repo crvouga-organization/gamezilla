@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { useDirectionPadKeyboard } from '@pkgs/game-board-ui-client-ts/direction-pad';
 import {
   TileBoard,
@@ -118,10 +119,16 @@ function createView(props: Props, closer: () => boolean) {
   const frame = createMemo<BoardWindow>((previous) =>
     nextFrame(board(), props.pieces, closer(), previous)
   );
-  const indexInBoard = (index: number) =>
-    (Math.floor(index / frame().columns) + frame().top) * props.board.width +
-    (index % frame().columns) +
-    frame().left;
+  const indexInBoard = (index: number) => {
+    const shown = frame();
+    const cols = shown.columns;
+    assert.positiveInteger(cols, 'sokoban frame columns must be positive');
+    return (
+      (Math.floor(index / cols) + shown.top) * props.board.width +
+      (index % cols) +
+      shown.left
+    );
+  };
   const placePieces = createMemo(() =>
     createSokobanTiles(board(), props.words, frame())
   );
@@ -180,24 +187,27 @@ function useTargets(
   const targets = createMemo(() => {
     const at = worker();
     const width = view.frame().columns;
+    assert.positiveInteger(width, 'sokoban frame columns must be positive');
     const tiles = view.tiles();
     const occupied = new Set(
       view.pieces().map((piece) => piece.row * width + piece.column)
     );
-    const neighbors = [at - width, at + width, at - 1, at + 1];
-    const moves = neighbors.flatMap<Target>((index) => {
+    const moves: Target[] = [];
+    for (const index of [at - width, at + width, at - 1, at + 1]) {
       const tile = tiles[index];
-      if (tile?.terrain !== 'open' || props.tapEnabled === false) return [];
+      if (tile?.terrain !== 'open' || props.tapEnabled === false) continue;
       if (
         Math.abs((index % width) - (at % width)) +
           Math.abs(Math.floor(index / width) - Math.floor(at / width)) !==
         1
       )
-        return [];
-      return occupied.has(index)
-        ? [{ index, label: t`Push ${tile.label}`, kind: 'push' as const }]
-        : [{ index, label: t`Walk to ${tile.label}`, kind: 'walk' as const }];
-    });
+        continue;
+      moves.push(
+        occupied.has(index)
+          ? { index, label: t`Push ${tile.label}`, kind: 'push' }
+          : { index, label: t`Walk to ${tile.label}`, kind: 'walk' }
+      );
+    }
     if (!canClose()) return moves;
     return [
       ...moves,
@@ -299,8 +309,9 @@ function useBoardCamera(props: Props) {
     (board) => {
       if (!board || typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(([entry]) => {
-        if (entry && entry.contentRect.width > 0)
-          setSmallCells(entry.contentRect.width / props.board.width < 44);
+        const boardWidth = props.board.width;
+        if (entry && entry.contentRect.width > 0 && boardWidth > 0)
+          setSmallCells(entry.contentRect.width / boardWidth < 44);
       });
       observer.observe(board);
       return () => observer.disconnect();

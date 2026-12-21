@@ -1,8 +1,11 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+
 export class SyncHttpRateLimitError extends Error {
   override readonly name = 'SyncHttpRateLimitError';
   readonly retryAfterMs: number;
 
   constructor(retryAfterMs: number) {
+    assert.number(retryAfterMs, 'rate limit retryAfterMs must be finite');
     super(`rate_limited:${retryAfterMs}`);
     this.retryAfterMs = Math.max(0, retryAfterMs);
   }

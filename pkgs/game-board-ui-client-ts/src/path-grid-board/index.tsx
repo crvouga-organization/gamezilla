@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   PATH_ART,
   pathColor,
@@ -301,10 +302,23 @@ function PathPlane(props: {
   );
 }
 
+const MAX_PATH_GRID_CELLS = 4096;
+
 function createBoardIndexes(props: PathGridBoardProps) {
-  const cells = createMemo(() =>
-    Array.from({ length: props.columns * props.rows }, (_, index) => index)
-  );
+  const cells = createMemo(() => {
+    const count = props.columns * props.rows;
+    assert.nonNegativeInteger(
+      count,
+      'path grid cell count must be a non-negative integer'
+    );
+    assert.inRange(
+      count,
+      0,
+      MAX_PATH_GRID_CELLS,
+      'path grid cell count exceeds bound'
+    );
+    return Array.from({ length: count }, (_, index) => index);
+  });
   const drawing = createMemo(() =>
     props.lines.some((line) => line.provisional === true)
   );

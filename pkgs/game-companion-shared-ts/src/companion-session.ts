@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   type CompanionRemark,
   type CompanionWords,
@@ -76,6 +77,7 @@ export class CompanionSession {
     game: string,
     greeting: CompanionRemark | null
   ): CompanionResponse | null {
+    assert.nonEmptyString(game, 'companion session game id must be non-empty');
     this.conversation = NEW_CONVERSATION;
     this.lastPly = 0;
     this.memory = startingGame(this.store.read(), game);
@@ -85,6 +87,10 @@ export class CompanionSession {
   onMove(
     moment: MoveContext
   ): CompanionResponse | 'nothing new' | 'nothing to say' {
+    assert.nonNegativeInteger(
+      this.lastPly,
+      'companion session lastPly must be a non-negative integer'
+    );
     const fresh = moment.verdicts.filter(({ ply }) => ply > this.lastPly);
     const own = fresh.find(({ side }) => side === moment.side);
     this.lastPly = fresh.reduce(
@@ -124,6 +130,10 @@ export class CompanionSession {
     verdict: MoveVerdict | null,
     context?: MoveContext
   ): CompanionResponse {
+    assert.nonNegativeInteger(
+      turn,
+      'companion remark turn must be a non-negative integer'
+    );
     const message = remarkText(remark, this.memory, this.conversation);
     this.memory = remembering(this.memory, remark);
     this.store.write(this.memory);

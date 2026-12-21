@@ -26,6 +26,7 @@ function stepEnabled(
   step: 1 | -1
 ): number | null {
   const count = disabled.length;
+  if (count === 0) return null;
   for (let offset = 1; offset <= count; offset++) {
     const index = (((from + step * offset) % count) + count) % count;
     if (disabled[index] !== true) return index;

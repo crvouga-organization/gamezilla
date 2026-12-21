@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { MutationFailure } from './mutations-types';
 import { MutationError } from './mutations-types';
 
@@ -47,6 +48,10 @@ export class BlobRefusedError extends Error {
   readonly code: BlobRefusalCode;
 
   constructor(code: BlobRefusalCode) {
+    assert.ok(
+      isBlobRefusalCode(code),
+      'blob refusal error requires a valid refusal code'
+    );
     super(BLOB_REFUSAL_MESSAGES[code]);
     this.name = 'BlobRefusedError';
     this.code = code;

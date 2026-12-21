@@ -94,6 +94,10 @@ export function defineRecurringOutboxConsumer<Prepared = undefined>(def: {
 }
 
 export function recurringSlotOf(nowMs: number, everyMs: number): number {
+  assert.positiveInteger(
+    everyMs,
+    'recurring slot period must be a positive integer'
+  );
   return Math.floor(nowMs / everyMs) * everyMs;
 }
 

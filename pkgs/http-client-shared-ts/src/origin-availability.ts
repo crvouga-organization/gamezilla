@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 
 import { createDeadlineFetch } from './deadline-fetch';
@@ -48,6 +49,11 @@ type Waiter = {
 
 const DEFAULT_INITIAL_BACKOFF_MS = 1_000;
 const DEFAULT_MAX_BACKOFF_MS = 30_000;
+const ORIGIN_PHASES: readonly OriginAvailabilityPhase[] = [
+  'unavailable',
+  'probing',
+  'available',
+];
 
 export function createAlwaysAvailableOrigin(args?: {
   readonly healthUrl?: string;
@@ -103,6 +109,20 @@ class HealthOriginAvailability implements OriginAvailability {
   private readonly onTimer: () => void;
 
   constructor(args: CreateHealthOriginAvailabilityArgs) {
+    assert.defined(args.fetch, 'origin availability requires fetch');
+    assert.defined(args.timers, 'origin availability requires timers');
+    assert.defined(args.clock, 'origin availability requires clock');
+    const initialBackoffMs =
+      args.initialBackoffMs ?? DEFAULT_INITIAL_BACKOFF_MS;
+    const maxBackoffMs = args.maxBackoffMs ?? DEFAULT_MAX_BACKOFF_MS;
+    assert.nonNegative(
+      initialBackoffMs,
+      'origin availability initialBackoffMs must be non-negative'
+    );
+    assert.nonNegative(
+      maxBackoffMs,
+      'origin availability maxBackoffMs must be non-negative'
+    );
     this.healthUrl = args.healthUrl;
     this.fetchFn = createDeadlineFetch({
       fetch: args.fetch,
@@ -110,8 +130,8 @@ class HealthOriginAvailability implements OriginAvailability {
     });
     this.timers = args.timers;
     this.clock = args.clock;
-    this.initialBackoffMs = args.initialBackoffMs ?? DEFAULT_INITIAL_BACKOFF_MS;
-    this.maxBackoffMs = args.maxBackoffMs ?? DEFAULT_MAX_BACKOFF_MS;
+    this.initialBackoffMs = initialBackoffMs;
+    this.maxBackoffMs = maxBackoffMs;
     this.backoffMs = this.initialBackoffMs;
     this.origin = tryParseUrl(args.healthUrl)?.origin ?? '';
     this.snapshot = {
@@ -127,6 +147,11 @@ class HealthOriginAvailability implements OriginAvailability {
   }
 
   private recheckAfterReturn(): void {
+    assert.oneOf(
+      this.phase,
+      ORIGIN_PHASES,
+      'origin availability phase must be valid'
+    );
     if (!this.started || this.phase === 'available') return;
     this.lastCheckFailed = false;
     void this.refresh();
@@ -149,6 +174,10 @@ class HealthOriginAvailability implements OriginAvailability {
 
   start(): void {
     if (this.started) return;
+    assert.nonNegative(
+      this.backoffMs,
+      'origin availability backoff must be non-negative at start'
+    );
     this.started = true;
     if (this.phase !== 'available') {
       this.scheduleProbe(0);
@@ -161,6 +190,10 @@ class HealthOriginAvailability implements OriginAvailability {
     this.probeAbort?.abort();
     this.probeAbort = null;
     this.rejectWaiters(new HttpAbortError('Origin availability stopped'));
+    assert.ok(
+      !this.started && this.timerHandle === null,
+      'stopped origin availability must clear active state'
+    );
   }
 
   waitUntilAvailable(signal?: AbortSignal | null): Promise<void> {
@@ -174,6 +207,10 @@ class HealthOriginAvailability implements OriginAvailability {
 
   noteNetworkFailure(): void {
     if (this.phase !== 'available') return;
+    assert.nonNegative(
+      this.initialBackoffMs,
+      'origin availability initialBackoffMs must be non-negative'
+    );
     this.backoffMs = this.initialBackoffMs;
     this.lastCheckFailed = true;
     this.setPhase('unavailable');
@@ -185,6 +222,11 @@ class HealthOriginAvailability implements OriginAvailability {
     this.lastCheckFailed = false;
     this.setPhase('available');
     this.resolveWaiters();
+    assert.equals(
+      this.phase,
+      'available',
+      'origin availability phase must be available after noteSuccess'
+    );
   }
 
   isHealthProbeUrl(href: string): boolean {
@@ -199,6 +241,10 @@ class HealthOriginAvailability implements OriginAvailability {
 
   async refresh(): Promise<void> {
     if (!this.started) return;
+    assert.positive(
+      this.initialBackoffMs,
+      'origin availability refresh requires positive initial backoff'
+    );
     this.backoffMs = this.initialBackoffMs;
     this.clearTimer();
     await this.runProbe({ silent: this.phase === 'available' });
@@ -223,10 +269,20 @@ class HealthOriginAvailability implements OriginAvailability {
       lastLatencyMs: this.lastLatencyMs,
       healthUrl: this.healthUrl,
     };
+    assert.equals(
+      this.snapshot.phase,
+      this.phase,
+      'origin availability snapshot phase must match state'
+    );
     for (const listener of this.listeners) listener();
   }
 
   private setPhase(phase: OriginAvailabilityPhase): void {
+    assert.oneOf(
+      phase,
+      ORIGIN_PHASES,
+      'origin availability phase must be valid'
+    );
     if (this.phase === phase) {
       return;
     }
@@ -250,9 +306,15 @@ class HealthOriginAvailability implements OriginAvailability {
     if (this.timerHandle === null) return;
     this.timers.clearTimeout(this.timerHandle);
     this.timerHandle = null;
+    assert.equals(
+      this.timerHandle,
+      null,
+      'origin availability timer handle must be cleared'
+    );
   }
 
   private scheduleProbe(delayMs: number): void {
+    assert.nonNegative(delayMs, 'probe schedule delay must be non-negative');
     this.clearTimer();
     if (!this.started || this.phase === 'available') return;
     if (delayMs <= 0) {
@@ -264,6 +326,7 @@ class HealthOriginAvailability implements OriginAvailability {
   }
 
   private async runProbe(args: { readonly silent: boolean }): Promise<void> {
+    assert.boolean(args.silent, 'runProbe silent flag must be boolean');
     if (!this.started || this.inFlight) return;
     this.inFlight = true;
     if (!args.silent) this.setPhase('probing');
@@ -296,6 +359,8 @@ class HealthOriginAvailability implements OriginAvailability {
     result: { ok: boolean; latencyMs: number },
     silent: boolean
   ): void {
+    assert.boolean(result.ok, 'probe result ok must be boolean');
+    assert.number(result.latencyMs, 'probe result latencyMs must be finite');
     if (result.ok) {
       this.lastLatencyMs = result.latencyMs;
       this.backoffMs = this.initialBackoffMs;
@@ -313,6 +378,10 @@ class HealthOriginAvailability implements OriginAvailability {
   }
 
   private onProbeFailure(): void {
+    assert.nonNegative(
+      this.backoffMs,
+      'origin availability backoffMs must be non-negative'
+    );
     this.lastLatencyMs = null;
     this.lastCheckFailed = true;
     this.setPhase('unavailable');

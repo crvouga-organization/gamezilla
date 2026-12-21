@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createDurableObjectAdapter } from '@pkgs/room-adapter-durable-object-server-ts/adapter';
+import type { RoomServiceReadyContext } from '@pkgs/room-adapter-durable-object-shared-ts/adapter-base-types';
 import type { DurableObjectInstanceState } from '@pkgs/room-adapter-durable-object-shared-ts/types';
 import { gameRoomModule } from '@pkgs/room-root-harness-ts/game-room';
 import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
@@ -82,7 +83,8 @@ function coldRoomObject(
     env: Record<string, never>,
     topic: string,
     online: boolean
-  ) => Promise<void>
+  ) => Promise<void>,
+  readyForService?: (context: RoomServiceReadyContext) => boolean
 ) {
   const storage = new CountingKv();
   let readyCalls = 0;
@@ -114,6 +116,7 @@ function coldRoomObject(
     telemetry: () => ({ flushWith: () => undefined }),
     serviceIdentity: ROOM_SERVICE_IDENTITY,
     ...(onAuthorityChange === undefined ? {} : { onAuthorityChange }),
+    ...(readyForService === undefined ? {} : { readyForService }),
     ready: async () => {
       readyCalls += 1;
     },
@@ -244,4 +247,31 @@ describe('room Durable Object: cold authority service requests', () => {
       { topic: 'topic-1', online: false },
     ]);
   });
+});
+
+test('room Durable Object: skips ready hook for service requests when readyForService returns false, then runs it on message or alarm', async () => {
+  const alice = hibernatedSocket('alice');
+  const { room, readyCalls } = coldRoomObject(
+    [alice],
+    undefined,
+    ({ operation }) => operation !== 'read' && operation !== 'disconnect'
+  );
+  const read = await room.fetch(
+    new Request(
+      `https://room.internal/room-service?module=${gameRoomModule.name}&topic=topic-1`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ operation: 'read' }),
+      }
+    )
+  );
+  expect(read.status).toBe(200);
+  expect(readyCalls()).toBe(0);
+
+  await room.webSocketMessage?.(alice.ws, '{not-json');
+  expect(readyCalls()).toBe(1);
+
+  await room.alarm?.();
+  expect(readyCalls()).toBe(1);
 });

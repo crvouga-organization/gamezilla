@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   NdjsonEndFrame,
   NdjsonErrorFrame,
@@ -60,6 +61,7 @@ export class NdjsonStreamDecoder {
   private readonly decoder = new TextDecoder('utf-8');
 
   push(chunk: Uint8Array, final = false): NdjsonFrame[] {
+    assert.instanceOf(chunk, Uint8Array, 'ndjson chunk must be a Uint8Array');
     this.buffer += this.decoder.decode(chunk, { stream: !final });
     const frames: NdjsonFrame[] = [];
     const lines = this.buffer.split('\n');
@@ -78,6 +80,8 @@ export class NdjsonStreamDecoder {
     tail: string,
     frames: NdjsonFrame[]
   ): void {
+    assert.array(lines, 'ndjson lines must be an array');
+    assert.string(tail, 'ndjson tail must be a string');
     let consumed = 0;
     try {
       for (const line of lines) {

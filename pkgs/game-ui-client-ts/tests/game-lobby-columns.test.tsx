@@ -4,6 +4,7 @@ import {
   GameLobbyScreen,
   GameModeCard,
 } from '@pkgs/game-ui-client-ts/game-lobby';
+import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { cleanup, render, screen } from '@solidjs/testing-library';
@@ -75,3 +76,21 @@ test.each([
     expect(scroller.contains(dock)).toBe(false);
   }
 );
+
+test('opening a table reserves the same status space as the ready command', () => {
+  const { container } = render(() => (
+    <>
+      <PreparationStep task="opening">Open table</PreparationStep>
+      <PreparationStep task="start" progress="One seat is open">
+        Ready
+      </PreparationStep>
+      <PreparationStep task="practice">Practice</PreparationStep>
+    </>
+  ));
+  const docks = container.querySelectorAll('[data-component="GameLobbyDock"]');
+  expect(
+    Array.from(docks, (dock) =>
+      dock.querySelector('[data-lines]')?.getAttribute('data-lines')
+    )
+  ).toEqual(['2', '2', undefined]);
+});
