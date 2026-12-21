@@ -40,6 +40,12 @@ test('the full runtime is prepared across turns before it is painted', async () 
   expect(runtime.includes('stageFullRuntime')).toBe(true);
 });
 
+test('the UI agent waits for product-ready before flushing so it does not collide with app-subs-boot', async () => {
+  const main = await Bun.file(join(import.meta.dir, '../src/main.tsx')).text();
+  expect(main).toContain("document.addEventListener('product-ready'");
+  expect(main).toContain('!revealDue || !productReady');
+});
+
 test('the production browser mounts the app inside the web reward provider', async () => {
   const runtime = await Bun.file(
     join(import.meta.dir, '../src/full-browser-runtime.tsx')

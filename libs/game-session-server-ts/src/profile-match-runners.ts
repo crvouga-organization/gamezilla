@@ -35,6 +35,10 @@ import {
 import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import type {
+  LazyMatchRulesSource,
+  MatchControlCatalog,
+} from './match-control-catalog';
 
 type OwnParams = { readonly userId: string };
 
@@ -286,10 +290,93 @@ function leaderboardRunner(rules: TurnGames) {
   });
 }
 
+function needsProfileFenFallback(
+  matches: readonly ReturnType<typeof finishedMatchOf>[],
+  catalog: MatchControlCatalog
+): boolean {
+  return matches.some(
+    (match) =>
+      catalog.offeredGameIdForControl(match.time_control) === null &&
+      match.fen.length > 0
+  );
+}
+
+function lazyActivityRunner(source: LazyMatchRulesSource) {
+  return implementQuery(matchActivity, {
+    singleStatement: true,
+    authorize: authorizeMatches,
+    async run({ db }, { userId }) {
+      const rows = (await readFinishedGames(db, userId)).slice(
+        0,
+        PROFILE_ACTIVITY_LIMIT
+      );
+      const matches = rows.map(finishedMatchOf);
+      const gameOf = needsProfileFenFallback(matches, source.catalog)
+        ? matchGameIdOf(await source.loadRules())
+        : (match: Pick<ReturnType<typeof finishedMatchOf>, 'time_control'>) =>
+            source.catalog.offeredGameIdForControl(match.time_control);
+      return {
+        recent: rows.map((row, index) => {
+          const match = matches[index] ?? finishedMatchOf(row);
+          return {
+            id: String(row['id']),
+            gameId: gameOf(match),
+            result: matchResultFor(match, userId),
+            startedAt: wireInstant(row['created_at']),
+          };
+        }),
+      };
+    },
+  });
+}
+
+function lazyLeaderboardRunner(source: LazyMatchRulesSource) {
+  return implementQuery(matchLeaderboard, {
+    singleStatement: true,
+    authorize: authorizeStats,
+    async run({ db }, { userId, filter }) {
+      const rows = await readFinishedGames(db, userId);
+      const matches = rows.map(finishedMatchOf);
+      const fallbackRules = needsProfileFenFallback(matches, source.catalog)
+        ? await source.loadRules()
+        : null;
+      const gameOf =
+        fallbackRules !== null
+          ? matchGameIdOf(fallbackRules)
+          : (match: ReturnType<typeof finishedMatchOf>) =>
+              source.catalog.offeredGameIdForControl(match.time_control);
+      const speedOf =
+        fallbackRules !== null
+          ? matchSpeedOf(fallbackRules)
+          : (match: ReturnType<typeof finishedMatchOf>) =>
+              source.catalog.speedForControl(match.time_control);
+      if (filter) {
+        const selected = matches.filter(
+          (match) =>
+            speedOf(match) === filter.speed && gameOf(match) === filter.gameId
+        );
+        return { filter, overall: boardOf(selected, userId), games: [] };
+      }
+      return {
+        overall: boardOf(matches, userId),
+        games: gameBoardsOf(matches, gameOf, userId, speedOf),
+      };
+    },
+  });
+}
+
 export function profileMatchRunners(rules: TurnGames) {
   return [
     matchRecordRunner,
     activityRunner(rules),
     leaderboardRunner(rules),
+  ] as const;
+}
+
+export function lazyProfileMatchRunners(source: LazyMatchRulesSource) {
+  return [
+    matchRecordRunner,
+    lazyActivityRunner(source),
+    lazyLeaderboardRunner(source),
   ] as const;
 }

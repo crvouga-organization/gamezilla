@@ -4,11 +4,15 @@ import { clientConfig } from '@libs/app-config-shared-ts/client-config-query';
 import { parsePermissionPolicy } from '@libs/permissions-shared-ts/parse-permission-policy';
 import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
 import {
+  hasCachedAccess,
   readAccess,
+  readAccessConfig,
   readBillingGracePeriodMs,
+  rememberSignedInAccountSubscriptions,
 } from '@libs/permissions-shared-ts/read-access';
 import {
   attachRequestReadScope,
+  bumpRequestReadVersion,
   requestReadSharing,
 } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
@@ -101,4 +105,50 @@ test('readAccess and parsePermissionPolicy memoize the parsed permission policy 
     readAccess(db, env, 1_700_000_000_000),
   ]);
   expect(snap1.policy).toBe(snap2.policy);
+});
+
+test('hasCachedAccess tracks request-scoped config and signed-in subscription reads', async () => {
+  const anon = { actorId: 'guest', accountId: null, isAnon: true };
+  const signedIn = { actorId: 'alice', accountId: 'alice', isAnon: false };
+  const unscopedDb = { query: async () => ROWS };
+  expect(hasCachedAccess(unscopedDb, anon)).toBe(false);
+
+  const sharedOnlyDb = { query: async () => ROWS };
+  const scoped = countingDb();
+  expect(hasCachedAccess(scoped.db, anon)).toBe(false);
+  expect(hasCachedAccess(scoped.db, signedIn)).toBe(false);
+
+  await readAccessConfig(scoped.db);
+  expect(hasCachedAccess(scoped.db, anon)).toBe(true);
+  expect(hasCachedAccess(scoped.db, signedIn)).toBe(false);
+
+  rememberSignedInAccountSubscriptions(
+    scoped.db,
+    signedIn,
+    Promise.resolve([])
+  );
+  expect(hasCachedAccess(scoped.db, signedIn)).toBe(true);
+  expect(
+    hasCachedAccess(scoped.db, {
+      actorId: 'bob',
+      accountId: 'bob',
+      isAnon: false,
+    })
+  ).toBe(false);
+
+  bumpRequestReadVersion(scoped.db, 'access');
+  expect(hasCachedAccess(scoped.db, anon)).toBe(false);
+  expect(hasCachedAccess(scoped.db, signedIn)).toBe(false);
+
+  await readAccessConfig(scoped.db);
+  expect(hasCachedAccess(scoped.db, signedIn)).toBe(false);
+
+  await requestReadSharing.shareRows(
+    scoped.db,
+    'access',
+    'client_config:all',
+    async () => ROWS
+  );
+  expect(hasCachedAccess(scoped.db, anon)).toBe(true);
+  expect(hasCachedAccess(sharedOnlyDb, signedIn)).toBe(false);
 });

@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createFitObserver } from '@pkgs/ui-root-client-ts/observe-element-resize';
+import {
+  createFitObserver,
+  scheduleFitSettle,
+} from '@pkgs/ui-root-client-ts/observe-element-resize';
 
 function manualFrames() {
   const frames = new Map<number, FrameRequestCallback>();
@@ -76,4 +79,36 @@ test('leaving every fit before the paint cancels its settle', async () => {
   fitted.remove();
   fitted.runFrames();
   expect(fitted.reads).toEqual([]);
+});
+
+test('scheduleFitSettle coalesces repeated resizes into one pass and drains self-inflicted style writes', async () => {
+  const { view, runFrames } = manualFrames();
+  const panel = document.createElement('div');
+  document.body.append(panel);
+  let reads = 0;
+  const observer = createFitObserver(view, () => {
+    reads++;
+    panel.style.setProperty('--game-board-room', `${400 + reads}px`);
+    return 400 + reads;
+  });
+  observer?.observe(panel);
+  try {
+    runFrames();
+    reads = 0;
+
+    scheduleFitSettle(view);
+    scheduleFitSettle(view);
+    scheduleFitSettle(view);
+    expect(reads).toBe(0);
+
+    runFrames();
+    expect(reads).toBe(1);
+
+    await Promise.resolve();
+    runFrames();
+    expect(reads).toBe(1);
+  } finally {
+    observer?.disconnect();
+    panel.remove();
+  }
 });

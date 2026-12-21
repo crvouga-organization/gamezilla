@@ -130,6 +130,20 @@ function DiscoverTabContent(props: {
   return <RecommendedSpacesSection onJoinSpace={props.joinSpace} />;
 }
 
+function DeferredLobby(props: {
+  readonly children: () => JSX.Element;
+}): JSX.Element {
+  const frame = useOptionalFramePort();
+  const timers = useOptionalTimers();
+  if (!frame?.synchronizedWithPaint || timers === undefined) {
+    return props.children();
+  }
+  const [ready, setReady] = createSignal(false);
+  const stop = afterPaint(frame, timers, () => setReady(true));
+  onCleanup(stop);
+  return <Show when={ready()}>{props.children()}</Show>;
+}
+
 /** `/`: wires `SpacesScreenView` to local data, creation and navigation. */
 export function SpacesScreen(): JSX.Element {
   const router = useRouter();
@@ -175,6 +189,9 @@ export function SpacesScreen(): JSX.Element {
         onStartSpace={startSpace}
         onOpenSpace={openSpace}
         cardActions={cardActions}
+        wrapLobby={(renderLobby) => (
+          <DeferredLobby>{renderLobby}</DeferredLobby>
+        )}
       />
       <Show when={lastRenamingSpaceId() !== ''}>
         <RenameSpaceModal

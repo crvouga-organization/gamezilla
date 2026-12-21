@@ -1,9 +1,13 @@
 // @io-wall-ok timers
 import { expect, test } from 'bun:test';
+import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
 import { createFitObserver } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { createRoot, flush } from 'solid-js';
 import { createStageRoomFit } from '../src/game-board-stage/room-fit';
-import { createCompositeFit } from '../src/game-board-stage/viewport-fit';
+import {
+  createCompositeFit,
+  createViewportSquareFit,
+} from '../src/game-board-stage/viewport-fit';
 
 test('a self-fitting court bypasses computed style, and replacing it restores ordinary room fitting', async () => {
   const cell = document.createElement('div');
@@ -322,5 +326,125 @@ test('attribute, SVG and sr-only frame updates inside a self-fitting stage do no
     dispose();
     siblingObserver?.disconnect();
     cell.remove();
+  }
+});
+
+test('viewport square fit stays idle inside a fixed game stage where room fit owns board width', () => {
+  const fixed = document.createElement('div');
+  fixed.setAttribute('data-game-fixed', 'true');
+  const stage = document.createElement('div');
+  fixed.append(stage);
+  document.body.append(fixed);
+  const previousWidth = window.innerWidth;
+  Object.defineProperty(window, 'innerWidth', {
+    configurable: true,
+    value: 1200,
+  });
+  const { limit, dispose } = createRoot((stop) => ({
+    limit: createViewportSquareFit(
+      () => stage,
+      () => true
+    ),
+    dispose: stop,
+  }));
+  try {
+    flush();
+    expect(limit()).toBeUndefined();
+  } finally {
+    dispose();
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: previousWidth,
+    });
+    fixed.remove();
+  }
+});
+
+function mountProportionalFixedStage() {
+  const fixed = document.createElement('div');
+  fixed.setAttribute('data-game-fixed', 'true');
+  const cell = document.createElement('div');
+  const stage = document.createElement('div');
+  const box = document.createElement('div');
+  const surface = document.createElement('div');
+  cell.style.setProperty('--game-stage-room', '1');
+  box.append(surface);
+  stage.append(box);
+  cell.append(stage);
+  fixed.append(cell);
+  document.body.append(fixed);
+
+  const boxWidth = 700;
+  let boxHeight = 600;
+  let boardSize = 650;
+  let probeWrites = 0;
+  const origSetProperty = stage.style.setProperty.bind(stage.style);
+  stage.style.setProperty = (prop, value, priority) => {
+    if (prop === '--game-board-room') {
+      probeWrites++;
+      const parsed = Number.parseFloat(value ?? '');
+      if (Number.isFinite(parsed)) boardSize = parsed;
+    }
+    origSetProperty(prop, value, priority);
+  };
+  Object.defineProperties(box, {
+    clientWidth: { get: () => boxWidth },
+    clientHeight: { get: () => boxHeight },
+  });
+  Object.defineProperties(surface, {
+    offsetWidth: { get: () => boardSize },
+    offsetHeight: { get: () => boardSize },
+    scrollHeight: { get: () => boardSize },
+  });
+  surface.getBoundingClientRect = () => new DOMRect(0, 0, boardSize, boardSize);
+
+  const { limit, dispose } = createRoot((stop) => ({
+    limit: createStageRoomFit(
+      () => stage,
+      () => box,
+      () => surface
+    ),
+    dispose: stop,
+  }));
+  return {
+    limit,
+    probeWrites: () => probeWrites,
+    setBoxHeight: (next: number) => {
+      boxHeight = next;
+    },
+    setBoardSize: (next: number) => {
+      boardSize = next;
+    },
+    close: () => {
+      dispose();
+      fixed.remove();
+    },
+  };
+}
+
+test('proportional fixed room fit probes once to verify scaling and avoids DOM probes on subsequent resizes', () => {
+  const stage = mountProportionalFixedStage();
+  try {
+    const WindowEvent = eventConstructor(window);
+    flush();
+    window.dispatchEvent(new WindowEvent('resize'));
+    flush();
+    expect(stage.limit()).toBe(600);
+    expect(stage.probeWrites()).toBe(1);
+
+    stage.setBoxHeight(560);
+    window.dispatchEvent(new WindowEvent('resize'));
+    flush();
+    expect(stage.limit()).toBe(560);
+    expect(stage.probeWrites()).toBe(1);
+
+    stage.setBoardSize(560);
+    stage.setBoxHeight(520);
+    window.dispatchEvent(new WindowEvent('resize'));
+    flush();
+    expect(stage.limit()).toBe(520);
+    expect(stage.probeWrites()).toBe(1);
+  } finally {
+    stage.close();
   }
 });
