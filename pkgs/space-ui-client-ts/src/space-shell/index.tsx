@@ -44,7 +44,7 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { Show, untrack, useContext } from 'solid-js';
+import { createMemo, Show, useContext } from 'solid-js';
 import {
   BoardView,
   BoardViewActions,
@@ -177,12 +177,12 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const session = useSpaceSessionStatus();
   const nested = useWithinMain();
   const blocked = useStageBlocked(session);
-  const lastingNoticeWhenDrawn = untrack(
-    () => session?.transientNotice === false
+  const initialNotice = createMemo(
+    (held: boolean | undefined) =>
+      held !== false && session?.transientNotice === false && !session.paused
   );
   const atHead = () =>
-    !session?.transientNotice &&
-    (lastingNoticeWhenDrawn || session?.paused === true);
+    !session?.transientNotice && (initialNotice() || session?.paused === true);
   return (
     <div
       class={styles['shell']}
@@ -286,10 +286,6 @@ type BarButtonProps = {
   onPress: (() => void) | undefined;
 };
 
-function counted(label: string, count: number | undefined): string {
-  return count === undefined || count < 1 ? label : `${label} ${count}`;
-}
-
 function CompactBarButton(
   props: BarButtonProps & { press: () => void }
 ): JSX.Element {
@@ -309,12 +305,16 @@ function CompactBarButton(
       disabled={props.disabled}
       dataSet={spaceDataSet({ action: props.action }, props.testId)}
     >
-      <BadgedIcon badge={props.count} intent="neutral">
-        <props.icon
-          size="lg"
-          color={props.destructive ? 'destructive' : 'icon'}
-        />
-      </BadgedIcon>
+      <span
+        class={props.action === 'people' ? styles['peopleIcon'] : undefined}
+      >
+        <BadgedIcon badge={props.count} intent="neutral">
+          <props.icon
+            size="lg"
+            color={props.destructive ? 'destructive' : 'icon'}
+          />
+        </BadgedIcon>
+      </span>
     </IconButton>
   );
 }
@@ -325,7 +325,16 @@ function WideBarButton(
   const { opening, openAfterShowing } = useShownChoice();
   return (
     <Button
-      title={counted(props.shortLabel, props.count)}
+      title={
+        <>
+          {props.shortLabel}
+          <Show when={props.action === 'people'}>
+            <span class={styles['peopleCount']}>
+              {props.count && props.count > 0 ? props.count : ''}
+            </span>
+          </Show>
+        </>
+      }
       aria-label={props.label}
       size="sm"
       icon={props.icon}

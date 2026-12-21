@@ -197,13 +197,18 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
       {...dataAttrs({ component: 'SpaceLauncher', ...props.dataSet })}
     >
       <LauncherStatus launcher={props} copy={copy} />
-      <Show when={copy.showPresence()}>
-        <SpaceLauncherPresenceSection
-          people={props.people ?? []}
-          onMembers={props.onMembers}
-          testId={props.testIds?.presence}
-        />
-      </Show>
+      <div
+        class={styles['presenceSlot']}
+        data-guest={String(!props.can.chooseGame && props.people !== undefined)}
+      >
+        <Show when={copy.showPresence()}>
+          <SpaceLauncherPresenceSection
+            people={props.people ?? []}
+            onMembers={props.onMembers}
+            testId={props.testIds?.presence}
+          />
+        </Show>
+      </div>
       <Actions />
       <Show when={props.controlsPainted === true || artwork()}>
         <SpaceLauncherGamesSection
