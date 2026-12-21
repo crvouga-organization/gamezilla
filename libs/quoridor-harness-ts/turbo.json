@@ -1,15 +1,23 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "test:spec:0": {
-      "inputs": ["$TURBO_EXTENDS$"]
+      "inputs": [
+        "$TURBO_EXTENDS$"
+      ]
     },
     "test:spec:1": {
-      "inputs": ["$TURBO_EXTENDS$"]
+      "inputs": [
+        "$TURBO_EXTENDS$"
+      ]
     },
     "test:spec:2": {
-      "inputs": ["$TURBO_EXTENDS$"]
+      "inputs": [
+        "$TURBO_EXTENDS$"
+      ]
     },
     "src": {
       "dependsOn": [
@@ -17,8 +25,7 @@
         "@libs/harness-ts#src",
         "@libs/quoridor-client-ts#src",
         "@libs/quoridor-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
-        "@pkgs/quint-shared-ts#src"
+        "@pkgs/assert-root-shared-ts#src"
       ]
     }
   }
