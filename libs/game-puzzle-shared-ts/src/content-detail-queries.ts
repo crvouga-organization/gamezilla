@@ -16,8 +16,30 @@ import { puzzleContentTopic } from './content-topic-map';
 import { contentId } from './content-types';
 
 const PUB_PREFIX = '__pub_';
+const MAX_POSTGRES_EDITION_IDS_PER_QUERY = 96;
 
 type Row = Record<string, unknown>;
+
+function isPostgresDb(db: unknown): boolean {
+  return (
+    typeof db === 'object' &&
+    db !== null &&
+    'dbScope' in db &&
+    db.dbScope !== undefined
+  );
+}
+
+function chunkIds(
+  ids: readonly string[],
+  maxPerQuery: number
+): readonly (readonly string[])[] {
+  if (ids.length <= maxPerQuery) return [ids];
+  const chunks: (readonly string[])[] = [];
+  for (let i = 0; i < ids.length; i += maxPerQuery) {
+    chunks.push(ids.slice(i, i + maxPerQuery));
+  }
+  return chunks;
+}
 
 function splitJoinedEditionRow(row: Row): {
   readonly revision: Row;
@@ -75,12 +97,8 @@ function editionResultFor(
   };
 }
 
-async function editionTables(
-  ctx: QueryCtx,
-  requests: readonly { readonly ids: readonly string[] }[]
-) {
-  const ids = [...new Set(requests.flatMap((request) => request.ids))];
-  const joined = await ctx.db.query(sql`
+function queryJoinedEditions(ctx: QueryCtx, ids: readonly string[]) {
+  return ctx.db.query(sql`
     SELECT
       r.*,
       d.id AS __pub_id,
@@ -99,6 +117,24 @@ async function editionTables(
     INNER JOIN puzzle_content_publications d ON d.id = r.document_id
     WHERE r.id IN (${contentIds(ids)}) AND d.published_revision_id IS NOT NULL ORDER BY r.id
   `);
+}
+
+async function editionTables(
+  ctx: QueryCtx,
+  requests: readonly { readonly ids: readonly string[] }[]
+) {
+  const ids = [...new Set(requests.flatMap((request) => request.ids))];
+  const chunks = isPostgresDb(ctx.db)
+    ? chunkIds(ids, MAX_POSTGRES_EDITION_IDS_PER_QUERY)
+    : [ids];
+  const joined =
+    chunks.length === 1
+      ? await queryJoinedEditions(ctx, ids)
+      : (
+          await Promise.all(
+            chunks.map((slice) => queryJoinedEditions(ctx, slice))
+          )
+        ).flat();
   const { revisionsById, publicationsById } = indexJoinedEditions(joined);
   return requests.map((request) =>
     editionResultFor(request, revisionsById, publicationsById)

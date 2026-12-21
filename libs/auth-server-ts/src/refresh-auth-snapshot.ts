@@ -71,10 +71,7 @@ async function bindDevice(
   args: DeviceWriteArgs
 ): Promise<readonly string[]> {
   const { deviceId, userId, now, createId } = args;
-  const [fromAccountId, existing] = await Promise.all([
-    accountHoldingDevice(tx, deviceId),
-    readDeviceRow(tx, deviceId),
-  ]);
+  const { fromAccountId, existing } = await readDeviceWithOwner(tx, deviceId);
   const [, leftAccountIds] = await Promise.all([
     existing === undefined
       ? insertDeviceRow(tx, args)
@@ -95,28 +92,36 @@ async function bindDevice(
   return leftAccountIds;
 }
 
-async function accountHoldingDevice(
+async function readDeviceWithOwner(
   tx: SqlClient,
   deviceId: string
-): Promise<string | null> {
-  const rows = await tx.query(sql<{
-    readonly user_id: string;
-    readonly is_anon: unknown;
-  }>`
-    SELECT d.user_id, u.is_anon
+): Promise<{
+  readonly existing: DeviceRow | undefined;
+  readonly fromAccountId: string | null;
+}> {
+  const rows = await tx.query(sql<DeviceRow>`
+    SELECT d.*, u.is_anon AS __owner_is_anon
     FROM auth_devices d
-    JOIN auth_users u ON u.id = d.user_id
+    LEFT JOIN auth_users u ON u.id = d.user_id
     WHERE d.id = ${deviceId}
     LIMIT 1
   `);
   const row = rows[0];
-  if (row === undefined) return null;
+  if (row === undefined) {
+    return { existing: undefined, fromAccountId: null };
+  }
+  const ownerIsAnon = row['__owner_is_anon'];
+  const hasOwnerRow = ownerIsAnon !== null && ownerIsAnon !== undefined;
   const anon =
-    row.is_anon === true ||
-    row.is_anon === 1 ||
-    row.is_anon === '1' ||
-    row.is_anon === 't';
-  return anon ? null : row.user_id;
+    ownerIsAnon === true ||
+    ownerIsAnon === 1 ||
+    ownerIsAnon === '1' ||
+    ownerIsAnon === 't';
+  const ownerId = readNullableString(row['user_id']);
+  return {
+    existing: row,
+    fromAccountId: !hasOwnerRow || anon ? null : ownerId,
+  };
 }
 
 async function upsertVerifiedIdentity(
@@ -148,19 +153,6 @@ async function upsertVerifiedIdentity(
           user.identities
         ),
   ]);
-}
-
-async function readDeviceRow(
-  tx: SqlClient,
-  deviceId: string
-): Promise<DeviceRow | undefined> {
-  const rows = await tx.query(sql<DeviceRow>`
-    SELECT *
-    FROM auth_devices
-    WHERE id = ${deviceId}
-    LIMIT 1
-  `);
-  return rows[0];
 }
 
 async function insertDeviceRow(
