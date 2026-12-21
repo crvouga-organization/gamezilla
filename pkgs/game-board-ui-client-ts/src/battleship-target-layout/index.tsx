@@ -336,7 +336,8 @@ function fitInput(
         ? SMALLEST_WHOLE_BOARD
         : smallestWholeBoard({
             compact:
-              room.content.querySelector('[data-battleship-rounds]') !== null,
+              room.content.querySelector('[data-battleship-rounds]') !== null ||
+              whole.dataset['scrolls'] === 'true',
             boardWidth: width,
             cellWidth:
               whole.querySelector('[data-cell]')?.getBoundingClientRect()
